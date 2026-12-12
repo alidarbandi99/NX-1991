@@ -142,7 +142,10 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     const plot=node("div");plot.className="wl-stiff-plot";
     plot.append(stiffChart(groups, v=>compact(v,0),true));
     if(!groups){const missing=node("span",t("caption.noMeasuredData"));missing.className="wl-stiff-empty";plot.append(missing);}
-    const balance=node("p",t("caption.chargeBalance")+" · "+(Number.isFinite(groups?.major_ion_balance_percent)?compact(groups.major_ion_balance_percent,1)+"%":"—"));
+    const partial=report?.laboratory_report?.balance;
+    const measuredBalance=groups?.major_ion_balance_percent??partial?.percent;
+    const balance=node("p",t("caption.chargeBalance")+" · "+(Number.isFinite(measuredBalance)?compact(measuredBalance,1)+"%":"—"));
+    if(partial&&!partial.complete)balance.append(node("small",waterDocumentWords(i18n.getLocale()).partial));
     balance.className="wl-stiff-balance";
     stiff.append(plot,balance);
   }
