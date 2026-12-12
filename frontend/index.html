@@ -881,11 +881,11 @@
             <label><span data-i18n="stock.factor">Concentration factor</span><span class="stock-input"><input id="stockFactor" class="input-field" type="text" inputmode="decimal" value="100" /><span>×</span></span></label>
             <button id="addStockC" class="btn btn--outline" type="button" data-i18n="stock.addC">Add C</button>
           </div>
-          <details id="stockDetails">
-            <summary data-i18n="stock.details">Preparation details</summary>
+          <section id="stockDetails">
+            <h3 data-i18n="stock.details">Preparation details</h3>
             <label class="stock-checkbox"><input id="stockIndependent" type="checkbox" /><span data-i18n="stock.independent">Set volume and strength separately for each stock</span></label>
             <div id="stockTankSettings" class="stock-controls"></div>
-          </details>
+          </section>
           <div class="table-wrap"><table class="grid grid--form" id="stockIngredients"><thead><tr><th data-i18n="editor.fertilizerName">Fertilizer name</th><th data-i18n="stock.assignment">Assignment</th><th data-i18n="stock.amount">Amount for stock</th></tr></thead><tbody></tbody></table></div>
           <div class="actions">
             <button id="suggestStocks" class="btn btn--outline" type="button" data-i18n="stock.suggest">Suggest tank assignments</button>
@@ -1077,8 +1077,8 @@
             </label>
             <p class="hint" id="solverMassModelHint" data-i18n="solver.modelMassHint">Experimental. Mass balance minimizes the sum of squared deviations in mg/L. It always includes N-total and sulfur.</p>
           </div>
-          <details class="block" id="solverInventory">
-            <summary data-i18n="inventory.title">Analytical uncertainty</summary>
+          <section class="block" id="solverInventory">
+            <h3 data-i18n="inventory.title">Analytical uncertainty</h3>
             <p class="hint" data-i18n="inventory.help">Enter all four error bounds explicitly. Zero is a declared zero error, not a missing value.</p>
             <label class="toggle"><input id="solverInventoryEnabled" data-inventory-enabled type="checkbox" /><span data-i18n="inventory.enable">Calculate inventory bounds</span></label>
             <div class="rail-config-grid">
@@ -1093,9 +1093,9 @@
                 <thead><tr><th data-i18n="inventory.element">Element</th><th data-i18n="inventory.lower">Lower (mg/L)</th><th data-i18n="inventory.upper">Upper (mg/L)</th></tr></thead><tbody></tbody>
               </table></div>
             </div>
-          </details>
-          <details class="block" id="solverEconomics">
-            <summary data-i18n="solver.economicsTitle">Fertilizer prices and stock</summary>
+          </section>
+          <section class="block" id="solverEconomics">
+            <h3 data-i18n="solver.economicsTitle">Fertilizer prices and stock</h3>
             <label class="toggle"><input id="solverEconomicsEnabled" type="checkbox" /><span data-i18n="solver.usePrices">Use fertilizer prices</span></label>
             <p class="hint" data-i18n="solver.pricingHelp">Use one currency. Enter a price for each allowed fertilizer. Recommendations require prices for all eligible products.</p>
             <p class="hint" data-i18n="solver.stockHelp">Declare the stock available for this calculation. Zero means unavailable. A blank value leaves stock undeclared.</p>
@@ -1105,10 +1105,10 @@
                 <tbody></tbody>
               </table>
             </div>
-          </details>
+          </section>
           <p id="solverEconomicsResult" class="hint" aria-live="polite" hidden></p>
-          <details class="block" id="solverSolutionChemistry">
-            <summary data-i18n="chemistry.finalTitle">Final solution chemistry</summary>
+          <section class="block" id="solverSolutionChemistry">
+            <h3 data-i18n="chemistry.finalTitle">Final solution chemistry</h3>
             <label class="toggle"><input type="checkbox" data-chemistry-enabled /><span data-i18n="stock.chemistryEnabled">Evaluate mixture chemistry</span></label>
             <div class="rail-config-grid">
               <label><span data-i18n="chemistry.temperature">Temperature (°C)</span><input type="text" inputmode="decimal" data-chemistry-key="temperature_c" /></label>
@@ -1125,7 +1125,7 @@
             <p class="hint" data-i18n="stock.chemistryNotApproval">Screen only</p>
             <p class="hint" data-chemistry-invalid data-i18n="chemistry.invalidInput" aria-live="polite" hidden>Enter a valid temperature, solvent mass, and inorganic carbon. Check optional pH and charge values.</p>
             <div data-chemistry-output aria-live="polite" hidden></div>
-          </details>
+          </section>
           <div class="solver-workbench">
             <div class="solver-results solver-comparison-grid" data-panel-anchor="solver-comparison">
               <div class="solver-panel solver-panel--targets">
@@ -1215,11 +1215,11 @@
                 <div id="solverRecommendationStatus" class="inline-hint" aria-live="polite"></div>
                 <div id="solverAllowedFertilizers" class="solver-picker" role="listbox" aria-multiselectable="true" aria-label="Allowed fertilizers" data-i18n-aria-label="aria.allowedFertilizers"></div>
 
-                <details id="solverOverrides" class="solver-overrides">
-                  <summary>
+                <section id="solverOverrides" class="solver-overrides">
+                  <h3>
                     <span data-i18n="solver.overrideTitle">Override / fixed amount (optional)</span>
                     <span class="inline-hint" id="solverOverrideSummary" data-i18n="status.activeCount" data-i18n-count="0">0 active</span>
-                  </summary>
+                  </h3>
                   <div class="table-wrap solver-fixed-wrap">
                     <table class="grid grid--form" id="solverFixedTable">
                       <thead>
@@ -1231,7 +1231,7 @@
                       <tbody></tbody>
                     </table>
                   </div>
-                </details>
+                </section>
               </div>
 
               <div class="solver-panel solver-panel--fertilizer-results">
