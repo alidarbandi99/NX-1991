@@ -26,6 +26,9 @@ async function assertWaterLabWorkspace(page) {
   assert.equal(await lab.locator("#waterLabSummary .wl-stiff polygon").count(), 0);
   await lab.locator("#waterLabNew").click();
   await lab.locator("#waterLabInterpret:not([disabled])").waitFor();
+  assert.equal(await lab.locator(".wl-command-bar").count(),0);
+  assert.equal(await lab.locator(".wl-form-actions").evaluate(el=>getComputedStyle(el).position),"static");
+  assert.equal(await lab.locator("#waterLabMeasurements input:visible").count(),10);
   const fields = await lab.locator("#waterLabMeasurements input").count();
   assert.equal(await lab.locator('label[for="waterLabMeasure-Ca"]').innerText(),"Ca");
   assert.equal(await lab.locator('label[for="waterLabMeasure-NO3_N"]').innerText(),"NO₃–N");
@@ -36,6 +39,9 @@ async function assertWaterLabWorkspace(page) {
   assert.equal(await lab.locator("#waterLabMeasure-pH").isVisible(), false);
   await lab.locator('[data-water-measurement-group="all"]').click();
   assert.equal(await lab.locator("#waterLabMeasure-pH").isVisible(), true);
+  await lab.locator("#waterLabUnit-Ca").selectOption("meq/L");
+  await lab.locator("#waterLabMeasure-Ca").fill("4");
+  await lab.locator("#waterLabUnit-Ca").selectOption("mg/L");
   await lab.locator("#waterLabName").fill("Water UI acceptance A");
   await lab.locator("#waterLabSource").fill("Acceptance well");
   await lab.locator("#waterLabDate").fill("2026-03-01");
@@ -60,6 +66,8 @@ async function assertWaterLabWorkspace(page) {
   assert.equal(await carbonate.textContent(), "0.000");
   await lab.locator("#waterLabViewReport").click();
   await lab.locator("#waterLabReportPdf:not([disabled])").waitFor();
+  assert.equal(await lab.locator("#waterLabResult .soil-lab-report-table th").count(),6);
+  assert.match(await lab.locator("#waterLabResult").innerText(),/meq\/L/);
   const [download] = await Promise.all([page.waitForEvent("download"),lab.locator("#waterLabReportPdf").click()]);
   assert.match(download.suggestedFilename(),/\.pdf$/);
   await tab("charts").click();

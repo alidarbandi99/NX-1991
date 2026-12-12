@@ -417,10 +417,8 @@
   #waterLab #waterLabMeasurements :is(th,td) { font-size: 14px; }
 
   #waterLab .wl-form-actions {
-    position: sticky;
-    bottom: 0;
-    grid-template-columns: repeat(4,minmax(0,1fr));
-    z-index: 3;
+    position: static;
+    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 }
 
@@ -725,4 +723,21 @@
   min-height: 44px;
   padding: 3px;
   font-size: .78rem;
+}
+
+#waterLab .wl-form-actions {
+  position: static !important;
+  inset: auto !important;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#waterLab .wl-form-actions button {
+  min-height: 44px;
+  white-space: normal;
+}
+
+#waterLab #waterLabMeasurements tr[data-wl-filtered] {
+  display: none !important;
 }

@@ -32,6 +32,7 @@ async function verifyWaterLab(page) {
   await page.locator("#waterLabName").fill("Irrigation sample");
   await page.locator("#waterLabUse").selectOption("surface");
   await page.locator("#waterLabMeasure-ECw").fill("1.2");
+  await page.locator('#waterLab [data-water-measurement-group="all"]').click();
   await page.locator("#waterLabMeasure-Cd").fill("0.02");
   await page.locator("#waterLabMeasure-B").fill("<0.1");
   await page.locator("#waterLabInterpret").click();

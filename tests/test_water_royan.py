@@ -1,4 +1,5 @@
 """Three real irrigation samples; preserve units, scientific equivalence and reported-ion totals."""
+
 import math
 
 import pytest
@@ -33,7 +34,14 @@ def test_real_royan_water_units_and_report(api_client, case):
     lab = report["laboratory_report"]
     rows = {r["key"]: r for r in lab["rows"]}
     assert [rows[k]["status"] for k in ("ECw", "pH", "HCO3", "Cl", "SO4", "Na", "Ca_Mg", "SAR")] == [
-        "non_saline", ph_status, "moderate", cl_status, "none", "moderate", hardness_status, sar_status
+        "non_saline",
+        ph_status,
+        "moderate",
+        cl_status,
+        "none",
+        "moderate",
+        hardness_status,
+        sar_status,
     ]
     assert report["analytics"]["sar"] == pytest.approx(ions["Na"] / math.sqrt((ions["Ca"] + ions["Mg"]) / 2))
     assert lab["balance"]["cations"] == pytest.approx(ct)
@@ -44,9 +52,13 @@ def test_real_royan_water_units_and_report(api_client, case):
 
 
 def test_water_units_preserve_detection_limit_and_reject_undefined_charge(api_client):
-    first = api_client.post("/water-test/diagnose", json={"measurements": {"Ca": "<0.2"}, "units": {"Ca": "meq/L"}, "use": "surface"})
+    first = api_client.post(
+        "/water-test/diagnose", json={"measurements": {"Ca": "<0.2"}, "units": {"Ca": "meq/L"}, "use": "surface"}
+    )
     assert first.status_code == 200, first.text
     assert first.json()["measurements"][0]["status"] == "below_detection_limit"
     assert first.json()["reported_measurements"]["Ca"]["value"] == "<0.2"
-    second = api_client.post("/water-test/diagnose", json={"measurements": {"Fe": 1}, "units": {"Fe": "meq/L"}, "use": "surface"})
+    second = api_client.post(
+        "/water-test/diagnose", json={"measurements": {"Fe": 1}, "units": {"Fe": "meq/L"}, "use": "surface"}
+    )
     assert second.status_code == 422

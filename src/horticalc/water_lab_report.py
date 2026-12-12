@@ -1,11 +1,22 @@
 """Input unit normalization and general laboratory interpretation of irrigation water."""
+
 from horticalc.science_reference.soil_threshold_engine import BANK, classify
 from horticalc.water_evidence import parse_water_value
 
 # Only chemically specified species with unambiguous ionic charges.
 EQUIVALENT_CHARGES = {
-    "Ca": 2, "Mg": 2, "Na": 1, "K": 1, "Cl": 1, "HCO3": 1,
-    "CO3": 2, "SO4": 2, "NO3": 1, "NH4": 1, "NO3_N": 1, "NH4_N": 1,
+    "Ca": 2,
+    "Mg": 2,
+    "Na": 1,
+    "K": 1,
+    "Cl": 1,
+    "HCO3": 1,
+    "CO3": 2,
+    "SO4": 2,
+    "NO3": 1,
+    "NH4": 1,
+    "NO3_N": 1,
+    "NH4_N": 1,
 }
 
 
@@ -23,8 +34,7 @@ def normalize_water_measurements(measurements, units, canonical, mm):
             continue
         if unit != "meq/L" or key not in EQUIVALENT_CHARGES:
             raise ValueError("Unsupported unit for " + key)
-        mass = mm["N" if key.endswith("_N") else key]
-        factor = mass / EQUIVALENT_CHARGES[key]
+        factor = mm["N" if key.endswith("_N") else key] / EQUIVALENT_CHARGES[key]
         if isinstance(value, float):
             normalized[key] = value * factor
         elif isinstance(value, str) and value.startswith("<"):
@@ -50,9 +60,16 @@ def laboratory_water_report(values, analytics, use):
         if key not in inputs:
             continue
         value = inputs[key]
-        status = classify(value, rule["bands"])
-        rows.append({"key": key, "value": value, "unit": rule["unit"],
-                     "status": status, "bands": rule["bands"], "reference": rule["source"]})
+        rows.append(
+            {
+                "key": key,
+                "value": value,
+                "unit": rule["unit"],
+                "status": classify(value, rule["bands"]),
+                "bands": rule["bands"],
+                "reference": rule["source"],
+            }
+        )
     # Explicit measured-ion subtotal; absent K/CO3 are not treated as measured zero.
     cations = [k for k in ("Ca", "Mg", "Na", "K", "NH4") if k in ions]
     anions = [k for k in ("HCO3", "CO3", "Cl", "SO4", "NO3") if k in ions]
@@ -61,7 +78,12 @@ def laboratory_water_report(values, analytics, use):
         ct, at = sum(ions[k] for k in cations), sum(ions[k] for k in anions)
         if ct + at > 0:
             percent = 100 * (ct - at) / (ct + at)
-            balance = {"cations": ct, "anions": at, "percent": percent,
-                       "included": cations + anions, "complete": not analytics["missing_major_ions"],
-                       "status": "review" if abs(percent) > 10 else "within_screen"}
+            balance = {
+                "cations": ct,
+                "anions": at,
+                "percent": percent,
+                "included": cations + anions,
+                "complete": not analytics["missing_major_ions"],
+                "status": "review" if abs(percent) > 10 else "within_screen",
+            }
     return {"rows": rows, "reference": "royan_water_report_examples", "balance": balance}

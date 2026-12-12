@@ -1,10 +1,10 @@
 import { bindFormDraft } from "./form_draft.js";
 import { workspaceHelp } from "./workspace_help.js";
-import { reportDial, reportVisuals } from "./report_visuals.js";
 import { createLatestRequestGate } from "../request_gate.js";
 import { stiffChart, piperChart, usslChart, waterHistoryChart } from "./water_lab_charts.js";
-import { makeWaterReportPdf } from "./water_lab_pdf.js";
-import { farmerReportText, createFarmerReportActions } from "./farmer_report.js";
+import { makeSoilDocumentPdf } from "./soil_report_document.js";
+import { renderWaterDocument, waterDocumentWords } from "./water_report_document.js";
+import { createFarmerReportActions } from "./farmer_report.js";
 import { parseAssayInput } from "./formatting.js";
 import { storageGet, storageSet } from "./storage.js";
 import { sampleId, identifySamples, saveSample, referenceScale, waterHistoryGroups, waterSourceKey, searchWaterSamples, waterHistorySeries } from "./water_lab_display.js";
@@ -23,14 +23,16 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   const t = (key) => i18n.t("waterLab." + key);
   const gate = createLatestRequestGate();
   const output = q("Result");
-  const actions = createFarmerReportActions({ prefix: "waterLab", root: output, i18n });
+  const actions = createFarmerReportActions({ prefix: "waterLab", root: output, i18n, structuredPrint: true });
   const fields = new Map();
   let schema;
   let opening = false;
   let report;
   let lastInput;
+  let reportDate;
   let sampleDraft;
-  let measurementGroup = null;
+  let measurementGroup = "standard";
+  const standardKeys = new Set(["ECw","pH","Ca","Mg","Na","K","HCO3","Cl","SO4","CO3"]);
   let tab = "overview";
   let comparisonVersion = 0;
   let samples = storageGet(SAMPLE_KEY, []);
@@ -195,10 +197,6 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     const root=node("div");root.append(svg);if(note){const pill=node("small",note);pill.className="wl-quality-pill";root.append(pill);}return root;
   }
   function syncCommands() {
-    for(const button of q("").querySelectorAll("[data-water-command]")) {
-      const target=q(button.dataset.waterCommand);
-      button.disabled=target.disabled;
-    }
     for(const button of q("").querySelectorAll("[data-water-requires-report]"))button.disabled=!report;
   }
   function sectionLink(root, key, label) {
@@ -277,36 +275,9 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     const labels=i18n.getLocale()==="fa"?{above:"بالاتر از حد غربالگری",below:"پایین‌تر از حد غربالگری",boundary:"روی مرز"}:{above:"Above screening threshold",below:"Below screening threshold",boundary:"At screening threshold"};
     return labels[row.status]+" ("+display(row.threshold)+")";
   }
-  function appendAnalytics() {
-    const a=report.analytics;if(!a)return;
-    output.append(node("h4",tr("iwqi")),node("p",iwqiText(a.iwqi)));
-    if(a.iwqi.status==="bounded") output.append(node("p",tr("bounded")));
-    if(a.iwqi.missing?.length) output.append(node("p",tr("missingFields")+": "+a.iwqi.missing.join(", ")));
-    if(a.iwqi.contributions) addTable(["Parameter","Input","Weight","q min","q max"],Object.entries(a.iwqi.contributions).map(([k,r])=>[k,...[r.input,r.weight,r.lower,r.upper].map(display)]));
-    output.append(node("h4",tr("ussl")),node("p",a.ussl.classification||tr(a.ussl.status==="insufficient"?"missing":a.ussl.status)));
-    output.append(node("h4",tr("ionsTitle")));
-    addTable([i18n.t("tissue.element"),"meq/L"],Object.entries(a.ions_meq_L).map(([k,v])=>[fieldLabel(k),display(v)]));
-    if(a.missing_major_ions.length) output.append(node("p",tr("missingFields")+": "+a.missing_major_ions.join(", ")));
-    if(a.major_ion_groups) output.append(node("p",tr("balance")+": "+display(a.major_ion_groups.major_ion_balance_percent)),node("p",balanceText(a.major_ion_groups.charge_balance)));
-    output.append(node("h4",tr("indices")));
-    for(const [k,v] of Object.entries(a.indices)) {
-      const screening=a.index_screening?.find(row=>row.key===k);
-      output.append(node("p",tr(k)+": "+display(v)+(screening?" · "+screeningText(screening):"")));
-    }
-    if(a.clogging.length||a.clogging_missing.length) {
-      output.append(node("h4",tr("clogging")));
-      addTable([i18n.t("tissue.element"),i18n.t("science.value"),t("interpretation"),t("limits")],a.clogging.map(r=>[fieldLabel(r.key),display(r.value)+" "+schema.measurements[r.key],statusLabel(r.status),r.limits.map(display).join(" – ")]));
-      if(a.clogging_missing.length) output.append(node("p",tr("missingFields")+": "+a.clogging_missing.map(fieldLabel).join(", ")));
-    }
-    output.append(node("h4",tr("recommendation")),...guidance().map(x=>node("p",x)));
-    output.append(node("h4",t("reference")));
-    for(const url of new Set([a.iwqi.source,a.iwqi.table,a.ussl.source,a.index_source,a.major_ion_groups?.source,a.major_ion_groups?.charge_balance?.source,a.clogging_source].filter(Boolean))) output.append(node("p",url));
-  }
   function localizedTabs() {
     const names={compare:tr("compare"),report:tr("report"),settings:t("caption.labSettings")};
-    for(const button of q("").querySelectorAll("[data-water-tab], [data-water-route]"))button.textContent=button.closest(".wl-command-bar")&&button.dataset.waterRoute==="history"?tr("samples"):(names[button.dataset.waterTab||button.dataset.waterRoute]||tr(button.dataset.waterTab||button.dataset.waterRoute));
-    const commands={New:tr("newTest"),Interpret:t("caption.analyze"),Save:t("caption.saveSample"),ViewReport:tr("viewReport"),ReportPdf:tr("pdf"),ReportPrint:t("caption.print")};
-    for(const button of q("").querySelectorAll("[data-water-command]"))button.textContent=commands[button.dataset.waterCommand];
+    for(const button of q("").querySelectorAll("[data-water-tab], [data-water-route]"))button.textContent=names[button.dataset.waterTab||button.dataset.waterRoute]||tr(button.dataset.waterTab||button.dataset.waterRoute);
     q("EntrySampleTitle").textContent=t("caption.sampleInfo");
     q("HistorySearchLabel").textContent=t("caption.searchSamples");
     q("TrendSourceLabel").textContent=tr("source");
@@ -477,68 +448,12 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     }).join(" | ");
   }
 
-  function appendLaboratoryReport(){
-    const lab=report.laboratory_report;
-    if(!lab?.rows.length)return;
-    const fa=i18n.getLocale()==="fa";
-    output.append(node("h4",fa?"تفسیر عمومی آب آبیاری بر اساس رویان":"General irrigation water laboratory interpretation (Royan)"));
-    addTable([i18n.t("tissue.element"),i18n.t("science.value"),t("limits"),t("interpretation")],
-      lab.rows.map(row=>[row.key==="Ca_Mg"?"Ca + Mg":fieldLabel(row.key),display(row.value)+" "+row.unit,referenceRanges(row),labRating(row.status,fa)]));
-    if(lab.balance)output.append(node("p",(fa?"تعادل یون‌های گزارش‌شده: ":"Reported-ion balance: ")+display(lab.balance.cations)+" / "+display(lab.balance.anions)+" meq/L · "+display(lab.balance.percent)+"%"));
-    if(lab.balance&&!lab.balance.complete)output.append(node("p",fa?"تعادل بر اساس یون‌های اندازه‌گیری‌شده است؛ یون‌های گزارش‌نشده صفر فرض نشده‌اند.":"Balance uses measured ions only; missing ions are not assumed zero."));
-    output.append(node("p",fa?"حدود عمومی رویان جایگزین معیارهای اختصاصی محصول و فائو نیستند.":"Royan general limits do not replace crop-specific and FAO criteria."));
-  }
-  function labRating(status,fa){
-    const labels={non_saline:["غیرشور","Non-saline"],saline:["شور","Saline"],low:["کمبود","Low"],adequate:["مطلوب","Adequate"],high:["بالا","High"],acidic:["اسیدی","Acidic"],alkaline:["قلیایی","Alkaline"],usual:["مطلوب","Usual"]};
-    return labels[status]?.[fa?0:1] || statusLabel(status);
-  }
   function render() {
-    output.replaceChildren(node("h3", lastInput.name || t("title")), node("p", t(report.use)),node("p",t("caption.sampleId")+": "+lastInput.id),node("p",tr("source")+": "+(lastInput.source||tr("sourceUnknown"))),node("p",tr("date")+": "+(lastInput.date||"—")));
-    reportVisuals(output, ["ECw", "pH"].map(key => {
-      const row = report.measurements.find(item => item.key === key);
-      const screen = report.results.find(item => item.key === key);
-      return row && reportDial({
-        label: fieldLabel(key), value: row.value, unit: key === "pH" ? "" : row.unit,
-        low: 0, high: key === "pH" ? 14 : 3, format: display,
-        note: screen && statusLabel(screen.status),
-      });
-    }));
-    output.append(node("h4", t("measurements")));
-    addTable([i18n.t("tissue.element"), i18n.t("science.value"), t("unit"), t("interpretation")],
-      report.measurements.map(({ key, value, unit, status }) => [
-        fieldLabel(key), value === "Trace" || value === "unknown" ? statusLabel(status) : display(value), unit, statusLabel(status),
-      ]));
-    appendLaboratoryReport();
-    output.append(node("h4", t("interpretation")));
-    if (report.results.length) {
-      addTable([i18n.t("tissue.element"), i18n.t("science.value"), t("interpretation"), t("limits"), t("reference")],
-        report.results.map((row) => {
-          const { key, value, unit, status, source } = row;
-          const link = node("a", source);
-          link.href = source;
-          link.dir = "ltr";
-          link.style.overflowWrap = "anywhere";
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          return [fieldLabel(key), display(value) + " " + unit, statusLabel(status), referenceRanges(row), link];
-        }));
-    } else output.append(node("p", t(report.use === "hydroponic" ? "hydroScope" : "noRating")));
-    if (report.results.some((row) => row.maximum !== undefined)) output.append(node("p", t("traceScope")));
-    if (report.results.some((row) => ["severe", "restriction", "above_trace_max", "rsc_high", "outside_usual", "trace_limit_unresolved"].includes(row.status))) {
-      output.append(node("p", t("followUp")));
-    }
-    const rated = new Set(report.results.map((row) => row.key));
-    const unclassified = report.measurements.filter((row) => !rated.has(row.key)).map((row) => fieldLabel(row.key));
-    if (unclassified.length) output.append(node("p", t("unclassified") + " " + unclassified.join(", ")));
-    for (const [key, unit] of [["SAR_calculated", ""], ["RSC_meq_L", "meq/L"], ["hardness_calculated", "mg/L CaCO₃"]]) {
-      if (key in report.metrics) {
-        output.append(node("p", fieldLabel(key) + " · " + display(report.metrics[key]) + " " + unit));
-      }
-    }
-    if (report.conflicts.length) {
-      output.append(node("p", t("conflict") + " " + report.conflicts.map(fieldLabel).join(", ")));
-    }
-    appendAnalytics();renderPanels();
+    renderWaterDocument(output,report,lastInput,{
+      i18n,t,tr,display,fieldLabel,statusLabel,referenceRanges,reportDate,
+      guidance:guidance(),
+    });
+    renderPanels();
     actions.ready();q("ReportPdf").disabled=false;
     q("Save").disabled = false;syncCommands();
   }
@@ -562,21 +477,28 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   function refreshMeasurementGroups() {
     const groupButtons = q("MeasurementGroups");
     const headings = Array.from(q("Measurements").querySelectorAll("[data-water-group]"));
-    const choices = [[null, i18n.t("common.all")], ...headings.map(heading => [heading.dataset.waterGroup, tr(heading.dataset.waterGroup)])];
+    const choices = [["standard", waterDocumentWords(i18n.getLocale()).standard], [null, i18n.t("common.all")], ...headings.map(heading => [heading.dataset.waterGroup, tr(heading.dataset.waterGroup)])];
     groupButtons.replaceChildren(...choices.map(([key, label]) => {
       const button = node("button", label);
       button.type = "button"; button.dataset.waterMeasurementGroup=key??"all";
       button.setAttribute("aria-pressed", String(key === measurementGroup));
       button.addEventListener("click", () => {
         measurementGroup = key;
-        for (const row of q("Measurements").tBodies[0].rows) {
-          row.toggleAttribute("data-wl-filtered", key !== null && row.dataset.wlMeasurementGroup !== key);
-        }
+        applyMeasurementGroup();
         Array.from(groupButtons.children).forEach((control, index) =>
           control.setAttribute("aria-pressed", String(choices[index][0] === key)));
       });
       return button;
     }));
+    applyMeasurementGroup();
+  }
+
+  function applyMeasurementGroup(){
+    for(const row of q("Measurements").tBodies[0].rows){
+      const key=row.dataset.measurementKey;
+      const hidden=measurementGroup==="standard" ? !standardKeys.has(key) : measurementGroup!==null && row.dataset.wlMeasurementGroup!==measurementGroup;
+      row.toggleAttribute("data-wl-filtered",hidden);
+    }
   }
 
   async function activate() {
@@ -597,6 +519,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
         const unit=schema.measurements[key];if(!unit)continue;
         const row = tbody.insertRow();
         row.dataset.wlMeasurementGroup = group;
+        row.dataset.measurementKey = key;
         const label = node("label");
         const input = node("input");
         input.id = "waterLabMeasure-" + key;
@@ -667,6 +590,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
       lastInput = { id:activeId, name, source, sourceId:source.normalize("NFKC").toLowerCase(), date, use:payload.use,
         measurements:Object.fromEntries(result.measurements.map(row=>[row.key,row.value])), reported_measurements:result.reported_measurements };
       report = result;
+      reportDate = new Date();
       onReport(lastInput);
       render();
       q("Status").textContent = "";
@@ -678,6 +602,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   });
   q("Reset").addEventListener("click", () => {
     q("Form").reset();
+    measurementGroup="standard";refreshMeasurementGroups();
     q("Use").value = schema?.uses.includes(settings.use)?settings.use:"unspecified";
     activeId=null;q("SampleId").textContent="—";
     sampleOptions();
@@ -702,6 +627,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     const sample = samples[q("Samples").value];
     if (!schema || !sample) return;
     showTab("analysis");
+    measurementGroup=null;refreshMeasurementGroups();
     activeId=sample.id;q("SampleId").textContent=activeId;
     q("Name").value = sample.name;
     q("Source").value=sample.source||"";q("Date").value=sample.date||"";
@@ -719,12 +645,6 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     if (index !== "") persist(samples.filter((_, position) => String(position) !== index), "");
   });
   for(const button of q("").querySelectorAll("[data-water-tab], [data-water-route]")) button.addEventListener("click",()=>showTab(button.dataset.waterTab||button.dataset.waterRoute));
-  for(const button of q("").querySelectorAll("[data-water-command]"))button.addEventListener("click",()=>{
-    const command=button.dataset.waterCommand;
-    if(command==="Interpret"){showTab("analysis");if([...fields.values()].some(f=>f.input.value.trim()))q("Form").requestSubmit();}
-    else if(command==="Save"){q("Save").click();if(!lastInput?.name){showTab("analysis");q("Name").focus();}}
-    else q(command).click();
-  });
   q("New").addEventListener("click",()=>{q("Reset").click();showTab("analysis");q("Name").focus();});
   q("CompareOpen").addEventListener("click",()=>showTab("compare"));
   q("FirstSample").addEventListener("change",()=>{comparisonVersion++;q("Comparison").replaceChildren();compareReady();});
@@ -736,7 +656,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   q("ReportPdf").addEventListener("click",async()=>{
     if(!report)return;const version=gate.reserve();q("ReportPdf").disabled=true;syncCommands();
     try {
-      const blob=await makeWaterReportPdf(farmerReportText(output),i18n.getLocale()==="fa");
+      const blob=await makeSoilDocumentPdf(output,i18n.getLocale()==="fa");
       if(!gate.isCurrent(version))return;
       const url=URL.createObjectURL(blob),anchor=node("a");anchor.href=url;anchor.download="agrinest-water-report.pdf";anchor.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
     } catch {if(gate.isCurrent(version))q("Status").textContent=tr("pdfError");}
