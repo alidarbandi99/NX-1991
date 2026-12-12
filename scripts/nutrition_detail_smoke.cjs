@@ -14,8 +14,8 @@ const routes = [
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],
   ["waterBank",".nutrition-formula-list button"],["waterSettings","#waterProfileName"],
-  ["soilLink","#nutritionDetailBody button"],["tissueLink","#nutritionDetailBody button"],
-  ["mode","#solverRecommend"],["output","#nutritionDetailBody button"],
+  ["soilLink","button"],["tissueLink","button"],
+  ["mode","#solverRecommend"],["output","button"],
   ["economics","#solverEconomics"],["overrides","#solverOverrides"],["advanced","#solverConfigModel"],["prepPlan","button"],
 ];
 async function closeStep(page) {
@@ -96,6 +96,7 @@ async function exerciseMainButtons(page) {
   for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {
     const panel = await openStep(page, action);
     await assertSingleDrawer(page, action);
+    console.log("NUTRITION_DIRECT_CARD", action);
     await panel.locator("#nutritionDetailBody").locator(controls.get(action)).first().waitFor();
     await closeStep(page);
   }
