@@ -146,13 +146,11 @@ function renderWaterSourceTable(body, values, isRo) {
     const row = document.createElement("tr");
     const labelCell = document.createElement("td");
     const label = document.createElement("span");
-    label.textContent = t(field.labelKey);
-    const english = document.createElement("span");
-    english.className = "water-field-english";
-    english.dir = "ltr";
-    english.textContent = field.label;
-    english.hidden = i18n.getLocale() === "en";
-    labelCell.append(english, label);
+    label.className = "water-field-symbol";
+    label.dir = "ltr";
+    label.textContent = field.key.replace(/[0-9]/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]);
+    label.title = t(field.labelKey);
+    labelCell.append(label);
     const valueCell = document.createElement("td");
     const input = document.createElement("input");
     input.type = "text";
@@ -160,8 +158,8 @@ function renderWaterSourceTable(body, values, isRo) {
     input.min = "0";
     input.step = waterUnit === "mol_l" && field.key !== "KH" ? "0.001" : "0.01";
     input.value = waterInputDisplay(field.key, values[field.key]);
-    input.placeholder = t("water.analysisPlaceholder");
-    input.setAttribute("aria-label", [field.label, label.textContent].join(" · "));
+    input.placeholder = "—";
+    input.setAttribute("aria-label", [field.label, t(field.labelKey)].join(" · "));
     if (isRo) input.dataset.roWaterKey = field.key;
     else input.dataset.waterKey = field.key;
     if (!isRo && waterHelperKeys.has(field.key)) input.classList.add("is-helper");
@@ -176,7 +174,28 @@ function renderWaterSourceTable(body, values, isRo) {
       event.preventDefault();
       updateWaterInputValue(field.key, isRo);
     });
-    valueCell.appendChild(input);
+    const controls = document.createElement("div");
+    controls.className = "water-entry-controls";
+    const stepButton = (direction) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "water-entry-step";
+      button.textContent = direction > 0 ? "+" : "−";
+      button.setAttribute("aria-label", button.textContent + " " + field.key);
+      button.addEventListener("click", () => {
+        const raw = input.value.trim();
+        const current = raw ? parseAssayInput(raw) : 0;
+        // A nonnumeric laboratory observation must not silently become zero.
+        if (!Number.isFinite(current) || current < 0 || (direction < 0 && !raw)) return;
+        const step = Number(input.step);
+        input.value = String(Math.max(0, Number((current + direction * step).toPrecision(12))));
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      return button;
+    };
+    controls.append(stepButton(-1), input, stepButton(1));
+    valueCell.append(controls);
 
     const unitCell = document.createElement("td");
     unitCell.textContent = unitLabelForKey(field.key);
