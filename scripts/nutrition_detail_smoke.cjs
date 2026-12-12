@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
+const { assertNutritionDirect } = require("./nutrition_direct_smoke.cjs");
 const folder = process.env.HORTICALC_NUTRITION_SCREENSHOTS;
 const routes = [
   ["water","#waterValuesTable input"],["ro","#osmosisPercent"],
@@ -267,6 +268,7 @@ async function exerciseHistory(page){
     }
     await exerciseHistory(page);
     assert.deepEqual(errors,[]);
+    await assertNutritionDirect(browser, process.env.HORTICALC_TEST_URL);
     console.log("NUTRITION_BROWSER_ACCEPTANCE PASS");
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
