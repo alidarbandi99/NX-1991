@@ -747,11 +747,13 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-info {
 
 #plantTissueDialog[data-tm-bank] > :not(#tissueBankPage) { display:none !important; }
 #tissueBankPage[hidden] { display:none !important; }
+
 #plantTissueDialog .tm-bank-links {
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
 }
+
 #plantTissueDialog .tm-bank-links button {
   min-height: 44px;
   flex: 1;

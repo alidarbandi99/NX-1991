@@ -255,12 +255,14 @@ async function assertSharedNavigation(page, locale) {
   await atlasDialog.waitFor({ state: "visible" });
   assert.equal(await atlasDialog.locator("#landName").isVisible(), true);
   assert.equal(await atlasDialog.locator("#landLayer").isVisible(), false);
+  assert.equal(await atlasDialog.evaluate(el => el.matches(":modal")), false);
   await atlasDialog.locator('[data-land-page="layers"]').click();
   assert.equal(await atlasDialog.locator("#landName").isVisible(), false);
   assert.equal(await atlasDialog.locator("#landLayer").isVisible(), true);
   assert.ok((await atlasDialog.locator(".workspace-detail-help").innerText()).trim());
   await page.keyboard.press("Escape");
   await page.locator("#landAssessmentDialog").waitFor({ state: "hidden" });
+  await page.locator("#atlasMapFrame").waitFor({ state: "visible" });
   await measuredRoute(page, nav.locator('[data-dashboard-route="modules"]'), "modules", "#mobileModules", locale + ":industrial:modules");
   await measuredRoute(page, page.locator('#mobileModules [data-dashboard-route="stocks"]'), "stocks", "#industrialOverview", locale + ":industrial:overview");
   await page.locator('#industrialOverview [data-open="monitor"]').first().click();

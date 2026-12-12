@@ -133,6 +133,7 @@ async function assertAtlasMapWithoutField(page) {
   await page.locator("#landAssessmentDialog[open]").waitFor();
   assert.equal(await page.locator("#landAssessmentDialog").evaluate(el => el.matches(":modal")), false);
   assert.equal(await page.locator("#atlasMapFrame").isVisible(), false);
+  assert.equal(await page.locator("#mobileAppNavigation").isVisible(), true);
   await page.waitForFunction(() => document.activeElement?.id === "landName");
   assert.ok(Number(await page.locator("#landEast").inputValue()) > Number(await page.locator("#landWest").inputValue()));
   assert.ok(Number(await page.locator("#landNorth").inputValue()) > Number(await page.locator("#landSouth").inputValue()));

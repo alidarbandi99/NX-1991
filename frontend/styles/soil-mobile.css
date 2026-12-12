@@ -1163,6 +1163,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
 #soilTestDialog[data-sl-bank] > :not(#soilBankPage) { display:none !important; }
 #soilTestDialog #soilBankPage[hidden] { display:none !important; }
+
 #soilBankPage {
   width: 100%;
   min-inline-size: 0;
@@ -1171,15 +1172,18 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
   background: var(--app-panel);
   color: var(--app-text);
 }
+
 #soilBankPage input {
   width: 100%;
   min-height: 44px;
   box-sizing: border-box;
 }
+
 #soilBankPage .sl-options {
   display: grid;
   gap: 0;
 }
+
 #soilBankPage .sl-options button {
   width: 100%;
   min-height: 44px;
@@ -1190,11 +1194,13 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
   background: transparent;
   color: var(--app-text);
 }
+
 #soilBankPage .sl-options button[aria-pressed="true"] {
   color: #26765a;
   font-weight: 700;
   background: transparent;
 }
+
 #soilTestDialog .sl-direct-links {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr));

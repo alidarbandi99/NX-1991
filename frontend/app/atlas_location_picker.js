@@ -30,6 +30,9 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   controls.className = "atlas-location-actions";
   const hint = document.createElement("small");
   hint.setAttribute("role", "status");
+  const tileStatus = document.createElement("small");
+  tileStatus.setAttribute("role", "status");
+  tileStatus.hidden = true;
   function button(label, action) {
     const b = document.createElement("button");
     b.type = "button";
@@ -72,7 +75,8 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
           img.alt = "";
           img.draggable = false;
           img.referrerPolicy = "strict-origin-when-cross-origin";
-          img.onerror = () => { if (img.isConnected && !panel.hidden) hint.textContent = i18n.t("land.providerUnavailable"); };
+          img.onerror = updateTileStatus;
+          img.onload = updateTileStatus;
           img.src = "https://tile.openstreetmap.org/" + [level, ((x % count) + count) % count, y].join("/") + ".png";
           map.append(img);
           tiles.set(key,img);
@@ -84,8 +88,15 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     for (const [key,img] of tiles) if (!keep.has(key)) { img.remove(); tiles.delete(key); }
     drawBoundary(selection, first && [first, second || first]);
     drawBoundary(saved, savedCorners);
+    updateTileStatus();
     plus.disabled = level >= 19;
     minus.disabled = level <= 1;
+  }
+  function updateTileStatus() {
+    if (panel.hidden) return;
+    const failed = [...tiles.values()].some(img => img.complete && !img.naturalWidth);
+    tileStatus.hidden = !failed && navigator.onLine !== false;
+    tileStatus.textContent = navigator.onLine === false ? i18n.t("land.atlasOffline") : i18n.t("land.providerUnavailable");
   }
   function zoomBy(delta) {
     if (panel.hidden) return;
@@ -135,7 +146,11 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   credit.target = "_blank"; credit.rel = "noopener noreferrer";
   credit.className = "atlas-location-credit";
   map.append(saved, selection);
-  panel.append(map,credit,controls,hint);
+  const messages = document.createElement("div");
+  messages.append(hint,tileStatus);
+  panel.append(map,credit,controls,messages);
+  window.addEventListener("online", updateTileStatus);
+  window.addEventListener("offline", updateTileStatus);
   frame.append(panel);
   function pointerDistance() {
     const [a,b] = activePointers.values();
@@ -206,7 +221,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
       const fit=Math.min(map.clientWidth/Math.abs(x2-x1),map.clientHeight/Math.abs(y2-y1));
       level=Math.max(1,Math.min(19,Math.floor(Math.log2(fit/320))));
     }
-    hint.textContent=labels()[1]; confirm.textContent=labels()[3]; confirm.disabled=true;
+    hint.textContent=labels()[1]; tileStatus.hidden=true; confirm.textContent=labels()[3]; confirm.disabled=true;
     for (const [b,k] of [[plus,"aria.scaleUp"],[minus,"aria.scaleDown"],[gps,"land.gps"],[cancel,"tissue.close"]]) b.setAttribute("aria-label",i18n.t(k));
     map.setAttribute("aria-label",labels()[1]); draw(); map.focus({preventScroll:true});
   }, close, zoomBy, isOpen: () => !panel.hidden };

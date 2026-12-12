@@ -205,7 +205,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     if (route === "map-layers" && !field) { openMap(); return; }
     mapPicker.close();
     const target = options.target || targets[route];
-    const newField = route === "map-add";
+    const newField = route === "map-add" || !field;
     const fieldId = newField ? undefined : (options.record?.id || field?.id);
     void landAssessment.open({ fieldId, newField, target, layer: options.layer, index: options.index });
   }

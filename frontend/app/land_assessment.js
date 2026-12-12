@@ -256,13 +256,15 @@ export function mountLandAssessment({ i18n, shell }) {
       q("landLon").value = ((west + east) / 2).toFixed(7);
       q("landLat").value = ((south + north) / 2).toFixed(7);
     }
+    const openedRevision = revision;
     try {
       await refresh(fieldId, () => dialog.open && request === openRequest);
-      if (!dialog.open || request !== openRequest) return;
+      if (!dialog.open || request !== openRequest || openedRevision !== revision) return;
       const selected = fieldId && records.find(entry => entry.id === fieldId);
       if (selected) restore(selected, index);
       else if (index && [...q("landIndex").options].some(o => o.value === index)) q("landIndex").value = index;
       if (layer && [...q("landLayer").options].some(o => o.value === layer)) q("landLayer").value = layer;
+      if (landPage !== page) return;
       selectLandPage(page);
       if (target) {
         const element = q(target);
@@ -282,8 +284,7 @@ export function mountLandAssessment({ i18n, shell }) {
   }
   function renderDetail(page) {
     if (!page || page === "overview") {
-      pendingOpen = undefined;
-      if (landDialog.open) landDialog.close();
+      leave();
       return;
     }
     if (pendingOpen || !landDialog.open) {
@@ -296,20 +297,25 @@ export function mountLandAssessment({ i18n, shell }) {
   }
   function leave() {
     pendingOpen = undefined;
-    if (landDialog.open) landDialog.close();
+    if (landDialog.open) {
+      openRequest++; gpsRequest++; revision++;
+      landDialog.close();
+    }
+  }
+  function returnToAtlas() {
+    shell.show("map", { detail: "overview", replace: true });
   }
   landDialog.querySelector('form[method="dialog"]').addEventListener("submit", event => {
     event.preventDefault();
-    shell.back("map");
+    returnToAtlas();
   });
   landDialog.addEventListener("keydown", event => {
     if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open]:not([data-land-inline])")) {
       event.preventDefault();
-      shell.back("map");
+      returnToAtlas();
     }
   });
   dates();
-  landDialog.addEventListener("close", () => { openRequest++; gpsRequest++; revision++; });
   q("openLandAssessment").addEventListener("click", () => void open());
   for(const id of [...coords,...selection])q(id).addEventListener("input",()=>{resetResults();if(coords.includes(id)){q("landAreaOutput").textContent="";clearMap();}});
   for(const id of meta)q(id).addEventListener("input",()=>{revision++;if(record)try{record=reportRecord({...record,field:field()});}catch{record=null;}render();status("");});
@@ -377,7 +383,7 @@ export function mountLandAssessment({ i18n, shell }) {
       }
       if(version!==revision)return;
       record=makeRecord(f,data);render();
-      if (await persist(record) && returnToAtlasAfterSave && landDialog.open) shell.back("map");
+      if (await persist(record) && returnToAtlasAfterSave && landDialog.open) returnToAtlas();
     }catch(error){if(version===revision)fail(error);}finally{button.disabled=false;}
   });
   q("landRestore").addEventListener("click",()=>{

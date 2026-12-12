@@ -783,12 +783,14 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
 }
 
 #climateV4[hidden], #climateDetailPanel[hidden], #climateDetailPanel [hidden] { display: none !important; }
+
 #climateV4 .cl-direct-tools {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr));
   gap: .5rem;
   margin-block: .6rem;
 }
+
 #climateV4 .cl-direct-tools button {
   min-height: 44px;
   border: 1px solid var(--cl-border);
@@ -796,6 +798,7 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
   background: #fffefa;
   color: #15281e;
 }
+
 #climateChoiceBank .cl-bank-choice {
   display: block;
   inline-size: 100%;
@@ -807,6 +810,7 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
   background: transparent;
   color: var(--app-text);
 }
+
 #climateChoiceBank .cl-bank-choice[aria-pressed="true"] {
   color: #26765a;
   font-weight: 700;
