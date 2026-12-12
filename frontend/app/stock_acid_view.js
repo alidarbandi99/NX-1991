@@ -268,7 +268,7 @@ function addSourceEvidence(section, settings, update, t, textElement) {
   return fields;
 }
 
-export function renderStockAcidControls({ direct, settings, container: temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en" }) {
+export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en" }) {
   function renderIrrigationAcidInput() {
     const section = document.createElement("fieldset");
     section.append(textElement("legend", t("stock.irrigationAcid")),
@@ -287,8 +287,8 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
     form.value = saved.citric_form || "anhydrous";
     const formLabel = textElement("label", t("stock.citricForm"));
     formLabel.append(form);
-    const endpointSection = document.createElement("details");
-    endpointSection.append(textElement("summary", t("stock.ureaEndpoint")));
+    const endpointSection = document.createElement("fieldset");
+    endpointSection.append(textElement("legend", t("stock.ureaEndpoint")));
     const endpointWarning = textElement("p", "", "hint");
     endpointWarning.setAttribute("aria-live", "polite");
     const endpointFields = {};
@@ -319,7 +319,6 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       formLabel.hidden = select.value !== "C6H8O7";
       refreshPreset();
       endpointSection.hidden = select.value !== 'urea_sulfuric';
-      if (select.value === "urea_sulfuric") endpointSection.open = true;
       endpointWarning.textContent = parsed.endpointIncomplete ? t("stock.ureaEndpointIncomplete") : "";
       fields.concentration_wt_percent.disabled = select.value === "urea_sulfuric";
       fields.density_g_ml.disabled = select.value === "C6H8O7" && form.value !== "solution";
@@ -368,7 +367,6 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
     refreshPreset();
     formLabel.hidden = select.value !== "C6H8O7";
     endpointSection.hidden = select.value !== 'urea_sulfuric';
-    endpointSection.open = select.value === "urea_sulfuric";
     fields.concentration_wt_percent.disabled = select.value === "urea_sulfuric";
     fields.density_g_ml.disabled = select.value === "C6H8O7" && form.value !== "solution";
     form.addEventListener("change", () => {
@@ -395,8 +393,8 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
 
   function renderAcidAdviceInputs(direct) {
     for (const id of direct ? ["direct"] : Object.keys(settings.tanks)) {
-      const section = document.createElement("details");
-      section.append(textElement("summary", id + " · " + t("stock.waterAcidAdvice")));
+      const section = document.createElement("fieldset");
+      section.append(textElement("legend", id + " · " + t("stock.waterAcidAdvice")));
       const chemical = document.createElement("select");
       populateAcidBank(chemical, bank, "preparation", locale, t);
       const saved = settings.water_acid_advice?.[id];
@@ -437,7 +435,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
         section.append(label);
       }
       section.append(feedback);
-      temperatureControls.append(section);
+      preparationContainer.append(section);
     }
   }
 
