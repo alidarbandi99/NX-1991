@@ -263,7 +263,7 @@ async function exerciseHistory(page){
       await page.evaluate(async locale=>{const {setLocale}=await import("/i18n/runtime.js");setLocale(locale,{persist:false});await document.fonts.ready;},locale);
       for(const [key,selector] of routes){
         const panel=await openStep(page,key);
-        await panel.locator(selector).first().waitFor({state:"visible"});
+        await panel.locator("#nutritionDetailBody").locator(selector).first().waitFor({state:"visible"});
         await capture(page,locale+"-"+width+"-"+key);
       }
     }

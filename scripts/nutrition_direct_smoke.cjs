@@ -7,6 +7,7 @@ async function assertNutritionDirect(browser, baseUrl) {
   page.on("pageerror", error => errors.push(String(error)));
   try {
     await page.goto(baseUrl);
+    await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
     await page.locator("#mobileAppNavigation [data-dashboard-route='modules']").click();
     await page.locator("#mobileModules [data-dashboard-route='solver']").click();
     const detail = page.locator("#nutritionDetailPanel");
