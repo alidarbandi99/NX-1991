@@ -6,6 +6,7 @@ const icon=id=>'<svg class="sl-icon" aria-hidden="true"><use href="#'+id+'"/></s
 const keys=["overview","analysis","texture","fertility","history"];
 const standardKeys = new Set("EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split(" "));
 const groups=["standard","basic","nutrients","salts","physical","special","all"];
+const groupTitleLabels={en:"Parameter group",fa:"گروه آزمایش",de:"Parametergruppe",es:"Grupo de parámetros",nl:"Parametergroep",zh:"检测项目组"};
 const standardLabels={en:"Standard soil test",fa:"آزمایش معمول خاک",de:"Standard-Bodenanalyse",es:"Análisis estándar",nl:"Standaard bodemtest",zh:"常规土壤检测"};
 const groupLabels={
  en:["Basic soil","Nutrients","Salinity & exchange","Texture & physical","Special tests / metals","All parameters"],
@@ -103,7 +104,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  function refreshMeasurementGroups(){
   const words=groupLabels[i18n.getLocale()]||groupLabels.en;
   const standard=standardLabels[i18n.getLocale()]||standardLabels.en;
-  groupTitle.textContent=local("soilEntryGroup");
+  groupTitle.textContent=groupTitleLabels[i18n.getLocale()]||groupTitleLabels.en;
   if(groupSelect.options[0]?.textContent!==standard)groupSelect.replaceChildren(...groups.map((key,i)=>new window.Option(i===0?standard:words[i-1],key)));
   groupSelect.value=selectedGroup;
   for(const row of q("soilMeasurements").tBodies[0].rows){const key=row.querySelector("input")?.getAttribute("aria-label")||"";const group=soilMeasurementGroup(key);row.toggleAttribute("data-sl-physical",group==="physical");row.toggleAttribute("data-sl-standard",standardKeys.has(key));row.toggleAttribute("data-sl-filter-hidden",selectedGroup==="standard"?!standardKeys.has(key):selectedGroup!=="all"&&selectedGroup!==group);}
