@@ -38,6 +38,11 @@ test("water culture exposes only documented water, DWC and NFT profiles", () => 
     assert.ok(metadata[filename].substrates.some(value => ["water", "dwc", "nft"].includes(value)));
   }
   assert.ok(matched.some(({ filename }) => filename === "AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml"));
+  const substrates = cropFilterValues(profiles, { cultivation: "water" }, "substrates");
+  assert.ok(substrates.length > 0);
+  assert.ok(substrates.every(value => ["water", "dwc", "nft"].includes(value)));
+  assert.deepEqual(filterCropProfiles(profiles, { cultivation: "water", substrates: "rockwool" }), []);
+  assert.deepEqual(cropFilterValues(profiles, { cultivation: "aeroponic" }, "substrates"), []);
 });
 
 test("unsupported cultivation and growth choices never fabricate matching formulas", async () => {
