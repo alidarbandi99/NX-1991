@@ -304,6 +304,7 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
         recipes = await api.fetchRecipes(t("errors.loadRecipes"));
       }
       renderOptions();
+      return true;
     } catch (error) {
       notifications.reportError(error, t("errors.saveFailed"));
     }
@@ -354,6 +355,7 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
     refreshLocalized() { setMode(mode); },
     refreshSetupWarning,
     loadSelected,
+    save,
     get loadedSolutionName() { return loadedSolutionName; },
     setMode,
     setProfiles({ recipeProfiles = [], solutions = [] } = {}) {
