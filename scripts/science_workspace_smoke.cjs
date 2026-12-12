@@ -268,7 +268,8 @@ async function verifyTissue(page) {
   assert.equal(await page.locator('[data-target-key="N_NO3"]').inputValue(), "");
   assert.equal(await page.locator('[data-target-key="K"]').isDisabled(), true);
   await page.locator("#solverAllowedClear").click();
-  await page.locator('#solverAllowedFertilizers input[value="KNO₃"]').check();
+  await page.locator('#solverAllowedFertilizers [data-fertilizer-name="KNO₃"]').click();
+  assert.equal(await page.locator('#solverAllowedFertilizers [data-fertilizer-name="KNO₃"]').getAttribute("aria-selected"), "true");
   const wueResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/solve" && response.request().method() === "POST");
   await page.locator("#solveBtn").click();
   const solved = await wueResponse;
@@ -343,7 +344,8 @@ async function verifyCombinedNutritionReport(page) {
   await page.locator('[data-target-key="N_total"]').fill("100");
   await page.locator('[data-target-key="P"]').fill("20");
   await page.locator("#solverAllowedClear").click();
-  await page.locator('#solverAllowedFertilizers input[value="KNO₃"]').check();
+  await page.locator('#solverAllowedFertilizers [data-fertilizer-name="KNO₃"]').click();
+  assert.equal(await page.locator('#solverAllowedFertilizers [data-fertilizer-name="KNO₃"]').getAttribute("aria-selected"), "true");
   const response = await solveLinkedReport(page);
   assert.ok(response.request().postDataJSON().lab_context.soil);
   assert.ok(response.request().postDataJSON().lab_context.tissue);
