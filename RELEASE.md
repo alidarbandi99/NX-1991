@@ -198,9 +198,9 @@ sha256sum -c horticalc-vX.Y.Z-linux.tar.gz.sha256
 Verify GitHub Actions provenance with the GitHub CLI:
 
 ```bash
-gh attestation verify horticalc-vX.Y.Z-windows-setup.exe --repo hydrobuddyor2-maker/HydroBuddy3
-gh attestation verify horticalc-vX.Y.Z-windows.zip --repo hydrobuddyor2-maker/HydroBuddy3
-gh attestation verify horticalc-vX.Y.Z-linux.tar.gz --repo hydrobuddyor2-maker/HydroBuddy3
+gh attestation verify horticalc-vX.Y.Z-windows-setup.exe --repo hydrobuddyor2-maker/Ali
+gh attestation verify horticalc-vX.Y.Z-windows.zip --repo hydrobuddyor2-maker/Ali
+gh attestation verify horticalc-vX.Y.Z-linux.tar.gz --repo hydrobuddyor2-maker/Ali
 ```
 
 Checksums and attestations do not provide Authenticode publisher identity.
