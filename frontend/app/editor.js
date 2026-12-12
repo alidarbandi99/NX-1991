@@ -692,7 +692,8 @@ async function saveLabelProduct() {
       applyLabelTemplate();
       fertilizerEditorFilter = name;
       fertEditorSearchInput.value = name;
-      applyFertilizerEditorFilter();
+      if (isActive()) applyFertilizerEditorFilter();
+      return true;
     }
   } finally {
     labelSave.disabled = false;
@@ -777,6 +778,7 @@ return {
   deactivate,
   mount,
   refreshLocalized: activate,
+  saveLabelProduct,
   setData,
 };
 }
