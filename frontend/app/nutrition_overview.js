@@ -11,6 +11,7 @@ const words = {
 const names = ["title","subtitle","workspace","uncalculated","calculated","waterGroup","water","waterHint","ro","notConfigured","cropGroup","cultivation","substrates","crop","stage","formulaGroup","formula","matching","fertilizer","fertilizers","solutionGroup","volume","acid","temperature","method","methods","targets","edit","calculate","report","checks","history","noResult","prepChecks","inventory","chemistry","comparison","prepPlan","copy","close","calculating"];
 const elements = ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"];
 const cropKeys = ["cultivation","substrates","crop","stage"];
+const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", temperatureEvidence: "stock.chemistryEnabled" };
 const q = id => document.getElementById(id);
 const node = (tag, cls, value) => {
   const result = document.createElement(tag);
@@ -63,7 +64,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   const workbench = q("nutritionWorkbench");
   const toolbar = root.querySelector(".nutrition-toolbar");
   const t = key => (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
-    || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || (directWords[i18n.getLocale()] || directWords.en)[directNames.indexOf(key)] || ({ roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits" }[key] ? i18n.t(({ roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits" })[key]) : key);
+    || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || (directWords[i18n.getLocale()] || directWords.en)[directNames.indexOf(key)] || (directTranslationKeys[key] ? i18n.t(directTranslationKeys[key]) : key);
   const ex = i => (extraWords[i18n.getLocale()] || extraWords.en)[i];
   let moved = [];
   let cleanup = [];
@@ -139,8 +140,10 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
     tile(solution,"volume","blue","home-drop",units.formatVolumeValue(units.litersToDisplayVolume(units.liters)) + " " + units.getVolumeUnitDefinition().symbol);
     tile(solution,"acid","purple","home-flask",setup?.irrigation_acid?.target_ph ?? "—");
+    tile(solution,"prepAcid","purple","home-flask","—");
     const waterTemperature=setup?.carrier_temperature?.temperature_c ?? setup?.irrigation_acid?.water_temperature_c;
     tile(solution,"temperature","gold","home-thermal",waterTemperature == null ? "— °C" : waterTemperature + " °C");
+    tile(solution,"temperatureEvidence","gold","cl-sliders","—");
     const mode = q("stockDeliveryMode");
     tile(solution,"method","aqua","home-modules",setup?.mode ? mode.selectedOptions[0]?.textContent : t("methods"));
     tile(solution,"tankSettings","aqua","cl-sliders","—");
@@ -460,7 +463,12 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         list.replaceChildren();
         for (const option of select.options) {
           if (!option.value || !option.textContent.toLocaleLowerCase().includes(query)) continue;
-          const item = node("button", "nutrition-choice", option.textContent);
+          const item = node("button", "nutrition-choice");
+          const parts = option.textContent.split(" | ");
+          const title = parts.length === 4 ? [parts[0], parts[2]].join(" — ") : option.textContent;
+          item.append(node("span", "nutrition-formula-name", title));
+          if (parts.length === 4) item.append(node("small", "nutrition-formula-source", [parts[1], parts[3]].join(" · ")));
+          item.title = option.textContent;
           item.type = "button";
           item.dataset.formulaId = option.value;
           item.setAttribute("aria-pressed", String(option.selected));
@@ -516,7 +524,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     }
     else if (key === "method") {
       renderChoices(q("stockDeliveryMode"));
-    } else if (["acid","temperature"].includes(key)) {
+    } else if (["acid","prepAcid","temperature","temperatureEvidence"].includes(key)) {
       for (const element of stocks.manualSetupNodes(key)) transfer(element);
       addPanelButton(t("apply"), closePanel, true);
     } else if (key === "history") {
