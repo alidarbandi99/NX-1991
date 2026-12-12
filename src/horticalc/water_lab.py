@@ -1,8 +1,9 @@
 """Independent analysis of source-water laboratory reports."""
 
 from horticalc.science_reference.soil_threshold_engine import BANK, water_thresholds
-from horticalc.water_evidence import evidence_status, parse_water_value
+from horticalc.water_evidence import evidence_status
 from horticalc.water_lab_analytics import analyze_water_chemistry
+from horticalc.water_lab_report import laboratory_water_report, normalize_water_measurements
 
 ION_FIELDS = (
     "Ca",
@@ -148,12 +149,12 @@ def _trace_results(values):
     return rows
 
 
-def interpret_water_sample(measurements, use, mm):
+def interpret_water_sample(measurements, use, mm, units=None):
     if use not in USES:
         raise ValueError("Invalid water use")
     if not measurements or measurements.keys() - UNITS.keys():
         raise ValueError("Enter water measurements using supported parameters")
-    values = {key: parse_water_value(value, key) for key, value in measurements.items()}
+    values, original = normalize_water_measurements(measurements, units, UNITS, mm)
     if not any(value is not None and value != "unknown" for value in values.values()):
         raise ValueError("Enter at least one reported measurement")
     quantified = {key: value for key, value in values.items() if isinstance(value, float)}
@@ -188,8 +189,11 @@ def interpret_water_sample(measurements, use, mm):
     results = screening["results"] if screening and use != "hydroponic" else []
     if use != "hydroponic":
         results.extend(_trace_results(values))
+    analytics = analyze_water_chemistry(quantified, metrics, conflicts, use, mm)
     return {
         "use": use,
+        "reported_measurements": original,
+        "laboratory_report": laboratory_water_report(quantified, analytics, use),
         "measurements": [
             {"key": key, "value": values[key], "unit": UNITS[key], "status": evidence_status(values[key])}
             for key in UNITS
@@ -198,5 +202,5 @@ def interpret_water_sample(measurements, use, mm):
         "results": results,
         "metrics": metrics,
         "conflicts": conflicts,
-        "analytics": analyze_water_chemistry(quantified, metrics, conflicts, use, mm),
+        "analytics": analytics,
     }

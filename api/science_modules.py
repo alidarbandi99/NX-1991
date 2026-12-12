@@ -22,6 +22,7 @@ from horticalc.science_reference.soil_interpreter import ELEMENTS, METALS_BANK, 
 from horticalc.science_reference.soil_threshold_engine import BANK
 from horticalc.soil_report_en import english_report, name_en
 from horticalc.water_lab import UNITS, USES, interpret_water_sample
+from horticalc.water_lab_report import EQUIVALENT_CHARGES
 
 router = APIRouter()
 router.include_router(cloud_router)
@@ -86,17 +87,18 @@ class WaterLabPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     measurements: dict[str, Any]
     use: str
+    units: dict[str, str] | None = None
 
 
 @router.get("/water-test/schema")
 def water_test_schema() -> dict:
-    return {"measurements": UNITS, "uses": USES}
+    return {"measurements": UNITS, "uses": USES, "equivalent_keys": list(EQUIVALENT_CHARGES)}
 
 
 @router.post("/water-test/diagnose")
 def water_test(payload: WaterLabPayload) -> dict:
     try:
-        return interpret_water_sample(payload.measurements, payload.use, load_molar_masses())
+        return interpret_water_sample(payload.measurements, payload.use, load_molar_masses(), payload.units)
     except (ValueError, KeyError, TypeError, ArithmeticError) as exc:
         raise HTTPException(422, detail=str(exc)) from exc
 

@@ -206,6 +206,7 @@
       "location": "Figure 4, agricultural topsoil SOC distribution",
       "scope": "National descriptive screening at 0.5 and 1%; not crop-specific sufficiency or fertilizer dose."
     },
+    "royan_water_report_examples": {"title": "Supplied Royan irrigation water reports 7291–7293, interpretation pages 2–4", "url": "https://www.royanplantcliniclab.com/", "scope": "General reporting convention, not a crop-specific limit or proof of toxicity; SAR uses FAO surface thresholds, with Royan general warning at 10."},
     "iran_lab_examples": {
       "title": "Iranian laboratory report interpretation ranges, three supplied anonymized examples",
       "url": "https://www.royanplantcliniclab.com/",
@@ -2681,6 +2682,179 @@
       },
       "method": null,
       "active": false
+    }
+  ],
+  "water_royan_rules": [
+    {
+      "key": "ECw",
+      "unit": "dS/m",
+      "source": "royan_water_report_examples",
+      "bands": [
+        {
+          "max": 3,
+          "status": "non_saline",
+          "inclusive": false
+        },
+        {
+          "max": null,
+          "status": "saline",
+          "inclusive": false
+        }
+      ]
+    },
+    {
+      "key": "pH",
+      "unit": "pH",
+      "source": "royan_water_report_examples",
+      "bands": [
+        {
+          "max": 6.5,
+          "status": "acidic",
+          "inclusive": false
+        },
+        {
+          "max": 7.5,
+          "status": "usual",
+          "inclusive": true
+        },
+        {
+          "max": null,
+          "status": "alkaline",
+          "inclusive": false
+        }
+      ]
+    },
+    {
+      "key": "HCO3",
+      "unit": "meq/L",
+      "source": "royan_water_report_examples",
+      "bands": [
+        {
+          "max": 1.5,
+          "status": "none",
+          "inclusive": false
+        },
+        {
+          "max": 4.5,
+          "status": "moderate",
+          "inclusive": true
+        },
+        {
+          "max": null,
+          "status": "severe",
+          "inclusive": false
+        }
+      ]
+    },
+    {
+      "key": "Cl",
+      "unit": "meq/L",
+      "source": "royan_water_report_examples",
+      "bands": [
+        {
+          "max": 2,
+          "status": "none",
+          "inclusive": false
+        },
+        {
+          "max": 6,
+          "status": "moderate",
+          "inclusive": true
+        },
+        {
+          "max": null,
+          "status": "severe",
+          "inclusive": false
+        }
+      ]
+    },
+    {
+      "key": "SO4",
+      "unit": "meq/L",
+      "source": "royan_water_report_examples",
+      "bands": [
+        {
+          "max": 5,
+          "status": "none",
+          "inclusive": false
+        },
+        {
+          "max": 15,
+          "status": "moderate",
+          "inclusive": true
+        },
+        {
+          "max": null,
+          "status": "severe",
+          "inclusive": false
+        }
+      ]
+    },
+    {
+      "key": "Na",
+      "unit": "meq/L",
+      "source": "royan_water_report_examples",
+      "bands": [
+        {
+          "max": 3,
+          "status": "none",
+          "inclusive": false
+        },
+        {
+          "max": 9,
+          "status": "moderate",
+          "inclusive": true
+        },
+        {
+          "max": null,
+          "status": "severe",
+          "inclusive": false
+        }
+      ]
+    },
+    {
+      "key": "Ca_Mg",
+      "unit": "meq/L",
+      "source": "royan_water_report_examples",
+      "bands": [
+        {
+          "max": 2,
+          "status": "low",
+          "inclusive": false
+        },
+        {
+          "max": 15,
+          "status": "adequate",
+          "inclusive": true
+        },
+        {
+          "max": null,
+          "status": "high",
+          "inclusive": false
+        }
+      ]
+    },
+    {
+      "key": "SAR",
+      "unit": "ratio",
+      "source": "fao_water",
+      "bands": [
+        {
+          "max": 3,
+          "status": "none",
+          "inclusive": false
+        },
+        {
+          "max": 9,
+          "status": "moderate",
+          "inclusive": true
+        },
+        {
+          "max": null,
+          "status": "severe",
+          "inclusive": false
+        }
+      ]
     }
   ],
   "water_rules": [

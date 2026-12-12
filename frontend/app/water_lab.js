@@ -260,7 +260,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     if(!a){ions.append(node("p",tr("noSample")));for(const key of ["stiff","piper","usslGraph"])card(charts,tr(key),tr("noSample"));return; }
     ions.append(node("h3",tr("ionsTitle")));
     appendEvidence(ions);
-    addTable([i18n.t("tissue.element"),"meq/L"],Object.entries(a.ions_meq_L).map(([k,v])=>[fieldLabel(k),display(v)]),ions);
+    addTable([i18n.t("tissue.element"),"mg/L","meq/L"],Object.entries(a.ions_meq_L).map(([k,v])=>[fieldLabel(k),display(report.measurements.find(r=>r.key===k)?.value ?? "—"),display(v)]),ions);
     if(a.missing_major_ions.length) ions.append(node("p",tr("missingFields")+": "+a.missing_major_ions.join(", ")));
     for(const [key,value] of Object.entries(a.indices)) {const screening=a.index_screening?.find(row=>row.key===key);card(ions,tr(key),display(value),screening?screeningText(screening):null);}
     if(a.major_ion_groups) card(ions,tr("balance"),display(a.major_ion_groups.major_ion_balance_percent),balanceText(a.major_ion_groups.charge_balance));
@@ -477,6 +477,21 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     }).join(" | ");
   }
 
+  function appendLaboratoryReport(){
+    const lab=report.laboratory_report;
+    if(!lab?.rows.length)return;
+    const fa=i18n.getLocale()==="fa";
+    output.append(node("h4",fa?"تفسیر عمومی آب آبیاری بر اساس رویان":"General irrigation water laboratory interpretation (Royan)"));
+    addTable([i18n.t("tissue.element"),i18n.t("science.value"),t("limits"),t("interpretation")],
+      lab.rows.map(row=>[row.key==="Ca_Mg"?"Ca + Mg":fieldLabel(row.key),display(row.value)+" "+row.unit,referenceRanges(row),labRating(row.status,fa)]));
+    if(lab.balance)output.append(node("p",(fa?"تعادل یون‌های گزارش‌شده: ":"Reported-ion balance: ")+display(lab.balance.cations)+" / "+display(lab.balance.anions)+" meq/L · "+display(lab.balance.percent)+"%"));
+    if(lab.balance&&!lab.balance.complete)output.append(node("p",fa?"تعادل بر اساس یون‌های اندازه‌گیری‌شده است؛ یون‌های گزارش‌نشده صفر فرض نشده‌اند.":"Balance uses measured ions only; missing ions are not assumed zero."));
+    output.append(node("p",fa?"حدود عمومی رویان جایگزین معیارهای اختصاصی محصول و فائو نیستند.":"Royan general limits do not replace crop-specific and FAO criteria."));
+  }
+  function labRating(status,fa){
+    const labels={non_saline:["غیرشور","Non-saline"],saline:["شور","Saline"],low:["کمبود","Low"],adequate:["مطلوب","Adequate"],high:["بالا","High"],acidic:["اسیدی","Acidic"],alkaline:["قلیایی","Alkaline"],usual:["مطلوب","Usual"]};
+    return labels[status]?.[fa?0:1] || statusLabel(status);
+  }
   function render() {
     output.replaceChildren(node("h3", lastInput.name || t("title")), node("p", t(report.use)),node("p",t("caption.sampleId")+": "+lastInput.id),node("p",tr("source")+": "+(lastInput.source||tr("sourceUnknown"))),node("p",tr("date")+": "+(lastInput.date||"—")));
     reportVisuals(output, ["ECw", "pH"].map(key => {
@@ -493,6 +508,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
       report.measurements.map(({ key, value, unit, status }) => [
         fieldLabel(key), value === "Trace" || value === "unknown" ? statusLabel(status) : display(value), unit, statusLabel(status),
       ]));
+    appendLaboratoryReport();
     output.append(node("h4", t("interpretation")));
     if (report.results.length) {
       addTable([i18n.t("tissue.element"), i18n.t("science.value"), t("interpretation"), t("limits"), t("reference")],
@@ -590,8 +606,15 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
         label.htmlFor = input.id;
         row.insertCell().append(label);
         row.insertCell().append(input);
-        row.insertCell().textContent = unit;
-        fields.set(key, { input, label });
+        const unitCell = row.insertCell();
+        let unitSelect;
+        if(schema.equivalent_keys?.includes(key)){
+          unitSelect=node("select");unitSelect.id="waterLabUnit-"+key;
+          unitSelect.setAttribute("aria-label",key+" "+t("unit"));
+          unitSelect.append(new window.Option(unit,unit),new window.Option("meq/L","meq/L"));
+          unitCell.append(unitSelect);
+        }else unitCell.textContent=unit;
+        fields.set(key, { input, label, unitSelect });
       }}
       q("Use").replaceChildren(...schema.uses.map((use) => new window.Option(t(use), use)));
       q("Use").value = schema.uses.includes(settings.use)?settings.use:"unspecified";
@@ -601,6 +624,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
       sampleDraft = bindFormDraft("horticalc.waterLab.sampleDraft.v1", q("Form"), {
         id: q("SampleId"), name: q("Name"), source: q("Source"), date: q("Date"), use: q("Use"),
         ...Object.fromEntries(Array.from(fields, ([key, field]) => [key, field.input])),
+        ...Object.fromEntries(Array.from(fields).filter(([,field])=>field.unitSelect).map(([key,field])=>["unit_"+key,field.unitSelect])),
       }, { onFailure: () => { q("Status").textContent = i18n.t("errors.saveFailed"); } });
       const rememberedId = q("SampleId").value;
       activeId = samples.some(sample => sample.id === rememberedId) ? rememberedId : null;
@@ -622,15 +646,16 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     if (!schema) return;
     invalidate();
     const version = gate.reserve();
-    const measurements = {};
-    for (const [key, { input }] of fields) {
+    const measurements = {}, units = {};
+    for (const [key, { input, unitSelect }] of fields) {
       const raw = input.value.trim();
       if (!raw) continue;
       const limit = raw.startsWith("<");
       const value = parseAssayInput(limit ? raw.slice(1) : raw);
       measurements[key] = Number.isFinite(value) ? limit ? "<" + value : value : raw;
+      if(unitSelect)units[key]=unitSelect.value;
     }
-    const payload = { measurements, use: q("Use").value };
+    const payload = { measurements, units, use: q("Use").value };
     const name = q("Name").value.trim();
     q("Interpret").disabled = true;syncCommands();
     q("Status").textContent = t("working");
@@ -639,7 +664,8 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
       if (!gate.isCurrent(version)) return;
       const source=q("Source").value.trim(),date=q("Date").value;
       activeId ||= sampleId();q("SampleId").textContent=activeId;
-      lastInput = { id:activeId, name, source, sourceId:source.normalize("NFKC").toLowerCase(), date, ...payload };
+      lastInput = { id:activeId, name, source, sourceId:source.normalize("NFKC").toLowerCase(), date, use:payload.use,
+        measurements:Object.fromEntries(result.measurements.map(row=>[row.key,row.value])), reported_measurements:result.reported_measurements };
       report = result;
       onReport(lastInput);
       render();
@@ -680,7 +706,11 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     q("Name").value = sample.name;
     q("Source").value=sample.source||"";q("Date").value=sample.date||"";
     q("Use").value = sample.use;
-    for (const [key, { input }] of fields) input.value = sample.measurements[key] ?? "";
+    for (const [key, { input, unitSelect }] of fields) {
+      const original=sample.reported_measurements?.[key];
+      input.value=original?.value ?? sample.measurements[key] ?? "";
+      if(unitSelect)unitSelect.value=original?.unit || schema.measurements[key];
+    }
     sampleDraft?.save();
     q("Form").requestSubmit();
   });
