@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const { URL } = require("node:url");
 const { assertStockWorkflow, assertSolverStockHandoff } = require("./stock_smoke.cjs");
 const { assertWaterLabWorkspace } = require("./water_lab_smoke.cjs");
-const { assertSettingsOverview } = require("./settings_smoke.cjs");
+const { assertSettingsOverview, assertSettingsLocaleRoundTrip } = require("./settings_smoke.cjs");
 
 const {
   assertAdaptivePresentation,
@@ -159,13 +159,7 @@ async function assertMobileHomeLayout(page) {
 
   await openTab("profile", "#settingsOverview");
   await assertSettingsOverview(page);
-  await page.locator("#mobileSettings #languageSelect").selectOption("fa");
-  await page.locator("html[lang=fa]").waitFor({ state: "attached" });
-  await page.locator("#settingsOverview").waitFor();
-  await page.locator('#settingsOverview [data-open="language"]').click();
-  await page.locator("#mobileSettings #languageSelect").selectOption("en");
-  await page.locator("html[lang=en]").waitFor({ state: "attached" });
-  await page.locator("#settingsOverview").waitFor();
+  await assertSettingsLocaleRoundTrip(page);
   await home.click();
   await homePage.waitFor();
   assert.equal(await page.locator("#mobileSettings").isVisible(), false);

@@ -43,8 +43,8 @@ export function createSettingsController({
   const normalizeTheme = (theme) => themeOptions.has(theme) ? theme : defaultTheme;
 
   function savePreferences(updates) {
-    persistPreferences(updates).then(() => {
-      document.dispatchEvent(new window.Event("agrinest:preferences-saved"));
+    persistPreferences(updates).then(saved => {
+      document.dispatchEvent(new window.CustomEvent("agrinest:preferences-saved", { detail: saved }));
     }).catch((error) => reportError(error, i18n.t("errors.saveFailed")));
   }
 
@@ -223,11 +223,11 @@ export function createSettingsController({
       solverHistoryLimitInput.disabled = true;
       solverHistorySettingsStatus.textContent = "";
       try {
-        await persistPreferences({ solver_history_limit: value });
+        const saved = await persistPreferences({ solver_history_limit: value });
         solverHistoryLimit = value;
         solverHistorySettingsStatus.textContent = i18n.t("history.limitSaved");
         onSolverHistoryChange();
-        document.dispatchEvent(new window.Event("agrinest:preferences-saved"));
+        document.dispatchEvent(new window.CustomEvent("agrinest:preferences-saved", { detail: saved }));
       } catch (error) {
         solverHistoryLimitInput.value = String(solverHistoryLimit);
         reportError(error, i18n.t("errors.saveFailed"));
@@ -276,7 +276,7 @@ export function createSettingsController({
   }
 
   async function restoreDisplayPreferences(values) {
-    await persistPreferences(values);
+    const saved = await persistPreferences(values);
     units.setVolumeUnit(values.volume_unit);
     units.setSolidDoseUnit(values.solid_dose_unit, true);
     units.setLiquidDoseUnit(values.liquid_dose_unit, true);
@@ -286,7 +286,7 @@ export function createSettingsController({
     if (languageSelect) languageSelect.value = i18n.getLocale();
     render();
     onUnitsChange();
-    document.dispatchEvent(new window.Event("agrinest:preferences-saved"));
+    document.dispatchEvent(new window.CustomEvent("agrinest:preferences-saved", { detail: saved }));
   }
 
   return { mount, render, restoreDisplayPreferences };

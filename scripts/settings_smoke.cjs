@@ -64,4 +64,15 @@ async function assertSettingsOverview(page) {
   assert.equal(await page.locator("#mobileSettings #themeSelect").isVisible(), false);
 }
 
-module.exports = { assertSettingsOverview };
+async function assertSettingsLocaleRoundTrip(page) {
+  await page.locator("#mobileSettings #languageSelect").selectOption("fa");
+  await page.locator("html[lang=fa]").waitFor({ state: "attached" });
+  await page.locator("#settingsOverview").waitFor();
+  assert.equal(await page.locator("#mobileSettings > .rail-settings").isVisible(), false);
+  await page.locator('#settingsOverview [data-open="language"]').click();
+  await page.locator("#mobileSettings #languageSelect").selectOption("en");
+  await page.locator("html[lang=en]").waitFor({ state: "attached" });
+  await page.locator("#settingsOverview").waitFor();
+}
+
+module.exports = { assertSettingsOverview, assertSettingsLocaleRoundTrip };

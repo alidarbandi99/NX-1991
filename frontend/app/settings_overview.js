@@ -71,6 +71,8 @@ export function mountSettingsOverview({ i18n, shell, api, settings }) {
     prefs.history = selected("solverHistoryLimit");
     prefs.version = escapeText(q("appVersion")?.textContent || "—");
     prefs.equipment = selected("stockEquipmentProfile");
+    prefs.cultivation = selected("cropFilter-cultivation");
+    prefs.substrate = selected("cropFilter-substrates");
     prefs.auto = tr(auto ? "On" : "Off");
   }
 function row(icon,label,key,state='',sub=''){return `<button class="row" data-open="${key}">${ic(icon)}<span class="label">${label}${sub?`<small>${sub}</small>`:''}</span>${state?`<span class="state">${state}</span>`:arrow}</button>`}
@@ -82,7 +84,7 @@ function status(text){return `<div class="statusline">${ic('lock')}<span>${text}
 function facts(a){return `<div class="factgrid">${a.map(([v,l])=>`<div class="fact"><strong>${v}</strong><small>${l}</small></div>`).join('')}</div>`}
 function group(cards){return `<div class="groups">${cards.join('')}</div>`}
 function general(){return `<div class="quick">${quick($('#st-farmArt').innerHTML,'Farm Profile','—','farm')}${quick(`<span class="bubble">${ic('ruler')}</span>`,'Units',`${prefs.volume} · ${prefs.solid} · ${prefs.liquid}`,'units')}${quick(`<span class="bubble blue">${ic('lang')}</span>`,'Language',prefs.language,'language')}</div>`+group([
-card('leaf','Cultivation Type',[row('leaf','Hydroponic','hydro'),row('leaf','Soil','soil'),row('layers','Substrate (Coco, Perlite…)','substrate')]),
+card('leaf','Cultivation Type',[row('leaf','Cultivation Type','cultivation',prefs.cultivation),row('layers','Substrate (Coco, Perlite…)','substrate',prefs.substrate)]),
 card('layers','System Mode',[row('monitor','Offline (Local)','offline'),row('cloud','Online (Cloud analysis)','online'),row('sync','Hybrid / cloud sync','hybrid',tr('Unavailable'))],'#0ba27d'),
 card('users','User & Access',[row('user','Users & roles','users',tr('Unavailable')),row('shield','Permissions','permissions',tr('Unavailable')),row('doc','View saved records','activity')]),
 card('bell','Notifications & Alerts',[row('flask','EC / pH review','ecalert'),row('pump','Injection / pump review','pumpalert'),row('temp','Climate readings & alerts','climatealert')],'#d58d08'),
@@ -188,11 +190,19 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     tanks: ["stocks", "stockDetails"], injection: ["stocks", "stockInjectionPanel"],
     safety: ["stocks", "stockIndustrialReview"]
   };
-  function snapshot() {
-    return Object.fromEntries(Object.entries(preferenceIds).map(([key, id]) => [key, key === "ui_scale" ? Number(q(id).value) : q(id).value]));
+  function snapshot(source) {
+    return Object.fromEntries(Object.entries(preferenceIds).map(([key, id]) => {
+      const value = source === undefined ? q(id).value : source?.[key];
+      if (![...q(id).options].some(option => option.value === String(value))) throw new Error(tr("Unsupported setting: ") + key);
+      return [key, key === "ui_scale" ? Number(value) : String(value)];
+    }));
   }
-  function saveLocalBackup() {
-    return storageSet(localKey, { schema: 1, scope: "display-and-units", created: new Date().toISOString(), preferences: snapshot() });
+  function saveLocalBackup(source) {
+    try {
+      return storageSet(localKey, { schema: 1, scope: "display-and-units", created: new Date().toISOString(), preferences: snapshot(source) });
+    } catch {
+      return false;
+    }
   }
   function exportBackup() {
     const record = { schema: 1, scope: "display-and-units", created: new Date().toISOString(), preferences: snapshot() };
@@ -321,7 +331,7 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
       shell.show("climate", { detail: "online" });
       return;
     }
-    if (key === "hydro" || key === "soil" || key === "substrate") {
+    if (key === "cultivation" || key === "substrate") {
       // The nutrition workspace owns bank choices. Never set an unvalidated value.
       shell.show("nutrition", { detail: key === "substrate" ? "substrates" : "cultivation" });
       return;
@@ -367,8 +377,8 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     if (!Object.values(preferenceIds).includes(event.target.id) && !["configLiters", "solverHistoryLimit", "stockEquipmentProfile"].includes(event.target.id)) return;
     if (preferenceDetail === "overview") render();
   });
-  document.addEventListener("agrinest:preferences-saved", () => {
-    if (auto && !saveLocalBackup() && shell.isActive("settings")) {
+  document.addEventListener("agrinest:preferences-saved", event => {
+    if (auto && !saveLocalBackup(event.detail ?? null) && shell.isActive("settings")) {
       note("Auto backup", "Storage unavailable.");
     }
     if (preferenceDetail === "overview" && shell.isActive("settings")) render();

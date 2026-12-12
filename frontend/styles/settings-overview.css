@@ -326,12 +326,13 @@
   flex: 1;
   min-width: 0;
   font-size: clamp(10px, 2.8vw, 13px);
+  text-align: start;
   overflow-wrap: anywhere;
 }
 
 #settingsOverview .row .state {
   color: var(--muted);
-  font-size: 9px;
+  font-size: clamp(10px, 2.8vw, 13px);
   overflow-wrap: anywhere;
   max-width: 45%;
   text-align: end;
@@ -527,15 +528,6 @@
 
 #mobileSettings .rail-settings-controls #configLiters {
   width: 100%;
-}
-
-#settingsOverview .row .state {
-  font-size: clamp(10px, 2.8vw, 13px);
-}
-
-#settingsOverview .row .label {
-  text-align: start;
-  overflow-wrap: break-word;
 }
 
 html[lang="fa"] #settingsOverview .row .label,

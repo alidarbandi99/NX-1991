@@ -121,6 +121,17 @@ export function revealClimateControl(action) {
     target.focus({preventScroll:true});
   });
 }
+function updateClimateMeasurementVisibility(action, single, reading) {
+  for (const id of ["climateFields","climateExtraFields"]) {
+    const parent=q(id);
+    for (const label of parent.children) {
+      const key=label.querySelector("input")?.getAttribute("aria-label");
+      label.hidden = single ? key !== action : action === "outside" ? readingExtras.has(key) : id === "climateExtraFields" && !readingExtras.has(key);
+    }
+    if (reading || single || (action === "outside" && id === "climateExtraFields")) parent.parentElement.hidden = !Array.from(parent.children).some(label => !label.hidden);
+  }
+}
+
 export function selectClimateDetail(action, i18n, onChoice) {
   const panel = q("climateDetailPanel");
   panel.dataset.navigationKey = action;
@@ -152,14 +163,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
     label.hidden = ["climateExpertCrop","climateExpertPeriod"].includes(id)
       || (["zone","history"].includes(action) && id === "climateTimestamp");
   }
-  for (const id of ["climateFields","climateExtraFields"]) {
-    const parent=q(id);
-    for (const label of parent.children) {
-      const key=label.querySelector("input")?.getAttribute("aria-label");
-      label.hidden = single ? key !== action : action === "outside" ? readingExtras.has(key) : id === "climateExtraFields" && !readingExtras.has(key);
-    }
-    if (reading || single || (action === "outside" && id === "climateExtraFields")) parent.parentElement.hidden = !Array.from(parent.children).some(label => !label.hidden);
-  }
+  updateClimateMeasurementVisibility(action, single, reading);
   for (const button of q("climateReportActions").querySelectorAll("button")) {
     button.hidden = report ? ["climateCalculate","climateReset"].includes(button.id) : ["climateExport","climateCopy","climatePrint","climatePdf"].includes(button.id);
   }
