@@ -195,7 +195,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode}) {
   function appendGroup(parent,g) {
     parent.append(g.grid);
     if (!g.optional.children.length) return;
-    const details=el("details"), summary=el("summary",detailText("advanced"));
+    const details=el("section"), summary=el("h3",detailText("advanced"));
     details.className="cl-advanced";
     captions.push([summary,"advanced"]);
     details.append(summary,g.optional);

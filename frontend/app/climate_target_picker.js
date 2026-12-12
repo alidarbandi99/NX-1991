@@ -14,14 +14,8 @@ export function selectedClimateReference(bank) {
 }
 export function mountTargetPicker({i18n,getBank,onChange}) {
   const crop=q("climateExpertCrop"), period=q("climateExpertPeriod");
-  const picker=q("climatePresetCrop"), phase=q("climatePresetPeriod");
   const info=q("climatePresetRange"), source=q("climatePresetSource");
   function refresh() {
-    picker.replaceChildren(...Array.from(crop.options,o=>new window.Option(o.textContent,o.value)));
-    phase.replaceChildren(...Array.from(period.options,o=>new window.Option(o.textContent,o.value)));
-    picker.value=crop.value;
-    phase.value=period.value;
-    phase.disabled=!crop.value;
     const selected=selectedClimateReference(getBank());
     const profile=selected?.profile;
     const locale=i18n.getLocale();
@@ -36,16 +30,8 @@ export function mountTargetPicker({i18n,getBank,onChange}) {
     }
     q("climatePresetHeading").textContent=climateText(locale,"reference");
   }
-  for (const [control,original] of [[picker,crop],[phase,period]]) {
-    control.addEventListener("change",()=>{
-      original.value=control.value;
-      original.dispatchEvent(new window.Event("change",{bubbles:true}));
-      refresh();
-      onChange();
-    });
-  }
-  crop.addEventListener("change",refresh);
-  period.addEventListener("change",refresh);
+  crop.addEventListener("change",()=>{refresh();onChange();});
+  period.addEventListener("change",()=>{refresh();onChange();});
   refresh();
   return {refresh};
 }

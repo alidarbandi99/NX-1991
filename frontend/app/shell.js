@@ -27,6 +27,7 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
   const solverMode = qs("#solverMode");
   const nutritionOverview = qs("#nutritionOverview");
   const climateOverview = qs("#climateV4");
+  const climateDetail = qs("#climateDetailPanel");
   const editorMode = qs("#fertilizerEditorMode");
   const waterSection = qs("#waterSection");
   const profileSection = qs("#profileSection");
@@ -60,6 +61,7 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
   const soilTabs = new Set(["overview", "analysis", "texture", "fertility", "history", "reference", "compare", "report", "fields", "physical"]);
   const workspaceTabs = new Map([["water-lab", waterTabs], ["tissue", tissueTabs], ["soil", soilTabs]]);
   workspaceTabs.set("nutrition", new Set(["water", "ro", "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "targets", "volume", "acid", "temperature", "method", "report", "history", "comparison", "inventory", "chemistry", "mode", "output", "economics", "prepPlan", "waterBank", "waterSettings", "overrides", "advanced", "tankSettings", "soilLink", "tissueLink", "roAnalysis", "waterBreakdown", "fertilizerTools", "nutrientLimits", "prepAcid", "temperatureEvidence", "newFormula", "newFertilizer"]));
+  workspaceTabs.set("climate", new Set(["context","zone","crop","period","readings","calculate","reference","targets","planning","light","engineering","ventilation","scenario","thermal","history","sensors","online","report","vpd","equipment","outside","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]));
   function normalizeDetail(view, detail) {
     const tabs = workspaceTabs.get(view);
     if (tabs) return tabs.has(detail) ? detail : "overview";
@@ -201,6 +203,8 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
     solverMode.classList.toggle("is-hidden", mode !== "solver");
     nutritionOverview.classList.toggle("is-hidden", mode !== "nutrition");
     climateOverview.classList.toggle("is-hidden", mode !== "climate");
+    climateOverview.hidden = mode === "climate" && currentDetail !== "overview";
+    climateDetail.hidden = mode !== "climate" || currentDetail === "overview";
     editorMode.classList.toggle("is-hidden", mode !== "editor");
     waterSection.classList.toggle("is-hidden", mode !== "water");
     profileSection.classList.toggle("is-hidden", !["calculator", "solver", "stocks"].includes(mode));
@@ -299,7 +303,7 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
     const savedPosition = !record && changed ? positions.get(positionKey(nextView, nextAnchor, nextDetail)) : null;
     if (savedPosition) {
       restorePosition(savedPosition);
-    } else if (scroll && ["dashboard", "nutrition"].includes(nextView)) {
+    } else if (scroll && ["dashboard", "nutrition", "climate"].includes(nextView)) {
       resetScrollPosition();
     } else if (scroll) {
       window.setTimeout(() => {

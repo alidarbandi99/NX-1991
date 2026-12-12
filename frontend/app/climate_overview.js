@@ -1,5 +1,4 @@
-import { workspaceHelp } from "./workspace_help.js";
-import { climateText, climateDetailText } from "./climate_v4_messages.js";
+import { climateText } from "./climate_v4_messages.js";
 const q = id => document.getElementById(id);
 const ns = "http://www.w3.org/2000/svg";
 const series = [["air_temp_c","reading","#de8d24","°C","meanTemp"],["rh_percent","reading","#208dbd","%","meanRh"],["air_vpd_kpa","physics","#278b50","kPa","meanVpd"]];
@@ -99,183 +98,101 @@ export function renderClimateOverview(report, day, i18n, selected) {
   renderTrend(entries);
 }
 export const detailRoutes = {
-  context: "climateZone", zone: "climateZone", crop: "climateExpertCrop", period: "climateExpertPeriod",
-  readings: "climateFields", calculate: "climateCalculate",
-  reference: "climateV4References", targets: "climatePresetPicker",
+  context: "climateContextPanel", zone: "climateContextPanel", crop: "climateChoiceBank", period: "climateChoiceBank",
+  readings: "climateMeasurementPanel", calculate: "climateMeasurementPanel",
+  reference: "climateV4References", targets: "climateTargetsPanel",
   planning: "climateLightPlanner", light: "climateLightPlanner",
   engineering: "climateEngineeringPlanner", ventilation: "climateVentPlanner",
   scenario: "climateDynamicPlanner", thermal: "climateThermalPlanner",
   history: "climateHistory", sensors: "climateSensorsPlanner", online: "climateCloudPlanner",
-  report: "climateResult", vpd: "climateVpdGuide",
+  report: "climateResult", vpd: "climateVpdGuide", equipment: "climateEquipmentPanel", outside: "climateExtraPanel",
 };
 const measurementActions = new Set(["air_temp_c", "rh_percent", "co2_ppm", "ppfd_umol_m2_s", "leaf_temp_c"]);
+const readingExtras = new Set(["ppfd_umol_m2_s", "illuminance_lux", "co2_ppm"]);
 let revealFrame;
 export function revealClimateControl(action) {
-  const dialog = q("climateDialog");
-  const target = measurementActions.has(action)
-    ? dialog.querySelector('input[aria-label="' + action + '"]') : q(detailRoutes[action]);
-  if (!target || !dialog.open) return;
-  for (let node = target; node && node !== dialog; node = node.parentElement) {
-    if (node.tagName === "DETAILS") node.open = true;
-  }
   window.cancelAnimationFrame(revealFrame);
   revealFrame = window.requestAnimationFrame(() => {
-    if (!dialog.open || !target.getClientRects().length) return;
-    if (!target.matches("button, input, select")) target.tabIndex = -1;
-    dialog.scrollTo({ top: 0, behavior: "instant" });
-    target.focus({ preventScroll: true });
-    if (measurementActions.has(action)) target.scrollIntoView({ block: "center", behavior: "instant" });
+    const panel = q("climateDetailPanel");
+    if (panel.hidden || panel.dataset.navigationKey !== action) return;
+    const target = measurementActions.has(action) ? panel.querySelector('input[aria-label="' + action + '"]') : q("climateTitle");
+    if (!target || !target.getClientRects().length) return;
+    target.tabIndex = target.matches("input") ? 0 : -1;
+    target.focus({preventScroll:true});
   });
 }
-const climateGroups = {
-  readings: ["context", "readings", "calculate", "targets"],
-  planning: ["light", "engineering", "ventilation", "scenario", "thermal"],
-  history: ["history", "report"],
-  analysis: ["sensors", "online", "reference", "vpd"],
-};
-
-function normalizeClimateAction(action) {
-  if (measurementActions.has(action)) return "readings";
-  if (["zone", "crop", "period"].includes(action)) return "context";
-  return action === "planning" ? "light" : action;
-}
-export function selectClimateDetail(action) {
-  const normalized = normalizeClimateAction(action);
-  const group = Object.keys(climateGroups).find(key => climateGroups[key].includes(normalized));
-  const nav = q("climateDetailLinks");
-  for (const button of nav.querySelectorAll("[data-cl-group]")) {
-    button.setAttribute("aria-pressed", String(button.dataset.clGroup === group));
+export function selectClimateDetail(action, i18n, onChoice) {
+  const panel = q("climateDetailPanel");
+  panel.dataset.navigationKey = action;
+  if (action === "overview") return;
+  const bank = q("climateChoiceBank");
+  bank.replaceChildren();
+  const choice = action === "crop" || action === "period";
+  const single = measurementActions.has(action);
+  const reading = ["readings","calculate"].includes(action);
+  const report = action === "report";
+  const context = ["context","zone","history"].includes(action);
+  const visible = new Set([detailRoutes[action], "climateStatus"]);
+  if (context) visible.add("climateContextPanel");
+  if (reading || single) {
+    visible.add("climateMeasurementPanel");
+    visible.add("climateExtraPanel");
   }
-  for (const panel of nav.querySelectorAll("[data-cl-group-panel]")) {
-    panel.hidden = panel.dataset.clGroupPanel !== group;
+  if (report) visible.add("climateOverviewMetrics");
+  if (reading || report) visible.add("climateReportActions");
+  if (["online","readings","calculate"].includes(action)) visible.add("climateModeNotice");
+  if (single || ["context","zone","targets","equipment","outside"].includes(action)) visible.add("climateApplyReading");
+  for (const child of panel.children) {
+    if (child.tagName !== "HEADER") child.hidden = !visible.has(child.id);
   }
-  for (const button of nav.querySelectorAll("[data-cl-detail], [data-cl-flow]")) {
-    button.setAttribute("aria-pressed", String((button.dataset.clDetail || button.dataset.clFlow) === normalized));
+  const titles = {context:"science.readingContext",zone:"science.zone",outside:"science.additionalClimate",calculate:"tissue.calculate"};
+  q("climateTitle").textContent = titles[action] ? i18n.t(titles[action]) : t(action);
+  for (const label of q("climateContextPanel").querySelectorAll(".climate-grid > label")) {
+    const id = label.querySelector("input,select")?.id;
+    label.hidden = ["climateExpertCrop","climateExpertPeriod"].includes(id)
+      || (["zone","history"].includes(action) && id === "climateTimestamp");
   }
-  workspaceHelp(nav, "climate." + group, locale());
-  const dialog = q("climateDialog");
-  dialog.dataset.clDetailGroup = group || "readings";
-  const focused = dialog.dataset.clFocused === "true";
-  const history = normalized === "history";
-  const report = normalized === "report";
-  const overview = dialog.querySelector(".climate-overview");
-  const measurement = q("climateFields").closest("fieldset");
-  const actions = q("climateCalculate").parentElement;
-  const mode = q("climateOfflineMode").parentElement;
-  const targetFields = q("climatePresetPicker").closest("details");
-  const results = [actions, q("climateStatus"), q("climateResult")];
-  const views = {
-    context: [overview, q("climateStatus")],
-    readings: [measurement, ...results],
-    calculate: [measurement, ...results],
-    targets: [measurement],
-    history: [overview],
-    report: [...results, q("climateReportNavigation")],
-    online: [mode, q("climateModeNotice")],
-  };
-  const visible = new Set(views[normalized] || []);
-  const target = q(detailRoutes[normalized]);
-  if (target?.parentElement === dialog) visible.add(target);
-  for (const child of dialog.children) {
-    if (child.matches("header, #climateDetailLinks, .mobile-workspace-links, .workspace-detail-help")) continue;
-    child.toggleAttribute("data-detail-hidden", focused && !visible.has(child));
+  for (const id of ["climateFields","climateExtraFields"]) {
+    const parent=q(id);
+    for (const label of parent.children) {
+      const key=label.querySelector("input")?.getAttribute("aria-label");
+      label.hidden = single ? key !== action : action === "outside" ? readingExtras.has(key) : id === "climateExtraFields" && !readingExtras.has(key);
+    }
+    if (reading || single || (action === "outside" && id === "climateExtraFields")) parent.parentElement.hidden = !Array.from(parent.children).some(label => !label.hidden);
   }
-  for (const child of overview.children) {
-    const pane = child.classList.contains("climate-zone-panel") || (history && child.id === "climateHistory");
-    child.toggleAttribute("data-detail-hidden", focused && !pane);
+  for (const button of q("climateReportActions").querySelectorAll("button")) {
+    button.hidden = report ? ["climateCalculate","climateReset"].includes(button.id) : ["climateExport","climateCopy","climatePrint","climatePdf"].includes(button.id);
   }
-  const zonePanel = overview.querySelector(".climate-zone-panel");
-  q("climateReportNavigation").hidden = !report;
-  for (const label of zonePanel.querySelectorAll(".climate-grid > label")) {
-    label.toggleAttribute("data-detail-hidden", focused && history && !label.querySelector("#climateZone, #climateStation"));
-  }
-  q("climateContextNext").hidden = focused && history;
-  for (const child of measurement.children) {
-    if (child.tagName === "LEGEND") continue;
-    child.toggleAttribute("data-detail-hidden", focused && ((normalized === "targets") !== (child === targetFields)));
-  }
-  if (report) q("climateResult").after(actions);
-  else q("climateStatus").before(actions);
-  for (const id of ["climateCalculate", "climateReset"]) {
-    q(id).toggleAttribute("data-detail-hidden", focused && report);
+  if (choice) {
+    const source=q(action === "crop" ? "climateExpertCrop" : "climateExpertPeriod");
+    for (const option of source.options) {
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="cl-bank-choice";
+      button.dataset.clBankValue=option.value;
+      button.textContent=option.textContent;
+      button.setAttribute("aria-pressed",String(option.selected));
+      button.addEventListener("click",()=>{
+        source.value=option.value;
+        source.dispatchEvent(new Event("change",{bubbles:true}));
+        onChoice();
+      });
+      bank.append(button);
+    }
   }
 }
 
-export function bindClimateOverview({openDetail, refresh, setOffline, i18n}) {
+export function bindClimateOverview({openDetail, refresh, setOffline}) {
   q("climateV4").addEventListener("click",event=>{
-    const button = event.target.closest("[data-cl-action]");
+    const button=event.target.closest("[data-cl-action]");
     if (!button) return;
-    const metric = button.querySelector("[data-cl-value]")?.dataset.clValue;
-    const action = measurementActions.has(metric) ? metric
-      : ({ zone_id: "zone", crop: "crop", period: "period", dewpoint_c: "report" })[metric] || button.dataset.clAction;
+    const metric=button.querySelector("[data-cl-value]")?.dataset.clValue;
+    const action=measurementActions.has(metric) ? metric
+      : ({zone_id:"zone",crop:"crop",period:"period",dewpoint_c:"report"})[metric] || button.dataset.clAction;
     if (action==="overview") refresh();
     else if (action==="offline") setOffline();
-    else if (Object.prototype.hasOwnProperty.call(detailRoutes, action) || measurementActions.has(action)) openDetail(action);
+    else if (Object.prototype.hasOwnProperty.call(detailRoutes,action) || measurementActions.has(action)) openDetail(action);
   });
-  const nav=q("climateDetailLinks");
-  function refreshContextSummary() {
-    const summary=q("climateContextSummary");
-    if (!summary) return;
-    const crop=q("climateExpertCrop"), period=q("climateExpertPeriod");
-    summary.textContent = [t("zone_id")+" · "+(q("climateZone").value||"—"), crop.selectedOptions[0]?.textContent, period.selectedOptions[0]?.textContent].filter(Boolean).join("  |  ");
-  }
-  function localizeNextButtons() {
-    for (const button of q("climateDialog").querySelectorAll("[data-cl-next-label]")) button.textContent=climateDetailText(locale(),button.dataset.clNextLabel);
-  }
-  q("climateDialog").addEventListener("input",refreshContextSummary);
-  q("climateDialog").addEventListener("change",refreshContextSummary);
-  function localize() {
-    const groups = document.createElement("div");
-    groups.className = "cl-detail-groups";
-    const panels = [];
-    for (const [group, actions] of Object.entries(climateGroups)) {
-      const tab = document.createElement("button");
-      tab.type = "button";
-      tab.dataset.clGroup = group;
-      tab.textContent = t(group);
-      groups.append(tab);
-      const panel = document.createElement("div");
-      panel.className = "cl-detail-actions";
-      panel.dataset.clGroupPanel = group;
-      for (const action of actions) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.dataset.clDetail = action;
-        button.textContent = action === "context" ? i18n.t("science.readingContext")
-          : action === "calculate" ? i18n.t("tissue.calculate") : t(action);
-        panel.append(button);
-      }
-      panels.push(panel);
-    }
-    const flow = document.createElement("div");
-    flow.className = "cl-flow";
-    for (const [action,key] of [["context","contextStep"],["readings","readingsStep"],["report","reportStep"]]) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.clFlow = action;
-      button.textContent = climateDetailText(locale(),key);
-      flow.append(button);
-    }
-    const context = document.createElement("p");
-    context.className = "cl-context-summary";
-    context.id = "climateContextSummary";
-    nav.replaceChildren(flow, context, groups, ...panels);
-    refreshContextSummary();
-    localizeNextButtons();
-    selectClimateDetail(q("climateDialog").dataset.navigationKey || "context");
-  }
-  q("climateDialog").addEventListener("click",event=>{
-    const group = event.target.closest("[data-cl-group]")?.dataset.clGroup;
-    if (group && Object.prototype.hasOwnProperty.call(climateGroups, group)) {
-      openDetail(climateGroups[group][0]);
-      return;
-    }
-    const control=event.target.closest("[data-cl-detail], [data-cl-flow]");
-    const action=control?.dataset.clDetail || control?.dataset.clFlow;
-    if (action) openDetail(action);
-  });
-  localize();
-  return localize;
 }
 export function renderReferences(bank, i18n) {
   const root=q("climateV4References");

@@ -36,15 +36,15 @@ async function assertAdaptivePresentation(page) {
   await page.locator("#waterLabSoilRoute").click();
   await soilPage.waitFor({ state: "visible" });
   await page.locator("#openClimate").click();
-  await page.locator("#climateDialog[open]").waitFor();
-  await page.waitForFunction(() => globalThis.history.state?.agrinestWorkspace?.dialog?.id === "climateDialog");
+  await page.locator("#climateDetailPanel:visible").waitFor();
+  await page.waitForFunction(() => globalThis.history.state?.agrinestWorkspace?.view === "climate" && globalThis.history.state?.agrinestWorkspace?.detail === "readings");
   await page.goBack();
-  await page.locator("#climateDialog").waitFor({ state: "hidden" });
+  await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
   await soilPage.waitFor();
   await page.goForward();
-  await page.locator("#climateDialog[open]").waitFor();
+  await page.locator("#climateDetailPanel:visible").waitFor();
   // Held keys must be consumed rather than falling through to host history.
-  const repeatedKeys = await page.locator("#climateDialog").evaluate(dialog =>
+  const repeatedKeys = await page.locator("#climateDetailPanel").evaluate(dialog =>
     ["ArrowLeft", "ArrowRight", "Escape"].map(key => dialog.dispatchEvent(
       new globalThis.KeyboardEvent("keydown", {
         key, altKey: key !== "Escape", repeat: true, bubbles: true, cancelable: true,
@@ -52,10 +52,10 @@ async function assertAdaptivePresentation(page) {
     )),
   );
   assert.deepEqual(repeatedKeys, [false, false, false]);
-  assert.equal(await page.locator("#climateDialog").isVisible(), true);
-  // A single real Escape still uses the native dialog cancellation path.
+  assert.equal(await page.locator("#climateDetailPanel").isVisible(), true);
+  // A single real Escape traverses the actual direct climate workspace history.
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
+  await soilPage.waitFor();
   await page.locator("#openLandAssessment").click();
   await page.locator("#landAssessmentDialog[open]").waitFor();
   await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
@@ -67,11 +67,11 @@ async function assertAdaptivePresentation(page) {
   await soilPage.waitFor();
   // Exercise the same cancelable event used by the real Android back adapter.
   await page.locator("#openClimate").click();
-  await page.waitForFunction(() => globalThis.history.state?.agrinestWorkspace?.dialog?.id === "climateDialog");
+  await page.waitForFunction(() => globalThis.history.state?.agrinestWorkspace?.view === "climate" && globalThis.history.state?.agrinestWorkspace?.detail === "readings");
   const rapidBack = await page.evaluate(() => [0, 1].map(() =>
     document.dispatchEvent(new globalThis.CustomEvent("agrinest:native-back", { cancelable: true }))));
   assert.deepEqual(rapidBack, [false, false]);
-  await page.locator("#climateDialog").waitFor({ state: "hidden" });
+  await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
   await soilPage.waitFor();
   assert.equal(await page.evaluate(() => document.dispatchEvent(new globalThis.CustomEvent("agrinest:native-back", { cancelable: true }))), false);
   await page.locator("#waterLab[data-active-water-tab=analysis]").waitFor();
@@ -82,7 +82,7 @@ async function assertAdaptivePresentation(page) {
     document.dispatchEvent(new globalThis.CustomEvent("agrinest:native-forward", { cancelable: true }))));
   assert.deepEqual(rapidForward, [false, false]);
   await soilPage.waitFor();
-  assert.equal(await page.locator("#climateDialog").isVisible(), false);
+  assert.equal(await page.locator("#climateDetailPanel").isVisible(), false);
   assert.match(await page.locator("#contextToolsClimate").innerText(), /VPD/);
   // Side-button event contract; physical mouse hardware is not emulated.
   const sideButton = button => page.evaluate(value => document.dispatchEvent(new globalThis.MouseEvent("mouseup", { button: value, cancelable: true })), button);

@@ -16,7 +16,7 @@
 }
 
 @media screen {
-  html[data-ui-layout="mobile"] :is(#climateDialog, #landAssessmentDialog, #nutritionDetailDialog, #settingsActionDialog, #soilBankPicker, .tm-picker) {
+  html[data-ui-layout="mobile"] :is(#landAssessmentDialog, #nutritionDetailDialog, #settingsActionDialog, #soilBankPicker, .tm-picker) {
     inline-size: min(100% - 1rem, 34rem);
     padding: clamp(0.6rem, 2.7vw, 0.9rem);
     border: 1px solid var(--app-border);
@@ -24,19 +24,19 @@
     background: var(--app-surface, #fffefa);
   }
 
-  html[data-ui-layout="mobile"] :is(#climateDialog, #landAssessmentDialog, #nutritionDetailDialog) .detail-dialog-heading {
+  html[data-ui-layout="mobile"] :is(#landAssessmentDialog, #nutritionDetailDialog) .detail-dialog-heading {
     min-inline-size: 0;
     padding-block: 0.25rem 0.45rem;
     border-block-end: 1px solid var(--app-border);
   }
 
-  html[data-ui-layout="mobile"] :is(#climateDialog, #landAssessmentDialog, #nutritionDetailDialog) .detail-dialog-heading h2 {
+  html[data-ui-layout="mobile"] :is(#landAssessmentDialog, #nutritionDetailDialog) .detail-dialog-heading h2 {
     font-size: clamp(1.05rem, 4.2vw, 1.35rem);
     line-height: 1.2;
     overflow-wrap: anywhere;
   }
 
-  html[data-ui-layout="mobile"] :is(#climateDetailLinks, #landAssessmentDialog .mobile-workspace-links) button {
+  html[data-ui-layout="mobile"] :is(#landAssessmentDialog .mobile-workspace-links) button {
     min-inline-size: 0;
     font-size: clamp(0.73rem, 2.8vw, 0.88rem);
     line-height: 1.2;
@@ -353,18 +353,18 @@ html[lang="fa"] .solar-date-trigger {
 }
 
 @media screen {
-  html[data-ui-layout="mobile"] :is(#landAssessmentDialog,#climateDialog) {
+  html[data-ui-layout="mobile"] :is(#landAssessmentDialog) {
     padding: 0;
     overflow-y: auto;
     scroll-padding-top: 4.7rem;
     overscroll-behavior: contain;
   }
 
-  html[data-ui-layout="mobile"] :is(#landAssessmentDialog,#climateDialog) > :not(header) {
+  html[data-ui-layout="mobile"] :is(#landAssessmentDialog) > :not(header) {
     margin-inline: .75rem;
   }
 
-  html[data-ui-layout="mobile"] :is(#landAssessmentDialog,#climateDialog) > header.detail-dialog-heading {
+  html[data-ui-layout="mobile"] :is(#landAssessmentDialog) > header.detail-dialog-heading {
     position: sticky;
     top: 0;
     inset-block-start: 0;
@@ -376,11 +376,11 @@ html[lang="fa"] .solar-date-trigger {
     border-bottom: 1px solid var(--app-border);
   }
 
-  html[data-ui-layout="mobile"] :is(#landAssessmentDialog,#climateDialog) > header h2 {
+  html[data-ui-layout="mobile"] :is(#landAssessmentDialog) > header h2 {
     margin: 0;
   }
 
-  html[data-ui-layout="mobile"] :is(#landAssessmentDialog,#climateDialog) > header button {
+  html[data-ui-layout="mobile"] :is(#landAssessmentDialog) > header button {
     min-height: 44px;
     padding: .5rem .85rem;
   }

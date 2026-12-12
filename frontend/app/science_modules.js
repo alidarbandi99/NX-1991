@@ -12,7 +12,7 @@ import { soilAdvice } from "../i18n/soil_advice.js";
 
 import { mountClimateWorkspace } from "./climate_workspace.js";
 
-export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, onClimateReading, onClimateProfiles, onSoilReport = () => {}, onSoilNavigate }) {
+export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, onClimateReading, onClimateProfiles, onSoilReport = () => {}, onSoilNavigate, onClimateNavigate, onClimateBack }) {
   const q = (id) => document.getElementById(id);
   const t = (key) => i18n.t("science." + key);
   const soilRows = new Map();
@@ -413,7 +413,7 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     } catch (error) { if(revision===soilRevision)q("soilStatus").textContent = error.message; }
     finally { if (revision === soilRevision && soilReport) q("soilReportPdf").disabled = false; }
   });
-  mountClimateWorkspace({ api, i18n, exportReport, onReading: onClimateReading, onProfiles: onClimateProfiles });
+  const climate = mountClimateWorkspace({ api, i18n, exportReport, onReading: onClimateReading, onProfiles: onClimateProfiles, onNavigate: onClimateNavigate, onBack: onClimateBack });
   i18n.onLocaleChange(() => {
     sampleOptions(q("soilSavedSample").value);
     void refreshAtlasFields();
@@ -429,5 +429,5 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
   });
   soilMobile = mountSoilMobile({i18n,format:displayNumber,onNavigate:onSoilNavigate,getState:()=>({report:soilReport,input:soilInput,schema:soilSchema,stats:soilSampleStats(savedSamples,atlasRecords)})});
   syncNutrition();
-  return { activateSoil, renderSoilTab: soilMobile.show, selectAtlasField: refreshAtlasFields };
+  return { activateSoil, renderClimateTab: climate.renderDetail, renderSoilTab: soilMobile.show, selectAtlasField: refreshAtlasFields };
 }

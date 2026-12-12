@@ -25,7 +25,7 @@ test("one language form and unique workspace anchors survive layout changes", ()
   assert.ok(!unique.has("dashboardLanguage"));
   assert.ok(!unique.has("desktopModuleSearch"));
   for (const match of html.matchAll(/data-workspace-jump="([^"]+)"/g)) assert.ok(unique.has(match[1]), match[1]);
-  for (const id of ["waterLab", "soilTestDialog", "plantTissueDialog", "climateDialog", "calculatorMode", "solverMode", "mobileModules", "mobileSettings", "mobileReports"]) assert.ok(unique.has(id), id);
+  for (const id of ["waterLab", "soilTestDialog", "plantTissueDialog", "climateDetailPanel", "calculatorMode", "solverMode", "mobileModules", "mobileSettings", "mobileReports"]) assert.ok(unique.has(id), id);
 });
 
 test("water laboratory workspace and report captions use all six shared catalogs", () => {

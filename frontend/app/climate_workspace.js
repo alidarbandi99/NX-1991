@@ -85,7 +85,7 @@ function drawTimeline(canvas, entries, formatNumber) {
   }
 }
 
-export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onProfiles = () => {} }) {
+export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onProfiles = () => {}, onNavigate, onBack }) {
   const q = id => document.getElementById(id);
   const t = key => i18n.t("science." + key);
   const inputs = new Map();
@@ -390,7 +390,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     if (!automatic && !validateReading()) return;
     clearReport();
     const revision = readingRevision;
-    const origin = q("climateDialog").dataset.navigationKey;
+    const origin = q("climateDetailPanel").dataset.navigationKey;
     busy = true;
     q("climateCalculate").disabled = q("climateSave").disabled = true;
     try {
@@ -403,7 +403,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       onReading?.(data);
       q("climateExport").disabled = q("climateCopy").disabled = q("climatePrint").disabled = q("climatePdf").disabled = false;
       q("climateStatus").textContent = t(save ? (data.inserted ? "readingSaved" : "alreadySaved") : "done");
-      if (!automatic && q("climateDialog").open && q("climateDialog").dataset.clFocused === "true" && q("climateDialog").dataset.navigationKey === origin) openOverviewDetail("report");
+      if (!automatic && !q("climateDetailPanel").hidden && q("climateDetailPanel").dataset.navigationKey === origin) openOverviewDetail("report");
       if (save) {
         q("climateHistoryDate").value = data.reading.timestamp.slice(0, 10);
         readingDraft?.save();
@@ -435,6 +435,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     }
     readingDraft?.restore("climateExpertCrop");
     targetPicker?.refresh();
+    if (!q("climateDetailPanel").hidden && q("climateDetailPanel").dataset.navigationKey === "crop") selectClimateDetail("crop",i18n,onBack);
     refreshOverview();
   }).catch(error => { q("climateStatus").textContent = error.message; });
   q("climateExpertCrop").addEventListener("change", clearReport);
@@ -450,20 +451,13 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   cloud = mountClimateCloud({ api, i18n, getReading: () => report?.reading });
   mountClimateSensors({ api, i18n, exportReport });
   function setMode(online) {
+    const changed = onlineMode !== online;
     onlineMode = online;
-    q("climateOfflineMode").setAttribute("aria-pressed", String(!online));
-    q("climateOnlineMode").setAttribute("aria-pressed", String(online));
     q("climateModeNotice").removeAttribute("data-i18n");
     q("climateModeNotice").textContent = t(online ? "modeOnlineNotice" : "localNotice");
-    for (const id of ["climateLightPlanner","climateEngineeringPlanner","climateVentPlanner",
-      "climateDynamicPlanner","climateThermalPlanner","climateSensorsPlanner","climateHistory"]) q(id).hidden = online;
-    q("climateCloudPlanner").hidden = !online;
-    q("climateCloudPlanner").open = online;
-    if (!online) cloud.invalidate();
+    if (changed && !online) cloud.invalidate();
     q("climateV4").querySelectorAll("[data-cl-action=offline], [data-cl-action=online]").forEach(button => button.setAttribute("aria-pressed", String((button.dataset.clAction === "online") === online)));
   }
-  q("climateOfflineMode").addEventListener("click", () => openOverviewDetail("readings"));
-  q("climateOnlineMode").addEventListener("click", () => openOverviewDetail("online"));
   q("climatePrint").addEventListener("click", () => { if (report) printFarmerReport(q("climateResult"), i18n); });
   q("climateHistoryPrint").addEventListener("click", () => { if (dayReport?.entries.length) printFarmerReport(q("climateHistoryResult"), i18n); });
   function bindPdf(id,rootId,statusId,revisionNow) {
@@ -484,51 +478,47 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   bindPdf("climatePdf","climateResult","climateStatus",()=>readingRevision);
   bindPdf("climateHistoryPdf","climateHistoryResult","climateHistoryStatus",()=>journalRevision);
   setMode(false);
-  q("openClimate").addEventListener("click", () => {
-    openOverviewDetail("context", document.documentElement.dataset.uiLayout === "mobile");
-    if (!onlineMode) {
-      if (q("climateHistory").open) void loadHistory();
-      else q("climateHistory").open = true;
-    }
-  });
+  q("openClimate").addEventListener("click", () => openOverviewDetail("readings"));
+  q("climateApplyReading").addEventListener("click", () => { readingDraft?.save(); onBack(); });
   for (const id of ["climateZone", "climateStation"]) q(id).addEventListener("input", () => {
     q(id).removeAttribute("aria-invalid");
     clearReport();
-    if (q("climateHistory").open) void loadHistory();
+    if (!q("climateDetailPanel").hidden && q("climateDetailPanel").dataset.navigationKey === "history") void loadHistory();
     else clearHistory();
   });
   for (const id of ["climateTimestamp", "climateTargetReference"]) q(id).addEventListener("input", clearReport);
   q("climateCalculate").addEventListener("click", () => calculate(false));
   q("climateSave").addEventListener("click", () => calculate(true));
   q("climateReset").addEventListener("click", reset);
-  q("climateHistory").addEventListener("toggle", () => { if (q("climateHistory").open) void loadHistory(); });
   q("climateHistoryDate").addEventListener("change", loadHistory);
   q("climateHistoryExport").addEventListener("click", () => exportReport(dayReport, "agrinest-nutrilab-climate-day.json"));
   q("climateExport").addEventListener("click", () => exportReport(report, "agrinest-nutrilab-climate-report.json"));
-  function openOverviewDetail(action, focused = true) {
-    if (action === "online") setMode(true);
-    else if (onlineMode) setMode(false);
-    const dialog = q("climateDialog");
-    dialog.dataset.navigationKey = action;
-    dialog.dataset.clFocused = String(focused);
-    selectClimateDetail(action);
-    if (!dialog.open) dialog.showModal();
-    if (action === "reference") renderReferences(referenceBank,i18n);
-    else q("climateV4References").hidden = true;
-    targetPicker?.refresh();
-    revealClimateControl(action);
+  function openOverviewDetail(action) {
+    onNavigate(action, {replace: !q("climateDetailPanel").hidden});
   }
-  const localizeDetailLinks = bindClimateOverview({openDetail:openOverviewDetail, refresh:refreshOverview, setOffline:()=>openOverviewDetail("readings"), i18n});
+  function renderDetail(action) {
+    const key=action || "overview";
+    setMode(key === "online");
+    selectClimateDetail(key,i18n,onBack);
+    if (key === "overview") { refreshOverview(); return; }
+    if (key === "history") void loadHistory();
+    if (key === "reference") renderReferences(referenceBank,i18n);
+    targetPicker?.refresh();
+    revealClimateControl(key);
+  }
+  bindClimateOverview({openDetail:openOverviewDetail, refresh:refreshOverview, setOffline:()=>openOverviewDetail("readings")});
   document.addEventListener("agrinest:climate-detail-open", event => {
     if (["context", "history"].includes(event.detail)) openOverviewDetail(event.detail);
-  });
-  q("climateDialog").addEventListener("agrinest:dialog-replay", event => {
-    event.preventDefault();
-    openOverviewDetail(event.detail || "context");
   });
   document.addEventListener("agrinest:climate-overview-open", () => {
     refreshOverview();
     void loadHistory();
+  });
+  q("climateDetailPanel").addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&!event.defaultPrevented){
+      event.preventDefault();
+      if(!event.repeat)onBack();
+    }
   });
   function scheduleManualCalculation() {
     window.clearTimeout(autoTimer);
@@ -542,7 +532,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   }
   targetPicker = mountTargetPicker({i18n,getBank:()=>referenceBank,onChange:refreshOverview});
   equipmentControls = mountEquipment(() => { clearReport(); scheduleManualCalculation(); });
-  readingDraft = bindFormDraft("horticalc.climate.readingDraft.v1", q("climateDialog"), {
+  readingDraft = bindFormDraft("horticalc.climate.readingDraft.v1", q("climateDetailPanel"), {
     ...draftFields(["climateZone", "climateStation", "climateTimestamp", "climateTargetReference",
       "climateExpertCrop", "climateExpertPeriod", "climateHistoryDate"]),
     ...Object.fromEntries(Array.from(inputs, ([key, field]) => [key, field.input])),
@@ -554,7 +544,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   }
   refreshOverview();
   i18n.onLocaleChange(() => {
-    localizeDetailLinks();
+    if (!q("climateDetailPanel").hidden) selectClimateDetail(q("climateDetailPanel").dataset.navigationKey,i18n,onBack);
     equipmentControls.localize();
     refreshCropLabels();
     targetPicker.refresh();
@@ -566,4 +556,5 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     else { clearOverview(); renderEmptyReport(); }
     if (dayReport) renderHistory(dayReport);
   });
+  return {renderDetail};
 }

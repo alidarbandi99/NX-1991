@@ -407,7 +407,7 @@ async function verifyClimateClipboard(page) {
   assert.equal(await page.locator("#climateOverviewMetrics .lab-gauge").count(), 1);
   const nativeText = await copyResultText(page, "#climateCopy", { contains: "Agrinest NutriLab" });
   assert.match(nativeText, /0\.592/);
-  const textareaCount = await page.locator("#climateDialog textarea").count();
+  const textareaCount = await page.locator("#climateDetailPanel textarea").count();
   const clipboard = await page.evaluateHandle(() => globalThis.navigator.clipboard);
   await clipboard.evaluate(device => device.writeText(""));
   try {
@@ -417,7 +417,7 @@ async function verifyClimateClipboard(page) {
     await page.locator("#climateCopy").click();
     const copied = await clipboard.evaluate(device => device.readText());
     assert.equal(copied.replace(/\r\n?/g, "\n"), nativeText);
-    assert.equal(await page.locator("#climateDialog textarea").count(), textareaCount);
+    assert.equal(await page.locator("#climateDetailPanel textarea").count(), textareaCount);
   } finally {
     await page.evaluate(() => { delete globalThis.navigator.clipboard; });
     await clipboard.dispose();
