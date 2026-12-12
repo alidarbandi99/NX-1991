@@ -385,7 +385,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
   box-shadow: none;
 }
 
-#nutritionDetailBody :is(.nutrition-advanced,.stock-temperature-advanced)>summary {
+#nutritionDetailBody .nutrition-advanced > summary {
   cursor: pointer;
   padding: .6rem;
   color: var(--app-heading-text);
@@ -474,14 +474,6 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
   gap: .55rem;
 }
 
-#nutritionDetailBody .stock-temperature-advanced {
-  border-top: 1px solid var(--nutrition-detail-line);
-}
-
-#nutritionDetailBody .stock-temperature-advanced label {
-  display: block;
-  margin-block: .55rem;
-}
 
 #nutritionDetailBody :is(input:not([type="checkbox"]),select,textarea) {
   max-width: 100%;
@@ -666,6 +658,8 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 #nutritionDetailBody .nutrition-choice {
+  display: block;
+  width: 100%;
   color: var(--app-text);
   background: var(--app-surface);
   border: 0;
@@ -684,6 +678,18 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   color: #246b48;
   background: transparent;
   font-weight: 700;
+}
+
+#nutritionDetailBody .nutrition-formula-name,
+#nutritionDetailBody .nutrition-formula-source {
+  display: block;
+  unicode-bidi: plaintext;
+}
+
+#nutritionDetailBody .nutrition-formula-source {
+  font-size: .75rem;
+  font-weight: 400;
+  opacity: .8;
 }
 
 #nutritionDetailBody input[type="search"] {
