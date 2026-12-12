@@ -135,7 +135,7 @@ async function assertMobileHomeLayout(page) {
   await page.locator("#atlasRecords").selectOption("");
   assert.equal(await page.locator("#atlasEmpty").isVisible(), true);
   assert.equal(await page.locator("#atlasMapImage").isVisible(), false);
-  assert.equal(await page.locator("#atlasZoomIn").isDisabled(), true);
+  assert.equal(await page.locator("#atlasZoomIn").isEnabled(), true);
   assert.equal(await page.locator("#landAssessmentDialog").isVisible(), false);
   await assertAtlasMapWithoutField(page);
   // Actual map zoom and recenter are exercised with a test-only saved raster by assertAtlasGesturesAndRefresh below.

@@ -60,6 +60,7 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
   const tissueTabs = new Set(["overview", "analysis", "diagnosis", "history", "diagnosticBank", "profileBank", "wueBank", "barsInfo", "radarInfo"]);
   const soilTabs = new Set(["overview", "analysis", "texture", "fertility", "history", "reference", "compare", "report", "fields", "physical", "cropBank", "stageBank", "fieldBank", "sampleBank", "compareBank"]);
   const workspaceTabs = new Map([["water-lab", waterTabs], ["tissue", tissueTabs], ["soil", soilTabs]]);
+  workspaceTabs.set("map", new Set(["field", "layers", "scenes", "soil", "archive"]));
   workspaceTabs.set("settings", new Set(["language", "theme", "scale", "units", "batch", "history", "clearhistory"]));
   workspaceTabs.set("nutrition", new Set(["water", "ro", "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "targets", "volume", "acid", "temperature", "method", "report", "history", "comparison", "inventory", "chemistry", "mode", "output", "economics", "prepPlan", "waterBank", "waterSettings", "overrides", "advanced", "tankSettings", "soilLink", "tissueLink", "roAnalysis", "waterBreakdown", "fertilizerTools", "nutrientLimits", "prepAcid", "temperatureEvidence", "newFormula", "newFertilizer"]));
   workspaceTabs.set("climate", new Set(["context","zone","crop","period","readings","calculate","reference","targets","planning","light","engineering","ventilation","scenario","thermal","history","sensors","online","report","vpd","equipment","outside","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]));
@@ -69,7 +70,7 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
     return view === "stocks" && ["overview", "lab-review"].includes(detail) ? detail : null;
   }
   const openDialog = () => {
-    const dialogs = qsa("dialog[open]");
+    const dialogs = qsa("dialog[open]:not([data-land-inline])");
     return dialogs[dialogs.length - 1];
   };
   const backButton = qs("#workspaceBack");
@@ -304,7 +305,7 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
     const savedPosition = !record && changed ? positions.get(positionKey(nextView, nextAnchor, nextDetail)) : null;
     if (savedPosition) {
       restorePosition(savedPosition);
-    } else if (scroll && ["dashboard", "nutrition", "climate", "settings"].includes(nextView)) {
+    } else if (scroll && ["dashboard", "nutrition", "climate", "settings", "map"].includes(nextView)) {
       resetScrollPosition();
     } else if (scroll) {
       window.setTimeout(() => {

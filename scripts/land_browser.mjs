@@ -15,8 +15,10 @@ try{
   await page.goto(url.href,{waitUntil:"load"});
   await page.waitForFunction(()=>document.querySelector("#apiStatus").dataset.state==="ready",null,{timeout:120000});
   await page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="settings"]').click();
+  await page.locator('#settingsOverview [data-open="language"]').click();
   await page.locator("#mobileSettings #languageSelect").selectOption("fa");
   await page.waitForFunction(()=>document.documentElement.lang==="fa" && document.documentElement.dir==="rtl");
+  await page.locator("#workspaceBack").click();
   await page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="map"]').click();
   const atlas = page.locator("#mobileAtlas");
   await atlas.waitFor();

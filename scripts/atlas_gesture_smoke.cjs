@@ -117,16 +117,22 @@ async function assertAtlasSoilLink(page) {
 }
 
 async function assertAtlasMapWithoutField(page) {
+  await page.locator("#atlasZoomIn").click();
+  await page.locator(".atlas-location-tiles").waitFor();
+  await page.locator(".atlas-location-actions button").last().click();
   await page.locator('#mobileAtlas [data-atlas-layer="map"]').click();
   const map = page.locator(".atlas-location-tiles");
   await map.waitFor();
   assert.equal(await page.locator("#landAssessmentDialog").isVisible(), false);
+  assert.equal(await page.locator(".atlas-location-actions button").first().isEnabled(), true);
   // Zoom from world view, then choose the two field corners on the same surface.
   for (let i = 0; i < 3; i++) await map.click({position: {x: 90, y: 80}});
   await map.click({position: {x: 80, y: 90}});
   await map.click({position: {x: 110, y: 120}});
   await page.locator(".atlas-location-actions button").nth(3).click();
   await page.locator("#landAssessmentDialog[open]").waitFor();
+  assert.equal(await page.locator("#landAssessmentDialog").evaluate(el => el.matches(":modal")), false);
+  assert.equal(await page.locator("#atlasMapFrame").isVisible(), false);
   await page.waitForFunction(() => document.activeElement?.id === "landName");
   assert.ok(Number(await page.locator("#landEast").inputValue()) > Number(await page.locator("#landWest").inputValue()));
   assert.ok(Number(await page.locator("#landNorth").inputValue()) > Number(await page.locator("#landSouth").inputValue()));

@@ -480,8 +480,55 @@ html[data-ui-layout="mobile"] #mobileAtlas {
   background: transparent;
 }
 
-.atlas-pick-location::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+#mobileAtlas .atlas-pick-location {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+}
+
+/* The original land controls are moved into one non-modal atlas workspace. */
+#mobileAtlas:has(> #landAssessmentDialog[open]) > :not(#landAssessmentDialog) {
+  display: none !important;
+}
+
+#mobileAtlas > #landAssessmentDialog:not([open]) {
+  display: none;
+}
+
+html[data-ui-layout] #mobileAtlas > #landAssessmentDialog[open] {
+  position: static;
+  inset: auto;
+  display: grid;
+  width: 100%;
+  inline-size: 100%;
+  max-width: none;
+  max-height: none;
+  max-inline-size: none;
+  max-block-size: none;
+  height: auto;
+  margin: 0;
+  padding: 8px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  min-width: 0;
+  background: var(--app-surface, #fffefa);
+}
+
+html[data-ui-layout] #mobileAtlas > #landAssessmentDialog > header.detail-dialog-heading,
+html[data-ui-layout] #mobileAtlas > #landAssessmentDialog > #landFieldActions {
+  position: static;
+}
+
+#mobileAtlas > #landAssessmentDialog [data-detail-hidden] {
+  display: none !important;
+}
+
+#mobileAtlas > #landAssessmentDialog .land-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+#mobileAtlas > #landAssessmentDialog .mobile-workspace-links {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
 }

@@ -79,9 +79,9 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
 
   function updateZoomButtons() {
     const available = frame.dataset.mapKind === "field";
-    zoomIn.disabled = !available || zoom === maxZoom;
-    zoomOut.disabled = !available || zoom === 1;
-    recenter.disabled = !available;
+    zoomIn.disabled = available && zoom === maxZoom;
+    zoomOut.disabled = available && zoom === 1;
+    recenter.disabled = false;
   }
 
   function setZoom(value, point) {
@@ -201,6 +201,9 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
       "map-layers": "landLayer", "map-center": "landLon", "map-add": "landName",
       "map-details": "landName", "map-report": field ? "landOutput" : "landRecords"
     };
+    if (route === "map-center") { openMap(); return; }
+    if (route === "map-layers" && !field) { openMap(); return; }
+    mapPicker.close();
     const target = options.target || targets[route];
     const newField = route === "map-add";
     const fieldId = newField ? undefined : (options.record?.id || field?.id);
@@ -244,6 +247,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
 
   root.addEventListener("click", event => {
     const button = event.target.closest("button");
+    if (button?.closest("#landAssessmentDialog")) return;
     if (!button || button.disabled) return;
     if (button.dataset.atlasTarget) openTarget(button.dataset.atlasTarget);
     else if (button.dataset.atlasLayer) selectLayer(button.dataset.atlasLayer);
@@ -269,9 +273,17 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     render();
     onSelection(selectedField());
   });
-  zoomIn.addEventListener("click", () => setZoom(zoom + 0.5));
-  zoomOut.addEventListener("click", () => setZoom(zoom - 0.5));
-  recenter.addEventListener("click", () => setZoom(1));
+  function changeMapZoom(delta) {
+    if (displayedMap) { setZoom(zoom + delta * 0.5); return; }
+    if (!mapPicker.isOpen()) openMap();
+    mapPicker.zoomBy(delta);
+  }
+  zoomIn.addEventListener("click", () => changeMapZoom(1));
+  zoomOut.addEventListener("click", () => changeMapZoom(-1));
+  recenter.addEventListener("click", () => {
+    if (displayedMap) setZoom(1);
+    else openMap();
+  });
   image.addEventListener("error", () => {
     if (frame.dataset.mapKind === "field") {
       showImage(null);
@@ -282,5 +294,5 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   setZoom(1);
   renderControls();
 
-  return { setRecords, markUnavailable, openDetails, refreshLocale: render };
+  return { setRecords, markUnavailable, openDetails, closePicker: mapPicker.close, refreshLocale: render };
 }

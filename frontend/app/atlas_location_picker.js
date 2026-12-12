@@ -40,6 +40,9 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   }
   const labels = () => captions[i18n.getLocale()] || captions.en;
   let center, level, first, second, box, drag, savedCorners, generation = 0;
+  const activePointers = new Map();
+  let pinch = null;
+  let suppressPick = false;
   const tiles = new Map();
   const scale = () => 256 * 2 ** level;
   const position = (x, y) => [wrap(center[0] + (x - map.clientWidth / 2) / scale()), clamp(center[1] + (y - map.clientHeight / 2) / scale())];
@@ -69,7 +72,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
           img.alt = "";
           img.draggable = false;
           img.referrerPolicy = "strict-origin-when-cross-origin";
-          img.onerror = () => { if (img.isConnected) hint.textContent = i18n.t("land.providerUnavailable"); };
+          img.onerror = () => { if (img.isConnected && !panel.hidden) hint.textContent = i18n.t("land.providerUnavailable"); };
           img.src = "https://tile.openstreetmap.org/" + [level, ((x % count) + count) % count, y].join("/") + ".png";
           map.append(img);
           tiles.set(key,img);
@@ -83,6 +86,11 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     drawBoundary(saved, savedCorners);
     plus.disabled = level >= 19;
     minus.disabled = level <= 1;
+  }
+  function zoomBy(delta) {
+    if (panel.hidden) return;
+    level = Math.max(1, Math.min(19, level + delta));
+    draw();
   }
   function pick(point) {
     if (level < 12) { center = point; level = Math.min(15, level + 4); draw(); return; }
@@ -104,9 +112,12 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     for (const img of tiles.values()) img.remove();
     tiles.clear();
     drag = null;
+    activePointers.clear();
+    pinch = null;
+    suppressPick = false;
   }
-  const plus = button("+", () => { level++; draw(); });
-  const minus = button("−", () => { level--; draw(); });
+  const plus = button("+", () => zoomBy(1));
+  const minus = button("−", () => zoomBy(-1));
   const gps = button("⌖", () => {
     const current = generation;
     const fail = () => { if (current === generation) hint.textContent = i18n.t("land.gpsFailed"); };
@@ -126,24 +137,55 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   map.append(saved, selection);
   panel.append(map,credit,controls,hint);
   frame.append(panel);
+  function pointerDistance() {
+    const [a,b] = activePointers.values();
+    return b ? Math.hypot(a.x-b.x,a.y-b.y) : 0;
+  }
   map.addEventListener("pointerdown", e => {
-    if (!e.isPrimary || e.button !== 0) return;
-    drag = {x:e.clientX, y:e.clientY, center:[...center], moved:false};
+    if (e.button !== 0 || panel.hidden) return;
+    activePointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
     map.setPointerCapture(e.pointerId);
+    if (activePointers.size === 1) {
+      suppressPick = false;
+      drag = {x:e.clientX, y:e.clientY, center:[...center], moved:false};
+    } else {
+      suppressPick = true;
+      drag = null;
+      pinch = {distance:pointerDistance(),level};
+    }
   });
   map.addEventListener("pointermove", e => {
-    if (!drag || !e.isPrimary) return;
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
+    if (pinch && activePointers.size === 2) {
+      const distance = pointerDistance();
+      if (pinch.distance > 0 && distance > 0) {
+        level = Math.max(1,Math.min(19,Math.round(pinch.level + Math.log2(distance/pinch.distance))));
+        draw();
+      }
+      return;
+    }
+    if (!drag || suppressPick) return;
     const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
     if (Math.hypot(dx,dy)>4) drag.moved = true;
     if (drag.moved) { center=[wrap(drag.center[0]-dx/scale()),clamp(drag.center[1]-dy/scale())]; draw(); }
   });
-  map.addEventListener("pointerup", e => {
-    if (!drag || !e.isPrimary) return;
-    const rect=map.getBoundingClientRect();
-    if (!drag.moved) pick(position(e.clientX-rect.left,e.clientY-rect.top));
+  function finishPointer(e) {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.delete(e.pointerId);
+    if (e.type === "pointerup" && !suppressPick && drag && !drag.moved) {
+      const rect=map.getBoundingClientRect();
+      pick(position(e.clientX-rect.left,e.clientY-rect.top));
+    }
     drag=null;
-  });
-  map.addEventListener("pointercancel", () => { drag=null; });
+    if (!activePointers.size) { pinch=null; suppressPick=false; }
+  }
+  for (const type of ["pointerup","pointercancel","lostpointercapture"]) map.addEventListener(type,finishPointer);
+  map.addEventListener("wheel", e => {
+    if (panel.hidden || !e.deltaY) return;
+    e.preventDefault();
+    zoomBy(e.deltaY < 0 ? 1 : -1);
+  }, {passive:false});
   map.addEventListener("keydown", e => {
     const delta = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if (delta) { center=[wrap(center[0]+delta[0]*64/scale()),clamp(center[1]+delta[1]*64/scale())]; draw(); }
@@ -167,5 +209,5 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     hint.textContent=labels()[1]; confirm.textContent=labels()[3]; confirm.disabled=true;
     for (const [b,k] of [[plus,"aria.scaleUp"],[minus,"aria.scaleDown"],[gps,"land.gps"],[cancel,"tissue.close"]]) b.setAttribute("aria-label",i18n.t(k));
     map.setAttribute("aria-label",labels()[1]); draw(); map.focus({preventScroll:true});
-  }, close };
+  }, close, zoomBy, isOpen: () => !panel.hidden };
 }

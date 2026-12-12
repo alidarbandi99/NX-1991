@@ -46,7 +46,6 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
   if (!logs || typeof logs !== "object" || Array.isArray(logs)) logs = {};
   const fieldDialog = q("dashboardFieldLog");
   let selectedMenu = "";
-  let temporaryMapTab = false;
   let workspaceTab = "home";
   let returnFromSettings = "dashboard";
 
@@ -401,18 +400,11 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
     if (shell.isActive("settings")) shell.back(returnFromSettings);
   });
 
-  function openMap(route, mobile) {
-    if (mobile || route === "map") {
-      if (!shell.isActive("map")) shell.show("map");
-      if (route !== "map") void mapRefresh.then(() => {
-        if (shell.isActive("map")) atlas.openDetails(route);
-      });
-      return;
-    }
-    temporaryMapTab = true;
-    setTab("map");
-    const target = { "map-layers": "landLayer", "map-center": "landLon" }[route];
-    void landAssessment.open({ fieldId: mapRecord?.id, target });
+  function openMap(route) {
+    shell.show("map");
+    if (route !== "map") void mapRefresh.then(() => {
+      if (shell.isActive("map")) atlas.openDetails(route);
+    });
   }
 
   function openReportRoute(button, route) {
@@ -458,7 +450,7 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
     } else if (route in routes) shell.show(routes[route]);
     else if (route === "reports") shell.show("reports");
     else if (route === "compare") shell.show("solver", { anchor: "solver-comparison" });
-    else if (route.startsWith("map")) openMap(route, mobile);
+    else if (route.startsWith("map")) openMap(route);
     else if (route === "climate") {
       if (button.closest("#mobileReports")) {
         document.dispatchEvent(new window.CustomEvent("agrinest:climate-detail-open", { detail: "history" }));
@@ -489,7 +481,7 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
 
   menu.addEventListener("close", () => {
     if (menu.open) return;
-    if (!temporaryMapTab) setTab(workspaceTab);
+    setTab(workspaceTab);
   });
   const landDialog = q("landAssessmentDialog");
   window.addEventListener(LAND_REPORTS_CHANGE, () => {
@@ -497,7 +489,6 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
   });
   landDialog.addEventListener("close", () => {
     mapRefresh = refreshMap(landAssessment.atlasSelection());
-    temporaryMapTab = false;
     setTab(workspaceTab);
   });
   mapImage.addEventListener("error", () => {
@@ -510,6 +501,7 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
   setTab("home");
   return {
     onView(view, previousView) {
+      if (view !== "map") atlas.closePicker();
       if (view === "settings" && previousView !== "settings") returnFromSettings = previousView;
       workspaceTab = { dashboard: "home", map: "map", settings: "profile", reports: "reports" }[view] ?? "modules";
       setTab(workspaceTab);

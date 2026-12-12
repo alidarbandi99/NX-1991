@@ -137,7 +137,7 @@ export function bindTabNavigation(nav, selector) {
   if (!nav) return;
   const buttons = () => Array.from(nav.querySelectorAll(selector)).filter(button => !button.hidden && !button.disabled && button.getClientRects().length);
   const eligible = () => {
-    const dialogs = Array.from(document.querySelectorAll("dialog[open]"));
+    const dialogs = Array.from(document.querySelectorAll("dialog[open]:not([data-land-inline])"));
     return !dialogs.length || dialogs.at(-1).contains(nav);
   };
   function move(direction, focused = null) {

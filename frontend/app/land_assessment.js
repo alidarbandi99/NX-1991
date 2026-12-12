@@ -9,7 +9,7 @@ import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY } from "./l
 import { centerBounds,mapPoint,cornerBounds,fetchWorld,searchEopf,fetchIndex,fieldRecord,reportRecord,validateData,cropWorldMap } from "./land_layers.js";
 import { listReports,saveReport,deleteReport } from "./land_store.js";
 
-export function mountLandAssessment({ i18n }) {
+export function mountLandAssessment({ i18n, shell }) {
   const q=id=>document.getElementById(id);
   const t=k=>i18n.t("land."+k);
   const coords=["landWest","landSouth","landEast","landNorth"];
@@ -188,6 +188,11 @@ export function mountLandAssessment({ i18n }) {
     render();status(t("restored"));
   }
   const landDialog = q("landAssessmentDialog");
+  landDialog.dataset.landInline = "";
+  q("mobileAtlas").append(landDialog);
+  let pendingOpen;
+  let openingForm = false;
+  const pageForTarget = target => target === "landOutput" ? "archive" : q(target)?.closest("[data-land-pane]")?.dataset.landPane;
   const refreshCropBank = bindCropSuggestions(q("landCrop"), i18n);
   const landNav = landDialog.querySelector(".mobile-workspace-links");
   const landPages = { field: ["landName", "landLon"], layers: ["landLayer"], scenes: ["landStart"], soil: ["landProperty"], archive: ["landRecords"] };
@@ -199,9 +204,9 @@ export function mountLandAssessment({ i18n }) {
   }
   function selectLandPage(page) {
     landPage = Object.prototype.hasOwnProperty.call(landPages, page) ? page : "field";
-    const focused = landDialog.dataset.landFocused === "true";
+    const focused = true;
     for (const panel of landDialog.querySelectorAll("[data-land-pane]")) {
-      const visible = panel.dataset.landPane === landPage || (landPage === "layers" && panel === locationPanel);
+      const visible = panel.dataset.landPane === landPage || (landPage === "layers" && panel === locationPanel && !coords.every(id => q(id).value.trim()));
       panel.toggleAttribute("data-detail-hidden", focused && !visible);
     }
     for (const button of landNav.querySelectorAll("button")) {
@@ -228,25 +233,23 @@ export function mountLandAssessment({ i18n }) {
   landNav.addEventListener("click", event => {
     const page = event.target.closest("[data-land-page]")?.dataset.landPage;
     if (!page) return;
-    landDialog.dataset.landFocused = "true";
-    selectLandPage(page);
-    landDialog.scrollTo({ top: 0, behavior: "instant" });
+    shell.show("map", { detail: page });
   });
   renderLandNav();
   i18n.onLocaleChange(renderLandNav);
-  async function open({ fieldId, target, newField = false, pickedBounds, layer, index } = {}) {
+  async function openForm(page, { fieldId, target, newField = false, pickedBounds, layer, index } = {}) {
     const dialog = q("landAssessmentDialog");
     const request = ++openRequest;
     returnToAtlasAfterSave = Boolean(pickedBounds);
     explicitAtlasSelection = undefined;
-    dialog.dataset.landFocused = String(Boolean(target) || document.documentElement.dataset.uiLayout === "mobile");
-    const page = !pickedBounds && (layer || target === "landWorld")
-      ? "layers"
-      : target === "landOutput" ? "archive" : q(target)?.closest("[data-land-pane]")?.dataset.landPane;
-    selectLandPage(page || "field");
-    if (!dialog.open) dialog.showModal();
+    dialog.dataset.landFocused = "true";
+    if (!dialog.open) dialog.show();
     dialog.scrollTo({top:0,behavior:"instant"});
-    if (newField) q("landReset").click();
+    if (newField) {
+      openingForm = true;
+      try { q("landReset").click(); } finally { openingForm = false; }
+    }
+    selectLandPage(page);
     if (pickedBounds) {
       setBox(pickedBounds);
       const [west,south,east,north] = pickedBounds;
@@ -260,6 +263,7 @@ export function mountLandAssessment({ i18n }) {
       if (selected) restore(selected, index);
       else if (index && [...q("landIndex").options].some(o => o.value === index)) q("landIndex").value = index;
       if (layer && [...q("landLayer").options].some(o => o.value === layer)) q("landLayer").value = layer;
+      selectLandPage(page);
       if (target) {
         const element = q(target);
         if (!element) return;
@@ -270,8 +274,42 @@ export function mountLandAssessment({ i18n }) {
       if (dialog.open && request === openRequest) fail(new Error("storageFailed"));
     }
   }
+  function open(options = {}) {
+    pendingOpen = options;
+    const { pickedBounds, layer, target } = options;
+    const page = !pickedBounds && (layer || target === "landWorld") ? "layers" : pageForTarget(target) || "field";
+    shell.show("map", { detail: page });
+  }
+  function renderDetail(page) {
+    if (!page || page === "overview") {
+      pendingOpen = undefined;
+      if (landDialog.open) landDialog.close();
+      return;
+    }
+    if (pendingOpen || !landDialog.open) {
+      const options = pendingOpen || {};
+      pendingOpen = undefined;
+      void openForm(page, options);
+    } else {
+      selectLandPage(page);
+    }
+  }
+  function leave() {
+    pendingOpen = undefined;
+    if (landDialog.open) landDialog.close();
+  }
+  landDialog.querySelector('form[method="dialog"]').addEventListener("submit", event => {
+    event.preventDefault();
+    shell.back("map");
+  });
+  landDialog.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open]:not([data-land-inline])")) {
+      event.preventDefault();
+      shell.back("map");
+    }
+  });
   dates();
-  q("landAssessmentDialog").addEventListener("close", () => { openRequest++; gpsRequest++; revision++; });
+  landDialog.addEventListener("close", () => { openRequest++; gpsRequest++; revision++; });
   q("openLandAssessment").addEventListener("click", () => void open());
   for(const id of [...coords,...selection])q(id).addEventListener("input",()=>{resetResults();if(coords.includes(id)){q("landAreaOutput").textContent="";clearMap();}});
   for(const id of meta)q(id).addEventListener("input",()=>{revision++;if(record)try{record=reportRecord({...record,field:field()});}catch{record=null;}render();status("");});
@@ -339,7 +377,7 @@ export function mountLandAssessment({ i18n }) {
       }
       if(version!==revision)return;
       record=makeRecord(f,data);render();
-      if (await persist(record) && returnToAtlasAfterSave && landDialog.open) landDialog.close();
+      if (await persist(record) && returnToAtlasAfterSave && landDialog.open) shell.back("map");
     }catch(error){if(version===revision)fail(error);}finally{button.disabled=false;}
   });
   q("landRestore").addEventListener("click",()=>{
@@ -371,8 +409,10 @@ export function mountLandAssessment({ i18n }) {
   q("landReset").addEventListener("click",()=>{
     clearMap();for(const id of [...coords,"landName","landCrop","landNotes","landLon","landLat"])q(id).value="";
     q("landUse").value="open";q("landRadius").value="500";dates();q("landAreaOutput").textContent="";refreshCropBank();resetResults();
-    explicitAtlasSelection=undefined;selectLandPage("field");landDialog.scrollTo({top:0,behavior:"instant"});
+    explicitAtlasSelection=undefined;
+    if (!openingForm && landPage !== "field") shell.show("map", { detail: "field" });
+    else selectLandPage("field");
   });
   i18n.onLocaleChange(render);
-  return { open, atlasSelection: () => explicitAtlasSelection };
+  return { open, renderDetail, leave, atlasSelection: () => explicitAtlasSelection };
 }

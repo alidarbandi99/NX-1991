@@ -52,6 +52,7 @@ let shell;
 let dashboard;
 let nutritionOverview;
 let settingsOverview;
+let landAssessment;
 let solver;
 let stocks;
 let water;
@@ -490,6 +491,8 @@ shell = createShellController({
   onDetailChange(view, detail) {
     if (view === "nutrition") nutritionOverview?.renderDetail(detail);
     if (view === "settings") settingsOverview?.renderDetail(detail);
+    if (view === "map") landAssessment?.renderDetail(detail);
+    else landAssessment?.leave();
     if (view === "climate") scienceModules?.renderClimateTab(detail);
     if (view === "water-lab") waterLab?.renderTab(detail);
     if (view === "tissue") plantTissue?.renderTab(detail);
@@ -628,7 +631,7 @@ function finishStartupDashboard() {
 
 async function init() {
   notifications.setApiStatus(i18n.t("status.loadingData"), "loading");
-  const landAssessment = mountLandAssessment({ i18n });
+  landAssessment = mountLandAssessment({ i18n, shell });
   dashboard = mountDashboard({ i18n, shell, landAssessment, onAtlasSoil: id => scienceModules?.selectAtlasField(id) });
   shell.mount();
   showStartupDashboard();
