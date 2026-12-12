@@ -389,7 +389,7 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     if (soilReport) renderSoil(soilReport);
     refreshMobile();
   });
-  soilMobile = mountSoilMobile({i18n,format:displayNumber,onNavigate:onSoilNavigate,onBack:onSoilBack,getState:()=>({report:soilReport,input:soilInput,schema:soilSchema,stats:soilSampleStats(savedSamples,atlasRecords)})});
+  soilMobile = mountSoilMobile({i18n,format:displayNumber,onNavigate:onSoilNavigate,onBack:onSoilBack,getState:()=>({report:soilReport,input:soilInput,schema:soilSchema,samples:savedSamples,stats:soilSampleStats(savedSamples,atlasRecords)})});
   syncNutrition();
   return { activateSoil, renderClimateTab: climate.renderDetail, renderSoilTab: soilMobile.show, selectAtlasField: refreshAtlasFields };
 }

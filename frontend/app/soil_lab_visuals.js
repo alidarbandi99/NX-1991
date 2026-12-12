@@ -151,8 +151,9 @@ export function renderSoilVisuals(root, report, { t, fa, displayNumber, name }) 
 
 export function renderSoilTexture(root, report, {t, fa, displayNumber, name}) {
   const rows = report.laboratory_report.rows;
-  const texture = report.derived_metrics.texture_usda;
+  const texture = report.derived_metrics.texture_usda || report.laboratory_report.texture_code;
   if (!texture) return;
   const values = ["sand","silt","clay"].map(key => {const row=rows.find(r=>r.key===key);return [fa?row?.name_fa:name(key),row?.value];});
   reportVisuals(root,[reportDonut(t("texture"),values,displayNumber),triangle(rows,texture,displayNumber,t,fa)]);
+  if (report.laboratory_report.texture_assumed) root.append(element("p", t("royanAssumption")));
 }

@@ -2,7 +2,7 @@
 
 import pytest
 
-KEYS = "EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split()
+KEYS = ["EC", "pH", "OC", "N_total", "P", "K", "Zn", "Fe", "Cu", "Mn", "TNV", "sand", "silt", "clay"]
 METHODS = [
     "saturated_paste_extract_25c",
     "saturated_paste_extract",

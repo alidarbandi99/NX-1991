@@ -6,7 +6,7 @@ const folder = process.env.HORTICALC_SOIL_SCREENSHOTS;
 const routes = [
   ["overview",".sl-overview"],["analysis","#soilMeasurements"],["reference","#soilBankPage"],["cropBank","#soilBankPage"],["stageBank","#soilBankPage"],["fieldBank","#soilBankPage"],["sampleBank","#soilBankPage"],["compareBank","#soilBankPage"],
   ["fields","#soilAtlasField"],["physical","#soilRootDepth"],["texture",'[data-sl-pane="texture"]'],
-  ["fertility",'[data-sl-pane="fertility"]'],["history","#soilSavedSample"],
+  ["fertility",'[data-sl-pane="fertility"]'],["history","#soilHistoryList"],
   ["compare","#soilCompareWith"],["report","#soilResult"],
 ];
 async function open(root,key){
@@ -57,6 +57,32 @@ async function measure(root,key,value,method){
   const field=root.locator('#soilMeasurements input[aria-label="'+key+'"]');
   await field.fill(String(value));
   await root.locator('#soilMeasurements tr:has(input[aria-label="'+key+'"]) select').selectOption(method);
+}
+async function directTabs(page,root){
+  await open(root,"texture");
+  assert.equal(await root.locator("#soilMeasurements tbody tr:visible").count(),3);
+  assert.equal(await root.locator("#soilMeasurements select:visible").count(),0);
+  for(const [key,value] of [["sand",66],["silt",24],["clay",10]])await root.locator('#soilMeasurements input[aria-label="'+key+'"]').fill(String(value));
+  const textureResponse=page.waitForResponse(r=>r.url().endsWith("/soil-test/diagnose")&&r.request().method()==="POST");
+  await root.locator("#soilCalculate").click();
+  const texture=await (await textureResponse).json();
+  assert.equal(texture.laboratory_report.texture_code,"sandy_loam");
+  await root.locator('[data-sl-pane="texture"] svg').first().waitFor();
+  await open(root,"fertility");
+  assert.equal(await root.locator("#soilMeasurements tbody tr:visible").count(),8);
+  await root.locator('#soilMeasurements input[aria-label="P"]').fill("202.67");
+  const nutrientResponse=page.waitForResponse(r=>r.url().endsWith("/soil-test/diagnose")&&r.request().method()==="POST");
+  await root.locator("#soilCalculate").click();
+  const nutrients=await (await nutrientResponse).json();
+  assert.equal(nutrients.laboratory_report.rows.find(r=>r.key==="P").status,"high");
+  await root.locator('.sl-nutrient-result[data-rating="high"]').waitFor();
+  await open(root,"history");
+  assert.equal(await root.locator("#soilSavedSample").isVisible(),false);
+  assert.equal(await root.locator("#soilHistoryList .sl-history-sample").count(),0);
+  assert.equal(await root.locator("#soilHistoryList [data-sl-go=analysis]").isEnabled(),true);
+  assert.equal(await root.locator("#soilHistoryList [data-sl-go=compare]").isDisabled(),true);
+  await open(root,"analysis");
+  await root.locator("#soilReset").click();
 }
 async function sample(page,root){
   const bank=root.locator("#soilBankPage");
@@ -130,7 +156,13 @@ async function sample(page,root){
   await root.locator("#soilSampleName").fill("QA-Soil-2");
   await root.locator("#soilSampleSave").click();
   await capture(page,root,"fa-report");
-  await open(root,"compare");
+  await open(root,"history");
+  assert.equal(await root.locator("#soilHistoryList .sl-history-sample").count(),2);
+  await root.locator('.sl-history-sample[data-sample-index="0"]').click();
+  assert.equal(await root.locator("#soilSampleLoad").isEnabled(),true);
+  assert.equal(await root.locator("#soilSavedSample").inputValue(),"0");
+  await root.locator("#soilHistoryList [data-sl-go=compare]").click();
+  assert.equal(await root.getAttribute("data-sl-page"),"compare");
   await root.locator("#soilSavedSample").selectOption("0");
   await root.locator("#soilCompareWith").selectOption("1");
   await root.locator("#soilCompare").click();
@@ -174,6 +206,7 @@ async function sample(page,root){
     await root.locator("#soilMeasurementGroup").selectOption("special");
     assert.ok(await root.locator("#soilMeasurements select:visible").count()>0);
     await root.locator("#soilReset").click();
+    await directTabs(page,root);
     await sample(page,root);
     for(const [locale,width] of [["fa",320],["en",430],["de",390],["es",390],["nl",390],["zh",390],["fa",1024],["fa",1440]]){
       await page.setViewportSize({width,height:844});

@@ -1380,3 +1380,89 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
     font-weight: 400;
   }
 }
+
+/* Direct detail tabs reuse the existing measurement table. */
+#soilTestDialog[data-sl-routed="true"][data-sl-page="texture"] #soilMeasurements tbody tr:not([data-sl-texture]),
+#soilTestDialog[data-sl-routed="true"][data-sl-page="fertility"] #soilMeasurements tbody tr:not([data-sl-fertility]) {
+  display: none !important;
+}
+
+#soilTestDialog .sl-history-list[data-sl-visible],
+#soilTestDialog .sl-history-cards {
+  display: grid;
+  gap: .55rem;
+  min-width: 0;
+}
+
+#soilTestDialog :is(.sl-history-actions, .sl-nutrient-results) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+#soilTestDialog .sl-detail-action {
+  min-height: 44px;
+  border-radius: .6rem;
+}
+
+#soilTestDialog .sl-history-sample {
+  display: grid;
+  gap: .25rem;
+  min-height: 48px;
+  min-width: 0;
+  padding: .65rem;
+  border: 1px solid var(--app-border);
+  border-radius: .6rem;
+  background: var(--app-panel);
+  color: var(--app-text);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+#soilTestDialog .sl-history-sample[aria-pressed="true"] {
+  border-color: #287451;
+  background: #e7f2e7;
+  color: #1b563a;
+}
+
+#soilTestDialog .sl-nutrient-result {
+  display: grid;
+  gap: .2rem;
+  min-width: 0;
+  padding: .6rem;
+  border: 1px solid var(--app-border);
+  border-radius: .6rem;
+  overflow-wrap: anywhere;
+}
+
+#soilTestDialog .sl-nutrient-result[data-tone="high"] {
+  background: #fee8e7;
+  color: #a21b22;
+}
+
+#soilTestDialog .sl-nutrient-result[data-tone="low"] {
+  background: #fff1d9;
+  color: #92500b;
+}
+
+#soilTestDialog .sl-nutrient-result[data-tone="ok"] {
+  background: #e6f4ea;
+  color: #176348;
+}
+
+#soilTestDialog .sl-detail-empty {
+  margin: .4rem 0;
+  color: var(--app-muted);
+}
+
+#soilTestDialog .sl-specialist-results {
+  margin-block-start: .7rem;
+  padding: .6rem;
+  border: 1px solid var(--app-border);
+  border-radius: .6rem;
+}
+
+#soilTestDialog .sl-specialist-results > summary {
+  cursor: pointer;
+  font-weight: 650;
+}
