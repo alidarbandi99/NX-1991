@@ -532,7 +532,7 @@
 }
 
 /* CSP-compatible nutrient colors: no style attributes or weakened security policy. */
-#soilTestDialog .sl-nutrients [data-sl-measure="N"] {
+#soilTestDialog .sl-nutrients [data-sl-measure="N_total"] {
   --tone: #248eab;
 }
 
@@ -1465,4 +1465,29 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 #soilTestDialog .sl-specialist-results > summary {
   cursor: pointer;
   font-weight: 650;
+}
+
+#soilTestDialog .sl-nutrients [data-sl-unit] {
+  min-height: 1.1em;
+  font-size: .68rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#soilTestDialog .sl-nutrients button:is([data-rating="high"], [data-rating="very_high"], [data-rating="possible_toxicity"]) strong,
+#soilTestDialog .sl-metrics small:is([data-rating="high"], [data-rating="very_high"], [data-rating="saline"], [data-rating="alkaline"]) {
+  color: #a21b22;
+  background: #fee8e7;
+}
+
+#soilTestDialog .sl-nutrients button:is([data-rating="low"], [data-rating="very_low"]) strong,
+#soilTestDialog .sl-metrics small:is([data-rating="low"], [data-rating="very_low"], [data-rating="acidic"]) {
+  color: #92500b;
+  background: #fff1d9;
+}
+
+#soilTestDialog .sl-nutrients button[data-rating="adequate"] strong,
+#soilTestDialog .sl-metrics small:is([data-rating="adequate"], [data-rating="non_saline"], [data-rating="slightly_alkaline"]) {
+  color: #176348;
+  background: #e6f4ea;
 }

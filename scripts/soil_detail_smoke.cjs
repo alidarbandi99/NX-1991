@@ -76,6 +76,18 @@ async function directTabs(page,root){
   const nutrients=await (await nutrientResponse).json();
   assert.equal(nutrients.laboratory_report.rows.find(r=>r.key==="P").status,"high");
   await root.locator('.sl-nutrient-result[data-rating="high"]').waitFor();
+  await open(root,"analysis");
+  await root.locator('#soilMeasurements input[aria-label="N_total"]').fill("0.37");
+  await root.locator('#soilMeasurements input[aria-label="OC"]').fill("3.74");
+  await root.locator("#soilCalculate").click();
+  await root.locator('[data-sl-report-action]:not([disabled])').waitFor();
+  await open(root,"overview");
+  assert.match(await root.locator('[data-sl-value="N_total"]').innerText(),/0[.٫]37|۰[.٫]۳۷/);
+  assert.equal(await root.locator('[data-sl-unit="N_total"]').innerText(),"%");
+  assert.match(await root.locator('[data-sl-value="OC"]').innerText(),/3[.٫]74|۳[.٫]۷۴/);
+  assert.equal(await root.locator('.sl-nutrients [data-sl-measure="P"]').getAttribute("data-rating"),"high");
+  assert.equal(await root.locator('[data-sl-value="sand"]').innerText().then(s=>s.includes("%")),true);
+  await capture(page,root,"fa-overview-populated");
   await open(root,"history");
   assert.equal(await root.locator("#soilSavedSample").isVisible(),false);
   assert.equal(await root.locator("#soilHistoryList .sl-history-sample").count(),0);
