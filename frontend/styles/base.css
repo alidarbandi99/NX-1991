@@ -1285,25 +1285,57 @@ main {
   margin-bottom: var(--space-2);
 }
 
-.solver-picker-table {
-  margin: 0;
-}
-
-.solver-picker-table .col-check {
-  width: 2.4rem;
-}
-
-.solver-picker-table th:first-child,
-.solver-picker-table td:first-child {
-  text-align: center;
-}
-
 .solver-picker-row {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: .35rem .5rem;
+  text-align: start;
+  border: 0;
+  border-block-end: 1px solid var(--app-border);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--app-text);
   cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.solver-picker-check input {
-  margin: 0;
+.solver-picker-row.is-selected {
+  color: #26765a;
+  font-weight: 650;
+}
+
+.solver-picker-row .nutrition-fertilizer-name {
+  display: block;
+  font-weight: 600;
+}
+
+.solver-picker-row .nutrition-fertilizer-detail:not(:empty) {
+  display: block;
+  font-size: .75rem;
+  font-weight: 400;
+  opacity: .85;
+  unicode-bidi: plaintext;
+}
+
+.water-entry-controls {
+  display: grid;
+  grid-template-columns: minmax(28px, auto) minmax(0, 1fr) minmax(28px, auto);
+  align-items: center;
+  gap: .15rem;
+  direction: ltr;
+}
+
+.water-entry-step {
+  min-width: 28px;
+  min-height: 44px;
+  padding: 0 .25rem;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  font-size: 1.15rem;
 }
 
 .solver-picker-actions {
