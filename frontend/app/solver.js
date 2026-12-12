@@ -62,7 +62,6 @@ const solverAllowedClearButton = qs("#solverAllowedClear");
 const solverAllowedFromRecipeButton = qs("#solverAllowedFromRecipe");
 const solverAllowedAllButton = qs("#solverAllowedAll");
 const solverAllowedHideInactiveInput = qs("#solverAllowedHideInactive");
-const solverOverridesDetails = qs("#solverOverrides");
 const solverOverrideSummary = qs("#solverOverrideSummary");
 const solverFixedTable = qs("#solverFixedTable tbody");
 const solverFertilizersTable = qs("#solverFertilizersTable tbody");
@@ -405,13 +404,10 @@ function activeSolverOverrideCount() {
   return activeFixedAmountCount(solverFixedGrams);
 }
 
-function syncSolverOverridePanel({ forceOpen = false } = {}) {
+function syncSolverOverridePanel() {
   const activeCount = activeSolverOverrideCount();
   if (solverOverrideSummary) {
     solverOverrideSummary.textContent = t("status.activeCount", { count: activeCount });
-  }
-  if (solverOverridesDetails && (forceOpen || activeCount > 0)) {
-    solverOverridesDetails.open = true;
   }
   onFixedAmountsChange(activeCount);
 }
@@ -423,7 +419,7 @@ function renderSolverFixedTable() {
     locale: i18n.getLocale?.(), units, t, fixedGrams: solverFixedGrams,
     invalidFixedAmounts, adjusters: solverAdjusters,
     onChange: () => renderSolverResults(null),
-    onAmountChange: (amount) => syncSolverOverridePanel({ forceOpen: amount > 0 }),
+    onAmountChange: syncSolverOverridePanel,
   });
   syncSolverOverridePanel();
 }
