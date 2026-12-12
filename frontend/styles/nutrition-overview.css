@@ -2,9 +2,6 @@
 #nutritionOverview {
   --nutrition-ink: #14241c;
   --nutrition-muted: #42594a;
-  --nutrition-sheet-top: 16px;
-  --nutrition-sheet-bottom: 16px;
-  --nutrition-sheet-side: max(8px, calc((100% - 44rem) / 2));
 
   color: var(--nutrition-ink);
   background: #f8faf8;
@@ -261,7 +258,7 @@
   text-overflow: ellipsis;
   color: #253b2c;
   padding: 2px;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   background: color-mix(in srgb, var(--nutrient-color) 8%, white);
 }
 
@@ -301,20 +298,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
   text-align: right;
 }
 
-.nutrition-dialog {
-  width: min(94vw, 52rem);
-  max-height: 86dvh;
-  overflow: auto;
-  padding: 12px;
-  border-radius: 14px;
-}
 
-.nutrition-dialog header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
 
 
 
@@ -337,32 +321,16 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
   }
 }
 
-#nutritionShade:not([hidden]) {
-  position: fixed;
-  inset: var(--nutrition-sheet-top) 0 var(--nutrition-sheet-bottom);
-  z-index: 20;
-  background: #19374840;
-  touch-action: none;
+#nutritionOverview .nutrition-toolbar[hidden],
+#nutritionWorkbench[hidden],
+#nutritionDetailPanel[hidden] {
+  display: none !important;
 }
 
 #nutritionDetailPanel:not([hidden]) {
-  position: fixed;
-  inset: var(--nutrition-sheet-top) var(--nutrition-sheet-side) var(--nutrition-sheet-bottom);
-  z-index: 21;
-  max-height: none;
+  position: relative;
   min-inline-size: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  border: 1px solid #d4e5e0;
-  border-radius: 14px 14px 0 0;
   background: var(--app-surface, #fffefa);
-  box-shadow: 0 -12px 40px #19395726;
-}
-
-html[data-ui-layout="mobile"] #nutritionOverview {
-  --nutrition-sheet-top: calc(var(--shell-header-size) + var(--shell-safe-top) / var(--app-ui-scale, 1) + 48px);
-  --nutrition-sheet-bottom: calc(max(53px, var(--shell-touch)) + 9px + var(--shell-safe-bottom) / var(--app-ui-scale, 1));
-  --nutrition-sheet-side: max(var(--shell-safe-left), var(--shell-safe-right), calc((100% - 44rem) / 2));
 }
 
 #nutritionDetailPanel > header {
@@ -411,27 +379,10 @@ html[data-ui-layout="mobile"] #nutritionOverview {
   min-width: 0;
   background: var(--app-surface,#fffefa);
   color: var(--app-text);
-  border: 1px solid var(--nutrition-detail-line);
-  border-radius: .65rem;
-  padding: .65rem;
+  border: 0;
+  border-radius: 0;
+  padding: .35rem 0;
   box-shadow: none;
-}
-
-#nutritionDetailBody #profileSection .section-heading,#nutritionDetailBody #profileSectionHint {
-  display: none;
-}
-
-#nutritionDetailBody #profileSection .water-controls {
-  background: transparent;
-  padding: 0;
-}
-
-#nutritionDetailBody #profileSelect {
-  width: 100%;
-  min-height: 5rem;
-  max-height: 18rem;
-  color: var(--app-text);
-  background: var(--app-surface,#fffefa);
 }
 
 #nutritionDetailBody :is(.nutrition-advanced,.stock-temperature-advanced)>summary {
@@ -517,17 +468,6 @@ html[data-ui-layout="mobile"] #nutritionOverview {
   overflow: visible;
 }
 
-#nutritionDetailBody #solverAllowedFertilizers td {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  line-height: 1.5;
-}
-
-#nutritionDetailBody #solverAllowedFertilizers input {
-  min-height: 20px;
-  min-width: 20px;
-}
 
 #nutritionDetailBody .stock-liquid-fields {
   display: grid;
@@ -578,23 +518,6 @@ html[data-ui-layout="mobile"] #nutritionOverview {
  }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  #nutritionDetailPanel:not([hidden]) {
-    animation: nutrition-step-enter 140ms ease-out;
-  }
-}
-
-@keyframes nutrition-step-enter {
-  from {
-    opacity: .6;
-    transform: translateY(3px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
 
 /* Scoped professional nutrition workflow, preserving the shared shell and controls. */
@@ -621,9 +544,10 @@ html[data-ui-layout="mobile"] #nutritionOverview {
 }
 
 #nutritionDetailPanel .detail-dialog-heading {
-  border-inline-start: 4px solid var(--nutrition-stage-accent, #33865c);
-  border-radius: .65rem;
-  background: var(--app-panel);
+  border: 0;
+  border-block-end: 1px solid var(--app-border);
+  border-radius: 0;
+  background: var(--app-surface);
   color: var(--app-text);
 }
 
@@ -758,116 +682,75 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 
 #nutritionDetailBody .nutrition-choice[aria-pressed="true"] {
   color: #246b48;
-  background: #e4f2e7;
-  border-inline-start: 3px solid #26765a;
+  background: transparent;
+  font-weight: 700;
 }
 
 #nutritionDetailBody input[type="search"] {
   width: 100%;
 }
 
-.solver-picker-table :is(.nutrition-fertilizer-name, .nutrition-fertilizer-detail) {
+#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+  border-collapse: collapse;
+  border: 0;
+}
+
+#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) caption {
   display: none;
 }
 
-#nutritionDetailBody .solver-fertilizer-full-name {
-  display: none;
-}
-
-#nutritionDetailBody .nutrition-fertilizer-name,
-#nutritionDetailBody .nutrition-fertilizer-detail:not(:empty) {
-  display: block;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-#nutritionDetailBody .nutrition-fertilizer-detail {
-  font-size: .74rem;
-  color: var(--nutrition-muted);
-}
-
-
-
-#nutritionDetailBody .solver-picker-table thead {
-  display: none;
-}
-
-#nutritionDetailBody .solver-picker-table td {
-  padding-block: .4rem;
-  min-height: 44px;
-}
-
-#nutritionDetailBody .solver-picker-table tr {
+#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) :is(td, th) {
+  border: 0;
+  border-block-end: 1px solid var(--app-border);
+  padding: .3rem .25rem;
   background: transparent;
-}
-
-.water-field-english {
-  display: none;
-}
-
-#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable, #solverTargetsTable) {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  border: 0;
-}
-
-#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable, #solverTargetsTable) :is(thead, caption) {
-  display: none;
-}
-
-#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable, #solverTargetsTable) tbody {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .5rem;
-}
-
-#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable, #solverTargetsTable) tr {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: .2rem;
-  padding: .45rem;
-  border: 1px solid var(--app-border);
-  border-radius: .65rem;
-  background: var(--app-panel);
-}
-
-#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable, #solverTargetsTable) td {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  padding: 0;
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
-  font-size: .83rem;
-  overflow-wrap: anywhere;
+  font-size: .86rem;
+  text-align: start;
 }
 
 #nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) td:first-child {
-  min-height: 3.4em;
-}
-
-#nutritionDetailBody .water-field-english:not([hidden]) {
-  display: block;
-  font-size: .78rem;
   font-weight: 650;
+  white-space: nowrap;
 }
 
-#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable, #solverTargetsTable) td input {
+#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) td:last-child {
+  white-space: nowrap;
+  font-size: .75rem;
+  direction: ltr;
+}
+
+#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) input {
   min-width: 0;
   width: 100%;
-  min-height: 44px;
   text-align: center;
   font-size: 1rem;
 }
 
-#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) td:last-child {
+#nutritionDetailBody #solverTargetsTable {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+}
+
+#nutritionDetailBody #solverTargetsTable :is(td, th) {
+  padding: .3rem;
+  border: 0;
+  border-block-end: 1px solid var(--app-border);
+  background: transparent;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#nutritionDetailBody #solverTargetsTable input {
+  width: 100%;
+  min-width: 0;
   text-align: center;
-  font-size: .72rem;
-  color: var(--nutrition-muted);
 }
 
 #nutritionDetailBody #solverTargetsTable:not(.solver-priorities-active) .solver-priority-cell {
@@ -884,9 +767,5 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   scroll-margin-block-start: 1rem;
 }
 
-@media (width >= 800px) {
-  #nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable, #solverTargetsTable) tbody {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
+
 
