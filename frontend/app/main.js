@@ -51,6 +51,7 @@ let settings;
 let shell;
 let dashboard;
 let nutritionOverview;
+let settingsOverview;
 let solver;
 let stocks;
 let water;
@@ -461,6 +462,7 @@ shell = createShellController({
   i18n,
   beforeViewRender(previousView) {
     if (previousView === "nutrition") nutritionOverview?.leaveDetail();
+    if (previousView === "settings") settingsOverview?.leaveDetail();
   },
   onViewChange(nextView, previousView, detail) {
     dashboard?.onView(nextView, previousView);
@@ -487,6 +489,7 @@ shell = createShellController({
   },
   onDetailChange(view, detail) {
     if (view === "nutrition") nutritionOverview?.renderDetail(detail);
+    if (view === "settings") settingsOverview?.renderDetail(detail);
     if (view === "climate") scienceModules?.renderClimateTab(detail);
     if (view === "water-lab") waterLab?.renderTab(detail);
     if (view === "tissue") plantTissue?.renderTab(detail);
@@ -671,7 +674,7 @@ async function init() {
   profiles.mount();
   nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history, onLabIndustrialReview: openLabIndustrialReview });
   document.getElementById("appVersion").textContent=resources.appVersion ? "v"+resources.appVersion : "";
-  mountSettingsOverview({ i18n, shell, api, settings });
+  settingsOverview = mountSettingsOverview({ i18n, shell, api, settings });
   history.mount();
   waterLab = mountWaterLab({ api, i18n, onReport: dashboard.onWaterLab,
     onNavigate: detail => shell.show("water-lab", { detail, scroll: false }),

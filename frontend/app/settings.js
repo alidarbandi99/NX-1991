@@ -43,7 +43,9 @@ export function createSettingsController({
   const normalizeTheme = (theme) => themeOptions.has(theme) ? theme : defaultTheme;
 
   function savePreferences(updates) {
-    persistPreferences(updates).catch((error) => reportError(error, i18n.t("errors.saveFailed")));
+    persistPreferences(updates).then(() => {
+      document.dispatchEvent(new window.Event("agrinest:preferences-saved"));
+    }).catch((error) => reportError(error, i18n.t("errors.saveFailed")));
   }
 
   function themeTranslationKey(theme) {
@@ -225,6 +227,7 @@ export function createSettingsController({
         solverHistoryLimit = value;
         solverHistorySettingsStatus.textContent = i18n.t("history.limitSaved");
         onSolverHistoryChange();
+        document.dispatchEvent(new window.Event("agrinest:preferences-saved"));
       } catch (error) {
         solverHistoryLimitInput.value = String(solverHistoryLimit);
         reportError(error, i18n.t("errors.saveFailed"));
@@ -243,6 +246,7 @@ export function createSettingsController({
       }
     });
     i18n.onLocaleChange(() => {
+      if (languageSelect) languageSelect.value = i18n.getLocale();
       render();
       onLocaleChange();
     });
@@ -279,8 +283,10 @@ export function createSettingsController({
     applyTheme(values.theme);
     applyUiScale(values.ui_scale);
     i18n.setLocale(values.locale);
+    if (languageSelect) languageSelect.value = i18n.getLocale();
     render();
     onUnitsChange();
+    document.dispatchEvent(new window.Event("agrinest:preferences-saved"));
   }
 
   return { mount, render, restoreDisplayPreferences };

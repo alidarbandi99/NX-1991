@@ -157,14 +157,16 @@ async function assertMobileHomeLayout(page) {
   await home.click();
   await assertAtlasGesturesAndRefresh(page);
 
-  await openTab("profile", "#mobileSettings #languageSelect");
+  await openTab("profile", "#settingsOverview");
   await assertSettingsOverview(page);
   await page.locator("#mobileSettings #languageSelect").selectOption("fa");
   await page.locator("html[lang=fa]").waitFor({ state: "attached" });
-  await homePage.waitFor();
-  await openTab("profile", "#mobileSettings #languageSelect");
+  await page.locator("#settingsOverview").waitFor();
+  await page.locator('#settingsOverview [data-open="language"]').click();
   await page.locator("#mobileSettings #languageSelect").selectOption("en");
   await page.locator("html[lang=en]").waitFor({ state: "attached" });
+  await page.locator("#settingsOverview").waitFor();
+  await home.click();
   await homePage.waitFor();
   assert.equal(await page.locator("#mobileSettings").isVisible(), false);
   assert.equal(await page.locator(".app-rail #languageSelect").count(), 1);

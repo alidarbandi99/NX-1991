@@ -4,6 +4,8 @@ async function assertSettingsOverview(page) {
   const settingsOverview = page.locator("#settingsOverview");
   await settingsOverview.waitFor();
   assert.equal(await settingsOverview.locator('[role="tab"]').count(), 5);
+  assert.equal(await page.locator("#mobileSettings > .rail-settings").isVisible(), false);
+  assert.equal(await page.locator("#languageSelect").count(), 1);
   for (const [tab, control] of [["Devices", "equipment"], ["Connectivity", "network"], ["System", "history"], ["About", "version"], ["General", "units"]]) {
     await settingsOverview.locator('[data-tab="' + tab + '"]').click();
     assert.equal(await settingsOverview.locator('[data-tab="' + tab + '"]').getAttribute("aria-selected"), "true");
@@ -42,8 +44,24 @@ async function assertSettingsOverview(page) {
   await page.locator("#settingsActionDialog[open]").waitFor();
   await page.locator("#settingsActionDialog .settings-action-body").filter({ hasText: /API: ok/ }).waitFor();
   await page.locator("#settingsActionDialog > button").click();
+  for (const [key, id] of [["theme", "themeSelect"], ["scale", "uiScaleSelect"], ["units", "configVolumeUnit"], ["batch", "configLiters"], ["history", "solverHistoryLimit"]]) {
+    const trigger = settingsOverview.locator('[data-open="' + key + '"]').first();
+    await trigger.click();
+    await page.locator("#mobileSettings[data-preference-detail='" + key + "'] #" + id).waitFor();
+    assert.equal(await settingsOverview.isVisible(), false);
+    assert.equal(await page.locator("#mobileSettings #languageSelect").isVisible(), false);
+    if (key === "units") {
+      await page.locator("#mobileSettings #configSolidDoseUnit").waitFor();
+      await page.locator("#mobileSettings #configLiquidDoseUnit").waitFor();
+    }
+    await page.goBack();
+    await settingsOverview.waitFor();
+    assert.equal(await page.locator("#mobileSettings > .rail-settings").isVisible(), false);
+  }
   await settingsOverview.locator('[data-open="language"]').click();
+  await page.locator("#mobileSettings #languageSelect").waitFor();
   assert.equal(await page.locator("#mobileSettings #languageSelect").evaluate(node => node === document.activeElement), true);
+  assert.equal(await page.locator("#mobileSettings #themeSelect").isVisible(), false);
 }
 
 module.exports = { assertSettingsOverview };

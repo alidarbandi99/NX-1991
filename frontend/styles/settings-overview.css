@@ -29,7 +29,7 @@
   color: var(--ink);
   background: linear-gradient(#edf9fc, #eef5f8);
   direction: ltr;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: inherit;
 }
 
 #settingsOverview *,
@@ -492,5 +492,60 @@
 
   #settingsOverview .quick button {
     min-height: 80px;
+  }
+}
+
+/* Only the requested existing preference controls are visible on their own route. */
+#settingsOverview[hidden],
+#settingsPreferenceHeading[hidden],
+#mobileSettings[data-preference-detail="overview"] > .rail-settings,
+#mobileSettings[data-preference-detail]:not([data-preference-detail="overview"]) > .rail-settings > summary,
+#mobileSettings .rail-settings-controls > [hidden] {
+  display: none !important;
+}
+
+#settingsPreferenceHeading {
+  margin: 0;
+  padding: 14px 12px 4px;
+  font-size: 1.15rem;
+}
+
+#mobileSettings[data-preference-detail]:not([data-preference-detail="overview"]) .rail-settings-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+}
+
+#mobileSettings .rail-settings-controls select,
+#mobileSettings .rail-settings-controls input {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+}
+
+#mobileSettings .rail-settings-controls #configLiters {
+  width: 100%;
+}
+
+#settingsOverview .row .state {
+  font-size: clamp(10px, 2.8vw, 13px);
+}
+
+#settingsOverview .row .label {
+  text-align: start;
+  overflow-wrap: break-word;
+}
+
+html[lang="fa"] #settingsOverview .row .label,
+html[lang="fa"] #settingsOverview .card h2,
+html[lang="fa"] #settingsOverview .shortcut span {
+  unicode-bidi: plaintext;
+}
+
+@media (width <= 340px) {
+  #settingsOverview .groups {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

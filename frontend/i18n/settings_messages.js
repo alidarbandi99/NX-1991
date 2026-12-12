@@ -158,6 +158,11 @@ export const settingsTranslations = {
   "Choose the original editor or nutrient formula workflow.": ["ویرایشگر اصلی یا مسیر فرمول غذایی را انتخاب کنید.","Wählen Sie den ursprünglichen Editor oder den Nährstoffrezept-Ablauf.","Elige el editor original o el flujo de fórmula nutritiva.","Kies de oorspronkelijke editor of de voedingsformuleworkflow.","选择原始编辑器或营养配方流程。"],
   "Fertilizer bank": ["بانک کود","Düngerbank","Banco de fertilizantes","Meststoffenbank","肥料库"],
   "Formula bank": ["بانک فرمول","Rezeptbank","Banco de fórmulas","Formulebank","配方库"],
+  "Unavailable": ["در دسترس نیست","Nicht verfügbar","No disponible","Niet beschikbaar","不可用"],
+  "Preference backup": ["پشتیبان ترجیحات","Einstellungssicherung","Copia de preferencias","Voorkeurenback-up","偏好备份"],
+  "EC / pH review": ["بررسی EC / pH","EC / pH prüfen","Revisión de EC / pH","EC / pH controleren","检查 EC / pH"],
+  "Injection / pump review": ["بررسی تزریق و پمپ","Dosierung / Pumpe prüfen","Revisión de inyección / bomba","Injectie / pomp controleren","检查注入 / 泵"],
+  "Climate readings & alerts": ["قرائت‌ها و هشدارهای اقلیم","Klimawerte und Warnungen","Lecturas y alertas climáticas","Klimaatmetingen en waarschuwingen","气候读数与警报"],
   "Open resource": ["باز کردن منبع","Ressource öffnen","Abrir recurso","Bron openen","打开资源"]
 };
 const indexes = { fa: 0, de: 1, es: 2, nl: 3, zh: 4 };
