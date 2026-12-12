@@ -341,124 +341,63 @@ function getVisibleSolverAllowedOptions() {
   return fertilizerOptions.filter(solverAllowedMatchesFilter);
 }
 
-function setSolverAllowedRowState(row, checked) {
-  row.classList.toggle("is-selected", checked);
-  const checkbox = qs('input[type="checkbox"]', row);
-  if (checkbox) {
-    checkbox.checked = checked;
-  }
-  const pressed = checked ? "true" : "false";
-  row.setAttribute("aria-selected", pressed);
-}
-
 function renderSolverAllowedOptions() {
-  if (!solverAllowedFertilizersSelect) {
-    return;
-  }
+  if (!solverAllowedFertilizersSelect) return;
   if (!isActive()) {
     updateSolverAllowedCount();
     return;
   }
-  solverAllowedFertilizersSelect.innerHTML = "";
+  solverAllowedFertilizersSelect.replaceChildren();
   const visibleOptions = getVisibleSolverAllowedOptions();
-
-  const table = document.createElement("table");
-  table.className = "grid grid--form solver-picker-table";
-
-  const colgroup = document.createElement("colgroup");
-  const checkCol = document.createElement("col");
-  checkCol.className = "col-check";
-  const nameCol = document.createElement("col");
-  colgroup.append(checkCol, nameCol);
-
-  const thead = document.createElement("thead");
-  const headRow = document.createElement("tr");
-  const checkHead = document.createElement("th");
-  checkHead.textContent = "";
-  const nameHead = document.createElement("th");
-  nameHead.textContent = t("common.fertilizer");
-  headRow.append(checkHead, nameHead);
-  thead.appendChild(headRow);
-
-  const tbody = document.createElement("tbody");
-  table.append(colgroup, thead, tbody);
-
   if (!visibleOptions.length) {
-    const emptyRow = document.createElement("tr");
-    const emptyCell = document.createElement("td");
-    emptyCell.colSpan = 2;
-    emptyCell.textContent = t("solver.noFertilizersFound");
-    emptyRow.appendChild(emptyCell);
-    tbody.appendChild(emptyRow);
-    solverAllowedFertilizersSelect.appendChild(table);
-    updateSolverAllowedCount();
-    return;
+    const empty = document.createElement("p");
+    empty.textContent = t("solver.noFertilizersFound");
+    solverAllowedFertilizersSelect.append(empty);
   }
-
-  visibleOptions.forEach((fert) => {
+  const locale = i18n.getLocale?.();
+  const labels = new Map();
+  for (const fert of fertilizerOptions) {
+    const label = compactFertilizerLabel(fert, locale);
+    labels.set(label, (labels.get(label) || 0) + 1);
+  }
+  for (const fert of visibleOptions) {
     const name = fert.name;
-    const row = document.createElement("tr");
-    row.className = "solver-picker-row";
-    row.setAttribute("role", "option");
-    row.tabIndex = 0;
-
-    const checkCell = document.createElement("td");
-    checkCell.className = "solver-picker-check";
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.value = name;
-    checkbox.setAttribute("aria-label", name);
-    checkbox.checked = solverAllowedFertilizers.includes(name);
-    checkbox.addEventListener("change", () => {
-      if (checkbox.checked) {
-        updateSolverAllowedFertilizers([name], "merge", { rerenderPicker: false });
-      } else {
-        updateSolverAllowedFertilizers(
-          solverAllowedFertilizers.filter((allowedName) => allowedName !== name),
-          "replace",
-          { rerenderPicker: false }
-        );
-      }
-      setSolverAllowedRowState(row, checkbox.checked);
-    });
-    row.addEventListener("click", (event) => {
-      if (event.target === checkbox) {
-        return;
-      }
-      checkbox.checked = !checkbox.checked;
-      checkbox.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    row.addEventListener("keydown", (event) => {
-      if (event.key !== " " && event.key !== "Enter") {
-        return;
-      }
-      event.preventDefault();
-      checkbox.checked = !checkbox.checked;
-      checkbox.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-
-    const nameCell = document.createElement("td");
     const identity = fert.chemical_catalogue_identity;
-    const chemical = compactFertilizerLabel(fert, i18n.getLocale?.());
+    const chemical = compactFertilizerLabel(fert, locale);
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "solver-picker-row";
+    row.dataset.fertilizerName = name;
+    row.setAttribute("role", "option");
+    const selected = solverAllowedFertilizers.includes(name);
+    row.setAttribute("aria-selected", String(selected));
+    row.classList.toggle("is-selected", selected);
+    row.title = fertilizerDisplayName(fert, locale);
     const primary = document.createElement("span");
     primary.className = "nutrition-fertilizer-name";
     primary.textContent = chemical || name;
     const secondary = document.createElement("small");
     secondary.className = "nutrition-fertilizer-detail";
-    const duplicateLabel = fertilizerOptions.some(other => other.name !== name &&
-      compactFertilizerLabel(other, i18n.getLocale?.()) === chemical);
-    secondary.textContent = duplicateLabel ? (identity?.catalogue_name || name) : "";
-    const original = document.createElement("span");
-    original.className = "solver-fertilizer-full-name";
-    original.textContent = fertilizerDisplayName(fert, i18n.getLocale?.());
-    nameCell.append(original, primary, secondary);
-    nameCell.title = original.textContent;
-    checkCell.appendChild(checkbox);
-    row.append(checkCell, nameCell);
-    setSolverAllowedRowState(row, checkbox.checked);
-    tbody.appendChild(row);
-  });
-  solverAllowedFertilizersSelect.appendChild(table);
+    const fullLabel = locale === "fa" ? identity?.label_fa : identity?.label;
+    const assay = (fullLabel?.split(" — ").slice(1).join(" — ") || "")
+      .replace(/\s*\[fert-[^\]]+\]/g, "")
+      .replace(/(\d+\.\d+)%/g, (_, value) => String(Number(Number(value).toPrecision(4))) + "%");
+    const formula = identity?.formula || "";
+    const detail = [formula && !chemical.includes(formula) ? formula : "", assay];
+    if (labels.get(chemical) > 1) detail.push(identity?.catalogue_name || name);
+    secondary.textContent = detail.filter(Boolean).join(" · ");
+    row.append(primary, secondary);
+    row.addEventListener("click", () => {
+      const wasSelected = solverAllowedFertilizers.includes(name);
+      const names = wasSelected ? solverAllowedFertilizers.filter(item => item !== name) : [name];
+      updateSolverAllowedFertilizers(names, wasSelected ? "replace" : "merge", { rerenderPicker: false });
+      row.setAttribute("aria-selected", String(!wasSelected));
+      row.classList.toggle("is-selected", !wasSelected);
+      if (solverAllowedHideInactive && wasSelected) renderSolverAllowedOptions();
+      solverAllowedFertilizersSelect.dispatchEvent(new Event("fertilizer-selection", { bubbles: true }));
+    });
+    solverAllowedFertilizersSelect.append(row);
+  }
   updateSolverAllowedCount();
 }
 
