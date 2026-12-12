@@ -494,11 +494,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
   overflow-x: auto;
 }
 
-#nutritionDetailBody #solverTargetsTable input {
-  min-height: 44px;
-  width: 100%;
-  min-width: 0;
-}
+
 
 #nutritionDetailBody #solverTargetsTable .solver-priority-select {
   min-width: 0;
@@ -758,6 +754,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 #nutritionDetailBody #solverTargetsTable input {
+  min-height: 44px;
   width: 100%;
   min-width: 0;
   text-align: center;
