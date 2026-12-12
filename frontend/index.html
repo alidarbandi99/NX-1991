@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#fffefa" />
     <title>Agrinest NutriLab</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="stylesheet" href="styles/base.css?v=layout17" />
+    <link rel="stylesheet" href="styles/base.css?v=layout19" />
     <link rel="stylesheet" href="styles/themes.css?v=layout17" />
     <link rel="stylesheet" href="styles/shell.css?v=layout17" />
     <link rel="stylesheet" href="styles/components.css?v=layout17" />
@@ -24,7 +24,7 @@
       <link rel="stylesheet" href="styles/water-lab.css?v=5" />
       <link rel="stylesheet" href="styles/water-lab-v5.css" />
     <link rel="stylesheet" href="styles/modules-v6.css?v=vector3" />
-    <link rel="stylesheet" href="styles/nutrition-overview.css?v=5" />
+    <link rel="stylesheet" href="styles/nutrition-overview.css?v=6" />
     <link rel="stylesheet" href="styles/climate-v4.css?v=2" />
     <link rel="stylesheet" href="styles/tissue-lab.css" />
     <link rel="stylesheet" href="styles/tissue-mobile.css" />
@@ -504,8 +504,7 @@
             <button type="button" class="nutrition-calculate" data-nutrition-action="calculate"><svg class="dash-icon" aria-hidden="true"><use href="#icon-calculator"/></svg><span data-nutrition-text="calculate">Calculate</span></button>
           </div>
         </div>
-        <div id="nutritionShade" hidden></div>
-        <section id="nutritionDetailPanel" role="dialog" hidden aria-labelledby="nutritionDetailTitle">
+        <section id="nutritionDetailPanel" hidden aria-labelledby="nutritionDetailTitle">
           <header class="detail-dialog-heading"><h2 id="nutritionDetailTitle"></h2><button id="nutritionReturn" type="button" class="btn btn--outline" data-nutrition-text="close">Close</button></header>
           <div id="nutritionDetailBody"></div>
         </section>
@@ -1214,7 +1213,7 @@
                   <button id="solverAllowedClear" class="btn btn--outline" type="button" data-i18n="solver.clearSelection">Clear selection</button>
                 </div>
                 <div id="solverRecommendationStatus" class="inline-hint" aria-live="polite"></div>
-                <div id="solverAllowedFertilizers" class="table-wrap solver-picker" role="listbox" aria-label="Allowed fertilizers" data-i18n-aria-label="aria.allowedFertilizers"></div>
+                <div id="solverAllowedFertilizers" class="solver-picker" role="listbox" aria-multiselectable="true" aria-label="Allowed fertilizers" data-i18n-aria-label="aria.allowedFertilizers"></div>
 
                 <details id="solverOverrides" class="solver-overrides">
                   <summary>
