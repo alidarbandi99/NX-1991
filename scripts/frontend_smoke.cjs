@@ -862,7 +862,7 @@ async function exerciseTargetProfileLoadModes(page, getLoadCount, savedFixedGram
       await route.fulfill({ response, json: profiles });
     });
 
-    await page.locator("#solverOverrides").evaluate((element) => { element.open = true; });
+    await page.locator("#solverOverrides").waitFor({ state: "visible" });
     const firstFixedAmount = page.locator("#solverFixedTable input").first();
     await firstFixedAmount.fill("2");
     await page.locator("#includeSolverSetup").uncheck();
