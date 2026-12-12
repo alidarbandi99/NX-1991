@@ -384,11 +384,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     },
     overrides() {
-      const section = q("solverOverrides");
-      const wasOpen = section.open;
-      transfer(section);
-      section.open = true;
-      cleanup.push(() => { section.open = wasOpen; });
+      transfer(q("solverOverrides"));
       addPanelButton(t("apply"), closePanel, true);
     },
     advanced() {
@@ -414,11 +410,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       }
     },
     economics() {
-      const section = q("solverEconomics");
-      const wasOpen = section.open;
-      transfer(section);
-      section.open = true;
-      cleanup.push(() => { section.open = wasOpen; });
+      transfer(q("solverEconomics"));
       transfer(q("solverEconomicsResult"));
     },
     prepPlan() {
@@ -589,7 +581,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       transfer(q("solverTargetsResultsTable").closest(".solver-panel"));
     } else if(key==="inventory"||key==="chemistry"){
       const section=q(key==="inventory"?"solverInventory":"solverSolutionChemistry");
-      const wasOpen=section.open;transfer(section);section.open=true;cleanup.push(()=>{section.open=wasOpen;});
+      transfer(section);
+      addPanelButton(t("apply"), closePanel, true);
     }
     q("nutritionDetailTitle").tabIndex = -1;
     const entry = { ro: "osmosisPercent", volume: "configLiters", water: null }[key];
