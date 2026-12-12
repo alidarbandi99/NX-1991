@@ -505,16 +505,11 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         calculate.addEventListener("click",calculateFromOverview);body.append(calculate);
       } else {
         const result = solver.lastResult;
-        const preference = q("solverStrictReport");
-        transfer(preference.closest("label"));
-        const rerender = () => { restore();renderDetail("report"); };
-        preference.addEventListener("change",rerender);
-        cleanup.push(()=>preference.removeEventListener("change",rerender));
         const reportContent = node("section","nutrition-report-content");
         const output = node("pre","nutrition-printable",t("calculating"));
         reportContent.append(output);
         body.append(reportContent);
-        solver.buildPrintableReport().then(text => {
+        solver.buildPrintableReport({ farmerReport: true }).then(text => {
           if (revision !== reportRevision || panel.hidden || solver.lastResult !== result) return;
           output.textContent = text || t("noResult");
           if (!text) return;
@@ -585,11 +580,11 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       running = true;
       refresh();
       let result;
-      try { result = await solver.runSolve({ allowAutoApply:false, includeDelivery:true }); }
+      try { result = await solver.runSolve({ allowAutoApply:false, includeDelivery:true, balanceFarmerDraft:true }); }
       finally { running = false; refresh(); }
       if (result && result === solver.lastResult && shell.isActive("nutrition")) {
         if (industrialSelected && enterIndustrial()) return;
-        open("report", industrialSelected ? i18n.t("solver.diagnostic.draft_only") : "");
+        open("report", industrialSelected ? i18n.t("solver.reportStatus.applicationUnverified") : "");
       }
     } else {
       const elementKey = event.target.closest("[data-target-element]")?.dataset.targetElement;

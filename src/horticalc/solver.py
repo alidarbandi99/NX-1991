@@ -1875,6 +1875,32 @@ def _review_manual_report(result: SolveResult) -> None:
     }
 
 
+def _prefer_balanced_macro_draft(baseline: SolveResult, candidate: SolveResult) -> bool:
+    """Select one dose set by its worst preventable relative macronutrient error."""
+    candidate_review = candidate.nutrient_diagnostics["relative_minimax"]
+    if candidate_review["status"] != "optimized" or not candidate.fertilizers:
+        return False
+    before = baseline.nutrient_diagnostics["elements"]
+    after = candidate.nutrient_diagnostics["elements"]
+    for key in candidate_review["unavoidable_water_excess_mg_per_l"]:
+        if after[key]["final_known_contribution_mg_per_l"] > before[key]["final_known_contribution_mg_per_l"] + 1e-6:
+            return False
+    errors = []
+    for key in ("N_total", "P", "K", "Ca", "Mg"):
+        target = baseline.targets_mg_l.get(key, 0)
+        if target <= 0:
+            continue
+        old, new = before[key], after[key]
+        floor = max(target, old["water_known_contribution_mg_per_l"])
+        errors.append(
+            (
+                abs(old["final_known_contribution_mg_per_l"] - floor) / target,
+                abs(new["final_known_contribution_mg_per_l"] - floor) / target,
+            )
+        )
+    return bool(errors) and max(new for _, new in errors) < max(old for old, _ in errors) - 1e-6
+
+
 def solve_recipe_data(
     recipe: dict,
     *,
@@ -1883,6 +1909,7 @@ def solve_recipe_data(
     water_profile_data: dict | None = None,
     water_profile_path: Path | None = None,
     evaluate_remedies: bool = False,
+    balance_farmer_draft: bool = False,
 ) -> SolveResult:
     problem = _prepare_solve_problem(
         recipe,
@@ -1905,9 +1932,39 @@ def solve_recipe_data(
     else:
         result = _build_solve_result(problem, _select_solver_variant(problem, _VariantRunner(problem)))
     result = _validate_solve_result(result)
+    _review_manual_report(result)
+    feasibility = result.nutrient_diagnostics["feasibility"]
+    if (
+        balance_farmer_draft
+        and feasibility["application_status"] == "draft_only"
+        and any(warning["code"] == "water_excess" for warning in feasibility["warnings"])
+        and len({"N_total", "P", "K", "Ca", "Mg"} & problem.targets.keys()) > 1
+        and problem.targets.get("N_total", 0) > 0
+        and problem.solver_config["nitrogen_objective_mode"] != "n_forms_only"
+        and not problem.solver_config["target_priorities"]
+        and (problem.dose_constraints is None or problem.dose_constraints.seed is not None)
+    ):
+        candidate = solve_recipe_data(
+            {
+                **recipe,
+                "solver_config": {
+                    **problem.solver_config,
+                    "solver_model": "relative_minimax",
+                    "nitrogen_objective_mode": "n_total_only",
+                    "s_objective_enabled": True,
+                },
+            },
+            ferts=ferts,
+            mm=mm,
+            water_profile_data=water_profile_data,
+            water_profile_path=water_profile_path,
+        )
+        if _prefer_balanced_macro_draft(result, candidate):
+            candidate.nutrient_diagnostics["feasibility"]["application_status"] = "draft_only"
+            result = candidate
+            _review_manual_report(result)
     if evaluate_remedies:
         result.nutrient_diagnostics["evaluated_remedies"] = _evaluate_ammonium_remedies(problem, result)
-    _review_manual_report(result)
     return result
 
 

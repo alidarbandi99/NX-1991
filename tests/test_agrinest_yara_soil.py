@@ -150,6 +150,41 @@ def test_three_engine_shared_fixture(api_client):
         assert achieved.get(symbol, 0) == pytest.approx(expected, abs=1e-8)
 
 
+def test_farmer_draft_returns_one_balanced_yara_solution(api_client):
+    root = Path(__file__).resolve().parents[1]
+    fixture = json.loads(
+        subprocess.check_output([sys.executable, str(root / "scripts/prepare_lab_fixture.py")], text=True)
+    )
+    payload = {
+        "liters": 1000,
+        "targets": fixture["profile"]["targets_mg_per_l"],
+        "water_profile": {"mg_per_l": fixture["water_raw"], "osmosis_percent": 0},
+        "fertilizers_allowed": [p["name"] for p in fixture["products"] if p["name"] != "Yara Tera KRISTA MAP"],
+        "solver_config": {"balanced_nutrients": True},
+        "stock_settings": {"schema_version": 2, "mode": "direct", "tanks": {}},
+    }
+    baseline_response = api_client.post("/solve", json=payload)
+    response = api_client.post("/solve", json={**payload, "balance_farmer_draft": True})
+    assert baseline_response.status_code == response.status_code == 200, response.text
+    baseline, selected = baseline_response.json(), response.json()
+    assert selected["targets_mg_per_l"] == baseline["targets_mg_per_l"] == payload["targets"]
+    assert selected["solver_model"] == "relative_minimax"
+    assert selected["fertilizers"]
+    assert selected["nutrient_diagnostics"]["feasibility"]["application_status"] == "draft_only"
+    assert selected["delivery_checks"]["can_apply"] is False
+    assert "evaluated_remedies" not in selected["nutrient_diagnostics"]
+
+    def worst_macro(result):
+        return max(
+            abs(result["achieved_elements_mg_per_l"][key] / payload["targets"][key] - 1)
+            for key in ("N_total", "P", "K", "Ca", "Mg")
+        )
+
+    assert worst_macro(selected) < 0.10 < worst_macro(baseline)
+    assert selected["achieved_elements_mg_per_l"]["B"] == pytest.approx(baseline["achieved_elements_mg_per_l"]["B"])
+    assert selected["achieved_elements_mg_per_l"]["S"] == pytest.approx(baseline["achieved_elements_mg_per_l"]["S"])
+
+
 def test_priority06_reference_baseline_and_optional_chemistry(api_client):
     """Priority 6.1: capture real baseline and protect nominal nutrient inventory."""
     from horticalc.solver_history import snapshot_fingerprint

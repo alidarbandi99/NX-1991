@@ -540,10 +540,10 @@ function persistSolverAutoApplyPreference() {
   storageSet(SOLVER_AUTO_APPLY_KEY, solverAutoApplyInput.checked);
 }
 
-async function buildSolverClipboardText() {
+async function buildSolverClipboardText({ farmerReport = false } = {}) {
   const result = lastSolveResult;
   return buildCurrentSolverPrintableText({ result, request: lastSolveRequest, api, t, units,
-    allowManualReport: strictReportInput?.checked === false, isCurrent: () => result === lastSolveResult, getScienceReport: tissueContextView.reportText });
+    allowManualReport: strictReportInput?.checked === false, farmerReport, isCurrent: () => result === lastSolveResult, getScienceReport: tissueContextView.reportText });
 }
 
 async function copySolverResultsToClipboard() {
@@ -563,13 +563,13 @@ async function copySolverResultsToClipboard() {
   }
 }
 
-async function solveRecipe(stockSettings = null) {
+async function solveRecipe(stockSettings = null, balanceFarmerDraft = false) {
   const payload = buildSolvePayload();
-  const data = await api.solve({ ...payload, evaluate_remedies: true, ...(stockSettings ? { stock_settings: stockSettings } : {}) }, t("errors.solveFailed"));
+  const data = await api.solve({ ...payload, evaluate_remedies: !balanceFarmerDraft, balance_farmer_draft: balanceFarmerDraft, ...(stockSettings ? { stock_settings: stockSettings } : {}) }, t("errors.solveFailed"));
   return { data, payload: { ...payload, ...(stockSettings ? { stock_settings: stockSettings } : {}) } };
 }
 
-async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery = false } = {}) {
+async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery = false, balanceFarmerDraft = false } = {}) {
   if (recommendationTimer) window.clearTimeout(recommendationTimer);
   try { if (stockSettings === undefined) stockSettings = getStockSettings(); }
   catch (error) { notifications.reportError(error, t("errors.solveFailed")); return; }
@@ -583,7 +583,7 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
   const version = solveRequests.reserve();
   deliverySolvePending = Boolean(deliverySettings);
   try {
-    const { data, payload } = await solveRecipe(deliverySettings);
+    const { data, payload } = await solveRecipe(deliverySettings, balanceFarmerDraft);
     if (!solveRequests.isCurrent(version)) return;
     lastSolveRequest = payload;
     renderSolverResults(data);
@@ -700,7 +700,7 @@ function isLabReviewResult(result = lastSolveResult) {
 
 async function downloadSolverReport() {
   try {
-    const text = await buildSolverClipboardText();
+    const text = await buildSolverClipboardText({ farmerReport: true });
     if (text) downloadFarmerText(text, "nutrition");
   } catch (error) {
     notifications.reportError(error, t("errors.copyFailed"));

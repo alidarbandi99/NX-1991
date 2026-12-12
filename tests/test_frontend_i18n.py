@@ -160,6 +160,8 @@ def test_solver_report_translations_have_matching_keys_and_placeholders() -> Non
         "solver.reportStatus.notLinked",
         "solver.reportStatus.waterUnquantified",
         "solver.reportStatus.deliveryUnverified",
+        "solver.reportStatus.applicationUnverified",
+        "solver.reportStatus.recalculationUnavailable",
     }
     for locale, catalog in reports.items():
         assert set(catalog) == set(base), locale

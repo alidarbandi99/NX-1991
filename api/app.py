@@ -433,6 +433,7 @@ class SolveRequest(BaseModel):
     ph_adjuster_names: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
     inventory_uncertainty: Dict[str, Any] | None = Field(default=None, max_length=4)
     evaluate_remedies: bool = False
+    balance_farmer_draft: bool = False
     advisory_nutrient_bounds: bool = False
     solution_chemistry: Dict[str, Any] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
     fertilizer_stock_kg: Dict[str, InputNumber] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
@@ -1858,6 +1859,9 @@ def solve(payload: SolveRequest) -> SolveResponse:
             mm=MOLAR_MASSES,
             water_profile_data=water_profile_data,
             evaluate_remedies=payload.evaluate_remedies
+            and payload.tissue_wue is None
+            and "_lab_priority_review" not in recipe,
+            balance_farmer_draft=payload.balance_farmer_draft
             and payload.tissue_wue is None
             and "_lab_priority_review" not in recipe,
         )

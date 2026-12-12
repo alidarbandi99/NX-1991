@@ -1,5 +1,7 @@
 export default {
   "de": {
+    "solver.reportStatus.applicationUnverified": "Bereitung und Anwendung wurden für diese Berechnung nicht bestätigt.",
+    "solver.reportStatus.recalculationUnavailable": "Eine unabhängige Nachrechnung ist nicht verfügbar. Unten steht die Ausgabe des Lösers.",
     "solver.reportStatus.title": "Rezeptstatus — {status}",
     "solver.reportStatus.executable": "Anwendbares Rezept",
     "solver.reportStatus.draft": "Entwurf",
@@ -16,6 +18,8 @@ export default {
     "solver.diagnostic.manualAdvisory": "Manuelle Rezeptur: Nährstoffgrenzen bleiben in der Berechnung. Prüfen Sie die nicht bestätigten Abweichungen vor Gebrauch."
   },
   "en": {
+    "solver.reportStatus.applicationUnverified": "Preparation and application have not been verified for this calculation.",
+    "solver.reportStatus.recalculationUnavailable": "Independent recalculation is unavailable. The solver output is shown below.",
     "solver.reportStatus.title": "Recipe status — {status}",
     "solver.reportStatus.executable": "Executable recipe",
     "solver.reportStatus.draft": "Draft",
@@ -32,6 +36,8 @@ export default {
     "solver.diagnostic.manualAdvisory": "Manual prescription: nutrient limits remain in the calculation. This unverified manual dose report contains deviations; review before use."
   },
   "es": {
+    "solver.reportStatus.applicationUnverified": "No se han verificado la preparación ni la aplicación para este cálculo.",
+    "solver.reportStatus.recalculationUnavailable": "El recálculo independiente no está disponible. A continuación se muestra el resultado del solucionador.",
     "solver.reportStatus.title": "Estado de la receta — {status}",
     "solver.reportStatus.executable": "Receta aplicable",
     "solver.reportStatus.draft": "Borrador",
@@ -48,6 +54,8 @@ export default {
     "solver.diagnostic.manualAdvisory": "Receta manual: los límites se mantienen en el cálculo. Revise las desviaciones no verificadas antes del uso."
   },
   "fa": {
+    "solver.reportStatus.applicationUnverified": "آماده‌سازی و مصرف برای این محاسبه تأیید نشده است.",
+    "solver.reportStatus.recalculationUnavailable": "بازمحاسبهٔ مستقل در دسترس نیست. خروجی حل‌گر در ادامه آمده است.",
     "solver.reportStatus.title": "وضعیت نسخه — {status}",
     "solver.reportStatus.executable": "نسخه قابل اجرا",
     "solver.reportStatus.draft": "پیش‌نویس",
@@ -64,6 +72,8 @@ export default {
     "solver.diagnostic.manualAdvisory": "نسخه دستی همراه هشدار: قیود در محاسبه حفظ شده‌اند. این مقادیر تأیید نشده‌اند؛ انحراف‌ها را پیش از مصرف بررسی کنید."
   },
   "nl": {
+    "solver.reportStatus.applicationUnverified": "Bereiding en toepassing zijn voor deze berekening niet geverifieerd.",
+    "solver.reportStatus.recalculationUnavailable": "Onafhankelijke herberekening is niet beschikbaar. Hieronder staat de uitvoer van de oplosser.",
     "solver.reportStatus.title": "Receptstatus — {status}",
     "solver.reportStatus.executable": "Uitvoerbaar recept",
     "solver.reportStatus.draft": "Concept",
@@ -80,6 +90,8 @@ export default {
     "solver.diagnostic.manualAdvisory": "Handmatig recept: grenzen blijven in de berekening. Controleer de niet-geverifieerde afwijkingen vóór gebruik."
   },
   "zh": {
+    "solver.reportStatus.applicationUnverified": "本次计算的配制和施用尚未得到验证。",
+    "solver.reportStatus.recalculationUnavailable": "独立复算不可用。下方显示求解器输出。",
     "solver.reportStatus.title": "配方状态 — {status}",
     "solver.reportStatus.executable": "可执行配方",
     "solver.reportStatus.draft": "草稿",

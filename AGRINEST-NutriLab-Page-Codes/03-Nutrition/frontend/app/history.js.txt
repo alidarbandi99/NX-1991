@@ -72,6 +72,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
       liters: setup.liters ?? detail?.result?.liters,
       osmosisPercent: setup.water_profile?.osmosis_percent || 0,
       fertilizerKinds: detail?.fertilizer_kinds || {},
+      farmerReport: true,
       t,
       units,
     });

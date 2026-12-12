@@ -115,6 +115,11 @@ test("manual report override never changes the dose or unlocks unverified stock 
   // Non-nutrient delivery blockers remain authoritative even when the farmer opts in.
   const blocked = { ...result, delivery_checks: { ...result.delivery_checks, can_export_manual: false, blocking_reasons: ["pair_risk"] } };
   assert.equal(manualReportAllowed(blocked), false);
+  const farmerDraft = buildReviewedSolverPrintableText({ ...options, result: blocked, farmerReport: true });
+  assert.match(farmerDraft, /solver\.reportStatus\.applicationUnverified/);
+  assert.equal(farmerDraft.match(/Calcium material/g).length, 1);
+  assert.doesNotMatch(farmerDraft, /draft_only|reportStatus\.draft/);
+  assert.match(farmerDraft, /pair_risk/);
   assert.doesNotMatch(buildReviewedSolverPrintableText({ ...options, result: blocked, allowManualReport: true }), /Calcium material/);
   const unknown = { ...result, nutrient_diagnostics: { ...result.nutrient_diagnostics, manual_nutrient_limits: { can_export_with_warning: false } } };
   assert.equal(manualReportAllowed(unknown), false);

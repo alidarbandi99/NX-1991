@@ -12,6 +12,7 @@ export function buildSolverPrintableText({
   osmosisPercent = 0,
   fertilizerKinds = {},
   includeDoses = true,
+  farmerReport,
   t,
   units,
 }) {
@@ -94,7 +95,7 @@ export function buildSolverPrintableText({
       [1, 2, 3, 4, 5],
     ),
   );
-  lines.push(...diagnosticWarningLines(result, t, (value) => formatNumber(value, NUTRIENT_FORMATTER)));
+  lines.push(...diagnosticWarningLines(result, t, (value) => formatNumber(value, NUTRIENT_FORMATTER), { farmerReport }));
 
   lines.push("");
   lines.push(t("solver.clipboardIons"));
@@ -122,7 +123,7 @@ export function manualReportAllowed(result) {
   return eligible && (!checks || checks.can_export_manual === true) && (!result?.delivery_plan || result.delivery_plan.exportable);
 }
 
-function reportCalculationStatus(result, verified, t) {
+function reportCalculationStatus(result, verified, t, farmerReport) {
   const diagnostics = result?.nutrient_diagnostics;
   const labReview = diagnostics?.lab_priority_review;
   const appliedLabSources = new Set(
@@ -143,8 +144,10 @@ function reportCalculationStatus(result, verified, t) {
     )],
   ];
   return [
-    t(status + "title", { status: t(status + (reportStatus ? "executable" : "draft")) }),
-    ...(verified && !reportStatus ? [t(status + "deliveryUnverified")] : []),
+    ...(farmerReport ? (reportStatus ? [] : [t(status + "applicationUnverified")]) : [
+      t(status + "title", { status: t(status + (reportStatus ? "executable" : "draft")) }),
+      ...(verified && !reportStatus ? [t(status + "deliveryUnverified")] : []),
+    ]),
     ...inputs.map(([label, state]) => `${t(label)} — ${t(status + state)}`),
   ].join("\n");
 }
@@ -155,22 +158,22 @@ function labInputStatus(used, linked) {
 }
 
 export function buildReviewedSolverPrintableText(options) {
-  const { result, t, units, allowManualReport = false } = options;
+  const { result, t, units, allowManualReport = false, farmerReport = false } = options;
   const plan = result?.delivery_plan;
   const checks = result?.delivery_checks;
   const verified = result?.nutrient_diagnostics?.feasibility?.application_status === "verified_targets"
     && (!checks || checks.can_apply === true) && (!plan || plan.exportable);
   const manual = !verified && allowManualReport && manualReportAllowed(result);
-  const text = buildSolverPrintableText({ ...options, includeDoses: verified || manual });
+  const text = buildSolverPrintableText({ ...options, includeDoses: verified || manual || farmerReport });
   const review = deliveryReviewText(result, t);
   const deliveryText = verified && plan?.exportable ? buildStockClipboardText(plan, t, units) : "";
   // Unverified output is never a stock/injection instruction, even when a manual dose report is requested.
-  const heading = verified ? "" : manual ? t("solver.diagnostic.manualAdvisory") : t("solver.diagnostic.draft_only");
-  const status = reportCalculationStatus(result, verified, t);
+  const heading = verified || farmerReport ? "" : manual ? t("solver.diagnostic.manualAdvisory") : t("solver.diagnostic.draft_only");
+  const status = reportCalculationStatus(result, verified, t, farmerReport);
   return [status, heading, text, review, deliveryText].filter(Boolean).join("\n\n");
 }
 
-export async function buildCurrentSolverPrintableText({ result, request, api, t, units, allowManualReport, isCurrent, getScienceReport }) {
+export async function buildCurrentSolverPrintableText({ result, request, api, t, units, allowManualReport, farmerReport, isCurrent, getScienceReport }) {
   const calculateData = {
     liters: request.liters,
     fertilizers: result.fertilizers,
@@ -180,8 +183,17 @@ export async function buildCurrentSolverPrintableText({ result, request, api, t,
     ro_mg_per_l: request.water_profile.ro_mg_per_l,
     osmosis_percent: request.water_profile.osmosis_percent,
   };
-  const calculation = result?.delivery_plan?.final_solution || await api.calculate(calculateData, t("errors.calculateFailed"));
+  let calculation = result?.delivery_plan?.final_solution;
+  let verificationNotice = "";
+  if (!calculation) {
+    try {
+      calculation = await api.calculate(calculateData, t("errors.calculateFailed"));
+    } catch (error) {
+      if (!farmerReport) throw error;
+      verificationNotice = t("solver.reportStatus.recalculationUnavailable");
+    }
+  }
   if (!isCurrent()) return null;
-  const report = buildReviewedSolverPrintableText({ result, calculation, liters: calculateData.liters, osmosisPercent: calculateData.osmosis_percent, t, units, allowManualReport });
-  return [report, getScienceReport()].filter(Boolean).join("\n\n");
+  const report = buildReviewedSolverPrintableText({ result, calculation, liters: calculateData.liters, osmosisPercent: calculateData.osmosis_percent, t, units, allowManualReport, farmerReport });
+  return [verificationNotice, report, getScienceReport({ farmerReport })].filter(Boolean).join("\n\n");
 }

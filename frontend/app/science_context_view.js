@@ -90,12 +90,16 @@ function labPayload() {
   const tissue = tissueContext?.mode === "diagnosis" ? tissueContext.input : null;
   return soil || tissue ? { lab_context: { ...(soil ? { soil } : {}), ...(tissue ? { tissue, tissue_priority: tissueContext.priority ?? 1 } : {}) } } : {};
 }
-function reportText() {
+function reportText({ farmerReport = false } = {}) {
   renderTissueContext();
   renderSoilContext();
   const sections = [];
   if (soilContext) sections.push([t("contextTools.soil"), t("tissue.soilCaution"), ...Array.from(document.querySelector("#solverSoilContextRows").children, row => row.textContent)].join("\n"));
-  if (tissueContext) sections.push([t("contextTools.tissue"), t("tissue.linkHint"), ...Array.from(tissueContextRows.children, row => row.textContent)].join("\n"));
+  if (tissueContext) {
+    const rows = Array.from(tissueContextRows.children, row => row.textContent);
+    if (farmerReport && tissueContext.mode !== "diagnosis") rows.shift();
+    sections.push([t("contextTools.tissue"), t("tissue.linkHint"), ...rows].join("\n"));
+  }
   return sections.join("\n\n");
 }
 return {
