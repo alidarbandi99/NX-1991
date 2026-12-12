@@ -79,6 +79,10 @@ async function sample(page,root){
   await root.locator("#soilField").fill("QA-Field");
   await open(root,"analysis");
   await root.locator("#soilMeasurementGroup").selectOption("all");
+  assert.equal(await root.locator("#soilAdvancedEntry").isChecked(),false);
+  assert.equal(await root.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').isVisible(),false);
+  await root.locator("#soilAdvancedEntry").check();
+  assert.equal(await root.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').isVisible(),true);
   await root.locator("#soilSampleName").fill("QA-Soil-1");
   await root.locator("#soilLabNumber").fill("QA-Lab");
   await root.locator("#soilDepthStart").fill("0");await root.locator("#soilDepthEnd").fill("30");

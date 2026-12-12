@@ -532,7 +532,13 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     workspaceHelp(q("").querySelector(".water-lab-tabs"), "water." + (tab === "compare" ? "history" : tab), i18n.getLocale());
     for(const heading of q("Measurements").querySelectorAll("[data-water-group]")) heading.textContent=tr(heading.dataset.waterGroup);
     refreshMeasurementGroups();
-    for (const [key, field] of fields) field.label.textContent = fieldLabel(key);
+    for (const [key, field] of fields) {
+      const full = fieldLabel(key);
+      const short = {ECw:"EC",pH:"pH",TDS:"TDS",Ca:"Ca",Mg:"Mg",Na:"Na",K:"K",Cl:"Cl",SO4:"SO₄",S:"S",NO3:"NO₃",NO3_N:"NO₃–N",NH4:"NH₄",NH4_N:"NH₄–N",PO4:"PO₄",P:"P",HCO3:"HCO₃",CO3:"CO₃",CaCO3:"CaCO₃",KH:"KH",SAR:"SAR",B:"B",Fe:"Fe",Mn:"Mn",Cu:"Cu",Zn:"Zn",Mo:"Mo",SiO2:"SiO₂"}[key];
+      field.label.textContent = short || full;
+      field.label.title = full;
+      field.input.setAttribute("aria-label", full);
+    }
     for (const select of [q("Use"),q("DefaultUse")])for (const option of select.options) option.textContent = t(option.value);
     updateProgress();if (report) render(); else renderPanels();
   }

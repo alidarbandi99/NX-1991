@@ -88,6 +88,11 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  reportActions.append(editReport,viewReport);q("soilStatus").before(reportActions,emptyReport);
  const desktopAnchors={overview:"soilOverview",analysis:"soilMeasurements",reference:"soilReference",fields:"soilAtlasField",physical:"soilRootDepth",texture:"soilResult",fertility:"soilResult",history:"soilSavedSample",compare:"soilCompareWith",report:"soilResult"};
  function navigate(key,options){root.dataset.slRouted="true";onNavigate(key,options);if(!mobile())q(desktopAnchors[key])?.scrollIntoView({block:"nearest"});}
+ const advanced=q("soilAdvancedEntry");
+ const updateEntryMode=()=>{root.toggleAttribute("data-sl-simple", !advanced.checked && q("soilReference").value === "iran_lab_general" && root.dataset.slPage === "analysis");};
+ advanced.addEventListener("change",updateEntryMode);
+ q("soilReference").addEventListener("input",updateEntryMode);
+ pane("soilAdvancedEntry","analysis");
  const measurementTools=node("label","sl-measurement-tools");measurementTools.dataset.slPane="analysis";
  const groupTitle=node("span","");const groupSelect=node("select","");groupSelect.id="soilMeasurementGroup";
  measurementTools.append(groupTitle,groupSelect);q("soilMeasurements").before(measurementTools);
@@ -97,12 +102,13 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
   groupTitle.textContent=words[5];
   if(groupSelect.options[0]?.textContent!==words[0])groupSelect.replaceChildren(...groups.map((key,i)=>new window.Option(words[i],key)));
   groupSelect.value=selectedGroup;
-  for(const row of q("soilMeasurements").tBodies[0].rows){const key=row.querySelector("input")?.getAttribute("aria-label")||"";const group=soilMeasurementGroup(key);row.toggleAttribute("data-sl-physical",group==="physical");row.toggleAttribute("data-sl-filter-hidden",selectedGroup!=="all"&&selectedGroup!==group);}
+  for(const row of q("soilMeasurements").tBodies[0].rows){const key=row.querySelector("input")?.getAttribute("aria-label")||"";const group=soilMeasurementGroup(key);row.toggleAttribute("data-sl-physical",group==="physical");row.toggleAttribute("data-sl-standard",["EC","pH","OC","N_total","P","K","Zn","Fe","Cu","Mn","TNV","sand","silt","clay"].includes(key));row.toggleAttribute("data-sl-filter-hidden",selectedGroup!=="all"&&selectedGroup!==group);}
  }
  groupSelect.addEventListener("change",()=>{selectedGroup=groupSelect.value;refreshMeasurementGroups();});
  function show(key){if(mobile())root.dataset.slRouted="true";if(root.dataset.slPage!==key)closePicker();root.dataset.slPage=key;ui.querySelectorAll(".sl-tabs button").forEach(b=>{if(b.dataset.slGo===key)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   root.querySelectorAll("[data-sl-pane]").forEach(e=>{e.toggleAttribute("data-sl-visible",e.dataset.slPane.split(" ").includes(key))});
   refreshMeasurementGroups();
+  updateEntryMode();
   if(bankRoutes[key]&&picker.hidden)openPicker(bankRoutes[key]);
   update();
  }
@@ -181,6 +187,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
   for(const k of ["EC","pH","OM"]){const r=find(k);ui.querySelector('[data-sl-status="'+k+'"]').textContent=r?local("rating_"+r.status):text(23)}
   const sample=ui.querySelector("[data-sl-sample]");sample.textContent=input?(q("soilSampleName").value.trim()||local("soilOverview")):text(6);
   refreshMeasurementGroups();
+  updateEntryMode();
   renderActivePicker();
   updateDetails(report,schema);
   ui.querySelector(".sl-hero h2").textContent=i18n.t("home.soilLab");ui.querySelector(".sl-hero small").textContent=i18n.t("home.soilDescription");

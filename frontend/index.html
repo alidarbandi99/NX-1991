@@ -1515,6 +1515,7 @@
         <div id="soilComparison" aria-live="polite"></div>
       </section>
       <p data-i18n="science.blank">Blank = unknown; enter zero only if measured.</p>
+      <label class="sl-entry-option"><input type="checkbox" id="soilAdvancedEntry" /> <span data-i18n="science.advancedEntry">Methods and sample details</span></label>
       <table id="soilMeasurements"><thead><tr><th data-i18n="tissue.element">Element</th><th data-i18n="science.value">Value</th><th data-i18n="science.method">Method</th></tr></thead><tbody></tbody></table>
       <button type="button" id="soilCalculate" disabled data-i18n="tissue.calculate">Calculate</button>
       <button type="button" id="soilReset" data-i18n="tissue.reset">Reset</button>
@@ -1658,16 +1659,6 @@
         <label><span id="waterLabDateLabel">Sampling date</span> <input type="date" id="waterLabDate" /></label>
         <label><span data-i18n="waterLab.use">Intended use</span> <select id="waterLabUse"></select></label>
         </div>
-        <section class="wl-ph-guide" aria-labelledby="waterLabPhTitle">
-          <h3 id="waterLabPhTitle">pH Guidance</h3>
-          <div class="wl-ph-axis" dir="ltr">
-            <div class="wl-ph-track"><span id="waterLabPhMarker" class="wl-ph-marker" hidden></span></div>
-            <div class="wl-ph-ticks" aria-hidden="true"><span>5.0</span><span>5.5</span><span>6.0</span><span>6.5</span><span>7.0</span><span>7.5</span><span>8.0</span><span>8.5</span><span>9.0</span></div>
-          </div>
-          <div class="wl-ph-legend"><span id="waterLabPhOptimal"></span><span id="waterLabPhCaution"></span><span id="waterLabPhAlkaline"></span></div>
-          <p id="waterLabPhReading" role="status" aria-live="polite"></p>
-          <p id="waterLabPhNote"></p>
-        </section>
         <p class="wl-help" data-i18n="waterLab.inputHelp">Leave unreported values blank. Enter measured zero, Trace, or a detection limit such as &lt;0.1. Use EC referenced to 25 °C.</p>
         <div id="waterLabMeasurementGroups" class="wl-measure-groups" role="group" data-i18n-aria-label="waterLab.title"></div>
         <div class="table-wrap">
@@ -1682,6 +1673,16 @@
           <button type="button" id="waterLabSave" disabled data-i18n="tissue.save">Save new</button>
           <button type="button" id="waterLabAnalysisReport" disabled>View report</button>
         </div>
+        <section class="wl-ph-guide" aria-labelledby="waterLabPhTitle">
+          <h3 id="waterLabPhTitle">pH Guidance</h3>
+          <div class="wl-ph-axis" dir="ltr">
+            <div class="wl-ph-track"><span id="waterLabPhMarker" class="wl-ph-marker" hidden></span></div>
+            <div class="wl-ph-ticks" aria-hidden="true"><span>5.0</span><span>5.5</span><span>6.0</span><span>6.5</span><span>7.0</span><span>7.5</span><span>8.0</span><span>8.5</span><span>9.0</span></div>
+          </div>
+          <div class="wl-ph-legend"><span id="waterLabPhOptimal"></span><span id="waterLabPhCaution"></span><span id="waterLabPhAlkaline"></span></div>
+          <p id="waterLabPhReading" role="status" aria-live="polite"></p>
+          <p id="waterLabPhNote"></p>
+        </section>
       </form>
       </div>
       <p id="waterLabStatus" role="status"></p>

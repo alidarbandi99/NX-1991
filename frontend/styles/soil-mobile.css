@@ -1207,3 +1207,33 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
   gap: .5rem;
 }
 #soilTestDialog .sl-direct-links button { min-height:44px; }
+
+/* Compact entry is one page; the optional controls retain their original values and handlers. */
+#soilTestDialog[data-sl-routed="true"][data-sl-simple] > label:has(:is(#soilLabNumber, #soilField, #soilAtlasField, #soilRootDepth, #soilSamplingDate, #soilAnalysisDate, #soilYield, #soilCrop, #soilStage, #soilDepthStart, #soilReference)),
+#soilTestDialog[data-sl-routed="true"][data-sl-simple] > :is(#soilAtlasRefresh, #soilAtlasStatus),
+#soilTestDialog[data-sl-routed="true"][data-sl-simple] #soilMeasurements tr[data-sl-standard] td:nth-child(3) {
+  display: none !important;
+}
+
+#soilTestDialog .sl-entry-option input {
+  width: auto;
+  min-width: 20px;
+  min-height: 20px;
+}
+
+@media (width <= 1100px) {
+  html[data-ui-layout="mobile"] #soilTestDialog[data-sl-simple] #soilMeasurements tbody tr[data-sl-standard] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    padding: 5px 8px;
+    gap: 8px;
+  }
+
+  html[data-ui-layout="mobile"] #soilTestDialog[data-sl-simple] #soilMeasurements tr[data-sl-standard] td:first-child {
+    grid-column: auto;
+  }
+
+  html[data-ui-layout="mobile"] #soilTestDialog[data-sl-simple] #soilMeasurements tr[data-sl-standard] td:nth-child(2)::before {
+    display: none;
+  }
+}

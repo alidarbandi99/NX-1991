@@ -52,7 +52,7 @@ export function createSolverEconomicsView({ t, getLocale, onChange, format }) {
 
   function renderInputs() {
     table.replaceChildren();
-    if (!panel.open) return;
+    if (panel.matches("details") && !panel.open) return;
     for (const item of catalogue) {
       const row = table.insertRow();
       const label = fertilizerDisplayName(item, getLocale());

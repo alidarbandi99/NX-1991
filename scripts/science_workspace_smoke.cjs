@@ -82,9 +82,11 @@ async function verifySoil(page) {
   await field.waitFor();
   assert.equal(await page.locator("#soilNutritionEnabled").isChecked(), false);
   assert.equal(await page.locator("#soilReference").inputValue(), "iran_lab_general");
+  if (await page.locator("#soilAdvancedEntry").isVisible()) await page.locator("#soilAdvancedEntry").check();
   assert.equal(await page.locator("#soilReference").isVisible(), true);
   await page.locator("#soilReference").selectOption("iran_calcareous_olsen");
   await page.locator("#soilReference").selectOption("iran_lab_general");
+  if (await page.locator("#soilAdvancedEntry").isVisible()) await page.locator("#soilAdvancedEntry").check();
   await page.locator("#soilCrop").fill("pepper");
   await page.locator("#soilStage").fill("fruiting");
   await page.locator("#soilDepthStart").fill("0");
@@ -97,6 +99,7 @@ async function verifySoil(page) {
   await page.locator('#soilMeasurements input[aria-label="pH"]').fill("7.2");
   await page.locator('#soilMeasurements tr:has(input[aria-label="pH"]) select').selectOption("water_1_2_5");
   await field.fill("5");
+  if (await page.locator("#soilAdvancedEntry").isVisible()) await page.locator("#soilAdvancedEntry").check();
   await page.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').selectOption("olsen");
   await page.locator("#soilCalculate").click();
   await page.locator("#soilReportDownload:not([disabled])").waitFor();
@@ -308,11 +311,13 @@ async function verifyCombinedNutritionReport(page) {
   await page.locator("#openSoilTest").click();
   const phosphorus = page.locator('#soilMeasurements input[aria-label="P"]');
   await phosphorus.waitFor();
+  if (await page.locator("#soilAdvancedEntry").isVisible()) await page.locator("#soilAdvancedEntry").check();
   await page.locator("#soilCrop").fill("pepper");
   await page.locator("#soilStage").fill("fruiting");
   await page.locator("#soilDepthStart").fill("0");
   await page.locator("#soilDepthEnd").fill("30");
   await phosphorus.fill("5");
+  if (await page.locator("#soilAdvancedEntry").isVisible()) await page.locator("#soilAdvancedEntry").check();
   await page.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').selectOption("olsen");
   await page.locator("#soilNutritionEnabled").check();
   await page.locator("#soilCalculate").click();
@@ -507,7 +512,8 @@ if (require.main === module) (async () => {
     await page.locator("#openSoilTest").click();
     const phosphorus = page.locator('#soilMeasurements input[aria-label="P"]');
     await phosphorus.fill("5");
-    await page.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').selectOption("olsen");
+    if (await page.locator("#soilAdvancedEntry").isVisible()) await page.locator("#soilAdvancedEntry").check();
+  await page.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').selectOption("olsen");
     await page.locator("#soilCalculate").click();
     await page.locator("#soilReportDownload:not([disabled])").waitFor();
     assert.match(await downloadText(page, "#soilReportDownload"), /Phosphordüngung nach Pflanzenbedarf planen/);

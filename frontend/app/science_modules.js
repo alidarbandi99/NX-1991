@@ -77,10 +77,13 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     input.addEventListener("input", invalidate);
     return input;
   }
-  function formatSoilMeasurementLabel(label,spec) {
+  function formatSoilMeasurementLabel(label,spec,key) {
     const fa=i18n.getLocale()==="fa";
     const unit=spec.unit==="mg/kg_dry_soil"?(fa?"mg/kg · خاک خشک":"mg/kg · dry soil"):spec.unit==="mg/L_as_CaCO3"?"mg/L · CaCO₃":spec.unit==="cmolc/kg"?"cmol₍c₎/kg":spec.unit==="g/cm3"?"g/cm³":spec.unit;
-    const name=node("span",fa?spec.name_fa:spec.name_en);
+    const fullName = fa ? spec.name_fa : spec.name_en;
+    const short = {EC:"EC",pH:"pH",OC:"OC",OM:"OM",N_total:"N total",P:"P",K:"K",Fe:"Fe",Zn:"Zn",Cu:"Cu",Mn:"Mn",TNV:"TNV",Ca:"Ca",Mg:"Mg",S:"S",N:"N",B:"B",Mo:"Mo",Na:"Na",Cl:"Cl",CEC:"CEC",SAR:"SAR",ESP:"ESP"}[key];
+    const name=node("span",short || fullName);
+    if (short) { name.title = fullName; name.setAttribute("aria-label", fullName); }
     const units=node("small",unit);units.className="sl-measure-unit";units.dir="auto";
     label.replaceChildren(name,units);
   }
@@ -88,10 +91,14 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     const table = q("soilMeasurements").querySelector("tbody");
     table.replaceChildren();
     soilRows.clear();
-    for (const [key, spec] of Object.entries(soilSchema.measurements)) {
+    const standard = "EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split(" ");
+    const keys = [...new Set([...standard, ...Object.keys(soilSchema.measurements)])];
+    for (const key of keys) {
+      const spec = soilSchema.measurements[key];
+      if (!spec) continue;
       const row = table.insertRow();
       const label = row.insertCell();
-      formatSoilMeasurementLabel(label,spec);
+      formatSoilMeasurementLabel(label,spec,key);
       const input = makeInput();
       input.setAttribute("aria-label", key);
       input.setAttribute("autocomplete","off");
@@ -140,21 +147,9 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     const cropLabel = fa ? soilSchema.crops?.[soilInput.crop] || soilInput.crop : soilInput.crop;
     const stageLabels = new Map([["vegetative", "رشد رویشی"], ["flowering", "گل‌دهی"], ["fruiting", "میوه‌دهی"]]);
     const stageLabel = fa ? stageLabels.get(soilInput.stage) || soilInput.stage : soilInput.stage;
-    return [t("crop") + ": " + (cropLabel || "—"), t("stage") + ": " + (stageLabel || "—"), t("depth") + ": " + (soilInput.sample_depth_cm || []).map(displayNumber).join("–")].join(" | ");
+    return [cropLabel && t("crop") + ": " + cropLabel, stageLabel && t("stage") + ": " + stageLabel, soilInput.sample_depth_cm && t("depth") + ": " + soilInput.sample_depth_cm.map(displayNumber).join("–")].filter(Boolean).join(" | ");
   }
-  function renderSoil(report) {
-    const root = q("soilResult");
-    const fa = i18n.getLocale() === "fa";
-    const lab = report.laboratory_report;
-    root.replaceChildren(node("h3", i18n.t("tissue.reportTitle")));
-    const title=node("p",i18n.t("tissue.diagnosisName")+": "+(q("soilSampleName").value.trim()||"—"));
-    title.id="soilReportSampleName";title.className="sl-report-identity";root.append(title);
-    root.append(node("p", soilReportIdentity(fa)));
-    if (lab.reference_convention === "royan_report_examples") root.append(node("p", t("royanScope")));
-    if (lab.rows.some(row => row.method_assumed) || lab.texture_assumed) root.append(node("p", t("royanAssumption")));
-    renderSoilMetadata(root, report);
-    renderSoilAssessment(root, report, t, displayNumber, key => i18n.getLocale() === "fa" ? soilRows.get(key)?.spec.name_fa || key : soilRows.get(key)?.spec.name_en || key);
-    renderSoilVisuals(root, report, { t, fa, displayNumber, name: key => soilRows.get(key)?.spec.name_en || key });
+  function renderSoilRows(root, lab, fa) {
     const table = document.createElement("table");
     table.className = "soil-lab-report-table";
     const head = table.createTHead().insertRow();
@@ -180,6 +175,22 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
       root.append(node("p", label + " (" + displayNumber(row.value) + " " + (row.unit === "mg/kg_dry_soil" ? "mg/kg" : row.unit) + ") — " + rating + ". " + soilAdvice(row, i18n.getLocale())));
       if (row.toxicity_risk) root.append(node("p", label + ": " + t("rating_possible_toxicity") + " > " + row.risk_limits.map(displayNumber).join(", ") + " " + row.unit));
     }
+  }
+  function renderSoil(report) {
+    const root = q("soilResult");
+    const fa = i18n.getLocale() === "fa";
+    const lab = report.laboratory_report;
+    root.replaceChildren(node("h3", i18n.t("tissue.reportTitle")));
+    const title=node("p",i18n.t("tissue.diagnosisName")+": "+(q("soilSampleName").value.trim()||"—"));
+    title.id="soilReportSampleName";title.className="sl-report-identity";root.append(title);
+    const identity = soilReportIdentity(fa);
+    if (identity) root.append(node("p", identity));
+    if (lab.reference_convention === "royan_report_examples") root.append(node("p", t("royanScope")));
+    if (lab.rows.some(row => row.method_assumed) || lab.texture_assumed) root.append(node("p", t("royanAssumption")));
+    renderSoilMetadata(root, report);
+    renderSoilAssessment(root, report, t, displayNumber, key => i18n.getLocale() === "fa" ? soilRows.get(key)?.spec.name_fa || key : soilRows.get(key)?.spec.name_en || key);
+    renderSoilVisuals(root, report, { t, fa, displayNumber, name: key => soilRows.get(key)?.spec.name_en || key });
+    renderSoilRows(root, lab, fa);
     root.append(node("h3", t("labSummary")));
     if (fa) root.append(node("p", lab.summary_fa || "—"));
     else {
@@ -209,6 +220,8 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     for (const id of ["soilCrop", "soilStage", "soilDepthStart", "soilDepthEnd", ...Object.values(metadataFields)]) q(id).value = "";
     q("soilReference").value = "iran_lab_general";
     for (const { input, method } of soilRows.values()) { input.value = ""; method.value = "unknown"; }
+    q("soilAdvancedEntry").checked = false;
+    q("soilAdvancedEntry").dispatchEvent(new Event("change"));
     invalidate();
     soilDraft?.save();
   }
@@ -422,7 +435,7 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     sampleOptions(q("soilSavedSample").value);
     void refreshAtlasFields();
     for (const [key, { spec, label, method }] of soilRows) {
-      formatSoilMeasurementLabel(label,spec);
+      formatSoilMeasurementLabel(label,spec,key);
       label.parentElement.cells[1].dataset.slValueLabel=t("value");
       label.parentElement.cells[2].dataset.slMethodLabel=t("method");
       for (const item of method.options) item.textContent = methodLabel(item.value);

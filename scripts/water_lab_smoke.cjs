@@ -27,6 +27,8 @@ async function assertWaterLabWorkspace(page) {
   await lab.locator("#waterLabNew").click();
   await lab.locator("#waterLabInterpret:not([disabled])").waitFor();
   const fields = await lab.locator("#waterLabMeasurements input").count();
+  assert.equal(await lab.locator('label[for="waterLabMeasure-Ca"]').innerText(),"Ca");
+  assert.equal(await lab.locator('label[for="waterLabMeasure-NO3_N"]').innerText(),"NO₃–N");
   assert.ok(fields >= 48);
   assert.equal(await lab.locator('[data-water-group] button').count(),0);
   await lab.locator('[data-water-measurement-group="cation"]').click();
