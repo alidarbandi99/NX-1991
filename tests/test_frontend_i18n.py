@@ -145,7 +145,22 @@ def test_solver_report_translations_have_matching_keys_and_placeholders() -> Non
     reports = _catalog("solver_reports")
     assert set(reports) == {*LOCALES, "fa"}
     base = reports["en"]
-    assert len(base) == 6
+    assert set(base) == {
+        "solver.strictReport",
+        "solver.diagnosticCopy",
+        "solver.diagnostic.targetDeviation",
+        "solver.manualCopy",
+        "solver.diagnostic.manualLimitDetails",
+        "solver.diagnostic.manualAdvisory",
+        "solver.reportStatus.title",
+        "solver.reportStatus.executable",
+        "solver.reportStatus.draft",
+        "solver.reportStatus.used",
+        "solver.reportStatus.reviewedOnly",
+        "solver.reportStatus.notLinked",
+        "solver.reportStatus.waterUnquantified",
+        "solver.reportStatus.deliveryUnverified",
+    }
     for locale, catalog in reports.items():
         assert set(catalog) == set(base), locale
         assert not set(catalog) & set(_catalog(locale)), locale
