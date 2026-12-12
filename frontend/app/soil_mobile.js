@@ -59,7 +59,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  pane("soilSampleName","analysis report");
  pane("soilSampleSave","analysis report");
  pane("soilSampleLoad","history compare");
- ["soilLabNumber","soilSamplingDate","soilAnalysisDate","soilYield","soilDepthStart"].forEach(id=>pane(id,"analysis"));
+ ["soilApplicantName","soilLabNumber","soilSamplingDate","soilAnalysisDate","soilYield","soilDepthStart"].forEach(id=>pane(id,"analysis"));
  ["soilField","soilAtlasField","soilAtlasRefresh","soilAtlasStatus"].forEach(id=>pane(id,"analysis fields reference"));
  ["soilCrop","soilStage"].forEach(id=>pane(id,"analysis reference"));
  pane("soilRootDepth","analysis physical");

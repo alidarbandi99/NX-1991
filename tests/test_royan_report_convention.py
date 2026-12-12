@@ -39,6 +39,8 @@ def test_real_royan_samples(api_client, values, expected, texture, known):
     assert report["numeric_fertilizer_recommendation"] is None
     assert report["measurements"] == payload["data"]["measurements"]
     assert lab["summary_fa"] and lab["recommendations_fa"]
+    high = [rows[k]["name_fa"] for k in ("P", "K", "Zn", "Fe", "Cu", "Mn") if rows[k]["status"] == "high"]
+    assert all(any(name in item for item in lab["recommendations_fa"]) for name in high)
     if not known:
         assert report["fertility_screen"]["score_percent"] is None
     print("ROYAN ACTUAL:", lab["summary_fa"])

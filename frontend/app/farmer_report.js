@@ -17,11 +17,15 @@ export function farmerReportText(root) {
   return ["Agrinest NutriLab", ...Array.from(root.children).flatMap(reportLines).filter(Boolean)].join("\n\n");
 }
 
-export function printFarmerReport(root, i18n) {
-  const sheet = document.createElement("pre");
+export function printFarmerReport(root, i18n, structured = false) {
+  const sheet = document.createElement(structured ? "article" : "pre");
   sheet.id = "sciencePrintableSheet";
   sheet.dir = i18n.getLocale() === "fa" ? "rtl" : "ltr";
-  sheet.textContent = farmerReportText(root);
+  if (structured) {
+    sheet.className = "soil-report-document";
+    sheet.append(...Array.from(root.children, child => child.cloneNode(true)));
+    for (const child of sheet.querySelectorAll("[id]")) child.removeAttribute("id");
+  } else sheet.textContent = farmerReportText(root);
   document.getElementById(sheet.id)?.remove();
   document.body.append(sheet);
   const cleanup = () => sheet.remove();
@@ -39,7 +43,7 @@ export function downloadFarmerText(text, name) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function createFarmerReportActions({ prefix, root, i18n, pdfEnabled = false, onPdfError = () => {} }) {
+export function createFarmerReportActions({ prefix, root, i18n, pdfEnabled = false, structuredPrint = false, onPdfError = () => {} }) {
   const download = document.getElementById(prefix + "ReportDownload");
   const print = document.getElementById(prefix + "ReportPrint");
   const pdf = pdfEnabled ? document.getElementById(prefix + "ReportPdf") : null;
@@ -69,7 +73,7 @@ export function createFarmerReportActions({ prefix, root, i18n, pdfEnabled = fal
   });
   print.addEventListener("click", () => {
     if (print.disabled) return;
-    printFarmerReport(root, i18n);
+    printFarmerReport(root, i18n, structuredPrint);
   });
   return { clear, ready };
 }

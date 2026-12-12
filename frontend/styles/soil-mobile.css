@@ -1209,7 +1209,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 #soilTestDialog .sl-direct-links button { min-height:44px; }
 
 /* Compact entry is one page; the optional controls retain their original values and handlers. */
-#soilTestDialog[data-sl-routed="true"][data-sl-simple] > label:has(:is(#soilLabNumber, #soilField, #soilAtlasField, #soilRootDepth, #soilSamplingDate, #soilAnalysisDate, #soilYield, #soilCrop, #soilStage, #soilDepthStart, #soilReference)),
+#soilTestDialog[data-sl-routed="true"][data-sl-simple] > label:has(:is(#soilApplicantName, #soilLabNumber, #soilField, #soilAtlasField, #soilRootDepth, #soilSamplingDate, #soilAnalysisDate, #soilYield, #soilCrop, #soilStage, #soilDepthStart, #soilReference)),
 #soilTestDialog[data-sl-routed="true"][data-sl-simple] > :is(#soilAtlasRefresh, #soilAtlasStatus),
 #soilTestDialog[data-sl-routed="true"][data-sl-simple] #soilMeasurements tr[data-sl-standard] td:nth-child(3) {
   display: none !important;
@@ -1235,5 +1235,122 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
   html[data-ui-layout="mobile"] #soilTestDialog[data-sl-simple] #soilMeasurements tr[data-sl-standard] td:nth-child(2)::before {
     display: none;
+  }
+}
+
+/* Structured report, shared by screen and print. */
+.soil-report-document {
+  color: #23392e;
+  background: #fff;
+  padding: .8rem;
+  border: 1px solid #d5e0d8;
+  border-radius: .55rem;
+  overflow-wrap: anywhere;
+}
+
+.soil-report-document .soil-doc-brand {
+  color: #176348;
+  font-size: 1.15rem;
+  font-weight: 750;
+  margin: 0;
+}
+
+.soil-report-document .soil-doc-title,
+.soil-report-document .soil-doc-heading {
+  color: #176348;
+  border-block-end: 2px solid #c6ded0;
+  padding-block: .4rem;
+  margin-block: .7rem .45rem;
+}
+
+.soil-report-document .soil-doc-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .3rem .8rem;
+  margin-block: .6rem;
+}
+
+.soil-report-document .soil-doc-field {
+  margin: 0;
+  font-size: .85rem;
+  color: #23392e;
+}
+
+.soil-report-document .sl-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.soil-report-document .soil-lab-report-table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  font-size: .82rem;
+  background: #fff;
+  color: #23392e;
+}
+
+.soil-report-document .soil-lab-report-table :is(th, td) {
+  border: 1px solid #cbd8d0;
+  padding: .42rem;
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.soil-report-document .soil-lab-report-table th {
+  color: #fff;
+  background: #176348;
+}
+
+.soil-report-document .soil-lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
+  color: #a21b22;
+  background: #fee8e7;
+  font-weight: 700;
+}
+
+.soil-report-document .soil-lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
+  color: #92500b;
+  background: #fff1d9;
+  font-weight: 700;
+}
+
+.soil-report-document .soil-lab-report-table tr[data-tone="ok"] :is(td:nth-child(2), td:last-child) {
+  color: #176348;
+  background: #e6f4ea;
+  font-weight: 700;
+}
+
+.soil-report-document :is(.soil-doc-text, .soil-doc-advice, .soil-doc-note) {
+  margin-block: .4rem;
+  line-height: 1.65;
+  color: #23392e;
+}
+
+.soil-report-document .soil-doc-note {
+  font-size: .75rem;
+  color: #52635a;
+}
+
+@media print {
+  #sciencePrintableSheet.soil-report-document {
+    white-space: normal;
+    unicode-bidi: normal;
+    border: 0;
+    padding: 0;
+    print-color-adjust: exact;
+  }
+
+  #sciencePrintableSheet.soil-report-document .soil-lab-report-table {
+    min-width: 0;
+    font-size: 9pt;
+  }
+
+  #sciencePrintableSheet.soil-report-document .soil-lab-report-table tr {
+    break-inside: avoid;
+  }
+
+  #sciencePrintableSheet.soil-report-document .soil-doc-heading {
+    break-after: avoid;
   }
 }

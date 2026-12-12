@@ -160,6 +160,25 @@ def report_reference(relevant, row, op, key, royan):
 
 
 # One report presentation from the existing numeric classifier. No case-name rules.
+def report_recommendations(output, nutrient_keys, royan):
+    """Prioritize actual results; a high concentration is not proof of plant toxicity."""
+    inactive = {"adequate", "measured", "unknown", "non_saline", "slightly_alkaline", "lime_low"}
+    if not royan:
+        return list(dict.fromkeys(x["action_fa"] for x in output if x["status"] not in inactive))
+    excess = [x for x in output if x["key"] in nutrient_keys and x["status"] in {"high", "very_high"}]
+    actions = [x["action_fa"] for x in output if x["key"] in {"EC", "pH", "TNV"} and x["status"] not in inactive]
+    if excess:
+        actions.append("از مصرف تقویتی " + "، ".join(x["name_fa"] for x in excess) + " تا بررسی مجدد نیاز محصول خودداری شود؛ بیش‌بود خاک به تنهایی اثبات سمیت گیاه نیست.")
+    for x in output:
+        if x["key"] in {"EC", "pH", "TNV"} or x in excess or x["status"] in inactive:
+            continue
+        actions.append(x["name_fa"] + "؛ " + x["action_fa"])
+    for x in output:
+        if x["toxicity_risk"]:
+            actions.append(x["name_fa"] + "؛ " + x["action_fa"])
+    return list(dict.fromkeys(actions))
+
+
 def laboratory_report(rows, results, operational, metrics, findings, names, report, metal_assessments):
     fa={"low":"کمبود","very_low":"خیلی کم","adequate":"مطلوب","high":"بیش‌بود","very_high":"خیلی زیاد","medium":"متوسط","unknown":"روش آزمایش مشخص نیست","acidic":"اسیدی","slightly_alkaline":"کمی قلیایی (مطلوب)","alkaline":"قلیایی","lime_low":"آهک کم","lime_medium":"آهک متوسط","lime_high":"آهکی","non_saline":"غیرشور","slight_salinity":"اندکی شور","moderate_salinity":"شور متوسط","strong_salinity":"شور شدید","extreme_salinity":"بسیار شور","possible_toxicity":"خطر سمیت","adequate_or_higher":"بالاتر از حد کمبود","borderline":"مرزی","measured":"ثبت شد"}
     en={"low":"Low","very_low":"Very low","adequate":"Adequate","high":"High","very_high":"Very high","medium":"Medium","unknown":"Method not specified","acidic":"Acidic","slightly_alkaline":"Slightly alkaline (target range)","alkaline":"Alkaline","lime_low":"Low lime","lime_medium":"Moderate lime","lime_high":"Calcareous","non_saline":"Non-saline","slight_salinity":"Slightly saline","moderate_salinity":"Moderately saline","strong_salinity":"Strongly saline","extreme_salinity":"Extremely saline","possible_toxicity":"Toxicity risk","adequate_or_higher":"At or above critical level","borderline":"Marginal","measured":"Recorded"}
@@ -229,7 +248,7 @@ def laboratory_report(rows, results, operational, metrics, findings, names, repo
     if tex:groups.append("بافت خاک: "+tex + ("؛ ظرفیت نگهداری آب و عناصر غذایی نسبتاً محدود است" if royan and texture_code in {"sand","loamy_sand","sandy_loam"} else ""))
     metals_high=[x["name_fa"] for x in output if x["status"]=="metal_above"]
     if metals_high:groups.insert(0,"آلودگی: "+"، ".join(metals_high))
-    actions=list(dict.fromkeys(x["action_fa"] for x in output if x["status"] not in {"adequate","measured","unknown","non_saline","slightly_alkaline","lime_low"}))
+    actions=report_recommendations(output, nutrient_keys, royan)
     if texture_code in {"sand","loamy_sand","sandy_loam"}:actions.append("آبیاری و کوددهی در چند نوبت کوتاه‌تر برای کاهش آبشویی و حفظ رطوبت ریشه انجام شود.")
     if metrics.get("crop_ece_threshold_ds_m") is not None and rows.get("EC",{}).get("value",0)>metrics["crop_ece_threshold_ds_m"]:actions.insert(0,f"شوری از آستانه محصول ({metrics['crop_ece_threshold_ds_m']:g} dS/m) بیشتر است؛ مدیریت شوری اولویت دارد.")
     return dict(rows=output,summary_fa="؛ ".join(groups)+("." if groups else ""),recommendations_fa=list(dict.fromkeys(actions)),texture_fa=tex,texture_code=texture_code,texture_assumed=texture_assumed,reference_convention="royan_report_examples" if royan else None)

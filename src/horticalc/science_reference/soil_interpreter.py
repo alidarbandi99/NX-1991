@@ -363,7 +363,7 @@ def diagnose_manual(report):
     if report.get("lab_reference_profile") not in (None,"royan_report_examples"):
         raise ValueError("Unsupported lab reference profile")
     metadata = report.get("sample_metadata", {})
-    if not isinstance(metadata,dict) or set(metadata)-{"lab_number","sample_name","sample_date","texture_reported","field_id","analysis_date","target_yield_t_ha","root_depth_cm","atlas_record_id"} or any(not isinstance(v,str) or not v.strip() or len(v)>200 for v in metadata.values()):
+    if not isinstance(metadata,dict) or set(metadata)-{"applicant_name","lab_number","sample_name","sample_date","texture_reported","field_id","analysis_date","target_yield_t_ha","root_depth_cm","atlas_record_id"} or any(not isinstance(v,str) or not v.strip() or len(v)>200 for v in metadata.values()):
         raise ValueError("Invalid sample metadata")
     for key in ("sample_date", "analysis_date"):
         if key in metadata:
