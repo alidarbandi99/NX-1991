@@ -42,7 +42,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  const nutrients=["N_total","P","K","Ca","Mg","S"];
  const node=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;return e};
  const ui=node("div","sl-mobile");
- ui.innerHTML='<div class="sl-hero"><svg class="sl-art" viewBox="0 0 330 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sl-earth" x2=".4" y2="1"><stop stop-color="#b87b42"/><stop offset="1" stop-color="#422515"/></linearGradient><linearGradient id="sl-fade"><stop stop-color="#fff5df"/><stop offset=".42" stop-color="#fff5df" stop-opacity=".8"/><stop offset=".8" stop-color="#fff5df" stop-opacity="0"/></linearGradient></defs><path d="M30 120Q105 111 155 87T250 51Q291 25 330 31V120Z" fill="url(#sl-earth)"/><g class="sl-clods"></g><rect width="330" height="120" fill="url(#sl-fade)"/></svg><span class="sl-hero-icon">'+icon("home-flask")+'</span><div><h2 data-i18n="home.soilLab">Soil Laboratory</h2><small data-i18n="home.soilDescription">Soil fertility &amp; texture</small></div></div><nav class="sl-tabs" aria-label="Soil laboratory">'+keys.map((key,i)=>button(key,i)).join("")+'</nav><div class="sl-overview" data-sl-pane="overview"><div class="sl-status"><span data-sl-sample>'+label(6)+'</span>'+button("reference",5)+'</div><div class="sl-stats">'+stat("history",7,icons.samples,"gold","samples")+stat("fields",8,icons.fields,"violet","fields")+stat("analysis",9,icons.ph,"green","pH").replace('data-sl-go="analysis"','data-sl-go="analysis" data-sl-measure="pH"')+stat("fertility",10,icons.coverage,"gold","coverage")+'</div><div class="sl-science"><article class="sl-card"><div class="sl-head"><h3>'+label(11)+'</h3>'+button("fertility",14,'aria-label="Fertility details"')+'</div><div class="sl-gauge"><svg viewBox="0 0 160 90" aria-hidden="true"><path d="M15 78a65 65 0 0 1 130 0" fill="none" stroke="#e2e8df" stroke-width="13" stroke-linecap="round"/><path data-sl-arc d="M15 78a65 65 0 0 1 130 0" pathLength="100" fill="none" stroke="#398748" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 100"/></svg><strong data-sl-value="score">—</strong></div><small data-sl-assessed>—</small><span class="sl-pill" data-sl-fertility>'+label(21)+'</span></article><article class="sl-card"><div class="sl-head"><h3>'+label(12)+'</h3>'+button("texture",14,'aria-label="Texture details"')+'</div><div class="sl-texture"><div class="sl-donut"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" fill="none" stroke="#e7e2d8" stroke-width="13"/>'+["#d9b454","#b9946a","#86542f"].map((c,i)=>'<circle data-sl-ring="'+i+'" cx="50" cy="50" r="39" pathLength="100" transform="rotate(-90 50 50)" fill="none" stroke="'+c+'" stroke-width="13" stroke-dasharray="0 100"/>').join("")+'</svg><b>USDA</b></div><div class="sl-legend">'+["sand","silt","clay"].map((k,i)=>'<div>'+label(27+i)+'<b data-sl-value="'+k+'">—</b></div>').join("")+'</div></div><span class="sl-pill sl-sand" data-sl-class>'+label(22)+'</span></article></div><article class="sl-card"><div class="sl-head"><h3>'+label(13)+'</h3>'+button("analysis",14,'data-sl-group="nutrients"')+'</div><div class="sl-nutrients">'+nutrients.map(k=>'<button type="button" data-sl-go="analysis" data-sl-measure="'+k+'"><b>'+(k==="N_total"?"N total":k)+'</b><strong data-sl-value="'+k+'">—</strong><small data-sl-unit="'+k+'"></small></button>').join("")+'</div></article><div class="sl-metrics">'+[["EC","EC · dS/m",icons.ec],["pH","pH",icons.ph],["OC","OC",icons.om]].map(([k,n,ic])=>'<button type="button" data-sl-go="analysis" data-sl-measure="'+k+'">'+icon(ic)+'<span>'+n+'<strong data-sl-value="'+k+'">—</strong></span><small data-sl-status="'+k+'">'+label(23)+'</small></button>').join("")+'</div><button class="sl-physical" type="button" data-sl-go="physical">'+icon(icons.physical)+'<span><b>'+label(16)+'</b><small>'+label(17)+'</small></span><span aria-hidden="true">›</span></button><div class="sl-actions">'+button("analysis",18,'data-sl-new="true"')+button("compare",19)+button("report",20)+'</div></div>';
+ ui.innerHTML='<div class="sl-hero"><svg class="sl-art" viewBox="0 0 330 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sl-earth" x2=".4" y2="1"><stop stop-color="#b87b42"/><stop offset="1" stop-color="#422515"/></linearGradient><linearGradient id="sl-fade"><stop stop-color="#fff5df"/><stop offset=".42" stop-color="#fff5df" stop-opacity=".8"/><stop offset=".8" stop-color="#fff5df" stop-opacity="0"/></linearGradient></defs><path d="M30 120Q105 111 155 87T250 51Q291 25 330 31V120Z" fill="url(#sl-earth)"/><g class="sl-clods"></g><rect width="330" height="120" fill="url(#sl-fade)"/></svg><span class="sl-hero-icon">'+icon("home-flask")+'</span><div><h2 data-i18n="home.soilLab">Soil Laboratory</h2><small data-i18n="home.soilDescription">Soil fertility &amp; texture</small></div></div><nav class="sl-tabs" aria-label="Soil laboratory">'+keys.map((key,i)=>button(key,i)).join("")+'</nav><div class="sl-overview" data-sl-pane="overview"><div class="sl-status"><span data-sl-sample>'+label(6)+'</span>'+button("reference",5)+'</div><div class="sl-stats">'+stat("history",7,icons.samples,"gold","samples")+stat("fields",8,icons.fields,"violet","fields")+stat("analysis",9,icons.ph,"green","pH").replace('data-sl-go="analysis"','data-sl-go="analysis" data-sl-measure="pH"')+stat("fertility",10,icons.coverage,"gold","coverage")+'</div><div class="sl-science"><article class="sl-card"><div class="sl-head"><h3>'+label(11)+'</h3>'+button("fertility",14,'aria-label="Fertility details"')+'</div><div class="sl-gauge"><svg viewBox="0 0 160 90" aria-hidden="true"><path d="M15 78a65 65 0 0 1 130 0" fill="none" stroke="#e2e8df" stroke-width="13" stroke-linecap="round"/><path data-sl-arc d="M15 78a65 65 0 0 1 130 0" pathLength="100" fill="none" stroke="#398748" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 100"/></svg><strong data-sl-value="score">—</strong></div><small data-sl-assessed>—</small><span class="sl-pill" data-sl-fertility>'+label(21)+'</span></article><article class="sl-card"><div class="sl-head"><h3>'+label(12)+'</h3>'+button("texture",14,'aria-label="Texture details"')+'</div><div class="sl-texture"><div class="sl-donut"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" fill="none" stroke="#e7e2d8" stroke-width="13"/>'+["#d9b454","#b9946a","#86542f"].map((c,i)=>'<circle data-sl-ring="'+i+'" cx="50" cy="50" r="39" pathLength="100" transform="rotate(-90 50 50)" fill="none" stroke="'+c+'" stroke-width="13" stroke-dasharray="0 100"/>').join("")+'</svg><b>USDA</b></div><div class="sl-legend">'+["sand","silt","clay"].map((k,i)=>'<div>'+label(27+i)+'<b data-sl-value="'+k+'">—</b></div>').join("")+'</div></div><span class="sl-pill sl-sand" data-sl-class>'+label(22)+'</span></article></div><article class="sl-card"><div class="sl-head"><h3>'+label(13)+'</h3>'+button("analysis",14,'data-sl-group="nutrients"')+'</div><div class="sl-nutrients">'+nutrients.map(k=>'<button type="button" data-sl-go="analysis" data-sl-measure="'+k+'"><b>'+(k==="N_total"?"N total":k)+'</b><strong data-sl-value="'+k+'">—</strong><small data-sl-unit="'+k+'"></small></button>').join("")+'</div></article><div class="sl-metrics">'+[["EC","EC · dS/m",icons.ec],["pH","pH",icons.ph],["OC",'<span data-sl-carbon-label>OC</span>',icons.om]].map(([k,n,ic])=>'<button type="button" data-sl-go="analysis" data-sl-measure="'+k+'">'+icon(ic)+'<span>'+n+'<strong data-sl-value="'+k+'">—</strong></span><small data-sl-status="'+k+'">'+label(23)+'</small></button>').join("")+'</div><button class="sl-physical" type="button" data-sl-go="physical">'+icon(icons.physical)+'<span><b>'+label(16)+'</b><small>'+label(17)+'</small></span><span aria-hidden="true">›</span></button><div class="sl-actions">'+button("analysis",18,'data-sl-new="true"')+button("compare",19)+button("report",20)+'</div></div>';
  root.prepend(ui);
  // Procedural vector terrain, not a bitmap. Stable seed gives reproducible rendering.
  let seed=147;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -84,9 +84,6 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  const picker=document.createElement("section");picker.id="soilBankPage";picker.className="sl-bank-page";picker.hidden=true;root.append(picker);
  const bankRoutes={reference:"soilReference",cropBank:"soilCrop",stageBank:"soilStage",fieldBank:"soilAtlasField",sampleBank:"soilSavedSample",compareBank:"soilCompareWith"};
  const mobile=()=>document.documentElement.dataset.uiLayout==="mobile";
- const directLinks=node("div","sl-direct-links");
- directLinks.innerHTML=Object.entries({cropBank:"crop",stageBank:"stage",fieldBank:"soilField",sampleBank:"savedSamples",compareBank:"soilCompare"}).map(([route,key])=>'<button type="button" data-sl-go="'+route+'" data-sl-direct-label="'+key+'"></button>').join("");
- ui.querySelector(".sl-overview").append(directLinks);
  const reportActions=node("div","sl-report-nav actions");reportActions.dataset.slPane="analysis physical report texture fertility";
  const viewReport=node("button","");viewReport.type="button";viewReport.dataset.slGo="report";viewReport.dataset.slReportAction="true";
  const editReport=node("button","");editReport.type="button";editReport.dataset.slGo="analysis";
@@ -154,6 +151,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
   }
   if(measure)selectedGroup=standardKeys.has(measure)?"standard":soilMeasurementGroup(measure);
   else if(button.dataset.slGroup)selectedGroup=button.dataset.slGroup;
+  else if(button.dataset.slGo==="analysis"&&button.closest(".sl-tabs"))selectedGroup="standard";
   navigate(button.dataset.slGo, { scroll: !measure });
   if (!measure) return;
   const input = Array.from(q("soilMeasurements").querySelectorAll("input"))
@@ -186,14 +184,21 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  }
  function refreshNavigation(report){
   const current=root.dataset.slPage||"overview";
-  directLinks.querySelectorAll("[data-sl-direct-label]").forEach(b=>b.textContent=document.getElementById(bankRoutes[b.dataset.slGo])?.closest("label")?.querySelector("span")?.textContent||local(b.dataset.slDirectLabel));
   viewReport.textContent=text(20);viewReport.disabled=!report;viewReport.hidden=current==="report";
   editReport.textContent=text(1);editReport.hidden=current==="analysis";
-  emptyReport.textContent=soilDetailWords(i18n.getLocale()).fertility;emptyReport.hidden=Boolean(report);
+  emptyReport.textContent=soilDetailWords(i18n.getLocale()).report || text(23);emptyReport.hidden=Boolean(report);
+ }
+ function carbonKey(find){return find("OC") || !find("OM") ? "OC" : "OM";}
+ function updateCarbonLabel(find){
+  const key=carbonKey(find);
+  const metric=ui.querySelector("[data-sl-carbon-label]");
+  metric.textContent=key==="OC"?"OC":text(15);
+  metric.closest("button").dataset.slMeasure=key;
  }
  function updateMeasurements(find,set){
+  updateCarbonLabel(find);
   for(const key of [...nutrients,"pH","EC","OC","sand","silt","clay"]){
-   const row=find(key);
+   const row=find(key==="OC"?carbonKey(find):key);
    const unit=row?.unit==="mg/kg_dry_soil"?"mg/kg":row?.unit;
    const cell=ui.querySelector('[data-sl-unit="'+key+'"]');
    if(cell)cell.textContent=unit||"";
@@ -201,6 +206,9 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
    const button=ui.querySelector('.sl-nutrients [data-sl-measure="'+key+'"]');
    if(button)button.dataset.rating=row?.status||"unknown";
   }
+ }
+ function updateMetricStatus(find){
+  for(const k of ["EC","pH","OC"]){const r=find(k==="OC"?carbonKey(find):k);const status=ui.querySelector('[data-sl-status="'+k+'"]');status.textContent=r?local("rating_"+r.status):text(23);status.dataset.rating=r?.status||"unknown"}
  }
  function displayStat(key,value,set){const percent=["coverage","score"].includes(key);set(key,percent&&Number.isFinite(value)?Math.round(value*10)/10:value,percent?"%":"");}
  function update(){const {report,input,stats,schema,samples}=getState();refreshNavigation(report);const rows=report?.laboratory_report?.rows||[];const find=k=>rows.find(r=>r.key===k);const f=report?.fertility_screen;
@@ -219,7 +227,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
   const textureCode=reportTexture(report);
   ui.querySelector("[data-sl-class]").textContent=textureCode?local(textureCode):text(22);
   updateRings(report,find);
-  for(const k of ["EC","pH","OC"]){const r=find(k);const status=ui.querySelector('[data-sl-status="'+k+'"]');status.textContent=r?local("rating_"+r.status):text(23);status.dataset.rating=r?.status||"unknown"}
+  updateMetricStatus(find);
   const sample=ui.querySelector("[data-sl-sample]");sample.textContent=input?(q("soilSampleName").value.trim()||local("soilOverview")):text(6);
   refreshMeasurementGroups();
   updateEntryMode();

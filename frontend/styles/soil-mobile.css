@@ -1201,12 +1201,6 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
   background: transparent;
 }
 
-#soilTestDialog .sl-direct-links {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr));
-  gap: .5rem;
-}
-#soilTestDialog .sl-direct-links button { min-height:44px; }
 
 /* Compact entry is one page; the optional controls retain their original values and handlers. */
 #soilTestDialog[data-sl-routed="true"][data-sl-simple] > label:has(:is(#soilApplicantName, #soilLabNumber, #soilField, #soilAtlasField, #soilRootDepth, #soilSamplingDate, #soilAnalysisDate, #soilYield, #soilCrop, #soilStage, #soilDepthStart, #soilReference)),

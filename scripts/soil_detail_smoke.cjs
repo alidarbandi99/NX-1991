@@ -16,7 +16,13 @@ async function open(root,key){
     await root.locator("#soilBankPage").waitFor({state:"hidden"});
   }
   if(await root.getAttribute("data-sl-page")!=="overview")await root.locator('.sl-tabs [data-sl-go="overview"]').click();
-  if(key!=="overview")await root.locator('.sl-mobile [data-sl-go="'+key+'"]').first().click();
+  const banks={cropBank:["analysis","soilCrop"],stageBank:["analysis","soilStage"],fieldBank:["fields","soilAtlasField"],sampleBank:["compare","soilSavedSample"],compareBank:["compare","soilCompareWith"]};
+  if(banks[key]){
+    const [parent,source]=banks[key];
+    await root.locator('.sl-mobile [data-sl-go="'+parent+'"]').first().click();
+    if(parent==="analysis")await root.locator("#soilAdvancedEntry").check();
+    await root.locator('.sl-choice[data-sl-source="'+source+'"]').click();
+  }else if(key!=="overview")await root.locator('.sl-mobile [data-sl-go="'+key+'"]').first().click();
   assert.equal(await root.locator("#soilBankPicker,#soilSectionMenu").count(),0);
   assert.equal(await root.getAttribute("data-sl-page"),key);
   assert.equal(await root.locator("dialog[open]").count(),0);
@@ -117,6 +123,7 @@ async function sample(page,root){
   await root.locator("#soilField").fill("QA-Field");
   await open(root,"analysis");
   await root.locator("#soilMeasurementGroup").selectOption("all");
+  await root.locator("#soilAdvancedEntry").uncheck();
   assert.equal(await root.locator("#soilAdvancedEntry").isChecked(),false);
   assert.equal(await root.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').isVisible(),false);
   await root.locator("#soilAdvancedEntry").check();
@@ -208,6 +215,7 @@ async function sample(page,root){
     await page.locator('#mobileModules [data-dashboard-route="soil"]').click();
     const root=page.locator("#soilTestDialog");
     await root.locator("#soilCalculate:not([disabled])").waitFor({state:"attached"});
+    assert.equal(await root.locator(".sl-direct-links,#soilSectionMenu").count(),0);
     await dashboardButtons(root);
     await open(root,"analysis");
     await root.locator("#soilReset").click();
