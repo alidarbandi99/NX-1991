@@ -57,8 +57,8 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
   const queuedNavigation = [];
   const historyKey = "agrinestWorkspace";
   const waterTabs = new Set(["overview", "analysis", "ions", "charts", "history", "compare", "report", "settings"]);
-  const tissueTabs = new Set(["overview", "analysis", "diagnosis", "history"]);
-  const soilTabs = new Set(["overview", "analysis", "texture", "fertility", "history", "reference", "compare", "report", "fields", "physical"]);
+  const tissueTabs = new Set(["overview", "analysis", "diagnosis", "history", "diagnosticBank", "profileBank", "wueBank", "barsInfo", "radarInfo"]);
+  const soilTabs = new Set(["overview", "analysis", "texture", "fertility", "history", "reference", "compare", "report", "fields", "physical", "cropBank", "stageBank", "fieldBank", "sampleBank", "compareBank"]);
   const workspaceTabs = new Map([["water-lab", waterTabs], ["tissue", tissueTabs], ["soil", soilTabs]]);
   workspaceTabs.set("nutrition", new Set(["water", "ro", "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "targets", "volume", "acid", "temperature", "method", "report", "history", "comparison", "inventory", "chemistry", "mode", "output", "economics", "prepPlan", "waterBank", "waterSettings", "overrides", "advanced", "tankSettings", "soilLink", "tissueLink", "roAnalysis", "waterBreakdown", "fertilizerTools", "nutrientLimits", "prepAcid", "temperatureEvidence", "newFormula", "newFertilizer"]));
   workspaceTabs.set("climate", new Set(["context","zone","crop","period","readings","calculate","reference","targets","planning","light","engineering","ventilation","scenario","thermal","history","sensors","online","report","vpd","equipment","outside","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]));

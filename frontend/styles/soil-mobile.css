@@ -1,6 +1,6 @@
 /* Scoped mobile-only visual adapter; shared shell owns Safe Area and navigation. */
 
-.sl-mobile,.sl-mobile-detail,.sl-choice,.sl-picker:not([open]) {
+.sl-mobile,.sl-mobile-detail,.sl-choice {
   display:none;
 }
 
@@ -502,25 +502,11 @@
     color:#76509c!important;
   }
 
-  .sl-picker[open] {
-    width:min(94%,520px);
-    max-height:80dvh;
-    overflow:auto;
-    border:1px solid #dce3d8;
-    border-radius:18px;
-    padding:16px;
-    background:#fffefb;
-    color:#203126;
-  }
 
-  .sl-picker::backdrop {
-    background:#16332666;
-  }
 
-  .sl-picker input {
-    width:100%;
-    min-height:44px;
-  }
+
+
+
 
   .sl-options {
     display:grid;
@@ -528,7 +514,7 @@
     margin-top:10px;
   }
 
-  .sl-options button,.sl-close {
+  .sl-options button {
     min-height:44px;
     text-align:start;
     padding:8px;
@@ -788,41 +774,17 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
 
 /* Inline bank selection stays in the current laboratory section. */
 @media (width <= 1100px) {
-  #soilBankPicker[open] {
-    position: static;
-    width: 100%;
-    max-height: none;
-    margin: 8px 0;
-    box-sizing: border-box;
-  }
-  #soilBankPicker[hidden] { display: none; }
+
+
 }
 
 
 /* Soil workflow cards and menu share the original scientific inputs. */
-#soilTestDialog .sl-workspace-menu {
-  margin-block: .6rem;
-  padding: .7rem;
-  border: 1px solid var(--app-border);
-  border-inline-start: 4px solid #a67a43;
-  border-radius: .85rem;
-  background: var(--app-panel);
-  color: var(--app-text);
-}
 
-#soilTestDialog .sl-workspace-menu label {
-  display: grid;
-  gap: .4rem;
-  min-inline-size: 0;
-  font-weight: 650;
-}
 
-#soilSectionMenu {
-  inline-size: 100%;
-  min-inline-size: 0;
-  min-block-size: 44px;
-  border-radius: .55rem;
-}
+
+
+
 
 #soilTestDialog .sl-report-nav {
   display: flex;
@@ -878,7 +840,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
   outline-offset: 2px;
 }
 
-#soilTestDialog :is(.sl-report-nav, .sl-report-empty, .sl-picker) [hidden],
+#soilTestDialog :is(.sl-report-nav, .sl-report-empty) [hidden],
 #soilTestDialog .sl-report-empty[hidden] {
   display: none;
 }
@@ -898,15 +860,9 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
     overflow-wrap: anywhere;
   }
 
-  html[data-ui-layout="mobile"] #soilTestDialog #soilBankPicker[open] {
-    background: var(--app-panel);
-    color: var(--app-text);
-  }
 
-  html[data-ui-layout="mobile"] #soilTestDialog #soilBankPicker button {
-    background: var(--app-panel-soft, var(--app-panel));
-    color: var(--app-text);
-  }
+
+
 
   html[data-ui-layout="mobile"] #soilTestDialog > :is(label, section, .actions, .water-flow)[data-sl-visible] {
     min-inline-size: 0;
@@ -928,12 +884,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
   unicode-bidi: isolate;
 }
 
-#soilTestDialog .sl-workspace-menu select {
-  padding-inline: .6rem;
-  background: var(--app-panel);
-  color: var(--app-text);
-  border: 1px solid var(--app-border);
-}
+
 
 #soilTestDialog :is(#soilOverview, #soilComparison) + label {
   display: grid;
@@ -955,9 +906,7 @@ html[data-ui-layout="desktop"] #soilTestDialog .sl-mobile {
   min-inline-size: 0;
 }
 
-html[data-ui-layout="desktop"] #soilTestDialog:not([data-sl-routed="true"]) .sl-mobile > :not(.sl-workspace-menu) {
-  display: none;
-}
+
 
 html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] [data-sl-pane]:not([data-sl-visible]) {
   display: none !important;
@@ -1112,15 +1061,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"][data-sl-pa
   display: none;
 }
 
-html[data-ui-layout="desktop"] #soilTestDialog #soilBankPicker[open] {
-  position: static;
-  width: 100%;
-  box-sizing: border-box;
-  padding: .75rem;
-  border: 1px solid var(--app-border);
-  border-radius: .75rem;
-  background: var(--app-panel);
-}
+
 
 html[data-ui-layout="desktop"] #soilTestDialog .sl-options {
   display: grid;
@@ -1224,3 +1165,13 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
   grid-column: auto;
   align-self: end;
 }
+
+#soilTestDialog[data-sl-bank] > :not(#soilBankPage) { display:none !important; }
+#soilTestDialog #soilBankPage[hidden] { display:none !important; }
+#soilBankPage { width:100%; min-inline-size:0; box-sizing:border-box; padding:.75rem; background:var(--app-panel); color:var(--app-text); }
+#soilBankPage input { width:100%; min-height:44px; box-sizing:border-box; }
+#soilBankPage .sl-options { display:grid; gap:0; }
+#soilBankPage .sl-options button { width:100%; min-height:44px; text-align:start; border:0; border-block-end:1px solid var(--app-border); border-radius:0; background:transparent; color:var(--app-text); }
+#soilBankPage .sl-options button[aria-pressed="true"] { color:#26765a; font-weight:700; background:transparent; }
+#soilTestDialog .sl-direct-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.5rem; }
+#soilTestDialog .sl-direct-links button { min-height:44px; }

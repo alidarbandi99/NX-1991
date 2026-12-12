@@ -28,11 +28,12 @@ async function assertWaterLabWorkspace(page) {
   await lab.locator("#waterLabInterpret:not([disabled])").waitFor();
   const fields = await lab.locator("#waterLabMeasurements input").count();
   assert.ok(fields >= 48);
-  const cations = lab.locator('[data-water-group="cation"] button');
-  await cations.click();
-  assert.equal(await lab.locator("#waterLabMeasure-Ca").isVisible(), false);
-  await cations.click();
+  assert.equal(await lab.locator('[data-water-group] button').count(),0);
+  await lab.locator('[data-water-measurement-group="cation"]').click();
   assert.equal(await lab.locator("#waterLabMeasure-Ca").isVisible(), true);
+  assert.equal(await lab.locator("#waterLabMeasure-pH").isVisible(), false);
+  await lab.locator('[data-water-measurement-group="all"]').click();
+  assert.equal(await lab.locator("#waterLabMeasure-pH").isVisible(), true);
   await lab.locator("#waterLabName").fill("Water UI acceptance A");
   await lab.locator("#waterLabSource").fill("Acceptance well");
   await lab.locator("#waterLabDate").fill("2026-03-01");

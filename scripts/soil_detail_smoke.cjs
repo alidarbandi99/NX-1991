@@ -4,13 +4,20 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 const folder = process.env.HORTICALC_SOIL_SCREENSHOTS;
 const routes = [
-  ["overview",".sl-overview"],["analysis","#soilMeasurements"],["reference","#soilReference"],
+  ["overview",".sl-overview"],["analysis","#soilMeasurements"],["reference","#soilBankPage"],["cropBank","#soilBankPage"],["stageBank","#soilBankPage"],["fieldBank","#soilBankPage"],["sampleBank","#soilBankPage"],["compareBank","#soilBankPage"],
   ["fields","#soilAtlasField"],["physical","#soilRootDepth"],["texture",'[data-sl-pane="texture"]'],
   ["fertility",'[data-sl-pane="fertility"]'],["history","#soilSavedSample"],
   ["compare","#soilCompareWith"],["report","#soilResult"],
 ];
 async function open(root,key){
-  await root.locator("#soilSectionMenu").selectOption(key);
+  const page=root.page();
+  if(await root.locator("#soilBankPage").isVisible()){
+    await page.goBack();
+    await root.locator("#soilBankPage").waitFor({state:"hidden"});
+  }
+  if(await root.getAttribute("data-sl-page")!=="overview")await root.locator('.sl-tabs [data-sl-go="overview"]').click();
+  if(key!=="overview")await root.locator('.sl-mobile [data-sl-go="'+key+'"]').first().click();
+  assert.equal(await root.locator("#soilBankPicker,#soilSectionMenu").count(),0);
   assert.equal(await root.getAttribute("data-sl-page"),key);
   assert.equal(await root.locator("dialog[open]").count(),0);
 }
@@ -42,8 +49,7 @@ async function dashboardButtons(root){
     await button.click();
     assert.equal(await root.getAttribute("data-sl-page"),key);
     if(measure)assert.equal(await root.locator('#soilMeasurements input[aria-label="'+measure+'"]').isVisible(),true);
-    const picker=root.locator("#soilBankPicker[open]");
-    if(await picker.isVisible())await picker.locator(".sl-close").click();
+    assert.equal(await root.locator("dialog[open]").count(),0);
     console.log("SOIL_BUTTON",i,key,measure||"");
   }
 }
@@ -53,16 +59,20 @@ async function measure(root,key,value,method){
   await root.locator('#soilMeasurements tr:has(input[aria-label="'+key+'"]) select').selectOption(method);
 }
 async function sample(page,root){
-  await open(root,"reference");
-  await root.locator("#soilReference").selectOption("iran_calcareous_olsen");
-  await root.locator("#soilReference").selectOption("iran_lab_general");
-  await root.locator("#soilCrop").locator("..").locator(".sl-choice").click();
-  let bank=root.locator("#soilBankPicker[open]");
-  await bank.locator("input").fill("فلفل");
+  const bank=root.locator("#soilBankPage");
+  for(const key of ["iran_calcareous_olsen","iran_lab_general"]){
+    await open(root,"reference");
+    await bank.locator('[data-bank-value="'+key+'"]').click();
+    await bank.waitFor({state:"hidden"});
+    assert.equal(await root.locator("#soilReference").inputValue(),key);
+  }
+  await open(root,"cropBank");
+  await bank.locator('input[type="search"]').fill("فلفل");
   await bank.locator(".sl-options button").first().click();
-  await root.locator("#soilStage").locator("..").locator(".sl-choice").click();
-  bank=root.locator("#soilBankPicker[open]");
-  await bank.locator(".sl-options button").last().click();
+  await bank.waitFor({state:"hidden"});
+  await open(root,"stageBank");
+  await bank.locator('[data-bank-value="fruiting"]').click();
+  await bank.waitFor({state:"hidden"});
   assert.equal(await root.locator("#soilStage").inputValue(),"fruiting");
   await open(root,"fields");
   await root.locator("#soilAtlasRefresh").click();

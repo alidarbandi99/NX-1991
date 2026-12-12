@@ -677,8 +677,8 @@ async function init() {
     onNavigate: detail => shell.show("water-lab", { detail, scroll: false }),
     onBack: () => shell.back(),
   });
-  scienceModules = mountScienceModules({ api, i18n, onNutritionContext: solver.setSoilContext, onClimateReading: dashboard.onReading, onClimateProfiles: dashboard.onClimateProfiles, onSoilReport: dashboard.onSoil, onSoilNavigate: (detail, options) => shell.show("soil", { detail, ...options }), onClimateNavigate: (detail, options) => shell.show("climate", { detail, ...options }), onClimateBack: () => shell.back("climate") });
-  plantTissue = mountPlantTissue({ api, i18n, onNutritionContext: solver.setTissueContext, onDiagnosis: dashboard.onTissue, onNavigate: detail => shell.show("tissue", { detail, scroll: false }) });
+  scienceModules = mountScienceModules({ api, i18n, onNutritionContext: solver.setSoilContext, onClimateReading: dashboard.onReading, onClimateProfiles: dashboard.onClimateProfiles, onSoilReport: dashboard.onSoil, onSoilNavigate: (detail, options) => shell.show("soil", { detail, ...options }), onSoilBack: () => shell.back("soil"), onClimateNavigate: (detail, options) => shell.show("climate", { detail, ...options }), onClimateBack: () => shell.back("climate") });
+  plantTissue = mountPlantTissue({ api, i18n, onNutritionContext: solver.setTissueContext, onDiagnosis: dashboard.onTissue, onNavigate: detail => shell.show("tissue", { detail, scroll: false }), onBack: () => shell.back("tissue") });
   const migrationMessage = i18n.t("catalogue.migrationFailed");
   const reportMigrationError = (error) => {
     resources.errors.push({ error, message: migrationMessage });

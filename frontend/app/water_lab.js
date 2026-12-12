@@ -530,7 +530,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   function refreshLocalized() {
     localizedTabs();sampleOptions(q("Samples").value);
     workspaceHelp(q("").querySelector(".water-lab-tabs"), "water." + (tab === "compare" ? "history" : tab), i18n.getLocale());
-    for(const heading of q("Measurements").querySelectorAll("[data-water-group]")) heading.querySelector("button").textContent=tr(heading.dataset.waterGroup);
+    for(const heading of q("Measurements").querySelectorAll("[data-water-group]")) heading.textContent=tr(heading.dataset.waterGroup);
     refreshMeasurementGroups();
     for (const [key, field] of fields) field.label.textContent = fieldLabel(key);
     for (const select of [q("Use"),q("DefaultUse")])for (const option of select.options) option.textContent = t(option.value);
@@ -543,16 +543,10 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     const choices = [[null, i18n.t("common.all")], ...headings.map(heading => [heading.dataset.waterGroup, tr(heading.dataset.waterGroup)])];
     groupButtons.replaceChildren(...choices.map(([key, label]) => {
       const button = node("button", label);
-      button.type = "button";
+      button.type = "button"; button.dataset.waterMeasurementGroup=key??"all";
       button.setAttribute("aria-pressed", String(key === measurementGroup));
       button.addEventListener("click", () => {
         measurementGroup = key;
-        // Keep collapsed sections collapsed when returning to All. A
-        // direct group selection opens just that section for data entry.
-        if (key !== null) {
-          const toggle = headings.find(heading => heading.dataset.waterGroup === key)?.firstElementChild;
-          if (toggle?.getAttribute("aria-expanded") === "false") toggle.click();
-        }
         for (const row of q("Measurements").tBodies[0].rows) {
           row.toggleAttribute("data-wl-filtered", key !== null && row.dataset.wlMeasurementGroup !== key);
         }
@@ -576,8 +570,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
       for(const [group,keys] of Object.entries(groups)) {
         const heading=tbody.insertRow();heading.className="water-lab-group";heading.dataset.wlMeasurementGroup=group;
         const th=node("th");th.colSpan=3;th.dataset.waterGroup=group;heading.append(th);
-        const toggle=node("button",tr(group));toggle.type="button";toggle.className="wl-group-toggle";toggle.setAttribute("aria-expanded","true");th.append(toggle);
-        toggle.addEventListener("click",()=>{const expanded=toggle.getAttribute("aria-expanded")==="true";toggle.setAttribute("aria-expanded",String(!expanded));for(let row=heading.nextElementSibling;row&&!row.classList.contains("water-lab-group");row=row.nextElementSibling)row.hidden=expanded;});
+        th.textContent=tr(group);
       for (const key of keys) {
         const unit=schema.measurements[key];if(!unit)continue;
         const row = tbody.insertRow();

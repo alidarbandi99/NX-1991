@@ -138,23 +138,10 @@
 }
 #waterLab #waterLabMeasurements .water-lab-group th { padding: 3px; }
 
-#waterLab #waterLabMeasurements .wl-group-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  color: #075f83;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  text-align: start;
-}
 
-#waterLab .wl-group-toggle::after {
-  content: "⌄";
-  font-size: 18px;
-}
-#waterLab .wl-group-toggle[aria-expanded="true"]::after { content: "⌃"; }
+
+
+
 #waterLab #waterLabMeasurements [data-water-group="cation"] { background: linear-gradient(110deg,#c8f5d0,#f0fcf1); }
 #waterLab #waterLabMeasurements [data-water-group="anion"] { background: linear-gradient(110deg,#e1d3fa,#f7f2ff); }
 #waterLab #waterLabMeasurements [data-water-group="hardness"] { background: linear-gradient(110deg,#ffedc8,#fff9ee); }

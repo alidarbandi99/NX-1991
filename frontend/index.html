@@ -1481,14 +1481,7 @@
       </div>
     <section id="soilTestDialog" class="block is-hidden" data-panel-anchor="soil" aria-labelledby="soilTestTitle" data-testid="soil-test-view">
       <h2 id="soilTestTitle" data-i18n="contextTools.soil">Soil test</h2>
-      <nav class="mobile-workspace-links" aria-labelledby="soilTestTitle">
-        <button type="button" class="btn" data-workspace-jump="soilSearch" data-i18n="science.soilOverview">Soil overview</button>
-        <button type="button" class="btn" data-workspace-jump="soilSavedSample" data-i18n="science.savedSamples">Saved samples</button>
-        <button type="button" class="btn" data-workspace-jump="soilCompareWith" data-i18n="science.soilCompare">Compare</button>
-        <button type="button" class="btn" data-workspace-jump="soilReference" data-i18n="science.soilReferenceProfile">Reference profile</button>
-        <button type="button" class="btn" data-workspace-jump="soilSampleName" data-i18n="tissue.diagnosisName">Sample name</button>
-        <button type="button" class="btn" data-workspace-jump="soilReportDownloadActions" data-i18n="home.reports">Reports</button>
-      </nav>
+      
       <p data-i18n="science.localNotice">Local calculation; no internet required.</p>
       <section aria-labelledby="soilOverviewTitle">
         <h3 id="soilOverviewTitle" data-i18n="science.soilOverview">Soil overview</h3>
@@ -1754,7 +1747,7 @@
         <div><button type="button" id="tissueDiagnosisSave" disabled data-i18n="tissue.save">Save new</button> <button type="button" id="tissueDiagnosisUpdate" disabled data-i18n="tissue.update">Update</button> <button type="button" id="tissueDiagnosisDuplicate" disabled data-i18n="tissue.duplicateSample">Duplicate</button> <button type="button" id="tissueDiagnosisLoad" disabled data-i18n="tissue.restoreDiagnosis">Restore</button> <button type="button" id="tissueDiagnosisDelete" disabled data-i18n="tissue.delete">Delete</button></div>
         <label><span data-i18n="tissue.reference">Crop / stage reference</span> <select id="tissueDiagnosisReference"></select></label>
         <p id="tissueReferenceScope"></p>
-        <details id="tissueReferenceBands"><summary data-i18n="tissue.referenceBands">Reference bands</summary><p class="hint" data-i18n="tissue.referenceBandsNote">Published limits for the selected crop, stage, organ and dry matter basis. A dash means not specified; excess is not necessarily toxicity.</p><div id="tissueReferenceTable" class="tissue-scroll"></div></details>
+        <section id="tissueReferenceBands"><summary data-i18n="tissue.referenceBands">Reference bands</h3><p class="hint" data-i18n="tissue.referenceBandsNote">Published limits for the selected crop, stage, organ and dry matter basis. A dash means not specified; excess is not necessarily toxicity.</p><div id="tissueReferenceTable" class="tissue-scroll"></div></section>
         <label><span data-i18n="tissue.cultivar">Cultivar</span> <input id="tissueCultivar" maxlength="160" /></label>
         <p id="tissueContextDetails"></p>
         <label><input id="tissueSampleMatch" type="checkbox" /> <span data-i18n="tissue.sampleMatch">Dry-matter sample matches the reference plant part and stage.</span></label>

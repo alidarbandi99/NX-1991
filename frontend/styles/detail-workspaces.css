@@ -16,7 +16,7 @@
 }
 
 @media screen {
-  html[data-ui-layout="mobile"] :is(#landAssessmentDialog, #nutritionDetailDialog, #settingsActionDialog, #soilBankPicker, .tm-picker) {
+  html[data-ui-layout="mobile"] :is(#landAssessmentDialog, #nutritionDetailDialog, #settingsActionDialog) {
     inline-size: min(100% - 1rem, 34rem);
     padding: clamp(0.6rem, 2.7vw, 0.9rem);
     border: 1px solid var(--app-border);

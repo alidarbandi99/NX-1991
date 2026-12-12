@@ -23,7 +23,7 @@ export function tissueNutritionContext(enabled, mode, result, input, priority) {
   return JSON.parse(JSON.stringify({ mode, input, result, ...(mode === "diagnosis" && priority !== undefined ? { priority } : {}) }));
 }
 
-export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onDiagnosis = () => {}, onNavigate }) {
+export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onDiagnosis = () => {}, onNavigate, onBack }) {
   const q = (id) => document.getElementById(id);
   const t = (key) => i18n.t("tissue." + key);
   const linkEnabled = q("tissueNutritionEnabled");
@@ -560,14 +560,7 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
     input?.scrollIntoView({ block: "center" });
     input?.focus();
   });
-  q("tissueReferenceOpen").addEventListener("click", () => {
-    if (mobileView?.mobile()) { mobileView.openBanks(); return; }
-    if (mode.value !== "diagnosis") { mode.value = "diagnosis"; changeMode(); }
-    const details = q("tissueReferenceBands");
-    details.open = true;
-    details.scrollIntoView({ block: "center" });
-    details.querySelector("summary").focus();
-  });
+  q("tissueReferenceOpen").addEventListener("click", () => mobileView?.openBanks());
   q("tissueDiagnosisDuplicate").addEventListener("click", () => { if (mobileView?.mobile()) mobileView.route("analysis"); return restoreDiagnosis(true); });
   q("tissueNewSample").addEventListener("click", () => { mode.value = "diagnosis"; changeMode(); if(!mobileView?.mobile())q("tissueDiagnosisName").focus(); });
   function openHistory() {
@@ -709,8 +702,8 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
   q("tissueClearCompare").addEventListener("click", () => { comparisons = []; comparisonRows(); });
   q("tissueExport").addEventListener("click", exportCsv);
   i18n.onLocaleChange(() => { savedDiagnosisOptions(q("tissueSavedDiagnosis").value); options(profile.value); wueOptions(wueSelect.value); diagnosisOptions(false); q("tissueResultHeading").textContent = mode.value === "diagnosis" ? t("diagnosis") : "mg/L"; if (result?.rows) renderDiagnosis(result); else if (result) { cells.forEach((cell, key) => { cell.textContent = formatDiagnosticNumber(result.targets_mg_per_l[mode.value === "tissue" && key === "N" ? "N_total" : key]); }); renderCalculationReport(result); } comparisonRows(); });
-  mobileView = mountTissueMobile({ i18n, onNavigate, onRetry: activate,
-    getState: () => ({ ready: opened, result, references: diagnosisRefs, profiles: [...factory, ...custom], wue: wueReferences }),
+  mobileView = mountTissueMobile({ i18n, onNavigate, onBack, onRetry: activate,
+    getState: () => ({ ready: opened, result, references: diagnosisRefs, profiles: [...factory, ...custom], factoryCount: factory.length, wue: wueReferences }),
     onChoose(kind, record, index) {
       const nextMode = kind === "diagnostic" ? "diagnosis" : "tissue";
       if (mode.value !== nextMode) { mode.value = nextMode; changeMode(); }
