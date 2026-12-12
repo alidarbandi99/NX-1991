@@ -145,7 +145,14 @@ function renderWaterSourceTable(body, values, isRo) {
   waterFieldDefinitions.forEach((field) => {
     const row = document.createElement("tr");
     const labelCell = document.createElement("td");
-    labelCell.textContent = t(field.labelKey);
+    const label = document.createElement("span");
+    label.textContent = t(field.labelKey);
+    const english = document.createElement("span");
+    english.className = "water-field-english";
+    english.dir = "ltr";
+    english.textContent = field.label;
+    english.hidden = i18n.getLocale() === "en";
+    labelCell.append(english, label);
     const valueCell = document.createElement("td");
     const input = document.createElement("input");
     input.type = "text";
@@ -154,7 +161,7 @@ function renderWaterSourceTable(body, values, isRo) {
     input.step = waterUnit === "mol_l" && field.key !== "KH" ? "0.001" : "0.01";
     input.value = waterInputDisplay(field.key, values[field.key]);
     input.placeholder = t("water.analysisPlaceholder");
-    input.setAttribute("aria-label", labelCell.textContent);
+    input.setAttribute("aria-label", [field.label, label.textContent].join(" · "));
     if (isRo) input.dataset.roWaterKey = field.key;
     else input.dataset.waterKey = field.key;
     if (!isRo && waterHelperKeys.has(field.key)) input.classList.add("is-helper");
@@ -811,6 +818,7 @@ function renderWaterProfileOptions() {
       applyWaterProfile(profile);
       await api.persistPreferences({ last_water_profile: filename })
         .catch((error) => notifications.reportError(error, t("errors.saveFailed")));
+      return true;
     } catch (error) {
       if (waterProfileRequests.isCurrent(version) && waterProfileSelect.value === filename) {
         notifications.reportError(error, t("errors.loadWaterProfile"));
@@ -904,6 +912,7 @@ function renderWaterProfileOptions() {
     requireOsmosisPercent,
     get selectedProfile() { return waterProfileSelect.value || ""; },
     getSnapshot,
+    loadSelectedProfile,
     loadProfile: (filename) => api.fetchWaterProfileData(filename, t("errors.loadWaterProfile")),
     mount,
     refreshLocalized,
@@ -919,3 +928,4 @@ function renderWaterProfileOptions() {
     },
   };
 }
+

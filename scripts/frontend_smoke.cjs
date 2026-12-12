@@ -7,6 +7,7 @@ const { URL } = require("node:url");
 const { assertStockWorkflow, assertSolverStockHandoff } = require("./stock_smoke.cjs");
 const { assertWaterLabWorkspace } = require("./water_lab_smoke.cjs");
 const { assertSettingsOverview } = require("./settings_smoke.cjs");
+const { assertNutritionDirect } = require("./nutrition_direct_smoke.cjs");
 
 const {
   assertAdaptivePresentation,
@@ -1053,6 +1054,7 @@ async function exerciseTargetProfileLoadModes(page, getLoadCount, savedFixedGram
     await assertAdaptivePresentation(page);
 
     if (errors.length) throw new Error(`Browser errors:\n${errors.join("\n")}`);
+    await assertNutritionDirect(browser, baseUrl);
   } finally {
     await browser.close();
   }
@@ -1060,3 +1062,4 @@ async function exerciseTargetProfileLoadModes(page, getLoadCount, savedFixedGram
   console.error(error);
   process.exitCode = 1;
 });
+

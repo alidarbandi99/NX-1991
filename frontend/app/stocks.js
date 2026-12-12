@@ -1025,6 +1025,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     manualSetupNodes(action) {
       if (action === "acid") return [acidControls];
       if (action === "temperature") return [temperatureControls];
+      if (action === "tankSettings") return [countLabel, flowLabel, volumeInput.closest(".stock-controls"), qs("#stockDetails")];
       return [deliveryControls, volumeInput.closest(".stock-controls"), qs("#stockDetails")];
     },
     get attachment() {
@@ -1033,3 +1034,4 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     },
   };
 }
+

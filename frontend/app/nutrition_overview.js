@@ -1,8 +1,8 @@
+import { parseAssayInput } from "./formatting.js";
 import { addNutritionReportActions } from "./nutrition_report_actions.js";
-import { workspaceHelp } from "./workspace_help.js";
 const words = {
   en: ["Nutrition Engine","Manual nutrition · Fertilizer recipes","Recipe workspace","Not calculated","Calculation available","Water & treatment","Water analysis","Enter or load sample","RO & mixing","Not configured","Crop & growth profile","Cultivation","Substrate","Crop","Growth stage","Formula & fertilizer","Formula bank","matching formulas","Fertilizer bank","fertilizers","Solution & preparation","Final volume","Acid & pH","Water temperature","Preparation method","Direct / A/B / multi","Nutrient targets","Edit","Calculate","Report","Checks","Recipe history","No current calculation. Calculate first.","Preparation checks","Analytical uncertainty","Advanced chemistry","Nutrient comparison","Preparation plan","Copy report","Close","Calculating…"],
-  fa: ["موتور تغذیه","تغذیه دستی · نسخه کودی","میز کار نسخه","محاسبه نشده","نتیجه محاسبه موجود است","آب و تصفیه","آزمایش آب","ورود یا بارگذاری نمونه","اسمز معکوس و اختلاط","تنظیم نشده","کشت و مرحله رشد","نوع کشت","بستر","گیاه","مرحله رشد","فرمول و کود","بانک فرمول","فرمول منطبق","بانک کود","کود","محلول و آماده‌سازی","حجم نهایی","اسید و pH","دمای آب","روش آماده‌سازی","مستقیم / A/B / چندمخزنی","اهداف عناصر","ویرایش","محاسبه","گزارش","کنترل‌ها","تاریخچه نسخه","ابتدا محاسبه را انجام دهید.","کنترل آماده‌سازی","عدم قطعیت تحلیلی","شیمی پیشرفته","مقایسه عناصر","برنامه آماده‌سازی","کپی گزارش","بستن","در حال محاسبه…"],
+  fa: ["موتور تغذیه","تغذیه دستی · نسخه کودی","میز کار نسخه","محاسبه نشده","نتیجه محاسبه موجود است","آب و تصفیه","آزمایش آب","ورود یا بارگذاری نمونه","اسمز معکوس و اختلاط","تنظیم نشده","کشت و مرحله رشد","نوع کشت","بستر کشت","انتخاب محصول","دوره رشد","فرمول و کود","بانک فرمول","فرمول منطبق","بانک کود","کود","محلول و آماده‌سازی","حجم نهایی","اسید و pH","دمای آب","روش آماده‌سازی","مستقیم / A/B / چندمخزنی","اهداف عناصر","ویرایش","محاسبه","گزارش","کنترل‌ها","تاریخچه نسخه","ابتدا محاسبه را انجام دهید.","کنترل آماده‌سازی","عدم قطعیت تحلیلی","شیمی پیشرفته","مقایسه عناصر","برنامه آماده‌سازی","کپی گزارش","بستن","در حال محاسبه…"],
   de: ["Nährstoffmotor","Manuelle Ernährung · Düngerrezepte","Rezeptarbeitsplatz","Nicht berechnet","Berechnung vorhanden","Wasser & Aufbereitung","Wasseranalyse","Probe eingeben oder laden","RO & Mischung","Nicht konfiguriert","Kultur & Wachstum","Anbau","Substrat","Pflanze","Wachstumsphase","Formel & Dünger","Formelbank","passende Formeln","Düngerbank","Dünger","Lösung & Vorbereitung","Endvolumen","Säure & pH","Wassertemperatur","Vorbereitungsmethode","Direkt / A/B / Multi","Nährstoffziele","Bearbeiten","Berechnen","Bericht","Prüfungen","Rezeptverlauf","Zuerst berechnen.","Vorbereitungsprüfung","Messunsicherheit","Erweiterte Chemie","Nährstoffvergleich","Vorbereitungsplan","Bericht kopieren","Schließen","Berechnung…"],
   es: ["Motor de nutrición","Nutrición manual · Recetas de fertilizantes","Área de receta","Sin calcular","Cálculo disponible","Agua y tratamiento","Análisis de agua","Introducir o cargar muestra","RO y mezcla","Sin configurar","Cultivo y crecimiento","Cultivo","Sustrato","Planta","Etapa de crecimiento","Fórmula y fertilizante","Banco de fórmulas","fórmulas coincidentes","Banco de fertilizantes","fertilizantes","Solución y preparación","Volumen final","Ácido y pH","Temperatura del agua","Método de preparación","Directo / A/B / multi","Objetivos de nutrientes","Editar","Calcular","Informe","Controles","Historial de recetas","Calcule primero.","Control de preparación","Incertidumbre analítica","Química avanzada","Comparación de nutrientes","Plan de preparación","Copiar informe","Cerrar","Calculando…"],
   nl: ["Voedingsmotor","Handmatige voeding · Mestrecepten","Receptwerkruimte","Niet berekend","Berekening beschikbaar","Water en behandeling","Wateranalyse","Monster invoeren of laden","RO en mengen","Niet ingesteld","Teelt en groei","Teelt","Substraat","Gewas","Groeifase","Formule en meststof","Formulebank","passende formules","Meststoffenbank","meststoffen","Oplossing en bereiding","Eindvolume","Zuur en pH","Watertemperatuur","Bereidingsmethode","Direct / A/B / multi","Voedingsdoelen","Bewerken","Berekenen","Rapport","Controles","Receptgeschiedenis","Bereken eerst.","Bereidingscontrole","Meetonzekerheid","Geavanceerde chemie","Voedingsvergelijking","Bereidingsplan","Rapport kopiëren","Sluiten","Berekenen…"],
@@ -11,16 +11,6 @@ const words = {
 const names = ["title","subtitle","workspace","uncalculated","calculated","waterGroup","water","waterHint","ro","notConfigured","cropGroup","cultivation","substrates","crop","stage","formulaGroup","formula","matching","fertilizer","fertilizers","solutionGroup","volume","acid","temperature","method","methods","targets","edit","calculate","report","checks","history","noResult","prepChecks","inventory","chemistry","comparison","prepPlan","copy","close","calculating"];
 const elements = ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"];
 const cropKeys = ["cultivation","substrates","crop","stage"];
-const guidedSteps = ["water", "ro", ...cropKeys, "formula", "fertilizer", "targets", "volume", "acid", "temperature", "method", "report"];
-const guideLabels = {
-  en:["Previous","Continue","Calculate recipe","Step","Select formula"],
-  fa:["مرحله قبل","ادامه","محاسبه نسخه","مرحله","انتخاب فرمول"],
-  de:["Zurück","Weiter","Rezept berechnen","Schritt","Formel wählen"],
-  es:["Anterior","Continuar","Calcular receta","Paso","Elegir fórmula"],
-  nl:["Vorige","Verder","Recept berekenen","Stap","Formule kiezen"],
-  zh:["上一步","继续","计算配方","步骤","选择配方"],
-};
-
 const q = id => document.getElementById(id);
 const node = (tag, cls, value) => {
   const result = document.createElement(tag);
@@ -55,6 +45,16 @@ const panelWords = {
   zh: ["手动营养", "实验室关联", "肥料选择方式", "交付方式", "价格和库存", "水样库", "手动选择", "自动推荐", "已关联", "等待分析", "关闭", "应用"],
 };
 
+const directNames = ["waterSettings","overrides","advanced","tankSettings","soilLink","tissueLink"];
+const directWords = {
+  en: ["Water sample settings","Fixed fertilizer doses","Advanced solver settings","Tank and flow settings","Soil analysis link","Plant tissue link"],
+  fa: ["تنظیمات نمونه آب","مقادیر ثابت کود","تنظیمات تخصصی محاسبه","تنظیم حجم مخازن و دبی","اتصال آزمایش خاک","اتصال آزمایش بافت گیاه"],
+  de: ["Wasserprobeneinstellungen","Feste Düngermengen","Erweiterte Berechnung","Tank- und Durchflusseinstellungen","Bodenanalyse verknüpfen","Blattanalyse verknüpfen"],
+  es: ["Configuración de muestra de agua","Dosis fijas de fertilizante","Cálculo avanzado","Configuración de tanques y caudal","Vincular análisis de suelo","Vincular análisis foliar"],
+  nl: ["Watermonsterinstellingen","Vaste meststofdoseringen","Geavanceerde berekening","Tank- en debietinstellingen","Bodemanalyse koppelen","Bladanalyse koppelen"],
+  zh: ["水样设置","固定肥料剂量","高级求解设置","储罐与流量设置","关联土壤分析","关联植物组织分析"],
+};
+
 export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, units, notifications, history, onLabIndustrialReview }) {
   const root = q("nutritionOverview");
   const sectionRoot = q("nutritionSections");
@@ -63,7 +63,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   const workbench = q("nutritionWorkbench");
   const shade = q("nutritionShade");
   const t = key => (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
-    || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || key;
+    || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || (directWords[i18n.getLocale()] || directWords.en)[directNames.indexOf(key)] || key;
   const ex = i => (extraWords[i18n.getLocale()] || extraWords.en)[i];
   let moved = [];
   let cleanup = [];
@@ -78,24 +78,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   let industrialSelected = false;
   const currentRoutes = () => routeLabels[i18n.getLocale()] || routeLabels.en;
   const currentRoute = () => currentRoutes()[Number(industrialSelected)];
-  function routeSwitch() {
-    const labels = currentRoutes();
-    const label = node("label", "nutrition-delivery-choice");
-    const input = node("input");
-    input.type = "checkbox";
-    input.setAttribute("role", "switch");
-    input.dataset.nutritionOutput = "";
-    input.setAttribute("aria-label", labels[1]);
-    input.checked = industrialSelected;
-    const caption = node("strong", "", labels[Number(industrialSelected)]);
-    input.addEventListener("change", () => {
-      industrialSelected = input.checked;
-      caption.textContent = currentRoute();
-      queueRefresh();
-    });
-    label.append(input, node("span", "", labels[1]), caption);
-    return label;
-  }
   function enterIndustrial() {
     if (solver.canReviewLabResult) { void onLabIndustrialReview(); return true; }
     if (!solver.canApplyResult) return false;
@@ -161,9 +143,10 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     tile(solution,"temperature","gold","home-thermal",waterTemperature == null ? "— °C" : waterTemperature + " °C");
     const mode = q("stockDeliveryMode");
     tile(solution,"method","aqua","home-modules",setup?.mode ? mode.selectedOptions[0]?.textContent : t("methods"));
+    tile(solution,"tankSettings","aqua","cl-sliders","—");
   }
   function refresh() {
-    if (!shell.isActive("nutrition") && panel.hidden) return;
+    if (!shell.isActive("nutrition") || !panel.hidden) return;
     root.querySelectorAll("[data-nutrition-text]").forEach(el => { el.textContent = t(el.dataset.nutritionText); });
     root.querySelectorAll("[data-nutrition-label]").forEach(el => el.setAttribute("aria-label",t(el.dataset.nutritionLabel)));
     root.querySelector("[data-nutrition-status]").textContent = t("workspace") + " · " + t(running ? "calculating" : solver.lastResult ? "calculated" : "uncalculated");
@@ -178,16 +161,17 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const waterName = water.selectedProfile ? waterSelect.selectedOptions[0]?.textContent : "";
     tile(first,"water","blue","home-drop",waterName || t("waterHint"));
     tile(first,"ro","aqua","home-drop",water.osmosisPercent == null ? "—" : String(water.osmosisPercent) + "% RO");
-    tile(first, "labs", "purple", "home-compare", laboratoryLinks
-      .map(link => i18n.t(link.short) + " · " + labStatus(link)).join(" / "));
     renderCrop(section("cropGroup").grid);
     const formula = section("formulaGroup").grid;
     const matching = Array.from(q("profileSelect").options).filter(o => o.value).length;
     tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || matching + " " + t("matching"));
     tile(formula,"fertilizer","gold","home-flask",solver.allowedFertilizers.length + " / " + solver.fertilizerCount + " " + t("fertilizers"));
-    renderSolution();
     tile(formula, "mode", "aqua", "cl-sliders", t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice"));
-    tile(section("output").grid, "output", "aqua", "home-expand", currentRoute());
+    tile(formula, "economics", "gold", "home-flask", "—");
+    tile(formula, "overrides", "purple", "cl-sliders", "—");
+    renderSolution();
+    const output = section("output").grid;
+    tile(output, "output", "aqua", "home-expand", currentRoute());
     const target = section("targets");
     target.heading.append(node("small","nutrition-unit","mg/L"));
     const edit = node("button","nutrition-edit",t("edit") + " ›");
@@ -202,9 +186,21 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       card.dataset.targetElement = key;
       const input = q("solverTargetsTable").querySelector('input[data-target-key="' + key + '"]');
       const value = input?.getAttribute("aria-invalid") === "true" ? null : (input ? input.value.trim() || null : solver.targets[key]);
-      card.append(node("b","",key === "N_total" ? "N" : key),node("strong","",value ?? "—"));
+      const display = value == null ? "—" : Number.isFinite(parseAssayInput(value)) ? new Intl.NumberFormat(i18n.getLocale(), { maximumFractionDigits: 3, useGrouping: false }).format(parseAssayInput(value)) : value;
+      card.append(node("b","",key === "N_total" ? "N" : key),node("strong","",display));
       target.grid.append(card);
     }
+    const more = section("checks").grid;
+    more.id = "nutritionIndependentChecks";
+    tile(more, "waterBank", "blue", "home-drop", waterName || "—");
+    tile(more, "waterSettings", "blue", "cl-sliders", "—");
+    tile(more, "soilLink", "purple", "home-compare", labStatus(laboratoryLinks[0]));
+    tile(more, "tissueLink", "purple", "home-compare", labStatus(laboratoryLinks[1]));
+    tile(more, "advanced", "aqua", "cl-sliders", "—");
+    tile(more, "inventory", "gold", "home-flask", "—");
+    tile(more, "chemistry", "purple", "home-flask", "—");
+    tile(more, "comparison", "blue", "home-compare", "—");
+    tile(more, "prepPlan", "aqua", "home-modules", "—");
     if (activeRow) sectionRoot.querySelector(activeTarget
       ? `[data-target-element="${activeTarget}"]`
       : `[data-nutrition-action="${activeRow}"]`)?.focus({ preventScroll: true });
@@ -241,43 +237,9 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     panel.scrollTop = 0;
     root.classList.remove("nutrition-detail-active");
   }
-  function renderChecks() {
-    const choices = [["comparison",()=>open("comparison")],["inventory",()=>open("inventory")],["chemistry",()=>open("chemistry")],["prepPlan",()=>open("prepPlan")]];
-    for (const [label,action] of choices) {
-      const button = node("button","btn btn--outline",t(label));
-      button.type = "button";
-      button.addEventListener("click", action);
-      body.append(button);
-    }
-    if (!solver.lastResult) body.append(node("p","hint",t("noResult")));
-  }
   function calculateFromOverview() {
     open("overview");
     root.querySelector('[data-nutrition-action="calculate"]').click();
-  }
-  function renderJourney(key) {
-    const bar = q("nutritionJourney");
-    const index = guidedSteps.indexOf(key);
-    bar.replaceChildren();
-    bar.hidden = index < 0;
-    if (index < 0) return;
-    const labels = guideLabels[i18n.getLocale()] || guideLabels.en;
-    const progress = node("progress");
-    progress.max = guidedSteps.length;
-    progress.value = index + 1;
-    progress.setAttribute("aria-label", labels[3]);
-    const stepLabel=node("span","nutrition-step-label");
-    const number=node("bdi","",new Intl.NumberFormat(i18n.getLocale()).format(index+1)+" / "+new Intl.NumberFormat(i18n.getLocale()).format(guidedSteps.length));
-    number.dir="ltr";
-    stepLabel.append(labels[3]+" ",number," · "+t(key));
-    bar.append(stepLabel, progress);
-    const add = (label, action, primary) => {
-      const button = node("button", primary ? "btn btn--solver-primary" : "btn btn--outline", label);
-      button.type = "button";button.addEventListener("click", action);bar.append(button);
-    };
-    if(index>0)add(labels[0],()=>open(guidedSteps[index-1]),false);
-    if(key==="method")add(labels[2],calculateFromOverview,true);
-    else if(index<guidedSteps.length-1)add(labels[1],()=>open(guidedSteps[index+1]),true);
   }
   function addPanelButton(label, action, primary = false) {
     const button = node("button", primary ? "btn btn--solver-primary" : "btn btn--outline", label);
@@ -287,27 +249,50 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     return button;
   }
 
-  function renderLaboratoryLinks() {
-    const inputs = laboratoryLinks.map(link => {
-      const control = q(link.control);
-      const toggle = node("input");
-      toggle.type = "checkbox";
-      toggle.setAttribute("role", "switch");
-      toggle.checked = control.checked;
-      const label = node("label", "nutrition-lab-option");
-      label.append(toggle, node("span", "", i18n.t(link.translation)), node("small", "", labStatus(link)));
-      body.append(label);
-      addPanelButton(i18n.t(link.short), () => shell.show(link.view, { detail: link.tab }));
-      return { toggle, control };
-    });
-    addPanelButton(t("apply"), () => {
-      for (const { toggle, control } of inputs) {
-        if (toggle.checked === control.checked) continue;
-        control.checked = toggle.checked;
+  function renderLabLink(link) {
+    const control = q(link.control);
+    for (const value of [false, true]) {
+      const button = addPanelButton(value ? i18n.t(link.translation) : t("off"), () => {
+        control.checked = value;
         control.dispatchEvent(new window.Event("change", { bubbles: true }));
+        closePanel();
+      });
+      button.setAttribute("aria-pressed", String(control.checked === value));
+    }
+    addPanelButton(i18n.t(link.short), () => shell.show(link.view, { detail: link.tab }));
+  }
+
+  function renderChoices(source, { searchable = false } = {}) {
+    const search = node("input", "input-field nutrition-search");
+    search.type = "search";
+    search.placeholder = i18n.t("editor.searchPlaceholder");
+    search.setAttribute("aria-label", search.placeholder);
+    const list = node("div", "nutrition-formula-list");
+    const render = () => {
+      const term = search.value.trim().toLocaleLowerCase();
+      list.replaceChildren();
+      for (const option of source.options) {
+        if (!option.textContent.toLocaleLowerCase().includes(term)) continue;
+        const button = node("button", "nutrition-choice", option.textContent);
+        button.type = "button";
+        button.dataset.choiceValue = option.value;
+        button.setAttribute("aria-pressed", String(option.selected));
+        button.addEventListener("click", () => {
+          source.value = option.value;
+          source.dispatchEvent(new window.Event("change", { bubbles: true }));
+          closePanel();
+        });
+        list.append(button);
       }
-      closePanel();
-    }, true);
+      if (!list.childElementCount) list.append(node("p", "hint", i18n.t("home.noSearchResults")));
+    };
+    if (searchable) body.append(search);
+    body.append(list);
+    search.addEventListener("input", render);
+    const watch = new window.MutationObserver(render);
+    watch.observe(source, { childList: true, subtree: true });
+    cleanup.push(() => watch.disconnect());
+    render();
   }
 
   function renderWaterBank() {
@@ -322,14 +307,14 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       list.replaceChildren();
       for (const option of source.options) {
         if (!option.value || !option.textContent.toLocaleLowerCase().includes(term)) continue;
-        const button = node("button", "btn btn--outline", option.textContent);
+        const button = node("button", "nutrition-choice", option.textContent);
         button.type = "button";
         button.setAttribute("aria-pressed", String(option.selected));
-        button.addEventListener("click", () => {
+        button.addEventListener("click", async () => {
           source.value = option.value;
           source.dispatchEvent(new window.Event("change", { bubbles: true }));
-          q("loadWaterProfile").click();
-          open("water");
+          const revision = reportRevision;
+          if (await water.loadSelectedProfile() && revision === reportRevision) closePanel();
         });
         list.append(button);
       }
@@ -361,11 +346,43 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
 
   const additionalPanels = {
     waterBank: renderWaterBank,
-    labs: renderLaboratoryLinks,
+    soilLink() { renderLabLink(laboratoryLinks[0]); },
+    tissueLink() { renderLabLink(laboratoryLinks[1]); },
+    waterSettings() {
+      transfer(q("waterUnitToggle").closest("label"));
+      transfer(q("waterProfileName").closest(".water-control-group"));
+      transfer(q("resetWaterProfile"));
+      addPanelButton(t("apply"), closePanel, true);
+    },
+    overrides() {
+      const section = q("solverOverrides");
+      const wasOpen = section.open;
+      transfer(section);
+      section.open = true;
+      cleanup.push(() => { section.open = wasOpen; });
+      addPanelButton(t("apply"), closePanel, true);
+    },
+    advanced() {
+      for (const id of ["solverSoilContext", "solverTissueContext", "solverAcidSimulationReview"]) transfer(q(id));
+      transfer(q("solverConfigModel").closest(".solver-model-bar"));
+      transfer(q("solverUreaToggle").closest("label"));
+      transfer(q("solverConfigRelativeWeighting").closest(".rail-config-grid"));
+      transfer(q("solverConfigResetDefaults"));
+      addPanelButton(t("apply"), closePanel, true);
+    },
+    tankSettings() {
+      for (const element of stocks.manualSetupNodes("tankSettings")) transfer(element);
+      addPanelButton(t("apply"), closePanel, true);
+    },
     mode: renderMode,
     output() {
-      body.append(routeSwitch());
-      addPanelButton(t("apply"), closePanel, true);
+      for (const value of [false, true]) {
+        const button = addPanelButton(currentRoutes()[Number(value)], () => {
+          industrialSelected = value;
+          closePanel();
+        });
+        button.setAttribute("aria-pressed", String(industrialSelected === value));
+      }
     },
     economics() {
       const section = q("solverEconomics");
@@ -377,7 +394,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     },
     prepPlan() {
       body.append(node("p", "hint", solver.lastResult ? currentRoute() : t("noResult")));
-      const button = addPanelButton(t("prepPlan"), () => { closePanel(); enterIndustrial(); }, true);
+      const button = addPanelButton(t("prepPlan"), () => { enterIndustrial(); }, true);
       button.disabled = !solver.canApplyResult && !solver.canReviewLabResult;
     },
   };
@@ -392,43 +409,21 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     pendingNotice = "";
     const revision = ++reportRevision;
     panel.dataset.navigationKey = key;
-    renderJourney(key);
     q("nutritionDetailTitle").textContent = t(key);
-    const menu = q("nutritionStepMenu");
-    const steps = ["water", "ro", ...cropKeys, "formula", "fertilizer", "targets", "volume", "acid", "temperature", "method", "checks", "comparison", "inventory", "chemistry", "report", "history", "labs", "mode", "output", "economics", "prepPlan", "waterBank"];
-    if (!steps.includes(key)) steps.push(key);
-    menu.replaceChildren(...steps.map(step => {
-      const option = node("option", "", t(step));
-      option.value = step;
-      return option;
-    }));
-    menu.value = key;
-    menu.setAttribute("aria-label", t("workspace"));
     if(notice)body.append(node("p","nutrition-notice",notice));
     if (additionalPanels[key]) {
       additionalPanels[key]();
     } else if (cropKeys.includes(key)) {
-      transfer(q("cropFilter-" + key).closest("label"));
+      renderChoices(q("cropFilter-" + key), { searchable: key === "crop" });
     } else if (key === "water") {
-      addPanelButton(t("waterBank"), () => open("waterBank"));
-      const waterBank = q("waterProfileSelect");
-      transfer(waterBank.closest(".water-control-group"));
-      // Keep explicit reload available if the selected profile has not changed.
-      const loadSelection = () => { if (waterBank.value) q("loadWaterProfile").click(); };
-      waterBank.addEventListener("change", loadSelection);
-      cleanup.push(() => waterBank.removeEventListener("change", loadSelection));
-      const saveWater = q("waterProfileName").closest(".water-control-group");
-      transfer(q("waterUnitToggle").closest("label"));
-      const table = q("waterValuesTable").parentElement;
-      const hint = table.nextElementSibling;
-      transfer(table);
-      transfer(hint);
-      transfer(saveWater);
+      transfer(q("waterValuesTable").parentElement);
+      addPanelButton(t("apply"), closePanel, true);
     } else if (key === "ro") {
       transfer(q("osmosisPercent").parentElement);
       transfer(q("useMeasuredRo").closest("label"));
       transfer(q("roAnalysisPanel"));
       transfer(q("waterSourceBreakdown"));
+      addPanelButton(t("apply"), closePanel, true);
     } else if (key === "formula") {
       const select = q("profileSelect");
       const search = node("input");
@@ -441,21 +436,20 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         list.replaceChildren();
         for (const option of select.options) {
           if (!option.value || !option.textContent.toLocaleLowerCase().includes(query)) continue;
-          const item = node("button", "btn btn--outline", option.textContent);
+          const item = node("button", "nutrition-choice", option.textContent);
           item.type = "button";
           item.dataset.formulaId = option.value;
           item.setAttribute("aria-pressed", String(option.selected));
           item.addEventListener("click", async () => {
             select.value = option.value;
             select.dispatchEvent(new Event("change", { bubbles: true }));
-            if (await profiles.loadSelected() && revision === reportRevision) open("fertilizer");
+            if (await profiles.loadSelected() && revision === reportRevision) closePanel();
           });
           list.append(item);
         }
         if (!list.childElementCount) list.append(node("p", "hint", ex(1)));
       };
       body.append(search);
-      transfer(q("clearCropFilters"));
       body.append(list);
       const watch = new window.MutationObserver(render);
       watch.observe(select, { childList: true, subtree: true });
@@ -463,16 +457,23 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       render();
       cleanup.push(() => watch.disconnect());
     } else if (key === "fertilizer") {
-      addPanelButton(t("economics"), () => open("economics"));
-      transfer(q("solverAllowedFertilizers").closest(".solver-panel"));
+      const search = q("solverAllowedSearch");
+      const onlyActive = q("solverAllowedHideInactive");
+      if (onlyActive.checked) {
+        onlyActive.checked = false;
+        onlyActive.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (search.value) {
+        search.value = "";
+        search.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      transfer(search);
+      transfer(q("solverAllowedFertilizers"));
+      addPanelButton(t("apply"), closePanel, true);
     }
     else if (key === "targets") {
       transfer(q("solverTargetsTable").closest(".solver-panel"));
-      for (const id of ["solverSoilContext", "solverTissueContext", "solverAcidSimulationReview"]) transfer(q(id));
-      transfer(q("solverConfigModel").closest(".solver-model-bar"));
-      transfer(q("solverUreaToggle").closest("label"));
-      transfer(q("solverConfigRelativeWeighting").closest(".rail-config-grid"));
-      transfer(q("solverConfigResetDefaults"));
+      addPanelButton(t("apply"), closePanel, true);
     }
     else if(key==="volume"){
       transfer(q("configLitersStatus"));transfer(q("configVolumeUnit").closest("label"));
@@ -483,12 +484,14 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         presets.append(button);
       }
       const done=node("button","btn btn--solver-primary",ex(5));done.type="button";
-      done.addEventListener("click",()=>{const input=q("configLiters");if(units.displayVolumeToLiters(input.value)>0){input.dispatchEvent(new Event("change",{bubbles:true}));open("overview");}else input.focus();});
+      done.addEventListener("click",()=>{const input=q("configLiters");if(units.displayVolumeToLiters(input.value)>0){input.dispatchEvent(new Event("change",{bubbles:true}));closePanel();}else input.focus();});
       body.append(presets,done);
     }
-    else if (["acid","temperature","method"].includes(key)) {
+    else if (key === "method") {
+      renderChoices(q("stockDeliveryMode"));
+    } else if (["acid","temperature"].includes(key)) {
       for (const element of stocks.manualSetupNodes(key)) transfer(element);
-      if (key === "method") body.prepend(routeSwitch());
+      addPanelButton(t("apply"), closePanel, true);
     } else if (key === "history") {
       const card = q("solverHistoryCard");
       const wasOpen = card.open;
@@ -552,20 +555,16 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     } else if(key==="inventory"||key==="chemistry"){
       const section=q(key==="inventory"?"solverInventory":"solverSolutionChemistry");
       const wasOpen=section.open;transfer(section);section.open=true;cleanup.push(()=>{section.open=wasOpen;});
-    } else if (key === "checks") {
-      renderChecks();
     }
-    workspaceHelp(body, "nutrition." + (["acid","temperature","method"].includes(key) ? "preparation" : key), i18n.getLocale(), { inside: true });
     q("nutritionDetailTitle").tabIndex = -1;
-    const entry = { ro: "osmosisPercent", volume: "configLiters", water: "waterProfileSelect", cultivation: "cropFilter-cultivation", substrates: "cropFilter-substrates", crop: "cropFilter-crop", stage: "cropFilter-stage" }[key];
+    const entry = { ro: "osmosisPercent", volume: "configLiters", water: null }[key];
     (q(entry) || q("nutritionDetailTitle")).focus({ preventScroll: true });
   }
-  q("nutritionStepMenu").addEventListener("change", event => open(event.target.value));
   panel.addEventListener("keydown", event => {
     if (event.key === "Escape" && !event.defaultPrevented && !event.repeat) shell.back("nutrition");
   });
   function closePanel() {
-    shell.show("nutrition", { detail: "overview", scroll: false, replace: true });
+    shell.back("nutrition");
   }
   q("nutritionReturn").addEventListener("click", closePanel);
   shade.addEventListener("click", closePanel);
@@ -586,6 +585,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         if (industrialSelected && enterIndustrial()) return;
         open("report", industrialSelected ? i18n.t("solver.reportStatus.applicationUnverified") : "");
       }
+    } else if (key === "checks") {
+      q("nutritionIndependentChecks")?.scrollIntoView({ block: "start", behavior: "auto" });
     } else {
       const elementKey = event.target.closest("[data-target-element]")?.dataset.targetElement;
       returnFocus = { action: key, element: elementKey };
@@ -614,11 +615,14 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     if (panel.hidden) return;
     const key = panel.dataset.navigationKey;
     q("nutritionDetailTitle").textContent = t(key);
-    renderJourney(key);
-    workspaceHelp(body, "nutrition." + (["acid","temperature","method"].includes(key) ? "preparation" : key), i18n.getLocale(), { inside: true });
+    if ([...cropKeys, "formula", "waterBank", "method", "output", "mode"].includes(key)) {
+      restore();
+      renderDetail(key);
+    }
   });
   return { refresh, renderDetail, leaveDetail, startIndustrialRecipe() {
     industrialSelected = true;
     open("water");
   } };
 }
+

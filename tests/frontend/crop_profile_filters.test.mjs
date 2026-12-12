@@ -29,3 +29,26 @@ test("stage choice bank does not fabricate unsupported soil formulas", async () 
  assert.ok(availableStageChoices(profiles).includes("flowering"));
  assert.deepEqual(filterCropProfiles(profiles,{cultivation:"soil",crop:"pepper",stage:"flowering"}),[]);
 });
+
+
+test("water culture exposes only documented water, DWC and NFT profiles", () => {
+  const matched = filterCropProfiles(profiles, { cultivation: "water" });
+  assert.ok(matched.length > 0);
+  for (const { filename } of matched) {
+    assert.ok(metadata[filename].substrates.some(value => ["water", "dwc", "nft"].includes(value)));
+  }
+  assert.ok(matched.some(({ filename }) => filename === "AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml"));
+});
+
+test("unsupported cultivation and growth choices never fabricate matching formulas", async () => {
+  const { cultivationChoices, growthChoices, cultivationOrStageLabel } = await import("../../frontend/app/crop_profile_filters.js");
+  for (const value of ["aeroponic", "aquaponic"]) {
+    assert.ok(cultivationChoices.includes(value));
+    assert.deepEqual(filterCropProfiles(profiles, { cultivation: value }), []);
+  }
+  assert.ok(growthChoices.includes("fruiting"));
+  assert.deepEqual(filterCropProfiles(profiles, { cultivation: "soil", stage: "fruiting" }), []);
+  for (const locale of ["en", "fa", "de", "es", "nl", "zh"]) {
+    for (const value of cultivationChoices) assert.ok(!cultivationOrStageLabel(value, "cultivation", key => key, locale).startsWith("cropFilter."));
+  }
+});

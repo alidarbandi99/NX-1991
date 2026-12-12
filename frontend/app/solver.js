@@ -9,7 +9,7 @@ import {
   SOLVER_AUTO_APPLY_KEY,
   SUMMARY_COLUMN_ORDER,
 } from "./constants.js";
-import { fertilizerDisplayName, fertilizerMatchesQuery, qs } from "./dom.js";
+import { compactFertilizerLabel, fertilizerDisplayName, fertilizerMatchesQuery, qs } from "./dom.js";
 import {
   formatNumber,
   normalizeDecimalInputElement,
@@ -438,7 +438,21 @@ function renderSolverAllowedOptions() {
     });
 
     const nameCell = document.createElement("td");
-    nameCell.textContent = fertilizerDisplayName(fert, i18n.getLocale?.());
+    const identity = fert.chemical_catalogue_identity;
+    const chemical = compactFertilizerLabel(fert, i18n.getLocale?.());
+    const primary = document.createElement("span");
+    primary.className = "nutrition-fertilizer-name";
+    primary.textContent = chemical || name;
+    const secondary = document.createElement("small");
+    secondary.className = "nutrition-fertilizer-detail";
+    const duplicateLabel = fertilizerOptions.some(other => other.name !== name &&
+      compactFertilizerLabel(other, i18n.getLocale?.()) === chemical);
+    secondary.textContent = duplicateLabel ? (identity?.catalogue_name || name) : "";
+    const original = document.createElement("span");
+    original.className = "solver-fertilizer-full-name";
+    original.textContent = fertilizerDisplayName(fert, i18n.getLocale?.());
+    nameCell.append(original, primary, secondary);
+    nameCell.title = original.textContent;
     checkCell.appendChild(checkbox);
     row.append(checkCell, nameCell);
     setSolverAllowedRowState(row, checkbox.checked);
@@ -1040,3 +1054,4 @@ return {
   ...tissueContextView.actions,
 };
 }
+

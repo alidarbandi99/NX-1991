@@ -42,6 +42,14 @@ export function fertilizerDisplayName(fertilizer, locale = "en") {
   return chemical ? [chemical, identity.catalogue_name || name].filter(Boolean).join(" · ") : name;
 }
 
+// Display only the chemical family/formula in the compact bank. The original
+// name and full analysis continue to identify the solver record.
+export function compactFertilizerLabel(fertilizer, locale = "en") {
+  const identity = fertilizer?.chemical_catalogue_identity;
+  const label = locale === "fa" ? identity?.label_fa : identity?.label;
+  return label?.split(" — ", 1)[0].replace(/\s*\[fert-[^\]]+\]$/, "") || fertilizer?.name || "";
+}
+
 function normalizeFertilizerQuery(value) {
   return String(value ?? "").normalize("NFKC").toLowerCase()
     .replaceAll("ي", "ی").replaceAll("ك", "ک").replaceAll("\u200c", " ").trim();
@@ -306,3 +314,4 @@ export function renderTableRows(tableBody, rowCount, buildRow) {
     tableBody.appendChild(buildRow(i));
   }
 }
+

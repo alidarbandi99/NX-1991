@@ -39,7 +39,7 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
   let favoriteWritePending = false;
   const t = (key, params) => i18n.t(key, params);
 
-  const cropFilters = createCropProfileFilters({ select, t, onChange: () => { requests.invalidate(); renderOptions(); } });
+  const cropFilters = createCropProfileFilters({ select, t, getLocale: i18n.getLocale, onChange: () => { requests.invalidate(); renderOptions(); } });
 
   function activeFavorites() {
     return mode === "solver" ? favoriteNutrientSolutions : favoriteRecipes;
@@ -222,7 +222,7 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
         });
         if (!isCurrent()) return;
         nameInput.value = solution.name || "";
-        loadedSolutionName = solution.name || select.selectedOptions[0]?.textContent || "";
+        loadedSolutionName = select.selectedOptions[0]?.textContent || solution.name || "";
       } else {
         const recipe = await api.fetchRecipeData(filename, t("errors.loadRecipe"));
         if (!isCurrent()) return;
@@ -372,3 +372,4 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
     },
   };
 }
+

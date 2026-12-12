@@ -2,6 +2,22 @@ import metadata from "./crop_profile_metadata.js";
 import { storageGet, storageSet } from "./storage.js";
 
 const order = ["cultivation", "substrates", "crop", "stage"];
+// Water culture is an explicitly documented subset of hydroponics; never
+// map aeroponics/aquaponics to a formula with no supporting metadata.
+const waterSubstrates = new Set(["water", "dwc", "nft"]);
+export const cultivationChoices = ["soil", "hydro", "water", "aeroponic", "aquaponic"];
+export const growthChoices = ["seedling", "vegetative", "flowering", "fruiting", "harvest"];
+const choiceLabels = {
+  en: { soil:"Soil cultivation", hydro:"Hydroponics", water:"Water culture (DWC / NFT)", aeroponic:"Aeroponics", aquaponic:"Aquaponics", seedling:"Seedling / establishment", fruiting:"Fruit development", harvest:"Harvest" },
+  fa: { soil:"کشت خاکی", hydro:"کشت هیدروپونیک", water:"کشت آبی (DWC / NFT)", aeroponic:"کشت ایروپونیک (هواکشت)", aquaponic:"کشت آکواپونیک", seedling:"نشا و استقرار", fruiting:"میوه‌دهی", harvest:"برداشت" },
+  de: { soil:"Bodenkultur", hydro:"Hydroponik", water:"Wasserkultur (DWC / NFT)", aeroponic:"Aeroponik", aquaponic:"Aquaponik", seedling:"Keimling / Anwachsen", fruiting:"Fruchtentwicklung", harvest:"Ernte" },
+  es: { soil:"Cultivo en suelo", hydro:"Hidroponía", water:"Cultivo en agua (DWC / NFT)", aeroponic:"Aeroponía", aquaponic:"Acuaponía", seedling:"Plántula / establecimiento", fruiting:"Fructificación", harvest:"Cosecha" },
+  nl: { soil:"Grondteelt", hydro:"Hydrocultuur", water:"Waterteelt (DWC / NFT)", aeroponic:"Aeroponics", aquaponic:"Aquaponics", seedling:"Zaailing / vestiging", fruiting:"Vruchtontwikkeling", harvest:"Oogst" },
+  zh: { soil:"土壤栽培", hydro:"水培", water:"水耕 (DWC / NFT)", aeroponic:"雾培", aquaponic:"鱼菜共生", seedling:"苗期 / 定植", fruiting:"结果期", harvest:"采收期" },
+};
+export function cultivationOrStageLabel(value, key, t, locale) {
+  return (key === "cultivation" || key === "stage" ? choiceLabels[locale]?.[value] : null) || t("cropFilter.value." + value);
+}
 const storageKey = "horticalc.cropProfileFilters.v1";
 export function filterCropProfiles(profiles, filters = {}) {
   const active = order.filter(key => Boolean(filters[key]));
@@ -9,7 +25,10 @@ export function filterCropProfiles(profiles, filters = {}) {
   return profiles.filter(profile => {
     const meta = profile.deletable ? null : metadata[profile.filename];
     return meta && active.every(key => key === "substrates"
-      ? meta.substrates.includes(filters[key]) : meta[key] === filters[key]);
+      ? meta.substrates.includes(filters[key])
+      : key === "cultivation" && filters[key] === "water"
+        ? meta.cultivation === "hydro" && meta.substrates.some(item => waterSubstrates.has(item))
+        : meta[key] === filters[key]);
   });
 }
 export function cropFilterValues(profiles, filters, key) {
@@ -20,7 +39,7 @@ export function cropFilterValues(profiles, filters, key) {
   }))].sort();
 }
 export function availableStageChoices(profiles) { return cropFilterValues(profiles, {}, 'stage'); }
-export function createCropProfileFilters({ select, t, onChange }) {
+export function createCropProfileFilters({ select, t, onChange, getLocale = () => "en" }) {
   const stored = storageGet(storageKey, {}) || {};
   const filters = Object.fromEntries(order.map(key => [key, typeof stored[key] === "string" ? stored[key] : ""]));
   const root = document.createElement("fieldset");
@@ -65,11 +84,16 @@ export function createCropProfileFilters({ select, t, onChange }) {
     legend.textContent = t("cropFilter.title");
     for (const { key, caption, control } of controls) {
       const matched = cropFilterValues(profiles, filters, key);
-      const values = matched;
-      if (profiles.length && !values.includes(filters[key])) filters[key] = "";
+      const values = key === "cultivation" ? [...new Set([...cultivationChoices, ...matched])]
+        : key === "stage" ? [...new Set([...growthChoices, ...matched])]
+          : matched.length ? matched : cropFilterValues(profiles, {}, key);
+      // A valid user selection with no documented formula must stay selected.
+      // Only drop retired/invalid stored choices, never silently broaden a filter.
+      if (profiles.length && !values.includes(filters[key]) && !cropFilterValues(profiles, {}, key).includes(filters[key])) filters[key] = "";
+      if (filters[key] && !values.includes(filters[key])) values.push(filters[key]);
       caption.textContent = t("cropFilter." + key);
       control.replaceChildren(new window.Option(t("cropFilter.all"), ""), ...values.map(value =>
-        new window.Option(t("cropFilter.value." + value), value)));
+        new window.Option(cultivationOrStageLabel(value, key, t, getLocale()), value)));
       control.value = filters[key];
     }
     note.textContent = t("cropFilter.hint");
@@ -77,3 +101,4 @@ export function createCropProfileFilters({ select, t, onChange }) {
   }
   return { refresh, apply: profiles => filterCropProfiles(profiles, filters) };
 }
+
