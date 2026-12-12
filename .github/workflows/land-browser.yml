@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - 'frontend/app/land_*.js'
+      - 'frontend/app/mobile_atlas.js'
+      - 'frontend/app/atlas_location_picker.js'
+      - 'frontend/app/dashboard.js'
+      - 'frontend/app/shell.js'
+      - 'frontend/styles/atlas-mobile.css'
       - 'frontend/index.html'
       - 'frontend/i18n/land_messages.js'
       - 'frontend/styles/components.css'

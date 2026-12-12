@@ -65,6 +65,14 @@ const guidance = {
     "Kies eigenschap en diepte; SoilGrids vervangt geen laboratoriumanalyse.",
     "选择土壤属性和深度；SoilGrids 估算不能代替实验室检测。"
   ],
+  "land.report": [
+    "Review and export the selected field record, including the recorded source and date.",
+    "رکورد انتخاب‌شده زمین و منبع و تاریخ ثبت‌شده را بررسی و صادر کنید.",
+    "Den gewählten Feldeintrag mit Quelle und Datum prüfen und exportieren.",
+    "Revise y exporte el registro seleccionado con su fuente y fecha.",
+    "Bekijk en exporteer het gekozen perceelrecord met bron en datum.",
+    "查看并导出所选地块记录及其来源和日期。"
+  ],
   "land.archive": [
     "Save, open or export real field records. Deleting a record removes it from the local archive.",
     "رکورد واقعی زمین را ذخیره، باز یا صادر کنید؛ حذف، رکورد را از آرشیو محلی برمی‌دارد.",

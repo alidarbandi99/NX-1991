@@ -23,6 +23,33 @@ try{
   const atlas = page.locator("#mobileAtlas");
   await atlas.waitFor();
   assert.equal(await page.locator("#landAssessmentDialog").isVisible(), false);
+  // Real OSM tile delivery and coordinate selection, with test-only browser GPS coordinates.
+  await context.grantPermissions(["geolocation"], {origin:url.origin});
+  await context.setGeolocation({latitude:27.2,longitude:57.1});
+  await page.locator("#atlasZoomIn").click();
+  const baseMap=page.locator(".atlas-location-tiles");
+  await baseMap.waitFor();
+  await page.locator(".atlas-location-actions button").nth(2).click();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll(".atlas-location-tiles img")).some(img=>img.src.includes("/17/")&&img.complete&&img.naturalWidth>0),null,{timeout:45000});
+  const baseRect=await baseMap.boundingBox();
+  await baseMap.click({position:{x:baseRect.width*.35,y:baseRect.height*.35}});
+  await baseMap.click({position:{x:baseRect.width*.65,y:baseRect.height*.65}});
+  await page.locator(".atlas-location-actions button").nth(3).click();
+  await page.locator("#landAssessmentDialog[open]").waitFor();
+  assert.equal(await page.locator("#landAssessmentDialog").evaluate(el=>el.matches(":modal")),false);
+  assert.ok(Math.abs(Number(await page.locator("#landLon").inputValue())-57.1)<.01);
+  assert.ok(Number(await page.locator("#landEast").inputValue())>Number(await page.locator("#landWest").inputValue()));
+  await page.locator("#landName").fill("Atlas OSM test field");
+  await page.locator("#landSaveField").click();
+  await page.locator("#atlasRecords option").filter({hasText:"Atlas OSM test field"}).waitFor({state:"attached"});
+  await page.locator("#atlasMapFrame").waitFor();
+  await atlas.locator('[data-atlas-target="report"]').click();
+  await page.locator("#landAssessmentDialog[open]").waitFor();
+  await page.locator("#landOutput").filter({hasText:"Atlas OSM test field"}).waitFor();
+  assert.equal(await page.locator("#landRecords").isVisible(),false);
+  await page.locator("#landExport").waitFor();
+  await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+  await page.locator("#atlasMapFrame").waitFor();
   await atlas.locator('[data-atlas-target="add"]').click();
   await page.locator("#landAssessmentDialog").waitFor();
   for(const [id,value] of Object.entries({landName:"قطعه فلفل آزمون",landCrop:"فلفل",landWest:"۵۷٫۱",landSouth:"۲۷٫۲",landEast:"۵۷٫۱۱",landNorth:"۲۷٫۲۱"})){

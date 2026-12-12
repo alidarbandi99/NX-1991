@@ -73,12 +73,12 @@ export function mountLandAssessment({ i18n, shell }) {
     q("landOfflineIndex").disabled=record?.data?.kind!=="raster";
   }
   function render() {
-    const root=q("landOutput");root.replaceChildren();q("landExport").disabled=!record&&!records.length;
+    const root=q("landOutput");root.replaceChildren();q("landExport").disabled=landPage==="report"?!record:!record&&!records.length;
     root.toggleAttribute("data-detail-hidden",q("landAssessmentDialog").dataset.landFocused==="true"&&(landPage==="field"||(landPage==="layers"&&record?.data?.kind==="worldcover")));
     q("landGreenhouseWarning").hidden=q("landUse").value!=="greenhouse";
     selectScenes();
     renderAtlasSoilHistory(q("landSoilHistory"), record, records, i18n);
-    if(!record)return;
+    if(!record){if(landPage==="report")line(root,t("empty"));return;}
     const f=record.field,d=record.data;
     line(root,f.name,"h3");line(root,f.crop+" | "+t(f.use)+" | "+f.area_ha.toFixed(3)+" ha");
     if(f.notes)line(root,f.notes);line(root,f.box.join(", "));
@@ -119,7 +119,7 @@ export function mountLandAssessment({ i18n, shell }) {
     const select=q("landRecords");select.replaceChildren();
     if(!records.length){const empty=document.createElement("option");empty.value="";empty.textContent=t("empty");select.append(empty);}
     q("landDelete").disabled=!records.length;
-    q("landExport").disabled=!records.length&&!record;
+    q("landExport").disabled=landPage==="report"?!record:!records.length&&!record;
     for(const r of records){const o=document.createElement("option");o.value=r.id;o.textContent=r.field.name+" | "+(r.data?.kind??t("field"))+" | "+r.saved.slice(0,10);select.append(o);}
     if(selected&&records.some(r=>r.id===selected))select.value=selected;
     renderAtlasSoilHistory(q("landSoilHistory"), record, records, i18n);
@@ -192,13 +192,19 @@ export function mountLandAssessment({ i18n, shell }) {
   q("mobileAtlas").append(landDialog);
   let pendingOpen;
   let openingForm = false;
-  const pageForTarget = target => target === "landOutput" ? "archive" : q(target)?.closest("[data-land-pane]")?.dataset.landPane;
+  const pageForTarget = target => target === "landOutput" ? "report" : q(target)?.closest("[data-land-pane]")?.dataset.landPane;
   const refreshCropBank = bindCropSuggestions(q("landCrop"), i18n);
   const landNav = landDialog.querySelector(".mobile-workspace-links");
-  const landPages = { field: ["landName", "landLon"], layers: ["landLayer"], scenes: ["landStart"], soil: ["landProperty"], archive: ["landRecords"] };
+  const landPages = { field: ["landName", "landLon"], layers: ["landLayer"], scenes: ["landStart"], soil: ["landProperty"], archive: ["landRecords"], report: [] };
   const locationPanel = q("landLon").closest("fieldset");
-  const pageLabels = { field: "land.field", layers: "home.layers", scenes: "land.sceneCount", soil: "land.atlasSoilMaps", archive: "land.atlasArchive" };
+  const pageLabels = { field: "land.field", layers: "home.layers", scenes: "land.sceneCount", soil: "land.atlasSoilMaps", archive: "land.atlasArchive", report: "land.atlasReport" };
   let landPage = "field";
+  const exportButton = q("landExport");
+  const exportHome = document.createComment("land-export-home");
+  exportButton.before(exportHome);
+  const reportActions = document.createElement("div");
+  reportActions.className = "land-actions";
+  q("landOutput").after(reportActions);
   for (const [page, ids] of Object.entries(landPages)) {
     for (const id of ids) q(id).closest("fieldset").dataset.landPane = page;
   }
@@ -216,6 +222,9 @@ export function mountLandAssessment({ i18n, shell }) {
     q("landScope").toggleAttribute("data-detail-hidden", focused && !["scenes", "soil"].includes(landPage));
     q("landSoilHistory").toggleAttribute("data-detail-hidden", focused && !["soil", "archive"].includes(landPage));
     q("landOutput").toggleAttribute("data-detail-hidden", focused && (landPage === "field" || (landPage === "layers" && record?.data?.kind === "worldcover")));
+    reportActions.hidden = landPage !== "report";
+    if (landPage === "report") { reportActions.append(exportButton); render(); }
+    else if (exportButton.parentElement === reportActions) { exportHome.after(exportButton); render(); }
     workspaceHelp(landNav, "land." + landPage, i18n.getLocale());
   }
   function renderLandNav() {
@@ -224,7 +233,7 @@ export function mountLandAssessment({ i18n, shell }) {
       button.type = "button";
       button.className = "btn";
       button.dataset.landPage = page;
-      const symbol=document.createElement("span");symbol.className="land-tab-icon";symbol.setAttribute("aria-hidden","true");symbol.textContent={field:"▤",layers:"▧",scenes:"◉",soil:"≋",archive:"▣"}[page];
+      const symbol=document.createElement("span");symbol.className="land-tab-icon";symbol.setAttribute("aria-hidden","true");symbol.textContent={field:"▤",layers:"▧",scenes:"◉",soil:"≋",archive:"▣",report:"▥"}[page];
       const label=document.createElement("span");label.textContent=i18n.t(key);button.append(symbol,label);
       return button;
     }));
@@ -402,7 +411,7 @@ export function mountLandAssessment({ i18n, shell }) {
     } catch { fail(new Error("storageFailed")); }
   });
   q("landExport").addEventListener("click",()=>{
-    const selected=records.find(r=>r.id===q("landRecords").value)||record;
+    const selected=landPage==="report"?record:records.find(r=>r.id===q("landRecords").value)||record;
     if(!selected)return;
     const url=URL.createObjectURL(new Blob([JSON.stringify(selected,null,2)],{type:"application/json"}));
     const a=document.createElement("a");a.href=url;a.download="agrinest-nutrilab-land.json";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
