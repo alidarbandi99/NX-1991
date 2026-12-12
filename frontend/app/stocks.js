@@ -493,6 +493,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   function renderSettings() {
     const first = Object.values(settings.tanks)[0] || { liters: 1, factor: 100 };
     const direct = settings.mode === "direct";
+    qs("#stockDetails").hidden = direct;
     for (const caption of deliveryControls.querySelectorAll("[data-stock-delivery-label]")) caption.textContent=t(caption.dataset.stockDeliveryLabel);
     for (const option of modeControl.options) option.textContent=t("stock.mode."+option.value);
     modeControl.value = settings.mode || "legacy";
@@ -891,7 +892,6 @@ export function createStocksController({ api, i18n, units, notifications, getRec
         : nextMode === null ? 3 : null;
       if (nextCount !== null && !canResizeTanks(nextCount)) return;
       settings.mode = nextMode;
-      qs("#stockDetails").open = ["ab", "multi"].includes(settings.mode);
       if (freshStockSetup && ["ab", "multi"].includes(settings.mode)) Object.values(settings.tanks).forEach((tank) => { tank.liters = 1000; });
       if (settings.mode === "ab") resizeTanks(2);
       if (!settings.mode && Object.keys(settings.tanks).length > 3) resizeTanks(3);
@@ -1021,7 +1021,6 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       chemistryEnabled = settings.chemistry_screen_enabled !== false;
       hasSettings = Boolean(value);
       freshStockSetup = !value;
-      qs("#stockDetails").open = ["ab", "multi"].includes(settings.mode);
       plan = null;
       independentInput.checked = new Set(Object.values(settings.tanks).map((tank) => JSON.stringify(tank))).size > 1;
       renderSettings();
