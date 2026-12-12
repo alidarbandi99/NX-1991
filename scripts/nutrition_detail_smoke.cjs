@@ -12,6 +12,9 @@ const routes = [
   ["method","#stockDeliveryMode"],["checks","button"],["comparison","#solverTargetsResultsTable"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],
+  ["waterBank",".nutrition-formula-list button"],["labs","input[role=switch]"],
+  ["mode","#solverRecommend"],["output","[data-nutrition-output]"],
+  ["economics","#solverEconomics"],["prepPlan","button"],
 ];
 async function openStep(page,key){
   const panel=page.locator("#nutritionDetailPanel");
@@ -31,8 +34,13 @@ async function capture(page,name){
   });
   assert.ok(metrics.left>=-1&&metrics.right<=metrics.viewport+1,JSON.stringify(metrics));
   assert.ok(metrics.overflow<=2,JSON.stringify(metrics));
-  if(folder){fs.mkdirSync(folder,{recursive:true});await page.screenshot({path:path.join(folder,name+".png")});}
+  await saveScreenshot(page,name);
   console.log("NUTRITION_RENDER",name,JSON.stringify(metrics));
+}
+async function saveScreenshot(page,name){
+  if(!folder)return;
+  fs.mkdirSync(folder,{recursive:true});
+  await page.screenshot({path:path.join(folder,name+".png"),animations:"disabled"});
 }
 async function download(page,button,extension){
   const pending=page.waitForEvent("download");await button.click();
@@ -53,6 +61,47 @@ async function exerciseDelivery(page){
     if(value==="ab")assert.equal(await panel.locator('#stockTankSettings input[data-field="liters"]').count(),2);
     await capture(page,"fa-method-"+value);
   }
+}
+async function exerciseDrawers(page) {
+  const panel = page.locator("#nutritionDetailPanel");
+  const shellPosition = () => page.evaluate(() => ["#mobileSharedHeader", "#mobileAppNavigation"].map(id =>
+    document.querySelector(id).getBoundingClientRect().top));
+  const baseline = await shellPosition();
+  await openStep(page, "labs");
+  const links = panel.getByRole("switch");
+  assert.equal(await links.count(), 2);
+  assert.equal(await links.first().isChecked(), false);
+  await links.first().check();
+  await links.last().check();
+  assert.equal(await page.locator("#soilNutritionEnabled").isChecked(), false);
+  assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(), false);
+  await panel.getByRole("button", { name: "تأیید" }).click();
+  assert.equal(await page.locator("#soilNutritionEnabled").isChecked(), true);
+  assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(), true);
+  await openStep(page, "labs");
+  assert.equal(await links.first().isChecked(), true);
+  await links.first().uncheck();
+  assert.equal(await links.last().isChecked(), true);
+  await links.last().uncheck();
+  await panel.getByRole("button", { name: "تأیید" }).click();
+  assert.equal(await page.locator("#soilNutritionEnabled").isChecked(), false);
+  assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(), false);
+
+  const tile = page.locator('[data-nutrition-action="mode"]');
+  await tile.scrollIntoViewIfNeeded();
+  const scroll = () => page.locator(".app-shell").evaluate(el => el.scrollTop);
+  const position = await scroll();
+  await tile.click();
+  assert.equal(await panel.getAttribute("data-navigation-key"), "mode");
+  assert.equal(await page.locator("#nutritionWorkbench").evaluate(el => el.inert), true);
+  await panel.getByRole("button", { name: "پیشنهاد خودکار", exact: true }).click();
+  assert.equal(await page.locator("#solverAutoRecommend").isChecked(), true);
+  assert.equal(await scroll(), position);
+  await tile.click();
+  await panel.getByRole("button", { name: "انتخاب دستی", exact: true }).click();
+  assert.equal(await page.locator("#solverAutoRecommend").isChecked(), false);
+  assert.equal(await page.locator("#nutritionWorkbench").evaluate(el => el.inert), false);
+  assert.deepEqual(await shellPosition(), baseline);
 }
 async function exerciseRecipe(page){
   let panel=await openStep(page,"water");
@@ -108,6 +157,14 @@ async function exerciseRecipe(page){
     await page.evaluate(async()=>{const {setLocale}=await import("/i18n/runtime.js");setLocale("fa",{persist:false});await document.fonts.ready;});
     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
     await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
+    if(folder){
+      await saveScreenshot(page,"fa-nutrition-start");
+      await page.locator('#nutritionOverview [data-nutrition-action="mode"]').evaluate(el => el.scrollIntoView({block:"start"}));
+      await saveScreenshot(page,"fa-nutrition-middle");
+      await page.locator('#nutritionOverview [data-nutrition-action="calculate"]').scrollIntoViewIfNeeded();
+      await saveScreenshot(page,"fa-nutrition-end");
+    }
+    await exerciseDrawers(page);
     await exerciseRecipe(page);
     for(const key of ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"]){
       if(await page.locator("#nutritionDetailPanel").isVisible())await page.locator("#nutritionReturn").click();

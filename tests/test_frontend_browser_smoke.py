@@ -98,11 +98,7 @@ def test_frontend_workflows_execute_without_browser_errors(
             )
         # The full UI smoke covers multiple workspaces and cold mobile sessions.
         # Keep a finite outer watchdog while allowing slower CI runners to finish.
-        timeout = (
-            240
-            if smoke_script.endswith("_detail_smoke.cjs") or smoke_script == "frontend_smoke.cjs"
-            else 120
-        )
+        timeout = 240 if smoke_script.endswith("_detail_smoke.cjs") or smoke_script == "frontend_smoke.cjs" else 120
         result = subprocess.run(
             ["node", os.fspath(ROOT / "scripts" / smoke_script)],
             cwd=ROOT,

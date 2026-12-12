@@ -2,9 +2,12 @@
 #nutritionOverview {
   --nutrition-ink: #14241c;
   --nutrition-muted: #42594a;
+  --nutrition-sheet-top: 16px;
+  --nutrition-sheet-bottom: 16px;
+  --nutrition-sheet-side: max(8px, calc((100% - 44rem) / 2));
 
   color: var(--nutrition-ink);
-  background: var(--shell-surface, #fffefa);
+  background: #f8faf8;
   direction: ltr;
   text-align: left;
   width: min(100%, 65rem);
@@ -12,56 +15,58 @@
   padding: 4px 9px 8px;
 }
 
-#nutritionOverview .nutrition-hero {
+#nutritionOverview .nutrition-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
-  position: relative;
-  isolation: isolate;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  min-height: 56px;
-  border-radius: 12px;
-  padding: 7px 9px;
-  overflow: hidden;
-  background: linear-gradient(110deg, #e7f5e1, #d7efd0);
+  min-height: 48px;
+  padding: 3px 8px;
+  border: 1px solid #d6e8e4;
+  border-radius: 10px;
+  background: #e9f4f2;
+  color: #23483f;
 }
 
-#nutritionOverview .nutrition-hero .module-art {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 57%;
-  height: 100%;
-  z-index: -2;
-  pointer-events: none;
-  mask-image: linear-gradient(to right, transparent, #000 46%);
-}
-
-#nutritionOverview .nutrition-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, #e7f5e1 0%, #e7f5e1 43%, #e7f5e188 64%, transparent 85%);
-}
-
-#nutritionOverview h2 {
-  font-size: clamp(17px, 5.6vw, 23px);
-  line-height: 1.05;
-  margin: 0 0 4px;
-  color: var(--nutrition-ink);
-}
-
-#nutritionOverview .nutrition-hero p {
-  font-size: clamp(10px, 2.9vw, 13px);
+#nutritionOverview .nutrition-toolbar h2 {
   margin: 0;
-  color: var(--nutrition-muted);
+  font-size: clamp(14px, 4vw, 18px);
+}
+
+#nutritionOverview .nutrition-toolbar-actions {
+  display: flex;
+  gap: 4px;
+}
+
+#nutritionOverview .nutrition-toolbar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 3px 7px;
+  border: 1px solid #c3dfd7;
+  border-radius: 8px;
+  background: #fff;
+  color: #245b51;
+  font-weight: 650;
+}
+
+#nutritionOverview .nutrition-toolbar-button .dash-icon {
+  width: 17px;
+  height: 17px;
 }
 
 #nutritionOverview .nutrition-status {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 2px;
+  min-height: 34px;
+  padding: 2px 6px;
   font-size: 12px;
   color: var(--nutrition-muted);
 }
@@ -70,19 +75,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #d5a03a;
+  background: #b27826;
   flex: none;
-}
-
-#nutritionOverview .nutrition-status button {
-  margin-left: auto;
-  min-height: 44px;
-  min-width: 44px;
-  display: grid;
-  place-items: center;
-  background: #edf4e8;
-  color: #277c40;
-  border-radius: 9px;
 }
 
 #nutritionOverview .nutrition-panel {
@@ -104,62 +98,45 @@
   line-height: 1.2;
 }
 
-#nutritionOverview .nutrition-number {
-  background: #e3f3df;
-  color: #277c40;
-  font-size: 10px;
-  border-radius: 6px;
-  padding: 2px 5px;
-}
-
 #nutritionOverview .nutrition-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
 }
 
 #nutritionOverview :is(.nutrition-tile, .nutrition-choice) {
   display: flex;
   align-items: center;
-  gap: 5px;
-  min-height: 44px;
+  gap: 9px;
+  min-height: 49px;
   min-width: 0;
-  border: 0;
-  padding: 4px 5px;
-  border-radius: 9px;
+  border: 1px solid #e0e8e4;
+  padding: 5px 8px;
+  border-radius: 11px;
   text-align: left;
   color: var(--nutrition-ink);
-  box-shadow: 0 1px 3px #173b2510;
+  box-shadow: 0 1px 3px #29463d0a;
+  background: linear-gradient(#fff, #fbfdfc);
 }
 
 #nutritionOverview .nutrition-blue {
   --nutrition-accent: #208bb6;
-
-  background: linear-gradient(130deg, #e9f8ff, #cdeefa);
 }
 
 #nutritionOverview .nutrition-aqua {
   --nutrition-accent: #168e87;
-
-  background: linear-gradient(130deg, #e7faf4, #ccf0e9);
 }
 
 #nutritionOverview .nutrition-green {
   --nutrition-accent: #278d46;
-
-  background: linear-gradient(130deg, #eaf7e4, #d7edcc);
 }
 
 #nutritionOverview .nutrition-gold {
   --nutrition-accent: #d79222;
-
-  background: linear-gradient(130deg, #fff7e4, #ffebbf);
 }
 
 #nutritionOverview .nutrition-purple {
   --nutrition-accent: #8b5ac3;
-
-  background: linear-gradient(130deg, #f5edff, #e5d7f8);
 }
 
 #nutritionOverview .nutrition-icon {
@@ -168,16 +145,9 @@
   width: 29px;
   height: 29px;
   flex: none;
-  color: #fff;
+  color: color-mix(in srgb, var(--nutrition-accent) 78%, #17332d);
   border-radius: 8px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--nutrition-accent) 65%, white), var(--nutrition-accent));
-}
-
-#nutritionOverview .nutrition-hero .nutrition-icon {
-  --nutrition-accent: #278d46;
-
-  width: 39px;
-  height: 39px;
+  background: color-mix(in srgb, var(--nutrition-accent) 13%, white);
 }
 
 #nutritionOverview .nutrition-icon .dash-icon {
@@ -294,7 +264,7 @@
 
 #nutritionOverview .nutrition-dock {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
   padding: 3px 0 5px;
 }
@@ -309,11 +279,12 @@
   border-radius: 10px;
   font-weight: 700;
   font-size: 12px;
-  color: var(--nutrition-accent);
+  background: #e7f2f5;
+  color: #174e67;
 }
 
 #nutritionOverview .nutrition-dock .nutrition-calculate {
-  background: linear-gradient(120deg, #50b84e, #258944);
+  background: linear-gradient(160deg, #327c72, #23685e);
   color: #fff;
 }
 
@@ -354,10 +325,6 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
     padding: 12px 22px;
   }
 
-  #nutritionOverview .nutrition-hero {
-    min-height: 82px;
-  }
-
   #nutritionOverview .nutrition-panel {
     padding: 10px;
   }
@@ -367,21 +334,61 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
   }
 }
 
-#nutritionOverview.nutrition-detail-active > :not(#nutritionDetailPanel) {
-  display: none;
+#nutritionShade:not([hidden]) {
+  position: fixed;
+  inset: var(--nutrition-sheet-top) 0 var(--nutrition-sheet-bottom);
+  z-index: 20;
+  background: #19374840;
+  touch-action: none;
 }
 
-#nutritionDetailPanel {
+#nutritionDetailPanel:not([hidden]) {
+  position: fixed;
+  inset: auto var(--nutrition-sheet-side) var(--nutrition-sheet-bottom);
+  z-index: 21;
+  max-height: min(74dvh, calc(100dvh - var(--nutrition-sheet-top) - var(--nutrition-sheet-bottom)));
   min-inline-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #d4e5e0;
+  border-radius: 17px 17px 0 0;
   background: var(--app-surface, #fffefa);
+  box-shadow: 0 -12px 40px #19395726;
 }
+
+html[data-ui-layout="mobile"] #nutritionOverview {
+  --nutrition-sheet-top: calc(var(--shell-header-size) + var(--shell-safe-top) / var(--app-ui-scale, 1) + 48px);
+  --nutrition-sheet-bottom: calc(max(53px, var(--shell-touch)) + 9px + var(--shell-safe-bottom) / var(--app-ui-scale, 1));
+  --nutrition-sheet-side: max(var(--shell-safe-left), var(--shell-safe-right), calc((100% - 44rem) / 2));
+}
+
+.nutrition-lab-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 1px solid #dce8e1;
+  border-radius: 8px;
+  background: #f3f8f5;
+}
+
+.nutrition-lab-option small {
+  margin-inline-start: auto;
+  color: var(--nutrition-muted);
+}
+
 
 #nutritionDetailPanel > header {
   display: flex;
   align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1;
   justify-content: space-between;
   gap: .75rem;
   padding: .6rem;
+  background: var(--app-surface, #fffefa);
 }
 
 #nutritionDetailPanel h2 {
