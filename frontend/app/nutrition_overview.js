@@ -280,7 +280,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         button.addEventListener("click", () => {
           source.value = option.value;
           source.dispatchEvent(new window.Event("change", { bubbles: true }));
-          closePanel();
+          if (source.value === option.value) closePanel();
+          else if (source.id === "stockDeliveryMode") body.append(node("p", "nutrition-notice", q("stockStatus").textContent));
         });
         list.append(button);
       }

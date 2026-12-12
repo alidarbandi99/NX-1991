@@ -27,7 +27,7 @@ async function assertNutritionDirect(browser, baseUrl) {
     await nitrate.fill("Trace");
     await nitrate.press("Tab");
     assert.equal(await nitrate.inputValue(), "Trace");
-    const grid = await detail.locator("#waterValuesTable tbody").evaluate(el => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
+    const grid = await detail.locator("#waterValuesTable tbody").evaluate(el => globalThis.getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
     assert.equal(grid, 2);
     await detail.locator("#nutritionDetailBody > button").last().click();
     await closed();

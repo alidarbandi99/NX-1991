@@ -4,24 +4,34 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 const folder = process.env.HORTICALC_NUTRITION_SCREENSHOTS;
 const routes = [
-  ["water","#waterProfileSelect"],["ro","#osmosisPercent"],
-  ...["cultivation","substrates","crop","stage"].map(key=>[key,"#cropFilter-"+key]),
+  ["water","#waterValuesTable input"],["ro","#osmosisPercent"],
+  ...["cultivation","substrates","crop","stage"].map(key=>[key,"[data-choice-value]"]),
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["volume","#configLiters"],
   ["acid",'select[data-acid-bank="irrigation"]'],["temperature",".stock-form-section"],
-  ["method","#stockDeliveryMode"],["checks","button"],["comparison","#solverTargetsResultsTable"],
+  ["method","[data-choice-value]"],["tankSettings","#stockDetails"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],
-  ["waterBank",".nutrition-formula-list button"],["labs","input[role=switch]"],
-  ["mode","#solverRecommend"],["output","[data-nutrition-output]"],
-  ["economics","#solverEconomics"],["prepPlan","button"],
+  ["waterBank",".nutrition-formula-list button"],["waterSettings","#waterProfileName"],
+  ["soilLink","#nutritionDetailBody button"],["tissueLink","#nutritionDetailBody button"],
+  ["mode","#solverRecommend"],["output","#nutritionDetailBody button"],
+  ["economics","#solverEconomics"],["overrides","#solverOverrides"],["advanced","#solverConfigModel"],["prepPlan","button"],
 ];
+async function closeStep(page) {
+  const panel=page.locator("#nutritionDetailPanel");
+  if (await panel.isVisible()) {
+    await page.goBack();
+    await panel.waitFor({state:"hidden"});
+  }
+}
 async function openStep(page,key){
   const panel=page.locator("#nutritionDetailPanel");
-  if(!await panel.isVisible()) await page.locator('#nutritionOverview [data-nutrition-action="water"]').click();
-  await page.locator("#nutritionStepMenu").selectOption(key);
+  await closeStep(page);
+  await page.locator(`#nutritionOverview [data-nutrition-action="${key}"]:not([data-target-element])`).first().click();
+  await panel.waitFor({state:"visible"});
   assert.equal(await panel.getAttribute("data-navigation-key"),key);
   assert.equal(await page.locator("dialog[open]").count(),0);
+  assert.equal(await panel.locator("#nutritionStepMenu, #nutritionJourney").count(),0);
   return panel;
 }
 async function capture(page,name){
@@ -49,10 +59,12 @@ async function download(page,button,extension){
   if(extension===".pdf")assert.equal(bytes.subarray(0,5).toString(),"%PDF-");
 }
 async function exerciseDelivery(page){
-  const panel=await openStep(page,"method");
-  const mode=panel.locator("#stockDeliveryMode");
   for(const value of ["ab","multi","direct"]){
-    await mode.selectOption(value);
+    const method=await openStep(page,"method");
+    await method.locator(`[data-choice-value="${value}"]`).click();
+    await method.waitFor({state:"hidden"});
+    assert.equal(await page.locator("#stockDeliveryMode").inputValue(),value);
+    const panel=await openStep(page,"tankSettings");
     if(value==="multi"){
       await panel.locator("#stockTankCount").selectOption("12");
       assert.equal(await panel.locator('#stockTankSettings input[data-field="liters"]').count(),12);
@@ -75,80 +87,53 @@ async function exerciseMainButtons(page) {
   const actions = await cards.evaluateAll(buttons => buttons.map(button => button.dataset.nutritionAction));
   const controls = new Map(routes);
   assert.deepEqual(actions, [
-    "history", "report", "water", "ro", "labs", "cultivation", "substrates", "crop", "stage",
-    "formula", "fertilizer", "mode", "volume", "acid", "temperature", "method", "output", "targets", "checks", "calculate",
+    "history", "report", "water", "ro", "cultivation", "substrates", "crop", "stage",
+    "formula", "fertilizer", "mode", "economics", "overrides", "volume", "acid", "temperature", "method", "tankSettings",
+    "output", "targets", "waterBank", "waterSettings", "soilLink", "tissueLink", "advanced", "inventory", "chemistry",
+    "comparison", "prepPlan", "checks", "calculate",
   ]);
-  const openCard = action => cards.and(page.locator('[data-nutrition-action="' + action + '"]')).click();
-  for (const action of actions.filter(action => action !== "calculate")) {
-    await openCard(action);
-    const panel = await assertSingleDrawer(page, action);
+  for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {
+    const panel = await openStep(page, action);
+    await assertSingleDrawer(page, action);
     await panel.locator("#nutritionDetailBody").locator(controls.get(action)).first().waitFor();
-    await panel.locator("#nutritionReturn").click();
-    await panel.waitFor({state:"hidden"});
+    await closeStep(page);
   }
-  for (const [action, label, destination] of [
-    ["water", "بانک نمونه‌های آب", "waterBank"],
-    ["fertilizer", "قیمت و موجودی کود", "economics"],
-  ]) {
-    await openCard(action);
-    await page.locator("#nutritionDetailBody").getByRole("button", {name:label,exact:true}).click();
-    const panel = await assertSingleDrawer(page, destination);
-    await panel.locator(controls.get(destination)).first().waitFor();
-    await panel.locator("#nutritionReturn").click();
-    await panel.waitFor({state:"hidden"});
-  }
-  const checkChoices = ["comparison", "inventory", "chemistry", "prepPlan"];
-  for (const [index, destination] of checkChoices.entries()) {
-    await openCard("checks");
-    await page.locator("#nutritionDetailBody").getByRole("button").nth(index).click();
-    const panel = await assertSingleDrawer(page, destination);
-    const control = destination === "comparison" ? "#nutritionDetailBody .hint" : controls.get(destination);
-    await panel.locator(control).first().waitFor();
-    await panel.locator("#nutritionReturn").click();
-    await panel.waitFor({state:"hidden"});
-  }
-  await openCard("output");
-  const output = page.locator("#nutritionDetailBody [data-nutrition-output]");
-  await output.check();
-  await page.locator("#nutritionDetailBody").getByRole("button", {name:"تأیید",exact:true}).click();
-  await openCard("output");
-  assert.equal(await output.isChecked(), true);
-  await output.uncheck();
-  await page.locator("#nutritionDetailBody").getByRole("button", {name:"تأیید",exact:true}).click();
+  await cards.and(page.locator('[data-nutrition-action="checks"]')).click();
+  assert.equal(await page.locator("#nutritionDetailPanel").isVisible(),false);
+  await openStep(page,"output");
+  const output = page.locator("#nutritionDetailBody > button");
+  await output.last().click();
+  await page.locator("#nutritionDetailPanel").waitFor({state:"hidden"});
+  await openStep(page,"output");
+  assert.equal(await output.last().getAttribute("aria-pressed"),"true");
+  await output.first().click();
+  await page.locator("#nutritionDetailPanel").waitFor({state:"hidden"});
 }
 async function exerciseDrawers(page) {
   const panel = page.locator("#nutritionDetailPanel");
   const shellPosition = () => page.evaluate(() => ["#mobileSharedHeader", "#mobileAppNavigation"].map(id =>
     document.querySelector(id).getBoundingClientRect().top));
   const baseline = await shellPosition();
-  await openStep(page, "labs");
-  const links = panel.getByRole("switch");
-  assert.equal(await links.count(), 2);
-  assert.equal(await links.first().isChecked(), false);
-  await links.first().check();
-  await links.last().check();
-  assert.equal(await page.locator("#soilNutritionEnabled").isChecked(), false);
-  assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(), false);
-  await panel.getByRole("button", { name: "تأیید" }).click();
-  assert.equal(await page.locator("#soilNutritionEnabled").isChecked(), true);
-  assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(), true);
-  await openStep(page, "labs");
-  assert.equal(await links.first().isChecked(), true);
-  await links.first().uncheck();
-  assert.equal(await links.last().isChecked(), true);
-  await links.last().uncheck();
-  await panel.getByRole("button", { name: "تأیید" }).click();
-  assert.equal(await page.locator("#soilNutritionEnabled").isChecked(), false);
-  assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(), false);
-
-  for (const [index, target] of ["#soilMeasurements", "#tissueDiagnosisReference"].entries()) {
-    await openStep(page, "labs");
-    await panel.locator("#nutritionDetailBody button").nth(index).click();
+  for (const [key, control, target] of [["soilLink","#soilNutritionEnabled","#soilMeasurements"],["tissueLink","#tissueNutritionEnabled","#tissueDiagnosisReference"]]) {
+    await openStep(page,key);
+    const buttons = panel.locator("#nutritionDetailBody > button");
+    assert.equal(await page.locator(control).isChecked(),false);
+    await buttons.nth(1).click();
+    await panel.waitFor({state:"hidden"});
+    assert.equal(await page.locator(control).isChecked(),true);
+    await openStep(page,key);
+    assert.equal(await buttons.nth(1).getAttribute("aria-pressed"),"true");
+    await buttons.first().click();
+    await panel.waitFor({state:"hidden"});
+    assert.equal(await page.locator(control).isChecked(),false);
+    await openStep(page,key);
+    await buttons.last().click();
     await page.locator(target).waitFor();
-    assert.equal(await panel.isVisible(), false);
+    assert.equal(await panel.isVisible(),false);
     await page.goBack();
-    await assertSingleDrawer(page, "labs");
-    await panel.locator("#nutritionReturn").click();
+    await panel.waitFor({state:"visible"});
+    await assertSingleDrawer(page,key);
+    await closeStep(page);
   }
   const tile = page.locator('[data-nutrition-action="mode"]');
   await tile.scrollIntoViewIfNeeded();
@@ -159,10 +144,12 @@ async function exerciseDrawers(page) {
   assert.equal(await page.locator("#nutritionWorkbench").evaluate(el => el.inert), true);
   await panel.getByRole("button", { name: "پیشنهاد خودکار", exact: true }).click();
   assert.equal(await page.locator("#solverAutoRecommend").isChecked(), true);
+  await panel.waitFor({state:"hidden"});
   assert.equal(await scroll(), position);
   await tile.click();
   await panel.getByRole("button", { name: "انتخاب دستی", exact: true }).click();
   assert.equal(await page.locator("#solverAutoRecommend").isChecked(), false);
+  await panel.waitFor({state:"hidden"});
   assert.equal(await page.locator("#nutritionWorkbench").evaluate(el => el.inert), false);
   assert.deepEqual(await shellPosition(), baseline);
 }
@@ -174,8 +161,9 @@ async function exerciseRecipe(page){
   await openStep(page,"formula");
   const formula=panel.locator('[data-formula-id="AGR001_Yara2026_p53_Base.yml"]');
   await formula.waitFor();await formula.click();
-  await page.locator('#nutritionDetailPanel[data-navigation-key="fertilizer"]').waitFor();
-  await panel.locator("#solverAllowedClear").click();
+  await panel.waitFor({state:"hidden"});
+  await openStep(page,"fertilizer");
+  for(const checkbox of await panel.locator("#solverAllowedFertilizers input[type=checkbox]:checked").all()) await checkbox.uncheck();
   for(const name of ["KNO₃","KH₂PO₄","MgSO₄·7H₂O","K₂SO₄"]){
     await panel.locator('#solverAllowedFertilizers input[value="'+name+'"]').check();
   }
@@ -183,7 +171,7 @@ async function exerciseRecipe(page){
   await panel.locator("#configLiters").fill("1000");
   await panel.locator("#configLiters").press("Tab");
   await exerciseDelivery(page);
-  await page.locator("#nutritionReturn").click();
+  await closeStep(page);
   const response=page.waitForResponse(res=>res.url().endsWith("/solve")&&res.request().method()==="POST");
   await page.locator('#nutritionOverview [data-nutrition-action="calculate"]').click();
   const solved=await response;assert.equal(solved.status(),200);
@@ -209,12 +197,12 @@ async function exerciseRecipe(page){
   await panel.locator(".nutrition-report-actions").getByRole("button", {name:"مقایسه عناصر",exact:true}).click();
   await assertSingleDrawer(page, "comparison");
   await panel.locator("#solverTargetsResultsTable").waitFor();
-  await panel.locator("#nutritionReturn").click();
+  await closeStep(page);
   console.log("NUTRITION_REAL_SOLVE",JSON.stringify({targets:payload.targets,mode:payload.stock_settings.mode,doses:result.fertilizers}));
 }
 async function exerciseHistory(page){
   const panel = page.locator("#nutritionDetailPanel");
-  if(await panel.isVisible())await panel.locator("#nutritionReturn").click();
+  if(await panel.isVisible())await closeStep(page);
   await page.setViewportSize({width:390,height:844});
   await page.locator('#nutritionOverview [data-nutrition-action="history"]').click();
   await assertSingleDrawer(page, "history");
@@ -235,7 +223,7 @@ async function exerciseHistory(page){
   await entry.waitFor();
   assert.equal(await inline.isVisible(), false);
   await assertSingleDrawer(page, "history");
-  await panel.locator("#nutritionReturn").click();
+  await closeStep(page);
   assert.equal(await page.locator("#solverHistoryDialog #solverHistoryDialogOutput").count(), 1);
 
 }
@@ -264,7 +252,7 @@ async function exerciseHistory(page){
     await exerciseDrawers(page);
     await exerciseRecipe(page);
     for(const key of ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"]){
-      if(await page.locator("#nutritionDetailPanel").isVisible())await page.locator("#nutritionReturn").click();
+      if(await page.locator("#nutritionDetailPanel").isVisible())await closeStep(page);
       await page.locator('#nutritionOverview [data-target-element="'+key+'"]').click();
       await page.locator('#nutritionDetailBody input[data-target-key="'+key+'"]').waitFor();
     }
@@ -282,3 +270,4 @@ async function exerciseHistory(page){
     console.log("NUTRITION_BROWSER_ACCEPTANCE PASS");
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
