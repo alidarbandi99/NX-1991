@@ -289,7 +289,7 @@ async function assertSolverNutrientLimits(page) {
   await page.locator('[data-water-key="B"]').fill("1");
   await page.locator('[data-shell-view="solver"]').click();
   await page.locator('[data-target-key="Ca"]').fill("100");
-  await page.locator("#solverNutrientLimits summary").click();
+  if (await page.locator("#solverNutrientLimits summary").count()) await page.locator("#solverNutrientLimits summary").click();
   const maximum = page.locator('[data-nutrient-limit-element="B"][data-nutrient-limit-side="maximum"]');
   await maximum.fill("۰");
   await page.locator("#solverInventory").waitFor();
@@ -388,17 +388,17 @@ async function assertSolverNutrientLimits(page) {
   await page.locator("#includeSolverSetup").uncheck();
 
   await chemistry.locator("[data-chemistry-enabled]").uncheck();
-  await chemistry.locator("summary").click();
+  if (await chemistry.locator("summary").count()) await chemistry.locator("summary").click();
   await page.locator("#solverInventoryEnabled").uncheck();
   await page.locator("#solverInventoryResult").waitFor({ state: "hidden" });
-  await page.locator("#solverInventory summary").click();
+  if (await page.locator("#solverInventory summary").count()) await page.locator("#solverInventory summary").click();
   assert.equal(feasibility.constraint_checks.B.status, "outside");
   assert.equal(feasibility.application_status, "draft_only");
   await page.locator("#solverEconomicsEnabled").uncheck();
   for (const name of allowed) {
     await page.locator(`[data-stock-for=${JSON.stringify(name)}]`).fill("");
   }
-  await page.locator("#solverEconomics summary").click();
+  if (await page.locator("#solverEconomics summary").count()) await page.locator("#solverEconomics summary").click();
   await maximum.fill("");
   await page.locator('[data-target-key="Ca"]').fill("");
   await page.locator("#solverNutrientLimits summary").click();

@@ -165,6 +165,15 @@ async function sample(page,root){
     const root=page.locator("#soilTestDialog");
     await root.locator("#soilCalculate:not([disabled])").waitFor({state:"attached"});
     await dashboardButtons(root);
+    await open(root,"analysis");
+    await root.locator("#soilReset").click();
+    assert.equal(await root.locator("#soilMeasurementGroup").inputValue(),"standard");
+    assert.equal(await root.locator("#soilMeasurements tbody tr:visible").count(),14);
+    assert.equal(await root.locator("#soilMeasurements select:visible").count(),0);
+    assert.deepEqual(await root.locator("#soilMeasurements tbody tr:visible input").evaluateAll(inputs=>inputs.map(input=>input.getAttribute("aria-label"))),"EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split(" "));
+    await root.locator("#soilMeasurementGroup").selectOption("special");
+    assert.ok(await root.locator("#soilMeasurements select:visible").count()>0);
+    await root.locator("#soilReset").click();
     await sample(page,root);
     for(const [locale,width] of [["fa",320],["en",430],["de",390],["es",390],["nl",390],["zh",390],["fa",1024],["fa",1440]]){
       await page.setViewportSize({width,height:844});

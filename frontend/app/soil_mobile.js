@@ -4,7 +4,9 @@ const ns="http://www.w3.org/2000/svg";
 const icons={samples:"home-layers",fields:"home-map",ph:"home-flask",coverage:"home-reports",ec:"home-drop",om:"home-leaf",physical:"home-layers",plus:"home-flask",compare:"home-modules",report:"home-reports"};
 const icon=id=>'<svg class="sl-icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
 const keys=["overview","analysis","texture","fertility","history"];
-const groups=["basic","nutrients","salts","physical","special","all"];
+const standardKeys = new Set("EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split(" "));
+const groups=["standard","basic","nutrients","salts","physical","special","all"];
+const standardLabels={en:"Standard soil test",fa:"آزمایش معمول خاک",de:"Standard-Bodenanalyse",es:"Análisis estándar",nl:"Standaard bodemtest",zh:"常规土壤检测"};
 const groupLabels={
  en:["Basic soil","Nutrients","Salinity & exchange","Texture & physical","Special tests / metals","All parameters"],
  fa:["آزمایش عمومی","عناصر غذایی","شوری و تبادل یونی","بافت و خواص فیزیکی","فلزات و آزمایش‌های تخصصی","همه پارامترها"],
@@ -93,18 +95,21 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  advanced.addEventListener("change",updateEntryMode);
  q("soilReference").addEventListener("input",updateEntryMode);
  pane("soilAdvancedEntry","analysis");
+ q("soilSampleName").closest("label").before(advanced.closest("label"));
  const measurementTools=node("label","sl-measurement-tools");measurementTools.dataset.slPane="analysis";
  const groupTitle=node("span","");const groupSelect=node("select","");groupSelect.id="soilMeasurementGroup";
  measurementTools.append(groupTitle,groupSelect);q("soilMeasurements").before(measurementTools);
- let selectedGroup="all";
+ let selectedGroup="standard";
  function refreshMeasurementGroups(){
   const words=groupLabels[i18n.getLocale()]||groupLabels.en;
-  groupTitle.textContent=words[5];
-  if(groupSelect.options[0]?.textContent!==words[0])groupSelect.replaceChildren(...groups.map((key,i)=>new window.Option(words[i],key)));
+  const standard=standardLabels[i18n.getLocale()]||standardLabels.en;
+  groupTitle.textContent=local("soilEntryGroup");
+  if(groupSelect.options[0]?.textContent!==standard)groupSelect.replaceChildren(...groups.map((key,i)=>new window.Option(i===0?standard:words[i-1],key)));
   groupSelect.value=selectedGroup;
-  for(const row of q("soilMeasurements").tBodies[0].rows){const key=row.querySelector("input")?.getAttribute("aria-label")||"";const group=soilMeasurementGroup(key);row.toggleAttribute("data-sl-physical",group==="physical");row.toggleAttribute("data-sl-standard",["EC","pH","OC","N_total","P","K","Zn","Fe","Cu","Mn","TNV","sand","silt","clay"].includes(key));row.toggleAttribute("data-sl-filter-hidden",selectedGroup!=="all"&&selectedGroup!==group);}
+  for(const row of q("soilMeasurements").tBodies[0].rows){const key=row.querySelector("input")?.getAttribute("aria-label")||"";const group=soilMeasurementGroup(key);row.toggleAttribute("data-sl-physical",group==="physical");row.toggleAttribute("data-sl-standard",standardKeys.has(key));row.toggleAttribute("data-sl-filter-hidden",selectedGroup==="standard"?!standardKeys.has(key):selectedGroup!=="all"&&selectedGroup!==group);}
  }
  groupSelect.addEventListener("change",()=>{selectedGroup=groupSelect.value;refreshMeasurementGroups();});
+ q("soilReset").addEventListener("click",()=>{selectedGroup="standard";refreshMeasurementGroups();});
  function show(key){if(mobile())root.dataset.slRouted="true";if(root.dataset.slPage!==key)closePicker();root.dataset.slPage=key;ui.querySelectorAll(".sl-tabs button").forEach(b=>{if(b.dataset.slGo===key)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   root.querySelectorAll("[data-sl-pane]").forEach(e=>{e.toggleAttribute("data-sl-visible",e.dataset.slPane.split(" ").includes(key))});
   refreshMeasurementGroups();
@@ -140,10 +145,10 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
   if (!button || (!mobile() && root.dataset.slRouted!=="true" && !button.closest(".sl-report-nav"))) return;
   const measure = button.dataset.slMeasure;
   if (button.dataset.slNew === "true") {
-    selectedGroup = "all";
+    selectedGroup = "standard";
     q("soilReset").click();
   }
-  if(measure)selectedGroup=soilMeasurementGroup(measure);
+  if(measure)selectedGroup=standardKeys.has(measure)?"standard":soilMeasurementGroup(measure);
   else if(button.dataset.slGroup)selectedGroup=button.dataset.slGroup;
   navigate(button.dataset.slGo, { scroll: !measure });
   if (!measure) return;

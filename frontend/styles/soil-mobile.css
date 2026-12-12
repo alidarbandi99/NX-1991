@@ -1354,3 +1354,39 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
     break-after: avoid;
   }
 }
+
+/* Standard soil entry uses one compact measurement line; specialist methods stay accessible. */
+#soilMeasurements .sl-measure-name {
+  font-size: .73rem;
+  font-weight: 400;
+  color: var(--app-muted);
+}
+
+
+@media (width <= 1100px) {
+  html[data-ui-layout="mobile"] #soilTestDialog[data-sl-simple] #soilMeasurements tbody {
+    gap: 4px;
+  }
+
+  html[data-ui-layout="mobile"] #soilTestDialog[data-sl-simple] #soilMeasurements tbody tr[data-sl-standard] {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    min-height: 48px;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  html[data-ui-layout="mobile"] #soilTestDialog[data-sl-simple] #soilMeasurements tr[data-sl-standard] td:first-child {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: .35rem;
+    align-items: baseline;
+    justify-content: start;
+  }
+
+  html[data-ui-layout="mobile"] #soilTestDialog[data-sl-simple] #soilMeasurements tr[data-sl-standard] .sl-measure-unit {
+    grid-column: 1/-1;
+    font-size: .7rem;
+    font-weight: 400;
+  }
+
+}

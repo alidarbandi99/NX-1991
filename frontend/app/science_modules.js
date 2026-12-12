@@ -84,7 +84,9 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     const name=node("span",short || fullName);
     if (short) { name.title = fullName; name.setAttribute("aria-label", fullName); }
     const units=node("small",unit);units.className="sl-measure-unit";units.dir="auto";
-    label.replaceChildren(name,units);
+    const detail=node("small",short && short!==fullName ? fullName : "");
+    detail.className="sl-measure-name";
+    label.replaceChildren(name,detail,units);
   }
   function drawSoil() {
     const table = q("soilMeasurements").querySelector("tbody");

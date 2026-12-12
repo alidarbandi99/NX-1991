@@ -1,26 +1,50 @@
 """Three anonymized laboratory reports, classified by published numerical bands."""
+
 import pytest
 
 KEYS = "EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split()
-METHODS = ["saturated_paste_extract_25c", "saturated_paste_extract", "walkley_black", "kjeldahl",
-           "olsen", "lab_reported_flame_photometry", *["lab_reported_atomic_absorption"] * 4,
-           "back_titration", *["hydrometer"] * 3]
+METHODS = [
+    "saturated_paste_extract_25c",
+    "saturated_paste_extract",
+    "walkley_black",
+    "kjeldahl",
+    "olsen",
+    "lab_reported_flame_photometry",
+    *["lab_reported_atomic_absorption"] * 4,
+    "back_titration",
+    *["hydrometer"] * 3,
+]
 UNITS = ["dS/m", "pH", "%", "%", *["mg/kg_dry_soil"] * 6, *["%"] * 4]
 CASES = [
-    ([7.92, 8, 3.74, .37, 202.67, 800, 6.55, 14.85, 3.94, 25.22, 24.5, 66, 24, 10],
-     "saline alkaline adequate adequate high high high high high high lime_high", "sandy_loam"),
-    ([2.38, 7.52, .43, .04, 49.74, 355, 3.96, 8.32, 1.04, 3.12, 7.5, 76, 14, 10],
-     "non_saline alkaline low low adequate adequate adequate low adequate low lime_low", "sandy_loam"),
-    ([2.85, 7.44, .39, .04, 48.16, 300, 4.89, 3.18, .84, 5.77, 3, 82, 12, 6],
-     "non_saline slightly_alkaline low low adequate adequate high low adequate low lime_low", "loamy_sand"),
+    (
+        [7.92, 8, 3.74, 0.37, 202.67, 800, 6.55, 14.85, 3.94, 25.22, 24.5, 66, 24, 10],
+        "saline alkaline adequate adequate high high high high high high lime_high",
+        "sandy_loam",
+    ),
+    (
+        [2.38, 7.52, 0.43, 0.04, 49.74, 355, 3.96, 8.32, 1.04, 3.12, 7.5, 76, 14, 10],
+        "non_saline alkaline low low adequate adequate adequate low adequate low lime_low",
+        "sandy_loam",
+    ),
+    (
+        [2.85, 7.44, 0.39, 0.04, 48.16, 300, 4.89, 3.18, 0.84, 5.77, 3, 82, 12, 6],
+        "non_saline slightly_alkaline low low adequate adequate high low adequate low lime_low",
+        "loamy_sand",
+    ),
 ]
 
 
 def payload_for(values, methods):
-    return {"data": {"profile": "iran_lab_general", "lab_reference_profile": "royan_report_examples",
-                     "sample_depth_cm": [0, 30], "measurements": {
-                         k: {"value": v, "method": m, "unit": u}
-                         for k, v, m, u in zip(KEYS, values, methods, UNITS, strict=True)}}}
+    return {
+        "data": {
+            "profile": "iran_lab_general",
+            "lab_reference_profile": "royan_report_examples",
+            "sample_depth_cm": [0, 30],
+            "measurements": {
+                k: {"value": v, "method": m, "unit": u} for k, v, m, u in zip(KEYS, values, methods, UNITS, strict=True)
+            },
+        }
+    }
 
 
 @pytest.mark.parametrize("values,expected,texture", CASES, ids=["7282", "7283", "7281"])
