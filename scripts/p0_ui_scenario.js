@@ -155,10 +155,10 @@ export async function exerciseOriginalUI(fixture, label, stockFertilizers = null
   field("#solverConfigModel", "relative_minimax");
   document.querySelector("#solverAllowedClear").click();
   const names = new Set(fixture.products.map((item) => item.name));
-  const controls = [...document.querySelectorAll("#solverAllowedFertilizers input[type=checkbox]")];
-  const found = controls.filter((item) => names.has(item.value));
+  const controls = [...document.querySelectorAll("#solverAllowedFertilizers [role=option]")];
+  const found = controls.filter((item) => names.has(item.dataset.fertilizerName));
   check(found.length === names.size, "Original fertilizer picker missing products");
-  for (const item of found) if (!item.checked) item.click();
+  for (const item of found) if (item.getAttribute("aria-selected") !== "true") item.click();
   const before = new Set((await api.fetchSolverHistory()).entries.map((entry) => entry.id));
   document.querySelector("#solveBtn").click();
   await until(() => !document.querySelector("#solverTargetsResultsTable").classList.contains("is-hidden"), "Real solver results");
@@ -205,7 +205,7 @@ export async function exerciseOriginalUI(fixture, label, stockFertilizers = null
     profile: q("#profileName").value,
     liters: q("#configLiters").value,
     model: q("#solverConfigModel").value,
-    allowed: [...document.querySelectorAll("#solverAllowedFertilizers input[type=checkbox]:checked")].map(input => input.value).sort(),
+    allowed: [...document.querySelectorAll("#solverAllowedFertilizers [aria-selected=true]")].map(input => input.dataset.fertilizerName).sort(),
   });
   const resultSnapshot = snapshot();
   const beforeNavigationHistory = (await api.fetchSolverHistory()).entries.map(row => row.id).sort();
