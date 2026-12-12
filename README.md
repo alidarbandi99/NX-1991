@@ -4,7 +4,7 @@
 
 1. **ONE CORE ONLY.** Extend the existing `src/horticalc` engine. Never create parallel engines, solvers, databases, calculation paths, or replacement runtimes.
 2. **NO BYPASSES.** Never create scripts, shims, fake outputs, or test changes to hide failures. Scripts may support legitimate testing, diagnosis and root-cause repair only; read the actual logs, fix the original defect, and rerun unchanged acceptance checks until they pass. Report blockers honestly.
-3. **MAIN SOURCE ONLY.** The authoritative upstream is `hydrobuddyor2-maker/HydroBuddy3` branch `main`. The owner has approved development in one extracted source in ChatGPT Work; do not publish or use another source without explicit permission.
+3. **MAIN SOURCE ONLY.** The sole authoritative upstream is `hydrobuddyor2-maker/Ali` branch `main`. Ali is the independent, evolved successor of HydroBuddy2 and HydroBuddy3; neither predecessor is an active source or development target. Work only on Ali/main; do not publish releases or use another source without explicit owner permission.
 
 **SOFTWARE ACCEPTANCE ONLY.** No project milestone requires commissioning new laboratory, physical, batch or field tests, or obtaining a COA. Use established published data, documented equations and actual software regression. Preserve scientific limitations and evidence provenance; never invent missing values or claim physical validation. Owner handles physical validation after software delivery.
 
@@ -26,7 +26,7 @@ The greenhouse climate laboratory includes local VPD, light, engineering, ventil
 ### Windows installer (recommended)
 
 1. If a verified release exists, download `horticalc-vX.Y.Z-windows-setup.exe` from the
-   [latest release](https://github.com/hydrobuddyor2-maker/HydroBuddy3/releases/latest).
+   [latest release](https://github.com/hydrobuddyor2-maker/Ali/releases/latest).
 2. Run the installer and choose the destination and shortcuts. It installs for
    the current user without administrator rights.
 3. Start **Agrinest NutriLab** from the selected Start Menu or desktop shortcut.
