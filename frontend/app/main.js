@@ -668,7 +668,7 @@ async function init() {
   profiles.setFavorites(preferences);
   profiles.setProfiles({ recipeProfiles: resources.recipes, solutions: resources.solutions });
   profiles.mount();
-  nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, units, notifications, history, onLabIndustrialReview: openLabIndustrialReview });
+  nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history, onLabIndustrialReview: openLabIndustrialReview });
   document.getElementById("appVersion").textContent=resources.appVersion ? "v"+resources.appVersion : "";
   mountSettingsOverview({ i18n, shell, api, settings });
   history.mount();
