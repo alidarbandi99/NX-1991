@@ -21,6 +21,7 @@ export function cultivationOrStageLabel(value, key, t, locale) {
 const storageKey = "horticalc.cropProfileFilters.v1";
 export function filterCropProfiles(profiles, filters = {}) {
   const active = order.filter(key => Boolean(filters[key]));
+  if (filters.cultivation === "water" && filters.substrates && !waterSubstrates.has(filters.substrates)) return [];
   if (!active.length) return profiles;
   return profiles.filter(profile => {
     const meta = profile.deletable ? null : metadata[profile.filename];
@@ -33,10 +34,11 @@ export function filterCropProfiles(profiles, filters = {}) {
 }
 export function cropFilterValues(profiles, filters, key) {
   const prefix = Object.fromEntries(order.slice(0, order.indexOf(key)).map(k => [k, filters[k]]));
-  return [...new Set(filterCropProfiles(profiles, prefix).flatMap(profile => {
+  const values = [...new Set(filterCropProfiles(profiles, prefix).flatMap(profile => {
     const meta = profile.deletable ? null : metadata[profile.filename];
     return meta ? [meta[key]].flat() : [];
   }))].sort();
+  return key === "substrates" && prefix.cultivation === "water" ? values.filter(value => waterSubstrates.has(value)) : values;
 }
 export function availableStageChoices(profiles) { return cropFilterValues(profiles, {}, 'stage'); }
 export function createCropProfileFilters({ select, t, onChange, getLocale = () => "en" }) {
@@ -86,10 +88,11 @@ export function createCropProfileFilters({ select, t, onChange, getLocale = () =
       const matched = cropFilterValues(profiles, filters, key);
       const values = key === "cultivation" ? [...new Set([...cultivationChoices, ...matched])]
         : key === "stage" ? [...new Set([...growthChoices, ...matched])]
-          : matched.length ? matched : cropFilterValues(profiles, {}, key);
+          : key === "substrates" && filters.cultivation ? matched
+            : matched.length ? matched : cropFilterValues(profiles, {}, key);
       // A valid user selection with no documented formula must stay selected.
       // Only drop retired/invalid stored choices, never silently broaden a filter.
-      if (profiles.length && !values.includes(filters[key]) && !cropFilterValues(profiles, {}, key).includes(filters[key])) filters[key] = "";
+      if (profiles.length && !values.includes(filters[key]) && (key === "substrates" && filters.cultivation || !cropFilterValues(profiles, {}, key).includes(filters[key]))) filters[key] = "";
       if (filters[key] && !values.includes(filters[key])) values.push(filters[key]);
       caption.textContent = t("cropFilter." + key);
       control.replaceChildren(new window.Option(t("cropFilter.all"), ""), ...values.map(value =>
