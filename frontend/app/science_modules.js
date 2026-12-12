@@ -114,6 +114,7 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     for (const [key, id] of [["profile", "soilReference"], ["crop", "soilCrop"], ["stage", "soilStage"]]) {
       if (q(id).value.trim()) data[key] = q(id).value.trim();
     }
+    if (data.profile === "iran_lab_general") data.lab_reference_profile = "royan_report_examples";
     const depth = [number(q("soilDepthStart")), number(q("soilDepthEnd"))];
     if (depth.some((value) => value !== null)) {
       if (depth.some((value) => value === null)) throw new Error(t("invalid"));
@@ -149,6 +150,8 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     const title=node("p",i18n.t("tissue.diagnosisName")+": "+(q("soilSampleName").value.trim()||"—"));
     title.id="soilReportSampleName";title.className="sl-report-identity";root.append(title);
     root.append(node("p", soilReportIdentity(fa)));
+    if (lab.reference_convention === "royan_report_examples") root.append(node("p", t("royanScope")));
+    if (lab.rows.some(row => row.method_assumed) || lab.texture_assumed) root.append(node("p", t("royanAssumption")));
     renderSoilMetadata(root, report);
     renderSoilAssessment(root, report, t, displayNumber, key => i18n.getLocale() === "fa" ? soilRows.get(key)?.spec.name_fa || key : soilRows.get(key)?.spec.name_en || key);
     renderSoilVisuals(root, report, { t, fa, displayNumber, name: key => soilRows.get(key)?.spec.name_en || key });
@@ -165,7 +168,7 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
         const upper = b.upper === null ? "" : (b.inclusive ? "≤ " : "< ") + displayNumber(b.upper);
         return [lower, upper].filter(Boolean).join(" / ") + ": " + (fa ? b.label_fa : t("rating_" + b.status));
       }).join(" | ");
-      const values = [fa ? row.name_fa : soilRows.get(row.key)?.spec.name_en || row.key, displayNumber(row.value) + " " + row.unit, methodLabel(row.method), bounds || "—", fa ? row.status_fa : t("rating_" + row.status)];
+      const values = [fa ? row.name_fa : soilRows.get(row.key)?.spec.name_en || row.key, displayNumber(row.value) + " " + (row.unit === "mg/kg_dry_soil" ? "mg/kg" : row.unit), (row.method_assumed || (lab.texture_assumed && ["sand","silt","clay"].includes(row.key))) ? "—" : methodLabel(row.method), bounds || "—", fa ? row.status_fa : t("rating_" + row.status)];
       for (const value of values) tr.insertCell().textContent = value;
       tr.dataset.rating = row.status;
     }
@@ -173,7 +176,8 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     root.append(scroll, node("h3", t("findings")));
     for (const row of lab.rows) {
       const label = fa ? row.name_fa : soilRows.get(row.key)?.spec.name_en || row.key;
-      root.append(node("p", label + " — " + soilAdvice(row, i18n.getLocale())));
+      const rating = fa ? row.status_fa : t("rating_" + row.status);
+      root.append(node("p", label + " (" + displayNumber(row.value) + " " + (row.unit === "mg/kg_dry_soil" ? "mg/kg" : row.unit) + ") — " + rating + ". " + soilAdvice(row, i18n.getLocale())));
       if (row.toxicity_risk) root.append(node("p", label + ": " + t("rating_possible_toxicity") + " > " + row.risk_limits.map(displayNumber).join(", ") + " " + row.unit));
     }
     root.append(node("h3", t("labSummary")));
@@ -181,7 +185,7 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
     else {
       const statuses = [...new Set(lab.rows.map(row => row.status))];
       for (const status of statuses) root.append(node("p", t("rating_" + status) + ": " + lab.rows.filter(row => row.status === status).map(row => soilRows.get(row.key)?.spec.name_en || row.key).join(", ")));
-      if (report.derived_metrics.texture_usda) root.append(node("p", t("texture") + ": " + t(report.derived_metrics.texture_usda)));
+      if (lab.texture_code) root.append(node("p", t("texture") + ": " + t(lab.texture_code)));
     }
     root.append(node("h3", t("recommendations")));
     if (fa) for (const item of lab.recommendations_fa) root.append(node("p", item));
@@ -192,7 +196,7 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
       if (Number.isFinite(limit) && ec && ec.value > limit) root.append(node("p", t("cropSalinity") + " " + displayNumber(limit) + " dS/m"));
       const recommendations = new Set(lab.rows.filter(row => !["adequate", "measured", "unknown", "non_saline", "slightly_alkaline", "lime_low"].includes(row.status)).map(row => soilAdvice(row, i18n.getLocale())));
       for (const item of recommendations) root.append(node("p", item));
-      if (["sand", "loamy_sand", "sandy_loam"].includes(metrics.texture_usda)) root.append(node("p", t("coarseAdvice")));
+      if (["sand", "loamy_sand", "sandy_loam"].includes(lab.texture_code)) root.append(node("p", t("coarseAdvice")));
     }
     farmerReport.ready();
     q("soilReportPdf").disabled = false;

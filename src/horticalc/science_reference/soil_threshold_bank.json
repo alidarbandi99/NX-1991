@@ -2127,6 +2127,28 @@
       "possible_toxicity_threshold": 6
     },
     {
+      "id": "royan_lab_EC",
+      "key": "EC",
+      "method": "saturated_paste_extract_25c",
+      "unit": "dS/m",
+      "bands": [
+        {
+          "max": 3,
+          "status": "non_saline",
+          "inclusive": false
+        },
+        {
+          "max": null,
+          "status": "saline",
+          "inclusive": false
+        }
+      ],
+      "source": "iran_lab_examples",
+      "scope": "royan_report",
+      "toxicity_threshold": null,
+      "interpretation_kind": "laboratory_rating"
+    },
+    {
       "id": "iran_lab_EC",
       "key": "EC",
       "method": "saturated_paste_extract_25c",

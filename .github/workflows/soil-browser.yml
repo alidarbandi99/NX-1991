@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'frontend/app/soil_*.js'
+      - 'src/horticalc/science_reference/soil_threshold*'
+      - 'tests/test_royan_report_convention.py'
       - 'frontend/app/science_modules.js'
       - 'frontend/index.html'
       - 'frontend/styles/soil-mobile.css'
@@ -31,6 +33,10 @@ jobs:
           python -m pip install -c constraints-release.txt PyYAML fastapi pydantic uvicorn numpy scipy cryptography pyserial pytest httpx
           npm ci --ignore-scripts --no-audit --no-fund
           npx playwright install --with-deps chromium
+      - name: Royan numerical regression through real API
+        env:
+          PYTHONPATH: src:.
+        run: python -m pytest -q -s tests/test_royan_report_convention.py
       - name: Run actual soil UI and API with screenshots
         env:
           PYTHONPATH: src:.
