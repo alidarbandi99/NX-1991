@@ -25,16 +25,18 @@ async function calculationReady(page) {
 
 async function assertSolverSelection(page) {
   await page.locator('[data-shell-view="solver"]').click();
-  assert.deepEqual(await page.locator("#solverAllowedFertilizers input:checked")
-    .evaluateAll((inputs) => inputs.map((input) => input.value)), [selectedFertilizer]);
-  const selected = page.locator(`#solverAllowedFertilizers input[value="${selectedFertilizer}"]`);
-  await selected.uncheck();
+  assert.deepEqual(await page.locator("#solverAllowedFertilizers [aria-selected=true]")
+    .evaluateAll((inputs) => inputs.map((input) => input.dataset.fertilizerName)), [selectedFertilizer]);
+  const selected = page.locator(`#solverAllowedFertilizers [data-fertilizer-name="${selectedFertilizer}"]`);
+  assert.equal(await selected.getAttribute("aria-selected"), "true");
+  await selected.click();
+  assert.equal(await selected.getAttribute("aria-selected"), "false");
   assert.deepEqual(await page.evaluate((key) => JSON.parse(globalThis.localStorage.getItem(key)), allowedStorageKey), []);
-  await selected.check();
+  await selected.click();
   await page.reload();
   await waitForScientificWorkspace(page);
   await page.locator('[data-shell-view="solver"]').click();
-  assert.equal(await selected.isChecked(), true);
+  assert.equal(await selected.getAttribute("aria-selected"), "true");
 }
 
 async function assertCatalogPruning(page) {
@@ -54,7 +56,7 @@ async function assertCatalogPruning(page) {
     '#fertilizerEditorTable input[data-field="name"]',
   )).some((input) => input.value === "Yara Tera CALCINIT"));
   await page.locator('[data-shell-view="solver"]').click();
-  await page.locator(`#solverAllowedFertilizers input[value="${selectedFertilizer}"]`).check();
+  await page.locator(`#solverAllowedFertilizers [data-fertilizer-name="${selectedFertilizer}"]`).click();
 }
 
 async function assertTraceScaling(page) {
@@ -290,22 +292,22 @@ async function assertSolverNutrientLimits(page) {
   await page.locator("#solverNutrientLimits summary").click();
   const maximum = page.locator('[data-nutrient-limit-element="B"][data-nutrient-limit-side="maximum"]');
   await maximum.fill("۰");
-  await page.locator("#solverInventory summary").click();
+  await page.locator("#solverInventory").waitFor();
   await page.locator("#solverInventoryEnabled").check();
   for (const [id, value] of [["Solid", "۱"], ["Liquid", "۰"], ["Volume", "۰"], ["Water", "۰٫١"]]) {
     await page.locator(`#solverInventory${id}`).fill(value);
   }
-  await page.locator("#solverEconomics summary").click();
+  await page.locator("#solverEconomics").waitFor();
   await page.locator("#solverEconomicsEnabled").check();
-  const allowed = await page.locator("#solverAllowedFertilizers input:checked").evaluateAll((fields) =>
-    fields.map((field) => field.value));
+  const allowed = await page.locator("#solverAllowedFertilizers [aria-selected=true]").evaluateAll((fields) =>
+    fields.map((field) => field.dataset.fertilizerName));
   assert.ok(allowed.length > 0);
   for (const name of allowed) {
     await page.locator(`[data-price-for=${JSON.stringify(name)}]`).fill("۵۰");
     await page.locator(`[data-stock-for=${JSON.stringify(name)}]`).fill("۰٫۰۰۱");
   }
   const chemistry = page.locator("#solverSolutionChemistry");
-  await chemistry.locator("summary").click();
+  await chemistry.waitFor();
   await chemistry.locator("[data-chemistry-enabled]").check();
   for (const [key, value] of [
     ["temperature_c", "۲۵"], ["solvent_kg_per_l", "۱"], ["inorganic_carbon_mmol_per_l", "۰"],
