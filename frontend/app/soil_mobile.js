@@ -164,8 +164,9 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
     input.scrollIntoView({ block: "center", behavior: "instant" });
   });
  });
+ function reportTexture(report){return report?.derived_metrics?.texture_usda||report?.laboratory_report?.texture_code;}
  function updateRings(report,find){
-  let offset=0;["sand","silt","clay"].forEach((k,i)=>{const ring=ui.querySelector('[data-sl-ring="'+i+'"]');const v=(report?.derived_metrics?.texture_usda||report?.laboratory_report?.texture_code)&&Number.isFinite(find(k)?.value)?find(k).value:0;ring.setAttribute("stroke-dasharray",v+" 100");ring.setAttribute("stroke-dashoffset",-offset);offset+=v});
+  let offset=0;["sand","silt","clay"].forEach((k,i)=>{const ring=ui.querySelector('[data-sl-ring="'+i+'"]');const v=reportTexture(report)&&Number.isFinite(find(k)?.value)?find(k).value:0;ring.setAttribute("stroke-dasharray",v+" 100");ring.setAttribute("stroke-dashoffset",-offset);offset+=v});
  }
  function updateDetails(report,schema,samples){
   const words=soilDetailWords(i18n.getLocale());
@@ -204,7 +205,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
   arc.setAttribute("stroke-dasharray",score+" 100");
   arc.setAttribute("visibility",score>0?"visible":"hidden");
   ui.querySelector("[data-sl-fertility]").textContent=Number.isFinite(f?.score_percent)?format(Math.round(f.score_percent*10)/10)+"%":text(21);
-  const textureCode=report?.derived_metrics?.texture_usda||report?.laboratory_report?.texture_code;
+  const textureCode=reportTexture(report);
   ui.querySelector("[data-sl-class]").textContent=textureCode?local(textureCode):text(22);
   updateRings(report,find);
   for(const k of ["EC","pH","OM"]){const r=find(k);ui.querySelector('[data-sl-status="'+k+'"]').textContent=r?local("rating_"+r.status):text(23)}
