@@ -88,7 +88,7 @@ async function openFromHome(page, width) {
     await page.locator("#tissueNutritionEnabled").check();
     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
     await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
-    await page.locator('#nutritionOverview [data-nutrition-action="targets"]').first().click();
+    await page.locator('#nutritionOverview [data-nutrition-action="advanced"]').first().click();
     await page.locator("#solverTissueContext").waitFor({state:"attached"});
     assert.match(await page.locator("#solverTissueContextRows").innerText(), /pepper_veg/);
     await page.keyboard.press("Escape");

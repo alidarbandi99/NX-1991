@@ -103,13 +103,15 @@ async function assertApprovedHomeActions(page) {
   assert.equal(await nutrition.locator('[data-nutrition-action="cultivation"], [data-nutrition-action="substrates"], [data-nutrition-action="crop"], [data-nutrition-action="stage"]').count(), 4);
   assert.equal(await page.locator("#mobileAppNavigation [data-dashboard-route='modules']").getAttribute("aria-current"), "page");
   const detail = page.locator("#nutritionDetailPanel");
-  for (const [action, control] of [["water","#waterValuesTable"],["ro","#osmosisPercent"],["formula",".nutrition-formula-list button:first-child"],["fertilizer","#solverAllowedFertilizers"],["targets","#solverTargetsTable"],["volume","#configLiters"],["method","#stockDeliveryMode"],["report","#nutritionDetailBody"],["checks","#nutritionDetailBody"]]) {
+  for (const [action, control] of [["water","#waterValuesTable"],["ro","#osmosisPercent"],["formula",".nutrition-formula-list button:first-child"],["fertilizer","#solverAllowedFertilizers"],["targets","#solverTargetsTable"],["volume","#configLiters"],["method","[data-choice-value]"],["report","#nutritionDetailBody"]]) {
     await nutrition.locator('[data-nutrition-action="' + action + '"]').first().click();
     await detail.locator(control).first().waitFor();
-    await detail.locator("#nutritionReturn").click();
+    await page.goBack();
     await detail.waitFor({ state: "hidden" });
     await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
   }
+  await nutrition.locator('[data-nutrition-action="checks"]').click();
+  assert.equal(await detail.isVisible(), false);
   await modulesTab.click();
   await modules.locator(".mobile-module-quick [data-dashboard-route='compare']").click();
 }

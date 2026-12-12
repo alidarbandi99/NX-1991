@@ -120,16 +120,16 @@ async function assertClimateMeasurementCards(page) {
 async function assertNutritionDetailControls(page) {
   const panel = page.locator("#nutritionDetailPanel");
   const routes = [
-    ["water", "#waterProfileSelect"], ["ro", "#osmosisPercent"],
+    ["water", "#waterValuesTable"], ["ro", "#osmosisPercent"],
     ["formula", ".nutrition-formula-list"], ["fertilizer", "#solverAllowedFertilizers"],
     ["targets", "#solverTargetsTable"], ["volume", "#configLiters"],
     ["acid", 'select[data-acid-bank="irrigation"]'], ["temperature", ".stock-form-section"],
-    ["method", ".nutrition-delivery-choice"], ["checks", "button"],
+    ["method", "[data-choice-value]"], ["output", "button"],
     ["history", "#solverHistoryCard"],
   ];
-  await page.locator('#nutritionOverview [data-nutrition-action="water"]').click();
   for (const [key, selector] of routes) {
-    await page.locator("#nutritionStepMenu").selectOption(key);
+    await page.locator('#nutritionOverview [data-nutrition-action="' + key + '"]').first().click();
+    await panel.waitFor({state:"visible"});
     assert.equal(await panel.getAttribute("data-navigation-key"), key);
     assert.equal(await panel.locator("#nutritionDetailBody " + selector).first().isVisible(), true);
     assert.equal(await page.locator("dialog[open]").count(), 0);
@@ -138,12 +138,14 @@ async function assertNutritionDetailControls(page) {
       const values = await bank.locator("option").evaluateAll(options => options.map(option => option.value));
       assert.deepEqual(values, ["", "HNO3", "H2SO4", "H3PO4", "C6H8O7", "urea_sulfuric"]);
     }
+    await page.goBack();
+    await panel.waitFor({state:"hidden"});
   }
-  await page.locator("#nutritionReturn").click();
   for (const key of ["N_total", "P", "K", "Ca", "Mg", "S", "Fe", "Mn", "Zn", "Cu", "B", "Mo"]) {
     await page.locator('#nutritionOverview [data-target-element="' + key + '"]').click();
     assert.equal(await panel.locator('input[data-target-key="' + key + '"]').isVisible(), true);
-    await page.locator("#nutritionReturn").click();
+    await page.goBack();
+    await panel.waitFor({state:"hidden"});
   }
 }
 
@@ -155,12 +157,15 @@ async function assertNutritionAndSoilRoutes(page, locale) {
   const history = page.locator('#nutritionDetailPanel[data-navigation-key="history"]');
   await history.waitFor({ state: "visible" });
   assert.equal(await history.locator("#solverHistoryCard").isVisible(), true);
-  for (const key of ["cultivation", "substrates", "crop", "stage"]) {
-    await page.locator("#nutritionStepMenu").selectOption(key);
-    assert.equal(await page.locator("#nutritionDetailBody #cropFilter-" + key).isVisible(), true);
-  }
-  await page.locator("#nutritionReturn").click();
+  await page.goBack();
   await page.locator("#nutritionDetailPanel").waitFor({ state: "hidden" });
+  for (const key of ["cultivation", "substrates", "crop", "stage"]) {
+    await page.locator('#nutritionOverview [data-nutrition-action="' + key + '"]').click();
+    await page.locator("#nutritionDetailBody [data-choice-value]").first().waitFor();
+    assert.equal(await page.locator("#nutritionDetailPanel").getAttribute("data-navigation-key"),key);
+    await page.goBack();
+    await page.locator("#nutritionDetailPanel").waitFor({state:"hidden"});
+  }
   if (locale === "fa") await assertNutritionDetailControls(page);
   await measuredRoute(page, nav.locator('[data-dashboard-route="modules"]'), "modules", "#mobileModules", locale + ":soil:modules");
   await measuredRoute(page, page.locator('#mobileModules [data-dashboard-route="soil"]'), "soil", "#soilTestDialog", locale + ":soil:overview");
