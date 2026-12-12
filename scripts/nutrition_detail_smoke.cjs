@@ -10,7 +10,7 @@ const routes = [
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],["volume","#configLiters"],
   ["acid",'select[data-acid-bank="irrigation"]'],["prepAcid",'select[data-acid-bank="preparation"]'],["temperature",".stock-form-section"],["temperatureEvidence","#stockChemistryEnabled"],
-  ["method","[data-choice-value]"],["tankSettings","#stockDetails"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
+  ["method","[data-choice-value]"],["tankSettings","#stockFinalFlow"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],
   ["waterBank",".nutrition-formula-list button"],["waterSettings","#waterProfileName"],
