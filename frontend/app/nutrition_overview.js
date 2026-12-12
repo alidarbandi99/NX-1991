@@ -55,7 +55,7 @@ const panelWords = {
   zh: ["手动营养", "实验室关联", "肥料选择方式", "交付方式", "价格和库存", "水样库", "手动选择", "自动推荐", "已关联", "等待分析", "关闭", "应用"],
 };
 
-export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, units, notifications, onLabIndustrialReview }) {
+export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, units, notifications, history, onLabIndustrialReview }) {
   const root = q("nutritionOverview");
   const sectionRoot = q("nutritionSections");
   const panel = q("nutritionDetailPanel");
@@ -138,7 +138,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
 
   const laboratoryLinks = [
     { control: "soilNutritionEnabled", context: "solverSoilContext", translation: "tissue.soilLink", short: "contextTools.soil", view: "soil", tab: "analysis" },
-    { control: "tissueNutritionEnabled", context: "solverTissueContext", translation: "tissue.linkEnabled", short: "contextTools.tissue", view: "tissue", tab: "diagnosis" },
+    { control: "tissueNutritionEnabled", context: "solverTissueContext", translation: "tissue.linkEnabled", short: "contextTools.tissue", view: "tissue", tab: "analysis" },
   ];
   function labStatus(link) {
     if (!q(link.control).checked) return t("off");
@@ -494,6 +494,9 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       const wasOpen = card.open;
       transfer(card);
       card.open = true;
+      const historyDetail = node("div", "nutrition-history-detail");
+      body.append(historyDetail);
+      cleanup.push(history.mountInlineDetail(historyDetail));
       cleanup.push(() => { card.open = wasOpen; });
     } else if (key === "report") {
       if (!solver.lastResult) {

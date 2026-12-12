@@ -65,7 +65,7 @@ def test_frontend_workflows_execute_without_browser_errors(
     url = f"http://127.0.0.1:{port}"
     server_environment = {
         **os.environ,
-        "HORTICALC_TEST_DISABLE_SOLVER_HISTORY": "1",
+        "HORTICALC_TEST_DISABLE_SOLVER_HISTORY": "0" if smoke_script == "nutrition_detail_smoke.cjs" else "1",
         "HORTICALC_SESSION_TOKEN": SESSION_TOKEN,
     }
     server_log_path = isolated_app_root.parent / f"{smoke_script}.server.log"

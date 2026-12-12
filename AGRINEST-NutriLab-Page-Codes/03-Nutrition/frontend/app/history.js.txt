@@ -43,6 +43,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
   const count = qs("#solverHistoryCount");
   const dialog = qs("#solverHistoryDialog");
   const dialogMeta = qs("#solverHistoryDialogMeta");
+  const dismiss = qs('form[method="dialog"]', dialog);
   const dialogOutput = qs("#solverHistoryDialogOutput");
   const dialogStatus = qs("#solverHistoryDialogStatus");
   const copyButton = qs("#copySolverHistoryEntry");
@@ -59,6 +60,9 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
   let activeDialogDetail = null;
   let preview = null;
   let mounted = false;
+  let inlineHost = null;
+  let inlineEntryId = "";
+  const detailIsOpen = () => inlineHost ? !inlineHost.hidden : dialog.hasAttribute("open");
 
   function detailText(detail) {
     const setup = detail?.setup || {};
@@ -106,6 +110,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
   }
 
   async function showPreview(button, entryId) {
+    if (inlineHost) return;
     if (!window.matchMedia("(hover: hover)").matches) return;
     activePreviewId = entryId;
     preview.textContent = t("status.loadingData");
@@ -139,6 +144,37 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
     return "";
   }
 
+  function resetDetail() {
+    dialogRequests.invalidate();
+    activeDialogDetail = null;
+    copyButton.disabled = true;
+    restoreButton.disabled = true;
+    dialogStatus.textContent = "";
+  }
+
+  function closeInlineDetail() {
+    inlineHost.hidden = true;
+    card.hidden = false;
+    resetDetail();
+    Array.from(list.querySelectorAll("[data-history-id]"))
+      .find(button => button.dataset.historyId === inlineEntryId)?.focus();
+    inlineEntryId = "";
+  }
+
+  function mountInlineDetail(host) {
+    if (activePreviewId) hidePreview(activePreviewId);
+    inlineHost = host;
+    host.hidden = true;
+    host.append(...dialog.children);
+    return () => {
+      resetDetail();
+      inlineEntryId = "";
+      card.hidden = false;
+      dialog.append(...host.children);
+      inlineHost = null;
+    };
+  }
+
   async function openDetail(entry) {
     dialog.dataset.navigationKey = String(entry.id);
     const version = dialogRequests.reserve();
@@ -151,11 +187,16 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
     dialogStatus.textContent = "";
     copyButton.disabled = true;
     restoreButton.disabled = true;
-    if (typeof dialog.showModal === "function") dialog.showModal();
+    if (inlineHost) {
+      inlineEntryId = String(entry.id);
+      card.hidden = true;
+      inlineHost.hidden = false;
+      dismiss.querySelector("button").focus();
+    } else if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
     try {
       const detail = await fetchDetail(entry.id);
-      if (!dialogRequests.isCurrent(version) || !dialog.hasAttribute("open")) return;
+      if (!dialogRequests.isCurrent(version) || !detailIsOpen()) return;
       activeDialogDetail = detail;
       dialogOutput.textContent = detailText(detail);
       renderVersionControls(detail);
@@ -164,7 +205,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
       restoreButton.disabled = Boolean(restoreProblem);
       dialogStatus.textContent = restoreProblem;
     } catch (error) {
-      if (!dialogRequests.isCurrent(version) || !dialog.hasAttribute("open")) return;
+      if (!dialogRequests.isCurrent(version) || !detailIsOpen()) return;
       dialogOutput.textContent = t("history.previewUnavailable");
       notifications.reportError(error, t("errors.loadSolverHistoryEntry"));
     }
@@ -294,7 +335,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
       versions.addEventListener("change", async () => {
         const version = comparisonRequests.reserve();
         const isCurrent = () => comparisonRequests.isCurrent(version)
-          && activeDialogDetail === detail && dialog.hasAttribute("open") && versions.isConnected;
+          && activeDialogDetail === detail && detailIsOpen() && versions.isConnected;
         const otherId = versions.value;
         dialogOutput.textContent = detailText(detail);
         if (!otherId) return;
@@ -313,6 +354,11 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
   }
 
   function bindDialog() {
+    dismiss.addEventListener("submit", event => {
+      if (!inlineHost) return;
+      event.preventDefault();
+      closeInlineDetail();
+    });
     copyButton.addEventListener("click", async () => {
       try {
         await notifications.copyText(dialogOutput.textContent);
@@ -324,10 +370,10 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
     });
     restoreButton.addEventListener("click", async () => {
       const selected = activeDialogDetail;
-      if (!selected || !dialog.hasAttribute("open") || restoreButton.disabled) return;
+      if (!selected || !detailIsOpen() || restoreButton.disabled) return;
       const version = dialogRequests.reserve();
       const isCurrent = () => dialogRequests.isCurrent(version)
-        && selected === activeDialogDetail && dialog.hasAttribute("open");
+        && selected === activeDialogDetail && detailIsOpen();
       restoreButton.disabled = true;
       try {
         const detail = selected.fingerprint
@@ -340,10 +386,11 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
           dialogStatus.textContent = restoreProblem;
           return;
         }
-        await onRestore(detail.setup || {});
+        await onRestore(detail.setup || {}, { inline: Boolean(inlineHost) });
         if (!isCurrent()) return;
         notifications.setSolverApplyStatus(t("history.restored"));
-        if (typeof dialog.close === "function") dialog.close();
+        if (inlineHost) closeInlineDetail();
+        else if (typeof dialog.close === "function") dialog.close();
         else dialog.removeAttribute("open");
       } catch (error) {
         if (!isCurrent()) return;
@@ -357,12 +404,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
       if (entry) void openDetail(entry);
     });
     dialog.addEventListener("close", () => {
-      if (dialog.hasAttribute("open")) return;
-      dialogRequests.invalidate();
-      activeDialogDetail = null;
-      copyButton.disabled = true;
-      restoreButton.disabled = true;
-      dialogStatus.textContent = "";
+      if (!detailIsOpen()) resetDetail();
     });
   }
 
@@ -384,5 +426,6 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
     refresh,
     refreshDisplay,
     refreshLocalized: refreshDisplay,
+    mountInlineDetail,
   };
 }

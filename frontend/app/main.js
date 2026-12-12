@@ -215,7 +215,7 @@ async function openSolverStocks() {
   } catch (error) { notifications.reportError(error, i18n.t("stock.failed")); }
 }
 
-async function restoreSolverHistorySetup(setup = {}) {
+async function restoreSolverHistorySetup(setup = {}, { inline = false } = {}) {
   const missing = solver.missingFertilizers([...new Set([
     ...(setup.fertilizers_allowed || []),
     ...Object.keys(setup.fixed_grams || {}),
@@ -251,7 +251,7 @@ async function restoreSolverHistorySetup(setup = {}) {
   solver.setPhAdjusters(setup.ph_adjuster_names || []);
   solver.setUreaAsNh4(setup.urea_as_nh4);
   stocks.load(setup.stock_settings || null);
-  shell.show("solver");
+  if (!inline) shell.show("solver");
 }
 
 history = createHistoryController({
@@ -668,7 +668,7 @@ async function init() {
   profiles.setFavorites(preferences);
   profiles.setProfiles({ recipeProfiles: resources.recipes, solutions: resources.solutions });
   profiles.mount();
-  nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, units, notifications, onLabIndustrialReview: openLabIndustrialReview });
+  nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, units, notifications, history, onLabIndustrialReview: openLabIndustrialReview });
   document.getElementById("appVersion").textContent=resources.appVersion ? "v"+resources.appVersion : "";
   mountSettingsOverview({ i18n, shell, api, settings });
   history.mount();
