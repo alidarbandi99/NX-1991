@@ -18,7 +18,7 @@ def test_plant_tissue_has_only_opt_in_read_only_context():
     assert (
         "mountPlantTissue({ api, i18n, onNutritionContext: solver.setTissueContext, "
         'onDiagnosis: dashboard.onTissue, onNavigate: detail => shell.show("tissue", '
-        "{ detail, scroll: false }) });"
+        '{ detail, scroll: false }), onBack: () => shell.back("tissue") });'
     ) in main
     for forbidden in ("applyNutrientSolution", "runSolve", "/solve", "/soil-test", "/climate/", "setTissueContext"):
         assert forbidden not in mobile
@@ -40,7 +40,9 @@ def test_soil_has_only_opt_in_read_only_context():
         "mountScienceModules({ api, i18n, onNutritionContext: solver.setSoilContext, "
         "onClimateReading: dashboard.onReading, onClimateProfiles: dashboard.onClimateProfiles, "
         'onSoilReport: dashboard.onSoil, onSoilNavigate: (detail, options) => shell.show("soil", '
-        "{ detail, ...options }) });"
+        '{ detail, ...options }), onSoilBack: () => shell.back("soil"), '
+        'onClimateNavigate: (detail, options) => shell.show("climate", '
+        '{ detail, ...options }), onClimateBack: () => shell.back("climate") });'
     ) in main
     assert "linkEnabled.checked = false" in ui
     assert 'id="soilNutritionEnabled" type="checkbox"' in html

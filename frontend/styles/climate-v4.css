@@ -783,7 +783,31 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
 }
 
 #climateV4[hidden], #climateDetailPanel[hidden], #climateDetailPanel [hidden] { display: none !important; }
-#climateV4 .cl-direct-tools { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: .5rem; margin-block: .6rem; }
-#climateV4 .cl-direct-tools button { min-height: 44px; border: 1px solid var(--cl-border); border-radius: .6rem; background: #fffefa; color: #15281e; }
-#climateChoiceBank .cl-bank-choice { display: block; inline-size: 100%; text-align: start; padding: .65rem; border: 0; border-block-end: 1px solid var(--app-border); border-radius: 0; background: transparent; color: var(--app-text); }
-#climateChoiceBank .cl-bank-choice[aria-pressed="true"] { color: #26765a; font-weight: 700; }
+#climateV4 .cl-direct-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr));
+  gap: .5rem;
+  margin-block: .6rem;
+}
+#climateV4 .cl-direct-tools button {
+  min-height: 44px;
+  border: 1px solid var(--cl-border);
+  border-radius: .6rem;
+  background: #fffefa;
+  color: #15281e;
+}
+#climateChoiceBank .cl-bank-choice {
+  display: block;
+  inline-size: 100%;
+  text-align: start;
+  padding: .65rem;
+  border: 0;
+  border-block-end: 1px solid var(--app-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--app-text);
+}
+#climateChoiceBank .cl-bank-choice[aria-pressed="true"] {
+  color: #26765a;
+  font-weight: 700;
+}
