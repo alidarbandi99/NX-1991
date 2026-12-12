@@ -45,14 +45,14 @@ const panelWords = {
   zh: ["手动营养", "实验室关联", "肥料选择方式", "交付方式", "价格和库存", "水样库", "手动选择", "自动推荐", "已关联", "等待分析", "关闭", "应用"],
 };
 
-const directNames = ["waterSettings","overrides","advanced","tankSettings","soilLink","tissueLink"];
+const directNames = ["waterSettings","overrides","advanced","tankSettings","soilLink","tissueLink","fertilizerTools"];
 const directWords = {
-  en: ["Water sample settings","Fixed fertilizer doses","Advanced solver settings","Tank and flow settings","Soil analysis link","Plant tissue link"],
-  fa: ["تنظیمات نمونه آب","مقادیر ثابت کود","تنظیمات تخصصی محاسبه","تنظیم حجم مخازن و دبی","اتصال آزمایش خاک","اتصال آزمایش بافت گیاه"],
-  de: ["Wasserprobeneinstellungen","Feste Düngermengen","Erweiterte Berechnung","Tank- und Durchflusseinstellungen","Bodenanalyse verknüpfen","Blattanalyse verknüpfen"],
-  es: ["Configuración de muestra de agua","Dosis fijas de fertilizante","Cálculo avanzado","Configuración de tanques y caudal","Vincular análisis de suelo","Vincular análisis foliar"],
-  nl: ["Watermonsterinstellingen","Vaste meststofdoseringen","Geavanceerde berekening","Tank- en debietinstellingen","Bodemanalyse koppelen","Bladanalyse koppelen"],
-  zh: ["水样设置","固定肥料剂量","高级求解设置","储罐与流量设置","关联土壤分析","关联植物组织分析"],
+  en: ["Water sample settings","Fixed fertilizer doses","Advanced solver settings","Tank and flow settings","Soil analysis link","Plant tissue link","Fertilizer selection tools"],
+  fa: ["تنظیمات نمونه آب","مقادیر ثابت کود","تنظیمات تخصصی محاسبه","تنظیم حجم مخازن و دبی","اتصال آزمایش خاک","اتصال آزمایش بافت گیاه","ابزار انتخاب کود"],
+  de: ["Wasserprobeneinstellungen","Feste Düngermengen","Erweiterte Berechnung","Tank- und Durchflusseinstellungen","Bodenanalyse verknüpfen","Blattanalyse verknüpfen","Düngerauswahlwerkzeuge"],
+  es: ["Configuración de muestra de agua","Dosis fijas de fertilizante","Cálculo avanzado","Configuración de tanques y caudal","Vincular análisis de suelo","Vincular análisis foliar","Herramientas de selección"],
+  nl: ["Watermonsterinstellingen","Vaste meststofdoseringen","Geavanceerde berekening","Tank- en debietinstellingen","Bodemanalyse koppelen","Bladanalyse koppelen","Meststofselectiehulpmiddelen"],
+  zh: ["水样设置","固定肥料剂量","高级求解设置","储罐与流量设置","关联土壤分析","关联植物组织分析","肥料选择工具"],
 };
 
 export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, units, notifications, history, onLabIndustrialReview }) {
@@ -63,7 +63,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   const workbench = q("nutritionWorkbench");
   const toolbar = root.querySelector(".nutrition-toolbar");
   const t = key => (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
-    || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || (directWords[i18n.getLocale()] || directWords.en)[directNames.indexOf(key)] || key;
+    || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || (directWords[i18n.getLocale()] || directWords.en)[directNames.indexOf(key)] || ({ roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits" }[key] ? i18n.t(({ roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits" })[key]) : key);
   const ex = i => (extraWords[i18n.getLocale()] || extraWords.en)[i];
   let moved = [];
   let cleanup = [];
@@ -161,6 +161,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const waterName = water.selectedProfile ? waterSelect.selectedOptions[0]?.textContent : "";
     tile(first,"water","blue","home-drop",waterName || t("waterHint"));
     tile(first,"ro","aqua","home-drop",water.osmosisPercent == null ? "—" : String(water.osmosisPercent) + "% RO");
+    tile(first,"roAnalysis","blue","home-drop",q("useMeasuredRo").checked ? t("linked") : t("off"));
     tile(first,"waterBank","blue","home-drop",waterName || "—");
     tile(first,"waterSettings","blue","cl-sliders","—");
     tile(first,"soilLink","purple","home-compare",labStatus(laboratoryLinks[0]));
@@ -171,6 +172,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || matching + " " + t("matching"));
     tile(formula,"fertilizer","gold","home-flask",solver.allowedFertilizers.length + " / " + solver.fertilizerCount + " " + t("fertilizers"));
     tile(formula, "mode", "aqua", "cl-sliders", t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice"));
+    tile(formula, "fertilizerTools", "green", "cl-sliders", "—");
     tile(formula, "economics", "gold", "home-flask", "—");
     tile(formula, "overrides", "purple", "cl-sliders", "—");
     renderSolution();
@@ -200,6 +202,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     more.id = "nutritionIndependentChecks";
 
     tile(more, "advanced", "aqua", "cl-sliders", "—");
+    tile(more, "nutrientLimits", "purple", "cl-sliders", "—");
+    tile(more, "waterBreakdown", "blue", "home-drop", "—");
     tile(more, "inventory", "gold", "home-flask", "—");
     tile(more, "chemistry", "purple", "home-flask", "—");
     tile(more, "comparison", "blue", "home-compare", "—");
@@ -229,7 +233,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   }
   function open(key, notice = "") {
     pendingNotice = notice;
-    shell.show("nutrition", { detail: key, scroll: false, replace: !panel.hidden });
+    shell.show("nutrition", { detail: key, scroll: true, replace: !panel.hidden });
   }
   function leaveDetail() {
     reportRevision++;
@@ -350,6 +354,24 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
 
   const additionalPanels = {
     waterBank: renderWaterBank,
+    roAnalysis() {
+      transfer(q("useMeasuredRo").closest("label"));
+      transfer(q("roAnalysisPanel"));
+      addPanelButton(t("apply"), closePanel, true);
+    },
+    waterBreakdown() {
+      const breakdown = q("waterSourceBreakdown");
+      if (breakdown.hidden) body.append(node("p", "hint", t("notConfigured")));
+      else for (const element of Array.from(breakdown.children).filter(el => el.tagName !== "SUMMARY")) transfer(element);
+    },
+    fertilizerTools() {
+      for (const id of ["solverRecommend", "solverRecommendationStatus", "solverAllowedFromRecipe", "solverAllowedAll", "solverAllowedClear"]) transfer(q(id));
+      addPanelButton(t("apply"), closePanel, true);
+    },
+    nutrientLimits() {
+      transfer(q("solverNutrientLimitsTable"));
+      addPanelButton(t("apply"), closePanel, true);
+    },
     soilLink() { renderLabLink(laboratoryLinks[0]); },
     tissueLink() { renderLabLink(laboratoryLinks[1]); },
     waterSettings() {
@@ -425,9 +447,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     } else if (key === "ro") {
       transfer(q("osmosisPercent").parentElement);
-      transfer(q("useMeasuredRo").closest("label"));
-      transfer(q("roAnalysisPanel"));
-      transfer(q("waterSourceBreakdown"));
       addPanelButton(t("apply"), closePanel, true);
     } else if (key === "formula") {
       const select = q("profileSelect");
@@ -479,7 +498,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       cleanup.push(() => list.removeEventListener("fertilizer-selection", closePanel));
     }
     else if (key === "targets") {
-      transfer(q("solverTargetsTable").closest(".solver-panel"));
+      transfer(q("solverTargetScaleDown").closest(".actions"));
+      transfer(q("solverTargetsTable").closest(".solver-target-wrap"));
       addPanelButton(t("apply"), closePanel, true);
     }
     else if(key==="volume"){
@@ -601,7 +621,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         if (panel.dataset.navigationKey !== "targets" || panel.hidden) return;
         const field = body.querySelector('input[data-target-key="' + elementKey + '"]');
         field?.focus();
-        if (field) panel.scrollTop += field.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight / 2;
+        field?.scrollIntoView({ block: "center", behavior: "instant" });
       });
     }
   });
