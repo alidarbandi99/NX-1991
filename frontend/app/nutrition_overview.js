@@ -11,7 +11,7 @@ const words = {
 const names = ["title","subtitle","workspace","uncalculated","calculated","waterGroup","water","waterHint","ro","notConfigured","cropGroup","cultivation","substrates","crop","stage","formulaGroup","formula","matching","fertilizer","fertilizers","solutionGroup","volume","acid","temperature","method","methods","targets","edit","calculate","report","checks","history","noResult","prepChecks","inventory","chemistry","comparison","prepPlan","copy","close","calculating"];
 const elements = ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"];
 const cropKeys = ["cultivation","substrates","crop","stage"];
-const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", temperatureEvidence: "stock.chemistryEnabled" };
+const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", temperatureEvidence: "stock.chemistryEnabled", newFormula: "common.profileNameSave", newFertilizer: "editor.labelTitle" };
 const q = id => document.getElementById(id);
 const node = (tag, cls, value) => {
   const result = document.createElement(tag);
@@ -56,7 +56,7 @@ const directWords = {
   zh: ["水样设置","固定肥料剂量","高级求解设置","储罐与流量设置","关联土壤分析","关联植物组织分析","肥料选择工具"],
 };
 
-export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, units, notifications, history, onLabIndustrialReview }) {
+export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history, onLabIndustrialReview }) {
   const root = q("nutritionOverview");
   const sectionRoot = q("nutritionSections");
   const panel = q("nutritionDetailPanel");
@@ -357,6 +357,28 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
 
   const additionalPanels = {
     waterBank: renderWaterBank,
+    newFormula() {
+      const name = q("profileName");
+      transfer(name.closest(".water-control-group").querySelector("label[for=profileName]"));
+      transfer(name);
+      transfer(q("solverSetupOption"));
+      const save = addPanelButton(i18n.t("common.save"), async () => {
+        save.disabled = true;
+        try { if (await profiles.save()) closePanel(); }
+        finally { save.disabled = false; }
+      }, true);
+    },
+    newFertilizer() {
+      const form = q("fertLabelPanel");
+      for (const element of [...form.children]) {
+        if (element.tagName !== "SUMMARY" && element.id !== "fertLabelSave") transfer(element);
+      }
+      const save = addPanelButton(i18n.t("common.save"), async () => {
+        save.disabled = true;
+        try { if (await editor.saveLabelProduct()) closePanel(); }
+        finally { save.disabled = false; }
+      }, true);
+    },
     roAnalysis() {
       transfer(q("useMeasuredRo").closest("label"));
       transfer(q("roAnalysisPanel"));
@@ -445,6 +467,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     } else if (key === "formula") {
       const select = q("profileSelect");
+      const add = addPanelButton("+ " + t("newFormula"), () => open("newFormula"), true);
+      add.dataset.bankAdd = "formula";
       const search = node("input");
       search.type = "search";
       search.placeholder = i18n.t("editor.searchPlaceholder");
@@ -491,6 +515,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         search.value = "";
         search.dispatchEvent(new Event("input", { bubbles: true }));
       }
+      const add = addPanelButton("+ " + t("newFertilizer"), () => open("newFertilizer"), true);
+      add.dataset.bankAdd = "fertilizer";
       transfer(search);
       const list = q("solverAllowedFertilizers");
       transfer(list);
