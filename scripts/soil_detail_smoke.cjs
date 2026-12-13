@@ -154,6 +154,7 @@ async function sample(page,root){
   assert.match(await root.locator("#soilResult").innerText(),/QA-Soil-1/);
   assert.match(await root.locator(".soil-doc-meta").innerText(),/QA-Applicant/);
   assert.match(await root.locator(".soil-doc-meta").innerText(),/2026-10-11/);
+  assert.match(await root.locator(".soil-doc-meta").innerText(),/40 cm|۴۰ cm/);
   const phosphorus=root.locator('.soil-lab-report-table tr[data-element="P"]');
   assert.equal(await phosphorus.getAttribute("data-tone"),"low");
   assert.equal(await phosphorus.locator("td").count(),6);
@@ -165,6 +166,7 @@ async function sample(page,root){
   assert.equal(json.numeric_fertilizer_recommendation,null);
   assert.ok(json.derived_metrics.texture_usda);
   assert.equal(json.sample_metadata.applicant_name,"QA-Applicant");
+  assert.equal(Number(json.sample_metadata.root_depth_cm),40);
   assert.match(await download(page,root.locator("#soilReportPdf"),".pdf"),/^%PDF/);
   assert.match(await download(page,root.locator("#soilReportDownload"),".txt"),/QA-Soil-1/);
   await page.evaluate(()=>{globalThis.__soilPrint="";globalThis.print=()=>{globalThis.__soilPrint=document.querySelector("#sciencePrintableSheet")?.textContent||"";};});

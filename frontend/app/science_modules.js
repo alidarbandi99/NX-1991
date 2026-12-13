@@ -147,6 +147,8 @@ export function mountScienceModules({ api, i18n, onNutritionContext = () => {}, 
       [t("soilSamplingDate"), meta.sample_date],
       [t("soilAnalysisDate"), meta.analysis_date],
       [t("depth"), soilInput.sample_depth_cm?.map(displayNumber).join("–")],
+      ...(meta.root_depth_cm != null && meta.root_depth_cm !== "" && Number.isFinite(Number(meta.root_depth_cm))
+        ? [[t("soilRootDepth"), displayNumber(Number(meta.root_depth_cm)) + " cm"]] : []),
       [t("soilIssueDate"), new Intl.DateTimeFormat(i18n.getLocale()).format(reportDate)],
       [t("crop"), fa ? soilSchema.crops?.[soilInput.crop] || soilInput.crop : soilInput.crop],
     ];

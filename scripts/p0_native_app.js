@@ -146,10 +146,20 @@ async function exerciseMobileNavigation() {
   const cards = Array.from(q("#mobileModules").querySelectorAll(".dash-module-card"));
   check(cards.length === 8 && cards.every(card => card.getBoundingClientRect().height > 0), "Mobile module grid");
   check(cards.every(card => card.dataset.dashboardRoute && !card.querySelector("img")), "Module routes must not depend on decorative imagery");
-  function openModule(route) {
-    cards.find(card => card.dataset.dashboardRoute === route).click();
+  async function openModule(route, selector) {
+    const card = cards.find(card => card.dataset.dashboardRoute === route);
+    check(card && card.getClientRects().length > 0, "Native visible module card: " + route);
+    card.click();
+    await until(() => q(selector)?.getClientRects().length > 0, "Native module route: " + route);
   }
-  openModule("water-lab");
+  const enter = (selector, value) => {
+    const input = q(selector);
+    check(input?.getClientRects().length > 0 && !input.disabled, "Native editable field: " + selector);
+    input.value = String(value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  await openModule("water-lab", "#waterLabOverview");
   const water = q("#waterLab");
   check(water.getClientRects().length > 0 && !water.querySelector("img, svg image"), "Native Water Laboratory vector workspace");
   if (platform === "android" && window.matchMedia("(orientation: portrait)").matches) {
@@ -160,9 +170,37 @@ async function exerciseMobileNavigation() {
       "Native Android safe area does not match the navigation surface");
   }
   q("#waterLabSettingsOpen").click();
-  check(q('#waterLab [data-water-panel="settings"]').getClientRects().length > 0, "Native Water Laboratory settings route");
+  await until(() => q('#waterLab [data-water-panel="settings"]').getClientRects().length > 0, "Native Water Laboratory settings route");
+  q('#waterLab [data-water-panel="settings"] [data-water-back]').click();
+  await until(() => q("#waterLabOverview").getClientRects().length > 0, "Native Water Laboratory settings Back");
+  q("#waterLabNew").click();
+  await until(() => q("#waterLabMeasure-pH")?.getClientRects().length > 0 && !q("#waterLabInterpret").disabled, "Native water analysis schema and entry");
+  enter("#waterLabName", "CI native water");
+  enter("#waterLabMeasure-pH", "7.2");
+  enter("#waterLabMeasure-ECw", "1.1");
+  q("#waterLabInterpret").click();
+  await until(() => !q("#waterLabAnalysisReport").disabled && q('#waterLabResult tr[data-element="pH"]'), "Native water laboratory diagnosis");
+  q("#waterLabAnalysisReport").click();
+  await until(() => q("#waterLabResult").getClientRects().length > 0, "Native water laboratory report");
+  check(q('#waterLabResult tr[data-element="ECw"]') && q("#waterLabResult").textContent.includes("CI native water"), "Native water report preserves measured values and sample name");
   open("modules");
-  openModule("stocks");
+  await openModule("soil", "#soilTestDialog");
+  q('#soilTestDialog .sl-tabs [data-sl-go="analysis"]').click();
+  await until(() => q('#soilMeasurements input[aria-label="pH"]')?.getClientRects().length > 0 && !q("#soilCalculate").disabled, "Native soil analysis schema and entry");
+  if (!q("#soilAdvancedEntry").checked) q("#soilAdvancedEntry").click();
+  enter("#soilSampleName", "CI native soil");
+  enter("#soilDepthStart", "0");
+  enter("#soilDepthEnd", "30");
+  enter("#soilRootDepth", "20");
+  enter('#soilMeasurements input[aria-label="pH"]', "7.2");
+  enter('#soilMeasurements tr:has(input[aria-label="pH"]) select', "water_1_2_5");
+  q("#soilCalculate").click();
+  await until(() => !q("#soilReportDownload").disabled && q('#soilResult tr[data-element="pH"]'), "Native soil laboratory diagnosis");
+  q('#soilTestDialog [data-sl-report-action]').click();
+  await until(() => q("#soilResult").getClientRects().length > 0, "Native soil laboratory report");
+  check(q("#soilResult").textContent.includes("CI native soil") && q('#soilResult tr[data-element="pH"]'), "Native soil report preserves sample and measurement");
+  open("modules");
+  await openModule("stocks", "#stockSolutionPanel");
   await until(() => q("#stockSolutionPanel").getClientRects().length > 0, "Native Industrial Automation workspace");
   const industrialOverview = q("#industrialOverview");
   check(industrialOverview.getClientRects().length > 0, "Native Industrial Automation overview");
@@ -183,8 +221,16 @@ async function exerciseMobileNavigation() {
   q("#industrialOverviewBack").click();
   check(industrialOverview.getClientRects().length > 0, "Native return to Industrial Automation overview");
   open("modules");
-  openModule("settings");
-  check(q("#mobileSettings #languageSelect").getClientRects().length > 0, "Native Settings module route");
+  await openModule("settings", "#settingsOverview");
+  for (const name of ["Devices", "Connectivity", "System", "About", "General"]) {
+    q(`#settingsOverview [data-tab="${name}"]`).click();
+    check(q(`#settingsOverview [data-tab="${name}"]`).getAttribute("aria-selected") === "true"
+      && q("#settingsOverview #st-panel").getClientRects().length > 0, "Native settings tab: " + name);
+  }
+  q('#settingsOverview [data-open="language"]').click();
+  await until(() => q("#mobileSettings").dataset.preferenceDetail === "language" && q("#languageSelect").getClientRects().length > 0, "Native Settings language subpage");
+  q("#workspaceBack").click();
+  await until(() => q("#settingsOverview").getClientRects().length > 0, "Native Settings Back to overview");
   open("map");
   const atlas = q("#atlasMapImage");
   const picker = q("#atlasRecords");
@@ -240,12 +286,18 @@ async function exerciseMobileNavigation() {
   check(new Set(locales).size === 6, "Unexpected original native locale");
   for (const locale of locales) {
     open("profile");
+    q('#settingsOverview [data-tab="General"]').click();
+    q('#settingsOverview [data-open="language"]').click();
+    await until(() => q("#mobileSettings").dataset.preferenceDetail === "language" && q("#languageSelect").getClientRects().length > 0, "Native language selection page");
     const language = q("#mobileSettings #languageSelect");
     language.value = locale;
     language.dispatchEvent(new Event("change", { bubbles: true }));
     await until(() => document.documentElement.lang === locale
-      && q("#mobileSettings").getClientRects().length === 0
-      && q("#mobileReports").getClientRects().length > 0, "Native language change and actual history return");
+      && q("#settingsOverview").getClientRects().length > 0
+      && q("#mobileSettings").dataset.preferenceDetail === "overview", "Native language change returns to Settings overview");
+    q("#workspaceBack").click();
+    await until(() => q("#mobileSettings").getClientRects().length === 0
+      && q("#mobileReports").getClientRects().length > 0, "Native Settings Back restores actual reports parent");
     tab("home").click();
     const order = [physicalOrder("#mobileAppNavigation .dash-tab"), physicalOrder("#homeDashboard .dash-dial-card")].join("|");
     if (referenceOrder === undefined) referenceOrder = order;
@@ -256,7 +308,7 @@ async function exerciseMobileNavigation() {
   }
   tab("home").click();
   check(home.getClientRects().length > 0, "Native home did not return");
-  return { tabs: Object.keys(views), atlas_image: true, atlas_empty_without_selection: true, atlas_fixture_only: true, language_auto_close: true, physical_order_preserved: true, locales };
+  return { tabs: Object.keys(views), atlas_image: true, atlas_empty_without_selection: true, atlas_fixture_only: true, language_auto_close: true, physical_order_preserved: true, water_laboratory_report: true, soil_laboratory_report: true, settings_subpages: true, locales };
 }
 
 // Android's host runner sends real KEYCODE_BACK events. No JS history.back() here.
@@ -348,7 +400,8 @@ async function main() {
   check(window.Capacitor.isNativePlatform(), "Not a native application");
   const health = await api.getJson("/health", "Local API health failed");
   check(health.status === "ok", "Local API health");
-  await until(() => document.querySelectorAll("#profileSelect option").length > 2, "Original UI boot");
+  await until(() => document.querySelectorAll("#profileSelect option").length > 2
+    && document.querySelector("#apiStatus")?.dataset.state === "ready", "Original UI and all scientific controllers ready");
   check(document.documentElement.dataset.uiPlatform === platform, "Native presentation platform mismatch");
   check(document.documentElement.dataset.uiLayout === "mobile", "Native app must retain mobile presentation");
   const { mode, previous } = await nativeRunContext();
