@@ -320,6 +320,7 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
     showBalance(root, "CND", data.cnd);
     reportLine(root, t("reportSources"), "h4");
     if (data.source) reportLine(root, data.source);
+    if (data.reference_id) reportLine(root, data.reference_id);
     if (selected) reportLine(root, t(selected.scope_key));
     reportLine(root, t("fieldCaution"));
     farmerReport.ready();

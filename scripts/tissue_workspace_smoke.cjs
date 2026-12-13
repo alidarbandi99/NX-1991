@@ -37,7 +37,7 @@ async function openFromHome(page, width) {
     const tab = key => page.locator('#plantTissueDialog [data-tm-tab="'+key+'"]');
     const action = key => page.locator('#plantTissueDialog .tm-dashboard [data-tm-action="'+key+'"]');
     assert.equal(await page.locator(".tm-bank-links").count(),0);
-    assert.equal(await page.locator("#plantTissueDialog").evaluate(el=>getComputedStyle(el).maxBlockSize),"none");
+    assert.equal(await page.locator("#plantTissueDialog").evaluate(el=>el.ownerDocument.defaultView.getComputedStyle(el).maxBlockSize),"none");
     await page.locator(".app-shell[data-workspace]").evaluate(el=>{el.scrollTop=el.scrollHeight;});
     const bottom=await page.locator(".tm-actions").boundingBox();
     const navBounds=await page.locator("#mobileAppNavigation").boundingBox();
@@ -84,7 +84,7 @@ async function openFromHome(page, width) {
     assert.match(await page.locator("#tissueSampleDetails").innerText(), /LAB-ACCEPT-01/);
     await page.locator('[data-tissue-element="N"]').click();
     assert.equal(await page.locator('[data-tissue-element="N"]').evaluate(el => el === document.activeElement), true);
-    assert.equal(await page.locator("#tissueTable tbody").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),2);
+    assert.equal(await page.locator("#tissueTable tbody").evaluate(el=>el.ownerDocument.defaultView.getComputedStyle(el).gridTemplateColumns.split(" ").length),2);
     await page.locator("#tissueSampleMatch").check();
     for (const [key, value] of [["N", "2"], ["P", "0.3"], ["K", "4"]]) await page.locator('[data-tissue-element="' + key + '"]').fill(value);
     await page.locator("#tissueCalculate").click();

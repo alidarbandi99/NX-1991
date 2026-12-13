@@ -27,7 +27,7 @@ async function assertWaterLabWorkspace(page) {
   await lab.locator("#waterLabNew").click();
   await lab.locator("#waterLabInterpret:not([disabled])").waitFor();
   assert.equal(await lab.locator(".wl-command-bar").count(),0);
-  assert.equal(await lab.locator(".wl-form-actions").evaluate(el=>getComputedStyle(el).position),"static");
+  assert.equal(await lab.locator(".wl-form-actions").evaluate(el=>el.ownerDocument.defaultView.getComputedStyle(el).position),"static");
   assert.equal(await lab.locator("#waterLabMeasurements input:visible").count(),10);
   const fields = await lab.locator("#waterLabMeasurements input").count();
   assert.equal(await lab.locator('label[for="waterLabMeasure-Ca"]').innerText(),"Ca");
