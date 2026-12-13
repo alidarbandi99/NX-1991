@@ -260,12 +260,37 @@ async function exerciseAndroidSystemBack(mode) {
   await emit("back-page-ready-" + mode, { platform, view: state().view });
   await until(() => state()?.view === "dashboard" && q("#homeDashboard").getClientRects().length > 0
     && q("#mobileModules").getClientRects().length === 0, "Android system Back to home");
-  q("#openClimate").click();
-  await until(() => state()?.dialog?.id === "climateDialog" && q("#climateDialog").open, "Android climate modal before system Back");
+  // Climate is a routed page, not a dialog. Use the actual module card and
+  // require native KEYCODE_BACK to return to the exact preceding workspace.
+  const visible = selector => [...document.querySelectorAll(selector)].find(el => el.getClientRects().length > 0);
+  const climateVisible = () => state()?.view === "climate" && !state()?.dialog
+    && Boolean(visible("#climateV4, #climateDetailPanel"));
+  const homeVisible = () => state()?.view === "dashboard" && Boolean(visible("#homeDashboard")) && !state()?.dialog;
+  const modulesVisible = () => state()?.view === "modules" && Boolean(visible("#mobileModules")) && !state()?.dialog;
+  q('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+  await until(modulesVisible, "Android modules before climate");
+  const previous = JSON.stringify(state());
+  const climate = visible('#mobileModules [data-dashboard-route="climate"]');
+  check(climate, "Visible climate module card");
+  climate.click();
+  await until(climateVisible, "Android climate workspace before system Back");
   document.activeElement?.blur();
+  await emit("back-climate-ready-" + mode, { platform, view: state().view, previous: "modules" });
+  await until(() => modulesVisible() && JSON.stringify(state()) === previous
+    && !visible("#climateV4, #climateDetailPanel"), "Android system Back restores preceding modules workspace");
+  await emit("back-climate-parent-ready-" + mode, { platform, view: state().view });
+  await until(() => homeVisible() && state()?.depth === 0, "Android system Back from modules to root");
+  // Retain genuine modal coverage with a visible Alerts control.
+  const openAlerts = async () => {
+    const alerts = visible('[data-dashboard-route="alerts"]');
+    check(alerts, "Visible Alerts control");
+    alerts.click();
+    await until(() => state()?.dialog?.id === "dashboardMenu" && q("#dashboardMenu").open, "Android Alerts modal ready");
+    document.activeElement?.blur();
+  };
+  await openAlerts();
   await emit("back-dialog-ready-" + mode, { platform, dialog: state().dialog.id });
-  await until(() => !state()?.dialog && state()?.view === "dashboard" && !q("#climateDialog").open
-    && q("#homeDashboard").getClientRects().length > 0, "Android system Back closes modal only");
+  await until(() => homeVisible() && !q("#dashboardMenu").open, "Android system Back closes modal only");
   check(state()?.depth === 0, "Android root history before root Back");
   let rootBackObserved = false;
   document.addEventListener("agrinest:native-back", event => {
@@ -292,13 +317,19 @@ async function exerciseAndroidSystemBack(mode) {
   await emit("back-edge-page-ready-" + mode, { platform, view: state().view });
   await until(() => state()?.view === "dashboard" && q("#homeDashboard").getClientRects().length > 0
     && q("#mobileModules").getClientRects().length === 0, "Android left-edge gesture to home");
-  q("#openClimate").click();
-  await until(() => state()?.dialog?.id === "climateDialog" && q("#climateDialog").open, "Android climate modal before edge Back");
+  const homeClimate = visible('#homeDashboard article[data-dashboard-route="climate"]');
+  check(homeClimate, "Visible climate dashboard card");
+  homeClimate.click();
+  await until(climateVisible, "Android climate workspace before edge Back");
   document.activeElement?.blur();
+  await emit("back-edge-climate-ready-" + mode, { platform, view: state().view });
+  await until(() => homeVisible() && state()?.depth === 0
+    && !visible("#climateV4, #climateDetailPanel"), "Android edge gesture returns from climate to dashboard");
+  await openAlerts();
   await emit("back-edge-dialog-ready-" + mode, { platform, dialog: state().dialog.id });
-  await until(() => !state()?.dialog && state()?.view === "dashboard" && state()?.depth === 0
-    && !q("#climateDialog").open && q("#homeDashboard").getClientRects().length > 0, "Android right-edge gesture closes modal only");
-  const evidence = { page_back: true, dialog_back: true, host_input_required: true, root_protected: true, left_edge_page: true, right_edge_dialog: true, predictive_cancelled: true };
+  await until(() => homeVisible() && state()?.depth === 0
+    && !q("#dashboardMenu").open, "Android right-edge gesture closes modal only");
+  const evidence = { page_back: true, climate_back: true, climate_parent_back: true, climate_edge_back: true, dialog_back: true, host_input_required: true, root_protected: true, left_edge_page: true, right_edge_dialog: true, predictive_cancelled: true };
   await emit("back-passed-" + mode, evidence);
   return evidence;
 }

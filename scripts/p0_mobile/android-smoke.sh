@@ -236,6 +236,12 @@ exercise_system_back() {
   wait_report "back-page-ready-$mode"
   echo "Sending Android system Back: page ($mode)"
   adb shell input keyevent KEYCODE_BACK
+  wait_report "back-climate-ready-$mode"
+  echo "Sending Android system Back: climate to modules ($mode)"
+  adb shell input keyevent KEYCODE_BACK
+  wait_report "back-climate-parent-ready-$mode"
+  echo "Sending Android system Back: modules to dashboard ($mode)"
+  adb shell input keyevent KEYCODE_BACK
   wait_report "back-dialog-ready-$mode"
   echo "Sending Android system Back: modal ($mode)"
   adb shell input keyevent KEYCODE_BACK
@@ -267,10 +273,18 @@ exercise_system_back() {
   adb shell dumpsys activity service com.android.systemui/.SystemUIService > "$out/edge-page-systemui-$mode.txt"
   adb exec-out screencap -p > "$out/edge-page-$mode.png"
   adb shell input touchscreen swipe 1 "$((screen_height / 2))" "$((screen_width * 2 / 3))" "$((screen_height / 2))" 250
-  if ! wait_report "back-edge-dialog-ready-$mode"; then
+  if ! wait_report "back-edge-climate-ready-$mode"; then
     adb shell dumpsys activity service com.android.systemui/.SystemUIService > "$out/edge-page-failed-systemui-$mode.txt" || true
     adb shell dumpsys window > "$out/edge-page-failed-window-$mode.txt" || true
     adb exec-out screencap -p > "$out/edge-page-failed-$mode.png" || true
+    return 1
+  fi
+  echo "Sending Android right-edge gesture: climate ($mode)"
+  adb exec-out screencap -p > "$out/edge-climate-$mode.png"
+  adb shell input touchscreen swipe "$((screen_width - 2))" "$((screen_height / 2))" "$((screen_width / 3))" "$((screen_height / 2))" 250
+  if ! wait_report "back-edge-dialog-ready-$mode"; then
+    adb shell dumpsys window > "$out/edge-climate-failed-window-$mode.txt" || true
+    adb exec-out screencap -p > "$out/edge-climate-failed-$mode.png" || true
     return 1
   fi
   echo "Sending Android right-edge gesture: modal ($mode)"
@@ -284,8 +298,8 @@ exercise_system_back() {
   fi
   # Evidence from native callbacks, not a JS-simulated progress event.
   timeout 15 adb logcat -d -s AgrinestNavigation:D > "$out/predictive-$mode.txt"
-  local required=2
-  if [[ "$mode" == relaunch ]]; then required=4; fi
+  local required=3
+  if [[ "$mode" == relaunch ]]; then required=6; fi
   local progress
   progress="$(grep -c 'Predictive back progressed' "$out/predictive-$mode.txt" || true)"
   local cancellations
@@ -365,7 +379,7 @@ b = json.loads((root / "relaunch.json").read_text())
 assert a["platform"] == b["platform"] == "android"
 assert a["ui"] and b["ui"] and b["parity"] and b["reopened"]
 for report in (a, b):
-    assert report["systemBack"] == {"page_back": True, "dialog_back": True, "host_input_required": True, "root_protected": True, "left_edge_page": True, "right_edge_dialog": True, "predictive_cancelled": True}
+    assert report["systemBack"] == {"page_back": True, "climate_back": True, "climate_parent_back": True, "climate_edge_back": True, "dialog_back": True, "host_input_required": True, "root_protected": True, "left_edge_page": True, "right_edge_dialog": True, "predictive_cancelled": True}
     assert set(report["mobileNavigation"]["locales"]) == {"fa", "en", "de", "es", "nl", "zh"}
     assert report["uiResult"]["navigation"] == {"back": True, "forward": True, "modal": True, "shared_back": True}
 print("P0_ANDROID_SYSTEM_BACK_PASS")
