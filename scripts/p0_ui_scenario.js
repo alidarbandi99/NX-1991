@@ -91,12 +91,27 @@ export async function exerciseOriginalUI(fixture, label, stockFertilizers = null
   window.history.forward();
   await until(() => shellState()?.view === "soil" && !q("#soilTestDialog").classList.contains("is-hidden"), "Native webview Forward");
   q("#openClimate").click();
-  await until(() => shellState()?.dialog?.id === "climateDialog", "Modal history");
+  await until(() => shellState()?.view === "climate" && !shellState()?.dialog, "Climate workspace history");
+  check(!q("#climateDetailPanel").hidden || !q("#climateV4").hidden, "Climate workspace visible");
   window.history.back();
-  await until(() => !q("#climateDialog").open && shellState()?.view === "soil", "Native webview modal Back");
+  await until(() => shellState()?.view === "soil" && !q("#soilTestDialog").classList.contains("is-hidden"), "Native webview climate Back");
   if(document.documentElement.dataset.uiLayout==="mobile")document.dispatchEvent(new CustomEvent("agrinest:native-back",{cancelable:true}));
   else q("#workspaceBack").click();
   await until(() => shellState()?.view === "tissue", "Shared back control");
+  // Climate is now a routed workspace. Preserve real modal-history coverage using the existing Alerts dialog.
+  const home = document.documentElement.dataset.uiLayout === "mobile"
+    ? q('#mobileAppNavigation [data-dashboard-route="home"]') : q("#dashboardRailHome");
+  check(home && home.getClientRects().length, "Home navigation visible");
+  home.click();
+  await until(() => shellState()?.view === "dashboard", "Home for modal history");
+  const alerts = [...document.querySelectorAll('[data-dashboard-route="alerts"]')].find(button => button.getClientRects().length);
+  check(alerts, "Visible Alerts button");
+  alerts.click();
+  await until(() => q("#dashboardMenu").open && shellState()?.dialog?.id === "dashboardMenu", "Actual Alerts modal history");
+  window.history.back();
+  await until(() => !q("#dashboardMenu").open && shellState()?.view === "dashboard" && !shellState()?.dialog, "Native webview modal Back");
+  window.history.back();
+  await until(() => shellState()?.view === "tissue", "Return to tissue after modal check");
   document.querySelector("#openLandAssessment").click();
   check(document.querySelector("#landAssessmentDialog").open,"Land farmer dialog");
   field("#landName",label+"-land");
