@@ -27,7 +27,6 @@ export function mountTissueMobile({ i18n, getState, onNavigate, onBack, onChoose
   const dash = document.createElement("div");
   dash.className = "tm-only tm-dashboard";
   dash.innerHTML = '<div class="tm-status"><span id="tmSampleStatus"></span>'+action("mobileSources","layers","diagnosticBank","tm-link")+'</div><div class="tm-stats">'+["mobileSamples","cropCount","mobileLastTest","mobileClassified"].map((key,i)=>'<div>'+icon(["flask","sprout","reports","layers"][i])+label(key)+'<strong data-tm-stat="'+i+'">—</strong></div>').join("")+'</div><div class="tm-pair tm-charts"><article class="tm-card"><header><h3>'+label("mobileNutrients")+'</h3><button type="button" data-tm-action="bars" class="tm-info" aria-label="Information">ⓘ</button></header><div id="tmBars" class="tm-chart"></div><small>'+label("referenceBands")+'</small></article><article class="tm-card"><header><h3>'+label("mobileRadar")+'</h3><button type="button" data-tm-action="radar" class="tm-info" aria-label="Information">ⓘ</button></header><div id="tmRadar" class="tm-chart"></div><small class="tm-legend">'+label("mobileReference")+' · '+label("mobileSample")+'</small></article></div><article class="tm-card"><header><h3>'+label("mobileKey")+' <small>'+label("mobileMidpoint")+'</small></h3>'+action("mobileDetails","","elements","tm-link")+'</header><div class="tm-elements">'+elements.map(k=>'<button type="button" data-tm-element="'+k+'"><b>'+k+'</b><strong>—</strong></button>').join("")+'</div></article><div class="tm-pair"><article class="tm-card"><h3>'+icon("sprout")+label("mobileDiagnosis")+'</h3><div id="tmDiagnosis"></div></article><article class="tm-card"><h3>'+icon("focus")+label("mobileRecommendation")+'</h3><div id="tmAdvice"></div></article></div><button type="button" class="tm-balance" data-tm-action="balance">'+icon("layers")+'<span><b>'+label("mobileBalance")+'</b><small id="tmBalance"></small></span><span>›</span></button><div class="tm-actions">'+action("mobileNew","flask","new")+action("historyCompare","compare","history")+action("mobileReport","reports","report")+'</div>';
-  const bankLinks=document.createElement("div");bankLinks.className="tm-bank-links";bankLinks.innerHTML=action("mobileProfiles","layers","profileBank")+action("mobileWue","drop","wueBank");dash.querySelector(".tm-status").after(bankLinks);
   root.insertBefore(dash, q("tissueOverview"));
   const picker = document.createElement("section");
   picker.id = "tissueBankPage";
@@ -40,14 +39,14 @@ export function mountTissueMobile({ i18n, getState, onNavigate, onBack, onChoose
   let tab = "overview";
   const pane = (node, value) => { if (node) node.dataset.tmPane = value; };
   const original = q("tissueOverview");
-  pane(original,"analysis diagnosis");
+  pane(original,"diagnosis");
   pane(q("tissueOverviewTitle"),"never");
   pane(original.querySelector(".tissue-overview-grid"),"never");
-  pane(q("tissueSampleCard"),"analysis diagnosis");
+  pane(q("tissueSampleCard"),"diagnosis");
   pane(q("tissueDiagnosticSummary"),"diagnosis");
   pane(q("tissueEditSample"),"diagnosis");
-  pane(q("tissueAddResult"),"analysis");
-  pane(q("tissueReferenceOpen"),"analysis");
+  pane(q("tissueAddResult"),"never");
+  pane(q("tissueReferenceOpen"),"never");
   pane(original.querySelector(":scope > .actions"),"never");
   pane(q("tissueMode").closest("label"),"analysis");
   pane(q("tissueScope"),"analysis");
@@ -78,6 +77,7 @@ export function mountTissueMobile({ i18n, getState, onNavigate, onBack, onChoose
   for(const [id,key,labelKey] of [["tissueDiagnosisReference","diagnosticBank","mobileSources"],["tissueProfile","profileBank","mobileProfiles"],["tissueWueReference","wueBank","mobileWue"]]){
     const button=document.createElement("button");button.type="button";button.className="tm-field-bank";button.dataset.tmAction=key;q(id).after(button);bankButtons.push({button,labelKey});
   }
+  const refLabel=q("tissueDiagnosisReference").closest("label").querySelector("span");
   const retry = document.createElement("button");
   retry.type = "button"; retry.className = "tm-only tm-retry"; retry.dataset.tmAction = "retry";
   dash.append(retry);
@@ -112,6 +112,7 @@ export function mountTissueMobile({ i18n, getState, onNavigate, onBack, onChoose
   }
   function render() {
     translate(hero); translate(nav); translate(dash); translate(emptyDiagnosis); translate(newHistory);
+    if(mobile())refLabel.textContent=[t("cropLabel"),t("stageLabel"),t("organLabel")].join(" · ");
     const state = getState(), model = tissueChartModel(state.result?.rows);
     const values = ["tissueOverviewSamples","tissueOverviewCrops","tissueOverviewDate","tissueOverviewMeasured"];
     dash.querySelectorAll("[data-tm-stat]").forEach((node,i)=>{node.textContent=state.ready ? q(values[i]).textContent : "—";});

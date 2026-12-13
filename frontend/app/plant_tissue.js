@@ -149,6 +149,7 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
   function activeKeys() { return mode.value === "commercial" ? commercial : [...macro, ...trace]; }
   function drawRows() {
     table.replaceChildren();
+    q("plantTissueDialog").dataset.tissueMode=mode.value;
     inputs.clear();
     cells.clear();
     for (const key of activeKeys()) {
@@ -276,7 +277,7 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
     reportLine(root, t("sampleContext"), "h4");
     const context = data.context || {};
     const selected = diagnosisRefs.find((ref) => ref.id === data.reference_id);
-    reportLine(root, [selected?.label_en ? referenceLabel(selected) : [context.crop && t(context.crop), context.stage && t(context.stage), context.organ && t(context.organ)].filter(Boolean).join(" | "), data.sample_cultivar || context.cultivar, data.reference_id].filter(Boolean).join(" | "));
+    reportLine(root, [selected?.label_en ? referenceLabel(selected) : [context.crop && t(context.crop), context.stage && t(context.stage), context.organ && t(context.organ)].filter(Boolean).join(" | "), data.sample_cultivar || context.cultivar].filter(Boolean).join(" | "));
     const metadata = [q("tissueDiagnosisName").value.trim(), q("tissueLabSampleId").value.trim(), q("tissueSampleDate").value, q("tissueSampleGroup").value.trim()].filter(Boolean);
     if (metadata.length) reportLine(root, metadata.join(" | "));
     if (resultInput.possible_spray_contamination) reportLine(root, t("sprayed"));
