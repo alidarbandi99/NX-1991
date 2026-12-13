@@ -100,6 +100,7 @@ async function exerciseScientificForms(page, label) {
   await q("#openSoilTest").click();
   const analysisTab = q('#soilTestDialog .sl-tabs [data-sl-go="analysis"]');
   if (await analysisTab.isVisible()) await analysisTab.click();
+  if (await q("#soilAdvancedEntry").isVisible()) await q("#soilAdvancedEntry").check();
   if(await q("#soilMeasurementGroup").isVisible())await q("#soilMeasurementGroup").selectOption("nutrients");
   const phosphorus = q('#soilMeasurements input[aria-label="P"]');
   await phosphorus.waitFor();

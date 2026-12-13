@@ -615,7 +615,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
    grid-column: 1/-1;
  }
 
- html[data-ui-layout="mobile"] #soilTestDialog > label:has(select) > .sl-choice {
+ html[data-ui-layout="mobile"] #soilTestDialog > label:has(#soilReference) > .sl-choice {
    display: none;
  }
 

@@ -27,7 +27,13 @@ async function exerciseScientificForms(label) {
   const q = selector => document.querySelector(selector);
   q("#openSoilTest").click();
   await until(() => !q("#soilCalculate").disabled, "Soil form ready");
-  if(document.documentElement.dataset.uiLayout==="mobile"){q('#soilTestDialog [data-sl-go="analysis"]').click();field("#soilMeasurementGroup","nutrients");}
+  if (q('#soilTestDialog .sl-tabs [data-sl-go="analysis"]').getClientRects().length) {
+    q('#soilTestDialog .sl-tabs [data-sl-go="analysis"]').click();
+    await until(() => q("#soilAdvancedEntry").getClientRects().length > 0, "Advanced soil entry visible");
+    if (!q("#soilAdvancedEntry").checked) q("#soilAdvancedEntry").click();
+    field("#soilMeasurementGroup", "nutrients");
+  }
+  check(q("#soilCrop").getClientRects().length > 0, "Soil crop entry visible");
   field("#soilCrop", "pepper");
   field("#soilStage", "fruiting");
   field("#soilDepthStart", "۰");
@@ -58,13 +64,16 @@ async function exerciseScientificForms(label) {
   const saved = [...q("#tissueSavedDiagnosis").options].find(o => o.textContent === label + "_leaf");
   check(saved && !q("#tissueDiagnosisLoad").disabled, "Leaf sample saved");
   const savedId = saved.value;
+  if (document.documentElement.dataset.uiLayout === "mobile") q('#plantTissueDialog [data-tm-tab="analysis"]').click();
   q("#tissueReset").click();
   check(q('[data-tissue-element="N"]').value === "" && q("#tissueDiagnosisSave").disabled, "Leaf reset");
+  if (document.documentElement.dataset.uiLayout === "mobile") q('#plantTissueDialog [data-tm-tab="history"]').click();
   field("#tissueSavedDiagnosis", savedId);
   q("#tissueDiagnosisLoad").click();
   await until(() => !q("#tissueReportDownload").disabled, "Restore and calculate leaf test");
   check(q('[data-tissue-element="N"]').value === "2" && q("#tissueCultivar").value === "P0" &&
     q("#tissueSampleMatch").checked && q("#tissueDiagnosisReference").value === "pepper_veg", "Leaf context and values restored");
+  if (document.documentElement.dataset.uiLayout === "mobile") q('#plantTissueDialog [data-tm-tab="analysis"]').click();
   q("#tissueReset").click();
   return { soil: true, leaf: true, save_restore: true, report_controls: true };
 }

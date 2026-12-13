@@ -26,7 +26,9 @@ def test_real_royan_water_units_and_report(api_client, case):
     report = first.json()
     masses = load_molar_masses()
     mg = {k: v * masses[k] / EQUIVALENT_CHARGES[k] for k, v in ions.items()}
-    second = api_client.post("/water-test/diagnose", json={"measurements": {"ECw": ec, "pH": ph, **mg}, "use": "surface"})
+    second = api_client.post(
+        "/water-test/diagnose", json={"measurements": {"ECw": ec, "pH": ph, **mg}, "use": "surface"}
+    )
     assert second.status_code == 200, second.text
     assert report["analytics"] == second.json()["analytics"]
     assert report["laboratory_report"] == second.json()["laboratory_report"]

@@ -80,7 +80,10 @@ def run(binary, mode, output):
             names = client.request("/recipes")
             if any(row["name"] == "P0_GUI_FAILED" for row in names):
                 screenshot(output / "windows-gui-failed.png")
-                raise RuntimeError("Actual WebView2 UI scenario failed")
+                failure = next(row for row in names if row["name"] == "P0_GUI_FAILED")
+                evidence = client.request("/recipes/" + failure["filename"])
+                (output / "windows-gui-failure.json").write_text(json.dumps(evidence, ensure_ascii=False), encoding="utf-8")
+                raise RuntimeError("Actual WebView2 UI scenario failed; see windows-gui-failure.json")
             row = next((item for item in names if item["name"] == "P0_GUI_" + mode), None)
             if hwnd and row:
                 recipe = client.request("/recipes/" + row["filename"])
