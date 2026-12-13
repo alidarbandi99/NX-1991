@@ -147,7 +147,9 @@ async function prepareVirtualWiredRecipe(page, water, proofFile) {
     await page.locator("#loadProfile").click();
     await page.waitForFunction(() => Number(document.querySelector('[data-target-key="K"]').value) === 156);
     await page.locator("#solverAllowedClear").click();
-    await page.locator(`#solverAllowedFertilizers input[value="${material}"]`).check();
+    const option = page.locator(`#solverAllowedFertilizers [data-fertilizer-name="${material}"]`);
+    await option.click();
+    assert.equal(await option.getAttribute("aria-selected"), "true");
     const solved = await submit(page, "/solve", "#solveBtn");
     assert.deepEqual(solved.payload.water_profile.mg_per_l, water);
     assert.equal(solved.payload.targets.K, 156);

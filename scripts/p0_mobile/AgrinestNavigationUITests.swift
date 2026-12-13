@@ -31,8 +31,9 @@ final class AgrinestNavigationUITests: XCTestCase {
         XCTAssertTrue(home.exists && home.isHittable)
         XCTAssertTrue(modules.exists && modules.isHittable)
         modules.tap()
-        let moduleHeading = web.staticTexts.matching(NSPredicate(format: "label == %@", "Access every AGRINEST workspace")).firstMatch
+        let moduleHeading = web.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Field Atlas", "Satellite map & parcels")).firstMatch
         XCTAssertTrue(moduleHeading.waitForExistence(timeout: 30))
+        XCTAssertTrue(moduleHeading.isHittable)
         XCTAssertFalse(home.exists && home.isHittable)
         // Touch begins within the physical left-edge gesture region.
         let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))

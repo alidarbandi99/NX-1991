@@ -201,7 +201,7 @@ async function openLabIndustrialReview() {
   const result = solver.lastResult;
   if (!solver.canReviewLabResult) return;
   try {
-    const text = await solver.buildPrintableReport();
+    const text = await solver.buildPrintableReport({ farmerReport: true });
     if (!text || result !== solver.lastResult || !solver.canReviewLabResult) return;
     labIndustrialReview = text;
     shell.show("stocks", { detail: "lab-review" });

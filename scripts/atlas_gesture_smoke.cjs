@@ -100,6 +100,8 @@ async function assertAtlasSoilLink(page) {
   await field.waitFor({ state: "attached" });
   const id = await field.getAttribute("value");
   await page.waitForFunction(value => document.querySelector("#soilAtlasField").value === value, id);
+  await page.locator("#soilMeasurementGroup").selectOption("all");
+  await page.locator("#soilAdvancedEntry").check();
   await page.locator("#soilDepthStart").fill("0");
   await page.locator("#soilDepthEnd").fill("30");
   await page.locator("#soilRootDepth").fill("20");

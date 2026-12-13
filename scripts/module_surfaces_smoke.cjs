@@ -94,26 +94,28 @@ async function measuredRoute(page, control, workspace, selector, name) {
 }
 
 async function assertClimateContextCards(page) {
-  for (const [metric, route, id] of [["zone_id", "zone", "climateZone"], ["crop", "crop", "climateExpertCrop"], ["period", "period", "climateExpertPeriod"]]) {
+  for (const [metric, route, id] of [["zone_id", "zone", "climateZone"], ["crop", "crop", "climateChoiceBank"], ["period", "period", "climateChoiceBank"]]) {
     await page.locator('#climateV4 button:has([data-cl-value="' + metric + '"])').click();
-    const dialog = page.locator("#climateDialog[open]");
+    const dialog = page.locator("#climateDetailPanel");
     await dialog.waitFor({ state: "visible" });
     assert.equal(await dialog.getAttribute("data-navigation-key"), route);
-    await page.waitForFunction(id => document.activeElement?.id === id, id);
+    assert.equal(await dialog.locator("#" + id).isVisible(), true);
+    await page.waitForFunction(() => document.activeElement?.id === "climateTitle");
+    if (route !== "zone") assert.ok(await dialog.locator("#climateChoiceBank button").count() > 0);
     assert.equal(await dialog.locator("#climateFields").isVisible(), false);
     await page.keyboard.press("Escape");
-    await page.locator("#climateDialog").waitFor({ state: "hidden" });
+    await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
   }
 }
 
 async function assertClimateMeasurementCards(page) {
   for (const key of ["air_temp_c", "rh_percent", "co2_ppm", "ppfd_umol_m2_s", "leaf_temp_c"]) {
     await page.locator('#climateV4 button:has([data-cl-value="' + key + '"])').click();
-    const dialog = page.locator("#climateDialog[open]");
+    const dialog = page.locator("#climateDetailPanel");
     await dialog.waitFor({ state: "visible" });
     await page.waitForFunction(key => document.activeElement?.getAttribute("aria-label") === key, key);
     await page.keyboard.press("Escape");
-    await page.locator("#climateDialog").waitFor({ state: "hidden" });
+    await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
   }
 }
 
@@ -231,29 +233,33 @@ async function assertSharedNavigation(page, locale) {
   await measuredRoute(page, nav.locator('[data-dashboard-route="home"]'), "dashboard", "#homeDashboard", locale + ":home:climate");
   // Check the real home entry, not just the module card.
   await measuredRoute(page, page.locator('#homeDashboard .dash-tile[data-dashboard-route="climate"]'), "climate", "#climateV4", locale + ":home:climate-overview");
-  assert.equal(await page.locator("#climateDialog").isVisible(), false);
+  assert.equal(await page.locator("#climateDetailPanel").isVisible(), false);
   await assertClimateContextCards(page);
   await assertClimateMeasurementCards(page);
-  await page.locator('#climateV4 .cl-tabs [data-cl-action="planning"]').click();
-  const climateDialog = page.locator("#climateDialog[open]");
+  await page.locator('#climateV4 [data-cl-action="light"]').first().click();
+  const climateDialog = page.locator("#climateDetailPanel");
   await climateDialog.waitFor({ state: "visible" });
-  assert.equal(await climateDialog.locator('[data-cl-group="planning"]').getAttribute("aria-pressed"), "true");
-  assert.equal(await climateDialog.locator('[data-cl-group-panel="readings"]').isVisible(), false);
+  assert.equal(await climateDialog.getAttribute("data-navigation-key"), "light");
   assert.equal(await climateDialog.locator("#climateFields").isVisible(), false);
   assert.equal(await climateDialog.locator("#climateLightPlanner").isVisible(), true);
   assert.equal(await climateDialog.locator("#climateHistory").isVisible(), false);
-  await climateDialog.locator('#climateDetailLinks [data-cl-detail="ventilation"]').click();
-  assert.equal(await climateDialog.locator("#climateVentPlanner").getAttribute("open"), "");
-  assert.equal(await climateDialog.locator("#climateLightPlanner").isVisible(), false);
-  assert.ok((await climateDialog.locator(".workspace-detail-help").innerText()).trim());
+  assert.equal(await page.locator("dialog[open]").count(), 0);
   await page.keyboard.press("Escape");
-  await page.locator("#climateDialog").waitFor({ state: "hidden" });
+  await climateDialog.waitFor({ state: "hidden" });
+  await page.locator('#climateV4 [data-cl-action="ventilation"]').first().click();
+  await climateDialog.waitFor({ state: "visible" });
+  assert.equal(await climateDialog.getAttribute("data-navigation-key"), "ventilation");
+  assert.equal(await climateDialog.locator("#climateVentPlanner").isVisible(), true);
+  assert.equal(await climateDialog.locator("#climateLightPlanner").isVisible(), false);
+  assert.ok((await climateDialog.locator("#climateTitle").innerText()).trim());
+  await page.keyboard.press("Escape");
+  await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
   await measuredRoute(page, nav.locator('[data-dashboard-route="home"]'), "dashboard", "#homeDashboard", locale + ":home:reading");
   await page.locator('#homeDashboard .dash-quick-button[data-dashboard-route="climate"]').click();
   await climateDialog.waitFor({ state: "visible" });
   assert.equal(await climateDialog.getAttribute("data-navigation-key"), "context");
   await page.keyboard.press("Escape");
-  await page.locator("#climateDialog").waitFor({ state: "hidden" });
+  await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
 
   await measuredRoute(page, nav.locator('[data-dashboard-route="map"]'), "map", "#mobileAtlas", locale + ":atlas:details");
   await page.locator('#mobileAtlas [data-atlas-target="add"]').first().click();
@@ -293,11 +299,11 @@ async function assertSharedNavigation(page, locale) {
   }
   await measuredRoute(page, reports, "reports", "#mobileReports", locale + ":reports");
   await page.locator('#mobileReports [data-dashboard-route="climate"]').click();
-  await page.locator("#climateDialog[open]").waitFor({ state: "visible" });
-  assert.equal(await page.locator("#climateDialog").getAttribute("data-navigation-key"), "history");
-  assert.equal(await page.locator("#climateHistory").getAttribute("open"), "");
+  await page.locator("#climateDetailPanel").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#climateDetailPanel").getAttribute("data-navigation-key"), "history");
+  assert.equal(await page.locator("#climateHistory").isVisible(), true);
   await page.keyboard.press("Escape");
-  await page.locator("#climateDialog").waitFor({ state: "hidden" });
+  await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
 }
 
 async function assertLocalizedModuleSurfaces(page, locale, width, top, bottom) {

@@ -65,8 +65,8 @@ const backup = (key) => "horticalc.catalogue_v1_backup::" + key;
     assert.equal(await page.locator("#fertilizerSelectTable .searchable-combobox-input").first().inputValue(), renamed);
     await page.locator("#copyCalculatorResults:not([disabled])").waitFor();
     await page.locator('[data-shell-view="solver"]').click();
-    assert.deepEqual(await page.locator("#solverAllowedFertilizers input:checked").evaluateAll((nodes) =>
-      nodes.map((node) => node.value)), [renamed]);
+    assert.deepEqual(await page.locator("#solverAllowedFertilizers [role=option][aria-selected=true]").evaluateAll((nodes) =>
+      nodes.map((node) => node.dataset.fertilizerName)), [renamed]);
     await page.locator('[data-shell-view="stocks"]').click();
     await page.locator("#stockIngredients tbody tr").first().waitFor();
     assert.equal(await page.locator('#stockIngredients select[data-material="' + renamed + '"]').inputValue(), "A");
@@ -80,7 +80,7 @@ const backup = (key) => "horticalc.catalogue_v1_backup::" + key;
     assert.deepEqual(await page.evaluate((key) => JSON.parse(globalThis.localStorage.getItem(key)), backup(snapshotKey)), snapshot);
     // A live catalogue refresh must preserve the fixed dose and its pH role.
     await page.locator('[data-shell-view="solver"]').click();
-    await page.locator("#solverOverrides").evaluate((element) => { element.open = true; });
+    await page.locator("#solverOverrides").waitFor({ state: "visible" });
     const fixedRow = page.locator("#solverFixedTable tbody tr").filter({
       has: page.locator('button[data-ph-adjuster="' + renamed + '"]'),
     });

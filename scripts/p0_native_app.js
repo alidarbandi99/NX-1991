@@ -168,8 +168,18 @@ async function exerciseMobileNavigation() {
   check(industrialOverview.getClientRects().length > 0, "Native Industrial Automation overview");
   check(q("#industrialStopDock .stop").disabled, "Unverified native physical control must remain locked");
   q('#industrialOverview .section-head [data-open="tanks"]').click();
-  await until(() => q("#stockDetails").open && q("#stockDeliveryMode").getClientRects().length > 0
+  await until(() => q("#stockSolutionPanel").dataset.industrialDetail === "preparation"
+    && q("#stockDeliveryMode").getClientRects().length > 0
     && q("#updateStocks").getClientRects().length > 0, "Native Industrial Automation controls");
+  const deliveryMode = q("#stockDeliveryMode");
+  const originalMode = deliveryMode.value;
+  deliveryMode.value = "ab";
+  deliveryMode.dispatchEvent(new Event("change", { bubbles: true }));
+  await until(() => q("#stockDetails").getClientRects().length > 0
+    && q("#stockTankSettings").getClientRects().length > 0, "Native A/B preparation controls");
+  deliveryMode.value = originalMode;
+  deliveryMode.dispatchEvent(new Event("change", { bubbles: true }));
+  check(q("#industrialStopDock .stop").disabled, "Preparation navigation must not unlock unverified physical control");
   q("#industrialOverviewBack").click();
   check(industrialOverview.getClientRects().length > 0, "Native return to Industrial Automation overview");
   open("modules");

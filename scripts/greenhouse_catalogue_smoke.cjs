@@ -28,8 +28,8 @@ const executablePath = process.env.HORTICALC_BROWSER_PATH || candidates.find((ca
     const catalogue = await (await page.request.get("/fertilizers")).json();
     assert.deepEqual(catalogue.map(({ name }) => name).sort(), [...manifest.fertilizers].sort());
     await page.locator('[data-shell-view="solver"]').click();
-    assert.deepEqual(await page.locator("#solverAllowedFertilizers input").evaluateAll((nodes) =>
-      nodes.map((node) => node.value).sort()), [...manifest.fertilizers].sort());
+    assert.deepEqual(await page.locator("#solverAllowedFertilizers [role=option]").evaluateAll((nodes) =>
+      nodes.map((node) => node.dataset.fertilizerName).sort()), [...manifest.fertilizers].sort());
     await page.locator('#solverTargetsTable input[data-target-key="K"]').fill("100");
     await page.locator('[data-shell-view="water"]').click();
     await page.locator('[data-water-key="K"]').fill("30");
@@ -42,8 +42,8 @@ const executablePath = process.env.HORTICALC_BROWSER_PATH || candidates.find((ca
     assert.equal(proposal.result.nutrient_diagnostics.elements.K.net_need_mg_per_l, 70);
     assert.ok(proposal.recommended_names.length);
     await page.waitForFunction(() => document.querySelector("#solverRecommendationStatus").textContent.includes("Editable proposal"));
-    assert.deepEqual(await page.locator("#solverAllowedFertilizers input:checked").evaluateAll((nodes) =>
-      nodes.map((node) => node.value).sort()), [...proposal.recommended_names].sort());
+    assert.deepEqual(await page.locator("#solverAllowedFertilizers [role=option][aria-selected=true]").evaluateAll((nodes) =>
+      nodes.map((node) => node.dataset.fertilizerName).sort()), [...proposal.recommended_names].sort());
     // The verified direct proposal must reach the calculator and persist the
     // exact screened delivery mode, not merely display a result.
     assert.equal(proposal.delivery_checks.can_apply, true, JSON.stringify(proposal.delivery_checks));
@@ -62,7 +62,7 @@ const executablePath = process.env.HORTICALC_BROWSER_PATH || candidates.find((ca
     assert.deepEqual(applied.stock_solution.source_water.mg_per_l, proposal.delivery_plan.settings.source_water.mg_per_l);
     await page.locator('[data-shell-view="solver"]').click();
     await page.locator("#solverAllowedClear").click();
-    assert.equal(await page.locator("#solverAllowedFertilizers input:checked").count(), 0);
+    assert.equal(await page.locator("#solverAllowedFertilizers [role=option][aria-selected=true]").count(), 0);
     const firstAuto = page.waitForResponse((response) => response.url().endsWith("/solve/recommend"));
     await page.locator("#solverAutoRecommend").check();
     assert.equal((await firstAuto).status(), 200);
