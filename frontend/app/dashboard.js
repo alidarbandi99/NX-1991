@@ -89,8 +89,6 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
     const count = alerts.length;
     const alertEvidence = hasTarget || tissueSummary(tissueReport?.rows).total > 0;
     q("dashboardAlertCount").textContent = formatted(alertEvidence ? count : null, 0);
-    q("mobileModuleAlerts").textContent = formatted(alertEvidence ? count : null, 0);
-    q("mobileModuleCount").textContent = formatted(moduleCards.length, 0);
     q("dashboardBellCount").textContent = formatted(count, 0);
     q("dashboardBellCount").hidden = !count;
     const sharedBadge = q("mobileSharedBellCount");

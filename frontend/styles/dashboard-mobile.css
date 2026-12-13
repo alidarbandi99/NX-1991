@@ -790,44 +790,6 @@
     direction: rtl;
   }
 
-  .mobile-module-status {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    min-height: 2.2rem;
-    margin-block: 0.65rem;
-    border-radius: 0.65rem;
-    background: linear-gradient(90deg, #eef8e8, #fff0e7);
-    color: #121914;
-    font-size: clamp(0.68rem, 2.8vw, 0.91rem);
-  }
-
-  .mobile-module-status > :is(span, button) {
-    display: flex;
-    align-items: center;
-    gap: 0.32rem;
-    min-width: 0;
-    padding-inline: 0.52rem;
-  }
-
-  .mobile-module-status > button {
-    border: 0;
-    border-inline-start: 1px solid #ded9d1;
-    background: transparent;
-    color: inherit;
-  }
-
-  .mobile-module-status :is(strong, svg) {
-    color: #138127;
-  }
-
-  .mobile-module-status button :is(strong, svg) {
-    color: #b91522;
-  }
-
-  .mobile-module-status button > svg:last-child {
-    margin-inline-start: auto;
-  }
-
   #mobileModules .dash-module-cards {
     grid-auto-rows: auto;
     gap: var(--mobile-page-gap);
@@ -891,24 +853,12 @@
     margin-block-start: 0.14rem;
   }
 
-  .mobile-module-quick {
-    margin-block-start: 0.62rem;
-  }
-
-  .mobile-module-quick h3 {
-    margin: 0 0 0.34rem;
-    color: #121b14;
-    font-size: 0.88rem;
-  }
-
-  .mobile-module-quick > div,
   .mobile-atlas-actions {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--mobile-page-gap);
   }
 
-  .mobile-module-quick button,
   .mobile-atlas-actions button {
     display: flex;
     align-items: center;

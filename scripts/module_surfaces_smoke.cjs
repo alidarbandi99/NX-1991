@@ -166,7 +166,13 @@ async function assertNutritionAndSoilRoutes(page, locale) {
     await page.goBack();
     await page.locator("#nutritionDetailPanel").waitFor({state:"hidden"});
   }
-  if (locale === "fa") await assertNutritionDetailControls(page);
+  if (locale === "fa") {
+    await assertNutritionDetailControls(page);
+    await page.locator('#nutritionOverview [data-nutrition-action="comparison"]').first().click();
+    await page.locator('#nutritionDetailPanel[data-navigation-key="comparison"]').waitFor({state:"visible"});
+    await page.goBack();
+    await page.locator("#nutritionDetailPanel").waitFor({state:"hidden"});
+  }
   await measuredRoute(page, nav.locator('[data-dashboard-route="modules"]'), "modules", "#mobileModules", locale + ":soil:modules");
   await measuredRoute(page, page.locator('#mobileModules [data-dashboard-route="soil"]'), "soil", "#soilTestDialog", locale + ":soil:overview");
   const soil = page.locator("#soilTestDialog");
@@ -310,6 +316,14 @@ async function assertLocalizedModuleSurfaces(page, locale, width, top, bottom) {
   const modulesLink = nav.locator('[data-dashboard-route="modules"]');
   await modulesLink.click();
   const baseline = await assertSharedSurface(page, top, bottom);
+  const catalogue = page.locator("#mobileModules");
+  assert.equal(await catalogue.locator(".mobile-tab-description,.mobile-module-status,.mobile-module-quick").count(), 0);
+  assert.equal(await catalogue.locator(".dash-module-card:visible").count(), modules.length);
+  const heights = await catalogue.locator(".dash-module-card").evaluateAll(cards => cards.map(card => card.getBoundingClientRect().height));
+  assert.ok(heights.every(height => height >= 109), JSON.stringify(heights));
+  await shell.evaluate(node => node.scrollTo({ top: node.scrollHeight, behavior: "instant" }));
+  const lastCard = await catalogue.locator(".dash-module-card").last().boundingBox();
+  assert.ok(lastCard && lastCard.y+lastCard.height <= baseline.footer.y+1, "Last module must scroll above bottom navigation");
   for (const [route, workspace, selector] of modules) {
     const card = page.locator(`#mobileModules .dash-module-card[data-dashboard-route="${route}"]`);
     await visibleTitleMatchesLocale(card);
