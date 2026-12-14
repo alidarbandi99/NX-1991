@@ -1066,7 +1066,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   touch-action: none;
 }
 
-#nutritionDetailPanel[data-presentation]:not([data-presentation="page"]):not([hidden]) {
+#nutritionDetailPanel[data-presentation]:not([data-presentation="page"], [hidden]) {
   position: fixed;
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
