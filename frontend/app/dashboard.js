@@ -430,6 +430,13 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     else return false;
     return true;
   }
+  function openClimateRoute(button) {
+    const requested = button.dataset.homeClimate;
+    const detail = ["history","context"].includes(requested) ? requested
+      : button.closest("#mobileReports") ? "history" : button.matches(".dash-quick-button") ? "context" : null;
+    if (detail) document.dispatchEvent(new window.CustomEvent("agrinest:climate-detail-open", { detail }));
+    else shell.show("climate");
+  }
   function prepareFieldDialog(mode) {
     fieldDialog.dataset.navigationKey = ["irrigation","planting"].includes(mode) ? mode : "full";
     const chooseField = fieldDialog.querySelector("button[data-dashboard-route=\"map\"], button[data-dashboard-route=\"home-field\"]");
@@ -474,15 +481,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     else if (route === "reports") shell.show("reports");
     else if (route === "compare") shell.show("solver", { anchor: "solver-comparison" });
     else if (route.startsWith("map")) openMap(route);
-    else if (route === "climate") {
-      if (button.dataset.homeClimate === "history" || button.dataset.homeClimate === "context") {
-        document.dispatchEvent(new window.CustomEvent("agrinest:climate-detail-open", { detail: button.dataset.homeClimate }));
-      } else if (button.closest("#mobileReports")) {
-        document.dispatchEvent(new window.CustomEvent("agrinest:climate-detail-open", { detail: "history" }));
-      } else if (button.matches(".dash-quick-button")) {
-        document.dispatchEvent(new window.CustomEvent("agrinest:climate-detail-open", { detail: "context" }));
-      } else shell.show("climate");
-    }
+    else if (route === "climate") openClimateRoute(button);
     else if (route === "settings" || route === "profile") shell.show("settings");
   });
 

@@ -43,7 +43,7 @@ export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
     journalKey=key;const rev=++generation;journal=[];renderTrend();
     if(!key||!api)return;
     try{
-      const query=new URLSearchParams({day,zone,station:station||""});
+      const query=new globalThis.URLSearchParams({day,zone,station:station||""});
       const data=await api.getJson("/climate/journal?"+query,t("unavailable"));
       if(rev!==generation)return;
       journal=Array.isArray(data?.entries)?data.entries:[];renderTrend();
@@ -85,7 +85,7 @@ export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
   }
   q("homeV3MapImage").addEventListener("error",()=>{failedImageUrl=q("homeV3MapImage").getAttribute("src");q("homeV3MapImage").hidden=true;q("homeV3MapEmpty").hidden=false;});
   // Observe only the existing desktop presentation. No duplicated state, API writes or extra scientific calculations.
-  const observer=new MutationObserver(render);
+  const observer=new globalThis.MutationObserver(render);
   observer.observe(q("homeDashboard").querySelector(".home-v7-content"),{subtree:true,childList:true,characterData:true,attributes:true});
   render();void loadJournal();
   return {render,onReading(){render();void loadJournal(true);},onView(){failedImageUrl=null;render();void loadJournal();}};

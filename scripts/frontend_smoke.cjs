@@ -52,8 +52,7 @@ async function assertMobileHomeLayout(page) {
           }),
           alertVisible: bottom("#homeV3 .hv3-alert") <= document.querySelector(".dash-bottom").getBoundingClientRect().top + 1,
           noScroll: document.body.scrollHeight <= document.body.clientHeight + 1 && document.querySelector(".app-shell").scrollHeight <= document.querySelector(".app-shell").clientHeight + 1,
-          allActionsVisible: bottom("#homeV3 .hv3-actiongrid") <= rect("#mobileAppNavigation").top + 1,
-          safeAreaMatches: getComputedStyle(document.body).backgroundColor === getComputedStyle(document.querySelector("#mobileAppNavigation")).backgroundColor,
+          allActionsVisible: bottom("#homeV3 .hv3-actiongrid") <= rect("#mobileAppNavigation").top + 1, safeAreaMatches: globalThis.getComputedStyle(document.body).backgroundColor === globalThis.getComputedStyle(document.querySelector("#mobileAppNavigation")).backgroundColor,
           headerFits: title.right <= growth.left && growth.bottom <= rect("#homeV3 .hv3-alert").top + 1,
         });
       }
@@ -67,8 +66,7 @@ async function assertMobileHomeLayout(page) {
     assert.equal(layout.alertVisible, true);
     assert.equal(layout.noScroll, true);
     assert.equal(layout.headerFits, true);
-    assert.equal(layout.allActionsVisible, true);
-    assert.equal(layout.safeAreaMatches, true);
+    assert.deepEqual([layout.allActionsVisible, layout.safeAreaMatches], [true, true]);
     assert.deepEqual(layout.links, mobileHomeLayouts[0].links);
   }
   const navigation = page.locator("#mobileAppNavigation");
