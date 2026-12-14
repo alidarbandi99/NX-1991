@@ -20,7 +20,7 @@ async function assertApprovedHomeActions(page) {
   await quickClimate.waitFor({ state: "hidden" });
   await page.locator("#homeDashboard").waitFor();
   assert.equal(await page.locator("#workspaceBack").isVisible(), false, "Mobile layout uses system/browser Back without a duplicate header button");
-  assert.equal(await page.evaluate(() => history.state?.agrinestWorkspace?.view), "dashboard");
+  assert.equal(await page.evaluate(() => globalThis.history.state?.agrinestWorkspace?.view), "dashboard");
   await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
   const modulesTab = page.locator('#mobileAppNavigation [data-dashboard-route="modules"]');
   await modulesTab.click();
@@ -86,7 +86,7 @@ async function assertApprovedHomeActions(page) {
     await page.goBack();
     await climateDialog.waitFor({state:"hidden"});
     await climate.waitFor();
-    assert.equal(await page.evaluate(() => history.state?.agrinestWorkspace?.detail), "overview");
+    assert.equal(await page.evaluate(() => globalThis.history.state?.agrinestWorkspace?.detail), "overview");
     await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
   }
   const climateDetail = page.locator("#climateDetailPanel");

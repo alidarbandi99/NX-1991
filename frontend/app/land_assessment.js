@@ -72,6 +72,16 @@ export function mountLandAssessment({ i18n, shell }) {
     q("landDownloadRaster").disabled=!rows.length||!sentinel||sentinel.provider==="planetary";
     q("landOfflineIndex").disabled=record?.data?.kind!=="raster";
   }
+  function renderRasterSummary(root,d,stats) {
+    const nf = new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
+    const summary = document.createElement("div");
+    summary.className = "atlas-index-summary";
+    for (const key of ["ndvi","ndmi","ndwi","ndre"]) {
+      const result = key === q("landIndex").value ? stats : rasterIndex(d,key);
+      line(summary,key.toUpperCase()+": "+(result.mean===null?"—":nf.format(result.mean))+" | "+nf.format(result.valid_percent)+"%");
+    }
+    root.append(summary);
+  }
   function render() {
     const root=q("landOutput");root.replaceChildren();q("landExport").disabled=landPage==="report"?!record:!record&&!records.length;
     root.toggleAttribute("data-detail-hidden",q("landAssessmentDialog").dataset.landFocused==="true"&&(landPage==="field"||(landPage==="layers"&&record?.data?.kind==="worldcover")));
@@ -99,14 +109,7 @@ export function mountLandAssessment({ i18n, shell }) {
     } else if(d.kind==="raster"){
       line(root,"Sentinel-2 | "+d.scene.datetime+" | "+d.resolution_m+" m");
       const stats=rasterIndex(d,q("landIndex").value);
-      const nf = new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
-      const summary = document.createElement("div");
-      summary.className = "atlas-index-summary";
-      for (const key of ["ndvi","ndmi","ndwi","ndre"]) {
-        const result = key === q("landIndex").value ? stats : rasterIndex(d,key);
-        line(summary,key.toUpperCase()+": "+(result.mean===null?"—":nf.format(result.mean))+" | "+nf.format(result.valid_percent)+"%");
-      }
-      root.append(summary);
+      renderRasterSummary(root,d,stats);
       line(root,q("landIndex").value.toUpperCase());
       for(const k of ["mean","min","max","count","valid_percent"])line(root,k+": "+(stats[k]===null?"—":stats[k].toFixed(4)));
       if(stats.count){const canvas=document.createElement("canvas");canvas.width=d.grid.width;canvas.height=d.grid.height;const ctx=canvas.getContext("2d");const img=ctx.createImageData(canvas.width,canvas.height);
