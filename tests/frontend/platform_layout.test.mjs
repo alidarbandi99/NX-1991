@@ -73,6 +73,9 @@ test("Atlas chrome follows canonical palette, then restores normal light mobile 
   const palette={getPropertyValue:key=>key==="--ag-background"?"#101713":"#fffefa"};
   assert.equal(atlasDarkChrome(doc),true);
   syncViewportChrome(doc,palette);assert.equal(color.content,"#101713");assert.equal(scheme.content,"dark");
+  workspace.dataset.workspace="nutrition";
+  assert.equal(atlasDarkChrome(doc),true);
+  syncViewportChrome(doc,palette);assert.equal(color.content,"#101713");assert.equal(scheme.content,"dark");
   workspace.dataset.workspace="dashboard";
   syncViewportChrome(doc,palette);assert.equal(color.content,"#fffefa");assert.equal(scheme.content,"light");
 });

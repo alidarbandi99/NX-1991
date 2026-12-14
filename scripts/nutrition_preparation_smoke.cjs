@@ -124,7 +124,7 @@ async function exerciseAcidPopups(page,{openStep,closeStep}) {
       const css=globalThis.getComputedStyle(el);
       return {background:css.backgroundColor,opacity:css.opacity};
     });
-    assert.equal(style.background,"rgb(255, 255, 255)",key+" opaque dialog");
+    assert.equal(style.background,"rgb(27, 39, 35)",key+" opaque canonical dark dialog");
     assert.equal(style.opacity,"1",key+" visible dialog");
     if(["measured_ph","alkalinity_mg_l_as_caco3","density_g_ml","water_temperature_c","water_liters","alkalinity_meq_l","residual_meq_l"].includes(key)){
       assert.equal(await popup.locator("[data-acid-choice]").count(),0,key+" manual only");

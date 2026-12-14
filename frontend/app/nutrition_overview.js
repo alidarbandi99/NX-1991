@@ -45,6 +45,7 @@ const extraWords = {
  nl:["Geavanceerde opties","Geen passende formule. Wijzig filters of voer doelen in.","Laad een formule of voer doelen in.","Kies beschikbare meststoffen.","Volumevoorstellen","Volume bevestigen"],
  zh:["高级选项","无匹配配方，请更改筛选或手动输入目标。","先载入配方或输入目标。","先选择可用肥料。","预设体积","确认体积"],
 };
+const labTitles = {en:"Plant Nutrition Lab",fa:"آزمایشگاه تغذیه گیاه",de:"Pflanzenernährungslabor",es:"Laboratorio de nutrición vegetal",nl:"Laboratorium voor plantenvoeding",zh:"植物营养实验室"};
 const panelNames = ["manualTitle", "labs", "mode", "output", "economics", "waterBank", "manualChoice", "smartChoice", "linked", "waitingSample", "off", "apply"];
 const panelWords = {
   en: ["Manual nutrition", "Laboratory links", "Fertilizer selection mode", "Delivery route", "Prices and stock", "Water sample bank", "Manual selection", "Automatic suggestions", "Linked", "Waiting for analysis", "Off", "Apply"],
@@ -105,7 +106,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   const wb = i => (waterBankWords[i18n.getLocale()] || waterBankWords.en)[i];
   const wf = i => (waterFormWords[i18n.getLocale()] || waterFormWords.en)[i];
   const preparationAcidTitle = { en:"Preparation water acid dose", fa:"اسید موردنیاز آب آماده‌سازی", de:"Säurebedarf des Ansatzwassers", es:"Dosis de ácido para agua de preparación", nl:"Zuurdosis voor bereidingswater", zh:"配制用水需酸量" };
-  const t = key => key === "guide" ? nutritionGuideTitle(i18n.getLocale()) : key === "checks" ? ev(0) : key === "prepAcid" ? (preparationAcidTitle[i18n.getLocale()] || preparationAcidTitle.en) : key === "waterBank" ? wf(4) : (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
+  const t = key => key === "labTitle" ? (labTitles[i18n.getLocale()] || labTitles.en) : key === "guide" ? nutritionGuideTitle(i18n.getLocale()) : key === "checks" ? ev(0) : key === "prepAcid" ? (preparationAcidTitle[i18n.getLocale()] || preparationAcidTitle.en) : key === "waterBank" ? wf(4) : (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
     || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || (directWords[i18n.getLocale()] || directWords.en)[directNames.indexOf(key)] || (directTranslationKeys[key] ? i18n.t(directTranslationKeys[key]) : key);
   const ex = i => (extraWords[i18n.getLocale()] || extraWords.en)[i];
   let moved = [];
@@ -182,9 +183,10 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   let returnFocus;
   function renderSolution() {
     const solution = section("solutionGroup").grid;
+    tile(solution,"volume","aqua","home-drop",units.formatVolumeValue(units.litersToDisplayVolume(units.liters))+" "+units.getVolumeUnitDefinition().symbol);
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
-    tile(solution,"acid","purple","nutrition-ph",setup?.irrigation_acid?.target_ph ?? "—");
-    tile(solution,"prepAcid","purple","nutrition-prep-acid","—");
+    tile(solution,"acid","purple","home-flask",setup?.irrigation_acid?.target_ph ?? "—");
+    tile(solution,"prepAcid","gold","nutrition-prep-acid","—");
   }
   function renderPreparationMethod(grid) {
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
@@ -232,7 +234,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const waterSelect = q("waterProfileSelect");
     const selectedWater = waterSelect.selectedOptions[0];
     const waterName = q("waterProfileName").value.trim() || (!selectedWater?.value || selectedWater.value === "default.yml" ? wb(0) : selectedWater.textContent);
-    tile(first,"water","blue","home-drop",waterName || t("waterHint"));
+    tile(first,"water","aqua","home-drop",waterName || t("waterHint"));
     tile(first,"ro","aqua","home-compare",(water.osmosisPercent == null ? "—" : String(water.osmosisPercent) + "% RO") + " · " + i18n.t("water.roAnalysis") + ": " + (q("useMeasuredRo").checked ? wf(2) : t("off")));
     renderCrop(section("cropGroup").grid);
     const formula = section("formulaGroup").grid;
@@ -241,8 +243,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const selectedFertilizers=[...q("solverAllowedFertilizers").querySelectorAll('[aria-selected="true"] .nutrition-fertilizer-name')].map(el=>el.textContent);
     const count=solver.allowedFertilizers.length;
     const fertilizerSummary=count+" / "+solver.fertilizerCount+" "+t("fertilizers");
-    tile(formula,"fertilizer","gold","icon-editor",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? selectedFertilizers.slice(0,2).join("، ")+(count>2?" +"+(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
-    tile(formula, "economics", "gold", "nutrition-price", "—");
+    tile(formula,"fertilizer","gold","home-flask",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? selectedFertilizers.slice(0,2).join("، ")+(count>2?" +"+(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
+    tile(formula, "economics", "gold", "home-flask", "—");
     tile(formula, "overrides", "purple", "cl-sliders", q("solverOverrideSummary").textContent || "—");
     renderSolution();
     const output = section("output").grid;
@@ -988,7 +990,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     } else {
       const elementKey = event.target.closest("[data-target-element]")?.dataset.targetElement;
       returnFocus = { action: key, element: elementKey };
-      open(elementKey ? "target-"+elementKey : key);
+      open(elementKey ? "target-"+elementKey : key === "volume" ? "method" : key);
     }
   });
   function queueRefresh() {

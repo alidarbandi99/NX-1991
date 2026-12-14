@@ -131,10 +131,18 @@ async function exerciseMainButtons(page) {
   assert.deepEqual(actions, [
     "guide", "history", "report", "water", "ro",
     "cultivation", "substrates", "crop", "stage", "method", "formula", "fertilizer", "economics", "overrides",
-    "acid", "prepAcid", "output", "targets",
+    "volume", "acid", "prepAcid", "output", "targets",
     "checks", "calculate",
   ]);
   for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {
+    if(action==="volume") {
+      await page.locator('#nutritionOverview [data-nutrition-action="volume"]').click();
+      await page.locator('#nutritionDetailPanel[data-navigation-key="method"]').waitFor();
+      await assertDirectPage(page,"method");
+      await page.locator("#nutritionDetailPanel #stockDeliveryMode").waitFor();
+      await closeStep(page);
+      continue;
+    }
     const panel = await openStep(page, action);
     await assertDirectPage(page, action);
     console.log("NUTRITION_DIRECT_CARD", action);
@@ -824,6 +832,9 @@ async function exerciseHistory(page){
     await page.evaluate(async()=>{const {setLocale}=await import("/i18n/runtime.js");setLocale("fa",{persist:false});await document.fonts.ready;});
     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
     await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
+    await page.setViewportSize({width:412,height:915});
+    const chrome=await page.evaluate(()=>({background:getComputedStyle(document.documentElement).backgroundColor,theme:document.querySelector('meta[name="theme-color"]').content,icon:document.querySelector('#mobileAppNavigation [data-dashboard-route="map"] use').getAttribute("href"),hero:document.querySelector(".nutrition-hero-art").getAttribute("viewBox")}));
+    assert.deepEqual(chrome,{background:"rgb(16, 23, 19)",theme:"#101713",icon:"#home-satellite",hero:"0 0 1920 1080"});
     if(folder){
       await saveScreenshot(page,"fa-nutrition-start");
       await page.locator(".app-shell").evaluate(shell => {

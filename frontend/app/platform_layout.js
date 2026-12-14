@@ -8,7 +8,7 @@ export function resolvePresentation(platform, narrow) {
 
 // The shared shell owns system insets; synchronize browser and native icon contrast with its active surface.
 export const atlasDarkChrome = doc => doc.documentElement.dataset.uiLayout === "mobile" &&
-  doc.querySelector?.('.app-shell[data-workspace="map"]')?.dataset?.workspace === "map";
+  ["map", "nutrition"].includes(doc.querySelector?.(".app-shell[data-workspace]")?.dataset?.workspace);
 let lastNativeStyle, nativeBarsQueue=Promise.resolve();
 export function syncViewportChrome(document, palette) {
   const mobile = document.documentElement.dataset.uiLayout === "mobile";
