@@ -93,3 +93,30 @@ def test_import_boundaries():
                 elif isinstance(node, ast.ImportFrom):
                     imports = [node.module or ""]
                 assert not any(token in name for name in imports for token in blocked[domain]), path
+
+
+def test_science_http_adapters_have_single_domain_owners():
+    from api.science_modules import router
+
+    owners = {
+        "/soil-test/": "api.soil_lab",
+        "/water-test/": "api.water_lab",
+        "/climate/": "api.climate",
+    }
+    seen = set()
+    checked = set()
+    for route in router.routes:
+        for method in route.methods:
+            identity = (route.path, method)
+            assert identity not in seen
+            seen.add(identity)
+        for prefix, owner in owners.items():
+            if route.path.startswith(prefix):
+                if prefix == "/climate/" and route.endpoint.__module__ == "api.climate_cloud":
+                    continue
+                assert route.endpoint.__module__ == owner, route.path
+                checked.add(owner)
+    assert checked == set(owners.values())
+    assert ("/soil-test/schema", "GET") in seen
+    assert ("/water-test/diagnose", "POST") in seen
+    assert ("/climate/manual-reading", "POST") in seen
