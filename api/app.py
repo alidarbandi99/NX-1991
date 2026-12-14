@@ -1837,7 +1837,14 @@ def recommend(payload: RecommendationRequest) -> dict:
             else None
         )
         proposal = recommend_fertilizers(
-            recipe, ferts=FERTILIZERS, mm=MOLAR_MASSES, water_profile_data=water_profile_data, stock_settings=settings
+            recipe,
+            ferts=FERTILIZERS,
+            mm=MOLAR_MASSES,
+            water_profile_data=water_profile_data,
+            stock_settings=settings,
+            balance_farmer_draft=payload.balance_farmer_draft
+            and payload.tissue_wue is None
+            and "_lab_priority_review" not in recipe,
         )
         if payload.tissue_wue is not None:
             _restrict_tissue_wue_proposal(proposal, payload.tissue_wue)
