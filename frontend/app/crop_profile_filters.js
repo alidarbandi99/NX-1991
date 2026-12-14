@@ -15,7 +15,36 @@ const choiceLabels = {
   nl: { soil:"Grondteelt", hydro:"Hydrocultuur", water:"Waterteelt (DWC / NFT)", aeroponic:"Aeroponics", aquaponic:"Aquaponics", seedling:"Zaailing / vestiging", fruiting:"Vruchtontwikkeling", harvest:"Oogst" },
   zh: { soil:"土壤栽培", hydro:"水培", water:"水耕 (DWC / NFT)", aeroponic:"雾培", aquaponic:"鱼菜共生", seedling:"苗期 / 定植", fruiting:"结果期", harvest:"采收期" },
 };
+// Additional crop identities are selectable even before a nutrient formula is documented.
+// These labels are catalogue entries only: they do not create nutrient targets or compatibility claims.
+const additionalCropLabels = {
+  arugula: ["Arugula","روکولا","Rucola","Rúcula","Rucola","芝麻菜"],
+  basil: ["Basil","ریحان","Basilikum","Albahaca","Basilicum","罗勒"],
+  arabidopsis: ["Arabidopsis","آرابیدوپسیس","Ackerschmalwand","Arabidopsis","Arabidopsis","拟南芥"],
+  cannabis: ["Cannabis","شاهدانه","Hanf","Cáñamo","Hennep","大麻"],
+  rice: ["Rice","برنج","Reis","Arroz","Rijst","水稻"],
+  zucchini: ["Zucchini","کدو سبز","Zucchini","Calabacín","Courgette","西葫芦"],
+  spinach: ["Spinach","اسفناج","Spinat","Espinaca","Spinazie","菠菜"],
+  parsley: ["Parsley","جعفری","Petersilie","Perejil","Peterselie","欧芹"],
+  coriander: ["Coriander","گشنیز","Koriander","Cilantro","Koriander","香菜"],
+  mint: ["Mint","نعناع","Minze","Menta","Munt","薄荷"],
+  kale: ["Kale","کلم کیل","Grünkohl","Col rizada","Boerenkool","羽衣甘蓝"],
+  cabbage: ["Cabbage","کلم برگ","Kohl","Repollo","Kool","甘蓝"],
+  broccoli: ["Broccoli","کلم بروکلی","Brokkoli","Brócoli","Broccoli","西兰花"],
+  cauliflower: ["Cauliflower","گل کلم","Blumenkohl","Coliflor","Bloemkool","花椰菜"],
+  greenBean: ["Green bean","لوبیا سبز","Grüne Bohne","Judía verde","Sperzieboon","四季豆"],
+  okra: ["Okra","بامیه","Okra","Okra","Okra","秋葵"],
+  watermelon: ["Watermelon","هندوانه","Wassermelone","Sandía","Watermeloen","西瓜"],
+  raspberry: ["Raspberry","تمشک قرمز","Himbeere","Frambuesa","Framboos","覆盆子"],
+  blackberry: ["Blackberry","تمشک سیاه","Brombeere","Mora","Braam","黑莓"],
+  chrysanthemum: ["Chrysanthemum","داوودی","Chrysantheme","Crisantemo","Chrysant","菊花"],
+  tulip: ["Tulip","لاله","Tulpe","Tulipán","Tulp","郁金香"],
+  lily: ["Lily","سوسن","Lilie","Lirio","Lelie","百合"],
+  cyclamen: ["Cyclamen","سیکلامن","Alpenveilchen","Ciclamen","Cyclaam","仙客来"],
+};
+const cropLocales = ["en", "fa", "de", "es", "nl", "zh"];
 export function cultivationOrStageLabel(value, key, t, locale) {
+  if (key === "crop" && additionalCropLabels[value]) return additionalCropLabels[value][Math.max(0, cropLocales.indexOf(locale))];
   return (key === "cultivation" || key === "stage" ? choiceLabels[locale]?.[value] : null) || t("cropFilter.value." + value);
 }
 const storageKey = "horticalc.cropProfileFilters.v1";
@@ -88,6 +117,7 @@ export function createCropProfileFilters({ select, t, onChange, getLocale = () =
       const matched = cropFilterValues(profiles, filters, key);
       const values = key === "cultivation" ? [...new Set([...cultivationChoices, ...matched])]
         : key === "stage" ? [...new Set([...growthChoices, ...matched])]
+          : key === "crop" ? [...new Set([...matched, ...cropFilterValues(profiles, {}, "crop"), ...Object.keys(additionalCropLabels)])]
           : key === "substrates" && filters.cultivation ? matched
             : matched.length ? matched : cropFilterValues(profiles, {}, key);
       // A valid user selection with no documented formula must stay selected.
