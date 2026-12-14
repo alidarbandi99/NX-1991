@@ -17,3 +17,13 @@ test("direct report uses exact dose and general sequence, not invented pH", () =
   assert.ok(text.includes("prepSequence"));
   assert.ok(text.includes("prepUnknownPh"));
 });
+
+test("measured pH and missing pH have distinct guidance; verified recipe has final checks", () => {
+  const plan = { mode: "direct", delivery: { manual_ph: { direct: { measured_ph: 6 } } } };
+  const text = farmerPreparationLines(plan, t, true).join("\n");
+  assert.ok(text.includes("prepMeasuredPh: 6"));
+  assert.ok(text.includes("prepRecheckPh"));
+  assert.ok(!text.includes("prepUnknownPh"));
+  assert.ok(text.includes("prepCheckBeforeUse"));
+  assert.ok(!farmerPreparationLines(plan, t, false).join("\n").includes("prepCheckBeforeUse"));
+});

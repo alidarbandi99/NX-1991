@@ -1968,11 +1968,56 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 }
 
 /* Accessible shortcuts below the nutrition header, reusing the existing actions. */
-#nutritionOverview .nutrition-quick-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:6px 2px; }
-#nutritionOverview .nutrition-quick-actions .nutrition-toolbar-button { min-width:0; flex-direction:column; gap:3px; border:0; background:transparent; padding:4px 2px; font-size:.74rem; line-height:1.3; text-align:center; overflow-wrap:anywhere; }
-#nutritionOverview .nutrition-quick-actions .dash-icon { box-sizing:content-box; width:19px; height:19px; padding:10px; border:1px solid #c3dfd7; border-radius:50%; background:#fff; color:#245b51; }
-#nutritionOverview .nutrition-quick-actions [data-nutrition-action="guide"] .dash-icon { background:#e5f4ec; color:#176246; }
-.nutrition-guide-checklist { display:grid; gap:.4rem; margin:.6rem 0; }
-.nutrition-guide-checklist-row { padding:.55rem .65rem; border:1px solid #cbded3; border-radius:.5rem; }
-.nutrition-guide-checklist dt { color:#246b91; font-weight:700; font-size:.84rem; }
-.nutrition-guide-checklist dd { margin:.2rem 0 0; font-size:.87rem; line-height:1.65; overflow-wrap:anywhere; }
+#nutritionOverview .nutrition-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+  padding: 6px 2px;
+}
+#nutritionOverview .nutrition-quick-actions .nutrition-toolbar-button {
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  font-size: .74rem;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#nutritionOverview .nutrition-quick-actions .dash-icon {
+  box-sizing: content-box;
+  width: 19px;
+  height: 19px;
+  padding: 10px;
+  border: 1px solid #c3dfd7;
+  border-radius: 50%;
+  background: #fff;
+  color: #245b51;
+}
+#nutritionOverview .nutrition-quick-actions [data-nutrition-action="guide"] .dash-icon {
+  background: #e5f4ec;
+  color: #176246;
+}
+.nutrition-guide-checklist {
+  display: grid;
+  gap: .4rem;
+  margin: .6rem 0;
+}
+.nutrition-guide-checklist-row {
+  padding: .55rem .65rem;
+  border: 1px solid #cbded3;
+  border-radius: .5rem;
+}
+.nutrition-guide-checklist dt {
+  color: #246b91;
+  font-weight: 700;
+  font-size: .84rem;
+}
+.nutrition-guide-checklist dd {
+  margin: .2rem 0 0;
+  font-size: .87rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}

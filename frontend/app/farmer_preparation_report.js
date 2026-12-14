@@ -12,7 +12,7 @@ function scopeLines(scope, items, plan, t) {
   const lines = items.map(item => item.name + " — " + amount(item.stock_amount ?? item.separate_delivery_ml ?? item.recipe_amount, item.unit));
   lines.push(t(key("prepMeasuredPh")) + ": " + (reading.measured_ph ?? "—"));
   if (Number.isFinite(acid?.residual_meq_l)) lines.push(t(key("prepResidual")) + ": " + acid.residual_meq_l);
-  return [...lines, t(key("prepUnknownPh")), ...acidLines(reading.water_treatment, t)];
+  return [...lines, ...(!Number.isFinite(reading.measured_ph) ? [t(key("prepUnknownPh"))] : [t(key("prepRecheckPh"))]), ...acidLines(reading.water_treatment, t)];
 }
 function tankLines(plan, t) {
   const lines = [];
@@ -40,7 +40,7 @@ export function farmerPreparationLines(plan, t, verified) {
     lines.push(...acidLines(acid, t));
   } else if (!Object.keys(plan.settings?.water_acid_advice || {}).length) lines.push(t(key("prepNoAcid")));
   if (verified) {
-    lines.push(t(key("prepSequence")));
+    lines.push(t(key("prepSequence")), t(key("prepCheckBeforeUse")));
     if (plan.mode !== "direct") lines.push(t(key("prepSeparate")));
   }
   return lines;

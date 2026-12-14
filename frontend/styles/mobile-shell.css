@@ -255,3 +255,15 @@ html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button:last-child {
 
 /* Mobile system Back handles all main workspaces; do not reserve header space. */
 html[data-ui-layout="mobile"] #workspaceBack { display:none !important; }
+
+/* Product names stay in English in the shared mobile header. */
+html[data-ui-layout="mobile"] .dash-brand .nutrilab-brand-name {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: system-ui, sans-serif;
+  font-weight: 650;
+  font-size: 11px;
+  letter-spacing: .02em;
+  color: #245b51;
+  white-space: nowrap;
+}
