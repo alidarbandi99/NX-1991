@@ -464,6 +464,7 @@ html[data-ui-layout="mobile"] #mobileAtlas {
 
 #mobileAtlas .atlas-location-tiles img {
   position: absolute;
+  z-index: 0;
   width: 256px;
   height: 256px;
   max-width: none;
@@ -595,9 +596,6 @@ html[data-ui-layout] #mobileAtlas > #landAssessmentDialog > #landFieldActions {
   pointer-events: auto;
 }
 
-#mobileAtlas .atlas-location-tiles img {
-  z-index: 0;
-}
 
 #mobileAtlas .atlas-index-summary {
   display: grid;

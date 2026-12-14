@@ -56,6 +56,21 @@ try{
   await page.locator("#landSaveField").click();
   await page.locator("#atlasRecords option").filter({hasText:"Atlas OSM test field"}).waitFor({state:"attached"});
   await page.locator("#atlasMapFrame").waitFor();
+  assert.equal(await atlas.locator('[data-atlas-target="details"]').count(),1,"One edit entry only");
+  assert.equal(await atlas.locator('[data-atlas-target="archive"]').count(),1,"One archive entry only");
+  for(const [target,visible] of [["details","#landName"],["archive","#landRecords"],["analyze","#landAnalyzeAll"],["scenes","#landStart"],["soil","#landProperty"],["layers","#landLayer"]]){
+    await atlas.locator(`[data-atlas-target="${target}"]`).click();
+    await page.locator(visible).waitFor({state:"visible"});
+    await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+    await page.locator("#atlasMapFrame").waitFor();
+    console.log("ATLAS CONTROL ROUTE PASS",target);
+  }
+  for(const key of ["ndvi","ndmi","ndwi","ndre"]){
+    await atlas.locator(`[data-atlas-index="${key}"]`).click();
+    await page.locator("#landAnalyzeAll").waitFor();
+    await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+    await page.locator("#atlasMapFrame").waitFor();
+  }
   await atlas.locator('[data-atlas-target="report"]').click();
   await page.locator("#landAssessmentDialog[open]").waitFor();
   await page.locator("#landOutput").filter({hasText:"Atlas OSM test field"}).waitFor();
@@ -148,6 +163,15 @@ try{
   const overflow=await page.locator("#landAssessmentDialog").evaluate(el=>el.scrollWidth>el.clientWidth+2);
   assert.equal(overflow,false,"Mobile dialog overflow");
   assert.equal(await page.locator("#landAssessmentDialog").evaluate(el=>el.open),true);
+  await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+  await page.locator("#atlasMapFrame").waitFor();
+  for(const [route,visible] of [["water-lab","#waterLabOverview"],["soil","#soilTestDialog"],["tissue","#plantTissueDialog"],["climate","#climateV4"]]){
+    await atlas.locator(`.atlas-science-links [data-dashboard-route="${route}"]`).click();
+    await page.locator(visible).waitFor();
+    await page.locator('#mobileAppNavigation [data-dashboard-route="map"]').click();
+    await page.locator("#atlasMapFrame").waitFor();
+    console.log("ATLAS SCIENCE ROUTE PASS",route);
+  }
   console.log("LAND BROWSER PASS: real Sentinel / ISRIC / WorldCover, Persian inputs, map selection, IndexedDB offline restore, JSON export, mobile width");
 }catch(error){
   console.error("Land status:",await page.locator("#landStatus").textContent().catch(()=>"(unavailable)"));

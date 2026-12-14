@@ -126,6 +126,8 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
 
   function renderControls(field) {
     root.querySelectorAll("[data-atlas-needs-field], [data-atlas-index]").forEach(b => { b.disabled = !field; });
+    const sourceButton = root.querySelector('[data-atlas-target="source"]');
+    if (sourceButton) sourceButton.disabled = !field || !fieldRecords().some(r=>r.data);
     root.querySelectorAll("[data-atlas-layer]").forEach(b => {
       b.setAttribute("aria-pressed", String(b.dataset.atlasLayer === layer));
     });
@@ -225,7 +227,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   function openTarget(target) {
     const targets = {
       archive: "landRecords", add: "landName", details: "landName", report: "landOutput",
-      scenes: "landStart", analyze: "landAnalyzeAll", soil: "landProperty", source: "landOutput", records: "landRecords"
+      scenes: "landStart", analyze: "landAnalyzeAll", soil: "landProperty", source: "landOutput"
     };
     const kinds = { scenes: ["sentinel", "eopf"], soil: ["soilgrids"], analyze: ["raster", "sentinel", "eopf"] }[target];
     const records = fieldRecords();
