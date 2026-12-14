@@ -123,7 +123,7 @@ async function exerciseMainButtons(page) {
   const shortcutStyles=await shortcuts.evaluateAll(buttons=>buttons.map(button=>{
     const rect=button.getBoundingClientRect();
     const icon=button.querySelector(".dash-icon");
-    return {width:rect.width,height:rect.height,tint:getComputedStyle(icon).backgroundColor};
+    return {width:rect.width,height:rect.height,tint:button.ownerDocument.defaultView.getComputedStyle(icon).backgroundColor};
   }));
   assert.ok(shortcutStyles.every(s=>s.width>=44&&s.height>=44));
   assert.ok(shortcutStyles.every(s=>Math.abs(s.width-shortcutStyles[0].width)<2));

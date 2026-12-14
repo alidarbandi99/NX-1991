@@ -66,10 +66,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 34px;
-  padding: 2px 6px;
+  min-height: 32px;
+  padding: 6px 9px;
   font-size: 12px;
   color: var(--nutrition-muted);
+  margin: 4px 0 8px;
+  background: #fff;
+  border: 1px solid #dfe9dd;
+  border-radius: 9px;
 }
 
 #nutritionOverview .nutrition-dot {
@@ -84,9 +88,9 @@
   background: #fff;
   border: 1px solid #dfe9dd;
   border-radius: 13px;
-  padding: 5px 6px 6px;
-  margin-bottom: 6px;
-  box-shadow: 0 2px 5px #173b2510;
+  padding: 8px;
+  margin-bottom: 9px;
+  box-shadow: none;
 }
 
 #nutritionOverview .nutrition-panel h3 {
@@ -97,12 +101,14 @@
   font-size: clamp(12px, 3.75vw, 16px);
   color: var(--nutrition-ink);
   line-height: 1.2;
+  margin-bottom: 8px;
+  font-weight: 750;
 }
 
 #nutritionOverview .nutrition-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
+  gap: 6px;
 }
 
 #nutritionOverview :is(.nutrition-tile, .nutrition-choice) {
@@ -147,7 +153,7 @@
   height: 29px;
   flex: none;
   color: color-mix(in srgb, var(--nutrition-accent) 78%, #17332d);
-  border-radius: 8px;
+  border-radius: 9px;
   background: color-mix(in srgb, var(--nutrition-accent) 13%, white);
 }
 
@@ -174,6 +180,7 @@
   font-size: clamp(9px, 2.7vw, 11px);
   color: var(--nutrition-muted);
   overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 #nutritionOverview .nutrition-label select {
@@ -214,13 +221,13 @@
 #nutritionOverview .nutrition-target {
   display: grid;
   padding: 0;
-  border: 0;
+  border: 1px solid #dce5df;
   min-height: 44px;
   text-align: center;
   border-radius: 7px;
   overflow: hidden;
   min-width: 0;
-  box-shadow: 0 1px 3px #1b3e2220;
+  box-shadow: none;
 }
 
 #nutritionOverview .nutrition-target-0 {
@@ -248,14 +255,15 @@
 }
 
 #nutritionOverview .nutrition-target b {
-  color: #fff;
+  color: #233b30;
   font-size: 11px;
   padding: 2px 1px;
-  background: linear-gradient(150deg, color-mix(in srgb, var(--nutrient-color) 70%, white), var(--nutrient-color));
+  background: color-mix(in srgb,var(--nutrient-color) 14%,white);
+  border-bottom: 2px solid var(--nutrient-color);
 }
 
 #nutritionOverview .nutrition-target strong {
-  min-height: 17px;
+  min-height: 24px;
   font-size: clamp(.62rem, 2.1vw, 1rem);
   white-space: nowrap;
   overflow: hidden;
@@ -263,13 +271,14 @@
   color: #253b2c;
   padding: 2px;
   overflow-wrap: normal;
-  background: color-mix(in srgb, var(--nutrient-color) 8%, white);
+  background: #fff;
+  font-variant-numeric: tabular-nums;
 }
 
 #nutritionOverview .nutrition-dock {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
+  gap: 8px;
   padding: 3px 0 5px;
 }
 
@@ -278,7 +287,7 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 44px;
+  min-height: 48px;
   border: 0;
   border-radius: 10px;
   font-weight: 700;
@@ -288,7 +297,7 @@
 }
 
 #nutritionOverview .nutrition-dock .nutrition-calculate {
-  background: linear-gradient(160deg, #327c72, #23685e);
+  background: #216b56;
   color: #fff;
 }
 
@@ -558,9 +567,9 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
 
 #nutritionDetailPanel .nutrition-report-content {
   min-width: 0;
-  padding: .75rem;
+  padding: .65rem;
   border: 1px solid var(--app-border);
-  border-inline-start: 4px solid #8063ac;
+  border-inline-start: 1px solid var(--app-border);
   border-radius: .8rem;
   background: var(--app-panel);
   color: var(--app-text);
@@ -1809,9 +1818,10 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 .nutrition-guide {
   display: grid;
   gap: 1rem;
-  line-height: 1.85;
+  line-height: 1.7;
   min-width: 0;
   overflow-wrap: anywhere;
+  text-align: start;
 }
 
 .nutrition-guide p {
@@ -1855,6 +1865,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   font-weight: 700;
   margin: 0 0 .25rem;
   font-size: .92rem;
+  text-align: start;
 }
 
 .nutrition-guide-number {
@@ -2044,52 +2055,169 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 }
 
 /* Structured farmer report: native tables with isolated numbers. */
-#nutritionDetailPanel .nutrition-report-content { padding:.65rem; border-inline-start:1px solid var(--app-border); }
-.nutrition-printable { display:grid; gap:.75rem; min-width:0; text-align:start; }
-.nutrition-printable h3,.nutrition-report-section h4 { margin:0 0 .4rem; color:#236a51; font-weight:700; }
-.nutrition-report-section { min-width:0; padding:.65rem; border:1px solid var(--app-border); border-radius:.65rem; }
-.nutrition-report-section p,.nutrition-printable p { margin:.2rem 0; line-height:1.6; overflow-wrap:anywhere; unicode-bidi:plaintext; text-align:start; }
-.nutrition-report-notice { border-inline-start:3px solid #a76b20; padding:.55rem .65rem; background:var(--app-panel); }
-.nutrition-report-table-wrap { overflow-x:auto; min-width:0; max-width:100%; }
-.nutrition-report-table { width:100%; border-collapse:collapse; font-size:.8rem; }
-.nutrition-report-table th,.nutrition-report-table td { border-bottom:1px solid var(--app-border); padding:.4rem .3rem; text-align:start; vertical-align:top; }
-.nutrition-report-table th { background:var(--app-panel); font-weight:700; }
-.nutrition-report-table .nutrition-report-number { direction:ltr; unicode-bidi:isolate; text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.nutrition-report-table [scope=row] { direction:ltr; unicode-bidi:isolate; white-space:nowrap; }
-.nutrition-report-more { flex:1 1 100%!important; border:1px solid var(--app-border); border-radius:.6rem; padding:.45rem .65rem; }
-.nutrition-report-more summary { cursor:pointer; font-weight:650; min-height:32px; }
-.nutrition-report-secondary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; margin-top:.4rem; }
-.nutrition-report-section summary { cursor:pointer; font-weight:700; color:#236a51; }
-.nutrition-report-spacer { height:.5rem; }
-@media print { .nutrition-report-table-wrap { overflow:visible; } }
+.nutrition-printable {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+  text-align: start;
+}
+
+.nutrition-printable h3, .nutrition-report-section h4 {
+  margin: 0 0 .4rem;
+  color: #236a51;
+  font-weight: 700;
+}
+
+.nutrition-report-section {
+  min-width: 0;
+  padding: .65rem;
+  border: 1px solid var(--app-border);
+  border-radius: .65rem;
+}
+
+.nutrition-report-section p, .nutrition-printable p {
+  margin: .2rem 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+.nutrition-report-notice {
+  border-inline-start: 3px solid #a76b20;
+  padding: .55rem .65rem;
+  background: var(--app-panel);
+}
+
+.nutrition-report-table-wrap {
+  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nutrition-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8rem;
+}
+
+.nutrition-report-table th, .nutrition-report-table td {
+  border-bottom: 1px solid var(--app-border);
+  padding: .4rem .3rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.nutrition-report-table th {
+  background: var(--app-panel);
+  font-weight: 700;
+}
+
+.nutrition-report-table .nutrition-report-number {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nutrition-report-table [scope="row"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.nutrition-report-more {
+  flex: 1 1 100% !important;
+  border: 1px solid var(--app-border);
+  border-radius: .6rem;
+  padding: .45rem .65rem;
+}
+
+.nutrition-report-more summary {
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 32px;
+}
+
+.nutrition-report-secondary {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .45rem;
+  margin-top: .4rem;
+}
+
+.nutrition-report-section summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #236a51;
+}
+
+.nutrition-report-spacer {
+  height: .5rem;
+}
+
+@media print {
+  .nutrition-report-table-wrap {
+    overflow: visible;
+  }
+}
 
 /* Guide and history are independent full-page reading surfaces. */
-.nutrition-guide { text-align:start; line-height:1.7; }
-.nutrition-guide p,.nutrition-guide dd { unicode-bidi:plaintext; text-align:start; }
-.nutrition-guide-step-title { text-align:start; }
-#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryCard { border:1px solid var(--app-border); border-radius:.75rem; padding:.6rem; }
-#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryEmpty { padding:.8rem .35rem; text-align:center; }
-#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryDialogOutput { white-space:pre-wrap; overflow-wrap:anywhere; unicode-bidi:plaintext; text-align:start; }
-#nutritionOverview .nutrition-label small { line-height:1.35; }
-#nutritionOverview .nutrition-target b { background:color-mix(in srgb,var(--nutrient-color) 14%,white); color:#233b30; border-bottom:2px solid var(--nutrient-color); }
-#nutritionOverview .nutrition-target strong { background:#fff; font-variant-numeric:tabular-nums; min-height:24px; }
-#nutritionOverview .nutrition-target { border:1px solid #dce5df; box-shadow:none; }
-#nutritionOverview .nutrition-panel { padding:8px; margin-bottom:9px; box-shadow:none; }
-#nutritionOverview .nutrition-panel h3 { margin-bottom:8px; font-weight:750; }
-#nutritionOverview .nutrition-grid { gap:6px; }
-#nutritionOverview .nutrition-tile { background:#fff; box-shadow:none; }
-#nutritionOverview .nutrition-icon { border-radius:9px; }
-#nutritionOverview .nutrition-status { min-height:32px; margin:4px 0 8px; background:#fff; border:1px solid #dfe9dd; border-radius:9px; padding:6px 9px; }
-#nutritionOverview .nutrition-status[data-state="available"] .nutrition-dot { background:#247b9b; }
-#nutritionOverview .nutrition-status[data-state="empty"] .nutrition-dot { background:#78877f; }
-#nutritionOverview .nutrition-status[data-state="running"] .nutrition-dot { background:#a76b20; }
-#nutritionOverview .nutrition-dock { gap:8px; }
-#nutritionOverview .nutrition-dock button { min-height:48px; }
-#nutritionOverview .nutrition-dock .nutrition-calculate { background:#216b56; }
-#nutritionOverview .nutrition-dock [data-nutrition-action="checks"] { border:1px solid #c9e0e5; }
-@media (width <= 699px) {
-  #nutritionOverview .nutrition-toolbar { position:static; min-height:44px; padding:6px 10px; }
+.nutrition-guide p, .nutrition-guide dd {
+  unicode-bidi: plaintext;
+  text-align: start;
 }
+
+#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryCard {
+  border: 1px solid var(--app-border);
+  border-radius: .75rem;
+  padding: .6rem;
+}
+
+#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryEmpty {
+  padding: .8rem .35rem;
+  text-align: center;
+}
+
+#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryDialogOutput {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+#nutritionOverview .nutrition-tile {
+  background: #fff;
+  box-shadow: none;
+}
+
+#nutritionOverview .nutrition-status[data-state="available"] .nutrition-dot {
+  background: #247b9b;
+}
+
+#nutritionOverview .nutrition-status[data-state="empty"] .nutrition-dot {
+  background: #78877f;
+}
+
+#nutritionOverview .nutrition-status[data-state="running"] .nutrition-dot {
+  background: #a76b20;
+}
+
+#nutritionOverview .nutrition-dock [data-nutrition-action="checks"] {
+  border: 1px solid #c9e0e5;
+}
+
+@media (width <= 699px) {
+  #nutritionOverview .nutrition-toolbar {
+    position: static;
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+}
+
 @media (width < 350px) {
-  #nutritionOverview .nutrition-targets { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #nutritionOverview .nutrition-targets {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
 }
