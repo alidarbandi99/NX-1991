@@ -107,6 +107,14 @@ test("stored satellite index report rejects values that cannot be rendered as fi
   assert.ok(Math.abs(b[0]+20037508.342789244)<.00001 && b[1]===0 && b[2]===0);
   assert.equal(new URL(previewTileURL("map",10,650,400)).searchParams.get("LAYERS"),"esa-worldcover-map-10m-2021-v2_map");
   assert.equal(new URL(previewTileURL("fcc",10,650,400)).searchParams.get("LAYERS"),"esa-worldcover-s2rgbnir-10m-2021-v2_fcc");
+  for (const layer of ["tcc","map","fcc"]) {
+    const primary=new URL(previewTileURL(layer,17,86325,55240));
+    const alternate=new URL(previewTileURL(layer,17,86325,55240,true));
+    assert.equal(alternate.origin,"https://titiler.terrascope.be");
+    assert.equal(alternate.searchParams.get("CRS"),"EPSG:3857");
+    assert.equal(alternate.searchParams.get("TIME"),"2021-01-01");
+    for (const key of ["LAYERS","BBOX","WIDTH","HEIGHT","FORMAT"]) assert.equal(alternate.searchParams.get(key),primary.searchParams.get(key));
+  }
   assert.equal(previewTileURL("road",2,-1,1),"https://tile.openstreetmap.org/2/3/1.png");
   assert.throws(()=>previewTileURL("unknown",2,1,1));
   assert.throws(()=>previewTileURL("tcc",2,1,4));
