@@ -256,7 +256,7 @@ async function exerciseDrawers(page) {
 }
 async function exerciseCompleteFormulaBank(page) {
   const fullBank = await page.evaluate(async () => {
-    const response = await fetch("/nutrient-solutions");
+    const response = await globalThis.fetch("/nutrient-solutions");
     if (!response.ok) throw new Error("Formula catalogue failed: " + response.status);
     return response.json();
   });
