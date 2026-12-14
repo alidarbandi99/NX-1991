@@ -5,7 +5,7 @@ import {
   compactSolverHistoryPreview,
   formatSolverHistorySummary,
 } from "../../frontend/app/history.js";
-import { buildReviewedSolverPrintableText, buildSolverPrintableText, manualReportAllowed } from "../../frontend/app/solver_printable.js";
+import { buildReviewedSolverPrintableText, buildSolverPrintableText, manualReportAllowed, buildPracticalFarmerDocument, farmerDocumentText } from "../../frontend/app/solver_printable.js";
 import solverReports from "../../frontend/i18n/solver_reports.js";
 import { createUnitService } from "../../frontend/app/units.js";
 
@@ -123,7 +123,7 @@ test("manual report override never changes the dose or unlocks unverified stock 
   assert.match(farmerDraft, /solver\.reportStatus\.applicationUnverified/);
   assert.equal(farmerDraft.match(/Calcium material/g).length, 1);
   assert.doesNotMatch(farmerDraft, /draft_only|reportStatus\.draft/);
-  assert.match(farmerDraft, /pair_risk/);
+  assert.match(farmerDraft, /solver\.farmer\.pair_risk/);
   assert.doesNotMatch(buildReviewedSolverPrintableText({ ...options, result: blocked, allowManualReport: true }), /Calcium material/);
   const unknown = { ...result, nutrient_diagnostics: { ...result.nutrient_diagnostics, manual_nutrient_limits: { can_export_with_warning: false } } };
   assert.equal(manualReportAllowed(unknown), false);
@@ -186,4 +186,21 @@ test("farmer report reserves executable status for verified targets and an appro
   };
   assert.match(status(wue), /contextTools\.tissue — solver\.reportStatus\.used/);
   assert.doesNotMatch(status(wue), /solver\.reportStatus\.executable/);
+});
+
+test("structured farmer report retains archived material units, unverified bounds and translated blocking reasons",()=>{
+  const units=createUnitService();
+  const result={fertilizers:[{name:"Archived liquid",grams:20},{name:"Tiny solid",grams:0.0000000047476}],
+    targets_mg_per_l:{N_total:100},nutrient_diagnostics:{feasibility:{application_status:"draft_only",warnings:[]},elements:{N_total:{water_mg_per_l:null,water_known_contribution_mg_per_l:0,final_mg_per_l:null,final_known_contribution_mg_per_l:99,fertilizer_mg_per_l:99}}},
+    delivery_checks:{can_apply:false,blocking_reasons:["pair_risk","delivered_targets_unverified"]}};
+  const t=(key,params={})=>[key,...Object.values(params)].join(" ");
+  const model=buildPracticalFarmerDocument({result,t,units,liters:1000,fertilizerKinds:{"Archived liquid":"liquid","Tiny solid":"solid"}});
+  assert.equal(model.verified,false);
+  const rows=model.sections.find(s=>s.key==="doses").rows;
+  assert.equal(rows[0][3],"mL");
+  assert.equal(rows[1][3],"µg");
+  assert.ok(Number(rows[1][2])>0);
+  assert.match(farmerDocumentText(model),/solver\.farmer\.pair_risk/);
+  assert.match(model.sections.find(s=>s.key==="comparison").rows.find(r=>r[0]==="N")[4],/^≥/);
+  assert.match(farmerDocumentText(model),/solver\.farmer\.prepDraft/);
 });

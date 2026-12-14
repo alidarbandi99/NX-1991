@@ -43,6 +43,10 @@ export function addNutritionReportActions({ commands, output, text, i18n, notifi
     } finally { if (current()) control.disabled = false; }
   });
   button("copy", copyLabel, () => notifications.copyText(text));
-  button("print", printLabel, () => printFarmerReport(output, i18n, true));
+  button("print", printLabel, () => {
+    const printable=output.cloneNode(true);
+    for(const detail of printable.querySelectorAll("details")) detail.open=true;
+    printFarmerReport(printable,i18n,true);
+  });
   return {more,secondary};
 }

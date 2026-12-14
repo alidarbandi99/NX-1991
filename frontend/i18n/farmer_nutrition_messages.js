@@ -1,5 +1,6 @@
 export default {
   "en": {
+    "solver.farmer.pair_risk": "Potential incompatibility between fertilizers: review the preparation plan.",
     "solver.farmer.details": "More options",
     "solver.farmer.warnings": "Warnings and review",
     "solver.farmer.delivered_target_outside_bounds": "Final concentration is outside the documented limits.",
@@ -35,6 +36,7 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Acid dose unavailable: check inputs."
   },
   "fa": {
+    "solver.farmer.pair_risk": "احتمال ناسازگاری بین کودها وجود دارد؛ برنامه آماده‌سازی را بررسی کنید.",
     "solver.farmer.details": "گزینه‌های بیشتر",
     "solver.farmer.warnings": "هشدارها و موارد بازبینی",
     "solver.farmer.delivered_target_outside_bounds": "غلظت نهایی خارج از حدود مستند است.",
@@ -70,6 +72,7 @@ export default {
     "solver.farmer.prepAcidUnavailable": "دوز اسید موجود نیست؛ اطلاعات ورودی را بررسی کنید."
   },
   "de": {
+    "solver.farmer.pair_risk": "Mögliche Unverträglichkeit zwischen Düngern: Vorbereitungsplan prüfen.",
     "solver.farmer.details": "Weitere Optionen",
     "solver.farmer.warnings": "Warnungen und Prüfung",
     "solver.farmer.delivered_target_outside_bounds": "Endkonzentration außerhalb belegter Grenzen.",
@@ -105,6 +108,7 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Säuredosis nicht verfügbar; Eingaben prüfen."
   },
   "es": {
+    "solver.farmer.pair_risk": "Posible incompatibilidad entre fertilizantes: revise el plan de preparación.",
     "solver.farmer.details": "Más opciones",
     "solver.farmer.warnings": "Avisos y revisión",
     "solver.farmer.delivered_target_outside_bounds": "Concentración final fuera de límites documentados.",
@@ -140,6 +144,7 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Dosis ácida no disponible; revisar datos."
   },
   "nl": {
+    "solver.farmer.pair_risk": "Mogelijke onverenigbaarheid tussen meststoffen: controleer het bereidingsplan.",
     "solver.farmer.details": "Meer opties",
     "solver.farmer.warnings": "Waarschuwingen en controle",
     "solver.farmer.delivered_target_outside_bounds": "Eindconcentratie buiten gedocumenteerde grenzen.",
@@ -175,6 +180,7 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Zuurdosis niet beschikbaar; controleer invoer."
   },
   "zh": {
+    "solver.farmer.pair_risk": "肥料之间可能不兼容：请审核配制方案。",
     "solver.farmer.details": "更多选项",
     "solver.farmer.warnings": "警告和审核",
     "solver.farmer.delivered_target_outside_bounds": "最终浓度超出有据限值。",

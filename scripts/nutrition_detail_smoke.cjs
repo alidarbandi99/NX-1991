@@ -764,6 +764,11 @@ async function exerciseRecipe(page){
   assert.ok((await page.evaluate(()=>globalThis.__nutritionPrint)).length>20);
   await page.evaluate(()=>globalThis.dispatchEvent(new globalThis.Event("afterprint")));
   await capture(page,"fa-recipe-report");
+  await panel.locator('[data-report-detail="prepPlan"]').click();
+  await assertDirectPage(page,"prepPlan");
+  await panel.locator(".nutrition-report-section").waitFor();
+  await panel.locator("#nutritionDetailBody > button").click();
+  await panel.locator('[data-report-detail="comparison"]').waitFor();
   await panel.locator(".nutrition-report-actions").getByRole("button", {name:"مقایسه عناصر",exact:true}).click();
   await assertDirectPage(page, "comparison");
   await panel.locator("#solverTargetsResultsTable").waitFor();

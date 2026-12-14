@@ -73,6 +73,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
       osmosisPercent: setup.water_profile?.osmosis_percent || 0,
       fertilizerKinds: detail?.fertilizer_kinds || {},
       farmerReport: true,
+      locale: i18n.getLocale(),
       t,
       units,
     });
@@ -342,7 +343,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
           && activeDialogDetail === detail && detailIsOpen() && versions.isConnected;
         const otherId = versions.value;
         dialogOutput.dir = i18n.getLocale() === "fa" ? "rtl" : "ltr";
-      dialogOutput.textContent = detailText(detail);
+        dialogOutput.textContent = detailText(detail);
         if (!otherId) return;
         try {
           const comparison = await api.compareSolverVersions(detail.id, otherId, t("errors.loadSolverHistoryEntry"));

@@ -45,14 +45,19 @@ function farmerComparisonLines(result, t, farmerReport) {
   return ["", comparison.title, ...buildAlignedRows(comparison.headers, comparison.rows, [1, 2, 3, 4, 5, 6]), comparison.evidence];
 }
 
-export function farmerDoseRows(fertilizers, { t, units, fertilizerCatalogue = [], locale = "en" }) {
+export function farmerDoseRows(fertilizers, { t, units, fertilizerCatalogue = [], fertilizerKinds = {}, locale = "en", practical = false }) {
   const catalogue = new Map(fertilizerCatalogue.map(item => [item.name, item]));
   const rows = fertilizers.filter(item => Number.isFinite(item.grams) && item.grams > 0).map(({ name, grams }) => {
-    const material = catalogue.get(name);
+    const storedKind=fertilizerKinds[name];
+    const material = catalogue.get(name) || (["solid","liquid"].includes(storedKind)?{name,liquid:storedKind==="liquid"}:null);
     const label = material ? compactFertilizerLabel(material, locale) : name;
     const identity = [...new Set([label, name])].join(" · ");
     const type = typeof material?.liquid === "boolean" ? t(material.liquid ? "common.liquid" : "common.solid") : "—";
     const definition = material || name;
+    if (practical && material?.liquid===false) {
+      const [factor,symbol]=grams>=1000?[1000,"kg"]:grams<.001?[.000001,"µg"]:grams<1?[.001,"mg"]:[1,"g"];
+      return [identity,type,String(Number((grams/factor).toPrecision(8))),symbol];
+    }
     return [identity, type, units.formatDoseDisplay(grams, definition), units.doseUnitDefinition(definition).symbol];
   });
   return rows;
@@ -232,15 +237,15 @@ export function farmerReportVerified(result) {
   return result?.nutrient_diagnostics?.feasibility?.application_status==="verified_targets"
     && (!checks || checks.can_apply===true) && Boolean(plan?.complete && plan.exportable);
 }
-export function buildPracticalFarmerDocument({result,t,units,fertilizerCatalogue,locale,liters}) {
+export function buildPracticalFarmerDocument({result,t,units,fertilizerCatalogue,fertilizerKinds,locale,liters}) {
   const verified=farmerReportVerified(result);
   const comparison=farmerNutrientComparison(result,t);
   const volume=Number.isFinite(liters)?units.formatVolumeValue(units.litersToDisplayVolume(liters))+" "+units.getVolumeUnitDefinition().symbol:"—";
   const key="solver.farmer.";
-  const recognized=new Set(["delivered_target_outside_bounds","delivered_targets_unverified","nutrient_targets_unverified"]);
+  const recognized=new Set(["delivered_target_outside_bounds","delivered_targets_unverified","nutrient_targets_unverified","pair_risk"]);
   const notices=[...new Set((result?.delivery_checks?.blocking_reasons||[]).map(reason=>t(key+(recognized.has(reason)?reason:"reviewRequired"))))];
   const preparation=farmerPreparationLines(result?.delivery_plan,t,verified);
-  const doses=farmerDoseRows(result?.fertilizers||[],{t,units,fertilizerCatalogue,locale});
+  const doses=farmerDoseRows(result?.fertilizers||[],{t,units,fertilizerCatalogue,fertilizerKinds,locale,practical:true});
   return {title:t("solver.clipboardTitle"),verified,notices:verified?[]:[t("solver.reportStatus.applicationUnverified"),...notices],context:t("stock.context",{volume}),sections:[
     {key:"preparation",title:preparation[0],lines:preparation.slice(1)},
     {key:"doses",title:t(key+"usedFertilizers"),headers:[t("common.fertilizer"),t("common.productType"),t("common.amount"),t("common.unit")],rows:doses,lines:doses.length?[]:[t("solver.noFertilizersCalculated")]},
