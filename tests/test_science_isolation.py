@@ -33,7 +33,12 @@ def test_plant_tissue_has_only_opt_in_read_only_context():
 
 
 def test_soil_has_only_opt_in_read_only_context():
-    ui = (ROOT / "frontend/app/science_modules.js").read_text(encoding="utf-8")
+    ui = (ROOT / "frontend/app/soil_workspace.js").read_text(encoding="utf-8")
+    composition = (ROOT / "frontend/app/science_modules.js").read_text(encoding="utf-8")
+    assert "mountSoilWorkspace(" in composition
+    assert "mountClimateWorkspace(" in composition
+    assert "mountClimateWorkspace" not in ui
+    assert "/climate/" not in ui
     main = (ROOT / "frontend/app/main.js").read_text(encoding="utf-8")
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     assert (
@@ -96,27 +101,30 @@ def test_import_boundaries():
 
 
 def test_science_http_adapters_have_single_domain_owners():
-    from api.science_modules import router
+    from api.app import app
+    from api.climate import router as climate_router
+    from api.climate_cloud import router as cloud_router
+    from api.soil_lab import router as soil_router
+    from api.water_lab import router as water_router
 
     owners = {
-        "/soil-test/": "api.soil_lab",
-        "/water-test/": "api.water_lab",
-        "/climate/": "api.climate",
+        "api.soil_lab": (soil_router, "/soil-test/"),
+        "api.water_lab": (water_router, "/water-test/"),
+        "api.climate": (climate_router, "/climate/"),
+        "api.climate_cloud": (cloud_router, "/climate/cloud/"),
     }
     seen = set()
-    checked = set()
-    for route in router.routes:
-        for method in route.methods:
-            identity = (route.path, method)
-            assert identity not in seen
-            seen.add(identity)
-        for prefix, owner in owners.items():
-            if route.path.startswith(prefix):
-                if prefix == "/climate/" and route.endpoint.__module__ == "api.climate_cloud":
-                    continue
-                assert route.endpoint.__module__ == owner, route.path
-                checked.add(owner)
-    assert checked == set(owners.values())
+    schema = app.openapi()["paths"]
+    for owner, (router, prefix) in owners.items():
+        assert router.routes
+        for route in router.routes:
+            assert route.path.startswith(prefix)
+            assert route.endpoint.__module__ == owner
+            for method in route.methods:
+                identity = (route.path, method)
+                assert identity not in seen
+                seen.add(identity)
+                assert method.lower() in schema[route.path]
     assert ("/soil-test/schema", "GET") in seen
     assert ("/water-test/diagnose", "POST") in seen
     assert ("/climate/manual-reading", "POST") in seen
