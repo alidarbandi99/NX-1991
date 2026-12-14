@@ -1,5 +1,6 @@
 /* Owner-approved Nutrition V4 overview. Shared navigation and safe areas are owned by mobile-shell.css. */
 #nutritionOverview {
+  --app-surface: #fff;
   --nutrition-ink: #14241c;
   --nutrition-muted: #42594a;
 
@@ -1471,4 +1472,36 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 
 #nutritionDetailBody dialog.acid-edit-dialog[data-editor-kind="choice"] .acid-edit-choice {
   min-block-size: 44px;
+}
+
+/* All nutrition pickers share one opaque surface. Keep focus visible inside
+   the actual control, rather than adding a second ring outside its frame. */
+#nutritionDetailPanel[data-presentation]:not([data-presentation="page"]) {
+  background: #fff;
+  color: #14241c;
+}
+
+#nutritionDetailPanel :is(.nutrition-choice, .acid-field-trigger, .acid-edit-choice, .acid-edit-dialog input, .acid-edit-actions button, .nutrition-volume-row input, .nutrition-volume-row select) {
+  box-shadow: none;
+}
+
+#nutritionDetailPanel :is(.nutrition-choice, .acid-field-trigger, .acid-edit-choice, .acid-edit-dialog input, .acid-edit-actions button, .nutrition-volume-row input, .nutrition-volume-row select):focus-visible {
+  outline: 2px solid #287a53;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+#nutritionDetailPanel .acid-edit-dialog input:focus {
+  border-color: #287a53;
+  outline: 2px solid #287a53;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+#nutritionDetailPanel .acid-edit-dialog .acid-edit-choice:not([aria-pressed="true"]):focus-visible {
+  outline-color: #53685a;
+}
+
+#nutritionDetailPanel .acid-edit-dialog[data-editor-kind="number"] {
+  min-block-size: 0;
 }
