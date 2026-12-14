@@ -372,7 +372,10 @@ async function applyNutrientSolutionProfile(
 ) {
   const appliedSolution = includeSetup
     ? solution
-    : { targets_mg_per_l: solution?.targets_mg_per_l || solution?.targets || {} };
+    : {
+        targets_mg_per_l: solution?.targets_mg_per_l || solution?.targets || {},
+        nutrient_bounds_mg_per_l: solution?.nutrient_bounds_mg_per_l || {},
+      };
   const allowed = hasOwn(appliedSolution, "fertilizers_allowed")
     ? appliedSolution.fertilizers_allowed || []
     : null;
