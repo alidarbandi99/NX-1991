@@ -95,7 +95,7 @@ async function download(page,button,extension){
 async function assertDirectPage(page, key) {
   const panel = page.locator("#nutritionDetailPanel");
   assert.equal(await panel.getAttribute("data-navigation-key"), key);
-  const compact=["waterBank","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","fertilizer","volume","acid","prepAcid","temperature","method","output","prepPlan"].includes(key);
+  const compact=["waterBank","ro","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","fertilizer","volume","acid","prepAcid","temperature","method","output","prepPlan"].includes(key);
   assert.equal(await page.locator('#nutritionOverview [role="dialog"]:visible').count(), Number(compact));
   assert.equal(await page.locator("#nutritionDetailPanel:visible").count(), 1);
   assert.equal(await page.locator("#nutritionWorkbench").isVisible(), compact);
@@ -202,14 +202,16 @@ async function exercisePersonalWaterBank(page) {
   const roSwitch = panel.locator("#nutritionRoSwitch");
   const roCalcium = panel.locator('[data-ro-water-key="Ca"]');
   assert.equal(await roSwitch.getAttribute("aria-checked"),"false");
-  assert.equal(await roCalcium.isVisible(),true);
+  assert.equal(await roCalcium.isVisible(),false);
   assert.equal(await roCalcium.isDisabled(),true);
   await roSwitch.click();
   assert.equal(await roSwitch.getAttribute("aria-checked"),"true");
+  assert.equal(await roCalcium.isVisible(),true);
   assert.equal(await roCalcium.isEnabled(),true);
   await roCalcium.fill("2");
   await panel.locator('[data-ro-water-key="Na"]').fill("4");
   await roSwitch.click();
+  assert.equal(await roCalcium.isVisible(),false);
   assert.equal(await roCalcium.isDisabled(),true);
   assert.equal(await roCalcium.inputValue(),"2");
   assert.equal(Number(await panel.locator("#nutritionRoDraft").inputValue()),30);
