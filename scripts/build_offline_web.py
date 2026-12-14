@@ -85,7 +85,16 @@ def build(distribution, wheelhouse, output):
     # Adaptive layers have a 108 dp canvas; legacy icons show the central 72 dp.
     launcher = ROOT / "assets/nutrilab-launcher.svg"
     subprocess.run(
-        ["rsvg-convert", "-w", "432", "-h", "432", "-o", str(output / "android-launcher-foreground.png"), str(launcher)],
+        [
+            "rsvg-convert",
+            "-w",
+            "432",
+            "-h",
+            "432",
+            "-o",
+            str(output / "android-launcher-foreground.png"),
+            str(launcher),
+        ],
         check=True,
     )
     legacy = launcher.read_text(encoding="utf-8").replace('viewBox="0 0 108 108"', 'viewBox="18 18 72 72"')
