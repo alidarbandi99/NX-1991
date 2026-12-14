@@ -449,8 +449,22 @@ async function exerciseFixedDoseBank(page) {
   await closeStep(page);
   panel = await openStep(page, "overrides");
   assert.equal(Number(await dose.inputValue()), 12.5);
-  await dose.fill("0");
-  await dose.press("Tab");
+  await picker.selectOption("KH₂PO₄");
+  const other = panel.locator('[data-fixed-for="KH₂PO₄"]');
+  await other.fill("7");
+  assert.equal(await panel.locator("#solverFixedTable .fertilizer-entry-assay").count(),0);
+  await panel.locator('[data-remove-fixed-dose="'+name+'"]').click();
+  assert.equal(await dose.count(),0);
+  assert.equal(await other.inputValue(),"7");
+  await closeStep(page);
+  panel = await openStep(page,"overrides");
+  assert.equal(await dose.count(),0);
+  assert.equal(await other.inputValue(),"7");
+  await picker.selectOption(name);
+  assert.equal(await dose.inputValue(),"0");
+  await panel.locator('[data-remove-fixed-dose="'+name+'"]').click();
+  await panel.locator('[data-remove-fixed-dose="KH₂PO₄"]').click();
+  assert.equal(await panel.locator("#solverFixedTable [data-fixed-for]").count(),0);
   await closeStep(page);
   panel = await openStep(page, "fertilizer");
   assert.equal(await panel.locator('[data-fertilizer-name="'+name+'"]').getAttribute("aria-selected"), "true");
@@ -534,6 +548,7 @@ async function exerciseFertilizerNumericFields(page) {
   }
   await closeStep(page);
   await openStep(page,"overrides");
+  if (!(await panel.locator("#solverFixedTable input[data-fixed-for]").count())) await panel.locator("#nutritionFixedFertilizer").selectOption("KNO₃");
   const fixed = panel.locator("#solverFixedTable input[data-fixed-for]").first();
   await fixed.waitFor();
   const previous = await fixed.inputValue();
@@ -585,6 +600,7 @@ async function configureEconomicRoundtrip(page) {
     assert.equal(Number(await panel.locator('[data-stock-for="'+name+'"]').inputValue()),stock[name]);
   }
   panel = await openStep(page,"overrides");
+  if (!(await panel.locator('[data-fixed-for="KNO₃"]').count())) await panel.locator("#nutritionFixedFertilizer").selectOption("KNO₃");
   const fixed = panel.locator('[data-fixed-for="KNO₃"]');
   assert.match(await fixed.getAttribute("aria-label"),/\(g\)$/);
   await fixed.fill("20");

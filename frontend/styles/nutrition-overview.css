@@ -1686,3 +1686,33 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Compact fixed-dose list: selection is independent of allowed fertilizer bank. */
+#nutritionDetailBody #solverFixedTable .fixed-dose-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+}
+#nutritionDetailBody #solverFixedTable .fixed-dose-heading strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: .88rem;
+}
+#nutritionDetailBody #solverFixedTable .fixed-dose-remove {
+  flex: none;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  color: #a22017;
+  border: 1px solid #efc2bd;
+  background: #fff;
+  border-radius: .55rem;
+}
+#nutritionDetailBody #solverFixedTable [data-ph-adjuster][hidden] { display: none; }
+@media (width <= 699px) {
+  #nutritionDetailBody #solverFixedTable tbody tr { gap: .2rem; padding: .45rem .55rem; }
+}

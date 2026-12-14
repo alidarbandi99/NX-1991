@@ -631,6 +631,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       });
       group.append(label, picker);
       body.append(group);
+      solver.setCompactFixedDoseEditor(true);
+      cleanup.push(() => solver.setCompactFixedDoseEditor(false));
       transfer(q("solverOverrides"));
       addPanelButton(t("apply"), closePanel, true);
     },

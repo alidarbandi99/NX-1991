@@ -1,6 +1,6 @@
 import { parseAssayInput } from "./formatting.js";
 import { DEFAULT_TARGET_PRIORITY, isPrioritizedModel, normalizedPriority } from "./solver_presentation.js";
-import { appendFertilizerIdentity, bindNonnegativeInput, numericStepControl } from "./dom.js";
+import { appendFertilizerIdentity, compactFertilizerLabel, bindNonnegativeInput, numericStepControl } from "./dom.js";
 
 const NITROGEN_KEYS = ["N_total", "N_NO3", "N_NH4", "N_UREA"];
 
@@ -329,25 +329,46 @@ export function renderRecommendationStatus(recommendationStatus, proposal, t, fo
 }
 
 export function renderSolverFixedAmountRows({
-  table, names, fertilizerOptions, locale, units, t, fixedGrams, invalidFixedAmounts, adjusters, onChange, onAmountChange,
+  table, names, fertilizerOptions, locale, units, t, fixedGrams, invalidFixedAmounts, adjusters, onChange, onAmountChange, compact = false, onRemove = () => {},
 }) {
   table.innerHTML = "";
   names.forEach((name) => {
     const row = document.createElement("tr");
 
     const nameCell = document.createElement("td");
-    const label = appendFertilizerIdentity(nameCell, fertilizerOptions.find((fert) => fert.name === name) || { name }, locale);
+    const item = fertilizerOptions.find((fert) => fert.name === name) || { name };
+    const label = compact ? [...new Set([compactFertilizerLabel(item, locale), item.chemical_catalogue_identity?.catalogue_name || name].filter(Boolean))].join(" · ") : appendFertilizerIdentity(nameCell, item, locale);
+    if (compact) {
+      const heading = document.createElement("div");
+      heading.className = "fixed-dose-heading";
+      const identity = document.createElement("strong");
+      identity.className = "fertilizer-entry-name";
+      identity.textContent = label;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.dataset.removeFixedDose = name;
+      remove.className = "fixed-dose-remove";
+      const removeLabels = { en:"Remove fixed dose",fa:"حذف دوز ثابت",de:"Feste Dosis entfernen",es:"Eliminar dosis fija",nl:"Vaste dosis verwijderen",zh:"移除固定剂量" };
+      remove.setAttribute("aria-label", (removeLabels[locale] || removeLabels.en) + " · " + label);
+      remove.title = remove.getAttribute("aria-label");
+      remove.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg>';
+      remove.addEventListener("click", () => onRemove(name));
+      heading.append(identity, remove);
+      nameCell.append(heading);
+    }
     const role = document.createElement("button");
     role.type = "button";
     role.dataset.phAdjuster = name;
     role.textContent = t("solver.phAdjuster");
     role.setAttribute("aria-pressed", String(adjusters.has(name)));
     role.disabled = invalidFixedAmounts.has(name) || !(fixedGrams[name] > 0);
+    if (compact) role.hidden = role.disabled;
     role.addEventListener("click", () => {
       if (!(fixedGrams[name] > 0)) return;
       if (adjusters.has(name)) adjusters.delete(name);
       else adjusters.add(name);
       role.setAttribute("aria-pressed", String(adjusters.has(name)));
+      onAmountChange();
       onChange();
     });
     nameCell.classList.add("ph-adjuster-cell");
@@ -375,6 +396,7 @@ export function renderSolverFixedAmountRows({
           if (!value) adjusters.delete(name);
         }
         role.disabled = invalidText !== null || !(value > 0);
+        if (compact) role.hidden = role.disabled;
         role.setAttribute("aria-pressed", String(adjusters.has(name)));
         onAmountChange(fixedGrams[name]);
         onChange();

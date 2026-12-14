@@ -119,6 +119,7 @@ const solverTargetBaseValues = { ...solverTargetValues };
 const solverTargetPriorities = {};
 const solverAllowedFertilizers = [];
 const solverFixedGrams = {};
+let compactFixedDoseEditor = false;
 const invalidTargets = new Map();
 const invalidFixedAmounts = new Map();
 const solverAdjusters = new Set();
@@ -412,10 +413,22 @@ function syncSolverOverridePanel() {
   onFixedAmountsChange(activeCount);
 }
 
+function removeFixedDoseFertilizer(name) {
+  delete solverFixedGrams[name];
+  invalidFixedAmounts.delete(name);
+  solverAdjusters.delete(name);
+  renderSolverFixedTable();
+  renderSolverResults(null);
+  scheduleRecommendation();
+}
+
 function renderSolverFixedTable() {
   if (!isActive()) return;
   renderSolverFixedAmountRows({
-    table: solverFixedTable, names: solverAllowedFertilizers, fertilizerOptions,
+    table: solverFixedTable,
+    names: compactFixedDoseEditor ? solverAllowedFertilizers.filter(name => Object.prototype.hasOwnProperty.call(solverFixedGrams, name) || invalidFixedAmounts.has(name)) : solverAllowedFertilizers,
+    fertilizerOptions, compact: compactFixedDoseEditor,
+    onRemove: removeFixedDoseFertilizer,
     locale: i18n.getLocale?.(), units, t, fixedGrams: solverFixedGrams,
     invalidFixedAmounts, adjusters: solverAdjusters,
     onChange: () => renderSolverResults(null),
@@ -966,11 +979,20 @@ return {
   deactivate,
   get allowedFertilizers() { return [...solverAllowedFertilizers]; }, get fertilizerCount() { return fertilizerOptions.length; },
   get fixedDoseCatalogue() {
-    return fertilizerOptions.map(item => ({ name: item.name, label: fertilizerDisplayName(item, i18n.getLocale?.()) }));
+    return fertilizerOptions.map(item => ({
+      name: item.name,
+      label: [...new Set([compactFertilizerLabel(item, i18n.getLocale?.()), item.chemical_catalogue_identity?.catalogue_name || item.name].filter(Boolean))].join(" · "),
+    }));
+  },
+  setCompactFixedDoseEditor(enabled) {
+    compactFixedDoseEditor = Boolean(enabled);
+    renderSolverFixedTable();
   },
   addFixedDoseFertilizer(name) {
     if (!fertilizerOptions.some(item => item.name === name)) return false;
+    if (!Object.prototype.hasOwnProperty.call(solverFixedGrams, name)) solverFixedGrams[name] = 0;
     if (!solverAllowedFertilizers.includes(name)) updateSolverAllowedFertilizers([name], "merge");
+    else renderSolverFixedTable();
     return solverAllowedFertilizers.includes(name);
   },
   get fixedGrams() { return { ...solverFixedGrams }; },
