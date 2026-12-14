@@ -833,7 +833,7 @@ async function exerciseHistory(page){
     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
     await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
     await page.setViewportSize({width:412,height:915});
-    const chrome=await page.evaluate(()=>({background:getComputedStyle(document.documentElement).backgroundColor,theme:document.querySelector('meta[name="theme-color"]').content,icon:document.querySelector('#mobileAppNavigation [data-dashboard-route="map"] use').getAttribute("href"),hero:document.querySelector(".nutrition-hero-art").getAttribute("viewBox")}));
+    const chrome=await page.evaluate(()=>({background:globalThis.getComputedStyle(document.documentElement).backgroundColor,theme:document.querySelector('meta[name="theme-color"]').content,icon:document.querySelector('#mobileAppNavigation [data-dashboard-route="map"] use').getAttribute("href"),hero:document.querySelector(".nutrition-hero-art").getAttribute("viewBox")}));
     assert.deepEqual(chrome,{background:"rgb(16, 23, 19)",theme:"#101713",icon:"#home-satellite",hero:"0 0 1920 1080"});
     if(folder){
       await saveScreenshot(page,"fa-nutrition-start");

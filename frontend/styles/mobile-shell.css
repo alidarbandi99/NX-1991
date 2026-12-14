@@ -309,3 +309,9 @@ html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="map"], [data-wo
   border-color:var(--ag-green);
   background:linear-gradient(145deg,color-mix(in srgb,var(--ag-green) 24%,var(--ag-surface)),var(--ag-background));
 }
+
+
+/* The same wordmark stays readable on both dark scientific workspaces. */
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="map"], [data-workspace="nutrition"])) #agrinest-original-logo .ag-word {
+  fill: var(--ag-text);
+}
