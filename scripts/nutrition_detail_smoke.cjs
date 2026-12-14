@@ -254,6 +254,42 @@ async function exerciseDrawers(page) {
   assert.equal(await page.locator("#nutritionWorkbench").evaluate(el => el.inert), false);
   assert.deepEqual(await shellPosition(), baseline);
 }
+async function exerciseCompleteFormulaBank(page) {
+  const fullBank = await page.evaluate(async () => {
+    const response = await fetch("/nutrient-solutions");
+    if (!response.ok) throw new Error("Formula catalogue failed: " + response.status);
+    return response.json();
+  });
+  assert.ok(fullBank.length >= 88, "The existing formula catalogue must be retained");
+  let panel = await openStep(page, "cultivation");
+  await panel.locator('[data-choice-value="soil"]').click();
+  await panel.waitFor({state:"hidden"});
+  panel = await openStep(page, "crop");
+  for (const crop of ["pepper","lettuce","tomato","arugula","basil","rice","zucchini","spinach","raspberry","chrysanthemum"]) {
+    assert.equal(await panel.locator('[data-choice-value="'+crop+'"]').count(), 1, crop);
+  }
+  await panel.locator('[data-choice-value="pepper"]').click();
+  await panel.waitFor({state:"hidden"});
+  panel = await openStep(page, "stage");
+  await panel.locator('[data-choice-value="seedling"]').click();
+  await panel.waitFor({state:"hidden"});
+  assert.equal(await page.locator("#profileSelect option").count(), 1, "Reproduce the no-match filter state");
+  panel = await openStep(page, "formula");
+  const visibleIds = await panel.locator("[data-formula-id]").evaluateAll(nodes => nodes.map(node => node.dataset.formulaId));
+  assert.deepEqual([...visibleIds].sort(), fullBank.map(profile => profile.filename).sort());
+  assert.equal(await panel.locator("#nutritionDetailBody > :not(.nutrition-formula-list)").count(), 0);
+  const id = "AGR001_Yara2026_p53_Base.yml";
+  const row = panel.locator('[data-formula-id="'+id+'"]');
+  const label = await row.innerText();
+  await row.click();
+  await panel.waitFor({state:"hidden"});
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="formula"] small').innerText(), label.replaceAll(" — ", " | "));
+  panel = await openStep(page, "formula");
+  assert.equal(await panel.locator('[data-formula-id="'+id+'"]').getAttribute("aria-pressed"), "true");
+  assert.equal(await panel.locator('[data-formula-id][aria-pressed="true"]').count(), 1);
+  await closeStep(page);
+  console.log("NUTRITION COMPLETE FORMULA BANK AND PERSISTENT SELECTION PASS");
+}
 async function exerciseAutomaticFertilizers(page) {
   const overview=page.locator("#nutritionOverview");
   const panel=page.locator("#nutritionDetailPanel");
@@ -709,6 +745,7 @@ async function exerciseHistory(page){
     await exerciseMainButtons(page);
     await exercisePersonalWaterBank(page);
     await exerciseDrawers(page);
+    await exerciseCompleteFormulaBank(page);
     await exerciseAutomaticFertilizers(page);
     await exerciseRecipe(page);
     await exerciseFertilizerNumericFields(page);
