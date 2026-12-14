@@ -369,22 +369,7 @@ const irrigationFormWords = {
 };
 const acidDrafts = new WeakMap();
 
-export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en", sharedWaterTemperature = false }) {
-  const drafts=acidDrafts.get(settings)||{preparation:{}};
-  acidDrafts.set(settings,drafts);
-  function renderIrrigationAcidInput() {
-    const w = irrigationFormWords[locale] || irrigationFormWords.en;
-    const section = document.createElement("fieldset");
-    section.className = "irrigation-acid-inline";
-    section.append(textElement("legend", t("stock.irrigationAcid")),
-      textElement("p", w[8], "hint"));
-    const sourceFields = addSourceEvidence(section, settings, updateIrrigationAcid, t, textElement);
-    const ph = sourceFields.measured_ph;
-    const canonical = sourceFields.alkalinity_mg_l_as_caco3;
-    ph.parentElement.firstChild.textContent = w[1];
-    ph.setAttribute("aria-label", w[1]);
-    canonical.parentElement.firstChild.textContent = w[7] + " (mg/L as CaCO₃)";
-    canonical.setAttribute("aria-label", w[7] + " (mg/L as CaCO₃)");
+function renderAlkalinityBasis({canonical,w,drafts,textElement,updateIrrigationAcid}) {
     const basisLabel = textElement("label", w[3]);
     const basis = document.createElement("select");
     basis.dataset.acidAlkalinityBasis = "";
@@ -425,6 +410,26 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
     });
     meq.addEventListener("input", updateIrrigationAcid);
     syncBasis();
+    return {basis, meq, updateBasis};
+}
+
+export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en", sharedWaterTemperature = false }) {
+  const drafts=acidDrafts.get(settings)||{preparation:{}};
+  acidDrafts.set(settings,drafts);
+  function renderIrrigationAcidInput() {
+    const w = irrigationFormWords[locale] || irrigationFormWords.en;
+    const section = document.createElement("fieldset");
+    section.className = "irrigation-acid-inline";
+    section.append(textElement("legend", t("stock.irrigationAcid")),
+      textElement("p", w[8], "hint"));
+    const sourceFields = addSourceEvidence(section, settings, updateIrrigationAcid, t, textElement);
+    const ph = sourceFields.measured_ph;
+    const canonical = sourceFields.alkalinity_mg_l_as_caco3;
+    ph.parentElement.firstChild.textContent = w[1];
+    ph.setAttribute("aria-label", w[1]);
+    canonical.parentElement.firstChild.textContent = w[7] + " (mg/L as CaCO₃)";
+    canonical.setAttribute("aria-label", w[7] + " (mg/L as CaCO₃)");
+    const {basis,meq,updateBasis}=renderAlkalinityBasis({canonical,w,drafts,textElement,updateIrrigationAcid});
     const select = document.createElement("select");
     const saved = { ...settings.irrigation_acid, ...drafts.irrigation };
     if (sharedWaterTemperature) {
