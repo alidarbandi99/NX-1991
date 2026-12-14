@@ -15,13 +15,13 @@ const names = ["title","subtitle","workspace","uncalculated","calculated","water
 const elements = ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"];
 const targetKey = key => elements.find(element => key==="target-"+element);
 const isCompact = key => compactKeys.has(key)||Boolean(targetKey(key));
-const flowWords = {
-  en:["Final irrigation flow (L/h)","Enter the flow rate delivered to the irrigation network, not the tank capacity. Leave blank if unknown."],
-  fa:["دبی آب خروجی به شبکه آبیاری (لیتر در ساعت)","مجموع آبی که هنگام آبیاری در یک ساعت وارد شبکه می‌شود، نه حجم مخزن کود. مثال: ۲۵ مترمکعب در ساعت = ۲۵٬۰۰۰ لیتر در ساعت. اگر مشخص نیست، خالی بگذارید."],
-  de:["Enddurchfluss der Bewässerung (L/h)","Durchfluss zum Bewässerungsnetz, nicht Tankvolumen. Bei unbekanntem Wert leer lassen."],
-  es:["Caudal final de riego (L/h)","Introduzca el caudal hacia la red de riego, no la capacidad del tanque. Déjelo vacío si se desconoce."],
-  nl:["Uiteindelijk irrigatiedebiet (L/h)","Vul het debiet naar het irrigatienet in, niet de tankinhoud. Laat leeg indien onbekend."],
-  zh:["最终灌溉流量（升/小时）","填写每小时进入灌溉管网的水量，而非储罐容量。未知时留空。"],
+const preparationHints = {
+  "en": "Enter the finished volume of each stock tank and its concentration factor. For direct preparation, use the Final Solution Volume card.",
+  "fa": "حجم هر مخزن محلول مادر و ضریب تغلیظ آن را وارد کنید. برای محلول مستقیم، حجم را در کارت «حجم نهایی محلول» تعیین کنید.",
+  "de": "Endvolumen und Konzentrationsfaktor je Stammlösungstank eingeben. Bei direkter Zubereitung die Karte für das Endvolumen verwenden.",
+  "es": "Introduzca el volumen final y el factor de concentración de cada tanque. Para preparación directa, use la tarjeta de volumen final.",
+  "nl": "Vul het eindvolume en de concentratiefactor per voorraadtank in. Gebruik voor directe bereiding de kaart voor het eindvolume.",
+  "zh": "输入每个母液罐的最终体积及浓缩倍数。直接配液时请使用最终溶液体积卡片。"
 };
 const cropKeys = ["cultivation","substrates","crop","stage"];
 const compactKeys = new Set(["waterBank","soilLink","tissueLink",...cropKeys,"formula","fertilizer","volume","acid","prepAcid","temperature","method","output","prepPlan"]);
@@ -912,7 +912,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   }
   function renderSecondaryDetail(key, revision) {
     if (key === "volume") renderVolumeDetail({ q, node, units, i18n, t, body, addPanelButton, closePanel });
-    else if (key === "method") renderMethodDetail({ node, hint:(flowWords[i18n.getLocale()] || flowWords.en)[1], body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
+    else if (key === "method") renderMethodDetail({ node, hint:preparationHints[i18n.getLocale()] || preparationHints.en, body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     else if (["acid","temperature","prepAcid"].includes(key)) {
       renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     } else if (key === "guide") {

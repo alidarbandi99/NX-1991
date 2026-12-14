@@ -358,11 +358,12 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   const countLabel = document.createElement("label");
   const flowLabel = document.createElement("label");
   const deliveryControls = document.createElement("div");
+  const industrialFlowControls = document.createElement("div");
   const temperatureControls = document.createElement("div");
   const acidControls = document.createElement("div");
   const preparationAcidControls = document.createElement("div");
   const temperatureEvidenceControls = document.createElement("div");
-  for (const controls of [deliveryControls, temperatureControls, acidControls, preparationAcidControls, temperatureEvidenceControls]) controls.className = "stock-form-section";
+  for (const controls of [deliveryControls, industrialFlowControls, temperatureControls, acidControls, preparationAcidControls, temperatureEvidenceControls]) controls.className = "stock-form-section";
   let settings = defaultStockSettings();
   let plan = null;
   let current = false;
@@ -448,7 +449,9 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     const direct = settings.mode === "direct";
     qs("#stockDetails").hidden = direct;
     volumeInput.closest(".stock-controls").hidden = Boolean(manualPreparation) && direct;
-    for (const caption of deliveryControls.querySelectorAll("[data-stock-delivery-label]")) caption.textContent=t(caption.dataset.stockDeliveryLabel);
+    for (const section of [deliveryControls, industrialFlowControls]) {
+      for (const caption of section.querySelectorAll("[data-stock-delivery-label]")) caption.textContent=t(caption.dataset.stockDeliveryLabel);
+    }
     for (const option of modeControl.options) {
       option.textContent=t("stock.mode."+option.value);
       option.hidden = Boolean(manualPreparation && option.value === "legacy" && settings.mode);
@@ -795,7 +798,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       const caption=textElement("span",t(key));
       caption.dataset.stockDeliveryLabel=key;
       label.append(caption,control);
-      deliveryControls.append(label);
+      (control === flowControl ? industrialFlowControls : deliveryControls).append(label);
     }
     for (const value of ["legacy", "direct", "ab", "multi"]) modeControl.add(new window.Option(t(`stock.mode.${value}`), value));
     for (let count = 2; count <= 12; count++) countControl.add(new window.Option(String(count), String(count)));
@@ -803,7 +806,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     flowControl.type = "text";
     flowControl.inputMode = "decimal";
     const stockControls = addCButton.closest(".stock-controls");
-    stockControls.before(deliveryControls);
+    stockControls.before(deliveryControls, industrialFlowControls);
     stockControls.after(temperatureControls, temperatureEvidenceControls, acidControls, preparationAcidControls);
     qs("#stockFindings").after(previewPanel);
     const preparationSummary = document.createElement("section");

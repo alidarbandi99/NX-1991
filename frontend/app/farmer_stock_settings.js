@@ -5,7 +5,14 @@ export function farmerAutomaticStockSettings(settings, adjusters = []) {
   for (const name of adjusters) {
     if (!Object.prototype.hasOwnProperty.call(assignments, name)) assignments[name] = "separate";
   }
+  // Farmer recipes are volume-based. Keep industrial flow on the original draft.
   const result = { ...settings, assignments };
+  delete result.final_flow_l_per_h;
+  if (settings.tanks) result.tanks = Object.fromEntries(Object.entries(settings.tanks).map(([id, tank]) => {
+    const copy = { ...tank };
+    delete copy.injection_flow_l_per_h;
+    return [id, copy];
+  }));
   if (settings.irrigation_acid) {
     const advice = { ...settings.irrigation_acid };
     const temperature = settings.carrier_temperature?.temperature_c;

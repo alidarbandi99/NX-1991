@@ -8,6 +8,7 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
     await mode.selectOption(value);
     assert.equal(await panel.isVisible(),true);
     assert.equal(await mode.inputValue(),value);
+    assert.equal(await panel.locator("#stockFinalFlow, [data-field='injection_flow_l_per_h']").count(),0,"Industrial flow must not be in the farmer form");
     if(value==="multi"){
       const count = panel.locator("#stockTankCount");
       assert.equal(await count.inputValue(),"3","A/B to multi starts with three tanks");
@@ -33,13 +34,11 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
     if(value==="direct"){
       assert.equal(await panel.locator("#stockVolume:visible, #stockFactor:visible").count(),0);
       assert.equal(await panel.locator("[data-manual-stock-assignment]:visible").count(),0);
-      assert.match(await panel.locator("#stockFinalFlow").locator("..").innerText(),/حجم آب آبیاری در یک ساعت/);
-      await panel.locator("#stockFinalFlow").fill("1200");
       await panel.locator("#nutritionDetailBody > button").last().click();
       await panel.waitFor({state:"hidden"});
       await openStep(page,"method");
-      assert.equal(await panel.locator("#stockFinalFlow").inputValue(),"1200");
-      await panel.locator("#stockFinalFlow").fill("");
+      assert.equal(await mode.inputValue(),"direct");
+      assert.equal(await panel.locator("#stockFinalFlow").count(),0);
     }
     await capture(page,"fa-method-"+value);
   }

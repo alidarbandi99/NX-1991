@@ -16,3 +16,15 @@ test("farmer acid advice uses shared measured temperature, not stale legacy valu
   assert.deepEqual(farmerAutomaticStockSettings({...original,carrier_temperature:{temperature_c:null}}).irrigation_acid,{chemical:"HNO3"});
   assert.equal(original.irrigation_acid.water_temperature_c,25);
 });
+
+test("farmer projection ignores industrial flow without mutating stored settings",()=>{
+  const source={mode:"ab", final_flow_l_per_h:1200, tanks:{A:{liters:1000,factor:100,injection_flow_l_per_h:12,prepared:{available_liters:900}},B:{liters:500,factor:50,injection_flow_l_per_h:24}}};
+  const before=JSON.stringify(source);
+  const output=farmerAutomaticStockSettings(source);
+  assert.equal("final_flow_l_per_h" in output,false);
+  assert.equal("injection_flow_l_per_h" in output.tanks.A,false);
+  assert.equal("injection_flow_l_per_h" in output.tanks.B,false);
+  assert.equal(output.tanks.A.prepared.available_liters,900);
+  assert.equal(output.tanks.B.factor,50);
+  assert.equal(JSON.stringify(source),before);
+});

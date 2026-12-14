@@ -96,6 +96,7 @@ export function renderTankSettingsFields({ settings, tankControls, liquidTempera
     for (const [id, tank] of Object.entries(settings.tanks)) {
       const { basic, advanced } = manualTankSections(id, tankControls, { manualPreparation, i18n, textElement, independentInput });
       for (const [key, translation] of [["liters", "stock.volume"], ["factor", "stock.factor"], ...liquidTemperatureFields, ...chemistryFields, ["preparation_water_mass_kg", "stock.preparationWaterMass"], ["preparation_water_liters", "stock.preparationWaterVolume"], ["injection_flow_l_per_h", "stock.injectorFlow"]]) {
+        if (manualPreparation && key === "injection_flow_l_per_h") continue;
         const label = textElement("label", `${id} · ${t(translation)}${key === "liters" ? ` (${units.getVolumeUnitDefinition().symbol})` : ""}`);
         const input = document.createElement("input");
         input.type = "text";

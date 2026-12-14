@@ -35,6 +35,12 @@ async function assertStockWorkflow(page, assertNoPageOverflow) {
   await page.locator('#industrialOverview .section-head [data-open="tanks"]').click();
   await page.locator("section#stockDetails").waitFor({ state: "visible" });
   await page.locator("#stockIndependent").waitFor({ state: "visible" });
+  const industrialFlow = page.locator("#stockFinalFlow");
+  await industrialFlow.waitFor({state:"visible"});
+  const previousFlow = await industrialFlow.inputValue();
+  await industrialFlow.fill("1200");
+  assert.equal(await industrialFlow.inputValue(),"1200");
+  await industrialFlow.fill(previousFlow);
   await page.locator("#stockDeliveryMode").selectOption("multi");
   await page.locator("#stockTankCount").selectOption("12");
   await page.locator("#stockDetails #stockTankSettings").waitFor({ state: "visible" });
