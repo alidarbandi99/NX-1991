@@ -6,7 +6,7 @@ export const WORLD_PREVIEW = "https://mapproxy.terrascope.be/mapproxy/service";
 export const PREVIEW_LAYERS = ["tcc", "map", "fcc", "road"];
 // XYZ tile geometry in Web Mercator; unlike field analysis, the viewport may
 // cover more than one degree. Historical composites must never be sold as live imagery.
-export function previewTileURL(layer, z, x, y) {
+export function previewTileURL(layer, z, x, y, fallback = false) {
   if (!PREVIEW_LAYERS.includes(layer) || !Number.isInteger(z) || z < 1 || z > 19 ||
       !Number.isSafeInteger(x) || !Number.isInteger(y) || y < 0 || y >= 2 ** z) throw new Error("invalidLayer");
   const count = 2 ** z;
@@ -15,9 +15,11 @@ export function previewTileURL(layer, z, x, y) {
   const extent = Math.PI * 6378137, size = 2 * extent / count;
   const west = -extent + x * size, north = extent - y * size;
   const name = layer === "map" ? "esa-worldcover-map-10m-2021-v2_map" : "esa-worldcover-s2rgbnir-10m-2021-v2_" + layer;
-  const url = new URL(WORLD_PREVIEW);
-  const params = {SERVICE:"WMS",VERSION:"1.1.1",REQUEST:"GetMap",LAYERS:name,STYLES:"",SRS:"EPSG:3857",
+  const url = new URL(fallback ? WORLD : WORLD_PREVIEW);
+  const params = {SERVICE:"WMS",VERSION:fallback?"1.3.0":"1.1.1",REQUEST:"GetMap",LAYERS:name,STYLES:"",
     BBOX:[west,north-size,west+size,north].join(","),WIDTH:"256",HEIGHT:"256",FORMAT:"image/png",TRANSPARENT:"FALSE"};
+  params[fallback?"CRS":"SRS"]="EPSG:3857";
+  if(fallback)params.TIME="2021-01-01";
   for (const [k,v] of Object.entries(params)) url.searchParams.set(k,v);
   return url.href;
 }
