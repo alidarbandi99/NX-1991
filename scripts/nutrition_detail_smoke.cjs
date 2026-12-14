@@ -102,7 +102,7 @@ async function exerciseMainButtons(page) {
     console.log("NUTRITION_DIRECT_CARD", action);
     await panel.locator("#nutritionDetailBody").locator(controls.get(action)).first().waitFor();
     const title=panel.locator("header.detail-dialog-heading");
-    assert.equal(await title.evaluate(e=>getComputedStyle(e).position),"static",action);
+    assert.equal(await title.evaluate(e=>e.ownerDocument.defaultView.getComputedStyle(e).position),"static",action);
     await closeStep(page);
   }
   await cards.and(page.locator('[data-nutrition-action="checks"]')).click();
