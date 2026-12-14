@@ -94,6 +94,7 @@ water = createWaterController({
   api,
   i18n,
   notifications,
+  onDraftChange: () => calculator.persistDraft(),
   onChange: () => {
     solver.renderResults(null);
     calculator.scheduleRecalculate();
