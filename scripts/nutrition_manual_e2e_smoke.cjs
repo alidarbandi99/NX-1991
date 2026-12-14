@@ -1,0 +1,137 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+// Isolated real UI + real API; no mocked measurements, solver or hardware.
+(async () => {
+  const executablePath = process.env.HORTICALC_BROWSER_PATH || ["/usr/bin/google-chrome","/usr/bin/chromium","/usr/bin/chromium-browser"].find(p=>fs.existsSync(p));
+  const browser = await chromium.launch({headless:true,executablePath});
+  const folder = process.env.HORTICALC_NUTRITION_SCREENSHOTS;
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,acceptDownloads:true});
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    const panel = page.locator("#nutritionDetailPanel");
+    const overview = page.locator("#nutritionOverview");
+    async function capture(name) {
+      assert.deepEqual(errors,[]);
+      if(folder){fs.mkdirSync(folder,{recursive:true});await page.screenshot({path:path.join(folder,"manual-e2e-"+name+".png"),animations:"disabled"});}
+      console.log("MANUAL E2E STEP",name);
+    }
+    async function close() {
+      if(await panel.isVisible()){await page.goBack();await panel.waitFor({state:"hidden"});}
+    }
+    async function open(key) {
+      await close();
+      await overview.locator('[data-nutrition-action="'+key+'"]:not([data-target-element])').first().click();
+      await panel.waitFor({state:"visible"});
+      assert.equal(await panel.getAttribute("data-navigation-key"),key);
+    }
+    async function choose(key,value) {
+      await open(key);
+      await panel.locator('[data-choice-value="'+value+'"]').click();
+      await panel.waitFor({state:"hidden"});
+    }
+    await page.goto(process.env.HORTICALC_TEST_URL,{waitUntil:"domcontentloaded"});
+    await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
+    await page.evaluate(async()=>{const {setLocale}=await import("/i18n/runtime.js");setLocale("fa",{persist:false});await document.fonts.ready;});
+    await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+    await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
+    await capture("01-workspace");
+    await open("waterBank");
+    await panel.locator('[data-water-example="agrinest_test_well.yml"]').click();
+    await panel.waitFor({state:"hidden"});
+    await open("water");
+    await panel.locator("#nutritionWaterInputUnit").selectOption("mg_l");
+    const measured={Ca:56,Mg:16.8,Na:104,Cl:128,CO3:0,HCO3:220,SO4:72,NO3:12.4,P:0.011,K:3.8,Fe:0.09,Zn:0.073,Mn:0.019,Cu:0.003,B:0.32};
+    for(const [key,value] of Object.entries(measured)){
+      const field=panel.locator('[data-water-key="'+key+'"]');
+      assert.notEqual(await field.inputValue(),"",key);
+      assert.equal(Number(await field.inputValue()),value,key);
+    }
+    // Edit actual observed values through the fields; restore the reported value exactly.
+    const calcium=panel.locator('[data-water-key="Ca"]');
+    await calcium.fill("56");
+    for(const key of ["NH4","Mo","SiO2"]) assert.equal(await panel.locator('[data-water-key="'+key+'"]').inputValue(),"",key);
+    for(const [key,id] of [["soil","soilNutritionEnabled"],["tissue","tissueNutritionEnabled"]]){
+      const toggle=panel.locator('[data-lab-switch="'+key+'"]');
+      if(await toggle.getAttribute("aria-checked")==="true") await toggle.click();
+      assert.equal(await toggle.getAttribute("aria-checked"),"false");
+      assert.equal(await page.locator("#"+id).isChecked(),false);
+    }
+    await capture("02-water-and-links");
+    await open("ro");
+    assert.equal(Number(await panel.locator("#nutritionRoDraft").inputValue()),0);
+    await capture("03-ro");
+    await open("roAnalysis");
+    assert.equal(await panel.locator("#useMeasuredRo").isChecked(),false);
+    await capture("04-ro-analysis");
+    await choose("cultivation","soil");
+    await open("substrates");await capture("05-substrate");await close();
+    await choose("crop","pepper");
+    await open("stage");await capture("06-growth-stage");await close();
+    await open("formula");
+    const formula=panel.locator('[data-formula-id="AGR001_Yara2026_p53_Base.yml"]');
+    await formula.click();await panel.waitFor({state:"hidden"});
+    await open("formula");
+    assert.equal(await formula.getAttribute("aria-pressed"),"true");
+    await capture("07-formula");await close();
+    await open("mode");
+    await panel.getByRole("button",{name:"پیشنهاد خودکار",exact:true}).click();
+    await panel.waitFor({state:"hidden"});
+    for(const key of ["fertilizer","economics","overrides","acid","prepAcid","temperature"]){
+      await open(key);await capture("08-"+key);await close();
+    }
+    await open("volume");
+    await panel.locator("#nutritionVolumeUnit").selectOption("liter");
+    await panel.locator("#nutritionVolumeDraft").fill("1000");
+    await panel.locator("[data-volume-apply]").click();
+    await panel.waitFor({state:"hidden"});
+    await choose("method","direct");
+    await open("tankSettings");await capture("09-tanks");await close();
+    await open("output");
+    await panel.locator("#nutritionDetailBody > button").first().click();
+    await panel.waitFor({state:"hidden"});
+    await open("targets");await capture("10-targets");await close();
+    const response=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST",{timeout:120000});
+    await overview.locator('[data-nutrition-action="calculate"]').click();
+    const solved=await response;
+    assert.equal(solved.status(),200);
+    const payload=solved.request().postDataJSON();
+    assert.deepEqual(payload.water_profile.mg_per_l,measured);
+    assert.equal(payload.water_profile.osmosis_percent,0);
+    assert.equal(payload.liters,1000);
+    assert.equal(payload.targets.N_total,131);
+    assert.equal(payload.targets.N_NO3,118);
+    assert.equal(payload.targets.N_NH4,13);
+    assert.equal(payload.stock_settings.mode,"direct");
+    assert.equal(payload.stock_settings.chemistry_screen_enabled,true);
+    assert.equal(Object.hasOwn(payload,"inventory_uncertainty"),false);
+    assert.equal(Object.hasOwn(payload,"solution_chemistry"),false);
+    const result=await solved.json();
+    assert.ok(result.fertilizers.length>0);
+    assert.equal(result.delivery_plan.precipitation_chemistry.recipe_linked.physical_approval,false);
+    assert.equal(await page.locator("#soilNutritionEnabled").isChecked(),false);
+    assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(),false);
+    await panel.locator('[data-nutrition-report="pdf"]').waitFor({state:"visible"});
+    assert.equal(await panel.getAttribute("data-navigation-key"),"report");
+    const report=await panel.locator(".nutrition-printable").textContent();
+    assert.ok(report.length>100);
+    await capture("11-report");
+    console.log("MANUAL E2E REAL REQUEST",JSON.stringify(payload));
+    console.log("MANUAL E2E REAL RESULT",JSON.stringify({fertilizers:result.fertilizers,targets:result.targets_mg_per_l,achieved:result.achieved_elements_mg_per_l,diagnostics:result.nutrient_diagnostics,delivery_checks:result.delivery_checks}));
+    console.log("MANUAL E2E REPORT BEGIN\n"+report+"\nMANUAL E2E REPORT END");
+    if(folder){
+      fs.writeFileSync(path.join(folder,"manual-e2e-report.txt"),report);
+      fs.writeFileSync(path.join(folder,"manual-e2e-request-result.json"),JSON.stringify({payload,result},null,2));
+      const download=page.waitForEvent("download");
+      await panel.locator('[data-nutrition-report="pdf"]').click();
+      const pdf=await download;
+      await pdf.saveAs(path.join(folder,"manual-e2e-report.pdf"));
+      assert.equal(fs.readFileSync(path.join(folder,"manual-e2e-report.pdf")).subarray(0,5).toString(),"%PDF-");
+    }
+    assert.deepEqual(errors,[]);
+    console.log("MANUAL NUTRITION E2E PASS");
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
