@@ -44,6 +44,7 @@ def _wait_for_server(url: str) -> None:
         ("science_workspace_smoke.cjs", False),
         ("climate_detail_smoke.cjs", False),
         ("nutrition_detail_smoke.cjs", False),
+        ("nutrition_manual_e2e_smoke.cjs", False),
         ("soil_detail_smoke.cjs", False),
         ("tissue_workspace_smoke.cjs", False),
         ("manual_acid_smoke.cjs", False),
@@ -98,7 +99,7 @@ def test_frontend_workflows_execute_without_browser_errors(
             )
         # The full UI smoke covers multiple workspaces and cold mobile sessions.
         # Keep a finite outer watchdog while allowing slower CI runners to finish.
-        timeout = 240 if smoke_script.endswith("_detail_smoke.cjs") or smoke_script == "frontend_smoke.cjs" else 120
+        timeout = 240 if smoke_script.endswith("_detail_smoke.cjs") or smoke_script in {"frontend_smoke.cjs", "nutrition_manual_e2e_smoke.cjs"} else 120
         result = subprocess.run(
             ["node", os.fspath(ROOT / "scripts" / smoke_script)],
             cwd=ROOT,
