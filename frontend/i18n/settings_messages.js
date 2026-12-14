@@ -1,5 +1,9 @@
 // Settings copy; six locales, fixed icon geometry. Keys are the English source strings.
 export const settingsTranslations = {
+  "Specialist calculation settings": ["تنظیمات تخصصی محاسبه","Fachliche Berechnungseinstellungen","Configuración especializada de cálculo","Specialistische rekeninstellingen","专业计算设置"],
+  "Documented nutrient limits": ["حدود مستند عناصر غذایی","Dokumentierte Nährstoffgrenzen","Límites nutricionales documentados","Gedocumenteerde nutriëntgrenzen","有据营养限值"],
+  "Specialist chemistry evidence": ["شواهد تخصصی شیمی محلول","Chemische Fachdaten","Evidencia química especializada","Specialistische chemische gegevens","专业化学证据"],
+  "Verified measurement uncertainty": ["عدم قطعیت معتبر اندازه‌گیری","Verifizierte Messunsicherheit","Incertidumbre de medición verificada","Geverifieerde meetonzekerheid","已验证测量不确定度"],
 
   General: ["عمومی","Allgemein","General","Algemeen","常规"],
   Devices: ["تجهیزات","Geräte","Dispositivos","Apparaten","设备"],
