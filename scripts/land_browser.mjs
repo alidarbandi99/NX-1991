@@ -30,7 +30,20 @@ try{
   const baseMap=page.locator(".atlas-location-tiles");
   await baseMap.waitFor();
   await page.locator(".atlas-location-actions button").nth(2).click();
-  await page.waitForFunction(()=>Array.from(document.querySelectorAll(".atlas-location-tiles img")).some(img=>img.src.includes("/17/")&&img.complete&&img.naturalWidth>0),null,{timeout:45000});
+  const preview=page.locator(".atlas-location-picker");
+  await page.waitForFunction(()=>document.querySelector(".atlas-location-picker").dataset.zoomLevel==="17",null,{timeout:15000});
+  for(const key of ["tcc","map","fcc","road","tcc"]){
+    await preview.locator('[data-preview-layer="'+key+'"]').click();
+    await page.waitForFunction(layer=>document.querySelector(".atlas-location-picker").dataset.previewLayer===layer &&
+      [...document.querySelectorAll(".atlas-location-tiles img")].some(img=>img.complete&&img.naturalWidth>0 &&
+      (layer==="road"?img.src.includes("tile.openstreetmap.org"):new URL(img.src).searchParams.get("LAYERS")?.endsWith("_"+layer))),key,{timeout:45000});
+  }
+  for(const width of [320,390,430]){
+    await page.setViewportSize({width,height:844});
+    const layout=await preview.evaluate(p=>{const f=p.parentElement.getBoundingClientRect(),a=p.querySelector(".atlas-location-actions").getBoundingClientRect();return {w:f.width,h:f.height,scroll:p.scrollWidth,client:p.clientWidth,bottom:a.bottom,limit:f.bottom};});
+    assert.ok(layout.w<=width&&layout.h<=351&&layout.scroll<=layout.client+2&&layout.bottom<=layout.limit+1,JSON.stringify(layout));
+  }
+  await page.setViewportSize({width:1366,height:900});
   const baseRect=await baseMap.boundingBox();
   await baseMap.click({position:{x:baseRect.width*.35,y:baseRect.height*.35}});
   await baseMap.click({position:{x:baseRect.width*.65,y:baseRect.height*.65}});
@@ -69,16 +82,25 @@ try{
   // A primary catalog plus explicitly approved fallback can each use two bounded attempts.
   // Wait for the same real persisted-success condition; no error is treated as a pass.
   const saved=async()=>page.waitForFunction(()=>document.querySelector("#landStatus").textContent.includes("ذخیره شد"),null,{timeout:120000});
+  await page.locator("#landAdvancedSources summary").click();
   await page.locator("#landSearch").click();await saved();
   assert.ok(await page.locator("#landOutput a").count()>0,"Actual browser Sentinel records");
   await page.locator("#landDownloadRaster").click();await page.waitForFunction(()=>document.querySelector("#landStatus").textContent.includes("ذخیره شد"),null,{timeout:145000});
   assert.ok(await page.locator("#landOutput img").count()>0,"Actual calibrated raster index map");
   const rasterID=await page.locator("#landRecords").inputValue();
   await context.setOffline(true);
-  await page.locator("#landIndex").selectOption("ndmi");
-  await page.locator("#landOfflineIndex").click();
-  assert.match(await page.locator("#landOutput").textContent(),/NDMI/);
+  for(const key of ["ndvi","ndmi","ndwi","ndre"]){
+    await page.locator("#landIndex").selectOption(key);
+    await page.locator("#landOfflineIndex").click();
+    const cell=page.locator(`[data-index-summary="${key}"]`);
+    const value=Number(await cell.getAttribute("data-mean"));
+    assert.ok(Number(await cell.getAttribute("data-valid-pixels"))>0 && Number.isFinite(value)&&Math.abs(value)<=1,key);
+    await page.locator(`#landOutput img[alt="${key}"]`).waitFor();
+    console.log("REAL OFFLINE INDEX",key,value);
+  }
   await context.setOffline(false);
+  await page.locator("#landAnalyzeAll").click();await page.waitForFunction(()=>document.querySelector("#landStatus").textContent.includes("ذخیره شد"),null,{timeout:260000});
+  assert.equal(await page.locator("[data-index-summary]").count(),4);
   await openTab("archive");
   await page.locator("#landRecords").selectOption(rasterID);
   await page.locator("#landRestore").click();

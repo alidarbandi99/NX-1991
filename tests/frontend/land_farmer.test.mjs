@@ -58,6 +58,15 @@ test("Offline raster uses calibrated reflectance and excludes cloud/nodata",asyn
   const d={kind:"raster",box,source:"https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/"+id,scene:{id,datetime:"2025-01-01T00:00:00Z"},retrieved:"2025-01-02T00:00:00Z",grid:{epsg:32640,width:3,height:1,west:500000,north:3000000},bands,resolution_m:20,cloud_masked:true};
   assert.equal(validateRaster(d),d);const result=rasterIndex(d,"ndvi");assert.equal(result.count,1);assert.ok(Math.abs(result.mean-.6)<1e-10);assert.ok(Number.isNaN(result.pixels[1]));assert.ok(Number.isNaN(result.pixels[2]));assert.throws(()=>rasterIndex(d,"unknown"));
   assert.throws(()=>validateRaster({...d,box:[...box,0]}),/invalidProvider/);
+  // Independent reflectance expectations for each formula, plus cloud exclusion.
+  const ratios=globalThis.structuredClone(d);
+  for(const [key,value] of Object.entries({nir:5000,red:2000,nir08:6000,swir16:3000,green:3000,rededge1:4000})) ratios.bands[key].raw=pack([value,value,value]);
+  const expected={ndvi:0.6,ndmi:3/7,ndwi:-1/3,ndre:1/4};
+  for(const [key,value] of Object.entries(expected)){
+    const r=rasterIndex(ratios,key);
+    assert.equal(r.count,2,key);assert.ok(Math.abs(r.mean-value)<1e-12,key);
+    assert.ok(Number.isNaN(r.pixels[1]),key);
+  }
 
   // The original implementation counted an overflowing reflectance as valid
   // and returned NaN in the summary instead of reporting missing evidence.

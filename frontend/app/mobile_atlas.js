@@ -227,7 +227,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
       archive: "landRecords", add: "landName", details: "landName", report: "landOutput",
       scenes: "landStart", analyze: "landAnalyzeAll", soil: "landProperty", source: "landOutput", records: "landRecords"
     };
-    const kinds = { scenes: ["sentinel", "eopf"], soil: ["soilgrids"] }[target];
+    const kinds = { scenes: ["sentinel", "eopf"], soil: ["soilgrids"], analyze: ["raster", "sentinel", "eopf"] }[target];
     const records = fieldRecords();
     const record = kinds ? newest(records.filter(r => kinds.includes(r.data?.kind))) :
       target === "source" ? newest(Object.values(evidence.records)) || displayedMap :
@@ -253,7 +253,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     if (!selectedField()) return;
     const matches = fieldRecords();
     const record = evidence.records[value] || newest(matches.filter(r => ["sentinel", "eopf", "raster"].includes(r.data?.kind)));
-    const target = evidence.records[value] ? "landOutput" : "landIndex";
+    const target = evidence.records[value] ? "landOutput" : "landAnalyzeAll";
     openDetails("map-details", { target, record, index: value });
   }
 

@@ -113,6 +113,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     drawBoundary(selection, first && [first, second || first]);
     drawBoundary(saved, savedCorners);
     updateTileStatus();
+    panel.dataset.zoomLevel = String(level);
     plus.disabled = level >= 19;
     minus.disabled = level <= 1;
   }
@@ -242,6 +243,9 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     else if (e.key === "Escape") close();
     else return;
     e.preventDefault();
+  });
+  panel.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); close(); }
   });
   new window.ResizeObserver(draw).observe(map);
   i18n.onLocaleChange(() => { if (!panel.hidden) { refreshLayers(); hint.textContent = labels()[second ? 3 : first ? 2 : 1]; confirm.textContent = labels()[3]; updateTileStatus(); } });

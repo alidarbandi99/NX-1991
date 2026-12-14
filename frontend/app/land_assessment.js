@@ -78,7 +78,12 @@ export function mountLandAssessment({ i18n, shell }) {
     summary.className = "atlas-index-summary";
     for (const key of ["ndvi","ndmi","ndwi","ndre"]) {
       const result = key === q("landIndex").value ? stats : rasterIndex(d,key);
-      line(summary,key.toUpperCase()+": "+(result.mean===null?"—":nf.format(result.mean))+" | "+nf.format(result.valid_percent)+"%");
+      const cell=document.createElement("p");
+      cell.dataset.indexSummary=key;
+      cell.dataset.validPixels=String(result.count);
+      cell.dataset.mean=result.mean===null?"":String(result.mean);
+      cell.textContent=key.toUpperCase()+": "+(result.mean===null?"—":nf.format(result.mean))+" | "+nf.format(result.valid_percent)+"%";
+      summary.append(cell);
     }
     root.append(summary);
   }
@@ -388,6 +393,20 @@ export function mountLandAssessment({ i18n, shell }) {
   const updateAnalyze = () => { analyzeAll.textContent = analyzeWords[i18n.getLocale()] || analyzeWords.en; };
   updateAnalyze(); i18n.onLocaleChange(updateAnalyze);
   q("landSearch").before(analyzeAll);
+  // Retain advanced provider operations, but present a single primary analysis action.
+  const advanced = document.createElement("details");
+  advanced.id = "landAdvancedSources";
+  const advancedTitle = document.createElement("summary");
+  const advancedWords={en:"Advanced satellite controls",fa:"تنظیمات پیشرفته ماهواره",de:"Erweiterte Satellitenoptionen",es:"Opciones avanzadas",nl:"Geavanceerde satellietopties",zh:"高级卫星选项"};
+  const updateAdvanced = () => { advancedTitle.textContent=advancedWords[i18n.getLocale()]||advancedWords.en; };
+  updateAdvanced(); i18n.onLocaleChange(updateAdvanced);
+  advanced.append(advancedTitle);
+  analyzeAll.after(advanced);
+  for(const id of ["landSearch","landEopf","landScene","landIndex","landIndexRun","landDownloadRaster","landOfflineIndex"]){
+    const control=q(id);
+    advanced.append(control.closest("label")||control);
+  }
+  q("landIndex").addEventListener("change",()=>{if(record?.data?.kind==="raster")render();});
   analyzeAll.addEventListener("click", async () => {
     if (analyzeAll.disabled) return;
     analyzeAll.disabled = true;

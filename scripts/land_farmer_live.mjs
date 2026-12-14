@@ -17,8 +17,11 @@ try{
   assert.ok(r.ok,"EOPF example item unavailable");
   const item=await r.json();const [w,s,e,n]=item.bbox;
   const lon=(w+e)/2,lat=(s+n)/2;const roi=[lon-.005,lat-.005,lon+.005,lat+.005];
-  const index=validateData(await fetchIndex(roi,{id,datetime:item.properties.datetime,cloud_percent:item.properties["eo:cloud_cover"]??null},"ndvi"));
-  console.log("LIVE EOPF NDVI",index.values);
+  for(const key of ["ndvi","ndmi","ndwi","ndre"]){
+    const index=validateData(await fetchIndex(roi,{id,datetime:item.properties.datetime,cloud_percent:item.properties["eo:cloud_cover"]??null},key));
+    assert.ok(index.values.count>0 && Number.isFinite(index.values.mean) && Math.abs(index.values.mean)<=1);
+    console.log("LIVE EOPF",key.toUpperCase(),index.values);
+  }
 }catch(error){console.error("EOPF actual NDVI:",error);process.exitCode=1;}
 
 // Verify Microsoft catalog coverage independently of EOPF and the primary catalog.
