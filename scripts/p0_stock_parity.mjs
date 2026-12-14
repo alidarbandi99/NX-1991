@@ -196,7 +196,10 @@ export async function exerciseStockControls() {
   set("#stockDeliveryMode", "ab");
   assert(document.querySelectorAll('#stockTankSettings [data-field="liters"]').length === 2, "A/B controls");
   set("#stockDeliveryMode", "multi");
-  for (let count = 2; count <= 12; count++) {
+  assert(el('#stockTankCount option[value="2"]').disabled, "two tanks belong to A/B");
+  set("#stockTankCount", 2);
+  assert(el("#stockTankCount").value === "3", "invalid two-tank multi selection rejected");
+  for (let count = 3; count <= 12; count++) {
     set("#stockTankCount", count);
     assert(document.querySelectorAll('#stockTankSettings [data-field="liters"]').length === count, "tank count " + count);
   }
@@ -209,7 +212,7 @@ export async function exerciseStockControls() {
   set("#stockPreparedActual-L", 8);
   assert(el("#stockIndependent").checked && el("#stockIndependent").disabled, "prepared tank requires independent configuration");
   assert(el("#stockVolume").disabled && el("#stockFactor").disabled, "no bulk rewrite of prepared stock");
-  set("#stockTankCount", 2);
+  set("#stockTankCount", 3);
   assert(el("#stockTankCount").value === "12", "prepared inventory count reduction must be rejected");
   assert(el("#stockPreparedAvailable-L").value === "7", "prepared inventory preserved");
   // Navigate while independent prepared inventory is locked. The existing
@@ -238,9 +241,10 @@ export async function exerciseStockControls() {
   el(tankField("L", "prepared")).click();
   assert(!el("#stockIndependent").disabled, "explicit removal releases independent configuration lock");
   set(tankField("L", "role"), "fertilizer");
-  set("#stockTankCount", 2);
-  assert(el("#stockTankCount").value === "2", "explicitly cleared inventory permits resize");
+  set("#stockTankCount", 3);
+  assert(el("#stockTankCount").value === "3", "explicitly cleared inventory permits resize");
   set("#stockDeliveryMode", "ab");
+  assert(document.querySelectorAll('#stockTankSettings [data-field="liters"]').length === 2, "A/B controls after cleared inventory");
   const assignment = el("#stockIngredients select[data-material]");
   assert(assignment && document.querySelectorAll("#stockIngredients select[data-material]").length === 1,
     "one actual recipe material");
