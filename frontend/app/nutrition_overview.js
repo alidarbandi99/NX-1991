@@ -612,6 +612,56 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     return key==="ro"||targetKey(key)||(key==="tankSettings"&&q("stockDeliveryMode").value==="direct")?"number":"popup";
   }
 
+  function renderFarmerReport(revision) {
+      if (!solver.lastResult) {
+        body.append(node("p","hint",t("noResult")));
+        const calculate=node("button","btn btn--solver-primary",t("calculate"));calculate.type="button";
+        calculate.addEventListener("click",calculateFromOverview);body.append(calculate);
+      } else {
+        const result = solver.lastResult;
+        const reportContent = node("section","nutrition-report-content");
+        const output = node("pre","nutrition-printable",t("calculating"));
+        reportContent.append(output);
+        body.append(reportContent);
+        solver.buildPrintableReport({ farmerReport: true }).then(text => {
+          if (revision !== reportRevision || panel.hidden || solver.lastResult !== result) return;
+          output.textContent = text || t("noResult");
+          if (!text) return;
+          const current = () => revision === reportRevision && !panel.hidden && solver.lastResult === result;
+          const comparison = node("button", "btn btn--outline", t("comparison"));
+          comparison.type = "button";
+          comparison.addEventListener("click", () => {
+            open("comparison");
+          });
+          const commands = node("div", "nutrition-report-actions");
+          addNutritionReportActions({ commands, output:reportContent, text, i18n, notifications, current, copyLabel:t("copy") });
+          commands.append(comparison);
+          body.insertBefore(commands, reportContent);
+          checkReport = () => {
+            if (current()) return;
+            commands.remove();output.textContent = t("noResult");
+          };
+          const industrial = node("label", "toggle");
+          const toggle = node("input");
+          toggle.type = "checkbox";
+          toggle.setAttribute("role", "switch");
+          toggle.disabled = !(solver.canReviewLabResult || solver.canApplyResult);
+          toggle.addEventListener("change", () => {
+            if (!toggle.checked || solver.lastResult !== result) return;
+            toggle.checked = false;
+            enterIndustrial();
+          });
+          industrial.append(toggle, node("span", "", i18n.t("tissue.industrialReview")));
+          commands.append(industrial);
+        }).catch(error => {
+          if (revision === reportRevision && !panel.hidden) {
+            output.textContent = String(error.message || error);
+            notifications.reportError(error,i18n.t("errors.copyFailed"));
+          }
+        });
+      }
+  }
+
   function renderDetail(key) {
     if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
     if (!key || key === "overview") { refresh(); focusCard(); return; }
@@ -686,53 +736,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       cleanup.push(history.mountInlineDetail(historyDetail));
       cleanup.push(() => { card.open = wasOpen; });
     } else if (key === "report") {
-      if (!solver.lastResult) {
-        body.append(node("p","hint",t("noResult")));
-        const calculate=node("button","btn btn--solver-primary",t("calculate"));calculate.type="button";
-        calculate.addEventListener("click",calculateFromOverview);body.append(calculate);
-      } else {
-        const result = solver.lastResult;
-        const reportContent = node("section","nutrition-report-content");
-        const output = node("pre","nutrition-printable",t("calculating"));
-        reportContent.append(output);
-        body.append(reportContent);
-        solver.buildPrintableReport({ farmerReport: true }).then(text => {
-          if (revision !== reportRevision || panel.hidden || solver.lastResult !== result) return;
-          output.textContent = text || t("noResult");
-          if (!text) return;
-          const current = () => revision === reportRevision && !panel.hidden && solver.lastResult === result;
-          const comparison = node("button", "btn btn--outline", t("comparison"));
-          comparison.type = "button";
-          comparison.addEventListener("click", () => {
-            open("comparison");
-          });
-          const commands = node("div", "nutrition-report-actions");
-          addNutritionReportActions({ commands, output:reportContent, text, i18n, notifications, current, copyLabel:t("copy") });
-          commands.append(comparison);
-          body.insertBefore(commands, reportContent);
-          checkReport = () => {
-            if (current()) return;
-            commands.remove();output.textContent = t("noResult");
-          };
-          const industrial = node("label", "toggle");
-          const toggle = node("input");
-          toggle.type = "checkbox";
-          toggle.setAttribute("role", "switch");
-          toggle.disabled = !(solver.canReviewLabResult || solver.canApplyResult);
-          toggle.addEventListener("change", () => {
-            if (!toggle.checked || solver.lastResult !== result) return;
-            toggle.checked = false;
-            enterIndustrial();
-          });
-          industrial.append(toggle, node("span", "", i18n.t("tissue.industrialReview")));
-          commands.append(industrial);
-        }).catch(error => {
-          if (revision === reportRevision && !panel.hidden) {
-            output.textContent = String(error.message || error);
-            notifications.reportError(error,i18n.t("errors.copyFailed"));
-          }
-        });
-      }
+      renderFarmerReport(revision);
     } else if(key==="comparison"){
       if (!solver.lastResult) body.append(node("p", "hint", t("noResult")));
       transfer(q("solverTargetsResultsTable").closest(".solver-panel"));
