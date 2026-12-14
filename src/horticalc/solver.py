@@ -1901,6 +1901,15 @@ def _prefer_balanced_macro_draft(baseline: SolveResult, candidate: SolveResult) 
     return bool(errors) and max(new for _, new in errors) < max(old for old, _ in errors) - 1e-6
 
 
+def unallocated_nitrogen_forms(targets: dict) -> set[str]:
+    """A complete declared N partition leaves no budget for an unrequested form."""
+    total = targets.get("N_total", 0.0)
+    assigned = sum(targets.get(key, 0.0) for key in sorted(N_FORM_KEYS))
+    if total <= 0 or abs(assigned - total) > 1e-7:
+        return set()
+    return {key for key in N_FORM_KEYS if targets.get(key, 0.0) == 0}
+
+
 def farmer_fit_score(result: dict) -> tuple:
     """Compare known inventory, not invented measurements or unavoidable water excess."""
     diagnostics = result["nutrient_diagnostics"]
@@ -1928,12 +1937,14 @@ def farmer_fit_score(result: dict) -> tuple:
             extra.append(max(0.0, final - water) / scale)
         delta = final - max(water, target)
         errors.append(abs(delta) / scale)
-    # A tie favors less unwanted nitrogen form and salinity loading, not a
-    # fictional crop-specific chloride limit. Actual bounds remain authoritative.
+    # A fully allocated N budget defines the intended chemical forms. Do not
+    # trade them for a smaller generic error. This is a preference below
+    # verified targets, declared limits and avoidable water excess, not a new
+    # agronomic bound or a change to the published formula.
     targets = result["targets_mg_per_l"]
-    specified_forms = sum(targets.get(key, 0.0) for key in N_FORM_KEYS)
-    complete_forms = targets.get("N_total", 0.0) > 0 and abs(specified_forms - targets["N_total"]) < 1e-7
-    urea = rows.get("N_UREA", {}).get("fertilizer_mg_per_l", 0.0) if complete_forms else 0.0
+    unallocated = unallocated_nitrogen_forms(targets)
+    unwanted = sum(rows.get(key, {}).get("fertilizer_mg_per_l", 0.0) for key in sorted(unallocated))
+    form_error = unwanted / targets["N_total"] if unallocated else 0.0
     salts = sum(rows.get(key, {}).get("fertilizer_mg_per_l", 0.0) for key in ("Na", "Cl"))
     return (
         diagnostics["feasibility"]["application_status"] != "verified_targets",
@@ -1941,9 +1952,9 @@ def farmer_fit_score(result: dict) -> tuple:
         round(sum(hard), 9),
         round(max(extra, default=0.0), 9),
         round(sum(extra), 9),
+        round(form_error, 9),
         round(max(errors, default=0.0), 9),
         round(sum(errors), 9),
-        round(urea, 9),
         round(salts, 9),
     )
 
@@ -1978,13 +1989,48 @@ def _review_farmer_forms(result, recipe, problem, ferts, mm, water_profile_data,
         water_profile_data=water_profile_data,
         water_profile_path=water_profile_path,
     )
-    before, after = farmer_fit_score(result.to_dict()), farmer_fit_score(candidate.to_dict())
-    use_candidate = candidate.nutrient_diagnostics["relative_minimax"]["status"] == "optimized" and after < before
-    selected = candidate if use_candidate else result
+    alternatives = {"original": result, "relative_minimax": candidate}
+    # Preserve manual fixed doses (including zero), prices and stock. A
+    # permitted material is not an obligation to use it.
+    unallocated = unallocated_nitrogen_forms(problem.targets)
+    allowed = recipe["fertilizers_allowed"]
+    fixed = recipe.get("fixed_grams") or {}
+    focused = [
+        name
+        for name in allowed
+        if name in fixed
+        or not any(
+            _fertilizer_element_contrib_per_g(problem.fertilizers[name], problem.molar_masses).get(key, 0.0) > 0
+            for key in unallocated
+        )
+    ]
+    if unallocated and focused and set(focused) != set(allowed):
+        restricted = {**recipe, "solver_config": config, "fertilizers_allowed": focused}
+        if recipe.get("fertilizer_prices_per_kg") is not None:
+            restricted["fertilizer_prices_per_kg"] = {
+                name: recipe["fertilizer_prices_per_kg"][name] for name in focused
+            }
+        alternatives["specified_n_forms"] = solve_recipe_data(
+            restricted,
+            ferts=ferts,
+            mm=mm,
+            water_profile_data=water_profile_data,
+            water_profile_path=water_profile_path,
+        )
+    scores = {key: farmer_fit_score(value.to_dict()) for key, value in alternatives.items()}
+    eligible = [
+        key
+        for key, value in alternatives.items()
+        if key == "original" or value.nutrient_diagnostics["relative_minimax"]["status"] == "optimized"
+    ]
+    winner = min(eligible, key=scores.__getitem__)
+    selected = alternatives[winner]
     selected.nutrient_diagnostics["farmer_form_review"] = {
-        "selected": "relative_minimax" if use_candidate else "original",
-        "original_score": list(before),
-        "candidate_score": list(after),
+        "selected": winner,
+        "original_score": list(scores["original"]),
+        "candidate_score": list(scores["relative_minimax"]),
+        "alternative_scores": {key: list(score) for key, score in scores.items()},
+        "unallocated_nitrogen_forms": sorted(unallocated),
         "known_inventory_only": True,
         "physical_approval": False,
     }
