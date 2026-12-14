@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'src/horticalc/solution_chemistry.py'
+      - 'src/horticalc/stock_solutions.py'
+      - 'src/horticalc/nutrient_diagnostics.py'
       - 'tests/test_nutrition_journey_cases.py'
       - 'scripts/nutrition_farmer_journeys.cjs'
       - 'tests/test_frontend_browser_smoke.py'
