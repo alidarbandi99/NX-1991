@@ -65,35 +65,14 @@ const manualStockWords = {
   ]
 };
 
-export function renderManualAssignments({ manualPreparation, settings, i18n, textElement, t, changeAssignment }) {
-    if (!manualPreparation) return;
-    const { host, materials, suggested } = manualPreparation;
-    const w = manualStockWords[i18n.getLocale()] || manualStockWords.en;
-    host.replaceChildren();
-    host.hidden = settings.mode === "direct";
-    if (host.hidden) return;
-    const details = document.createElement("details");
-    details.className = "nutrition-stock-assignments";
-    details.append(textElement("summary", w[2]), textElement("p", w[5], "hint"));
-    if (!materials.length) details.append(textElement("p", w[4], "hint"));
-    for (const material of materials) {
-      const label = textElement("label", material.label);
-      const select = document.createElement("select");
-      select.className = "input-field";
-      select.dataset.manualStockAssignment = material.name;
-      select.setAttribute("aria-label", w[2] + ": " + material.label);
-      const proposed = suggested[material.name];
-      const auto = proposed === "separate" || Object.prototype.hasOwnProperty.call(settings.tanks, proposed) ? proposed : null;
-      select.add(new window.Option(w[3] + (auto ? " · " + w[6] + ": " + auto : ""), ""));
-      for (const id of Object.keys(settings.tanks)) select.add(new window.Option(w[0] + " " + id, id));
-      select.add(new window.Option(t("stock.separate"), "separate"));
-      select.value = settings.assignments[material.name] || "";
-      select.addEventListener("change", () => changeAssignment(material.name, select.value));
-      label.append(select);
-      details.append(label);
-    }
-    host.append(details);
-  }
+const automaticAssignmentNotice = {"fa":"تخصیص کودها خودکار است. نتیجه و هشدارهای سازگاری در گزارش نمایش داده می‌شوند.","en":"Fertilizers are assigned automatically. The report shows allocations and compatibility warnings.","de":"Dünger werden automatisch zugeordnet. Der Bericht zeigt Zuordnungen und Warnungen.","es":"La asignación de fertilizantes es automática. El informe muestra asignaciones y avisos.","nl":"Meststoffen worden automatisch toegewezen. Het rapport toont toewijzingen en waarschuwingen.","zh":"肥料自动分配，报告显示分配结果及兼容性警告。"};
+export function renderManualAssignments({ manualPreparation, settings, i18n, textElement }) {
+  if (!manualPreparation) return;
+  const { host } = manualPreparation;
+  host.replaceChildren();
+  host.hidden = settings.mode === "direct";
+  if (!host.hidden) host.append(textElement("p", automaticAssignmentNotice[i18n.getLocale()] || automaticAssignmentNotice.en, "hint nutrition-auto-assignment"));
+}
 
 function manualTankSections(id, parent, { manualPreparation, i18n, textElement, independentInput }) {
     if (!manualPreparation) return { basic: parent, advanced: parent };

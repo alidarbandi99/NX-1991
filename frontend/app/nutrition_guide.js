@@ -9,7 +9,7 @@ const words = {
     "۲. مراحل تهیه نسخه",
     "نمونه واقعی آب را وارد یا انتخاب کنید. واحد و شکل شیمیایی را مطابق برگه مشخص کنید؛ NO₃ با NO₃-N و NH₄ با NH₄-N یکسان نیست. NH₃-N را بدون بررسی مبنا با NH₄ یکی نگیرید. مقادیر معادل را دوبار وارد نکنید. اتصال خاک و بافت اختیاری است.",
     "درصد آب RO را وارد کنید؛ اگر آزمایش خروجی RO دارید آنالیز واقعی را روشن کنید. در غیر این صورت مدل آب بدون یون فرض می‌کند؛ این اندازه‌گیری واقعی نیست.",
-    "نوع کشت، بستر، محصول و دوره رشد را مشخص کنید. فرمول مستند و منطبق انتخاب کنید؛ اگر موجود نیست از اهداف دستی مستند استفاده کنید.",
+    "نوع کشت، بستر، محصول و دوره رشد را مشخص کنید. روش آماده‌سازی و تعداد مخازن را انتخاب کنید؛ موتور تخصیص کود را خودکار انجام می‌دهد. فرمول مستند و منطبق انتخاب کنید؛ اگر موجود نیست از اهداف دستی مستند استفاده کنید.",
     "در بانک کود حالت دستی یا خودکار را انتخاب کنید. در دستی چند کود انتخاب و تأیید کنید. در خودکار پیشنهاد موتور را بازبینی کنید. کود جدید را با درصدهای واقعی برچسب، مبنای شیمیایی و چگالی محصول مایع ثبت کنید.",
     "قیمت و موجودی در صورت نیاز وارد می‌شوند. دوز ثابت برای کل حجم نهایی است؛ حذف دوز ثابت کود را از بانک حذف نمی‌کند. تنظیم‌کننده pH فقط برای ماده‌ای است که واقعاً در همین نقش مصرف شده است.",
     "حجم نهایی و واحد را تعیین کنید. برای اسید، pH اولیه آب واقعی مخلوط و pH هدف پیش از افزودن کود را مشخص کنید؛ قلیائیت از آزمایش آب خودکار به‌دست می‌آید یا قلیائیت کل اندازه‌گیری‌شده مخلوط را وارد کنید. غلظت وزنی و چگالی از برچسب محصول. pH نهایی را اندازه بگیرید؛ برآورد اسید را دوبار مصرف نکنید.",
@@ -122,7 +122,7 @@ export function renderNutritionGuide(body, locale, t) {
   const lab=el("section","nutrition-guide-lab");
   lab.append(el("h3","nutrition-guide-heading",w[1]),el("p","",w[2]),el("h4","nutrition-guide-subtitle",w[3]),el("p","nutrition-guide-parameters",w[4]),el("p","nutrition-guide-warning",w[5]));
   guide.append(lab,el("h3","nutrition-guide-heading",w[6]));
-  const groups=[["water"],["ro"],["cultivation","substrates","crop","stage","formula"],["fertilizer"],["economics","overrides"],["volume","acid"],["prepAcid","temperature","method"],["targets","checks","calculate"],["report","history","output"]];
+  const groups=[["water"],["ro"],["cultivation","substrates","crop","stage","method","formula"],["fertilizer"],["economics","overrides"],["volume","acid"],["prepAcid","temperature"],["targets","checks","calculate"],["report","history","output"]];
   groups.forEach((keys,i)=>{
     const section=el("section","nutrition-guide-step");
     const heading=el("h4","nutrition-guide-step-title");

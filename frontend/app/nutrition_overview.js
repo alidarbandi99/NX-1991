@@ -191,8 +191,11 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     tile(solution,"prepAcid","purple","home-flask","—");
     const waterTemperature=setup?.carrier_temperature?.temperature_c ?? setup?.irrigation_acid?.water_temperature_c;
     tile(solution,"temperature","gold","home-thermal",waterTemperature == null ? "— °C" : waterTemperature + " °C");
+  }
+  function renderPreparationMethod(grid) {
+    const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
     const mode = q("stockDeliveryMode");
-    tile(solution,"method","aqua","home-modules",setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? "" : " · " + Object.keys(setup.tanks || {}).length) : t("methods"));
+    tile(grid,"method","aqua","home-modules",setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? "" : " · " + Object.keys(setup.tanks || {}).length) : t("methods"));
   }
   function renderTargetCards() {
     const target = section("targets");
@@ -235,6 +238,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     tile(first,"ro","aqua","home-drop",(water.osmosisPercent == null ? "—" : String(water.osmosisPercent) + "% RO") + " · " + i18n.t("water.roAnalysis") + ": " + (q("useMeasuredRo").checked ? wf(2) : t("off")));
     renderCrop(section("cropGroup").grid);
     const formula = section("formulaGroup").grid;
+    renderPreparationMethod(formula);
     tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || String(profiles.formulaBank.length));
     const selectedFertilizers=[...q("solverAllowedFertilizers").querySelectorAll('[aria-selected="true"] .nutrition-fertilizer-name')].map(el=>el.textContent);
     const count=solver.allowedFertilizers.length;
@@ -906,7 +910,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   }
   function renderSecondaryDetail(key, revision) {
     if (key === "volume") renderVolumeDetail({ q, node, units, i18n, t, body, addPanelButton, closePanel });
-    else if (key === "method") renderMethodDetail({ node, hint:(flowWords[i18n.getLocale()] || flowWords.en)[1], body, stocks, transfer, solver, cleanup, addPanelButton, t, closePanel });
+    else if (key === "method") renderMethodDetail({ node, hint:(flowWords[i18n.getLocale()] || flowWords.en)[1], body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     else if (["acid","prepAcid","temperature"].includes(key)) {
       for (const element of stocks.manualSetupNodes(key)) transfer(element);
       addPanelButton(t("apply"), closePanel, true);

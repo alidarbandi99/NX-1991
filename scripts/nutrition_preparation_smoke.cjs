@@ -21,17 +21,8 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
     }
     if(value==="ab"){
       assert.equal(await panel.locator("[data-manual-tank]").count(),2);
-      const assignment=panel.locator('[data-manual-stock-assignment="KNO₃"]');
-      assert.equal(await assignment.count(),1);
-      await panel.locator(".nutrition-stock-assignments summary").click();
-      await assignment.selectOption("A");
-      assert.equal(await assignment.inputValue(),"A");
-      await panel.locator("#nutritionDetailBody > button").last().click();
-      await panel.waitFor({state:"hidden"});
-      await openStep(page,"method");
-      await panel.locator(".nutrition-stock-assignments summary").click();
-      assert.equal(await assignment.inputValue(),"A");
-      await assignment.selectOption("");
+      assert.equal(await panel.locator("[data-manual-stock-assignment]").count(),0);
+      assert.equal(await panel.locator(".nutrition-auto-assignment").isVisible(),true);
     }
     if(value==="direct"){
       assert.equal(await panel.locator("#stockVolume:visible, #stockFactor:visible").count(),0);

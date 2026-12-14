@@ -62,7 +62,7 @@ async function openStep(page,key){
   } else {
     await page.locator(`#nutritionOverview [data-nutrition-action="${key}"]:not([data-target-element])`).first().click();
   }
-  await panel.waitFor({state:"visible"});
+  await page.locator(`#nutritionDetailPanel[data-navigation-key="${key}"]`).waitFor({state:"visible"});
   assert.equal(await panel.getAttribute("data-navigation-key"),key);
   assert.equal(await page.locator("dialog[open]").count(),0);
   assert.equal(await panel.locator("#nutritionStepMenu, #nutritionJourney").count(),0);
@@ -458,7 +458,7 @@ async function exerciseAutomaticFertilizers(page) {
   const overview=page.locator("#nutritionOverview");
   const panel=page.locator("#nutritionDetailPanel");
   const order=await overview.locator("[data-nutrition-action]").evaluateAll(nodes=>nodes.map(n=>n.dataset.nutritionAction));
-  assert.ok(order.indexOf("formula")<order.indexOf("fertilizer"));
+  assert.ok(order.indexOf("stage")<order.indexOf("method")&&order.indexOf("method")<order.indexOf("formula")&&order.indexOf("formula")<order.indexOf("fertilizer"));
   assert.equal(order.includes("mode"),false);
   assert.equal(order.includes("fertilizerTools"),false);
   await openStep(page,"formula");

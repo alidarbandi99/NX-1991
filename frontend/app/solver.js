@@ -2,6 +2,7 @@ import { downloadFarmerText } from "./farmer_report.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
 import { createTissueContextView } from "./science_context_view.js";
 import { manualAcidSolveSettings } from "./stock_acid_view.js";
+import { farmerAutomaticStockSettings } from "./farmer_stock_settings.js";
 import {
   FALLBACK_SOLVER_CONFIG_DEFINITIONS,
   LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX,
@@ -544,6 +545,7 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
     notifications.reportError(null, t("solver.noAllowed"));
     return;
   }
+  if (balanceFarmerDraft) stockSettings = farmerAutomaticStockSettings(stockSettings, solverAdjusters);
   const configuredDelivery = manualAcidSolveSettings(stockSettings, solverAdjusters)
     || (includeDelivery ? stockSettings || { schema_version: 2, mode: "direct", tanks: {} } : null);
   // Farmer nutrition always requests automatic chemistry screening; preserve real evidence and unknowns.
@@ -582,7 +584,8 @@ async function recommendFromBank({ automatic = false, balanceFarmerDraft = false
   if (recommendationStatus) recommendationStatus.textContent = t("solver.recommendationRunning");
   try {
     const payload = JSON.parse(JSON.stringify(buildSolvePayload(true)));
-    const stockSettings = getStockSettings();
+    const currentSettings = getStockSettings();
+    const stockSettings = balanceFarmerDraft ? farmerAutomaticStockSettings(currentSettings, solverAdjusters) : currentSettings;
     const proposal = await api.recommend({
       ...payload, balance_farmer_draft: balanceFarmerDraft,
       ...(stockSettings ? { stock_settings: { ...stockSettings, ...(balanceFarmerDraft ? { chemistry_screen_enabled: true } : {}) } } : {}),

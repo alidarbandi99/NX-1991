@@ -477,7 +477,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     renderStockAcidControls({ direct, settings, container: acidControls, preparationContainer: preparationAcidControls, changed, t, textElement, bank: acidBank, locale: i18n.getLocale() });
     renderExplicitChemistryPoints({ parent: temperatureEvidenceControls, settings, t, changed, rerender: renderSettings });
     renderTankSettingsFields({ settings, tankControls, liquidTemperatureFields, manualPreparation, i18n, textElement, independentInput, t, units, stockVolumeValue, changed, plan, injectionInput, renderSettings, allocationControl });
-    renderManualAssignments({ manualPreparation, settings, i18n, textElement, t, changeAssignment });
+    renderManualAssignments({ manualPreparation, settings, i18n, textElement });
   }
 
   function renderIngredients() {
@@ -950,8 +950,8 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       renderSettings();
       qs("#stockIngredients tbody").replaceChildren();
     },
-    mountManualPreparation(host, materials, suggested = {}) {
-      manualPreparation = { host, materials, suggested };
+    mountManualPreparation(host) {
+      manualPreparation = { host };
       renderSettings();
       return () => {
         manualPreparation = null;

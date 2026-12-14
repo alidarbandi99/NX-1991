@@ -45,17 +45,13 @@ export function renderVolumeDetail({ q, node, units, i18n, t, body, addPanelButt
       done.dataset.volumeApply="true";
     }
 
-export function renderMethodDetail({ node, hint, body, stocks, transfer, solver, cleanup, addPanelButton, t, closePanel }) {
+export function renderMethodDetail({ node, hint, body, stocks, transfer, cleanup, addPanelButton, t, closePanel }) {
       body.append(node("p", "hint", hint));
       const form = node("section", "nutrition-stock-setup");
       body.append(form);
       for (const control of stocks.manualSetupNodes("method")) transfer(control, form);
       const assignments = node("section", "nutrition-stock-assignment-host");
       form.append(assignments);
-      const catalogue = new Map(solver.fixedDoseCatalogue.map(item => [item.name, item.label]));
-      const result = solver.lastResult;
-      const names = [...new Set([...solver.allowedFertilizers, ...(result?.fertilizers || []).map(item => item.name)])];
-      const materials = names.map(name => ({ name, label: catalogue.get(name) || name }));
-      cleanup.push(stocks.mountManualPreparation(assignments, materials, result?.delivery_plan?.settings?.assignments || {}));
+      cleanup.push(stocks.mountManualPreparation(assignments));
       addPanelButton(t("apply"), closePanel, true);
     }
