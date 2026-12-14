@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="styles/detail-workspaces.css?v=4" />
     <link rel="stylesheet" href="styles/nutrition-atlas-skin.css?v=1" />
     <link rel="stylesheet" href="styles/reports-atlas.css?v=1" />
+    <link rel="stylesheet" href="styles/home-v3.css?v=1" />
   </head>
   <body class="compact app-body">
     <div id="appStartup" role="status" aria-live="polite"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path fill="#249d36" d="M23 39C5 39 3 26 3 13c14 0 22 10 20 26Z"/><path fill="#47b72e" d="M25 39C21 18 32 6 46 4c0 20-6 34-21 35Z"/><path d="M12 21 24 40 36 16" stroke="#fff" stroke-width="1.8" fill="none"/></svg><strong>AGRINEST NutriLab</strong></div>
@@ -476,6 +477,61 @@
         <button type="button" class="dash-alert" data-dashboard-route="alerts">
           <svg class="dash-icon" aria-hidden="true"><use href="#home-bell"></use></svg><strong><span data-i18n="home.alerts">Alerts</span> (<span id="dashboardAlertCount">—</span>)</strong><span id="dashboardAlertText" data-i18n="home.unavailable">No data</span><svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
         </button>
+        </div>
+        <!-- Owner-approved mobile home V3: shared header and navigation remain outside this view. -->
+        <div id="homeV3" class="hv3-main" dir="ltr">
+          <section class="hv3-card hv3-green hv3-site">
+            <button type="button" class="hv3-site-select" data-dashboard-route="home-field"><svg class="hv3-icon" aria-hidden="true"><use href="#home-home"/></svg><span><b data-i18n="home.greenhouse">My greenhouse</b><small id="homeV3Site" data-i18n="home.chooseField">Choose field</small></span></button>
+            <button type="button" class="hv3-grow" data-dashboard-route="field-log" data-home-editor="planting"><span><small data-i18n="home.growthDay">Growth day</small><span id="homeV3Growth" class="hv3-num" dir="ltr">—</span></span><span class="hv3-chevron" aria-hidden="true">›</span></button>
+          </section>
+          <button type="button" class="hv3-card hv3-amber hv3-alert" data-dashboard-route="alerts"><svg class="hv3-icon" aria-hidden="true"><use href="#home-bell"/></svg><strong data-i18n="home.alertCenter">Alert center</strong><small id="homeV3Alert" data-i18n="home.noEvidence">Insufficient evidence</small><span class="hv3-chevron" aria-hidden="true">›</span></button>
+          <section class="hv3-card hv3-green hv3-climate">
+            <button type="button" class="hv3-sectionhead" data-dashboard-route="climate" data-home-climate-overview><svg class="hv3-icon" aria-hidden="true"><use href="#home-climate"/></svg><b data-i18n="home.monitorClimate">Climate monitoring</b><small id="homeV3ClimateTime" data-i18n="home.unavailable">No data</small><span class="hv3-chevron" aria-hidden="true">›</span></button>
+            <div class="hv3-climatetop">
+              <button type="button" class="hv3-vpd" data-dashboard-route="climate" data-i18n-aria-label="home.leafVpd">
+                <svg viewBox="0 0 180 100" aria-hidden="true"><defs><linearGradient id="homeV3VpdGradient"><stop stop-color="var(--ag-cyan)"/><stop offset=".48" stop-color="var(--ag-green)"/><stop offset=".75" stop-color="var(--ag-amber)"/><stop offset="1" stop-color="var(--ag-danger)"/></linearGradient></defs><path d="M22 84 A68 68 0 0 1 158 84" fill="none" stroke="var(--ag-border)" stroke-width="13" stroke-linecap="round"/><path d="M22 84 A68 68 0 0 1 158 84" fill="none" stroke="url(#homeV3VpdGradient)" stroke-width="9" stroke-linecap="round"/><path d="M90 3v7 M22 89v5 M158 89v5" stroke="var(--ag-muted)" fill="none"/><circle id="homeV3VpdPointer" r="5" fill="var(--ag-text)" stroke="var(--ag-background)" stroke-width="2" visibility="hidden"/></svg>
+                <span class="hv3-vpd-value"><span id="homeV3Vpd" class="hv3-num" dir="ltr">—</span><small>kPa</small></span><span class="hv3-vpd-sub"><span data-i18n="home.leafVpd">VPD (leaf)</span> · <span id="homeV3VpdStatus" data-i18n="home.unavailable">No data</span></span>
+              </button>
+              <div class="hv3-metrics">
+                <button type="button" class="hv3-metric hv3-amber" data-dashboard-route="climate"><svg class="hv3-icon" aria-hidden="true"><use href="#home-thermal"/></svg><span data-i18n="science.air_temp_c">Air temperature</span><span><span id="homeV3Air" class="hv3-num" dir="ltr">—</span> <small>°C</small></span></button>
+                <button type="button" class="hv3-metric hv3-cyan" data-dashboard-route="climate"><svg class="hv3-icon" aria-hidden="true"><use href="#home-drop"/></svg><span data-i18n="science.rh_percent">Relative humidity</span><span><span id="homeV3Humidity" class="hv3-num" dir="ltr">—</span> <small>%</small></span></button>
+                <button type="button" class="hv3-metric hv3-violet" data-dashboard-route="climate"><svg class="hv3-icon" aria-hidden="true"><use href="#home-climate"/></svg><span data-i18n="home.lightIntensity">Light intensity</span><span><span id="homeV3Light" class="hv3-num" dir="ltr">—</span> <small>PPFD</small></span></button>
+              </div>
+            </div>
+            <button type="button" class="hv3-trend" data-dashboard-route="climate" data-home-climate="history">
+              <span class="hv3-trendhead"><svg class="hv3-icon" aria-hidden="true"><use href="#home-reports"/></svg><b data-i18n="home.temperatureHumidityTrend">Temperature and RH trend</b><small id="homeV3TrendState" data-i18n="home.unavailable">No data</small></span>
+              <svg viewBox="0 0 340 55" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12H340M0 29H340M0 46H340M0 0V55M56.67 0V55M113.33 0V55M170 0V55M226.67 0V55M283.33 0V55M339 0V55" fill="none" stroke="var(--ag-border)" stroke-dasharray="3 4" opacity=".65"/><g id="homeV3TrendPoints"></g></svg>
+              <span class="hv3-timeaxis" dir="ltr"><span>00</span><span>04</span><span>08</span><span>12</span><span>16</span><span>20</span><span>24</span></span>
+            </button>
+          </section>
+          <div class="hv3-pair">
+            <button type="button" class="hv3-card hv3-cyan hv3-field" data-dashboard-route="map">
+              <span class="hv3-sectionhead"><svg class="hv3-icon" aria-hidden="true"><use href="#home-satellite"/></svg><b data-i18n="home.fieldAtlas">Field Atlas</b><span class="hv3-chevron" aria-hidden="true">›</span></span>
+              <span class="hv3-map"><img id="homeV3MapImage" alt="" hidden/><span id="homeV3MapEmpty"><svg class="hv3-icon" aria-hidden="true"><use href="#home-satellite"/></svg><small data-i18n="home.noSatellite">No satellite data</small></span></span>
+              <span class="hv3-footer"><span>NDVI <span id="homeV3Ndvi" class="hv3-num" dir="ltr">—</span></span><span id="homeV3Area" class="hv3-num" dir="ltr">— ha</span></span>
+            </button>
+            <section class="hv3-card hv3-blue hv3-water">
+              <button type="button" class="hv3-sectionhead" data-dashboard-route="field-log"><svg class="hv3-icon" aria-hidden="true"><use href="#home-drop"/></svg><b data-i18n="home.irrigationToday">Today's irrigation</b><span class="hv3-chevron" aria-hidden="true">›</span></button>
+              <span class="hv3-waterbody"><span class="hv3-volume"><span id="homeV3Irrigation" class="hv3-num" dir="ltr">—</span> <small>m³</small><small data-i18n="home.recordedVolume" class="hv3-volume-caption">Recorded volume</small></span><svg viewBox="0 0 180 55" aria-hidden="true"><rect x="1" y="1" width="178" height="53" rx="10" fill="none" stroke="var(--ag-border)"/><path d="M5 15h170M5 32h170M5 49h170" stroke="var(--ag-border)" stroke-dasharray="5 4"/><path id="homeV3IrrigationLine" fill="none" stroke="var(--ag-blue)" stroke-width="3"/><g id="homeV3IrrigationDots"/></svg></span>
+              <span class="hv3-footer"><small id="homeV3WaterState" data-i18n="home.noRecord">No record</small><button type="button" class="hv3-log-water" data-dashboard-route="field-log" data-home-editor="irrigation">+ <span data-i18n="home.logWater">Log Water</span></button></span>
+            </section>
+          </div>
+          <section class="hv3-card hv3-violet hv3-nutrition">
+            <button type="button" class="hv3-sectionhead" data-dashboard-route="laboratory"><svg class="hv3-icon" aria-hidden="true"><use href="#home-flask"/></svg><b data-i18n="home.nutritionLabs">Nutrition & labs</b><small data-i18n="home.lastSample">Last analyzed sample</small></button>
+            <div class="hv3-nutritionbody">
+              <button type="button" class="hv3-donut" data-dashboard-route="tissue" data-i18n-aria-label="home.plantNutrition"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="28" fill="none" stroke="var(--ag-border)" stroke-width="9"/><circle cx="36" cy="36" r="28" fill="none" stroke="var(--ag-green)" stroke-dasharray="1 8" stroke-width="2" opacity=".45"/><g id="homeV3Donut"/></svg><span id="homeV3Npk" class="hv3-num" dir="ltr">—</span></button>
+              <div class="hv3-legend"><div class="hv3-green"><i></i><span data-i18n="tissue.sufficient">Sufficient</span><span id="homeV3NShare" class="hv3-num" dir="ltr">—</span></div><div class="hv3-amber"><i></i><span data-i18n="home.low">Low</span><span id="homeV3PShare" class="hv3-num" dir="ltr">—</span></div><div class="hv3-danger"><i></i><span data-i18n="home.high">High</span><span id="homeV3KShare" class="hv3-num" dir="ltr">—</span></div></div>
+              <div class="hv3-labs">
+                <button type="button" class="hv3-cyan" data-dashboard-route="water-lab"><svg class="hv3-icon" aria-hidden="true"><use href="#home-drop"/></svg><span data-i18n="home.waterTest">Water test</span><span id="homeV3WaterLab" class="hv3-num" dir="ltr">—</span></button>
+                <button type="button" class="hv3-amber" data-dashboard-route="soil"><svg class="hv3-icon" aria-hidden="true"><use href="#home-soil"/></svg><span data-i18n="contextTools.soil">Soil test</span><span id="homeV3Soil" class="hv3-num" dir="ltr">—</span></button>
+                <button type="button" class="hv3-violet" data-dashboard-route="tissue"><svg class="hv3-icon" aria-hidden="true"><use href="#home-leaf"/></svg><span data-i18n="home.tissueTest">Tissue test</span><span id="homeV3Tissue" class="hv3-num" dir="ltr">—</span></button>
+              </div>
+            </div>
+          </section>
+          <section class="hv3-actions">
+            <div class="hv3-sectionhead"><span class="hv3-plus" aria-hidden="true">+</span><b data-i18n="home.quick">Quick actions</b><button type="button" data-dashboard-route="modules"><span data-i18n="home.viewAll">View all</span> <span class="hv3-chevron" aria-hidden="true">›</span></button></div>
+            <div class="hv3-actiongrid"><button type="button" class="hv3-action hv3-green" data-dashboard-route="solver"><svg class="hv3-icon" aria-hidden="true"><use href="#home-sprout"/></svg><span data-i18n="home.newNutrition">New nutrition</span></button><button type="button" class="hv3-action hv3-cyan" data-dashboard-route="water-lab"><svg class="hv3-icon" aria-hidden="true"><use href="#home-drop"/></svg><span data-i18n="home.waterTest">Water test</span></button><button type="button" class="hv3-action hv3-amber" data-dashboard-route="soil"><svg class="hv3-icon" aria-hidden="true"><use href="#home-soil"/></svg><span data-i18n="contextTools.soil">Soil test</span></button><button type="button" class="hv3-action hv3-violet" data-dashboard-route="tissue"><svg class="hv3-icon" aria-hidden="true"><use href="#home-leaf"/></svg><span data-i18n="home.tissueTest">Tissue test</span></button><button type="button" class="hv3-action hv3-cyan" data-dashboard-route="climate" data-home-climate="context"><svg class="hv3-icon" aria-hidden="true"><use href="#home-thermal"/></svg><span data-i18n="home.addReading">Add Reading</span></button><button type="button" class="hv3-action hv3-blue" data-dashboard-route="stocks"><svg class="hv3-icon" aria-hidden="true"><use href="#home-gear"/></svg><span data-i18n="home.automation">Automation</span></button></div>
+          </section>
         </div>
       </section>
       <section class="block is-hidden" id="mobileSettings" data-panel-anchor="mobile-settings" aria-labelledby="mobileSettingsTitle">
@@ -1905,6 +1961,7 @@
     <dialog id="dashboardMenu" class="dash-menu science-dialog" aria-labelledby="dashboardMenuTitle">
       <header><h2 id="dashboardMenuTitle"></h2><form method="dialog"><button class="dash-icon-button" type="submit" data-i18n-aria-label="tissue.close">×</button></form></header>
       <div class="dash-menu-list" data-dashboard-menu="laboratory" hidden><button type="button" class="dash-menu-item" data-dashboard-route="water-lab" ><svg class="dash-icon" aria-hidden="true"><use href="#home-drop"></use></svg><span data-i18n="home.waterTest">Water test</span></button><button type="button" class="dash-menu-item" data-dashboard-route="soil" ><svg class="dash-icon" aria-hidden="true"><use href="#home-soil"></use></svg><span data-i18n="contextTools.soil">Soil test</span></button><button type="button" class="dash-menu-item" data-dashboard-route="tissue" ><svg class="dash-icon" aria-hidden="true"><use href="#home-leaf"></use></svg><span data-i18n="home.tissueTest">Tissue test</span></button></div>
+      <div class="dash-menu-list" data-dashboard-menu="home-field" hidden><div id="homeV3FieldBank"></div><button type="button" class="dash-menu-item" data-dashboard-route="map-add"><span data-i18n="home.addField">Add field</span></button></div>
       <div class="dash-menu-list" data-dashboard-menu="alerts" hidden><p id="dashboardAlertsDetail" role="status"></p></div>
     </dialog>
     <script src="vendor/geotiff.js"></script>

@@ -171,6 +171,94 @@ const approvedModuleValues = {
   zh: ["工业自动化", "PLC · 泵 · 储罐", "报告中心", "记录与科学文档"],
 };
 
+const homeV3Keys = ["monitorClimate","temperatureHumidityTrend","trendIndependentScale","nutritionLabs","irrigationToday","alertCenter","noEvidence","newNutrition","lightIntensity","noRecord","recordedVolume","addField"];
+const homeV3Values = {
+  "en": [
+    "Climate monitoring",
+    "Temperature & humidity trend",
+    "Independent scales",
+    "Nutrition & labs",
+    "Today's irrigation",
+    "Alert center",
+    "Insufficient evidence",
+    "New nutrition",
+    "Light intensity",
+    "No record",
+    "Recorded volume",
+    "Add field"
+  ],
+  "fa": [
+    "پایش اقلیم",
+    "روند دما و رطوبت",
+    "مقیاس‌های مستقل",
+    "تغذیه و آزمایش‌ها",
+    "آبیاری امروز",
+    "مرکز هشدار",
+    "داده کافی برای ارزیابی وجود ندارد",
+    "تغذیه جدید",
+    "شدت نور",
+    "بدون ثبت",
+    "حجم ثبت‌شده",
+    "افزودن مزرعه"
+  ],
+  "de": [
+    "Klimamonitoring",
+    "Temperatur- und Feuchteverlauf",
+    "Getrennte Skalen",
+    "Nährstoffe und Labore",
+    "Heutige Bewässerung",
+    "Warnzentrum",
+    "Unzureichende Daten",
+    "Neue Nährlösung",
+    "Lichtintensität",
+    "Kein Eintrag",
+    "Erfasstes Volumen",
+    "Feld hinzufügen"
+  ],
+  "es": [
+    "Monitoreo climático",
+    "Tendencia de temperatura y humedad",
+    "Escalas independientes",
+    "Nutrición y análisis",
+    "Riego de hoy",
+    "Centro de alertas",
+    "Datos insuficientes",
+    "Nueva nutrición",
+    "Intensidad de luz",
+    "Sin registro",
+    "Volumen registrado",
+    "Añadir parcela"
+  ],
+  "nl": [
+    "Klimaatmonitoring",
+    "Temperatuur- en vochttrend",
+    "Onafhankelijke schalen",
+    "Voeding en laboratoria",
+    "Irrigatie vandaag",
+    "Meldingscentrum",
+    "Onvoldoende gegevens",
+    "Nieuwe voeding",
+    "Lichtintensiteit",
+    "Geen registratie",
+    "Geregistreerd volume",
+    "Perceel toevoegen"
+  ],
+  "zh": [
+    "气候监测",
+    "温湿度趋势",
+    "独立刻度",
+    "营养与检测",
+    "今日灌溉",
+    "警报中心",
+    "证据不足",
+    "新建营养方案",
+    "光照强度",
+    "无记录",
+    "已记录水量",
+    "添加地块"
+  ]
+};
+
 export default Object.fromEntries(Object.entries(values).map(([locale, messages]) => [
-  locale, Object.fromEntries([...keys, ...additionalKeys, ...workspaceKeys, ...homeRecordKeys, ...approvedHomeKeys, ...approvedModuleKeys].map((key, index) => ["home." + key, [...messages, ...additionalValues[locale], ...workspaceValues[locale], ...homeRecordValues[locale], ...approvedHomeValues[locale], ...approvedModuleValues[locale]][index]])),
+  locale, Object.fromEntries([...keys, ...additionalKeys, ...workspaceKeys, ...homeRecordKeys, ...approvedHomeKeys, ...approvedModuleKeys, ...homeV3Keys].map((key, index) => ["home." + key, [...messages, ...additionalValues[locale], ...workspaceValues[locale], ...homeRecordValues[locale], ...approvedHomeValues[locale], ...approvedModuleValues[locale], ...homeV3Values[locale]][index]])),
 ]));

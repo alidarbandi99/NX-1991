@@ -4,6 +4,7 @@ import { storageGet, storageSet } from "./storage.js";
 import { mountMobileAtlas } from "./mobile_atlas.js";
 import { fieldKey, growthDay, irrigationEntry, irrigationSummary, localDay, tissueSummary, validDay } from "./dashboard_data.js";
 import { rasterIndex } from "./land_raster.js";
+import { mountHomeV3 } from "./home_v3.js";
 
 const fieldLogKey = "horticalc.dashboard.field-log.v1";
 const readingKey = "horticalc.dashboard.climate.v1";
@@ -13,10 +14,10 @@ const routes = {
   "water-lab": "water-lab", tissue: "tissue", soil: "soil", stocks: "stocks", editor: "editor",
 };
 const menuTitles = {
-  laboratory: "home.laboratory", alerts: "home.alerts",
+  laboratory: "home.laboratory", alerts: "home.alerts", "home-field": "home.chooseField",
 };
 
-export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
+export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }) {
   const q = id => document.getElementById(id);
   const t = key => i18n.t("home." + key);
   const nav = q("mobileAppNavigation");
@@ -239,7 +240,9 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
     event.preventDefault();
     const planting = q("dashboardPlantingDate").value;
     if (growthDay(planting, localDay()) === null) return;
-    showSaveStatus(saveLog({ ...currentLog(), planting }));
+    const success = saveLog({ ...currentLog(), planting });
+    showSaveStatus(success);
+    if (success && fieldDialog.dataset.navigationKey === "planting") fieldDialog.close();
   });
   q("dashboardIrrigationForm").addEventListener("submit", event => {
     event.preventDefault();
@@ -248,7 +251,10 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
     const current = currentLog(), irrigation = Array.isArray(current.irrigation) ? current.irrigation : [];
     const success = saveLog({ ...current, irrigation: [...irrigation, entry] });
     showSaveStatus(success);
-    if (success) q("dashboardIrrigationVolume").value = "";
+    if (success) {
+      q("dashboardIrrigationVolume").value = "";
+      if (fieldDialog.dataset.navigationKey === "irrigation") fieldDialog.close();
+    }
   });
 
   function updateHistory(entries) {
@@ -381,6 +387,18 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
 
   function openMenu(name) {
     selectedMenu = name;
+    if (name === "home-field") {
+      const bank = q("homeV3FieldBank"), picker = q("atlasRecords");
+      bank.replaceChildren();
+      for (const option of picker.options) {
+        if (!option.value || option.hasAttribute("data-pick-location")) continue;
+        const button = document.createElement("button");
+        button.type = "button"; button.className = "dash-menu-item"; button.textContent = option.textContent;
+        button.setAttribute("aria-pressed", String(picker.value === option.value));
+        button.addEventListener("click", () => { picker.value = option.value; picker.dispatchEvent(new window.Event("change", { bubbles: true })); menu.close(); });
+        bank.append(button);
+      }
+    }
     menu.dataset.navigationKey = name;
     q("dashboardMenuTitle").textContent = i18n.t(menuTitles[name]);
     for (const section of menu.querySelectorAll("[data-dashboard-menu]")) {
@@ -412,6 +430,14 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
     else return false;
     return true;
   }
+  function prepareFieldDialog(mode) {
+    fieldDialog.dataset.navigationKey = ["irrigation","planting"].includes(mode) ? mode : "full";
+    updateFieldLog();
+    const now = new Date();
+    q("dashboardIrrigationTime").value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    q("dashboardFieldLogStatus").textContent = "";
+  }
+  fieldDialog.addEventListener("agrinest:dialog-replay", event => { prepareFieldDialog(event.detail); });
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-dashboard-route]");
     if (!button) return;
@@ -419,10 +445,7 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
     const mobile = isMobile();
     if (route === "field-log") {
       if (menu.open) menu.close();
-      updateFieldLog();
-      const now = new Date();
-      q("dashboardIrrigationTime").value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-      q("dashboardFieldLogStatus").textContent = "";
+      prepareFieldDialog(button.dataset.homeEditor);
       if (!fieldDialog.open) fieldDialog.showModal();
       return;
     }
@@ -450,7 +473,9 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
     else if (route === "compare") shell.show("solver", { anchor: "solver-comparison" });
     else if (route.startsWith("map")) openMap(route);
     else if (route === "climate") {
-      if (button.closest("#mobileReports")) {
+      if (button.dataset.homeClimate === "history" || button.dataset.homeClimate === "context") {
+        document.dispatchEvent(new window.CustomEvent("agrinest:climate-detail-open", { detail: button.dataset.homeClimate }));
+      } else if (button.closest("#mobileReports")) {
         document.dispatchEvent(new window.CustomEvent("agrinest:climate-detail-open", { detail: "history" }));
       } else if (button.matches(".dash-quick-button")) {
         document.dispatchEvent(new window.CustomEvent("agrinest:climate-detail-open", { detail: "context" }));
@@ -497,13 +522,15 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
   updateLabMetrics();
   mapRefresh = refreshMap();
   setTab("home");
+  const mobileHome = mountHomeV3({ api, i18n, getReading: () => reading, getFieldLog: currentLog,
+    getLabEvidence: () => ({ water: waterSample, soil: soilSample, tissue: tissueReport }) });
   return {
     onView(view, previousView) {
       if (view !== "map") atlas.closePicker();
       if (view === "settings" && previousView !== "settings") returnFromSettings = previousView;
       workspaceTab = { dashboard: "home", map: "map", settings: "profile", reports: "reports" }[view] ?? "modules";
       setTab(workspaceTab);
-      if (view === "dashboard") updateFieldLog();
+      if (view === "dashboard") { updateFieldLog(); mobileHome.onView(); }
     },
     onHistory: updateHistory,
     onTissue(next) { tissueReport = next; updateTissue(); },
@@ -513,7 +540,7 @@ export function mountDashboard({ i18n, shell, landAssessment, onAtlasSoil }) {
     onReading(next) {
       reading = next;
       if (next?.stored) storageSet(readingKey, next);
-      updateClimate();
+      updateClimate(); mobileHome.onReading();
     },
     onCalculation(next) {
       calculation = next;

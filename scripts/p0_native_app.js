@@ -308,7 +308,7 @@ async function exerciseMobileNavigation() {
     await until(() => q("#mobileSettings").getClientRects().length === 0
       && q("#mobileReports").getClientRects().length > 0, "Native Settings Back restores actual reports parent");
     tab("home").click();
-    const order = [physicalOrder("#mobileAppNavigation .dash-tab"), physicalOrder("#homeDashboard .dash-dial-card")].join("|");
+    const order = [physicalOrder("#mobileAppNavigation .dash-tab"), physicalOrder("#homeV3 .hv3-metric")].join("|");
     if (referenceOrder === undefined) referenceOrder = order;
     check(order === referenceOrder, "Locale changed physical navigation or gauge order");
     check(getComputedStyle(q("#homeDashboard")).direction === "ltr", "Dashboard direction changed with language");
@@ -388,7 +388,7 @@ async function exerciseAndroidSystemBack(mode) {
   await emit("back-edge-page-ready-" + mode, { platform, view: state().view });
   await until(() => state()?.view === "dashboard" && q("#homeDashboard").getClientRects().length > 0
     && q("#mobileModules").getClientRects().length === 0, "Android left-edge gesture to home");
-  const homeClimate = visible('#homeDashboard article[data-dashboard-route="climate"]');
+  const homeClimate = visible('#homeV3 [data-home-climate-overview]');
   check(homeClimate, "Visible climate dashboard card");
   homeClimate.click();
   await until(climateVisible, "Android climate workspace before edge Back");

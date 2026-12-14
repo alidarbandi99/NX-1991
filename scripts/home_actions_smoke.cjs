@@ -1,12 +1,14 @@
 const assert = require("node:assert/strict");
 
 async function assertApprovedHomeActions(page) {
-  const quick = page.locator("#homeDashboard .dash-quick-button:visible");
+  const quick = page.locator("#homeV3 .hv3-action:visible");
   assert.deepEqual(await quick.evaluateAll(items => items.map(button => button.dataset.dashboardRoute)),
-    ["calculator", "water-lab", "soil", "tissue", "field-log", "climate"]);
+    ["solver", "water-lab", "soil", "tissue", "climate", "stocks"]);
   for (const button of await quick.all()) assert.equal(await button.isEnabled(), true);
-  await quick.filter({ hasText: "Log Water" }).click();
-  await page.locator("#dashboardFieldLog[open] #dashboardIrrigationForm").waitFor();
+  await page.locator("#homeV3 .hv3-log-water").click();
+  await page.locator("#dashboardFieldLog[open][data-navigation-key=irrigation] #dashboardIrrigationForm").waitFor();
+  assert.equal(await page.locator("#dashboardPlantingForm").isVisible(), false);
+  assert.equal(await page.locator("#dashboardIrrigationVolume").isVisible(), true);
   await page.locator('#dashboardFieldLog form[method="dialog"] button').click();
   await page.locator("#dashboardFieldLog").waitFor({ state: "hidden" });
   await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
@@ -22,7 +24,17 @@ async function assertApprovedHomeActions(page) {
   assert.equal(await page.locator("#workspaceBack").isVisible(), false, "Mobile layout uses system/browser Back without a duplicate header button");
   assert.equal(await page.evaluate(() => globalThis.history.state?.agrinestWorkspace?.view), "dashboard");
   await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
+  await page.locator("#homeV3 .hv3-site-select").click();
+  await page.locator('#dashboardMenu[open] [data-dashboard-menu="home-field"]:visible').waitFor();
+  await page.locator('#dashboardMenu form[method="dialog"] button').click();
+  await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
   const modulesTab = page.locator('#mobileAppNavigation [data-dashboard-route="modules"]');
+  for (const [route, destination] of [["solver","#nutritionOverview"],["water-lab","#waterLabOverview"],["soil","#soilTestDialog"],["tissue","#plantTissueDialog"],["stocks","#industrialOverview"]]) {
+    await page.locator(`#homeV3 .hv3-actiongrid [data-dashboard-route="${route}"]`).click();
+    await page.locator(destination).waitFor({state:"visible"});
+    await page.locator('#mobileAppNavigation [data-dashboard-route="home"]').click();
+    await page.locator("#homeV3").waitFor({state:"visible"});
+  }
   await modulesTab.click();
   const modules = page.locator("#mobileModules");
   const cards = modules.locator(".dash-module-card:visible");

@@ -42,17 +42,19 @@ async function assertMobileHomeLayout(page) {
         await document.fonts.ready;
         const rect = selector => document.querySelector(selector).getBoundingClientRect();
         const bottom = selector => rect(selector).bottom;
-        const title = rect(".dash-site-picker");
-        const growth = rect(".dash-growth");
-        const links = [...document.querySelectorAll("#mobileSharedHeader, #mobileSharedHeader .dash-icon-button, .app-shell, #mobileAppNavigation, .dash-tile,.dash-quick-button,.dash-tab")];
+        const title = rect("#homeV3 .hv3-site-select");
+        const growth = rect("#homeV3 .hv3-grow");
+        const links = [...document.querySelectorAll("#mobileSharedHeader, #mobileSharedHeader .dash-icon-button, .app-shell, #mobileAppNavigation, #homeV3 .hv3-action,#homeV3 .hv3-metric,.dash-tab")];
         layouts.push({
           links: links.map((node) => {
             const { x, y, width, height } = node.getBoundingClientRect();
             return [x, y, width, height];
           }),
-          alertVisible: bottom(".dash-alert") <= document.querySelector(".dash-bottom").getBoundingClientRect().top + 1,
-          noScroll: document.body.scrollHeight <= document.body.clientHeight + 1,
-          headerFits: title.right <= growth.left && growth.bottom <= rect("#dashboardMap").top + 1,
+          alertVisible: bottom("#homeV3 .hv3-alert") <= document.querySelector(".dash-bottom").getBoundingClientRect().top + 1,
+          noScroll: document.body.scrollHeight <= document.body.clientHeight + 1 && document.querySelector(".app-shell").scrollHeight <= document.querySelector(".app-shell").clientHeight + 1,
+          allActionsVisible: bottom("#homeV3 .hv3-actiongrid") <= rect("#mobileAppNavigation").top + 1,
+          safeAreaMatches: getComputedStyle(document.body).backgroundColor === getComputedStyle(document.querySelector("#mobileAppNavigation")).backgroundColor,
+          headerFits: title.right <= growth.left && growth.bottom <= rect("#homeV3 .hv3-alert").top + 1,
         });
       }
       return layouts;
@@ -65,6 +67,8 @@ async function assertMobileHomeLayout(page) {
     assert.equal(layout.alertVisible, true);
     assert.equal(layout.noScroll, true);
     assert.equal(layout.headerFits, true);
+    assert.equal(layout.allActionsVisible, true);
+    assert.equal(layout.safeAreaMatches, true);
     assert.deepEqual(layout.links, mobileHomeLayouts[0].links);
   }
   const navigation = page.locator("#mobileAppNavigation");
@@ -668,8 +672,8 @@ async function exerciseTargetProfileLoadModes(page, getLoadCount, savedFixedGram
       assert.equal(await cold.locator("html").getAttribute("data-ui-platform"), "web");
       assert.equal(await cold.locator("#calculatorMode").isVisible(), false);
       assert.equal(await cold.locator(".app-rail").isVisible(), false);
-      assert.equal(await cold.locator(".dash-quick-grid").evaluate(node =>
-        node.ownerDocument.defaultView.getComputedStyle(node).gridTemplateColumns.split(" ").length), 6);
+      assert.equal(await cold.locator("#homeV3 .hv3-actiongrid").evaluate(node =>
+        node.ownerDocument.defaultView.getComputedStyle(node).gridTemplateColumns.split(" ").length), 3);
       assert.equal(await cold.evaluate(() => document.body.scrollTop), 0);
       await assertMobileHomeLayout(cold);
       assert.equal(await cold.locator("#apiStatus").getAttribute("data-state"), "loading");
@@ -704,7 +708,7 @@ async function exerciseTargetProfileLoadModes(page, getLoadCount, savedFixedGram
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#mobileAppNavigation").waitFor();
     await assertNoPageOverflow(page, "mobile dashboard");
-    await page.locator("#homeDashboard [data-dashboard-route='laboratory']").click();
+    await page.locator("#homeV3 [data-dashboard-route='laboratory']").click();
     await page.locator("[data-dashboard-menu='laboratory'] [data-dashboard-route='water-lab']").click();
     await page.locator("#waterLab [data-water-tab=analysis]").click();
   await page.locator("#waterLabInterpret:not([disabled])").waitFor();
