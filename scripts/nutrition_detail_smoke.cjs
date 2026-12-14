@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const { assertNutritionDirect } = require("./nutrition_direct_smoke.cjs");
 const folder = process.env.HORTICALC_NUTRITION_SCREENSHOTS;
 const routes = [
-  ["water","#waterValuesTable input"],["ro","#osmosisPercent"],["roAnalysis","#useMeasuredRo"],
+  ["water","#waterValuesTable input"],["ro","#nutritionRoDraft"],["roAnalysis","#useMeasuredRo"],
   ...["cultivation","substrates","crop","stage"].map(key=>[key,"[data-choice-value]"]),
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],["volume","#configLiters"],
@@ -78,9 +78,17 @@ async function exerciseDelivery(page){
 async function assertDirectPage(page, key) {
   const panel = page.locator("#nutritionDetailPanel");
   assert.equal(await panel.getAttribute("data-navigation-key"), key);
-  assert.equal(await page.locator('#nutritionOverview [role="dialog"]:visible').count(), 0);
+  const compact=["ro","waterBank","waterSettings","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","mode","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"].includes(key);
+  assert.equal(await page.locator('#nutritionOverview [role="dialog"]:visible').count(), Number(compact));
   assert.equal(await page.locator("#nutritionDetailPanel:visible").count(), 1);
-  assert.equal(await page.locator("#nutritionWorkbench").isVisible(), false);
+  assert.equal(await page.locator("#nutritionWorkbench").isVisible(), compact);
+  if(compact){
+    const bounds=await panel.boundingBox();
+    const viewport=page.viewportSize();
+    assert.ok(bounds.width<viewport.width&&bounds.height<viewport.height,"Compact panel must leave overview visible");
+    assert.equal(await panel.getAttribute("aria-modal"),"true");
+    assert.equal(await page.locator(".nutrition-popup-backdrop").isVisible(),true);
+  }
   assert.equal(await page.locator("#nutritionShade").count(), 0);
   assert.equal(await page.locator("dialog[open]").count(), 0);
   assert.equal(Boolean(await page.evaluate(() => globalThis.history.state?.agrinestWorkspace?.dialog)), false);
@@ -139,7 +147,12 @@ async function exercisePersonalWaterBank(page) {
   await openStep(page,"ro");
   // RO settings and concentrations below are explicit test-only edits, not
   // measured values from the original well-water report.
-  await panel.locator("#osmosisPercent").fill("30");
+  await panel.locator("#nutritionRoDraft").fill("101");
+  await panel.locator("#nutritionDetailBody > button").last().click();
+  assert.equal(await panel.locator("#nutritionRoDraft").getAttribute("aria-invalid"),"true");
+  await panel.locator("#nutritionRoDraft").fill("30");
+  await panel.locator("#nutritionDetailBody > button").last().click();
+  await panel.waitFor({state:"hidden"});
   await openStep(page,"roAnalysis");
   await panel.locator("#useMeasuredRo").check();
   await panel.locator('[data-ro-water-key="Ca"]').fill("2");
@@ -169,7 +182,11 @@ async function exercisePersonalWaterBank(page) {
   await openStep(page,"water");
   for(const [key,value] of Object.entries(measured))assert.equal(Number(await panel.locator(`[data-water-key="${key}"]`).inputValue()),value,key);
   await openStep(page,"ro");
-  assert.equal(Number(await panel.locator("#osmosisPercent").inputValue()),30);
+  assert.equal(Number(await panel.locator("#nutritionRoDraft").inputValue()),30);
+  await panel.locator("#nutritionRoDraft").fill("55");
+  await closeStep(page);
+  await openStep(page,"ro");
+  assert.equal(Number(await panel.locator("#nutritionRoDraft").inputValue()),30);
   await openStep(page,"roAnalysis");
   assert.equal(await panel.locator("#useMeasuredRo").isChecked(),true);
   assert.equal(Number(await panel.locator('[data-ro-water-key="Ca"]').inputValue()),2);
@@ -546,7 +563,9 @@ async function exerciseRecipe(page){
   let panel=await openStep(page,"water");
   await panel.locator('#waterValuesTable input[data-water-key="Ca"]').fill("30");
   await openStep(page,"ro");
-  await panel.locator("#osmosisPercent").fill("0");
+  await panel.locator("#nutritionRoDraft").fill("0");
+  await panel.locator("#nutritionDetailBody > button").last().click();
+  await panel.waitFor({state:"hidden"});
   await openStep(page,"formula");
   const formula=panel.locator('[data-formula-id="AGR001_Yara2026_p53_Base.yml"]');
   await formula.waitFor();await formula.click();
