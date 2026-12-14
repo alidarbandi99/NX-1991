@@ -198,8 +198,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     tile(first,"tissueLink","purple","home-compare",labStatus(laboratoryLinks[1]));
     renderCrop(section("cropGroup").grid);
     const formula = section("formulaGroup").grid;
-    const matching = Array.from(q("profileSelect").options).filter(o => o.value).length;
-    tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || matching + " " + t("matching"));
+    tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || String(profiles.formulaBank.length));
     tile(formula, "mode", "aqua", "cl-sliders", t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice"));
     const selectedFertilizers=[...q("solverAllowedFertilizers").querySelectorAll('[aria-selected="true"] .nutrition-fertilizer-name')].map(el=>el.textContent);
     const count=solver.allowedFertilizers.length;
@@ -538,44 +537,37 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   };
 
   function renderFormulaBank(revision) {
-      const select = q("profileSelect");
-      const add = addPanelButton("+ " + t("newFormula"), () => open("newFormula"), true);
-      add.dataset.bankAdd = "formula";
-      const search = node("input");
-      search.type = "search";
-      search.placeholder = i18n.t("editor.searchPlaceholder");
-      search.setAttribute("aria-label", search.placeholder);
-      const list = node("div", "nutrition-formula-list");
-      const render = () => {
-        const query = search.value.trim().toLocaleLowerCase();
-        list.replaceChildren();
-        for (const option of select.options) {
-          if (!option.value || !option.textContent.toLocaleLowerCase().includes(query)) continue;
-          const item = node("button", "nutrition-choice");
-          const parts = option.textContent.split(" | ");
-          const title = parts.length === 4 ? [parts[0], parts[2]].join(" — ") : option.textContent;
-          item.append(node("span", "nutrition-formula-name", title));
-          if (parts.length === 4) item.append(node("small", "nutrition-formula-source", [parts[1], parts[3]].join(" · ")));
-          item.title = option.textContent;
-          item.type = "button";
-          item.dataset.formulaId = option.value;
-          item.setAttribute("aria-pressed", String(option.selected));
-          item.addEventListener("click", async () => {
-            select.value = option.value;
-            select.dispatchEvent(new Event("change", { bubbles: true }));
-            if (await profiles.loadSelected() && revision === reportRevision) closePanel();
-          });
-          list.append(item);
-        }
-        if (!list.childElementCount) list.append(node("p", "hint", ex(1)));
-      };
-      if ([...select.options].filter(option=>option.value).length>30) body.append(search);
-      body.append(list);
-      const watch = new window.MutationObserver(render);
-      watch.observe(select, { childList: true, subtree: true });
-      search.addEventListener("input", render);
-      render();
-      cleanup.push(() => watch.disconnect());
+    const list = node("div", "nutrition-formula-list");
+    // Keep formula creation accessible without adding prose to the bank list.
+    const add = node("button", "btn btn--outline", "+");
+    add.type = "button";
+    add.dataset.bankAdd = "formula";
+    add.setAttribute("aria-label", t("newFormula"));
+    add.title = t("newFormula");
+    add.addEventListener("click", () => open("newFormula"));
+    q("nutritionReturn").before(add);
+    cleanup.push(() => add.remove());
+    const render = () => {
+      list.replaceChildren();
+      for (const profile of profiles.formulaBank) {
+        const item = node("button", "nutrition-choice", profile.name.replaceAll(" | ", " — "));
+        item.type = "button";
+        item.dataset.formulaId = profile.filename;
+        item.setAttribute("aria-pressed", String(profiles.loadedSolutionFilename === profile.filename));
+        item.addEventListener("click", async () => {
+          if (await profiles.loadBankFormula(profile.filename) && revision === reportRevision) {
+            refresh();
+            closePanel();
+          }
+        });
+        list.append(item);
+      }
+    };
+    body.append(list);
+    const watch = new window.MutationObserver(render);
+    watch.observe(q("profileSelect"), { childList: true, subtree: true });
+    render();
+    cleanup.push(() => watch.disconnect());
   }
 
   function renderFertilizerBank() {
