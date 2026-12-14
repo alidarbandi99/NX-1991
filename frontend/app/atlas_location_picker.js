@@ -1,3 +1,4 @@
+import { polygonBounds,validatePolygon } from "./land_core.js";
 import { cornerBounds, previewTileRequests, PREVIEW_LAYERS } from "./land_layers.js";
 
 const captions = {
@@ -34,6 +35,8 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   map.tabIndex = 0;
   const saved = document.createElement("span");
   saved.className = "atlas-location-boundary atlas-saved-boundary";
+  const polygonSVG=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  polygonSVG.setAttribute("class","atlas-polygon-overlay");polygonSVG.setAttribute("aria-hidden","true");
   const selection = document.createElement("span");
   selection.className = "atlas-location-boundary";
   const controls = document.createElement("div");
@@ -54,6 +57,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   const labels = () => captions[i18n.getLocale()] || captions.en;
   let center, level, first, second, box, drag, savedCorners, generation = 0;
   let activeLayer = "tcc", scientificLayer = "tcc", viewOnly=false;
+  let polygonMode=false,vertices=[],savedVertices=null;
   const highDetail=()=>viewOnly||window.devicePixelRatio>=1.5;
   const words = () => layerWords[i18n.getLocale()] || layerWords.en;
   for (const key of PREVIEW_LAYERS) {
@@ -99,6 +103,20 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     tiles.set(key,img);map.append(img);img.src=requests[0];
     return img;
   }
+  function drawPolygon(){
+    polygonSVG.replaceChildren();
+    polygonSVG.setAttribute("viewBox",`0 0 ${map.clientWidth} ${map.clientHeight}`);
+    const drawRing=(ring,draft)=>{
+      if(!ring?.length)return;
+      const screen=ring.map(([x,y])=>[(wrap(x-center[0]+.5)-.5)*scale()+map.clientWidth/2,(y-center[1])*scale()+map.clientHeight/2]);
+      const shape=document.createElementNS(polygonSVG.namespaceURI,screen.length>=3?"polygon":"polyline");
+      shape.setAttribute("points",screen.map(pt=>pt.join(",")).join(" "));
+      shape.setAttribute("fill",screen.length>=3?"#8cff5530":"none");
+      shape.setAttribute("stroke",draft?"#8cff55":"#eaf4ef");shape.setAttribute("stroke-width","2");polygonSVG.append(shape);
+      if(draft)for(const [x,y] of screen){const dot=document.createElementNS(polygonSVG.namespaceURI,"circle");dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("r",4);dot.setAttribute("fill","#8cff55");polygonSVG.append(dot);}
+    };
+    drawRing(savedVertices,false);drawRing(vertices,true);
+  }
   function draw() {
     if (panel.hidden) return;
     const count = 2 ** level;
@@ -115,8 +133,9 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
       }
     }
     for (const [key,img] of tiles) if (!keep.has(key)) { img.remove(); tiles.delete(key); }
-    drawBoundary(selection, first && [first, second || first]);
-    drawBoundary(saved, savedCorners);
+    drawBoundary(selection, !polygonMode&&first&&[first,second||first]);
+    drawBoundary(saved, !savedVertices&&savedCorners);
+    drawPolygon();
     updateTileStatus();
     panel.dataset.zoomLevel = String(level);
     plus.disabled = level >= 19;
@@ -150,6 +169,10 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   function pick(point) {
     if(viewOnly)return;
     if (level < 12) { center = point; level = Math.min(15, level + 4); draw(); return; }
+    if(polygonMode){
+      if(vertices.length>=64)return;
+      vertices.push(point);updatePolygonDraft();drawPolygon();return;
+    }
     if (!first || second) { first = point; second = null; box = null; }
     else {
       const coords = ([x,y]) => [x * 360 - 180, latitude(y)];
@@ -183,14 +206,26 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
       center = project(p.coords.longitude, p.coords.latitude); level = 17; draw();
     }, fail, {timeout: 15000});
   });
-  const confirm = button("", () => { if (box) { close(); onConfirm(box, scientificLayer); } });
+  const polygonCoordinates=()=>vertices.map(([x,y])=>[Number((x*360-180).toFixed(7)),Number(latitude(y).toFixed(7))]);
+  function updatePolygonDraft(){
+    box=null;
+    try{const ring=polygonCoordinates();box=polygonBounds(ring);validatePolygon(ring,box);}
+    catch{box=null;}
+    confirm.disabled=!box;
+    hint.textContent=i18n.t("land.polygonHint")+" · "+vertices.length+(vertices.length>=3&&!box?" · "+i18n.t("land.invalidBounds"):"");
+    undo.disabled=!vertices.length;
+  }
+  const confirm = button("", () => { if (box) { const ring=polygonMode?polygonCoordinates():null;close();onConfirm(box,scientificLayer,ring); } });
   const cancel = button("×", close);
+  const modeButton=button("",()=>{polygonMode=!polygonMode;vertices=[];first=null;second=null;box=null;confirm.disabled=true;refreshPolygonMode();draw();});
+  const undo=button("",()=>{vertices.pop();updatePolygonDraft();drawPolygon();});
+  function refreshPolygonMode(){modeButton.hidden=viewOnly;undo.hidden=viewOnly||!polygonMode;modeButton.textContent=i18n.t("land.polygonMode");modeButton.setAttribute("aria-pressed",String(polygonMode));undo.textContent=i18n.t("land.polygonUndo");if(polygonMode&&!viewOnly)updatePolygonDraft();else hint.textContent=viewOnly?i18n.t("land.hdViewHint"):labels()[1];}
   const credit = document.createElement("a");
   credit.textContent = "© OpenStreetMap";
   credit.href = "https://www.openstreetmap.org/copyright";
   credit.target = "_blank"; credit.rel = "noopener noreferrer";
   credit.className = "atlas-location-credit";
-  map.append(saved, selection, credit);
+  map.append(saved, selection, polygonSVG, credit);
   const messages = document.createElement("div");
   messages.append(hint,tileStatus);
   messages.className = "atlas-location-messages";
@@ -259,9 +294,9 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); close(); }
   });
   new window.ResizeObserver(draw).observe(map);
-  i18n.onLocaleChange(() => { if (!panel.hidden) { refreshLayers(); hint.textContent = viewOnly?i18n.t("land.hdViewHint"):labels()[second ? 3 : first ? 2 : 1]; confirm.textContent = labels()[3]; updateTileStatus(); } });
-  return { label: () => labels()[0], open(fieldBox, initialLayer = "tcc", readOnly=false) {
-    viewOnly=Boolean(readOnly);confirm.hidden=viewOnly;
+  i18n.onLocaleChange(() => { if (!panel.hidden) { refreshLayers(); hint.textContent = viewOnly?i18n.t("land.hdViewHint"):labels()[second ? 3 : first ? 2 : 1]; confirm.textContent = labels()[3]; refreshPolygonMode(); updateTileStatus(); } });
+  return { label: () => labels()[0], open(fieldBox, initialLayer = "tcc", readOnly=false,existingPolygon=null,editPolygon=false) {
+    viewOnly=Boolean(readOnly);confirm.hidden=viewOnly;polygonMode=Boolean(editPolygon);vertices=[];savedVertices=existingPolygon?.map(([lon,lat])=>project(lon,lat))??null;
     scientificLayer = ["tcc","map","fcc"].includes(initialLayer) ? initialLayer : "tcc";
     activeLayer = scientificLayer;
     refreshLayers();
@@ -277,6 +312,6 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     }
     hint.textContent=viewOnly?i18n.t("land.hdViewHint"):labels()[1]; tileStatus.hidden=true; confirm.textContent=labels()[3]; confirm.disabled=true;
     for (const [b,k] of [[plus,"aria.scaleUp"],[minus,"aria.scaleDown"],[gps,"land.gps"],[cancel,"tissue.close"]]) b.setAttribute("aria-label",i18n.t(k));
-    map.setAttribute("aria-label",viewOnly?i18n.t("land.hdViewHint"):labels()[1]); draw(); map.focus({preventScroll:true});
+    refreshPolygonMode();map.setAttribute("aria-label",viewOnly?i18n.t("land.hdViewHint"):polygonMode?i18n.t("land.polygonHint"):labels()[1]); draw(); map.focus({preventScroll:true});
   }, close, zoomBy, isOpen: () => !panel.hidden };
 }

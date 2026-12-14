@@ -41,7 +41,7 @@ export function compareSoilSamples(first, second) {
 }
 
 export function atlasFieldKey(record) {
-  return JSON.stringify([record.field.name, record.field.box]);
+  return record.field.field_id||JSON.stringify([record.field.name, record.field.box,record.field.polygon??null]);
 }
 
 export function atlasSoilHistory(samples, records, selected) {

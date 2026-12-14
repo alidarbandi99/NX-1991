@@ -5,7 +5,7 @@ import { renderAtlasSoilHistory } from "./soil_atlas_history.js";
 import { SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
 import { downloadRaster,rasterIndex,evidenceQuality,RASTER_INDEX_KEYS,rasterSeries,rasterDisplayRange,downloadTrueColor } from "./land_raster.js";
 import { parseAssayInput } from "./formatting.js";
-import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY } from "./land_core.js";
+import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY,validatePolygon,polygonAreaHectares,fieldGeometryKey,fieldIdentity,samePolygon } from "./land_core.js";
 import { centerBounds,mapPoint,cornerBounds,fetchWorld,searchEopf,fetchIndex,fieldRecord,reportRecord,validateData,cropWorldMap } from "./land_layers.js";
 import { listReports,saveReport,deleteReport } from "./land_store.js";
 import { mountTerrainPreview } from "./land_terrain.js";
@@ -17,7 +17,7 @@ export function mountLandAssessment({ i18n, shell }) {
   const meta=["landName","landCrop","landUse","landNotes"];
   const selection=["landStart","landEnd","landYear","landLayer","landProperty","landDepth","landStatistic"];
   let revision=0, record=null, map=null, corner=null, eopf=null, sentinel=null, records=[];
-  let reportIndex=null,reportScope="surface";
+  let reportIndex=null,reportScope="surface",polygon=null,fieldIdDraft;
   let openRequest = 0;
   let gpsRequest = 0;
   let returnToAtlasAfterSave = false;
@@ -30,15 +30,16 @@ export function mountLandAssessment({ i18n, shell }) {
     }
   }
   const getBox=()=>bounds(...coords.map(id=>parseAssayInput(q(id).value)));
-  function field() { return fieldRecord({name:q("landName").value,crop:q("landCrop").value,use:q("landUse").value,notes:q("landNotes").value,box:getBox()}); }
+  function field() { return fieldRecord({name:q("landName").value,crop:q("landCrop").value,use:q("landUse").value,notes:q("landNotes").value,box:getBox(),polygon,field_id:fieldIdDraft}); }
   function line(root,content,tag="p") { const el=document.createElement(tag);el.textContent=content;root.append(el); }
   function image(root,src,alt) { const el=document.createElement("img");el.src=src;el.alt=alt;root.append(el); }
   function fail(error) { const keys=["invalidBounds","invalidDates","invalidLayer","invalidProvider","providerUnavailable","invalidField","gpsFailed","invalidCloud","storageFailed","noScenes","insufficientCoverage"];status(t(keys.includes(error.message)?error.message:"providerUnavailable")); }
   function resetResults() { revision++;record=null;eopf=null;sentinel=null;reportIndex=null;reportScope="surface";render();status(""); }
-  function setBox(box) {
+  function setBox(box,vertices=null) {
+    polygon=vertices==null?null:validatePolygon(vertices,box);
     coords.forEach((id,i)=>{q(id).value=String(Number(box[i].toFixed(7)));});
     resetResults();
-    q("landAreaOutput").textContent=areaHectares(getBox()).toFixed(3)+" ha";
+    q("landAreaOutput").textContent=(polygon?polygonAreaHectares(polygon):areaHectares(getBox())).toFixed(3)+" ha";
   }
   function clearMap() { map=null;corner=null;q("landPicker").hidden=true;q("landPicker").removeAttribute("src");q("landMapFrame").hidden=true;q("landSelection").hidden=true;q("landPickStatus").textContent="";q("landMapResolution").textContent=""; }
   function showMap(data) {
@@ -111,8 +112,8 @@ export function mountLandAssessment({ i18n, shell }) {
     line(root,t("rasterLegendScaled")+" "+low+" → "+high);
   }
   function renderSeries(root,d,f,index,scope){
-    const history=records.filter(r=>r.data?.kind==="raster"&&r.field.name===f.name&&
-      r.field.crop===f.crop&&r.field.use===f.use&&sameBox(r.field.box,f.box)).map(r=>r.data);
+    const history=records.filter(r=>r.data?.kind==="raster"&&fieldGeometryKey(r.field)===fieldGeometryKey(f)&&
+      r.field.crop===f.crop&&r.field.use===f.use).map(r=>r.data);
     const points=rasterSeries([d,...history],index,scope);
     if(points.length<2)return;
     line(root,t("historyActual"),"h4");
@@ -247,7 +248,7 @@ export function mountLandAssessment({ i18n, shell }) {
     // Keep it visible with its original source/date until a new result validates.
     status(t("loading"));
     try {
-      const data=validateData(await load(box));
+      const data=validateData(await load(box,f?.polygon??null));
       if(version!==revision)return;
       if (kind === "worldcover") showMap(data);
       if (preview) { status(t("previewReady")); q("landMapFrame").scrollIntoView({block:"nearest"}); return; }
@@ -260,7 +261,7 @@ export function mountLandAssessment({ i18n, shell }) {
   function restore(r, index) {
     explicitAtlasSelection = r.id;
     revision++;record=r;clearMap();eopf=null;sentinel=null;reportIndex=null;reportScope="surface";
-    const f=r.field;[f.name,f.crop,f.use,f.notes].forEach((v,i)=>{q(meta[i]).value=v;});
+    const f=r.field;polygon=f.polygon??null;fieldIdDraft=f.field_id;[f.name,f.crop,f.use,f.notes].forEach((v,i)=>{q(meta[i]).value=v;});
     refreshCropBank();
     coords.forEach((id,i)=>{q(id).value=f.box[i];});
     q("landAreaOutput").textContent=f.area_ha.toFixed(3)+" ha";
@@ -333,7 +334,7 @@ export function mountLandAssessment({ i18n, shell }) {
   });
   renderLandNav();
   i18n.onLocaleChange(renderLandNav);
-  async function openForm(page, { fieldId, target, newField = false, pickedBounds, layer, index } = {}) {
+  async function openForm(page, { fieldId, target, newField = false, pickedBounds, pickedPolygon, layer, index } = {}) {
     const dialog = q("landAssessmentDialog");
     const request = ++openRequest;
     returnToAtlasAfterSave = Boolean(pickedBounds);
@@ -344,10 +345,11 @@ export function mountLandAssessment({ i18n, shell }) {
     if (newField) {
       openingForm = true;
       try { q("landReset").click(); } finally { openingForm = false; }
+      if(pickedPolygon)fieldIdDraft=globalThis.crypto.randomUUID();
     }
     selectLandPage(page);
     if (pickedBounds) {
-      setBox(pickedBounds);
+      setBox(pickedBounds,pickedPolygon);
       const [west,south,east,north] = pickedBounds;
       q("landLon").value = ((west + east) / 2).toFixed(7);
       q("landLat").value = ((south + north) / 2).toFixed(7);
@@ -357,7 +359,10 @@ export function mountLandAssessment({ i18n, shell }) {
       await refresh(fieldId, () => dialog.open && request === openRequest);
       if (!dialog.open || request !== openRequest || openedRevision !== revision) return;
       const selected = fieldId && records.find(entry => entry.id === fieldId);
-      if (selected) restore(selected, index);
+      if (selected) {
+        restore(selected,index);
+        if(pickedBounds){fieldIdDraft=fieldIdDraft||globalThis.crypto.randomUUID();setBox(pickedBounds,pickedPolygon);}
+      }
       else if (index && [...q("landIndex").options].some(o => o.value === index)) q("landIndex").value = index;
       if (layer && [...q("landLayer").options].some(o => o.value === layer)) q("landLayer").value = layer;
       if (landPage !== page) return;
@@ -413,7 +418,7 @@ export function mountLandAssessment({ i18n, shell }) {
   });
   dates();
   q("openLandAssessment").addEventListener("click", () => void open());
-  for(const id of [...coords,...selection])q(id).addEventListener("input",()=>{resetResults();if(coords.includes(id)){q("landAreaOutput").textContent="";clearMap();}});
+  for(const id of [...coords,...selection])q(id).addEventListener("input",()=>{resetResults();if(coords.includes(id)){polygon=null;q("landAreaOutput").textContent="";clearMap();}});
   for(const id of meta)q(id).addEventListener("input",()=>{revision++;if(record)try{record=reportRecord({...record,field:field()});}catch{record=null;}render();status("");});
   for(const id of ["landSort","landMaxCloud"])q(id).addEventListener("input",render);
   q("landCenter").addEventListener("click",()=>{try{clearMap();setBox(centerBounds(...["landLon","landLat","landRadius"].map(id=>parseAssayInput(q(id).value))));}catch(error){fail(error);}});
@@ -435,7 +440,7 @@ export function mountLandAssessment({ i18n, shell }) {
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   });
   for (const id of ["landLon", "landLat"]) q(id).addEventListener("input", () => { gpsRequest++; });
-  q("landArea").addEventListener("click",()=>{try{q("landAreaOutput").textContent=areaHectares(getBox()).toFixed(3)+" ha";status("");}catch(error){fail(error);}});
+  q("landArea").addEventListener("click",()=>{try{q("landAreaOutput").textContent=(polygon?polygonAreaHectares(polygon):areaHectares(getBox())).toFixed(3)+" ha";status("");}catch(error){fail(error);}});
   q("landWorld").addEventListener("click",()=>online(box=>fetchWorld(box,q("landYear").value,q("landLayer").value),"worldcover"));
   q("landPicker").addEventListener("click",event=>{
     if(!map)return;
@@ -478,7 +483,7 @@ export function mountLandAssessment({ i18n, shell }) {
     advanced.append(control.closest("label")||control);
   }
   q("landIndex").addEventListener("change",()=>{reportIndex=null;if(record?.data?.kind==="raster")render();});
-  async function analyzeFromFreeProviders(box,start,end) {
+  async function analyzeFromFreeProviders(box,start,end,vertices=null) {
     // Each provider is explicitly identified; a separate confirmation is required
     // before sharing the same field coordinates with the fallback provider.
     let hadScenes=false,lastError,bestLimited=null,bestCoverage=-1;
@@ -490,7 +495,7 @@ export function mountLandAssessment({ i18n, shell }) {
         hadScenes ||= candidates.length>0;
         for(const scene of candidates){
           try{
-            const raster=await downloadRaster(box,scene);
+            const raster=await downloadRaster(box,scene,vertices);
             const stats=["ndvi","ndmi","ndwi","ndre"].map(key=>rasterIndex(raster,key));
             if(stats.every(s=>evidenceQuality(s)==="adequate"))return raster;
             const coverage=Math.min(...stats.map(s=>s.valid_percent));
@@ -510,9 +515,9 @@ export function mountLandAssessment({ i18n, shell }) {
     if (analyzeAll.disabled) return;
     analyzeAll.disabled = true;
     try {
-      await online(async box => {
+      await online(async (box,vertices) => {
         const start=q("landStart").value,end=q("landEnd").value;
-        return analyzeFromFreeProviders(box,start,end);
+        return analyzeFromFreeProviders(box,start,end,vertices);
       },"raster");
     } finally { analyzeAll.disabled = false; }
   });
@@ -525,12 +530,13 @@ export function mountLandAssessment({ i18n, shell }) {
   },"sentinel"));
   q("landEopf").addEventListener("click",()=>online(box=>searchEopf(box,q("landStart").value,q("landEnd").value),"eopf"));
   q("landIndexRun").addEventListener("click",()=>{
+    if(polygon){status(t("polygonRasterOnly"));return;}
     const s=eopf?.scenes.find(s=>s.id===q("landScene").value);if(!s)return;
     online(box=>fetchIndex(box,s,q("landIndex").value),"index");
   });
   q("landDownloadRaster").addEventListener("click",()=>{
     const s=sentinel?.scenes.find(row=>row.id===q("landScene").value);if(!s)return;
-    online(box=>downloadRaster(box,s),"raster");
+    online((box,vertices)=>downloadRaster(box,s,vertices),"raster");
   });
   q("landOfflineIndex").addEventListener("click",()=>{if(record?.data?.kind==="raster")try{render();status(t("offlineIndex"));}catch(error){fail(error);}});
   q("landMap").addEventListener("click",()=>online(box=>fetchSoilMap(box,q("landProperty").value,q("landDepth").value,q("landStatistic").value),"soilgrids"));
@@ -539,7 +545,7 @@ export function mountLandAssessment({ i18n, shell }) {
     const version=++revision;
     try {
       ensureName();const f=field();
-      let data=sameBox(record?.data?.box,f.box)?record.data:null;
+      let data=sameBox(record?.data?.box,f.box)&&samePolygon(record?.field?.polygon,f.polygon)?record.data:null;
       if(!data&&map) {
         if(sameBox(map.box,f.box))data=map;
         else if(f.box[0]>=map.box[0]&&f.box[1]>=map.box[1]&&f.box[2]<=map.box[2]&&f.box[3]<=map.box[3])data=await cropWorldMap(map,f.box);
@@ -576,6 +582,7 @@ export function mountLandAssessment({ i18n, shell }) {
     try{if(file.size>5000000)throw new Error("invalidProvider");const r=reportRecord(JSON.parse(await file.text()));if(version!==revision)return;const copy=makeRecord(r.field,r.data);restore(copy);await persist(copy);}catch(error){if(version===revision)fail(error);}finally{q("landImport").value="";}
   });
   q("landReset").addEventListener("click",()=>{
+    polygon=null;fieldIdDraft=undefined;
     clearMap();for(const id of [...coords,"landName","landCrop","landNotes","landLon","landLat"])q(id).value="";
     q("landUse").value="open";q("landRadius").value="500";dates();q("landAreaOutput").textContent="";refreshCropBank();resetResults();
     explicitAtlasSelection=undefined;

@@ -12,7 +12,7 @@ export function growthDay(planting, today) {
   return Math.round((Date.parse(today) - Date.parse(planting)) / 86400000) + 1;
 }
 export function fieldKey(record) {
-  return record?.field ? JSON.stringify([record.field.name, record.field.box]) : null;
+  return record?.field ? (record.field.field_id||JSON.stringify([record.field.name,record.field.box,record.field.polygon??null])) : null;
 }
 export function irrigationEntry(timestamp, volume, now = Date.now()) {
   const parsed = Date.parse(timestamp);

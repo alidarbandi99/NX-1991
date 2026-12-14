@@ -139,3 +139,65 @@ export function validateSnapshot(item) {
   } else throw new Error("invalidProvider");
   return item;
 }
+
+// Ordered, open WGS84 vertex list (3–64 points). No holes or antimeridian
+// crossing in this editor; rejecting unsupported geometry is intentional.
+const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+function onSegment(a,b,c){
+  return Math.abs(cross(a,b,c))<=1e-14&&c[0]>=Math.min(a[0],b[0])-1e-12&&c[0]<=Math.max(a[0],b[0])+1e-12&&c[1]>=Math.min(a[1],b[1])-1e-12&&c[1]<=Math.max(a[1],b[1])+1e-12;
+}
+function segmentsIntersect(a,b,c,d){
+  if(onSegment(a,b,c)||onSegment(a,b,d)||onSegment(c,d,a)||onSegment(c,d,b))return true;
+  return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0;
+}
+export function polygonBounds(vertices){
+  if(!Array.isArray(vertices)||vertices.length<3||vertices.length>64||
+    !vertices.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))throw new Error("invalidBounds");
+  return bounds(Math.min(...vertices.map(p=>p[0])),Math.min(...vertices.map(p=>p[1])),
+    Math.max(...vertices.map(p=>p[0])),Math.max(...vertices.map(p=>p[1])));
+}
+export function polygonAreaHectares(vertices){
+  const rad=Math.PI/180,base=Math.sin(vertices[0][1]*rad);
+  let sum=0;
+  for(let i=0;i<vertices.length;i++){
+    const a=vertices[i],b=vertices[(i+1)%vertices.length];
+    sum+=(b[0]-a[0])*rad*(Math.sin(a[1]*rad)+Math.sin(b[1]*rad)-2*base);
+  }
+  return Math.abs(sum)*6371008.8**2/20000;
+}
+function validateEdges(vertices){
+  const n=vertices.length;
+  for(let i=0;i<n;i++){
+    const a=vertices[i],b=vertices[(i+1)%n];
+    if(a[0]===b[0]&&a[1]===b[1])throw new Error("invalidBounds");
+    for(let j=i+2;j<n;j++){
+      if(i===0&&j===n-1)continue;
+      if(segmentsIntersect(a,b,vertices[j],vertices[(j+1)%n]))throw new Error("invalidBounds");
+    }
+  }
+}
+export function validatePolygon(vertices,box){
+  const actual=polygonBounds(vertices);
+  if(box&&!actual.every((v,i)=>v===box[i]))throw new Error("invalidBounds");
+  validateEdges(vertices);
+  if(polygonAreaHectares(vertices)<.0001)throw new Error("invalidBounds");
+  return vertices.map(p=>[...p]);
+}
+export function pointInPolygon(point,vertices){
+  let inside=false;
+  for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){
+    const a=vertices[i],b=vertices[j];
+    if(onSegment(a,b,point))return true;
+    if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+  }
+  return inside;
+}
+export const samePolygon=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+// Identity and geometry revision are separate. Historical records remain
+// available in a dossier but never contaminate a changed analysis footprint.
+export function fieldIdentity(field){
+  return field?.field_id||JSON.stringify([field?.name,field?.box]);
+}
+export function fieldGeometryKey(field){
+  return JSON.stringify([fieldIdentity(field),field?.box,field?.polygon??null]);
+}

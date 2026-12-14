@@ -1,4 +1,4 @@
-import { bounds, EARTH, COLLECTION, PLANETARY, PC_COLLECTION } from "./land_core.js";
+import { bounds, EARTH, COLLECTION, PLANETARY, PC_COLLECTION, validatePolygon, pointInPolygon } from "./land_core.js";
 
 export const BAND_KEYS=["green","red","rededge1","nir","nir08","swir16","scl"];
 export const RATIOS={ndvi:["nir","red"],ndmi:["nir08","swir16"],ndwi:["green","nir"],ndre:["nir08","rededge1"]};
@@ -157,7 +157,8 @@ async function sample(image,grid,signal){
   const v=await image.readRasters({window,width:grid.width,height:grid.height,samples:[0],interleave:true,resampleMethod:"nearest",signal});
   if(v.length!==grid.width*grid.height)throw invalid();return v;
 }
-export async function downloadRaster(box,scene){
+export async function downloadRaster(box,scene,vertices=null){
+  const polygon=vertices==null?null:validatePolygon(vertices,box);
   const provider=scene.source?.startsWith(PLANETARY+"/collections/")?"planetary":"earth";
   bounds(...box);const source=sourceFor(scene.id,provider),signal=globalThis.AbortSignal.timeout(120000);
   if(!globalThis.GeoTIFF||!globalThis.proj4||scene.source!==source)throw invalid();
@@ -176,13 +177,13 @@ export async function downloadRaster(box,scene){
       const p=globalThis.proj4,crs=projection(grid.epsg);
       for(let i=0;i<raw.length;i++){
         const [lon,lat]=p(crs,"EPSG:4326",[grid.west+20*(i%grid.width+.5),grid.north-20*(Math.floor(i/grid.width)+.5)]);
-        if(lon<box[0]||lon>box[2]||lat<box[1]||lat>box[3])raw[i]=0;
+        if(lon<box[0]||lon>box[2]||lat<box[1]||lat>box[3]||(polygon&&!pointInPolygon([lon,lat],polygon)))raw[i]=0;
         else footprint[i]=1;
       }
     }
     bands[k]={...info[k],raw:pack(raw)};
   }
-  return validateRaster({kind:"raster",box,source,provider,...(metadata?{calibration_source:metadata}:{}),scene:{id:scene.id,datetime:scene.datetime},retrieved:new Date().toISOString(),grid,bands,footprint:pack(footprint),resolution_m:20,cloud_masked:true});
+  return validateRaster({kind:"raster",box,source,provider,...(metadata?{calibration_source:metadata}:{}),scene:{id:scene.id,datetime:scene.datetime},retrieved:new Date().toISOString(),grid,bands,...(polygon?{polygon}:{}),footprint:pack(footprint),resolution_m:20,cloud_masked:true});
 }
 // Actual Sentinel-2 visual COG, not an enlarged analytical grid or generated imagery.
 // Read only the requested native 10 m window. Do not mix it into index computation.
@@ -216,6 +217,7 @@ export function validateRaster(d){
     const info=assetInfo({href:b.href,"raster:bands":[b]},k,provider);
     if(info.scale!==b.scale||info.offset!==b.offset||info.nodata!==b.nodata)throw invalid();unpack(b.raw,n);
   }
+  if(d.polygon!=null){validatePolygon(d.polygon,d.box);if(d.footprint===undefined)throw invalid();}
   validateFootprint(d,n);
   return d;
 }

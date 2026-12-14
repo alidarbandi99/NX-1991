@@ -1,5 +1,5 @@
 import { validateRaster } from "./land_raster.js";
-import { bounds, areaHectares, png, validateSnapshot } from "./land_core.js";
+import { bounds, areaHectares, png, validateSnapshot, validatePolygon, polygonAreaHectares, samePolygon } from "./land_core.js";
 
 export const WORLD = "https://titiler.terrascope.be/wms";
 export const WORLD_PREVIEW = "https://mapproxy.terrascope.be/mapproxy/service";
@@ -171,13 +171,19 @@ export function fieldRecord(raw) {
   const notes=String(raw.notes??"").trim();
   const use=String(raw.use??"");
   if (!name || name.length>120 || crop.length>120 || notes.length>2000 || !["open","greenhouse","orchard","fallow","other"].includes(use)) throw new Error("invalidField");
-  return {name,crop,notes,use,box,area_ha:areaHectares(box)};
+  const polygon=raw.polygon==null?null:validatePolygon(raw.polygon,box);
+  const field_id=raw.field_id;
+  if(field_id!==undefined&&(typeof field_id!=="string"||!/^[A-Za-z0-9_-]{1,80}$/.test(field_id)))throw new Error("invalidField");
+  return {name,crop,notes,use,box,...(field_id?{field_id}:{}),...(polygon?{polygon}:{}),
+    area_ha:polygon?polygonAreaHectares(polygon):areaHectares(box)};
 }
 export function reportRecord(raw) {
   if (!raw || typeof raw.id!=="string" || !/^[A-Za-z0-9_-]{1,80}$/.test(raw.id) || !Number.isFinite(Date.parse(raw.saved))) throw new Error("invalidProvider");
   const field=fieldRecord(raw.field);
   const data=raw.data===null?null:validateData(raw.data);
   if(data && !data.box.every((value,i)=>value===field.box[i])) throw new Error("invalidProvider");
+  if(data?.kind==="raster"&&!samePolygon(data.polygon,field.polygon))throw new Error("invalidProvider");
+  if(data?.kind==="index"&&field.polygon)throw new Error("invalidProvider");
   return {id:raw.id,saved:raw.saved,field,data};
 }
 

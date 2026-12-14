@@ -4,6 +4,7 @@ import { SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
 import { bindViewport, zoomBounds } from "./gestures.js";
 import { rasterIndex, evidenceQuality } from "./land_raster.js";
 import { fieldKey } from "./dashboard_data.js";
+import { fieldGeometryKey } from "./land_core.js";
 
 const INDEX_KEYS = ["ndvi", "ndmi", "ndwi", "ndre"];
 const newest = (records) => [...records].sort((a, b) => b.saved.localeCompare(a.saved))[0];
@@ -68,14 +69,16 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   const selectedField = () => fields.find(record => record.id === picker.value);
   const fieldRecords = () => {
     const field = selectedField();
-    return field ? allRecords.filter(r => fieldKey(r) === fieldKey(field)) : [];
+    return field ? allRecords.filter(r => fieldGeometryKey(r.field) === fieldGeometryKey(field.field)) : [];
   };
 
-  const mapPicker = mountLocationPicker(frame, i18n, (pickedBounds, chosenLayer) => {
+  let editingBoundary=false;
+  const mapPicker = mountLocationPicker(frame, i18n, (pickedBounds, chosenLayer, pickedPolygon) => {
     layer = chosenLayer;
-    void landAssessment.open({ newField: true, pickedBounds, target: "landName", layer });
+    const edit=editingBoundary&&selectedField();
+    void landAssessment.open({ newField: !edit, fieldId:edit?.id, pickedBounds, pickedPolygon, target: "landName", layer });
   });
-  const openMap = () => mapPicker.open(selectedField()?.field.box, layer);
+  const openMap = () => {editingBoundary=false;mapPicker.open(selectedField()?.field.box,layer,false,selectedField()?.field.polygon);};
   const pickButton = document.createElement("button");
   pickButton.type = "button";
   pickButton.className = "btn btn--outline atlas-pick-location";
@@ -97,8 +100,10 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   hdButton.type="button";hdButton.className="btn btn--outline atlas-hd-view";
   const updateHD=()=>{hdButton.textContent=tr("hdView");};
   updateHD();i18n.onLocaleChange(updateHD);
-  hdButton.addEventListener("click",()=>mapPicker.open(selectedField()?.field.box,layer,true));
+  hdButton.addEventListener("click",()=>mapPicker.open(selectedField()?.field.box,layer,true,selectedField()?.field.polygon));
   frame.after(hdButton);
+  const boundaryButton=document.createElement("button");boundaryButton.type="button";boundaryButton.className="btn btn--outline atlas-boundary-edit";boundaryButton.dataset.atlasTarget="boundary";boundaryButton.dataset.atlasNeedsField="";
+  const updateBoundary=()=>{boundaryButton.textContent=tr("polygonEdit");};updateBoundary();i18n.onLocaleChange(updateBoundary);hdButton.after(boundaryButton);
 
   function updateZoomButtons() {
     const available = frame.dataset.mapKind === "field";
@@ -193,7 +198,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     for (const record of allRecords) {
       const key = fieldKey(record);
       const candidate = groups.get(key);
-      if (!candidate || (candidate.data?.kind !== "worldcover" && record.data?.kind === "worldcover")) groups.set(key, record);
+      if (!candidate || (!record.field.field_id && candidate.data?.kind !== "worldcover" && record.data?.kind === "worldcover")) groups.set(key, record);
     }
     archiveAvailable = true;
     fields = Array.from(groups.values());
@@ -226,6 +231,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
       "map-layers": "landLayer", "map-center": "landLon", "map-add": "landName",
       "map-details": "landName", "map-report": field ? "landOutput" : "landRecords"
     };
+    if (route === "map-boundary") { editingBoundary=true;mapPicker.open(field?.field.box,layer,false,field?.field.polygon,true);return; }
     if (route === "map-center") { openMap(); return; }
     if (route === "map-layers" && !field) { openMap(); return; }
     mapPicker.close();
@@ -245,7 +251,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     const record = kinds ? newest(records.filter(r => kinds.includes(r.data?.kind))) :
       target === "source" ? newest(Object.values(evidence.records)) || displayedMap :
       target === "report" ? newest(records.filter(r => r.data)) : null;
-    const route = { add: "map-add", layers: "map-layers" }[target] || "map-details";
+    const route = { add: "map-add", layers: "map-layers", boundary:"map-boundary" }[target] || "map-details";
     openDetails(route, { target: targets[target], record });
   }
 
