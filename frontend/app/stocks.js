@@ -454,7 +454,12 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       option.hidden = Boolean(manualPreparation && option.value === "legacy" && settings.mode);
     }
     modeControl.value = settings.mode || "legacy";
-    countControl.value = Math.max(2, Object.keys(settings.tanks).length);
+    // Keep a restored two-tank multi layout intact, but do not offer it for new choices.
+    const tankCount = Object.keys(settings.tanks).length;
+    const legacyTwo = countControl.querySelector('option[value="2"]');
+    legacyTwo.hidden = !(settings.mode === "multi" && tankCount === 2);
+    legacyTwo.disabled = true;
+    countControl.value = String(Math.max(2, tankCount));
     countLabel.hidden = settings.mode !== "multi";
     flowControl.value = settings.final_flow_l_per_h ?? "";
     flowLabel.hidden = false;
@@ -816,21 +821,23 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     });
     modeControl.addEventListener("change", () => {
       const nextMode = modeControl.value === "legacy" ? null : modeControl.value;
-      const nextCount = nextMode === "ab" ? 2 : nextMode === "multi" ? Number(countControl.value) || 2
+      const nextCount = nextMode === "ab" ? 2 : nextMode === "multi" ? Math.max(3, Number(countControl.value) || 3)
         : nextMode === null ? 3 : null;
       if (nextCount !== null && !canResizeTanks(nextCount)) return;
       settings.mode = nextMode;
       if (freshStockSetup && ["ab", "multi"].includes(settings.mode)) Object.values(settings.tanks).forEach((tank) => { tank.liters = 1000; });
       if (settings.mode === "ab") resizeTanks(2);
       if (!settings.mode && Object.keys(settings.tanks).length > 3) resizeTanks(3);
-      if (settings.mode === "multi") resizeTanks(Number(countControl.value) || 2);
+      if (settings.mode === "multi") resizeTanks(nextCount);
       changed();
       renderSettings();
       renderIngredients();
     });
     countControl.addEventListener("change", () => {
-      if (!canResizeTanks(Number(countControl.value))) return;
-      resizeTanks(Number(countControl.value));
+      const count = Number(countControl.value);
+      if (settings.mode !== "multi" || !Number.isInteger(count) || count < 3 || count > 12) { renderSettings(); return; }
+      if (!canResizeTanks(count)) return;
+      resizeTanks(count);
       changed();
       renderSettings();
       renderIngredients();

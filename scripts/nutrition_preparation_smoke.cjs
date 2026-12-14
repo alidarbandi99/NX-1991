@@ -9,7 +9,13 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
     assert.equal(await panel.isVisible(),true);
     assert.equal(await mode.inputValue(),value);
     if(value==="multi"){
-      await panel.locator("#stockTankCount").selectOption("12");
+      const count = panel.locator("#stockTankCount");
+      assert.equal(await count.inputValue(),"3","A/B to multi starts with three tanks");
+      assert.deepEqual(await count.locator("option").evaluateAll(options=>options.filter(o=>!o.hidden&&!o.disabled).map(o=>Number(o.value))),Array.from({length:10},(_,i)=>i+3));
+      for(let n=3;n<=12;n++){
+        await count.selectOption(String(n));
+        assert.deepEqual(await panel.locator("[data-manual-tank]").evaluateAll(nodes=>nodes.map(node=>node.dataset.manualTank)),"ABCDEFGHIJKL".slice(0,n).split(""));
+      }
       assert.equal(await panel.locator("[data-manual-tank]").count(),12);
       assert.equal(await panel.locator('[data-manual-tank="L"]').count(),1);
       await panel.locator("#stockIndependent").check();
@@ -27,6 +33,7 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
     if(value==="direct"){
       assert.equal(await panel.locator("#stockVolume:visible, #stockFactor:visible").count(),0);
       assert.equal(await panel.locator("[data-manual-stock-assignment]:visible").count(),0);
+      assert.match(await panel.locator("#stockFinalFlow").locator("..").innerText(),/حجم آب آبیاری در یک ساعت/);
       await panel.locator("#stockFinalFlow").fill("1200");
       await panel.locator("#nutritionDetailBody > button").last().click();
       await panel.waitFor({state:"hidden"});

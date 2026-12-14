@@ -17,7 +17,7 @@ const targetKey = key => elements.find(element => key==="target-"+element);
 const isCompact = key => compactKeys.has(key)||Boolean(targetKey(key));
 const flowWords = {
   en:["Final irrigation flow (L/h)","Enter the flow rate delivered to the irrigation network, not the tank capacity. Leave blank if unknown."],
-  fa:["دبی آب خروجی به شبکه آبیاری (لیتر در ساعت)","حجم آبی را که در یک ساعت وارد شبکه آبیاری می‌شود وارد کنید، نه ظرفیت مخزن. اگر مشخص نیست خالی بگذارید."],
+  fa:["دبی آب خروجی به شبکه آبیاری (لیتر در ساعت)","مجموع آبی که هنگام آبیاری در یک ساعت وارد شبکه می‌شود، نه حجم مخزن کود. مثال: ۲۵ مترمکعب در ساعت = ۲۵٬۰۰۰ لیتر در ساعت. اگر مشخص نیست، خالی بگذارید."],
   de:["Enddurchfluss der Bewässerung (L/h)","Durchfluss zum Bewässerungsnetz, nicht Tankvolumen. Bei unbekanntem Wert leer lassen."],
   es:["Caudal final de riego (L/h)","Introduzca el caudal hacia la red de riego, no la capacidad del tanque. Déjelo vacío si se desconoce."],
   nl:["Uiteindelijk irrigatiedebiet (L/h)","Vul het debiet naar het irrigatienet in, niet de tankinhoud. Laat leeg indien onbekend."],

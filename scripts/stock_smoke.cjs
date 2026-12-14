@@ -40,7 +40,8 @@ async function assertStockWorkflow(page, assertNoPageOverflow) {
   await page.locator("#stockDetails #stockTankSettings").waitFor({ state: "visible" });
   assert.equal(await page.locator("#stockTankCount").inputValue(), "12");
   assert.deepEqual(await page.locator("#stockTankCount option").evaluateAll((options) =>
-    options.map((option) => Number(option.value))), Array.from({ length: 11 }, (_, i) => i + 2));
+    options.filter(option => !option.disabled && !option.hidden).map(option => Number(option.value))), Array.from({ length: 10 }, (_, i) => i + 3));
+  assert.equal(await page.locator('#stockTankCount option[value="2"]').isDisabled(), true);
   const micronutrientRole = page.locator('select[data-tank="L"][data-field="role"]');
   const roleSummary = page.locator("#stockTankSettings details").filter({ has: micronutrientRole }).locator("summary");
   await roleSummary.waitFor({ state: "visible" });
