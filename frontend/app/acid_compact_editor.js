@@ -69,6 +69,7 @@ export function installCompactAcidFields(section, {locale, rules={}, preparation
       let edit;
       const values=choice?[...field.options].map(o=>[o.value,o.textContent,o.disabled]):
         key==="target_ph"?phChoices.map(x=>[x,x,false]):key==="concentration_wt_percent"?assayChoices.map(x=>[x,x+"%",false]):[];
+      dialog.dataset.editorKind = values.length ? "choice" : "number";
       if(key==="concentration_wt_percent")dialog.append(el("p","hint",w[16]));
       if(values.length){
         const list=el("div","acid-edit-bank");
@@ -99,10 +100,20 @@ export function installCompactAcidFields(section, {locale, rules={}, preparation
       dialog.append(actions);
       dialog.addEventListener("keydown",event=>{if(event.key==="Escape")event.stopPropagation();});
       dialog.addEventListener("cancel",event=>{event.preventDefault();close();});
+      dialog.addEventListener("click",event=>{
+        if(event.target!==dialog)return;
+        const bounds=dialog.getBoundingClientRect();
+        if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)close();
+      });
       section.append(dialog);
       dialog.showModal();
       if(edit&&!values.length)edit.focus();
-      else dialog.querySelector('[aria-pressed="true"], .acid-edit-choice')?.focus({preventScroll:true});
+      else {
+        const selected=dialog.querySelector('.acid-edit-choice[aria-pressed="true"]');
+        const first=dialog.querySelector(".acid-edit-choice:not([disabled])");
+        (selected||first)?.focus({preventScroll:true});
+        if(selected)selected.scrollIntoView({block:"nearest"});
+      }
     }
     trigger.addEventListener("click",open);
     field.addEventListener("input",sync);field.addEventListener("change",sync);
