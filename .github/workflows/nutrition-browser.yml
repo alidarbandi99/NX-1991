@@ -15,6 +15,7 @@ on:
       - 'frontend/index.html'
       - 'frontend/styles/nutrition-overview.css'
       - 'scripts/nutrition_detail_smoke.cjs'
+      - 'scripts/nutrition_manual_e2e_smoke.cjs'
       - 'tests/test_frontend_browser_smoke.py'
       - '.github/workflows/nutrition-browser.yml'
 permissions:
@@ -37,6 +38,11 @@ jobs:
           python -m pip install -c constraints-release.txt PyYAML fastapi pydantic uvicorn numpy scipy cryptography pyserial pytest httpx
           npm ci --ignore-scripts --no-audit --no-fund
           npx playwright install --with-deps chromium
+      - name: Independent manual nutrition journey and real report
+        env:
+          PYTHONPATH: src:.
+          HORTICALC_NUTRITION_SCREENSHOTS: /tmp/nutrition-screenshots
+        run: python -m pytest -q -s tests/test_frontend_browser_smoke.py -k nutrition_manual_e2e_smoke
       - name: Real nutrition UI and calculation with screenshots
         env:
           PYTHONPATH: src:.
