@@ -961,6 +961,14 @@ return {
   buildSolutionChemistry: chemistry.options,
   deactivate,
   get allowedFertilizers() { return [...solverAllowedFertilizers]; }, get fertilizerCount() { return fertilizerOptions.length; },
+  get fixedDoseCatalogue() {
+    return fertilizerOptions.map(item => ({ name: item.name, label: fertilizerDisplayName(item, i18n.getLocale?.()) }));
+  },
+  addFixedDoseFertilizer(name) {
+    if (!fertilizerOptions.some(item => item.name === name)) return false;
+    if (!solverAllowedFertilizers.includes(name)) updateSolverAllowedFertilizers([name], "merge");
+    return solverAllowedFertilizers.includes(name);
+  },
   get fixedGrams() { return { ...solverFixedGrams }; },
   get phAdjusterNames() { return [...solverAdjusters]; },
   get lastResult() { return lastSolveResult; },
