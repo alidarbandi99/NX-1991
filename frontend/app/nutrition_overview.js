@@ -98,7 +98,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   backdrop.addEventListener("click", () => closePanel());
   const wb = i => (waterBankWords[i18n.getLocale()] || waterBankWords.en)[i];
   const wf = i => (waterFormWords[i18n.getLocale()] || waterFormWords.en)[i];
-  const t = key => key === "waterSettings" ? wb(3) : key === "waterBank" ? wb(0) : (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
+  const preparationAcidTitle = { en:"Preparation water acid dose", fa:"اسید موردنیاز آب آماده‌سازی", de:"Säurebedarf des Ansatzwassers", es:"Dosis de ácido para agua de preparación", nl:"Zuurdosis voor bereidingswater", zh:"配制用水需酸量" };
+  const t = key => key === "prepAcid" ? (preparationAcidTitle[i18n.getLocale()] || preparationAcidTitle.en) : key === "waterSettings" ? wb(3) : key === "waterBank" ? wb(0) : (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
     || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || (directWords[i18n.getLocale()] || directWords.en)[directNames.indexOf(key)] || (directTranslationKeys[key] ? i18n.t(directTranslationKeys[key]) : key);
   const ex = i => (extraWords[i18n.getLocale()] || extraWords.en)[i];
   let moved = [];
