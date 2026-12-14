@@ -104,6 +104,10 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   frame.after(hdButton);
   const boundaryButton=document.createElement("button");boundaryButton.type="button";boundaryButton.className="btn btn--outline atlas-boundary-edit";boundaryButton.dataset.atlasTarget="boundary";boundaryButton.dataset.atlasNeedsField="";
   const updateBoundary=()=>{boundaryButton.textContent=tr("polygonEdit");};updateBoundary();i18n.onLocaleChange(updateBoundary);hdButton.after(boundaryButton);
+  for(const [target,key] of [["compare","compare"],["dossier","dossier"]]){
+    const button=document.createElement("button");button.type="button";button.className="btn btn--outline atlas-analysis-action";button.dataset.atlasTarget=target;button.dataset.atlasNeedsField="";
+    const label=()=>{button.textContent=tr(key);};label();i18n.onLocaleChange(label);boundaryButton.after(button);
+  }
 
   function updateZoomButtons() {
     const available = frame.dataset.mapKind === "field";
@@ -244,7 +248,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   function openTarget(target) {
     const targets = {
       archive: "landRecords", add: "landName", details: "landName", report: "landOutput",
-      scenes: "landStart", analyze: "landAnalyzeAll", soil: "landProperty", source: "landOutput"
+      scenes: "landStart", analyze: "landAnalyzeAll", soil: "landProperty", source: "landOutput", compare:"landCompare", dossier:"landDossier"
     };
     const kinds = { scenes: ["sentinel", "eopf"], soil: ["soilgrids"], analyze: ["raster", "sentinel", "eopf"] }[target];
     const records = fieldRecords();

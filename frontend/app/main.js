@@ -642,7 +642,7 @@ function finishStartupDashboard() {
 
 async function init() {
   notifications.setApiStatus(i18n.t("status.loadingData"), "loading");
-  landAssessment = mountLandAssessment({ i18n, shell });
+  landAssessment = mountLandAssessment({ i18n, shell, api });
   dashboard = mountDashboard({ i18n, shell, landAssessment, onAtlasSoil: id => scienceModules?.selectAtlasField(id) });
   shell.mount();
   showStartupDashboard();

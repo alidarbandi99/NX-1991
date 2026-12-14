@@ -111,9 +111,9 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
       const screen=ring.map(([x,y])=>[(wrap(x-center[0]+.5)-.5)*scale()+map.clientWidth/2,(y-center[1])*scale()+map.clientHeight/2]);
       const shape=document.createElementNS(polygonSVG.namespaceURI,screen.length>=3?"polygon":"polyline");
       shape.setAttribute("points",screen.map(pt=>pt.join(",")).join(" "));
-      shape.setAttribute("fill",screen.length>=3?"#8cff5530":"none");
-      shape.setAttribute("stroke",draft?"#8cff55":"#eaf4ef");shape.setAttribute("stroke-width","2");polygonSVG.append(shape);
-      if(draft)for(const [x,y] of screen){const dot=document.createElementNS(polygonSVG.namespaceURI,"circle");dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("r",4);dot.setAttribute("fill","#8cff55");polygonSVG.append(dot);}
+      shape.setAttribute("fill",screen.length>=3?"var(--ag-green)":"none");shape.setAttribute("fill-opacity",".16");
+      shape.setAttribute("stroke",draft?"var(--ag-green)":"var(--ag-text)");shape.setAttribute("stroke-width","2");polygonSVG.append(shape);
+      if(draft)for(const [x,y] of screen){const dot=document.createElementNS(polygonSVG.namespaceURI,"circle");dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("r",4);dot.setAttribute("fill","var(--ag-green)");polygonSVG.append(dot);}
     };
     drawRing(savedVertices,false);drawRing(vertices,true);
   }
@@ -182,7 +182,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     hint.textContent = labels()[second ? 3 : 2];
     confirm.disabled = !box;
     drawBoundary(selection, first && [first, second || first]);
-    drawBoundary(saved, savedCorners);
+    drawBoundary(saved, !savedVertices&&savedCorners);
   }
   function close() {
     generation++;

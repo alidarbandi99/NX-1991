@@ -5,19 +5,20 @@ import { renderAtlasSoilHistory } from "./soil_atlas_history.js";
 import { SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
 import { downloadRaster,rasterIndex,evidenceQuality,RASTER_INDEX_KEYS,rasterSeries,rasterDisplayRange,downloadTrueColor } from "./land_raster.js";
 import { parseAssayInput } from "./formatting.js";
-import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY,validatePolygon,polygonAreaHectares,fieldGeometryKey,fieldIdentity,samePolygon } from "./land_core.js";
+import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY,validatePolygon,polygonAreaHectares,fieldGeometryKey,samePolygon } from "./land_core.js";
 import { centerBounds,mapPoint,cornerBounds,fetchWorld,searchEopf,fetchIndex,fieldRecord,reportRecord,validateData,cropWorldMap } from "./land_layers.js";
 import { listReports,saveReport,deleteReport } from "./land_store.js";
 import { mountTerrainPreview } from "./land_terrain.js";
+import { renderFieldComparison,renderFieldDossier } from "./land_dossier.js";
 
-export function mountLandAssessment({ i18n, shell }) {
+export function mountLandAssessment({ i18n, shell, api }) {
   const q=id=>document.getElementById(id);
   const t=k=>i18n.t("land."+k);
   const coords=["landWest","landSouth","landEast","landNorth"];
   const meta=["landName","landCrop","landUse","landNotes"];
   const selection=["landStart","landEnd","landYear","landLayer","landProperty","landDepth","landStatistic"];
   let revision=0, record=null, map=null, corner=null, eopf=null, sentinel=null, records=[];
-  let reportIndex=null,reportScope="surface",polygon=null,fieldIdDraft;
+  let reportIndex=null,reportScope="surface",polygon=null,fieldIdDraft,reportMode="single";
   let openRequest = 0;
   let gpsRequest = 0;
   let returnToAtlasAfterSave = false;
@@ -172,6 +173,8 @@ export function mountLandAssessment({ i18n, shell }) {
     selectScenes();
     renderAtlasSoilHistory(q("landSoilHistory"), record, records, i18n);
     if(!record){if(landPage==="report")line(root,t("empty"));return;}
+    if(landPage==="report"&&reportMode==="compare"){renderFieldComparison(root,records,record,i18n);return;}
+    if(landPage==="report"&&reportMode==="dossier"){renderFieldDossier(root,records,record,i18n,api);return;}
     const f=record.field,d=record.data;
     line(root,f.name,"h3");line(root,f.crop+" | "+t(f.use)+" | "+f.area_ha.toFixed(3)+" ha");
     if(f.notes)line(root,f.notes);line(root,f.box.join(", "));
@@ -280,7 +283,7 @@ export function mountLandAssessment({ i18n, shell }) {
   q("mobileAtlas").append(landDialog);
   let pendingOpen;
   let openingForm = false;
-  const pageForTarget = target => target === "landOutput" ? "report" : q(target)?.closest("[data-land-pane]")?.dataset.landPane;
+  const pageForTarget = target => ["landOutput","landCompare","landDossier"].includes(target) ? "report" : q(target)?.closest("[data-land-pane]")?.dataset.landPane;
   const refreshCropBank = bindCropSuggestions(q("landCrop"), i18n);
   const landNav = landDialog.querySelector(".mobile-workspace-links");
   const landPages = { field: ["landName", "landLon"], layers: ["landLayer"], scenes: ["landStart"], soil: ["landProperty"], archive: ["landRecords"], report: [] };
@@ -310,7 +313,7 @@ export function mountLandAssessment({ i18n, shell }) {
     q("landScope").toggleAttribute("data-detail-hidden", focused && !["scenes", "soil"].includes(landPage));
     q("landSoilHistory").toggleAttribute("data-detail-hidden", focused && !["soil", "archive"].includes(landPage));
     q("landOutput").toggleAttribute("data-detail-hidden", focused && (landPage === "field" || (landPage === "layers" && record?.data?.kind === "worldcover")));
-    reportActions.hidden = landPage !== "report";
+    reportActions.hidden = landPage !== "report" || reportMode!=="single";
     if (landPage === "report") { reportActions.append(exportButton); render(); }
     else if (exportButton.parentElement === reportActions) { exportHome.after(exportButton); render(); }
     workspaceHelp(landNav, "land." + landPage, i18n.getLocale());
@@ -330,6 +333,7 @@ export function mountLandAssessment({ i18n, shell }) {
   landNav.addEventListener("click", event => {
     const page = event.target.closest("[data-land-page]")?.dataset.landPage;
     if (!page) return;
+    reportMode="single";
     shell.show("map", { detail: page });
   });
   renderLandNav();
@@ -337,6 +341,7 @@ export function mountLandAssessment({ i18n, shell }) {
   async function openForm(page, { fieldId, target, newField = false, pickedBounds, pickedPolygon, layer, index } = {}) {
     const dialog = q("landAssessmentDialog");
     const request = ++openRequest;
+    reportMode=target==="landCompare"?"compare":target==="landDossier"?"dossier":"single";
     returnToAtlasAfterSave = Boolean(pickedBounds);
     explicitAtlasSelection = undefined;
     dialog.dataset.landFocused = "true";
@@ -368,7 +373,7 @@ export function mountLandAssessment({ i18n, shell }) {
       if (landPage !== page) return;
       selectLandPage(page);
       if (target) {
-        const element = q(target);
+        const element = q(["landCompare","landDossier"].includes(target)?"landOutput":target);
         if (!element) return;
         if (!element.matches("input, select")) element.tabIndex = -1;
         element.focus({ preventScroll: true });
@@ -397,7 +402,7 @@ export function mountLandAssessment({ i18n, shell }) {
     }
   }
   function leave() {
-    pendingOpen = undefined;
+    pendingOpen = undefined;reportMode="single";
     if (landDialog.open) {
       openRequest++; gpsRequest++; revision++;
       landDialog.close();
