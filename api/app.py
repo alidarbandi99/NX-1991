@@ -1220,6 +1220,7 @@ def water_profiles() -> List[dict]:
     return _named_yaml_entries(
         (shipped_water_profiles_dir(layout.root), layout.water_profiles),
         load_water_profile_data,
+        deletable_directory=layout.water_profiles,
     )
 
 

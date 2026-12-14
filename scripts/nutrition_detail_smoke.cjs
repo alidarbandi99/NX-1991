@@ -13,7 +13,7 @@ const routes = [
   ["method","[data-choice-value]"],["tankSettings","#stockFinalFlow"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],
-  ["waterBank",".nutrition-formula-list button"],["waterSettings","#waterProfileName"],
+  ["waterBank",".nutrition-formula-list"],["waterSettings","#waterProfileName"],
   ["soilLink","button"],["tissueLink","button"],
   ["mode",".nutrition-choice"],["fertilizerTools","#solverRecommend"],["waterBreakdown",".table-wrap, .hint"],["output","button"],
   ["economics","#solverEconomics"],["overrides","#solverOverrides"],["advanced","#solverConfigModel"],["prepPlan","button"],
@@ -113,6 +113,29 @@ async function exerciseMainButtons(page) {
   assert.equal(await output.last().getAttribute("aria-pressed"),"true");
   await output.first().click();
   await page.locator("#nutritionDetailPanel").waitFor({state:"hidden"});
+}
+async function exercisePersonalWaterBank(page) {
+  const panel = await openStep(page,"waterBank");
+  assert.match(await panel.locator("h2").textContent(),/نمونه‌های آب من/);
+  assert.equal(await panel.locator("[data-water-profile]").count(),0);
+  assert.doesNotMatch(await panel.textContent(),/Rheingauwasser|default/);
+  const title=await panel.locator("header").boundingBox(),body=await panel.locator("#nutritionDetailBody").boundingBox();
+  assert.ok(title.y+title.height<=body.y+1,"Detail title must not overlap body");
+  await panel.getByRole("button",{name:"ذخیره نمونه آب فعلی",exact:true}).click();
+  await panel.locator("#waterProfileName").fill("آب چاه آزمون");
+  const saved=page.waitForResponse(r=>r.url().endsWith("/water-profiles")&&r.request().method()==="POST");
+  await panel.locator("#saveWaterProfile").click();
+  assert.equal((await saved).status(),200);
+  await page.waitForFunction(()=>[...document.querySelector("#waterProfileSelect").options].some(o=>o.textContent==="آب چاه آزمون"&&o.dataset.userWater==="true"));
+  await closeStep(page);
+  await openStep(page,"waterBank");
+  assert.equal(await panel.locator("[data-water-profile]").count(),1);
+  await panel.getByRole("button",{name:"آب چاه آزمون",exact:true}).click();
+  await panel.waitFor({state:"hidden"});
+  await openStep(page,"water");
+  assert.equal(await panel.locator("#waterValuesTable").isVisible(),true);
+  await closeStep(page);
+  console.log("NUTRITION PERSONAL WATER BANK PASS");
 }
 async function exerciseDrawers(page) {
   const panel = page.locator("#nutritionDetailPanel");
@@ -266,6 +289,7 @@ async function exerciseHistory(page){
       await saveScreenshot(page,"fa-nutrition-end");
     }
     await exerciseMainButtons(page);
+    await exercisePersonalWaterBank(page);
     await exerciseDrawers(page);
     await exerciseRecipe(page);
     for(const key of ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"]){

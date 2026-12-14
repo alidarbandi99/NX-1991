@@ -717,6 +717,8 @@ function renderWaterProfileOptions() {
     const option = document.createElement("option");
     option.value = profile.filename;
     option.textContent = profile.name || profile.filename;
+    option.dataset.userWater = String(profile.deletable === true);
+    if (profile.filename === "default.yml" && !profile.deletable) option.textContent = t("common.resetDefault");
     waterProfileSelect.appendChild(option);
   });
   waterProfileSelect.value = selected;

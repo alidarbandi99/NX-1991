@@ -336,9 +336,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
 #nutritionDetailPanel > header {
   display: flex;
   align-items: center;
-  position: sticky;
-  top: 0;
-  z-index: 1;
+  position: relative;
   justify-content: space-between;
   gap: .75rem;
   padding: .6rem;

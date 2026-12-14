@@ -104,7 +104,7 @@ def test_resource_routes_layer_user_yaml_over_shipped_defaults(api_client: TestC
     )
 
     monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
-    assert api_client.get("/water-profiles").json() == [{"name": "User tap", "filename": "tap.yml"}]
+    assert api_client.get("/water-profiles").json() == [{"name": "User tap", "filename": "tap.yml", "deletable": True}]
     target_entries = {entry["filename"]: entry for entry in api_client.get("/nutrient-solutions").json()}
     assert set(target_entries) == {
         "custom.yml",
