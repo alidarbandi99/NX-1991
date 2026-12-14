@@ -16,8 +16,13 @@ async function assertNutritionDirect(browser, baseUrl) {
       await detail.waitFor({ state: "visible" });
       assert.equal(await detail.getAttribute("data-navigation-key"), key);
       assert.equal(await detail.locator("#nutritionStepMenu, #nutritionJourney").count(), 0);
-      assert.equal(await detail.locator("#nutritionReturn").isVisible(), false);
-      assert.equal(await page.locator("#nutritionWorkbench").isVisible(), false);
+      const compact = ["cultivation", "formula", "fertilizer"].includes(key);
+      assert.equal(await detail.locator("#nutritionReturn").isVisible(), compact);
+      assert.equal(await page.locator("#nutritionWorkbench").isVisible(), compact);
+      if (compact) {
+        assert.equal(await detail.getAttribute("aria-modal"), "true");
+        assert.equal(await page.locator(".nutrition-popup-backdrop").isVisible(), true);
+      }
       assert.equal(await page.locator("#nutritionShade").count(), 0);
       assert.equal(await page.locator("dialog[open]").count(), 0);
     };
@@ -55,6 +60,10 @@ async function assertNutritionDirect(browser, baseUrl) {
     await detail.locator('[data-formula-id="AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml"]').click();
     await closed();
     assert.equal(await page.locator("#profileSelect").inputValue(), "AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml");
+    await open("formula");
+    assert.equal(await detail.locator('[data-formula-id="AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml"]').getAttribute("aria-pressed"), "true");
+    await detail.locator("#nutritionReturn").click();
+    await closed();
     assert.ok((await page.locator('#solverTargetsTable input[data-target-key="K"]').inputValue()).length > 0);
     await open("fertilizer");
     assert.equal(await detail.locator("#solverAllowedFertilizers input[type=checkbox]").count(), 0);
