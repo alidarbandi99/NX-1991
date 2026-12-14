@@ -224,3 +224,45 @@ def test_zero_fixed_dose_does_not_require_price_or_reenter_suggestions(stock, re
     )
     assert result["excluded"]["A"] == reason
     assert result["candidate_names"] == result["recommended_names"] == ["B"]
+
+
+@pytest.mark.parametrize(
+    "targets, unallocated",
+    [
+        ({"N_total": 100, "N_NO3": 80, "N_NH4": 20}, {"N_UREA"}),
+        ({"N_total": 100, "N_NO3": 100}, {"N_NH4", "N_UREA"}),
+        ({"N_total": 100, "N_NO3": 60, "N_NH4": 20, "N_UREA": 20}, set()),
+        ({"N_total": 100, "N_NO3": 60}, set()),
+        ({"N_total": 100}, set()),
+        ({"N_total": 100, "N_NO3": 120}, set()),
+    ],
+)
+def test_farmer_nitrogen_partition_only_infers_unallocated_forms_from_complete_budget(targets, unallocated):
+    from horticalc.solver import unallocated_nitrogen_forms
+
+    assert unallocated_nitrogen_forms(targets) == unallocated
+
+
+def test_farmer_form_review_preserves_fixed_doses_and_original_targets():
+    from horticalc.data_io import load_fertilizers, load_molar_masses
+    from horticalc.solver import solve_recipe_data
+
+    materials = load_fertilizers()
+    names = ["KNO₃", "NH₄NO₃", "CO(NH₂)₂", "KH₂PO₄"]
+    targets = {"N_total": 100, "N_NO3": 80, "N_NH4": 20, "K": 160, "P": 16}
+    recipe = {"liters": 1000, "targets": targets, "fertilizers_allowed": names}
+    water = {"mg_per_l": {"NO3": 0, "NH4": 0, "P": 0, "K": 0}}
+    kwargs = {
+        "ferts": materials,
+        "mm": load_molar_masses(),
+        "water_profile_data": water,
+        "balance_farmer_draft": True,
+    }
+    result = solve_recipe_data(recipe, **kwargs).to_dict()
+    assert result["targets_mg_per_l"] == targets
+    assert result["achieved_elements_mg_per_l"].get("N_UREA", 0) == pytest.approx(0, abs=1e-7)
+    assert result["nutrient_diagnostics"]["farmer_form_review"]["unallocated_nitrogen_forms"] == ["N_UREA"]
+    assert not result["nutrient_diagnostics"]["farmer_form_review"]["physical_approval"]
+    fixed = solve_recipe_data({**recipe, "fixed_grams": {"CO(NH₂)₂": 5}}, **kwargs).to_dict()
+    assert next(item["grams"] for item in fixed["fertilizers"] if item["name"] == "CO(NH₂)₂") == 5
+    assert fixed["targets_mg_per_l"] == targets
