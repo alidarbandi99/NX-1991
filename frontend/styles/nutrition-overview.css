@@ -1600,3 +1600,89 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 #nutritionDetailPanel[data-navigation-key="ro"] #roAnalysisPanel :disabled {
   cursor: not-allowed;
 }
+
+/* Unified fertilizer bank: persistent multi-selection, one explicit confirmation. */
+#nutritionDetailBody .nutrition-fertilizer-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 31%);
+  gap: .5rem;
+  align-items: stretch;
+}
+#nutritionDetailBody .nutrition-fertilizer-toolbar button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  min-height: 44px;
+  font-size: .82rem;
+}
+#nutritionDetailPanel[data-navigation-key="fertilizer"] #nutritionReturn[hidden] {
+  display: none;
+}
+#nutritionDetailPanel[data-navigation-key="fertilizer"] #solverAllowedFertilizers [aria-selected="true"] {
+  background: #d9f5e5;
+  color: #125b37;
+  border-inline-start: 3px solid #167044;
+}
+#nutritionDetailPanel[data-navigation-key="fertilizer"] #solverAllowedFertilizers [aria-selected="true"] .nutrition-fertilizer-name::after {
+  content: " ✓";
+  color: #167044;
+}
+#nutritionFertilizerConfirm {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  width: 100%;
+  min-height: 44px;
+}
+/* Bag label form is shared by nutrition and the fertilizer editor. */
+.fert-label-meta, #fertLabelValues.fert-label-assays {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .65rem;
+}
+.fert-label-meta > label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .25rem;
+  min-width: 0;
+}
+.fert-label-meta > label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.fert-label-meta :is(input:not([type="checkbox"]), select),
+#fertLabelValues .fert-label-assay-row :is(select, input) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  border: 1px solid #a8b9ad;
+  border-radius: .55rem;
+  background: var(--surface, #fff);
+  font: inherit;
+  padding: .4rem .55rem;
+}
+#fertLabelValues .fert-label-assay-row {
+  display: grid;
+  grid-template-columns: minmax(5.25rem, 36%) minmax(0, 1fr);
+  gap: .25rem .55rem;
+  min-width: 0;
+  align-items: center;
+}
+#fertLabelValues .fert-label-caption {
+  grid-column: 1 / -1;
+  font-size: .82rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#fertLabelValues .fert-label-assay-row input {
+  text-align: center;
+}
+@media (min-width: 700px) {
+  #fertLabelValues.fert-label-assays {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

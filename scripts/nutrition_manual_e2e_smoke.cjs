@@ -82,8 +82,9 @@ const { chromium } = require("playwright");
     await open("formula");
     assert.equal(await formula.getAttribute("aria-pressed"),"true");
     await capture("07-formula");await close();
-    await open("mode");
-    await panel.getByRole("button",{name:"پیشنهاد خودکار",exact:true}).click();
+    await open("fertilizer");
+    if (await panel.locator("#nutritionFertilizerMode").getAttribute("aria-checked")==="false") await panel.locator("#nutritionFertilizerMode").click();
+    await panel.locator("#nutritionFertilizerConfirm").click();
     await panel.waitFor({state:"hidden"});
     for(const key of ["fertilizer","economics","overrides","acid","prepAcid","temperature"]){
       await open(key);await capture("08-"+key);await close();

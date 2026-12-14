@@ -145,8 +145,9 @@ async function assertNutritionReportRoute(page) {
     await click("formula");
     await panel.locator("[data-formula-id]").first().click();
     await panel.waitFor({state:"hidden"});
-    await click("mode");
-    await panel.locator(".nutrition-formula-list > button").last().click();
+    await click("fertilizer");
+    if (await panel.locator("#nutritionFertilizerMode").getAttribute("aria-checked")==="false") await panel.locator("#nutritionFertilizerMode").click();
+    await panel.locator("#nutritionFertilizerConfirm").click();
     await panel.waitFor({state:"hidden"});
     await click("output");
     await panel.locator("#nutritionDetailBody > button").first().click();

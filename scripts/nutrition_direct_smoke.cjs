@@ -17,7 +17,7 @@ async function assertNutritionDirect(browser, baseUrl) {
       assert.equal(await detail.getAttribute("data-navigation-key"), key);
       assert.equal(await detail.locator("#nutritionStepMenu, #nutritionJourney").count(), 0);
       const compact = ["cultivation", "formula", "fertilizer"].includes(key);
-      assert.equal(await detail.locator("#nutritionReturn").isVisible(), compact && key !== "cultivation");
+      assert.equal(await detail.locator("#nutritionReturn").isVisible(), compact && !["cultivation", "fertilizer"].includes(key));
       assert.equal(await page.locator("#nutritionWorkbench").isVisible(), compact);
       if (compact) {
         assert.equal(await detail.getAttribute("aria-modal"), "true");
@@ -90,11 +90,20 @@ async function assertNutritionDirect(browser, baseUrl) {
     const name = await first.getAttribute("data-fertilizer-name");
     const checked = (await first.getAttribute("aria-selected")) === "true";
     await first.click();
+    assert.equal(await detail.isVisible(),true);
+    const second = detail.locator("#solverAllowedFertilizers [role=option]").nth(1);
+    const secondName = await second.getAttribute("data-fertilizer-name");
+    const secondChecked = (await second.getAttribute("aria-selected")) === "true";
+    await second.click();
+    assert.equal(await detail.isVisible(),true);
+    await detail.locator("#nutritionFertilizerConfirm").click();
     await closed();
     await open("fertilizer");
     const rows = await detail.locator("#solverAllowedFertilizers [role=option]").evaluateAll(inputs => inputs.map(input => ({ name:input.dataset.fertilizerName, checked:input.getAttribute("aria-selected") === "true", selectedClass:input.classList.contains("is-selected") })));
     assert.equal(rows.find(row => row.name === name)?.checked, !checked);
     assert.equal(rows.find(row => row.name === name)?.selectedClass, !checked);
+    assert.equal(rows.find(row => row.name === secondName)?.checked, !secondChecked);
+    assert.equal(rows.find(row => row.name === secondName)?.selectedClass, !secondChecked);
     const labels = await detail.locator(".nutrition-fertilizer-name").allTextContents();
     assert.ok(labels.length > 0 && labels.every(label => !label.includes(" — ") && !label.includes("[fert-")));
     assert.deepEqual(errors, []);

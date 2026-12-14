@@ -1452,7 +1452,7 @@
           <details id="fertLabelPanel">
             <summary data-i18n="editor.labelTitle">Create fertilizer from bag analysis</summary>
             <p class="hint" data-i18n="editor.labelHelp">Choose a chemical family, optionally copy a template, and replace its values with the bag's actual analysis. Blank means not declared. No solubility or chemical identity is inherited.</p>
-            <div class="water-controls">
+            <div class="water-controls fert-label-meta">
               <label><span data-i18n="editor.labelFamily">Material family</span><select id="fertLabelFamily"></select></label>
               <label><span data-i18n="editor.labelTemplate">Optional base / commercial template</span><select id="fertLabelTemplate"></select></label>
               <label><span data-i18n="editor.fertilizerName">Fertilizer name</span><input id="fertLabelName" type="text" maxlength="160" /></label>
@@ -1461,7 +1461,7 @@
               <label><span data-i18n="editor.liquidDensity">Liquid density (g/mL)</span><input id="fertLabelDensity" inputmode="decimal" type="text" value="1" aria-describedby="fertLabelDensityHint" disabled /></label>
               <p class="hint" id="fertLabelDensityHint" data-i18n="editor.liquidDensityHint">Use the liquid product label. For example, 1.25 kg/L equals 1.25 g/mL.</p>
             </div>
-            <div class="water-controls" id="fertLabelValues"></div>
+            <div class="water-controls fert-label-assays" id="fertLabelValues"></div>
             <p class="hint" data-i18n="editor.labelNitrogen">N entries are percentages of elemental N in each form. Enter only one basis per nutrient; total N checks the split, it does not supply a missing split.</p>
             <button id="fertLabelSave" class="btn btn--outline" type="button" data-i18n="editor.labelSave">Save new product and list</button>
           </details>

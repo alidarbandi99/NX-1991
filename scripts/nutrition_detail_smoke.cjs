@@ -14,7 +14,7 @@ const routes = [
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],
   ["waterBank",".nutrition-formula-list"],
-  ["mode",".nutrition-choice"],["waterBreakdown",".table-wrap, .hint"],["output","button"],
+  ["waterBreakdown",".table-wrap, .hint"],["output","button"],
   ["economics","#solverEconomics"],["overrides","#solverOverrides"],["advanced","#solverConfigModel"],["prepPlan","button"],
 ];
 const specialistRoutes = { advanced: ["General","nutritionExpert"], nutrientLimits: ["General","nutritionLimits"], chemistry: ["General","nutritionChemistry"], inventory: ["Devices","nutritionUncertainty"] };
@@ -122,7 +122,7 @@ async function exerciseDelivery(page){
 async function assertDirectPage(page, key) {
   const panel = page.locator("#nutritionDetailPanel");
   assert.equal(await panel.getAttribute("data-navigation-key"), key);
-  const compact=["waterBank","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","mode","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"].includes(key);
+  const compact=["waterBank","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"].includes(key);
   assert.equal(await page.locator('#nutritionOverview [role="dialog"]:visible').count(), Number(compact));
   assert.equal(await page.locator("#nutritionDetailPanel:visible").count(), 1);
   assert.equal(await page.locator("#nutritionWorkbench").isVisible(), compact);
@@ -146,7 +146,7 @@ async function exerciseMainButtons(page) {
   const controls = new Map(routes);
   assert.deepEqual(actions, [
     "history", "report", "water", "ro",
-    "cultivation", "substrates", "crop", "stage", "formula", "mode", "fertilizer", "economics", "overrides",
+    "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "economics", "overrides",
     "volume", "acid", "prepAcid", "temperature", "method", "tankSettings", "output", "targets",
     "checks", "calculate",
   ]);
@@ -341,34 +341,21 @@ async function exerciseDrawers(page) {
   assert.equal(await panel.locator("#waterProfileName").inputValue(),"آب گلخانه ۱");
   await closeStep(page);
   console.log("NUTRITION WATER INLINE LINKS, UNIT ROUNDTRIP AND NAME AUTOSAVE PASS");
-  const tile = page.locator('[data-nutrition-action="mode"]');
-  await tile.scrollIntoViewIfNeeded();
-  const scroll = () => page.locator(".app-shell").evaluate(el => el.scrollTop);
-  const position = await scroll();
-  await tile.click();
-  assert.equal(await panel.getAttribute("data-navigation-key"), "mode");
-  assert.equal(await panel.locator("#nutritionReturn").isVisible(), false);
-  assert.equal(await page.locator("#nutritionWorkbench").evaluate(el => el.inert), true);
-  await panel.getByRole("button", { name: "پیشنهاد خودکار", exact: true }).click();
-  assert.equal(await page.locator("#solverAutoRecommend").isChecked(), true);
+  assert.equal(await page.locator('[data-nutrition-action="mode"]').count(),0);
+  await openStep(page,"fertilizer");
+  const mode = panel.locator("#nutritionFertilizerMode");
+  assert.equal(await panel.locator("#nutritionReturn").isVisible(),false);
+  assert.equal(await page.locator("#nutritionWorkbench").evaluate(el => el.inert),true);
+  if (await mode.getAttribute("aria-checked")==="true") await mode.click();
+  await mode.click();
+  assert.equal(await page.locator("#solverAutoRecommend").isChecked(),true);
+  assert.equal(await panel.isVisible(),true);
+  await mode.click();
+  assert.equal(await page.locator("#solverAutoRecommend").isChecked(),false);
+  assert.equal(await mode.getAttribute("aria-checked"),"false");
+  await panel.locator("#nutritionFertilizerConfirm").click();
   await panel.waitFor({state:"hidden"});
-  assert.equal(await tile.locator("small").textContent(), "پیشنهاد خودکار");
-  assert.equal(await scroll(), position);
-  await tile.click();
-  assert.equal(await panel.getByRole("button", { name: "پیشنهاد خودکار", exact: true }).getAttribute("aria-pressed"), "true");
-  await page.keyboard.press("Escape");
-  await panel.waitFor({state:"hidden"});
-  assert.equal(await page.locator("#solverAutoRecommend").isChecked(), true);
-  await tile.click();
-  await panel.getByRole("button", { name: "انتخاب دستی", exact: true }).click();
-  assert.equal(await page.locator("#solverAutoRecommend").isChecked(), false);
-  await panel.waitFor({state:"hidden"});
-  assert.equal(await tile.locator("small").textContent(), "انتخاب دستی");
-  await tile.click();
-  assert.equal(await panel.getByRole("button", { name: "انتخاب دستی", exact: true }).getAttribute("aria-pressed"), "true");
-  await page.keyboard.press("Escape");
-  await panel.waitFor({state:"hidden"});
-  assert.equal(await page.locator("#nutritionWorkbench").evaluate(el => el.inert), false);
+  assert.equal(await page.locator("#nutritionWorkbench").evaluate(el => el.inert),false);
   assert.deepEqual(await shellPosition(), baseline);
 }
 async function exerciseCompleteFormulaBank(page) {
@@ -444,7 +431,8 @@ async function exerciseAutomaticFertilizers(page) {
   const overview=page.locator("#nutritionOverview");
   const panel=page.locator("#nutritionDetailPanel");
   const order=await overview.locator("[data-nutrition-action]").evaluateAll(nodes=>nodes.map(n=>n.dataset.nutritionAction));
-  assert.ok(order.indexOf("formula")<order.indexOf("mode")&&order.indexOf("mode")<order.indexOf("fertilizer"));
+  assert.ok(order.indexOf("formula")<order.indexOf("fertilizer"));
+  assert.equal(order.includes("mode"),false);
   assert.equal(order.includes("fertilizerTools"),false);
   await openStep(page,"formula");
   await panel.locator('[data-formula-id="AGR001_Yara2026_p53_Base.yml"]').click();
@@ -455,9 +443,11 @@ async function exerciseAutomaticFertilizers(page) {
   for(const id of ["solverRecommend","solverAllowedFromRecipe","solverAllowedAll","solverAllowedClear"]) assert.equal(await panel.locator("#"+id).isVisible(),true,id);
   await panel.locator("#solverAllowedClear").click();
   await closeStep(page);
-  await openStep(page,"mode");
+  await openStep(page,"fertilizer");
   const recommend=page.waitForResponse(r=>r.url().endsWith("/recommend")&&r.request().method()==="POST",{timeout:120000});
-  await panel.getByRole("button",{name:"پیشنهاد خودکار",exact:true}).click();
+  await panel.locator("#nutritionFertilizerMode").click();
+  assert.equal(await panel.isVisible(),true);
+  await panel.locator("#nutritionFertilizerConfirm").click();
   await panel.waitFor({state:"hidden"});
   const proposed=await recommend;
   assert.equal(proposed.status(),200);
@@ -483,8 +473,9 @@ async function exerciseAutomaticFertilizers(page) {
   assert.ok((await response.json()).fertilizers.length>0);
   await panel.locator(".nutrition-report-content").waitFor();
   await closeStep(page);
-  await openStep(page,"mode");
-  await panel.getByRole("button",{name:"انتخاب دستی",exact:true}).click();
+  await openStep(page,"fertilizer");
+  await panel.locator("#nutritionFertilizerMode").click();
+  await panel.locator("#nutritionFertilizerConfirm").click();
   await panel.waitFor({state:"hidden"});
   assert.equal(await page.locator("#solverAutoRecommend").isChecked(),false);
   console.log("NUTRITION AUTOMATIC FERTILIZER BANK AND REAL SOLVE PASS",JSON.stringify(names));
@@ -796,17 +787,19 @@ async function exerciseRecipe(page){
   assert.equal(await panel.locator("#solverAllowedFertilizers input[type=checkbox]").count(), 0);
   const selected = await panel.locator('#solverAllowedFertilizers [aria-selected="true"]').evaluateAll(rows => rows.map(row => row.dataset.fertilizerName));
   for (const name of selected) {
-    await openStep(page,"fertilizer");
     await panel.locator('#solverAllowedFertilizers [data-fertilizer-name="'+name+'"]').click();
-    await panel.waitFor({state:"hidden"});
+    assert.equal(await panel.isVisible(),true);
   }
   for(const name of ["KNO₃","KH₂PO₄","MgSO₄·7H₂O","K₂SO₄"]){
-    await openStep(page,"fertilizer");
     const row = panel.locator('#solverAllowedFertilizers [data-fertilizer-name="'+name+'"]');
     assert.equal(await row.getAttribute("aria-selected"), "false");
     await row.click();
-    await panel.waitFor({state:"hidden"});
+    assert.equal(await row.getAttribute("aria-selected"), "true");
+    assert.equal(await panel.isVisible(),true);
   }
+  assert.equal(await panel.locator('#solverAllowedFertilizers [aria-selected="true"]').count(), 4);
+  await panel.locator("#nutritionFertilizerConfirm").click();
+  await panel.waitFor({state:"hidden"});
   await openStep(page,"fertilizer");
   assert.equal(await panel.locator('#solverAllowedFertilizers [aria-selected="true"]').count(), 4);
   await openStep(page,"volume");

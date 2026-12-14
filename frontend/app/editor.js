@@ -617,31 +617,186 @@ function renderLabelTemplates(reset = true) {
   });
   if (reset !== false) applyLabelTemplate();
   else if (!labelValues.childElementCount) buildLabelFields({});
+  else refreshLabelFieldNames();
+}
+
+const labelFieldNames = {
+  "en": [
+    "Total nitrogen (optional check)",
+    "Nitrate nitrogen",
+    "Ammonium nitrogen",
+    "Urea nitrogen",
+    "Phosphorus",
+    "Potassium",
+    "Calcium",
+    "Magnesium",
+    "Sodium",
+    "Sulfur",
+    "Silicon",
+    "Chloride",
+    "Carbonate",
+    "Bicarbonate",
+    "Iron",
+    "Manganese",
+    "Copper",
+    "Zinc",
+    "Boron",
+    "Molybdenum"
+  ],
+  "fa": [
+    "نیتروژن کل (کنترل اختیاری)",
+    "نیتروژن نیتراتی",
+    "نیتروژن آمونیومی",
+    "نیتروژن اوره‌ای",
+    "فسفر",
+    "پتاسیم",
+    "کلسیم",
+    "منیزیم",
+    "سدیم",
+    "گوگرد",
+    "سیلیسیم",
+    "کلرید",
+    "کربنات",
+    "بی‌کربنات",
+    "آهن",
+    "منگنز",
+    "مس",
+    "روی",
+    "بور",
+    "مولیبدن"
+  ],
+  "de": [
+    "Gesamtstickstoff (optional)",
+    "Nitratstickstoff",
+    "Ammoniumstickstoff",
+    "Harnstoffstickstoff",
+    "Phosphor",
+    "Kalium",
+    "Calcium",
+    "Magnesium",
+    "Natrium",
+    "Schwefel",
+    "Silicium",
+    "Chlorid",
+    "Carbonat",
+    "Hydrogencarbonat",
+    "Eisen",
+    "Mangan",
+    "Kupfer",
+    "Zink",
+    "Bor",
+    "Molybdän"
+  ],
+  "es": [
+    "Nitrógeno total (opcional)",
+    "Nitrógeno nítrico",
+    "Nitrógeno amoniacal",
+    "Nitrógeno ureico",
+    "Fósforo",
+    "Potasio",
+    "Calcio",
+    "Magnesio",
+    "Sodio",
+    "Azufre",
+    "Silicio",
+    "Cloruro",
+    "Carbonato",
+    "Bicarbonato",
+    "Hierro",
+    "Manganeso",
+    "Cobre",
+    "Zinc",
+    "Boro",
+    "Molibdeno"
+  ],
+  "nl": [
+    "Totaal stikstof (optioneel)",
+    "Nitraatstikstof",
+    "Ammoniumstikstof",
+    "Ureumstikstof",
+    "Fosfor",
+    "Kalium",
+    "Calcium",
+    "Magnesium",
+    "Natrium",
+    "Zwavel",
+    "Silicium",
+    "Chloride",
+    "Carbonaat",
+    "Bicarbonaat",
+    "IJzer",
+    "Mangaan",
+    "Koper",
+    "Zink",
+    "Boor",
+    "Molybdeen"
+  ],
+  "zh": [
+    "总氮（可选核对）",
+    "硝态氮",
+    "铵态氮",
+    "尿素氮",
+    "磷",
+    "钾",
+    "钙",
+    "镁",
+    "钠",
+    "硫",
+    "硅",
+    "氯化物",
+    "碳酸盐",
+    "碳酸氢盐",
+    "铁",
+    "锰",
+    "铜",
+    "锌",
+    "硼",
+    "钼"
+  ]
+};
+function refreshLabelFieldNames() {
+  const names = labelFieldNames[i18n.getLocale?.()] || labelFieldNames.en;
+  [...labelValues.children].forEach((row, index) => {
+    const caption = row.querySelector(".fert-label-caption");
+    if (!caption) return;
+    caption.textContent = names[index];
+    row.querySelector("[data-label-basis]").setAttribute("aria-label", names[index] + " (%)");
+  });
 }
 
 function buildLabelFields(comp) {
   labelValues.replaceChildren();
   LABEL_FIELDS.flatMap((group) => group[0][0] === "NO3" ? group.map((entry) => [entry]) : [group])
-    .forEach((group) => {
+    .forEach((group, index) => {
+      const row = document.createElement("div");
+      row.className = "fert-label-assay-row";
       const label = document.createElement("label");
+      label.className = "fert-label-caption";
       const select = document.createElement("select");
+      select.dir = "ltr";
       group.forEach(([key, caption]) => {
-        const total = key === "N_total";
-        const entry = option(key, total ? t("editor.labelTotalNitrogen") : caption + " %");
-        if (total) entry.dataset.i18n = "editor.labelTotalNitrogen";
-        select.append(entry);
+        const symbol = key === "N_total" ? "N" : caption.replace(/[0-9]/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]);
+        select.append(option(key, symbol + " %"));
       });
       select.dataset.labelBasis = "";
       const input = document.createElement("input");
+      input.id = "fertLabelPercent-" + index;
+      label.htmlFor = input.id;
       input.type = "text";
+      input.dir = "ltr";
       input.inputMode = "decimal";
+      input.placeholder = "—";
       input.dataset.labelPercent = "";
-      const value = comp[group[0][0]];
+      const known = group.filter(([key]) => Number.isFinite(comp[key]));
+      const basis = known.length === 1 ? known[0][0] : group[0][0];
+      select.value = basis;
+      const value = comp[basis];
       input.value = Number.isFinite(value) ? String(Number((value * 100).toPrecision(12))) : "";
       select.addEventListener("change", () => { input.value = ""; });
-      label.append(select, input);
-      labelValues.append(label);
+      row.append(label, select, input);
+      labelValues.append(row);
     });
+  refreshLabelFieldNames();
 }
 
 function applyLabelTemplate() {
