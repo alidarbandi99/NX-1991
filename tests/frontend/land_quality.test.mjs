@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BAND_KEYS, RASTER_INDEX_KEYS, rasterIndex, validateRaster, evidenceQuality } from "../../frontend/app/land_raster.js";
+import { BAND_KEYS, RASTER_INDEX_KEYS, rasterIndex, validateRaster, evidenceQuality, rasterSeries, rasterDisplayRange } from "../../frontend/app/land_raster.js";
 
 const encode=values=>globalThis.btoa(values.map(v=>String.fromCharCode(v&255,v>>8)).join(""));
 function raster(scl,mask){
@@ -39,4 +39,17 @@ test("all eleven index formulas agree with independent calibrated reflectance ar
     const r=rasterIndex(d,key);
     assert.equal(r.count,1,key);assert.ok(Math.abs(r.mean-value)<1e-12,key+": "+r.mean);
   }
+});
+
+test("actual acquisition history is chronological and deduplicates repeated downloads",()=>{
+  const early=raster(Array(9).fill(4),Array(9).fill(1));
+  const late={...early,scene:{...early.scene,datetime:"2025-01-03T00:00:00Z"}};
+  const limited={...raster([4],[1]),scene:early.scene};
+  const points=rasterSeries([late,limited,early],"ndvi");
+  assert.equal(points.length,2);
+  assert.equal(points[0].date,early.scene.datetime);
+  assert.equal(points[0].quality,"adequate");
+  assert.equal(points[1].date,late.scene.datetime);
+  assert.deepEqual(rasterDisplayRange("msi"),[0,3]);
+  assert.deepEqual(rasterDisplayRange("cire"),[-1,5]);
 });

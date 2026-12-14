@@ -186,11 +186,20 @@ export function validateRaster(d){
     const info=assetInfo({href:b.href,"raster:bands":[b]},k,provider);
     if(info.scale!==b.scale||info.offset!==b.offset||info.nodata!==b.nodata)throw invalid();unpack(b.raw,n);
   }
-  if(d.footprint!==undefined){
-    const mask=unpack(d.footprint,n),scl=unpack(d.bands.scl.raw,n);
-    for(let i=0;i<n;i++)if(mask[i]>1||(!mask[i]&&scl[i]!==0))throw invalid();
-  }
+  validateFootprint(d,n);
   return d;
+}
+function validateFootprint(d,n){
+  if(d.footprint===undefined)return;
+  const mask=unpack(d.footprint,n),scl=unpack(d.bands.scl.raw,n);
+  for(let i=0;i<n;i++)if(mask[i]>1||(!mask[i]&&scl[i]!==0))throw invalid();
+}
+function calibratedIndex(index,a,b,av,bv){
+  if(av===a.nodata||bv===b.nodata)return NaN;
+  const x=av*a.scale+a.offset,y=bv*b.scale+b.offset;
+  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||Math.max(x,y)<=0)return NaN;
+  const value=indexValue(index,x,y);
+  return Number.isFinite(Math.fround(value))?value:NaN;
 }
 export function rasterIndex(d,index,scope="surface"){
   validateRaster(d);if(!RASTER_INDEX_KEYS.includes(index)||!Object.hasOwn(SURFACE_SCOPES,scope))throw invalid();
@@ -203,11 +212,9 @@ export function rasterIndex(d,index,scope="surface"){
     inside++;
     if(GOOD.has(scl[i]))clear++;
     if(scl[i]===4)vegetation++;
-    if(!SURFACE_SCOPES[scope].has(scl[i])||av[i]===a.nodata||bv[i]===b.nodata)continue;
-    const x=av[i]*a.scale+a.offset,y=bv[i]*b.scale+b.offset;
-    if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||Math.max(x,y)<=0)continue;
-    const value=indexValue(index,x,y);
-    if(!Number.isFinite(value)||!Number.isFinite(Math.fround(value))||!Number.isFinite(sum+value))continue;
+    if(!SURFACE_SCOPES[scope].has(scl[i]))continue;
+    const value=calibratedIndex(index,a,b,av[i],bv[i]);
+    if(!Number.isFinite(value)||!Number.isFinite(sum+value))continue;
     pixels[i]=value;count++;sum+=value;min=Math.min(min,value);max=Math.max(max,value);
   }
   const result={pixels,count,mean:count?sum/count:null,min:count?min:null,max:count?max:null,
@@ -215,4 +222,30 @@ export function rasterIndex(d,index,scope="surface"){
     clear_percent:mask&&inside?100*clear/inside:null,
     vegetation_percent:mask&&clear?100*vegetation/clear:null,scope};
   return {...result,quality:evidenceQuality(result)};
+}
+
+/** Actual saved acquisitions only; duplicate acquisition times never create artificial trend points.
+ * Caller must provide records for the same geometry, crop and use. */
+export function rasterSeries(rasters,index,scope="surface",limit=12){
+  if(!Number.isInteger(limit)||limit<1||limit>100)throw invalid();
+  const recent=[...rasters].sort((a,b)=>Date.parse(b.scene.datetime)-Date.parse(a.scene.datetime));
+  const points=new Map();
+  for(const d of recent){
+    const time=Date.parse(d.scene.datetime);
+    if(points.size>=limit&&!points.has(time))break;
+    const stats=rasterIndex(d,index,scope);
+    const point={date:d.scene.datetime,scene_id:d.scene.id,source:d.source,provider:d.provider??"earth",
+      value:stats.mean,quality:stats.quality,count:stats.count,valid_percent:stats.valid_percent};
+    const old=points.get(time);
+    if(!old||point.quality==="adequate"&&old.quality!=="adequate"||
+      point.quality===old.quality&&point.valid_percent>old.valid_percent)points.set(time,point);
+  }
+  return [...points.values()].reverse();
+}
+export function rasterDisplayRange(index){
+  if(!RASTER_INDEX_KEYS.includes(index))throw invalid();
+  // Fixed visual scale, never a crop threshold or a clamp on numerical output.
+  if(index==="msi")return [0,3];
+  if(index==="cire")return [-1,5];
+  return [-1,1];
 }

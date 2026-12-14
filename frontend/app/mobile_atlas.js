@@ -11,7 +11,8 @@ const newest = (records) => [...records].sort((a, b) => b.saved.localeCompare(a.
 // Choose one acquired scene, never silently combine dates or different sources.
 export function atlasIndexEvidence(records) {
   const candidates = records.filter(r => ["index", "raster"].includes(r.data?.kind));
-  const latest = newest(candidates);
+  const latest = [...candidates].sort((a,b)=>Date.parse(b.data.scene.datetime)-Date.parse(a.data.scene.datetime)||
+    Number(b.data.kind==="raster")-Number(a.data.kind==="raster")||b.saved.localeCompare(a.saved))[0];
   const result = { values: {}, records: {}, date: null, source: null, masked: null, quality: null };
   if (!latest) return result;
   const data = latest.data;

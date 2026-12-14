@@ -3,7 +3,7 @@ import { bindCropSuggestions } from "./crop_suggestions.js";
 import { workspaceHelp } from "./workspace_help.js";
 import { renderAtlasSoilHistory } from "./soil_atlas_history.js";
 import { SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
-import { downloadRaster,rasterIndex,evidenceQuality } from "./land_raster.js";
+import { downloadRaster,rasterIndex,evidenceQuality,RASTER_INDEX_KEYS,rasterSeries,rasterDisplayRange } from "./land_raster.js";
 import { parseAssayInput } from "./formatting.js";
 import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY } from "./land_core.js";
 import { centerBounds,mapPoint,cornerBounds,fetchWorld,searchEopf,fetchIndex,fieldRecord,reportRecord,validateData,cropWorldMap } from "./land_layers.js";
@@ -16,6 +16,7 @@ export function mountLandAssessment({ i18n, shell }) {
   const meta=["landName","landCrop","landUse","landNotes"];
   const selection=["landStart","landEnd","landYear","landLayer","landProperty","landDepth","landStatistic"];
   let revision=0, record=null, map=null, corner=null, eopf=null, sentinel=null, records=[];
+  let reportIndex=null,reportScope="surface";
   let openRequest = 0;
   let gpsRequest = 0;
   let returnToAtlasAfterSave = false;
@@ -32,7 +33,7 @@ export function mountLandAssessment({ i18n, shell }) {
   function line(root,content,tag="p") { const el=document.createElement(tag);el.textContent=content;root.append(el); }
   function image(root,src,alt) { const el=document.createElement("img");el.src=src;el.alt=alt;root.append(el); }
   function fail(error) { const keys=["invalidBounds","invalidDates","invalidLayer","invalidProvider","providerUnavailable","invalidField","gpsFailed","invalidCloud","storageFailed","noScenes","insufficientCoverage"];status(t(keys.includes(error.message)?error.message:"providerUnavailable")); }
-  function resetResults() { revision++;record=null;eopf=null;sentinel=null;render();status(""); }
+  function resetResults() { revision++;record=null;eopf=null;sentinel=null;reportIndex=null;reportScope="surface";render();status(""); }
   function setBox(box) {
     coords.forEach((id,i)=>{q(id).value=String(Number(box[i].toFixed(7)));});
     resetResults();
@@ -72,12 +73,12 @@ export function mountLandAssessment({ i18n, shell }) {
     q("landDownloadRaster").disabled=!rows.length||!sentinel;
     q("landOfflineIndex").disabled=record?.data?.kind!=="raster";
   }
-  function renderRasterSummary(root,d,stats) {
+  function renderRasterSummary(root,d,stats,selected,scope) {
     const nf = new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
     const summary = document.createElement("div");
     summary.className = "atlas-index-summary";
     for (const key of ["ndvi","ndmi","ndwi","ndre"]) {
-      const result = key === q("landIndex").value ? stats : rasterIndex(d,key);
+      const result = key === selected ? stats : rasterIndex(d,key,scope);
       const cell=document.createElement("p");
       cell.dataset.indexSummary=key;
       cell.dataset.validPixels=String(result.count);
@@ -86,6 +87,50 @@ export function mountLandAssessment({ i18n, shell }) {
       summary.append(cell);
     }
     root.append(summary);
+  }
+  function analysisSelect(root,label,items,value,change){
+    const wrapper=document.createElement("label"),caption=document.createElement("span"),select=document.createElement("select");
+    caption.textContent=label;
+    for(const [key,title] of items){const option=document.createElement("option");option.value=key;option.textContent=title;select.append(option);}
+    select.value=value;
+    select.addEventListener("change",()=>{change(select.value);render();});
+    wrapper.append(caption,select);root.append(wrapper);
+  }
+  function drawIndexMap(root,d,stats,index){
+    if(!stats.count)return;
+    const [low,high]=rasterDisplayRange(index);
+    const canvas=document.createElement("canvas");canvas.width=d.grid.width;canvas.height=d.grid.height;
+    const ctx=canvas.getContext("2d"),img=ctx.createImageData(canvas.width,canvas.height);
+    for(let i=0;i<stats.pixels.length;i++){
+      const v=stats.pixels[i];if(!Number.isFinite(v))continue;
+      const ratio=Math.max(0,Math.min(1,(v-low)/(high-low)));
+      img.data[i*4]=Math.round(255*(1-ratio));img.data[i*4+1]=Math.round(255*ratio);img.data[i*4+2]=64;img.data[i*4+3]=255;
+    }
+    ctx.putImageData(img,0,0);image(root,canvas.toDataURL("image/png"),index);
+    line(root,t("rasterLegendScaled")+" "+low+" → "+high);
+  }
+  function renderSeries(root,d,f,index,scope){
+    const history=records.filter(r=>r.data?.kind==="raster"&&r.field.name===f.name&&
+      r.field.crop===f.crop&&r.field.use===f.use&&sameBox(r.field.box,f.box)).map(r=>r.data);
+    const points=rasterSeries([d,...history],index,scope);
+    if(points.length<2)return;
+    line(root,t("historyActual"),"h4");
+    const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
+    for(const p of points)line(root,p.date.slice(0,10)+" | "+(p.value===null?"—":nf.format(p.value))+" | "+nf.format(p.valid_percent)+"% | "+t("quality_"+p.quality));
+  }
+  function renderRasterResult(root,d,f){
+    const index=reportIndex||q("landIndex").value,scope=reportScope;
+    const stats=rasterIndex(d,index,scope);
+    analysisSelect(root,t("index"),RASTER_INDEX_KEYS.map(key=>[key,key.toUpperCase()]),index,value=>{reportIndex=value;});
+    analysisSelect(root,t("surfaceScope"),["surface","land","vegetation"].map(key=>[key,t("scope_"+key)]),scope,value=>{reportScope=value;});
+    renderRasterSummary(root,d,stats,index,scope);
+    const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
+    for(const k of ["mean","min","max","count","valid_percent","field_count","clear_percent","vegetation_percent"])
+      line(root,t("stat_"+k)+": "+(stats[k]===null?"—":nf.format(stats[k])));
+    drawIndexMap(root,d,stats,index);
+    line(root,t("rasterWarning"));
+    if(f.use==="greenhouse")line(root,t("greenhouseWarning"));
+    renderSeries(root,d,f,index,scope);
   }
   function render() {
     const root=q("landOutput");root.replaceChildren();q("landExport").disabled=landPage==="report"?!record:!record&&!records.length;
@@ -114,14 +159,7 @@ export function mountLandAssessment({ i18n, shell }) {
     } else if(d.kind==="raster"){
       line(root,"Sentinel-2 | "+d.scene.datetime+" | "+d.resolution_m+" m");
       line(root,d.provider==="planetary"?"Microsoft Planetary Computer":"Earth Search");
-      const stats=rasterIndex(d,q("landIndex").value);
-      renderRasterSummary(root,d,stats);
-      line(root,q("landIndex").value.toUpperCase());
-      for(const k of ["mean","min","max","count","valid_percent"])line(root,k+": "+(stats[k]===null?"—":stats[k].toFixed(4)));
-      if(stats.count){const canvas=document.createElement("canvas");canvas.width=d.grid.width;canvas.height=d.grid.height;const ctx=canvas.getContext("2d");const img=ctx.createImageData(canvas.width,canvas.height);
-        for(let i=0;i<stats.pixels.length;i++){const v=stats.pixels[i];if(!Number.isFinite(v))continue;img.data[i*4]=Math.round(255*(1-v)/2);img.data[i*4+1]=Math.round(255*(1+v)/2);img.data[i*4+2]=64;img.data[i*4+3]=255;}
-        ctx.putImageData(img,0,0);image(root,canvas.toDataURL("image/png"),q("landIndex").value);line(root,t("rasterLegend"));}
-      line(root,t("rasterWarning"));
+      renderRasterResult(root,d,f);
     } else if(d.kind==="index"){
       line(root,d.index.toUpperCase()+" | "+d.scene.datetime);
       for(const [k,v] of Object.entries(d.values))line(root,k+": "+v.toFixed(4));
@@ -189,7 +227,7 @@ export function mountLandAssessment({ i18n, shell }) {
   }
   function restore(r, index) {
     explicitAtlasSelection = r.id;
-    revision++;record=r;clearMap();eopf=null;sentinel=null;
+    revision++;record=r;clearMap();eopf=null;sentinel=null;reportIndex=null;reportScope="surface";
     const f=r.field;[f.name,f.crop,f.use,f.notes].forEach((v,i)=>{q(meta[i]).value=v;});
     refreshCropBank();
     coords.forEach((id,i)=>{q(id).value=f.box[i];});
@@ -407,7 +445,7 @@ export function mountLandAssessment({ i18n, shell }) {
     const control=q(id);
     advanced.append(control.closest("label")||control);
   }
-  q("landIndex").addEventListener("change",()=>{if(record?.data?.kind==="raster")render();});
+  q("landIndex").addEventListener("change",()=>{reportIndex=null;if(record?.data?.kind==="raster")render();});
   async function analyzeFromFreeProviders(box,start,end) {
     // Each provider is explicitly identified; a separate confirmation is required
     // before sharing the same field coordinates with the fallback provider.
