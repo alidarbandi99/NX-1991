@@ -125,7 +125,23 @@ def test_anonymous_well_example_is_reference_not_personal_water(api_client):
     response = api_client.get("/water-profiles/agrinest_test_well.yml")
     assert response.status_code == 200
     sample = response.json()
-    assert sample["mg_per_l"] == {"Ca":56,"Mg":16.8,"Na":104,"Cl":128,"CO3":0,"HCO3":220,"SO4":72,"NO3":12.4,"P":0.011,"K":3.8,"Fe":0.09,"Zn":0.073,"Mn":0.019,"Cu":0.003,"B":0.32}
+    assert sample["mg_per_l"] == {
+        "Ca": 56,
+        "Mg": 16.8,
+        "Na": 104,
+        "Cl": 128,
+        "CO3": 0,
+        "HCO3": 220,
+        "SO4": 72,
+        "NO3": 12.4,
+        "P": 0.011,
+        "K": 3.8,
+        "Fe": 0.09,
+        "Zn": 0.073,
+        "Mn": 0.019,
+        "Cu": 0.003,
+        "B": 0.32,
+    }
     assert "NH4" not in sample["mg_per_l"]
     assert "ro_mg_per_l" not in sample
     assert sample["osmosis_percent"] == 0
