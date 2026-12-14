@@ -23,7 +23,7 @@ const flowWords = {
   zh:["最终灌溉流量（升/小时）","填写每小时进入灌溉管网的水量，而非储罐容量。未知时留空。"],
 };
 const cropKeys = ["cultivation","substrates","crop","stage"];
-const compactKeys = new Set(["waterBank","soilLink","tissueLink",...cropKeys,"formula","fertilizer","volume","acid","prepAcid","temperature","method","output","prepPlan"]);
+const compactKeys = new Set(["waterBank","ro","soilLink","tissueLink",...cropKeys,"formula","fertilizer","volume","acid","prepAcid","temperature","method","output","prepPlan"]);
 const bankKeys = new Set(["waterBank","formula","fertilizer","crop","substrates","stage"]);
 const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", newFormula: "common.profileNameSave", newFertilizer: "editor.labelTitle" };
 const q = id => document.getElementById(id);
@@ -569,7 +569,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       feedback.setAttribute("aria-live", "polite");
       body.append(feedback);
       transfer(q("roAnalysisPanel"));
-      water.setRoEditorVisible(true);
+      // Only show the optional measured analysis when the existing switch is enabled.
+      water.setRoEditorVisible(false);
       cleanup.push(() => water.setRoEditorVisible(false));
       sync();
       const confirm = () => {
