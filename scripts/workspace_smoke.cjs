@@ -448,11 +448,14 @@ async function assertContentAwareWorkspaceBreakpoints(page) {
   await page.locator("#solverMode:not(.is-hidden)").waitFor();
   await page.locator("#solverTargetsResultsEmpty:not(.is-hidden)").waitFor();
   await assertSolverFrameAlignment(page, "QHD empty solver");
-  await page.locator("#solverOverrides > summary").click();
+  // Fixed amounts are a direct section, not a collapsible details element.
+  await page.locator("section#solverOverrides > h3").waitFor({ state: "visible" });
+  await page.locator("#solverOverrides #solverFixedTable").waitFor({ state: "visible" });
   await page.locator(".solver-advanced-config > summary").click();
   await assertAdvancedSolverLayout(page, 2, "QHD open");
   await assertNoPageOverflow(page, "QHD open solver details");
-  await page.locator("#solverOverrides > summary").click();
+  // Opening advanced settings must not hide the direct fixed-amount form.
+  await page.locator("#solverOverrides #solverFixedTable").waitFor({ state: "visible" });
   await page.locator(".solver-advanced-config > summary").click();
 
   for (const [width, expectedColumns, expectedStacked] of [
