@@ -193,6 +193,28 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     tile(solution,"method","aqua","home-modules",setup?.mode ? mode.selectedOptions[0]?.textContent : t("methods"));
     tile(solution,"tankSettings","aqua","cl-sliders","—");
   }
+  function renderTargetCards() {
+    const target = section("targets");
+    target.heading.append(node("small","nutrition-unit","mg/L"));
+    const edit = node("button","nutrition-edit",t("edit") + " ›");
+    edit.type = "button";
+    edit.dataset.nutritionAction = "targets";
+    target.heading.append(edit);
+    target.grid.classList.add("nutrition-targets");
+    for (const [index,key] of elements.entries()) {
+      const card = node("button","nutrition-target nutrition-target-" + index % 6);
+      card.type = "button";
+      card.dataset.nutritionAction = "targets";
+      card.dataset.targetElement = key;
+      const input = q("solverTargetsTable").querySelector('input[data-target-key="' + key + '"]');
+      const value = input?.getAttribute("aria-invalid") === "true" ? null : (input ? input.value.trim() || null : solver.targets[key]);
+      const numeric = parseAssayInput(value);
+      const display = value == null ? "—" : Number.isFinite(numeric) ? new Intl.NumberFormat(i18n.getLocale(), { maximumSignificantDigits: 4, useGrouping: false }).format(numeric) : value;
+      card.append(node("b","",key === "N_total" ? "N" : key),node("strong","",display));
+      if (value != null) card.title = String(value) + " mg/L";
+      target.grid.append(card);
+    }
+  }
   function refresh() {
     if (!shell.isActive("nutrition") || !panel.hidden) return;
     root.querySelectorAll("[data-nutrition-text]").forEach(el => { el.textContent = t(el.dataset.nutritionText); });
@@ -226,26 +248,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     renderSolution();
     const output = section("output").grid;
     tile(output, "output", "aqua", "home-expand", currentRoute());
-    const target = section("targets");
-    target.heading.append(node("small","nutrition-unit","mg/L"));
-    const edit = node("button","nutrition-edit",t("edit") + " ›");
-    edit.type = "button";
-    edit.dataset.nutritionAction = "targets";
-    target.heading.append(edit);
-    target.grid.classList.add("nutrition-targets");
-    for (const [index,key] of elements.entries()) {
-      const card = node("button","nutrition-target nutrition-target-" + index % 6);
-      card.type = "button";
-      card.dataset.nutritionAction = "targets";
-      card.dataset.targetElement = key;
-      const input = q("solverTargetsTable").querySelector('input[data-target-key="' + key + '"]');
-      const value = input?.getAttribute("aria-invalid") === "true" ? null : (input ? input.value.trim() || null : solver.targets[key]);
-      const numeric = parseAssayInput(value);
-      const display = value == null ? "—" : Number.isFinite(numeric) ? new Intl.NumberFormat(i18n.getLocale(), { maximumSignificantDigits: 4, useGrouping: false }).format(numeric) : value;
-      card.append(node("b","",key === "N_total" ? "N" : key),node("strong","",display));
-      if (value != null) card.title = String(value) + " mg/L";
-      target.grid.append(card);
-    }
+    renderTargetCards();
     // Scientific controls are executed by the existing solver. Specialist
     // inputs are reached via Settings; computed views belong to the report.
     if (activeRow) sectionRoot.querySelector(activeTarget
