@@ -186,7 +186,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || matching + " " + t("matching"));
     tile(formula, "mode", "aqua", "cl-sliders", t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice"));
     tile(formula,"fertilizer","gold","home-flask",solver.allowedFertilizers.length + " / " + solver.fertilizerCount + " " + t("fertilizers"));
-    tile(formula, "fertilizerTools", "green", "cl-sliders", "—");
     tile(formula, "economics", "gold", "home-flask", "—");
     tile(formula, "overrides", "purple", "cl-sliders", "—");
     renderSolution();
@@ -423,10 +422,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       if (breakdown.hidden) body.append(node("p", "hint", t("notConfigured")));
       else for (const element of Array.from(breakdown.children).filter(el => el.tagName !== "SUMMARY")) transfer(element);
     },
-    fertilizerTools() {
-      for (const id of ["solverRecommend", "solverRecommendationStatus", "solverAllowedFromRecipe", "solverAllowedAll", "solverAllowedClear"]) transfer(q(id));
-      addPanelButton(t("apply"), closePanel, true);
-    },
     nutrientLimits() {
       transfer(q("solverNutrientLimitsTable"));
       addPanelButton(t("apply"), closePanel, true);
@@ -554,6 +549,14 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       const add = addPanelButton("+ " + t("newFertilizer"), () => open("newFertilizer"), true);
       add.dataset.bankAdd = "fertilizer";
       transfer(search);
+      // Keep selection commands in their own bank; do not expose a duplicate workspace.
+      const controls = node("details", "nutrition-bank-controls");
+      controls.append(node("summary", "", t("fertilizerTools")));
+      const actions = node("div", "actions");
+      for (const id of ["solverRecommend", "solverAllowedFromRecipe", "solverAllowedAll", "solverAllowedClear"]) transfer(q(id), actions);
+      controls.append(actions);
+      transfer(q("solverRecommendationStatus"), controls);
+      body.append(controls);
       const list = q("solverAllowedFertilizers");
       transfer(list);
       list.addEventListener("fertilizer-selection", closePanel);

@@ -15,7 +15,7 @@ const routes = [
   ["report",".nutrition-report-content, .hint"],
   ["waterBank",".nutrition-formula-list"],["waterSettings","#waterProfileName"],
   ["soilLink","button"],["tissueLink","button"],
-  ["mode",".nutrition-choice"],["fertilizerTools","#solverRecommend"],["waterBreakdown",".table-wrap, .hint"],["output","button"],
+  ["mode",".nutrition-choice"],["waterBreakdown",".table-wrap, .hint"],["output","button"],
   ["economics","#solverEconomics"],["overrides","#solverOverrides"],["advanced","#solverConfigModel"],["prepPlan","button"],
 ];
 async function closeStep(page) {
@@ -92,7 +92,7 @@ async function exerciseMainButtons(page) {
   const controls = new Map(routes);
   assert.deepEqual(actions, [
     "history", "report", "water", "ro", "roAnalysis", "waterBank", "waterSettings", "soilLink", "tissueLink",
-    "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "mode", "fertilizerTools", "economics", "overrides",
+    "cultivation", "substrates", "crop", "stage", "formula", "mode", "fertilizer", "economics", "overrides",
     "volume", "acid", "prepAcid", "temperature", "temperatureEvidence", "method", "tankSettings", "output", "targets",
     "advanced", "nutrientLimits", "waterBreakdown", "inventory", "chemistry", "comparison", "prepPlan", "checks", "calculate",
   ]);
@@ -228,10 +228,14 @@ async function exerciseAutomaticFertilizers(page) {
   const panel=page.locator("#nutritionDetailPanel");
   const order=await overview.locator("[data-nutrition-action]").evaluateAll(nodes=>nodes.map(n=>n.dataset.nutritionAction));
   assert.ok(order.indexOf("formula")<order.indexOf("mode")&&order.indexOf("mode")<order.indexOf("fertilizer"));
+  assert.equal(order.includes("fertilizerTools"),false);
   await openStep(page,"formula");
   await panel.locator('[data-formula-id="AGR001_Yara2026_p53_Base.yml"]').click();
   await panel.waitFor({state:"hidden"});
-  await openStep(page,"fertilizerTools");
+  await openStep(page,"fertilizer");
+  assert.equal(await panel.locator(".nutrition-bank-controls").getAttribute("open"),null);
+  await panel.locator(".nutrition-bank-controls summary").click();
+  for(const id of ["solverRecommend","solverAllowedFromRecipe","solverAllowedAll","solverAllowedClear"]) assert.equal(await panel.locator("#"+id).isVisible(),true,id);
   await panel.locator("#solverAllowedClear").click();
   await closeStep(page);
   await openStep(page,"mode");
@@ -247,7 +251,8 @@ async function exerciseAutomaticFertilizers(page) {
   const selected=await panel.locator('#solverAllowedFertilizers [aria-selected="true"]').evaluateAll(rows=>rows.map(r=>r.dataset.fertilizerName));
   assert.deepEqual([...selected].sort(),[...proposal.recommended_names].sort());
   await closeStep(page);
-  await openStep(page,"fertilizerTools");
+  await openStep(page,"fertilizer");
+  await panel.locator(".nutrition-bank-controls summary").click();
   await panel.locator("#solverAllowedClear").click();
   await closeStep(page);
   // Calculation must request a fresh recommendation even with an empty bank selection.
