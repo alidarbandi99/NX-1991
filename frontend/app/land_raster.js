@@ -239,7 +239,7 @@ function calibratedIndex(index,a,b,av,bv){
   return Number.isFinite(Math.fround(value))?value:NaN;
 }
 export function rasterIndex(d,index,scope="surface"){
-  validateRaster(d);if(!RASTER_INDEX_KEYS.includes(index)||!Object.hasOwn(SURFACE_SCOPES,scope))throw invalid();
+  validateRaster(d);if(!RASTER_INDEX_KEYS.includes(index)||!Object.prototype.hasOwnProperty.call(SURFACE_SCOPES,scope))throw invalid();
   const [ak,bk]=RATIOS[index]||EXTRA_INDEX_BANDS[index],a=d.bands[ak],b=d.bands[bk],n=d.grid.width*d.grid.height;
   const av=unpack(a.raw,n),bv=unpack(b.raw,n),scl=unpack(d.bands.scl.raw,n);
   const mask=d.footprint===undefined?null:unpack(d.footprint,n);
