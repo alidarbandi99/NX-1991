@@ -48,7 +48,10 @@ def farmer_journeys():
                     for offset, tank in enumerate("ABCDEFGHIJKL"[:count])
                 }
                 liters = min((tank["liters"] * tank["factor"] for tank in tanks.values()), default=volume)
-                source_water = {**water, **({"Mn": "<0.01"} if water_name == "lab-21666-treated" and variant == 7 else {})}
+                source_water = {
+                    **water,
+                    **({"Mn": "<0.01"} if water_name == "lab-21666-treated" and variant == 7 else {}),
+                }
                 # The underlying water remains a real laboratory sample. An explicit
                 # hypothetical blend uses a second analysis, not a claimed RO measurement.
                 ro = {key: value for key, value in WATER.items()} if variant in (3, 5, 7) else None

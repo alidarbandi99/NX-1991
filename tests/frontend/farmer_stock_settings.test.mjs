@@ -49,3 +49,14 @@ test("independent and prepared stock limits, inactive tanks and invalid input ar
   assert.equal(farmerBatchLiters({mode:"ab",tanks:{A:{liters:10,factor:100,prepared:{available_liters:11}}}},10),null);
   assert.equal(farmerBatchLiters({mode:"ab",tanks:{A:{liters:10,factor:100,prepared:{available_liters:0}}}},10),null);
 });
+
+test("direct farmer projection excludes inactive stock draft but preserves source settings and temperature",()=>{
+  const source={mode:"direct",tanks:{A:{liters:500,factor:100,prepared:{available_liters:200}}},assignments:{salt:"A"},carrier_temperature:{temperature_c:25},water_acid_advice:{A:{chemical:"HNO3"},direct:{chemical:"H3PO4"}}};
+  const before=JSON.stringify(source);
+  const output=farmerAutomaticStockSettings(source,["acid"]);
+  assert.deepEqual(output.tanks,{});
+  assert.deepEqual(output.assignments,{acid:"separate"});
+  assert.deepEqual(output.carrier_temperature,{temperature_c:25});
+  assert.deepEqual(output.water_acid_advice,{direct:{chemical:"H3PO4"}});
+  assert.equal(JSON.stringify(source),before);
+});

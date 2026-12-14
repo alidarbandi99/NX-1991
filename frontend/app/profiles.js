@@ -226,7 +226,11 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
     }
     const isLoadCurrent = reserveProfileLoad();
     const activeMode = mode;
-    const includeSolverSetup = includeSolverSetupInput.checked;
+    // A documented bank formula is a nutrient target, not a replacement of the
+    // farmer's water analysis, temperature, economics or preparation method.
+    // Saved personal recipes still honour the explicit full-setup choice.
+    const referenceOnly = fromBank && nutrientSolutions.some(profile => profile.filename === filename && !profile.deletable);
+    const includeSolverSetup = !referenceOnly && includeSolverSetupInput.checked;
     const isCurrent = () => isLoadCurrent() && (fromBank
       ? nutrientSolutions.some(profile => profile.filename === filename)
       : select.value === filename);

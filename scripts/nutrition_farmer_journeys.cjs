@@ -115,6 +115,107 @@ function verifyComparison(rows,result) {
   }
   for(const key of Object.keys(targets))assert.ok(rows.some(row=>row[0]===(key==="N_total"?"N":key)),"missing target "+key);
 }
+function verifyRequest(payload,result,scenario,reference) {
+    compareWater(payload.water_profile.mg_per_l,scenario.water,"input water");
+    assert.equal(payload.water_profile.osmosis_percent,scenario.ro_percent);
+    if(scenario.ro)compareWater(payload.water_profile.ro_mg_per_l,scenario.ro,"test-only RO pairing");
+    else assert.equal(payload.water_profile.ro_mg_per_l??null,null);
+    near(payload.liters,scenario.liters,"recipe volume");
+    for(const [key,value] of Object.entries(reference.targets_mg_per_l))near(payload.targets[key],value,"documented target "+key);
+    assert.equal(payload.stock_settings.mode,scenario.mode);
+    assert.equal(payload.stock_settings.final_flow_l_per_h??null,null);
+    assert.equal(payload.stock_settings.carrier_temperature.temperature_c,scenario.temperature);
+    assert.equal(Object.keys(payload.stock_settings.tanks).length,scenario.count);
+    for(const [id,tank] of Object.entries(scenario.tanks)) {
+      near(payload.stock_settings.tanks[id].liters,tank.liters,"configured "+id);
+      near(payload.stock_settings.tanks[id].factor,tank.factor,"factor "+id);
+      assert.equal(payload.stock_settings.tanks[id].injection_flow_l_per_h??null,null);
+    }
+    if(scenario.fixed) {
+      near(payload.fixed_grams["KNO₃"],20,"fixed dose request");
+      const fixed=result.fertilizers.find(item=>item.name==="KNO₃");
+      assert.ok(fixed,"fixed material missing");
+      near(fixed.grams,20,"fixed dose result");
+    }
+    if(scenario.economics) {
+      near(payload.fertilizer_prices_per_kg["KNO₃"],3.5,"price");
+      near(payload.fertilizer_stock_kg["KNO₃"],scenario.variant===7?2:500,"inventory");
+    }
+    if(scenario.irrigation_acid) {
+      assert.equal(payload.stock_settings.irrigation_acid.chemical,"HNO3");
+      near(payload.stock_settings.irrigation_acid.target_ph,5.8,"acid target");
+      near(payload.stock_settings.carrier_temperature.chemistry_evidence.measured_ph,scenario.ph,"measured pH");
+    }
+    if(scenario.preparation_acid) {
+      const acid=payload.stock_settings.water_acid_advice[scenario.count?"A":"direct"];
+      assert.deepEqual(acid,{chemical:"H3PO4",water_liters:Math.min(scenario.volume/2,100),alkalinity_meq_l:2.4,residual_meq_l:0.5,concentration_wt_percent:85,density_g_ml:1.68});
+    }
+    if(scenario.economics) {
+      const expectedCost=result.fertilizers.reduce((sum,item)=>sum+item.grams/1000*payload.fertilizer_prices_per_kg[item.name],0);
+      near(result.nutrient_diagnostics.economics.total_cost,expectedCost,"independent price reconstruction");
+    }
+}
+function verifyCalculation(payload,result,scenario) {
+    verifyPlan(result,payload,scenario);
+    const plan=result.delivery_plan;
+    if(scenario.preparation_acid&&plan) {
+      const scope=scenario.count?"A":"direct";
+      const treatment=plan.delivery.manual_ph?.[scope]?.water_treatment;
+      if(scope==="direct"||plan.tanks.some(tank=>tank.id===scope)) {
+        assert.ok(treatment,"preparation acid estimate missing");
+        if(treatment.status==="estimated") {
+          const declared=payload.stock_settings.water_acid_advice[scope];
+          const expected=(declared.alkalinity_meq_l-declared.residual_meq_l)*declared.water_liters/1000*97.994/.85/1.68;
+          near(treatment.estimated_product_ml,expected,"independent preparation acid estimate");
+        } else assert.ok(treatment.reason,"unavailable acid reason");
+      }
+    }
+    if(scenario.irrigation_acid&&plan?.complete) {
+      const advice=plan.delivery.irrigation_acid;
+      assert.ok(advice,"irrigation acid review missing");
+      if(advice.status!=="estimated")assert.ok(advice.reason||advice.status,"acid status");
+      assert.notEqual(advice.hardware_command,true);
+    }
+}
+async function verifyFarmerReport({panel,page,scenario,folder,result,stages}) {
+    await panel.locator(".nutrition-report-more summary").waitFor();
+    assert.equal(await panel.getAttribute("data-navigation-key"),"report");
+    stages.push("report");
+    const reportRoot=panel.locator(".nutrition-printable");
+    const rows=await reportRoot.locator("[data-farmer-nutrient-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
+    verifyComparison(rows,result);
+    const doseRows=await reportRoot.locator("table:not([data-farmer-nutrient-comparison]) tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
+    assert.equal(doseRows.length,result.fertilizers.length,"report dose rows");
+    const massUnits={kg:1000,g:1,mg:.001,"µg":.000001,mL:1,L:1000};
+    for(const item of result.fertilizers) {
+      const row=doseRows.find(values=>values[0].includes(item.name));
+      assert.ok(row,"report omitted "+item.name);
+      assert.ok(Object.hasOwn(massUnits,row[3]),"unknown report dose unit "+row[3]);
+      near(Number(row[2])*massUnits[row[3]],item.grams,"report dose "+item.name);
+    }
+    const report=await reportRoot.innerText();
+    assert.ok(report.length>100);
+    assert.doesNotMatch(report,/delivered_target_outside_bounds|delivered_targets_unverified|nutrient_targets_unverified/);
+    const ready=result.nutrient_diagnostics.feasibility.application_status==="verified_targets"&&result.delivery_checks.can_apply===true&&Boolean(result.delivery_plan?.complete&&result.delivery_plan.exportable);
+    if(!ready)assert.ok(await reportRoot.locator(".nutrition-report-notice").count(),"blocked recipe notice missing");
+    const download=page.waitForEvent("download");
+    await panel.locator('[data-nutrition-report="text"]').click();
+    const text=fs.readFileSync(await (await download).path(),"utf8");
+    for(const row of [...rows,...doseRows])assert.ok(text.includes(row.join(" | ")),"export differs from rendered row "+row[0]);
+    if(folder)fs.writeFileSync(path.join(folder,scenario.id+".txt"),text);
+    if(scenario.variant===7) {
+      await panel.locator(".nutrition-report-more summary").click();
+      const pdfEvent=page.waitForEvent("download");
+      await panel.locator('[data-nutrition-report="pdf"]').click();
+      const pdf=await pdfEvent;
+      assert.equal(fs.readFileSync(await pdf.path()).subarray(0,5).toString(),"%PDF-");
+      if(folder)await pdf.saveAs(path.join(folder,scenario.id+".pdf"));
+    }
+    await panel.locator('[data-report-detail="comparison"]').click();
+    const secondary=await panel.locator("[data-farmer-nutrient-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
+    assert.deepEqual(secondary,rows,"comparison panel matches report");
+    return {report,rows,ready};
+}
 async function journey(browser,scenario,folder) {
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,acceptDownloads:true});
   const page=await context.newPage();
@@ -293,100 +394,11 @@ async function journey(browser,scenario,folder) {
     payload=solved.request().postDataJSON();
     assert.equal(solved.status(),200,await solved.text());
     result=await solved.json();
-    compareWater(payload.water_profile.mg_per_l,scenario.water,"input water");
-    assert.equal(payload.water_profile.osmosis_percent,scenario.ro_percent);
-    if(scenario.ro)compareWater(payload.water_profile.ro_mg_per_l,scenario.ro,"test-only RO pairing");
-    else assert.equal(payload.water_profile.ro_mg_per_l??null,null);
-    near(payload.liters,scenario.liters,"recipe volume");
-    for(const [key,value] of Object.entries(reference.targets_mg_per_l))near(payload.targets[key],value,"documented target "+key);
-    assert.equal(payload.stock_settings.mode,scenario.mode);
-    assert.equal(payload.stock_settings.final_flow_l_per_h??null,null);
-    assert.equal(payload.stock_settings.carrier_temperature.temperature_c,scenario.temperature);
-    assert.equal(Object.keys(payload.stock_settings.tanks).length,scenario.count);
-    for(const [id,tank] of Object.entries(scenario.tanks)) {
-      near(payload.stock_settings.tanks[id].liters,tank.liters,"configured "+id);
-      near(payload.stock_settings.tanks[id].factor,tank.factor,"factor "+id);
-      assert.equal(payload.stock_settings.tanks[id].injection_flow_l_per_h??null,null);
-    }
-    if(scenario.fixed) {
-      near(payload.fixed_grams["KNO₃"],20,"fixed dose request");
-      const fixed=result.fertilizers.find(item=>item.name==="KNO₃");
-      assert.ok(fixed,"fixed material missing");
-      near(fixed.grams,20,"fixed dose result");
-    }
-    if(scenario.economics) {
-      near(payload.fertilizer_prices_per_kg["KNO₃"],3.5,"price");
-      near(payload.fertilizer_stock_kg["KNO₃"],scenario.variant===7?2:500,"inventory");
-    }
-    if(scenario.irrigation_acid) {
-      assert.equal(payload.stock_settings.irrigation_acid.chemical,"HNO3");
-      near(payload.stock_settings.irrigation_acid.target_ph,5.8,"acid target");
-      near(payload.stock_settings.carrier_temperature.chemistry_evidence.measured_ph,scenario.ph,"measured pH");
-    }
-    if(scenario.preparation_acid) {
-      const acid=payload.stock_settings.water_acid_advice[scenario.count?"A":"direct"];
-      assert.deepEqual(acid,{chemical:"H3PO4",water_liters:Math.min(scenario.volume/2,100),alkalinity_meq_l:2.4,residual_meq_l:0.5,concentration_wt_percent:85,density_g_ml:1.68});
-    }
-    if(scenario.economics) {
-      const expectedCost=result.fertilizers.reduce((sum,item)=>sum+item.grams/1000*payload.fertilizer_prices_per_kg[item.name],0);
-      near(result.nutrient_diagnostics.economics.total_cost,expectedCost,"independent price reconstruction");
-    }
-    verifyPlan(result,payload,scenario);
-    const plan=result.delivery_plan;
-    if(scenario.preparation_acid&&plan) {
-      const scope=scenario.count?"A":"direct";
-      const treatment=plan.delivery.manual_ph?.[scope]?.water_treatment;
-      if(scope==="direct"||plan.tanks.some(tank=>tank.id===scope)) {
-        assert.ok(treatment,"preparation acid estimate missing");
-        if(treatment.status==="estimated") {
-          const declared=payload.stock_settings.water_acid_advice[scope];
-          const expected=(declared.alkalinity_meq_l-declared.residual_meq_l)*declared.water_liters/1000*97.994/.85/1.68;
-          near(treatment.estimated_product_ml,expected,"independent preparation acid estimate");
-        } else assert.ok(treatment.reason,"unavailable acid reason");
-      }
-    }
-    if(scenario.irrigation_acid&&plan?.complete) {
-      const advice=plan.delivery.irrigation_acid;
-      assert.ok(advice,"irrigation acid review missing");
-      if(advice.status!=="estimated")assert.ok(advice.reason||advice.status,"acid status");
-      assert.notEqual(advice.hardware_command,true);
-    }
-    await panel.locator(".nutrition-report-more summary").waitFor();
-    assert.equal(await panel.getAttribute("data-navigation-key"),"report");
-    stages.push("report");
-    const reportRoot=panel.locator(".nutrition-printable");
-    const rows=await reportRoot.locator("[data-farmer-nutrient-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
-    verifyComparison(rows,result);
-    const doseRows=await reportRoot.locator("table:not([data-farmer-nutrient-comparison]) tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
-    assert.equal(doseRows.length,result.fertilizers.length,"report dose rows");
-    const massUnits={kg:1000,g:1,mg:.001,"µg":.000001,mL:1,L:1000};
-    for(const item of result.fertilizers) {
-      const row=doseRows.find(values=>values[0].includes(item.name));
-      assert.ok(row,"report omitted "+item.name);
-      assert.ok(Object.hasOwn(massUnits,row[3]),"unknown report dose unit "+row[3]);
-      near(Number(row[2])*massUnits[row[3]],item.grams,"report dose "+item.name);
-    }
-    report=await reportRoot.innerText();
-    assert.ok(report.length>100);
-    assert.doesNotMatch(report,/delivered_target_outside_bounds|delivered_targets_unverified|nutrient_targets_unverified/);
-    const ready=result.nutrient_diagnostics.feasibility.application_status==="verified_targets"&&result.delivery_checks.can_apply===true&&Boolean(result.delivery_plan?.complete&&result.delivery_plan.exportable);
-    if(!ready)assert.ok(await reportRoot.locator(".nutrition-report-notice").count(),"blocked recipe notice missing");
-    const download=page.waitForEvent("download");
-    await panel.locator('[data-nutrition-report="text"]').click();
-    const text=fs.readFileSync(await (await download).path(),"utf8");
-    for(const row of [...rows,...doseRows])assert.ok(text.includes(row.join(" | ")),"export differs from rendered row "+row[0]);
-    if(folder)fs.writeFileSync(path.join(folder,scenario.id+".txt"),text);
-    if(scenario.variant===7) {
-      await panel.locator(".nutrition-report-more summary").click();
-      const pdfEvent=page.waitForEvent("download");
-      await panel.locator('[data-nutrition-report="pdf"]').click();
-      const pdf=await pdfEvent;
-      assert.equal(fs.readFileSync(await pdf.path()).subarray(0,5).toString(),"%PDF-");
-      if(folder)await pdf.saveAs(path.join(folder,scenario.id+".pdf"));
-    }
-    await panel.locator('[data-report-detail="comparison"]').click();
-    const secondary=await panel.locator("[data-farmer-nutrient-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
-    assert.deepEqual(secondary,rows,"comparison panel matches report");
+    verifyRequest(payload,result,scenario,reference);
+    verifyCalculation(payload,result,scenario);
+    const checkedReport=await verifyFarmerReport({panel,page,scenario,folder,result,stages});
+    report=checkedReport.report;
+    const {rows,ready}=checkedReport;
     await close();
     await open("history");
     const history=await fetchJson(page,"/solver-history");

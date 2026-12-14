@@ -380,6 +380,8 @@ async function applyNutrientSolutionProfile(
   { includeSetup = true, isCurrent = () => true } = {},
 ) {
   const appliedSolution = selectProfileFields(solution, includeSetup);
+  // Target-only selections carry nutrient bounds, not a saved preparation setup.
+  const restoreSetup = includeSetup && nutrientSolutionHasSetup(appliedSolution);
   const allowed = hasOwn(appliedSolution, "fertilizers_allowed")
     ? appliedSolution.fertilizers_allowed || []
     : null;
@@ -406,7 +408,7 @@ async function applyNutrientSolutionProfile(
       invalidateSolver: false,
     });
   }
-  solver.applyNutrientSolution(nutrientSolutionHasSetup(appliedSolution)
+  solver.applyNutrientSolution(restoreSetup
     ? { nutrient_bounds_mg_per_l: {}, inventory_uncertainty: null, fertilizer_prices_per_kg: null, fertilizer_stock_kg: null, solution_chemistry: null, ...appliedSolution }
     : appliedSolution);
   if (allowed) solver.setAllowedFertilizers(allowed, "replace");
@@ -416,7 +418,7 @@ async function applyNutrientSolutionProfile(
   }
   if (hasOwn(appliedSolution, "urea_as_nh4")) solver.setUreaAsNh4(appliedSolution.urea_as_nh4);
   restoreProfileWater(appliedSolution, hasWaterSnapshot, profile, filename);
-  if (nutrientSolutionHasSetup(appliedSolution)) {
+  if (restoreSetup) {
     stocks.load(appliedSolution.stock_solution || null);
     calculator.scheduleRecalculate();
   }

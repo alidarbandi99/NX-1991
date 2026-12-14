@@ -13,6 +13,15 @@ export function farmerAutomaticStockSettings(settings, adjusters = []) {
     delete copy.injection_flow_l_per_h;
     return [id, copy];
   }));
+  if (settings.mode === "direct") {
+    // The editor retains the stock draft for switching back to A/B; a direct
+    // farmer calculation does not use or approve any stock tank inventory.
+    result.tanks = {};
+    result.assignments = Object.fromEntries(Object.entries(assignments).filter(([,id])=>id==="separate"));
+    if (settings.water_acid_advice) result.water_acid_advice = Object.fromEntries(
+      Object.entries(settings.water_acid_advice).filter(([id])=>id==="direct"),
+    );
+  }
   if (settings.irrigation_acid) {
     const advice = { ...settings.irrigation_acid };
     const temperature = settings.carrier_temperature?.temperature_c;
