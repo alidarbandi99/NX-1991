@@ -33,6 +33,7 @@ class LiquidVolumeUnit:
 
 VOLUME_UNITS = (
     VolumeUnit("liter", "Liter", "L", 1.0),
+    VolumeUnit("milliliter", "Milliliter", "mL", 0.001),
     VolumeUnit("us_gallon", "US gallon", "US gal", 3.785411784),
     VolumeUnit("imperial_gallon", "Imperial gallon", "Imp gal", 4.54609),
     VolumeUnit("cubic_meter", "Cubic meter", "m³", 1000.0),
@@ -42,6 +43,7 @@ VOLUME_UNIT_KEYS = frozenset(VOLUME_UNITS_BY_KEY)
 
 MASS_UNITS = (
     MassUnit("gram", "Gram", "g", 1.0),
+    MassUnit("milligram", "Milligram", "mg", 0.001),
     MassUnit("kilogram", "Kilogram", "kg", 1000.0),
     MassUnit("ounce", "Ounce", "oz", 28.349523125),
     MassUnit("pound", "Pound", "lb", 453.59237),
