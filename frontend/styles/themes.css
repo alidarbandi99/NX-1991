@@ -1027,3 +1027,9 @@
   --app-button-hover: #b86d00;
   --app-button-text: #030200;
 }
+
+/* Shared opaque surface for every theme. Resolve at the themed body rather
+   than inheriting the root theme's already-resolved color. */
+:root, .app-body[data-theme] {
+  --app-surface: var(--app-panel, #fff);
+}
