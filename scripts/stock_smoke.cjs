@@ -33,10 +33,11 @@ async function assertStockWorkflow(page, assertNoPageOverflow) {
   assert.equal(await page.locator("#stockSensorMonitor").evaluate(node => node.open), true);
   await page.locator("#stockSensorMonitor summary").click();
   await page.locator('#industrialOverview .section-head [data-open="tanks"]').click();
-  assert.equal(await page.locator("#stockDetails").evaluate(node => node.open), true);
+  await page.locator("section#stockDetails").waitFor({ state: "visible" });
+  await page.locator("#stockIndependent").waitFor({ state: "visible" });
   await page.locator("#stockDeliveryMode").selectOption("multi");
   await page.locator("#stockTankCount").selectOption("12");
-  assert.equal(await page.locator("#stockDetails").evaluate((details) => details.open), true);
+  await page.locator("#stockDetails #stockTankSettings").waitFor({ state: "visible" });
   assert.equal(await page.locator("#stockTankCount").inputValue(), "12");
   assert.deepEqual(await page.locator("#stockTankCount option").evaluateAll((options) =>
     options.map((option) => Number(option.value))), Array.from({ length: 11 }, (_, i) => i + 2));
@@ -108,10 +109,13 @@ async function assertStockWorkflow(page, assertNoPageOverflow) {
     await page.locator("#stockTankSettings").waitFor();
     assert.deepEqual(await tankSnapshot(),beforeNavigation,"Navigation rewrote industrial tank settings");
     await page.locator("#openClimate").click();
-    await page.locator("#climateDialog[open]").waitFor();
+    await page.locator("#climateDetailPanel:visible").waitFor();
+    await page.waitForFunction(() => globalThis.history.state?.agrinestWorkspace?.view === "climate" && globalThis.history.state?.agrinestWorkspace?.detail === "readings");
     await page.keyboard.press("Escape");
-    await page.waitForFunction(()=>!globalThis.history.state?.agrinestWorkspace?.dialog);
-    assert.deepEqual(await tankSnapshot(),beforeNavigation,"Closing a science modal changed industrial state");
+    await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
+    await page.locator("[data-shell-view='stocks'][aria-current='page']").waitFor();
+    await page.locator("#stockTankSettings").waitFor({ state: "visible" });
+    assert.deepEqual(await tankSnapshot(),beforeNavigation,"Returning from the climate workspace changed industrial state");
     assert.deepEqual(navigationRequests,[],"Navigation attempted an equipment request");
     console.log("NAVIGATION_INDUSTRIAL_STATE_AND_NO_EQUIPMENT_REQUEST_PASS");
   } finally { await page.unroute(equipmentRoute,guard); }
@@ -372,7 +376,9 @@ async function assertStockWorkflow(page, assertNoPageOverflow) {
   assert.ok(Math.abs(Number(await page.locator("#stockVolume").inputValue()) - 0.2642) < 0.0001);
   assert.match(await page.locator("#stockTankCards").innerText(), /0.2642/);
   await page.locator("#configVolumeUnit").selectOption("liter");
-  await page.locator("#stockDetails > summary").click();
+  // The preparation section is now directly displayed rather than collapsible.
+  await page.locator("section#stockDetails").waitFor({ state: "visible" });
+  await page.locator("#stockIndependent").waitFor({ state: "visible" });
   await assertStockCopyAndControls(page);
   await page.locator("#stockIndependent").check();
   await page.locator('input[data-tank="C"][data-field="factor"]').fill("200");
