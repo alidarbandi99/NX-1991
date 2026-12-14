@@ -25,7 +25,7 @@ from .data_io import (
 )
 from .material_quality import validate_assay_mass
 from .nutrient_diagnostics import water_data_state
-from .paths import resolve_water_profile_path
+from .paths import resolve_water_profile_name, resolve_water_profile_path
 from .sluijsmann import compute_sluijsmann
 from .validation import non_negative_float, percentage_float, positive_float, unique_strings
 from .water_evidence import WaterValue, evidence_status, quantified_water, validate_water_values
@@ -773,23 +773,41 @@ def saved_recipe_water(recipe: dict) -> dict | None:
     return attachment.get("source_water")
 
 
+def resolve_recipe_water(
+    recipe: dict,
+    water_profile_data: dict | None = None,
+    water_profile_path: Path | None = None,
+    *,
+    allow_recipe_path: bool = False,
+) -> tuple[dict, bool]:
+    """Resolve the same water precedence for calculation and optimization.
+
+    Only the trusted local recipe runner accepts a file path in a recipe.
+    Solver/API named profiles retain the contained resource lookup.
+    The second return value indicates a frozen saved analysis.
+    """
+    if water_profile_data is not None:
+        return water_profile_data, False
+    if water_profile_path is not None:
+        return load_water_profile_data(water_profile_path), False
+    frozen = saved_recipe_water(recipe)
+    if frozen is not None:
+        return frozen, True
+    value = recipe.get("water_profile")
+    if isinstance(value, dict):
+        return value, False
+    name = str(value or "default")
+    resolver = resolve_water_profile_path if allow_recipe_path else resolve_water_profile_name
+    return load_water_profile_data(resolver(name)), False
+
+
 def run_recipe(recipe_path: Path, water_profile_path: Path | None = None) -> dict:
     recipe = load_recipe(recipe_path)
     ferts = load_fertilizers()
     mm = load_molar_masses()
 
-    water_profile_value = recipe.get("water_profile")
-    frozen = saved_recipe_water(recipe) if water_profile_path is None else None
-    if water_profile_path is not None:
-        water_profile = load_water_profile_data(water_profile_path)
-    elif frozen is not None:
-        water_profile = frozen
-    elif isinstance(water_profile_value, dict):
-        water_profile = water_profile_value
-    else:
-        wp_name = str(water_profile_value or "default")
-        water_profile = load_water_profile_data(resolve_water_profile_path(wp_name))
-    override = None if frozen is not None else recipe.get("osmosis_percent")
+    water_profile, frozen = resolve_recipe_water(recipe, water_profile_path=water_profile_path, allow_recipe_path=True)
+    override = None if frozen else recipe.get("osmosis_percent")
     osmosis_percent = float(water_profile.get("osmosis_percent", 0.0) if override is None else override)
     water = water_profile.get("mg_per_l") or {}
 

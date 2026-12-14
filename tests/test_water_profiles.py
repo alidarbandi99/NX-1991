@@ -5,6 +5,7 @@ from horticalc.core import (
     compute_solution,
     normalize_water_profile,
     oxide_to_element_mg_l,
+    resolve_recipe_water,
 )
 from horticalc.data_io import Fertilizer, load_molar_masses
 from horticalc.solver import solve_recipe_data
@@ -146,3 +147,33 @@ def test_anonymous_well_example_is_reference_not_personal_water(api_client):
     assert "ro_mg_per_l" not in sample
     assert sample["osmosis_percent"] == 0
     assert "TEST ONLY" in sample["source"]
+
+
+def test_recipe_water_resolution_preserves_frozen_and_explicit_precedence(tmp_path):
+    profile_path = tmp_path / "source.yml"
+    profile_path.write_text("mg_per_l:\n  Ca: 42\nosmosis_percent: 25\n", encoding="utf-8")
+    embedded = {"mg_per_l": {"Ca": 8}, "osmosis_percent": 30}
+    frozen = {"mg_per_l": {"Ca": 19}, "osmosis_percent": 70}
+    recipe = {"water_profile": embedded, "stock_solution": {"source_water": frozen}}
+    assert resolve_recipe_water(recipe) == (frozen, True)
+    assert resolve_recipe_water(recipe, {}) == ({}, False)
+    explicit, is_frozen = resolve_recipe_water(recipe, water_profile_path=profile_path)
+    assert explicit["mg_per_l"] == {"Ca": 42}
+    assert explicit["osmosis_percent"] == 25
+    assert not is_frozen
+    assert resolve_recipe_water({"water_profile": embedded}) == (embedded, False)
+    assert resolve_recipe_water({"water_mg_l": {"Ca": 0}, "osmosis_percent": 0}) == (
+        {"mg_per_l": {"Ca": 0}, "ro_mg_per_l": None, "osmosis_percent": 0},
+        True,
+    )
+
+
+def test_recipe_water_resolution_keeps_solver_named_resource_boundary(tmp_path):
+    profile_path = tmp_path / "external.yml"
+    profile_path.write_text("mg_per_l:\n  Ca: 12\n", encoding="utf-8")
+    recipe = {"water_profile": str(profile_path)}
+    with pytest.raises(ValueError, match="Resource path must stay inside"):
+        resolve_recipe_water(recipe)
+    profile, frozen = resolve_recipe_water(recipe, allow_recipe_path=True)
+    assert profile["mg_per_l"] == {"Ca": 12}
+    assert not frozen

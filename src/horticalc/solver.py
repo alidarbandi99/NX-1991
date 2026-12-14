@@ -20,18 +20,16 @@ from .core import (
     _form_to_element,
     _oxide_to_element,
     compute_solution,
-    saved_recipe_water,
+    resolve_recipe_water,
 )
 from .data_io import (
     Fertilizer,
     load_fertilizers,
     load_molar_masses,
     load_recipe,
-    load_water_profile_data,
 )
 from .material_quality import audit_materials, validate_assay_mass
 from .nutrient_diagnostics import assess_target_feasibility, build_nutrient_diagnostics, normalize_nutrient_bounds
-from .paths import resolve_water_profile_name
 from .priority_solver import InfeasiblePriorityProblem, solve_hierarchical_priorities
 from .solver_config import (
     DEFAULT_TARGET_PRIORITY,
@@ -615,26 +613,6 @@ def _build_solution_payload(
     return ferts_out, recipe_payload
 
 
-def _resolve_water_profile(
-    recipe: dict,
-    water_profile_data: dict | None,
-    water_profile_path: Path | None,
-) -> dict:
-    if water_profile_data is not None:
-        return water_profile_data
-    if water_profile_path is not None:
-        return load_water_profile_data(water_profile_path)
-    frozen = saved_recipe_water(recipe)
-    if frozen is not None:
-        return frozen
-    water_profile_value = recipe.get("water_profile")
-    if isinstance(water_profile_value, dict):
-        return water_profile_value
-    if not water_profile_value:
-        water_profile_value = "default"
-    return load_water_profile_data(resolve_water_profile_name(str(water_profile_value)))
-
-
 @dataclass
 class _PreparedProblem:
     recipe: dict
@@ -1023,9 +1001,8 @@ def _prepare_solve_problem(
 
     liters_value = recipe.get("liters", 10.0)
     liters = positive_float(10.0 if liters_value is None else liters_value, "liters")
-    water_profile = _resolve_water_profile(recipe, water_profile_data, water_profile_path)
-    frozen = saved_recipe_water(recipe) if water_profile_data is None and water_profile_path is None else None
-    osmosis_value = None if frozen is not None else recipe.get("osmosis_percent")
+    water_profile, frozen = resolve_recipe_water(recipe, water_profile_data, water_profile_path)
+    osmosis_value = None if frozen else recipe.get("osmosis_percent")
     if osmosis_value is None:
         osmosis_value = water_profile.get("osmosis_percent", 0.0)
     osmosis_percent = percentage_float(osmosis_value, "osmosis_percent")
