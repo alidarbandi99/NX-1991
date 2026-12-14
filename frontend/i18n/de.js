@@ -277,6 +277,7 @@ export default {
   "solver.clearSelection": "Auswahl leeren",
   "solver.overrideTitle": "Override / feste Menge (optional)",
   "solver.overrideAmount": "Feste Menge",
+  "solver.fixedAmountHelp": "Eine positive feste Menge fixiert die Dosis für das gesamte Lösungsvolumen. Der Solver berechnet die übrigen Dünger entsprechend. Null oder leer bedeutet keine feste Dosis. pH-Korrekturmittel nur für tatsächlich zur pH-Korrektur verwendete Stoffe aktivieren; die erforderliche Säuremenge wird dadurch nicht berechnet.",
   "solver.amountsTitle": "Düngermengen",
   "solver.solve": "Solver berechnen",
   "solver.autoApply": "Bei Berechnen automatisch in den Düngerrechner einfügen",

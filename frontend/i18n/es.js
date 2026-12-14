@@ -277,6 +277,7 @@ export default {
   "solver.clearSelection": "Vaciar selección",
   "solver.overrideTitle": "Sobrescritura / cantidad fija (opcional)",
   "solver.overrideAmount": "Cantidad fija",
+  "solver.fixedAmountHelp": "Una cantidad positiva fija la dosis para todo el volumen de solución. El motor calcula los demás fertilizantes en función de ella. Cero o vacío significa sin dosis fija. Marque el corrector de pH solo si se usa realmente para ese fin; no calcula la dosis de ácido necesaria.",
   "solver.amountsTitle": "Cantidades de fertilizante",
   "solver.solve": "Ejecutar Solver",
   "solver.autoApply": "Insertar automáticamente en la calculadora de fertilizantes al calcular",

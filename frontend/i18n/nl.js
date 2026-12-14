@@ -277,6 +277,7 @@ export default {
   "solver.clearSelection": "Selectie wissen",
   "solver.overrideTitle": "Override / vaste hoeveelheid (optioneel)",
   "solver.overrideAmount": "Vaste hoeveelheid",
+  "solver.fixedAmountHelp": "Een positieve vaste hoeveelheid legt de dosis vast voor het totale oplossingsvolume. De solver berekent de overige meststoffen hieromheen. Nul of leeg betekent geen vaste dosis. Markeer pH-correctiemiddel alleen bij daadwerkelijk gebruik voor pH-correctie; dit berekent geen benodigde zuurdosis.",
   "solver.amountsTitle": "Meststofhoeveelheden",
   "solver.solve": "Solver berekenen",
   "solver.autoApply": "Bij berekenen automatisch in de meststoffencalculator invoegen",

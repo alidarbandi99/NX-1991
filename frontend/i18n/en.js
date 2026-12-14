@@ -433,6 +433,7 @@ export default {
   "solver.clearSelection": "Clear selection",
   "solver.overrideTitle": "Override / fixed amount (optional)",
   "solver.overrideAmount": "Fixed amount",
+  "solver.fixedAmountHelp": "A positive fixed amount locks that fertilizer's dose for the entire solution volume. The solver calculates the remaining fertilizers around it. Zero or blank means no fixed dose. Mark pH adjuster only when the material is actually used for pH adjustment; this does not calculate the required acid dose.",
   "solver.amountsTitle": "Fertilizer amounts",
   "solver.solve": "Run solver",
   "solver.autoApply": "Automatically insert into the fertilizer calculator when solving",

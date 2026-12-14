@@ -277,6 +277,7 @@ export default {
   "solver.clearSelection": "清空选择",
   "solver.overrideTitle": "覆盖 / 固定用量（可选）",
   "solver.overrideAmount": "固定用量",
+  "solver.fixedAmountHelp": "正数固定该肥料在整个溶液体积中的用量，求解器据此计算其他肥料。零或空白表示未固定用量。仅将实际用于调节 pH 的材料标为 pH 调节剂；此选项不计算所需酸量。",
   "solver.amountsTitle": "肥料用量",
   "solver.solve": "运行 Solver",
   "solver.autoApply": "计算时自动填入肥料计算器",

@@ -16,6 +16,49 @@ export function appendDoseInput(cell, input, unitSymbol) {
   cell.appendChild(wrapper);
 }
 
+// Both typed edits and +/- use the same validated input/change path.
+export function numericStepControl(input, { step, parse }) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "fertilizer-numeric-step";
+  input.step = String(step);
+  const make = direction => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "fertilizer-step";
+    button.dataset.numericStep = direction > 0 ? "plus" : "minus";
+    button.textContent = direction > 0 ? "+" : "−";
+    button.setAttribute("aria-label", button.textContent + " " + (input.getAttribute("aria-label") || ""));
+    button.addEventListener("click", () => {
+      const raw = input.value.trim();
+      const current = raw ? parse(raw) : 0;
+      if (!Number.isFinite(current) || current < 0 || (!raw && direction < 0)) return;
+      input.value = String(Math.max(0, Number((current + direction * step).toPrecision(15))));
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    return button;
+  };
+  wrapper.append(make(-1), input, make(1));
+  return wrapper;
+}
+
+export function appendFertilizerIdentity(cell, item, locale) {
+  const full = fertilizerDisplayName(item, locale);
+  const short = compactFertilizerLabel(item, locale);
+  const name = document.createElement("strong");
+  name.className = "fertilizer-entry-name";
+  name.textContent = short;
+  cell.classList.add("fertilizer-entry-identity");
+  cell.append(name);
+  if (full !== short) {
+    const detail = document.createElement("small");
+    detail.className = "fertilizer-entry-assay";
+    detail.textContent = full.startsWith(short) ? full.slice(short.length).replace(/^\s*[—·]\s*/, "") : full;
+    cell.append(detail);
+  }
+  return full;
+}
+
 export function bindNonnegativeInput(input, { invalidText, message, parse, readDisplay, onEdit }) {
   input.value = invalidText ?? readDisplay();
   const showValidity = (invalid) => {

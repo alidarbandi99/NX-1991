@@ -272,6 +272,42 @@ async function exerciseAutomaticFertilizers(page) {
   assert.equal(await page.locator("#solverAutoRecommend").isChecked(),false);
   console.log("NUTRITION AUTOMATIC FERTILIZER BANK AND REAL SOLVE PASS",JSON.stringify(names));
 }
+async function exerciseFertilizerNumericFields(page) {
+  const panel = await openStep(page,"economics");
+  const row = panel.locator("#solverEconomics tbody tr").first();
+  const identity = row.locator(".fertilizer-entry-name");
+  assert.ok((await identity.textContent()).trim().length>0);
+  assert.equal(await identity.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  for (const [selector,step] of [["input[data-price-for]",1],["input[data-stock-for]",0.1]]) {
+    const field = row.locator(selector);
+    const original = await field.inputValue();
+    const control = field.locator("..");
+    await field.fill("");
+    await control.locator('[data-numeric-step="minus"]').click();
+    assert.equal(await field.inputValue(),"");
+    await control.locator('[data-numeric-step="plus"]').click();
+    assert.equal(Number(await field.inputValue()),step);
+    await control.locator('[data-numeric-step="minus"]').click();
+    assert.equal(Number(await field.inputValue()),0);
+    await field.fill(original);
+    await field.press("Tab");
+  }
+  await closeStep(page);
+  await openStep(page,"overrides");
+  const fixed = panel.locator("#solverFixedTable input[data-fixed-for]").first();
+  await fixed.waitFor();
+  const previous = await fixed.inputValue();
+  const control = fixed.locator("..");
+  await fixed.fill("0");
+  await control.locator('[data-numeric-step="plus"]').click();
+  assert.ok(Number(await fixed.inputValue())>0);
+  await control.locator('[data-numeric-step="minus"]').click();
+  assert.equal(Number(await fixed.inputValue()),0);
+  await fixed.fill(previous);
+  await fixed.press("Tab");
+  await closeStep(page);
+  console.log("NUTRITION FERTILIZER FULL NAMES AND NUMERIC STEPS PASS");
+}
 async function exerciseRecipe(page){
   let panel=await openStep(page,"water");
   await panel.locator('#waterValuesTable input[data-water-key="Ca"]').fill("30");
@@ -384,6 +420,7 @@ async function exerciseHistory(page){
     await exerciseDrawers(page);
     await exerciseAutomaticFertilizers(page);
     await exerciseRecipe(page);
+    await exerciseFertilizerNumericFields(page);
     for(const key of ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"]){
       if(await page.locator("#nutritionDetailPanel").isVisible())await closeStep(page);
       await page.locator('#nutritionOverview [data-target-element="'+key+'"]').click();

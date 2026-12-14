@@ -1,6 +1,6 @@
 import { parseAssayInput } from "./formatting.js";
 import { DEFAULT_TARGET_PRIORITY, isPrioritizedModel, normalizedPriority } from "./solver_presentation.js";
-import { appendDoseInput, bindNonnegativeInput, fertilizerDisplayName } from "./dom.js";
+import { appendFertilizerIdentity, bindNonnegativeInput, fertilizerDisplayName, numericStepControl } from "./dom.js";
 
 const NITROGEN_KEYS = ["N_total", "N_NO3", "N_NH4", "N_UREA"];
 
@@ -336,7 +336,7 @@ export function renderSolverFixedAmountRows({
     const row = document.createElement("tr");
 
     const nameCell = document.createElement("td");
-    nameCell.textContent = fertilizerDisplayName(fertilizerOptions.find((fert) => fert.name === name) || { name }, locale);
+    const label = appendFertilizerIdentity(nameCell, fertilizerOptions.find((fert) => fert.name === name) || { name }, locale);
     const role = document.createElement("button");
     role.type = "button";
     role.dataset.phAdjuster = name;
@@ -359,6 +359,9 @@ export function renderSolverFixedAmountRows({
     input.inputMode = "decimal";
     input.min = "0";
     input.step = "0.01";
+    input.dataset.fixedFor = name;
+    const unitSymbol = units.doseUnitDefinition(name).symbol;
+    input.setAttribute("aria-label", label + " · " + t("solver.overrideAmount") + " (" + unitSymbol + ")");
     bindNonnegativeInput(input, {
       invalidText: invalidFixedAmounts.get(name),
       message: t("calculator.invalidDose"),
@@ -377,7 +380,10 @@ export function renderSolverFixedAmountRows({
         onChange();
       },
     });
-    appendDoseInput(valueCell, input, units.doseUnitDefinition(name).symbol);
+    const caption = document.createElement("span");
+    caption.className = "fertilizer-entry-caption";
+    caption.textContent = t("solver.overrideAmount") + " (" + unitSymbol + ")";
+    valueCell.append(caption, numericStepControl(input, { step: 0.01, parse: parseAssayInput }));
 
     row.append(nameCell, valueCell);
     table.appendChild(row);

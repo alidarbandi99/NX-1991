@@ -1,4 +1,4 @@
-import { fertilizerDisplayName, qs } from "./dom.js";
+import { appendFertilizerIdentity, numericStepControl, qs } from "./dom.js";
 import { parseAssayInput } from "./formatting.js";
 import { storageGet, storageSet } from "./storage.js";
 
@@ -47,7 +47,11 @@ export function createSolverEconomicsView({ t, getLocale, onChange, format }) {
       onChange();
     });
     input.addEventListener("change", () => values.persist(key));
-    row.insertCell().append(input);
+    const cell = row.insertCell();
+    const caption = document.createElement("span");
+    caption.className = "fertilizer-entry-caption";
+    caption.textContent = t(titleKey);
+    cell.append(caption, numericStepControl(input, { step: field === "priceFor" ? 1 : 0.1, parse: parseAssayInput }));
   }
 
   function renderInputs() {
@@ -55,8 +59,7 @@ export function createSolverEconomicsView({ t, getLocale, onChange, format }) {
     if (panel.matches("details") && !panel.open) return;
     for (const item of catalogue) {
       const row = table.insertRow();
-      const label = fertilizerDisplayName(item, getLocale());
-      row.insertCell().textContent = label;
+      const label = appendFertilizerIdentity(row.insertCell(), item, getLocale());
       appendValue(row, item, label, priceValues, "priceFor", "solver.pricePerKg");
       appendValue(row, item, label, stockValues, "stockFor", "solver.stockKg");
     }
