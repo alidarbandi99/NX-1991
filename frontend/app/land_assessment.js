@@ -363,7 +363,6 @@ export function mountLandAssessment({ i18n, shell, api }) {
     if (newField) {
       openingForm = true;
       try { q("landReset").click(); } finally { openingForm = false; }
-      if(pickedPolygon)fieldIdDraft=globalThis.crypto.randomUUID();
     }
     selectLandPage(page);
     if (pickedBounds) {
@@ -605,7 +604,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
     try{if(file.size>5000000)throw new Error("invalidProvider");const r=reportRecord(JSON.parse(await file.text()));if(version!==revision)return;const copy=makeRecord(r.field,r.data);restore(copy);await persist(copy);}catch(error){if(version===revision)fail(error);}finally{q("landImport").value="";}
   });
   q("landReset").addEventListener("click",()=>{
-    polygon=null;fieldIdDraft=undefined;
+    polygon=null;fieldIdDraft=globalThis.crypto.randomUUID();
     clearMap();for(const id of [...coords,"landName","landCrop","landNotes","landLon","landLat"])q(id).value="";
     q("landUse").value="open";q("landRadius").value="500";dates();q("landAreaOutput").textContent="";refreshCropBank();resetResults();
     explicitAtlasSelection=undefined;

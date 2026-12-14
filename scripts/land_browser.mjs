@@ -95,6 +95,8 @@ try{
   await page.setViewportSize({width:1366,height:900});
   await page.locator("#landSaveField").click();
   await page.locator("#atlasRecords option").filter({hasText:"Atlas OSM test field"}).waitFor({state:"attached"});
+  const savedRectangle=await page.evaluate(async()=>{const {listReports}=await import("/app/land_store.js");return (await listReports()).find(r=>r.field.name==="Atlas OSM test field")?.field;});
+  assert.ok(savedRectangle?.field_id,"A new rectangular field must have a stable identity just like a polygon");
   await page.locator("#atlasMapFrame").waitFor();
   // Direct dashboard controls, including the three scientific layers and map positioning.
   await page.locator("#atlasRecenter").click();await preview.waitFor();
@@ -210,6 +212,7 @@ try{
   await page.locator("#landAdvancedSources summary").click();
   await page.locator("#landSearch").click();await saved();
   assert.ok(await page.locator("#landOutput a").count()>0,"Actual browser Sentinel records");
+  const catalogID=await page.locator("#landRecords").inputValue();
   await page.locator("#landDownloadRaster").click();await page.waitForFunction(()=>document.querySelector("#landStatus").textContent.includes("ذخیره شد"),null,{timeout:145000});
   assert.ok(await page.locator("#landOutput img").count()>0,"Actual calibrated raster index map");
   const rasterID=await page.locator("#landRecords").inputValue();
@@ -277,7 +280,35 @@ try{
   await atlas.locator('[data-atlas-target="scenes"]').click();
   await page.locator("#landAnalyzeAll").click();await page.waitForFunction(()=>document.querySelector("#landStatus").textContent.includes("ذخیره شد"),null,{timeout:260000});
   assert.equal(await page.locator("[data-index-summary]").count(),4);
+  // Exercise temporal comparison with a second independent observation from the real catalog.
+  const first=await page.evaluate(async id=>{const {listReports}=await import("/app/land_store.js");return (await listReports()).find(r=>r.id===id);},rasterID);
   await openTab("archive");
+  await page.locator("#landRecords").selectOption(catalogID);
+  await page.locator("#landRestore").click();
+  await openTab("scenes");
+  const otherScene=await page.evaluate(firstDate=>{
+    const options=[...document.querySelector("#landScene").options];
+    return options.find(o=>o.textContent.slice(0,10)!==firstDate)?.value;
+  },first.data.scene.datetime.slice(0,10));
+  assert.ok(otherScene,"Comparison requires two different real acquisition dates");
+  await page.locator("#landScene").selectOption(otherScene);
+  await page.locator("#landDownloadRaster").click();await saved();
+  const secondID=await page.locator("#landRecords").inputValue();
+  const second=await page.evaluate(async id=>{const {listReports}=await import("/app/land_store.js");return (await listReports()).find(r=>r.id===id);},secondID);
+  assert.notEqual(second.data.scene.datetime,first.data.scene.datetime);
+  assert.equal(second.field.field_id,first.field.field_id);
+  assert.deepEqual(second.field.box,first.field.box);
+  await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+  await atlas.locator('[data-atlas-target="compare"]').click();
+  await page.locator("#landOutput table").waitFor();
+  assert.ok(await page.locator("#landOutput table tbody tr").count()>=2);
+  assert.equal(await page.locator("#landOutput select").count(),3);
+  await page.locator("#landOutput select").first().selectOption("ndmi");
+  assert.ok(await page.locator("#landOutput table tbody tr").count()>=2);
+  await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+  console.log("ATLAS TWO REAL ACQUISITIONS COMPARISON PASS");
+  await atlas.locator('[data-atlas-target="archive"]').click();
+  await page.locator("#landRecords").waitFor();
   await page.locator("#landRecords").selectOption(rasterID);
   await page.locator("#landRestore").click();
   await openTab("soil");
@@ -319,7 +350,22 @@ try{
   await openTab("archive");
   const download=page.waitForEvent("download");
   await page.locator("#landExport").click();
-  assert.equal((await download).suggestedFilename(),"agrinest-nutrilab-land.json");
+  const exported=await download;
+  assert.equal(exported.suggestedFilename(),"agrinest-nutrilab-land.json");
+  const originalID=await page.locator("#landRecords").inputValue();
+  await page.locator("#landImport").setInputFiles(await exported.path());
+  await page.waitForFunction(id=>document.querySelector("#landRecords").value!==id&&document.querySelector("#landStatus").textContent.includes("ذخیره شد"),originalID);
+  const importedID=await page.locator("#landRecords").inputValue();
+  const pair=await page.evaluate(async ids=>{
+    const {listReports}=await import("/app/land_store.js");const rows=await listReports();
+    return ids.map(id=>rows.find(r=>r.id===id));
+  },[originalID,importedID]);
+  assert.deepEqual(pair[0].field,pair[1].field);
+  assert.deepEqual(pair[0].data,pair[1].data);
+  await page.locator("#landDelete").click();
+  await page.waitForFunction(id=>![...document.querySelector("#landRecords").options].some(o=>o.value===id),importedID);
+  assert.ok(await page.locator("#landRecords option").evaluateAll((options,id)=>options.some(o=>o.value===id),originalID));
+  console.log("ATLAS OFFLINE EXPORT IMPORT DELETE ROUND TRIP PASS");
   await page.setViewportSize({width:390,height:844});
   const overflow=await page.locator("#landAssessmentDialog").evaluate(el=>el.scrollWidth>el.clientWidth+2);
   assert.equal(overflow,false,"Mobile dialog overflow");
