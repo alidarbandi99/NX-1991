@@ -4,7 +4,6 @@ import json
 import logging
 import math
 import os
-import sys
 import threading
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -22,6 +21,7 @@ from pydantic import BaseModel, BeforeValidator, Field, FiniteFloat, StrictBool,
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from api.industrial import router as industrial_router
 from api.plant_tissue import router as plant_tissue_router
 from api.science_modules import router as science_router
 from horticalc import __version__
@@ -60,18 +60,9 @@ from horticalc.data_io import (
     validate_catalogue_namespace,
 )
 from horticalc.fertilizer_migration import convert_catalogue_references, migrate_recipe_references
-from horticalc.industrial_runner import ConnectionProbeConfig, WiredMonitorRequest, probe_connection, read_wired_monitor
-from horticalc.injection_equipment import EquipmentProfile, FlowmeterSample
 from horticalc.injection_session import (
-    GatewayAcceptRequest,
-    GatewayReviewRequest,
     SessionPreviewSettings,
-    SimulationRequestTransfer,
-    WindowsBLEProbeRequest,
-    accept_gateway_frame,
     preview_injection_session,
-    review_gateway_frame,
-    simulation_request_transfer,
 )
 from horticalc.injection_trace import SessionTraceSettings, preview_session_trace
 from horticalc.inventory_uncertainty import validate_inventory_options
@@ -92,7 +83,6 @@ from horticalc.material_quality import (
     validate_identity_declaration,
     validate_label_metadata,
 )
-from horticalc.modbus_read import ModbusReadRequest, review_modbus_read
 from horticalc.nutrient_profiles import normalize_nutrient_solution_data, nutrient_solution_has_setup
 from horticalc.paths import (
     PortableLayout,
@@ -754,6 +744,7 @@ def load_app_data() -> None:
 
 app.include_router(plant_tissue_router)
 app.include_router(science_router)
+app.include_router(industrial_router)
 
 
 @app.get("/health")
@@ -1555,100 +1546,6 @@ def stock_settings_migration(payload: StockSettingsMigrationRequest) -> StockSet
     try:
         return migrate_stock_settings(payload.settings)
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@app.post("/stock-solutions/equipment-profile/validate")
-def validate_equipment_profile(payload: EquipmentProfile) -> dict:
-    return payload.descriptor()
-
-
-_wired_probe_lock = threading.Lock()
-
-
-@app.post("/stock-solutions/modbus/connection-probe")
-def modbus_connection_probe(payload: ConnectionProbeConfig, request: Request) -> dict:
-    if sys.platform == "emscripten":
-        raise HTTPException(status_code=501, detail="Wired diagnostics require the local desktop runtime")
-    if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
-        raise HTTPException(status_code=403, detail="Local desktop connection probe only")
-    if not _wired_probe_lock.acquire(blocking=False):
-        raise HTTPException(status_code=409, detail="Another wired connection probe is active")
-    try:
-        return probe_connection(payload)
-    except (OSError, ValueError, OverflowError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    finally:
-        _wired_probe_lock.release()
-
-
-@app.post("/stock-solutions/modbus/monitor")
-def modbus_monitor(payload: WiredMonitorRequest, request: Request) -> dict:
-    if sys.platform == "emscripten":
-        raise HTTPException(status_code=501, detail="Wired monitoring requires the local desktop runtime")
-    if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
-        raise HTTPException(status_code=403, detail="Local desktop monitoring only")
-    try:
-        return read_wired_monitor(payload)
-    except (OSError, ValueError, OverflowError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@app.post("/stock-solutions/modbus/read-preview")
-def modbus_read_preview(payload: ModbusReadRequest) -> dict:
-    try:
-        return review_modbus_read(payload)
-    except (ValueError, OverflowError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-_windows_ble_lock = threading.Lock()
-
-
-@app.post("/stock-solutions/gateway/windows-receipt-probe")
-def windows_ble_receipt_probe(payload: WindowsBLEProbeRequest, request: Request) -> dict:
-    if sys.platform != "win32":
-        raise HTTPException(status_code=501, detail="Native BLE receipt transport requires Windows")
-    if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
-        raise HTTPException(status_code=403, detail="Local desktop BLE only")
-    from horticalc.windows_ble import exchange_windows_receipt_probe
-
-    if not _windows_ble_lock.acquire(blocking=False):
-        raise HTTPException(status_code=409, detail="Another Windows BLE transaction is active")
-    try:
-        return exchange_windows_receipt_probe(payload)
-    except (OSError, ValueError, OverflowError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    finally:
-        _windows_ble_lock.release()
-
-
-@app.post("/stock-solutions/gateway/simulation-request")
-def prepare_simulation_request(payload: SimulationRequestTransfer) -> dict:
-    try:
-        return simulation_request_transfer(payload)
-    except (ValueError, OverflowError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@app.post("/stock-solutions/gateway/review")
-def review_ble_gateway(payload: GatewayReviewRequest) -> dict:
-    return review_gateway_frame(payload)
-
-
-@app.post("/stock-solutions/gateway/accept")
-def accept_ble_gateway(payload: GatewayAcceptRequest) -> dict:
-    try:
-        return accept_gateway_frame(payload)
-    except (OSError, ValueError, OverflowError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@app.post("/stock-solutions/flowmeter/convert")
-def convert_flowmeter_sample(payload: FlowmeterSample) -> dict:
-    try:
-        return payload.convert()
-    except (ValueError, OverflowError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 

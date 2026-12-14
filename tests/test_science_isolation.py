@@ -128,3 +128,29 @@ def test_science_http_adapters_have_single_domain_owners():
     assert ("/soil-test/schema", "GET") in seen
     assert ("/water-test/diagnose", "POST") in seen
     assert ("/climate/manual-reading", "POST") in seen
+
+
+def test_industrial_http_routes_have_single_owner():
+    from api.app import app
+    from api.industrial import router
+
+    expected = {
+        "/stock-solutions/equipment-profile/validate",
+        "/stock-solutions/modbus/connection-probe",
+        "/stock-solutions/modbus/monitor",
+        "/stock-solutions/modbus/read-preview",
+        "/stock-solutions/gateway/windows-receipt-probe",
+        "/stock-solutions/gateway/simulation-request",
+        "/stock-solutions/gateway/review",
+        "/stock-solutions/gateway/accept",
+        "/stock-solutions/flowmeter/convert",
+    }
+    assert {route.path for route in router.routes} == expected
+    schema = app.openapi()["paths"]
+    for route in router.routes:
+        assert route.endpoint.__module__ == "api.industrial"
+        assert route.methods == {"POST"}
+        assert "post" in schema[route.path]
+    source = (ROOT / "api/app.py").read_text(encoding="utf-8")
+    for path in expected:
+        assert f'@app.post("{path}")' not in source
