@@ -11,7 +11,7 @@ const words = {
 const names = ["title","subtitle","workspace","uncalculated","calculated","waterGroup","water","waterHint","ro","notConfigured","cropGroup","cultivation","substrates","crop","stage","formulaGroup","formula","matching","fertilizer","fertilizers","solutionGroup","volume","acid","temperature","method","methods","targets","edit","calculate","report","checks","history","noResult","prepChecks","inventory","chemistry","comparison","prepPlan","copy","close","calculating"];
 const elements = ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"];
 const cropKeys = ["cultivation","substrates","crop","stage"];
-const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", temperatureEvidence: "stock.chemistryEnabled", newFormula: "common.profileNameSave", newFertilizer: "editor.labelTitle" };
+const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", newFormula: "common.profileNameSave", newFertilizer: "editor.labelTitle" };
 const q = id => document.getElementById(id);
 const node = (tag, cls, value) => {
   const result = document.createElement(tag);
@@ -152,7 +152,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     tile(solution,"prepAcid","purple","home-flask","—");
     const waterTemperature=setup?.carrier_temperature?.temperature_c ?? setup?.irrigation_acid?.water_temperature_c;
     tile(solution,"temperature","gold","home-thermal",waterTemperature == null ? "— °C" : waterTemperature + " °C");
-    tile(solution,"temperatureEvidence","gold","cl-sliders","—");
     const mode = q("stockDeliveryMode");
     tile(solution,"method","aqua","home-modules",setup?.mode ? mode.selectedOptions[0]?.textContent : t("methods"));
     tile(solution,"tankSettings","aqua","cl-sliders","—");
@@ -472,6 +471,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   };
 
   function renderDetail(key) {
+    if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
     if (!key || key === "overview") { refresh(); focusCard(); return; }
     panel.hidden = false;
     toolbar.hidden = true;
@@ -581,7 +581,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     }
     else if (key === "method") {
       renderChoices(q("stockDeliveryMode"));
-    } else if (["acid","prepAcid","temperature","temperatureEvidence"].includes(key)) {
+    } else if (["acid","prepAcid","temperature"].includes(key)) {
       for (const element of stocks.manualSetupNodes(key)) transfer(element);
       addPanelButton(t("apply"), closePanel, true);
     } else if (key === "history") {
