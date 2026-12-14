@@ -266,3 +266,26 @@ def test_farmer_form_review_preserves_fixed_doses_and_original_targets():
     fixed = solve_recipe_data({**recipe, "fixed_grams": {"CO(NH₂)₂": 5}}, **kwargs).to_dict()
     assert next(item["grams"] for item in fixed["fertilizers"] if item["name"] == "CO(NH₂)₂") == 5
     assert fixed["targets_mg_per_l"] == targets
+
+
+@pytest.mark.parametrize("model", ["relative_minimax", "mass_nnls", "hierarchical"])
+def test_farmer_review_does_not_replace_specialist_algorithm(model):
+    from horticalc.data_io import load_fertilizers, load_molar_masses
+    from horticalc.solver import solve_recipe_data
+
+    recipe = {
+        "liters": 1000,
+        "targets": {"N_total": 100, "N_NO3": 80, "N_NH4": 20, "K": 160, "B": 0.1},
+        "fertilizers_allowed": ["KNO₃", "NH₄NO₃", "CO(NH₂)₂"],
+        "solver_config": {"solver_model": model, "nitrogen_objective_mode": "as_targets"},
+    }
+    kwargs = {
+        "ferts": load_fertilizers(),
+        "mm": load_molar_masses(),
+        "water_profile_data": {"mg_per_l": {"NO3": 0, "NH4": 0, "K": 0, "B": 0.3}},
+    }
+    original = solve_recipe_data(recipe, **kwargs).to_dict()
+    reviewed = solve_recipe_data(recipe, balance_farmer_draft=True, **kwargs).to_dict()
+    assert reviewed["solver_model"] == original["solver_model"] == model
+    assert reviewed["fertilizers"] == original["fertilizers"]
+    assert reviewed["targets_mg_per_l"] == original["targets_mg_per_l"]
