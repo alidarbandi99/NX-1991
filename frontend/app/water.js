@@ -86,6 +86,7 @@ export function createWaterController({ api, i18n, notifications, onChange, onDr
   let summaryView = storageGet(SUMMARY_VIEW_KEY, "ion");
   let ionNitrogenExpanded = storageGet(ION_NITROGEN_EXPANDED_KEY, false);
   let mounted = false;
+  let roEditorVisible = false;
 
   const t = (key, params) => i18n.t(key, params);
   const scheduleRecalculate = () => onChange();
@@ -239,10 +240,24 @@ function renderWaterSourceTable(body, values, isRo) {
   });
 }
 
+function syncRoEditor() {
+  const enabled = useMeasuredRo.checked;
+  roAnalysisPanel.hidden = !roEditorVisible && !enabled;
+  roAnalysisPanel.setAttribute("aria-disabled", String(!enabled));
+  roAnalysisPanel.querySelectorAll("input, button, select, textarea").forEach(control => {
+    control.disabled = !enabled;
+  });
+}
+
+function setRoEditorVisible(visible) {
+  roEditorVisible = Boolean(visible);
+  syncRoEditor();
+}
+
 function renderWaterTable() {
   renderWaterSourceTable(waterTableBody, waterValues, false);
-  roAnalysisPanel.hidden = !useMeasuredRo.checked;
   renderWaterSourceTable(roWaterTableBody, roValues, true);
+  syncRoEditor();
 }
 
 function updateWaterInputValue(key, isRo) {
@@ -969,7 +984,7 @@ function renderWaterProfileOptions() {
     });
     useMeasuredRo.addEventListener("change", () => {
       waterProfileRequests.invalidate();
-      roAnalysisPanel.hidden = !useMeasuredRo.checked;
+      syncRoEditor();
       scheduleRecalculate();
     });
     waterUnitToggle.addEventListener("change", (event) => setInputUnit(event.target.checked ? "mol_l" : "mg_l"));
@@ -1018,6 +1033,7 @@ function renderWaterProfileOptions() {
     restoreSnapshot,
     setResources,
     setOsmosisPercent,
+    setRoEditorVisible,
     setSelectedProfile(filename) {
       waterProfileSelect.value = filename || "";
       syncSelectedOptionTitle(waterProfileSelect);

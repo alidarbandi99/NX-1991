@@ -21,7 +21,7 @@ const flowWords = {
   zh:["最终灌溉流量（升/小时）","填写每小时进入灌溉管网的水量，而非储罐容量。未知时留空。"],
 };
 const cropKeys = ["cultivation","substrates","crop","stage"];
-const compactKeys = new Set(["ro","waterBank","soilLink","tissueLink",...cropKeys,"formula","mode","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"]);
+const compactKeys = new Set(["waterBank","soilLink","tissueLink",...cropKeys,"formula","mode","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"]);
 const bankKeys = new Set(["waterBank","formula","fertilizer","crop","substrates","stage"]);
 const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", newFormula: "common.profileNameSave", newFertilizer: "editor.labelTitle" };
 const q = id => document.getElementById(id);
@@ -231,8 +231,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const selectedWater = waterSelect.selectedOptions[0];
     const waterName = q("waterProfileName").value.trim() || (!selectedWater?.value || selectedWater.value === "default.yml" ? wb(0) : selectedWater.textContent);
     tile(first,"water","blue","home-drop",waterName || t("waterHint"));
-    tile(first,"ro","aqua","home-drop",water.osmosisPercent == null ? "—" : String(water.osmosisPercent) + "% RO");
-    tile(first,"roAnalysis","blue","home-drop",q("useMeasuredRo").checked ? t("linked") : t("off"));
+    tile(first,"ro","aqua","home-drop",(water.osmosisPercent == null ? "—" : String(water.osmosisPercent) + "% RO") + " · " + i18n.t("water.roAnalysis") + ": " + (q("useMeasuredRo").checked ? wf(2) : t("off")));
     renderCrop(section("cropGroup").grid);
     const formula = section("formulaGroup").grid;
     tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || String(profiles.formulaBank.length));
@@ -542,11 +541,70 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         finally { save.disabled = false; }
       }, true);
     },
-    roAnalysis() {
-      transfer(q("useMeasuredRo").closest("label"));
-      renderWaterUnit();
+    ro() {
+      const source = q("osmosisPercent");
+      const measured = q("useMeasuredRo");
+      const header = node("div", "nutrition-ro-header");
+      const percentGroup = node("div", "nutrition-ro-control");
+      const caption = node("label", "", i18n.t("water.osmosisPercent"));
+      const draft = node("input", "input-field");
+      draft.id = "nutritionRoDraft";
+      draft.type = "text";
+      draft.inputMode = "decimal";
+      draft.dir = "ltr";
+      draft.value = source.value;
+      caption.htmlFor = draft.id;
+      percentGroup.append(caption, draft);
+      const switchGroup = node("div", "nutrition-ro-control");
+      const switchCaption = node("span", "", i18n.t("water.roAnalysis"));
+      const toggle = node("button", "nutrition-lab-switch");
+      toggle.type = "button";
+      toggle.id = "nutritionRoSwitch";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-label", i18n.t("water.measuredRo"));
+      toggle.setAttribute("aria-controls", "roAnalysisPanel");
+      const sync = () => {
+        toggle.setAttribute("aria-checked", String(measured.checked));
+        toggle.textContent = measured.checked ? wf(2) : t("off");
+      };
+      toggle.addEventListener("click", () => {
+        measured.checked = !measured.checked;
+        measured.dispatchEvent(new window.Event("change", { bubbles: true }));
+        sync();
+      });
+      measured.addEventListener("change", sync);
+      cleanup.push(() => measured.removeEventListener("change", sync));
+      switchGroup.append(switchCaption, toggle);
+      header.append(percentGroup, switchGroup);
+      body.append(header);
+      renderWaterUnit(header);
+      const feedback = node("p", "hint");
+      feedback.setAttribute("aria-live", "polite");
+      body.append(feedback);
       transfer(q("roAnalysisPanel"));
-      addPanelButton(t("apply"), closePanel, true);
+      water.setRoEditorVisible(true);
+      cleanup.push(() => water.setRoEditorVisible(false));
+      sync();
+      const confirm = () => {
+        const value = parseAssayInput(draft.value);
+        if (!draft.value.trim() || !Number.isFinite(value) || value < 0 || value > 100) {
+          feedback.textContent = i18n.t("water.invalidOsmosisPercent");
+          draft.setAttribute("aria-invalid", "true");
+          return;
+        }
+        source.value = String(value);
+        source.dispatchEvent(new window.Event("input", { bubbles: true }));
+        source.dispatchEvent(new window.Event("change", { bubbles: true }));
+        closePanel();
+      };
+      draft.addEventListener("input", () => {
+        draft.removeAttribute("aria-invalid");
+        feedback.textContent = "";
+      });
+      draft.addEventListener("keydown", event => {
+        if (event.key === "Enter") { event.preventDefault(); confirm(); }
+      });
+      addPanelButton(t("apply"), confirm, true);
     },
     waterBreakdown() {
       const breakdown = q("waterSourceBreakdown");
@@ -705,7 +763,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function presentationFor(key) {
     if (!isCompact(key)) return "page";
     if (bankKeys.has(key) || key === "mode") return "bank";
-    return key==="ro"||key==="volume"||targetKey(key)||(key==="tankSettings"&&q("stockDeliveryMode").value==="direct")?"number":"popup";
+    return key==="volume"||targetKey(key)||(key==="tankSettings"&&q("stockDeliveryMode").value==="direct")?"number":"popup";
   }
 
   function renderFarmerReport(revision) {
@@ -834,8 +892,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
           if (await water.saveNamedDraft() && revision === reportRevision) closePanel();
         } finally { apply.disabled = false; }
       }, true);
-    } else if (key === "ro") {
-      renderNumericDraft({source:q("osmosisPercent"),id:"nutritionRoDraft",label:i18n.t("water.osmosisPercent"),valid:value=>value>=0&&value<=100,error:i18n.t("water.invalidOsmosisPercent")});
     } else if (key === "formula") {
       renderFormulaBank(revision);
     } else if (key === "fertilizer") {
@@ -917,7 +973,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     }
     q("nutritionDetailTitle").tabIndex = -1;
-    const entry = element?"nutritionTargetDraft":{ ro: "nutritionRoDraft", volume: "nutritionVolumeDraft", tankSettings: "nutritionFlowDraft", water: null }[key];
+    const entry = element?"nutritionTargetDraft":{ volume: "nutritionVolumeDraft", tankSettings: "nutritionFlowDraft", water: null }[key];
     (q(entry) || q("nutritionDetailTitle")).focus({ preventScroll: true });
   }
   panel.addEventListener("keydown", event => {
@@ -976,7 +1032,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     if (panel.hidden) return;
     const key = panel.dataset.navigationKey;
     q("nutritionDetailTitle").textContent = targetKey(key)?(targetKey(key)==="N_total"?"N":targetKey(key))+" (mg/L)":t(key);
-    if ([...cropKeys, "formula", "water", "roAnalysis", "waterBank", "method", "output", "mode", "overrides"].includes(key)) {
+    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "output", "mode", "overrides"].includes(key)) {
       restore();
       renderDetail(key);
     }

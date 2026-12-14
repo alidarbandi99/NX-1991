@@ -1571,3 +1571,32 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   display: none;
 }
+
+/* One RO workspace: directly editable mixing share and measured-analysis switch. */
+#nutritionDetailBody .nutrition-ro-header {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  align-items: end;
+}
+#nutritionDetailBody .nutrition-ro-control {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  min-width: 0;
+  font-size: .8rem;
+}
+#nutritionDetailBody .nutrition-ro-control :is(input, button) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+#nutritionDetailBody .nutrition-ro-header .nutrition-water-unit {
+  grid-column: 1 / -1;
+}
+#nutritionDetailPanel[data-navigation-key="ro"] #roAnalysisPanel[aria-disabled="true"] {
+  opacity: .5;
+}
+#nutritionDetailPanel[data-navigation-key="ro"] #roAnalysisPanel :disabled {
+  cursor: not-allowed;
+}

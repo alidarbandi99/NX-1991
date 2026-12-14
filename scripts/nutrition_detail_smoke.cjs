@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const { assertNutritionDirect } = require("./nutrition_direct_smoke.cjs");
 const folder = process.env.HORTICALC_NUTRITION_SCREENSHOTS;
 const routes = [
-  ["water","#waterValuesTable input"],["ro","#nutritionRoDraft"],["roAnalysis","#useMeasuredRo"],
+  ["water","#waterValuesTable input"],["ro","#nutritionRoDraft"],
   ...["cultivation","substrates","crop","stage"].map(key=>[key,"[data-choice-value]"]),
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],["volume","#nutritionVolumeDraft"],
@@ -122,7 +122,7 @@ async function exerciseDelivery(page){
 async function assertDirectPage(page, key) {
   const panel = page.locator("#nutritionDetailPanel");
   assert.equal(await panel.getAttribute("data-navigation-key"), key);
-  const compact=["ro","waterBank","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","mode","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"].includes(key);
+  const compact=["waterBank","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","mode","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"].includes(key);
   assert.equal(await page.locator('#nutritionOverview [role="dialog"]:visible').count(), Number(compact));
   assert.equal(await page.locator("#nutritionDetailPanel:visible").count(), 1);
   assert.equal(await page.locator("#nutritionWorkbench").isVisible(), compact);
@@ -145,7 +145,7 @@ async function exerciseMainButtons(page) {
   const actions = await cards.evaluateAll(buttons => buttons.map(button => button.dataset.nutritionAction));
   const controls = new Map(routes);
   assert.deepEqual(actions, [
-    "history", "report", "water", "ro", "roAnalysis",
+    "history", "report", "water", "ro",
     "cultivation", "substrates", "crop", "stage", "formula", "mode", "fertilizer", "economics", "overrides",
     "volume", "acid", "prepAcid", "temperature", "method", "tankSettings", "output", "targets",
     "checks", "calculate",
@@ -211,10 +211,35 @@ async function exercisePersonalWaterBank(page) {
   await panel.locator("#nutritionRoDraft").fill("30");
   await panel.locator("#nutritionDetailBody > button").last().click();
   await panel.waitFor({state:"hidden"});
-  await openStep(page,"roAnalysis");
-  await panel.locator("#useMeasuredRo").check();
-  await panel.locator('[data-ro-water-key="Ca"]').fill("2");
+  await openStep(page,"ro");
+  const roSwitch = panel.locator("#nutritionRoSwitch");
+  const roCalcium = panel.locator('[data-ro-water-key="Ca"]');
+  assert.equal(await roSwitch.getAttribute("aria-checked"),"false");
+  assert.equal(await roCalcium.isVisible(),true);
+  assert.equal(await roCalcium.isDisabled(),true);
+  await roSwitch.click();
+  assert.equal(await roSwitch.getAttribute("aria-checked"),"true");
+  assert.equal(await roCalcium.isEnabled(),true);
+  await roCalcium.fill("2");
   await panel.locator('[data-ro-water-key="Na"]').fill("4");
+  await roSwitch.click();
+  assert.equal(await roCalcium.isDisabled(),true);
+  assert.equal(await roCalcium.inputValue(),"2");
+  assert.equal(Number(await panel.locator("#nutritionRoDraft").inputValue()),30);
+  await roSwitch.click();
+  assert.equal(await roCalcium.isEnabled(),true);
+  assert.equal(await roCalcium.inputValue(),"2");
+  const unit = panel.locator("#nutritionWaterInputUnit");
+  await unit.selectOption("mol_l");
+  assert.ok(Math.abs(Number(await roCalcium.inputValue())-2/40.078)<1e-6);
+  await roSwitch.click();
+  assert.equal(await roCalcium.isDisabled(),true);
+  await unit.selectOption("mg_l");
+  assert.equal(await roCalcium.isDisabled(),true);
+  await roSwitch.click();
+  assert.ok(Math.abs(Number(await roCalcium.inputValue())-2)<1e-9);
+  await panel.locator("#nutritionDetailBody > button").last().click();
+  await panel.waitFor({state:"hidden"});
   await openStep(page,"water");
   await panel.locator("#waterProfileName").fill("نمونه تست ذخیره و اختلاط");
   const saved=page.waitForResponse(r=>r.url().endsWith("/water-profiles")&&r.request().method()==="POST");
@@ -246,8 +271,8 @@ async function exercisePersonalWaterBank(page) {
   await closeStep(page);
   await openStep(page,"ro");
   assert.equal(Number(await panel.locator("#nutritionRoDraft").inputValue()),30);
-  await openStep(page,"roAnalysis");
-  assert.equal(await panel.locator("#useMeasuredRo").isChecked(),true);
+  assert.equal(await panel.locator("#nutritionRoSwitch").getAttribute("aria-checked"),"true");
+  assert.equal(await page.locator("#useMeasuredRo").isChecked(),true);
   assert.equal(Number(await panel.locator('[data-ro-water-key="Ca"]').inputValue()),2);
   assert.equal(Number(await panel.locator('[data-ro-water-key="Na"]').inputValue()),4);
   await openStep(page,"waterBank");
