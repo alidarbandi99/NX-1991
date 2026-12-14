@@ -405,8 +405,8 @@ async function exerciseLiquidTemperature(page) {
   assert.equal(settings.carrier_temperature.temperature_c,21);
   assert.equal(settings.final_temperature.temperature_c,24);
   const result=await solved.json();
-  assert.equal(result.delivery_plan.preparation_temperature_c,25);
-  assert.equal(result.delivery_plan.temperature_is_assumed,true);
+  assert.equal(result.delivery_plan.delivery.preparation_temperature_c,25);
+  assert.equal(result.delivery_plan.delivery.temperature_is_assumed,true);
   await panel.locator(".nutrition-report-content").waitFor();
   await closeStep(page);
   await openStep(page,"temperature");
