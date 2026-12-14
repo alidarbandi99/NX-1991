@@ -1,7 +1,13 @@
 """Read-only, editable fertilizer proposals using the existing scientific engine."""
 
 from .material_quality import audit_material, material_family
-from .solver import _fertilizer_element_contrib_per_g, _fertilizer_stock_kg, solve_recipe_data
+from .solver import (
+    _fertilizer_element_contrib_per_g,
+    _fertilizer_stock_kg,
+    farmer_fit_score,
+    farmer_form_review_enabled,
+    solve_recipe_data,
+)
 from .stock_solutions import StockSettings, StockWater, plan_stock_solutions
 from .validation import non_negative_float
 
@@ -152,6 +158,22 @@ def _rank(result, delivery, cost=None):
     )
 
 
+def _farmer_rank(result, delivery, cost=None):
+    """Keep safety and declared constraints ahead of avoidable nutritional error."""
+    blockers = set(delivery["blocking_reasons"]) - {
+        "nutrient_targets_unverified",
+        "delivered_targets_unverified",
+        "delivered_target_outside_bounds",
+    }
+    return (
+        not delivery["can_apply"],
+        len(blockers),
+        *farmer_fit_score(result),
+        *((cost["total_cost"],) if cost is not None else ()),
+        len(result["fertilizers"]),
+    )
+
+
 def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
     """Use the same delivered inventory and bounds review for manual and bank-assisted solves."""
     if settings.irrigation_acid:
@@ -186,7 +208,7 @@ def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
     }
 
 
-def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settings=None):
+def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settings=None, balance_farmer_draft=False):
     """Compare bank, focused bank and farmer-selected candidates using one solver."""
     if water_profile_data is None:
         raise ValueError("Provide the current water analysis for an automatic proposal")
@@ -238,12 +260,20 @@ def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settin
         osmosis_percent=water_profile_data.get("osmosis_percent", 0),
     )
 
+    scientific_review = balance_farmer_draft and farmer_form_review_enabled(recipe)
+
     def evaluate(names, result=None):
         candidate = {**recipe, "fertilizers_allowed": names}
         if prices is not None:
             candidate["fertilizer_prices_per_kg"] = {name: prices[name] for name in names}
         if result is None:
-            result = solve_recipe_data(candidate, ferts=ferts, mm=mm, water_profile_data=water_profile_data).to_dict()
+            result = solve_recipe_data(
+                candidate,
+                ferts=ferts,
+                mm=mm,
+                water_profile_data=water_profile_data,
+                balance_farmer_draft=scientific_review,
+            ).to_dict()
         delivery = review_solved_delivery(candidate, result, settings, source_water, ferts, mm)
         cost = None
         if prices is not None:
@@ -254,7 +284,9 @@ def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settin
             "result": result,
             **delivery,
             **({"cost": cost} if cost is not None else {}),
-            "rank": _rank(result, delivery["delivery_checks"], cost),
+            "rank": _farmer_rank(result, delivery["delivery_checks"], cost)
+            if scientific_review
+            else _rank(result, delivery["delivery_checks"], cost),
         }
 
     bank = evaluate(candidates)
@@ -262,6 +294,22 @@ def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settin
     alternatives = {"all_bank": bank}
     if focused and set(focused) != set(candidates):
         alternatives["focused_bank"] = evaluate(focused)
+    if scientific_review:
+        # Evaluate an alternative with no extra urea when all declared N
+        # is already assigned to nitrate/ammonium. Never remove fixed doses.
+        targets = recipe["targets"]
+        if (
+            targets.get("N_total", 0) > 0
+            and abs(targets.get("N_NO3", 0) + targets.get("N_NH4", 0) - targets["N_total"]) < 1e-7
+            and targets.get("N_UREA", 0) == 0
+        ):
+            form_pool = [
+                name
+                for name in candidates
+                if name in fixed or _fertilizer_element_contrib_per_g(ferts[name], mm).get("N_UREA", 0) == 0
+            ]
+            if form_pool and set(form_pool) != set(candidates):
+                alternatives["specified_n_forms"] = evaluate(form_pool)
     selected = recipe.get("fertilizers_allowed") or []
     comparison = None
     if selected and set(selected) != set(candidates) and set(fixed) <= set(selected) <= set(candidates):
