@@ -2,7 +2,7 @@ import { mountLocationPicker } from "./atlas_location_picker.js";
 import { renderAtlasSoilHistory } from "./soil_atlas_history.js";
 import { SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
 import { bindViewport, zoomBounds } from "./gestures.js";
-import { rasterIndex } from "./land_raster.js";
+import { rasterIndex, evidenceQuality } from "./land_raster.js";
 import { fieldKey } from "./dashboard_data.js";
 
 const INDEX_KEYS = ["ndvi", "ndmi", "ndwi", "ndre"];
@@ -12,7 +12,7 @@ const newest = (records) => [...records].sort((a, b) => b.saved.localeCompare(a.
 export function atlasIndexEvidence(records) {
   const candidates = records.filter(r => ["index", "raster"].includes(r.data?.kind));
   const latest = newest(candidates);
-  const result = { values: {}, records: {}, date: null, source: null, masked: null };
+  const result = { values: {}, records: {}, date: null, source: null, masked: null, quality: null };
   if (!latest) return result;
   const data = latest.data;
   result.date = data.scene?.datetime ?? null;
@@ -21,7 +21,10 @@ export function atlasIndexEvidence(records) {
   if (data.kind === "raster") {
     for (const key of INDEX_KEYS) {
       try {
-        result.values[key] = rasterIndex(data, key).mean;
+        const stats = rasterIndex(data, key);
+        result.values[key] = stats.mean;
+        const quality = evidenceQuality(stats);
+        if (result.quality !== "limited" && (quality !== "adequate" || result.quality === null)) result.quality = quality;
         result.records[key] = latest;
       } catch { /* no valid pixels or invalid saved bands: no measurement */ }
     }
@@ -149,7 +152,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     }
     const note = byId("atlasIndexEvidence");
     note.hidden = !evidence.date;
-    note.textContent = evidence.date ? evidence.date.slice(0, 10) + " · " + tr(evidence.masked ? "rasterWarning" : "indexWarning") : "";
+    note.textContent = evidence.date ? evidence.date.slice(0, 10) + " · " + (evidence.masked ? tr("quality_" + (evidence.quality || "unknown")) + " · " : "") + tr(evidence.masked ? "rasterWarning" : "indexWarning") : "";
   }
 
   function render() {

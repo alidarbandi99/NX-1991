@@ -100,7 +100,7 @@ export default {
     "land.downloadRaster": "Download Sentinel-2 bands",
     "land.offlineIndex": "Calculate saved bands offline",
     "land.rasterLegend": "Red −1; green +1; transparent = excluded",
-    "land.rasterWarning": "20 m common grid; SCL classes 4–7 only; no reliable view beneath greenhouse roofs.",
+    "land.rasterWarning": "20 m common grid; SCL classes 4–6 only; no reliable view beneath greenhouse roofs.",
     "land.index": "Vegetation / moisture index",
     "land.indexRun": "Calculate selected index online",
     "land.indexWarning": "EOPF coverage may be incomplete. Statistics are not cloud masked; roofs, clouds, water and mixed pixels can invalidate interpretation.",
@@ -125,6 +125,10 @@ export default {
     "land.selected": "Rectangular field selected",
     "land.confirmDelete": "Delete selected record?",
     "land.deleted": "Record deleted",
+    "land.insufficientCoverage": "Insufficient valid field pixels.",
+    "land.quality_adequate": "Adequate pixel coverage (not a diagnosis)",
+    "land.quality_limited": "Limited pixel coverage — interpretation restricted",
+    "land.quality_unknown": "Field coverage unverified (legacy record)",
     "land.noScenes": "No scenes for these dates and bounds from this provider. Try other dates or Sentinel-2 catalog. No result is not zero."
   },
   "fa": {
@@ -253,6 +257,10 @@ export default {
     "land.selected": "محدوده مستطیلی قطعه انتخاب شد",
     "land.confirmDelete": "سابقه انتخابی حذف شود؟",
     "land.deleted": "سابقه حذف شد",
+    "land.insufficientCoverage": "پیکسل معتبر کافی در محدوده زمین وجود ندارد.",
+    "land.quality_adequate": "پوشش پیکسلی کافی (نه تشخیص علمی)",
+    "land.quality_limited": "پوشش پیکسلی محدود؛ تفسیر محدود است",
+    "land.quality_unknown": "پوشش زمین تأیید نشده (رکورد قدیمی)",
     "land.noScenes": "برای این محدوده و تاریخ، این سرویس تصویری ندارد. بازه دیگر یا کاتالوگ Sentinel-2 را امتحان کنید. نبود داده به معنی صفر نیست."
   },
   "de": {
@@ -381,6 +389,10 @@ export default {
     "land.selected": "Rechteckige Fläche gewählt",
     "land.confirmDelete": "Eintrag löschen?",
     "land.deleted": "Eintrag gelöscht",
+    "land.insufficientCoverage": "Zu wenige gültige Feldpixel.",
+    "land.quality_adequate": "Ausreichende Pixelabdeckung (keine Diagnose)",
+    "land.quality_limited": "Begrenzte Pixelabdeckung; Auswertung eingeschränkt",
+    "land.quality_unknown": "Feldabdeckung nicht verifiziert (Altdaten)",
     "land.noScenes": "Keine Szenen für Zeitraum und Gebiet. Andere Daten oder Sentinel-2-Katalog versuchen; fehlende Daten sind nicht null."
   },
   "es": {
@@ -509,6 +521,10 @@ export default {
     "land.selected": "Parcela rectangular seleccionada",
     "land.confirmDelete": "¿Eliminar registro?",
     "land.deleted": "Registro eliminado",
+    "land.insufficientCoverage": "Píxeles válidos insuficientes.",
+    "land.quality_adequate": "Cobertura de píxeles suficiente (no es diagnóstico)",
+    "land.quality_limited": "Cobertura limitada; interpretación restringida",
+    "land.quality_unknown": "Cobertura sin verificar (registro antiguo)",
     "land.noScenes": "No hay escenas para estas fechas y área. Pruebe otras fechas o el catálogo Sentinel-2. Sin datos no significa cero."
   },
   "nl": {
@@ -637,6 +653,10 @@ export default {
     "land.selected": "Rechthoekig perceel gekozen",
     "land.confirmDelete": "Record verwijderen?",
     "land.deleted": "Record verwijderd",
+    "land.insufficientCoverage": "Onvoldoende geldige veldpixels.",
+    "land.quality_adequate": "Voldoende pixeldekking (geen diagnose)",
+    "land.quality_limited": "Beperkte pixeldekking; interpretatie beperkt",
+    "land.quality_unknown": "Velddekking niet geverifieerd (oud record)",
     "land.noScenes": "Geen scènes voor dit gebied en deze datums. Probeer andere datums of Sentinel-2. Geen gegevens is niet nul."
   },
   "zh": {
@@ -765,6 +785,10 @@ export default {
     "land.selected": "已选择矩形地块",
     "land.confirmDelete": "删除所选记录？",
     "land.deleted": "记录已删除",
+    "land.insufficientCoverage": "地块有效像元不足。",
+    "land.quality_adequate": "像元覆盖充足（非诊断）",
+    "land.quality_limited": "像元覆盖有限，解读受限",
+    "land.quality_unknown": "地块覆盖未验证（旧记录）",
     "land.noScenes": "此提供商在该日期和范围内没有影像。尝试其他日期或 Sentinel-2 目录。无数据不等于零。"
   }
 };

@@ -9,6 +9,32 @@ const PC_BAND_IDS={green:2,red:3,rededge1:4,nir:7,nir08:8,swir16:11};
 const PC_TOKEN="https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel-2-l2a";
 const LIMIT=100000;
 const GOOD=new Set([4,5,6]);
+// Conservative application policy, not a crop-specific scientific threshold.
+// Require enough field-centred samples and clear usable coverage before marking evidence adequate.
+export const ATLAS_QUALITY_POLICY=Object.freeze({minPixels:9,minCoverage:70});
+export const EXTRA_INDEX_BANDS=Object.freeze({
+  savi:["nir","red"],msavi2:["nir","red"],evi2:["nir","red"],
+  gndvi:["nir","green"],msi:["swir16","nir08"],mndwi:["green","swir16"],cire:["nir08","rededge1"]
+});
+export const RASTER_INDEX_KEYS=Object.freeze([...Object.keys(RATIOS),...Object.keys(EXTRA_INDEX_BANDS)]);
+const SURFACE_SCOPES={surface:GOOD,land:new Set([4,5]),vegetation:new Set([4])};
+export function evidenceQuality(stats) {
+  if (!Number.isInteger(stats.field_count)||stats.field_count<=0) return "unknown";
+  return stats.count>=ATLAS_QUALITY_POLICY.minPixels &&
+    stats.valid_percent>=ATLAS_QUALITY_POLICY.minCoverage ? "adequate" : "limited";
+}
+function indexValue(index,x,y) {
+  if(index==="savi")return 1.5*(x-y)/(x+y+.5);
+  if(index==="evi2")return 2.5*(x-y)/(x+2.4*y+1);
+  if(index==="msavi2"){
+    const a=2*x+1,disc=a*a-8*(x-y);
+    return disc>=0?4*(x-y)/(a+Math.sqrt(disc)):NaN;
+  }
+  if(index==="msi"||index==="cire")return y>0?x/y-(index==="cire"?1:0):NaN;
+  const total=x+y,scale=Math.max(x,y);
+  if(total<=0)return NaN;
+  return Number.isFinite(total)?(x-y)/total:(x/scale-y/scale)/(x/scale+y/scale);
+}
 const invalid=()=>new Error("invalidProvider");
 
 function checkedAssetURL(href,provider,metadata=false){
@@ -129,7 +155,7 @@ export async function downloadRaster(box,scene){
     info:Object.fromEntries(BAND_KEYS.map(k=>[k,assetInfo(item.assets?.[k],k)]))
   };
   const mask=await getImage(info.scl,signal,token),grid=gridFor(mask,box);
-  const bands={};
+  const bands={},footprint=new Uint16Array(grid.width*grid.height);
   for(const k of BAND_KEYS){
     const image=k==="scl"?mask:await getImage(info[k],signal,token);
     const raw=await sample(image,grid,signal);
@@ -138,11 +164,12 @@ export async function downloadRaster(box,scene){
       for(let i=0;i<raw.length;i++){
         const [lon,lat]=p(crs,"EPSG:4326",[grid.west+20*(i%grid.width+.5),grid.north-20*(Math.floor(i/grid.width)+.5)]);
         if(lon<box[0]||lon>box[2]||lat<box[1]||lat>box[3])raw[i]=0;
+        else footprint[i]=1;
       }
     }
     bands[k]={...info[k],raw:pack(raw)};
   }
-  return validateRaster({kind:"raster",box,source,provider,...(metadata?{calibration_source:metadata}:{}),scene:{id:scene.id,datetime:scene.datetime},retrieved:new Date().toISOString(),grid,bands,resolution_m:20,cloud_masked:true});
+  return validateRaster({kind:"raster",box,source,provider,...(metadata?{calibration_source:metadata}:{}),scene:{id:scene.id,datetime:scene.datetime},retrieved:new Date().toISOString(),grid,bands,footprint:pack(footprint),resolution_m:20,cloud_masked:true});
 }
 export function validateRaster(d){
   if(!Array.isArray(d?.box)||d.box.length!==4)throw invalid();
@@ -159,24 +186,33 @@ export function validateRaster(d){
     const info=assetInfo({href:b.href,"raster:bands":[b]},k,provider);
     if(info.scale!==b.scale||info.offset!==b.offset||info.nodata!==b.nodata)throw invalid();unpack(b.raw,n);
   }
+  if(d.footprint!==undefined){
+    const mask=unpack(d.footprint,n),scl=unpack(d.bands.scl.raw,n);
+    for(let i=0;i<n;i++)if(mask[i]>1||(!mask[i]&&scl[i]!==0))throw invalid();
+  }
   return d;
 }
-export function rasterIndex(d,index){
-  validateRaster(d);if(!Object.prototype.hasOwnProperty.call(RATIOS, index))throw invalid();
-  const [ak,bk]=RATIOS[index],a=d.bands[ak],b=d.bands[bk],n=d.grid.width*d.grid.height;
+export function rasterIndex(d,index,scope="surface"){
+  validateRaster(d);if(!RASTER_INDEX_KEYS.includes(index)||!Object.hasOwn(SURFACE_SCOPES,scope))throw invalid();
+  const [ak,bk]=RATIOS[index]||EXTRA_INDEX_BANDS[index],a=d.bands[ak],b=d.bands[bk],n=d.grid.width*d.grid.height;
   const av=unpack(a.raw,n),bv=unpack(b.raw,n),scl=unpack(d.bands.scl.raw,n);
-  const pixels=new Float32Array(n).fill(NaN);let count=0,sum=0,min=Infinity,max=-Infinity;
+  const mask=d.footprint===undefined?null:unpack(d.footprint,n);
+  const pixels=new Float32Array(n).fill(NaN);let count=0,sum=0,min=Infinity,max=-Infinity,inside=0,clear=0,vegetation=0;
   for(let i=0;i<n;i++){
-    if(!GOOD.has(scl[i])||av[i]===a.nodata||bv[i]===b.nodata)continue;
+    if(mask&&!mask[i])continue;
+    inside++;
+    if(GOOD.has(scl[i]))clear++;
+    if(scl[i]===4)vegetation++;
+    if(!SURFACE_SCOPES[scope].has(scl[i])||av[i]===a.nodata||bv[i]===b.nodata)continue;
     const x=av[i]*a.scale+a.offset,y=bv[i]*b.scale+b.offset;
-    if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x+y<=0)continue;
-    const total=x+y;
-    // The same normalized difference without overflow when both finite inputs
-    // are unusually large. Non-finite reflectance is not valid pixel evidence.
-    const scale=Math.max(x,y);
-    const value=Number.isFinite(total)?(x-y)/total:(x/scale-y/scale)/(x/scale+y/scale);
-    if(!Number.isFinite(value))continue;
+    if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||Math.max(x,y)<=0)continue;
+    const value=indexValue(index,x,y);
+    if(!Number.isFinite(value)||!Number.isFinite(Math.fround(value))||!Number.isFinite(sum+value))continue;
     pixels[i]=value;count++;sum+=value;min=Math.min(min,value);max=Math.max(max,value);
   }
-  return {pixels,count,mean:count?sum/count:null,min:count?min:null,max:count?max:null,valid_percent:100*count/n};
+  const result={pixels,count,mean:count?sum/count:null,min:count?min:null,max:count?max:null,
+    valid_percent:inside?100*count/inside:0,field_count:mask?inside:null,
+    clear_percent:mask&&inside?100*clear/inside:null,
+    vegetation_percent:mask&&clear?100*vegetation/clear:null,scope};
+  return {...result,quality:evidenceQuality(result)};
 }

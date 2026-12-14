@@ -3,7 +3,7 @@ import { bindCropSuggestions } from "./crop_suggestions.js";
 import { workspaceHelp } from "./workspace_help.js";
 import { renderAtlasSoilHistory } from "./soil_atlas_history.js";
 import { SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
-import { downloadRaster,rasterIndex } from "./land_raster.js";
+import { downloadRaster,rasterIndex,evidenceQuality } from "./land_raster.js";
 import { parseAssayInput } from "./formatting.js";
 import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY } from "./land_core.js";
 import { centerBounds,mapPoint,cornerBounds,fetchWorld,searchEopf,fetchIndex,fieldRecord,reportRecord,validateData,cropWorldMap } from "./land_layers.js";
@@ -31,7 +31,7 @@ export function mountLandAssessment({ i18n, shell }) {
   function field() { return fieldRecord({name:q("landName").value,crop:q("landCrop").value,use:q("landUse").value,notes:q("landNotes").value,box:getBox()}); }
   function line(root,content,tag="p") { const el=document.createElement(tag);el.textContent=content;root.append(el); }
   function image(root,src,alt) { const el=document.createElement("img");el.src=src;el.alt=alt;root.append(el); }
-  function fail(error) { const keys=["invalidBounds","invalidDates","invalidLayer","invalidProvider","providerUnavailable","invalidField","gpsFailed","invalidCloud","storageFailed","noScenes"];status(t(keys.includes(error.message)?error.message:"providerUnavailable")); }
+  function fail(error) { const keys=["invalidBounds","invalidDates","invalidLayer","invalidProvider","providerUnavailable","invalidField","gpsFailed","invalidCloud","storageFailed","noScenes","insufficientCoverage"];status(t(keys.includes(error.message)?error.message:"providerUnavailable")); }
   function resetResults() { revision++;record=null;eopf=null;sentinel=null;render();status(""); }
   function setBox(box) {
     coords.forEach((id,i)=>{q(id).value=String(Number(box[i].toFixed(7)));});
@@ -82,7 +82,7 @@ export function mountLandAssessment({ i18n, shell }) {
       cell.dataset.indexSummary=key;
       cell.dataset.validPixels=String(result.count);
       cell.dataset.mean=result.mean===null?"":String(result.mean);
-      cell.textContent=key.toUpperCase()+": "+(result.mean===null?"—":nf.format(result.mean))+" | "+nf.format(result.valid_percent)+"%";
+      cell.textContent=key.toUpperCase()+": "+(result.mean===null?"—":nf.format(result.mean))+" | "+nf.format(result.valid_percent)+"% · "+t("quality_"+evidenceQuality(result));
       summary.append(cell);
     }
     root.append(summary);
@@ -411,7 +411,7 @@ export function mountLandAssessment({ i18n, shell }) {
   async function analyzeFromFreeProviders(box,start,end) {
     // Each provider is explicitly identified; a separate confirmation is required
     // before sharing the same field coordinates with the fallback provider.
-    let hadScenes=false,lastError;
+    let hadScenes=false,lastError,bestLimited=null,bestCoverage=-1;
     for(const provider of ["earth","planetary"]){
       if(provider==="planetary"&&!window.confirm(t("notice")+"\nMicrosoft Planetary Computer"))break;
       try{
@@ -421,7 +421,11 @@ export function mountLandAssessment({ i18n, shell }) {
         for(const scene of candidates){
           try{
             const raster=await downloadRaster(box,scene);
-            if(["ndvi","ndmi","ndwi","ndre"].every(key=>rasterIndex(raster,key).count>0))return raster;
+            const stats=["ndvi","ndmi","ndwi","ndre"].map(key=>rasterIndex(raster,key));
+            if(stats.every(s=>evidenceQuality(s)==="adequate"))return raster;
+            const coverage=Math.min(...stats.map(s=>s.valid_percent));
+            // Preserve a partial observation for inspection, never classify it as adequate.
+            if(stats.some(s=>s.count>0)&&coverage>bestCoverage){bestLimited=raster;bestCoverage=coverage;}
           }catch(error){lastError=error;}
         }
       }catch(error){
@@ -429,7 +433,8 @@ export function mountLandAssessment({ i18n, shell }) {
         lastError=error;
       }
     }
-    throw new Error(!hadScenes&&!lastError?"noScenes":"providerUnavailable");
+    if(bestLimited)return bestLimited;
+    throw new Error(hadScenes&&!lastError?"insufficientCoverage":!hadScenes&&!lastError?"noScenes":"providerUnavailable");
   }
   analyzeAll.addEventListener("click", async () => {
     if (analyzeAll.disabled) return;
