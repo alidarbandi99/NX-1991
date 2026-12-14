@@ -25,7 +25,7 @@ export function installCompactAcidFields(section, {locale, rules={}, preparation
       (field.dataset.acidBank?"chemical":field.dataset.acidEditorKey);
     if(!key)continue;
     const original=field.closest("label")||field;
-    const title=w[indices[key]]||original.textContent.trim()||field.getAttribute("aria-label")||key;
+    const title=field.dataset.compactTitle||w[indices[key]]||original.textContent.trim()||field.getAttribute("aria-label")||key;
     const optional=!preparation&&["density_g_ml","water_temperature_c","water_temperature_source"].includes(key);
     const card=el("div","acid-field-card");
     card.dataset.acidEditor=key;
