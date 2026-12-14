@@ -31,14 +31,11 @@ async function assertApprovedHomeActions(page) {
   assert.equal(await modules.locator(".dash-module-card > svg.module-art").count(), 8);
   assert.equal(await modules.locator(".dash-module-card img").count(), 0);
   for (const card of await cards.all()) assert.equal(await card.isEnabled(), true);
-  const actions = modules.locator(".mobile-module-quick button");
-  assert.deepEqual(await actions.evaluateAll(items => items.map(button => button.dataset.dashboardRoute)),
-    ["laboratory", "compare", "calculator"]);
-  await actions.filter({ hasText: "New Sample" }).click();
-  await page.locator("#dashboardMenu[open] [data-dashboard-menu='laboratory']:visible").waitFor();
-  await page.locator("#dashboardMenu form[method='dialog'] button").click();
-  await page.locator("#dashboardMenu").waitFor({ state: "hidden" });
-  await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
+  assert.equal(await modules.locator(".mobile-module-quick").count(), 0, "No duplicate module shortcuts in approved layout");
+  await modules.locator('[data-dashboard-route="water-lab"]').click();
+  await page.locator("#waterLabOverview").waitFor();
+  await modulesTab.click();
+  await modules.waitFor();
   const navigationTimes = {};
   async function openModule(route, destination) {
     const started = Date.now();
@@ -115,7 +112,7 @@ async function assertApprovedHomeActions(page) {
   assert.equal(await nutrition.locator('[data-nutrition-action="cultivation"], [data-nutrition-action="substrates"], [data-nutrition-action="crop"], [data-nutrition-action="stage"]').count(), 4);
   assert.equal(await page.locator("#mobileAppNavigation [data-dashboard-route='modules']").getAttribute("aria-current"), "page");
   const detail = page.locator("#nutritionDetailPanel");
-  for (const [action, control] of [["water","#waterValuesTable"],["ro","#osmosisPercent"],["formula",".nutrition-formula-list button:first-child"],["fertilizer","#solverAllowedFertilizers"],["targets","#solverTargetsTable"],["volume","#configLiters"],["method","[data-choice-value]"],["report","#nutritionDetailBody"]]) {
+  for (const [action, control] of [["water","#waterValuesTable"],["ro","#nutritionRoDraft"],["formula",".nutrition-formula-list button:first-child"],["fertilizer","#solverAllowedFertilizers"],["targets","#solverTargetsTable"],["volume","#configLiters"],["method","[data-choice-value]"],["report","#nutritionDetailBody"]]) {
     await nutrition.locator('[data-nutrition-action="' + action + '"]').first().click();
     await detail.locator(control).first().waitFor();
     await page.goBack();
@@ -124,8 +121,9 @@ async function assertApprovedHomeActions(page) {
   }
   await nutrition.locator('[data-nutrition-action="checks"]').click();
   assert.equal(await detail.isVisible(), false);
-  await modulesTab.click();
-  await modules.locator(".mobile-module-quick [data-dashboard-route='compare']").click();
+  await nutrition.locator('[data-nutrition-action="comparison"]').first().click();
+  await detail.locator("#solverTargetsResultsTable").waitFor({state:"attached"});
+  assert.equal(await detail.getAttribute("data-navigation-key"),"comparison");
 }
 
 module.exports = { assertApprovedHomeActions };
