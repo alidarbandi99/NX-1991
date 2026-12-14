@@ -49,3 +49,10 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true; cat /tmp/land-api.log' EXIT
           for i in $(seq 1 60); do curl --fail --silent http://127.0.0.1:8765/health && break; sleep 1; done
           node scripts/land_browser.mjs
+      - name: Retain actual mobile browser render evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: atlas-actual-mobile-render
+          path: atlas-actual-mobile-*.png
+          if-no-files-found: warn

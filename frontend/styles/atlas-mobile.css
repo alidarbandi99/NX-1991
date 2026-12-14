@@ -875,3 +875,12 @@ html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bi
 #mobileAtlas #landAssessmentDialog button:disabled{opacity:.5}
 
 @media (width <= 350px){#mobileAtlas #landAssessmentDialog .land-grid{grid-template-columns:minmax(0,1fr)}}
+
+html[data-ui-layout="mobile"] #mobileAtlas #landCrop-bank {
+  display: none;
+}
+
+#mobileAtlas .atlas-compact-dialog a {
+  color: var(--ag-cyan);
+  overflow-wrap: anywhere;
+}

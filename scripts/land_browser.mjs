@@ -69,12 +69,18 @@ try{
   assert.ok(Number(await page.locator("#landEast").inputValue())>Number(await page.locator("#landWest").inputValue()));
   await page.locator("#landName").fill("Atlas OSM test field");
   await page.setViewportSize({width:412,height:915});
+  await page.locator("#landCrop").click();
+  const cropDialog=page.locator(".atlas-compact-dialog[open]");await cropDialog.waitFor();
+  assert.ok(await cropDialog.locator("[data-atlas-choice]").count()>20);
+  await cropDialog.locator('[data-atlas-choice="wheat"]').click();
+  assert.ok((await page.locator("#landCrop").inputValue()).trim());
   await page.locator("#landRadius").click();
   const compact=page.locator(".atlas-compact-dialog[open]");await compact.waitFor();
   await compact.locator("input").fill("500");await compact.locator("button[type=submit]").click();
   assert.equal(await page.locator("#landRadius").inputValue(),"500");
   await page.locator("#landLon").click();await compact.waitFor();
   assert.equal(await compact.locator("input").count(),2);
+  await page.screenshot({path:"atlas-actual-mobile-03-numeric.png"});
   const oldLon=await page.locator("#landLon").inputValue(),oldLat=await page.locator("#landLat").inputValue();
   await compact.locator("input").first().fill("181");await compact.locator("button[type=submit]").click();
   assert.equal(await compact.isVisible(),true,"Invalid pair must not commit");
@@ -83,12 +89,26 @@ try{
   await compact.locator("button[type=submit]").click();await compact.waitFor({state:"hidden"});
   assert.equal(Number(await page.locator("#landLat").inputValue()),Number(oldLat));
   await page.locator("#landUse").click();await compact.waitFor();
+  await page.screenshot({path:"atlas-actual-mobile-04-bank.png"});
   await compact.locator(".atlas-bank-list button").filter({hasText:"فضای باز"}).click();
   assert.equal(await page.locator("#landUse").inputValue(),"open");
   await page.setViewportSize({width:1366,height:900});
   await page.locator("#landSaveField").click();
   await page.locator("#atlasRecords option").filter({hasText:"Atlas OSM test field"}).waitFor({state:"attached"});
   await page.locator("#atlasMapFrame").waitFor();
+  // Direct dashboard controls, including the three scientific layers and map positioning.
+  await page.locator("#atlasRecenter").click();await preview.waitFor();
+  const beforeZoom=Number(await preview.getAttribute("data-zoom-level"));
+  await page.locator("#atlasZoomOut").click();
+  assert.equal(Number(await preview.getAttribute("data-zoom-level")),Math.max(1,beforeZoom-1));
+  await page.keyboard.press("Escape");await preview.waitFor({state:"hidden"});
+  for(const layer of ["tcc","map","fcc"]){
+    await atlas.locator(`[data-atlas-layer="${layer}"]`).click();
+    await page.locator("#landLayer").waitFor();
+    await page.waitForFunction(value=>document.querySelector("#landLayer").value===value,layer);
+    await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+  }
+  console.log("ATLAS DIRECT LAYERS, RECENTER AND ZOOM OUT PASS");
   // Exercise the dashboard road layer, not just its preview-layer counterpart.
   await atlas.locator('[data-atlas-layer="road"]').click();
   await preview.waitFor();
@@ -235,6 +255,25 @@ try{
     console.log("REAL SPECIALIZED INDEX CONTROL PASS",key);
   }
   await context.setOffline(false);
+  await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+  await page.waitForFunction(()=>!document.querySelector("#atlasTerrain").disabled);
+  await atlas.locator('[data-atlas-target="source"]').click();
+  await compact.waitFor();
+  const evidenceLink=compact.locator("a");
+  assert.equal(new URL(await evidenceLink.getAttribute("href")).protocol,"https:");
+  await compact.locator(".atlas-compact-close").click();
+  await atlas.locator('[data-atlas-target="advanced"]').click();
+  await compact.waitFor();
+  assert.equal(await compact.locator("[data-atlas-choice]").count(),11);
+  await compact.locator('[data-atlas-choice="cire"]').click();
+  await page.locator('#landOutput img[alt="cire"]').waitFor();
+  await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+  await page.locator("#atlasTerrain").click();
+  await page.locator(".atlas-terrain-canvas").waitFor({timeout:150000});
+  assert.ok(await page.locator(".atlas-terrain-canvas").evaluate(canvas=>canvas.toDataURL().length>1000));
+  await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+  console.log("ATLAS DIRECT SOURCE, SPECIALIZED BANK AND TERRAIN PASS");
+  await atlas.locator('[data-atlas-target="scenes"]').click();
   await page.locator("#landAnalyzeAll").click();await page.waitForFunction(()=>document.querySelector("#landStatus").textContent.includes("ذخیره شد"),null,{timeout:260000});
   assert.equal(await page.locator("[data-index-summary]").count(),4);
   await openTab("archive");

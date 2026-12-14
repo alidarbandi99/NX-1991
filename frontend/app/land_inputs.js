@@ -50,9 +50,10 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
       }
     });
   }
-  function choose(labelText,options,onSelect){
+  function choose(labelText,options,onSelect,manualInput){
     if(dialog.open)return;
     title.textContent=labelText;close.textContent=i18n.t("tissue.close");body.replaceChildren();dialog.showModal();
+    if(manualInput)manualEntry(manualInput);
     const list=el("div");list.className="atlas-bank-list";
     for(const option of options){
       const button=el("button",option.textContent);button.type="button";button.disabled=Boolean(option.disabled);
@@ -63,6 +64,18 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
     if(!options.length)list.append(el("p",t("empty")));
     body.append(list);(list.querySelector('button[aria-pressed="true"]:not(:disabled)')||list.querySelector("button:not(:disabled)"))?.focus();
   }
+  function manualEntry(input){
+    const form=el("form"),value=el("input"),apply=el("button",t("atlasConfirm"));
+    value.value=input.value;value.maxLength=input.maxLength;value.setAttribute("aria-label",label(input));
+    apply.type="submit";form.append(value,apply);body.append(form);
+    form.addEventListener("submit",event=>{event.preventDefault();commit(input,value.value.trim());});
+  }
+  function cropBank(input){
+    if(!mobile()||dialog.open)return;
+    const picker=document.getElementById("landCrop-bank");
+    if(!picker)return;
+    choose(label(input),Array.from(picker.options).filter(o=>o.value),value=>commit(picker,value),input);
+  }
   function bank(input,onSelect){
     if(input.disabled)return;
     choose(label(input),Array.from(input.options),onSelect|| (value=>commit(input,value)));
@@ -72,6 +85,9 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
     input?.addEventListener("click",()=>numeric(input));
     input?.addEventListener("keydown",event=>{if(mobile()&&event.key==="Enter"){event.preventDefault();numeric(input);}});
   }
+  const crop=document.getElementById("landCrop");
+  crop?.addEventListener("click",()=>cropBank(crop));
+  crop?.addEventListener("keydown",event=>{if(mobile()&&event.key==="Enter"){event.preventDefault();cropBank(crop);}});
   const isBank=input=>input?.matches("select")&&(BANKS.includes(input.id)||Boolean(input.closest("#landOutput")));
   // Delegate so dynamically rendered report, comparison and dossier banks use the same compact UI.
   root.addEventListener("pointerdown",event=>{
