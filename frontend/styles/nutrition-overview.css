@@ -1466,8 +1466,78 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   line-height: 1.5;
 }
 
+/* A genuine content-sized numeric editor, without a second tall frame. */
 #nutritionDetailBody dialog.acid-edit-dialog[data-editor-kind="number"] {
+  inset: auto;
+  top: var(--acid-visible-center, 50%);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
   inline-size: min(calc(100vw - 40px), 320px);
+  block-size: auto;
+  min-block-size: 0;
+  max-block-size: min(240px, calc(var(--acid-visible-height, 100dvh) - 24px));
+  padding: .65rem .75rem;
+  border-radius: .7rem;
+  box-shadow: none;
+}
+
+#nutritionDetailBody dialog.acid-edit-dialog[data-editor-kind="number"] .acid-edit-title {
+  font-size: .9rem;
+  line-height: 1.4;
+  margin: 0 0 .45rem;
+}
+
+#nutritionDetailBody dialog.acid-edit-dialog[data-editor-kind="number"] .acid-edit-actions {
+  margin-block-start: .45rem;
+}
+
+#nutritionDetailBody dialog.acid-edit-dialog[data-editor-kind="number"] .acid-edit-actions button {
+  min-block-size: 44px;
+  margin: 0;
+}
+
+/* Temperature settings retain both water scopes and the validation policy,
+   but their field pickers need no additional card frame. */
+#nutritionDetailPanel[data-navigation-key="temperature"] .acid-field-card {
+  margin-block: .2rem;
+}
+
+#nutritionDetailPanel[data-navigation-key="temperature"] .acid-field-trigger {
+  min-block-size: 44px;
+  padding: .3rem .5rem;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: .25rem;
+  box-shadow: none;
+  background: #fff;
+  color: #14241c;
+}
+
+#nutritionDetailPanel[data-navigation-key="temperature"] .acid-field-caption {
+  font-size: .8rem;
+  align-self: center;
+}
+
+#nutritionDetailPanel[data-navigation-key="temperature"] .acid-field-value {
+  grid-column: 2;
+  align-self: center;
+  max-inline-size: 7rem;
+  font-size: .8rem;
+}
+
+#nutritionDetailPanel[data-navigation-key="temperature"] .acid-field-arrow {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+#nutritionDetailPanel[data-navigation-key="temperature"] .stock-form-section fieldset {
+  padding: .35rem;
+}
+
+#nutritionDetailPanel[data-navigation-key="temperature"] .stock-form-section .hint {
+  font-size: .78rem;
+  line-height: 1.45;
+  margin-block: .3rem;
 }
 
 #nutritionDetailBody dialog.acid-edit-dialog[data-editor-kind="choice"] .acid-edit-choice {
