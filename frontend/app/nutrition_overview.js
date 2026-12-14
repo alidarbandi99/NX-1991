@@ -731,6 +731,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
           const current = () => revision === reportRevision && !panel.hidden && solver.lastResult === result;
           const comparison = node("button", "btn btn--outline", t("comparison"));
           comparison.type = "button";
+          comparison.dataset.reportDetail = "comparison";
           comparison.addEventListener("click", () => {
             open("comparison");
           });
@@ -739,14 +740,17 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
           commands.append(comparison);
           const breakdown = node("button", "btn btn--outline", t("waterBreakdown"));
           breakdown.type = "button";
+          breakdown.dataset.reportDetail = "waterBreakdown";
           breakdown.addEventListener("click", () => open("waterBreakdown"));
           commands.append(breakdown);
           const preparation = node("button", "btn btn--outline", t("prepPlan"));
           preparation.type = "button";
+          preparation.dataset.reportDetail = "prepPlan";
           preparation.addEventListener("click", () => open("prepPlan"));
           commands.append(preparation);
           body.insertBefore(commands, reportContent);
           const diagnostics = node("section", "nutrition-panel");
+          diagnostics.dataset.reportDiagnostics = "true";
           diagnostics.append(node("h3", "", t("prepChecks")));
           const actual = result.delivery_plan?.precipitation_chemistry?.recipe_linked;
           const chemistry = result.nutrient_diagnostics?.solution_chemistry;
