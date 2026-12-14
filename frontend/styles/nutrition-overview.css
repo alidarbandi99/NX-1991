@@ -698,8 +698,9 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 #nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) {
   width: 100%;
   min-width: 0;
-  table-layout: auto;
-  border-collapse: collapse;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0 .3rem;
   border: 0;
 }
 
@@ -734,7 +735,10 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   min-width: 0;
   width: 100%;
   text-align: center;
-  font-size: 1rem;
+  min-height: 2rem;
+  padding: .25rem .15rem;
+  font-size: .85rem;
+  direction: ltr;
 }
 
 #nutritionDetailBody #solverTargetsTable {
@@ -1316,12 +1320,6 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   margin-block: .35rem;
 }
 
-#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) {
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0 .3rem;
-}
-
 #nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) :is(td, th):first-child {
   width: 19%;
 }
@@ -1349,13 +1347,6 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   min-height: 1.9rem;
   padding: 0;
   font-size: .95rem;
-}
-
-#nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) input {
-  min-height: 2rem;
-  padding: .25rem .15rem;
-  font-size: .85rem;
-  direction: ltr;
 }
 
 /* A single-choice cultivation picker commits on selection; outside tap cancels. */
