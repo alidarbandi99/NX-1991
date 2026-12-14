@@ -5,6 +5,7 @@ import { formatClipboardIonLabel, solverResultDisplayKeys } from "./solver_paylo
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
 import { buildStockClipboardText } from "./stocks.js";
 import { compactFertilizerLabel } from "./dom.js";
+import { farmerPreparationLines } from "./farmer_preparation_report.js";
 
 // A completed preparation plan is the relevant final inventory. Otherwise label
 // the original solver estimate explicitly; unknown water never proves a deficit.
@@ -70,8 +71,8 @@ export function buildSolverPrintableText({
   liters,
   osmosisPercent = 0,
   fertilizerKinds = {},
-  fertilizerCatalogue = [],
-  locale = "en",
+  fertilizerCatalogue,
+  locale,
   includeDoses = true,
   farmerReport,
   t,
@@ -219,6 +220,17 @@ function labInputStatus(used, linked) {
   return linked ? "reviewedOnly" : "notLinked";
 }
 
+function buildPracticalFarmerReport({ result, t, units, fertilizerCatalogue, locale, liters }, verified) {
+  const comparison = farmerNutrientComparison(result, t);
+  const volume = units.formatVolumeValue(units.litersToDisplayVolume(liters)) + " " + units.getVolumeUnitDefinition().symbol;
+  return [t("solver.clipboardTitle"), t("stock.context", { volume }),
+    ...farmerPreparationLines(result?.delivery_plan, t, verified),
+    "", ...farmerDoseLines(result?.fertilizers || [], { t, units, fertilizerCatalogue, locale }),
+    "", comparison.title, ...buildAlignedRows(comparison.headers, comparison.rows, [1, 2, 3, 4, 5, 6]), comparison.evidence,
+    ...diagnosticWarningLines(result, t, value => formatNumber(value, NUTRIENT_FORMATTER), { farmerReport: true }),
+  ].join("\n");
+}
+
 export function buildReviewedSolverPrintableText(options) {
   const { result, t, units, allowManualReport = false, farmerReport = false } = options;
   const plan = result?.delivery_plan;
@@ -226,7 +238,8 @@ export function buildReviewedSolverPrintableText(options) {
   const verified = result?.nutrient_diagnostics?.feasibility?.application_status === "verified_targets"
     && (!checks || checks.can_apply === true) && (!plan || plan.exportable);
   const manual = !verified && allowManualReport && manualReportAllowed(result);
-  const text = buildSolverPrintableText({ ...options, includeDoses: verified || manual || farmerReport });
+  if (farmerReport) return buildPracticalFarmerReport(options, Boolean(verified && plan?.complete && plan.exportable));
+  const text = buildSolverPrintableText({ ...options, includeDoses: verified || manual });
   const review = deliveryReviewText(result, t);
   const deliveryText = verified && plan?.exportable ? buildStockClipboardText(plan, t, units) : "";
   // Unverified output is never a stock/injection instruction, even when a manual dose report is requested.
