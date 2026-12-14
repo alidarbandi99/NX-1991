@@ -270,7 +270,17 @@ exercise_system_back() {
   wait_report "back-edge-page-ready-$mode"
   echo "Sending Android left-edge gesture: page ($mode)"
   adb shell dumpsys window > "$out/edge-page-window-$mode.txt"
-  adb shell dumpsys activity service com.android.systemui/.SystemUIService > "$out/edge-page-systemui-$mode.txt"
+  # SystemUI diagnostics are read-only evidence, not the gesture acceptance itself.
+  # Retry transient transport interruptions; never skip the real edge gesture or its report.
+  if ! timeout 15 adb shell dumpsys activity service com.android.systemui/.SystemUIService > "$out/edge-page-systemui-$mode.txt" 2>&1; then
+    echo "SystemUI diagnostic interrupted; checking emulator transport" >&2
+    kill -0 "$emulator_pid"
+    timeout 20 adb wait-for-device
+    [[ "$(timeout 10 adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]
+    if ! timeout 15 adb shell dumpsys activity service com.android.systemui/.SystemUIService >> "$out/edge-page-systemui-$mode.txt" 2>&1; then
+      echo "SystemUI diagnostic unavailable after retry; proceeding with mandatory live gesture assertions" >&2
+    fi
+  fi
   adb exec-out screencap -p > "$out/edge-page-$mode.png"
   adb shell input touchscreen swipe 1 "$((screen_height / 2))" "$((screen_width * 2 / 3))" "$((screen_height / 2))" 250
   if ! wait_report "back-edge-climate-ready-$mode"; then
