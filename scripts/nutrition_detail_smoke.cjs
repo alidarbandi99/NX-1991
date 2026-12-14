@@ -9,7 +9,7 @@ const routes = [
   ...["cultivation","substrates","crop","stage"].map(key=>[key,"[data-choice-value]"]),
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],["volume","#configLiters"],
-  ["acid",'[data-acid-edit="chemical"]'],["prepAcid",'[data-acid-edit="chemical"]'],["temperature",".stock-form-section"],["temperatureEvidence","#stockChemistryEnabled"],
+  ["acid",'[data-acid-edit="chemical"]'],["prepAcid",'[data-acid-edit="chemical"]'],["temperature",".stock-form-section"],
   ["method","[data-choice-value]"],["tankSettings","#stockFinalFlow"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],
@@ -93,7 +93,7 @@ async function exerciseMainButtons(page) {
   assert.deepEqual(actions, [
     "history", "report", "water", "ro", "roAnalysis", "waterBank", "waterSettings", "soilLink", "tissueLink",
     "cultivation", "substrates", "crop", "stage", "formula", "mode", "fertilizer", "economics", "overrides",
-    "volume", "acid", "prepAcid", "temperature", "temperatureEvidence", "method", "tankSettings", "output", "targets",
+    "volume", "acid", "prepAcid", "temperature", "method", "tankSettings", "output", "targets",
     "advanced", "nutrientLimits", "waterBreakdown", "inventory", "chemistry", "comparison", "prepPlan", "checks", "calculate",
   ]);
   for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {
@@ -587,6 +587,8 @@ async function exerciseRecipe(page){
   const payload=solved.request().postDataJSON();
   assert.equal(payload.liters,1000);assert.equal(payload.targets.N_total,131);
   assert.equal(payload.stock_settings.mode,"direct");
+  assert.equal(payload.stock_settings.chemistry_screen_enabled,true);
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperatureEvidence"]').count(),0);
   assert.deepEqual(payload.fertilizer_prices_per_kg,economics.prices);
   for(const [name,value] of Object.entries(economics.stock))assert.equal(payload.fertilizer_stock_kg[name],value,name);
   assert.deepEqual(payload.fixed_grams,economics.fixed);
@@ -603,6 +605,9 @@ async function exerciseRecipe(page){
   }));
   assert.equal(result.delivery_plan.mode,"direct");
   assert.equal(result.delivery_plan.precipitation_chemistry.recipe_linked.physical_approval,false);
+  assert.ok(result.delivery_plan.precipitation_chemistry.recipe_linked.carrier);
+  assert.ok(result.delivery_plan.precipitation_chemistry.recipe_linked.fully_mixed_final);
+  console.log("NUTRITION AUTOMATIC MIXTURE CHEMISTRY WITHOUT SETUP CARD PASS");
   await page.locator('#nutritionDetailPanel[data-navigation-key="report"]').waitFor();
   panel=page.locator("#nutritionDetailPanel");
   await panel.locator('[data-nutrition-report="pdf"]').waitFor();
