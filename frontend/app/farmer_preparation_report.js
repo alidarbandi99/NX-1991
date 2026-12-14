@@ -14,7 +14,19 @@ function scopeLines(scope, items, plan, t) {
   if (Number.isFinite(acid?.residual_meq_l)) lines.push(t(key("prepResidual")) + ": " + acid.residual_meq_l);
   return [...lines, ...(!Number.isFinite(reading.measured_ph) ? [t(key("prepUnknownPh"))] : [t(key("prepRecheckPh"))]), ...acidLines(reading.water_treatment, t)];
 }
-function tankLines(plan, t) {
+function tankUsageLines(tank, plan, t, verified) {
+  if (!verified || !plan.complete || !(tank.dose_l_per_final_m3 > 0) || !Number.isFinite(tank.dose_l_per_final_m3)) return [];
+  const capacity = tank.capacity_final_m3;
+  const limiting = plan.delivery?.preparation?.limiting_stock_final_m3;
+  const lines = Number.isFinite(capacity) && capacity >= 0 ? [t(key("prepTankYield"), {volume:amount(capacity,"m³")})] : [];
+  // Demonstrate a withdrawal supported by the entire active stock set.
+  if (Number.isFinite(limiting) && limiting > 0) {
+    const dose = Math.min(100, limiting * tank.dose_l_per_final_m3);
+    if (dose > 0) lines.push(t(key("prepTankWithdrawal"), {dose:amount(dose,"L"),volume:amount(dose / tank.dose_l_per_final_m3,"m³")}));
+  }
+  return lines;
+}
+function tankLines(plan, t, verified) {
   const lines = [];
   for (const id of Object.keys(plan.settings?.tanks || {}).sort()) {
     const tank = plan.tanks?.find(item => item.id === id);
@@ -22,7 +34,7 @@ function tankLines(plan, t) {
     lines.push("", t(key("prepTank"), { tank: id }) + " · " + amount(tank.liters, "L"),
       ...(tank.prepared ? [t(key("prepExisting"))] : []),
       ...scopeLines(id, tank.ingredients || [], plan, t),
-      t("stock.doseLabel") + ": " + amount(tank.dose_ml, "mL"));
+      t("stock.doseLabel") + ": " + amount(tank.dose_ml, "mL"), ...tankUsageLines(tank, plan, t, verified));
   }
   return lines;
 }
@@ -30,7 +42,11 @@ export function farmerPreparationLines(plan, t, verified) {
   const lines = [t(key("prepTitle"))];
   if (!plan) return [...lines, t(key("prepDraft")), t(key("prepMissing"))];
   if (!verified) lines.push(t(key("prepDraft")));
-  if (plan.mode !== "direct") lines.push(...tankLines(plan, t));
+  if (plan.mode !== "direct") {
+    const capacity = plan.delivery?.preparation?.limiting_stock_final_m3;
+    if (verified && plan.complete && Number.isFinite(capacity) && capacity >= 0) lines.push(t(key("prepSetYield"), {volume:amount(capacity,"m³")}));
+    lines.push(...tankLines(plan, t, verified));
+  }
   const separate = (plan.ingredients || []).filter(item => item.assignment === "separate");
   lines.push("", t(key("prepDirect")), ...scopeLines(plan.mode === "direct" ? "direct" : "final", separate, plan, t));
   for (const item of (plan.ingredients || []).filter(item => item.assignment == null)) lines.push(item.name + " — " + t("stock.finding.unassigned"));

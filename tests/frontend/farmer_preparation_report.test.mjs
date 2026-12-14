@@ -27,3 +27,15 @@ test("measured pH and missing pH have distinct guidance; verified recipe has fin
   assert.ok(text.includes("prepCheckBeforeUse"));
   assert.ok(!farmerPreparationLines(plan, t, false).join("\n").includes("prepCheckBeforeUse"));
 });
+
+test("verified stock report uses engine capacity and withdrawal ratios, not a sum of tanks",()=>{
+  const translate=(key,params={})=>key+" "+Object.values(params).join(" ");
+  const plan={mode:"ab",complete:true,settings:{tanks:{A:{},B:{}}},tanks:[{id:"A",liters:1000,dose_l_per_final_m3:10,capacity_final_m3:100,ingredients:[]},{id:"B",liters:500,dose_l_per_final_m3:20,capacity_final_m3:25,ingredients:[]}],delivery:{preparation:{limiting_stock_final_m3:25}}};
+  const text=farmerPreparationLines(plan,translate,true).join("\n");
+  assert.ok(text.includes("prepSetYield 25 m³"));
+  assert.ok(text.includes("prepTankYield 100 m³"));
+  assert.ok(text.includes("prepTankWithdrawal 100 L 10 m³"));
+  assert.ok(text.includes("prepTankWithdrawal 100 L 5 m³"));
+  assert.ok(!farmerPreparationLines(plan,translate,false).join("\n").includes("prepTankWithdrawal"));
+  assert.ok(!farmerPreparationLines({...plan,complete:false},translate,true).join("\n").includes("prepTankWithdrawal"));
+});
