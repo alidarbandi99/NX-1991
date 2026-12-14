@@ -531,8 +531,12 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
     notifications.reportError(null, t("solver.noAllowed"));
     return;
   }
-  const deliverySettings = manualAcidSolveSettings(stockSettings, solverAdjusters)
+  const configuredDelivery = manualAcidSolveSettings(stockSettings, solverAdjusters)
     || (includeDelivery ? stockSettings || { schema_version: 2, mode: "direct", tanks: {} } : null);
+  // Farmer nutrition always requests automatic chemistry screening; preserve real evidence and unknowns.
+  const deliverySettings = includeDelivery && configuredDelivery
+    ? { ...configuredDelivery, chemistry_screen_enabled: true }
+    : configuredDelivery;
   renderSolverResults(null);
   const version = solveRequests.reserve();
   deliverySolvePending = Boolean(deliverySettings);
