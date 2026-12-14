@@ -80,6 +80,9 @@ export function createWaterController({ api, i18n, notifications, onChange, onDr
   let waterProfiles = [];
   let roValues = {};
   let waterUnit = "mg_l";
+  const inputUnits = ["mg_l", "g_l", "mol_l", "mole_l", "meq_l"]; // mol_l is the legacy key for mmol/L.
+  const chargeMagnitude = { NH4:1, NO3:1, K:1, Ca:2, Mg:2, Na:1, SO4:2, Cl:1, HCO3:1, CO3:2, CaCO3:2 };
+  let lastWaterSummary = null;
   let summaryView = storageGet(SUMMARY_VIEW_KEY, "ion");
   let ionNitrogenExpanded = storageGet(ION_NITROGEN_EXPANDED_KEY, false);
   let mounted = false;
@@ -116,14 +119,39 @@ export function createWaterController({ api, i18n, notifications, onChange, onDr
   };
   const mgToMol = (key, value) => convertWaterUnitValue(key, value, (amount, mass) => amount / mass);
   const molToMg = (key, value) => convertWaterUnitValue(key, value, (amount, mass) => amount * mass);
-  const unitLabelForKey = (key) => key === "KH" ? "°dKH" : waterUnit === "mol_l" ? "mmol/L" : "mg/L";
+  // Element totals and unspecified species have no unique equivalent mass.
+  // Keep their explicitly labelled mass concentration in equivalent mode.
+  const effectiveInputUnit = key => {
+    if (key === "KH") return "hardness";
+    if (waterUnit === "g_l") return "g_l";
+    if (!getMolarMass(key)) return "mg_l";
+    if (waterUnit === "meq_l" && !Object.hasOwn(chargeMagnitude, key)) return "mg_l";
+    return waterUnit;
+  };
+  const unitLabelForKey = key => ({ hardness:"°dKH", mg_l:"mg/L", g_l:"g/L", mol_l:"mmol/L", mole_l:"mol/L", meq_l:"meq/L" })[effectiveInputUnit(key)];
+  const fromCanonical = (key, value) => {
+    const unit = effectiveInputUnit(key);
+    if (unit === "g_l") return value / 1000;
+    if (unit === "mol_l") return mgToMol(key, value);
+    if (unit === "mole_l") return mgToMol(key, value) / 1000;
+    if (unit === "meq_l") return mgToMol(key, value) * chargeMagnitude[key];
+    return value;
+  };
+  const toCanonicalUnit = (key, value) => {
+    const unit = effectiveInputUnit(key);
+    if (unit === "g_l") return value * 1000;
+    if (unit === "mol_l") return molToMg(key, value);
+    if (unit === "mole_l") return molToMg(key, value * 1000);
+    if (unit === "meq_l") return molToMg(key, value / chargeMagnitude[key]);
+    return value;
+  };
 
 function handleWaterValueInput(key, rawValue, isRo) {
   waterProfileRequests.invalidate();
   const values = isRo ? roValues : waterValues;
   const token = String(rawValue ?? "").trim();
   const parsed = parseAssayInput(token);
-  const toCanonical = (value) => waterUnit === "mol_l" ? molToMg(key, value) : value;
+  const toCanonical = (value) => toCanonicalUnit(key, value);
   const limit = token.startsWith("<") ? parseAssayInput(token.slice(1)) : null;
   if (!token) delete values[key];
   else if (Number.isFinite(parsed) && parsed >= 0) values[key] = toCanonical(parsed);
@@ -136,12 +164,12 @@ function handleWaterValueInput(key, rawValue, isRo) {
 
 function waterInputDisplay(key, rawValue) {
   if (Number.isFinite(rawValue)) {
-    const value = waterUnit === "mol_l" ? mgToMol(key, rawValue) : rawValue;
+    const value = fromCanonical(key, rawValue);
     return String(value);
   }
-  if (typeof rawValue === "string" && rawValue.startsWith("<") && waterUnit === "mol_l") {
+  if (typeof rawValue === "string" && rawValue.startsWith("<") && !["mg_l", "hardness"].includes(effectiveInputUnit(key))) {
     const limit = parseAssayInput(rawValue.slice(1));
-    if (Number.isFinite(limit) && limit > 0) return "<" + mgToMol(key, limit);
+    if (Number.isFinite(limit) && limit > 0) return "<" + fromCanonical(key, limit);
   }
   return rawValue === null ? "unknown" : (rawValue ?? "");
 }
@@ -162,7 +190,8 @@ function renderWaterSourceTable(body, values, isRo) {
     input.type = "text";
     input.inputMode = "text";
     input.min = "0";
-    input.step = waterUnit === "mol_l" && field.key !== "KH" ? "0.001" : "0.01";
+    const entryUnit = effectiveInputUnit(field.key);
+    input.step = ["mole_l", "g_l"].includes(entryUnit) ? "0.000001" : ["mol_l", "meq_l"].includes(entryUnit) ? "0.001" : "0.01";
     input.value = waterInputDisplay(field.key, values[field.key]);
     input.placeholder = "—";
     input.setAttribute("aria-label", [field.label, t(field.labelKey)].join(" · "));
@@ -773,7 +802,7 @@ function renderWaterProfileOptions() {
   function restoreSnapshot(snapshot = {}) {
     waterProfileRequests.invalidate();
     setRoAnalysis(snapshot.ro_mg_per_l);
-    waterUnit = snapshot.water_unit === "mol_l" ? "mol_l" : "mg_l";
+    waterUnit = inputUnits.includes(snapshot.water_unit) ? snapshot.water_unit : "mg_l";
     waterUnitToggle.checked = waterUnit === "mol_l";
     setOsmosisPercent(snapshot.osmosis_percent);
     waterProfileSelect.value = snapshot.water_profile_value || "";
@@ -814,6 +843,7 @@ function renderWaterProfileOptions() {
   }
 
   function renderCalculation(data) {
+    lastWaterSummary = { elements: data.water_elements_mg_per_l || {}, status: data.water_data_status || {} };
     renderSourceBreakdown(data.contribution_balance?.water_sources);
     const oxides = data.oxides_mg_per_l || {};
     const elements = data.final_elements_verified_mg_per_l
@@ -835,6 +865,7 @@ function renderWaterProfileOptions() {
   }
 
   function renderEmptyCalculation() {
+    lastWaterSummary = null;
     renderCalculation({});
   }
 
@@ -927,16 +958,23 @@ function renderWaterProfileOptions() {
       roAnalysisPanel.hidden = !useMeasuredRo.checked;
       scheduleRecalculate();
     });
-    waterUnitToggle.addEventListener("change", (event) => {
-      waterUnit = event.target.checked ? "mol_l" : "mg_l";
-      renderWaterTable();
-      onDraftChange();
-    });
+    waterUnitToggle.addEventListener("change", (event) => setInputUnit(event.target.checked ? "mol_l" : "mg_l"));
     summaryViewToggle?.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-summary-view]");
       if (button) setSummaryView(button.dataset.summaryView);
     });
     setSummaryView(summaryView);
+  }
+
+  function setInputUnit(unit) {
+    if (!inputUnits.includes(unit) || waterUnit === unit) return;
+    waterUnit = unit;
+    waterUnitToggle.checked = waterUnit === "mol_l";
+    renderWaterTable();
+    if (lastWaterSummary) renderWaterSummaryTable(waterSummaryTable, waterElementsForDisplay(lastWaterSummary.elements), lastWaterSummary.status);
+    else if (waterSummaryBadge) waterSummaryBadge.textContent = waterUnit === "mol_l" ? "mmol/L" : "mg/L";
+    waterUnitToggle.dispatchEvent(new Event("water-unit-changed", { bubbles: true }));
+    onDraftChange();
   }
 
   function refreshLocalized() {
@@ -951,6 +989,7 @@ function renderWaterProfileOptions() {
     formatOxideValue,
     get osmosisPercent() { return readOsmosisPercent(); },
     get inputUnit() { return waterUnit; },
+    setInputUnit,
     requireOsmosisPercent,
     get selectedProfile() { return waterProfileSelect.value || ""; },
     getSnapshot,
