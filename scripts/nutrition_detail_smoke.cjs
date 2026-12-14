@@ -8,7 +8,7 @@ const routes = [
   ["water","#waterValuesTable input"],["ro","#nutritionRoDraft"],["roAnalysis","#useMeasuredRo"],
   ...["cultivation","substrates","crop","stage"].map(key=>[key,"[data-choice-value]"]),
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
-  ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],["volume","#configLiters"],
+  ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],["volume","#nutritionVolumeDraft"],
   ["acid",'[data-acid-edit="chemical"]'],["prepAcid",'[data-acid-edit="chemical"]'],["temperature",".stock-form-section"],
   ["method","[data-choice-value]"],["tankSettings","#stockFinalFlow:visible, #nutritionFlowDraft"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
@@ -700,8 +700,37 @@ async function exerciseRecipe(page){
   await openStep(page,"fertilizer");
   assert.equal(await panel.locator('#solverAllowedFertilizers [aria-selected="true"]').count(), 4);
   await openStep(page,"volume");
-  await panel.locator("#configLiters").fill("1000");
-  await panel.locator("#configLiters").press("Tab");
+  const volume = panel.locator("#nutritionVolumeDraft");
+  const volumeUnit = panel.locator("#nutritionVolumeUnit");
+  const volumeCard = page.locator('#nutritionOverview [data-nutrition-action="volume"] small');
+  const original = await page.locator("#configLiters").inputValue();
+  assert.equal(await panel.locator("#nutritionReturn").isVisible(), false);
+  await volumeUnit.selectOption("liter");
+  await volume.fill("0");
+  await panel.locator("[data-volume-apply]").click();
+  assert.equal(await volume.getAttribute("aria-invalid"),"true");
+  await volume.fill("1000");
+  await volumeUnit.selectOption("cubic_meter");
+  assert.equal(Number(await volume.inputValue()),1);
+  await page.keyboard.press("Escape");
+  await panel.waitFor({state:"hidden"});
+  assert.equal(await page.locator("#configLiters").inputValue(),original);
+  await openStep(page,"volume");
+  await volumeUnit.selectOption("liter");
+  await panel.locator('[data-volume-preset="500"]').click();
+  await panel.waitFor({state:"hidden"});
+  assert.equal(Number(await page.locator("#configLiters").inputValue()),500);
+  await openStep(page,"volume");
+  await volume.fill("1000");
+  await volumeUnit.selectOption("cubic_meter");
+  assert.equal(Number(await volume.inputValue()),1);
+  await volumeUnit.selectOption("liter");
+  assert.equal(Number(await volume.inputValue()),1000);
+  await volume.press("Enter");
+  await panel.waitFor({state:"hidden"});
+  assert.equal(Number(await page.locator("#configLiters").inputValue()),1000);
+  assert.match(await volumeCard.textContent(), /1000.*L/);
+  console.log("NUTRITION FINAL SOLUTION VOLUME DRAFT, PRESETS AND UNIT ROUNDTRIP PASS");
   await exerciseDelivery(page);
   await closeStep(page);
   const economics=await configureEconomicRoundtrip(page);
