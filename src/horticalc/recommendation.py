@@ -159,7 +159,31 @@ def _rank(result, delivery, cost=None):
     )
 
 
-def _farmer_rank(result, delivery, cost=None):
+def _delivered_fit_inventory(result, plan):
+    """Use the stock planner's computed final inventory for ranking, not a second solver."""
+    if not plan or not plan.get("complete") or not plan.get("final_solution"):
+        return result
+    final = plan["final_solution"]
+    diagnostics = result["nutrient_diagnostics"]
+    rows = {}
+    for key, row in diagnostics["elements"].items():
+        # Known contributions and verified values have distinct meanings.
+        # Never replace an unknown verified concentration with zero.
+        if key not in final["final_elements_verified_mg_per_l"]:
+            rows[key] = row
+            continue
+        rows[key] = {
+            **row,
+            "water_mg_per_l": final["water_elements_verified_mg_per_l"].get(key),
+            "water_known_contribution_mg_per_l": final["water_elements_mg_per_l"].get(key, 0.0),
+            "fertilizer_mg_per_l": final["fertilizer_elements_mg_per_l"].get(key, 0.0),
+            "final_mg_per_l": final["final_elements_verified_mg_per_l"][key],
+            "final_known_contribution_mg_per_l": final["elements_mg_per_l"].get(key, 0.0),
+        }
+    return {**result, "nutrient_diagnostics": {**diagnostics, "elements": rows}}
+
+
+def _farmer_rank(result, delivery, cost=None, *, plan=None):
     """Keep safety and declared constraints ahead of avoidable nutritional error."""
     blockers = set(delivery["blocking_reasons"]) - {
         "nutrient_targets_unverified",
@@ -169,7 +193,7 @@ def _farmer_rank(result, delivery, cost=None):
     return (
         not delivery["can_apply"],
         len(blockers),
-        *farmer_fit_score(result),
+        *farmer_fit_score(_delivered_fit_inventory(result, plan)),
         *((cost["total_cost"],) if cost is not None else ()),
         len(result["fertilizers"]),
     )
@@ -285,7 +309,7 @@ def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settin
             "result": result,
             **delivery,
             **({"cost": cost} if cost is not None else {}),
-            "rank": _farmer_rank(result, delivery["delivery_checks"], cost)
+            "rank": _farmer_rank(result, delivery["delivery_checks"], cost, plan=delivery["delivery_plan"])
             if scientific_review
             else _rank(result, delivery["delivery_checks"], cost),
         }
