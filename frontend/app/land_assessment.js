@@ -366,7 +366,9 @@ export function mountLandAssessment({ i18n, shell, api }) {
       const selected = fieldId && records.find(entry => entry.id === fieldId);
       if (selected) {
         restore(selected,index);
-        if(pickedBounds){fieldIdDraft=fieldIdDraft||globalThis.crypto.randomUUID();setBox(pickedBounds,pickedPolygon);}
+        if(pickedBounds){fieldIdDraft=fieldIdDraft||globalThis.crypto.randomUUID();setBox(pickedBounds,pickedPolygon);
+          const [w,s,e,n]=pickedBounds;q("landLon").value=((w+e)/2).toFixed(7);q("landLat").value=((s+n)/2).toFixed(7);}
+
       }
       else if (index && [...q("landIndex").options].some(o => o.value === index)) q("landIndex").value = index;
       if (layer && [...q("landLayer").options].some(o => o.value === layer)) q("landLayer").value = layer;

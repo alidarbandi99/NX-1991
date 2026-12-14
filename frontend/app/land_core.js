@@ -170,6 +170,8 @@ function validateEdges(vertices){
   for(let i=0;i<n;i++){
     const a=vertices[i],b=vertices[(i+1)%n];
     if(a[0]===b[0]&&a[1]===b[1])throw new Error("invalidBounds");
+    const c=vertices[(i+2)%n];
+    if(onSegment(a,b,c)||onSegment(b,c,a))throw new Error("invalidBounds");
     for(let j=i+2;j<n;j++){
       if(i===0&&j===n-1)continue;
       if(segmentsIntersect(a,b,vertices[j],vertices[(j+1)%n]))throw new Error("invalidBounds");
@@ -180,7 +182,11 @@ export function validatePolygon(vertices,box){
   const actual=polygonBounds(vertices);
   if(box&&!actual.every((v,i)=>v===box[i]))throw new Error("invalidBounds");
   validateEdges(vertices);
-  if(polygonAreaHectares(vertices)<.0001)throw new Error("invalidBounds");
+  // Spherical integration alone can assign a tiny area to a collinear
+  // lon/lat ring. Reject it in the coordinate plane before measuring area.
+  const origin=vertices[0];
+  const twiceArea=vertices.reduce((sum,p,i)=>sum+cross(origin,p,vertices[(i+1)%vertices.length]),0);
+  if(Math.abs(twiceArea)<=1e-14||polygonAreaHectares(vertices)<.0001)throw new Error("invalidBounds");
   return vertices.map(p=>[...p]);
 }
 export function pointInPolygon(point,vertices){

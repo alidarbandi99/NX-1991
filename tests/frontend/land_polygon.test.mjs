@@ -22,3 +22,8 @@ test("archive persists real geometry and area, isolates geometry revisions",()=>
   assert.equal(fieldGeometryKey({...field,name:"B"}),fieldGeometryKey(field));
   assert.notEqual(fieldGeometryKey({...field,polygon:null}),fieldGeometryKey(field));
 });
+
+test("backtracking edges are rejected, ordinary collinear intermediate vertices are permitted",()=>{
+  assert.throws(()=>validatePolygon([[0,0],[.1,0],[.05,0],[.1,.1],[0,.1]]));
+  assert.doesNotThrow(()=>validatePolygon([[0,0],[.05,0],[.1,0],[.1,.1],[0,.1]]));
+});

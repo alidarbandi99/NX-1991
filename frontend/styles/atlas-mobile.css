@@ -615,6 +615,7 @@ html[data-ui-layout] #mobileAtlas > #landAssessmentDialog > #landFieldActions {
 #mobileAtlas .atlas-location-actions button[hidden]{display:none;}
 
 #mobileAtlas .atlas-location-actions{flex-wrap:wrap;}
-#mobileAtlas .atlas-location-actions button[aria-pressed],#mobileAtlas .atlas-location-actions button:nth-child(7){flex:1 1 7rem;}
+#mobileAtlas .atlas-location-actions button[aria-pressed],#mobileAtlas .atlas-location-actions button[data-boundary-undo]{flex:1 1 7rem;}
+#mobileAtlas .atlas-location-actions button[data-boundary-undo][hidden]{display:none;}
 .land-dossier-link{display:grid;gap:4px;padding:8px;border:1px solid var(--app-border);border-radius:8px;margin-block:6px;}
 #landOutput label{display:grid;gap:4px;margin-block:8px;}

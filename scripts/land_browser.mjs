@@ -78,6 +78,28 @@ try{
   await page.locator("#landExport").waitFor();
   await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
   await page.locator("#atlasMapFrame").waitFor();
+  // The new boundary editor and dossier are exercised through actual controls.
+  await atlas.locator('[data-atlas-target="boundary"]').click();
+  await baseMap.waitFor();
+  const polygonRect=await baseMap.boundingBox();
+  for(const [x,y] of [[.35,.35],[.65,.35],[.48,.65]])await baseMap.click({position:{x:polygonRect.width*x,y:polygonRect.height*y}});
+  await page.locator(".atlas-location-actions button").nth(3).click();
+  await page.locator("#landAssessmentDialog[open]").waitFor();
+  await page.locator("#landName").fill("Atlas polygon test field");
+  await page.locator("#landSaveField").click();
+  await page.locator("#atlasMapFrame").waitFor();
+  const savedPolygon=await page.evaluate(async()=>{
+    const {listReports}=await import("/app/land_store.js");return (await listReports()).find(r=>r.field.name==="Atlas polygon test field")?.field;
+  });
+  assert.equal(savedPolygon?.polygon?.length,3);assert.ok(savedPolygon.field_id&&savedPolygon.area_ha>0);
+  for(const target of ["compare","dossier"]){
+    await atlas.locator(`[data-atlas-target="${target}"]`).click();
+    await page.locator("#landAssessmentDialog[open]").waitFor();
+    await page.locator("#landOutput").filter({hasText:target==="compare"?"مقایسه زمانی":"پرونده علمی زمین"}).waitFor();
+    await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+    await page.locator("#atlasMapFrame").waitFor();
+  }
+  console.log("ATLAS POLYGON, COMPARISON AND DOSSIER ROUTES PASS");
   await atlas.locator('[data-atlas-target="add"]').click();
   await page.locator("#landAssessmentDialog").waitFor();
   for(const [id,value] of Object.entries({landName:"قطعه فلفل آزمون",landCrop:"فلفل",landWest:"۵۷٫۱",landSouth:"۲۷٫۲",landEast:"۵۷٫۱۱",landNorth:"۲۷٫۲۱"})){

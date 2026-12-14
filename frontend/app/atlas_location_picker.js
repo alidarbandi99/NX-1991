@@ -218,7 +218,9 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   const confirm = button("", () => { if (box) { const ring=polygonMode?polygonCoordinates():null;close();onConfirm(box,scientificLayer,ring); } });
   const cancel = button("×", close);
   const modeButton=button("",()=>{polygonMode=!polygonMode;vertices=[];first=null;second=null;box=null;confirm.disabled=true;refreshPolygonMode();draw();});
+  modeButton.dataset.boundaryMode="polygon";
   const undo=button("",()=>{vertices.pop();updatePolygonDraft();drawPolygon();});
+  undo.dataset.boundaryUndo="";
   function refreshPolygonMode(){modeButton.hidden=viewOnly;undo.hidden=viewOnly||!polygonMode;modeButton.textContent=i18n.t("land.polygonMode");modeButton.setAttribute("aria-pressed",String(polygonMode));undo.textContent=i18n.t("land.polygonUndo");if(polygonMode&&!viewOnly)updatePolygonDraft();else hint.textContent=viewOnly?i18n.t("land.hdViewHint"):labels()[1];}
   const credit = document.createElement("a");
   credit.textContent = "© OpenStreetMap";

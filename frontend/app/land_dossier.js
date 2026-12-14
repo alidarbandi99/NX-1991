@@ -16,7 +16,7 @@ export function comparableRasters(records,selected){
     fieldGeometryKey(r.field)===fieldGeometryKey(f)&&r.field.crop===f.crop&&r.field.use===f.use).map(r=>r.data);
 }
 export function comparisonDelta(first,second){
-  if(!first||!second||first.date>=second.date||first.quality!=="adequate"||second.quality!=="adequate"||
+  if(!first||!second||!Number.isFinite(Date.parse(first.date))||!Number.isFinite(Date.parse(second.date))||Date.parse(first.date)>=Date.parse(second.date)||first.quality!=="adequate"||second.quality!=="adequate"||
     !Number.isFinite(first.value)||!Number.isFinite(second.value))return null;
   return second.value-first.value;
 }
