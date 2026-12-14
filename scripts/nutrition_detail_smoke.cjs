@@ -98,6 +98,8 @@ async function assertDirectPage(page, key) {
     const viewport=page.viewportSize();
     assert.ok(bounds.width<viewport.width&&bounds.height<viewport.height,"Compact panel must leave overview visible");
     assert.equal(await panel.getAttribute("aria-modal"),"true");
+    const surface = await panel.evaluate(el => globalThis.getComputedStyle(el).backgroundColor);
+    assert.match(surface, /^rgb\(/, "Opaque compact panel: " + key);
     assert.equal(await page.locator(".nutrition-popup-backdrop").isVisible(),true);
   }
   assert.equal(await page.locator("#nutritionShade").count(), 0);
@@ -564,6 +566,17 @@ async function exerciseAcidPopups(page) {
     await popup.waitFor({state:"visible"});
     const bounds=await popup.boundingBox();
     assert.ok(bounds.width<390&&bounds.height<844*.8,"Compact dialog bounds");
+    const style=await popup.evaluate(el=>{
+      const css=globalThis.getComputedStyle(el);
+      return {background:css.backgroundColor,opacity:css.opacity};
+    });
+    assert.equal(style.background,"rgb(255, 255, 255)",key+" opaque dialog");
+    assert.equal(style.opacity,"1",key+" visible dialog");
+    if(["measured_ph","alkalinity_mg_l_as_caco3","density_g_ml","water_temperature_c","water_liters","alkalinity_meq_l","residual_meq_l"].includes(key)){
+      assert.equal(await popup.locator("[data-acid-choice]").count(),0,key+" manual only");
+      assert.equal(await popup.getAttribute("data-editor-kind"),"number");
+      assert.equal(await popup.locator("[data-acid-manual]").isVisible(),true);
+    }
     if(bank)await popup.locator('[data-acid-choice="'+value+'"]').click();
     else {
       await popup.locator("[data-acid-manual]").fill(value);
@@ -572,6 +585,14 @@ async function exerciseAcidPopups(page) {
     await popup.waitFor({state:"hidden"});
   }
   await edit("chemical","HNO3",true);
+  await panel.locator('[data-acid-edit="chemical"]').click();
+  await popup.waitFor({state:"visible"});
+  const selected=popup.locator('[data-acid-choice="HNO3"]');
+  assert.equal(await selected.getAttribute("aria-pressed"),"true");
+  assert.equal(await selected.evaluate(el=>globalThis.getComputedStyle(el).backgroundColor),"rgb(229, 244, 233)");
+  assert.equal(await selected.evaluate(el=>globalThis.getComputedStyle(el).boxShadow),"none");
+  await popup.locator("[data-acid-cancel]").click();
+  await popup.waitFor({state:"hidden"});
   await edit("measured_ph","7.9");
   await edit("alkalinity_mg_l_as_caco3","120");
   await edit("target_ph","5.8",true);
