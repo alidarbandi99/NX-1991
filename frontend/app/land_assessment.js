@@ -613,8 +613,8 @@ export function mountLandAssessment({ i18n, shell, api }) {
     else selectLandPage("field");
   });
   i18n.onLocaleChange(render);
-  function chooseLayer(onSelect){inputEditors.bank(q("landLayer"),onSelect);}
-  function chooseSoilProperty(onSelect){inputEditors.bank(q("landProperty"),onSelect);}
+  function chooseLayer(onSelect,value){applyBankValue("landLayer",value);inputEditors.bank(q("landLayer"),onSelect);}
+  function chooseSoilProperty(onSelect,value){applyBankValue("landProperty",value);inputEditors.bank(q("landProperty"),onSelect);}
   function chooseRasterIndex(onSelect){inputEditors.choose(t("index"),RASTER_INDEX_KEYS.map(key=>({value:key,textContent:key.toUpperCase()})),onSelect);}
   return { open, renderDetail, leave, chooseLayer, chooseSoilProperty, chooseRasterIndex, showSource:inputEditors.source, atlasSelection: () => explicitAtlasSelection };
 }

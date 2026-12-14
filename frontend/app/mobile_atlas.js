@@ -266,14 +266,14 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     const kinds = { scenes: ["sentinel", "eopf"], soil: ["soilgrids"], analyze: ["raster", "sentinel", "eopf"] }[target];
     const records = fieldRecords();
     const record = kinds ? newest(records.filter(r => kinds.includes(r.data?.kind))) :
-      target === "source" ? newest(Object.values(evidence.records)) || displayedMap :
+      target === "source" ? newest(Object.values(evidence.records)) || displayedMap || newest(records.filter(r=>r.data)) :
       ["advanced","terrain"].includes(target) ? newest(records.filter(r=>r.data?.kind==="raster"&&(target!=="terrain"||r.data.provider!=="planetary"))) :
       target === "report" ? newest(records.filter(r => r.data)) : null;
     const route = { add: "map-add", layers: "map-layers", boundary:"map-boundary" }[target] || "map-details";
     if(target==="advanced"&&!record){openDetails(route,{target:"landAnalyzeAll"});return;}
     if(target==="advanced"){landAssessment.chooseRasterIndex(index=>openDetails(route,{target:"landOutput",record,index}));return;}
-    if(target==="layers"){landAssessment.chooseLayer(selectLayer);return;}
-    if(target==="soil"){landAssessment.chooseSoilProperty(property=>openDetails(route,{target:"landProperty",record,property}));return;}
+    if(target==="layers"){landAssessment.chooseLayer(selectLayer,layer);return;}
+    if(target==="soil"){landAssessment.chooseSoilProperty(property=>openDetails(route,{target:"landProperty",record,property}),record?.data?.property);return;}
     if(target==="source"&&record?.data){landAssessment.showSource(record.data);return;}
     if(target==="terrain"&&!record)return;
     openDetails(route, { target: targets[target], record });

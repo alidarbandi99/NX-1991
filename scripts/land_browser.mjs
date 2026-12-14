@@ -99,7 +99,8 @@ try{
   // Direct dashboard controls, including the three scientific layers and map positioning.
   await page.locator("#atlasRecenter").click();await preview.waitFor();
   const beforeZoom=Number(await preview.getAttribute("data-zoom-level"));
-  await page.locator("#atlasZoomOut").click();
+  await page.keyboard.press("Escape");await preview.waitFor({state:"hidden"});
+  await page.locator("#atlasZoomOut").click();await preview.waitFor();
   assert.equal(Number(await preview.getAttribute("data-zoom-level")),Math.max(1,beforeZoom-1));
   await page.keyboard.press("Escape");await preview.waitFor({state:"hidden"});
   for(const layer of ["tcc","map","fcc"]){
