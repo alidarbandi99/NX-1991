@@ -1056,3 +1056,87 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 #nutritionDetailBody .acid-edit-actions > button {
   flex: 1;
 }
+
+/* Compact owner-approved overlays reuse the existing detail controller and live banks. */
+.nutrition-popup-backdrop:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgb(16 31 23 / 35%);
+  touch-action: none;
+}
+
+#nutritionDetailPanel[data-presentation]:not([data-presentation="page"]):not([hidden]) {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1001;
+  inline-size: min(calc(100vw - 32px), 520px);
+  max-block-size: min(78dvh, 680px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  border: 1px solid #d7e3da;
+  border-radius: 1rem;
+  background: #fff;
+  color: #14241c;
+  box-shadow: 0 12px 40px rgb(16 31 23 / 22%);
+}
+
+#nutritionDetailPanel[data-presentation="number"]:not([hidden]) {
+  inline-size: min(calc(100vw - 48px), 340px);
+}
+
+#nutritionDetailPanel[data-presentation]:not([data-presentation="page"]) > header.detail-dialog-heading {
+  background: #fff;
+  color: #14241c;
+}
+
+#nutritionDetailPanel[data-presentation]:not([data-presentation="page"]) #nutritionReturn {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+#nutritionDetailPanel[data-presentation]:not([data-presentation="page"]) #nutritionDetailBody {
+  background: #fff;
+}
+
+#nutritionDetailPanel[data-presentation="number"] #nutritionDetailBody {
+  display: grid;
+  gap: .55rem;
+}
+
+#nutritionDetailPanel[data-presentation="number"] #nutritionDetailBody > * {
+  margin: 0;
+}
+
+#nutritionDetailPanel[data-presentation="number"] input {
+  inline-size: 100%;
+  text-align: center;
+  direction: ltr;
+}
+
+#nutritionDetailPanel[data-presentation="bank"] .nutrition-choice {
+  padding: .6rem .7rem;
+  border-radius: .45rem;
+  background: #fff;
+  color: #14241c;
+}
+
+#nutritionDetailPanel[data-presentation]:not([data-presentation="page"]) :is(.nutrition-choice[aria-pressed="true"], #solverAllowedFertilizers [aria-selected="true"]) {
+  color: #16633c;
+  background: #e5f4e9;
+  font-weight: 700;
+}
+
+#nutritionDetailPanel[data-presentation="bank"] #solverAllowedFertilizers {
+  overflow: visible;
+}
+
+#nutritionDetailPanel[data-presentation="bank"] .nutrition-formula-list {
+  gap: .2rem;
+}
+
+#nutritionDetailPanel[data-presentation="bank"] .nutrition-formula-source {
+  display: none;
+}
