@@ -205,14 +205,8 @@ def source_water_chemistry(calculation, mm, evidence, *, temperature_c=25.0, all
             # A blend of two explicitly analysed streams can use the same
             # bicarbonate-only estimate as a premixed sample at measured pH.
             # Do not extend that approximation to an unmeasured RO stream.
-            measured_blend = (
-                0 < fraction < 1
-                and calculation.water_input_mg_l is not None
-                and calculation.ro_water_input_mg_l is not None
-            )
-            approximate = (
-                allow_bicarbonate_approximation and 0 < ph <= 8.1 and (fraction in (0, 1) or measured_blend)
-            )
+            measured_blend = 0 < fraction < 1 and all(source is not None for _, source in sources)
+            approximate = allow_bicarbonate_approximation and 0 < ph <= 8.1 and (fraction in (0, 1) or measured_blend)
             parts = [
                 (share, *_analysis_alkalinity(source, mm, bicarbonate_only=approximate))
                 for share, source in sources
