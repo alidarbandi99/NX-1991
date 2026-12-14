@@ -52,7 +52,7 @@ async function publicToken(signal){
   const response=await providerResponse(PC_TOKEN,signal);
   const data=await response.json();
   if(typeof data.token!=="string"||data.token.length>4096)throw invalid();
-  const token=new URLSearchParams(data.token);
+  const token=new globalThis.URLSearchParams(data.token);
   const expires=Date.parse(data["msft:expiry"]||token.get("se"));
   if(!token.get("sig")||!Number.isFinite(expires)||expires<=Date.now()+120000)throw invalid();
   return data.token.replace(/^\?/,"");
