@@ -22,7 +22,7 @@ const flowWords = {
   zh:["最终灌溉流量（升/小时）","填写每小时进入灌溉管网的水量，而非储罐容量。未知时留空。"],
 };
 const cropKeys = ["cultivation","substrates","crop","stage"];
-const compactKeys = new Set(["waterBank","soilLink","tissueLink",...cropKeys,"formula","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"]);
+const compactKeys = new Set(["waterBank","soilLink","tissueLink",...cropKeys,"formula","fertilizer","volume","acid","prepAcid","temperature","method","output","prepPlan"]);
 const bankKeys = new Set(["waterBank","formula","fertilizer","crop","substrates","stage"]);
 const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", newFormula: "common.profileNameSave", newFertilizer: "editor.labelTitle" };
 const q = id => document.getElementById(id);
@@ -191,8 +191,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const waterTemperature=setup?.carrier_temperature?.temperature_c ?? setup?.irrigation_acid?.water_temperature_c;
     tile(solution,"temperature","gold","home-thermal",waterTemperature == null ? "— °C" : waterTemperature + " °C");
     const mode = q("stockDeliveryMode");
-    tile(solution,"method","aqua","home-modules",setup?.mode ? mode.selectedOptions[0]?.textContent : t("methods"));
-    tile(solution,"tankSettings","aqua","cl-sliders","—");
+    tile(solution,"method","aqua","home-modules",setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? "" : " · " + Object.keys(setup.tanks || {}).length) : t("methods"));
   }
   function renderTargetCards() {
     const target = section("targets");
@@ -645,23 +644,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       transfer(q("solverConfigResetDefaults"));
       addPanelButton(t("apply"), closePanel, true);
     },
-    tankSettings() {
-      const w=flowWords[i18n.getLocale()]||flowWords.en;
-      body.append(node("p","hint",w[1]));
-      if(q("stockDeliveryMode").value==="direct"){
-        renderNumericDraft({source:q("stockFinalFlow"),id:"nutritionFlowDraft",label:w[0],valid:value=>value>0,allowBlank:true});
-      }else{
-        for (const element of stocks.manualSetupNodes("tankSettings")) transfer(element);
-        const flow=q("stockFinalFlow");
-        const caption=flow.parentElement.querySelector("[data-stock-delivery-label]");
-        if(caption){
-          const original=caption.textContent;
-          caption.textContent=w[0];
-          cleanup.push(()=>{caption.textContent=original;});
-        }
-        addPanelButton(t("apply"), closePanel, true);
-      }
-    },
     output() {
       for (const value of [false, true]) {
         const button = addPanelButton(currentRoutes()[Number(value)], () => {
@@ -777,7 +759,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function presentationFor(key) {
     if (!isCompact(key)) return "page";
     if (bankKeys.has(key)) return "bank";
-    return key==="volume"||targetKey(key)||(key==="tankSettings"&&q("stockDeliveryMode").value==="direct")?"number":"popup";
+    return key==="volume"||targetKey(key)?"number":"popup";
   }
 
   function renderFarmerReport(revision) {
@@ -962,7 +944,19 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       done.dataset.volumeApply="true";
     }
     else if (key === "method") {
-      renderChoices(q("stockDeliveryMode"));
+      const w = flowWords[i18n.getLocale()] || flowWords.en;
+      body.append(node("p", "hint", w[1]));
+      const form = node("section", "nutrition-stock-setup");
+      body.append(form);
+      for (const control of stocks.manualSetupNodes("method")) transfer(control, form);
+      const assignments = node("section", "nutrition-stock-assignment-host");
+      form.append(assignments);
+      const catalogue = new Map(solver.fixedDoseCatalogue.map(item => [item.name, item.label]));
+      const result = solver.lastResult;
+      const names = [...new Set([...solver.allowedFertilizers, ...(result?.fertilizers || []).map(item => item.name)])];
+      const materials = names.map(name => ({ name, label: catalogue.get(name) || name }));
+      cleanup.push(stocks.mountManualPreparation(assignments, materials, result?.delivery_plan?.settings?.assignments || {}));
+      addPanelButton(t("apply"), closePanel, true);
     } else if (["acid","prepAcid","temperature"].includes(key)) {
       for (const element of stocks.manualSetupNodes(key)) transfer(element);
       addPanelButton(t("apply"), closePanel, true);
@@ -989,7 +983,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     }
     q("nutritionDetailTitle").tabIndex = -1;
-    const entry = element?"nutritionTargetDraft":{ volume: "nutritionVolumeDraft", tankSettings: "nutritionFlowDraft", water: null }[key];
+    const entry = element?"nutritionTargetDraft":{ volume: "nutritionVolumeDraft", water: null }[key];
     (q(entry) || q("nutritionDetailTitle")).focus({ preventScroll: true });
   }
   panel.addEventListener("keydown", event => {

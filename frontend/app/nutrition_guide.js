@@ -122,7 +122,7 @@ export function renderNutritionGuide(body, locale, t) {
   const lab=el("section","nutrition-guide-lab");
   lab.append(el("h3","nutrition-guide-heading",w[1]),el("p","",w[2]),el("h4","nutrition-guide-subtitle",w[3]),el("p","nutrition-guide-parameters",w[4]),el("p","nutrition-guide-warning",w[5]));
   guide.append(lab,el("h3","nutrition-guide-heading",w[6]));
-  const groups=[["water"],["ro"],["cultivation","substrates","crop","stage","formula"],["fertilizer"],["economics","overrides"],["volume","acid"],["prepAcid","temperature","method","tankSettings"],["targets","checks","calculate"],["report","history","output"]];
+  const groups=[["water"],["ro"],["cultivation","substrates","crop","stage","formula"],["fertilizer"],["economics","overrides"],["volume","acid"],["prepAcid","temperature","method"],["targets","checks","calculate"],["report","history","output"]];
   groups.forEach((keys,i)=>{
     const section=el("section","nutrition-guide-step");
     const heading=el("h4","nutrition-guide-step-title");

@@ -1738,3 +1738,20 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 .nutrition-guide-number { color:#247269; border:1px solid currentColor; min-width:1.55rem; text-align:center; border-radius:.4rem; flex:none; }
 #nutritionOverview .nutrition-toolbar h2 { min-width:0; overflow-wrap:anywhere; }
 #nutritionOverview .nutrition-toolbar-actions { flex-shrink:0; }
+
+/* One shared preparation workspace; real stock controller fields are moved, not copied. */
+.nutrition-stock-setup { display:grid; gap:.75rem; min-width:0; }
+.nutrition-stock-setup [hidden] { display:none !important; }
+.nutrition-stock-setup .stock-form-section { display:grid; grid-template-columns:minmax(0,1fr); gap:.55rem; }
+.nutrition-stock-setup .stock-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; margin:.4rem 0; }
+.nutrition-stock-setup #stockTankSettings { grid-template-columns:minmax(0,1fr); }
+.nutrition-stock-setup label { min-width:0; overflow-wrap:anywhere; }
+.nutrition-stock-setup :is(input:not([type="checkbox"]),select) { width:100%; min-width:0; max-width:100%; box-sizing:border-box; min-height:44px; }
+.nutrition-stock-tank { border:1px solid #cbded3; border-radius:.65rem; padding:.6rem; min-width:0; margin:0; }
+.nutrition-stock-tank legend { color:#24774e; font-weight:700; }
+.nutrition-stock-tank-basic { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
+.nutrition-stock-tank-advanced, .nutrition-stock-assignments { padding:.55rem; border:1px solid #cbded3; border-radius:.55rem; min-width:0; }
+.nutrition-stock-tank-advanced summary, .nutrition-stock-assignments summary { font-weight:650; cursor:pointer; }
+.nutrition-stock-tank-advanced[open] > :not(summary), .nutrition-stock-assignments[open] > :not(summary) { margin-block:.45rem; }
+.nutrition-stock-assignments label { display:grid; gap:.25rem; }
+.nutrition-stock-setup .stock-input { min-width:0; }

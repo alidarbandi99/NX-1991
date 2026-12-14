@@ -10,7 +10,7 @@ const routes = [
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],["volume","#nutritionVolumeDraft"],
   ["acid",'[data-acid-chemical="irrigation"]'],["prepAcid",'[data-acid-edit="chemical"]'],["temperature",".stock-form-section"],
-  ["method","[data-choice-value]"],["tankSettings","#stockFinalFlow:visible, #nutritionFlowDraft"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
+  ["method","#stockDeliveryMode:visible"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],["guide",".nutrition-guide-lab"],
   ["waterBank",".nutrition-formula-list"],
@@ -92,29 +92,44 @@ async function download(page,button,extension){
   if(extension===".pdf")assert.equal(bytes.subarray(0,5).toString(),"%PDF-");
 }
 async function exerciseDelivery(page){
+  await closeStep(page);
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="tankSettings"]').count(),0);
+  const panel=await openStep(page,"method");
+  const mode=panel.locator("#stockDeliveryMode");
   for(const value of ["ab","multi","direct"]){
-    const method=await openStep(page,"method");
-    await method.locator(`[data-choice-value="${value}"]`).click();
-    await method.waitFor({state:"hidden"});
-    assert.equal(await page.locator("#stockDeliveryMode").inputValue(),value);
-    const panel=await openStep(page,"tankSettings");
+    await mode.selectOption(value);
+    assert.equal(await panel.isVisible(),true);
+    assert.equal(await mode.inputValue(),value);
     if(value==="multi"){
       await panel.locator("#stockTankCount").selectOption("12");
-      assert.equal(await panel.locator('#stockTankSettings input[data-field="liters"]').count(),12);
-      assert.equal(await panel.locator('#stockTankSettings input[data-tank="L"][data-field="liters"]').count(),1);
+      assert.equal(await panel.locator("[data-manual-tank]").count(),12);
+      assert.equal(await panel.locator('[data-manual-tank="L"]').count(),1);
+      await panel.locator("#stockIndependent").check();
+      assert.equal(await panel.locator('#stockTankSettings input[data-field="liters"]:visible').count(),12);
+      const last=panel.locator('[data-tank="L"][data-field="liters"]');
+      await last.fill("20");
+      assert.equal(await last.inputValue(),"20");
+      await panel.locator("#stockIndependent").uncheck();
     }
-    if(value==="ab")assert.equal(await panel.locator('#stockTankSettings input[data-field="liters"]').count(),2);
+    if(value==="ab"){
+      assert.equal(await panel.locator("[data-manual-tank]").count(),2);
+      const assignment=panel.locator('[data-manual-stock-assignment="KNO₃"]');
+      if(await assignment.count()){
+        await panel.locator(".nutrition-stock-assignments summary").click();
+        await assignment.selectOption("A");
+        assert.equal(await assignment.inputValue(),"A");
+        await assignment.selectOption("");
+      }
+    }
     if(value==="direct"){
-      assert.equal(await panel.locator("#stockVolume, #stockFactor").count(),0);
-      await panel.locator("#nutritionFlowDraft").fill("1200");
+      assert.equal(await panel.locator("#stockVolume:visible, #stockFactor:visible").count(),0);
+      assert.equal(await panel.locator("[data-manual-stock-assignment]:visible").count(),0);
+      await panel.locator("#stockFinalFlow").fill("1200");
       await panel.locator("#nutritionDetailBody > button").last().click();
       await panel.waitFor({state:"hidden"});
-      await openStep(page,"tankSettings");
-      assert.equal(await panel.locator("#nutritionFlowDraft").inputValue(),"1200");
-      await panel.locator("#nutritionFlowDraft").fill("");
-      await panel.locator("#nutritionDetailBody > button").last().click();
-      await panel.waitFor({state:"hidden"});
-      await openStep(page,"tankSettings");
+      await openStep(page,"method");
+      assert.equal(await panel.locator("#stockFinalFlow").inputValue(),"1200");
+      await panel.locator("#stockFinalFlow").fill("");
     }
     await capture(page,"fa-method-"+value);
   }
@@ -122,7 +137,7 @@ async function exerciseDelivery(page){
 async function assertDirectPage(page, key) {
   const panel = page.locator("#nutritionDetailPanel");
   assert.equal(await panel.getAttribute("data-navigation-key"), key);
-  const compact=["waterBank","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"].includes(key);
+  const compact=["waterBank","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","fertilizer","volume","acid","prepAcid","temperature","method","output","prepPlan"].includes(key);
   assert.equal(await page.locator('#nutritionOverview [role="dialog"]:visible').count(), Number(compact));
   assert.equal(await page.locator("#nutritionDetailPanel:visible").count(), 1);
   assert.equal(await page.locator("#nutritionWorkbench").isVisible(), compact);
@@ -147,7 +162,7 @@ async function exerciseMainButtons(page) {
   assert.deepEqual(actions, [
     "guide", "history", "report", "water", "ro",
     "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "economics", "overrides",
-    "volume", "acid", "prepAcid", "temperature", "method", "tankSettings", "output", "targets",
+    "volume", "acid", "prepAcid", "temperature", "method", "output", "targets",
     "checks", "calculate",
   ]);
   for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {
@@ -794,7 +809,8 @@ async function exerciseAcidPopups(page) {
   await edit("chemical","",true);
   await closeStep(page);
   const method=await openStep(page,"method");
-  await method.locator('[data-choice-value="ab"]').click();
+  await method.locator("#stockDeliveryMode").selectOption("ab");
+  await method.locator("#nutritionDetailBody > button").last().click();
   await method.waitFor({state:"hidden"});
   await openStep(page,"prepAcid");
   const tankA=panel.locator('[data-preparation-acid-scope="A"]');
@@ -842,7 +858,8 @@ async function exerciseAcidPopups(page) {
   await edit("chemical","",true,true,tankB);
   await closeStep(page);
   await openStep(page,"method");
-  await method.locator('[data-choice-value="direct"]').click();
+  await method.locator("#stockDeliveryMode").selectOption("direct");
+  await method.locator("#nutritionDetailBody > button").last().click();
   await method.waitFor({state:"hidden"});
   console.log("NUTRITION PREPARATION ACID AB INDEPENDENT PAYLOAD PASS");
   console.log("NUTRITION ACID COMPACT EDITOR AND REAL PAYLOAD PASS");
