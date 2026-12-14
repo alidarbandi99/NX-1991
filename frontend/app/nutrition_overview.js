@@ -184,8 +184,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const formula = section("formulaGroup").grid;
     const matching = Array.from(q("profileSelect").options).filter(o => o.value).length;
     tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || matching + " " + t("matching"));
-    tile(formula,"fertilizer","gold","home-flask",solver.allowedFertilizers.length + " / " + solver.fertilizerCount + " " + t("fertilizers"));
     tile(formula, "mode", "aqua", "cl-sliders", t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice"));
+    tile(formula,"fertilizer","gold","home-flask",solver.allowedFertilizers.length + " / " + solver.fertilizerCount + " " + t("fertilizers"));
     tile(formula, "fertilizerTools", "green", "cl-sliders", "—");
     tile(formula, "economics", "gold", "home-flask", "—");
     tile(formula, "overrides", "purple", "cl-sliders", "—");
@@ -664,11 +664,12 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     if (key === "calculate") {
       if (running) return;
       if(!solver.hasWueDraft&&!Object.entries(solver.targets).some(([k,v])=>!["Na","Cl"].includes(k)&&Number.isFinite(v))){open("formula",ex(2));return;}
-      if(!solver.allowedFertilizers.length){open("fertilizer",ex(3));return;}
+      const automatic = q("solverAutoRecommend").checked;
+      if(!automatic&&!solver.allowedFertilizers.length){open("fertilizer",ex(3));return;}
       running = true;
       refresh();
       let result;
-      try { result = await solver.runSolve({ allowAutoApply:false, includeDelivery:true, balanceFarmerDraft:true }); }
+      try { result = await solver.runSolve({ allowAutoApply:false, includeDelivery:true, balanceFarmerDraft:true, ensureAutomaticSelection:automatic }); }
       finally { running = false; refresh(); }
       if (result && result === solver.lastResult && shell.isActive("nutrition")) {
         if (industrialSelected && enterIndustrial()) return;

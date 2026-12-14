@@ -518,8 +518,13 @@ async function solveRecipe(stockSettings = null, balanceFarmerDraft = false) {
   return { data, payload: { ...payload, ...(stockSettings ? { stock_settings: stockSettings } : {}) } };
 }
 
-async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery = false, balanceFarmerDraft = false } = {}) {
+async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery = false, balanceFarmerDraft = false, ensureAutomaticSelection = false } = {}) {
   if (recommendationTimer) window.clearTimeout(recommendationTimer);
+  if (ensureAutomaticSelection && autoRecommendInput?.checked) {
+    // Never solve with a stale/manual selection while a new recommendation is pending.
+    const proposal = await recommendFromBank({ automatic: false });
+    if (!proposal || !autoRecommendInput.checked) return;
+  }
   try { if (stockSettings === undefined) stockSettings = getStockSettings(); }
   catch (error) { notifications.reportError(error, t("errors.solveFailed")); return; }
   if (!solverAllowedFertilizers.length) {
@@ -565,12 +570,17 @@ async function recommendFromBank({ automatic = false } = {}) {
       ...payload, ...(stockSettings ? { stock_settings: stockSettings } : {}),
     }, t("errors.solveFailed"));
     if (!solveRequests.isCurrent(version)) return;
+    const known = new Set(fertilizerOptions.map(({ name }) => name));
+    if (!Array.isArray(proposal.recommended_names) || !proposal.recommended_names.length || proposal.recommended_names.some(name => !known.has(name))) {
+      throw new Error(t("solver.noAllowed"));
+    }
     // In smart mode the proposal is editable; never automatically apply or save it.
     updateSolverAllowedFertilizers(proposal.recommended_names, "replace", { persist: false });
     lastSolveRequest = { ...payload, fertilizers_allowed: proposal.recommended_names };
     lastRecommendation = proposal;
     renderSolverResults({ ...proposal.result, delivery_plan: proposal.delivery_plan, delivery_error: proposal.delivery_error, delivery_checks: proposal.delivery_checks });
     renderRecommendationStatus(recommendationStatus, proposal, t, (value) => formatNumber(value, nutrientFormatter));
+    return proposal;
   } catch (error) {
     if (!solveRequests.isCurrent(version)) return;
     if (recommendationStatus) recommendationStatus.textContent = error?.message || t("errors.solveFailed");
@@ -622,6 +632,7 @@ function applyNutrientSolution(solution) {
     renderSolverTargetsTable();
   }
   renderSolverResults(null);
+  scheduleRecommendation();
 }
 
 function resetSolverTargets() {

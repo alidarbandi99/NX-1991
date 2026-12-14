@@ -223,6 +223,50 @@ async function exerciseDrawers(page) {
   assert.equal(await page.locator("#nutritionWorkbench").evaluate(el => el.inert), false);
   assert.deepEqual(await shellPosition(), baseline);
 }
+async function exerciseAutomaticFertilizers(page) {
+  const overview=page.locator("#nutritionOverview");
+  const panel=page.locator("#nutritionDetailPanel");
+  const order=await overview.locator("[data-nutrition-action]").evaluateAll(nodes=>nodes.map(n=>n.dataset.nutritionAction));
+  assert.ok(order.indexOf("formula")<order.indexOf("mode")&&order.indexOf("mode")<order.indexOf("fertilizer"));
+  await openStep(page,"formula");
+  await panel.locator('[data-formula-id="AGR001_Yara2026_p53_Base.yml"]').click();
+  await panel.waitFor({state:"hidden"});
+  await openStep(page,"fertilizerTools");
+  await panel.locator("#solverAllowedClear").click();
+  await closeStep(page);
+  await openStep(page,"mode");
+  const recommend=page.waitForResponse(r=>r.url().endsWith("/recommend")&&r.request().method()==="POST",{timeout:120000});
+  await panel.getByRole("button",{name:"پیشنهاد خودکار",exact:true}).click();
+  await panel.waitFor({state:"hidden"});
+  const proposed=await recommend;
+  assert.equal(proposed.status(),200);
+  const proposal=await proposed.json();
+  assert.ok(proposal.recommended_names.length>0);
+  await openStep(page,"fertilizer");
+  await panel.locator('#solverAllowedFertilizers [aria-selected="true"]').first().waitFor();
+  const selected=await panel.locator('#solverAllowedFertilizers [aria-selected="true"]').evaluateAll(rows=>rows.map(r=>r.dataset.fertilizerName));
+  assert.deepEqual([...selected].sort(),[...proposal.recommended_names].sort());
+  await closeStep(page);
+  await openStep(page,"fertilizerTools");
+  await panel.locator("#solverAllowedClear").click();
+  await closeStep(page);
+  // Calculation must request a fresh recommendation even with an empty bank selection.
+  const next=page.waitForResponse(r=>r.url().endsWith("/recommend")&&r.request().method()==="POST",{timeout:120000});
+  const solved=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST",{timeout:180000});
+  await overview.locator('[data-nutrition-action="calculate"]').click();
+  const fresh=await next;assert.equal(fresh.status(),200);
+  const names=(await fresh.json()).recommended_names;
+  const response=await solved;assert.equal(response.status(),200);
+  assert.deepEqual([...response.request().postDataJSON().fertilizers_allowed].sort(),[...names].sort());
+  assert.ok((await response.json()).fertilizers.length>0);
+  await panel.locator(".nutrition-report-content").waitFor();
+  await closeStep(page);
+  await openStep(page,"mode");
+  await panel.getByRole("button",{name:"انتخاب دستی",exact:true}).click();
+  await panel.waitFor({state:"hidden"});
+  assert.equal(await page.locator("#solverAutoRecommend").isChecked(),false);
+  console.log("NUTRITION AUTOMATIC FERTILIZER BANK AND REAL SOLVE PASS",JSON.stringify(names));
+}
 async function exerciseRecipe(page){
   let panel=await openStep(page,"water");
   await panel.locator('#waterValuesTable input[data-water-key="Ca"]').fill("30");
@@ -333,6 +377,7 @@ async function exerciseHistory(page){
     await exerciseMainButtons(page);
     await exercisePersonalWaterBank(page);
     await exerciseDrawers(page);
+    await exerciseAutomaticFertilizers(page);
     await exerciseRecipe(page);
     for(const key of ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"]){
       if(await page.locator("#nutritionDetailPanel").isVisible())await closeStep(page);
