@@ -23,6 +23,8 @@ try{
   const atlas = page.locator("#mobileAtlas");
   await atlas.waitFor();
   assert.equal(await page.locator("#landAssessmentDialog").isVisible(), false);
+  const dashboardButtons=atlas.locator("button[data-atlas-target],button[data-atlas-layer],button[data-atlas-index],.mobile-atlas-map-tools button,.atlas-science-links button");
+  assert.equal(await dashboardButtons.count(),33,"All 33 dedicated Atlas dashboard buttons must exist");
   // Verify real mobile viewport and shared chrome at actual phone dimensions.
   await page.setViewportSize({width:412,height:915});
   await page.waitForFunction(()=>document.documentElement.dataset.uiLayout==="mobile");
@@ -78,6 +80,24 @@ try{
   await page.locator("#landSaveField").click();
   await page.locator("#atlasRecords option").filter({hasText:"Atlas OSM test field"}).waitFor({state:"attached"});
   await page.locator("#atlasMapFrame").waitFor();
+  // Exercise the dashboard road layer, not just its preview-layer counterpart.
+  await atlas.locator('[data-atlas-layer="road"]').click();
+  await preview.waitFor();
+  assert.equal(await preview.getAttribute("data-preview-layer"),"road");
+  await page.keyboard.press("Escape");
+  await preview.waitFor({state:"hidden"});
+  assert.equal(await atlas.locator('[data-atlas-target="details"]').isEnabled(),true,"Road view must retain the selected field controls");
+  await page.locator("#atlasHD").click();
+  await preview.waitFor();
+  assert.equal(await preview.locator(".atlas-location-actions button").nth(3).isVisible(),false,"HD is read-only");
+  await page.keyboard.press("Escape");
+  await preview.waitFor({state:"hidden"});
+  await page.locator("#atlasExpand").click();
+  assert.equal(await page.locator("#atlasMapFrame").evaluate(el=>el.classList.contains("atlas-expanded")),true);
+  await page.keyboard.press("Escape");
+  await preview.waitFor({state:"hidden"});
+  assert.equal(await page.locator("#atlasExpand").getAttribute("aria-pressed"),"false");
+  console.log("ATLAS ROAD, HD AND EXPAND CONTROL PASS");
   assert.equal(await atlas.locator('[data-atlas-target="details"]').count(),1,"One edit entry only");
   assert.equal(await atlas.locator('[data-atlas-target="archive"]').count(),1,"One archive entry only");
   for(const [target,visible] of [["details","#landName"],["archive","#landRecords"],["history","#landRecords"],["analyze","#landAnalyzeAll"],["advanced","#landAnalyzeAll"],["scenes","#landStart"],["soil","#landProperty"],["layers","#landLayer"],["trend","#landOutput"]]){
@@ -179,6 +199,15 @@ try{
     assert.ok(Number(await cell.getAttribute("data-valid-pixels"))>0 && Number.isFinite(value)&&Math.abs(value)<=1,key);
     await page.locator(`#landOutput img[alt="${key}"]`).waitFor();
     console.log("REAL OFFLINE INDEX",key,value);
+  }
+  // The specialized selector uses the same saved real raster with no network or fixture.
+  const specialized=page.locator("#landOutput select").first();
+  const keys=await specialized.locator("option").evaluateAll(options=>options.map(o=>o.value));
+  assert.equal(new Set(keys).size,11,"All 11 supported indices must be selectable");
+  for(const key of keys){
+    await specialized.selectOption(key);
+    await page.locator(`#landOutput img[alt="${key}"]`).waitFor();
+    console.log("REAL SPECIALIZED INDEX CONTROL PASS",key);
   }
   await context.setOffline(false);
   await page.locator("#landAnalyzeAll").click();await page.waitForFunction(()=>document.querySelector("#landStatus").textContent.includes("ذخیره شد"),null,{timeout:260000});

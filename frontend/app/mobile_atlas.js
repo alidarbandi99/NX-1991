@@ -276,7 +276,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   }
 
   function selectLayer(value) {
-    if(value==="road"){layer=value;renderControls();viewMap("road");return;}
+    if(value==="road"){layer=value;renderControls(selectedField());viewMap("road");return;}
     if (!selectedField()) {
       layer = value;
       renderControls();
