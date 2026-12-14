@@ -336,4 +336,3 @@ def test_farmer_recommendation_ranks_prepared_inventory_not_nominal_recipe():
     assert row["final_known_contribution_mg_per_l"] == 92
     assert result["nutrient_diagnostics"]["elements"]["K"]["final_mg_per_l"] == 100
     assert _delivered_fit_inventory(result, {"complete": False}) is result
-
