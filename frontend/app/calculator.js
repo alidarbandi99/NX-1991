@@ -430,9 +430,9 @@ function scheduleRecalculate() {
   persistCalculatorDraft();
   recalculateTimer = setTimeout(async () => {
     try {
-      if (await calculateAndRender(null, requestVersion) && draftPersistenceEnabled) await saveSnapshot(buildSolutionSnapshot());
+      if (await calculateAndRender(null, requestVersion) && draftPersistenceEnabled && calculationRequests.isCurrent(requestVersion)) await saveSnapshot(buildSolutionSnapshot());
     } catch (error) {
-      notifications.reportError(error, t("errors.calculateFailed"));
+      if (calculationRequests.isCurrent(requestVersion)) notifications.reportError(error, t("errors.calculateFailed"));
     }
   }, 250);
 }
@@ -672,6 +672,14 @@ function setFertilizers(fertilizers) {
 function mount() {
   if (mounted) return;
   mounted = true;
+  // A document navigation can abort an in-flight calculation; it is no longer a current request.
+  window.addEventListener("pagehide", () => {
+    clearTimeout(recalculateTimer);
+    calculationRequests.invalidate();
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && !calculatorResultCurrent) scheduleRecalculate();
+  });
   inventory.mount();
   initializeTables();
   addRowButton.addEventListener("click", addFertilizerRow);
