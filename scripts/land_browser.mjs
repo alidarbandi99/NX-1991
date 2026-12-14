@@ -195,5 +195,6 @@ try{
   console.log("LAND BROWSER PASS: real Sentinel / ISRIC / WorldCover, Persian inputs, map selection, IndexedDB offline restore, JSON export, mobile width");
 }catch(error){
   console.error("Land status:",await page.locator("#landStatus").textContent().catch(()=>"(unavailable)"));
+  console.error("Preview layer and tile evidence:",await page.evaluate(()=>({layer:document.querySelector(".atlas-location-picker")?.dataset.previewLayer,tiles:[...document.querySelectorAll(".atlas-location-tiles img")].map(img=>({origin:new URL(img.src).origin,complete:img.complete,width:img.naturalWidth}))})).catch(()=>null));
   throw error;
 }finally{await browser.close();}
