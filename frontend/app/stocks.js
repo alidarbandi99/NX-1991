@@ -449,7 +449,10 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     qs("#stockDetails").hidden = direct;
     volumeInput.closest(".stock-controls").hidden = Boolean(manualPreparation) && direct;
     for (const caption of deliveryControls.querySelectorAll("[data-stock-delivery-label]")) caption.textContent=t(caption.dataset.stockDeliveryLabel);
-    for (const option of modeControl.options) option.textContent=t("stock.mode."+option.value);
+    for (const option of modeControl.options) {
+      option.textContent=t("stock.mode."+option.value);
+      option.hidden = Boolean(manualPreparation && option.value === "legacy" && settings.mode);
+    }
     modeControl.value = settings.mode || "legacy";
     countControl.value = Math.max(2, Object.keys(settings.tanks).length);
     countLabel.hidden = settings.mode !== "multi";
@@ -952,6 +955,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       qs("#stockIngredients tbody").replaceChildren();
     },
     mountManualPreparation(host) {
+      if (freshStockSetup && !settings.mode) settings.mode = "direct";
       manualPreparation = { host };
       renderSettings();
       return () => {
@@ -960,6 +964,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       };
     },
     mountFarmerLiquidView(action) {
+      if (freshStockSetup && !settings.mode) settings.mode = "direct";
       farmerLiquidView = action;
       renderSettings();
       return () => {

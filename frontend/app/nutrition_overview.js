@@ -195,7 +195,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function renderPreparationMethod(grid) {
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
     const mode = q("stockDeliveryMode");
-    tile(grid,"method","aqua","home-modules",setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? "" : " · " + Object.keys(setup.tanks || {}).length) : t("methods"));
+    tile(grid,"method","aqua","home-modules",setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? "" : " · " + Object.keys(setup.tanks || {}).length) : (setup ? t("methods") : i18n.t("stock.mode.direct")));
   }
   function renderTargetCards() {
     const target = section("targets");

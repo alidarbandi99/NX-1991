@@ -57,7 +57,7 @@ export function renderMethodDetail({ node, hint, body, stocks, transfer, cleanup
     }
 
 export function renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel }) {
-  if (key !== "prepAcid") cleanup.push(stocks.mountFarmerLiquidView(key));
+  cleanup.push(stocks.mountFarmerLiquidView(key));
   for (const element of stocks.manualSetupNodes(key)) transfer(element);
   addPanelButton(t("apply"),closePanel,true);
 }
