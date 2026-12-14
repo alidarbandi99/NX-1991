@@ -2073,7 +2073,11 @@ def solve_recipe_data(
     if balance_farmer_draft and farmer_form_review_enabled(recipe):
         result = _review_farmer_forms(result, recipe, problem, ferts, mm, water_profile_data, water_profile_path)
     elif (
+        # Retain the explicitly requested legacy balanced-macro review only.
+        # Never silently replace other specialist algorithms or N objectives.
         balance_farmer_draft
+        and problem.solver_config["balanced_nutrients"]
+        and problem.solver_config["solver_model"] == "nnls_tuning"
         and feasibility["application_status"] == "draft_only"
         and any(warning["code"] == "water_excess" for warning in feasibility["warnings"])
         and len({"N_total", "P", "K", "Ca", "Mg"} & problem.targets.keys()) > 1
