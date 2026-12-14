@@ -365,27 +365,19 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function renderWaterUnit(parent = body) {
     const source = q("waterUnitToggle");
     const group = node("div", "nutrition-water-unit");
-    group.append(node("span", "", wf(1)));
-    const choices = node("div", "nutrition-unit-choices");
-    choices.setAttribute("role", "group");
-    choices.setAttribute("aria-label", wf(1));
-    choices.dir = "ltr";
-    const buttons = [false, true].map(value => {
-      const button = node("button", "nutrition-unit-option", value ? "mmol/L" : "mg/L");
-      button.type = "button";
-      button.dataset.waterUnit = value ? "mol_l" : "mg_l";
-      button.addEventListener("click", () => {
-        if (source.checked === value) return;
-        source.checked = value;
-        source.dispatchEvent(new window.Event("change", { bubbles: true }));
-      });
-      choices.append(button);
-      return button;
-    });
-    const sync = () => buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(source.checked === Boolean(index))));
-    source.addEventListener("change", sync);
-    cleanup.push(() => source.removeEventListener("change", sync));
-    group.append(choices);
+    const label = node("label", "", wf(1));
+    const select = node("select", "input-field nutrition-water-unit-select");
+    select.id = "nutritionWaterInputUnit";
+    label.htmlFor = select.id;
+    select.dir = "ltr";
+    for (const [value, symbol] of [["mg_l","mg/L"],["g_l","g/L"],["mol_l","mmol/L"],["mole_l","mol/L"],["meq_l","meq/L"]]) {
+      select.append(new window.Option(symbol, value));
+    }
+    const sync = () => { select.value = water.inputUnit; };
+    select.addEventListener("change", () => water.setInputUnit(select.value));
+    source.addEventListener("water-unit-changed", sync);
+    cleanup.push(() => source.removeEventListener("water-unit-changed", sync));
+    group.append(label, select);
     parent.append(group);
     sync();
   }
