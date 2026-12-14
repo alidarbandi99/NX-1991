@@ -168,24 +168,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
     renderSeries(root,d,f,index,scope);
     trueColorControl(root,d);
   }
-  function render() {
-    const root=q("landOutput");root.replaceChildren();q("landExport").disabled=landPage==="report"?!record:!record&&!records.length;
-    root.toggleAttribute("data-detail-hidden",q("landAssessmentDialog").dataset.landFocused==="true"&&(landPage==="field"||(landPage==="layers"&&record?.data?.kind==="worldcover")));
-    q("landGreenhouseWarning").hidden=q("landUse").value!=="greenhouse";
-    selectScenes();
-    renderAtlasSoilHistory(q("landSoilHistory"), record, records, i18n);
-    if(!record){if(landPage==="report")line(root,t("empty"));return;}
-    if(landPage==="report"&&reportMode==="compare"){renderFieldComparison(root,records,record,i18n);return;}
-    if(landPage==="report"&&reportMode==="dossier"){renderFieldDossier(root,records,record,i18n,api);return;}
-    const f=record.field,d=record.data;
-    if(landPage==="report"&&reportMode==="terrain"){
-      line(root,t("terrainOpen"),"h3");line(root,f.name);line(root,t("terrainEvidence"));
-      if(d?.kind==="raster"&&d.provider!=="planetary")trueColorControl(root,d);else line(root,t("atlasAwait"));
-      return;
-    }
-    line(root,f.name,"h3");line(root,f.crop+" | "+t(f.use)+" | "+f.area_ha.toFixed(3)+" ha");
-    if(f.notes)line(root,f.notes);line(root,f.box.join(", "));
-    if(!d)return;
+  function renderRecordData(root,d,f) {
     line(root,t("retrieved")+": "+d.retrieved);
     if(["sentinel","eopf"].includes(d.kind)) {
       let rows=[];try{rows=filtered(d);}catch(error){fail(error);}
@@ -209,6 +192,26 @@ export function mountLandAssessment({ i18n, shell, api }) {
       line(root,t("indexWarning"));
     }
     line(root,d.source);line(root,t("scope"));
+  }
+  function render() {
+    const root=q("landOutput");root.replaceChildren();q("landExport").disabled=landPage==="report"?!record:!record&&!records.length;
+    root.toggleAttribute("data-detail-hidden",q("landAssessmentDialog").dataset.landFocused==="true"&&(landPage==="field"||(landPage==="layers"&&record?.data?.kind==="worldcover")));
+    q("landGreenhouseWarning").hidden=q("landUse").value!=="greenhouse";
+    selectScenes();
+    renderAtlasSoilHistory(q("landSoilHistory"), record, records, i18n);
+    if(!record){if(landPage==="report")line(root,t("empty"));return;}
+    if(landPage==="report"&&reportMode==="compare"){renderFieldComparison(root,records,record,i18n);return;}
+    if(landPage==="report"&&reportMode==="dossier"){renderFieldDossier(root,records,record,i18n,api);return;}
+    const f=record.field,d=record.data;
+    if(landPage==="report"&&reportMode==="terrain"){
+      line(root,t("terrainOpen"),"h3");line(root,f.name);line(root,t("terrainEvidence"));
+      if(d?.kind==="raster"&&d.provider!=="planetary")trueColorControl(root,d);else line(root,t("atlasAwait"));
+      return;
+    }
+    line(root,f.name,"h3");line(root,f.crop+" | "+t(f.use)+" | "+f.area_ha.toFixed(3)+" ha");
+    if(f.notes)line(root,f.notes);line(root,f.box.join(", "));
+    if(!d)return;
+    renderRecordData(root,d,f);
   }
   async function refresh(selected, current = () => true) {
     const next = await listReports();
