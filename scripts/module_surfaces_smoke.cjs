@@ -122,10 +122,10 @@ async function assertClimateMeasurementCards(page) {
 async function assertNutritionDetailControls(page) {
   const panel = page.locator("#nutritionDetailPanel");
   const routes = [
-    ["water", "#waterValuesTable"], ["ro", "#osmosisPercent"],
+    ["water", "#waterValuesTable"], ["ro", "#nutritionRoDraft"],
     ["formula", ".nutrition-formula-list"], ["fertilizer", "#solverAllowedFertilizers"],
     ["targets", "#solverTargetsTable"], ["volume", "#configLiters"],
-    ["acid", 'select[data-acid-bank="irrigation"]'], ["temperature", ".stock-form-section"],
+    ["acid", '[data-acid-edit="chemical"]'], ["temperature", ".stock-form-section"],
     ["method", "[data-choice-value]"], ["output", "button"],
     ["history", "#solverHistoryCard"],
   ];
@@ -145,7 +145,9 @@ async function assertNutritionDetailControls(page) {
   }
   for (const key of ["N_total", "P", "K", "Ca", "Mg", "S", "Fe", "Mn", "Zn", "Cu", "B", "Mo"]) {
     await page.locator('#nutritionOverview [data-target-element="' + key + '"]').click();
-    assert.equal(await panel.locator('input[data-target-key="' + key + '"]').isVisible(), true);
+    await panel.locator("#nutritionTargetDraft").waitFor({state:"visible"});
+    assert.equal(await panel.getAttribute("data-navigation-key"), "target-"+key);
+    assert.equal(await panel.getAttribute("data-presentation"),"number");
     await page.goBack();
     await panel.waitFor({state:"hidden"});
   }
