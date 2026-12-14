@@ -516,7 +516,11 @@ async function exerciseLiquidTemperature(page) {
     await source.locator("xpath=ancestor::div[contains(@class,'acid-field-card')]").locator("[data-acid-edit]").click();
     await popup.waitFor({state:"visible"});
     const bounds=await popup.boundingBox();
-    assert.ok(bounds.width<390&&bounds.height<844*.8,"Compact temperature dialog");
+    assert.ok(bounds.width<=321&&bounds.height<=220,"Content-sized temperature dialog");
+    assert.equal(await popup.locator("[data-acid-choice]").count(),0);
+    assert.equal(await popup.locator("[data-acid-confirm]").isVisible(),true);
+    assert.equal(await popup.locator("[data-acid-cancel]").isVisible(),true);
+    assert.equal(await popup.evaluate(el=>globalThis.getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
     await popup.locator("[data-acid-manual]").fill(value);
     await popup.locator(confirm?"[data-acid-confirm]":"[data-acid-cancel]").click();
     await popup.waitFor({state:"hidden"});
@@ -575,6 +579,7 @@ async function exerciseAcidPopups(page) {
     if(["measured_ph","alkalinity_mg_l_as_caco3","density_g_ml","water_temperature_c","water_liters","alkalinity_meq_l","residual_meq_l"].includes(key)){
       assert.equal(await popup.locator("[data-acid-choice]").count(),0,key+" manual only");
       assert.equal(await popup.getAttribute("data-editor-kind"),"number");
+      assert.ok(bounds.width<=321&&bounds.height<=220,key+" compact numeric rectangle");
       assert.equal(await popup.locator("[data-acid-manual]").isVisible(),true);
     }
     if(bank)await popup.locator('[data-acid-choice="'+value+'"]').click();
