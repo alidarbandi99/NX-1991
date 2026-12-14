@@ -66,7 +66,7 @@ async function assertSharedSurface(page, top, bottom, geometry) {
   }
   assert.equal(new Set(view.colors).size, 1, "The header, footer and safe areas must have the same background");
   const workspace = await page.locator(".app-shell").getAttribute("data-workspace");
-  const dark = ["map", "nutrition", "modules"].includes(workspace);
+  const dark = ["map", "nutrition", "modules", "reports"].includes(workspace);
   assert.equal(view.colors[0], dark ? "rgb(16, 23, 19)" : "rgb(255, 254, 250)", workspace);
   if (geometry) {
     // Navigation keeps the identical bounds; only the active workspace palette changes.
@@ -330,6 +330,15 @@ async function assertSharedNavigation(page, locale) {
 
   await assertNutritionAndSoilRoutes(page, locale);
   const reports = nav.locator('[data-dashboard-route="reports"]');
+  await reports.click();
+  const reportPage=page.locator("#mobileReports");
+  await reportPage.waitFor({state:"visible"});
+  assert.equal(await reportPage.locator(".dash-module-card").count(),6);
+  assert.equal(await reportPage.locator(".report-hero-art").getAttribute("viewBox"),"0 0 1920 1080");
+  assert.equal(await reportPage.locator(".report-hero-art image, .report-hero-art foreignObject").count(),0);
+  assert.equal(await reportPage.locator(".rail-history #solverHistoryCard").count(),1);
+  assert.equal(await nav.locator('[data-dashboard-route="map"] use').getAttribute("href"),"#home-satellite");
+  assert.equal(await page.locator("meta[name=theme-color]").getAttribute("content"),"#101713");
   const cards = [
     ["water-lab", "water-lab", '#waterLab[data-active-water-tab="history"]'],
     ["tissue", "tissue", '#plantTissueDialog[data-tm-tab="history"]'],

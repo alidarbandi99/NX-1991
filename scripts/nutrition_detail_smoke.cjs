@@ -650,8 +650,15 @@ async function exerciseRecipe(page){
   await panel.waitFor({state:"hidden"});
   await openStep(page,"fertilizer");
   assert.equal(await panel.locator('#solverAllowedFertilizers [aria-selected="true"]').count(), 4);
-  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="volume"]').count(),0);
+  const volumeShortcut=page.locator('#nutritionOverview [data-nutrition-action="volume"]');
+  assert.equal(await volumeShortcut.count(),1);
   await openStep(page,"method");
+  await panel.waitFor({state:"visible"});
+  await page.keyboard.press("Escape");
+  await panel.waitFor({state:"hidden"});
+  await volumeShortcut.click();
+  await panel.locator("#stockDeliveryMode").waitFor({state:"visible"});
+  assert.equal(await panel.getAttribute("data-navigation-key"),"method");
   await panel.locator("#stockDeliveryMode").selectOption("direct");
   const volume = panel.locator("#nutritionVolumeDraft");
   const volumeUnit = panel.locator("#nutritionVolumeUnit");

@@ -31,10 +31,11 @@
     <link rel="stylesheet" href="styles/tissue-mobile.css" />
     <link rel="stylesheet" href="styles/soil-mobile.css" />
     <link rel="stylesheet" href="styles/atlas-mobile.css" />
-    <link rel="stylesheet" href="styles/mobile-shell.css?v=9" />
+    <link rel="stylesheet" href="styles/mobile-shell.css?v=10" />
     <link rel="stylesheet" href="styles/home-approved.css?v=2" />
     <link rel="stylesheet" href="styles/detail-workspaces.css?v=4" />
     <link rel="stylesheet" href="styles/nutrition-atlas-skin.css?v=1" />
+    <link rel="stylesheet" href="styles/reports-atlas.css?v=1" />
   </head>
   <body class="compact app-body">
     <div id="appStartup" role="status" aria-live="polite"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path fill="#249d36" d="M23 39C5 39 3 26 3 13c14 0 22 10 20 26Z"/><path fill="#47b72e" d="M25 39C21 18 32 6 46 4c0 20-6 34-21 35Z"/><path d="M12 21 24 40 36 16" stroke="#fff" stroke-width="1.8" fill="none"/></svg><strong>AGRINEST NutriLab</strong></div>
@@ -765,37 +766,41 @@
         <section id="atlasSoilHistory" aria-live="polite"></section>
       </section>
       <section class="block is-hidden" id="mobileReports" data-panel-anchor="mobile-reports" aria-labelledby="mobileReportsTitle">
-        <h2 id="mobileReportsTitle" data-i18n="home.reports">Reports</h2>
+        <div class="report-hero">
+          <svg class="report-hero-icon dash-icon" aria-hidden="true"><use href="#home-reports"/></svg>
+          <div class="report-hero-copy"><h2 id="mobileReportsTitle" data-i18n="home.reports">Reports</h2><small data-i18n="history.title">Solver history</small></div>
+          <svg class="report-hero-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><linearGradient id="report-bar" x2="0" y2="1"><stop stop-color="var(--ag-green)" stop-opacity=".9"/><stop offset="1" stop-color="var(--ag-green)" stop-opacity=".08"/></linearGradient><linearGradient id="report-sheet" x2="1" y2="1"><stop stop-color="var(--ag-cyan)" stop-opacity=".22"/><stop offset="1" stop-color="var(--ag-surface)"/></linearGradient></defs><g transform="translate(135 150)"><rect x="0" y="65" width="715" height="700" rx="55" fill="var(--ag-background)" stroke="var(--ag-border)" stroke-width="12"/><rect x="65" y="0" width="715" height="700" rx="55" fill="url(#report-sheet)" stroke="var(--ag-cyan)" stroke-opacity=".55" stroke-width="12"/><g stroke="var(--ag-muted)" stroke-width="16" opacity=".65"><path d="M155 125H445M155 190H630M155 250H560"/></g><g fill="none" stroke="var(--ag-border)" stroke-width="8"><circle cx="290" cy="470" r="125"/><circle cx="290" cy="470" r="85"/></g><path d="M290 345A125 125 0 0 1 410 505" fill="none" stroke="var(--ag-violet)" stroke-width="40" stroke-linecap="round"/><path d="M410 505A125 125 0 0 1 200 555" fill="none" stroke="var(--ag-cyan)" stroke-width="40" stroke-linecap="round"/><g stroke="var(--ag-green)" stroke-width="15" opacity=".7"><path d="M480 410H650M480 470H610M480 530H640"/></g></g><g transform="translate(735 270)"><rect width="1070" height="690" rx="55" fill="var(--ag-background)" stroke="var(--ag-green)" stroke-opacity=".45" stroke-width="12"/><g stroke="var(--ag-border)" stroke-width="9" opacity=".75"><path d="M100 130H980M100 265H980M100 400H980M100 535H980M100 90V590H980"/></g><g fill="url(#report-bar)" stroke="var(--ag-green)" stroke-opacity=".45" stroke-width="7"><rect x="160" y="400" width="110" height="190" rx="15"/><rect x="330" y="310" width="110" height="280" rx="15"/><rect x="500" y="365" width="110" height="225" rx="15"/><rect x="670" y="195" width="110" height="395" rx="15"/><rect x="840" y="110" width="110" height="480" rx="15"/></g><path d="M215 345L385 240 555 280 725 145 895 55" stroke="var(--ag-cyan)" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g fill="var(--ag-cyan)"><circle cx="215" cy="345" r="20"/><circle cx="385" cy="240" r="20"/><circle cx="555" cy="280" r="20"/><circle cx="725" cy="145" r="20"/><circle cx="895" cy="55" r="20"/></g></g></svg>
+        </div>
         <div class="dash-module-cards">
           <button type="button" class="dash-module-card dash-module-blue" data-dashboard-route="water-lab">
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-drop"></use></svg>
-            <span data-i18n="waterLab.title">Water laboratory</span>
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
+            <svg class="dash-icon report-card-icon" aria-hidden="true"><use href="#home-drop"/></svg>
+            <div class="report-card-copy"><span data-i18n="waterLab.title">Water laboratory</span><small data-i18n="home.waterDescription">Water quality & irrigation</small></div>
+            <svg class="dash-icon report-card-chevron" aria-hidden="true"><use href="#home-chevron"/></svg>
           </button>
           <button type="button" class="dash-module-card dash-module-orange" data-dashboard-route="soil">
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-soil"></use></svg>
-            <span data-i18n="contextTools.soil">Soil test</span>
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
+            <svg class="dash-icon report-card-icon" aria-hidden="true"><use href="#home-soil"/></svg>
+            <div class="report-card-copy"><span data-i18n="contextTools.soil">Soil test</span><small data-i18n="home.soilDescription">Soil fertility & texture</small></div>
+            <svg class="dash-icon report-card-chevron" aria-hidden="true"><use href="#home-chevron"/></svg>
           </button>
           <button type="button" class="dash-module-card dash-module-purple" data-dashboard-route="tissue">
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-leaf"></use></svg>
-            <span data-i18n="contextTools.tissue">Plant tissue</span>
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
+            <svg class="dash-icon report-card-icon" aria-hidden="true"><use href="#home-leaf"/></svg>
+            <div class="report-card-copy"><span data-i18n="contextTools.tissue">Plant tissue</span><small data-i18n="home.tissueDescription">Leaf & tissue diagnostics</small></div>
+            <svg class="dash-icon report-card-chevron" aria-hidden="true"><use href="#home-chevron"/></svg>
           </button>
           <button type="button" class="dash-module-card dash-module-orange" data-dashboard-route="climate">
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-climate"></use></svg>
-            <span data-i18n="contextTools.climate">Climate</span>
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
+            <svg class="dash-icon report-card-icon" aria-hidden="true"><use href="#home-climate"/></svg>
+            <div class="report-card-copy"><span data-i18n="contextTools.climate">Climate</span><small data-i18n="home.climateDetail">VPD · Light · Ventilation</small></div>
+            <svg class="dash-icon report-card-chevron" aria-hidden="true"><use href="#home-chevron"/></svg>
           </button>
           <button type="button" class="dash-module-card dash-module-green" data-dashboard-route="map">
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-map"></use></svg>
-            <span data-i18n="land.title">Satellite land assessment</span>
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
+            <svg class="dash-icon report-card-icon" aria-hidden="true"><use href="#home-satellite"/></svg>
+            <div class="report-card-copy"><span data-i18n="land.title">Satellite land assessment</span><small data-i18n="home.atlasDescription">Satellite map & parcels</small></div>
+            <svg class="dash-icon report-card-chevron" aria-hidden="true"><use href="#home-chevron"/></svg>
           </button>
           <button type="button" class="dash-module-card dash-module-green" data-dashboard-route="solver">
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-reports"></use></svg>
-            <span data-i18n="home.nutrition">Nutrition engine</span>
-            <svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
+            <svg class="dash-icon report-card-icon" aria-hidden="true"><use href="#home-reports"/></svg>
+            <div class="report-card-copy"><span data-i18n="home.nutrition">Nutrition engine</span><small data-i18n="home.nutritionDetail">Fertilizer recipe · EC</small></div>
+            <svg class="dash-icon report-card-chevron" aria-hidden="true"><use href="#home-chevron"/></svg>
           </button>
         </div>
       </section>
