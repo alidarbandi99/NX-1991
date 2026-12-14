@@ -123,7 +123,7 @@ function climatePicker(root,key,t,api,refresh){
     if(!zone||!day){note.textContent=t("invalidField");return;}
     b.disabled=true;note.textContent=t("loading");
     try{
-      const data=await api.getJson("/climate/journal?"+new URLSearchParams({day,zone,station}),t("providerUnavailable"));
+      const data=await api.getJson("/climate/journal?"+new globalThis.URLSearchParams({day,zone,station}),t("providerUnavailable"));
       if(!root.isConnected)return;
       if(!Array.isArray(data.entries)||!data.entries.length){note.textContent=t("empty");return;}
       addLink(key,"climate",[zone,station,day].filter(Boolean).join(" · "),{zone,station,day,entries:data.entries});refresh();

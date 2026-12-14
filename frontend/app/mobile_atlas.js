@@ -70,7 +70,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   const selectedField = () => fields.find(record => record.id === picker.value);
   const fieldRecords = () => {
     const field = selectedField();
-    return field ? allRecords.filter(r => fieldGeometryKey(r.field) === fieldGeometryKey(field.field)) : [];
+    return field ? allRecords.filter(r => fieldGeometryKey(r.field) === fieldGeometryKey(field.field) && r.field.crop===field.field.crop && r.field.use===field.field.use) : [];
   };
 
   let editingBoundary=false;
@@ -97,7 +97,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     else if(!expanded)mapPicker.close();
   });
   document.addEventListener("keydown",event=>{
-    if(event.key==="Escape"&&frame.classList.contains("atlas-expanded")){frame.classList.remove("atlas-expanded");expand.setAttribute("aria-pressed","false");}
+    if(event.key==="Escape"&&frame.classList.contains("atlas-expanded")){mapPicker.close();frame.classList.remove("atlas-expanded");expand.setAttribute("aria-pressed","false");}
   });
   function updateZoomButtons() {
     const available = frame.dataset.mapKind === "field";
@@ -168,12 +168,13 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     for (const key of INDEX_KEYS) {
       const value = evidence.values[key];
       root.querySelector('[data-atlas-value="' + key + '"]').textContent = Number.isFinite(value) ? format.format(value) : "—";
-      root.querySelector('[data-atlas-quality="' + key + '"]').textContent = evidence.date?tr("quality_"+(evidence.quality||"unknown")):tr("atlasAwait");
+      root.querySelector('[data-atlas-quality="' + key + '"]').textContent = Number.isFinite(value)?tr("quality_"+(evidence.quality||"unknown")):tr("atlasAwait");
     }
     const note = byId("atlasIndexEvidence");
     note.hidden = !evidence.date;
     const d=Object.values(evidence.records)[0]?.data;
-    const stat=d?.kind==="raster"?rasterIndex(d,"ndvi"):null;
+    let stat=null;
+    if(d?.kind==="raster"){try{stat=rasterIndex(d,"ndvi");}catch{/* invalid evidence must not block the workspace */}}
     byId("atlasMeta0").textContent=evidence.date?.slice(0,10)||"—";
     byId("atlasMeta1").textContent=stat?format.format(stat.count)+" · "+format.format(stat.valid_percent)+"%":"—";
     byId("atlasMeta2").textContent=d?.kind==="raster"?"Sentinel-2 · "+(d.provider||"earth"):d?.kind==="index"?"EOPF":"—";
@@ -252,14 +253,14 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     if (route === "map-layers" && !field) { openMap(); return; }
     mapPicker.close();frame.classList.remove("atlas-expanded");expand.setAttribute("aria-pressed","false");
     const target = options.target || targets[route];
-    const newField = route === "map-add" || !field;
+    const newField = route === "map-add" || (!field && target!=="landRecords");
     const fieldId = newField ? undefined : (options.record?.id || field?.id);
     void landAssessment.open({ fieldId, newField, target, layer: options.layer, index: options.index });
   }
 
   function openTarget(target) {
     const targets = {
-      archive: "landRecords", history:"landRecords", advanced:"landOutput", terrain:"landOutput", add: "landName", details: "landName", report: "landOutput",
+      archive: "landRecords", history:"landRecords", advanced:"landOutput", terrain:"landTerrain", add: "landName", details: "landName", report: "landOutput",
       scenes: "landStart", analyze: "landAnalyzeAll", soil: "landProperty", source: "landOutput", compare:"landCompare", trend:"landCompare", dossier:"landDossier"
     };
     const kinds = { scenes: ["sentinel", "eopf"], soil: ["soilgrids"], analyze: ["raster", "sentinel", "eopf"] }[target];
@@ -325,6 +326,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     onSelection(selectedField());
   });
   function changeMapZoom(delta) {
+    if(mapPicker.isOpen()){mapPicker.zoomBy(delta);return;}
     if (displayedMap) { setZoom(zoom + delta * 0.5); return; }
     if (!mapPicker.isOpen()) openMap();
     mapPicker.zoomBy(delta);

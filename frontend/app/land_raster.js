@@ -217,9 +217,14 @@ export function validateRaster(d){
     const info=assetInfo({href:b.href,"raster:bands":[b]},k,provider);
     if(info.scale!==b.scale||info.offset!==b.offset||info.nodata!==b.nodata)throw invalid();unpack(b.raw,n);
   }
-  if(d.polygon!=null){validatePolygon(d.polygon,d.box);if(d.footprint===undefined)throw invalid();}
+  validateRasterPolygon(d);
   validateFootprint(d,n);
   return d;
+}
+function validateRasterPolygon(d){
+  if(d.polygon==null)return;
+  validatePolygon(d.polygon,d.box);
+  if(d.footprint===undefined)throw invalid();
 }
 function validateFootprint(d,n){
   if(d.footprint===undefined)return;

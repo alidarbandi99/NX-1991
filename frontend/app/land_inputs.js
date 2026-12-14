@@ -14,12 +14,12 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
   dialog.append(title,body,close);root.append(dialog);
   close.addEventListener("click",()=>dialog.close());
   const mobile=()=>document.documentElement.dataset.uiLayout==="mobile";
-  const label=input=>input.closest("label")?.querySelector("span")?.textContent||input.getAttribute("aria-label")||t("field");
+  const label=input=>input.closest("label")?.querySelector("span")?.textContent||input.getAttribute("aria-label")||input.closest("label")?.firstChild?.textContent||t("field");
   function show(input){
     title.textContent=label(input);close.textContent=i18n.t("tissue.close");body.replaceChildren();dialog.showModal();
   }
   function commit(input,value){
-    input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));dialog.close();
+    dialog.close();input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));
   }
   function numeric(input){
     if(dialog.open||!mobile())return;
@@ -50,17 +50,17 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
     const input=document.getElementById(id);
     input?.addEventListener("click",()=>numeric(input));
   }
-  for(const id of BANKS){
-    const input=document.getElementById(id);
-    if(!input)continue;
-    input.addEventListener("pointerdown",event=>{
-      if(!mobile()||input.disabled||event.button!==0)return;
-      event.preventDefault();bank(input);
-    });
-    input.addEventListener("keydown",event=>{
-      if(!mobile()||!["Enter"," "].includes(event.key))return;
-      event.preventDefault();bank(input);
-    });
-  }
+  const isBank=input=>input?.matches("select")&&(BANKS.includes(input.id)||Boolean(input.closest("#landOutput")));
+  // Delegate so dynamically rendered report, comparison and dossier banks use the same compact UI.
+  root.addEventListener("pointerdown",event=>{
+    const input=event.target.closest("select");
+    if(!isBank(input)||!mobile()||input.disabled||event.button!==0)return;
+    event.preventDefault();bank(input);
+  });
+  root.addEventListener("keydown",event=>{
+    const input=event.target.closest("select");
+    if(!isBank(input)||!mobile()||!["Enter"," "].includes(event.key))return;
+    event.preventDefault();bank(input);
+  });
   return {close:()=>{if(dialog.open)dialog.close();}};
 }

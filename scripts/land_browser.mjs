@@ -80,7 +80,7 @@ try{
   await page.locator("#atlasMapFrame").waitFor();
   assert.equal(await atlas.locator('[data-atlas-target="details"]').count(),1,"One edit entry only");
   assert.equal(await atlas.locator('[data-atlas-target="archive"]').count(),1,"One archive entry only");
-  for(const [target,visible] of [["details","#landName"],["archive","#landRecords"],["analyze","#landAnalyzeAll"],["scenes","#landStart"],["soil","#landProperty"],["layers","#landLayer"]]){
+  for(const [target,visible] of [["details","#landName"],["archive","#landRecords"],["history","#landRecords"],["analyze","#landAnalyzeAll"],["advanced","#landAnalyzeAll"],["scenes","#landStart"],["soil","#landProperty"],["layers","#landLayer"],["trend","#landOutput"]]){
     await atlas.locator(`[data-atlas-target="${target}"]`).click();
     await page.locator(visible).waitFor({state:"visible"});
     await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
