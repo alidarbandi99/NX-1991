@@ -199,7 +199,7 @@ try{
         const raster=await downloadRaster(box,scene);
         const results=Object.fromEntries(["ndvi","ndmi","ndwi","ndre"].map(key=>{const r=rasterIndex(raster,key);return [key,{mean:r.mean,count:r.count}]}));
         if(Object.values(results).every(r=>r.count>0))return {provider:raster.provider,source:raster.source,calibration:raster.calibration_source,results,tokenPersisted:Object.values(raster.bands).some(b=>b.href.includes("?"))};
-      }catch(error){last=error.message;}
+      }catch(error){last=error.message+(error.cause?.message?" · "+error.cause.message:"");}
     }
     throw new Error("Microsoft real raster: "+(last||"no valid scene"));
   });

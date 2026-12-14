@@ -70,9 +70,22 @@ function sourceFor(id,provider="earth"){
   throw invalid();
 }
 async function providerResponse(url,signal){
-  const response=await fetch(url,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal});
-  if(!response.ok)throw new Error("providerUnavailable");
-  return response;
+  // Retry the same endpoint only. Never log signed URLs or substitute raster evidence.
+  const endpoint=new URL(url);
+  const label=endpoint.hostname+(endpoint.pathname.includes("/api/sas/")?" SAS":"");
+  for(let attempt=0;attempt<2;attempt++){
+    let response;
+    try{response=await fetch(url,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal});}
+    catch(error){
+      if(attempt||signal.aborted||error.name!=="TypeError")throw new Error("providerUnavailable",{cause:new Error(label+" network failure")});
+    }
+    if(response?.ok)return response;
+    if(response&&(attempt||![408,429,500,502,503,504].includes(response.status)))
+      throw new Error("providerUnavailable",{cause:new Error(label+" HTTP "+response.status)});
+    if(response?.body)await response.body.cancel().catch(()=>{});
+    if(!attempt)await new Promise(resolve=>setTimeout(resolve,750));
+  }
+  throw new Error("providerUnavailable",{cause:new Error(label+" unavailable")});
 }
 async function publicToken(signal){
   const response=await providerResponse(PC_TOKEN,signal);

@@ -4,7 +4,6 @@ from collections import Counter
 from pathlib import Path
 
 from horticalc.data_io import load_molar_masses, load_water_profile_data
-
 from tests.test_agrinest_yara_soil import WATER
 from tests.test_water_royan import CASES, KEYS
 
@@ -54,7 +53,7 @@ def farmer_journeys():
                 }
                 # The underlying water remains a real laboratory sample. An explicit
                 # hypothetical blend uses a second analysis, not a claimed RO measurement.
-                ro = {key: value for key, value in WATER.items()} if variant in (3, 5, 7) else None
+                ro = dict(WATER) if variant in (3, 5, 7) else None
                 cases.append(
                     {
                         "id": f"NJ-{index + 1:03d}",
