@@ -7,6 +7,7 @@ from .solver import (
     farmer_fit_score,
     farmer_form_review_enabled,
     solve_recipe_data,
+    unallocated_nitrogen_forms,
 )
 from .stock_solutions import StockSettings, StockWater, plan_stock_solutions
 from .validation import non_negative_float
@@ -295,18 +296,14 @@ def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settin
     if focused and set(focused) != set(candidates):
         alternatives["focused_bank"] = evaluate(focused)
     if scientific_review:
-        # Evaluate an alternative with no extra urea when all declared N
-        # is already assigned to nitrate/ammonium. Never remove fixed doses.
-        targets = recipe["targets"]
-        if (
-            targets.get("N_total", 0) > 0
-            and abs(targets.get("N_NO3", 0) + targets.get("N_NH4", 0) - targets["N_total"]) < 1e-7
-            and targets.get("N_UREA", 0) == 0
-        ):
+        # Use the same chemical-form policy as the final solve.
+        unallocated = unallocated_nitrogen_forms(recipe["targets"])
+        if unallocated:
             form_pool = [
                 name
                 for name in candidates
-                if name in fixed or _fertilizer_element_contrib_per_g(ferts[name], mm).get("N_UREA", 0) == 0
+                if name in fixed
+                or not any(_fertilizer_element_contrib_per_g(ferts[name], mm).get(key, 0.0) > 0 for key in unallocated)
             ]
             if form_pool and set(form_pool) != set(candidates):
                 alternatives["specified_n_forms"] = evaluate(form_pool)
