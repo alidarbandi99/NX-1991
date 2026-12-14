@@ -366,16 +366,20 @@ function restoreProfileWater(appliedSolution, hasWaterSnapshot, profile, filenam
   }
 }
 
-async function applyNutrientSolutionProfile(
-  solution,
-  { includeSetup = true, isCurrent = () => true } = {},
-) {
-  const appliedSolution = includeSetup
+function selectProfileFields(solution, includeSetup) {
+  return includeSetup
     ? solution
     : {
         targets_mg_per_l: solution?.targets_mg_per_l || solution?.targets || {},
         nutrient_bounds_mg_per_l: solution?.nutrient_bounds_mg_per_l || {},
       };
+}
+
+async function applyNutrientSolutionProfile(
+  solution,
+  { includeSetup = true, isCurrent = () => true } = {},
+) {
+  const appliedSolution = selectProfileFields(solution, includeSetup);
   const allowed = hasOwn(appliedSolution, "fertilizers_allowed")
     ? appliedSolution.fertilizers_allowed || []
     : null;
