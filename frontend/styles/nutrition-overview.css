@@ -1135,6 +1135,20 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   inline-size: min(calc(100vw - 48px), 340px);
 }
 
+/* Water sample selection is a short name-only picker, not the full bank form. */
+#nutritionDetailPanel[data-navigation-key="waterBank"][data-presentation="bank"]:not([hidden]) {
+  inline-size: min(calc(100vw - 48px), 340px);
+  block-size: fit-content;
+  min-block-size: 0;
+  max-block-size: min(45dvh, 320px);
+}
+
+#nutritionDetailPanel[data-navigation-key="waterBank"] .nutrition-formula-list {
+  max-block-size: min(30dvh, 220px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
 #nutritionDetailPanel[data-presentation]:not([data-presentation="page"]) > header.detail-dialog-heading {
   background: #fff;
   color: #14241c;
