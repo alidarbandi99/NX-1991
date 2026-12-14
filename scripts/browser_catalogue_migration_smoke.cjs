@@ -85,8 +85,8 @@ const backup = (key) => "horticalc.catalogue_v1_backup::" + key;
       has: page.locator('button[data-ph-adjuster="' + renamed + '"]'),
     });
     await fixedRow.locator("input").fill("125");
-    await fixedRow.locator("button").click();
-    assert.equal(await fixedRow.locator("button").getAttribute("aria-pressed"), "true");
+    await fixedRow.locator("button[data-ph-adjuster]").click();
+    assert.equal(await fixedRow.locator("button[data-ph-adjuster]").getAttribute("aria-pressed"), "true");
     await page.locator('[data-shell-view="editor"]').click();
     const nameInput = page.locator('input[data-field="name"]');
     const rowIndex = await nameInput.evaluateAll((inputs, name) =>
@@ -102,9 +102,9 @@ const backup = (key) => "horticalc.catalogue_v1_backup::" + key;
     const liveRow = page.locator("#solverFixedTable tbody tr").filter({
       has: page.locator('button[data-ph-adjuster="' + liveName + '"]'),
     });
-    await liveRow.locator("button").waitFor();
+    await liveRow.locator("button[data-ph-adjuster]").waitFor();
     assert.equal(Number(await liveRow.locator("input").inputValue()), 125);
-    assert.equal(await liveRow.locator("button").getAttribute("aria-pressed"), "true");
+    assert.equal(await liveRow.locator("button[data-ph-adjuster]").getAttribute("aria-pressed"), "true");
     // Real startup failure: two distinct references to the same material.
     const damaged = JSON.stringify({ ...savedValues[snapshotKey],
       fertilizers: [{ name: identifier, grams: 100 }, { name: liveName, grams: 100 }] });
