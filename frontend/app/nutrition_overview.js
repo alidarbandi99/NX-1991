@@ -145,12 +145,13 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     button.append(badge,labels,node("span","nutrition-chevron","›"));
     grid.append(button);
   }
+  const cultivationUnset = () => ({ en:"Not selected", fa:"انتخاب نشده", de:"Nicht ausgewählt", es:"Sin seleccionar", nl:"Niet geselecteerd", zh:"未选择" })[i18n.getLocale()] || "Not selected";
   function renderCrop(crop) {
     for (const [index, key] of cropKeys.entries()) {
       const field = q("cropFilter-" + key);
       tile(crop, key, ["green", "gold", "green", "purple"][index],
         ["home-sprout", "home-layers", "home-leaf", "home-thermal"][index],
-        field?.selectedOptions[0]?.textContent || "—");
+        key === "cultivation" && !field?.value ? cultivationUnset() : field?.selectedOptions[0]?.textContent || "—");
     }
   }
 
@@ -417,19 +418,24 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     search.placeholder = i18n.t("editor.searchPlaceholder");
     search.setAttribute("aria-label", search.placeholder);
     const list = node("div", "nutrition-formula-list");
+    const cultivation = source.id === "cropFilter-cultivation";
     const render = () => {
       const term = search.value.trim().toLocaleLowerCase();
       list.replaceChildren();
       for (const option of source.options) {
-        if (!option.textContent.toLocaleLowerCase().includes(term)) continue;
-        const button = node("button", "nutrition-choice", option.textContent);
+        const label = cultivation && !option.value ? cultivationUnset() : option.textContent;
+        if (!label.toLocaleLowerCase().includes(term)) continue;
+        const button = node("button", "nutrition-choice", label);
         button.type = "button";
         button.dataset.choiceValue = option.value;
         button.setAttribute("aria-pressed", String(option.selected));
         button.addEventListener("click", () => {
-          source.value = option.value;
+          const value = option.value;
+          // Re-selecting the current cultivation must not clear its downstream choices.
+          if (cultivation && source.value === value) { closePanel(); return; }
+          source.value = value;
           source.dispatchEvent(new window.Event("change", { bubbles: true }));
-          if (source.value === option.value) closePanel();
+          if (source.value === value) closePanel();
           else if (source.id === "stockDeliveryMode") body.append(node("p", "nutrition-notice", q("stockStatus").textContent));
         });
         list.append(button);
@@ -747,6 +753,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     pendingNotice = "";
     const revision = ++reportRevision;
     panel.dataset.navigationKey = key;
+    q("nutritionReturn").hidden = key === "cultivation";
     q("nutritionDetailTitle").textContent = element ? (element==="N_total"?"N":element)+" (mg/L)" : t(key);
     if(notice)body.append(node("p","nutrition-notice",notice));
     return revision;
