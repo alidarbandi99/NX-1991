@@ -1646,7 +1646,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   gap: .25rem;
   min-width: 0;
 }
-.fert-label-meta > label:has(input[type="checkbox"]) {
+.fert-label-meta > .fert-label-liquid {
   display: flex;
   align-items: center;
   gap: .5rem;

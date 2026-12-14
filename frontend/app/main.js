@@ -520,6 +520,7 @@ function refreshLocalizedUi() {
   profiles.refreshLocalized();
   water.refreshLocalized();
   waterLab?.refreshLocalized();
+  editor.refreshLabelFieldNames();
   if (shell.isActive("editor")) editor.refreshLocalized();
   else if (shell.isActive("solver") || shell.isActive("nutrition")) solver.refreshLocalized();
   else if (shell.isActive("fertilizers")) calculator.refreshLocalized();

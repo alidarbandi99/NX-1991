@@ -319,7 +319,8 @@ async function assertEditorLocaleDraft(page) {
       assert.equal(await density.inputValue(), "0x10");
       assert.equal(await limit.inputValue(), "0");
       assert.equal(await page.locator("#fertilizerEditorTable thead th:nth-child(2) button").textContent(), name);
-      assert.equal(await page.locator('#fertLabelValues option[value="N_total"]').textContent(), total);
+      assert.equal(await page.locator("#fertLabelValues .fert-label-caption").first().textContent(), total);
+      assert.equal(await page.locator('#fertLabelValues option[value="N_total"]').textContent(), "N %");
       assert.equal(await page.locator("html").getAttribute("dir"), locale === "fa" ? "rtl" : "ltr");
       await assertNoPageOverflow(page, "fertilizer editor " + locale);
     }

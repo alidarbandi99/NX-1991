@@ -759,7 +759,7 @@ function refreshLabelFieldNames() {
   [...labelValues.children].forEach((row, index) => {
     const caption = row.querySelector(".fert-label-caption");
     if (!caption) return;
-    caption.textContent = names[index];
+    caption.textContent = index === 0 ? t("editor.labelTotalNitrogen") : names[index];
     row.querySelector("[data-label-basis]").setAttribute("aria-label", names[index] + " (%)");
   });
 }
@@ -933,6 +933,7 @@ return {
   deactivate,
   mount,
   refreshLocalized: activate,
+  refreshLabelFieldNames,
   saveLabelProduct,
   setData,
 };

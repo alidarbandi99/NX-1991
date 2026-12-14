@@ -394,6 +394,38 @@ async function exerciseCompleteFormulaBank(page) {
   await closeStep(page);
   console.log("NUTRITION COMPLETE FORMULA BANK AND PERSISTENT SELECTION PASS");
 }
+async function exerciseFertilizerLabelForm(page) {
+  const panel = await openStep(page,"fertilizer");
+  await panel.locator('[data-bank-add="fertilizer"]').click();
+  await page.locator('#nutritionDetailPanel[data-navigation-key="newFertilizer"]').waitFor({state:"visible"});
+  const rows = panel.locator("#fertLabelValues .fert-label-assay-row");
+  assert.equal(await rows.count(),20);
+  assert.match(await rows.nth(1).locator("label").textContent(),/نیتروژن نیتراتی/);
+  const phosphorus = rows.nth(4);
+  assert.equal(await phosphorus.locator("label").textContent(),"فسفر");
+  assert.deepEqual(await phosphorus.locator("select option").evaluateAll(options=>options.map(o=>o.value)),["P2O5","P"]);
+  await phosphorus.locator("input").fill("12.5");
+  await phosphorus.locator("select").selectOption("P");
+  assert.equal(await phosphorus.locator("input").inputValue(),"");
+  await phosphorus.locator("input").fill("5.46");
+  assert.equal(await phosphorus.locator("input").inputValue(),"5.46");
+  const originalViewport = page.viewportSize();
+  await page.setViewportSize({width:320,height:844});
+  const layout = await rows.evaluateAll(items=>items.map(row=>{
+    const [label,select,input] = row.children;
+    const a=label.getBoundingClientRect(), b=select.getBoundingClientRect(), c=input.getBoundingClientRect(), r=row.getBoundingClientRect();
+    return a.bottom<=Math.min(b.top,c.top)+1 && (b.right<=c.left+1 || c.right<=b.left+1) &&
+      Math.min(b.left,c.left)>=r.left-1 && Math.max(b.right,c.right)<=r.right+1;
+  }));
+  assert.ok(layout.every(Boolean),"Assay captions, basis and value fields must not overlap on narrow mobile");
+  await capture(page,"fa-320-fertilizer-label");
+  await page.setViewportSize(originalViewport);
+  await page.goBack();
+  await page.locator('#nutritionDetailPanel[data-navigation-key="fertilizer"]').waitFor({state:"visible"});
+  await panel.locator("#nutritionFertilizerConfirm").click();
+  await panel.waitFor({state:"hidden"});
+  console.log("NUTRITION FERTILIZER LABEL READABLE MOBILE FORM AND REAL BASIS INPUT PASS");
+}
 async function exerciseFixedDoseBank(page) {
   let panel = await openStep(page, "fertilizer");
   const bank = await panel.locator("#solverAllowedFertilizers [data-fertilizer-name]").evaluateAll(rows => rows.map(row => row.dataset.fertilizerName));
@@ -964,6 +996,7 @@ async function exerciseHistory(page){
     await exercisePersonalWaterBank(page);
     await exerciseDrawers(page);
     await exerciseCompleteFormulaBank(page);
+    await exerciseFertilizerLabelForm(page);
     await exerciseFixedDoseBank(page);
     await exerciseAutomaticFertilizers(page);
     await exerciseRecipe(page);
