@@ -189,8 +189,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     tile(solution,"volume","blue","home-drop",units.formatVolumeValue(units.litersToDisplayVolume(units.liters)) + " " + units.getVolumeUnitDefinition().symbol);
     tile(solution,"acid","purple","home-flask",setup?.irrigation_acid?.target_ph ?? "—");
     tile(solution,"prepAcid","purple","home-flask","—");
-    const waterTemperature=setup?.carrier_temperature?.temperature_c ?? setup?.irrigation_acid?.water_temperature_c;
-    tile(solution,"temperature","gold","home-thermal",waterTemperature == null ? "— °C" : waterTemperature + " °C");
   }
   function renderPreparationMethod(grid) {
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
@@ -885,6 +883,9 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       renderChoices(source, { searchable: source.options.length>30 });
     } else if (key === "water") {
       renderWaterHeader();
+      // Reuse the existing shared inlet temperature controller in the water form.
+      cleanup.push(stocks.mountFarmerLiquidView("temperature"));
+      for (const element of stocks.manualSetupNodes("temperature")) transfer(element);
       transfer(q("waterValuesTable"));
       body.append(node("p", "nutrition-water-autosave", wf(3)));
       const apply = addPanelButton(t("apply"), async () => {

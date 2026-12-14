@@ -10,7 +10,7 @@ const routes = [
   ...["cultivation","substrates","crop","stage"].map(key=>[key,"[data-choice-value]"]),
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],["volume","#nutritionVolumeDraft"],
-  ["acid",'[data-acid-chemical="irrigation"]'],["prepAcid",'[data-acid-edit="chemical"]'],["temperature",".stock-form-section"],
+  ["acid",'[data-acid-chemical="irrigation"]'],["prepAcid",'[data-acid-edit="chemical"]'],
   ["method","#stockDeliveryMode:visible"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],["guide",".nutrition-guide-lab"],
@@ -120,7 +120,7 @@ async function exerciseMainButtons(page) {
   assert.deepEqual(actions, [
     "guide", "history", "report", "water", "ro",
     "cultivation", "substrates", "crop", "stage", "method", "formula", "fertilizer", "economics", "overrides",
-    "volume", "acid", "prepAcid", "temperature", "output", "targets",
+    "volume", "acid", "prepAcid", "output", "targets",
     "checks", "calculate",
   ]);
   for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {

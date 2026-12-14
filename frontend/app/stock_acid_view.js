@@ -565,7 +565,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       group.append(...pair);
     }
     if (sharedWaterTemperature) {
-      const labels={fa:"دمای آب از کارت «دمای آب» خوانده می‌شود؛ نیازی به ورود دوباره نیست.",en:"Water temperature is read from the Water temperature card; no repeat entry is needed.",de:"Wassertemperatur wird aus der Temperaturkarte übernommen.",es:"La temperatura se toma de la tarjeta de temperatura del agua.",nl:"Watertemperatuur komt uit de watertemperatuurkaart.",zh:"水温读取自水温卡片，无需重复录入。"};
+      const labels={fa:"دمای آب از فرم «آزمایش آب» خوانده می‌شود؛ نیازی به ورود دوباره نیست.",en:"Water temperature is read from the Water analysis form; no repeat entry is needed.",de:"Wassertemperatur wird aus dem Wasseranalyseformular übernommen.",es:"La temperatura se toma del formulario de análisis del agua.",nl:"Watertemperatuur komt uit het wateranalyseformulier.",zh:"水温读取自水分析表单，无需重复录入。"};
       const pair=sourceLabel.parentElement;
       pair.hidden=true;
       pair.after(textElement("p",labels[locale]||labels.en,"hint"));

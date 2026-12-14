@@ -65,6 +65,16 @@ export function renderLiquidControls({ variableTemperature, liquidTemperatureFie
         settings[scope] = isChemistry
           ? { ...existing, chemistry_evidence: { ...existing.chemistry_evidence, [key]: value } }
           : { ...existing, [key]: value };
+        if (farmerInline && scope === "carrier_temperature" && key === "temperature_c" && settings.irrigation_acid) {
+          // The measured inlet temperature is the shared source for irrigation acid.
+          if (Number.isFinite(value)) {
+            settings.irrigation_acid.water_temperature_c = value;
+            settings.irrigation_acid.water_temperature_source = "measured";
+          } else if (value == null || value === "") {
+            delete settings.irrigation_acid.water_temperature_c;
+            delete settings.irrigation_acid.water_temperature_source;
+          }
+        }
         changed();
       });
       label.append(input);
