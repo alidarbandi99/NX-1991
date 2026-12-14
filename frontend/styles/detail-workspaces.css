@@ -511,3 +511,14 @@ html[lang="fa"] .solar-date-trigger {
 #landAssessmentDialog #landOutput {
   padding: .65rem;
 }
+
+/* Native modal fallback across all workspaces. A theme must not let the
+   document beneath a modal bleed through its surface. */
+dialog[open] {
+  background-color: var(--app-surface, var(--app-panel, #fff));
+  color: var(--app-text, #14241c);
+}
+
+dialog[open] :is(button, input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible {
+  outline-offset: -2px;
+}
