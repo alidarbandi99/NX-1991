@@ -2261,7 +2261,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 }
 
 #nutritionOverview .nutrition-toolbar {
-  position: static;
+  position: relative;
   isolation: isolate;
   overflow: hidden;
   min-height: 75px;
