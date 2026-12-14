@@ -13,8 +13,7 @@ const routes = [
   ["method","[data-choice-value]"],["tankSettings","#stockFinalFlow:visible, #nutritionFlowDraft"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],
-  ["waterBank",".nutrition-formula-list"],["waterSettings","#waterProfileName"],
-  ["soilLink","button"],["tissueLink","button"],
+  ["waterBank",".nutrition-formula-list"],
   ["mode",".nutrition-choice"],["waterBreakdown",".table-wrap, .hint"],["output","button"],
   ["economics","#solverEconomics"],["overrides","#solverOverrides"],["advanced","#solverConfigModel"],["prepPlan","button"],
 ];
@@ -111,7 +110,7 @@ async function exerciseMainButtons(page) {
   const actions = await cards.evaluateAll(buttons => buttons.map(button => button.dataset.nutritionAction));
   const controls = new Map(routes);
   assert.deepEqual(actions, [
-    "history", "report", "water", "ro", "roAnalysis", "waterBank", "waterSettings", "soilLink", "tissueLink",
+    "history", "report", "water", "ro", "roAnalysis", "waterBank",
     "cultivation", "substrates", "crop", "stage", "formula", "mode", "fertilizer", "economics", "overrides",
     "volume", "acid", "prepAcid", "temperature", "method", "tankSettings", "output", "targets",
     "advanced", "nutrientLimits", "waterBreakdown", "inventory", "chemistry", "comparison", "prepPlan", "checks", "calculate",
@@ -169,6 +168,7 @@ async function exercisePersonalWaterBank(page) {
   await panel.locator("#useMeasuredRo").check();
   await panel.locator('[data-ro-water-key="Ca"]').fill("2");
   await panel.locator('[data-ro-water-key="Na"]').fill("4");
+  await openStep(page,"waterBank");
   await panel.getByRole("button",{name:"ذخیره نمونه آب فعلی",exact:true}).click();
   await panel.locator("#waterProfileName").fill("نمونه تست ذخیره و اختلاط");
   const saved=page.waitForResponse(r=>r.url().endsWith("/water-profiles")&&r.request().method()==="POST");
@@ -203,7 +203,8 @@ async function exercisePersonalWaterBank(page) {
   assert.equal(await panel.locator("#useMeasuredRo").isChecked(),true);
   assert.equal(Number(await panel.locator('[data-ro-water-key="Ca"]').inputValue()),2);
   assert.equal(Number(await panel.locator('[data-ro-water-key="Na"]').inputValue()),4);
-  await openStep(page,"waterSettings");
+  await openStep(page,"waterBank");
+  await panel.getByRole("button",{name:"ذخیره نمونه آب فعلی",exact:true}).click();
   await panel.locator("#resetWaterProfile").click();
   await page.waitForFunction(()=>document.querySelector("#waterProfileSelect").value==="default.yml");
   await closeStep(page);
@@ -215,27 +216,45 @@ async function exerciseDrawers(page) {
   const shellPosition = () => page.evaluate(() => ["#mobileSharedHeader", "#mobileAppNavigation"].map(id =>
     document.querySelector(id).getBoundingClientRect().top));
   const baseline = await shellPosition();
-  for (const [key, control, target] of [["soilLink","#soilNutritionEnabled","#soilMeasurements"],["tissueLink","#tissueNutritionEnabled","#tissueDiagnosisReference"]]) {
-    await openStep(page,key);
-    const buttons = panel.locator("#nutritionDetailBody > button");
+  for (const [key, control, target] of [["soil","#soilNutritionEnabled","#soilMeasurements"],["tissue","#tissueNutritionEnabled","#tissueDiagnosisReference"]]) {
+    await openStep(page,"water");
+    const toggle = panel.locator('[data-lab-switch="'+key+'"]');
     assert.equal(await page.locator(control).isChecked(),false);
-    await buttons.nth(1).click();
-    await panel.waitFor({state:"hidden"});
+    assert.equal(await toggle.getAttribute("aria-checked"),"false");
+    await toggle.click();
     assert.equal(await page.locator(control).isChecked(),true);
-    await openStep(page,key);
-    assert.equal(await buttons.nth(1).getAttribute("aria-pressed"),"true");
-    await buttons.first().click();
-    await panel.waitFor({state:"hidden"});
+    assert.equal(await toggle.getAttribute("aria-checked"),"true");
+    await closeStep(page);
+    await openStep(page,"water");
+    assert.equal(await toggle.getAttribute("aria-checked"),"true");
+    await toggle.click();
     assert.equal(await page.locator(control).isChecked(),false);
-    await openStep(page,key);
-    await buttons.last().click();
+    await toggle.locator("..").locator(".nutrition-lab-label").click();
     await page.locator(target).waitFor();
     assert.equal(await panel.isVisible(),false);
     await page.goBack();
     await panel.waitFor({state:"visible"});
-    await assertDirectPage(page,key);
+    await assertDirectPage(page,"water");
     await closeStep(page);
   }
+  await openStep(page,"water");
+  const calcium = panel.locator('[data-water-key="Ca"]');
+  await calcium.fill("40.078");
+  await panel.locator('[data-water-unit="mol_l"]').click();
+  assert.equal(await page.locator("#waterUnitToggle").isChecked(),true);
+  assert.ok(Math.abs(Number(await calcium.inputValue())-1)<0.001);
+  await panel.locator('[data-water-unit="mg_l"]').click();
+  assert.ok(Math.abs(Number(await calcium.inputValue())-40.078)<0.000001);
+  await panel.locator("#waterProfileName").fill("آب گلخانه ۱");
+  await page.waitForFunction(() => {
+    const snapshot = JSON.parse(globalThis.localStorage.getItem("last_solution_calculated.draft.v1") || globalThis.localStorage.getItem("last_solution_calculated") || "{}");
+    return snapshot.water_profile_name === "آب گلخانه ۱";
+  });
+  await closeStep(page);
+  await openStep(page,"water");
+  assert.equal(await panel.locator("#waterProfileName").inputValue(),"آب گلخانه ۱");
+  await closeStep(page);
+  console.log("NUTRITION WATER INLINE LINKS, UNIT ROUNDTRIP AND NAME AUTOSAVE PASS");
   const tile = page.locator('[data-nutrition-action="mode"]');
   await tile.scrollIntoViewIfNeeded();
   const scroll = () => page.locator(".app-shell").evaluate(el => el.scrollTop);
