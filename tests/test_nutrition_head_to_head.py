@@ -14,7 +14,7 @@ from scipy.optimize import linprog
 
 from horticalc.data_io import load_fertilizers, load_molar_masses, load_water_profile_data
 from horticalc.recommendation import recommend_fertilizers
-from horticalc.solver import solve_recipe_data
+from horticalc.solver import farmer_fit_score, solve_recipe_data
 from horticalc.stock_solutions import StockSettings
 
 AVAILABLE = (
@@ -179,6 +179,21 @@ def test_real_well_pepper_head_to_head(isolated_app_root):
         ferts=pool,
         mm=mm,
         water_profile_data=sample,
+        balance_farmer_draft=False,
+    ).to_dict()
+    improved_proposal = recommend_fertilizers(
+        recipe,
+        ferts=pool,
+        mm=mm,
+        water_profile_data=sample,
+        stock_settings=StockSettings(mode="direct", chemistry_screen_enabled=True),
+        balance_farmer_draft=True,
+    )
+    improved = solve_recipe_data(
+        {**recipe, "fertilizers_allowed": improved_proposal["recommended_names"]},
+        ferts=pool,
+        mm=mm,
+        water_profile_data=sample,
         balance_farmer_draft=True,
     ).to_dict()
     engine_doses = {item["name"]: item["grams"] for item in engine["fertilizers"]}
@@ -186,15 +201,28 @@ def test_real_well_pepper_head_to_head(isolated_app_root):
     form_aware = independent_lp(names, assays, water, targets, no_added_urea=True)
     results = {
         "engine": summarize(engine_doses, assays, water, targets),
+        "engine_improved": summarize(
+            {item["name"]: item["grams"] for item in improved["fertilizers"]}, assays, water, targets
+        ),
         "independent_common_pool": summarize(reference, assays, water, targets),
         "independent_no_added_urea": summarize(form_aware, assays, water, targets),
     }
     # No presumed winner. Verify actual engine amounts independently, and
     # retain the unquantified NH4/Mo evidence rather than approving the draft.
-    for key in targets:
-        assert engine["achieved_elements_mg_per_l"].get(key, 0.0) == pytest.approx(
-            results["engine"]["known_final_mg_l"][key], abs=0.005, rel=0.0005
-        )
+    for result, label in ((engine, "engine"), (improved, "engine_improved")):
+        for key in targets:
+            assert result["achieved_elements_mg_per_l"].get(key, 0.0) == pytest.approx(
+                results[label]["known_final_mg_l"][key], abs=0.005, rel=0.0005
+            )
+    assert improved["targets_mg_per_l"] == engine["targets_mg_per_l"] == targets
+    assert farmer_fit_score(improved) < farmer_fit_score(engine)
+    before, after = results["engine"], results["engine_improved"]
+    assert after["max_avoidable_relative_error"] < before["max_avoidable_relative_error"]
+    assert after["relative_errors"]["N_NO3"] < before["relative_errors"]["N_NO3"]
+    assert after["added_b"] <= before["added_b"] + 1e-7
+    assert after["added_zn"] <= before["added_zn"] + 1e-7
+    assert improved["nutrient_diagnostics"]["elements"]["N_NH4"]["water_mg_per_l"] is None
+    assert improved["nutrient_diagnostics"]["feasibility"]["application_status"] == "draft_only"
     for row in results.values():
         assert all(name in names and dose >= 0 for name, dose in row["doses_g"].items())
     for key in ("added_b", "added_zn"):
@@ -212,6 +240,10 @@ def test_real_well_pepper_head_to_head(isolated_app_root):
                 "excluded": proposal["excluded"],
                 "engine_selected": proposal["recommended_names"],
                 "engine_solver": engine["solver_model"],
+                "improved_solver": improved["solver_model"],
+                "improved_selected": improved_proposal["recommended_names"],
+                "improved_delivery_checks": improved_proposal["delivery_checks"],
+                "improved_review": improved["nutrient_diagnostics"].get("farmer_form_review"),
                 "engine_diagnostics": engine["nutrient_diagnostics"]["feasibility"],
                 "results": results,
                 "physical_approval": False,
