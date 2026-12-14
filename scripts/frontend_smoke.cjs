@@ -175,7 +175,8 @@ async function assertMobileHomeLayout(page) {
   assert.equal(await homePage.isVisible(), false);
   await home.click();
   await assertApprovedHomeActions(page);
-  await page.waitForFunction(() => document.activeElement?.id === "nutritionDetailTitle");
+  await page.locator("#nutritionWorkbench").waitFor({state:"visible"});
+  assert.equal(await page.locator("#nutritionDetailPanel").isVisible(), false);
   await home.click();
 }
 

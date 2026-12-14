@@ -163,7 +163,9 @@ async function assertNutritionReportRoute(page) {
   await comparison.click();
   await panel.locator("#solverTargetsResultsTable").waitFor({state:"visible"});
   assert.equal(await panel.getAttribute("data-navigation-key"), "comparison");
+  await page.waitForFunction(() => document.activeElement?.id === "nutritionDetailTitle");
   await close();
+  await page.locator("#nutritionWorkbench").waitFor({state:"visible"});
 }
 
 module.exports = { assertApprovedHomeActions, assertNutritionReportRoute };
