@@ -1,4 +1,5 @@
 import { parseAssayInput } from "./formatting.js";
+import { farmerNutrientComparison } from "./solver_printable.js";
 import { nutritionGuideTitle, renderNutritionGuide } from "./nutrition_guide.js";
 import { renderVolumeDetail, renderMethodDetail, renderFarmerLiquidDetail } from "./nutrition_preparation_view.js";
 import { addNutritionReportActions } from "./nutrition_report_actions.js";
@@ -929,6 +930,22 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       renderFarmerReport(revision);
     } else if(key==="comparison"){
       if (!solver.lastResult) body.append(node("p", "hint", t("noResult")));
+      else {
+        const comparison = farmerNutrientComparison(solver.lastResult, i18n.t);
+        body.append(node("h3", "", comparison.title));
+        const wrap = node("div", "table-wrap");
+        const table = node("table");
+        table.dataset.farmerNutrientComparison = "";
+        const header = table.createTHead().insertRow();
+        comparison.headers.forEach(label => header.append(node("th", "", label)));
+        const rows = table.createTBody();
+        comparison.rows.forEach(values => {
+          const row = rows.insertRow();
+          values.forEach(value => row.append(node("td", "", value)));
+        });
+        wrap.append(table);
+        body.append(wrap, node("p", "hint", comparison.evidence));
+      }
       transfer(q("solverTargetsResultsTable").closest(".solver-panel"));
     } else if(key==="inventory"||key==="chemistry"){
       const section=q(key==="inventory"?"solverInventory":"solverSolutionChemistry");

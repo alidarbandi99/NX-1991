@@ -5,6 +5,38 @@ import { formatClipboardIonLabel, solverResultDisplayKeys } from "./solver_paylo
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
 import { buildStockClipboardText } from "./stocks.js";
 
+// A completed preparation plan is the relevant final inventory. Otherwise label
+// the original solver estimate explicitly; unknown water never proves a deficit.
+export function farmerNutrientComparison(result, t, format = value => formatNumber(value, NUTRIENT_FORMATTER)) {
+  const plan = result?.delivery_plan;
+  const prepared = plan?.complete && plan.final_solution ? plan.final_solution : null;
+  const targets = result?.targets_mg_per_l || {};
+  const diagnostics = result?.nutrient_diagnostics?.elements || {};
+  const show = value => Number.isFinite(value) ? format(value) : "—";
+  const lower = (value, known) => Number.isFinite(value) ? show(value) : Number.isFinite(known) ? "≥" + show(known) : "—";
+  const rows = solverResultDisplayKeys(result, SUMMARY_COLUMN_ORDER).map(key => {
+    const row = diagnostics[key] || {};
+    const target = targets[key];
+    const water = prepared ? prepared.water_elements_verified_mg_per_l?.[key] : row.water_mg_per_l;
+    const waterKnown = prepared ? prepared.water_elements_mg_per_l?.[key] ?? 0 : row.water_known_contribution_mg_per_l;
+    const fertilizer = prepared ? prepared.fertilizer_elements_mg_per_l?.[key] ?? 0 : row.fertilizer_mg_per_l;
+    const final = prepared ? prepared.final_elements_verified_mg_per_l?.[key] : row.final_mg_per_l;
+    const finalKnown = prepared ? prepared.elements_mg_per_l?.[key] ?? 0 : row.final_known_contribution_mg_per_l;
+    const hasTarget = Number.isFinite(target);
+    const verified = Number.isFinite(final);
+    const deficit = hasTarget && verified ? Math.max(0, target - final) : null;
+    const surplus = hasTarget && verified ? Math.max(0, final - target) : null;
+    const knownSurplus = hasTarget && Number.isFinite(finalKnown) && finalKnown > target ? finalKnown - target : null;
+    return [formatClipboardIonLabel(key), show(target), lower(water, waterKnown), show(fertilizer),
+      lower(final, finalKnown), show(deficit), lower(surplus, knownSurplus)];
+  });
+  return {
+    title: t(prepared ? "solver.farmer.prepared" : "solver.farmer.nominal"),
+    headers: [t("common.element"), t("common.target"), "H₂O", t("common.fertilizer"), t("common.achieved"), t("solver.farmer.deficit"), t("solver.farmer.surplus")],
+    rows, evidence: t("solver.farmer.evidence"),
+  };
+}
+
 export function buildSolverPrintableText({
   result,
   calculation = {},
@@ -95,6 +127,10 @@ export function buildSolverPrintableText({
       [1, 2, 3, 4, 5],
     ),
   );
+  if (farmerReport) {
+    const comparison = farmerNutrientComparison(result, t);
+    lines.push("", comparison.title, ...buildAlignedRows(comparison.headers, comparison.rows, [1, 2, 3, 4, 5, 6]), comparison.evidence);
+  }
   lines.push(...diagnosticWarningLines(result, t, (value) => formatNumber(value, NUTRIENT_FORMATTER), { farmerReport }));
 
   lines.push("");
