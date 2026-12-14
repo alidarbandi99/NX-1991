@@ -726,6 +726,7 @@ return {
   refreshLocalized,
   scaleBatch,
   scheduleRecalculate,
+  persistDraft: persistCalculatorDraft,
   enableDraftPersistence() { draftPersistenceEnabled = true; },
   setFertilizers,
 };
