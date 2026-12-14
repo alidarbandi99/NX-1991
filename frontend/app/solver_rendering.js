@@ -1,6 +1,6 @@
 import { parseAssayInput } from "./formatting.js";
 import { DEFAULT_TARGET_PRIORITY, isPrioritizedModel, normalizedPriority } from "./solver_presentation.js";
-import { appendFertilizerIdentity, bindNonnegativeInput, fertilizerDisplayName, numericStepControl } from "./dom.js";
+import { appendFertilizerIdentity, bindNonnegativeInput, numericStepControl } from "./dom.js";
 
 const NITROGEN_KEYS = ["N_total", "N_NO3", "N_NH4", "N_UREA"];
 
