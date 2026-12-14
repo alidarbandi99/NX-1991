@@ -308,6 +308,54 @@ async function exerciseFertilizerNumericFields(page) {
   await closeStep(page);
   console.log("NUTRITION FERTILIZER FULL NAMES AND NUMERIC STEPS PASS");
 }
+// Measure the actual synchronous click handler, not browser automation latency.
+async function timedNutritionStep(field, direction, times) {
+  const button = field.locator("..").locator('[data-numeric-step="'+direction+'"]');
+  await button.evaluate(el => {
+    let start;
+    el.addEventListener("click", () => { start = globalThis.performance.now(); }, {capture:true,once:true});
+    el.addEventListener("click", () => { el.dataset.testHandlerMs = String(globalThis.performance.now()-start); }, {once:true});
+  });
+  await button.click();
+  const elapsed = Number(await button.getAttribute("data-test-handler-ms"));
+  assert.ok(Number.isFinite(elapsed) && elapsed>=0 && elapsed<250, "Numeric click handler (ms): "+elapsed);
+  times.push(elapsed);
+}
+async function configureEconomicRoundtrip(page) {
+  const names = ["KNO₃","KH₂PO₄","MgSO₄·7H₂O","K₂SO₄"];
+  const prices = {}, stock = {}, times = [];
+  let panel = await openStep(page,"economics");
+  await panel.locator("#solverEconomicsEnabled").check();
+  for (const [i,name] of names.entries()) {
+    const price = panel.locator('[data-price-for="'+name+'"]');
+    const quantity = panel.locator('[data-stock-for="'+name+'"]');
+    await price.fill(String((i+1)*1000));
+    await timedNutritionStep(price,"plus",times);
+    prices[name]=(i+1)*1000+1;
+    assert.equal(Number(await price.inputValue()),prices[name],name);
+    await quantity.fill("25");
+    await timedNutritionStep(quantity,"plus",times);
+    stock[name]=25.1;
+    assert.equal(Number(await quantity.inputValue()),stock[name],name);
+  }
+  await closeStep(page);
+  panel = await openStep(page,"economics");
+  for (const name of names) {
+    assert.equal(Number(await panel.locator('[data-price-for="'+name+'"]').inputValue()),prices[name]);
+    assert.equal(Number(await panel.locator('[data-stock-for="'+name+'"]').inputValue()),stock[name]);
+  }
+  panel = await openStep(page,"overrides");
+  const fixed = panel.locator('[data-fixed-for="KNO₃"]');
+  assert.match(await fixed.getAttribute("aria-label"),/\(g\)$/);
+  await fixed.fill("20");
+  await timedNutritionStep(fixed,"plus",times);
+  assert.equal(Number(await fixed.inputValue()),20.01);
+  await closeStep(page);
+  panel = await openStep(page,"overrides");
+  assert.equal(Number(await panel.locator('[data-fixed-for="KNO₃"]').inputValue()),20.01);
+  await closeStep(page);
+  return {prices,stock,fixed:{"KNO₃":20.01},times};
+}
 async function exerciseRecipe(page){
   let panel=await openStep(page,"water");
   await panel.locator('#waterValuesTable input[data-water-key="Ca"]').fill("30");
@@ -339,13 +387,34 @@ async function exerciseRecipe(page){
   await panel.locator("#configLiters").press("Tab");
   await exerciseDelivery(page);
   await closeStep(page);
+  const economics=await configureEconomicRoundtrip(page);
+  const calculate=page.locator('#nutritionOverview [data-nutrition-action="calculate"]');
+  await calculate.scrollIntoViewIfNeeded();
   const response=page.waitForResponse(res=>res.url().endsWith("/solve")&&res.request().method()==="POST");
-  await page.locator('#nutritionOverview [data-nutrition-action="calculate"]').click();
+  const request=page.waitForRequest(req=>req.url().endsWith("/solve")&&req.method()==="POST");
+  const dispatchStart=globalThis.performance.now();
+  await calculate.click();
+  await request;
+  const dispatchMs=globalThis.performance.now()-dispatchStart;
+  assert.ok(dispatchMs<2000,"Manual calculation dispatch (ms): "+dispatchMs);
   const solved=await response;assert.equal(solved.status(),200);
   const payload=solved.request().postDataJSON();
   assert.equal(payload.liters,1000);assert.equal(payload.targets.N_total,131);
   assert.equal(payload.stock_settings.mode,"direct");
+  assert.deepEqual(payload.fertilizer_prices_per_kg,economics.prices);
+  for(const [name,value] of Object.entries(economics.stock))assert.equal(payload.fertilizer_stock_kg[name],value,name);
+  assert.deepEqual(payload.fixed_grams,economics.fixed);
   const result=await solved.json();assert.ok(result.fertilizers.length);
+  const fixedDose=result.fertilizers.find(item=>item.name==="KNO₃");
+  assert.ok(fixedDose && Math.abs(fixedDose.grams-20.01)<1e-8,"Fixed dose must reach the actual solver");
+  const cost=result.fertilizers.reduce((sum,item)=>sum+item.grams/1000*economics.prices[item.name],0);
+  assert.ok(Number.isFinite(cost));
+  assert.ok(Math.abs(result.nutrient_diagnostics.economics.total_cost-cost)<1e-6);
+  console.log("NUTRITION ECONOMICS FIXED ROUNDTRIP PASS",JSON.stringify({
+    prices:payload.fertilizer_prices_per_kg,stock:economics.stock,fixed:payload.fixed_grams,
+    returnedFixedGrams:fixedDose.grams,totalCost:cost,clickHandlerMs:economics.times,
+    maxClickHandlerMs:Math.max(...economics.times),dispatchMs
+  }));
   assert.equal(result.delivery_plan.mode,"direct");
   assert.equal(result.delivery_plan.precipitation_chemistry.recipe_linked.physical_approval,false);
   await page.locator('#nutritionDetailPanel[data-navigation-key="report"]').waitFor();

@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'frontend/app/nutrition*.js'
+      - 'frontend/app/solver*.js'
+      - 'frontend/app/dom.js'
+      - 'frontend/app/units.js'
       - 'frontend/app/crop_profile_filters.js'
       - 'frontend/app/stocks.js'
       - 'frontend/index.html'
