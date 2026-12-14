@@ -73,7 +73,9 @@ export function createUnitService({ onLitersChange = () => {}, onDoseUnitsChange
     return Number.isFinite(parsed) ? parsed * getVolumeUnitDefinition(key).liters_per_unit : null;
   }
   function formatVolumeValue(value) {
-    return Number.isFinite(value) ? String(Math.round(value * 10000) / 10000) : "";
+    // Preserve small positive volumes (e.g. 1 mL in m³) and avoid rounding
+    // editable quantities to zero when switching the display unit.
+    return Number.isFinite(value) ? String(Number(value.toPrecision(15))) : "";
   }
   function fertilizerDefinition(fertilizerOrName) {
     if (fertilizerOrName && typeof fertilizerOrName === "object") return fertilizerOrName;

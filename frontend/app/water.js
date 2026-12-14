@@ -125,7 +125,7 @@ export function createWaterController({ api, i18n, notifications, onChange, onDr
     if (key === "KH") return "hardness";
     if (waterUnit === "g_l") return "g_l";
     if (!getMolarMass(key)) return "mg_l";
-    if (waterUnit === "meq_l" && !Object.hasOwn(chargeMagnitude, key)) return "mg_l";
+    if (waterUnit === "meq_l" && !Object.prototype.hasOwnProperty.call(chargeMagnitude, key)) return "mg_l";
     return waterUnit;
   };
   const unitLabelForKey = key => ({ hardness:"°dKH", mg_l:"mg/L", g_l:"g/L", mol_l:"mmol/L", mole_l:"mol/L", meq_l:"meq/L" })[effectiveInputUnit(key)];

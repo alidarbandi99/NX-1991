@@ -70,3 +70,27 @@ test("number and clipboard formatting are deterministic", () => {
     ["name   g", "A      2", "long  10"],
   );
 });
+
+test("milliliter and milligram use shared canonical conversions and preserve trace volume", () => {
+  const units = createUnitService();
+  units.setVolumeUnit("milliliter");
+  assert.equal(units.displayVolumeToLiters("۲۵۰"), 0.25);
+  assert.equal(units.litersToDisplayVolume(0.25), 250);
+  for (const { key } of units.volumeUnits) {
+    for (const liters of [0.001, 0.25, 1, 1000]) {
+      const displayed = units.formatVolumeValue(units.litersToDisplayVolume(liters, key));
+      assert.notEqual(Number(displayed), 0);
+      const roundtrip = units.displayVolumeToLiters(displayed, key);
+      assert.ok(Math.abs(roundtrip / liters - 1) < 1e-12, key);
+    }
+  }
+  units.setFertilizers([{ name: "solid", liquid: false }, { name: "liquid", liquid: true }]);
+  units.setSolidDoseUnit("milligram");
+  units.setLiquidDoseUnit("milliliter");
+  assert.equal(units.displayDoseToCanonical("250", "solid"), 0.25);
+  assert.equal(units.formatDoseInput(0.25, "solid"), "250");
+  assert.equal(units.displayDoseToCanonical("250", "liquid"), 250);
+  assert.equal(units.formatDoseInput(250, "liquid"), "250");
+  assert.equal(units.doseUnitDefinition("solid").symbol, "mg");
+  assert.equal(units.doseUnitDefinition("liquid").symbol, "mL");
+});

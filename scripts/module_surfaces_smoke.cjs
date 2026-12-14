@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { chromium } = require("playwright");
+const { assertNutritionReportRoute } = require("./home_actions_smoke.cjs");
 
 const modules = [
   ["map", "map", "#mobileAtlas"],
@@ -124,7 +125,7 @@ async function assertNutritionDetailControls(page) {
   const routes = [
     ["water", "#waterValuesTable"], ["ro", "#nutritionRoDraft"],
     ["formula", ".nutrition-formula-list"], ["fertilizer", "#solverAllowedFertilizers"],
-    ["targets", "#solverTargetsTable"], ["volume", "#configLiters"],
+    ["targets", "#solverTargetsTable"], ["volume", "#nutritionVolumeDraft"],
     ["acid", '[data-acid-edit="chemical"]'], ["temperature", ".stock-form-section"],
     ["method", "[data-choice-value]"], ["output", "button"],
     ["history", "#solverHistoryCard"],
@@ -172,10 +173,7 @@ async function assertNutritionAndSoilRoutes(page, locale) {
   }
   if (locale === "fa") {
     await assertNutritionDetailControls(page);
-    await page.locator('#nutritionOverview [data-nutrition-action="comparison"]').first().click();
-    await page.locator('#nutritionDetailPanel[data-navigation-key="comparison"]').waitFor({state:"visible"});
-    await page.goBack();
-    await page.locator("#nutritionDetailPanel").waitFor({state:"hidden"});
+    await assertNutritionReportRoute(page);
   }
   await measuredRoute(page, nav.locator('[data-dashboard-route="modules"]'), "modules", "#mobileModules", locale + ":soil:modules");
   await measuredRoute(page, page.locator('#mobileModules [data-dashboard-route="soil"]'), "soil", "#soilTestDialog", locale + ":soil:overview");

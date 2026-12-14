@@ -112,18 +112,58 @@ async function assertApprovedHomeActions(page) {
   assert.equal(await nutrition.locator('[data-nutrition-action="cultivation"], [data-nutrition-action="substrates"], [data-nutrition-action="crop"], [data-nutrition-action="stage"]').count(), 4);
   assert.equal(await page.locator("#mobileAppNavigation [data-dashboard-route='modules']").getAttribute("aria-current"), "page");
   const detail = page.locator("#nutritionDetailPanel");
-  for (const [action, control] of [["water","#waterValuesTable"],["ro","#nutritionRoDraft"],["formula",".nutrition-formula-list button:first-child"],["fertilizer","#solverAllowedFertilizers"],["targets","#solverTargetsTable"],["volume","#configLiters"],["method","[data-choice-value]"],["report","#nutritionDetailBody"]]) {
+  for (const [action, control] of [["water","#waterValuesTable"],["ro","#nutritionRoDraft"],["formula",".nutrition-formula-list button:first-child"],["fertilizer","#solverAllowedFertilizers"],["targets","#solverTargetsTable"],["volume","#nutritionVolumeDraft"],["method","[data-choice-value]"],["report","#nutritionDetailBody"]]) {
     await nutrition.locator('[data-nutrition-action="' + action + '"]').first().click();
     await detail.locator(control).first().waitFor();
     await page.goBack();
     await detail.waitFor({ state: "hidden" });
     await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
   }
-  await nutrition.locator('[data-nutrition-action="checks"]').click();
-  assert.equal(await detail.isVisible(), false);
-  await nutrition.locator('[data-nutrition-action="comparison"]').first().click();
-  await detail.locator("#solverTargetsResultsTable").waitFor({state:"attached"});
-  assert.equal(await detail.getAttribute("data-navigation-key"),"comparison");
+  await assertNutritionReportRoute(page);
 }
 
-module.exports = { assertApprovedHomeActions };
+// Comparison is intentionally reached through the real report, not the retired overview card.
+// The empty state must not advertise results; the populated state must expose the real table.
+async function assertNutritionReportRoute(page) {
+  const overview = page.locator("#nutritionOverview");
+  const panel = page.locator("#nutritionDetailPanel");
+  const click = async key => {
+    await overview.locator('[data-nutrition-action="' + key + '"]').first().click();
+    await panel.waitFor({state:"visible"});
+  };
+  const close = async () => {
+    await page.goBack();
+    await panel.waitFor({state:"hidden"});
+  };
+  await click("checks");
+  assert.equal(await panel.getAttribute("data-navigation-key"), "report");
+  if (!(await panel.locator(".nutrition-report-content").count())) {
+    assert.equal(await panel.locator("[data-report-detail]").count(), 0);
+    await panel.locator("#nutritionDetailBody > button").waitFor();
+    await close();
+    // Use a documented formula and an actual calculation, without synthetic result state.
+    await click("formula");
+    await panel.locator("[data-formula-id]").first().click();
+    await panel.waitFor({state:"hidden"});
+    await click("mode");
+    await panel.locator(".nutrition-formula-list > button").last().click();
+    await panel.waitFor({state:"hidden"});
+    await click("output");
+    await panel.locator("#nutritionDetailBody > button").first().click();
+    await panel.waitFor({state:"hidden"});
+    const response = page.waitForResponse(r => r.url().endsWith("/solve") && r.request().method() === "POST", {timeout:120000});
+    await overview.locator('[data-nutrition-action="calculate"]').click();
+    const solved = await response;
+    assert.equal(solved.status(), 200);
+    assert.ok((await solved.json()).fertilizers.length > 0);
+    await panel.locator(".nutrition-report-content").waitFor();
+  }
+  const comparison = panel.locator('[data-report-detail="comparison"]');
+  await comparison.waitFor({state:"visible"});
+  await comparison.click();
+  await panel.locator("#solverTargetsResultsTable").waitFor({state:"visible"});
+  assert.equal(await panel.getAttribute("data-navigation-key"), "comparison");
+  await close();
+}
+
+module.exports = { assertApprovedHomeActions, assertNutritionReportRoute };

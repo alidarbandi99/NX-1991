@@ -79,6 +79,21 @@ def test_dose_unit_preferences_persist_and_validate_dimension(api_client: TestCl
     assert api_client.put("/preferences", json={"liquid_dose_unit": "gram"}).status_code == 400
 
 
+def test_small_unit_preferences_persist_with_canonical_batch_volume(api_client: TestClient, monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    values = {
+        "volume_unit": "milliliter",
+        "solid_dose_unit": "milligram",
+        "liquid_dose_unit": "milliliter",
+        "default_liters": 0.001,
+    }
+    response = api_client.put("/preferences", json=values)
+    assert response.status_code == 200
+    persisted = api_client.get("/preferences").json()
+    assert {key: persisted[key] for key in values} == values
+    assert api_client.put("/preferences", json={"volume_unit": "milligram"}).status_code == 400
+
+
 def test_preferences_merge_typed_workspace_defaults(api_client: TestClient, monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
     assert api_client.put("/preferences", json={"theme": "soil"}).status_code == 200

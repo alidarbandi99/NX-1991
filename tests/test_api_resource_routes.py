@@ -15,12 +15,14 @@ def test_unit_schema_exposes_canonical_units_and_exact_factors(api_client: TestC
     assert payload["canonical_liquid_dose_unit"] == "milliliter"
     assert payload["volume_units"] == [
         {"key": "liter", "label": "Liter", "symbol": "L", "liters_per_unit": 1.0},
+        {"key": "milliliter", "label": "Milliliter", "symbol": "mL", "liters_per_unit": 0.001},
         {"key": "us_gallon", "label": "US gallon", "symbol": "US gal", "liters_per_unit": 3.785411784},
         {"key": "imperial_gallon", "label": "Imperial gallon", "symbol": "Imp gal", "liters_per_unit": 4.54609},
         {"key": "cubic_meter", "label": "Cubic meter", "symbol": "m³", "liters_per_unit": 1000.0},
     ]
     assert payload["mass_units"] == [
         {"key": "gram", "label": "Gram", "symbol": "g", "grams_per_unit": 1.0},
+        {"key": "milligram", "label": "Milligram", "symbol": "mg", "grams_per_unit": 0.001},
         {"key": "kilogram", "label": "Kilogram", "symbol": "kg", "grams_per_unit": 1000.0},
         {"key": "ounce", "label": "Ounce", "symbol": "oz", "grams_per_unit": 28.349523125},
         {"key": "pound", "label": "Pound", "symbol": "lb", "grams_per_unit": 453.59237},

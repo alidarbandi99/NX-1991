@@ -337,7 +337,7 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
       return;
     }
     const nutritionEvidenceRoutes = { nutritionExpert: "advanced", nutritionLimits: "nutrientLimits", nutritionChemistry: "chemistry", nutritionUncertainty: "inventory" };
-    if (Object.hasOwn(nutritionEvidenceRoutes, key)) {
+    if (Object.prototype.hasOwnProperty.call(nutritionEvidenceRoutes, key)) {
       shell.show("nutrition", { detail: nutritionEvidenceRoutes[key] });
       return;
     }
