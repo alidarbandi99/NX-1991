@@ -65,7 +65,13 @@ async function assertSharedSurface(page, top, bottom, geometry) {
     assert.fail(JSON.stringify({ workspace: await page.locator(".app-shell").getAttribute("data-workspace"), view, overflow }));
   }
   assert.equal(new Set(view.colors).size, 1, "The header, footer and safe areas must have the same background");
-  if (geometry) assert.deepEqual(view, geometry);
+  const workspace = await page.locator(".app-shell").getAttribute("data-workspace");
+  const dark = ["map", "nutrition", "modules"].includes(workspace);
+  assert.equal(view.colors[0], dark ? "rgb(16, 23, 19)" : "rgb(255, 254, 250)", workspace);
+  if (geometry) {
+    // Navigation keeps the identical bounds; only the active workspace palette changes.
+    assert.deepEqual({...view, colors: geometry.colors}, geometry);
+  }
   return view;
 }
 
@@ -131,7 +137,13 @@ async function assertNutritionDetailControls(page) {
     ["history", "#solverHistoryCard"],
   ];
   assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperature"]').count(), 0);
-  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="volume"]').count(), 0);
+  const volume = page.locator('#nutritionOverview [data-nutrition-action="volume"]');
+  assert.equal(await volume.count(), 1);
+  await volume.click();
+  await panel.locator("#stockDeliveryMode").waitFor({state:"visible"});
+  assert.equal(await panel.getAttribute("data-navigation-key"),"method");
+  await page.goBack();
+  await panel.waitFor({state:"hidden"});
   for (const [key, selector] of routes) {
     await page.locator('#nutritionOverview [data-nutrition-action="' + key + '"]').first().click();
     await panel.waitFor({state:"visible"});
@@ -357,6 +369,14 @@ async function assertLocalizedModuleSurfaces(page, locale, width, top, bottom) {
   const catalogue = page.locator("#mobileModules");
   assert.equal(await catalogue.locator(".mobile-tab-description,.mobile-module-status,.mobile-module-quick").count(), 0);
   assert.equal(await catalogue.locator(".dash-module-card:visible").count(), modules.length);
+  const art = await catalogue.locator(".dash-module-card > svg.module-art").evaluateAll(nodes => nodes.map(node => ({
+    viewBox: node.getAttribute("viewBox"),
+    raster: node.querySelectorAll("image, foreignObject").length,
+    visible: node.getBoundingClientRect().height > 0,
+  })));
+  assert.equal(art.length, modules.length);
+  assert.ok(art.every(item => item.viewBox === "0 0 1920 1080" && item.raster === 0 && item.visible));
+  assert.equal(await catalogue.locator(".dash-module-card img").count(), 0);
   const heights = await catalogue.locator(".dash-module-card").evaluateAll(cards => cards.map(card => card.getBoundingClientRect().height));
   assert.ok(heights.every(height => height >= 109), JSON.stringify(heights));
   await shell.evaluate(node => node.scrollTo({ top: node.scrollHeight, behavior: "instant" }));

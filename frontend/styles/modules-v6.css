@@ -1,27 +1,25 @@
 /* Module catalogue: central palette, code-only vector art, shared mobile chrome. */
 
-:root {
-  --module-page: #fffefa;
-  --module-text: #14241c;
-  --module-green: #247e3e;
-  --module-green-bg: #e8f5e3;
-  --module-orange-bg: #fff0d8;
-  --module-blue-bg: #dff1fa;
-  --module-purple-bg: #f0e8fa;
-  --module-teal-bg: #e4f3f3;
-  --module-settings-bg: #e5eefb;
+#mobileModules {
+  --module-page: var(--ag-background);
+  --module-text: var(--ag-text);
+  --module-green: var(--ag-green);
+  --module-green-bg: var(--ag-active);
+  --module-orange-bg: var(--ag-surface);
+  --module-blue-bg: var(--ag-surface);
+  --module-purple-bg: var(--ag-surface);
+  --module-teal-bg: var(--ag-surface);
+  --module-settings-bg: var(--ag-surface);
+
+  direction: ltr;
+  text-align: left;
+  color: var(--module-text);
+  background: var(--module-page);
+  color-scheme: dark;
 }
 
 .modules-desktop-rail {
   display: none;
-}
-
-#mobileModules {
-  direction: ltr;
-  text-align: left;
-  color: var(--module-text);
-  background: var(--shell-surface, var(--module-page));
-  color-scheme: light;
 }
 
 #mobileModules .modules-workspace {
@@ -51,27 +49,27 @@
 
 #mobileModules .dash-module-orange {
   --module-surface: var(--module-orange-bg);
-  --module-ink: #a16a26;
+  --module-ink: var(--ag-amber);
 }
 
 #mobileModules .dash-module-blue {
   --module-surface: var(--module-blue-bg);
-  --module-ink: #2177a9;
+  --module-ink: var(--ag-blue);
 }
 
 #mobileModules .dash-module-purple {
   --module-surface: var(--module-purple-bg);
-  --module-ink: #7548b1;
+  --module-ink: var(--ag-violet);
 }
 
 #mobileModules [data-dashboard-route="stocks"].dash-module-card {
   --module-surface: var(--module-teal-bg);
-  --module-ink: #207e98;
+  --module-ink: var(--ag-cyan);
 }
 
 #mobileModules [data-dashboard-route="settings"].dash-module-card {
   --module-surface: var(--module-settings-bg);
-  --module-ink: #326da6;
+  --module-ink: var(--ag-blue);
 }
 
 #mobileModules .dash-module-card:not([hidden]) {
@@ -85,13 +83,13 @@
   min-height: 94px;
   aspect-ratio: 1.9;
   padding: clamp(7px,1.8cqi,11px);
-  border: 1px solid color-mix(in srgb, var(--module-ink) 13%, var(--module-surface));
+  border: 1px solid color-mix(in srgb, var(--module-ink) 48%, var(--ag-border));
   border-radius: 1rem;
   overflow: hidden;
   color: var(--module-text);
-  background: var(--module-surface);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--module-ink) 16%, var(--ag-surface)), var(--ag-background) 82%);
   text-align: left;
-  box-shadow: 0 2px 6px #34433012;
+  box-shadow: inset 0 1px 4px color-mix(in srgb, var(--module-ink) 15%, transparent);
 }
 
 #mobileModules .dash-module-card[hidden] {
@@ -102,10 +100,10 @@
   position: absolute;
   inset: auto 0 0;
   width: 100%;
-  height: 73%;
+  height: 74%;
   z-index: -2;
   pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent, #000 29%);
+  mask-image: linear-gradient(to bottom, transparent, var(--ag-text) 25%);
 }
 
 #mobileModules .dash-module-card::after {
@@ -113,7 +111,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(113deg,var(--module-surface) 2%,color-mix(in srgb,var(--module-surface) 88%,transparent) 24%,color-mix(in srgb,var(--module-surface) 24%,transparent) 57%,transparent 82%);
+  background: linear-gradient(180deg, var(--ag-background) 2%, color-mix(in srgb, var(--ag-background) 80%, transparent) 26%, transparent 64%);
   pointer-events: none;
 }
 
@@ -124,8 +122,9 @@
   aspect-ratio: 1;
   padding: 5px;
   border-radius: .65rem;
-  background: linear-gradient(145deg,color-mix(in srgb,var(--module-ink) 64%,white),var(--module-ink));
-  color: white;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--module-ink) 20%, var(--ag-surface)), var(--ag-background));
+  border: 1px solid color-mix(in srgb, var(--module-ink) 50%, var(--ag-border));
+  color: var(--module-ink);
 }
 
 #mobileModules .mobile-module-label {
@@ -139,13 +138,14 @@
   font-size: clamp(.77rem,3.65cqi,1rem);
   line-height: 1.12;
   font-weight: 750;
+  color: var(--module-ink);
   overflow-wrap: anywhere;
 }
 
 #mobileModules .mobile-module-label small {
   font-size: clamp(.65rem,2.9cqi,.85rem);
   line-height: 1.15;
-  color: var(--module-text);
+  color: var(--ag-muted);
   font-weight: 500;
   overflow-wrap: anywhere;
   max-width: 17ch;
@@ -154,6 +154,7 @@
 #mobileModules .dash-module-card > .dash-icon:last-child {
   width: .65rem;
   margin-top: .15rem;
+  color: var(--module-ink);
 }
 
 #mobileModules button:focus-visible {
@@ -227,8 +228,8 @@ html[data-ui-layout="desktop"] #mobileModules .modules-desktop-rail {
   align-self: start;
   min-height: 100dvh;
   padding: 14px 10px;
-  background: var(--app-rail-bg);
-  color: var(--app-text);
+  background: var(--ag-surface);
+  color: var(--ag-text);
 }
 
 .modules-rail-brand {
@@ -327,4 +328,15 @@ html[data-ui-layout="mobile"] #mobileModules .dash-module-card:not([hidden]) {
   html[data-ui-layout="mobile"] #mobileModules .dash-module-cards {
     grid-template-columns: repeat(auto-fit,minmax(min(100%,175px),1fr));
   }
+}
+
+
+#mobileModules [data-dashboard-route="water-lab"].dash-module-card {
+  --module-ink: var(--ag-cyan);
+}
+
+#mobileModules #dashboardSearch {
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  color: var(--ag-text);
 }

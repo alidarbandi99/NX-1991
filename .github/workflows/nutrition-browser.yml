@@ -14,6 +14,8 @@ on:
       - 'frontend/app/stocks.js'
       - 'frontend/index.html'
       - 'frontend/styles/nutrition-overview.css'
+      - 'frontend/styles/nutrition-atlas-skin.css'
+      - 'scripts/nutrition_preparation_smoke.cjs'
       - 'scripts/nutrition_detail_smoke.cjs'
       - 'scripts/nutrition_manual_e2e_smoke.cjs'
       - 'tests/test_frontend_browser_smoke.py'
