@@ -985,76 +985,116 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   unicode-bidi: plaintext;
 }
 
+/* A native modal in the top layer needs its own opaque surface; do not
+   inherit a transparent/undefined surface token from the underlying card. */
 #nutritionDetailBody dialog.acid-edit-dialog {
   position: fixed;
   inset: 0;
   margin: auto;
   inline-size: min(calc(100vw - 32px), 380px);
-  block-size: auto;
-  max-block-size: min(72dvh, 480px);
+  block-size: fit-content;
+  max-block-size: min(calc(100dvh - 32px), 70dvh, 480px);
   box-sizing: border-box;
   overflow: auto;
-  padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: 1rem;
-  background: var(--app-surface);
-  color: var(--app-text);
+  overscroll-behavior: contain;
+  padding: .8rem;
+  border: 1px solid #d7e3da;
+  border-radius: .9rem;
+  background: #fff;
+  color: #14241c;
+  color-scheme: light;
+  opacity: 1;
+  box-shadow: 0 12px 36px rgb(16 31 23 / 25%);
 }
 
 #nutritionDetailBody dialog.acid-edit-dialog::backdrop {
-  background: rgb(0 0 0 / 35%);
+  background: rgb(16 31 23 / 50%);
 }
 
 #nutritionDetailBody .acid-edit-title {
-  margin: 0 0 .7rem;
-  font-size: 1.05rem;
+  margin: 0 0 .6rem;
+  font-size: 1rem;
   overflow-wrap: anywhere;
   unicode-bidi: plaintext;
+  color: #14241c;
 }
 
 #nutritionDetailBody .acid-edit-bank {
   display: grid;
-  gap: .3rem;
-  max-block-size: min(32dvh, 220px);
+  gap: .2rem;
+  max-block-size: min(34dvh, 240px);
   overflow: auto;
-  margin-block: .5rem;
+  overscroll-behavior: contain;
+  margin-block: .35rem;
+  background: #fff;
 }
 
 #nutritionDetailBody .acid-edit-choice {
-  border: 1px solid var(--app-border);
-  border-radius: .5rem;
+  border: 1px solid #e3e9e1;
+  border-radius: .45rem;
   min-block-size: 44px;
-  color: var(--app-text);
-  background: var(--app-surface);
+  color: #14241c;
+  background: #fff;
   text-align: start;
-  padding: .4rem .7rem;
+  padding: .35rem .65rem;
+  opacity: 1;
 }
 
 #nutritionDetailBody .acid-edit-choice[aria-pressed="true"] {
-  border-color: #26765a;
+  border-color: #a6d4b7;
+  background: #e5f4e9;
+  color: #16633c;
   font-weight: 700;
 }
 
 #nutritionDetailBody .acid-edit-dialog input {
   inline-size: 100%;
   min-inline-size: 0;
+  min-block-size: 44px;
+  background: #fff;
+  color: #14241c;
+  border: 1px solid #aabdb0;
+  border-radius: .5rem;
   direction: ltr;
   text-align: center;
 }
 
+#nutritionDetailBody .acid-edit-dialog .hint {
+  color: #53685a;
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
 #nutritionDetailBody .acid-edit-error {
-  color: #b74e41;
+  color: #b42318;
   font-size: .85rem;
+}
+
+#nutritionDetailBody .acid-edit-error:empty {
+  display: none;
 }
 
 #nutritionDetailBody .acid-edit-actions {
   display: flex;
-  gap: .5rem;
-  margin-block-start: .7rem;
+  gap: .4rem;
+  margin-block-start: .55rem;
 }
 
 #nutritionDetailBody .acid-edit-actions > button {
   flex: 1;
+  min-block-size: 44px;
+  padding: .35rem .55rem;
+}
+
+#nutritionDetailBody .acid-edit-actions [data-acid-cancel] {
+  background: #fff;
+  color: #235f43;
+  border: 1px solid #aabdb0;
+}
+
+#nutritionDetailBody .acid-edit-actions [data-acid-confirm] {
+  background: #287a53;
+  color: #fff;
 }
 
 /* Compact owner-approved overlays reuse the existing detail controller and live banks. */
@@ -1392,4 +1432,43 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   min-height: 2.2rem;
   padding: .25rem .4rem;
   font-size: .8rem;
+}
+
+/* Smaller live acid fields in both irrigation and preparation forms. */
+#nutritionDetailPanel:is([data-navigation-key="acid"], [data-navigation-key="prepAcid"]) #nutritionDetailBody .acid-field-trigger {
+  min-block-size: 48px;
+  padding: .4rem .55rem;
+  gap: .15rem .4rem;
+  background: #fff;
+  color: #14241c;
+  border: 1px solid #d7e3da;
+  box-shadow: none;
+}
+
+#nutritionDetailPanel:is([data-navigation-key="acid"], [data-navigation-key="prepAcid"]) .acid-field-caption {
+  font-size: .84rem;
+  line-height: 1.4;
+}
+
+#nutritionDetailPanel:is([data-navigation-key="acid"], [data-navigation-key="prepAcid"]) .acid-field-value {
+  font-size: .8rem;
+  color: #53685a;
+  opacity: 1;
+}
+
+#nutritionDetailPanel:is([data-navigation-key="acid"], [data-navigation-key="prepAcid"]) .stock-form-section fieldset {
+  padding: .45rem;
+}
+
+#nutritionDetailPanel:is([data-navigation-key="acid"], [data-navigation-key="prepAcid"]) .stock-form-section .hint {
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+#nutritionDetailBody dialog.acid-edit-dialog[data-editor-kind="number"] {
+  inline-size: min(calc(100vw - 40px), 320px);
+}
+
+#nutritionDetailBody dialog.acid-edit-dialog[data-editor-kind="choice"] .acid-edit-choice {
+  min-block-size: 44px;
 }
