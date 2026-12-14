@@ -99,9 +99,18 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
           img.alt = "";
           img.draggable = false;
           img.referrerPolicy = "strict-origin-when-cross-origin";
-          img.onerror = updateTileStatus;
+          const layer = activeLayer, zoom = level;
+          let fallback = false;
+          img.onerror = () => {
+            if (!tiles.has(key) || tiles.get(key) !== img) return;
+            if (layer !== "road" && !fallback) {
+              fallback = true;
+              img.src = previewTileURL(layer, zoom, x, y, true);
+            }
+            updateTileStatus();
+          };
           img.onload = updateTileStatus;
-          img.src = previewTileURL(activeLayer, level, x, y);
+          img.src = previewTileURL(layer, zoom, x, y);
           map.append(img);
           tiles.set(key,img);
         }
