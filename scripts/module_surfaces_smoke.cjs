@@ -200,7 +200,10 @@ async function assertNutritionAndSoilRoutes(page, locale) {
   await soil.locator("#soilSampleName").fill("route-test");
   await soil.locator('#soilMeasurements input[aria-label="pH"]').fill("7");
   await soil.locator('.sl-tabs [data-sl-go="overview"]').click();
-  await soil.locator("[data-sl-new]").click();
+  const newSample = soil.locator('.sl-overview .sl-actions [data-sl-new="true"]');
+  await newSample.waitFor({state:"visible"});
+  await newSample.click();
+  assert.equal(await soil.getAttribute("data-sl-page"), "analysis");
   assert.equal(await soil.locator("#soilSampleName").inputValue(), "");
   assert.equal(await soil.locator("#soilAdvancedEntry").isChecked(), false);
   assert.equal(await soil.locator('#soilMeasurements input[aria-label="pH"]').inputValue(), "");

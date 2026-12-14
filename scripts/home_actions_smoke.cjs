@@ -16,9 +16,11 @@ async function assertApprovedHomeActions(page) {
   assert.equal(await quickClimate.getAttribute("data-navigation-key"), "context");
   assert.equal(await quickClimate.locator("#climateZone").isVisible(), true);
   assert.equal(await page.locator("dialog[open]").count(), 0);
-  await page.locator("#workspaceBack").click();
+  await page.goBack();
   await quickClimate.waitFor({ state: "hidden" });
   await page.locator("#homeDashboard").waitFor();
+  assert.equal(await page.locator("#workspaceBack").isVisible(), false, "Mobile layout uses system/browser Back without a duplicate header button");
+  assert.equal(await page.evaluate(() => history.state?.agrinestWorkspace?.view), "dashboard");
   await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
   const modulesTab = page.locator('#mobileAppNavigation [data-dashboard-route="modules"]');
   await modulesTab.click();
@@ -81,9 +83,10 @@ async function assertApprovedHomeActions(page) {
       assert.equal(await climateDialog.locator("#climatePrint").isEnabled(), false);
       assert.equal(await climateDialog.locator("#climateExport").isEnabled(), false);
     }
-    await page.locator("#workspaceBack").click();
+    await page.goBack();
     await climateDialog.waitFor({state:"hidden"});
     await climate.waitFor();
+    assert.equal(await page.evaluate(() => history.state?.agrinestWorkspace?.detail), "overview");
     await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
   }
   const climateDetail = page.locator("#climateDetailPanel");
@@ -98,7 +101,7 @@ async function assertApprovedHomeActions(page) {
   await climate.locator('.cl-dock [data-cl-action="targets"]').click();
   await climateDetail.locator("#climatePresetRange").waitFor();
   assert.match(await climateDetail.locator("#climatePresetRange").innerText(), /22–30/);
-  await page.locator("#workspaceBack").click();
+  await page.goBack();
   await climateDetail.waitFor({state:"hidden"});
   await climate.waitFor();
   assert.match(await climate.locator('[data-cl-value="target"]').innerText(), /22–30/);

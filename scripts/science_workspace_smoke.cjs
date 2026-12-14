@@ -520,10 +520,21 @@ if (require.main === module) (async () => {
     assert.equal(translated.size, 6);
     await page.locator("#languageSelect").selectOption("de");
     await page.locator("#openSoilTest").click();
-    const phosphorus = page.locator('#soilMeasurements input[aria-label="P"]');
-    await phosphorus.fill("5");
+    const soil = page.locator("#soilTestDialog");
+    await soil.waitFor({state:"visible"});
+    // The routed layout remains active after the mobile/desktop resize test.
+    // Enter the actual analysis surface before editing a measurement.
+    const analysisTab = soil.locator('.sl-tabs [data-sl-go="analysis"]');
+    if (await analysisTab.isVisible()) {
+      await analysisTab.click();
+      assert.equal(await soil.getAttribute("data-sl-page"), "analysis");
+    }
     if (await page.locator("#soilAdvancedEntry").isVisible()) await page.locator("#soilAdvancedEntry").check();
-  await page.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').selectOption("olsen");
+    const phosphorus = soil.locator('#soilMeasurements input[aria-label="P"]');
+    await phosphorus.waitFor({state:"visible"});
+    await phosphorus.fill("5");
+    await soil.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').selectOption("olsen");
+    assert.equal(await phosphorus.inputValue(), "5");
     await page.locator("#soilCalculate").click();
     await page.locator("#soilReportDownload:not([disabled])").waitFor();
     assert.match(await downloadText(page, "#soilReportDownload"), /Phosphordüngung nach Pflanzenbedarf planen/);
