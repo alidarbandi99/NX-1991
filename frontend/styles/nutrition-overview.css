@@ -1318,17 +1318,17 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 /* A single-choice cultivation picker commits on selection; outside tap cancels. */
-#nutritionDetailPanel[data-navigation-key="cultivation"] #nutritionReturn[hidden] {
+#nutritionDetailPanel:is([data-navigation-key="cultivation"], [data-navigation-key="mode"]) #nutritionReturn[hidden] {
   display: none;
 }
 
-#nutritionDetailPanel[data-navigation-key="cultivation"] .nutrition-choice {
+#nutritionDetailPanel:is([data-navigation-key="cultivation"], [data-navigation-key="mode"]) .nutrition-choice {
   text-align: start;
   min-block-size: 44px;
   border-radius: .5rem;
 }
 
-#nutritionDetailPanel[data-navigation-key="cultivation"] .nutrition-choice[aria-pressed="true"] {
+#nutritionDetailPanel:is([data-navigation-key="cultivation"], [data-navigation-key="mode"]) .nutrition-choice[aria-pressed="true"] {
   border-color: #a6d4b7;
   background: #e5f4e9;
   color: #16633c;
