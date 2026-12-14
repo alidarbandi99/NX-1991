@@ -73,6 +73,15 @@ try{
   const compact=page.locator(".atlas-compact-dialog[open]");await compact.waitFor();
   await compact.locator("input").fill("500");await compact.locator("button[type=submit]").click();
   assert.equal(await page.locator("#landRadius").inputValue(),"500");
+  await page.locator("#landLon").click();await compact.waitFor();
+  assert.equal(await compact.locator("input").count(),2);
+  const oldLon=await page.locator("#landLon").inputValue(),oldLat=await page.locator("#landLat").inputValue();
+  await compact.locator("input").first().fill("181");await compact.locator("button[type=submit]").click();
+  assert.equal(await compact.isVisible(),true,"Invalid pair must not commit");
+  assert.equal(await page.locator("#landLon").inputValue(),oldLon);
+  await compact.locator("input").first().fill(oldLon);await compact.locator("input").nth(1).fill(oldLat);
+  await compact.locator("button[type=submit]").click();await compact.waitFor({state:"hidden"});
+  assert.equal(Number(await page.locator("#landLat").inputValue()),Number(oldLat));
   await page.locator("#landUse").click();await compact.waitFor();
   await compact.locator(".atlas-bank-list button").filter({hasText:"فضای باز"}).click();
   assert.equal(await page.locator("#landUse").inputValue(),"open");

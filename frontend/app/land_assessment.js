@@ -123,10 +123,10 @@ export function mountLandAssessment({ i18n, shell, api }) {
     const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
     for(const p of points)line(root,p.date.slice(0,10)+" | "+(p.value===null?"—":nf.format(p.value))+" | "+nf.format(p.valid_percent)+"% | "+t("quality_"+p.quality));
   }
-  function trueColorControl(root,d){
+  function trueColorControl(root,d,directTerrain=false){
     if(d.provider==="planetary")return;
     const button=document.createElement("button"),output=document.createElement("div");
-    button.type="button";button.textContent=t("trueColor");
+    button.type="button";button.textContent=t("trueColor");button.dataset.atlasTrueColor="";
     output.setAttribute("aria-live","polite");root.append(button,output);
     button.addEventListener("click",async()=>{
       if(!window.confirm(t("notice")))return;
@@ -148,7 +148,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
         const save=document.createElement("a");save.href=png;save.download="sentinel-2-"+d.scene.id+"-10m.png";save.textContent=t("trueColorSave");
         const source=document.createElement("a");source.href=photo.source;source.target="_blank";source.rel="noopener noreferrer";source.textContent=t("atlasSource");
         output.append(save,document.createElement("p"),source);
-        mountTerrainPreview(output,canvas,photo.grid,t);
+        mountTerrainPreview(output,canvas,photo.grid,t,{start:directTerrain});
       }catch{if(output.isConnected)output.textContent=t("providerUnavailable");}
       finally{button.disabled=false;}
     });
@@ -205,7 +205,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
     const f=record.field,d=record.data;
     if(landPage==="report"&&reportMode==="terrain"){
       line(root,t("terrainOpen"),"h3");line(root,f.name);line(root,t("terrainEvidence"));
-      if(d?.kind==="raster"&&d.provider!=="planetary")trueColorControl(root,d);else line(root,t("atlasAwait"));
+      if(d?.kind==="raster"&&d.provider!=="planetary")trueColorControl(root,d,true);else line(root,t("atlasAwait"));
       return;
     }
     line(root,f.name,"h3");line(root,f.crop+" | "+t(f.use)+" | "+f.area_ha.toFixed(3)+" ha");
@@ -349,6 +349,8 @@ export function mountLandAssessment({ i18n, shell, api }) {
   });
   renderLandNav();
   i18n.onLocaleChange(renderLandNav);
+  function startRequestedTerrain(target){if(target==="landTerrain")q("landOutput").querySelector("[data-atlas-true-color]")?.click();}
+  function applyBankValue(id,value){if(value&&[...q(id).options].some(o=>o.value===value))q(id).value=value;}
   async function openForm(page, { fieldId, target, newField = false, pickedBounds, pickedPolygon, layer, index, property } = {}) {
     const dialog = q("landAssessmentDialog");
     const request = ++openRequest;
@@ -381,11 +383,12 @@ export function mountLandAssessment({ i18n, shell, api }) {
           const [w,s,e,n]=pickedBounds;q("landLon").value=((w+e)/2).toFixed(7);q("landLat").value=((s+n)/2).toFixed(7);}
 
       }
-      else if (index && [...q("landIndex").options].some(o => o.value === index)) q("landIndex").value = index;
-      if (layer && [...q("landLayer").options].some(o => o.value === layer)) q("landLayer").value = layer;
-      if (property && [...q("landProperty").options].some(o=>o.value===property)) q("landProperty").value=property;
+      else applyBankValue("landIndex",index);
+      applyBankValue("landLayer",layer);
+      applyBankValue("landProperty",property);
       if (landPage !== page) return;
       selectLandPage(page);
+      startRequestedTerrain(target);
       if (target) {
         const element = q(["landCompare","landDossier","landTerrain"].includes(target)?"landOutput":target);
         if (!element) return;
@@ -613,5 +616,5 @@ export function mountLandAssessment({ i18n, shell, api }) {
   function chooseLayer(onSelect){inputEditors.bank(q("landLayer"),onSelect);}
   function chooseSoilProperty(onSelect){inputEditors.bank(q("landProperty"),onSelect);}
   function chooseRasterIndex(onSelect){inputEditors.choose(t("index"),RASTER_INDEX_KEYS.map(key=>({value:key,textContent:key.toUpperCase()})),onSelect);}
-  return { open, renderDetail, leave, chooseLayer, chooseSoilProperty, chooseRasterIndex, atlasSelection: () => explicitAtlasSelection };
+  return { open, renderDetail, leave, chooseLayer, chooseSoilProperty, chooseRasterIndex, showSource:inputEditors.source, atlasSelection: () => explicitAtlasSelection };
 }

@@ -274,6 +274,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     if(target==="advanced"){landAssessment.chooseRasterIndex(index=>openDetails(route,{target:"landOutput",record,index}));return;}
     if(target==="layers"){landAssessment.chooseLayer(selectLayer);return;}
     if(target==="soil"){landAssessment.chooseSoilProperty(property=>openDetails(route,{target:"landProperty",record,property}));return;}
+    if(target==="source"&&record?.data){landAssessment.showSource(record.data);return;}
     if(target==="terrain"&&!record)return;
     openDetails(route, { target: targets[target], record });
   }

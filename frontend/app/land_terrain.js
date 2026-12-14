@@ -120,7 +120,7 @@ function slider(root,label,min,max,value,change){
   input.addEventListener("input",()=>change(Number(input.value)));
   wrapper.append(caption,input);root.append(wrapper);
 }
-export function mountTerrainPreview(root,image,grid,t){
+export function mountTerrainPreview(root,image,grid,t,{start=false}={}){
   const button=document.createElement("button"),output=document.createElement("div");
   button.type="button";button.textContent=t("terrainOpen");output.setAttribute("aria-live","polite");root.append(button,output);
   button.addEventListener("click",async()=>{
@@ -143,4 +143,5 @@ export function mountTerrainPreview(root,image,grid,t){
     }catch{if(output.isConnected)output.textContent=t("providerUnavailable");}
     finally{button.disabled=false;}
   });
+  if(start)button.click();
 }
