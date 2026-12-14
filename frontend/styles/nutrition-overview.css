@@ -2048,3 +2048,13 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 .nutrition-report-section summary { cursor:pointer; font-weight:700; color:#236a51; }
 .nutrition-report-spacer { height:.5rem; }
 @media print { .nutrition-report-table-wrap { overflow:visible; } }
+
+/* Guide and history are independent full-page reading surfaces. */
+.nutrition-guide { text-align:start; line-height:1.7; }
+.nutrition-guide p,.nutrition-guide dd { unicode-bidi:plaintext; text-align:start; }
+.nutrition-guide-step-title { text-align:start; }
+#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryCard { border:1px solid var(--app-border); border-radius:.75rem; padding:.6rem; }
+#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryEmpty { padding:.8rem .35rem; text-align:center; }
+#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryDialogOutput { white-space:pre-wrap; overflow-wrap:anywhere; unicode-bidi:plaintext; text-align:start; }
+#nutritionOverview .nutrition-label small { line-height:1.35; }
+#nutritionOverview .nutrition-target b { background:color-mix(in srgb,var(--nutrient-color) 72%,#14241c); }

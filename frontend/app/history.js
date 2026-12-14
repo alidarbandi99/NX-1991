@@ -166,6 +166,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
     if (activePreviewId) hidePreview(activePreviewId);
     inlineHost = host;
     host.hidden = true;
+    host.dir = i18n.getLocale() === "fa" ? "rtl" : "ltr";
     host.append(...dialog.children);
     return () => {
       resetDetail();
@@ -199,6 +200,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
       const detail = await fetchDetail(entry.id);
       if (!dialogRequests.isCurrent(version) || !detailIsOpen()) return;
       activeDialogDetail = detail;
+      dialogOutput.dir = i18n.getLocale() === "fa" ? "rtl" : "ltr";
       dialogOutput.textContent = detailText(detail);
       renderVersionControls(detail);
       copyButton.disabled = false;
@@ -255,12 +257,13 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
       row.append(pinButton, button);
       return row;
     }));
-    count.textContent = String(entries.length);
+    count.textContent = new Intl.NumberFormat(locale).format(entries.length);
     renderEmpty();
   }
 
   async function refresh() {
     const version = listRequests.reserve();
+    if (!entries.length) renderEmpty("status.loadingData");
     try {
       const data = await api.fetchSolverHistory(t("errors.loadSolverHistory"));
       if (!listRequests.isCurrent(version)) return;
@@ -338,7 +341,8 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
         const isCurrent = () => comparisonRequests.isCurrent(version)
           && activeDialogDetail === detail && detailIsOpen() && versions.isConnected;
         const otherId = versions.value;
-        dialogOutput.textContent = detailText(detail);
+        dialogOutput.dir = i18n.getLocale() === "fa" ? "rtl" : "ltr";
+      dialogOutput.textContent = detailText(detail);
         if (!otherId) return;
         try {
           const comparison = await api.compareSolverVersions(detail.id, otherId, t("errors.loadSolverHistoryEntry"));

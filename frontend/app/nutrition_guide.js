@@ -12,8 +12,8 @@ const words = {
     "نوع کشت، بستر، محصول و دوره رشد را مشخص کنید. روش آماده‌سازی و تعداد مخازن را انتخاب کنید؛ موتور تخصیص کود را خودکار انجام می‌دهد. فرمول مستند و منطبق انتخاب کنید؛ اگر موجود نیست از اهداف دستی مستند استفاده کنید.",
     "در بانک کود حالت دستی یا خودکار را انتخاب کنید. در دستی چند کود انتخاب و تأیید کنید. در خودکار پیشنهاد موتور را بازبینی کنید. کود جدید را با درصدهای واقعی برچسب، مبنای شیمیایی و چگالی محصول مایع ثبت کنید.",
     "قیمت و موجودی در صورت نیاز وارد می‌شوند. دوز ثابت برای کل حجم نهایی است؛ حذف دوز ثابت کود را از بانک حذف نمی‌کند. تنظیم‌کننده pH فقط برای ماده‌ای است که واقعاً در همین نقش مصرف شده است.",
-    "حجم نهایی و واحد را تعیین کنید. برای اسید، pH اولیه آب واقعی مخلوط و pH هدف پیش از افزودن کود را مشخص کنید؛ قلیائیت از آزمایش آب خودکار به‌دست می‌آید یا قلیائیت کل اندازه‌گیری‌شده مخلوط را وارد کنید. غلظت وزنی و چگالی از برچسب محصول. pH نهایی را اندازه بگیرید؛ برآورد اسید را دوبار مصرف نکنید.",
-    "آب آماده‌سازی مخازن و آب آبیاری را تفکیک کنید؛ یک تیمار هم‌پوشان را دوباره اعمال نکنید. دما، روش مستقیم/A-B/چندمخزنی، حجم مخازن و دبی را با تجهیزات واقعی تطبیق دهید. حلالیت و سازگاری را بررسی کنید.",
+    "در روش آماده‌سازی، برای محلول مستقیم حجم نهایی را وارد کنید؛ در A/B یا ۳ تا ۱۲ مخزن، حجم محلول مادر و ضریب تغلیظ را تعیین کنید. سیستم حجم مبنا را محاسبه می‌کند. برای اسید، pH اولیه آب واقعی مخلوط و pH هدف پیش از افزودن کود را مشخص کنید؛ قلیائیت از آزمایش آب خودکار به‌دست می‌آید یا قلیائیت کل اندازه‌گیری‌شده مخلوط را وارد کنید. غلظت وزنی و چگالی از برچسب محصول. pH نهایی را اندازه بگیرید؛ برآورد اسید را دوبار مصرف نکنید.",
+    "آب آماده‌سازی مخازن و آب آبیاری را تفکیک کنید؛ یک تیمار هم‌پوشان را دوباره اعمال نکنید. دمای آب را در آزمایش آب ثبت کنید. حجم و ضریب مخازن را بررسی کنید؛ دبی فقط در مسیر صنعتی لازم است. حلالیت و سازگاری را بررسی کنید.",
     "اهداف عناصر را بررسی و محاسبه کنید. هدف، سهم آب و کود، خطا و هشدارها را مقایسه کنید. داده نامعلوم و مازاد غیرقابل اصلاح را نادیده نگیرید. پیش‌نویس ناقص نسخه دقیق تأییدشده نیست.",
     "گزارش را ذخیره یا چاپ کنید؛ تاریخچه برای بازیابی نسخه‌هاست. آماده‌سازی صنعتی نیازمند بررسی مستقل تجهیزات و ایمنی است؛ گزارش به معنی فرمان تزریق نیست.",
     "نکته ایمنی: اسید را به آب اضافه کنید، نه آب به اسید؛ از تجهیزات حفاظتی مناسب و روش تأییدشده بهره بگیرید."
@@ -31,8 +31,8 @@ const words = {
     "Select cultivation, substrate, crop and growth stage, then a matching documented formula or documented manual targets.",
     "Choose manual multi-selection and confirm, or review automatic recommendations. Register new fertilizer with actual label percentages, basis and liquid density.",
     "Price and stock are optional. Fixed dose applies to the entire batch; removing it does not delete the fertilizer. Mark pH adjusters only for actual use.",
-    "Set final volume/unit. For acid, measure initial mixed-water pH and specify target before fertilizer. Alkalinity comes from water analysis or measured total alkalinity of the blend. Use label concentration/density; verify final pH and never dose twice.",
-    "Distinguish preparation and irrigation water; avoid overlapping treatment. Check temperature, direct/A-B/multi-tank method, tank volumes and actual flow, solubility and compatibility.",
+    "In Preparation method, enter final volume for direct use, or stock volume and concentration factor for A/B or 3–12 tanks. The system determines the batch volume. For acid, measure initial mixed-water pH and specify target before fertilizer. Alkalinity comes from water analysis or measured total alkalinity of the blend. Use label concentration/density; verify final pH and never dose twice.",
+    "Distinguish preparation and irrigation water; avoid overlapping treatment. Record water temperature in Water analysis. Check tank volumes, dilution, solubility and compatibility. Flow is only needed in the industrial workflow.",
     "Review targets and calculate; compare water/fertilizer contributions, deviations and warnings. Unknowns and unavoidable excess must remain visible. An incomplete draft is not a verified recipe.",
     "Save/print the report; recover recipes from history. Industrial preparation requires independent equipment and safety review; a report is not an injection command.",
     "Safety: add acid to water, never water to acid; use appropriate protective equipment and approved procedures."
@@ -50,8 +50,8 @@ const words = {
     "Anbau, Substrat, Kultur, Stadium und passende belegte Formel oder dokumentierte manuelle Ziele wählen.",
     "Manuelle Mehrfachauswahl bestätigen oder automatische Vorschläge prüfen. Etikettwerte, Basis und Flüssigkeitsdichte registrieren.",
     "Preis/Bestand optional. Feste Dosis gilt für Gesamtvolumen; Entfernen löscht keinen Dünger. pH-Regler nur bei tatsächlicher Anwendung markieren.",
-    "Endvolumen, gemessenen Anfangs-pH und Ziel-pH vor Düngung angeben. Alkalinität automatisch oder gemessene Gesamtalkalinität der Mischung. Etikettwerte nutzen, End-pH messen, nicht doppelt dosieren.",
-    "Ansatz-/Bewässerungswasser trennen; überlappende Behandlung vermeiden. Temperatur, Direkt/A-B/Mehrbehälter, Volumen, Durchfluss, Löslichkeit und Kompatibilität prüfen.",
+    "Bei Direktansatz Endvolumen eingeben; bei A/B oder 3–12 Tanks Stammvolumen und Konzentrationsfaktor. Das System bestimmt das Ansatzvolumen. Gemessenen Anfangs-pH und Ziel-pH vor Düngung angeben. Alkalinität automatisch oder gemessene Gesamtalkalinität der Mischung. Etikettwerte nutzen, End-pH messen, nicht doppelt dosieren.",
+    "Ansatz-/Bewässerungswasser trennen; überlappende Behandlung vermeiden. Wassertemperatur in der Wasseranalyse erfassen; Tankvolumen, Verdünnung, Löslichkeit und Kompatibilität prüfen. Durchfluss nur im Industrieweg.",
     "Ziele und Berechnung prüfen: Beiträge, Abweichungen, Warnungen, Unbekanntes und Überschuss. Entwurf ist keine Freigabe.",
     "Bericht speichern/drucken, Verlauf nutzen. Industrie erfordert unabhängige Geräte- und Sicherheitsprüfung; kein Injektionsbefehl.",
     "Sicherheit: Säure zum Wasser geben, nie umgekehrt; Schutz und freigegebene Verfahren nutzen."
@@ -69,8 +69,8 @@ const words = {
     "Seleccione cultivo, sustrato, planta, etapa y fórmula documentada u objetivos manuales documentados.",
     "Seleccione varios fertilizantes y confirme o revise sugerencias automáticas. Registre etiqueta real, base y densidad líquida.",
     "Precio y existencias opcionales. Dosis fija para todo el lote; eliminarla no borra el producto. Marque regulador pH solo si se usa.",
-    "Volumen final, pH inicial medido y objetivo antes de fertilizar. Alcalinidad automática o total medida de mezcla. Use datos de etiqueta; mida pH final y no duplique dosis.",
-    "Distinga agua de preparación y riego; evite tratamientos superpuestos. Compruebe temperatura, directo/A-B/múltiple, volumen, caudal, solubilidad y compatibilidad.",
+    "En preparación directa indique volumen final; en A/B o 3–12 tanques, volumen madre y factor de concentración. El sistema determina el lote. Indique pH inicial medido y objetivo antes de fertilizar. Alcalinidad automática o total medida de mezcla. Use datos de etiqueta; mida pH final y no duplique dosis.",
+    "Distinga agua de preparación y riego; evite tratamientos superpuestos. Registre la temperatura en el análisis de agua; compruebe volumen, dilución, solubilidad y compatibilidad. El caudal solo es necesario en la vía industrial.",
     "Revise objetivos, cálculo, contribuciones, desviaciones y avisos. No oculte desconocidos ni excesos; borrador no es aprobación.",
     "Guarde/imprima informe y use historial. Industria requiere revisión independiente de equipos y seguridad; informe no ordena inyección.",
     "Seguridad: añada ácido al agua, nunca al revés; use protección y procedimientos aprobados."
@@ -88,8 +88,8 @@ const words = {
     "Kies teelt, substraat, gewas, stadium en passende gedocumenteerde formule of handmatige doelen.",
     "Kies meerdere meststoffen en bevestig of beoordeel automatische voorstellen. Registreer etiketwaarden, basis en vloeistofdichtheid.",
     "Prijs/voorraad optioneel. Vaste dosis geldt voor hele batch; verwijderen wist geen meststof. pH-regelaar alleen bij gebruik.",
-    "Eindvolume, gemeten begin-pH en doel-pH vóór meststof. Alkaliniteit automatisch of gemeten totaal van mengsel. Gebruik etiketwaarden; meet eind-pH, doseer niet dubbel.",
-    "Bereidings- en irrigatiewater onderscheiden; vermijd overlapping. Controleer temperatuur, direct/A-B/multi, volumes, debiet, oplosbaarheid en compatibiliteit.",
+    "Bij direct gebruik eindvolume; bij A/B of 3–12 tanks stockvolume en concentratiefactor. Het systeem bepaalt het batchvolume. Gemeten begin-pH en doel-pH vóór meststof. Alkaliniteit automatisch of gemeten totaal van mengsel. Gebruik etiketwaarden; meet eind-pH, doseer niet dubbel.",
+    "Bereidings- en irrigatiewater onderscheiden; vermijd overlapping. Noteer watertemperatuur bij de wateranalyse; controleer volumes, verdunning, oplosbaarheid en compatibiliteit. Debiet is alleen nodig in de industriële route.",
     "Controleer doelen, berekening, bijdragen, afwijkingen en waarschuwingen. Onbekend en overschot zichtbaar; concept is geen goedkeuring.",
     "Bewaar/print rapport en gebruik geschiedenis. Industrie vereist onafhankelijke veiligheids- en apparatuurcontrole; geen injectieopdracht.",
     "Veiligheid: voeg zuur aan water toe, nooit omgekeerd; gebruik bescherming en goedgekeurde procedures."
@@ -107,8 +107,8 @@ const words = {
     "选择栽培方式、基质、作物、生育期及有依据的配方，或有依据的手动目标。",
     "手动多选肥料并确认或审核自动建议。新肥料录入真实标签百分比、计量依据及液体密度。",
     "价格库存可选。固定剂量适用于整批；删除剂量不删除肥料。仅实际用于调 pH 的材料标为调节剂。",
-    "录入最终体积、实测初始及目标 pH（施肥前）；碱度自动或实测混合水总碱度。使用标签数据；测量最终 pH，不重复投加。",
-    "区分配制水和灌溉水；避免重复处理。检查温度、直接/A-B/多罐、实际体积、流量、溶解度及兼容性。",
+    "直接配制录入最终体积；A/B 或 3–12 罐录入母液体积和浓缩倍数。系统确定批次体积。录入实测初始及目标 pH（施肥前）；碱度自动或实测混合水总碱度。使用标签数据；测量最终 pH，不重复投加。",
+    "区分配制水和灌溉水；避免重复处理。在水质分析中记录水温；核对体积、稀释、溶解度及兼容性。仅工业流程需要流量。",
     "审核目标、计算、贡献、偏差及警告。未知及不可避免过量须可见；草案不是批准。",
     "保存/打印报告并使用历史记录。工业配制需独立设备及安全审核；报告不是注入指令。",
     "安全：酸加入水中，不可反向；使用防护装备和批准的程序。"
@@ -227,6 +227,8 @@ export function renderNutritionGuide(body, locale, t) {
   const w = words[locale] || words.en;
   const el = (tag, cls, value) => { const item = document.createElement(tag); item.className=cls; if(value) item.textContent=value; return item; };
   const guide=el("article","nutrition-guide");
+  guide.dir=locale==="fa"?"rtl":"ltr";
+  guide.lang=locale;
   const lab=el("section","nutrition-guide-lab");
   const l=labWords[locale] || labWords.en;
   const v=labValues[locale] || labValues.en;
@@ -235,7 +237,7 @@ export function renderNutritionGuide(body, locale, t) {
   v.forEach((value,i)=>{const group=el("div","nutrition-guide-checklist-row");group.append(el("dt","",l[i+2]),el("dd","",value));list.append(group);});
   lab.append(list,el("p","",l[7]),el("p","nutrition-guide-warning",w[5]));
   guide.append(lab,el("h3","nutrition-guide-heading",w[6]));
-  const groups=[["water"],["ro"],["cultivation","substrates","crop","stage","method","formula"],["fertilizer"],["economics","overrides"],["volume","acid"],["prepAcid","temperature"],["targets","checks","calculate"],["report","history","output"]];
+  const groups=[["water"],["ro"],["cultivation","substrates","crop","stage","method","formula"],["fertilizer"],["economics","overrides"],["method","acid"],["prepAcid","water"],["targets","checks","calculate"],["report","history","output"]];
   groups.forEach((keys,i)=>{
     const section=el("section","nutrition-guide-step");
     const heading=el("h4","nutrition-guide-step-title");

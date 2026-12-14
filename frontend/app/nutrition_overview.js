@@ -157,7 +157,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     for (const [index, key] of cropKeys.entries()) {
       const field = q("cropFilter-" + key);
       tile(crop, key, ["green", "gold", "green", "purple"][index],
-        ["home-sprout", "home-layers", "home-leaf", "home-thermal"][index],
+        ["home-sprout", "home-layers", "home-leaf", "cl-calendar"][index],
         key === "cultivation" && !field?.value ? cultivationUnset() : field?.selectedOptions[0]?.textContent || "—");
     }
   }
@@ -229,7 +229,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const selectedWater = waterSelect.selectedOptions[0];
     const waterName = q("waterProfileName").value.trim() || (!selectedWater?.value || selectedWater.value === "default.yml" ? wb(0) : selectedWater.textContent);
     tile(first,"water","blue","home-drop",waterName || t("waterHint"));
-    tile(first,"ro","aqua","home-drop",(water.osmosisPercent == null ? "—" : String(water.osmosisPercent) + "% RO") + " · " + i18n.t("water.roAnalysis") + ": " + (q("useMeasuredRo").checked ? wf(2) : t("off")));
+    tile(first,"ro","aqua","home-compare",(water.osmosisPercent == null ? "—" : String(water.osmosisPercent) + "% RO") + " · " + i18n.t("water.roAnalysis") + ": " + (q("useMeasuredRo").checked ? wf(2) : t("off")));
     renderCrop(section("cropGroup").grid);
     const formula = section("formulaGroup").grid;
     renderPreparationMethod(formula);
@@ -238,7 +238,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const count=solver.allowedFertilizers.length;
     const fertilizerSummary=count+" / "+solver.fertilizerCount+" "+t("fertilizers");
     tile(formula,"fertilizer","gold","home-flask",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? selectedFertilizers.slice(0,2).join("، ")+(count>2?" +"+(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
-    tile(formula, "economics", "gold", "home-flask", "—");
+    tile(formula, "economics", "gold", "nutrition-price", "—");
     tile(formula, "overrides", "purple", "cl-sliders", q("solverOverrideSummary").textContent || "—");
     renderSolution();
     const output = section("output").grid;
@@ -925,6 +925,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       const historyDetail = node("div", "nutrition-history-detail");
       body.append(historyDetail);
       cleanup.push(history.mountInlineDetail(historyDetail));
+      void history.refresh();
       cleanup.push(() => { card.open = wasOpen; });
     } else if (key === "report") {
       renderFarmerReport(revision);

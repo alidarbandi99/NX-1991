@@ -134,6 +134,8 @@ async function exerciseMainButtons(page) {
       assert.match(await panel.locator(".nutrition-guide-lab").textContent(),/Mo/);
       assert.match(await panel.locator(".nutrition-guide-lab").textContent(),/Trace/);
       assert.equal(await panel.locator("input,select").count(),0);
+      assert.match(await panel.locator(".nutrition-guide").textContent(),/۳ تا ۱۲ مخزن/);
+      assert.equal(await panel.locator(".nutrition-guide").getAttribute("dir"),"rtl");
       await capture(page,"fa-nutrition-guide");
     }
     await panel.locator("#nutritionDetailBody").locator(controls.get(action)).first().waitFor();
