@@ -522,7 +522,7 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
   if (recommendationTimer) window.clearTimeout(recommendationTimer);
   if (ensureAutomaticSelection && autoRecommendInput?.checked) {
     // Never solve with a stale/manual selection while a new recommendation is pending.
-    const proposal = await recommendFromBank({ automatic: false });
+    const proposal = await recommendFromBank({ automatic: false, balanceFarmerDraft });
     if (!proposal || !autoRecommendInput.checked) return;
   }
   try { if (stockSettings === undefined) stockSettings = getStockSettings(); }
@@ -557,7 +557,7 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
   }
 }
 
-async function recommendFromBank({ automatic = false } = {}) {
+async function recommendFromBank({ automatic = false, balanceFarmerDraft = false } = {}) {
   if (recommendationTimer) window.clearTimeout(recommendationTimer);
   if (!Object.values(tissueContextView.wueDraft()?.targets ?? solverTargetValues).some((value) => Number.isFinite(value) && value > 0)) {
     if (!automatic) notifications.reportError(null, t("solver.recommendationTargetsRequired"));
@@ -571,7 +571,8 @@ async function recommendFromBank({ automatic = false } = {}) {
     const payload = JSON.parse(JSON.stringify(buildSolvePayload(true)));
     const stockSettings = getStockSettings();
     const proposal = await api.recommend({
-      ...payload, ...(stockSettings ? { stock_settings: stockSettings } : {}),
+      ...payload, balance_farmer_draft: balanceFarmerDraft,
+      ...(stockSettings ? { stock_settings: { ...stockSettings, ...(balanceFarmerDraft ? { chemistry_screen_enabled: true } : {}) } } : {}),
     }, t("errors.solveFailed"));
     if (!solveRequests.isCurrent(version)) return;
     const known = new Set(fertilizerOptions.map(({ name }) => name));
