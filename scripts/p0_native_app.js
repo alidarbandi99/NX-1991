@@ -242,7 +242,7 @@ async function exerciseMobileNavigation() {
   check([...document.querySelectorAll("#mobileAtlas [data-atlas-needs-field], #mobileAtlas [data-atlas-index]")].every(button => button.disabled), "Field-specific actions remain locked without a field");
   q("#atlasZoomIn").click();
   await until(() => q(".atlas-location-tiles")?.getClientRects().length > 0, "Native world map picker opens without a field");
-  const closeMapPicker = [...document.querySelectorAll(".atlas-location-actions button")].at(-1);
+  const closeMapPicker = q(".atlas-location-actions [data-atlas-picker-close]");
   check(closeMapPicker && !closeMapPicker.disabled, "Native location picker close control");
   closeMapPicker.click();
   await until(() => !q(".atlas-location-tiles")?.getClientRects().length, "Native world map picker closes");
