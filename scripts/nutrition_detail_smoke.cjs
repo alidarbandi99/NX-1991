@@ -9,7 +9,7 @@ const routes = [
   ...["cultivation","substrates","crop","stage"].map(key=>[key,"[data-choice-value]"]),
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],["volume","#configLiters"],
-  ["acid",'select[data-acid-bank="irrigation"]'],["prepAcid",'select[data-acid-bank="preparation"]'],["temperature",".stock-form-section"],["temperatureEvidence","#stockChemistryEnabled"],
+  ["acid",'[data-acid-edit="chemical"]'],["prepAcid",'[data-acid-edit="chemical"]'],["temperature",".stock-form-section"],["temperatureEvidence","#stockChemistryEnabled"],
   ["method","[data-choice-value]"],["tankSettings","#stockFinalFlow"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],
@@ -101,6 +101,8 @@ async function exerciseMainButtons(page) {
     await assertDirectPage(page, action);
     console.log("NUTRITION_DIRECT_CARD", action);
     await panel.locator("#nutritionDetailBody").locator(controls.get(action)).first().waitFor();
+    const title=panel.locator("header.detail-dialog-heading");
+    assert.equal(await title.evaluate(e=>getComputedStyle(e).position),"static",action);
     await closeStep(page);
   }
   await cards.and(page.locator('[data-nutrition-action="checks"]')).click();
@@ -356,6 +358,79 @@ async function configureEconomicRoundtrip(page) {
   await closeStep(page);
   return {prices,stock,fixed:{"KNO₃":20.01},times};
 }
+async function exerciseAcidPopups(page) {
+  const panel=await openStep(page,"acid");
+  assert.match(await panel.locator("h2").textContent(),/تنظیم pH آب آبیاری/);
+  const popup=panel.locator("dialog.acid-edit-dialog");
+  async function edit(key,value,bank=false,confirm=true) {
+    await panel.locator('[data-acid-edit="'+key+'"]').first().click();
+    await popup.waitFor({state:"visible"});
+    const bounds=await popup.boundingBox();
+    assert.ok(bounds.width<390&&bounds.height<844*.8,"Compact dialog bounds");
+    if(bank)await popup.locator('[data-acid-choice="'+value+'"]').click();
+    else {
+      await popup.locator("[data-acid-manual]").fill(value);
+      await popup.locator(confirm?"[data-acid-confirm]":"[data-acid-cancel]").click();
+    }
+    await popup.waitFor({state:"hidden"});
+  }
+  await edit("chemical","HNO3",true);
+  await edit("measured_ph","7.9");
+  await edit("alkalinity_mg_l_as_caco3","120");
+  await edit("target_ph","5.8",true);
+  await edit("concentration_wt_percent","38",true);
+  await edit("density_g_ml","1.2335");
+  await edit("water_temperature_c","25");
+  await edit("target_ph","6.2",false,false);
+  assert.equal(await panel.locator('[data-acid-field="target_ph"]').inputValue(),"5.8");
+  assert.equal(await panel.locator('[data-acid-water-field="measured_ph"]').inputValue(),"7.9");
+  assert.equal(await panel.locator('[data-acid-field="concentration_wt_percent"]').inputValue(),"38");
+  await closeStep(page);
+  await openStep(page,"acid");
+  assert.equal(await panel.locator('[data-acid-field="target_ph"]').inputValue(),"5.8");
+  const calculate=page.locator('#nutritionOverview [data-nutrition-action="calculate"]');
+  await closeStep(page);
+  const response=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST");
+  await calculate.click();
+  const solved=await response;assert.equal(solved.status(),200);
+  const settings=solved.request().postDataJSON().stock_settings;
+  assert.equal(settings.irrigation_acid.chemical,"HNO3");
+  assert.equal(settings.irrigation_acid.target_ph,5.8);
+  assert.equal(settings.irrigation_acid.concentration_wt_percent,38);
+  assert.equal(settings.irrigation_acid.density_g_ml,1.2335);
+  assert.equal(settings.carrier_temperature.chemistry_evidence.measured_ph,7.9);
+  assert.equal(settings.carrier_temperature.chemistry_evidence.alkalinity_mg_l_as_caco3,120);
+  await panel.locator(".nutrition-report-content").waitFor();
+  await closeStep(page);
+  await openStep(page,"acid");
+  await edit("chemical","",true);
+  await edit("measured_ph","");
+  await edit("alkalinity_mg_l_as_caco3","");
+  await closeStep(page);
+  await openStep(page,"prepAcid");
+  await edit("chemical","H3PO4",true);
+  await edit("water_liters","100");
+  await edit("alkalinity_meq_l","2.4");
+  await edit("residual_meq_l","0.5");
+  await edit("concentration_wt_percent","85",true);
+  await edit("density_g_ml","1.68");
+  await closeStep(page);
+  await openStep(page,"prepAcid");
+  assert.equal(await panel.locator('[data-preparation-acid-field="water_liters"]').inputValue(),"100");
+  await closeStep(page);
+  const prep=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST");
+  await calculate.click();
+  const prepared=await prep;assert.equal(prepared.status(),200);
+  const prepSettings=prepared.request().postDataJSON().stock_settings;
+  assert.deepEqual(prepSettings.water_acid_advice.direct,{chemical:"H3PO4",water_liters:100,alkalinity_meq_l:2.4,residual_meq_l:0.5,concentration_wt_percent:85,density_g_ml:1.68});
+  assert.equal(prepSettings.irrigation_acid,undefined);
+  await panel.locator(".nutrition-report-content").waitFor();
+  await closeStep(page);
+  await openStep(page,"prepAcid");
+  await edit("chemical","",true);
+  await closeStep(page);
+  console.log("NUTRITION ACID COMPACT EDITOR AND REAL PAYLOAD PASS");
+}
 async function exerciseRecipe(page){
   let panel=await openStep(page,"water");
   await panel.locator('#waterValuesTable input[data-water-key="Ca"]').fill("30");
@@ -490,6 +565,7 @@ async function exerciseHistory(page){
     await exerciseAutomaticFertilizers(page);
     await exerciseRecipe(page);
     await exerciseFertilizerNumericFields(page);
+    await exerciseAcidPopups(page);
     for(const key of ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"]){
       if(await page.locator("#nutritionDetailPanel").isVisible())await closeStep(page);
       await page.locator('#nutritionOverview [data-target-element="'+key+'"]').click();
