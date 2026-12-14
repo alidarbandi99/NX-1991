@@ -36,7 +36,7 @@ async function openStep(page,key){
   if (Object.hasOwn(specialistRoutes,key)) {
     const mobileProfile = page.locator('#mobileAppNavigation [data-dashboard-route="profile"]');
     if (await mobileProfile.isVisible()) await mobileProfile.click();
-    else await page.locator('[data-dashboard-route="profile"]:visible, [data-dashboard-route="settings"]:visible').first().click();
+    else await page.locator("#nutritionDesktopSettings").click();
     const settings=page.locator("#settingsOverview");
     await settings.waitFor();
     const [tab, route]=specialistRoutes[key];
