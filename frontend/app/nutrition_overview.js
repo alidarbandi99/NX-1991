@@ -990,10 +990,12 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   document.addEventListener("input",event => { if (!root.contains(event.target) || panel.contains(event.target)) queueRefresh(); });
   document.addEventListener("change",event => { if (!root.contains(event.target) || panel.contains(event.target)) queueRefresh(); });
   i18n.onLocaleChange(() => {
-    if (panel.hidden) return;
+    if (panel.hidden) { queueRefresh(); return; }
     const key = panel.dataset.navigationKey;
     q("nutritionDetailTitle").textContent = targetKey(key)?(targetKey(key)==="N_total"?"N":targetKey(key))+" (mg/L)":t(key);
-    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "output", "fertilizer", "overrides", "guide"].includes(key)) {
+    // Rebuild computed report views from the current result so all text and
+    // export callbacks use the new locale. Keep numeric draft editors intact.
+    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "output", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan"].includes(key)) {
       restore();
       renderDetail(key);
     }

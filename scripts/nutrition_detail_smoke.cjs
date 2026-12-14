@@ -723,6 +723,27 @@ async function exerciseRecipe(page){
   assert.equal(await panel.locator("[data-report-detail]").count(),3);
   await panel.locator("[data-report-diagnostics]").waitFor();
   assert.match(await panel.locator("[data-report-diagnostics]").textContent(),/عدم قطعیت کمی‌سازی نشده/);
+  // Switch languages while the solved report remains open, not just between routes.
+  let localeSolves = 0;
+  const countLocaleSolve = req => { if (req.url().endsWith("/solve") && req.method() === "POST") localeSolves++; };
+  page.on("request", countLocaleSolve);
+  try {
+    for (const [locale, pdfLabel] of [["en","PDF report"],["de","PDF-Bericht"],["es","Informe PDF"],["nl","PDF-rapport"],["zh","PDF 报告"],["fa","دریافت PDF"]]) {
+      const heading = await page.evaluate(async locale => {
+        const i18n = await import("/i18n/runtime.js");
+        i18n.setLocale(locale,{persist:false});
+        return i18n.t("solver.clipboardTitle");
+      },locale);
+      await page.waitForFunction(heading => document.querySelector(".nutrition-printable")?.textContent.includes(heading),heading);
+      await panel.getByRole("button",{name:pdfLabel,exact:true}).waitFor();
+      assert.equal(await panel.getAttribute("data-navigation-key"),"report");
+      assert.equal(await panel.locator("[data-report-detail]").count(),3);
+      await page.evaluate(()=>globalThis.navigator.clipboard.writeText(""));
+      await panel.locator('[data-nutrition-report="copy"]').click();
+      await page.waitForFunction(async heading => (await globalThis.navigator.clipboard.readText()).includes(heading),heading);
+    }
+    assert.equal(localeSolves,0,"Language changes must not generate a new nutrient recipe");
+  } finally { page.off("request",countLocaleSolve); }
   await download(page,panel.locator('[data-nutrition-report="pdf"]'),".pdf");
   await download(page,panel.locator('[data-nutrition-report="text"]'),".txt");
   await page.evaluate(()=>globalThis.navigator.clipboard.writeText(""));
