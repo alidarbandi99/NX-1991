@@ -10,6 +10,16 @@ const words = {
 };
 const names = ["title","subtitle","workspace","uncalculated","calculated","waterGroup","water","waterHint","ro","notConfigured","cropGroup","cultivation","substrates","crop","stage","formulaGroup","formula","matching","fertilizer","fertilizers","solutionGroup","volume","acid","temperature","method","methods","targets","edit","calculate","report","checks","history","noResult","prepChecks","inventory","chemistry","comparison","prepPlan","copy","close","calculating"];
 const elements = ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"];
+const targetKey = key => elements.find(element => key==="target-"+element);
+const isCompact = key => compactKeys.has(key)||Boolean(targetKey(key));
+const flowWords = {
+  en:["Final irrigation flow (L/h)","Enter the flow rate delivered to the irrigation network, not the tank capacity. Leave blank if unknown."],
+  fa:["دبی آب خروجی به شبکه آبیاری (لیتر در ساعت)","حجم آبی را که در یک ساعت وارد شبکه آبیاری می‌شود وارد کنید، نه ظرفیت مخزن. اگر مشخص نیست خالی بگذارید."],
+  de:["Enddurchfluss der Bewässerung (L/h)","Durchfluss zum Bewässerungsnetz, nicht Tankvolumen. Bei unbekanntem Wert leer lassen."],
+  es:["Caudal final de riego (L/h)","Introduzca el caudal hacia la red de riego, no la capacidad del tanque. Déjelo vacío si se desconoce."],
+  nl:["Uiteindelijk irrigatiedebiet (L/h)","Vul het debiet naar het irrigatienet in, niet de tankinhoud. Laat leeg indien onbekend."],
+  zh:["最终灌溉流量（升/小时）","填写每小时进入灌溉管网的水量，而非储罐容量。未知时留空。"],
+};
 const cropKeys = ["cultivation","substrates","crop","stage"];
 const compactKeys = new Set(["ro","waterBank","waterSettings","soilLink","tissueLink",...cropKeys,"formula","mode","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"]);
 const bankKeys = new Set(["waterBank","formula","fertilizer","crop","substrates","stage"]);
@@ -255,7 +265,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   }
   function open(key, notice = "") {
     pendingNotice = notice;
-    shell.show("nutrition", { detail: key, scroll: !compactKeys.has(key), replace: !panel.hidden });
+    shell.show("nutrition", { detail: key, scroll: !isCompact(key), replace: !panel.hidden });
   }
   function leaveDetail() {
     reportRevision++;
@@ -282,6 +292,35 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     button.addEventListener("click", action);
     body.append(button);
     return button;
+  }
+
+  function renderNumericDraft({source, id, label, parse=parseAssayInput, valid, allowBlank=false, error=i18n.t("chemistry.invalidInput")}) {
+    const caption=node("label","nutrition-number-label",label);
+    const draft=node("input","input-field");
+    draft.id=id;
+    draft.type="text";
+    draft.inputMode="decimal";
+    draft.value=source.value;
+    caption.htmlFor=id;
+    const feedback=node("p","hint");
+    feedback.setAttribute("aria-live","polite");
+    body.append(caption,draft,feedback);
+    const confirm=()=>{
+      const blank=draft.value.trim()==="";
+      const value=parse(draft.value);
+      if((blank&&!allowBlank)||(!blank&&(!Number.isFinite(value)||!valid(value)))){
+        feedback.textContent=error;
+        draft.setAttribute("aria-invalid","true");
+        return;
+      }
+      source.value=blank?"":String(parseAssayInput(draft.value));
+      source.dispatchEvent(new window.Event("input",{bubbles:true}));
+      source.dispatchEvent(new window.Event("change",{bubbles:true}));
+      closePanel();
+    };
+    draft.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();confirm();}});
+    addPanelButton(t("apply"),confirm,true);
+    return draft;
   }
 
   function renderLabLink(link) {
@@ -461,8 +500,21 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     },
     tankSettings() {
-      for (const element of stocks.manualSetupNodes("tankSettings")) transfer(element);
-      addPanelButton(t("apply"), closePanel, true);
+      const w=flowWords[i18n.getLocale()]||flowWords.en;
+      body.append(node("p","hint",w[1]));
+      if(q("stockDeliveryMode").value==="direct"){
+        renderNumericDraft({source:q("stockFinalFlow"),id:"nutritionFlowDraft",label:w[0],valid:value=>value>0,allowBlank:true});
+      }else{
+        for (const element of stocks.manualSetupNodes("tankSettings")) transfer(element);
+        const flow=q("stockFinalFlow");
+        const caption=flow.parentElement.querySelector("[data-stock-delivery-label]");
+        if(caption){
+          const original=caption.textContent;
+          caption.textContent=w[0];
+          cleanup.push(()=>{caption.textContent=original;});
+        }
+        addPanelButton(t("apply"), closePanel, true);
+      }
     },
     mode: renderMode,
     output() {
@@ -488,8 +540,9 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function renderDetail(key) {
     if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
     if (!key || key === "overview") { refresh(); focusCard(); return; }
-    const compact = compactKeys.has(key);
-    panel.dataset.presentation = compact ? bankKeys.has(key) ? "bank" : key === "ro" ? "number" : "popup" : "page";
+    const element=targetKey(key);
+    const compact = isCompact(key);
+    panel.dataset.presentation = compact ? bankKeys.has(key) ? "bank" : key === "ro"||element||(key==="tankSettings"&&q("stockDeliveryMode").value==="direct") ? "number" : "popup" : "page";
     panel.hidden = false;
     backdrop.hidden = !compact;
     toolbar.hidden = !compact;
@@ -505,9 +558,12 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     pendingNotice = "";
     const revision = ++reportRevision;
     panel.dataset.navigationKey = key;
-    q("nutritionDetailTitle").textContent = t(key);
+    q("nutritionDetailTitle").textContent = element ? (element==="N_total"?"N":element)+" (mg/L)" : t(key);
     if(notice)body.append(node("p","nutrition-notice",notice));
-    if (additionalPanels[key]) {
+    if (element) {
+      const source=q("solverTargetsTable").querySelector('input[data-target-key="'+element+'"]');
+      renderNumericDraft({source,id:"nutritionTargetDraft",label:(element==="N_total"?"N":element)+" (mg/L)",valid:value=>value>=0,allowBlank:true});
+    } else if (additionalPanels[key]) {
       additionalPanels[key]();
     } else if (cropKeys.includes(key)) {
       const source=q("cropFilter-" + key);
@@ -517,31 +573,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(wb(3), () => open("waterSettings"));
       addPanelButton(t("apply"), closePanel, true);
     } else if (key === "ro") {
-      const source=q("osmosisPercent");
-      const caption=node("label","nutrition-number-label",i18n.t("water.osmosisPercent"));
-      const draft=node("input","input-field");
-      draft.id="nutritionRoDraft";
-      draft.type="text";
-      draft.inputMode="decimal";
-      draft.value=source.value;
-      caption.htmlFor=draft.id;
-      const feedback=node("p","hint");
-      feedback.setAttribute("aria-live","polite");
-      body.append(caption,draft,feedback);
-      const confirm=()=>{
-        const value=parseAssayInput(draft.value);
-        if(draft.value.trim()===""||!Number.isFinite(value)||value<0||value>100){
-          feedback.textContent=i18n.t("water.invalidOsmosisPercent");
-          draft.setAttribute("aria-invalid","true");
-          return;
-        }
-        source.value=String(value);
-        source.dispatchEvent(new window.Event("input",{bubbles:true}));
-        source.dispatchEvent(new window.Event("change",{bubbles:true}));
-        closePanel();
-      };
-      draft.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();confirm();}});
-      addPanelButton(t("apply"),confirm,true);
+      renderNumericDraft({source:q("osmosisPercent"),id:"nutritionRoDraft",label:i18n.t("water.osmosisPercent"),valid:value=>value>=0&&value<=100,error:i18n.t("water.invalidOsmosisPercent")});
     } else if (key === "formula") {
       const select = q("profileSelect");
       const add = addPanelButton("+ " + t("newFormula"), () => open("newFormula"), true);
@@ -696,7 +728,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     }
     q("nutritionDetailTitle").tabIndex = -1;
-    const entry = { ro: "nutritionRoDraft", volume: "configLiters", water: null }[key];
+    const entry = element?"nutritionTargetDraft":{ ro: "nutritionRoDraft", volume: "configLiters", tankSettings: "nutritionFlowDraft", water: null }[key];
     (q(entry) || q("nutritionDetailTitle")).focus({ preventScroll: true });
   }
   panel.addEventListener("keydown", event => {
@@ -736,13 +768,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     } else {
       const elementKey = event.target.closest("[data-target-element]")?.dataset.targetElement;
       returnFocus = { action: key, element: elementKey };
-      open(key);
-      if (elementKey) window.requestAnimationFrame(() => {
-        if (panel.dataset.navigationKey !== "targets" || panel.hidden) return;
-        const field = body.querySelector('input[data-target-key="' + elementKey + '"]');
-        field?.focus();
-        field?.scrollIntoView({ block: "center", behavior: "instant" });
-      });
+      open(elementKey ? "target-"+elementKey : key);
     }
   });
   function queueRefresh() {
@@ -760,7 +786,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   i18n.onLocaleChange(() => {
     if (panel.hidden) return;
     const key = panel.dataset.navigationKey;
-    q("nutritionDetailTitle").textContent = t(key);
+    q("nutritionDetailTitle").textContent = targetKey(key)?(targetKey(key)==="N_total"?"N":targetKey(key))+" (mg/L)":t(key);
     if ([...cropKeys, "formula", "waterBank", "method", "output", "mode"].includes(key)) {
       restore();
       renderDetail(key);
