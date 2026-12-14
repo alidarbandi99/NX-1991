@@ -114,13 +114,126 @@ const words = {
     "安全：酸加入水中，不可反向；使用防护装备和批准的程序。"
   ]
 };
+// Laboratory competence and sample handling: ISO/IEC 17025 and ISO 5667-3.
+// Irrigation test scope: Penn State AASL, complete irrigation water test.
+const labWords = {
+  "fa": [
+    "آزمایشگاه و نمونه‌برداری",
+    "آزمایشگاه دارای صلاحیت ISO/IEC 17025 برای آزمون‌های درخواستی انتخاب کنید. ظرف، نگهداری و ارسال را طبق دستور آزمایشگاه و ISO 5667-3 انجام دهید؛ منبع و تاریخ نمونه را ثبت کنید.",
+    "خواص آب",
+    "عناصر پرمصرف",
+    "عناصر کم‌مصرف",
+    "یون‌های شوری",
+    "تکمیلی",
+    "نتایج را با واحد، مبنای شیمیایی، روش آزمون و حد تشخیص بخواهید."
+  ],
+  "en": [
+    "Laboratory and sampling",
+    "Choose an ISO/IEC 17025 accredited laboratory for the requested tests. Follow its container, preservation and transport instructions consistent with ISO 5667-3; label source and date.",
+    "Water properties",
+    "Macronutrients",
+    "Micronutrients",
+    "Salinity ions",
+    "Supplementary",
+    "Request units, chemical basis, test method and detection limits."
+  ],
+  "de": [
+    "Labor und Probenahme",
+    "Ein für die Prüfungen nach ISO/IEC 17025 akkreditiertes Labor wählen. Behälter, Konservierung und Transport nach Laboranweisung und ISO 5667-3; Quelle und Datum angeben.",
+    "Wassereigenschaften",
+    "Makronährstoffe",
+    "Mikronährstoffe",
+    "Salzionen",
+    "Ergänzend",
+    "Einheiten, chemische Basis, Prüfmethode und Nachweisgrenzen anfordern."
+  ],
+  "es": [
+    "Laboratorio y muestreo",
+    "Elija un laboratorio acreditado ISO/IEC 17025 para los ensayos. Siga sus instrucciones de recipiente, conservación y transporte conforme a ISO 5667-3; indique origen y fecha.",
+    "Propiedades del agua",
+    "Macronutrientes",
+    "Micronutrientes",
+    "Iones de salinidad",
+    "Complementarios",
+    "Solicite unidades, base química, método y límites de detección."
+  ],
+  "nl": [
+    "Laboratorium en bemonstering",
+    "Kies een ISO/IEC 17025-geaccrediteerd laboratorium voor de testen. Volg instructies voor recipiënt, bewaring en transport volgens ISO 5667-3; vermeld bron en datum.",
+    "Watereigenschappen",
+    "Macronutriënten",
+    "Micronutriënten",
+    "Zoutionen",
+    "Aanvullend",
+    "Vraag eenheden, chemische basis, testmethode en detectielimieten."
+  ],
+  "zh": [
+    "实验室与采样",
+    "选择相关检测项目获 ISO/IEC 17025 认可的实验室。按实验室要求及 ISO 5667-3 选择容器、保存和运输；标注水源和日期。",
+    "水质参数",
+    "大量元素",
+    "微量元素",
+    "盐分离子",
+    "补充项目",
+    "要求注明单位、化学计量依据、检测方法和检出限。"
+  ]
+};
+const labValues = {
+  "fa": [
+    "pH · EC (dS/m، 25 °C) · قلیائیت کل (mg/L as CaCO₃) یا HCO₃⁻ و CO₃²⁻",
+    "NO₃-N · NH₄-N · P · K · Ca · Mg · S / SO₄²⁻",
+    "Fe · Mn · Zn · Cu · B · Mo",
+    "Na · Cl",
+    "Si · TDS · سختی کل · دمای آب (در صورت نیاز)"
+  ],
+  "de": [
+    "pH · EC (dS/m, 25 °C) · Alkalinität (mg/L as CaCO₃) / HCO₃⁻, CO₃²⁻",
+    "NO₃-N · NH₄-N · P · K · Ca · Mg · S / SO₄²⁻",
+    "Fe · Mn · Zn · Cu · B · Mo",
+    "Na · Cl",
+    "Si · TDS · Gesamthärte · Temperatur"
+  ],
+  "es": [
+    "pH · EC (dS/m, 25 °C) · alcalinidad (mg/L as CaCO₃) / HCO₃⁻, CO₃²⁻",
+    "NO₃-N · NH₄-N · P · K · Ca · Mg · S / SO₄²⁻",
+    "Fe · Mn · Zn · Cu · B · Mo",
+    "Na · Cl",
+    "Si · TDS · dureza total · temperatura"
+  ],
+  "nl": [
+    "pH · EC (dS/m, 25 °C) · alkaliniteit (mg/L as CaCO₃) / HCO₃⁻, CO₃²⁻",
+    "NO₃-N · NH₄-N · P · K · Ca · Mg · S / SO₄²⁻",
+    "Fe · Mn · Zn · Cu · B · Mo",
+    "Na · Cl",
+    "Si · TDS · totale hardheid · temperatuur"
+  ],
+  "zh": [
+    "pH · EC (dS/m, 25 °C) · 总碱度 (mg/L as CaCO₃) / HCO₃⁻, CO₃²⁻",
+    "NO₃-N · NH₄-N · P · K · Ca · Mg · S / SO₄²⁻",
+    "Fe · Mn · Zn · Cu · B · Mo",
+    "Na · Cl",
+    "Si · TDS · 总硬度 · 温度"
+  ],
+  "en": [
+    "pH · EC (dS/m, 25 °C) · alkalinity (mg/L as CaCO₃) / HCO₃⁻, CO₃²⁻",
+    "NO₃-N · NH₄-N · P · K · Ca · Mg · S / SO₄²⁻",
+    "Fe · Mn · Zn · Cu · B · Mo",
+    "Na · Cl",
+    "Si · TDS · total hardness · temperature"
+  ]
+};
 export const nutritionGuideTitle = locale => (words[locale] || words.en)[0];
 export function renderNutritionGuide(body, locale, t) {
   const w = words[locale] || words.en;
   const el = (tag, cls, value) => { const item = document.createElement(tag); item.className=cls; if(value) item.textContent=value; return item; };
   const guide=el("article","nutrition-guide");
   const lab=el("section","nutrition-guide-lab");
-  lab.append(el("h3","nutrition-guide-heading",w[1]),el("p","",w[2]),el("h4","nutrition-guide-subtitle",w[3]),el("p","nutrition-guide-parameters",w[4]),el("p","nutrition-guide-warning",w[5]));
+  const l=labWords[locale] || labWords.en;
+  const v=labValues[locale] || labValues.en;
+  lab.append(el("h3","nutrition-guide-heading",w[1]),el("p","",w[2]),el("h4","nutrition-guide-subtitle",l[0]),el("p","",l[1]),el("h4","nutrition-guide-subtitle",w[3]));
+  const list=el("dl","nutrition-guide-checklist");
+  v.forEach((value,i)=>{const group=el("div","nutrition-guide-checklist-row");group.append(el("dt","",l[i+2]),el("dd","",value));list.append(group);});
+  lab.append(list,el("p","",l[7]),el("p","nutrition-guide-warning",w[5]));
   guide.append(lab,el("h3","nutrition-guide-heading",w[6]));
   const groups=[["water"],["ro"],["cultivation","substrates","crop","stage","method","formula"],["fertilizer"],["economics","overrides"],["volume","acid"],["prepAcid","temperature"],["targets","checks","calculate"],["report","history","output"]];
   groups.forEach((keys,i)=>{
