@@ -168,6 +168,12 @@ async function exercisePersonalWaterBank(page) {
   assert.equal(await panel.locator("#nutritionDetailBody input, #nutritionDetailBody > button, #nutritionDetailBody p").count(),0);
   assert.equal(await panel.locator("[data-water-profile]").count(),0);
   assert.equal(await panel.locator("#nutritionDetailBody button").count(),1);
+  const pickerBounds = await panel.boundingBox();
+  const viewport = page.viewportSize();
+  assert.ok(pickerBounds.width <= 341 && pickerBounds.width <= viewport.width - 47,
+    "Water picker must be narrow");
+  assert.ok(pickerBounds.height <= Math.min(viewport.height * .45, 320) + 1,
+    "Water picker must remain short");
   assert.doesNotMatch(await panel.textContent(),/Rheingauwasser|default/);
   const title=await panel.locator("header").boundingBox(),body=await panel.locator("#nutritionDetailBody").boundingBox();
   assert.ok(title.y+title.height<=body.y+1,"Detail title must not overlap body");
