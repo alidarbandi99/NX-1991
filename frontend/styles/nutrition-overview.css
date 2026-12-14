@@ -1575,3 +1575,8 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 #nutritionDetailPanel .acid-edit-dialog[data-editor-kind="number"] {
   min-block-size: 0;
 }
+
+/* Mobile already has the persistent Profile entry; desktop needs this shortcut. */
+html[data-ui-layout="mobile"] #nutritionDesktopSettings {
+  display: none;
+}
