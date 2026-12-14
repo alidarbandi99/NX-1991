@@ -31,6 +31,7 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
   let selectionRevision = 0;
   let mode = "calculator";
   let loadedSolutionName = "";
+  let loadedSolutionFilename = "";
   let recipes = [];
   let nutrientSolutions = [];
   let favoriteRecipes = new Set();
@@ -83,6 +84,13 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
     refreshSetupWarning();
   }
 
+  function profileLabel(profile, profileMode = mode) {
+    const originalName = profile.name || profile.filename;
+    return profileMode === "solver" && i18n.getLocale() === "fa" && !profile.deletable
+      ? faFormulaNames[profile.filename] ?? originalName
+      : originalName;
+  }
+
   function renderOptions() {
     const allProfiles = activeProfiles();
     cropFilters.refresh(allProfiles, mode === "solver");
@@ -95,10 +103,7 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
     select.replaceChildren(empty, ...sortFavoriteProfiles(profiles, favorites).map((profile) => {
       const option = document.createElement("option");
       option.value = profile.filename;
-      const originalName = profile.name || profile.filename;
-      const label = mode === "solver" && i18n.getLocale() === "fa" && !profile.deletable
-        ? faFormulaNames[profile.filename] ?? originalName
-        : originalName;
+      const label = profileLabel(profile);
       option.textContent = favorites.has(profile.filename) ? `★ ${label}` : label;
       return option;
     }));
@@ -203,7 +208,18 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
   }
 
   async function loadSelected() {
-    const filename = select.value;
+    return loadProfile(select.value);
+  }
+
+  async function loadBankFormula(filename) {
+    if (mode !== "solver" || !nutrientSolutions.some(profile => profile.filename === filename)) return false;
+    // The bank is a manual selection, independent of the recommendation filters.
+    select.value = filename;
+    select.dispatchEvent(new window.Event("change", { bubbles: true }));
+    return loadProfile(filename, true);
+  }
+
+  async function loadProfile(filename, fromBank = false) {
     if (!filename) {
       notifications.reportError(null, t("errors.profileRequired"));
       return;
@@ -211,7 +227,9 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
     const isLoadCurrent = reserveProfileLoad();
     const activeMode = mode;
     const includeSolverSetup = includeSolverSetupInput.checked;
-    const isCurrent = () => isLoadCurrent() && select.value === filename;
+    const isCurrent = () => isLoadCurrent() && (fromBank
+      ? nutrientSolutions.some(profile => profile.filename === filename)
+      : select.value === filename);
     try {
       if (activeMode === "solver") {
         const solution = await api.fetchNutrientSolutionData(filename, t("errors.loadNutrientSolution"));
@@ -222,7 +240,9 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
         });
         if (!isCurrent()) return;
         nameInput.value = solution.name || "";
-        loadedSolutionName = select.selectedOptions[0]?.textContent || solution.name || "";
+        loadedSolutionFilename = filename;
+        const profile = nutrientSolutions.find(item => item.filename === filename);
+        loadedSolutionName = profile ? profileLabel(profile, "solver") : solution.name || filename;
       } else {
         const recipe = await api.fetchRecipeData(filename, t("errors.loadRecipe"));
         if (!isCurrent()) return;
@@ -244,6 +264,7 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
       if (mode === "solver") {
         actions.resetSolverTargets();
         loadedSolutionName = "";
+        loadedSolutionFilename = "";
         setSetupIncluded(false);
       } else {
         const recipe = await api.fetchDefaultRecipe(t("errors.loadDefaultRecipe"));
@@ -356,7 +377,15 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
     refreshSetupWarning,
     loadSelected,
     save,
-    get loadedSolutionName() { return loadedSolutionName; },
+    loadBankFormula,
+    get formulaBank() {
+      return nutrientSolutions.map(profile => ({ filename: profile.filename, name: profileLabel(profile, "solver") }));
+    },
+    get loadedSolutionFilename() { return loadedSolutionFilename; },
+    get loadedSolutionName() {
+      const profile = nutrientSolutions.find(item => item.filename === loadedSolutionFilename);
+      return profile ? profileLabel(profile, "solver") : loadedSolutionName;
+    },
     setMode,
     setProfiles({ recipeProfiles = [], solutions = [] } = {}) {
       recipes = recipeProfiles;
