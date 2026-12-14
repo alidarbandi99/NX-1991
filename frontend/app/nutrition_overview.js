@@ -1,12 +1,12 @@
 import { parseAssayInput } from "./formatting.js";
 import { addNutritionReportActions } from "./nutrition_report_actions.js";
 const words = {
-  en: ["Nutrition Engine","Manual nutrition · Fertilizer recipes","Recipe workspace","Not calculated","Calculation available","Water & treatment","Water analysis","Enter or load sample","RO & mixing","Not configured","Crop & growth profile","Cultivation","Substrate","Crop","Growth stage","Formula & fertilizer","Formula bank","matching formulas","Fertilizer bank","fertilizers","Solution & preparation","Final volume","Acid & pH","Water temperature","Preparation method","Direct / A/B / multi","Nutrient targets","Edit","Calculate","Report","Checks","Recipe history","No current calculation. Calculate first.","Preparation checks","Analytical uncertainty","Advanced chemistry","Nutrient comparison","Preparation plan","Copy report","Close","Calculating…"],
-  fa: ["موتور تغذیه","تغذیه دستی · نسخه کودی","میز کار نسخه","محاسبه نشده","نتیجه محاسبه موجود است","آب و تصفیه","آزمایش آب","ورود یا بارگذاری نمونه","اسمز معکوس و اختلاط","تنظیم نشده","کشت و مرحله رشد","نوع کشت","بستر کشت","انتخاب محصول","دوره رشد","فرمول و کود","بانک فرمول","فرمول منطبق","بانک کود","کود","محلول و آماده‌سازی","حجم نهایی","تنظیم pH آب آبیاری","دمای آب","روش آماده‌سازی","مستقیم / A/B / چندمخزنی","اهداف عناصر","ویرایش","محاسبه","گزارش","کنترل‌ها","تاریخچه نسخه","ابتدا محاسبه را انجام دهید.","کنترل آماده‌سازی","عدم قطعیت تحلیلی","شیمی پیشرفته","مقایسه عناصر","برنامه آماده‌سازی","کپی گزارش","بستن","در حال محاسبه…"],
-  de: ["Nährstoffmotor","Manuelle Ernährung · Düngerrezepte","Rezeptarbeitsplatz","Nicht berechnet","Berechnung vorhanden","Wasser & Aufbereitung","Wasseranalyse","Probe eingeben oder laden","RO & Mischung","Nicht konfiguriert","Kultur & Wachstum","Anbau","Substrat","Pflanze","Wachstumsphase","Formel & Dünger","Formelbank","passende Formeln","Düngerbank","Dünger","Lösung & Vorbereitung","Endvolumen","Säure & pH","Wassertemperatur","Vorbereitungsmethode","Direkt / A/B / Multi","Nährstoffziele","Bearbeiten","Berechnen","Bericht","Prüfungen","Rezeptverlauf","Zuerst berechnen.","Vorbereitungsprüfung","Messunsicherheit","Erweiterte Chemie","Nährstoffvergleich","Vorbereitungsplan","Bericht kopieren","Schließen","Berechnung…"],
-  es: ["Motor de nutrición","Nutrición manual · Recetas de fertilizantes","Área de receta","Sin calcular","Cálculo disponible","Agua y tratamiento","Análisis de agua","Introducir o cargar muestra","RO y mezcla","Sin configurar","Cultivo y crecimiento","Cultivo","Sustrato","Planta","Etapa de crecimiento","Fórmula y fertilizante","Banco de fórmulas","fórmulas coincidentes","Banco de fertilizantes","fertilizantes","Solución y preparación","Volumen final","Ácido y pH","Temperatura del agua","Método de preparación","Directo / A/B / multi","Objetivos de nutrientes","Editar","Calcular","Informe","Controles","Historial de recetas","Calcule primero.","Control de preparación","Incertidumbre analítica","Química avanzada","Comparación de nutrientes","Plan de preparación","Copiar informe","Cerrar","Calculando…"],
-  nl: ["Voedingsmotor","Handmatige voeding · Mestrecepten","Receptwerkruimte","Niet berekend","Berekening beschikbaar","Water en behandeling","Wateranalyse","Monster invoeren of laden","RO en mengen","Niet ingesteld","Teelt en groei","Teelt","Substraat","Gewas","Groeifase","Formule en meststof","Formulebank","passende formules","Meststoffenbank","meststoffen","Oplossing en bereiding","Eindvolume","Zuur en pH","Watertemperatuur","Bereidingsmethode","Direct / A/B / multi","Voedingsdoelen","Bewerken","Berekenen","Rapport","Controles","Receptgeschiedenis","Bereken eerst.","Bereidingscontrole","Meetonzekerheid","Geavanceerde chemie","Voedingsvergelijking","Bereidingsplan","Rapport kopiëren","Sluiten","Berekenen…"],
-  zh: ["营养引擎","手动营养 · 肥料配方","配方工作区","尚未计算","计算结果可用","水质与处理","水质分析","输入或加载样本","反渗透与混合","未配置","作物与生长","种植方式","基质","作物","生长阶段","配方与肥料","配方库","匹配配方","肥料库","肥料","溶液与配制","最终体积","酸与 pH","水温","配制方式","直接 / A/B / 多罐","营养目标","编辑","计算","报告","检查","配方历史","请先计算。","配制检查","分析不确定性","高级化学","营养比较","配制计划","复制报告","关闭","正在计算…"],
+  en: ["Nutrition Engine","Manual nutrition · Fertilizer recipes","Recipe workspace","Not calculated","Calculation available","Water & treatment","Water analysis","Enter or load sample","RO & mixing","Not configured","Crop & growth profile","Cultivation","Substrate","Crop","Growth stage","Formula & fertilizer","Formula bank","matching formulas","Fertilizer bank","fertilizers","Solution & preparation","Final solution volume","Acid & pH","Water temperature","Preparation method","Direct / A/B / multi","Nutrient targets","Edit","Calculate","Report","Checks","Recipe history","No current calculation. Calculate first.","Preparation checks","Analytical uncertainty","Advanced chemistry","Nutrient comparison","Preparation plan","Copy report","Close","Calculating…"],
+  fa: ["موتور تغذیه","تغذیه دستی · نسخه کودی","میز کار نسخه","محاسبه نشده","نتیجه محاسبه موجود است","آب و تصفیه","آزمایش آب","ورود یا بارگذاری نمونه","اسمز معکوس و اختلاط","تنظیم نشده","کشت و مرحله رشد","نوع کشت","بستر کشت","انتخاب محصول","دوره رشد","فرمول و کود","بانک فرمول","فرمول منطبق","بانک کود","کود","محلول و آماده‌سازی","حجم نهایی محلول","تنظیم pH آب آبیاری","دمای آب","روش آماده‌سازی","مستقیم / A/B / چندمخزنی","اهداف عناصر","ویرایش","محاسبه","گزارش","کنترل‌ها","تاریخچه نسخه","ابتدا محاسبه را انجام دهید.","کنترل آماده‌سازی","عدم قطعیت تحلیلی","شیمی پیشرفته","مقایسه عناصر","برنامه آماده‌سازی","کپی گزارش","بستن","در حال محاسبه…"],
+  de: ["Nährstoffmotor","Manuelle Ernährung · Düngerrezepte","Rezeptarbeitsplatz","Nicht berechnet","Berechnung vorhanden","Wasser & Aufbereitung","Wasseranalyse","Probe eingeben oder laden","RO & Mischung","Nicht konfiguriert","Kultur & Wachstum","Anbau","Substrat","Pflanze","Wachstumsphase","Formel & Dünger","Formelbank","passende Formeln","Düngerbank","Dünger","Lösung & Vorbereitung","Endvolumen der Nährlösung","Säure & pH","Wassertemperatur","Vorbereitungsmethode","Direkt / A/B / Multi","Nährstoffziele","Bearbeiten","Berechnen","Bericht","Prüfungen","Rezeptverlauf","Zuerst berechnen.","Vorbereitungsprüfung","Messunsicherheit","Erweiterte Chemie","Nährstoffvergleich","Vorbereitungsplan","Bericht kopieren","Schließen","Berechnung…"],
+  es: ["Motor de nutrición","Nutrición manual · Recetas de fertilizantes","Área de receta","Sin calcular","Cálculo disponible","Agua y tratamiento","Análisis de agua","Introducir o cargar muestra","RO y mezcla","Sin configurar","Cultivo y crecimiento","Cultivo","Sustrato","Planta","Etapa de crecimiento","Fórmula y fertilizante","Banco de fórmulas","fórmulas coincidentes","Banco de fertilizantes","fertilizantes","Solución y preparación","Volumen final de solución","Ácido y pH","Temperatura del agua","Método de preparación","Directo / A/B / multi","Objetivos de nutrientes","Editar","Calcular","Informe","Controles","Historial de recetas","Calcule primero.","Control de preparación","Incertidumbre analítica","Química avanzada","Comparación de nutrientes","Plan de preparación","Copiar informe","Cerrar","Calculando…"],
+  nl: ["Voedingsmotor","Handmatige voeding · Mestrecepten","Receptwerkruimte","Niet berekend","Berekening beschikbaar","Water en behandeling","Wateranalyse","Monster invoeren of laden","RO en mengen","Niet ingesteld","Teelt en groei","Teelt","Substraat","Gewas","Groeifase","Formule en meststof","Formulebank","passende formules","Meststoffenbank","meststoffen","Oplossing en bereiding","Eindvolume voedingsoplossing","Zuur en pH","Watertemperatuur","Bereidingsmethode","Direct / A/B / multi","Voedingsdoelen","Bewerken","Berekenen","Rapport","Controles","Receptgeschiedenis","Bereken eerst.","Bereidingscontrole","Meetonzekerheid","Geavanceerde chemie","Voedingsvergelijking","Bereidingsplan","Rapport kopiëren","Sluiten","Berekenen…"],
+  zh: ["营养引擎","手动营养 · 肥料配方","配方工作区","尚未计算","计算结果可用","水质与处理","水质分析","输入或加载样本","反渗透与混合","未配置","作物与生长","种植方式","基质","作物","生长阶段","配方与肥料","配方库","匹配配方","肥料库","肥料","溶液与配制","营养液最终体积","酸与 pH","水温","配制方式","直接 / A/B / 多罐","营养目标","编辑","计算","报告","检查","配方历史","请先计算。","配制检查","分析不确定性","高级化学","营养比较","配制计划","复制报告","关闭","正在计算…"],
 };
 const names = ["title","subtitle","workspace","uncalculated","calculated","waterGroup","water","waterHint","ro","notConfigured","cropGroup","cultivation","substrates","crop","stage","formulaGroup","formula","matching","fertilizer","fertilizers","solutionGroup","volume","acid","temperature","method","methods","targets","edit","calculate","report","checks","history","noResult","prepChecks","inventory","chemistry","comparison","prepPlan","copy","close","calculating"];
 const elements = ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"];
@@ -715,7 +715,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function presentationFor(key) {
     if (!isCompact(key)) return "page";
     if (bankKeys.has(key) || key === "mode") return "bank";
-    return key==="ro"||targetKey(key)||(key==="tankSettings"&&q("stockDeliveryMode").value==="direct")?"number":"popup";
+    return key==="ro"||key==="volume"||targetKey(key)||(key==="tankSettings"&&q("stockDeliveryMode").value==="direct")?"number":"popup";
   }
 
   function renderFarmerReport(revision) {
@@ -786,7 +786,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     pendingNotice = "";
     const revision = ++reportRevision;
     panel.dataset.navigationKey = key;
-    q("nutritionReturn").hidden = ["cultivation", "mode"].includes(key);
+    q("nutritionReturn").hidden = ["cultivation", "mode", "volume"].includes(key);
     q("nutritionDetailTitle").textContent = element ? (element==="N_total"?"N":element)+" (mg/L)" : t(key);
     if(notice)body.append(node("p","nutrition-notice",notice));
     return revision;
@@ -823,16 +823,49 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     }
     else if(key==="volume"){
-      transfer(q("configLitersStatus"));transfer(q("configVolumeUnit").closest("label"));
-      const presets=node("div","nutrition-volume-presets");presets.append(node("p","",ex(4)));
+      const source=q("configLiters");
+      const sourceUnit=q("configVolumeUnit");
+      let draftUnit=units.volumeUnit;
+      let draftLiters=units.liters;
+      const row=node("div","nutrition-volume-row");
+      const input=node("input","input-field");
+      input.id="nutritionVolumeDraft";
+      input.type="text";
+      input.inputMode="decimal";
+      input.setAttribute("aria-label",t("volume"));
+      const select=node("select","input-field");
+      select.id="nutritionVolumeUnit";
+      select.setAttribute("aria-label",i18n.t("aria.volumeUnit"));
+      for(const unit of units.volumeUnits) select.append(new window.Option(unit.symbol,unit.key));
+      select.value=draftUnit;
+      const showDraft=()=>{ input.value=String(units.litersToDisplayVolume(draftLiters,draftUnit)); input.setAttribute("aria-invalid","false"); };
+      const parseDraft=()=>{const value=units.displayVolumeToLiters(input.value,draftUnit); return Number.isFinite(value)&&value>0?value:null;};
+      showDraft();
+      input.addEventListener("input",()=>{ const value=parseDraft(); input.setAttribute("aria-invalid",String(value===null)); if(value!==null) draftLiters=value; });
+      select.addEventListener("change",()=>{const value=parseDraft();if(value===null){select.value=draftUnit;input.focus();return;}draftLiters=value;draftUnit=select.value;showDraft();});
+      const commit=(liters)=>{
+        if(!Number.isFinite(liters)||liters<=0){input.setAttribute("aria-invalid","true");input.focus();return;}
+        if(sourceUnit.value!==draftUnit){sourceUnit.value=draftUnit;sourceUnit.dispatchEvent(new window.Event("change",{bubbles:true}));}
+        if(Math.abs(liters-units.liters)>Number.EPSILON*Math.max(1,liters,units.liters)*4){
+          source.value=String(units.litersToDisplayVolume(liters,draftUnit));
+          source.dispatchEvent(new window.Event("input",{bubbles:true}));
+          source.dispatchEvent(new window.Event("change",{bubbles:true}));
+        }
+        closePanel();
+      };
+      input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();commit(parseDraft());}});
+      row.append(input,select);
+      body.append(row);
+      const presets=node("div","nutrition-volume-presets");
       for(const liters of [100,500,1000,2000,5000]){
-        const button=node("button","btn btn--outline",String(liters)+" L");button.type="button";
-        button.addEventListener("click",()=>{const input=q("configLiters");input.value=units.formatVolumeValue(units.litersToDisplayVolume(liters));input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));closePanel();});
+        const button=node("button","btn btn--outline",String(liters)+" L");button.type="button";button.dataset.volumePreset=String(liters);
+        button.setAttribute("aria-pressed",String(liters===draftLiters));
+        button.addEventListener("click",()=>commit(liters));
         presets.append(button);
       }
-      const done=node("button","btn btn--solver-primary",ex(5));done.type="button";
-      done.addEventListener("click",()=>{const input=q("configLiters");if(units.displayVolumeToLiters(input.value)>0){input.dispatchEvent(new Event("change",{bubbles:true}));closePanel();}else input.focus();});
-      body.append(presets,done);
+      body.append(presets);
+      const done=addPanelButton(t("apply"),()=>commit(parseDraft()),true);
+      done.dataset.volumeApply="true";
     }
     else if (key === "method") {
       renderChoices(q("stockDeliveryMode"));
@@ -859,7 +892,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     }
     q("nutritionDetailTitle").tabIndex = -1;
-    const entry = element?"nutritionTargetDraft":{ ro: "nutritionRoDraft", volume: "configLiters", tankSettings: "nutritionFlowDraft", water: null }[key];
+    const entry = element?"nutritionTargetDraft":{ ro: "nutritionRoDraft", volume: "nutritionVolumeDraft", tankSettings: "nutritionFlowDraft", water: null }[key];
     (q(entry) || q("nutritionDetailTitle")).focus({ preventScroll: true });
   }
   panel.addEventListener("keydown", event => {
