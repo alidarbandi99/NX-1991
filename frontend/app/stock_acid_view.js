@@ -412,7 +412,14 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
   function renderAcidAdviceInputs(direct) {
     for (const id of direct ? ["direct"] : Object.keys(settings.tanks)) {
       const section = document.createElement("fieldset");
-      section.append(textElement("legend", id + " · " + t("stock.waterAcidAdvice")));
+      section.dataset.preparationAcidScope = id;
+      const scopeLabels = {
+        en: ["Direct solution water", "Tank"], fa: ["آب محلول مستقیم", "مخزن"],
+        de: ["Wasser für Direktlösung", "Tank"], es: ["Agua de solución directa", "Tanque"],
+        nl: ["Water voor directe oplossing", "Tank"], zh: ["直接配液用水", "储液罐"],
+      };
+      const [directLabel, tankLabel] = scopeLabels[locale] || scopeLabels.en;
+      section.append(textElement("legend", direct ? directLabel : tankLabel + " " + id));
       const chemical = document.createElement("select");
       populateAcidBank(chemical, bank, "preparation", locale, t);
       let syncCompact=()=>{};
