@@ -1725,3 +1725,16 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 .irrigation-acid-inline input { direction:ltr; text-align:center; }
 .irrigation-acid-inline [hidden] { display:none !important; }
 .irrigation-acid-inline .hint { font-size:.8rem; line-height:1.8; }
+
+/* Structured in-app nutrition guide: readable on mobile, semantic headings. */
+.nutrition-guide { display:grid; gap:1rem; line-height:1.85; min-width:0; overflow-wrap:anywhere; }
+.nutrition-guide p { margin:.35rem 0; font-size:.88rem; }
+.nutrition-guide-heading { color:#21734f; font-weight:750; font-size:1.08rem; margin:.25rem 0; }
+.nutrition-guide-subtitle { color:#246b91; font-weight:700; margin:.5rem 0 .15rem; }
+.nutrition-guide-lab,.nutrition-guide-step { padding:.8rem; border:1px solid #cbded3; border-radius:.7rem; min-width:0; }
+.nutrition-guide-parameters { font-weight:600; }
+.nutrition-guide-warning { border-inline-start:3px solid #b77a20; padding:.55rem .7rem; font-weight:650; }
+.nutrition-guide-step-title { display:flex; align-items:flex-start; gap:.45rem; color:#247269; font-weight:700; margin:0 0 .25rem; font-size:.92rem; }
+.nutrition-guide-number { color:#247269; border:1px solid currentColor; min-width:1.55rem; text-align:center; border-radius:.4rem; flex:none; }
+#nutritionOverview .nutrition-toolbar h2 { min-width:0; overflow-wrap:anywhere; }
+#nutritionOverview .nutrition-toolbar-actions { flex-shrink:0; }

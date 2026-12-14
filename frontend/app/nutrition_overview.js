@@ -1,4 +1,5 @@
 import { parseAssayInput } from "./formatting.js";
+import { nutritionGuideTitle, renderNutritionGuide } from "./nutrition_guide.js";
 import { addNutritionReportActions } from "./nutrition_report_actions.js";
 const words = {
   en: ["Nutrition Engine","Manual nutrition · Fertilizer recipes","Recipe workspace","Not calculated","Calculation available","Water & treatment","Water analysis","Enter or load sample","RO & mixing","Not configured","Crop & growth profile","Cultivation","Substrate","Crop","Growth stage","Formula & fertilizer","Formula bank","matching formulas","Fertilizer bank","fertilizers","Solution & preparation","Final solution volume","Acid & pH","Water temperature","Preparation method","Direct / A/B / multi","Nutrient targets","Edit","Calculate","Report","Checks","Recipe history","No current calculation. Calculate first.","Preparation checks","Analytical uncertainty","Advanced chemistry","Nutrient comparison","Preparation plan","Copy report","Close","Calculating…"],
@@ -108,7 +109,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   const wb = i => (waterBankWords[i18n.getLocale()] || waterBankWords.en)[i];
   const wf = i => (waterFormWords[i18n.getLocale()] || waterFormWords.en)[i];
   const preparationAcidTitle = { en:"Preparation water acid dose", fa:"اسید موردنیاز آب آماده‌سازی", de:"Säurebedarf des Ansatzwassers", es:"Dosis de ácido para agua de preparación", nl:"Zuurdosis voor bereidingswater", zh:"配制用水需酸量" };
-  const t = key => key === "checks" ? ev(0) : key === "prepAcid" ? (preparationAcidTitle[i18n.getLocale()] || preparationAcidTitle.en) : key === "waterBank" ? wf(4) : (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
+  const t = key => key === "guide" ? nutritionGuideTitle(i18n.getLocale()) : key === "checks" ? ev(0) : key === "prepAcid" ? (preparationAcidTitle[i18n.getLocale()] || preparationAcidTitle.en) : key === "waterBank" ? wf(4) : (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
     || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || (directWords[i18n.getLocale()] || directWords.en)[directNames.indexOf(key)] || (directTranslationKeys[key] ? i18n.t(directTranslationKeys[key]) : key);
   const ex = i => (extraWords[i18n.getLocale()] || extraWords.en)[i];
   let moved = [];
@@ -965,6 +966,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     } else if (["acid","prepAcid","temperature"].includes(key)) {
       for (const element of stocks.manualSetupNodes(key)) transfer(element);
       addPanelButton(t("apply"), closePanel, true);
+    } else if (key === "guide") {
+      renderNutritionGuide(body, i18n.getLocale(), t);
     } else if (key === "history") {
       const card = q("solverHistoryCard");
       const wasOpen = card.open;
@@ -1045,7 +1048,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     if (panel.hidden) return;
     const key = panel.dataset.navigationKey;
     q("nutritionDetailTitle").textContent = targetKey(key)?(targetKey(key)==="N_total"?"N":targetKey(key))+" (mg/L)":t(key);
-    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "output", "fertilizer", "overrides"].includes(key)) {
+    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "output", "fertilizer", "overrides", "guide"].includes(key)) {
       restore();
       renderDetail(key);
     }

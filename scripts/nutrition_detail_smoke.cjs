@@ -12,7 +12,7 @@ const routes = [
   ["acid",'[data-acid-chemical="irrigation"]'],["prepAcid",'[data-acid-edit="chemical"]'],["temperature",".stock-form-section"],
   ["method","[data-choice-value]"],["tankSettings","#stockFinalFlow:visible, #nutritionFlowDraft"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
-  ["report",".nutrition-report-content, .hint"],
+  ["report",".nutrition-report-content, .hint"],["guide",".nutrition-guide-lab"],
   ["waterBank",".nutrition-formula-list"],
   ["waterBreakdown",".table-wrap, .hint"],["output","button"],
   ["economics","#solverEconomics"],["overrides","#solverOverrides"],["advanced","#solverConfigModel"],["prepPlan","button"],
@@ -145,7 +145,7 @@ async function exerciseMainButtons(page) {
   const actions = await cards.evaluateAll(buttons => buttons.map(button => button.dataset.nutritionAction));
   const controls = new Map(routes);
   assert.deepEqual(actions, [
-    "history", "report", "water", "ro",
+    "guide", "history", "report", "water", "ro",
     "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "economics", "overrides",
     "volume", "acid", "prepAcid", "temperature", "method", "tankSettings", "output", "targets",
     "checks", "calculate",
@@ -154,6 +154,14 @@ async function exerciseMainButtons(page) {
     const panel = await openStep(page, action);
     await assertDirectPage(page, action);
     console.log("NUTRITION_DIRECT_CARD", action);
+    if(action==="guide") {
+      assert.equal(await panel.locator(".nutrition-guide-step").count(),9);
+      assert.match(await panel.locator(".nutrition-guide-lab").textContent(),/HCO₃.*CO₃/);
+      assert.match(await panel.locator(".nutrition-guide-lab").textContent(),/Mo/);
+      assert.match(await panel.locator(".nutrition-guide-lab").textContent(),/Trace/);
+      assert.equal(await panel.locator("input,select").count(),0);
+      await capture(page,"fa-nutrition-guide");
+    }
     await panel.locator("#nutritionDetailBody").locator(controls.get(action)).first().waitFor();
     const title=panel.locator("header.detail-dialog-heading");
     assert.equal(await title.evaluate(e=>e.ownerDocument.defaultView.getComputedStyle(e).position),"static",action);
