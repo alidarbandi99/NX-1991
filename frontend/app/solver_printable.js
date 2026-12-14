@@ -223,7 +223,7 @@ function labInputStatus(used, linked) {
 function buildPracticalFarmerReport({ result, t, units, fertilizerCatalogue, locale, liters }, verified) {
   const comparison = farmerNutrientComparison(result, t);
   const volume = units.formatVolumeValue(units.litersToDisplayVolume(liters)) + " " + units.getVolumeUnitDefinition().symbol;
-  return [t("solver.clipboardTitle"), ...(!verified ? [t("solver.reportStatus.applicationUnverified")] : []), t("stock.context", { volume }),
+  return [t("solver.clipboardTitle"), ...(!verified ? [t("solver.reportStatus.applicationUnverified"), ...(result?.delivery_checks?.can_apply === false ? [deliveryReviewText(result, t)] : [])] : []), t("stock.context", { volume }),
     ...farmerPreparationLines(result?.delivery_plan, t, verified),
     "", ...farmerDoseLines(result?.fertilizers || [], { t, units, fertilizerCatalogue, locale }),
     "", comparison.title, ...buildAlignedRows(comparison.headers, comparison.rows, [1, 2, 3, 4, 5, 6]), comparison.evidence,
