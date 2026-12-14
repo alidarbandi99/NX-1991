@@ -240,11 +240,20 @@ async function exerciseDrawers(page) {
   await openStep(page,"water");
   const calcium = panel.locator('[data-water-key="Ca"]');
   await calcium.fill("40.078");
-  await panel.locator('[data-water-unit="mol_l"]').click();
-  assert.equal(await page.locator("#waterUnitToggle").isChecked(),true);
-  assert.ok(Math.abs(Number(await calcium.inputValue())-1)<0.001);
-  await panel.locator('[data-water-unit="mg_l"]').click();
-  assert.ok(Math.abs(Number(await calcium.inputValue())-40.078)<0.000001);
+  const unitPicker = panel.locator("#nutritionWaterInputUnit");
+  assert.deepEqual(await unitPicker.locator("option").evaluateAll(rows => rows.map(row => row.textContent)), ["mg/L","g/L","mmol/L","mol/L","meq/L"]);
+  for (const [unit, expected] of [["mol_l",1],["mole_l",0.001],["meq_l",2],["g_l",0.040078],["mg_l",40.078]]) {
+    await unitPicker.selectOption(unit);
+    assert.ok(Math.abs(Number(await calcium.inputValue())-expected)<Math.max(1e-9,expected*0.0005),unit);
+  }
+  await unitPicker.selectOption("meq_l");
+  const phosphorus = panel.locator('[data-water-key="P"]');
+  assert.equal(await phosphorus.locator("xpath=ancestor::tr").locator("td").last().textContent(),"mg/L");
+  assert.equal(await panel.locator('[data-water-key="KH"]').locator("xpath=ancestor::tr").locator("td").last().textContent(),"°dKH");
+  await calcium.fill("4");
+  await unitPicker.selectOption("mg_l");
+  assert.ok(Math.abs(Number(await calcium.inputValue())-80.156)<0.05);
+  await calcium.fill("40.078");
   await panel.locator("#waterProfileName").fill("آب گلخانه ۱");
   await page.waitForFunction(() => {
     const snapshot = JSON.parse(globalThis.localStorage.getItem("last_solution_calculated.draft.v1") || globalThis.localStorage.getItem("last_solution_calculated") || "{}");
@@ -724,6 +733,8 @@ async function exerciseRecipe(page){
   await volume.fill("1000");
   await volumeUnit.selectOption("cubic_meter");
   assert.equal(Number(await volume.inputValue()),1);
+  await volumeUnit.selectOption("milliliter");
+  assert.equal(Number(await volume.inputValue()),1000000);
   await volumeUnit.selectOption("liter");
   assert.equal(Number(await volume.inputValue()),1000);
   await volume.press("Enter");
