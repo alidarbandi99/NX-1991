@@ -212,7 +212,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const fertilizerSummary=count+" / "+solver.fertilizerCount+" "+t("fertilizers");
     tile(formula,"fertilizer","gold","home-flask",selectedFertilizers.length ? selectedFertilizers.slice(0,2).join("، ")+(count>2?" +"+(count-2):"")+" · "+fertilizerSummary : fertilizerSummary);
     tile(formula, "economics", "gold", "home-flask", "—");
-    tile(formula, "overrides", "purple", "cl-sliders", "—");
+    tile(formula, "overrides", "purple", "cl-sliders", q("solverOverrideSummary").textContent || "—");
     renderSolution();
     const output = section("output").grid;
     tile(output, "output", "aqua", "home-expand", currentRoute());
@@ -571,6 +571,36 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     },
     overrides() {
+      const labels = {
+        en: "Choose fertilizer for a fixed dose",
+        fa: "انتخاب کود برای دوز ثابت",
+        de: "Dünger für feste Dosis wählen",
+        es: "Elegir fertilizante para dosis fija",
+        nl: "Kies meststof voor vaste dosis",
+        zh: "选择固定剂量肥料",
+      };
+      const caption = labels[i18n.getLocale()] || labels.en;
+      const group = node("div", "nutrition-fixed-bank");
+      const label = node("label", "", caption);
+      const picker = node("select", "input-field");
+      picker.id = "nutritionFixedFertilizer";
+      label.htmlFor = picker.id;
+      picker.append(new window.Option(i18n.t("common.selectEmpty"), ""));
+      for (const item of solver.fixedDoseCatalogue) {
+        picker.append(new window.Option(item.label, item.name));
+      }
+      picker.addEventListener("change", () => {
+        const name = picker.value;
+        if (!name || !solver.addFixedDoseFertilizer(name)) return;
+        picker.value = "";
+        const input = [...q("solverFixedTable").querySelectorAll("[data-fixed-for]")].find(field => field.dataset.fixedFor === name);
+        if (input) {
+          input.scrollIntoView({ block: "nearest" });
+          input.focus({ preventScroll: true });
+        }
+      });
+      group.append(label, picker);
+      body.append(group);
       transfer(q("solverOverrides"));
       addPanelButton(t("apply"), closePanel, true);
     },
@@ -878,7 +908,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     window.requestAnimationFrame(()=>{ scheduled = false; checkReport(); refresh(); });
   }
   const observer = new window.MutationObserver(queueRefresh);
-  for (const id of ["profileSelect","solverTargetsTable","solverAllowedCount","solverTargetsResultsTable","profileName","cropProfileFilters","waterProfileSelect"]) {
+  for (const id of ["profileSelect","solverTargetsTable","solverAllowedCount","solverOverrideSummary","solverTargetsResultsTable","profileName","cropProfileFilters","waterProfileSelect"]) {
     observer.observe(q(id),{ childList:true,subtree:true,characterData:true });
   }
   for (const { context } of laboratoryLinks) observer.observe(q(context), { attributes: true, attributeFilter: ["hidden"] });
@@ -888,7 +918,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     if (panel.hidden) return;
     const key = panel.dataset.navigationKey;
     q("nutritionDetailTitle").textContent = targetKey(key)?(targetKey(key)==="N_total"?"N":targetKey(key))+" (mg/L)":t(key);
-    if ([...cropKeys, "formula", "water", "roAnalysis", "waterBank", "waterSettings", "method", "output", "mode"].includes(key)) {
+    if ([...cropKeys, "formula", "water", "roAnalysis", "waterBank", "waterSettings", "method", "output", "mode", "overrides"].includes(key)) {
       restore();
       renderDetail(key);
     }
