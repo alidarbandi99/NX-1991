@@ -5,5 +5,17 @@ export function farmerAutomaticStockSettings(settings, adjusters = []) {
   for (const name of adjusters) {
     if (!Object.prototype.hasOwnProperty.call(assignments, name)) assignments[name] = "separate";
   }
-  return { ...settings, assignments };
+  const result = { ...settings, assignments };
+  if (settings.irrigation_acid) {
+    const advice = { ...settings.irrigation_acid };
+    const temperature = settings.carrier_temperature?.temperature_c;
+    delete advice.water_temperature_c;
+    delete advice.water_temperature_source;
+    if (Number.isFinite(temperature)) {
+      advice.water_temperature_c = temperature;
+      advice.water_temperature_source = "measured";
+    }
+    result.irrigation_acid = advice;
+  }
+  return result;
 }

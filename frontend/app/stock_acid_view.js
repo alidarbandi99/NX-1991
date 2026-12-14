@@ -369,7 +369,7 @@ const irrigationFormWords = {
 };
 const acidDrafts = new WeakMap();
 
-export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en" }) {
+export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en", sharedWaterTemperature = false }) {
   const drafts=acidDrafts.get(settings)||{preparation:{}};
   acidDrafts.set(settings,drafts);
   function renderIrrigationAcidInput() {
@@ -427,6 +427,11 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
     syncBasis();
     const select = document.createElement("select");
     const saved = { ...settings.irrigation_acid, ...drafts.irrigation };
+    if (sharedWaterTemperature) {
+      const temperature = settings.carrier_temperature?.temperature_c;
+      saved.water_temperature_c = Number.isFinite(temperature) ? temperature : "";
+      saved.water_temperature_source = "measured";
+    }
     populateAcidBank(select, bank, "irrigation", locale, t);
     select.value = saved.chemical || "";
     select.setAttribute("aria-label", t("stock.irrigationAcid"));
@@ -553,6 +558,12 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       group.className = "acid-inline-pair";
       pair[0].before(group);
       group.append(...pair);
+    }
+    if (sharedWaterTemperature) {
+      const labels={fa:"دمای آب از کارت «دمای آب» خوانده می‌شود؛ نیازی به ورود دوباره نیست.",en:"Water temperature is read from the Water temperature card; no repeat entry is needed.",de:"Wassertemperatur wird aus der Temperaturkarte übernommen.",es:"La temperatura se toma de la tarjeta de temperatura del agua.",nl:"Watertemperatuur komt uit de watertemperatuurkaart.",zh:"水温读取自水温卡片，无需重复录入。"};
+      const pair=sourceLabel.parentElement;
+      pair.hidden=true;
+      pair.after(textElement("p",labels[locale]||labels.en,"hint"));
     }
     temperatureControls.prepend(section);
   }

@@ -40,44 +40,26 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
 
 async function exerciseLiquidTemperature(page,{openStep,closeStep}) {
   const panel=await openStep(page,"temperature");
+  const more=panel.locator(".nutrition-temperature-more");
+  const actual=panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]');
+  assert.equal(await actual.isVisible(),true);
+  assert.equal(await more.getAttribute("open"),null);
+  assert.equal(await panel.locator("[data-acid-edit]").count(),0);
+  await actual.fill("21");
+  await more.locator("summary").click();
   const policy=panel.locator("[data-stock-temperature-policy]");
   const original=await policy.inputValue();
-  const popup=panel.locator("dialog.acid-edit-dialog");
-  async function choose(value) {
-    await panel.locator('[data-acid-edit="temperature_policy"]').click();
-    await popup.waitFor({state:"visible"});
-    assert.equal(await popup.locator("[data-acid-choice]").count(),2);
-    await popup.locator('[data-acid-choice="'+value+'"]').click();
-    await popup.waitFor({state:"hidden"});
-    assert.equal(await policy.inputValue(),value);
-  }
-  async function edit(scope,key,value,confirm=true) {
-    const source=panel.locator('[data-liquid-scope="'+scope+'"][data-liquid-field="'+key+'"]');
-    await source.locator("xpath=ancestor::div[contains(@class,'acid-field-card')]").locator("[data-acid-edit]").click();
-    await popup.waitFor({state:"visible"});
-    const bounds=await popup.boundingBox();
-    assert.ok(bounds.width<=321&&bounds.height<=220,"Content-sized temperature dialog");
-    assert.equal(await popup.locator("[data-acid-choice]").count(),0);
-    assert.equal(await popup.locator("[data-acid-confirm]").isVisible(),true);
-    assert.equal(await popup.locator("[data-acid-cancel]").isVisible(),true);
-    assert.equal(await popup.evaluate(el=>globalThis.getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
-    await popup.locator("[data-acid-manual]").fill(value);
-    await popup.locator(confirm?"[data-acid-confirm]":"[data-acid-cancel]").click();
-    await popup.waitFor({state:"hidden"});
-    return source;
-  }
-  await choose("research_range");
-  assert.equal(await panel.locator('[data-acid-edit="temperature_min_c"]:visible').count(),2);
-  await edit("carrier_temperature","temperature_min_c","15");
-  await edit("carrier_temperature","temperature_c","21");
-  await edit("carrier_temperature","temperature_max_c","30");
-  await edit("carrier_temperature","temperature_c","22",false);
-  assert.equal(await panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]').inputValue(),"21");
-  await choose("fixed_25");
-  assert.equal(await panel.locator('[data-acid-edit="temperature_min_c"]:visible').count(),0);
-  await edit("final_temperature","temperature_c","24");
+  await policy.selectOption("research_range");
+  if(await more.getAttribute("open")===null) await more.locator("summary").click();
+  await panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_min_c"]').fill("15");
+  await panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_max_c"]').fill("30");
+  await policy.selectOption("fixed_25");
+  if(await more.getAttribute("open")===null) await more.locator("summary").click();
+  await panel.locator('[data-liquid-scope="final_temperature"][data-liquid-field="temperature_c"]').fill("24");
   await closeStep(page);
   await openStep(page,"temperature");
+  assert.equal(await actual.inputValue(),"21");
+  await more.locator("summary").click();
   assert.equal(await panel.locator('[data-liquid-scope="final_temperature"][data-liquid-field="temperature_c"]').inputValue(),"24");
   await closeStep(page);
   const response=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST");
@@ -94,15 +76,20 @@ async function exerciseLiquidTemperature(page,{openStep,closeStep}) {
   await panel.locator(".nutrition-report-content").waitFor();
   await closeStep(page);
   await openStep(page,"temperature");
-  await choose("research_range");
-  for(const key of ["temperature_min_c","temperature_c","temperature_max_c"])await edit("carrier_temperature",key,"");
-  await edit("final_temperature","temperature_c","");
-  await choose(original);
+  await more.locator("summary").click();
+  await policy.selectOption("research_range");
+  if(await more.getAttribute("open")===null) await more.locator("summary").click();
+  for(const key of ["temperature_min_c","temperature_c","temperature_max_c"])await panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="'+key+'"]').fill("");
+  await panel.locator('[data-liquid-scope="final_temperature"][data-liquid-field="temperature_c"]').fill("");
+  await policy.selectOption(original);
   await closeStep(page);
-  console.log("NUTRITION TEMPERATURE COMPACT EDITOR AND REFERENCE PAYLOAD PASS");
+  console.log("NUTRITION TEMPERATURE SHARED INLINE EDITOR AND REFERENCE PAYLOAD PASS");
 }
 async function exerciseAcidPopups(page,{openStep,closeStep}) {
-  const panel=await openStep(page,"acid");
+  let panel=await openStep(page,"temperature");
+  await panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]').fill("25");
+  await closeStep(page);
+  panel=await openStep(page,"acid");
   assert.match(await panel.locator("h2").textContent(),/تنظیم pH آب آبیاری/);
   const popup=panel.locator("dialog.acid-edit-dialog");
   async function edit(key,value,bank=false,confirm=true,scope=panel) {
@@ -144,11 +131,8 @@ async function exerciseAcidPopups(page,{openStep,closeStep}) {
   await assay.fill("38");
   await panel.locator('[data-acid-field="density_g_ml"]').fill("1.2335");
   const temperature = panel.locator('[data-acid-field="water_temperature_c"]');
-  const source = panel.locator('[data-acid-editor-key="water_temperature_source"]');
-  await temperature.fill("");
-  assert.equal(await source.isDisabled(),true);
-  await temperature.fill("25");
-  assert.equal(await source.isEnabled(),true);
+  assert.equal(await temperature.isVisible(),false);
+  assert.equal(await temperature.inputValue(),"25");
   await basis.selectOption("meq");
   await panel.locator("[data-acid-alkalinity-meq]").fill("2.4");
   assert.ok(Math.abs(Number(await alk.inputValue())-120.096)<1e-8);
@@ -168,6 +152,8 @@ async function exerciseAcidPopups(page,{openStep,closeStep}) {
   assert.equal(settings.irrigation_acid.target_ph,5.8);
   assert.equal(settings.irrigation_acid.concentration_wt_percent,38);
   assert.equal(settings.irrigation_acid.density_g_ml,1.2335);
+  assert.equal(settings.irrigation_acid.water_temperature_c,25);
+  assert.equal(settings.irrigation_acid.water_temperature_source,"measured");
   assert.equal(settings.carrier_temperature.chemistry_evidence.measured_ph,7.9);
   assert.equal(settings.carrier_temperature.chemistry_evidence.alkalinity_mg_l_as_caco3,120);
   await panel.locator(".nutrition-report-content").waitFor();

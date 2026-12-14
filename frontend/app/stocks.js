@@ -369,6 +369,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   let hasSettings = false;
   let freshStockSetup = true;
   let manualPreparation = null;
+  let farmerLiquidView = null;
   let opened = false;
   let active = false;
   let batchRefreshPending = false;
@@ -456,7 +457,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     flowLabel.hidden = false;
     const variableTemperature = settings.temperature_policy === "research_range";
     const liquidTemperatureFields = variableTemperature ? temperatureFields : temperatureFields.filter(([key]) => key === "temperature_c");
-    renderLiquidControls({ variableTemperature, liquidTemperatureFields, i18n, t, textElement, settings, changed, renderSettings, chemistryToggle, chemistryEnabled, chemistryToggleLabel, temperatureControls, temperatureEvidenceControls, allocationControl });
+    renderLiquidControls({ variableTemperature, liquidTemperatureFields, farmerInline: farmerLiquidView === "temperature", i18n, t, textElement, settings, changed, renderSettings, chemistryToggle, chemistryEnabled, chemistryToggleLabel, temperatureControls, temperatureEvidenceControls, allocationControl });
     suggestButton.disabled = direct;
     volumeInput.value = stockVolumeValue(first.liters, units);
     factorInput.value = first.factor;
@@ -474,7 +475,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     tankControls.hidden = direct || (!manualPreparation && !variableTemperature && !independentInput.checked && !settings.mode);
     acidControls.replaceChildren();
     preparationAcidControls.replaceChildren();
-    renderStockAcidControls({ direct, settings, container: acidControls, preparationContainer: preparationAcidControls, changed, t, textElement, bank: acidBank, locale: i18n.getLocale() });
+    renderStockAcidControls({ direct, settings, container: acidControls, preparationContainer: preparationAcidControls, changed, t, textElement, bank: acidBank, locale: i18n.getLocale(), sharedWaterTemperature: farmerLiquidView === "acid" });
     renderExplicitChemistryPoints({ parent: temperatureEvidenceControls, settings, t, changed, rerender: renderSettings });
     renderTankSettingsFields({ settings, tankControls, liquidTemperatureFields, manualPreparation, i18n, textElement, independentInput, t, units, stockVolumeValue, changed, plan, injectionInput, renderSettings, allocationControl });
     renderManualAssignments({ manualPreparation, settings, i18n, textElement });
@@ -955,6 +956,14 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       renderSettings();
       return () => {
         manualPreparation = null;
+        renderSettings();
+      };
+    },
+    mountFarmerLiquidView(action) {
+      farmerLiquidView = action;
+      renderSettings();
+      return () => {
+        farmerLiquidView = null;
         renderSettings();
       };
     },

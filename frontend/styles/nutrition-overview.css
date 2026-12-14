@@ -1928,3 +1928,27 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 }
 
 .nutrition-stock-setup .stock-input { min-width:0; }
+
+.nutrition-temperature-primary {
+  display: grid;
+  gap: .4rem;
+  font-weight: 650;
+}
+
+.nutrition-temperature-primary input {
+  width: 100%;
+  min-height: 44px;
+  text-align: center;
+}
+
+.nutrition-temperature-more {
+  margin-top: .8rem;
+  padding: .6rem;
+  border: 1px solid #cbded3;
+  border-radius: .65rem;
+}
+
+.nutrition-temperature-more summary {
+  font-weight: 650;
+  cursor: pointer;
+}

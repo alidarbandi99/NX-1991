@@ -9,3 +9,10 @@ test("farmer mode removes stale pins but preserves prepared stock and pH roles",
   assert.equal(JSON.stringify(settings),before);
   assert.equal(farmerAutomaticStockSettings(null),null);
 });
+
+test("farmer acid advice uses shared measured temperature, not stale legacy values",()=>{
+  const original={carrier_temperature:{temperature_c:21},irrigation_acid:{chemical:"HNO3",water_temperature_c:25,water_temperature_source:"approximate"}};
+  assert.deepEqual(farmerAutomaticStockSettings(original).irrigation_acid,{chemical:"HNO3",water_temperature_c:21,water_temperature_source:"measured"});
+  assert.deepEqual(farmerAutomaticStockSettings({...original,carrier_temperature:{temperature_c:null}}).irrigation_acid,{chemical:"HNO3"});
+  assert.equal(original.irrigation_acid.water_temperature_c,25);
+});
