@@ -12,6 +12,12 @@ import { formatNumber, parseAssayInput, sidebarRatioRows } from "./formatting.js
 import { createLatestRequestGate } from "../request_gate.js";
 import { storageGet, storageSet } from "./storage.js";
 
+const exampleLabels = {
+  en:"Well water example — TEST ONLY", fa:"نمونه آزمایشی آب چاه – صرفاً جهت تست",
+  de:"Brunnenwasser-Beispiel – nur zum Test", es:"Ejemplo de agua de pozo – solo para pruebas",
+  nl:"Voorbeeld bronwater – uitsluitend voor test", zh:"井水示例（仅供测试）",
+};
+
 export function createWaterController({ api, i18n, notifications, onChange }) {
   const waterTableBody = qs("#waterValuesTable tbody");
   const roWaterTableBody = qs("#roWaterValuesTable tbody");
@@ -699,7 +705,7 @@ function applyWaterProfile(profile) {
     }
   });
 
-  waterProfileNameInput.value = profile.name || "";
+  waterProfileNameInput.value = profile.name === "default" ? "" : (profile.name || "");
   setOsmosisPercent(profile.osmosis_percent);
   renderWaterTable();
   scheduleRecalculate();
@@ -718,6 +724,10 @@ function renderWaterProfileOptions() {
     option.value = profile.filename;
     option.textContent = profile.name || profile.filename;
     option.dataset.userWater = String(profile.deletable === true);
+    if (profile.filename === "agrinest_test_well.yml" && !profile.deletable) {
+      option.dataset.waterExample = "true";
+      option.textContent = exampleLabels[i18n.getLocale()] || exampleLabels.en;
+    }
     if (profile.filename === "default.yml" && !profile.deletable) option.textContent = t("common.resetDefault");
     waterProfileSelect.appendChild(option);
   });
@@ -869,7 +879,7 @@ function renderWaterProfileOptions() {
       return;
     }
     try {
-      await api.saveWaterProfileData({
+      const saved = await api.saveWaterProfileData({
         name,
         source: "Horticalc UI",
         mg_per_l: getPayload(),
@@ -877,6 +887,12 @@ function renderWaterProfileOptions() {
         osmosis_percent: requireOsmosisPercent(),
       }, t("errors.saveFailed"));
       setProfiles(await api.fetchWaterProfiles(t("errors.loadWaterProfiles")));
+      if (saved?.filename && [...waterProfileSelect.options].some(option => option.value === saved.filename)) {
+        waterProfileSelect.value = saved.filename;
+        waterProfileSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        await api.persistPreferences({ last_water_profile: saved.filename })
+          .catch(error => notifications.reportError(error, t("errors.saveFailed")));
+      }
     } catch (error) {
       notifications.reportError(error, t("errors.saveFailed"));
     }

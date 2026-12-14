@@ -327,9 +327,11 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     search.placeholder = i18n.t("editor.searchPlaceholder");
     search.setAttribute("aria-label", search.placeholder);
     const list = node("div", "nutrition-formula-list");
+    const example = node("div", "nutrition-example");
     const render = () => {
       const term = search.value.trim().toLocaleLowerCase();
       list.replaceChildren();
+      example.replaceChildren();
       const saved = [...source.options].filter(option => option.dataset.userWater === "true");
       for (const option of saved) {
         if (!option.textContent.toLocaleLowerCase().includes(term)) continue;
@@ -348,12 +350,26 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       if (!saved.length) list.append(node("p","hint",wb(2)));
       else if (!list.childElementCount) list.append(node("p","hint",i18n.t("home.noSearchResults")));
       search.disabled = !saved.length;
+      const demo = [...source.options].find(option => option.dataset.waterExample === "true");
+      if (demo) {
+        const button = node("button","btn btn--outline",demo.textContent);
+        button.type = "button";
+        button.dataset.waterExample = demo.value;
+        button.setAttribute("aria-pressed",String(demo.selected));
+        button.addEventListener("click", async () => {
+          source.value = demo.value;
+          source.dispatchEvent(new window.Event("change",{bubbles:true}));
+          const revision = reportRevision;
+          if (await water.loadSelectedProfile() && revision === reportRevision) closePanel();
+        });
+        example.append(button);
+      }
     };
     search.addEventListener("input", render);
     const watch = new window.MutationObserver(render);
     watch.observe(source, { childList: true, subtree: true });
     cleanup.push(() => watch.disconnect());
-    body.append(search, list);
+    body.append(search, list, example);
     render();
   }
 
@@ -399,6 +415,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     roAnalysis() {
       transfer(q("useMeasuredRo").closest("label"));
       transfer(q("roAnalysisPanel"));
+      addPanelButton(wb(3), () => open("waterSettings"));
       addPanelButton(t("apply"), closePanel, true);
     },
     waterBreakdown() {
@@ -478,9 +495,11 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       renderChoices(q("cropFilter-" + key), { searchable: key === "crop" });
     } else if (key === "water") {
       transfer(q("waterValuesTable"));
+      addPanelButton(wb(3), () => open("waterSettings"));
       addPanelButton(t("apply"), closePanel, true);
     } else if (key === "ro") {
       transfer(q("osmosisPercent").parentElement);
+      addPanelButton(wb(3), () => open("waterSettings"));
       addPanelButton(t("apply"), closePanel, true);
     } else if (key === "formula") {
       const select = q("profileSelect");
@@ -675,7 +694,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     window.requestAnimationFrame(()=>{ scheduled = false; checkReport(); refresh(); });
   }
   const observer = new window.MutationObserver(queueRefresh);
-  for (const id of ["profileSelect","solverTargetsTable","solverAllowedCount","solverTargetsResultsTable","profileName","cropProfileFilters"]) {
+  for (const id of ["profileSelect","solverTargetsTable","solverAllowedCount","solverTargetsResultsTable","profileName","cropProfileFilters","waterProfileSelect"]) {
     observer.observe(q(id),{ childList:true,subtree:true,characterData:true });
   }
   for (const { context } of laboratoryLinks) observer.observe(q(context), { attributes: true, attributeFilter: ["hidden"] });

@@ -121,22 +121,64 @@ async function exercisePersonalWaterBank(page) {
   assert.doesNotMatch(await panel.textContent(),/Rheingauwasser|default/);
   const title=await panel.locator("header").boundingBox(),body=await panel.locator("#nutritionDetailBody").boundingBox();
   assert.ok(title.y+title.height<=body.y+1,"Detail title must not overlap body");
+  const demo=panel.locator('[data-water-example="agrinest_test_well.yml"]');
+  assert.equal(await demo.count(),1);
+  assert.match(await demo.textContent(),/صرفاً جهت تست/);
+  await demo.click();
+  await panel.waitFor({state:"hidden"});
+  await openStep(page,"water");
+  const measured={"Ca":56,"Mg":16.8,"Na":104,"Cl":128,"CO3":0,"HCO3":220,"SO4":72,"NO3":12.4,"P":0.011,"K":3.8,"Fe":0.09,"Zn":0.073,"Mn":0.019,"Cu":0.003,"B":0.32};
+  for(const [key,value] of Object.entries(measured)){
+    const input=panel.locator(`[data-water-key="${key}"]`);
+    assert.equal(Number(await input.inputValue()),value,key);
+    assert.notEqual(await input.inputValue(),"",key);
+  }
+  for(const key of ["NH4","Mo","SiO2"])assert.equal(await panel.locator(`[data-water-key="${key}"]`).inputValue(),"",key);
+  await openStep(page,"ro");
+  // RO settings and concentrations below are explicit test-only edits, not
+  // measured values from the original well-water report.
+  await panel.locator("#osmosisPercent").fill("30");
+  await openStep(page,"roAnalysis");
+  await panel.locator("#useMeasuredRo").check();
+  await panel.locator('[data-ro-water-key="Ca"]').fill("2");
+  await panel.locator('[data-ro-water-key="Na"]').fill("4");
   await panel.getByRole("button",{name:"ذخیره نمونه آب فعلی",exact:true}).click();
-  await panel.locator("#waterProfileName").fill("آب چاه آزمون");
+  await panel.locator("#waterProfileName").fill("نمونه تست ذخیره و اختلاط");
   const saved=page.waitForResponse(r=>r.url().endsWith("/water-profiles")&&r.request().method()==="POST");
   await panel.locator("#saveWaterProfile").click();
-  assert.equal((await saved).status(),200);
-  await page.waitForFunction(()=>[...document.querySelector("#waterProfileSelect").options].some(o=>o.textContent==="آب چاه آزمون"&&o.dataset.userWater==="true"));
+  const response=await saved;
+  assert.equal(response.status(),200);
+  const payload=response.request().postDataJSON();
+  assert.deepEqual(payload.mg_per_l,measured);
+  assert.equal(payload.osmosis_percent,30);
+  assert.deepEqual(payload.ro_mg_per_l,{Ca:2,Na:4});
+  await page.waitForFunction(()=>[...document.querySelector("#waterProfileSelect").options].some(o=>o.textContent==="نمونه تست ذخیره و اختلاط"&&o.dataset.userWater==="true"));
+  const file=(await response.json()).filename;
+  await page.waitForFunction(filename=>document.querySelector("#waterProfileSelect").value===filename,file);
+  // Reset the current draft, then recover the saved analysis using the real bank.
+  await panel.locator("#resetWaterProfile").click();
+  await page.waitForFunction(()=>document.querySelector("#waterProfileSelect").value==="default.yml");
   await closeStep(page);
   await openStep(page,"waterBank");
   assert.equal(await panel.locator("[data-water-profile]").count(),1);
-  await panel.getByRole("button",{name:"آب چاه آزمون",exact:true}).click();
+  assert.equal(await panel.locator("[data-water-example]").count(),1);
+  await panel.getByRole("button",{name:"نمونه تست ذخیره و اختلاط",exact:true}).click();
   await panel.waitFor({state:"hidden"});
   await openStep(page,"water");
-  assert.equal(await panel.locator("#waterValuesTable").isVisible(),true);
+  for(const [key,value] of Object.entries(measured))assert.equal(Number(await panel.locator(`[data-water-key="${key}"]`).inputValue()),value,key);
+  await openStep(page,"ro");
+  assert.equal(Number(await panel.locator("#osmosisPercent").inputValue()),30);
+  await openStep(page,"roAnalysis");
+  assert.equal(await panel.locator("#useMeasuredRo").isChecked(),true);
+  assert.equal(Number(await panel.locator('[data-ro-water-key="Ca"]').inputValue()),2);
+  assert.equal(Number(await panel.locator('[data-ro-water-key="Na"]').inputValue()),4);
+  await openStep(page,"waterSettings");
+  await panel.locator("#resetWaterProfile").click();
+  await page.waitForFunction(()=>document.querySelector("#waterProfileSelect").value==="default.yml");
   await closeStep(page);
-  console.log("NUTRITION PERSONAL WATER BANK PASS");
+  console.log("NUTRITION PERSONAL WATER BANK REAL SAMPLE AND RO ROUNDTRIP PASS");
 }
+
 async function exerciseDrawers(page) {
   const panel = page.locator("#nutritionDetailPanel");
   const shellPosition = () => page.evaluate(() => ["#mobileSharedHeader", "#mobileAppNavigation"].map(id =>
