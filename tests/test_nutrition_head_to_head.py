@@ -54,7 +54,11 @@ CONVERSION = {
 
 
 def known_water(raw):
-    result = {key: value for key, value in raw.items() if key in {"P", "K", "Ca", "Mg", "Fe", "Mn", "Zn", "Cu", "B", "Cl", "Na"}}
+    result = {
+        key: value
+        for key, value in raw.items()
+        if key in {"P", "K", "Ca", "Mg", "Fe", "Mn", "Zn", "Cu", "B", "Cl", "Na"}
+    }
     result["N_NO3"] = raw["NO3"] * 14.0067 / 62.0049
     result["S"] = raw["SO4"] * 32.065 / 96.0626
     result["N_total"] = result["N_NO3"]
@@ -96,10 +100,7 @@ def independent_lp(names, assays, water, targets, *, no_added_urea):
     bounds = []
     for name in names:
         # Independent strategy: do not add known water-excess elements.
-        excluded = any(
-            water.get(key, 0.0) > value and assays[name].get(key, 0.0) > 0
-            for key, value in targets.items()
-        )
+        excluded = any(water.get(key, 0.0) > value and assays[name].get(key, 0.0) > 0 for key, value in targets.items())
         excluded |= no_added_urea and assays[name].get("N_UREA", 0.0) > 0
         bounds.append((0.0, 0.0 if excluded else None))
     n, q = len(names), len(keys)
