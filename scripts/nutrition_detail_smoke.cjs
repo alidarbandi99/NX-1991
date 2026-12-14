@@ -119,8 +119,8 @@ async function exerciseMainButtons(page) {
   const controls = new Map(routes);
   assert.deepEqual(actions, [
     "guide", "history", "report", "water", "ro",
-    "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "economics", "overrides",
-    "volume", "acid", "prepAcid", "temperature", "method", "output", "targets",
+    "cultivation", "substrates", "crop", "stage", "method", "formula", "fertilizer", "economics", "overrides",
+    "volume", "acid", "prepAcid", "temperature", "output", "targets",
     "checks", "calculate",
   ]);
   for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {
