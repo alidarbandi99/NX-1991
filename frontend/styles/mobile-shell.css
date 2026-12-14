@@ -317,4 +317,8 @@ html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [d
 }
 
 /* Dark workspaces share the same painted action surface, not the legacy light inset. */
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])) #mobileSharedHeader .dash-icon-button::before { background:transparent; border:0; box-shadow:none; }
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])) #mobileSharedHeader .dash-icon-button::before {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
