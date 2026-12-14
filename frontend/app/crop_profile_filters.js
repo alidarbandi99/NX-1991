@@ -43,7 +43,12 @@ const additionalCropLabels = {
   cyclamen: ["Cyclamen","سیکلامن","Alpenveilchen","Ciclamen","Cyclaam","仙客来"],
 };
 const cropLocales = ["en", "fa", "de", "es", "nl", "zh"];
+// A selectable growing medium is not proof of a compatible nutrient formula.
+const additionalSubstrateLabels = {
+  coirPerlite: ["Perlite and cocopeat", "پرلیت و کوکوپیت", "Perlit und Kokossubstrat", "Perlita y fibra de coco", "Perliet en kokosvezel", "珍珠岩与椰糠"],
+};
 export function cultivationOrStageLabel(value, key, t, locale) {
+  if (key === "substrates" && additionalSubstrateLabels[value]) return additionalSubstrateLabels[value][Math.max(0, cropLocales.indexOf(locale))];
   if (key === "crop" && additionalCropLabels[value]) return additionalCropLabels[value][Math.max(0, cropLocales.indexOf(locale))];
   return (key === "cultivation" || key === "stage" ? choiceLabels[locale]?.[value] : null) || t("cropFilter.value." + value);
 }
@@ -68,6 +73,13 @@ export function cropFilterValues(profiles, filters, key) {
     return meta ? [meta[key]].flat() : [];
   }))].sort();
   return key === "substrates" && prefix.cultivation === "water" ? values.filter(value => waterSubstrates.has(value)) : values;
+}
+export function availableSubstrateChoices(profiles, filters = {}) {
+  const documented = cropFilterValues(profiles, filters, "substrates");
+  if (!filters.cultivation || filters.cultivation === "hydro") {
+    return [...new Set([...documented, ...Object.keys(additionalSubstrateLabels)])];
+  }
+  return documented;
 }
 export function availableStageChoices(profiles) { return cropFilterValues(profiles, {}, 'stage'); }
 export function createCropProfileFilters({ select, t, onChange, getLocale = () => "en" }) {
@@ -118,7 +130,7 @@ export function createCropProfileFilters({ select, t, onChange, getLocale = () =
       const values = key === "cultivation" ? [...new Set([...cultivationChoices, ...matched])]
         : key === "stage" ? [...new Set([...growthChoices, ...matched])]
           : key === "crop" ? [...new Set([...matched, ...cropFilterValues(profiles, {}, "crop"), ...Object.keys(additionalCropLabels)])]
-          : key === "substrates" && filters.cultivation ? matched
+          : key === "substrates" ? availableSubstrateChoices(profiles, filters)
             : matched.length ? matched : cropFilterValues(profiles, {}, key);
       // A valid user selection with no documented formula must stay selected.
       // Only drop retired/invalid stored choices, never silently broaden a filter.

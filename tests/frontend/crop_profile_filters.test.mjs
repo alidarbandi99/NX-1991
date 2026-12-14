@@ -57,3 +57,22 @@ test("unsupported cultivation and growth choices never fabricate matching formul
     for (const value of cultivationChoices) assert.ok(!cultivationOrStageLabel(value, "cultivation", key => key, locale).startsWith("cropFilter."));
   }
 });
+
+test("perlite and cocopeat is selectable as a distinct hydroponic medium without invented formulas", async () => {
+  const { availableSubstrateChoices, cultivationOrStageLabel } = await import("../../frontend/app/crop_profile_filters.js");
+  const choices = availableSubstrateChoices(profiles, { cultivation: "hydro" });
+  for (const value of ["coir", "perlite", "organic", "inert", "coirPerlite"]) assert.ok(choices.includes(value), value);
+  assert.equal(choices.filter(value => value === "coirPerlite").length, 1);
+  assert.ok(availableSubstrateChoices([], { cultivation: "hydro" }).includes("coirPerlite"));
+  assert.ok(availableSubstrateChoices(profiles, {}).includes("coirPerlite"));
+  for (const cultivation of ["soil", "water", "aeroponic", "aquaponic"]) {
+    assert.ok(!availableSubstrateChoices(profiles, { cultivation }).includes("coirPerlite"));
+  }
+  for (const crop of ["pepper", "tomato", "cucumber"]) {
+    assert.deepEqual(filterCropProfiles(profiles, { cultivation: "hydro", substrates: "coirPerlite", crop }), []);
+  }
+  assert.equal(cultivationOrStageLabel("coirPerlite", "substrates", key => key, "fa"), "پرلیت و کوکوپیت");
+  for (const locale of ["en", "fa", "de", "es", "nl", "zh"]) {
+    assert.ok(!cultivationOrStageLabel("coirPerlite", "substrates", key => key, locale).startsWith("cropFilter."));
+  }
+});
