@@ -255,7 +255,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     const target = options.target || targets[route];
     const newField = route === "map-add" || (!field && target!=="landRecords");
     const fieldId = newField ? undefined : (options.record?.id || field?.id);
-    void landAssessment.open({ fieldId, newField, target, layer: options.layer, index: options.index });
+    void landAssessment.open({ fieldId, newField, target, layer: options.layer, index: options.index, property: options.property });
   }
 
   function openTarget(target) {
@@ -271,12 +271,16 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
       target === "report" ? newest(records.filter(r => r.data)) : null;
     const route = { add: "map-add", layers: "map-layers", boundary:"map-boundary" }[target] || "map-details";
     if(target==="advanced"&&!record){openDetails(route,{target:"landAnalyzeAll"});return;}
+    if(target==="advanced"){landAssessment.chooseRasterIndex(index=>openDetails(route,{target:"landOutput",record,index}));return;}
+    if(target==="layers"){landAssessment.chooseLayer(selectLayer);return;}
+    if(target==="soil"){landAssessment.chooseSoilProperty(property=>openDetails(route,{target:"landProperty",record,property}));return;}
     if(target==="terrain"&&!record)return;
     openDetails(route, { target: targets[target], record });
   }
 
   function selectLayer(value) {
     if(value==="road"){layer=value;renderControls(selectedField());viewMap("road");return;}
+    if (!selectedField() && !["tcc","map","fcc"].includes(value)) {openDetails("map-add",{layer:value,target:"landName"});return;}
     if (!selectedField()) {
       layer = value;
       renderControls();

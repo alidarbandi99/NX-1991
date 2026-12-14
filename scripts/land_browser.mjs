@@ -100,13 +100,29 @@ try{
   console.log("ATLAS ROAD, HD AND EXPAND CONTROL PASS");
   assert.equal(await atlas.locator('[data-atlas-target="details"]').count(),1,"One edit entry only");
   assert.equal(await atlas.locator('[data-atlas-target="archive"]').count(),1,"One archive entry only");
-  for(const [target,visible] of [["details","#landName"],["archive","#landRecords"],["history","#landRecords"],["analyze","#landAnalyzeAll"],["advanced","#landAnalyzeAll"],["scenes","#landStart"],["soil","#landProperty"],["layers","#landLayer"],["trend","#landOutput"]]){
+  for(const [target,visible] of [["details","#landName"],["archive","#landRecords"],["history","#landRecords"],["analyze","#landAnalyzeAll"],["advanced","#landAnalyzeAll"],["scenes","#landStart"],["trend","#landOutput"]]){
     await atlas.locator(`[data-atlas-target="${target}"]`).click();
     await page.locator(visible).waitFor({state:"visible"});
     await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
     await page.locator("#atlasMapFrame").waitFor();
     console.log("ATLAS CONTROL ROUTE PASS",target);
   }
+  // Direct source banks: first click opens the actual choices, with no intermediate page.
+  await atlas.locator('[data-atlas-target="soil"]').click();
+  await compact.waitFor();
+  assert.equal(await compact.locator("[data-atlas-choice]").count(),10);
+  await compact.locator('[data-atlas-choice="soc"]').click();
+  await page.locator("#landProperty").waitFor();
+  await page.waitForFunction(()=>document.querySelector("#landProperty").value==="soc");
+  await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+  await atlas.locator('[data-atlas-target="layers"]').click();
+  await compact.waitFor();
+  assert.equal(await compact.locator("[data-atlas-choice]").count(),6);
+  await compact.locator('[data-atlas-choice="swir"]').click();
+  await page.locator("#landLayer").waitFor();
+  await page.waitForFunction(()=>document.querySelector("#landLayer").value==="swir");
+  await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
+  console.log("ATLAS DIRECT SOIL AND LAYER BANKS PASS");
   for(const key of ["ndvi","ndmi","ndwi","ndre"]){
     await atlas.locator(`[data-atlas-index="${key}"]`).click();
     await page.locator("#landAnalyzeAll").waitFor();

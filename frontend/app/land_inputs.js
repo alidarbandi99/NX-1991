@@ -4,7 +4,7 @@ export const ATLAS_NUMBER_LIMITS=Object.freeze({
   landWest:[-180,180],landEast:[-180,180],landSouth:[-85,85],landNorth:[-85,85],
   landLon:[-180,180],landLat:[-84,84],landRadius:[10,20000],landMaxCloud:[0,100]
 });
-const BANKS=["atlasRecords","landUse","landYear","landLayer","landSort","landScene","landIndex","landProperty","landDepth","landStatistic","landRecords"];
+const BANKS=["atlasRecords","landUse","landCrop-bank","landYear","landLayer","landSort","landScene","landIndex","landProperty","landDepth","landStatistic","landRecords"];
 const el=(tag,content)=>{const node=document.createElement(tag);if(content!==undefined)node.textContent=content;return node;};
 export function mountAtlasInputEditors({i18n,parseAssayInput}){
   const root=document.getElementById("mobileAtlas"),t=k=>i18n.t("land."+k);
@@ -19,7 +19,7 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
     title.textContent=label(input);close.textContent=i18n.t("tissue.close");body.replaceChildren();dialog.showModal();
   }
   function commit(input,value){
-    dialog.close();input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));
+    if(dialog.open)dialog.close();input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));
   }
   function numeric(input){
     if(dialog.open||!mobile())return;
@@ -35,16 +35,22 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
       commit(input,String(n));
     });
   }
-  function bank(input){
-    if(dialog.open||!mobile()||input.disabled)return;
-    show(input);const list=el("div");list.className="atlas-bank-list";
-    for(const option of input.options){
-      const button=el("button",option.textContent);button.type="button";button.disabled=option.disabled;
-      button.setAttribute("aria-pressed",String(option.selected));
-      button.addEventListener("click",()=>commit(input,option.value));list.append(button);
+  function choose(labelText,options,onSelect){
+    if(dialog.open)return;
+    title.textContent=labelText;close.textContent=i18n.t("tissue.close");body.replaceChildren();dialog.showModal();
+    const list=el("div");list.className="atlas-bank-list";
+    for(const option of options){
+      const button=el("button",option.textContent);button.type="button";button.disabled=Boolean(option.disabled);
+      button.dataset.atlasChoice=option.value;
+      button.setAttribute("aria-pressed",String(Boolean(option.selected)));
+      button.addEventListener("click",()=>{dialog.close();onSelect(option.value);});list.append(button);
     }
-    if(!input.options.length)list.append(el("p",t("empty")));
-    body.append(list);list.querySelector('button[aria-pressed="true"]')?.focus();
+    if(!options.length)list.append(el("p",t("empty")));
+    body.append(list);(list.querySelector('button[aria-pressed="true"]:not(:disabled)')||list.querySelector("button:not(:disabled)"))?.focus();
+  }
+  function bank(input,onSelect){
+    if(input.disabled)return;
+    choose(label(input),Array.from(input.options),onSelect|| (value=>commit(input,value)));
   }
   for(const id of Object.keys(ATLAS_NUMBER_LIMITS)){
     const input=document.getElementById(id);
@@ -62,5 +68,5 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
     if(!isBank(input)||!mobile()||!["Enter"," "].includes(event.key))return;
     event.preventDefault();bank(input);
   });
-  return {close:()=>{if(dialog.open)dialog.close();}};
+  return {bank,choose,close:()=>{if(dialog.open)dialog.close();}};
 }

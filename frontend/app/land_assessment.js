@@ -286,6 +286,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
     if(d?.kind==="soilgrids"){q("landProperty").value=d.property;q("landDepth").value=d.depth;q("landStatistic").value=d.statistic==="mean_prediction"?"mean":d.statistic;}
     if(d?.kind==="worldcover"){q("landYear").value=d.year;q("landLayer").value=d.layer;showMap(d);}
     if (index && [...q("landIndex").options].some(o => o.value === index)) q("landIndex").value = index;
+    if(d?.kind==="raster"&&RASTER_INDEX_KEYS.includes(index))reportIndex=index;
     render();status(t("restored"));
   }
   const landDialog = q("landAssessmentDialog");
@@ -348,7 +349,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
   });
   renderLandNav();
   i18n.onLocaleChange(renderLandNav);
-  async function openForm(page, { fieldId, target, newField = false, pickedBounds, pickedPolygon, layer, index } = {}) {
+  async function openForm(page, { fieldId, target, newField = false, pickedBounds, pickedPolygon, layer, index, property } = {}) {
     const dialog = q("landAssessmentDialog");
     const request = ++openRequest;
     reportMode=target==="landCompare"?"compare":target==="landDossier"?"dossier":target==="landTerrain"?"terrain":"single";
@@ -382,6 +383,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
       }
       else if (index && [...q("landIndex").options].some(o => o.value === index)) q("landIndex").value = index;
       if (layer && [...q("landLayer").options].some(o => o.value === layer)) q("landLayer").value = layer;
+      if (property && [...q("landProperty").options].some(o=>o.value===property)) q("landProperty").value=property;
       if (landPage !== page) return;
       selectLandPage(page);
       if (target) {
@@ -608,5 +610,8 @@ export function mountLandAssessment({ i18n, shell, api }) {
     else selectLandPage("field");
   });
   i18n.onLocaleChange(render);
-  return { open, renderDetail, leave, atlasSelection: () => explicitAtlasSelection };
+  function chooseLayer(onSelect){inputEditors.bank(q("landLayer"),onSelect);}
+  function chooseSoilProperty(onSelect){inputEditors.bank(q("landProperty"),onSelect);}
+  function chooseRasterIndex(onSelect){inputEditors.choose(t("index"),RASTER_INDEX_KEYS.map(key=>({value:key,textContent:key.toUpperCase()})),onSelect);}
+  return { open, renderDetail, leave, chooseLayer, chooseSoilProperty, chooseRasterIndex, atlasSelection: () => explicitAtlasSelection };
 }
