@@ -1731,19 +1731,14 @@ def _ordinary_nutrition_request(payload: SolveRequest, recipe: dict) -> bool:
 def recommend(payload: RecommendationRequest) -> dict:
     recipe, water_profile_data = _solve_inputs(payload)
     try:
-        settings = (
-            _nutrition_stock_settings(payload.stock_settings)
-            if payload.stock_settings is not None
-            else None
-        )
+        settings = _nutrition_stock_settings(payload.stock_settings) if payload.stock_settings is not None else None
         proposal = recommend_fertilizers(
             recipe,
             ferts=FERTILIZERS,
             mm=MOLAR_MASSES,
             water_profile_data=water_profile_data,
             stock_settings=settings,
-            balance_farmer_draft=payload.balance_farmer_draft
-            and _ordinary_nutrition_request(payload, recipe),
+            balance_farmer_draft=payload.balance_farmer_draft and _ordinary_nutrition_request(payload, recipe),
         )
         if payload.tissue_wue is not None:
             _restrict_tissue_wue_proposal(proposal, payload.tissue_wue)
@@ -1765,10 +1760,8 @@ def solve(payload: SolveRequest) -> SolveResponse:
             ferts=FERTILIZERS,
             mm=MOLAR_MASSES,
             water_profile_data=water_profile_data,
-            evaluate_remedies=payload.evaluate_remedies
-            and _ordinary_nutrition_request(payload, recipe),
-            balance_farmer_draft=payload.balance_farmer_draft
-            and _ordinary_nutrition_request(payload, recipe),
+            evaluate_remedies=payload.evaluate_remedies and _ordinary_nutrition_request(payload, recipe),
+            balance_farmer_draft=payload.balance_farmer_draft and _ordinary_nutrition_request(payload, recipe),
         )
     except (KeyError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

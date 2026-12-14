@@ -1985,9 +1985,11 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   gap:8px;
   padding:8px 0 4px;
 }
+
 #nutritionOverview .nutrition-quick-actions .nutrition-toolbar-button {
   --shortcut-ink:#235a46;
   --shortcut-tint:#e7f3ec;
+
   min-width:0;
   min-height:76px;
   flex-direction:column;
@@ -2003,6 +2005,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   overflow-wrap:anywhere;
   box-shadow:0 2px 6px #173b2509;
 }
+
 #nutritionOverview .nutrition-quick-actions .dash-icon {
   box-sizing:content-box;
   width:22px;
@@ -2013,22 +2016,28 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   background:var(--shortcut-tint);
   color:var(--shortcut-ink);
 }
+
 #nutritionOverview .nutrition-quick-actions [data-nutrition-action="guide"] {
   --shortcut-ink:#80570f;
   --shortcut-tint:#fbf0d8;
 }
+
 #nutritionOverview .nutrition-quick-actions [data-nutrition-action="history"] {
   --shortcut-ink:#225e80;
   --shortcut-tint:#e6f1f8;
 }
+
 #nutritionOverview .nutrition-quick-actions [data-nutrition-action="report"] {
   --shortcut-ink:#166347;
   --shortcut-tint:#def0e5;
+
   border-color:#a6cdb7;
 }
+
 #nutritionOverview .nutrition-quick-actions .nutrition-toolbar-button:active {
   background:var(--shortcut-tint);
 }
+
 .nutrition-guide-checklist {
   display: grid;
   gap: .4rem;
