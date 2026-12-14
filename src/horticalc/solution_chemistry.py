@@ -211,9 +211,7 @@ def source_water_chemistry(calculation, mm, evidence, *, temperature_c=25.0, all
                 and calculation.ro_water_input_mg_l is not None
             )
             approximate = (
-                allow_bicarbonate_approximation
-                and 0 < ph <= 8.1
-                and (fraction in (0, 1) or measured_blend)
+                allow_bicarbonate_approximation and 0 < ph <= 8.1 and (fraction in (0, 1) or measured_blend)
             )
             parts = [
                 (share, *_analysis_alkalinity(source, mm, bicarbonate_only=approximate))
