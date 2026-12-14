@@ -1967,43 +1967,57 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   cursor: pointer;
 }
 
-/* Accessible shortcuts below the nutrition header, reusing the existing actions. */
+/* Three equal, semantic shortcuts; all actions reuse the original controllers. */
 #nutritionOverview .nutrition-quick-actions {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 6px;
-  padding: 6px 2px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  padding:8px 0 4px;
 }
-
 #nutritionOverview .nutrition-quick-actions .nutrition-toolbar-button {
-  min-width: 0;
-  flex-direction: column;
-  gap: 3px;
-  border: 0;
-  background: transparent;
-  padding: 4px 2px;
-  font-size: .74rem;
-  line-height: 1.3;
-  text-align: center;
-  overflow-wrap: anywhere;
+  --shortcut-ink:#235a46;
+  --shortcut-tint:#e7f3ec;
+  min-width:0;
+  min-height:76px;
+  flex-direction:column;
+  gap:6px;
+  border:1px solid #dbe6df;
+  border-radius:12px;
+  background:#fff;
+  color:var(--shortcut-ink);
+  padding:8px 4px;
+  font-size:clamp(.72rem,2.8vw,.88rem);
+  line-height:1.35;
+  text-align:center;
+  overflow-wrap:anywhere;
+  box-shadow:0 2px 6px #173b2509;
 }
-
 #nutritionOverview .nutrition-quick-actions .dash-icon {
-  box-sizing: content-box;
-  width: 19px;
-  height: 19px;
-  padding: 10px;
-  border: 1px solid #c3dfd7;
-  border-radius: 50%;
-  background: #fff;
-  color: #245b51;
+  box-sizing:content-box;
+  width:22px;
+  height:22px;
+  padding:7px;
+  border:0;
+  border-radius:10px;
+  background:var(--shortcut-tint);
+  color:var(--shortcut-ink);
 }
-
-#nutritionOverview .nutrition-quick-actions [data-nutrition-action="guide"] .dash-icon {
-  background: #e5f4ec;
-  color: #176246;
+#nutritionOverview .nutrition-quick-actions [data-nutrition-action="guide"] {
+  --shortcut-ink:#80570f;
+  --shortcut-tint:#fbf0d8;
 }
-
+#nutritionOverview .nutrition-quick-actions [data-nutrition-action="history"] {
+  --shortcut-ink:#225e80;
+  --shortcut-tint:#e6f1f8;
+}
+#nutritionOverview .nutrition-quick-actions [data-nutrition-action="report"] {
+  --shortcut-ink:#166347;
+  --shortcut-tint:#def0e5;
+  border-color:#a6cdb7;
+}
+#nutritionOverview .nutrition-quick-actions .nutrition-toolbar-button:active {
+  background:var(--shortcut-tint);
+}
 .nutrition-guide-checklist {
   display: grid;
   gap: .4rem;
@@ -2057,4 +2071,25 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 #nutritionDetailPanel[data-navigation-key="history"] #solverHistoryEmpty { padding:.8rem .35rem; text-align:center; }
 #nutritionDetailPanel[data-navigation-key="history"] #solverHistoryDialogOutput { white-space:pre-wrap; overflow-wrap:anywhere; unicode-bidi:plaintext; text-align:start; }
 #nutritionOverview .nutrition-label small { line-height:1.35; }
-#nutritionOverview .nutrition-target b { background:color-mix(in srgb,var(--nutrient-color) 72%,#14241c); }
+#nutritionOverview .nutrition-target b { background:color-mix(in srgb,var(--nutrient-color) 14%,white); color:#233b30; border-bottom:2px solid var(--nutrient-color); }
+#nutritionOverview .nutrition-target strong { background:#fff; font-variant-numeric:tabular-nums; min-height:24px; }
+#nutritionOverview .nutrition-target { border:1px solid #dce5df; box-shadow:none; }
+#nutritionOverview .nutrition-panel { padding:8px; margin-bottom:9px; box-shadow:none; }
+#nutritionOverview .nutrition-panel h3 { margin-bottom:8px; font-weight:750; }
+#nutritionOverview .nutrition-grid { gap:6px; }
+#nutritionOverview .nutrition-tile { background:#fff; box-shadow:none; }
+#nutritionOverview .nutrition-icon { border-radius:9px; }
+#nutritionOverview .nutrition-status { min-height:32px; margin:4px 0 8px; background:#fff; border:1px solid #dfe9dd; border-radius:9px; padding:6px 9px; }
+#nutritionOverview .nutrition-status[data-state="available"] .nutrition-dot { background:#247b9b; }
+#nutritionOverview .nutrition-status[data-state="empty"] .nutrition-dot { background:#78877f; }
+#nutritionOverview .nutrition-status[data-state="running"] .nutrition-dot { background:#a76b20; }
+#nutritionOverview .nutrition-dock { gap:8px; }
+#nutritionOverview .nutrition-dock button { min-height:48px; }
+#nutritionOverview .nutrition-dock .nutrition-calculate { background:#216b56; }
+#nutritionOverview .nutrition-dock [data-nutrition-action="checks"] { border:1px solid #c9e0e5; }
+@media (width <= 699px) {
+  #nutritionOverview .nutrition-toolbar { position:static; min-height:44px; padding:6px 10px; }
+}
+@media (width < 350px) {
+  #nutritionOverview .nutrition-targets { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}

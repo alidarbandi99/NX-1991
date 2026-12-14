@@ -149,7 +149,9 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     badge.append(icon(symbol));
     const labels = node("span","nutrition-label");
     labels.append(node("strong","nutrition-text",t(key)),node("small","nutrition-text",summary));
-    button.append(badge,labels,node("span","nutrition-chevron","›"));
+    const chevron=node("span","nutrition-chevron","›");
+    chevron.setAttribute("aria-hidden","true");
+    button.append(badge,labels,chevron);
     grid.append(button);
   }
   const cultivationUnset = () => ({ en:"Not selected", fa:"انتخاب نشده", de:"Nicht ausgewählt", es:"Sin seleccionar", nl:"Niet geselecteerd", zh:"未选择" })[i18n.getLocale()] || "Not selected";
@@ -181,15 +183,15 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function renderSolution() {
     const solution = section("solutionGroup").grid;
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
-    tile(solution,"acid","purple","home-flask",setup?.irrigation_acid?.target_ph ?? "—");
-    tile(solution,"prepAcid","purple","home-flask","—");
+    tile(solution,"acid","purple","nutrition-ph",setup?.irrigation_acid?.target_ph ?? "—");
+    tile(solution,"prepAcid","purple","nutrition-prep-acid","—");
   }
   function renderPreparationMethod(grid) {
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
     const mode = q("stockDeliveryMode");
     const directVolume=units.formatVolumeValue(units.litersToDisplayVolume(units.liters))+" "+units.getVolumeUnitDefinition().symbol;
     const summary=setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? " · "+directVolume : " · " + Object.keys(setup.tanks || {}).length) : (setup ? t("methods") : i18n.t("stock.mode.direct")+" · "+directVolume);
-    tile(grid,"method","aqua","home-modules",summary);
+    tile(grid,"method","aqua","nutrition-tanks",summary);
   }
   function renderTargetCards() {
     const target = section("targets");
@@ -217,7 +219,9 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     if (!shell.isActive("nutrition") || !panel.hidden) return;
     root.querySelectorAll("[data-nutrition-text]").forEach(el => { el.textContent = t(el.dataset.nutritionText); });
     root.querySelectorAll("[data-nutrition-label]").forEach(el => el.setAttribute("aria-label",t(el.dataset.nutritionLabel)));
-    root.querySelector("[data-nutrition-status]").textContent = t("workspace") + " · " + t(running ? "calculating" : solver.lastResult ? "calculated" : "uncalculated");
+    const status=root.querySelector("[data-nutrition-status]");
+    status.textContent=t("workspace")+" · "+t(running?"calculating":solver.lastResult?"calculated":"uncalculated");
+    status.parentElement.dataset.state=running?"running":solver.lastResult?"available":"empty";
     root.querySelector('[data-nutrition-action="calculate"]').disabled = running;
     const active = document.activeElement;
     // A running selection must not lose focus when the live table refreshes.
@@ -237,7 +241,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const selectedFertilizers=[...q("solverAllowedFertilizers").querySelectorAll('[aria-selected="true"] .nutrition-fertilizer-name')].map(el=>el.textContent);
     const count=solver.allowedFertilizers.length;
     const fertilizerSummary=count+" / "+solver.fertilizerCount+" "+t("fertilizers");
-    tile(formula,"fertilizer","gold","home-flask",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? selectedFertilizers.slice(0,2).join("، ")+(count>2?" +"+(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
+    tile(formula,"fertilizer","gold","icon-editor",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? selectedFertilizers.slice(0,2).join("، ")+(count>2?" +"+(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
     tile(formula, "economics", "gold", "nutrition-price", "—");
     tile(formula, "overrides", "purple", "cl-sliders", q("solverOverrideSummary").textContent || "—");
     renderSolution();

@@ -118,6 +118,16 @@ async function exerciseMainButtons(page) {
   const cards = page.locator('#nutritionOverview button[data-nutrition-action]:not([data-target-element])');
   const actions = await cards.evaluateAll(buttons => buttons.map(button => button.dataset.nutritionAction));
   const controls = new Map(routes);
+  const shortcuts=page.locator("#nutritionOverview .nutrition-quick-actions .nutrition-toolbar-button");
+  assert.equal(await shortcuts.count(),3);
+  const shortcutStyles=await shortcuts.evaluateAll(buttons=>buttons.map(button=>{
+    const rect=button.getBoundingClientRect();
+    const icon=button.querySelector(".dash-icon");
+    return {width:rect.width,height:rect.height,tint:getComputedStyle(icon).backgroundColor};
+  }));
+  assert.ok(shortcutStyles.every(s=>s.width>=44&&s.height>=44));
+  assert.ok(shortcutStyles.every(s=>Math.abs(s.width-shortcutStyles[0].width)<2));
+  assert.equal(new Set(shortcutStyles.map(s=>s.tint)).size,3);
   assert.deepEqual(actions, [
     "guide", "history", "report", "water", "ro",
     "cultivation", "substrates", "crop", "stage", "method", "formula", "fertilizer", "economics", "overrides",
