@@ -53,7 +53,14 @@ export function installCompactAcidFields(section, {locale, rules={}, preparation
       const dialog=el("dialog","acid-edit-dialog");
       dialog.setAttribute("aria-label",title);
       dialog.append(el("h3","acid-edit-title",title));
-      const close=()=>{dialog.close();dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});};
+      const viewport=window.visualViewport;
+      let stopViewport=()=>{};
+      const close=()=>{
+        stopViewport();
+        if(dialog.open)dialog.close();
+        dialog.remove();
+        if(trigger.isConnected)trigger.focus({preventScroll:true});
+      };
       const commit=raw=>{
         if(!choice&&raw.trim()){
           const number=parseAssayInput(raw);
@@ -107,7 +114,28 @@ export function installCompactAcidFields(section, {locale, rules={}, preparation
       });
       section.append(dialog);
       dialog.showModal();
-      if(edit&&!values.length)edit.focus();
+      if(edit&&!values.length){
+        // The Android keyboard can shrink the visual viewport without changing
+        // the layout viewport. Center the small editor in the remaining area.
+        if(viewport){
+          const syncViewport=()=>{
+            if(!dialog.isConnected||!dialog.open){stopViewport();return;}
+            const scale=dialog.offsetWidth ? dialog.getBoundingClientRect().width/dialog.offsetWidth : 1;
+            if(!Number.isFinite(scale)||scale<=0)return;
+            dialog.style.setProperty("--acid-visible-center",((viewport.offsetTop+viewport.height/2)/scale)+"px");
+            dialog.style.setProperty("--acid-visible-height",(viewport.height/scale)+"px");
+          };
+          stopViewport=()=>{
+            viewport.removeEventListener("resize",syncViewport);
+            viewport.removeEventListener("scroll",syncViewport);
+          };
+          viewport.addEventListener("resize",syncViewport);
+          viewport.addEventListener("scroll",syncViewport);
+          dialog.addEventListener("close",stopViewport,{once:true});
+          syncViewport();
+        }
+        edit.focus({preventScroll:true});
+      }
       else {
         const selected=dialog.querySelector('.acid-edit-choice[aria-pressed="true"]');
         const first=dialog.querySelector(".acid-edit-choice:not([disabled])");
