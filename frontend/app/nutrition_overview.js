@@ -96,10 +96,19 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   backdrop.setAttribute("aria-hidden","true");
   panel.before(backdrop);
   backdrop.addEventListener("click", () => closePanel());
+  const evidenceWords = {
+    en: ["Review calculation", "Automatic checks run with Calculate. Missing measurements remain unknown.", "Enter only documented limits for this formula, crop, substrate and stage. Blank means no declared limit, not zero.", "Use verified instrument error bounds and the laboratory's reported water uncertainty. Leave this calculation off when evidence is missing; zero means a verified zero error.", "For specialists: use measured final-solution data or documented chemical evidence only. Do not substitute raw-water pH or assume missing carbon, solvent mass or residual charge.", "Uncertainty not quantified", "Chemistry evaluation unavailable or incomplete"],
+    fa: ["بررسی نتیجه محاسبه", "کنترل‌های خودکار همراه محاسبه اجرا می‌شوند. داده اندازه‌گیری‌نشده نامعلوم می‌ماند.", "فقط حدود مستند همین فرمول، محصول، بستر و مرحله رشد را وارد کنید. خانه خالی یعنی حد اعلام نشده، نه صفر.", "فقط حدود خطای معتبر تجهیزات و عدم قطعیت اعلام‌شده آزمایشگاه آب را وارد کنید. اگر مدرک ندارید، این محاسبه را خاموش بگذارید؛ صفر یعنی خطای صفر مستند.", "ویژه متخصص: فقط داده اندازه‌گیری‌شده محلول نهایی یا شواهد شیمیایی مستند. pH آب خام جایگزین pH محلول نهایی نیست؛ جرم حلال، کربن و بار مجهول را حدس نزنید.", "عدم قطعیت کمی‌سازی نشده", "ارزیابی شیمیایی ناموجود یا ناقص"],
+    de: ["Berechnung prüfen", "Automatische Prüfungen laufen bei der Berechnung. Fehlende Messwerte bleiben unbekannt.", "Nur dokumentierte Grenzen dieser Formel, Kultur, Substrat und Phase eingeben. Leer bedeutet nicht null.", "Nur bestätigte Gerätefehler und Laborunsicherheit eingeben. Bei fehlenden Daten deaktiviert lassen; null nur bei belegtem Nullfehler.", "Nur gemessene Endlösungsdaten oder dokumentierte chemische Daten eingeben. Rohwasser-pH ist kein Ersatz; fehlende Werte nicht schätzen.", "Unsicherheit nicht quantifiziert", "Chemieprüfung fehlt oder ist unvollständig"],
+    es: ["Revisar cálculo", "Los controles se ejecutan al calcular. Las mediciones ausentes siguen siendo desconocidas.", "Introduzca solo límites documentados para esta fórmula, cultivo, sustrato y etapa. Vacío no significa cero.", "Use errores verificados de instrumentos e incertidumbre del laboratorio. Desactive si faltan datos; cero solo con evidencia.", "Solo datos medidos de la solución final o evidencia química documentada. No sustituya el pH final ni estime valores ausentes.", "Incertidumbre sin cuantificar", "Evaluación química no disponible o incompleta"],
+    nl: ["Berekening beoordelen", "Automatische controles lopen bij berekenen. Ontbrekende metingen blijven onbekend.", "Vul alleen gedocumenteerde grenzen voor deze formule, teelt, substraat en fase in. Leeg is niet nul.", "Gebruik geverifieerde instrumentfouten en laboratoriumonzekerheid. Laat uitgeschakeld bij ontbrekende gegevens; nul vereist bewijs.", "Gebruik alleen gemeten eindoplossing of gedocumenteerd chemisch bewijs. Vervang eind-pH niet door bronwater-pH; schat ontbrekende waarden niet.", "Onzekerheid niet gekwantificeerd", "Chemische beoordeling ontbreekt of is onvolledig"],
+    zh: ["查看计算结果", "计算时自动检查。缺失测量值保持未知。", "仅输入此配方、作物、基质和生长期的有据限值。空白不等于零。", "仅使用已验证的仪器误差和实验室报告的不确定度。缺少证据时保持关闭；零须有证据。", "仅使用实测最终营养液数据或有据化学数据。不得以原水pH替代最终pH，不得猜测缺失值。", "不确定度未量化", "化学评估缺失或不完整"],
+  };
+  const ev = i => (evidenceWords[i18n.getLocale()] || evidenceWords.en)[i];
   const wb = i => (waterBankWords[i18n.getLocale()] || waterBankWords.en)[i];
   const wf = i => (waterFormWords[i18n.getLocale()] || waterFormWords.en)[i];
   const preparationAcidTitle = { en:"Preparation water acid dose", fa:"اسید موردنیاز آب آماده‌سازی", de:"Säurebedarf des Ansatzwassers", es:"Dosis de ácido para agua de preparación", nl:"Zuurdosis voor bereidingswater", zh:"配制用水需酸量" };
-  const t = key => key === "prepAcid" ? (preparationAcidTitle[i18n.getLocale()] || preparationAcidTitle.en) : key === "waterSettings" ? wb(3) : key === "waterBank" ? wb(0) : (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
+  const t = key => key === "checks" ? ev(0) : key === "prepAcid" ? (preparationAcidTitle[i18n.getLocale()] || preparationAcidTitle.en) : key === "waterSettings" ? wb(3) : key === "waterBank" ? wb(0) : (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
     || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || (directWords[i18n.getLocale()] || directWords.en)[directNames.indexOf(key)] || (directTranslationKeys[key] ? i18n.t(directTranslationKeys[key]) : key);
   const ex = i => (extraWords[i18n.getLocale()] || extraWords.en)[i];
   let moved = [];
@@ -237,16 +246,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       if (value != null) card.title = String(value) + " mg/L";
       target.grid.append(card);
     }
-    const more = section("checks").grid;
-    more.id = "nutritionIndependentChecks";
-
-    tile(more, "advanced", "aqua", "cl-sliders", "—");
-    tile(more, "nutrientLimits", "purple", "cl-sliders", "—");
-    tile(more, "waterBreakdown", "blue", "home-drop", "—");
-    tile(more, "inventory", "gold", "home-flask", "—");
-    tile(more, "chemistry", "purple", "home-flask", "—");
-    tile(more, "comparison", "blue", "home-compare", "—");
-    tile(more, "prepPlan", "aqua", "home-modules", "—");
+    // Scientific controls are executed by the existing solver. Specialist
+    // inputs are reached via Settings; computed views belong to the report.
     if (activeRow) sectionRoot.querySelector(activeTarget
       ? `[data-target-element="${activeTarget}"]`
       : `[data-nutrition-action="${activeRow}"]`)?.focus({ preventScroll: true });
@@ -553,6 +554,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       else for (const element of Array.from(breakdown.children).filter(el => el.tagName !== "SUMMARY")) transfer(element);
     },
     nutrientLimits() {
+      body.append(node("p", "hint", ev(2)));
       transfer(q("solverNutrientLimitsTable"));
       addPanelButton(t("apply"), closePanel, true);
     },
@@ -713,7 +715,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
 
   function renderFarmerReport(revision) {
       if (!solver.lastResult) {
-        body.append(node("p","hint",t("noResult")));
+        body.append(node("p","hint",t("noResult")), node("p","hint",ev(1)));
         const calculate=node("button","btn btn--solver-primary",t("calculate"));calculate.type="button";
         calculate.addEventListener("click",calculateFromOverview);body.append(calculate);
       } else {
@@ -735,10 +737,35 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
           const commands = node("div", "nutrition-report-actions");
           addNutritionReportActions({ commands, output:reportContent, text, i18n, notifications, current, copyLabel:t("copy") });
           commands.append(comparison);
+          const breakdown = node("button", "btn btn--outline", t("waterBreakdown"));
+          breakdown.type = "button";
+          breakdown.addEventListener("click", () => open("waterBreakdown"));
+          commands.append(breakdown);
+          const preparation = node("button", "btn btn--outline", t("prepPlan"));
+          preparation.type = "button";
+          preparation.addEventListener("click", () => open("prepPlan"));
+          commands.append(preparation);
           body.insertBefore(commands, reportContent);
+          const diagnostics = node("section", "nutrition-panel");
+          diagnostics.append(node("h3", "", t("prepChecks")));
+          const actual = result.delivery_plan?.precipitation_chemistry?.recipe_linked;
+          const chemistry = result.nutrient_diagnostics?.solution_chemistry;
+          const points = actual ? [[i18n.t("stock.carrierTemperature"), actual.carrier], ...Object.entries(actual.tanks || {}), [i18n.t("stock.finalTemperature"), actual.fully_mixed_final]] : [];
+          for (const [label, point] of points) {
+            if (point?.status) diagnostics.append(node("p", "hint", label + " — " + i18n.t("stock.chemistryStatus." + point.status)));
+          }
+          if (chemistry?.status) diagnostics.append(node("p", "hint", t("chemistry") + " — " + i18n.t("stock.chemistryStatus." + chemistry.status)));
+          if (!points.some(([, point]) => point?.status) && !chemistry?.status) diagnostics.append(node("p", "hint", ev(6)));
+          const uncertainty = result.nutrient_diagnostics?.inventory_uncertainty;
+          if (uncertainty) {
+            const title = node("h3", "", t("inventory"));
+            diagnostics.append(title);
+            transfer(q("solverInventoryResult"), diagnostics);
+          } else diagnostics.append(node("p", "hint", ev(5)));
+          body.append(diagnostics);
           checkReport = () => {
             if (current()) return;
-            commands.remove();output.textContent = t("noResult");
+            commands.remove();diagnostics.hidden = true;output.textContent = t("noResult");
           };
           const industrial = node("label", "toggle");
           const toggle = node("input");
@@ -881,6 +908,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       transfer(q("solverTargetsResultsTable").closest(".solver-panel"));
     } else if(key==="inventory"||key==="chemistry"){
       const section=q(key==="inventory"?"solverInventory":"solverSolutionChemistry");
+      body.append(node("p", "hint", ev(key === "inventory" ? 3 : 4)));
       transfer(section);
       addPanelButton(t("apply"), closePanel, true);
     }
@@ -921,7 +949,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         open("report", industrialSelected ? i18n.t("solver.reportStatus.applicationUnverified") : "");
       }
     } else if (key === "checks") {
-      q("nutritionIndependentChecks")?.scrollIntoView({ block: "start", behavior: "auto" });
+      open("report");
     } else {
       const elementKey = event.target.closest("[data-target-element]")?.dataset.targetElement;
       returnFocus = { action: key, element: elementKey };
