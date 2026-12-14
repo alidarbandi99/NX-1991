@@ -358,6 +358,65 @@ async function configureEconomicRoundtrip(page) {
   await closeStep(page);
   return {prices,stock,fixed:{"KNO₃":20.01},times};
 }
+async function exerciseLiquidTemperature(page) {
+  const panel=await openStep(page,"temperature");
+  const policy=panel.locator("[data-stock-temperature-policy]");
+  const original=await policy.inputValue();
+  const popup=panel.locator("dialog.acid-edit-dialog");
+  async function choose(value) {
+    await panel.locator('[data-acid-edit="temperature_policy"]').click();
+    await popup.waitFor({state:"visible"});
+    assert.equal(await popup.locator("[data-acid-choice]").count(),2);
+    await popup.locator('[data-acid-choice="'+value+'"]').click();
+    await popup.waitFor({state:"hidden"});
+    assert.equal(await policy.inputValue(),value);
+  }
+  async function edit(scope,key,value,confirm=true) {
+    const source=panel.locator('[data-liquid-scope="'+scope+'"][data-liquid-field="'+key+'"]');
+    await source.locator("xpath=ancestor::div[contains(@class,'acid-field-card')]").locator("[data-acid-edit]").click();
+    await popup.waitFor({state:"visible"});
+    const bounds=await popup.boundingBox();
+    assert.ok(bounds.width<390&&bounds.height<844*.8,"Compact temperature dialog");
+    await popup.locator("[data-acid-manual]").fill(value);
+    await popup.locator(confirm?"[data-acid-confirm]":"[data-acid-cancel]").click();
+    await popup.waitFor({state:"hidden"});
+    return source;
+  }
+  await choose("research_range");
+  assert.equal(await panel.locator('[data-acid-edit="temperature_min_c"]:visible').count(),2);
+  await edit("carrier_temperature","temperature_min_c","15");
+  await edit("carrier_temperature","temperature_c","21");
+  await edit("carrier_temperature","temperature_max_c","30");
+  await edit("carrier_temperature","temperature_c","22",false);
+  assert.equal(await panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]').inputValue(),"21");
+  await choose("fixed_25");
+  assert.equal(await panel.locator('[data-acid-edit="temperature_min_c"]:visible').count(),0);
+  await edit("final_temperature","temperature_c","24");
+  await closeStep(page);
+  await openStep(page,"temperature");
+  assert.equal(await panel.locator('[data-liquid-scope="final_temperature"][data-liquid-field="temperature_c"]').inputValue(),"24");
+  await closeStep(page);
+  const response=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST");
+  await page.locator('#nutritionOverview [data-nutrition-action="calculate"]').click();
+  const solved=await response;
+  assert.equal(solved.status(),200);
+  const settings=solved.request().postDataJSON().stock_settings;
+  assert.equal(settings.temperature_policy,"fixed_25");
+  assert.equal(settings.carrier_temperature.temperature_c,21);
+  assert.equal(settings.final_temperature.temperature_c,24);
+  const result=await solved.json();
+  assert.equal(result.delivery_plan.preparation_temperature_c,25);
+  assert.equal(result.delivery_plan.temperature_is_assumed,true);
+  await panel.locator(".nutrition-report-content").waitFor();
+  await closeStep(page);
+  await openStep(page,"temperature");
+  await choose("research_range");
+  for(const key of ["temperature_min_c","temperature_c","temperature_max_c"])await edit("carrier_temperature",key,"");
+  await edit("final_temperature","temperature_c","");
+  await choose(original);
+  await closeStep(page);
+  console.log("NUTRITION TEMPERATURE COMPACT EDITOR AND REFERENCE PAYLOAD PASS");
+}
 async function exerciseAcidPopups(page) {
   const panel=await openStep(page,"acid");
   assert.match(await panel.locator("h2").textContent(),/تنظیم pH آب آبیاری/);
@@ -618,6 +677,7 @@ async function exerciseHistory(page){
     await exerciseRecipe(page);
     await exerciseFertilizerNumericFields(page);
     await exerciseAcidPopups(page);
+    await exerciseLiquidTemperature(page);
     for(const key of ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"]){
       if(await page.locator("#nutritionDetailPanel").isVisible())await closeStep(page);
       await page.locator('#nutritionOverview [data-target-element="'+key+'"]').click();
