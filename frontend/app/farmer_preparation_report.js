@@ -1,5 +1,6 @@
 const key = name => "solver.farmer." + name;
 const amount = (value, unit) => Number.isFinite(value) ? String(Number(value.toPrecision(8))) + " " + unit : "—";
+const finalVolume = m3 => amount(m3,"m³")+" ("+amount(m3*1000,"L")+")";
 function acidLines(advice, t) {
   if (!advice) return [];
   if (advice.status !== "estimated") return [t(key("prepAcidUnavailable"))];
@@ -18,11 +19,11 @@ function tankUsageLines(tank, plan, t, verified) {
   if (!verified || !plan.complete || !(tank.dose_l_per_final_m3 > 0) || !Number.isFinite(tank.dose_l_per_final_m3)) return [];
   const capacity = tank.capacity_final_m3;
   const limiting = plan.delivery?.preparation?.limiting_stock_final_m3;
-  const lines = Number.isFinite(capacity) && capacity >= 0 ? [t(key("prepTankYield"), {volume:amount(capacity,"m³")})] : [];
+  const lines = Number.isFinite(capacity) && capacity >= 0 ? [t(key("prepTankYield"), {volume:finalVolume(capacity)})] : [];
   // Demonstrate a withdrawal supported by the entire active stock set.
   if (Number.isFinite(limiting) && limiting > 0) {
     const dose = Math.min(100, limiting * tank.dose_l_per_final_m3);
-    if (dose > 0) lines.push(t(key("prepTankWithdrawal"), {dose:amount(dose,"L"),volume:amount(dose / tank.dose_l_per_final_m3,"m³")}));
+    if (dose > 0) lines.push(t(key("prepTankWithdrawal"), {dose:amount(dose,"L"),volume:finalVolume(dose / tank.dose_l_per_final_m3)}));
   }
   return lines;
 }
@@ -44,7 +45,7 @@ export function farmerPreparationLines(plan, t, verified) {
   if (!verified) lines.push(t(key("prepDraft")));
   if (plan.mode !== "direct") {
     const capacity = plan.delivery?.preparation?.limiting_stock_final_m3;
-    if (verified && plan.complete && Number.isFinite(capacity) && capacity >= 0) lines.push(t(key("prepSetYield"), {volume:amount(capacity,"m³")}));
+    if (verified && plan.complete && Number.isFinite(capacity) && capacity >= 0) lines.push(t(key("prepSetYield"), {volume:finalVolume(capacity)}));
     lines.push(...tankLines(plan, t, verified));
   }
   const separate = (plan.ingredients || []).filter(item => item.assignment === "separate");

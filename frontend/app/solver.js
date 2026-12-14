@@ -2,7 +2,7 @@ import { downloadFarmerText } from "./farmer_report.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
 import { createTissueContextView } from "./science_context_view.js";
 import { manualAcidSolveSettings } from "./stock_acid_view.js";
-import { farmerAutomaticStockSettings } from "./farmer_stock_settings.js";
+import { farmerAutomaticStockSettings, farmerBatchLiters } from "./farmer_stock_settings.js";
 import {
   FALLBACK_SOLVER_CONFIG_DEFINITIONS,
   LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX,
@@ -275,22 +275,25 @@ function requireValidInputs() {
   if (error) throw new RangeError(error);
 }
 
-function buildSolvePayload(recommending = false) {
+function buildSolvePayload(recommending = false, stockSettings = null, farmer = false) {
   requireValidInputs();
+  const liters = farmer ? farmerBatchLiters(stockSettings, units.liters) : units.liters;
+  if (!Number.isFinite(liters) || liters <= 0) throw new RangeError(t("stock.invalidSettings"));
+  const fixedGrams = liters === units.liters ? solverFixedGrams : scaleAmountsByVolume(solverFixedGrams, units.liters, liters);
   const draft = tissueContextView.wueDraft();
   return { ...createSolvePayload({
     nutrientLimits: buildNutrientLimits(),
-    inventoryOptions: inventory.options(units.liters),
+    inventoryOptions: inventory.options(liters),
     solutionChemistry: chemistry.options(),
     fertilizerPrices: economics.prices(recommending ? null : solverAllowedFertilizers),
     fertilizerStock: economics.stock(),
-    liters: units.liters,
+    liters,
     targetValues: draft?.targets ?? solverTargetValues,
     waterMgPerL: water.buildWaterPayload(),
     roMgPerL: water.buildRoPayload?.(),
     osmosisPercent: water.requireOsmosisPercent(),
     allowedFertilizers: solverAllowedFertilizers,
-    fixedGrams: solverFixedGrams,
+    fixedGrams,
     phAdjusterNames: [...solverAdjusters],
     ureaAsNh4: solverUreaToggle.checked,
     solverConfig: buildCurrentSolverConfig(),
@@ -528,7 +531,7 @@ async function copySolverResultsToClipboard() {
 }
 
 async function solveRecipe(stockSettings = null, balanceFarmerDraft = false) {
-  const payload = buildSolvePayload();
+  const payload = buildSolvePayload(false, stockSettings, balanceFarmerDraft);
   const data = await api.solve({ ...payload, evaluate_remedies: !balanceFarmerDraft, balance_farmer_draft: balanceFarmerDraft, ...(stockSettings ? { stock_settings: stockSettings } : {}) }, t("errors.solveFailed"));
   return { data, payload: { ...payload, ...(stockSettings ? { stock_settings: stockSettings } : {}) } };
 }
@@ -584,9 +587,9 @@ async function recommendFromBank({ automatic = false, balanceFarmerDraft = false
   recommendationRequest = version;
   if (recommendationStatus) recommendationStatus.textContent = t("solver.recommendationRunning");
   try {
-    const payload = JSON.parse(JSON.stringify(buildSolvePayload(true)));
     const currentSettings = getStockSettings();
     const stockSettings = balanceFarmerDraft ? farmerAutomaticStockSettings(currentSettings, solverAdjusters) : currentSettings;
+    const payload = JSON.parse(JSON.stringify(buildSolvePayload(true, stockSettings, balanceFarmerDraft)));
     const proposal = await api.recommend({
       ...payload, balance_farmer_draft: balanceFarmerDraft,
       ...(stockSettings ? { stock_settings: { ...stockSettings, ...(balanceFarmerDraft ? { chemistry_screen_enabled: true } : {}) } } : {}),

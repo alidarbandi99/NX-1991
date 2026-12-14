@@ -10,6 +10,7 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
     await mode.selectOption(value);
     assert.equal(await panel.isVisible(),true);
     assert.equal(await mode.inputValue(),value);
+    assert.equal(await panel.locator("#nutritionVolumeDraft").count(),Number(value==="direct"),"Only direct mode accepts a final volume");
     assert.equal(await panel.locator("#stockFinalFlow, [data-field='injection_flow_l_per_h']").count(),0,"Industrial flow must not be in the farmer form");
     if(value==="multi"){
       const count = panel.locator("#stockTankCount");
@@ -27,6 +28,14 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
       await last.fill("20");
       assert.equal(await last.inputValue(),"20");
       await panel.locator("#stockIndependent").uncheck();
+      await panel.locator("#stockVolume").fill("1000");
+      await panel.locator("#stockFactor").fill("100");
+      await panel.locator("[data-volume-apply]").click();
+      await panel.waitFor({state:"hidden"});
+      assert.equal(Number(await page.locator("#configLiters").inputValue()),100000);
+      await openStep(page,"method");
+      assert.equal(await mode.inputValue(),"multi");
+      assert.equal(await panel.locator("#stockTankCount").inputValue(),"12");
     }
     if(value==="ab"){
       assert.equal(await panel.locator('[data-i18n="stock.volume"]').innerText(),"حجم نهایی محلول مادر");
@@ -38,7 +47,9 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
     if(value==="direct"){
       assert.equal(await panel.locator("#stockVolume:visible, #stockFactor:visible").count(),0);
       assert.equal(await panel.locator("[data-manual-stock-assignment]:visible").count(),0);
-      await panel.locator("#nutritionDetailBody > button").last().click();
+      await panel.locator("#nutritionVolumeUnit").selectOption("liter");
+      await panel.locator("#nutritionVolumeDraft").fill("1000");
+      await panel.locator("[data-volume-apply]").click();
       await panel.waitFor({state:"hidden"});
       await openStep(page,"method");
       assert.equal(await mode.inputValue(),"direct");

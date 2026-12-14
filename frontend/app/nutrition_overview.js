@@ -1,7 +1,7 @@
 import { parseAssayInput } from "./formatting.js";
 import { farmerNutrientComparison } from "./solver_printable.js";
 import { nutritionGuideTitle, renderNutritionGuide } from "./nutrition_guide.js";
-import { renderVolumeDetail, renderMethodDetail, renderFarmerLiquidDetail } from "./nutrition_preparation_view.js";
+import { renderMethodDetail, renderFarmerLiquidDetail } from "./nutrition_preparation_view.js";
 import { addNutritionReportActions } from "./nutrition_report_actions.js";
 const words = {
   en: ["Nutrition Engine","Manual nutrition · Fertilizer recipes","Recipe workspace","Not calculated","Calculation available","Water & treatment","Water analysis","Enter or load sample","RO & mixing","Not configured","Crop & growth profile","Cultivation","Substrate","Crop","Growth stage","Formula & fertilizer","Formula bank","matching formulas","Fertilizer bank","fertilizers","Solution & preparation","Final solution volume","Acid & pH","Water temperature","Preparation method","Direct / A/B / multi","Nutrient targets","Edit","Calculate","Report","Checks","Recipe history","No current calculation. Calculate first.","Preparation checks","Analytical uncertainty","Advanced chemistry","Nutrient comparison","Preparation plan","Copy report","Close","Calculating…"],
@@ -179,14 +179,15 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function renderSolution() {
     const solution = section("solutionGroup").grid;
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
-    tile(solution,"volume","blue","home-drop",units.formatVolumeValue(units.litersToDisplayVolume(units.liters)) + " " + units.getVolumeUnitDefinition().symbol);
     tile(solution,"acid","purple","home-flask",setup?.irrigation_acid?.target_ph ?? "—");
     tile(solution,"prepAcid","purple","home-flask","—");
   }
   function renderPreparationMethod(grid) {
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
     const mode = q("stockDeliveryMode");
-    tile(grid,"method","aqua","home-modules",setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? "" : " · " + Object.keys(setup.tanks || {}).length) : (setup ? t("methods") : i18n.t("stock.mode.direct")));
+    const directVolume=units.formatVolumeValue(units.litersToDisplayVolume(units.liters))+" "+units.getVolumeUnitDefinition().symbol;
+    const summary=setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? " · "+directVolume : " · " + Object.keys(setup.tanks || {}).length) : (setup ? t("methods") : i18n.t("stock.mode.direct")+" · "+directVolume);
+    tile(grid,"method","aqua","home-modules",summary);
   }
   function renderTargetCards() {
     const target = section("targets");
@@ -862,6 +863,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   }
 
   function renderDetail(key) {
+    // Old saved navigation resolves to the single preparation form.
+    if (key === "volume") key = "method";
     if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
     if (!key || key === "overview") { refresh(); focusCard(); return; }
     const element=targetKey(key);
@@ -903,8 +906,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     (q(entry) || q("nutritionDetailTitle")).focus({ preventScroll: true });
   }
   function renderSecondaryDetail(key, revision) {
-    if (key === "volume") renderVolumeDetail({ q, node, units, i18n, t, body, addPanelButton, closePanel });
-    else if (key === "method") renderMethodDetail({ node, body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
+    if (key === "method") renderMethodDetail({ q, node, units, i18n, body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     else if (["acid","temperature","prepAcid"].includes(key)) {
       renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     } else if (key === "guide") {

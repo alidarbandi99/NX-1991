@@ -112,7 +112,7 @@ async function assertApprovedHomeActions(page) {
   assert.equal(await nutrition.locator('[data-nutrition-action="cultivation"], [data-nutrition-action="substrates"], [data-nutrition-action="crop"], [data-nutrition-action="stage"]').count(), 4);
   assert.equal(await page.locator("#mobileAppNavigation [data-dashboard-route='modules']").getAttribute("aria-current"), "page");
   const detail = page.locator("#nutritionDetailPanel");
-  for (const [action, control] of [["water","#waterValuesTable"],["ro","#nutritionRoDraft"],["formula",".nutrition-formula-list button:first-child"],["fertilizer","#solverAllowedFertilizers"],["targets","#solverTargetsTable"],["volume","#nutritionVolumeDraft"],["method","#stockDeliveryMode"],["report","#nutritionDetailBody"]]) {
+  for (const [action, control] of [["water","#waterValuesTable"],["ro","#nutritionRoDraft"],["formula",".nutrition-formula-list button:first-child"],["fertilizer","#solverAllowedFertilizers"],["targets","#solverTargetsTable"],["method","#stockDeliveryMode"],["report","#nutritionDetailBody"]]) {
     await nutrition.locator('[data-nutrition-action="' + action + '"]').first().click();
     await detail.locator(control).first().waitFor();
     if (action === "method") {
@@ -120,6 +120,8 @@ async function assertApprovedHomeActions(page) {
       assert.equal(await mode.isEnabled(), true);
       const available = await mode.locator("option").evaluateAll(options => options.filter(o => !o.hidden && !o.disabled).map(o => o.value));
       for (const value of ["direct", "ab", "multi"]) assert.ok(available.includes(value), `Missing preparation mode ${value}`);
+      await mode.selectOption("direct");
+      assert.equal(await detail.locator("#nutritionVolumeDraft").isVisible(),true);
     }
     await page.goBack();
     await detail.waitFor({ state: "hidden" });

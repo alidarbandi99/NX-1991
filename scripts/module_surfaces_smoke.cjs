@@ -125,12 +125,13 @@ async function assertNutritionDetailControls(page) {
   const routes = [
     ["water", "#waterValuesTable"], ["ro", "#nutritionRoDraft"],
     ["formula", ".nutrition-formula-list"], ["fertilizer", "#solverAllowedFertilizers"],
-    ["targets", "#solverTargetsTable"], ["volume", "#nutritionVolumeDraft"],
+    ["targets", "#solverTargetsTable"],
     ["acid", '[data-acid-chemical="irrigation"]'],
     ["method", "#stockDeliveryMode"], ["output", "button"],
     ["history", "#solverHistoryCard"],
   ];
   assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperature"]').count(), 0);
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="volume"]').count(), 0);
   for (const [key, selector] of routes) {
     await page.locator('#nutritionOverview [data-nutrition-action="' + key + '"]').first().click();
     await panel.waitFor({state:"visible"});
@@ -148,6 +149,8 @@ async function assertNutritionDetailControls(page) {
       assert.equal(await control.isEnabled(), true);
       const available = await control.locator("option").evaluateAll(options => options.filter(o => !o.hidden && !o.disabled).map(o => o.value));
       for (const value of ["direct", "ab", "multi"]) assert.ok(available.includes(value), `Missing preparation mode ${value}`);
+      await control.selectOption("direct");
+      assert.equal(await panel.locator("#nutritionVolumeDraft").isVisible(),true);
     }
     assert.equal(await page.locator("dialog[open]").count(), 0);
     if (key === "acid") {

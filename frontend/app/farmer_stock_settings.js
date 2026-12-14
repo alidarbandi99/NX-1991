@@ -26,3 +26,22 @@ export function farmerAutomaticStockSettings(settings, adjusters = []) {
   }
   return result;
 }
+
+// Conservative recipe batch from configured capacity. The existing stock
+// planner determines actual active tanks, compatibility and usable capacity.
+export function farmerBatchLiters(settings, directLiters) {
+  if (!["ab", "multi"].includes(settings?.mode)) return directLiters;
+  const tanks = Object.values(settings.tanks || {});
+  if (!tanks.length) return null;
+  const capacities = [];
+  for (const tank of tanks) {
+    if (!Number.isFinite(tank.liters) || tank.liters <= 0 || !Number.isFinite(tank.factor) || tank.factor <= 1) return null;
+    const available = tank.prepared == null ? tank.liters : tank.prepared.available_liters;
+    if (!Number.isFinite(available) || available < 0 || available > tank.liters) return null;
+    const capacity = available * tank.factor;
+    if (!Number.isFinite(capacity)) return null;
+    // Preserve empty/inactive tanks for the planner's independent safety checks.
+    if (tank.role !== "inactive" && capacity > 0) capacities.push(capacity);
+  }
+  return capacities.length ? Math.min(...capacities) : null;
+}
