@@ -175,7 +175,7 @@ async function assertMobileHomeLayout(page) {
   assert.equal(await homePage.isVisible(), false);
   await home.click();
   await assertApprovedHomeActions(page);
-  await page.waitForFunction(() => document.activeElement?.dataset.panelAnchor === "solver-comparison");
+  await page.waitForFunction(() => document.activeElement?.id === "nutritionDetailTitle");
   await home.click();
 }
 
