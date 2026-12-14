@@ -45,7 +45,7 @@ function farmerComparisonLines(result, t, farmerReport) {
   return ["", comparison.title, ...buildAlignedRows(comparison.headers, comparison.rows, [1, 2, 3, 4, 5, 6]), comparison.evidence];
 }
 
-export function farmerDoseLines(fertilizers, { t, units, fertilizerCatalogue = [], locale = "en" }) {
+export function farmerDoseRows(fertilizers, { t, units, fertilizerCatalogue = [], locale = "en" }) {
   const catalogue = new Map(fertilizerCatalogue.map(item => [item.name, item]));
   const rows = fertilizers.filter(item => Number.isFinite(item.grams) && item.grams > 0).map(({ name, grams }) => {
     const material = catalogue.get(name);
@@ -55,6 +55,12 @@ export function farmerDoseLines(fertilizers, { t, units, fertilizerCatalogue = [
     const definition = material || name;
     return [identity, type, units.formatDoseDisplay(grams, definition), units.doseUnitDefinition(definition).symbol];
   });
+  return rows;
+}
+
+export function farmerDoseLines(fertilizers, options) {
+  const { t } = options;
+  const rows = farmerDoseRows(fertilizers, options);
   return [t("solver.farmer.usedFertilizers"), ...(rows.length
     ? buildAlignedRows([t("common.fertilizer"), t("common.productType"), t("common.amount"), t("common.unit")], rows, [2])
     : [t("solver.noFertilizersCalculated")])];
@@ -220,17 +226,32 @@ function labInputStatus(used, linked) {
   return linked ? "reviewedOnly" : "notLinked";
 }
 
-function buildPracticalFarmerReport({ result, t, units, fertilizerCatalogue, locale, liters }, verified) {
-  const comparison = farmerNutrientComparison(result, t);
-  const volume = units.formatVolumeValue(units.litersToDisplayVolume(liters)) + " " + units.getVolumeUnitDefinition().symbol;
-  return [t("solver.clipboardTitle"), ...(!verified ? [t("solver.reportStatus.applicationUnverified"), ...(result?.delivery_checks?.can_apply === false ? [deliveryReviewText(result, t)] : [])] : []), t("stock.context", { volume }),
-    ...farmerPreparationLines(result?.delivery_plan, t, verified),
-    "", ...farmerDoseLines(result?.fertilizers || [], { t, units, fertilizerCatalogue, locale }),
-    "", comparison.title, ...buildAlignedRows(comparison.headers, comparison.rows, [1, 2, 3, 4, 5, 6]), comparison.evidence,
-    ...diagnosticWarningLines(result, t, value => formatNumber(value, NUTRIENT_FORMATTER), { farmerReport: true }),
-  ].join("\n");
+// One report model for screen, archive and export; never changes approval.
+export function farmerReportVerified(result) {
+  const plan=result?.delivery_plan, checks=result?.delivery_checks;
+  return result?.nutrient_diagnostics?.feasibility?.application_status==="verified_targets"
+    && (!checks || checks.can_apply===true) && Boolean(plan?.complete && plan.exportable);
 }
-
+export function buildPracticalFarmerDocument({result,t,units,fertilizerCatalogue,locale,liters}) {
+  const verified=farmerReportVerified(result);
+  const comparison=farmerNutrientComparison(result,t);
+  const volume=Number.isFinite(liters)?units.formatVolumeValue(units.litersToDisplayVolume(liters))+" "+units.getVolumeUnitDefinition().symbol:"—";
+  const key="solver.farmer.";
+  const recognized=new Set(["delivered_target_outside_bounds","delivered_targets_unverified","nutrient_targets_unverified"]);
+  const notices=[...new Set((result?.delivery_checks?.blocking_reasons||[]).map(reason=>t(key+(recognized.has(reason)?reason:"reviewRequired"))))];
+  const preparation=farmerPreparationLines(result?.delivery_plan,t,verified);
+  const doses=farmerDoseRows(result?.fertilizers||[],{t,units,fertilizerCatalogue,locale});
+  return {title:t("solver.clipboardTitle"),verified,notices:verified?[]:[t("solver.reportStatus.applicationUnverified"),...notices],context:t("stock.context",{volume}),sections:[
+    {key:"preparation",title:preparation[0],lines:preparation.slice(1)},
+    {key:"doses",title:t(key+"usedFertilizers"),headers:[t("common.fertilizer"),t("common.productType"),t("common.amount"),t("common.unit")],rows:doses,lines:doses.length?[]:[t("solver.noFertilizersCalculated")]},
+    {key:"comparison",title:comparison.title,headers:comparison.headers,rows:comparison.rows,lines:[comparison.evidence]},
+    {key:"warnings",title:t(key+"warnings"),lines:[...new Set(diagnosticWarningLines(result,t,value=>formatNumber(value,NUTRIENT_FORMATTER),{farmerReport:true}))]},
+  ]};
+}
+export function farmerDocumentText(doc) {
+  return [doc.title,...doc.notices,doc.context,...doc.sections.flatMap(section=>["",section.title,
+    ...(section.headers&&section.rows?.length?[section.headers.join(" | "),...section.rows.map(row=>row.join(" | "))]:[]),...(section.lines||[])])].join("\n");
+}
 export function buildReviewedSolverPrintableText(options) {
   const { result, t, units, allowManualReport = false, farmerReport = false } = options;
   const plan = result?.delivery_plan;
@@ -238,7 +259,7 @@ export function buildReviewedSolverPrintableText(options) {
   const verified = result?.nutrient_diagnostics?.feasibility?.application_status === "verified_targets"
     && (!checks || checks.can_apply === true) && (!plan || plan.exportable);
   const manual = !verified && allowManualReport && manualReportAllowed(result);
-  if (farmerReport) return buildPracticalFarmerReport(options, Boolean(verified && plan?.complete && plan.exportable));
+  if (farmerReport) return farmerDocumentText(buildPracticalFarmerDocument(options));
   const text = buildSolverPrintableText({ ...options, includeDoses: verified || manual });
   const review = deliveryReviewText(result, t);
   const deliveryText = verified && plan?.exportable ? buildStockClipboardText(plan, t, units) : "";
@@ -248,7 +269,7 @@ export function buildReviewedSolverPrintableText(options) {
   return [status, heading, text, review, deliveryText].filter(Boolean).join("\n\n");
 }
 
-export async function buildCurrentSolverPrintableText({ result, request, api, t, units, allowManualReport, farmerReport, isCurrent, getScienceReport, fertilizerCatalogue, locale }) {
+export async function buildCurrentSolverPrintableText({ result, request, api, t, units, allowManualReport, farmerReport, structured = false, isCurrent, getScienceReport, fertilizerCatalogue, locale }) {
   const calculateData = {
     liters: request.liters,
     fertilizers: result.fertilizers,
@@ -269,6 +290,13 @@ export async function buildCurrentSolverPrintableText({ result, request, api, t,
     }
   }
   if (!isCurrent()) return null;
-  const report = buildReviewedSolverPrintableText({ result, calculation, liters: calculateData.liters, osmosisPercent: calculateData.osmosis_percent, t, units, allowManualReport, farmerReport, fertilizerCatalogue, locale });
-  return [verificationNotice, report, getScienceReport({ farmerReport })].filter(Boolean).join("\n\n");
+  const options = { result, calculation, liters: calculateData.liters, osmosisPercent: calculateData.osmosis_percent, t, units, allowManualReport, farmerReport, fertilizerCatalogue, locale };
+  const science = getScienceReport({ farmerReport });
+  if (structured && farmerReport) {
+    const document = buildPracticalFarmerDocument(options);
+    if (verificationNotice) document.notices.push(verificationNotice);
+    if (science) document.sections.push({key:"science",title:t("solver.farmer.details"),lines:String(science).split("\n")});
+    return { document, text:farmerDocumentText(document) };
+  }
+  return [verificationNotice, buildReviewedSolverPrintableText(options), science].filter(Boolean).join("\n\n");
 }

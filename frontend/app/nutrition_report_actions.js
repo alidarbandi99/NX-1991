@@ -8,6 +8,13 @@ const labels = {
 };
 export function addNutritionReportActions({ commands, output, text, i18n, notifications, current, copyLabel }) {
   const [pdfLabel, printLabel] = labels[i18n.getLocale()] || labels.en;
+  const more=document.createElement("details");
+  more.className="nutrition-report-more";
+  const summary=document.createElement("summary");
+  summary.textContent=i18n.t("solver.farmer.details");
+  const secondary=document.createElement("div");
+  secondary.className="nutrition-report-secondary";
+  more.append(summary,secondary);
   function button(key, label, action) {
     const control = document.createElement("button");
     control.type = "button";
@@ -19,7 +26,7 @@ export function addNutritionReportActions({ commands, output, text, i18n, notifi
       try { await action(control); }
       catch (error) { if (current()) notifications.reportError(error); }
     });
-    commands.append(control);
+    (key==="text"?commands:secondary).append(control);
   }
   button("text", i18n.t("tissue.manualDownload"), () => downloadFarmerText(text, "nutrition"));
   button("pdf", pdfLabel, async control => {
@@ -36,5 +43,6 @@ export function addNutritionReportActions({ commands, output, text, i18n, notifi
     } finally { if (current()) control.disabled = false; }
   });
   button("copy", copyLabel, () => notifications.copyText(text));
-  button("print", printLabel, () => printFarmerReport(output, i18n));
+  button("print", printLabel, () => printFarmerReport(output, i18n, true));
+  return {more,secondary};
 }

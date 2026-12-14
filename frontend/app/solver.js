@@ -506,10 +506,10 @@ function persistSolverAutoApplyPreference() {
   storageSet(SOLVER_AUTO_APPLY_KEY, solverAutoApplyInput.checked);
 }
 
-async function buildSolverClipboardText({ farmerReport = false } = {}) {
+async function buildSolverClipboardText({ farmerReport = false, structured = false } = {}) {
   const result = lastSolveResult;
   return buildCurrentSolverPrintableText({ result, request: lastSolveRequest, api, t, units,
-    allowManualReport: strictReportInput?.checked === false, farmerReport, isCurrent: () => result === lastSolveResult, getScienceReport: tissueContextView.reportText,
+    allowManualReport: strictReportInput?.checked === false, farmerReport, structured, isCurrent: () => result === lastSolveResult, getScienceReport: tissueContextView.reportText,
     fertilizerCatalogue: fertilizerOptions, locale: i18n.getLocale() });
 }
 

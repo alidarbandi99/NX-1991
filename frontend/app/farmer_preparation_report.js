@@ -7,10 +7,18 @@ function acidLines(advice, t) {
   const dose = Number.isFinite(advice.estimated_product_ml) ? amount(advice.estimated_product_ml, "mL") : amount(advice.estimated_product_g, "g");
   return [t(key("prepAcidEstimate")) + ": " + advice.chemical + " · " + dose, t("stock.acidSafety")];
 }
+function ingredientAmount(value, unit) {
+  if (unit==="g" && Number.isFinite(value) && value!==0) {
+    if (Math.abs(value)>=1000) return amount(value/1000,"kg");
+    if (Math.abs(value)<.001) return amount(value*1000000,"µg");
+    if (Math.abs(value)<1) return amount(value*1000,"mg");
+  }
+  return amount(value,unit);
+}
 function scopeLines(scope, items, plan, t) {
   const reading = plan.delivery?.manual_ph?.[scope] || {};
   const acid = plan.settings?.water_acid_advice?.[scope];
-  const lines = items.map(item => item.name + " — " + amount(item.stock_amount ?? item.separate_delivery_ml ?? item.recipe_amount, item.unit));
+  const lines = items.map(item => item.name + " — " + ingredientAmount(item.stock_amount ?? item.separate_delivery_ml ?? item.recipe_amount, item.unit));
   lines.push(t(key("prepMeasuredPh")) + ": " + (reading.measured_ph ?? "—"));
   if (Number.isFinite(acid?.residual_meq_l)) lines.push(t(key("prepResidual")) + ": " + acid.residual_meq_l);
   return [...lines, ...(!Number.isFinite(reading.measured_ph) ? [t(key("prepUnknownPh"))] : [t(key("prepRecheckPh"))]), ...acidLines(reading.water_treatment, t)];

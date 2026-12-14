@@ -57,6 +57,7 @@ async function openStep(page,key){
     if (!(await panel.locator(".nutrition-report-content").count())) {
       await panel.locator("#nutritionDetailBody > button").click();
     }
+    if(key==="waterBreakdown") await panel.locator(".nutrition-report-more summary").click();
     await link.waitFor({state:"visible"});
     await link.click();
   } else {
@@ -721,7 +722,11 @@ async function exerciseRecipe(page){
   console.log("NUTRITION AUTOMATIC MIXTURE CHEMISTRY WITHOUT SETUP CARD PASS");
   await page.locator('#nutritionDetailPanel[data-navigation-key="report"]').waitFor();
   panel=page.locator("#nutritionDetailPanel");
+  await panel.locator(".nutrition-report-more summary").waitFor();
+  assert.equal(await panel.locator('[data-nutrition-report="pdf"]').isVisible(),false);
+  await panel.locator(".nutrition-report-more summary").click();
   await panel.locator('[data-nutrition-report="pdf"]').waitFor();
+  assert.ok(await panel.locator(".nutrition-report-table tbody tr").count()>0);
   assert.equal(await panel.locator("[data-report-detail]").count(),3);
   await panel.locator("[data-report-diagnostics]").waitFor();
   assert.match(await panel.locator("[data-report-diagnostics]").textContent(),/عدم قطعیت کمی‌سازی نشده/);
@@ -737,6 +742,7 @@ async function exerciseRecipe(page){
         return i18n.t("solver.clipboardTitle");
       },locale);
       await page.waitForFunction(heading => document.querySelector(".nutrition-printable")?.textContent.includes(heading),heading);
+      await panel.locator(".nutrition-report-more summary").click();
       await panel.getByRole("button",{name:pdfLabel,exact:true}).waitFor();
       assert.equal(await panel.getAttribute("data-navigation-key"),"report");
       assert.equal(await panel.locator("[data-report-detail]").count(),3);

@@ -2028,3 +2028,23 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
+
+/* Structured farmer report: native tables with isolated numbers. */
+#nutritionDetailPanel .nutrition-report-content { padding:.65rem; border-inline-start:1px solid var(--app-border); }
+.nutrition-printable { display:grid; gap:.75rem; min-width:0; text-align:start; }
+.nutrition-printable h3,.nutrition-report-section h4 { margin:0 0 .4rem; color:#236a51; font-weight:700; }
+.nutrition-report-section { min-width:0; padding:.65rem; border:1px solid var(--app-border); border-radius:.65rem; }
+.nutrition-report-section p,.nutrition-printable p { margin:.2rem 0; line-height:1.6; overflow-wrap:anywhere; unicode-bidi:plaintext; text-align:start; }
+.nutrition-report-notice { border-inline-start:3px solid #a76b20; padding:.55rem .65rem; background:var(--app-panel); }
+.nutrition-report-table-wrap { overflow-x:auto; min-width:0; max-width:100%; }
+.nutrition-report-table { width:100%; border-collapse:collapse; font-size:.8rem; }
+.nutrition-report-table th,.nutrition-report-table td { border-bottom:1px solid var(--app-border); padding:.4rem .3rem; text-align:start; vertical-align:top; }
+.nutrition-report-table th { background:var(--app-panel); font-weight:700; }
+.nutrition-report-table .nutrition-report-number { direction:ltr; unicode-bidi:isolate; text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.nutrition-report-table [scope=row] { direction:ltr; unicode-bidi:isolate; white-space:nowrap; }
+.nutrition-report-more { flex:1 1 100%!important; border:1px solid var(--app-border); border-radius:.6rem; padding:.45rem .65rem; }
+.nutrition-report-more summary { cursor:pointer; font-weight:650; min-height:32px; }
+.nutrition-report-secondary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; margin-top:.4rem; }
+.nutrition-report-section summary { cursor:pointer; font-weight:700; color:#236a51; }
+.nutrition-report-spacer { height:.5rem; }
+@media print { .nutrition-report-table-wrap { overflow:visible; } }

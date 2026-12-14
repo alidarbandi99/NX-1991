@@ -1,5 +1,11 @@
 export default {
   "en": {
+    "solver.farmer.details": "More options",
+    "solver.farmer.warnings": "Warnings and review",
+    "solver.farmer.delivered_target_outside_bounds": "Final concentration is outside the documented limits.",
+    "solver.farmer.delivered_targets_unverified": "Final concentrations have not been verified.",
+    "solver.farmer.nutrient_targets_unverified": "Nutrient targets have not been verified.",
+    "solver.farmer.reviewRequired": "Additional checks are required before use.",
     "solver.farmer.deficit": "Deficit",
     "solver.farmer.surplus": "Surplus",
     "solver.farmer.prepared": "Final solution after preparation (mg/L)",
@@ -29,6 +35,12 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Acid dose unavailable: check inputs."
   },
   "fa": {
+    "solver.farmer.details": "گزینه‌های بیشتر",
+    "solver.farmer.warnings": "هشدارها و موارد بازبینی",
+    "solver.farmer.delivered_target_outside_bounds": "غلظت نهایی خارج از حدود مستند است.",
+    "solver.farmer.delivered_targets_unverified": "غلظت نهایی عناصر تأیید نشده است.",
+    "solver.farmer.nutrient_targets_unverified": "تأمین اهداف تغذیه‌ای تأیید نشده است.",
+    "solver.farmer.reviewRequired": "پیش از مصرف، کنترل‌های تکمیلی لازم است.",
     "solver.farmer.deficit": "کسری",
     "solver.farmer.surplus": "مازاد",
     "solver.farmer.prepared": "محلول نهایی پس از آماده‌سازی (mg/L)",
@@ -43,7 +55,7 @@ export default {
     "solver.farmer.prepMissing": "برنامه آماده‌سازی موجود نیست.",
     "solver.farmer.prepDirect": "افزودن مستقیم",
     "solver.farmer.prepTank": "مخزن {tank}",
-    "solver.farmer.prepUnused": "مخزن {tank}: بدون کود",
+    "solver.farmer.prepUnused": "مخزن {tank}: استفاده نمی‌شود",
     "solver.farmer.prepMeasuredPh": "pH اندازه‌گیری‌شده",
     "solver.farmer.prepUnknownPh": "pH همین آب یا محلول را اندازه بگیرید؛ مقدار هدف را حدس نزنید.",
     "solver.farmer.prepRecheckPh": "پس از آماده‌سازی pH را دوباره اندازه بگیرید؛ فقط از هدف مستند استفاده کنید.",
@@ -58,6 +70,12 @@ export default {
     "solver.farmer.prepAcidUnavailable": "دوز اسید موجود نیست؛ اطلاعات ورودی را بررسی کنید."
   },
   "de": {
+    "solver.farmer.details": "Weitere Optionen",
+    "solver.farmer.warnings": "Warnungen und Prüfung",
+    "solver.farmer.delivered_target_outside_bounds": "Endkonzentration außerhalb belegter Grenzen.",
+    "solver.farmer.delivered_targets_unverified": "Endkonzentrationen nicht verifiziert.",
+    "solver.farmer.nutrient_targets_unverified": "Nährstoffziele nicht verifiziert.",
+    "solver.farmer.reviewRequired": "Weitere Prüfungen vor Verwendung nötig.",
     "solver.farmer.deficit": "Fehlmenge",
     "solver.farmer.surplus": "Überschuss",
     "solver.farmer.prepared": "Endlösung nach der Bereitung (mg/L)",
@@ -87,6 +105,12 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Säuredosis nicht verfügbar; Eingaben prüfen."
   },
   "es": {
+    "solver.farmer.details": "Más opciones",
+    "solver.farmer.warnings": "Avisos y revisión",
+    "solver.farmer.delivered_target_outside_bounds": "Concentración final fuera de límites documentados.",
+    "solver.farmer.delivered_targets_unverified": "Concentraciones finales sin verificar.",
+    "solver.farmer.nutrient_targets_unverified": "Objetivos nutricionales sin verificar.",
+    "solver.farmer.reviewRequired": "Se requieren controles adicionales antes del uso.",
     "solver.farmer.deficit": "Déficit",
     "solver.farmer.surplus": "Exceso",
     "solver.farmer.prepared": "Solución final tras la preparación (mg/L)",
@@ -116,6 +140,12 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Dosis ácida no disponible; revisar datos."
   },
   "nl": {
+    "solver.farmer.details": "Meer opties",
+    "solver.farmer.warnings": "Waarschuwingen en controle",
+    "solver.farmer.delivered_target_outside_bounds": "Eindconcentratie buiten gedocumenteerde grenzen.",
+    "solver.farmer.delivered_targets_unverified": "Eindconcentraties niet geverifieerd.",
+    "solver.farmer.nutrient_targets_unverified": "Voedingsdoelen niet geverifieerd.",
+    "solver.farmer.reviewRequired": "Extra controles vereist vóór gebruik.",
     "solver.farmer.deficit": "Tekort",
     "solver.farmer.surplus": "Overschot",
     "solver.farmer.prepared": "Eindoplossing na bereiding (mg/L)",
@@ -145,6 +175,12 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Zuurdosis niet beschikbaar; controleer invoer."
   },
   "zh": {
+    "solver.farmer.details": "更多选项",
+    "solver.farmer.warnings": "警告和审核",
+    "solver.farmer.delivered_target_outside_bounds": "最终浓度超出有据限值。",
+    "solver.farmer.delivered_targets_unverified": "最终浓度未验证。",
+    "solver.farmer.nutrient_targets_unverified": "营养目标未验证。",
+    "solver.farmer.reviewRequired": "使用前需要进一步检查。",
     "solver.farmer.deficit": "缺量",
     "solver.farmer.surplus": "超量",
     "solver.farmer.prepared": "配制后的最终营养液（mg/L）",
