@@ -17,17 +17,41 @@ const routes = [
   ["mode",".nutrition-choice"],["waterBreakdown",".table-wrap, .hint"],["output","button"],
   ["economics","#solverEconomics"],["overrides","#solverOverrides"],["advanced","#solverConfigModel"],["prepPlan","button"],
 ];
+const specialistRoutes = { advanced: ["General","nutritionExpert"], nutrientLimits: ["General","nutritionLimits"], chemistry: ["General","nutritionChemistry"], inventory: ["Devices","nutritionUncertainty"] };
+const reportRoutes = new Set(["comparison","waterBreakdown","prepPlan"]);
 async function closeStep(page) {
   const panel=page.locator("#nutritionDetailPanel");
   if (await panel.isVisible()) {
     await page.goBack();
     await panel.waitFor({state:"hidden"});
   }
+  if (await page.locator("#settingsOverview").isVisible()) {
+    await page.goBack();
+    await page.locator("#nutritionWorkbench").waitFor({state:"visible"});
+  }
 }
 async function openStep(page,key){
   const panel=page.locator("#nutritionDetailPanel");
   await closeStep(page);
-  await page.locator(`#nutritionOverview [data-nutrition-action="${key}"]:not([data-target-element])`).first().click();
+  if (Object.hasOwn(specialistRoutes,key)) {
+    await page.locator('#mobileAppNavigation [data-dashboard-route="profile"]').click();
+    const settings=page.locator("#settingsOverview");
+    await settings.waitFor();
+    const [tab, route]=specialistRoutes[key];
+    await settings.locator('[data-tab="'+tab+'"]').click();
+    await settings.locator('[data-open="'+route+'"]').click();
+  } else if (reportRoutes.has(key)) {
+    await page.locator('#nutritionOverview [data-nutrition-action="report"]').click();
+    await panel.waitFor({state:"visible"});
+    const link=panel.locator('[data-report-detail="'+key+'"]');
+    if (!(await panel.locator(".nutrition-report-content").count())) {
+      await panel.locator("#nutritionDetailBody > button").click();
+    }
+    await link.waitFor({state:"visible"});
+    await link.click();
+  } else {
+    await page.locator(`#nutritionOverview [data-nutrition-action="${key}"]:not([data-target-element])`).first().click();
+  }
   await panel.waitFor({state:"visible"});
   assert.equal(await panel.getAttribute("data-navigation-key"),key);
   assert.equal(await page.locator("dialog[open]").count(),0);
@@ -115,7 +139,7 @@ async function exerciseMainButtons(page) {
     "history", "report", "water", "ro", "roAnalysis", "waterBank",
     "cultivation", "substrates", "crop", "stage", "formula", "mode", "fertilizer", "economics", "overrides",
     "volume", "acid", "prepAcid", "temperature", "method", "tankSettings", "output", "targets",
-    "advanced", "nutrientLimits", "waterBreakdown", "inventory", "chemistry", "comparison", "prepPlan", "checks", "calculate",
+    "checks", "calculate",
   ]);
   for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {
     const panel = await openStep(page, action);
@@ -127,7 +151,16 @@ async function exerciseMainButtons(page) {
     await closeStep(page);
   }
   await cards.and(page.locator('[data-nutrition-action="checks"]')).click();
-  assert.equal(await page.locator("#nutritionDetailPanel").isVisible(),false);
+  const review=page.locator("#nutritionDetailPanel");
+  await review.waitFor({state:"visible"});
+  assert.equal(await review.getAttribute("data-navigation-key"),"report");
+  assert.equal(await review.locator("[data-report-detail]").count(),0);
+  await closeStep(page);
+  for(const key of Object.keys(specialistRoutes)){
+    const panel=await openStep(page,key);
+    await panel.locator(controls.get(key)).waitFor();
+    await closeStep(page);
+  }
   await openStep(page,"output");
   const output = page.locator("#nutritionDetailBody > button");
   await output.last().click();
@@ -785,6 +818,8 @@ async function exerciseRecipe(page){
   assert.equal(payload.liters,1000);assert.equal(payload.targets.N_total,131);
   assert.equal(payload.stock_settings.mode,"direct");
   assert.equal(payload.stock_settings.chemistry_screen_enabled,true);
+  assert.equal(Object.hasOwn(payload,"inventory_uncertainty"),false);
+  assert.equal(Object.hasOwn(payload,"solution_chemistry"),false);
   assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperatureEvidence"]').count(),0);
   assert.deepEqual(payload.fertilizer_prices_per_kg,economics.prices);
   for(const [name,value] of Object.entries(economics.stock))assert.equal(payload.fertilizer_stock_kg[name],value,name);
@@ -808,6 +843,9 @@ async function exerciseRecipe(page){
   await page.locator('#nutritionDetailPanel[data-navigation-key="report"]').waitFor();
   panel=page.locator("#nutritionDetailPanel");
   await panel.locator('[data-nutrition-report="pdf"]').waitFor();
+  assert.equal(await panel.locator("[data-report-detail]").count(),3);
+  await panel.locator("[data-report-diagnostics]").waitFor();
+  assert.match(await panel.locator("[data-report-diagnostics]").textContent(),/عدم قطعیت کمی‌سازی نشده/);
   await download(page,panel.locator('[data-nutrition-report="pdf"]'),".pdf");
   await download(page,panel.locator('[data-nutrition-report="text"]'),".txt");
   await page.evaluate(()=>globalThis.navigator.clipboard.writeText(""));
