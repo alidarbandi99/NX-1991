@@ -37,6 +37,12 @@ export function farmerNutrientComparison(result, t, format = value => formatNumb
   };
 }
 
+function farmerComparisonLines(result, t, farmerReport) {
+  if (!farmerReport) return [];
+  const comparison = farmerNutrientComparison(result, t);
+  return ["", comparison.title, ...buildAlignedRows(comparison.headers, comparison.rows, [1, 2, 3, 4, 5, 6]), comparison.evidence];
+}
+
 export function buildSolverPrintableText({
   result,
   calculation = {},
@@ -127,10 +133,7 @@ export function buildSolverPrintableText({
       [1, 2, 3, 4, 5],
     ),
   );
-  if (farmerReport) {
-    const comparison = farmerNutrientComparison(result, t);
-    lines.push("", comparison.title, ...buildAlignedRows(comparison.headers, comparison.rows, [1, 2, 3, 4, 5, 6]), comparison.evidence);
-  }
+  lines.push(...farmerComparisonLines(result, t, farmerReport));
   lines.push(...diagnosticWarningLines(result, t, (value) => formatNumber(value, NUTRIENT_FORMATTER), { farmerReport }));
 
   lines.push("");

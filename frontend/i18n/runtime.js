@@ -12,6 +12,7 @@ import nl from "./nl.js";
 import zh from "./zh.js";
 import solverAlternatives from "./solver_alternatives.js";
 import solverReports from "./solver_reports.js";
+import farmerNutritionMessages from "./farmer_nutrition_messages.js";
 import extendedMessages from "./extended_messages.js";
 import industrialUi from "./industrial_ui.js";
 import tissueMessages from "./tissue_messages.js";
@@ -25,7 +26,7 @@ export const DEFAULT_LOCALE = "en";
 export const LOCALE_STORAGE_KEY = "horticalc.locale";
 const baseCatalogs = { de: { ...de, ...industrialFormDe }, en: { ...en, ...industrialFormEn }, es: { ...es, ...industrialFormEs }, fa: { ...fa, ...industrialFormFa }, nl: { ...nl, ...industrialFormNl }, zh: { ...zh, ...industrialFormZh } };
 const catalogs = Object.fromEntries(Object.entries(baseCatalogs).map(([locale, catalog]) => [
-  locale, Object.freeze({ ...catalog, ...solverAlternatives[locale], ...solverReports[locale], ...industrialUi[locale], ...extendedMessages[locale], ...tissueMessages[locale], ...scienceMessages[locale], ...scientificContext[locale], ...landMessages[locale], ...waterLabMessages[locale], ...dashboardMessages[locale] }),
+  locale, Object.freeze({ ...catalog, ...solverAlternatives[locale], ...solverReports[locale], ...farmerNutritionMessages[locale], ...industrialUi[locale], ...extendedMessages[locale], ...tissueMessages[locale], ...scienceMessages[locale], ...scientificContext[locale], ...landMessages[locale], ...waterLabMessages[locale], ...dashboardMessages[locale] }),
 ]));
 export let supportedLocales = Object.keys(catalogs);
 const listeners = new Set();
