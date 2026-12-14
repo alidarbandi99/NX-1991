@@ -487,8 +487,10 @@ if (require.main === module) (async () => {
         await soilBank.waitFor();
         assert.equal(await soilBank.getAttribute("data-navigation-key"), "soilReference");
         assert.equal(await soilBank.locator("[data-bank-value]").count(), await page.locator("#soilReference option:not([disabled])").count());
+        await page.waitForFunction(() => document.querySelector("#soilBankPage").contains(document.activeElement));
         await page.keyboard.press("Escape");
         await soilBank.waitFor({ state: "hidden" });
+        assert.equal(await page.locator("#soilTestDialog").getAttribute("data-sl-page"), "overview");
         await page.locator("#soilTestDialog .sl-tabs [data-sl-go=overview]").click();
         await page.locator("#soilTestDialog .sl-actions [data-sl-go=compare]").click();
         await page.locator("#soilSavedSample").waitFor();

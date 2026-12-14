@@ -237,7 +237,15 @@ async function exerciseMobileNavigation() {
   picker.value = "";
   picker.dispatchEvent(new Event("change", { bubbles: true }));
   check(q("#atlasMapFrame").getBoundingClientRect().height > 100, "Native atlas viewport is not available");
-  check(atlas.hidden && !atlas.hasAttribute("src") && q("#atlasZoomIn").disabled, "Unselected field must not display imagery or enable zoom");
+  check(atlas.hidden && !atlas.hasAttribute("src") && q("#atlasMapFrame").dataset.mapKind === "empty", "Unselected field must not display archived imagery");
+  check(!q("#atlasZoomIn").disabled, "Unselected map must permit location selection");
+  check([...document.querySelectorAll("#mobileAtlas [data-atlas-needs-field], #mobileAtlas [data-atlas-index]")].every(button => button.disabled), "Field-specific actions remain locked without a field");
+  q("#atlasZoomIn").click();
+  await until(() => q(".atlas-location-tiles")?.getClientRects().length > 0, "Native world map picker opens without a field");
+  const closeMapPicker = [...document.querySelectorAll(".atlas-location-actions button")].at(-1);
+  check(closeMapPicker && !closeMapPicker.disabled, "Native location picker close control");
+  closeMapPicker.click();
+  await until(() => !q(".atlas-location-tiles")?.getClientRects().length, "Native world map picker closes");
   check(tab("map").querySelector("use").getAttribute("href") === "#home-satellite", "Native atlas satellite icon");
   // CI-only fixture exercises actual native WebView rendering and IndexedDB.
   // Live provider imagery is independently verified by land_browser and land_live.
@@ -269,7 +277,8 @@ async function exerciseMobileNavigation() {
     check(atlas.style.width === "100%", "Native atlas recenter did not reset zoom");
     picker.value = "";
     picker.dispatchEvent(new Event("change", { bubbles: true }));
-    check(atlas.hidden && q("#atlasZoomIn").disabled, "Native map must clear on deselection");
+    check(atlas.hidden && !atlas.hasAttribute("src") && q("#atlasMapFrame").dataset.mapKind === "empty", "Native archived map must clear on deselection");
+    check(!q("#atlasZoomIn").disabled, "Native location picker remains available after deselection");
   } finally {
     await deleteReport(id);
     await until(() => ![...picker.options].some(option => option.value === id), "Native atlas archive removal");
@@ -308,7 +317,7 @@ async function exerciseMobileNavigation() {
   }
   tab("home").click();
   check(home.getClientRects().length > 0, "Native home did not return");
-  return { tabs: Object.keys(views), atlas_image: true, atlas_empty_without_selection: true, atlas_fixture_only: true, language_auto_close: true, physical_order_preserved: true, water_laboratory_report: true, soil_laboratory_report: true, settings_subpages: true, locales };
+  return { tabs: Object.keys(views), atlas_image: true, atlas_empty_without_selection: true, atlas_location_picker: true, atlas_fixture_only: true, language_auto_close: true, physical_order_preserved: true, water_laboratory_report: true, soil_laboratory_report: true, settings_subpages: true, locales };
 }
 
 // Android's host runner sends real KEYCODE_BACK events. No JS history.back() here.

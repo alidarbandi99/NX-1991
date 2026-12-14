@@ -185,8 +185,16 @@ async function assertNutritionAndSoilRoutes(page, locale) {
   assert.equal(await bank.locator(".sl-options button").count(), await soil.locator("#soilReference option:not([disabled])").count());
   assert.equal(await bank.getAttribute("data-navigation-key"), "soilReference");
   assert.equal(await page.locator("dialog[open]").count(), 0);
+  await page.waitForFunction(() => document.querySelector("#soilBankPage").contains(document.activeElement));
   await page.keyboard.press("Escape");
   await bank.waitFor({ state: "hidden" });
+  assert.equal(await soil.getAttribute("data-sl-page"), "overview");
+  await soil.locator('.sl-status [data-sl-go="reference"]').click();
+  await bank.waitFor();
+  await bank.locator('input[type="search"]').focus();
+  await page.keyboard.press("Escape");
+  await bank.waitFor({state:"hidden"});
+  assert.equal(await soil.getAttribute("data-sl-page"), "overview");
   await soil.locator('.sl-tabs [data-sl-go="analysis"]').click();
   await soil.locator("#soilAdvancedEntry").check();
   await soil.locator("#soilSampleName").fill("route-test");

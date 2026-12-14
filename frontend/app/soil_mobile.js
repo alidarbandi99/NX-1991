@@ -90,7 +90,13 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  const emptyReport=node("p","sl-report-empty");emptyReport.dataset.slPane="report";
  reportActions.append(editReport,viewReport);q("soilStatus").before(reportActions,emptyReport);
  const desktopAnchors={overview:"soilOverview",analysis:"soilMeasurements",reference:"soilReference",fields:"soilAtlasField",physical:"soilRootDepth",texture:"soilMeasurements",fertility:"soilMeasurements",history:"soilHistoryList",compare:"soilCompareWith",report:"soilResult"};
- function navigate(key,options){root.dataset.slRouted="true";onNavigate(key,options);if(!mobile())q(desktopAnchors[key])?.scrollIntoView({block:"nearest"});}
+ function navigate(key,options){
+  root.dataset.slRouted="true";
+  // The shell's deferred anchor focus must not steal focus from a routed bank.
+  const bank=Boolean(bankRoutes[key]);
+  onNavigate(key,bank?{...options,scroll:false}:options);
+  if(!mobile()&&!bank)q(desktopAnchors[key])?.scrollIntoView({block:"nearest"});
+ }
  const advanced=q("soilAdvancedEntry");
  const updateEntryMode=()=>{root.toggleAttribute("data-sl-simple", !advanced.checked && q("soilReference").value === "iran_lab_general" && ["analysis","texture","fertility"].includes(root.dataset.slPage));};
  advanced.addEventListener("change",updateEntryMode);
@@ -137,8 +143,13 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
   const render=()=>{list.replaceChildren();const term=search.value.toLocaleLowerCase();for(const [v,n] of choices(id)){if(!String(n).toLocaleLowerCase().includes(term))continue;const b=node("button","");b.type="button";b.dataset.bankValue=v;b.textContent=n;b.setAttribute("aria-pressed",String(el.value===v));b.onclick=()=>{el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));onBack();};list.append(b)}
    if(!list.children.length){const p=node("p","");p.textContent=text(23);list.append(p)}};
   search.addEventListener("input",render);renderActivePicker=render;render();picker.hidden=false;h.tabIndex=-1;h.focus({preventScroll:true});
+  window.requestAnimationFrame(()=>{
+   if(picker.hidden||root.dataset.slBank!==id||!h.isConnected||!picker.getClientRects().length)return;
+   picker.scrollIntoView({block:"start",behavior:"instant"});
+   if(!picker.contains(document.activeElement))h.focus({preventScroll:true});
+  });
  }
- picker.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();event.stopPropagation();if(!event.repeat)onBack();}});
+ root.addEventListener("keydown",event=>{if(event.key==="Escape"&&!picker.hidden&&root.dataset.slBank){event.preventDefault();event.stopPropagation();if(!event.repeat)onBack();}});
  const addChoice=(id,route)=>{const el=q(id);if(!el||el.dataset.slPicker)return;const b=node("button","sl-choice");b.type="button";b.dataset.slSource=id;b.textContent=text(24);b.onclick=()=>navigate(route);el.after(b);el.dataset.slPicker="1";};
  for(const [route,id] of Object.entries(bankRoutes))addChoice(id,route);
  root.addEventListener("click", event => {
