@@ -111,3 +111,15 @@ test("stored satellite index report rejects values that cannot be rendered as fi
   assert.throws(()=>previewTileURL("unknown",2,1,1));
   assert.throws(()=>previewTileURL("tcc",2,1,4));
 });
+
+test("Planetary archive rejects signed or unrelated raster URLs",async()=>{
+  const {validateRaster,BAND_KEYS}=await import("../../frontend/app/land_raster.js");
+  const id="S2B_MSIL2A_20250127T065723_N0511_R120_T40RER_20250127T083504";
+  const root="https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/test/";
+  const bands=Object.fromEntries(BAND_KEYS.map(key=>[key,{href:root+key+".tif",scale:key==="scl"?1:.0001,offset:key==="scl"?0:-.1,nodata:0,raw:globalThis.btoa(String.fromCharCode(200,0))}]));
+  const d={kind:"raster",provider:"planetary",box,source:"https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/"+id,calibration_source:root+"MTD_MSIL2A.xml",scene:{id,datetime:"2025-01-27T07:01:52Z"},retrieved:"2025-01-28T00:00:00Z",grid:{epsg:32640,width:1,height:1,west:500000,north:3000000},bands,resolution_m:20,cloud_masked:true};
+  assert.equal(validateRaster(d),d);
+  assert.throws(()=>validateRaster({...d,provider:"earth"}));
+  assert.throws(()=>validateRaster({...d,calibration_source:"https://example.com/data.xml"}));
+  assert.throws(()=>validateRaster({...d,bands:{...bands,red:{...bands.red,href:root+"red.tif?sig=temporary"}}}));
+});

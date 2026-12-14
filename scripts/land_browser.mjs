@@ -172,6 +172,26 @@ try{
     await page.locator("#atlasMapFrame").waitFor();
     console.log("ATLAS SCIENCE ROUTE PASS",route);
   }
+  // Independent provider download using the exact same shipped raster adapter.
+  const planetary=await page.evaluate(async()=>{
+    const {searchSentinel}=await import("/app/land_core.js");
+    const {downloadRaster,rasterIndex}=await import("/app/land_raster.js");
+    const box=[57.1,27.2,57.11,27.21];
+    const catalog=await searchSentinel(box,"2025-01-01","2025-01-31","planetary");
+    let last;
+    for(const scene of catalog.scenes.filter(s=>s.cloud_percent!==null&&s.cloud_percent<40).slice(0,3)){
+      try{
+        const raster=await downloadRaster(box,scene);
+        const results=Object.fromEntries(["ndvi","ndmi","ndwi","ndre"].map(key=>{const r=rasterIndex(raster,key);return [key,{mean:r.mean,count:r.count}]}));
+        if(Object.values(results).every(r=>r.count>0))return {provider:raster.provider,source:raster.source,calibration:raster.calibration_source,results,tokenPersisted:Object.values(raster.bands).some(b=>b.href.includes("?"))};
+      }catch(error){last=error.message;}
+    }
+    throw new Error("Microsoft real raster: "+(last||"no valid scene"));
+  });
+  assert.equal(planetary.provider,"planetary");
+  assert.equal(planetary.tokenPersisted,false);
+  for(const [key,r] of Object.entries(planetary.results))assert.ok(Number.isFinite(r.mean)&&Math.abs(r.mean)<=1&&r.count>0,key);
+  console.log("REAL PLANETARY FOUR INDICES",JSON.stringify(planetary));
   console.log("LAND BROWSER PASS: real Sentinel / ISRIC / WorldCover, Persian inputs, map selection, IndexedDB offline restore, JSON export, mobile width");
 }catch(error){
   console.error("Land status:",await page.locator("#landStatus").textContent().catch(()=>"(unavailable)"));

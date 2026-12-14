@@ -1,20 +1,30 @@
-import { bounds, EARTH, COLLECTION } from "./land_core.js";
+import { bounds, EARTH, COLLECTION, PLANETARY, PC_COLLECTION } from "./land_core.js";
 
 export const BAND_KEYS=["green","red","rededge1","nir","nir08","swir16","scl"];
 export const RATIOS={ndvi:["nir","red"],ndmi:["nir08","swir16"],ndwi:["green","nir"],ndre:["nir08","rededge1"]};
 const HOST="e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com";
+const PC_HOST="sentinel2l2a01.blob.core.windows.net";
+const PC_BANDS={green:"B03",red:"B04",rededge1:"B05",nir:"B08",nir08:"B8A",swir16:"B11",scl:"SCL"};
+const PC_BAND_IDS={green:2,red:3,rededge1:4,nir:7,nir08:8,swir16:11};
+const PC_TOKEN="https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel-2-l2a";
 const LIMIT=100000;
 const GOOD=new Set([4,5,6]);
 const invalid=()=>new Error("invalidProvider");
 
-function assetInfo(asset,key){
-  const u=new URL(asset?.href);
-  if(u.protocol!=="https:"||u.hostname!==HOST||u.port||u.username||u.password||u.search||u.hash||
-     !u.pathname.startsWith("/sentinel-2-c1-l2a/")||!u.pathname.endsWith(".tif"))throw invalid();
-  if(key==="scl")return {href:u.href,scale:1,offset:0,nodata:0};
+function checkedAssetURL(href,provider,metadata=false){
+  const u=new URL(href);
+  if(u.protocol!=="https:"||u.port||u.username||u.password||u.search||u.hash)throw invalid();
+  const pc=provider==="planetary";
+  if(u.hostname!==(pc?PC_HOST:HOST)||!u.pathname.startsWith(pc?"/sentinel2-l2/":"/sentinel-2-c1-l2a/"))throw invalid();
+  if(metadata?(!pc||!u.pathname.endsWith(".xml")):!u.pathname.toLowerCase().endsWith(".tif"))throw invalid();
+  return u.href;
+}
+function assetInfo(asset,key,provider="earth"){
+  const href=checkedAssetURL(asset?.href,provider);
+  if(key==="scl")return {href,scale:1,offset:0,nodata:0};
   const b=asset["raster:bands"]?.[0];
   if(!b||!Number.isFinite(b.scale)||b.scale<=0||!Number.isFinite(b.offset)||!Number.isInteger(b.nodata))throw invalid();
-  return {href:u.href,scale:b.scale,offset:b.offset,nodata:b.nodata};
+  return {href,scale:b.scale,offset:b.offset,nodata:b.nodata};
 }
 function pack(values){
   let binary="";
@@ -27,9 +37,57 @@ function unpack(encoded,n){
   if(b.length!==2*n)throw invalid();
   const a=new Uint16Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(2*i)+256*b.charCodeAt(2*i+1);return a;
 }
-function sourceFor(id){
+function sourceFor(id,provider="earth"){
   if(typeof id!=="string"||!/^S2[A-Z]_[A-Za-z0-9_]{8,180}$/.test(id))throw invalid();
-  return EARTH+"/collections/"+COLLECTION+"/items/"+encodeURIComponent(id);
+  if(provider==="earth")return EARTH+"/collections/"+COLLECTION+"/items/"+encodeURIComponent(id);
+  if(provider==="planetary")return PLANETARY+"/collections/"+PC_COLLECTION+"/items/"+encodeURIComponent(id);
+  throw invalid();
+}
+async function providerResponse(url,signal){
+  const response=await fetch(url,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal});
+  if(!response.ok)throw new Error("providerUnavailable");
+  return response;
+}
+async function publicToken(signal){
+  const response=await providerResponse(PC_TOKEN,signal);
+  const data=await response.json();
+  if(typeof data.token!=="string"||data.token.length>4096)throw invalid();
+  const token=new URLSearchParams(data.token);
+  const expires=Date.parse(data["msft:expiry"]||token.get("se"));
+  if(!token.get("sig")||!Number.isFinite(expires)||expires<=Date.now()+120000)throw invalid();
+  return data.token.replace(/^\?/,"");
+}
+export function planetaryCalibration(xml){
+  // Read BOA calibration from the official product metadata, not acquisition date.
+  if(typeof xml!=="string"||xml.length>8000000||/<!DOCTYPE|<!ENTITY/i.test(xml))throw invalid();
+  const doc=new globalThis.DOMParser().parseFromString(xml,"application/xml");
+  if(doc.querySelector("parsererror"))throw invalid();
+  const value=name=>[...doc.getElementsByTagNameNS("*",name)][0]?.textContent?.trim();
+  const baseline=Number(value("PROCESSING_BASELINE"));
+  const quant=Number(value("BOA_QUANTIFICATION_VALUE"));
+  if(!Number.isFinite(baseline)||baseline<=0||!Number.isFinite(quant)||quant<=0)throw invalid();
+  const offsets=new Map();
+  for(const node of doc.getElementsByTagNameNS("*","BOA_ADD_OFFSET")){
+    const id=Number(node.getAttribute("band_id")), offset=Number(node.textContent);
+    if(!node.hasAttribute("band_id")||!Number.isInteger(id)||!Number.isFinite(offset)||offsets.has(id))throw invalid();
+    offsets.set(id,offset);
+  }
+  const calibration={};
+  for(const [key,id] of Object.entries(PC_BAND_IDS)){
+    if((baseline>=4||offsets.size)&&!offsets.has(id))throw invalid();
+    calibration[key]={scale:1/quant,offset:(offsets.get(id)??0)/quant,nodata:0};
+  }
+  return calibration;
+}
+async function planetaryAssets(item,signal){
+  const token=await publicToken(signal);
+  const metadata=checkedAssetURL(item.assets?.["product-metadata"]?.href,"planetary",true);
+  const response=await providerResponse(metadata+"?"+token,signal);
+  const calibration=planetaryCalibration(await response.text());
+  const info=Object.fromEntries(BAND_KEYS.map(key=>[key,assetInfo({
+    href:item.assets?.[PC_BANDS[key]]?.href,"raster:bands":[calibration[key]]
+  },key,"planetary")]));
+  return {info,token,metadata};
 }
 function projection(epsg){
   if(!Number.isInteger(epsg)||!(epsg>=32601&&epsg<=32660||epsg>=32701&&epsg<=32760))throw invalid();
@@ -47,8 +105,8 @@ function gridFor(image,box){
   if(width<1||height<1||width*height>LIMIT||x0<0||y0<0||x1>image.getWidth()||y1>image.getHeight())throw invalid();
   return {epsg,width,height,west:ox+20*x0,north:oy-20*y0};
 }
-async function getImage(info,signal){
-  const tif=await globalThis.GeoTIFF.fromUrl(info.href,{allowFullFile:false},signal);
+async function getImage(info,signal,token){
+  const tif=await globalThis.GeoTIFF.fromUrl(token?info.href+"?"+token:info.href,{allowFullFile:false},signal);
   return tif.getImage();
 }
 async function sample(image,grid,signal){
@@ -61,17 +119,19 @@ async function sample(image,grid,signal){
   if(v.length!==grid.width*grid.height)throw invalid();return v;
 }
 export async function downloadRaster(box,scene){
-  bounds(...box);const source=sourceFor(scene.id),signal=globalThis.AbortSignal.timeout(120000);
+  const provider=scene.source?.startsWith(PLANETARY+"/collections/")?"planetary":"earth";
+  bounds(...box);const source=sourceFor(scene.id,provider),signal=globalThis.AbortSignal.timeout(120000);
   if(!globalThis.GeoTIFF||!globalThis.proj4||scene.source!==source)throw invalid();
-  const response=await fetch(source,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal});
-  if(!response.ok)throw new Error("providerUnavailable");
+  const response=await providerResponse(source,signal);
   const item=await response.json();
-  if(item.id!==scene.id||item.collection!==COLLECTION||item.properties?.datetime!==scene.datetime)throw invalid();
-  const info=Object.fromEntries(BAND_KEYS.map(k=>[k,assetInfo(item.assets?.[k],k)]));
-  const mask=await getImage(info.scl,signal),grid=gridFor(mask,box);
+  if(item.id!==scene.id||item.collection!==(provider==="earth"?COLLECTION:PC_COLLECTION)||Date.parse(item.properties?.datetime)!==Date.parse(scene.datetime))throw invalid();
+  const {info,token,metadata}=provider==="planetary"?await planetaryAssets(item,signal):{
+    info:Object.fromEntries(BAND_KEYS.map(k=>[k,assetInfo(item.assets?.[k],k)]))
+  };
+  const mask=await getImage(info.scl,signal,token),grid=gridFor(mask,box);
   const bands={};
   for(const k of BAND_KEYS){
-    const image=k==="scl"?mask:await getImage(info[k],signal);
+    const image=k==="scl"?mask:await getImage(info[k],signal,token);
     const raw=await sample(image,grid,signal);
     if(k==="scl"){
       const p=globalThis.proj4,crs=projection(grid.epsg);
@@ -82,19 +142,21 @@ export async function downloadRaster(box,scene){
     }
     bands[k]={...info[k],raw:pack(raw)};
   }
-  return validateRaster({kind:"raster",box,source,scene:{id:scene.id,datetime:scene.datetime},retrieved:new Date().toISOString(),grid,bands,resolution_m:20,cloud_masked:true});
+  return validateRaster({kind:"raster",box,source,provider,...(metadata?{calibration_source:metadata}:{}),scene:{id:scene.id,datetime:scene.datetime},retrieved:new Date().toISOString(),grid,bands,resolution_m:20,cloud_masked:true});
 }
 export function validateRaster(d){
   if(!Array.isArray(d?.box)||d.box.length!==4)throw invalid();
   bounds(...d.box);
-  if(d.kind!=="raster"||d.source!==sourceFor(d.scene?.id)||!Number.isFinite(Date.parse(d.scene.datetime))||
+  const provider=d.provider??"earth";
+  if(d.kind!=="raster"||d.source!==sourceFor(d.scene?.id,provider)||!Number.isFinite(Date.parse(d.scene.datetime))||
       !Number.isFinite(Date.parse(d.retrieved))||d.resolution_m!==20||d.cloud_masked!==true)throw invalid();
   const g=d.grid,n=g?.width*g?.height;
   if(!g||!Number.isInteger(g.width)||!Number.isInteger(g.height)||g.width<1||g.height<1||n>LIMIT||
      !Number.isFinite(g.west)||!Number.isFinite(g.north))throw invalid();
   projection(g.epsg);
+  if(provider==="planetary")checkedAssetURL(d.calibration_source,provider,true);
   for(const k of BAND_KEYS){const b=d.bands?.[k];if(!b)throw invalid();
-    const info=assetInfo({href:b.href,"raster:bands":[b]},k);
+    const info=assetInfo({href:b.href,"raster:bands":[b]},k,provider);
     if(info.scale!==b.scale||info.offset!==b.offset||info.nodata!==b.nodata)throw invalid();unpack(b.raw,n);
   }
   return d;

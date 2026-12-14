@@ -69,7 +69,7 @@ export function mountLandAssessment({ i18n, shell }) {
     for(const s of rows){const o=document.createElement("option");o.value=s.id;o.textContent=s.datetime+" | "+(s.cloud_percent??"—")+"% | "+s.id;select.append(o);}
     if(rows.some(s=>s.id===selected))select.value=selected;
     select.disabled=!rows.length;q("landIndexRun").disabled=!rows.length||!eopf;
-    q("landDownloadRaster").disabled=!rows.length||!sentinel||sentinel.provider==="planetary";
+    q("landDownloadRaster").disabled=!rows.length||!sentinel;
     q("landOfflineIndex").disabled=record?.data?.kind!=="raster";
   }
   function renderRasterSummary(root,d,stats) {
@@ -113,6 +113,7 @@ export function mountLandAssessment({ i18n, shell }) {
       image(root,d.image,t("world"));line(root,t("worldCredit"));
     } else if(d.kind==="raster"){
       line(root,"Sentinel-2 | "+d.scene.datetime+" | "+d.resolution_m+" m");
+      line(root,d.provider==="planetary"?"Microsoft Planetary Computer":"Earth Search");
       const stats=rasterIndex(d,q("landIndex").value);
       renderRasterSummary(root,d,stats);
       line(root,q("landIndex").value.toUpperCase());
@@ -407,21 +408,36 @@ export function mountLandAssessment({ i18n, shell }) {
     advanced.append(control.closest("label")||control);
   }
   q("landIndex").addEventListener("change",()=>{if(record?.data?.kind==="raster")render();});
+  async function analyzeFromFreeProviders(box,start,end) {
+    // Each provider is explicitly identified; a separate confirmation is required
+    // before sharing the same field coordinates with the fallback provider.
+    let hadScenes=false,lastError;
+    for(const provider of ["earth","planetary"]){
+      if(provider==="planetary"&&!window.confirm(t("notice")+"\nMicrosoft Planetary Computer"))break;
+      try{
+        const catalog=await searchSentinel(box,start,end,provider);
+        const candidates=filtered(catalog).slice(0,2);
+        hadScenes ||= candidates.length>0;
+        for(const scene of candidates){
+          try{
+            const raster=await downloadRaster(box,scene);
+            if(["ndvi","ndmi","ndwi","ndre"].every(key=>rasterIndex(raster,key).count>0))return raster;
+          }catch(error){lastError=error;}
+        }
+      }catch(error){
+        if(["invalidDates","invalidBounds","invalidCloud"].includes(error.message))throw error;
+        lastError=error;
+      }
+    }
+    throw new Error(!hadScenes&&!lastError?"noScenes":"providerUnavailable");
+  }
   analyzeAll.addEventListener("click", async () => {
     if (analyzeAll.disabled) return;
     analyzeAll.disabled = true;
     try {
       await online(async box => {
-        const catalog = await searchSentinel(box,q("landStart").value,q("landEnd").value);
-        const candidates = filtered(catalog).slice(0,3);
-        if (!candidates.length) throw new Error("noScenes");
-        for (const scene of candidates) {
-          try {
-            const raster = await downloadRaster(box,scene);
-            if (["ndvi","ndmi","ndwi","ndre"].every(key => rasterIndex(raster,key).count > 0)) return raster;
-          } catch { /* try another real scene within the selected dates and cloud limit */ }
-        }
-        throw new Error("providerUnavailable");
+        const start=q("landStart").value,end=q("landEnd").value;
+        return analyzeFromFreeProviders(box,start,end);
       },"raster");
     } finally { analyzeAll.disabled = false; }
   });
