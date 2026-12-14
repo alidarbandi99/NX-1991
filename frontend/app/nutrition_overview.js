@@ -537,44 +537,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     },
   };
 
-  function renderDetail(key) {
-    if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
-    if (!key || key === "overview") { refresh(); focusCard(); return; }
-    const element=targetKey(key);
-    const compact = isCompact(key);
-    panel.dataset.presentation = compact ? bankKeys.has(key) ? "bank" : key === "ro"||element||(key==="tankSettings"&&q("stockDeliveryMode").value==="direct") ? "number" : "popup" : "page";
-    panel.hidden = false;
-    backdrop.hidden = !compact;
-    toolbar.hidden = !compact;
-    toolbar.inert = compact;
-    workbench.hidden = !compact;
-    workbench.inert = true;
-    if (compact) {
-      panel.setAttribute("role","dialog");
-      panel.setAttribute("aria-modal","true");
-    }
-    root.classList.add("nutrition-detail-active");
-    const notice = pendingNotice;
-    pendingNotice = "";
-    const revision = ++reportRevision;
-    panel.dataset.navigationKey = key;
-    q("nutritionDetailTitle").textContent = element ? (element==="N_total"?"N":element)+" (mg/L)" : t(key);
-    if(notice)body.append(node("p","nutrition-notice",notice));
-    if (element) {
-      const source=q("solverTargetsTable").querySelector('input[data-target-key="'+element+'"]');
-      renderNumericDraft({source,id:"nutritionTargetDraft",label:(element==="N_total"?"N":element)+" (mg/L)",valid:value=>value>=0,allowBlank:true});
-    } else if (additionalPanels[key]) {
-      additionalPanels[key]();
-    } else if (cropKeys.includes(key)) {
-      const source=q("cropFilter-" + key);
-      renderChoices(source, { searchable: source.options.length>30 });
-    } else if (key === "water") {
-      transfer(q("waterValuesTable"));
-      addPanelButton(wb(3), () => open("waterSettings"));
-      addPanelButton(t("apply"), closePanel, true);
-    } else if (key === "ro") {
-      renderNumericDraft({source:q("osmosisPercent"),id:"nutritionRoDraft",label:i18n.t("water.osmosisPercent"),valid:value=>value>=0&&value<=100,error:i18n.t("water.invalidOsmosisPercent")});
-    } else if (key === "formula") {
+  function renderFormulaBank(revision) {
       const select = q("profileSelect");
       const add = addPanelButton("+ " + t("newFormula"), () => open("newFormula"), true);
       add.dataset.bankAdd = "formula";
@@ -613,7 +576,9 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       search.addEventListener("input", render);
       render();
       cleanup.push(() => watch.disconnect());
-    } else if (key === "fertilizer") {
+  }
+
+  function renderFertilizerBank() {
       const search = q("solverAllowedSearch");
       const onlyActive = q("solverAllowedHideInactive");
       if (onlyActive.checked) {
@@ -639,6 +604,55 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       transfer(list);
       list.addEventListener("fertilizer-selection", closePanel);
       cleanup.push(() => list.removeEventListener("fertilizer-selection", closePanel));
+  }
+
+  function presentationFor(key) {
+    if (!isCompact(key)) return "page";
+    if (bankKeys.has(key)) return "bank";
+    return key==="ro"||targetKey(key)||(key==="tankSettings"&&q("stockDeliveryMode").value==="direct")?"number":"popup";
+  }
+
+  function renderDetail(key) {
+    if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
+    if (!key || key === "overview") { refresh(); focusCard(); return; }
+    const element=targetKey(key);
+    const compact = isCompact(key);
+    panel.dataset.presentation = presentationFor(key);
+    panel.hidden = false;
+    backdrop.hidden = !compact;
+    toolbar.hidden = !compact;
+    toolbar.inert = compact;
+    workbench.hidden = !compact;
+    workbench.inert = true;
+    if (compact) {
+      panel.setAttribute("role","dialog");
+      panel.setAttribute("aria-modal","true");
+    }
+    root.classList.add("nutrition-detail-active");
+    const notice = pendingNotice;
+    pendingNotice = "";
+    const revision = ++reportRevision;
+    panel.dataset.navigationKey = key;
+    q("nutritionDetailTitle").textContent = element ? (element==="N_total"?"N":element)+" (mg/L)" : t(key);
+    if(notice)body.append(node("p","nutrition-notice",notice));
+    if (element) {
+      const source=q("solverTargetsTable").querySelector('input[data-target-key="'+element+'"]');
+      renderNumericDraft({source,id:"nutritionTargetDraft",label:(element==="N_total"?"N":element)+" (mg/L)",valid:value=>value>=0,allowBlank:true});
+    } else if (additionalPanels[key]) {
+      additionalPanels[key]();
+    } else if (cropKeys.includes(key)) {
+      const source=q("cropFilter-" + key);
+      renderChoices(source, { searchable: source.options.length>30 });
+    } else if (key === "water") {
+      transfer(q("waterValuesTable"));
+      addPanelButton(wb(3), () => open("waterSettings"));
+      addPanelButton(t("apply"), closePanel, true);
+    } else if (key === "ro") {
+      renderNumericDraft({source:q("osmosisPercent"),id:"nutritionRoDraft",label:i18n.t("water.osmosisPercent"),valid:value=>value>=0&&value<=100,error:i18n.t("water.invalidOsmosisPercent")});
+    } else if (key === "formula") {
+      renderFormulaBank(revision);
+    } else if (key === "fertilizer") {
+      renderFertilizerBank();
     }
     else if (key === "targets") {
       transfer(q("solverTargetScaleDown").closest(".actions"));
