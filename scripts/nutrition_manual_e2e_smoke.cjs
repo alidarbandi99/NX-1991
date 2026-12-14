@@ -86,9 +86,24 @@ const { chromium } = require("playwright");
     if (await panel.locator("#nutritionFertilizerMode").getAttribute("aria-checked")==="false") await panel.locator("#nutritionFertilizerMode").click();
     await panel.locator("#nutritionFertilizerConfirm").click();
     await panel.waitFor({state:"hidden"});
-    for(const key of ["fertilizer","economics","overrides","acid","prepAcid","temperature"]){
+    for(const key of ["fertilizer","economics","overrides","acid","prepAcid"]){
       await open(key);await capture("08-"+key);await close();
     }
+    // The standalone temperature card was consolidated into Water Analysis.
+    assert.equal(await overview.locator('[data-nutrition-action="temperature"]').count(),0);
+    await open("water");
+    const inletTemperature=panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]');
+    assert.equal(await inletTemperature.count(),1);
+    assert.equal(await inletTemperature.isVisible(),true);
+    assert.equal(await inletTemperature.isEnabled(),true);
+    const previousTemperature=await inletTemperature.inputValue();
+    await inletTemperature.fill("21");
+    await close();
+    await open("water");
+    assert.equal(await inletTemperature.inputValue(),"21");
+    await capture("08-temperature");
+    await inletTemperature.fill(previousTemperature);
+    await close();
     await open("volume");
     await panel.locator("#nutritionVolumeUnit").selectOption("liter");
     await panel.locator("#nutritionVolumeDraft").fill("1000");
