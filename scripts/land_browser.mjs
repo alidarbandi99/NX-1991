@@ -103,6 +103,18 @@ try{
   await page.locator("#landDownloadRaster").click();await page.waitForFunction(()=>document.querySelector("#landStatus").textContent.includes("ذخیره شد"),null,{timeout:145000});
   assert.ok(await page.locator("#landOutput img").count()>0,"Actual calibrated raster index map");
   const rasterID=await page.locator("#landRecords").inputValue();
+  const nativeImage=await page.evaluate(async()=>{
+    const {listReports}=await import("/app/land_store.js");
+    const {downloadTrueColor}=await import("/app/land_raster.js");
+    const saved=(await listReports()).find(r=>r.data?.kind==="raster"&&r.data.provider==="earth");
+    if(!saved)throw new Error("No saved Earth Search scene for native TCI");
+    const d=saved.data,photo=await downloadTrueColor(d.box,{...d.scene,source:d.source});
+    return {width:photo.grid.width,height:photo.grid.height,bytes:photo.pixels.length,resolution:photo.resolution_m};
+  });
+  assert.equal(nativeImage.resolution,10);
+  assert.equal(nativeImage.bytes,nativeImage.width*nativeImage.height*3);
+  assert.ok(nativeImage.width>1&&nativeImage.height>1);
+  console.log("REAL NATIVE SENTINEL TRUE COLOR",nativeImage);
   await context.setOffline(true);
   for(const key of ["ndvi","ndmi","ndwi","ndre"]){
     await page.locator("#landIndex").selectOption(key);

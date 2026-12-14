@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {fetchWorld,validateData,searchEopf,fetchIndex,previewTileURL} from "../frontend/app/land_layers.js";
+import {fetchWorld,validateData,searchEopf,fetchIndex,previewTileURL,previewTileRequests} from "../frontend/app/land_layers.js";
 import {fetchSoilMap} from "../frontend/app/land_core.js";
 const box=[57.1,27.2,57.11,27.21];
 const jobs=[
@@ -38,4 +38,16 @@ for(const layer of ["tcc","map","fcc"]){
     assert.ok(bytes.length>100);
     console.log("LIVE WorldCover preview",layer,bytes.length);
   }catch(error){console.error("WorldCover preview",layer,error);process.exitCode=1;}
+}
+
+for(const layer of ["tcc","fcc"]){
+  try{
+    const url=previewTileRequests(layer,z,x,y,true)[0];
+    const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
+    assert.ok(response.ok&&response.headers.get("content-type")?.includes("image/png"));
+    const bytes=await response.arrayBuffer(),view=new DataView(bytes);
+    assert.equal(view.getUint32(16),512,"actual HD PNG width");
+    assert.equal(view.getUint32(20),512,"actual HD PNG height");
+    console.log("LIVE native WMS HD output",layer,bytes.byteLength);
+  }catch(error){console.error("HD WMS unavailable",layer,error);process.exitCode=1;}
 }

@@ -1,4 +1,4 @@
-import { cornerBounds, previewTileURL, PREVIEW_LAYERS } from "./land_layers.js";
+import { cornerBounds, previewTileRequests, PREVIEW_LAYERS } from "./land_layers.js";
 
 const captions = {
   en: ["Select on map", "Move or zoom, then tap two opposite field corners.", "Tap the opposite corner.", "Use this boundary"],
@@ -53,7 +53,8 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   }
   const labels = () => captions[i18n.getLocale()] || captions.en;
   let center, level, first, second, box, drag, savedCorners, generation = 0;
-  let activeLayer = "tcc", scientificLayer = "tcc";
+  let activeLayer = "tcc", scientificLayer = "tcc", viewOnly=false;
+  const highDetail=()=>viewOnly||window.devicePixelRatio>=1.5;
   const words = () => layerWords[i18n.getLocale()] || layerWords.en;
   for (const key of PREVIEW_LAYERS) {
     const b = document.createElement("button");
@@ -83,6 +84,21 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     const [[a,b],[c,d]] = points;
     Object.assign(element.style, {left: Math.min(a,c)+"px", top: Math.min(b,d)+"px", width: Math.max(6, Math.abs(a-c))+"px", height: Math.max(6, Math.abs(b-d))+"px"});
   }
+  function createTile(key,x,y){
+    const img=document.createElement("img");
+    img.alt="";img.draggable=false;img.decoding="async";
+    img.referrerPolicy="strict-origin-when-cross-origin";
+    const requests=previewTileRequests(activeLayer,level,x,y,highDetail());
+    let attempt=0;
+    img.onerror=()=>{
+      if(tiles.get(key)!==img)return;
+      if(++attempt<requests.length)img.src=requests[attempt];
+      updateTileStatus();
+    };
+    img.onload=updateTileStatus;
+    tiles.set(key,img);map.append(img);img.src=requests[0];
+    return img;
+  }
   function draw() {
     if (panel.hidden) return;
     const count = 2 ** level;
@@ -93,27 +109,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
       for (let y = Math.max(0, Math.floor(top / 256)); y < Math.min(count,(top + map.clientHeight) / 256); y++) {
         const key = [activeLayer,level,x,y].join("/");
         keep.add(key);
-        let img = tiles.get(key);
-        if (!img) {
-          img = document.createElement("img");
-          img.alt = "";
-          img.draggable = false;
-          img.referrerPolicy = "strict-origin-when-cross-origin";
-          const layer = activeLayer, zoom = level;
-          let fallback = false;
-          img.onerror = () => {
-            if (!tiles.has(key) || tiles.get(key) !== img) return;
-            if (layer !== "road" && !fallback) {
-              fallback = true;
-              img.src = previewTileURL(layer, zoom, x, y, true);
-            }
-            updateTileStatus();
-          };
-          img.onload = updateTileStatus;
-          img.src = previewTileURL(layer, zoom, x, y);
-          map.append(img);
-          tiles.set(key,img);
-        }
+        const img = tiles.get(key) || createTile(key,x,y);
         img.style.left = (x * 256 - left) + "px";
         img.style.top = (y * 256 - top) + "px";
       }
@@ -137,7 +133,12 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   }
   function updateTileStatus() {
     if (panel.hidden) return;
-    const failed = [...tiles.values()].some(img => img.complete && !img.naturalWidth);
+    const images=[...tiles.values()];
+    const failed = images.some(img => img.complete && !img.naturalWidth);
+    const loaded=images.filter(img=>img.complete&&img.naturalWidth>0);
+    const hd=loaded.length>0&&loaded.every(img=>img.naturalWidth>=512)&&loaded.length===images.length;
+    panel.dataset.tileQuality=hd?"512":loaded.length?"256":"pending";
+    if(activeLayer!=="road")credit.textContent="© ESA WorldCover 2021 · "+words()[4]+" · 10 m"+(hd?" · HD 512 px":"");
     tileStatus.hidden = !failed && navigator.onLine !== false;
     tileStatus.textContent = navigator.onLine === false ? i18n.t("land.atlasOffline") : i18n.t("land.providerUnavailable");
   }
@@ -147,6 +148,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     draw();
   }
   function pick(point) {
+    if(viewOnly)return;
     if (level < 12) { center = point; level = Math.min(15, level + 4); draw(); return; }
     if (!first || second) { first = point; second = null; box = null; }
     else {
@@ -257,8 +259,9 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); close(); }
   });
   new window.ResizeObserver(draw).observe(map);
-  i18n.onLocaleChange(() => { if (!panel.hidden) { refreshLayers(); hint.textContent = labels()[second ? 3 : first ? 2 : 1]; confirm.textContent = labels()[3]; updateTileStatus(); } });
-  return { label: () => labels()[0], open(fieldBox, initialLayer = "tcc") {
+  i18n.onLocaleChange(() => { if (!panel.hidden) { refreshLayers(); hint.textContent = viewOnly?i18n.t("land.hdViewHint"):labels()[second ? 3 : first ? 2 : 1]; confirm.textContent = labels()[3]; updateTileStatus(); } });
+  return { label: () => labels()[0], open(fieldBox, initialLayer = "tcc", readOnly=false) {
+    viewOnly=Boolean(readOnly);confirm.hidden=viewOnly;
     scientificLayer = ["tcc","map","fcc"].includes(initialLayer) ? initialLayer : "tcc";
     activeLayer = scientificLayer;
     refreshLayers();
@@ -272,8 +275,8 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
       const fit=Math.min(map.clientWidth/Math.abs(x2-x1),map.clientHeight/Math.abs(y2-y1));
       level=Math.max(1,Math.min(19,Math.floor(Math.log2(fit/320))));
     }
-    hint.textContent=labels()[1]; tileStatus.hidden=true; confirm.textContent=labels()[3]; confirm.disabled=true;
+    hint.textContent=viewOnly?i18n.t("land.hdViewHint"):labels()[1]; tileStatus.hidden=true; confirm.textContent=labels()[3]; confirm.disabled=true;
     for (const [b,k] of [[plus,"aria.scaleUp"],[minus,"aria.scaleDown"],[gps,"land.gps"],[cancel,"tissue.close"]]) b.setAttribute("aria-label",i18n.t(k));
-    map.setAttribute("aria-label",labels()[1]); draw(); map.focus({preventScroll:true});
+    map.setAttribute("aria-label",viewOnly?i18n.t("land.hdViewHint"):labels()[1]); draw(); map.focus({preventScroll:true});
   }, close, zoomBy, isOpen: () => !panel.hidden };
 }

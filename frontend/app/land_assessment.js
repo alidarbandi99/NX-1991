@@ -3,7 +3,7 @@ import { bindCropSuggestions } from "./crop_suggestions.js";
 import { workspaceHelp } from "./workspace_help.js";
 import { renderAtlasSoilHistory } from "./soil_atlas_history.js";
 import { SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
-import { downloadRaster,rasterIndex,evidenceQuality,RASTER_INDEX_KEYS,rasterSeries,rasterDisplayRange } from "./land_raster.js";
+import { downloadRaster,rasterIndex,evidenceQuality,RASTER_INDEX_KEYS,rasterSeries,rasterDisplayRange,downloadTrueColor } from "./land_raster.js";
 import { parseAssayInput } from "./formatting.js";
 import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY } from "./land_core.js";
 import { centerBounds,mapPoint,cornerBounds,fetchWorld,searchEopf,fetchIndex,fieldRecord,reportRecord,validateData,cropWorldMap } from "./land_layers.js";
@@ -118,6 +118,35 @@ export function mountLandAssessment({ i18n, shell }) {
     const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
     for(const p of points)line(root,p.date.slice(0,10)+" | "+(p.value===null?"—":nf.format(p.value))+" | "+nf.format(p.valid_percent)+"% | "+t("quality_"+p.quality));
   }
+  function trueColorControl(root,d){
+    if(d.provider==="planetary")return;
+    const button=document.createElement("button"),output=document.createElement("div");
+    button.type="button";button.textContent=t("trueColor");
+    output.setAttribute("aria-live","polite");root.append(button,output);
+    button.addEventListener("click",async()=>{
+      if(!window.confirm(t("notice")))return;
+      button.disabled=true;output.textContent=t("loading");
+      try{
+        const photo=await downloadTrueColor(d.box,{...d.scene,source:d.source});
+        if(!output.isConnected)return;
+        const {width,height}=photo.grid,canvas=document.createElement("canvas");
+        canvas.width=width;canvas.height=height;
+        const ctx=canvas.getContext("2d"),rgba=ctx.createImageData(width,height);
+        for(let i=0;i<width*height;i++){
+          rgba.data[i*4]=photo.pixels[i*3];rgba.data[i*4+1]=photo.pixels[i*3+1];rgba.data[i*4+2]=photo.pixels[i*3+2];rgba.data[i*4+3]=255;
+        }
+        ctx.putImageData(rgba,0,0);
+        output.replaceChildren();
+        const png=canvas.toDataURL("image/png");
+        line(output,t("trueColorEvidence")+" · "+photo.datetime+" · 10 m · "+width+" × "+height+" px");
+        image(output,png,"Sentinel-2 TCI");
+        const save=document.createElement("a");save.href=png;save.download="sentinel-2-"+d.scene.id+"-10m.png";save.textContent=t("trueColorSave");
+        const source=document.createElement("a");source.href=photo.source;source.target="_blank";source.rel="noopener noreferrer";source.textContent=t("atlasSource");
+        output.append(save,document.createElement("p"),source);
+      }catch{if(output.isConnected)output.textContent=t("providerUnavailable");}
+      finally{button.disabled=false;}
+    });
+  }
   function renderRasterResult(root,d,f){
     const index=reportIndex||q("landIndex").value,scope=reportScope;
     const stats=rasterIndex(d,index,scope);
@@ -131,6 +160,7 @@ export function mountLandAssessment({ i18n, shell }) {
     line(root,t("rasterWarning"));
     if(f.use==="greenhouse")line(root,t("greenhouseWarning"));
     renderSeries(root,d,f,index,scope);
+    trueColorControl(root,d);
   }
   function render() {
     const root=q("landOutput");root.replaceChildren();q("landExport").disabled=landPage==="report"?!record:!record&&!records.length;

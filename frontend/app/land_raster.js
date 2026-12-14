@@ -119,17 +119,17 @@ function projection(epsg){
   if(!Number.isInteger(epsg)||!(epsg>=32601&&epsg<=32660||epsg>=32701&&epsg<=32760))throw invalid();
   return "+proj=utm +zone="+(epsg%100)+(epsg>=32700?" +south":"")+" +datum=WGS84 +units=m +no_defs";
 }
-function gridFor(image,box){
+function gridFor(image,box,cell=20){
   const epsg=image.getGeoKeys().ProjectedCSTypeGeoKey;
   const crs=projection(epsg),p=globalThis.proj4;
   const points=[];for(const x of [box[0],box[2]])for(const y of [box[1],box[3]])points.push(p("EPSG:4326",crs,[x,y]));
   const [ox,oy]=image.getOrigin(),[dx,dy]=image.getResolution();
-  if(dx!==20||dy!==-20)throw invalid();
-  const x0=Math.floor((Math.min(...points.map(v=>v[0]))-ox)/20),x1=Math.ceil((Math.max(...points.map(v=>v[0]))-ox)/20);
-  const y0=Math.floor((oy-Math.max(...points.map(v=>v[1])))/20),y1=Math.ceil((oy-Math.min(...points.map(v=>v[1])))/20);
+  if(dx!==cell||dy!==-cell)throw invalid();
+  const x0=Math.floor((Math.min(...points.map(v=>v[0]))-ox)/cell),x1=Math.ceil((Math.max(...points.map(v=>v[0]))-ox)/cell);
+  const y0=Math.floor((oy-Math.max(...points.map(v=>v[1])))/cell),y1=Math.ceil((oy-Math.min(...points.map(v=>v[1])))/cell);
   const width=x1-x0,height=y1-y0;
-  if(width<1||height<1||width*height>LIMIT||x0<0||y0<0||x1>image.getWidth()||y1>image.getHeight())throw invalid();
-  return {epsg,width,height,west:ox+20*x0,north:oy-20*y0};
+  if(width<1||height<1||width*height>LIMIT*(20/cell)**2||x0<0||y0<0||x1>image.getWidth()||y1>image.getHeight())throw invalid();
+  return {epsg,width,height,west:ox+cell*x0,north:oy-cell*y0};
 }
 async function getImage(info,signal,token){
   const tif=await globalThis.GeoTIFF.fromUrl(token?info.href+"?"+token:info.href,{allowFullFile:false},signal);
@@ -170,6 +170,23 @@ export async function downloadRaster(box,scene){
     bands[k]={...info[k],raw:pack(raw)};
   }
   return validateRaster({kind:"raster",box,source,provider,...(metadata?{calibration_source:metadata}:{}),scene:{id:scene.id,datetime:scene.datetime},retrieved:new Date().toISOString(),grid,bands,footprint:pack(footprint),resolution_m:20,cloud_masked:true});
+}
+// Actual Sentinel-2 visual COG, not an enlarged analytical grid or generated imagery.
+// Read only the requested native 10 m window. Do not mix it into index computation.
+export async function downloadTrueColor(box,scene){
+  bounds(...box);
+  const source=sourceFor(scene.id,"earth"),signal=globalThis.AbortSignal.timeout(90000);
+  if(!globalThis.GeoTIFF||!globalThis.proj4||scene.source!==source)throw invalid();
+  const response=await providerResponse(source,signal),item=await response.json();
+  if(item.id!==scene.id||item.collection!==COLLECTION||Date.parse(item.properties?.datetime)!==Date.parse(scene.datetime))throw invalid();
+  const href=checkedAssetURL(item.assets?.visual?.href,"earth");
+  const image=await getImage({href},signal);
+  if(image.getSamplesPerPixel()!==3)throw invalid();
+  const grid=gridFor(image,box,10),[ox,oy]=image.getOrigin();
+  const x=(grid.west-ox)/10,y=(oy-grid.north)/10;
+  const pixels=await image.readRasters({window:[x,y,x+grid.width,y+grid.height],samples:[0,1,2],interleave:true,signal});
+  if(!(pixels instanceof Uint8Array)||pixels.length!==grid.width*grid.height*3)throw invalid();
+  return {pixels,grid,resolution_m:10,source,asset:href,datetime:scene.datetime};
 }
 export function validateRaster(d){
   if(!Array.isArray(d?.box)||d.box.length!==4)throw invalid();

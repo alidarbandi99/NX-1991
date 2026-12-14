@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {centerBounds,mapPoint,cornerBounds,worldURL,eopfURL,indexURL,cleanStats,fieldRecord,reportRecord,previewTileURL} from "../../frontend/app/land_layers.js";
+import {centerBounds,mapPoint,cornerBounds,worldURL,eopfURL,indexURL,cleanStats,fieldRecord,reportRecord,previewTileURL,previewTileRequests} from "../../frontend/app/land_layers.js";
 import {soilURL} from "../../frontend/app/land_core.js";
 const box=[57.1,27.2,57.11,27.21];
 test("farmer center, corners and map georeference",()=>{
@@ -130,4 +130,18 @@ test("Planetary archive rejects signed or unrelated raster URLs",async()=>{
   assert.throws(()=>validateRaster({...d,provider:"earth"}));
   assert.throws(()=>validateRaster({...d,calibration_source:"https://example.com/data.xml"}));
   assert.throws(()=>validateRaster({...d,bands:{...bands,red:{...bands.red,href:root+"red.tif?sig=temporary"}}}));
+});
+
+test("HD imagery requests keep the real footprint and source layer, with bounded standard fallback",()=>{
+  for(const layer of ["tcc","fcc"]){
+    const urls=previewTileRequests(layer,12,2700,1726,true).map(url=>new URL(url));
+    assert.equal(urls.length,3);
+    assert.equal(urls[0].searchParams.get("WIDTH"),"512");
+    assert.equal(urls[0].searchParams.get("HEIGHT"),"512");
+    assert.equal(urls[1].searchParams.get("WIDTH"),"256");
+    for(const key of ["BBOX","LAYERS","FORMAT","CRS"])assert.equal(urls[0].searchParams.get(key),urls[1].searchParams.get(key));
+  }
+  assert.equal(previewTileRequests("road",12,2700,1726,true).length,1);
+  assert.equal(previewTileRequests("map",12,2700,1726,true).length,2);
+  assert.throws(()=>previewTileURL("road",12,2700,1726,true,512));
 });

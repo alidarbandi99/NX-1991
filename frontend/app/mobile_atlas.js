@@ -92,6 +92,13 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   updateAnalysisLabel();
   i18n.onLocaleChange(updateAnalysisLabel);
   root.querySelector(".atlas-indices").after(analyze);
+  // A read-only native-tile viewport; no field boundary or scientific data is changed.
+  const hdButton=document.createElement("button");
+  hdButton.type="button";hdButton.className="btn btn--outline atlas-hd-view";
+  const updateHD=()=>{hdButton.textContent=tr("hdView");};
+  updateHD();i18n.onLocaleChange(updateHD);
+  hdButton.addEventListener("click",()=>mapPicker.open(selectedField()?.field.box,layer,true));
+  frame.after(hdButton);
 
   function updateZoomButtons() {
     const available = frame.dataset.mapKind === "field";

@@ -6,7 +6,8 @@ export const WORLD_PREVIEW = "https://mapproxy.terrascope.be/mapproxy/service";
 export const PREVIEW_LAYERS = ["tcc", "map", "fcc", "road"];
 // XYZ tile geometry in Web Mercator; unlike field analysis, the viewport may
 // cover more than one degree. Historical composites must never be sold as live imagery.
-export function previewTileURL(layer, z, x, y, fallback = false) {
+export function previewTileURL(layer, z, x, y, fallback = false, pixels = 256) {
+  if (![256,512].includes(pixels) || (pixels===512&&(!fallback||!["tcc","fcc"].includes(layer)))) throw new Error("invalidLayer");
   if (!PREVIEW_LAYERS.includes(layer) || !Number.isInteger(z) || z < 1 || z > 19 ||
       !Number.isSafeInteger(x) || !Number.isInteger(y) || y < 0 || y >= 2 ** z) throw new Error("invalidLayer");
   const count = 2 ** z;
@@ -17,11 +18,20 @@ export function previewTileURL(layer, z, x, y, fallback = false) {
   const name = layer === "map" ? "esa-worldcover-map-10m-2021-v2_map" : "esa-worldcover-s2rgbnir-10m-2021-v2_" + layer;
   const url = new URL(fallback ? WORLD : WORLD_PREVIEW);
   const params = {SERVICE:"WMS",VERSION:fallback?"1.3.0":"1.1.1",REQUEST:"GetMap",LAYERS:name,STYLES:"",
-    BBOX:[west,north-size,west+size,north].join(","),WIDTH:"256",HEIGHT:"256",FORMAT:"image/png",TRANSPARENT:"FALSE"};
+    BBOX:[west,north-size,west+size,north].join(","),WIDTH:String(pixels),HEIGHT:String(pixels),FORMAT:"image/png",TRANSPARENT:"FALSE"};
   params[fallback?"CRS":"SRS"]="EPSG:3857";
   if(fallback)params.TIME="2021-01-01";
   for (const [k,v] of Object.entries(params)) url.searchParams.set(k,v);
   return url.href;
+}
+// Display resolution is distinct from satellite sampling. The same extent is
+// used for every request; the 512-pixel WMS image never enters scientific calculations.
+export function previewTileRequests(layer,z,x,y,highDetail=false){
+  if(layer==="road")return [previewTileURL(layer,z,x,y)];
+  const standard=previewTileURL(layer,z,x,y,true);
+  const cached=previewTileURL(layer,z,x,y);
+  return highDetail&&["tcc","fcc"].includes(layer)
+    ?[previewTileURL(layer,z,x,y,true,512),standard,cached]:[cached,standard];
 }
 export const EOPF = "https://api.explorer.eopf.copernicus.eu";
 export const LAYERS = ["tcc", "fcc", "ndvi", "map", "swir", "vvvhratio"];
