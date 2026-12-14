@@ -1901,6 +1901,96 @@ def _prefer_balanced_macro_draft(baseline: SolveResult, candidate: SolveResult) 
     return bool(errors) and max(new for _, new in errors) < max(old for old, _ in errors) - 1e-6
 
 
+def farmer_fit_score(result: dict) -> tuple:
+    """Compare known inventory, not invented measurements or unavoidable water excess."""
+    diagnostics = result["nutrient_diagnostics"]
+    rows = diagnostics["elements"]
+    checks = diagnostics["feasibility"]["constraint_checks"]
+    ignored = set(result["ignored_elements"])
+    hard = []
+    extra = []
+    errors = []
+    for key, check in checks.items():
+        row = rows[key]
+        target = row["target_mg_per_l"]
+        water = row["water_known_contribution_mg_per_l"]
+        final = row["final_known_contribution_mg_per_l"]
+        low, high = check["minimum_mg_per_l"], check["maximum_mg_per_l"]
+        scale = max(abs(target or 0), abs(low or 0), abs(high or 0), 1e-7)
+        if check["basis"] == "declared":
+            violation = max(0.0, final - high) if high is not None else 0.0
+            if low is not None and row["water_mg_per_l"] is not None:
+                violation = max(violation, low - final)
+            hard.append(violation / scale)
+        if target is None or key in ignored or key.upper() in ALWAYS_IGNORED_TARGETS:
+            continue
+        if water > target:
+            extra.append(max(0.0, final - water) / scale)
+        delta = final - max(water, target)
+        errors.append(abs(delta) / scale)
+    # A tie favors less unwanted nitrogen form and salinity loading, not a
+    # fictional crop-specific chloride limit. Actual bounds remain authoritative.
+    targets = result["targets_mg_per_l"]
+    specified_forms = sum(targets.get(key, 0.0) for key in N_FORM_KEYS)
+    complete_forms = targets.get("N_total", 0.0) > 0 and abs(specified_forms - targets["N_total"]) < 1e-7
+    urea = rows.get("N_UREA", {}).get("fertilizer_mg_per_l", 0.0) if complete_forms else 0.0
+    salts = sum(rows.get(key, {}).get("fertilizer_mg_per_l", 0.0) for key in ("Na", "Cl"))
+    return (
+        diagnostics["feasibility"]["application_status"] != "verified_targets",
+        round(max(hard, default=0.0), 9),
+        round(sum(hard), 9),
+        round(max(extra, default=0.0), 9),
+        round(sum(extra), 9),
+        round(max(errors, default=0.0), 9),
+        round(sum(errors), 9),
+        round(urea, 9),
+        round(salts, 9),
+    )
+
+
+def farmer_form_review_enabled(recipe: dict) -> bool:
+    """Keep explicitly chosen specialist models/priority policies intact."""
+    config = resolve_solver_config(recipe.get("solver_config"))
+    return (
+        config["solver_model"] == "nnls_tuning"
+        and not config["balanced_nutrients"]
+        and not config["target_priorities"]
+        and not config["ignored_elements"]
+        and config["nitrogen_objective_mode"] != "n_forms_only"
+        and not recipe.get("urea_as_nh4", False)
+    )
+
+
+def _review_farmer_forms(result, recipe, problem, ferts, mm, water_profile_data, water_profile_path):
+    """Try the existing relative optimizer, preserving original targets and fixed doses."""
+    if not farmer_form_review_enabled(recipe):
+        return result
+    config = {
+        **problem.solver_config,
+        "solver_model": "relative_minimax",
+        "nitrogen_objective_mode": "as_targets",
+        "s_objective_enabled": True,
+    }
+    candidate = solve_recipe_data(
+        {**recipe, "solver_config": config},
+        ferts=ferts,
+        mm=mm,
+        water_profile_data=water_profile_data,
+        water_profile_path=water_profile_path,
+    )
+    before, after = farmer_fit_score(result.to_dict()), farmer_fit_score(candidate.to_dict())
+    use_candidate = candidate.nutrient_diagnostics["relative_minimax"]["status"] == "optimized" and after < before
+    selected = candidate if use_candidate else result
+    selected.nutrient_diagnostics["farmer_form_review"] = {
+        "selected": "relative_minimax" if use_candidate else "original",
+        "original_score": list(before),
+        "candidate_score": list(after),
+        "known_inventory_only": True,
+        "physical_approval": False,
+    }
+    return selected
+
+
 def solve_recipe_data(
     recipe: dict,
     *,
@@ -1934,7 +2024,9 @@ def solve_recipe_data(
     result = _validate_solve_result(result)
     _review_manual_report(result)
     feasibility = result.nutrient_diagnostics["feasibility"]
-    if (
+    if balance_farmer_draft and farmer_form_review_enabled(recipe):
+        result = _review_farmer_forms(result, recipe, problem, ferts, mm, water_profile_data, water_profile_path)
+    elif (
         balance_farmer_draft
         and feasibility["application_status"] == "draft_only"
         and any(warning["code"] == "water_excess" for warning in feasibility["warnings"])
