@@ -1350,7 +1350,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 /* A single-choice cultivation picker commits on selection; outside tap cancels. */
-#nutritionDetailPanel:is([data-navigation-key="cultivation"], [data-navigation-key="mode"]) #nutritionReturn[hidden] {
+#nutritionDetailPanel:is([data-navigation-key="cultivation"], [data-navigation-key="mode"], [data-navigation-key="waterBank"]) #nutritionReturn[hidden] {
   display: none;
 }
 

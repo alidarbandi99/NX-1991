@@ -909,7 +909,7 @@ function renderWaterProfileOptions() {
     const name = waterProfileNameInput.value.trim();
     if (!name) {
       notifications.reportError(null, t("errors.profileNameRequired"));
-      return;
+      return false;
     }
     try {
       const saved = await api.saveWaterProfileData({
@@ -927,9 +927,23 @@ function renderWaterProfileOptions() {
           .catch(error => notifications.reportError(error, t("errors.saveFailed")));
         onDraftChange();
       }
+      return true;
     } catch (error) {
       notifications.reportError(error, t("errors.saveFailed"));
+      return false;
     }
+  }
+
+  // Draft storage already runs on edits. Persist a named measured sample
+  // to the existing bank before applying the form or replacing it.
+  async function saveNamedDraft() {
+    const name = waterProfileNameInput.value.trim();
+    if (!name || !Object.keys(waterValues).length) return true;
+    const selected = waterProfiles.find(profile => profile.filename === waterProfileSelect.value);
+    // Built-in reference samples must never be copied or overwritten merely
+    // by browsing; a distinct user-entered name is required.
+    if (selected && !selected.deletable && selected.name === name) return true;
+    return saveProfile();
   }
 
   function mount() {
@@ -994,6 +1008,7 @@ function renderWaterProfileOptions() {
     get selectedProfile() { return waterProfileSelect.value || ""; },
     getSnapshot,
     loadSelectedProfile,
+    saveNamedDraft,
     loadProfile: (filename) => api.fetchWaterProfileData(filename, t("errors.loadWaterProfile")),
     mount,
     refreshLocalized,

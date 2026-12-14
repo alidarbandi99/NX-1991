@@ -39,10 +39,13 @@ const { chromium } = require("playwright");
     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
     await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
     await capture("01-workspace");
-    await open("waterBank");
-    await panel.locator('[data-water-example="agrinest_test_well.yml"]').click();
-    await panel.waitFor({state:"hidden"});
+    assert.equal(await overview.locator('[data-nutrition-action="waterBank"]').count(),0);
     await open("water");
+    await panel.locator(".nutrition-water-choose").click();
+    await page.locator('#nutritionDetailPanel[data-navigation-key="waterBank"]').waitFor({state:"visible"});
+    assert.equal(await panel.locator("#nutritionDetailBody button").count(),1);
+    await panel.locator('[data-water-example="agrinest_test_well.yml"]').click();
+    await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
     await panel.locator("#nutritionWaterInputUnit").selectOption("mg_l");
     const measured={Ca:56,Mg:16.8,Na:104,Cl:128,CO3:0,HCO3:220,SO4:72,NO3:12.4,P:0.011,K:3.8,Fe:0.09,Zn:0.073,Mn:0.019,Cu:0.003,B:0.32};
     for(const [key,value] of Object.entries(measured)){

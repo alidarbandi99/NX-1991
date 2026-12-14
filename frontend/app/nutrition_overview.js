@@ -21,7 +21,7 @@ const flowWords = {
   zh:["最终灌溉流量（升/小时）","填写每小时进入灌溉管网的水量，而非储罐容量。未知时留空。"],
 };
 const cropKeys = ["cultivation","substrates","crop","stage"];
-const compactKeys = new Set(["ro","waterBank","waterSettings","soilLink","tissueLink",...cropKeys,"formula","mode","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"]);
+const compactKeys = new Set(["ro","waterBank","soilLink","tissueLink",...cropKeys,"formula","mode","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"]);
 const bankKeys = new Set(["waterBank","formula","fertilizer","crop","substrates","stage"]);
 const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", newFormula: "common.profileNameSave", newFertilizer: "editor.labelTitle" };
 const q = id => document.getElementById(id);
@@ -59,12 +59,12 @@ const panelWords = {
 };
 
 const waterBankWords = {
-  en:["My water samples","New analysis (no measured data)","No saved water samples. Enter your water analysis and save it under a name.","Save current water sample","Only your saved samples are shown here."],
-  fa:["نمونه‌های آب من","آنالیز جدید (بدون داده اندازه‌گیری‌شده)","هنوز نمونه آبی ذخیره نکرده‌اید. آزمایش آب را وارد کنید و با نام دلخواه ذخیره کنید.","ذخیره نمونه آب فعلی","فقط نمونه‌های ذخیره‌شده خودتان در این فهرست نمایش داده می‌شوند."],
-  de:["Meine Wasserproben","Neue Analyse (keine Messdaten)","Keine gespeicherten Wasserproben. Geben Sie die Analyse ein und speichern Sie sie unter einem Namen.","Aktuelle Wasserprobe speichern","Hier erscheinen nur Ihre gespeicherten Proben."],
-  es:["Mis muestras de agua","Nuevo análisis (sin datos medidos)","No hay muestras guardadas. Introduzca y guarde su análisis con un nombre.","Guardar muestra actual","Solo se muestran sus muestras guardadas."],
-  nl:["Mijn watermonsters","Nieuwe analyse (geen meetgegevens)","Geen opgeslagen monsters. Voer de analyse in en sla die op onder een naam.","Huidig watermonster opslaan","Alleen uw opgeslagen monsters worden getoond."],
-  zh:["我的水样","新分析（无实测数据）","没有保存的水样。输入分析并命名保存。","保存当前水样","这里只显示您保存的水样。"],
+  en:["New analysis (no measured data)","No saved samples."],
+  fa:["آنالیز جدید (بدون داده اندازه‌گیری‌شده)","نمونه‌ای ذخیره نشده است."],
+  de:["Neue Analyse (keine Messdaten)","Keine gespeicherten Proben."],
+  es:["Nuevo análisis (sin datos medidos)","No hay muestras guardadas."],
+  nl:["Nieuwe analyse (geen meetgegevens)","Geen opgeslagen monsters."],
+  zh:["新分析（无实测数据）","没有保存的水样。"],
 };
 const waterFormWords = {
   en: ["Sample name","Input unit","On","Automatic draft saving","Select sample"],
@@ -108,7 +108,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   const wb = i => (waterBankWords[i18n.getLocale()] || waterBankWords.en)[i];
   const wf = i => (waterFormWords[i18n.getLocale()] || waterFormWords.en)[i];
   const preparationAcidTitle = { en:"Preparation water acid dose", fa:"اسید موردنیاز آب آماده‌سازی", de:"Säurebedarf des Ansatzwassers", es:"Dosis de ácido para agua de preparación", nl:"Zuurdosis voor bereidingswater", zh:"配制用水需酸量" };
-  const t = key => key === "checks" ? ev(0) : key === "prepAcid" ? (preparationAcidTitle[i18n.getLocale()] || preparationAcidTitle.en) : key === "waterSettings" ? wb(3) : key === "waterBank" ? wb(0) : (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
+  const t = key => key === "checks" ? ev(0) : key === "prepAcid" ? (preparationAcidTitle[i18n.getLocale()] || preparationAcidTitle.en) : key === "waterBank" ? wf(4) : (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
     || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || (directWords[i18n.getLocale()] || directWords.en)[directNames.indexOf(key)] || (directTranslationKeys[key] ? i18n.t(directTranslationKeys[key]) : key);
   const ex = i => (extraWords[i18n.getLocale()] || extraWords.en)[i];
   let moved = [];
@@ -229,12 +229,10 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const first = section("waterGroup").grid;
     const waterSelect = q("waterProfileSelect");
     const selectedWater = waterSelect.selectedOptions[0];
-    const waterName = q("waterProfileName").value.trim() || (!selectedWater?.value || selectedWater.value === "default.yml" ? wb(1) : selectedWater.textContent);
-    const savedCount = [...waterSelect.options].filter(o => o.dataset.userWater === "true").length;
+    const waterName = q("waterProfileName").value.trim() || (!selectedWater?.value || selectedWater.value === "default.yml" ? wb(0) : selectedWater.textContent);
     tile(first,"water","blue","home-drop",waterName || t("waterHint"));
     tile(first,"ro","aqua","home-drop",water.osmosisPercent == null ? "—" : String(water.osmosisPercent) + "% RO");
     tile(first,"roAnalysis","blue","home-drop",q("useMeasuredRo").checked ? t("linked") : t("off"));
-    tile(first,"waterBank","blue","home-drop",new Intl.NumberFormat(i18n.getLocale()).format(savedCount));
     renderCrop(section("cropGroup").grid);
     const formula = section("formulaGroup").grid;
     tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || String(profiles.formulaBank.length));
@@ -401,7 +399,17 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     transfer(name, nameRow);
     const choose = node("button", "btn btn--outline nutrition-water-choose", wf(4));
     choose.type = "button";
-    choose.addEventListener("click", () => open("waterBank"));
+    choose.addEventListener("click", async () => {
+      const revision = reportRevision;
+      choose.disabled = true;
+      try {
+        if (await water.saveNamedDraft() && revision === reportRevision) {
+          // Keep the water form as the parent: selection, Back and Escape
+          // return to this form instead of the nutrition dashboard.
+          shell.show("nutrition", { detail: "waterBank", scroll: false });
+        }
+      } finally { choose.disabled = false; }
+    });
     nameRow.append(choose);
     const links = node("div", "nutrition-water-links");
     for (const link of laboratoryLinks) renderLabLink(link, links);
@@ -450,56 +458,45 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
 
   function renderWaterBank() {
     const source = q("waterProfileSelect");
-    body.append(node("p","hint",wb(4)));
-    addPanelButton(wb(3), () => open("waterSettings"), true);
-    const search = node("input", "input-field");
-    search.type = "search";
-    search.placeholder = i18n.t("editor.searchPlaceholder");
-    search.setAttribute("aria-label", search.placeholder);
     const list = node("div", "nutrition-formula-list");
-    const example = node("div", "nutrition-example");
+    let loading = false;
     const render = () => {
-      const term = search.value.trim().toLocaleLowerCase();
       list.replaceChildren();
-      example.replaceChildren();
-      const saved = [...source.options].filter(option => option.dataset.userWater === "true");
-      for (const option of saved) {
-        if (!option.textContent.toLocaleLowerCase().includes(term)) continue;
+      const options = [...source.options].filter(option =>
+        option.dataset.userWater === "true" || option.dataset.waterExample === "true");
+      for (const option of options) {
         const button = node("button", "nutrition-choice", option.textContent);
         button.type = "button";
-        button.dataset.waterProfile = option.value;
+        if (option.dataset.waterExample === "true") button.dataset.waterExample = option.value;
+        else button.dataset.waterProfile = option.value;
         button.setAttribute("aria-pressed", String(option.selected));
+        button.disabled = loading;
         button.addEventListener("click", async () => {
+          if (loading) return;
+          loading = true;
+          list.querySelectorAll("button").forEach(item => { item.disabled = true; });
+          const previous = source.value;
           source.value = option.value;
           source.dispatchEvent(new window.Event("change", { bubbles: true }));
           const revision = reportRevision;
-          if (await water.loadSelectedProfile() && revision === reportRevision) closePanel();
+          const loaded = await water.loadSelectedProfile();
+          if (revision !== reportRevision) return;
+          if (loaded) closePanel();
+          else {
+            source.value = previous;
+            source.dispatchEvent(new window.Event("change", { bubbles: true }));
+            loading = false;
+            render();
+          }
         });
         list.append(button);
       }
-      if (!saved.length) list.append(node("p","hint",wb(2)));
-      else if (!list.childElementCount) list.append(node("p","hint",i18n.t("home.noSearchResults")));
-      search.disabled = !saved.length;
-      const demo = [...source.options].find(option => option.dataset.waterExample === "true");
-      if (demo) {
-        const button = node("button","btn btn--outline",demo.textContent);
-        button.type = "button";
-        button.dataset.waterExample = demo.value;
-        button.setAttribute("aria-pressed",String(demo.selected));
-        button.addEventListener("click", async () => {
-          source.value = demo.value;
-          source.dispatchEvent(new window.Event("change",{bubbles:true}));
-          const revision = reportRevision;
-          if (await water.loadSelectedProfile() && revision === reportRevision) closePanel();
-        });
-        example.append(button);
-      }
+      if (!options.length) list.append(node("p", "hint", wb(1)));
     };
-    search.addEventListener("input", render);
     const watch = new window.MutationObserver(render);
     watch.observe(source, { childList: true, subtree: true });
     cleanup.push(() => watch.disconnect());
-    body.append(search, list, example);
+    body.append(list);
     render();
   }
 
@@ -563,11 +560,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     },
     soilLink() { renderLabLink(laboratoryLinks[0]); },
     tissueLink() { renderLabLink(laboratoryLinks[1]); },
-    waterSettings() {
-      transfer(q("waterProfileName").closest(".water-control-group"));
-      transfer(q("resetWaterProfile"));
-      addPanelButton(t("apply"), closePanel, true);
-    },
     overrides() {
       const labels = {
         en: "Choose fertilizer for a fixed dose",
@@ -813,7 +805,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     pendingNotice = "";
     const revision = ++reportRevision;
     panel.dataset.navigationKey = key;
-    q("nutritionReturn").hidden = ["cultivation", "mode", "volume"].includes(key);
+    q("nutritionReturn").hidden = ["cultivation", "mode", "volume", "waterBank"].includes(key);
     q("nutritionDetailTitle").textContent = element ? (element==="N_total"?"N":element)+" (mg/L)" : t(key);
     if(notice)body.append(node("p","nutrition-notice",notice));
     return revision;
@@ -836,7 +828,12 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       renderWaterHeader();
       transfer(q("waterValuesTable"));
       body.append(node("p", "nutrition-water-autosave", wf(3)));
-      addPanelButton(t("apply"), closePanel, true);
+      const apply = addPanelButton(t("apply"), async () => {
+        apply.disabled = true;
+        try {
+          if (await water.saveNamedDraft() && revision === reportRevision) closePanel();
+        } finally { apply.disabled = false; }
+      }, true);
     } else if (key === "ro") {
       renderNumericDraft({source:q("osmosisPercent"),id:"nutritionRoDraft",label:i18n.t("water.osmosisPercent"),valid:value=>value>=0&&value<=100,error:i18n.t("water.invalidOsmosisPercent")});
     } else if (key === "formula") {
@@ -979,7 +976,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     if (panel.hidden) return;
     const key = panel.dataset.navigationKey;
     q("nutritionDetailTitle").textContent = targetKey(key)?(targetKey(key)==="N_total"?"N":targetKey(key))+" (mg/L)":t(key);
-    if ([...cropKeys, "formula", "water", "roAnalysis", "waterBank", "waterSettings", "method", "output", "mode", "overrides"].includes(key)) {
+    if ([...cropKeys, "formula", "water", "roAnalysis", "waterBank", "method", "output", "mode", "overrides"].includes(key)) {
       restore();
       renderDetail(key);
     }

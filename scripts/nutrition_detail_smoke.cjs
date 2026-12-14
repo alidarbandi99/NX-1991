@@ -22,6 +22,10 @@ const reportRoutes = new Set(["comparison","waterBreakdown","prepPlan"]);
 async function closeStep(page) {
   const panel=page.locator("#nutritionDetailPanel");
   if (await panel.isVisible()) {
+    if (await panel.getAttribute("data-navigation-key") === "waterBank") {
+      await page.goBack();
+      await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+    }
     await page.goBack();
     await panel.waitFor({state:"hidden"});
   }
@@ -33,7 +37,10 @@ async function closeStep(page) {
 async function openStep(page,key){
   const panel=page.locator("#nutritionDetailPanel");
   await closeStep(page);
-  if (Object.hasOwn(specialistRoutes,key)) {
+  if (key === "waterBank") {
+    await page.locator('#nutritionOverview [data-nutrition-action="water"]').click();
+    await panel.locator(".nutrition-water-choose").click();
+  } else if (Object.hasOwn(specialistRoutes,key)) {
     const mobileProfile = page.locator('#mobileAppNavigation [data-dashboard-route="profile"]');
     if (await mobileProfile.isVisible()) await mobileProfile.click();
     else await page.locator("#nutritionDesktopSettings").click();
@@ -115,7 +122,7 @@ async function exerciseDelivery(page){
 async function assertDirectPage(page, key) {
   const panel = page.locator("#nutritionDetailPanel");
   assert.equal(await panel.getAttribute("data-navigation-key"), key);
-  const compact=["ro","waterBank","waterSettings","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","mode","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"].includes(key);
+  const compact=["ro","waterBank","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","mode","fertilizer","volume","acid","prepAcid","temperature","method","tankSettings","output","prepPlan"].includes(key);
   assert.equal(await page.locator('#nutritionOverview [role="dialog"]:visible').count(), Number(compact));
   assert.equal(await page.locator("#nutritionDetailPanel:visible").count(), 1);
   assert.equal(await page.locator("#nutritionWorkbench").isVisible(), compact);
@@ -138,7 +145,7 @@ async function exerciseMainButtons(page) {
   const actions = await cards.evaluateAll(buttons => buttons.map(button => button.dataset.nutritionAction));
   const controls = new Map(routes);
   assert.deepEqual(actions, [
-    "history", "report", "water", "ro", "roAnalysis", "waterBank",
+    "history", "report", "water", "ro", "roAnalysis",
     "cultivation", "substrates", "crop", "stage", "formula", "mode", "fertilizer", "economics", "overrides",
     "volume", "acid", "prepAcid", "temperature", "method", "tankSettings", "output", "targets",
     "checks", "calculate",
@@ -174,8 +181,12 @@ async function exerciseMainButtons(page) {
 }
 async function exercisePersonalWaterBank(page) {
   const panel = await openStep(page,"waterBank");
-  assert.match(await panel.locator("h2").textContent(),/نمونه‌های آب من/);
+  assert.match(await panel.locator("h2").textContent(),/انتخاب نمونه/);
+  assert.equal(await page.locator('#nutritionSections [data-nutrition-action="waterBank"]').count(),0);
+  assert.equal(await panel.locator("#nutritionReturn").isVisible(),false);
+  assert.equal(await panel.locator("#nutritionDetailBody input, #nutritionDetailBody > button, #nutritionDetailBody p").count(),0);
   assert.equal(await panel.locator("[data-water-profile]").count(),0);
+  assert.equal(await panel.locator("#nutritionDetailBody button").count(),1);
   assert.doesNotMatch(await panel.textContent(),/Rheingauwasser|default/);
   const title=await panel.locator("header").boundingBox(),body=await panel.locator("#nutritionDetailBody").boundingBox();
   assert.ok(title.y+title.height<=body.y+1,"Detail title must not overlap body");
@@ -183,8 +194,7 @@ async function exercisePersonalWaterBank(page) {
   assert.equal(await demo.count(),1);
   assert.match(await demo.textContent(),/صرفاً جهت تست/);
   await demo.click();
-  await panel.waitFor({state:"hidden"});
-  await openStep(page,"water");
+  await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
   const measured={"Ca":56,"Mg":16.8,"Na":104,"Cl":128,"CO3":0,"HCO3":220,"SO4":72,"NO3":12.4,"P":0.011,"K":3.8,"Fe":0.09,"Zn":0.073,"Mn":0.019,"Cu":0.003,"B":0.32};
   for(const [key,value] of Object.entries(measured)){
     const input=panel.locator(`[data-water-key="${key}"]`);
@@ -205,11 +215,10 @@ async function exercisePersonalWaterBank(page) {
   await panel.locator("#useMeasuredRo").check();
   await panel.locator('[data-ro-water-key="Ca"]').fill("2");
   await panel.locator('[data-ro-water-key="Na"]').fill("4");
-  await openStep(page,"waterBank");
-  await panel.getByRole("button",{name:"ذخیره نمونه آب فعلی",exact:true}).click();
+  await openStep(page,"water");
   await panel.locator("#waterProfileName").fill("نمونه تست ذخیره و اختلاط");
   const saved=page.waitForResponse(r=>r.url().endsWith("/water-profiles")&&r.request().method()==="POST");
-  await panel.locator("#saveWaterProfile").click();
+  await panel.locator(".nutrition-water-choose").click();
   const response=await saved;
   assert.equal(response.status(),200);
   const payload=response.request().postDataJSON();
@@ -219,16 +228,17 @@ async function exercisePersonalWaterBank(page) {
   await page.waitForFunction(()=>[...document.querySelector("#waterProfileSelect").options].some(o=>o.textContent==="نمونه تست ذخیره و اختلاط"&&o.dataset.userWater==="true"));
   const file=(await response.json()).filename;
   await page.waitForFunction(filename=>document.querySelector("#waterProfileSelect").value===filename,file);
-  // Reset the current draft, then recover the saved analysis using the real bank.
-  await panel.locator("#resetWaterProfile").click();
-  await page.waitForFunction(()=>document.querySelector("#waterProfileSelect").value==="default.yml");
-  await closeStep(page);
-  await openStep(page,"waterBank");
+  // Switch to the immutable example, then recover the saved analysis through the only picker.
+  await page.locator('#nutritionDetailPanel[data-navigation-key="waterBank"]').waitFor({state:"visible"});
   assert.equal(await panel.locator("[data-water-profile]").count(),1);
   assert.equal(await panel.locator("[data-water-example]").count(),1);
+  assert.equal(await panel.locator("#nutritionDetailBody button").count(),2);
+  await demo.click();
+  await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+  await panel.locator(".nutrition-water-choose").click();
+  await page.locator('#nutritionDetailPanel[data-navigation-key="waterBank"]').waitFor({state:"visible"});
   await panel.getByRole("button",{name:"نمونه تست ذخیره و اختلاط",exact:true}).click();
-  await panel.waitFor({state:"hidden"});
-  await openStep(page,"water");
+  await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
   for(const [key,value] of Object.entries(measured))assert.equal(Number(await panel.locator(`[data-water-key="${key}"]`).inputValue()),value,key);
   await openStep(page,"ro");
   assert.equal(Number(await panel.locator("#nutritionRoDraft").inputValue()),30);
@@ -241,9 +251,14 @@ async function exercisePersonalWaterBank(page) {
   assert.equal(Number(await panel.locator('[data-ro-water-key="Ca"]').inputValue()),2);
   assert.equal(Number(await panel.locator('[data-ro-water-key="Na"]').inputValue()),4);
   await openStep(page,"waterBank");
-  await panel.getByRole("button",{name:"ذخیره نمونه آب فعلی",exact:true}).click();
-  await panel.locator("#resetWaterProfile").click();
-  await page.waitForFunction(()=>document.querySelector("#waterProfileSelect").value==="default.yml");
+  await demo.click();
+  await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+  await panel.locator(".nutrition-water-choose").click();
+  await page.locator('#nutritionDetailPanel[data-navigation-key="waterBank"]').waitFor({state:"visible"});
+  assert.equal(await demo.getAttribute("aria-pressed"),"true");
+  await page.keyboard.press("Escape");
+  await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+  assert.equal(await page.locator("#waterProfileSelect").inputValue(),"agrinest_test_well.yml");
   await closeStep(page);
   console.log("NUTRITION PERSONAL WATER BANK REAL SAMPLE AND RO ROUNDTRIP PASS");
 }
