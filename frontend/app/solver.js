@@ -603,7 +603,10 @@ function invalidateRecommendation() {
 function scheduleRecommendation() {
   if (recommendationTimer) window.clearTimeout(recommendationTimer);
   if (!mounted || !autoRecommendInput?.checked || inputError()) return;
-  recommendationTimer = window.setTimeout(() => recommendFromBank({ automatic: true }), 700);
+  recommendationTimer = window.setTimeout(() => {
+    const balanceFarmerDraft = !qs("#nutritionOverview").classList.contains("is-hidden");
+    return recommendFromBank({ automatic: true, balanceFarmerDraft });
+  }, 700);
 }
 
 function applyNutrientSolution(solution) {
