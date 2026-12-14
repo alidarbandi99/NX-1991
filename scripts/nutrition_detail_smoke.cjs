@@ -10,7 +10,7 @@ const routes = [
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],["volume","#configLiters"],
   ["acid",'[data-acid-edit="chemical"]'],["prepAcid",'[data-acid-edit="chemical"]'],["temperature",".stock-form-section"],
-  ["method","[data-choice-value]"],["tankSettings","#stockFinalFlow"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
+  ["method","[data-choice-value]"],["tankSettings","#stockFinalFlow:visible, #nutritionFlowDraft"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],
   ["waterBank",".nutrition-formula-list"],["waterSettings","#waterProfileName"],
@@ -72,6 +72,18 @@ async function exerciseDelivery(page){
       assert.equal(await panel.locator('#stockTankSettings input[data-tank="L"][data-field="liters"]').count(),1);
     }
     if(value==="ab")assert.equal(await panel.locator('#stockTankSettings input[data-field="liters"]').count(),2);
+    if(value==="direct"){
+      assert.equal(await panel.locator("#stockVolume, #stockFactor").count(),0);
+      await panel.locator("#nutritionFlowDraft").fill("1200");
+      await panel.locator("#nutritionDetailBody > button").last().click();
+      await panel.waitFor({state:"hidden"});
+      await openStep(page,"tankSettings");
+      assert.equal(await panel.locator("#nutritionFlowDraft").inputValue(),"1200");
+      await panel.locator("#nutritionFlowDraft").fill("");
+      await panel.locator("#nutritionDetailBody > button").last().click();
+      await panel.waitFor({state:"hidden"});
+      await openStep(page,"tankSettings");
+    }
     await capture(page,"fa-method-"+value);
   }
 }
@@ -705,7 +717,15 @@ async function exerciseHistory(page){
     for(const key of ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"]){
       if(await page.locator("#nutritionDetailPanel").isVisible())await closeStep(page);
       await page.locator('#nutritionOverview [data-target-element="'+key+'"]').click();
-      await page.locator('#nutritionDetailBody input[data-target-key="'+key+'"]').waitFor();
+      const input=page.locator("#nutritionTargetDraft");
+      await input.waitFor();
+      assert.equal(await page.locator("#nutritionDetailPanel").getAttribute("data-navigation-key"),"target-"+key);
+      const before=await input.inputValue();
+      await input.fill("-1");
+      await page.locator("#nutritionDetailBody > button").last().click();
+      assert.equal(await input.getAttribute("aria-invalid"),"true");
+      await closeStep(page);
+      assert.equal(await page.locator('#solverTargetsTable input[data-target-key="'+key+'"]').inputValue(),before);
     }
     for(const [locale,width] of [["fa",320],["en",430],["de",390],["es",390],["nl",390],["zh",390],["fa",1024]]){
       await page.setViewportSize({width,height:844});
