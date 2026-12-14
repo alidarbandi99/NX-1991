@@ -1,0 +1,17 @@
+/* AGRINEST Scientific Dark — canonical colour contract. Do not duplicate these hex values in feature styles. */
+:root {
+  --ag-background: #101713;
+  --ag-surface: #1B2723;
+  --ag-border: #40524A;
+  --ag-text: #EAF4EF;
+  --ag-muted: #9CAFA5;
+  --ag-green: #8CFF55;
+  --ag-cyan: #39D8F5;
+  --ag-violet: #B79AFF;
+  --ag-amber: #FFB85C;
+  --ag-blue: #78B9FF;
+  --ag-danger: #FF7373;
+  --ag-surface-soft: color-mix(in srgb, var(--ag-surface) 75%, var(--ag-background));
+  --ag-active: color-mix(in srgb, var(--ag-green) 15%, var(--ag-surface));
+  --ag-focus: var(--ag-cyan);
+}
