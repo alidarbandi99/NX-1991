@@ -161,14 +161,14 @@ const approvedHomeValues = {
   zh: ["记录用水", "添加读数", "无卫星数据"],
 };
 
-const approvedModuleKeys = ["industrialModule", "industrialModuleDetail"];
+const approvedModuleKeys = ["industrialModule", "industrialModuleDetail", "reportsCenter", "reportsSubtitle"];
 const approvedModuleValues = {
-  en: ["Industrial Automation", "PLC · Pumps · Tanks"],
-  fa: ["اتوماسیون صنعتی", "PLC · پمپ · مخزن"],
-  de: ["Industrieautomation", "SPS · Pumpen · Tanks"],
-  es: ["Automatización industrial", "PLC · Bombas · Tanques"],
-  nl: ["Industriële automatisering", "PLC · Pompen · Tanks"],
-  zh: ["工业自动化", "PLC · 泵 · 储罐"],
+  en: ["Industrial Automation", "PLC · Pumps · Tanks", "Reports center", "Records & scientific documents"],
+  fa: ["اتوماسیون صنعتی", "PLC · پمپ · مخزن", "مرکز گزارش‌ها", "سوابق و مستندات علمی"],
+  de: ["Industrieautomation", "SPS · Pumpen · Tanks", "Berichtszentrum", "Verlauf und wissenschaftliche Dokumente"],
+  es: ["Automatización industrial", "PLC · Bombas · Tanques", "Centro de informes", "Historial y documentos científicos"],
+  nl: ["Industriële automatisering", "PLC · Pompen · Tanks", "Rapportencentrum", "Historie en wetenschappelijke documenten"],
+  zh: ["工业自动化", "PLC · 泵 · 储罐", "报告中心", "记录与科学文档"],
 };
 
 export default Object.fromEntries(Object.entries(values).map(([locale, messages]) => [
