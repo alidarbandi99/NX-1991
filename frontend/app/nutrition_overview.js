@@ -662,10 +662,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       }
   }
 
-  function renderDetail(key) {
-    if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
-    if (!key || key === "overview") { refresh(); focusCard(); return; }
-    const element=targetKey(key);
+  function prepareDetailPanel(key, element) {
     const compact = isCompact(key);
     panel.dataset.presentation = presentationFor(key);
     panel.hidden = false;
@@ -685,6 +682,14 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     panel.dataset.navigationKey = key;
     q("nutritionDetailTitle").textContent = element ? (element==="N_total"?"N":element)+" (mg/L)" : t(key);
     if(notice)body.append(node("p","nutrition-notice",notice));
+    return revision;
+  }
+
+  function renderDetail(key) {
+    if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
+    if (!key || key === "overview") { refresh(); focusCard(); return; }
+    const element=targetKey(key);
+    const revision = prepareDetailPanel(key, element);
     if (element) {
       const source=q("solverTargetsTable").querySelector('input[data-target-key="'+element+'"]');
       renderNumericDraft({source,id:"nutritionTargetDraft",label:(element==="N_total"?"N":element)+" (mg/L)",valid:value=>value>=0,allowBlank:true});
