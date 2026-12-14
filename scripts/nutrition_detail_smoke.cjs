@@ -321,6 +321,39 @@ async function exerciseCompleteFormulaBank(page) {
   await closeStep(page);
   console.log("NUTRITION COMPLETE FORMULA BANK AND PERSISTENT SELECTION PASS");
 }
+async function exerciseFixedDoseBank(page) {
+  let panel = await openStep(page, "fertilizer");
+  const bank = await panel.locator("#solverAllowedFertilizers [data-fertilizer-name]").evaluateAll(rows => rows.map(row => row.dataset.fertilizerName));
+  assert.ok(bank.length > 0);
+  await panel.locator(".nutrition-bank-controls summary").click();
+  await panel.locator("#solverAllowedClear").click();
+  await closeStep(page);
+  panel = await openStep(page, "overrides");
+  assert.equal(await panel.locator("#solverFixedTable [data-fixed-for]").count(), 0);
+  const picker = panel.locator("#nutritionFixedFertilizer");
+  assert.deepEqual((await picker.locator("option").evaluateAll(options => options.map(option => option.value).filter(Boolean))).sort(), bank.sort());
+  const name = "KNO₃";
+  await picker.selectOption(name);
+  const dose = panel.locator('[data-fixed-for="'+name+'"]');
+  await dose.waitFor({state:"visible"});
+  await dose.fill("12.5");
+  await dose.press("Tab");
+  assert.match(await panel.locator("#solverOverrideSummary").textContent(), /[1۱]/);
+  await picker.selectOption(name);
+  assert.equal(await dose.count(), 1);
+  await closeStep(page);
+  panel = await openStep(page, "overrides");
+  assert.equal(Number(await dose.inputValue()), 12.5);
+  await dose.fill("0");
+  await dose.press("Tab");
+  await closeStep(page);
+  panel = await openStep(page, "fertilizer");
+  assert.equal(await panel.locator('[data-fertilizer-name="'+name+'"]').getAttribute("aria-selected"), "true");
+  await panel.locator(".nutrition-bank-controls summary").click();
+  await panel.locator("#solverAllowedClear").click();
+  await closeStep(page);
+  console.log("NUTRITION FIXED DOSE BANK EMPTY SELECTION, REAL CATALOGUE AND DOSE RETENTION PASS");
+}
 async function exerciseAutomaticFertilizers(page) {
   const overview=page.locator("#nutritionOverview");
   const panel=page.locator("#nutritionDetailPanel");
@@ -777,6 +810,7 @@ async function exerciseHistory(page){
     await exercisePersonalWaterBank(page);
     await exerciseDrawers(page);
     await exerciseCompleteFormulaBank(page);
+    await exerciseFixedDoseBank(page);
     await exerciseAutomaticFertilizers(page);
     await exerciseRecipe(page);
     await exerciseFertilizerNumericFields(page);
