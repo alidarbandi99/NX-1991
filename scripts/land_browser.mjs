@@ -172,6 +172,9 @@ try{
     await page.locator("#atlasMapFrame").waitFor();
     console.log("ATLAS SCIENCE ROUTE PASS",route);
   }
+  // Independent live provider requires connectivity after offline restore checks.
+  await context.setOffline(false);
+  await page.waitForFunction(()=>navigator.onLine);
   // Independent provider download using the exact same shipped raster adapter.
   const planetary=await page.evaluate(async()=>{
     const {searchSentinel}=await import("/app/land_core.js");
