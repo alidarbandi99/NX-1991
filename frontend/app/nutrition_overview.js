@@ -18,7 +18,7 @@ const elements = ["N_total","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"];
 const targetKey = key => elements.find(element => key==="target-"+element);
 const isCompact = key => compactKeys.has(key)||Boolean(targetKey(key));
 const cropKeys = ["cultivation","substrates","crop","stage"];
-const compactKeys = new Set(["waterBank","soilLink","tissueLink",...cropKeys,"formula","fertilizer","volume","acid","prepAcid","temperature","method","output","prepPlan"]);
+const compactKeys = new Set(["waterBank","soilLink","tissueLink",...cropKeys,"formula","fertilizer","acid","prepAcid","method","output","prepPlan"]);
 const bankKeys = new Set(["waterBank","formula","fertilizer","crop","substrates","stage"]);
 const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", newFormula: "common.profileNameSave", newFertilizer: "editor.labelTitle" };
 const q = id => document.getElementById(id);
@@ -765,7 +765,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function presentationFor(key) {
     if (!isCompact(key)) return "page";
     if (bankKeys.has(key)) return "bank";
-    return key==="volume"||targetKey(key)?"number":"popup";
+    return targetKey(key)?"number":"popup";
   }
 
   function renderFarmerReport(revision) {
@@ -866,15 +866,16 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     pendingNotice = "";
     const revision = ++reportRevision;
     panel.dataset.navigationKey = key;
-    q("nutritionReturn").hidden = ["cultivation", "volume", "waterBank", "fertilizer"].includes(key);
+    q("nutritionReturn").hidden = ["cultivation", "waterBank", "fertilizer"].includes(key);
     q("nutritionDetailTitle").textContent = element ? (element==="N_total"?"N":element)+" (mg/L)" : t(key);
     if(notice)body.append(node("p","nutrition-notice",notice));
     return revision;
   }
 
   function renderDetail(key) {
-    // Old saved navigation resolves to the single preparation form.
+    // Restore older navigation using current owners; no retired form is mounted.
     if (key === "volume") key = "method";
+    if (key === "temperature") key = "water";
     if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
     if (!key || key === "overview") { refresh(); focusCard(); return; }
     const element=targetKey(key);
@@ -912,12 +913,12 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     }
     else renderSecondaryDetail(key, revision);
     q("nutritionDetailTitle").tabIndex = -1;
-    const entry = element?"nutritionTargetDraft":{ volume: "nutritionVolumeDraft", water: null }[key];
+    const entry = element?"nutritionTargetDraft":null;
     (q(entry) || q("nutritionDetailTitle")).focus({ preventScroll: true });
   }
   function renderSecondaryDetail(key, revision) {
     if (key === "method") renderMethodDetail({ q, node, units, i18n, body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
-    else if (["acid","temperature","prepAcid"].includes(key)) {
+    else if (["acid","prepAcid"].includes(key)) {
       renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     } else if (key === "guide") {
       renderNutritionGuide(body, i18n.getLocale(), t);
@@ -937,19 +938,10 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       if (!solver.lastResult) body.append(node("p", "hint", t("noResult")));
       else {
         const comparison = farmerNutrientComparison(solver.lastResult, i18n.t);
-        body.append(node("h3", "", comparison.title));
-        const wrap = node("div", "table-wrap");
-        const table = node("table");
-        table.dataset.farmerNutrientComparison = "";
-        const header = table.createTHead().insertRow();
-        comparison.headers.forEach(label => header.append(node("th", "", label)));
-        const rows = table.createTBody();
-        comparison.rows.forEach(values => {
-          const row = rows.insertRow();
-          values.forEach(value => row.append(node("td", "", value)));
-        });
-        wrap.append(table);
-        body.append(wrap, node("p", "hint", comparison.evidence));
+        renderFarmerReportSection(body, {
+          key:"comparison", title:comparison.title, headers:comparison.headers,
+          rows:comparison.rows, lines:[comparison.evidence],
+        }, i18n.getLocale());
       }
       transfer(q("solverTargetsResultsTable").closest(".solver-panel"));
     } else if(key==="inventory"||key==="chemistry"){

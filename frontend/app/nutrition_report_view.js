@@ -8,6 +8,7 @@ function el(tag,text,cls) {
 function renderTable(section) {
   const wrap=el("div",null,"nutrition-report-table-wrap");
   const table=el("table",null,"nutrition-report-table");
+  if(section.key==="comparison") table.dataset.farmerNutrientComparison="";
   const head=table.createTHead().insertRow();
   for(const label of section.headers){const th=el("th",label);th.scope="col";head.append(th);}
   const body=table.createTBody();

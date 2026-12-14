@@ -1,6 +1,6 @@
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
 import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "./constants.js";
-import { buildAlignedRows, buildDoseTable, formatNumber } from "./formatting.js";
+import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts } from "./formatting.js";
 import { formatClipboardIonLabel, solverResultDisplayKeys } from "./solver_payload.js";
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
 import { buildStockClipboardText } from "./stocks.js";
@@ -55,8 +55,8 @@ export function farmerDoseRows(fertilizers, { t, units, fertilizerCatalogue = []
     const type = typeof material?.liquid === "boolean" ? t(material.liquid ? "common.liquid" : "common.solid") : "—";
     const definition = material || name;
     if (practical && material?.liquid===false) {
-      const [factor,symbol]=grams>=1000?[1000,"kg"]:grams<.001?[.000001,"µg"]:grams<1?[.001,"mg"]:[1,"g"];
-      return [identity,type,String(Number((grams/factor).toPrecision(8))),symbol];
+      const [value,symbol]=practicalMassParts(grams);
+      return [identity,type,value,symbol];
     }
     return [identity, type, units.formatDoseDisplay(grams, definition), units.doseUnitDefinition(definition).symbol];
   });

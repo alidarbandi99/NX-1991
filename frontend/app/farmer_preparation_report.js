@@ -1,3 +1,4 @@
+import { practicalMassParts } from "./formatting.js";
 const key = name => "solver.farmer." + name;
 const amount = (value, unit) => Number.isFinite(value) ? String(Number(value.toPrecision(8))) + " " + unit : "—";
 const finalVolume = m3 => amount(m3,"m³")+" ("+amount(m3*1000,"L")+")";
@@ -9,9 +10,8 @@ function acidLines(advice, t) {
 }
 function ingredientAmount(value, unit) {
   if (unit==="g" && Number.isFinite(value) && value!==0) {
-    if (Math.abs(value)>=1000) return amount(value/1000,"kg");
-    if (Math.abs(value)<.001) return amount(value*1000000,"µg");
-    if (Math.abs(value)<1) return amount(value*1000,"mg");
+    const [display,symbol]=practicalMassParts(value);
+    return display+" "+symbol;
   }
   return amount(value,unit);
 }

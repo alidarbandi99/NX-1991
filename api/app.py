@@ -1549,6 +1549,12 @@ def stock_settings_migration(payload: StockSettingsMigrationRequest) -> StockSet
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+def _nutrition_stock_settings(settings: StockSettings) -> StockSettings:
+    """Resolve catalogue identities once at the nutrition/stock API boundary."""
+    resolved = _resolve_active_catalogue_references({"stock_solution": settings.model_dump()})
+    return StockSettings(**resolved["stock_solution"])
+
+
 def build_stock_plan(payload: StockPlanRequest) -> dict:
     _ensure_initialized()
     recipe, water_mg_l, osmosis_percent, ro_mg_per_l = _calculation_inputs(payload.recipe)
@@ -1556,11 +1562,7 @@ def build_stock_plan(payload: StockPlanRequest) -> dict:
         result = plan_stock_solutions(
             recipe,
             StockWater(mg_per_l=water_mg_l, osmosis_percent=osmosis_percent, ro_mg_per_l=ro_mg_per_l),
-            StockSettings(
-                **_resolve_active_catalogue_references({"stock_solution": payload.settings.model_dump()})[
-                    "stock_solution"
-                ]
-            ),
+            _nutrition_stock_settings(payload.settings),
             FERTILIZERS,
             MOLAR_MASSES,
             suggest_assignments=payload.suggest_assignments,
@@ -1720,16 +1722,17 @@ def fertilizer_screen(payload: SolveRequest) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+def _ordinary_nutrition_request(payload: SolveRequest, recipe: dict) -> bool:
+    """Lab-context results are advisory, not ordinary executable recipes."""
+    return payload.tissue_wue is None and "_lab_priority_review" not in recipe
+
+
 @app.post("/solve/recommend")
 def recommend(payload: RecommendationRequest) -> dict:
     recipe, water_profile_data = _solve_inputs(payload)
     try:
         settings = (
-            StockSettings(
-                **_resolve_active_catalogue_references({"stock_solution": payload.stock_settings.model_dump()})[
-                    "stock_solution"
-                ]
-            )
+            _nutrition_stock_settings(payload.stock_settings)
             if payload.stock_settings is not None
             else None
         )
@@ -1740,8 +1743,7 @@ def recommend(payload: RecommendationRequest) -> dict:
             water_profile_data=water_profile_data,
             stock_settings=settings,
             balance_farmer_draft=payload.balance_farmer_draft
-            and payload.tissue_wue is None
-            and "_lab_priority_review" not in recipe,
+            and _ordinary_nutrition_request(payload, recipe),
         )
         if payload.tissue_wue is not None:
             _restrict_tissue_wue_proposal(proposal, payload.tissue_wue)
@@ -1764,11 +1766,9 @@ def solve(payload: SolveRequest) -> SolveResponse:
             mm=MOLAR_MASSES,
             water_profile_data=water_profile_data,
             evaluate_remedies=payload.evaluate_remedies
-            and payload.tissue_wue is None
-            and "_lab_priority_review" not in recipe,
+            and _ordinary_nutrition_request(payload, recipe),
             balance_farmer_draft=payload.balance_farmer_draft
-            and payload.tissue_wue is None
-            and "_lab_priority_review" not in recipe,
+            and _ordinary_nutrition_request(payload, recipe),
         )
     except (KeyError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -1778,16 +1778,12 @@ def solve(payload: SolveRequest) -> SolveResponse:
         _mark_tissue_wue_draft(result_data, payload.tissue_wue)
     if "_lab_priority_review" in recipe:
         mark_lab_draft(result_data, recipe["_lab_priority_review"])
-    if payload.tissue_wue is not None or "_lab_priority_review" in recipe:
+    if not _ordinary_nutrition_request(payload, recipe):
         # No delivery plan or ordinary restorable/acceptable solver history for a scientific draft.
         return SolveResponse(**result_data)
 
     if payload.stock_settings is not None:
-        settings = StockSettings(
-            **_resolve_active_catalogue_references({"stock_solution": payload.stock_settings.model_dump()})[
-                "stock_solution"
-            ]
-        )
+        settings = _nutrition_stock_settings(payload.stock_settings)
         recipe["stock_settings"] = settings.model_dump()
         source_water = StockWater(**_resolved_history_water_profile(water_profile_data))
         result_data.update(
@@ -1805,23 +1801,16 @@ def solve(payload: SolveRequest) -> SolveResponse:
 
 
 def _resolved_history_water_profile(water_profile_data: dict[str, Any] | None) -> dict[str, Any]:
-    if water_profile_data is not None:
-        return {
-            **(
-                {"ro_mg_per_l": water_profile_data["ro_mg_per_l"]}
-                if water_profile_data.get("ro_mg_per_l") is not None
-                else {}
-            ),
-            "mg_per_l": dict(water_profile_data.get("mg_per_l") or {}),
-            "osmosis_percent": float(water_profile_data.get("osmosis_percent", 0)),
-        }
-    layout = _portable_layout()
-    default_path = resolve_layered_yaml_path(
-        "default.yml",
-        layout.water_profiles,
-        shipped_water_profiles_dir(layout.root),
-    )
-    profile = load_water_profile_data(default_path)
+    """Use one normalized water snapshot for delivery review and history."""
+    profile = water_profile_data
+    if profile is None:
+        layout = _portable_layout()
+        default_path = resolve_layered_yaml_path(
+            "default.yml",
+            layout.water_profiles,
+            shipped_water_profiles_dir(layout.root),
+        )
+        profile = load_water_profile_data(default_path)
     return {
         **({"ro_mg_per_l": profile["ro_mg_per_l"]} if profile.get("ro_mg_per_l") is not None else {}),
         "mg_per_l": dict(profile.get("mg_per_l") or {}),

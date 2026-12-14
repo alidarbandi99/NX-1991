@@ -96,7 +96,7 @@ async function download(page,button,extension){
 async function assertDirectPage(page, key) {
   const panel = page.locator("#nutritionDetailPanel");
   assert.equal(await panel.getAttribute("data-navigation-key"), key);
-  const compact=["waterBank","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","fertilizer","volume","acid","prepAcid","temperature","method","output","prepPlan"].includes(key);
+  const compact=["waterBank","soilLink","tissueLink","cultivation","substrates","crop","stage","formula","fertilizer","acid","prepAcid","method","output","prepPlan"].includes(key);
   assert.equal(await page.locator('#nutritionOverview [role="dialog"]:visible').count(), Number(compact));
   assert.equal(await page.locator("#nutritionDetailPanel:visible").count(), 1);
   assert.equal(await page.locator("#nutritionWorkbench").isVisible(), compact);
