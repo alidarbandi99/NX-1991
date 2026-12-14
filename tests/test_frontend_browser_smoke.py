@@ -45,6 +45,7 @@ def _wait_for_server(url: str) -> None:
         ("climate_detail_smoke.cjs", False),
         ("nutrition_detail_smoke.cjs", False),
         ("nutrition_manual_e2e_smoke.cjs", False),
+        ("nutrition_farmer_journeys.cjs", False),
         ("soil_detail_smoke.cjs", False),
         ("tissue_workspace_smoke.cjs", False),
         ("manual_acid_smoke.cjs", False),
@@ -66,7 +67,9 @@ def test_frontend_workflows_execute_without_browser_errors(
     url = f"http://127.0.0.1:{port}"
     server_environment = {
         **os.environ,
-        "HORTICALC_TEST_DISABLE_SOLVER_HISTORY": "0" if smoke_script == "nutrition_detail_smoke.cjs" else "1",
+        "HORTICALC_TEST_DISABLE_SOLVER_HISTORY": "0"
+        if smoke_script in {"nutrition_detail_smoke.cjs", "nutrition_farmer_journeys.cjs"}
+        else "1",
         "HORTICALC_SESSION_TOKEN": SESSION_TOKEN,
     }
     server_log_path = isolated_app_root.parent / f"{smoke_script}.server.log"
@@ -97,6 +100,19 @@ def test_frontend_workflows_execute_without_browser_errors(
             environment["HORTICALC_TEST_LAB"] = json.dumps(
                 {"water": {**WATER, "NH4": "Trace", "Mn": "<0.01"}, "profile": PROFILE}
             )
+        if smoke_script == "nutrition_farmer_journeys.cjs":
+            from tests.test_nutrition_journey_cases import farmer_journeys
+
+            cases = farmer_journeys()
+            shard = os.environ.get("HORTICALC_FARMER_JOURNEY_SHARD")
+            if shard is None:
+                cases = cases[:1]
+            else:
+                index = int(shard)
+                assert 0 <= index < 20
+                cases = cases[index::20]
+                assert len(cases) == 10
+            environment["HORTICALC_FARMER_JOURNEYS"] = json.dumps(cases, ensure_ascii=False)
         # The full UI smoke covers multiple workspaces and cold mobile sessions.
         # Keep a finite outer watchdog while allowing slower CI runners to finish.
         timeout = (
@@ -105,6 +121,8 @@ def test_frontend_workflows_execute_without_browser_errors(
             or smoke_script in {"frontend_smoke.cjs", "nutrition_manual_e2e_smoke.cjs"}
             else 120
         )
+        if smoke_script == "nutrition_farmer_journeys.cjs":
+            timeout = 2100
         result = subprocess.run(
             ["node", os.fspath(ROOT / "scripts" / smoke_script)],
             cwd=ROOT,
