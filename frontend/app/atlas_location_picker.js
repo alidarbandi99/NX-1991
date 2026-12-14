@@ -187,7 +187,8 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   function close() {
     generation++;
     panel.hidden = true;
-    frame.classList.remove("atlas-picking");
+    frame.classList.remove("atlas-picking","atlas-expanded");
+    frame.querySelector("#atlasExpand")?.setAttribute("aria-pressed","false");
     for (const img of tiles.values()) img.remove();
     tiles.clear();
     drag = null;
@@ -300,7 +301,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   return { label: () => labels()[0], open(fieldBox, initialLayer = "tcc", readOnly=false,existingPolygon=null,editPolygon=false) {
     viewOnly=Boolean(readOnly);confirm.hidden=viewOnly;polygonMode=Boolean(editPolygon);vertices=[];savedVertices=existingPolygon?.map(([lon,lat])=>project(lon,lat))??null;
     scientificLayer = ["tcc","map","fcc"].includes(initialLayer) ? initialLayer : "tcc";
-    activeLayer = scientificLayer;
+    activeLayer = initialLayer==="road"?"road":scientificLayer;
     refreshLayers();
     generation++; first=null; second=null; box=null; drag=null;
     center=fieldBox ? project((fieldBox[0]+fieldBox[2])/2,(fieldBox[1]+fieldBox[3])/2) : [.5,.5];

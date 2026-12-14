@@ -31,6 +31,30 @@ export function mountLandAssessment({ i18n, shell, api }) {
     }
   }
   const getBox=()=>bounds(...coords.map(id=>parseAssayInput(q(id).value)));
+  // Small numeric editor preserves the original input and input/change event contract.
+  const compact=document.createElement("dialog");compact.className="atlas-compact-dialog";compact.setAttribute("aria-labelledby","atlasCompactTitle");
+  const form=document.createElement("form"),title=document.createElement("h3"),value=document.createElement("input"),note=document.createElement("p"),apply=document.createElement("button"),cancel=document.createElement("button");
+  title.id="atlasCompactTitle";value.inputMode="decimal";value.dir="ltr";note.setAttribute("role","status");apply.type="submit";cancel.type="button";
+  form.append(title,value,note,apply,cancel);compact.append(form);document.getElementById("mobileAtlas").append(compact);
+  let numericTarget=null;
+  const limitFor=id=>id==="landMaxCloud"?[0,100]:id==="landRadius"?[1,50000]:["landLat","landNorth","landSouth"].includes(id)?[-85,85]:[-180,180];
+  for(const id of [...coords,"landLon","landLat","landRadius","landMaxCloud"]){
+    q(id).addEventListener("click",()=>{
+      if(compact.open||document.documentElement.dataset.uiLayout!=="mobile")return;
+      numericTarget=q(id);title.textContent=numericTarget.closest("label")?.querySelector("span")?.textContent||id;
+      value.value=numericTarget.value;value.setAttribute("aria-label",title.textContent);note.textContent="";
+      apply.textContent=i18n.t("common.apply");cancel.textContent=i18n.t("tissue.close");compact.showModal();value.focus();
+    });
+  }
+  cancel.addEventListener("click",()=>compact.close());
+  form.addEventListener("submit",event=>{
+    event.preventDefault();if(!numericTarget)return;
+    const n=parseAssayInput(value.value),[min,max]=limitFor(numericTarget.id);
+    if(!Number.isFinite(n)||n<min||n>max){note.textContent=t("invalidBounds")+" ("+min+" … "+max+")";return;}
+    numericTarget.value=String(n);numericTarget.dispatchEvent(new Event("input",{bubbles:true}));numericTarget.dispatchEvent(new Event("change",{bubbles:true}));compact.close();
+  });
+  compact.addEventListener("close",()=>{numericTarget=null;});
+
   function field() { return fieldRecord({name:q("landName").value,crop:q("landCrop").value,use:q("landUse").value,notes:q("landNotes").value,box:getBox(),polygon,field_id:fieldIdDraft}); }
   function line(root,content,tag="p") { const el=document.createElement(tag);el.textContent=content;root.append(el); }
   function image(root,src,alt) { const el=document.createElement("img");el.src=src;el.alt=alt;root.append(el); }

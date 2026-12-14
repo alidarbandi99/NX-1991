@@ -2,9 +2,10 @@ import { mountLocationPicker } from "./atlas_location_picker.js";
 import { renderAtlasSoilHistory } from "./soil_atlas_history.js";
 import { SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
 import { bindViewport, zoomBounds } from "./gestures.js";
-import { rasterIndex, evidenceQuality } from "./land_raster.js";
+import { rasterIndex, evidenceQuality, rasterSeries } from "./land_raster.js";
 import { fieldKey } from "./dashboard_data.js";
 import { fieldGeometryKey } from "./land_core.js";
+import { comparableRasters } from "./land_dossier.js";
 
 const INDEX_KEYS = ["ndvi", "ndmi", "ndwi", "ndre"];
 const newest = (records) => [...records].sort((a, b) => b.saved.localeCompare(a.saved))[0];
@@ -84,31 +85,20 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   pickButton.className = "btn btn--outline atlas-pick-location";
   byId("atlasEmpty").append(pickButton);
   pickButton.addEventListener("click", openMap);
-  const analyze = document.createElement("button");
-  analyze.type = "button";
-  analyze.className = "btn btn--outline atlas-analyze-all";
-  analyze.dataset.atlasTarget = "analyze";
-  analyze.dataset.atlasNeedsField = "";
-  analyze.disabled = true;
-  const analysisWords = {en:"Analyze all four indices",fa:"تحلیل هر چهار شاخص",de:"Alle vier Indizes analysieren",es:"Analizar los cuatro índices",nl:"Analyseer vier indices",zh:"分析全部四项指数"};
-  const updateAnalysisLabel = () => { analyze.textContent = analysisWords[i18n.getLocale()] || analysisWords.en; };
-  updateAnalysisLabel();
-  i18n.onLocaleChange(updateAnalysisLabel);
-  root.querySelector(".atlas-indices").after(analyze);
-  // A read-only native-tile viewport; no field boundary or scientific data is changed.
-  const hdButton=document.createElement("button");
-  hdButton.type="button";hdButton.className="btn btn--outline atlas-hd-view";
-  const updateHD=()=>{hdButton.textContent=tr("hdView");};
-  updateHD();i18n.onLocaleChange(updateHD);
-  hdButton.addEventListener("click",()=>mapPicker.open(selectedField()?.field.box,layer,true,selectedField()?.field.polygon));
-  frame.after(hdButton);
-  const boundaryButton=document.createElement("button");boundaryButton.type="button";boundaryButton.className="btn btn--outline atlas-boundary-edit";boundaryButton.dataset.atlasTarget="boundary";boundaryButton.dataset.atlasNeedsField="";
-  const updateBoundary=()=>{boundaryButton.textContent=tr("polygonEdit");};updateBoundary();i18n.onLocaleChange(updateBoundary);hdButton.after(boundaryButton);
-  for(const [target,key] of [["compare","compare"],["dossier","dossier"]]){
-    const button=document.createElement("button");button.type="button";button.className="btn btn--outline atlas-analysis-action";button.dataset.atlasTarget=target;button.dataset.atlasNeedsField="";
-    const label=()=>{button.textContent=tr(key);};label();i18n.onLocaleChange(label);boundaryButton.after(button);
-  }
-
+  const terrain=byId("atlasTerrain");
+  const expand=byId("atlasExpand");
+  const viewMap=(chosen=layer)=>{editingBoundary=false;mapPicker.open(selectedField()?.field.box,chosen,true,selectedField()?.field.polygon);};
+  byId("atlasHD").addEventListener("click",()=>viewMap());
+  terrain.addEventListener("click",()=>openTarget("terrain"));
+  expand.addEventListener("click",()=>{
+    const expanded=frame.classList.toggle("atlas-expanded");
+    expand.setAttribute("aria-pressed",String(expanded));
+    if(expanded&&!mapPicker.isOpen())viewMap();
+    else if(!expanded)mapPicker.close();
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&frame.classList.contains("atlas-expanded")){frame.classList.remove("atlas-expanded");expand.setAttribute("aria-pressed","false");}
+  });
   function updateZoomButtons() {
     const available = frame.dataset.mapKind === "field";
     zoomIn.disabled = available && zoom === maxZoom;
@@ -145,6 +135,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   }
 
   function renderControls(field) {
+    terrain.disabled = !field || !fieldRecords().some(r=>r.data?.kind==="raster"&&r.data.provider!=="planetary");
     root.querySelectorAll("[data-atlas-needs-field], [data-atlas-index]").forEach(b => { b.disabled = !field; });
     const sourceButton = root.querySelector('[data-atlas-target="source"]');
     if (sourceButton) sourceButton.disabled = !field || !fieldRecords().some(r=>r.data);
@@ -157,6 +148,17 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     picker.options[0].textContent = i18n.t("home.chooseField");
   }
 
+  function renderTrend(format){
+    const root=byId("atlasTrend");root.replaceChildren();
+    const series=rasterSeries(comparableRasters(allRecords,selectedField()),"ndvi");
+    const points=series.filter(p=>p.quality==="adequate"&&Number.isFinite(p.value));
+    if(points.length<2){root.textContent=tr("compareNeed");return;}
+    const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 320 92");svg.setAttribute("role","img");svg.setAttribute("aria-label",tr("atlasTrend"));
+    const min=Date.parse(points[0].date),max=Date.parse(points.at(-1).date),x=p=>15+290*(Date.parse(p.date)-min)/Math.max(1,max-min),y=p=>80-70*(p.value+1)/2;
+    for(const p of points){const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",x(p));dot.setAttribute("cy",y(p));dot.setAttribute("r","3");dot.setAttribute("fill","var(--ag-green)");const title=document.createElementNS(ns,"title");title.textContent=p.date+" · "+format.format(p.value);dot.append(title);svg.append(dot);}
+    for(let n=1;n<series.length;n++){const a=series[n-1],b=series[n];if(!points.includes(a)||!points.includes(b))continue;const line=document.createElementNS(ns,"line");for(const [k,v] of Object.entries({x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:"var(--ag-green)","stroke-width":2}))line.setAttribute(k,v);svg.prepend(line);}
+    root.append(svg);const dates=document.createElement("small");dates.textContent=points[0].date.slice(0,10)+" — "+points.at(-1).date.slice(0,10);root.append(dates);
+  }
   function renderEvidence(matches, format) {
     if (evidenceRecords !== allRecords || evidenceField !== selectedField()) {
       evidence = atlasIndexEvidence(matches);
@@ -166,9 +168,18 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     for (const key of INDEX_KEYS) {
       const value = evidence.values[key];
       root.querySelector('[data-atlas-value="' + key + '"]').textContent = Number.isFinite(value) ? format.format(value) : "—";
+      root.querySelector('[data-atlas-quality="' + key + '"]').textContent = evidence.date?tr("quality_"+(evidence.quality||"unknown")):tr("atlasAwait");
     }
     const note = byId("atlasIndexEvidence");
     note.hidden = !evidence.date;
+    const d=Object.values(evidence.records)[0]?.data;
+    const stat=d?.kind==="raster"?rasterIndex(d,"ndvi"):null;
+    byId("atlasMeta0").textContent=evidence.date?.slice(0,10)||"—";
+    byId("atlasMeta1").textContent=stat?format.format(stat.count)+" · "+format.format(stat.valid_percent)+"%":"—";
+    byId("atlasMeta2").textContent=d?.kind==="raster"?"Sentinel-2 · "+(d.provider||"earth"):d?.kind==="index"?"EOPF":"—";
+    byId("atlasMeta3").textContent=d?.resolution_m?d.resolution_m+" m":"—";
+    byId("atlasQualityMessage").textContent=evidence.date?tr("quality_"+(evidence.quality||"unknown")):tr("atlasAwait");
+    renderTrend(format);
     note.textContent = evidence.date ? evidence.date.slice(0, 10) + " · " + (evidence.masked ? tr("quality_" + (evidence.quality || "unknown")) + " · " : "") + tr(evidence.masked ? "rasterWarning" : "indexWarning") : "";
   }
 
@@ -180,6 +191,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     byId("atlasFieldCount").textContent = archiveAvailable ? format.format(fields.length) : "—";
     byId("atlasFieldArea").textContent = field ? format.format(field.field.area_ha) + " ha" : "—";
     byId("atlasFieldCrop").textContent = field?.field.crop || "—";
+    byId("atlasFieldUse").textContent = field ? tr(field.field.use) : "—";
     byId("atlasSelectedName").textContent = field?.field.name || "—";
     byId("atlasEmptyTitle").textContent = tr(field ? "atlasNoMap" : "atlasNoField");
     byId("atlasEmptyHint").textContent = tr(field ? "atlasLoadHint" : "atlasEmptyHint");
@@ -238,7 +250,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     if (route === "map-boundary") { editingBoundary=true;mapPicker.open(field?.field.box,layer,false,field?.field.polygon,true);return; }
     if (route === "map-center") { openMap(); return; }
     if (route === "map-layers" && !field) { openMap(); return; }
-    mapPicker.close();
+    mapPicker.close();frame.classList.remove("atlas-expanded");expand.setAttribute("aria-pressed","false");
     const target = options.target || targets[route];
     const newField = route === "map-add" || !field;
     const fieldId = newField ? undefined : (options.record?.id || field?.id);
@@ -247,19 +259,23 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
 
   function openTarget(target) {
     const targets = {
-      archive: "landRecords", add: "landName", details: "landName", report: "landOutput",
+      archive: "landRecords", history:"landRecords", advanced:"landOutput", terrain:"landOutput", add: "landName", details: "landName", report: "landOutput",
       scenes: "landStart", analyze: "landAnalyzeAll", soil: "landProperty", source: "landOutput", compare:"landCompare", dossier:"landDossier"
     };
     const kinds = { scenes: ["sentinel", "eopf"], soil: ["soilgrids"], analyze: ["raster", "sentinel", "eopf"] }[target];
     const records = fieldRecords();
     const record = kinds ? newest(records.filter(r => kinds.includes(r.data?.kind))) :
       target === "source" ? newest(Object.values(evidence.records)) || displayedMap :
+      ["advanced","terrain"].includes(target) ? newest(records.filter(r=>r.data?.kind==="raster"&&(target!=="terrain"||r.data.provider!=="planetary"))) :
       target === "report" ? newest(records.filter(r => r.data)) : null;
     const route = { add: "map-add", layers: "map-layers", boundary:"map-boundary" }[target] || "map-details";
+    if(target==="advanced"&&!record){openDetails(route,{target:"landAnalyzeAll"});return;}
+    if(target==="terrain"&&!record)return;
     openDetails(route, { target: targets[target], record });
   }
 
   function selectLayer(value) {
+    if(value==="road"){layer=value;renderControls();viewMap("road");return;}
     if (!selectedField()) {
       layer = value;
       renderControls();
@@ -329,5 +345,5 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   setZoom(1);
   renderControls();
 
-  return { setRecords, markUnavailable, openDetails, closePicker: mapPicker.close, refreshLocale: render };
+  return { setRecords, markUnavailable, openDetails, closePicker:()=>{mapPicker.close();frame.classList.remove("atlas-expanded");expand.setAttribute("aria-pressed","false");}, refreshLocale: render };
 }
