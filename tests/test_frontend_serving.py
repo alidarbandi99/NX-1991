@@ -11,7 +11,7 @@ EXPECTED_CSP = (
     "connect-src 'self' https://earth-search.aws.element84.com "
     "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com "
     "https://planetarycomputer.microsoft.com https://sentinel2l2a01.blob.core.windows.net https://maps.isric.org "
-    "https://titiler.terrascope.be https://api.explorer.eopf.copernicus.eu; "
+    "https://titiler.terrascope.be https://api.explorer.eopf.copernicus.eu https://elevation-tiles-prod.s3.amazonaws.com; "
     "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
 )
 

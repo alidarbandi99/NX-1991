@@ -8,6 +8,7 @@ import { parseAssayInput } from "./formatting.js";
 import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY } from "./land_core.js";
 import { centerBounds,mapPoint,cornerBounds,fetchWorld,searchEopf,fetchIndex,fieldRecord,reportRecord,validateData,cropWorldMap } from "./land_layers.js";
 import { listReports,saveReport,deleteReport } from "./land_store.js";
+import { mountTerrainPreview } from "./land_terrain.js";
 
 export function mountLandAssessment({ i18n, shell }) {
   const q=id=>document.getElementById(id);
@@ -143,6 +144,7 @@ export function mountLandAssessment({ i18n, shell }) {
         const save=document.createElement("a");save.href=png;save.download="sentinel-2-"+d.scene.id+"-10m.png";save.textContent=t("trueColorSave");
         const source=document.createElement("a");source.href=photo.source;source.target="_blank";source.rel="noopener noreferrer";source.textContent=t("atlasSource");
         output.append(save,document.createElement("p"),source);
+        mountTerrainPreview(output,canvas,photo.grid,t);
       }catch{if(output.isConnected)output.textContent=t("providerUnavailable");}
       finally{button.disabled=false;}
     });

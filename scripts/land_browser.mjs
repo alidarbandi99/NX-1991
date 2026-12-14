@@ -109,12 +109,23 @@ try{
     const saved=(await listReports()).find(r=>r.data?.kind==="raster"&&r.data.provider==="earth");
     if(!saved)throw new Error("No saved Earth Search scene for native TCI");
     const d=saved.data,photo=await downloadTrueColor(d.box,{...d.scene,source:d.source});
-    return {width:photo.grid.width,height:photo.grid.height,bytes:photo.pixels.length,resolution:photo.resolution_m};
+    const {downloadTerrainMesh,paintTerrain}=await import("/app/land_terrain.js");
+    const mesh=await downloadTerrainMesh(photo.grid);
+    const texture=document.createElement("canvas");texture.width=photo.grid.width;texture.height=photo.grid.height;
+    const ctx=texture.getContext("2d"),rgba=ctx.createImageData(texture.width,texture.height);
+    for(let i=0;i<texture.width*texture.height;i++){
+      rgba.data[i*4]=photo.pixels[i*3];rgba.data[i*4+1]=photo.pixels[i*3+1];rgba.data[i*4+2]=photo.pixels[i*3+2];rgba.data[i*4+3]=255;
+    }
+    ctx.putImageData(rgba,0,0);
+    const rendered=document.createElement("canvas");rendered.width=768;rendered.height=512;
+    paintTerrain(rendered,texture,mesh,25,50);
+    return {width:photo.grid.width,height:photo.grid.height,bytes:photo.pixels.length,resolution:photo.resolution_m,terrain:{count:mesh.points.length,min:mesh.min,max:mesh.max,tiles:mesh.tile_count,png:rendered.toDataURL("image/png").length}};
   });
   assert.equal(nativeImage.resolution,10);
   assert.equal(nativeImage.bytes,nativeImage.width*nativeImage.height*3);
   assert.ok(nativeImage.width>1&&nativeImage.height>1);
-  console.log("REAL NATIVE SENTINEL TRUE COLOR",nativeImage);
+  assert.ok(nativeImage.terrain.count>=9&&nativeImage.terrain.tiles>0&&Number.isFinite(nativeImage.terrain.min)&&nativeImage.terrain.max>=nativeImage.terrain.min&&nativeImage.terrain.png>1000);
+  console.log("REAL NATIVE SENTINEL TRUE COLOR AND TERRAIN",nativeImage);
   await context.setOffline(true);
   for(const key of ["ndvi","ndmi","ndwi","ndre"]){
     await page.locator("#landIndex").selectOption(key);
