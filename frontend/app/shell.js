@@ -1,3 +1,4 @@
+import { syncViewportChrome, syncNativeBars } from "./platform_layout.js";
 import { qs, qsa } from "./dom.js";
 import { bindTabNavigation } from "./gestures.js";
 
@@ -205,6 +206,8 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
 
   function setMode(mode) {
     shell.dataset.workspace = mode;
+    syncViewportChrome(document,window.getComputedStyle(document.documentElement));
+    syncNativeBars();
     home.classList.toggle("is-hidden", mode !== "dashboard");
     modulePage.classList.toggle("is-hidden", mode !== "modules");
     mapPage.classList.toggle("is-hidden", mode !== "map");

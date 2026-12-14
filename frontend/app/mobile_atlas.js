@@ -260,7 +260,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   function openTarget(target) {
     const targets = {
       archive: "landRecords", history:"landRecords", advanced:"landOutput", terrain:"landOutput", add: "landName", details: "landName", report: "landOutput",
-      scenes: "landStart", analyze: "landAnalyzeAll", soil: "landProperty", source: "landOutput", compare:"landCompare", dossier:"landDossier"
+      scenes: "landStart", analyze: "landAnalyzeAll", soil: "landProperty", source: "landOutput", compare:"landCompare", trend:"landCompare", dossier:"landDossier"
     };
     const kinds = { scenes: ["sentinel", "eopf"], soil: ["soilgrids"], analyze: ["raster", "sentinel", "eopf"] }[target];
     const records = fieldRecords();

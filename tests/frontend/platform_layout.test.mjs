@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resolvePresentation, installPresentation, syncViewportChrome } from "../../frontend/app/platform_layout.js";
+import { resolvePresentation, installPresentation, syncViewportChrome, atlasDarkChrome } from "../../frontend/app/platform_layout.js";
 import { supportedLocales, translationCoverage, translate } from "../../frontend/i18n/runtime.js";
 
 test("native presentation is mobile regardless of viewport; browsers are responsive", () => {
@@ -65,4 +65,14 @@ test("native and web chrome share the safe-area owner without changing desktop t
   for (const side of ["top", "right", "bottom", "left"]) {
     assert.ok(css.includes(`--shell-safe-${side}: var(--safe-area-inset-${side}, env(safe-area-inset-${side}, 0px))`));
   }
+});
+
+test("Atlas chrome follows canonical palette, then restores normal light mobile chrome",()=>{
+  const color={},scheme={},workspace={dataset:{workspace:"map"}};
+  const doc={documentElement:{dataset:{uiLayout:"mobile"}},querySelector:key=>key.includes("theme-color")?color:key.includes("color-scheme")?scheme:workspace};
+  const palette={getPropertyValue:key=>key==="--ag-background"?"#101713":"#fffefa"};
+  assert.equal(atlasDarkChrome(doc),true);
+  syncViewportChrome(doc,palette);assert.equal(color.content,"#101713");assert.equal(scheme.content,"dark");
+  workspace.dataset.workspace="dashboard";
+  syncViewportChrome(doc,palette);assert.equal(color.content,"#fffefa");assert.equal(scheme.content,"light");
 });

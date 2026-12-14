@@ -23,6 +23,19 @@ try{
   const atlas = page.locator("#mobileAtlas");
   await atlas.waitFor();
   assert.equal(await page.locator("#landAssessmentDialog").isVisible(), false);
+  // Verify real mobile viewport and shared chrome at actual phone dimensions.
+  await page.setViewportSize({width:412,height:915});
+  await page.waitForFunction(()=>document.documentElement.dataset.uiLayout==="mobile");
+  await page.evaluate(()=>{document.documentElement.style.setProperty("--safe-area-inset-top","28px");document.documentElement.style.setProperty("--safe-area-inset-bottom","48px");});
+  const chrome=await page.evaluate(()=>{const top=document.querySelector("#mobileSharedHeader").getBoundingClientRect(),bottom=document.querySelector("#mobileAppNavigation").getBoundingClientRect(),root=document.documentElement;return {top:top.top,bottom:bottom.bottom,inner:window.innerHeight,bg:getComputedStyle(root).backgroundColor,scheme:document.querySelector('meta[name="theme-color"]').content,dir:getComputedStyle(document.querySelector("#mobileAtlas")).direction};});
+  assert.ok(chrome.top>=27&&chrome.inner-chrome.bottom>=47,JSON.stringify(chrome));
+  assert.equal(chrome.bg,"rgb(16, 23, 19)");assert.equal(chrome.scheme,"#101713");assert.equal(chrome.dir,"ltr");
+  await page.screenshot({path:"atlas-actual-mobile-01.png"});
+  await page.locator(".app-shell[data-workspace=map]").evaluate(el=>el.scrollTop=el.scrollHeight);
+  await page.screenshot({path:"atlas-actual-mobile-02.png"});
+  await page.locator(".app-shell[data-workspace=map]").evaluate(el=>el.scrollTop=0);
+  await page.evaluate(()=>{document.documentElement.style.removeProperty("--safe-area-inset-top");document.documentElement.style.removeProperty("--safe-area-inset-bottom");});
+  await page.setViewportSize({width:1366,height:900});
   // Real OSM tile delivery and coordinate selection, with test-only browser GPS coordinates.
   await context.grantPermissions(["geolocation"], {origin:url.origin});
   await context.setGeolocation({latitude:27.2,longitude:57.1});
@@ -53,6 +66,15 @@ try{
   assert.ok(Math.abs(Number(await page.locator("#landLon").inputValue())-57.1)<.01);
   assert.ok(Number(await page.locator("#landEast").inputValue())>Number(await page.locator("#landWest").inputValue()));
   await page.locator("#landName").fill("Atlas OSM test field");
+  await page.setViewportSize({width:412,height:915});
+  await page.locator("#landRadius").click();
+  const compact=page.locator(".atlas-compact-dialog[open]");await compact.waitFor();
+  await compact.locator("input").fill("500");await compact.locator("button[type=submit]").click();
+  assert.equal(await page.locator("#landRadius").inputValue(),"500");
+  await page.locator("#landUse").click();await compact.waitFor();
+  await compact.locator(".atlas-bank-list button").filter({hasText:"فضای باز"}).click();
+  assert.equal(await page.locator("#landUse").inputValue(),"open");
+  await page.setViewportSize({width:1366,height:900});
   await page.locator("#landSaveField").click();
   await page.locator("#atlasRecords option").filter({hasText:"Atlas OSM test field"}).waitFor({state:"attached"});
   await page.locator("#atlasMapFrame").waitFor();

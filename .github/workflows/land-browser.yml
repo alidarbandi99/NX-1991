@@ -10,6 +10,8 @@ on:
       - 'frontend/app/dashboard.js'
       - 'frontend/app/shell.js'
       - 'frontend/styles/atlas-mobile.css'
+      - 'frontend/styles/mobile-shell.css'
+      - 'frontend/app/platform_layout.js'
       - 'frontend/index.html'
       - 'frontend/i18n/land_messages.js'
       - 'frontend/styles/components.css'

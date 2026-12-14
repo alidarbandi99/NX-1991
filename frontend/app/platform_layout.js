@@ -6,13 +6,33 @@ export function resolvePresentation(platform, narrow) {
   return { platform: "web", layout: narrow ? "mobile" : "desktop" };
 }
 
-// Keep the existing mobile light chrome and selected desktop palette in sync.
+// The shared shell owns system insets; synchronize browser and native icon contrast with its active surface.
+export const atlasDarkChrome = doc => doc.documentElement.dataset.uiLayout === "mobile" &&
+  doc.querySelector?.('.app-shell[data-workspace="map"]')?.dataset?.workspace === "map";
+let lastNativeStyle, nativeBarsQueue=Promise.resolve();
 export function syncViewportChrome(document, palette) {
   const mobile = document.documentElement.dataset.uiLayout === "mobile";
   const themeColor = document.querySelector?.('meta[name="theme-color"]');
   const colorScheme = document.querySelector?.('meta[name="color-scheme"]');
-  if (themeColor) themeColor.content = mobile ? "#fffefa" : (palette?.getPropertyValue("--app-bg").trim() || "#10172b");
-  if (colorScheme) colorScheme.content = mobile ? "light" : (palette?.getPropertyValue("--app-color-scheme").trim() || "dark light");
+  const darkAtlas=atlasDarkChrome(document);
+  if (themeColor) themeColor.content = darkAtlas ? (palette?.getPropertyValue("--ag-background").trim() || "#101713") : mobile ? "#fffefa" : (palette?.getPropertyValue("--app-bg").trim() || "#10172b");
+  if (colorScheme) colorScheme.content = mobile ? (darkAtlas?"dark":"light") : (palette?.getPropertyValue("--app-color-scheme").trim() || "dark light");
+}
+export function syncNativeBars(host=globalThis){
+  const cap=host.Capacitor;
+  if(!host.document||!cap?.isNativePlatform?.())return;
+  const style=atlasDarkChrome(host.document)?"DARK":"LIGHT";
+  if(lastNativeStyle===style)return;
+  lastNativeStyle=style;
+  // Capacitor 8's documented SystemBars enum describes the background, not icon colour.
+  nativeBarsQueue=nativeBarsQueue.then(async()=>{
+    const plugin=cap.Plugins?.SystemBars||cap.registerPlugin?.("SystemBars");
+    if(!plugin?.setStyle){lastNativeStyle=undefined;return;}
+    await plugin.setStyle({style});
+  }).catch(error=>{
+    lastNativeStyle=undefined;
+    console.warn("SystemBars appearance unavailable",error?.message);
+  });
 }
 
 export function installPresentation(host = globalThis) {
@@ -27,6 +47,7 @@ export function installPresentation(host = globalThis) {
     root.dataset.uiLayout = view.layout;
     const palette = host.document.body && host.getComputedStyle?.(host.document.body);
     syncViewportChrome(host.document, palette);
+    syncNativeBars(host);
   };
   update();
   narrow.addEventListener("change", update);
