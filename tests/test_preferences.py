@@ -79,7 +79,9 @@ def test_dose_unit_preferences_persist_and_validate_dimension(api_client: TestCl
     assert api_client.put("/preferences", json={"liquid_dose_unit": "gram"}).status_code == 400
 
 
-def test_small_unit_preferences_persist_with_canonical_batch_volume(api_client: TestClient, monkeypatch, tmp_path) -> None:
+def test_small_unit_preferences_persist_with_canonical_batch_volume(
+    api_client: TestClient, monkeypatch, tmp_path
+) -> None:
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
     values = {
         "volume_unit": "milliliter",

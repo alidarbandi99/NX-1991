@@ -25,6 +25,10 @@ test("solver history summaries follow current volume units and retain compact NP
   );
   units.setVolumeUnit("us_gallon");
   assert.match(formatSolverHistorySummary(entry, { locale: "en", units }), /2\.6417 US gal/);
+  units.setVolumeUnit("cubic_meter");
+  assert.match(formatSolverHistorySummary({ ...entry, liters: 0.001 }, { locale: "en", units }), /0\.000001 m³/);
+  units.setVolumeUnit("milliliter");
+  assert.match(formatSolverHistorySummary({ ...entry, liters: 0.001 }, { locale: "en", units }), /· 1 mL ·/);
 });
 
 test("printable solver history uses stored fertilizer kinds and canonical calculation data", () => {

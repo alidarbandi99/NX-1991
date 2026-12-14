@@ -22,7 +22,7 @@ export function formatSolverHistorySummary(entry, { locale, units }) {
     }).format(date);
   const targets = entry?.targets_mg_per_l || {};
   const formatTarget = (value) => String(Math.round(finiteTarget(value) * 10) / 10);
-  const volume = units.formatVolumeValue(units.litersToDisplayVolume(Number(entry?.liters) || 0));
+  const volume = units.formatVolumeValue(units.litersToDisplayVolume(Number(entry?.liters) || 0), { compact: true });
   const volumeUnit = units.getVolumeUnitDefinition().symbol;
   const nutrients = ["N_total", "P", "K"]
     .map((key) => `${key === "N_total" ? "N" : key}${formatTarget(targets[key])}`)

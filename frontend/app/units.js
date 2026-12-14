@@ -72,10 +72,15 @@ export function createUnitService({ onLitersChange = () => {}, onDoseUnitsChange
     const parsed = parseDecimalInput(value);
     return Number.isFinite(parsed) ? parsed * getVolumeUnitDefinition(key).liters_per_unit : null;
   }
-  function formatVolumeValue(value) {
-    // Preserve small positive volumes (e.g. 1 mL in m³) and avoid rounding
-    // editable quantities to zero when switching the display unit.
-    return Number.isFinite(value) ? String(Number(value.toPrecision(15))) : "";
+  function formatVolumeValue(value, { compact = false } = {}) {
+    if (!Number.isFinite(value)) return "";
+    // Read-only history summaries retain their compact precision, but never
+    // round a nonzero quantity to zero. Editable quantities keep full precision.
+    if (compact) {
+      const rounded = Math.round(value * 10000) / 10000;
+      if (Number.isFinite(rounded) && (rounded !== 0 || value === 0)) return String(rounded);
+    }
+    return String(Number(value.toPrecision(15)));
   }
   function fertilizerDefinition(fertilizerOrName) {
     if (fertilizerOrName && typeof fertilizerOrName === "object") return fertilizerOrName;
