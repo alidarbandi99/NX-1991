@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <title>Agrinest NutriLab launcher</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#78c927"/><stop offset=".45" stop-color="#087d40"/><stop offset="1" stop-color="#03472e"/></linearGradient>
+    <linearGradient id="water" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#28dbec"/><stop offset=".48" stop-color="#0789d7"/><stop offset="1" stop-color="#0649a4"/></linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#c9f63a"/><stop offset=".55" stop-color="#63c615"/><stop offset="1" stop-color="#168844"/></linearGradient>
+    <linearGradient id="orbit" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#b9ec35"/><stop offset=".65" stop-color="#bce43a"/><stop offset="1" stop-color="#ffad20"/></linearGradient>
+    <linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c7f2ff"/></linearGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#bg)"/>
+  <path d="M0 85Q22 70 54 87Q87 69 108 84V108H0Z" fill="#0b7135"/>
+  <path d="M0 94Q27 77 54 87Q80 77 108 94V108H0Z" fill="#8bce2c"/>
+  <path d="M10 108Q33 91 54 87Q38 99 33 108M75 108Q70 99 54 87Q81 91 98 108" fill="#18883a"/>
+  <path d="M55 87Q53 97 51 108H65Q60 97 55 87" fill="#c4ef43"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 59C15 69 23 82 49 78C70 74 86 61 84 50C83 45 77 43 70 45" fill="none" stroke="url(#orbit)" stroke-width="4.5"/>
+    <path d="M45 27H63M48 28V38L34 56C23 74 37 84 54 84S85 74 74 56L60 38V28" fill="url(#water)" stroke="url(#glass)" stroke-width="3.1"/>
+    <path d="M34 64Q44 59 54 64T74 64" fill="none" stroke="#a2efff" stroke-width="2.3"/>
+    <path d="M54 38C50 44 43 50 43 55Q43 60 48 61" fill="none" stroke="#baf3ff" stroke-width="2.8"/>
+    <path d="M53 62C39 63 32 56 31 45C39 49 54 44 54 62Z" fill="url(#leaf)"/>
+    <path d="M54 62C53 48 65 43 77 43C72 51 72 62 54 62Z" fill="url(#leaf)"/>
+    <path d="M54 69V61Q51 54 40 51M54 61Q59 53 69 49" fill="none" stroke="#f5fff0" stroke-width="1.8"/>
+    <path d="M42 70L54 76L66 70M54 69V76" fill="none" stroke="#f6ffff" stroke-width="2"/>
+    <circle cx="42" cy="70" r="3.1" fill="#0faedf" stroke="#fff" stroke-width="1.4"/>
+    <circle cx="66" cy="70" r="3.1" fill="#0faedf" stroke="#fff" stroke-width="1.4"/>
+    <circle cx="54" cy="68" r="3.2" fill="#39c949" stroke="#fff" stroke-width="1.4"/>
+    <circle cx="54" cy="76" r="3.6" fill="#ffad20" stroke="#fff" stroke-width="1.5"/>
+  </g>
+</svg>

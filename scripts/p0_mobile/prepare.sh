@@ -68,6 +68,11 @@ PY
 else
   npx cap add android
   cp -R "$root/scripts/p0_mobile/android-res/." android/app/src/main/res/
+  # Replace the old launcher bitmaps with resources generated from the SVG.
+  test -s "$bundle/android-launcher-foreground.png"
+  test -s "$bundle/android-launcher-legacy.png"
+  cp "$bundle/android-launcher-foreground.png" android/app/src/main/res/drawable-xxxhdpi/nutrilab_launcher_foreground.png
+  cp "$bundle/android-launcher-legacy.png" android/app/src/main/res/mipmap-xxxhdpi/nutrilab_launcher.png
   java_dir=android/app/src/main/java/org/agrinest/horticalc
   cp "$root/scripts/p0_mobile/AgrinestBle.java" "$java_dir/AgrinestBle.java"
   python3 - "$java_dir/MainActivity.java" <<'PY'
