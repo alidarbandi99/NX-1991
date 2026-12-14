@@ -103,8 +103,15 @@ const executablePath = process.env.HORTICALC_BROWSER_PATH || candidates.find((ca
     await page.locator("#fertLabelTemplate").selectOption("KNO₃");
     await page.locator("#fertLabelName").fill("Browser grower nitrate");
     await page.locator("#fertLabelSource").fill("Bag lot browser");
-    await page.locator('#fertLabelValues label:has(select option[value="NO3"]:checked) input').fill("13.2");
-    await page.locator('#fertLabelValues label:has(select option[value="K2O"]:checked) input').fill("45");
+    for (const [basis, percent] of [["NO3", "13.2"], ["K2O", "45"]]) {
+      const row = page.locator(`#fertLabelValues .fert-label-assay-row:has(select[data-label-basis] option[value="${basis}"]:checked)`);
+      await row.waitFor({state:"visible"});
+      assert.equal(await row.count(), 1, `Unique assay row for ${basis}`);
+      assert.equal(await row.locator("select[data-label-basis]").inputValue(), basis);
+      const input = row.locator("input[data-label-percent]");
+      await input.fill(percent);
+      assert.equal(await input.inputValue(), percent);
+    }
     const saveLabel = page.waitForResponse((reply) => reply.url().endsWith("/fertilizers") && reply.request().method() === "PUT");
     await page.locator("#fertLabelSave").click();
     assert.equal((await saveLabel).status(), 200);
