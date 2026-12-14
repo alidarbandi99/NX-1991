@@ -1333,3 +1333,53 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   background: #e5f4e9;
   color: #16633c;
 }
+
+/* Final solution volume: compact draft editor with adjacent unit selector. */
+#nutritionDetailPanel[data-navigation-key="volume"] #nutritionReturn[hidden] {
+  display: none;
+}
+
+#nutritionDetailBody .nutrition-volume-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4.8rem, 30%);
+  align-items: center;
+  gap: .4rem;
+}
+
+#nutritionDetailBody .nutrition-volume-row :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: .3rem .4rem;
+  direction: ltr;
+  font-size: .95rem;
+}
+
+#nutritionDetailBody .nutrition-volume-row input[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+#nutritionDetailPanel[data-navigation-key="volume"] .nutrition-volume-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .3rem;
+}
+
+#nutritionDetailPanel[data-navigation-key="volume"] .nutrition-volume-presets button {
+  padding: .3rem .15rem;
+  font-size: .8rem;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+#nutritionDetailPanel[data-navigation-key="volume"] .nutrition-volume-presets button[aria-pressed="true"] {
+  background: #e5f4e9;
+  color: #16633c;
+  border-color: #a6d4b7;
+}
+
+#nutritionDetailPanel[data-navigation-key="volume"] [data-volume-apply] {
+  justify-self: end;
+  min-height: 44px;
+  padding: .4rem .85rem;
+}
