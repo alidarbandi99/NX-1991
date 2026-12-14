@@ -34,7 +34,7 @@ def farmer_journeys():
         for water_name, water, ph in waters:
             for variant in range(8):
                 index = len(cases)
-                layout = index % 12
+                layout = (index // 8 + variant * 3) % 12
                 count = 0 if layout == 0 else layout + 1
                 mode = "direct" if count == 0 else "ab" if count == 2 else "multi"
                 volume = (100, 500, 1000, 2000, 5000)[(index // 3) % 5]
@@ -48,6 +48,7 @@ def farmer_journeys():
                     for offset, tank in enumerate("ABCDEFGHIJKL"[:count])
                 }
                 liters = min((tank["liters"] * tank["factor"] for tank in tanks.values()), default=volume)
+                source_water = {**water, **({"Mn": "<0.01"} if water_name == "lab-21666-treated" and variant == 7 else {})}
                 # The underlying water remains a real laboratory sample. An explicit
                 # hypothetical blend uses a second analysis, not a claimed RO measurement.
                 ro = {key: value for key, value in WATER.items()} if variant in (3, 5, 7) else None
@@ -62,7 +63,7 @@ def farmer_journeys():
                         "crop": crop,
                         "stage": stage,
                         "water_name": water_name,
-                        "water": water,
+                        "water": source_water,
                         "ph": ph,
                         "ro_percent": (0, 0, 25, 30, 50, 75, 100, 50)[variant],
                         "ro": ro,
