@@ -40,16 +40,16 @@ function stockAmount(item, amount, units) {
   return `${units.formatDoseDisplay(amount, item.name)} ${units.doseUnitDefinition(item.name).symbol}`;
 }
 
-function stockVolumeValue(liters, units) {
+function stockVolumeValue(liters, units, { compact = false } = {}) {
   if (liters == null) return "";
   if (typeof liters === "string") return liters;
   const value = liters / units.getVolumeUnitDefinition().liters_per_unit;
-  const formatted = units.formatVolumeValue(value);
+  const formatted = units.formatVolumeValue(value, { compact });
   return Number(formatted) === 0 && value !== 0 ? value.toExponential(4) : formatted;
 }
 
-function volume(liters, units) {
-  return `${stockVolumeValue(liters, units)} ${units.getVolumeUnitDefinition().symbol}`;
+function volume(liters, units, options) {
+  return `${stockVolumeValue(liters, units, options)} ${units.getVolumeUnitDefinition().symbol}`;
 }
 
 function batchDose(plan, t) {
@@ -530,13 +530,13 @@ export function createStocksController({ api, i18n, units, notifications, getRec
 
   function renderPlan({ preserveInjectionDraft = false } = {}) {
     if (!plan) return;
-    qs("#stockContext").textContent = t("stock.context", { volume: volume(plan.liters, units) });
+    qs("#stockContext").textContent = t("stock.context", { volume: volume(plan.liters, units, { compact: true }) });
     renderIngredients();
     const cards = qs("#stockTankCards");
     cards.replaceChildren();
     for (const tank of plan.tanks) {
       const card = textElement("section", "", "table-card stock-tank");
-      card.append(textElement("h3", t("stock.tankTitle", { tank: tank.id, volume: volume(tank.liters, units), factor: tank.factor })));
+      card.append(textElement("h3", t("stock.tankTitle", { tank: tank.id, volume: volume(tank.liters, units, { compact: true }), factor: tank.factor })));
       if (tank.preparation_water_density_kg_per_l != null) {
         card.append(textElement("p", `${t("stock.preparationWaterDensity")}: ${Number(tank.preparation_water_density_kg_per_l.toPrecision(6))} kg/L`));
       }
@@ -556,7 +556,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       if (tank.required_injection_flow_l_per_h != null) {
         card.append(textElement("p", `${t("stock.injectorFlow")}: ${tank.required_injection_flow_l_per_h.toPrecision(6)}`));
       }
-      card.append(list, textElement("p", t("stock.dose", { dose: Number(tank.dose_ml_per_l.toPrecision(6)) })), textElement("p", t("stock.capacity", { volume: volume(tank.capacity_liters, units) }), "hint"));
+      card.append(list, textElement("p", t("stock.dose", { dose: Number(tank.dose_ml_per_l.toPrecision(6)) })), textElement("p", t("stock.capacity", { volume: volume(tank.capacity_liters, units, { compact: true }) }), "hint"));
       stockPreparationRows(tank, t).forEach(([label, value]) => card.append(textElement("p", `${label}: ${value}`)));
       renderTankPreparationVisual(card, tank, t);
       const chemistry = plan.precipitation_chemistry?.recipe_linked?.tanks?.[tank.id];
@@ -569,7 +569,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     renderChemistrySummary();
     const timing = plan.delivery?.duration_h != null ? ` · ${t("stock.duration")}: ${plan.delivery.duration_h.toPrecision(6)} h` : "";
     qs("#stockBatchDose").textContent = plan.complete
-      ? t("stock.batchDose", { dose: batchDose(plan, t), volume: volume(plan.liters, units) }) + timing
+      ? t("stock.batchDose", { dose: batchDose(plan, t), volume: volume(plan.liters, units, { compact: true }) }) + timing
       : t("stock.incomplete");
     qs("#stockPreparationSummary").replaceChildren(...preparationSummaryLines(plan, t).map((line) => textElement("p", line)));
     const preparationForTransfer = plan;

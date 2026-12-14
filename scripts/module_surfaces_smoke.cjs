@@ -126,10 +126,11 @@ async function assertNutritionDetailControls(page) {
     ["water", "#waterValuesTable"], ["ro", "#nutritionRoDraft"],
     ["formula", ".nutrition-formula-list"], ["fertilizer", "#solverAllowedFertilizers"],
     ["targets", "#solverTargetsTable"], ["volume", "#nutritionVolumeDraft"],
-    ["acid", '[data-acid-chemical="irrigation"]'], ["temperature", ".stock-form-section"],
+    ["acid", '[data-acid-chemical="irrigation"]'],
     ["method", "#stockDeliveryMode"], ["output", "button"],
     ["history", "#solverHistoryCard"],
   ];
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperature"]').count(), 0);
   for (const [key, selector] of routes) {
     await page.locator('#nutritionOverview [data-nutrition-action="' + key + '"]').first().click();
     await panel.waitFor({state:"visible"});
@@ -137,6 +138,12 @@ async function assertNutritionDetailControls(page) {
     const control = panel.locator("#nutritionDetailBody " + selector).first();
     await control.waitFor({state:"visible"});
     assert.equal(await control.isVisible(), true, `Missing visible nutrition control for ${key}`);
+    if (key === "water") {
+      const temperature = panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]');
+      assert.equal(await temperature.count(), 1);
+      assert.equal(await temperature.isVisible(), true);
+      assert.equal(await temperature.isEnabled(), true);
+    }
     if (key === "method") {
       assert.equal(await control.isEnabled(), true);
       const available = await control.locator("option").evaluateAll(options => options.filter(o => !o.hidden && !o.disabled).map(o => o.value));
