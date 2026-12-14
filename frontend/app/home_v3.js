@@ -11,7 +11,7 @@ const segmentColors={"#45b83b":"var(--ag-green)","#f4c82c":"var(--ag-amber)","#f
 export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
   const t=key=>i18n.t("home."+key);
   const format=(n,digits=2)=>Number.isFinite(n)?new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:digits}).format(n):"—";
-  let journal=[],journalKey="",generation=0;
+  let journal=[],journalKey="",generation=0,failedImageUrl=null;
   function renderTrend(){
     const root=q("homeV3TrendPoints");
     root.replaceChildren();
@@ -65,7 +65,7 @@ export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
     ptr.setAttribute("visibility",valid?"visible":"hidden");
     if(valid){const angle=Math.PI*(1-Math.max(0,Math.min(1,(x-4)/302)));ptr.setAttribute("cx",90+68*Math.cos(angle));ptr.setAttribute("cy",84-68*Math.sin(angle));}
     const map=q("homeV3MapImage"),url=q("dashboardMapImage").getAttribute("src");
-    if(url){if(map.getAttribute("src")!==url)map.src=url;map.hidden=false;}else{map.removeAttribute("src");map.hidden=true;}
+    if(url&&url!==failedImageUrl){if(map.getAttribute("src")!==url)map.src=url;map.hidden=false;}else{map.removeAttribute("src");map.hidden=true;}
     q("homeV3MapEmpty").hidden=!map.hidden;
     from("homeV3Ndvi","dashboardNdvi");from("homeV3Area","dashboardArea");
     set("homeV3Irrigation",q("dashboardIrrigation").textContent.replace(/\s*m³$/,""));
@@ -83,10 +83,10 @@ export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
     }
     renderTrend();
   }
-  q("homeV3MapImage").addEventListener("error",()=>{q("homeV3MapImage").hidden=true;q("homeV3MapEmpty").hidden=false;});
+  q("homeV3MapImage").addEventListener("error",()=>{failedImageUrl=q("homeV3MapImage").getAttribute("src");q("homeV3MapImage").hidden=true;q("homeV3MapEmpty").hidden=false;});
   // Observe only the existing desktop presentation. No duplicated state, API writes or extra scientific calculations.
   const observer=new MutationObserver(render);
   observer.observe(q("homeDashboard").querySelector(".home-v7-content"),{subtree:true,childList:true,characterData:true,attributes:true});
   render();void loadJournal();
-  return {render,onReading(){render();void loadJournal(true);},onView(){render();void loadJournal();}};
+  return {render,onReading(){render();void loadJournal(true);},onView(){failedImageUrl=null;render();void loadJournal();}};
 }

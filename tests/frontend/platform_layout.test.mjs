@@ -83,5 +83,9 @@ test("Atlas chrome follows canonical palette, then restores normal light mobile 
   assert.equal(atlasDarkChrome(doc),true);
   syncViewportChrome(doc,palette);assert.equal(color.content,"#101713");assert.equal(scheme.content,"dark");
   workspace.dataset.workspace="dashboard";
+  assert.equal(atlasDarkChrome(doc),true);
+  syncViewportChrome(doc,palette);assert.equal(color.content,"#101713");assert.equal(scheme.content,"dark");
+  workspace.dataset.workspace="settings";
+  assert.equal(atlasDarkChrome(doc),false);
   syncViewportChrome(doc,palette);assert.equal(color.content,"#fffefa");assert.equal(scheme.content,"light");
 });

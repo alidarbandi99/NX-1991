@@ -118,3 +118,56 @@ html[data-ui-layout="mobile"] #homeV3{grid-template-rows:44px 32px minmax(150px,
 #homeV3 .hv3-vpd-value{font-size:20px}
 #homeV3 .hv3-vpd-sub{font-size:8px}
 }
+
+/* Small phone compatibility: the main grid remains within the same shared
+   viewport; only its internal typography and graphics compact. */
+@media screen and (max-height:700px){
+html[data-ui-layout="mobile"] #homeV3{grid-template-rows:minmax(30px,8fr) minmax(26px,6fr) minmax(95px,33fr) minmax(60px,21fr) minmax(54px,18fr) minmax(64px,20fr);gap:3px;padding:4px 6px}
+#homeV3 .hv3-card{border-radius:11px}
+#homeV3 .hv3-site{padding:2px 6px}
+#homeV3 .hv3-site-select .hv3-icon{width:19px;height:19px}
+#homeV3 .hv3-site-select b{font-size:11px}
+#homeV3 .hv3-site-select small,#homeV3 .hv3-grow small{font-size:8px}
+#homeV3 .hv3-grow .hv3-num{font-size:13px}
+#homeV3 .hv3-alert{padding:0 6px;gap:4px}
+#homeV3 .hv3-alert strong,#homeV3 .hv3-alert small{font-size:9px}
+#homeV3 .hv3-climate{grid-template-rows:17px minmax(34px,1fr) minmax(27px,.85fr);padding:4px 6px;gap:2px}
+#homeV3 .hv3-sectionhead b{font-size:10px}
+#homeV3 .hv3-sectionhead small,#homeV3 .hv3-trendhead small{font-size:8px}
+#homeV3 .hv3-sectionhead .hv3-icon{width:14px;height:14px}
+#homeV3 .hv3-climatetop{gap:4px}
+#homeV3 .hv3-vpd-value{font-size:16px}
+#homeV3 .hv3-vpd-value small{font-size:8px}
+#homeV3 .hv3-vpd-sub{font-size:7px}
+#homeV3 .hv3-metrics{gap:1px}
+#homeV3 .hv3-metric{grid-template-columns:12px minmax(0,1fr) auto;gap:3px}
+#homeV3 .hv3-metric .hv3-icon{width:12px;height:12px}
+#homeV3 .hv3-metric [data-i18n],#homeV3 .hv3-metric small{font-size:8px}
+#homeV3 .hv3-metric .hv3-num{font-size:13px}
+#homeV3 .hv3-trend{padding-top:2px;grid-template-rows:12px minmax(0,1fr) 9px}
+#homeV3 .hv3-trendhead{gap:3px;font-size:8px}
+#homeV3 .hv3-timeaxis{font-size:7px}
+#homeV3 .hv3-field,#homeV3 .hv3-water{grid-template-rows:15px minmax(0,1fr) 12px;gap:2px;padding:4px 6px}
+#homeV3 .hv3-map{border-radius:6px}
+#homeV3MapEmpty .hv3-icon{width:16px;height:16px}
+#homeV3MapEmpty small,#homeV3 .hv3-footer,#homeV3 .hv3-log-water{font-size:8px}
+#homeV3 .hv3-waterbody{grid-template-columns:minmax(0,1fr) 35px}
+#homeV3 .hv3-waterbody svg{width:35px}
+#homeV3 .hv3-volume .hv3-num{font-size:17px}
+#homeV3 .hv3-volume small{font-size:8px}
+#homeV3 .hv3-nutrition{padding:4px 6px;grid-template-rows:15px minmax(0,1fr);gap:2px}
+#homeV3 .hv3-nutritionbody{grid-template-columns:38px minmax(0,1fr) minmax(0,1.1fr);gap:4px}
+#homeV3 .hv3-donut{width:38px;height:38px}
+#homeV3 .hv3-donut .hv3-num{font-size:15px}
+#homeV3 .hv3-legend,#homeV3 .hv3-labs button,#homeV3 .hv3-labs .hv3-num{font-size:8px}
+#homeV3 .hv3-legend,#homeV3 .hv3-labs{gap:1px}
+#homeV3 .hv3-legend .hv3-num{font-size:9px}
+#homeV3 .hv3-labs{padding-left:4px}
+#homeV3 .hv3-labs .hv3-icon{width:10px;height:10px}
+#homeV3 .hv3-actions{grid-template-rows:12px minmax(0,1fr);gap:2px}
+#homeV3 .hv3-plus{font-size:16px}
+#homeV3 .hv3-actions>.hv3-sectionhead>button{font-size:8px}
+#homeV3 .hv3-actiongrid{gap:3px}
+#homeV3 .hv3-actiongrid button{padding:2px 3px;font-size:8px;border-radius:8px}
+#homeV3 .hv3-actiongrid .hv3-icon{width:14px;height:14px}
+}

@@ -1,6 +1,14 @@
 const assert = require("node:assert/strict");
 
 async function assertApprovedHomeActions(page) {
+  const allHome = page.locator("#homeV3 button:visible");
+  assert.equal(await allHome.count(), 24);
+  for (const button of await allHome.all()) {
+    assert.ok(await button.getAttribute("data-dashboard-route"));
+    assert.ok(await button.isEnabled());
+    const box = await button.boundingBox();
+    assert.ok(box && box.width > 0 && box.height > 0);
+  }
   const quick = page.locator("#homeV3 .hv3-action:visible");
   assert.deepEqual(await quick.evaluateAll(items => items.map(button => button.dataset.dashboardRoute)),
     ["solver", "water-lab", "soil", "tissue", "climate", "stocks"]);

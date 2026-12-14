@@ -16,7 +16,12 @@ async function ready(page) {
   });
   assert.equal(health.status, "ok");
   await page.waitForFunction(() => document.querySelectorAll("#profileSelect option").length > 2, null, { timeout: 180000 });
-  await page.locator("#homeDashboard [data-dashboard-route='calculator']").click();
+  await page.locator("#homeV3 .hv3-actiongrid [data-dashboard-route='solver']").click();
+  await page.locator("#nutritionOverview").waitFor({state:"visible"});
+  // Home now enters the approved nutrition workspace. Keep the independent
+  // legacy calculator/stock parity checks through the same real shell controller.
+  await page.evaluate(() => document.querySelector("[data-shell-view='fertilizers']").click());
+  await page.locator("#calculatorMode:not(.is-hidden)").waitFor({state:"visible"});
 }
 
 async function exercise(page, mode, previous) {

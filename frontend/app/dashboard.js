@@ -432,6 +432,8 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
   }
   function prepareFieldDialog(mode) {
     fieldDialog.dataset.navigationKey = ["irrigation","planting"].includes(mode) ? mode : "full";
+    const chooseField = fieldDialog.querySelector("button[data-dashboard-route=\"map\"], button[data-dashboard-route=\"home-field\"]");
+    if (chooseField) chooseField.dataset.dashboardRoute = fieldDialog.dataset.navigationKey === "full" ? "map" : "home-field";
     updateFieldLog();
     const now = new Date();
     q("dashboardIrrigationTime").value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
