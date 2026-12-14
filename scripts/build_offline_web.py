@@ -86,7 +86,7 @@ def build(distribution, wheelhouse, output):
     markup = html.read_text(encoding="utf-8")
     csp = (
         "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
-        "img-src 'self' data: https://tile.openstreetmap.org https://mapproxy.terrascope.be; connect-src 'self' https://earth-search.aws.element84.com https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com https://planetarycomputer.microsoft.com https://sentinel2l2a01.blob.core.windows.net https://maps.isric.org https://titiler.terrascope.be https://api.explorer.eopf.copernicus.eu; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
+        "img-src 'self' data: https://tile.openstreetmap.org https://mapproxy.terrascope.be https://titiler.terrascope.be; connect-src 'self' https://earth-search.aws.element84.com https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com https://planetarycomputer.microsoft.com https://sentinel2l2a01.blob.core.windows.net https://maps.isric.org https://titiler.terrascope.be https://api.explorer.eopf.copernicus.eu; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
     )
     markup = markup.replace(
         "<head>",
