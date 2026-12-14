@@ -29,6 +29,8 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
       await panel.locator("#stockIndependent").uncheck();
     }
     if(value==="ab"){
+      assert.equal(await panel.locator('[data-i18n="stock.volume"]').innerText(),"حجم نهایی محلول مادر");
+      assert.equal(await panel.locator('[data-i18n="stock.factor"]').innerText(),"ضریب تغلیظ");
       assert.equal(await panel.locator("[data-manual-tank]").count(),2);
       assert.equal(await panel.locator("[data-manual-stock-assignment]").count(),0);
       assert.equal(await panel.locator(".nutrition-auto-assignment").isVisible(),true);

@@ -183,7 +183,7 @@ export default {
   "stock.title": "Stock solutions",
   "stock.make": "Make stock solutions",
   "stock.back": "Back to recipe",
-  "stock.volume": "Finished volume per stock",
+  "stock.volume": "Final stock solution volume",
   "stock.factor": "Concentration factor",
   "stock.addC": "Add C",
   "stock.removeC": "Remove C",

@@ -181,7 +181,7 @@ export default {
   "stock.title": "محلول‌های مادر",
   "stock.make": "تهیه محلول مادر",
   "stock.back": "بازگشت به نسخه غذایی",
-  "stock.volume": "حجم هر مخزن محلول مادر",
+  "stock.volume": "حجم نهایی محلول مادر",
   "stock.factor": "ضریب تغلیظ",
   "stock.addC": "افزودن مخزن C",
   "stock.removeC": "حذف مخزن C",
