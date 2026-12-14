@@ -39,6 +39,7 @@ const executablePath = process.env.HORTICALC_BROWSER_PATH || candidates.find(can
     await page.locator('[data-shell-view="stocks"]').click();
     await page.locator("#stockDeliveryMode").selectOption("direct");
     await page.locator('[data-acid-water-field="measured_ph"]').fill("7.5");
+    await page.locator("[data-acid-alkalinity-basis]").selectOption("mg");
     await page.locator('[data-acid-water-field="alkalinity_mg_l_as_caco3"]').fill("120");
     await page.locator('select[data-acid-chemical="irrigation"]').first().selectOption("HNO3");
     await page.locator('[data-acid-field="target_ph"]').fill("5.8");

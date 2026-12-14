@@ -269,24 +269,169 @@ function addSourceEvidence(section, settings, update, t, textElement) {
   return fields;
 }
 
+const irrigationFormWords = {
+  "fa": [
+    "نوع اسید",
+    "pH اولیه آب (قبل از اسیدزنی)",
+    "pH هدف آب (بعد از اسیدزنی)",
+    "مبنای قلیائیت",
+    "خودکار از آزمایش آب",
+    "قلیائیت کل اندازه‌گیری‌شده (mg/L as CaCO₃)",
+    "قلیائیت کل اندازه‌گیری‌شده (meq/L)",
+    "مقدار قلیائیت",
+    "بی‌کربنات و کربنات را فقط در آزمایش آب و RO وارد کنید. موتور از همان داده‌ها و درصد اختلاط استفاده می‌کند. سختی کل (TH) قلیائیت نیست. pH آب مخلوط را پیش از افزودن کود اندازه بگیرید.",
+    "غلظت وزنی اسید (%)",
+    "چگالی اسید (g/mL؛ اختیاری)",
+    "دمای آب (°C؛ اختیاری)",
+    "منبع دما",
+    "بدون آنالیز واقعی RO، موتور آب RO بدون یون فرض می‌کند؛ این اندازه‌گیری نیست. برای اختلاط واقعی، آنالیز هر دو منبع یا قلیائیت کل اندازه‌گیری‌شده مخلوط را وارد کنید."
+  ],
+  "en": [
+    "Acid type",
+    "Initial water pH (before acid)",
+    "Target water pH (after acid)",
+    "Alkalinity basis",
+    "Automatic from water analysis",
+    "Measured total alkalinity (mg/L as CaCO₃)",
+    "Measured total alkalinity (meq/L)",
+    "Alkalinity value",
+    "Enter bicarbonate and carbonate only in water and RO analyses. The engine uses those data and the blend share. Total hardness (TH) is not alkalinity. Measure mixed-water pH before fertilizer.",
+    "Acid concentration (wt %)",
+    "Acid density (g/mL; optional)",
+    "Water temperature (°C; optional)",
+    "Temperature source",
+    "Without measured RO, the model assumes ion-free RO, not a measurement. For actual blends enter both analyses or measured total alkalinity of the blend."
+  ],
+  "de": [
+    "Säuretyp",
+    "Wasser-pH vor Säurezugabe",
+    "Ziel-pH nach Säurezugabe",
+    "Alkalinitätsbasis",
+    "Automatisch aus Wasseranalyse",
+    "Gemessene Gesamtalkalinität (mg/L als CaCO₃)",
+    "Gemessene Gesamtalkalinität (meq/L)",
+    "Alkalinität",
+    "Hydrogencarbonat und Carbonat nur in Wasser- und RO-Analyse eingeben. Der Motor berücksichtigt den Mischanteil. Gesamthärte ist keine Alkalinität. Mischwasser-pH vor Düngung messen.",
+    "Säurekonzentration (Gew.-%)",
+    "Säuredichte (g/mL; optional)",
+    "Wassertemperatur (°C; optional)",
+    "Temperaturquelle",
+    "Ohne RO-Analyse nimmt das Modell ionenfreies RO an. Beide Analysen oder gemessene Gesamtalkalinität der Mischung eingeben."
+  ],
+  "es": [
+    "Tipo de ácido",
+    "pH inicial antes del ácido",
+    "pH objetivo tras acidificar",
+    "Base de alcalinidad",
+    "Automática del análisis de agua",
+    "Alcalinidad total medida (mg/L como CaCO₃)",
+    "Alcalinidad total medida (meq/L)",
+    "Valor de alcalinidad",
+    "Introduzca bicarbonato y carbonato solo en análisis de agua y RO. El motor usa la proporción de mezcla. Dureza total no es alcalinidad. Mida pH antes del fertilizante.",
+    "Concentración (% en masa)",
+    "Densidad (g/mL; opcional)",
+    "Temperatura (°C; opcional)",
+    "Origen de temperatura",
+    "Sin análisis RO el modelo supone agua sin iones. Introduzca ambos análisis o alcalinidad total medida de la mezcla."
+  ],
+  "nl": [
+    "Zuurtype",
+    "Water-pH vóór zuur",
+    "Doel-pH na zuur",
+    "Alkaliniteitsbasis",
+    "Automatisch uit wateranalyse",
+    "Gemeten totale alkaliniteit (mg/L als CaCO₃)",
+    "Gemeten totale alkaliniteit (meq/L)",
+    "Alkaliniteitswaarde",
+    "Voer bicarbonaat en carbonaat alleen in bij water- en RO-analyse. De motor gebruikt het mengaandeel. Totale hardheid is geen alkaliniteit. Meet pH vóór bemesting.",
+    "Zuurconcentratie (gew. %)",
+    "Dichtheid (g/mL; optioneel)",
+    "Watertemperatuur (°C; optioneel)",
+    "Temperatuurbron",
+    "Zonder RO-analyse neemt het model ionenvrij RO aan. Voer beide analyses of gemeten totale alkaliniteit van het mengsel in."
+  ],
+  "zh": [
+    "酸类型",
+    "加酸前水 pH",
+    "加酸后目标 pH",
+    "碱度依据",
+    "自动使用水质分析",
+    "实测总碱度（mg/L，以 CaCO₃ 计）",
+    "实测总碱度（meq/L）",
+    "碱度数值",
+    "仅在原水和 RO 分析中填写碳酸氢根及碳酸根。引擎按混合比例计算。总硬度不是碱度。施肥前测量混合水 pH。",
+    "酸浓度（质量百分比）",
+    "酸密度（g/mL，可选）",
+    "水温（°C，可选）",
+    "温度来源",
+    "未启用 RO 实测时模型假定无离子 RO 水。实际混合应输入两种水的分析或实测混合水总碱度。"
+  ]
+};
 const acidDrafts = new WeakMap();
 
 export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en" }) {
   const drafts=acidDrafts.get(settings)||{preparation:{}};
   acidDrafts.set(settings,drafts);
   function renderIrrigationAcidInput() {
-    let syncCompact=()=>{};
+    const w = irrigationFormWords[locale] || irrigationFormWords.en;
     const section = document.createElement("fieldset");
+    section.className = "irrigation-acid-inline";
     section.append(textElement("legend", t("stock.irrigationAcid")),
-      textElement("p", t("stock.acidInputGuide"), "hint"));
+      textElement("p", w[8], "hint"));
     const sourceFields = addSourceEvidence(section, settings, updateIrrigationAcid, t, textElement);
+    const ph = sourceFields.measured_ph;
+    const canonical = sourceFields.alkalinity_mg_l_as_caco3;
+    ph.parentElement.firstChild.textContent = w[1];
+    ph.setAttribute("aria-label", w[1]);
+    canonical.parentElement.firstChild.textContent = w[7] + " (mg/L as CaCO₃)";
+    canonical.setAttribute("aria-label", w[7] + " (mg/L as CaCO₃)");
+    const basisLabel = textElement("label", w[3]);
+    const basis = document.createElement("select");
+    basis.dataset.acidAlkalinityBasis = "";
+    for (const [value, title] of [["auto",w[4]],["mg",w[5]],["meq",w[6]]]) basis.add(new window.Option(title,value));
+    basis.value = drafts.alkalinityBasis || (canonical.value.trim() ? "mg" : "auto");
+    basisLabel.append(basis);
+    canonical.parentElement.before(basisLabel);
+    const meqLabel = textElement("label", w[7] + " (meq/L)");
+    const meq = document.createElement("input");
+    meq.type = "text"; meq.inputMode = "decimal"; meq.className = "input-field";
+    meq.dataset.acidAlkalinityMeq = "";
+    if (basis.value === "meq") meq.value = drafts.alkalinityMeq ?? (canonical.value.trim() ? String(Number(canonical.value)/50.04) : "");
+    meqLabel.append(meq);
+    canonical.parentElement.after(meqLabel);
+    meqLabel.after(textElement("p", w[13], "hint"));
+    function syncBasis() {
+      canonical.parentElement.hidden = basis.value !== "mg";
+      meqLabel.hidden = basis.value !== "meq";
+      canonical.disabled = basis.value !== "mg";
+      meq.disabled = basis.value !== "meq";
+    }
+    function updateBasis() {
+      if (basis.value === "auto") canonical.value = "";
+      else if (basis.value === "meq") {
+        const value = parseAssayInput(meq.value);
+        canonical.value = value === null ? "" : Number.isFinite(value) ? String(value * 50.04) : meq.value;
+      }
+      drafts.alkalinityBasis = basis.value;
+      drafts.alkalinityMeq = meq.value;
+      syncBasis();
+    }
+    basis.addEventListener("change", () => {
+      if (basis.value === "meq") {
+        const value = parseAssayInput(canonical.value);
+        meq.value = Number.isFinite(value) ? String(value / 50.04) : "";
+      }
+      updateIrrigationAcid();
+    });
+    meq.addEventListener("input", updateIrrigationAcid);
+    syncBasis();
     const select = document.createElement("select");
     const saved = { ...settings.irrigation_acid, ...drafts.irrigation };
     populateAcidBank(select, bank, "irrigation", locale, t);
     select.value = saved.chemical || "";
     select.setAttribute("aria-label", t("stock.irrigationAcid"));
     select.dataset.acidChemical = "irrigation";
-    const acidLabel=textElement('label',t('stock.irrigationAcid'));acidLabel.append(select);section.insertBefore(acidLabel, section.children[2] || null);
+    const acidLabel=textElement('label',w[0]);acidLabel.append(select);section.insertBefore(acidLabel, section.children[2] || null);
     const fields = {};
     const form = document.createElement("select");
     for (const value of ["anhydrous", "monohydrate", "solution"]) form.add(new window.Option(t("stock.citric." + value), value));
@@ -315,6 +460,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       presetNote.hidden = !available;
     }
     function updateIrrigationAcid() {
+      updateBasis();
       const water = Object.fromEntries(Object.entries(sourceFields).map(([key, field]) => [key, field.value]));
       const evidence = readManualWaterInputs(water);
       const existing = settings.carrier_temperature || {};
@@ -334,14 +480,15 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       fields.concentration_wt_percent.disabled = select.value === "urea_sulfuric";
       fields.density_g_ml.disabled = select.value === "C6H8O7" && form.value !== "solution";
       provenance.disabled = fields.water_temperature_c.value.trim() === "";
-      if (parsed.advice) settings.irrigation_acid = parsed.advice;
+      const missingManual = basis.value !== "auto" && !canonical.value.trim();
+      if (parsed.advice && !missingManual) settings.irrigation_acid = parsed.advice;
       else delete settings.irrigation_acid;
+      meq.setAttribute("aria-invalid", String(evidence.invalid.includes("alkalinity_mg_l_as_caco3")));
       for (const [key, field] of Object.entries(fields)) field.setAttribute("aria-invalid", String(parsed.invalid.includes(key)));
-      feedback.textContent = evidence.invalid.length || parsed.invalid.length || parsed.missing.length ? t("stock.acidIncomplete") : "";
-      syncCompact();
+      feedback.textContent = missingManual || evidence.invalid.length || parsed.invalid.length || parsed.missing.length ? t("stock.acidIncomplete") : "";
       changed();
     }
-    for (const [key, title] of Object.entries({ target_ph: t("stock.acidTargetPh"), concentration_wt_percent: t("stock.acidConcentration"), density_g_ml: t("stock.acidDensityOptional"), water_temperature_c: t("stock.acidWaterTemperature") })) {
+    for (const [key, title] of Object.entries({ target_ph: w[2], concentration_wt_percent: w[9], density_g_ml: w[10], water_temperature_c: w[11] })) {
       const field = document.createElement("input");
       field.type = "text";
       field.inputMode = "decimal";
@@ -398,14 +545,15 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
     });
     provenance.disabled = fields.water_temperature_c.value.trim() === "";
     provenance.addEventListener("change", updateIrrigationAcid);
-    const sourceLabel = textElement("label", t("stock.acidTemperatureSource"));
+    const sourceLabel = textElement("label", w[12]);
     sourceLabel.append(provenance);
     section.append(sourceLabel, feedback, textElement("p", t("stock.acidEvidence")));
-    syncCompact=installCompactAcidFields(section,{locale,rules:{
-      ...Object.fromEntries(Object.entries(acidFields).map(([key,rule])=>[key,rule.valid])),
-      ...Object.fromEntries(Object.entries(waterFields).map(([key,rule])=>[key,rule.valid])),
-      ...Object.fromEntries(endpointKeys.map(key=>["endpoint_"+key,value=>key==="temperature_c"||value>=0]))
-    }});
+    for (const pair of [[ph.parentElement, fields.target_ph.parentElement],[fields.concentration_wt_percent.parentElement, fields.density_g_ml.parentElement],[fields.water_temperature_c.parentElement,sourceLabel]]) {
+      const group = document.createElement("div");
+      group.className = "acid-inline-pair";
+      pair[0].before(group);
+      group.append(...pair);
+    }
     temperatureControls.prepend(section);
   }
 

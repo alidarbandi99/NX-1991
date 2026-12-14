@@ -9,7 +9,7 @@ const routes = [
   ...["cultivation","substrates","crop","stage"].map(key=>[key,"[data-choice-value]"]),
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],["volume","#nutritionVolumeDraft"],
-  ["acid",'[data-acid-edit="chemical"]'],["prepAcid",'[data-acid-edit="chemical"]'],["temperature",".stock-form-section"],
+  ["acid",'[data-acid-chemical="irrigation"]'],["prepAcid",'[data-acid-edit="chemical"]'],["temperature",".stock-form-section"],
   ["method","[data-choice-value]"],["tankSettings","#stockFinalFlow:visible, #nutritionFlowDraft"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],
@@ -703,28 +703,35 @@ async function exerciseAcidPopups(page) {
     }
     await popup.waitFor({state:"hidden"});
   }
-  await edit("chemical","HNO3",true);
-  await panel.locator('[data-acid-edit="chemical"]').click();
-  await popup.waitFor({state:"visible"});
-  const selected=popup.locator('[data-acid-choice="HNO3"]');
-  assert.equal(await selected.getAttribute("aria-pressed"),"true");
-  assert.equal(await selected.evaluate(el=>globalThis.getComputedStyle(el).backgroundColor),"rgb(229, 244, 233)");
-  assert.equal(await selected.evaluate(el=>globalThis.getComputedStyle(el).boxShadow),"none");
-  await popup.locator("[data-acid-cancel]").click();
-  await popup.waitFor({state:"hidden"});
-  await edit("measured_ph","7.9");
-  await edit("alkalinity_mg_l_as_caco3","120");
-  await edit("target_ph","5.8",true);
-  await edit("concentration_wt_percent","38",true);
-  await edit("density_g_ml","1.2335");
-  await edit("water_temperature_c","25");
-  await edit("target_ph","6.2",false,false);
-  assert.equal(await panel.locator('[data-acid-field="target_ph"]').inputValue(),"5.8");
-  assert.equal(await panel.locator('[data-acid-water-field="measured_ph"]').inputValue(),"7.9");
-  assert.equal(await panel.locator('[data-acid-field="concentration_wt_percent"]').inputValue(),"38");
+  const acid = panel.locator('[data-acid-chemical="irrigation"]');
+  const basis = panel.locator("[data-acid-alkalinity-basis]");
+  const alk = panel.locator('[data-acid-water-field="alkalinity_mg_l_as_caco3"]');
+  const ph = panel.locator('[data-acid-water-field="measured_ph"]');
+  const target = panel.locator('[data-acid-field="target_ph"]');
+  const assay = panel.locator('[data-acid-field="concentration_wt_percent"]');
+  await acid.selectOption("HNO3");
+  await basis.selectOption("auto");
+  assert.equal(await alk.isVisible(),false);
+  assert.equal(await alk.inputValue(),"");
+  await ph.fill("7.9");
+  await target.fill("5.8");
+  await assay.fill("38");
+  await panel.locator('[data-acid-field="density_g_ml"]').fill("1.2335");
+  const temperature = panel.locator('[data-acid-field="water_temperature_c"]');
+  const source = panel.locator('[data-acid-editor-key="water_temperature_source"]');
+  await temperature.fill("");
+  assert.equal(await source.isDisabled(),true);
+  await temperature.fill("25");
+  assert.equal(await source.isEnabled(),true);
+  await basis.selectOption("meq");
+  await panel.locator("[data-acid-alkalinity-meq]").fill("2.4");
+  assert.ok(Math.abs(Number(await alk.inputValue())-120.096)<1e-8);
+  await basis.selectOption("mg");
+  await alk.fill("120");
+  assert.equal(await popup.count(),0);
   await closeStep(page);
   await openStep(page,"acid");
-  assert.equal(await panel.locator('[data-acid-field="target_ph"]').inputValue(),"5.8");
+  assert.equal(await target.inputValue(),"5.8");
   const calculate=page.locator('#nutritionOverview [data-nutrition-action="calculate"]');
   await closeStep(page);
   const response=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST");
@@ -740,9 +747,21 @@ async function exerciseAcidPopups(page) {
   await panel.locator(".nutrition-report-content").waitFor();
   await closeStep(page);
   await openStep(page,"acid");
-  await edit("chemical","",true);
-  await edit("measured_ph","");
-  await edit("alkalinity_mg_l_as_caco3","");
+  await basis.selectOption("auto");
+  assert.equal(await alk.inputValue(),"");
+  await closeStep(page);
+  const autoResponse=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST");
+  await calculate.click();
+  const autoSolved=await autoResponse;
+  assert.equal(autoSolved.status(),200);
+  const autoSettings=autoSolved.request().postDataJSON().stock_settings;
+  assert.equal(autoSettings.carrier_temperature.chemistry_evidence.alkalinity_mg_l_as_caco3??null,null);
+  assert.equal(autoSettings.irrigation_acid.target_ph,5.8);
+  await panel.locator(".nutrition-report-content").waitFor();
+  await closeStep(page);
+  await openStep(page,"acid");
+  await acid.selectOption("");
+  await ph.fill("");
   await closeStep(page);
   await openStep(page,"prepAcid");
   await edit("chemical","H3PO4",true);

@@ -126,7 +126,7 @@ async function assertNutritionDetailControls(page) {
     ["water", "#waterValuesTable"], ["ro", "#nutritionRoDraft"],
     ["formula", ".nutrition-formula-list"], ["fertilizer", "#solverAllowedFertilizers"],
     ["targets", "#solverTargetsTable"], ["volume", "#nutritionVolumeDraft"],
-    ["acid", '[data-acid-edit="chemical"]'], ["temperature", ".stock-form-section"],
+    ["acid", '[data-acid-chemical="irrigation"]'], ["temperature", ".stock-form-section"],
     ["method", "[data-choice-value]"], ["output", "button"],
     ["history", "#solverHistoryCard"],
   ];
