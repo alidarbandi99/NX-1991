@@ -18,7 +18,7 @@ const exampleLabels = {
   nl:"Voorbeeld bronwater – uitsluitend voor test", zh:"井水示例（仅供测试）",
 };
 
-export function createWaterController({ api, i18n, notifications, onChange }) {
+export function createWaterController({ api, i18n, notifications, onChange, onDraftChange = () => {} }) {
   const waterTableBody = qs("#waterValuesTable tbody");
   const roWaterTableBody = qs("#roWaterValuesTable tbody");
   const useMeasuredRo = qs("#useMeasuredRo");
@@ -762,6 +762,7 @@ function renderWaterProfileOptions() {
   function getSnapshot() {
     return {
       water_profile_value: waterProfileSelect.value || "",
+      water_profile_name: waterProfileNameInput.value,
       osmosis_percent: requireOsmosisPercent(),
       water_unit: waterUnit,
       water_values: { ...waterValues },
@@ -776,6 +777,7 @@ function renderWaterProfileOptions() {
     waterUnitToggle.checked = waterUnit === "mol_l";
     setOsmosisPercent(snapshot.osmosis_percent);
     waterProfileSelect.value = snapshot.water_profile_value || "";
+    waterProfileNameInput.value = typeof snapshot.water_profile_name === "string" ? snapshot.water_profile_name : (waterProfileSelect.value === "default.yml" ? "" : waterProfileSelect.selectedOptions[0]?.textContent || "");
     syncSelectedOptionTitle(waterProfileSelect);
     waterFieldDefinitions.forEach(({ key }) => {
       delete waterValues[key];
@@ -892,6 +894,7 @@ function renderWaterProfileOptions() {
         waterProfileSelect.dispatchEvent(new Event("change", { bubbles: true }));
         await api.persistPreferences({ last_water_profile: saved.filename })
           .catch(error => notifications.reportError(error, t("errors.saveFailed")));
+        onDraftChange();
       }
     } catch (error) {
       notifications.reportError(error, t("errors.saveFailed"));
@@ -908,6 +911,7 @@ function renderWaterProfileOptions() {
     });
     resetWaterProfileButton.addEventListener("click", resetProfile);
     saveWaterProfileButton.addEventListener("click", saveProfile);
+    waterProfileNameInput.addEventListener("input", onDraftChange);
     osmosisPercentInput.addEventListener("input", () => {
       waterProfileRequests.invalidate();
       showOsmosisValidity();
@@ -926,6 +930,7 @@ function renderWaterProfileOptions() {
     waterUnitToggle.addEventListener("change", (event) => {
       waterUnit = event.target.checked ? "mol_l" : "mg_l";
       renderWaterTable();
+      onDraftChange();
     });
     summaryViewToggle?.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-summary-view]");
