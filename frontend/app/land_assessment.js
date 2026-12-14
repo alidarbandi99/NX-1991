@@ -31,7 +31,7 @@ export function mountLandAssessment({ i18n, shell }) {
   function field() { return fieldRecord({name:q("landName").value,crop:q("landCrop").value,use:q("landUse").value,notes:q("landNotes").value,box:getBox()}); }
   function line(root,content,tag="p") { const el=document.createElement(tag);el.textContent=content;root.append(el); }
   function image(root,src,alt) { const el=document.createElement("img");el.src=src;el.alt=alt;root.append(el); }
-  function fail(error) { const keys=["invalidBounds","invalidDates","invalidLayer","invalidProvider","providerUnavailable","invalidField","gpsFailed","invalidCloud","storageFailed"];status(t(keys.includes(error.message)?error.message:"providerUnavailable")); }
+  function fail(error) { const keys=["invalidBounds","invalidDates","invalidLayer","invalidProvider","providerUnavailable","invalidField","gpsFailed","invalidCloud","storageFailed","noScenes"];status(t(keys.includes(error.message)?error.message:"providerUnavailable")); }
   function resetResults() { revision++;record=null;eopf=null;sentinel=null;render();status(""); }
   function setBox(box) {
     coords.forEach((id,i)=>{q(id).value=String(Number(box[i].toFixed(7)));});
@@ -99,6 +99,14 @@ export function mountLandAssessment({ i18n, shell }) {
     } else if(d.kind==="raster"){
       line(root,"Sentinel-2 | "+d.scene.datetime+" | "+d.resolution_m+" m");
       const stats=rasterIndex(d,q("landIndex").value);
+      const nf = new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
+      const summary = document.createElement("div");
+      summary.className = "atlas-index-summary";
+      for (const key of ["ndvi","ndmi","ndwi","ndre"]) {
+        const result = key === q("landIndex").value ? stats : rasterIndex(d,key);
+        line(summary,key.toUpperCase()+": "+(result.mean===null?"—":nf.format(result.mean))+" | "+nf.format(result.valid_percent)+"%");
+      }
+      root.append(summary);
       line(root,q("landIndex").value.toUpperCase());
       for(const k of ["mean","min","max","count","valid_percent"])line(root,k+": "+(stats[k]===null?"—":stats[k].toFixed(4)));
       if(stats.count){const canvas=document.createElement("canvas");canvas.width=d.grid.width;canvas.height=d.grid.height;const ctx=canvas.getContext("2d");const img=ctx.createImageData(canvas.width,canvas.height);
@@ -361,6 +369,39 @@ export function mountLandAssessment({ i18n, shell }) {
       if(!corner){corner=point;mark(point,point);q("landPickStatus").textContent=t("secondCorner");return;}
       const box=cornerBounds(corner,point);mark(corner,point);corner=null;setBox(box);q("landPickStatus").textContent=t("selected");
     }catch(error){corner=null;fail(error);}
+  });
+  const analyzeAll = document.createElement("button");
+  analyzeAll.type = "button";
+  analyzeAll.id = "landAnalyzeAll";
+  analyzeAll.className = "btn btn--primary";
+  const analyzeWords = {
+    en:"Calculate NDVI, NDMI, NDWI and NDRE from one scene",
+    fa:"محاسبه NDVI، NDMI، NDWI و NDRE از یک تصویر",
+    de:"NDVI, NDMI, NDWI und NDRE aus einer Szene berechnen",
+    es:"Calcular NDVI, NDMI, NDWI y NDRE de una escena",
+    nl:"Bereken NDVI, NDMI, NDWI en NDRE uit één opname",
+    zh:"从同一影像计算 NDVI、NDMI、NDWI 和 NDRE"
+  };
+  const updateAnalyze = () => { analyzeAll.textContent = analyzeWords[i18n.getLocale()] || analyzeWords.en; };
+  updateAnalyze(); i18n.onLocaleChange(updateAnalyze);
+  q("landSearch").before(analyzeAll);
+  analyzeAll.addEventListener("click", async () => {
+    if (analyzeAll.disabled) return;
+    analyzeAll.disabled = true;
+    try {
+      await online(async box => {
+        const catalog = await searchSentinel(box,q("landStart").value,q("landEnd").value);
+        const candidates = filtered(catalog).slice(0,3);
+        if (!candidates.length) throw new Error("noScenes");
+        for (const scene of candidates) {
+          try {
+            const raster = await downloadRaster(box,scene);
+            if (["ndvi","ndmi","ndwi","ndre"].every(key => rasterIndex(raster,key).count > 0)) return raster;
+          } catch { /* try another real scene within the selected dates and cloud limit */ }
+        }
+        throw new Error("providerUnavailable");
+      },"raster");
+    } finally { analyzeAll.disabled = false; }
   });
   q("landSearch").addEventListener("click",()=>online(async box=>{
     const start=q("landStart").value,end=q("landEnd").value;

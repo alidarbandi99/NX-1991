@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {centerBounds,mapPoint,cornerBounds,worldURL,eopfURL,indexURL,cleanStats,fieldRecord,reportRecord} from "../../frontend/app/land_layers.js";
+import {centerBounds,mapPoint,cornerBounds,worldURL,eopfURL,indexURL,cleanStats,fieldRecord,reportRecord,previewTileURL} from "../../frontend/app/land_layers.js";
 import {soilURL} from "../../frontend/app/land_core.js";
 const box=[57.1,27.2,57.11,27.21];
 test("farmer center, corners and map georeference",()=>{
@@ -87,4 +87,18 @@ test("stored satellite index report rejects values that cannot be rendered as fi
   for(const extra of [{std:null},{valid_pixels:"10"},{unknown:5},{std:Infinity}]){
     assert.throws(()=>validateData({...item,values:{...item.values,...extra}}),/invalidProvider/);
   }
+});
+
+ test("Preview layers use fixed real providers and correct Web Mercator geometry",()=>{
+  const rgb=new URL(previewTileURL("tcc",1,0,0));
+  assert.equal(rgb.origin,"https://mapproxy.terrascope.be");
+  assert.equal(rgb.searchParams.get("SRS"),"EPSG:3857");
+  assert.equal(rgb.searchParams.get("LAYERS"),"esa-worldcover-s2rgbnir-10m-2021-v2_tcc");
+  const b=rgb.searchParams.get("BBOX").split(",").map(Number);
+  assert.ok(Math.abs(b[0]+20037508.342789244)<.00001 && b[1]===0 && b[2]===0);
+  assert.equal(new URL(previewTileURL("map",10,650,400)).searchParams.get("LAYERS"),"esa-worldcover-map-10m-2021-v2_map");
+  assert.equal(new URL(previewTileURL("fcc",10,650,400)).searchParams.get("LAYERS"),"esa-worldcover-s2rgbnir-10m-2021-v2_fcc");
+  assert.equal(previewTileURL("road",2,-1,1),"https://tile.openstreetmap.org/2/3/1.png");
+  assert.throws(()=>previewTileURL("unknown",2,1,1));
+  assert.throws(()=>previewTileURL("tcc",2,1,4));
 });

@@ -67,15 +67,27 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     return field ? allRecords.filter(r => fieldKey(r) === fieldKey(field)) : [];
   };
 
-  const mapPicker = mountLocationPicker(frame, i18n, pickedBounds => {
+  const mapPicker = mountLocationPicker(frame, i18n, (pickedBounds, chosenLayer) => {
+    layer = chosenLayer;
     void landAssessment.open({ newField: true, pickedBounds, target: "landName", layer });
   });
-  const openMap = () => mapPicker.open(selectedField()?.field.box);
+  const openMap = () => mapPicker.open(selectedField()?.field.box, layer);
   const pickButton = document.createElement("button");
   pickButton.type = "button";
   pickButton.className = "btn btn--outline atlas-pick-location";
   byId("atlasEmpty").append(pickButton);
   pickButton.addEventListener("click", openMap);
+  const analyze = document.createElement("button");
+  analyze.type = "button";
+  analyze.className = "btn btn--outline atlas-analyze-all";
+  analyze.dataset.atlasTarget = "analyze";
+  analyze.dataset.atlasNeedsField = "";
+  analyze.disabled = true;
+  const analysisWords = {en:"Analyze all four indices",fa:"تحلیل هر چهار شاخص",de:"Alle vier Indizes analysieren",es:"Analizar los cuatro índices",nl:"Analyseer vier indices",zh:"分析全部四项指数"};
+  const updateAnalysisLabel = () => { analyze.textContent = analysisWords[i18n.getLocale()] || analysisWords.en; };
+  updateAnalysisLabel();
+  i18n.onLocaleChange(updateAnalysisLabel);
+  root.querySelector(".atlas-indices").after(analyze);
 
   function updateZoomButtons() {
     const available = frame.dataset.mapKind === "field";
@@ -213,7 +225,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   function openTarget(target) {
     const targets = {
       archive: "landRecords", add: "landName", details: "landName", report: "landOutput",
-      scenes: "landStart", soil: "landProperty", source: "landOutput", records: "landRecords"
+      scenes: "landStart", analyze: "landAnalyzeAll", soil: "landProperty", source: "landOutput", records: "landRecords"
     };
     const kinds = { scenes: ["sentinel", "eopf"], soil: ["soilgrids"] }[target];
     const records = fieldRecords();

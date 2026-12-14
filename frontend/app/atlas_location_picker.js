@@ -1,4 +1,4 @@
-import { cornerBounds } from "./land_layers.js";
+import { cornerBounds, previewTileURL, PREVIEW_LAYERS } from "./land_layers.js";
 
 const captions = {
   en: ["Select on map", "Move or zoom, then tap two opposite field corners.", "Tap the opposite corner.", "Use this boundary"],
@@ -7,6 +7,14 @@ const captions = {
   es: ["Elegir en el mapa", "Mueva o amplíe el mapa y toque dos esquinas opuestas de la parcela.", "Toque la esquina opuesta.", "Usar estos límites"],
   nl: ["Kies op de kaart", "Verplaats of vergroot de kaart en tik op twee tegenoverliggende hoeken.", "Tik op de tegenoverliggende hoek.", "Gebruik deze grenzen"],
   zh: ["在地图上选择", "平移或缩放地图，然后点按地块的两个对角。", "点按另一个对角。", "使用此范围"],
+};
+const layerWords = {
+  en:["Satellite","Land cover","Infrared","Road map","2021 · historical composite"],
+  fa:["ماهواره","پوشش زمین","مادون قرمز","نقشه راه","۲۰۲۱ · تصویر ترکیبی تاریخی"],
+  de:["Satellit","Landbedeckung","Infrarot","Straßenkarte","2021 · historisches Komposit"],
+  es:["Satélite","Cobertura","Infrarrojo","Calles","2021 · mosaico histórico"],
+  nl:["Satelliet","Landbedekking","Infrarood","Straten","2021 · historisch composiet"],
+  zh:["卫星","土地覆盖","红外","道路","2021 · 历史合成影像"],
 };
 const wrap = x => ((x % 1) + 1) % 1;
 const clamp = y => Math.min(1, Math.max(0, y));
@@ -19,6 +27,8 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   const panel = document.createElement("section");
   panel.className = "atlas-location-picker";
   panel.hidden = true;
+  const layers = document.createElement("div");
+  layers.className = "atlas-location-layers";
   const map = document.createElement("div");
   map.className = "atlas-location-tiles";
   map.tabIndex = 0;
@@ -43,6 +53,20 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   }
   const labels = () => captions[i18n.getLocale()] || captions.en;
   let center, level, first, second, box, drag, savedCorners, generation = 0;
+  let activeLayer = "tcc", scientificLayer = "tcc";
+  const words = () => layerWords[i18n.getLocale()] || layerWords.en;
+  for (const key of PREVIEW_LAYERS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.previewLayer = key;
+    b.addEventListener("click", () => {
+      activeLayer = key;
+      if (key !== "road") scientificLayer = key;
+      refreshLayers();
+      draw();
+    });
+    layers.append(b);
+  }
   const activePointers = new Map();
   let pinch = null;
   let suppressPick = false;
@@ -67,7 +91,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     const keep = new Set();
     for (let x = Math.floor(left / 256); x < (left + map.clientWidth) / 256; x++) {
       for (let y = Math.max(0, Math.floor(top / 256)); y < Math.min(count,(top + map.clientHeight) / 256); y++) {
-        const key = [level,x,y].join("/");
+        const key = [activeLayer,level,x,y].join("/");
         keep.add(key);
         let img = tiles.get(key);
         if (!img) {
@@ -77,7 +101,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
           img.referrerPolicy = "strict-origin-when-cross-origin";
           img.onerror = updateTileStatus;
           img.onload = updateTileStatus;
-          img.src = "https://tile.openstreetmap.org/" + [level, ((x % count) + count) % count, y].join("/") + ".png";
+          img.src = previewTileURL(activeLayer, level, x, y);
           map.append(img);
           tiles.set(key,img);
         }
@@ -91,6 +115,15 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     updateTileStatus();
     plus.disabled = level >= 19;
     minus.disabled = level <= 1;
+  }
+  function refreshLayers() {
+    [...layers.children].forEach((b,i) => {
+      b.textContent = words()[i];
+      b.setAttribute("aria-pressed", String(b.dataset.previewLayer === activeLayer));
+    });
+    panel.dataset.previewLayer = activeLayer;
+    credit.textContent = activeLayer === "road" ? "© OpenStreetMap" : "© ESA WorldCover 2021 · Copernicus Sentinel · " + words()[4];
+    credit.href = activeLayer === "road" ? "https://www.openstreetmap.org/copyright" : "https://esa-worldcover.org/en/data-access";
   }
   function updateTileStatus() {
     if (panel.hidden) return;
@@ -138,17 +171,18 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
       center = project(p.coords.longitude, p.coords.latitude); level = 17; draw();
     }, fail, {timeout: 15000});
   });
-  const confirm = button("", () => { if (box) { close(); onConfirm(box); } });
+  const confirm = button("", () => { if (box) { close(); onConfirm(box, scientificLayer); } });
   const cancel = button("×", close);
   const credit = document.createElement("a");
   credit.textContent = "© OpenStreetMap";
   credit.href = "https://www.openstreetmap.org/copyright";
   credit.target = "_blank"; credit.rel = "noopener noreferrer";
   credit.className = "atlas-location-credit";
-  map.append(saved, selection);
+  map.append(saved, selection, credit);
   const messages = document.createElement("div");
   messages.append(hint,tileStatus);
-  panel.append(map,credit,controls,messages);
+  messages.className = "atlas-location-messages";
+  panel.append(layers,map,controls,messages);
   window.addEventListener("online", updateTileStatus);
   window.addEventListener("offline", updateTileStatus);
   frame.append(panel);
@@ -210,7 +244,11 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     e.preventDefault();
   });
   new window.ResizeObserver(draw).observe(map);
-  return { label: () => labels()[0], open(fieldBox) {
+  i18n.onLocaleChange(() => { if (!panel.hidden) { refreshLayers(); hint.textContent = labels()[second ? 3 : first ? 2 : 1]; confirm.textContent = labels()[3]; updateTileStatus(); } });
+  return { label: () => labels()[0], open(fieldBox, initialLayer = "tcc") {
+    scientificLayer = ["tcc","map","fcc"].includes(initialLayer) ? initialLayer : "tcc";
+    activeLayer = scientificLayer;
+    refreshLayers();
     generation++; first=null; second=null; box=null; drag=null;
     center=fieldBox ? project((fieldBox[0]+fieldBox[2])/2,(fieldBox[1]+fieldBox[3])/2) : [.5,.5];
     savedCorners = fieldBox && [project(fieldBox[0],fieldBox[1]),project(fieldBox[2],fieldBox[3])];

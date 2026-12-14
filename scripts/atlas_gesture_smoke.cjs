@@ -123,6 +123,16 @@ async function assertAtlasSoilLink(page) {
 async function assertAtlasMapWithoutField(page) {
   await page.locator("#atlasZoomIn").click();
   await page.locator(".atlas-location-tiles").waitFor();
+  const preview = page.locator(".atlas-location-picker");
+  assert.equal(await preview.locator("[data-preview-layer]").count(),4);
+  assert.equal(await preview.getAttribute("data-preview-layer"),"tcc");
+  for (const [key,source] of [["fcc","esa-worldcover-s2rgbnir-10m-2021-v2_fcc"],["map","esa-worldcover-map-10m-2021-v2_map"],["road","tile.openstreetmap.org"],["tcc","esa-worldcover-s2rgbnir-10m-2021-v2_tcc"]]) {
+    await preview.locator(`[data-preview-layer="${key}"]`).click();
+    assert.equal(await preview.getAttribute("data-preview-layer"),key);
+    await page.waitForFunction(value=>[...document.querySelectorAll(".atlas-location-tiles img")].some(img=>img.src.includes(value)),source);
+  }
+  const geometry = await preview.evaluate(p=>{const frame=p.parentElement.getBoundingClientRect(), actions=p.querySelector(".atlas-location-actions").getBoundingClientRect();return {height:frame.height,actionBottom:actions.bottom,frameBottom:frame.bottom};});
+  assert.ok(geometry.height<=351 && geometry.actionBottom<=geometry.frameBottom+1,JSON.stringify(geometry));
   await page.locator(".atlas-location-actions button").last().click();
   await page.locator('#mobileAtlas [data-atlas-layer="map"]').click();
   const map = page.locator(".atlas-location-tiles");

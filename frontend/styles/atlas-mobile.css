@@ -409,7 +409,9 @@ html[data-ui-layout="mobile"] #mobileAtlas {
 }
 
 #mobileAtlas .atlas-picking {
-  height: clamp(320px, 57dvh, 560px);
+  height: clamp(275px, 39dvh, 350px);
+  max-width: 100%;
+  overflow: hidden;
 }
 
 #mobileAtlas .atlas-picking > :not(.atlas-location-picker) {
@@ -420,11 +422,35 @@ html[data-ui-layout="mobile"] #mobileAtlas {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  min-width: 0;
+  min-height: 0;
+  direction: ltr;
   background: #edf2eb;
   overflow: hidden;
 }
 
+.atlas-location-layers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px;
+}
+#mobileAtlas .atlas-location-layers button {
+  min-width: 0;
+  min-height: 38px;
+  padding: 3px 1px;
+  font-size: clamp(10px, 2.8vw, 13px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 9px;
+  color: #234b36;
+  background: #fff;
+}
+#mobileAtlas .atlas-location-layers button[aria-pressed="true"] {
+  color: #fff;
+  background: #26765a;
+}
 .atlas-location-tiles {
   position: relative;
   min-height: 0;
@@ -451,9 +477,13 @@ html[data-ui-layout="mobile"] #mobileAtlas {
 
 .atlas-location-credit {
   position: absolute;
-  inset: 0 0 auto auto;
-  font-size: 11px;
-  background: white;
+  inset: auto 0 0 auto;
+  z-index: 3;
+  max-width: 100%;
+  font-size: 10px;
+  padding: 2px 4px;
+  color: #234b36;
+  background: #ffffffeb;
 }
 
 .atlas-location-actions {
@@ -461,14 +491,30 @@ html[data-ui-layout="mobile"] #mobileAtlas {
   gap: 4px;
   justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   padding: 4px;
+  min-width: 0;
 }
 
-.atlas-location-actions button {
-  min-width: 44px;
-  min-height: 44px;
+#mobileAtlas .atlas-location-actions button {
+  flex: 0 0 40px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 3px 2px;
 }
+#mobileAtlas .atlas-location-actions button:nth-child(4) {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.atlas-location-messages {
+  display: grid;
+  min-width: 0;
+  max-height: 46px;
+  overflow: auto;
+  font-size: 11px;
+}
+.atlas-location-messages [hidden] { display: none; }
 
 .atlas-location-picker small {
   padding: 0 8px 6px;

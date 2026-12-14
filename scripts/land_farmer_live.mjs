@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {fetchWorld,validateData,searchEopf,fetchIndex} from "../frontend/app/land_layers.js";
+import {fetchWorld,validateData,searchEopf,fetchIndex,previewTileURL} from "../frontend/app/land_layers.js";
 import {fetchSoilMap} from "../frontend/app/land_core.js";
 const box=[57.1,27.2,57.11,27.21];
 const jobs=[
@@ -23,3 +23,16 @@ try{
 
 // Verify Microsoft catalog coverage independently of EOPF and the primary catalog.
 try { const {searchSentinel,validateSnapshot}=await import("../frontend/app/land_core.js");const result=validateSnapshot(await searchSentinel(box,"2025-01-01","2025-01-31","planetary"));assert.ok(result.scenes.length>0,"No Microsoft scenes in Iran sample");console.log("LIVE Microsoft Iran",result.scenes.length); } catch(error){console.error("Microsoft actual catalog:",error);process.exitCode=1;}
+
+// Fetch real preview pixels for an example in Iran. No provider substitutions.
+const z=12, n=2**z, x=Math.floor((57.1+180)/360*n), y=Math.floor((1-Math.asinh(Math.tan(27.2*Math.PI/180))/Math.PI)/2*n);
+for(const layer of ["tcc","map","fcc"]){
+  try {
+    const response=await fetch(previewTileURL(layer,z,x,y),{signal:AbortSignal.timeout(30000)});
+    assert.ok(response.ok && response.headers.get("content-type")?.includes("image/png"));
+    const bytes=new Uint8Array(await response.arrayBuffer());
+    assert.deepEqual([...bytes.slice(0,8)],[137,80,78,71,13,10,26,10]);
+    assert.ok(bytes.length>100);
+    console.log("LIVE WorldCover preview",layer,bytes.length);
+  }catch(error){console.error("WorldCover preview",layer,error);process.exitCode=1;}
+}
