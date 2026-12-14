@@ -17,7 +17,7 @@ async function assertNutritionDirect(browser, baseUrl) {
       assert.equal(await detail.getAttribute("data-navigation-key"), key);
       assert.equal(await detail.locator("#nutritionStepMenu, #nutritionJourney").count(), 0);
       const compact = ["cultivation", "formula", "fertilizer"].includes(key);
-      assert.equal(await detail.locator("#nutritionReturn").isVisible(), compact);
+      assert.equal(await detail.locator("#nutritionReturn").isVisible(), compact && key !== "cultivation");
       assert.equal(await page.locator("#nutritionWorkbench").isVisible(), compact);
       if (compact) {
         assert.equal(await detail.getAttribute("aria-modal"), "true");
@@ -56,6 +56,25 @@ async function assertNutritionDirect(browser, baseUrl) {
     await detail.locator('[data-choice-value="water"]').click();
     await closed();
     assert.equal(await page.locator("#cropFilter-cultivation").inputValue(), "water");
+    const cultivationCard = page.locator('#nutritionSections [data-nutrition-action="cultivation"] small');
+    const waterLabel = await page.locator("#cropFilter-cultivation option:checked").textContent();
+    assert.equal(await cultivationCard.textContent(), waterLabel);
+    await open("cultivation");
+    assert.equal(await detail.locator('[data-choice-value="water"]').getAttribute("aria-pressed"), "true");
+    await page.keyboard.press("Escape");
+    await closed();
+    assert.equal(await page.locator("#cropFilter-cultivation").inputValue(), "water");
+    await open("cultivation");
+    const unset = detail.locator('[data-choice-value=""]');
+    const unsetLabel = await unset.textContent();
+    await unset.click();
+    await closed();
+    assert.equal(await page.locator("#cropFilter-cultivation").inputValue(), "");
+    assert.equal(await cultivationCard.textContent(), unsetLabel);
+    await open("cultivation");
+    assert.equal(await detail.locator('[data-choice-value=""]').getAttribute("aria-pressed"), "true");
+    await detail.locator('[data-choice-value="water"]').click();
+    await closed();
     await open("formula");
     await detail.locator('[data-formula-id="AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml"]').click();
     await closed();
