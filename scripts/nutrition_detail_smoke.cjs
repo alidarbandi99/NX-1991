@@ -34,7 +34,9 @@ async function openStep(page,key){
   const panel=page.locator("#nutritionDetailPanel");
   await closeStep(page);
   if (Object.hasOwn(specialistRoutes,key)) {
-    await page.locator('#mobileAppNavigation [data-dashboard-route="profile"]').click();
+    const mobileProfile = page.locator('#mobileAppNavigation [data-dashboard-route="profile"]');
+    if (await mobileProfile.isVisible()) await mobileProfile.click();
+    else await page.locator('[data-dashboard-route="profile"]:visible, [data-dashboard-route="settings"]:visible').first().click();
     const settings=page.locator("#settingsOverview");
     await settings.waitFor();
     const [tab, route]=specialistRoutes[key];
