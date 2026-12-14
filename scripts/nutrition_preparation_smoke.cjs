@@ -4,6 +4,8 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
   assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="tankSettings"]').count(),0);
   const panel=await openStep(page,"method");
   const mode=panel.locator("#stockDeliveryMode");
+  assert.equal(await panel.locator("#nutritionDetailBody > p.hint").count(),0,"Preparation starts directly with the method, not explanatory prose");
+  assert.equal(await panel.locator("#nutritionDetailBody > :first-child").getAttribute("class"),"nutrition-stock-setup");
   for(const value of ["ab","multi","direct"]){
     await mode.selectOption(value);
     assert.equal(await panel.isVisible(),true);

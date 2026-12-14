@@ -45,8 +45,7 @@ export function renderVolumeDetail({ q, node, units, i18n, t, body, addPanelButt
       done.dataset.volumeApply="true";
     }
 
-export function renderMethodDetail({ node, hint, body, stocks, transfer, cleanup, addPanelButton, t, closePanel }) {
-      body.append(node("p", "hint", hint));
+export function renderMethodDetail({ node, body, stocks, transfer, cleanup, addPanelButton, t, closePanel }) {
       const form = node("section", "nutrition-stock-setup");
       body.append(form);
       for (const control of stocks.manualSetupNodes("method")) transfer(control, form);
