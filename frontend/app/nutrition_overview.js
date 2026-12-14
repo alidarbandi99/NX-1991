@@ -508,6 +508,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
 
   function renderMode() {
     const auto = q("solverAutoRecommend");
+    const list = node("div", "nutrition-formula-list");
+    body.append(list);
     for (const value of [false, true]) {
       const button = addPanelButton(t(value ? "smartChoice" : "manualChoice"), () => {
         if (auto.checked !== value) {
@@ -517,6 +519,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         closePanel();
       });
       button.setAttribute("aria-pressed", String(auto.checked === value));
+      list.append(button);
     }
 
   }
@@ -681,7 +684,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
 
   function presentationFor(key) {
     if (!isCompact(key)) return "page";
-    if (bankKeys.has(key)) return "bank";
+    if (bankKeys.has(key) || key === "mode") return "bank";
     return key==="ro"||targetKey(key)||(key==="tankSettings"&&q("stockDeliveryMode").value==="direct")?"number":"popup";
   }
 
@@ -753,7 +756,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     pendingNotice = "";
     const revision = ++reportRevision;
     panel.dataset.navigationKey = key;
-    q("nutritionReturn").hidden = key === "cultivation";
+    q("nutritionReturn").hidden = ["cultivation", "mode"].includes(key);
     q("nutritionDetailTitle").textContent = element ? (element==="N_total"?"N":element)+" (mg/L)" : t(key);
     if(notice)body.append(node("p","nutrition-notice",notice));
     return revision;
