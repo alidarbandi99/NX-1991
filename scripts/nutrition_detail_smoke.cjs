@@ -362,8 +362,8 @@ async function exerciseAcidPopups(page) {
   const panel=await openStep(page,"acid");
   assert.match(await panel.locator("h2").textContent(),/تنظیم pH آب آبیاری/);
   const popup=panel.locator("dialog.acid-edit-dialog");
-  async function edit(key,value,bank=false,confirm=true) {
-    await panel.locator('[data-acid-edit="'+key+'"]').first().click();
+  async function edit(key,value,bank=false,confirm=true,scope=panel) {
+    await scope.locator('[data-acid-edit="'+key+'"]').first().click();
     await popup.waitFor({state:"visible"});
     const bounds=await popup.boundingBox();
     assert.ok(bounds.width<390&&bounds.height<844*.8,"Compact dialog bounds");
@@ -429,6 +429,58 @@ async function exerciseAcidPopups(page) {
   await openStep(page,"prepAcid");
   await edit("chemical","",true);
   await closeStep(page);
+  const method=await openStep(page,"method");
+  await method.locator('[data-choice-value="ab"]').click();
+  await method.waitFor({state:"hidden"});
+  await openStep(page,"prepAcid");
+  const tankA=panel.locator('[data-preparation-acid-scope="A"]');
+  const tankB=panel.locator('[data-preparation-acid-scope="B"]');
+  assert.equal(await tankA.locator("legend").textContent(),"مخزن A");
+  assert.equal(await tankB.locator("legend").textContent(),"مخزن B");
+  for(const tank of [tankA,tankB]){
+    assert.equal(await tank.locator("[data-acid-edit]:visible").count(),6);
+    assert.equal(await tank.locator(".acid-field-source:visible").count(),0);
+    assert.match(await tank.locator('[data-acid-edit="alkalinity_meq_l"]').textContent(),/میلی‌اکی‌والان بر لیتر/);
+  }
+  const heading=panel.locator("header.detail-dialog-heading");
+  await tankB.locator('[data-acid-edit="density_g_ml"]').scrollIntoViewIfNeeded();
+  assert.equal(await heading.evaluate(e=>e.ownerDocument.defaultView.getComputedStyle(e).position),"static");
+  await edit("chemical","HNO3",true,true,tankA);
+  await edit("chemical","H3PO4",true,true,tankB);
+  for(const [tank,volume,alkalinity,residual,assay,density] of [
+    [tankA,"80","2.4","0.5","38","1.2335"],
+    [tankB,"90","3.2","0.8","85","1.68"],
+  ]){
+    await edit("water_liters",volume,false,true,tank);
+    await edit("alkalinity_meq_l",alkalinity,false,true,tank);
+    await edit("residual_meq_l",residual,false,true,tank);
+    await edit("concentration_wt_percent",assay,true,true,tank);
+    await edit("density_g_ml",density,false,true,tank);
+  }
+  await edit("water_liters","99",false,false,tankB);
+  await closeStep(page);
+  await openStep(page,"prepAcid");
+  assert.equal(await tankA.locator('[data-preparation-acid-field="water_liters"]').inputValue(),"80");
+  assert.equal(await tankB.locator('[data-preparation-acid-field="water_liters"]').inputValue(),"90");
+  await closeStep(page);
+  const ab=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST");
+  await calculate.click();
+  const abSolved=await ab;
+  assert.equal(abSolved.status(),200);
+  const abSettings=abSolved.request().postDataJSON().stock_settings;
+  assert.equal(abSettings.mode,"ab");
+  assert.deepEqual(abSettings.water_acid_advice.A,{chemical:"HNO3",water_liters:80,alkalinity_meq_l:2.4,residual_meq_l:0.5,concentration_wt_percent:38,density_g_ml:1.2335});
+  assert.deepEqual(abSettings.water_acid_advice.B,{chemical:"H3PO4",water_liters:90,alkalinity_meq_l:3.2,residual_meq_l:0.8,concentration_wt_percent:85,density_g_ml:1.68});
+  await panel.locator(".nutrition-report-content").waitFor();
+  await closeStep(page);
+  await openStep(page,"prepAcid");
+  await edit("chemical","",true,true,tankA);
+  await edit("chemical","",true,true,tankB);
+  await closeStep(page);
+  await openStep(page,"method");
+  await method.locator('[data-choice-value="direct"]').click();
+  await method.waitFor({state:"hidden"});
+  console.log("NUTRITION PREPARATION ACID AB INDEPENDENT PAYLOAD PASS");
   console.log("NUTRITION ACID COMPACT EDITOR AND REAL PAYLOAD PASS");
 }
 async function exerciseRecipe(page){
