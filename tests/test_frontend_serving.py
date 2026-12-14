@@ -7,10 +7,10 @@ from horticalc import __version__
 from tests.frontend_assets import frontend_app_sources, frontend_module_entry, read_frontend_file
 
 EXPECTED_CSP = (
-    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; "
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://mapproxy.terrascope.be https://titiler.terrascope.be; "
     "connect-src 'self' https://earth-search.aws.element84.com "
     "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com "
-    "https://planetarycomputer.microsoft.com https://maps.isric.org "
+    "https://planetarycomputer.microsoft.com https://sentinel2l2a01.blob.core.windows.net https://maps.isric.org "
     "https://titiler.terrascope.be https://api.explorer.eopf.copernicus.eu; "
     "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
 )
