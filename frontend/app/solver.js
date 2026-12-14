@@ -506,7 +506,8 @@ function persistSolverAutoApplyPreference() {
 async function buildSolverClipboardText({ farmerReport = false } = {}) {
   const result = lastSolveResult;
   return buildCurrentSolverPrintableText({ result, request: lastSolveRequest, api, t, units,
-    allowManualReport: strictReportInput?.checked === false, farmerReport, isCurrent: () => result === lastSolveResult, getScienceReport: tissueContextView.reportText });
+    allowManualReport: strictReportInput?.checked === false, farmerReport, isCurrent: () => result === lastSolveResult, getScienceReport: tissueContextView.reportText,
+    fertilizerCatalogue: fertilizerOptions, locale: i18n.getLocale() });
 }
 
 async function copySolverResultsToClipboard() {

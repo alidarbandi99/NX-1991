@@ -4,6 +4,7 @@ import { buildAlignedRows, buildDoseTable, formatNumber } from "./formatting.js"
 import { formatClipboardIonLabel, solverResultDisplayKeys } from "./solver_payload.js";
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
 import { buildStockClipboardText } from "./stocks.js";
+import { compactFertilizerLabel } from "./dom.js";
 
 // A completed preparation plan is the relevant final inventory. Otherwise label
 // the original solver estimate explicitly; unknown water never proves a deficit.
@@ -43,12 +44,34 @@ function farmerComparisonLines(result, t, farmerReport) {
   return ["", comparison.title, ...buildAlignedRows(comparison.headers, comparison.rows, [1, 2, 3, 4, 5, 6]), comparison.evidence];
 }
 
+export function farmerDoseLines(fertilizers, { t, units, fertilizerCatalogue = [], locale = "en" }) {
+  const catalogue = new Map(fertilizerCatalogue.map(item => [item.name, item]));
+  const rows = fertilizers.filter(item => Number.isFinite(item.grams) && item.grams > 0).map(({ name, grams }) => {
+    const material = catalogue.get(name);
+    const label = material ? compactFertilizerLabel(material, locale) : name;
+    const identity = [...new Set([label, name])].join(" · ");
+    const type = typeof material?.liquid === "boolean" ? t(material.liquid ? "common.liquid" : "common.solid") : "—";
+    const definition = material || name;
+    return [identity, type, units.formatDoseDisplay(grams, definition), units.doseUnitDefinition(definition).symbol];
+  });
+  return [t("solver.farmer.usedFertilizers"), ...(rows.length
+    ? buildAlignedRows([t("common.fertilizer"), t("common.productType"), t("common.amount"), t("common.unit")], rows, [2])
+    : [t("solver.noFertilizersCalculated")])];
+}
+
+function printableDoseLines(fertilizers, options) {
+  if (!options.includeDoses) return [];
+  return options.farmerReport ? farmerDoseLines(fertilizers, options) : buildDoseTable(fertilizers, options);
+}
+
 export function buildSolverPrintableText({
   result,
   calculation = {},
   liters,
   osmosisPercent = 0,
   fertilizerKinds = {},
+  fertilizerCatalogue = [],
+  locale = "en",
   includeDoses = true,
   farmerReport,
   t,
@@ -71,7 +94,7 @@ export function buildSolverPrintableText({
     ),
   );
   lines.push("");
-  if (includeDoses) lines.push(...buildDoseTable(fertilizers, { t, units, fertilizerKinds }));
+  lines.push(...printableDoseLines(fertilizers, { t, units, fertilizerKinds, fertilizerCatalogue, locale, includeDoses, farmerReport }));
 
   const npkMetrics = calculation?.npk_metrics || {};
   const ecValues = calculation?.water_calculation_provisional ? {} : calculation?.ec?.ec_mS_per_cm ?? {};
@@ -212,7 +235,7 @@ export function buildReviewedSolverPrintableText(options) {
   return [status, heading, text, review, deliveryText].filter(Boolean).join("\n\n");
 }
 
-export async function buildCurrentSolverPrintableText({ result, request, api, t, units, allowManualReport, farmerReport, isCurrent, getScienceReport }) {
+export async function buildCurrentSolverPrintableText({ result, request, api, t, units, allowManualReport, farmerReport, isCurrent, getScienceReport, fertilizerCatalogue, locale }) {
   const calculateData = {
     liters: request.liters,
     fertilizers: result.fertilizers,
@@ -233,6 +256,6 @@ export async function buildCurrentSolverPrintableText({ result, request, api, t,
     }
   }
   if (!isCurrent()) return null;
-  const report = buildReviewedSolverPrintableText({ result, calculation, liters: calculateData.liters, osmosisPercent: calculateData.osmosis_percent, t, units, allowManualReport, farmerReport });
+  const report = buildReviewedSolverPrintableText({ result, calculation, liters: calculateData.liters, osmosisPercent: calculateData.osmosis_percent, t, units, allowManualReport, farmerReport, fertilizerCatalogue, locale });
   return [verificationNotice, report, getScienceReport({ farmerReport })].filter(Boolean).join("\n\n");
 }
