@@ -22,7 +22,7 @@ export function installCompactAcidFields(section, {locale, rules={}, preparation
   const fields=[...section.querySelectorAll("label > input, label > select, :scope > select")];
   for(const field of fields){
     const key=field.dataset.acidWaterField||field.dataset.acidField||field.dataset.preparationAcidField||
-      (field.dataset.acidChemical?"chemical":field.dataset.acidEditorKey);
+      (field.dataset.acidBank?"chemical":field.dataset.acidEditorKey);
     if(!key)continue;
     const original=field.closest("label")||field;
     const title=w[indices[key]]||original.textContent.trim()||field.getAttribute("aria-label")||key;
