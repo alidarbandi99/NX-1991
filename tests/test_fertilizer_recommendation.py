@@ -290,6 +290,7 @@ def test_farmer_review_does_not_replace_specialist_algorithm(model):
     assert reviewed["fertilizers"] == original["fertilizers"]
     assert reviewed["targets_mg_per_l"] == original["targets_mg_per_l"]
 
+
 def test_farmer_recommendation_ranks_prepared_inventory_not_nominal_recipe():
     from horticalc.recommendation import _delivered_fit_inventory, _farmer_rank
 
@@ -302,23 +303,31 @@ def test_farmer_recommendation_ranks_prepared_inventory_not_nominal_recipe():
                 "application_status": "verified_targets",
                 "constraint_checks": {"K": {"basis": "declared", "minimum_mg_per_l": 90, "maximum_mg_per_l": 110}},
             },
-            "elements": {"K": {
-                "target_mg_per_l": 100, "water_mg_per_l": 20,
-                "water_known_contribution_mg_per_l": 20, "fertilizer_mg_per_l": 80,
-                "final_mg_per_l": 100, "final_known_contribution_mg_per_l": 100,
-            }},
+            "elements": {
+                "K": {
+                    "target_mg_per_l": 100,
+                    "water_mg_per_l": 20,
+                    "water_known_contribution_mg_per_l": 20,
+                    "fertilizer_mg_per_l": 80,
+                    "final_mg_per_l": 100,
+                    "final_known_contribution_mg_per_l": 100,
+                }
+            },
         },
     }
     delivery = {"can_apply": True, "blocking_reasons": []}
 
     def plan(water, verified=True):
-        return {"complete": True, "final_solution": {
-            "water_elements_verified_mg_per_l": {"K": water if verified else None},
-            "water_elements_mg_per_l": {"K": water},
-            "fertilizer_elements_mg_per_l": {"K": 80},
-            "final_elements_verified_mg_per_l": {"K": water + 80 if verified else None},
-            "elements_mg_per_l": {"K": water + 80},
-        }}
+        return {
+            "complete": True,
+            "final_solution": {
+                "water_elements_verified_mg_per_l": {"K": water if verified else None},
+                "water_elements_mg_per_l": {"K": water},
+                "fertilizer_elements_mg_per_l": {"K": 80},
+                "final_elements_verified_mg_per_l": {"K": water + 80 if verified else None},
+                "elements_mg_per_l": {"K": water + 80},
+            },
+        }
 
     assert _farmer_rank(result, delivery, plan=plan(19)) < _farmer_rank(result, delivery, plan=plan(12))
     assert _farmer_rank(result, delivery, plan=plan(20)) == _farmer_rank(result, delivery)
@@ -327,3 +336,4 @@ def test_farmer_recommendation_ranks_prepared_inventory_not_nominal_recipe():
     assert row["final_known_contribution_mg_per_l"] == 92
     assert result["nutrient_diagnostics"]["elements"]["K"]["final_mg_per_l"] == 100
     assert _delivered_fit_inventory(result, {"complete": False}) is result
+

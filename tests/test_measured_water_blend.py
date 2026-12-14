@@ -137,11 +137,14 @@ def test_stock_dilution_preserves_full_detection_limit_precision(api_client):
     assert final["water_elements_verified_mg_per_l"]["Mn"] is None
 
 
-@pytest.mark.parametrize("chemical,density,temperature", [
-    ("HNO3", 1.2335, 20),
-    ("H2SO4", 1.25, 35),
-    ("H3PO4", 1.25, 20),
-])
+@pytest.mark.parametrize(
+    "chemical,density,temperature",
+    [
+        ("HNO3", 1.2335, 20),
+        ("H2SO4", 1.25, 35),
+        ("H3PO4", 1.25, 20),
+    ],
+)
 def test_blended_ro_acid_demand_matches_premixed_analysis(api_client, chemical, density, temperature):
     """RO, acid volume and measured temperature must reach the same equilibrium calculation."""
     well = {"HCO3": 146.4, "Ca": 40.0}
@@ -152,25 +155,28 @@ def test_blended_ro_acid_demand_matches_premixed_analysis(api_client, chemical, 
         recipe = {"liters": 1000, "fertilizers": [], "water_mg_l": water, "osmosis_percent": percent}
         if measured_ro is not None:
             recipe["ro_mg_per_l"] = measured_ro
-        response = api_client.post("/stock-solutions/plan", json={
-            "recipe": recipe,
-            "settings": {
-                "mode": "direct",
-                "temperature_policy": "research_range",
-                "carrier_temperature": {
-                    "temperature_c": temperature,
-                    "chemistry_evidence": {"measured_ph": 7.5},
-                },
-                "irrigation_acid": {
-                    "chemical": chemical,
-                    "target_ph": 5.8,
-                    "concentration_wt_percent": 38,
-                    "density_g_ml": density,
-                    "water_temperature_c": temperature,
-                    "water_temperature_source": "measured",
+        response = api_client.post(
+            "/stock-solutions/plan",
+            json={
+                "recipe": recipe,
+                "settings": {
+                    "mode": "direct",
+                    "temperature_policy": "research_range",
+                    "carrier_temperature": {
+                        "temperature_c": temperature,
+                        "chemistry_evidence": {"measured_ph": 7.5},
+                    },
+                    "irrigation_acid": {
+                        "chemical": chemical,
+                        "target_ph": 5.8,
+                        "concentration_wt_percent": 38,
+                        "density_g_ml": density,
+                        "water_temperature_c": temperature,
+                        "water_temperature_source": "measured",
+                    },
                 },
             },
-        })
+        )
         assert response.status_code == 200, response.text
         return response.json()
 
@@ -184,8 +190,13 @@ def test_blended_ro_acid_demand_matches_premixed_analysis(api_client, chemical, 
     assert not acid["temperature_assumed"]
     assert acid["alkalinity_basis"] == "bicarbonate_only_approximation"
     assert blended["final_solution"]["water_elements_verified_mg_per_l"]["Ca"] == pytest.approx(22)
-    for field in ("estimated_product_g", "estimated_product_ml", "estimated_product_liters",
-                  "water_alkalinity_mg_l_as_caco3", "estimated_final_mg_l"):
+    for field in (
+        "estimated_product_g",
+        "estimated_product_ml",
+        "estimated_product_liters",
+        "water_alkalinity_mg_l_as_caco3",
+        "estimated_final_mg_l",
+    ):
         assert acid[field] == pytest.approx(expected[field])
     assert acid["estimated_product_g"] > 0
     assert acid["estimated_product_ml"] == pytest.approx(acid["estimated_product_g"] / density)
