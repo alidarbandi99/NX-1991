@@ -5,7 +5,8 @@ export function climateJournalPoints(entries, key, section = "reading") {
     const timestamp = entry?.reading?.timestamp;
     if (typeof timestamp !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(timestamp) || !Number.isFinite(Date.parse(timestamp))) return [];
     const [hour, minute] = timestamp.slice(11,16).split(":").map(Number);
-    const value = key === "ppfd_umol_m2_s" && section === "reading" ? entry.light_snapshot?.inside?.ppfd_umol_m2_s ?? entry.reading?.[key] : entry[section]?.[key];
+    const value = key === "ppfd_umol_m2_s" && section === "reading" ? entry.light_snapshot?.inside?.ppfd_umol_m2_s ?? entry.reading?.[key]
+      : key === "climateOutsidePpfd" ? entry.light_snapshot?.outside?.ppfd_umol_m2_s : entry[section]?.[key];
     return hour >= 0 && hour < 24 && minute >= 0 && minute < 60 && Number.isFinite(value) ? [{ minute: hour * 60 + minute, value }] : [];
   });
 }
@@ -13,7 +14,14 @@ export function sampleStatistics(points) {
   return finiteStatistics(points.map(point => point.value));
 }
 export function renderClimateHistoryVisuals(root, entries, t, format) {
-  const specs = [["air_temp_c","°C"],["rh_percent","%"],["leaf_temp_c","°C"],["co2_ppm","ppm"],["ppfd_umol_m2_s","µmol/m²/s"],["leaf_vpd_kpa","kPa","physics"]];
+  const specs = [
+    ["air_temp_c","°C"],["rh_percent","%"],["leaf_temp_c","°C"],["co2_ppm","ppm"],
+    ["ppfd_umol_m2_s","µmol/m²/s"],["illuminance_lux","lux"],["outside_temp_c","°C"],
+    ["outside_rh_percent","%"],["outside_illuminance_lux","lux"],["climateOutsidePpfd","µmol/m²/s"],
+    ["outside_radiation_w_m2","W/m²"],["outside_co2_ppm","ppm"],["wind_m_s","m/s"],
+    ["rootzone_temp_c","°C"],["rootzone_vwc_percent","%"],
+    ["air_vpd_kpa","kPa","physics"],["leaf_vpd_kpa","kPa","physics"],["dewpoint_c","°C","physics"],
+  ];
   const plots = specs.map(([key,unit,section])=>{
     const points=climateJournalPoints(entries,key,section);
     const stats=sampleStatistics(points);

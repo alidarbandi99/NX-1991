@@ -1,6 +1,8 @@
 // Localized climate workflow and cloud review controls.
 export default {
   "en": {
+    "science.climateAnalyzeJournal": "Analyze saved readings",
+    "science.climateJournalSource": "Source: manual journal (measured PPFD only; lux estimates excluded from daily integration)",
     "science.readingContext": "Greenhouse and time",
     "science.station": "Station (optional)",
     "science.measurements": "Measured conditions",
@@ -86,6 +88,8 @@ export default {
     "science.rootzone_substrate": "Growing medium (optional)"
   },
   "fa": {
+    "science.climateAnalyzeJournal": "تحلیل قرائت‌های ذخیره‌شده",
+    "science.climateJournalSource": "منبع: دفتر ثبت دستی (فقط PPFD اندازه‌گیری‌شده؛ برآورد لوکس وارد انتگرال روزانه نمی‌شود)",
     "science.readingContext": "گلخانه و زمان",
     "science.station": "ایستگاه (اختیاری)",
     "science.measurements": "شرایط اندازه‌گیری‌شده",
@@ -171,6 +175,8 @@ export default {
     "science.rootzone_substrate": "نوع بستر کشت (اختیاری)"
   },
   "de": {
+    "science.climateAnalyzeJournal": "Gespeicherte Messwerte analysieren",
+    "science.climateJournalSource": "Quelle: manuelles Protokoll (nur gemessener PPFD; Lux-Schätzwerte nicht in der Tagesintegration)",
     "science.readingContext": "Gewächshaus und Zeit",
     "science.station": "Messstation (optional)",
     "science.measurements": "Messwerte",
@@ -256,6 +262,8 @@ export default {
     "science.rootzone_substrate": "Kultursubstrat (optional)"
   },
   "es": {
+    "science.climateAnalyzeJournal": "Analizar lecturas guardadas",
+    "science.climateJournalSource": "Fuente: registro manual (solo PPFD medido; estimaciones de lux excluidas de la integración diaria)",
     "science.readingContext": "Invernadero y hora",
     "science.station": "Estación (opcional)",
     "science.measurements": "Condiciones medidas",
@@ -341,6 +349,8 @@ export default {
     "science.rootzone_substrate": "Sustrato de cultivo (opcional)"
   },
   "nl": {
+    "science.climateAnalyzeJournal": "Opgeslagen metingen analyseren",
+    "science.climateJournalSource": "Bron: handmatig logboek (alleen gemeten PPFD; luxschattingen uitgesloten van dagintegratie)",
     "science.readingContext": "Kas en tijd",
     "science.station": "Meetstation (optioneel)",
     "science.measurements": "Gemeten omstandigheden",
@@ -426,6 +436,8 @@ export default {
     "science.rootzone_substrate": "Teeltmedium (optioneel)"
   },
   "zh": {
+    "science.climateAnalyzeJournal": "分析已保存的测量值",
+    "science.climateJournalSource": "来源：手动日志（仅实测PPFD；照度估算不计入日积分）",
     "science.readingContext": "温室与时间",
     "science.station": "测站（选填）",
     "science.measurements": "实测条件",

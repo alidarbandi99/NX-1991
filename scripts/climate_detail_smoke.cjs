@@ -192,11 +192,25 @@ async function manual(page, dialog) {
   assert.equal(await dialog.locator("#climateZone").isVisible(),true);
   await page.waitForFunction(()=>document.querySelector("#climateHistoryResult").textContent.includes("QA-Climate")&&!document.querySelector("#climateHistoryExport").disabled);
   assert.match(await dialog.locator("#climateHistoryResult").innerText(),/QA-Climate/);
+  for(const key of ["rootzone_temp_c","outside_temp_c","outside_rh_percent","outside_illuminance_lux","climateOutsidePpfd"]) {
+    assert.equal(await dialog.locator('[data-climate-history-metric="'+key+'"]').isVisible(),true,key);
+  }
   await download(page,dialog.locator("#climateHistoryExport"),".json");
   await download(page,dialog.locator("#climateHistoryPdf"),".pdf");
   await dialog.locator("#climateHistoryPrint").click();
   assert.match(await page.evaluate(()=>globalThis.__clPrint),/QA-Climate/);
   await page.evaluate(()=>globalThis.dispatchEvent(new globalThis.Event("afterprint")));
+  const analysisResponse=page.waitForResponse(response=>response.url().endsWith("/climate/analyze")&&response.request().method()==="POST");
+  await dialog.locator("#climateJournalAnalyze").click();
+  const analyzed=await analysisResponse;
+  assert.equal(analyzed.status(),200);
+  const recorded=analyzed.request().postDataJSON().data.observations[0];
+  assert.equal(recorded.air_temp_c,25);
+  assert.equal(recorded.rootzone_temp_c,30);
+  assert.equal(recorded.sensor_id,"QA-Station");
+  assert.equal(Object.hasOwn(recorded,"ppfd_umol_m2_s"),false);
+  assert.equal((await analyzed.json()).streams[0].daily[0].dli_mol_m2_day,null);
+  await dialog.locator('#climateSensorsForm [data-cl-control="export"]:not([disabled])').waitFor();
   checked.push("manual:context/readings/calculate/save/history/JSON/PDF");
 }
 

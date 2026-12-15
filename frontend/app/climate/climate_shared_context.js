@@ -49,3 +49,14 @@ export function collectClimateReports(reports) {
   return {schema_version:1,scope:"independent_session_reports",reports:available,automatic_actuator_commands:[]};
 }
 
+const seriesFields = ["air_temp_c","rh_percent","leaf_temp_c","ppfd_umol_m2_s","co2_ppm","rootzone_temp_c","rootzone_vwc_percent"];
+
+// "manual-journal" identifies a logical manual series, never a hardware sensor.
+export function journalClimateObservations(entries) {
+  return {observations:entries.map(({reading})=>({
+    timestamp:reading.timestamp,
+    zone_id:reading.zone_id,
+    sensor_id:reading.station_id || "manual-journal",
+    ...Object.fromEntries(seriesFields.filter(key=>Number.isFinite(reading[key])).map(key=>[key,reading[key]])),
+  }))};
+}

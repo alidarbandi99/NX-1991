@@ -153,7 +153,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     refreshOverview();
     q("climateHistoryResult").replaceChildren();
     q("climateHistoryStatus").textContent = "";
-    q("climateHistoryExport").disabled = q("climateHistoryPrint").disabled = q("climateHistoryPdf").disabled = true;
+    q("climateJournalAnalyze").disabled = q("climateHistoryExport").disabled = q("climateHistoryPrint").disabled = q("climateHistoryPdf").disabled = true;
   }
 
   fields.forEach(([key, unit], index) => {
@@ -459,7 +459,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       dayReport = data;
       renderHistory(data);
       refreshOverview();
-      q("climateHistoryExport").disabled = q("climateHistoryPrint").disabled = q("climateHistoryPdf").disabled = !data.entries.length;
+      q("climateJournalAnalyze").disabled = q("climateHistoryExport").disabled = q("climateHistoryPrint").disabled = q("climateHistoryPdf").disabled = !data.entries.length;
     } catch (error) {
       if (revision === journalRevision) q("climateHistoryStatus").textContent = `${t("journalError")} · ${error.message}`;
     }
@@ -608,6 +608,11 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   q("climateSave").addEventListener("click", () => calculate(true));
   q("climateReset").addEventListener("click", reset);
   q("climateHistoryDate").addEventListener("change", loadHistory);
+  q("climateJournalAnalyze").addEventListener("click", () => {
+    if (!dayReport?.entries.length) return;
+    openOverviewDetail("sensors");
+    sensorTool.analyzeJournal(dayReport.entries);
+  });
   q("climateHistoryExport").addEventListener("click", () => exportReport(dayReport, "agrinest-nutrilab-climate-day.json"));
   q("climateExport").addEventListener("click", () => exportReport(session.report, "agrinest-nutrilab-climate-report.json"));
   q("climateBundle").addEventListener("click", () => {

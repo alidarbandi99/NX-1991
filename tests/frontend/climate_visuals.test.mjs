@@ -15,3 +15,13 @@ test("large sensor histories preserve every finite reading without argument-list
   points.push({ value: null }, { value: NaN }, { value: Infinity });
   assert.deepEqual(sampleStatistics(points), { count, mean: -0.5, min: -100000, max: 99999 });
 });
+
+test("outside light and root-zone chart data come from the original journal", () => {
+  const entries=[{reading:{timestamp:"2026-12-15T10:00:00+03:30",rootzone_temp_c:22,rootzone_vwc_percent:0,
+    outside_illuminance_lux:54000,outside_rh_percent:80},light_snapshot:{outside:{ppfd_umol_m2_s:1000}}}];
+  assert.deepEqual(climateJournalPoints(entries,"rootzone_temp_c"),[{minute:600,value:22}]);
+  assert.deepEqual(climateJournalPoints(entries,"rootzone_vwc_percent"),[{minute:600,value:0}]);
+  assert.deepEqual(climateJournalPoints(entries,"outside_illuminance_lux"),[{minute:600,value:54000}]);
+  assert.deepEqual(climateJournalPoints(entries,"climateOutsidePpfd"),[{minute:600,value:1000}]);
+  assert.deepEqual(climateJournalPoints(entries,"outside_rh_percent"),[{minute:600,value:80}]);
+});
