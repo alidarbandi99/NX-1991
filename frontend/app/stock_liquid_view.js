@@ -11,7 +11,7 @@ const liquidTemperatureWords = {
   zh: ["溶解度评估方法","25 °C 计算参考温度","实际温度范围","以25 °C为计算参考，并非实测灌溉水温或根区温度。温度变化可能影响溶解度和沉淀。","输入实测温度及预计最低和最高温度，以核查可用参考范围。不能保证混合液无沉淀。","施肥前的灌溉进水","混合后的最终营养液","实测温度（°C）","预计最低温度（°C）","预计最高温度（°C）","可选：仅填写实测温度，未知值留空。"],
 };
 
-export function renderLiquidControls({ variableTemperature, liquidTemperatureFields, farmerInline = false, i18n, t, textElement, settings, changed, renderSettings, chemistryToggle, chemistryEnabled, chemistryToggleLabel, temperatureControls, temperatureEvidenceControls, allocationControl }) {
+export function renderLiquidControls({ variableTemperature, liquidTemperatureFields, farmerInline = false, inletOnly = false, i18n, t, textElement, settings, changed, renderSettings, chemistryToggle, chemistryEnabled, chemistryToggleLabel, temperatureControls, temperatureEvidenceControls, allocationControl }) {
   const locale=i18n.getLocale();
   const w=liquidTemperatureWords[locale]||liquidTemperatureWords.en;
   const policyLabel = textElement("label", w[0]);
@@ -87,19 +87,24 @@ export function renderLiquidControls({ variableTemperature, liquidTemperatureFie
     temperatureControls.append(section);
     temperatureEvidenceControls.append(advanced);
   }
-  if (farmerInline) simplifyFarmerTemperature(temperatureControls, locale, textElement);
+  if (farmerInline) simplifyFarmerTemperature(temperatureControls, locale, textElement, inletOnly);
   else installCompactAcidFields(temperatureControls,{locale});
 }
 
-function simplifyFarmerTemperature(container, locale, textElement) {
+function simplifyFarmerTemperature(container, locale, textElement, inletOnly) {
   const titles={fa:"تنظیمات تکمیلی دما",en:"Additional temperature settings",de:"Weitere Temperatureinstellungen",es:"Ajustes adicionales de temperatura",nl:"Aanvullende temperatuurinstellingen",zh:"其他温度设置"};
   const main=container.querySelector('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]')?.closest("label");
   if (!main) return;
+  main.classList.add("nutrition-temperature-primary");
+  if (inletOnly) {
+    // Only the optional actual inlet measurement belongs to the sample form.
+    container.replaceChildren(main, textElement("p", liquidTemperatureWords[locale]?.[10] || liquidTemperatureWords.en[10], "hint"));
+    return;
+  }
   const children=[...container.children];
   const details=document.createElement("details");
   details.className="nutrition-temperature-more";
   details.append(textElement("summary", titles[locale] || titles.en));
-  main.classList.add("nutrition-temperature-primary");
   container.append(main,details);
   for (const child of children) details.append(child);
 }

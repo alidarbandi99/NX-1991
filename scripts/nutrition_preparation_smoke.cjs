@@ -61,14 +61,22 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
 
 async function exerciseLiquidTemperature(page,{openStep,closeStep}) {
   const panel=await openStep(page,"water");
-  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperature"]').count(),0);
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperature"]').count(),1);
   assert.equal(await panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]').count(),1);
   const more=panel.locator(".nutrition-temperature-more");
   const actual=panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]');
   assert.equal(await actual.isVisible(),true);
-  assert.equal(await more.getAttribute("open"),null);
+  assert.equal(await more.count(),0);
+  assert.equal(await panel.locator("[data-stock-temperature-policy]").count(),0);
   assert.equal(await panel.locator("[data-acid-edit]").count(),0);
+  await actual.fill("");
+  await closeStep(page);
+  await openStep(page,"water");
+  assert.equal(await actual.inputValue(),"");
   await actual.fill("21");
+  await closeStep(page);
+  await openStep(page,"temperature");
+  assert.equal(await actual.inputValue(),"21");
   await more.locator("summary").click();
   const policy=panel.locator("[data-stock-temperature-policy]");
   const original=await policy.inputValue();
@@ -82,6 +90,9 @@ async function exerciseLiquidTemperature(page,{openStep,closeStep}) {
   await closeStep(page);
   await openStep(page,"water");
   assert.equal(await actual.inputValue(),"21");
+  assert.equal(await more.count(),0);
+  await closeStep(page);
+  await openStep(page,"temperature");
   await more.locator("summary").click();
   assert.equal(await panel.locator('[data-liquid-scope="final_temperature"][data-liquid-field="temperature_c"]').inputValue(),"24");
   await closeStep(page);
@@ -98,7 +109,7 @@ async function exerciseLiquidTemperature(page,{openStep,closeStep}) {
   assert.equal(result.delivery_plan.delivery.temperature_is_assumed,true);
   await panel.locator(".nutrition-report-content").waitFor();
   await closeStep(page);
-  await openStep(page,"water");
+  await openStep(page,"temperature");
   await more.locator("summary").click();
   await policy.selectOption("research_range");
   if(await more.getAttribute("open")===null) await more.locator("summary").click();

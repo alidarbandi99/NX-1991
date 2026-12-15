@@ -80,6 +80,7 @@ async function assertNutritionDirect(browser, baseUrl) {
     await closed();
     assert.equal(await page.locator("#profileSelect").inputValue(), "AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml");
     await open("formula");
+    assert.equal(await detail.locator('[data-bank-add="formula"]').count(), 0);
     assert.equal(await detail.locator('[data-formula-id="AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml"]').getAttribute("aria-pressed"), "true");
     await detail.locator("#nutritionReturn").click();
     await closed();

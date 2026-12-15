@@ -20,7 +20,7 @@ const isCompact = key => compactKeys.has(key)||Boolean(targetKey(key));
 const cropKeys = ["cultivation","substrates","crop","stage"];
 const compactKeys = new Set(["waterBank","soilLink","tissueLink",...cropKeys,"formula","fertilizer","acid","prepAcid","method","output","prepPlan"]);
 const bankKeys = new Set(["waterBank","formula","fertilizer","crop","substrates","stage"]);
-const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", newFormula: "common.profileNameSave", newFertilizer: "editor.labelTitle" };
+const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", prepAcid: "stock.waterAcidAdvice", newFertilizer: "editor.labelTitle" };
 const q = id => document.getElementById(id);
 const node = (tag, cls, value) => {
   const result = document.createElement(tag);
@@ -187,6 +187,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
     tile(solution,"acid","purple","home-flask",setup?.irrigation_acid?.target_ph ?? "—");
     tile(solution,"prepAcid","gold","nutrition-prep-acid","—");
+    tile(solution,"temperature","aqua","home-thermal",setup?.carrier_temperature?.temperature_c == null ? "—" : String(setup.carrier_temperature.temperature_c) + " °C");
   }
   function renderPreparationMethod(grid) {
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
@@ -506,17 +507,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
 
   const additionalPanels = {
     waterBank: renderWaterBank,
-    newFormula() {
-      const name = q("profileName");
-      transfer(name.closest(".water-control-group").querySelector("label[for=profileName]"));
-      transfer(name);
-      transfer(q("solverSetupOption"));
-      const save = addPanelButton(i18n.t("common.save"), async () => {
-        save.disabled = true;
-        try { if (await profiles.save()) closePanel(); }
-        finally { save.disabled = false; }
-      }, true);
-    },
     newFertilizer() {
       const form = q("fertLabelPanel");
       for (const element of [...form.children]) {
@@ -674,15 +664,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
 
   function renderFormulaBank(revision) {
     const list = node("div", "nutrition-formula-list");
-    // Keep formula creation accessible without adding prose to the bank list.
-    const add = node("button", "btn btn--outline", "+");
-    add.type = "button";
-    add.dataset.bankAdd = "formula";
-    add.setAttribute("aria-label", t("newFormula"));
-    add.title = t("newFormula");
-    add.addEventListener("click", () => open("newFormula"));
-    q("nutritionReturn").before(add);
-    cleanup.push(() => add.remove());
     const render = () => {
       list.replaceChildren();
       for (const profile of profiles.formulaBank) {
@@ -877,7 +858,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function renderDetail(key) {
     // Restore older navigation using current owners; no retired form is mounted.
     if (key === "volume") key = "method";
-    if (key === "temperature") key = "water";
+    if (key === "newFormula") key = "formula";
     if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
     if (!key || key === "overview") { refresh(); focusCard(); return; }
     const element=targetKey(key);
@@ -893,7 +874,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     } else if (key === "water") {
       renderWaterHeader();
       // Reuse the existing shared inlet temperature controller in the water form.
-      cleanup.push(stocks.mountFarmerLiquidView("temperature"));
+      cleanup.push(stocks.mountFarmerLiquidView("water"));
       for (const element of stocks.manualSetupNodes("temperature")) transfer(element);
       transfer(q("waterValuesTable"));
       body.append(node("p", "nutrition-water-autosave", wf(3)));
@@ -920,7 +901,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   }
   function renderSecondaryDetail(key, revision) {
     if (key === "method") renderMethodDetail({ q, node, units, i18n, body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
-    else if (["acid","prepAcid"].includes(key)) {
+    else if (["acid","prepAcid","temperature"].includes(key)) {
       renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     } else if (key === "guide") {
       renderNutritionGuide(body, i18n.getLocale(), t);
@@ -1011,7 +992,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     q("nutritionDetailTitle").textContent = targetKey(key)?(targetKey(key)==="N_total"?"N":targetKey(key))+" (mg/L)":t(key);
     // Rebuild computed report views from the current result so all text and
     // export callbacks use the new locale. Keep numeric draft editors intact.
-    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "output", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan"].includes(key)) {
+    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "temperature", "output", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan"].includes(key)) {
       restore();
       renderDetail(key);
     }

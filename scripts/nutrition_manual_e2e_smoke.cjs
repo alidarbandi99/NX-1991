@@ -89,13 +89,14 @@ const { chromium } = require("playwright");
     for(const key of ["fertilizer","economics","overrides","acid","prepAcid"]){
       await open(key);await capture("08-"+key);await close();
     }
-    // The standalone temperature card was consolidated into Water Analysis.
-    assert.equal(await overview.locator('[data-nutrition-action="temperature"]').count(),0);
+    // Measured inlet temperature remains in Water Analysis; advanced policy is separate.
+    assert.equal(await overview.locator('[data-nutrition-action="temperature"]').count(),1);
     await open("water");
     const inletTemperature=panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]');
     assert.equal(await inletTemperature.count(),1);
     assert.equal(await inletTemperature.isVisible(),true);
     assert.equal(await inletTemperature.isEnabled(),true);
+    assert.equal(await panel.locator("[data-stock-temperature-policy], .nutrition-temperature-more").count(),0);
     const previousTemperature=await inletTemperature.inputValue();
     await inletTemperature.fill("21");
     await close();
