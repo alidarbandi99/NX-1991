@@ -19,33 +19,27 @@ from .material_quality import (
 from .solution_chemistry import source_water_chemistry
 from .solution_equilibrium import DeliveryError
 from .solver_history import snapshot_fingerprint
-from .stock_acid import (
-    AcidProduct as AcidProduct,
-    IrrigationAcidAdvice as IrrigationAcidAdvice,
-    SupplementalAcidProduct as SupplementalAcidProduct,
-    UreaSulfuricEndpoint as UreaSulfuricEndpoint,
-    WaterAcidAdvice as WaterAcidAdvice,
-)
-from .stock_chemistry import (
-    assess_recipe_inventory,
-    assess_stock_points,
-    derive_complete_mix_evidence,
-)
+from .stock_acid import AcidProduct as AcidProduct
+from .stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
+from .stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
+from .stock_acid import UreaSulfuricEndpoint as UreaSulfuricEndpoint
+from .stock_acid import WaterAcidAdvice as WaterAcidAdvice
+from .stock_chemistry import InventoryChemistryEvidence as InventoryChemistryEvidence
+from .stock_chemistry import StockChemistryPoint as StockChemistryPoint
+from .stock_chemistry import assess_recipe_inventory, assess_stock_points, derive_complete_mix_evidence
 from .stock_delivery_balance import _stock_delivery_mass_balance
-from .stock_models import (
-    Assignment as Assignment,
-    InjectionSettings as InjectionSettings,
-    MaterialName as MaterialName,
-    PreparationECMeasurements as PreparationECMeasurements,
-    PreparedStock as PreparedStock,
-    PumpOperatingPoint as PumpOperatingPoint,
-    StockSettings as StockSettings,
-    StockTank as StockTank,
-    StockWater as StockWater,
-    TankId as TankId,
-    TemperatureRange as TemperatureRange,
-    migrate_stock_settings as migrate_stock_settings,
-)
+from .stock_models import Assignment as Assignment
+from .stock_models import InjectionSettings as InjectionSettings
+from .stock_models import MaterialName as MaterialName
+from .stock_models import PreparationECMeasurements as PreparationECMeasurements
+from .stock_models import PreparedStock as PreparedStock
+from .stock_models import PumpOperatingPoint as PumpOperatingPoint
+from .stock_models import StockSettings as StockSettings
+from .stock_models import StockTank as StockTank
+from .stock_models import StockWater as StockWater
+from .stock_models import TankId as TankId
+from .stock_models import TemperatureRange as TemperatureRange
+from .stock_models import migrate_stock_settings as migrate_stock_settings
 from .stock_solubility import screen_stock_solubility, screen_stock_temperature_range
 from .validation import non_negative_float, positive_float
 from .water_evidence import WaterValue, parse_water_value, validate_water_values

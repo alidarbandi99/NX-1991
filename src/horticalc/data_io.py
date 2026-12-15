@@ -912,7 +912,7 @@ def save_water_profile(
 def load_recipe(path: Path, *, catalogue_loader=None) -> dict:
     recipe = _load_yaml(path)
     if recipe.get("stock_solution") is not None:
-        from .stock_solutions import migrate_stock_settings
+        from .stock_models import migrate_stock_settings
 
         attachment = recipe["stock_solution"]
         recipe["stock_solution"] = migrate_stock_settings(attachment).model_dump()

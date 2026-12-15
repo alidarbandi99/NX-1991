@@ -12,12 +12,11 @@ from .solver import (
     solve_recipe_data,
     unallocated_nitrogen_forms,
 )
+from .stock_acid import AcidProduct
+from .stock_models import StockSettings, StockWater
 from .stock_solutions import (
     CHELATES,
     METAL_SALTS,
-    AcidProduct,
-    StockSettings,
-    StockWater,
     dilute_stock_water,
     metal_form,
     plan_stock_solutions,

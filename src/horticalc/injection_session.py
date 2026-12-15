@@ -20,9 +20,8 @@ from .injection_control import ModeSettings, ProcessReading, process_guard, proc
 from .injection_equipment import Channel, EquipmentProfile, MeterChannel, ProcessName, plc_sequence_advances
 from .paths import user_dir
 from .solver_history import snapshot_fingerprint
+from .stock_models import InjectionSettings, PumpOperatingPoint
 from .stock_solutions import (
-    InjectionSettings,
-    PumpOperatingPoint,
     plan_stock_injection,
     preparation_snapshot,
     verify_prepared_acid_receipt,
