@@ -49,8 +49,8 @@ function drawTimeline(canvas, entries, formatNumber) {
   const H = canvas.height;
   const left = 44, right = W - 19, top = 16, bottom = H - 31;
   const series = [
-    { key: "air_vpd_kpa", color: styles.getPropertyValue("--app-teal").trim() || "#327d86" },
-    { key: "leaf_vpd_kpa", color: styles.getPropertyValue("--app-green").trim() || "#287a53" },
+    { key: "air_vpd_kpa", color: styles.getPropertyValue("--ag-cyan").trim() || styles.color },
+    { key: "leaf_vpd_kpa", color: styles.getPropertyValue("--ag-green").trim() || styles.color },
   ];
   const values = entries.flatMap(({ physics }) => series.map(({ key }) => physics[key])).filter(Number.isFinite);
   const low = Math.min(0, ...values), high = Math.max(1, ...values);
@@ -59,7 +59,7 @@ function drawTimeline(canvas, entries, formatNumber) {
   ctx.clearRect(0, 0, W, H);
   ctx.font = "13px system-ui";
   ctx.fillStyle = styles.color;
-  ctx.strokeStyle = styles.getPropertyValue("--app-border").trim() || "#dce6dc";
+  ctx.strokeStyle = styles.getPropertyValue("--ag-border").trim() || styles.color;
   ctx.lineWidth = 1;
   for (const value of [low, (low + high) / 2, high]) {
     const row = y(value);
@@ -258,12 +258,12 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       const colors = window.getComputedStyle(dial);
       const start = -Math.PI / 2;
       ctx.lineWidth = 17;
-      for (const [fraction, variable, fallback] of [
-        [1, "--app-border", "#dce6dc"],
-        [(value - meter.min) / (meter.max - meter.min), "--app-green", "#287a53"],
+      for (const [fraction, variable] of [
+        [1, "--ag-border"],
+        [(value - meter.min) / (meter.max - meter.min), "--ag-green"],
       ]) {
         ctx.beginPath();
-        ctx.strokeStyle = colors.getPropertyValue(variable).trim() || fallback;
+        ctx.strokeStyle = colors.getPropertyValue(variable).trim() || colors.color;
         ctx.arc(120, 120, 110, start, start + fraction * 2 * Math.PI);
         ctx.stroke();
       }

@@ -99,6 +99,9 @@ def test_runtime_chart_and_settings_colors_are_tokenized() -> None:
         "home_v3.js",
         "report_visuals.js",
         "water_lab_charts.js",
+        "climate_workspace.js",
+        "climate_overview.js",
+        "climate_visuals.js",
         "settings_overview.js",
         "platform_layout.js",
     ):
@@ -108,3 +111,18 @@ def test_runtime_chart_and_settings_colors_are_tokenized() -> None:
     for accent in ("green", "cyan", "amber", "violet", "blue"):
         assert f'[data-accent="{accent}"]' in settings
         assert f"--accent: var(--ag-{accent});" in settings
+
+
+
+def test_climate_has_one_runtime_stylesheet_and_shared_palette() -> None:
+    markup = frontend_path("index.html").read_text(encoding="utf-8")
+    css = frontend_path("styles/climate-v4.css").read_text(encoding="utf-8")
+    adaptive = frontend_path("styles/adaptive.css").read_text(encoding="utf-8")
+    assert markup.count('href="styles/climate-v4.css') == 1
+    assert 'href="styles/climate-atlas-skin.css' not in markup
+    assert not (frontend_path("styles") / "climate-atlas-skin.css").exists()
+    assert ".climate-workspace {" not in adaptive
+    for token in ("background", "surface", "border", "climate", "focus", "touch-min", "card-radius"):
+        assert f"var(--ag-{token})" in css
+    overview = markup.split('<section id="climateV4"', 1)[1].split('<section id="climateDetailPanel"', 1)[0]
+    assert not re.search(r"#[0-9a-fA-F]{6}\\b", overview)
