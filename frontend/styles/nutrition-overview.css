@@ -2442,7 +2442,6 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 }
 
 @media (width <= 600px) {
-
   #nutritionDetailPanel .nutrition-report-table[data-farmer-nutrient-comparison] {
     display: block;
     min-width: 0;
