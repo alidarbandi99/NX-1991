@@ -210,6 +210,41 @@ const { chromium } = require("playwright");
       console.log("YARA STOCK BENCHMARK",JSON.stringify({n,request,targets:actual.targets_mg_per_l,achieved:actual.achieved_elements_mg_per_l,fertilizers:actual.fertilizers,checks:actual.delivery_checks,plan:actual.delivery_plan}));
       if(folder)fs.writeFileSync(path.join(folder,"yara-stock-"+n+".json"),JSON.stringify({request,result:actual},null,2));
     }
+    // Independent benchmark: no measured farm water, 1000 L stocks and 100x.
+    // The published page has no source water assay. Explicit zero water is a controlled reference.
+    const referenceGrams={
+      "Yara Tera CALCINIT":43000,
+      "Yara Tera KRISTA K PLUS":41000,
+      "K+S EPSO Top Bittersalz 16-39":25000,
+      "Yara Tera KRISTA MAP":6000,
+      "Biolchim Eisenchelat Fe EDDHA 6%":465,
+      "Biolchim Manganchelat Mn EDTA 13%":85,
+      "Biolchim Zinkchelat Zn EDTA 15%":44,
+      "Biolchim Kupferchelat Cu EDTA 15%":13,
+      "Na2B4O7·10H2O (theoretical)":96
+    };
+    const referenceWater={mg_per_l:Object.fromEntries([...new Set([...Object.keys(measured),"NH4","Mo","SiO2"])].map(k=>[k,0])),osmosis_percent:0};
+    const referenceSettings={mode:"ab",tanks:{A:{liters:1000,factor:100},B:{liters:1000,factor:100}},assignments:{},source_water:referenceWater};
+    const base={liters:100000,targets:payload.targets,water_profile:referenceWater,stock_settings:referenceSettings,solver_config:payload.solver_config,balance_farmer_draft:true,auto_stock_acid:false,fixed_grams:{}};
+    async function realPost(endpoint,request){
+      const response=await page.request.post(new URL(endpoint,solved.url()).href,{data:request,timeout:180000});
+      assert.equal(response.status(),200,await response.text());
+      return response.json();
+    }
+    const automatic=await realPost("/solve/recommend",{...base,fertilizers_allowed:[]});
+    assert.ok(automatic.recommended_names.length>0);
+    for(const [label,names] of [["automatic",automatic.recommended_names],["same_grades",Object.keys(referenceGrams)]]){
+      const request={...base,fertilizers_allowed:names};
+      const actual=await realPost("/solve",request);
+      assert.ok(actual.fertilizers.length>0);
+      assert.ok(actual.fertilizers.every(row=>names.includes(row.name)&&Number.isFinite(row.grams)&&row.grams>=0));
+      const plan=actual.delivery_plan;
+      const comparison={label,referenceGrams,request,achieved:actual.achieved_elements_mg_per_l,final:plan?.final_solution?.elements_mg_per_l,fertilizers:actual.fertilizers,tanks:plan?.tanks?.map(t=>({id:t.id,ingredients:t.ingredients.map(i=>({name:i.name,stock_amount:i.stock_amount,unit:i.unit}))})),checks:actual.delivery_checks,reconciliation:actual.nutrient_diagnostics.delivery_water_reconciliation};
+      console.log("YARA ZERO WATER STOCK COMPARISON",JSON.stringify(comparison));
+      if(folder)fs.writeFileSync(path.join(folder,"yara-zero-water-"+label+".json"),JSON.stringify(comparison,null,2));
+      assert.ok(plan?.complete,"A/B assignment must be complete");
+      assertUnifiedInventory(actual);
+    }
     assert.deepEqual(errors,[]);
     console.log("MANUAL NUTRITION E2E PASS");
   } finally {await browser.close();}
