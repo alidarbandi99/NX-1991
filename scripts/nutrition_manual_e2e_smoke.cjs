@@ -89,8 +89,8 @@ const { chromium } = require("playwright");
     for(const key of ["fertilizer","economics","overrides","prepAcid"]){
       await open(key);await capture("08-"+key);await close();
     }
-    // Measured inlet temperature remains in Water Analysis; advanced policy is separate.
-    assert.equal(await overview.locator('[data-nutrition-action="temperature"]').count(),1);
+    // Measured inlet temperature remains in Water Analysis; advanced policy belongs to industry.
+    assert.equal(await overview.locator('[data-nutrition-action="temperature"]').count(),0);
     await open("water");
     const inletTemperature=panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]');
     assert.equal(await inletTemperature.count(),1);
