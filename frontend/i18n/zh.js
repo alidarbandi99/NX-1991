@@ -21,6 +21,8 @@ export default {
   "catalogue.recoverSnapshot": "将原始数据保存在恢复备份中并开始新配方？取消可保留当前数据，并在重新加载时重试。",
   "stock.risk.calcium_phosphorus": "钙和磷来自不同产品。浓缩液中可能产生沉淀，请核查配方及pH。",
   "stock.risk.calcium_sulfate": "钙和硫酸盐来自不同产品。请核查浓缩液中的沉淀风险。",
+  "stock.risk.metal_phosphate": "金属盐与磷酸盐可能产生沉淀。请检查母液的酸碱度和化学形态。",
+  "stock.finding.chelate_low_ph": "母液酸度过高可能降低螯合物的稳定性。",
   "stock.risk.magnesium_phosphorus": "镁和磷来自不同产品。沉淀取决于pH及浓度。",
   "stock.risk.carbonate": "碳酸盐或碳酸氢盐与钙或镁来自不同产品。请核查沉淀风险及pH。",
   "stock.risk.silicon": "含硅产品与另一产品共用母液。请按产品说明核查允许的添加物和混合顺序，并考虑单独配制。",

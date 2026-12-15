@@ -95,6 +95,8 @@ def migrate_recipe_references(payload, mapping, before, after, *, allow_aliases=
             row["name"] = name
     stock = result.get("stock_solution")
     if stock is not None:
+        if "fractions" in stock:
+            stock["fractions"] = _rekey(stock["fractions"], mapping)
         if "assignments" in stock:
             stock["assignments"] = _rekey(stock["assignments"], mapping)
         for tank in stock.get("tanks", {}).values():

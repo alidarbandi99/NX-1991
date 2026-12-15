@@ -42,19 +42,26 @@ def _solve_lp(
     upper_targets: list[float],
     bounds: list[tuple[float, float | None]],
 ) -> np.ndarray:
-    result = linprog(
-        objective,
-        A_ub=np.asarray(upper_rows, dtype=float) if upper_rows else None,
-        b_ub=np.asarray(upper_targets, dtype=float) if upper_targets else None,
-        A_eq=equality_matrix,
-        b_eq=equality_targets,
-        bounds=bounds,
-        method="highs",
-        options={
-            "dual_feasibility_tolerance": 1e-9,
-            "primal_feasibility_tolerance": 1e-9,
-        },
-    )
+    # A numerical "unknown" is not an infeasibility certificate. Re-run the
+    # same LP without presolve, then with the HiGHS interior point method.
+    # Preserve both tolerances, all bounds and every previous priority tier.
+    for method, presolve in (("highs", True), ("highs", False), ("highs-ipm", True)):
+        result = linprog(
+            objective,
+            A_ub=np.asarray(upper_rows, dtype=float) if upper_rows else None,
+            b_ub=np.asarray(upper_targets, dtype=float) if upper_targets else None,
+            A_eq=equality_matrix,
+            b_eq=equality_targets,
+            bounds=bounds,
+            method=method,
+            options={
+                "presolve": presolve,
+                "dual_feasibility_tolerance": 1e-9,
+                "primal_feasibility_tolerance": 1e-9,
+            },
+        )
+        if result.status != 4:
+            break
     if result.status == 2:
         raise InfeasiblePriorityProblem(str(result.message))
     if not result.success or result.x is None:

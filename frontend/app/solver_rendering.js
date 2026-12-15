@@ -317,7 +317,7 @@ export function renderRecommendationStatus(recommendationStatus, proposal, t, fo
     summary.push(t("stock.chemistryLocal"));
   }
   if (plan?.ingredients?.length) {
-    summary.push(plan.ingredients.filter((item) => item.solubility).map((item) =>
+    summary.push(plan.ingredients.flatMap(item => item.parts || [item]).filter((item) => item.solubility).map((item) =>
       `${item.name}: ${t("stock.solubility." + item.solubility.status)}`).join("; "));
   }
   if (plan?.final_solution) {

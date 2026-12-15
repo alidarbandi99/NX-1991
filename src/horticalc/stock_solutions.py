@@ -739,6 +739,12 @@ class StockSettings(BaseModel):
     final_flow_l_per_h: FiniteFloat | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
     tanks: dict[TankId, StockTank] = Field(default_factory=lambda: {"A": StockTank(), "B": StockTank()}, max_length=12)
     assignments: dict[MaterialName, Assignment] = Field(default_factory=dict, max_length=1000)
+    # Old standalone clients only accept a single tank id per ingredient.
+    fractional_allocation: bool = Field(default=False, exclude_if=lambda value: not value)
+    # Delivered mass fractions, never fractions of the tank fill volume.
+    fractions: dict[MaterialName, dict[TankId, Annotated[FiniteFloat, Field(gt=0, lt=1)]]] = Field(
+        default_factory=dict, max_length=1000, exclude_if=lambda value: not value
+    )
     chemistry_points: dict[str, StockChemistryPoint] | None = Field(
         default=None, max_length=16, exclude_if=lambda value: value is None
     )
@@ -774,6 +780,15 @@ class StockSettings(BaseModel):
 
     @model_validator(mode="after")
     def validate_mode(self):
+        for name, shares in self.fractions.items():
+            if self.mode == "direct" or self.assignments.get(name) is not None:
+                raise ValueError("Conflicting fractional stock assignment")
+            if len(shares) < 2 or not math.isclose(math.fsum(shares.values()), 1, abs_tol=1e-12, rel_tol=0):
+                raise ValueError("Stock fractions must sum to one")
+            for key in shares:
+                tank = self.tanks.get(key)
+                if tank is None or tank.prepared is not None or tank.role != "fertilizer":
+                    raise ValueError("Fractions require available fertilizer tanks")
         count = len(self.tanks)
         if self.mode == "ab" and set(self.tanks) != {"A", "B"}:
             raise ValueError("A/B mode requires tanks A and B")
@@ -819,9 +834,104 @@ def migrate_stock_settings(value: dict) -> StockSettings:
     return StockSettings.model_validate(migrated)
 
 
+def _family(material):
+    return (material_family(material) or {}).get("id") or ""
+
+
+def metal_form(material):
+    """Use the catalogue identity, never infer complexation from a metal percentage."""
+    if not any(material.comp.get(k, 0) > 0 for k in ("Fe", "Mn", "Zn", "Cu")):
+        return None
+    form = _family(material).rsplit("_", 1)[-1]
+    if form in {"edta", "dtpa", "eddha", "hbed", "nitrate", "sulfate", "chloride"}:
+        return form
+    return "unknown"
+
+
+CHELATES = {"edta", "dtpa", "eddha", "hbed"}
+METAL_SALTS = {"sulfate", "nitrate", "chloride"}
+
+
+def _stock_parts(settings, assignments, doses, tanks, fertilizers, liters, suggest, adjusters):
+    """Water-fill compatible nitrate stocks by delivered concentration (Yara 2026 p.32).
+
+    Only reuse occupied tanks, so this cannot silently change the water withdrawal.
+    Independently check every resulting concentration with the normal stock screen.
+    """
+    shares = dict(settings.fractions)
+    if shares.keys() - doses.keys():
+        raise ValueError("Fractional material missing from recipe")
+    for name in shares:
+        if fertilizers[name].liquid or name in adjusters:
+            raise ValueError("Only solid fertilizers may be split")
+    if suggest and settings.fractional_allocation and settings.mode in ("ab", "multi"):
+        eligible = {"potassium_nitrate", "ammonium_nitrate"}
+        for name in sorted(doses):
+            original = assignments[name]
+            if (
+                original not in tanks
+                or settings.assignments.get(name) is not None
+                or name in shares
+                or name in adjusters
+                or fertilizers[name].liquid
+                or _family(fertilizers[name]) not in eligible
+            ):
+                continue
+            loads = {}
+            for key, tank in tanks.items():
+                if (
+                    tank.get("role", "fertilizer") != "fertilizer"
+                    or tank.get("prepared")
+                    or tank["factor"] * tank["liters"] < liters
+                ):
+                    continue
+                occupants = [n for n in doses if n != name and (assignments[n] == key or key in shares.get(n, {}))]
+                if not occupants or any(_pair_risks(fertilizers[name], fertilizers[n]) for n in occupants):
+                    continue
+                loads[key] = math.fsum(
+                    doses[n] * shares.get(n, {}).get(key, 1) for n in occupants if not fertilizers[n].liquid
+                )
+            if original not in loads or len(loads) < 2:
+                continue
+            active = sorted(loads)
+            while active:
+                level = (doses[name] + math.fsum(loads[k] for k in active)) / math.fsum(
+                    1 / tanks[k]["factor"] for k in active
+                )
+                valid = [k for k in active if level / tanks[k]["factor"] > loads[k]]
+                if valid == active:
+                    break
+                active = valid
+            if len(active) > 1:
+                parts = {k: (level / tanks[k]["factor"] - loads[k]) / doses[name] for k in active}
+                if (
+                    min(parts.values()) > 0
+                    and max(parts.values()) < 1
+                    and math.isclose(math.fsum(parts.values()), 1, rel_tol=0, abs_tol=1e-12)
+                ):
+                    shares[name] = parts
+                    assignments[name] = None
+    return shares
+
+
+def _portions(doses, assignments, shares):
+    for name, dose in doses.items():
+        if name not in shares:
+            yield name, dose, assignments[name]
+            continue
+        keys = sorted(shares[name], key=lambda k: (shares[name][k], k))
+        amounts = [dose * shares[name][key] for key in keys[:-1]]
+        amounts.append(dose - math.fsum(amounts))
+        for key, amount in zip(keys, amounts, strict=True):
+            yield name, positive_float(amount, "split dose"), key
+
+
 def _pair_risks(left: Fertilizer, right: Fertilizer) -> list[str]:
     risks = set()
-    for first, second in ((left.comp, right.comp), (right.comp, left.comp)):
+    for source, partner in ((left, right), (right, left)):
+        first, second = source.comp, partner.comp
+        if second.get("P2O5", 0) > 0 and metal_form(source) in METAL_SALTS:
+            risks.add("metal_phosphate")
         if first.get("CaO", 0) > 0:
             if second.get("P2O5", 0) > 0:
                 risks.add("calcium_phosphorus")
@@ -845,11 +955,13 @@ def _suggest_assignments(
     tanks: dict,
     doses: dict[str, float],
     batch_liters: float,
+    pinned=None,
 ) -> None:
+    pinned = pinned or {}
     neighbors: dict[str, set[str]] = {name: set() for name in assignments}
     conditional: dict[str, set[str]] = {name: set() for name in assignments}
     for (left, right), risks in pairs.items():
-        if any(risk != "magnesium_phosphorus" for risk in risks):
+        if any(risk not in {"magnesium_phosphorus", "metal_phosphate"} for risk in risks):
             neighbors[left].add(right)
             neighbors[right].add(left)
         else:
@@ -858,9 +970,10 @@ def _suggest_assignments(
     order = sorted(assignments, key=lambda name: (-len(neighbors[name]), -fertilizers[name].comp.get("CaO", 0), name))
     loads = {tank: sum(doses[name] for name, assignment in assignments.items() if assignment == tank) for tank in tanks}
     for name in order:
-        if assignments[name] is not None or fertilizers[name].liquid or not fertilizers[name].comp:
+        if name in pinned or assignments[name] is not None or fertilizers[name].liquid or not fertilizers[name].comp:
             continue
         occupied = {assignments[other] for other in neighbors[name]}
+        occupied.update(key for other in neighbors[name] for key in pinned.get(other, {}))
         available = [
             tank
             for tank in tanks
@@ -868,11 +981,24 @@ def _suggest_assignments(
             and tanks[tank].get("role", "fertilizer") == "fertilizer"
             and tanks[tank].get("prepared") is None
         ]
+        # Yara pp.32,36: avoid a strongly acidic or phosphate-rich location for chelates.
+        chelated = metal_form(fertilizers[name]) in CHELATES
+
+        def placement(key, chelated=chelated):
+            if not chelated:
+                return (False, False)
+            ph = (tanks[key].get("chemistry_evidence") or {}).get("measured_ph")
+            return (
+                ph is not None and ph <= 3.5,
+                any(a == key and fertilizers[n].comp.get("P2O5", 0) > 0 for n, a in assignments.items()),
+            )
+
         assignments[name] = min(
             available,
             key=lambda tank: (
                 tanks[tank]["liters"] * tanks[tank]["factor"] < batch_liters,
-                sum(assignments[other] == tank for other in conditional[name]),
+                placement(tank),
+                sum(assignments[other] == tank or tank in pinned.get(other, {}) for other in conditional[name]),
                 loads[tank] == 0,
                 (loads[tank] + doses[name]) * tanks[tank]["factor"],
                 tank,
@@ -1308,15 +1434,25 @@ def plan_stock_solutions(
         if (risks := _pair_risks(fertilizers[left], fertilizers[right]))
     }
     if suggest_assignments:
-        _suggest_assignments(assignments, pairs, fertilizers, tanks, doses, liters)
+        _suggest_assignments(assignments, pairs, fertilizers, tanks, doses, liters, settings.fractions)
     _apply_prepared_stock(tanks, assignments, doses, liters)
-    for name, dose in doses.items():
+    shares = _stock_parts(
+        settings,
+        assignments,
+        doses,
+        tanks,
+        fertilizers,
+        liters,
+        suggest_assignments,
+        set(recipe.get("ph_adjuster_names") or []),
+    )
+    split_items = {}
+    for name, dose, assignment in _portions(doses, assignments, shares):
         material = fertilizers[name]
         fingerprint = material_fingerprint(material)
         fingerprints[name] = settings.material_fingerprints.get(name, fingerprint)
         if fingerprints[name] != fingerprint:
             finding("material_changed", [name])["fingerprint"] = fingerprint
-        assignment = assignments[name]
         if assignment is not None and assignment != "separate" and assignment not in tanks:
             raise ValueError(f"Assignment refers to an unavailable stock: {assignment}")
         item = {
@@ -1402,7 +1538,21 @@ def plan_stock_solutions(
             tank["ingredients"].append(item)
         elif assignment is None:
             finding("unassigned", [name])
-        ingredients.append(item)
+        if name in shares:
+            if name not in split_items:
+                split_items[name] = {
+                    **item,
+                    "assignment": "split",
+                    "recipe_amount": doses[name],
+                    "stock_amount": None,
+                    "stock_amount_per_l": None,
+                    "parts": [],
+                }
+                split_items[name].pop("solubility", None)
+                ingredients.append(split_items[name])
+            split_items[name]["parts"].append(item)
+        else:
+            ingredients.append(item)
 
     active_tanks = [tanks[key] for key in sorted(tanks) if tanks[key]["ingredients"]]
     for tank in active_tanks:
@@ -1410,9 +1560,22 @@ def plan_stock_solutions(
             tank["preparation_water_density_kg_per_l"] = (
                 tank["preparation_water_mass_kg"] / tank["preparation_water_liters"]
             )
+        names = {i["name"] for i in tank["ingredients"]}
+        ph = (tank.get("chemistry_evidence") or {}).get("measured_ph")
+        for name in sorted(names):
+            if metal_form(fertilizers[name]) in CHELATES and ph is not None and ph <= 3.5:
+                finding("chelate_low_ph", [name], tank["id"])["blocks_export"] = True
         for (left, right), risks in pairs.items():
-            if assignments[left] == assignments[right] == tank["id"]:
-                finding("pair_risk", [left, right], tank["id"], risks)
+            if left in names and right in names:
+                issue = finding("pair_risk", [left, right], tank["id"], risks)
+                if risks == ["magnesium_phosphorus"] and any(
+                    _family(fertilizers[n]) == "magnesium_sulfate" for n in (left, right)
+                ):
+                    issue["measured_stock_ph"] = ph
+                    issue["ph_condition"] = "unknown" if ph is None else ("met" if ph <= 5 else "exceeded")
+                    issue["evidence"] = "Haifa two-tank MgSO4 + P; pH condition only"
+                    if ph is not None and ph > 5:
+                        issue["blocks_export"] = True
         tank["total_solid_grams"] = math.fsum(
             item["stock_amount"] for item in tank["ingredients"] if item["unit"] == "g"
         )
@@ -1450,6 +1613,8 @@ def plan_stock_solutions(
         if tank["dose_ml"] > available * 1000:
             finding("insufficient_stock", [], tank=tank["id"])
 
+    for item in split_items.values():
+        item["reconstructed_batch_amount"] = math.fsum(part["reconstructed_batch_amount"] for part in item["parts"])
     overlapping_direct_treatment = (
         direct and settings.irrigation_acid is not None and "direct" in settings.water_acid_advice
     )
@@ -1527,6 +1692,7 @@ def plan_stock_solutions(
         update={
             "source_water": source_water,
             "assignments": assignments,
+            "fractions": shares,
             "material_fingerprints": fingerprints,
         }
     ).model_dump()
@@ -1637,11 +1803,16 @@ def plan_stock_solutions(
         result["precipitation_chemistry"] = chemistry_report
     else:
         result["precipitation_chemistry"] = {"status": "disabled", "kinetics": "not_computed", "points": {}}
-    if preview_separation:
+    if shares and (preview_separation or preview_dilution):
+        # Old previews assume a single stock per product. Never flatten a split.
+        for enabled, key in ((preview_separation, "separation_preview"), (preview_dilution, "dilution_preview")):
+            if enabled:
+                result[key] = {"status": "not_applicable", "reason": "fractional_assignment"}
+    if preview_separation and not shares:
         result["separation_preview"] = _preview_separation(
             result, recipe, source_water, settings, fertilizers, molar_masses, assess_chemistry
         )
-    if preview_dilution:
+    if preview_dilution and not shares:
         result["dilution_preview"] = _preview_dilution(
             result, recipe, source_water, settings, fertilizers, molar_masses, assess_chemistry
         )

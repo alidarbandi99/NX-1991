@@ -160,6 +160,8 @@ def restrict_lab_proposal(proposal: dict, review: dict) -> None:
     checks.extend(item["delivery_checks"] for item in proposal.get("alternatives", {}).values())
     for check in checks:
         check["can_apply"] = False
+        if "acceptance" in check:
+            check["acceptance"]["scientific_conditional"] = False
         check["can_export_manual"] = False
         check["blocking_reasons"] = sorted({*check["blocking_reasons"], "scientific_lab_draft"})
     proposal["delivery_plan"] = None

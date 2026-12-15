@@ -11,7 +11,15 @@ from .solver import (
     solve_recipe_data,
     unallocated_nitrogen_forms,
 )
-from .stock_solutions import StockSettings, StockWater, dilute_stock_water, plan_stock_solutions
+from .stock_solutions import (
+    CHELATES,
+    METAL_SALTS,
+    StockSettings,
+    StockWater,
+    dilute_stock_water,
+    metal_form,
+    plan_stock_solutions,
+)
 from .validation import non_negative_float
 
 
@@ -72,7 +80,10 @@ def _delivery_checks(result, plan, error):
             blockers.append("delivery_incomplete")
         for finding in plan["findings"]:
             code = finding["code"]
-            if code in {
+            if code == "pair_risk" and finding.get("ph_condition") == "met":
+                review.append("magnesium_phosphorus_conditional")
+            elif code in {
+                "chelate_low_ph",
                 "material_changed",
                 "insufficient_stock",
                 "injection_flow_mismatch",
@@ -83,8 +94,12 @@ def _delivery_checks(result, plan, error):
                 blockers.append(code)
             else:
                 review.append(code)
-        for item in plan["ingredients"]:
-            if item.get("solubility", {}).get("status") == "not_checked":
+        for item in (i for tank in plan.get("tanks", []) for i in tank["ingredients"]):
+            screen = item.get("solubility", {})
+            if (
+                not screen.get("qualification", {}).get("qualified_reference_screen")
+                or screen.get("temperature_range", {}).get("status") == "not_checked"
+            ):
                 review.append("solubility_not_checked")
         chemistry = plan["precipitation_chemistry"]["recipe_linked"]
         reports = [chemistry["carrier"], *chemistry["tanks"].values(), chemistry["fully_mixed_final"]]
@@ -202,6 +217,8 @@ def _farmer_rank(result, delivery, cost=None, *, plan=None):
 
 
 def _delivery_inputs(recipe, result, settings):
+    if settings.mode in ("ab", "multi"):
+        settings = settings.model_copy(update={"fractional_allocation": True})
     if settings.irrigation_acid:
         settings = settings.model_copy(update={"acid_targets_mg_l": recipe.get("targets", {})})
     delivery_recipe = {
@@ -308,6 +325,42 @@ def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
         checks["can_apply"] = False
         if "can_export_manual" in checks:
             checks["can_export_manual"] = False
+    delivery = (plan or {}).get("delivery", {})
+    numeric = (
+        delivery.get("mass_balance", {}).get("status") == "balanced"
+        and not set(checks["blocking_reasons"]).intersection(
+            {
+                "manual_acid_reconciliation",
+                "nutrient_targets_unverified",
+                "delivered_target_outside_bounds",
+                "delivered_targets_unverified",
+            }
+        )
+        and (not reconciliation or reconciliation["status"] == "converged")
+    )
+    # can_apply transfers a draft to the editor. It never signs off a physical delivery.
+    screened = bool(plan and plan["complete"] and "solubility_not_checked" not in checks["review_reasons"])
+    checks["metal_forms"] = {
+        i["name"]: metal_form(ferts[i["name"]])
+        for i in (plan or {}).get("ingredients", [])
+        if metal_form(ferts[i["name"]])
+    }
+    if "unknown" in checks["metal_forms"].values():
+        checks["review_reasons"] = sorted({*checks["review_reasons"], "metal_form_unknown"})
+    checks["can_apply_scope"] = "recipe_editor_only"
+    checks["acceptance"] = {
+        "numerical": numeric,
+        "screening_complete": screened and "chemistry_incomplete" not in checks["review_reasons"],
+        "scientific_conditional": bool(
+            numeric
+            and screened
+            and checks["can_apply"]
+            and not checks["review_reasons"]
+            and delivery.get("mixed_stock_solubility") == "not_applicable"
+        ),
+        "operational": False,
+    }
+    checks["physical_approval"] = False
     return {
         "delivery_plan": plan,
         "delivery_error": error,
@@ -374,7 +427,7 @@ def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settin
         if prices is not None:
             candidate["fertilizer_prices_per_kg"] = {name: prices[name] for name in names}
         if result is None:
-            if balance_farmer_draft:
+            if balance_farmer_draft or settings.mode in ("ab", "multi"):
                 result = solve_with_delivery_water(
                     candidate,
                     ferts=ferts,
@@ -432,6 +485,90 @@ def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settin
             "result": alternatives["farmer_selected"]["result"],
             "all_bank_result": bank["result"],
         }
+    # Feedback from the real stock plan. Keep the unconstrained bank for comparison.
+    # Bounded by two further solves. No edits to fixed products, inventory or targets.
+    if settings.mode in ("ab", "multi"):
+        plan = bank["delivery_plan"] or {}
+        findings = plan.get("findings", [])
+        used_names = [row["name"] for row in bank["result"]["fertilizers"]]
+        retained = set(fixed) | set(settings.fractions) | {k for k, v in settings.assignments.items() if v}
+        risk_materials = {
+            name
+            for issue in findings
+            if issue["code"] in {"solubility_exceeds_screen", "chelate_low_ph", "unassigned"}
+            for name in issue["materials"]
+        }
+        has_phosphate = any(ferts[n].comp.get("P2O5", 0) > 0 for n in used_names)
+        if has_phosphate and any(metal_form(ferts[n]) in METAL_SALTS for n in used_names):
+            chelated = [n for n in candidates if n in retained or metal_form(ferts[n]) in CHELATES | {None}]
+            if chelated and any(metal_form(ferts[n]) in CHELATES for n in chelated):
+                alternatives["chelated"] = evaluate(chelated)
+        # Re-solve with other magnesium sources when the conditional pair persists.
+        # Keep the original sulfate option when its removal would violate targets.
+        trial_pool = candidates
+        trial_plan = plan
+        if "chelated" in alternatives:
+            trial_pool = chelated
+            trial_plan = alternatives["chelated"]["delivery_plan"] or {}
+        if any(
+            "magnesium_phosphorus" in issue.get("risks", []) and issue.get("ph_condition") != "met"
+            for issue in trial_plan.get("findings", [])
+        ):
+            risk_materials.update(
+                n for n in trial_pool if (material_family(ferts[n]) or {}).get("id") == "magnesium_sulfate"
+            )
+        if risk_materials - retained:
+            reduced = [n for n in trial_pool if n in retained or n not in risk_materials]
+
+            # Never remove the last supplier of a requested element merely to
+            # eliminate a pair warning. The same guard covers fixed stock shortages.
+            def supplies(pool):
+                return {
+                    key
+                    for name in pool
+                    for key, value in _fertilizer_element_contrib_per_g(ferts[name], mm).items()
+                    if value > 0 and recipe["targets"].get(key, 0) > 0
+                }
+
+            if reduced and supplies(trial_pool) <= supplies(reduced):
+                alternatives["stock_review"] = evaluate(reduced)
+        for option in alternatives.values():
+            current = option["delivery_plan"] or {}
+            issues = current.get("findings", [])
+            hard = (
+                not current.get("complete")
+                or not current.get("exportable")
+                or any(set(i.get("risks", [])) & {"calcium_sulfate", "calcium_phosphorus"} for i in issues)
+                or "supersaturation_detected" in option["delivery_checks"]["blocking_reasons"]
+            )
+            risk = sum(
+                i["code"] in {"pair_risk", "solubility_exceeds_screen"} and i.get("ph_condition") != "met"
+                for i in issues
+            )
+            rank = option["rank"]
+            # Keep declared bounds and nitrogen form ahead of soft preferences.
+            cut = 8 if scientific_review else 4
+            unknown = "metal_form_unknown" in option["delivery_checks"]["review_reasons"]
+            # Nutrient feasibility and declared bounds precede conditional stock preferences.
+            prefix = 2 if scientific_review else 1
+            # Among drafts already outside the verified window, preserve minimax
+            # fit before conditional preferences. A missing nutrient must not win.
+            fit = rank[cut : cut + 2]
+            verified = option["delivery_checks"]["acceptance"]["numerical"]
+            loads = [t["total_solid_grams_per_l"] for t in current.get("tanks", [])]
+            peak = max(loads, default=0)
+            option["rank"] = (
+                hard,
+                not verified,
+                *rank[prefix:cut],
+                *((0, 0) if verified else fit),
+                *rank[:prefix],
+                risk,
+                unknown,
+                *fit,
+                peak,
+                *rank[cut + 2 :],
+            )
     winner = min(alternatives, key=lambda key: alternatives[key]["rank"])
     best = alternatives[winner]
     result = best["result"]

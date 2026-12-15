@@ -440,6 +440,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
 
 
   function changeAssignment(name, assignment) {
+    if (settings.fractions) delete settings.fractions[name];
     settings.assignments[name] = assignment || null;
     changed();
     if (Object.values(settings.tanks).some(tank => tank.prepared)) renderSettings();
@@ -506,13 +507,20 @@ export function createStocksController({ api, i18n, units, notifications, getRec
         option.value = value;
         choice.append(option);
       }
-      choice.value = settings.mode === "direct" ? "separate" : settings.assignments[item.name] || "";
+      const split = settings.fractions?.[item.name];
+      if (split) {
+        const option = textElement("option", Object.keys(split).join(" + "));
+        option.value = "split";
+        option.disabled = true;
+        choice.append(option);
+      }
+      choice.value = settings.mode === "direct" ? "separate" : split ? "split" : settings.assignments[item.name] || "";
       choice.addEventListener("change", () => {
         changeAssignment(item.name, choice.value);
       });
       const cell = document.createElement("td");
       cell.append(choice);
-      row.append(textElement("td", item.name), cell, textElement("td", !current || item.stock_amount === null ? "—" : stockAmount(item, item.stock_amount, units)));
+      row.append(textElement("td", item.name), cell, textElement("td", !current ? "—" : item.parts ? item.parts.map(part => part.assignment + " " + stockAmount(part, part.stock_amount, units)).join(" + ") : item.stock_amount === null ? "—" : stockAmount(item, item.stock_amount, units)));
       body.append(row);
     }
   }
@@ -718,7 +726,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     try {
       const targets = getTargets();
       const requestedSettings = settings.irrigation_acid && targets ? { ...settings, acid_targets_mg_l: targets } : settings;
-      const result = await api.planStocks({ recipe, settings: requestedSettings, suggest_assignments: suggestAssignments, assess_chemistry: chemistryEnabled }, t("stock.failed"));
+      const result = await api.planStocks({ recipe, settings: suggestAssignments ? { ...requestedSettings, fractional_allocation: true } : requestedSettings, suggest_assignments: suggestAssignments, assess_chemistry: chemistryEnabled }, t("stock.failed"));
       if (!requests.isCurrent(version)) return;
       plan = result;
       if (!reviewOnly) {
@@ -783,6 +791,9 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     const first = Object.values(settings.tanks)[0] || { liters: 1, factor: 100 };
     settings.tanks = Object.fromEntries(tankIds.slice(0, count).map((id) =>
       [id, settings.tanks[id] || { liters: first.liters, factor: first.factor }]));
+    for (const [name, parts] of Object.entries(settings.fractions || {})) {
+      if (Object.keys(parts).some(id => !settings.tanks[id])) delete settings.fractions[name];
+    }
     for (const [name, assignment] of Object.entries(settings.assignments)) {
       if (assignment && assignment !== "separate" && !settings.tanks[assignment]) settings.assignments[name] = null;
     }
@@ -828,6 +839,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
         : nextMode === null ? 3 : null;
       if (nextCount !== null && !canResizeTanks(nextCount)) return;
       settings.mode = nextMode;
+      if (nextMode === "direct") delete settings.fractions;
       if (freshStockSetup && ["ab", "multi"].includes(settings.mode)) Object.values(settings.tanks).forEach((tank) => { tank.liters = 1000; });
       if (settings.mode === "ab") resizeTanks(2);
       if (!settings.mode && Object.keys(settings.tanks).length > 3) resizeTanks(3);

@@ -1704,6 +1704,8 @@ def _restrict_tissue_wue_proposal(proposal: dict[str, Any], source: TissueReques
     checks.extend(item["delivery_checks"] for item in proposal.get("alternatives", {}).values())
     for check in checks:
         check["can_apply"] = False
+        if "acceptance" in check:
+            check["acceptance"]["scientific_conditional"] = False
         check["can_export_manual"] = False
         check["blocking_reasons"] = sorted({*check["blocking_reasons"], "scientific_wue_draft"})
     proposal["delivery_plan"] = None
@@ -1868,6 +1870,8 @@ def _reconcile_farmer_stock_acid(recipe, settings, result_data, water_profile_da
     checks = result_data["delivery_checks"]
     checks["blocking_reasons"] = sorted(set(checks["blocking_reasons"]) | {"manual_acid_reconciliation"})
     checks["can_apply"] = False
+    if "acceptance" in checks:
+        checks["acceptance"].update(numerical=False, scientific_conditional=False)
     checks["can_export_manual"] = False
     result_data["stock_acid_fixed_doses"] = doses
     return recipe, settings, result_data

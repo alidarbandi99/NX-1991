@@ -177,6 +177,8 @@ export default {
   "catalogue.recoverSnapshot": "Keep the original data in a recovery backup and start with a new recipe? Cancel to retain the current snapshot and retry on reload.",
   "stock.risk.calcium_phosphorus": "Calcium and phosphorus come from different products. Precipitation is possible in a concentrate; check formulation and pH.",
   "stock.risk.calcium_sulfate": "Calcium and sulfate come from different products. Review the risk of precipitation in this concentrate.",
+  "stock.risk.metal_phosphate": "Metal salts with phosphate may precipitate. Check stock pH and chemical form.",
+  "stock.finding.chelate_low_ph": "Very low stock pH may destabilize the chelate.",
   "stock.risk.magnesium_phosphorus": "Magnesium and phosphorus come from different products. Precipitation depends on pH and concentration.",
   "stock.risk.carbonate": "Carbonate/bicarbonate and calcium or magnesium come from different products. Review precipitation and pH.",
   "stock.risk.silicon": "A silicon-containing product shares this stock with another product. Check permitted additions and mixing order against its product instructions; consider separate preparation.",

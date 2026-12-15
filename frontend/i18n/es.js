@@ -21,6 +21,8 @@ export default {
   "catalogue.recoverSnapshot": "¿Guardar los datos originales en una copia de recuperación e iniciar una receta nueva? Cancele para conservar los datos y volver a intentarlo al recargar.",
   "stock.risk.calcium_phosphorus": "El calcio y el fósforo proceden de productos diferentes. Puede haber precipitación en el concentrado; revise formulación y pH.",
   "stock.risk.calcium_sulfate": "El calcio y el sulfato proceden de productos diferentes. Revise el riesgo de precipitación en el concentrado.",
+  "stock.risk.metal_phosphate": "Las sales metálicas con fosfato pueden precipitar. Revise el pH y la forma química.",
+  "stock.finding.chelate_low_ph": "Un pH muy bajo puede desestabilizar el quelato.",
   "stock.risk.magnesium_phosphorus": "El magnesio y el fósforo proceden de productos diferentes. La precipitación depende del pH y la concentración.",
   "stock.risk.carbonate": "El carbonato/bicarbonato y el calcio o magnesio proceden de productos diferentes. Revise precipitación y pH.",
   "stock.risk.silicon": "Un producto con silicio comparte esta solución madre con otro producto. Consulte las adiciones permitidas y el orden de mezcla en sus instrucciones; considere una preparación separada.",

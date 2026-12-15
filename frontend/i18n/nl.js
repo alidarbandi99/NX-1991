@@ -21,6 +21,8 @@ export default {
   "catalogue.recoverSnapshot": "De oorspronkelijke gegevens als herstelkopie bewaren en een nieuw recept beginnen? Annuleer om de gegevens te bewaren en opnieuw te proberen bij herladen.",
   "stock.risk.calcium_phosphorus": "Calcium en fosfor komen uit verschillende producten. Neerslag is mogelijk in een concentraat; controleer samenstelling en pH.",
   "stock.risk.calcium_sulfate": "Calcium en sulfaat komen uit verschillende producten. Controleer het neerslagrisico in dit concentraat.",
+  "stock.risk.metal_phosphate": "Metaalzouten kunnen met fosfaat neerslaan. Controleer de pH en chemische vorm.",
+  "stock.finding.chelate_low_ph": "Een zeer lage pH kan het chelaat destabiliseren.",
   "stock.risk.magnesium_phosphorus": "Magnesium en fosfor komen uit verschillende producten. Neerslag hangt af van pH en concentratie.",
   "stock.risk.carbonate": "Carbonaat/bicarbonaat en calcium of magnesium komen uit verschillende producten. Controleer neerslagrisico en pH.",
   "stock.risk.silicon": "Een siliciumhoudend product deelt deze stock met een ander product. Controleer toegestane toevoegingen en mengvolgorde aan de hand van de productinstructies; overweeg afzonderlijke bereiding.",

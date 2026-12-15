@@ -7,6 +7,7 @@ export function farmerAutomaticStockSettings(settings, adjusters = [], stockOnly
   }
   // Farmer recipes are volume-based. Keep industrial flow on the original draft.
   const result = { ...settings, assignments };
+  delete result.fractions;
   delete result.final_flow_l_per_h;
   if (settings.tanks) result.tanks = Object.fromEntries(Object.entries(settings.tanks).map(([id, tank]) => {
     const copy = { ...tank };

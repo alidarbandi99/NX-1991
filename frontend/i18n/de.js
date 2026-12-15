@@ -21,6 +21,8 @@ export default {
   "catalogue.recoverSnapshot": "Originaldaten als Wiederherstellungssicherung behalten und ein neues Rezept beginnen? Abbrechen, um die Daten zu behalten und beim Neuladen erneut zu versuchen.",
   "stock.risk.calcium_phosphorus": "Calcium und Phosphor stammen aus verschiedenen Produkten. Im Konzentrat sind Ausfällungen möglich; Formulierung und pH prüfen.",
   "stock.risk.calcium_sulfate": "Calcium und Sulfat stammen aus verschiedenen Produkten. Das Ausfällungsrisiko im Konzentrat prüfen.",
+  "stock.risk.metal_phosphate": "Metallsalze können mit Phosphat ausfallen. pH und chemische Form prüfen.",
+  "stock.finding.chelate_low_ph": "Ein sehr niedriger pH-Wert kann das Chelat destabilisieren.",
   "stock.risk.magnesium_phosphorus": "Magnesium und Phosphor stammen aus verschiedenen Produkten. Ausfällungen hängen von pH und Konzentration ab.",
   "stock.risk.carbonate": "Carbonat/Bicarbonat und Calcium oder Magnesium stammen aus verschiedenen Produkten. Ausfällungsrisiko und pH prüfen.",
   "stock.risk.silicon": "Ein siliciumhaltiges Produkt teilt die Stammlösung mit einem weiteren Produkt. Die zulässigen Zusätze und die Mischreihenfolge anhand der Produktanleitung prüfen; einen separaten Ansatz erwägen.",

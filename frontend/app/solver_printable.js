@@ -208,7 +208,7 @@ function reportCalculationStatus(result, verified, t, farmerReport) {
   const waterUsed = Object.values(diagnostics?.elements || {}).some(row =>
     row.water_state === "reported" || row.water_known_contribution_mg_per_l > 0,
   );
-  const reportStatus = verified && result.delivery_checks?.can_apply === true
+  const reportStatus = verified && result.delivery_checks?.acceptance?.scientific_conditional !== false && result.delivery_checks?.can_apply === true
     && result.delivery_plan?.exportable === true;
   const status = "solver.reportStatus.";
   const inputs = [
@@ -236,7 +236,7 @@ function labInputStatus(used, linked) {
 export function farmerReportVerified(result) {
   const plan=result?.delivery_plan, checks=result?.delivery_checks;
   return result?.nutrient_diagnostics?.feasibility?.application_status==="verified_targets"
-    && (!checks || checks.can_apply===true) && Boolean(plan?.complete && plan.exportable);
+    && checks?.acceptance?.scientific_conditional !== false && (!checks || checks.can_apply===true) && Boolean(plan?.complete && plan.exportable);
 }
 const farmerKey="solver.farmer.";
 const targetOnly=new Set(["delivered_target_outside_bounds","delivered_targets_unverified","nutrient_targets_unverified"]);
