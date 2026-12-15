@@ -1,9 +1,9 @@
 /* Industrial overview uses the shared application header, navigation and safe-area owner. */
 #industrialOverview,
 #industrialStopDock {
-  --ink: #15292e;
-  --muted: #607077;
-  --line: #e0e9ed;
+  --ink: var(--ag-text);
+  --muted: var(--ag-muted);
+  --line: var(--ag-border);
 
   color: var(--ink);
   font-size: 13px;
@@ -16,7 +16,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 7px;
   padding: 8px clamp(10px, 3.1vw, 16px) 10px;
-  background: linear-gradient(180deg, #f7fbff, #edf5fa 52%, #f6f9fc);
+  background: var(--ag-background);
   border-radius: 15px;
 }
 
@@ -34,7 +34,7 @@
 }
 
 #industrialOverview button:focus-visible {
-  outline: 2px solid #087a48;
+  outline: 2px solid var(--ag-focus);
   outline-offset: 2px;
 }
 
@@ -56,21 +56,21 @@
   overflow: hidden;
   isolation: isolate;
   border-radius: 15px;
-  background: linear-gradient(105deg, #eefaff, #d1f4fc 54%, #b5e5ee);
+  background: linear-gradient(105deg, var(--ag-background), color-mix(in srgb, var(--ag-cyan) 16%, var(--ag-surface)));
   min-height: 79px;
   display: flex;
   align-items: center;
   padding: 11px;
   gap: 10px;
-  border: 1px solid #d4e9ef;
-  box-shadow: 0 2px 6px #1c597510;
+  border: 1px solid var(--ag-border);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ag-cyan) 12%, transparent);
 }
 
 #industrialOverview .hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #eefaff, #e6f8fdf5 46%, #d7f4fc40 70%, transparent 90%);
+  background: linear-gradient(90deg, var(--ag-background), var(--ag-background) 46%, color-mix(in srgb, var(--ag-background) 35%, transparent) 70%, transparent 90%);
   z-index: -1;
 }
 
@@ -86,12 +86,12 @@
 #industrialOverview .hero-badge {
   width: 45px;
   height: 45px;
-  background: linear-gradient(145deg, #23d1da, #039eaa 51%, #00777f);
-  color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ag-cyan) 23%, var(--ag-surface)), var(--ag-background));
+  color: var(--ag-cyan);
   border-radius: 13px;
   display: grid;
   place-items: center;
-  box-shadow: inset 0 1px 2px #ffffff90, 0 3px 7px #007a9950;
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ag-cyan) 12%, transparent), 0 3px 7px color-mix(in srgb, var(--ag-cyan) 12%, transparent);
   flex: none;
 }
 
@@ -104,7 +104,7 @@
   font-size: clamp(17px, 4.8vw, 25px);
   line-height: 1.08;
   margin: 0 0 5px;
-  color: #15233b;
+  color: var(--ag-text);
   font-weight: 850;
   letter-spacing: -.3px;
 }
@@ -112,7 +112,7 @@
 #industrialOverview .hero small {
   font-size: 10px;
   font-weight: 600;
-  color: #3a525c;
+  color: var(--ag-muted);
 }
 
 #industrialOverview .status,
@@ -127,10 +127,10 @@
 #industrialOverview .method,
 #industrialOverview .tank,
 #industrialOverview .device {
-  border: 1px solid #e1e9ed;
-  box-shadow: 0 2px 5px #30547818, inset 0 1px 1px #ffffffd9;
+  border: 1px solid var(--ag-border);
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--ag-cyan) 12%, transparent), inset 0 1px 1px color-mix(in srgb, var(--ag-cyan) 12%, transparent);
   border-radius: 12px;
-  background: #fff;
+  background: var(--ag-surface);
 }
 
 #industrialOverview .connection {
@@ -139,18 +139,18 @@
   text-align: start;
   gap: 7px;
   padding: 5px 8px;
-  background: linear-gradient(180deg, #faffff, #eaf5fb);
+  background: linear-gradient(180deg, var(--ag-surface), var(--ag-surface));
   min-height: 46px;
 }
 
 #industrialOverview .connection .ic {
   width: 25px;
   height: 25px;
-  color: #159b8a;
+  color: var(--ag-cyan);
 }
 
 #industrialOverview .bluetooth .ic {
-  color: #058ccf;
+  color: var(--ag-cyan);
 }
 
 #industrialOverview .connection strong {
@@ -171,12 +171,12 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #a2aab0;
+  background: var(--ag-muted);
   margin-right: 4px;
 }
 
 #industrialOverview .dot.verified {
-  background: #24be17;
+  background: var(--ag-green);
 }
 
 #industrialOverview .lockbar {
@@ -184,10 +184,10 @@
   align-items: center;
   gap: 6px;
   padding: 6px 9px;
-  background: linear-gradient(90deg, #fff8e9, #fff4df);
-  border: 1px solid #efdbb3;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)), color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)));
+  border: 1px solid color-mix(in srgb, var(--ag-amber) 45%, var(--ag-border));
   border-radius: 10px;
-  color: #7e5317;
+  color: var(--ag-amber);
   font-size: 11px;
   font-weight: 700;
 }
@@ -213,24 +213,24 @@
 #industrialOverview .metric {
   padding: 6px;
   text-align: center;
-  background: linear-gradient(155deg, #fff, #effbed);
+  background: linear-gradient(155deg, var(--ag-surface), color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)));
 
-  --accent: #24be17;
-  --soft: #9ee693;
+  --accent: var(--ag-green);
+  --soft: color-mix(in srgb, var(--ag-green) 34%, var(--ag-surface));
 }
 
 #industrialOverview .metric.ph {
-  background: linear-gradient(155deg, #fff, #eaf7fd);
+  background: linear-gradient(155deg, var(--ag-surface), color-mix(in srgb, var(--ag-blue) 12%, var(--ag-surface)));
 
-  --accent: #02aee3;
-  --soft: #9bdcf5;
+  --accent: var(--ag-cyan);
+  --soft: color-mix(in srgb, var(--ag-cyan) 34%, var(--ag-surface));
 }
 
 #industrialOverview .metric.flow {
-  background: linear-gradient(155deg, #fff, #fff3df);
+  background: linear-gradient(155deg, var(--ag-surface), color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)));
 
-  --accent: #f6a500;
-  --soft: #ffdf8c;
+  --accent: var(--ag-amber);
+  --soft: color-mix(in srgb, var(--ag-amber) 34%, var(--ag-surface));
 }
 
 #industrialOverview .label {
@@ -265,12 +265,12 @@
   bottom: 1px;
   inset-inline: 0;
   font-size: 19px;
-  color: #15272d;
+  color: var(--ag-text);
 }
 
 #industrialOverview .metric .sub {
   font-size: 9px;
-  color: #53636b;
+  color: var(--ag-muted);
 }
 
 #industrialOverview .env,
@@ -283,7 +283,7 @@
 }
 
 #industrialOverview .env {
-  background: linear-gradient(180deg, #fff, #eff7fc);
+  background: linear-gradient(180deg, var(--ag-surface), var(--ag-surface));
   border: 1px solid var(--line);
   border-radius: 11px;
   gap: 0;
@@ -297,7 +297,7 @@
   font-size: 10px;
   padding: 3px 1px;
   border: 0;
-  border-right: 1px solid #e1ebe7;
+  border-right: 1px solid var(--ag-border);
   background: transparent;
 }
 
@@ -306,17 +306,17 @@
 }
 
 #industrialOverview .env .ic {
-  color: #10b9dc;
+  color: var(--ag-cyan);
   width: 14px;
   height: 14px;
 }
 
 #industrialOverview .env .warm {
-  color: #f4a91d;
+  color: var(--ag-amber);
 }
 
 #industrialOverview .env .fresh {
-  color: #37a54c;
+  color: var(--ag-green);
 }
 
 #industrialOverview .section-head {
@@ -329,19 +329,19 @@
 #industrialOverview .section-head h2 {
   font-size: 14px;
   font-weight: 850;
-  color: #162a31;
+  color: var(--ag-text);
   margin: 0;
 }
 
 #industrialOverview .section-head .ic {
-  color: #17944b;
+  color: var(--ag-green);
   width: 19px;
   height: 19px;
 }
 
 #industrialOverview .section-head button {
   margin-left: auto;
-  color: #15873e;
+  color: var(--ag-green);
   font-size: 10px;
   background: transparent;
   border: 0;
@@ -365,33 +365,33 @@
   align-items: center;
   text-align: center;
   gap: 3px;
-  color: #137d46;
-  background: linear-gradient(155deg, #fff, #e4f6e8);
+  color: var(--ag-green);
+  background: linear-gradient(155deg, var(--ag-surface), color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)));
 }
 
 #industrialOverview .method:nth-child(2) {
-  background: linear-gradient(155deg, #f7fbff, #e5f3fc);
-  color: #117aa6;
+  background: linear-gradient(155deg, var(--ag-surface), color-mix(in srgb, var(--ag-blue) 12%, var(--ag-surface)));
+  color: var(--ag-blue);
 }
 
 #industrialOverview .method:nth-child(3) {
-  background: linear-gradient(155deg, #fffaf1, #fdf1dc);
-  color: #e49a10;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)), color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)));
+  color: var(--ag-amber);
 }
 
 #industrialOverview .method:nth-child(4) {
-  background: linear-gradient(155deg, #faf7ff, #e9e5fb);
-  color: #714ab5;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)), color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)));
+  color: var(--ag-violet);
 }
 
 #industrialOverview .method.selected {
-  outline: 2px solid #0d772b;
+  outline: 2px solid var(--ag-green);
   outline-offset: -2px;
 }
 
 #industrialOverview .method:first-child.selected {
-  background: linear-gradient(180deg, #20c824, #028f12 50%, #017e0b);
-  color: #fff;
+  background: var(--ag-active);
+  color: var(--ag-green);
 }
 
 #industrialOverview .method strong {
@@ -401,11 +401,11 @@
 
 #industrialOverview .method small {
   font-size: 9px;
-  color: #53666e;
+  color: var(--ag-muted);
 }
 
 #industrialOverview .method:first-child.selected small {
-  color: #fff;
+  color: var(--ag-text);
 }
 
 #industrialOverview .method .ic {
@@ -414,29 +414,29 @@
 }
 
 #industrialOverview .tank {
-  --tank: #0fccf9;
+  --tank: var(--ag-cyan);
 
   padding: 6px 5px;
   text-align: start;
-  background: linear-gradient(155deg, #fff, #f5fcff);
+  background: linear-gradient(155deg, var(--ag-surface), color-mix(in srgb, var(--ag-blue) 12%, var(--ag-surface)));
 }
 
 #industrialOverview .tank:nth-child(2) {
-  --tank: #64df26;
+  --tank: var(--ag-green);
 
-  background: linear-gradient(155deg, #fff, #f4fcef);
+  background: linear-gradient(155deg, var(--ag-surface), color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)));
 }
 
 #industrialOverview .tank:nth-child(3) {
-  --tank: #ed9901;
+  --tank: var(--ag-amber);
 
-  background: linear-gradient(155deg, #fff, #fff8e8);
+  background: linear-gradient(155deg, var(--ag-surface), color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)));
 }
 
 #industrialOverview .tank:nth-child(4) {
-  --tank: #f764b1;
+  --tank: var(--ag-violet);
 
-  background: linear-gradient(155deg, #fff, #fff2f9);
+  background: linear-gradient(155deg, var(--ag-surface), color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)));
 }
 
 #industrialOverview .tank-top {
@@ -458,7 +458,7 @@
 
 #industrialOverview .tank .letter {
   display: block;
-  color: #145c70;
+  color: var(--ag-cyan);
   font-size: 11px;
   font-weight: 800;
 }
@@ -479,12 +479,12 @@
 #industrialOverview .bar {
   height: 5px;
   border-radius: 9px;
-  background: #e2e8ec;
+  background: var(--ag-border);
 }
 
 #industrialOverview .operation {
-  background: linear-gradient(180deg, #e7f2f9, #d6e8f4);
-  border: 1px solid #dce8f0;
+  background: linear-gradient(180deg, var(--ag-surface), var(--ag-surface));
+  border: 1px solid var(--ag-border);
   border-radius: 12px;
   padding: 3px;
 }
@@ -498,19 +498,19 @@
   font-weight: 750;
   border: 0;
   border-radius: 9px;
-  background: linear-gradient(180deg, #f9fbfc, #e8edf0);
-  color: #53636b;
+  background: linear-gradient(180deg, var(--ag-surface), var(--ag-surface));
+  color: var(--ag-muted);
 }
 
 #industrialOverview .operation button:last-child {
-  background: linear-gradient(180deg, #20bb42, #05812d);
-  color: #fff;
+  background: var(--ag-active);
+  color: var(--ag-green);
 }
 
 #industrialOverview .device {
   padding: 7px 2px;
   text-align: center;
-  background: linear-gradient(180deg, #fff, #e9f8e9);
+  background: linear-gradient(180deg, var(--ag-surface), color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)));
   min-height: 53px;
   display: flex;
   flex-direction: column;
@@ -521,7 +521,7 @@
 #industrialOverview .device .ic {
   width: 19px;
   height: 19px;
-  color: #21964b;
+  color: var(--ag-green);
 }
 
 #industrialOverview .device strong,
@@ -531,7 +531,7 @@
 }
 
 #industrialOverview .device small {
-  color: #66776d;
+  color: var(--ag-muted);
 }
 
 #industrialOverview .tools button {
@@ -539,7 +539,7 @@
   gap: 4px;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #fff, #eaf5fb);
+  background: linear-gradient(180deg, var(--ag-surface), var(--ag-surface));
   border: 1px solid var(--line);
   border-radius: 10px;
   font-weight: 700;
@@ -549,7 +549,7 @@
 #industrialOverview .tools .ic {
   width: 16px;
   height: 16px;
-  color: #148b59;
+  color: var(--ag-green);
 }
 
 #industrialOverview .alert {
@@ -558,29 +558,29 @@
   gap: 6px;
   padding: 8px 9px;
   border-radius: 11px;
-  background: linear-gradient(180deg, #fff6f2, #ffe9e5);
-  border: 1px solid #f1d0ca;
+  background: linear-gradient(180deg, var(--ag-danger-panel), var(--ag-danger-panel));
+  border: 1px solid var(--ag-danger-border);
   text-align: start;
 }
 
 #industrialOverview .alert .ic {
-  color: #d6292b;
+  color: var(--ag-danger);
 }
 
 #industrialOverview .alert strong {
   font-size: 12px;
-  color: #c91b23;
+  color: var(--ag-danger);
 }
 
 #industrialOverview .alert span {
   font-size: 10px;
   margin-left: auto;
-  color: #663d39;
+  color: var(--ag-danger);
 }
 
 #industrialOverview .preview {
   font-size: 10px;
-  color: #60737d;
+  color: var(--ag-muted);
   text-align: center;
   margin: 0;
 }
@@ -590,7 +590,7 @@
   bottom: 0;
   z-index: 4;
   padding: 6px 0 5px;
-  background: #fff;
+  background: var(--ag-surface);
 }
 
 #industrialStopDock .stop {
@@ -600,11 +600,11 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  color: #fff;
-  background: linear-gradient(180deg, #ff454a, #f20d16 36%, #c50309 83%, #b80012);
-  border: 1px solid #ec2631;
+  color: var(--ag-on-danger);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ag-danger-strong) 34%, var(--ag-danger-deep)), var(--ag-danger-deep));
+  border: 1px solid var(--ag-danger-strong);
   border-radius: 13px;
-  box-shadow: inset 0 1px 2px #ffb5ab, 0 3px 7px #d0081638;
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ag-danger-strong) 28%, transparent), 0 3px 7px color-mix(in srgb, var(--ag-danger-strong) 28%, transparent);
   opacity: 1;
   cursor: not-allowed;
 }
@@ -614,7 +614,7 @@
   content: "";
   width: 30px;
   height: 11px;
-  background: repeating-linear-gradient(120deg, transparent 0 5px, #ffc755 5px 9px);
+  background: repeating-linear-gradient(120deg, transparent 0 5px, var(--ag-amber) 5px 9px);
 }
 
 #industrialStopDock .stop strong {
@@ -625,7 +625,7 @@
 #industrialStopDock .stop small {
   display: block;
   font-size: 9px;
-  color: #fff0eb;
+  color: var(--ag-on-danger);
 }
 
 @media (width <= 359px) {

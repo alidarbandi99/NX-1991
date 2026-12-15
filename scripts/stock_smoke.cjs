@@ -28,6 +28,19 @@ async function assertStockWorkflow(page, assertNoPageOverflow) {
   await page.locator("#industrialOverview").waitFor();
   assert.equal(await page.locator("#industrialOverview .method").count(), 4);
   assert.equal(await page.locator("#industrialStopDock button").isDisabled(), true);
+  const palette = await page.locator("#stockSolutionPanel").evaluate(node => {
+    const read=el=>globalThis.getComputedStyle(el);
+    const probe=document.createElement("span");
+    probe.style.color="var(--ag-background)";
+    node.append(probe);
+    const expected=read(probe).color;
+    probe.remove();
+    return {expected,background:read(node).backgroundColor,direction:read(node).direction,
+      stopDisabled:node.querySelector("#industrialStopDock button").disabled};
+  });
+  assert.equal(palette.background,palette.expected);
+  assert.equal(palette.direction,"ltr");
+  assert.equal(palette.stopDisabled,true);
   assert.deepEqual(await page.locator("#industrialOverview .dial strong").allTextContents(), ["—", "—", "—"]);
   await page.locator('#industrialOverview .tools [data-open="monitor"]').click();
   assert.equal(await page.locator("#stockSensorMonitor").evaluate(node => node.open), true);

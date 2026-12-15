@@ -14,4 +14,16 @@
   --ag-surface-soft: color-mix(in srgb, var(--ag-surface) 75%, var(--ag-background));
   --ag-active: color-mix(in srgb, var(--ag-green) 15%, var(--ag-surface));
   --ag-focus: var(--ag-cyan);
+  --ag-danger-strong: #FF4D5E;
+  --ag-danger-deep: #A91229;
+  --ag-danger-soft: color-mix(in srgb, var(--ag-danger) 16%, var(--ag-surface));
+  --ag-danger-panel: color-mix(in srgb, var(--ag-danger) 10%, var(--ag-background));
+  --ag-danger-border: color-mix(in srgb, var(--ag-danger) 42%, var(--ag-border));
+  --ag-stem: color-mix(in srgb, var(--ag-green) 58%, var(--ag-amber) 42%);
+  --ag-stem-soft: color-mix(in srgb, var(--ag-stem) 14%, var(--ag-surface));
+  --ag-stem-panel: color-mix(in srgb, var(--ag-stem) 10%, var(--ag-background));
+  --ag-stem-border: color-mix(in srgb, var(--ag-stem) 36%, var(--ag-border));
+  --ag-on-danger: #FFFFFF;
+  --ag-disabled: color-mix(in srgb, var(--ag-muted) 10%, var(--ag-surface));
+  --ag-disabled-border: color-mix(in srgb, var(--ag-muted) 35%, var(--ag-border));
 }
