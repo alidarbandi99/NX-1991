@@ -299,7 +299,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     layer = value;
     setZoom(1);
     render();
-    if (!displayedMap) viewMap(value);
+    if (!displayedMap) openDetails("map-layers", { layer: value, target: "landWorld" });
   }
 
   function openIndex(value) {

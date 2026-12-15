@@ -48,7 +48,7 @@ try{
   const preview=page.locator(".atlas-location-picker");
   await page.waitForFunction(()=>document.querySelector(".atlas-location-picker").dataset.zoomLevel==="17",null,{timeout:15000});
   for(const key of ["tcc","map","fcc","road","tcc"]){
-    await preview.locator('[data-preview-layer="'+key+'"]').click();
+    await atlas.locator('button[data-atlas-layer="'+key+'"]').click();
     await page.waitForFunction(layer=>document.querySelector(".atlas-location-picker").dataset.previewLayer===layer &&
       [...document.querySelectorAll(".atlas-location-tiles img")].some(img=>img.complete&&img.naturalWidth>0 &&
       (layer==="road"?img.src.includes("tile.openstreetmap.org"):new URL(img.src).searchParams.get("LAYERS")?.endsWith("_"+layer))),key,{timeout:45000});

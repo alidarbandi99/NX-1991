@@ -834,19 +834,49 @@ dialog#climateQuickEdit {
   direction:ltr;
   overflow:auto;
 }
+
 html[lang="fa"] #climateQuickEdit {direction:rtl}
+
 #climateQuickEdit::backdrop { background:color-mix(in srgb,var(--ag-background) 80%,transparent) }
-#climateQuickEdit form, #climateQuickEdit form div { display:grid;gap:6px;min-width:0 }
+
+#climateQuickEdit form, #climateQuickEdit form div {
+  display:grid;
+  gap:6px;
+  min-width:0;
+}
+
 #climateQuickEdit form { margin-block:10px }
-#climateQuickEdit form div { max-height:33dvh;overflow:auto }
+
+#climateQuickEdit form div {
+  max-height:33dvh;
+  overflow:auto;
+}
+
 #climateQuickEdit :is(input,button) {
   width:100%;min-width:0;min-height:44px;box-sizing:border-box;
   font:inherit;color:inherit;background:var(--ag-background);
   border:1px solid var(--ag-border);border-radius:10px;padding:7px;
 }
-#climateQuickEdit input[inputmode="decimal"] { direction:ltr;text-align:center;font-size:18px }
-#climateQuickEdit button:is([type=submit],[aria-pressed=true]) { background:var(--ag-green);color:var(--ag-background) }
+
+#climateQuickEdit input[inputmode="decimal"] {
+  direction:ltr;
+  text-align:center;
+  font-size:18px;
+}
+
+#climateQuickEdit button:is([type="submit"],[aria-pressed="true"]) {
+  background:var(--ag-green);
+  color:var(--ag-background);
+}
+
 #climateQuickEdit small { color:var(--ag-amber) }
+
 #climateQuickEdit [hidden] {display:none}
-#climateQuickEdit :is(button,strong,small) {white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+
+#climateQuickEdit :is(button,strong,small) {
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.55;
+}
+
 #climateQuickEdit #climateEditLabel {color:var(--ag-cyan)}

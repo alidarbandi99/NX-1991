@@ -294,6 +294,7 @@
   unicode-bidi:plaintext;
   max-width:100%;
 }
+
 #mobileAtlas #atlasMapFrame.atlas-picking + #atlasMapSource,
 #mobileAtlas #atlasMapSource[hidden]{display:none}
 
@@ -448,6 +449,7 @@
   padding:6px;
   overflow-wrap:break-word;
 }
+
 #mobileAtlas .atlas-trend:has(svg){
   background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,var(--ag-border) 26px);
 }
@@ -521,6 +523,7 @@
 .atlas-expanded .atlas-location-picker:not([hidden]){
   grid-template-rows:auto minmax(0,1fr) auto auto;
 }
+
 #mobileAtlas #atlasMapFrame .atlas-location-tiles > img{
   inline-size:256px;
   block-size:256px;
@@ -530,7 +533,10 @@
   border-radius:0;
   margin:0;
 }
+
 #mobileAtlas .atlas-location-actions button{
+  flex:0 0 40px;
+  line-height:1.5;
   min-width:0;
   min-height:40px;
   padding:4px 2px;
@@ -600,9 +606,18 @@
   padding:4px;
   min-width:0;
 }
-#mobileAtlas .atlas-location-actions button{flex:0 0 40px}
-#mobileAtlas .atlas-location-actions button[data-atlas-picker-confirm]{flex:1 0 9rem;order:2;overflow-wrap:normal;white-space:normal}
-#mobileAtlas .atlas-location-actions button[aria-pressed],#mobileAtlas .atlas-location-actions button[data-boundary-undo]{flex:1 0 5rem;overflow-wrap:normal}
+
+#mobileAtlas .atlas-location-actions button[data-atlas-picker-confirm] {
+  flex:1 0 9rem;
+  order:2;
+  overflow-wrap:normal;
+  white-space:normal;
+}
+
+#mobileAtlas .atlas-location-actions button[aria-pressed],#mobileAtlas .atlas-location-actions button[data-boundary-undo] {
+  flex:1 0 5rem;
+  overflow-wrap:normal;
+}
 
 .atlas-location-messages{
   display:grid;
@@ -611,6 +626,7 @@
   overflow:auto;
   font-size:11px;
 }
+
 .atlas-location-messages [hidden]{display:none}
 
 .atlas-location-picker small{
@@ -626,7 +642,9 @@
   pointer-events:none;
   z-index:2;
 }
+
 #mobileAtlas:has(>#landAssessmentDialog[open])>:not(#landAssessmentDialog,.atlas-compact-dialog){display:none!important}
+
 #mobileAtlas>#landAssessmentDialog:not([open]){display:none}
 
 html[data-ui-layout] #mobileAtlas>#landAssessmentDialog[open]{
@@ -651,9 +669,13 @@ html[data-ui-layout] #mobileAtlas>#landAssessmentDialog[open]{
   color-scheme:dark;
   direction:ltr;
 }
+
 html[data-ui-layout] #mobileAtlas>#landAssessmentDialog>:is(header.detail-dialog-heading,#landFieldActions){position:static}
+
 #mobileAtlas>#landAssessmentDialog [data-detail-hidden]{display:none!important}
+
 #mobileAtlas>#landAssessmentDialog .land-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+
 #mobileAtlas>#landAssessmentDialog .mobile-workspace-links{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))}
 
 #mobileAtlas #landAssessmentDialog :is(fieldset,#landOutput,.land-dossier-link){
@@ -664,7 +686,9 @@ html[data-ui-layout] #mobileAtlas>#landAssessmentDialog>:is(header.detail-dialog
   padding:10px;
   min-width:0;
 }
+
 #mobileAtlas #landAssessmentDialog :is(legend,h2,h3,h4){color:var(--ag-green)}
+
 #mobileAtlas #landAssessmentDialog :is(button,a){color:var(--ag-cyan)}
 
 #mobileAtlas #landAssessmentDialog button,#mobileAtlas .atlas-compact-dialog button{
@@ -725,6 +749,7 @@ html[data-ui-layout] #mobileAtlas>#landAssessmentDialog>:is(header.detail-dialog
   box-shadow:0 12px 36px var(--ag-background);
   direction:ltr;
 }
+
 #mobileAtlas .atlas-compact-dialog::backdrop{background:color-mix(in srgb,var(--ag-background) 80%,transparent)}
 
 #mobileAtlas .atlas-compact-dialog form{
@@ -736,7 +761,9 @@ html[data-ui-layout] #mobileAtlas>#landAssessmentDialog>:is(header.detail-dialog
   color:var(--ag-green);
   margin-bottom:10px;
 }
+
 #mobileAtlas .atlas-compact-dialog [role="status"]{color:var(--ag-amber)}
+
 html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bidi:plaintext}
 
 @media (width <= 420px){#mobileAtlas .atlas-map-tabs button{
@@ -745,6 +772,7 @@ html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bi
 }#mobileAtlas .atlas-science-links{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 }
+
 @media (width <= 350px){
   #mobileAtlas .mobile-atlas-stats>div{
   flex-direction:column;
@@ -845,6 +873,7 @@ html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bi
   background:var(--ag-background);
   border:1px solid var(--ag-border);
 }
+
 #mobileAtlas #landAssessmentDialog select{color:var(--ag-green)}
 
 #mobileAtlas #landAssessmentDialog .land-actions{
@@ -870,6 +899,7 @@ html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bi
   color:var(--ag-danger);
   border-color:color-mix(in srgb,var(--ag-danger) 50%,var(--ag-border));
 }
+
 #mobileAtlas #landAssessmentDialog :is(#landOutput,#landSoilHistory){overflow-wrap:anywhere}
 
 #mobileAtlas #landAssessmentDialog #landOutput .table-wrap{
@@ -893,9 +923,13 @@ html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bi
   border-bottom:1px solid var(--ag-border);
   text-align:start;
 }
+
 #mobileAtlas #landAssessmentDialog #landOutput th{color:var(--ag-cyan)}
+
 #mobileAtlas #landAssessmentDialog [role="status"]{color:var(--ag-amber)}
+
 #mobileAtlas #landAssessmentDialog #landOutput h4{margin-top:16px}
+
 #mobileAtlas #landAssessmentDialog button:disabled{opacity:.5}
 
 @media (width <= 350px){#mobileAtlas #landAssessmentDialog .land-grid{grid-template-columns:minmax(0,1fr)}}
@@ -911,6 +945,7 @@ html[data-ui-layout="mobile"] #mobileAtlas #landCrop-bank {
 
 
 #mobileAtlas :is(.atlas-card-head,.atlas-evidence-meta>div,.atlas-map-footer){flex-wrap:wrap}
+
 #mobileAtlas :is(.atlas-card-head,.atlas-science-links,.atlas-map-tabs,.atlas-map-footer,.atlas-evidence-meta,.mobile-atlas-stats) :is(button,span,small,b,strong,h3){
   min-width:0;
   max-width:100%;
@@ -918,6 +953,7 @@ html[data-ui-layout="mobile"] #mobileAtlas #landCrop-bank {
   white-space:normal;
   overflow-wrap:break-word;
 }
+
 #mobileAtlas .atlas-location-credit{
   line-height:1.5;
   font-size:11px;
@@ -925,11 +961,17 @@ html[data-ui-layout="mobile"] #mobileAtlas #landCrop-bank {
   unicode-bidi:plaintext;
   white-space:normal;
 }
+
 #mobileAtlas .atlas-location-actions button[data-atlas-picker-confirm]:enabled{
   background:var(--ag-green);
   color:var(--ag-background);
 }
+
 #mobileAtlas .atlas-location-actions button[hidden]{display:none}
-#mobileAtlas .atlas-location-actions button{line-height:1.5}
-#mobileAtlas .atlas-location-messages{color:var(--ag-text);line-height:1.55}
+
+#mobileAtlas .atlas-location-messages {
+  color:var(--ag-text);
+  line-height:1.55;
+}
+
 #mobileAtlas .atlas-location-actions, #mobileAtlas .atlas-location-messages{background:var(--ag-stem-panel)}
