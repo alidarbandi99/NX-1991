@@ -28,7 +28,8 @@ function svg(name,attrs={},text){
 }
 function icon(name){return '<svg class="cv-icon" aria-hidden="true"><use href="#'+name+'"/></svg>';}
 function display(key,value){document.querySelectorAll('#climateModule [data-cl-value="'+key+'"]').forEach(el=>{el.textContent=typeof value==="string"?value:n(value);});}
-function dot(c){return '<i class="cv-dot" style="--cv-dot:'+c+'"></i>';}
+// SVG presentation attributes use the same palette without CSP-blocked inline CSS.
+function dot(c){return '<svg class="cv-dot" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="'+c+'"/></svg>';}
 function txt(x,y,text,attrs={}){return svg("text",{x,y,"text-anchor":"middle",...attrs},text);}
 const bands=[.4,.8,1.2,1.6,2];
 function band(v){const i=bands.findIndex(b=>v<b);return i<0?5:i;}
