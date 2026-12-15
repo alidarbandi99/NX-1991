@@ -1,0 +1,251 @@
+"""Read-only architecture inventory; candidates require review, not automatic deletion."""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import builtins
+import hashlib
+import json
+import re
+import symtable
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCOPE = re.compile(
+    r"(^|/)(?:solver|nutrition|nutrient|stock|solution|injection|industrial|farmer_report|"
+    r"recommendation|lab_nutrition|material_quality|core\.py|chemistry\.py|ec\.py|"
+    r"data_io\.py|water_evidence|inventory_uncertainty|priority_solver)"
+)
+JS_IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)[\"'](\.[^\"']+)[\"']""")
+JS_FUNCTION = re.compile(r"\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(")
+IDENTIFIER = re.compile(r"\b[A-Za-z_]\w*\b")
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+IMPLICIT_GLOBALS = {"__name__", "__file__", "__package__", "__path__", "__spec__", "__loader__", "__builtins__", "__cached__", "__annotations__", "__doc__"}
+
+
+def module_name(path, root):
+    relative = path.relative_to(root)
+    if relative.parts[0] == "src":
+        relative = Path(*relative.parts[1:])
+    parts = list(relative.with_suffix("").parts)
+    if parts[-1] == "__init__":
+        parts.pop()
+    return ".".join(parts)
+
+
+def python_dependencies(tree, module, is_package, known):
+    """Separate eager import edges from deferred/conditional candidates."""
+    eager = set()
+    all_edges = set()
+    package = module.split(".") if is_package else module.split(".")[:-1]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            candidates = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                keep = len(package) - node.level + 1
+                if keep < 0:
+                    continue
+                prefix = ".".join(package[:keep])
+                base = ".".join(filter(None, (prefix, node.module)))
+            else:
+                base = node.module or ""
+            candidates = [base, *(f"{base}.{alias.name}" for alias in node.names)]
+        else:
+            continue
+        edges = set()
+        for candidate in candidates:
+            parts = candidate.split(".")
+            for size in range(1, len(parts) + 1):
+                target = ".".join(parts[:size])
+                if target in known and target != module:
+                    edges.add(target)
+        all_edges.update(edges)
+        if node in tree.body:
+            eager.update(edges)
+    return eager, all_edges
+
+
+def components(graph):
+    """Return strongly connected components with at least two distinct modules."""
+    index = {}
+    low = {}
+    stack = []
+    active = set()
+    output = []
+
+    def visit(node):
+        index[node] = low[node] = len(index)
+        stack.append(node)
+        active.add(node)
+        for child in sorted(graph.get(node, ())):
+            if child not in index:
+                visit(child)
+                low[node] = min(low[node], low[child])
+            elif child in active:
+                low[node] = min(low[node], index[child])
+        if low[node] == index[node]:
+            group = []
+            while True:
+                child = stack.pop()
+                active.remove(child)
+                group.append(child)
+                if child == node:
+                    break
+            if len(group) > 1:
+                output.append(sorted(group))
+
+    for node in sorted(graph):
+        if node not in index:
+            visit(node)
+    return sorted(output)
+
+
+def global_candidates(source, path):
+    """Potential unresolved globals, including inside deferred functions."""
+    table = symtable.symtable(source, path, "exec")
+    bound = {
+        symbol.get_name()
+        for symbol in table.get_symbols()
+        if symbol.is_assigned() or symbol.is_imported() or symbol.is_namespace()
+    }
+    allowed = bound | set(dir(builtins)) | IMPLICIT_GLOBALS
+    result = set()
+    pending = [table]
+    while pending:
+        current = pending.pop()
+        pending.extend(current.get_children())
+        for symbol in current.get_symbols():
+            name = symbol.get_name()
+            if symbol.is_global() and symbol.is_referenced() and name not in allowed:
+                result.add(name)
+    return sorted(result)
+
+
+def body_fingerprint(node):
+    body = list(node.body)
+    if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+        if isinstance(body[0].value.value, str):
+            body.pop(0)
+    if sum(1 for statement in body for _ in ast.walk(statement)) < 25:
+        return None
+    shape = ast.dump(node.args, include_attributes=False) + "|" + "|".join(
+        ast.dump(statement, include_attributes=False) for statement in body
+    )
+    return hashlib.sha256(shape.encode()).hexdigest()
+
+
+def collect(root):
+    python_paths = sorted(
+        path for folder in ("src", "api") for path in (root / folder).rglob("*.py")
+    )
+    js_paths = sorted((root / "frontend").rglob("*.js"))
+    py_sources = {module_name(path, root): path for path in python_paths}
+    js_sources = {path.resolve(): path.relative_to(root).as_posix() for path in js_paths}
+    eager, all_edges, js_graph = {}, {}, {}
+    duplicate_bodies, same_names = defaultdict(list), defaultdict(list)
+    private, unresolved, parse_errors, large = [], [], [], []
+    counts = Counter()
+    for folder in ("src", "api", "frontend", "tests", "scripts"):
+        for path in (root / folder).rglob("*"):
+            if path.suffix not in {".py", ".js", ".mjs", ".cjs", ".html"} or not path.is_file():
+                continue
+            if any(part in {"node_modules", "__pycache__", ".venv", "dist", "vendor"} for part in path.parts):
+                continue
+            counts.update(IDENTIFIER.findall(path.read_text(encoding="utf-8")))
+    for module, path in sorted(py_sources.items()):
+        relative = path.relative_to(root).as_posix()
+        source = path.read_text(encoding="utf-8")
+        try:
+            tree = ast.parse(source, filename=relative)
+            eager[module], all_edges[module] = python_dependencies(
+                tree, module, path.name == "__init__.py", py_sources
+            )
+            if not SCOPE.search(relative):
+                continue
+            candidates = global_candidates(source, relative)
+            if candidates:
+                unresolved.append({"file": relative, "names": candidates})
+        except SyntaxError as error:
+            parse_errors.append({"file": relative, "line": error.lineno, "message": error.msg})
+            continue
+        for node in tree.body:
+            if not isinstance(node, FUNCTIONS):
+                continue
+            location = {"file": relative, "name": node.name, "line": node.lineno}
+            same_names[node.name].append(location)
+            fingerprint = body_fingerprint(node)
+            if fingerprint:
+                duplicate_bodies[fingerprint].append(location)
+            if node.name.startswith("_") and not node.name.startswith("__") and counts[node.name] == 1:
+                private.append(location)
+            length = node.end_lineno - node.lineno + 1
+            if length >= 150:
+                large.append({**location, "lines": length})
+    js_names = defaultdict(list)
+    missing_js = []
+    for path in js_paths:
+        relative = path.relative_to(root).as_posix()
+        source = path.read_text(encoding="utf-8")
+        js_graph[relative] = set()
+        for target in JS_IMPORT.findall(source):
+            candidate = (path.parent / target).resolve()
+            options = (candidate, candidate.with_suffix(".js"), candidate / "index.js")
+            resolved = next((js_sources[item] for item in options if item in js_sources), None)
+            if resolved:
+                js_graph[relative].add(resolved)
+            elif not candidate.exists():
+                missing_js.append({"file": relative, "import": target})
+        if SCOPE.search(relative):
+            for match in JS_FUNCTION.finditer(source):
+                js_names[match[1]].append({"file": relative, "line": source.count("\n", 0, match.start()) + 1})
+    def scoped_cycles(graph):
+        return [group for group in components(graph) if any(SCOPE.search(node.replace(".", "/")) for node in group)]
+    return {
+        "scope": "Nutrition, stock preparation, industrial injection and related core/API/frontend",
+        "inventory": {"python_modules": len(py_sources), "javascript_files": len(js_paths)},
+        "parse_errors": parse_errors,
+        "potential_unresolved_python_globals": unresolved,
+        "eager_python_cycles": scoped_cycles(eager),
+        "all_python_import_cycle_candidates": scoped_cycles(all_edges),
+        "javascript_import_cycle_candidates": scoped_cycles(js_graph),
+        "unresolved_relative_javascript_import_candidates": missing_js,
+        "identical_python_function_body_candidates": [
+            entries for entries in duplicate_bodies.values() if len({item["file"] for item in entries}) > 1
+        ],
+        "parallel_python_name_candidates": {
+            name: entries for name, entries in sorted(same_names.items())
+            if len({item["file"] for item in entries}) > 1
+        },
+        "parallel_javascript_name_candidates": {
+            name: entries for name, entries in sorted(js_names.items())
+            if len({item["file"] for item in entries}) > 1
+        },
+        "unreferenced_private_python_candidates": private,
+        "large_python_responsibility_candidates": large,
+        "limitations": [
+            "Static inventory only; no numerical, runtime, dynamic import, UI or equipment acceptance.",
+            "Name overlap and identical bodies are review candidates, not proof of duplicate responsibility.",
+            "Token counts include tests, comments and strings; reflection may hide real callers.",
+            "JavaScript regex is approximate; confirm in source and with established lint/test entrypoints.",
+            "No percentage or automatic deletion is derived from these counts.",
+        ],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    result = json.dumps(collect(args.root.resolve()), ensure_ascii=False, indent=2)
+    if args.output:
+        args.output.write_text(result + "\n", encoding="utf-8")
+    else:
+        print(result)
+
+
+if __name__ == "__main__":
+    main()
