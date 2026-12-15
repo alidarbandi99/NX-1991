@@ -27,7 +27,10 @@ SCOPE = re.compile(
     r"calculator(?:_report)?\.js|constants\.js|dom\.js|editor\.js|element_lookup\.js|"
     r"main\.js|panel\.js|platform_layout\.js|report_visuals\.js|scaling\.js|"
     r"settings(?:_backup|_overview)?\.js|shell\.js|typography\.js|water\.js|"
-    r"fertilizer_labels|fa_formula_names|preparation_labels)"
+    r"fertilizer_labels|fa_formula_names|preparation_labels|"
+    r"api\.js|request_gate\.js|runtime/client\.js|combobox\.js|form_draft\.js|inventory_controls\.js|"
+    r"crop_suggestions\.js|science_context_view\.js|download\.js|notifications\.js|workspace_help\.js|"
+    r"locale_columns\.js|dom_bindings\.js|paths\.py)"
 )
 JS_IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)[\"'](\.[^\"']+)[\"']""")
 JS_FUNCTION = re.compile(r"\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(")
@@ -120,6 +123,25 @@ def nutrition_catalogue_coverage(root):
         "missing_locales": sorted(set(expected_locales) - set(catalogue)),
         "unexpected_locales": sorted(set(catalogue) - set(expected_locales)),
         "coverage": coverage,
+    }
+
+
+def formula_bank_inventory(root):
+    """Distinguish shipped scientific targets from historical regression fixtures."""
+    shipped = root / "data/nutrient_solutions"
+    historical = root / "tests/fixtures/legacy_catalogue/data/nutrient_solutions"
+    if not shipped.is_dir() or not historical.is_dir():
+        raise ValueError("Incomplete formula bank or historical reference fixtures")
+    live = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in shipped.glob("*.yml")}
+    fixture = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in historical.glob("*.yml")}
+    common = set(live) & set(fixture)
+    return {
+        "shipped_count": len(live),
+        "historical_fixture_count": len(fixture),
+        "historical_missing_from_shipped": sorted(set(fixture) - set(live)),
+        "shipped_additions": sorted(set(live) - set(fixture)),
+        "identical_historical_files": sum(live[name] == fixture[name] for name in common),
+        "changed_historical_files": sorted(name for name in common if live[name] != fixture[name]),
     }
 
 
@@ -300,6 +322,7 @@ def collect(root):
                       "nutrition_industrial_stylesheets": len(style_paths)},
         "source_inventory": source_inventory,
         "central_nutrition_catalogue_coverage": nutrition_catalogue_coverage(root),
+        "formula_bank_inventory": formula_bank_inventory(root),
         "unresolved_relative_python_module_candidates": missing_python,
         "literal_nutrition_industrial_style_candidates": literal_styles,
         "parse_errors": parse_errors,

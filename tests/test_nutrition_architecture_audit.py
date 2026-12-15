@@ -23,6 +23,14 @@ def test_scoped_nutrition_owners_include_acid_water_and_shared_controls():
         "src/horticalc/measured_water.py",
         "src/horticalc/validation.py",
         "src/horticalc/modbus_read.py",
+        "src/horticalc/paths.py",
+        "frontend/app/api.js",
+        "frontend/request_gate.js",
+        "frontend/runtime/client.js",
+        "frontend/app/form_draft.js",
+        "frontend/app/inventory_controls.js",
+        "frontend/app/science_context_view.js",
+        "frontend/i18n/dom_bindings.js",
     ):
         assert (ROOT / path).is_file(), path
         assert AUDIT.SCOPE.search(path), path
@@ -46,3 +54,27 @@ def test_central_nutrition_message_catalogue_has_six_complete_locales():
         assert not row["missing"]
         assert not row["extra"]
         assert not row["blank"]
+
+def test_formula_bank_inventory_reports_changes_and_additions_separately(tmp_path):
+    shipped = tmp_path / "data/nutrient_solutions"
+    fixture = tmp_path / "tests/fixtures/legacy_catalogue/data/nutrient_solutions"
+    shipped.mkdir(parents=True)
+    fixture.mkdir(parents=True)
+    for name, original, current in (
+        ("same.yml", "same", "same"),
+        ("changed.yml", "old", "new"),
+        ("missing.yml", "old", None),
+        ("added.yml", None, "new"),
+    ):
+        if original is not None:
+            (fixture / name).write_text(original, encoding="utf-8")
+        if current is not None:
+            (shipped / name).write_text(current, encoding="utf-8")
+    assert AUDIT.formula_bank_inventory(tmp_path) == {
+        "shipped_count": 3,
+        "historical_fixture_count": 3,
+        "historical_missing_from_shipped": ["missing.yml"],
+        "shipped_additions": ["added.yml"],
+        "identical_historical_files": 1,
+        "changed_historical_files": ["changed.yml"],
+    }
