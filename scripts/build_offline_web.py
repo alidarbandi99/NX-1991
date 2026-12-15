@@ -81,7 +81,7 @@ def build(distribution, wheelhouse, output):
             ],
             check=True,
         )
-    # Generate Android launcher resources from the editable vector master.
+    # Generate Android launcher resources from the approved pixel-geometry vectors.
     # Adaptive layers have a 108 dp canvas; legacy icons show the central 72 dp.
     launcher = ROOT / "assets/nutrilab-launcher.svg"
     subprocess.run(
@@ -97,10 +97,11 @@ def build(distribution, wheelhouse, output):
         ],
         check=True,
     )
-    legacy = launcher.read_text(encoding="utf-8").replace('viewBox="0 0 108 108"', 'viewBox="18 18 72 72"')
+    # Render the separately sampled legacy vector at its native pixel size.
+    # This preserves the approved pixel colors without a second resampling.
+    legacy = ROOT / "assets/nutrilab-launcher-legacy.svg"
     subprocess.run(
-        ["rsvg-convert", "-w", "192", "-h", "192", "-o", str(output / "android-launcher-legacy.png")],
-        input=legacy.encode("utf-8"),
+        ["rsvg-convert", "-w", "192", "-h", "192", "-o", str(output / "android-launcher-legacy.png"), str(legacy)],
         check=True,
     )
     shutil.copy2(ROOT / "LICENSE", output / "LICENSE")

@@ -16,6 +16,7 @@ on:
       - 'src/horticalc/**'
       - 'frontend/**'
       - 'assets/horticalc.*'
+      - 'assets/nutrilab-launcher*.svg'
       - 'data/**'
       - 'recipes/**'
       - 'pyproject.toml'
