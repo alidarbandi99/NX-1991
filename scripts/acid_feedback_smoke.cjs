@@ -29,12 +29,30 @@ async function assertAcidFeedbackReview(page, acidName) {
   await page.locator("#stockDeliveryMode").selectOption("ab");
   const assignMaterials = async () => {
     const assignments = page.locator("#stockIngredients select[data-material]");
-    for (const choice of await assignments.all()) {
-      const name = await choice.getAttribute("data-material");
-      await choice.selectOption(name === acidName ? "separate" : "A");
+    // Opening the stock workspace asynchronously refreshes its ingredient
+    // table. Do not iterate an empty or previous recipe's controls.
+    await page.waitForFunction(name => {
+      const rows = [...document.querySelectorAll("#stockIngredients select[data-material]")];
+      return rows.some(row => row.dataset.material === name && !row.disabled)
+        && rows.some(row => row.dataset.material !== name && !row.disabled);
+    }, acidName);
+    const names = await assignments.evaluateAll(rows => rows.map(row => row.dataset.material));
+    for (const name of names) {
+      const matching = page.locator("#stockIngredients select[data-material=" + JSON.stringify(name) + "]");
+      await matching.selectOption(name === acidName ? "separate" : "A");
     }
+    await page.waitForFunction(name => {
+      const rows = [...document.querySelectorAll("#stockIngredients select[data-material]")];
+      return rows.some(row => row.dataset.material === name)
+        && rows.some(row => row.dataset.material !== name)
+        && rows.every(row => row.value === (row.dataset.material === name ? "separate" : "A"));
+    }, acidName);
   };
-  const isAB = payload => payload.settings.mode === "ab" && !payload.session_preview;
+  const isAB = payload => payload.settings.mode === "ab" && !payload.session_preview
+    && payload.recipe.fertilizers.some(row => row.name !== acidName && row.grams > 0)
+    && payload.recipe.fertilizers.some(row => row.name === acidName && row.grams > 0)
+    && payload.recipe.fertilizers.filter(row => row.grams > 0).every(row =>
+      payload.settings.assignments?.[row.name] === (row.name === acidName ? "separate" : "A"));
   await assignMaterials();
   // Switching from direct delivery changes the actual carrier-water volume.
   // The old fixed dose must not be accepted for the new preparation.
