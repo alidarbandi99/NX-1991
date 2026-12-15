@@ -2,8 +2,8 @@ import { reportMaterial } from "./farmer_report_format.js";
 import { downloadFarmerText } from "./farmer_report.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
 import { createTissueContextView } from "./science_context_view.js";
-import { manualAcidSolveSettings } from "./stock_acid_view.js";
-import { farmerAutomaticStockSettings, farmerBatchLiters } from "./farmer_stock_settings.js";
+import { farmerBatchLiters } from "./farmer_stock_settings.js";
+import { nutritionDeliverySettings } from "./nutrition_request.js";
 import {
   FALLBACK_SOLVER_CONFIG_DEFINITIONS,
   LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX,
@@ -570,13 +570,9 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
     notifications.reportError(null, t("solver.noAllowed"));
     return;
   }
-  if (balanceFarmerDraft) stockSettings = farmerAutomaticStockSettings(stockSettings, solverAdjusters, true);
-  const configuredDelivery = manualAcidSolveSettings(stockSettings, balanceFarmerDraft ? [] : solverAdjusters)
-    || (includeDelivery ? stockSettings || { schema_version: 2, mode: "direct", tanks: {} } : null);
-  // Farmer nutrition always requests automatic chemistry screening; preserve real evidence and unknowns.
-  const deliverySettings = includeDelivery && configuredDelivery
-    ? { ...configuredDelivery, chemistry_screen_enabled: true }
-    : configuredDelivery;
+  const deliverySettings = nutritionDeliverySettings(stockSettings, {
+    farmer: balanceFarmerDraft, adjusters: solverAdjusters, includeDelivery,
+  });
   renderSolverResults(null);
   const version = solveRequests.reserve();
   deliverySolvePending = Boolean(deliverySettings);
@@ -609,13 +605,15 @@ async function recommendFromBank({ automatic = false, balanceFarmerDraft = false
   recommendationRequest = version;
   if (recommendationStatus) recommendationStatus.textContent = t("solver.recommendationRunning");
   try {
-    const currentSettings = getStockSettings();
-    const stockSettings = balanceFarmerDraft ? farmerAutomaticStockSettings(currentSettings, solverAdjusters, true) : currentSettings;
-    const payload = JSON.parse(JSON.stringify(buildSolvePayload(true, stockSettings, balanceFarmerDraft)));
-    const proposal = await api.recommend({
-      ...payload, balance_farmer_draft: balanceFarmerDraft,
-      ...(stockSettings ? { stock_settings: { ...stockSettings, ...(balanceFarmerDraft ? { chemistry_screen_enabled: true } : {}) } } : {}),
-    }, t("errors.solveFailed"));
+    const stockSettings = nutritionDeliverySettings(getStockSettings(), {
+      farmer: balanceFarmerDraft, adjusters: solverAdjusters, includeDelivery: balanceFarmerDraft, recommending: true,
+    });
+    const payload = JSON.parse(JSON.stringify({
+      ...buildSolvePayload(true, stockSettings, balanceFarmerDraft),
+      balance_farmer_draft: balanceFarmerDraft,
+      ...(stockSettings ? { stock_settings: stockSettings } : {}),
+    }));
+    const proposal = await api.recommend(payload, t("errors.solveFailed"));
     if (!solveRequests.isCurrent(version)) return;
     const known = new Set(fertilizerOptions.map(({ name }) => name));
     if (!Array.isArray(proposal.recommended_names) || !proposal.recommended_names.length || proposal.recommended_names.some(name => !known.has(name))) {
@@ -623,7 +621,10 @@ async function recommendFromBank({ automatic = false, balanceFarmerDraft = false
     }
     // In smart mode the proposal is editable; never automatically apply or save it.
     updateSolverAllowedFertilizers(proposal.recommended_names, "replace", { persist: false });
-    lastSolveRequest = { ...payload, fertilizers_allowed: proposal.recommended_names };
+    lastSolveRequest = {
+      ...payload, fertilizers_allowed: proposal.recommended_names,
+      ...(proposal.delivery_plan?.settings ? { stock_settings: proposal.delivery_plan.settings } : {}),
+    };
     lastRecommendation = proposal;
     renderSolverResults({ ...proposal.result, delivery_plan: proposal.delivery_plan, delivery_error: proposal.delivery_error, delivery_checks: proposal.delivery_checks });
     renderRecommendationStatus(recommendationStatus, proposal, t, (value) => formatNumber(value, nutrientFormatter));

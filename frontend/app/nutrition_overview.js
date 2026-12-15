@@ -81,7 +81,7 @@ const directWords = {
   zh: ["水样设置","固定肥料剂量","高级求解设置","储罐与流量设置","关联土壤分析","关联植物组织分析","肥料选择工具"],
 };
 
-export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history, onLabIndustrialReview }) {
+export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history, onLabIndustrialReview, onIndustrialPreparation }) {
   const root = q("nutritionOverview");
   const sectionRoot = q("nutritionSections");
   const panel = q("nutritionDetailPanel");
@@ -124,7 +124,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function enterIndustrial() {
     if (solver.canReviewLabResult) { void onLabIndustrialReview(); return true; }
     if (!solver.canApplyResult) return false;
-    q("makeSolverStocks").click();
+    void onIndustrialPreparation();
     return true;
   }
   let pendingNotice = "";
