@@ -332,7 +332,8 @@ export function buildPracticalFarmerDocument({result,t,units,fertilizerCatalogue
   if(finalWarnings.length)sections.push({key:"warnings",title:t(farmerKey+"warnings"),lines:finalWarnings,expandable:true});
   sections.push(details,
     {key:"doses",title:t(farmerKey+"usedFertilizers"),headers:[t("common.fertilizer"),t("common.amount")],
-      rows:doses.map(row=>row.values),rowMeta:doses.map(row=>row.meta),leadLines:[t(farmerKey+"totalDoseNote")],
+      rows:doses.map(row=>row.values),rowMeta:doses.map(row=>row.meta),leadLines:[t(farmerKey+"totalDoseNote"),
+        ...(doses.some(row=>row.meta.unit==="g"&&row.meta.amount<.001)?[t(farmerKey+"traceDoseNote")]:[])],
       lines:doses.length?[]:[t("solver.noFertilizersCalculated")],expandable:true},
     {key:"technical",title:t(farmerKey+"nominalDiagnostics"),lines:technical,expandable:true},preparationControl(result,t));
   return {title:t("solver.clipboardTitle"),verified:status.verified,status:status.state,statusTitle:status.title,

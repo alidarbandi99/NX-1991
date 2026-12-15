@@ -8,8 +8,8 @@ test("tank allocations and acid estimates remain visible without authorizing an 
     ingredients: [{ name: "KNO3", assignment: "A" }],
     delivery: { manual_ph: { A: { measured_ph: 6 } }, irrigation_acid: { status: "estimated", chemical: "HNO3", target_ph: 5.8, estimated_product_ml: 12 } } };
   const text = farmerPreparationLines(plan, t, false).join("\n");
-  for (const value of ["prepDraft", "prepTank:A", "unusedTankList:B, L", "KNO3 | 50 g", "prepMeasuredPh: 6", "prepTargetPh: 5.8", "HNO3 · 12 mL"]) assert.ok(text.includes(value), value);
-  assert.ok(!text.includes("prepSequence"));
+  for (const value of ["prepDraft", "prepTank:A", "unusedTankList:B, L", "KNO3 | 50 g", "prepMeasuredPh: 6", "prepTargetPh: 5.8", "HNO3", "12 mL"]) assert.ok(text.includes(value), value);
+  assert.ok(!text.split("\n").includes(t("solver.farmer.prepSequence")),"unverified recipe cannot include executable sequence");
 });
 test("direct report uses exact dose and general sequence, not invented pH", () => {
   const text = farmerPreparationLines({ mode: "direct", ingredients: [{ name: "KNO3", assignment: "separate", recipe_amount: 50, unit: "g" }] }, t, true).join("\n");
@@ -51,4 +51,13 @@ test("Persian preparation quantities and grouped unused tanks are practical with
   assert.match(tank.rows[0][1],/۳۸٫۴۹ کیلوگرم/);
   assert.equal(tank.rowMeta[0].amount,38486.795);
   assert.match(section.children.find(child=>child.key==="unusedTanks").title,/B، C/);
+});
+
+test("sub-milligram dose remains present and has a practical weighing warning",async()=>{
+  const {farmerPreparationSection}=await import("../../frontend/app/farmer_preparation_report.js");
+  const section=farmerPreparationSection({mode:"direct",ingredients:[{name:"CuSO4",assignment:"separate",recipe_amount:0.000047476559,unit:"g"}]},t,false);
+  const direct=section.children.find(child=>child.scope==="direct");
+  assert.equal(direct.rowMeta[0].amount,0.000047476559);
+  assert.match(direct.rows[0][1],/µg/);
+  assert.ok(direct.lines.includes(t("solver.farmer.traceDoseNote")));
 });

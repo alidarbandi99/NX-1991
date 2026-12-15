@@ -7,7 +7,9 @@ function acidLines(advice,t,locale) {
   const mass=Number.isFinite(advice.estimated_product_g)?reportQuantity(advice.estimated_product_g,"g",locale):null;
   const product=advice.product_declaration;
   const strength=Number.isFinite(product?.concentration_wt_percent)?reportNumber(product.concentration_wt_percent,locale)+"%":null;
-  const lines=[t(key("prepAcidEstimate"))+": "+[advice.chemical,strength,dose,mass].filter(Boolean).join(" · ")];
+  const knownAcid=["HNO3","H2SO4","H3PO4"].includes(advice.chemical);
+  const acidName=knownAcid?t(key("acid"+advice.chemical))+" ("+advice.chemical+")":advice.chemical;
+  const lines=[t(key("prepAcidEstimate"))+": "+[acidName,strength,dose,mass].filter(Boolean).join(" · ")];
   if(Number.isFinite(advice.water_liters))lines.push(t(key("prepWaterVolume"))+": "+reportQuantity(advice.water_liters,"L",locale));
   if(advice.element&&Number.isFinite(advice.estimated_final_mg_l))lines.push(t(key("prepAcidNutrient"),{element:advice.element,amount:reportQuantity(advice.estimated_final_mg_l,"mg/L",locale)}));
   return [...lines,t("stock.acidSafety")];
@@ -25,6 +27,7 @@ function scopeSection({id,title,items,plan,t,locale,catalogue,tank,verified}) {
   })),catalogue,locale);
   const leadLines=[...(tank?.prepared?[t(key("prepExisting"))]:[]),...acidLines(advice,t,locale)];
   const lines=[];
+  if(doses.some(row=>row.meta.unit==="g"&&row.meta.amount<.001))lines.push(t(key("traceDoseNote")));
   if(Number.isFinite(reading.measured_ph))lines.push(t(key("prepMeasuredPh"))+": "+reportNumber(reading.measured_ph,locale));
   if(Number.isFinite(declared?.residual_meq_l))lines.push(t(key("prepResidual"))+": "+reportNumber(declared.residual_meq_l,locale));
   if(tank&&Number.isFinite(tank.factor))lines.push(t(key("prepFactor"))+": "+reportNumber(tank.factor,locale)+"×");
