@@ -6,6 +6,8 @@ from typing import Callable, Dict, List
 
 import numpy as np
 
+from .chemistry import DEFAULT_PORTFOLIO_MACRO_KEYS, DEFAULT_PORTFOLIO_MICRO_KEYS, N_FORM_KEYS
+
 
 def _nnls(A: np.ndarray, b: np.ndarray, tol: float = 1e-10, max_iter: int = 500) -> np.ndarray:
     m, n = A.shape
@@ -226,3 +228,178 @@ def _solve_weights(
         upper_bounds=variable_upper_bounds,
         dose_fit=dose_fit,
     )
+
+
+def _score_percent_errors(
+    objective_keys: List[str],
+    targets_raw: Dict[str, float],
+    achieved_elements: Dict[str, float],
+    *,
+    scale_eps_mg_per_l: float = 1.0,
+) -> tuple[float, ...]:
+    errors = _objective_percent_errors(
+        objective_keys, targets_raw, achieved_elements, scale_eps_mg_per_l=scale_eps_mg_per_l
+    )
+    return (max(errors, default=0.0),)
+
+
+def _signed_percent_error(target: float, achieved: float) -> float:
+    return 0.0 if target == 0.0 else (achieved - target) / target * 100.0
+
+
+def _objective_percent_errors(
+    objective_keys: List[str],
+    targets_raw: Dict[str, float],
+    achieved_elements: Dict[str, float],
+    *,
+    scale_eps_mg_per_l: float = 1.0,
+) -> tuple[float, ...]:
+    errors: list[float] = []
+    for key in objective_keys:
+        target = float(targets_raw.get(key, 0.0))
+        achieved_val = float(achieved_elements.get(key, 0.0))
+        error = (
+            achieved_val / scale_eps_mg_per_l * 100.0 if target == 0.0 else _signed_percent_error(target, achieved_val)
+        )
+        errors.append(abs(error))
+    return tuple(errors)
+
+
+def _percent_errors(
+    keys: list[str],
+    targets_raw: Dict[str, float],
+    achieved_elements: Dict[str, float],
+) -> list[float]:
+    errors: list[float] = []
+    for key in keys:
+        target_value = float(targets_raw.get(key, 0.0))
+        if target_value == 0.0:
+            continue
+        achieved_value = float(achieved_elements.get(key, 0.0))
+        errors.append(_signed_percent_error(target_value, achieved_value))
+    return errors
+
+
+def _rms_percent_error(
+    keys: list[str],
+    targets_raw: Dict[str, float],
+    achieved_elements: Dict[str, float],
+) -> float:
+    errors = _percent_errors(keys, targets_raw, achieved_elements)
+    if not errors:
+        return 0.0
+    squared_errors = [error**2 for error in errors]
+    return float(np.sqrt(sum(squared_errors) / len(squared_errors)))
+
+
+def _max_percent_error(
+    keys: list[str],
+    targets_raw: Dict[str, float],
+    achieved_elements: Dict[str, float],
+) -> float:
+    return max((abs(error) for error in _percent_errors(keys, targets_raw, achieved_elements)), default=0.0)
+
+
+def _default_portfolio_score(
+    objective_keys: List[str],
+    targets_raw: Dict[str, float],
+    achieved_elements: Dict[str, float],
+) -> tuple[float, ...]:
+    objective_key_set = set(objective_keys)
+    n_total_error = _max_percent_error(["N_total"], targets_raw, achieved_elements)
+    macro_keys = [key for key in DEFAULT_PORTFOLIO_MACRO_KEYS if key in objective_key_set]
+    micro_keys = [key for key in DEFAULT_PORTFOLIO_MICRO_KEYS if key in objective_key_set]
+    other_keys = [
+        key
+        for key in objective_keys
+        if key not in {"N_total", *DEFAULT_PORTFOLIO_MACRO_KEYS, *DEFAULT_PORTFOLIO_MICRO_KEYS, *N_FORM_KEYS}
+    ]
+    return (
+        n_total_error,
+        _max_percent_error(macro_keys, targets_raw, achieved_elements),
+        _rms_percent_error(macro_keys, targets_raw, achieved_elements),
+        _rms_percent_error(micro_keys, targets_raw, achieved_elements),
+        _max_percent_error(micro_keys, targets_raw, achieved_elements),
+        _rms_percent_error(other_keys, targets_raw, achieved_elements),
+    )
+
+
+def _singleton_supplier_pass(
+    *,
+    A: np.ndarray,
+    x_full: np.ndarray,
+    variable_mask_full: np.ndarray,
+    objective_keys: List[str],
+    targets_raw: Dict[str, float],
+    achieved_elements: Dict[str, float],
+    share_threshold: float,
+    max_regress_pp: float,
+    skip_keys: set[str] | None,
+    recompute_achieved_fn: Callable[[np.ndarray], Dict[str, float]],
+    mode: str = "overshoot",
+    use_potential_share: bool = False,
+    upper_bounds_full: np.ndarray | None = None,
+    scale_eps_mg_per_l: float = 1.0,
+) -> tuple[np.ndarray, Dict[str, float]]:
+    adjusted = x_full.copy()
+    skip = skip_keys or set()
+    for row, key in enumerate(objective_keys):
+        if key in skip:
+            continue
+        contrib_row = A[row, :] * adjusted
+        sum_row = float(np.sum(contrib_row))
+        potential_row = np.clip(A[row, :], 0.0, None)
+        sum_potential = float(np.sum(potential_row))
+        if sum_potential <= 0:
+            continue
+        if use_potential_share or sum_row <= 0:
+            base_row = potential_row
+            share_denominator = sum_potential
+        else:
+            base_row = contrib_row
+            share_denominator = sum_row
+        j_star = int(np.argmax(base_row))
+        share = base_row[j_star] / share_denominator if share_denominator > 0 else 0.0
+        if share < share_threshold:
+            continue
+        if not variable_mask_full[j_star]:
+            continue
+        if A[row, j_star] <= 0:
+            continue
+        target_value = float(targets_raw.get(key, 0.0))
+        achieved_value = float(achieved_elements.get(key, 0.0))
+        delta_mg_l = achieved_value - target_value
+        if mode == "overshoot":
+            if delta_mg_l <= 0:
+                continue
+            delta_g = delta_mg_l / A[row, j_star]
+            if delta_g <= 0:
+                continue
+            proposed = adjusted.copy()
+            proposed[j_star] = max(0.0, adjusted[j_star] - delta_g)
+        elif mode == "underfill":
+            if delta_mg_l >= 0:
+                continue
+            delta_g = (-delta_mg_l) / A[row, j_star]
+            if delta_g <= 0:
+                continue
+            proposed = adjusted.copy()
+            proposed[j_star] = adjusted[j_star] + delta_g
+            if upper_bounds_full is not None:
+                proposed[j_star] = min(proposed[j_star], upper_bounds_full[j_star])
+        else:
+            raise ValueError(f"Unknown singleton supplier mode: {mode}")
+        achieved_new = recompute_achieved_fn(proposed)
+        score_fn = _objective_percent_errors if mode == "overshoot" else _score_percent_errors
+        old_score = score_fn(objective_keys, targets_raw, achieved_elements, scale_eps_mg_per_l=scale_eps_mg_per_l)
+        new_score = score_fn(objective_keys, targets_raw, achieved_new, scale_eps_mg_per_l=scale_eps_mg_per_l)
+        improves = (mode == "overshoot" and achieved_new.get(key, 0.0) <= achieved_elements.get(key, 0.0)) or (
+            mode == "underfill" and achieved_new.get(key, 0.0) >= achieved_elements.get(key, 0.0)
+        )
+        regression_ok = all(
+            new_val <= old_val + max_regress_pp for new_val, old_val in zip(new_score, old_score, strict=True)
+        )
+        if improves and regression_ok:
+            adjusted = proposed
+            achieved_elements = achieved_new
+    return adjusted, achieved_elements
