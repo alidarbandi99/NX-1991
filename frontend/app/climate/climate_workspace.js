@@ -14,6 +14,7 @@ import { mountClimateCloud } from "./climate_cloud.js";
 import { mountClimateSensors } from "./climate_sensors.js";
 import { climateMeasurementFields as fields, collectClimateReports } from "./climate_shared_context.js";
 import { createClimateSession } from "./climate_session.js";
+import { climateSampleReading, loadClimateSample } from "./climate_approved_dashboard.js";
 import { printFarmerReport, farmerReportText } from "../farmer_report.js";
 import { makeWaterReportPdf } from "../water_lab_pdf.js";
 
@@ -90,6 +91,10 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   let cloud;
   let onlineMode = false;
   let dayReport;
+  let dashboardSample;
+  let sampleRequested = false;
+  let savedDashboardReport;
+  let savedDashboardRevision = 0;
   let journalRevision = 0;
   let busy = false;
   let autoTimer;
@@ -110,7 +115,8 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       const value = parseAssayInput(input.value);
       if (Number.isFinite(value)) draft[key] = value;
     }
-    renderClimateOverview(session.report, dayReport, i18n, selectedClimateReference(referenceBank), draft);
+    const editing = Number.isFinite(draft.air_temp_c) || Number.isFinite(draft.rh_percent);
+    renderClimateOverview(session.report || (!editing ? savedDashboardReport : null), dayReport, i18n, selectedClimateReference(referenceBank), draft, dashboardSample, lightPicker?.getReport());
   };
 
   function formatNumber(value, digits = 3) {
@@ -135,6 +141,8 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
 
   function clearReport() {
     const hadReport = session.report !== null;
+    savedDashboardRevision++;
+    savedDashboardReport = null;
     session.invalidate();
     if (hadReport) onReading?.(null);
     refreshOverview();
@@ -148,6 +156,8 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
 
   function clearHistory() {
     journalRevision++;
+    savedDashboardRevision++;
+    savedDashboardReport = null;
     dayReport = null;
     refreshOverview();
     q("climateHistoryResult").replaceChildren();
@@ -160,6 +170,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     const title = element("span", `${t(key)} (${unit})`);
     const input = element("input");
     input.inputMode = "decimal";
+    if (Object.hasOwn(climateSampleReading, key)) input.placeholder = String(climateSampleReading[key]);
     input.setAttribute("aria-label", key);
     if (index < 2) input.required = true;
     input.addEventListener("input", () => { input.removeAttribute("aria-invalid"); clearReport(); });
@@ -457,6 +468,15 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       if (revision !== journalRevision) return;
       dayReport = data;
       renderHistory(data);
+      if (data.entries?.length && !session.report) {
+        const token = ++savedDashboardRevision;
+        const latest = data.entries.at(-1);
+        void api.postJson("/climate/manual-reading", latest.reading, t("invalid")).then(report => {
+          if (token !== savedDashboardRevision || revision !== journalRevision || session.report) return;
+          savedDashboardReport = {...report, stored: true};
+          refreshOverview();
+        }).catch(() => {});
+      }
       refreshOverview();
       q("climateJournalAnalyze").disabled = q("climateHistoryExport").disabled = q("climateHistoryPrint").disabled = q("climateHistoryPdf").disabled = !data.entries.length;
     } catch (error) {
@@ -630,7 +650,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     const key=action || "overview";
     setMode(key === "online");
     selectClimateDetail(key,i18n,onBack);
-    if (key === "overview") { refreshOverview(); return; }
+    if (key === "overview") { refreshOverview(); ensureSample(); return; }
     if (key === "history") void loadHistory();
     if (key === "reference") renderReferences(referenceBank,i18n);
     targetPicker?.refresh();
@@ -647,8 +667,14 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   document.addEventListener("agrinest:climate-detail-open", event => {
     if (["context", "history"].includes(event.detail)) openOverviewDetail(event.detail);
   });
+  function ensureSample() {
+    if (sampleRequested) return;
+    sampleRequested = true;
+    void loadClimateSample(api).then(sample => { dashboardSample = sample; refreshOverview(); }).catch(() => { sampleRequested = false; });
+  }
   document.addEventListener("agrinest:climate-overview-open", () => {
     refreshOverview();
+    ensureSample();
     void loadHistory();
   });
   q("climateDetailPanel").addEventListener("keydown",event=>{

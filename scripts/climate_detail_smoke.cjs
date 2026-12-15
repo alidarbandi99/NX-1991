@@ -39,13 +39,17 @@ async function route(dialog, group, detail) {
     await page.locator("#climateV4").waitFor();
   }
   const metrics={crop:"crop",period:"period",zone:"zone_id",air_temp_c:"air_temp_c",rh_percent:"rh_percent",ppfd_umol_m2_s:"ppfd_umol_m2_s",co2_ppm:"co2_ppm",leaf_temp_c:"leaf_temp_c"};
-  const selector=metrics[detail] ? '#climateV4 button:has([data-cl-value="'+metrics[detail]+'"])' : '#climateV4 [data-cl-action="'+detail+'"]';
-  await page.locator(selector).first().click();
+  if (["readings","history","online"].includes(detail)) {
+    await page.locator('#climateV4 [data-cl-action="'+detail+'"]').click();
+  } else {
+    await page.locator('#climateV4 [data-cl-action="readings"]').click();
+    await page.locator('#climateTools [data-cl-action="'+detail+'"]').first().click();
+  }
   if (metrics[detail]) {
     await quick.waitFor();
     assert.equal(await quick.getAttribute("data-navigation-key"),detail);
-    assert.equal(await page.locator("#climateV4").isVisible(),true);
-    assert.equal(await dialog.isVisible(),false);
+    assert.equal(await page.locator("#climateV4").isVisible(),false);
+    assert.equal(await dialog.isVisible(),true);
     assert.equal(await page.locator("dialog[open]").count(),1);
     assert.ok(await quick.evaluate(el => el.matches(":modal") && el.offsetHeight <= globalThis.innerHeight*.65+1));
     checked.push(group + ":" + detail);
@@ -319,7 +323,8 @@ async function analysis(page,dialog) {
     await page.evaluate(async()=>{const {setLocale}=await import("/i18n/runtime.js");setLocale("fa",{persist:false});await document.fonts.ready;});
     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
     await page.locator('#mobileModules [data-dashboard-route="climate"]').click();
-    await page.locator('#climateV4 button:has([data-cl-value="zone_id"])').click();
+    await page.locator('#climateV4 [data-cl-action="readings"]').click();
+    await page.locator('#climateTools [data-cl-action="zone"]').click();
     const dialog=page.locator("#climateDetailPanel");
     await page.locator("#climateQuickEdit").waitFor();
     await manual(page,dialog);

@@ -1,107 +1,13 @@
 import { climateText } from "./climate_v4_messages.js";
 import { detailRoutes, measurementActions } from "./climate_routes.js";
-import { climateJournalPoints, sampleStatistics } from "./climate_visuals.js";
 export { detailRoutes } from "./climate_routes.js";
 const q = id => document.getElementById(id);
-const ns = "http://www.w3.org/2000/svg";
-const series = [["air_temp_c","reading","var(--ag-amber)","°C","meanTemp"],["rh_percent","reading","var(--ag-blue)","%","meanRh"],["air_vpd_kpa","physics","var(--ag-green)","kPa","meanVpd"]];
+import { renderApprovedClimate } from "./climate_approved_dashboard.js";
 export const equipment = [["heating_on","heating"],["ventilation_on","vent"],["cooling_on","cooling"],["shading_on","shading"],["supplemental_light_on","supplemental"]];
 const locale = () => document.documentElement.lang || "en";
 const t = key => climateText(locale(),key);
-const format = value => Number.isFinite(value) ? new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value) : typeof value === "string" && value.trim() ? value : "—";
-function display(key, value) {
-  q("climateV4").querySelectorAll('[data-cl-value="' + key + '"]').forEach(el => { el.textContent = format(value); });
-}
-function svg(tag, attrs) {
-  const el = document.createElementNS(ns,tag);
-  for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,String(value));
-  return el;
-}
-function renderTrend(entries) {
-  const plot = q("clTrendData");
-  plot.replaceChildren();
-  const scales = [];
-  for (const [key,part,color,unit,mean] of series) {
-    const points = climateJournalPoints(entries,key,part).sort((a,b)=>a.minute-b.minute);
-    const stats = sampleStatistics(points);
-    display(mean,stats.mean);
-    if (!points.length) continue;
-    const {min: low, max: high} = stats;
-    const span = high-low;
-    scales.push(t(key) + ": " + format(low) + "–" + format(high) + " " + unit);
-    for (const point of points) {
-      const dot = svg("circle",{cx:24+297*point.minute/1440,cy:span ? 94-84*(point.value-low)/span : 52,r:2.3,fill:color});
-      const tip = svg("title",{});
-      tip.textContent = format(point.value)+" "+unit;
-      dot.append(tip);
-      plot.append(dot);
-    }
-  }
-  q("clTrendEmpty").setAttribute("visibility",scales.length ? "hidden" : "visible");
-  if (scales.length) for (const hour of [0,6,12,18,24]) {
-    const label = svg("text",{x:24+297*hour/24,y:104,"text-anchor":"middle","font-size":8,fill:"var(--ag-muted)"});
-    label.textContent = String(hour).padStart(2,"0")+":00";
-    plot.append(label);
-  }
-  q("clTrendScales").textContent = scales.length ? t("scale")+" · "+scales.join(" | ") : "";
-  q("clTrend").setAttribute("aria-label",scales.length ? scales.join(" | ") : t("noMeasurements"));
-  q("clSampleNote").textContent = entries.length ? format(entries.length)+" "+t("sampleMean") : t("noSaved");
-}
-function renderGauge(air) {
-  const pointer = q("clGaugePointer");
-  pointer.setAttribute("visibility",Number.isFinite(air)?"visible":"hidden");
-  q("clGaugeRange").textContent = "";
-  if (!Number.isFinite(air)) return;
-  const low=Math.min(0,air), high=Math.max(3,air), angle=Math.PI*(1-(air-low)/(high-low));
-  pointer.setAttribute("cx",String(80+64*Math.cos(angle)));
-  pointer.setAttribute("cy",String(82-64*Math.sin(angle)));
-  q("clGaugeRange").textContent = format(low)+"–"+format(high)+" kPa";
-}
-function renderOverviewNotes(current, dewpointMargin, hasTarget) {
-  const notes = [];
-  if (!current) notes.push(t("noMeasurements"));
-  else if (Number.isFinite(dewpointMargin)) notes.push(t(dewpointMargin > 0 ? "aboveDew" : "condensation"));
-  if (!hasTarget) notes.push(t("noTarget"));
-  notes.push(t("noLive"));
-  q("clNotes").replaceChildren(...notes.map(note => {
-    const item = document.createElement("li");
-    item.textContent = note;
-    return item;
-  }));
-}
-
-function sourceLabel(current, report, editing) {
-  if (!current) return t("noReading");
-  if (!report && editing) return t("manual");
-  return t(!report || report.stored ? "saved" : "manual") + " · " + (current.reading?.timestamp || "—");
-}
-
-function displayCurrentReading(reading,draft,report) {
-  for (const key of ["zone_id","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]) display(key, key === "zone_id" ? draft.zone_id ?? reading[key] : key === "ppfd_umol_m2_s" ? report?.light_snapshot?.inside?.ppfd_umol_m2_s ?? reading[key] : reading[key]);
-}
-export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
-  const root = q("climateV4");
-  if (!root) return;
-  root.querySelectorAll("[data-cl-text]").forEach(el=>{el.textContent=t(el.dataset.clText);});
-  root.querySelector('[data-cl-action="vpd"]').setAttribute("aria-label",t("vpd"));
-  const entries = Array.isArray(day?.entries) ? day.entries : [];
-  const latestSaved = entries.at(-1);
-  const editing = [...measurementActions].some(key => Number.isFinite(draft[key]));
-  const current = report || (editing ? {reading:draft} : latestSaved);
-  const reading = current?.reading || {}, physics = current?.physics || {};
-  displayCurrentReading(reading,draft,current);
-  display("crop",selected ? i18n.t("science.lightCrop_"+selected.crop) : null);
-  display("period",q("climateExpertPeriod").selectedOptions[0]?.textContent);
-  for (const key of ["air_vpd_kpa","leaf_vpd_kpa","dewpoint_c"]) display(key,physics[key]);
-  const band = report?.vpd_chart?.target_kpa;
-  const valid = Array.isArray(band) && band.length===2 && band.every(Number.isFinite) && band[1]>band[0];
-  const tempRange=selected?.profile?.[selected.period+"_air_temp_c"];
-  display("target",valid ? band.map(format).join("–")+" kPa" : tempRange ? format(tempRange.min)+"–"+format(tempRange.max)+" °C" : null);
-  q("clSource").textContent = sourceLabel(current,report,editing);
-  q("clTargetNote").textContent = t(valid?"documentedTarget":"noTarget");
-  renderGauge(physics.air_vpd_kpa);
-  renderOverviewNotes(current, physics.leaf_dewpoint_margin_c, valid);
-  renderTrend(entries);
+export function renderClimateOverview(report, day, i18n, selected, draft = {}, sample = null, dli = null) {
+  renderApprovedClimate({report, day, i18n, selected, draft, sample, dli});
 }
 const readingExtras = new Set(["ppfd_umol_m2_s", "illuminance_lux", "co2_ppm", "indoor_light_spectrum"]);
 let revealFrame;
@@ -141,6 +47,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
   const visible = new Set([detailRoutes[action], "climateStatus"]);
   if (context || reading) visible.add("climateContextPanel");
   if (reading) {
+    visible.add("climateTools");
     visible.add("climateEquipmentPanel");
     visible.add("climateTargetsPanel");
   }
@@ -186,7 +93,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
 }
 
 export function bindClimateOverview({openDetail, refresh, setOffline}) {
-  q("climateV4").addEventListener("click",event=>{
+  q("climateModule").addEventListener("click",event=>{
     const button=event.target.closest("[data-cl-action]");
     if (!button) return;
     const metric=button.querySelector("[data-cl-value]")?.dataset.clValue;

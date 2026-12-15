@@ -96,14 +96,18 @@ async function assertApprovedHomeActions(page) {
   await openModule("climate", "#climateV4");
   const climate = page.locator("#climateV4");
   await climate.waitFor();
-  assert.equal(await climate.locator(".cl-tabs button").count(), 4);
+  assert.equal(await climate.locator(".cv-actions button").count(), 3);
   assert.equal(await page.locator(".app-rail").isVisible(), false);
   assert.equal(await page.locator("#nutritionOverview").isVisible(), false);
   assert.equal(await page.locator("#solverMode").isVisible(), false);
-  assert.equal(await climate.locator("#clGaugePointer").getAttribute("visibility"), "hidden");
-  assert.equal(await climate.locator("#clTrendData circle").count(), 0);
+  await climate.locator(".cv-chart").first().waitFor();
+  assert.equal(await climate.locator(".cv-chart").count(), 4);
   for (const [action, control] of [["readings","#climateFields"],["light","#climateLightPlanner"],["history","#climateHistory"],["reference","#climateV4References"],["engineering","#climateEngineeringPlanner"],["targets","#climatePresetPicker"],["sensors","#climateSensorsPlanner"],["online","#climateCloudPlanner"],["ventilation","#climateVentPlanner"],["report","#climateResult"]]) {
-    await climate.locator('[data-cl-action="' + action + '"]').first().click();
+    if (["readings","history","online"].includes(action)) await climate.locator('[data-cl-action="' + action + '"]').first().click();
+    else {
+      await climate.locator('[data-cl-action="readings"]').click();
+      await page.locator('#climateTools [data-cl-action="'+action+'"]').click();
+    }
     const climateDialog = page.locator("#climateDetailPanel");
     await climateDialog.locator(control).waitFor();
     assert.equal(await climateDialog.getAttribute("data-navigation-key"), action);
@@ -127,24 +131,29 @@ async function assertApprovedHomeActions(page) {
   const climateDetail = page.locator("#climateDetailPanel");
   const climateQuick = page.locator("#climateQuickEdit");
   for (const [metric, value] of [["crop","pepper"],["period","day"]]) {
-    await climate.locator('button:has([data-cl-value="' + metric + '"])').click();
+    await climate.locator('[data-cl-action="readings"]').click();
+    await page.locator('#climateTools button:has([data-cl-value="' + metric + '"])').click();
     await climateQuick.waitFor({state:"visible"});
     assert.equal(await climateQuick.getAttribute("data-navigation-key"),metric);
-    assert.equal(await climateDetail.isVisible(),false);
+    assert.equal(await climateDetail.isVisible(),true);
     assert.ok(await climateQuick.evaluate(el=>el.matches(":modal")));
     await climateQuick.locator('[data-cl-bank-value="' + value + '"]').click();
     await climateQuick.waitFor({state:"hidden"});
+    await page.goBack();
     await climate.waitFor();
   }
   assert.equal(await page.locator("#climateExpertCrop").inputValue(),"pepper");
   assert.equal(await page.locator("#climateExpertPeriod").inputValue(),"day");
-  await climate.locator('.cl-dock [data-cl-action="targets"]').click();
+  await climate.locator('[data-cl-action="readings"]').click();
+  await page.locator('#climateTools [data-cl-action="targets"]').click();
   await climateDetail.locator("#climatePresetRange").waitFor();
   assert.match(await climateDetail.locator("#climatePresetRange").innerText(), /22–30/);
   await page.goBack();
   await climateDetail.waitFor({state:"hidden"});
   await climate.waitFor();
-  assert.match(await climate.locator('[data-cl-value="target"]').innerText(), /22–30/);
+  await climate.locator('[data-cl-action="readings"]').click();
+  assert.match(await page.locator('#climateTools [data-cl-value="target"]').innerText(), /22–30/);
+  await page.goBack();
   await modulesTab.click();
   await openModule("solver", "#nutritionOverview");
   assert.equal(Object.keys(navigationTimes).length, 8);
