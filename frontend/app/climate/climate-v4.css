@@ -1,4 +1,53 @@
 /* Climate workspace: layout, controls, reports and screen skin. Colour authority: agrinest-palette.css. */
+/* Module-specific layout formerly dispersed in dashboard styles. */
+#climateV4,
+#climateDetailPanel { --ag-module-accent: var(--ag-climate); }
+
+.climate-zone-panel {
+  grid-area: zone;
+  min-width: 0;
+  margin: 0;
+}
+
+.climate-zone-panel .climate-grid { grid-template-columns: minmax(0, 1fr); }
+
+.climate-journal-panel {
+  grid-area: journal;
+  min-width: 0;
+  margin: 0;
+}
+
+.climate-journal-panel[hidden] { display: none; }
+
+.climate-journal-panel canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#climateOverviewMetrics {
+  grid-area: metrics;
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-card-radius);
+  background: var(--ag-surface);
+}
+
+#climateOverviewMetrics :is(h3, p) {
+  margin-block: 0.25rem;
+}
+
+@media (width <= 1050px) {
+  .climate-zone-panel .climate-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+}
+
+@media screen {
+  :where(html[data-ui-layout="mobile"]) #climateTitle {
+    flex: 1;
+  }
+}
+
 .climate-workspace {
   width: min(94vw, 780px);
 }

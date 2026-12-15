@@ -32,3 +32,13 @@ def test_climate_scientific_resources_and_adapters_are_local():
     assert not (repo / "api/climate_cloud.py").exists()
     config = (repo / "pyproject.toml").read_text(encoding="utf-8")
     assert '"horticalc.science_reference.climate_core" = ["*.json"]' in config
+
+
+def test_retired_climate_dialog_has_no_runtime_styles():
+    for path in frontend_path("styles").glob("*.css"):
+        css = path.read_text(encoding="utf-8")
+        assert "#climateDialog" not in css, path
+        assert ".climate-overview" not in css, path
+    dashboard = frontend_path("styles/dashboard.css").read_text(encoding="utf-8")
+    assert "#climateOverviewMetrics" not in dashboard
+    assert ".climate-zone-panel" not in dashboard

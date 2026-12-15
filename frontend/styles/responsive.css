@@ -201,30 +201,25 @@
 /* Keep translated captions in normal flow. Do not alter chart labels, raster
  * geometry, numeric inputs, or deliberately scrollable scientific tables. */
 @media screen and (width <= 600px) {
-  :is(#mobileAtlas, #soilTestDialog, #waterLab, #plantTissueDialog, #climateV4, #climateDialog, #nutritionOverview, #stockSolutionPanel, #mobileSettings) :is(button, label, h2, h3, p, small, [role="status"]) {
+  :is(#mobileAtlas, #soilTestDialog, #waterLab, #plantTissueDialog, #climateV4, #climateDetailPanel, #nutritionOverview, #stockSolutionPanel, #mobileSettings) :is(button, label, h2, h3, p, small, [role="status"]) {
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
 
-  :is(#mobileAtlas, #soilTestDialog, #waterLab, #plantTissueDialog, #climateV4, #climateDialog, #nutritionOverview, #stockSolutionPanel, #mobileSettings) button {
+  :is(#mobileAtlas, #soilTestDialog, #waterLab, #plantTissueDialog, #climateV4, #climateDetailPanel, #nutritionOverview, #stockSolutionPanel, #mobileSettings) button {
     white-space: normal;
     line-height: 1.25;
   }
 
-  :is(#soilTestDialog, #waterLab, #plantTissueDialog, #climateDialog, #stockSolutionPanel, #mobileSettings) :is(input, select, textarea) {
+  :is(#soilTestDialog, #waterLab, #plantTissueDialog, #climateDetailPanel, #stockSolutionPanel, #mobileSettings) :is(input, select, textarea) {
     min-inline-size: 0;
     max-inline-size: 100%;
   }
 }
 
 /* Keep inactive tools out of the scroll flow while preserving live controls. */
-:is(#climateDialog, #landAssessmentDialog) [data-detail-hidden] {
+#landAssessmentDialog [data-detail-hidden] {
   display: none !important;
-}
-
-#climateDialog[data-cl-focused="true"] .climate-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
 }
 
 #landAssessmentDialog[data-land-focused="true"] .mobile-workspace-links {
@@ -272,7 +267,7 @@
   overflow-wrap: anywhere;
 }
 
-:is(#climateDialog, #landAssessmentDialog, #nutritionDetailDialog) > .detail-dialog-heading {
+:is(#landAssessmentDialog, #nutritionDetailDialog) > .detail-dialog-heading {
   position: sticky;
   inset-block-start: 0;
   z-index: 4;

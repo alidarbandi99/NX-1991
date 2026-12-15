@@ -623,14 +623,6 @@
     --mobile-workspace-tint: color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface));
   }
 
-  :where(html[data-ui-layout="mobile"]) #climateDialog {
-    --mobile-workspace-tint: color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
-  }
-
-  :where(html[data-ui-layout="mobile"]) #climateTitle {
-    flex: 1;
-  }
-
   :where(html[data-ui-platform="android"], html[data-ui-platform="ios"]) .app-shell:is([data-workspace="water-lab"], [data-workspace="soil"], [data-workspace="tissue"], [data-workspace="settings"]) > .app-rail {
     display: none;
   }
