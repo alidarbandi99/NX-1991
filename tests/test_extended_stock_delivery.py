@@ -1855,3 +1855,29 @@ def test_manual_ec_observations_bound_to_preparation_without_changing_nutrients(
     assert stale["values_mS_cm_at_25"] == {}
     payload["settings"]["manual_ec_measurements"]["values_mS_cm_at_25"]["final"] = -1
     assert api_client.post("/stock-solutions/plan", json=payload).status_code == 422
+
+
+@pytest.mark.parametrize("chemical,element", [("HNO3", "N_total"), ("H2SO4", "S"), ("H3PO4", "P")])
+def test_farmer_calculate_rebalances_selected_tank_acid_once(api_client, chemical, element):
+    advice = {"chemical": chemical, "concentration_wt_percent": 31.7, "density_g_ml": 1.21,
+              "water_liters": 80, "alkalinity_meq_l": 2.4, "residual_meq_l": 0.5}
+    response = api_client.post("/solve", json={
+        "liters": 1000, "targets": {"K": 100, element: 50},
+        "water_profile": {"mg_per_l": {"K": 0, "NO3": 0, "NH4": 0, "P": 0, "SO4": 0}},
+        "solver_config": {"s_objective_enabled": True},
+        "fertilizers_allowed": ["KNO₃"],
+        "stock_settings": {"mode": "ab", "tanks": {"A": {"liters": 100, "factor": 100}, "B": {"liters": 100, "factor": 100}},
+                           "assignments": {"KNO₃": "A"}, "water_acid_advice": {"A": advice}},
+        "balance_farmer_draft": True, "auto_stock_acid": True,
+    })
+    assert response.status_code == 200, response.text
+    result = response.json()
+    plan = result["delivery_plan"]
+    row = plan["delivery"]["manual_ph"]["A"]["water_treatment"]
+    name = row["matched_solver_product"]
+    assert row["accounted_in_stock"]
+    assert not plan["delivery"]["acid_accounting"]["requires_review"]
+    assert result["stock_acid_fixed_doses"][name] == pytest.approx(row["delivered_product_ml"])
+    assert plan["delivery"]["direct_liquid_liters"] == 0
+    assert plan["final_solution"]["contribution_balance"]["elements"][element]["ph_adjuster_contribution_mg_per_l"] == pytest.approx(row["estimated_final_mg_l"], rel=1e-4)
+    assert "irrigation_acid" not in plan["settings"]

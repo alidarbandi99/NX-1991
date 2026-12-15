@@ -50,7 +50,7 @@ import { createLatestRequestGate } from "../request_gate.js";
 
 export function createSolverController({
   api, i18n, notifications, units, water, getSelectedFertilizers,
-  onApplyResult, onFixedAmountsChange = () => {}, onSolved = () => {}, isActive,
+  onApplyResult, onFixedAmountsChange = () => {}, onSolved = () => {}, onAcidCatalogueChange = () => {}, isActive,
   getStockSettings = () => null,
 }) {
 const solverTargetsTableEl = qs("#solverTargetsTable");
@@ -279,7 +279,8 @@ function buildSolvePayload(recommending = false, stockSettings = null, farmer = 
   requireValidInputs();
   const liters = farmer ? farmerBatchLiters(stockSettings, units.liters) : units.liters;
   if (!Number.isFinite(liters) || liters <= 0) throw new RangeError(t("stock.invalidSettings"));
-  const fixedGrams = liters === units.liters ? solverFixedGrams : scaleAmountsByVolume(solverFixedGrams, units.liters, liters);
+  const scaledFixed = liters === units.liters ? solverFixedGrams : scaleAmountsByVolume(solverFixedGrams, units.liters, liters);
+  const fixedGrams = farmer ? Object.fromEntries(Object.entries(scaledFixed).filter(([name])=>!solverAdjusters.has(name))) : scaledFixed;
   const draft = tissueContextView.wueDraft();
   return { ...createSolvePayload({
     nutrientLimits: buildNutrientLimits(),
@@ -292,9 +293,9 @@ function buildSolvePayload(recommending = false, stockSettings = null, farmer = 
     waterMgPerL: water.buildWaterPayload(),
     roMgPerL: water.buildRoPayload?.(),
     osmosisPercent: water.requireOsmosisPercent(),
-    allowedFertilizers: solverAllowedFertilizers,
+    allowedFertilizers: farmer ? solverAllowedFertilizers.filter(name=>!solverAdjusters.has(name)) : solverAllowedFertilizers,
     fixedGrams,
-    phAdjusterNames: [...solverAdjusters],
+    phAdjusterNames: farmer ? [] : [...solverAdjusters],
     ureaAsNh4: solverUreaToggle.checked,
     solverConfig: buildCurrentSolverConfig(),
   }), ...(draft ? { tissue_wue: draft.input } : {}), ...tissueContextView.labPayload() };
@@ -532,8 +533,14 @@ async function copySolverResultsToClipboard() {
 
 async function solveRecipe(stockSettings = null, balanceFarmerDraft = false) {
   const payload = buildSolvePayload(false, stockSettings, balanceFarmerDraft);
-  const data = await api.solve({ ...payload, evaluate_remedies: !balanceFarmerDraft, balance_farmer_draft: balanceFarmerDraft, ...(stockSettings ? { stock_settings: stockSettings } : {}) }, t("errors.solveFailed"));
-  return { data, payload: { ...payload, ...(stockSettings ? { stock_settings: stockSettings } : {}) } };
+  const data = await api.solve({ ...payload, evaluate_remedies: !balanceFarmerDraft, balance_farmer_draft: balanceFarmerDraft, auto_stock_acid: balanceFarmerDraft, ...(stockSettings ? { stock_settings: stockSettings } : {}) }, t("errors.solveFailed"));
+  const acids = data.stock_acid_fixed_doses;
+  const actual = acids ? {
+    ...payload, fixed_grams: {...payload.fixed_grams,...acids},
+    fertilizers_allowed: [...new Set([...payload.fertilizers_allowed,...Object.keys(acids)])],
+    ph_adjuster_names: Object.keys(acids),
+  } : payload;
+  return { data, payload: { ...actual, ...(stockSettings ? { stock_settings: data.delivery_plan?.settings || stockSettings } : {}) } };
 }
 
 async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery = false, balanceFarmerDraft = false, ensureAutomaticSelection = false } = {}) {
@@ -549,8 +556,8 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
     notifications.reportError(null, t("solver.noAllowed"));
     return;
   }
-  if (balanceFarmerDraft) stockSettings = farmerAutomaticStockSettings(stockSettings, solverAdjusters);
-  const configuredDelivery = manualAcidSolveSettings(stockSettings, solverAdjusters)
+  if (balanceFarmerDraft) stockSettings = farmerAutomaticStockSettings(stockSettings, solverAdjusters, true);
+  const configuredDelivery = manualAcidSolveSettings(stockSettings, balanceFarmerDraft ? [] : solverAdjusters)
     || (includeDelivery ? stockSettings || { schema_version: 2, mode: "direct", tanks: {} } : null);
   // Farmer nutrition always requests automatic chemistry screening; preserve real evidence and unknowns.
   const deliverySettings = includeDelivery && configuredDelivery
@@ -562,6 +569,14 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
   try {
     const { data, payload } = await solveRecipe(deliverySettings, balanceFarmerDraft);
     if (!solveRequests.isCurrent(version)) return;
+    if (Object.keys(data.stock_acid_fixed_doses || {}).some(name=>!fertilizerOptions.some(item=>item.name===name))) {
+      const catalogue = await api.fetchFertilizers(t("errors.loadFertilizers"));
+      if (!solveRequests.isCurrent(version)) return;
+      // Registration is an explicit part of Calculate. Refresh the shared catalogue
+      // before rendering units and saving the actual result; no second UI state.
+      setFertilizers(catalogue, { persist: false });
+      onAcidCatalogueChange(catalogue);
+    }
     lastSolveRequest = payload;
     renderSolverResults(data);
     onSolved(data);
@@ -588,7 +603,7 @@ async function recommendFromBank({ automatic = false, balanceFarmerDraft = false
   if (recommendationStatus) recommendationStatus.textContent = t("solver.recommendationRunning");
   try {
     const currentSettings = getStockSettings();
-    const stockSettings = balanceFarmerDraft ? farmerAutomaticStockSettings(currentSettings, solverAdjusters) : currentSettings;
+    const stockSettings = balanceFarmerDraft ? farmerAutomaticStockSettings(currentSettings, solverAdjusters, true) : currentSettings;
     const payload = JSON.parse(JSON.stringify(buildSolvePayload(true, stockSettings, balanceFarmerDraft)));
     const proposal = await api.recommend({
       ...payload, balance_farmer_draft: balanceFarmerDraft,

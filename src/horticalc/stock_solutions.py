@@ -965,6 +965,16 @@ def _apply_prepared_stock(tanks, assignments, doses, liters):
         tank["dose_ml_per_l"] = 1000 / factor
 
 
+def _preparation_acid_pair_risks(tank, advice, fertilizers, mm):
+    if tank["id"] == "direct":
+        return {}
+    acid = Fertilizer(advice.chemical, True, advice.density_g_ml, advice.assay(mm))
+    return {
+        item["name"]: risks for item in tank.get("ingredients", [])
+        if (risks := _pair_risks(acid, fertilizers[item["name"]]))
+    }
+
+
 def _manual_water_treatments(settings, treatment_tanks, liters, fertilizers, mm, adjusters, overlapping):
     """Report each treatment against its own preparation volume and withdrawal."""
     reports = {}
@@ -986,12 +996,18 @@ def _manual_water_treatments(settings, treatment_tanks, liters, fertilizers, mm,
             try:
                 treatment = advice.estimate(mm, fraction, liters)
                 matched = advice.matching_product(fertilizers, mm)
+                risks = _preparation_acid_pair_risks(tank, advice, fertilizers, mm) if treatment["estimated_product_ml"] > 0 else {}
                 other_liquid_ml = sum(
                     item["stock_amount"]
                     for item in tank.get("ingredients", [])
                     if item["unit"] == "mL" and not (item["name"] == matched and matched in adjusters)
                 )
-                if preparation_liters + (other_liquid_ml + treatment["estimated_product_ml"]) / 1000 > tank["liters"]:
+                if treatment["estimated_product_ml"] > 0 and tank.get("prepared") is not None:
+                    report["reason"] = "material_changed"
+                elif risks:
+                    report["reason"] = "pair_risk"
+                    report["incompatible_materials"] = risks
+                elif preparation_liters + (other_liquid_ml + treatment["estimated_product_ml"]) / 1000 > tank["liters"]:
                     report["reason"] = "preparation_water_exceeds_volume"
                 else:
                     report = {
@@ -1419,6 +1435,9 @@ def plan_stock_solutions(
     water_treatments = _manual_water_treatments(
         settings, treatment_tanks, liters, fertilizers, molar_masses, adjusters, overlapping_direct_treatment
     )
+    for scope, treatment in water_treatments.items():
+        for name, risks in treatment.get("incompatible_materials", {}).items():
+            finding("pair_risk", [treatment["chemical"], name], scope, risks)["blocks_export"] = True
     _allocate_stock_water_acid(ingredients, active_tanks, water_treatments, adjusters)
     stock_fraction = sum(1 / tank["factor"] for tank in active_tanks)
     direct_liquid_liters = sum(

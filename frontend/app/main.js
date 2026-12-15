@@ -113,6 +113,10 @@ solver = createSolverController({
   onApplyResult: (options) => calculator.applySolverResult(options),
   onFixedAmountsChange: () => profiles?.refreshSetupWarning(),
   onSolved: () => history?.refresh(),
+  onAcidCatalogueChange(fertilizers) {
+    calculator.setFertilizers(fertilizers);
+    editor.setData(fertilizers);
+  },
   isActive: () => Boolean(shell?.isActive("solver") || shell?.isActive("nutrition")),
 });
 

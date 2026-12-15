@@ -24,10 +24,10 @@ function ingredientAmount(value, unit) {
 function scopeLines(scope, items, plan, t) {
   const reading = plan.delivery?.manual_ph?.[scope] || {};
   const acid = plan.settings?.water_acid_advice?.[scope];
-  const lines = items.map(item => item.name + " — " + ingredientAmount(item.stock_amount ?? item.separate_delivery_ml ?? item.recipe_amount, item.unit));
+  const lines = [...acidLines(reading.water_treatment, t), ...items.map(item => item.name + " — " + ingredientAmount(item.stock_amount ?? item.separate_delivery_ml ?? item.recipe_amount, item.unit))];
   lines.push(t(key("prepMeasuredPh")) + ": " + (reading.measured_ph ?? "—"));
   if (Number.isFinite(acid?.residual_meq_l)) lines.push(t(key("prepResidual")) + ": " + acid.residual_meq_l);
-  return [...lines, ...(!Number.isFinite(reading.measured_ph) ? [t(key("prepUnknownPh"))] : [t(key("prepRecheckPh"))]), ...acidLines(reading.water_treatment, t)];
+  return [...lines, ...(!Number.isFinite(reading.measured_ph) ? [t(key("prepUnknownPh"))] : [t(key("prepRecheckPh"))])];
 }
 function tankUsageLines(tank, plan, t, verified) {
   if (!verified || !plan.complete || !(tank.dose_l_per_final_m3 > 0) || !Number.isFinite(tank.dose_l_per_final_m3)) return [];
@@ -62,7 +62,10 @@ export function farmerPreparationLines(plan, t, verified) {
     if (verified && plan.complete && Number.isFinite(capacity) && capacity >= 0) lines.push(t(key("prepSetYield"), {volume:finalVolume(capacity)}));
     lines.push(...tankLines(plan, t, verified));
   }
-  const separate = (plan.ingredients || []).filter(item => item.assignment === "separate");
+  const directAcid=plan.mode==="direct" && !plan.delivery?.acid_accounting?.requires_review
+    ? plan.delivery?.manual_ph?.direct?.water_treatment?.matched_solver_product : null;
+  const separate = (plan.ingredients || []).filter(item => item.assignment === "separate"
+    && (item.separate_delivery_ml ?? item.recipe_amount) !== 0 && item.name!==directAcid);
   lines.push("", t(key("prepDirect")), ...scopeLines(plan.mode === "direct" ? "direct" : "final", separate, plan, t));
   for (const item of (plan.ingredients || []).filter(item => item.assignment == null)) lines.push(item.name + " — " + t("stock.finding.unassigned"));
   const acid = plan.delivery?.irrigation_acid;
