@@ -12,7 +12,7 @@ import yaml
 
 from .data_io import Fertilizer, load_fertilizers, safe_load_yaml, save_fertilizers
 from .material_quality import _chemical_catalogue_ids, assay_fingerprint, fertilizer_catalogue_id
-from .stock_solutions import material_fingerprint
+from .stock_preparation_evidence import material_fingerprint
 
 MIGRATION_VERSION = 1
 

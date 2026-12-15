@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Mapping
 from .chemistry import OXIDE_TOTAL_KEYS
 
 if TYPE_CHECKING:
-    from .core import CalcResult
+    from .nutrition_calculation import CalcResult
 
 
 def round0(value: float) -> int:

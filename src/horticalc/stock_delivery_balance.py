@@ -3,7 +3,7 @@
 import math
 
 from .chemistry import ALLOWED_TARGET_KEYS
-from .core import compute_solution
+from .nutrition_calculation import compute_solution
 from .nutrition_water import normalize_water_profile
 from .stock_models import StockWater
 from .water_evidence import WaterValue, parse_water_value, validate_water_values

@@ -10,6 +10,8 @@ from math import isfinite
 
 from .chemistry import ALLOWED_TARGET_KEYS
 from .nutrient_diagnostics import WATER_EVIDENCE
+from .nutrition_water import normalize_water_profile
+from .solution_inventory import _compute_nitrogen, _compute_oxides_and_elements
 from .validation import non_negative_float
 
 
@@ -37,8 +39,6 @@ def validate_inventory_options(options, volume):
 
 def inventory_bounds(calculation, options):
     """Bound known product doses and water, explicitly leaving unknown upper bounds."""
-    from .core import _compute_nitrogen, _compute_oxides_and_elements, normalize_water_profile
-
     volume = calculation.liters
     limits = validate_inventory_options(options, volume)
     relative = limits["water_relative_error"]

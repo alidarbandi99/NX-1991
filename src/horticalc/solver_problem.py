@@ -15,11 +15,11 @@ from .chemistry import (
     OTHER_ELEMENT_FORMS,
     OXIDE_ELEMENT_FORMS,
 )
-from .core import compute_solution, resolve_recipe_water
 from .data_io import Fertilizer, load_fertilizers, load_molar_masses
 from .material_quality import validate_assay_mass
 from .nutrient_conversion import _form_to_element, _oxide_to_element
 from .nutrient_diagnostics import normalize_nutrient_bounds
+from .nutrition_calculation import compute_solution, resolve_recipe_water
 from .solver_config import DEFAULT_TARGET_PRIORITY, NITROGEN_OBJECTIVE_MODES, resolve_solver_config
 from .solver_numeric import _bounded_nnls
 from .validation import non_negative_float, percentage_float, positive_float, unique_strings

@@ -7,10 +7,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
-from .core import compute_solution
 from .data_io import Fertilizer
 from .material_quality import new_custom_catalogue_id, validate_assay_mass
 from .measured_water import shrink_bracket
+from .nutrition_calculation import compute_solution
 from .solution_chemistry import source_water_chemistry
 from .solution_equilibrium import DeliveryError, solve
 from .solution_temperature import temperature_supported

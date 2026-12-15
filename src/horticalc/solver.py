@@ -5,12 +5,12 @@ from typing import Dict
 
 import numpy as np
 
-from .core import compute_solution as compute_solution
 from .data_io import Fertilizer, load_recipe
 from .material_quality import audit_materials as audit_materials
 from .nutrient_diagnostics import assess_target_feasibility as assess_target_feasibility
 from .nutrient_diagnostics import build_nutrient_diagnostics as build_nutrient_diagnostics
 from .nutrient_diagnostics import normalize_nutrient_bounds
+from .nutrition_calculation import compute_solution as compute_solution
 from .priority_solver import InfeasiblePriorityProblem, solve_hierarchical_priorities
 from .solver_config import SOLVER_CONFIG_DEFAULTS as SOLVER_CONFIG_DEFAULTS
 from .solver_config import resolve_solver_config

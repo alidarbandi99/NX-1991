@@ -7,13 +7,13 @@ import math
 from itertools import combinations
 
 from . import stock_solubility
-from .core import compute_solution
 from .data_io import Fertilizer
 from .material_quality import (
     assay_fingerprint,
     audit_material,
     catalogue_reference_material,
 )
+from .nutrition_calculation import compute_solution
 from .stock_acid import AcidProduct as AcidProduct
 from .stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
 from .stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
