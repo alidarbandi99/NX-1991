@@ -164,6 +164,38 @@ const { chromium } = require("playwright");
       await pdf.saveAs(path.join(folder,"manual-e2e-report.pdf"));
       assert.equal(fs.readFileSync(path.join(folder,"manual-e2e-report.pdf")).subarray(0,5).toString(),"%PDF-");
     }
+    // Repeat the same bank water and Yara pepper target in A/B and all supported multi-tank layouts.
+    // 10 L per stock tank at 100-fold dilution represents 1,000 L of final nutrient solution.
+    for(const n of [2,3,4,5,6,7,8,9,10,11,12]){
+      await open("method");
+      const mode=n===2?"ab":"multi";
+      await panel.locator("#stockDeliveryMode").selectOption(mode);
+      if(n>2)await panel.locator("#stockTankCount").selectOption(String(n));
+      if(await panel.locator("#stockIndependent").isChecked())await panel.locator("#stockIndependent").uncheck();
+      await panel.locator("#stockVolume").fill("10");
+      await panel.locator("#stockFactor").fill("100");
+      await panel.locator("[data-volume-apply]").click();
+      await panel.waitFor({state:"hidden"});
+      const pending=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST",{timeout:120000});
+      await overview.locator('[data-nutrition-action="calculate"]').click();
+      const solved=await pending;
+      assert.equal(solved.status(),200);
+      const request=solved.request().postDataJSON();
+      assert.equal(request.liters,1000);
+      assert.deepEqual(request.targets,payload.targets);
+      assert.deepEqual(request.water_profile,payload.water_profile);
+      assert.equal(request.stock_settings.mode,mode);
+      assert.equal(Object.keys(request.stock_settings.tanks).length,n);
+      assert.ok(Object.values(request.stock_settings.tanks).every(tank=>tank.liters===10&&tank.factor===100));
+      const actual=await solved.json();
+      assert.ok(actual.fertilizers.length>0);
+      assert.ok(actual.fertilizers.every(row=>Number.isFinite(row.grams)&&row.grams>=0));
+      assert.ok(actual.achieved_elements_mg_per_l.B>=measured.B-1e-8,"No fertilizer can remove source-water boron");
+      assert.equal(actual.delivery_checks.can_apply,false,"Source-water boron exceeds the selected target");
+      await panel.locator('[data-nutrition-report="pdf"]').waitFor({state:"visible"});
+      console.log("YARA STOCK BENCHMARK",JSON.stringify({n,request,targets:actual.targets_mg_per_l,achieved:actual.achieved_elements_mg_per_l,fertilizers:actual.fertilizers,checks:actual.delivery_checks,plan:actual.delivery_plan}));
+      if(folder)fs.writeFileSync(path.join(folder,"yara-stock-"+n+".json"),JSON.stringify({request,result:actual},null,2));
+    }
     assert.deepEqual(errors,[]);
     console.log("MANUAL NUTRITION E2E PASS");
   } finally {await browser.close();}
