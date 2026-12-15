@@ -1,3 +1,4 @@
+import { inventoryRow, solverTargetRow } from "./solver_result_rows.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
 import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "./constants.js";
 import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts } from "./formatting.js";
@@ -13,23 +14,11 @@ import { reportNumber, reportQuantity, reportDoseRows, reportSectionText } from 
 export function farmerNutrientComparison(result, t, format = value => formatNumber(value, NUTRIENT_FORMATTER)) {
   const plan = result?.delivery_plan;
   const prepared = plan?.complete && plan.final_solution ? plan.final_solution : null;
-  const targets = result?.targets_mg_per_l || {};
-  const diagnostics = result?.nutrient_diagnostics?.elements || {};
   const show = value => Number.isFinite(value) ? format(value) : "—";
   const lower = (value, known) => Number.isFinite(value) ? show(value) : Number.isFinite(known) ? "≥" + format(known,true) : "—";
   const rows = solverResultDisplayKeys(result, SUMMARY_COLUMN_ORDER).map(key => {
-    const row = diagnostics[key] || {};
-    const target = targets[key];
-    const water = prepared ? prepared.water_elements_verified_mg_per_l?.[key] : row.water_mg_per_l;
-    const waterKnown = prepared ? prepared.water_elements_mg_per_l?.[key] ?? 0 : row.water_known_contribution_mg_per_l;
-    const fertilizer = prepared ? prepared.fertilizer_elements_mg_per_l?.[key] ?? 0 : row.fertilizer_mg_per_l;
-    const final = prepared ? prepared.final_elements_verified_mg_per_l?.[key] : row.final_mg_per_l;
-    const finalKnown = prepared ? prepared.elements_mg_per_l?.[key] ?? 0 : row.final_known_contribution_mg_per_l;
-    const hasTarget = Number.isFinite(target);
-    const verified = Number.isFinite(final);
-    const deficit = hasTarget && verified ? Math.max(0, target - final) : null;
-    const surplus = hasTarget && verified ? Math.max(0, final - target) : null;
-    const knownSurplus = hasTarget && Number.isFinite(finalKnown) && finalKnown > target ? finalKnown - target : null;
+    const { target, water, waterKnown, fertilizer, final, finalKnown, deficit, surplus, knownSurplus } =
+      inventoryRow(result, prepared, key);
     return [formatClipboardIonLabel(key), show(target), lower(water, waterKnown), show(fertilizer),
       lower(final, finalKnown), show(deficit), lower(surplus, knownSurplus)];
   });
@@ -141,23 +130,15 @@ export function buildSolverPrintableText({
 
   lines.push("");
   lines.push(t("solver.clipboardTargets"));
-  const targets = result?.targets_mg_per_l || {};
-  const achieved = result?.achieved_elements_mg_per_l || {};
-  const errors = result?.errors_mg_per_l || {};
   const solverRows = solverResultDisplayKeys(result, SUMMARY_COLUMN_ORDER).map((key) => {
-    const diagnostic = result?.nutrient_diagnostics?.elements?.[key];
-    const targetValue = Number(targets[key] ?? 0);
-    const achievedValue = Number(achieved[key] ?? 0);
-    const errorValue = Number.isFinite(errors[key])
-      ? Number(errors[key])
-      : achievedValue - targetValue;
+    const { diagnostic, hasTarget, target: targetValue, actual: achievedValue, delta } = solverTargetRow(result, key);
     return [
       [formatClipboardIonLabel(key), targetPrioritySummary(result, key, t)]
         .filter(Boolean)
         .join(" · "),
-      Object.prototype.hasOwnProperty.call(targets, key) ? formatNumber(targetValue, NUTRIENT_FORMATTER) : "-",
+      hasTarget ? formatNumber(targetValue, NUTRIENT_FORMATTER) : "-",
       diagnostic?.final_mg_per_l === null ? `≥${formatNumber(achievedValue, NUTRIENT_FORMATTER)}` : formatNumber(achievedValue, NUTRIENT_FORMATTER),
-      diagnostic ? formatNumber(diagnostic.delta_mg_per_l, NUTRIENT_FORMATTER) : Object.prototype.hasOwnProperty.call(targets, key) ? formatNumber(errorValue, NUTRIENT_FORMATTER) : "-",
+      diagnostic || hasTarget ? formatNumber(delta, NUTRIENT_FORMATTER) : "-",
       diagnostic ? (diagnostic.water_mg_per_l === null ? `≥${formatNumber(diagnostic.water_known_contribution_mg_per_l, NUTRIENT_FORMATTER)} (?)` : formatNumber(diagnostic.water_mg_per_l, NUTRIENT_FORMATTER)) : "-",
       diagnostic ? formatNumber(diagnostic.fertilizer_mg_per_l, NUTRIENT_FORMATTER) : "-",
     ];

@@ -64,6 +64,16 @@ def water_data_state(
     return "unknown"
 
 
+def target_deltas(target, verified, contribution):
+    """Keep a proven deviation distinct from a partial mass inventory."""
+    return {
+        "delta_mg_per_l": verified - target if target is not None and verified is not None else None,
+        "delta_known_contribution_mg_per_l": (
+            contribution - target if target is not None and contribution is not None else None
+        ),
+    }
+
+
 def build_nutrient_diagnostics(
     targets: dict[str, float],
     water_input: dict[str, WaterValue],
@@ -123,8 +133,7 @@ def build_nutrient_diagnostics(
             "final_excess_mg_per_l": final_excess if known or final_exceeds else None,
             "excess_is_lower_bound": not known and (water_exceeds or final_exceeds),
             "final_deficit_mg_per_l": max(0.0, target - final) if target is not None and known else None,
-            "delta_known_contribution_mg_per_l": final - target if target is not None else None,
-            "delta_mg_per_l": final - target if target is not None and known else None,
+            **target_deltas(target, final if known else None, final),
             "delta_percent": (final - target) / target * 100.0 if target and known else None,
             "water_exceeds_target": water_exceeds if target is not None and (known or water_exceeds) else None,
             "final_exceeds_target": final_exceeds if target is not None and (known or final_exceeds) else None,

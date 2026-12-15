@@ -1,3 +1,4 @@
+import { solverTargetRow } from "./solver_result_rows.js";
 import { appendFertilizerIdentity } from "./fertilizer_controls.js";
 import { parseAssayInput } from "./formatting.js";
 import { DEFAULT_TARGET_PRIORITY, isPrioritizedModel, normalizedPriority } from "./solver_presentation.js";
@@ -176,10 +177,6 @@ function targetRowValues(hasTarget, diagnostic, target, actual, delta, percent, 
 }
 
 function appendTargetRows(tableBody, data, displayKeys, labels, formatNutrient) {
-  const targets = data.targets_mg_per_l || {};
-  const achieved = data.achieved_elements_mg_per_l || {};
-  const errors = data.errors_mg_per_l || {};
-  const errorsPercent = data.errors_percent || {};
   const objectiveKeys = new Set(data.objective_elements || []);
   const reportOnlyKeys = new Set(data.ignored_elements || []);
 
@@ -200,15 +197,9 @@ function appendTargetRows(tableBody, data, displayKeys, labels, formatNutrient) 
     const nitrogenExtra = key !== "N_total" && NITROGEN_KEYS.includes(key);
     if (nitrogenExtra) keyCell.classList.add("solver-n-extra");
 
-    const diagnostic = data.nutrient_diagnostics?.elements?.[key];
-    const hasTarget = Object.prototype.hasOwnProperty.call(targets, key) || objectiveKeys.has(key);
+    const { diagnostic, hasTarget: explicit, target, actual, delta, percent } = solverTargetRow(data, key);
+    const hasTarget = explicit || objectiveKeys.has(key);
     if (!hasTarget) row.classList.add("solver-result-inactive");
-    const target = Number(targets[key] ?? 0);
-    const actual = Number(achieved[key] ?? 0);
-    const delta = Number.isFinite(errors[key]) ? Number(errors[key]) : actual - target;
-    const percent = Number.isFinite(errorsPercent[key])
-      ? Number(errorsPercent[key])
-      : target ? (actual - target) / target * 100 : NaN;
     const values = targetRowValues(hasTarget, diagnostic, target, actual, delta, percent, formatNutrient);
     if (diagnostic) appendDiagnosticDetails(
       keyCell, diagnostic, labels, formatNutrient,

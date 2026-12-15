@@ -3,6 +3,7 @@
 import math
 
 from .material_quality import audit_material, material_family
+from .nutrient_diagnostics import target_deltas
 from .solver import (
     _fertilizer_element_contrib_per_g,
     _fertilizer_stock_kg,
@@ -139,6 +140,10 @@ def _delivery_checks(result, plan, error):
         "blocking_reasons": sorted(set(blockers)),
         "review_reasons": sorted(set(review)),
         "delivered_bound_violations_mg_per_l": violations,
+        "delivered_target_deltas": {
+            key: target_deltas(target, verified.get(key), known.get(key))
+            for key, target in result.get("targets_mg_per_l", {}).items()
+        },
     }
 
 
@@ -606,12 +611,8 @@ def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settin
     best = alternatives[winner]
     result = best["result"]
     used = list(dict.fromkeys([*(item["name"] for item in result["fertilizers"]), *fixed]))
-    plan = best["delivery_plan"]
-    verified = ((plan or {}).get("final_solution") or {}).get("final_elements_verified_mg_per_l") or {}
-    deviations = {
-        key: None if verified.get(key) is None else verified[key] - target
-        for key, target in result["targets_mg_per_l"].items()
-    }
+    deltas = best["delivery_checks"]["delivered_target_deltas"]
+    deviations = {key: row["delta_mg_per_l"] for key, row in deltas.items()}
     return {
         **best,
         "candidate_names": candidates,
