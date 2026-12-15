@@ -1,22 +1,11 @@
+import { byId as q } from "../element_lookup.js";
 // Owner-approved climate dashboard. All scientific VPD calculations are supplied by the existing engine.
-import { climateText } from "./climate_v4_messages.js";
-import { translate } from "../../i18n/runtime.js";
+import { dashboardText } from "./climate_v4_messages.js";
+export { climateDefaultReading } from "./climate_shared_context.js";
 import { climateJournalPoints, vpdContourBoundary, vpdContourRuns } from "./climate_visuals.js";
 
-export const climateDefaultReading = Object.freeze({
-  zone_id:"DEMO",air_temp_c:25,rh_percent:62,leaf_temp_c:24.7,
-  ppfd_umol_m2_s:420,illuminance_lux:22680,indoor_light_spectrum:"sunlight",
-  outside_temp_c:18.7,outside_rh_percent:48,outside_illuminance_lux:51840,outside_ppfd_umol_m2_s:960,
-  outdoor_light_spectrum:"sunlight",co2_ppm:720,outside_co2_ppm:420,
-  rootzone_temp_c:22.6,rootzone_vwc_percent:29,outside_radiation_w_m2:780,wind_m_s:.8,
-});
-const q=id=>document.getElementById(id);
 const locale=()=>document.documentElement.lang||"en";
-const t = key => {
-  const full = "climateUi.dashboard." + key;
-  const value = translate(locale(), full, {}, { optional: true });
-  return value === full ? climateText(locale(), key) : value;
-};
+const t = key => dashboardText(locale(), key);
 const n=v=>Number.isFinite(v)?new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(v):"—";
 const color=k=>"var(--ag-climate-page-"+k+")",mapColor=i=>"var(--ag-climate-map-"+i+")";
 const ns="http://www.w3.org/2000/svg";

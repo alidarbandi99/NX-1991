@@ -38,3 +38,8 @@ export function fertilizerSearchNames(options, rawQuery) {
   return (preferred ? [preferred, ...matches.filter((row) => row !== preferred)] : matches)
     .map(({ name }) => name);
 }
+
+export function fertilizerSelectionLabel(item, locale, fallback = item.name) {
+  const catalogue = item.chemical_catalogue_identity?.catalogue_name || fallback;
+  return [...new Set([compactFertilizerLabel(item, locale), catalogue].filter(Boolean))].join(" · ");
+}

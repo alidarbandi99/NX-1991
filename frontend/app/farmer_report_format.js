@@ -1,8 +1,8 @@
+import { reportUnit } from "../i18n/units.js";
+export { reportUnit };
 // Presentation only: canonical engine values and units are never rounded or mutated.
 import { practicalMassParts } from "./formatting.js";
 import { compactFertilizerLabel } from "./fertilizer_identity.js";
-const faUnits={kg:"کیلوگرم",g:"گرم",mg:"میلی‌گرم","µg":"میکروگرم",mL:"میلی‌لیتر",L:"لیتر","m³":"مترمکعب","mg/L":"میلی‌گرم بر لیتر"};
-export const reportUnit=(unit,locale)=>locale==="fa"?(faUnits[unit]||unit):unit;
 export function reportNumber(value,locale="en",lower=false) {
   if(!Number.isFinite(value))return "—";
   const magnitude=Math.abs(value);

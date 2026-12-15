@@ -1,3 +1,6 @@
+import { byId as q } from "./element_lookup.js";
+import { createSoilMeasurements } from "./soil_measurements.js";
+import { downloadBlob } from "./download.js";
 import { bindFormDraft, draftFields } from "./form_draft.js";
 import { bindCropSuggestions } from "./crop_suggestions.js";
 import { mountSoilMobile } from "./soil_mobile.js";
@@ -6,14 +9,11 @@ import { createFarmerReportActions } from "./farmer_report.js";
 import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasFieldKey, readSoilSamples, SOIL_SAMPLE_STORAGE_KEY, SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
 import { listReports } from "./land_store.js";
 import { soilNutritionContext } from "./science_context_view.js";
-import { parseAssayInput } from "./formatting.js";
 
 import { exportReport } from "./science_report_export.js";
 
 export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, onSoilReport = () => {}, onSoilNavigate, onSoilBack }) {
-  const q = (id) => document.getElementById(id);
   const t = (key) => i18n.t("science." + key);
-  const soilRows = new Map();
   let soilSchema;
   let soilReport;
   let soilRevision = 0;
@@ -22,7 +22,6 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
   const sampleStorageKey = SOIL_SAMPLE_STORAGE_KEY;
   let savedSamples = [];
   let atlasRecords = [];
-  const metadataFields = { applicant_name: "soilApplicantName", lab_number: "soilLabNumber", field_id: "soilField", sample_date: "soilSamplingDate", analysis_date: "soilAnalysisDate", target_yield_t_ha: "soilYield", root_depth_cm: "soilRootDepth", atlas_record_id: "soilAtlasField" };
   const farmerReport = createFarmerReportActions({ prefix: "soil", root: q("soilResult"), i18n, structuredPrint: true });
   let reportDate;
   const linkEnabled = q("soilNutritionEnabled");
@@ -42,20 +41,9 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
     el.value = value;
     return el;
   }
-  function methodLabel(method) {
-    if (method === "unknown") return t("none");
-    if (["water_1_2_5", "loss_on_ignition", "lab_reported_organic_matter"].includes(method)) return t("method_" + method);
-    if (method === "lab_reported_atomic_absorption") return t("labAtomic");
-    if (method === "lab_reported_flame_photometry") return t("labFlame");
-    return t("method_" + method);
-  }
+  const { soilRows, metadataFields, methodLabel, formatSoilMeasurementLabel, drawSoil, soilPayload } = createSoilMeasurements({ q, t, i18n, node, option, invalidate });
   function displayNumber(value) {
     return Number.isFinite(value) ? new Intl.NumberFormat(i18n.getLocale(), { maximumFractionDigits: 8, useGrouping: false }).format(value) : "—";
-  }
-  function number(input) {
-    const value = parseAssayInput(input.value);
-    if (value !== null && !Number.isFinite(value)) throw new Error(t("invalid"));
-    return value;
   }
   function invalidate() {
     soilRevision++;
@@ -69,72 +57,6 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
     q("soilExport").disabled = true;
     q("soilReportPdf").disabled = true;
     refreshMobile();
-  }
-  function makeInput() {
-    const input = document.createElement("input");
-    input.inputMode = "decimal";
-    input.addEventListener("input", invalidate);
-    return input;
-  }
-  function formatSoilMeasurementLabel(label,spec,key) {
-    const fa=i18n.getLocale()==="fa";
-    const unit=spec.unit==="mg/kg_dry_soil"?(fa?"mg/kg · خاک خشک":"mg/kg · dry soil"):spec.unit==="mg/L_as_CaCO3"?"mg/L · CaCO₃":spec.unit==="cmolc/kg"?"cmol₍c₎/kg":spec.unit==="g/cm3"?"g/cm³":spec.unit;
-    const fullName = fa ? spec.name_fa : spec.name_en;
-    const short = {EC:"EC",pH:"pH",OC:"OC",OM:"OM",N_total:"N total",P:"P",K:"K",Fe:"Fe",Zn:"Zn",Cu:"Cu",Mn:"Mn",TNV:"TNV",Ca:"Ca",Mg:"Mg",S:"S",N:"N",B:"B",Mo:"Mo",Na:"Na",Cl:"Cl",CEC:"CEC",SAR:"SAR",ESP:"ESP"}[key];
-    const name=node("span",short || fullName);
-    if (short) { name.title = fullName; name.setAttribute("aria-label", fullName); }
-    const units=node("small",unit);units.className="sl-measure-unit";units.dir="auto";
-    const detail=node("small",short && short!==fullName ? fullName : "");
-    detail.className="sl-measure-name";
-    label.replaceChildren(name,detail,units);
-  }
-  function drawSoil() {
-    const table = q("soilMeasurements").querySelector("tbody");
-    table.replaceChildren();
-    soilRows.clear();
-    const standard = "EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split(" ");
-    const keys = [...new Set([...standard, ...Object.keys(soilSchema.measurements)])];
-    for (const key of keys) {
-      const spec = soilSchema.measurements[key];
-      if (!spec) continue;
-      const row = table.insertRow();
-      const label = row.insertCell();
-      formatSoilMeasurementLabel(label,spec,key);
-      const input = makeInput();
-      input.setAttribute("aria-label", key);
-      input.setAttribute("autocomplete","off");
-      const valueCell=row.insertCell();valueCell.dataset.slValueLabel=t("value");valueCell.append(input);
-      const method = document.createElement("select");
-      method.setAttribute("aria-label", key + " " + t("method"));
-      method.append(...spec.methods.map((item) => option(methodLabel(item), item)));
-      method.addEventListener("change", () => invalidate());
-      const methodCell=row.insertCell();methodCell.dataset.slMethodLabel=t("method");methodCell.append(method);
-      soilRows.set(key, { input, method, spec, label });
-    }
-  }
-  function soilPayload() {
-    const measurements = {};
-    for (const [key, { input, method, spec }] of soilRows) {
-      const value = number(input);
-      if (value !== null) measurements[key] = { value, method: method.value, unit: spec.unit };
-    }
-    const data = { measurements };
-    for (const [key, id] of [["profile", "soilReference"], ["crop", "soilCrop"], ["stage", "soilStage"]]) {
-      if (q(id).value.trim()) data[key] = q(id).value.trim();
-    }
-    if (data.profile === "iran_lab_general") data.lab_reference_profile = "royan_report_examples";
-    const depth = [number(q("soilDepthStart")), number(q("soilDepthEnd"))];
-    if (depth.some((value) => value !== null)) {
-      if (depth.some((value) => value === null)) throw new Error(t("invalid"));
-      data.sample_depth_cm = depth;
-    }
-    const metadata = {};
-    for (const [key, id] of Object.entries(metadataFields)) {
-      const value = q(id).value.trim();
-      if (value) metadata[key] = ["target_yield_t_ha", "root_depth_cm"].includes(key) ? String(number(q(id))) : value;
-    }
-    if (Object.keys(metadata).length) data.sample_metadata = metadata;
-    return { data };
   }
   function renderSoil(report) {
     const fa = i18n.getLocale() === "fa";
@@ -313,7 +235,7 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
       const labels = new Map(Array.from(reference.options, item => [item.value, item]));
       reference.replaceChildren(...soilSchema.profiles.map(key => labels.get(key) || option(key, key)));
       if (soilSchema.profiles.includes(selected)) reference.value = selected;
-      drawSoil();
+      drawSoil(soilSchema);
       refreshSoilCrops();
       soilDraft = bindFormDraft("horticalc.soil.sampleDraft.v1", q("soilTestDialog"), {
         ...draftFields(["soilCrop", "soilStage", "soilReference", "soilSampleName", "soilDepthStart", "soilDepthEnd", ...Object.values(metadataFields)]),
@@ -359,12 +281,7 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
     try {
       const pdf = await makeSoilDocumentPdf(q("soilResult"), i18n.getLocale() === "fa");
       if (revision !== soilRevision) return;
-      const url = URL.createObjectURL(pdf);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = "agrinest-nutrilab-soil-report.pdf";
-      anchor.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadBlob(pdf, "agrinest-nutrilab-soil-report.pdf");
     } catch (error) { if(revision===soilRevision)q("soilStatus").textContent = error.message; }
     finally { if (revision === soilRevision && soilReport) q("soilReportPdf").disabled = false; }
   });

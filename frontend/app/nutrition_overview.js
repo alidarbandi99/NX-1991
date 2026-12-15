@@ -1,5 +1,8 @@
+import { byId as q } from "./element_lookup.js";
+import { createNutritionCards } from "./nutrition_cards.js";
+import { bindPanelKeyboard, createPanelContent } from "./panel.js";
 import { createNutritionWaterViews, laboratoryLinks } from "./nutrition_water_view.js";
-import { elements, cropKeys, targetKey, isCompact, presentationFor, normalizeNutritionDetail } from "./nutrition_routes.js";
+import { cropKeys, targetKey, isCompact, presentationFor, normalizeNutritionDetail } from "./nutrition_routes.js";
 import { createElement as node, createButton } from "./dom.js";
 import { createNutritionBanks } from "./nutrition_banks.js";
 import { createNutritionTranslator } from "../i18n/nutrition.js";
@@ -9,22 +12,8 @@ import { renderFarmerDocument, renderFarmerReportSection } from "./nutrition_rep
 import { renderNutritionGuide } from "./nutrition_guide.js";
 import { renderMethodDetail, renderFarmerLiquidDetail } from "./nutrition_preparation_view.js";
 import { addNutritionReportActions } from "./nutrition_report_actions.js";
-const q = id => document.getElementById(id);
-function icon(symbol) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("class", "dash-icon");
-  svg.setAttribute("aria-hidden", "true");
-  const use = document.createElementNS(svg.namespaceURI, "use");
-  use.setAttribute("href", "#" + symbol);
-  svg.append(use);
-  return svg;
-}
-
-
-
 export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history, onLabIndustrialReview, onIndustrialPreparation }) {
   const root = q("nutritionOverview");
-  const sectionRoot = q("nutritionSections");
   const panel = q("nutritionDetailPanel");
   const body = q("nutritionDetailBody");
   const workbench = q("nutritionWorkbench");
@@ -35,8 +24,12 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   panel.before(backdrop);
   backdrop.addEventListener("click", () => closePanel());
   const t = createNutritionTranslator(i18n);
-  let moved = [];
-  let cleanup = [];
+  const { cleanup, transfer, restore: restoreContent } = createPanelContent(body);
+  bindPanelKeyboard(panel, closePanel);
+  function restore() {
+    checkReport = () => {};
+    restoreContent();
+  }
   let industrialSelected = false;
   const currentRoutes = () => [t("manualFarmerReport"), t("industrialPreparation")];
   const currentRoute = () => currentRoutes()[Number(industrialSelected)];
@@ -51,37 +44,10 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   let scheduled = false;
   let reportRevision = 0;
   let checkReport = () => {};
-  function section(title) {
-    const panel = node("section", "nutrition-panel");
-    const heading = node("h3");
-    heading.append(node("span","nutrition-text",t(title)));
-    const grid = node("div","nutrition-grid");
-    panel.append(heading,grid);
-    sectionRoot.append(panel);
-    return { heading, grid };
-  }
-  function tile(grid, key, tone, symbol, summary) {
-    const button = node("button","nutrition-tile nutrition-" + tone);
-    button.type = "button";
-    button.dataset.nutritionAction = key;
-    const badge = node("span","nutrition-icon");
-    badge.append(icon(symbol));
-    const labels = node("span","nutrition-label");
-    labels.append(node("strong","nutrition-text",t(key)),node("small","nutrition-text",summary));
-    const chevron=node("span","nutrition-chevron","›");
-    chevron.setAttribute("aria-hidden","true");
-    button.append(badge,labels,chevron);
-    grid.append(button);
-  }
-  const cultivationUnset = () => t("notSelected");
-  function renderCrop(crop) {
-    for (const [index, key] of cropKeys.entries()) {
-      const field = q("cropFilter-" + key);
-      tile(crop, key, ["green", "gold", "green", "purple"][index],
-        ["home-sprout", "home-layers", "home-leaf", "cl-calendar"][index],
-        key === "cultivation" && !field?.value ? cultivationUnset() : field?.selectedOptions[0]?.textContent || "—");
-    }
-  }
+  const refresh = createNutritionCards({
+    q, root, panel, shell, stocks, units, solver, water, profiles, t, i18n,
+    currentRoute, isRunning: () => running,
+  });
 
   function focusCard() {
     if (!returnFocus) return;
@@ -91,100 +57,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     returnFocus = null;
   }
   let returnFocus;
-  function renderSolution() {
-    const solution = section("solutionGroup").grid;
-    const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
-    const scopes = setup?.mode === "direct" || !setup ? ["direct"] : Object.keys(setup.tanks || {});
-    const selected = scopes.filter(id => setup?.water_acid_advice?.[id]?.chemical);
-    tile(solution,"prepAcid","gold","nutrition-prep-acid",selected.length ? selected.map(id=>id==="direct" ? t("method") : id).join(" · ") : "—");
-  }
-  function renderPreparationMethod(grid) {
-    const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
-    const mode = q("stockDeliveryMode");
-    const directVolume=units.formatVolumeValue(units.litersToDisplayVolume(units.liters))+" "+units.getVolumeUnitDefinition().symbol;
-    const summary=setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? " · "+directVolume : " · " + Object.keys(setup.tanks || {}).length + " · " + t("volume") + ": " + directVolume) : (setup ? t("methods") : i18n.t("stock.mode.direct")+" · "+directVolume);
-    tile(grid,"method","aqua","nutrition-tanks",summary);
-  }
-  function renderTargetCards() {
-    const target = section("targets");
-    target.heading.append(node("small","nutrition-unit","mg/L"));
-    const edit = node("button","nutrition-edit",t("edit") + " ›");
-    edit.type = "button";
-    edit.dataset.nutritionAction = "targets";
-    target.heading.append(edit);
-    target.grid.classList.add("nutrition-targets");
-    for (const [index,key] of elements.entries()) {
-      const card = node("button","nutrition-target nutrition-target-" + index % 6);
-      card.type = "button";
-      card.dataset.nutritionAction = "targets";
-      card.dataset.targetElement = key;
-      const input = q("solverTargetsTable").querySelector('input[data-target-key="' + key + '"]');
-      const value = input?.getAttribute("aria-invalid") === "true" ? null : (input ? input.value.trim() || null : solver.targets[key]);
-      const numeric = parseAssayInput(value);
-      const display = value == null ? "—" : Number.isFinite(numeric) ? new Intl.NumberFormat(i18n.getLocale(), { maximumSignificantDigits: 4, useGrouping: false }).format(numeric) : value;
-      card.append(node("b","",key === "N_total" ? "N" : key),node("strong","",display));
-      if (value != null) card.title = String(value) + " mg/L";
-      target.grid.append(card);
-    }
-  }
-  function refresh() {
-    if (!shell.isActive("nutrition") || !panel.hidden) return;
-    root.querySelectorAll("[data-nutrition-text]").forEach(el => { el.textContent = t(el.dataset.nutritionText); });
-    root.querySelectorAll("[data-nutrition-label]").forEach(el => el.setAttribute("aria-label",t(el.dataset.nutritionLabel)));
-    const status=root.querySelector("[data-nutrition-status]");
-    status.textContent=t("workspace")+" · "+t(running?"calculating":solver.lastResult?"calculated":"uncalculated");
-    status.parentElement.dataset.state=running?"running":solver.lastResult?"available":"empty";
-    root.querySelector('[data-nutrition-action="calculate"]').disabled = running;
-    const active = document.activeElement;
-    // A running selection must not lose focus when the live table refreshes.
-    const activeRow = sectionRoot.contains(active) ? active.dataset.nutritionAction : null;
-    const activeTarget = active?.dataset?.targetElement;
-    sectionRoot.replaceChildren();
-    const first = section("waterGroup").grid;
-    const waterSelect = q("waterProfileSelect");
-    const selectedWater = waterSelect.selectedOptions[0];
-    const waterName = q("waterProfileName").value.trim() || (!selectedWater?.value || selectedWater.value === "default.yml" ? t("newWaterAnalysis") : selectedWater.textContent);
-    tile(first,"water","aqua","home-drop",waterName || t("waterHint"));
-    tile(first,"ro","aqua","home-compare",(water.osmosisPercent == null ? "—" : String(water.osmosisPercent) + "% RO") + " · " + i18n.t("water.roAnalysis") + ": " + (q("useMeasuredRo").checked ? t("on") : t("off")));
-    renderCrop(section("cropGroup").grid);
-    const formula = section("formulaGroup").grid;
-    renderPreparationMethod(formula);
-    tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || String(profiles.formulaBank.length));
-    const selectedFertilizers=[...q("solverAllowedFertilizers").querySelectorAll('[aria-selected="true"] .nutrition-fertilizer-name')].map(el=>el.textContent);
-    const count=solver.allowedFertilizers.length;
-    const fertilizerSummary=count+" / "+solver.fertilizerCount+" "+t("fertilizers");
-    tile(formula,"fertilizer","gold","home-flask",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? selectedFertilizers.slice(0,2).join("، ")+(count>2?" +"+(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
-    tile(formula, "economics", "gold", "home-flask", "—");
-    tile(formula, "overrides", "purple", "cl-sliders", q("solverOverrideSummary").textContent || "—");
-    renderSolution();
-    const output = section("output").grid;
-    tile(output, "output", "aqua", "home-expand", currentRoute());
-    renderTargetCards();
-    // Scientific controls are executed by the existing solver. Specialist
-    // inputs are reached via Settings; computed views belong to the report.
-    if (activeRow) sectionRoot.querySelector(activeTarget
-      ? `[data-target-element="${activeTarget}"]`
-      : `[data-nutrition-action="${activeRow}"]`)?.focus({ preventScroll: true });
-  }
-  function restore() {
-    checkReport = () => {};
-    for (const reset of cleanup.splice(0).reverse()) reset();
-    for (const { element, placeholder, hidden } of moved.reverse()) {
-      placeholder.replaceWith(element);
-      if (hidden) element.classList.add("is-hidden");
-    }
-    moved = [];
-    body.replaceChildren();
-  }
-  function transfer(element, destination = body) {
-    if (!element || moved.some(entry => entry.element === element)) return;
-    const placeholder = document.createComment("nutrition original position");
-    const hidden = element.classList.contains("is-hidden");
-    element.before(placeholder);
-    element.classList.remove("is-hidden");
-    destination.append(element);
-    moved.push({ element, placeholder, hidden });
-  }
   function open(key, notice = "") {
     pendingNotice = notice;
     shell.show("nutrition", { detail: key, scroll: !isCompact(key), replace: !panel.hidden });
@@ -486,16 +358,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     }
   }
-  panel.addEventListener("keydown", event => {
-    if (event.defaultPrevented || event.target.closest("dialog[open]")) return;
-    if (event.key === "Escape" && !event.repeat) { event.preventDefault(); shell.back("nutrition"); }
-    if (event.key === "Tab" && panel.getAttribute("aria-modal")==="true") {
-      const focusable=[...panel.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex='0']")].filter(el=>el.getClientRects().length&&!el.closest("[hidden]"));
-      if (!focusable.length) return;
-      if (event.shiftKey && (document.activeElement===focusable[0] || !focusable.includes(document.activeElement))) { event.preventDefault(); focusable.at(-1).focus(); }
-      else if (!event.shiftKey && document.activeElement===focusable.at(-1)) { event.preventDefault(); focusable[0].focus(); }
-    }
-  });
   function closePanel() {
     shell.back("nutrition");
   }
@@ -504,6 +366,11 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   root.addEventListener("click",async event => {
     const key = event.target.closest("[data-nutrition-action]")?.dataset.nutritionAction;
     if (!key) return;
+    if (key === "industrial") {
+      returnFocus = { action: key };
+      shell.show("stocks", { detail: "overview" });
+      return;
+    }
     if (key === "calculate") {
       if (running) return;
       if(!solver.hasWueDraft&&!Object.entries(solver.targets).some(([k,v])=>!["Na","Cl"].includes(k)&&Number.isFinite(v))){open("formula",t("chooseFormulaFirst"));return;}

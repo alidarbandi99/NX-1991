@@ -2,7 +2,7 @@ import { appendFertilizerIdentity } from "./fertilizer_controls.js";
 import { parseAssayInput } from "./formatting.js";
 import { DEFAULT_TARGET_PRIORITY, isPrioritizedModel, normalizedPriority } from "./solver_presentation.js";
 import { bindNonnegativeInput, numericStepControl } from "./dom.js";
-import { compactFertilizerLabel } from "./fertilizer_identity.js";
+import { fertilizerSelectionLabel } from "./fertilizer_identity.js";
 
 const NITROGEN_KEYS = ["N_total", "N_NO3", "N_NH4", "N_UREA"];
 
@@ -345,7 +345,7 @@ export function renderSolverFixedAmountRows({
 
     const nameCell = document.createElement("td");
     const item = fertilizerOptions.find((fert) => fert.name === name) || { name };
-    const label = compact ? [...new Set([compactFertilizerLabel(item, locale), item.chemical_catalogue_identity?.catalogue_name || name].filter(Boolean))].join(" · ") : appendFertilizerIdentity(nameCell, item, locale);
+    const label = compact ? fertilizerSelectionLabel(item, locale, name) : appendFertilizerIdentity(nameCell, item, locale);
     if (compact) {
       const heading = document.createElement("div");
       heading.className = "fixed-dose-heading";

@@ -1,77 +1,15 @@
+import { labelsFor } from "../i18n/runtime.js";
 // View adapters only: all inputs edit the single existing StockSettings object.
 import { numericDraft } from "./formatting.js";
 import { chemistryFields } from "./stock_explicit_chemistry_view.js";
 import { renderStockRoleAndInventory } from "./stock_inventory_view.js";
-const manualStockWords = {
-  "fa": [
-    "مخزن",
-    "تنظیمات تخصصی مخزن",
-    "تخصیص کود به مخازن",
-    "خودکار",
-    "ابتدا کودها را در بانک کود انتخاب کنید.",
-    "فقط کودهای دارای دوز در نسخه نهایی مصرف می‌شوند. تخصیص خودکار با موتور موجود انجام می‌شود؛ انتخاب دستی در محاسبه بررسی خواهد شد.",
-    "پیشنهاد محاسبه",
-    "حجم نهایی از کارت حجم محلول خوانده می‌شود؛ حجم محلول مادر مستقل است."
-  ],
-  "en": [
-    "Tank",
-    "Advanced tank settings",
-    "Fertilizer assignment",
-    "Automatic",
-    "Select fertilizers in the fertilizer bank first.",
-    "Only materials with a positive recipe dose are used. Automatic assignment uses the existing planner; manual choices are reviewed by it.",
-    "Calculated suggestion",
-    "Final volume comes from the solution volume card; stock volume is separate."
-  ],
-  "de": [
-    "Behälter",
-    "Erweiterte Behältereinstellungen",
-    "Düngerzuordnung",
-    "Automatisch",
-    "Zuerst Dünger auswählen.",
-    "Nur Dünger mit positiver Dosis werden verwendet. Automatische und manuelle Zuordnung werden vom bestehenden Planer geprüft.",
-    "Berechneter Vorschlag",
-    "Endvolumen aus der Lösungskarte; Stammlösungsvolumen separat."
-  ],
-  "es": [
-    "Tanque",
-    "Ajustes avanzados del tanque",
-    "Asignación de fertilizantes",
-    "Automático",
-    "Seleccione fertilizantes primero.",
-    "Solo se utilizan productos con dosis positiva. El planificador existente asigna o revisa las asignaciones manuales.",
-    "Sugerencia calculada",
-    "El volumen final procede de su tarjeta; el volumen madre es independiente."
-  ],
-  "nl": [
-    "Tank",
-    "Geavanceerde tankinstellingen",
-    "Meststoftoewijzing",
-    "Automatisch",
-    "Selecteer eerst meststoffen.",
-    "Alleen producten met positieve dosering worden gebruikt. De bestaande planner wijst toe of beoordeelt handmatige keuzes.",
-    "Berekend voorstel",
-    "Eindvolume komt uit de volumekaart; voorraadvolume is apart."
-  ],
-  "zh": [
-    "储罐",
-    "储罐高级设置",
-    "肥料分配",
-    "自动",
-    "请先在肥料库选择肥料。",
-    "仅使用配方中剂量大于零的肥料。现有引擎自动分配或审查手动选择。",
-    "计算建议",
-    "最终体积来自溶液体积卡，母液体积独立。"
-  ]
-};
 
-const automaticAssignmentNotice = {"fa":"تخصیص کودها خودکار است. نتیجه و هشدارهای سازگاری در گزارش نمایش داده می‌شوند.","en":"Fertilizers are assigned automatically. The report shows allocations and compatibility warnings.","de":"Dünger werden automatisch zugeordnet. Der Bericht zeigt Zuordnungen und Warnungen.","es":"La asignación de fertilizantes es automática. El informe muestra asignaciones y avisos.","nl":"Meststoffen worden automatisch toegewezen. Het rapport toont toewijzingen en waarschuwingen.","zh":"肥料自动分配，报告显示分配结果及兼容性警告。"};
 export function renderManualAssignments({ manualPreparation, settings, i18n, textElement }) {
   if (!manualPreparation) return;
   const { host } = manualPreparation;
   host.replaceChildren();
   host.hidden = settings.mode === "direct";
-  if (!host.hidden) host.append(textElement("p", automaticAssignmentNotice[i18n.getLocale()] || automaticAssignmentNotice.en, "hint nutrition-auto-assignment"));
+  if (!host.hidden) host.append(textElement("p", labelsFor(i18n.getLocale()).automaticAssignmentNotice, "hint nutrition-auto-assignment"));
 }
 
 // Existing specialist data must remain visible and editable; do not silently
@@ -84,7 +22,7 @@ function hasSpecialistTankData(tank) {
 
 function manualTankSections(id, parent, { manualPreparation, i18n, textElement, independentInput, tank }) {
     if (!manualPreparation) return { basic: parent, advanced: parent };
-    const w = manualStockWords[i18n.getLocale()] || manualStockWords.en;
+    const w = labelsFor(i18n.getLocale()).manualStockWords;
     const section = document.createElement("fieldset");
     section.className = "nutrition-stock-tank";
     section.dataset.manualTank = id;

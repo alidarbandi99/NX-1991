@@ -1,23 +1,8 @@
+import { labelsFor } from "../i18n/runtime.js";
 import { mountFullResolution } from "./atlas_view.js";
 import { polygonBounds,validatePolygon } from "./land_core.js";
 import { cornerBounds, previewTileRequests, PREVIEW_LAYERS } from "./land_layers.js";
 
-const captions = {
-  en: ["Select on map", "Move or zoom, then tap two opposite field corners.", "Tap the opposite corner.", "Use this boundary"],
-  fa: ["انتخاب روی نقشه", "نقشه را جابه‌جا یا بزرگ کنید و دو گوشهٔ مقابل زمین را لمس کنید.", "گوشهٔ مقابل زمین را لمس کنید.", "تأیید محدودهٔ زمین"],
-  de: ["Auf Karte auswählen", "Karte verschieben oder zoomen, dann zwei gegenüberliegende Feldecken wählen.", "Gegenüberliegende Ecke wählen.", "Grenzen übernehmen"],
-  es: ["Elegir en el mapa", "Mueva o amplíe el mapa y toque dos esquinas opuestas de la parcela.", "Toque la esquina opuesta.", "Usar estos límites"],
-  nl: ["Kies op de kaart", "Verplaats of vergroot de kaart en tik op twee tegenoverliggende hoeken.", "Tik op de tegenoverliggende hoek.", "Gebruik deze grenzen"],
-  zh: ["在地图上选择", "平移或缩放地图，然后点按地块的两个对角。", "点按另一个对角。", "使用此范围"],
-};
-const layerWords = {
-  en:["Satellite","Land cover","Infrared","Road map","2021 · historical composite"],
-  fa:["ماهواره","پوشش زمین","مادون قرمز","نقشه راه","۲۰۲۱ · تصویر ترکیبی تاریخی"],
-  de:["Satellit","Landbedeckung","Infrarot","Straßenkarte","2021 · historisches Komposit"],
-  es:["Satélite","Cobertura","Infrarrojo","Calles","2021 · mosaico histórico"],
-  nl:["Satelliet","Landbedekking","Infrarood","Straten","2021 · historisch composiet"],
-  zh:["卫星","土地覆盖","红外","道路","2021 · 历史合成影像"],
-};
 const wrap = x => ((x % 1) + 1) % 1;
 const clamp = y => Math.min(1, Math.max(0, y));
 const latitude = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180 / Math.PI;
@@ -54,12 +39,12 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
     controls.append(b);
     return b;
   }
-  const labels = () => captions[i18n.getLocale()] || captions.en;
+  const labels = () => labelsFor(i18n.getLocale()).locationCaptions;
   let center, level, first, second, box, drag, savedCorners, generation = 0;
   let activeLayer = "tcc", scientificLayer = "tcc", viewOnly=false;
   let polygonMode=false,vertices=[],savedVertices=null;
   const highDetail=()=>viewOnly||window.devicePixelRatio>=1.5;
-  const words = () => layerWords[i18n.getLocale()] || layerWords.en;
+  const words = () => labelsFor(i18n.getLocale()).layerWords;
   function setLayer(key) {
     if (panel.hidden || !PREVIEW_LAYERS.includes(key)) return false;
     activeLayer = key;

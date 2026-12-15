@@ -1,3 +1,4 @@
+import { createFertilizerPicker } from "./fertilizer_picker.js";
 import { reportMaterial } from "./farmer_report_format.js";
 import { downloadFarmerText } from "./farmer_report.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
@@ -11,7 +12,7 @@ import {
   SUMMARY_COLUMN_ORDER,
 } from "./constants.js";
 import { qs } from "./dom.js";
-import { compactFertilizerLabel, fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
+import { fertilizerSelectionLabel } from "./fertilizer_identity.js";
 import {
   formatNumber,
   normalizeDecimalInputElement,
@@ -155,8 +156,6 @@ let lastSolveRequest = null;
 let deliverySolvePending = false;
 let solverTargetScaleFactor = 1;
 let solverAllowedContext = "global";
-let solverAllowedFilter = "";
-let solverAllowedHideInactive = false;
 let searchTimer;
 let mounted = false;
 let solverIgnoredElements = new Set();
@@ -304,91 +303,10 @@ function renderSolverTargetsTable() {
   });
 }
 
-function updateSolverAllowedCount() {
-  if (!solverAllowedCount) {
-    return;
-  }
-  const visibleCount = getVisibleSolverAllowedOptions().length;
-  const selectedCount = solverAllowedFertilizers.length;
-  const suffix = solverAllowedFilter.trim() ? t("status.visibleSuffix", { count: visibleCount }) : "";
-  solverAllowedCount.textContent = t("status.selectedCount", { count: selectedCount, suffix });
-}
-
-function solverAllowedMatchesFilter(fert) {
-  if (solverAllowedHideInactive && !solverAllowedFertilizers.includes(fert.name)) {
-    return false;
-  }
-  const query = solverAllowedFilter.trim().toLowerCase();
-  if (!query) {
-    return true;
-  }
-  return fertilizerMatchesQuery(fert, query) || [fert.liquid ? t("common.liquid") : t("common.solid"), String(fert.weight_factor ?? "")]
-    .some((value) => String(value || "").toLowerCase().includes(query));
-}
-
-function getVisibleSolverAllowedOptions() {
-  return fertilizerOptions.filter(solverAllowedMatchesFilter);
-}
-
-function renderSolverAllowedOptions() {
-  if (!solverAllowedFertilizersSelect) return;
-  if (!isActive()) {
-    updateSolverAllowedCount();
-    return;
-  }
-  solverAllowedFertilizersSelect.replaceChildren();
-  const visibleOptions = getVisibleSolverAllowedOptions();
-  if (!visibleOptions.length) {
-    const empty = document.createElement("p");
-    empty.textContent = t("solver.noFertilizersFound");
-    solverAllowedFertilizersSelect.append(empty);
-  }
-  const locale = i18n.getLocale?.();
-  const labels = new Map();
-  for (const fert of fertilizerOptions) {
-    const label = compactFertilizerLabel(fert, locale);
-    labels.set(label, (labels.get(label) || 0) + 1);
-  }
-  for (const fert of visibleOptions) {
-    const name = fert.name;
-    const identity = fert.chemical_catalogue_identity;
-    const chemical = compactFertilizerLabel(fert, locale);
-    const row = document.createElement("button");
-    row.type = "button";
-    row.className = "solver-picker-row";
-    row.dataset.fertilizerName = name;
-    row.setAttribute("role", "option");
-    const selected = solverAllowedFertilizers.includes(name);
-    row.setAttribute("aria-selected", String(selected));
-    row.classList.toggle("is-selected", selected);
-    row.title = fertilizerDisplayName(fert, locale);
-    const primary = document.createElement("span");
-    primary.className = "nutrition-fertilizer-name";
-    primary.textContent = chemical || name;
-    const secondary = document.createElement("small");
-    secondary.className = "nutrition-fertilizer-detail";
-    const fullLabel = locale === "fa" ? identity?.label_fa : identity?.label;
-    const assay = (fullLabel?.split(" — ").slice(1).join(" — ") || "")
-      .replace(/\s*\[fert-[^\]]+\]/g, "")
-      .replace(/(\d+\.\d+)%/g, (_, value) => String(Number(Number(value).toPrecision(4))) + "%");
-    const formula = identity?.formula || "";
-    const detail = [formula && !chemical.includes(formula) ? formula : "", assay];
-    if (labels.get(chemical) > 1) detail.push(identity?.catalogue_name || name);
-    secondary.textContent = detail.filter(Boolean).join(" · ");
-    row.append(primary, secondary);
-    row.addEventListener("click", () => {
-      const wasSelected = solverAllowedFertilizers.includes(name);
-      const names = wasSelected ? solverAllowedFertilizers.filter(item => item !== name) : [name];
-      updateSolverAllowedFertilizers(names, wasSelected ? "replace" : "merge", { rerenderPicker: false });
-      row.setAttribute("aria-selected", String(!wasSelected));
-      row.classList.toggle("is-selected", !wasSelected);
-      if (solverAllowedHideInactive && wasSelected) renderSolverAllowedOptions();
-      solverAllowedFertilizersSelect.dispatchEvent(new Event("fertilizer-selection", { bubbles: true }));
-    });
-    solverAllowedFertilizersSelect.append(row);
-  }
-  updateSolverAllowedCount();
-}
+const { updateSolverAllowedCount, renderSolverAllowedOptions, setFilter, setHideInactive } = createFertilizerPicker({
+  solverAllowedCount, solverAllowedFertilizersSelect, solverAllowedFertilizers,
+  getOptions: () => fertilizerOptions, updateSolverAllowedFertilizers, t, i18n, isActive,
+});
 
 function activeSolverOverrideCount() {
   return activeFixedAmountCount(solverFixedGrams);
@@ -921,7 +839,7 @@ function mount({ configDefinitions = [], config = {} } = {}) {
     applySolverTargetScaleFactor,
   );
   solverAllowedSearchInput?.addEventListener("input", (event) => {
-    solverAllowedFilter = event.target.value || "";
+    setFilter(event.target.value || "");
     if (searchTimer) clearTimeout(searchTimer);
     searchTimer = window.setTimeout(renderSolverAllowedOptions, 150);
   });
@@ -930,7 +848,7 @@ function mount({ configDefinitions = [], config = {} } = {}) {
     updateSolverAllowedFertilizers(fertilizerOptions.map(({ name }) => name), "replace");
   });
   solverAllowedHideInactiveInput?.addEventListener("change", (event) => {
-    solverAllowedHideInactive = event.target.checked;
+    setHideInactive(event.target.checked);
     renderSolverAllowedOptions();
   });
   solverAllowedClearButton?.addEventListener("click", () => updateSolverAllowedFertilizers([], "replace", { recover: true }));
@@ -987,7 +905,7 @@ return {
   get fixedDoseCatalogue() {
     return fertilizerOptions.map(item => ({
       name: item.name,
-      label: [...new Set([compactFertilizerLabel(item, i18n.getLocale?.()), item.chemical_catalogue_identity?.catalogue_name || item.name].filter(Boolean))].join(" · "),
+      label: fertilizerSelectionLabel(item, i18n.getLocale?.()),
     }));
   },
   setCompactFixedDoseEditor(enabled) {

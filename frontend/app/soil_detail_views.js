@@ -1,17 +1,10 @@
+import { labelsFor } from "../i18n/runtime.js";
 // Direct laboratory pages share the existing entry form, saved selection and interpretation.
 import { renderSoilAssessment } from "./soil_lab_visuals.js";
 export const textureKeys = new Set(["sand","silt","clay"]);
 export const fertilityKeys = new Set(["OC","N_total","P","K","Zn","Fe","Cu","Mn"]);
-const words = {
- en:["Enter sand, silt and clay percentages above; calculate to see the texture class.","Enter nutrient results above and calculate to see the ratings.","No physical assessment yet. Enter measured physical values and calculate.","No saved samples. Start a new soil test.","New soil test","Compare samples","Select a sample to restore or delete.","No matching samples.","Nutrient interpretation","Method-matched fertility assessment"],
- fa:["درصد شن، سیلت و رس را وارد و محاسبه کنید تا کلاس بافت مشخص شود.","مقادیر عناصر را وارد و محاسبه کنید تا وضعیت حاصلخیزی مشخص شود.","برای بررسی فیزیکی خاک، مقادیر اندازه‌گیری‌شده را وارد و محاسبه کنید.","آزمایشی ذخیره نشده است. یک آزمایش جدید ثبت کنید.","آزمایش جدید","مقایسه نمونه‌ها","نمونه‌ای را برای بازیابی یا حذف انتخاب کنید.","نمونه‌ای با این جست‌وجو یافت نشد.","تفسیر عناصر غذایی","ارزیابی تخصصی حاصلخیزی"],
- de:["Sand, Schluff und Ton eingeben und berechnen.","Nährstoffwerte eingeben und berechnen.","Physikalische Messwerte eingeben und berechnen.","Keine gespeicherten Proben.","Neue Bodenanalyse","Proben vergleichen","Probe zum Laden oder Löschen auswählen.","Keine passenden Proben.","Nährstoffbewertung","Methodengerechte Fruchtbarkeitsbewertung"],
- es:["Introduzca arena, limo y arcilla y calcule.","Introduzca los nutrientes y calcule.","Introduzca las medidas físicas y calcule.","No hay muestras guardadas.","Nuevo análisis","Comparar muestras","Seleccione una muestra para restaurar o eliminar.","No hay coincidencias.","Interpretación de nutrientes","Evaluación con métodos compatibles"],
- nl:["Voer zand, silt en klei in en bereken.","Voer nutriënten in en bereken.","Voer fysieke metingen in en bereken.","Geen opgeslagen monsters.","Nieuwe bodemtest","Monsters vergelijken","Selecteer een monster om te herstellen of verwijderen.","Geen overeenkomende monsters.","Nutriëntenbeoordeling","Methodegebonden vruchtbaarheid"],
- zh:["输入砂粒、粉粒和黏粒百分比并计算。","输入养分数据并计算。","输入实测物理数据并计算。","尚无保存的样品。","新建土壤检测","比较样品","选择样品以恢复或删除。","无匹配样品。","养分解读","方法匹配肥力评价"]
-};
 export function soilDetailWords(locale) {
-  const values=words[locale]||words.en;
+  const values=labelsFor(locale).soilDetailLabels;
   return Object.fromEntries(["texture","fertility","physical","empty","newTest","compare","choose","noMatch","nutrients","strict"].map((key,i)=>[key,values[i]]));
 }
 function node(tag,text,cls) {

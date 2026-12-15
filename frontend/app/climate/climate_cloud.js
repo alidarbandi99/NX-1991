@@ -1,8 +1,9 @@
+import { downloadBlob } from "../download.js";
 import { copyText } from "../notifications.js";
 import { printFarmerReport, farmerReportText } from "../farmer_report.js";
 import { makeWaterReportPdf } from "../water_lab_pdf.js";
 import { storageGet, storageSet } from "../storage.js";
-import { settingsLabel } from "./climate_approved_settings.js";
+import { settingsLabel } from "./climate_v4_messages.js";
 import { manualReadingContext } from "./climate_shared_context.js";
 export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLocalReport, openReadings }) {
   const root = document.getElementById("climateCloudForm");
@@ -162,8 +163,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     try{
       const blob=await makeWaterReportPdf(farmerReportText(output),i18n.getLocale()==="fa");
       if(ticket!==revision)return;
-      const url=window.URL.createObjectURL(blob),a=el("a");a.href=url;a.download="agrinest-climate-ai-report.pdf";a.click();
-      window.setTimeout(()=>window.URL.revokeObjectURL(url),1000);
+      downloadBlob(blob, "agrinest-climate-ai-report.pdf");
     }catch(error){status.textContent=error.message;}
   });
   provider.addEventListener("change",invalidate);

@@ -61,7 +61,12 @@ async function assertAdaptivePresentation(page) {
   await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
   await page.locator("#landAssessmentDialog").waitFor({ state: "hidden" });
   await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
-  await page.locator("#workspaceBack").click();
+  if (await page.locator("html").getAttribute("data-ui-layout") === "mobile") {
+    assert.equal(await page.locator("#workspaceBack").isVisible(), false);
+    await page.goBack();
+  } else {
+    await page.locator("#workspaceBack").click();
+  }
   await page.locator("#waterLab[data-active-water-tab=analysis]").waitFor();
   await page.keyboard.press("Alt+ArrowRight");
   await soilPage.waitFor();

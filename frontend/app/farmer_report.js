@@ -1,3 +1,4 @@
+import { downloadBlob } from "./download.js";
 // Shared output of actual rendered advisory, independent of opt-in nutrition context.
 import { makeWaterReportPdf } from "./water_lab_pdf.js";
 function reportLines(node) {
@@ -35,12 +36,7 @@ export function printFarmerReport(root, i18n, structured = false) {
 
 export function downloadFarmerText(text, name) {
   if (typeof text !== "string" || !text.trim()) return;
-  const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = "agrinest-nutrilab-" + name + "-report.txt";
-  anchor.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), "agrinest-nutrilab-" + name + "-report.txt");
 }
 
 export function createFarmerReportActions({ prefix, root, i18n, pdfEnabled = false, structuredPrint = false, onPdfError = () => {} }) {
@@ -58,12 +54,7 @@ export function createFarmerReportActions({ prefix, root, i18n, pdfEnabled = fal
     try {
       const blob = await makeWaterReportPdf(snapshot, i18n.getLocale() === "fa");
       if (version !== revision) return;
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = "agrinest-nutrilab-" + prefix + "-report.pdf";
-      anchor.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadBlob(blob, "agrinest-nutrilab-" + prefix + "-report.pdf");
     } catch (error) { if (version === revision) onPdfError(error); }
     finally { if (version === revision) pdf.disabled = false; }
   });

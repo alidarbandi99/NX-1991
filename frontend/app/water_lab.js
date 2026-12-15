@@ -1,13 +1,15 @@
+import { createWaterLabMeasurements } from "./water_lab_measurements.js";
+import { createWaterLabHistory } from "./water_lab_history.js";
+import { downloadBlob } from "./download.js";
 import { bindFormDraft } from "./form_draft.js";
 import { workspaceHelp } from "./workspace_help.js";
 import { createLatestRequestGate } from "../request_gate.js";
-import { stiffChart, piperChart, usslChart, waterHistoryChart } from "./water_lab_charts.js";
+import { stiffChart, piperChart, usslChart } from "./water_lab_charts.js";
 import { makeSoilDocumentPdf } from "./soil_report_document.js";
 import { renderWaterDocument, waterDocumentWords } from "./water_report_document.js";
 import { createFarmerReportActions } from "./farmer_report.js";
-import { parseAssayInput } from "./formatting.js";
 import { storageGet, storageSet } from "./storage.js";
-import { sampleId, identifySamples, saveSample, referenceScale, waterHistoryGroups, waterSourceKey, searchWaterSamples, waterHistorySeries } from "./water_lab_display.js";
+import { sampleId, identifySamples, saveSample, referenceScale } from "./water_lab_display.js";
 import { phGuidance } from "./water_lab_ph.js";
 
 const SETTINGS_KEY = "horticalc.waterLab.settings.v1";
@@ -31,8 +33,6 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   let lastInput;
   let reportDate;
   let sampleDraft;
-  let measurementGroup = "standard";
-  const standardKeys = new Set(["ECw","pH","Ca","Mg","Na","K","HCO3","Cl","SO4","CO3"]);
   let tab = "overview";
   let comparisonVersion = 0;
   let samples = storageGet(SAMPLE_KEY, []);
@@ -271,12 +271,11 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   }
   function balanceText(row) {
     if(!row)return "";
-    const fa=i18n.getLocale()==="fa";
-    return (fa?"کنترل بار یون‌های اندازه‌گیری‌شده: ":"Measured-ion QA screen: ")+display(row.percent)+"% · "+(row.status==="review"?(fa?"بازبینی برگه آزمایش لازم است":"Review laboratory data"):(fa?"در محدوده غربالگری ۱۰٪":"Within 10% screening band"))+" · "+row.included.join(", ");
+    const state = row.status === "review" ? "balanceReview" : "balanceWithin";
+    return tr("balanceScreen") + ": " + display(row.percent) + "% · " + tr(state) + " · " + row.included.join(", ");
   }
   function screeningText(row) {
-    const labels=i18n.getLocale()==="fa"?{above:"بالاتر از حد غربالگری",below:"پایین‌تر از حد غربالگری",boundary:"روی مرز"}:{above:"Above screening threshold",below:"Below screening threshold",boundary:"At screening threshold"};
-    return labels[row.status]+" ("+display(row.threshold)+")";
+    return tr("screening." + row.status) + " (" + display(row.threshold) + ")";
   }
   function localizedTabs() {
     const names={compare:tr("compare"),report:tr("report"),settings:t("caption.labSettings")};
@@ -340,34 +339,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     q("CompareSample").value="";compareReady();stats();renderHistory();
   }
 
-  function renderHistoryTrend() {
-    const root=q("HistoryTrend");root.replaceChildren();
-    const group=q("TrendGroup").value;
-    const series=waterHistorySeries(samples,q("TrendSource").value,waterHistoryGroups[group] || []);
-    const unit=group==="ions"?"mg/L":group==="ECw"?"dS/m":"pH";
-    const chart=waterHistoryChart(series,unit,display);
-    if(!chart){root.append(node("p",t("caption.sourceNeeded")));return;}
-    root.append(chart);
-    addTable([tr("date"),tr("sample"),i18n.t("tissue.element"),t("caption.measuredValue")],series.flatMap(item=>item.points.filter(point=>point.value!==null).map(point=>[point.date,point.id,item.key,display(point.value)+" "+unit])),root);
-    root.append(node("p",t("caption.trendNote")));
-  }
-  function renderHistory() {
-    const root=q("HistoryList");root.replaceChildren();
-    const selectedSource=q("TrendSource").value;
-    const sources=new Map(samples.filter(s=>waterSourceKey(s)).map(s=>[waterSourceKey(s),s.source||waterSourceKey(s)]));
-    q("TrendSource").replaceChildren(new window.Option(i18n.t("common.selectEmpty"),""),...Array.from(sources,([key,name])=>new window.Option(name,key)));
-    q("TrendSource").value=sources.has(selectedSource)?selectedSource:"";
-    const rows=searchWaterSamples(samples,q("HistorySearch").value);
-    q("HistoryCount").textContent=display(rows.length)+" / "+display(samples.length);
-    renderHistoryTrend();
-    if(!samples.length){root.append(node("p",t("caption.noSavedSamples")));return;}
-    for(const {index,sample} of rows){
-      const button=node("button");button.type="button";button.className="wl-history-card";
-      const heading=node("strong",sample.name);const meta=node("span",[sample.id,sample.source||tr("sourceUnknown"),sample.date||"—"].join(" · "));
-      button.append(icon("home-flask"),heading,meta,node("small","EC "+compact(sample.measurements?.ECw)+" dS/m · pH "+compact(sample.measurements?.pH)));
-      button.addEventListener("click",()=>{sampleOptions(String(index));q("Load").click();});root.append(button);
-    }
-  }
+  const { renderHistoryTrend, renderHistory } = createWaterLabHistory({ q, t, tr, i18n, node, display, compact, icon, addTable, sampleOptions, getSamples: () => samples });
   function persist(next, selected) {
     if (!storageSet(SAMPLE_KEY, next)) {
       q("Status").textContent = i18n.t("errors.saveFailed");
@@ -477,71 +449,13 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     updateProgress();if (report) render(); else renderPanels();
   }
 
-  function refreshMeasurementGroups() {
-    const groupButtons = q("MeasurementGroups");
-    const headings = Array.from(q("Measurements").querySelectorAll("[data-water-group]"));
-    const choices = [["standard", waterDocumentWords(i18n.getLocale()).standard], [null, i18n.t("common.all")], ...headings.map(heading => [heading.dataset.waterGroup, tr(heading.dataset.waterGroup)])];
-    groupButtons.replaceChildren(...choices.map(([key, label]) => {
-      const button = node("button", label);
-      button.type = "button"; button.dataset.waterMeasurementGroup=key??"all";
-      button.setAttribute("aria-pressed", String(key === measurementGroup));
-      button.addEventListener("click", () => {
-        measurementGroup = key;
-        applyMeasurementGroup();
-        Array.from(groupButtons.children).forEach((control, index) =>
-          control.setAttribute("aria-pressed", String(choices[index][0] === key)));
-      });
-      return button;
-    }));
-    applyMeasurementGroup();
-  }
-
-  function applyMeasurementGroup(){
-    for(const row of q("Measurements").tBodies[0].rows){
-      const key=row.dataset.measurementKey;
-      const hidden=measurementGroup==="standard" ? !standardKeys.has(key) : measurementGroup!==null && row.dataset.wlMeasurementGroup!==measurementGroup;
-      row.toggleAttribute("data-wl-filtered",hidden);
-    }
-  }
-
+  const { drawMeasurements, readMeasurements, refreshMeasurementGroups } = createWaterLabMeasurements({ q, t, tr, i18n, fields, node });
   async function activate() {
     if (schema || opening) return;
     opening = true;
     try {
       schema = await api.getJson("/water-test/schema", t("loadError"));
-      const tbody = q("Measurements").tBodies[0];
-      tbody.replaceChildren();
-      fields.clear();
-      const groups={basic:["ECw","pH","TDS","temperature","turbidity","suspended_solids"],cation:["Ca","Mg","Na","K"],anion:["Cl","SO4","S","NO3","NO3_N","NH4","NH4_N","PO4","P"],hardness:["HCO3","CO3","CaCO3","KH","hardness","SAR"],micro:["B","Fe","Mn","Cu","Zn","Mo","SiO2"]};
-      const used=new Set(Object.values(groups).flat());groups.other=Object.keys(schema.measurements).filter(k=>!used.has(k));
-      for(const [group,keys] of Object.entries(groups)) {
-        const heading=tbody.insertRow();heading.className="water-lab-group";heading.dataset.wlMeasurementGroup=group;
-        const th=node("th");th.colSpan=3;th.dataset.waterGroup=group;heading.append(th);
-        th.textContent=tr(group);
-      for (const key of keys) {
-        const unit=schema.measurements[key];if(!unit)continue;
-        const row = tbody.insertRow();
-        row.dataset.wlMeasurementGroup = group;
-        row.dataset.measurementKey = key;
-        const label = node("label");
-        const input = node("input");
-        input.id = "waterLabMeasure-" + key;
-        input.maxLength = 48;
-        input.setAttribute("inputmode","text");input.dir="ltr";
-        input.setAttribute("autocomplete","off");
-        label.htmlFor = input.id;
-        row.insertCell().append(label);
-        row.insertCell().append(input);
-        const unitCell = row.insertCell();
-        let unitSelect;
-        if(schema.equivalent_keys?.includes(key)){
-          unitSelect=node("select");unitSelect.id="waterLabUnit-"+key;
-          unitSelect.setAttribute("aria-label",key+" "+t("unit"));
-          unitSelect.append(new window.Option(unit,unit),new window.Option("meq/L","meq/L"));
-          unitCell.append(unitSelect);
-        }else unitCell.textContent=unit;
-        fields.set(key, { input, label, unitSelect });
-      }}
+      drawMeasurements(schema);
       q("Use").replaceChildren(...schema.uses.map((use) => new window.Option(t(use), use)));
       q("Use").value = schema.uses.includes(settings.use)?settings.use:"unspecified";
       q("DefaultUse").replaceChildren(...Array.from(q("Use").options,o=>o.cloneNode(true)));
@@ -572,16 +486,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     if (!schema) return;
     invalidate();
     const version = gate.reserve();
-    const measurements = {}, units = {};
-    for (const [key, { input, unitSelect }] of fields) {
-      const raw = input.value.trim();
-      if (!raw) continue;
-      const limit = raw.startsWith("<");
-      const value = parseAssayInput(limit ? raw.slice(1) : raw);
-      measurements[key] = Number.isFinite(value) ? limit ? "<" + value : value : raw;
-      if(unitSelect)units[key]=unitSelect.value;
-    }
-    const payload = { measurements, units, use: q("Use").value };
+    const payload = readMeasurements();
     const name = q("Name").value.trim();
     q("Interpret").disabled = true;syncCommands();
     q("Status").textContent = t("working");
@@ -605,7 +510,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   });
   q("Reset").addEventListener("click", () => {
     q("Form").reset();
-    measurementGroup="standard";refreshMeasurementGroups();
+    refreshMeasurementGroups("standard");
     q("Use").value = schema?.uses.includes(settings.use)?settings.use:"unspecified";
     activeId=null;q("SampleId").textContent="—";
     sampleOptions();
@@ -630,7 +535,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     const sample = samples[q("Samples").value];
     if (!schema || !sample) return;
     showTab("analysis");
-    measurementGroup=null;refreshMeasurementGroups();
+    refreshMeasurementGroups(null);
     activeId=sample.id;q("SampleId").textContent=activeId;
     q("Name").value = sample.name;
     q("Source").value=sample.source||"";q("Date").value=sample.date||"";
@@ -661,7 +566,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     try {
       const blob=await makeSoilDocumentPdf(output,i18n.getLocale()==="fa");
       if(!gate.isCurrent(version))return;
-      const url=URL.createObjectURL(blob),anchor=node("a");anchor.href=url;anchor.download="agrinest-water-report.pdf";anchor.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+      downloadBlob(blob, "agrinest-water-report.pdf");
     } catch {if(gate.isCurrent(version))q("Status").textContent=tr("pdfError");}
     finally {if(gate.isCurrent(version)){q("ReportPdf").disabled=false;syncCommands();}}
   });

@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const { chromium } = require("playwright");
 const { assertNutritionReportRoute } = require("./home_actions_smoke.cjs");
 
-const modules = [
+const workspaces = [
   ["map", "map", "#mobileAtlas"],
   ["soil", "soil", "#soilTestDialog"],
   ["water-lab", "water-lab", "#waterLab"],
@@ -13,6 +13,7 @@ const modules = [
   ["stocks", "stocks", "#stockSolutionPanel"],
   ["settings", "settings", "#mobileSettings"],
 ];
+const modules = workspaces.filter(([route]) => route !== "stocks");
 const viewportCases = [
   ["fa", 320, 24, 18],
   ["en", 390, 59, 34],
@@ -77,7 +78,7 @@ async function assertSharedSurface(page, top, bottom, geometry) {
 async function visibleTitleMatchesLocale(card) {
   const checked = await card.evaluate(async element => {
     const { t } = await import("/i18n/runtime.js");
-    const bindings = [...element.querySelectorAll(".mobile-module-label [data-i18n]")];
+    const bindings = [...element.querySelectorAll(".mobile-module-label [data-i18n], .nutrition-label [data-i18n]")];
     return bindings.map(node => ({ text: node.textContent.trim(), expected: t(node.dataset.i18n) }));
   });
   assert.equal(checked.length, 2);
@@ -361,7 +362,8 @@ async function assertSharedNavigation(page, locale) {
   await page.locator("#landAssessmentDialog").waitFor({ state: "hidden" });
   await page.locator("#atlasMapFrame").waitFor({ state: "visible" });
   await measuredRoute(page, nav.locator('[data-dashboard-route="modules"]'), "modules", "#mobileModules", locale + ":industrial:modules");
-  await measuredRoute(page, page.locator('#mobileModules [data-dashboard-route="stocks"]'), "stocks", "#industrialOverview", locale + ":industrial:overview");
+  await measuredRoute(page, page.locator('#mobileModules [data-dashboard-route="solver"]'), "nutrition", "#nutritionOverview", locale + ":industrial:nutrition");
+  await measuredRoute(page, page.locator("#nutritionIndustrial"), "stocks", "#industrialOverview", locale + ":industrial:overview");
   await page.locator('#industrialOverview [data-open="monitor"]').first().click();
   assert.equal(await page.locator("#industrialOverview").isVisible(), false);
   assert.equal(await page.locator("#stockSensorMonitor").isVisible(), true);
@@ -432,8 +434,15 @@ async function assertLocalizedModuleSurfaces(page, locale, width, top, bottom) {
   await shell.evaluate(node => node.scrollTo({ top: node.scrollHeight, behavior: "instant" }));
   const lastCard = await catalogue.locator(".dash-module-card").last().boundingBox();
   assert.ok(lastCard && lastCard.y+lastCard.height <= baseline.footer.y+1, "Last module must scroll above bottom navigation");
-  for (const [route, workspace, selector] of modules) {
-    const card = page.locator(`#mobileModules .dash-module-card[data-dashboard-route="${route}"]`);
+  for (const [route, workspace, selector] of workspaces) {
+    if (route === "stocks") {
+      await catalogue.locator('[data-dashboard-route="solver"]').click();
+      await page.locator("#nutritionIndustrial").waitFor();
+      assert.equal(await page.locator("#nutritionIndustrial > svg.module-art").getAttribute("viewBox"), "0 0 1920 1080");
+      assert.equal(await page.locator("#nutritionIndustrial :is(image,foreignObject,img)").count(), 0);
+    }
+    const card = route === "stocks" ? page.locator("#nutritionIndustrial")
+      : page.locator(`#mobileModules .dash-module-card[data-dashboard-route="${route}"]`);
     await visibleTitleMatchesLocale(card);
     await measuredRoute(page, card, workspace, selector, locale + ":module:" + route);
     await assertSharedSurface(page, top, bottom, baseline);
@@ -465,7 +474,7 @@ async function assertLocalizedModuleSurfaces(page, locale, width, top, bottom) {
     assert.equal(await page.locator("#solverMode").isVisible(), false);
     await shell.evaluate(node => node.scrollTo({ top: node.scrollHeight, behavior: "instant" }));
     assert.equal(await shell.getAttribute("data-workspace"), workspace, "Scrolling changed the workspace");
-    for (const [, other, inactive] of modules) {
+    for (const [, other, inactive] of workspaces) {
       if (workspace !== other) assert.equal(await page.locator(inactive).isVisible(), false, `${inactive} in ${workspace}`);
     }
     await modulesLink.click();

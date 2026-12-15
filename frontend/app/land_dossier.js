@@ -1,3 +1,4 @@
+import { downloadJson } from "./download.js";
 import { fieldIdentity, fieldGeometryKey } from "./land_core.js";
 import { rasterSeries, RASTER_INDEX_KEYS } from "./land_raster.js";
 import { readSoilSamples, atlasSoilHistory } from "./soil_lab_samples.js";
@@ -154,8 +155,7 @@ export function renderFieldDossier(root,records,selected,i18n,api){
       bankPicker(body,key,"water",t,refresh);bankPicker(body,key,"tissue",t,refresh);climatePicker(body,key,t,api,refresh);
       action(body,t("dossierExport"),()=>{
         const payload={schema:"agrinest-field-dossier-v1",field:f,archive:archive.map(r=>({id:r.id,saved:r.saved,field:r.field,kind:r.data?.kind,source:r.data?.source,scene:r.data?.scene})),soil,links};
-        const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
-        const a=el("a");a.href=url;a.download="agrinest-field-dossier.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        downloadJson(payload, "agrinest-field-dossier.json");
       });
     }catch{body.append(el("p",t("storageFailed")));}
   }

@@ -16,10 +16,6 @@ html[data-booting] #appStartup {
   font: 700 1.15rem/1.3 var(--app-locale-font);
 }
 
-:is(.app-shell, #mobileAppNavigation)[hidden] {
-  display: none !important;
-}
-
 html[data-booting]:not([data-startup-preview]) :is(.app-shell, .dash-bottom) {
   visibility: hidden;
 }

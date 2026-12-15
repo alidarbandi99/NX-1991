@@ -1,10 +1,10 @@
+import { byId as q } from "./element_lookup.js";
 import { workspaceHelp } from "./workspace_help.js";
 import { renderTissueOverviewCharts, tissueChartModel } from "./tissue_visuals.js";
 import { bindTabNavigation } from "./gestures.js";
 
 const elements = ["N", "P", "K", "Ca", "Mg", "Fe", "Zn", "B"];
 const tabs = ["overview", "analysis", "diagnosis", "history"];
-const q = id => document.getElementById(id);
 const icon = name => '<svg class="dash-icon" aria-hidden="true"><use href="#home-' + name + '"></use></svg>';
 const label = key => '<span data-i18n="tissue.' + key + '"></span>';
 const action = (key, name, route, cls = "") => '<button type="button" class="' + cls + '" data-tm-action="' + route + '">' + (name ? icon(name) : "") + label(key) + '</button>';

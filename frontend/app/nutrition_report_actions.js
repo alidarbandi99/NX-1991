@@ -1,3 +1,4 @@
+import { downloadBlob } from "./download.js";
 import { createButton } from "./dom.js";
 import { makeWaterReportPdf } from "./water_lab_pdf.js";
 export function addNutritionReportActions({ commands, text, model, i18n, notifications, current, copyLabel }) {
@@ -16,11 +17,7 @@ export function addNutritionReportActions({ commands, text, model, i18n, notific
     try{
       const blob=await makeWaterReportPdf(text,i18n.getLocale()==="fa",model);
       if(!current())return;
-      const url=window.URL.createObjectURL(blob),link=document.createElement("a");
-      link.href=url;
-      link.download="agrinest-nutrilab-nutrition-report.pdf";
-      link.click();
-      window.setTimeout(()=>window.URL.revokeObjectURL(url),1000);
+      downloadBlob(blob, "agrinest-nutrilab-nutrition-report.pdf");
     }finally{if(current())control.disabled=false;}
   });
   button("copy",copyLabel,()=>notifications.copyText(text));

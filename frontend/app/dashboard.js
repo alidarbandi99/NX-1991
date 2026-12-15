@@ -1,3 +1,4 @@
+import { byId as q } from "./element_lookup.js";
 import { bindSwipe } from "./gestures.js";
 import { LAND_REPORTS_CHANGE, listReports } from "./land_store.js";
 import { storageGet, storageSet } from "./storage.js";
@@ -18,7 +19,6 @@ const menuTitles = {
 };
 
 export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }) {
-  const q = id => document.getElementById(id);
   const t = key => i18n.t("home." + key);
   const nav = q("mobileAppNavigation");
   const menu = q("dashboardMenu");
@@ -368,7 +368,10 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
   function filterModules(input, results, empty) {
     const query = input.value.trim().toLocaleLowerCase(i18n.getLocale());
     for (const button of results) {
-      button.hidden = !button.textContent.toLocaleLowerCase(i18n.getLocale()).includes(query);
+      const text = button.dataset.dashboardRoute === "solver"
+        ? [button.textContent, t("industrialModule"), t("industrialModuleDetail"), t("automation")].join(" ")
+        : button.textContent;
+      button.hidden = !text.toLocaleLowerCase(i18n.getLocale()).includes(query);
     }
     empty.hidden = !query || Array.from(results).some(button => !button.hidden);
   }
@@ -472,7 +475,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     // Reports must open the existing saved-record workspaces, not the
     // generic lab overview. The same shell owns Back and Forward.
     if (openReportRoute(button, route)) return;
-    if (route === "solver" && (mobile || button.closest("#mobileModules"))) shell.show("nutrition");
+    if (route === "solver" && (mobile || button.closest("#mobileModules, .dash-tiles"))) shell.show("nutrition");
     else if (route === "stocks" && mobile) shell.show("stocks", { detail: "overview" });
     else if (route === "soil" && button.closest("#mobileAtlas")) {
       shell.show("soil", { detail: "analysis" });
@@ -529,7 +532,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     onView(view, previousView) {
       if (view !== "map") atlas.closePicker();
       if (view === "settings" && previousView !== "settings") returnFromSettings = previousView;
-      workspaceTab = { dashboard: "home", map: "map", nutrition: "solver", solver: "solver", climate: "climate" }[view] ?? "modules";
+      workspaceTab = { dashboard: "home", map: "map", nutrition: "solver", solver: "solver", stocks: "solver", climate: "climate" }[view] ?? "modules";
       setTab(workspaceTab);
       if (view === "map") atlas.activate();
       if (view === "dashboard") { updateFieldLog(); mobileHome.onView(); }

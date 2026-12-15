@@ -1,4 +1,4 @@
-import { normalizeNutritionDetail } from "./nutrition_routes.js";
+import { createDetailRouter } from "./workspace_routes.js";
 import { syncViewportChrome, syncNativeBars } from "./platform_layout.js";
 import { qs, qsa } from "./dom.js";
 import { bindTabNavigation } from "./gestures.js";
@@ -57,19 +57,7 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
   let latestHistoryDepth = 0;
   const queuedNavigation = [];
   const historyKey = "agrinestWorkspace";
-  const waterTabs = new Set(["overview", "analysis", "ions", "charts", "history", "compare", "report", "settings"]);
-  const tissueTabs = new Set(["overview", "analysis", "diagnosis", "history", "diagnosticBank", "profileBank", "wueBank", "barsInfo", "radarInfo"]);
-  const soilTabs = new Set(["overview", "analysis", "texture", "fertility", "history", "reference", "compare", "report", "fields", "physical", "cropBank", "stageBank", "fieldBank", "sampleBank", "compareBank"]);
-  const workspaceTabs = new Map([["water-lab", waterTabs], ["tissue", tissueTabs], ["soil", soilTabs]]);
-  workspaceTabs.set("map", new Set(["field", "layers", "scenes", "soil", "archive", "report"]));
-  workspaceTabs.set("settings", new Set(["language", "theme", "scale", "units", "batch", "history", "clearhistory"]));
-  workspaceTabs.set("climate", new Set(climateDetailKeys));
-  function normalizeDetail(view, detail) {
-    if (view === "nutrition") return normalizeNutritionDetail(detail);
-    const tabs = workspaceTabs.get(view);
-    if (tabs) return tabs.has(detail) ? detail : "overview";
-    return view === "stocks" && ["overview", "lab-review"].includes(detail) ? detail : null;
-  }
+  const normalizeDetail = createDetailRouter(new Set(climateDetailKeys));
   const openDialog = () => {
     const dialogs = qsa("dialog[open]:not([data-land-inline])");
     return dialogs[dialogs.length - 1];

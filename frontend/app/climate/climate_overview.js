@@ -1,7 +1,7 @@
+import { byId as q } from "../element_lookup.js";
 import { climateText } from "./climate_v4_messages.js";
 import { detailRoutes, measurementActions } from "./climate_routes.js";
 export { detailRoutes } from "./climate_routes.js";
-const q = id => document.getElementById(id);
 import { renderApprovedClimate } from "./climate_approved_dashboard.js";
 export const equipment = [["heating_on","heating"],["ventilation_on","vent"],["cooling_on","cooling"],["shading_on","shading"],["supplemental_light_on","supplemental"]];
 const locale = () => document.documentElement.lang || "en";
@@ -64,7 +64,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
     if (child.tagName !== "HEADER") child.hidden = !visible.has(child.id);
   }
   const titles = {context:"science.readingContext",zone:"science.zone",outside:"science.additionalClimate",calculate:"tissue.calculate"};
-  q("climateTitle").textContent = reading ? (locale()==="fa" ? "تنظیمات اقلیم" : "Climate settings") : action==="reports" ? t("report") : titles[action] ? i18n.t(titles[action]) : t(action);
+  q("climateTitle").textContent = reading ? t("settingsTitle") : action==="reports" ? t("report") : titles[action] ? i18n.t(titles[action]) : t(action);
   for (const label of q("climateContextPanel").querySelectorAll(".climate-grid > label")) {
     const id = label.querySelector("input,select")?.id;
     label.hidden = reading ? ["climateZone","climateStation"].includes(id) : ["climateExpertCrop","climateExpertPeriod"].includes(id) || (["zone","history"].includes(action) && id === "climateTimestamp");

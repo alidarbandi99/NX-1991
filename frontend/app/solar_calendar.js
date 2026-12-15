@@ -1,3 +1,4 @@
+import { solarTitle, solarDays, solarCaptions } from "../i18n/solar_calendar.js";
 import { localDay, validDay } from "./dashboard_data.js";
 
 const dayMs = 86400000;
@@ -45,7 +46,12 @@ export function mountSolarCalendar(i18n) {
   calendar.id = "solarCalendar";
   calendar.className = "science-dialog solar-calendar";
   calendar.setAttribute("aria-labelledby", "solarCalendarTitle");
-  calendar.innerHTML = '<header><h2 id="solarCalendarTitle">تقویم شمسی</h2><form method="dialog"><button type="submit">بستن</button></form></header><nav aria-label="ماه تقویم"><button type="button" data-month="-1">ماه قبل</button><strong aria-live="polite"></strong><button type="button" data-month="1">ماه بعد</button></nav><div class="solar-calendar-days"></div>';
+  calendar.innerHTML = '<header><h2 id="solarCalendarTitle"></h2><form method="dialog"><button type="submit"></button></form></header><nav><button type="button" data-month="-1"></button><strong aria-live="polite"></strong><button type="button" data-month="1"></button></nav><div class="solar-calendar-days"></div>';
+  calendar.querySelector("h2").textContent = solarTitle;
+  calendar.querySelector("form button").textContent = solarCaptions.close;
+  calendar.querySelector("nav").setAttribute("aria-label", solarCaptions.month);
+  calendar.querySelector('[data-month="-1"]').textContent = solarCaptions.previous;
+  calendar.querySelector('[data-month="1"]').textContent = solarCaptions.next;
   document.body.append(calendar);
   const heading = calendar.querySelector("nav strong");
   const grid = calendar.querySelector(".solar-calendar-days");
@@ -66,7 +72,7 @@ export function mountSolarCalendar(i18n) {
     const start = Date.parse(month);
     heading.textContent = monthName.format(start);
     grid.replaceChildren();
-    for (const label of ["ش", "ی", "د", "س", "چ", "پ", "ج"]) {
+    for (const label of solarDays) {
       const cell = document.createElement("span");
       cell.textContent = label;
       grid.append(cell);
@@ -97,7 +103,7 @@ export function mountSolarCalendar(i18n) {
 
   function updateButton(input, button) {
     const date = input.value.slice(0, 10);
-    button.textContent = validDay(date) ? fullDate.format(Date.parse(date)) : "تقویم شمسی";
+    button.textContent = validDay(date) ? fullDate.format(Date.parse(date)) : solarTitle;
     button.disabled = input.disabled || input.readOnly;
   }
 
@@ -107,7 +113,7 @@ export function mountSolarCalendar(i18n) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "solar-date-trigger";
-    button.setAttribute("aria-label", "تقویم شمسی: " + label.textContent.trim());
+    button.setAttribute("aria-label", solarTitle + ": " + label.textContent.trim());
     button.addEventListener("click", () => open(input));
     const refresh = () => updateButton(input, button);
     input.addEventListener("input", refresh);

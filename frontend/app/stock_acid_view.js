@@ -1,13 +1,8 @@
+import { labelsFor } from "../i18n/runtime.js";
 import { diagnosticLabel, industrialText } from "./industrial_display.js";
 import { parseAssayInput } from "./formatting.js";
 import { installCompactAcidFields } from "./acid_compact_editor.js";
 
-const acidNames = {
-  HNO3: ["Nitric acid", "اسید نیتریک", "Salpetersäure", "Ácido nítrico", "Salpeterzuur", "硝酸"],
-  H2SO4: ["Sulfuric acid", "اسید سولفوریک", "Schwefelsäure", "Ácido sulfúrico", "Zwavelzuur", "硫酸"],
-  H3PO4: ["Phosphoric acid", "اسید فسفریک", "Phosphorsäure", "Ácido fosfórico", "Fosforzuur", "磷酸"],
-  C6H8O7: ["Citric acid", "اسید سیتریک", "Zitronensäure", "Ácido cítrico", "Citroenzuur", "柠檬酸"],
-};
 // Offline baseline mirrors the API's supported chemical enum; no product assay is assumed.
 export const defaultAcidBank = Object.freeze({
   irrigation: Object.freeze(["HNO3", "H2SO4", "H3PO4", "C6H8O7", "urea_sulfuric"]),
@@ -19,10 +14,10 @@ export function acidBankChoices(bank, scope) {
   return [...new Set(values)].filter(value => defaultAcidBank[scope].includes(value));
 }
 function populateAcidBank(select, bank, scope, locale, t) {
-  const index = Math.max(0, ["en", "fa", "de", "es", "nl", "zh"].indexOf(locale));
+  const { acidNames } = labelsFor(locale);
   select.add(new window.Option("—", ""));
   for (const value of acidBankChoices(bank, scope)) {
-    const name = value === "urea_sulfuric" ? t("stock.ureaSulfuric") : acidNames[value][index] + " · " + value;
+    const name = value === "urea_sulfuric" ? t("stock.ureaSulfuric") : acidNames[value] + " · " + value;
     select.add(new window.Option(name, value));
   }
   select.dataset.acidBank = scope;
@@ -269,104 +264,6 @@ function addSourceEvidence(section, settings, update, t, textElement) {
   return fields;
 }
 
-const irrigationFormWords = {
-  "fa": [
-    "نوع اسید",
-    "pH اولیه آب (قبل از اسیدزنی)",
-    "pH هدف آب (بعد از اسیدزنی)",
-    "مبنای قلیائیت",
-    "خودکار از آزمایش آب",
-    "قلیائیت کل اندازه‌گیری‌شده (mg/L as CaCO₃)",
-    "قلیائیت کل اندازه‌گیری‌شده (meq/L)",
-    "مقدار قلیائیت",
-    "بی‌کربنات و کربنات را فقط در آزمایش آب و RO وارد کنید. موتور از همان داده‌ها و درصد اختلاط استفاده می‌کند. سختی کل (TH) قلیائیت نیست. pH آب مخلوط را پیش از افزودن کود اندازه بگیرید.",
-    "غلظت وزنی اسید (%)",
-    "چگالی اسید (g/mL؛ اختیاری)",
-    "دمای آب (°C؛ اختیاری)",
-    "منبع دما",
-    "بدون آنالیز واقعی RO، موتور آب RO بدون یون فرض می‌کند؛ این اندازه‌گیری نیست. برای اختلاط واقعی، آنالیز هر دو منبع یا قلیائیت کل اندازه‌گیری‌شده مخلوط را وارد کنید."
-  ],
-  "en": [
-    "Acid type",
-    "Initial water pH (before acid)",
-    "Target water pH (after acid)",
-    "Alkalinity basis",
-    "Automatic from water analysis",
-    "Measured total alkalinity (mg/L as CaCO₃)",
-    "Measured total alkalinity (meq/L)",
-    "Alkalinity value",
-    "Enter bicarbonate and carbonate only in water and RO analyses. The engine uses those data and the blend share. Total hardness (TH) is not alkalinity. Measure mixed-water pH before fertilizer.",
-    "Acid concentration (wt %)",
-    "Acid density (g/mL; optional)",
-    "Water temperature (°C; optional)",
-    "Temperature source",
-    "Without measured RO, the model assumes ion-free RO, not a measurement. For actual blends enter both analyses or measured total alkalinity of the blend."
-  ],
-  "de": [
-    "Säuretyp",
-    "Wasser-pH vor Säurezugabe",
-    "Ziel-pH nach Säurezugabe",
-    "Alkalinitätsbasis",
-    "Automatisch aus Wasseranalyse",
-    "Gemessene Gesamtalkalinität (mg/L als CaCO₃)",
-    "Gemessene Gesamtalkalinität (meq/L)",
-    "Alkalinität",
-    "Hydrogencarbonat und Carbonat nur in Wasser- und RO-Analyse eingeben. Der Motor berücksichtigt den Mischanteil. Gesamthärte ist keine Alkalinität. Mischwasser-pH vor Düngung messen.",
-    "Säurekonzentration (Gew.-%)",
-    "Säuredichte (g/mL; optional)",
-    "Wassertemperatur (°C; optional)",
-    "Temperaturquelle",
-    "Ohne RO-Analyse nimmt das Modell ionenfreies RO an. Beide Analysen oder gemessene Gesamtalkalinität der Mischung eingeben."
-  ],
-  "es": [
-    "Tipo de ácido",
-    "pH inicial antes del ácido",
-    "pH objetivo tras acidificar",
-    "Base de alcalinidad",
-    "Automática del análisis de agua",
-    "Alcalinidad total medida (mg/L como CaCO₃)",
-    "Alcalinidad total medida (meq/L)",
-    "Valor de alcalinidad",
-    "Introduzca bicarbonato y carbonato solo en análisis de agua y RO. El motor usa la proporción de mezcla. Dureza total no es alcalinidad. Mida pH antes del fertilizante.",
-    "Concentración (% en masa)",
-    "Densidad (g/mL; opcional)",
-    "Temperatura (°C; opcional)",
-    "Origen de temperatura",
-    "Sin análisis RO el modelo supone agua sin iones. Introduzca ambos análisis o alcalinidad total medida de la mezcla."
-  ],
-  "nl": [
-    "Zuurtype",
-    "Water-pH vóór zuur",
-    "Doel-pH na zuur",
-    "Alkaliniteitsbasis",
-    "Automatisch uit wateranalyse",
-    "Gemeten totale alkaliniteit (mg/L als CaCO₃)",
-    "Gemeten totale alkaliniteit (meq/L)",
-    "Alkaliniteitswaarde",
-    "Voer bicarbonaat en carbonaat alleen in bij water- en RO-analyse. De motor gebruikt het mengaandeel. Totale hardheid is geen alkaliniteit. Meet pH vóór bemesting.",
-    "Zuurconcentratie (gew. %)",
-    "Dichtheid (g/mL; optioneel)",
-    "Watertemperatuur (°C; optioneel)",
-    "Temperatuurbron",
-    "Zonder RO-analyse neemt het model ionenvrij RO aan. Voer beide analyses of gemeten totale alkaliniteit van het mengsel in."
-  ],
-  "zh": [
-    "酸类型",
-    "加酸前水 pH",
-    "加酸后目标 pH",
-    "碱度依据",
-    "自动使用水质分析",
-    "实测总碱度（mg/L，以 CaCO₃ 计）",
-    "实测总碱度（meq/L）",
-    "碱度数值",
-    "仅在原水和 RO 分析中填写碳酸氢根及碳酸根。引擎按混合比例计算。总硬度不是碱度。施肥前测量混合水 pH。",
-    "酸浓度（质量百分比）",
-    "酸密度（g/mL，可选）",
-    "水温（°C，可选）",
-    "温度来源",
-    "未启用 RO 实测时模型假定无离子 RO 水。实际混合应输入两种水的分析或实测混合水总碱度。"
-  ]
-};
 const acidDrafts = new WeakMap();
 
 // An explicitly selected but incomplete tank treatment must not silently become no acid.
@@ -427,7 +324,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
   const drafts=acidDrafts.get(settings)||{preparation:{}};
   acidDrafts.set(settings,drafts);
   function renderIrrigationAcidInput() {
-    const w = irrigationFormWords[locale] || irrigationFormWords.en;
+    const w = labelsFor(locale).irrigationFormWords;
     const section = document.createElement("fieldset");
     section.className = "irrigation-acid-inline";
     section.append(textElement("legend", t("stock.irrigationAcid")),
@@ -575,34 +472,20 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       group.append(...pair);
     }
     if (sharedWaterTemperature) {
-      const labels={fa:"دمای آب از فرم «آزمایش آب» خوانده می‌شود؛ نیازی به ورود دوباره نیست.",en:"Water temperature is read from the Water analysis form; no repeat entry is needed.",de:"Wassertemperatur wird aus dem Wasseranalyseformular übernommen.",es:"La temperatura se toma del formulario de análisis del agua.",nl:"Watertemperatuur komt uit het wateranalyseformulier.",zh:"水温读取自水分析表单，无需重复录入。"};
       const pair=sourceLabel.parentElement;
       pair.hidden=true;
-      pair.after(textElement("p",labels[locale]||labels.en,"hint"));
+      pair.after(textElement("p",labelsFor(locale).sharedWaterTemperatureLabels,"hint"));
     }
     temperatureControls.prepend(section);
   }
 
   function renderAcidAdviceInputs(direct) {
-    const optionalWords={
-      fa:["اختیاری؛ فقط برای مخزنی که نیاز به اسید دارد نوع اسید را انتخاب کنید. حجم واقعی آب پیش از کود و قلیائیت اندازه‌گیری‌شده همان آب را وارد کنید. قلیائیت مطلوب، pH هدف نیست؛ pH را پس از آماده‌سازی اندازه بگیرید.","بدون اسید"],
-      en:["Optional: select acid only for tanks that need treatment. Enter actual water volume before fertilizer and measured alkalinity of that water. Residual alkalinity is not target pH; measure pH after preparation.","No acid"],
-      de:["Optional: Säure nur für behandlungsbedürftige Behälter wählen. Tatsächliches Wasservolumen und gemessene Alkalinität eingeben. Restalkalinität ist kein Ziel-pH; pH nach Herstellung messen.","Keine Säure"],
-      es:["Opcional: elija ácido solo en tanques que lo necesiten. Introduzca volumen real y alcalinidad medida del agua. La alcalinidad residual no es el pH objetivo; mida el pH después de preparar.","Sin ácido"],
-      nl:["Optioneel: kies zuur alleen voor tanks die behandeling nodig hebben. Voer het werkelijke watervolume en gemeten alkaliniteit in. Restalkaliniteit is geen doel-pH; meet pH na bereiding.","Geen zuur"],
-      zh:["可选：仅为需要处理的储罐选择酸。填写加肥前实际水量及实测碱度。剩余碱度不是目标 pH；配制后测量 pH。","不加酸"],
-    };
-    const words=optionalWords[locale]||optionalWords.en;
+    const words=labelsFor(locale).optionalWords;
     if(farmerPreparation) preparationContainer.append(textElement("p",words[0],"hint"));
     for (const id of direct ? ["direct"] : Object.keys(settings.tanks)) {
       const section = document.createElement("fieldset");
       section.dataset.preparationAcidScope = id;
-      const scopeLabels = {
-        en: ["Direct solution water", "Tank"], fa: ["آب محلول مستقیم", "مخزن"],
-        de: ["Wasser für Direktlösung", "Tank"], es: ["Agua de solución directa", "Tanque"],
-        nl: ["Water voor directe oplossing", "Tank"], zh: ["直接配液用水", "储液罐"],
-      };
-      const [directLabel, tankLabel] = scopeLabels[locale] || scopeLabels.en;
+      const [directLabel, tankLabel] = labelsFor(locale).scopeLabels;
       section.append(textElement("legend", direct ? directLabel : tankLabel + " " + id));
       const chemical = document.createElement("select");
       populateAcidBank(chemical, bank, "preparation", locale, t);

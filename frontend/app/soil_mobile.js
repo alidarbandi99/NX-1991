@@ -1,3 +1,7 @@
+import { byId as q } from "./element_lookup.js";
+export { soilMeasurementGroup } from "./soil_measurements.js";
+import { standardSoilKeys, soilMeasurementGroup } from "./soil_measurements.js";
+import { labelsFor } from "../i18n/runtime.js";
 // Mobile Soil Laboratory view. Existing controller owns every measurement, report and persistence operation.
 import { renderSoilAssessment, renderSoilTexture } from "./soil_lab_visuals.js";
 import { renderFertilityDetails, renderSoilHistory, soilDetailWords, textureKeys, fertilityKeys } from "./soil_detail_views.js";
@@ -5,36 +9,11 @@ const ns="http://www.w3.org/2000/svg";
 const icons={samples:"home-layers",fields:"home-map",ph:"home-flask",coverage:"home-reports",ec:"home-drop",om:"home-leaf",physical:"home-layers",plus:"home-flask",compare:"home-modules",report:"home-reports"};
 const icon=id=>'<svg class="sl-icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
 const keys=["overview","analysis","texture","fertility","history"];
-const standardKeys = new Set("EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split(" "));
+const standardKeys = new Set(standardSoilKeys);
 const groups=["standard","basic","nutrients","salts","physical","special","all"];
-const groupTitleLabels={en:"Parameter group",fa:"گروه آزمایش",de:"Parametergruppe",es:"Grupo de parámetros",nl:"Parametergroep",zh:"检测项目组"};
-const standardLabels={en:"Standard soil test",fa:"آزمایش معمول خاک",de:"Standard-Bodenanalyse",es:"Análisis estándar",nl:"Standaard bodemtest",zh:"常规土壤检测"};
-const groupLabels={
- en:["Basic soil","Nutrients","Salinity & exchange","Texture & physical","Special tests / metals","All parameters"],
- fa:["آزمایش عمومی","عناصر غذایی","شوری و تبادل یونی","بافت و خواص فیزیکی","فلزات و آزمایش‌های تخصصی","همه پارامترها"],
- de:["Grundwerte","Nährstoffe","Salz & Austausch","Textur & Physik","Spezialtests / Metalle","Alle Parameter"],
- es:["Suelo básico","Nutrientes","Salinidad e intercambio","Textura y física","Pruebas especiales / metales","Todos los parámetros"],
- nl:["Basiswaarden","Voedingsstoffen","Zout en uitwisseling","Textuur en fysica","Speciale tests / metalen","Alle parameters"],
- zh:["基础指标","养分","盐分与交换","质地与物理","专项检测与金属","全部参数"]
-};
-export function soilMeasurementGroup(key){
- if(["pH","EC","OM","OC","TNV","SP","gypsum","CEC","BS"].includes(key))return "basic";
- if(["N","N_total","NO3_N","NH4_N","P","K","Ca","Mg","S","Fe","Mn","Zn","Cu","B","Mo"].includes(key))return "nutrients";
- if(["sand","silt","clay","bulk_density","penetration_resistance","infiltration_rate","aggregate_stability"].includes(key))return "physical";
- if(key.endsWith("_exchangeable")||key.endsWith("_extract")||["Na","Cl","SAR","ESP","RSC","hardness"].includes(key))return "salts";
- return "special";
-}
-const labels={
-en:["Overview","Analysis","Texture","Fertility","History","Reference & settings","No sample selected","Samples","Fields","Sample pH","Coverage","Fertility screen","Soil texture","Main nutrients","Details","Organic matter","Soil physical & root zone","Compaction · root depth · infiltration","New Soil Test","Compare","View Report","Insufficient data","Not classified","No data","Choose","Close","Search","Sand","Silt","Clay"],
-fa:["نمای کلی","آنالیز","بافت","حاصلخیزی","سوابق","مرجع و تنظیمات","نمونه انتخاب نشده","نمونه‌ها","زمین‌ها","pH نمونه","پوشش","ارزیابی حاصلخیزی","بافت خاک","عناصر اصلی","جزئیات","ماده آلی","وضعیت فیزیکی و ریشه","تراکم · عمق ریشه · نفوذپذیری","آزمایش جدید","مقایسه","گزارش","داده ناکافی","طبقه‌بندی نشده","بدون داده","انتخاب","بستن","جست‌وجو","شن","سیلت","رس"],
-de:["Übersicht","Analyse","Textur","Fruchtbarkeit","Verlauf","Referenz & Einstellungen","Keine Probe ausgewählt","Proben","Felder","Proben-pH","Abdeckung","Fruchtbarkeit","Bodentextur","Hauptnährstoffe","Details","Organische Substanz","Bodenphysik & Wurzelzone","Verdichtung · Wurzeltiefe · Infiltration","Neue Bodenprobe","Vergleichen","Bericht","Unzureichende Daten","Nicht klassifiziert","Keine Daten","Auswählen","Schließen","Suchen","Sand","Schluff","Ton"],
-es:["Resumen","Análisis","Textura","Fertilidad","Historial","Referencia y ajustes","Sin muestra seleccionada","Muestras","Parcelas","pH de muestra","Cobertura","Fertilidad","Textura del suelo","Nutrientes principales","Detalles","Materia orgánica","Suelo físico y raíces","Compactación · profundidad · infiltración","Nuevo análisis","Comparar","Informe","Datos insuficientes","Sin clasificar","Sin datos","Elegir","Cerrar","Buscar","Arena","Limo","Arcilla"],
-nl:["Overzicht","Analyse","Textuur","Vruchtbaarheid","Historie","Referentie en instellingen","Geen monster geselecteerd","Monsters","Velden","Monster-pH","Dekking","Vruchtbaarheid","Bodemtextuur","Hoofdvoedingsstoffen","Details","Organische stof","Bodemfysica en wortelzone","Verdichting · worteldiepte · infiltratie","Nieuwe bodemtest","Vergelijken","Rapport","Onvoldoende gegevens","Niet geclassificeerd","Geen gegevens","Kiezen","Sluiten","Zoeken","Zand","Silt","Klei"],
-zh:["概览","分析","质地","肥力","历史","参考与设置","未选择样本","样本","地块","样本 pH","覆盖率","肥力筛查","土壤质地","主要养分","详情","有机质","土壤物理与根区","压实 · 根深 · 入渗","新土壤检测","比较","查看报告","数据不足","未分类","无数据","选择","关闭","搜索","砂粒","粉粒","黏粒"]};
 export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  const root=document.getElementById("soilTestDialog");
- const q=id=>document.getElementById(id);
- const text=n=>(labels[i18n.getLocale()]||labels.en)[n];
+ const text=n=>(labelsFor(i18n.getLocale()).soilLabels)[n];
  const local=(key)=>i18n.t("science."+key);
  const label=(n)=>'<span data-sl-label="'+n+'"></span>';
  const button=(key,n,extra="")=>'<button type="button" data-sl-go="'+key+'" '+extra+'>'+label(n)+'</button>';
@@ -108,9 +87,9 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  measurementTools.append(groupTitle,groupSelect);q("soilMeasurements").before(measurementTools);
  let selectedGroup="standard";
  function refreshMeasurementGroups(){
-  const words=groupLabels[i18n.getLocale()]||groupLabels.en;
-  const standard=standardLabels[i18n.getLocale()]||standardLabels.en;
-  groupTitle.textContent=groupTitleLabels[i18n.getLocale()]||groupTitleLabels.en;
+  const words=labelsFor(i18n.getLocale()).groupLabels;
+  const standard=labelsFor(i18n.getLocale()).standardLabels;
+  groupTitle.textContent=labelsFor(i18n.getLocale()).groupTitleLabels;
   if(groupSelect.options[0]?.textContent!==standard)groupSelect.replaceChildren(...groups.map((key,i)=>new window.Option(i===0?standard:words[i-1],key)));
   groupSelect.value=selectedGroup;
   for(const row of q("soilMeasurements").tBodies[0].rows){const key=row.querySelector("input")?.getAttribute("aria-label")||"";const group=soilMeasurementGroup(key);row.toggleAttribute("data-sl-physical",group==="physical");row.toggleAttribute("data-sl-texture",textureKeys.has(key));row.toggleAttribute("data-sl-fertility",fertilityKeys.has(key));row.toggleAttribute("data-sl-standard",standardKeys.has(key));row.toggleAttribute("data-sl-filter-hidden",selectedGroup==="standard"?!standardKeys.has(key):selectedGroup!=="all"&&selectedGroup!==group);}
@@ -127,9 +106,8 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  function choices(id){const el=q(id);if(el.tagName==="SELECT")return [...el.options].filter(x=>!x.disabled).map(x=>[x.value,x.textContent]);
   const state=getState();if(id==="soilCrop")return Object.entries(state.schema?.crops||{}).map(([k,v])=>[k,i18n.getLocale()==="fa"?v:k]);
   if(id==="soilStage"){
-   const standard={vegetative:["Vegetative","رشد رویشی","Vegetativ","Vegetativo","Vegetatief","营养生长"],flowering:["Flowering","گل‌دهی","Blüte","Floración","Bloei","开花"],fruiting:["Fruiting","میوه‌دهی","Fruchtbildung","Fructificación","Vruchtvorming","结果"]};
-   const index=Math.max(0,["en","fa","de","es","nl","zh"].indexOf(i18n.getLocale()));
-   return Object.entries(standard).map(([k, names])=>[k,names[index]]);
+   const { soilStages } = labelsFor(i18n.getLocale());
+   return Object.entries(soilStages);
   }return [];
  }
  let renderActivePicker=()=>{};

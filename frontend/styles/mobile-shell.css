@@ -248,13 +248,6 @@ html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button:last-child {
   color: var(--ag-green);
 }
 
-@media screen {
-  /* Preserve the native Back controller without reserving layout space. */
-  html[data-ui-layout="mobile"] #workspaceBack {
-  display: none !important;
-}
-}
-
 /* Mobile system Back handles all main workspaces; do not reserve header space. */
 html[data-ui-layout="mobile"] #workspaceBack {
   display:none !important;

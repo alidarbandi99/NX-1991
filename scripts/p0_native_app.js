@@ -146,7 +146,7 @@ async function exerciseMobileNavigation() {
 
   open("modules");
   const cards = Array.from(q("#mobileModules").querySelectorAll(".dash-module-card"));
-  check(cards.length === 8 && cards.every(card => card.getBoundingClientRect().height > 0), "Mobile module grid");
+  check(cards.length === 7 && !cards.some(card => card.dataset.dashboardRoute === "stocks") && cards.every(card => card.getBoundingClientRect().height > 0), "Mobile module grid");
   check(cards.every(card => card.dataset.dashboardRoute && !card.querySelector("img")), "Module routes must not depend on decorative imagery");
   async function openModule(route, selector) {
     const card = cards.find(card => card.dataset.dashboardRoute === route);
@@ -202,7 +202,10 @@ async function exerciseMobileNavigation() {
   await until(() => q("#soilResult").getClientRects().length > 0, "Native soil laboratory report");
   check(q("#soilResult").textContent.includes("CI native soil") && q('#soilResult tr[data-element="pH"]'), "Native soil report preserves sample and measurement");
   open("modules");
-  await openModule("stocks", "#stockSolutionPanel");
+  await openModule("solver", "#nutritionOverview");
+  const industrial = q("#nutritionWorkbench #nutritionIndustrial");
+  check(industrial?.getClientRects().length > 0 && !industrial.disabled, "Industrial entry inside nutrition");
+  industrial.click();
   await until(() => q("#stockSolutionPanel").getClientRects().length > 0, "Native Industrial Automation workspace");
   const industrialOverview = q("#industrialOverview");
   check(industrialOverview.getClientRects().length > 0, "Native Industrial Automation overview");

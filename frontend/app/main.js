@@ -26,8 +26,7 @@ import { createShellController } from "./shell.js";
 import { createSolverController } from "./solver.js";
 import { mountNutritionOverview } from "./nutrition_overview.js";
 import { createStocksController } from "./stocks.js";
-import { renderAcidSolverReview } from "./acid_report_view.js";
-import { replaceAcidAdjusters } from "./stock_acid_view.js";
+import { createNutritionIndustrial } from "./nutrition_industrial.js";
 import {
   buildNutrientSolutionPayload,
   nutrientSolutionHasSetup,
@@ -59,18 +58,8 @@ let water;
 let plantTissue;
 let scienceModules;
 let waterLab;
-let acidReportForReview = null;
-let labIndustrialReview = null;
 let startupControllersReady = false;
 let startupQueuedControl = null;
-const acidSolverReview = document.getElementById("solverAcidSimulationReview");
-
-function renderAcidReview() {
-  if (!acidReportForReview) return;
-  renderAcidSolverReview(acidSolverReview, acidReportForReview, i18n.t);
-  acidSolverReview.hidden = false;
-}
-
 const units = createUnitService({
   onLitersChange({ previousLiters, nextLiters, scaleBatch, recalculate, invalidateSolver }) {
     if (scaleBatch && previousLiters > 0 && previousLiters !== nextLiters) {
@@ -148,79 +137,11 @@ calculator = createCalculatorController({
   onShowCalculator: () => shell.show("fertilizers"),
 });
 
-stocks = createStocksController({
-  api, i18n, units, notifications,
-  onReviewAcidReport(review) {
-    acidReportForReview = review;
-    renderAcidReview();
-    shell.show("solver", { scroll: false });
-    acidSolverReview.focus();
-    acidSolverReview.scrollIntoView({ block: "nearest" });
-  },
-  async onApplyAcidDoses(doses, isCurrent, stockSettings) {
-    const fertilizers = await api.fetchFertilizers(i18n.t("errors.loadFertilizers"));
-    if (!isCurrent()) return;
-    calculator.setFertilizers(fertilizers);
-    solver.setFertilizers(fertilizers);
-    editor.setData(fertilizers);
-    const next = replaceAcidAdjusters(solver.allowedFertilizers, solver.fixedGrams, solver.phAdjusterNames, doses);
-    solver.setAllowedFertilizers(next.allowed, "replace");
-    solver.setFixedGrams(next.fixed);
-    solver.setPhAdjusters(next.roles);
-    shell.show("solver");
-    if (Object.values(solver.targets).some(value => Number.isFinite(value) && value > 0)) {
-      const assignments = { ...stockSettings.assignments, ...Object.fromEntries(next.roles.map(name => [name, "separate"])) };
-      await solver.runSolve({ allowAutoApply: false, stockSettings: { ...stockSettings, assignments } });
-    }
-  },
-  getRecipe: () => calculator.currentRequest,
-  getTargets: () => solver.targets,
-  getWater: () => ({
-    mg_per_l: water.buildWaterPayload(),
-    ro_mg_per_l: water.buildRoPayload?.() ?? undefined,
-    osmosis_percent: water.osmosisPercent,
-  }),
-  onDisplayResult(result) {
-    const shown = result || calculator.lastCalculation;
-    if (shown) water.renderCalculation(shown);
-    else water.renderEmptyCalculation();
-    document.querySelector("#stockSidebarLabel").textContent = result ? i18n.t("stock.expected") : "";
-  },
-  onSettingsChange: ({ valid = true } = {}) => {
-    solver.invalidateRecommendation();
-    if (!valid || water.osmosisPercent === null) return;
-    try {
-      const snapshot = calculator.buildSolutionSnapshot();
-      snapshotStore.stage(snapshot);
-      void snapshotStore.save(snapshot)
-        .catch(error => notifications.reportError(error, i18n.t("errors.saveFailed")));
-    } catch (error) {
-      notifications.reportError(error, i18n.t("errors.saveFailed"));
-    }
-  },
-  onClose: () => shell.show("fertilizers"),
-  onNavigate: view => view === "nutrition" ? nutritionOverview.startIndustrialRecipe() : shell.show(view),
+const industrial = createNutritionIndustrial({
+  api, i18n, units, notifications, calculator, solver, water, snapshotStore, createStocksController,
+  getShell: () => shell, getEditor: () => editor, startRecipe: () => nutritionOverview.startIndustrialRecipe(),
 });
-
-async function openLabIndustrialReview() {
-  const result = solver.lastResult;
-  if (!solver.canReviewLabResult) return;
-  try {
-    const text = await solver.buildPrintableReport({ farmerReport: true });
-    if (!text || result !== solver.lastResult || !solver.canReviewLabResult) return;
-    labIndustrialReview = text;
-    shell.show("stocks", { detail: "lab-review" });
-  } catch (error) {
-    notifications.reportError(error, i18n.t("errors.copyFailed"));
-  }
-}
-
-async function openSolverStocks() {
-  if (!calculator.applySolverResult({ switchToCalculator: true })) return;
-  try {
-    if (await calculator.calculateAndRender()) shell.show("stocks");
-  } catch (error) { notifications.reportError(error, i18n.t("stock.failed")); }
-}
+stocks = industrial.stocks;
 
 async function restoreSolverHistorySetup(setup = {}, { inline = false } = {}) {
   const missing = solver.missingFertilizers([...new Set([
@@ -497,10 +418,7 @@ shell = createShellController({
     if (nextView === "tissue") plantTissue?.activate();
     if (nextView === "water-lab") waterLab?.activate();
     if (nextView === "soil") scienceModules?.activateSoil();
-    const normalStocks = nextView === "stocks" && detail !== "lab-review";
-    stocks.setActive(normalStocks);
-    if (normalStocks) stocks.open();
-    else stocks.close();
+    industrial.onViewChange(nextView, detail, previousView);
   },
   onDetailChange(view, detail) {
     if (view === "nutrition") nutritionOverview?.renderDetail(detail);
@@ -511,12 +429,7 @@ shell = createShellController({
     if (view === "water-lab") waterLab?.renderTab(detail);
     if (view === "tissue") plantTissue?.renderTab(detail);
     if (view === "soil") scienceModules?.renderSoilTab(detail);
-    if (view === "stocks" && detail === "lab-review") stocks.openLabReview(labIndustrialReview);
-    else if (view === "stocks" && stocks.isLabReview) {
-      stocks.close();
-      stocks.setActive(true);
-      stocks.open();
-    }
+    industrial.onDetailChange(view, detail);
   },
 });
 
@@ -532,7 +445,7 @@ function refreshLocalizedUi() {
   else if (shell.isActive("fertilizers")) calculator.refreshLocalized();
   history.refreshLocalized();
   stocks.refreshLocalized();
-  renderAcidReview();
+  industrial.renderAcidReview();
   nutritionOverview?.refresh();
 }
 
@@ -679,9 +592,7 @@ async function init() {
     shell.show("solver");
   });
   calculator.mount();
-  stocks.mount();
-  document.querySelector("#makeSolverStocks").addEventListener("click", openSolverStocks);
-  document.querySelector("#reviewSolverLabIndustrial").addEventListener("click", openLabIndustrialReview);
+  industrial.mount();
   calculator.setFertilizers(resources.fertilizers);
   solver.setFertilizers(resources.fertilizers, { persist: false });
   solver.mount({ configDefinitions: resources.solverConfigDefinitions, config: preferences.solver_config || {} });
@@ -690,7 +601,7 @@ async function init() {
   profiles.setFavorites(preferences);
   profiles.setProfiles({ recipeProfiles: resources.recipes, solutions: resources.solutions });
   profiles.mount();
-  nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history, onLabIndustrialReview: openLabIndustrialReview, onIndustrialPreparation: openSolverStocks });
+  nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history, onLabIndustrialReview: industrial.openLabIndustrialReview, onIndustrialPreparation: industrial.openSolverStocks });
   document.getElementById("appVersion").textContent=resources.appVersion ? "v"+resources.appVersion : "";
   settingsOverview = mountSettingsOverview({ i18n, shell, api, settings });
   history.mount();

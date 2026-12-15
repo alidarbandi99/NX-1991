@@ -138,10 +138,19 @@ async function exerciseMainButtons(page) {
   assert.deepEqual(actions, [
     "guide", "history", "report", "water", "ro",
     "cultivation", "substrates", "crop", "stage", "method", "formula", "fertilizer", "economics", "overrides",
-    "prepAcid", "output", "targets",
+    "prepAcid", "output", "targets", "industrial",
     "checks", "calculate",
   ]);
   for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {
+    if (action === "industrial") {
+      await page.locator("#nutritionWorkbench #nutritionIndustrial").click();
+      await page.locator("#industrialOverview").waitFor({ state: "visible" });
+      assert.equal(await page.locator("#industrialStopDock .stop").isDisabled(), true);
+      assert.equal(await page.locator("#nutritionOverview").isVisible(), false);
+      await page.goBack();
+      await page.locator("#nutritionIndustrial").waitFor({ state: "visible" });
+      continue;
+    }
     const panel = await openStep(page, action);
     await assertDirectPage(page, action);
     console.log("NUTRITION_DIRECT_CARD", action);

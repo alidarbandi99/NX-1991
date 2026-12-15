@@ -1,8 +1,8 @@
+import { byId as q } from "./element_lookup.js";
 // Mobile presentation of the existing dashboard's measured evidence. No independent scientific engine or bank.
 import { climateJournalPoints } from "./climate/index.js";
 import { localDay } from "./dashboard_data.js";
 const SVG="http://www.w3.org/2000/svg";
-const q=id=>document.getElementById(id);
 const set=(id,value)=>{const node=q(id);node.removeAttribute("data-i18n");node.textContent=value;};
 const from=(id,source)=>set(id,q(source).textContent);
 const chartColors=["var(--ag-amber)","var(--ag-cyan)"];

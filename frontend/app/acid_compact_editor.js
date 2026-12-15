@@ -1,23 +1,15 @@
+import { labelsFor } from "../i18n/runtime.js";
+import { createElement as el, createButton as makeButton } from "./dom.js";
 import { parseAssayInput } from "./formatting.js";
 
-const words = {
-  en:["Acid type","Current water pH","Water alkalinity (mg/L as CaCO₃)","Desired water pH","Product concentration (% by weight)","Product density (g/mL)","Water temperature (°C)","Temperature evidence","Preparation water (L)","Measured alkalinity (meq/L)","Desired remaining alkalinity (meq/L)","Enter a value","Choose a value","Confirm","Cancel","Enter a valid number or leave blank.","Select the exact value on the product label; these are numerical choices, not verified product assays.","Optional","More details"],
-  fa:["نوع اسید","pH فعلی آب آبیاری","قلیائیت آب (mg/L بر مبنای CaCO₃)","pH موردنظر آب","غلظت اسید روی برچسب محصول (درصد وزنی)","چگالی اسید روی برچسب محصول (گرم بر میلی‌لیتر)","دمای آب (°C)","روش تعیین دما","حجم آب آماده‌سازی (لیتر)","قلیائیت فعلی آب (میلی‌اکی‌والان بر لیتر)","قلیائیت مطلوب پس از اسیدزنی (میلی‌اکی‌والان بر لیتر)","عدد را وارد کنید","انتخاب کنید","تأیید","انصراف","عدد معتبر وارد کنید یا کادر را خالی بگذارید.","عدد دقیق روی برچسب محصول را انتخاب کنید؛ این فهرست، آنالیز تأییدشده محصولات نیست.","اختیاری","جزئیات تخصصی"],
-  de:["Säuretyp","Aktueller Wasser-pH","Alkalinität (mg/L als CaCO₃)","Gewünschter Wasser-pH","Produktkonzentration (Gewichts-%)","Produktdichte (g/mL)","Wassertemperatur (°C)","Temperaturquelle","Ansatzwasser (L)","Gemessene Alkalinität (meq/L)","Gewünschte Restalkalinität (meq/L)","Wert eingeben","Wert wählen","Bestätigen","Abbrechen","Gültige Zahl eingeben oder leer lassen.","Genauen Etikettwert wählen; Zahlen sind keine verifizierten Produktanalysen.","Optional","Fachdetails"],
-  es:["Tipo de ácido","pH actual del agua","Alcalinidad (mg/L como CaCO₃)","pH deseado del agua","Concentración del producto (% en peso)","Densidad (g/mL)","Temperatura del agua (°C)","Origen de temperatura","Agua de preparación (L)","Alcalinidad medida (meq/L)","Alcalinidad residual deseada (meq/L)","Introducir valor","Elegir valor","Confirmar","Cancelar","Introduzca un número válido o deje vacío.","Elija el valor exacto de la etiqueta; los números no son análisis de productos verificados.","Opcional","Detalles técnicos"],
-  nl:["Zuurtype","Huidige pH van water","Alkaliniteit (mg/L als CaCO₃)","Gewenste water-pH","Productconcentratie (gewichts-%)","Dichtheid (g/mL)","Watertemperatuur (°C)","Temperatuurbron","Bereidingswater (L)","Gemeten alkaliniteit (meq/L)","Gewenste restalkaliniteit (meq/L)","Waarde invoeren","Waarde kiezen","Bevestigen","Annuleren","Voer een geldig getal in of laat leeg.","Kies de exacte etiketwaarde; dit zijn geen geverifieerde productanalyses.","Optioneel","Technische details"],
-  zh:["酸类型","当前水 pH","碱度（mg/L，以 CaCO₃ 计）","目标水 pH","产品浓度（质量百分比）","密度（g/mL）","水温（°C）","温度来源","配制用水（L）","实测碱度（meq/L）","目标剩余碱度（meq/L）","输入数值","选择数值","确认","取消","输入有效数字或留空。","选择标签上的准确数值；这些数值不是经验证的产品分析。","可选","技术详情"],
-};
 const indices={chemical:0,measured_ph:1,alkalinity_mg_l_as_caco3:2,target_ph:3,concentration_wt_percent:4,density_g_ml:5,water_temperature_c:6,water_temperature_source:7,water_liters:8,alkalinity_meq_l:9,residual_meq_l:10};
 const phChoices=Array.from({length:21},(_,i)=>(5+i/10).toFixed(1));
 const assayChoices=[...Array.from({length:99},(_,i)=>String(i+1)),"99.5","100"];
-const el=(tag,cls="",text="")=>{const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;};
-const makeButton=(cls,text)=>{const b=el("button",cls,text);b.type="button";return b;};
 
 // Progressive enhancement: original fields and their handlers remain authoritative.
 // Scientific/industrial workspace retains its direct form.
 export function installCompactAcidFields(section, {locale, rules={}, preparation=false}={}) {
-  const w=words[locale]||words.en;
+  const w=labelsFor(locale).compactAcidWords;
   const entries=[];
   const fields=[...section.querySelectorAll("label > input, label > select, :scope > select")];
   for(const field of fields){

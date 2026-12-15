@@ -1,6 +1,6 @@
+import { byId as q } from "../element_lookup.js";
 import { climateText } from "./climate_v4_messages.js";
 
-const q = id => document.getElementById(id);
 function rangeText(range, unit, locale) {
   if (!Number.isFinite(range?.min) || !Number.isFinite(range?.max)) return "—";
   const nf = new Intl.NumberFormat(locale,{maximumFractionDigits:2});

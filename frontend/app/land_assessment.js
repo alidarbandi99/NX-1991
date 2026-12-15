@@ -1,3 +1,7 @@
+import { byId as q } from "./element_lookup.js";
+import { createAtlasRasterView } from "./atlas_raster_view.js";
+import { labelsFor } from "../i18n/runtime.js";
+import { downloadJson } from "./download.js";
 import { renderWalk } from "./atlas_farmer_report.js";
 import { mountAtlasInputEditors } from "./land_inputs.js";
 import { localDay } from "./dashboard_data.js";
@@ -5,16 +9,15 @@ import { bindCropSuggestions } from "./crop_suggestions.js";
 import { workspaceHelp } from "./workspace_help.js";
 import { renderAtlasSoilHistory } from "./soil_atlas_history.js";
 import { SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
-import { downloadRaster,rasterIndex,evidenceQuality,RASTER_INDEX_KEYS,rasterSeries,rasterDisplayRange,downloadTrueColor } from "./land_raster.js";
+import { downloadRaster,rasterIndex,evidenceQuality,RASTER_INDEX_KEYS,downloadTrueColor } from "./land_raster.js";
 import { parseAssayInput } from "./formatting.js";
-import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY,validatePolygon,polygonAreaHectares,fieldGeometryKey,samePolygon } from "./land_core.js";
+import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY,validatePolygon,polygonAreaHectares,samePolygon } from "./land_core.js";
 import { centerBounds,mapPoint,cornerBounds,fetchWorld,searchEopf,fetchIndex,fieldRecord,reportRecord,validateData,cropWorldMap } from "./land_layers.js";
 import { listReports,saveReport,deleteReport } from "./land_store.js";
 import { mountTerrainPreview } from "./land_terrain.js";
 import { renderFieldComparison,renderFieldDossier } from "./land_dossier.js";
 
 export function mountLandAssessment({ i18n, shell, api }) {
-  const q=id=>document.getElementById(id);
   const t=k=>i18n.t("land."+k);
   const coords=["landWest","landSouth","landEast","landNorth"];
   const meta=["landName","landCrop","landUse","landNotes"];
@@ -79,56 +82,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
     q("landDownloadRaster").disabled=!rows.length||!sentinel;
     q("landOfflineIndex").disabled=record?.data?.kind!=="raster";
   }
-  function renderRasterSummary(root,d,stats,selected,scope) {
-    const nf = new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
-    const summary = document.createElement("div");
-    summary.className = "atlas-index-summary";
-    for (const key of ["ndvi","ndmi","ndwi","ndre"]) {
-      const result = key === selected ? stats : rasterIndex(d,key,scope);
-      const cell=document.createElement("p");
-      cell.dataset.indexSummary=key;
-      cell.dataset.validPixels=String(result.count);
-      cell.dataset.mean=result.mean===null?"":String(result.mean);
-      cell.textContent=key.toUpperCase()+": "+(result.mean===null?"—":nf.format(result.mean))+" | "+nf.format(result.valid_percent)+"% · "+t("quality_"+evidenceQuality(result));
-      summary.append(cell);
-    }
-    root.append(summary);
-  }
-  function analysisSelect(root,label,items,value,change){
-    const wrapper=document.createElement("label"),caption=document.createElement("span"),select=document.createElement("select");
-    caption.textContent=label;
-    for(const [key,title] of items){const option=document.createElement("option");option.value=key;option.textContent=title;select.append(option);}
-    select.value=value;
-    select.addEventListener("change",()=>{change(select.value);render();});
-    wrapper.append(caption,select);root.append(wrapper);
-  }
-  function drawIndexMap(root,d,stats,index){
-    if(!stats.count)return;
-    const [low,high]=rasterDisplayRange(index);
-    const canvas=document.createElement("canvas");canvas.width=d.grid.width;canvas.height=d.grid.height;
-    const ctx=canvas.getContext("2d"),img=ctx.createImageData(canvas.width,canvas.height);
-    const water=["ndwi","mndwi"].includes(index);
-    for(let i=0;i<stats.pixels.length;i++){
-      const v=stats.pixels[i];if(!Number.isFinite(v))continue;
-      const ratio=Math.max(0,Math.min(1,(v-low)/(high-low)));
-      const strength=index==="msi"?1-ratio:ratio;
-      img.data[i*4]=Math.round(255*(1-strength));
-      img.data[i*4+1]=Math.round(130+90*strength);
-      img.data[i*4+2]=water?Math.round(65+190*strength):64;
-      img.data[i*4+3]=255;
-    }
-    ctx.putImageData(img,0,0);image(root,canvas.toDataURL("image/png"),index);
-    line(root,t("rasterLegendScaled")+" "+low+" → "+high);
-  }
-  function renderSeries(root,d,f,index,scope){
-    const history=records.filter(r=>r.data?.kind==="raster"&&fieldGeometryKey(r.field)===fieldGeometryKey(f)&&
-      r.field.crop===f.crop&&r.field.use===f.use).map(r=>r.data);
-    const points=rasterSeries([d,...history],index,scope);
-    if(points.length<2)return;
-    line(root,t("historyActual"),"h4");
-    const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
-    for(const p of points)line(root,p.date.slice(0,10)+" | "+(p.value===null?"—":nf.format(p.value))+" | "+nf.format(p.valid_percent)+"% | "+t("quality_"+p.quality));
-  }
+  const { renderRasterSummary, analysisSelect, drawIndexMap, renderSeries } = createAtlasRasterView({ i18n, t, image, line, render, getRecords: () => records });
   function trueColorControl(root,d,directTerrain=false){
     if(d.provider==="planetary")return;
     const button=document.createElement("button"),output=document.createElement("div");
@@ -498,23 +452,14 @@ export function mountLandAssessment({ i18n, shell, api }) {
   analyzeAll.type = "button";
   analyzeAll.id = "landAnalyzeAll";
   analyzeAll.className = "btn btn--primary";
-  const analyzeWords = {
-    en:"Calculate NDVI, NDMI, NDWI and NDRE from one scene",
-    fa:"تحلیل تصویر و تهیه گزارش بازدید زمین",
-    de:"NDVI, NDMI, NDWI und NDRE aus einer Szene berechnen",
-    es:"Calcular NDVI, NDMI, NDWI y NDRE de una escena",
-    nl:"Bereken NDVI, NDMI, NDWI en NDRE uit één opname",
-    zh:"从同一影像计算 NDVI、NDMI、NDWI 和 NDRE"
-  };
-  const updateAnalyze = () => { analyzeAll.textContent = analyzeWords[i18n.getLocale()] || analyzeWords.en; };
+  const updateAnalyze = () => { analyzeAll.textContent = labelsFor(i18n.getLocale()).analyzeWords; };
   updateAnalyze(); i18n.onLocaleChange(updateAnalyze);
   q("landSearch").before(analyzeAll);
   // Retain advanced provider operations, but present a single primary analysis action.
   const advanced = document.createElement("details");
   advanced.id = "landAdvancedSources";
   const advancedTitle = document.createElement("summary");
-  const advancedWords={en:"Advanced satellite controls",fa:"تنظیمات پیشرفته ماهواره",de:"Erweiterte Satellitenoptionen",es:"Opciones avanzadas",nl:"Geavanceerde satellietopties",zh:"高级卫星选项"};
-  const updateAdvanced = () => { advancedTitle.textContent=advancedWords[i18n.getLocale()]||advancedWords.en; };
+  const updateAdvanced = () => { advancedTitle.textContent=labelsFor(i18n.getLocale()).advancedWords; };
   updateAdvanced(); i18n.onLocaleChange(updateAdvanced);
   advanced.append(advancedTitle);
   analyzeAll.after(advanced);
@@ -613,8 +558,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
   q("landExport").addEventListener("click",()=>{
     const selected=landPage==="report"?record:records.find(r=>r.id===q("landRecords").value)||record;
     if(!selected)return;
-    const url=URL.createObjectURL(new Blob([JSON.stringify(selected,null,2)],{type:"application/json"}));
-    const a=document.createElement("a");a.href=url;a.download="agrinest-nutrilab-land.json";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+    downloadJson(selected, "agrinest-nutrilab-land.json");
   });
   q("landImport").addEventListener("change",async()=>{
     const file=q("landImport").files[0];if(!file)return;

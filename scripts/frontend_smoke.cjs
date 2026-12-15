@@ -111,7 +111,9 @@ async function assertMobileHomeLayout(page) {
   assert.equal(await page.locator(".app-rail #solverHistoryCard").count(), 1);
   await openTab("modules", "#mobileModules");
   assert.equal(await page.locator("#dashboardMenu").isVisible(), false);
-  assert.equal(await page.locator("#mobileModules .dash-module-card:visible").count(), 8);
+  assert.equal(await page.locator("#mobileModules .dash-module-card:visible").count(), 7);
+  assert.equal(await page.locator("#mobileModules [data-dashboard-route=stocks]").count(), 0);
+  assert.equal(await page.locator("#nutritionWorkbench #nutritionIndustrial").count(), 1);
   await tab("modules").focus();
   await page.keyboard.press("ArrowRight");
   await page.locator("#mobileAtlas:not(.is-hidden)").waitFor();

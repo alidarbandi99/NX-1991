@@ -1493,3 +1493,7 @@ main {
   outline: 2px solid var(--app-red, var(--ag-danger));
   outline-offset: -2px;
 }
+
+:is(.app-shell, #mobileAppNavigation)[hidden] {
+  display: none !important;
+}

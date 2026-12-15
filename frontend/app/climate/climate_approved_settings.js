@@ -1,12 +1,10 @@
+import { byId as q } from "../element_lookup.js";
+import { lightPairs } from "./climate_shared_context.js";
+import { settingsLabel } from "./climate_v4_messages.js";
+export { settingsLabel };
 // Approved single-page settings. Reuse the existing input nodes and bank controls.
 import { parseAssayInput } from "../formatting.js";
 
-const q=id=>document.getElementById(id);
-export function settingsLabel(i18n, key) {
-  const full = "climateUi.settings." + key;
-  const value = i18n.t(full, {}, { optional: true });
-  return value === full ? i18n.t("science." + key) : value;
-}
 const groupKeys=[
  ["temperature",["air_temp_c","outside_temp_c","leaf_temp_c","rootzone_temp_c"]],
  ["humidity",["rh_percent","outside_rh_percent","rootzone_vwc_percent"]],
@@ -19,7 +17,6 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
   basic.classList.add("cs-grid");
   basic.insertBefore(substrate.closest("label"),q("climateTimestamp").closest("label"));
   const modeControls={};
-  const lightPairs=[["inside","ppfd_umol_m2_s","illuminance_lux","indoor_light_spectrum"],["outside","outside_ppfd_umol_m2_s","outside_illuminance_lux","outdoor_light_spectrum"]];
   const unitLabels=[];
   for(const [group,keys] of groupKeys){
     let grid=temp;

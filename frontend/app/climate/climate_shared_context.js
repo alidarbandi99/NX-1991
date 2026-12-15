@@ -60,3 +60,18 @@ export function journalClimateObservations(entries) {
     ...Object.fromEntries(seriesFields.filter(key=>Number.isFinite(reading[key])).map(key=>[key,reading[key]])),
   }))};
 }
+
+export const climateDefaultReading = Object.freeze({
+  zone_id:"DEMO",air_temp_c:25,rh_percent:62,leaf_temp_c:24.7,
+  ppfd_umol_m2_s:420,illuminance_lux:22680,indoor_light_spectrum:"sunlight",
+  outside_temp_c:18.7,outside_rh_percent:48,outside_illuminance_lux:51840,outside_ppfd_umol_m2_s:960,
+  outdoor_light_spectrum:"sunlight",co2_ppm:720,outside_co2_ppm:420,
+  rootzone_temp_c:22.6,rootzone_vwc_percent:29,outside_radiation_w_m2:780,wind_m_s:.8,
+});
+
+export const lightPairs = Object.freeze([
+  ["inside", "ppfd_umol_m2_s", "illuminance_lux", "indoor_light_spectrum"],
+  ["outside", "outside_ppfd_umol_m2_s", "outside_illuminance_lux", "outdoor_light_spectrum"],
+]);
+export const reportFields = climateMeasurementFields.filter(([key]) => !key.startsWith("leaf_vpd_target_"));
+export const physicsFields = [["air_vpd_kpa", "kPa"], ["leaf_vpd_kpa", "kPa"], ["dewpoint_c", "°C"]];
