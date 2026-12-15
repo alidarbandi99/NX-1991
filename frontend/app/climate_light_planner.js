@@ -4,6 +4,7 @@ import { copyText } from "./notifications.js";
 import { printFarmerReport } from "./farmer_report.js";
 import { parseAssayInput } from "./formatting.js";
 import { climateDetailText } from "./climate_v4_messages.js";
+import { manualReadingContext, climateImportLabel } from "./climate_shared_context.js";
 
 function node(tag, text) {
   const item = document.createElement(tag);
@@ -18,13 +19,13 @@ function minute(value) {
   return h * 60 + m;
 }
 
-export function mountLightPlanner({ api, i18n, exportReport }) {
+export function mountLightPlanner({ api, i18n, exportReport, getReading }) {
   const root = document.getElementById("climateLightForm");
   const status = document.getElementById("climateLightStatus");
   const output = document.getElementById("climateLightResult");
   const t = key => i18n.t("science." + key);
   const localized = [];
-  let result = null, revision = 0;
+  let result = null, revision = 0, importedContext = null, reportInputs = null;
   const rows = [];
   output.classList.add("cl-tool-results");
   let referenceBank;
@@ -91,6 +92,7 @@ export function mountLightPlanner({ api, i18n, exportReport }) {
   function invalidate() {
     revision++;
     result = null;
+    reportInputs = null;
     status.textContent = "";
     output.replaceChildren();
     copy.disabled = download.disabled = print.disabled = true;
@@ -138,6 +140,7 @@ export function mountLightPlanner({ api, i18n, exportReport }) {
   function render() {
     output.replaceChildren();
     if (!result) return;
+    if (importedContext) output.append(node("p",climateImportLabel(i18n,importedContext)));
     const nf = new Intl.NumberFormat(i18n.getLocale(), {maximumFractionDigits:3});
     const metric = (key, value, unit) => output.append(node("p", t(key) + ": " + (value == null ? "—" : nf.format(value) + " " + unit)));
     metric("lightCoverage",result.coverage_percent,"%");
@@ -169,9 +172,11 @@ export function mountLightPlanner({ api, i18n, exportReport }) {
     invalidate();
     const ticket = revision;
     try {
-      const response = await api.postJson("/climate/light",payload(),t("invalid"));
+      const submitted = payload();
+      const response = await api.postJson("/climate/light",submitted,t("invalid"));
       if (ticket !== revision) return;
       result = response;
+      reportInputs = submitted;
       render();
       status.textContent = t("done");
       copy.disabled = download.disabled = print.disabled = false;
@@ -186,10 +191,23 @@ export function mountLightPlanner({ api, i18n, exportReport }) {
     } catch (error) { status.textContent = error.message; }
   });
   const print = button("climatePrint", () => { if (result) printFarmerReport(output, i18n); });
-  const download = button("export", () => exportReport(result,"agrinest-nutrilab-light.json"));
+  const download = button("export", () => {if(result) exportReport({...result,inputs:reportInputs,imported_reading_context:importedContext},"agrinest-nutrilab-light.json");});
   const actions=node("div");actions.className="cl-tool-actions";
   actions.append(button("lightCalculate",calculate),copy,print,download);
-  root.append(translated("p","lightInstructions"), settings, intervals,button("lightAdd",addRow),actions);
+  const sourceNotice=node("p");
+  sourceNotice.setAttribute("role","status");
+  const importCrop=button("climateUseCrop",()=>{
+    const reading=getReading();
+    if (!reading) {sourceNotice.textContent=t("cloudNeedReading");return;}
+    if (!reading.crop || !Object.keys(referenceBank?.crop_dli || {}).includes(reading.crop)) {
+      sourceNotice.textContent=t("crop")+" · "+t("none");return;
+    }
+    crop.value=reading.crop;
+    crop.dispatchEvent(new Event("change",{bubbles:true}));
+    importedContext=manualReadingContext(reading);
+    sourceNotice.textContent=climateImportLabel(i18n,importedContext);
+  });
+  root.append(translated("p","lightInstructions"),importCrop,sourceNotice,settings, intervals,button("lightAdd",addRow),actions);
   const picker=bindDliTargetPicker({i18n,crop,target,reference,container:settings,invalidate});
   root.addEventListener("input",invalidate);
   root.addEventListener("change",invalidate);
@@ -198,6 +216,7 @@ export function mountLightPlanner({ api, i18n, exportReport }) {
     refreshBankSelect(crop, Object.keys(referenceBank?.crop_dli || {}), "lightCrop_");
     for (const row of rows) {refreshSpectrum(row.spectrum);row.heading.textContent=climateDetailText(i18n.getLocale(),"interval");}
     picker.refresh();
+    if (importedContext) sourceNotice.textContent=climateImportLabel(i18n,importedContext);
     if (result) render();
   });
   addRow();

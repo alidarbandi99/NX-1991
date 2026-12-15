@@ -3,6 +3,7 @@ import { copyText } from "./notifications.js";
 import { printFarmerReport } from "./farmer_report.js";
 import { parseAssayInput } from "./formatting.js";
 import { climateDetailText } from "./climate_v4_messages.js";
+import { manualEngineeringValues, manualReadingContext, climateImportLabel } from "./climate_shared_context.js";
 
 const common = [
   ["volume_m3","Volume (m³)","حجم گلخانه (مترمکعب)"],
@@ -183,12 +184,13 @@ function values(group) {
   return Object.fromEntries(group.controls.map(item => [item.key,valueOf(item)]));
 }
 
-function createPanel({root,api,i18n,exportReport,spec,endpoint,mode}) {
+function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading}) {
   const t = key => i18n.t("science."+key);
   const label = (en,fa) => i18n.getLocale()==="fa" ? fa : en;
   const status=el("p"), output=el("div");
   status.setAttribute("role","status");
-  let report=null, revision=0;
+  let report=null, revision=0, importedContext=null, reportInputs=null;
+  const importedFields = new Set();
   const groups=[], steps=[], texts=[], captions=[];
   output.className="cl-tool-results";
   const detailText=key=>climateDetailText(i18n.getLocale(),key);
@@ -213,6 +215,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode}) {
   function invalidate() {
     revision++;
     report=null;
+    reportInputs=null;
     output.replaceChildren();
     status.textContent="";
     copy.disabled=download.disabled=print.disabled=true;
@@ -225,7 +228,26 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode}) {
   const main=group(spec);
   const requiredHeading=el("h3",detailText("required"));
   captions.push([requiredHeading,"required"]);
-  root.append(requiredHeading);
+  const sourceNotice=el("p");
+  sourceNotice.setAttribute("role","status");
+  function importReading() {
+    const reading=getReading();
+    if (!reading) { sourceNotice.textContent=t("cloudNeedReading"); return; }
+    const mapped=manualEngineeringValues(reading);
+    for (const {key,input} of main.controls) {
+      if (Object.prototype.hasOwnProperty.call(mapped,key)) {
+        input.value=String(mapped[key]);
+        importedFields.add(key);
+      } else if (importedFields.has(key)) {
+        input.value="";
+        importedFields.delete(key);
+      }
+    }
+    importedContext=manualReadingContext(reading);
+    sourceNotice.textContent=climateImportLabel(i18n,importedContext);
+    invalidate();
+  }
+  root.append(button("climateUseReading",importReading),sourceNotice,requiredHeading);
   appendGroup(root,main);
   let lower, upper;
   if (mode==="vent") {
@@ -276,6 +298,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode}) {
   function render() {
     output.replaceChildren();
     if (!report) return;
+    if (importedContext) output.append(el("p",climateImportLabel(i18n,importedContext)));
     renderNumbers(report,output);
     const fmt = value => new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3}).format(value);
     const names = keys => keys.map(key=>label(...resultNames[key]));
@@ -312,9 +335,11 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode}) {
     try {
       const missing=groups.flatMap(g=>g.controls).find(({input})=>!input.disabled && input.required && !input.value.trim());
       if(missing){missing.input.reportValidity();missing.input.focus();status.textContent=detailText("missing")+" · "+missing.title.textContent;return;}
-      const result=await api.postJson(endpoint,payload(),t("invalid"));
+      const submitted=payload();
+      const result=await api.postJson(endpoint,submitted,t("invalid"));
       if (ticket!==revision) return;
       report=result;
+      reportInputs=submitted;
       render();
       status.textContent=t("done");
       copy.disabled=download.disabled=print.disabled=false;
@@ -329,7 +354,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode}) {
     } catch (error) {status.textContent=error.message;}
   });
   const print=button("climatePrint",()=>{if(report) printFarmerReport(output,i18n);});
-  const download=button("export",()=>exportReport(report,"agrinest-nutrilab-climate-"+mode+".json"));
+  const download=button("export",()=>{if(report) exportReport({...report,inputs:reportInputs,imported_reading_context:importedContext},"agrinest-nutrilab-climate-"+mode+".json");});
   if (mode==="dynamic") root.append(stepRoot,button("engAdd",addStep));
   const actions=el("div");actions.className="cl-tool-actions";
   actions.append(button("engCalculate",calculate),copy,print,download);
@@ -338,17 +363,18 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode}) {
     for (const g of groups) for (const item of g.controls) item.title.textContent=label(item.en,item.fa);
     for (const [item,key] of texts) item.textContent=t(key);
     for (const [item,key] of captions) item.textContent=detailText(key);
+    if (importedContext) sourceNotice.textContent=climateImportLabel(i18n,importedContext);
     if (report) render();
   });
   invalidate();
   if (mode==="dynamic") addStep();
 }
 
-export function mountClimateEngineering({api,i18n,exportReport}) {
+export function mountClimateEngineering({api,i18n,exportReport,getReading}) {
   for (const [id,spec,endpoint,mode] of [
     ["climateEngineeringForm",engineering,"/climate/engineering","engineering"],
     ["climateVentForm",vent,"/climate/ventilation-plan","vent"],
     ["climateDynamicForm",dynamic,"/climate/scenario","dynamic"],
     ["climateThermalForm",thermal,"/climate/thermal-screen","thermal"],
-  ]) createPanel({root:document.getElementById(id),api,i18n,exportReport,spec,endpoint,mode});
+  ]) createPanel({root:document.getElementById(id),api,i18n,exportReport,spec,endpoint,mode,getReading});
 }

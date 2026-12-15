@@ -462,9 +462,10 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       await copyText(farmerReportText(q("climateResult")), i18n.t("errors.copyFailed"));
     } catch (error) { q("climateStatus").textContent = error.message; }
   });
-  lightPicker = mountLightPlanner({ api, i18n, exportReport });
-  mountClimateEngineering({ api, i18n, exportReport });
-  cloud = mountClimateCloud({ api, i18n, getReading: () => report?.reading, getLocalExpert: () => report?.expert, openReadings: () => openOverviewDetail("readings") });
+  const getReading = () => report?.reading;
+  lightPicker = mountLightPlanner({ api, i18n, exportReport, getReading });
+  mountClimateEngineering({ api, i18n, exportReport, getReading });
+  cloud = mountClimateCloud({ api, i18n, getReading, getLocalExpert: () => report?.expert, openReadings: () => openOverviewDetail("readings") });
   mountClimateSensors({ api, i18n, exportReport });
   function setMode(online) {
     const changed = onlineMode !== online;
