@@ -1,6 +1,5 @@
 """Deterministic local expert system: measured inputs, numerical constraints, ranked actions."""
-from math import log
-from .climate import _svp
+from .climate import _inverse_svp, actual_vapor_pressure_kpa
 from .reference_bank import classify, profile, reference_bank
 
 def _row(metric, value, limits, unit):
@@ -8,10 +7,6 @@ def _row(metric, value, limits, unit):
     return {"metric":metric,"value":value,"min":limits["min"],"max":limits["max"],
             "unit":unit,"status":classify(value,limits),"target":nearest,
             "adjustment":nearest-value}
-
-def _inverse_svp(p):
-    z = log(p/0.6108)
-    return 237.3*z/(17.27-z)
 
 def diagnose(reading, physics, target_rh):
     rows = []
@@ -51,7 +46,7 @@ def diagnose(reading, physics, target_rh):
             conflict=True
         if conflict or vpd["status"]!="within":
             # Leaf temperature alternative at fixed air temperature and RH; not an air heater setpoint.
-            vapor = _svp(reading.air_temp_c)*reading.rh_percent/100
+            vapor = actual_vapor_pressure_kpa(reading.air_temp_c, reading.rh_percent)
             lo=_inverse_svp(vapor+vpd_limits["min"]) if vapor+vpd_limits["min"]>0 else None
             hi=_inverse_svp(vapor+vpd_limits["max"])
             if lo is not None and -40<=lo<=hi<=70:

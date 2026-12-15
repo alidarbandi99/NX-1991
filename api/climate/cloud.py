@@ -84,20 +84,37 @@ def _validate_plan(output, actions):
 def _scientific_context(report):
     """Expose validated numerical evidence, never site identifiers or user free text."""
     numeric_fields = (
-        "air_temp_c", "rh_percent", "leaf_temp_c", "ppfd_umol_m2_s",
-        "illuminance_lux", "co2_ppm", "outside_temp_c", "outside_rh_percent",
-        "outside_radiation_w_m2", "outside_illuminance_lux", "outside_co2_ppm",
-        "wind_m_s", "rootzone_temp_c", "rootzone_vwc_percent",
-        "leaf_vpd_target_min_kpa", "leaf_vpd_target_max_kpa",
+        "air_temp_c",
+        "rh_percent",
+        "leaf_temp_c",
+        "ppfd_umol_m2_s",
+        "illuminance_lux",
+        "co2_ppm",
+        "outside_temp_c",
+        "outside_rh_percent",
+        "outside_radiation_w_m2",
+        "outside_illuminance_lux",
+        "outside_co2_ppm",
+        "wind_m_s",
+        "rootzone_temp_c",
+        "rootzone_vwc_percent",
+        "leaf_vpd_target_min_kpa",
+        "leaf_vpd_target_max_kpa",
     )
     reading = report["reading"]
     physics = report["physics"]
     light = report["light_snapshot"]
     return {
         "measurements": {key: reading[key] for key in numeric_fields if reading.get(key) is not None},
-        "physics": {key: physics.get(key) for key in (
-            "air_vpd_kpa", "leaf_vpd_kpa", "dewpoint_c", "leaf_condensation_possible",
-        )},
+        "physics": {
+            key: physics.get(key)
+            for key in (
+                "air_vpd_kpa",
+                "leaf_vpd_kpa",
+                "dewpoint_c",
+                "leaf_condensation_possible",
+            )
+        },
         "light": {
             location: {
                 "ppfd_umol_m2_s": light[location]["ppfd_umol_m2_s"],

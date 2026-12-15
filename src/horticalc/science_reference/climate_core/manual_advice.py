@@ -1,11 +1,11 @@
 """Physical advisory calculations, independent of crop targets and actuators."""
-from .climate import _svp
+from .climate import actual_vapor_pressure_kpa
 
 def moisture_advice(reading, physics, target):
-    inside = _svp(reading.air_temp_c)*reading.rh_percent/100
+    inside = actual_vapor_pressure_kpa(reading.air_temp_c, reading.rh_percent)
     outside = None
     if reading.outside_temp_c is not None and reading.outside_rh_percent is not None and reading.outside_temp_c >= -40:
-        outside = _svp(reading.outside_temp_c)*reading.outside_rh_percent/100
+        outside = actual_vapor_pressure_kpa(reading.outside_temp_c, reading.outside_rh_percent)
     delta = None if outside is None else inside-outside
     notes=[]
     if physics["leaf_condensation_possible"] is True:

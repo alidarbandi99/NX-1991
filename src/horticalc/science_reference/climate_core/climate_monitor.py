@@ -8,10 +8,10 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-from math import exp, isfinite, log
+from math import isfinite
 from typing import Any
 
-from .climate import _svp
+from .climate import _inverse_svp, _svp, actual_vapor_pressure_kpa, vapor_pressure_deficits
 
 MAX_OBSERVATIONS = 5000
 MAX_GAP_MINUTES_DEFAULT = 30
@@ -76,9 +76,7 @@ def dewpoint_c(air_c: float, rh_percent: float) -> float | None:
     if rh == 0:
         return None
     # Accurate to the same precision as the FAO-56 0.6108 kPa approximation.
-    ea = _svp(air_c) * rh / 100
-    z = log(ea / 0.6108)
-    return 237.3 * z / (17.27 - z)
+    return _inverse_svp(actual_vapor_pressure_kpa(air_c, rh))
 
 
 def climate_reading(air_temp_c: float, rh_percent: float,
@@ -86,11 +84,10 @@ def climate_reading(air_temp_c: float, rh_percent: float,
     t = _bounded(air_temp_c, "air_temp_c", -40, 70)
     rh = _bounded(rh_percent, "rh_percent", 0, 100)
     leaf = None if leaf_temp_c is None else _bounded(leaf_temp_c, "leaf_temp_c", -40, 70)
-    ea = _svp(t) * rh / 100
-    dew = dewpoint_c(t, rh)
-    leaf_vpd = None if leaf is None else _svp(leaf) - ea
+    ea, air_vpd, leaf_vpd = vapor_pressure_deficits(t, rh, leaf)
+    dew = None if rh == 0 else _inverse_svp(ea)
     # A negative leaf VPD denotes leaf-surface supersaturation, not a negative transpiration demand.
-    return {"air_vpd_kpa": _svp(t) - ea, "leaf_vpd_kpa": leaf_vpd,
+    return {"air_vpd_kpa": air_vpd, "leaf_vpd_kpa": leaf_vpd,
             "dewpoint_c": dew, "leaf_dewpoint_margin_c": None if leaf is None or dew is None else leaf - dew,
             "leaf_condensation_possible": None if leaf is None or dew is None else bool(leaf <= dew + 1e-8),
             "leaf_temp_measured": leaf is not None,

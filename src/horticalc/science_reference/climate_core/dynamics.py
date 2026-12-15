@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .climate import _svp
+from .climate import _svp, actual_vapor_pressure_kpa
 from .climate_monitor import climate_reading
 from .engineering import humidity_ratio
 from .light_planning import StrictModel
@@ -135,7 +135,7 @@ def simulate(r):
     # Constant dry-air mass at the initial measured state; effective heat capacity is calibrated.
     temp=r.indoor_temp_c
     w=humidity_ratio(temp,r.indoor_rh_percent,r.pressure_kpa)
-    dry_density=(r.pressure_kpa-_svp(temp)*r.indoor_rh_percent/100)*1000/(287.05*(temp+273.15))
+    dry_density=(r.pressure_kpa-actual_vapor_pressure_kpa(temp, r.indoor_rh_percent))*1000/(287.05*(temp+273.15))
     mass=dry_density*r.volume_m3
     elapsed=0
     rows=[]

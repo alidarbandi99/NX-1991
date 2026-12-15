@@ -282,3 +282,33 @@ def test_basic_climate_independent_of_optional_measurements(api_client, extra):
     assert report["physics"]["air_vpd_kpa"] == pytest.approx(1.1087, rel=0.01)
     assert report["physics"]["leaf_vpd_kpa"] is None
     assert report["automatic_actuator_commands"] == []
+
+
+@pytest.mark.parametrize(
+    ("air", "rh", "leaf"),
+    [(25, 50, 23), (36, 84, 34), (25, 100, 23), (25, 0, 23), (25, 65, None), (-10, 80, -12)],
+)
+def test_all_climate_vapor_pressure_paths_share_the_same_physics(air, rh, leaf):
+    from math import exp
+
+    from horticalc.science_reference.climate_core.climate import actual_vapor_pressure_kpa, vpd
+    from horticalc.science_reference.climate_core.climate_monitor import climate_reading, dewpoint_c
+    from horticalc.science_reference.climate_core.vpd_chart import build_vpd_chart
+
+    def saturation(t):
+        return 0.6108 * exp(17.27 * t / (t + 237.3))
+
+    actual = saturation(air) * rh / 100
+    physics = climate_reading(air, rh, leaf)
+    assert actual_vapor_pressure_kpa(air, rh) == actual
+    assert physics["air_vpd_kpa"] == saturation(air) - actual
+    assert vpd(air, rh)["vpd_kpa"] == physics["air_vpd_kpa"]
+    assert physics["dewpoint_c"] == dewpoint_c(air, rh)
+    if leaf is None:
+        assert physics["leaf_vpd_kpa"] is None
+        assert physics["leaf_condensation_possible"] is None
+    else:
+        assert physics["leaf_vpd_kpa"] == saturation(leaf) - actual
+        assert vpd(air, rh, leaf)["vpd_kpa"] == physics["leaf_vpd_kpa"]
+    chart = build_vpd_chart(air, rh, leaf)
+    assert chart["current"]["vpd_kpa"] == physics[chart["metric"]]

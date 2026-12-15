@@ -1,5 +1,6 @@
 import { climateText } from "./climate_v4_messages.js";
 import { detailRoutes, measurementActions } from "./climate_routes.js";
+import { climateJournalPoints, sampleStatistics } from "./climate_visuals.js";
 export { detailRoutes } from "./climate_routes.js";
 const q = id => document.getElementById(id);
 const ns = "http://www.w3.org/2000/svg";
@@ -16,23 +17,16 @@ function svg(tag, attrs) {
   for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,String(value));
   return el;
 }
-function observations(entries,key,part) {
-  return entries.flatMap(row => {
-    const stamp = row.reading?.timestamp, value = row[part]?.[key];
-    if (!Number.isFinite(value) || typeof stamp !== "string" || !Number.isFinite(Date.parse(stamp))) return [];
-    const [hour,minute] = stamp.slice(11,16).split(":").map(Number);
-    return hour >= 0 && hour < 24 && minute >= 0 && minute < 60 ? [{minute:hour*60+minute,value}] : [];
-  }).sort((a,b)=>a.minute-b.minute);
-}
 function renderTrend(entries) {
   const plot = q("clTrendData");
   plot.replaceChildren();
   const scales = [];
   for (const [key,part,color,unit,mean] of series) {
-    const points = observations(entries,key,part);
-    display(mean,points.length ? points.reduce((sum,p)=>sum+p.value,0)/points.length : null);
+    const points = climateJournalPoints(entries,key,part).sort((a,b)=>a.minute-b.minute);
+    const stats = sampleStatistics(points);
+    display(mean,stats.mean);
     if (!points.length) continue;
-    const values = points.map(p=>p.value), low = Math.min(...values), high = Math.max(...values);
+    const {min: low, max: high} = stats;
     const span = high-low;
     scales.push(t(key) + ": " + format(low) + "–" + format(high) + " " + unit);
     for (const point of points) {

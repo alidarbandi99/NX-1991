@@ -25,3 +25,17 @@ test("outside light and root-zone chart data come from the original journal", ()
   assert.deepEqual(climateJournalPoints(entries,"climateOutsidePpfd"),[{minute:600,value:1000}]);
   assert.deepEqual(climateJournalPoints(entries,"outside_rh_percent"),[{minute:600,value:80}]);
 });
+
+
+test("shared journal points preserve local time, signed VPD and valid zero without invented values", () => {
+  const entries = [
+    {reading:{timestamp:"2026-12-15T16:30:00+03:30"},physics:{leaf_vpd_kpa:-0.2}},
+    {reading:{timestamp:"2026-12-15T04:30:00+03:30"},physics:{leaf_vpd_kpa:0}},
+    {reading:{timestamp:"invalid"},physics:{leaf_vpd_kpa:1}},
+    {reading:{timestamp:"2026-12-15T05:30:00+03:30"},physics:{leaf_vpd_kpa:null}},
+    {reading:{timestamp:"2026-12-15T06:30:00+03:30"}},
+  ];
+  assert.deepEqual(climateJournalPoints(entries,"leaf_vpd_kpa","physics"),[
+    {minute:990,value:-0.2},{minute:270,value:0},
+  ]);
+});

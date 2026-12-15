@@ -77,15 +77,25 @@ def test_cloud_no_action_keeps_incomplete_local_diagnosis(api_client, monkeypatc
     assert result["local_expert"]["required_measurements"] == ["leaf_temp_c"]
     assert result["automatic_actuator_commands"] == []
 
+
 def test_cloud_context_preserves_all_observations_and_derived_light_without_identifiers():
     reading = ManualClimateReading(
-        timestamp="2026-12-15T12:00:00+03:30", zone_id="PRIVATE-ZONE", station_id="PRIVATE-STATION",
-        air_temp_c=25, rh_percent=65, leaf_temp_c=23, ppfd_umol_m2_s=500,
-        illuminance_lux=27000, indoor_light_spectrum="sunlight",
-        outside_temp_c=10, outside_rh_percent=80, outside_illuminance_lux=54000,
+        timestamp="2026-12-15T12:00:00+03:30",
+        zone_id="PRIVATE-ZONE",
+        station_id="PRIVATE-STATION",
+        air_temp_c=25,
+        rh_percent=65,
+        leaf_temp_c=23, ppfd_umol_m2_s=500,
+        illuminance_lux=27000,
+        indoor_light_spectrum="sunlight",
+        outside_temp_c=10,
+        outside_rh_percent=80,
+        outside_illuminance_lux=54000,
         outdoor_light_spectrum="sunlight", outside_radiation_w_m2=450,
-        co2_ppm=500, outside_co2_ppm=420, wind_m_s=0,
-        rootzone_temp_c=24, rootzone_vwc_percent=30,
+        co2_ppm=500, outside_co2_ppm=420,
+        wind_m_s=0,
+        rootzone_temp_c=24,
+        rootzone_vwc_percent=30,
     )
     context = _scientific_context(analyze_manual(reading))
     assert len(context["measurements"]) == 14

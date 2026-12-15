@@ -4,7 +4,7 @@ import { bindFormDraft, draftFields } from "../form_draft.js";
 import { bindClimateOverview, renderClimateOverview, revealClimateControl, renderReferences, mountEquipment, selectClimateDetail } from "./climate_overview.js";
 import { climateText, climateDetailText } from "./climate_v4_messages.js";
 import { mountTargetPicker, selectedClimateReference } from "./climate_target_picker.js";
-import { renderClimateHistoryVisuals, renderClimateReferenceVisuals } from "./climate_visuals.js";
+import { climateJournalPoints, renderClimateHistoryVisuals, renderClimateReferenceVisuals } from "./climate_visuals.js";
 import { reportDial, reportVisuals } from "../report_visuals.js";
 import { copyText } from "../notifications.js";
 import { parseAssayInput } from "../formatting.js";
@@ -49,7 +49,8 @@ function drawTimeline(canvas, entries, formatNumber) {
     { key: "air_vpd_kpa", color: styles.getPropertyValue("--ag-cyan").trim() || styles.color },
     { key: "leaf_vpd_kpa", color: styles.getPropertyValue("--ag-green").trim() || styles.color },
   ];
-  const values = entries.flatMap(({ physics }) => series.map(({ key }) => physics[key])).filter(Number.isFinite);
+  const plotted = series.map(({key,color}) => ({color,points:climateJournalPoints(entries,key,"physics")}));
+  const values = plotted.flatMap(({points}) => points.map(({value})=>value));
   const low = Math.min(0, ...values), high = Math.max(1, ...values);
   const y = value => bottom - ((value - low) / (high - low)) * (bottom - top);
   const x = time => left + time * (right - left) / 1440;
@@ -71,13 +72,11 @@ function drawTimeline(canvas, entries, formatNumber) {
     ctx.fillText(`${String(hour).padStart(2, "0")}:00`, x(hour * 60), bottom + 21);
   }
   ctx.textAlign = "start";
-  for (const { key, color } of series) {
+  for (const { color, points } of plotted) {
     ctx.fillStyle = color;
-    for (const { reading, physics } of entries) {
-      if (!Number.isFinite(physics[key])) continue;
-      const [hour, minute] = reading.timestamp.slice(11, 16).split(":").map(Number);
+    for (const { minute, value } of points) {
       ctx.beginPath();
-      ctx.arc(x(hour * 60 + minute), y(physics[key]), 4, 0, 2 * Math.PI);
+      ctx.arc(x(minute), y(value), 4, 0, 2 * Math.PI);
       ctx.fill();
     }
   }
