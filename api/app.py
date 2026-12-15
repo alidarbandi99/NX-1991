@@ -1760,15 +1760,18 @@ def _farmer_stock_only(recipe, settings):
         "fixed_grams": {name: dose for name, dose in (recipe.get("fixed_grams") or {}).items() if name not in roles},
         "ph_adjuster_names": [],
     }
-    settings = settings.model_copy(update={
-        "irrigation_acid": None,
-        "acid_targets_mg_l": {},
-        "assignments": {name: scope for name, scope in settings.assignments.items() if name not in roles},
-        "water_acid_advice": {
-            scope: advice for scope, advice in settings.water_acid_advice.items()
-            if scope in ({"direct"} if settings.mode == "direct" else settings.tanks.keys())
-        },
-    })
+    settings = settings.model_copy(
+        update={
+            "irrigation_acid": None,
+            "acid_targets_mg_l": {},
+            "assignments": {name: scope for name, scope in settings.assignments.items() if name not in roles},
+            "water_acid_advice": {
+                scope: advice
+                for scope, advice in settings.water_acid_advice.items()
+                if scope in ({"direct"} if settings.mode == "direct" else settings.tanks.keys())
+            },
+        }
+    )
     return recipe, settings
 
 
@@ -1777,11 +1780,14 @@ def _stock_acid_doses(plan):
     if not plan or not plan["complete"]:
         return None
     treatments = [
-        reading["water_treatment"] for reading in plan["delivery"]["manual_ph"].values()
-        if "water_treatment" in reading
+        reading["water_treatment"] for reading in plan["delivery"]["manual_ph"].values() if "water_treatment" in reading
     ]
-    if any(row.get("status") != "estimated" or not math.isfinite(row.get("delivered_product_ml", math.nan))
-           or row["delivered_product_ml"] < 0 for row in treatments):
+    if any(
+        row.get("status") != "estimated"
+        or not math.isfinite(row.get("delivered_product_ml", math.nan))
+        or row["delivered_product_ml"] < 0
+        for row in treatments
+    ):
         return None
     positive = [row for row in treatments if row["delivered_product_ml"] > 0]
     if not positive:
@@ -1802,13 +1808,18 @@ def _reconcile_farmer_stock_acid(recipe, settings, result_data, water_profile_da
     base_recipe, base_settings = recipe, settings
     doses = {}
     for attempt in range(4):
-        result_data.update(review_solved_delivery(recipe, result_data, settings, source_water, FERTILIZERS, MOLAR_MASSES))
+        result_data.update(
+            review_solved_delivery(recipe, result_data, settings, source_water, FERTILIZERS, MOLAR_MASSES)
+        )
         plan = result_data.get("delivery_plan")
         proposed = _stock_acid_doses(plan)
         accounted = not ((plan or {}).get("delivery", {}).get("acid_accounting") or {}).get("requires_review")
-        if proposed is not None and proposed.keys() == doses.keys() and all(
-            math.isclose(value, doses[name], rel_tol=1e-8, abs_tol=1e-9) for name, value in proposed.items()
-        ) and accounted:
+        if (
+            proposed is not None
+            and proposed.keys() == doses.keys()
+            and all(math.isclose(value, doses[name], rel_tol=1e-8, abs_tol=1e-9) for name, value in proposed.items())
+            and accounted
+        ):
             result_data["stock_acid_fixed_doses"] = doses
             return recipe, settings, result_data
         if proposed is None or attempt == 3 or set(proposed) & set(base_recipe["fixed_grams"]):
@@ -1820,11 +1831,19 @@ def _reconcile_farmer_stock_acid(recipe, settings, result_data, water_profile_da
             "fixed_grams": {**base_recipe["fixed_grams"], **doses},
             "ph_adjuster_names": list(doses),
         }
-        settings = base_settings.model_copy(update={"assignments": {
-            **base_settings.assignments, **{name: "separate" for name in doses},
-        }})
+        settings = base_settings.model_copy(
+            update={
+                "assignments": {
+                    **base_settings.assignments,
+                    **{name: "separate" for name in doses},
+                }
+            }
+        )
         result_data = solve_recipe_data(
-            recipe, ferts=FERTILIZERS, mm=MOLAR_MASSES, water_profile_data=water_profile_data,
+            recipe,
+            ferts=FERTILIZERS,
+            mm=MOLAR_MASSES,
+            water_profile_data=water_profile_data,
             balance_farmer_draft=True,
         ).to_dict()
     # Unknown, incompatible, conflicting or non-converged demand is never an approved recipe.
@@ -1869,12 +1888,16 @@ def solve(payload: SolveRequest) -> SolveResponse:
     if settings is not None:
         if stock_acid and settings.water_acid_advice:
             try:
-                recipe, settings, result_data = _reconcile_farmer_stock_acid(recipe, settings, result_data, water_profile_data)
+                recipe, settings, result_data = _reconcile_farmer_stock_acid(
+                    recipe, settings, result_data, water_profile_data
+                )
             except (KeyError, ValueError) as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from exc
         else:
             source_water = StockWater(**_resolved_history_water_profile(water_profile_data))
-            result_data.update(review_solved_delivery(recipe, result_data, settings, source_water, FERTILIZERS, MOLAR_MASSES))
+            result_data.update(
+                review_solved_delivery(recipe, result_data, settings, source_water, FERTILIZERS, MOLAR_MASSES)
+            )
         recipe["stock_settings"] = settings.model_dump()
     try:
         history_result = dict(result_data)

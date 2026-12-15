@@ -970,7 +970,8 @@ def _preparation_acid_pair_risks(tank, advice, fertilizers, mm):
         return {}
     acid = Fertilizer(advice.chemical, True, advice.density_g_ml, advice.assay(mm))
     return {
-        item["name"]: risks for item in tank.get("ingredients", [])
+        item["name"]: risks
+        for item in tank.get("ingredients", [])
         if (risks := _pair_risks(acid, fertilizers[item["name"]]))
     }
 
@@ -996,7 +997,11 @@ def _manual_water_treatments(settings, treatment_tanks, liters, fertilizers, mm,
             try:
                 treatment = advice.estimate(mm, fraction, liters)
                 matched = advice.matching_product(fertilizers, mm)
-                risks = _preparation_acid_pair_risks(tank, advice, fertilizers, mm) if treatment["estimated_product_ml"] > 0 else {}
+                risks = (
+                    _preparation_acid_pair_risks(tank, advice, fertilizers, mm)
+                    if treatment["estimated_product_ml"] > 0
+                    else {}
+                )
                 other_liquid_ml = sum(
                     item["stock_amount"]
                     for item in tank.get("ingredients", [])
