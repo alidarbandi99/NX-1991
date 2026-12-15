@@ -186,7 +186,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const scopes = setup?.mode === "direct" || !setup ? ["direct"] : Object.keys(setup.tanks || {});
     const selected = scopes.filter(id => setup?.water_acid_advice?.[id]?.chemical);
     tile(solution,"prepAcid","gold","nutrition-prep-acid",selected.length ? selected.map(id=>id==="direct" ? t("method") : id).join(" · ") : "—");
-    tile(solution,"temperature","aqua","home-thermal",setup?.carrier_temperature?.temperature_c == null ? "—" : String(setup.carrier_temperature.temperature_c) + " °C");
   }
   function renderPreparationMethod(grid) {
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
@@ -856,6 +855,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     if (key === "volume") key = "method";
     if (key === "newFormula") key = "formula";
     if (key === "acid") key = "prepAcid";
+    if (key === "temperature") key = "water";
     if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
     if (!key || key === "overview") { refresh(); focusCard(); return; }
     const element=targetKey(key);
@@ -898,7 +898,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   }
   function renderSecondaryDetail(key, revision) {
     if (key === "method") renderMethodDetail({ q, node, units, i18n, body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
-    else if (["prepAcid","temperature"].includes(key)) {
+    else if (key === "prepAcid") {
       renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     } else if (key === "guide") {
       renderNutritionGuide(body, i18n.getLocale(), t);
@@ -991,7 +991,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     q("nutritionDetailTitle").textContent = targetKey(key)?(targetKey(key)==="N_total"?"N":targetKey(key))+" (mg/L)":t(key);
     // Rebuild computed report views from the current result so all text and
     // export callbacks use the new locale. Keep numeric draft editors intact.
-    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "temperature", "output", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan"].includes(key)) {
+    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "output", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan"].includes(key)) {
       restore();
       renderDetail(key);
     }
