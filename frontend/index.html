@@ -37,6 +37,7 @@
     <link rel="stylesheet" href="styles/home-v3.css?v=1" />
     <link rel="stylesheet" href="styles/settings-overview.css?v=atlas1" />
     <link rel="stylesheet" href="styles/soil-mobile.css?v=atlas1" />
+    <link rel="stylesheet" href="styles/water-atlas-skin.css?v=1" />
   </head>
   <body class="compact app-body">
     <div id="appStartup" role="status" aria-live="polite"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path fill="#249d36" d="M23 39C5 39 3 26 3 13c14 0 22 10 20 26Z"/><path fill="#47b72e" d="M25 39C21 18 32 6 46 4c0 20-6 34-21 35Z"/><path d="M12 21 24 40 36 16" stroke="#fff" stroke-width="1.8" fill="none"/></svg><strong>AGRINEST NutriLab</strong></div>
@@ -1604,20 +1605,20 @@
           <svg class="wl-hero-art" viewBox="0 0 170 78" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
             <defs>
               <linearGradient id="wlPipeShade" x2="0" y2="1">
-                <stop offset="0" stop-color="#779ca3"/>
-                <stop offset="1" stop-color="#345c61"/>
+                <stop offset="0" stop-color="var(--ag-muted)"/>
+                <stop offset="1" stop-color="var(--ag-border)"/>
               </linearGradient>
               <linearGradient id="wlLeafShade" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#bfdf8a"/>
-                <stop offset="1" stop-color="#74ae65"/>
+                <stop offset="0" stop-color="var(--ag-green)"/>
+                <stop offset="1" stop-color="color-mix(in srgb, var(--ag-green) 20%, var(--ag-surface))"/>
               </linearGradient>
             </defs>
             <path d="M56 78c-9-9-14-23-14-38 22 1 43 10 54 28 11-19 31-31 60-33-2 17-11 32-26 43Z" fill="url(#wlLeafShade)"/>
-            <path d="M46 44l40 34M63 59l-15-1m27 10-1-12m60-13-24 35" fill="none" stroke="#e1efc9" stroke-width="1"/>
+            <path d="M46 44l40 34M63 59l-15-1m27 10-1-12m60-13-24 35" fill="none" stroke="var(--ag-text)" stroke-width="1"/>
             <path d="m0 37 124-32L127 16 0 48Z" fill="url(#wlPipeShade)"/>
-            <path d="M117 5h33v11h-7v11h-15V16h-11Z" fill="#254c55"/>
-            <path d="M128 25h15v4h-15Z" fill="#df7853"/>
-            <path d="M135.5 31c-2.6 6.2-7.3 8.8-7.3 14.2a7.3 7.3 0 0 0 14.6 0c0-5.4-4.7-8-7.3-14.2Z" fill="#55afd1" stroke="#d9faff" stroke-width="1.25"/>
+            <path d="M117 5h33v11h-7v11h-15V16h-11Z" fill="var(--ag-surface)"/>
+            <path d="M128 25h15v4h-15Z" fill="var(--ag-amber)"/>
+            <path d="M135.5 31c-2.6 6.2-7.3 8.8-7.3 14.2a7.3 7.3 0 0 0 14.6 0c0-5.4-4.7-8-7.3-14.2Z" fill="var(--ag-cyan)" stroke="var(--ag-text)" stroke-width="1.25"/>
           </svg>
         </div>
       </div>

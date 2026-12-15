@@ -17,7 +17,7 @@ function graph(label) {
 function label(svg,x,y,text,anchor="middle") {
   el("text",{x,y,"text-anchor":anchor,"font-size":10,fill:"currentColor"},svg,text);
 }
-function line(svg,x1,y1,x2,y2,stroke="#879f96") {
+function line(svg,x1,y1,x2,y2,stroke="var(--ag-muted)") {
   el("line",{x1,y1,x2,y2,stroke,"stroke-width":1},svg);
 }
 export function stiffChart(groups, format, emptyAxes=false) {
@@ -34,15 +34,15 @@ export function stiffChart(groups, format, emptyAxes=false) {
     label(svg,355,ys[i]+3,["HCO₃+CO₃","Cl","SO₄"][i],"end");
   }
   const points=[...left.map((v,i)=>[180-v*scale,ys[i]]),...right.map((v,i)=>[180+v*scale,ys[i]]).reverse()];
-  if(groups){el("polygon",{points:points.map(p=>p.join(",")).join(" "),fill:"#37a4cd","fill-opacity":0.28,stroke:"#1682ad","stroke-width":2},svg);for(const [cx,cy] of points)el("circle",{cx,cy,r:3.5,fill:"#1682ad",stroke:"white","stroke-width":1},svg);}
+  if(groups){el("polygon",{points:points.map(p=>p.join(",")).join(" "),fill:"var(--ag-cyan)","fill-opacity":0.28,stroke:"var(--ag-cyan)","stroke-width":2},svg);for(const [cx,cy] of points)el("circle",{cx,cy,r:3.5,fill:"var(--ag-cyan)",stroke:"var(--ag-text)","stroke-width":1},svg);}
   label(svg,180,232,"meq/L"); return svg;
 }
 export function piperChart(groups) {
   if (!groups) return null;
   const svg=graph("Piper · equivalent percent");
   const c=[[10,210],[150,210],[80,89]], a=[[210,210],[350,210],[280,89]];
-  function polygon(vertices) { el("polygon",{points:vertices.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#879f96"},svg); }
-  function dot(p) { el("circle",{cx:p[0],cy:p[1],r:4.5,fill:"#1682ad"},svg); }
+  function polygon(vertices) { el("polygon",{points:vertices.map(p=>p.join(",")).join(" "),fill:"none",stroke:"var(--ag-muted)"},svg); }
+  function dot(p) { el("circle",{cx:p[0],cy:p[1],r:4.5,fill:"var(--ag-cyan)"},svg); }
   function point(vertices,pct) { return [0,1].map(axis=>vertices.reduce((sum,v,i)=>sum+v[axis]*pct[i]/100,0)); }
   polygon(c);polygon(a);
   for(const tri of [c,a]) for(let i=0;i<3;i++) for(const f of [.25,.5,.75]) {
@@ -66,13 +66,13 @@ export function usslChart(ussl) {
   for(const s of [0,10,20,30]) {line(svg,40,py(s),330,py(s));label(svg,34,py(s)+3,s,"end");}
   for(const [a,b] of [[18.87,4.44],[31.31,6.66],[43.75,8.87]]) {
     const points=Array.from({length:31},(_,i)=>{const e=100*50**(i/30);return [px(e),py(a-b*Math.log10(e))].join(",");});
-    el("polyline",{points:points.join(" "),fill:"none",stroke:"#487a4d","stroke-width":1.5},svg);
+    el("polyline",{points:points.join(" "),fill:"none",stroke:"var(--ag-green)","stroke-width":1.5},svg);
   }
-  el("circle",{cx:px(ussl.EC*1000),cy:py(ussl.SAR),r:5,fill:"#1682ad"},svg);
+  el("circle",{cx:px(ussl.EC*1000),cy:py(ussl.SAR),r:5,fill:"var(--ag-cyan)"},svg);
   label(svg,180,239,"EC (dS/m)");label(svg,16,14,"SAR");return svg;
 }
 
-const historyColors = ["#1682ad", "#13805f", "#9d55c9", "#d27a13", "#c63b63", "#2879ce", "#6a8835", "#a05b34"];
+const historyColors = ["var(--ag-cyan)", "var(--ag-green)", "var(--ag-violet)", "var(--ag-amber)", "var(--ag-danger)", "var(--ag-blue)", "#6a8835", "#a05b34"];
 export function waterHistoryChart(series, unit, format) {
   const plotted = series.flatMap(item => item.points.filter(point => point.value !== null));
   if (!plotted.length) return null;

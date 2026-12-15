@@ -91,6 +91,9 @@ test("Atlas chrome follows canonical palette, then restores normal light mobile 
   workspace.dataset.workspace="soil";
   assert.equal(atlasDarkChrome(doc),true);
   syncViewportChrome(doc,palette);assert.equal(color.content,"#101713");assert.equal(scheme.content,"dark");
+  workspace.dataset.workspace="water-lab";
+  assert.equal(atlasDarkChrome(doc),true);
+  syncViewportChrome(doc,palette);assert.equal(color.content,"#101713");assert.equal(scheme.content,"dark");
   workspace.dataset.workspace="climate";
   assert.equal(atlasDarkChrome(doc),false);
   syncViewportChrome(doc,palette);assert.equal(color.content,"#fffefa");assert.equal(scheme.content,"light");

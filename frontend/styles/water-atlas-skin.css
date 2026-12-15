@@ -1,0 +1,138 @@
+/* Canonical Atlas screen palette; original water workflow and print engine are unchanged. */
+@media screen {
+  #waterLab {
+    --app-text: var(--ag-text);
+    --app-muted: var(--ag-muted);
+    --app-border: var(--ag-border);
+    --app-panel: var(--ag-surface);
+    --app-panel-soft: var(--ag-surface-soft);
+    --app-surface: var(--ag-surface);
+    --app-input-bg: var(--ag-background);
+    --app-green: var(--ag-green);
+    --app-amber: var(--ag-amber);
+    --app-scrollbar-thumb: var(--ag-border);
+    --app-scrollbar-track: var(--ag-background);
+
+    background: var(--ag-background);
+    color: var(--ag-text);
+    color-scheme: dark;
+    direction: ltr;
+    text-align: left;
+  }
+
+  html[data-ui-layout="mobile"] #waterLab {
+    background: var(--ag-background);
+    direction: ltr;
+    padding-block-start: 4px;
+  }
+
+  html[data-ui-layout="desktop"] #waterLab:not(.is-hidden) {
+    background: var(--ag-background);
+    direction: ltr;
+  }
+
+  #waterLab :is(.wl-workspace, .wl-hero, .water-lab-tabs, .wl-overview-top, .wl-sample-info, #waterLabStats, #waterLabSummary, #waterLabMeasurements, .wl-ion-tiles, .wl-history-list, .wl-ph-axis, .water-lab-graph) {
+    direction: ltr;
+  }
+
+  #waterLab .wl-hero {
+    background: linear-gradient(110deg, var(--ag-background), color-mix(in srgb, var(--ag-cyan) 14%, var(--ag-surface)));
+    border: 1px solid color-mix(in srgb, var(--ag-cyan) 40%, var(--ag-border));
+  }
+
+  #waterLab .wl-hero-icon {
+    color: var(--ag-cyan);
+    border: 1px solid var(--ag-cyan);
+  }
+
+  #waterLab .water-lab-tabs {
+    background: var(--ag-surface);
+    border: 1px solid var(--ag-border);
+  }
+
+  #waterLab .water-lab-tabs button[aria-current="page"] {
+    background: var(--ag-active);
+    color: var(--ag-green);
+    box-shadow: inset 0 0 0 1px var(--ag-green);
+  }
+
+  #waterLab :is(.wl-metric, .wl-overview-card, .water-lab-card, .wl-detail-card, .wl-sample-card) {
+    border-color: color-mix(in srgb, var(--wl-accent, var(--ag-cyan)) 34%, var(--ag-border));
+    background: linear-gradient(145deg, var(--wl-tint, var(--ag-surface)), var(--ag-background));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--wl-accent, var(--ag-cyan)) 12%, transparent);
+  }
+
+  #waterLab .wl-ion span {
+    background: var(--ion-color);
+    color: var(--ag-background);
+  }
+
+  #waterLab :is(input, select, textarea) {
+    background: var(--ag-surface);
+    color: var(--ag-text);
+    border-color: var(--ag-border);
+    color-scheme: dark;
+  }
+
+  #waterLab .workspace-detail-help {
+    color: var(--ag-text);
+    background: var(--ag-surface);
+    border-color: var(--ag-cyan);
+    text-align: left;
+  }
+
+  #waterLab :is(.wl-ph-track, .wl-range-track, .water-lab-graph, .wl-gauge) {
+    direction: ltr;
+    color: var(--ag-text);
+  }
+
+  #waterLab :is(#waterLabNew, #waterLabInterpret) {
+    color: var(--ag-green);
+    border-color: var(--ag-green);
+  }
+
+  #waterLab :is(#waterLabViewReport, #waterLabAnalysisReport, #waterLabReportPdf) {
+    color: var(--ag-violet);
+    border-color: color-mix(in srgb, var(--ag-violet) 45%, var(--ag-border));
+  }
+
+  #waterLab .soil-report-document {
+    background: var(--ag-surface);
+    color: var(--ag-text);
+    border-color: var(--ag-border);
+  }
+
+  #waterLab .soil-report-document :is(.soil-doc-brand, .soil-doc-title, .soil-doc-heading, .soil-doc-field, .soil-doc-text, .soil-doc-note, .soil-doc-advice) {
+    color: var(--ag-text);
+    border-color: var(--ag-border);
+  }
+
+  #waterLab .soil-report-document .soil-lab-report-table {
+    background: var(--ag-background);
+    color: var(--ag-text);
+  }
+
+  #waterLab .soil-report-document .soil-lab-report-table :is(th, td) {
+    border-color: var(--ag-border);
+  }
+
+  #waterLab .soil-report-document .soil-lab-report-table th {
+    background: var(--ag-active);
+    color: var(--ag-green);
+  }
+
+  #waterLab .soil-report-document .soil-lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
+    background: color-mix(in srgb, var(--ag-danger) 12%, var(--ag-surface));
+    color: var(--ag-danger);
+  }
+
+  #waterLab .soil-report-document .soil-lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
+    background: color-mix(in srgb, var(--ag-amber) 12%, var(--ag-surface));
+    color: var(--ag-amber);
+  }
+
+  #waterLab .soil-report-document .soil-lab-report-table tr[data-tone="ok"] :is(td:nth-child(2), td:last-child) {
+    background: var(--ag-active);
+    color: var(--ag-green);
+  }
+}

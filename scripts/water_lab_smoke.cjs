@@ -5,6 +5,23 @@ async function assertWaterLabWorkspace(page) {
   const lab = page.locator("#waterLab");
   const tab = name => lab.locator(`[data-water-tab="${name}"]`);
   await lab.locator("#waterLabOverview").waitFor();
+  const palette = await lab.evaluate(node => {
+    const read=el=>globalThis.getComputedStyle(el);
+    const probe=document.createElement("span");
+    probe.style.color="var(--ag-background)";
+    node.append(probe);
+    const expected=read(probe).color;
+    probe.remove();
+    const tabs=[...node.querySelectorAll("[data-water-tab]")].map(el=>el.getBoundingClientRect().left);
+    return {expected,background:read(node).backgroundColor,direction:read(node).direction,tabs,
+      mobile:document.documentElement.dataset.uiLayout==="mobile",
+      header:read(document.querySelector("#mobileSharedHeader")).backgroundColor,
+      nav:read(document.querySelector("#mobileAppNavigation")).backgroundColor};
+  });
+  assert.equal(palette.background,palette.expected);
+  assert.equal(palette.direction,"ltr");
+  assert.deepEqual(palette.tabs,[...palette.tabs].sort((a,b)=>a-b));
+  if(palette.mobile){assert.equal(palette.header,palette.expected);assert.equal(palette.nav,palette.expected);}
   const ions = lab.locator("#waterLabSummary .wl-ion");
   assert.deepEqual(await ions.locator("span").allTextContents(),
     ["Ca²⁺", "Mg²⁺", "Na⁺", "K⁺", "HCO₃⁻", "Cl⁻", "SO₄²⁻", "NO₃⁻", "CO₃²⁻"]);

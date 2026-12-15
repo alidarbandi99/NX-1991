@@ -121,9 +121,9 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     const colors=["#e82b10","#ff8b00","#ffca08","#8cce1c","#069e12"], bands=[0,40,55,70,85,100];
     const point=v=>[90+73*Math.cos(Math.PI*(1-v/100)),82-73*Math.sin(Math.PI*(1-v/100))];
     for(let i=0;i<5;i++){const [x,y]=point(bands[i]),[x2,y2]=point(bands[i+1]);part("path",{d:`M${x} ${y} A73 73 0 0 1 ${x2} ${y2}`,fill:"none",stroke:colors[i],"stroke-width":13,"stroke-linecap":i===0||i===4?"round":"butt"});}
-    if(a?.status==="exact"||a?.status==="bounded"){const vals=a.status==="exact"?[a.value]:[a.lower,a.upper];for(const v of vals){const [x,y]=point(Math.max(0,Math.min(100,v)));part("circle",{cx:x,cy:y,r:5,fill:"#142e3a",stroke:"white","stroke-width":2});}}
+    if(a?.status==="exact"||a?.status==="bounded"){const vals=a.status==="exact"?[a.value]:[a.lower,a.upper];for(const v of vals){const [x,y]=point(Math.max(0,Math.min(100,v)));part("circle",{cx:x,cy:y,r:5,fill:"var(--ag-background)",stroke:"var(--ag-text)","stroke-width":2});}}
     const value=a?.status==="exact"?compact(a.value,1):a?.status==="bounded"?compact(a.lower,0)+"–"+compact(a.upper,0):"—";
-    part("text",{x:90,y:65,"text-anchor":"middle","font-size":25,"font-weight":750,fill:"#102128"},value);return svg;
+    part("text",{x:90,y:65,"text-anchor":"middle","font-size":25,"font-weight":750,fill:"var(--ag-text)"},value);return svg;
   }
   function renderQuality(summary,a) {
     const w=overviewCard(summary,t("caption.qualityTitle"),"quality",t("caption.qualityNote"));
@@ -193,10 +193,10 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     const draw=(tag,attrs,text)=>{const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;svg.append(n);return n;};
     const low=breaks[0],high=breaks.at(-1),point=v=>{const angle=Math.PI*(1-(v-low)/(high-low));return [90+69*Math.cos(angle),82-69*Math.sin(angle)];};
     for(let i=0;i<colors.length;i++){const [x,y]=point(breaks[i]),[x2,y2]=point(breaks[i+1]);draw("path",{d:`M${x} ${y} A69 69 0 0 1 ${x2} ${y2}`,stroke:colors[i],fill:"none","stroke-width":12,"stroke-linecap":"butt"});}
-    for(const v of breaks){const [x,y]=point(v);const tx=90+(x-90)*1.13,ty=82+(y-82)*1.13;draw("text",{x:tx,y:ty+3,"text-anchor":"middle","font-size":7,fill:"#29444b"},display(v));}
-    if(Number.isFinite(value)){const [x,y]=point(Math.max(low,Math.min(high,value)));draw("line",{x1:90+(x-90)*.74,y1:82+(y-82)*.74,x2:x,y2:y,stroke:"#164453","stroke-width":2});draw("circle",{cx:x,cy:y,r:5,fill:"#164453",stroke:"white","stroke-width":2});}
-    draw("text",{x:90,y:70,"text-anchor":"middle","font-size":23,"font-weight":750,fill:"#102128"},compact(value));
-    draw("text",{x:90,y:83,"text-anchor":"middle","font-size":10,fill:"#29444b"},unit);
+    for(const v of breaks){const [x,y]=point(v);const tx=90+(x-90)*1.13,ty=82+(y-82)*1.13;draw("text",{x:tx,y:ty+3,"text-anchor":"middle","font-size":7,fill:"var(--ag-muted)"},display(v));}
+    if(Number.isFinite(value)){const [x,y]=point(Math.max(low,Math.min(high,value)));draw("line",{x1:90+(x-90)*.74,y1:82+(y-82)*.74,x2:x,y2:y,stroke:"var(--ag-cyan)","stroke-width":2});draw("circle",{cx:x,cy:y,r:5,fill:"var(--ag-cyan)",stroke:"var(--ag-text)","stroke-width":2});}
+    draw("text",{x:90,y:70,"text-anchor":"middle","font-size":23,"font-weight":750,fill:"var(--ag-text)"},compact(value));
+    draw("text",{x:90,y:83,"text-anchor":"middle","font-size":10,fill:"var(--ag-muted)"},unit);
     const root=node("div");root.append(svg);if(note){const pill=node("small",note);pill.className="wl-quality-pill";root.append(pill);}return root;
   }
   function syncCommands() {
