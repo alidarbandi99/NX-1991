@@ -366,6 +366,7 @@ export default {
   "editor.uniqueNames": "Los nombres de fertilizante deben ser únicos.",
   "editor.resizeNameColumn": "Cambiar el ancho de la columna de fertilizante",
   "errors.unknown": "Error desconocido",
+  "errors.archiveUnreadable": "No se pudo leer el archivo. Se conservaron los datos originales.",
   "errors.saveFailed": "Error al guardar",
   "errors.copyFailed": "Error al copiar",
   "errors.loadSolverHistory": "No se pudo cargar el historial del Solver",

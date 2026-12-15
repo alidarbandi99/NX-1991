@@ -1,3 +1,4 @@
+import { tissueProfiles, tissueDiagnoses } from "./laboratory_archives.js";
 import { byId as q } from "./element_lookup.js";
 import { createTissueRequest } from "./tissue_request.js";
 import { createTissueReport } from "./tissue_report.js";
@@ -13,8 +14,6 @@ import { filterTissueHistory, tissueHistoryComparison, validSamplingDate, render
 const macro = ["N", "P", "K", "Mg", "Ca", "S", "Si"];
 const trace = ["Fe", "Mn", "Zn", "B", "Cu", "Mo", "Na", "Cl"];
 const commercial = ["N_NO3", "N_NH4", "P", "K", "Mg", "Ca", "S", "Fe", "Mn", "Zn", "B", "Cu", "Si", "Mo", "Na", "Cl"];
-const storageKey = "horticalc.tissue.profiles.v1";
-const diagnosisStorageKey = "horticalc.tissue.diagnoses.v1";
 const assayDraftKey = "horticalc.tissue.assayDraft.v1";
 
 // Session-only opt-in: diagnosis supplies optimizer priorities; WUE supplies temporary, unapproved targets.
@@ -271,7 +270,7 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
     }
   }
   function persist(next) {
-    localStorage.setItem(storageKey, JSON.stringify(next));
+    tissueProfiles.write(next);
     custom = next;
   }
   async function save(update) {
@@ -369,7 +368,7 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
     refreshHistory();
   }
   function writeDiagnoses(next) {
-    localStorage.setItem(diagnosisStorageKey, JSON.stringify(next));
+    tissueDiagnoses.write(next);
     savedDiagnoses = next;
   }
   function saveDiagnosis(update = false) {
@@ -480,12 +479,11 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
       wueOptions();
       diagnosisRefs = diagnoses.references;
       diagnosisOptions();
-      const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-      if (!Array.isArray(saved)) throw new Error(t("invalid"));
-      custom = saved;
-      const history = JSON.parse(localStorage.getItem(diagnosisStorageKey) || "[]");
-      if (!Array.isArray(history)) throw new Error(t("invalid"));
-      savedDiagnoses = history;
+      try {
+        const profiles = tissueProfiles.read();
+        savedDiagnoses = tissueDiagnoses.read();
+        custom = profiles;
+      } catch { throw new Error(i18n.t("errors.archiveUnreadable")); }
       savedDiagnosisOptions();
       options();
       const draft = storageGet(assayDraftKey, null);

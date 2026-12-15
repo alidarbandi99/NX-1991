@@ -529,6 +529,7 @@ export default {
   "editor.uniqueNames": "نام هر کود باید یکتا باشد.",
   "editor.resizeNameColumn": "تغییر عرض ستون نام کود",
   "errors.unknown": "خطای نامشخص",
+  "errors.archiveUnreadable": "خواندن بایگانی ممکن نیست. داده‌های اصلی حفظ شده‌اند.",
   "errors.saveFailed": "ذخیره انجام نشد",
   "errors.copyFailed": "کپی انجام نشد",
   "errors.loadSolverHistory": "بارگذاری تاریخچه محاسبات انجام نشد",

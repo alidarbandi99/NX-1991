@@ -1,3 +1,4 @@
+import { waterSamples } from "./laboratory_archives.js";
 import { createWaterLabMeasurements } from "./water_lab_measurements.js";
 import { createWaterLabHistory } from "./water_lab_history.js";
 import { downloadBlob } from "./download.js";
@@ -13,7 +14,6 @@ import { sampleId, identifySamples, saveSample, referenceScale } from "./water_l
 import { phGuidance } from "./water_lab_ph.js";
 
 const SETTINGS_KEY = "horticalc.waterLab.settings.v1";
-const SAMPLE_KEY = "horticalc.waterLab.samples.v1";
 const labels = {
   ECw: "EC", pH: "pH", TDS: "TDS", NO3_N: "NO₃–N", NH4_N: "NH₄–N",
   SAR: "SAR", RSC: "RSC", ECw_iran_historical: "EC (Iran)",
@@ -35,14 +35,16 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   let sampleDraft;
   let tab = "overview";
   let comparisonVersion = 0;
-  let samples = storageGet(SAMPLE_KEY, []);
-  if (!Array.isArray(samples)) samples = [];
+  let samples;
+  let unreadable = false;
+  try { samples = waterSamples.read(); }
+  catch { samples = []; unreadable = true; }
 
   let activeId = null;
   let settings = storageGet(SETTINGS_KEY, {} ) || {};
   settings = { use: typeof settings.use === "string" ? settings.use : "unspecified", precision: [2,3,4].includes(settings.precision) ? settings.precision : 2 };
   const migrated = identifySamples(samples);
-  const migrationFailed = samples.some((s,i)=>s.id !== migrated[i].id) && !storageSet(SAMPLE_KEY,migrated);
+  const migrationFailed = samples.some((s,i)=>s.id !== migrated[i].id) && !waterSamples.tryWrite(migrated);
   samples = migrated;
 
   function node(tag, value) {
@@ -341,7 +343,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
 
   const { renderHistoryTrend, renderHistory } = createWaterLabHistory({ q, t, tr, i18n, node, display, compact, icon, addTable, sampleOptions, getSamples: () => samples });
   function persist(next, selected) {
-    if (!storageSet(SAMPLE_KEY, next)) {
+    if (unreadable || !waterSamples.tryWrite(next)) {
       q("Status").textContent = i18n.t("errors.saveFailed");
       return;
     }
@@ -579,6 +581,6 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     settings=next;stats();renderHistory();renderPanels();if(onBack)onBack();else showTab("overview");
   });
   refreshLocalized();showTab("overview", false);
-  if(migrationFailed)q("Status").textContent=i18n.t("errors.saveFailed");
+  if(unreadable || migrationFailed)q("Status").textContent=i18n.t(unreadable ? "errors.archiveUnreadable" : "errors.saveFailed");
   return { activate, refreshLocalized, renderTab: next => showTab(next, false) };
 }

@@ -1,3 +1,4 @@
+import { readStoredJson } from "./storage.js";
 import { byId as q } from "./element_lookup.js";
 import { createAtlasRasterView } from "./atlas_raster_view.js";
 import { labelsFor } from "../i18n/runtime.js";
@@ -542,7 +543,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
   });
   q("landRestore").addEventListener("click",()=>{
     const r=records.find(r=>r.id===q("landRecords").value);if(r){restore(r);return;}
-    try{const old=localStorage.getItem(STORAGE_KEY);if(!old){status(t("empty"));return;}const d=validateData(JSON.parse(old));
+    try{const old=readStoredJson(STORAGE_KEY, undefined);if(old===undefined){status(t("empty"));return;}const d=validateData(old);
       const migrated=makeRecord(fieldRecord({name:t("field"),crop:"",notes:"",use:"other",box:d.box}),d);restore(migrated);persist(migrated);
     }catch(error){fail(error);}
   });

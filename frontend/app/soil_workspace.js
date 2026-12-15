@@ -6,7 +6,7 @@ import { bindCropSuggestions } from "./crop_suggestions.js";
 import { mountSoilMobile } from "./soil_mobile.js";
 import { renderSoilDocument, makeSoilDocumentPdf } from "./soil_report_document.js";
 import { createFarmerReportActions } from "./farmer_report.js";
-import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasFieldKey, readSoilSamples, SOIL_SAMPLE_STORAGE_KEY, SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
+import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasFieldKey, readSoilSamples, writeSoilSamples, SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
 import { listReports } from "./land_store.js";
 import { soilNutritionContext } from "./science_context_view.js";
 
@@ -19,7 +19,6 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
   let soilRevision = 0;
   let opening = false;
   let soilInput = null;
-  const sampleStorageKey = SOIL_SAMPLE_STORAGE_KEY;
   let savedSamples = [];
   let atlasRecords = [];
   const farmerReport = createFarmerReportActions({ prefix: "soil", root: q("soilResult"), i18n, structuredPrint: true });
@@ -111,7 +110,7 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
     q("soilOverview").replaceChildren(node("p", t("soilSampleCount") + ": " + displayNumber(stats.samples)), node("p", t("soilFieldCount") + ": " + displayNumber(stats.fields)), ...(stats.ph.length ? stats.ph.map(group => node("p", t("soilAveragePh") + " (" + methodLabel(group.method) + ", n=" + displayNumber(group.count) + "): " + displayNumber(group.mean))) : [node("p", t("soilAveragePh") + ": —")]));
   }
   function persistSamples(next) {
-    localStorage.setItem(sampleStorageKey, JSON.stringify(next));
+    writeSoilSamples(next);
     savedSamples = next;
     window.dispatchEvent(new Event(SOIL_SAMPLE_CHANGE));
   }
@@ -244,7 +243,7 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
       }, { onFailure: () => { q("soilStatus").textContent = i18n.t("errors.saveFailed"); } });
       try {
         savedSamples = readSoilSamples();
-      } catch (error) { q("soilStatus").textContent = t("invalid") + ": " + error.message; }
+      } catch { q("soilStatus").textContent = i18n.t("errors.archiveUnreadable"); }
       sampleOptions();
       q("soilCalculate").disabled = false;
     } catch (error) { soilSchema = null; q("soilStatus").textContent = t("invalid") + ": " + error.message; }

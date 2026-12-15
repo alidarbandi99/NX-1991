@@ -531,6 +531,7 @@ export default {
   "editor.uniqueNames": "Fertilizer names must be unique.",
   "editor.resizeNameColumn": "Resize fertilizer name column",
   "errors.unknown": "Unknown error",
+  "errors.archiveUnreadable": "Cannot read the saved archive. The original data has been retained.",
   "errors.saveFailed": "Save failed",
   "errors.copyFailed": "Copy failed",
   "errors.loadSolverHistory": "Unable to load solver history",

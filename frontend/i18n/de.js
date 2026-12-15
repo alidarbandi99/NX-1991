@@ -366,6 +366,7 @@ export default {
   "editor.uniqueNames": "Düngernamen müssen eindeutig sein.",
   "editor.resizeNameColumn": "Düngername-Spalte breiter oder schmaler ziehen",
   "errors.unknown": "Unbekannter Fehler",
+  "errors.archiveUnreadable": "Das Archiv kann nicht gelesen werden. Die ursprünglichen Daten bleiben erhalten.",
   "errors.saveFailed": "Speichern fehlgeschlagen",
   "errors.copyFailed": "Kopieren fehlgeschlagen",
   "errors.loadSolverHistory": "Solver-Verlauf konnte nicht geladen werden",

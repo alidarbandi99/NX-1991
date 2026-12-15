@@ -366,6 +366,7 @@ export default {
   "editor.uniqueNames": "肥料名称必须唯一。",
   "editor.resizeNameColumn": "调整肥料名称列宽",
   "errors.unknown": "未知错误",
+  "errors.archiveUnreadable": "无法读取存档。已保留原始数据。",
   "errors.saveFailed": "保存失败",
   "errors.copyFailed": "复制失败",
   "errors.loadSolverHistory": "无法加载求解器历史",

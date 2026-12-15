@@ -1,3 +1,4 @@
+import { readStoredJson, writeStoredJson } from "./storage.js";
 import { industrialText, industrialError, diagnosticLabel, diagnosticWarning } from "./industrial_display.js";
 import { gatewayCheckpointBackend, hasAuthenticatedBinding, readGatewayEvidence, reviewGatewayCheckpoint } from "./ble_gateway.js";
 import { isLocalRuntime } from "../runtime/client.js";
@@ -17,9 +18,7 @@ function validDescriptor(item) {
 }
 
 export function readEquipmentProfiles(storage = globalThis.localStorage) {
-  const raw = storage.getItem(key);
-  if (raw === null) return [];
-  const values = JSON.parse(raw);
+  const values = readStoredJson(key, [], storage);
   if (!Array.isArray(values) || values.some(item => !validDescriptor(item))
       || new Set(values.map((item) => item.profile.profile_id)).size !== values.length) {
     throw new Error("Invalid saved equipment profiles; original data retained");
@@ -63,7 +62,7 @@ export async function commitEquipmentProfile(item, expectedFingerprint, {
       throw new Error("Equipment profile changed; select the saved revision and retry");
     }
     const updated = [...previous.filter((entry) => entry.profile.profile_id !== item.profile.profile_id), item];
-    storage.setItem(key, JSON.stringify(updated));
+    writeStoredJson(key, updated, storage);
     return true;
   });
   // The browser's storage event only notifies other documents.

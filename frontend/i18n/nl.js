@@ -366,6 +366,7 @@ export default {
   "editor.uniqueNames": "Meststofnamen moeten uniek zijn.",
   "editor.resizeNameColumn": "Breedte van meststofnaamkolom aanpassen",
   "errors.unknown": "Onbekende fout",
+  "errors.archiveUnreadable": "Het archief kan niet worden gelezen. De oorspronkelijke gegevens zijn behouden.",
   "errors.saveFailed": "Opslaan mislukt",
   "errors.copyFailed": "Kopiëren mislukt",
   "errors.loadSolverHistory": "Solvergeschiedenis kon niet worden geladen",

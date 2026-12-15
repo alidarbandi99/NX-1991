@@ -1,3 +1,5 @@
+import { dossierSources } from "./laboratory_archives.js";
+import { readStoredJson, writeStoredJson } from "./storage.js";
 import { downloadJson } from "./download.js";
 import { fieldIdentity, fieldGeometryKey } from "./land_core.js";
 import { rasterSeries, RASTER_INDEX_KEYS } from "./land_raster.js";
@@ -5,7 +7,6 @@ import { readSoilSamples, atlasSoilHistory } from "./soil_lab_samples.js";
 
 // Read-only composition of existing science engines. No estimates are invented.
 const LINK_KEY="agrinest.field.dossier.v1";
-const BANKS={water:"horticalc.waterLab.samples.v1",tissue:"horticalc.tissue.diagnoses.v1"};
 export function dossierRecords(records,selected){
   if(!selected)return [];
   return records.filter(r=>fieldIdentity(r.field)===fieldIdentity(selected.field));
@@ -81,20 +82,15 @@ export function renderFieldComparison(root,records,selected,i18n){
   }
   index.addEventListener("change",render);render();
 }
-function storedList(key){
-  const rows=JSON.parse(localStorage.getItem(key)||"[]");
-  if(!Array.isArray(rows))throw new Error("storageFailed");
-  return rows;
-}
 function linkBank(){
-  const data=JSON.parse(localStorage.getItem(LINK_KEY)||"{}");
+  const data=readStoredJson(LINK_KEY, {});
   if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("storageFailed");
   return data;
 }
 function fieldLinks(key){const rows=linkBank()[key]??[];if(!Array.isArray(rows))throw new Error("storageFailed");return rows;}
 function updateLinks(key,rows){
   if(rows.length>100)throw new Error("storageFailed");
-  const bank=linkBank();bank[key]=rows;localStorage.setItem(LINK_KEY,JSON.stringify(bank));
+  const bank=linkBank();bank[key]=rows;writeStoredJson(LINK_KEY, bank);
 }
 function addLink(key,kind,title,data){
   const rows=fieldLinks(key);
@@ -102,7 +98,7 @@ function addLink(key,kind,title,data){
   updateLinks(key,rows);
 }
 function bankPicker(root,key,kind,t,refresh){
-  const rows=storedList(BANKS[kind]).filter(r=>r&&typeof r.name==="string"&&
+  const rows=dossierSources[kind]().filter(r=>r&&typeof r.name==="string"&&
     (kind==="water"?r.id&&r.measurements:r.input));
   const control=select(root,t("link_"+kind),[["","—"],...rows.map((r,n)=>[String(n),r.name+" · "+(r.date||r.samplingDate||"—")])],"");
   action(root,t("linkAdd"),()=>{

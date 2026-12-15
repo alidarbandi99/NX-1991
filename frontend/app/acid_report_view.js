@@ -1,6 +1,6 @@
 import { downloadBlob } from "./download.js";
 import { industrialText } from "./industrial_display.js";
-import { storageSet } from "./storage.js";
+import { readStoredJson, storageSet } from "./storage.js";
 
 const key = "horticalc.acid_simulation_report.v1";
 const columns = [
@@ -69,9 +69,8 @@ export function validAcidReport(report) {
 }
 
 function archive(storage) {
-  const raw = storage.getItem(key);
-  if (raw == null) return [];
-  const data = JSON.parse(raw);
+  const data = readStoredJson(key, undefined, storage);
+  if (data === undefined) return [];
   // Migrate the previous single report in memory. Only a successful write replaces it.
   if (validAcidReport(data)) return [data];
   if (data?.schema !== "agrinest.acid-history.v1" || !Array.isArray(data.reports)

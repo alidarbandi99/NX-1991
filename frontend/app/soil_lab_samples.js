@@ -1,5 +1,6 @@
 // Sample history uses the existing local store. Missing readings are not zeros.
-export const SOIL_SAMPLE_STORAGE_KEY = "horticalc.soil.samples.v1";
+import { soilSamples } from "./laboratory_archives.js";
+export { SOIL_SAMPLE_STORAGE_KEY } from "./laboratory_archives.js";
 export const SOIL_SAMPLE_CHANGE = "agrinest-soil-samples-change";
 export function soilSampleStats(samples, records = []) {
   const fields = new Set();
@@ -52,8 +53,5 @@ export function atlasSoilHistory(samples, records, selected) {
   return samples.filter(sample => ids.has(sample.input?.sample_metadata?.atlas_record_id));
 }
 
-export function readSoilSamples() {
-  const values = JSON.parse(localStorage.getItem(SOIL_SAMPLE_STORAGE_KEY) || "[]");
-  if (!Array.isArray(values)) throw new Error("Invalid soil sample archive");
-  return values;
-}
+export const readSoilSamples = soilSamples.read;
+export const writeSoilSamples = soilSamples.write;

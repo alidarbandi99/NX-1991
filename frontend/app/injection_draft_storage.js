@@ -41,17 +41,12 @@ function validRequest(request) {
 
 export function saveInjectionArchive(request, draft, storage) {
   if (!validRequest(request) || !safeDraft(draft)) return false;
-  try {
-    const target = storage === undefined ? globalThis.localStorage : storage;
-    if (!target || typeof target.setItem !== "function") return false;
-    return storageSet(key, { version: 1, request, draft }, target);
-  } catch { return false; }
+  return storageSet(key, { version: 1, request, draft }, storage);
 }
 
 export function readInjectionArchive(storage) {
   try {
-    const target = storage === undefined ? globalThis.localStorage : storage;
-    const saved = target ? storageGet(key, null, target) : null;
+    const saved = storageGet(key, null, storage);
     if (saved?.version !== 1 || !validRequest(saved.request) || !safeDraft(saved.draft)) return null;
     return saved;
   } catch { return null; }

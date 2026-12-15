@@ -2,11 +2,10 @@ import { downloadBlob } from "../download.js";
 import { copyText } from "../notifications.js";
 import { printFarmerReport, farmerReportText } from "../farmer_report.js";
 import { makeWaterReportPdf } from "../water_lab_pdf.js";
-import { storageGet, storageSet } from "../storage.js";
+import { localReports } from "./report_archive.js";
 import { climateText, settingsLabel } from "./climate_v4_messages.js";
 import { reportFields, physicsFields } from "./climate_shared_context.js";
 
-const archiveKey = "horticalc.climate.savedReports.v1";
 export function mountClimateReports({
   q, t, i18n, formatNumber, session, calculate, element, getDayReport, getSavedReport, getJournalRevision,
 }) {
@@ -16,7 +15,7 @@ export function mountClimateReports({
     const host=q("climateSimpleReportText");
     if(!host)return;
     const archive=q("climateReportArchive"), selected=archive.value;
-    const stored=storageGet(archiveKey,[]);
+    const stored=localReports.list(() => { q("climateSimpleStatus").textContent=i18n.t("errors.archiveUnreadable"); });
     archive.replaceChildren(new window.Option(settingsLabel(i18n,"current"),""),...stored.map((row,i)=>new window.Option(row.reading.timestamp+" · "+row.reading.zone_id,String(i))));
     archive.hidden=!stored.length;archive.value=selected;
     const archived=archive.value===""?null:stored[Number(archive.value)];
@@ -61,9 +60,7 @@ export function mountClimateReports({
   q("climateSimpleSave").addEventListener("click",async()=>{
     if(!session.report)return;
     if(await calculate(true,true)){
-      const previous=storageGet(archiveKey,[]), report=session.report;
-      const rows=[report,...previous.filter(row=>row.reading.timestamp!==report.reading.timestamp||row.reading.zone_id!==report.reading.zone_id||row.reading.station_id!==report.reading.station_id)].slice(0,30);
-      q("climateSimpleStatus").textContent=storageSet(archiveKey,rows)?settingsLabel(i18n,"saved"):i18n.t("errors.saveFailed");
+      q("climateSimpleStatus").textContent=localReports.save(session.report)?settingsLabel(i18n,"saved"):i18n.t("errors.saveFailed");
       renderSimpleReport();
     }
     else q("climateSimpleStatus").textContent=q("climateStatus").textContent;
