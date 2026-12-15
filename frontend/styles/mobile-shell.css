@@ -318,7 +318,7 @@ html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-but
 }
 
 /* Match the approved climate page, including native safe areas, without changing chrome geometry. */
-html[data-ui-layout="mobile"]:has(.app-shell[data-workspace="climate"]) {
+html:has(.app-shell[data-workspace="climate"]) {
   --ag-background: var(--ag-climate-page-background);
   --ag-surface: var(--ag-climate-page-surface);
   --ag-border: var(--ag-climate-page-border);

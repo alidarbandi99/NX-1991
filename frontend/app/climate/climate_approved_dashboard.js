@@ -97,6 +97,18 @@ function chart(spec,entries,current){
   const a=climateJournalPoints(entries,spec.a).sort((a,b)=>a.minute-b.minute),b=climateJournalPoints(entries,spec.b).sort((a,b)=>a.minute-b.minute);
   const reading=current?.reading||{},light=current?.light_snapshot;
   const va=spec.id==="light"?light?.inside?.ppfd_umol_m2_s??reading[spec.a]:reading[spec.a],vb=spec.id==="light"?light?.outside?.ppfd_umol_m2_s:reading[spec.b];
+  // Plot the current observation, even if it has not been recorded in the journal.
+  const timestamp=reading.timestamp;
+  const clock=typeof timestamp==="string"&&Number.isFinite(Date.parse(timestamp))?timestamp.slice(11,16).split(":").map(Number):[];
+  const minute=clock.length===2?clock[0]*60+clock[1]:null;
+  if(Number.isFinite(minute)){
+    for(const [points,value] of [[a,va],[b,vb]]){
+      if(!Number.isFinite(value))continue;
+      const old=points.findIndex(point=>point.minute===minute);
+      if(old>=0)points.splice(old,1);
+      points.push({minute,value});points.sort((first,last)=>first.minute-last.minute);
+    }
+  }
   const x=48,y=8,w=330,h=119,c=color(spec.c||"outside"),blue=color("inside"),values=[...a,...b].map(p=>p.value);
   const min=Math.min(spec.min,...values),max=Math.max(spec.max,...values),step=(max-min)/Math.ceil((max-min)/spec.step);
   const xx=m=>x+w*m/1440,yy=v=>y+(max-v)*h/(max-min);
@@ -131,7 +143,7 @@ export function renderApprovedClimate({report,day,i18n,selected,draft,sample,dli
   for(const key of ["leaf_temp_c","rootzone_temp_c","rootzone_vwc_percent","outside_radiation_w_m2","wind_m_s"])display(key,reading[key]);
   const ratio=snapshot?.inside_outside_ppfd_ratio_percent;
   display("light_ratio",Number.isFinite(ratio)?ratio/100:null);
-  display("dli_mol_m2_day",isSample?sample.dli:dli?.dli_mol_m2_day);
+  display("dli_mol_m2_day",isSample?sample.dli:day?.day===reading.timestamp?.slice(0,10)?day?.dli_mol_m2_day??null:null);
   display("zone_id",draft.zone_id);
   display("crop",selected?i18n.t("science.lightCrop_"+selected.crop):null);
   display("period",q("climateExpertPeriod")?.selectedOptions[0]?.textContent);

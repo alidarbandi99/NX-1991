@@ -94,6 +94,7 @@ def _scientific_context(report):
         "outside_rh_percent",
         "outside_radiation_w_m2",
         "outside_illuminance_lux",
+        "outside_ppfd_umol_m2_s",
         "outside_co2_ppm",
         "wind_m_s",
         "rootzone_temp_c",
@@ -218,6 +219,7 @@ def cloud_analyze(payload: CloudRequest) -> dict:
             "agreement": None,
             "cloud_called": False,
             "local_expert": expert,
+            "farmer_advice_fa": local_report["farmer_advice_fa"],
             "automatic_actuator_commands": [],
         }
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -228,6 +230,7 @@ def cloud_analyze(payload: CloudRequest) -> dict:
     return {
         "reviews": reviews,
         "local_expert": expert,
+        "farmer_advice_fa": local_report["farmer_advice_fa"],
         "agreement": agreement,
         "cloud_called": any(r["status"] != "not_configured" for r in reviews),
         "automatic_actuator_commands": [],

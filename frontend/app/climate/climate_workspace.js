@@ -139,13 +139,16 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     archive.replaceChildren(new window.Option(settingsLabel(i18n,"current"),""),...stored.map((row,i)=>new window.Option(row.reading.timestamp+" · "+row.reading.zone_id,String(i))));
     archive.hidden=!stored.length;archive.value=selected;
     const archived=archive.value===""?null:stored[Number(archive.value)];
-    const report=archived || session.report || (exampleMode ? dashboardSample?.report : null);
+    const report=archived || session.report || savedDashboardReport || (exampleMode ? dashboardSample?.report : null);
     host.replaceChildren();
     if(!report){host.append(element("p",settingsLabel(i18n,"empty")));}
     else {
       if(exampleMode&&!archived&&!session.report)host.append(element("p",settingsLabel(i18n,"example")));
       const r=report.reading,p=report.physics;
       host.append(element("h3",climateText(i18n.getLocale(),"report")),element("p",r.timestamp+" · "+r.zone_id));
+      if(i18n.getLocale()==="fa"&&report.farmer_advice_fa?.length){
+        for(const paragraph of report.farmer_advice_fa)host.append(element("p",paragraph));
+      }else{
       for(const [key,unit] of fields.filter(([key])=>!key.startsWith("leaf_vpd_target_"))){
         if(Number.isFinite(r[key]))host.append(element("p",settingsLabel(i18n,key)+" · "+formatNumber(r[key])+" "+unit));
       }
@@ -153,8 +156,11 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
         if(Number.isFinite(p[key]))host.append(element("p",t(key)+" · "+formatNumber(p[key])+" "+unit));
       }
       for(const advice of report.decision_support?.advice||[])host.append(element("p",t(advice.code)));
+      }
+      const daily=report.daily_light ?? (dayReport?.day===r.timestamp.slice(0,10)?dayReport:null);
+      if(Number.isFinite(daily?.dli_mol_m2_day))host.append(element("p",(i18n.getLocale()==="fa"?"نور تجمعی روزانه بر اساس سوابق همان روز: ": "Daily light from the dated journal: ")+formatNumber(daily.dli_mol_m2_day)+" mol/m²/day"));
     }
-    q("climateSimpleCopy").disabled=q("climateSimpleDownload").disabled=!archived&&!session.report;
+    q("climateSimpleCopy").disabled=q("climateSimpleDownload").disabled=!archived&&!session.report&&!savedDashboardReport;
     q("climateSimpleSave").disabled=!!archived||!session.report;
   }
   q("climateReportArchive").addEventListener("change",renderSimpleReport);
@@ -293,7 +299,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     if (!initial) { exampleMode=false; sampleEnabled=false; storageSet(exampleKey,false); }
     window.clearTimeout(autoTimer);
     equipmentControls?.reset();
-    for (const { input } of inputs.values()) input.value = "";
+    for (const { input } of inputs.values()) { input.value = ""; if(!initial)input.placeholder=""; }
     for (const {select} of spectra.values()) select.value="";
     substrate.value="";
     for (const {controls} of rangeInputs.values()) for (const field of Object.values(controls)) field.value="";
@@ -533,6 +539,16 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       if (revision !== journalRevision) return;
       dayReport = data;
       renderHistory(data);
+      if(data.entries.length>1){
+        const observations=data.entries.map(({reading,light_snapshot})=>({timestamp:reading.timestamp,zone_id:reading.zone_id,sensor_id:reading.station_id||"manual-journal",...(Number.isFinite(light_snapshot?.inside?.ppfd_umol_m2_s)?{ppfd_umol_m2_s:light_snapshot.inside.ppfd_umol_m2_s}:{air_temp_c:reading.air_temp_c,rh_percent:reading.rh_percent})}));
+        void api.postJson("/climate/analyze",{data:{observations}},t("invalid")).then(result=>{
+          if(revision!==journalRevision||dayReport!==data)return;
+          const daily=result.streams?.[0]?.daily?.find(row=>row.local_date===day);
+          data.dli_mol_m2_day=daily?.dli_mol_m2_day??null;
+          data.light_time_coverage_fraction=daily?.light_time_coverage_fraction??null;
+          refreshOverview();
+        }).catch(()=>{});
+      }
       if (data.entries?.length && !session.report) {
         const token = ++savedDashboardRevision;
         const latest = data.entries.at(-1);
@@ -552,6 +568,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   function validateReading() {
     const zone = q("climateZone");
     const required = [zone, q("climateTimestamp"), inputs.get("air_temp_c").input, inputs.get("rh_percent").input];
+    for(const [lux,spectrum] of [["illuminance_lux","indoor_light_spectrum"],["outside_illuminance_lux","outdoor_light_spectrum"]]) if(!settings.excluded(lux)&&inputs.get(lux).input.value.trim())required.push(spectra.get(spectrum).select);
     const missing = required.find(field => !field.value.trim());
     if (!missing) return true;
     openOverviewDetail("readings");
@@ -570,6 +587,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     q("climateCalculate").disabled = q("climateSave").disabled = q("climateApplyReading").disabled = true;
     try {
       const submitted = payload();
+      for(const [lux,spectrum] of [["illuminance_lux","indoor_light_spectrum"],["outside_illuminance_lux","outdoor_light_spectrum"]]) if(Number.isFinite(submitted[lux])&&!submitted[spectrum])throw Error(t(spectrum));
       if (!save && session.matches(submitted)) {
         if (!automatic) openOverviewDetail("report");
         return true;
@@ -637,7 +655,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   const getReading = () => session.report?.reading;
   lightPicker = mountLightPlanner({ api, i18n, exportReport, getReading, getSnapshot: () => session.report?.light_snapshot });
   engineeringTools = mountClimateEngineering({ api, i18n, exportReport, getReading });
-  cloud = mountClimateCloud({ api, i18n, getReading, getLocalExpert: () => session.report?.expert, openReadings: () => openOverviewDetail("readings") });
+  cloud = mountClimateCloud({ api, i18n, getReading:()=> (session.report||savedDashboardReport)?.reading, getLocalExpert: () => (session.report||savedDashboardReport)?.expert, getLocalReport:()=> session.report||savedDashboardReport, openReadings: () => openOverviewDetail("readings") });
   const sensorTool = mountClimateSensors({ api, i18n, exportReport });
   session.subscribe(reading => {
     cloud.invalidate();
@@ -681,7 +699,9 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       if (!await calculate(false, true)) { exampleMode=wasExample; sampleEnabled=wasExample; refreshOverview(); return; }
       storageSet(exampleKey,false);
       if (panel.hidden || panel.dataset.navigationKey !== action) return;
+      q("climateHistoryDate").value=session.report.reading.timestamp.slice(0,10);
       readingDraft?.save();
+      void loadHistory();
     } else {
       readingDraft?.save();
       scheduleManualCalculation();
@@ -726,6 +746,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     if (key === "overview") { refreshOverview(); ensureSample(); return; }
     if (["readings","calculate"].includes(key)) { settings?.localize(); settings?.syncModes(); refreshOverview(); }
     if (key === "reports") renderSimpleReport();
+    if (key === "online") cloud.showLocal();
     if (key === "history") void loadHistory();
     if (key === "reference") renderReferences(referenceBank,i18n);
     targetPicker?.refresh();

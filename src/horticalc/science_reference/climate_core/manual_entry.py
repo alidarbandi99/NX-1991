@@ -5,6 +5,7 @@ from .climate_monitor import climate_reading
 from .vpd_chart import build_vpd_chart
 from .manual_advice import moisture_advice
 from .expert import diagnose
+from .farmer_advice import farmer_advice_fa
 from .light_planning import LUX_PER_PPFD, APOGEE, convert_lux
 from typing import Literal
 
@@ -113,12 +114,16 @@ def analyze_manual(r: ManualClimateReading) -> dict:
     physics = climate_reading(r.air_temp_c, r.rh_percent, r.leaf_temp_c)
     target = None if r.leaf_vpd_target_min_kpa is None else (r.leaf_vpd_target_min_kpa, r.leaf_vpd_target_max_kpa)
     chart = build_vpd_chart(r.air_temp_c, r.rh_percent, r.leaf_temp_c, target)
+    light = snapshot_light(r)
+    advice = moisture_advice(r, physics, target)
+    expert = diagnose(r, physics, chart["conditional_target_rh"])
     return {
-        "light_snapshot": snapshot_light(r),
+        "farmer_advice_fa": farmer_advice_fa(r, physics, light, advice, expert),
+        "light_snapshot": light,
         "inside_minus_outside_co2_ppm": r.co2_ppm-r.outside_co2_ppm if r.co2_ppm is not None and r.outside_co2_ppm is not None else None,
-        "decision_support": moisture_advice(r, physics, target),
+        "decision_support": advice,
         "vpd_chart": chart,
-        "expert": diagnose(r, physics, chart["conditional_target_rh"]),
+        "expert": expert,
         "source": "manual_entry", "reading": data, "physics": physics,
         "missing_optional_fields": missing,
         "inside_minus_outside_temp_c": (r.air_temp_c-r.outside_temp_c if r.outside_temp_c is not None else None),

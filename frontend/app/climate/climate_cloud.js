@@ -4,7 +4,7 @@ import { makeWaterReportPdf } from "../water_lab_pdf.js";
 import { storageGet, storageSet } from "../storage.js";
 import { settingsLabel } from "./climate_approved_settings.js";
 import { manualReadingContext } from "./climate_shared_context.js";
-export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openReadings }) {
+export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLocalReport, openReadings }) {
   const root = document.getElementById("climateCloudForm");
   const t = key => i18n.t("science." + key);
   const el = (tag, text) => {
@@ -80,16 +80,27 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
     output.replaceChildren();
     if (!report) return;
     const nf = new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3});
-    renderLocal(report.local_expert, nf);
+    if(i18n.getLocale()==="fa"&&report.farmer_advice_fa?.length){
+      for(const paragraph of report.farmer_advice_fa)output.append(el("p",paragraph));
+    }else renderLocal(report.local_expert, nf);
     if (report.cloud_failed) output.append(el("p",t("cloud_unavailable")));
-    else if (!report.reviews.length && !report.local_expert?.actions.length) output.append(el("p",t("cloudNoActions")));
+    else if (!report.local_only && !report.reviews.length && !report.local_expert?.actions.length) output.append(el("p",t("cloudNoActions")));
     for (const row of report.reviews) {
       output.append(el("h3",row.model));
       output.append(el("p",t("cloud_" + row.status)));
-      for (const action of row.ranked_actions || []) appendAction(action, nf);
+      if(i18n.getLocale()!=="fa"||!report.farmer_advice_fa?.length)for (const action of row.ranked_actions || []) appendAction(action, nf);
     }
     if (report.agreement !== null) output.append(el("p",t(report.agreement ? "cloudAgree" : "cloudDisagree")));
     copy.disabled = print.disabled = download.disabled = save.disabled = false;
+  }
+  function showLocal(){
+    if(report)return;
+    const local=getLocalReport?.();
+    if(!local){status.textContent=t("cloudNeedReading");enter.hidden=false;return;}
+    report={local_expert:local.expert,farmer_advice_fa:local.farmer_advice_fa,reviews:[],agreement:null,local_only:true};
+    readingContext=manualReadingContext(local.reading);
+    status.textContent=i18n.getLocale()==="fa"?"تحلیل محلی موتور اقلیم؛ بررسی آنلاین اختیاری است.":"Local climate analysis; optional online review.";
+    render();
   }
   refresh.addEventListener("click",async()=>{
     invalidate();
@@ -119,7 +130,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
         status.textContent=error.message;
         const expert=getLocalExpert();
         if (expert) {
-          report={local_expert:expert,reviews:[],agreement:null,cloud_failed:true};
+          report={local_expert:expert,farmer_advice_fa:getLocalReport?.()?.farmer_advice_fa,reviews:[],agreement:null,cloud_failed:true};
           readingContext=manualReadingContext(reading);
           render();
         }
@@ -168,5 +179,5 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
     if (report) render();
   });
   invalidate();
-  return {invalidate,getReport:()=>report ? {...report,reading_context:readingContext} : null};
+  return {invalidate,showLocal,getReport:()=>report ? {...report,reading_context:readingContext} : null};
 }

@@ -107,3 +107,31 @@ def test_cloud_context_preserves_all_observations_and_derived_light_without_iden
     assert context["inside_minus_outside_co2_ppm"] == 80
     assert context["dli_mol_m2_day"] is None
     assert "PRIVATE" not in repr(context)
+
+
+def test_farmer_advice_uses_validated_targets_and_condensation():
+    reading = ManualClimateReading(
+        timestamp="2026-12-15T12:00:00+03:30",
+        zone_id="A",
+        air_temp_c=32,
+        rh_percent=85,
+        leaf_temp_c=28,
+        outside_temp_c=20,
+        outside_rh_percent=40,
+        wind_m_s=2,
+        illuminance_lux=27000,
+        indoor_light_spectrum="sunlight",
+        outside_illuminance_lux=54000,
+        outdoor_light_spectrum="sunlight",
+        crop="pepper",
+        period="day",
+    )
+    report = analyze_manual(reading)
+    text = " ".join(report["farmer_advice_fa"])
+    assert report["light_snapshot"]["inside"]["ppfd_umol_m2_s"] == 500
+    assert report["light_snapshot"]["outside"]["ppfd_umol_m2_s"] == 1000
+    assert report["light_snapshot"]["inside_outside_ppfd_ratio_percent"] == 50
+    assert "30" in text and "70" in text
+    assert "نقطه شبنم" in text and "دریچه‌ها" in text and "سرعت باد" in text
+    assert "تخمین طیفی از لوکس" in text
+    assert report["automatic_actuator_commands"] == []
