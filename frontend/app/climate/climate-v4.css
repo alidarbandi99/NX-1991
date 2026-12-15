@@ -1,5 +1,9 @@
 /* Climate workspace: layout, controls, reports and screen skin. Colour authority: agrinest-palette.css. */
 
+/* One feature boundary, without introducing an extra grid or changing the approved layout. */
+#climateModule { display: contents; }
+#climateModule[hidden] { display: none !important; }
+
 /* Module-specific layout formerly dispersed in dashboard styles. */
 #climateV4,
 #climateQuickEdit,

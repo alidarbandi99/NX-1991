@@ -1,6 +1,7 @@
 import { syncViewportChrome, syncNativeBars } from "./platform_layout.js";
 import { qs, qsa } from "./dom.js";
 import { bindTabNavigation } from "./gestures.js";
+import { climateDetailKeys, setClimateModuleView } from "./climate/climate_routes.js";
 
 const VIEW_CONFIG = {
   dashboard: { mode: "dashboard", anchor: "dashboard" },
@@ -27,8 +28,6 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
   const calculatorMode = qs("#calculatorMode");
   const solverMode = qs("#solverMode");
   const nutritionOverview = qs("#nutritionOverview");
-  const climateOverview = qs("#climateV4");
-  const climateDetail = qs("#climateDetailPanel");
   const editorMode = qs("#fertilizerEditorMode");
   const waterSection = qs("#waterSection");
   const profileSection = qs("#profileSection");
@@ -64,7 +63,7 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
   workspaceTabs.set("map", new Set(["field", "layers", "scenes", "soil", "archive", "report"]));
   workspaceTabs.set("settings", new Set(["language", "theme", "scale", "units", "batch", "history", "clearhistory"]));
   workspaceTabs.set("nutrition", new Set(["guide", "water", "ro", "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "targets", "volume", "temperature", "method", "report", "history", "comparison", "inventory", "chemistry", "output", "economics", "prepPlan", "waterBank", "overrides", "advanced", "soilLink", "tissueLink", "waterBreakdown", "nutrientLimits", "prepAcid", "newFertilizer"]));
-  workspaceTabs.set("climate", new Set(["context","zone","crop","period","readings","calculate","reference","targets","planning","light","engineering","ventilation","scenario","thermal","history","sensors","online","report","vpd","equipment","outside","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]));
+  workspaceTabs.set("climate", new Set(climateDetailKeys));
   function normalizeDetail(view, detail) {
     if (view === "nutrition" && detail === "tankSettings") return "method";
     if (view === "nutrition" && detail === "newFormula") return "formula";
@@ -216,9 +215,7 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
     calculatorMode.classList.toggle("is-hidden", mode !== "calculator" && mode !== "stocks");
     solverMode.classList.toggle("is-hidden", mode !== "solver");
     nutritionOverview.classList.toggle("is-hidden", mode !== "nutrition");
-    climateOverview.classList.toggle("is-hidden", mode !== "climate");
-    climateOverview.hidden = mode === "climate" && currentDetail !== "overview";
-    climateDetail.hidden = mode !== "climate" || currentDetail === "overview";
+    setClimateModuleView(document, mode, currentDetail);
     editorMode.classList.toggle("is-hidden", mode !== "editor");
     waterSection.classList.toggle("is-hidden", mode !== "water");
     profileSection.classList.toggle("is-hidden", !["calculator", "solver", "stocks"].includes(mode));

@@ -161,6 +161,11 @@ async function manual(page, dialog) {
   await quick.waitFor({state:"hidden"});
   assert.equal(await page.locator("#climateExpertPeriod").inputValue(),"day");
   await route(dialog,"readings","readings");
+  for (const id of ["climateContextPanel","climateMeasurementPanel","climateExtraPanel","climateEquipmentPanel","climateTargetsPanel","climateApplyReading"]) {
+    assert.equal(await dialog.locator("#"+id).isVisible(),true,id);
+  }
+  assert.equal(await page.locator("#climateModule #climateDetailPanel").count(),1);
+  assert.equal(await page.locator('input[aria-label="air_temp_c"]').count(),1);
   await dialog.locator('input[aria-label="air_temp_c"]').fill("25");
   await dialog.locator('input[aria-label="rh_percent"]').fill("70");
   await dialog.locator('input[aria-label="leaf_temp_c"]').fill("23");
@@ -168,6 +173,10 @@ async function manual(page, dialog) {
   await dialog.locator("#climate-indoor_light_spectrum").selectOption("sunlight");
   await dialog.locator("#climate-outdoor_light_spectrum").selectOption("sunlight");
   await capture(page,dialog,"fa-readings");
+  await dialog.locator("#climateApplyReading").click();
+  await dialog.waitFor({state:"hidden"});
+  await route(dialog,"readings","readings");
+  assert.equal(await dialog.locator('input[aria-label="air_temp_c"]').inputValue(),"25");
   await dialog.locator("#climateCalculate").click();
   await dialog.locator("#climateCopy:not([disabled])").waitFor();
   assert.equal(await dialog.getAttribute("data-navigation-key"),"report");

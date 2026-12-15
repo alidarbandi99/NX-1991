@@ -54,3 +54,25 @@ def test_climate_style_uses_shared_palette_and_font_contract():
     assert ".climate-card" not in shared
     workspace = frontend_path("app/climate/climate_workspace.js").read_text(encoding="utf-8")
     assert "ctx.font = `13px ${styles.fontFamily}`" in workspace
+
+def test_climate_has_one_runtime_boundary_and_navigation_contract():
+    shell = frontend_path("app/shell.js").read_text(encoding="utf-8")
+    overview = frontend_path("app/climate/climate_overview.js").read_text(encoding="utf-8")
+    routes = frontend_path("app/climate/climate_routes.js").read_text(encoding="utf-8")
+    html = frontend_path("index.html").read_text(encoding="utf-8")
+    assert html.count('id="climateModule"') == 1
+    assert html.index('id="climateModule"') < html.index('id="climateV4"') < html.index('id="climateDetailPanel"')
+    assert "new Set(climateDetailKeys)" in shell
+    assert "setClimateModuleView(document, mode, currentDetail)" in shell
+    assert "export const detailRoutes" in routes
+    assert 'from "./climate_routes.js"' in overview
+    assert 'visible.add("climateEquipmentPanel")' in overview
+    assert 'visible.add("climateTargetsPanel")' in overview
+
+
+def test_climate_cloud_is_composed_by_climate_adapter():
+    repo = Path(__file__).resolve().parents[1]
+    adapter = (repo / "api/climate/__init__.py").read_text(encoding="utf-8")
+    shared = (repo / "api/science_modules.py").read_text(encoding="utf-8")
+    assert "router.include_router(cloud_router)" in adapter
+    assert "api.climate.cloud" not in shared

@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 
+from api.climate.cloud import router as cloud_router
 from api.science_payload import SciencePayload
 from horticalc.paths import user_dir
 from horticalc.science_reference.climate_core.climate_monitor import analyze_climate_timeseries, climate_capabilities
@@ -107,3 +108,6 @@ def climate_scenario(payload: ClimateScenario) -> dict:
 @router.post("/climate/thermal-screen")
 def climate_thermal_screen(payload: ThermalScreen) -> dict:
     return thermal_screen(payload)
+
+
+router.include_router(cloud_router)

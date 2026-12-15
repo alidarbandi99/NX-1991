@@ -475,7 +475,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     const required = [zone, q("climateTimestamp"), inputs.get("air_temp_c").input, inputs.get("rh_percent").input];
     const missing = required.find(field => !field.value.trim());
     if (!missing) return true;
-    openOverviewDetail(missing.id ? "context" : "readings");
+    openOverviewDetail("readings");
     missing.setAttribute("aria-invalid","true");
     q("climateStatus").textContent = climateDetailText(i18n.getLocale(),"missing");
     window.requestAnimationFrame(() => { missing.focus(); missing.scrollIntoView({block:"center"}); });
@@ -483,21 +483,21 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   }
   async function calculate(save, automatic = false) {
     window.clearTimeout(autoTimer);
-    if (busy) return;
-    if (!automatic && !validateReading()) return;
+    if (busy) return false;
+    if (!automatic && !validateReading()) return false;
     const revision = session.revision;
     const origin = q("climateDetailPanel").dataset.navigationKey;
     busy = true;
-    q("climateCalculate").disabled = q("climateSave").disabled = true;
+    q("climateCalculate").disabled = q("climateSave").disabled = q("climateApplyReading").disabled = true;
     try {
       const submitted = payload();
       if (!save && session.matches(submitted)) {
         if (!automatic) openOverviewDetail("report");
-        return;
+        return true;
       }
       const endpoint = save ? "/climate/journal" : "/climate/manual-reading";
       const data = await api.postJson(endpoint, submitted, t("invalid"));
-      if (!session.accept(revision, submitted, data)) return;
+      if (!session.accept(revision, submitted, data)) return false;
       renderReading(data);
       refreshOverview();
       onReading?.(data);
@@ -509,12 +509,14 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
         readingDraft?.save();
         void loadHistory();
       }
+      return true;
     } catch (error) {
       if (revision === session.revision) q("climateStatus").textContent = error.status === 409
         ? t("readingConflict") : `${t("invalid")} · ${error.message}`;
+      return false;
     } finally {
       busy = false;
-      q("climateCalculate").disabled = q("climateSave").disabled = false;
+      q("climateCalculate").disabled = q("climateSave").disabled = q("climateApplyReading").disabled = false;
     }
   }
 
@@ -586,7 +588,20 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   bindPdf("climateHistoryPdf","climateHistoryResult","climateHistoryStatus",()=>journalRevision);
   setMode(false);
   q("openClimate").addEventListener("click", () => openOverviewDetail("readings"));
-  q("climateApplyReading").addEventListener("click", () => { readingDraft?.save(); scheduleManualCalculation(); onBack(); });
+  q("climateApplyReading").addEventListener("click", async () => {
+    const panel = q("climateDetailPanel");
+    const action = panel.dataset.navigationKey;
+    if (["readings", "calculate"].includes(action)) {
+      if (!validateReading()) return;
+      if (!await calculate(false, true)) return;
+      if (panel.hidden || panel.dataset.navigationKey !== action) return;
+      readingDraft?.save();
+    } else {
+      readingDraft?.save();
+      scheduleManualCalculation();
+    }
+    onBack();
+  });
   for (const id of ["climateZone", "climateStation"]) q(id).addEventListener("input", () => {
     q(id).removeAttribute("aria-invalid");
     clearReport();

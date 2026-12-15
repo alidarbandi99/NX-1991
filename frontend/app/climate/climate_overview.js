@@ -1,4 +1,6 @@
 import { climateText } from "./climate_v4_messages.js";
+import { detailRoutes, measurementActions } from "./climate_routes.js";
+export { detailRoutes } from "./climate_routes.js";
 const q = id => document.getElementById(id);
 const ns = "http://www.w3.org/2000/svg";
 const series = [["air_temp_c","reading","var(--ag-amber)","°C","meanTemp"],["rh_percent","reading","var(--ag-blue)","%","meanRh"],["air_vpd_kpa","physics","var(--ag-green)","kPa","meanVpd"]];
@@ -107,17 +109,6 @@ export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
   renderOverviewNotes(current, physics.leaf_dewpoint_margin_c, valid);
   renderTrend(entries);
 }
-export const detailRoutes = {
-  context: "climateContextPanel", zone: "climateContextPanel", crop: "climateChoiceBank", period: "climateChoiceBank",
-  readings: "climateMeasurementPanel", calculate: "climateMeasurementPanel",
-  reference: "climateV4References", targets: "climateTargetsPanel",
-  planning: "climateLightPlanner", light: "climateLightPlanner",
-  engineering: "climateEngineeringPlanner", ventilation: "climateVentPlanner",
-  scenario: "climateDynamicPlanner", thermal: "climateThermalPlanner",
-  history: "climateHistory", sensors: "climateSensorsPlanner", online: "climateCloudPlanner",
-  report: "climateResult", vpd: "climateVpdGuide", equipment: "climateEquipmentPanel", outside: "climateExtraPanel",
-};
-const measurementActions = new Set(["air_temp_c", "rh_percent", "co2_ppm", "ppfd_umol_m2_s", "leaf_temp_c"]);
 const readingExtras = new Set(["ppfd_umol_m2_s", "illuminance_lux", "co2_ppm", "indoor_light_spectrum"]);
 let revealFrame;
 export function revealClimateControl(action) {
@@ -154,7 +145,11 @@ export function selectClimateDetail(action, i18n, onChoice) {
   const report = action === "report";
   const context = ["context","zone","history"].includes(action);
   const visible = new Set([detailRoutes[action], "climateStatus"]);
-  if (context) visible.add("climateContextPanel");
+  if (context || reading) visible.add("climateContextPanel");
+  if (reading) {
+    visible.add("climateEquipmentPanel");
+    visible.add("climateTargetsPanel");
+  }
   if (reading || single) {
     visible.add("climateMeasurementPanel");
     visible.add("climateExtraPanel");
@@ -162,7 +157,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
   if (report) visible.add("climateOverviewMetrics");
   if (reading || report) visible.add("climateReportActions");
   if (["online","readings","calculate"].includes(action)) visible.add("climateModeNotice");
-  if (single || ["context","zone","targets","equipment","outside"].includes(action)) visible.add("climateApplyReading");
+  if (reading || single || ["context","zone","targets","equipment","outside"].includes(action)) visible.add("climateApplyReading");
   for (const child of panel.children) {
     if (child.tagName !== "HEADER") child.hidden = !visible.has(child.id);
   }
