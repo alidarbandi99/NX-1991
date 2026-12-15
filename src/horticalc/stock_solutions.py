@@ -1224,6 +1224,32 @@ def _stock_delivery_mass_balance(plan, final_calculation, recipe, source_water, 
     }
 
 
+def dilute_stock_water(source_water: StockWater, water_fraction: float, molar_masses: dict[str, float]) -> dict:
+    """Apply the delivery carrier fraction to both raw water analyses without inventing evidence."""
+    if not 0 < water_fraction <= 1:
+        raise ValueError("Invalid carrier water fraction")
+
+    def dilute(analysis: dict[str, WaterValue]) -> dict[str, WaterValue]:
+        normalized = validate_water_values(analysis)
+        normalize_water_profile(molar_masses, normalized)
+        return {
+            key: (
+                value * water_fraction
+                if isinstance(value, float)
+                else parse_water_value(f"<{float(value[1:]) * water_fraction!r}", key)
+                if isinstance(value, str) and value.startswith("<")
+                else value
+            )
+            for key, value in normalized.items()
+        }
+
+    return {
+        "mg_per_l": dilute(source_water.mg_per_l),
+        "ro_mg_per_l": dilute(source_water.ro_mg_per_l) if source_water.ro_mg_per_l is not None else None,
+        "osmosis_percent": source_water.osmosis_percent,
+    }
+
+
 def plan_stock_solutions(
     recipe: dict,
     source_water: StockWater,
@@ -1453,25 +1479,10 @@ def plan_stock_solutions(
     water_fraction = 1 - stock_fraction - direct_liquid_liters / liters
     if water_fraction <= 0:
         raise ValueError("Stocks and direct liquid additions leave no room for batch water")
-    # Validate aliases before dilution, retain original evidence in the final calculation.
-    normalize_water_profile(molar_masses, source_water.mg_per_l)
-
-    def dilute(analysis: dict[str, WaterValue]) -> dict[str, WaterValue]:
-        normalized = validate_water_values(analysis)
-        normalize_water_profile(molar_masses, normalized)
-        return {
-            key: (
-                value * water_fraction
-                if isinstance(value, float)
-                else parse_water_value(f"<{float(value[1:]) * water_fraction!r}", key)
-                if isinstance(value, str) and value.startswith("<")
-                else value
-            )
-            for key, value in normalized.items()
-        }
-
-    mixed_water = dilute(source_water.mg_per_l)
-    mixed_ro = dilute(source_water.ro_mg_per_l) if source_water.ro_mg_per_l is not None else None
+    # Share the exact evidence and volume basis with the nutrition optimization.
+    diluted = dilute_stock_water(source_water, water_fraction, molar_masses)
+    mixed_water = diluted["mg_per_l"]
+    mixed_ro = diluted["ro_mg_per_l"]
     complete = all(item["assignment"] is not None for item in ingredients)
     if complete:
         for tank in active_tanks:
