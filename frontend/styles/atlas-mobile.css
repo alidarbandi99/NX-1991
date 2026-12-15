@@ -488,7 +488,7 @@
 }
 
 #mobileAtlas .atlas-picking{
-  height:clamp(365px,54dvh,540px);
+  height:clamp(310px,48dvh,350px);
   min-height:0;
   max-width:100%;
   overflow:hidden;

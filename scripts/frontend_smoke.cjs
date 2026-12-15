@@ -1,3 +1,4 @@
+const { assertThemePalette } = require("./theme_palette.cjs");
 const assert = require("node:assert/strict");
 const { assertAtlasGesturesAndRefresh, assertAtlasSoilLink, assertAtlasMapWithoutField } = require("./atlas_gesture_smoke.cjs");
 const { assertApprovedHomeActions } = require("./home_actions_smoke.cjs");
@@ -393,31 +394,6 @@ async function assertHistoryPreviewLayout(page, historyEntry) {
   }));
   if (previewLayout.overflow !== "hidden" || previewLayout.scrollHeight > previewLayout.clientHeight + 1) {
     throw new Error(`Solver history hover preview is scrollable: ${JSON.stringify(previewLayout)}`);
-  }
-}
-
-async function assertThemePalette(page, theme, expected) {
-  // Legacy definitions remain intact, while the screen bridge uses the shared palette.
-  const legacy = await page.evaluate(name => {
-    const sheet = document.querySelector('link[href*="styles/themes.css"]').sheet;
-    const rule = [...sheet.cssRules].find(r=>r.selectorText === '.app-body[data-theme="'+name+'"]');
-    return Object.fromEntries(["panel","text","solver"].map(key=>[key,rule.style.getPropertyValue("--app-"+key).trim()]));
-  }, theme);
-  if (Object.entries(expected).some(([key,value])=>legacy[key] !== value)) throw new Error(theme+" theme definition changed");
-  const palette = await page.locator("body").evaluate((element) => {
-    const styles = element.ownerDocument.defaultView.getComputedStyle(element);
-    return {
-      panel: styles.getPropertyValue("--app-panel").trim(),
-      text: styles.getPropertyValue("--app-text").trim(),
-      solver: styles.getPropertyValue("--app-solver").trim(),
-    };
-  });
-  const canonical = await page.locator("body").evaluate(element=>{
-    const style = element.ownerDocument.defaultView.getComputedStyle(element);
-    return {panel:style.getPropertyValue("--ag-surface").trim(),text:style.getPropertyValue("--ag-text").trim(),solver:style.getPropertyValue("--ag-violet").trim()};
-  });
-  if (Object.entries(canonical).some(([token, value]) => !value || palette[token] !== value)) {
-    throw new Error(`${theme} palette was not applied: ${JSON.stringify(palette)}`);
   }
 }
 

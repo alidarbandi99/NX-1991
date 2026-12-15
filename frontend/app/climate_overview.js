@@ -74,6 +74,12 @@ function renderOverviewNotes(current, dewpointMargin, hasTarget) {
   }));
 }
 
+function sourceLabel(current, report, editing) {
+  if (!current) return t("noReading");
+  if (!report && editing) return t("manual");
+  return t(!report || report.stored ? "saved" : "manual") + " · " + (current.reading?.timestamp || "—");
+}
+
 export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
   const root = q("climateV4");
   if (!root) return;
@@ -92,7 +98,7 @@ export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
   const valid = Array.isArray(band) && band.length===2 && band.every(Number.isFinite) && band[1]>band[0];
   const tempRange=selected?.profile?.[selected.period+"_air_temp_c"];
   display("target",valid ? band.map(format).join("–")+" kPa" : tempRange ? format(tempRange.min)+"–"+format(tempRange.max)+" °C" : null);
-  q("clSource").textContent = !report && editing ? t("manual") : current ? t(!report || report.stored ? "saved" : "manual") + " · " + (reading.timestamp || "—") : t("noReading");
+  q("clSource").textContent = sourceLabel(current,report,editing);
   q("clTargetNote").textContent = t(valid?"documentedTarget":"noTarget");
   renderGauge(physics.air_vpd_kpa);
   renderOverviewNotes(current, physics.leaf_dewpoint_margin_c, valid);

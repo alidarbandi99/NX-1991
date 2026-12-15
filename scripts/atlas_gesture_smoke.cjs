@@ -124,10 +124,11 @@ async function assertAtlasMapWithoutField(page) {
   await page.locator("#atlasZoomIn").click();
   await page.locator(".atlas-location-tiles").waitFor();
   const preview = page.locator(".atlas-location-picker");
-  assert.equal(await preview.locator("[data-preview-layer]").count(),4);
+  assert.equal(await page.locator("#mobileAtlas button[data-atlas-layer]").count(),4);
+  assert.equal(await preview.locator("button[data-preview-layer]").count(),0);
   assert.equal(await preview.getAttribute("data-preview-layer"),"tcc");
   for (const [key,source] of [["fcc","esa-worldcover-s2rgbnir-10m-2021-v2_fcc"],["map","esa-worldcover-map-10m-2021-v2_map"],["road","tile.openstreetmap.org"],["tcc","esa-worldcover-s2rgbnir-10m-2021-v2_tcc"]]) {
-    await preview.locator(`[data-preview-layer="${key}"]`).click();
+    await page.locator(`#mobileAtlas button[data-atlas-layer="${key}"]`).click();
     assert.equal(await preview.getAttribute("data-preview-layer"),key);
     await page.waitForFunction(value=>[...document.querySelectorAll(".atlas-location-tiles img")].some(img=>img.src.includes(value)),source);
   }

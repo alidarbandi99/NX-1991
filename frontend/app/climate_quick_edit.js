@@ -43,7 +43,7 @@ export function mountClimateQuickEdit(i18n) {
       empty.hidden = !!list.childElementCount;
     }
     search.oninput = render;
-    const observer = new MutationObserver(render);
+    const observer = new window.MutationObserver(render);
     observer.observe(source,{subtree:true,childList:true,attributes:true,characterData:true});
     dialog.addEventListener("close",()=>observer.disconnect(),{once:true});
     render();

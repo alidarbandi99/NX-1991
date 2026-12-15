@@ -47,7 +47,7 @@ async function route(dialog, group, detail) {
     assert.equal(await page.locator("#climateV4").isVisible(),true);
     assert.equal(await dialog.isVisible(),false);
     assert.equal(await page.locator("dialog[open]").count(),1);
-    assert.ok(await quick.evaluate(el => el.matches(":modal") && el.offsetHeight <= innerHeight*.65+1));
+    assert.ok(await quick.evaluate(el => el.matches(":modal") && el.offsetHeight <= globalThis.innerHeight*.65+1));
     checked.push(group + ":" + detail);
     return quick;
   }
