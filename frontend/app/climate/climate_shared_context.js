@@ -1,7 +1,5 @@
 // Transfer only actual, validated manual observations; never invent future forcing or light intervals.
-export function manualEngineeringValues(reading) {
-  if (!reading) return {};
-  const mapping = {
+const observationFields = Object.freeze({
     indoor_temp_c: "air_temp_c",
     indoor_rh_percent: "rh_percent",
     outdoor_temp_c: "outside_temp_c",
@@ -9,9 +7,18 @@ export function manualEngineeringValues(reading) {
     leaf_temp_c: "leaf_temp_c",
     wind_m_s: "wind_m_s",
     outdoor_co2_ppm: "outside_co2_ppm",
-  };
-  return Object.fromEntries(Object.entries(mapping).flatMap(([target, source]) =>
+});
+
+export const sharedEngineeringFields = new Set([...Object.keys(observationFields), "leaf_air_offset_c"]);
+
+export function manualEngineeringValues(reading) {
+  if (!reading) return {};
+  const values = Object.fromEntries(Object.entries(observationFields).flatMap(([target, source]) =>
     Number.isFinite(reading[source]) ? [[target, reading[source]]] : []));
+  if (Number.isFinite(reading.leaf_temp_c) && Number.isFinite(reading.air_temp_c)) {
+    values.leaf_air_offset_c = reading.leaf_temp_c - reading.air_temp_c;
+  }
+  return values;
 }
 
 export function manualReadingContext(reading) {
@@ -33,4 +40,3 @@ export function collectClimateReports(reports) {
   return {schema_version:1,scope:"independent_session_reports",reports:available,automatic_actuator_commands:[]};
 }
 
-export const sharedEngineeringFields = new Set(["indoor_temp_c","indoor_rh_percent","outdoor_temp_c","outdoor_rh_percent","leaf_temp_c","wind_m_s","outdoor_co2_ppm"]);

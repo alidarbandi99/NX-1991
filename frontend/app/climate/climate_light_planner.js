@@ -19,7 +19,7 @@ function minute(value) {
   return h * 60 + m;
 }
 
-export function mountLightPlanner({ api, i18n, exportReport, getReading }) {
+export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnapshot }) {
   const root = document.getElementById("climateLightForm");
   const status = document.getElementById("climateLightStatus");
   const output = document.getElementById("climateLightResult");
@@ -197,11 +197,20 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading }) {
   actions.append(button("lightCalculate",calculate),copy,print,download);
   const sourceNotice=node("p");
   sourceNotice.setAttribute("role","status");
+  function updateSourceNotice() {
+    sourceNotice.textContent=importedContext?climateImportLabel(i18n,importedContext):t("cloudNeedReading");
+    const snapshot=getSnapshot();
+    const format=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:2});
+    for (const [key,point] of [["climateInsidePpfd",snapshot?.inside],["climateOutsidePpfd",snapshot?.outside]]) {
+      if(Number.isFinite(point?.ppfd_umol_m2_s)) sourceNotice.append(node("p",t(key)+" · "+format.format(point.ppfd_umol_m2_s)+" µmol/m²/s"));
+    }
+    if ([snapshot?.inside,snapshot?.outside].some(point=>point?.method==="spectral_estimate")) sourceNotice.append(node("p",t("lightSpectralEstimate")));
+  }
   function syncReading(reading) {
     const selected=reading?.crop && Object.keys(referenceBank?.crop_dli || {}).includes(reading.crop)?reading.crop:"";
     if(crop.value!==selected){crop.value=selected;crop.dispatchEvent(new Event("change",{bubbles:true}));}
     importedContext=manualReadingContext(reading);
-    sourceNotice.textContent=importedContext?climateImportLabel(i18n,importedContext):t("cloudNeedReading");
+    updateSourceNotice();
     invalidate();
   }
   crop.disabled=true;
@@ -214,7 +223,7 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading }) {
     refreshBankSelect(crop, Object.keys(referenceBank?.crop_dli || {}), "lightCrop_");
     for (const row of rows) {refreshSpectrum(row.spectrum);row.heading.textContent=climateDetailText(i18n.getLocale(),"interval");}
     picker.refresh();
-    if (importedContext) sourceNotice.textContent=climateImportLabel(i18n,importedContext);
+    updateSourceNotice();
     if (result) render();
   });
   addRow();

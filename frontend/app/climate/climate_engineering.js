@@ -357,7 +357,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
     for (const g of groups) for (const item of g.controls) item.title.textContent=label(item.en,item.fa);
     for (const [item,key] of texts) item.textContent=t(key);
     for (const [item,key] of captions) item.textContent=detailText(key);
-    if (importedContext) sourceNotice.textContent=climateImportLabel(i18n,importedContext);
+    sourceNotice.textContent=importedContext?climateImportLabel(i18n,importedContext):t("cloudNeedReading");
     if (report) render();
   });
   invalidate();

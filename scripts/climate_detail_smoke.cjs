@@ -194,6 +194,7 @@ async function planners(page,dialog) {
   const light=dialog.locator("#climateLightForm");
   assert.equal(await light.locator("#climateLightCrop").isDisabled(),true);
   assert.equal(await light.locator("#climateLightCrop").inputValue(),"pepper");
+  assert.match(await light.locator("[role=status]").first().innerText(),/۵۰۰|500/);
   await light.locator("#climateDliPreset").selectOption("min");
   const row=light.locator(".cl-interval").first();
   await row.locator('[data-cl-light-field="start"]').fill("00:00");
@@ -227,6 +228,8 @@ async function planners(page,dialog) {
   await calculateTool(page,vent);
   await route(dialog,"planning","scenario");
   const scenario=dialog.locator("#climateDynamicForm");
+  assert.equal(await scenario.locator('[data-climate-field="leaf_air_offset_c"]').inputValue(),"-2");
+  assert.equal(await scenario.locator('[data-climate-field="leaf_air_offset_c"]').evaluate(el=>el.readOnly),true);
   await fields(scenario,{volume_m3:500,thermal_capacity_kwh_k:10,envelope_ua_kw_k:5,pressure_kpa:101.3,calibration_reference:"Measured QA thermal mass",duration_minutes:60,outside_temp_c:20,outside_rh_percent:40,airflow_m3_h:0,net_sensible_gain_kw:0,net_water_vapor_kg_h:0});
   await scenario.locator('[data-cl-control="add"]').click();
   await scenario.locator(".cl-interval").last().locator('[data-cl-control="remove"]').click();
@@ -284,6 +287,11 @@ async function analysis(page,dialog) {
     assert.equal(bundle.reports.engineering.inputs.indoor_temp_c,25);
     assert.equal(bundle.reports.vent.inputs.wind_m_s,2);
     assert.equal(bundle.reports.dynamic.inputs.indoor_rh_percent,70);
+    assert.equal(bundle.reports.dynamic.inputs.leaf_air_offset_c,-2);
+    assert.equal(bundle.reports.engineering.inputs.outdoor_rh_percent,80);
+    assert.equal(bundle.reports.engineering.inputs.outdoor_co2_ppm,420);
+    assert.equal(bundle.reports.vent.inputs.outdoor_temp_c,10);
+    assert.equal(bundle.reports.thermal.inputs.indoor_temp_c,25);
     assert.equal(bundle.reports.thermal.inputs.outdoor_temp_c,10);
     assert.equal(bundle.reports.manual.light_snapshot.inside.ppfd_umol_m2_s,500);
     assert.equal(bundle.reports.engineering.imported_reading_context.zone_id,"QA-Climate");

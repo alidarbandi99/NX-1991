@@ -2,7 +2,20 @@
 
 /* Module-specific layout formerly dispersed in dashboard styles. */
 #climateV4,
-#climateDetailPanel { --ag-module-accent: var(--ag-climate); }
+#climateQuickEdit,
+#climateDetailPanel {
+  --ag-module-accent: var(--ag-climate);
+
+  font-family: var(--ag-font-latin);
+}
+
+html[lang="fa"] :is(#climateV4, #climateDetailPanel, #climateQuickEdit) {
+  font-family: var(--ag-font-fa);
+}
+
+:is(#climateV4, #climateDetailPanel, #climateQuickEdit) :is(button, input, select, textarea) {
+  font-family: inherit;
+}
 
 .climate-zone-panel {
   grid-area: zone;
@@ -70,13 +83,13 @@
   min-inline-size: 0;
   margin: 0.8rem 0;
   padding: 0.8rem;
-  background: var(--app-panel);
-  border: 1px solid var(--app-border);
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
   border-radius: 0.9rem;
 }
 
 .climate-card :is(legend, summary) {
-  color: var(--app-heading-text);
+  color: var(--ag-text);
   font-weight: 650;
 }
 
@@ -98,13 +111,13 @@
 }
 
 .climate-actions #climateSave {
-  background: var(--app-green);
-  color: var(--app-primary-button-text, white);
+  background: var(--ag-green);
+  color: var(--ag-background);
 }
 
 .climate-actions #climateSave:disabled {
-  background: var(--app-disabled-bg);
-  color: var(--app-disabled-text);
+  background: var(--ag-disabled);
+  color: var(--ag-muted);
 }
 
 .climate-reading-summary {
@@ -113,7 +126,7 @@
   flex-wrap: wrap;
   gap: 1.15rem;
   padding: 1rem;
-  background: var(--app-panel-soft);
+  background: var(--ag-surface-soft);
   border-radius: 1rem;
 }
 
@@ -154,7 +167,7 @@
 
 .climate-warning {
   font-weight: 700;
-  color: var(--app-amber);
+  color: var(--ag-amber);
 }
 
 .climate-table-scroll {
@@ -1131,5 +1144,26 @@ html[lang="fa"] #climateQuickEdit {direction:rtl}
     color: var(--ag-green);
     background: var(--ag-active);
     border-color: var(--ag-green);
+  }
+}
+
+
+/* The module owns mobile card presentation; shared shell rules remain shared. */
+@media screen {
+  html[data-ui-layout="mobile"] #climateDetailPanel .climate-card {
+    min-inline-size: 0;
+    padding: clamp(0.55rem, 2.5vw, 0.9rem);
+    border: 1px solid var(--ag-border);
+    border-radius: var(--ag-card-radius);
+  }
+
+  html[data-ui-layout="mobile"] #climateDetailPanel .climate-card label {
+    min-inline-size: 0;
+    line-height: 1.35;
+  }
+
+  html[data-ui-layout="mobile"] #climateDetailPanel .climate-card :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    inline-size: 100%;
+    min-inline-size: 0;
   }
 }

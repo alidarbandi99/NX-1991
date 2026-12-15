@@ -61,7 +61,7 @@ function drawTimeline(canvas, entries, formatNumber) {
   const y = value => bottom - ((value - low) / (high - low)) * (bottom - top);
   const x = time => left + time * (right - left) / 1440;
   ctx.clearRect(0, 0, W, H);
-  ctx.font = "13px system-ui";
+  ctx.font = `13px ${styles.fontFamily}`;
   ctx.fillStyle = styles.color;
   ctx.strokeStyle = styles.getPropertyValue("--ag-border").trim() || styles.color;
   ctx.lineWidth = 1;
@@ -539,6 +539,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     targetPicker?.refresh();
     if (!q("climateDetailPanel").hidden && q("climateDetailPanel").dataset.navigationKey === "crop") selectClimateDetail("crop",i18n,onBack);
     refreshOverview();
+    scheduleManualCalculation();
   }).catch(error => { q("climateStatus").textContent = error.message; });
   q("climateExpertCrop").addEventListener("change", clearReport);
   q("climateExpertPeriod").addEventListener("change", clearReport);
@@ -549,7 +550,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     } catch (error) { q("climateStatus").textContent = error.message; }
   });
   const getReading = () => session.report?.reading;
-  lightPicker = mountLightPlanner({ api, i18n, exportReport, getReading });
+  lightPicker = mountLightPlanner({ api, i18n, exportReport, getReading, getSnapshot: () => session.report?.light_snapshot });
   engineeringTools = mountClimateEngineering({ api, i18n, exportReport, getReading });
   cloud = mountClimateCloud({ api, i18n, getReading, getLocalExpert: () => session.report?.expert, openReadings: () => openOverviewDetail("readings") });
   const sensorTool = mountClimateSensors({ api, i18n, exportReport });
@@ -585,7 +586,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   bindPdf("climateHistoryPdf","climateHistoryResult","climateHistoryStatus",()=>journalRevision);
   setMode(false);
   q("openClimate").addEventListener("click", () => openOverviewDetail("readings"));
-  q("climateApplyReading").addEventListener("click", () => { readingDraft?.save(); onBack(); });
+  q("climateApplyReading").addEventListener("click", () => { readingDraft?.save(); scheduleManualCalculation(); onBack(); });
   for (const id of ["climateZone", "climateStation"]) q(id).addEventListener("input", () => {
     q(id).removeAttribute("aria-invalid");
     clearReport();
@@ -668,6 +669,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     q(id).addEventListener("change", scheduleManualCalculation);
   }
   refreshOverview();
+  scheduleManualCalculation();
   i18n.onLocaleChange(() => {
     if (!q("climateDetailPanel").hidden) selectClimateDetail(q("climateDetailPanel").dataset.navigationKey,i18n,onBack);
     equipmentControls.localize();
