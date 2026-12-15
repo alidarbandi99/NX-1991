@@ -1,7 +1,7 @@
 import { labelsFor } from "../i18n/runtime.js";
 // View adapters only: all inputs edit the single existing StockSettings object.
 import { numericDraft } from "./formatting.js";
-import { chemistryFields } from "./stock_explicit_chemistry_view.js";
+import { chemistryFields } from "./stock_chemistry_model.js";
 import { renderStockRoleAndInventory } from "./stock_inventory_view.js";
 
 export function renderManualAssignments({ manualPreparation, settings, i18n, textElement }) {

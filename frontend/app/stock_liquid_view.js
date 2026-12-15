@@ -1,7 +1,7 @@
 import { labelsFor } from "../i18n/runtime.js";
 import { installCompactAcidFields } from "./acid_compact_editor.js";
 import { numericDraft } from "./formatting.js";
-import { chemistryFields } from "./stock_explicit_chemistry_view.js";
+import { chemistryFields } from "./stock_chemistry_model.js";
 
 
 export function renderLiquidControls({ variableTemperature, liquidTemperatureFields, farmerInline = false, inletOnly = false, i18n, t, textElement, settings, changed, renderSettings, chemistryToggle, chemistryEnabled, chemistryToggleLabel, temperatureControls, temperatureEvidenceControls, allocationControl }) {

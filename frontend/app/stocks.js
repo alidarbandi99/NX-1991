@@ -9,9 +9,11 @@ import { createLatestRequestGate } from "../request_gate.js";
 import { renderManualECObservations } from "./stock_inventory_view.js";
 import { createIndustrialStockWorkspace } from "./industrial_stock_workspace.js";
 import { instructionKeys, readingSources, findingText, stockAmount, stockVolumeValue, volume, batchDose, stockPreparationRows, separateItems, stockSolubilityDetails, preparationSummaryLines, buildStockClipboardText } from "./stock_report_model.js";
-import { stockChemistryLines, renderExplicitChemistryPoints, explicitChemistryPointsValid, stockNumericDraftValid, temperatureFields } from "./stock_explicit_chemistry_view.js";
+import { renderExplicitChemistryPoints } from "./stock_explicit_chemistry_view.js";
+import { explicitChemistryPointsValid, stockNumericDraftValid, temperatureFields } from "./stock_chemistry_model.js";
+import { stockChemistryLines } from "./stock_chemistry_report.js";
 
-export { stockChemistryLines } from "./stock_explicit_chemistry_view.js";
+export { stockChemistryLines } from "./stock_chemistry_report.js";
 export { stockSolubilityDetails, preparationSummaryLines, buildStockClipboardText } from "./stock_report_model.js";
 
 const tankIds = "ABCDEFGHIJKL".split("");

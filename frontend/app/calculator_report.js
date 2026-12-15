@@ -1,3 +1,4 @@
+import { formatOxideValue } from "./nutrition_value_format.js";
 import { nutritionIonBalanceValues } from "./nutrition_result_values.js";
 import { ION_FORMATTER, NUTRIENT_FORMATTER, NITROGEN_COLUMNS, SUMMARY_COLUMN_ORDER } from "./constants.js";
 import { buildAlignedRows, buildDoseTable, formatNumber, sidebarRatioRows } from "./formatting.js";
@@ -74,7 +75,7 @@ export function buildCalculatorClipboardText({ fertilizers, lastCalculation, t, 
       null,
       summaryColumnOrder.map((column) => [
         t(column.oxideHeaderLabelKey || column.oxideHeaderLabel),
-        water.formatOxideValue(column.oxide, oxideValues[column.oxide]),
+        formatOxideValue(column.oxide, oxideValues[column.oxide]),
       ]),
       [1]
     )

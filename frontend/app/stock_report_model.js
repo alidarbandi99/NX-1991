@@ -1,8 +1,8 @@
 import { acidAccountingQuantities, irrigationAcidLines } from "./stock_acid_report.js";
 import { buildAlignedRows, buildDoseTable } from "./formatting.js";
-import { manualECReportLines } from "./stock_inventory_view.js";
+import { manualECReportLines } from "./stock_ec_report.js";
 import { stockMassBalanceLines } from "./stock_mass_balance_view.js";
-import { stockChemistryLines } from "./stock_explicit_chemistry_view.js";
+import { stockChemistryLines } from "./stock_chemistry_report.js";
 
 export const instructionKeys = ["stock.waterAssumption", "stock.prepare", "stock.store", "stock.dilute", "stock.smallBatch"];
 export const readingSources = [
