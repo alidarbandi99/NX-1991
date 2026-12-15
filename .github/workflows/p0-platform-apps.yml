@@ -195,6 +195,12 @@ jobs:
           }
           GRADLE
           bash scripts/p0_mobile/build-android.sh p0-platform/web p0-platform/android p0-platform/packages
+      - name: Archive Android candidate immediately after package build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: horticalc-android-unverified-candidate
+          path: p0-platform/packages/HortiCalc-android-debug.apk
+          if-no-files-found: error
       - name: Install test variant and exercise actual Android WebView
         shell: bash
         run: |
