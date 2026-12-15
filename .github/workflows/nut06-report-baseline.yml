@@ -3,11 +3,13 @@ on:
   workflow_dispatch:
   issues:
     types: [opened]
+  issue_comment:
+    types: [created]
 permissions:
   contents: read
 jobs:
   baseline:
-    if: github.event_name == 'workflow_dispatch' || (github.event.issue.title == 'NUT-06 diagnostic baseline Yara stock acid' && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'issues' && github.event.issue.title == 'NUT-06 diagnostic baseline Yara stock acid' && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)) || (github.event_name == 'issue_comment' && github.event.issue.title == 'NUT-06 diagnostic baseline Yara stock acid' && github.event.comment.body == 'NUT-06 report comparison run' && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -29,6 +31,7 @@ jobs:
           cp .github/diagnostics/nut06_baseline.py tests/test_nut06_baseline_temp.py
           python -m pytest -q -s tests/test_nut06_baseline_temp.py
           node .github/diagnostics/nut06_baseline.mjs
+          node --test tests/frontend/farmer_preparation_report.test.mjs tests/frontend/farmer_report_status.test.mjs tests/frontend/farmer_nutrient_comparison.test.mjs tests/frontend/farmer_dose_report.test.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

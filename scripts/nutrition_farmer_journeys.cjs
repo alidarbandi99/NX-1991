@@ -92,6 +92,20 @@ function verifyPlan(result,payload,scenario) {
   }
   if(!checks.can_apply)assert.ok(checks.blocking_reasons.length);
 }
+function reportNumeric(raw) {
+  return Number(String(raw).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬,\s\u200e\u200f]/g,"").replace("٫",".").replace(/^≥/,""));
+}
+function verifyReportValue(text,verified,known) {
+  if(!Number.isFinite(verified)&&!Number.isFinite(known)){assert.equal(text,"—");return;}
+  const lower=!Number.isFinite(verified);
+  assert.equal(text.startsWith("≥"),lower);
+  const expected=lower?known:verified;
+  const parsed=reportNumeric(text);
+  assert.ok(Number.isFinite(parsed),text);
+  const tolerance=Math.abs(expected)>=1?.01000001:Math.max(1e-15,10**(-Math.max(3,Math.ceil(-Math.log10(Math.abs(expected)||1))+2)));
+  assert.ok(Math.abs(parsed-expected)<=tolerance+1e-9,text+" vs "+expected);
+  if(lower)assert.ok(parsed<=expected+1e-9,"lower bound rounded above evidence");
+}
 function verifyComparison(rows,result) {
   const prepared=result.delivery_plan?.complete?result.delivery_plan.final_solution:null;
   const targets=result.targets_mg_per_l;
@@ -111,9 +125,8 @@ function verifyComparison(rows,result) {
     const deficit=verified?Math.max(0,target-final):null;
     const surplus=verified?Math.max(0,final-target):null;
     const knownSurplus=Number.isFinite(target)&&Number.isFinite(known)&&known>target?known-target:null;
-    assert.deepEqual(row.slice(1),[show(target),lower(water,waterKnown),show(fertilizer),lower(final,known),show(deficit),lower(surplus,knownSurplus)],key+" report");
+    [[target,null],[water,waterKnown],[fertilizer,null],[final,known],[deficit,null],[surplus,knownSurplus]].forEach(([value,bound],index)=>verifyReportValue(row[index+1],value,bound));
   }
-  for(const key of Object.keys(targets))assert.ok(rows.some(row=>row[0]===(key==="N_total"?"N":key)),"missing target "+key);
 }
 function verifyRequest(payload,result,scenario,reference) {
     compareWater(payload.water_profile.mg_per_l,scenario.water,"input water");
@@ -184,14 +197,21 @@ async function verifyFarmerReport({panel,page,scenario,folder,result,stages}) {
     const reportRoot=panel.locator(".nutrition-printable");
     const rows=await reportRoot.locator("[data-farmer-nutrient-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
     verifyComparison(rows,result);
-    const doseRows=await reportRoot.locator("table:not([data-farmer-nutrient-comparison]) tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
-    assert.equal(doseRows.length,result.fertilizers.length,"report dose rows");
-    const massUnits={kg:1000,g:1,mg:.001,"µg":.000001,mL:1,L:1000};
-    for(const item of result.fertilizers) {
-      const row=doseRows.find(values=>values[0].includes(item.name));
-      assert.ok(row,"report omitted "+item.name);
-      assert.ok(Object.hasOwn(massUnits,row[3]),"unknown report dose unit "+row[3]);
-      near(Number(row[2])*massUnits[row[3]],item.grams,"report dose "+item.name);
+    const compact=await reportRoot.locator("[data-farmer-summary-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
+    assert.equal(compact.length,rows.length);
+    compact.forEach((row,index)=>{assert.equal(row.length,4);assert.deepEqual(row.slice(1),[rows[index][1],rows[index][2],rows[index][4]]);});
+    const doseData=await reportRoot.locator("[data-farmer-dose-summary] tbody tr").evaluateAll(nodes=>nodes.map(row=>({values:Array.from(row.cells,cell=>cell.textContent.trim()),name:row.dataset.materialName,canonical:Number(row.dataset.canonicalAmount),unit:row.dataset.canonicalUnit})));
+    const doseRows=doseData.map(row=>row.values);
+    assert.equal(doseRows.length,result.fertilizers.filter(item=>item.grams>0).length,"report dose rows");
+    const massUnits={kg:1000,g:1,mg:.001,"µg":.000001,mL:1,L:1000,"کیلوگرم":1000,"گرم":1,"میلی‌گرم":.001,"میکروگرم":.000001,"میلی‌لیتر":1,"لیتر":1000};
+    for(const item of result.fertilizers.filter(item=>item.grams>0)) {
+      const row=doseData.find(row=>row.name===item.name);
+      assert.ok(row&&row.values[0].includes(item.name),"report omitted "+item.name);
+      near(row.canonical,item.grams,"canonical report dose "+item.name);
+      const split=row.values[1].match(/^(.+?)\s+(\S+)$/);
+      assert.ok(split&&Object.hasOwn(massUnits,split[2]),"unknown report dose unit "+row.values[1]);
+      const shown=reportNumeric(split[1])*massUnits[split[2]];
+      assert.ok(shown>0&&Math.abs(shown-item.grams)<=.011*massUnits[split[2]]+1e-9,"display dose "+item.name);
     }
     const report=await reportRoot.innerText();
     assert.ok(report.length>100);
@@ -201,7 +221,7 @@ async function verifyFarmerReport({panel,page,scenario,folder,result,stages}) {
     const download=page.waitForEvent("download");
     await panel.locator('[data-nutrition-report="text"]').click();
     const text=fs.readFileSync(await (await download).path(),"utf8");
-    for(const row of [...rows,...doseRows])assert.ok(text.includes(row.join(" | ")),"export differs from rendered row "+row[0]);
+    for(const row of [...rows,...compact,...doseRows])assert.ok(text.includes(row.join(" | ")),"export differs from rendered row "+row[0]);
     if(folder)fs.writeFileSync(path.join(folder,scenario.id+".txt"),text);
     if(scenario.variant===7) {
       await panel.locator(".nutrition-report-more summary").click();

@@ -797,7 +797,10 @@ async function exerciseRecipe(page){
   await panel.locator('[data-report-detail="comparison"]').waitFor();
   await panel.locator(".nutrition-report-actions").getByRole("button", {name:"مقایسه عناصر",exact:true}).click();
   await assertDirectPage(page, "comparison");
-  await panel.locator("#solverTargetsResultsTable").waitFor();
+  await panel.locator("#solverTargetsResultsTable").waitFor({state:"attached"});
+  assert.equal(await panel.locator("[data-farmer-summary-comparison] thead th").count(),4);
+  const compactWidth=await panel.locator("[data-farmer-summary-comparison]").evaluate(table=>({scroll:table.parentElement.scrollWidth,client:table.parentElement.clientWidth}));
+  assert.ok(compactWidth.scroll<=compactWidth.client+1,"compact comparison must fit mobile width");
   await closeStep(page);
   console.log("NUTRITION_REAL_SOLVE",JSON.stringify({targets:payload.targets,mode:payload.stock_settings.mode,doses:result.fertilizers}));
 }

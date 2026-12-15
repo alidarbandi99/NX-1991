@@ -63,8 +63,12 @@ export function farmerPreparationSection(plan,t,verified,{locale="en",fertilizer
     if(Number.isFinite(acid.target_ph))lines.unshift(t(key("prepTargetPh"))+": "+reportNumber(acid.target_ph,locale));
     section.children.push({key:"irrigationAcid",title:t(key("irrigationAcidLegacy")),lines});
   }
-  if(verified)section.children.push({key:"sequence",title:t(key("prepSequenceTitle")),lines:[t(key("prepSequence")),t(key("prepCheckBeforeUse")),...(plan.mode!=="direct"?[t(key("prepSeparate"))]:[])]});
-  else section.children.push({key:"sequence",title:t(key("prepSequenceTitle")),lines:[t(key("prepUnknownPh"))]});
+  const scopes=plan.mode==="direct"?["direct"]:(plan.tanks||[]).map(tank=>tank.id);
+  if(plan.mode!=="direct"&&separate.length)scopes.push("final");
+  const measured=scopes.length>0&&scopes.every(id=>Number.isFinite(plan.delivery?.manual_ph?.[id]?.measured_ph));
+  const phCheck=t(key(measured?"prepRecheckPh":"prepUnknownPh"));
+  section.children.push({key:"sequence",title:t(key("prepSequenceTitle")),lines:[phCheck,
+    ...(verified?[t(key("prepSequence")),t(key("prepCheckBeforeUse")),...(plan.mode!=="direct"?[t(key("prepSeparate"))]:[])]:[])]});
   return section;
 }
 export function farmerPreparationLines(plan,t,verified,options) {

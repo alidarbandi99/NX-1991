@@ -240,7 +240,7 @@ export function farmerReportVerified(result) {
 }
 const farmerKey="solver.farmer.";
 const targetOnly=new Set(["delivered_target_outside_bounds","delivered_targets_unverified","nutrient_targets_unverified"]);
-const shortIon=key=>({N_NO3:"N–NO₃",N_NH4:"N–NH₄",N_UREA:"N–urea"}[key]||key);
+const shortIon=key=>({N_NO3:"N–NO₃",N_NH4:"N–NH₄",N_UREA:"N–UR"}[key]||key);
 
 export function farmerComparisonSections(result,t,locale="en") {
   const comparison=farmerNutrientComparison(result,t,(value,lower)=>reportNumber(value,locale,lower));
@@ -265,8 +265,9 @@ export function farmerReportStatus(result,t,locale="en") {
   const final=result?.delivery_plan?.complete?result.delivery_plan.final_solution:null;
   const targets=result?.targets_mg_per_l||{};
   const gross=Object.entries(targets).flatMap(([key,target])=>{
-    const value=final?.final_elements_verified_mg_per_l?.[key]??final?.elements_mg_per_l?.[key];
-    return Number.isFinite(target)&&target>0&&Number.isFinite(value)&&value>=2*target?[{key,value,target,ratio:value/target}]:[];
+    const measured=final?.final_elements_verified_mg_per_l?.[key];
+    const value=measured??final?.elements_mg_per_l?.[key];
+    return Number.isFinite(target)&&target>0&&Number.isFinite(value)&&value>=2*target?[{key,value,target,ratio:value/target,lower:!Number.isFinite(measured)}]:[];
   }).sort((a,b)=>b.ratio-a.ratio);
   const hard=blockers.some(reason=>!targetOnly.has(reason));
   const verified=farmerReportVerified(result);
@@ -287,12 +288,13 @@ function finalReviewLines(result,t,locale,status) {
   const plan=result?.delivery_plan;
   const final=plan?.complete?plan.final_solution:null;
   const lines=status.gross.map(row=>t(farmerKey+"finalReviewRow",{
-    element:shortIon(row.key),target:reportNumber(row.target,locale),actual:reportNumber(row.value,locale),
+    element:shortIon(row.key),target:reportNumber(row.target,locale),actual:(row.lower?"≥":"")+reportNumber(row.value,locale,row.lower),
   }));
   for(const [key,target] of Object.entries(result?.targets_mg_per_l||{})) {
-    const water=final?.water_elements_verified_mg_per_l?.[key]??final?.water_elements_mg_per_l?.[key];
+    const measured=final?.water_elements_verified_mg_per_l?.[key];
+    const water=measured??final?.water_elements_mg_per_l?.[key];
     if(Number.isFinite(target)&&Number.isFinite(water)&&water>target+1e-9)
-      lines.push(t(farmerKey+"sourceWaterExcess",{element:shortIon(key),water:reportNumber(water,locale),target:reportNumber(target,locale)}));
+      lines.push(t(farmerKey+"sourceWaterExcess",{element:shortIon(key),water:(Number.isFinite(measured)?"":"≥")+reportNumber(water,locale,!Number.isFinite(measured)),target:reportNumber(target,locale)}));
   }
   for(const finding of plan?.findings||[]) {
     const label=finding.code==="pair_risk"?(finding.risks||[]).map(risk=>t("stock.risk."+risk)).join("; "):t("stock.finding."+finding.code,{}, {optional:true});
@@ -316,7 +318,7 @@ export function buildPracticalFarmerDocument({result,t,units,fertilizerCatalogue
   const status=farmerReportStatus(result,t,locale);
   const [summary,details]=farmerComparisonSections(result,t,locale);
   const volume=reportQuantity(liters,"L",locale);
-  const preparation=farmerPreparationSection(result?.delivery_plan,t,status.verified,{locale,fertilizerCatalogue});
+  const preparation=farmerPreparationSection(result?.delivery_plan,t,status.verified&&status.state==="ok",{locale,fertilizerCatalogue});
   const catalogue=new Map(fertilizerCatalogue.map(item=>[item.name,item]));
   const doses=reportDoseRows((result?.fertilizers||[]).map(item=>{
     const material=catalogue.get(item.name);

@@ -1,19 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { farmerPreparationLines } from "../../frontend/app/farmer_preparation_report.js";
-const t = (key, params) => params ? key + ":" + params.tank : key;
+const t = (key, params) => params ? key + ":" + Object.values(params).join(" ") : key;
 test("tank allocations and acid estimates remain visible without authorizing an unverified recipe", () => {
   const plan = { mode: "multi", settings: { tanks: { A: {}, B: {}, L: {} } },
     tanks: [{ id: "A", liters: 10, dose_ml: 200, ingredients: [{ name: "KNO3", stock_amount: 50, unit: "g" }] }],
     ingredients: [{ name: "KNO3", assignment: "A" }],
     delivery: { manual_ph: { A: { measured_ph: 6 } }, irrigation_acid: { status: "estimated", chemical: "HNO3", target_ph: 5.8, estimated_product_ml: 12 } } };
   const text = farmerPreparationLines(plan, t, false).join("\n");
-  for (const value of ["prepDraft", "prepTank:A", "prepUnused:B", "prepUnused:L", "KNO3 — 50 g", "prepMeasuredPh: 6", "prepTargetPh: 5.8", "HNO3 · 12 mL"]) assert.ok(text.includes(value), value);
+  for (const value of ["prepDraft", "prepTank:A", "unusedTankList:B, L", "KNO3 | 50 g", "prepMeasuredPh: 6", "prepTargetPh: 5.8", "HNO3 · 12 mL"]) assert.ok(text.includes(value), value);
   assert.ok(!text.includes("prepSequence"));
 });
 test("direct report uses exact dose and general sequence, not invented pH", () => {
   const text = farmerPreparationLines({ mode: "direct", ingredients: [{ name: "KNO3", assignment: "separate", recipe_amount: 50, unit: "g" }] }, t, true).join("\n");
-  assert.ok(text.includes("KNO3 — 50 g"));
+  assert.ok(text.includes("KNO3 | 50 g"));
   assert.ok(text.includes("prepSequence"));
   assert.ok(text.includes("prepUnknownPh"));
 });
@@ -32,10 +32,23 @@ test("verified stock report uses engine capacity and withdrawal ratios, not a su
   const translate=(key,params={})=>key+" "+Object.values(params).join(" ");
   const plan={mode:"ab",complete:true,settings:{tanks:{A:{},B:{}}},tanks:[{id:"A",liters:1000,dose_l_per_final_m3:10,capacity_final_m3:100,ingredients:[]},{id:"B",liters:500,dose_l_per_final_m3:20,capacity_final_m3:25,ingredients:[]}],delivery:{preparation:{limiting_stock_final_m3:25}}};
   const text=farmerPreparationLines(plan,translate,true).join("\n");
-  assert.ok(text.includes("prepSetYield 25 m³ (25000 L)"));
-  assert.ok(text.includes("prepTankYield 100 m³ (100000 L)"));
-  assert.ok(text.includes("prepTankWithdrawal 100 L 10 m³ (10000 L)"));
-  assert.ok(text.includes("prepTankWithdrawal 100 L 5 m³ (5000 L)"));
+  assert.ok(text.includes("prepSetYield 25 m³ (25,000 L)"));
+  assert.ok(text.includes("prepTankYield 100 m³ (100,000 L)"));
+  assert.ok(text.includes("prepTankWithdrawal 100 L 10 m³ (10,000 L)"));
+  assert.ok(text.includes("prepTankWithdrawal 100 L 5 m³ (5,000 L)"));
   assert.ok(!farmerPreparationLines(plan,translate,false).join("\n").includes("prepTankWithdrawal"));
   assert.ok(!farmerPreparationLines({...plan,complete:false},translate,true).join("\n").includes("prepTankWithdrawal"));
+});
+
+test("Persian preparation quantities and grouped unused tanks are practical without changing canonical dose", async()=>{
+  const {farmerPreparationSection}=await import("../../frontend/app/farmer_preparation_report.js");
+  const {translate}=await import("../../frontend/i18n/runtime.js");
+  const plan={mode:"multi",settings:{tanks:{A:{},B:{},C:{}}},tanks:[{id:"A",liters:1000,factor:100,
+    ingredients:[{name:"KNO₃",unit:"g",stock_amount:38486.795}]}]};
+  const section=farmerPreparationSection(plan,(k,p)=>translate("fa",k,p),false,{locale:"fa"});
+  const tank=section.children.find(child=>child.scope==="A");
+  assert.match(tank.title,/۱٬۰۰۰ لیتر/);
+  assert.match(tank.rows[0][1],/۳۸٫۴۹ کیلوگرم/);
+  assert.equal(tank.rowMeta[0].amount,38486.795);
+  assert.match(section.children.find(child=>child.key==="unusedTanks").title,/B، C/);
 });
