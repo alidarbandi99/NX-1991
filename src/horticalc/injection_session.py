@@ -20,12 +20,9 @@ from .injection_control import ModeSettings, ProcessReading, process_guard, proc
 from .injection_equipment import Channel, EquipmentProfile, MeterChannel, ProcessName, plc_sequence_advances
 from .paths import user_dir
 from .solver_history import snapshot_fingerprint
+from .stock_injection import plan_stock_injection
 from .stock_models import InjectionSettings, PumpOperatingPoint
-from .stock_solutions import (
-    plan_stock_injection,
-    preparation_snapshot,
-    verify_prepared_acid_receipt,
-)
+from .stock_preparation_evidence import preparation_snapshot, verify_prepared_acid_receipt
 
 Fingerprint = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 CounterValue = Annotated[int, Field(strict=True, ge=0, le=2**53 - 1)]

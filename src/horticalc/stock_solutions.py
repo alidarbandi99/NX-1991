@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 from itertools import combinations
@@ -18,7 +17,6 @@ from .material_quality import (
 )
 from .solution_chemistry import source_water_chemistry
 from .solution_equilibrium import DeliveryError
-from .solver_history import snapshot_fingerprint
 from .stock_acid import AcidProduct as AcidProduct
 from .stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
 from .stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
@@ -28,6 +26,10 @@ from .stock_chemistry import InventoryChemistryEvidence as InventoryChemistryEvi
 from .stock_chemistry import StockChemistryPoint as StockChemistryPoint
 from .stock_chemistry import assess_recipe_inventory, assess_stock_points, derive_complete_mix_evidence
 from .stock_delivery_balance import _stock_delivery_mass_balance
+from .stock_injection import _controller_draft as _controller_draft
+from .stock_injection import _pump_target as _pump_target
+from .stock_injection import _simultaneous_capacity as _simultaneous_capacity
+from .stock_injection import plan_stock_injection as plan_stock_injection
 from .stock_models import Assignment as Assignment
 from .stock_models import InjectionSettings as InjectionSettings
 from .stock_models import MaterialName as MaterialName
@@ -40,6 +42,11 @@ from .stock_models import StockWater as StockWater
 from .stock_models import TankId as TankId
 from .stock_models import TemperatureRange as TemperatureRange
 from .stock_models import migrate_stock_settings as migrate_stock_settings
+from .stock_preparation_evidence import material_fingerprint
+from .stock_preparation_evidence import preparation_ec_report
+from .stock_preparation_evidence import preparation_snapshot as preparation_snapshot
+from .stock_preparation_evidence import prepared_acid_receipt
+from .stock_preparation_evidence import verify_prepared_acid_receipt as verify_prepared_acid_receipt
 from .stock_solubility import screen_stock_solubility, screen_stock_temperature_range
 from .validation import non_negative_float, positive_float
 from .water_evidence import WaterValue, parse_water_value, validate_water_values
@@ -255,18 +262,6 @@ def _suggest_assignments(
         )
         if assignments[name] is not None:
             loads[assignments[name]] += doses[name]
-
-
-def material_fingerprint(material: Fertilizer) -> str:
-    definition = {
-        "name": material.name,
-        "liquid": material.liquid,
-        "weight_factor": float(material.weight_factor),
-        "comp": {key: float(value) for key, value in material.comp.items() if value},
-    }
-    if material.chemistry_identity is not None:
-        definition["chemistry_identity"] = material.chemistry_identity
-    return hashlib.sha256(json.dumps(definition, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def _solubility_comparison_signature(material):
@@ -966,318 +961,6 @@ def plan_stock_solutions(
         )
     json.dumps(result, allow_nan=False)
     return result
-
-
-def _pump_target(channel, required_liters, duration, operating_point, stock_available_liters=None):
-    required_flow = positive_float(required_liters / duration, "required pump flow")
-    findings = []
-    pump_inventory = operating_point.available_liters if operating_point is not None else None
-    if (
-        stock_available_liters is not None
-        and pump_inventory is not None
-        and not math.isclose(stock_available_liters, pump_inventory, rel_tol=1e-9, abs_tol=1e-9)
-    ):
-        raise ValueError(f"Pump inventory for channel {channel} disagrees with prepared stock inventory")
-    available = stock_available_liters if stock_available_liters is not None else pump_inventory
-    if operating_point is None:
-        findings.append("equipment_not_declared")
-    else:
-        if not operating_point.min_flow_l_per_h <= required_flow <= operating_point.max_flow_l_per_h:
-            findings.append("outside_declared_flow_range")
-        if not math.isclose(
-            operating_point.operating_pressure_bar, operating_point.calibrated_pressure_bar, rel_tol=1e-9, abs_tol=1e-9
-        ):
-            findings.append("pressure_not_at_calibrated_point")
-        if available is None:
-            findings.append("inventory_not_declared")
-    if available is not None and available < required_liters:
-        findings.append("insufficient_available_inventory")
-    return {
-        "channel_id": channel,
-        "required_flow_l_per_h": required_flow,
-        "required_liters": required_liters,
-        "operating_point": operating_point.model_dump() if operating_point is not None else None,
-        "available_liters": available,
-        "available_runtime_h": available / required_flow if available is not None else None,
-        "findings": findings,
-    }
-
-
-def _simultaneous_capacity(channels, settings, final_flow):
-    """Check declared shared throughput and intersect calibrated channel ranges."""
-    total = math.fsum(channel["required_flow_l_per_h"] for channel in channels)
-    limit = settings.simultaneous_max_flow_l_per_h
-    findings = []
-    if len(channels) > 1 and limit is None:
-        findings.append("simultaneous_capacity_not_declared")
-    if limit is not None and total > limit:
-        findings.append("simultaneous_capacity_exceeded")
-    lower, upper = [], []
-    for channel in channels:
-        point = channel["operating_point"]
-        if point is None or "pressure_not_at_calibrated_point" in channel["findings"]:
-            break
-        fraction = channel["required_flow_l_per_h"] / final_flow
-        lower.append(point["min_flow_l_per_h"] / fraction)
-        upper.append(point["max_flow_l_per_h"] / fraction)
-    else:
-        if upper and (len(channels) == 1 or limit is not None):
-            if limit is not None:
-                upper.append(limit / (total / final_flow))
-            if max(lower) > min(upper):
-                findings.append("no_common_calibrated_flow_range")
-            else:
-                return {
-                    "total_target_flow_l_per_h": total,
-                    "declared_max_flow_l_per_h": limit,
-                    "min_final_flow_l_per_h": max(lower),
-                    "max_final_flow_l_per_h": min(upper),
-                }, findings
-    return {
-        "total_target_flow_l_per_h": total,
-        "declared_max_flow_l_per_h": limit,
-        "min_final_flow_l_per_h": None,
-        "max_final_flow_l_per_h": None,
-    }, findings
-
-
-def preparation_snapshot(plan):
-    """Canonical stock preparation identity shared by industrial reviews and targets."""
-    materials = [
-        {key: item[key] for key in ("name", "unit", "assignment", "recipe_amount", "stock_amount_per_l")}
-        for item in plan["ingredients"]
-    ]
-    preparation = {
-        "mode": plan["mode"],
-        "final_volume_liters": plan["liters"],
-        "settings": {key: value for key, value in plan["settings"].items() if key != "manual_ec_measurements"},
-        "materials": materials,
-    }
-    return preparation
-
-
-def preparation_ec_report(plan, settings, fertilizers):
-    """Bind optional manual observations to this preparation, not to an executable control request."""
-    scopes = [tank["id"] for tank in plan["tanks"]] + ["final"]
-    identity = snapshot_fingerprint(
-        {
-            "preparation": preparation_snapshot(plan),
-            "materials": {
-                item["name"]: material_fingerprint(fertilizers[item["name"]]) for item in plan["ingredients"]
-            },
-            "elements": plan["final_solution"]["elements_mg_per_l"],
-        }
-    )
-    recorded = settings.manual_ec_measurements
-    valid = (
-        recorded is not None
-        and recorded.preparation_fingerprint == identity
-        and set(recorded.values_mS_cm_at_25) <= set(scopes)
-    )
-    return {
-        "preparation_fingerprint": identity,
-        "scopes": scopes,
-        "status": "recorded" if valid else "stale" if recorded is not None else "not_recorded",
-        "values_mS_cm_at_25": recorded.values_mS_cm_at_25 if valid else {},
-        "temperature_basis_c": 25,
-        "source": "operator_entered",
-        "live_measurement": False,
-        "hardware_command": False,
-    }
-
-
-def prepared_acid_receipt(plan):
-    """C16.1: receive upstream evidence without equipment or a second acid calculation."""
-    delivery = plan["delivery"]
-    advice = delivery.get("irrigation_acid") or {}
-    settings = plan["settings"]
-    declaration = advice.get("product_declaration") or settings.get("irrigation_acid") or {}
-    accounting = delivery.get("acid_accounting")
-    name = advice.get("matched_solver_product")
-    amount = advice.get("delivered_product_ml") if advice.get("status") == "estimated" else None
-    target = advice.get("target_ph", (settings.get("irrigation_acid") or {}).get("target_ph"))
-    material = next((row for row in plan["ingredients"] if row["name"] == name), None)
-    balance = (plan.get("final_solution") or {}).get("contribution_balance") or {}
-    sources = balance.get("material_sources", {})
-    treatments = {
-        scope: reading["water_treatment"]
-        for scope, reading in delivery.get("manual_ph", {}).items()
-        if "water_treatment" in reading
-    }
-    reasons = []
-    route = "unknown"
-    independent_liters = None
-    if not plan["complete"] or not plan["exportable"]:
-        reasons.append("preparation_not_ready")
-    if accounting is None or accounting["requires_review"]:
-        reasons.append("upstream_reconciliation_required")
-    if target is None:
-        reasons.append("target_ph_unknown")
-    if amount is None:
-        reasons.append("volumetric_dose_unknown")
-        if not settings.get("irrigation_acid") and treatments and accounting and not accounting["requires_review"]:
-            route = "direct_preparation" if plan["mode"] == "direct" else "stock_preparation"
-    elif amount == 0:
-        route = "zero"
-        independent_liters = 0.0
-    elif (
-        material is None
-        or material["unit"] != "mL"
-        or sources.get(name, {}).get("role") != "ph_adjuster"
-        or not balance.get("balanced")
-        or material["assignment"] != "separate"
-        or not math.isclose(
-            material.get("separate_delivery_ml", material["recipe_amount"]), amount, rel_tol=1e-8, abs_tol=1e-9
-        )
-    ):
-        reasons.append("acid_placement_or_identity_unreconciled")
-    elif plan["mode"] == "direct":
-        route = "direct_preparation"
-        independent_liters = 0.0
-    else:
-        route = "independent"
-        independent_liters = amount / 1000
-    if reasons:
-        independent_liters = None
-    body = {
-        "schema_version": 1,
-        "preparation_fingerprint": snapshot_fingerprint(preparation_snapshot(plan)),
-        "status": "blocked" if reasons else "received",
-        "target_ph": target,
-        "product": declaration,
-        "product_name": name,
-        "product_fingerprint": settings.get("material_fingerprints", {}).get(name),
-        "alkalinity_basis": advice.get("alkalinity_basis"),
-        "water_evidence": (settings.get("carrier_temperature") or {}).get("chemistry_evidence"),
-        "source_water": settings.get("source_water"),
-        "carrier_liters": delivery["carrier_water_liters"],
-        "final_liters": plan["liters"],
-        "upstream_dose_liters": amount / 1000 if amount is not None else None,
-        "independent_dose_liters": independent_liters,
-        "route": route,
-        "stock_treatments": treatments,
-        "placements": [
-            {
-                "name": item["name"],
-                "assignment": item["assignment"],
-                "unit": item["unit"],
-                "recipe_amount": item["recipe_amount"],
-                "stock_water_treatment_ml": item.get("stock_water_treatment_ml"),
-                "separate_delivery_ml": item.get("separate_delivery_ml"),
-            }
-            for item in plan["ingredients"]
-            if sources.get(item["name"], {}).get("role") == "ph_adjuster"
-        ],
-        "accounting": accounting,
-        "reasons": reasons,
-        "hardware_command": False,
-        "execution_authorized": False,
-    }
-    return {**body, "fingerprint": snapshot_fingerprint(body)}
-
-
-def verify_prepared_acid_receipt(plan, expected_fingerprint):
-    """Confirm a reconciled receipt against the current preparation, never authorize hardware."""
-    receipt = plan["delivery"].get("acid_receipt")
-    if receipt is None or receipt["status"] != "received":
-        raise ValueError("Prepared acid receipt is unavailable or blocked")
-    if receipt["fingerprint"] != expected_fingerprint or prepared_acid_receipt(plan) != receipt:
-        raise ValueError("Prepared acid receipt changed; review the current recipe")
-    return receipt["fingerprint"]
-
-
-def _controller_draft(plan, injection, settings):
-    """Bind the non-executable target data to its preparation and declared equipment."""
-    preparation = preparation_snapshot(plan)
-    preparation_id = snapshot_fingerprint(preparation)
-    draft = {
-        "schema": "agrinest.injection-targets",
-        "schema_version": 1,
-        "hardware_command": False,
-        "authorization": "not_authorized",
-        "requires_operator_review": True,
-        "preparation_fingerprint": preparation_id,
-        "preparation": preparation,
-        "flow_basis": settings.flow_basis,
-        "final_flow_l_per_h": injection["final_flow_l_per_h"],
-        "carrier_flow_l_per_h": injection["carrier_flow_l_per_h"],
-        "duration_h": injection["duration_h"],
-        "channels": injection["channels"],
-        "simultaneous_capacity": injection["simultaneous_capacity"],
-        "status": injection["status"],
-        "findings": injection["findings"],
-        "separate_materials": injection["separate_materials"],
-    }
-    if settings.equipment_profile is not None:
-        draft["equipment_profile"] = settings.equipment_profile.descriptor()
-    draft["draft_fingerprint"] = snapshot_fingerprint(draft)
-    return draft
-
-
-def plan_stock_injection(plan: dict, settings: InjectionSettings) -> dict:
-    """Size a draft using the existing plan's volume balance; no hardware I/O."""
-    if not plan["complete"]:
-        return {"status": "incomplete_preparation", "hardware_command": False, "channels": []}
-    direct = plan["mode"] == "direct"
-    delivery = plan["delivery"]
-    volume = plan["liters"]
-    carrier_fraction = delivery["carrier_water_liters"] / volume
-    if direct and settings.flow_basis != "final":
-        raise ValueError("Direct transfer requires the flow of the finished nutrient solution")
-    final_flow = settings.flow_l_per_h if settings.flow_basis == "final" else settings.flow_l_per_h / carrier_fraction
-    final_flow = positive_float(final_flow, "final flow")
-    duration = positive_float(volume / final_flow, "delivery duration")
-    required = {"direct": volume} if direct else {tank["id"]: tank["dose_ml"] / 1000 for tank in plan["tanks"]}
-    if set(settings.pumps) - set(required):
-        raise ValueError("Pump details refer to an inactive delivery channel")
-    profile = settings.equipment_profile
-    if profile is not None:
-        for channel, point in settings.pumps.items():
-            calibration = profile.pumps.get(channel)
-            if calibration is None or any(
-                getattr(point, key) != value for key, value in calibration.model_dump().items()
-            ):
-                raise ValueError(f"Pump calibration for channel {channel} disagrees with equipment profile")
-        if profile.simultaneous_max_flow_l_per_h is not None:
-            if settings.simultaneous_max_flow_l_per_h not in (None, profile.simultaneous_max_flow_l_per_h):
-                raise ValueError("Shared pump capacity disagrees with equipment profile")
-            settings = settings.model_copy(
-                update={"simultaneous_max_flow_l_per_h": profile.simultaneous_max_flow_l_per_h}
-            )
-    stock_inventory = {tank["id"]: tank["available_liters"] for tank in plan["tanks"] if "available_liters" in tank}
-    channels = [
-        _pump_target(channel, amount, duration, settings.pumps.get(channel), stock_inventory.get(channel))
-        for channel, amount in required.items()
-    ]
-    separate = [] if direct else [item["name"] for item in plan["ingredients"] if item["assignment"] == "separate"]
-    findings = []
-    if not plan["exportable"]:
-        findings.append("preparation_not_exportable")
-    if separate:
-        findings.append("separate_material_additions_not_in_pump_targets")
-    if any(channel["findings"] for channel in channels):
-        findings.append("equipment_or_inventory_review")
-    capacity, capacity_findings = _simultaneous_capacity(channels, settings, final_flow)
-    findings.extend(capacity_findings)
-    report = {
-        "schema_version": 1,
-        "status": "review_required" if findings else "calculated_draft",
-        "hardware_command": False,
-        "mode": "direct_transfer" if direct else "concentrate_injection",
-        "input_flow_basis": settings.flow_basis,
-        "input_flow_l_per_h": settings.flow_l_per_h,
-        "final_flow_l_per_h": final_flow,
-        "carrier_flow_l_per_h": None if direct else final_flow * carrier_fraction,
-        "direct_liquid_flow_l_per_h": None if direct else delivery["direct_liquid_liters"] / duration,
-        "duration_h": duration,
-        "channels": channels,
-        "simultaneous_capacity": capacity,
-        "separate_materials": separate,
-        "findings": findings,
-        "assumptions": ["constant_flow", "additive_volume", "no_hydraulic_or_hardware_approval"],
-    }
-    report["controller_draft"] = _controller_draft(plan, report, settings)
-    return report
 
 
 def _preview_separation(plan, recipe, source_water, settings, fertilizers, mm, assess_chemistry):

@@ -123,12 +123,11 @@ from horticalc.solver_history import (
 )
 from horticalc.stock_acid import AcidProduct, IrrigationAcidAdvice, SupplementalAcidProduct, WaterAcidAdvice
 from horticalc.stock_models import InjectionSettings, StockSettings, StockWater, migrate_stock_settings
+from horticalc.stock_injection import plan_stock_injection
+from horticalc.stock_preparation_evidence import material_fingerprint, verify_prepared_acid_receipt
 from horticalc.stock_solutions import (
-    material_fingerprint,
-    plan_stock_injection,
     plan_stock_solutions,
     stock_material_solubility_evidence,
-    verify_prepared_acid_receipt,
 )
 from horticalc.units import (
     CANONICAL_LIQUID_DOSE_UNIT,
