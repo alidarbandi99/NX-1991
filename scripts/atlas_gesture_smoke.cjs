@@ -28,7 +28,7 @@ async function assertAtlasGesturesAndRefresh(page) {
         const id = "test_atlas_gesture_" + Date.now();
         const box = base.field.box;
         const name = "Test-only atlas gesture fixture";
-        await saveReport({ id, saved: new Date().toISOString(), field: {...base.field,name},
+        await saveReport({ id, saved: new Date().toISOString(), field: {...base.field,field_id: globalThis.crypto.randomUUID(),name},
           data: {kind:"worldcover",box,year:"2021",layer:"map",source:worldURL(box,"2021","map"),
             retrieved:new Date().toISOString(),resolution_m:10,image:canvas.toDataURL("image/png")} });
         return {id,name};

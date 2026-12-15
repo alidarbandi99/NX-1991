@@ -105,8 +105,16 @@ async function assertDirectPage(page, key) {
     const viewport=page.viewportSize();
     assert.ok(bounds.width<viewport.width&&bounds.height<viewport.height,"Compact panel must leave overview visible");
     assert.equal(await panel.getAttribute("aria-modal"),"true");
-    const surface = await panel.evaluate(el => globalThis.getComputedStyle(el).backgroundColor);
-    assert.match(surface, /^rgb\(/, "Opaque compact panel: " + key);
+    const surface = await panel.evaluate(el => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d");
+      context.fillStyle = "transparent";
+      context.fillStyle = globalThis.getComputedStyle(el).backgroundColor;
+      context.fillRect(0, 0, 1, 1);
+      return context.getImageData(0, 0, 1, 1).data[3];
+    });
+    assert.equal(surface, 255, "Opaque compact panel: " + key);
     assert.equal(await page.locator(".nutrition-popup-backdrop").isVisible(),true);
   }
   assert.equal(await page.locator("#nutritionShade").count(), 0);

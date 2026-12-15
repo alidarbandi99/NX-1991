@@ -470,7 +470,17 @@ if (require.main === module) (async () => {
         await page.locator("#soilTestDialog .sl-tabs [data-sl-go=overview]").click();
         const colors = await tabs.evaluateAll(items => items.map(button => ({ active: button.hasAttribute("aria-current"), background: globalThis.getComputedStyle(button).backgroundColor, image: globalThis.getComputedStyle(button).backgroundImage })));
         assert.equal(colors.filter(item => item.active).length, 1);
-        assert.match(colors[0].image, /gradient/);
+        const activeSurface = await tabs.first().evaluate(button => {
+          const probe = document.createElement("span");
+          probe.style.backgroundColor = "var(--ag-active)";
+          button.append(probe);
+          const expected = globalThis.getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return expected;
+        });
+        assert.equal(colors[0].active, true);
+        assert.equal(colors[0].background, activeSurface);
+        assert.equal(colors[0].image, "none");
         for (const item of colors.slice(1)) {
           assert.equal(item.background, "rgba(0, 0, 0, 0)");
           assert.equal(item.image, "none");

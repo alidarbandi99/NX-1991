@@ -66,8 +66,7 @@ async function assertSharedSurface(page, top, bottom, geometry) {
   }
   assert.equal(new Set(view.colors).size, 1, "The header, footer and safe areas must have the same background");
   const workspace = await page.locator(".app-shell").getAttribute("data-workspace");
-  const dark = ["map", "nutrition", "modules", "reports"].includes(workspace);
-  assert.equal(view.colors[0], dark ? "rgb(16, 23, 19)" : "rgb(255, 254, 250)", workspace);
+  assert.equal(view.colors[0], "rgb(16, 23, 19)", workspace);
   if (geometry) {
     // Navigation keeps the identical bounds; only the active workspace palette changes.
     assert.deepEqual({...view, colors: geometry.colors}, geometry);

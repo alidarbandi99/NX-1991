@@ -66,7 +66,7 @@ async function acceptManualLayouts(page, expectedPotassium) {
       await page.locator('[data-shell-view="stocks"]').click();
       assert.equal(await page.locator("#stockDeliveryMode").inputValue(), "multi");
       assert.equal(await page.locator("#stockTankCount").inputValue(), "2");
-      assert.equal(await page.locator('#stockTankCount option[value="2"]').isDisabled(), true);
+      assert.equal(await page.locator('#stockTankCount option[value="2"]').evaluate(option => option.disabled && option.matches(":disabled")), true);
     } else {
       await page.locator("#stockDeliveryMode").selectOption(mode);
       if (mode === "multi") await page.locator("#stockTankCount").selectOption(String(count));
