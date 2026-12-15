@@ -468,7 +468,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     flowLabel.hidden = false;
     const variableTemperature = settings.temperature_policy === "research_range";
     const liquidTemperatureFields = variableTemperature ? temperatureFields : temperatureFields.filter(([key]) => key === "temperature_c");
-    renderLiquidControls({ variableTemperature, liquidTemperatureFields, farmerInline: farmerLiquidView === "water", i18n, t, textElement, settings, changed, renderSettings, chemistryToggle, chemistryEnabled, chemistryToggleLabel, temperatureControls, temperatureEvidenceControls, allocationControl });
+    renderLiquidControls({ variableTemperature, liquidTemperatureFields, farmerInline: farmerLiquidView === "water" || farmerLiquidView === "temperature", inletOnly: farmerLiquidView === "water", i18n, t, textElement, settings, changed, renderSettings, chemistryToggle, chemistryEnabled, chemistryToggleLabel, temperatureControls, temperatureEvidenceControls, allocationControl });
     suggestButton.disabled = direct;
     volumeInput.value = stockVolumeValue(first.liters, units);
     factorInput.value = first.factor;
