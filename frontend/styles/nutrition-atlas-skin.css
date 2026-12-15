@@ -453,19 +453,28 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
   border-color: var(--ag-danger-border);
   background: var(--ag-danger-soft);
 }
+
 #nutritionOverview #nutritionDetailBody button[role="switch"][aria-checked="true"]:not(:disabled, [aria-disabled="true"]) {
   color: var(--ag-green);
   border-color: var(--ag-green);
   background: var(--ag-active);
 }
-#nutritionOverview #nutritionDetailBody input[type="checkbox"][role="switch"] { accent-color: var(--ag-danger); }
-#nutritionOverview #nutritionDetailBody input[type="checkbox"][role="switch"]:checked { accent-color: var(--ag-green); }
+
+#nutritionOverview #nutritionDetailBody input[type="checkbox"][role="switch"] {
+  accent-color: var(--ag-danger);
+}
+
+#nutritionOverview #nutritionDetailBody input[type="checkbox"][role="switch"]:checked {
+  accent-color: var(--ag-green);
+}
+
 #nutritionOverview #nutritionDetailPanel[data-navigation-key="formula"] > .detail-dialog-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
 }
+
 #nutritionOverview #nutritionDetailPanel[data-navigation-key="formula"] #nutritionReturn {
   display: inline-flex;
   align-items: center;
@@ -477,6 +486,19 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
   text-align: center;
 }
 
-#nutritionOverview #nutritionDetailBody .nutrition-report-notice[data-report-status="ok"] {color:var(--ag-green);border-color:var(--ag-green);background:var(--ag-active);}
-#nutritionOverview #nutritionDetailBody .nutrition-report-notice[data-report-status="blocked"] {color:var(--ag-danger);border-color:var(--ag-danger-border);background:var(--ag-danger-soft);}
-#nutritionOverview #nutritionDetailBody .nutrition-report-notice[data-report-status="review"] {color:var(--ag-amber);border-color:var(--ag-amber);}
+#nutritionOverview #nutritionDetailBody .nutrition-report-notice[data-report-status="ok"] {
+  color: var(--ag-green);
+  border-color: var(--ag-green);
+  background: var(--ag-active);
+}
+
+#nutritionOverview #nutritionDetailBody .nutrition-report-notice[data-report-status="blocked"] {
+  color: var(--ag-danger);
+  border-color: var(--ag-danger-border);
+  background: var(--ag-danger-soft);
+}
+
+#nutritionOverview #nutritionDetailBody .nutrition-report-notice[data-report-status="review"] {
+  color: var(--ag-amber);
+  border-color: var(--ag-amber);
+}
