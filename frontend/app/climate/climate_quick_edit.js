@@ -71,6 +71,7 @@ export function mountClimateQuickEdit(i18n) {
       input.inputMode = source.inputMode || "text";
       if (source.hasAttribute("aria-label")) input.setAttribute("aria-label",source.getAttribute("aria-label"));
       input.value = source.value;
+      input.placeholder = source.placeholder || "";
       if (source.maxLength > 0) input.maxLength = source.maxLength;
       const error = make("small");
       error.setAttribute("role","alert");

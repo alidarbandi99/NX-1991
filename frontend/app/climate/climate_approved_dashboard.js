@@ -41,9 +41,25 @@ const words={
   context:["Greenhouse and time","گلخانه و زمان"],zone:["Zone","ناحیه"],outside:["Outside and roots","محیط بیرون و ریشه"],
   example:["Example values shown as placeholders; enter your own measurements.","اعداد کمرنگ نمونه‌اند؛ اندازه‌گیری واقعی خود را وارد کنید."],
 };
+const settingsWords = {
+  insideSettings:["Indoor air and leaf","هوای داخل و سطح برگ","Innenluft und Blatt","Aire interior y hoja","Binnenlucht en blad","室内空气与叶片"],
+  requiredSettings:["Only indoor temperature and humidity are required.","فقط دما و رطوبت داخل الزامی هستند.","Nur Innentemperatur und Feuchte sind Pflicht.","Solo temperatura y humedad interior son obligatorias.","Alleen binnentemperatuur en vochtigheid zijn vereist.","仅室内温度和湿度为必填项。"],
+  optionalSettings:["Optional measurements","اندازه‌گیری‌های اختیاری","Optionale Messungen","Mediciones opcionales","Optionele metingen","可选测量"],
+  outsideSettings:["Outdoor air and weather","هوای بیرون و شرایط محیطی","Außenluft und Wetter","Aire exterior y clima","Buitenlucht en weer","室外空气与天气"],
+  rootSettings:["Root zone","محیط ریشه","Wurzelzone","Zona radicular","Wortelzone","根区"],
+  lightSettings:["Light","نور","Licht","Luz","Licht","光照"],
+  gasSettings:["Carbon dioxide (CO₂)","دی‌اکسید کربن (CO₂)","Kohlendioxid (CO₂)","Dióxido de carbono (CO₂)","Koolstofdioxide (CO₂)","二氧化碳 (CO₂)"],
+  computedSettings:["Calculated automatically","محاسبات خودکار","Automatisch berechnet","Cálculo automático","Automatisch berekend","自动计算"],
+  computedSample:["Example output — not recorded.","خروجی نمونه؛ ثبت نشده است.","Beispielausgabe – nicht gespeichert.","Ejemplo sin registrar.","Voorbeelduitvoer – niet opgeslagen.","示例输出，未保存。"],
+  computedLive:["Calculated from the current measurements.","محاسبه‌شده از اندازه‌گیری‌های فعلی.","Aus aktuellen Messwerten berechnet.","Calculado con las mediciones actuales.","Berekend met de huidige metingen.","根据当前测量值计算。"],
+  computedPending:["Enter the required measurements to calculate.","برای محاسبه، اندازه‌گیری‌های الزامی را وارد کنید.","Pflichtmesswerte eingeben.","Introduzca las mediciones obligatorias.","Voer de vereiste metingen in.","输入必填测量值以计算。"],
+  insidePpfd:["Indoor PPFD","PPFD داخل","PPFD innen","PPFD interior","PPFD binnen","室内 PPFD"],
+  outsidePpfd:["Outdoor PPFD","PPFD بیرون","PPFD außen","PPFD exterior","PPFD buiten","室外 PPFD"]
+};
+const settingsLocales=["en","fa","de","es","nl","zh"];
 const q=id=>document.getElementById(id);
 const locale=()=>document.documentElement.lang||"en";
-const t=k=>words[k]?.[locale()==="fa"?1:0]||climateText(locale(),k);
+const t=k=>settingsWords[k]?.[Math.max(0,settingsLocales.indexOf(locale()))]||words[k]?.[locale()==="fa"?1:0]||climateText(locale(),k);
 const n=v=>Number.isFinite(v)?new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(v):"—";
 const color=k=>"var(--ag-climate-page-"+k+")",mapColor=i=>"var(--ag-climate-map-"+i+")";
 const ns="http://www.w3.org/2000/svg";
@@ -129,6 +145,10 @@ export function renderApprovedClimate({report,day,i18n,selected,draft,sample,dli
   root.querySelector("[data-cv-text=map]").textContent=t(chartData?.metric==="air_vpd_kpa"?"airMap":"map");
   for(const key of ["air_vpd_kpa","leaf_vpd_kpa","dewpoint_c"])display(key,physics[key]);
   for(const key of ["leaf_temp_c","rootzone_temp_c","rootzone_vwc_percent","outside_radiation_w_m2","wind_m_s"])display(key,reading[key]);
+  display("inside_ppfd",snapshot?.inside?.ppfd_umol_m2_s ?? reading.ppfd_umol_m2_s);
+  display("outside_ppfd",snapshot?.outside?.ppfd_umol_m2_s);
+  const computedSource=q("climateComputedSource");
+  if(computedSource) computedSource.textContent=t(isSample?"computedSample":current?.physics?"computedLive":"computedPending");
   const ratio=snapshot?.inside_outside_ppfd_ratio_percent;
   display("light_ratio",Number.isFinite(ratio)?ratio/100:null);
   display("dli_mol_m2_day",isSample?sample.dli:dli?.dli_mol_m2_day);

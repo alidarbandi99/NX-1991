@@ -554,18 +554,9 @@
       <section id="climateDetailPanel" class="climate-workspace" hidden aria-labelledby="climateTitle">
       <header class="climate-heading"><h2 id="climateTitle"></h2></header>
       <section id="climateChoiceBank" hidden></section>
-      <section id="climateTools" class="climate-card" hidden><h3 data-cv-text="tools"></h3><p data-cv-text="example"></p><div class="cv-tool-grid"><button type="button" data-cl-action="air_temp_c"><span data-cv-text="air_temp_c"></span></button><button type="button" data-cl-action="rh_percent"><span data-cv-text="rh_percent"></span></button><button type="button" data-cl-action="ppfd_umol_m2_s"><span data-cv-text="ppfd_umol_m2_s"></span></button><button type="button" data-cl-action="co2_ppm"><span data-cv-text="co2_ppm"></span></button><button type="button" data-cl-action="leaf_temp_c"><span data-cv-text="leaf_temp_c"></span></button><button type="button" data-cl-action="context"><span data-cv-text="context"></span></button><button type="button" data-cl-action="zone"><span data-cv-text="zone"></span> <strong data-cl-value="zone_id">—</strong></button><button type="button" data-cl-action="crop"><span data-cv-text="crop"></span> <strong data-cl-value="crop">—</strong></button><button type="button" data-cl-action="period"><span data-cv-text="period"></span> <strong data-cl-value="period">—</strong></button><button type="button" data-cl-action="targets"><span data-cv-text="targets"></span> <strong data-cl-value="target">—</strong></button><button type="button" data-cl-action="equipment"><span data-cv-text="equipment"></span></button><button type="button" data-cl-action="outside"><span data-cv-text="outside"></span></button><button type="button" data-cl-action="light"><span data-cv-text="light"></span></button><button type="button" data-cl-action="engineering"><span data-cv-text="engineering"></span></button><button type="button" data-cl-action="ventilation"><span data-cv-text="ventilation"></span></button><button type="button" data-cl-action="scenario"><span data-cv-text="scenario"></span></button><button type="button" data-cl-action="thermal"><span data-cv-text="thermal"></span></button><button type="button" data-cl-action="sensors"><span data-cv-text="sensors"></span></button><button type="button" data-cl-action="reference"><span data-cv-text="reference"></span></button><button type="button" data-cl-action="vpd"><span data-cv-text="vpd"></span></button><button type="button" data-cl-action="report"><span data-cv-text="report"></span></button></div></section>
+
       <section id="climateV4References" class="climate-card" hidden></section>
-      <fieldset id="climateContextPanel" class="climate-card climate-zone-panel">
-        <legend data-i18n="science.readingContext">Greenhouse and time</legend>
-        <div class="climate-grid">
-          <label><span data-i18n="science.crop">Crop</span><select id="climateExpertCrop"><option value="" data-i18n="science.none">Not specified</option></select></label>
-          <label><span data-i18n="science.expertPeriod">Period</span><select id="climateExpertPeriod"><option value="day" data-i18n="science.expertDay">Day</option><option value="night" data-i18n="science.expertNight">Night</option></select></label>
-          <label><span data-i18n="science.zone">Zone</span><input id="climateZone" value="A" maxlength="80" /></label>
-          <label><span data-i18n="science.station">Station (optional)</span><input id="climateStation" maxlength="80" /></label>
-          <label><span data-i18n="science.timestamp">Timestamp (local)</span><input type="datetime-local" id="climateTimestamp" /></label>
-        </div>
-      </fieldset>
+
         <div id="climateOverviewMetrics" aria-live="polite">
           <h3 data-i18n="science.readingContext">Greenhouse and time</h3>
           <p data-i18n="science.measurements">Measured conditions</p>
@@ -580,10 +571,22 @@
         <p id="climateHistoryStatus" role="status"></p>
         <div id="climateHistoryResult"></div>
       </section>
+      <p id="climateSettingsHint" class="cs-note" data-cv-text="example" hidden></p>
       <p id="climateModeNotice" data-i18n="science.localNotice">Local calculation; no internet required.</p>
 
-      <section id="climateMeasurementPanel" class="climate-card"><h3 data-i18n="science.measurements">Measured conditions</h3><div id="climateFields" class="climate-grid"></div></section>
-      <section id="climateExtraPanel" class="climate-card"><h3 data-i18n="science.additionalClimate">Outside air, light and root zone</h3><div id="climateExtraFields" class="climate-grid"></div></section>
+      <section id="climateMeasurementPanel" class="climate-card cs-measurements"><h3 data-cv-text="insideSettings"></h3><p class="cs-note" data-cv-text="requiredSettings"></p><div id="climateFields" class="climate-grid cs-grid"></div></section>
+      <section id="climateExtraPanel" class="climate-card cs-measurements"><h3 data-cv-text="optionalSettings"></h3><div id="climateExtraFields" class="climate-grid cs-grid"></div></section>
+      <section id="climateComputed" class="climate-card" hidden aria-live="polite"><h3 data-cv-text="computedSettings"></h3><p class="cs-note" id="climateComputedSource"></p><div class="cs-result-grid"><div><span data-cv-text="dewpoint_c"></span><output data-cl-value="dewpoint_c">—</output><small dir="ltr">°C</small></div><div><span data-cv-text="air_vpd_kpa"></span><output data-cl-value="air_vpd_kpa">—</output><small dir="ltr">kPa</small></div><div><span data-cv-text="leaf_vpd_kpa"></span><output data-cl-value="leaf_vpd_kpa">—</output><small dir="ltr">kPa</small></div><div><span data-cv-text="insidePpfd"></span><output data-cl-value="inside_ppfd">—</output><small dir="ltr">µmol/m²/s</small></div><div><span data-cv-text="outsidePpfd"></span><output data-cl-value="outside_ppfd">—</output><small dir="ltr">µmol/m²/s</small></div><div><span data-cv-text="ratio"></span><output data-cl-value="light_ratio">—</output><small dir="ltr"></small></div><div><span data-cv-text="dli"></span><output data-cl-value="dli_mol_m2_day">—</output><small dir="ltr">mol/m²/day</small></div></div></section>
+      <fieldset id="climateContextPanel" class="climate-card climate-zone-panel">
+        <legend data-i18n="science.readingContext">Greenhouse and time</legend>
+        <div class="climate-grid">
+          <label><span data-i18n="science.crop">Crop</span><select id="climateExpertCrop"><option value="" data-i18n="science.none">Not specified</option></select></label>
+          <label><span data-i18n="science.expertPeriod">Period</span><select id="climateExpertPeriod"><option value="day" data-i18n="science.expertDay">Day</option><option value="night" data-i18n="science.expertNight">Night</option></select></label>
+          <label><span data-i18n="science.zone">Zone</span><input id="climateZone" value="A" maxlength="80" /></label>
+          <label><span data-i18n="science.station">Station (optional)</span><input id="climateStation" maxlength="80" /></label>
+          <label><span data-i18n="science.timestamp">Timestamp (local)</span><input type="datetime-local" id="climateTimestamp" /></label>
+        </div>
+      </fieldset>
       <section id="climateEquipmentPanel" class="climate-card"><div id="climateEquipmentFields" class="climate-grid"></div></section>
       <section id="climateTargetsPanel" class="climate-card">
         <section id="climatePresetPicker" aria-labelledby="climatePresetHeading">
@@ -595,6 +598,7 @@
         <div id="climateTargetFields" class="climate-grid"></div>
         <label><span data-i18n="science.targetSource">Target source</span><input id="climateTargetReference" maxlength="500" /></label>
       </section>
+      <section id="climateTools" class="climate-card" hidden><h3 data-cv-text="tools"></h3><div class="cv-tool-grid"><button type="button" data-cl-action="context"><span data-cv-text="context"></span></button><button type="button" data-cl-action="zone"><span data-cv-text="zone"></span> <strong data-cl-value="zone_id">—</strong></button><button type="button" data-cl-action="crop"><span data-cv-text="crop"></span> <strong data-cl-value="crop">—</strong></button><button type="button" data-cl-action="period"><span data-cv-text="period"></span> <strong data-cl-value="period">—</strong></button><button type="button" data-cl-action="targets"><span data-cv-text="targets"></span> <strong data-cl-value="target">—</strong></button><button type="button" data-cl-action="equipment"><span data-cv-text="equipment"></span></button><button type="button" data-cl-action="outside"><span data-cv-text="outside"></span></button><button type="button" data-cl-action="light"><span data-cv-text="light"></span></button><button type="button" data-cl-action="engineering"><span data-cv-text="engineering"></span></button><button type="button" data-cl-action="ventilation"><span data-cv-text="ventilation"></span></button><button type="button" data-cl-action="scenario"><span data-cv-text="scenario"></span></button><button type="button" data-cl-action="thermal"><span data-cv-text="thermal"></span></button><button type="button" data-cl-action="sensors"><span data-cv-text="sensors"></span></button><button type="button" data-cl-action="reference"><span data-cv-text="reference"></span></button><button type="button" data-cl-action="vpd"><span data-cv-text="vpd"></span></button><button type="button" data-cl-action="report"><span data-cv-text="report"></span></button></div></section>
       <button id="climateApplyReading" type="button" class="btn btn--solver-primary" data-i18n="common.save">Save</button>
       <div id="climateReportActions" class="climate-actions">
         <button type="button" id="climateCalculate" data-i18n="tissue.calculate">Calculate</button>

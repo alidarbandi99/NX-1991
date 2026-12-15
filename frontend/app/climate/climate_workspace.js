@@ -208,6 +208,27 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   q("climateExtraFields").append(substrateLabel);
   substrate.addEventListener("change",()=>{clearReport();scheduleManualCalculation();});
   refreshSubstrate();
+  // Reorder the existing input nodes only: every measurement has one canonical field.
+  const extra = q("climateExtraFields");
+  const groups = [
+    ["outsideSettings", ["outside_temp_c","outside_rh_percent","wind_m_s","outside_radiation_w_m2"]],
+    ["rootSettings", ["rootzone_temp_c","rootzone_vwc_percent","rootzone_substrate"]],
+    ["lightSettings", ["illuminance_lux","outside_illuminance_lux","indoor_light_spectrum","outdoor_light_spectrum","ppfd_umol_m2_s"]],
+    ["gasSettings", ["co2_ppm","outside_co2_ppm"]]
+  ];
+  for (const [group,keys] of groups) {
+    const heading = element("h4");
+    heading.dataset.csGroupHeading = group;
+    heading.dataset.cvText = group;
+    extra.append(heading);
+    for (const key of keys) {
+      const control = extra.querySelector('[aria-label="'+key+'"]');
+      if (!control) continue;
+      const label = control.closest("label");
+      label.dataset.csGroup = group;
+      extra.append(label);
+    }
+  }
   for (const key of ["rootzone_temp_c","rootzone_vwc_percent","co2_ppm"]) {
     const group=element("section"), heading=element("h3",t(key)), grid=element("div");
     grid.className="climate-grid";
@@ -651,6 +672,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     setMode(key === "online");
     selectClimateDetail(key,i18n,onBack);
     if (key === "overview") { refreshOverview(); ensureSample(); return; }
+    if (["readings","calculate"].includes(key)) { refreshOverview(); ensureSample(); }
     if (key === "history") void loadHistory();
     if (key === "reference") renderReferences(referenceBank,i18n);
     targetPicker?.refresh();
