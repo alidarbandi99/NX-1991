@@ -127,7 +127,10 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     const message = element("p", climateText(i18n.getLocale(), "noReading"));
     message.id = "climateEmptyReport";
     message.className = "hint";
-    q("climateResult").replaceChildren(message);
+    const enter = element("button", climateText(i18n.getLocale(), "readings"));
+    enter.type = "button";
+    enter.addEventListener("click", () => openOverviewDetail("readings"));
+    q("climateResult").replaceChildren(message, enter);
   }
 
   function clearReport() {
@@ -457,7 +460,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   });
   lightPicker = mountLightPlanner({ api, i18n, exportReport });
   mountClimateEngineering({ api, i18n, exportReport });
-  cloud = mountClimateCloud({ api, i18n, getReading: () => report?.reading });
+  cloud = mountClimateCloud({ api, i18n, getReading: () => report?.reading, openReadings: () => openOverviewDetail("readings") });
   mountClimateSensors({ api, i18n, exportReport });
   function setMode(online) {
     const changed = onlineMode !== online;
@@ -546,7 +549,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       void calculate(false, true);
     }, 450);
   }
-  targetPicker = mountTargetPicker({i18n,getBank:()=>referenceBank,onChange:refreshOverview});
+  targetPicker = mountTargetPicker({i18n,edit,getBank:()=>referenceBank,onChange:refreshOverview});
   equipmentControls = mountEquipment(() => { clearReport(); scheduleManualCalculation(); });
   readingDraft = bindFormDraft("horticalc.climate.readingDraft.v1", q("climateDetailPanel"), {
     ...draftFields(["climateZone", "climateStation", "climateTimestamp", "climateTargetReference",

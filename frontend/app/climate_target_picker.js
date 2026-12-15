@@ -12,20 +12,37 @@ export function selectedClimateReference(bank) {
   const profile=bank?.greenhouse_climate_profiles?.[crop];
   return profile && period ? {crop,period,profile} : null;
 }
-export function mountTargetPicker({i18n,getBank,onChange}) {
+export function mountTargetPicker({i18n,getBank,onChange,edit}) {
   const crop=q("climateExpertCrop"), period=q("climateExpertPeriod");
   const info=q("climatePresetRange"), source=q("climatePresetSource");
+  const chooser=document.createElement("div");
+  chooser.className="climate-grid";
+  const controls=[crop,period].map((field,index)=>{
+    const key=index ? "period" : "crop";
+    const button=document.createElement("button");
+    button.type="button";
+    button.dataset.clPreset=key;
+    button.setAttribute("aria-haspopup","dialog");
+    button.addEventListener("click",()=>edit(field,climateText(i18n.getLocale(),key)));
+    chooser.append(button);
+    return {field,button,key};
+  });
+  q("climatePresetPicker").classList.add("cl-preset-picker");
+  info.before(chooser);
   function refresh() {
+    for (const {field,button,key} of controls) {
+      button.textContent=climateText(i18n.getLocale(),key)+" · "+(field.selectedOptions[0]?.label || "—");
+    }
     const selected=selectedClimateReference(getBank());
     const profile=selected?.profile;
     const locale=i18n.getLocale();
     info.textContent=profile ? i18n.t("science.air_temp_c")+": "+rangeText(profile[period.value+"_air_temp_c"],"°C",locale)+" · "+i18n.t("science.rh_percent")+": "+rangeText(profile.rh_percent,"%",locale) : "—";
     source.hidden=!profile?.source;
-    if (profile?.source) {
-      source.href=profile.source;
-      source.textContent=profile.source+" · "+profile.scope;
+    source.removeAttribute("href");
+    if (!source.hidden) {
+      if (/^https?:\/\//i.test(profile.source)) source.href=profile.source;
+      source.textContent=[profile.source,profile.scope].filter(Boolean).join(" · ");
     } else {
-      source.removeAttribute("href");
       source.textContent="";
     }
     q("climatePresetHeading").textContent=climateText(locale,"reference");
@@ -50,7 +67,7 @@ export function bindDliTargetPicker({i18n,crop,target,reference,container,invali
     const row=bank?.crop_dli?.[crop.value];
     title.textContent=t("lightCropRange");
     select.replaceChildren(new window.Option(t("none"),""));
-    if (row) {
+    if (row?.source) {
       const nf=new Intl.NumberFormat(i18n.getLocale());
       for (const key of ["min","max"]) {
         const value=row[key];

@@ -1,6 +1,6 @@
 import { copyText } from "./notifications.js";
 import { printFarmerReport } from "./farmer_report.js";
-export function mountClimateCloud({ api, i18n, getReading }) {
+export function mountClimateCloud({ api, i18n, getReading, openReadings }) {
   const root = document.getElementById("climateCloudForm");
   const t = key => i18n.t("science." + key);
   const el = (tag, text) => {
@@ -28,6 +28,10 @@ export function mountClimateCloud({ api, i18n, getReading }) {
   status.setAttribute("role","status");
   const output = el("div");
   let revision = 0, report = null;
+  const enter = translated("button","measurements");
+  enter.type="button";
+  enter.hidden=true;
+  enter.addEventListener("click",openReadings);
   const run = translated("button","cloudAnalyze");
   const refresh = translated("button","cloudCheck");
   const copy = translated("button","lightCopy");
@@ -38,6 +42,7 @@ export function mountClimateCloud({ api, i18n, getReading }) {
     revision++;
     report = null;
     status.textContent = "";
+    enter.hidden=true;
     output.replaceChildren();
     copy.disabled = print.disabled = true;
   }
@@ -70,7 +75,7 @@ export function mountClimateCloud({ api, i18n, getReading }) {
   run.addEventListener("click",async()=>{
     invalidate();
     const reading=getReading();
-    if (!reading) {status.textContent=t("cloudNeedReading");return;}
+    if (!reading) {status.textContent=t("cloudNeedReading");enter.hidden=false;return;}
     if (!consent.checked) {status.textContent=t("cloudNeedConsent");return;}
     const ticket=revision;
     run.disabled=true;
@@ -91,7 +96,7 @@ export function mountClimateCloud({ api, i18n, getReading }) {
   provider.addEventListener("change",invalidate);
   consent.addEventListener("change",invalidate);
   const actions=el("div");actions.className="cl-tool-actions";actions.append(refresh,run,copy,print);
-  root.append(translated("p","cloudNotice"),provider,label,actions,status,output);
+  root.append(translated("p","cloudNotice"),provider,label,actions,status,enter,output);
   i18n.onLocaleChange(()=>{
     for (const [node,key] of labels) node.textContent=t(key);
     if (report) render();

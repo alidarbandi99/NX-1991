@@ -148,6 +148,16 @@ async function manual(page, dialog) {
   await quick.locator("button[type=submit]").click();
   await quick.waitFor({state:"hidden"});
   assert.equal(await dialog.locator('input[aria-label="rh_percent"]').inputValue(),"70.5");
+  await route(dialog,"readings","targets");
+  await dialog.locator('[data-cl-preset="crop"]').click();
+  await quick.locator('[data-cl-bank-value="pepper"]').click();
+  await quick.waitFor({state:"hidden"});
+  assert.equal(await dialog.getAttribute("data-navigation-key"),"targets");
+  assert.notEqual(await dialog.locator("#climatePresetRange").innerText(),"—");
+  await dialog.locator('[data-cl-preset="period"]').click();
+  await quick.locator('[data-cl-bank-value="day"]').click();
+  await quick.waitFor({state:"hidden"});
+  assert.equal(await page.locator("#climateExpertPeriod").inputValue(),"day");
   await route(dialog,"readings","readings");
   await dialog.locator('input[aria-label="air_temp_c"]').fill("25");
   await dialog.locator('input[aria-label="rh_percent"]').fill("70");
