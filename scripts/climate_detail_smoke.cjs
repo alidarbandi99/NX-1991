@@ -43,9 +43,7 @@ async function route(dialog, group, detail) {
     await page.locator('#climateV4 [data-cl-action="'+detail+'"]').click();
   } else {
     await page.locator('#climateV4 [data-cl-action="readings"]').click();
-    if (metrics[detail] && !["crop","period","zone"].includes(detail)) {
-      await dialog.locator('input[aria-label="'+metrics[detail]+'"]').click();
-    } else await page.locator('#climateTools [data-cl-action="'+detail+'"]').first().click();
+    await page.locator('#climateTools [data-cl-action="'+detail+'"]').first().click();
   }
   if (metrics[detail]) {
     await quick.waitFor();
@@ -172,12 +170,6 @@ async function manual(page, dialog) {
   }
   assert.equal(await page.locator("#climateModule #climateDetailPanel").count(),1);
   assert.equal(await page.locator('input[aria-label="air_temp_c"]').count(),1);
-  assert.equal(await dialog.locator("#climateComputed").isVisible(),true);
-  assert.equal(await dialog.locator("#climateComputed output").count(),7);
-  assert.equal(await dialog.locator('#climateFields input[required]').count(),2);
-  assert.equal(await dialog.locator('#climateExtraFields [data-cs-group-heading]').count(),4);
-  assert.equal(await dialog.locator('#climateExtraFields input[required]').count(),0);
-  assert.equal(await dialog.locator('#climateTools [data-cl-action="air_temp_c"]').count(),0);
   await dialog.locator('input[aria-label="air_temp_c"]').fill("25");
   await dialog.locator('input[aria-label="rh_percent"]').fill("70");
   await dialog.locator('input[aria-label="leaf_temp_c"]').fill("23");

@@ -25,14 +25,11 @@ export function revealClimateControl(action) {
 function updateClimateMeasurementVisibility(action, single, reading) {
   for (const id of ["climateFields","climateExtraFields"]) {
     const parent=q(id);
-    for (const label of parent.querySelectorAll(":scope > label")) {
+    for (const label of parent.children) {
       const key=label.querySelector("input,select")?.getAttribute("aria-label");
       label.hidden = single ? key !== action : action === "outside" ? readingExtras.has(key) : !reading && id === "climateExtraFields" && !readingExtras.has(key);
     }
-    for (const heading of parent.querySelectorAll("[data-cs-group-heading]")) {
-      heading.hidden = !Array.from(parent.querySelectorAll(":scope > label")).some(label => label.dataset.csGroup === heading.dataset.csGroupHeading && !label.hidden);
-    }
-    if (reading || single || (action === "outside" && id === "climateExtraFields")) parent.parentElement.hidden = !Array.from(parent.querySelectorAll(":scope > label")).some(label => !label.hidden);
+    if (reading || single || (action === "outside" && id === "climateExtraFields")) parent.parentElement.hidden = !Array.from(parent.children).some(label => !label.hidden);
   }
 }
 
@@ -51,8 +48,6 @@ export function selectClimateDetail(action, i18n, onChoice) {
   if (context || reading) visible.add("climateContextPanel");
   if (reading) {
     visible.add("climateTools");
-    visible.add("climateComputed");
-    visible.add("climateSettingsHint");
     visible.add("climateEquipmentPanel");
     visible.add("climateTargetsPanel");
   }
@@ -68,7 +63,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
     if (child.tagName !== "HEADER") child.hidden = !visible.has(child.id);
   }
   const titles = {context:"science.readingContext",zone:"science.zone",outside:"science.additionalClimate",calculate:"tissue.calculate"};
-  q("climateTitle").textContent = reading ? i18n.t("config.settings") : titles[action] ? i18n.t(titles[action]) : t(action);
+  q("climateTitle").textContent = titles[action] ? i18n.t(titles[action]) : t(action);
   for (const label of q("climateContextPanel").querySelectorAll(".climate-grid > label")) {
     const id = label.querySelector("input,select")?.id;
     label.hidden = ["climateExpertCrop","climateExpertPeriod"].includes(id)
