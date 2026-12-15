@@ -871,6 +871,75 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   display: block;
 }
 
+/* Stretch only the mobile overview within the shell's existing safe viewport.
+   Compact screens retain the natural card minimums and scroll in the shell. */
+@media screen {
+  html[data-ui-layout="mobile"] .app-shell[data-workspace="climate"]:has(#climateV4:not([hidden], .is-hidden)) > .workspace {
+    height: 100%;
+  }
+
+  html[data-ui-layout="mobile"] #climateV4:not([hidden], .is-hidden) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: min-content;
+    margin-block: 0;
+    padding-block-end: 4px;
+    gap: 1.55cqw;
+  }
+
+  html[data-ui-layout="mobile"] #climateV4 > :not(.cv-symbols) {
+    margin-block-end: 0;
+  }
+
+  html[data-ui-layout="mobile"] #climateV4 .cv-actions {
+    flex: 0 0 44px;
+    min-height: 44px;
+  }
+
+  html[data-ui-layout="mobile"] #climateV4 .cv-actions button {
+    min-height: 44px;
+  }
+
+  html[data-ui-layout="mobile"] #climateV4 .cv-vpd {
+    flex: 1.4 0 52.31cqw;
+    height: auto;
+    min-height: 52.31cqw;
+  }
+
+  html[data-ui-layout="mobile"] #climateV4 .cv-charts {
+    flex: 1.8 0 52.45cqw;
+    grid-template-rows: repeat(2, minmax(25.45cqw, 1fr));
+  }
+
+  html[data-ui-layout="mobile"] #climateV4 .cv-chart {
+    height: auto;
+    min-height: 25.45cqw;
+  }
+
+  html[data-ui-layout="mobile"] #climateV4 .cv-lineplot {
+    height: calc(100% - 7.1cqw);
+  }
+
+  html[data-ui-layout="mobile"] #climateV4 .cv-three {
+    flex: .4 0 11.35cqw;
+  }
+
+  html[data-ui-layout="mobile"] #climateV4 .cv-four {
+    flex: .4 0 12.75cqw;
+  }
+
+  html[data-ui-layout="mobile"] #climateV4 .cv-metric {
+    height: auto;
+    min-height: 11.35cqw;
+  }
+
+  html[data-ui-layout="mobile"] #climateV4 .cv-four .cv-metric {
+    height: auto;
+    min-height: 12.75cqw;
+  }
+}
+
 #climateV4 .cv-metrics {
   display: grid;
   gap: 1.45cqw;

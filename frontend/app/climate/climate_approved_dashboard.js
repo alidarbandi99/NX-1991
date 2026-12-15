@@ -1,7 +1,7 @@
 // Owner-approved climate dashboard. All scientific VPD calculations are supplied by the existing engine.
 import { climateText } from "./climate_v4_messages.js";
 import { translate } from "../../i18n/runtime.js";
-import { climateJournalPoints } from "./climate_visuals.js";
+import { climateJournalPoints, vpdContourBoundary, vpdContourRuns } from "./climate_visuals.js";
 
 export const climateDefaultReading = Object.freeze({
   zone_id:"DEMO",air_temp_c:25,rh_percent:62,leaf_temp_c:24.7,
@@ -32,26 +32,35 @@ function display(key,value){document.querySelectorAll('#climateModule [data-cl-v
 function dot(c){return '<svg class="cv-dot" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="'+c+'"/></svg>';}
 function txt(x,y,text,attrs={}){return svg("text",{x,y,"text-anchor":"middle",...attrs},text);}
 const bands=[.4,.8,1.2,1.6,2];
-function band(v){const i=bands.findIndex(b=>v<b);return i<0?5:i;}
+
 const assessmentTone={within:"var(--ag-climate-state-good)",below:"var(--ag-climate-state-warning)",above:"var(--ag-climate-state-high)",condensation:"var(--ag-climate-state-high)"};
 function assessment(node,state,value){const resolved=Number.isFinite(value)?state||"unclassified":"missing";node.dataset.climateState=resolved;node.title=t(resolved);return resolved;}
-function edges(values,min,max){return [min,...values.slice(1).map((v,i)=>(values[i]+v)/2),max];}
+function contourPath(run, rhs, threshold, xx, yy, x, fill) {
+  const points = run.map(row => [xx(vpdContourBoundary(row,rhs,threshold)),yy(row.air_temp_c)]);
+  return svg("path",{d:"M"+x+" "+points[0][1]+" L"+points.map(point=>point.join(" ")).join(" L")+" L"+x+" "+points.at(-1)[1]+" Z",fill});
+}
+function mapContours(rows,rhs,target,xx,yy,x,w) {
+  const group=svg("g",{"data-vpd-contours":"engine-interpolated"});
+  const targeted=Array.isArray(target)&&target.length===2;
+  const levels=targeted?[[target[1],mapColor(2)],[target[0],mapColor(0)],[0,color("condensation")]]:
+    bands.map((threshold,i)=>[threshold,mapColor(i)]).reverse();
+  for(const run of vpdContourRuns(rows,rhs)){
+    const top=yy(run[0].air_temp_c),bottom=yy(run.at(-1).air_temp_c);
+    group.append(svg("rect",{x,y:top,width:w,height:bottom-top,fill:mapColor(5)}));
+    for(const [threshold,fill] of levels)group.append(contourPath(run,rhs,threshold,xx,yy,x,fill));
+  }
+  return group;
+}
 function renderMap(chart,reading){
   const host=q("cvMap"),x=76,y=10,w=509,h=286;
   const root=svg("svg",{viewBox:"0 0 606 350",direction:"ltr",role:"img","aria-label":t(chart?.metric==="air_vpd_kpa"?"airMap":"map"),"font-size":16});
   const rows=chart?.rows||[],rhs=chart?.rh_percent||[];
   const targeted=Array.isArray(chart?.target_kpa)&&chart.target_kpa.length===2;
-  const stateColors={below_target:mapColor(0),within_target:mapColor(2),above_target:mapColor(5),condensation:color("condensation")};
   const low=Math.min(10,...rows.map(row=>row.air_temp_c)),high=Math.max(40,...rows.map(row=>row.air_temp_c));
   const xx=r=>x+(100-r)*w/100,yy=temp=>y+(temp-low)*h/(high-low);
-  const ts=edges(rows.map(row=>row.air_temp_c),low,high),hs=edges(rhs,0,100);
-  const g=svg("g",{"shape-rendering":"crispEdges"});
-  rows.forEach((row,i)=>row.cells.forEach((cell,j)=>{
-    if(!Number.isFinite(cell.vpd_kpa))return;
-    g.append(svg("rect",{x:xx(hs[j+1]),y:yy(ts[i]),width:xx(hs[j])-xx(hs[j+1])+.1,height:yy(ts[i+1])-yy(ts[i])+.1,fill:targeted?(stateColors[cell.state]||color("grid")):mapColor(band(cell.vpd_kpa))}));
-  }));
-  root.append(g);
-  if(!rows.length)root.append(svg("rect",{x,y,width:w,height:h,fill:color("grid")}),txt(x+w/2,y+h/2,t("pending")));
+  root.append(svg("rect",{x,y,width:w,height:h,fill:color("grid")}));
+  root.append(mapContours(rows,rhs,chart?.target_kpa,xx,yy,x,w));
+  if(!rows.length)root.append(txt(x+w/2,y+h/2,t("pending")));
   for(let temp=Math.ceil(low/5)*5;temp<=high;temp+=5)root.append(txt(64,yy(temp)+5,temp+"°",{"text-anchor":"end"}));
   for(let rh=100;rh>=0;rh-=20)root.append(txt(xx(rh),319,rh+"%"));
   const c=chart?.current||reading;

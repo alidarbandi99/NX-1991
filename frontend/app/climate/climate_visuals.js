@@ -45,3 +45,30 @@ export function renderLightVisuals(root, result, t, format) {
     observationPlot(t("lightIntervalChart"),intervals,"µmol/m²/s",format)
   ]);
 }
+
+/* Visualization only: interpolate the RH crossing of an engine-supplied VPD
+ * threshold. No new physical model or extrapolated measurements are used. */
+export function vpdContourBoundary(row, humidities, threshold) {
+  const values = row.cells.map(cell => cell.vpd_kpa);
+  if (threshold >= values[0]) return humidities[0];
+  if (threshold <= values.at(-1)) return humidities.at(-1);
+  const index = values.findIndex(value => value <= threshold);
+  const fraction = (values[index - 1] - threshold) / (values[index - 1] - values[index]);
+  return humidities[index - 1] + fraction * (humidities[index] - humidities[index - 1]);
+}
+
+export function vpdContourRuns(rows, humidities) {
+  const runs = [];
+  if (humidities.length < 2 || humidities[0] !== 0 || humidities.at(-1) !== 100) return runs;
+  let run = [];
+  for (const row of rows) {
+    const valid = row.cells.length === humidities.length && row.cells.every(cell => Number.isFinite(cell.vpd_kpa));
+    if (valid) run.push(row);
+    else {
+      if (run.length > 1) runs.push(run);
+      run = [];
+    }
+  }
+  if (run.length > 1) runs.push(run);
+  return runs;
+}
