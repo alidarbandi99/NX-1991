@@ -125,4 +125,4 @@ def test_climate_has_one_runtime_stylesheet_and_shared_palette() -> None:
     for token in ("background", "surface", "border", "climate", "focus", "touch-min", "card-radius"):
         assert f"var(--ag-{token})" in css
     overview = markup.split('<section id="climateV4"', 1)[1].split('<section id="climateDetailPanel"', 1)[0]
-    assert not re.search(r"#[0-9a-fA-F]{6}\\b", overview)
+    assert not re.search(r"#[0-9a-fA-F]{6}\b", overview)
