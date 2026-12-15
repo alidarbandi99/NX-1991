@@ -531,6 +531,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
       if (view === "settings" && previousView !== "settings") returnFromSettings = previousView;
       workspaceTab = { dashboard: "home", map: "map", settings: "profile", reports: "reports" }[view] ?? "modules";
       setTab(workspaceTab);
+      if (view === "map") atlas.activate();
       if (view === "dashboard") { updateFieldLog(); mobileHome.onView(); }
     },
     onHistory: updateHistory,

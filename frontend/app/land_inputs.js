@@ -8,12 +8,12 @@ const BANKS=["atlasRecords","landUse","landCrop-bank","landYear","landLayer","la
 const el=(tag,content)=>{const node=document.createElement(tag);if(content!==undefined)node.textContent=content;return node;};
 export function mountAtlasInputEditors({i18n,parseAssayInput}){
   const root=document.getElementById("mobileAtlas"),t=k=>i18n.t("land."+k);
-  const dialog=el("dialog");dialog.className="atlas-compact-dialog";dialog.setAttribute("aria-labelledby","atlasCompactTitle");
+  const dialog=el("dialog");dialog.id="atlasCompactEditor";dialog.className="atlas-compact-dialog";dialog.setAttribute("aria-labelledby","atlasCompactTitle");
   const title=el("h3");title.id="atlasCompactTitle";
   const body=el("div"),close=el("button");close.type="button";close.className="atlas-compact-close";
   dialog.append(title,body,close);root.append(dialog);
   close.addEventListener("click",()=>dialog.close());
-  const mobile=()=>document.documentElement.dataset.uiLayout==="mobile";
+  dialog.addEventListener("agrinest:dialog-replay",event=>event.preventDefault());
   const label=input=>input.closest("label")?.querySelector("span")?.textContent||input.getAttribute("aria-label")||input.closest("label")?.firstChild?.textContent||t("field");
   function show(input){
     title.textContent=label(input);close.textContent=i18n.t("tissue.close");body.replaceChildren();dialog.showModal();
@@ -22,7 +22,7 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
     if(dialog.open)dialog.close();input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));
   }
   function numeric(input){
-    if(dialog.open||!mobile())return;
+    if(dialog.open)return;
     const pair=[["landLon","landLat"],["landWest","landSouth"],["landEast","landNorth"]].find(ids=>ids.includes(input.id));
     const originals=pair?pair.map(id=>document.getElementById(id)):[input];
     show(input);
@@ -62,6 +62,19 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
       button.addEventListener("click",()=>{dialog.close();onSelect(option.value);});list.append(button);
     }
     if(!options.length)list.append(el("p",t("empty")));
+    if (options.length>8) {
+      const search=el("input"),empty=el("p",i18n.t("home.noSearchResults"));
+      search.type="search";
+      search.placeholder=i18n.t("home.search");
+      search.setAttribute("aria-label",search.placeholder);
+      empty.hidden=true;
+      search.addEventListener("input",()=>{
+        const term=search.value.trim().toLocaleLowerCase();
+        for(const item of list.children) item.hidden=!item.textContent.toLocaleLowerCase().includes(term);
+        empty.hidden=Boolean(list.querySelector("button:not([hidden])"));
+      });
+      body.append(search,empty);
+    }
     body.append(list);(list.querySelector('button[aria-pressed="true"]:not(:disabled)')||list.querySelector("button:not(:disabled)"))?.focus();
   }
   function manualEntry(input){
@@ -71,7 +84,7 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
     form.addEventListener("submit",event=>{event.preventDefault();commit(input,value.value.trim());});
   }
   function cropBank(input){
-    if(!mobile()||dialog.open)return;
+    if(dialog.open)return;
     const picker=document.getElementById("landCrop-bank");
     if(!picker)return;
     choose(label(input),Array.from(picker.options).filter(o=>o.value),value=>commit(picker,value),input);
@@ -82,31 +95,41 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
   }
   for(const id of Object.keys(ATLAS_NUMBER_LIMITS)){
     const input=document.getElementById(id);
+    input?.addEventListener("pointerdown",event=>event.preventDefault());
     input?.addEventListener("click",()=>numeric(input));
-    input?.addEventListener("keydown",event=>{if(mobile()&&event.key==="Enter"){event.preventDefault();numeric(input);}});
+    input?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();numeric(input);}});
   }
   const crop=document.getElementById("landCrop");
+  crop?.addEventListener("pointerdown",event=>event.preventDefault());
   crop?.addEventListener("click",()=>cropBank(crop));
-  crop?.addEventListener("keydown",event=>{if(mobile()&&event.key==="Enter"){event.preventDefault();cropBank(crop);}});
+  crop?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();cropBank(crop);}});
   const isBank=input=>input?.matches("select")&&(BANKS.includes(input.id)||Boolean(input.closest("#landOutput")));
   // Delegate so dynamically rendered report, comparison and dossier banks use the same compact UI.
   root.addEventListener("pointerdown",event=>{
     const input=event.target.closest("select");
-    if(!isBank(input)||!mobile()||input.disabled||event.button!==0)return;
+    if(!isBank(input)||input.disabled||event.button!==0)return;
     event.preventDefault();bank(input);
   });
   root.addEventListener("keydown",event=>{
     const input=event.target.closest("select");
-    if(!isBank(input)||!mobile()||!["Enter"," "].includes(event.key))return;
+    if(!isBank(input)||!["Enter"," "].includes(event.key))return;
     event.preventDefault();bank(input);
   });
   function source(data){
     if(dialog.open)return;
-    const url=new URL(data.source);
-    if(url.protocol!=="https:"||url.username||url.password)return;
     title.textContent=t("atlasSource");close.textContent=i18n.t("tissue.close");body.replaceChildren();
+    let url;
+    try { url=new URL(data.source); } catch { url=null; }
+    if(url?.protocol!=="https:"||url.username||url.password){
+      body.append(el("p",data.provider||data.kind||"—"),el("p",data.retrieved||"—"));
+      dialog.showModal();
+      return;
+    }
     const link=el("a",url.hostname);link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";
-    body.append(link,el("p",data.scene?.datetime||data.retrieved||"—"));
+    const address=el("p",url.href);
+    address.dir="ltr";
+    address.className="atlas-source-address";
+    body.append(link,address,el("p",data.scene?.datetime||data.retrieved||"—"));
     dialog.showModal();link.focus();
   }
   return {bank,choose,source,close:()=>{if(dialog.open)dialog.close();}};

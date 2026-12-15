@@ -975,3 +975,86 @@ html[data-ui-layout="mobile"] #mobileAtlas #landCrop-bank {
 }
 
 #mobileAtlas .atlas-location-actions, #mobileAtlas .atlas-location-messages{background:var(--ag-stem-panel)}
+
+#mobileAtlas .atlas-full-resolution{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+}
+
+#mobileAtlas .atlas-location-tiles .atlas-full-resolution img{
+  position:static;
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:none;
+  object-fit:cover;
+  border-radius:0;
+}
+
+#mobileAtlas .atlas-location-boundary:not([hidden]){
+  z-index:2;
+}
+
+#mobileAtlas .atlas-location-actions button[data-atlas-save-layer]{
+  flex:1 0 6rem;
+  color:var(--ag-green);
+  background:var(--ag-active);
+  border-color:var(--ag-green);
+}
+
+#mobileAtlas #atlasCompactEditor{
+  background:linear-gradient(145deg,var(--ag-stem-soft),var(--ag-stem-panel)) var(--ag-stem-panel);
+  border-color:var(--ag-stem-border);
+  overflow:auto;
+  box-sizing:border-box;
+  height:auto;
+  min-height:0;
+}
+
+html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
+
+#mobileAtlas #atlasCompactEditor :is(input,button){
+  min-height:44px;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  border-radius:10px;
+  white-space:normal;
+  line-height:1.55;
+}
+
+#mobileAtlas #atlasCompactEditor input{
+  background:var(--ag-background);
+  color:var(--ag-text);
+  border:1px solid var(--ag-cyan);
+  padding:8px;
+  margin-block:5px;
+}
+
+#mobileAtlas #atlasCompactEditor .atlas-bank-list button:not([aria-pressed="true"]){
+  color:var(--ag-cyan);
+  background:var(--ag-surface);
+  border:1px solid var(--ag-border);
+}
+
+#mobileAtlas #atlasCompactEditor :is([type="submit"],[aria-pressed="true"]){
+  background:var(--ag-green);
+  color:var(--ag-background);
+}
+
+#mobileAtlas #atlasCompactEditor [hidden]{display:none}
+
+#mobileAtlas #atlasCompactEditor :is(p,a,.atlas-bank-list button){
+  user-select:text;
+  overflow-wrap:anywhere;
+}
+
+#mobileAtlas .atlas-source-address{
+  color:var(--ag-cyan);
+  font-size:12px;
+  line-height:1.6;
+  max-height:18dvh;
+  overflow:auto;
+}

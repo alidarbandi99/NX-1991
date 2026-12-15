@@ -107,11 +107,25 @@ try{
   await page.keyboard.press("Escape");await preview.waitFor({state:"hidden"});
   for(const layer of ["tcc","map","fcc"]){
     await atlas.locator(`[data-atlas-layer="${layer}"]`).click();
+    await preview.waitFor();
+    assert.equal(await preview.getAttribute("data-preview-layer"),layer);
+    assert.equal(await preview.locator("[data-atlas-save-layer]").isVisible(),true);
+    await preview.locator("[data-atlas-picker-close]").click();
+    await atlas.locator('[data-atlas-target="layers"]').click();
+    await compact.locator(`[data-atlas-choice="${layer}"]`).click();
     await page.locator("#landLayer").waitFor();
     await page.waitForFunction(value=>document.querySelector("#landLayer").value===value,layer);
     await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
   }
-  console.log("ATLAS DIRECT LAYERS, RECENTER AND ZOOM OUT PASS");
+  await atlas.locator('[data-atlas-layer="tcc"]').click();
+  await preview.locator("[data-atlas-save-layer]").click();
+  await page.waitForFunction(async()=>{
+    const {listReports}=await import("/app/land_store.js");
+    return (await listReports()).some(r=>r.field.name==="Atlas OSM test field" && r.data?.layer==="tcc" && r.data.image.startsWith("data:image/png;base64,"));
+  },null,{timeout:60000});
+  await preview.locator("[data-atlas-picker-close]").click();
+  await page.waitForFunction(()=>document.querySelector("#atlasMapImage").naturalWidth>0);
+  console.log("ATLAS DIRECT LAYERS, OFFLINE FIELD IMAGE, RECENTER AND ZOOM OUT PASS");
   // Exercise the dashboard road layer, not just its preview-layer counterpart.
   await atlas.locator('[data-atlas-layer="road"]').click();
   await preview.waitFor();
