@@ -182,6 +182,14 @@ async function manual(page, dialog) {
   await capture(page,dialog,"fa-readings");
   await dialog.locator("#climateApplyReading").click();
   await dialog.waitFor({state:"hidden"});
+  const dashboard=page.locator("#climateV4");
+  await dashboard.waitFor();
+  assert.equal(await dashboard.locator("button").count(),3);
+  assert.equal(await dashboard.locator("img,video,canvas").count(),0);
+  assert.match(await dashboard.locator('[data-chart="light"] .cv-key').innerText(),/500/);
+  assert.match(await dashboard.locator('[data-chart="light"] .cv-key').innerText(),/1,000|1000/);
+  assert.equal(await dashboard.locator('[data-chart="temp"] polyline').count(),0);
+  assert.equal(await dashboard.locator('[data-chart="temp"]').getAttribute("data-climate-state"),"within");
   await route(dialog,"readings","readings");
   assert.equal(await dialog.locator('input[aria-label="air_temp_c"]').inputValue(),"25");
   await dialog.locator("#climateApplyReading").click();

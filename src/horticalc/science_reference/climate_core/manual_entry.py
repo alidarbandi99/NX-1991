@@ -117,7 +117,12 @@ def analyze_manual(r: ManualClimateReading) -> dict:
     light = snapshot_light(r)
     advice = moisture_advice(r, physics, target)
     expert = diagnose(r, physics, chart["conditional_target_rh"])
+    status = {row["metric"]: row["status"] for row in expert["diagnoses"]}
+    if physics["leaf_condensation_possible"] is True:
+        for metric in ("leaf_temp_c", "leaf_vpd_kpa", "dewpoint_c"):
+            status[metric] = "condensation"
     return {
+        "dashboard_status": status,
         "farmer_advice_fa": farmer_advice_fa(r, physics, light, advice, expert),
         "light_snapshot": light,
         "inside_minus_outside_co2_ppm": r.co2_ppm-r.outside_co2_ppm if r.co2_ppm is not None and r.outside_co2_ppm is not None else None,

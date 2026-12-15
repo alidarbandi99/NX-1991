@@ -5,7 +5,7 @@ const q=id=>document.getElementById(id);
 const lex={
  basic:["Basic information","اطلاعات پایه"],temperature:["Temperature","دما"],humidity:["Humidity","رطوبت"],light:["Light","نور"],gas:["Gas and air flow","گاز و جریان هوا"],
  apply:["Save settings","ذخیره تنظیمات"],reset:["Reset","بازنشانی"],copy:["Copy","کپی"],download:["Download PDF","دانلود"],save:["Save report","ذخیره گزارش"],
- example:["Example values — confirm your measurements before saving.","اعداد نمونه هستند؛ قبل از ذخیره، اندازه‌گیری‌های خود را تأیید کنید."],
+ example:["Editable initial values — calculated by the climate engine; confirm before saving.","مقادیر اولیه قابل ویرایش؛ محاسبه‌شده با موتور اقلیم. قبل از ذخیره با اندازه‌گیری خود تطبیق دهید."],
  empty:["Enter and save measurements in Settings.","اندازه‌گیری‌ها را در تنظیمات وارد و ذخیره کنید."],
  saved:["Report saved.","گزارش ذخیره شد."],savedReports:["Saved reports","گزارش‌های ذخیره‌شده"],current:["Current report","گزارش فعلی"],
  noProfile:["No documented climate profile","بدون پروفایل اقلیمی مستند"],outside_ppfd_umol_m2_s:["Outdoor light (PPFD)","نور بیرون گلخانه (PPFD)"],

@@ -1159,3 +1159,39 @@ html[lang="fa"] #climateDetailPanel :is(.cs-grid, .cs-actions, .cs-report-action
 #climateDetailPanel .cs-report-actions button:disabled {
   opacity: .45;
 }
+
+/* Engine-supplied status, shared palette. */
+#climateV4 [data-climate-state="within"] {
+  --cv-assessment: var(--ag-climate-state-good);
+}
+
+#climateV4 [data-climate-state="below"] {
+  --cv-assessment: var(--ag-climate-state-warning);
+}
+
+#climateV4 :is([data-climate-state="above"], [data-climate-state="condensation"]) {
+  --cv-assessment: var(--ag-climate-state-high);
+}
+
+#climateV4 :is(.cv-chart, .cv-metric)[data-climate-state]:not([data-climate-state="unclassified"], [data-climate-state="missing"]) {
+  border-color: var(--cv-assessment);
+}
+
+#climateV4 :is(.cv-reading, .cv-metric)[data-climate-state] strong,
+#climateV4 .cv-key b[data-climate-state] {
+  color: var(--cv-assessment, var(--ag-climate-page-accent));
+}
+
+#climateV4 .cv-trend-mark {
+  color: var(--cv-assessment, var(--ag-climate-page-accent));
+}
+
+#climateV4 .cv-status[data-state="below_target"] {
+  color: var(--ag-climate-state-warning);
+  border-color: var(--ag-climate-state-warning);
+}
+
+#climateV4 .cv-status:is([data-state="above_target"], [data-state="condensation"]) {
+  color: var(--ag-climate-state-high);
+  border-color: var(--ag-climate-state-high);
+}

@@ -44,6 +44,10 @@
   --ag-climate-map-5: #EB4C4B;
   --ag-climate-map-cross: #EEF7F7;
   --ag-climate-map-marker: #F2F6F7;
+  --ag-climate-state-good: var(--ag-green);
+  --ag-climate-state-warning: var(--ag-climate-map-3);
+  --ag-climate-state-high: var(--ag-climate-map-5);
+  --ag-climate-page-condensation: var(--ag-climate-map-5);
   --ag-atlas: #58C4D8;
   --ag-water: var(--ag-cyan);
   --ag-soil: var(--ag-amber);
