@@ -1,6 +1,6 @@
 import { copyText } from "./notifications.js";
 import { printFarmerReport } from "./farmer_report.js";
-export function mountClimateCloud({ api, i18n, getReading, openReadings }) {
+export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openReadings }) {
   const root = document.getElementById("climateCloudForm");
   const t = key => i18n.t("science." + key);
   const el = (tag, text) => {
@@ -46,18 +46,32 @@ export function mountClimateCloud({ api, i18n, getReading, openReadings }) {
     output.replaceChildren();
     copy.disabled = print.disabled = true;
   }
+  function appendAction(action, nf) {
+    output.append(el("p",t("expert_" + action.code) + " · " + t(action.metric) + ": " +
+      nf.format(action.current) + " → " + (action.relation === "greater_than" ? "> " : "") +
+      nf.format(action.target) + " " + action.unit));
+  }
+  function renderLocal(expert, nf) {
+    if (!expert) return;
+    output.append(el("h3",t("expertTitle")));
+    for (const row of expert.diagnoses) {
+      output.append(el("p",t(row.metric) + ": " + nf.format(row.value) + " " + row.unit +
+        " | " + t("expert_" + row.status) + " | " + nf.format(row.min) + "–" + nf.format(row.max)));
+    }
+    for (const action of expert.actions) appendAction(action, nf);
+    if (expert.constraint_conflict) output.append(el("p",t("expertConflict")));
+    if (expert.required_measurements.includes("leaf_temp_c")) output.append(el("p",t("leaf_missing")));
+  }
   function render() {
     output.replaceChildren();
     if (!report) return;
-    if (!report.reviews.length) output.append(el("p",t("cloudNoActions")));
     const nf = new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3});
+    renderLocal(report.local_expert, nf);
+    if (!report.reviews.length && !report.local_expert?.actions.length) output.append(el("p",t("cloudNoActions")));
     for (const row of report.reviews) {
       output.append(el("h3",row.model));
       output.append(el("p",t("cloud_" + row.status)));
-      const action = row.selected_action;
-      if (action) output.append(el("p",t("expert_" + action.code) + " · " + t(action.metric) + ": " +
-        nf.format(action.current) + " → " + (action.relation === "greater_than" ? "> " : "") +
-        nf.format(action.target) + " " + action.unit));
+      for (const action of row.ranked_actions || []) appendAction(action, nf);
     }
     if (report.agreement !== null) output.append(el("p",t(report.agreement ? "cloudAgree" : "cloudDisagree")));
     copy.disabled = print.disabled = false;
@@ -84,7 +98,16 @@ export function mountClimateCloud({ api, i18n, getReading, openReadings }) {
       if (ticket!==revision) return;
       report=data;
       render();
-    } catch (error) {if (ticket===revision) status.textContent=error.message;}
+    } catch (error) {
+      if (ticket===revision) {
+        status.textContent=error.message;
+        const expert=getLocalExpert();
+        if (expert) {
+          report={local_expert:expert,reviews:[],agreement:null};
+          render();
+        }
+      }
+    }
     finally {run.disabled=false;}
   });
   copy.addEventListener("click",async()=>{

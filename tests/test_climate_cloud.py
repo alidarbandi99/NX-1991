@@ -1,6 +1,6 @@
 import pytest
 
-from api.climate_cloud import _validate_choice
+from api.climate_cloud import _validate_choice, _validate_plan
 
 
 def test_cloud_cannot_override_local_priority():
@@ -30,3 +30,27 @@ def test_cloud_without_credentials_is_explicit(api_client, monkeypatch):
     }
     assert api_client.post("/climate/cloud/analyze", json=payload).status_code == 503
     assert api_client.post("/climate/cloud/analyze", json={**payload, "consent": False}).status_code == 422
+
+
+
+def test_cloud_plan_preserves_all_actions_and_priorities():
+    actions = [{"priority": 1}, {"priority": 2}, {"priority": 2}, {"priority": 4}]
+    assert _validate_plan({"action_indices": [0, 2, 1, 3]}, actions) == [0, 2, 1, 3]
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        {"action_indices": [1, 0, 2, 3]},
+        {"action_indices": [0, 1, 1, 3]},
+        {"action_indices": [0, 1, 2]},
+        {"action_indices": [False, 1, 2, 3]},
+        {"action_indices": [0, 1, 2, 4]},
+        {"action_indices": [0, 1, 2, 3], "target": 99},
+        {"action_index": 0},
+        None,
+    ],
+)
+def test_cloud_rejects_invalid_or_invented_plan(output):
+    with pytest.raises(ValueError):
+        _validate_plan(output, [{"priority": 1}, {"priority": 2}, {"priority": 2}, {"priority": 4}])

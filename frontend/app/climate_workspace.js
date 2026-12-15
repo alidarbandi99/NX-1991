@@ -460,7 +460,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   });
   lightPicker = mountLightPlanner({ api, i18n, exportReport });
   mountClimateEngineering({ api, i18n, exportReport });
-  cloud = mountClimateCloud({ api, i18n, getReading: () => report?.reading, openReadings: () => openOverviewDetail("readings") });
+  cloud = mountClimateCloud({ api, i18n, getReading: () => report?.reading, getLocalExpert: () => report?.expert, openReadings: () => openOverviewDetail("readings") });
   mountClimateSensors({ api, i18n, exportReport });
   function setMode(online) {
     const changed = onlineMode !== online;

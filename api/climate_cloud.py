@@ -64,6 +64,23 @@ def _validate_choice(output, actions):
     return index
 
 
+def _validate_plan(output, actions):
+    """Accept only a complete permutation respecting local safety priorities."""
+    if not isinstance(output, dict) or set(output) != {"action_indices"}:
+        raise ValueError("Invalid cloud plan")
+    indices = output["action_indices"]
+    if not isinstance(indices, list) or len(indices) != len(actions):
+        raise ValueError("Incomplete cloud plan")
+    if any(type(index) is not int or not 0 <= index < len(actions) for index in indices):
+        raise ValueError("Invalid action index")
+    if len(set(indices)) != len(actions):
+        raise ValueError("Duplicate action index")
+    priorities = [actions[index]["priority"] for index in indices]
+    if priorities != sorted(priorities):
+        raise ValueError("Cloud plan violated local priority")
+    return indices
+
+
 def _remote_choice(provider, key, actions, diagnoses):
     endpoint, model, _ = PROVIDERS[provider]
     # No identifiers, timestamps, calibration text, user notes or full raw reports.
@@ -74,10 +91,10 @@ def _remote_choice(provider, key, actions, diagnoses):
             {
                 "role": "system",
                 "content": (
-                    "Choose the best first action from these greenhouse actions, "
-                    "respecting lowest numerical priority first. Return only JSON "
-                    'with one key "action_index" (zero-based integer). '
-                    "Do not invent settings or issue hardware commands."
+                    "Order all supplied greenhouse actions, with lowest numerical priority first. "
+                    "Within each equal priority, rank the most useful actions first. "
+                    'Return only JSON with one key "action_indices", an array of all zero-based indices, '
+                    "each exactly once. Do not invent settings or issue hardware commands."
                 ),
             },
             {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
@@ -103,7 +120,7 @@ def _remote_choice(provider, key, actions, diagnoses):
             raise ValueError("Oversized response")
         decoded = json.loads(raw)
         output = json.loads(decoded["choices"][0]["message"]["content"])
-        return _validate_choice(output, actions)
+        return _validate_plan(output, actions)
     except HTTPError as exc:
         status = 429 if exc.code == 429 else 502
         raise HTTPException(status, detail="Cloud provider rejected the request") from exc
@@ -117,7 +134,7 @@ def _review(provider, actions, diagnoses):
     if not key:
         return {"provider": provider, "model": model, "status": "not_configured"}
     try:
-        index = _remote_choice(provider, key, actions, diagnoses)
+        indices = _remote_choice(provider, key, actions, diagnoses)
     except HTTPException as exc:
         status = "rate_limited" if exc.status_code == 429 else "unavailable"
         return {"provider": provider, "model": model, "status": status}
@@ -125,8 +142,9 @@ def _review(provider, actions, diagnoses):
         "provider": provider,
         "model": model,
         "status": "received",
-        "action_index": index,
-        "selected_action": actions[index],
+        "action_index": indices[0],
+        "selected_action": actions[indices[0]],
+        "ranked_actions": [actions[index] for index in indices],
     }
 
 
@@ -140,7 +158,10 @@ def cloud_analyze(payload: CloudRequest) -> dict:
     expert = analyze_manual(payload.reading)["expert"]
     actions = expert["actions"]
     if not actions:
-        return {"reviews": [], "agreement": None, "cloud_called": False, "automatic_actuator_commands": []}
+        return {
+            "reviews": [], "agreement": None, "cloud_called": False,
+            "local_expert": expert, "automatic_actuator_commands": [],
+        }
     with ThreadPoolExecutor(max_workers=2) as pool:
         futures = [pool.submit(_review, p, actions, expert["diagnoses"]) for p in providers]
         reviews = [future.result() for future in futures]
@@ -148,6 +169,7 @@ def cloud_analyze(payload: CloudRequest) -> dict:
     agreement = valid[0]["action_index"] == valid[1]["action_index"] if len(valid) == 2 else None
     return {
         "reviews": reviews,
+        "local_expert": expert,
         "agreement": agreement,
         "cloud_called": any(r["status"] != "not_configured" for r in reviews),
         "automatic_actuator_commands": [],
