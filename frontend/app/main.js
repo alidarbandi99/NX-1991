@@ -1,3 +1,4 @@
+import { readNutritionWater } from "./nutrition_water_payload.js";
 import "./platform_layout.js";
 import * as api from "./api.js";
 import { mountPlantTissue } from "./plant_tissue.js";
@@ -360,9 +361,7 @@ function buildTargetProfile(name, includeSetup) {
     includeSetup,
     liters: units.liters,
     waterProfile: water.selectedProfile,
-    waterMgPerL: water.buildWaterPayload(),
-    roMgPerL: water.buildRoPayload(),
-    osmosisPercent: includeSetup ? water.requireOsmosisPercent() : undefined,
+    ...readNutritionWater(water, { osmosis: includeSetup ? "required" : "omitted" }),
     allowedFertilizers: solver.allowedFertilizers,
     fixedGrams: solver.fixedGrams,
     phAdjusterNames: solver.phAdjusterNames,

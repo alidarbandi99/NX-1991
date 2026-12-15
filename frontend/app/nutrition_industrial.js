@@ -1,3 +1,4 @@
+import { nutritionSourceWaterFields } from "./nutrition_water_payload.js";
 import { renderAcidSolverReview } from "./acid_report_view.js";
 import { replaceAcidAdjusters } from "./stock_acid_view.js";
 
@@ -44,11 +45,7 @@ export function createNutritionIndustrial({
     },
     getRecipe: () => calculator.currentRequest,
     getTargets: () => solver.targets,
-    getWater: () => ({
-      mg_per_l: water.buildWaterPayload(),
-      ro_mg_per_l: water.buildRoPayload?.() ?? undefined,
-      osmosis_percent: water.osmosisPercent,
-    }),
+    getWater: () => nutritionSourceWaterFields(water, { osmosis: "draft" }),
     onDisplayResult(result) {
       const shown = result || calculator.lastCalculation;
       if (shown) water.renderCalculation(shown);

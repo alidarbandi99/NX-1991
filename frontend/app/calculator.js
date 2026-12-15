@@ -1,3 +1,4 @@
+import { nutritionRecipeWaterFields } from "./nutrition_water_payload.js";
 import { createSearchableCombobox } from "./fertilizer_controls.js";
 import { renderCalculatorVisuals } from "./nutrition_visuals.js";
 import {
@@ -455,9 +456,7 @@ function buildPayload() {
     liters: units.liters,
     fertilizers: buildSelectedFertilizerEntries(),
     ph_adjuster_names: selectedAdjusters(),
-    water_mg_l: water.buildWaterPayload(),
-    ro_mg_per_l: water.buildRoPayload?.() ?? undefined,
-    osmosis_percent: water.requireOsmosisPercent(),
+    ...nutritionRecipeWaterFields(water),
     urea_as_nh4: ureaAsNh4,
   };
 }
@@ -586,11 +585,7 @@ function buildRecipePayload(name, fertilizers, ureaAsNh4) {
     fertilizers_allowed: getSolverAllowed(),
     urea_as_nh4: ureaAsNh4,
   };
-  payload.water_mg_l = water.buildWaterPayload();
-  const ro = water.buildRoPayload();
-  if (ro != null) payload.ro_mg_per_l = ro;
-  payload.osmosis_percent = water.requireOsmosisPercent();
-  return payload;
+  return { ...payload, ...nutritionRecipeWaterFields(water, { omitMissingRo: true }) };
 }
 
 function buildSolutionSnapshot() {

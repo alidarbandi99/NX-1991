@@ -1,3 +1,4 @@
+import { readNutritionWater } from "./nutrition_water_payload.js";
 import { farmerBatchLiters } from "./farmer_stock_settings.js";
 import { scaleAmountsByVolume } from "./scaling.js";
 import { buildSolvePayload as createSolvePayload } from "./solver_payload.js";
@@ -52,9 +53,7 @@ export function buildNutritionPayload({
     fertilizerStock: economics.stock(),
     liters,
     targetValues: draft?.targets ?? solverTargetValues,
-    waterMgPerL: water.buildWaterPayload(),
-    roMgPerL: water.buildRoPayload?.(),
-    osmosisPercent: water.requireOsmosisPercent(),
+    ...readNutritionWater(water),
     allowedFertilizers: allowed,
     fixedGrams,
     phAdjusterNames: farmer ? [] : [...solverAdjusters],
