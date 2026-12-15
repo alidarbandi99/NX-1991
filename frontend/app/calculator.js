@@ -1,3 +1,4 @@
+import { nutritionIonBalanceValues } from "./nutrition_result_values.js";
 import { nutritionRecipeWaterFields } from "./nutrition_water_payload.js";
 import { createSearchableCombobox } from "./fertilizer_controls.js";
 import { renderCalculatorVisuals } from "./nutrition_visuals.js";
@@ -225,9 +226,9 @@ function buildCalculatorClipboardText() {
     )
   );
 
-  const balance = lastCalculation?.ion_balance || {};
-  const rawCbe = balance.raw_cbe_percent_signed ?? balance.error_percent_signed;
-  const dinCbe = balance.din_38402_62_percent_signed ?? (Number.isFinite(rawCbe) ? rawCbe * 2 : null);
+  const balance = nutritionIonBalanceValues(lastCalculation?.ion_balance);
+  const rawCbe = balance.raw_cbe_percent_signed;
+  const dinCbe = balance.din_38402_62_percent_signed;
   lines.push("");
   lines.push(t("calculator.ionBalance"));
   lines.push(

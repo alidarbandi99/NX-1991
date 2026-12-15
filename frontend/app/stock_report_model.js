@@ -1,4 +1,4 @@
-import { acidAccountingQuantities, irrigationAcidLines } from "./stock_acid_view.js";
+import { acidAccountingQuantities, irrigationAcidLines } from "./stock_acid_report.js";
 import { buildAlignedRows, buildDoseTable } from "./formatting.js";
 import { manualECReportLines } from "./stock_inventory_view.js";
 import { stockMassBalanceLines } from "./stock_mass_balance_view.js";

@@ -3,7 +3,7 @@ import { farmerBatchLiters } from "./farmer_stock_settings.js";
 import { scaleAmountsByVolume } from "./scaling.js";
 import { buildSolvePayload as createSolvePayload } from "./solver_payload.js";
 import { farmerAutomaticStockSettings } from "./farmer_stock_settings.js";
-import { manualAcidSolveSettings } from "./stock_acid_view.js";
+import { manualAcidSolveSettings } from "./stock_acid_model.js";
 
 // Both proposal and final calculation consume the same projected stock draft.
 // Industrial flow and prepared inventory remain owned by the stock controller.

@@ -1,6 +1,6 @@
 import { nutritionSourceWaterFields } from "./nutrition_water_payload.js";
 import { renderAcidSolverReview } from "./acid_report_view.js";
-import { replaceAcidAdjusters } from "./stock_acid_view.js";
+import { replaceAcidAdjusters } from "./stock_acid_model.js";
 
 // One stock controller for manual preparation, equipment and read-only lab review.
 // Entering the overview never applies a solver result or authorizes injection.

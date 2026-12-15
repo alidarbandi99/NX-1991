@@ -4,7 +4,7 @@ import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "./constants.js";
 import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts } from "./formatting.js";
 import { formatClipboardIonLabel, solverResultDisplayKeys } from "./solver_payload.js";
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
-import { buildStockClipboardText } from "./stocks.js";
+import { buildStockClipboardText } from "./stock_report_model.js";
 import { compactFertilizerLabel } from "./fertilizer_identity.js";
 import { farmerPreparationSection } from "./farmer_preparation_report.js";
 import { reportNumber, reportQuantity, reportDoseRows, reportSectionText } from "./farmer_report_format.js";

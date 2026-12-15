@@ -1,3 +1,4 @@
+import { nutritionIonBalanceValues } from "./nutrition_result_values.js";
 import {
   ION_NITROGEN_EXPANDED_KEY,
   ION_FORMATTER,
@@ -130,16 +131,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
       ["cations_meq_per_l", "anions_meq_per_l"],
       ["raw_cbe_percent_signed", "din_38402_62_percent_signed"],
     ];
-    const values = new Map(entries.map(([key, value]) => [key, value]));
-    if (!values.has("raw_cbe_percent_signed") && values.has("error_percent_signed")) {
-      values.set("raw_cbe_percent_signed", values.get("error_percent_signed"));
-    }
-    if (!values.has("din_38402_62_percent_signed")) {
-      const rawCbe = Number(values.get("raw_cbe_percent_signed"));
-      if (Number.isFinite(rawCbe)) {
-        values.set("din_38402_62_percent_signed", rawCbe * 2.0);
-      }
-    }
+    const values = new Map(Object.entries(nutritionIonBalanceValues(Object.fromEntries(entries))));
 
     const table = document.createElement("table");
     table.classList.add("compact-ion-table", "compact-balance-table");
@@ -168,7 +160,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
       rowKeys.forEach((key) => {
         const cell = document.createElement("td");
         cell.classList.add("compact-ion-cell");
-        const value = Number(values.get(key));
+        const value = values.get(key);
         cell.textContent = Number.isFinite(value)
           ? `${labelMap[key]} ${ionFormatter.format(value)} ${unitMap[key]}`
           : "";

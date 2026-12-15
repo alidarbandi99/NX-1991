@@ -2,17 +2,12 @@ import { labelsFor } from "../i18n/runtime.js";
 import { diagnosticLabel, industrialText } from "./industrial_display.js";
 import { parseAssayInput } from "./formatting.js";
 import { installCompactAcidFields } from "./acid_compact_editor.js";
+import { defaultAcidBank, acidBankChoices, confirmedAcidRows, readManualWaterInputs, readPreparationAcidInputs, iranAcidPreset, readManualAcidInputs, waterFields, endpointKeys, preparationFields } from "./stock_acid_model.js";
 
-// Offline baseline mirrors the API's supported chemical enum; no product assay is assumed.
-export const defaultAcidBank = Object.freeze({
-  irrigation: Object.freeze(["HNO3", "H2SO4", "H3PO4", "C6H8O7", "urea_sulfuric"]),
-  preparation: Object.freeze(["HNO3", "H2SO4", "H3PO4"]),
-});
-export function acidBankChoices(bank, scope) {
-  const values = bank?.[scope];
-  if (!Array.isArray(values)) return defaultAcidBank[scope];
-  return [...new Set(values)].filter(value => defaultAcidBank[scope].includes(value));
-}
+// Preserve the established public imports while consumers move to their owning modules.
+export { defaultAcidBank, acidBankChoices, replaceAcidAdjusters, confirmedAcidRows, manualAcidSolveSettings, readManualWaterInputs, readPreparationAcidInputs, iranAcidPreset, readManualAcidInputs } from "./stock_acid_model.js";
+export { acidAccountingQuantities, irrigationAcidLines } from "./stock_acid_report.js";
+
 function populateAcidBank(select, bank, scope, locale, t) {
   const { acidNames } = labelsFor(locale);
   select.add(new window.Option("—", ""));
@@ -25,225 +20,11 @@ function populateAcidBank(select, bank, scope, locale, t) {
 }
 
 
-// The explicitly confirmed acid plan replaces earlier pH-adjuster doses only.
-export function replaceAcidAdjusters(allowed, fixed, previousRoles, doses) {
-  const previous = new Set(previousRoles);
-  const roles = Object.keys(doses);
-  return {
-    allowed: [...new Set([...allowed.filter(name => !previous.has(name)), ...roles])],
-    fixed: { ...Object.fromEntries(Object.entries(fixed).filter(([name]) => !previous.has(name))), ...doses },
-    roles,
-  };
-}
-
-export function confirmedAcidRows(treatments) {
-  const available = treatments.filter(Boolean);
-  if (!available.length) return null;
-  const amount = row => row.delivered_recipe_amount ?? row.delivered_product_ml;
-  if (available.some(row => row.status !== "estimated" || !Number.isFinite(amount(row)) || amount(row) < 0)) return null;
-  const positive = available.filter(row => amount(row) > 0);
-  return positive.every(row => row.product_declaration) ? positive : null;
-}
-
-export function manualAcidSolveSettings(settings, adjusters) {
-  if (!settings || (!settings.irrigation_acid && !Object.keys(settings.water_acid_advice || {}).length)) return null;
-  return { ...settings, assignments: { ...settings.assignments, ...Object.fromEntries([...adjusters].map(name => [name, settings.assignments?.[name] ?? "separate"])) } };
-}
-
-export function acidAccountingQuantities(row, t) {
-  const format = value => value == null ? "—" : Number(value.toPrecision(5));
-  if ("recipe_g" in row) return ` · ${format(row.expected_g)} g / ${format(row.recipe_g)} g`;
-  if ("recipe_ml" in row) return " · " + t("stock.acidAccountingAmounts", {
-    expected: format(row.expected_ml), actual: format(row.recipe_ml),
-  });
-  return "";
-}
-
-function acidNutrientLine(key, values, t) {
-  const format = (value) => value == null ? "—" : Number(value.toPrecision(5));
-  const lowerBound = (value) => !values.water_complete && value > 0 ? "≥" + format(value) : format(value);
-  return `${key} · ${t("stock.acidCompareNumbers", {
-    water: lowerBound(values.water_complete || values.water_known_mg_per_l > 0 ? values.water_known_mg_per_l : null),
-    acid: format(values.acid_mg_per_l),
-    target: format(values.target_mg_per_l),
-    excess: lowerBound(values.excess_mg_per_l),
-  })} · ${t("stock.acidRemainingNeed", { need: format(values.remaining_need_mg_per_l) })}`;
-}
-
-function acidComparisonLines(comparison, t) {
-  if (!comparison) return [];
-  const lines = [t("stock.acidCompareBasis")];
-  if (comparison.water_budget) {
-    lines.push(t("stock.acidCompareWaterBudget"));
-    for (const [key, values] of Object.entries(comparison.water_budget)) lines.push(acidNutrientLine(key, values, t));
-  }
-  for (const row of comparison.candidates) {
-    lines.push(`${row.chemical} · ${t("stock.acidCompare." + row.status)}${row.reason ? " · " + row.reason : ""}`);
-    if (row.pure_anhydrous_g != null) lines.push(`${t("stock.citric.anhydrous")}: ${Number(row.pure_anhydrous_g.toPrecision(5))} g`);
-    if (row.estimated_product_g != null) lines.push(`${Number(row.estimated_product_g.toPrecision(5))} g`);
-    if (row.pure_acid_g != null) lines.push(t("stock.pureAcidMass", { grams: Number(row.pure_acid_g.toPrecision(5)) }));
-    for (const [key, values] of Object.entries(row.nutrients || {})) lines.push(acidNutrientLine(key, values, t));
-  }
-  return lines;
-}
-
-const localAcidReasons = new Set([
-  "temperature_out_of_model_range", "acid_cannot_raise_ph", "unsupported_inventory",
-  "ambiguous_alkalinity", "ambiguous_carbon", "measured_pH_and_explicit_charge_disagree",
-]);
-
-export function irrigationAcidLines(plan, t) {
-  const row = plan.delivery?.irrigation_acid;
-  if (!row) return [];
-  const basis = `${t("stock.irrigationAcid")} · ${row.chemical} · ${t("stock.finalVolume")} ${row.final_liters} L · ${t("stock.carrierVolume")} ${row.carrier_liters} L`;
-  if (row.reason === "overlapping_direct_treatment") return [basis, t("stock.acidOverlap")];
-  const temperature = row.temperature_source ? `${row.model_temperature_c} °C · ${t("stock.acidTemperature." + row.temperature_source)}` : "";
-  if (row.status !== "estimated") {
-    const reasons = (Array.isArray(row.reason) ? row.reason : [row.reason]).filter(Boolean).map((reason) => {
-      const key = "stock.acidReason." + reason;
-      return localAcidReasons.has(reason) ? t(key) : reason;
-    });
-    return [basis, temperature, t("stock.acidEvidence"), ...reasons, t("stock.acidSafety")].filter(Boolean);
-  }
-  const dose = row.estimated_product_liters == null
-    ? `${Number(row.estimated_product_g.toPrecision(5))} g${row.citric_form && row.citric_form !== "solution" ? "" : " · " + t("stock.acidMassOnly")}`
-    : `${Number(row.estimated_product_liters.toPrecision(5))} L`;
-  const lines = [basis, temperature, `pH ${row.measured_inlet_ph} → ${row.target_ph} · ${dose} · ${row.element} ${Number(row.estimated_final_mg_l.toPrecision(5))} mg/L`, t(row.acid_demand_basis === "product_specific_endpoint" ? "stock.ureaEndpointBasis" : "stock.acidModelBasis", { temperature: row.model_temperature_c })].filter(Boolean);
-  const declared = row.product_declaration || plan.settings?.irrigation_acid || {};
-  if (declared.concentration_wt_percent != null) lines.push(`${t("stock.acidConcentration")}: ${declared.concentration_wt_percent}`);
-  if (declared.density_g_ml != null) lines.push(`${t("stock.acidDensityOptional")}: ${declared.density_g_ml}`);
-  if (Number.isFinite(row.water_alkalinity_mg_l_as_caco3)) {
-    lines.push(t("stock.acidInputAlkalinity", { amount: Number(row.water_alkalinity_mg_l_as_caco3.toPrecision(6)) }));
-  }
-  const treated = row.estimated_treated_water_liters;
-  if (Number.isFinite(treated) && treated > 0) {
-    const liquid = Number.isFinite(row.estimated_product_ml);
-    const amount = liquid ? row.estimated_product_ml : row.estimated_product_g;
-    if (Number.isFinite(amount) && amount >= 0) {
-      lines.push(t("stock.acidPerTreatedM3", { amount: Number((1000 * amount / treated).toPrecision(6)), unit: liquid ? "mL" : "g" }));
-    }
-  }
-  lines.push(t("stock.acidCheckFinalPh"), t("stock.acidSafety"));
-  if (row.citric_form) lines.push(t("stock.citric." + row.citric_form));
-  if (row.nutrient_additions_mg_l) for (const [key, value] of Object.entries(row.nutrient_additions_mg_l)) lines.push(`${key}: ${Number(value.toPrecision(5))} mg/L`);
-  if (row.transfer_available === false) lines.push(t("stock.supplementalAcidReview"));
-  if (row.estimated_treated_water_liters != null) lines.push(t("stock.acidTreatedVolume", { liters: Number(row.estimated_treated_water_liters.toPrecision(6)) }));
-  if (row.alkalinity_basis === "bicarbonate_only_approximation") lines.push(t("stock.acidApproxAlkalinity"));
-  return [...lines, ...acidComparisonLines(row.nutrient_comparison, t)];
-}
-
-const acidFields = {
-  target_ph: { valid: value => value > 0 && value < 14 },
-  concentration_wt_percent: { valid: value => value > 0 && value <= 100 },
-  density_g_ml: { optional: true, valid: value => value > 0 },
-  water_temperature_c: { optional: true, valid: () => true },
-};
-
-const waterFields = {
-  measured_ph: { translation: "stock.chemistryPh", valid: value => value >= 0 && value <= 14 },
-  alkalinity_mg_l_as_caco3: { translation: "stock.waterAlkalinity", valid: value => value >= 0 },
-};
-
-export function readManualWaterInputs(raw) {
-  const values = {};
-  const invalid = [];
-  for (const [key, rule] of Object.entries(waterFields)) {
-    const value = parseAssayInput(raw[key]);
-    if (value !== null && (!Number.isFinite(value) || !rule.valid(value))) {
-      invalid.push(key);
-      values[key] = null;
-    } else values[key] = value;
-  }
-  return { values, invalid };
-}
-
-const endpointKeys = ["product_g_per_l_water", "nitrogen_wt_percent", "sulfur_wt_percent", "inlet_ph", "target_ph", "temperature_c", "alkalinity_mg_l_as_caco3"];
-
-function readUreaEndpoint(raw) {
-  const endpoint = {};
-  const invalid = [];
-  const missing = [];
-  for (const key of endpointKeys) {
-    const value = parseAssayInput(raw["endpoint_" + key]);
-    if (value === null) missing.push("endpoint_" + key);
-    else if (!Number.isFinite(value) || (key !== "temperature_c" && value < 0) || (key.endsWith("ph") && value > 14) || (key.endsWith("percent") && (value <= 0 || value > 100))) invalid.push("endpoint_" + key);
-    else endpoint[key] = value;
-  }
-  if (endpoint.nitrogen_wt_percent / 100 * 60.056 / 28.014 + endpoint.sulfur_wt_percent / 100 * 98.079 / 32.06 > 1 || endpoint.target_ph > endpoint.inlet_ph || endpoint.target_ph === 0 || endpoint.target_ph === 14) invalid.push("endpoint_assay");
-  return { endpoint, invalid, missing, entered: endpointKeys.some(key => String(raw["endpoint_" + key] ?? "").trim()) };
-}
-
-const preparationFields = {
-  water_liters: value => value > 0,
-  alkalinity_meq_l: value => value >= 0,
-  residual_meq_l: value => value >= 0,
-  concentration_wt_percent: value => value > 0 && value <= 100,
-  density_g_ml: value => value > 0,
-};
-
-export function readPreparationAcidInputs(chemical, raw) {
-  const values = {};
-  const invalid = [];
-  const missing = [];
-  if (!chemical) return { advice: null, invalid, missing };
-  if (!defaultAcidBank.preparation.includes(chemical)) return { advice: null, invalid: ["chemical"], missing };
-  for (const [key, valid] of Object.entries(preparationFields)) {
-    const value = parseAssayInput(raw[key]);
-    if (value === null) missing.push(key);
-    else if (!Number.isFinite(value) || !valid(value)) invalid.push(key);
-    else values[key] = value;
-  }
-  if (values.residual_meq_l > values.alkalinity_meq_l) invalid.push("residual_meq_l");
-  return { advice: invalid.length || missing.length ? null : { chemical, ...values }, invalid, missing };
-}
-
 function clearProductAssay(fields) {
   for (const key of ["concentration_wt_percent", "density_g_ml"]) {
     fields[key].value = "";
     fields[key].placeholder = "";
   }
-}
-
-export function iranAcidPreset(chemical, form) {
-  if (chemical === "C6H8O7" && form !== "solution") return { concentration_wt_percent: "99.5" };
-  if (chemical === "urea_sulfuric") return {
-    endpoint_nitrogen_wt_percent: "15",
-    endpoint_sulfur_wt_percent: "18",
-    density_g_ml: "1.5",
-  };
-  return {};
-}
-
-export function readManualAcidInputs(chemical, raw, water = {}) {
-  const values = {};
-  const invalid = [];
-  const missing = [];
-  if (!chemical) return { advice: null, invalid, missing };
-  if (!defaultAcidBank.irrigation.includes(chemical)) return { advice: null, invalid: ["chemical"], missing };
-  invalid.push(...readManualWaterInputs(water).invalid);
-  for (const [key, rule] of Object.entries(acidFields)) {
-    const value = parseAssayInput(raw[key]);
-    if (key === "concentration_wt_percent" && chemical === "urea_sulfuric") continue;
-    if (key === "density_g_ml" && chemical === "C6H8O7" && raw.citric_form !== "solution") continue;
-    if (value === null) {
-      if (!rule.optional) missing.push(key);
-    } else if (!Number.isFinite(value) || !rule.valid(value)) invalid.push(key);
-    else values[key] = value;
-  }
-  if (chemical === "C6H8O7") values.citric_form = raw.citric_form || "anhydrous";
-  const endpoint = readUreaEndpoint(raw);
-  if (!endpoint.invalid.length && !endpoint.missing.length) values.urea_sulfuric_endpoint = endpoint.endpoint;
-  else if (chemical === "urea_sulfuric") {
-    invalid.push(...endpoint.invalid);
-    missing.push(...endpoint.missing);
-  }
-  if (values.water_temperature_c != null && ["approximate", "measured"].includes(raw.water_temperature_source)) {
-    values.water_temperature_source = raw.water_temperature_source;
-  }
-  return {
-    advice: invalid.length || missing.length ? null : { chemical, ...values }, invalid, missing,
-    ...(chemical !== "urea_sulfuric" && endpoint.entered && !values.urea_sulfuric_endpoint ? { endpointIncomplete: true } : {}),
-  };
 }
 
 function addSourceEvidence(section, settings, update, t, textElement) {
