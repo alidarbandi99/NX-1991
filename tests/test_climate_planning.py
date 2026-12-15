@@ -229,6 +229,7 @@ def test_shared_snapshot_light_root_and_co2(api_client):
         "outdoor_light_spectrum": "sunlight",
         "rootzone_temp_c": 30,
         "rootzone_vwc_percent": 20,
+        "rootzone_substrate": "coirPerlite",
         "co2_ppm": 350,
         "outside_co2_ppm": 420,
         "reference_limits": {
@@ -258,3 +259,14 @@ def test_shared_snapshot_light_root_and_co2(api_client):
     assert api_client.post(
         "/climate/manual-reading", json={**reading, "indoor_light_spectrum": "unknown"}
     ).status_code == 422
+
+
+@pytest.mark.parametrize("extra", [{}, {"rootzone_temp_c": 24}, {"rootzone_vwc_percent": 33}, {"rootzone_substrate": "coir"}, {"co2_ppm": 450}, {"illuminance_lux": 10000}, {"wind_m_s": 0}])
+def test_basic_climate_independent_of_optional_measurements(api_client, extra):
+    reading = {"timestamp": "2026-12-15T12:00:00+03:30", "zone_id": "A", "air_temp_c": 25, "rh_percent": 65}
+    result = api_client.post("/climate/manual-reading", json={**reading, **extra})
+    assert result.status_code == 200, result.text
+    report = result.json()
+    assert report["physics"]["air_vpd_kpa"] == pytest.approx(1.1087, rel=0.01)
+    assert report["physics"]["leaf_vpd_kpa"] is None
+    assert report["automatic_actuator_commands"] == []

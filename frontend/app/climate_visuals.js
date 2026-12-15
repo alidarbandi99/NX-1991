@@ -5,7 +5,7 @@ export function climateJournalPoints(entries, key, section = "reading") {
     const timestamp = entry?.reading?.timestamp;
     if (typeof timestamp !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(timestamp) || !Number.isFinite(Date.parse(timestamp))) return [];
     const [hour, minute] = timestamp.slice(11,16).split(":").map(Number);
-    const value = entry[section]?.[key];
+    const value = key === "ppfd_umol_m2_s" && section === "reading" ? entry.light_snapshot?.inside?.ppfd_umol_m2_s ?? entry.reading?.[key] : entry[section]?.[key];
     return hour >= 0 && hour < 24 && minute >= 0 && minute < 60 && Number.isFinite(value) ? [{ minute: hour * 60 + minute, value }] : [];
   });
 }

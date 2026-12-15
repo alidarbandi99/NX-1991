@@ -35,11 +35,12 @@ class ManualClimateReading(BaseModel):
     outside_illuminance_lux: float | None = Field(default=None, ge=0, le=300000)
     co2_ppm: float | None = Field(default=None, ge=0, le=10000)
     outside_co2_ppm: float | None = Field(default=None, ge=0, le=10000)
-    reference_limits: dict[Literal["co2_ppm", "rootzone_temp_c", "rootzone_vwc_percent"], DocumentedRange] = Field(default_factory=dict)
+    reference_limits: dict[Literal["co2_ppm", "rootzone_temp_c", "rootzone_vwc_percent"], DocumentedRange] | None = None
     outside_temp_c: float | None = Field(default=None, ge=-60, le=70)
     outside_rh_percent: float | None = Field(default=None, ge=0, le=100)
     outside_radiation_w_m2: float | None = Field(default=None, ge=0, le=2000)
     wind_m_s: float | None = Field(default=None, ge=0, le=150)
+    rootzone_substrate: str | None = Field(default=None, min_length=1, max_length=80)
     rootzone_temp_c: float | None = Field(default=None, ge=-40, le=70)
     rootzone_vwc_percent: float | None = Field(default=None, ge=0, le=100)
     crop: str | None = Field(default=None, max_length=80)
@@ -73,7 +74,7 @@ class ManualClimateReading(BaseModel):
         for spectrum in (self.indoor_light_spectrum, self.outdoor_light_spectrum):
             if spectrum is not None and spectrum not in LUX_PER_PPFD:
                 raise ValueError("Select a documented light spectrum")
-        for key, limits in self.reference_limits.items():
+        for key, limits in (self.reference_limits or {}).items():
             low, high = {"co2_ppm": (0, 10000), "rootzone_temp_c": (-40, 70), "rootzone_vwc_percent": (0, 100)}[key]
             if not low <= limits.min < limits.max <= high:
                 raise ValueError("Reference range outside measurement domain")

@@ -20,7 +20,7 @@ export default {
     "science.climateUseReading": "Use manual reading (replace matching fields)",
     "science.climateSessionExport": "Export independent session reports (JSON)",
     "science.climateUseCrop": "Use crop from manual reading",
-    "science.climateImportedFrom": "Imported from manual reading (editable inputs)",
+    "science.climateImportedFrom": "Shared reading (read-only)",
     "science.cloudNeedConsent": "Consent is required",
     "science.cloudNotice": "Optional online review; requires configured server keys. Local calculations remain independent.",
     "science.indoor_light_spectrum": "Indoor light spectrum",
@@ -34,7 +34,8 @@ export default {
     "science.climatePpfdRatio": "Indoor/outdoor PPFD ratio (instantaneous)",
     "science.climateCo2Difference": "Indoor minus outdoor CO₂",
     "science.climateMissingRange": "Documented range required",
-    "science.expert_review_documented_range": "Review documented range"
+    "science.expert_review_documented_range": "Review documented range",
+    "science.rootzone_substrate": "Growing medium (optional)"
   },
   "fa": {
     "science.cloudTitle": "بررسی هوش مصنوعی ابری",
@@ -56,7 +57,7 @@ export default {
     "science.climateUseReading": "انتقال قرائت دستی (جایگزینی فیلدهای مشترک)",
     "science.climateSessionExport": "خروجی گزارش‌های مستقل نشست (JSON)",
     "science.climateUseCrop": "انتخاب محصول از قرائت دستی",
-    "science.climateImportedFrom": "انتقال از قرائت دستی (ورودی‌ها قابل ویرایش‌اند)",
+    "science.climateImportedFrom": "قرائت مشترک (فقط خواندنی)",
     "science.cloudNeedConsent": "رضایت برای ارسال لازم است",
     "science.cloudNotice": "بررسی آنلاین اختیاری؛ نیازمند کلید سرویس روی سرور. محاسبات محلی مستقل باقی می‌مانند.",
     "science.indoor_light_spectrum": "طیف نور داخل",
@@ -70,7 +71,8 @@ export default {
     "science.climatePpfdRatio": "نسبت لحظه‌ای PPFD داخل به بیرون",
     "science.climateCo2Difference": "اختلاف CO₂ داخل و بیرون",
     "science.climateMissingRange": "نیازمند محدوده مستند",
-    "science.expert_review_documented_range": "بررسی اصلاح به محدوده مستند"
+    "science.expert_review_documented_range": "بررسی اصلاح به محدوده مستند",
+    "science.rootzone_substrate": "نوع بستر کشت (اختیاری)"
   },
   "de": {
     "science.cloudTitle": "KI-Cloudprüfung",
@@ -92,7 +94,7 @@ export default {
     "science.climateUseReading": "Manuelle Messung übernehmen (passende Felder ersetzen)",
     "science.climateSessionExport": "Unabhängige Sitzungsberichte exportieren (JSON)",
     "science.climateUseCrop": "Kultur aus manueller Messung übernehmen",
-    "science.climateImportedFrom": "Aus manueller Messung übernommen (Eingaben änderbar)",
+    "science.climateImportedFrom": "Gemeinsame Messung (schreibgeschützt)",
     "science.cloudNeedConsent": "Einwilligung erforderlich",
     "science.cloudNotice": "Optionale Onlineprüfung mit Serverschlüsseln; lokale Berechnung bleibt unabhängig.",
     "science.indoor_light_spectrum": "Lichtspektrum innen",
@@ -106,7 +108,8 @@ export default {
     "science.climatePpfdRatio": "Momentanes PPFD-Verhältnis innen/außen",
     "science.climateCo2Difference": "CO₂-Differenz innen/außen",
     "science.climateMissingRange": "Dokumentierter Bereich erforderlich",
-    "science.expert_review_documented_range": "Dokumentierten Bereich prüfen"
+    "science.expert_review_documented_range": "Dokumentierten Bereich prüfen",
+    "science.rootzone_substrate": "Kultursubstrat (optional)"
   },
   "es": {
     "science.cloudTitle": "Revisión IA en nube",
@@ -128,7 +131,7 @@ export default {
     "science.climateUseReading": "Usar medición manual (reemplazar campos coincidentes)",
     "science.climateSessionExport": "Exportar informes independientes de sesión (JSON)",
     "science.climateUseCrop": "Usar cultivo de la medición manual",
-    "science.climateImportedFrom": "Importado de medición manual (entradas editables)",
+    "science.climateImportedFrom": "Medición compartida (solo lectura)",
     "science.cloudNeedConsent": "Consentimiento obligatorio",
     "science.cloudNotice": "Revisión en línea opcional con claves de servidor; cálculo local independiente.",
     "science.indoor_light_spectrum": "Espectro de luz interior",
@@ -142,7 +145,8 @@ export default {
     "science.climatePpfdRatio": "Relación instantánea PPFD interior/exterior",
     "science.climateCo2Difference": "Diferencia de CO₂ interior/exterior",
     "science.climateMissingRange": "Se requiere rango documentado",
-    "science.expert_review_documented_range": "Revisar rango documentado"
+    "science.expert_review_documented_range": "Revisar rango documentado",
+    "science.rootzone_substrate": "Sustrato de cultivo (opcional)"
   },
   "nl": {
     "science.cloudTitle": "Cloud-AI-beoordeling",
@@ -164,7 +168,7 @@ export default {
     "science.climateUseReading": "Handmatige meting overnemen (overeenkomende velden vervangen)",
     "science.climateSessionExport": "Onafhankelijke sessierapporten exporteren (JSON)",
     "science.climateUseCrop": "Gewas uit handmatige meting overnemen",
-    "science.climateImportedFrom": "Overgenomen uit handmatige meting (invoer bewerkbaar)",
+    "science.climateImportedFrom": "Gedeelde meting (alleen lezen)",
     "science.cloudNeedConsent": "Toestemming vereist",
     "science.cloudNotice": "Optionele onlinebeoordeling met serversleutels; lokale berekening blijft onafhankelijk.",
     "science.indoor_light_spectrum": "Lichtspectrum binnen",
@@ -178,7 +182,8 @@ export default {
     "science.climatePpfdRatio": "Momentane PPFD-verhouding binnen/buiten",
     "science.climateCo2Difference": "CO₂-verschil binnen/buiten",
     "science.climateMissingRange": "Gedocumenteerd bereik vereist",
-    "science.expert_review_documented_range": "Gedocumenteerd bereik beoordelen"
+    "science.expert_review_documented_range": "Gedocumenteerd bereik beoordelen",
+    "science.rootzone_substrate": "Teeltmedium (optioneel)"
   },
   "zh": {
     "science.cloudTitle": "云端AI复核",
@@ -200,7 +205,7 @@ export default {
     "science.climateUseReading": "使用手动读数（替换对应字段）",
     "science.climateSessionExport": "导出独立会话报告（JSON）",
     "science.climateUseCrop": "使用手动读数中的作物",
-    "science.climateImportedFrom": "来自手动读数（输入可编辑）",
+    "science.climateImportedFrom": "共享读数（只读）",
     "science.cloudNeedConsent": "需要同意",
     "science.cloudNotice": "可选在线复核；需要服务器密钥，本地计算独立。",
     "science.indoor_light_spectrum": "室内光谱",
@@ -214,6 +219,7 @@ export default {
     "science.climatePpfdRatio": "瞬时室内外PPFD比值",
     "science.climateCo2Difference": "室内外二氧化碳差",
     "science.climateMissingRange": "需要有依据的范围",
-    "science.expert_review_documented_range": "检查有依据的范围"
+    "science.expert_review_documented_range": "检查有依据的范围",
+    "science.rootzone_substrate": "栽培基质（可选）"
   }
 };

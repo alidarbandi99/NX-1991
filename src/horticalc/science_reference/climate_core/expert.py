@@ -66,8 +66,10 @@ def diagnose(reading, physics, target_rh):
         value = getattr(reading, key)
         if value is None:
             continue
-        supplied = reading.reference_limits.get(key)
+        supplied = (reading.reference_limits or {}).get(key)
         limits = supplied.model_dump() if supplied is not None else root_profiles.get(reading.crop) if key == "rootzone_temp_c" else None
+        if key == "rootzone_vwc_percent" and not reading.rootzone_substrate:
+            limits = None
         if limits is None:
             missing_limits.append(key)
             continue

@@ -81,6 +81,9 @@ export function availableSubstrateChoices(profiles, filters = {}) {
   }
   return documented;
 }
+export function allGrowingMediaChoices() {
+  return availableSubstrateChoices(Object.keys(metadata).map(filename => ({filename})));
+}
 export function availableStageChoices(profiles) { return cropFilterValues(profiles, {}, 'stage'); }
 export function createCropProfileFilters({ select, t, onChange, getLocale = () => "en" }) {
   const stored = storageGet(storageKey, {}) || {};

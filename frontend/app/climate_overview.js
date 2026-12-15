@@ -80,6 +80,9 @@ function sourceLabel(current, report, editing) {
   return t(!report || report.stored ? "saved" : "manual") + " · " + (current.reading?.timestamp || "—");
 }
 
+function displayCurrentReading(reading,draft,report) {
+  for (const key of ["zone_id","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]) display(key, key === "zone_id" ? draft.zone_id ?? reading[key] : key === "ppfd_umol_m2_s" ? report?.light_snapshot?.inside?.ppfd_umol_m2_s ?? reading[key] : reading[key]);
+}
 export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
   const root = q("climateV4");
   if (!root) return;
@@ -90,7 +93,7 @@ export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
   const editing = [...measurementActions].some(key => Number.isFinite(draft[key]));
   const current = report || (editing ? {reading:draft} : latestSaved);
   const reading = current?.reading || {}, physics = current?.physics || {};
-  for (const key of ["zone_id","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]) display(key, key === "zone_id" ? draft.zone_id ?? reading[key] : key === "ppfd_umol_m2_s" ? report?.light_snapshot?.inside?.ppfd_umol_m2_s ?? reading[key] : reading[key]);
+  displayCurrentReading(reading,draft,report);
   display("crop",selected ? i18n.t("science.lightCrop_"+selected.crop) : null);
   display("period",q("climateExpertPeriod").selectedOptions[0]?.textContent);
   for (const key of ["air_vpd_kpa","leaf_vpd_kpa","dewpoint_c"]) display(key,physics[key]);

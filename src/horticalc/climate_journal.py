@@ -9,7 +9,7 @@ from threading import RLock
 
 from .data_io import _atomic_write_text
 from .science_reference.climate_core.climate_monitor import climate_reading
-from .science_reference.climate_core.manual_entry import ManualClimateReading
+from .science_reference.climate_core.manual_entry import ManualClimateReading, snapshot_light
 
 _LOCK = RLock()
 _MAX_DAILY_READINGS = 5000
@@ -73,6 +73,7 @@ def load_day(root: Path, day: date, zone: str, station: str | None) -> list[dict
         {
             "reading": reading.model_dump(exclude_none=True),
             "physics": climate_reading(reading.air_temp_c, reading.rh_percent, reading.leaf_temp_c),
+            "light_snapshot": snapshot_light(reading),
         }
         for reading in records
         if reading.zone_id == zone.strip() and reading.station_id == (station.strip() or None if station else None)
