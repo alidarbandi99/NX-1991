@@ -12,7 +12,7 @@ import {
   FALLBACK_MASS_UNITS,
   FALLBACK_VOLUME_UNITS,
 } from "./constants.js";
-import { parseAssayInput, parseDecimalInput } from "./formatting.js";
+import { parseAssayInput, parseDecimalInput, formatVolumeValue, formatDoseValue } from "./formatting.js";
 
 export function createUnitService({ onLitersChange = () => {}, onDoseUnitsChange = () => {} } = {}) {
   let liters = DEFAULT_LITERS;
@@ -77,16 +77,6 @@ export function createUnitService({ onLitersChange = () => {}, onDoseUnitsChange
     const parsed = parseDecimalInput(value);
     return Number.isFinite(parsed) ? parsed * getVolumeUnitDefinition(key).liters_per_unit : null;
   }
-  function formatVolumeValue(value, { compact = false } = {}) {
-    if (!Number.isFinite(value)) return "";
-    // Read-only history summaries retain their compact precision, but never
-    // round a nonzero quantity to zero. Editable quantities keep full precision.
-    if (compact) {
-      const rounded = Math.round(value * 10000) / 10000;
-      if (Number.isFinite(rounded) && (rounded !== 0 || value === 0)) return String(rounded);
-    }
-    return String(Number(value.toPrecision(15)));
-  }
   function fertilizerDefinition(fertilizerOrName) {
     if (fertilizerOrName && typeof fertilizerOrName === "object") return fertilizerOrName;
     return fertilizers.find((fertilizer) => fertilizer.name === fertilizerOrName) || null;
@@ -111,14 +101,6 @@ export function createUnitService({ onLitersChange = () => {}, onDoseUnitsChange
       ? definition.milliliters_per_unit
       : definition.grams_per_unit;
     return parsed * factor;
-  }
-  function formatDoseValue(value) {
-    const numeric = Number(value);
-    if (!Number.isFinite(numeric)) return "-";
-    const abs = Math.abs(numeric);
-    const decimals = abs >= 1 ? 4 : abs >= 0.01 ? 6 : 8;
-    const formatted = numeric.toFixed(decimals).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
-    return numeric !== 0 && Number(formatted) === 0 ? numeric.toExponential(4) : formatted;
   }
 
   return {

@@ -1,3 +1,5 @@
+import { formatScaleFactor } from "./formatting.js";
+
 export function soilNutritionContext(enabled, input, result) {
   if (!enabled || !input || !result || result.field_use_approved !== false || !result.measurements || !result.professional_report) return null;
   return JSON.parse(JSON.stringify({ input, result }));
@@ -109,7 +111,7 @@ return {
   wueDraft,
   renderTargetScale(value, down, up, factor) {
     const draft = Boolean(wueDraft());
-    if (value) value.textContent = `${(draft ? 1 : factor).toFixed(2)}x`;
+    if (value) value.textContent = formatScaleFactor(draft ? 1 : factor);
     if (down) down.disabled = draft;
     if (up) up.disabled = draft;
   },

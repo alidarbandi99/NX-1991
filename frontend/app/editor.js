@@ -1,7 +1,7 @@
 import { labelsFor } from "../i18n/runtime.js";
 import { createTable, qs, qsa } from "./dom.js";
 import { fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
-import { normalizeDecimalInputElement, numericDraft, parseAssayInput } from "./formatting.js";
+import { normalizeDecimalInputElement, numericDraft, parseAssayInput, roundDisplaySignificant } from "./formatting.js";
 
 // Malformed user input is retained across redraws but rejected by the existing save validation.
 export function editorNumberDraft(raw, divisor = 1) {
@@ -659,7 +659,7 @@ function buildLabelFields(comp) {
       const basis = known.length === 1 ? known[0][0] : group[0][0];
       select.value = basis;
       const value = comp[basis];
-      input.value = Number.isFinite(value) ? String(Number((value * 100).toPrecision(12))) : "";
+      input.value = Number.isFinite(value) ? String(roundDisplaySignificant(value * 100, 12)) : "";
       select.addEventListener("change", () => { input.value = ""; });
       row.append(label, select, input);
       labelValues.append(row);

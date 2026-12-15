@@ -7,6 +7,9 @@ import {
   formatNumber,
   roundDisplaySignificant,
   formatDisplayPrecision,
+  formatVolumeValue,
+  formatDoseValue,
+  formatScaleFactor,
   formatDisplayList,
   formatLocalizedNumber,
   formatEpochSeconds,
@@ -141,5 +144,24 @@ test("stock and industrial significant-digit display preserves existing rounding
       assert.equal(roundDisplaySignificant(value, digits), Number(value.toPrecision(digits)));
       assert.equal(formatDisplayPrecision(value, digits), value.toPrecision(digits));
     }
+  }
+});
+
+test("shared volume, dose and scale formatting preserves the previous display policies", () => {
+  const units = createUnitService();
+  const values = [0, -0, -1.23456789, 1e-20, 0.000049, 0.00005, 0.009999, 0.01, 0.99999, 1, 1.23456789, 123456789, Number.MAX_VALUE, NaN, Infinity, -Infinity];
+  for (const value of values) {
+    for (const compact of [false, true]) {
+      const rounded = Math.round(value * 10000) / 10000;
+      const expected = !Number.isFinite(value) ? "" : compact && Number.isFinite(rounded) && (rounded !== 0 || value === 0) ? String(rounded) : String(Number(value.toPrecision(15)));
+      assert.equal(formatVolumeValue(value, { compact }), expected);
+      assert.equal(units.formatVolumeValue(value, { compact }), expected);
+    }
+    const abs = Math.abs(value);
+    const decimals = abs >= 1 ? 4 : abs >= 0.01 ? 6 : 8;
+    const fixed = value.toFixed(decimals).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
+    const expectedDose = !Number.isFinite(value) ? "-" : value !== 0 && Number(fixed) === 0 ? value.toExponential(4) : fixed;
+    assert.equal(formatDoseValue(value), expectedDose);
+    assert.equal(formatScaleFactor(value), value.toFixed(2) + "x");
   }
 });

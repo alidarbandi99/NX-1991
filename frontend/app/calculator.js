@@ -11,7 +11,7 @@ import {
   qsa,
   renderTableRows,
 } from "./dom.js";
-import { formatNumber } from "./formatting.js";
+import { formatNumber, formatScaleFactor } from "./formatting.js";
 import { applyScaledValues, bindScaleButtons } from "./scaling.js";
 import { createLatestRequestGate } from "../request_gate.js";
 import { catalogueStorageReferences } from "./browser_catalogue_storage.js";
@@ -97,7 +97,7 @@ function createCalculatorRow(name = "", grams = 0) {
 
 function updateCalculatorScaleDisplay() {
   if (calculatorScaleValue) {
-    calculatorScaleValue.textContent = `${calculatorScaleFactor.toFixed(2)}x`;
+    calculatorScaleValue.textContent = formatScaleFactor(calculatorScaleFactor);
   }
 }
 

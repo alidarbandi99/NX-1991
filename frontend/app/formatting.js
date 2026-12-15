@@ -48,6 +48,31 @@ export function formatNumber(value, formatter = defaultNumberFormatter, locale) 
   return formatted.replace(/[0-9]/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]).replace(".", "٫");
 }
 
+// Shared presentation policies for editable and compact quantities.
+export function formatVolumeValue(value, { compact = false } = {}) {
+  if (!Number.isFinite(value)) return "";
+  // Read-only history summaries retain their compact precision, but never
+  // round a nonzero quantity to zero. Editable quantities keep full precision.
+  if (compact) {
+    const rounded = Math.round(value * 10000) / 10000;
+    if (Number.isFinite(rounded) && (rounded !== 0 || value === 0)) return String(rounded);
+  }
+  return String(Number(value.toPrecision(15)));
+}
+
+export function formatDoseValue(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return "-";
+  const abs = Math.abs(numeric);
+  const decimals = abs >= 1 ? 4 : abs >= 0.01 ? 6 : 8;
+  const formatted = numeric.toFixed(decimals).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
+  return numeric !== 0 && Number(formatted) === 0 ? numeric.toExponential(4) : formatted;
+}
+
+export function formatScaleFactor(value) {
+  return `${value.toFixed(2)}x`;
+}
+
 // Presentation rounding only; callers retain their own missing-value and precision policies.
 export function formatDisplayPrecision(value, digits) {
   return value.toPrecision(digits);
