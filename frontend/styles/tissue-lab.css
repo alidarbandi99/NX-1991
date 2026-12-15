@@ -7,23 +7,23 @@
 }
 
 .tissue-overview-grid > div {
-  border:1px solid #8b75b144;
-  border-inline-start:4px solid #7d58ba;
+  border:1px solid var(--ag-border);
+  border-inline-start:4px solid var(--ag-violet);
   border-radius: .65rem;
   padding:.7rem;
   min-width:0;
 }
 
 .tissue-overview-grid > div:nth-child(2) {
-  border-inline-start-color:#27864b;
+  border-inline-start-color:var(--ag-green);
 }
 
 .tissue-overview-grid > div:nth-child(3) {
-  border-inline-start-color:#2688b5;
+  border-inline-start-color:var(--ag-blue);
 }
 
 .tissue-overview-grid > div:nth-child(4) {
-  border-inline-start-color:#d58a13;
+  border-inline-start-color:var(--ag-amber);
 }
 
 .tissue-overview-grid span {
@@ -70,23 +70,23 @@
   max-width: 100%;
 }
 
-.tissue-chips [data-status="deficient"] { border-color: #bd5a13; }
+.tissue-chips [data-status="deficient"] { border-color: var(--ag-amber); }
 
-.tissue-chips [data-status="below"] { border-color: #d58a13; }
+.tissue-chips [data-status="below"] { border-color: var(--ag-amber); }
 
-.tissue-chips [data-status="sufficient"], .tissue-chips [data-element="N"] { border-color: #27864b; }
+.tissue-chips [data-status="sufficient"], .tissue-chips [data-element="N"] { border-color: var(--ag-green); }
 
-.tissue-chips [data-status="above"], .tissue-chips [data-element="P"] { border-color: #8351c4; }
+.tissue-chips [data-status="above"], .tissue-chips [data-element="P"] { border-color: var(--ag-violet); }
 
-.tissue-chips [data-status="excess"] { border-color: #a83b91; }
+.tissue-chips [data-status="excess"] { border-color: var(--ag-violet); }
 
-.tissue-chips [data-status="toxicity"], .tissue-chips [data-element="Fe"] { border-color: #b52f45; }
+.tissue-chips [data-status="toxicity"], .tissue-chips [data-element="Fe"] { border-color: var(--ag-danger); }
 
-.tissue-chips [data-element="K"] { border-color: #2487bd; }
+.tissue-chips [data-element="K"] { border-color: var(--ag-blue); }
 
-.tissue-chips [data-element="Ca"] { border-color: #d58a13; }
+.tissue-chips [data-element="Ca"] { border-color: var(--ag-amber); }
 
-.tissue-chips [data-element="Mg"] { border-color: #169590; }
+.tissue-chips [data-element="Mg"] { border-color: var(--ag-cyan); }
 
 .tissue-section-nav {
   display: grid;
@@ -110,7 +110,7 @@
 }
 
 .tissue-sample-card {
-  border: 1px solid #8b75b144;
+  border: 1px solid var(--ag-border);
   border-radius: .65rem;
   padding: .7rem;
   margin-block: .6rem;

@@ -69,7 +69,7 @@ export function renderTissueHistory(historyRoot, trendRoot, rows, series, key, u
     node.textContent = label;
   }
   // Lines connect distinct recorded dates only; the table contains the actual observations.
-  const color = ({ N: "#27864b", P: "#8351c4", K: "#2487bd", Ca: "#d58a13", Mg: "#169590", Fe: "#b52f45" })[key] || "#39835c";
+  const color = ({ N: "var(--ag-green)", P: "var(--ag-violet)", K: "var(--ag-blue)", Ca: "var(--ag-amber)", Mg: "var(--ag-cyan)", Fe: "var(--ag-danger)" })[key] || "var(--ag-green)";
   if (series.length > 1 && new Set(series.map(point => point.date)).size === series.length) {
     svg("polyline", { points: series.map(point => x(point.date) + "," + y(point.value)).join(" "), fill: "none", stroke: color, "stroke-width": 2, "data-tissue-trend": key }, graph);
     const note = document.createElement("small"); note.textContent = t("observedTrend"); trendRoot.append(note);
@@ -81,7 +81,7 @@ export function renderTissueHistory(historyRoot, trendRoot, rows, series, key, u
 }
 
 // Multi-element trends are normalized by the same matched reference midpoints used in the diagnostic dashboard.
-const trendColors = { N: "#27864b", P: "#8351c4", K: "#2487bd", Ca: "#d58a13", Mg: "#169590", Fe: "#b52f45" };
+const trendColors = { N: "var(--ag-green)", P: "var(--ag-violet)", K: "var(--ag-blue)", Ca: "var(--ag-amber)", Mg: "var(--ag-cyan)", Fe: "var(--ag-danger)" };
 export function tissueMultiTrend(entries, anchor, reference) {
   if (!reference || reference.id !== anchor?.input?.reference_id) return [];
   return Object.keys(trendColors).flatMap(key => {

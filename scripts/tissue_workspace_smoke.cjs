@@ -34,6 +34,23 @@ async function openFromHome(page, width) {
     await page.locator("#tissueHomeRoute").click();
     await page.setViewportSize({ width: 390, height: 844 });
     await openFromHome(page, 390);
+    const palette=await page.locator("#plantTissueDialog").evaluate(node=>{
+      const read=el=>globalThis.getComputedStyle(el);
+      const probe=document.createElement("span");
+      probe.style.color="var(--ag-background)";
+      node.append(probe);
+      const expected=read(probe).color;
+      probe.remove();
+      const tabs=[...node.querySelectorAll(".tm-tabs button")].map(el=>el.getBoundingClientRect().left);
+      return {expected,background:read(node).backgroundColor,direction:read(node).direction,tabs,
+        header:read(document.querySelector("#mobileSharedHeader")).backgroundColor,
+        nav:read(document.querySelector("#mobileAppNavigation")).backgroundColor};
+    });
+    assert.equal(palette.background,palette.expected);
+    assert.equal(palette.direction,"ltr");
+    assert.deepEqual(palette.tabs,[...palette.tabs].sort((a,b)=>a-b));
+    assert.equal(palette.header,palette.expected);
+    assert.equal(palette.nav,palette.expected);
     const tab = key => page.locator('#plantTissueDialog [data-tm-tab="'+key+'"]');
     const action = key => page.locator('#plantTissueDialog .tm-dashboard [data-tm-action="'+key+'"]');
     assert.equal(await page.locator(".tm-bank-links").count(),0);

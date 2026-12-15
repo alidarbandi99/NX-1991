@@ -3,7 +3,7 @@ import { bindScientificViewport } from "./gestures.js";
 import { reportDial, reportVisuals } from "./report_visuals.js";
 
 const ns = "http://www.w3.org/2000/svg";
-const colors = { deficient: "#bd5a13", below: "#d58a13", sufficient: "#27864b", above: "#8351c4", excess: "#a83b91", toxicity: "#b52f45" };
+const colors = { deficient: "var(--ag-amber)", below: "var(--ag-amber)", sufficient: "var(--ag-green)", above: "var(--ag-violet)", excess: "var(--ag-violet)", toxicity: "var(--ag-danger)" };
 const categories = { deficient: "below", below: "below", sufficient: "sufficient", above: "above", excess: "above", toxicity: "toxicity" };
 export function tissueChartModel(rows = []) {
   const measured = rows.filter(row => Number.isFinite(row.value) && row.value >= 0);
@@ -66,7 +66,7 @@ function bars(model, t, format) {
   }
   model.points.forEach((point, index) => {
     const x = 40 + span * index + span / 2;
-    svg("rect", { x: x - span * .4, y: y(point.upper), width: span * .8, height: y(point.lower) - y(point.upper), fill: "#d7c6ed", opacity: .75 }, graph);
+    svg("rect", { x: x - span * .4, y: y(point.upper), width: span * .8, height: y(point.lower) - y(point.upper), fill: "color-mix(in srgb, var(--ag-violet) 24%, var(--ag-surface))", opacity: .75 }, graph);
     const bar = svg("rect", { x: x - span * .24, y: y(point.value), width: span * .48, height: 145 - y(point.value), rx: 2, fill: point.color, "data-element": point.element }, graph);
     svg("title", {}, bar).textContent = point.element + " " + format(point.value) + "% · " + t(point.status);
     if (point.value === 0) svg("circle", { cx: x, cy: 145, r: 3, fill: point.color }, graph);
@@ -94,9 +94,9 @@ function radar(model, t, format) {
     });
   }
   const polygon = (values, fill, stroke, kind) => svg("polygon", { points: coordinates(values).map(pair => pair.join(",")).join(" "), fill, stroke, "stroke-width": 2, "data-series": kind }, graph);
-  polygon(points.map(() => maximum), "none", "#a9b5b0", "scale");
-  polygon(points.map(() => 100), "none", "#27864b", "midpoint");
-  polygon(points.map(point => point.value), "#ae8edb66", "#8351c4", "sample");
+  polygon(points.map(() => maximum), "none", "var(--ag-muted)", "scale");
+  polygon(points.map(() => 100), "none", "var(--ag-green)", "midpoint");
+  polygon(points.map(point => point.value), "color-mix(in srgb, var(--ag-violet) 28%, transparent)", "var(--ag-violet)", "sample");
   coordinates(points.map(() => maximum * 1.18)).forEach(([x, y], i) => label(graph, x, y + 3, points[i].element));
   coordinates(points.map(point => point.value)).forEach(([x, y], i) => {
     const dot = svg("circle", { cx: x, cy: y, r: 3, fill: points[i].color }, graph);
