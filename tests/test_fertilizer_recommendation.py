@@ -352,9 +352,7 @@ def test_final_ab_solve_reconciles_carrier_water_like_bank_proposal(api_client):
     }
     proposal = api_client.post("/solve/recommend", json=request)
     assert proposal.status_code == 200, proposal.text
-    final = api_client.post(
-        "/solve", json={**request, "fertilizers_allowed": proposal.json()["recommended_names"]}
-    )
+    final = api_client.post("/solve", json={**request, "fertilizers_allowed": proposal.json()["recommended_names"]})
     assert final.status_code == 200, final.text
     result = final.json()
     reconciliation = result["nutrient_diagnostics"]["delivery_water_reconciliation"]

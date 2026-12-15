@@ -3,7 +3,7 @@ import { downloadFarmerText } from "./farmer_report.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
 import { createTissueContextView } from "./science_context_view.js";
 import { farmerBatchLiters } from "./farmer_stock_settings.js";
-import { nutritionDeliverySettings } from "./nutrition_request.js";
+import { nutritionDeliverySettings, resolvedNutritionRequest } from "./nutrition_request.js";
 import {
   FALLBACK_SOLVER_CONFIG_DEFINITIONS,
   LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX,
@@ -536,13 +536,7 @@ async function copySolverResultsToClipboard() {
 async function solveRecipe(stockSettings = null, balanceFarmerDraft = false) {
   const payload = buildSolvePayload(false, stockSettings, balanceFarmerDraft);
   const data = await api.solve({ ...payload, evaluate_remedies: !balanceFarmerDraft, balance_farmer_draft: balanceFarmerDraft, auto_stock_acid: balanceFarmerDraft, ...(stockSettings ? { stock_settings: stockSettings } : {}) }, t("errors.solveFailed"));
-  const acids = data.stock_acid_fixed_doses;
-  const actual = acids ? {
-    ...payload, fixed_grams: {...payload.fixed_grams,...acids},
-    fertilizers_allowed: [...new Set([...payload.fertilizers_allowed,...Object.keys(acids)])],
-    ph_adjuster_names: Object.keys(acids),
-  } : payload;
-  return { data, payload: { ...actual, ...(stockSettings ? { stock_settings: data.delivery_plan?.settings || stockSettings } : {}) } };
+  return { data, payload: resolvedNutritionRequest(payload, data, stockSettings) };
 }
 
 async function refreshAutoAcidCatalogue(data,version) {

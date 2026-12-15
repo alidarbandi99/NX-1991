@@ -1,7 +1,7 @@
 /* Horticalc framed app shell */
 :root,
 .app-body[data-theme="horticalc-dark"] {
-  --app-font-family: inter, "Segoe UI", system-ui, sans-serif;
+  --app-font-family: var(--app-locale-font);
   --app-radius-card: 12px;
   --app-radius-panel: 16px;
   --app-radius-shell: 20px;
@@ -904,7 +904,7 @@
 
 .app-body[data-theme="windows-95"] {
   --app-color-scheme: light;
-  --app-font-family: tahoma, "MS Sans Serif", "Segoe UI", sans-serif;
+  --app-font-family: var(--app-locale-font);
   --radius-1: 0;
   --radius-2: 0;
   --app-radius-card: 0;
@@ -991,7 +991,7 @@
 }
 
 .app-body[data-theme="amber-crt"] {
-  --app-font-family: "Cascadia Mono", consolas, "Courier New", monospace;
+  --app-font-family: var(--app-locale-font);
   --radius-1: 1px;
   --radius-2: 2px;
   --app-radius-card: 2px;

@@ -153,7 +153,7 @@ export function renderApprovedClimate({report,day,i18n,selected,draft}){
   const chartData=current?.vpd_chart;
   root.querySelector("[data-cv-text=map]").textContent=t(chartData?.metric==="air_vpd_kpa"?"airMap":"map");
   renderMetrics(root,current,reading,physics,snapshot,chartData,day,i18n,selected,draft);
-  const status=q("clSource"),value=physics[chartData?.metric];
+  const status=q("clSource"),value=physics[chartData?.metric],target=chartData?.target_kpa;
   let state=physics.leaf_condensation_possible?"condensation":Array.isArray(target)&&Number.isFinite(value)?value<target[0]?"below_target":value>target[1]?"above_target":"within_target":"noTarget";
   if(!chartData)state="pending";
   status.dataset.state=state;status.textContent=t(state);

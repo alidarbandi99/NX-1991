@@ -2,7 +2,7 @@
 @media screen {
   :root,
   html .app-body[data-theme] {
-    --app-font-family: var(--ag-font-latin);
+    --app-font-family: var(--app-locale-font);
     --app-bg: var(--ag-background);
     --app-body-bg: var(--ag-background);
     --app-shell-bg: var(--ag-background);

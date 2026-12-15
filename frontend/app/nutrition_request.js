@@ -13,3 +13,14 @@ export function nutritionDeliverySettings(settings, {
     || (includeDelivery ? { schema_version: 2, mode: "direct", tanks: {} } : null);
   return includeDelivery && delivery ? { ...delivery, chemistry_screen_enabled: true } : delivery;
 }
+
+// Snapshot the actual doses and stock setup rather than the pre-reconciliation draft.
+export function resolvedNutritionRequest(payload, data, stockSettings) {
+  const acids = data.stock_acid_fixed_doses;
+  const actual = acids ? {
+    ...payload, fixed_grams: { ...payload.fixed_grams, ...acids },
+    fertilizers_allowed: [...new Set([...payload.fertilizers_allowed, ...Object.keys(acids)])],
+    ph_adjuster_names: Object.keys(acids),
+  } : payload;
+  return { ...actual, ...(stockSettings ? { stock_settings: data.delivery_plan?.settings || stockSettings } : {}) };
+}
