@@ -1,7 +1,7 @@
 import { downloadBlob } from "../download.js";
 import { copyText } from "../notifications.js";
 import { printFarmerReport, farmerReportText } from "../farmer_report.js";
-import { makeWaterReportPdf } from "../water_lab_pdf.js";
+import { textReportPdf } from "../report_export.js";
 import { localReports } from "./report_archive.js";
 import { climateText, settingsLabel } from "./climate_v4_messages.js";
 import { reportFields, physicsFields } from "./climate_shared_context.js";
@@ -52,7 +52,7 @@ export function mountClimateReports({
     if(q("climateSimpleDownload").disabled)return;
     const revision=session.revision;
     try{
-      const blob=await makeWaterReportPdf(farmerReportText(q("climateSimpleReportText")),i18n.getLocale()==="fa");
+      const blob=await textReportPdf(farmerReportText(q("climateSimpleReportText")),i18n.getLocale());
       if(revision!==session.revision)return;
       downloadBlob(blob, "agrinest-climate-report.pdf");
     }catch(error){q("climateSimpleStatus").textContent=error.message;}
@@ -73,7 +73,7 @@ export function mountClimateReports({
       if(button.disabled)return;
       const revision=revisionNow();button.disabled=true;
       try {
-        const blob=await makeWaterReportPdf(farmerReportText(q(rootId)),i18n.getLocale()==="fa");
+        const blob=await textReportPdf(farmerReportText(q(rootId)),i18n.getLocale());
         if(revision!==revisionNow())return;
         downloadBlob(blob, "agrinest-" + id + ".pdf");
       }catch(error){if(revision===revisionNow())q(statusId).textContent=error.message;}

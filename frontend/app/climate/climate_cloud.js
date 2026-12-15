@@ -1,7 +1,7 @@
 import { downloadBlob } from "../download.js";
 import { copyText } from "../notifications.js";
 import { printFarmerReport, farmerReportText } from "../farmer_report.js";
-import { makeWaterReportPdf } from "../water_lab_pdf.js";
+import { textReportPdf } from "../report_export.js";
 import { cloudReports } from "./report_archive.js";
 import { settingsLabel } from "./climate_v4_messages.js";
 import { manualReadingContext } from "./climate_shared_context.js";
@@ -160,7 +160,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     if(!report)return;
     const ticket=revision;
     try{
-      const blob=await makeWaterReportPdf(farmerReportText(output),i18n.getLocale()==="fa");
+      const blob=await textReportPdf(farmerReportText(output),i18n.getLocale());
       if(ticket!==revision)return;
       downloadBlob(blob, "agrinest-climate-ai-report.pdf");
     }catch(error){status.textContent=error.message;}

@@ -1,6 +1,7 @@
+import { localeDirection } from "../i18n/runtime.js";
 import { downloadBlob } from "./download.js";
 // Shared output of actual rendered advisory, independent of opt-in nutrition context.
-import { makeWaterReportPdf } from "./water_lab_pdf.js";
+import { textReportPdf } from "./report_export.js";
 function reportLines(node) {
   if (node.dataset?.reportExclude === "true") return [];
   if (node.tagName === "TABLE") return [
@@ -21,7 +22,7 @@ export function farmerReportText(root) {
 export function printFarmerReport(root, i18n, structured = false) {
   const sheet = document.createElement(structured ? "article" : "pre");
   sheet.id = "sciencePrintableSheet";
-  sheet.dir = i18n.getLocale() === "fa" ? "rtl" : "ltr";
+  sheet.dir = localeDirection(i18n.getLocale());
   if (structured) {
     sheet.className = "soil-report-document";
     sheet.append(...Array.from(root.children, child => child.cloneNode(true)));
@@ -52,7 +53,7 @@ export function createFarmerReportActions({ prefix, root, i18n, pdfEnabled = fal
     const snapshot = farmerReportText(root);
     pdf.disabled = true;
     try {
-      const blob = await makeWaterReportPdf(snapshot, i18n.getLocale() === "fa");
+      const blob = await textReportPdf(snapshot, i18n.getLocale());
       if (version !== revision) return;
       downloadBlob(blob, "agrinest-nutrilab-" + prefix + "-report.pdf");
     } catch (error) { if (version === revision) onPdfError(error); }

@@ -6,7 +6,7 @@ import { bindFormDraft } from "./form_draft.js";
 import { workspaceHelp } from "./workspace_help.js";
 import { createLatestRequestGate } from "../request_gate.js";
 import { stiffChart, piperChart, usslChart } from "./water_lab_charts.js";
-import { makeSoilDocumentPdf } from "./soil_report_document.js";
+import { tableReportPdf } from "./report_export.js";
 import { renderWaterDocument, waterDocumentWords } from "./water_report_document.js";
 import { createFarmerReportActions } from "./farmer_report.js";
 import { storageGet, storageSet } from "./storage.js";
@@ -566,7 +566,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   q("ReportPdf").addEventListener("click",async()=>{
     if(!report)return;const version=gate.reserve();q("ReportPdf").disabled=true;syncCommands();
     try {
-      const blob=await makeSoilDocumentPdf(output,i18n.getLocale()==="fa");
+      const blob=await tableReportPdf(output,i18n.getLocale());
       if(!gate.isCurrent(version))return;
       downloadBlob(blob, "agrinest-water-report.pdf");
     } catch {if(gate.isCurrent(version))q("Status").textContent=tr("pdfError");}

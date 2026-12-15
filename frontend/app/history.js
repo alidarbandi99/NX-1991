@@ -1,3 +1,4 @@
+import { localeDirection } from "../i18n/runtime.js";
 import { qs } from "./dom.js";
 import { buildReviewedSolverPrintableText } from "./solver_printable.js";
 import { createLatestRequestGate } from "../request_gate.js";
@@ -167,7 +168,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
     if (activePreviewId) hidePreview(activePreviewId);
     inlineHost = host;
     host.hidden = true;
-    host.dir = i18n.getLocale() === "fa" ? "rtl" : "ltr";
+    host.dir = localeDirection(i18n.getLocale());
     host.append(...dialog.children);
     return () => {
       resetDetail();
@@ -201,7 +202,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
       const detail = await fetchDetail(entry.id);
       if (!dialogRequests.isCurrent(version) || !detailIsOpen()) return;
       activeDialogDetail = detail;
-      dialogOutput.dir = i18n.getLocale() === "fa" ? "rtl" : "ltr";
+      dialogOutput.dir = localeDirection(i18n.getLocale());
       dialogOutput.textContent = detailText(detail);
       renderVersionControls(detail);
       copyButton.disabled = false;
@@ -342,7 +343,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
         const isCurrent = () => comparisonRequests.isCurrent(version)
           && activeDialogDetail === detail && detailIsOpen() && versions.isConnected;
         const otherId = versions.value;
-        dialogOutput.dir = i18n.getLocale() === "fa" ? "rtl" : "ltr";
+        dialogOutput.dir = localeDirection(i18n.getLocale());
         dialogOutput.textContent = detailText(detail);
         if (!otherId) return;
         try {

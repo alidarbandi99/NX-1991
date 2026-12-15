@@ -1,3 +1,4 @@
+import { localeDirection } from "../i18n/runtime.js";
 import { fieldWalk } from "./atlas_scouting.js";
 import { walkText } from "./atlas_walk_text.js";
 import { printFarmerReport, farmerReportText, downloadFarmerText } from "./farmer_report.js";
@@ -34,7 +35,7 @@ export function renderWalk(root,field,data,i18n){
   const result=fieldWalk(data,field.use);
   const report=el("article");
   report.className="atlas-walk";
-  report.dir=locale==="fa"?"rtl":"ltr";
+  report.dir=localeDirection(locale);
   report.dataset.walkState=result.state;
   const date=new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"});
   report.append(el("h3",t("title")+" · "+field.name),el("p",[field.crop,i18n.t("land."+field.use),

@@ -4,7 +4,8 @@ import { downloadBlob } from "./download.js";
 import { bindFormDraft, draftFields } from "./form_draft.js";
 import { bindCropSuggestions } from "./crop_suggestions.js";
 import { mountSoilMobile } from "./soil_mobile.js";
-import { renderSoilDocument, makeSoilDocumentPdf } from "./soil_report_document.js";
+import { tableReportPdf } from "./report_export.js";
+import { renderSoilDocument } from "./soil_report_document.js";
 import { createFarmerReportActions } from "./farmer_report.js";
 import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasFieldKey, readSoilSamples, writeSoilSamples, SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
 import { listReports } from "./land_store.js";
@@ -278,7 +279,7 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
     const revision = soilRevision;
     q("soilReportPdf").disabled = true;
     try {
-      const pdf = await makeSoilDocumentPdf(q("soilResult"), i18n.getLocale() === "fa");
+      const pdf = await tableReportPdf(q("soilResult"), i18n.getLocale());
       if (revision !== soilRevision) return;
       downloadBlob(pdf, "agrinest-nutrilab-soil-report.pdf");
     } catch (error) { if(revision===soilRevision)q("soilStatus").textContent = error.message; }

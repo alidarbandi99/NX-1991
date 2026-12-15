@@ -90,6 +90,24 @@
   --ag-touch-min: 48px;
   --ag-brand-word-top: #B2DEB9;
   --ag-brand-word-bottom: #78B996;
+
+  /* PDF and print share the paper palette independently of the screen theme. */
+  --ag-paper-background: #fff;
+  --ag-paper-ink: #23392e;
+  --ag-paper-muted: #52635a;
+  --ag-paper-rule: #cbd8d0;
+  --ag-paper-heading: #176348;
+  --ag-paper-low: #92500b;
+  --ag-paper-low-bg: #fff1d9;
+  --ag-paper-high: #a21b22;
+  --ag-paper-high-bg: #fee8e7;
+  --ag-paper-ok-bg: #e6f4ea;
+  --ag-paper-neutral-bg: #f6f7f8;
+  --ag-paper-neutral: #35443b;
+  --ag-paper-accent: #176b55;
+  --ag-paper-text: #16372c;
+  --ag-paper-band: #d3eae2;
+  --ag-paper-row: #f1f7f4;
   --ag-report-paper: var(--ag-background);
   --ag-report-ink: var(--ag-text);
   --ag-report-muted: var(--ag-muted);
@@ -110,18 +128,18 @@
 /* Printed documents keep the existing legible paper colours, not the screen theme. */
 @media print {
   :root {
-    --ag-report-paper: #fff;
-    --ag-report-ink: #23392e;
-    --ag-report-muted: #52635a;
-    --ag-report-rule: #cbd8d0;
-    --ag-report-heading: #176348;
-    --ag-report-table-head: #176348;
-    --ag-report-table-head-ink: #fff;
-    --ag-report-low: #92500b;
-    --ag-report-low-bg: #fff1d9;
-    --ag-report-high: #a21b22;
-    --ag-report-high-bg: #fee8e7;
-    --ag-report-ok: #176348;
-    --ag-report-ok-bg: #e6f4ea;
+    --ag-report-paper: var(--ag-paper-background);
+    --ag-report-ink: var(--ag-paper-ink);
+    --ag-report-muted: var(--ag-paper-muted);
+    --ag-report-rule: var(--ag-paper-rule);
+    --ag-report-heading: var(--ag-paper-heading);
+    --ag-report-table-head: var(--ag-paper-heading);
+    --ag-report-table-head-ink: var(--ag-paper-background);
+    --ag-report-low: var(--ag-paper-low);
+    --ag-report-low-bg: var(--ag-paper-low-bg);
+    --ag-report-high: var(--ag-paper-high);
+    --ag-report-high-bg: var(--ag-paper-high-bg);
+    --ag-report-ok: var(--ag-paper-heading);
+    --ag-report-ok-bg: var(--ag-paper-ok-bg);
   }
 }

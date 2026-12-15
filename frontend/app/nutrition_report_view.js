@@ -1,3 +1,4 @@
+import { localeDirection } from "../i18n/runtime.js";
 import { createElement } from "./dom.js";
 // Screen and export consume one structured report model; no independent arithmetic.
 const el = (tag, text, cls) => createElement(tag, cls, text);
@@ -35,7 +36,7 @@ function renderTable(section) {
 export function renderFarmerReportSection(parent,section,locale) {
   const expandable=section.expandable||["warnings","science"].includes(section.key);
   const block=el(expandable?"details":"section",null,"nutrition-report-section");
-  block.dir=locale==="fa"?"rtl":"ltr";
+  block.dir=localeDirection(locale);
   block.dataset.reportSection=section.key;
   if(section.scope)block.dataset.reportScope=section.scope;
   if(section.key==="control")block.dataset.reportDiagnostics="";
@@ -49,7 +50,7 @@ export function renderFarmerReportSection(parent,section,locale) {
 }
 export function renderFarmerDocument(root,doc,locale) {
   root.replaceChildren();
-  root.dir=locale==="fa"?"rtl":"ltr";
+  root.dir=localeDirection(locale);
   root.lang=locale;
   // Keep the structured report accessible without changing any engine values.
   root.append(el("h3",doc.title));

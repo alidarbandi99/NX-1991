@@ -1,6 +1,6 @@
 // Display exact numerical bands from the existing soil engine; no second classifier.
 import { soilAdvice } from "../i18n/soil_advice.js";
-import { makeSoilTablePdf } from "./soil_report_pdf.js";
+export { makeTableDocumentPdf as makeSoilDocumentPdf } from "./report_export.js";
 
 const ORDER = "EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split(" ");
 const LOW = new Set(["low", "very_low", "acidic", "borderline"]);
@@ -89,12 +89,4 @@ export function renderSoilDocument(root, report, options) {
   if(lab.reference_convention==="royan_report_examples"&&(lab.rows.some(row=>row.method_assumed)||lab.texture_assumed))root.append(element("p",t("royanAssumption"),"soil-doc-note"));
   root.append(element("h3",t("recommendations"),"soil-doc-heading"));
   for(const item of advice(report,options))root.append(element("p",item,"soil-doc-advice"));
-}
-export function makeSoilDocumentPdf(root,rtl) {
-  const blocks=Array.from(root.children,node=>{
-    const table=node.querySelector("table");
-    if(table)return {rows:Array.from(table.rows,row=>({cells:Array.from(row.cells,cell=>cell.textContent),tone:row.dataset.tone||"header"}))};
-    return {text:node.classList.contains("soil-doc-meta")?Array.from(node.children,child=>child.textContent).join("\n"):node.textContent,heading:node.matches("h2,h3")};
-  });
-  return makeSoilTablePdf(blocks,rtl);
 }
