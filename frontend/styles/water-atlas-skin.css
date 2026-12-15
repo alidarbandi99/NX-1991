@@ -36,8 +36,8 @@
   }
 
   #waterLab .wl-hero {
-    background: linear-gradient(110deg, var(--ag-background), color-mix(in srgb, var(--ag-cyan) 14%, var(--ag-surface)));
-    border: 1px solid color-mix(in srgb, var(--ag-cyan) 40%, var(--ag-border));
+    background: linear-gradient(110deg, var(--ag-background), color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface)));
+    border: 1px solid color-mix(in srgb, var(--ag-cyan) var(--ag-card-border-tint), var(--ag-border));
   }
 
   #waterLab .wl-hero-icon {
@@ -51,15 +51,15 @@
   }
 
   #waterLab .water-lab-tabs button[aria-current="page"] {
-    background: var(--ag-active);
-    color: var(--ag-green);
-    box-shadow: inset 0 0 0 1px var(--ag-green);
+    background: color-mix(in srgb, var(--ag-water) var(--ag-card-tint), var(--ag-surface));
+    color: var(--ag-water);
+    box-shadow: inset 0 0 0 1px var(--ag-water);
   }
 
   #waterLab :is(.wl-metric, .wl-overview-card, .water-lab-card, .wl-detail-card, .wl-sample-card) {
-    border-color: color-mix(in srgb, var(--wl-accent, var(--ag-cyan)) 34%, var(--ag-border));
-    background: linear-gradient(145deg, var(--wl-tint, var(--ag-surface)), var(--ag-background));
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--wl-accent, var(--ag-cyan)) 12%, transparent);
+    border-color: color-mix(in srgb, var(--wl-accent, var(--ag-cyan)) var(--ag-card-border-tint), var(--ag-border));
+    background: linear-gradient(145deg, color-mix(in srgb, var(--wl-accent, var(--ag-water)) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
+    box-shadow: none;
   }
 
   #waterLab .wl-ion span {
@@ -68,7 +68,7 @@
   }
 
   #waterLab :is(input, select, textarea) {
-    background: var(--ag-surface);
+    background: var(--ag-input);
     color: var(--ag-text);
     border-color: var(--ag-border);
     color-scheme: dark;
@@ -93,7 +93,7 @@
 
   #waterLab :is(#waterLabViewReport, #waterLabAnalysisReport, #waterLabReportPdf) {
     color: var(--ag-violet);
-    border-color: color-mix(in srgb, var(--ag-violet) 45%, var(--ag-border));
+    border-color: color-mix(in srgb, var(--ag-violet) var(--ag-card-border-tint), var(--ag-border));
   }
 
   #waterLab .soil-report-document {
@@ -122,12 +122,12 @@
   }
 
   #waterLab .soil-report-document .soil-lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
-    background: color-mix(in srgb, var(--ag-danger) 12%, var(--ag-surface));
+    background: color-mix(in srgb, var(--ag-danger) var(--ag-card-tint), var(--ag-surface));
     color: var(--ag-danger);
   }
 
   #waterLab .soil-report-document .soil-lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
-    background: color-mix(in srgb, var(--ag-amber) 12%, var(--ag-surface));
+    background: color-mix(in srgb, var(--ag-amber) var(--ag-card-tint), var(--ag-surface));
     color: var(--ag-amber);
   }
 

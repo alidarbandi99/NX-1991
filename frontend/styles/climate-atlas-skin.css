@@ -25,7 +25,7 @@
   }
 
   #climateV4 .cl-hero {
-    border: 1px solid color-mix(in srgb, var(--ag-amber) 40%, var(--ag-border));
+    border: 1px solid color-mix(in srgb, var(--ag-climate) var(--ag-card-border-tint), var(--ag-border));
   }
 
   #climateV4 .cl-hero::after {
@@ -33,14 +33,14 @@
   }
 
   #climateV4 .cl-card {
-    background: linear-gradient(145deg, color-mix(in srgb, var(--ag-amber) 7%, var(--ag-surface)), var(--ag-background));
-    border-color: color-mix(in srgb, var(--ag-amber) 30%, var(--ag-border));
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ag-amber) 12%, transparent);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--ag-climate) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
+    border-color: color-mix(in srgb, var(--ag-climate) var(--ag-card-border-tint), var(--ag-border));
+    box-shadow: none;
   }
 
   #climateV4 .cl-metric {
-    border-color: color-mix(in srgb, var(--tone) 38%, var(--ag-border));
-    background: linear-gradient(145deg, color-mix(in srgb, var(--tone) 12%, var(--ag-surface)), var(--ag-background));
+    border-color: color-mix(in srgb, var(--tone) var(--ag-card-border-tint), var(--ag-border));
+    background: linear-gradient(145deg, color-mix(in srgb, var(--tone) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
   }
 
   #climateV4 .cl-metric strong {
@@ -48,9 +48,9 @@
   }
 
   #climateDetailPanel .climate-heading {
-    background: linear-gradient(110deg, color-mix(in srgb, var(--ag-amber) 14%, var(--ag-surface)), var(--ag-background));
-    color: var(--ag-amber);
-    border: 1px solid color-mix(in srgb, var(--ag-amber) 40%, var(--ag-border));
+    background: linear-gradient(110deg, color-mix(in srgb, var(--ag-climate) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
+    color: var(--ag-climate);
+    border: 1px solid color-mix(in srgb, var(--ag-climate) var(--ag-card-border-tint), var(--ag-border));
     border-radius: 12px;
     direction: ltr;
     text-align: left;

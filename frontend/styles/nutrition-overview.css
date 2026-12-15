@@ -363,7 +363,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
 
 #nutritionDetailBody {
   min-width: 0;
-  padding: .7rem;
+  padding: var(--ag-card-gap);
 }
 
 .nutrition-formula-list {
@@ -383,7 +383,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
 }
 
 #nutritionDetailBody > * + * {
-  margin-block-start: .75rem;
+  margin-block-start: var(--ag-card-gap);
 }
 
 #nutritionDetailBody :is(.solver-panel,.block,.stock-form-section,fieldset,.nutrition-advanced) {
@@ -513,7 +513,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
 
 @media (width <= 699px) {
  #nutritionDetailBody {
-   padding: .7rem;
+   padding: var(--ag-card-gap);
  }
 
  #nutritionDetailBody .solver-picker-actions button {
@@ -524,9 +524,12 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
 
 
 /* Scoped professional nutrition workflow, preserving the shared shell and controls. */
-#nutritionDetailPanel[data-navigation-key="water"],
+#nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"], [data-navigation-key="waterBank"]) {
+  --nutrition-stage-accent: var(--ag-water);
+}
+
 #nutritionDetailPanel[data-navigation-key="ro"] {
-  --nutrition-stage-accent: var(--ag-cyan);
+  --nutrition-stage-accent: var(--ag-blue);
 }
 
 #nutritionDetailPanel[data-navigation-key="formula"],
@@ -536,7 +539,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
 }
 
 #nutritionDetailPanel[data-navigation-key="acid"],
-#nutritionDetailPanel[data-navigation-key="temperature"],
+#nutritionDetailPanel[data-navigation-key="prepAcid"],
 #nutritionDetailPanel[data-navigation-key="method"] {
   --nutrition-stage-accent: var(--ag-amber);
 }
@@ -1217,11 +1220,11 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 /* Compact water analysis: preserve original live inputs and analytical units. */
 #nutritionDetailBody .nutrition-water-header {
   display: grid;
-  gap: .55rem;
-  padding: .65rem;
-  border: 1px solid var(--app-border);
-  border-radius: .8rem;
-  background: var(--app-surface, var(--ag-surface));
+  gap: var(--ag-card-gap);
+  padding: var(--ag-card-gap);
+  border: 0;
+  border-radius: var(--ag-card-radius);
+  background: var(--ag-input);
 }
 
 #nutritionDetailBody .nutrition-water-sample {
@@ -1261,8 +1264,9 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   justify-content: space-between;
   gap: .5rem;
   padding: .35rem .45rem;
-  border: 1px solid var(--app-border);
-  border-radius: .55rem;
+  border: 0;
+  border-block-end: 1px solid var(--ag-border);
+  border-radius: 0;
 }
 
 #nutritionDetailBody .nutrition-lab-description {
@@ -1283,8 +1287,8 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 #nutritionDetailBody .nutrition-lab-state {
-  font-size: .7rem;
-  opacity: .8;
+  font-size: .75rem;
+  color: var(--ag-muted);
 }
 
 #nutritionDetailBody .nutrition-lab-switch {

@@ -85,7 +85,7 @@
     overflow:hidden;
     border-radius:14px;
     min-height:76px;
-    background:linear-gradient(110deg,color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)),color-mix(in srgb, var(--ag-amber) 23%, var(--ag-surface)));
+    background:linear-gradient(110deg,color-mix(in srgb, var(--ag-soil) var(--ag-card-tint), var(--ag-surface)),color-mix(in srgb, var(--ag-soil) var(--ag-card-tint), var(--ag-surface)));
     display:flex;
     align-items:center;
     gap:9px;
@@ -108,7 +108,7 @@
     height:44px;
     display:grid;
     place-items:center;
-    background:linear-gradient(145deg,color-mix(in srgb, var(--ag-amber) 23%, var(--ag-surface)),var(--ag-background));
+    background:linear-gradient(145deg,color-mix(in srgb, var(--ag-soil) var(--ag-card-tint), var(--ag-surface)),var(--ag-background));
     color:var(--ag-text);
     border-radius:13px;
     flex:none;
@@ -206,7 +206,7 @@
     align-content:center;
     min-height:64px;
     gap:3px;
-    background:linear-gradient(135deg,var(--ag-surface),color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)));
+    background:linear-gradient(135deg,var(--ag-surface),color-mix(in srgb, var(--ag-soil) var(--ag-card-tint), var(--ag-surface)));
     box-shadow:0 2px 4px color-mix(in srgb, var(--ag-background) 30%, transparent);
   }
 
@@ -324,7 +324,7 @@
   }
 
   .sl-sand {
-    background:color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
+    background:color-mix(in srgb, var(--ag-soil) var(--ag-card-tint), var(--ag-surface));
     color:var(--ag-amber);
   }
 
@@ -439,7 +439,7 @@
 
   .sl-metrics small {
     grid-column:1/-1;
-    background:color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
+    background:color-mix(in srgb, var(--ag-soil) var(--ag-card-tint), var(--ag-surface));
     border-radius:20px;
     text-align:center;
     padding:3px;
@@ -454,7 +454,7 @@
     text-align:start;
     border:1px solid var(--ag-border);
     border-radius:12px;
-    background:color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
+    background:color-mix(in srgb, var(--ag-soil) var(--ag-card-tint), var(--ag-surface));
     padding:7px 9px;
     min-height:48px;
     color:var(--ag-amber);
@@ -763,7 +763,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
    border: 1px solid var(--ag-border);
    border-radius: 8px;
    padding: 9px;
-   background: color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
+   background: color-mix(in srgb, var(--ag-soil) var(--ag-card-tint), var(--ag-surface));
    color: var(--ag-text);
  }
 
@@ -926,7 +926,7 @@ html[data-ui-layout="desktop"] #soilTestDialog .sl-hero {
   gap: .8rem;
   padding: .9rem;
   border-radius: .85rem;
-  background: linear-gradient(110deg, color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)), color-mix(in srgb, var(--ag-amber) 23%, var(--ag-surface)));
+  background: linear-gradient(110deg, color-mix(in srgb, var(--ag-soil) var(--ag-card-tint), var(--ag-surface)), color-mix(in srgb, var(--ag-soil) var(--ag-card-tint), var(--ag-surface)));
   color: var(--ag-text);
 }
 
@@ -1518,7 +1518,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
   #soilTestDialog :is(.sl-hero, .sl-card, .sl-stat, .sl-metrics button, .sl-physical) {
     background: linear-gradient(145deg, color-mix(in srgb, var(--ag-amber) 9%, var(--ag-surface)), var(--ag-background));
-    border-color: color-mix(in srgb, var(--ag-amber) 36%, var(--ag-border));
+    border-color: color-mix(in srgb, var(--ag-soil) var(--ag-card-border-tint), var(--ag-border));
     color: var(--ag-text);
   }
 

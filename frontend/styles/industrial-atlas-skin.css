@@ -37,13 +37,13 @@
   }
 
   #industrialOverview .metric {
-    background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 12%, var(--ag-surface)), var(--ag-background));
-    border-color: color-mix(in srgb, var(--accent) 40%, var(--ag-border));
+    background: linear-gradient(145deg, color-mix(in srgb, var(--accent) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
+    border-color: color-mix(in srgb, var(--accent) var(--ag-card-border-tint), var(--ag-border));
   }
 
   #industrialOverview .tank {
-    border-color: color-mix(in srgb, var(--tank) 40%, var(--ag-border));
-    background: linear-gradient(145deg, color-mix(in srgb, var(--tank) 9%, var(--ag-surface)), var(--ag-background));
+    border-color: color-mix(in srgb, var(--tank) var(--ag-card-border-tint), var(--ag-border));
+    background: linear-gradient(145deg, color-mix(in srgb, var(--tank) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
   }
 
   #industrialOverview .operation button:last-child {

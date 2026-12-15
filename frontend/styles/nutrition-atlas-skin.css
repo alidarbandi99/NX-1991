@@ -314,7 +314,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
 
 #nutritionDetailPanel :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
   color: var(--ag-text);
-  background: var(--ag-background);
+  background: var(--ag-input);
   border-color: var(--ag-border);
 }
 
@@ -372,8 +372,15 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
   color: var(--ag-text);
 }
 
-#nutritionOverview #nutritionDetailBody :is(.solver-panel, .block, .stock-form-section, fieldset, .nutrition-advanced, .nutrition-report-content, .nutrition-report-section, .nutrition-water-header, .nutrition-direct-volume, .nutrition-guide-checklist-row) {
-  background: var(--ag-surface-soft);
+#nutritionOverview #nutritionDetailBody :is(.solver-panel, .block, .stock-form-section, fieldset, .nutrition-advanced) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--ag-text);
+}
+
+#nutritionOverview #nutritionDetailBody :is(.nutrition-report-content, .nutrition-report-section, .nutrition-water-header, .nutrition-direct-volume, .nutrition-guide-checklist-row) {
+  background: var(--ag-input);
   border-color: var(--ag-border);
   color: var(--ag-text);
 }
@@ -387,15 +394,15 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
 }
 
 #nutritionOverview #nutritionDetailBody :is(button, [role="option"]):not(.btn--solver-primary, [data-acid-confirm], [disabled], [aria-disabled="true"]) {
-  color: var(--ag-green);
+  color: var(--nutrition-stage-accent, var(--ag-green));
   border-color: var(--ag-border);
   background: var(--ag-surface);
 }
 
 #nutritionOverview #nutritionDetailBody :is(button, [role="option"]):is([aria-pressed="true"], [aria-selected="true"]) {
-  color: var(--ag-green);
-  border-color: var(--ag-green);
-  background: var(--ag-active);
+  color: var(--nutrition-stage-accent, var(--ag-green));
+  border-color: var(--nutrition-stage-accent, var(--ag-green));
+  background: color-mix(in srgb, var(--nutrition-stage-accent, var(--ag-green)) var(--ag-card-tint), var(--ag-surface));
 }
 
 #nutritionOverview #nutritionDetailBody :is(button, input, select, textarea):is(:disabled, [aria-disabled="true"]) {
