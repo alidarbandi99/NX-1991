@@ -448,8 +448,7 @@ function renderSolverResults(data) {
   if (strictReportInput && data !== lastSolveResult) strictReportInput.checked = true;
   if (!data) {
     if (recommendationTimer) window.clearTimeout(recommendationTimer);
-    lastRecommendation = null;
-    recommendationRequest = null;
+    lastRecommendation = recommendationRequest = null;
     if (recommendationStatus) recommendationStatus.textContent = "";
     solveRequests.invalidate();
     lastSolveRequest = null;
@@ -550,7 +549,10 @@ async function refreshAutoAcidCatalogue(data,version) {
   if (Object.keys(data.stock_acid_fixed_doses || {}).some(name=>!fertilizerOptions.some(item=>item.name===name))) {
     const catalogue = await api.fetchFertilizers(t("errors.loadFertilizers"));
     if (!solveRequests.isCurrent(version)) return false;
-    setFertilizers(catalogue, {persist:false});
+    // Preserve the request only if the refresh adds the acid and leaves every existing definition unchanged.
+    const additive = Object.keys(data.stock_acid_fixed_doses).every(name => catalogue.some(item => item.name === name))
+      && fertilizerOptions.every(item => JSON.stringify(catalogue.find(next => next.name === item.name)) === JSON.stringify(item));
+    setFertilizers(catalogue, {persist:false, preservePendingSolve:additive});
     onAcidCatalogueChange(catalogue);
   }
   return solveRequests.isCurrent(version);
@@ -786,7 +788,7 @@ function missingFertilizers(names = []) {
   return names.filter((name) => !available.has(name));
 }
 
-function updateSolverAllowedFertilizers(names, mode = "merge", { rerenderPicker = true, persist = true, recover = false } = {}) {
+function updateSolverAllowedFertilizers(names, mode = "merge", { rerenderPicker = true, persist = true, recover = false, invalidate = true } = {}) {
   const uniqueNames = Array.from(new Set(names.filter(Boolean)));
   if (mode === "replace") {
     solverAllowedFertilizers.length = 0;
@@ -806,7 +808,7 @@ function updateSolverAllowedFertilizers(names, mode = "merge", { rerenderPicker 
   }
   renderSolverFixedTable();
   if (persist) persistSolverAllowedToStorage(recover);
-  renderSolverResults(null);
+  if (invalidate) renderSolverResults(null);
 }
 
 function normalizeSolverAllowedContext(context) {
@@ -848,15 +850,16 @@ function restoreSolverAllowedFromStorage(context = solverAllowedContext) {
   return true;
 }
 
-function setFertilizers(fertilizers, { persist = true } = {}) {
+function setFertilizers(fertilizers, { persist = true, preservePendingSolve = false } = {}) {
   const next = remapSolverCatalogueState(fertilizerOptions, fertilizers || [], solverAllowedFertilizers, solverFixedGrams, solverAdjusters);
+  const invalidate = !preservePendingSolve || JSON.stringify(next) !== JSON.stringify({ allowed: solverAllowedFertilizers, fixed: solverFixedGrams, adjusters: [...solverAdjusters] });
   fertilizerOptions = fertilizers || [];
   economics.setCatalogue(fertilizerOptions);
   Object.keys(solverFixedGrams).forEach((name) => delete solverFixedGrams[name]);
   Object.assign(solverFixedGrams, next.fixed);
   solverAdjusters.clear();
   next.adjusters.forEach((name) => solverAdjusters.add(name));
-  updateSolverAllowedFertilizers(next.allowed, "replace", { persist });
+  updateSolverAllowedFertilizers(next.allowed, "replace", { persist, invalidate });
 }
 
 function setAllowedContext(context) {
