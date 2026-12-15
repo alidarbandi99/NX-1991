@@ -1,3 +1,4 @@
+import { roundDisplaySignificant } from "./formatting.js";
 import { pairedValueBars, reportVisuals } from "./report_visuals.js";
 import { industrialText } from "./industrial_display.js";
 
@@ -18,7 +19,7 @@ export function industrialVisualRows(report) {
 }
 
 export function renderIndustrialVisuals(root, report, t) {
-  const format = value => Number(value.toPrecision(6)).toString();
+  const format = value => roundDisplaySignificant(value, 6).toString();
   const label = (value, params) => industrialText(t, value, params);
   const { flows, volumes } = industrialVisualRows(report);
   const flow = pairedValueBars(label("Independent sensor observations"), flows, [label("Target L/h"), label("Measured L/h")], format, "L/h");
@@ -39,5 +40,5 @@ export function renderIndustrialVisuals(root, report, t) {
 export function renderTankPreparationVisual(card, tank, t) {
   // Prepared recipe litres are not a physical sensor reading. No level % is inferred.
   const row = { name: tank.id, values: [numeric(tank.liters), numeric(tank.available_liters)] };
-  reportVisuals(card, [pairedValueBars(t("stock.preparedAvailable"), [row], [t("stock.volume"), t("stock.preparedAvailable")], value => Number(value.toPrecision(6)).toString(), "L")]);
+  reportVisuals(card, [pairedValueBars(t("stock.preparedAvailable"), [row], [t("stock.volume"), t("stock.preparedAvailable")], value => roundDisplaySignificant(value, 6).toString(), "L")]);
 }

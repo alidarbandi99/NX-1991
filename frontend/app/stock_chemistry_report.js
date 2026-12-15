@@ -1,10 +1,11 @@
+import { roundDisplaySignificant } from "./formatting.js";
 function sourceWaterLines(water, t) {
   const lines = [];
   if (water) {
     lines.push(t("stock.waterBalance") + ": " + t(`stock.chemistryStatus.${water.status}`));
     if (water.status === "calculated") {
-      lines.push(`pH ${water.measured_ph} · ${t("stock.waterImbalance")}: ${Number(water.imbalance_percent.toPrecision(5))}%`);
-      lines.push(`${t("stock.chemistryCarbon")}: ${Number(water.derived_evidence.inorganic_carbon_mmol_per_l.toPrecision(5))}`);
+      lines.push(`pH ${water.measured_ph} · ${t("stock.waterImbalance")}: ${roundDisplaySignificant(water.imbalance_percent, 5)}%`);
+      lines.push(`${t("stock.chemistryCarbon")}: ${roundDisplaySignificant(water.derived_evidence.inorganic_carbon_mmol_per_l, 5)}`);
     } else if (water.details || water.reason) lines.push(water.details || water.reason);
   }
   return lines;
@@ -15,7 +16,7 @@ function appendChemistrySampleDetails(lines, sample, t) {
   if (allocation) {
     lines.push(`${t("stock.chemistryAllocation")}: ${allocation.status}`);
     for (const [name, amount] of Object.entries(allocation.solid_mol_per_kg_water || {})) {
-      if (amount > 0) lines.push(`${name}: ${Number(amount.toPrecision(5))} mol/kg water`);
+      if (amount > 0) lines.push(`${name}: ${roundDisplaySignificant(amount, 5)} mol/kg water`);
     }
     if (allocation.reason) lines.push(allocation.reason);
   }
@@ -23,7 +24,7 @@ function appendChemistrySampleDetails(lines, sample, t) {
     lines.push(`${t("stock.chemistryMissing")}: ${sample.phase_coverage.unassessed.join(", ")}`);
   }
   for (const [name, item] of Object.entries(sample.additional_supersaturation || {})) {
-    lines.push(`${t("stock.additionalSI")} · ${name}: SI ${Number(item.saturation_index.toPrecision(5))} · ${item.basis}`);
+    lines.push(`${t("stock.additionalSI")} · ${name}: SI ${roundDisplaySignificant(item.saturation_index, 5)} · ${item.basis}`);
   }
   for (const advice of sample.advisories || []) lines.push(advice);
   for (const limit of sample.model_limitations || []) {
@@ -39,12 +40,12 @@ export function stockChemistryLines(report, t) {
   if (report.missing?.length) lines.push(`${t("stock.chemistryMissing")}: ${report.missing.join(", ")}`);
   for (const sample of report.samples || (report.temperature_c != null ? [report] : [])) {
     const phases = Object.entries(sample.phases || {}).filter(([, item]) => Number.isFinite(item.saturation_index));
-    const values = phases.map(([name, item]) => `${name}: SI ${Number(item.saturation_index.toPrecision(5))}`);
+    const values = phases.map(([name, item]) => `${name}: SI ${roundDisplaySignificant(item.saturation_index, 5)}`);
     const supersaturated = phases.filter(([, item]) => item.saturation_index > 0).map(([name]) => name);
     const reason = sample.reason || sample.missing?.join(", ") || sample.components?.join(", ");
     const status = t(`stock.chemistryStatus.${sample.status}`);
     if (Number.isFinite(sample.ph)) lines.push(
-      `${t(sample.ph_basis?.startsWith("measured") ? "stock.chemistryPh" : "chemistry.modelPh")}: ${Number(sample.ph.toPrecision(5))}`,
+      `${t(sample.ph_basis?.startsWith("measured") ? "stock.chemistryPh" : "chemistry.modelPh")}: ${roundDisplaySignificant(sample.ph, 5)}`,
     );
     if (sample.model_domain) lines.push(`${t("stock.chemistryLimit")}: ${JSON.stringify(sample.model_domain)}`);
     lines.push(`${sample.temperature_c} °C · ${status}${values.length ? " · " + values.join("; ") : ""}${reason ? " · " + reason : ""}`);
@@ -52,7 +53,7 @@ export function stockChemistryLines(report, t) {
     appendChemistrySampleDetails(lines, sample, t);
   }
   for (const [phase, item] of Object.entries(report.worst_checked_by_phase || {})) {
-    lines.push(`${t("stock.worstTemperature")} · ${phase}: ${item.temperature_c} °C · SI ${Number(item.saturation_index.toPrecision(5))}`);
+    lines.push(`${t("stock.worstTemperature")} · ${phase}: ${item.temperature_c} °C · SI ${roundDisplaySignificant(item.saturation_index, 5)}`);
   }
   return lines;
 }

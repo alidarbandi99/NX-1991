@@ -48,6 +48,11 @@ export function formatNumber(value, formatter = defaultNumberFormatter, locale) 
   return formatted.replace(/[0-9]/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]).replace(".", "٫");
 }
 
+// Presentation rounding only; callers retain their own missing-value and precision policies.
+export function roundDisplaySignificant(value, digits) {
+  return Number(value.toPrecision(digits));
+}
+
 export function formatLocalizedNumber(value, locale, options) {
   return new Intl.NumberFormat(locale, options).format(value);
 }
@@ -79,7 +84,7 @@ export function practicalMassParts(grams) {
   if (!Number.isFinite(grams)) return ["—", "g"];
   const magnitude=Math.abs(grams);
   const [factor,symbol]=magnitude>=1000?[1000,"kg"]:magnitude>0&&magnitude<.001?[.000001,"µg"]:magnitude>0&&magnitude<1?[.001,"mg"]:[1,"g"];
-  return [String(Number((grams/factor).toPrecision(8))),symbol];
+  return [String(roundDisplaySignificant((grams/factor), 8)),symbol];
 }
 
 export function buildAlignedRows(headers, rows, numericColumns = []) {

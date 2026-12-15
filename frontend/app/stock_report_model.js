@@ -1,5 +1,5 @@
 import { acidAccountingQuantities, irrigationAcidLines } from "./stock_acid_report.js";
-import { buildAlignedRows, buildDoseTable } from "./formatting.js";
+import { buildAlignedRows, buildDoseTable, roundDisplaySignificant } from "./formatting.js";
 import { manualECReportLines } from "./stock_ec_report.js";
 import { stockMassBalanceLines } from "./stock_mass_balance_report.js";
 import { stockChemistryLines } from "./stock_chemistry_report.js";
@@ -16,7 +16,7 @@ function findingMessage(finding, t) {
 }
 
 export function findingText(finding, t) {
-  const details = finding.limit_g_per_l == null ? "" : `${Number(finding.actual_g_per_l.toPrecision(6))} / ${Number(finding.limit_g_per_l.toPrecision(6))} g/L · ${finding.temperature_c} °C`;
+  const details = finding.limit_g_per_l == null ? "" : `${roundDisplaySignificant(finding.actual_g_per_l, 6)} / ${roundDisplaySignificant(finding.limit_g_per_l, 6)} g/L · ${finding.temperature_c} °C`;
   return [finding.tank, finding.materials.join(", "), findingMessage(finding, t), details].filter(Boolean).join(" · ");
 }
 
@@ -37,7 +37,7 @@ export function volume(liters, units, options) {
 }
 
 export function batchDose(plan, t) {
-  return plan.tanks.map((tank) => `${Number(tank.dose_ml.toPrecision(6))} mL ${tank.id}`).join(" + ") || t("stock.separate");
+  return plan.tanks.map((tank) => `${roundDisplaySignificant(tank.dose_ml, 6)} mL ${tank.id}`).join(" + ") || t("stock.separate");
 }
 
 function appendPreparationGuidance(rows, screen, t, format) {
@@ -53,7 +53,7 @@ function appendAssayAndLiquidDetails(rows, screen, t, format) {
   if (screen.npk_assay_comparison) {
     const comparison = screen.npk_assay_comparison;
     const differences = Object.entries(comparison.difference_percentage_points)
-      .map(([key, value]) => `${key}: ${Number(value.toPrecision(6))}`).join(" · ");
+      .map(([key, value]) => `${key}: ${roundDisplaySignificant(value, 6)}`).join(" · ");
     rows.push([t("stock.solubilityDetail.npkDifference"), differences]);
     rows.push([t("stock.solubilityDetail.npkSourceOnly"), comparison.source_only.join(" · ") || "—"]);
     rows.push([t("stock.solubilityDetail.npkTargetOnly"), comparison.target_only.join(" · ") || "—"]);
@@ -88,7 +88,7 @@ function appendTemperatureRangeDetails(rows, range, t, format) {
 
 export function stockSolubilityDetails(screen, t) {
   if (!screen) return [];
-  const format = (value, unit) => value == null ? "—" : `${Number(value.toPrecision(6))} ${unit}`;
+  const format = (value, unit) => value == null ? "—" : `${roundDisplaySignificant(value, 6)} ${unit}`;
   const rows = [
     [t("stock.solubilityDetail.status"), t(`stock.solubility.${screen.status}`)],
     [t("stock.solubilityDetail.temperature"), format(screen.temperature_c, "°C")],
@@ -157,14 +157,14 @@ export function stockSolubilityDetails(screen, t) {
 }
 
 function stockPerCubicMeter(value) {
-  return value >= 1 ? `${Number(value.toPrecision(6))} L/m³` : `${Number((value * 1000).toPrecision(6))} mL/m³`;
+  return value >= 1 ? `${roundDisplaySignificant(value, 6)} L/m³` : `${roundDisplaySignificant((value * 1000), 6)} mL/m³`;
 }
 
 export function stockPreparationRows(tank, t) {
   const rows = [[t("stock.concentrateEc"), t("stock.concentrateEcUnavailable")]];
   if (tank.dose_l_per_final_m3 != null) rows.push([t("stock.perFinalM3"), stockPerCubicMeter(tank.dose_l_per_final_m3)]);
   if (tank.dose_l_per_carrier_m3 != null) rows.push([t("stock.perCarrierM3"), stockPerCubicMeter(tank.dose_l_per_carrier_m3)]);
-  if (tank.capacity_final_m3 != null) rows.push([t("stock.stockYieldM3"), `${Number(tank.capacity_final_m3.toPrecision(6))} m³`]);
+  if (tank.capacity_final_m3 != null) rows.push([t("stock.stockYieldM3"), `${roundDisplaySignificant(tank.capacity_final_m3, 6)} m³`]);
   if (tank.actual_liters != null) rows.push([t("stock.preparedActual"), `${tank.actual_liters} L`]);
   if (tank.available_liters != null) rows.push([t("stock.preparedAvailable"), `${tank.available_liters} L`]);
   return rows;
@@ -176,7 +176,7 @@ function finalSolutionLines(solution, t) {
   const lines = [];
   const estimates = Object.entries(ec?.ec_mS_per_cm || {})
     .filter(([temp, value]) => temp.trim() && Number.isFinite(Number(temp)) && Number.isFinite(value) && value >= 0)
-    .map(([temp, value]) => Number(temp) + " °C · " + Number(value.toPrecision(6)) + " mS/cm");
+    .map(([temp, value]) => Number(temp) + " °C · " + roundDisplaySignificant(value, 6) + " mS/cm");
   lines.push(t("stock.estimatedFinalEc") + " · " + (estimates.join(" / ") || "—"));
   if (solution.water_calculation_provisional) lines.push(t("stock.provisionalEc"));
   if (ec?.coverage?.ignored_ions?.length) lines.push(t("stock.omittedEc") + " · " + ec.coverage.ignored_ions.join(", "));
@@ -185,7 +185,7 @@ function finalSolutionLines(solution, t) {
   const elements = Object.entries(solution.elements_mg_per_l || {});
   if (elements.length) {
     lines.push(t("stock.finalConcentrations") + " (mg/L) · " + elements.map(([name, value]) =>
-      name + " " + (Number.isFinite(value) ? Number(value.toPrecision(6)) : "—")).join(" · "));
+      name + " " + (Number.isFinite(value) ? roundDisplaySignificant(value, 6) : "—")).join(" · "));
   }
   return lines;
 }
@@ -200,16 +200,16 @@ export function preparationSummaryLines(plan, t) {
     ["direct_liquid_l_per_final_m3", "stock.separateLiquidPerFinalM3"],
   ].map(([key, label]) => {
     const value = prep[key];
-    return t(label) + ": " + (Number.isFinite(value) && value >= 0 ? Number(value.toPrecision(6)) + " L/m³" : "—");
+    return t(label) + ": " + (Number.isFinite(value) && value >= 0 ? roundDisplaySignificant(value, 6) + " L/m³" : "—");
   });
-  if (prep.limiting_stock_final_m3 != null) lines.push(`${t("stock.limitingYieldM3")}: ${Number(prep.limiting_stock_final_m3.toPrecision(6))} m³`);
+  if (prep.limiting_stock_final_m3 != null) lines.push(`${t("stock.limitingYieldM3")}: ${roundDisplaySignificant(prep.limiting_stock_final_m3, 6)} m³`);
   lines.push(...finalSolutionLines(plan.final_solution, t), ...stockMassBalanceLines(plan, t), ...manualECReportLines(plan, t), ...irrigationAcidLines(plan, t));
   if (plan.delivery.manual_ph) {
     lines.push(t("stock.manualPhBefore"));
     for (const [tank, reading] of Object.entries(plan.delivery.manual_ph)) {
       const advice = reading.water_treatment;
       if (advice?.status === "unavailable") lines.push(`${tank} · ${advice.chemical}: ${t("stock.acidCompare.unavailable")} · ${advice.reason}`);
-      else if (advice) lines.push(`${tank} · ${advice.chemical}: ${Number(advice.estimated_product_ml.toPrecision(5))} mL · ${advice.element} ${Number(advice.estimated_final_mg_l.toPrecision(5))} mg/L · ${t("stock.acidAdviceBasis")}${advice.accounted_in_stock ? " · " + t("stock.acidEmbedded") : ""}`);
+      else if (advice) lines.push(`${tank} · ${advice.chemical}: ${roundDisplaySignificant(advice.estimated_product_ml, 5)} mL · ${advice.element} ${roundDisplaySignificant(advice.estimated_final_mg_l, 5)} mg/L · ${t("stock.acidAdviceBasis")}${advice.accounted_in_stock ? " · " + t("stock.acidEmbedded") : ""}`);
       const temperature = reading.temperature_c == null ? "" : ` (${reading.temperature_c} °C)`;
       lines.push(`${tank} · ${t("stock.manualPhAfter")}: ${reading.measured_ph ?? "—"}${temperature}`);
     }
@@ -217,7 +217,7 @@ export function preparationSummaryLines(plan, t) {
     for (const [product, row] of Object.entries(balance?.material_sources || {})) {
       if (row.role !== "ph_adjuster") continue;
       const amounts = Object.entries(row.contribution_mg_per_l).filter(([, value]) => value > 0);
-      lines.push(`${product} · ${t("stock.adjusterFinal")}: ${amounts.map(([key, value]) => `${key} ${Number(value.toPrecision(5))} mg/L`).join(", ")}`);
+      lines.push(`${product} · ${t("stock.adjusterFinal")}: ${amounts.map(([key, value]) => `${key} ${roundDisplaySignificant(value, 5)} mg/L`).join(", ")}`);
     }
   }
   const accounting = plan.delivery?.acid_accounting;
@@ -245,12 +245,12 @@ export function buildStockClipboardText(plan, t, units) {
   for (const tank of plan.tanks) {
     lines.push("", t("stock.tankTitle", { tank: tank.id, volume: volume(tank.liters, units), factor: tank.factor }));
     lines.push(...buildAlignedRows(null, [
-      [t("stock.doseLabel"), `${Number(tank.dose_ml_per_l.toPrecision(6))} mL/L`],
+      [t("stock.doseLabel"), `${roundDisplaySignificant(tank.dose_ml_per_l, 6)} mL/L`],
       [t("stock.capacityLabel"), volume(tank.capacity_liters, units)],
       ...stockPreparationRows(tank, t),
     ], [1]));
     if (tank.preparation_water_density_kg_per_l != null) {
-      lines.push(`${t("stock.preparationWaterDensity")}: ${Number(tank.preparation_water_density_kg_per_l.toPrecision(6))} kg/L`);
+      lines.push(`${t("stock.preparationWaterDensity")}: ${roundDisplaySignificant(tank.preparation_water_density_kg_per_l, 6)} kg/L`);
     }
     lines.push("", ...buildDoseTable(
       tank.ingredients.map(({ name, stock_amount }) => ({ name, grams: stock_amount })), { t, units },
