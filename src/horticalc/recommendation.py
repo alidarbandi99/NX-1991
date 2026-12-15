@@ -1,5 +1,7 @@
 """Read-only, editable fertilizer proposals using the existing scientific engine."""
 
+import math
+
 from .material_quality import audit_material, material_family
 from .solver import (
     _fertilizer_element_contrib_per_g,
@@ -9,7 +11,7 @@ from .solver import (
     solve_recipe_data,
     unallocated_nitrogen_forms,
 )
-from .stock_solutions import StockSettings, StockWater, plan_stock_solutions
+from .stock_solutions import StockSettings, StockWater, dilute_stock_water, plan_stock_solutions
 from .validation import non_negative_float
 
 
@@ -199,8 +201,7 @@ def _farmer_rank(result, delivery, cost=None, *, plan=None):
     )
 
 
-def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
-    """Use the same delivered inventory and bounds review for manual and bank-assisted solves."""
+def _delivery_inputs(recipe, result, settings):
     if settings.irrigation_acid:
         settings = settings.model_copy(update={"acid_targets_mg_l": recipe.get("targets", {})})
     delivery_recipe = {
@@ -210,6 +211,72 @@ def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
         "urea_as_nh4": recipe.get("urea_as_nh4", False),
         "inventory_uncertainty": recipe.get("inventory_uncertainty"),
     }
+    return delivery_recipe, settings
+
+
+def solve_with_delivery_water(
+    recipe, *, ferts, mm, water_profile_data, stock_settings, evaluate_remedies=False, balance_farmer_draft=False
+):
+    """Reconcile the existing solver's water inventory with actual stock withdrawal volumes.
+
+    Only the original water sample is diluted; fixed acid doses remain ordinary
+    solver materials. Empty tanks are not counted. Unknown evidence stays unknown.
+    A nonconvergent or incomplete plan is never an approved delivery.
+    """
+    source_water = StockWater(
+        mg_per_l=water_profile_data.get("mg_per_l") or {},
+        ro_mg_per_l=water_profile_data.get("ro_mg_per_l"),
+        osmosis_percent=water_profile_data.get("osmosis_percent", 0),
+    )
+    fraction = 1.0
+    status = "not_converged"
+    actual_fraction = None
+    for attempt in range(1, 7):
+        result = solve_recipe_data(
+            recipe,
+            ferts=ferts,
+            mm=mm,
+            water_profile_data=dilute_stock_water(source_water, fraction, mm),
+            evaluate_remedies=evaluate_remedies,
+            balance_farmer_draft=balance_farmer_draft,
+        ).to_dict()
+        delivery_recipe, settings = _delivery_inputs(recipe, result, stock_settings)
+        try:
+            plan = plan_stock_solutions(
+                delivery_recipe,
+                source_water,
+                settings,
+                ferts,
+                mm,
+                suggest_assignments=settings.mode != "direct",
+                assess_chemistry=False,
+            )
+        except (ValueError, OverflowError):
+            status = "delivery_unavailable"
+            break
+        if not plan["complete"]:
+            status = "delivery_unavailable"
+            break
+        actual_fraction = plan["delivery"]["carrier_water_liters"] / result["liters"]
+        if math.isclose(fraction, actual_fraction, rel_tol=0, abs_tol=1e-10):
+            status = "converged"
+            break
+        if attempt < 6:
+            fraction = actual_fraction
+    result["nutrient_diagnostics"]["delivery_water_reconciliation"] = {
+        "status": status,
+        "iterations": attempt,
+        "solver_carrier_fraction": fraction,
+        "delivered_carrier_fraction": actual_fraction,
+        "basis": "finished_solution_additive_volume",
+        "physical_approval": False,
+    }
+    return result
+
+
+def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
+    """Use the same delivered inventory and bounds review for manual and bank-assisted solves."""
+    delivery_recipe, settings = _delivery_inputs(recipe, result, settings)
     plan = None
     error = None
     try:
@@ -219,6 +286,21 @@ def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
     except (ValueError, OverflowError) as exc:
         error = str(exc)
     checks = _delivery_checks(result, plan, error)
+    reconciliation = result["nutrient_diagnostics"].get("delivery_water_reconciliation")
+    if reconciliation is not None and (
+        reconciliation["status"] != "converged"
+        or not plan
+        or not math.isclose(
+            reconciliation["solver_carrier_fraction"],
+            plan["delivery"]["carrier_water_liters"] / result["liters"],
+            rel_tol=0,
+            abs_tol=1e-10,
+        )
+    ):
+        checks["blocking_reasons"] = sorted({*checks["blocking_reasons"], "delivery_incomplete"})
+        checks["can_apply"] = False
+        if "can_export_manual" in checks:
+            checks["can_export_manual"] = False
     if recipe.get("ph_adjuster_names") and (plan or {}).get("delivery", {}).get("acid_accounting", {}).get(
         "requires_review"
     ):
@@ -292,13 +374,23 @@ def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settin
         if prices is not None:
             candidate["fertilizer_prices_per_kg"] = {name: prices[name] for name in names}
         if result is None:
-            result = solve_recipe_data(
-                candidate,
-                ferts=ferts,
-                mm=mm,
-                water_profile_data=water_profile_data,
-                balance_farmer_draft=scientific_review,
-            ).to_dict()
+            if balance_farmer_draft:
+                result = solve_with_delivery_water(
+                    candidate,
+                    ferts=ferts,
+                    mm=mm,
+                    water_profile_data=water_profile_data,
+                    stock_settings=settings,
+                    balance_farmer_draft=scientific_review,
+                )
+            else:
+                result = solve_recipe_data(
+                    candidate,
+                    ferts=ferts,
+                    mm=mm,
+                    water_profile_data=water_profile_data,
+                    balance_farmer_draft=scientific_review,
+                ).to_dict()
         delivery = review_solved_delivery(candidate, result, settings, source_water, ferts, mm)
         cost = None
         if prices is not None:
