@@ -406,10 +406,19 @@ async function verifyCombinedNutritionReport(page) {
 async function verifyClimateClipboard(page) {
   await page.locator("#languageSelect").selectOption("en");
   await page.locator("#openClimate").click();
-  await page.locator('#climateFields input[aria-label="air_temp_c"]').fill("25");
-  await page.locator('#climateFields input[aria-label="rh_percent"]').fill("70");
-  await page.locator('#climateFields input[aria-label="leaf_temp_c"]').fill("23");
-  await page.locator("#climateCalculate").click();
+  const climatePanel = page.locator('#climateDetailPanel[data-navigation-key="readings"]');
+  await climatePanel.waitFor({ state: "visible" });
+  for (const [key, value] of Object.entries({air_temp_c: "25", rh_percent: "70", leaf_temp_c: "23"})) {
+    const field = climatePanel.locator('input[aria-label="' + key + '"]');
+    assert.equal(await field.count(), 1);
+    await field.fill(value);
+  }
+  await climatePanel.locator("#climateApplyReading").click();
+  await climatePanel.waitFor({ state: "hidden" });
+  await page.locator('#climateV4 [data-cl-action="readings"]').click();
+  await page.locator("#climateTools details").evaluate(el => { el.open = true; });
+  await page.locator('#climateTools [data-cl-action="report"]').click();
+  await page.locator('#climateDetailPanel[data-navigation-key="report"]').waitFor({ state: "visible" });
   await page.locator("#climateCopy:not([disabled])").waitFor();
   assert.match(await page.locator("#climateOverviewMetrics").innerText(), /CO₂|CO2/);
   assert.equal(await page.locator("#climateOverviewMetrics .lab-gauge").count(), 1);

@@ -102,10 +102,18 @@ async function assertApprovedHomeActions(page) {
   assert.equal(await page.locator("#solverMode").isVisible(), false);
   await climate.locator(".cv-chart").first().waitFor();
   assert.equal(await climate.locator(".cv-chart").count(), 4);
+  let humidityBeforeEmptyReport;
   for (const [action, control] of [["readings","#climateFields"],["light","#climateLightPlanner"],["history","#climateHistory"],["reference","#climateV4References"],["engineering","#climateEngineeringPlanner"],["targets","#climatePresetPicker"],["sensors","#climateSensorsPlanner"],["online","#climateCloudPlanner"],["ventilation","#climateVentPlanner"],["report","#climateResult"]]) {
     if (["readings","reports","online"].includes(action)) await climate.locator('[data-cl-action="' + action + '"]').first().click();
     else {
       await climate.locator('[data-cl-action="readings"]').click();
+      if (action === "report") {
+        // First-visit settings are populated. Explicitly invalidate the reading
+        // to test the genuine empty report and disabled export controls.
+        const humidity = page.locator('#climateDetailPanel input[aria-label="rh_percent"]');
+        humidityBeforeEmptyReport = await humidity.inputValue();
+        await humidity.fill("");
+      }
       await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
       await page.locator('#climateTools [data-cl-action="'+action+'"]').click();
     }
@@ -131,6 +139,13 @@ async function assertApprovedHomeActions(page) {
   }
   const climateDetail = page.locator("#climateDetailPanel");
   const climateQuick = page.locator("#climateQuickEdit");
+  if (humidityBeforeEmptyReport) {
+    await climate.locator('[data-cl-action="readings"]').click();
+    await climateDetail.locator('input[aria-label="rh_percent"]').fill(humidityBeforeEmptyReport);
+    await climateDetail.locator("#climateApplyReading").click();
+    await climateDetail.waitFor({state:"hidden"});
+    await climate.waitFor();
+  }
   for (const [metric, value] of [["crop","pepper"],["period","day"]]) {
     await climate.locator('[data-cl-action="readings"]').click();
     await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
