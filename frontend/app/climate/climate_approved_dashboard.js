@@ -1,5 +1,6 @@
 // Owner-approved climate dashboard. All scientific VPD calculations are supplied by the existing engine.
 import { climateText } from "./climate_v4_messages.js";
+import { translate } from "../../i18n/runtime.js";
 import { climateJournalPoints } from "./climate_visuals.js";
 
 export const climateDefaultReading = Object.freeze({
@@ -9,24 +10,13 @@ export const climateDefaultReading = Object.freeze({
   outdoor_light_spectrum:"sunlight",co2_ppm:720,outside_co2_ppm:420,
   rootzone_temp_c:22.6,rootzone_vwc_percent:29,outside_radiation_w_m2:780,wind_m_s:.8,
 });
-const words={
-  settings:["Settings","تنظیمات"],reports:["Reports","گزارشات"],ai:["AI analysis","تحلیل هوش مصنوعی"],
-  map:["Leaf VPD map","نقشه VPD برگ"],airMap:["Air VPD map","نقشه VPD هوا"],tools:["Climate tools","ابزارهای اقلیم"],
-  inside:["Inside","داخل"],outsideLabel:["Outside","بیرون"],sample:["Sample data","داده نمونه"],
-  noTarget:["No target","بدون هدف"],pending:["Not calculated","محاسبه نشده"],saved:["Saved","ثبت‌شده"],
-  within_target:["On target","مطلوب"],below_target:["Low","کم"],above_target:["High","زیاد"],condensation:["Condensation","میعان"],
-  temp:["Temperature","دما"],rh:["Relative humidity","رطوبت نسبی"],light:["Light","نور"],co2:["CO₂","CO₂"],
-  leaf_temp_c:["Leaf temperature","دمای سطح برگ"],rootzone_temp_c:["Root temperature","دمای محیط ریشه"],
-  rootzone_vwc_percent:["Root moisture","رطوبت حجمی محیط ریشه"],dli:["Daily light · DLI","نور تجمعی روزانه"],
-  outside_radiation_w_m2:["Solar radiation","تابش خورشیدی"],wind_m_s:["Wind speed","سرعت باد"],ratio:["Inside/outside light","نسبت نور داخل به بیرون"],
-  airTemp:["Air temperature (°C)","دمای هوا (°C)"],humidity:["Relative humidity (%)","رطوبت نسبی (%)"],
-  context:["Greenhouse and time","گلخانه و زمان"],zone:["Zone","ناحیه"],outside:["Outside and roots","محیط بیرون و ریشه"],
-  example:["Editable initial readings; confirm against your measurements.","مقادیر اولیه قابل ویرایش؛ با اندازه‌گیری خود تطبیق دهید."],
-  within:["Within documented range","در محدوده مرجع"],below:["Below documented range","کمتر از مرجع"],above:["Above documented range","بیشتر از مرجع"],unclassified:["No documented limit","بدون محدوده مستند"],missing:["No measurement","بدون اندازه‌گیری"],rising:["Rising","افزایشی"],falling:["Falling","کاهشی"],steady:["Unchanged","بدون تغییر"],noTrend:["Insufficient history","سابقه ناکافی"],
-};
 const q=id=>document.getElementById(id);
 const locale=()=>document.documentElement.lang||"en";
-const t=k=>words[k]?.[locale()==="fa"?1:0]||climateText(locale(),k);
+const t = key => {
+  const full = "climateUi.dashboard." + key;
+  const value = translate(locale(), full, {}, { optional: true });
+  return value === full ? climateText(locale(), key) : value;
+};
 const n=v=>Number.isFinite(v)?new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(v):"—";
 const color=k=>"var(--ag-climate-page-"+k+")",mapColor=i=>"var(--ag-climate-map-"+i+")";
 const ns="http://www.w3.org/2000/svg";

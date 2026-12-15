@@ -2,19 +2,11 @@
 import { parseAssayInput } from "../formatting.js";
 
 const q=id=>document.getElementById(id);
-const lex={
- basic:["Basic information","اطلاعات پایه"],temperature:["Temperature","دما"],humidity:["Humidity","رطوبت"],light:["Light","نور"],gas:["Gas and air flow","گاز و جریان هوا"],
- apply:["Save settings","ذخیره تنظیمات"],reset:["Reset","بازنشانی"],copy:["Copy","کپی"],download:["Download PDF","دانلود"],save:["Save report","ذخیره گزارش"],
- example:["Editable initial values — calculated by the climate engine; confirm before saving.","مقادیر اولیه قابل ویرایش؛ محاسبه‌شده با موتور اقلیم. قبل از ذخیره با اندازه‌گیری خود تطبیق دهید."],
- empty:["Enter and save measurements in Settings.","اندازه‌گیری‌ها را در تنظیمات وارد و ذخیره کنید."],
- saved:["Report saved.","گزارش ذخیره شد."],savedReports:["Saved reports","گزارش‌های ذخیره‌شده"],current:["Current report","گزارش فعلی"],
- noProfile:["No documented climate profile","بدون پروفایل اقلیمی مستند"],outside_ppfd_umol_m2_s:["Outdoor light (PPFD)","نور بیرون گلخانه (PPFD)"],
- air_temp_c:["Indoor air temperature","دمای هوای داخل گلخانه"],outside_temp_c:["Outdoor air temperature","دمای هوای بیرون"],leaf_temp_c:["Leaf temperature","دمای سطح برگ"],rootzone_temp_c:["Root temperature","دمای محیط ریشه"],
- rh_percent:["Indoor relative humidity","رطوبت نسبی داخل"],outside_rh_percent:["Outdoor relative humidity","رطوبت نسبی بیرون"],rootzone_vwc_percent:["Root-zone VWC","رطوبت حجمی محیط ریشه"],
- co2_ppm:["Indoor CO₂","دی‌اکسید کربن داخل"],outside_co2_ppm:["Outdoor CO₂","دی‌اکسید کربن بیرون"],wind_m_s:["Wind speed","سرعت باد"],outside_radiation_w_m2:["Solar radiation","تابش خورشیدی"],
- ppfd_umol_m2_s:["Indoor light","نور داخل گلخانه"],illuminance_lux:["Indoor light","نور داخل گلخانه"],outside_illuminance_lux:["Outdoor light","نور بیرون گلخانه"]
-};
-export function settingsLabel(i18n,key){return lex[key]?.[i18n.getLocale()==="fa"?1:0]||i18n.t("science."+key);}
+export function settingsLabel(i18n, key) {
+  const full = "climateUi.settings." + key;
+  const value = i18n.t(full, {}, { optional: true });
+  return value === full ? i18n.t("science." + key) : value;
+}
 const groupKeys=[
  ["temperature",["air_temp_c","outside_temp_c","leaf_temp_c","rootzone_temp_c"]],
  ["humidity",["rh_percent","outside_rh_percent","rootzone_vwc_percent"]],

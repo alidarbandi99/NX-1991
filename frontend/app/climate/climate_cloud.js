@@ -99,7 +99,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     if(!local){status.textContent=t("cloudNeedReading");enter.hidden=false;return;}
     report={local_expert:local.expert,farmer_advice_fa:local.farmer_advice_fa,reviews:[],agreement:null,local_only:true};
     readingContext=manualReadingContext(local.reading);
-    status.textContent=i18n.getLocale()==="fa"?"تحلیل محلی موتور اقلیم؛ بررسی آنلاین اختیاری است.":"Local climate analysis; optional online review.";
+    status.textContent=i18n.t("climateUi.report.localAnalysis");
     render();
   }
   refresh.addEventListener("click",async()=>{

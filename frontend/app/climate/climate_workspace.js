@@ -157,7 +157,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       for(const advice of report.decision_support?.advice||[])host.append(element("p",t(advice.code)));
       }
       const daily=report.daily_light ?? (dayReport?.day===r.timestamp.slice(0,10)?dayReport:null);
-      if(Number.isFinite(daily?.dli_mol_m2_day))host.append(element("p",(i18n.getLocale()==="fa"?"نور تجمعی روزانه بر اساس سوابق همان روز: ": "Daily light from the dated journal: ")+formatNumber(daily.dli_mol_m2_day)+" mol/m²/day"));
+      if(Number.isFinite(daily?.dli_mol_m2_day))host.append(element("p",i18n.t("climateUi.report.dailyLight", { value: formatNumber(daily.dli_mol_m2_day) })));
     }
     q("climateSimpleCopy").disabled=q("climateSimpleDownload").disabled=!archived&&!session.report&&!savedDashboardReport;
     q("climateSimpleSave").disabled=!!archived||!session.report;
