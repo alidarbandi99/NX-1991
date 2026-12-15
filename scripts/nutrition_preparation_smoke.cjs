@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 async function exerciseDelivery(page,{openStep,closeStep,capture}){
   await closeStep(page);
-  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="tankSettings"]').count(),0);
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="tankSettings"], #nutritionOverview [data-nutrition-action="volume"]').count(),0);
   const panel=await openStep(page,"method");
   const mode=panel.locator("#stockDeliveryMode");
   assert.equal(await panel.locator("#nutritionDetailBody > p.hint").count(),0,"Preparation starts directly with the method, not explanatory prose");
@@ -22,7 +22,11 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
       }
       assert.equal(await panel.locator("[data-manual-tank]").count(),12);
       assert.equal(await panel.locator('[data-manual-tank="L"]').count(),1);
+      await panel.locator("#stockIndependent").uncheck();
+      assert.equal(await panel.locator("[data-manual-tank]:visible").count(),0);
+      assert.equal(await panel.locator(".nutrition-stock-tank-advanced").count(),0);
       await panel.locator("#stockIndependent").check();
+      assert.equal(await panel.locator("[data-manual-tank]:visible").count(),12);
       assert.equal(await panel.locator('#stockTankSettings input[data-field="liters"]:visible').count(),12);
       const last=panel.locator('[data-tank="L"][data-field="liters"]');
       await last.fill("20");
@@ -41,6 +45,7 @@ async function exerciseDelivery(page,{openStep,closeStep,capture}){
       assert.equal(await panel.locator('[data-i18n="stock.volume"]').innerText(),"حجم نهایی محلول مادر");
       assert.equal(await panel.locator('[data-i18n="stock.factor"]').innerText(),"ضریب تغلیظ");
       assert.equal(await panel.locator("[data-manual-tank]").count(),2);
+      assert.equal(await panel.locator(".nutrition-stock-tank-advanced").count(),0);
       assert.equal(await panel.locator("[data-manual-stock-assignment]").count(),0);
       assert.equal(await panel.locator(".nutrition-auto-assignment").isVisible(),true);
     }

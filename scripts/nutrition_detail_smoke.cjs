@@ -11,7 +11,7 @@ const routes = [
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],
   ["acid",'[data-acid-chemical="irrigation"]'],["prepAcid",'[data-acid-edit="chemical"]'],
-  ["method","#stockDeliveryMode:visible"],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
+  ["method","#stockDeliveryMode:visible"],["temperature",'[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]'],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],["guide",".nutrition-guide-lab"],
   ["waterBank",".nutrition-formula-list"],
@@ -139,18 +139,10 @@ async function exerciseMainButtons(page) {
   assert.deepEqual(actions, [
     "guide", "history", "report", "water", "ro",
     "cultivation", "substrates", "crop", "stage", "method", "formula", "fertilizer", "economics", "overrides",
-    "volume", "acid", "prepAcid", "output", "targets",
+    "acid", "prepAcid", "temperature", "output", "targets",
     "checks", "calculate",
   ]);
   for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {
-    if(action==="volume") {
-      await page.locator('#nutritionOverview [data-nutrition-action="volume"]').click();
-      await page.locator('#nutritionDetailPanel[data-navigation-key="method"]').waitFor();
-      await assertDirectPage(page,"method");
-      await page.locator("#nutritionDetailPanel #stockDeliveryMode").waitFor();
-      await closeStep(page);
-      continue;
-    }
     const panel = await openStep(page, action);
     await assertDirectPage(page, action);
     console.log("NUTRITION_DIRECT_CARD", action);
@@ -658,13 +650,14 @@ async function exerciseRecipe(page){
   await panel.waitFor({state:"hidden"});
   await openStep(page,"fertilizer");
   assert.equal(await panel.locator('#solverAllowedFertilizers [aria-selected="true"]').count(), 4);
-  const volumeShortcut=page.locator('#nutritionOverview [data-nutrition-action="volume"]');
-  assert.equal(await volumeShortcut.count(),1);
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="volume"]').count(),0);
+  const methodCard=page.locator('#nutritionOverview [data-nutrition-action="method"]');
+  assert.equal(await methodCard.count(),1);
   await openStep(page,"method");
   await panel.waitFor({state:"visible"});
   await page.keyboard.press("Escape");
   await panel.waitFor({state:"hidden"});
-  await volumeShortcut.click();
+  await methodCard.click();
   await panel.locator("#stockDeliveryMode").waitFor({state:"visible"});
   assert.equal(await panel.getAttribute("data-navigation-key"),"method");
   await panel.locator("#stockDeliveryMode").selectOption("direct");

@@ -74,7 +74,15 @@ export function renderManualAssignments({ manualPreparation, settings, i18n, tex
   if (!host.hidden) host.append(textElement("p", automaticAssignmentNotice[i18n.getLocale()] || automaticAssignmentNotice.en, "hint nutrition-auto-assignment"));
 }
 
-function manualTankSections(id, parent, { manualPreparation, i18n, textElement, independentInput }) {
+// Existing specialist data must remain visible and editable; do not silently
+// discard measurements, inventory or non-default roles from a restored draft.
+function hasSpecialistTankData(tank) {
+    return Boolean(tank.prepared || (tank.role && tank.role !== "fertilizer")
+      || ["temperature_c", "temperature_min_c", "temperature_max_c", "preparation_water_mass_kg", "preparation_water_liters"].some(key => tank[key] != null)
+      || Object.values(tank.chemistry_evidence || {}).some(value => value != null));
+}
+
+function manualTankSections(id, parent, { manualPreparation, i18n, textElement, independentInput, tank }) {
     if (!manualPreparation) return { basic: parent, advanced: parent };
     const w = manualStockWords[i18n.getLocale()] || manualStockWords.en;
     const section = document.createElement("fieldset");
@@ -84,19 +92,26 @@ function manualTankSections(id, parent, { manualPreparation, i18n, textElement, 
     const basic = document.createElement("div");
     basic.className = "nutrition-stock-tank-basic";
     basic.hidden = !independentInput.checked;
-    const advanced = document.createElement("details");
-    advanced.className = "nutrition-stock-tank-advanced";
-    advanced.append(textElement("summary", w[1]));
-    section.append(basic, advanced);
+    const showSpecialist = hasSpecialistTankData(tank);
+    const advanced = showSpecialist ? document.createElement("details") : null;
+    section.append(basic);
+    if (advanced) {
+      advanced.className = "nutrition-stock-tank-advanced";
+      advanced.append(textElement("summary", w[1]));
+      section.append(advanced);
+    }
+    section.hidden = !independentInput.checked && !showSpecialist;
     parent.append(section);
     return { basic, advanced };
   }
 
 export function renderTankSettingsFields({ settings, tankControls, liquidTemperatureFields, manualPreparation, i18n, textElement, independentInput, t, units, stockVolumeValue, changed, plan, injectionInput, renderSettings, allocationControl }) {
     for (const [id, tank] of Object.entries(settings.tanks)) {
-      const { basic, advanced } = manualTankSections(id, tankControls, { manualPreparation, i18n, textElement, independentInput });
+      const { basic, advanced } = manualTankSections(id, tankControls, { manualPreparation, i18n, textElement, independentInput, tank });
       for (const [key, translation] of [["liters", "stock.volume"], ["factor", "stock.factor"], ...liquidTemperatureFields, ...chemistryFields, ["preparation_water_mass_kg", "stock.preparationWaterMass"], ["preparation_water_liters", "stock.preparationWaterVolume"], ["injection_flow_l_per_h", "stock.injectorFlow"]]) {
         if (manualPreparation && key === "injection_flow_l_per_h") continue;
+        const destination = key === "liters" || key === "factor" ? basic : advanced;
+        if (!destination) continue;
         const label = textElement("label", `${id} · ${t(translation)}${key === "liters" ? ` (${units.getVolumeUnitDefinition().symbol})` : ""}`);
         const input = document.createElement("input");
         input.type = "text";
@@ -117,8 +132,9 @@ export function renderTankSettingsFields({ settings, tankControls, liquidTempera
           changed();
         });
         label.append(input);
-        (key === "liters" || key === "factor" ? basic : advanced).append(label);
+        destination.append(label);
       }
+      if (!advanced) continue;
       renderStockRoleAndInventory({ id, tank, parent: advanced, settings, plan, t, textElement, injectionInput, changed, renderSettings });
       advanced.append(allocationControl(id, tank.chemistry_evidence, (choice) => {
         tank.chemistry_evidence = { ...tank.chemistry_evidence, ...choice };

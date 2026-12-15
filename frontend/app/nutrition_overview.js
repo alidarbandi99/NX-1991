@@ -183,7 +183,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   let returnFocus;
   function renderSolution() {
     const solution = section("solutionGroup").grid;
-    tile(solution,"volume","aqua","home-drop",units.formatVolumeValue(units.litersToDisplayVolume(units.liters))+" "+units.getVolumeUnitDefinition().symbol);
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
     tile(solution,"acid","purple","home-flask",setup?.irrigation_acid?.target_ph ?? "—");
     tile(solution,"prepAcid","gold","nutrition-prep-acid","—");
@@ -193,7 +192,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
     const mode = q("stockDeliveryMode");
     const directVolume=units.formatVolumeValue(units.litersToDisplayVolume(units.liters))+" "+units.getVolumeUnitDefinition().symbol;
-    const summary=setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? " · "+directVolume : " · " + Object.keys(setup.tanks || {}).length) : (setup ? t("methods") : i18n.t("stock.mode.direct")+" · "+directVolume);
+    const summary=setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? " · "+directVolume : " · " + Object.keys(setup.tanks || {}).length + " · " + t("volume") + ": " + directVolume) : (setup ? t("methods") : i18n.t("stock.mode.direct")+" · "+directVolume);
     tile(grid,"method","aqua","nutrition-tanks",summary);
   }
   function renderTargetCards() {

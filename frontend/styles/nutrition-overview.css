@@ -2230,3 +2230,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
     grid-template-columns: repeat(3,minmax(0,1fr));
   }
 }
+
+/* Uniform stock volumes need no empty per-tank cards in the farmer form. */
+.nutrition-stock-setup .nutrition-stock-tank[hidden],
+.nutrition-stock-setup .nutrition-stock-tank-basic[hidden] { display: none; }

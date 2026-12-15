@@ -105,9 +105,10 @@ const { chromium } = require("playwright");
     await capture("08-temperature");
     await inletTemperature.fill(previousTemperature);
     await close();
-    // The approved visible volume shortcut must reuse the single existing method editor.
-    assert.equal(await overview.locator('[data-nutrition-action="volume"]').count(),1);
-    await overview.locator('[data-nutrition-action="volume"]').click();
+    // The method is the sole entry point for preparation and final volume.
+    assert.equal(await overview.locator('[data-nutrition-action="volume"]').count(),0);
+    assert.equal(await overview.locator('[data-nutrition-action="method"]').count(),1);
+    await overview.locator('[data-nutrition-action="method"]').click();
     await panel.locator("#stockDeliveryMode").waitFor({state:"visible"});
     assert.equal(await panel.getAttribute("data-navigation-key"),"method");
     assert.equal(await panel.locator("#stockDeliveryMode").count(),1);

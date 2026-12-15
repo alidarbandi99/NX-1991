@@ -314,6 +314,8 @@ async function journey(browser,scenario,folder) {
       if(scenario.mode==="multi")await panel.locator("#stockTankCount").selectOption(String(scenario.count));
       assert.equal(await panel.locator("[data-manual-tank]").count(),scenario.count);
       await panel.locator("#stockIndependent").uncheck();
+      assert.equal(await panel.locator("[data-manual-tank]:visible").count(),0);
+      assert.equal(await panel.locator(".nutrition-stock-tank-advanced").count(),0);
       await panel.locator("#stockVolume").fill(String(scenario.volume));
       await panel.locator("#stockFactor").fill(String(scenario.factor));
       if(scenario.independent) {
