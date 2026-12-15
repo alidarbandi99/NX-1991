@@ -1,8 +1,8 @@
+import { preferenceIds } from "./settings_routes.js";
 import { downloadJson } from "./download.js";
 import { storageGet, storageSet } from "./storage.js";
 const localKey = "agrinest.settings.preference-backup.v1";
 const autoKey = "agrinest.settings.preference-backup-auto.v1";
-const preferenceIds = { theme: "themeSelect", locale: "languageSelect", ui_scale: "uiScaleSelect", volume_unit: "configVolumeUnit", solid_dose_unit: "configSolidDoseUnit", liquid_dose_unit: "configLiquidDoseUnit" };
 
 export function createSettingsBackup({ q, tr, settings, render, note, dialog, body }) {
   let auto = storageGet(autoKey, false) === true;
@@ -58,5 +58,5 @@ export function createSettingsBackup({ q, tr, settings, render, note, dialog, bo
     });
     body.append(file);
   }
-  return { backupPage, saveLocalBackup, preferenceIds, get auto() { return auto; } };
+  return { backupPage, saveLocalBackup, get auto() { return auto; } };
 }

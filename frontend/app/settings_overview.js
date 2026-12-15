@@ -1,7 +1,7 @@
 import { byId as q } from "./element_lookup.js";
 import { createSettingsBackup } from "./settings_backup.js";
 import { workspaceHelp } from "./workspace_help.js";
-import { preferencePages, destinations } from "./settings_routes.js";
+import { preferencePages, destinations, preferenceIds } from "./settings_routes.js";
 import { hasSettingsLabel } from "../i18n/settings_messages.js";
 import { isLocalRuntime } from "../runtime/client.js";
 import { WORLD } from "./land_layers.js";
@@ -59,12 +59,12 @@ export function mountSettingsOverview({ i18n, shell, api, settings }) {
     return escapeText(node?.selectedOptions?.[0]?.textContent || node?.value || "—");
   }
   function refreshValues() {
-    prefs.language = selected("languageSelect");
-    prefs.theme = selected("themeSelect");
-    prefs.scale = selected("uiScaleSelect");
-    prefs.volume = selected("configVolumeUnit");
-    prefs.solid = selected("configSolidDoseUnit");
-    prefs.liquid = selected("configLiquidDoseUnit");
+    prefs.language = selected(preferenceIds.locale);
+    prefs.theme = selected(preferenceIds.theme);
+    prefs.scale = selected(preferenceIds.ui_scale);
+    prefs.volume = selected(preferenceIds.volume_unit);
+    prefs.solid = selected(preferenceIds.solid_dose_unit);
+    prefs.liquid = selected(preferenceIds.liquid_dose_unit);
     prefs.batch = selected("configLiters");
     prefs.history = selected("solverHistoryLimit");
     prefs.version = escapeText(q("appVersion")?.textContent || "—");
@@ -95,7 +95,7 @@ function devices(){return heading('plc','Devices & instrumentation','Equipment p
 card('pump','Equipment profiles',[row('doc','Select / create profile','equipment'),row('download','Import / export profile','equipmentio'),row('pump','Pump calibration curve','pumpcurve')]),card('gauge','Sensor calibration',[row('gauge','Flowmeter conversion','flowmeter'),row('flask','EC / pH sensors','sensors'),row('temp','Temperature sensors','sensors'),row('gauge','Verified measurement uncertainty','nutritionUncertainty')],'blue'),card('plc','Controller setup',[row('plc','Register mapping','plc'),row('bluetooth','Gateway binding','gateway'),row('monitor','Live sensor monitor','monitor')],'violet'),card('tank','Tanks & delivery',[row('tank','Tank setup / inventory','tanks'),row('layers','Injection configuration','injection'),row('shield','Safety review','safety')])])}
 function connectivity(){return heading('wifi','Connectivity','Local runtime · verified external links')+status('Runtime is selected by the installed build. Network availability is not cloud synchronization.')+'<p class="caption" id="st-network" role="status"></p>'+group([card('monitor','Runtime & network',[row('monitor','Local / offline runtime','offline'),row('wifi','Network status','network'),row('info','API health','health')],'cyan'),card('cloud','Online climate analysis',[row('cloud','Available cloud providers','cloudproviders'),row('shield','Data-sharing consent','consent'),row('sync','Cloud sync','hybrid')],'green'),card('plc','Wired connection',[row('plc','Modbus TCP / RTU','plc'),row('wave','Connection probe','probe'),row('shield','Read-only permissions','safety')],'violet'),card('bluetooth','Bluetooth gateway',[row('bluetooth','Authenticated binding','gateway'),row('doc','Signed evidence','gateway'),row('history','Recover checkpoint','gateway')],'blue')])}
 function system(){return heading('gear','System & Maintenance','Preferences · records · diagnostics')+group([card('palette','Appearance',[row('palette','Theme','theme',prefs.theme),row('scale','UI scale','scale',prefs.scale),row('lang','Language','language',prefs.language)],'violet'),card('ruler','Units & nutrition',[row('ruler','Measurement units','units'),row('volume','Default batch volume','batch',prefs.batch+' '+prefs.volume),row('bank','Solver and formula bank','bank')],'cyan'),card('history','History & records',[row('history','Solver history limit','history',prefs.history),row('doc','View saved records','reports'),row('history','Clear solver history','clearhistory')]),card('tank','Preference backup',[row('sync','Auto backup','autobackup',prefs.auto),row('download','Export / backup','backup'),row('history','Restore from backup','restore')],'cyan'),card('tool','Maintenance',[row('wave','Diagnostics & test','diagnostics'),row('download','App & database update','update'),row('gauge','Device calibration','calibration')],'amber'),card('shield','Privacy & safety',[row('shield','Data-sharing consent','consent'),row('lock','Physical control lock','safety'),row('info','Access management','permissions')],'green')])}
-function about(){return heading('info','About AGRINEST','Smart Farming Platform · NutriLab')+`<section class="card about-card"><div class="about-mark">${ic('leaf')}</div><h2 class="about-title">AGRINEST · NutriLab</h2><p class="caption">One scientific core · multiple platforms</p></section>`+facts([[String(q('languageSelect')?.options.length ?? '—'),'Languages'],[String(q('themeSelect')?.options.length ?? '—'),'Themes'],[prefs.version,'Installed version']])+group([card('info','Application',[row('info','Version & build','version'),row('monitor','Supported platforms','platforms'),row('wave','System diagnostics','diagnostics')],'blue'),card('doc','Documentation',[row('doc','User guide','docs'),row('shield','Licenses & notices','licenses'),row('doc','Security policy','security')],'green'),card('globe','Project & support',[row('globe','Project source','project'),row('doc','Report an issue','support'),row('info','Release information','update')],'violet')])}
+function about(){return heading('info','About AGRINEST','Smart Farming Platform · NutriLab')+`<section class="card about-card"><div class="about-mark">${ic('leaf')}</div><h2 class="about-title">AGRINEST · NutriLab</h2><p class="caption">One scientific core · multiple platforms</p></section>`+facts([[String(q(preferenceIds.locale)?.options.length ?? '—'),'Languages'],[String(q(preferenceIds.theme)?.options.length ?? '—'),'Themes'],[prefs.version,'Installed version']])+group([card('info','Application',[row('info','Version & build','version'),row('monitor','Supported platforms','platforms'),row('wave','System diagnostics','diagnostics')],'blue'),card('doc','Documentation',[row('doc','User guide','docs'),row('shield','Licenses & notices','licenses'),row('doc','Security policy','security')],'green'),card('globe','Project & support',[row('globe','Project source','project'),row('doc','Report an issue','support'),row('info','Release information','update')],'violet')])}
 const panels={General:general,Devices:devices,Connectivity:connectivity,System:system,About:about};
   function localize() {
     const walker = document.createTreeWalker(root, window.NodeFilter.SHOW_TEXT);
@@ -292,7 +292,7 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     $('.tabs [aria-selected="true"]').focus();
   });
   document.addEventListener("change", event => {
-    if (!Object.values(backups.preferenceIds).includes(event.target.id) && !["configLiters", "solverHistoryLimit", "stockEquipmentProfile"].includes(event.target.id)) return;
+    if (!Object.values(preferenceIds).includes(event.target.id) && !["configLiters", "solverHistoryLimit", "stockEquipmentProfile"].includes(event.target.id)) return;
     if (preferenceDetail === "overview") render();
   });
   document.addEventListener("agrinest:preferences-saved", event => {

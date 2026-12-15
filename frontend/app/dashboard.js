@@ -1,3 +1,4 @@
+import { preferenceIds } from "./settings_routes.js";
 import { byId as q } from "./element_lookup.js";
 import { bindSwipe } from "./gestures.js";
 import { LAND_REPORTS_CHANGE, listReports } from "./land_store.js";
@@ -22,7 +23,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
   const t = key => i18n.t("home." + key);
   const nav = q("mobileAppNavigation");
   const menu = q("dashboardMenu");
-  const localeSelect = q("languageSelect");
+  const localeSelect = q(preferenceIds.locale);
   const mobileModules = q("mobileModules");
   const moduleCards = mobileModules.querySelectorAll(".dash-module-card");
   const search = q("dashboardSearch");

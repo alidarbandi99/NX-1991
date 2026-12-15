@@ -1,15 +1,18 @@
+export function materialLabel(identity, locale) {
+  return locale === "fa" ? identity?.label_fa : identity?.label;
+}
+
 export function fertilizerDisplayName(fertilizer, locale = "en") {
   const identity = fertilizer?.chemical_catalogue_identity;
   const name = fertilizer?.name || "";
-  const chemical = String(locale).startsWith("fa") ? identity?.label_fa : identity?.label;
+  const chemical = materialLabel(identity, String(locale).startsWith("fa") ? "fa" : locale);
   return chemical ? [chemical, identity.catalogue_name || name].filter(Boolean).join(" · ") : name;
 }
 
 // Display only the chemical family/formula in the compact bank. The original
 // name and full analysis continue to identify the solver record.
 export function compactFertilizerLabel(fertilizer, locale = "en") {
-  const identity = fertilizer?.chemical_catalogue_identity;
-  const label = locale === "fa" ? identity?.label_fa : identity?.label;
+  const label = materialLabel(fertilizer?.chemical_catalogue_identity, locale);
   return label?.split(" — ", 1)[0].replace(/\s*\[fert-[^\]]+\]$/, "") || fertilizer?.name || "";
 }
 

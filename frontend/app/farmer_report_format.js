@@ -2,7 +2,7 @@ import { reportUnit } from "../i18n/units.js";
 export { reportUnit };
 // Presentation only: canonical engine values and units are never rounded or mutated.
 import { practicalMassParts } from "./formatting.js";
-import { compactFertilizerLabel } from "./fertilizer_identity.js";
+import { materialLabel, compactFertilizerLabel } from "./fertilizer_identity.js";
 export function reportNumber(value,locale="en",lower=false) {
   if(!Number.isFinite(value))return "—";
   const magnitude=Math.abs(value);
@@ -30,7 +30,7 @@ export function reportMaterial(name,catalogue,locale="en") {
   if(!item)return name;
   const identity=item.chemical_catalogue_identity;
   const chemical=compactFertilizerLabel(item,locale);
-  const family=locale==="fa"?item.material_family?.label_fa:item.material_family?.label;
+  const family=materialLabel(item.material_family,locale);
   const label=chemical===name&&family?family:chemical;
   const declared=identity?.catalogue_name;
   // Only actual bank labels; never invent a local commercial equivalent.

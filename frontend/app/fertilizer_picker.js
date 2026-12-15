@@ -1,4 +1,4 @@
-import { compactFertilizerLabel, fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
+import { materialLabel, compactFertilizerLabel, fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
 import { createElement, createButton } from "./dom.js";
 
 export function createFertilizerPicker({
@@ -67,7 +67,7 @@ export function createFertilizerPicker({
       const primary = createElement("span", "nutrition-fertilizer-name", chemical || name);
       const secondary = document.createElement("small");
       secondary.className = "nutrition-fertilizer-detail";
-      const fullLabel = locale === "fa" ? identity?.label_fa : identity?.label;
+      const fullLabel = materialLabel(identity, locale);
       const assay = (fullLabel?.split(" — ").slice(1).join(" — ") || "")
         .replace(/\s*\[fert-[^\]]+\]/g, "")
         .replace(/(\d+\.\d+)%/g, (_, value) => String(Number(Number(value).toPrecision(4))) + "%");

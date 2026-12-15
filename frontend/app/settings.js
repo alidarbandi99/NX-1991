@@ -1,3 +1,4 @@
+import { preferenceIds } from "./settings_routes.js";
 import { syncViewportChrome } from "./platform_layout.js";
 import {
   DEFAULT_LITERS,
@@ -23,12 +24,12 @@ export function createSettingsController({
   const litersStatus = qs("#configLitersStatus");
   const volumeUnitSymbol = qs("#configVolumeUnitSymbol");
   const unitSummary = qs("#configUnitSummary");
-  const volumeUnitSelect = qs("#configVolumeUnit");
-  const solidDoseUnitSelect = qs("#configSolidDoseUnit");
-  const liquidDoseUnitSelect = qs("#configLiquidDoseUnit");
-  const themeSelect = qs("#themeSelect");
-  const languageSelect = qs("#languageSelect");
-  const uiScaleSelect = qs("#uiScaleSelect");
+  const volumeUnitSelect = qs("#" + preferenceIds.volume_unit);
+  const solidDoseUnitSelect = qs("#" + preferenceIds.solid_dose_unit);
+  const liquidDoseUnitSelect = qs("#" + preferenceIds.liquid_dose_unit);
+  const themeSelect = qs("#" + preferenceIds.theme);
+  const languageSelect = qs("#" + preferenceIds.locale);
+  const uiScaleSelect = qs("#" + preferenceIds.ui_scale);
   const solverHistoryLimitInput = qs("#solverHistoryLimit");
   const clearSolverHistoryButton = qs("#clearSolverHistory");
   const solverHistorySettingsStatus = qs("#solverHistorySettingsStatus");
