@@ -1,5 +1,7 @@
 /* AGRINEST Scientific Dark — canonical colour contract. Do not duplicate these hex values in feature styles. */
 :root {
+  --ag-font-latin: inter, "Segoe UI", system-ui, sans-serif;
+  --ag-font-fa: vazirmatn, tahoma, "Segoe UI", system-ui, sans-serif;
   --ag-background: #0E1512;
   --ag-surface: #18231F;
   --ag-border: #34463F;

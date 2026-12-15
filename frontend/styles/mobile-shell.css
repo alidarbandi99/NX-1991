@@ -264,7 +264,7 @@ html[data-ui-layout="mobile"] #workspaceBack {
 html[data-ui-layout="mobile"] .dash-brand .nutrilab-brand-name {
   direction: ltr;
   unicode-bidi: isolate;
-  font-family: system-ui, sans-serif;
+  font-family: var(--ag-font-latin);
   font-weight: 650;
   font-size: 11px;
   letter-spacing: .02em;

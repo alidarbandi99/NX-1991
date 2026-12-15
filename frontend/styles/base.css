@@ -1,6 +1,8 @@
 :root {
   color-scheme: dark;
-  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  --app-locale-font: var(--ag-font-latin);
+
+  font-family: var(--app-locale-font);
   font-size: 15px;
   line-height: 1.45;
 
@@ -1472,7 +1474,7 @@ main {
 }
 
 :root:lang(fa) {
-  --app-locale-font: vazirmatn, tahoma, "Segoe UI", system-ui, sans-serif;
+  --app-locale-font: var(--ag-font-fa);
 
   font-family: var(--app-locale-font);
 }

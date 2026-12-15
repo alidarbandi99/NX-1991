@@ -71,3 +71,38 @@ def test_scientific_dark_palette_and_native_theme_are_canonical() -> None:
             light = _relative_luminance(colors[ink])
             dark = _relative_luminance(colors[surface])
             assert (light + 0.05) / (dark + 0.05) >= 4.5, (surface, ink)
+
+
+def test_screen_styles_use_canonical_colors() -> None:
+    styles = frontend_path("styles")
+    literal = re.compile(r"(?<![\w-])#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(", re.I)
+    declarations = re.compile(r"(?:^|[;{])\s*([\w-]+)\s*:\s*([^;{}]+)", re.M)
+    for path in sorted(styles.glob("*.css")):
+        if path.name in {"agrinest-palette.css", "themes.css"}:
+            continue
+        css = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for prop, value in declarations.findall(css):
+            if prop.startswith(("--", "background", "border", "outline", "color", "box-shadow", "text-shadow", "fill", "stroke")):
+                assert not literal.search(value), (path.name, prop, value)
+    legacy = (styles / "themes.css").read_text(encoding="utf-8")
+    bridge = (styles / "agrinest-global-skin.css").read_text(encoding="utf-8")
+    for prop, value in declarations.findall(legacy):
+        if prop.startswith("--app-") and literal.search(value):
+            assert f"{prop}:" in bridge, prop
+
+
+def test_runtime_chart_and_settings_colors_are_tokenized() -> None:
+    for name in (
+        "dashboard.js",
+        "home_v3.js",
+        "report_visuals.js",
+        "water_lab_charts.js",
+        "settings_overview.js",
+        "platform_layout.js",
+    ):
+        source = frontend_path(f"app/{name}").read_text(encoding="utf-8")
+        assert not re.search(r"""['"]#[0-9a-fA-F]{6}['"]""", source), name
+    settings = frontend_path("styles/settings-overview.css").read_text(encoding="utf-8")
+    for accent in ("green", "cyan", "amber", "violet", "blue"):
+        assert f'[data-accent="{accent}"]' in settings
+        assert f"--accent: var(--ag-{accent});" in settings
