@@ -133,7 +133,9 @@ async function assertAtlasMapWithoutField(page) {
   }
   const geometry = await preview.evaluate(p=>{const frame=p.parentElement.getBoundingClientRect(), actions=p.querySelector(".atlas-location-actions").getBoundingClientRect();return {height:frame.height,actionBottom:actions.bottom,frameBottom:frame.bottom};});
   assert.ok(geometry.height<=351 && geometry.actionBottom<=geometry.frameBottom+1,JSON.stringify(geometry));
-  await page.locator(".atlas-location-actions button").last().click();
+  await page.locator(".atlas-location-actions [data-atlas-picker-close]").click();
+  await preview.waitFor({state:"hidden"});
+  assert.equal(await page.locator(".atlas-location-tiles").isVisible(), false);
   await page.locator('#mobileAtlas [data-atlas-layer="map"]').click();
   const map = page.locator(".atlas-location-tiles");
   await map.waitFor();

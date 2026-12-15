@@ -276,7 +276,7 @@ async function assertSharedNavigation(page, locale) {
 
   await measuredRoute(page, nav.locator('[data-dashboard-route="home"]'), "dashboard", "#homeDashboard", locale + ":home:climate");
   // Check the real home entry, not just the module card.
-  await measuredRoute(page, page.locator('#homeDashboard .dash-tile[data-dashboard-route="climate"]'), "climate", "#climateV4", locale + ":home:climate-overview");
+  await measuredRoute(page, page.locator('#homeV3 [data-home-climate-overview]'), "climate", "#climateV4", locale + ":home:climate-overview");
   assert.equal(await page.locator("#climateDetailPanel").isVisible(), false);
   await assertClimateContextCards(page);
   await assertClimateMeasurementCards(page);
@@ -299,7 +299,7 @@ async function assertSharedNavigation(page, locale) {
   await page.keyboard.press("Escape");
   await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
   await measuredRoute(page, nav.locator('[data-dashboard-route="home"]'), "dashboard", "#homeDashboard", locale + ":home:reading");
-  await page.locator('#homeDashboard .dash-quick-button[data-dashboard-route="climate"]').click();
+  await page.locator('#homeV3 .hv3-action[data-dashboard-route="climate"]').click();
   await climateDialog.waitFor({ state: "visible" });
   assert.equal(await climateDialog.getAttribute("data-navigation-key"), "context");
   await page.keyboard.press("Escape");

@@ -41,9 +41,32 @@ async function copy(page, selector) {
 async function acceptManualLayouts(page, expectedPotassium) {
   const modes = [["direct", 0], ["ab", 2], ...Array.from({ length: 11 }, (_, i) => ["multi", i + 2])];
   await page.evaluate(() => { globalThis.print = () => {}; });
+  let abRecipe;
   for (const [mode, count] of modes) {
-    await page.locator("#stockDeliveryMode").selectOption(mode);
-    if (mode === "multi") await page.locator("#stockTankCount").selectOption(String(count));
+    if (mode === "multi" && count === 2) {
+      // New multi layouts require 3–12 tanks; previously saved two-tank
+      // multi recipes must still restore, calculate, print and round-trip.
+      assert.ok(abRecipe, "A/B recipe must have been saved and verified first");
+      const legacy = await page.evaluate(async recipe => {
+        const { saveRecipeData } = await import("/app/api.js");
+        return saveRecipeData({ ...recipe, name: "Stage 07 legacy multi 2", stock_solution: { ...recipe.stock_solution, mode: "multi" } });
+      }, abRecipe);
+      await page.reload();
+      await waitForScientificWorkspace(page);
+      await page.locator("#profileSelect").selectOption(legacy.filename);
+      const restored = page.waitForResponse(response => new URL(response.url()).pathname === "/recipes/" + legacy.filename);
+      await page.locator("#loadProfile").click();
+      const response = await restored;
+      assert.equal(response.status(), 200);
+      assert.equal((await response.json()).stock_solution.mode, "multi");
+      await page.locator('[data-shell-view="stocks"]').click();
+      assert.equal(await page.locator("#stockDeliveryMode").inputValue(), "multi");
+      assert.equal(await page.locator("#stockTankCount").inputValue(), "2");
+      assert.equal(await page.locator('#stockTankCount option[value="2"]').isDisabled(), true);
+    } else {
+      await page.locator("#stockDeliveryMode").selectOption(mode);
+      if (mode === "multi") await page.locator("#stockTankCount").selectOption(String(count));
+    }
     if (count) await page.locator(`#stockIngredients select[data-material="${material}"]`).selectOption("A");
     const planned = await submit(page, planPath, "#updateStocks", payload => payload.settings.mode === mode);
     if (count) assert.equal(Object.keys(planned.result.settings.tanks).length, count);
@@ -64,6 +87,7 @@ async function acceptManualLayouts(page, expectedPotassium) {
     await page.locator("#profileName").fill(name);
     const saved = await submit(page, "/recipes", "#saveProfile", payload => payload.name === name);
     const filename = saved.result.filename;
+    if (mode === "ab") abRecipe = saved.payload;
     assert.equal(saved.payload.stock_solution.mode, mode);
     assert.deepEqual(saved.payload.stock_solution.tanks, planned.result.settings.tanks);
     await page.locator("#profileSelect").selectOption(filename);
