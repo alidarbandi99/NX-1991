@@ -113,7 +113,6 @@ def test_runtime_chart_and_settings_colors_are_tokenized() -> None:
         assert f"--accent: var(--ag-{accent});" in settings
 
 
-
 def test_climate_has_one_runtime_stylesheet_and_shared_palette() -> None:
     markup = frontend_path("index.html").read_text(encoding="utf-8")
     css = frontend_path("styles/climate-v4.css").read_text(encoding="utf-8")

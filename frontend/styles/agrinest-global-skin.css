@@ -145,13 +145,16 @@
   #mobileAtlas { --ag-module-accent: var(--ag-atlas); }
 
   #waterLab { --ag-module-accent: var(--ag-water); }
+
   #soilTestDialog { --ag-module-accent: var(--ag-soil); }
 
   #plantTissueDialog { --ag-module-accent: var(--ag-tissue); }
+
   #climateV4,
   #climateDetailPanel { --ag-module-accent: var(--ag-climate); }
 
   #industrialOverview { --ag-module-accent: var(--ag-industrial); }
+
   #nutritionOverview { --ag-module-accent: var(--ag-green); }
 
   :is(#mobileAtlas .atlas-hero, #waterLab .wl-hero, #soilTestDialog .sl-hero, #plantTissueDialog .tm-hero, #climateV4 .cl-hero, #industrialOverview .hero, #nutritionOverview .nutrition-toolbar) {

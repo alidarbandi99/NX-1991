@@ -159,8 +159,11 @@ def cloud_analyze(payload: CloudRequest) -> dict:
     actions = expert["actions"]
     if not actions:
         return {
-            "reviews": [], "agreement": None, "cloud_called": False,
-            "local_expert": expert, "automatic_actuator_commands": [],
+            "reviews": [],
+            "agreement": None,
+            "cloud_called": False,
+            "local_expert": expert,
+            "automatic_actuator_commands": [],
         }
     with ThreadPoolExecutor(max_workers=2) as pool:
         futures = [pool.submit(_review, p, actions, expert["diagnoses"]) for p in providers]
