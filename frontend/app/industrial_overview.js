@@ -1,6 +1,7 @@
 import { translate } from "../i18n/runtime.js";
 import { hasIndustrialLabel } from "../i18n/interface_labels.js";
 import { workspaceHelp } from "./workspace_help.js";
+import { industrialRoutes } from "./industrial_routes.js";
 import { formatLocalizedNumber } from "./formatting.js";
 // Approved industrial overview: a navigation and evidence adapter only.
 // The existing stocks, session, equipment and monitor controllers own all calculations and safety gates.
@@ -84,13 +85,7 @@ root.querySelector('#ia-devices').innerHTML=[['Main pump','pump'],['Injection pu
   const number = value => Number.isFinite(value) ? formatLocalizedNumber(value, i18n.getLocale(), {maximumFractionDigits: 2}) : "—";
   const setText = (selector, value) => { const node = root.querySelector(selector); if (node) node.textContent = value; };
   const lookup = id => document.getElementById(id);
-  const routes = {
-    plc: "stockWiredConnection", ble: "stockGatewayConnection", monitor: "stockSensorMonitor",
-    session: "stockSessionPreview", tanks: "stockDetails", equipment: "stockEquipmentProfilesPanel",
-    safety: "stockIndustrialReview", automatic: "stockIndustrialReview", manual: "stockObservationForm",
-    recipe: "stockContext", proportional: "stockSessionMode", fixed_session: "stockSessionMode",
-    target_ec: "stockSessionMode", hybrid: "stockSessionMode"
-  };
+  const routes = industrialRoutes;
   let plan = null;
   let observation = null;
   function showNode(node) {

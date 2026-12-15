@@ -1,9 +1,9 @@
-import { preferenceIds } from "./settings_routes.js";
+import { preferenceIds, batchVolumeControlId } from "./settings_routes.js";
 // Views of existing volume and stock controls; no separate calculation or settings state.
 import { farmerBatchLiters } from "./farmer_stock_settings.js";
 
 function applyRecipeVolume({q,units}, liters, unit=units.volumeUnit) {
-  const source=q("configLiters");
+  const source=q(batchVolumeControlId);
   const sourceUnit=q(preferenceIds.volume_unit);
   if(sourceUnit.value!==unit){sourceUnit.value=unit;sourceUnit.dispatchEvent(new window.Event("change",{bubbles:true}));}
   if(Math.abs(liters-units.liters)>Number.EPSILON*Math.max(1,liters,units.liters)*4){

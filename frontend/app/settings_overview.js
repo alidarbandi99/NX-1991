@@ -1,7 +1,7 @@
 import { byId as q } from "./element_lookup.js";
 import { createSettingsBackup } from "./settings_backup.js";
 import { workspaceHelp } from "./workspace_help.js";
-import { preferencePages, destinations, preferenceIds } from "./settings_routes.js";
+import { preferencePages, destinations, preferenceIds, batchVolumeControlId } from "./settings_routes.js";
 import { hasSettingsLabel } from "../i18n/settings_messages.js";
 import { isLocalRuntime } from "../runtime/client.js";
 import { WORLD } from "./land_layers.js";
@@ -292,7 +292,7 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     $('.tabs [aria-selected="true"]').focus();
   });
   document.addEventListener("change", event => {
-    if (!Object.values(preferenceIds).includes(event.target.id) && !["configLiters", "solverHistoryLimit", "stockEquipmentProfile"].includes(event.target.id)) return;
+    if (!Object.values(preferenceIds).includes(event.target.id) && ![batchVolumeControlId, "solverHistoryLimit", "stockEquipmentProfile"].includes(event.target.id)) return;
     if (preferenceDetail === "overview") render();
   });
   document.addEventListener("agrinest:preferences-saved", event => {

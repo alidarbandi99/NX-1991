@@ -1,4 +1,4 @@
-import { preferenceIds } from "./settings_routes.js";
+import { preferenceIds, batchVolumeControlId } from "./settings_routes.js";
 import { syncViewportChrome } from "./platform_layout.js";
 import {
   DEFAULT_LITERS,
@@ -20,7 +20,7 @@ export function createSettingsController({
   onSolverHistoryChange = () => {},
   reportError = () => {},
 }) {
-  const litersInput = qs("#configLiters");
+  const litersInput = qs("#" + batchVolumeControlId);
   const litersStatus = qs("#configLitersStatus");
   const volumeUnitSymbol = qs("#configVolumeUnitSymbol");
   const unitSummary = qs("#configUnitSummary");
