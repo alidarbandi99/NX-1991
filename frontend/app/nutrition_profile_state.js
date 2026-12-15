@@ -1,6 +1,7 @@
 import { DEFAULT_LITERS } from "./constants.js";
 import { readNutritionWater } from "./nutrition_water_payload.js";
 import { buildNutrientSolutionPayload, nutrientSolutionHasSetup } from "./solver_payload.js";
+import { formatDisplayList } from "./formatting.js";
 
 // Coordinate existing owners of the same saved recipe, target profile and
 // history setup. No second draft, catalogue, solver or storage is created.
@@ -11,7 +12,7 @@ export function createNutritionProfileState({ i18n, units, water, solver, calcul
       ...Object.keys(setup.fixed_grams || {}),
     ])]);
     if (missing.length) {
-      throw new Error(i18n.t("errors.solverHistoryMissingFertilizers", { names: missing.join(", ") }));
+      throw new Error(i18n.t("errors.solverHistoryMissingFertilizers", { names: formatDisplayList(missing, i18n.getLocale()) }));
     }
 
     const waterProfile = setup.water_profile || {};
@@ -61,7 +62,7 @@ export function createNutritionProfileState({ i18n, units, water, solver, calcul
       ...(recipe.fertilizers_allowed || []),
     ])]);
     if (missing.length) {
-      throw new Error(i18n.t("errors.recipeMissingFertilizers", { names: missing.join(", ") }));
+      throw new Error(i18n.t("errors.recipeMissingFertilizers", { names: formatDisplayList(missing, i18n.getLocale()) }));
     }
     let profile = null;
     let filename = "";
@@ -152,7 +153,7 @@ export function createNutritionProfileState({ i18n, units, water, solver, calcul
       : null;
     const missing = solver.missingFertilizers([...new Set([...(allowed || []), ...Object.keys(appliedSolution.fixed_grams || {})])]);
     if (missing.length) {
-      throw new Error(i18n.t("errors.solverSetupMissingFertilizers", { names: missing.join(", ") }));
+      throw new Error(i18n.t("errors.solverSetupMissingFertilizers", { names: formatDisplayList(missing, i18n.getLocale()) }));
     }
 
     let profile = null;

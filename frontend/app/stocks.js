@@ -4,7 +4,7 @@ import { appendAcidTransfer, createAcidReceiptView, renderStockAcidControls, pre
 import { qs, qsa } from "./dom.js";
 import { renderLiquidControls } from "./stock_liquid_view.js";
 import { renderManualAssignments, renderTankSettingsFields } from "./stock_manual_setup_view.js";
-import { numericDraft } from "./formatting.js";
+import { numericDraft, formatDisplayList } from "./formatting.js";
 import { createLatestRequestGate } from "../request_gate.js";
 import { renderManualECObservations } from "./stock_inventory_view.js";
 import { createIndustrialStockWorkspace } from "./industrial_stock_workspace.js";
@@ -490,7 +490,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       .map(([id]) => id);
     if (!protectedTanks.length) return true;
     renderSettings();
-    status.textContent = t("stock.invalidSettings") + " — " + protectedTanks.join(", ") + ": " + t("stock.preparedNote");
+    status.textContent = t("stock.invalidSettings") + " — " + formatDisplayList(protectedTanks, i18n.getLocale()) + ": " + t("stock.preparedNote");
     return false;
   }
 

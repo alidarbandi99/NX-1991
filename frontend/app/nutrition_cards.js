@@ -1,6 +1,6 @@
 import { createElement as node } from "./dom.js";
 import { elements, cropKeys } from "./nutrition_routes.js";
-import { parseAssayInput } from "./formatting.js";
+import { parseAssayInput, formatDisplayList } from "./formatting.js";
 
 function icon(symbol) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -110,7 +110,7 @@ export function createNutritionCards({
     const selectedFertilizers=[...q("solverAllowedFertilizers").querySelectorAll('[aria-selected="true"] .nutrition-fertilizer-name')].map(el=>el.textContent);
     const count=solver.allowedFertilizers.length;
     const fertilizerSummary=count+" / "+solver.fertilizerCount+" "+t("fertilizers");
-    tile(formula,"fertilizer","gold","home-flask",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? selectedFertilizers.slice(0,2).join("، ")+(count>2?" +"+(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
+    tile(formula,"fertilizer","gold","home-flask",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? formatDisplayList(selectedFertilizers.slice(0,2), i18n.getLocale())+(count>2?" +"+(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
     tile(formula, "economics", "gold", "home-flask", "—");
     tile(formula, "overrides", "purple", "cl-sliders", q("solverOverrideSummary").textContent || "—");
     renderSolution(setup);

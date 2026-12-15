@@ -8,6 +8,10 @@ export function createNutritionTranslator(i18n) {
     if (key === "guide") return nutritionGuideTitle(i18n.getLocale());
     const message = "nutritionWorkspace." + key;
     const value = i18n.t(message, {}, { optional: true });
-    return value !== message ? value : directTranslationKeys[key] ? i18n.t(directTranslationKeys[key]) : key;
+    if (value !== message) return value;
+    if (Object.hasOwn(directTranslationKeys, key)) return i18n.t(directTranslationKeys[key]);
+    // Preserve the visible fallback while registering missing keys centrally.
+    i18n.t(message);
+    return key;
   };
 }

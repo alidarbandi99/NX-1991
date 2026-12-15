@@ -1,4 +1,5 @@
 import { LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX, LAST_SOLUTION_CALCULATED_KEY } from "./constants.js";
+import { readStoredJson, writeStoredJson } from "./storage.js";
 
 // Only persisted IDs are written. Historical installations without an
 // ID column retain their existing keys.
@@ -54,9 +55,9 @@ function convertSelection(names, convert) {
 }
 
 function readSelection(key, storage) {
-  const raw = storage.getItem(key);
-  if (raw === null) return null;
-  const names = JSON.parse(raw);
+  const missing = Symbol("absent selection");
+  const names = readStoredJson(key, missing, storage);
+  if (names === missing) return null;
   if (!Array.isArray(names) || !names.every((name) => typeof name === "string")) {
     throw new Error("Invalid saved fertilizer selection: " + key);
   }
@@ -92,7 +93,7 @@ export function saveCatalogueSelection(catalogue, key, names, { recover = false,
     if (!recover) throw error;
     archiveRaw("horticalc.catalogue_recovery::" + key, storage.getItem(key), storage);
   }
-  storage.setItem(key, JSON.stringify(converted));
+  writeStoredJson(key, converted, storage);
 }
 
 export function migrateStoredSelections(catalogue, storage = globalThis.localStorage) {
@@ -119,7 +120,7 @@ export function createBrowserSnapshotStore({ convert, migrateStock, storage = gl
   let initialized = false;
   function stage(snapshot) {
     if (!initialized || blocked) return;
-    storage.setItem(draftKey, JSON.stringify(snapshotObject(snapshot)));
+    writeStoredJson(draftKey, snapshotObject(snapshot), storage);
   }
 
   function save(snapshot) {
@@ -130,7 +131,7 @@ export function createBrowserSnapshotStore({ convert, migrateStock, storage = gl
         throw new Error("Saved snapshot requires recovery before replacement");
       }
       const result = await convert(copy);
-      storage.setItem(LAST_SOLUTION_CALCULATED_KEY, JSON.stringify(snapshotObject(result.stable)));
+      writeStoredJson(LAST_SOLUTION_CALCULATED_KEY, snapshotObject(result.stable), storage);
       if (storage.getItem(draftKey) === serialized) storage.removeItem(draftKey);
       initialized = true;
     });

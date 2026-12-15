@@ -198,3 +198,14 @@ test("a valid draft cannot silently replace a damaged committed snapshot", async
   assert.equal(storage.getItem(key), null);
   assert.equal(storage.getItem(draftKey), null);
 });
+
+
+test("central storage read preserves the distinction between absent and invalid null selection", () => {
+  const key = "last_fertilizers_allowed::global";
+  const absent = memoryStorage();
+  assert.equal(readCatalogueSelection(catalogue, key, absent), null);
+  const invalid = memoryStorage({ [key]: "null" });
+  assert.throws(() => readCatalogueSelection(catalogue, key, invalid), /Invalid saved fertilizer selection/);
+  assert.throws(() => saveCatalogueSelection(catalogue, key, ["Renamed nitrate"], { storage: invalid }), /Invalid saved fertilizer selection/);
+  assert.equal(invalid.getItem(key), "null");
+});

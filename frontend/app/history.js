@@ -1,5 +1,6 @@
 import { localeDirection } from "../i18n/runtime.js";
 import { qs } from "./dom.js";
+import { formatDisplayList } from "./formatting.js";
 import { buildReviewedSolverPrintableText } from "./solver_printable.js";
 import { createLatestRequestGate } from "../request_gate.js";
 
@@ -141,7 +142,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
   function restoreEvidenceMessage(detail) {
     const evidence = detail.restore_evidence;
     if (evidence?.status === "changed") {
-      return t("history.restoreMaterialsChanged", { names: evidence.materials.join(", ") });
+      return t("history.restoreMaterialsChanged", { names: formatDisplayList(evidence.materials, i18n.getLocale()) });
     }
     if (evidence?.status === "unverifiable") return t("history.restoreEvidenceUnavailable");
     return "";

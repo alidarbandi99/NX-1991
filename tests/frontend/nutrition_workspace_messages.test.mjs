@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import messages from "../../frontend/i18n/nutrition_workspace_messages.js";
 import { translate, clearMissingTranslationKeys, missingTranslationKeys } from "../../frontend/i18n/runtime.js";
+import { createNutritionTranslator } from "../../frontend/i18n/nutrition.js";
 import { nutritionGuideTitle } from "../../frontend/app/nutrition_guide.js";
 
 test("nutrition workspace and guide use the central catalog in all six languages", () => {
@@ -22,4 +23,25 @@ test("nutrition workspace and guide use the central catalog in all six languages
     const source = readFileSync(new URL("../../frontend/app/" + path, import.meta.url), "utf8");
     assert.doesNotMatch(source, /(?:\bfa|["']fa["'])\s*:\s*(?:\[|["'])/);
   }
+});
+
+
+test("nutrition translation aliases and missing keys use central runtime", () => {
+  const aliases = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown",
+    nutrientLimits: "solver.nutrientLimits", newFertilizer: "editor.labelTitle" };
+  clearMissingTranslationKeys();
+  for (const locale of ["en", "fa", "de", "es", "nl", "zh"]) {
+    const t = createNutritionTranslator({ getLocale: () => locale,
+      t: (key, params, options) => translate(locale, key, params, options) });
+    for (const [alias, key] of Object.entries(aliases)) {
+      assert.equal(t(alias), translate(locale, key));
+      assert.notEqual(t(alias), key);
+    }
+    assert.equal(t("title"), messages[locale]["nutritionWorkspace.title"]);
+    assert.equal(t("guide"), messages[locale]["nutritionGuide.title"]);
+    assert.equal(t("unknownNutritionTestKey"), "unknownNutritionTestKey");
+  }
+  assert.equal(missingTranslationKeys().length, 6);
+  for (const { keys } of missingTranslationKeys()) assert.deepEqual(keys, ["nutritionWorkspace.unknownNutritionTestKey"]);
+  clearMissingTranslationKeys();
 });
