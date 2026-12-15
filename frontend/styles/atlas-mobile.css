@@ -1,6 +1,6 @@
 /* Atlas Scientific Dark — sole operational Atlas appearance. All feature accents derive from the common palette. */
 #mobileAtlas{
-  --atlas-card:var(--ag-surface-soft);
+  --atlas-card:var(--ag-surface);
 
   direction:ltr;
   width:100%;
@@ -61,9 +61,9 @@
   gap:10px;
   min-height:75px;
   padding:8px 10px;
-  border:1px solid color-mix(in srgb,var(--ag-cyan) 40%,var(--ag-border));
-  border-radius:14px;
-  background:var(--ag-background);
+  border:1px solid var(--ag-border);
+  border-radius:var(--ag-hero-radius);
+  background:linear-gradient(110deg,var(--ag-background),color-mix(in srgb,var(--ag-atlas) var(--ag-card-tint),var(--ag-surface)));
 }
 
 #mobileAtlas .atlas-hero-art{
@@ -89,16 +89,16 @@
 
 #mobileAtlas .atlas-hero h2{
   margin:0;
-  color:var(--ag-green);
-  font-size:clamp(19px,5.8vw,28px);
+  color:var(--ag-atlas);
+  font-size:var(--ag-hero-title-size);
   line-height:1.2;
   font-weight:800;
 }
 
 #mobileAtlas .atlas-hero p{
   margin:3px 0;
-  color:var(--ag-text);
-  font-size:12px;
+  color:var(--ag-muted);
+  font-size:var(--ag-hero-caption-size);
   max-width:220px;
   line-height:1.45;
 }
@@ -111,8 +111,8 @@
 #atlasRecords,#mobileAtlas select,#mobileAtlas input,#mobileAtlas textarea{
   min-height:44px;
   border:1px solid var(--ag-border);
-  border-radius:10px;
-  background:var(--ag-surface);
+  border-radius:var(--ag-icon-radius);
+  background:var(--ag-input);
   color:var(--ag-text);
   padding:8px;
   width:100%;
@@ -211,7 +211,7 @@
   isolation:isolate;
   height:clamp(280px,82vw,400px);
   min-height:310px;
-  border:1px solid color-mix(in srgb,var(--ag-cyan) 35%,var(--ag-border));
+  border:1px solid color-mix(in srgb,var(--ag-atlas) var(--ag-card-border-tint),var(--ag-border));
   border-radius:14px;
   background:var(--ag-surface);
   overflow:hidden;
@@ -329,7 +329,7 @@
 
 #mobileAtlas .atlas-card{
   background:var(--atlas-card);
-  border:1px solid color-mix(in srgb,var(--ag-cyan) 19%,var(--ag-border));
+  border:1px solid color-mix(in srgb,var(--ag-atlas) var(--ag-card-border-tint),var(--ag-border));
   border-radius:14px;
   margin-block:8px;
   padding:10px;
@@ -687,12 +687,12 @@ html[data-ui-layout] #mobileAtlas>#landAssessmentDialog>:is(header.detail-dialog
   min-width:0;
 }
 
-#mobileAtlas #landAssessmentDialog :is(legend,h2,h3,h4){color:var(--ag-green)}
+#mobileAtlas #landAssessmentDialog :is(legend,h2,h3,h4){color:var(--ag-atlas)}
 
-#mobileAtlas #landAssessmentDialog :is(button,a){color:var(--ag-cyan)}
+#mobileAtlas #landAssessmentDialog :is(button,a){color:var(--ag-atlas)}
 
 #mobileAtlas #landAssessmentDialog button,#mobileAtlas .atlas-compact-dialog button{
-  background:linear-gradient(145deg,color-mix(in srgb,var(--ag-cyan) 15%,var(--ag-surface)),var(--ag-background));
+  background:linear-gradient(145deg,color-mix(in srgb,var(--ag-atlas) var(--ag-card-tint),var(--ag-surface)),var(--ag-background));
   border:1px solid var(--ag-border);
   border-radius:10px;
   min-height:44px;
@@ -819,7 +819,7 @@ html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bi
   padding:8px 10px;
   border-radius:12px;
   border:1px solid var(--ag-border);
-  background:linear-gradient(145deg,var(--ag-active),var(--ag-background));
+  background:var(--ag-surface);
 }
 
 #mobileAtlas #landAssessmentDialog .detail-dialog-heading h2{

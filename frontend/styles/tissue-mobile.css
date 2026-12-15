@@ -41,7 +41,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="history"] #tissueD
   padding: 10px;
   border: 1px solid var(--ag-border);
   border-radius: 15px;
-  background: linear-gradient(110deg, color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)), color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)));
+  background: linear-gradient(110deg, color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface)), color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface)));
   align-items: center;
   gap: 10px;
 }
@@ -66,7 +66,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-hero:not([hidden]) {
   height: 44px;
   flex: none;
   border-radius: 14px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--ag-violet) 24%, var(--ag-surface)), var(--ag-background));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
   color: var(--ag-text);
   box-shadow: 0 3px 8px color-mix(in srgb, var(--ag-background) 35%, transparent);
 }
@@ -113,11 +113,11 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-tabs:not([hidden]) {
   color: var(--ag-text);
   font-size: clamp(10px, 3vw, 13px);
   font-weight: 700;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 #plantTissueDialog .tm-tabs button[aria-current="page"] {
-  background: linear-gradient(120deg, color-mix(in srgb, var(--ag-violet) 24%, var(--ag-surface)), var(--ag-background));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
   color: var(--ag-text);
 }
 
@@ -177,7 +177,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="overview"] .tm-das
 }
 
 #plantTissueDialog .tm-stats > div:nth-child(2) {
-  background: color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface));
+  background: color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface));
   color: var(--ag-violet);
   border-color: var(--ag-border);
 }
@@ -292,7 +292,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="overview"] .tm-das
 }
 
 #plantTissueDialog .tm-elements button:nth-child(4) {
-  background: color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface));
+  background: color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface));
   color: var(--ag-violet);
 }
 
@@ -321,7 +321,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="overview"] .tm-das
   padding: 8px;
   border: 1px solid var(--ag-border);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface));
+  background: color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface));
   color: var(--ag-violet);
   min-height: 44px;
 }
@@ -371,7 +371,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="overview"] .tm-das
 }
 
 #plantTissueDialog .tm-actions button:last-child {
-  background: color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface));
+  background: color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface));
   color: var(--ag-violet);
 }
 
@@ -421,7 +421,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog button:not(.tm-link, .tm-info) 
 
 #plantTissueDialog .tm-field-bank, #plantTissueDialog .tm-retry {
   color: var(--ag-violet);
-  background: color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface));
+  background: color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface));
   border: 1px solid var(--ag-border);
   border-radius: 10px;
   padding: 8px;
@@ -525,7 +525,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-info {
 /* Leaf laboratory: violet identity, blue analysis, teal history; no pistachio panels. */
 @media (width <= 1100px) {
  html[data-ui-layout="mobile"] #plantTissueDialog {
-   --tm-violet: color-mix(in srgb, var(--ag-violet) 24%, var(--ag-surface));
+   --tm-violet: color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface));
    --tm-blue: color-mix(in srgb, var(--ag-blue) 20%, var(--ag-surface));
    --tm-teal: color-mix(in srgb, var(--ag-cyan) 20%, var(--ag-surface));
    --tm-line: var(--ag-border);
@@ -607,9 +607,9 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-info {
  }
 
  html[data-ui-layout="mobile"] #plantTissueDialog :is(#tissueCalculate,#tissueDiagnosisSave,#tissueDiagnosisUpdate,.tm-history-actions button) {
-   background: color-mix(in srgb, var(--ag-violet) 24%, var(--ag-surface));
+   background: color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface));
    color: var(--ag-surface);
-   border: 1px solid color-mix(in srgb, var(--ag-violet) 24%, var(--ag-surface));
+   border: 1px solid color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface));
    border-radius: 8px;
  }
 
@@ -715,20 +715,20 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-info {
  }
 
  html[data-ui-layout="mobile"] #plantTissueDialog .tm-empty-diagnosis {
-   background: color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface));
+   background: color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface));
    color: var(--ag-violet);
  }
 
  html[data-ui-layout="mobile"] #plantTissueDialog .tm-empty-diagnosis button {
    width: 100%;
-   background: color-mix(in srgb, var(--ag-violet) 24%, var(--ag-surface));
+   background: color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface));
    color: var(--ag-text);
    border: 0;
    border-radius: 8px;
  }
 
  html[data-ui-layout="mobile"] #plantTissueDialog .tm-actions button:first-child {
-   background: color-mix(in srgb, var(--ag-violet) 24%, var(--ag-surface));
+   background: color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface));
  }
 
  html[data-ui-layout="mobile"] #plantTissueDialog .tm-actions button:nth-child(2) {

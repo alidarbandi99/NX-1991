@@ -57,7 +57,7 @@
   }
 
   #industrialOverview .hero-badge {
-    border: 1px solid var(--ag-cyan);
+    border: 1px solid color-mix(in srgb, var(--ag-industrial) var(--ag-icon-border-tint), var(--ag-border));
   }
 
   #industrialStopDock {

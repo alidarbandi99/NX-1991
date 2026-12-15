@@ -140,4 +140,44 @@
     background: var(--ag-background);
     color: var(--ag-text);
   }
+
+  /* Shared visual hierarchy; feature files own layout, data and scientific states. */
+  #mobileAtlas { --ag-module-accent: var(--ag-atlas); }
+  #waterLab { --ag-module-accent: var(--ag-water); }
+  #soilTestDialog { --ag-module-accent: var(--ag-soil); }
+  #plantTissueDialog { --ag-module-accent: var(--ag-tissue); }
+  #climateV4,
+  #climateDetailPanel { --ag-module-accent: var(--ag-climate); }
+  #industrialOverview { --ag-module-accent: var(--ag-industrial); }
+  #nutritionOverview { --ag-module-accent: var(--ag-green); }
+
+  :is(#mobileAtlas .atlas-hero, #waterLab .wl-hero, #soilTestDialog .sl-hero, #plantTissueDialog .tm-hero, #climateV4 .cl-hero, #industrialOverview .hero, #nutritionOverview .nutrition-toolbar) {
+    border-radius: var(--ag-hero-radius);
+    border-color: var(--ag-border);
+    box-shadow: none;
+  }
+
+  :is(#mobileAtlas .atlas-hero h2, #waterLab #waterLabTitle, #soilTestDialog .sl-hero h2, #plantTissueDialog .tm-hero h2, #climateV4 .cl-hero h2, #industrialOverview .hero h1, #nutritionOverview #nutritionTitle) {
+    color: var(--ag-module-accent);
+    font-size: var(--ag-hero-title-size);
+    line-height: 1.35;
+    overflow-wrap: break-word;
+  }
+
+  :is(#mobileAtlas .atlas-hero p, #waterLab .wl-hero p, #soilTestDialog .sl-hero small, #plantTissueDialog .tm-hero p, #climateV4 .cl-hero p, #industrialOverview .hero small, #nutritionOverview .nutrition-hero-copy small) {
+    color: var(--ag-muted);
+    font-size: var(--ag-hero-caption-size);
+    line-height: var(--ag-hero-caption-leading);
+  }
+
+  :is(#waterLab .water-lab-tabs, #plantTissueDialog .tm-tabs, #climateV4 .cl-tabs) {
+    border-radius: var(--ag-tab-radius);
+    box-shadow: none;
+  }
+
+  :is(#waterLab .water-lab-tabs button, #plantTissueDialog .tm-tabs button, #climateV4 .cl-tabs button) {
+    border-radius: var(--ag-tab-item-radius);
+    overflow-wrap: break-word;
+  }
+
 }

@@ -40,7 +40,9 @@
 
   #plantTissueDialog .tm-hero-icon {
     color: var(--ag-violet);
-    border: 1px solid var(--ag-violet);
+    border: 1px solid color-mix(in srgb, var(--ag-tissue) var(--ag-icon-border-tint), var(--ag-border));
+    background: var(--ag-input);
+    box-shadow: none;
   }
 
   #plantTissueDialog .tm-tabs button[aria-current="page"] {
@@ -60,13 +62,13 @@
 
   #plantTissueDialog :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
     color: var(--ag-text);
-    background: var(--ag-surface);
+    background: var(--ag-input);
     border-color: var(--ag-border);
     color-scheme: dark;
   }
 
   #plantTissueDialog :is(input[type="checkbox"], input[type="radio"]) {
-    accent-color: var(--ag-green);
+    accent-color: var(--ag-tissue);
   }
 
   #plantTissueDialog :is(button, input, select, textarea):focus-visible {
@@ -77,7 +79,7 @@
   #plantTissueDialog .workspace-detail-help {
     background: var(--ag-surface);
     color: var(--ag-text);
-    border-color: var(--ag-violet);
+    border-color: var(--ag-border);
     text-align: left;
   }
 

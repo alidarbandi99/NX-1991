@@ -71,7 +71,7 @@
   }
 
   #climateDetailPanel :is(input[type="checkbox"], input[type="radio"]) {
-    accent-color: var(--ag-green);
+    accent-color: var(--ag-climate);
   }
 
   #climateDetailPanel :is(.climate-grid, .climate-table-scroll, #climateChoiceBank, #climateHistoryResult, .cl-tool-actions) {

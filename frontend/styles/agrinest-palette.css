@@ -46,6 +46,14 @@
   --ag-card-glow-tint: 0%;
   --ag-card-radius: 12px;
   --ag-card-gap: 8px;
+  --ag-hero-radius: 14px;
+  --ag-icon-radius: 10px;
+  --ag-icon-border-tint: 25%;
+  --ag-hero-title-size: clamp(17px, 4.7vw, 24px);
+  --ag-hero-caption-size: 12px;
+  --ag-hero-caption-leading: 1.5;
+  --ag-tab-radius: 12px;
+  --ag-tab-item-radius: 9px;
   --ag-touch-min: 48px;
   --ag-brand-word-top: #B2DEB9;
   --ag-brand-word-bottom: #78B996;

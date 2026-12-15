@@ -17,13 +17,13 @@
 
 #waterLab .wl-command-bar button[data-water-command="New"],
 #waterLab .wl-command-bar button[data-water-command="Interpret"] {
-  background: linear-gradient(color-mix(in srgb, var(--ag-green) 25%, var(--ag-surface)),var(--ag-background));
-  color: var(--ag-surface);
+  background: var(--ag-active);
+  color: var(--ag-green);
   border-color: var(--ag-green);
 }
 
 #waterLab .wl-command-bar button[data-water-command="ViewReport"] {
-  background: linear-gradient(color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)),color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)));
+  background: linear-gradient(color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface)),color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface)));
   color: var(--ag-violet);
 }
 
@@ -66,7 +66,7 @@
 }
 
 #waterLab .wl-detail-card {
-  background: linear-gradient(145deg,var(--ag-surface),color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface)));
+  background: linear-gradient(145deg,var(--ag-surface),color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface)));
   border: 1px solid var(--ag-border);
   border-radius: 12px;
   box-shadow: var(--wl-shadow);
@@ -102,7 +102,7 @@
 
 #waterLab .wl-detail-card th {
   color: var(--ag-cyan);
-  background: color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface));
+  background: color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface));
 }
 
 #waterLab .wl-section-link {
@@ -121,7 +121,7 @@
 
 #waterLab .wl-sample-info h3 {
   grid-column: 1/-1;
-  background: color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface));
+  background: color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface));
   color: var(--ag-cyan);
   padding: 9px 12px;
   border-radius: 8px;
@@ -142,15 +142,15 @@
 
 
 
-#waterLab #waterLabMeasurements [data-water-group="cation"] { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-green) 12%, var(--ag-surface)),color-mix(in srgb, var(--ag-green) 12%, var(--ag-surface))); }
-#waterLab #waterLabMeasurements [data-water-group="anion"] { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)),color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface))); }
-#waterLab #waterLabMeasurements [data-water-group="hardness"] { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-amber) 13%, var(--ag-surface)),color-mix(in srgb, var(--ag-amber) 13%, var(--ag-surface))); }
-#waterLab #waterLabMeasurements [data-water-group="micro"] { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-cyan) 12%, var(--ag-surface)),color-mix(in srgb, var(--ag-cyan) 12%, var(--ag-surface))); }
-#waterLab #waterLabMeasurements [data-water-group="other"] { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-danger) 12%, var(--ag-surface)),color-mix(in srgb, var(--ag-danger) 12%, var(--ag-surface))); }
+#waterLab #waterLabMeasurements [data-water-group="cation"] { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-green) var(--ag-card-tint), var(--ag-surface)),color-mix(in srgb, var(--ag-green) var(--ag-card-tint), var(--ag-surface))); }
+#waterLab #waterLabMeasurements [data-water-group="anion"] { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface)),color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface))); }
+#waterLab #waterLabMeasurements [data-water-group="hardness"] { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-amber) var(--ag-card-tint), var(--ag-surface)),color-mix(in srgb, var(--ag-amber) var(--ag-card-tint), var(--ag-surface))); }
+#waterLab #waterLabMeasurements [data-water-group="micro"] { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface)),color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface))); }
+#waterLab #waterLabMeasurements [data-water-group="other"] { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-danger) var(--ag-card-tint), var(--ag-surface)),color-mix(in srgb, var(--ag-danger) 12%, var(--ag-surface))); }
 
 #waterLab #waterLabMeasurements td:nth-child(3) {
   color: var(--ag-cyan);
-  background: color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface));
+  background: color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface));
   text-align: center;
   border-radius: 7px;
   font-weight: 650;
@@ -168,17 +168,17 @@
   font-weight: 750;
   color: var(--ag-cyan);
 }
-#waterLab :is([data-water-panel="settings"],[data-water-panel="compare"],[data-water-panel="history"],[data-water-panel="report"]) { background: linear-gradient(145deg,var(--ag-surface),color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface))); }
+#waterLab :is([data-water-panel="settings"],[data-water-panel="compare"],[data-water-panel="history"],[data-water-panel="report"]) { background: linear-gradient(145deg,var(--ag-surface),color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface))); }
 
 #waterLab #waterLabResult > h4 {
   padding: 9px;
   margin: 12px 0 6px;
   border-radius: 7px;
-  background: color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface));
+  background: color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface));
   color: var(--ag-cyan);
 }
 #waterLab #waterLabResult > p { line-height: 1.55; }
-#waterLab .wl-ph-guide { background: linear-gradient(160deg,color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)),var(--ag-surface) 60%); }
+#waterLab .wl-ph-guide { background: linear-gradient(160deg,color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface)),var(--ag-surface) 60%); }
 
 @media screen and (width >= 900px) {
   html[data-ui-layout="desktop"] .app-shell[data-workspace="water-lab"] {
@@ -216,7 +216,7 @@
     min-height: 100dvh;
     padding: 14px 10px;
     gap: 8px;
-    background: linear-gradient(160deg,var(--ag-background),color-mix(in srgb, var(--ag-cyan) 15%, var(--ag-surface)) 65%,var(--ag-background));
+    background: linear-gradient(160deg,var(--ag-background),color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface)) 65%,var(--ag-background));
     color: var(--ag-text);
   }
 
@@ -253,7 +253,7 @@
     border-radius: 10px;
     padding: 12px 6px;
     margin-bottom: 8px;
-    background: color-mix(in srgb, var(--ag-cyan) 15%, var(--ag-surface));
+    background: color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface));
     font-size: 13px;
     font-weight: 700;
   }
@@ -270,7 +270,7 @@
   }
 
   #waterLab .wl-desktop-rail button[aria-current="page"] {
-    background: color-mix(in srgb, var(--ag-green) 12%, var(--ag-surface));
+    background: color-mix(in srgb, var(--ag-green) var(--ag-card-tint), var(--ag-surface));
     color: var(--ag-green);
     border-inline-start: 4px solid var(--ag-amber);
   }
@@ -292,7 +292,7 @@
     flex-direction: row-reverse;
     gap: 8px;
     align-items: stretch;
-    background: linear-gradient(110deg,var(--ag-surface),color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface)));
+    background: linear-gradient(110deg,var(--ag-surface),color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface)));
   }
 
   #waterLab .wl-heading .dash-header {
@@ -320,7 +320,7 @@
     font-size: 14px;
     border-radius: 8px;
   }
-  #waterLab .water-lab-tabs button[aria-current="page"] { background: linear-gradient(color-mix(in srgb, var(--ag-cyan) 15%, var(--ag-surface)),var(--ag-background)); }
+  #waterLab .water-lab-tabs button[aria-current="page"] { background: linear-gradient(color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface)),var(--ag-background)); }
   #waterLab .wl-command-bar { grid-template-columns: repeat(9,minmax(0,1fr)); }
 
   #waterLabOverview {
@@ -571,7 +571,7 @@
     margin: 0 0 6px;
     padding: 8px;
     border-radius: 14px;
-    background: linear-gradient(105deg, color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface)), color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface)) 58%, color-mix(in srgb, var(--ag-green) 15%, var(--ag-surface)));
+    background: linear-gradient(105deg, color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface)), color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface)) 58%, color-mix(in srgb, var(--ag-green) var(--ag-card-tint), var(--ag-surface)));
   }
 
   #waterLab .wl-hero-copy { z-index: 1; }
@@ -595,7 +595,7 @@
   #waterLab .water-lab-tabs button { min-height: 38px; }
 
   #waterLab .water-lab-tabs button[aria-current="page"] {
-    background: linear-gradient(118deg, color-mix(in srgb, var(--ag-cyan) 24%, var(--ag-surface)), var(--ag-background));
+    background: linear-gradient(118deg, color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
     color: var(--ag-text);
   }
 
@@ -702,16 +702,16 @@
   }
 
   #waterLab #waterLabNew {
-    background: linear-gradient(105deg, color-mix(in srgb, var(--ag-green) 25%, var(--ag-surface)), var(--ag-background));
+    background: linear-gradient(105deg, color-mix(in srgb, var(--ag-green) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
     border-color: transparent;
   }
 
   #waterLab #waterLabCompareOpen {
-    background: color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface));
+    background: color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface));
     color: var(--ag-cyan);
   }
 
-  #waterLab #waterLabViewReport { background: color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)); }
+  #waterLab #waterLabViewReport { background: color-mix(in srgb, var(--ag-violet) var(--ag-card-tint), var(--ag-surface)); }
 
   #waterLabSampleCard { order: 3; }
 }

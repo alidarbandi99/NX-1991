@@ -411,7 +411,7 @@ html[lang="fa"] .solar-date-trigger {
 /* Simple borders and a restrained pistachio accent for the atlas. */
 #landAssessmentDialog {
   --land-accent: var(--ag-atlas);
-  --land-pistachio: var(--ag-active);
+  --land-pistachio: color-mix(in srgb, var(--ag-atlas) var(--ag-card-tint), var(--ag-surface));
   --land-line: var(--ag-border);
 }
 
@@ -440,7 +440,7 @@ html[lang="fa"] .solar-date-trigger {
 
 #landAssessmentDialog .mobile-workspace-links button[aria-pressed="true"] {
   background: var(--land-pistachio);
-  border: 1px solid var(--ag-green);
+  border: 1px solid var(--ag-atlas);
 }
 
 #landAssessmentDialog .land-grid label {
