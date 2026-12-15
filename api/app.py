@@ -34,12 +34,7 @@ from horticalc.activation import (
     validate_activation_token,
 )
 from horticalc.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS
-from horticalc.core import (
-    augment_water_profile_with_elements,
-    compute_solution,
-    normalize_water_profile,
-    saved_recipe_water,
-)
+from horticalc.core import compute_solution, saved_recipe_water
 from horticalc.data_io import (
     MAX_YAML_BYTES,
     Fertilizer,
@@ -83,7 +78,9 @@ from horticalc.material_quality import (
     validate_identity_declaration,
     validate_label_metadata,
 )
+from horticalc.nutrient_conversion import augment_water_profile_with_elements
 from horticalc.nutrient_profiles import normalize_nutrient_solution_data, nutrient_solution_has_setup
+from horticalc.nutrition_water import normalize_water_profile
 from horticalc.paths import (
     PortableLayout,
     app_root,
@@ -122,8 +119,8 @@ from horticalc.solver_history import (
     trim_solver_history,
 )
 from horticalc.stock_acid import AcidProduct, IrrigationAcidAdvice, SupplementalAcidProduct, WaterAcidAdvice
-from horticalc.stock_models import InjectionSettings, StockSettings, StockWater, migrate_stock_settings
 from horticalc.stock_injection import plan_stock_injection
+from horticalc.stock_models import InjectionSettings, StockSettings, StockWater, migrate_stock_settings
 from horticalc.stock_preparation_evidence import material_fingerprint, verify_prepared_acid_receipt
 from horticalc.stock_solutions import (
     plan_stock_solutions,

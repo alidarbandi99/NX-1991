@@ -7,7 +7,7 @@ import math
 from itertools import combinations
 
 from . import stock_solubility
-from .core import compute_solution, normalize_water_profile
+from .core import compute_solution
 from .data_io import Fertilizer
 from .material_quality import (
     assay_fingerprint,
@@ -15,6 +15,7 @@ from .material_quality import (
     catalogue_reference_material,
     material_family,
 )
+from .nutrition_water import normalize_water_profile
 from .solution_chemistry import source_water_chemistry
 from .solution_equilibrium import DeliveryError
 from .stock_acid import AcidProduct as AcidProduct
