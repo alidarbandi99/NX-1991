@@ -24,12 +24,11 @@ function project(lon, lat) {
   return [wrap((lon + 180) / 360), clamp((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2)];
 }
 
-export function mountLocationPicker(frame, i18n, onConfirm) {
+export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}) {
   const panel = document.createElement("section");
   panel.className = "atlas-location-picker";
   panel.hidden = true;
-  const layers = document.createElement("div");
-  layers.className = "atlas-location-layers";
+  const tabs = frame.closest("#mobileAtlas")?.querySelector(".atlas-map-tabs");
   const map = document.createElement("div");
   map.className = "atlas-location-tiles";
   map.tabIndex = 0;
@@ -60,17 +59,13 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   let polygonMode=false,vertices=[],savedVertices=null;
   const highDetail=()=>viewOnly||window.devicePixelRatio>=1.5;
   const words = () => layerWords[i18n.getLocale()] || layerWords.en;
-  for (const key of PREVIEW_LAYERS) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.dataset.previewLayer = key;
-    b.addEventListener("click", () => {
-      activeLayer = key;
-      if (key !== "road") scientificLayer = key;
-      refreshLayers();
-      draw();
-    });
-    layers.append(b);
+  function setLayer(key) {
+    if (panel.hidden || !PREVIEW_LAYERS.includes(key)) return false;
+    activeLayer = key;
+    if (key !== "road") scientificLayer = key;
+    refreshLayers();
+    draw();
+    return true;
   }
   const activePointers = new Map();
   let pinch = null;
@@ -118,8 +113,10 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     drawRing(savedVertices,false);drawRing(vertices,true);
   }
   function draw() {
-    if (panel.hidden) return;
+    if (panel.hidden || !map.clientHeight || !map.clientWidth) return;
     const count = 2 ** level;
+    const margin = Math.min(.5, map.clientHeight / (2 * scale()));
+    center[1] = Math.max(margin, Math.min(1 - margin, center[1]));
     const left = center[0] * scale() - map.clientWidth / 2;
     const top = center[1] * scale() - map.clientHeight / 2;
     const keep = new Set();
@@ -142,10 +139,6 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     minus.disabled = level <= 1;
   }
   function refreshLayers() {
-    [...layers.children].forEach((b,i) => {
-      b.textContent = words()[i];
-      b.setAttribute("aria-pressed", String(b.dataset.previewLayer === activeLayer));
-    });
     panel.dataset.previewLayer = activeLayer;
     credit.textContent = activeLayer === "road" ? "© OpenStreetMap" : "© ESA WorldCover 2021 · Copernicus Sentinel · " + words()[4];
     credit.href = activeLayer === "road" ? "https://www.openstreetmap.org/copyright" : "https://esa-worldcover.org/en/data-access";
@@ -185,7 +178,9 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     drawBoundary(saved, !savedVertices&&savedCorners);
   }
   function close() {
+    if (panel.hidden) return;
     generation++;
+    if (tabs?.parentElement === panel) frame.before(tabs);
     panel.hidden = true;
     frame.classList.remove("atlas-picking","atlas-expanded");
     frame.querySelector("#atlasExpand")?.setAttribute("aria-pressed","false");
@@ -195,6 +190,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     activePointers.clear();
     pinch = null;
     suppressPick = false;
+    onClose();
   }
   const plus = button("+", () => zoomBy(1));
   const minus = button("−", () => zoomBy(-1));
@@ -234,8 +230,13 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   const messages = document.createElement("div");
   messages.append(hint,tileStatus);
   messages.className = "atlas-location-messages";
-  panel.append(layers,map,controls,messages);
-  window.addEventListener("online", updateTileStatus);
+  panel.append(map,controls,messages);
+  window.addEventListener("online", () => {
+    for (const [key,img] of tiles) {
+      if (img.complete && !img.naturalWidth) { img.remove(); tiles.delete(key); }
+    }
+    draw();
+  });
   window.addEventListener("offline", updateTileStatus);
   frame.append(panel);
   function pointerDistance() {
@@ -301,6 +302,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
   new window.ResizeObserver(draw).observe(map);
   i18n.onLocaleChange(() => { if (!panel.hidden) { refreshLayers(); hint.textContent = viewOnly?i18n.t("land.hdViewHint"):labels()[second ? 3 : first ? 2 : 1]; confirm.textContent = labels()[3]; refreshPolygonMode(); updateTileStatus(); } });
   return { label: () => labels()[0], open(fieldBox, initialLayer = "tcc", readOnly=false,existingPolygon=null,editPolygon=false) {
+    if (tabs && frame.classList.contains("atlas-expanded")) panel.prepend(tabs);
     viewOnly=Boolean(readOnly);confirm.hidden=viewOnly;polygonMode=Boolean(editPolygon);vertices=[];savedVertices=existingPolygon?.map(([lon,lat])=>project(lon,lat))??null;
     scientificLayer = ["tcc","map","fcc"].includes(initialLayer) ? initialLayer : "tcc";
     activeLayer = initialLayer==="road"?"road":scientificLayer;
@@ -318,5 +320,5 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     hint.textContent=viewOnly?i18n.t("land.hdViewHint"):labels()[1]; tileStatus.hidden=true; confirm.textContent=labels()[3]; confirm.disabled=true;
     for (const [b,k] of [[plus,"aria.scaleUp"],[minus,"aria.scaleDown"],[gps,"land.gps"],[cancel,"tissue.close"]]) b.setAttribute("aria-label",i18n.t(k));
     refreshPolygonMode();map.setAttribute("aria-label",viewOnly?i18n.t("land.hdViewHint"):polygonMode?i18n.t("land.polygonHint"):labels()[1]); draw(); map.focus({preventScroll:true});
-  }, close, zoomBy, isOpen: () => !panel.hidden };
+  }, close, setLayer, zoomBy, isOpen: () => !panel.hidden };
 }

@@ -1,3 +1,4 @@
+import { mountClimateQuickEdit } from "./climate_quick_edit.js";
 import { bindFormDraft, draftFields } from "./form_draft.js";
 import { bindClimateOverview, renderClimateOverview, revealClimateControl, renderReferences, mountEquipment, selectClimateDetail } from "./climate_overview.js";
 import { climateText, climateDetailText } from "./climate_v4_messages.js";
@@ -102,7 +103,15 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   let targetPicker;
   let lightPicker;
   let readingDraft;
-  const refreshOverview = () => renderClimateOverview(report, dayReport, i18n, selectedClimateReference(referenceBank));
+  const edit = mountClimateQuickEdit(i18n);
+  const refreshOverview = () => {
+    const draft = {zone_id:q("climateZone").value.trim()};
+    for (const [key,{input}] of inputs) {
+      const value = parseAssayInput(input.value);
+      if (Number.isFinite(value)) draft[key] = value;
+    }
+    renderClimateOverview(report, dayReport, i18n, selectedClimateReference(referenceBank), draft);
+  };
 
   function formatNumber(value, digits = 3) {
     return Number.isFinite(value)
@@ -506,7 +515,14 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     targetPicker?.refresh();
     revealClimateControl(key);
   }
-  bindClimateOverview({openDetail:openOverviewDetail, refresh:refreshOverview, setOffline:()=>openOverviewDetail("readings")});
+  function openCard(action) {
+    const field = inputs.get(action);
+    if (field) return edit(field.input, field.title.textContent);
+    const id = {zone:"climateZone", crop:"climateExpertCrop", period:"climateExpertPeriod"}[action];
+    if (id) return edit(q(id), climateText(i18n.getLocale(), action === "zone" ? "zone_id" : action));
+    openOverviewDetail(action);
+  }
+  bindClimateOverview({openDetail:openCard, refresh:refreshOverview, setOffline:()=>openOverviewDetail("readings")});
   document.addEventListener("agrinest:climate-detail-open", event => {
     if (["context", "history"].includes(event.detail)) openOverviewDetail(event.detail);
   });

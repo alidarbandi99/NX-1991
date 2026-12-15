@@ -29,6 +29,11 @@ const routes = [
 
 async function route(dialog, group, detail) {
   const page=dialog.page();
+  const quick = page.locator("#climateQuickEdit");
+  if (await quick.isVisible()) {
+    await page.keyboard.press("Escape");
+    await quick.waitFor({state:"hidden"});
+  }
   if (await dialog.isVisible()) {
     await page.goBack();
     await page.locator("#climateV4").waitFor();
@@ -36,12 +41,23 @@ async function route(dialog, group, detail) {
   const metrics={crop:"crop",period:"period",zone:"zone_id",air_temp_c:"air_temp_c",rh_percent:"rh_percent",ppfd_umol_m2_s:"ppfd_umol_m2_s",co2_ppm:"co2_ppm",leaf_temp_c:"leaf_temp_c"};
   const selector=metrics[detail] ? '#climateV4 button:has([data-cl-value="'+metrics[detail]+'"])' : '#climateV4 [data-cl-action="'+detail+'"]';
   await page.locator(selector).first().click();
+  if (metrics[detail]) {
+    await quick.waitFor();
+    assert.equal(await quick.getAttribute("data-navigation-key"),detail);
+    assert.equal(await page.locator("#climateV4").isVisible(),true);
+    assert.equal(await dialog.isVisible(),false);
+    assert.equal(await page.locator("dialog[open]").count(),1);
+    assert.ok(await quick.evaluate(el => el.matches(":modal") && el.offsetHeight <= innerHeight*.65+1));
+    checked.push(group + ":" + detail);
+    return quick;
+  }
   await dialog.waitFor();
   assert.equal(await dialog.getAttribute("data-navigation-key"), detail);
   assert.equal(await page.locator("#climateV4").isVisible(),false);
   assert.equal(await page.locator("#climateDialog, #climateDetailLinks, #climateContextNext, [data-cl-flow]").count(),0);
   assert.equal(await page.locator("dialog[open]").count(),0);
   checked.push(group + ":" + detail);
+  return dialog;
 }
 async function capture(page, dialog, name) {
   const layout = await dialog.evaluate(node => {
@@ -49,7 +65,7 @@ async function capture(page, dialog, name) {
     const controls = [...node.querySelectorAll("button, input:not([type=checkbox]), select")].filter(el => el.getClientRects().length && !el.closest("[hidden], [data-detail-hidden]"));
     const read=el=>globalThis.getComputedStyle(el);
     const probe=document.createElement("span");
-    probe.style.color="var(--ag-background)";
+    probe.style.color=node.id==="climateQuickEdit"?"var(--ag-stem-panel)":"var(--ag-background)";
     node.append(probe);
     const expected=read(probe).color;
     probe.remove();
@@ -63,9 +79,9 @@ async function capture(page, dialog, name) {
   assert.ok(layout.left >= -1 && layout.right <= layout.viewport + 1, JSON.stringify(layout));
   assert.ok(layout.overflow <= 2, JSON.stringify(layout));
   assert.deepEqual(layout.small, [], JSON.stringify(layout));
-  assert.equal(layout.direction,"ltr");
+  assert.equal(layout.direction,await dialog.evaluate(el=>el.id==="climateQuickEdit" && document.documentElement.lang==="fa"?"rtl":"ltr"));
   assert.equal(layout.background,layout.expected);
-  if(layout.mobile){assert.equal(layout.header,layout.expected);assert.equal(layout.nav,layout.expected);}
+  if(layout.mobile && await dialog.getAttribute("id")!=="climateQuickEdit"){assert.equal(layout.header,layout.expected);assert.equal(layout.nav,layout.expected);}
   if (folder) {
     fs.mkdirSync(folder, { recursive: true });
     await dialog.screenshot({ path: path.join(folder, name + ".png") });
@@ -115,14 +131,23 @@ async function manual(page, dialog) {
   await capture(page,dialog,"fa-context");
   await dialog.locator("#climateApplyReading").click();
   await dialog.waitFor({state:"hidden"});
+  const quick = await route(dialog,"readings","crop");
+  await quick.locator('[data-cl-bank-value="pepper"]').click();
+  await quick.waitFor({state:"hidden"});
+  assert.equal(await page.locator("#climateExpertCrop").inputValue(),"pepper");
   await route(dialog,"readings","crop");
-  await dialog.locator('[data-cl-bank-value="pepper"]').click();
-  await dialog.waitFor({state:"hidden"});
-  await route(dialog,"readings","crop");
-  assert.equal(await dialog.locator('[data-cl-bank-value="pepper"]').getAttribute("aria-pressed"),"true");
+  assert.equal(await quick.locator('[data-cl-bank-value="pepper"]').getAttribute("aria-pressed"),"true");
   await route(dialog,"readings","period");
-  await dialog.locator('[data-cl-bank-value="day"]').click();
-  await dialog.waitFor({state:"hidden"});
+  await quick.locator('[data-cl-bank-value="day"]').click();
+  await quick.waitFor({state:"hidden"});
+  await route(dialog,"readings","rh_percent");
+  await quick.locator("input").fill("۱۰۱");
+  await quick.locator("button[type=submit]").click();
+  assert.equal(await quick.locator("input").getAttribute("aria-invalid"),"true");
+  await quick.locator("input").fill("۷۰٫۵");
+  await quick.locator("button[type=submit]").click();
+  await quick.waitFor({state:"hidden"});
+  assert.equal(await dialog.locator('input[aria-label="rh_percent"]').inputValue(),"70.5");
   await route(dialog,"readings","readings");
   await dialog.locator('input[aria-label="air_temp_c"]').fill("25");
   await dialog.locator('input[aria-label="rh_percent"]').fill("70");
@@ -228,7 +253,7 @@ async function analysis(page,dialog) {
     await page.locator('#mobileModules [data-dashboard-route="climate"]').click();
     await page.locator('#climateV4 button:has([data-cl-value="zone_id"])').click();
     const dialog=page.locator("#climateDetailPanel");
-    await dialog.waitFor();
+    await page.locator("#climateQuickEdit").waitFor();
     await manual(page,dialog);
     await planners(page,dialog);
     await analysis(page,dialog);
@@ -236,9 +261,10 @@ async function analysis(page,dialog) {
       await page.setViewportSize({width,height:844});
       await page.evaluate(async locale=>{const {setLocale}=await import("/i18n/runtime.js");setLocale(locale,{persist:false});await document.fonts.ready;},locale);
       for(const [group,key,selector] of routes){
-        await route(dialog,group,key);
-        assert.equal(await dialog.locator(selector).isVisible(),true);
-        await capture(page,dialog,locale+"-"+width+"-"+key);
+        const surface = await route(dialog,group,key);
+        const control = selector === "#climateChoiceBank" ? "button[data-cl-bank-value]" : selector === "#climateZone" ? "input" : selector;
+        assert.equal(await surface.locator(control).first().isVisible(),true);
+        await capture(page,surface,locale+"-"+width+"-"+key);
       }
     }
     await page.keyboard.press("Escape");

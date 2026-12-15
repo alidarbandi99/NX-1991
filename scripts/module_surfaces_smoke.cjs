@@ -102,26 +102,26 @@ async function measuredRoute(page, control, workspace, selector, name) {
 async function assertClimateContextCards(page) {
   for (const [metric, route, id] of [["zone_id", "zone", "climateZone"], ["crop", "crop", "climateChoiceBank"], ["period", "period", "climateChoiceBank"]]) {
     await page.locator('#climateV4 button:has([data-cl-value="' + metric + '"])').click();
-    const dialog = page.locator("#climateDetailPanel");
+    const dialog = page.locator("#climateQuickEdit");
     await dialog.waitFor({ state: "visible" });
     assert.equal(await dialog.getAttribute("data-navigation-key"), route);
-    assert.equal(await dialog.locator("#" + id).isVisible(), true);
-    await page.waitForFunction(() => document.activeElement?.id === "climateTitle");
-    if (route !== "zone") assert.ok(await dialog.locator("#climateChoiceBank button").count() > 0);
-    assert.equal(await dialog.locator("#climateFields").isVisible(), false);
+    assert.equal(await dialog.locator(id === "climateZone" ? "input" : "[data-cl-bank-value]").first().isVisible(), true);
+    await page.waitForFunction(() => document.querySelector("#climateQuickEdit").contains(document.activeElement));
+    if (route !== "zone") assert.ok(await dialog.locator("button[data-cl-bank-value]").count() > 0);
+    assert.equal(await page.locator("#climateFields").isVisible(), false);
     await page.keyboard.press("Escape");
-    await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
+    await page.locator("#climateQuickEdit").waitFor({ state: "hidden" });
   }
 }
 
 async function assertClimateMeasurementCards(page) {
   for (const key of ["air_temp_c", "rh_percent", "co2_ppm", "ppfd_umol_m2_s", "leaf_temp_c"]) {
     await page.locator('#climateV4 button:has([data-cl-value="' + key + '"])').click();
-    const dialog = page.locator("#climateDetailPanel");
+    const dialog = page.locator("#climateQuickEdit");
     await dialog.waitFor({ state: "visible" });
     await page.waitForFunction(key => document.activeElement?.getAttribute("aria-label") === key, key);
     await page.keyboard.press("Escape");
-    await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
+    await page.locator("#climateQuickEdit").waitFor({ state: "hidden" });
   }
 }
 
@@ -305,6 +305,25 @@ async function assertSharedNavigation(page, locale) {
   await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
 
   await measuredRoute(page, nav.locator('[data-dashboard-route="map"]'), "map", "#mobileAtlas", locale + ":atlas:details");
+  await page.locator("#mobileAtlas .atlas-pick-location").click();
+  const picker = page.locator("#atlasMapFrame .atlas-location-picker");
+  await picker.waitFor();
+  await picker.locator(".atlas-location-actions button").first().click();
+  for (const layer of ["fcc","map","road","tcc"]) {
+    await page.locator('#mobileAtlas [data-atlas-layer="'+layer+'"]').click();
+    assert.equal(await picker.getAttribute("data-preview-layer"),layer);
+    assert.equal(await picker.getAttribute("data-zoom-level"),"3");
+    assert.equal(await page.locator("#mobileAtlas [data-atlas-layer], #mobileAtlas button[data-preview-layer]").count(),4);
+    assert.ok(await picker.locator("[data-atlas-picker-confirm]").evaluate(el=>el.offsetWidth>110 && el.scrollWidth<=el.clientWidth+1));
+    assert.ok(await picker.locator(".atlas-location-tiles").evaluate(el=>{
+      const rect=el.getBoundingClientRect();
+      const tiles=[...el.querySelectorAll("img")].map(i=>i.getBoundingClientRect());
+      return rect.height>150 && [rect.left+1,rect.right-1].every(x=>[rect.top+1,rect.bottom-1].every(y=>
+        tiles.some(t=>t.left<=x && t.right>=x && t.top<=y && t.bottom>=y)));
+    }));
+  }
+  await picker.locator(".atlas-location-actions button").nth(4).click();
+  await picker.waitFor({state:"hidden"});
   await page.locator('#mobileAtlas [data-atlas-target="add"]').first().click();
   const atlasDialog = page.locator("#landAssessmentDialog[open]");
   await atlasDialog.waitFor({ state: "visible" });

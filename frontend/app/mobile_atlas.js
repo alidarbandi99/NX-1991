@@ -52,6 +52,8 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   const viewport = byId("atlasViewport");
   const image = byId("atlasMapImage");
   const source = byId("atlasMapSource");
+  frame.after(source);
+  source.hidden = true;
   const status = byId("atlasStatus");
   const zoomIn = byId("atlasZoomIn");
   const zoomOut = byId("atlasZoomOut");
@@ -78,7 +80,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     layer = chosenLayer;
     const edit=editingBoundary&&selectedField();
     void landAssessment.open({ newField: !edit, fieldId:edit?.id, pickedBounds, pickedPolygon, target: "landName", layer });
-  });
+  }, () => render());
   const openMap = () => {editingBoundary=false;mapPicker.open(selectedField()?.field.box,layer,false,selectedField()?.field.polygon);};
   const pickButton = document.createElement("button");
   pickButton.type = "button";
@@ -129,6 +131,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     image.hidden = !map;
     frame.dataset.mapKind = map ? "field" : "empty";
     byId("atlasEmpty").hidden = Boolean(map);
+    source.hidden = !map;
     source.textContent = tr("atlasMapSource") + ": " + (map ? `ESA WorldCover · ${map.data.year} · ${map.data.layer} · ${map.data.resolution_m} m` : "—");
     image.alt = map ? `ESA WorldCover ${map.data.year} ${map.data.layer}` : "";
     updateZoomButtons();
@@ -280,7 +283,12 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
   }
 
   function selectLayer(value) {
-    if(value==="road"){layer=value;renderControls(selectedField());viewMap("road");return;}
+    if (mapPicker.setLayer(value)) {
+      layer = value;
+      renderControls(selectedField());
+      return;
+    }
+    if(value==="road"){layer=value;renderControls(selectedField());if(selectedField()) viewMap("road"); else openMap();return;}
     if (!selectedField() && !["tcc","map","fcc"].includes(value)) {openDetails("map-add",{layer:value,target:"landName"});return;}
     if (!selectedField()) {
       layer = value;
@@ -291,7 +299,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     layer = value;
     setZoom(1);
     render();
-    if (!displayedMap) openDetails("map-layers", { layer: value, target: "landWorld" });
+    if (!displayedMap) viewMap(value);
   }
 
   function openIndex(value) {

@@ -74,24 +74,25 @@ function renderOverviewNotes(current, dewpointMargin, hasTarget) {
   }));
 }
 
-export function renderClimateOverview(report, day, i18n, selected) {
+export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
   const root = q("climateV4");
   if (!root) return;
   root.querySelectorAll("[data-cl-text]").forEach(el=>{el.textContent=t(el.dataset.clText);});
   root.querySelector('[data-cl-action="vpd"]').setAttribute("aria-label",t("vpd"));
   const entries = Array.isArray(day?.entries) ? day.entries : [];
   const latestSaved = entries.at(-1);
-  const current = report || latestSaved;
+  const editing = [...measurementActions].some(key => Number.isFinite(draft[key]));
+  const current = report || (editing ? {reading:draft} : latestSaved);
   const reading = current?.reading || {}, physics = current?.physics || {};
-  for (const key of ["zone_id","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]) display(key,reading[key]);
+  for (const key of ["zone_id","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]) display(key, key === "zone_id" ? draft.zone_id ?? reading[key] : reading[key]);
   display("crop",selected ? i18n.t("science.lightCrop_"+selected.crop) : null);
-  display("period",selected ? i18n.t(selected.period==="day"?"science.expertDay":"science.expertNight") : null);
+  display("period",q("climateExpertPeriod").selectedOptions[0]?.textContent);
   for (const key of ["air_vpd_kpa","leaf_vpd_kpa","dewpoint_c"]) display(key,physics[key]);
   const band = report?.vpd_chart?.target_kpa;
   const valid = Array.isArray(band) && band.length===2 && band.every(Number.isFinite) && band[1]>band[0];
   const tempRange=selected?.profile?.[selected.period+"_air_temp_c"];
   display("target",valid ? band.map(format).join("–")+" kPa" : tempRange ? format(tempRange.min)+"–"+format(tempRange.max)+" °C" : null);
-  q("clSource").textContent = current ? t(!report || report.stored ? "saved" : "manual") + " · " + (reading.timestamp || "—") : t("noReading");
+  q("clSource").textContent = !report && editing ? t("manual") : current ? t(!report || report.stored ? "saved" : "manual") + " · " + (reading.timestamp || "—") : t("noReading");
   q("clTargetNote").textContent = t(valid?"documentedTarget":"noTarget");
   renderGauge(physics.air_vpd_kpa);
   renderOverviewNotes(current, physics.leaf_dewpoint_margin_c, valid);
