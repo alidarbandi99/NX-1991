@@ -165,7 +165,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     q("dashboardDonut").replaceChildren();
     let offset = 0;
     const circumference = Math.PI * 56;
-    const colors = ["#45b83b", "#f4c82c", "#f15a3f"];
+    const colors = ["var(--ag-green)", "var(--ag-amber)", "var(--ag-danger)"];
     for (const [index, id] of ["dashboardNShare", "dashboardPShare", "dashboardKShare"].entries()) {
       const share = shares[index];
       q(id).textContent = total ? formatted(share, 0) + "%" : "—";
@@ -212,7 +212,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
       if (xy.length > 1) { line.setAttribute("d", path); area.setAttribute("d", `${path} L${xy.at(-1)[0]} 49 L${xy[0][0]} 49 Z`); }
       for (const [x, y] of xy) {
         const dot = document.createElementNS(svgNamespace, "circle");
-        for (const [key, val] of Object.entries({ cx: x, cy: y, r: 2.5, fill: "#168fce", stroke: "white" })) dot.setAttribute(key, String(val));
+        for (const [key, val] of Object.entries({ cx: x, cy: y, r: 2.5, fill: "var(--ag-cyan)", stroke: "var(--ag-text)" })) dot.setAttribute(key, String(val));
         dots.append(dot);
       }
     }
@@ -279,7 +279,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     area.setAttribute("d", path + " L176 49 L4 49 Z");
     for (const [x, y] of points) {
       const dot = document.createElementNS(svgNamespace, "circle");
-      for (const [name, value] of Object.entries({ cx: x, cy: y, r: 2.5, fill: "#168fce", stroke: "white" })) {
+      for (const [name, value] of Object.entries({ cx: x, cy: y, r: 2.5, fill: "var(--ag-cyan)", stroke: "var(--ag-text)" })) {
         dot.setAttribute(name, String(value));
       }
       dots.append(dot);

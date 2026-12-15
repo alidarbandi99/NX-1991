@@ -33,6 +33,12 @@
   --ag-stem-panel: var(--ag-background);
   --ag-stem-border: var(--ag-border);
   --ag-on-danger: #FFF;
+  --ag-chart-soil-sand: #d9b677;
+  --ag-chart-soil-silt: #a46a37;
+  --ag-chart-soil-clay: #674125;
+  --ag-chart-reference: color-mix(in srgb, var(--ag-violet) 45%, var(--ag-surface));
+  --ag-chart-history-seven: #92B962;
+  --ag-chart-history-eight: #D79169;
   --ag-card-tint: 11%;
   --ag-card-border-tint: 29%;
   --ag-card-glow-tint: 9%;

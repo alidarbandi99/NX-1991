@@ -72,7 +72,7 @@ export function usslChart(ussl) {
   label(svg,180,239,"EC (dS/m)");label(svg,16,14,"SAR");return svg;
 }
 
-const historyColors = ["var(--ag-cyan)", "var(--ag-green)", "var(--ag-violet)", "var(--ag-amber)", "var(--ag-danger)", "var(--ag-blue)", "#6a8835", "#a05b34"];
+const historyColors = ["var(--ag-cyan)", "var(--ag-green)", "var(--ag-violet)", "var(--ag-amber)", "var(--ag-danger)", "var(--ag-blue)", "var(--ag-chart-history-seven)", "var(--ag-chart-history-eight)"];
 export function waterHistoryChart(series, unit, format) {
   const plotted = series.flatMap(item => item.points.filter(point => point.value !== null));
   if (!plotted.length) return null;

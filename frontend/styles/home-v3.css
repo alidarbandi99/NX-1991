@@ -74,7 +74,7 @@
   #homeV3 .hv3-num {
     direction: ltr;
     unicode-bidi: isolate;
-    font-family: Arial,sans-serif;
+    font-family: var(--app-locale-font, var(--app-font-family));
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }

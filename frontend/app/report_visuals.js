@@ -1,6 +1,6 @@
 import { bindScientificViewport } from "./gestures.js";
 const ns = "http://www.w3.org/2000/svg";
-const ringColors = ["#d9b677", "#a46a37", "#674125"];
+const ringColors = ["var(--ag-chart-soil-sand)", "var(--ag-chart-soil-silt)", "var(--ag-chart-soil-clay)"];
 
 function svgNode(tag, attrs, parent) {
   const node = document.createElementNS(ns, tag);
@@ -40,14 +40,14 @@ export function reportDial({ label, value, unit, low, high, format, note, bands 
   const result = card(label);
   const graph = svgNode("svg", { viewBox: "0 0 160 91", "aria-hidden": "true", class: "lab-gauge" }, result);
   svgNode("path", { d: "M12 79a68 68 0 0 1 136 0", fill: "none", stroke: "currentColor", "stroke-width": 9, "stroke-linecap": "round", opacity: 0.26 }, graph);
-  const colors = { adequate: "#2f7d32", slightly_alkaline: "#84a63d", non_saline: "#2f7d32", slight_salinity: "#c5a824", moderate_salinity: "#df8a25", strong_salinity: "#d45d29", extreme_salinity: "#b83232", acidic: "#d77d29", alkaline: "#d77d29", low: "#d77d29", high: "#d77d29" };
+  const colors = { adequate: "var(--ag-green)", slightly_alkaline: "var(--ag-green-active)", non_saline: "var(--ag-green)", slight_salinity: "var(--ag-climate)", moderate_salinity: "var(--ag-amber)", strong_salinity: "var(--ag-danger)", extreme_salinity: "var(--ag-danger-strong)", acidic: "var(--ag-amber)", alkaline: "var(--ag-amber)", low: "var(--ag-amber)", high: "var(--ag-amber)" };
   let start = low;
   for (const band of bands) {
     const end = Math.min(high, band.upper ?? high);
     if (end > start) {
       const angle = x => Math.PI * (1 - (x - low) / (high - low));
       const a = angle(start), b = angle(end);
-      svgNode("path", { d: "M" + (80 + 68 * Math.cos(a)) + " " + (79 - 68 * Math.sin(a)) + " A68 68 0 0 1 " + (80 + 68 * Math.cos(b)) + " " + (79 - 68 * Math.sin(b)), fill: "none", stroke: colors[band.status] || "#b3b8b2", "stroke-width": 9 }, graph);
+      svgNode("path", { d: "M" + (80 + 68 * Math.cos(a)) + " " + (79 - 68 * Math.sin(a)) + " A68 68 0 0 1 " + (80 + 68 * Math.cos(b)) + " " + (79 - 68 * Math.sin(b)), fill: "none", stroke: colors[band.status] || "var(--ag-muted)", "stroke-width": 9 }, graph);
     }
     start = Math.max(start, end);
   }
@@ -90,12 +90,12 @@ export function referenceBars(label, rows, format) {
     const scale = Math.max(max, value) * 1.15;
     row.append(caption("strong", name), caption("span", format(value) + " " + unit));
     const graph = svgNode("svg", { viewBox: "0 0 300 18", preserveAspectRatio: "none", "aria-hidden": "true" }, row);
-    svgNode("rect", { x: 0, y: 3, width: 300, height: 12, rx: 5, fill: "#e7eee6" }, graph);
+    svgNode("rect", { x: 0, y: 3, width: 300, height: 12, rx: 5, fill: "var(--ag-surface-soft)" }, graph);
     // Purple band represents the actual laboratory reference interval, not a universal target.
-    svgNode("rect", { x: min / scale * 300, y: 2, width: (max - min) / scale * 300, height: 14, rx: 4, fill: "#d8bee9" }, graph);
+    svgNode("rect", { x: min / scale * 300, y: 2, width: (max - min) / scale * 300, height: 14, rx: 4, fill: "var(--ag-chart-reference)" }, graph);
     // Keep the band visible behind the measured bar and preserve the original units.
-    svgNode("rect", { x: 0, y: 5, width: Math.max(0, value) / scale * 300, height: 8, rx: 3, fill: "#387c35" }, graph);
-    svgNode("circle", { cx: Math.max(0, value) / scale * 300, cy: 9, r: 3, fill: "#245f39" }, graph);
+    svgNode("rect", { x: 0, y: 5, width: Math.max(0, value) / scale * 300, height: 8, rx: 3, fill: "var(--ag-green)" }, graph);
+    svgNode("circle", { cx: Math.max(0, value) / scale * 300, cy: 9, r: 3, fill: "var(--ag-green-active)" }, graph);
     const interval = caption("small", format(min) + "–" + format(max) + " " + unit);
     interval.dir = "ltr";
     row.append(interval);
@@ -110,7 +110,7 @@ export function pairedValueBars(label, rows, seriesLabels, format, unit, { share
   if (!valid.length) return null;
   const figure = card(label);
   figure.classList.add("lab-reference-bars");
-  const colors = ["#377bb4", "#32945a", "#b48128"];
+  const colors = ["var(--ag-blue)", "var(--ag-green)", "var(--ag-amber)"];
   const allValues = valid.flatMap(row=>row.values).filter(value=>Number.isFinite(value)&&value>=0);
   const sharedMaximum = Math.max(0,...allValues);
   for (const row of valid) {
@@ -152,7 +152,7 @@ export function observationPlot(label, points, unit, format, { start = 0, end = 
     svgNode("text", { x: x(minute), y: 125, "text-anchor": minute === start ? "start" : minute === end ? "end" : "middle", "font-size": 9, fill: "currentColor" }, graph).textContent = time;
   }
   for (const point of valid) {
-    const mark = svgNode("circle", { cx: x(point.minute), cy: y(point.value), r: 3.5, fill: "#3289b2" }, graph);
+    const mark = svgNode("circle", { cx: x(point.minute), cy: y(point.value), r: 3.5, fill: "var(--ag-cyan)" }, graph);
     svgNode("title", {}, mark).textContent = format(point.value) + " " + unit;
   }
   svgNode("text", { x: 175, y: 139, "text-anchor": "middle", "font-size": 9, fill: "currentColor" }, graph).textContent = unit;

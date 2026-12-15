@@ -12,7 +12,8 @@ let lastNativeStyle, nativeBarsQueue=Promise.resolve();
 export function syncViewportChrome(document, palette) {
   const themeColor = document.querySelector?.('meta[name="theme-color"]');
   const colorScheme = document.querySelector?.('meta[name="color-scheme"]');
-  if (themeColor) themeColor.content = palette?.getPropertyValue("--ag-background").trim() || "#101713";
+  const background = palette?.getPropertyValue("--ag-background").trim();
+  if (themeColor && background) themeColor.content = background;
   if (colorScheme) colorScheme.content = "dark";
 }
 export function syncNativeBars(host=globalThis){

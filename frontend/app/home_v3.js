@@ -6,7 +6,6 @@ const q=id=>document.getElementById(id);
 const set=(id,value)=>{const node=q(id);node.removeAttribute("data-i18n");node.textContent=value;};
 const from=(id,source)=>set(id,q(source).textContent);
 const chartColors=["var(--ag-amber)","var(--ag-cyan)"];
-const segmentColors={"#45b83b":"var(--ag-green)","#f4c82c":"var(--ag-amber)","#f15a3f":"var(--ag-danger)"};
 
 export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
   const t=key=>i18n.t("home."+key);
@@ -76,7 +75,7 @@ export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
     if(line)q("homeV3IrrigationLine").setAttribute("d",line);else q("homeV3IrrigationLine").removeAttribute("d");
     q("homeV3IrrigationDots").replaceChildren(...[...q("dashboardIrrigationDots").children].map(dot=>{const node=dot.cloneNode(true);node.setAttribute("fill","var(--ag-blue)");return node;}));
     for(const suffix of ["Npk","NShare","PShare","KShare"])from("homeV3"+suffix,"dashboard"+suffix);
-    q("homeV3Donut").replaceChildren(...[...q("dashboardDonut").children].map(dot=>{const node=dot.cloneNode(true);const color=segmentColors[node.getAttribute("stroke")];if(color)node.setAttribute("stroke",color);return node;}));
+    q("homeV3Donut").replaceChildren(...[...q("dashboardDonut").children].map(dot=>dot.cloneNode(true)));
     const evidence=getLabEvidence();
     for(const [target,source,available] of [["homeV3WaterLab","dashboardWaterLabMetric",evidence.water],["homeV3Soil","dashboardSoilMetric",evidence.soil],["homeV3Tissue","dashboardTissueMetric",evidence.tissue]]){
       const value=available?q(source).textContent:"—";set(target,value);q(target).title=value;
