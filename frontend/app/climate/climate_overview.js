@@ -7,8 +7,8 @@ export const equipment = [["heating_on","heating"],["ventilation_on","vent"],["c
 const locale = () => document.documentElement.lang || "en";
 const t = key => climateText(locale(),key);
 const format = value => new Intl.NumberFormat(locale(), {maximumFractionDigits:2}).format(value);
-export function renderClimateOverview(report, day, i18n, selected, draft = {}, sample = null, dli = null) {
-  renderApprovedClimate({report, day, i18n, selected, draft, sample, dli});
+export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
+  renderApprovedClimate({report, day, i18n, selected, draft});
 }
 const readingExtras = new Set(["ppfd_umol_m2_s", "illuminance_lux", "co2_ppm", "indoor_light_spectrum"]);
 let revealFrame;
@@ -50,7 +50,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
   if (context || reading) visible.add("climateContextPanel");
   if (reading) {
     visible.add("climateTools");
-    visible.add("climateSettingsExample");
+
   }
   if (reading || single) {
     visible.add("climateMeasurementPanel");

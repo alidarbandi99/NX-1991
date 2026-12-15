@@ -2,7 +2,7 @@
 import { climateText } from "./climate_v4_messages.js";
 import { climateJournalPoints } from "./climate_visuals.js";
 
-export const climateSampleReading = Object.freeze({
+export const climateDefaultReading = Object.freeze({
   zone_id:"DEMO",air_temp_c:25,rh_percent:62,leaf_temp_c:24.7,
   ppfd_umol_m2_s:420,illuminance_lux:22680,indoor_light_spectrum:"sunlight",
   outside_temp_c:18.7,outside_rh_percent:48,outside_illuminance_lux:51840,outside_ppfd_umol_m2_s:960,
@@ -122,11 +122,11 @@ function chart(spec,entries,current){
   }
   el.append(plot);return el;
 }
-export function renderApprovedClimate({report,day,i18n,selected,draft,sample,dli}){
+export function renderApprovedClimate({report,day,i18n,selected,draft}){
   const root=q("climateV4");if(!root)return;
   document.querySelectorAll("#climateModule [data-cv-text]").forEach(el=>{el.textContent=t(el.dataset.cvText);});
   const entries=Array.isArray(day?.entries)?day.entries:[];
-  const isSample=!!sample;
+
   const current=report;
   const reading=current?.reading||{},physics=current?.physics||{},snapshot=current?.light_snapshot;
   const chartData=current?.vpd_chart;
@@ -136,7 +136,7 @@ export function renderApprovedClimate({report,day,i18n,selected,draft,sample,dli
   for(const key of ["leaf_vpd_kpa","air_vpd_kpa","dewpoint_c","leaf_temp_c","rootzone_temp_c","rootzone_vwc_percent","outside_radiation_w_m2","wind_m_s"]){const node=root.querySelector(`[data-cl-value="${key}"]`)?.closest(".cv-reading,.cv-metric");if(node)assessment(node,current?.dashboard_status?.[key],physics[key]??reading[key]);}
   const ratio=snapshot?.inside_outside_ppfd_ratio_percent;
   display("light_ratio",Number.isFinite(ratio)?ratio/100:null);
-  display("dli_mol_m2_day",!isSample&&day?.day===reading.timestamp?.slice(0,10)?day?.dli_mol_m2_day??null:null);
+  display("dli_mol_m2_day",day?.day===reading.timestamp?.slice(0,10)?day?.dli_mol_m2_day??null:null);
   display("zone_id",draft.zone_id);
   display("crop",selected?i18n.t("science.lightCrop_"+selected.crop):null);
   display("period",q("climateExpertPeriod")?.selectedOptions[0]?.textContent);
@@ -144,10 +144,10 @@ export function renderApprovedClimate({report,day,i18n,selected,draft,sample,dli
   display("target",Array.isArray(target)?target.map(n).join("–")+" kPa":range?n(range.min)+"–"+n(range.max)+" °C":null);
   const status=q("clSource"),value=physics[chartData?.metric];
   let state=physics.leaf_condensation_possible?"condensation":Array.isArray(target)&&Number.isFinite(value)?value<target[0]?"below_target":value>target[1]?"above_target":"within_target":"noTarget";
-  if(!chartData)state="pending";else if(isSample&&state==="noTarget")state="sample";
+  if(!chartData)state="pending";
   status.dataset.state=state;status.textContent=t(state);
-  root.dataset.sample=String(isSample);
+
   renderMap(chartData,reading);
-  const history=isSample||!report?[]:entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===reading.timestamp?.slice(0,10)&&entry.reading?.zone_id===reading.zone_id&&(entry.reading?.station_id||null)===(reading.station_id||null));
+  const history=!report?[]:entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===reading.timestamp?.slice(0,10)&&entry.reading?.zone_id===reading.zone_id&&(entry.reading?.station_id||null)===(reading.station_id||null));
   q("cvCharts").replaceChildren(...specs.map(spec=>chart(spec,history,current)));
 }
