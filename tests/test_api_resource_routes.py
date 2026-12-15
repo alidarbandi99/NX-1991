@@ -287,7 +287,18 @@ def test_saved_solver_setup_recomputes_identical_recipe_with_water_evidence(
     assert balance["water_sources"]["ro"]["input_evidence"]["K"]["status"] == "trace"
     assert diagnostics["elements"]["K"]["water_mg_per_l"] is None
     assert diagnostics["elements"]["K"]["fertilizer_mg_per_l"] > 0
-    assert balance["elements"]["Ca"]["water_contribution_mg_per_l"] == pytest.approx(95)
+    # Two active 100x stock streams each replace 10 L of carrier per 1000 L.
+    # The source blend is 95 mg/L Ca, but the delivered carrier contributes 93.1 mg/L.
+    delivery = after["delivery_plan"]["delivery"]
+    assert delivery["carrier_water_liters"] == pytest.approx(980)
+    assert delivery["stock_injected_liters"] == pytest.approx(20)
+    reconciliation = diagnostics["delivery_water_reconciliation"]
+    assert reconciliation["status"] == "converged"
+    assert reconciliation["solver_carrier_fraction"] == pytest.approx(0.98)
+    assert reconciliation["delivered_carrier_fraction"] == pytest.approx(0.98)
+    assert balance["elements"]["Ca"]["water_contribution_mg_per_l"] == pytest.approx(
+        (120 * 0.75 + 20 * 0.25) * 0.98
+    )
     assert balance["elements"]["Ca"]["fertilizer_contribution_mg_per_l"] > 0
     assert after["delivery_plan"]["mode"] == "ab"
 
