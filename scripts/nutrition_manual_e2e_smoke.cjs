@@ -142,6 +142,7 @@ const { chromium } = require("playwright");
     assert.equal(Object.hasOwn(payload,"solution_chemistry"),false);
     const result=await solved.json();
     assert.ok(result.fertilizers.length>0);
+    assertUnifiedInventory(result);
     assert.equal(result.delivery_plan.precipitation_chemistry.recipe_linked.physical_approval,false);
     assert.equal(await page.locator("#soilNutritionEnabled").isChecked(),false);
     assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(),false);
@@ -163,6 +164,16 @@ const { chromium } = require("playwright");
       const pdf=await download;
       await pdf.saveAs(path.join(folder,"manual-e2e-report.pdf"));
       assert.equal(fs.readFileSync(path.join(folder,"manual-e2e-report.pdf")).subarray(0,5).toString(),"%PDF-");
+    }
+    function assertUnifiedInventory(result){
+      const reconciliation=result.nutrient_diagnostics.delivery_water_reconciliation;
+      assert.equal(reconciliation.status,"converged");
+      const final=result.delivery_plan.final_solution;
+      assert.ok(Math.abs(reconciliation.solver_carrier_fraction-result.delivery_plan.delivery.carrier_water_liters/result.liters)<1e-10);
+      for(const [key,value] of Object.entries(final.elements_mg_per_l)){
+        assert.ok(Math.abs(value-(result.achieved_elements_mg_per_l[key]??0))<1e-7,key+" solver/delivery inventory");
+      }
+      assert.equal(result.delivery_plan.delivery.mass_balance.status,"balanced");
     }
     // Repeat the same bank water and Yara pepper target in A/B and all supported multi-tank layouts.
     // 10 L per stock tank at 100-fold dilution represents 1,000 L of final nutrient solution.
@@ -190,7 +201,10 @@ const { chromium } = require("playwright");
       const actual=await solved.json();
       assert.ok(actual.fertilizers.length>0);
       assert.ok(actual.fertilizers.every(row=>Number.isFinite(row.grams)&&row.grams>=0));
-      assert.ok(actual.achieved_elements_mg_per_l.B>=measured.B-1e-8,"No fertilizer can remove source-water boron");
+      const carrierFraction=actual.delivery_plan.delivery.carrier_water_liters/request.liters;
+      assert.ok(carrierFraction<1&&carrierFraction>0);
+      assert.ok(actual.achieved_elements_mg_per_l.B>=measured.B*carrierFraction-1e-8,"No fertilizer can remove source-water boron");
+      assertUnifiedInventory(actual);
       assert.equal(actual.delivery_checks.can_apply,false,"Source-water boron exceeds the selected target");
       await panel.locator('[data-nutrition-report="pdf"]').waitFor({state:"visible"});
       console.log("YARA STOCK BENCHMARK",JSON.stringify({n,request,targets:actual.targets_mg_per_l,achieved:actual.achieved_elements_mg_per_l,fertilizers:actual.fertilizers,checks:actual.delivery_checks,plan:actual.delivery_plan}));
