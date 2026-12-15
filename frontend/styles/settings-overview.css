@@ -261,6 +261,9 @@
   --accent: var(--ag-green);
 
   padding: 7px;
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--ag-border));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 11%, var(--ag-surface)), var(--ag-background));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 #settingsOverview .card[data-accent="#0ba27d"],
@@ -306,15 +309,12 @@
   gap: 5px;
   width: 100%;
   min-height: 44px;
-  padding: 4px 2px;
-  border: 0;
-  border-bottom: 1px solid var(--ag-border);
-  background: transparent;
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px solid var(--ag-border);
+  border-radius: 9px;
+  background: var(--ag-surface-soft);
   text-align: start;
-}
-
-#settingsOverview .row:last-child {
-  border-bottom: 0;
 }
 
 #settingsOverview .row .ic {
@@ -572,24 +572,6 @@ html[lang="fa"] #settingsOverview .shortcut span {
   color: var(--ag-cyan);
 }
 
-#settingsOverview .card {
-  border-color: color-mix(in srgb, var(--accent) 38%, var(--ag-border));
-  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 11%, var(--ag-surface)), var(--ag-background));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 16%, transparent);
-}
-
-#settingsOverview .row {
-  margin-top: 4px;
-  padding: 6px;
-  border: 1px solid var(--ag-border);
-  border-radius: 9px;
-  background: var(--ag-surface-soft);
-}
-
-#settingsOverview .row:last-child {
-  border-bottom: 1px solid var(--ag-border);
-}
-
 #settingsOverview .workspace-detail-help {
   background: var(--ag-surface);
   color: var(--ag-text);
@@ -599,10 +581,6 @@ html[lang="fa"] #settingsOverview .shortcut span {
 #settingsOverview :is(.quick button, .shortcut):hover,
 #settingsOverview .row:hover {
   border-color: var(--ag-cyan);
-}
-
-#settingsOverview .row .state {
-  color: var(--ag-muted);
 }
 
 #mobileSettings .rail-settings,
