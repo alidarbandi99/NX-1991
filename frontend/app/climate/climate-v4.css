@@ -857,7 +857,6 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
   }
 }
 
-
 #climateDetailPanel .cl-tool-actions {
   display: flex;
   flex-wrap: wrap;
@@ -946,7 +945,6 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
     flex-basis: calc(50% - .5rem);
   }
 }
-
 
 #climateDetailPanel .cl-tool-actions [data-cl-control="add"],
 #climateDetailPanel .cl-interval [data-cl-control="remove"] {
@@ -1146,7 +1144,6 @@ html[lang="fa"] #climateQuickEdit {direction:rtl}
     border-color: var(--ag-green);
   }
 }
-
 
 /* The module owns mobile card presentation; shared shell rules remain shared. */
 @media screen {

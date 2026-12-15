@@ -42,3 +42,15 @@ def test_retired_climate_dialog_has_no_runtime_styles():
     dashboard = frontend_path("styles/dashboard.css").read_text(encoding="utf-8")
     assert "#climateOverviewMetrics" not in dashboard
     assert ".climate-zone-panel" not in dashboard
+
+
+def test_climate_style_uses_shared_palette_and_font_contract():
+    css = frontend_path("app/climate/climate-v4.css").read_text(encoding="utf-8")
+    assert "font-family: var(--ag-font-latin)" in css
+    assert "font-family: var(--ag-font-fa)" in css
+    assert "font-family: inherit" in css
+    assert not re.search(r"var\(--app-", css)
+    shared = frontend_path("styles/detail-workspaces.css").read_text(encoding="utf-8")
+    assert ".climate-card" not in shared
+    workspace = frontend_path("app/climate/climate_workspace.js").read_text(encoding="utf-8")
+    assert 'ctx.font = `13px ${styles.fontFamily}`' in workspace

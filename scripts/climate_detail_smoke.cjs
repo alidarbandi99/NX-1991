@@ -71,6 +71,7 @@ async function capture(page, dialog, name) {
     probe.remove();
     return { left: rect.left, right: rect.right, viewport: globalThis.innerWidth, overflow: node.scrollWidth - node.clientWidth,
       direction:read(node).direction, background:read(node).backgroundColor, expected,
+      font:read(node).fontFamily, locale:document.documentElement.lang,
       mobile:document.documentElement.dataset.uiLayout==="mobile",
       header:read(document.querySelector("#mobileSharedHeader")).backgroundColor,
       nav:read(document.querySelector("#mobileAppNavigation")).backgroundColor,
@@ -81,6 +82,7 @@ async function capture(page, dialog, name) {
   assert.deepEqual(layout.small, [], JSON.stringify(layout));
   assert.equal(layout.direction,await dialog.evaluate(el=>el.id==="climateQuickEdit" && document.documentElement.lang==="fa"?"rtl":"ltr"));
   assert.equal(layout.background,layout.expected);
+  assert.match(layout.font,layout.locale==="fa"?/vazirmatn/i:/inter/i,JSON.stringify(layout));
   if(layout.mobile && await dialog.getAttribute("id")!=="climateQuickEdit"){assert.equal(layout.header,layout.expected);assert.equal(layout.nav,layout.expected);}
   if (folder) {
     fs.mkdirSync(folder, { recursive: true });
@@ -240,6 +242,29 @@ async function planners(page,dialog) {
   await calculateTool(page,thermal);
 }
 
+async function verifyUpdatedReading(page,dialog) {
+  await route(dialog,"readings","readings");
+  await dialog.locator('input[aria-label="air_temp_c"]').fill("26");
+  await dialog.locator('input[aria-label="rh_percent"]').fill("65");
+  await dialog.locator("#climateCalculate").click();
+  await dialog.locator("#climateCopy:not([disabled])").waitFor();
+  await route(dialog,"planning","engineering");
+  const eng=dialog.locator("#climateEngineeringForm");
+  assert.equal(await eng.locator('[data-climate-field="indoor_temp_c"]').inputValue(),"26");
+  assert.equal(await eng.locator('[data-climate-field="indoor_rh_percent"]').inputValue(),"65");
+  assert.equal(await eng.locator('[data-cl-control="export"]').isDisabled(),true);
+  await route(dialog,"planning","scenario");
+  const scenario=dialog.locator("#climateDynamicForm");
+  assert.equal(await scenario.locator('[data-climate-field="indoor_temp_c"]').inputValue(),"26");
+  assert.equal(await scenario.locator('[data-climate-field="leaf_air_offset_c"]').inputValue(),"-3");
+  assert.equal(await scenario.locator('[data-cl-control="export"]').isDisabled(),true);
+  await route(dialog,"planning","ventilation");
+  assert.equal(await dialog.locator('#climateVentForm [data-climate-field="indoor_temp_c"]').inputValue(),"26");
+  await route(dialog,"planning","thermal");
+  assert.equal(await dialog.locator('#climateThermalForm [data-climate-field="indoor_temp_c"]').inputValue(),"26");
+  checked.push("shared-reading:updated-temperature/RH/all-engineering-tools/stale-export-invalidated");
+}
+
 async function analysis(page,dialog) {
   await route(dialog,"analysis","sensors");
   const sensor=dialog.locator("#climateSensorsForm");
@@ -295,6 +320,7 @@ async function analysis(page,dialog) {
     assert.equal(bundle.reports.thermal.inputs.outdoor_temp_c,10);
     assert.equal(bundle.reports.manual.light_snapshot.inside.ppfd_umol_m2_s,500);
     assert.equal(bundle.reports.engineering.imported_reading_context.zone_id,"QA-Climate");
+    await verifyUpdatedReading(page,dialog);
     for(const [locale,width] of [["fa",320],["en",430],["de",390],["es",390],["nl",390],["zh",390],["fa",1024]]){
       await page.setViewportSize({width,height:844});
       await page.evaluate(async locale=>{const {setLocale}=await import("/i18n/runtime.js");setLocale(locale,{persist:false});await document.fonts.ready;},locale);

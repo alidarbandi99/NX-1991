@@ -195,7 +195,7 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
   const download = button("export", () => {if(result) exportReport(getReport(),"agrinest-nutrilab-light.json");});
   const actions=node("div");actions.className="cl-tool-actions";
   actions.append(button("lightCalculate",calculate),copy,print,download);
-  const sourceNotice=node("p");
+  const sourceNotice=node("div");
   sourceNotice.setAttribute("role","status");
   function updateSourceNotice() {
     sourceNotice.textContent=importedContext?climateImportLabel(i18n,importedContext):t("cloudNeedReading");
