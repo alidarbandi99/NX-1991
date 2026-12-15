@@ -125,7 +125,7 @@ async function openFromHome(page, width) {
     await page.locator("#tissueNutritionEnabled").check();
     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
     await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
-    await page.locator('#mobileAppNavigation [data-dashboard-route="profile"]').click();
+    await page.locator('#mobileSharedHeader [data-dashboard-route="settings"]').click();
     const settings = page.locator("#settingsOverview");
     await settings.waitFor({state:"visible"});
     await settings.locator('[data-tab="General"]').click();

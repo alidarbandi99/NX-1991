@@ -129,16 +129,18 @@ async function verifyCoreGateway() {
 
 async function exerciseMobileNavigation() {
   const q = selector => document.querySelector(selector);
-  const tab = name => q(`#mobileAppNavigation [data-dashboard-route="${name}"]`);
+  const headerRoutes = new Set(["reports", "settings"]);
+  const tab = name => q(`${headerRoutes.has(name) ? "#mobileSharedHeader" : "#mobileAppNavigation"} [data-dashboard-route="${name}"]`);
   const home = q("#homeDashboard");
   const views = {
-    modules: "#mobileModules", map: "#mobileAtlas", reports: "#mobileReports", profile: "#mobileSettings",
+    modules: "#mobileModules", map: "#mobileAtlas", reports: "#mobileReports", settings: "#mobileSettings",
   };
   function open(name) {
+    check(tab(name)?.getClientRects().length > 0, "Native visible navigation control: " + name);
     tab(name).click();
     check(q(views[name]).getClientRects().length > 0, "Native workspace is not visible: " + name);
     check(home.getClientRects().length === 0, "Native home is still displayed above " + name);
-    check(tab(name).getAttribute("aria-current") === "page", "Wrong active native tab: " + name);
+    if (!headerRoutes.has(name)) check(tab(name).getAttribute("aria-current") === "page", "Wrong active native tab: " + name);
     check(!q("dialog[open]"), "Native tab opened a dialog: " + name);
   }
 
@@ -294,7 +296,7 @@ async function exerciseMobileNavigation() {
   locales.push(originalLanguage);
   check(new Set(locales).size === 6, "Unexpected original native locale");
   for (const locale of locales) {
-    open("profile");
+    open("settings");
     q('#settingsOverview [data-tab="General"]').click();
     q('#settingsOverview [data-open="language"]').click();
     await until(() => q("#mobileSettings").dataset.preferenceDetail === "language" && q("#languageSelect").getClientRects().length > 0, "Native language selection page");

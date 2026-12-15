@@ -42,7 +42,7 @@ async function openStep(page,key){
     await page.locator('#nutritionOverview [data-nutrition-action="water"]').click();
     await panel.locator(".nutrition-water-choose").click();
   } else if (Object.hasOwn(specialistRoutes,key)) {
-    const mobileProfile = page.locator('#mobileAppNavigation [data-dashboard-route="profile"]');
+    const mobileProfile = page.locator('#mobileSharedHeader [data-dashboard-route="settings"]');
     if (await mobileProfile.isVisible()) await mobileProfile.click();
     else await page.locator("#nutritionDesktopSettings").click();
     const settings=page.locator("#settingsOverview");

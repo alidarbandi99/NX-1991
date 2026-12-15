@@ -81,7 +81,7 @@ const specs=[
   {id:"light",label:"light",icon:"cl-sun",unit:"µmol/m²/s",min:0,max:1200,step:200,a:"ppfd_umol_m2_s",b:"climateOutsidePpfd",c:"sun"},
   {id:"co2",label:"co2",icon:"cl-cloud",unit:"ppm",min:300,max:1000,step:100,a:"co2_ppm",b:"outside_co2_ppm"},
 ];
-function chart(spec,entries,current){
+function chartObservations(spec,entries,current){
   const a=climateJournalPoints(entries,spec.a).sort((a,b)=>a.minute-b.minute),b=climateJournalPoints(entries,spec.b).sort((a,b)=>a.minute-b.minute);
   const reading=current?.reading||{},light=current?.light_snapshot;
   const va=spec.id==="light"?light?.inside?.ppfd_umol_m2_s??reading[spec.a]:reading[spec.a],vb=spec.id==="light"?light?.outside?.ppfd_umol_m2_s:reading[spec.b];
@@ -97,6 +97,18 @@ function chart(spec,entries,current){
       points.push({minute,value});points.sort((first,last)=>first.minute-last.minute);
     }
   }
+  return {a,b,va,vb,minute};
+}
+function renderTrend(el,spec,current,a,va,minute){
+  const key=el.querySelector(".cv-key b");
+  const state=assessment(key,current?.dashboard_status?.[spec.a],va);el.dataset.climateState=state;
+  const trend=a.length>1&&Number.isFinite(minute)&&a.at(-1).minute===minute?(a.at(-1).value>a.at(-2).value?"rising":a.at(-1).value<a.at(-2).value?"falling":"steady"):"noTrend";
+  el.dataset.trend=trend;key.title=t(state)+" · "+t(trend);
+  if(trend!=="noTrend"){const arrow=document.createElement("span");arrow.className="cv-trend-mark";arrow.textContent=trend==="rising"?"↑":trend==="falling"?"↓":"→";arrow.setAttribute("aria-label",t(trend));key.after(arrow);}
+  return state;
+}
+function chart(spec,entries,current){
+  const {a,b,va,vb,minute}=chartObservations(spec,entries,current);
   const x=48,y=8,w=330,h=119,c=color(spec.c||"outside"),blue=color("inside"),values=[...a,...b].map(p=>p.value);
   const min=Math.min(spec.min,...values),max=Math.max(spec.max,...values),step=(max-min)/Math.ceil((max-min)/spec.step);
   const xx=m=>x+w*m/1440,yy=v=>y+(max-v)*h/(max-min);
@@ -105,11 +117,7 @@ function chart(spec,entries,current){
   el.innerHTML='<h2>'+icon(spec.icon)+'<span></span></h2><div class="cv-key"><span>'+dot(blue)+'<b class="cv-latin"></b><small></small></span><span>'+dot(c)+'<b class="cv-latin"></b><small></small></span></div>';
   el.querySelector("h2 span").textContent=t(spec.label);
   el.querySelectorAll(".cv-key b").forEach((node,i)=>{node.textContent=n(i?vb:va)+" "+spec.unit;});
-  const key=el.querySelector(".cv-key b");
-  const state=assessment(key,current?.dashboard_status?.[spec.a],va);el.dataset.climateState=state;
-  const trend=a.length>1&&Number.isFinite(minute)&&a.at(-1).minute===minute?(a.at(-1).value>a.at(-2).value?"rising":a.at(-1).value<a.at(-2).value?"falling":"steady"):"noTrend";
-  el.dataset.trend=trend;key.title=t(state)+" · "+t(trend);
-  if(trend!=="noTrend"){const arrow=document.createElement("span");arrow.className="cv-trend-mark";arrow.textContent=trend==="rising"?"↑":trend==="falling"?"↓":"→";arrow.setAttribute("aria-label",t(trend));key.after(arrow);}
+  const state=renderTrend(el,spec,current,a,va,minute);
   el.querySelectorAll(".cv-key small").forEach((node,i)=>{node.textContent=t(i?"outsideLabel":"inside");});
   const plot=svg("svg",{class:"cv-lineplot",viewBox:"0 0 394 158",direction:"ltr",role:"img","aria-label":t(spec.label),"font-size":14});
   const grid=svg("g",{stroke:color("grid"),"stroke-width":1});
@@ -122,15 +130,7 @@ function chart(spec,entries,current){
   }
   el.append(plot);return el;
 }
-export function renderApprovedClimate({report,day,i18n,selected,draft}){
-  const root=q("climateV4");if(!root)return;
-  document.querySelectorAll("#climateModule [data-cv-text]").forEach(el=>{el.textContent=t(el.dataset.cvText);});
-  const entries=Array.isArray(day?.entries)?day.entries:[];
-
-  const current=report;
-  const reading=current?.reading||{},physics=current?.physics||{},snapshot=current?.light_snapshot;
-  const chartData=current?.vpd_chart;
-  root.querySelector("[data-cv-text=map]").textContent=t(chartData?.metric==="air_vpd_kpa"?"airMap":"map");
+function renderMetrics(root,current,reading,physics,snapshot,chartData,day,i18n,selected,draft){
   for(const key of ["air_vpd_kpa","leaf_vpd_kpa","dewpoint_c"])display(key,physics[key]);
   for(const key of ["leaf_temp_c","rootzone_temp_c","rootzone_vwc_percent","outside_radiation_w_m2","wind_m_s"])display(key,reading[key]);
   for(const key of ["leaf_vpd_kpa","air_vpd_kpa","dewpoint_c","leaf_temp_c","rootzone_temp_c","rootzone_vwc_percent","outside_radiation_w_m2","wind_m_s"]){const node=root.querySelector(`[data-cl-value="${key}"]`)?.closest(".cv-reading,.cv-metric");if(node)assessment(node,current?.dashboard_status?.[key],physics[key]??reading[key]);}
@@ -142,6 +142,17 @@ export function renderApprovedClimate({report,day,i18n,selected,draft}){
   display("period",q("climateExpertPeriod")?.selectedOptions[0]?.textContent);
   const target=chartData?.target_kpa,range=selected?.profile?.[selected.period+"_air_temp_c"];
   display("target",Array.isArray(target)?target.map(n).join("–")+" kPa":range?n(range.min)+"–"+n(range.max)+" °C":null);
+}
+export function renderApprovedClimate({report,day,i18n,selected,draft}){
+  const root=q("climateV4");if(!root)return;
+  document.querySelectorAll("#climateModule [data-cv-text]").forEach(el=>{el.textContent=t(el.dataset.cvText);});
+  const entries=Array.isArray(day?.entries)?day.entries:[];
+
+  const current=report;
+  const reading=current?.reading||{},physics=current?.physics||{},snapshot=current?.light_snapshot;
+  const chartData=current?.vpd_chart;
+  root.querySelector("[data-cv-text=map]").textContent=t(chartData?.metric==="air_vpd_kpa"?"airMap":"map");
+  renderMetrics(root,current,reading,physics,snapshot,chartData,day,i18n,selected,draft);
   const status=q("clSource"),value=physics[chartData?.metric];
   let state=physics.leaf_condensation_possible?"condensation":Array.isArray(target)&&Number.isFinite(value)?value<target[0]?"below_target":value>target[1]?"above_target":"within_target":"noTarget";
   if(!chartData)state="pending";
