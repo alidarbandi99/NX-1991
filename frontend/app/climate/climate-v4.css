@@ -1,4 +1,5 @@
 /* Climate workspace: layout, controls, reports and screen skin. Colour authority: agrinest-palette.css. */
+
 /* Module-specific layout formerly dispersed in dashboard styles. */
 #climateV4,
 #climateDetailPanel { --ag-module-accent: var(--ag-climate); }
