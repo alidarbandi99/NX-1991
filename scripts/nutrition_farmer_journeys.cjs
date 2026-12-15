@@ -6,9 +6,7 @@ const { chromium } = require("playwright");
 // All interactions use actual rendered controls and the real HTTP engine.
 // Only case data and independent arithmetic live here.
 const materials = ["KNO₃","KH₂PO₄","MgSO₄·7H₂O","K₂SO₄","Yara Tera CALCINIT","NH₄NO₃","H₃BO₃","MnSO₄·H₂O","ZnSO₄·7H₂O","CuSO₄·5H₂O"];
-const number = new Intl.NumberFormat("en-US",{maximumFractionDigits:2,useGrouping:false});
-const show = value => Number.isFinite(value)?number.format(value):"—";
-const lower = (verified,known) => Number.isFinite(verified)?show(verified):Number.isFinite(known)?"≥"+show(known):"—";
+
 const near = (a,b,label) => {
   assert.ok(Number.isFinite(a)&&Number.isFinite(b),label+": nonfinite "+a+" / "+b);
   assert.ok(Math.abs(a-b)<=Math.max(1e-8,Math.abs(b)*1e-7),label+": "+a+" != "+b);
@@ -35,7 +33,8 @@ function verifyPlan(result,payload,scenario) {
   assert.ok(result.fertilizers.length>0,"empty fertilizer calculation");
   for(const item of result.fertilizers) {
     assert.ok(Number.isFinite(item.grams)&&item.grams>0,item.name);
-    assert.ok(payload.fertilizers_allowed.includes(item.name),item.name);
+    assert.ok(payload.fertilizers_allowed.includes(item.name)||Object.hasOwn(result.stock_acid_fixed_doses||{},item.name),item.name);
+    if(Object.hasOwn(result.stock_acid_fixed_doses||{},item.name))near(item.grams,result.stock_acid_fixed_doses[item.name],"fixed acid "+item.name);
   }
   if(!plan) {
     assert.equal(checks.can_apply,false);
@@ -154,41 +153,41 @@ function verifyRequest(payload,result,scenario,reference) {
       near(payload.fertilizer_prices_per_kg["KNO₃"],3.5,"price");
       near(payload.fertilizer_stock_kg["KNO₃"],scenario.variant===7?2:500,"inventory");
     }
-    if(scenario.irrigation_acid) {
-      assert.equal(payload.stock_settings.irrigation_acid.chemical,"HNO3");
-      near(payload.stock_settings.irrigation_acid.target_ph,5.8,"acid target");
-      near(payload.stock_settings.carrier_temperature.chemistry_evidence.measured_ph,scenario.ph,"measured pH");
-    }
-    if(scenario.preparation_acid) {
+    assert.equal(payload.stock_settings.irrigation_acid??null,null);
+    assert.equal(payload.auto_stock_acid,true);
+    if(scenario.preparation_acid||scenario.irrigation_acid) {
       const acid=payload.stock_settings.water_acid_advice[scenario.count?"A":"direct"];
-      assert.deepEqual(acid,{chemical:"H3PO4",water_liters:Math.min(scenario.volume/2,100),alkalinity_meq_l:2.4,residual_meq_l:0.5,concentration_wt_percent:85,density_g_ml:1.68});
+      assert.deepEqual(acid,{chemical:scenario.irrigation_acid?"HNO3":"H3PO4",water_liters:Math.min(scenario.volume/2,100),alkalinity_meq_l:2.4,residual_meq_l:0.5,concentration_wt_percent:scenario.irrigation_acid?38:85,density_g_ml:scenario.irrigation_acid?1.2335:1.68});
     }
     if(scenario.economics) {
-      const expectedCost=result.fertilizers.reduce((sum,item)=>sum+item.grams/1000*payload.fertilizer_prices_per_kg[item.name],0);
-      near(result.nutrient_diagnostics.economics.total_cost,expectedCost,"independent price reconstruction");
+      const economics=result.nutrient_diagnostics.economics;
+      const missing=result.fertilizers.filter(item=>!Object.hasOwn(payload.fertilizer_prices_per_kg,item.name));
+      if(missing.length){
+        assert.equal(economics.status,"acid_price_missing");
+        assert.equal(economics.total_cost,null);
+        for(const item of missing)assert.ok(economics.missing_price_names.includes(item.name));
+      }else{
+        const expectedCost=result.fertilizers.reduce((sum,item)=>sum+item.grams/1000*payload.fertilizer_prices_per_kg[item.name],0);
+        near(economics.total_cost,expectedCost,"independent price reconstruction");
+      }
     }
 }
 function verifyCalculation(payload,result,scenario) {
     verifyPlan(result,payload,scenario);
     const plan=result.delivery_plan;
-    if(scenario.preparation_acid&&plan) {
+    if((scenario.preparation_acid||scenario.irrigation_acid)&&plan) {
       const scope=scenario.count?"A":"direct";
       const treatment=plan.delivery.manual_ph?.[scope]?.water_treatment;
       if(scope==="direct"||plan.tanks.some(tank=>tank.id===scope)) {
         assert.ok(treatment,"preparation acid estimate missing");
         if(treatment.status==="estimated") {
           const declared=payload.stock_settings.water_acid_advice[scope];
-          const expected=(declared.alkalinity_meq_l-declared.residual_meq_l)*declared.water_liters/1000*97.994/.85/1.68;
+          const expected=(declared.alkalinity_meq_l-declared.residual_meq_l)*declared.water_liters/1000*(declared.chemical==="HNO3"?63.012:97.994)/(declared.concentration_wt_percent/100)/declared.density_g_ml;
           near(treatment.estimated_product_ml,expected,"independent preparation acid estimate");
         } else assert.ok(treatment.reason,"unavailable acid reason");
       }
     }
-    if(scenario.irrigation_acid&&plan?.complete) {
-      const advice=plan.delivery.irrigation_acid;
-      assert.ok(advice,"irrigation acid review missing");
-      if(advice.status!=="estimated")assert.ok(advice.reason||advice.status,"acid status");
-      assert.notEqual(advice.hardware_command,true);
-    }
+    if(plan?.complete)assert.equal(plan.delivery.irrigation_acid??null,null,"manual report must not include irrigation acid");
 }
 async function verifyFarmerReport({panel,page,scenario,folder,result,stages}) {
     await panel.locator('[data-nutrition-report="pdf"]').waitFor();
@@ -220,10 +219,10 @@ async function verifyFarmerReport({panel,page,scenario,folder,result,stages}) {
     const ready=result.nutrient_diagnostics.feasibility.application_status==="verified_targets"&&result.delivery_checks.can_apply===true&&Boolean(result.delivery_plan?.complete&&result.delivery_plan.exportable);
     if(!ready)assert.ok(await reportRoot.locator(".nutrition-report-notice").count(),"blocked recipe notice missing");
     await page.context().grantPermissions(["clipboard-read","clipboard-write"]);
-    await page.evaluate(()=>navigator.clipboard.writeText(""));
+    await page.evaluate(()=>globalThis.navigator.clipboard.writeText(""));
     await panel.locator('[data-nutrition-report="copy"]').click();
-    await page.waitForFunction(async()=> (await navigator.clipboard.readText()).length>100);
-    const text=await page.evaluate(()=>navigator.clipboard.readText());
+    await page.waitForFunction(async()=> (await globalThis.navigator.clipboard.readText()).length>100);
+    const text=await page.evaluate(()=>globalThis.navigator.clipboard.readText());
     for(const row of [...rows,...compact,...doseRows])assert.ok(text.includes(row.join(" | ")),"export differs from rendered row "+row[0]);
     if(folder)fs.writeFileSync(path.join(folder,scenario.id+".txt"),text);
     if(scenario.variant===7) {
@@ -379,25 +378,16 @@ async function journey(browser,scenario,folder) {
       await panel.locator('[data-fixed-for="KNO₃"]').fill("20");
     }
     await close();
-    await open("acid");
-    if(scenario.irrigation_acid) {
-      await panel.locator('[data-acid-chemical="irrigation"]').selectOption("HNO3");
-      await panel.locator("[data-acid-alkalinity-basis]").selectOption("auto");
-      await panel.locator('[data-acid-water-field="measured_ph"]').fill(String(scenario.ph));
-      await panel.locator('[data-acid-field="target_ph"]').fill("5.8");
-      await panel.locator('[data-acid-field="concentration_wt_percent"]').fill("38");
-      await panel.locator('[data-acid-field="density_g_ml"]').fill("1.2335");
-    }
-    await close();
+    assert.equal(await card("acid").count(),0);
     await open("prepAcid");
-    if(scenario.preparation_acid) {
+    if(scenario.preparation_acid||scenario.irrigation_acid) {
       const scope=panel.locator('[data-preparation-acid-scope="'+(scenario.count?"A":"direct")+'"]');
-      await prepEdit(scope,"chemical","H3PO4",true);
+      await prepEdit(scope,"chemical",scenario.irrigation_acid?"HNO3":"H3PO4",true);
       await prepEdit(scope,"water_liters",Math.min(scenario.volume/2,100));
       await prepEdit(scope,"alkalinity_meq_l",2.4);
       await prepEdit(scope,"residual_meq_l",0.5);
-      await prepEdit(scope,"concentration_wt_percent","85",true);
-      await prepEdit(scope,"density_g_ml",1.68);
+      await prepEdit(scope,"concentration_wt_percent",scenario.irrigation_acid?"38":"85",true);
+      await prepEdit(scope,"density_g_ml",scenario.irrigation_acid?1.2335:1.68);
     }
     await close();
     await open("output");

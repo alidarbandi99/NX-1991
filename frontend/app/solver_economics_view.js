@@ -108,6 +108,10 @@ export function createSolverEconomicsView({ t, getLocale, onChange, format }) {
       result.textContent = "";
       return;
     }
+    if(report.status==="acid_price_missing"){
+      result.textContent=t("solver.farmer.acidPriceMissing",{names:report.missing_price_names.join(", ")});
+      return;
+    }
     const estimate = t("solver.costValues", { total: format(report.total_cost), perM3: format(report.cost_per_m3) });
     result.textContent = report.status === "not_optimized_in_this_mode"
       ? `${estimate} ${t("solver.costReportOnly")}` : estimate;

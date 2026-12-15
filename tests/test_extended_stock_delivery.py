@@ -1875,6 +1875,7 @@ def test_farmer_calculate_rebalances_selected_tank_acid_once(api_client, chemica
             "water_profile": {"mg_per_l": {"K": 0, "NO3": 0, "NH4": 0, "P": 0, "SO4": 0}},
             "solver_config": {"s_objective_enabled": True},
             "fertilizers_allowed": ["KNO₃"],
+            "fertilizer_prices_per_kg": {"KNO₃": 3.5},
             "stock_settings": {
                 "mode": "ab",
                 "tanks": {"A": {"liters": 100, "factor": 100}, "B": {"liters": 100, "factor": 100}},
@@ -1893,6 +1894,10 @@ def test_farmer_calculate_rebalances_selected_tank_acid_once(api_client, chemica
     assert row["accounted_in_stock"]
     assert not plan["delivery"]["acid_accounting"]["requires_review"]
     assert result["stock_acid_fixed_doses"][name] == pytest.approx(row["delivered_product_ml"])
+    economics = result["nutrient_diagnostics"]["economics"]
+    assert economics["status"] == "acid_price_missing"
+    assert economics["total_cost"] is None
+    assert name in economics["missing_price_names"]
     assert plan["delivery"]["direct_liquid_liters"] == 0
     assert plan["final_solution"]["contribution_balance"]["elements"][element][
         "ph_adjuster_contribution_mg_per_l"

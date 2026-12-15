@@ -785,7 +785,7 @@ async function exerciseRecipe(page){
   await capture(page,"fa-recipe-report");
   await panel.locator('[data-report-detail="prepPlan"]').click();
   await assertDirectPage(page,"prepPlan");
-  await panel.locator(".nutrition-report-section").waitFor();
+  await panel.locator('[data-report-section="preparation"]').waitFor();
   await panel.locator("#nutritionDetailBody > button").click();
   await panel.locator('[data-report-detail="comparison"]').waitFor();
   await panel.locator(".nutrition-report-actions").getByRole("button", {name:"مقایسه عناصر",exact:true}).click();

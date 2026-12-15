@@ -1760,6 +1760,10 @@ def _farmer_stock_only(recipe, settings):
         "fixed_grams": {name: dose for name, dose in (recipe.get("fixed_grams") or {}).items() if name not in roles},
         "ph_adjuster_names": [],
     }
+    if recipe.get("fertilizer_prices_per_kg") is not None:
+        recipe["fertilizer_prices_per_kg"] = {
+            name: price for name, price in recipe["fertilizer_prices_per_kg"].items() if name not in roles
+        }
     settings = settings.model_copy(
         update={
             "irrigation_acid": None,
@@ -1839,13 +1843,24 @@ def _reconcile_farmer_stock_acid(recipe, settings, result_data, water_profile_da
                 }
             }
         )
+        declared_prices = recipe.get("fertilizer_prices_per_kg")
+        missing_prices = sorted(set(recipe["fertilizers_allowed"]) - set(declared_prices or {}))
+        incomplete_prices = declared_prices is not None and bool(missing_prices)
+        calculation_recipe = {**recipe, "fertilizer_prices_per_kg": None} if incomplete_prices else recipe
         result_data = solve_recipe_data(
-            recipe,
+            calculation_recipe,
             ferts=FERTILIZERS,
             mm=MOLAR_MASSES,
             water_profile_data=water_profile_data,
             balance_farmer_draft=True,
         ).to_dict()
+        if incomplete_prices:
+            result_data["nutrient_diagnostics"]["economics"] = {
+                "status": "acid_price_missing",
+                "total_cost": None,
+                "cost_per_m3": None,
+                "missing_price_names": missing_prices,
+            }
     # Unknown, incompatible, conflicting or non-converged demand is never an approved recipe.
     checks = result_data["delivery_checks"]
     checks["blocking_reasons"] = sorted(set(checks["blocking_reasons"]) | {"manual_acid_reconciliation"})

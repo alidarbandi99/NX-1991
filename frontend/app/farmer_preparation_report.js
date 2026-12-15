@@ -17,6 +17,31 @@ function acidLines(advice,t,locale) {
 function finalVolume(m3,locale) {
   return reportQuantity(m3,"m³",locale)+" ("+reportQuantity(m3*1000,"L",locale)+")";
 }
+function scopeAcidDetails(reading,declared,t,locale) {
+  const advice=reading.water_treatment;
+  const phLines=[];
+  if(Number.isFinite(reading.measured_ph))phLines.push(t(key("prepMeasuredPh"))+": "+reportNumber(reading.measured_ph,locale));
+  phLines.push(t(key(Number.isFinite(reading.measured_ph)?"prepPhNotApproval":"prepPhMissing")));
+  const acidStatus=advice?.status==="estimated"&&Number.isFinite(advice.estimated_product_ml)
+    ? (advice.estimated_product_ml===0?"prepAcidZero":"prepAcidPlanned")
+    : declared||advice?"prepAcidUnavailable":"prepAcidNotSelected";
+  const acidDetails=[t(key(acidStatus)),...acidLines(advice,t,locale),...phLines];
+  return {acidStatus,acidDetails};
+}
+function scopeDeliveryLines(tank,declared,plan,t,locale,verified) {
+  const lines=[];
+  if(Number.isFinite(declared?.residual_meq_l))lines.push(t(key("prepResidual"))+": "+reportNumber(declared.residual_meq_l,locale));
+  if(tank&&Number.isFinite(tank.factor))lines.push(t(key("prepFactor"))+": "+reportNumber(tank.factor,locale)+"×");
+  if(verified&&tank&&Number.isFinite(tank.dose_l_per_final_m3)&&tank.dose_l_per_final_m3>0&&plan.complete) {
+    if(Number.isFinite(tank.capacity_final_m3))lines.push(t(key("prepTankYield"),{volume:finalVolume(tank.capacity_final_m3,locale)}));
+    const limiting=plan.delivery?.preparation?.limiting_stock_final_m3;
+    if(Number.isFinite(limiting)&&limiting>0) {
+      const dose=Math.min(100,limiting*tank.dose_l_per_final_m3);
+      if(dose>0)lines.push(t(key("prepTankWithdrawal"),{dose:reportQuantity(dose,"L",locale),volume:finalVolume(dose/tank.dose_l_per_final_m3,locale)}));
+    }
+  }
+  return lines;
+}
 function scopeSection({id,title,items,plan,t,locale,catalogue,tank,verified}) {
   const reading=plan.delivery?.manual_ph?.[id]||{};
   const advice=reading.water_treatment;
@@ -29,23 +54,8 @@ function scopeSection({id,title,items,plan,t,locale,catalogue,tank,verified}) {
   if(tank&&Number.isFinite(tank.liters))leadLines.push(t(key("prepFinishedVolume"),{volume:reportQuantity(tank.liters,"L",locale)}));
   const lines=[];
   if(doses.some(row=>row.meta.unit==="g"&&row.meta.amount<.001))lines.push(t(key("traceDoseNote")));
-  const phLines=[];
-  if(Number.isFinite(reading.measured_ph))phLines.push(t(key("prepMeasuredPh"))+": "+reportNumber(reading.measured_ph,locale));
-  phLines.push(t(key(Number.isFinite(reading.measured_ph)?"prepPhNotApproval":"prepPhMissing")));
-  const acidStatus=advice?.status==="estimated"&&Number.isFinite(advice.estimated_product_ml)
-    ? (advice.estimated_product_ml===0?"prepAcidZero":"prepAcidPlanned")
-    : declared||advice?"prepAcidUnavailable":"prepAcidNotSelected";
-  const acidDetails=[t(key(acidStatus)),...acidLines(advice,t,locale),...phLines];
-  if(Number.isFinite(declared?.residual_meq_l))lines.push(t(key("prepResidual"))+": "+reportNumber(declared.residual_meq_l,locale));
-  if(tank&&Number.isFinite(tank.factor))lines.push(t(key("prepFactor"))+": "+reportNumber(tank.factor,locale)+"×");
-  if(verified&&tank&&Number.isFinite(tank.dose_l_per_final_m3)&&tank.dose_l_per_final_m3>0&&plan.complete) {
-    if(Number.isFinite(tank.capacity_final_m3))lines.push(t(key("prepTankYield"),{volume:finalVolume(tank.capacity_final_m3,locale)}));
-    const limiting=plan.delivery?.preparation?.limiting_stock_final_m3;
-    if(Number.isFinite(limiting)&&limiting>0) {
-      const dose=Math.min(100,limiting*tank.dose_l_per_final_m3);
-      if(dose>0)lines.push(t(key("prepTankWithdrawal"),{dose:reportQuantity(dose,"L",locale),volume:finalVolume(dose/tank.dose_l_per_final_m3,locale)}));
-    }
-  }
+  const {acidStatus,acidDetails}=scopeAcidDetails(reading,declared,t,locale);
+  lines.push(...scopeDeliveryLines(tank,declared,plan,t,locale,verified));
   const children=[{key:"tankAcid",title:t(key("prepTankAcidTitle")),lines:acidDetails}];
   if(verified&&!tank?.prepared)children.push({key:"tankSteps",title:t(key("prepTankStepsTitle")),lines:[
     t(key("prepStepWater")),
@@ -56,10 +66,7 @@ function scopeSection({id,title,items,plan,t,locale,catalogue,tank,verified}) {
   return {key:tank?"tank":"directDose",scope:id,title,leadLines,headers:[t("common.fertilizer"),t("common.amount")],
     rows:doses.map(row=>row.values),rowMeta:doses.map(row=>row.meta),lines,children};
 }
-export function farmerPreparationSection(plan,t,verified,{locale="en",fertilizerCatalogue=[]}={}) {
-  const section={key:"preparation",title:t(key("prepTitle")),leadLines:[],lines:[],children:[]};
-  if(!plan){section.lines.push(t(key("prepDraft")),t(key("prepMissing")));return section;}
-  if(!verified)section.leadLines.push(t(key("prepDraft")));
+function appendStockScopes(section,plan,t,verified,locale,fertilizerCatalogue) {
   if(plan.mode!=="direct") {
     const capacity=plan.delivery?.preparation?.limiting_stock_final_m3;
     if(verified&&plan.complete&&Number.isFinite(capacity)&&capacity>=0)section.leadLines.push(t(key("prepSetYield"),{volume:finalVolume(capacity,locale)}));
@@ -68,6 +75,23 @@ export function farmerPreparationSection(plan,t,verified,{locale="en",fertilizer
     const unused=Object.keys(plan.settings?.tanks||{}).sort().filter(id=>!used.has(id));
     if(unused.length)section.children.push({key:"unusedTanks",title:t(key("unusedTankList"),{tanks:unused.join(locale==="fa"?"، ":", ")}),lines:[]});
   }
+}
+function appendPreparationChecks(section,plan,separate,t,verified) {
+  const scopes=plan.mode==="direct"?["direct"]:(plan.tanks||[]).map(tank=>tank.id);
+  if(plan.mode!=="direct"&&separate.length)scopes.push("final");
+  const measured=scopes.length>0&&scopes.every(id=>Number.isFinite(plan.delivery?.manual_ph?.[id]?.measured_ph));
+  const phCheck=t(key(measured?"prepRecheckPh":"prepUnknownPh"));
+  section.children.push({key:"sequence",title:t(key("prepSequenceTitle")),lines:[phCheck,
+    ...(verified?[t(key("prepSequence")),t(key("prepCheckBeforeUse")),...(plan.mode!=="direct"?[t(key("prepSeparate"))]:[])]:[])]});
+  if(plan.mode!=="direct")section.children.push({key:"storage",title:t(key("prepStorageTitle")),lines:[
+    t(key("prepStoragePlace")),t(key("prepStorageLabel")),t(key("prepStorageInspect")),t(key("prepStorageDuration")),t(key("prepSeparate")),
+  ]});
+}
+export function farmerPreparationSection(plan,t,verified,{locale="en",fertilizerCatalogue=[]}={}) {
+  const section={key:"preparation",title:t(key("prepTitle")),leadLines:[],lines:[],children:[]};
+  if(!plan){section.lines.push(t(key("prepDraft")),t(key("prepMissing")));return section;}
+  if(!verified)section.leadLines.push(t(key("prepDraft")));
+  appendStockScopes(section,plan,t,verified,locale,fertilizerCatalogue);
   const scope=plan.mode==="direct"?"direct":"final";
   const separate=(plan.ingredients||[]).filter(item=>item.assignment==="separate"&&(item.separate_delivery_ml??item.recipe_amount)!==0);
   if(separate.length||plan.delivery?.manual_ph?.[scope]?.water_treatment||plan.mode==="direct")
@@ -80,15 +104,7 @@ export function farmerPreparationSection(plan,t,verified,{locale="en",fertilizer
     if(Number.isFinite(acid.target_ph))lines.unshift(t(key("prepTargetPh"))+": "+reportNumber(acid.target_ph,locale));
     section.children.push({key:"irrigationAcid",title:t(key("irrigationAcidLegacy")),lines});
   }
-  const scopes=plan.mode==="direct"?["direct"]:(plan.tanks||[]).map(tank=>tank.id);
-  if(plan.mode!=="direct"&&separate.length)scopes.push("final");
-  const measured=scopes.length>0&&scopes.every(id=>Number.isFinite(plan.delivery?.manual_ph?.[id]?.measured_ph));
-  const phCheck=t(key(measured?"prepRecheckPh":"prepUnknownPh"));
-  section.children.push({key:"sequence",title:t(key("prepSequenceTitle")),lines:[phCheck,
-    ...(verified?[t(key("prepSequence")),t(key("prepCheckBeforeUse")),...(plan.mode!=="direct"?[t(key("prepSeparate"))]:[])]:[])]});
-  if(plan.mode!=="direct")section.children.push({key:"storage",title:t(key("prepStorageTitle")),lines:[
-    t(key("prepStoragePlace")),t(key("prepStorageLabel")),t(key("prepStorageInspect")),t(key("prepStorageDuration")),t(key("prepSeparate")),
-  ]});
+  appendPreparationChecks(section,plan,separate,t,verified);
   return section;
 }
 export function farmerPreparationLines(plan,t,verified,options) {

@@ -283,18 +283,19 @@ function buildSolvePayload(recommending = false, stockSettings = null, farmer = 
   const scaledFixed = liters === units.liters ? solverFixedGrams : scaleAmountsByVolume(solverFixedGrams, units.liters, liters);
   const fixedGrams = farmer ? Object.fromEntries(Object.entries(scaledFixed).filter(([name])=>!solverAdjusters.has(name))) : scaledFixed;
   const draft = tissueContextView.wueDraft();
+  const allowed=farmer?solverAllowedFertilizers.filter(name=>!solverAdjusters.has(name)):solverAllowedFertilizers;
   return { ...createSolvePayload({
     nutrientLimits: buildNutrientLimits(),
     inventoryOptions: inventory.options(liters),
     solutionChemistry: chemistry.options(),
-    fertilizerPrices: economics.prices(recommending ? null : solverAllowedFertilizers),
+    fertilizerPrices: economics.prices(recommending ? null : allowed),
     fertilizerStock: economics.stock(),
     liters,
     targetValues: draft?.targets ?? solverTargetValues,
     waterMgPerL: water.buildWaterPayload(),
     roMgPerL: water.buildRoPayload?.(),
     osmosisPercent: water.requireOsmosisPercent(),
-    allowedFertilizers: farmer ? solverAllowedFertilizers.filter(name=>!solverAdjusters.has(name)) : solverAllowedFertilizers,
+    allowedFertilizers: allowed,
     fixedGrams,
     phAdjusterNames: farmer ? [] : [...solverAdjusters],
     ureaAsNh4: solverUreaToggle.checked,
@@ -545,6 +546,15 @@ async function solveRecipe(stockSettings = null, balanceFarmerDraft = false) {
   return { data, payload: { ...actual, ...(stockSettings ? { stock_settings: data.delivery_plan?.settings || stockSettings } : {}) } };
 }
 
+async function refreshAutoAcidCatalogue(data,version) {
+  if (Object.keys(data.stock_acid_fixed_doses || {}).some(name=>!fertilizerOptions.some(item=>item.name===name))) {
+    const catalogue = await api.fetchFertilizers(t("errors.loadFertilizers"));
+    if (!solveRequests.isCurrent(version)) return false;
+    setFertilizers(catalogue, {persist:false});
+    onAcidCatalogueChange(catalogue);
+  }
+  return solveRequests.isCurrent(version);
+}
 async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery = false, balanceFarmerDraft = false, ensureAutomaticSelection = false } = {}) {
   if (recommendationTimer) window.clearTimeout(recommendationTimer);
   if (ensureAutomaticSelection && autoRecommendInput?.checked) {
@@ -571,14 +581,7 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
   try {
     const { data, payload } = await solveRecipe(deliverySettings, balanceFarmerDraft);
     if (!solveRequests.isCurrent(version)) return;
-    if (Object.keys(data.stock_acid_fixed_doses || {}).some(name=>!fertilizerOptions.some(item=>item.name===name))) {
-      const catalogue = await api.fetchFertilizers(t("errors.loadFertilizers"));
-      if (!solveRequests.isCurrent(version)) return;
-      // Registration is an explicit part of Calculate. Refresh the shared catalogue
-      // before rendering units and saving the actual result; no second UI state.
-      setFertilizers(catalogue, { persist: false });
-      onAcidCatalogueChange(catalogue);
-    }
+    if (!await refreshAutoAcidCatalogue(data,version)) return;
     lastSolveRequest = payload;
     renderSolverResults(data);
     onSolved(data);

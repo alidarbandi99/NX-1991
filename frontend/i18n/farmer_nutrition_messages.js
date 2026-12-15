@@ -1,5 +1,6 @@
 export default {
   "en": {
+    "solver.farmer.acidPriceMissing": "Total cost is unknown until a price is entered for the automatically registered acid: {names}.",
     "solver.farmer.ion.N": "Total nitrogen",
     "solver.farmer.ion.N_NO3": "Nitrate nitrogen",
     "solver.farmer.ion.N_NH4": "Ammonium nitrogen",
@@ -102,6 +103,7 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Acid dose unavailable: check inputs."
   },
   "fa": {
+    "solver.farmer.acidPriceMissing": "تا ثبت قیمت اسید افزوده‌شده، هزینه کل نامعلوم است: {names}.",
     "solver.farmer.ion.N": "نیتروژن کل",
     "solver.farmer.ion.N_NO3": "نیتروژن نیتراتی",
     "solver.farmer.ion.N_NH4": "نیتروژن آمونیومی",
@@ -204,6 +206,7 @@ export default {
     "solver.farmer.prepAcidUnavailable": "دوز اسید موجود نیست؛ اطلاعات ورودی را بررسی کنید."
   },
   "de": {
+    "solver.farmer.acidPriceMissing": "Gesamtkosten erst nach Preisangabe der registrierten Säure bekannt: {names}.",
     "solver.farmer.ion.N": "Gesamtstickstoff",
     "solver.farmer.ion.N_NO3": "Nitratstickstoff",
     "solver.farmer.ion.N_NH4": "Ammoniumstickstoff",
@@ -306,6 +309,7 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Säuredosis nicht verfügbar; Eingaben prüfen."
   },
   "es": {
+    "solver.farmer.acidPriceMissing": "Costo total desconocido hasta introducir el precio del ácido registrado: {names}.",
     "solver.farmer.ion.N": "Nitrógeno total",
     "solver.farmer.ion.N_NO3": "Nitrógeno nítrico",
     "solver.farmer.ion.N_NH4": "Nitrógeno amoniacal",
@@ -408,6 +412,7 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Dosis ácida no disponible; revisar datos."
   },
   "nl": {
+    "solver.farmer.acidPriceMissing": "Totale kosten onbekend totdat de prijs van het geregistreerde zuur is ingevuld: {names}.",
     "solver.farmer.ion.N": "Totaal stikstof",
     "solver.farmer.ion.N_NO3": "Nitraatstikstof",
     "solver.farmer.ion.N_NH4": "Ammoniumstikstof",
@@ -510,6 +515,7 @@ export default {
     "solver.farmer.prepAcidUnavailable": "Zuurdosis niet beschikbaar; controleer invoer."
   },
   "zh": {
+    "solver.farmer.acidPriceMissing": "自动登记的酸尚未定价，无法确定总成本：{names}。",
     "solver.farmer.ion.N": "总氮",
     "solver.farmer.ion.N_NO3": "硝态氮",
     "solver.farmer.ion.N_NH4": "铵态氮",

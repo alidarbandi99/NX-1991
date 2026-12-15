@@ -63,6 +63,9 @@ function appendDiagnosticDetails(keyCell, diagnostic, labels, formatNutrient, co
     if (row && !row.balanced) line.textContent += ` · ${labels.diagnosticText("solver.contributionMismatch")}`;
     keyCell.appendChild(line);
   }
+  appendMaterialContributions(keyCell,contributions,balance,labels,formatNutrient);
+}
+function appendMaterialContributions(keyCell,contributions,balance,labels,formatNutrient) {
   if (contributions.length && labels.diagnosticText) {
     const group = document.createElement("details");
     const summary = document.createElement("summary");

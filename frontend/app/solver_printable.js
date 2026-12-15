@@ -258,19 +258,22 @@ export function farmerComparisonSections(result,t,locale="en") {
 // Display severity is separate from application authorization. Legacy 0.2%
 // target matching is numerical, not a crop-specific toxicity/safety limit.
 // A twofold excess is a presentation flag only, never a new agronomic bound.
+function largeTargetExcess(result) {
+  const final=result?.delivery_plan?.complete?result.delivery_plan.final_solution:null;
+  const targets=result?.targets_mg_per_l||{};
+  return Object.entries(targets).flatMap(([key,target])=>{
+    const measured=final?.final_elements_verified_mg_per_l?.[key];
+    const value=measured??final?.elements_mg_per_l?.[key];
+    return Number.isFinite(target)&&target>0&&Number.isFinite(value)&&value>=2*target?[{key,value,target,ratio:value/target,lower:!Number.isFinite(measured)}]:[];
+  }).sort((a,b)=>b.ratio-a.ratio);
+}
 export function farmerReportStatus(result,t,locale="en") {
   const checks=result?.delivery_checks||{};
   const blockers=checks.blocking_reasons||[];
   const limits=result?.nutrient_diagnostics?.feasibility?.constraint_checks||{};
   const violations=Object.keys(checks.delivered_bound_violations_mg_per_l||{});
   const declared=violations.filter(key=>limits[key]?.basis==="declared");
-  const final=result?.delivery_plan?.complete?result.delivery_plan.final_solution:null;
-  const targets=result?.targets_mg_per_l||{};
-  const gross=Object.entries(targets).flatMap(([key,target])=>{
-    const measured=final?.final_elements_verified_mg_per_l?.[key];
-    const value=measured??final?.elements_mg_per_l?.[key];
-    return Number.isFinite(target)&&target>0&&Number.isFinite(value)&&value>=2*target?[{key,value,target,ratio:value/target,lower:!Number.isFinite(measured)}]:[];
-  }).sort((a,b)=>b.ratio-a.ratio);
+  const gross=largeTargetExcess(result);
   const hard=blockers.some(reason=>!targetOnly.has(reason));
   const verified=farmerReportVerified(result);
   const state=hard||declared.length||gross.length?"blocked":verified?"ok":"review";
@@ -316,7 +319,7 @@ function preparationControl(result,t) {
   return {key:"control",title:t(farmerKey+"controlTitle"),lines,expandable:true};
 }
 
-export function buildPracticalFarmerDocument({result,t,units,fertilizerCatalogue=[],fertilizerKinds={},locale="en",liters}) {
+export function buildPracticalFarmerDocument({result,t,fertilizerCatalogue=[],fertilizerKinds={},locale="en",liters}) {
   const status=farmerReportStatus(result,t,locale);
   const [summary,details]=farmerComparisonSections(result,t,locale);
   const volume=reportQuantity(liters,"L",locale);
