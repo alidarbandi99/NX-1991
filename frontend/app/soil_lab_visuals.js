@@ -29,14 +29,14 @@ function triangle(rows, texture, format, t, fa) {
   const graph = svg("svg", { viewBox: "0 0 240 190", role: "img", "aria-label": t("soilTriangle") }, card);
   bindScientificViewport(graph, "0 0 240 190");
   const corners = [[20, 162], [220, 162], [120, 12]];
-  svg("polygon", { points: corners.map(pair => pair.join(",")).join(" "), fill: "#f4e3ba", stroke: "#77542b", "stroke-width": 2 }, graph);
+  svg("polygon", { points: corners.map(pair => pair.join(",")).join(" "), fill: "color-mix(in srgb, var(--ag-amber) 12%, var(--ag-surface))", stroke: "var(--ag-amber)", "stroke-width": 2 }, graph);
   function point(a, b, c) { return [a * 20 + b * 220 + c * 120, a * 162 + b * 162 + c * 12]; }
   for (const f of [0.2, 0.4, 0.6, 0.8]) {
     const pairs = [[point(f, 1-f, 0), point(f, 0, 1-f)], [point(1-f, f, 0), point(0, f, 1-f)], [point(1-f, 0, f), point(0, 1-f, f)]];
-    for (const [start, end] of pairs) svg("line", { x1: start[0], y1: start[1], x2: end[0], y2: end[1], stroke: "#af9469", "stroke-width": 0.8 }, graph);
+    for (const [start, end] of pairs) svg("line", { x1: start[0], y1: start[1], x2: end[0], y2: end[1], stroke: "var(--ag-border)", "stroke-width": 0.8 }, graph);
   }
   const position = point(...values.map(v => v / sum));
-  svg("circle", { cx: position[0], cy: position[1], r: 5, fill: "#185b32", stroke: "white", "stroke-width": 2 }, graph);
+  svg("circle", { cx: position[0], cy: position[1], r: 5, fill: "var(--ag-green)", stroke: "white", "stroke-width": 2 }, graph);
   for (const [i, key] of ["sand", "silt", "clay"].entries()) {
     const row = rows.find(item => item.key === key);
     const caption = svg("text", { x: corners[i][0], y: i === 2 ? 10 : 179, "text-anchor": "middle", "font-size": 10, fill: "currentColor" }, graph);
@@ -90,11 +90,11 @@ function depthDiagram(physical, t, format) {
   const graph = svg("svg", { viewBox: "0 0 220 165", role: "img", "aria-label": t("soilDepthProfile") }, card);
   bindScientificViewport(graph, "0 0 220 165");
   const y = cm => 12 + 125 * cm / end;
-  svg("rect", { x: 52, y: 12, width: 120, height: 125, fill: "#f0e2c8", stroke: "#89663e" }, graph);
-  if (depth) svg("rect", { x: 52, y: y(depth[0]), width: 120, height: y(depth[1]) - y(depth[0]), fill: "#b98c58", stroke: "#89663e" }, graph);
+  svg("rect", { x: 52, y: 12, width: 120, height: 125, fill: "color-mix(in srgb, var(--ag-amber) 8%, var(--ag-surface))", stroke: "var(--ag-amber)" }, graph);
+  if (depth) svg("rect", { x: 52, y: y(depth[0]), width: 120, height: y(depth[1]) - y(depth[0]), fill: "color-mix(in srgb, var(--ag-amber) 35%, var(--ag-surface))", stroke: "var(--ag-amber)" }, graph);
   if (Number.isFinite(rootDepth)) {
-    svg("line", { x1: 110, y1: 12, x2: 110, y2: y(rootDepth), stroke: "#245e35", "stroke-width": 4 }, graph);
-    svg("circle", { cx: 110, cy: y(rootDepth), r: 4, fill: "#245e35" }, graph);
+    svg("line", { x1: 110, y1: 12, x2: 110, y2: y(rootDepth), stroke: "var(--ag-green)", "stroke-width": 4 }, graph);
+    svg("circle", { cx: 110, cy: y(rootDepth), r: 4, fill: "var(--ag-green)" }, graph);
   }
   for (const cm of [...new Set([0, ...(depth || []), ...(Number.isFinite(rootDepth) ? [rootDepth] : [])])]) {
     const tick = svg("text", { x: 48, y: y(cm) + 4, "text-anchor": "end", "font-size": 10, fill: "currentColor" }, graph);

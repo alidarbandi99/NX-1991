@@ -11,14 +11,14 @@
     min-width:0;
     padding:0 8px 8px;
     box-sizing:border-box;
-    background:var(--shell-surface,#fffefa);
+    background:var(--ag-surface);
   }
 
   html[data-ui-layout="mobile"] #soilTestDialog .sl-mobile {
     display:grid;
     gap:6px;
     min-width:0;
-    color:#213126;
+    color:var(--ag-text);
     font-size:12px;
   }
 
@@ -35,8 +35,8 @@
     align-items:center;
     min-height:44px;
     padding:6px 12px;
-    background:#eaf4e8;
-    color:#236e3d;
+    background:color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+    color:var(--ag-green);
     border-radius:9px;
   }
 
@@ -64,7 +64,7 @@
   }
 
   html[data-ui-layout="mobile"] #soilTestDialog .sl-mobile button:focus-visible {
-    outline:2px solid #218347;
+    outline:2px solid var(--ag-green);
     outline-offset:2px;
   }
 
@@ -85,12 +85,12 @@
     overflow:hidden;
     border-radius:14px;
     min-height:76px;
-    background:linear-gradient(110deg,#fff4de,#f8e6c6);
+    background:linear-gradient(110deg,color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)),color-mix(in srgb, var(--ag-amber) 23%, var(--ag-surface)));
     display:flex;
     align-items:center;
     gap:9px;
     padding:10px;
-    border:1px solid #f2e6d0;
+    border:1px solid var(--ag-border);
   }
 
   .sl-art {
@@ -108,8 +108,8 @@
     height:44px;
     display:grid;
     place-items:center;
-    background:linear-gradient(145deg,#e3aa48,#aa6920);
-    color:white;
+    background:linear-gradient(145deg,color-mix(in srgb, var(--ag-amber) 23%, var(--ag-surface)),var(--ag-background));
+    color:var(--ag-text);
     border-radius:13px;
     flex:none;
   }
@@ -124,29 +124,29 @@
     margin:0;
     line-height:1.1;
     font-weight:760;
-    color:#203127;
+    color:var(--ag-text);
   }
 
   .sl-hero small {
     font-size:11px;
-    color:#665944;
+    color:var(--ag-muted);
   }
 
   .sl-tabs {
     display:grid;
     grid-template-columns:repeat(5,minmax(0,1fr));
     gap:1px;
-    background:#fff;
-    border:1px solid #eeeee5;
+    background:var(--ag-surface);
+    border:1px solid var(--ag-border);
     padding:2px;
     border-radius:28px;
-    box-shadow:0 3px 9px #384f3010;
+    box-shadow:0 3px 9px color-mix(in srgb, var(--ag-background) 30%, transparent);
     direction:ltr;
   }
 
   #soilTestDialog .sl-tabs button {
     background:transparent;
-    color:#213126;
+    color:var(--ag-text);
     min-height:44px;
     padding:2px;
     font-size:clamp(10px,3vw,13px);
@@ -156,8 +156,8 @@
   }
 
   #soilTestDialog .sl-tabs button[aria-current] {
-    background:linear-gradient(115deg,#5aab49,#208441);
-    color:white;
+    background:linear-gradient(115deg,color-mix(in srgb, var(--ag-green) 22%, var(--ag-surface)),var(--ag-background));
+    color:var(--ag-text);
   }
 
   .sl-overview {
@@ -171,7 +171,7 @@
     justify-content:space-between;
     gap:5px;
     font-size:11px;
-    color:#677267;
+    color:var(--ag-muted);
   }
 
   .sl-status>span::before {
@@ -179,14 +179,14 @@
     display:inline-block;
     width:6px;
     height:6px;
-    background:#b28b48;
+    background:var(--ag-amber);
     border-radius:50%;
     margin-inline-end:5px;
   }
 
   #soilTestDialog .sl-status button,#soilTestDialog .sl-head button {
     background:transparent;
-    color:#377a49;
+    color:var(--ag-green);
     font-weight:700;
     min-height:44px;
     padding:3px;
@@ -199,35 +199,35 @@
   }
 
   #soilTestDialog .sl-stat {
-    border:1px solid #e5e5da;
+    border:1px solid var(--ag-border);
     border-radius:14px;
     display:grid;
     place-items:center;
     align-content:center;
     min-height:64px;
     gap:3px;
-    background:linear-gradient(135deg,#fffdf6,#fbf1df);
-    box-shadow:0 2px 4px #3e4e3210;
+    background:linear-gradient(135deg,var(--ag-surface),color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)));
+    box-shadow:0 2px 4px color-mix(in srgb, var(--ag-background) 30%, transparent);
   }
 
   .sl-stat .sl-icon {
-    color:#a77a39;
+    color:var(--ag-amber);
   }
 
   .sl-stat.violet {
-    background:linear-gradient(135deg,#fcfbff,#f0ecfa)!important;
+    background:linear-gradient(135deg,var(--ag-surface),color-mix(in srgb, var(--ag-violet) 13%, var(--ag-surface)))!important;
   }
 
   .sl-stat.violet .sl-icon {
-    color:#8a65b1;
+    color:var(--ag-violet);
   }
 
   .sl-stat.green {
-    background:linear-gradient(135deg,#fcfffa,#eaf5e7)!important;
+    background:linear-gradient(135deg,var(--ag-surface),color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)))!important;
   }
 
   .sl-stat.green .sl-icon {
-    color:#38844d;
+    color:var(--ag-green);
   }
 
   .sl-stat span {
@@ -247,11 +247,11 @@
   }
 
   .sl-card {
-    border:1px solid #e5e5da;
+    border:1px solid var(--ag-border);
     border-radius:14px;
-    background:#fffefb;
+    background:var(--ag-surface);
     padding:8px 9px;
-    box-shadow:0 2px 5px #32452e0a;
+    box-shadow:0 2px 5px color-mix(in srgb, var(--ag-background) 30%, transparent);
     display:grid;
     gap:4px;
     min-width:0;
@@ -309,23 +309,23 @@
   }
 
   .sl-card>small {
-    color:#778178;
+    color:var(--ag-muted);
     font-size:10px;
   }
 
   .sl-pill {
     justify-self:center;
     border-radius:30px;
-    background:#eaf0e7;
-    color:#69776a;
+    background:color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+    color:var(--ag-muted);
     padding:4px 8px;
     font-size:10px;
     font-weight:700;
   }
 
   .sl-sand {
-    background:#f4ead4;
-    color:#8a6734;
+    background:color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
+    color:var(--ag-amber);
   }
 
   .sl-texture {
@@ -383,8 +383,8 @@
     display:grid;
     overflow:hidden;
     border-radius:8px;
-    background:color-mix(in srgb,var(--tone) 10%,white);
-    border:1px solid color-mix(in srgb,var(--tone) 30%,white)!important;
+    background:color-mix(in srgb,var(--tone) 10%,var(--ag-surface));
+    border:1px solid color-mix(in srgb,var(--tone) 30%,var(--ag-surface))!important;
   }
 
   .sl-nutrients b {
@@ -393,7 +393,7 @@
     min-height:23px;
     overflow-wrap:anywhere;
     background:var(--tone);
-    color:white;
+    color:var(--ag-text);
     font-size:13px;
   }
 
@@ -416,15 +416,15 @@
     grid-template-columns:18px 1fr;
     align-items:center;
     gap:4px;
-    border:1px solid #e5e5da!important;
+    border:1px solid var(--ag-border)!important;
     border-radius:13px;
     padding:6px;
-    background:#fffef9;
+    background:var(--ag-surface);
     text-align:start;
   }
 
   .sl-metrics .sl-icon {
-    color:#a27a39;
+    color:var(--ag-amber);
     width:17px;
   }
 
@@ -439,12 +439,12 @@
 
   .sl-metrics small {
     grid-column:1/-1;
-    background:#f2ecdb;
+    background:color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
     border-radius:20px;
     text-align:center;
     padding:3px;
     font-size:10px;
-    color:#82714d;
+    color:var(--ag-amber);
   }
 
   #soilTestDialog .sl-physical {
@@ -452,12 +452,12 @@
     align-items:center;
     gap:9px;
     text-align:start;
-    border:1px solid #e9dfcb;
+    border:1px solid var(--ag-border);
     border-radius:12px;
-    background:#faf1e0;
+    background:color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
     padding:7px 9px;
     min-height:48px;
-    color:#785f3e;
+    color:var(--ag-amber);
   }
 
   .sl-physical>span:nth-child(2) {
@@ -474,7 +474,7 @@
 
   .sl-physical small {
     font-size:10px;
-    color:#82765e;
+    color:var(--ag-muted);
   }
 
   .sl-actions {
@@ -488,18 +488,18 @@
     border-radius:12px;
     font-weight:750!important;
     font-size:11px!important;
-    background:#e2f0f8;
-    color:#28617c!important;
+    background:color-mix(in srgb, var(--ag-blue) 12%, var(--ag-surface));
+    color:var(--ag-blue)!important;
   }
 
   .sl-actions button:first-child {
-    background:linear-gradient(115deg,#61ac4b,#24833d);
-    color:white!important;
+    background:linear-gradient(115deg,color-mix(in srgb, var(--ag-green) 22%, var(--ag-surface)),var(--ag-background));
+    color:var(--ag-text)!important;
   }
 
   .sl-actions button:last-child {
-    background:#eee8fa;
-    color:#76509c!important;
+    background:color-mix(in srgb, var(--ag-violet) 13%, var(--ag-surface));
+    color:var(--ag-violet)!important;
   }
 
 
@@ -518,14 +518,14 @@
     min-height:44px;
     text-align:start;
     padding:8px;
-    border:1px solid #dce3d8;
+    border:1px solid var(--ag-border);
     border-radius:9px;
-    background:#fff;
+    background:var(--ag-surface);
   }
 
   .sl-options button[aria-pressed="true"] {
-    background:#d6edda;
-    color:#218347;
+    background:color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+    color:var(--ag-green);
     font-weight:700;
   }
 
@@ -533,27 +533,27 @@
 
 /* CSP-compatible nutrient colors: no style attributes or weakened security policy. */
 #soilTestDialog .sl-nutrients [data-sl-measure="N_total"] {
-  --tone: #248eab;
+  --tone: var(--ag-cyan);
 }
 
 #soilTestDialog .sl-nutrients [data-sl-measure="P"] {
-  --tone: #619b42;
+  --tone: var(--ag-green);
 }
 
 #soilTestDialog .sl-nutrients [data-sl-measure="K"] {
-  --tone: #cf8e33;
+  --tone: var(--ag-amber);
 }
 
 #soilTestDialog .sl-nutrients [data-sl-measure="Ca"] {
-  --tone: #8b65ac;
+  --tone: var(--ag-violet);
 }
 
 #soilTestDialog .sl-nutrients [data-sl-measure="Mg"] {
-  --tone: #347e96;
+  --tone: var(--ag-cyan);
 }
 
 #soilTestDialog .sl-nutrients [data-sl-measure="S"] {
-  --tone: #b65480;
+  --tone: var(--ag-danger);
 }
 
 html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
@@ -569,7 +569,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
   font-size: .8em;
   unicode-bidi: isolate;
   overflow-wrap: anywhere;
-  color: var(--app-muted,#58655b);
+  color: var(--app-muted,var(--ag-muted));
 }
 
 .sl-measurement-tools {
@@ -589,9 +589,9 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
    gap: 6px;
    padding: 9px 10px;
    margin-block: 6px;
-   border: 1px solid #d8dfd1;
+   border: 1px solid var(--ag-border);
    border-radius: 10px;
-   background: var(--shell-surface,#fffefa);
+   background: var(--ag-surface);
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog > label[data-sl-visible] > span:first-child {
@@ -604,11 +604,11 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
    min-width: 0;
    min-height: 44px;
    box-sizing: border-box;
-   border: 1px solid #bfcbbc;
+   border: 1px solid var(--ag-border);
    border-radius: 8px;
    padding: 8px;
-   color: var(--app-text,#24362a);
-   background: var(--shell-surface,#fffefa);
+   color: var(--app-text,var(--ag-text));
+   background: var(--ag-surface);
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog > label[data-sl-visible]:not(:has(.sl-choice), :has(#soilDepthEnd)) > :is(input,select) {
@@ -631,15 +631,15 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog > section[data-sl-visible],html[data-ui-layout="mobile"] #soilTestDialog > .water-flow[data-sl-visible] {
-   border: 1px solid #d8dfd1;
+   border: 1px solid var(--ag-border);
    padding: 12px;
    border-radius: 10px;
    margin-block: 8px;
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog .sl-measurement-tools[data-sl-visible] {
-   background: #edf3e3;
-   color: #365d38;
+   background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+   color: var(--ag-green);
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog[data-sl-page="analysis"] #soilMeasurements tr[data-sl-filter-hidden] {
@@ -665,10 +665,10 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
    display: grid;
    grid-template-columns: minmax(0,1fr) minmax(0,1.35fr);
    gap: 6px;
-   border: 1px solid #d4ddcc;
+   border: 1px solid var(--ag-border);
    border-radius: 10px;
    padding: 9px;
-   background: var(--shell-surface,#fffefa);
+   background: var(--ag-surface);
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog #soilMeasurements td {
@@ -694,19 +694,19 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
    display: block;
    font-size: .75rem;
    margin-block-end: 4px;
-   color: var(--app-muted,#52634f);
+   color: var(--app-muted,var(--ag-muted));
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog #soilMeasurements :is(input,select) {
    width: 100%;
    min-width: 0;
    min-height: 44px;
-   border: 1px solid #bccab7;
+   border: 1px solid var(--ag-border);
    border-radius: 7px;
    padding: 6px;
    box-sizing: border-box;
-   background: var(--shell-surface,#fffefa);
-   color: var(--app-text,#24362a);
+   background: var(--ag-surface);
+   color: var(--app-text,var(--ag-text));
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog #soilMeasurements input {
@@ -736,8 +736,8 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog :is(#soilCalculate,#soilSampleSave) {
-   background: #547c43;
-   color: white;
+   background: color-mix(in srgb, var(--ag-green) 22%, var(--ag-surface));
+   color: var(--ag-text);
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog button:disabled {
@@ -745,9 +745,9 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog #soilStatus:not(:empty) {
-   border: 1px solid #cbd6c3;
-   background: #edf3e3;
-   color: #365d38;
+   border: 1px solid var(--ag-border);
+   background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+   color: var(--ag-green);
    padding: 10px;
    border-radius: 8px;
  }
@@ -760,11 +760,11 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
 
  html[data-ui-layout="mobile"] #soilTestDialog #soilOverview p {
    margin: 0;
-   border: 1px solid #d8dfd1;
+   border: 1px solid var(--ag-border);
    border-radius: 8px;
    padding: 9px;
-   background: #f4f1e8;
-   color: #3d4b36;
+   background: color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
+   color: var(--ag-text);
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog #soilOverview p:last-child {
@@ -799,8 +799,8 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
 }
 
 #soilTestDialog .sl-report-nav button[data-sl-report-action]:not(:disabled) {
-  background: #286e4a;
-  color: #fff;
+  background: color-mix(in srgb, var(--ag-green) 22%, var(--ag-surface));
+  color: var(--ag-surface);
 }
 
 #soilTestDialog .sl-table-scroll {
@@ -831,7 +831,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
 }
 
 #soilTestDialog :is(button, select, input):focus-visible {
-  outline: 2px solid #35794b;
+  outline: 2px solid var(--ag-green);
   outline-offset: 2px;
 }
 
@@ -848,7 +848,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
   html[data-ui-layout="mobile"] #soilTestDialog .sl-mobile-detail[data-sl-visible] {
     padding: .75rem;
     border: 1px solid var(--app-border);
-    border-inline-start: 4px solid #a67a43;
+    border-inline-start: 4px solid var(--ag-amber);
     border-radius: .85rem;
     background: var(--app-panel);
     color: var(--app-text);
@@ -911,7 +911,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] .sl-mobile
   display: block;
   padding: 1rem;
   border: 1px solid var(--app-border);
-  border-inline-start: 4px solid #a67a43;
+  border-inline-start: 4px solid var(--ag-amber);
   border-radius: .85rem;
   background: var(--app-panel);
 }
@@ -926,8 +926,8 @@ html[data-ui-layout="desktop"] #soilTestDialog .sl-hero {
   gap: .8rem;
   padding: .9rem;
   border-radius: .85rem;
-  background: linear-gradient(110deg, #fff4de, #f8e6c6);
-  color: #24362a;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)), color-mix(in srgb, var(--ag-amber) 23%, var(--ag-surface)));
+  color: var(--ag-text);
 }
 
 html[data-ui-layout="desktop"] #soilTestDialog .sl-art {
@@ -953,8 +953,8 @@ html[data-ui-layout="desktop"] #soilTestDialog .sl-hero-icon {
   inline-size: 46px;
   block-size: 46px;
   border-radius: .75rem;
-  background: #a67a43;
-  color: #fff;
+  background: var(--ag-amber);
+  color: var(--ag-surface);
 }
 
 html[data-ui-layout="desktop"] #soilTestDialog .sl-hero h2 {
@@ -977,8 +977,8 @@ html[data-ui-layout="desktop"] #soilTestDialog .sl-mobile button {
 }
 
 html[data-ui-layout="desktop"] #soilTestDialog .sl-tabs button[aria-current="page"] {
-  background: #286e4a;
-  color: #fff;
+  background: color-mix(in srgb, var(--ag-green) 22%, var(--ag-surface));
+  color: var(--ag-surface);
 }
 
 html[data-ui-layout="desktop"] #soilTestDialog .sl-overview {
@@ -1196,7 +1196,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 }
 
 #soilBankPage .sl-options button[aria-pressed="true"] {
-  color: #26765a;
+  color: var(--ag-green);
   font-weight: 700;
   background: transparent;
 }
@@ -1414,9 +1414,9 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 }
 
 #soilTestDialog .sl-history-sample[aria-pressed="true"] {
-  border-color: #287451;
-  background: #e7f2e7;
-  color: #1b563a;
+  border-color: var(--ag-green);
+  background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+  color: var(--ag-green);
 }
 
 #soilTestDialog .sl-nutrient-result {
@@ -1430,18 +1430,18 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 }
 
 #soilTestDialog .sl-nutrient-result[data-tone="high"] {
-  background: #fee8e7;
-  color: #a21b22;
+  background: color-mix(in srgb, var(--ag-danger) 13%, var(--ag-surface));
+  color: var(--ag-danger);
 }
 
 #soilTestDialog .sl-nutrient-result[data-tone="low"] {
-  background: #fff1d9;
-  color: #92500b;
+  background: color-mix(in srgb, var(--ag-amber) 13%, var(--ag-surface));
+  color: var(--ag-amber);
 }
 
 #soilTestDialog .sl-nutrient-result[data-tone="ok"] {
-  background: #e6f4ea;
-  color: #176348;
+  background: color-mix(in srgb, var(--ag-green) 13%, var(--ag-surface));
+  color: var(--ag-green);
 }
 
 #soilTestDialog .sl-detail-empty {
@@ -1470,18 +1470,160 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
 #soilTestDialog .sl-nutrients button:is([data-rating="high"], [data-rating="very_high"], [data-rating="possible_toxicity"]) strong,
 #soilTestDialog .sl-metrics small:is([data-rating="high"], [data-rating="very_high"], [data-rating="saline"], [data-rating="alkaline"]) {
-  color: #a21b22;
-  background: #fee8e7;
+  color: var(--ag-danger);
+  background: color-mix(in srgb, var(--ag-danger) 13%, var(--ag-surface));
 }
 
 #soilTestDialog .sl-nutrients button:is([data-rating="low"], [data-rating="very_low"]) strong,
 #soilTestDialog .sl-metrics small:is([data-rating="low"], [data-rating="very_low"], [data-rating="acidic"]) {
-  color: #92500b;
-  background: #fff1d9;
+  color: var(--ag-amber);
+  background: color-mix(in srgb, var(--ag-amber) 13%, var(--ag-surface));
 }
 
 #soilTestDialog .sl-nutrients button[data-rating="adequate"] strong,
 #soilTestDialog .sl-metrics small:is([data-rating="adequate"], [data-rating="non_saline"], [data-rating="slightly_alkaline"]) {
-  color: #176348;
-  background: #e6f4ea;
+  color: var(--ag-green);
+  background: color-mix(in srgb, var(--ag-green) 13%, var(--ag-surface));
+}
+
+/* Canonical Atlas skin: scientific values and print layout remain independent. */
+@media screen {
+  #soilTestDialog {
+    --app-text: var(--ag-text);
+    --app-muted: var(--ag-muted);
+    --app-border: var(--ag-border);
+    --app-bg: var(--ag-background);
+    --app-panel: var(--ag-surface);
+    --app-panel-soft: var(--ag-surface-soft);
+    --app-surface: var(--ag-surface);
+    --app-input-bg: var(--ag-background);
+    --app-green: var(--ag-green);
+    --app-amber: var(--ag-amber);
+    --app-scrollbar-thumb: var(--ag-border);
+    --app-scrollbar-track: var(--ag-background);
+
+    color: var(--ag-text);
+    background: var(--ag-background);
+    border-color: var(--ag-border);
+    box-shadow: none;
+    color-scheme: dark;
+    direction: ltr;
+    text-align: left;
+  }
+
+  html[data-ui-layout="mobile"] #soilTestDialog {
+    background: var(--ag-background);
+    direction: ltr;
+  }
+
+  #soilTestDialog :is(.sl-hero, .sl-card, .sl-stat, .sl-metrics button, .sl-physical) {
+    background: linear-gradient(145deg, color-mix(in srgb, var(--ag-amber) 9%, var(--ag-surface)), var(--ag-background));
+    border-color: color-mix(in srgb, var(--ag-amber) 36%, var(--ag-border));
+    color: var(--ag-text);
+  }
+
+  #soilTestDialog .sl-hero-icon {
+    color: var(--ag-amber);
+    background: color-mix(in srgb, var(--ag-amber) 17%, var(--ag-surface));
+    border: 1px solid var(--ag-amber);
+  }
+
+  #soilTestDialog .sl-tabs button[aria-current] {
+    color: var(--ag-green);
+    background: var(--ag-active);
+    box-shadow: inset 0 0 0 1px var(--ag-green);
+  }
+
+  #soilTestDialog .sl-nutrients b {
+    color: var(--ag-background);
+    background: var(--tone);
+  }
+
+  #soilTestDialog :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    background: var(--ag-surface);
+    color: var(--ag-text);
+    border-color: var(--ag-border);
+    color-scheme: dark;
+  }
+
+  #soilTestDialog :is(input[type="checkbox"], input[type="radio"]) {
+    accent-color: var(--ag-green);
+  }
+
+  html[data-ui-layout="mobile"] #soilTestDialog .sl-entry-option {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px;
+    margin-block: 4px;
+    color: var(--ag-text);
+    background: var(--ag-surface);
+    border: 1px solid var(--ag-border);
+    border-radius: 9px;
+    text-align: left;
+  }
+
+  html[data-ui-layout="mobile"] #soilTestDialog .sl-entry-option input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    flex: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  #soilTestDialog :is(.sl-mobile, .sl-hero, .sl-head, .sl-stats, .sl-science, .sl-nutrients, .sl-metrics, .sl-history-cards, #soilMeasurements, #soilBankPage) {
+    direction: ltr;
+  }
+
+  #soilTestDialog .sl-hero :is(h2, small),
+  #soilTestDialog :is(.sl-head, .sl-measure-name, .sl-entry-option, #soilBankPage) {
+    text-align: left;
+  }
+
+  #soilTestDialog .soil-report-document {
+    color: var(--ag-text);
+    background: var(--ag-surface);
+    border-color: var(--ag-border);
+  }
+
+  #soilTestDialog .soil-report-document :is(.soil-doc-brand, .soil-doc-title, .soil-doc-heading) {
+    color: var(--ag-green);
+    border-color: var(--ag-border);
+  }
+
+  #soilTestDialog .soil-report-document :is(.soil-doc-field, .soil-doc-text, .soil-doc-advice, .soil-doc-note, .soil-lab-report-table) {
+    color: var(--ag-text);
+  }
+
+  #soilTestDialog .soil-report-document .soil-lab-report-table {
+    background: var(--ag-background);
+  }
+
+  #soilTestDialog .soil-report-document .soil-lab-report-table :is(th, td) {
+    border-color: var(--ag-border);
+  }
+
+  #soilTestDialog .soil-report-document .soil-lab-report-table th {
+    color: var(--ag-green);
+    background: var(--ag-active);
+  }
+
+  #soilTestDialog .soil-report-document .soil-lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
+    color: var(--ag-danger);
+    background: color-mix(in srgb, var(--ag-danger) 12%, var(--ag-surface));
+  }
+
+  #soilTestDialog .soil-report-document .soil-lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
+    color: var(--ag-amber);
+    background: color-mix(in srgb, var(--ag-amber) 12%, var(--ag-surface));
+  }
+
+  #soilTestDialog .soil-report-document .soil-lab-report-table tr[data-tone="ok"] :is(td:nth-child(2), td:last-child) {
+    color: var(--ag-green);
+    background: var(--ag-active);
+  }
 }

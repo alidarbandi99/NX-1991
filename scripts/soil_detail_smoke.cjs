@@ -31,10 +31,23 @@ async function capture(page,root,name){
   await root.evaluate(node=>node.scrollIntoView({block:"start"}));
   const layout=await root.evaluate(node=>{
     const rect=node.getBoundingClientRect();
-    return {left:rect.left,right:rect.right,viewport:globalThis.innerWidth,overflow:node.scrollWidth-node.clientWidth};
+    const read=el=>globalThis.getComputedStyle(el);
+    const probe=document.createElement("span");
+    probe.style.color="var(--ag-background)";
+    node.append(probe);
+    const expected=read(probe).color;
+    probe.remove();
+    return {left:rect.left,right:rect.right,viewport:globalThis.innerWidth,overflow:node.scrollWidth-node.clientWidth,
+      direction:read(node).direction, background:read(node).backgroundColor, expected,
+      mobile:document.documentElement.dataset.uiLayout==="mobile",
+      header:read(document.querySelector("#mobileSharedHeader")).backgroundColor,
+      nav:read(document.querySelector("#mobileAppNavigation")).backgroundColor};
   });
   assert.ok(layout.left>=-1&&layout.right<=layout.viewport+1,JSON.stringify(layout));
   assert.ok(layout.overflow<=2,JSON.stringify(layout));
+  assert.equal(layout.direction,"ltr");
+  assert.equal(layout.background,layout.expected);
+  if(layout.mobile){assert.equal(layout.header,layout.expected);assert.equal(layout.nav,layout.expected);}
   if(folder){fs.mkdirSync(folder,{recursive:true});await page.screenshot({path:path.join(folder,name+".png")});}
   console.log("SOIL_RENDER",name,JSON.stringify(layout));
 }
