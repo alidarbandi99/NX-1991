@@ -7,7 +7,7 @@ const nutrientTraceKeys = new Set(["Fe", "Mn", "Cu", "Zn", "B", "Mo", "Si"]);
 const oxideIntegerKeys = new Set(["N_total", "P2O5", "K2O", "CaO", "MgO", "SO4"]);
 const oxideTraceKeys = new Set(["Fe", "Mn", "Cu", "Zn", "B", "Mo", "SiO2"]);
 
-function formatTraceValue(value) {
+export function formatTraceValue(value) {
   if (!Number.isFinite(value)) {
     return "-";
   }

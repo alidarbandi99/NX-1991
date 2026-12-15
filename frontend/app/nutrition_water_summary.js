@@ -1,4 +1,4 @@
-import { formatNutrientValue, formatOxideValue } from "./nutrition_value_format.js";
+import { formatNutrientValue, formatOxideValue, formatTraceValue } from "./nutrition_value_format.js";
 import { nutritionIonBalanceValues } from "./nutrition_result_values.js";
 import {
   ION_NITROGEN_EXPANDED_KEY,
