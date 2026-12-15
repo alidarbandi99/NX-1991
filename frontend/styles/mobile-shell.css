@@ -274,37 +274,37 @@ html[data-ui-layout="mobile"] .dash-brand .nutrilab-brand-name {
 
 /* Atlas adopts the approved palette without changing global native-inset ownership.
    The body grid supplies actual top/bottom/side padding exactly once. */
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])){
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"])){
   --shell-surface:var(--ag-background);
 
   background:var(--ag-background);
   color-scheme:dark;
 }
 
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])) :is(#mobileSharedHeader,#mobileAppNavigation){
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"])) :is(#mobileSharedHeader,#mobileAppNavigation){
   background:var(--ag-background);
   color:var(--ag-text);
   border-color:var(--ag-border);
 }
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])) #mobileSharedHeader :is(strong,small,.nutrilab-brand-name){color:var(--ag-text)}
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"])) #mobileSharedHeader :is(strong,small,.nutrilab-brand-name){color:var(--ag-text)}
 
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])) #mobileSharedHeader .dash-icon-button{
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"])) #mobileSharedHeader .dash-icon-button{
   --chrome-tone:var(--ag-cyan);
 
   color:var(--chrome-tone);
   border:1px solid color-mix(in srgb,var(--chrome-tone) 55%,var(--ag-border));
   background:linear-gradient(145deg,color-mix(in srgb,var(--chrome-tone) 20%,var(--ag-surface)),var(--ag-background));
 }
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])) #mobileSharedHeader .dash-icon-button:nth-child(2){--chrome-tone:var(--ag-amber)}
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])) #mobileSharedHeader .dash-icon-button:last-child{--chrome-tone:var(--ag-green)}
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"])) #mobileSharedHeader .dash-icon-button:nth-child(2){--chrome-tone:var(--ag-amber)}
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"])) #mobileSharedHeader .dash-icon-button:last-child{--chrome-tone:var(--ag-green)}
 
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])) #mobileAppNavigation .dash-tab{
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"])) #mobileAppNavigation .dash-tab{
   color:var(--ag-text);
   background:var(--ag-surface);
   border:1px solid var(--ag-border);
 }
 
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])) #mobileAppNavigation .dash-tab[aria-current="page"]{
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"])) #mobileAppNavigation .dash-tab[aria-current="page"]{
   color:var(--ag-green);
   border-color:var(--ag-green);
   background:linear-gradient(145deg,color-mix(in srgb,var(--ag-green) 24%,var(--ag-surface)),var(--ag-background));
@@ -312,12 +312,12 @@ html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [d
 
 
 /* The same wordmark stays readable on both dark scientific workspaces. */
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])) #agrinest-original-logo .ag-word {
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"])) #agrinest-original-logo .ag-word {
   fill: var(--ag-text);
 }
 
 /* Dark workspaces share the same painted action surface, not the legacy light inset. */
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"])) #mobileSharedHeader .dash-icon-button::before {
+html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"])) #mobileSharedHeader .dash-icon-button::before {
   background: transparent;
   border: 0;
   box-shadow: none;

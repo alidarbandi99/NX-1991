@@ -4,12 +4,32 @@ async function assertSettingsOverview(page) {
   const settingsOverview = page.locator("#settingsOverview");
   await settingsOverview.waitFor();
   assert.equal(await settingsOverview.locator('[role="tab"]').count(), 5);
+  const palette = await settingsOverview.evaluate(node => {
+    const read = el => globalThis.getComputedStyle(el);
+    const root = read(document.documentElement);
+    const probe = document.createElement("span");
+    probe.style.color = root.getPropertyValue("--ag-background");
+    node.append(probe);
+    const expected = read(probe).color;
+    probe.remove();
+    return { expected, background: read(document.querySelector("#mobileSettings")).backgroundColor,
+      direction: read(node).direction, mobile: document.documentElement.dataset.uiLayout === "mobile",
+      header: read(document.querySelector("#mobileSharedHeader")).backgroundColor,
+      navigation: read(document.querySelector("#mobileAppNavigation")).backgroundColor };
+  });
+  assert.equal(palette.background, palette.expected);
+  assert.equal(palette.direction, "ltr");
+  if (palette.mobile) {
+    assert.equal(palette.header, palette.expected);
+    assert.equal(palette.navigation, palette.expected);
+  }
   assert.equal(await page.locator("#mobileSettings > .rail-settings").isVisible(), false);
   assert.equal(await page.locator("#languageSelect").count(), 1);
   for (const [tab, control] of [["Devices", "equipment"], ["Connectivity", "network"], ["System", "history"], ["About", "version"], ["General", "units"]]) {
     await settingsOverview.locator('[data-tab="' + tab + '"]').click();
     assert.equal(await settingsOverview.locator('[data-tab="' + tab + '"]').getAttribute("aria-selected"), "true");
     await settingsOverview.locator('[data-open="' + control + '"]').first().waitFor();
+    assert.equal(await settingsOverview.locator("#st-panel .card").first().evaluate(node => globalThis.getComputedStyle(node).colorScheme), "dark");
   }
   await settingsOverview.locator('[data-tab="Connectivity"]').click();
   const network = settingsOverview.locator("#st-network");

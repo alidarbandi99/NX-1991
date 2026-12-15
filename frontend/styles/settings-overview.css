@@ -17,9 +17,9 @@
 }
 
 #settingsOverview {
-  --ink: #14242d;
-  --muted: #5c6c76;
-  --line: #dbe5ea;
+  --ink: var(--ag-text);
+  --muted: var(--ag-muted);
+  --line: var(--ag-border);
 
   display: grid;
   gap: 8px;
@@ -27,7 +27,7 @@
   min-width: 0;
   padding: 7px clamp(9px, 2.5vw, 14px) 10px;
   color: var(--ink);
-  background: linear-gradient(#edf9fc, #eef5f8);
+  background: linear-gradient(var(--ag-background), var(--ag-background));
   direction: ltr;
   font-family: inherit;
 }
@@ -54,7 +54,7 @@
 }
 
 #settingsOverview button:focus-visible {
-  outline: 2px solid #008a95;
+  outline: 2px solid var(--ag-focus);
   outline-offset: 2px;
 }
 
@@ -78,9 +78,9 @@
   min-height: 90px;
   gap: 10px;
   padding: 10px;
-  border: 1px solid #d0e9ef;
+  border: 1px solid color-mix(in srgb, var(--ag-cyan) 40%, var(--ag-border));
   border-radius: 15px;
-  background: linear-gradient(105deg, #eefcff, #d6f2f8 60%, #b8e2e8);
+  background: linear-gradient(105deg, var(--ag-surface), color-mix(in srgb, var(--ag-cyan) 13%, var(--ag-surface)) 60%, color-mix(in srgb, var(--ag-cyan) 20%, var(--ag-surface)));
 }
 
 #settingsOverview .hero-art {
@@ -97,7 +97,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, #eafaff, #eafaffcc 40%, transparent 90%);
+  background: linear-gradient(90deg, var(--ag-background), color-mix(in srgb, var(--ag-background) 80%, transparent) 40%, transparent 90%);
 }
 
 #settingsOverview .hero-badge {
@@ -107,9 +107,9 @@
   width: 47px;
   height: 47px;
   border-radius: 14px;
-  color: #fff;
-  background: linear-gradient(145deg, #22cbd4, #007b86);
-  box-shadow: 0 3px 8px #147b8640, inset 0 1px 2px #ffffff85;
+  color: var(--ag-cyan);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ag-cyan) 24%, var(--ag-surface)), var(--ag-background));
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--ag-cyan) 17%, transparent), inset 0 1px 2px color-mix(in srgb, var(--ag-cyan) 20%, transparent);
 }
 
 #settingsOverview .hero-badge .ic {
@@ -121,14 +121,14 @@
   margin: 0 0 5px;
   font-size: clamp(24px, 6.8vw, 38px);
   line-height: 1.05;
-  color: #152536;
+  color: var(--ag-text);
 }
 
 #settingsOverview .hero p {
   margin: 0;
   max-width: 230px;
   font-size: clamp(10px, 2.7vw, 15px);
-  color: #344c56;
+  color: var(--ag-muted);
 }
 
 #settingsOverview .tabs {
@@ -138,8 +138,8 @@
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 3px 8px #355a6b18;
+  background: var(--ag-surface);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--ag-background) 35%, transparent);
 }
 
 #settingsOverview .tabs button {
@@ -153,9 +153,9 @@
 }
 
 #settingsOverview .tabs button[aria-selected="true"] {
-  background: linear-gradient(145deg, #16b8bd, #007b85);
-  color: #fff;
-  box-shadow: inset 0 1px 2px #ffffff80, 0 2px 5px #007b8540;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ag-green) 26%, var(--ag-surface)), var(--ag-background));
+  color: var(--ag-green);
+  box-shadow: inset 0 0 0 1px var(--ag-green), 0 2px 5px color-mix(in srgb, var(--ag-green) 16%, transparent);
 }
 
 #settingsOverview .panel,
@@ -182,10 +182,10 @@
 #settingsOverview .fact,
 #settingsOverview .card {
   min-width: 0;
-  border: 1px solid #dce6ec;
+  border: 1px solid var(--ag-border);
   border-radius: 14px;
-  background: linear-gradient(145deg, #fff, #f5f9fc);
-  box-shadow: 0 3px 7px #2d4b641c;
+  background: linear-gradient(145deg, var(--ag-surface), var(--ag-background));
+  box-shadow: 0 3px 7px color-mix(in srgb, var(--ag-background) 32%, transparent);
 }
 
 #settingsOverview .quick button {
@@ -199,17 +199,17 @@
 
 #settingsOverview .quick button:first-child,
 #settingsOverview .shortcut:first-child {
-  background: linear-gradient(145deg, #fff, #edf9e6);
+  background: linear-gradient(145deg, var(--ag-surface), color-mix(in srgb, var(--ag-green) 14%, var(--ag-surface)));
 }
 
 #settingsOverview .quick button:nth-child(2),
 #settingsOverview .shortcut:nth-child(2) {
-  background: linear-gradient(145deg, #fff, #e2f5fc);
+  background: linear-gradient(145deg, var(--ag-surface), color-mix(in srgb, var(--ag-cyan) 14%, var(--ag-surface)));
 }
 
 #settingsOverview .quick button:nth-child(3),
 #settingsOverview .shortcut:nth-child(3) {
-  background: linear-gradient(145deg, #fff, #ede5fa);
+  background: linear-gradient(145deg, var(--ag-surface), color-mix(in srgb, var(--ag-violet) 14%, var(--ag-surface)));
 }
 
 #settingsOverview .quick b,
@@ -238,14 +238,14 @@
 #settingsOverview .bubble {
   display: grid;
   place-items: center;
-  color: #fff;
-  background: linear-gradient(145deg, #38d86d, #008c49);
+  color: var(--ag-green);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ag-green) 25%, var(--ag-surface)), var(--ag-background));
   border-radius: 9px;
   height: 28px;
 }
 
 #settingsOverview .bubble.blue {
-  background: linear-gradient(145deg, #34c8f6, #007bc0);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ag-cyan) 25%, var(--ag-surface)), var(--ag-background));
 }
 
 #settingsOverview .bubble .ic {
@@ -258,7 +258,7 @@
 }
 
 #settingsOverview .card {
-  --accent: #159d46;
+  --accent: var(--ag-green);
 
   padding: 7px;
 }
@@ -267,23 +267,23 @@
 #settingsOverview .card[data-accent="#0a9c65"],
 #settingsOverview .card[data-accent="#099fa0"],
 #settingsOverview .card[data-accent="#04a5a3"] {
-  --accent: #079d89;
+  --accent: var(--ag-cyan);
 }
 
 #settingsOverview .card[data-accent="#d58d08"],
 #settingsOverview .card[data-accent="#d48c09"] {
-  --accent: #d58d08;
+  --accent: var(--ag-amber);
 }
 
 #settingsOverview .card[data-accent="#7954c5"],
 #settingsOverview .card[data-accent="#754bc5"] {
-  --accent: #7954c5;
+  --accent: var(--ag-violet);
 }
 
 #settingsOverview .card[data-accent="#1389b9"],
 #settingsOverview .card[data-accent="#008ebf"],
 #settingsOverview .card[data-accent="#0794ba"] {
-  --accent: #1389b9;
+  --accent: var(--ag-blue);
 }
 
 #settingsOverview .card h2 {
@@ -308,7 +308,7 @@
   min-height: 44px;
   padding: 4px 2px;
   border: 0;
-  border-bottom: 1px solid #e4ebed;
+  border-bottom: 1px solid var(--ag-border);
   background: transparent;
   text-align: start;
 }
@@ -342,7 +342,7 @@
   width: 17px;
   height: 17px;
   flex: none;
-  border: 1px solid #9aa7a9;
+  border: 1px solid var(--ag-muted);
   border-radius: 4px;
 }
 
@@ -362,15 +362,15 @@
 }
 
 #settingsOverview .shortcut > .ic {
-  color: #078d37;
+  color: var(--ag-green);
 }
 
 #settingsOverview .shortcut:nth-child(2) > .ic {
-  color: #0089c3;
+  color: var(--ag-cyan);
 }
 
 #settingsOverview .shortcut:nth-child(3) > .ic {
-  color: #7954c5;
+  color: var(--ag-violet);
 }
 
 #settingsOverview .shortcut span {
@@ -399,10 +399,10 @@
   align-items: center;
   gap: 7px;
   padding: 9px;
-  border: 1px solid #e4d5ac;
+  border: 1px solid color-mix(in srgb, var(--ag-amber) 55%, var(--ag-border));
   border-radius: 10px;
-  background: #fff4de;
-  color: #76541b;
+  background: color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
+  color: var(--ag-amber);
   font-size: 11px;
 }
 
@@ -418,7 +418,7 @@
 }
 
 #settingsOverview .detailhead .ic {
-  color: #008c9b;
+  color: var(--ag-cyan);
 }
 
 #settingsOverview .fact {
@@ -428,7 +428,7 @@
 
 #settingsOverview .fact strong {
   display: block;
-  color: #118650;
+  color: var(--ag-green);
   font-size: 17px;
   overflow-wrap: anywhere;
 }
@@ -448,8 +448,8 @@
   width: 58px;
   height: 58px;
   border-radius: 17px;
-  background: linear-gradient(145deg, #54d87a, #078b4b);
-  color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ag-green) 25%, var(--ag-surface)), var(--ag-background));
+  color: var(--ag-green);
 }
 
 #settingsOverview .about-title {
@@ -462,10 +462,10 @@
   max-height: 80dvh;
   overflow: auto;
   padding: 15px;
-  border: 1px solid #dce9eb;
+  border: 1px solid var(--ag-border);
   border-radius: 16px;
-  background: #fff;
-  color: #14242d;
+  background: var(--ag-surface);
+  color: var(--ag-text);
 }
 
 #settingsActionDialog .settings-action-body {
@@ -540,4 +540,99 @@ html[lang="fa"] #settingsOverview .shortcut span {
   #settingsOverview .groups {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Settings adopts the same scientific surfaces and shared safe-area shell as Atlas. */
+#mobileSettings,
+#settingsActionDialog {
+  --app-text: var(--ag-text);
+  --app-muted: var(--ag-muted);
+  --app-border: var(--ag-border);
+  --app-surface: var(--ag-surface);
+  --app-input-bg: var(--ag-background);
+  --app-green: var(--ag-green);
+  --app-amber: var(--ag-amber);
+  --app-scrollbar-thumb: var(--ag-border);
+  --app-scrollbar-track: var(--ag-background);
+
+  color: var(--ag-text);
+  background: var(--ag-background);
+  border-color: var(--ag-border);
+  box-shadow: none;
+  color-scheme: dark;
+  direction: ltr;
+}
+
+#settingsOverview .hero-badge,
+#settingsOverview .about-mark {
+  border: 1px solid currentcolor;
+}
+
+#settingsOverview .bubble.blue {
+  color: var(--ag-cyan);
+}
+
+#settingsOverview .card {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--ag-border));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 11%, var(--ag-surface)), var(--ag-background));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+#settingsOverview .row {
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px solid var(--ag-border);
+  border-radius: 9px;
+  background: var(--ag-surface-soft);
+}
+
+#settingsOverview .row:last-child {
+  border-bottom: 1px solid var(--ag-border);
+}
+
+#settingsOverview .workspace-detail-help {
+  background: var(--ag-surface);
+  color: var(--ag-text);
+  border-color: var(--ag-green);
+}
+
+#settingsOverview :is(.quick button, .shortcut):hover,
+#settingsOverview .row:hover {
+  border-color: var(--ag-cyan);
+}
+
+#settingsOverview .row .state {
+  color: var(--ag-muted);
+}
+
+#mobileSettings .rail-settings,
+#settingsActionDialog .settings-action-body {
+  background: var(--ag-background);
+  color: var(--ag-text);
+}
+
+#mobileSettings .rail-settings-controls :is(select, input, textarea),
+#settingsActionDialog :is(select, input, textarea, button) {
+  color: var(--ag-text);
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 10px;
+  color-scheme: dark;
+}
+
+#mobileSettings :is(button, input, select, textarea):focus-visible,
+#settingsActionDialog :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ag-focus);
+  outline-offset: -2px;
+}
+
+html[data-ui-layout="mobile"] #settingsActionDialog {
+  background: var(--ag-background);
+  border-color: var(--ag-border);
+}
+
+html[data-ui-layout="mobile"] #mobileSettings {
+  background: var(--ag-background);
+  color: var(--ag-text);
+  color-scheme: dark;
 }
