@@ -7,6 +7,7 @@ import {
 } from "../../frontend/app/history.js";
 import { buildReviewedSolverPrintableText, buildSolverPrintableText, manualReportAllowed, buildPracticalFarmerDocument, farmerDocumentText } from "../../frontend/app/solver_printable.js";
 import solverReports from "../../frontend/i18n/solver_reports.js";
+import farmerNutritionMessages from "../../frontend/i18n/farmer_nutrition_messages.js";
 import { createUnitService } from "../../frontend/app/units.js";
 
 const t = (key, params = {}) => `${key}${params.unit ? ` (${params.unit})` : ""}`;
@@ -196,7 +197,7 @@ test("structured farmer report retains archived material units, unverified bound
   const result={fertilizers:[{name:"Archived liquid",grams:20},{name:"Tiny solid",grams:0.0000000047476}],
     targets_mg_per_l:{N_total:100},nutrient_diagnostics:{feasibility:{application_status:"draft_only",warnings:[]},elements:{N_total:{water_mg_per_l:null,water_known_contribution_mg_per_l:0,final_mg_per_l:null,final_known_contribution_mg_per_l:99,fertilizer_mg_per_l:99}}},
     delivery_checks:{can_apply:false,blocking_reasons:["pair_risk","delivered_targets_unverified"]}};
-  const t=(key,params={})=>[key,...Object.values(params)].join(" ");
+  const t=(key,params={})=>[farmerNutritionMessages.en[key]??key,...Object.values(params)].join(" ");
   const model=buildPracticalFarmerDocument({result,t,units,liters:1000,fertilizerKinds:{"Archived liquid":"liquid","Tiny solid":"solid"}});
   assert.equal(model.verified,false);
   const doses=model.sections.find(s=>s.key==="doses");
@@ -205,8 +206,8 @@ test("structured farmer report retains archived material units, unverified bound
   assert.match(doses.rows[1][1],/^\d+(?:\.\d+)? µg$/);
   assert.ok(Number.parseFloat(doses.rows[1][1])>0);
   assert.equal(model.status,"blocked");
-  assert.match(farmerDocumentText(model),/solver\.farmer\.delivered_targets_unverified/);
-  assert.match(farmerDocumentText(model),/solver\.farmer\.pair_risk/);
+  assert.ok(farmerDocumentText(model).includes(farmerNutritionMessages.en["solver.farmer.delivered_targets_unverified"]));
+  assert.ok(farmerDocumentText(model).includes(farmerNutritionMessages.en["solver.farmer.pair_risk"]));
   assert.match(model.sections.find(s=>s.key==="comparison").rows.find(r=>r[0]==="N")[4],/^≥/);
-  assert.match(farmerDocumentText(model),/solver\.farmer\.prepDraft/);
+  assert.ok(farmerDocumentText(model).includes(farmerNutritionMessages.en["solver.farmer.prepDraft"]));
 });
