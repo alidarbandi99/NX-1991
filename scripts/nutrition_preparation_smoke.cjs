@@ -122,9 +122,26 @@ async function exerciseAcidPopups(page,{openStep,closeStep}) {
     assert.ok(bounds.width<390&&bounds.height<844*.8,"Compact dialog bounds");
     const style=await popup.evaluate(el=>{
       const css=globalThis.getComputedStyle(el);
-      return {background:css.backgroundColor,opacity:css.opacity};
+      const probe=document.createElement("span");
+      probe.style.background="linear-gradient(145deg, var(--ag-stem-soft), var(--ag-stem-panel)) var(--ag-stem-panel)";
+      el.append(probe);
+      const expected=globalThis.getComputedStyle(probe);
+      const canvas=document.createElement("canvas");
+      canvas.width=canvas.height=1;
+      const context=canvas.getContext("2d");
+      context.fillStyle="transparent";
+      context.fillStyle=css.backgroundColor;
+      context.fillRect(0,0,1,1);
+      const result={background:css.backgroundColor,expectedBackground:expected.backgroundColor,
+        image:css.backgroundImage,expectedImage:expected.backgroundImage,opacity:css.opacity,
+        alpha:context.getImageData(0,0,1,1).data[3]};
+      probe.remove();
+      return result;
     });
-    assert.equal(style.background,"rgb(27, 39, 35)",key+" opaque canonical dark dialog");
+    assert.equal(style.background,style.expectedBackground,key+" canonical stem dialog");
+    assert.equal(style.image,style.expectedImage,key+" canonical dialog gradient");
+    assert.match(style.image,/linear-gradient/,key+" visible gradient");
+    assert.equal(style.alpha,255,key+" opaque dialog");
     assert.equal(style.opacity,"1",key+" visible dialog");
     if(["measured_ph","alkalinity_mg_l_as_caco3","density_g_ml","water_temperature_c","water_liters","alkalinity_meq_l","residual_meq_l"].includes(key)){
       assert.equal(await popup.locator("[data-acid-choice]").count(),0,key+" manual only");
