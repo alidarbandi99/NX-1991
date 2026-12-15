@@ -193,7 +193,6 @@ def test_sensor_leaf_vpd_target_time_excludes_gaps_and_missing_leaf_temperature(
     assert day["estimated_in_target_percent_of_covered_time"] is None
 
 
-
 def test_manual_climate_missing_context_is_not_a_complete_diagnosis(api_client):
     reading = {
         "timestamp": "2026-12-06T12:00:00+03:30",
