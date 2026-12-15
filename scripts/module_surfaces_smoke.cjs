@@ -131,11 +131,12 @@ async function assertNutritionDetailControls(page) {
     ["water", "#waterValuesTable"], ["ro", "#nutritionRoDraft"],
     ["formula", ".nutrition-formula-list"], ["fertilizer", "#solverAllowedFertilizers"],
     ["targets", "#solverTargetsTable"],
-    ["prepAcid", '[data-acid-edit="chemical"]'], ["temperature", '[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]'],
+    ["prepAcid", '[data-acid-edit="chemical"]'],
     ["method", "#stockDeliveryMode"], ["output", "button"],
     ["history", "#solverHistoryCard"],
   ];
-  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperature"]').count(), 1);
+  // The retired temperature card now uses the real inlet control inside Water analysis.
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperature"]').count(), 0);
   assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="volume"],#nutritionOverview [data-nutrition-action="acid"]').count(), 0);
   await page.locator('#nutritionOverview [data-nutrition-action="method"]').click();
   await panel.locator("#stockDeliveryMode").waitFor({state:"visible"});
