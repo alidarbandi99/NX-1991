@@ -12,7 +12,7 @@ from .injection_feedback import extend_feedback_history
 from .injection_gateway import Fingerprint, GatewayCheckpoint, GatewayFrame, GatewayProof
 from .injection_observations import MeterObservation
 from .injection_session import SessionPreviewSettings, preview_injection_session
-from .solver_history import snapshot_fingerprint
+from .snapshot_identity import snapshot_fingerprint
 
 
 class SimulatedAcknowledgement(BaseModel):

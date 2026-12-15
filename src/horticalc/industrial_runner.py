@@ -32,7 +32,7 @@ from .injection_session import (
     review_meter_observations,
 )
 from .paths import user_dir
-from .solver_history import snapshot_fingerprint
+from .snapshot_identity import snapshot_fingerprint
 
 _wired_lock = threading.Lock()
 

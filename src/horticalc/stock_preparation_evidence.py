@@ -7,7 +7,7 @@ import json
 import math
 
 from .data_io import Fertilizer
-from .solver_history import snapshot_fingerprint
+from .snapshot_identity import snapshot_fingerprint
 
 
 def material_fingerprint(material: Fertilizer) -> str:

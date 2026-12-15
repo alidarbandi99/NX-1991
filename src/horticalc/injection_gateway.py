@@ -26,7 +26,7 @@ from .injection_observations import (
     review_meter_observations,
 )
 from .paths import user_dir
-from .solver_history import snapshot_fingerprint
+from .snapshot_identity import snapshot_fingerprint
 
 Fingerprint = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 

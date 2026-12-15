@@ -128,6 +128,7 @@ from horticalc.recommendation import (
 from horticalc.solution_chemistry import validate_solution_chemistry_schema
 from horticalc.solver import screen_fertilizer_selection
 from horticalc.solver_config import SOLVER_CONFIG_DEFINITIONS, validate_solver_config
+from horticalc.snapshot_identity import snapshot_fingerprint
 from horticalc.solver_history import (
     DEFAULT_SOLVER_HISTORY_LIMIT,
     MAX_SOLVER_HISTORY_LIMIT,
@@ -138,7 +139,6 @@ from horticalc.solver_history import (
     clear_solver_history,
     compare_solver_snapshots,
     set_solver_history_pinned,
-    snapshot_fingerprint,
     solver_history_entry,
     solver_history_summaries,
     trim_solver_history,

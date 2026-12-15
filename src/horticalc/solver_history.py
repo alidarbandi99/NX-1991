@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import os
@@ -8,6 +7,8 @@ import tempfile
 import threading
 from pathlib import Path
 from typing import Any
+
+from .snapshot_identity import snapshot_fingerprint as snapshot_fingerprint
 
 logger = logging.getLogger(__name__)
 
@@ -200,11 +201,6 @@ def solver_history_summaries(path: Path) -> list[dict[str, Any]]:
 def solver_history_entry(path: Path, entry_id: str) -> dict[str, Any] | None:
     entry = next((entry for entry in reversed(load_solver_history(path)) if entry["id"] == entry_id), None)
     return None if entry is None else {**entry, "pinned": _is_pinned(entry)}
-
-
-def snapshot_fingerprint(snapshot: dict) -> str:
-    payload = json.dumps(snapshot, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def compare_solver_snapshots(before: dict, after: dict) -> list[dict[str, Any]]:

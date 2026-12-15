@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
-from .solver_history import snapshot_fingerprint
+from .snapshot_identity import snapshot_fingerprint
 
 Channel = Annotated[str, Field(pattern=r"^(?:[A-L]|direct)$")]
 MeterChannel = Annotated[str, Field(pattern=r"^(?:main|[A-L]|direct)$")]

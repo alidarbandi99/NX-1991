@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from .solver_history import snapshot_fingerprint
+from .snapshot_identity import snapshot_fingerprint
 from .stock_models import InjectionSettings
 from .stock_preparation_evidence import preparation_snapshot
 from .validation import positive_float

@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator,
 from .industrial_modbus import ModbusError, read_budget, read_registers, write_registers
 from .injection_equipment import Channel
 from .nutrient_diagnostics import normalize_nutrient_bounds
-from .solver_history import snapshot_fingerprint
+from .snapshot_identity import snapshot_fingerprint
 
 Register = Annotated[int, Field(ge=0, le=65535)]
 

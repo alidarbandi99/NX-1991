@@ -61,7 +61,7 @@ from .injection_gateway import accept_gateway_frame as accept_gateway_frame
 from .injection_gateway import review_gateway_frame as review_gateway_frame
 from .injection_gateway import simulation_request_packets as simulation_request_packets
 from .injection_gateway import simulation_request_transfer as simulation_request_transfer
-from .solver_history import snapshot_fingerprint
+from .snapshot_identity import snapshot_fingerprint
 from .stock_delivery_balance import _session_delivery_plan as _session_delivery_plan
 from .stock_injection import plan_stock_injection
 from .stock_models import InjectionSettings, PumpOperatingPoint

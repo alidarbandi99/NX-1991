@@ -11,7 +11,7 @@ from .industrial_measurements import read_instrumentation
 from .industrial_modbus import ModbusError, read_budget, read_registers
 from .injection_equipment import plc_sequence_advances
 from .injection_session import CounterCheckpoint, MeterObservation, extend_feedback_history, preview_injection_session
-from .solver_history import snapshot_fingerprint
+from .snapshot_identity import snapshot_fingerprint
 
 
 def read_flow_observations(transport, profile, clock=time.time):

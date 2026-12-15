@@ -88,3 +88,18 @@ def test_scientific_draft_delivery_policy_belongs_to_core():
             assert check["blocking_reasons"] == sorted(["existing", reason])
         assert proposal["delivery_plan"] is None
         assert proposal["physical_approval"] is False
+
+
+def test_nutrition_and_industrial_share_snapshot_identity():
+    from api import app
+    from horticalc import (
+        industrial_control, industrial_runner, industrial_session, injection_equipment,
+        injection_trace, snapshot_identity, solver_history, stock_injection, stock_preparation_evidence,
+    )
+    for owner in (app, solver_history, industrial_control, industrial_runner, industrial_session,
+                  injection_acid_review, injection_equipment, injection_gateway, injection_session,
+                  injection_trace, stock_injection, stock_preparation_evidence):
+        assert owner.snapshot_fingerprint is snapshot_identity.snapshot_fingerprint
+    assert snapshot_identity.snapshot_fingerprint({}) == (
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    )
