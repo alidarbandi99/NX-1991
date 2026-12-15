@@ -52,6 +52,11 @@ export function formatLocalizedNumber(value, locale, options) {
   return new Intl.NumberFormat(locale, options).format(value);
 }
 
+// A missing measurement is not a timestamp; preserve the existing locale display.
+export function formatEpochSeconds(seconds, locale) {
+  return seconds == null ? "—" : new Date(seconds * 1000).toLocaleString(locale);
+}
+
 // Farmer report precision and conservative display rounding; never mutate engine values.
 export function reportNumber(value,locale="en",lower=false) {
   if(!Number.isFinite(value))return "—";

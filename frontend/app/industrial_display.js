@@ -1,3 +1,5 @@
+import { formatEpochSeconds } from "./formatting.js";
+
 export function diagnosticLabel(t, category, code) {
   const key = "industrial." + category + "." + code;
   if (code == null) return "—";
@@ -17,7 +19,7 @@ export function diagnosticWarning(t, reason) {
 }
 
 export function industrialDateTime(seconds, locale) {
-  return seconds == null ? "—" : new Date(seconds * 1000).toLocaleString(locale);
+  return formatEpochSeconds(seconds, locale);
 }
 
 export function industrialText(t, source, params = {}, options = {}) {

@@ -1,4 +1,5 @@
 import { NUTRIENT_FORMATTER, NUTRIENT_INTEGER_FORMATTER } from "./constants.js";
+import { formatLocalizedNumber } from "./formatting.js";
 
 const nutrientFormatter = NUTRIENT_FORMATTER;
 const nutrientIntegerFormatter = NUTRIENT_INTEGER_FORMATTER;
@@ -20,12 +21,11 @@ export function formatTraceValue(value) {
     maxDecimals = 3;
   }
 
-  const formatter = new Intl.NumberFormat("en-US", {
+  return formatLocalizedNumber(value, "en-US", {
     minimumFractionDigits: 0,
     maximumFractionDigits: maxDecimals,
     useGrouping: false,
   });
-  return formatter.format(value);
 }
 
 export function formatNutrientValue(key, value) {

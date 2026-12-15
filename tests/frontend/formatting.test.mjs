@@ -7,6 +7,7 @@ import {
   formatNumber,
   formatDisplayList,
   formatLocalizedNumber,
+  formatEpochSeconds,
   reportNumber,
   parseDecimalInput,
   sidebarRatioRows,
@@ -120,4 +121,14 @@ test("nutrition and industrial number presentation shares the report formatting 
   assert.equal(reportNumber(Number.NaN), "—");
   assert.equal(reportNumber(1.239, "en", true), "1.23");
   assert.equal(reportNumber(1.239, "en"), "1.24");
+});
+
+test("industrial time display and nutrient trace display use central formatting", async () => {
+  const { industrialDateTime } = await import("../../frontend/app/industrial_display.js");
+  const { formatTraceValue } = await import("../../frontend/app/nutrition_value_format.js");
+  for (const locale of ["en", "fa", "de", "es", "nl", "zh"]) {
+    for (const seconds of [null, 0, 1700000000]) assert.equal(industrialDateTime(seconds, locale), formatEpochSeconds(seconds, locale));
+  }
+  assert.equal(formatTraceValue(0.00012345), "0.0001");
+  assert.equal(formatTraceValue(0), "0");
 });

@@ -1,5 +1,6 @@
 import { localeDirection, translate } from "../i18n/runtime.js";
 import { createElement as el } from "./dom.js";
+import { formatLocalizedNumber } from "./formatting.js";
 export { nutritionGuideTitle } from "../i18n/nutrition.js";
 
 const steps = [
@@ -37,11 +38,10 @@ export function renderNutritionGuide(body, locale, t) {
   }
   lab.append(list, el("p", "", message("lab.reportEvidence")), el("p", "nutrition-guide-warning", message("unknownWarning")));
   guide.append(lab, el("h3", "nutrition-guide-heading", message("workflowHeading")));
-  const numbers = new Intl.NumberFormat(locale);
   steps.forEach(([description, keys], index) => {
     const section = el("section", "nutrition-guide-step");
     const heading = el("h4", "nutrition-guide-step-title");
-    heading.append(el("span", "nutrition-guide-number", numbers.format(index + 1)), el("span", "", keys.map(t).join(" · ")));
+    heading.append(el("span", "nutrition-guide-number", formatLocalizedNumber(index + 1, locale)), el("span", "", keys.map(t).join(" · ")));
     section.append(heading, el("p", "", message(description)));
     guide.append(section);
   });
