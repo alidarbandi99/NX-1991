@@ -291,6 +291,47 @@ def solve_with_delivery_water(
     return result
 
 
+def solve_nutrition(
+    recipe,
+    *,
+    ferts,
+    mm,
+    water_profile_data,
+    stock_settings=None,
+    evaluate_remedies=False,
+    balance_farmer_draft=False,
+    reconcile_delivery=False,
+):
+    """Single dispatch for bank proposals and final nutrition calculations.
+
+    Ordinary A/B and multi-tank solves always reconcile the actual carrier
+    water. Callers must omit stock settings for advisory-only lab drafts.
+    Direct delivery is reconciled when explicitly requested or balancing.
+    """
+    if stock_settings is not None and (
+        reconcile_delivery or balance_farmer_draft or stock_settings.mode in ("ab", "multi")
+    ):
+        if water_profile_data is None:
+            raise ValueError("Provide the resolved water profile for delivery reconciliation")
+        return solve_with_delivery_water(
+            recipe,
+            ferts=ferts,
+            mm=mm,
+            water_profile_data=water_profile_data,
+            stock_settings=stock_settings,
+            evaluate_remedies=evaluate_remedies,
+            balance_farmer_draft=balance_farmer_draft,
+        )
+    return solve_recipe_data(
+        recipe,
+        ferts=ferts,
+        mm=mm,
+        water_profile_data=water_profile_data,
+        evaluate_remedies=evaluate_remedies,
+        balance_farmer_draft=balance_farmer_draft,
+    ).to_dict()
+
+
 def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
     """Use the same delivered inventory and bounds review for manual and bank-assisted solves."""
     delivery_recipe, settings = _delivery_inputs(recipe, result, settings)
@@ -427,23 +468,15 @@ def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settin
         if prices is not None:
             candidate["fertilizer_prices_per_kg"] = {name: prices[name] for name in names}
         if result is None:
-            if balance_farmer_draft or settings.mode in ("ab", "multi"):
-                result = solve_with_delivery_water(
-                    candidate,
-                    ferts=ferts,
-                    mm=mm,
-                    water_profile_data=water_profile_data,
-                    stock_settings=settings,
-                    balance_farmer_draft=scientific_review,
-                )
-            else:
-                result = solve_recipe_data(
-                    candidate,
-                    ferts=ferts,
-                    mm=mm,
-                    water_profile_data=water_profile_data,
-                    balance_farmer_draft=scientific_review,
-                ).to_dict()
+            result = solve_nutrition(
+                candidate,
+                ferts=ferts,
+                mm=mm,
+                water_profile_data=water_profile_data,
+                stock_settings=settings,
+                balance_farmer_draft=scientific_review,
+                reconcile_delivery=balance_farmer_draft,
+            )
         delivery = review_solved_delivery(candidate, result, settings, source_water, ferts, mm)
         cost = None
         if prices is not None:

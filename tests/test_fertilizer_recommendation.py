@@ -336,3 +336,31 @@ def test_farmer_recommendation_ranks_prepared_inventory_not_nominal_recipe():
     assert row["final_known_contribution_mg_per_l"] == 92
     assert result["nutrient_diagnostics"]["elements"]["K"]["final_mg_per_l"] == 100
     assert _delivered_fit_inventory(result, {"complete": False}) is result
+
+
+def test_final_ab_solve_reconciles_carrier_water_like_bank_proposal(api_client):
+    request = {
+        "liters": 1000,
+        "targets": {"K": 100},
+        "water_profile": {"mg_per_l": {"K": 30}},
+        "fertilizers_allowed": ["KNO₃"],
+        "solver_config": {"solver_model": "relative_minimax"},
+        "stock_settings": {
+            "mode": "ab",
+            "tanks": {"A": {"liters": 10, "factor": 100}, "B": {"liters": 10, "factor": 100}},
+        },
+    }
+    proposal = api_client.post("/solve/recommend", json=request)
+    assert proposal.status_code == 200, proposal.text
+    final = api_client.post(
+        "/solve", json={**request, "fertilizers_allowed": proposal.json()["recommended_names"]}
+    )
+    assert final.status_code == 200, final.text
+    result = final.json()
+    reconciliation = result["nutrient_diagnostics"]["delivery_water_reconciliation"]
+    assert reconciliation["status"] == "converged"
+    assert reconciliation["solver_carrier_fraction"] == pytest.approx(
+        reconciliation["delivered_carrier_fraction"], abs=1e-10
+    )
+    assert not reconciliation["physical_approval"]
+    assert result["delivery_plan"]["mode"] == "ab"

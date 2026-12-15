@@ -96,9 +96,9 @@ from horticalc.paths import (
     user_solver_history_path,
 )
 from horticalc.plant_tissue import TissueRequest, calculate_tissue
-from horticalc.recommendation import recommend_fertilizers, review_solved_delivery, solve_with_delivery_water
+from horticalc.recommendation import recommend_fertilizers, review_solved_delivery, solve_nutrition
 from horticalc.solution_chemistry import validate_solution_chemistry_schema
-from horticalc.solver import screen_fertilizer_selection, solve_recipe_data
+from horticalc.solver import screen_fertilizer_selection
 from horticalc.solver_config import SOLVER_CONFIG_DEFINITIONS, validate_solver_config
 from horticalc.solver_history import (
     DEFAULT_SOLVER_HISTORY_LIMIT,
@@ -1851,7 +1851,7 @@ def _reconcile_farmer_stock_acid(recipe, settings, result_data, water_profile_da
         missing_prices = sorted(set(recipe["fertilizers_allowed"]) - set(declared_prices or {}))
         incomplete_prices = declared_prices is not None and bool(missing_prices)
         calculation_recipe = {**recipe, "fertilizer_prices_per_kg": None} if incomplete_prices else recipe
-        result_data = solve_with_delivery_water(
+        result_data = solve_nutrition(
             calculation_recipe,
             ferts=FERTILIZERS,
             mm=MOLAR_MASSES,
@@ -1889,25 +1889,21 @@ def solve(payload: SolveRequest) -> SolveResponse:
     ordinary = _ordinary_nutrition_request(payload, recipe)
     balance = payload.balance_farmer_draft and ordinary
     try:
-        if settings is not None and (balance or stock_acid):
-            result_data = solve_with_delivery_water(
-                recipe,
-                ferts=FERTILIZERS,
-                mm=MOLAR_MASSES,
-                water_profile_data=_resolved_history_water_profile(water_profile_data),
-                stock_settings=settings,
-                evaluate_remedies=payload.evaluate_remedies and ordinary,
-                balance_farmer_draft=balance,
-            )
-        else:
-            result_data = solve_recipe_data(
-                recipe,
-                ferts=FERTILIZERS,
-                mm=MOLAR_MASSES,
-                water_profile_data=water_profile_data,
-                evaluate_remedies=payload.evaluate_remedies and ordinary,
-                balance_farmer_draft=balance,
-            ).to_dict()
+        delivery_settings = settings if ordinary else None
+        result_data = solve_nutrition(
+            recipe,
+            ferts=FERTILIZERS,
+            mm=MOLAR_MASSES,
+            water_profile_data=(
+                _resolved_history_water_profile(water_profile_data)
+                if delivery_settings is not None
+                else water_profile_data
+            ),
+            stock_settings=delivery_settings,
+            evaluate_remedies=payload.evaluate_remedies and ordinary,
+            balance_farmer_draft=balance,
+            reconcile_delivery=stock_acid,
+        )
     except (KeyError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
