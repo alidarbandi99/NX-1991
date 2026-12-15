@@ -66,7 +66,7 @@ async function assertSharedSurface(page, top, bottom, geometry) {
   }
   assert.equal(new Set(view.colors).size, 1, "The header, footer and safe areas must have the same background");
   const workspace = await page.locator(".app-shell").getAttribute("data-workspace");
-  assert.equal(view.colors[0], "rgb(16, 23, 19)", workspace);
+  assert.equal(view.colors[0], "rgb(14, 21, 18)", workspace);
   if (geometry) {
     // Navigation keeps the identical bounds; only the active workspace palette changes.
     assert.deepEqual({...view, colors: geometry.colors}, geometry);
@@ -364,7 +364,7 @@ async function assertSharedNavigation(page, locale) {
   assert.equal(await reportPage.locator(".report-hero-art image, .report-hero-art foreignObject").count(),0);
   assert.equal(await reportPage.locator(".rail-history #solverHistoryCard").count(),1);
   assert.equal(await nav.locator('[data-dashboard-route="map"] use').getAttribute("href"),"#home-satellite");
-  assert.equal(await page.locator("meta[name=theme-color]").getAttribute("content"),"#101713");
+  assert.equal(await page.locator("meta[name=theme-color]").getAttribute("content"),"#0E1512");
   const cards = [
     ["water-lab", "water-lab", '#waterLab[data-active-water-tab="history"]'],
     ["tissue", "tissue", '#plantTissueDialog[data-tm-tab="history"]'],

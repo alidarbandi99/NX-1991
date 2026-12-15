@@ -8,7 +8,7 @@
   --app-text: var(--ag-text);
   --app-muted: var(--ag-muted);
   --app-heading-text: var(--ag-text);
-  --app-input-bg: var(--ag-background);
+  --app-input-bg: var(--ag-input);
   --app-input-border: var(--ag-border);
   --app-button-bg: var(--ag-green);
   --app-button-text: var(--ag-background);
@@ -42,7 +42,7 @@
   --app-table-row-even: var(--ag-background);
   --app-table-row-hover: var(--ag-surface);
   --app-fert-editor-head-bg: var(--ag-surface);
-  --app-fert-editor-input-bg: var(--ag-background);
+  --app-fert-editor-input-bg: var(--ag-input);
   --app-fert-editor-row-odd-bg: var(--ag-surface-soft);
   --app-fert-editor-row-even-bg: var(--ag-background);
   --app-helper-bg: var(--ag-surface-soft);

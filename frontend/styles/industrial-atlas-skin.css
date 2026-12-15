@@ -9,7 +9,7 @@
     --app-surface: var(--ag-surface);
     --app-panel: var(--ag-surface);
     --app-panel-soft: var(--ag-surface-soft);
-    --app-input-bg: var(--ag-background);
+    --app-input-bg: var(--ag-input);
     --app-input-border: var(--ag-border);
     --app-green: var(--ag-green);
     --app-teal: var(--ag-cyan);

@@ -31,7 +31,7 @@ try{
   await page.evaluate(()=>{document.documentElement.style.setProperty("--safe-area-inset-top","28px");document.documentElement.style.setProperty("--safe-area-inset-bottom","48px");});
   const chrome=await page.evaluate(()=>{const top=document.querySelector("#mobileSharedHeader").getBoundingClientRect(),bottom=document.querySelector("#mobileAppNavigation").getBoundingClientRect(),root=document.documentElement;return {top:top.top,bottom:bottom.bottom,inner:window.innerHeight,bg:getComputedStyle(root).backgroundColor,scheme:document.querySelector('meta[name="theme-color"]').content,dir:getComputedStyle(document.querySelector("#mobileAtlas")).direction};});
   assert.ok(chrome.top>=27&&chrome.inner-chrome.bottom>=47,JSON.stringify(chrome));
-  assert.equal(chrome.bg,"rgb(16, 23, 19)");assert.equal(chrome.scheme,"#101713");assert.equal(chrome.dir,"ltr");
+  assert.equal(chrome.bg,"rgb(14, 21, 18)");assert.equal(chrome.scheme,"#0E1512");assert.equal(chrome.dir,"ltr");
   await page.screenshot({path:"atlas-actual-mobile-01.png"});
   await page.locator(".app-shell[data-workspace=map]").evaluate(el=>el.scrollTop=el.scrollHeight);
   await page.screenshot({path:"atlas-actual-mobile-02.png"});

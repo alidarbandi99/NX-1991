@@ -343,10 +343,6 @@ html[data-ui-layout="mobile"] #mobileModules .dash-module-card:not([hidden]) {
 }
 
 
-#mobileModules [data-dashboard-route="water-lab"].dash-module-card {
-  --module-ink: var(--ag-cyan);
-}
-
 #mobileModules #dashboardSearch {
   background: var(--ag-surface);
   border: 1px solid var(--ag-border);

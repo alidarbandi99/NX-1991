@@ -44,3 +44,30 @@ def test_retro_screen_effects_favor_readability() -> None:
 
     amber = _theme_block(css, "amber-crt")
     assert "--app-overlay-opacity: 0.042;" in amber
+
+
+def _relative_luminance(hex_color: str) -> float:
+    channels = [int(hex_color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4 for value in channels]
+    return sum(value * weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+
+def test_scientific_dark_palette_and_native_theme_are_canonical() -> None:
+    palette = frontend_path("styles/agrinest-palette.css").read_text(encoding="utf-8")
+    colors = dict(re.findall(r"--ag-([a-z-]+):\s*(#[0-9A-Fa-f]{6});", palette))
+    assert colors["background"] == "#0E1512"
+    assert colors["surface"] == "#18231F"
+    assert colors["input"] == "#111A17"
+    assert colors["border"] == "#34463F"
+    assert colors["text"] == "#F1F6F3"
+    assert colors["muted"] == "#AFBFB7"
+    assert colors["green"] == "#8DEB55"
+    markup = frontend_path("index.html").read_text(encoding="utf-8")
+    assert re.findall(r'<meta name="theme-color" content="([^"]+)"', markup) == [colors["background"]]
+    config = frontend_path("../scripts/p0_mobile/capacitor.config.json").read_text(encoding="utf-8")
+    assert json.loads(config)["backgroundColor"] == colors["background"]
+    for surface in ("background", "surface", "input"):
+        for ink in ("text", "muted", "green", "cyan", "violet", "amber", "blue", "danger", "climate", "atlas"):
+            light = _relative_luminance(colors[ink])
+            dark = _relative_luminance(colors[surface])
+            assert (light + 0.05) / (dark + 0.05) >= 4.5, (surface, ink)
