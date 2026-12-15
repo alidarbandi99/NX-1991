@@ -103,6 +103,15 @@ async function exerciseLiquidTemperature(page,{openStep,closeStep}) {
   await closeStep(page);
   console.log("NUTRITION SINGLE INLET TEMPERATURE AND REAL SOLVER PAYLOAD PASS");
 }
+function assertAcidInventory(result){
+  const reconciliation=result.nutrient_diagnostics.delivery_water_reconciliation;
+  assert.equal(reconciliation.status,"converged");
+  assert.ok(Math.abs(reconciliation.solver_carrier_fraction-result.delivery_plan.delivery.carrier_water_liters/result.liters)<1e-10);
+  for(const [key,value] of Object.entries(result.delivery_plan.final_solution.elements_mg_per_l)){
+    assert.ok(Math.abs(value-(result.achieved_elements_mg_per_l[key]??0))<1e-7,key+" acid inventory");
+  }
+  assert.equal(result.delivery_plan.delivery.mass_balance.status,"balanced");
+}
 async function exerciseAcidPopups(page,{openStep,closeStep}) {
   let panel=await openStep(page,"water");
   await panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]').fill("25");
@@ -170,6 +179,7 @@ async function exerciseAcidPopups(page,{openStep,closeStep}) {
   const prepSettings=prepared.request().postDataJSON().stock_settings;
   assert.deepEqual(prepSettings.water_acid_advice.direct,{chemical:"H3PO4",water_liters:100,alkalinity_meq_l:2.4,residual_meq_l:0.5,concentration_wt_percent:85,density_g_ml:1.68});
   assert.equal(prepSettings.irrigation_acid,undefined);
+  assertAcidInventory(await prepared.json());
   await panel.locator(".nutrition-report-content").waitFor();
   await closeStep(page);
   await openStep(page,"prepAcid");
@@ -219,6 +229,7 @@ async function exerciseAcidPopups(page,{openStep,closeStep}) {
   assert.equal(abSettings.mode,"ab");
   assert.deepEqual(abSettings.water_acid_advice.A,{chemical:"HNO3",water_liters:80,alkalinity_meq_l:2.4,residual_meq_l:0.5,concentration_wt_percent:38,density_g_ml:1.2335});
   assert.deepEqual(abSettings.water_acid_advice.B,{chemical:"H3PO4",water_liters:90,alkalinity_meq_l:3.2,residual_meq_l:0.8,concentration_wt_percent:85,density_g_ml:1.68});
+  assertAcidInventory(await abSolved.json());
   await panel.locator(".nutrition-report-content").waitFor();
   await closeStep(page);
   await openStep(page,"prepAcid");
