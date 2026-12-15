@@ -217,6 +217,7 @@ export function mountLocationPicker(frame, i18n, onConfirm) {
     undo.disabled=!vertices.length;
   }
   const confirm = button("", () => { if (box) { const ring=polygonMode?polygonCoordinates():null;close();onConfirm(box,scientificLayer,ring); } });
+  confirm.dataset.atlasPickerConfirm = "";
   const cancel = button("×", close);
   cancel.dataset.atlasPickerClose = "";
   const modeButton=button("",()=>{polygonMode=!polygonMode;vertices=[];first=null;second=null;box=null;confirm.disabled=true;refreshPolygonMode();draw();});

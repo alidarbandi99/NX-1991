@@ -51,8 +51,12 @@ async function acceptManualLayouts(page, expectedPotassium) {
         const { saveRecipeData } = await import("/app/api.js");
         return saveRecipeData({ ...recipe, name: "Stage 07 legacy multi 2", stock_solution: { ...recipe.stock_solution, mode: "multi" } });
       }, abRecipe);
+      assert.ok(legacy.filename, "Legacy recipe save returned its filename");
       await page.reload();
       await waitForScientificWorkspace(page);
+      // The nutrition entry selects the solver formula bank, not saved recipes.
+      // Enter the actual calculator workspace before restoring a recipe.
+      await page.locator('[data-shell-view="fertilizers"]').click();
       await page.locator("#profileSelect").selectOption(legacy.filename);
       const restored = page.waitForResponse(response => new URL(response.url()).pathname === "/recipes/" + legacy.filename);
       await page.locator("#loadProfile").click();

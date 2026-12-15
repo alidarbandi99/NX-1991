@@ -141,11 +141,21 @@ async function assertAtlasMapWithoutField(page) {
   await map.waitFor();
   assert.equal(await page.locator("#landAssessmentDialog").isVisible(), false);
   assert.equal(await page.locator(".atlas-location-actions button").first().isEnabled(), true);
-  // Zoom from world view, then choose the two field corners on the same surface.
-  for (let i = 0; i < 3; i++) await map.click({position: {x: 90, y: 80}});
-  await map.click({position: {x: 80, y: 90}});
-  await map.click({position: {x: 110, y: 120}});
-  await page.locator(".atlas-location-actions button").nth(3).click();
+  // Use actual map dimensions: fixed pixel offsets can land on the action
+  // bar when the viewport is short. Preserve genuine pointer interactions.
+  async function pickAt(x, y) {
+    await map.scrollIntoViewIfNeeded();
+    const size = await map.boundingBox();
+    assert.ok(size && size.width >= 30 && size.height >= 30, "Map must expose a usable selection surface");
+    await map.click({position:{x:Math.round(size.width*x),y:Math.round(size.height*y)}});
+  }
+  for (let i = 0; i < 3; i++) await pickAt(.5,.4);
+  assert.ok(Number(await preview.getAttribute("data-zoom-level")) >= 12);
+  await pickAt(.3,.25);
+  await pickAt(.65,.65);
+  const confirm = page.locator(".atlas-location-actions [data-atlas-picker-confirm]");
+  assert.equal(await confirm.isEnabled(),true);
+  await confirm.click();
   await page.locator("#landAssessmentDialog[open]").waitFor();
   assert.equal(await page.locator("#landAssessmentDialog").evaluate(el => el.matches(":modal")), false);
   assert.equal(await page.locator("#atlasMapFrame").isVisible(), false);
