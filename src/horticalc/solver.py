@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from copy import deepcopy
 from pathlib import Path
 from typing import Dict
 
@@ -54,8 +53,10 @@ from .solver_review import _review_manual_report as _review_manual_report
 from .solver_review import farmer_fit_score as farmer_fit_score
 from .solver_review import farmer_form_review_enabled as farmer_form_review_enabled
 from .solver_review import unallocated_nitrogen_forms as unallocated_nitrogen_forms
+from .solver_review import review_farmer_forms
 from .solver_selection import _screen_fertilizer_selection as _screen_fertilizer_selection
 from .solver_selection import screen_fertilizer_selection as screen_fertilizer_selection
+from .solver_selection import evaluate_ammonium_remedies
 from .solver_variants import DEFAULT_SOLVER_CONFIG as DEFAULT_SOLVER_CONFIG
 from .solver_variants import SOLVER_OUTPUT_DOSE_EPSILON as SOLVER_OUTPUT_DOSE_EPSILON
 from .solver_variants import _Variant as _Variant
@@ -407,154 +408,13 @@ def _solve_balanced_nutrients(problem: _PreparedProblem) -> SolveResult:
 
 
 def _evaluate_ammonium_remedies(problem: _PreparedProblem, baseline: SolveResult) -> dict:
-    """Adapt FlahaX evaluated_remedies: re-solve independent catalogue additions.
-
-    Only the existing solver and acceptance checks decide the outcome.
-    Missing water stays unknown; lower-bound differences are conditional.
-    """
-    screen = _screen_fertilizer_selection(problem)
-    options = screen["ammonium_source_options"]
-    old = baseline.nutrient_diagnostics
-    target = problem.targets.get("N_NH4", 0.0)
-    nh4 = old["elements"]["N_NH4"]
-    report = {
-        "status": "not_needed",
-        "scope": "single_screened_catalogue_additions",
-        "requires_user_confirmation": True,
-        "evaluations": 0,
-        "max_evaluations": 12,
-        "options": [],
-    }
-    if target <= 0 or nh4["final_known_contribution_mg_per_l"] >= target * 0.998:
-        return report
-    report["status"] = "evaluated" if options else "no_screened_options"
-    old_checks = old["feasibility"].get("constraint_checks", {})
-    unresolved = {key for key, check in old_checks.items() if check["status"] != "within"}
-    for option in options[: report["max_evaluations"]]:
-        name = option["name"]
-        trial = {
-            "name": name,
-            "status": "not_evaluated",
-            "requires_user_confirmation": True,
-        }
-        report["options"].append(trial)
-        if problem.recipe.get("fertilizer_prices_per_kg") is not None:
-            trial["reason"] = "additional_product_price_required"
-            report["status"] = "search_incomplete"
-            continue
-        candidate_recipe = deepcopy(problem.recipe)
-        candidate_recipe["fertilizers_allowed"] = [fert.name for fert in problem.allowed] + [name]
-        report["evaluations"] += 1
-        try:
-            candidate = solve_recipe_data(
-                candidate_recipe,
-                ferts=problem.fertilizers,
-                mm=problem.molar_masses,
-                water_profile_data={
-                    "mg_per_l": problem.water_mg_l,
-                    "ro_mg_per_l": problem.ro_water_mg_l,
-                    "osmosis_percent": problem.osmosis_percent,
-                },
-            )
-        except (ValueError, OverflowError) as exc:
-            trial.update(status="evaluation_failed", reason=str(exc))
-            report["status"] = "search_incomplete"
-            continue
-        new = candidate.nutrient_diagnostics
-        checks = new["feasibility"].get("constraint_checks", {})
-        remaining = {key for key, check in checks.items() if check["status"] != "within"}
-        rows = {}
-        for key in sorted(set(old_checks) | set(checks)):
-            before, after = old["elements"][key], new["elements"][key]
-            known = before["final_mg_per_l"] is not None and after["final_mg_per_l"] is not None
-            old_value = before["final_known_contribution_mg_per_l"]
-            new_value = after["final_known_contribution_mg_per_l"]
-            goal = before["target_mg_per_l"]
-            improvement = None if goal is None else abs(old_value - goal) - abs(new_value - goal)
-            rows[key] = {
-                "target_mg_per_l": goal,
-                "baseline_mg_per_l": old_value,
-                "candidate_mg_per_l": new_value,
-                "basis": "quantified" if known else "known_contribution_only",
-                "absolute_error_reduction_mg_per_l": improvement,
-                "baseline_constraint": old_checks.get(key),
-                "candidate_constraint": checks.get(key),
-            }
-        trial.update(
-            status="evaluated_candidate",
-            candidate_fertilizers=candidate.fertilizers,
-            comparison=rows,
-            resolved_constraints=sorted(unresolved - remaining),
-            remaining_constraints=sorted(remaining),
-            introduced_constraints=sorted(remaining - unresolved),
-            feasibility=new["feasibility"],
-        )
-    return report
+    return evaluate_ammonium_remedies(problem, baseline, solve_candidate=solve_recipe_data,
+                                       screen_selection=_screen_fertilizer_selection)
 
 
 def _review_farmer_forms(result, recipe, problem, ferts, mm, water_profile_data, water_profile_path):
-    """Try the existing relative optimizer, preserving original targets and fixed doses."""
-    if not farmer_form_review_enabled(recipe):
-        return result
-    config = {
-        **problem.solver_config,
-        "solver_model": "relative_minimax",
-        "nitrogen_objective_mode": "as_targets",
-        "s_objective_enabled": True,
-    }
-    candidate = solve_recipe_data(
-        {**recipe, "solver_config": config},
-        ferts=ferts,
-        mm=mm,
-        water_profile_data=water_profile_data,
-        water_profile_path=water_profile_path,
-    )
-    alternatives = {"original": result, "relative_minimax": candidate}
-    # Preserve manual fixed doses (including zero), prices and stock. A
-    # permitted material is not an obligation to use it.
-    unallocated = unallocated_nitrogen_forms(problem.targets)
-    allowed = recipe["fertilizers_allowed"]
-    fixed = recipe.get("fixed_grams") or {}
-    focused = [
-        name
-        for name in allowed
-        if name in fixed
-        or not any(
-            _fertilizer_element_contrib_per_g(problem.fertilizers[name], problem.molar_masses).get(key, 0.0) > 0
-            for key in unallocated
-        )
-    ]
-    if unallocated and focused and set(focused) != set(allowed):
-        restricted = {**recipe, "solver_config": config, "fertilizers_allowed": focused}
-        if recipe.get("fertilizer_prices_per_kg") is not None:
-            restricted["fertilizer_prices_per_kg"] = {
-                name: recipe["fertilizer_prices_per_kg"][name] for name in focused
-            }
-        alternatives["specified_n_forms"] = solve_recipe_data(
-            restricted,
-            ferts=ferts,
-            mm=mm,
-            water_profile_data=water_profile_data,
-            water_profile_path=water_profile_path,
-        )
-    scores = {key: farmer_fit_score(value.to_dict()) for key, value in alternatives.items()}
-    eligible = [
-        key
-        for key, value in alternatives.items()
-        if key == "original" or value.nutrient_diagnostics["relative_minimax"]["status"] == "optimized"
-    ]
-    winner = min(eligible, key=scores.__getitem__)
-    selected = alternatives[winner]
-    selected.nutrient_diagnostics["farmer_form_review"] = {
-        "selected": winner,
-        "original_score": list(scores["original"]),
-        "candidate_score": list(scores["relative_minimax"]),
-        "alternative_scores": {key: list(score) for key, score in scores.items()},
-        "unallocated_nitrogen_forms": sorted(unallocated),
-        "known_inventory_only": True,
-        "physical_approval": False,
-    }
-    return selected
+    return review_farmer_forms(result, recipe, problem, ferts, mm, water_profile_data, water_profile_path,
+                               solve_candidate=solve_recipe_data)
 
 
 def solve_recipe_data(

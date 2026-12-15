@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from .nutrient_diagnostics import normalize_nutrient_bounds
@@ -105,3 +108,93 @@ def screen_fertilizer_selection(recipe: dict, *, ferts=None, mm=None, water_prof
         water_profile_path=None,
     )
     return _screen_fertilizer_selection(problem)
+
+
+if TYPE_CHECKING:
+    from .solver_result import SolveResult
+
+
+def evaluate_ammonium_remedies(problem: _PreparedProblem, baseline: SolveResult, *, solve_candidate, screen_selection) -> dict:
+    """Adapt FlahaX evaluated_remedies: re-solve independent catalogue additions.
+
+    Only the existing solver and acceptance checks decide the outcome.
+    Missing water stays unknown; lower-bound differences are conditional.
+    """
+    screen = screen_selection(problem)
+    options = screen["ammonium_source_options"]
+    old = baseline.nutrient_diagnostics
+    target = problem.targets.get("N_NH4", 0.0)
+    nh4 = old["elements"]["N_NH4"]
+    report = {
+        "status": "not_needed",
+        "scope": "single_screened_catalogue_additions",
+        "requires_user_confirmation": True,
+        "evaluations": 0,
+        "max_evaluations": 12,
+        "options": [],
+    }
+    if target <= 0 or nh4["final_known_contribution_mg_per_l"] >= target * 0.998:
+        return report
+    report["status"] = "evaluated" if options else "no_screened_options"
+    old_checks = old["feasibility"].get("constraint_checks", {})
+    unresolved = {key for key, check in old_checks.items() if check["status"] != "within"}
+    for option in options[: report["max_evaluations"]]:
+        name = option["name"]
+        trial = {
+            "name": name,
+            "status": "not_evaluated",
+            "requires_user_confirmation": True,
+        }
+        report["options"].append(trial)
+        if problem.recipe.get("fertilizer_prices_per_kg") is not None:
+            trial["reason"] = "additional_product_price_required"
+            report["status"] = "search_incomplete"
+            continue
+        candidate_recipe = deepcopy(problem.recipe)
+        candidate_recipe["fertilizers_allowed"] = [fert.name for fert in problem.allowed] + [name]
+        report["evaluations"] += 1
+        try:
+            candidate = solve_candidate(
+                candidate_recipe,
+                ferts=problem.fertilizers,
+                mm=problem.molar_masses,
+                water_profile_data={
+                    "mg_per_l": problem.water_mg_l,
+                    "ro_mg_per_l": problem.ro_water_mg_l,
+                    "osmosis_percent": problem.osmosis_percent,
+                },
+            )
+        except (ValueError, OverflowError) as exc:
+            trial.update(status="evaluation_failed", reason=str(exc))
+            report["status"] = "search_incomplete"
+            continue
+        new = candidate.nutrient_diagnostics
+        checks = new["feasibility"].get("constraint_checks", {})
+        remaining = {key for key, check in checks.items() if check["status"] != "within"}
+        rows = {}
+        for key in sorted(set(old_checks) | set(checks)):
+            before, after = old["elements"][key], new["elements"][key]
+            known = before["final_mg_per_l"] is not None and after["final_mg_per_l"] is not None
+            old_value = before["final_known_contribution_mg_per_l"]
+            new_value = after["final_known_contribution_mg_per_l"]
+            goal = before["target_mg_per_l"]
+            improvement = None if goal is None else abs(old_value - goal) - abs(new_value - goal)
+            rows[key] = {
+                "target_mg_per_l": goal,
+                "baseline_mg_per_l": old_value,
+                "candidate_mg_per_l": new_value,
+                "basis": "quantified" if known else "known_contribution_only",
+                "absolute_error_reduction_mg_per_l": improvement,
+                "baseline_constraint": old_checks.get(key),
+                "candidate_constraint": checks.get(key),
+            }
+        trial.update(
+            status="evaluated_candidate",
+            candidate_fertilizers=candidate.fertilizers,
+            comparison=rows,
+            resolved_constraints=sorted(unresolved - remaining),
+            remaining_constraints=sorted(remaining),
+            introduced_constraints=sorted(remaining - unresolved),
+            feasibility=new["feasibility"],
+        )
+    return report

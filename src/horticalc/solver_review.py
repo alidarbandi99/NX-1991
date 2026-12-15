@@ -8,7 +8,7 @@ import numpy as np
 
 from .chemistry import N_FORM_KEYS
 from .solver_config import resolve_solver_config
-from .solver_problem import ALWAYS_IGNORED_TARGETS, _PreparedProblem
+from .solver_problem import ALWAYS_IGNORED_TARGETS, _PreparedProblem, _fertilizer_element_contrib_per_g
 from .validation import non_negative_float
 
 if TYPE_CHECKING:
@@ -177,3 +177,68 @@ def farmer_form_review_enabled(recipe: dict) -> bool:
         and config["nitrogen_objective_mode"] != "n_forms_only"
         and not recipe.get("urea_as_nh4", False)
     )
+
+
+def review_farmer_forms(result, recipe, problem, ferts, mm, water_profile_data, water_profile_path, *, solve_candidate):
+    """Try the existing relative optimizer, preserving original targets and fixed doses."""
+    if not farmer_form_review_enabled(recipe):
+        return result
+    config = {
+        **problem.solver_config,
+        "solver_model": "relative_minimax",
+        "nitrogen_objective_mode": "as_targets",
+        "s_objective_enabled": True,
+    }
+    candidate = solve_candidate(
+        {**recipe, "solver_config": config},
+        ferts=ferts,
+        mm=mm,
+        water_profile_data=water_profile_data,
+        water_profile_path=water_profile_path,
+    )
+    alternatives = {"original": result, "relative_minimax": candidate}
+    # Preserve manual fixed doses (including zero), prices and stock. A
+    # permitted material is not an obligation to use it.
+    unallocated = unallocated_nitrogen_forms(problem.targets)
+    allowed = recipe["fertilizers_allowed"]
+    fixed = recipe.get("fixed_grams") or {}
+    focused = [
+        name
+        for name in allowed
+        if name in fixed
+        or not any(
+            _fertilizer_element_contrib_per_g(problem.fertilizers[name], problem.molar_masses).get(key, 0.0) > 0
+            for key in unallocated
+        )
+    ]
+    if unallocated and focused and set(focused) != set(allowed):
+        restricted = {**recipe, "solver_config": config, "fertilizers_allowed": focused}
+        if recipe.get("fertilizer_prices_per_kg") is not None:
+            restricted["fertilizer_prices_per_kg"] = {
+                name: recipe["fertilizer_prices_per_kg"][name] for name in focused
+            }
+        alternatives["specified_n_forms"] = solve_candidate(
+            restricted,
+            ferts=ferts,
+            mm=mm,
+            water_profile_data=water_profile_data,
+            water_profile_path=water_profile_path,
+        )
+    scores = {key: farmer_fit_score(value.to_dict()) for key, value in alternatives.items()}
+    eligible = [
+        key
+        for key, value in alternatives.items()
+        if key == "original" or value.nutrient_diagnostics["relative_minimax"]["status"] == "optimized"
+    ]
+    winner = min(eligible, key=scores.__getitem__)
+    selected = alternatives[winner]
+    selected.nutrient_diagnostics["farmer_form_review"] = {
+        "selected": winner,
+        "original_score": list(scores["original"]),
+        "candidate_score": list(scores["relative_minimax"]),
+        "alternative_scores": {key: list(score) for key, score in scores.items()},
+        "unallocated_nitrogen_forms": sorted(unallocated),
+        "known_inventory_only": True,
+        "physical_approval": False,
+    }
+    return selected
