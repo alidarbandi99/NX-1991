@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "2026.12.06.1",
+  "version": "2026.12.15.1",
   "title": "Agrinest NutriLab Offline Climate Reference",
   "sources": {
     "virginia_tech": "https://www.pubs.ext.vt.edu/content/pubs_ext_vt_edu/en/SPES/spes-720/spes-720.html",
@@ -307,5 +307,25 @@
     "above": "value > max",
     "toxicity": "not inferred from an upper production range",
     "missing": "null; no invented threshold"
+  },
+  "rootzone_temperature_profiles": {
+    "tomato": {
+      "min": 18,
+      "max": 22,
+      "source": "https://www.mdpi.com/2073-4395/16/1/48",
+      "scope": "Review section 3.2; general greenhouse root-zone temperature guidance, not a crop-stage-specific setpoint"
+    },
+    "cucumber": {
+      "min": 22,
+      "max": 25,
+      "source": "https://www.mdpi.com/2073-4395/16/1/48",
+      "scope": "Review section 3.2; general greenhouse root-zone temperature guidance, not a crop-stage-specific setpoint"
+    },
+    "pepper": {
+      "min": 20,
+      "max": 25,
+      "source": "https://www.mdpi.com/2073-4395/16/1/48",
+      "scope": "Review section 3.2; general greenhouse root-zone temperature guidance, not a crop-stage-specific setpoint"
+    }
   }
 }

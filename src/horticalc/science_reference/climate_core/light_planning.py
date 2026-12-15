@@ -67,6 +67,14 @@ def light_capabilities():
             "units":{"ppfd":"umol/m2/s","dli":"mol/m2/day"},
             "interval_basis":"user supplied interval mean; missing intervals are unknown"}
 
+def convert_lux(value, spectrum, measured_factor=None):
+    factor = measured_factor if spectrum == "calibrated" else LUX_PER_PPFD[spectrum]
+    ppfd = value / factor
+    if ppfd > 10000:
+        raise ValueError("Converted PPFD outside 0..10000")
+    return ppfd, factor
+
+
 def calculate_light(plan: LightPlan):
     rows = []
     coverage = total = 0.0
@@ -76,12 +84,9 @@ def calculate_light(plan: LightPlan):
         if row.start_minute < prev_end:
             raise ValueError("Overlapping light intervals")
         prev_end = row.end_minute
-        factor = None
-        if row.unit == "lux":
-            factor = row.measured_lux_per_ppfd if row.spectrum == "calibrated" else LUX_PER_PPFD[row.spectrum]
-        ppfd = row.value if factor is None else row.value/factor
-        if ppfd > 10000:
-            raise ValueError("Converted PPFD outside 0..10000")
+        ppfd, factor = (row.value, None) if row.unit == "ppfd" else convert_lux(
+            row.value, row.spectrum, row.measured_lux_per_ppfd
+        )
         minutes = row.end_minute-row.start_minute
         canopy = ppfd*transmission
         integrated = canopy*minutes*60/1e6

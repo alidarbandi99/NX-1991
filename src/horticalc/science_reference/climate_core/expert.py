@@ -60,8 +60,26 @@ def diagnose(reading, physics, target_rh):
                     actions.append({"priority":3,"code":"vpd_leaf_temperature_alternative","metric":"leaf_temp_c",
                                     "current":row["value"],"target":row["target"],"adjustment":row["adjustment"],
                                     "min":lo,"max":hi,"unit":"°C","holds":"air_temperature_and_rh"})
+    missing_limits = []
+    root_profiles = reference_bank().get("rootzone_temperature_profiles", {})
+    for key, unit in (("rootzone_temp_c", "°C"), ("rootzone_vwc_percent", "%"), ("co2_ppm", "ppm")):
+        value = getattr(reading, key)
+        if value is None:
+            continue
+        supplied = reading.reference_limits.get(key)
+        limits = supplied.model_dump() if supplied is not None else root_profiles.get(reading.crop) if key == "rootzone_temp_c" else None
+        if limits is None:
+            missing_limits.append(key)
+            continue
+        row = _row(key, value, limits, unit)
+        row["reference"] = limits.get("reference", limits.get("source"))
+        rows.append(row)
+        if row["adjustment"]:
+            actions.append({"priority":5,"code":"review_documented_range","metric":key,
+                            "current":value,"target":row["target"],"adjustment":row["adjustment"],
+                            "min":row["min"],"max":row["max"],"unit":unit,"reference":row["reference"]})
     for row in rows:
-        if row["metric"]=="leaf_vpd_kpa" or not row["adjustment"]:
+        if row["metric"] not in ("air_temp_c", "rh_percent") or not row["adjustment"]:
             continue
         if row["metric"]=="rh_percent" and vpd_limits is not None:
             # Do not issue mutually incompatible humidity advice.
@@ -77,5 +95,5 @@ def diagnose(reading, physics, target_rh):
     return {"kind":"offline_rule_based_expert_system","bank_version":reference_bank()["version"],
             "crop":reading.crop,"period":reading.period,"diagnoses":rows,
             "actions":sorted(actions,key=lambda a:a["priority"]),
-            "required_measurements":required,"required_context":required_context,"constraint_conflict":conflict,
+            "required_measurements":required,"required_context":required_context,"missing_documented_ranges":missing_limits,"constraint_conflict":conflict,
             "automatic_actuator_commands":[]}

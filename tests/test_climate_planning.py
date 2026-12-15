@@ -213,3 +213,48 @@ def test_manual_climate_missing_context_is_not_a_complete_diagnosis(api_client):
     assert selected["required_context"] == ["leaf_vpd_target"]
     assert selected["required_measurements"] == []
     assert selected["automatic_actuator_commands"] == []
+
+
+def test_shared_snapshot_light_root_and_co2(api_client):
+    reading = {
+        "timestamp": "2026-12-15T12:00:00+03:30",
+        "zone_id": "A",
+        "air_temp_c": 25,
+        "rh_percent": 65,
+        "crop": "pepper",
+        "period": "day",
+        "illuminance_lux": 27000,
+        "indoor_light_spectrum": "sunlight",
+        "outside_illuminance_lux": 54000,
+        "outdoor_light_spectrum": "sunlight",
+        "rootzone_temp_c": 30,
+        "rootzone_vwc_percent": 20,
+        "co2_ppm": 350,
+        "outside_co2_ppm": 420,
+        "reference_limits": {
+            "co2_ppm": {"min": 400, "max": 800, "reference": "Site documented CO2 target"},
+            "rootzone_vwc_percent": {"min": 25, "max": 40, "reference": "Site calibrated substrate range"},
+        },
+    }
+    response = api_client.post("/climate/manual-reading", json=reading)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["light_snapshot"]["inside"]["ppfd_umol_m2_s"] == 500
+    assert result["light_snapshot"]["outside"]["ppfd_umol_m2_s"] == 1000
+    assert result["light_snapshot"]["inside_outside_ppfd_ratio_percent"] == 50
+    assert result["dli_mol_m2_day"] is None
+    assert result["inside_minus_outside_co2_ppm"] == -70
+    rows = {row["metric"]: row for row in result["expert"]["diagnoses"]}
+    assert rows["rootzone_temp_c"]["target"] == 25
+    assert rows["co2_ppm"]["target"] == 400
+    assert rows["rootzone_vwc_percent"]["target"] == 25
+    assert result["automatic_actuator_commands"] == []
+    partial = api_client.post(
+        "/climate/manual-reading",
+        json={**reading, "indoor_light_spectrum": None, "reference_limits": {}},
+    ).json()
+    assert partial["light_snapshot"]["inside"]["ppfd_umol_m2_s"] is None
+    assert set(partial["expert"]["missing_documented_ranges"]) == {"co2_ppm", "rootzone_vwc_percent"}
+    assert api_client.post(
+        "/climate/manual-reading", json={**reading, "indoor_light_spectrum": "unknown"}
+    ).status_code == 422
