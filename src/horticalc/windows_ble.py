@@ -13,7 +13,7 @@ import time
 from contextlib import contextmanager, suppress
 from pathlib import Path
 
-from .injection_session import (
+from .injection_gateway import (
     GatewayFrame,
     GatewayProof,
     GatewayReviewRequest,
