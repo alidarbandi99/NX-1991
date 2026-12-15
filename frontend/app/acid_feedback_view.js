@@ -1,5 +1,5 @@
 import { industrialText, industrialError, diagnosticLabel, diagnosticWarning } from "./industrial_display.js";
-import { parseAssayInput } from "./formatting.js";
+import { requireDecimalInput } from "./formatting.js";
 import { createAcidReportView } from "./acid_report_view.js";
 
 // C16.4 structured, explicitly supplied simulation observations; no physical writes.
@@ -7,10 +7,7 @@ const sensorNames = ["ph_inlet", "ph", "temperature_inlet", "temperature"];
 const unit = name => name.startsWith("ph") ? "pH" : "°C";
 
 function numberField(field) {
-  const raw = field.value.trim();
-  const value = parseAssayInput(raw);
-  if (!raw || !Number.isFinite(value)) throw new Error("Missing or invalid " + field.dataset.acidFeedbackField);
-  return value;
+  return requireDecimalInput(field.value, field.dataset.acidFeedbackField);
 }
 
 function fieldsPanel(textElement, parent, specs, onChange, t) {

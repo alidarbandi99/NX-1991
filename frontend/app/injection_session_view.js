@@ -1,6 +1,6 @@
 import { createAcidFeedbackView, acidSensorInputs } from "./acid_feedback_view.js";
 import { panelRequestStatus, receiptProbeControls } from "./industrial_receipt_view.js";
-import { parseAssayInput } from "./formatting.js";
+import { parseAssayInput, requireDecimalInput } from "./formatting.js";
 
 import { diagnosticWarning, industrialText, industrialError } from "./industrial_display.js";
 import { feedbackTable } from "./injection_feedback_view.js";
@@ -304,10 +304,7 @@ export function createAcidCapacityForm({ api, t, textElement, getPayload, getPro
   const sensorInput = acidSensorInputs({ t, textElement, onChange: () => { requestGate.invalidate(); clear(); } });
   panel.append(sensorInput.panel);
   function number(key) {
-    const raw = fields[key].value.trim();
-    const value = parseAssayInput(raw);
-    if (!raw || !Number.isFinite(value)) throw new Error("Missing or invalid " + key);
-    return value;
+    return requireDecimalInput(fields[key].value, key);
   }
   function textValue(key) {
     const value = fields[key].value.trim();

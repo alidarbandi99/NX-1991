@@ -18,6 +18,14 @@ export function parseAssayInput(raw) {
   return Number.isFinite(parsed) ? parsed : Number.NaN;
 }
 
+// Required decimal fields retain their existing error contract and reject missing or malformed input.
+export function requireDecimalInput(raw, fieldName) {
+  const text = raw.trim();
+  const value = parseAssayInput(text);
+  if (!text || !Number.isFinite(value)) throw new Error("Missing or invalid " + fieldName);
+  return value;
+}
+
 // A malformed draft must not become null, zero or NaN in a JSON snapshot.
 export function numericDraft(raw, scale = 1) {
   const value = parseAssayInput(raw);
