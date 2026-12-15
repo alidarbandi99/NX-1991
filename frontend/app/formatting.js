@@ -20,9 +20,8 @@ export function parseAssayInput(raw) {
 
 // Required decimal fields retain their existing error contract and reject missing or malformed input.
 export function requireDecimalInput(raw, fieldName) {
-  const text = raw.trim();
-  const value = parseAssayInput(text);
-  if (!text || !Number.isFinite(value)) throw new Error("Missing or invalid " + fieldName);
+  const value = parseAssayInput(raw);
+  if (!Number.isFinite(value)) throw new Error("Missing or invalid " + fieldName);
   return value;
 }
 

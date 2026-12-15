@@ -1,10 +1,6 @@
-import { storageGet, storageSet } from "./storage.js";
+import { storageGet, storageSet, isStoredFingerprint as fingerprint } from "./storage.js";
 
 const key = "horticalc.injection_draft.v1";
-
-function fingerprint(value) {
-  return typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
-}
 
 function safeDraft(draft) {
   return draft?.schema === "agrinest.injection-targets" && draft.schema_version === 1

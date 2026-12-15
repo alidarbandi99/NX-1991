@@ -1,3 +1,8 @@
+// Stored evidence fingerprints must retain the original lowercase SHA-256 hex format.
+export function isStoredFingerprint(value) {
+  return typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+}
+
 // Strict reads distinguish absent data from malformed or inaccessible data.
 // Settings and drafts retain their existing best-effort API below.
 export function readStoredJson(key, fallback, storage = globalThis.localStorage) {

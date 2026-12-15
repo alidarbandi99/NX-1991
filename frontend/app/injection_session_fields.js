@@ -1,4 +1,4 @@
-import { parseAssayInput } from "./formatting.js";
+import { parseAssayInput, requireDecimalInput } from "./formatting.js";
 import { diagnosticLabel, industrialText } from "./industrial_display.js";
 
 export function applyAcidReceipt(session, acidOnly, getConfirmedAcidReceipt) {
@@ -193,10 +193,7 @@ export function modeControls({ mode, t, textElement, clear }) {
     ec.hidden = !["target_ec", "hybrid"].includes(mode.value);
   }
   function numeric(key) {
-    const raw = fields[key].value.trim();
-    const value = parseAssayInput(raw);
-    if (!raw || !Number.isFinite(value)) throw new Error("Missing or invalid " + key);
-    return value;
+    return requireDecimalInput(fields[key].value, key);
   }
   function apply(settings) {
     if (ec.hidden) {

@@ -1,10 +1,10 @@
-import { readStoredJson, writeStoredJson } from "./storage.js";
+import { readStoredJson, writeStoredJson, isStoredFingerprint } from "./storage.js";
 import { industrialText, industrialError, diagnosticLabel, diagnosticWarning } from "./industrial_display.js";
 import { gatewayCheckpointBackend, hasAuthenticatedBinding, readGatewayEvidence, reviewGatewayCheckpoint } from "./ble_gateway.js";
 import { isLocalRuntime } from "../runtime/client.js";
 import { virtualWiredControls } from "./virtual_wired_view.js";
 import { flowmeterConversionControls } from "./flowmeter_conversion_view.js";
-import { parseAssayInput, numericDraft } from "./formatting.js";
+import { parseAssayInput, numericDraft, requireDecimalInput } from "./formatting.js";
 
 const key = "horticalc.equipment_profiles.v1";
 export const equipmentProfilesChanged = "horticalc:equipment-profiles-changed";
@@ -13,7 +13,7 @@ function validDescriptor(item) {
   return typeof item?.profile?.profile_id === "string"
     && /^[a-zA-Z0-9_-]{1,80}$/.test(item.profile.profile_id)
     && Number.isSafeInteger(item.profile.revision) && item.profile.revision >= 1
-    && typeof item.fingerprint === "string" && /^[a-f0-9]{64}$/.test(item.fingerprint)
+    && isStoredFingerprint(item.fingerprint)
     && item.hardware_command === false;
 }
 
@@ -85,9 +85,7 @@ export function equipmentNumericDraft(raw) {
 }
 
 export function requiredEquipmentNumber(raw, label) {
-  const value = parseAssayInput(raw);
-  if (!Number.isFinite(value)) throw new Error("Missing or invalid " + label);
-  return value;
+  return requireDecimalInput(raw, label);
 }
 
 function wiredEndpointField(t, key, type, choices = []) {

@@ -1,6 +1,6 @@
 import { downloadBlob } from "./download.js";
 import { industrialText } from "./industrial_display.js";
-import { readStoredJson, storageSet } from "./storage.js";
+import { readStoredJson, storageSet, isStoredFingerprint as isFingerprint } from "./storage.js";
 
 const key = "horticalc.acid_simulation_report.v1";
 const columns = [
@@ -14,10 +14,6 @@ const columns = [
   "temperature_inlet_status", "temperature_inlet_quality", "temperature", "temperature_sampled_at_s",
   "temperature_status", "temperature_quality", "warnings",
 ];
-
-function isFingerprint(value) {
-  return typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
-}
 
 const numericColumns = new Set(columns.filter(name => /(?:_liters|_at_s|_m3_h|_l_per_h)$/.test(name)));
 for (const name of ["ph_inlet", "ph", "temperature_inlet", "temperature"]) numericColumns.add(name);
