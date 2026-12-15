@@ -1141,10 +1141,6 @@ html[lang="fa"] #climateDetailPanel :is(.cs-grid, .cs-actions, .cs-report-action
   font-size: .78rem;
 }
 
-#climateDetailPanel .cs-light-mode {
-  max-inline-size: none;
-}
-
 #climateDetailPanel .cs-light-pair select {
   min-inline-size: 0;
 }
