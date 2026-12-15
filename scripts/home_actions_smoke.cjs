@@ -27,7 +27,7 @@ async function assertApprovedHomeActions(page) {
   }
   const quick = page.locator("#homeV3 .hv3-action:visible");
   assert.deepEqual(await quick.evaluateAll(items => items.map(button => button.dataset.dashboardRoute)),
-    ["solver", "water-lab", "soil", "tissue", "climate", "reports"]);
+    ["solver", "water-lab", "soil", "tissue", "climate", "stocks"]);
   for (const button of await quick.all()) assert.equal(await button.isEnabled(), true);
   await page.locator("#homeV3 .hv3-log-water").click();
   await page.locator("#dashboardFieldLog[open][data-navigation-key=irrigation] #dashboardIrrigationForm").waitFor();
@@ -55,10 +55,8 @@ async function assertApprovedHomeActions(page) {
   await page.locator('#dashboardMenu form[method="dialog"] button').click();
   await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
   const modulesTab = page.locator('#mobileAppNavigation [data-dashboard-route="modules"]');
-  for (const [route, destination] of [["solver","#nutritionOverview"],["water-lab","#waterLabOverview"],["soil","#soilTestDialog"],["tissue","#plantTissueDialog"],["reports","#mobileReports"],["stocks","#industrialOverview"]]) {
-    const action = route === "stocks" ? "solver" : route;
-    await page.locator(`#homeV3 .hv3-actiongrid [data-dashboard-route="${action}"]`).click();
-    if (route === "stocks") await page.locator("#nutritionWorkbench #nutritionIndustrial").click();
+  for (const [route, destination] of [["solver","#nutritionOverview"],["water-lab","#waterLabOverview"],["soil","#soilTestDialog"],["tissue","#plantTissueDialog"],["stocks","#industrialOverview"]]) {
+    await page.locator(`#homeV3 .hv3-actiongrid [data-dashboard-route="${route}"]`).click();
     await page.locator(destination).waitFor({state:"visible"});
     await page.locator('#mobileAppNavigation [data-dashboard-route="home"]').click();
     await page.locator("#homeV3").waitFor({state:"visible"});

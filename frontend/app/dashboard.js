@@ -475,7 +475,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     // Reports must open the existing saved-record workspaces, not the
     // generic lab overview. The same shell owns Back and Forward.
     if (openReportRoute(button, route)) return;
-    if (route === "solver" && (mobile || button.closest("#mobileModules, .dash-tiles"))) shell.show("nutrition");
+    if (route === "solver" && (mobile || button.closest("#mobileModules"))) shell.show("nutrition");
     else if (route === "stocks" && mobile) shell.show("stocks", { detail: "overview" });
     else if (route === "soil" && button.closest("#mobileAtlas")) {
       shell.show("soil", { detail: "analysis" });
