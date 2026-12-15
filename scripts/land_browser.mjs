@@ -230,6 +230,12 @@ try{
   await page.locator("#landDownloadRaster").click();await page.waitForFunction(()=>document.querySelector("#landStatus").textContent.includes("ذخیره شد"),null,{timeout:145000});
   assert.ok(await page.locator("#landOutput img").count()>0,"Actual calibrated raster index map");
   const rasterID=await page.locator("#landRecords").inputValue();
+  const walk=page.locator("#landOutput .atlas-walk");
+  await walk.waitFor();
+  assert.equal(await walk.getAttribute("dir"),"rtl");
+  assert.match(await walk.innerText(),/راهنمای بازدید زمین/);
+  assert.doesNotMatch(await walk.innerText(),/Microsoft Planetary|Earth Search|https:\/\//);
+  assert.ok(await walk.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   const nativeImage=await page.evaluate(async()=>{
     const {listReports}=await import("/app/land_store.js");
     const {downloadTrueColor}=await import("/app/land_raster.js");
@@ -280,6 +286,12 @@ try{
   const evidenceLink=compact.locator("a");
   assert.equal(new URL(await evidenceLink.getAttribute("href")).protocol,"https:");
   await compact.locator(".atlas-compact-close").click();
+  await atlas.locator('[data-atlas-target="report"]').click();
+  await walk.waitFor();
+  assert.equal(await page.locator("#landOutput .atlas-measurements").evaluate(el=>el.open),false);
+  await page.locator("#landOutput .atlas-measurements summary").click();
+  await page.locator("#landOutput .atlas-measurements select").first().waitFor();
+  await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
   await atlas.locator('[data-atlas-target="advanced"]').click();
   await compact.waitFor();
   assert.equal(await compact.locator("[data-atlas-choice]").count(),11);

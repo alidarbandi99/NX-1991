@@ -1,3 +1,5 @@
+import { fieldWalk } from "./atlas_scouting.js";
+import { walkText } from "./atlas_walk_text.js";
 import { readAtlasView, matchesView, rememberAtlasView } from "./atlas_view.js";
 import { saveReport } from "./land_store.js";
 import { fetchWorld, PREVIEW_LAYERS } from "./land_layers.js";
@@ -11,6 +13,10 @@ import { fieldGeometryKey } from "./land_core.js";
 import { comparableRasters } from "./land_dossier.js";
 
 const INDEX_KEYS = ["ndvi", "ndmi", "ndwi", "ndre"];
+export function latestAtlasRaster(records) {
+  return records.filter(r=>r.data?.kind==="raster").sort((a,b)=>
+    Date.parse(b.data.scene.datetime)-Date.parse(a.data.scene.datetime) || b.saved.localeCompare(a.saved))[0];
+}
 const newest = (records) => [...records].sort((a, b) => b.saved.localeCompare(a.saved))[0];
 
 // Choose one acquired scene, never silently combine dates or different sources.
@@ -30,6 +36,8 @@ export function atlasIndexEvidence(records) {
         const stats = rasterIndex(data, key);
         result.values[key] = stats.mean;
         const quality = evidenceQuality(stats);
+        result.qualities ??= {};
+        result.qualities[key]=quality;
         if (result.quality !== "limited" && (quality !== "adequate" || result.quality === null)) result.quality = quality;
         result.records[key] = latest;
       } catch { /* no valid pixels or invalid saved bands: no measurement */ }
@@ -211,6 +219,24 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     for(let n=1;n<series.length;n++){const a=series[n-1],b=series[n];if(!points.includes(a)||!points.includes(b))continue;const line=document.createElementNS(ns,"line");for(const [k,v] of Object.entries({x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:"var(--ag-green)","stroke-width":2}))line.setAttribute(k,v);svg.prepend(line);}
     root.append(svg);const dates=document.createElement("small");dates.textContent=points[0].date.slice(0,10)+" — "+points.at(-1).date.slice(0,10);root.append(dates);
   }
+  function updateWalkNote(d) {
+    const message=byId("atlasQualityMessage");
+    const use=selectedField()?.field.use;
+    const roof=message.parentElement.querySelector('[data-i18n="land.greenhouseWarning"]');
+    if(roof)roof.hidden=use!=="greenhouse" || d?.kind==="raster";
+    message.textContent=evidence.date?tr("quality_"+(evidence.quality||"unknown")):tr("atlasAwait");
+    if(d?.kind!=="raster")return;
+    const report=fieldWalk(d,use),t=walkText(i18n.getLocale());
+    message.textContent=t(report.state);
+    const places=["nw","ne","sw","se"];
+    report.zones.forEach(({flags},i)=>{
+      if(!flags.length)return;
+      const line=document.createElement("span");
+      line.className="atlas-walk-note";
+      line.textContent=[t(places[i]),...flags.map(t)].join(" · ");
+      message.append(line);
+    });
+  }
   function renderEvidence(matches, format) {
     if (evidenceRecords !== allRecords || evidenceField !== selectedField()) {
       evidence = atlasIndexEvidence(matches);
@@ -220,7 +246,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     for (const key of INDEX_KEYS) {
       const value = evidence.values[key];
       root.querySelector('[data-atlas-value="' + key + '"]').textContent = Number.isFinite(value) ? format.format(value) : "—";
-      root.querySelector('[data-atlas-quality="' + key + '"]').textContent = Number.isFinite(value)?tr("quality_"+(evidence.quality||"unknown")):tr("atlasAwait");
+      root.querySelector('[data-atlas-quality="' + key + '"]').textContent = Number.isFinite(value)?tr("quality_"+(evidence.qualities?.[key]||evidence.quality||"unknown")):tr("atlasAwait");
     }
     const note = byId("atlasIndexEvidence");
     note.hidden = !evidence.date;
@@ -231,7 +257,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     byId("atlasMeta1").textContent=stat?format.format(stat.count)+" · "+format.format(stat.valid_percent)+"%":"—";
     byId("atlasMeta2").textContent=d?.kind==="raster"?"Sentinel-2 · "+(d.provider||"earth"):d?.kind==="index"?"EOPF":"—";
     byId("atlasMeta3").textContent=d?.resolution_m?d.resolution_m+" m":"—";
-    byId("atlasQualityMessage").textContent=evidence.date?tr("quality_"+(evidence.quality||"unknown")):tr("atlasAwait");
+    updateWalkNote(d);
     renderTrend(format);
     note.textContent = evidence.date ? evidence.date.slice(0, 10) + " · " + (evidence.masked ? tr("quality_" + (evidence.quality || "unknown")) + " · " : "") + tr(evidence.masked ? "rasterWarning" : "indexWarning") : "";
   }
@@ -328,6 +354,14 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     void landAssessment.open({ fieldId, newField, target, layer: options.layer, index: options.index, property: options.property });
   }
 
+  function actionRecord(target,kinds,records) {
+    if(kinds)return newest(records.filter(r=>kinds.includes(r.data?.kind)));
+    if(target==="source")return newest(Object.values(evidence.records)) || displayedMap || newest(records.filter(r=>r.data));
+    if(target==="terrain")return latestAtlasRaster(records.filter(r=>r.data?.provider!=="planetary"));
+    if(target==="advanced")return latestAtlasRaster(records);
+    if(target==="report")return latestAtlasRaster(records) || newest(records.filter(r=>r.data));
+    return null;
+  }
   function openTarget(target) {
     const targets = {
       archive: "landRecords", history:"landRecords", advanced:"landOutput", terrain:"landTerrain", add: "landName", details: "landName", report: "landOutput",
@@ -335,10 +369,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     };
     const kinds = { scenes: ["sentinel", "eopf"], soil: ["soilgrids"], analyze: ["raster", "sentinel", "eopf"] }[target];
     const records = fieldRecords();
-    const record = kinds ? newest(records.filter(r => kinds.includes(r.data?.kind))) :
-      target === "source" ? newest(Object.values(evidence.records)) || displayedMap || newest(records.filter(r=>r.data)) :
-      ["advanced","terrain"].includes(target) ? newest(records.filter(r=>r.data?.kind==="raster"&&(target!=="terrain"||r.data.provider!=="planetary"))) :
-      target === "report" ? newest(records.filter(r => r.data)) : null;
+    const record = actionRecord(target,kinds,records);
     const route = { add: "map-add", layers: "map-layers", boundary:"map-boundary" }[target] || "map-details";
     if(target==="advanced"&&!record){openDetails(route,{target:"landAnalyzeAll"});return;}
     if(target==="advanced"){landAssessment.chooseRasterIndex(index=>openDetails(route,{target:"landOutput",record,index}));return;}

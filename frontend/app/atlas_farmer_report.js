@@ -1,0 +1,59 @@
+import { fieldWalk } from "./atlas_scouting.js";
+import { walkText } from "./atlas_walk_text.js";
+import { printFarmerReport, farmerReportText, downloadFarmerText } from "./farmer_report.js";
+
+function el(tag,text){
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  return node;
+}
+const directions=["nw","ne","sw","se"];
+function addRows(report,result,t){
+  const table=el("table"),head=el("thead"),header=el("tr"),body=el("tbody");
+  for(const key of ["place","finding","task"]){
+    const cell=el("th",t(key));
+    cell.scope="col";
+    header.append(cell);
+  }
+  head.append(header);
+  for(const flag of ["pond","dry","thin","pale","moist"]){
+    const places=directions.filter((_,i)=>result.zones[i].flags.includes(flag));
+    if(!places.length)continue;
+    const row=el("tr"),place=el("th",places.map(t).join(" · "));
+    place.scope="row";
+    row.dataset.walkFlag=flag;
+    row.append(place,el("td",t(flag)),el("td",t(flag+"Do")));
+    body.append(row);
+  }
+  table.append(head,body);
+  report.append(table);
+}
+
+export function renderWalk(root,field,data,i18n){
+  const locale=i18n.getLocale(), t=walkText(locale);
+  const result=fieldWalk(data,field.use);
+  const report=el("article");
+  report.className="atlas-walk";
+  report.dir=locale==="fa"?"rtl":"ltr";
+  report.dataset.walkState=result.state;
+  const date=new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"});
+  report.append(el("h3",t("title")+" · "+field.name),el("p",[field.crop,i18n.t("land."+field.use),
+    t("date")+" "+date.format(new Date(data.scene.datetime))].filter(Boolean).join(" · ")));
+  report.append(el("p",t(result.state)));
+  report.firstElementChild.className="atlas-walk-print";
+  if(result.state==="visit")addRows(report,result,t);
+  if(result.partial)report.append(el("p",t("partial")));
+  const actions=el("div");
+  actions.className="land-actions";
+  const print=el("button",i18n.t("science.climatePrint")),save=el("button",i18n.t("common.save")+" · TXT");
+  print.type=save.type="button";
+  print.onclick=()=>printFarmerReport(report,i18n,true);
+  save.onclick=()=>downloadFarmerText(farmerReportText(report),"atlas-"+data.scene.datetime.slice(0,10));
+  actions.append(print,save);
+  root.append(report,actions);
+  const technical=el("details");
+  technical.className="atlas-measurements";
+  technical.append(el("summary",t("more")));
+  root.append(technical);
+  return technical;
+}

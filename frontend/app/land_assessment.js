@@ -1,3 +1,4 @@
+import { renderWalk } from "./atlas_farmer_report.js";
 import { mountAtlasInputEditors } from "./land_inputs.js";
 import { localDay } from "./dashboard_data.js";
 import { bindCropSuggestions } from "./crop_suggestions.js";
@@ -106,10 +107,15 @@ export function mountLandAssessment({ i18n, shell, api }) {
     const [low,high]=rasterDisplayRange(index);
     const canvas=document.createElement("canvas");canvas.width=d.grid.width;canvas.height=d.grid.height;
     const ctx=canvas.getContext("2d"),img=ctx.createImageData(canvas.width,canvas.height);
+    const water=["ndwi","mndwi"].includes(index);
     for(let i=0;i<stats.pixels.length;i++){
       const v=stats.pixels[i];if(!Number.isFinite(v))continue;
       const ratio=Math.max(0,Math.min(1,(v-low)/(high-low)));
-      img.data[i*4]=Math.round(255*(1-ratio));img.data[i*4+1]=Math.round(255*ratio);img.data[i*4+2]=64;img.data[i*4+3]=255;
+      const strength=index==="msi"?1-ratio:ratio;
+      img.data[i*4]=Math.round(255*(1-strength));
+      img.data[i*4+1]=Math.round(130+90*strength);
+      img.data[i*4+2]=water?Math.round(65+190*strength):64;
+      img.data[i*4+3]=255;
     }
     ctx.putImageData(img,0,0);image(root,canvas.toDataURL("image/png"),index);
     line(root,t("rasterLegendScaled")+" "+low+" → "+high);
@@ -157,7 +163,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
     const index=reportIndex||q("landIndex").value,scope=reportScope;
     const stats=rasterIndex(d,index,scope);
     analysisSelect(root,t("index"),RASTER_INDEX_KEYS.map(key=>[key,key.toUpperCase()]),index,value=>{reportIndex=value;});
-    analysisSelect(root,t("surfaceScope"),["surface","land","vegetation"].map(key=>[key,t("scope_"+key)]),scope,value=>{reportScope=value;});
+    analysisSelect(root,t("surfaceScope"),["surface","land","vegetation"].map(key=>[key,t("scope_"+key)]),scope,value=>{reportScope=value;reportIndex=index;});
     renderRasterSummary(root,d,stats,index,scope);
     const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
     for(const k of ["mean","min","max","count","valid_percent","field_count","clear_percent","vegetation_percent"])
@@ -208,10 +214,22 @@ export function mountLandAssessment({ i18n, shell, api }) {
       if(d?.kind==="raster"&&d.provider!=="planetary")trueColorControl(root,d,true);else line(root,t("atlasAwait"));
       return;
     }
-    line(root,f.name,"h3");line(root,f.crop+" | "+t(f.use)+" | "+f.area_ha.toFixed(3)+" ha");
-    if(f.notes)line(root,f.notes);line(root,f.box.join(", "));
-    if(!d)return;
-    renderRecordData(root,d,f);
+    renderFieldData(root,d,f);
+  }
+  function renderFieldData(root,d,f) {
+    const technical=d?.kind==="raster" ? renderWalk(root,f,d,i18n) : root;
+    if (technical!==root) technical.open=landPage!=="report" || Boolean(reportIndex);
+    if(landPage==="report" && d?.kind!=="raster"){
+      const next=document.createElement("button");
+      next.type="button";
+      next.textContent=analyzeAll.textContent;
+      next.onclick=()=>open({fieldId:record.id,target:"landAnalyzeAll"});
+      root.append(next);
+    }
+    line(technical,f.name,"h3");line(technical,f.crop+" | "+t(f.use)+" | "+f.area_ha.toFixed(3)+" ha");
+    if(f.notes)line(technical,f.notes);
+    line(technical,f.box.join(", "));
+    if(d)renderRecordData(technical,d,f);
   }
   async function refresh(selected, current = () => true) {
     const next = await listReports();
@@ -482,7 +500,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
   analyzeAll.className = "btn btn--primary";
   const analyzeWords = {
     en:"Calculate NDVI, NDMI, NDWI and NDRE from one scene",
-    fa:"محاسبه NDVI، NDMI، NDWI و NDRE از یک تصویر",
+    fa:"تحلیل تصویر و تهیه گزارش بازدید زمین",
     de:"NDVI, NDMI, NDWI und NDRE aus einer Szene berechnen",
     es:"Calcular NDVI, NDMI, NDWI y NDRE de una escena",
     nl:"Bereken NDVI, NDMI, NDWI en NDRE uit één opname",

@@ -1058,3 +1058,127 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
   max-height:18dvh;
   overflow:auto;
 }
+
+#mobileAtlas #landOutput .atlas-walk {
+  text-align:start;
+  background:var(--ag-surface);
+  border:1px solid var(--ag-stem-border);
+  border-radius:14px;
+  padding:12px;
+  margin-bottom:12px;
+  line-height:1.85;
+  min-width:0;
+}
+
+#mobileAtlas #landOutput .atlas-walk h3 {
+  color:var(--ag-green);
+  font-size:20px;
+  line-height:1.6;
+}
+
+#mobileAtlas #landOutput .atlas-walk p {
+  font-size:16px;
+  line-height:1.85;
+  color:var(--ag-text);
+  margin:8px 0;
+}
+
+#mobileAtlas #landOutput .atlas-walk p:first-of-type {
+  color:var(--ag-muted);
+  font-size:14px;
+}
+
+#mobileAtlas #landAssessmentDialog #landOutput .atlas-walk table {
+  table-layout:fixed;
+  min-width:0;
+  width:100%;
+  font-size:15px;
+}
+
+#mobileAtlas #landAssessmentDialog #landOutput .atlas-walk :is(th,td) {
+  white-space:normal;
+  line-height:1.8;
+  vertical-align:top;
+  overflow-wrap:break-word;
+  color:var(--ag-text);
+}
+
+#mobileAtlas #landAssessmentDialog #landOutput .atlas-walk thead th {
+  background:var(--ag-stem-panel);
+  color:var(--ag-green);
+}
+
+.atlas-walk th:first-child {width:20%}
+.atlas-walk th:nth-child(2) {width:30%}
+
+#mobileAtlas #landAssessmentDialog #landOutput .atlas-walk [scope="row"] {
+  color:var(--ag-cyan);
+  font-weight:800;
+}
+
+#mobileAtlas .atlas-measurements summary {
+  padding:12px;
+  color:var(--ag-cyan);
+  font-weight:700;
+  cursor:pointer;
+}
+
+@media screen and (width <= 580px) {
+  #mobileAtlas #landOutput .atlas-walk thead {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+  }
+
+  #mobileAtlas #landOutput .atlas-walk :is(table,tbody) {display:block}
+
+  #mobileAtlas #landOutput .atlas-walk tr {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+    margin-block:10px;
+    border-radius:10px;
+    background:var(--ag-background);
+    border-inline-start:4px solid var(--ag-amber);
+  }
+
+  #mobileAtlas #landOutput .atlas-walk :is([data-walk-flag="pond"],[data-walk-flag="moist"]) {
+    border-inline-start-color:var(--ag-blue);
+  }
+
+  #mobileAtlas #landOutput .atlas-walk th {width:auto}
+
+  #mobileAtlas #landOutput .atlas-walk td:last-child {
+    grid-column:1/-1;
+    font-size:16px;
+  }
+}
+
+@media print {
+  #sciencePrintableSheet:has(.atlas-walk-print) table {
+    width:100%;
+    border-collapse:collapse;
+  }
+
+  #sciencePrintableSheet:has(.atlas-walk-print) :is(th,td) {
+    padding:8pt;
+    text-align:start;
+    border:1px solid var(--ag-border);
+    line-height:1.6;
+  }
+
+  #sciencePrintableSheet:has(.atlas-walk-print) tr {break-inside:avoid}
+}
+
+#mobileAtlas .atlas-walk-note {
+  display:block;
+  padding:8px;
+  margin-block:6px;
+  background:var(--ag-stem-panel);
+  color:var(--ag-text);
+  line-height:1.8;
+  font-size:15px;
+  border-inline-start:3px solid var(--ag-amber);
+  unicode-bidi:plaintext;
+}

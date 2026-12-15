@@ -240,9 +240,33 @@ function calibratedIndex(index,a,b,av,bv){
 }
 export function rasterIndex(d,index,scope="surface"){
   validateRaster(d);if(!RASTER_INDEX_KEYS.includes(index)||!Object.prototype.hasOwnProperty.call(SURFACE_SCOPES,scope))throw invalid();
-  const [ak,bk]=RATIOS[index]||EXTRA_INDEX_BANDS[index],a=d.bands[ak],b=d.bands[bk],n=d.grid.width*d.grid.height;
-  const av=unpack(a.raw,n),bv=unpack(b.raw,n),scl=unpack(d.bands.scl.raw,n);
-  const mask=d.footprint===undefined?null:unpack(d.footprint,n);
+  return computeIndex(d,index,scope,decodedBands(d));
+}
+
+function decodedBands(d) {
+  const n=d.grid.width*d.grid.height, values=new Map();
+  const band=key=>{
+    if(!values.has(key))values.set(key,unpack(d.bands[key].raw,n));
+    return values.get(key);
+  };
+  return {n,band,scl:band("scl"),mask:d.footprint===undefined?null:unpack(d.footprint,n)};
+}
+
+// Reuse the calibrated calculation and a single decoded scene for field scouting.
+export function scoutingBands(d) {
+  validateRaster(d);
+  const decoded=decodedBands(d);
+  const indices={};
+  for(const key of RASTER_INDEX_KEYS){
+    const scope=["ndwi","mndwi"].includes(key)?"surface":"vegetation";
+    indices[key]=computeIndex(d,key,scope,decoded);
+  }
+  return {indices,mask:decoded.mask,scl:decoded.scl};
+}
+
+function computeIndex(d,index,scope,{n,band,scl,mask}){
+  const [ak,bk]=RATIOS[index]||EXTRA_INDEX_BANDS[index],a=d.bands[ak],b=d.bands[bk];
+  const av=band(ak),bv=band(bk);
   const pixels=new Float32Array(n).fill(NaN);let count=0,sum=0,min=Infinity,max=-Infinity,inside=0,clear=0,vegetation=0;
   for(let i=0;i<n;i++){
     if(mask&&!mask[i])continue;
