@@ -46,10 +46,16 @@ jobs:
           HORTICALC_NUTRITION_SCREENSHOTS: /tmp/nutrition-screenshots
         run: python -m pytest -q -s tests/test_frontend_browser_smoke.py -k nutrition_manual_e2e_smoke
       - name: Real nutrition UI and calculation with screenshots
+        if: always()
         env:
           PYTHONPATH: src:.
           HORTICALC_NUTRITION_SCREENSHOTS: /tmp/nutrition-screenshots
         run: python -m pytest -q -s tests/test_frontend_browser_smoke.py -k nutrition_detail_smoke
+      - name: Industrial irrigation acid remains independently tested
+        if: always()
+        env:
+          PYTHONPATH: src:.
+        run: python -m pytest -q -s tests/test_frontend_browser_smoke.py -k manual_acid_smoke
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

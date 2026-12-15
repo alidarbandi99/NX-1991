@@ -10,8 +10,8 @@ const routes = [
   ...["cultivation","substrates","crop","stage"].map(key=>[key,"[data-choice-value]"]),
   ["formula",".nutrition-formula-list"],["fertilizer","#solverAllowedFertilizers"],
   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],
-  ["acid",'[data-acid-chemical="irrigation"]'],["prepAcid",'[data-acid-edit="chemical"]'],
-  ["method","#stockDeliveryMode:visible"],["temperature",'[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]'],["comparison","#solverTargetsResultsTable:visible, .solver-results-empty:visible"],
+  ["prepAcid",'[data-acid-edit="chemical"]'],
+  ["method","#stockDeliveryMode:visible"],["temperature",'[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]'],["comparison","[data-farmer-summary-comparison]:visible, .hint:visible"],
   ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
   ["report",".nutrition-report-content, .hint"],["guide",".nutrition-guide-lab"],
   ["waterBank",".nutrition-formula-list"],
@@ -138,7 +138,7 @@ async function exerciseMainButtons(page) {
   assert.deepEqual(actions, [
     "guide", "history", "report", "water", "ro",
     "cultivation", "substrates", "crop", "stage", "method", "formula", "fertilizer", "economics", "overrides",
-    "acid", "prepAcid", "temperature", "output", "targets",
+    "prepAcid", "temperature", "output", "targets",
     "checks", "calculate",
   ]);
   for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {

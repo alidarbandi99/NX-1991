@@ -215,11 +215,11 @@ async function assertNutritionReportRoute(page) {
   await comparison.click();
   await panel.locator("[data-farmer-summary-comparison]").waitFor({state:"visible"});
   assert.equal(await panel.locator("[data-farmer-summary-comparison] thead th").count(),4);
-  const technical=panel.locator("details").filter({has:panel.locator("#solverTargetsResultsTable")});
-  await technical.locator("summary").first().click();
-  await panel.locator("#solverTargetsResultsTable").waitFor({state:"visible"});
   assert.equal(await panel.getAttribute("data-navigation-key"), "comparison");
   await page.waitForFunction(() => document.activeElement?.id === "nutritionDetailTitle");
+  const technical=panel.locator(".nutrition-legacy-comparison");
+  await technical.locator(":scope > summary").click();
+  await technical.locator("#solverTargetsResultsTable").waitFor({state:"visible"});
   await close();
   await page.locator("#nutritionWorkbench").waitFor({state:"visible"});
 }

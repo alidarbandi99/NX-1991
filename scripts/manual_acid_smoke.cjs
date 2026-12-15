@@ -39,6 +39,15 @@ const executablePath = process.env.HORTICALC_BROWSER_PATH || candidates.find(can
     await page.locator('[data-shell-view="stocks"]').click();
     await page.locator("#stockDeliveryMode").selectOption("direct");
     await page.locator('[data-acid-water-field="measured_ph"]').fill("7.5");
+    const bank=page.locator('select[data-acid-bank="irrigation"]').first();
+    assert.deepEqual(await bank.locator("option").evaluateAll(options=>options.map(option=>option.value)),["","HNO3","H2SO4","H3PO4","C6H8O7","urea_sulfuric"]);
+    const alkalinity=page.locator('[data-acid-water-field="alkalinity_mg_l_as_caco3"]');
+    await page.locator("[data-acid-alkalinity-basis]").selectOption("auto");
+    assert.equal(await alkalinity.isVisible(),false);
+    assert.equal(await alkalinity.inputValue(),"");
+    await page.locator("[data-acid-alkalinity-basis]").selectOption("meq");
+    await page.locator("[data-acid-alkalinity-meq]").fill("2.4");
+    assert.ok(Math.abs(Number(await alkalinity.inputValue())-120.096)<1e-8);
     await page.locator("[data-acid-alkalinity-basis]").selectOption("mg");
     await page.locator('[data-acid-water-field="alkalinity_mg_l_as_caco3"]').fill("120");
     await page.locator('select[data-acid-chemical="irrigation"]').first().selectOption("HNO3");

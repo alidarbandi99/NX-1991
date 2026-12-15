@@ -86,7 +86,7 @@ const { chromium } = require("playwright");
     if (await panel.locator("#nutritionFertilizerMode").getAttribute("aria-checked")==="false") await panel.locator("#nutritionFertilizerMode").click();
     await panel.locator("#nutritionFertilizerConfirm").click();
     await panel.waitFor({state:"hidden"});
-    for(const key of ["fertilizer","economics","overrides","acid","prepAcid"]){
+    for(const key of ["fertilizer","economics","overrides","prepAcid"]){
       await open(key);await capture("08-"+key);await close();
     }
     // Measured inlet temperature remains in Water Analysis; advanced policy is separate.

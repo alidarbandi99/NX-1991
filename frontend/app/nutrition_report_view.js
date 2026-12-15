@@ -55,6 +55,7 @@ export function renderFarmerDocument(root,doc,locale) {
   root.replaceChildren();
   root.dir=locale==="fa"?"rtl":"ltr";
   root.lang=locale;
+  // Keep the structured report accessible without changing any engine values.
   root.append(el("h3",doc.title));
   if(doc.statusTitle||doc.notices.length) {
     const notice=el("div",null,"nutrition-report-notice");

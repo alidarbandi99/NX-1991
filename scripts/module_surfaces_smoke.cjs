@@ -131,14 +131,13 @@ async function assertNutritionDetailControls(page) {
     ["water", "#waterValuesTable"], ["ro", "#nutritionRoDraft"],
     ["formula", ".nutrition-formula-list"], ["fertilizer", "#solverAllowedFertilizers"],
     ["targets", "#solverTargetsTable"],
-    ["acid", '[data-acid-chemical="irrigation"]'],
+    ["prepAcid", '[data-acid-edit="chemical"]'], ["temperature", '[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]'],
     ["method", "#stockDeliveryMode"], ["output", "button"],
     ["history", "#solverHistoryCard"],
   ];
-  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperature"]').count(), 0);
-  const volume = page.locator('#nutritionOverview [data-nutrition-action="volume"]');
-  assert.equal(await volume.count(), 1);
-  await volume.click();
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperature"]').count(), 1);
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="volume"],#nutritionOverview [data-nutrition-action="acid"]').count(), 0);
+  await page.locator('#nutritionOverview [data-nutrition-action="method"]').click();
   await panel.locator("#stockDeliveryMode").waitFor({state:"visible"});
   assert.equal(await panel.getAttribute("data-navigation-key"),"method");
   await page.goBack();
@@ -164,10 +163,11 @@ async function assertNutritionDetailControls(page) {
       assert.equal(await panel.locator("#nutritionVolumeDraft").isVisible(),true);
     }
     assert.equal(await page.locator("dialog[open]").count(), 0);
-    if (key === "acid") {
-      const bank = panel.locator('select[data-acid-bank="irrigation"]');
+    if (key === "prepAcid") {
+      const bank = panel.locator('select[data-acid-bank="preparation"]').first();
       const values = await bank.locator("option").evaluateAll(options => options.map(option => option.value));
-      assert.deepEqual(values, ["", "HNO3", "H2SO4", "H3PO4", "C6H8O7", "urea_sulfuric"]);
+      assert.deepEqual(values, ["", "HNO3", "H2SO4", "H3PO4"]);
+      assert.equal(await panel.locator('[data-acid-chemical="irrigation"]').count(),0);
     }
     await page.goBack();
     await panel.waitFor({state:"hidden"});
