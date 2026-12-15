@@ -15,6 +15,7 @@ from .solver import (
 from .stock_solutions import (
     CHELATES,
     METAL_SALTS,
+    AcidProduct,
     StockSettings,
     StockWater,
     dilute_stock_water,
@@ -412,6 +413,132 @@ def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
         "delivery_error": error,
         "delivery_checks": checks,
     }
+
+
+def farmer_stock_only(recipe, settings):
+    """Exclude the previous irrigation-adjuster declarations from this calculation only."""
+    roles = set(recipe.get("ph_adjuster_names") or [])
+    recipe = {
+        **recipe,
+        "fertilizers_allowed": [name for name in recipe["fertilizers_allowed"] if name not in roles],
+        "fixed_grams": {name: dose for name, dose in (recipe.get("fixed_grams") or {}).items() if name not in roles},
+        "ph_adjuster_names": [],
+    }
+    if recipe.get("fertilizer_prices_per_kg") is not None:
+        recipe["fertilizer_prices_per_kg"] = {
+            name: price for name, price in recipe["fertilizer_prices_per_kg"].items() if name not in roles
+        }
+    settings = settings.model_copy(
+        update={
+            "irrigation_acid": None,
+            "acid_targets_mg_l": {},
+            "assignments": {name: scope for name, scope in settings.assignments.items() if name not in roles},
+            "water_acid_advice": {
+                scope: advice
+                for scope, advice in settings.water_acid_advice.items()
+                if scope in ({"direct"} if settings.mode == "direct" else settings.tanks.keys())
+            },
+        }
+    )
+    return recipe, settings
+
+
+def _stock_acid_doses(plan, register_products):
+    """Use only the existing planner's measured-water pretreatment estimates."""
+    if not plan or not plan["complete"]:
+        return None
+    treatments = [
+        reading["water_treatment"] for reading in plan["delivery"]["manual_ph"].values() if "water_treatment" in reading
+    ]
+    if any(
+        row.get("status") != "estimated"
+        or not math.isfinite(row.get("delivered_product_ml", math.nan))
+        or row["delivered_product_ml"] < 0
+        for row in treatments
+    ):
+        return None
+    positive = [row for row in treatments if row["delivered_product_ml"] > 0]
+    if not positive:
+        return {}
+    declarations = [AcidProduct(**row["product_declaration"]) for row in positive]
+    # Explicit Calculate with user-declared assay uses the same user catalogue registration
+    # as the existing manual confirmation workflow. Reference-bank materials are unchanged.
+    names = register_products(declarations)
+    return {
+        name: math.fsum(
+            row["delivered_product_ml"] for product, row in zip(names, positive, strict=False) if product == name
+        )
+        for name in dict.fromkeys(names)
+    }
+
+
+def reconcile_farmer_stock_acid(
+    recipe, settings, result_data, *, resolve_water_profile, get_fertilizers, get_molar_masses, register_products
+):
+    """Repeat the single existing solver with the planner's fixed acid doses, not a second chemistry engine."""
+    source_water = StockWater(**resolve_water_profile())
+    base_recipe, base_settings = recipe, settings
+    doses = {}
+    for attempt in range(4):
+        result_data.update(
+            review_solved_delivery(recipe, result_data, settings, source_water, get_fertilizers(), get_molar_masses())
+        )
+        plan = result_data.get("delivery_plan")
+        proposed = _stock_acid_doses(plan, register_products)
+        accounted = not ((plan or {}).get("delivery", {}).get("acid_accounting") or {}).get("requires_review")
+        if (
+            proposed is not None
+            and proposed.keys() == doses.keys()
+            and all(math.isclose(value, doses[name], rel_tol=1e-8, abs_tol=1e-9) for name, value in proposed.items())
+            and accounted
+        ):
+            result_data["stock_acid_fixed_doses"] = doses
+            return recipe, settings, result_data
+        if proposed is None or attempt == 3 or set(proposed) & set(base_recipe["fixed_grams"]):
+            break
+        doses = proposed
+        recipe = {
+            **base_recipe,
+            "fertilizers_allowed": list(dict.fromkeys([*base_recipe["fertilizers_allowed"], *doses])),
+            "fixed_grams": {**base_recipe["fixed_grams"], **doses},
+            "ph_adjuster_names": list(doses),
+        }
+        settings = base_settings.model_copy(
+            update={
+                "assignments": {
+                    **base_settings.assignments,
+                    **dict.fromkeys(doses, "separate"),
+                }
+            }
+        )
+        declared_prices = recipe.get("fertilizer_prices_per_kg")
+        missing_prices = sorted(set(recipe["fertilizers_allowed"]) - set(declared_prices or {}))
+        incomplete_prices = declared_prices is not None and bool(missing_prices)
+        calculation_recipe = {**recipe, "fertilizer_prices_per_kg": None} if incomplete_prices else recipe
+        result_data = solve_nutrition(
+            calculation_recipe,
+            ferts=get_fertilizers(),
+            mm=get_molar_masses(),
+            water_profile_data=resolve_water_profile(),
+            stock_settings=settings,
+            balance_farmer_draft=True,
+        )
+        if incomplete_prices:
+            result_data["nutrient_diagnostics"]["economics"] = {
+                "status": "acid_price_missing",
+                "total_cost": None,
+                "cost_per_m3": None,
+                "missing_price_names": missing_prices,
+            }
+    # Unknown, incompatible, conflicting or non-converged demand is never an approved recipe.
+    checks = result_data["delivery_checks"]
+    checks["blocking_reasons"] = sorted(set(checks["blocking_reasons"]) | {"manual_acid_reconciliation"})
+    checks["can_apply"] = False
+    if "acceptance" in checks:
+        checks["acceptance"].update(numerical=False, scientific_conditional=False)
+    checks["can_export_manual"] = False
+    result_data["stock_acid_fixed_doses"] = doses
+    return recipe, settings, result_data
 
 
 def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settings=None, balance_farmer_draft=False):

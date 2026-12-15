@@ -96,7 +96,13 @@ from horticalc.paths import (
     user_solver_history_path,
 )
 from horticalc.plant_tissue import TissueRequest, calculate_tissue
-from horticalc.recommendation import recommend_fertilizers, review_solved_delivery, solve_nutrition
+from horticalc.recommendation import (
+    farmer_stock_only,
+    recommend_fertilizers,
+    reconcile_farmer_stock_acid,
+    review_solved_delivery,
+    solve_nutrition,
+)
 from horticalc.solution_chemistry import validate_solution_chemistry_schema
 from horticalc.solver import screen_fertilizer_selection
 from horticalc.solver_config import SOLVER_CONFIG_DEFINITIONS, validate_solver_config
@@ -1753,128 +1759,18 @@ def recommend(payload: RecommendationRequest) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-def _farmer_stock_only(recipe, settings):
-    """Exclude the previous irrigation-adjuster declarations from this calculation only."""
-    roles = set(recipe.get("ph_adjuster_names") or [])
-    recipe = {
-        **recipe,
-        "fertilizers_allowed": [name for name in recipe["fertilizers_allowed"] if name not in roles],
-        "fixed_grams": {name: dose for name, dose in (recipe.get("fixed_grams") or {}).items() if name not in roles},
-        "ph_adjuster_names": [],
-    }
-    if recipe.get("fertilizer_prices_per_kg") is not None:
-        recipe["fertilizer_prices_per_kg"] = {
-            name: price for name, price in recipe["fertilizer_prices_per_kg"].items() if name not in roles
-        }
-    settings = settings.model_copy(
-        update={
-            "irrigation_acid": None,
-            "acid_targets_mg_l": {},
-            "assignments": {name: scope for name, scope in settings.assignments.items() if name not in roles},
-            "water_acid_advice": {
-                scope: advice
-                for scope, advice in settings.water_acid_advice.items()
-                if scope in ({"direct"} if settings.mode == "direct" else settings.tanks.keys())
-            },
-        }
-    )
-    return recipe, settings
-
-
-def _stock_acid_doses(plan):
-    """Use only the existing planner's measured-water pretreatment estimates."""
-    if not plan or not plan["complete"]:
-        return None
-    treatments = [
-        reading["water_treatment"] for reading in plan["delivery"]["manual_ph"].values() if "water_treatment" in reading
-    ]
-    if any(
-        row.get("status") != "estimated"
-        or not math.isfinite(row.get("delivered_product_ml", math.nan))
-        or row["delivered_product_ml"] < 0
-        for row in treatments
-    ):
-        return None
-    positive = [row for row in treatments if row["delivered_product_ml"] > 0]
-    if not positive:
-        return {}
-    declarations = [AcidProduct(**row["product_declaration"]) for row in positive]
-    # Explicit Calculate with user-declared assay uses the same user catalogue registration
-    # as the existing manual confirmation workflow. Reference-bank materials are unchanged.
-    names = register_acid_products(AcidCatalogueRequest(products=declarations))["names"]
-    return {
-        name: math.fsum(
-            row["delivered_product_ml"] for product, row in zip(names, positive, strict=False) if product == name
-        )
-        for name in dict.fromkeys(names)
-    }
-
-
 def _reconcile_farmer_stock_acid(recipe, settings, result_data, water_profile_data):
-    """Repeat the single existing solver with the planner's fixed acid doses, not a second chemistry engine."""
-    source_water = StockWater(**_resolved_history_water_profile(water_profile_data))
-    base_recipe, base_settings = recipe, settings
-    doses = {}
-    for attempt in range(4):
-        result_data.update(
-            review_solved_delivery(recipe, result_data, settings, source_water, FERTILIZERS, MOLAR_MASSES)
-        )
-        plan = result_data.get("delivery_plan")
-        proposed = _stock_acid_doses(plan)
-        accounted = not ((plan or {}).get("delivery", {}).get("acid_accounting") or {}).get("requires_review")
-        if (
-            proposed is not None
-            and proposed.keys() == doses.keys()
-            and all(math.isclose(value, doses[name], rel_tol=1e-8, abs_tol=1e-9) for name, value in proposed.items())
-            and accounted
-        ):
-            result_data["stock_acid_fixed_doses"] = doses
-            return recipe, settings, result_data
-        if proposed is None or attempt == 3 or set(proposed) & set(base_recipe["fixed_grams"]):
-            break
-        doses = proposed
-        recipe = {
-            **base_recipe,
-            "fertilizers_allowed": list(dict.fromkeys([*base_recipe["fertilizers_allowed"], *doses])),
-            "fixed_grams": {**base_recipe["fixed_grams"], **doses},
-            "ph_adjuster_names": list(doses),
-        }
-        settings = base_settings.model_copy(
-            update={
-                "assignments": {
-                    **base_settings.assignments,
-                    **dict.fromkeys(doses, "separate"),
-                }
-            }
-        )
-        declared_prices = recipe.get("fertilizer_prices_per_kg")
-        missing_prices = sorted(set(recipe["fertilizers_allowed"]) - set(declared_prices or {}))
-        incomplete_prices = declared_prices is not None and bool(missing_prices)
-        calculation_recipe = {**recipe, "fertilizer_prices_per_kg": None} if incomplete_prices else recipe
-        result_data = solve_nutrition(
-            calculation_recipe,
-            ferts=FERTILIZERS,
-            mm=MOLAR_MASSES,
-            water_profile_data=_resolved_history_water_profile(water_profile_data),
-            stock_settings=settings,
-            balance_farmer_draft=True,
-        )
-        if incomplete_prices:
-            result_data["nutrient_diagnostics"]["economics"] = {
-                "status": "acid_price_missing",
-                "total_cost": None,
-                "cost_per_m3": None,
-                "missing_price_names": missing_prices,
-            }
-    # Unknown, incompatible, conflicting or non-converged demand is never an approved recipe.
-    checks = result_data["delivery_checks"]
-    checks["blocking_reasons"] = sorted(set(checks["blocking_reasons"]) | {"manual_acid_reconciliation"})
-    checks["can_apply"] = False
-    if "acceptance" in checks:
-        checks["acceptance"].update(numerical=False, scientific_conditional=False)
-    checks["can_export_manual"] = False
-    result_data["stock_acid_fixed_doses"] = doses
-    return recipe, settings, result_data
+    # Catalogue registration may replace FERTILIZERS. Read the current bank at
+    # every iteration rather than capturing the dictionary before registration.
+    return reconcile_farmer_stock_acid(
+        recipe,
+        settings,
+        result_data,
+        resolve_water_profile=lambda: _resolved_history_water_profile(water_profile_data),
+        get_fertilizers=lambda: FERTILIZERS,
+        get_molar_masses=lambda: MOLAR_MASSES,
+        register_products=lambda products: register_acid_products(AcidCatalogueRequest(products=products))["names"],
+    )
 
 
 @app.post("/solve", response_model=SolveResponse)
@@ -1885,7 +1781,7 @@ def solve(payload: SolveRequest) -> SolveResponse:
     stock_acid = payload.auto_stock_acid and _ordinary_nutrition_request(payload, recipe)
     settings = _nutrition_stock_settings(payload.stock_settings) if payload.stock_settings is not None else None
     if stock_acid and settings is not None:
-        recipe, settings = _farmer_stock_only(recipe, settings)
+        recipe, settings = farmer_stock_only(recipe, settings)
     ordinary = _ordinary_nutrition_request(payload, recipe)
     balance = payload.balance_farmer_draft and ordinary
     try:
