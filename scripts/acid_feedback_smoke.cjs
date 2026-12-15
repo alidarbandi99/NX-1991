@@ -27,12 +27,37 @@ async function assertAcidFeedbackReview(page, acidName) {
   await page.locator("#copyCalculatorResults:not([disabled])").waitFor();
   await page.locator('[data-shell-view="stocks"]').click();
   await page.locator("#stockDeliveryMode").selectOption("ab");
-  const assignments = page.locator("#stockIngredients select[data-material]");
-  for (const choice of await assignments.all()) {
-    const name = await choice.getAttribute("data-material");
-    await choice.selectOption(name === acidName ? "separate" : "A");
-  }
-  const prepared = await plan(page, "#updateStocks", payload => payload.settings.mode === "ab" && !payload.session_preview);
+  const assignMaterials = async () => {
+    const assignments = page.locator("#stockIngredients select[data-material]");
+    for (const choice of await assignments.all()) {
+      const name = await choice.getAttribute("data-material");
+      await choice.selectOption(name === acidName ? "separate" : "A");
+    }
+  };
+  const isAB = payload => payload.settings.mode === "ab" && !payload.session_preview;
+  await assignMaterials();
+  // Switching from direct delivery changes the actual carrier-water volume.
+  // The old fixed dose must not be accepted for the new preparation.
+  const stale = await plan(page, "#updateStocks", isAB);
+  assert.equal(stale.delivery.acid_receipt.status, "blocked", JSON.stringify(stale.delivery.acid_receipt));
+  assert.ok(stale.delivery.acid_receipt.reasons.includes("upstream_reconciliation_required"));
+  assert.equal(stale.delivery.acid_receipt.execution_authorized, false);
+  assert.equal(await page.locator("#stockConfirmAcidReceipt:not([disabled])").count(), 0);
+  // Reconfirm the estimated dose in the new A/B configuration using the
+  // actual application controls and solver, not a modified acceptance tolerance.
+  const solved = page.waitForResponse(response => response.url().endsWith("/solve")
+    && response.request().postDataJSON().stock_settings?.mode === "ab");
+  await page.locator("#stockConfirmManualAcidDoses").click();
+  const response = await solved;
+  assert.equal(response.status(), 200, await response.text());
+  const reconciledSolve = await response.json();
+  assert.equal(reconciledSolve.delivery_plan.delivery.acid_accounting.requires_review, false);
+  await page.locator("#applySolverToCalculatorInline:not([disabled])").click();
+  await page.locator("#copyCalculatorResults:not([disabled])").waitFor();
+  await page.locator('[data-shell-view="stocks"]').click();
+  assert.equal(await page.locator("#stockDeliveryMode").inputValue(), "ab");
+  await assignMaterials();
+  const prepared = await plan(page, "#updateStocks", isAB);
   const receipt = prepared.delivery.acid_receipt;
   assert.equal(receipt.status, "received", JSON.stringify(receipt));
   assert.ok(receipt.independent_dose_liters > 0);
