@@ -33,6 +33,7 @@ class ManualClimateReading(BaseModel):
     indoor_light_spectrum: str | None = None
     outdoor_light_spectrum: str | None = None
     outside_illuminance_lux: float | None = Field(default=None, ge=0, le=300000)
+    outside_ppfd_umol_m2_s: float | None = Field(default=None, ge=0, le=10000)
     co2_ppm: float | None = Field(default=None, ge=0, le=10000)
     outside_co2_ppm: float | None = Field(default=None, ge=0, le=10000)
     reference_limits: dict[Literal["co2_ppm", "rootzone_temp_c", "rootzone_vwc_percent"], DocumentedRange] | None = None
@@ -60,8 +61,11 @@ class ManualClimateReading(BaseModel):
         if (self.crop is None) != (self.period is None):
             raise ValueError("Crop and day/night period must be selected together")
         if self.crop is not None:
-            from .reference_bank import profile
-            profile(self.crop)
+            from .reference_bank import reference_bank
+
+            bank = reference_bank()
+            if self.crop not in bank.get("crop_catalog", bank["greenhouse_climate_profiles"]):
+                raise ValueError("Select a supported crop")
             if self.period not in ("day", "night"):
                 raise ValueError("Select day or night")
         if self.station_id is not None and not self.station_id.strip():
@@ -96,7 +100,7 @@ def snapshot_light(r):
         return {"ppfd_umol_m2_s": ppfd, "method": "spectral_estimate",
                 "lux_per_ppfd": factor, "spectrum": spectrum, "reference": APOGEE}
     inside = point(r.illuminance_lux, r.indoor_light_spectrum, r.ppfd_umol_m2_s)
-    outside = point(r.outside_illuminance_lux, r.outdoor_light_spectrum)
+    outside = point(r.outside_illuminance_lux, r.outdoor_light_spectrum, r.outside_ppfd_umol_m2_s)
     a, b = inside["ppfd_umol_m2_s"], outside["ppfd_umol_m2_s"]
     return {"inside": inside, "outside": outside,
             "inside_outside_ppfd_ratio_percent": 100*a/b if a is not None and b is not None and b > 0 else None,

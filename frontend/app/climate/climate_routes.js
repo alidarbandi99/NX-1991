@@ -7,7 +7,7 @@ export const detailRoutes = {
   engineering: "climateEngineeringPlanner", ventilation: "climateVentPlanner",
   scenario: "climateDynamicPlanner", thermal: "climateThermalPlanner",
   history: "climateHistory", sensors: "climateSensorsPlanner", online: "climateCloudPlanner",
-  report: "climateResult", vpd: "climateVpdGuide", equipment: "climateEquipmentPanel", outside: "climateExtraPanel",
+  reports: "climateSimpleReport", report: "climateResult", vpd: "climateVpdGuide", equipment: "climateEquipmentPanel", outside: "climateExtraPanel",
 };
 export const measurementActions = new Set(["air_temp_c", "rh_percent", "co2_ppm", "ppfd_umol_m2_s", "leaf_temp_c"]);
 

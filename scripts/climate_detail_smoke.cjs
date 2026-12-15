@@ -39,10 +39,11 @@ async function route(dialog, group, detail) {
     await page.locator("#climateV4").waitFor();
   }
   const metrics={crop:"crop",period:"period",zone:"zone_id",air_temp_c:"air_temp_c",rh_percent:"rh_percent",ppfd_umol_m2_s:"ppfd_umol_m2_s",co2_ppm:"co2_ppm",leaf_temp_c:"leaf_temp_c"};
-  if (["readings","history","online"].includes(detail)) {
+  if (["readings","reports","online"].includes(detail)) {
     await page.locator('#climateV4 [data-cl-action="'+detail+'"]').click();
   } else {
     await page.locator('#climateV4 [data-cl-action="readings"]').click();
+    await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
     await page.locator('#climateTools [data-cl-action="'+detail+'"]').first().click();
   }
   if (metrics[detail]) {
@@ -165,7 +166,7 @@ async function manual(page, dialog) {
   await quick.waitFor({state:"hidden"});
   assert.equal(await page.locator("#climateExpertPeriod").inputValue(),"day");
   await route(dialog,"readings","readings");
-  for (const id of ["climateContextPanel","climateMeasurementPanel","climateExtraPanel","climateEquipmentPanel","climateTargetsPanel","climateApplyReading"]) {
+  for (const id of ["climateContextPanel","climateMeasurementPanel","climateExtraPanel","climateApplyReading"]) {
     assert.equal(await dialog.locator("#"+id).isVisible(),true,id);
   }
   assert.equal(await page.locator("#climateModule #climateDetailPanel").count(),1);
@@ -173,6 +174,8 @@ async function manual(page, dialog) {
   await dialog.locator('input[aria-label="air_temp_c"]').fill("25");
   await dialog.locator('input[aria-label="rh_percent"]').fill("70");
   await dialog.locator('input[aria-label="leaf_temp_c"]').fill("23");
+  await dialog.locator("#climate-unit-inside").selectOption("lux");
+  await dialog.locator("#climate-unit-outside").selectOption("lux");
   for(const [key,value] of Object.entries({outside_temp_c:10,outside_rh_percent:80,wind_m_s:2,illuminance_lux:27000,outside_illuminance_lux:54000,rootzone_temp_c:30,co2_ppm:500,outside_co2_ppm:420})) await dialog.locator('input[aria-label="'+key+'"]').fill(String(value));
   await dialog.locator("#climate-indoor_light_spectrum").selectOption("sunlight");
   await dialog.locator("#climate-outdoor_light_spectrum").selectOption("sunlight");
@@ -181,7 +184,9 @@ async function manual(page, dialog) {
   await dialog.waitFor({state:"hidden"});
   await route(dialog,"readings","readings");
   assert.equal(await dialog.locator('input[aria-label="air_temp_c"]').inputValue(),"25");
-  await dialog.locator("#climateCalculate").click();
+  await dialog.locator("#climateApplyReading").click();
+  await dialog.waitFor({state:"hidden"});
+  await route(dialog,"analysis","report");
   await dialog.locator("#climateCopy:not([disabled])").waitFor();
   assert.equal(await dialog.getAttribute("data-navigation-key"),"report");
   assert.match(await dialog.locator("#climateResult").innerText(),/QA-Climate/);
@@ -273,7 +278,9 @@ async function verifyUpdatedReading(page,dialog) {
   await route(dialog,"readings","readings");
   await dialog.locator('input[aria-label="air_temp_c"]').fill("26");
   await dialog.locator('input[aria-label="rh_percent"]').fill("65");
-  await dialog.locator("#climateCalculate").click();
+  await dialog.locator("#climateApplyReading").click();
+  await dialog.waitFor({state:"hidden"});
+  await route(dialog,"analysis","report");
   await dialog.locator("#climateCopy:not([disabled])").waitFor();
   await route(dialog,"planning","engineering");
   const eng=dialog.locator("#climateEngineeringForm");
@@ -324,6 +331,11 @@ async function analysis(page,dialog) {
     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
     await page.locator('#mobileModules [data-dashboard-route="climate"]').click();
     await page.locator('#climateV4 [data-cl-action="readings"]').click();
+    assert.equal(await page.locator('#climateDetailPanel input[aria-label="air_temp_c"]').inputValue(),"25");
+    assert.equal(await page.locator("#climateDetailPanel label[data-cs-field]:visible").count(),13);
+    await page.locator("#climateResetSettings").click();
+    assert.equal(await page.locator('#climateDetailPanel input[aria-label="air_temp_c"]').inputValue(),"");
+    await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
     await page.locator('#climateTools [data-cl-action="zone"]').click();
     const dialog=page.locator("#climateDetailPanel");
     await page.locator("#climateQuickEdit").waitFor();

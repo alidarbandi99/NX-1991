@@ -963,3 +963,199 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   min-height: var(--ag-touch-min);
   overflow-wrap: anywhere;
 }
+
+/* Approved climate settings: all colours are owned by the shared climate palette. */
+#climateDetailPanel:is([data-navigation-key="readings"], [data-navigation-key="calculate"], [data-navigation-key="reports"], [data-navigation-key="online"]) {
+  max-inline-size: 42rem;
+  padding: .5rem;
+  background: var(--ag-climate-page-background);
+  color: var(--ag-climate-page-text);
+}
+
+#climateDetailPanel:is([data-navigation-key="readings"], [data-navigation-key="calculate"], [data-navigation-key="reports"], [data-navigation-key="online"]) :is(.climate-heading, .climate-card) {
+  background: var(--ag-climate-page-surface);
+  border: 1px solid var(--ag-climate-page-border);
+  border-radius: .9rem;
+  color: var(--ag-climate-page-text);
+  box-shadow: none;
+}
+
+#climateDetailPanel:is([data-navigation-key="readings"], [data-navigation-key="calculate"]) .climate-heading {
+  border: 0;
+  background: transparent;
+}
+
+#climateDetailPanel:is([data-navigation-key="readings"], [data-navigation-key="calculate"]) .climate-heading h2 {
+  font-size: 1.25rem;
+  color: var(--ag-climate-page-text);
+}
+
+#climateDetailPanel .cs-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem .7rem;
+}
+
+#climateDetailPanel .cs-grid > label {
+  position: relative;
+  min-inline-size: 0;
+  padding: .15rem;
+  border: 0;
+  background: transparent;
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+#climateDetailPanel .cs-group h3,
+#climateDetailPanel .cs-basic legend {
+  color: var(--ag-climate-page-text);
+  font-size: 1.06rem;
+  font-weight: 700;
+  margin: 0 0 .65rem;
+}
+
+#climateDetailPanel .cs-extras {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0;
+}
+
+#climateDetailPanel .cs-grid > .cs-wide,
+#climateDetailPanel .cs-basic label:has(#climateTimestamp) {
+  grid-column: 1 / -1;
+}
+
+#climateDetailPanel .cs-grid .cs-unit {
+  color: var(--ag-climate-page-sub);
+  direction: ltr;
+  font-size: .67rem;
+}
+
+#climateDetailPanel .cs-stepper {
+  direction: ltr;
+  display: grid;
+  grid-template-columns: minmax(32px, .22fr) minmax(0, 1fr) minmax(32px, .22fr);
+  border: 1px solid var(--ag-climate-page-button-border);
+  border-radius: .55rem;
+  overflow: hidden;
+  min-inline-size: 0;
+  background: var(--ag-climate-page-background);
+}
+
+#climateDetailPanel .cs-stepper button {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  min-height: var(--ag-touch-min);
+  color: var(--ag-climate-page-text);
+  background: var(--ag-climate-page-grid);
+  font-size: 1.15rem;
+  box-shadow: none;
+}
+
+#climateDetailPanel .cs-stepper input {
+  border: 0;
+  border-radius: 0;
+  padding: 0 .1rem;
+  min-inline-size: 0;
+  width: 100%;
+  text-align: center;
+  background: var(--ag-climate-page-background);
+  color: var(--ag-climate-page-accent);
+  font-family: var(--ag-font-latin);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+#climateDetailPanel :is(.cs-basic, .cs-group) select,
+#climateDetailPanel .cs-basic input {
+  background: var(--ag-climate-page-background);
+  border-color: var(--ag-climate-page-button-border);
+  color: var(--ag-climate-page-text);
+  text-align: center;
+}
+
+#climateDetailPanel .cs-light-mode {
+  grid-column: 1 / -1;
+  max-inline-size: 7rem;
+}
+
+#climateDetailPanel .cs-actions,
+#climateDetailPanel .cs-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .65rem;
+}
+
+#climateDetailPanel :is(.cs-actions, .cs-report-actions) > button {
+  flex: 1 1 0;
+  min-width: 0;
+  background: var(--ag-climate-page-surface);
+  color: var(--ag-climate-page-text);
+  border: 1px solid var(--ag-climate-page-button-border);
+  border-radius: .65rem;
+  padding: .4rem;
+}
+
+#climateDetailPanel :is(#climateApplyReading, #climateSimpleDownload, [data-cl-control="download"]) {
+  background: var(--ag-climate-page-primary-end);
+  color: var(--ag-climate-page-text);
+  border-color: var(--ag-climate-page-primary-border);
+}
+
+#climateDetailPanel .cs-note {
+  font-size: .75rem;
+  color: var(--ag-climate-page-sub);
+  margin: .25rem 0;
+}
+
+#climateDetailPanel .cs-report p {
+  border-block-end: 1px solid var(--ag-climate-page-divider);
+  padding-block: .55rem;
+  margin: 0;
+  line-height: 1.6;
+}
+
+#climateDetailPanel .cs-ai-request {
+  display: grid;
+  gap: .55rem;
+}
+
+html[lang="fa"] #climateDetailPanel :is(.cs-grid, .cs-actions, .cs-report-actions, .cs-group, .cs-report) {
+  direction: rtl;
+  text-align: start;
+}
+
+#climateDetailPanel .cs-light-pair {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: .35rem;
+}
+
+#climateDetailPanel .cs-light-pair > label {
+  display: grid;
+  gap: .2rem;
+  min-inline-size: 0;
+  font-size: .78rem;
+}
+
+#climateDetailPanel .cs-light-mode {
+  max-inline-size: none;
+}
+
+#climateDetailPanel .cs-light-pair select {
+  min-inline-size: 0;
+}
+
+#climateDetailPanel .cs-group h3::after {
+  content: "";
+  display: block;
+  border-block-end: 1px solid var(--ag-climate-page-divider);
+  margin-block-start: .35rem;
+}
+
+#climateDetailPanel .cs-report-actions button:disabled {
+  opacity: .45;
+}

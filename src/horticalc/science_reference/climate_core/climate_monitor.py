@@ -22,6 +22,7 @@ ALLOWED_NUMERICS = {
     "rootzone_vwc_percent": (0, 100),
     "outside_temp_c": (-60, 70), "outside_rh_percent": (0, 100),
     "illuminance_lux": (0, 300000), "outside_illuminance_lux": (0, 300000),
+    "outside_ppfd_umol_m2_s": (0, 10000),
     "outside_radiation_w_m2": (0, 2000), "outside_co2_ppm": (0, 10000),
     "wind_m_s": (0, 150),
 }

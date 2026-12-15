@@ -155,6 +155,7 @@
       "source_location": "Table 1"
     }
   },
+  "crop_catalog": ["alstroemeria","anthurium","arabidopsis","arugula","basil","beans","bedding","blackberry","blueberry","broccoli","cabbage","calla","cannabis","carnation","cauliflower","chrysanthemum","coriander","cucumber","cyclamen","eggplant","floweringPlants","foliage","gerbera","greenBean","herbs","kale","lettuce","lily","melon","microgreens","mint","okra","orchid","parsley","peas","pepper","phalaenopsis","poinsettia","raspberry","rice","rose","spinach","strawberry","tomato","tulip","watermelon","zucchini"],
   "greenhouse_climate_profiles": {
     "tomato": {
       "source": "https://doi.org/10.3390/agronomy12030626",

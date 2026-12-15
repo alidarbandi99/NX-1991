@@ -67,8 +67,9 @@ def test_climate_has_one_runtime_boundary_and_navigation_contract():
     assert "setClimateModuleView(document, mode, currentDetail)" in shell
     assert "export const detailRoutes" in routes
     assert 'from "./climate_routes.js"' in overview
-    assert 'visible.add("climateEquipmentPanel")' in overview
-    assert 'visible.add("climateTargetsPanel")' in overview
+    assert 'visible.add("climateTools")' in overview
+    assert 'equipment: "climateEquipmentPanel"' in routes
+    assert 'targets: "climateTargetsPanel"' in routes
 
 
 def test_climate_cloud_is_composed_by_climate_adapter():
@@ -87,9 +88,30 @@ def test_manual_numeric_input_contract_matches_core():
     contract = frontend_path("app/climate/climate_shared_context.js").read_text(encoding="utf-8")
     fields = contract.split("Object.freeze([", 1)[1].split("]);", 1)[0]
     keys = re.findall(r'\["([a-z0-9_]+)", "[^"]+"\]', fields)
-    assert len(keys) == len(set(keys)) == 16
+    assert len(keys) == len(set(keys)) == 17
     assert keys[:2] == ["air_temp_c", "rh_percent"]
     assert all(key in ManualClimateReading.model_fields for key in keys)
     assert ManualClimateReading.model_fields["air_temp_c"].is_required()
     assert ManualClimateReading.model_fields["rh_percent"].is_required()
     assert all(not ManualClimateReading.model_fields[key].is_required() for key in keys[2:])
+
+
+def test_outdoor_ppfd_and_catalog_without_invented_reference():
+    from horticalc.science_reference.climate_core.manual_entry import ManualClimateReading, analyze_manual
+    from horticalc.science_reference.climate_core.reference_bank import reference_bank
+
+    reading = ManualClimateReading(
+        timestamp="2026-12-15T12:00:00+00:00",
+        zone_id="A",
+        air_temp_c=25.0,
+        rh_percent=62.0,
+        ppfd_umol_m2_s=420.0,
+        outside_ppfd_umol_m2_s=960.0,
+        crop="rose",
+        period="day",
+    )
+    report = analyze_manual(reading)
+    assert report["light_snapshot"]["outside"]["method"] == "measured"
+    assert report["light_snapshot"]["inside_outside_ppfd_ratio_percent"] == 43.75
+    assert "rose" in reference_bank()["crop_catalog"]
+    assert report["expert"]["diagnoses"] == []

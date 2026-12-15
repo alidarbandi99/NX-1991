@@ -103,9 +103,10 @@ async function assertApprovedHomeActions(page) {
   await climate.locator(".cv-chart").first().waitFor();
   assert.equal(await climate.locator(".cv-chart").count(), 4);
   for (const [action, control] of [["readings","#climateFields"],["light","#climateLightPlanner"],["history","#climateHistory"],["reference","#climateV4References"],["engineering","#climateEngineeringPlanner"],["targets","#climatePresetPicker"],["sensors","#climateSensorsPlanner"],["online","#climateCloudPlanner"],["ventilation","#climateVentPlanner"],["report","#climateResult"]]) {
-    if (["readings","history","online"].includes(action)) await climate.locator('[data-cl-action="' + action + '"]').first().click();
+    if (["readings","reports","online"].includes(action)) await climate.locator('[data-cl-action="' + action + '"]').first().click();
     else {
       await climate.locator('[data-cl-action="readings"]').click();
+      await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
       await page.locator('#climateTools [data-cl-action="'+action+'"]').click();
     }
     const climateDialog = page.locator("#climateDetailPanel");
@@ -132,6 +133,7 @@ async function assertApprovedHomeActions(page) {
   const climateQuick = page.locator("#climateQuickEdit");
   for (const [metric, value] of [["crop","pepper"],["period","day"]]) {
     await climate.locator('[data-cl-action="readings"]').click();
+    await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
     await page.locator('#climateTools button:has([data-cl-value="' + metric + '"])').click();
     await climateQuick.waitFor({state:"visible"});
     assert.equal(await climateQuick.getAttribute("data-navigation-key"),metric);
@@ -145,6 +147,7 @@ async function assertApprovedHomeActions(page) {
   assert.equal(await page.locator("#climateExpertCrop").inputValue(),"pepper");
   assert.equal(await page.locator("#climateExpertPeriod").inputValue(),"day");
   await climate.locator('[data-cl-action="readings"]').click();
+  await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
   await page.locator('#climateTools [data-cl-action="targets"]').click();
   await climateDetail.locator("#climatePresetRange").waitFor();
   assert.match(await climateDetail.locator("#climatePresetRange").innerText(), /22–30/);
@@ -152,6 +155,7 @@ async function assertApprovedHomeActions(page) {
   await climateDetail.waitFor({state:"hidden"});
   await climate.waitFor();
   await climate.locator('[data-cl-action="readings"]').click();
+  await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
   assert.match(await page.locator('#climateTools [data-cl-value="target"]').innerText(), /22–30/);
   await page.goBack();
   await modulesTab.click();

@@ -1,6 +1,6 @@
 """Deterministic local expert system: measured inputs, numerical constraints, ranked actions."""
 from .climate import _inverse_svp, actual_vapor_pressure_kpa
-from .reference_bank import classify, profile, reference_bank
+from .reference_bank import classify, reference_bank
 
 def _row(metric, value, limits, unit):
     nearest = min(max(value, limits["min"]), limits["max"])
@@ -13,8 +13,8 @@ def diagnose(reading, physics, target_rh):
     actions = []
     required = []
     conflict = False
-    if reading.crop is not None:
-        limits = profile(reading.crop)
+    limits = reference_bank()["greenhouse_climate_profiles"].get(reading.crop)
+    if limits is not None:
         rows = [_row("air_temp_c",reading.air_temp_c,limits[reading.period+"_air_temp_c"],"°C"),
                 _row("rh_percent",reading.rh_percent,limits["rh_percent"],"%")]
     if physics["leaf_condensation_possible"]:
@@ -30,7 +30,7 @@ def diagnose(reading, physics, target_rh):
         rows.append(vpd)
         if target_rh is not None:
             lo,hi = target_rh["min_percent"],target_rh["max_percent"]
-            if reading.crop is not None:
+            if limits is not None:
                 lo=max(lo,limits["rh_percent"]["min"])
                 hi=min(hi,limits["rh_percent"]["max"])
             if lo<=hi:
@@ -87,6 +87,8 @@ def diagnose(reading, physics, target_rh):
     required_context = []
     if reading.crop is None:
         required_context.extend(["crop", "period"])
+    elif reading.crop not in reference_bank()["greenhouse_climate_profiles"]:
+        required_context.append("crop")
     if vpd_limits is None:
         required_context.append("leaf_vpd_target")
     return {"kind":"offline_rule_based_expert_system","bank_version":reference_bank()["version"],

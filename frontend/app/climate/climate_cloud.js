@@ -1,5 +1,8 @@
 import { copyText } from "../notifications.js";
-import { printFarmerReport } from "../farmer_report.js";
+import { printFarmerReport, farmerReportText } from "../farmer_report.js";
+import { makeWaterReportPdf } from "../water_lab_pdf.js";
+import { storageGet, storageSet } from "../storage.js";
+import { settingsLabel } from "./climate_approved_settings.js";
 import { manualReadingContext } from "./climate_shared_context.js";
 export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openReadings }) {
   const root = document.getElementById("climateCloudForm");
@@ -37,16 +40,22 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
   const refresh = translated("button","cloudCheck");
   const copy = translated("button","lightCopy");
   const print = translated("button","climatePrint");
+  const download=el("button",settingsLabel(i18n,"download")), save=el("button",settingsLabel(i18n,"save"));
+  download.type=save.type="button"; download.dataset.clControl="download"; save.dataset.clControl="save";
+  const archive=el("select"); archive.setAttribute("aria-label",settingsLabel(i18n,"savedReports"));
+  const archiveKey="horticalc.climate.aiReports.v1";
+  function refreshArchive(){const list=storageGet(archiveKey,[]);archive.replaceChildren(new window.Option(settingsLabel(i18n,"current"),""),...list.map((row,i)=>new window.Option(row.saved_at,String(i))));archive.hidden=!list.length;}
   for (const [b,key] of [[run,"analyze"],[refresh,"check"],[copy,"copy"],[print,"print"]]) { b.type="button"; b.dataset.clControl=key; }
   output.className="cl-tool-results";
   function invalidate() {
+    archive.value="";
     revision++;
     report = null;
     readingContext = null;
     status.textContent = "";
     enter.hidden=true;
     output.replaceChildren();
-    copy.disabled = print.disabled = true;
+    copy.disabled = print.disabled = download.disabled = save.disabled = true;
   }
   function appendAction(action, nf) {
     output.append(el("p",t("expert_" + action.code) + " · " + t(action.metric) + ": " +
@@ -80,7 +89,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
       for (const action of row.ranked_actions || []) appendAction(action, nf);
     }
     if (report.agreement !== null) output.append(el("p",t(report.agreement ? "cloudAgree" : "cloudDisagree")));
-    copy.disabled = print.disabled = false;
+    copy.disabled = print.disabled = download.disabled = save.disabled = false;
   }
   refresh.addEventListener("click",async()=>{
     invalidate();
@@ -124,12 +133,38 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
     catch (error) {status.textContent=error.message;}
   });
   print.addEventListener("click",()=>{if(report) printFarmerReport(output,i18n);});
+  save.addEventListener("click",()=>{
+    if(!report)return;
+    const list=storageGet(archiveKey,[]);
+    const row={saved_at:new Date().toISOString(),report,readingContext};
+    if(storageSet(archiveKey,[row,...list].slice(0,30))) {refreshArchive();status.textContent=settingsLabel(i18n,"saved");}
+    else status.textContent=i18n.t("errors.saveFailed");
+  });
+  archive.addEventListener("change",()=>{
+    if(!archive.value){invalidate();return;}
+    const row=storageGet(archiveKey,[])[Number(archive.value)];
+    if(row){revision++;report=row.report;readingContext=row.readingContext;render();}
+  });
+  download.addEventListener("click",async()=>{
+    if(!report)return;
+    const ticket=revision;
+    try{
+      const blob=await makeWaterReportPdf(farmerReportText(output),i18n.getLocale()==="fa");
+      if(ticket!==revision)return;
+      const url=window.URL.createObjectURL(blob),a=el("a");a.href=url;a.download="agrinest-climate-ai-report.pdf";a.click();
+      window.setTimeout(()=>window.URL.revokeObjectURL(url),1000);
+    }catch(error){status.textContent=error.message;}
+  });
   provider.addEventListener("change",invalidate);
   consent.addEventListener("change",invalidate);
-  const actions=el("div");actions.className="cl-tool-actions";actions.append(refresh,run,copy,print);
-  root.append(translated("p","cloudNotice"),provider,label,actions,status,enter,output);
+  const actions=el("div");actions.className="cl-tool-actions cs-report-actions";actions.append(copy,download,save);
+  const request=el("div");request.className="cs-ai-request";request.append(translated("p","cloudNotice"),provider,label,refresh,run);
+  print.hidden=true;
+  root.append(request,archive,status,enter,output,actions,print);
+  refreshArchive();
   i18n.onLocaleChange(()=>{
     for (const [node,key] of labels) node.textContent=t(key);
+    download.textContent=settingsLabel(i18n,"download");save.textContent=settingsLabel(i18n,"save");refreshArchive();
     if (report) render();
   });
   invalidate();
