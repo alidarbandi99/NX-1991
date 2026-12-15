@@ -41,9 +41,14 @@
   --ag-chart-reference: color-mix(in srgb, var(--ag-violet) 45%, var(--ag-surface));
   --ag-chart-history-seven: #92B962;
   --ag-chart-history-eight: #D79169;
-  --ag-card-tint: 11%;
-  --ag-card-border-tint: 29%;
-  --ag-card-glow-tint: 9%;
+  --ag-card-tint: 7%;
+  --ag-card-border-tint: 16%;
+  --ag-card-glow-tint: 0%;
+  --ag-card-radius: 12px;
+  --ag-card-gap: 8px;
+  --ag-touch-min: 48px;
+  --ag-brand-word-top: #B2DEB9;
+  --ag-brand-word-bottom: #78B996;
   --ag-report-paper: var(--ag-background);
   --ag-report-ink: var(--ag-text);
   --ag-report-muted: var(--ag-muted);

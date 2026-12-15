@@ -10,7 +10,7 @@
     --shell-safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
     --shell-safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
     --shell-surface: var(--ag-background);
-    --shell-touch: max(44px, calc(44px / var(--app-ui-scale, 1)));
+    --shell-touch: max(var(--ag-touch-min), calc(var(--ag-touch-min) / var(--app-ui-scale, 1)));
 
     /* Font metrics and translated captions must not resize the shared chrome. */
     --shell-header-size: max(57px, calc(var(--shell-touch) + 4px));
@@ -188,7 +188,7 @@
 
 /* Shared five-tab bar: same geometry on every mobile workspace, including RTL. */
 html[data-ui-layout="mobile"] #mobileAppNavigation:not([hidden]) {
-  --shell-tab-size: max(53px, var(--shell-touch,44px));
+  --shell-tab-size: var(--shell-touch);
 
   grid-template-columns: repeat(5,minmax(0,1fr));
   gap: 4px;
@@ -202,7 +202,7 @@ html[data-ui-layout="mobile"] #mobileAppNavigation:not([hidden]) {
 
 html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab {
   display: grid;
-  grid-template-rows: 25px auto;
+  grid-template-rows: 21px auto;
   place-content: center;
   place-items: center;
   gap: 3px;
@@ -217,8 +217,8 @@ html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab {
 }
 
 html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab .dash-icon {
-  width: 24px;
-  height: 24px;
+  width: 21px;
+  height: 21px;
   stroke-width: 1.8;
   transform: none;
   direction: ltr;
@@ -286,22 +286,22 @@ html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-but
   --chrome-tone:var(--ag-cyan);
 
   color:var(--chrome-tone);
-  border:1px solid color-mix(in srgb,var(--chrome-tone) 55%,var(--ag-border));
-  background:linear-gradient(145deg,color-mix(in srgb,var(--chrome-tone) 20%,var(--ag-surface)),var(--ag-background));
+  border:1px solid var(--ag-border);
+  background:var(--ag-surface);
 }
 html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-button:nth-child(2){--chrome-tone:var(--ag-amber)}
 html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-button:last-child{--chrome-tone:var(--ag-green)}
 
 html[data-ui-layout="mobile"]:has(.app-shell) #mobileAppNavigation .dash-tab{
   color:var(--ag-text);
-  background:var(--ag-surface);
-  border:1px solid var(--ag-border);
+  background:transparent;
+  border:1px solid transparent;
 }
 
 html[data-ui-layout="mobile"]:has(.app-shell) #mobileAppNavigation .dash-tab[aria-current="page"]{
   color:var(--ag-green);
-  border-color:var(--ag-green);
-  background:linear-gradient(145deg,color-mix(in srgb,var(--ag-green) 24%,var(--ag-surface)),var(--ag-background));
+  border-color:color-mix(in srgb,var(--ag-green) 25%,var(--ag-border));
+  background:var(--ag-active);
 }
 
 

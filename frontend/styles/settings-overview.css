@@ -262,9 +262,9 @@
   --accent: var(--ag-green);
 
   padding: 7px;
-  border-color: color-mix(in srgb, var(--accent) var(--ag-card-border-tint), var(--ag-border));
-  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) var(--ag-card-glow-tint), transparent);
+  border-color: var(--ag-border);
+  background: var(--ag-surface);
+  box-shadow: none;
 }
 
 #settingsOverview .card[data-accent="green"] {

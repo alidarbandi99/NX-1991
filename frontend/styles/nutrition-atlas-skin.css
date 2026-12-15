@@ -83,9 +83,9 @@
   justify-content: flex-start;
   gap: 10px;
   padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--ag-cyan) 40%, var(--ag-border));
+  border: 1px solid var(--ag-border);
   border-radius: 13px;
-  background: linear-gradient(120deg, var(--ag-active), var(--ag-background) 78%);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--ag-green) 8%, var(--ag-surface)), var(--ag-background) 78%);
   margin-bottom: 8px;
 }
 
@@ -141,9 +141,9 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--shortcut-ink);
-  border: 1px solid color-mix(in srgb, var(--shortcut-ink) 44%, var(--ag-border));
-  background: linear-gradient(140deg, color-mix(in srgb, var(--shortcut-ink) 15%, var(--ag-surface)), var(--ag-background) 86%);
-  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--shortcut-ink) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--shortcut-ink) var(--ag-card-border-tint), var(--ag-border));
+  background: linear-gradient(140deg, color-mix(in srgb, var(--shortcut-ink) var(--ag-card-tint), var(--ag-surface)), var(--ag-background) 86%);
+  box-shadow: none;
 }
 
 #nutritionOverview .nutrition-quick-actions [data-nutrition-action="guide"] {
@@ -179,8 +179,8 @@
 
 #nutritionOverview .nutrition-panel {
   background: var(--ag-surface-soft);
-  border: 1px solid color-mix(in srgb, var(--ag-cyan) 18%, var(--ag-border));
-  border-radius: 14px;
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-card-radius);
   padding: 9px;
   margin-bottom: 9px;
 }
@@ -201,22 +201,22 @@ html[dir="rtl"] #nutritionOverview .nutrition-panel h3 > .nutrition-text {
 }
 
 #nutritionOverview .nutrition-tile {
-  min-height: 70px;
-  padding: 9px;
+  min-height: 64px;
+  padding: 8px;
   gap: 10px;
-  border: 1px solid color-mix(in srgb, var(--nutrition-accent) 44%, var(--ag-border));
+  border: 1px solid color-mix(in srgb, var(--nutrition-accent) var(--ag-card-border-tint), var(--ag-border));
   border-radius: 11px;
-  background: linear-gradient(140deg, color-mix(in srgb, var(--nutrition-accent) 15%, var(--ag-surface)), var(--ag-background) 86%);
-  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--nutrition-accent) 13%, transparent);
+  background: linear-gradient(140deg, color-mix(in srgb, var(--nutrition-accent) var(--ag-card-tint), var(--ag-surface)), var(--ag-background) 86%);
+  box-shadow: none;
 }
 
 #nutritionOverview .nutrition-icon {
   width: 39px;
   height: 39px;
-  border: 1px solid color-mix(in srgb, var(--nutrition-accent) 42%, var(--ag-border));
+  border: 1px solid color-mix(in srgb, var(--nutrition-accent) 25%, var(--ag-border));
   border-radius: 10px;
   color: var(--nutrition-accent);
-  background: color-mix(in srgb, var(--nutrition-accent) 9%, var(--ag-background));
+  background: var(--ag-input);
 }
 
 #nutritionOverview .nutrition-icon .dash-icon {
@@ -272,8 +272,8 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
   align-content: center;
   gap: 2px;
   border-radius: 11px;
-  border: 1px solid color-mix(in srgb, var(--nutrient-color) 44%, var(--ag-border));
-  background: linear-gradient(140deg, color-mix(in srgb, var(--nutrient-color) 15%, var(--ag-surface)), var(--ag-background) 86%);
+  border: 1px solid color-mix(in srgb, var(--nutrient-color) var(--ag-card-border-tint), var(--ag-border));
+  background: linear-gradient(140deg, color-mix(in srgb, var(--nutrient-color) var(--ag-card-tint), var(--ag-surface)), var(--ag-background) 86%);
 }
 
 #nutritionOverview .nutrition-target b {
@@ -351,7 +351,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
    Only their presentation is overridden; selectors, input attributes and
    numeric/bank modal dimensions remain owned by the original components. */
 #nutritionOverview #nutritionDetailPanel {
-  background: var(--ag-surface);
+  background: var(--ag-background);
   color: var(--ag-text);
   color-scheme: dark;
   border-color: var(--ag-border);
@@ -368,7 +368,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
 }
 
 #nutritionOverview #nutritionDetailBody {
-  background: var(--ag-surface);
+  background: var(--ag-background);
   color: var(--ag-text);
 }
 
@@ -388,7 +388,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
 
 #nutritionOverview #nutritionDetailBody :is(button, [role="option"]):not(.btn--solver-primary, [data-acid-confirm], [disabled], [aria-disabled="true"]) {
   color: var(--ag-green);
-  border-color: color-mix(in srgb, var(--ag-green) 30%, var(--ag-border));
+  border-color: var(--ag-border);
   background: var(--ag-surface);
 }
 
