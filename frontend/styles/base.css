@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+
   --app-locale-font: var(--ag-font-latin);
 
   font-family: var(--app-locale-font);
