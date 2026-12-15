@@ -496,7 +496,14 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   function renderIngredients() {
     const body = qs("#stockIngredients tbody");
     body.replaceChildren();
-    for (const item of plan?.ingredients || []) {
+    // Assignment inputs belong to the current recipe, not to an in-flight plan.
+    // Mode/assignment edits invalidate the plan request; keep the actual recipe
+    // editable even when that request is discarded. Amounts remain unavailable
+    // until a fresh plan succeeds.
+    const ingredients = current ? plan?.ingredients || [] :
+      [...new Map((getRecipe()?.fertilizers || []).filter(item => item.grams > 0)
+        .map(item => [item.name, item])).values()];
+    for (const item of ingredients) {
       const row = document.createElement("tr");
       const choice = document.createElement("select");
       choice.setAttribute("aria-label", `${t("stock.assignment")}: ${item.name}`);
@@ -958,6 +965,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       panel.classList.remove("is-hidden");
       calculatorMode.classList.add("is-stock-view");
       if (!current) {
+        renderIngredients();
         // A recipe load or a debounced calculator request may still be in flight.
         // Refresh from the current calculator result when that request completes.
         if (!getRecipe()) batchRefreshPending = true;
