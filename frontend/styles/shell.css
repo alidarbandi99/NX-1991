@@ -360,7 +360,7 @@ html {
   min-width: 0;
   padding-top: var(--space-2);
   background:
-    linear-gradient(180deg, rgb(240 166 43 / 8%), rgb(240 166 43 / 2%));
+    linear-gradient(180deg, color-mix(in srgb, var(--ag-amber) 8%, transparent), color-mix(in srgb, var(--ag-amber) 2%, transparent));
   border-top: 1px solid color-mix(in srgb, var(--ag-amber) 16%, transparent);
 }
 
