@@ -53,4 +53,4 @@ def test_climate_style_uses_shared_palette_and_font_contract():
     shared = frontend_path("styles/detail-workspaces.css").read_text(encoding="utf-8")
     assert ".climate-card" not in shared
     workspace = frontend_path("app/climate/climate_workspace.js").read_text(encoding="utf-8")
-    assert 'ctx.font = `13px ${styles.fontFamily}`' in workspace
+    assert "ctx.font = `13px ${styles.fontFamily}`" in workspace
