@@ -1,0 +1,43 @@
+import de from "./de.js";
+import en from "./en.js";
+import es from "./es.js";
+import fa from "./fa.js";
+import industrialFormDe from "./industrial_form_de.js";
+import industrialFormEs from "./industrial_form_es.js";
+import industrialFormNl from "./industrial_form_nl.js";
+import industrialFormZh from "./industrial_form_zh.js";
+import industrialFormEn from "./industrial_form_en.js";
+import industrialFormFa from "./industrial_form_fa.js";
+import nl from "./nl.js";
+import zh from "./zh.js";
+import solverAlternatives from "./solver_alternatives.js";
+import solverReports from "./solver_reports.js";
+import farmerNutritionMessages from "./farmer_nutrition_messages.js";
+import extendedMessages from "./extended_messages.js";
+import industrialUi from "./industrial_ui.js";
+import tissueMessages from "./tissue_messages.js";
+import scientificContext from "./scientific_context_messages.js";
+import scienceMessages from "./science_messages.js";
+import landMessages from "./land_messages.js";
+import waterLabMessages from "./water_lab_messages.js";
+import dashboardMessages from "./dashboard_messages.js";
+import nutritionWorkspaceMessages from "./nutrition_workspace_messages.js";
+import climateUiMessages from "./climate_ui_messages.js";
+
+// Later domains take precedence, in the same order for every language.
+const languages = { de, en, es, fa, nl, zh };
+const industrialForms = {
+  de: industrialFormDe, en: industrialFormEn, es: industrialFormEs,
+  fa: industrialFormFa, nl: industrialFormNl, zh: industrialFormZh,
+};
+const domains = [
+  industrialForms, solverAlternatives, solverReports, farmerNutritionMessages,
+  industrialUi, extendedMessages, tissueMessages, scienceMessages, scientificContext,
+  landMessages, waterLabMessages, dashboardMessages, nutritionWorkspaceMessages, climateUiMessages,
+];
+
+export const catalogs = Object.freeze(Object.fromEntries(
+  Object.entries(languages).map(([locale, base]) => [
+    locale, Object.freeze(Object.assign({}, base, ...domains.map(domain => domain[locale]))),
+  ]),
+));

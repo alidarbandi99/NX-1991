@@ -1,6 +1,7 @@
 // Central runtime catalog for nutrition workspace, guide and controls.
 export default {
   "en": {
+    "nutritionWorkspace.wellWaterExample": "Well water example — TEST ONLY",
     "nutritionWorkspace.title": "Nutrition Engine",
     "nutritionWorkspace.subtitle": "Manual nutrition · Fertilizer recipes",
     "nutritionWorkspace.workspace": "Recipe workspace",
@@ -119,6 +120,7 @@ export default {
     "nutritionGuide.values.supplementary": "Si · TDS · total hardness · temperature"
   },
   "fa": {
+    "nutritionWorkspace.wellWaterExample": "نمونه آزمایشی آب چاه – صرفاً جهت تست",
     "nutritionWorkspace.title": "موتور تغذیه",
     "nutritionWorkspace.subtitle": "تغذیه دستی · نسخه کودی",
     "nutritionWorkspace.workspace": "میز کار نسخه",
@@ -237,6 +239,7 @@ export default {
     "nutritionGuide.values.supplementary": "Si · TDS · سختی کل · دمای آب (در صورت نیاز)"
   },
   "de": {
+    "nutritionWorkspace.wellWaterExample": "Brunnenwasser-Beispiel – nur zum Test",
     "nutritionWorkspace.title": "Nährstoffmotor",
     "nutritionWorkspace.subtitle": "Manuelle Ernährung · Düngerrezepte",
     "nutritionWorkspace.workspace": "Rezeptarbeitsplatz",
@@ -355,6 +358,7 @@ export default {
     "nutritionGuide.values.supplementary": "Si · TDS · Gesamthärte · Temperatur"
   },
   "es": {
+    "nutritionWorkspace.wellWaterExample": "Ejemplo de agua de pozo – solo para pruebas",
     "nutritionWorkspace.title": "Motor de nutrición",
     "nutritionWorkspace.subtitle": "Nutrición manual · Recetas de fertilizantes",
     "nutritionWorkspace.workspace": "Área de receta",
@@ -473,6 +477,7 @@ export default {
     "nutritionGuide.values.supplementary": "Si · TDS · dureza total · temperatura"
   },
   "nl": {
+    "nutritionWorkspace.wellWaterExample": "Voorbeeld bronwater – uitsluitend voor test",
     "nutritionWorkspace.title": "Voedingsmotor",
     "nutritionWorkspace.subtitle": "Handmatige voeding · Mestrecepten",
     "nutritionWorkspace.workspace": "Receptwerkruimte",
@@ -591,6 +596,7 @@ export default {
     "nutritionGuide.values.supplementary": "Si · TDS · totale hardheid · temperatuur"
   },
   "zh": {
+    "nutritionWorkspace.wellWaterExample": "井水示例（仅供测试）",
     "nutritionWorkspace.title": "营养引擎",
     "nutritionWorkspace.subtitle": "手动营养 · 肥料配方",
     "nutritionWorkspace.workspace": "配方工作区",

@@ -1,0 +1,34 @@
+// Navigation and panel rendering share one list of valid nutrient targets.
+export const elements = Object.freeze(["N_total", "P", "K", "Ca", "Mg", "S", "Fe", "Mn", "Zn", "Cu", "B", "Mo"]);
+export const cropKeys = Object.freeze(["cultivation", "substrates", "crop", "stage"]);
+const banks = new Set(["waterBank", "formula", "fertilizer", "crop", "substrates", "stage"]);
+const popups = new Set(["cultivation", "soilLink", "tissueLink", "prepAcid", "method", "output", "prepPlan"]);
+const pages = new Set([
+  "guide", "water", "ro", "targets", "report", "history", "comparison", "inventory",
+  "chemistry", "economics", "overrides", "advanced", "waterBreakdown", "nutrientLimits", "newFertilizer",
+]);
+const aliases = new Map([
+  ["tankSettings", "method"],
+  ["newFormula", "formula"],
+  ["acid", "prepAcid"],
+  ["mode", "fertilizer"],
+  ["roAnalysis", "ro"],
+  ["waterSettings", "water"],
+  ["fertilizerTools", "fertilizer"],
+  ["temperatureEvidence", "overview"],
+  ["volume", "method"],
+  ["temperature", "water"],
+]);
+
+export const targetKey = key => elements.find(element => key === "target-" + element);
+export function presentationFor(key) {
+  if (banks.has(key)) return "bank";
+  if (popups.has(key)) return "popup";
+  return targetKey(key) ? "number" : "page";
+}
+export const isCompact = key => presentationFor(aliases.get(key) ?? key) !== "page";
+
+export function normalizeNutritionDetail(detail) {
+  const key = aliases.get(detail) ?? detail;
+  return pages.has(key) || isCompact(key) ? key : "overview";
+}

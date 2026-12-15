@@ -1,3 +1,4 @@
+import { createSearchableCombobox } from "./fertilizer_controls.js";
 import { renderCalculatorVisuals } from "./nutrition_visuals.js";
 import {
   ION_FORMATTER,
@@ -8,7 +9,6 @@ import {
 import {
   appendDoseInput,
   bindNonnegativeInput,
-  createSearchableCombobox,
   createTable,
   qs,
   qsa,

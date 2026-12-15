@@ -1,3 +1,6 @@
+import { farmerBatchLiters } from "./farmer_stock_settings.js";
+import { scaleAmountsByVolume } from "./scaling.js";
+import { buildSolvePayload as createSolvePayload } from "./solver_payload.js";
 import { farmerAutomaticStockSettings } from "./farmer_stock_settings.js";
 import { manualAcidSolveSettings } from "./stock_acid_view.js";
 
@@ -24,4 +27,49 @@ export function resolvedNutritionRequest(payload, data, stockSettings) {
     ph_adjuster_names: Object.keys(acids),
   } : payload;
   return { ...actual, ...(stockSettings ? { stock_settings: data.delivery_plan?.settings || stockSettings } : {}) };
+}
+
+// Project the live inputs once for either operation. The solver owns validation
+// of unfinished edits. The payload encoder owns the public API field names.
+export function buildNutritionPayload({
+  recommending, stockSettings, farmer, t, units, water, inventory, chemistry, economics,
+  tissueContextView, buildNutrientLimits, buildCurrentSolverConfig,
+  solverTargetValues, solverFixedGrams, solverAdjusters, solverAllowedFertilizers, ureaAsNh4,
+}) {
+  const liters = farmer ? farmerBatchLiters(stockSettings, units.liters) : units.liters;
+  if (!Number.isFinite(liters) || liters <= 0) throw new RangeError(t("stock.invalidSettings"));
+  const scaledFixed = liters === units.liters ? solverFixedGrams : scaleAmountsByVolume(solverFixedGrams, units.liters, liters);
+  const fixedGrams = farmer ? Object.fromEntries(Object.entries(scaledFixed).filter(([name])=>!solverAdjusters.has(name))) : scaledFixed;
+  const draft = tissueContextView.wueDraft();
+  const allowed = farmer
+    ? solverAllowedFertilizers.filter(name => !solverAdjusters.has(name))
+    : solverAllowedFertilizers;
+  return { ...createSolvePayload({
+    nutrientLimits: buildNutrientLimits(),
+    inventoryOptions: inventory.options(liters),
+    solutionChemistry: chemistry.options(),
+    fertilizerPrices: economics.prices(recommending ? null : allowed),
+    fertilizerStock: economics.stock(),
+    liters,
+    targetValues: draft?.targets ?? solverTargetValues,
+    waterMgPerL: water.buildWaterPayload(),
+    roMgPerL: water.buildRoPayload?.(),
+    osmosisPercent: water.requireOsmosisPercent(),
+    allowedFertilizers: allowed,
+    fixedGrams,
+    phAdjusterNames: farmer ? [] : [...solverAdjusters],
+    ureaAsNh4,
+    solverConfig: buildCurrentSolverConfig(),
+  }), ...(draft ? { tissue_wue: draft.input } : {}), ...tissueContextView.labPayload() };
+}
+
+export function nutritionApiRequest(payload, stockSettings, farmer, { recommending = false } = {}) {
+  const request = {
+    ...payload,
+    balance_farmer_draft: farmer,
+    ...(stockSettings ? { stock_settings: stockSettings } : {}),
+  };
+  // Keep the editable proposal detached from the live draft during the async call.
+  if (recommending) return JSON.parse(JSON.stringify(request));
+  return { ...request, evaluate_remedies: !farmer, auto_stock_acid: farmer };
 }

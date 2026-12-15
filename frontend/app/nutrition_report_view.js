@@ -1,10 +1,6 @@
+import { createElement } from "./dom.js";
 // Screen and export consume one structured report model; no independent arithmetic.
-function el(tag,text,cls) {
-  const node=document.createElement(tag);
-  if(text!=null)node.textContent=String(text);
-  if(cls)node.className=cls;
-  return node;
-}
+const el = (tag, text, cls) => createElement(tag, cls, text);
 function renderTable(section) {
   const wrap=el("div",null,"nutrition-report-table-wrap");
   const table=el("table",null,"nutrition-report-table");

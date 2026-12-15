@@ -1,3 +1,4 @@
+import { waterInputUnits } from "./units.js";
 import {
   ION_NITROGEN_EXPANDED_KEY,
   ION_FORMATTER,
@@ -11,12 +12,6 @@ import { qs, qsa, syncSelectedOptionTitle } from "./dom.js";
 import { formatNumber, parseAssayInput, sidebarRatioRows } from "./formatting.js";
 import { createLatestRequestGate } from "../request_gate.js";
 import { storageGet, storageSet } from "./storage.js";
-
-const exampleLabels = {
-  en:"Well water example — TEST ONLY", fa:"نمونه آزمایشی آب چاه – صرفاً جهت تست",
-  de:"Brunnenwasser-Beispiel – nur zum Test", es:"Ejemplo de agua de pozo – solo para pruebas",
-  nl:"Voorbeeld bronwater – uitsluitend voor test", zh:"井水示例（仅供测试）",
-};
 
 export function createWaterController({ api, i18n, notifications, onChange, onDraftChange = () => {} }) {
   const waterTableBody = qs("#waterValuesTable tbody");
@@ -80,7 +75,7 @@ export function createWaterController({ api, i18n, notifications, onChange, onDr
   let waterProfiles = [];
   let roValues = {};
   let waterUnit = "mg_l";
-  const inputUnits = ["mg_l", "g_l", "mol_l", "mole_l", "meq_l"]; // mol_l is the legacy key for mmol/L.
+  const inputUnits = Object.keys(waterInputUnits);
   const chargeMagnitude = { NH4:1, NO3:1, K:1, Ca:2, Mg:2, Na:1, SO4:2, Cl:1, HCO3:1, CO3:2, CaCO3:2 };
   let lastWaterSummary = null;
   let summaryView = storageGet(SUMMARY_VIEW_KEY, "ion");
@@ -129,7 +124,10 @@ export function createWaterController({ api, i18n, notifications, onChange, onDr
     if (waterUnit === "meq_l" && !Object.prototype.hasOwnProperty.call(chargeMagnitude, key)) return "mg_l";
     return waterUnit;
   };
-  const unitLabelForKey = key => ({ hardness:"°dKH", mg_l:"mg/L", g_l:"g/L", mol_l:"mmol/L", mole_l:"mol/L", meq_l:"meq/L" })[effectiveInputUnit(key)];
+  const unitLabelForKey = key => {
+    const unit = effectiveInputUnit(key);
+    return unit === "hardness" ? "°dKH" : waterInputUnits[unit];
+  };
   const fromCanonical = (key, value) => {
     const unit = effectiveInputUnit(key);
     if (unit === "g_l") return value / 1000;
@@ -770,7 +768,7 @@ function renderWaterProfileOptions() {
     option.dataset.userWater = String(profile.deletable === true);
     if (profile.filename === "agrinest_test_well.yml" && !profile.deletable) {
       option.dataset.waterExample = "true";
-      option.textContent = exampleLabels[i18n.getLocale()] || exampleLabels.en;
+      option.textContent = i18n.t("nutritionWorkspace.wellWaterExample");
     }
     if (profile.filename === "default.yml" && !profile.deletable) option.textContent = t("common.resetDefault");
     waterProfileSelect.appendChild(option);

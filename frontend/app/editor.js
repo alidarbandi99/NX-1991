@@ -1,4 +1,5 @@
-import { createTable, fertilizerDisplayName, fertilizerMatchesQuery, qs, qsa } from "./dom.js";
+import { createTable, qs, qsa } from "./dom.js";
+import { fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
 import { normalizeDecimalInputElement, numericDraft, parseAssayInput } from "./formatting.js";
 
 // Malformed user input is retained across redraws but rejected by the existing save validation.

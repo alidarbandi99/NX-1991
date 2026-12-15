@@ -2,8 +2,7 @@ import { reportMaterial } from "./farmer_report_format.js";
 import { downloadFarmerText } from "./farmer_report.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
 import { createTissueContextView } from "./science_context_view.js";
-import { farmerBatchLiters } from "./farmer_stock_settings.js";
-import { nutritionDeliverySettings, resolvedNutritionRequest } from "./nutrition_request.js";
+import { buildNutritionPayload, nutritionApiRequest, nutritionDeliverySettings, resolvedNutritionRequest } from "./nutrition_request.js";
 import {
   FALLBACK_SOLVER_CONFIG_DEFINITIONS,
   LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX,
@@ -11,7 +10,8 @@ import {
   SOLVER_AUTO_APPLY_KEY,
   SUMMARY_COLUMN_ORDER,
 } from "./constants.js";
-import { compactFertilizerLabel, fertilizerDisplayName, fertilizerMatchesQuery, qs } from "./dom.js";
+import { qs } from "./dom.js";
+import { compactFertilizerLabel, fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
 import {
   formatNumber,
   normalizeDecimalInputElement,
@@ -28,7 +28,6 @@ import {
 } from "./solver_config.js";
 import {
   activeFixedAmountCount,
-  buildSolvePayload as createSolvePayload,
   parseNutrientLimitInputs,
   solverResultDisplayKeys,
 } from "./solver_payload.js";
@@ -278,29 +277,12 @@ function requireValidInputs() {
 
 function buildSolvePayload(recommending = false, stockSettings = null, farmer = false) {
   requireValidInputs();
-  const liters = farmer ? farmerBatchLiters(stockSettings, units.liters) : units.liters;
-  if (!Number.isFinite(liters) || liters <= 0) throw new RangeError(t("stock.invalidSettings"));
-  const scaledFixed = liters === units.liters ? solverFixedGrams : scaleAmountsByVolume(solverFixedGrams, units.liters, liters);
-  const fixedGrams = farmer ? Object.fromEntries(Object.entries(scaledFixed).filter(([name])=>!solverAdjusters.has(name))) : scaledFixed;
-  const draft = tissueContextView.wueDraft();
-  const allowed=farmer?solverAllowedFertilizers.filter(name=>!solverAdjusters.has(name)):solverAllowedFertilizers;
-  return { ...createSolvePayload({
-    nutrientLimits: buildNutrientLimits(),
-    inventoryOptions: inventory.options(liters),
-    solutionChemistry: chemistry.options(),
-    fertilizerPrices: economics.prices(recommending ? null : allowed),
-    fertilizerStock: economics.stock(),
-    liters,
-    targetValues: draft?.targets ?? solverTargetValues,
-    waterMgPerL: water.buildWaterPayload(),
-    roMgPerL: water.buildRoPayload?.(),
-    osmosisPercent: water.requireOsmosisPercent(),
-    allowedFertilizers: allowed,
-    fixedGrams,
-    phAdjusterNames: farmer ? [] : [...solverAdjusters],
+  return buildNutritionPayload({
+    recommending, stockSettings, farmer, t, units, water, inventory, chemistry, economics,
+    tissueContextView, buildNutrientLimits, buildCurrentSolverConfig,
+    solverTargetValues, solverFixedGrams, solverAdjusters, solverAllowedFertilizers,
     ureaAsNh4: solverUreaToggle.checked,
-    solverConfig: buildCurrentSolverConfig(),
-  }), ...(draft ? { tissue_wue: draft.input } : {}), ...tissueContextView.labPayload() };
+  });
 }
 
 function editNutrientValues() {
@@ -535,7 +517,8 @@ async function copySolverResultsToClipboard() {
 
 async function solveRecipe(stockSettings = null, balanceFarmerDraft = false) {
   const payload = buildSolvePayload(false, stockSettings, balanceFarmerDraft);
-  const data = await api.solve({ ...payload, evaluate_remedies: !balanceFarmerDraft, balance_farmer_draft: balanceFarmerDraft, auto_stock_acid: balanceFarmerDraft, ...(stockSettings ? { stock_settings: stockSettings } : {}) }, t("errors.solveFailed"));
+  const request = nutritionApiRequest(payload, stockSettings, balanceFarmerDraft);
+  const data = await api.solve(request, t("errors.solveFailed"));
   return { data, payload: resolvedNutritionRequest(payload, data, stockSettings) };
 }
 
@@ -603,11 +586,8 @@ async function recommendFromBank({ automatic = false, balanceFarmerDraft = false
     const stockSettings = nutritionDeliverySettings(getStockSettings(), {
       farmer: balanceFarmerDraft, adjusters: solverAdjusters, includeDelivery: balanceFarmerDraft,
     });
-    const payload = JSON.parse(JSON.stringify({
-      ...buildSolvePayload(true, stockSettings, balanceFarmerDraft),
-      balance_farmer_draft: balanceFarmerDraft,
-      ...(stockSettings ? { stock_settings: stockSettings } : {}),
-    }));
+    const inputs = buildSolvePayload(true, stockSettings, balanceFarmerDraft);
+    const payload = nutritionApiRequest(inputs, stockSettings, balanceFarmerDraft, { recommending: true });
     const proposal = await api.recommend(payload, t("errors.solveFailed"));
     if (!solveRequests.isCurrent(version)) return;
     const known = new Set(fertilizerOptions.map(({ name }) => name));

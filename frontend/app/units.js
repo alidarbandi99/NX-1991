@@ -1,3 +1,8 @@
+// Persisted mol_l denotes millimoles. Keep mole_l distinct for existing samples.
+export const waterInputUnits = Object.freeze({
+  mg_l: "mg/L", g_l: "g/L", mol_l: "mmol/L", mole_l: "mol/L", meq_l: "meq/L",
+});
+
 import {
   DEFAULT_LIQUID_DOSE_UNIT,
   DEFAULT_LITERS,

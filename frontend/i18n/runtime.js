@@ -1,35 +1,8 @@
-import de from "./de.js";
-import en from "./en.js";
-import es from "./es.js";
-import fa from "./fa.js";
-import industrialFormDe from "./industrial_form_de.js";
-import industrialFormEs from "./industrial_form_es.js";
-import industrialFormNl from "./industrial_form_nl.js";
-import industrialFormZh from "./industrial_form_zh.js";
-import industrialFormEn from "./industrial_form_en.js";
-import industrialFormFa from "./industrial_form_fa.js";
-import nl from "./nl.js";
-import zh from "./zh.js";
-import solverAlternatives from "./solver_alternatives.js";
-import solverReports from "./solver_reports.js";
-import farmerNutritionMessages from "./farmer_nutrition_messages.js";
-import extendedMessages from "./extended_messages.js";
-import industrialUi from "./industrial_ui.js";
-import tissueMessages from "./tissue_messages.js";
-import scientificContext from "./scientific_context_messages.js";
-import scienceMessages from "./science_messages.js";
-import landMessages from "./land_messages.js";
-import waterLabMessages from "./water_lab_messages.js";
-import dashboardMessages from "./dashboard_messages.js";
-import nutritionWorkspaceMessages from "./nutrition_workspace_messages.js";
-import climateUiMessages from "./climate_ui_messages.js";
+import { createTranslationBindings } from "./dom_bindings.js";
+import { catalogs } from "./catalogs.js";
 
 export const DEFAULT_LOCALE = "en";
 export const LOCALE_STORAGE_KEY = "horticalc.locale";
-const baseCatalogs = { de: { ...de, ...industrialFormDe }, en: { ...en, ...industrialFormEn }, es: { ...es, ...industrialFormEs }, fa: { ...fa, ...industrialFormFa }, nl: { ...nl, ...industrialFormNl }, zh: { ...zh, ...industrialFormZh } };
-const catalogs = Object.fromEntries(Object.entries(baseCatalogs).map(([locale, catalog]) => [
-  locale, Object.freeze({ ...catalog, ...solverAlternatives[locale], ...solverReports[locale], ...farmerNutritionMessages[locale], ...industrialUi[locale], ...extendedMessages[locale], ...tissueMessages[locale], ...scienceMessages[locale], ...scientificContext[locale], ...landMessages[locale], ...waterLabMessages[locale], ...dashboardMessages[locale], ...nutritionWorkspaceMessages[locale], ...climateUiMessages[locale] }),
-]));
 export let supportedLocales = Object.keys(catalogs);
 const listeners = new Set();
 const missingMessages = new Map();
@@ -115,56 +88,17 @@ export function t(key, params = {}, options = {}) {
   return translate(currentLocale, key, params, options);
 }
 
-const bindings = [
-  ["data-i18n", null],
-  ["data-i18n-placeholder", "placeholder"],
-  ["data-i18n-aria-label", "aria-label"],
-  ["data-i18n-title", "title"],
-];
-const bindingSelector = bindings.map(([name]) => "[" + name + "]").join(",");
+const { applyDomTranslations, observeTranslations } = createTranslationBindings(t);
+export { applyDomTranslations };
 
-function applyElement(element) {
-  const params = element.dataset.i18nCount ? { count: element.dataset.i18nCount } : {};
-  for (const [source, target] of bindings) {
-    const key = element.getAttribute(source);
-    if (!key) continue;
-    const value = t(key, params);
-    if (target === null) {
-      // Text bindings belong on leaf captions, never containers with form controls.
-      if (element.childElementCount === 0 && element.textContent !== value) element.textContent = value;
-    } else if (element.getAttribute(target) !== value) {
-      element.setAttribute(target, value);
-    }
-  }
-}
-
-export function applyDomTranslations(root = document) {
-  if (root.matches?.(bindingSelector)) applyElement(root);
-  root.querySelectorAll(bindingSelector).forEach(applyElement);
-}
-
-// Observe explicit translation bindings on newly created UI elements.
-// Never rewrite arbitrary text, input values, identifiers or API data.
-function observeTranslations() {
-  if (!globalThis.MutationObserver || typeof document === "undefined") return;
-  const observer = new globalThis.MutationObserver(records => {
-    for (const record of records) {
-      if (record.type === "attributes") applyElement(record.target);
-      else for (const node of record.addedNodes) {
-        if (node.nodeType === 1) applyDomTranslations(node);
-      }
-    }
-  });
-  observer.observe(document.documentElement, {
-    subtree: true, childList: true, attributes: true,
-    attributeFilter: [...bindings.map(([name]) => name), "data-i18n-count"],
-  });
+export function localeDirection(locale) {
+  return locale === "fa" ? "rtl" : "ltr";
 }
 
 function applyDocumentLocale() {
   if (typeof document === "undefined") return;
   document.documentElement.lang = currentLocale;
-  document.documentElement.dir = currentLocale === "fa" ? "rtl" : "ltr";
+  document.documentElement.dir = localeDirection(currentLocale);
 }
 
 export function setLocale(locale, { persist = true } = {}) {

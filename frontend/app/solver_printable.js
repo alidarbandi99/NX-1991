@@ -4,7 +4,7 @@ import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts } fr
 import { formatClipboardIonLabel, solverResultDisplayKeys } from "./solver_payload.js";
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
 import { buildStockClipboardText } from "./stocks.js";
-import { compactFertilizerLabel } from "./dom.js";
+import { compactFertilizerLabel } from "./fertilizer_identity.js";
 import { farmerPreparationSection } from "./farmer_preparation_report.js";
 import { reportNumber, reportQuantity, reportDoseRows, reportSectionText } from "./farmer_report_format.js";
 

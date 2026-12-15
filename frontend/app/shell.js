@@ -1,3 +1,4 @@
+import { normalizeNutritionDetail } from "./nutrition_routes.js";
 import { syncViewportChrome, syncNativeBars } from "./platform_layout.js";
 import { qs, qsa } from "./dom.js";
 import { bindTabNavigation } from "./gestures.js";
@@ -62,18 +63,9 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
   const workspaceTabs = new Map([["water-lab", waterTabs], ["tissue", tissueTabs], ["soil", soilTabs]]);
   workspaceTabs.set("map", new Set(["field", "layers", "scenes", "soil", "archive", "report"]));
   workspaceTabs.set("settings", new Set(["language", "theme", "scale", "units", "batch", "history", "clearhistory"]));
-  workspaceTabs.set("nutrition", new Set(["guide", "water", "ro", "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "targets", "volume", "temperature", "method", "report", "history", "comparison", "inventory", "chemistry", "output", "economics", "prepPlan", "waterBank", "overrides", "advanced", "soilLink", "tissueLink", "waterBreakdown", "nutrientLimits", "prepAcid", "newFertilizer"]));
   workspaceTabs.set("climate", new Set(climateDetailKeys));
   function normalizeDetail(view, detail) {
-    if (view === "nutrition" && detail === "tankSettings") return "method";
-    if (view === "nutrition" && detail === "newFormula") return "formula";
-    if (view === "nutrition" && detail === "acid") return "prepAcid";
-    if (view === "nutrition" && detail === "mode") return "fertilizer";
-    if (view === "nutrition" && detail === "roAnalysis") return "ro";
-    if (view === "nutrition" && detail === "waterSettings") return "water";
-    if (view === "nutrition" && detail === "fertilizerTools") return "fertilizer";
-    if (view === "nutrition" && detail === "temperatureEvidence") return "overview";
-    if (view === "nutrition" && /^target-(?:N_total|P|K|Ca|Mg|S|Fe|Mn|Zn|Cu|B|Mo)$/.test(detail||"")) return detail;
+    if (view === "nutrition") return normalizeNutritionDetail(detail);
     const tabs = workspaceTabs.get(view);
     if (tabs) return tabs.has(detail) ? detail : "overview";
     return view === "stocks" && ["overview", "lab-review"].includes(detail) ? detail : null;
