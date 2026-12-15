@@ -1,5 +1,7 @@
 // Offline PDF export with Unicode shaping by the browser canvas. The text report
 // remains available separately for searchable/copyable content.
+import { loadReportFontFamily } from "./typography.js";
+
 const encoder = new globalThis.TextEncoder();
 const bytes = s => encoder.encode(s);
 export function jpegPagesPdf(pages) {
@@ -38,17 +40,17 @@ async function nutritionBlocks(model) {
   return blocks.filter(x=>x!=null);
 }
 export async function makeWaterReportPdf(text,rtl,model) {
-  await document.fonts?.ready;
+  const family = await loadReportFontFamily(rtl);
   const width=1240,height=1754,margin=84,lineHeight=36,pages=[];
   let canvas,ctx,y;
   function start() {
     canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
     ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);
     ctx.fillStyle="#176b55";ctx.fillRect(margin,54,width-2*margin,5);
-    ctx.fillStyle="#16372c";ctx.font=model?"26px Vazirmatn, sans-serif":"26px sans-serif";ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=112;
+    ctx.fillStyle="#16372c";ctx.font="26px "+family;ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=112;
   }
   async function finish() {
-    ctx.fillStyle="#176b55";ctx.font="23px sans-serif";ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-50);
+    ctx.fillStyle="#176b55";ctx.font="23px "+family;ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-50);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.93));
     if(!blob) throw new Error("PDF page rendering failed");pages.push({width,height,jpeg:new Uint8Array(await blob.arrayBuffer())});
   }
