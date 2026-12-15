@@ -22,7 +22,12 @@ SCOPE = re.compile(
     r"app\.py|nutrition_payload|browser_transport|runtime\.js|catalogs\.js|structured_labels\.js|"
     r"agrinest-palette\.css|profiles\.js|crop_profile|workspace_routes|settings_routes|"
     r"farmer_stock_settings|fertilizer_controls|equipment_profile|"
-    r"flowmeter_conversion|sensor_monitor|virtual_wired|ble_gateway|farmer_preparation_report)"
+    r"flowmeter_conversion|sensor_monitor|virtual_wired|ble_gateway|farmer_preparation_report|"
+    r"acid_|measured_water|metrics\.py|modbus_read|sluijsmann|validation\.py|"
+    r"calculator(?:_report)?\.js|constants\.js|dom\.js|editor\.js|element_lookup\.js|"
+    r"main\.js|panel\.js|platform_layout\.js|report_visuals\.js|scaling\.js|"
+    r"settings(?:_backup|_overview)?\.js|shell\.js|typography\.js|water\.js|"
+    r"fertilizer_labels|fa_formula_names|preparation_labels)"
 )
 JS_IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)[\"'](\.[^\"']+)[\"']""")
 JS_FUNCTION = re.compile(r"\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(")
@@ -72,6 +77,50 @@ def python_dependencies(tree, module, is_package, known):
         if node in tree.body:
             eager.update(edges)
     return eager, all_edges
+
+
+def unresolved_relative_python_modules(tree, module, is_package, known):
+    """Check explicitly named relative modules, not imported member attributes."""
+    package = module.split(".") if is_package else module.split(".")[:-1]
+    missing = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ImportFrom) or not node.level:
+            continue
+        keep = len(package) - node.level + 1
+        if keep <= 0:
+            missing.add("." * node.level + (node.module or ""))
+            continue
+        prefix = ".".join(package[:keep])
+        target = ".".join(filter(None, (prefix, node.module)))
+        if target not in known:
+            missing.add(target)
+    return sorted(missing)
+
+
+def nutrition_catalogue_coverage(root):
+    """Verify parity of the existing JSON-shaped central nutrition message bank."""
+    path = root / "frontend/i18n/nutrition_workspace_messages.js"
+    source = path.read_text(encoding="utf-8")
+    # This catalogue is a JSON object exported by an ES module, not arbitrary JS.
+    catalogue = json.loads(source[source.index("{"):source.rindex("}") + 1])
+    expected_locales = ("en", "fa", "de", "es", "nl", "zh")
+    reference = set(catalogue.get("en", {}))
+    coverage = {}
+    for locale in expected_locales:
+        messages = catalogue.get(locale, {})
+        coverage[locale] = {
+            "keys": len(messages),
+            "missing": sorted(reference - set(messages)),
+            "extra": sorted(set(messages) - reference),
+            "blank": sorted(key for key, value in messages.items()
+                            if not isinstance(value, str) or not value.strip()),
+        }
+    return {
+        "reference_keys": len(reference),
+        "missing_locales": sorted(set(expected_locales) - set(catalogue)),
+        "unexpected_locales": sorted(set(catalogue) - set(expected_locales)),
+        "coverage": coverage,
+    }
 
 
 def components(graph):
@@ -157,6 +206,7 @@ def collect(root):
     eager, all_edges, js_graph = {}, {}, {}
     duplicate_bodies, same_names = defaultdict(list), defaultdict(list)
     private, unresolved, parse_errors, large = [], [], [], []
+    missing_python = []
     counts = Counter()
     for folder in ("src", "api", "frontend", "tests", "scripts"):
         for path in (root / folder).rglob("*"):
@@ -175,6 +225,9 @@ def collect(root):
             )
             if not SCOPE.search(relative):
                 continue
+            missing = unresolved_relative_python_modules(tree, module, path.name == "__init__.py", py_sources)
+            if missing:
+                missing_python.append({"file": relative, "imports": missing})
             candidates = global_candidates(source, relative)
             if candidates:
                 unresolved.append({"file": relative, "names": candidates})
@@ -246,6 +299,8 @@ def collect(root):
                       "scoped_javascript_files": sum(bool(SCOPE.search(path.relative_to(root).as_posix())) for path in js_paths),
                       "nutrition_industrial_stylesheets": len(style_paths)},
         "source_inventory": source_inventory,
+        "central_nutrition_catalogue_coverage": nutrition_catalogue_coverage(root),
+        "unresolved_relative_python_module_candidates": missing_python,
         "literal_nutrition_industrial_style_candidates": literal_styles,
         "parse_errors": parse_errors,
         "potential_unresolved_python_globals": unresolved,
@@ -273,6 +328,8 @@ def collect(root):
             "JavaScript regex is approximate; confirm in source and with established lint/test entrypoints.",
             "CSS candidates cover dedicated nutrition/industrial/stock stylesheets only; inspect shared CSS, markup, SVG and computed styles separately.",
             "Bank data and markup inventory is path coverage only; it does not validate data schemas or rendered HTML/SVG.",
+            "Catalogue parity does not prove translation correctness or coverage of dynamic UI keys.",
+            "Relative Python module checks do not resolve imported member attributes or dynamic imports.",
             "No percentage or automatic deletion is derived from these counts.",
         ],
     }
