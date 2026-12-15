@@ -24,11 +24,11 @@ from .industrial_modbus import ModbusRTU, read_budget
 from .industrial_session import LocalInjectionSession, read_flow_observations
 from .injection_control import ModeSettings, process_observations
 from .injection_equipment import EquipmentProfile, MeterChannel, RTUEndpoint, TCPEndpoint
+from .injection_acid_review import acid_sensor_evidence
 from .injection_session import (
     CounterCheckpoint,
     Fingerprint,
     SessionPreviewSettings,
-    acid_sensor_evidence,
     review_meter_observations,
 )
 from .paths import user_dir

@@ -15,8 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCOPE = re.compile(
     r"(^|/)(?:solver|nutrition|nutrient|stock|solution|injection|industrial|farmer_report|"
-    r"recommendation|lab_nutrition|material_quality|core\.py|chemistry\.py|ec\.py|"
-    r"data_io\.py|water_evidence|inventory_uncertainty|priority_solver)"
+    r"recommendation|lab_nutrition|material_quality|core(?:\.py|$)|chemistry(?:\.py|$)|ec(?:\.py|$)|"
+    r"data_io(?:\.py|$)|water_evidence|inventory_uncertainty|priority_solver)"
 )
 JS_IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)[\"'](\.[^\"']+)[\"']""")
 JS_FUNCTION = re.compile(r"\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(")
@@ -202,7 +202,10 @@ def collect(root):
             for match in JS_FUNCTION.finditer(source):
                 js_names[match[1]].append({"file": relative, "line": source.count("\n", 0, match.start()) + 1})
     def scoped_cycles(graph):
-        return [group for group in components(graph) if any(SCOPE.search(node.replace(".", "/")) for node in group)]
+        return [
+            group for group in components(graph)
+            if any(SCOPE.search(node) or SCOPE.search(node.replace(".", "/")) for node in group)
+        ]
     return {
         "scope": "Nutrition, stock preparation, industrial injection and related core/API/frontend",
         "inventory": {"python_modules": len(py_sources), "javascript_files": len(js_paths)},
