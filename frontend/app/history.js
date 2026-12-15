@@ -1,6 +1,6 @@
 import { localeDirection } from "../i18n/runtime.js";
 import { qs } from "./dom.js";
-import { formatDisplayList } from "./formatting.js";
+import { formatDisplayList, formatLocalizedNumber } from "./formatting.js";
 import { buildReviewedSolverPrintableText } from "./solver_printable.js";
 import { createLatestRequestGate } from "../request_gate.js";
 
@@ -260,7 +260,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
       row.append(pinButton, button);
       return row;
     }));
-    count.textContent = new Intl.NumberFormat(locale).format(entries.length);
+    count.textContent = formatLocalizedNumber(entries.length, locale);
     renderEmpty();
   }
 

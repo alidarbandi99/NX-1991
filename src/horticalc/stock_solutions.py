@@ -22,8 +22,6 @@ from .stock_acid import UreaSulfuricEndpoint as UreaSulfuricEndpoint
 from .stock_acid import WaterAcidAdvice as WaterAcidAdvice
 from .stock_acid import _allocate_stock_water_acid, _manual_acid_accounting, _manual_water_treatments
 from .stock_allocation import _apply_prepared_stock, _portions, _stock_parts, _suggest_assignments
-from .stock_chemistry import InventoryChemistryEvidence as InventoryChemistryEvidence
-from .stock_chemistry import StockChemistryPoint as StockChemistryPoint
 from .stock_chemistry import PREPARATION_TEMPERATURE_C as PREPARATION_TEMPERATURE_C
 from .stock_chemistry import _effective_liquid_state, _recipe_linked_chemistry, assess_stock_points
 from .stock_compatibility import CHELATES as CHELATES
@@ -41,10 +39,12 @@ from .stock_mitigation import _preview_separation as _preview_separation
 from .stock_mitigation import _screen_samples as _screen_samples
 from .stock_models import Assignment as Assignment
 from .stock_models import InjectionSettings as InjectionSettings
+from .stock_models import InventoryChemistryEvidence as InventoryChemistryEvidence
 from .stock_models import MaterialName as MaterialName
 from .stock_models import PreparationECMeasurements as PreparationECMeasurements
 from .stock_models import PreparedStock as PreparedStock
 from .stock_models import PumpOperatingPoint as PumpOperatingPoint
+from .stock_models import StockChemistryPoint as StockChemistryPoint
 from .stock_models import StockSettings as StockSettings
 from .stock_models import StockTank as StockTank
 from .stock_models import StockWater as StockWater

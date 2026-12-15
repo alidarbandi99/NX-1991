@@ -10,12 +10,40 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator,
 from .chemistry import ALLOWED_TARGET_KEYS
 from .injection_equipment import EquipmentProfile
 from .stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
-from .stock_chemistry import InventoryChemistryEvidence, StockChemistryPoint
 from .water_evidence import WaterValue, validate_water_values
 
 TankId = Literal["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
 Assignment = TankId | Literal["separate"] | None
 MaterialName = Annotated[str, Field(min_length=1, max_length=200)]
+
+
+class InventoryChemistryEvidence(BaseModel):
+    """Measured/explicit liquid-state evidence, not inferred from fertilizer labels."""
+
+    model_config = ConfigDict(extra="forbid")
+    solvent_kg_per_l: FiniteFloat | None = Field(default=None, gt=0)
+    inorganic_carbon_mmol_per_l: FiniteFloat | None = Field(default=None, ge=0)
+    alkalinity_mg_l_as_caco3: FiniteFloat | None = Field(default=None, ge=0)
+    measured_ph: FiniteFloat | None = Field(default=None, ge=0, le=14)
+    residual_charge_eq_per_kg_water: FiniteFloat | None = None
+    allocate_solids: bool = False
+    phase_scope: Literal["selected", "all_supported"] = "selected"
+
+
+class ChemistryStream(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    solvent_kg: FiniteFloat = Field(gt=0)
+    totals_mol_per_kg_water: dict[str, FiniteFloat] = Field(max_length=32)
+    residual_charge_eq_per_kg_water: FiniteFloat = 0
+
+
+class StockChemistryPoint(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    streams: list[ChemistryStream] = Field(min_length=1, max_length=13)
+    temperature_c: FiniteFloat
+    measured_ph: FiniteFloat | None = Field(default=None, ge=0, le=14)
+    allocate_solids: bool = False
+    phase_scope: Literal["selected", "all_supported"] = "selected"
 
 
 class PumpOperatingPoint(BaseModel):

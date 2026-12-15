@@ -3,46 +3,16 @@
 from __future__ import annotations
 
 import math
-from typing import Literal
-
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
-
 from .material_quality import audit_materials
 from .nutrition_calculation import compute_solution
 from .solution_chemistry import solution_chemistry_report, source_water_chemistry
 from .solution_equilibrium import DeliveryError, assess_solution, chemistry
+from .stock_models import ChemistryStream as ChemistryStream
+from .stock_models import InventoryChemistryEvidence as InventoryChemistryEvidence
+from .stock_models import StockChemistryPoint as StockChemistryPoint
 
 
 PREPARATION_TEMPERATURE_C = 25.0
-
-
-class InventoryChemistryEvidence(BaseModel):
-    """Measured/explicit liquid-state evidence, not inferred from fertilizer labels."""
-
-    model_config = ConfigDict(extra="forbid")
-    solvent_kg_per_l: FiniteFloat | None = Field(default=None, gt=0)
-    inorganic_carbon_mmol_per_l: FiniteFloat | None = Field(default=None, ge=0)
-    alkalinity_mg_l_as_caco3: FiniteFloat | None = Field(default=None, ge=0)
-    measured_ph: FiniteFloat | None = Field(default=None, ge=0, le=14)
-    residual_charge_eq_per_kg_water: FiniteFloat | None = None
-    allocate_solids: bool = False
-    phase_scope: Literal["selected", "all_supported"] = "selected"
-
-
-class ChemistryStream(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    solvent_kg: FiniteFloat = Field(gt=0)
-    totals_mol_per_kg_water: dict[str, FiniteFloat] = Field(max_length=32)
-    residual_charge_eq_per_kg_water: FiniteFloat = 0
-
-
-class StockChemistryPoint(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    streams: list[ChemistryStream] = Field(min_length=1, max_length=13)
-    temperature_c: FiniteFloat
-    measured_ph: FiniteFloat | None = Field(default=None, ge=0, le=14)
-    allocate_solids: bool = False
-    phase_scope: Literal["selected", "all_supported"] = "selected"
 
 
 def assess_stock_points(points: dict[str, StockChemistryPoint]) -> dict:
