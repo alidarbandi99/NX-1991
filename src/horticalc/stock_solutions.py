@@ -14,6 +14,7 @@ from .material_quality import (
     catalogue_reference_material,
 )
 from .nutrition_calculation import compute_solution
+from .snapshot_identity import material_fingerprint
 from .stock_acid import AcidProduct as AcidProduct
 from .stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
 from .stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
@@ -50,7 +51,6 @@ from .stock_models import StockWater as StockWater
 from .stock_models import TankId as TankId
 from .stock_models import TemperatureRange as TemperatureRange
 from .stock_models import migrate_stock_settings as migrate_stock_settings
-from .stock_preparation_evidence import material_fingerprint
 from .stock_preparation_evidence import preparation_ec_report
 from .stock_preparation_evidence import preparation_snapshot as preparation_snapshot
 from .stock_preparation_evidence import prepared_acid_receipt

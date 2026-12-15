@@ -59,6 +59,7 @@ from horticalc.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS
 from horticalc.data_io import (
     MAX_YAML_BYTES,
     Fertilizer,
+    convert_catalogue_references,
     fertilizer_name_key,
     load_fertilizers,
     load_molar_masses,
@@ -66,6 +67,7 @@ from horticalc.data_io import (
     load_recipe,
     load_user_preferences,
     load_water_profile_data,
+    migrate_recipe_references,
     resource_listing_loader,
     safe_load_yaml,
     save_fertilizers,
@@ -75,7 +77,6 @@ from horticalc.data_io import (
     save_water_profile,
     validate_catalogue_namespace,
 )
-from horticalc.fertilizer_migration import convert_catalogue_references, migrate_recipe_references
 from horticalc.injection_session import SessionPreviewSettings as SessionPreviewSettings
 from horticalc.injection_session import preview_injection_session
 from horticalc.injection_trace import SessionTraceSettings as SessionTraceSettings
@@ -127,7 +128,7 @@ from horticalc.recommendation import (
 )
 from horticalc.solution_chemistry import validate_solution_chemistry_schema
 from horticalc.solver_config import SOLVER_CONFIG_DEFINITIONS, validate_solver_config
-from horticalc.snapshot_identity import snapshot_fingerprint
+from horticalc.snapshot_identity import material_fingerprint, snapshot_fingerprint
 from horticalc.solver_history import (
     DEFAULT_SOLVER_HISTORY_LIMIT,
     MAX_SOLVER_HISTORY_LIMIT,
@@ -147,7 +148,7 @@ from horticalc.stock_acid import AcidProduct, IrrigationAcidAdvice, Supplemental
 from horticalc.stock_injection import plan_stock_injection
 from horticalc.stock_models import InjectionSettings as InjectionSettings
 from horticalc.stock_models import StockSettings, StockWater, migrate_stock_settings
-from horticalc.stock_preparation_evidence import material_fingerprint, verify_prepared_acid_receipt
+from horticalc.stock_preparation_evidence import verify_prepared_acid_receipt
 from horticalc.stock_solubility import stock_material_solubility_evidence
 from horticalc.stock_solutions import plan_stock_solutions
 from horticalc.units import (

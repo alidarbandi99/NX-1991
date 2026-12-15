@@ -10,7 +10,7 @@ from importlib.resources import files
 from math import isclose, isfinite
 
 from .material_quality import assay_fingerprint, audit_material, catalogue_reference_material, material_family
-from .stock_preparation_evidence import material_fingerprint
+from .snapshot_identity import material_fingerprint
 
 
 @lru_cache(maxsize=1)

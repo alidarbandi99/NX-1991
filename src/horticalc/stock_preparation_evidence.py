@@ -2,24 +2,16 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 import math
 
 from .data_io import Fertilizer
+from .snapshot_identity import material_fingerprint as _material_fingerprint
 from .snapshot_identity import snapshot_fingerprint
 
 
 def material_fingerprint(material: Fertilizer) -> str:
-    definition = {
-        "name": material.name,
-        "liquid": material.liquid,
-        "weight_factor": float(material.weight_factor),
-        "comp": {key: float(value) for key, value in material.comp.items() if value},
-    }
-    if material.chemistry_identity is not None:
-        definition["chemistry_identity"] = material.chemistry_identity
-    return hashlib.sha256(json.dumps(definition, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    """Compatibility entry point for the shared material identity."""
+    return _material_fingerprint(material)
 
 
 def preparation_snapshot(plan):
