@@ -1,3 +1,4 @@
+import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { waterInputUnits } from "./units.js";
 import {
   ION_NITROGEN_EXPANDED_KEY,
@@ -86,8 +87,7 @@ export function createWaterController({ api, i18n, notifications, onChange, onDr
   const t = (key, params) => i18n.t(key, params);
   const scheduleRecalculate = () => onChange();
   function readOsmosisPercent() {
-    const value = parseAssayInput(osmosisPercentInput.value);
-    return Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
+    return parseNutritionOsmosisPercent(osmosisPercentInput.value);
   }
 
   function showOsmosisValidity() {

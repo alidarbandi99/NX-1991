@@ -40,6 +40,26 @@ export function nutrientSolutionHasSetup(solution = {}) {
   );
 }
 
+// Solve and saved nutrient solutions use the same scientific policy and fixed-dose contract.
+function solverPolicyFields({ nutrientLimits, inventoryOptions, solutionChemistry, fertilizerPrices, fertilizerStock }) {
+  return {
+    ...(Object.keys(nutrientLimits).length ? { nutrient_bounds_mg_per_l: nutrientLimits } : {}),
+    ...(inventoryOptions == null ? {} : { inventory_uncertainty: inventoryOptions }),
+    ...(solutionChemistry == null ? {} : { solution_chemistry: solutionChemistry }),
+    ...(fertilizerPrices == null ? {} : { fertilizer_prices_per_kg: fertilizerPrices }),
+    ...(Object.keys(fertilizerStock).length ? { fertilizer_stock_kg: fertilizerStock } : {}),
+  };
+}
+
+function solverDoseFields({ fixedGrams, phAdjusterNames, ureaAsNh4, solverConfig }) {
+  return {
+    fixed_grams: positiveEntries(fixedGrams),
+    ...(phAdjusterNames.length ? { ph_adjuster_names: phAdjusterNames.filter((name) => Number(fixedGrams?.[name]) > 0) } : {}),
+    urea_as_nh4: ureaAsNh4,
+    solver_config: solverConfig,
+  };
+}
+
 export function buildNutrientSolutionPayload({
   name,
   targets,
@@ -75,15 +95,8 @@ export function buildNutrientSolutionPayload({
     ...(roMgPerL == null ? {} : { ro_mg_per_l: { ...roMgPerL } }),
     osmosis_percent: osmosisPercent,
     fertilizers_allowed: [...allowedFertilizers],
-    fixed_grams: positiveEntries(fixedGrams),
-    ...(phAdjusterNames.length ? { ph_adjuster_names: phAdjusterNames.filter((name) => Number(fixedGrams?.[name]) > 0) } : {}),
-    urea_as_nh4: ureaAsNh4,
-    solver_config: solverConfig,
-    ...(Object.keys(nutrientLimits).length ? { nutrient_bounds_mg_per_l: nutrientLimits } : {}),
-    ...(inventoryOptions == null ? {} : { inventory_uncertainty: inventoryOptions }),
-    ...(solutionChemistry == null ? {} : { solution_chemistry: solutionChemistry }),
-    ...(fertilizerPrices == null ? {} : { fertilizer_prices_per_kg: fertilizerPrices }),
-    ...(Object.keys(fertilizerStock).length ? { fertilizer_stock_kg: fertilizerStock } : {}),
+    ...solverDoseFields({ fixedGrams, phAdjusterNames, ureaAsNh4, solverConfig }),
+    ...solverPolicyFields({ nutrientLimits, inventoryOptions, solutionChemistry, fertilizerPrices, fertilizerStock }),
     ...(stockSettings == null ? {} : { stock_solution: stockSettings }),
   };
 }
@@ -126,21 +139,14 @@ export function buildSolvePayload({
   return {
     liters,
     targets: { ...targetValues },
-    ...(Object.keys(nutrientLimits).length ? { nutrient_bounds_mg_per_l: nutrientLimits } : {}),
-    ...(inventoryOptions == null ? {} : { inventory_uncertainty: inventoryOptions }),
-    ...(solutionChemistry == null ? {} : { solution_chemistry: solutionChemistry }),
-    ...(fertilizerPrices == null ? {} : { fertilizer_prices_per_kg: fertilizerPrices }),
-    ...(Object.keys(fertilizerStock).length ? { fertilizer_stock_kg: fertilizerStock } : {}),
+    ...solverPolicyFields({ nutrientLimits, inventoryOptions, solutionChemistry, fertilizerPrices, fertilizerStock }),
     water_profile: {
       mg_per_l: waterMgPerL,
       osmosis_percent: osmosisPercent,
       ...(roMgPerL == null ? {} : { ro_mg_per_l: roMgPerL }),
     },
     fertilizers_allowed: allowedFertilizers,
-    fixed_grams: positiveEntries(fixedGrams),
-    ...(phAdjusterNames.length ? { ph_adjuster_names: phAdjusterNames.filter((name) => Number(fixedGrams?.[name]) > 0) } : {}),
-    urea_as_nh4: ureaAsNh4,
-    solver_config: solverConfig,
+    ...solverDoseFields({ fixedGrams, phAdjusterNames, ureaAsNh4, solverConfig }),
   };
 }
 

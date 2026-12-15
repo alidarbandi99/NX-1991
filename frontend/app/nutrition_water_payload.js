@@ -1,3 +1,5 @@
+import { parseAssayInput } from "./formatting.js";
+
 // One projection of the nutrition water controller; independent water-lab
 // records are intentionally not consulted. Preserve unknowns and measured zero.
 export function readNutritionWater(water, { osmosis = "required" } = {}) {
@@ -23,4 +25,10 @@ export function nutritionRecipeWaterFields(water, { omitMissingRo = false } = {}
 export function nutritionSourceWaterFields(water, options) {
   const { waterMgPerL, roMgPerL, osmosisPercent } = readNutritionWater(water, options);
   return { mg_per_l: waterMgPerL, ro_mg_per_l: roMgPerL ?? undefined, osmosis_percent: osmosisPercent };
+}
+
+// All nutrition RO controls enforce the same range, preserving measured zero.
+export function parseNutritionOsmosisPercent(raw) {
+  const value = parseAssayInput(raw);
+  return Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
 }

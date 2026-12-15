@@ -1,6 +1,6 @@
 import { waterInputUnits } from "./units.js";
 import { createElement as node, createButton } from "./dom.js";
-import { parseAssayInput } from "./formatting.js";
+import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { localeDirection } from "../i18n/runtime.js";
 
 export const laboratoryLinks = [
@@ -164,8 +164,8 @@ export function createNutritionWaterViews({
       cleanup.push(() => water.setRoEditorVisible(false));
       sync();
       const confirm = () => {
-        const value = parseAssayInput(draft.value);
-        if (!draft.value.trim() || !Number.isFinite(value) || value < 0 || value > 100) {
+        const value = parseNutritionOsmosisPercent(draft.value);
+        if (value === null) {
           feedback.textContent = i18n.t("water.invalidOsmosisPercent");
           draft.setAttribute("aria-invalid", "true");
           return;
