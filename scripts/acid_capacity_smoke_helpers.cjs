@@ -51,4 +51,58 @@ async function assertAcidCapacityZeroForm(page) {
   assert.equal(await form.locator("#stockAcidCapacityConfirm").isDisabled(), true);
 }
 
-module.exports = { assertAcidCapacityZeroForm };
+async function assertPreparedAcidReceipt(page) {
+  const section = page.locator('fieldset').filter({ has: page.locator('[data-acid-field="target_ph"]') });
+  await section.locator('select[data-acid-chemical="irrigation"]').selectOption("HNO3");
+  await section.locator('[data-acid-water-field="measured_ph"]').fill("7.5");
+  const basis = section.locator("[data-acid-alkalinity-basis]");
+  const alkalinity = section.locator('[data-acid-water-field="alkalinity_mg_l_as_caco3"]');
+  const meq = section.locator("[data-acid-alkalinity-meq]");
+  await basis.selectOption("auto");
+  assert.equal(await alkalinity.isDisabled(), true);
+  assert.equal(await alkalinity.isVisible(), false);
+  assert.equal(await alkalinity.inputValue(), "");
+  await basis.selectOption("meq");
+  assert.equal(await meq.isEnabled(), true);
+  await meq.fill("2.4");
+  assert.ok(Math.abs(Number(await alkalinity.inputValue()) - 120.096) < 1e-8);
+  await basis.selectOption("mg");
+  assert.equal(await alkalinity.isVisible(), true);
+  assert.equal(await alkalinity.isEnabled(), true);
+  assert.equal(await meq.isDisabled(), true);
+  await alkalinity.fill("120");
+  await section.locator('[data-acid-field="concentration_wt_percent"]').fill("38");
+  await section.locator('[data-acid-field="density_g_ml"]').fill("1.2335");
+  await section.locator('[data-acid-field="target_ph"]').fill("7.5");
+  const pending = page.waitForResponse(response => response.url().endsWith("/stock-solutions/plan"));
+  await page.locator("#updateStocks").click();
+  const response = await pending;
+  assert.equal(response.status(), 200);
+  const receipt = (await response.json()).delivery.acid_receipt;
+  assert.equal(receipt.status, "received");
+  assert.equal(response.request().postDataJSON().settings.carrier_temperature.chemistry_evidence.alkalinity_mg_l_as_caco3, 120);
+  assert.equal(receipt.independent_dose_liters, 0);
+  assert.equal(receipt.hardware_command, false);
+  await page.locator("#stockAcidReceipt").waitFor();
+  assert.equal(await page.locator('[data-acid-receipt-field="independent_dose_liters"]').inputValue(), "0");
+  const confirm = page.waitForResponse(response => response.url().endsWith("/stock-solutions/plan")
+    && response.request().postDataJSON().acid_receipt_fingerprint === receipt.fingerprint);
+  await page.locator("#stockConfirmAcidReceipt").click();
+  const confirmed = await confirm;
+  assert.equal(confirmed.status(), 200);
+  assert.equal((await confirmed.json()).delivery.confirmed_acid_receipt_fingerprint, receipt.fingerprint);
+  await page.locator("#stockAcidReceipt [role=status]", { hasText: "Confirmed" }).waitFor();
+  await assertAcidCapacityZeroForm(page);
+  await section.locator('[data-acid-field="target_ph"]').fill("7.4");
+  assert.equal(await page.locator("#stockAcidReceipt").isVisible(), false);
+  const changed = page.waitForResponse(response => response.url().endsWith("/stock-solutions/plan"));
+  await page.locator("#updateStocks").click();
+  const changedResponse = await changed;
+  assert.equal(changedResponse.status(), 200);
+  const newReceipt = (await changedResponse.json()).delivery.acid_receipt;
+  assert.notEqual(newReceipt.fingerprint, receipt.fingerprint);
+  assert.equal(newReceipt.status, "blocked");
+  await page.locator("#stockConfirmAcidReceipt:disabled").waitFor();
+}
+
+module.exports = { assertAcidCapacityZeroForm, assertPreparedAcidReceipt };
