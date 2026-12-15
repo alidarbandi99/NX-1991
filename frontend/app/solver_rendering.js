@@ -13,11 +13,12 @@ function appendEmptyFertilizerRow(tableBody, label) {
   tableBody.appendChild(row);
 }
 
-function appendFertilizerRows(tableBody, fertilizers, formatAmount) {
+function appendFertilizerRows(tableBody, fertilizers, formatAmount, labels) {
   fertilizers.forEach((fertilizer) => {
     const row = document.createElement("tr");
     const nameCell = document.createElement("td");
-    nameCell.textContent = fertilizer.name;
+    nameCell.textContent = labels.materialLabel?.(fertilizer.name)||fertilizer.name;
+    nameCell.classList.add("nutrition-report-material");
     const amountCell = document.createElement("td");
     amountCell.textContent = formatAmount(fertilizer);
     row.append(nameCell, amountCell);
@@ -33,11 +34,12 @@ function appendDiagnosticDetails(keyCell, diagnostic, labels, formatNutrient, co
   const water = diagnostic.water_mg_per_l === null ? `≥${formatNutrient(diagnostic.water_known_contribution_mg_per_l)} (?)` : formatNutrient(diagnostic.water_mg_per_l);
   const sourceRow = balance?.elements?.[key];
   const fertilizer = sourceRow?.fertilizer_contribution_mg_per_l ?? diagnostic.fertilizer_mg_per_l;
-  details.textContent = `H₂O: ${water} + ${labels.fertilizer}: ${formatNutrient(fertilizer)}`;
+  const waterLabel=labels.diagnosticText?.("solver.farmer.waterShare")||"H₂O";
+  details.textContent = `${waterLabel}: ${water} + ${labels.fertilizer}: ${formatNutrient(fertilizer)}`;
   if (balance?.ph_adjustment_status === "declared_dose_inventory_only" && labels.diagnosticText) {
     details.textContent += ` + ${labels.diagnosticText("solver.phAdjuster")}: ${formatNutrient(sourceRow?.ph_adjuster_contribution_mg_per_l ?? 0)}`;
   }
-  if (diagnostic.water_exceeds_target) details.textContent += ` · H₂O ↑ ${formatNutrient(diagnostic.water_excess_mg_per_l)}`;
+  if (diagnostic.water_exceeds_target) details.textContent += ` · ${waterLabel} ↑ ${formatNutrient(diagnostic.water_excess_mg_per_l)}`;
   if (diagnostic.final_exceeds_target) details.textContent += ` · total ↑ ${formatNutrient(diagnostic.final_excess_mg_per_l)}`;
   keyCell.appendChild(details);
   if (balance && labels.diagnosticText) {
@@ -70,7 +72,8 @@ function appendDiagnosticDetails(keyCell, diagnostic, labels, formatNutrient, co
       const line = document.createElement("div");
       const role = balance?.material_sources?.[name]?.role;
       const suffix = role === "ph_adjuster" ? ` (${labels.diagnosticText("solver.phAdjuster")})` : "";
-      line.textContent = `${name}${suffix}: ${formatNutrient(amount)} mg/L`;
+      const identity=labels.materialLabel?.(name)||name;
+      line.textContent = `${identity}${suffix}: ${formatNutrient(amount)} mg/L`;
       group.append(line);
     }
     keyCell.appendChild(group);
@@ -234,7 +237,7 @@ export function renderSolverTables({
   fertilizersTable.replaceChildren();
   targetsTable.replaceChildren();
   const fertilizers = Array.isArray(data?.fertilizers) ? data.fertilizers : [];
-  if (fertilizers.length) appendFertilizerRows(fertilizersTable, fertilizers, formatAmount);
+  if (fertilizers.length) appendFertilizerRows(fertilizersTable, fertilizers, formatAmount, labels);
   else appendEmptyFertilizerRow(fertilizersTable, noFertilizersLabel);
   if (data) {
     appendNutrientRatios(targetsTable, data, labels, formatNutrient);

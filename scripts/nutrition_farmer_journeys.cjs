@@ -196,12 +196,12 @@ async function verifyFarmerReport({panel,page,scenario,folder,result,stages}) {
     assert.equal(await panel.getAttribute("data-navigation-key"),"report");
     stages.push("report");
     const reportRoot=panel.locator(".nutrition-printable");
-    const rows=await reportRoot.locator("[data-farmer-nutrient-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
+    const rows=await reportRoot.locator("[data-farmer-nutrient-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.dataset.ionSymbol||cell.textContent.trim())));
     verifyComparison(rows,result);
-    const compact=await reportRoot.locator("[data-farmer-summary-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
+    const compact=await reportRoot.locator("[data-farmer-summary-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.dataset.ionSymbol||cell.textContent.trim())));
     assert.equal(compact.length,rows.length);
     compact.forEach((row,index)=>{assert.equal(row.length,4);assert.deepEqual(row.slice(1),[rows[index][1],rows[index][2],rows[index][4]]);});
-    const doseData=await reportRoot.locator("[data-farmer-dose-summary] tbody tr").evaluateAll(nodes=>nodes.map(row=>({values:Array.from(row.cells,cell=>cell.textContent.trim()),name:row.dataset.materialName,canonical:Number(row.dataset.canonicalAmount),unit:row.dataset.canonicalUnit})));
+    const doseData=await reportRoot.locator("[data-farmer-dose-summary] tbody tr").evaluateAll(nodes=>nodes.map(row=>({values:Array.from(row.cells,cell=>cell.dataset.ionSymbol||cell.textContent.trim()),name:row.dataset.materialName,canonical:Number(row.dataset.canonicalAmount),unit:row.dataset.canonicalUnit})));
     const doseRows=doseData.map(row=>row.values);
     assert.equal(doseRows.length,result.fertilizers.filter(item=>item.grams>0).length,"report dose rows");
     const massUnits={kg:1000,g:1,mg:.001,"µg":.000001,mL:1,L:1000,"کیلوگرم":1000,"گرم":1,"میلی‌گرم":.001,"میکروگرم":.000001,"میلی‌لیتر":1,"لیتر":1000};
@@ -234,7 +234,7 @@ async function verifyFarmerReport({panel,page,scenario,folder,result,stages}) {
       if(folder)await pdf.saveAs(path.join(folder,scenario.id+".pdf"));
     }
     await panel.locator('[data-report-detail="comparison"]').click();
-    const secondary=await panel.locator("[data-farmer-nutrient-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.textContent.trim())));
+    const secondary=await panel.locator("[data-farmer-nutrient-comparison] tbody tr").evaluateAll(nodes=>nodes.map(row=>Array.from(row.cells,cell=>cell.dataset.ionSymbol||cell.textContent.trim())));
     assert.deepEqual(secondary,rows,"comparison panel matches report");
     return {report,rows,ready};
 }

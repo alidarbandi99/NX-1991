@@ -2267,3 +2267,28 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 #nutritionDetailPanel .nutrition-report-actions [data-report-detail="prepPlan"] {grid-column:1/-1;}
 .nutrition-report-section[data-report-section="tankAcid"],.nutrition-report-section[data-report-section="tankSteps"],.nutrition-report-section[data-report-section="storage"] {border-inline-start:2px solid var(--ag-cyan);}
 .nutrition-report-section[data-report-section="tank"] .nutrition-report-table td:last-child {font-weight:700;color:var(--ag-green);}
+
+/* Compact final comparison; optional full data adapts to narrow screens instead of clipping. */
+#nutritionDetailPanel .nutrition-ion-label {display:block;font-weight:400;font-size:.68rem;line-height:1.35;white-space:normal;overflow-wrap:anywhere;direction:inherit;color:var(--ag-muted);}
+#nutritionDetailPanel [dir="rtl"] .nutrition-ion-label {direction:rtl;}
+#nutritionDetailPanel .nutrition-report-table[data-farmer-summary-comparison] th:first-child {width:29%;}
+#nutritionDetailPanel .nutrition-report-table[data-farmer-summary-comparison] td {white-space:normal;overflow-wrap:anywhere;}
+#nutritionDetailPanel .nutrition-report-table-wrap {overflow:auto;}
+#nutritionDetailPanel .nutrition-water-source-view {min-width:0;max-width:100%;}
+#nutritionDetailPanel .nutrition-water-source-view .grid {width:100%;table-layout:fixed;}
+#nutritionDetailPanel .nutrition-water-source-view .grid :is(th,td) {white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:1.45;}
+#nutritionDetailPanel .nutrition-legacy-comparison .grid :is(th,td) {white-space:normal;overflow-wrap:anywhere;text-overflow:clip;overflow:visible;line-height:1.45;}
+#nutritionDetailPanel .nutrition-legacy-comparison .grid {min-width:30rem;table-layout:auto;}
+#nutritionDetailPanel .nutrition-legacy-comparison .table-wrap {overflow-x:auto;max-width:100%;}
+#nutritionDetailPanel .nutrition-legacy-comparison .grid td[colspan] {text-align:start;}
+#nutritionDetailPanel .nutrition-legacy-comparison .grid td:first-child {min-width:9rem;}
+#nutritionDetailPanel .nutrition-legacy-comparison .grid td details div {white-space:pre-line;overflow-wrap:anywhere;}
+@media (max-width:600px) {
+ #nutritionDetailPanel .nutrition-report-table[data-farmer-nutrient-comparison] {display:block;min-width:0;width:100%;}
+ #nutritionDetailPanel .nutrition-report-table[data-farmer-nutrient-comparison] thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+ #nutritionDetailPanel .nutrition-report-table[data-farmer-nutrient-comparison] tbody {display:block;}
+ #nutritionDetailPanel .nutrition-report-table[data-farmer-nutrient-comparison] tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ag-border);border-radius:.5rem;margin-block:.4rem;padding:.35rem;}
+ #nutritionDetailPanel .nutrition-report-table[data-farmer-nutrient-comparison] th[scope="row"] {grid-column:1/-1;text-align:start;padding:.4rem;}
+ #nutritionDetailPanel .nutrition-report-table[data-farmer-nutrient-comparison] td {display:flex;flex-direction:column;align-items:start;gap:.2rem;direction:inherit;white-space:normal;overflow-wrap:anywhere;text-align:start;padding:.4rem;}
+ #nutritionDetailPanel .nutrition-report-table[data-farmer-nutrient-comparison] td::before {content:attr(data-column-label);font-size:.72rem;font-weight:400;color:var(--ag-muted);}
+}

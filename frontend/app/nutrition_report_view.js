@@ -20,8 +20,14 @@ function renderTable(section) {
     if(meta){row.dataset.materialName=meta.name;row.dataset.canonicalAmount=String(meta.amount);row.dataset.canonicalUnit=meta.unit;}
     values.forEach((value,i)=>{
       const cell=el(i===0&&isComparison?"th":"td",value);
-      if(cell.tagName==="TH")cell.scope="row";
-      if(i>0)cell.className="nutrition-report-number";
+      if(cell.tagName==="TH"){
+        cell.scope="row";cell.dataset.ionSymbol=value;
+        if(section.rowLabels?.[index]){
+          const label=el("small",section.rowLabels[index],"nutrition-ion-label");
+          cell.append(label);
+        }
+      }
+      if(i>0){cell.className="nutrition-report-number";cell.dataset.columnLabel=section.headers[i];}
       if(i===0&&!isComparison)cell.className="nutrition-report-material";
       if(i>0&&section.key==="comparisonSummary"&&i===3)cell.classList.add("nutrition-report-final");
       row.append(cell);

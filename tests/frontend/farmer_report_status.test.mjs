@@ -23,3 +23,15 @@ test("four-column summary and seven-column detail show the same engine values",(
   assert.deepEqual(row.slice(1),[detail[1],detail[2],detail[4]]);
   assert.equal(summary.headers.length,4);assert.equal(details.headers.length,7);
 });
+
+test("comparison exposes localized ion names without changing canonical symbols or amounts",async()=>{
+  const {translate}=await import("../../frontend/i18n/runtime.js");
+  for(const locale of ["fa","en","de","es","nl","zh"]){
+    const [summary,details]=farmerComparisonSections(fixture(101),(key,p,o)=>translate(locale,key,p,o),locale);
+    const i=summary.rows.findIndex(row=>row[0]==="K");
+    assert.ok(summary.rowLabels[i]&&!summary.rowLabels[i].includes("solver.farmer."));
+    assert.equal(summary.rowLabels[i],details.rowLabels[i]);
+    assert.deepEqual(summary.rows[i].slice(1),[details.rows[i][1],details.rows[i][2],details.rows[i][4]]);
+    if(locale==="fa")assert.equal(summary.rowLabels[i],"پتاسیم");
+  }
+});

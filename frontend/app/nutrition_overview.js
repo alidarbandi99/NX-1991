@@ -1,5 +1,5 @@
 import { parseAssayInput } from "./formatting.js";
-import { farmerComparisonSections } from "./solver_printable.js";
+import { farmerComparisonSections, finalReviewLines } from "./solver_printable.js";
 import { renderFarmerDocument, renderFarmerReportSection } from "./nutrition_report_view.js";
 import { nutritionGuideTitle, renderNutritionGuide } from "./nutrition_guide.js";
 import { renderMethodDetail, renderFarmerLiquidDetail } from "./nutrition_preparation_view.js";
@@ -585,7 +585,12 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     waterBreakdown() {
       const breakdown = q("waterSourceBreakdown");
       if (breakdown.hidden) body.append(node("p", "hint", t("notConfigured")));
-      else for (const element of Array.from(breakdown.children).filter(el => el.tagName !== "SUMMARY")) transfer(element);
+      else {
+        const surface=node("section","nutrition-water-source-view");
+        surface.dir=i18n.getLocale()==="fa"?"rtl":"ltr";
+        body.append(surface);
+        for (const element of Array.from(breakdown.children).filter(el => el.tagName !== "SUMMARY")) transfer(element,surface);
+      }
     },
     nutrientLimits() {
       body.append(node("p", "hint", ev(2)));
@@ -914,7 +919,9 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       else {
         for(const section of farmerComparisonSections(solver.lastResult,i18n.t,i18n.getLocale()))
           renderFarmerReportSection(body,section,i18n.getLocale());
-        const nominal=node("details","nutrition-report-section");
+        const warnings=finalReviewLines(solver.lastResult,i18n.t,i18n.getLocale());
+        if(warnings.length)renderFarmerReportSection(body,{key:"warnings",title:i18n.t("solver.farmer.warnings"),lines:warnings,expandable:true},i18n.getLocale());
+        const nominal=node("details","nutrition-report-section nutrition-legacy-comparison");
         nominal.append(node("summary","",i18n.t("solver.farmer.nominalDiagnostics")));
         body.append(nominal);
         transfer(q("solverTargetsResultsTable").closest(".solver-panel"),nominal);

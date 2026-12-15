@@ -244,12 +244,14 @@ const shortIon=key=>({N_NO3:"N–NO₃",N_NH4:"N–NH₄",N_UREA:"N–UR"}[key]|
 
 export function farmerComparisonSections(result,t,locale="en") {
   const comparison=farmerNutrientComparison(result,t,(value,lower)=>reportNumber(value,locale,lower));
+  const rowLabels=comparison.rows.map(row=>t(farmerKey+"ion."+row[0],{}, {optional:true}));
+  const knownLabels=rowLabels.map((label,i)=>label===farmerKey+"ion."+comparison.rows[i][0]?"":label);
   return [
     {key:"comparisonSummary",title:comparison.title,
       headers:[t("common.element"),t("common.target"),t(farmerKey+"waterShare"),t(farmerKey+"finalConcentration")],
-      rows:comparison.rows.map(row=>[shortIon(row[0]),row[1],row[2],row[4]]),lines:[comparison.evidence]},
+      rows:comparison.rows.map(row=>[shortIon(row[0]),row[1],row[2],row[4]]),rowLabels:knownLabels,lines:[comparison.evidence]},
     {key:"comparison",title:t(farmerKey+"comparisonDetails"),headers:comparison.headers,rows:comparison.rows,
-      lines:[comparison.evidence],expandable:true},
+      rowLabels:knownLabels,lines:[comparison.evidence],expandable:true},
   ];
 }
 
@@ -284,7 +286,7 @@ export function farmerReportStatus(result,t,locale="en") {
   return {state,title:t(farmerKey+"state_"+state),notices,verified,gross,declared};
 }
 
-function finalReviewLines(result,t,locale,status) {
+export function finalReviewLines(result,t,locale,status=farmerReportStatus(result,t,locale)) {
   const plan=result?.delivery_plan;
   const final=plan?.complete?plan.final_solution:null;
   const lines=status.gross.map(row=>t(farmerKey+"finalReviewRow",{

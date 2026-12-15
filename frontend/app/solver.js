@@ -1,3 +1,4 @@
+import { reportMaterial } from "./farmer_report_format.js";
 import { downloadFarmerText } from "./farmer_report.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
 import { createTissueContextView } from "./science_context_view.js";
@@ -482,6 +483,7 @@ function renderSolverResults(data) {
       N_UREA: t("solver.nUrea"),
       prioritySummary: (key) => targetPrioritySummary(data, key, t),
       fertilizer: t("common.fertilizer"),
+      materialLabel: name => reportMaterial(name,fertilizerOptions,i18n.getLocale()),
       diagnosticText: t,
     },
     formatNutrient: (value) => formatNumber(value, nutrientFormatter, i18n.getLocale()),
