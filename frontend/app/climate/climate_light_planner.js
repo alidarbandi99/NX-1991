@@ -1,8 +1,8 @@
 import { bindDliTargetPicker } from "./climate_target_picker.js";
 import { renderLightVisuals } from "./climate_visuals.js";
-import { copyText } from "./notifications.js";
-import { printFarmerReport } from "./farmer_report.js";
-import { parseAssayInput } from "./formatting.js";
+import { copyText } from "../notifications.js";
+import { printFarmerReport } from "../farmer_report.js";
+import { parseAssayInput } from "../formatting.js";
 import { climateDetailText } from "./climate_v4_messages.js";
 import { manualReadingContext, climateImportLabel } from "./climate_shared_context.js";
 

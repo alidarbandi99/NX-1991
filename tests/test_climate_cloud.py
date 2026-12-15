@@ -1,6 +1,6 @@
 import pytest
 
-from api.climate_cloud import _validate_choice, _validate_plan
+from api.climate.cloud import _validate_choice, _validate_plan
 
 
 def test_cloud_cannot_override_local_priority():

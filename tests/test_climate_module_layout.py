@@ -1,0 +1,19 @@
+import re
+from pathlib import Path
+
+from tests.frontend_assets import frontend_path
+
+
+def test_climate_frontend_is_one_feature_package():
+    root = frontend_path("app/climate")
+    assert (root / "index.js").is_file()
+    assert len(list(root.glob("climate_*.js"))) >= 13
+    assert (root / "climate-v4.css").is_file()
+    assert not list(frontend_path("app").glob("climate_*.js"))
+    assert not list(frontend_path("i18n").glob("climate_*.js"))
+    assert not (frontend_path("styles") / "climate-v4.css").exists()
+    for path in root.glob("*.js"):
+        for relative in re.findall(r'from\s+"(\.[^"]+)"', path.read_text(encoding="utf-8")):
+            assert (path.parent / relative).is_file(), (path, relative)
+    config = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    assert '"frontend/app/climate" = ["frontend/app/climate/*.js", "frontend/app/climate/*.css"]' in config

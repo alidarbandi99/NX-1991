@@ -1,7 +1,7 @@
-import { pairedValueBars, reportVisuals } from "./report_visuals.js";
-import { copyText } from "./notifications.js";
-import { printFarmerReport } from "./farmer_report.js";
-import { parseAssayInput } from "./formatting.js";
+import { pairedValueBars, reportVisuals } from "../report_visuals.js";
+import { copyText } from "../notifications.js";
+import { printFarmerReport } from "../farmer_report.js";
+import { parseAssayInput } from "../formatting.js";
 import { climateDetailText } from "./climate_v4_messages.js";
 import { manualEngineeringValues, manualReadingContext, climateImportLabel, sharedEngineeringFields } from "./climate_shared_context.js";
 

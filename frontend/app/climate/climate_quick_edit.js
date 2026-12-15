@@ -1,4 +1,4 @@
-import { parseAssayInput } from "./formatting.js";
+import { parseAssayInput } from "../formatting.js";
 
 export function mountClimateQuickEdit(i18n) {
   const dialog = document.createElement("dialog");

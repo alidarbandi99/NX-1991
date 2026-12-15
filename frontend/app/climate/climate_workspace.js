@@ -1,20 +1,20 @@
 import { mountClimateQuickEdit } from "./climate_quick_edit.js";
-import { allGrowingMediaChoices, cultivationOrStageLabel } from "./crop_profile_filters.js";
-import { bindFormDraft, draftFields } from "./form_draft.js";
+import { allGrowingMediaChoices, cultivationOrStageLabel } from "../crop_profile_filters.js";
+import { bindFormDraft, draftFields } from "../form_draft.js";
 import { bindClimateOverview, renderClimateOverview, revealClimateControl, renderReferences, mountEquipment, selectClimateDetail } from "./climate_overview.js";
 import { climateText, climateDetailText } from "./climate_v4_messages.js";
 import { mountTargetPicker, selectedClimateReference } from "./climate_target_picker.js";
 import { renderClimateHistoryVisuals, renderClimateReferenceVisuals } from "./climate_visuals.js";
-import { reportDial, reportVisuals } from "./report_visuals.js";
-import { copyText } from "./notifications.js";
-import { parseAssayInput } from "./formatting.js";
+import { reportDial, reportVisuals } from "../report_visuals.js";
+import { copyText } from "../notifications.js";
+import { parseAssayInput } from "../formatting.js";
 import { mountLightPlanner } from "./climate_light_planner.js";
 import { mountClimateEngineering } from "./climate_engineering.js";
 import { mountClimateCloud } from "./climate_cloud.js";
 import { mountClimateSensors } from "./climate_sensors.js";
 import { collectClimateReports } from "./climate_shared_context.js";
-import { printFarmerReport, farmerReportText } from "./farmer_report.js";
-import { makeWaterReportPdf } from "./water_lab_pdf.js";
+import { printFarmerReport, farmerReportText } from "../farmer_report.js";
+import { makeWaterReportPdf } from "../water_lab_pdf.js";
 
 const fields = [
   ["air_temp_c", "°C"], ["rh_percent", "%"], ["leaf_temp_c", "°C"],

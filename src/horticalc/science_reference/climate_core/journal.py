@@ -7,9 +7,9 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from threading import RLock
 
-from .data_io import _atomic_write_text
-from .science_reference.climate_core.climate_monitor import climate_reading
-from .science_reference.climate_core.manual_entry import ManualClimateReading, snapshot_light
+from ...data_io import _atomic_write_text
+from .climate_monitor import climate_reading
+from .manual_entry import ManualClimateReading, snapshot_light
 
 _LOCK = RLock()
 _MAX_DAILY_READINGS = 5000

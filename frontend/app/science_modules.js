@@ -1,5 +1,5 @@
 import { mountSoilWorkspace } from "./soil_workspace.js";
-import { mountClimateWorkspace } from "./climate_workspace.js";
+import { mountClimateWorkspace } from "./climate/index.js";
 import { exportReport } from "./science_report_export.js";
 
 // Compose independent controllers without sharing their state or scientific logic.

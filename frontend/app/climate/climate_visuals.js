@@ -1,4 +1,4 @@
-import { finiteStatistics, observationPlot, pairedValueBars, referenceBars, reportVisuals } from "./report_visuals.js";
+import { finiteStatistics, observationPlot, pairedValueBars, referenceBars, reportVisuals } from "../report_visuals.js";
 
 export function climateJournalPoints(entries, key, section = "reading") {
   return entries.flatMap(entry => {

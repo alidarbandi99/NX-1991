@@ -1,4 +1,4 @@
-import climateMessages from "./climate_messages.js";
+import climateMessages from "../app/climate/climate_messages.js";
 
 export default {
   "en": {

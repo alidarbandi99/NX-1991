@@ -1,7 +1,7 @@
 import { renderClimateHistoryVisuals } from "./climate_visuals.js";
-import { referenceBars, reportVisuals } from "./report_visuals.js";
-import { copyText } from "./notifications.js";
-import { printFarmerReport } from "./farmer_report.js";
+import { referenceBars, reportVisuals } from "../report_visuals.js";
+import { copyText } from "../notifications.js";
+import { printFarmerReport } from "../farmer_report.js";
 
 export function mountClimateSensors({ api, i18n, exportReport }) {
   const root=document.getElementById("climateSensorsForm");

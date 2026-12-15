@@ -3,7 +3,7 @@ import json
 from copy import deepcopy
 from importlib.resources import files
 
-_BANK = json.loads(files("horticalc.science_reference").joinpath("climate_reference_bank.json").read_text(encoding="utf-8"))
+_BANK = json.loads(files("horticalc.science_reference.climate_core").joinpath("climate_reference_bank.json").read_text(encoding="utf-8"))
 
 def reference_bank():
     return deepcopy(_BANK)

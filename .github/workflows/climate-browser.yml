@@ -4,9 +4,15 @@ on:
   push:
     branches: [main]
     paths:
-      - 'frontend/app/climate_*.js'
+      - 'frontend/app/climate/**'
       - 'frontend/index.html'
-      - 'frontend/styles/climate-v4.css'
+      - 'frontend/styles/agrinest-palette.css'
+      - 'frontend/styles/agrinest-global-skin.css'
+      - 'frontend/styles/agrinest-dialogs.css'
+      - 'api/climate/**'
+      - 'api/climate*.py'
+      - 'src/horticalc/science_reference/climate_core/**'
+      - 'src/horticalc/science_reference/climate_reference_bank.json'
       - 'scripts/climate_detail_smoke.cjs'
       - 'tests/test_frontend_browser_smoke.py'
       - '.github/workflows/climate-browser.yml'

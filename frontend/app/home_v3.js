@@ -1,5 +1,5 @@
 // Mobile presentation of the existing dashboard's measured evidence. No independent scientific engine or bank.
-import { climateJournalPoints } from "./climate_visuals.js";
+import { climateJournalPoints } from "./climate/index.js";
 import { localDay } from "./dashboard_data.js";
 const SVG="http://www.w3.org/2000/svg";
 const q=id=>document.getElementById(id);

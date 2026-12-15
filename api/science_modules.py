@@ -3,7 +3,7 @@
 from fastapi import APIRouter
 
 from api.climate import router as climate_router
-from api.climate_cloud import router as cloud_router
+from api.climate.cloud import router as cloud_router
 from api.soil_lab import router as soil_router
 from api.water_lab import router as water_router
 

@@ -76,6 +76,7 @@ a = Analysis(
         (str(project_root / "src" / "horticalc" / "stock_solubility_reference.json"), "horticalc"),
         (str(project_root / "src" / "horticalc" / "retired_factory_assays.json"), "horticalc"),
         (str(project_root / "src" / "horticalc" / "science_reference" / "*.json"), "horticalc/science_reference"),
+        (str(project_root / "src" / "horticalc" / "science_reference" / "climate_core" / "*.json"), "horticalc/science_reference/climate_core"),
         (str(project_root / "src" / "horticalc" / "tissue_profiles.json"), "horticalc"),
         (str(project_root / "src" / "horticalc" / "tissue_diagnosis_references.json"), "horticalc"),
         (str(project_root / "licenses" / "FlahaX-LICENSE"), "licenses"),

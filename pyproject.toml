@@ -59,6 +59,7 @@ where = ["src"]
 horticalc = ["chemistry_25c.json", "chemistry_temperature.json", "stock_solubility_reference.json", "material_identities.json", "retired_factory_assays.json", "tissue_profiles.json", "tissue_diagnosis_references.json"]
 
 "horticalc.science_reference" = ["*.json"]
+"horticalc.science_reference.climate_core" = ["*.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "horticalc.__version__"}
@@ -66,6 +67,7 @@ version = {attr = "horticalc.__version__"}
 [tool.setuptools.data-files]
 "frontend" = ["frontend/index.html", "frontend/preferences.json", "frontend/request_gate.js"]
 "frontend/app" = ["frontend/app/*.js"]
+"frontend/app/climate" = ["frontend/app/climate/*.js", "frontend/app/climate/*.css"]
 "frontend/i18n" = ["frontend/i18n/*.js"]
 "frontend/styles" = ["frontend/styles/*.css"]
 "frontend/fonts" = ["frontend/fonts/*.woff2", "frontend/fonts/OFL.txt"]

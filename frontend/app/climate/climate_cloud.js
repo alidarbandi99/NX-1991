@@ -1,5 +1,5 @@
-import { copyText } from "./notifications.js";
-import { printFarmerReport } from "./farmer_report.js";
+import { copyText } from "../notifications.js";
+import { printFarmerReport } from "../farmer_report.js";
 import { manualReadingContext } from "./climate_shared_context.js";
 export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openReadings }) {
   const root = document.getElementById("climateCloudForm");

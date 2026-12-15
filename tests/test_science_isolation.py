@@ -103,7 +103,7 @@ def test_import_boundaries():
 def test_science_http_adapters_have_single_domain_owners():
     from api.app import app
     from api.climate import router as climate_router
-    from api.climate_cloud import router as cloud_router
+    from api.climate.cloud import router as cloud_router
     from api.soil_lab import router as soil_router
     from api.water_lab import router as water_router
 
@@ -111,7 +111,7 @@ def test_science_http_adapters_have_single_domain_owners():
         "api.soil_lab": (soil_router, "/soil-test/"),
         "api.water_lab": (water_router, "/water-test/"),
         "api.climate": (climate_router, "/climate/"),
-        "api.climate_cloud": (cloud_router, "/climate/cloud/"),
+        "api.climate.cloud": (cloud_router, "/climate/cloud/"),
     }
     seen = set()
     schema = app.openapi()["paths"]
