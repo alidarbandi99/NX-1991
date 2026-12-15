@@ -6,6 +6,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from horticalc.chemistry import ALLOWED_TARGET_KEYS
+from horticalc.plant_tissue import TissueRequest
 from horticalc.priority_solver import MIN_PRIORITY
 from horticalc.science_reference.soil_interpreter import diagnose_manual
 from horticalc.solver_config import DEFAULT_TARGET_PRIORITY
@@ -145,10 +146,7 @@ def mark_lab_draft(result: dict, review: dict) -> None:
             row.update(applied=False, reason="inactive_solver_objective")
     review["mathematical_application_status"] = feasibility["application_status"]
     diagnostics["lab_priority_review"] = review
-    if feasibility["application_status"] == "verified_targets":
-        feasibility["application_status"] = "draft_only"
-    if diagnostics.get("manual_nutrient_limits") is not None:
-        diagnostics["manual_nutrient_limits"]["can_export_with_warning"] = False
+    _lock_scientific_draft(diagnostics, feasibility)
 
 
 def restrict_lab_proposal(proposal: dict, review: dict) -> None:
@@ -156,6 +154,19 @@ def restrict_lab_proposal(proposal: dict, review: dict) -> None:
     for result in (proposal.get("comparison") or {}).values():
         if isinstance(result, dict) and "nutrient_diagnostics" in result:
             mark_lab_draft(result, review)
+    _lock_scientific_proposal(proposal, "scientific_lab_draft")
+
+
+def _lock_scientific_draft(diagnostics: dict, feasibility: dict) -> None:
+    """Keep a laboratory-derived numerical result non-executable."""
+    if feasibility["application_status"] == "verified_targets":
+        feasibility["application_status"] = "draft_only"
+    if diagnostics.get("manual_nutrient_limits") is not None:
+        diagnostics["manual_nutrient_limits"]["can_export_with_warning"] = False
+
+
+def _lock_scientific_proposal(proposal: dict, reason: str) -> None:
+    """Apply the same fail-closed delivery policy to every scientific draft."""
     checks = [proposal["delivery_checks"]]
     checks.extend(item["delivery_checks"] for item in proposal.get("alternatives", {}).values())
     for check in checks:
@@ -163,6 +174,28 @@ def restrict_lab_proposal(proposal: dict, review: dict) -> None:
         if "acceptance" in check:
             check["acceptance"]["scientific_conditional"] = False
         check["can_export_manual"] = False
-        check["blocking_reasons"] = sorted({*check["blocking_reasons"], "scientific_lab_draft"})
+        check["blocking_reasons"] = sorted({*check["blocking_reasons"], reason})
     proposal["delivery_plan"] = None
     proposal["physical_approval"] = False
+
+
+def mark_tissue_wue_draft(result_data: dict[str, Any], source: TissueRequest) -> None:
+    # Preserve the numerical solver result and record why it is not a field prescription.
+    diagnostics = result_data["nutrient_diagnostics"]
+    feasibility = diagnostics["feasibility"]
+    if "tissue_wue_draft" not in diagnostics:
+        diagnostics["tissue_wue_draft"] = {
+            "method": "hydrobuddy-tissue-wue-dry-mass",
+            "input": source.model_dump(),
+            "field_use_approved": False,
+            "mathematical_application_status": feasibility["application_status"],
+        }
+    _lock_scientific_draft(diagnostics, feasibility)
+
+
+def restrict_tissue_wue_proposal(proposal: dict[str, Any], source: TissueRequest) -> None:
+    mark_tissue_wue_draft(proposal["result"], source)
+    for result in (proposal.get("comparison") or {}).values():
+        if isinstance(result, dict) and "nutrient_diagnostics" in result:
+            mark_tissue_wue_draft(result, source)
+    _lock_scientific_proposal(proposal, "scientific_wue_draft")

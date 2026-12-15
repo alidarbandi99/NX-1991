@@ -84,6 +84,8 @@ from horticalc.injection_trace import preview_session_trace
 from horticalc.inventory_uncertainty import validate_inventory_options
 from horticalc.lab_nutrition import LabNutritionContext as LabNutritionContext
 from horticalc.lab_nutrition import apply_lab_priorities, mark_lab_draft, restrict_lab_proposal
+from horticalc.lab_nutrition import mark_tissue_wue_draft as _mark_tissue_wue_draft
+from horticalc.lab_nutrition import restrict_tissue_wue_proposal as _restrict_tissue_wue_proposal
 from horticalc.material_quality import (
     active_catalogue_reference_map,
     audit_material,
@@ -114,7 +116,8 @@ from horticalc.paths import (
     shipped_water_profiles_dir,
     user_solver_history_path,
 )
-from horticalc.plant_tissue import TissueRequest, calculate_tissue
+from horticalc.plant_tissue import TissueRequest as TissueRequest
+from horticalc.plant_tissue import calculate_tissue
 from horticalc.recommendation import (
     farmer_stock_only,
     recommend_fertilizers,
@@ -1475,40 +1478,6 @@ def _solve_inputs(payload: SolveRequest) -> tuple[dict, dict | None]:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     return _resolve_active_catalogue_references(recipe), water_profile_data
-
-
-def _mark_tissue_wue_draft(result_data: dict[str, Any], source: TissueRequest) -> None:
-    # Preserve the numerical solver result and record why it is not a field prescription.
-    diagnostics = result_data["nutrient_diagnostics"]
-    feasibility = diagnostics["feasibility"]
-    if "tissue_wue_draft" not in diagnostics:
-        diagnostics["tissue_wue_draft"] = {
-            "method": "hydrobuddy-tissue-wue-dry-mass",
-            "input": source.model_dump(),
-            "field_use_approved": False,
-            "mathematical_application_status": feasibility["application_status"],
-        }
-    if feasibility["application_status"] == "verified_targets":
-        feasibility["application_status"] = "draft_only"
-    if diagnostics.get("manual_nutrient_limits") is not None:
-        diagnostics["manual_nutrient_limits"]["can_export_with_warning"] = False
-
-
-def _restrict_tissue_wue_proposal(proposal: dict[str, Any], source: TissueRequest) -> None:
-    _mark_tissue_wue_draft(proposal["result"], source)
-    for result in (proposal.get("comparison") or {}).values():
-        if isinstance(result, dict) and "nutrient_diagnostics" in result:
-            _mark_tissue_wue_draft(result, source)
-    checks = [proposal["delivery_checks"]]
-    checks.extend(item["delivery_checks"] for item in proposal.get("alternatives", {}).values())
-    for check in checks:
-        check["can_apply"] = False
-        if "acceptance" in check:
-            check["acceptance"]["scientific_conditional"] = False
-        check["can_export_manual"] = False
-        check["blocking_reasons"] = sorted({*check["blocking_reasons"], "scientific_wue_draft"})
-    proposal["delivery_plan"] = None
-    proposal["physical_approval"] = False
 
 
 @app.post("/solve/fertilizer-screen")

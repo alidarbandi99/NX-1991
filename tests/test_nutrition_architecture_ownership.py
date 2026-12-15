@@ -52,3 +52,39 @@ def test_api_uses_same_nutrition_contracts():
 def test_catalogue_screening_has_one_owner():
     assert solver._screen_fertilizer_selection is solver_selection._screen_fertilizer_selection
     assert solver.screen_fertilizer_selection is solver_selection.screen_fertilizer_selection
+
+
+def test_scientific_draft_delivery_policy_belongs_to_core():
+    from api import app
+    from horticalc import lab_nutrition
+    from horticalc.plant_tissue import TissueRequest
+
+    assert app._mark_tissue_wue_draft is lab_nutrition.mark_tissue_wue_draft
+    assert app._restrict_tissue_wue_proposal is lab_nutrition.restrict_tissue_wue_proposal
+    for reason, restrict, source in (
+        ("scientific_wue_draft", lab_nutrition.restrict_tissue_wue_proposal,
+         TissueRequest(composition={"N": 2.0}, wue_g_dry_per_l=1.0)),
+        ("scientific_lab_draft", lab_nutrition.restrict_lab_proposal, {"decisions": []}),
+    ):
+        def result():
+            return {"nutrient_diagnostics": {"feasibility": {"application_status": "verified_targets"},
+                    "manual_nutrient_limits": {"can_export_with_warning": True}}}
+
+        def checks():
+            return {"can_apply": True, "can_export_manual": True,
+                    "acceptance": {"scientific_conditional": True}, "blocking_reasons": ["existing"]}
+
+        proposal = {"result": result(), "comparison": {"other": result()},
+                    "delivery_checks": checks(), "alternatives": {"other": {"delivery_checks": checks()}},
+                    "delivery_plan": {"existing": True}, "physical_approval": True}
+        restrict(proposal, source)
+        for item in (proposal["result"], proposal["comparison"]["other"]):
+            assert item["nutrient_diagnostics"]["feasibility"]["application_status"] == "draft_only"
+            assert item["nutrient_diagnostics"]["manual_nutrient_limits"]["can_export_with_warning"] is False
+        for check in (proposal["delivery_checks"], proposal["alternatives"]["other"]["delivery_checks"]):
+            assert check["can_apply"] is False
+            assert check["can_export_manual"] is False
+            assert check["acceptance"]["scientific_conditional"] is False
+            assert check["blocking_reasons"] == sorted(["existing", reason])
+        assert proposal["delivery_plan"] is None
+        assert proposal["physical_approval"] is False
