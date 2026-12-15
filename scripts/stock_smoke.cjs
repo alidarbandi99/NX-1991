@@ -501,9 +501,24 @@ async function assertStockWorkflow(page, assertNoPageOverflow) {
 
 async function assertPreparedAcidReceipt(page) {
   const section = page.locator('fieldset').filter({ has: page.locator('[data-acid-field="target_ph"]') });
-  await section.locator("select").first().selectOption("HNO3");
+  await section.locator('select[data-acid-chemical="irrigation"]').selectOption("HNO3");
   await section.locator('[data-acid-water-field="measured_ph"]').fill("7.5");
-  await section.locator('[data-acid-water-field="alkalinity_mg_l_as_caco3"]').fill("120");
+  const basis = section.locator("[data-acid-alkalinity-basis]");
+  const alkalinity = section.locator('[data-acid-water-field="alkalinity_mg_l_as_caco3"]');
+  const meq = section.locator("[data-acid-alkalinity-meq]");
+  await basis.selectOption("auto");
+  assert.equal(await alkalinity.isDisabled(), true);
+  assert.equal(await alkalinity.isVisible(), false);
+  assert.equal(await alkalinity.inputValue(), "");
+  await basis.selectOption("meq");
+  assert.equal(await meq.isEnabled(), true);
+  await meq.fill("2.4");
+  assert.ok(Math.abs(Number(await alkalinity.inputValue()) - 120.096) < 1e-8);
+  await basis.selectOption("mg");
+  assert.equal(await alkalinity.isVisible(), true);
+  assert.equal(await alkalinity.isEnabled(), true);
+  assert.equal(await meq.isDisabled(), true);
+  await alkalinity.fill("120");
   await section.locator('[data-acid-field="concentration_wt_percent"]').fill("38");
   await section.locator('[data-acid-field="density_g_ml"]').fill("1.2335");
   await section.locator('[data-acid-field="target_ph"]').fill("7.5");
@@ -513,6 +528,7 @@ async function assertPreparedAcidReceipt(page) {
   assert.equal(response.status(), 200);
   const receipt = (await response.json()).delivery.acid_receipt;
   assert.equal(receipt.status, "received");
+  assert.equal(response.request().postDataJSON().settings.carrier_temperature.chemistry_evidence.alkalinity_mg_l_as_caco3, 120);
   assert.equal(receipt.independent_dose_liters, 0);
   assert.equal(receipt.hardware_command, false);
   await page.locator("#stockAcidReceipt").waitFor();
