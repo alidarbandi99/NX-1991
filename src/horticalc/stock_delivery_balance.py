@@ -1,0 +1,108 @@
+"""Independent analytical mass and volume reconstruction for delivered stock plans."""
+
+import math
+
+from .chemistry import ALLOWED_TARGET_KEYS
+from .core import compute_solution
+
+
+def _stock_delivery_mass_balance(plan, final_calculation, recipe, source_water, fertilizers, mm):
+    """Reconstruct known analytical mass from actual planned withdrawal streams."""
+    if final_calculation is None:
+        return {"status": "incomplete", "physical_approval": False}
+    liters = plan["liters"]
+    delivery = plan["delivery"]
+    carrier_liters = delivery["carrier_water_liters"]
+    urea_as_nh4 = bool(recipe.get("urea_as_nh4"))
+    carrier = compute_solution(
+        {"liters": carrier_liters, "fertilizers": [], "urea_as_nh4": urea_as_nh4},
+        fertilizers,
+        mm,
+        source_water.mg_per_l,
+        osmosis_percent=source_water.osmosis_percent,
+        ro_water_mg_l=source_water.ro_mg_per_l,
+    )
+    streams = {
+        "carrier": {
+            "volume_liters": carrier_liters,
+            "product_doses": {},
+            "known_elements_mg": {key: value * carrier_liters for key, value in carrier.elements_mg_l.items()},
+        }
+    }
+    delivered = {}
+
+    def add_stream(name, volume, entries):
+        for entry in entries:
+            delivered.setdefault(entry["name"], []).append(entry["grams"])
+        calculation = compute_solution(
+            {"liters": liters, "fertilizers": entries, "urea_as_nh4": urea_as_nh4},
+            fertilizers,
+            mm,
+            {},
+            osmosis_percent=100,
+        )
+        streams[name] = {
+            "volume_liters": volume,
+            "product_doses": {
+                key: {"amount": dose, "unit": "mL" if fertilizers[key].liquid else "g"}
+                for key, dose in calculation.material_doses.items()
+            },
+            "known_elements_mg": {key: value * liters for key, value in calculation.elements_mg_l.items()},
+        }
+
+    for tank in plan["tanks"]:
+        volume = tank["dose_ml"] / 1000
+        withdrawal = volume / tank["liters"]
+        entries = [{"name": item["name"], "grams": item["stock_amount"] * withdrawal} for item in tank["ingredients"]]
+        treatment = tank.get("water_treatment_material")
+        if treatment:
+            entries.append({"name": treatment["name"], "grams": treatment["stock_amount"] * withdrawal})
+        add_stream(tank["id"], volume, entries)
+    separate = [
+        {"name": item["name"], "grams": item.get("separate_delivery_ml", item["recipe_amount"])}
+        for item in plan["ingredients"]
+        if item["assignment"] == "separate"
+    ]
+    if separate:
+        add_stream("separate", delivery["direct_liquid_liters"], separate)
+    volume_sum = math.fsum(stream["volume_liters"] for stream in streams.values())
+    product_residuals = {
+        item["name"]: math.fsum(delivered.get(item["name"], [])) - item["recipe_amount"] for item in plan["ingredients"]
+    }
+    final = final_calculation.elements_mg_l
+    keys = (
+        ALLOWED_TARGET_KEYS | set(final) | {key for stream in streams.values() for key in stream["known_elements_mg"]}
+    )
+    elements = {}
+    for key in sorted(keys):
+        total = math.fsum(stream["known_elements_mg"].get(key, 0.0) for stream in streams.values())
+        expected = final.get(key, 0.0)
+        concentration = total / liters
+        elements[key] = {
+            "known_sum_mg": total,
+            "known_sum_mg_per_l": concentration,
+            "residual_mg_per_l": concentration - expected,
+            "verified_mg_per_l": plan["final_solution"]["final_elements_verified_mg_per_l"].get(key),
+            "balanced": math.isclose(concentration, expected, rel_tol=1e-8, abs_tol=1e-9),
+        }
+    if (
+        not math.isclose(volume_sum, liters, rel_tol=1e-9, abs_tol=1e-9)
+        or any(
+            not math.isclose(
+                math.fsum(delivered.get(item["name"], [])), item["recipe_amount"], rel_tol=1e-8, abs_tol=1e-9
+            )
+            for item in plan["ingredients"]
+        )
+        or not all(row["balanced"] for row in elements.values())
+    ):
+        raise ValueError("Stock delivery mass balance failed")
+    return {
+        "status": "balanced",
+        "basis": "planned_additive_volume_known_analytical_inventory_before_reactions",
+        "volume_sum_liters": volume_sum,
+        "volume_residual_liters": volume_sum - liters,
+        "streams": streams,
+        "product_dose_residuals": product_residuals,
+        "elements": elements,
+        "physical_approval": False,
+    }
