@@ -1,5 +1,6 @@
 import { materialLabel, compactFertilizerLabel, fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
 import { createElement, createButton } from "./dom.js";
+import { roundDisplaySignificant } from "./formatting.js";
 
 export function createFertilizerPicker({
   solverAllowedCount, solverAllowedFertilizersSelect, solverAllowedFertilizers,
@@ -70,7 +71,7 @@ export function createFertilizerPicker({
       const fullLabel = materialLabel(identity, locale);
       const assay = (fullLabel?.split(" — ").slice(1).join(" — ") || "")
         .replace(/\s*\[fert-[^\]]+\]/g, "")
-        .replace(/(\d+\.\d+)%/g, (_, value) => String(Number(Number(value).toPrecision(4))) + "%");
+        .replace(/(\d+\.\d+)%/g, (_, value) => String(roundDisplaySignificant(Number(value), 4)) + "%");
       const formula = identity?.formula || "";
       const detail = [formula && !chemical.includes(formula) ? formula : "", assay];
       if (labels.get(chemical) > 1) detail.push(identity?.catalogue_name || name);

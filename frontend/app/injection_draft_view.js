@@ -1,4 +1,5 @@
 import { industrialError, industrialText } from "./industrial_display.js";
+import { roundDisplaySignificant } from "./formatting.js";
 import { matchesInjectionArchive, readInjectionArchive, saveInjectionArchive, invalidInjectionNumericField } from "./injection_draft_storage.js";
 import { archivedEquipmentMatches, equipmentProfileControls, equipmentProfileCurrent } from "./equipment_profile_view.js";
 import { createAcidCapacityForm, createSessionPreviewView } from "./injection_session_view.js";
@@ -46,7 +47,7 @@ export function applyEquipmentCalibration(pumps, previous, profile, channels) {
 }
 
 function injectionReportLines(report, t) {
-  const format = (value) => Number(value.toPrecision(6));
+  const format = (value) => roundDisplaySignificant(value, 6);
   const lines = [t("stock.injectionDraft"), t(`stock.injectionStatus.${report.status}`)];
   if (report.final_flow_l_per_h != null) lines.push(`${t("stock.finalFlow")}: ${format(report.final_flow_l_per_h)}`);
   if (report.carrier_flow_l_per_h != null) lines.push(`${t("stock.injectionCarrierFlow")}: ${format(report.carrier_flow_l_per_h)}`);

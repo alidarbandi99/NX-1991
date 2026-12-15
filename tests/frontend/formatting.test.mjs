@@ -6,6 +6,7 @@ import {
   buildDoseTable,
   formatNumber,
   roundDisplaySignificant,
+  formatDisplayPrecision,
   formatDisplayList,
   formatLocalizedNumber,
   formatEpochSeconds,
@@ -138,6 +139,7 @@ test("stock and industrial significant-digit display preserves existing rounding
   for (const digits of [5, 6, 8]) {
     for (const value of [0, -0, -1.23456789, 1e-20, 0.000123456789, 0.9999999, 1.23456789, 123456789, Number.MAX_VALUE, NaN, Infinity, -Infinity]) {
       assert.equal(roundDisplaySignificant(value, digits), Number(value.toPrecision(digits)));
+      assert.equal(formatDisplayPrecision(value, digits), value.toPrecision(digits));
     }
   }
 });

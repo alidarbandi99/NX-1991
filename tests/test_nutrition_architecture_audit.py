@@ -16,13 +16,15 @@ def test_scoped_nutrition_owners_include_acid_water_and_shared_controls():
         "frontend/app/acid_compact_editor.js",
         "frontend/app/farmer_preparation_report.js",
         "frontend/app/nutrition_overview.js",
-        "frontend/app/stock_solutions.js",
+        "frontend/app/stocks.js",
+        "src/horticalc/stock_solutions.py",
         "frontend/app/shell.js",
         "frontend/app/settings.js",
         "src/horticalc/measured_water.py",
         "src/horticalc/validation.py",
         "src/horticalc/modbus_read.py",
     ):
+        assert (ROOT / path).is_file(), path
         assert AUDIT.SCOPE.search(path), path
 
 

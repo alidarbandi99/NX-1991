@@ -4,7 +4,7 @@ import { appendAcidTransfer, createAcidReceiptView, renderStockAcidControls, pre
 import { qs, qsa } from "./dom.js";
 import { renderLiquidControls } from "./stock_liquid_view.js";
 import { renderManualAssignments, renderTankSettingsFields } from "./stock_manual_setup_view.js";
-import { numericDraft, formatDisplayList } from "./formatting.js";
+import { numericDraft, formatDisplayList, formatDisplayPrecision, roundDisplaySignificant } from "./formatting.js";
 import { createLatestRequestGate } from "../request_gate.js";
 import { renderManualECObservations } from "./stock_inventory_view.js";
 import { createIndustrialStockWorkspace } from "./industrial_stock_workspace.js";
@@ -263,7 +263,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       const card = textElement("section", "", "table-card stock-tank");
       card.append(textElement("h3", t("stock.tankTitle", { tank: tank.id, volume: volume(tank.liters, units, { compact: true }), factor: tank.factor })));
       if (tank.preparation_water_density_kg_per_l != null) {
-        card.append(textElement("p", `${t("stock.preparationWaterDensity")}: ${Number(tank.preparation_water_density_kg_per_l.toPrecision(6))} kg/L`));
+        card.append(textElement("p", `${t("stock.preparationWaterDensity")}: ${roundDisplaySignificant(tank.preparation_water_density_kg_per_l, 6)} kg/L`));
       }
       const list = document.createElement("ul");
       tank.ingredients.forEach((item) => {
@@ -279,9 +279,9 @@ export function createStocksController({ api, i18n, units, notifications, getRec
         list.append(row);
       });
       if (tank.required_injection_flow_l_per_h != null) {
-        card.append(textElement("p", `${t("stock.injectorFlow")}: ${tank.required_injection_flow_l_per_h.toPrecision(6)}`));
+        card.append(textElement("p", `${t("stock.injectorFlow")}: ${formatDisplayPrecision(tank.required_injection_flow_l_per_h, 6)}`));
       }
-      card.append(list, textElement("p", t("stock.dose", { dose: Number(tank.dose_ml_per_l.toPrecision(6)) })), textElement("p", t("stock.capacity", { volume: volume(tank.capacity_liters, units, { compact: true }) }), "hint"));
+      card.append(list, textElement("p", t("stock.dose", { dose: roundDisplaySignificant(tank.dose_ml_per_l, 6) })), textElement("p", t("stock.capacity", { volume: volume(tank.capacity_liters, units, { compact: true }) }), "hint"));
       stockPreparationRows(tank, t).forEach(([label, value]) => card.append(textElement("p", `${label}: ${value}`)));
       renderTankPreparationVisual(card, tank, t);
       const chemistry = plan.precipitation_chemistry?.recipe_linked?.tanks?.[tank.id];
@@ -292,7 +292,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       cards.append(card);
     }
     renderChemistrySummary();
-    const timing = plan.delivery?.duration_h != null ? ` · ${t("stock.duration")}: ${plan.delivery.duration_h.toPrecision(6)} h` : "";
+    const timing = plan.delivery?.duration_h != null ? ` · ${t("stock.duration")}: ${formatDisplayPrecision(plan.delivery.duration_h, 6)} h` : "";
     qs("#stockBatchDose").textContent = plan.complete
       ? t("stock.batchDose", { dose: batchDose(plan, t), volume: volume(plan.liters, units, { compact: true }) }) + timing
       : t("stock.incomplete");
@@ -386,7 +386,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
             }
           }
           previewPanel.append(textElement("p", `${t("stock.previewCarrier")}: ${value.delivery.carrier_water_liters} L`));
-          previewPanel.append(textElement("p", `${t("stock.previewNominal")}: ${Object.entries(value.final_solution?.elements_mg_per_l || {}).map(([name, amount]) => `${name} ${Number(amount.toPrecision(6))}`).join(" · ")} mg/L`));
+          previewPanel.append(textElement("p", `${t("stock.previewNominal")}: ${Object.entries(value.final_solution?.elements_mg_per_l || {}).map(([name, amount]) => `${name} ${roundDisplaySignificant(amount, 6)}`).join(" · ")} mg/L`));
           for (const finding of value.findings) previewPanel.append(textElement("p", findingText(finding, t), "hint"));
         }
         const apply = textElement("button", t("stock.previewApply"), "btn btn--outline");

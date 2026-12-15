@@ -49,8 +49,12 @@ export function formatNumber(value, formatter = defaultNumberFormatter, locale) 
 }
 
 // Presentation rounding only; callers retain their own missing-value and precision policies.
+export function formatDisplayPrecision(value, digits) {
+  return value.toPrecision(digits);
+}
+
 export function roundDisplaySignificant(value, digits) {
-  return Number(value.toPrecision(digits));
+  return Number(formatDisplayPrecision(value, digits));
 }
 
 export function formatLocalizedNumber(value, locale, options) {
