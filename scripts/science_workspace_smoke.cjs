@@ -405,6 +405,7 @@ async function verifyCombinedNutritionReport(page) {
 
 async function verifyClimateClipboard(page) {
   await page.locator("#languageSelect").selectOption("en");
+  const originWorkspace = await page.locator(".app-shell").getAttribute("data-workspace");
   await page.locator("#openClimate").click();
   const climatePanel = page.locator('#climateDetailPanel[data-navigation-key="readings"]');
   await climatePanel.waitFor({ state: "visible" });
@@ -415,7 +416,10 @@ async function verifyClimateClipboard(page) {
   }
   await climatePanel.locator("#climateApplyReading").click();
   await climatePanel.waitFor({ state: "hidden" });
-  await page.locator('#climateV4 [data-cl-action="readings"]').click();
+  assert.equal(await page.locator(".app-shell").getAttribute("data-workspace"), originWorkspace);
+  // The direct desktop shortcut returns to its originating workspace after Apply.
+  await page.locator("#openClimate").click();
+  await climatePanel.waitFor({ state: "visible" });
   await page.locator("#climateTools details").evaluate(el => { el.open = true; });
   await page.locator('#climateTools [data-cl-action="report"]').click();
   await page.locator('#climateDetailPanel[data-navigation-key="report"]').waitFor({ state: "visible" });

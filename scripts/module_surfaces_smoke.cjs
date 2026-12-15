@@ -66,7 +66,7 @@ async function assertSharedSurface(page, top, bottom, geometry) {
   }
   assert.equal(new Set(view.colors).size, 1, "The header, footer and safe areas must have the same background");
   const workspace = await page.locator(".app-shell").getAttribute("data-workspace");
-  assert.equal(view.colors[0], "rgb(14, 21, 18)", workspace);
+  assert.equal(view.colors[0], workspace === "climate" ? "rgb(6, 19, 19)" : "rgb(14, 21, 18)", workspace);
   if (geometry) {
     // Navigation keeps the identical bounds; only the active workspace palette changes.
     assert.deepEqual({...view, colors: geometry.colors}, geometry);
@@ -101,14 +101,16 @@ async function measuredRoute(page, control, workspace, selector, name) {
 
 async function assertClimateContextCards(page) {
   for (const [metric, route, id] of [["zone_id", "zone", "climateZone"], ["crop", "crop", "climateChoiceBank"], ["period", "period", "climateChoiceBank"]]) {
-    await page.locator('#climateV4 button:has([data-cl-value="' + metric + '"])').click();
+    await page.locator('#climateTools button:has([data-cl-value="' + metric + '"])').click();
     const dialog = page.locator("#climateQuickEdit");
     await dialog.waitFor({ state: "visible" });
     assert.equal(await dialog.getAttribute("data-navigation-key"), route);
     assert.equal(await dialog.locator(id === "climateZone" ? "input" : "[data-cl-bank-value]").first().isVisible(), true);
     await page.waitForFunction(() => document.querySelector("#climateQuickEdit").contains(document.activeElement));
     if (route !== "zone") assert.ok(await dialog.locator("button[data-cl-bank-value]").count() > 0);
-    assert.equal(await page.locator("#climateFields").isVisible(), false);
+    assert.equal(await page.locator("#climateDetailPanel").isVisible(), true);
+    assert.equal(await page.locator("#climateV4").isVisible(), false);
+    assert.ok(await dialog.evaluate(el => el.matches(":modal")));
     await page.keyboard.press("Escape");
     await page.locator("#climateQuickEdit").waitFor({ state: "hidden" });
   }
@@ -116,7 +118,7 @@ async function assertClimateContextCards(page) {
 
 async function assertClimateMeasurementCards(page) {
   for (const key of ["air_temp_c", "rh_percent", "co2_ppm", "ppfd_umol_m2_s", "leaf_temp_c"]) {
-    await page.locator('#climateV4 button:has([data-cl-value="' + key + '"])').click();
+    await page.locator('#climateTools [data-cl-action="' + key + '"]').click();
     const dialog = page.locator("#climateQuickEdit");
     await dialog.waitFor({ state: "visible" });
     await page.waitForFunction(key => document.activeElement?.getAttribute("aria-label") === key, key);
@@ -248,39 +250,50 @@ async function assertSharedNavigation(page, locale) {
   const header = page.locator("#mobileSharedHeader");
   const navRoutes = [
     ["home", "dashboard", "#homeDashboard"], ["modules", "modules", "#mobileModules"],
-    ["map", "map", "#mobileAtlas"], ["reports", "reports", "#mobileReports"],
-    ["profile", "settings", "#mobileSettings"],
+    ["map", "map", "#mobileAtlas"], ["solver", "nutrition", "#nutritionOverview"],
+    ["climate", "climate", "#climateV4"],
   ];
   for (const [route, workspace, selector] of navRoutes) {
     await measuredRoute(page, nav.locator('[data-dashboard-route="' + route + '"]'), workspace, selector, locale + ":nav:" + route);
     assert.equal(await nav.locator('[aria-current="page"]').count(), 1);
     assert.equal(await nav.locator('[aria-current="page"]').getAttribute("data-dashboard-route"), route);
   }
+  await measuredRoute(page, header.locator('[data-dashboard-route="settings"]'), "settings", "#mobileSettings", locale + ":header:settings");
   const settings = page.locator("#settingsOverview");
   for (const name of ["General", "Devices", "Connectivity", "System", "About"]) {
     await settings.locator('[data-tab="' + name + '"]').click();
     assert.equal(await settings.locator('[aria-selected="true"]').getAttribute("data-tab"), name);
     await settings.locator("#st-panel button").first().waitFor({ state: "visible" });
   }
-  await measuredRoute(page, header.locator('[data-dashboard-route="search"]'), "modules", "#dashboardSearch", locale + ":header:search");
+  // Search remains a desktop home action; the approved mobile header contains reports, alerts and settings.
+  const mobileViewport = page.viewportSize();
+  await nav.locator('[data-dashboard-route="home"]').click();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.locator("html[data-ui-layout=desktop]").waitFor({ state: "attached" });
+  await measuredRoute(page, page.locator("#homeDashboard .home-v7-search"), "modules", "#dashboardSearch", locale + ":desktop:search");
   await page.locator("#dashboardSearch").fill("nonexistent-nutrilab-module-98765");
   await page.locator("#dashboardSearchEmpty").waitFor({ state: "visible" });
   assert.equal(await page.locator("#mobileModules .dash-module-card:visible").count(), 0);
   await page.locator("#dashboardSearch").fill("");
   assert.equal(await page.locator("#mobileModules .dash-module-card:visible").count(), modules.length);
+  await page.setViewportSize(mobileViewport);
+  await page.locator("html[data-ui-layout=mobile]").waitFor({ state: "attached" });
   await header.locator('[data-dashboard-route="alerts"]').click();
   await page.locator("#dashboardMenu[open] [data-dashboard-menu=alerts]").waitFor({ state: "visible" });
   await page.locator("#dashboardMenu form button").click();
   await page.locator("#dashboardMenu").waitFor({ state: "hidden" });
-  await measuredRoute(page, header.locator('[data-dashboard-route="profile"]'), "settings", "#mobileSettings", locale + ":header:profile");
+  await measuredRoute(page, header.locator('[data-dashboard-route="reports"]'), "reports", "#mobileReports", locale + ":header:reports");
 
   await measuredRoute(page, nav.locator('[data-dashboard-route="home"]'), "dashboard", "#homeDashboard", locale + ":home:climate");
   // Check the real home entry, not just the module card.
   await measuredRoute(page, page.locator('#homeV3 [data-home-climate-overview]'), "climate", "#climateV4", locale + ":home:climate-overview");
   assert.equal(await page.locator("#climateDetailPanel").isVisible(), false);
+  await page.locator('#climateV4 [data-cl-action="readings"]').click();
+  await page.locator("#climateDetailPanel").waitFor({ state: "visible" });
+  await page.locator("#climateTools details").evaluate(el => { el.open = true; });
   await assertClimateContextCards(page);
   await assertClimateMeasurementCards(page);
-  await page.locator('#climateV4 [data-cl-action="light"]').first().click();
+  await page.locator('#climateTools [data-cl-action="light"]').first().click();
   const climateDialog = page.locator("#climateDetailPanel");
   await climateDialog.waitFor({ state: "visible" });
   assert.equal(await climateDialog.getAttribute("data-navigation-key"), "light");
@@ -290,7 +303,9 @@ async function assertSharedNavigation(page, locale) {
   assert.equal(await page.locator("dialog[open]").count(), 0);
   await page.keyboard.press("Escape");
   await climateDialog.waitFor({ state: "hidden" });
-  await page.locator('#climateV4 [data-cl-action="ventilation"]').first().click();
+  await page.locator('#climateV4 [data-cl-action="readings"]').click();
+  await page.locator("#climateTools details").evaluate(el => { el.open = true; });
+  await page.locator('#climateTools [data-cl-action="ventilation"]').first().click();
   await climateDialog.waitFor({ state: "visible" });
   assert.equal(await climateDialog.getAttribute("data-navigation-key"), "ventilation");
   assert.equal(await climateDialog.locator("#climateVentPlanner").isVisible(), true);
@@ -355,7 +370,7 @@ async function assertSharedNavigation(page, locale) {
   assert.equal(await page.locator("#industrialOverview").isVisible(), true);
 
   await assertNutritionAndSoilRoutes(page, locale);
-  const reports = nav.locator('[data-dashboard-route="reports"]');
+  const reports = header.locator('[data-dashboard-route="reports"]');
   await reports.click();
   const reportPage=page.locator("#mobileReports");
   await reportPage.waitFor({state:"visible"});
@@ -397,7 +412,7 @@ async function assertLocalizedModuleSurfaces(page, locale, width, top, bottom) {
   const shell = page.locator(".app-shell");
   const nav = page.locator("#mobileAppNavigation");
   assert.deepEqual(await nav.locator("button").evaluateAll(controls => controls.map(button => button.dataset.dashboardRoute)),
-    ["home", "modules", "map", "reports", "profile"]);
+    ["home", "modules", "map", "solver", "climate"]);
   const modulesLink = nav.locator('[data-dashboard-route="modules"]');
   await modulesLink.click();
   const baseline = await assertSharedSurface(page, top, bottom);

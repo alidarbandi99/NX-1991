@@ -692,7 +692,7 @@ async function exerciseTargetProfileLoadModes(page, getLoadCount, savedFixedGram
     }
     await page.locator("#homeDashboard:not(.is-hidden)").waitFor();
     assert.equal(await page.locator(".dash-tiles button").count(), 4);
-    assert.deepEqual(await page.locator(".dash-tab").allTextContents(), ["Home", "Modules", "Map", "Reports", "Profile"]);
+    assert.deepEqual(await page.locator(".dash-tab").allTextContents(), ["Home", "Modules", "Map", "Nutrition Engine", "Climate"]);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#mobileAppNavigation").waitFor();
     await assertNoPageOverflow(page, "mobile dashboard");
