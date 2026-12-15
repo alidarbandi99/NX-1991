@@ -848,6 +848,7 @@ async function exerciseHistory(page){
       await page.locator('#nutritionOverview [data-nutrition-action="calculate"]').scrollIntoViewIfNeeded();
       await saveScreenshot(page,"fa-nutrition-end");
     }
+    await require("./scientific_dark_smoke.cjs").assertScientificDark(page);
     await exerciseMainButtons(page);
     await exercisePersonalWaterBank(page);
     await exerciseDrawers(page);

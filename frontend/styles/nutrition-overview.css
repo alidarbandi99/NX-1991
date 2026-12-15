@@ -1522,11 +1522,11 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 
 /* Temperature settings retain both water scopes and the validation policy,
    but their field pickers need no additional card frame. */
-#nutritionDetailPanel[data-navigation-key="temperature"] .acid-field-card {
+#nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"]) .acid-field-card {
   margin-block: .2rem;
 }
 
-#nutritionDetailPanel[data-navigation-key="temperature"] .acid-field-trigger {
+#nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"]) .acid-field-trigger {
   min-block-size: 44px;
   padding: .3rem .5rem;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -1536,28 +1536,28 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   color: var(--ag-text);
 }
 
-#nutritionDetailPanel[data-navigation-key="temperature"] .acid-field-caption {
+#nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"]) .acid-field-caption {
   font-size: .8rem;
   align-self: center;
 }
 
-#nutritionDetailPanel[data-navigation-key="temperature"] .acid-field-value {
+#nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"]) .acid-field-value {
   grid-column: 2;
   align-self: center;
   max-inline-size: 7rem;
   font-size: .8rem;
 }
 
-#nutritionDetailPanel[data-navigation-key="temperature"] .acid-field-arrow {
+#nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"]) .acid-field-arrow {
   grid-column: 3;
   grid-row: 1;
 }
 
-#nutritionDetailPanel[data-navigation-key="temperature"] .stock-form-section fieldset {
+#nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"]) .stock-form-section fieldset {
   padding: .35rem;
 }
 
-#nutritionDetailPanel[data-navigation-key="temperature"] .stock-form-section .hint {
+#nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"]) .stock-form-section .hint {
   font-size: .78rem;
   line-height: 1.45;
   margin-block: .3rem;
@@ -1973,10 +1973,11 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 }
 
 .nutrition-temperature-more {
-  margin-top: .8rem;
-  padding: .6rem;
-  border: 1px solid var(--ag-border);
-  border-radius: .65rem;
+  margin-top: var(--ag-card-gap);
+  padding: var(--ag-card-gap) 0;
+  border: 0;
+  border-block-start: 1px solid var(--ag-border);
+  border-radius: 0;
 }
 
 .nutrition-temperature-more summary {

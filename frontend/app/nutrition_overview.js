@@ -349,7 +349,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const sync = () => {
       toggle.setAttribute("aria-checked", String(control.checked));
       toggle.textContent = control.checked ? wf(2) : t("off");
-      state.textContent = labStatus(link);
+      state.hidden = !control.checked;
+      state.textContent = control.checked ? labStatus(link) : "";
     };
     toggle.addEventListener("click", () => {
       control.checked = !control.checked;

@@ -122,12 +122,12 @@
   }
 
   #waterLab .soil-report-document .soil-lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
-    background: color-mix(in srgb, var(--ag-danger) var(--ag-card-tint), var(--ag-surface));
+    background: var(--ag-danger-soft);
     color: var(--ag-danger);
   }
 
   #waterLab .soil-report-document .soil-lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
-    background: color-mix(in srgb, var(--ag-amber) var(--ag-card-tint), var(--ag-surface));
+    background: var(--ag-report-low-bg);
     color: var(--ag-amber);
   }
 

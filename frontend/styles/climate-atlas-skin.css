@@ -64,7 +64,7 @@
 
   #climateDetailPanel :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
   .cl-preset-picker select {
-    background: var(--ag-background);
+    background: var(--ag-input);
     color: var(--ag-text);
     border-color: var(--ag-border);
     color-scheme: dark;
