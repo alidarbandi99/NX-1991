@@ -286,6 +286,11 @@ export function farmerReportStatus(result,t,locale="en") {
   if(!verified&&(blockers.includes("delivered_targets_unverified")||blockers.includes("nutrient_targets_unverified")))
     notices.push(t(farmerKey+"unknownEvidenceNotice"));
   if(!verified&&!notices.length)notices.push(t(farmerKey+"reviewRequired"));
+  for (const reason of blockers) {
+    const key=farmerKey+reason;
+    const label=t(key,{}, {optional:true});
+    if(label!==key&&!notices.includes(label))notices.push(label);
+  }
   return {state,title:t(farmerKey+"state_"+state),notices,verified,gross,declared};
 }
 
