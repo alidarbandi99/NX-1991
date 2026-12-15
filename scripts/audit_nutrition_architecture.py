@@ -16,7 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 SCOPE = re.compile(
     r"(^|/)(?:solver|nutrition|nutrient|stock|solution|injection|industrial|farmer_report|"
     r"recommendation|lab_nutrition|material_quality|core(?:\.py|$)|chemistry(?:\.py|$)|ec(?:\.py|$)|"
-    r"data_io(?:\.py|$)|water_evidence|inventory_uncertainty|priority_solver)"
+    r"data_io(?:\.py|$)|water_evidence|inventory_uncertainty|priority_solver|snapshot_identity|"
+    r"browser_catalogue_storage|fertilizer_(?:migration|identity|picker)|history(?:\.js|$)|"
+    r"storage(?:\.js|$)|formatting(?:\.js|$)|units(?:\.js|\.py|$)|report_(?:export|pages)|"
+    r"app\.py|nutrition_payload|browser_transport|runtime\.js|catalogs\.js|structured_labels\.js|"
+    r"agrinest-palette\.css)"
 )
 JS_IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)[\"'](\.[^\"']+)[\"']""")
 JS_FUNCTION = re.compile(r"\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(")
@@ -138,6 +142,10 @@ def body_fingerprint(node):
 
 
 def collect(root):
+    required = ("src/horticalc", "api", "frontend/app", "frontend/i18n", "frontend/styles", "tests", "scripts")
+    absent = [folder for folder in required if not (root / folder).is_dir()]
+    if absent:
+        raise ValueError("Incomplete architecture source tree: " + ", ".join(absent))
     python_paths = sorted(
         path for folder in ("src", "api") for path in (root / folder).rglob("*.py")
     )
@@ -201,6 +209,20 @@ def collect(root):
         if SCOPE.search(relative):
             for match in JS_FUNCTION.finditer(source):
                 js_names[match[1]].append({"file": relative, "line": source.count("\n", 0, match.start()) + 1})
+    style_paths = sorted(path for path in (root / "frontend/styles").glob("*.css")
+                         if path.name.startswith(("nutrition-", "industrial-", "stock")))
+    literal_styles = []
+    for path in style_paths:
+        source = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for match in re.finditer(r"(?im)(?:^|[;{])\s*(?:--[\w-]+|[\w-]+)\s*:\s*([^;}]+)", source):
+            value = match[1]
+            if re.search(r"#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\s*\(", value, re.I) or (
+                re.search(r"\bfont-family\s*:", match[0], re.I)
+                and value.strip() not in {"inherit", "unset", "revert"}
+                and "var(--" not in value
+            ):
+                literal_styles.append({"file": path.relative_to(root).as_posix(),
+                                       "declaration": match[0].lstrip(";{ \n").strip()})
     def scoped_cycles(graph):
         return [
             group for group in components(graph)
@@ -208,7 +230,11 @@ def collect(root):
         ]
     return {
         "scope": "Nutrition, stock preparation, industrial injection and related core/API/frontend",
-        "inventory": {"python_modules": len(py_sources), "javascript_files": len(js_paths)},
+        "inventory": {"python_modules": len(py_sources), "javascript_files": len(js_paths),
+                      "scoped_python_modules": sum(bool(SCOPE.search(path.relative_to(root).as_posix())) for path in python_paths),
+                      "scoped_javascript_files": sum(bool(SCOPE.search(path.relative_to(root).as_posix())) for path in js_paths),
+                      "nutrition_industrial_stylesheets": len(style_paths)},
+        "literal_nutrition_industrial_style_candidates": literal_styles,
         "parse_errors": parse_errors,
         "potential_unresolved_python_globals": unresolved,
         "eager_python_cycles": scoped_cycles(eager),
@@ -233,6 +259,7 @@ def collect(root):
             "Name overlap and identical bodies are review candidates, not proof of duplicate responsibility.",
             "Token counts include tests, comments and strings; reflection may hide real callers.",
             "JavaScript regex is approximate; confirm in source and with established lint/test entrypoints.",
+            "CSS candidates cover dedicated nutrition/industrial/stock stylesheets only; inspect shared CSS, markup, SVG and computed styles separately.",
             "No percentage or automatic deletion is derived from these counts.",
         ],
     }
