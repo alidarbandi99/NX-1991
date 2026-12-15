@@ -1801,7 +1801,7 @@ def _stock_acid_doses(plan):
     # as the existing manual confirmation workflow. Reference-bank materials are unchanged.
     names = register_acid_products(AcidCatalogueRequest(products=declarations))["names"]
     return {
-        name: math.fsum(row["delivered_product_ml"] for product, row in zip(names, positive) if product == name)
+        name: math.fsum(row["delivered_product_ml"] for product, row in zip(names, positive, strict=False) if product == name)
         for name in dict.fromkeys(names)
     }
 
@@ -1839,7 +1839,7 @@ def _reconcile_farmer_stock_acid(recipe, settings, result_data, water_profile_da
             update={
                 "assignments": {
                     **base_settings.assignments,
-                    **{name: "separate" for name in doses},
+                    **dict.fromkeys(doses, "separate"),
                 }
             }
         )
