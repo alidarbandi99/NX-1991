@@ -5,11 +5,11 @@
     --app-bg: var(--ag-background);
     --app-body-bg: var(--ag-background);
     --app-shell-bg: var(--ag-background);
-    --app-input-bg: var(--ag-background);
+    --app-input-bg: var(--ag-input);
     --app-table-row-even: var(--ag-background);
     --app-fert-editor-row-even-bg: var(--ag-background);
     --app-helper-bg: var(--ag-background);
-    --app-fert-editor-input-bg: var(--ag-background);
+    --app-fert-editor-input-bg: var(--ag-input);
     --app-scrollbar-track: var(--ag-background);
     --app-panel: var(--ag-surface);
     --app-surface: var(--ag-surface);

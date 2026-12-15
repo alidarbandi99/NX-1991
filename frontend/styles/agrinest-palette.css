@@ -29,10 +29,45 @@
   --ag-danger-panel: color-mix(in srgb, var(--ag-danger) 10%, var(--ag-background));
   --ag-danger-border: color-mix(in srgb, var(--ag-danger) 42%, var(--ag-border));
   --ag-stem: color-mix(in srgb, var(--ag-green) 58%, var(--ag-amber) 42%);
-  --ag-stem-soft: color-mix(in srgb, var(--ag-stem) 14%, var(--ag-surface));
-  --ag-stem-panel: color-mix(in srgb, var(--ag-stem) 10%, var(--ag-background));
-  --ag-stem-border: color-mix(in srgb, var(--ag-stem) 36%, var(--ag-border));
+  --ag-stem-soft: var(--ag-surface-soft);
+  --ag-stem-panel: var(--ag-background);
+  --ag-stem-border: var(--ag-border);
   --ag-on-danger: #FFF;
+  --ag-card-tint: 11%;
+  --ag-card-border-tint: 29%;
+  --ag-card-glow-tint: 9%;
+  --ag-report-paper: var(--ag-background);
+  --ag-report-ink: var(--ag-text);
+  --ag-report-muted: var(--ag-muted);
+  --ag-report-rule: var(--ag-border);
+  --ag-report-heading: var(--ag-green);
+  --ag-report-table-head: var(--ag-surface);
+  --ag-report-table-head-ink: var(--ag-text);
+  --ag-report-low: var(--ag-amber);
+  --ag-report-low-bg: color-mix(in srgb, var(--ag-amber) 9%, var(--ag-surface));
+  --ag-report-high: var(--ag-danger);
+  --ag-report-high-bg: var(--ag-danger-soft);
+  --ag-report-ok: var(--ag-green);
+  --ag-report-ok-bg: var(--ag-active);
   --ag-disabled: color-mix(in srgb, var(--ag-muted) 10%, var(--ag-surface));
   --ag-disabled-border: color-mix(in srgb, var(--ag-muted) 35%, var(--ag-border));
+}
+
+/* Printed documents keep the existing legible paper colours, not the screen theme. */
+@media print {
+  :root {
+    --ag-report-paper: #fff;
+    --ag-report-ink: #23392e;
+    --ag-report-muted: #52635a;
+    --ag-report-rule: #cbd8d0;
+    --ag-report-heading: #176348;
+    --ag-report-table-head: #176348;
+    --ag-report-table-head-ink: #fff;
+    --ag-report-low: #92500b;
+    --ag-report-low-bg: #fff1d9;
+    --ag-report-high: #a21b22;
+    --ag-report-high-bg: #fee8e7;
+    --ag-report-ok: #176348;
+    --ag-report-ok-bg: #e6f4ea;
+  }
 }

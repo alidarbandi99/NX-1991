@@ -12,7 +12,7 @@
     --app-text: var(--ag-text);
     --app-muted: var(--ag-muted);
     --app-border: var(--ag-stem-border);
-    --app-input-bg: var(--ag-background);
+    --app-input-bg: var(--ag-input);
     --app-input-border: var(--ag-stem-border);
 
     background: linear-gradient(145deg, var(--ag-stem-soft), var(--ag-stem-panel)) var(--ag-stem-panel);
@@ -35,7 +35,7 @@
   }
 
   :is(#dashboardMenu, #dashboardFieldLog, #settingsActionDialog, #climateChoiceBank, #soilBankPage, #tissueBankPage) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
-    background: var(--ag-background);
+    background: var(--ag-input);
     color: var(--ag-text);
     border-color: var(--ag-stem-border);
     color-scheme: dark;
@@ -72,7 +72,7 @@
 
   html .app-body dialog[open]:not([data-land-inline]) :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
   #nutritionOverview #nutritionDetailPanel[data-presentation]:not([data-presentation="page"]) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
-    background: var(--ag-background);
+    background: var(--ag-input);
     border-color: var(--ag-stem-border);
     color: var(--ag-text);
     color-scheme: dark;

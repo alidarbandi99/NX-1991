@@ -1241,16 +1241,16 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
 /* Structured report, shared by screen and print. */
 .soil-report-document {
-  color: #23392e;
-  background: #fff;
+  color: var(--ag-report-ink);
+  background: var(--ag-report-paper);
   padding: .8rem;
-  border: 1px solid #d5e0d8;
+  border: 1px solid var(--ag-report-rule);
   border-radius: .55rem;
   overflow-wrap: anywhere;
 }
 
 .soil-report-document .soil-doc-brand {
-  color: #176348;
+  color: var(--ag-report-heading);
   font-size: 1.15rem;
   font-weight: 750;
   margin: 0;
@@ -1258,8 +1258,8 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
 .soil-report-document .soil-doc-title,
 .soil-report-document .soil-doc-heading {
-  color: #176348;
-  border-block-end: 2px solid #c6ded0;
+  color: var(--ag-report-heading);
+  border-block-end: 2px solid var(--ag-report-rule);
   padding-block: .4rem;
   margin-block: .7rem .45rem;
 }
@@ -1274,7 +1274,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 .soil-report-document .soil-doc-field {
   margin: 0;
   font-size: .85rem;
-  color: #23392e;
+  color: var(--ag-report-ink);
 }
 
 .soil-report-document .sl-table-scroll {
@@ -1287,12 +1287,12 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
   min-width: 40rem;
   border-collapse: collapse;
   font-size: .82rem;
-  background: #fff;
-  color: #23392e;
+  background: var(--ag-report-paper);
+  color: var(--ag-report-ink);
 }
 
 .soil-report-document .soil-lab-report-table :is(th, td) {
-  border: 1px solid #cbd8d0;
+  border: 1px solid var(--ag-report-rule);
   padding: .42rem;
   text-align: center;
   white-space: pre-line;
@@ -1300,37 +1300,37 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 }
 
 .soil-report-document .soil-lab-report-table th {
-  color: #fff;
-  background: #176348;
+  color: var(--ag-report-table-head-ink);
+  background: var(--ag-report-table-head);
 }
 
 .soil-report-document .soil-lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
-  color: #a21b22;
-  background: #fee8e7;
+  color: var(--ag-report-high);
+  background: var(--ag-report-high-bg);
   font-weight: 700;
 }
 
 .soil-report-document .soil-lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
-  color: #92500b;
-  background: #fff1d9;
+  color: var(--ag-report-low);
+  background: var(--ag-report-low-bg);
   font-weight: 700;
 }
 
 .soil-report-document .soil-lab-report-table tr[data-tone="ok"] :is(td:nth-child(2), td:last-child) {
-  color: #176348;
-  background: #e6f4ea;
+  color: var(--ag-report-ok);
+  background: var(--ag-report-ok-bg);
   font-weight: 700;
 }
 
 .soil-report-document :is(.soil-doc-text, .soil-doc-advice, .soil-doc-note) {
   margin-block: .4rem;
   line-height: 1.65;
-  color: #23392e;
+  color: var(--ag-report-ink);
 }
 
 .soil-report-document .soil-doc-note {
   font-size: .75rem;
-  color: #52635a;
+  color: var(--ag-report-muted);
 }
 
 @media print {
@@ -1496,7 +1496,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
     --app-panel: var(--ag-surface);
     --app-panel-soft: var(--ag-surface-soft);
     --app-surface: var(--ag-surface);
-    --app-input-bg: var(--ag-background);
+    --app-input-bg: var(--ag-input);
     --app-green: var(--ag-green);
     --app-amber: var(--ag-amber);
     --app-scrollbar-thumb: var(--ag-border);

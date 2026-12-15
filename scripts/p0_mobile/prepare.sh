@@ -22,6 +22,17 @@ cd "$dest"
 cp "$root/scripts/p0_mobile/package.json" .
 cp "$root/scripts/p0_mobile/capacitor.config.json" .
 cp -R "$bundle" www
+# Derive native startup surfaces from the generated canonical web manifest.
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+config_path = Path("capacitor.config.json")
+config = json.loads(config_path.read_text(encoding="utf-8"))
+manifest = json.loads(Path("www/manifest.webmanifest").read_text(encoding="utf-8"))
+config["backgroundColor"] = manifest["background_color"]
+config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+PY
 npm install --no-audit --no-fund
 if [[ "$platform" == ios ]]; then
   npx cap add ios --packagemanager SPM
@@ -182,7 +193,9 @@ source, count = re.subn(
 assert count == 1, "Unexpected Capacitor activity template"
 activity.write_text(source, encoding="utf-8")
 # Match the native window when a legacy WebView uses native insets.
+import json
 from xml.etree import ElementTree as ET
+window_color = json.loads(Path("capacitor.config.json").read_text(encoding="utf-8"))["backgroundColor"]
 styles = Path("android/app/src/main/res/values/styles.xml")
 xml = ET.parse(styles)
 for style in xml.getroot().findall("style"):
@@ -191,7 +204,7 @@ for style in xml.getroot().findall("style"):
     item = next((node for node in style.findall("item") if node.get("name") == "android:windowBackground"), None)
     if item is None:
         item = ET.SubElement(style, "item", {"name": "android:windowBackground"})
-    item.text = "#fffefa"
+    item.text = window_color
 xml.write(styles, encoding="utf-8", xml_declaration=True)
 manifest = Path("android/app/src/main/AndroidManifest.xml")
 source = manifest.read_text(encoding="utf-8")

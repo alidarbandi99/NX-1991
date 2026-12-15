@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -107,6 +108,14 @@ def build(distribution, wheelhouse, output):
     shutil.copy2(ROOT / "LICENSE", output / "LICENSE")
     html = output / "index.html"
     markup = html.read_text(encoding="utf-8")
+    palette = (output / "styles/agrinest-palette.css").read_text(encoding="utf-8")
+    background = re.search(r"--ag-background:\s*(#[0-9A-Fa-f]{6});", palette)
+    if background is None:
+        raise ValueError("Missing canonical Agrinest background token")
+    theme_color = background.group(1)
+    markup, count = re.subn(r'(<meta name="theme-color" content=")[^"]+(")', rf"\g<1>{theme_color}\g<2>", markup)
+    if count != 1:
+        raise ValueError("Expected one canonical theme-color meta tag")
     csp = (
         "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data: https://tile.openstreetmap.org https://mapproxy.terrascope.be https://titiler.terrascope.be; connect-src 'self' https://earth-search.aws.element84.com https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com https://planetarycomputer.microsoft.com https://sentinel2l2a01.blob.core.windows.net https://maps.isric.org https://titiler.terrascope.be https://api.explorer.eopf.copernicus.eu; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
@@ -116,8 +125,7 @@ def build(distribution, wheelhouse, output):
         '<head>\n    <meta name="horticalc-runtime" content="local" />\n'
         f'    <meta http-equiv="Content-Security-Policy" content="{csp}" />\n'
         '    <link rel="manifest" href="manifest.webmanifest" />\n'
-        '    <link rel="apple-touch-icon" href="icon-192.png" />\n'
-        '    <meta name="theme-color" content="#e9edf7" />',
+        '    <link rel="apple-touch-icon" href="icon-192.png" />\n',
         1,
     )
     html.write_text(markup, encoding="utf-8")
@@ -128,8 +136,8 @@ def build(distribution, wheelhouse, output):
         "start_url": "./",
         "scope": "./",
         "display": "standalone",
-        "background_color": "#f1f5fc",
-        "theme_color": "#e9edf7",
+        "background_color": theme_color,
+        "theme_color": theme_color,
         "icons": [{"src": f"icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png"} for size in (192, 512)],
     }
     (output / "manifest.webmanifest").write_text(json.dumps(manifest), encoding="utf-8")
