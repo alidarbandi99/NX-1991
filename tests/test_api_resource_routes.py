@@ -296,9 +296,7 @@ def test_saved_solver_setup_recomputes_identical_recipe_with_water_evidence(
     assert reconciliation["status"] == "converged"
     assert reconciliation["solver_carrier_fraction"] == pytest.approx(0.98)
     assert reconciliation["delivered_carrier_fraction"] == pytest.approx(0.98)
-    assert balance["elements"]["Ca"]["water_contribution_mg_per_l"] == pytest.approx(
-        (120 * 0.75 + 20 * 0.25) * 0.98
-    )
+    assert balance["elements"]["Ca"]["water_contribution_mg_per_l"] == pytest.approx((120 * 0.75 + 20 * 0.25) * 0.98)
     assert balance["elements"]["Ca"]["fertilizer_contribution_mg_per_l"] > 0
     assert after["delivery_plan"]["mode"] == "ab"
 
