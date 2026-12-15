@@ -5,6 +5,7 @@
 #climateModule[hidden] { display: none !important; }
 
 /* Module-specific layout formerly dispersed in dashboard styles. */
+#climateModule,
 #climateV4,
 #climateQuickEdit,
 #climateDetailPanel {
@@ -13,7 +14,7 @@
   font-family: var(--ag-font-latin);
 }
 
-html[lang="fa"] :is(#climateV4, #climateDetailPanel, #climateQuickEdit) {
+html[lang="fa"] :is(#climateModule, #climateV4, #climateDetailPanel, #climateQuickEdit) {
   font-family: var(--ag-font-fa);
 }
 
@@ -239,7 +240,7 @@ html[lang="fa"] :is(#climateV4, #climateDetailPanel, #climateQuickEdit) {
   width: 39%;
   height: 100%;
   z-index: -2;
-  mask-image: linear-gradient(90deg,transparent,#000 40%);
+  mask-image: linear-gradient(90deg, transparent, currentColor 40%);
   pointer-events: none;
 }
 
@@ -751,7 +752,7 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--ag-border);
-  border-radius: 12px;
+  border-radius: var(--ag-card-radius);
   background: color-mix(in srgb, var(--ag-green) var(--ag-card-tint), var(--ag-surface));
   overflow-wrap: anywhere;
 }
@@ -1167,4 +1168,14 @@ html[lang="fa"] #climateQuickEdit {direction:rtl}
     inline-size: 100%;
     min-inline-size: 0;
   }
+}
+
+/* Keep the established grid geometry; localize text direction and inherit the canonical font. */
+html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
+  direction: rtl;
+  text-align: start;
+}
+
+#climateModule :is(canvas, svg text) {
+  font-family: inherit;
 }

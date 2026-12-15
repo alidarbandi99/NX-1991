@@ -19,7 +19,7 @@ export function mountClimateSensors({ api, i18n, exportReport }) {
   }
   const input=node("textarea");
   input.rows=8;
-  input.setAttribute("aria-label","Sensor JSON");
+  input.setAttribute("aria-label",t("sensorFormat"));
   const file=node("input");
   file.type="file";
   file.accept=".json,application/json";
@@ -148,7 +148,7 @@ export function mountClimateSensors({ api, i18n, exportReport }) {
   download.addEventListener("click",()=>{if(report) exportReport(getReport(),"agrinest-nutrilab-climate-sensors.json");});
   const actions=node("div");actions.className="cl-tool-actions";actions.append(run,copy,print,download);
   root.append(translated("p","sensorInstructions"),file,input,actions,status,output);
-  i18n.onLocaleChange(()=>{for(const [item,key] of labels)item.textContent=t(key);if(report)render();});
+  i18n.onLocaleChange(()=>{for(const [item,key] of labels)item.textContent=t(key);input.setAttribute("aria-label",t("sensorFormat"));if(report)render();});
   invalidate();
   return {getReport};
 }

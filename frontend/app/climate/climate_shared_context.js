@@ -1,3 +1,12 @@
+export const climateMeasurementFields = Object.freeze([
+  ["air_temp_c", "°C"], ["rh_percent", "%"], ["leaf_temp_c", "°C"],
+  ["ppfd_umol_m2_s", "µmol/m²/s"], ["illuminance_lux", "lux"], ["co2_ppm", "ppm"],
+  ["outside_temp_c", "°C"], ["outside_rh_percent", "%"], ["outside_radiation_w_m2", "W/m²"],
+  ["outside_illuminance_lux", "lux"], ["outside_co2_ppm", "ppm"],
+  ["wind_m_s", "m/s"], ["rootzone_temp_c", "°C"], ["rootzone_vwc_percent", "%"],
+  ["leaf_vpd_target_min_kpa", "kPa"], ["leaf_vpd_target_max_kpa", "kPa"],
+]);
+
 // Transfer only actual, validated manual observations; never invent future forcing or light intervals.
 const observationFields = Object.freeze({
     indoor_temp_c: "air_temp_c",

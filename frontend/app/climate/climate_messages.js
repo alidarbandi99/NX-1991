@@ -1,8 +1,10 @@
 import workflowMessages from "./climate_workflow_messages.js";
+import engineeringMessages from "./climate_engineering_messages.js";
 
 export default {
   "en": {
     ...workflowMessages.en,
+    ...engineeringMessages.en,
     "science.leafTargetTime": "Estimated time in leaf VPD range (% of covered time)",
     "science.leafTargetCoverage": "Daily measurement coverage",
     "science.leafTargetCovered": "Covered time",
@@ -151,6 +153,7 @@ export default {
   },
   "fa": {
     ...workflowMessages.fa,
+    ...engineeringMessages.fa,
     "science.leafTargetTime": "برآورد زمان VPD برگ در محدوده هدف (درصد زمان پوشش‌داده‌شده)",
     "science.leafTargetCoverage": "پوشش اندازه‌گیری روز",
     "science.leafTargetCovered": "زمان پوشش‌داده‌شده",
@@ -299,6 +302,7 @@ export default {
   },
   "de": {
     ...workflowMessages.de,
+    ...engineeringMessages.de,
     "science.leafTargetTime": "Geschätzte Zeit im Blatt-VPD-Ziel (% der erfassten Zeit)",
     "science.leafTargetCoverage": "Tägliche Messabdeckung",
     "science.leafTargetCovered": "Erfasste Zeit",
@@ -447,6 +451,7 @@ export default {
   },
   "es": {
     ...workflowMessages.es,
+    ...engineeringMessages.es,
     "science.leafTargetTime": "Tiempo estimado en rango de DPV foliar (% del tiempo cubierto)",
     "science.leafTargetCoverage": "Cobertura diaria de medición",
     "science.leafTargetCovered": "Tiempo cubierto",
@@ -595,6 +600,7 @@ export default {
   },
   "nl": {
     ...workflowMessages.nl,
+    ...engineeringMessages.nl,
     "science.leafTargetTime": "Geschatte tijd in blad-VPD-bereik (% van gedekte tijd)",
     "science.leafTargetCoverage": "Dagelijkse meetdekking",
     "science.leafTargetCovered": "Gedekte tijd",
@@ -743,6 +749,7 @@ export default {
   },
   "zh": {
     ...workflowMessages.zh,
+    ...engineeringMessages.zh,
     "science.leafTargetTime": "叶片VPD目标范围内估计时间（占已覆盖时间的百分比）",
     "science.leafTargetCoverage": "每日测量覆盖率",
     "science.leafTargetCovered": "已覆盖时间",

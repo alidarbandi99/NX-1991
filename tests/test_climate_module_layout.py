@@ -55,6 +55,7 @@ def test_climate_style_uses_shared_palette_and_font_contract():
     workspace = frontend_path("app/climate/climate_workspace.js").read_text(encoding="utf-8")
     assert "ctx.font = `13px ${styles.fontFamily}`" in workspace
 
+
 def test_climate_has_one_runtime_boundary_and_navigation_contract():
     shell = frontend_path("app/shell.js").read_text(encoding="utf-8")
     overview = frontend_path("app/climate/climate_overview.js").read_text(encoding="utf-8")
@@ -78,3 +79,17 @@ def test_climate_cloud_is_composed_by_climate_adapter():
     assert "feature_router.include_router(cloud_router)" in adapter
     assert "from api.climate import feature_router as climate_router" in shared
     assert "api.climate.cloud" not in shared
+
+
+def test_manual_numeric_input_contract_matches_core():
+    from horticalc.science_reference.climate_core.manual_entry import ManualClimateReading
+
+    contract = frontend_path("app/climate/climate_shared_context.js").read_text(encoding="utf-8")
+    fields = contract.split("Object.freeze([", 1)[1].split("]);", 1)[0]
+    keys = re.findall(r'\["([a-z0-9_]+)", "[^"]+"\]', fields)
+    assert len(keys) == len(set(keys)) == 16
+    assert keys[:2] == ["air_temp_c", "rh_percent"]
+    assert all(key in ManualClimateReading.model_fields for key in keys)
+    assert ManualClimateReading.model_fields["air_temp_c"].is_required()
+    assert ManualClimateReading.model_fields["rh_percent"].is_required()
+    assert all(not ManualClimateReading.model_fields[key].is_required() for key in keys[2:])

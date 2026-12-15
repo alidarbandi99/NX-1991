@@ -95,7 +95,7 @@ export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
   const editing = [...measurementActions].some(key => Number.isFinite(draft[key]));
   const current = report || (editing ? {reading:draft} : latestSaved);
   const reading = current?.reading || {}, physics = current?.physics || {};
-  displayCurrentReading(reading,draft,report);
+  displayCurrentReading(reading,draft,current);
   display("crop",selected ? i18n.t("science.lightCrop_"+selected.crop) : null);
   display("period",q("climateExpertPeriod").selectedOptions[0]?.textContent);
   for (const key of ["air_vpd_kpa","leaf_vpd_kpa","dewpoint_c"]) display(key,physics[key]);

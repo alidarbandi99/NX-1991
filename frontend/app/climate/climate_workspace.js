@@ -12,19 +12,12 @@ import { mountLightPlanner } from "./climate_light_planner.js";
 import { mountClimateEngineering } from "./climate_engineering.js";
 import { mountClimateCloud } from "./climate_cloud.js";
 import { mountClimateSensors } from "./climate_sensors.js";
-import { collectClimateReports } from "./climate_shared_context.js";
+import { climateMeasurementFields as fields, collectClimateReports } from "./climate_shared_context.js";
 import { createClimateSession } from "./climate_session.js";
 import { printFarmerReport, farmerReportText } from "../farmer_report.js";
 import { makeWaterReportPdf } from "../water_lab_pdf.js";
 
-const fields = [
-  ["air_temp_c", "°C"], ["rh_percent", "%"], ["leaf_temp_c", "°C"],
-  ["ppfd_umol_m2_s", "µmol/m²/s"], ["illuminance_lux", "lux"], ["co2_ppm", "ppm"],
-  ["outside_temp_c", "°C"], ["outside_rh_percent", "%"], ["outside_radiation_w_m2", "W/m²"],
-  ["outside_illuminance_lux", "lux"], ["outside_co2_ppm", "ppm"],
-  ["wind_m_s", "m/s"], ["rootzone_temp_c", "°C"], ["rootzone_vwc_percent", "%"],
-  ["leaf_vpd_target_min_kpa", "kPa"], ["leaf_vpd_target_max_kpa", "kPa"],
-];
+
 
 function element(tag, value) {
   const node = document.createElement(tag);
@@ -142,7 +135,9 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   }
 
   function clearReport() {
+    const hadReport = session.report !== null;
     session.invalidate();
+    if (hadReport) onReading?.(null);
     refreshOverview();
     if (!q("climateEmptyReport")) {
       renderEmptyReport();
@@ -349,7 +344,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       }
     }
     for (const advice of data.decision_support.advice) {
-      const item = element("p", i18n.getLocale() === "fa" ? advice.message_fa : t(advice.code));
+      const item = element("p", t(advice.code));
       if (advice.code === "condensation") item.className = "climate-warning";
       root.append(item);
     }
