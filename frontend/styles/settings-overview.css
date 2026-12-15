@@ -267,26 +267,26 @@
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
-#settingsOverview .card[data-accent="#0ba27d"],
-#settingsOverview .card[data-accent="#0a9c65"],
-#settingsOverview .card[data-accent="#099fa0"],
-#settingsOverview .card[data-accent="#04a5a3"] {
+#settingsOverview .card[data-accent="var(--ag-green)"],
+#settingsOverview .card[data-accent="color-mix(in srgb, var(--ag-green) 25%, var(--ag-surface))"],
+#settingsOverview .card[data-accent="var(--ag-cyan)"],
+#settingsOverview .card[data-accent="color-mix(in srgb, var(--ag-cyan) 25%, var(--ag-surface))"] {
   --accent: var(--ag-cyan);
 }
 
-#settingsOverview .card[data-accent="#d58d08"],
-#settingsOverview .card[data-accent="#d48c09"] {
+#settingsOverview .card[data-accent="var(--ag-amber)"],
+#settingsOverview .card[data-accent="color-mix(in srgb, var(--ag-amber) 25%, var(--ag-surface))"] {
   --accent: var(--ag-amber);
 }
 
-#settingsOverview .card[data-accent="#7954c5"],
-#settingsOverview .card[data-accent="#754bc5"] {
+#settingsOverview .card[data-accent="var(--ag-violet)"],
+#settingsOverview .card[data-accent="color-mix(in srgb, var(--ag-violet) 25%, var(--ag-surface))"] {
   --accent: var(--ag-violet);
 }
 
-#settingsOverview .card[data-accent="#1389b9"],
-#settingsOverview .card[data-accent="#008ebf"],
-#settingsOverview .card[data-accent="#0794ba"] {
+#settingsOverview .card[data-accent="var(--ag-blue)"],
+#settingsOverview .card[data-accent="color-mix(in srgb, var(--ag-blue) 25%, var(--ag-surface))"],
+#settingsOverview .card[data-accent="var(--ag-cyan)"] {
   --accent: var(--ag-blue);
 }
 

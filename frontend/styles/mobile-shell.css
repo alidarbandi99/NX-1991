@@ -9,7 +9,7 @@
     --shell-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
     --shell-safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
     --shell-safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
-    --shell-surface: #fffefa;
+    --shell-surface: var(--ag-background);
     --shell-touch: max(44px, calc(44px / var(--app-ui-scale, 1)));
 
     /* Font metrics and translated captions must not resize the shared chrome. */
@@ -18,7 +18,7 @@
 
     background: var(--shell-surface);
     overflow: hidden;
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   html[data-ui-layout="mobile"] .app-body {
@@ -274,37 +274,31 @@ html[data-ui-layout="mobile"] .dash-brand .nutrilab-brand-name {
 
 /* Atlas adopts the approved palette without changing global native-inset ownership.
    The body grid supplies actual top/bottom/side padding exactly once. */
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"], [data-workspace="soil"], [data-workspace="water-lab"], [data-workspace="tissue"], [data-workspace="climate"], [data-workspace="stocks"])){
-  --shell-surface:var(--ag-background);
 
-  background:var(--ag-background);
-  color-scheme:dark;
-}
-
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"], [data-workspace="soil"], [data-workspace="water-lab"], [data-workspace="tissue"], [data-workspace="climate"], [data-workspace="stocks"])) :is(#mobileSharedHeader,#mobileAppNavigation){
+html[data-ui-layout="mobile"] :is(#mobileSharedHeader,#mobileAppNavigation){
   background:var(--ag-background);
   color:var(--ag-text);
   border-color:var(--ag-border);
 }
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"], [data-workspace="soil"], [data-workspace="water-lab"], [data-workspace="tissue"], [data-workspace="climate"], [data-workspace="stocks"])) #mobileSharedHeader :is(strong,small,.nutrilab-brand-name){color:var(--ag-text)}
+html[data-ui-layout="mobile"] #mobileSharedHeader :is(strong,small,.nutrilab-brand-name){color:var(--ag-text)}
 
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"], [data-workspace="soil"], [data-workspace="water-lab"], [data-workspace="tissue"], [data-workspace="climate"], [data-workspace="stocks"])) #mobileSharedHeader .dash-icon-button{
+html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button{
   --chrome-tone:var(--ag-cyan);
 
   color:var(--chrome-tone);
   border:1px solid color-mix(in srgb,var(--chrome-tone) 55%,var(--ag-border));
   background:linear-gradient(145deg,color-mix(in srgb,var(--chrome-tone) 20%,var(--ag-surface)),var(--ag-background));
 }
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"], [data-workspace="soil"], [data-workspace="water-lab"], [data-workspace="tissue"], [data-workspace="climate"], [data-workspace="stocks"])) #mobileSharedHeader .dash-icon-button:nth-child(2){--chrome-tone:var(--ag-amber)}
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"], [data-workspace="soil"], [data-workspace="water-lab"], [data-workspace="tissue"], [data-workspace="climate"], [data-workspace="stocks"])) #mobileSharedHeader .dash-icon-button:last-child{--chrome-tone:var(--ag-green)}
+html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button:nth-child(2){--chrome-tone:var(--ag-amber)}
+html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button:last-child{--chrome-tone:var(--ag-green)}
 
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"], [data-workspace="soil"], [data-workspace="water-lab"], [data-workspace="tissue"], [data-workspace="climate"], [data-workspace="stocks"])) #mobileAppNavigation .dash-tab{
+html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab{
   color:var(--ag-text);
   background:var(--ag-surface);
   border:1px solid var(--ag-border);
 }
 
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"], [data-workspace="soil"], [data-workspace="water-lab"], [data-workspace="tissue"], [data-workspace="climate"], [data-workspace="stocks"])) #mobileAppNavigation .dash-tab[aria-current="page"]{
+html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"]{
   color:var(--ag-green);
   border-color:var(--ag-green);
   background:linear-gradient(145deg,color-mix(in srgb,var(--ag-green) 24%,var(--ag-surface)),var(--ag-background));
@@ -312,12 +306,12 @@ html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [d
 
 
 /* The same wordmark stays readable on both dark scientific workspaces. */
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"], [data-workspace="soil"], [data-workspace="water-lab"], [data-workspace="tissue"], [data-workspace="climate"], [data-workspace="stocks"])) #agrinest-original-logo .ag-word {
+html[data-ui-layout="mobile"] #agrinest-original-logo .ag-word {
   fill: var(--ag-text);
 }
 
 /* Dark workspaces share the same painted action surface, not the legacy light inset. */
-html[data-ui-layout="mobile"]:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"], [data-workspace="soil"], [data-workspace="water-lab"], [data-workspace="tissue"], [data-workspace="climate"], [data-workspace="stocks"])) #mobileSharedHeader .dash-icon-button::before {
+html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button::before {
   background: transparent;
   border: 0;
   box-shadow: none;

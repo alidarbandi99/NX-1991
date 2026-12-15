@@ -7,16 +7,13 @@ export function resolvePresentation(platform, narrow) {
 }
 
 // The shared shell owns system insets; synchronize browser and native icon contrast with its active surface.
-export const atlasDarkChrome = doc => doc.documentElement.dataset.uiLayout === "mobile" &&
-  ["dashboard", "map", "nutrition", "modules", "reports", "settings", "soil", "water-lab", "tissue", "climate", "stocks"].includes(doc.querySelector?.(".app-shell[data-workspace]")?.dataset?.workspace);
+export const atlasDarkChrome = doc => doc.documentElement.dataset.uiLayout === "mobile";
 let lastNativeStyle, nativeBarsQueue=Promise.resolve();
 export function syncViewportChrome(document, palette) {
-  const mobile = document.documentElement.dataset.uiLayout === "mobile";
   const themeColor = document.querySelector?.('meta[name="theme-color"]');
   const colorScheme = document.querySelector?.('meta[name="color-scheme"]');
-  const darkAtlas=atlasDarkChrome(document);
-  if (themeColor) themeColor.content = darkAtlas ? (palette?.getPropertyValue("--ag-background").trim() || "#101713") : mobile ? "#fffefa" : (palette?.getPropertyValue("--app-bg").trim() || "#10172b");
-  if (colorScheme) colorScheme.content = mobile ? (darkAtlas?"dark":"light") : (palette?.getPropertyValue("--app-color-scheme").trim() || "dark light");
+  if (themeColor) themeColor.content = palette?.getPropertyValue("--ag-background").trim() || "#101713";
+  if (colorScheme) colorScheme.content = "dark";
 }
 export function syncNativeBars(host=globalThis){
   const cap=host.Capacitor;

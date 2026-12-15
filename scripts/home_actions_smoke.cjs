@@ -1,5 +1,21 @@
 const assert = require("node:assert/strict");
 
+async function assertStemOverlay(page, selector) {
+  const appearance = await page.locator(selector).evaluate(node => {
+    const read = el => globalThis.getComputedStyle(el);
+    const probe = document.createElement("span");
+    probe.style.color = "var(--ag-stem-panel)";
+    node.append(probe);
+    const expected = read(probe).color;
+    probe.remove();
+    return {expected, background:read(node).backgroundColor, image:read(node).backgroundImage,
+      scheme:read(node).colorScheme, border:read(node).borderTopColor};
+  });
+  assert.equal(appearance.scheme, "dark");
+  assert.notEqual(appearance.image, "none", JSON.stringify(appearance));
+  assert.ok(appearance.image.includes(appearance.expected) || appearance.background === appearance.expected, JSON.stringify(appearance));
+}
+
 async function assertApprovedHomeActions(page) {
   const allHome = page.locator("#homeV3 button:visible");
   assert.equal(await allHome.count(), 24);
@@ -15,6 +31,7 @@ async function assertApprovedHomeActions(page) {
   for (const button of await quick.all()) assert.equal(await button.isEnabled(), true);
   await page.locator("#homeV3 .hv3-log-water").click();
   await page.locator("#dashboardFieldLog[open][data-navigation-key=irrigation] #dashboardIrrigationForm").waitFor();
+  await assertStemOverlay(page, "#dashboardFieldLog");
   assert.equal(await page.locator("#dashboardPlantingForm").isVisible(), false);
   assert.equal(await page.locator("#dashboardIrrigationVolume").isVisible(), true);
   await page.locator('#dashboardFieldLog form[method="dialog"] button').click();
@@ -34,6 +51,7 @@ async function assertApprovedHomeActions(page) {
   await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
   await page.locator("#homeV3 .hv3-site-select").click();
   await page.locator('#dashboardMenu[open] [data-dashboard-menu="home-field"]:visible').waitFor();
+  await assertStemOverlay(page, "#dashboardMenu");
   await page.locator('#dashboardMenu form[method="dialog"] button').click();
   await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
   const modulesTab = page.locator('#mobileAppNavigation [data-dashboard-route="modules"]');

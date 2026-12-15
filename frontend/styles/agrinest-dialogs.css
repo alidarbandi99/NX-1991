@@ -1,6 +1,7 @@
 /* One screen-only layer for genuine overlays. Full-page workspaces and print sheets retain their own surfaces. */
 @media screen {
-  html:has(.app-shell:is([data-workspace="dashboard"], [data-workspace="map"], [data-workspace="nutrition"], [data-workspace="modules"], [data-workspace="reports"], [data-workspace="settings"], [data-workspace="soil"], [data-workspace="water-lab"], [data-workspace="tissue"], [data-workspace="climate"], [data-workspace="stocks"])) dialog[open]:not(#landAssessmentDialog),
+  html .app-body dialog[open]:not([data-land-inline]),
+  #nutritionOverview #nutritionDetailPanel[data-presentation]:not([data-presentation="page"], [hidden]),
   #nutritionOverview #nutritionDetailBody dialog.acid-edit-dialog[data-editor-kind],
   html[data-ui-layout="mobile"]:has(.app-shell[data-workspace="dashboard"]) :is(#dashboardMenu, #dashboardFieldLog)[open],
   html[data-ui-layout="mobile"] #settingsActionDialog[open],
@@ -14,18 +15,21 @@
     --app-input-bg: var(--ag-background);
     --app-input-border: var(--ag-stem-border);
 
-    background: linear-gradient(145deg, var(--ag-stem-soft), var(--ag-stem-panel));
+    background: linear-gradient(145deg, var(--ag-stem-soft), var(--ag-stem-panel)) var(--ag-stem-panel);
     border: 1px solid var(--ag-stem-border);
     color: var(--ag-text);
     color-scheme: dark;
     box-shadow: 0 18px 50px color-mix(in srgb, var(--ag-background) 72%, transparent);
   }
 
-  html:has(.app-shell[data-workspace]) dialog[open]:not(#landAssessmentDialog)::backdrop {
+  html .app-body dialog[open]:not([data-land-inline])::backdrop,
+  .nutrition-popup-backdrop:not([hidden]) {
     background: color-mix(in srgb, var(--ag-background) 80%, transparent);
   }
 
-  #nutritionOverview #nutritionDetailBody dialog.acid-edit-dialog :is(.acid-edit-title, .acid-edit-bank) {
+  #nutritionOverview #nutritionDetailBody dialog.acid-edit-dialog :is(.acid-edit-title, .acid-edit-bank),
+  #nutritionOverview #nutritionDetailPanel[data-presentation]:not([data-presentation="page"]) :is(header.detail-dialog-heading, #nutritionDetailBody),
+  #settingsActionDialog .settings-action-body {
     background: var(--ag-stem-panel);
     color: var(--ag-text);
   }
@@ -39,7 +43,9 @@
 
   #climateDetailPanel #climateChoiceBank,
   #soilTestDialog #soilBankPage,
-  #plantTissueDialog #tissueBankPage {
+  #plantTissueDialog #tissueBankPage,
+  .atlas-location-picker:not([hidden]),
+  .cl-preset-picker:not([hidden]) {
     background: var(--ag-stem-panel);
     color: var(--ag-text);
     border-color: var(--ag-stem-border);
@@ -62,5 +68,34 @@
     color: var(--ag-green);
     background: var(--ag-active);
     border-color: var(--ag-green);
+  }
+  html .app-body dialog[open]:not([data-land-inline]) :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
+  #nutritionOverview #nutritionDetailPanel[data-presentation]:not([data-presentation="page"]) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    background: var(--ag-background);
+    border-color: var(--ag-stem-border);
+    color: var(--ag-text);
+    color-scheme: dark;
+  }
+
+  html .app-body dialog.solar-calendar[open] .solar-calendar-days button[aria-pressed="true"] {
+    background: var(--ag-active);
+    border-color: var(--ag-green);
+    color: var(--ag-green);
+  }
+
+  #nutritionOverview #nutritionDetailPanel[data-presentation="bank"] .nutrition-choice:not([aria-pressed="true"]) {
+    background: var(--ag-stem-panel);
+    border-color: var(--ag-stem-border);
+    color: var(--ag-text);
+  }
+
+  html .app-body dialog[open] {
+    --app-heading-text: var(--ag-text);
+    --app-helper-bg: var(--ag-stem-panel);
+    --app-helper-text: var(--ag-muted);
+    --app-table-wrap-bg: var(--ag-stem-panel);
+    --app-table-head-bg: var(--ag-stem-soft);
+    --app-table-row-odd: var(--ag-stem-panel);
+    --app-table-row-even: var(--ag-background);
   }
 }

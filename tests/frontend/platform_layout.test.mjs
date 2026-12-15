@@ -45,29 +45,29 @@ test("six catalogs include every shared dashboard translation and HTML binding",
   }
 });
 
-test("native and web chrome share the safe-area owner without changing desktop theme", () => {
+test("native and web chrome share the canonical safe-area owner", () => {
   const color = {}, scheme = {};
   const doc = { documentElement: { dataset: { uiLayout: "mobile" } }, querySelector: key => key.includes("theme-color") ? color : scheme };
-  const palette = { getPropertyValue: key => key === "--app-bg" ? "#10172b" : "dark" };
+  const palette = { getPropertyValue: key => key === "--ag-background" ? "#101713" : "dark" };
   syncViewportChrome(doc, palette);
-  assert.equal(color.content, "#fffefa");
-  assert.equal(scheme.content, "light");
+  assert.equal(color.content, "#101713");
+  assert.equal(scheme.content, "dark");
   doc.documentElement.dataset.uiLayout = "desktop";
   syncViewportChrome(doc, palette);
-  assert.equal(color.content, "#10172b");
+  assert.equal(color.content, "#101713");
   assert.equal(scheme.content, "dark");
   const config = JSON.parse(readFileSync(new URL("../../scripts/p0_mobile/capacitor.config.json", import.meta.url), "utf8"));
   const css = readFileSync(new URL("../../frontend/styles/mobile-shell.css", import.meta.url), "utf8");
   assert.equal(config.ios.contentInset, "never");
   assert.equal(config.plugins.SystemBars.insetsHandling, "css");
   assert.equal(config.plugins.SystemBars.hidden, false);
-  assert.equal(config.plugins.SystemBars.style, "LIGHT");
+  assert.equal(config.plugins.SystemBars.style, "DARK");
   for (const side of ["top", "right", "bottom", "left"]) {
     assert.ok(css.includes(`--shell-safe-${side}: var(--safe-area-inset-${side}, env(safe-area-inset-${side}, 0px))`));
   }
 });
 
-test("Atlas chrome follows canonical palette, then restores normal light mobile chrome",()=>{
+test("Every workspace uses the same canonical mobile chrome",()=>{
   const color={},scheme={},workspace={dataset:{workspace:"map"}};
   const doc={documentElement:{dataset:{uiLayout:"mobile"}},querySelector:key=>key.includes("theme-color")?color:key.includes("color-scheme")?scheme:workspace};
   const palette={getPropertyValue:key=>key==="--ag-background"?"#101713":"#fffefa"};
@@ -103,7 +103,11 @@ test("Atlas chrome follows canonical palette, then restores normal light mobile 
   workspace.dataset.workspace="stocks";
   assert.equal(atlasDarkChrome(doc),true);
   syncViewportChrome(doc,palette);assert.equal(color.content,"#101713");assert.equal(scheme.content,"dark");
-  workspace.dataset.workspace="fertilizers";
-  assert.equal(atlasDarkChrome(doc),false);
-  syncViewportChrome(doc,palette);assert.equal(color.content,"#fffefa");assert.equal(scheme.content,"light");
+  for (const mode of ["calculator","solver","water","editor","fertilizers"]) {
+    workspace.dataset.workspace=mode;
+    assert.equal(atlasDarkChrome(doc),true);
+    syncViewportChrome(doc,palette);
+    assert.equal(color.content,"#101713");
+    assert.equal(scheme.content,"dark");
+  }
 });

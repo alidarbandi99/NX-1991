@@ -35,7 +35,7 @@
   html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button {
     isolation: isolate;
     border: 0;
-    color: #23322a;
+    color: var(--ag-text);
     background: transparent;
     box-shadow: none;
   }
@@ -45,22 +45,22 @@
     position: absolute;
     z-index: -1;
     inset: 6px;
-    border: 1px solid #e5e9df;
+    border: 1px solid var(--ag-border);
     border-radius: 0.6rem;
-    background: #fffefb;
-    box-shadow: 0 1px 4px #21372822;
+    background: var(--ag-background);
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--ag-background) 35%, transparent);
     content: "";
   }
 
   html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button[data-dashboard-route="profile"] {
-    color: #27703f;
+    color: var(--ag-green);
     background: transparent;
   }
 
   html[data-ui-layout="mobile"] #mobileSharedHeader [data-dashboard-route="profile"]::before {
     inset: 3px;
     border-radius: 50%;
-    background: #e5efdf;
+    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-site {
@@ -109,19 +109,19 @@
   }
 
   html[data-ui-layout="mobile"] #mobileAppNavigation {
-    border-top: 1px solid #e6e9df;
+    border-top: 1px solid var(--ag-border);
     box-shadow: none;
   }
 
   html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab {
     border-radius: 0.72rem;
-    color: #242b24;
+    color: var(--ag-text);
     background: transparent;
   }
 
   html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"] {
-    color: #218347;
-    background: #d6edda;
+    color: var(--ag-green);
+    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
     font-weight: 700;
   }
 
@@ -142,8 +142,8 @@
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-photo:not([data-map-kind="field"]) {
-    background-color: #e4efdf;
-    background-image: linear-gradient(90deg, #c1d9c155 1px, transparent 1px), linear-gradient(#c1d9c155 1px, transparent 1px), linear-gradient(150deg, #edf4e9, #d4e4d3);
+    background-color: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--ag-background) 35%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--ag-background) 35%, transparent) 1px, transparent 1px), linear-gradient(150deg, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)), var(--ag-border));
     background-size: 22px 22px, 22px 22px, 100% 100%;
   }
 
@@ -156,33 +156,33 @@
     max-width: 60%;
     padding: 0.3rem 0.45rem;
     transform: translate(-50%, -50%);
-    color: #52725b;
-    background: #f8fbf2cc;
+    color: var(--ag-muted);
+    background: var(--ag-surface);
     text-align: center;
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-map-location {
-    background: #386c4d;
+    background: var(--ag-muted);
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-thermal {
-    background: linear-gradient(120deg, #f9f0dc, #f7f2eb);
+    background: linear-gradient(120deg, color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)), color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)));
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-humidity {
-    background: linear-gradient(120deg, #e1f6fa, #d4edf6);
+    background: linear-gradient(120deg, color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface)), color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface)));
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-vpd {
-    background: #edf4e8;
+    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
   }
 
-  html[data-ui-layout="mobile"] #homeDashboard .dash-thermal .dash-stop-a { stop-color: #4db848; }
-  html[data-ui-layout="mobile"] #homeDashboard .dash-thermal .dash-stop-b { stop-color: #ebd333; }
-  html[data-ui-layout="mobile"] #homeDashboard .dash-thermal .dash-stop-c { stop-color: #f05b3a; }
-  html[data-ui-layout="mobile"] #homeDashboard .dash-humidity .dash-stop-a { stop-color: #27c8d4; }
-  html[data-ui-layout="mobile"] #homeDashboard .dash-humidity .dash-stop-b { stop-color: #1babdf; }
-  html[data-ui-layout="mobile"] #homeDashboard .dash-humidity .dash-stop-c { stop-color: #1477c2; }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-thermal .dash-stop-a { stop-color: var(--ag-green); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-thermal .dash-stop-b { stop-color: var(--ag-amber); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-thermal .dash-stop-c { stop-color: var(--ag-danger); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-humidity .dash-stop-a { stop-color: var(--ag-cyan); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-humidity .dash-stop-b { stop-color: var(--ag-blue); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-humidity .dash-stop-c { stop-color: var(--ag-blue); }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-dial-reading {
     position: absolute;
@@ -194,34 +194,34 @@
 
   html[data-ui-layout="mobile"] #homeDashboard .home-mobile-dial-number {
     display: inline !important;
-    fill: #253127;
+    fill: var(--ag-text);
     font-size: 27px;
     font-weight: 750;
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .home-mobile-dial-target {
     display: inline !important;
-    fill: #6b7369;
+    fill: var(--ag-muted);
     font-size: 11px;
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-summary {
-    background: #fffefb;
+    background: var(--ag-background);
   }
 
-  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-green { background: linear-gradient(115deg, #32974a, #70b26a); }
-  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-purple { background: linear-gradient(115deg, #8457c9, #a98cdb); }
-  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-orange { background: linear-gradient(115deg, #f5bd49, #ee9827); }
-  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-blue { background: linear-gradient(115deg, #249bc8, #61adce); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-green { background: linear-gradient(115deg, color-mix(in srgb, var(--ag-green) 20%, var(--ag-surface)), color-mix(in srgb, var(--ag-green) 20%, var(--ag-surface))); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-purple { background: linear-gradient(115deg, color-mix(in srgb, var(--ag-violet) 20%, var(--ag-surface)), color-mix(in srgb, var(--ag-violet) 20%, var(--ag-surface))); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-orange { background: linear-gradient(115deg, color-mix(in srgb, var(--ag-amber) 20%, var(--ag-surface)), color-mix(in srgb, var(--ag-amber) 20%, var(--ag-surface))); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-blue { background: linear-gradient(115deg, color-mix(in srgb, var(--ag-blue) 20%, var(--ag-surface)), color-mix(in srgb, var(--ag-blue) 20%, var(--ag-surface))); }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-quick-button {
-    color: #1c6036;
-    background: linear-gradient(145deg, #f4f9ef, #e9f4e7);
+    color: var(--ag-green);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)), color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)));
     font-weight: 700;
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-alert {
-    background: #fcece2;
+    background: var(--ag-danger-panel);
   }
 }
 
@@ -242,6 +242,6 @@
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-growth {
     border-radius: 999px;
-    background: #e4eedc;
+    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
   }
 }
