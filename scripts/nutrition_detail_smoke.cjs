@@ -57,8 +57,7 @@ async function openStep(page,key){
     if (!(await panel.locator(".nutrition-report-content").count())) {
       await panel.locator("#nutritionDetailBody > button").click();
     }
-    if(key==="waterBreakdown") await panel.locator(".nutrition-report-more summary").click();
-    await link.waitFor({state:"visible"});
+     await link.waitFor({state:"visible"});
     await link.click();
   } else {
     await page.locator(`#nutritionOverview [data-nutrition-action="${key}"]:not([data-target-element])`).first().click();
@@ -750,10 +749,9 @@ async function exerciseRecipe(page){
   console.log("NUTRITION AUTOMATIC MIXTURE CHEMISTRY WITHOUT SETUP CARD PASS");
   await page.locator('#nutritionDetailPanel[data-navigation-key="report"]').waitFor();
   panel=page.locator("#nutritionDetailPanel");
-  await panel.locator(".nutrition-report-more summary").waitFor();
-  assert.equal(await panel.locator('[data-nutrition-report="pdf"]').isVisible(),false);
-  await panel.locator(".nutrition-report-more summary").click();
   await panel.locator('[data-nutrition-report="pdf"]').waitFor();
+  assert.equal(await panel.locator(".nutrition-report-more").count(),0);
+  assert.equal(await panel.locator("[data-nutrition-report]").count(),2);
   assert.ok(await panel.locator(".nutrition-report-table tbody tr").count()>0);
   assert.equal(await panel.locator("[data-report-detail]").count(),3);
   await panel.locator("[data-report-diagnostics]").waitFor();
@@ -763,15 +761,14 @@ async function exerciseRecipe(page){
   const countLocaleSolve = req => { if (req.url().endsWith("/solve") && req.method() === "POST") localeSolves++; };
   page.on("request", countLocaleSolve);
   try {
-    for (const [locale, pdfLabel] of [["en","PDF report"],["de","PDF-Bericht"],["es","Informe PDF"],["nl","PDF-rapport"],["zh","PDF 报告"],["fa","دریافت PDF"]]) {
+    for (const [locale, pdfLabel] of [["en","Download PDF report"],["de","PDF-Bericht herunterladen"],["es","Descargar informe PDF"],["nl","PDF-rapport downloaden"],["zh","下载 PDF 报告"],["fa","دانلود گزارش PDF"]]) {
       const heading = await page.evaluate(async locale => {
         const i18n = await import("/i18n/runtime.js");
         i18n.setLocale(locale,{persist:false});
         return i18n.t("solver.clipboardTitle");
       },locale);
       await page.waitForFunction(heading => document.querySelector(".nutrition-printable")?.textContent.includes(heading),heading);
-      await panel.locator(".nutrition-report-more summary").click();
-      await panel.getByRole("button",{name:pdfLabel,exact:true}).waitFor();
+       await panel.getByRole("button",{name:pdfLabel,exact:true}).waitFor();
       assert.equal(await panel.getAttribute("data-navigation-key"),"report");
       assert.equal(await panel.locator("[data-report-detail]").count(),3);
       await page.evaluate(()=>globalThis.navigator.clipboard.writeText(""));
@@ -781,14 +778,10 @@ async function exerciseRecipe(page){
     assert.equal(localeSolves,0,"Language changes must not generate a new nutrient recipe");
   } finally { page.off("request",countLocaleSolve); }
   await download(page,panel.locator('[data-nutrition-report="pdf"]'),".pdf");
-  await download(page,panel.locator('[data-nutrition-report="text"]'),".txt");
-  await page.evaluate(()=>globalThis.navigator.clipboard.writeText(""));
+   await page.evaluate(()=>globalThis.navigator.clipboard.writeText(""));
   await panel.locator('[data-nutrition-report="copy"]').click();
   await page.waitForFunction(async()=> (await globalThis.navigator.clipboard.readText()).length>20);
-  await page.evaluate(()=>{globalThis.__nutritionPrint="";globalThis.print=()=>{globalThis.__nutritionPrint=document.querySelector("#sciencePrintableSheet")?.textContent||"";};});
-  await panel.locator('[data-nutrition-report="print"]').click();
-  assert.ok((await page.evaluate(()=>globalThis.__nutritionPrint)).length>20);
-  await page.evaluate(()=>globalThis.dispatchEvent(new globalThis.Event("afterprint")));
+  assert.equal(await panel.locator('[data-nutrition-report="print"],[data-nutrition-report="text"]').count(),0);
   await capture(page,"fa-recipe-report");
   await panel.locator('[data-report-detail="prepPlan"]').click();
   await assertDirectPage(page,"prepPlan");

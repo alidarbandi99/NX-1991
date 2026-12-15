@@ -61,3 +61,20 @@ test("sub-milligram dose remains present and has a practical weighing warning",a
   assert.match(direct.rows[0][1],/µg/);
   assert.ok(direct.lines.includes(t("solver.farmer.traceDoseNote")));
 });
+
+test("tank-specific acid and pH guidance distinguishes zero, missing and calculated treatment; draft has no dosing steps",async()=>{
+  const {farmerPreparationSection}=await import("../../frontend/app/farmer_preparation_report.js");
+  const plan={mode:"multi",settings:{tanks:{A:{},B:{},C:{}}},tanks:["A","B","C"].map(id=>({id,liters:1000,ingredients:[]})),delivery:{manual_ph:{
+    A:{measured_ph:6,water_treatment:{status:"estimated",chemical:"HNO3",estimated_product_ml:0}},
+    B:{water_treatment:{status:"estimated",chemical:"HNO3",estimated_product_ml:12}},
+  }}};
+  const get=(verified,id)=>farmerPreparationSection(plan,t,verified).children.find(x=>x.scope===id);
+  assert.ok(get(false,"A").children[0].lines.includes(t("solver.farmer.prepAcidZero")));
+  assert.ok(get(false,"A").children[0].lines.includes(t("solver.farmer.prepPhNotApproval")));
+  assert.ok(get(false,"B").children[0].lines.includes(t("solver.farmer.prepAcidPlanned")));
+  assert.ok(get(false,"C").children[0].lines.includes(t("solver.farmer.prepAcidNotSelected")));
+  assert.equal(get(false,"B").children.some(x=>x.key==="tankSteps"),false);
+  assert.ok(get(true,"B").children.find(x=>x.key==="tankSteps").lines.includes(t("solver.farmer.prepStepAcid")));
+  assert.ok(!get(true,"C").children.find(x=>x.key==="tankSteps").lines.includes(t("solver.farmer.prepStepAcid")));
+  assert.ok(farmerPreparationSection(plan,t,true).children.some(x=>x.key==="storage"));
+});

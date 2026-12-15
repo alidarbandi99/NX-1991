@@ -2262,3 +2262,8 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 .nutrition-report-lead {font-weight:550;}
 @media (max-width:380px) {.nutrition-report-section {padding:.35rem;}.nutrition-report-table[data-farmer-summary-comparison] th,.nutrition-report-table[data-farmer-summary-comparison] td {padding-inline:.08rem;}}
 @media print {.nutrition-report-table[data-farmer-nutrient-comparison]{min-width:0;}.nutrition-report-table th,.nutrition-report-table td{white-space:normal;}.nutrition-report-section[data-report-section="tank"]{break-inside:avoid;}}
+
+/* Five report actions, without secondary export menus. */
+#nutritionDetailPanel .nutrition-report-actions [data-report-detail="prepPlan"] {grid-column:1/-1;}
+.nutrition-report-section[data-report-section="tankAcid"],.nutrition-report-section[data-report-section="tankSteps"],.nutrition-report-section[data-report-section="storage"] {border-inline-start:2px solid var(--ag-cyan);}
+.nutrition-report-section[data-report-section="tank"] .nutrition-report-table td:last-child {font-weight:700;color:var(--ag-green);}

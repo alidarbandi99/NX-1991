@@ -782,7 +782,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
             open("comparison");
           });
           const commands = node("div", "nutrition-report-actions");
-          const {more,secondary}=addNutritionReportActions({commands,output:reportContent,text,i18n,notifications,current,copyLabel:t("copy")});
           commands.append(comparison);
           const breakdown = node("button", "btn btn--outline", t("waterBreakdown"));
           breakdown.type = "button";
@@ -793,7 +792,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
           preparation.type = "button";
           preparation.dataset.reportDetail = "prepPlan";
           preparation.addEventListener("click", () => open("prepPlan"));
-          commands.append(preparation,more);
+          commands.append(preparation);
+          addNutritionReportActions({commands,text,i18n,notifications,current,copyLabel:t("copy")});
           body.insertBefore(commands, reportContent);
           const diagnostics=output.querySelector("[data-report-diagnostics]");
           if(diagnostics&&result.nutrient_diagnostics?.inventory_uncertainty)transfer(q("solverInventoryResult"),diagnostics);
@@ -812,7 +812,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
             enterIndustrial();
           });
           industrial.append(toggle, node("span", "", i18n.t("tissue.industrialReview")));
-          if (industrialSelected) secondary.append(industrial);
+          if (industrialSelected) body.insertBefore(industrial,reportContent);
         }).catch(error => {
           if (revision === reportRevision && !panel.hidden) {
             output.textContent = String(error.message || error);

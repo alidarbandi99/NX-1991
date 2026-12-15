@@ -191,7 +191,8 @@ function verifyCalculation(payload,result,scenario) {
     }
 }
 async function verifyFarmerReport({panel,page,scenario,folder,result,stages}) {
-    await panel.locator(".nutrition-report-more summary").waitFor();
+    await panel.locator('[data-nutrition-report="pdf"]').waitFor();
+    assert.equal(await panel.locator("[data-nutrition-report]").count(),2);
     assert.equal(await panel.getAttribute("data-navigation-key"),"report");
     stages.push("report");
     const reportRoot=panel.locator(".nutrition-printable");
@@ -218,14 +219,15 @@ async function verifyFarmerReport({panel,page,scenario,folder,result,stages}) {
     assert.doesNotMatch(report,/delivered_target_outside_bounds|delivered_targets_unverified|nutrient_targets_unverified/);
     const ready=result.nutrient_diagnostics.feasibility.application_status==="verified_targets"&&result.delivery_checks.can_apply===true&&Boolean(result.delivery_plan?.complete&&result.delivery_plan.exportable);
     if(!ready)assert.ok(await reportRoot.locator(".nutrition-report-notice").count(),"blocked recipe notice missing");
-    const download=page.waitForEvent("download");
-    await panel.locator('[data-nutrition-report="text"]').click();
-    const text=fs.readFileSync(await (await download).path(),"utf8");
+    await page.context().grantPermissions(["clipboard-read","clipboard-write"]);
+    await page.evaluate(()=>navigator.clipboard.writeText(""));
+    await panel.locator('[data-nutrition-report="copy"]').click();
+    await page.waitForFunction(async()=> (await navigator.clipboard.readText()).length>100);
+    const text=await page.evaluate(()=>navigator.clipboard.readText());
     for(const row of [...rows,...compact,...doseRows])assert.ok(text.includes(row.join(" | ")),"export differs from rendered row "+row[0]);
     if(folder)fs.writeFileSync(path.join(folder,scenario.id+".txt"),text);
     if(scenario.variant===7) {
-      await panel.locator(".nutrition-report-more summary").click();
-      const pdfEvent=page.waitForEvent("download");
+       const pdfEvent=page.waitForEvent("download");
       await panel.locator('[data-nutrition-report="pdf"]').click();
       const pdf=await pdfEvent;
       assert.equal(fs.readFileSync(await pdf.path()).subarray(0,5).toString(),"%PDF-");
