@@ -1,7 +1,7 @@
 import { climateText } from "./climate_v4_messages.js";
 const q = id => document.getElementById(id);
 const ns = "http://www.w3.org/2000/svg";
-const series = [["air_temp_c","reading","#de8d24","°C","meanTemp"],["rh_percent","reading","#208dbd","%","meanRh"],["air_vpd_kpa","physics","#278b50","kPa","meanVpd"]];
+const series = [["air_temp_c","reading","var(--ag-amber)","°C","meanTemp"],["rh_percent","reading","var(--ag-blue)","%","meanRh"],["air_vpd_kpa","physics","var(--ag-green)","kPa","meanVpd"]];
 export const equipment = [["heating_on","heating"],["ventilation_on","vent"],["cooling_on","cooling"],["shading_on","shading"],["supplemental_light_on","supplemental"]];
 const locale = () => document.documentElement.lang || "en";
 const t = key => climateText(locale(),key);
@@ -43,7 +43,7 @@ function renderTrend(entries) {
   }
   q("clTrendEmpty").setAttribute("visibility",scales.length ? "hidden" : "visible");
   if (scales.length) for (const hour of [0,6,12,18,24]) {
-    const label = svg("text",{x:24+297*hour/24,y:104,"text-anchor":"middle","font-size":8,fill:"#526459"});
+    const label = svg("text",{x:24+297*hour/24,y:104,"text-anchor":"middle","font-size":8,fill:"var(--ag-muted)"});
     label.textContent = String(hour).padStart(2,"0")+":00";
     plot.append(label);
   }

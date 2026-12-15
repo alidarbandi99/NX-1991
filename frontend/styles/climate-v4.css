@@ -1,14 +1,14 @@
 #climateV4 {
-  --cl-border: #e1e7dd;
-  --cl-accent: #b87514;
+  --cl-border: var(--ag-border);
+  --cl-accent: var(--ag-amber);
 
   max-width: 1100px;
   margin: auto;
   padding: 0 9px 4px;
   direction: ltr;
-  color: #15281e;
+  color: var(--ag-text);
   text-align: left;
-  background: #fffefa;
+  background: var(--ag-background);
 }
 
 #climateV4 :is(h2,p) {
@@ -26,7 +26,7 @@
 #climateV4 h2 svg {
   width: 16px;
   height: 16px;
-  color: #c38723;
+  color: var(--ag-amber);
 }
 
 #climateV4 .cl-hero {
@@ -38,7 +38,7 @@
   overflow: hidden;
   min-height: 49px;
   border-radius: 12px;
-  background: linear-gradient(120deg,#fff4df,#f6e8c9);
+  background: linear-gradient(120deg,color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)),color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)));
   padding: 5px 8px;
 }
 
@@ -63,7 +63,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg,#fff3dd 0%,#fff3dd 51%,#fff3dd80 70%,transparent 89%);
+  background: linear-gradient(90deg,color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)) 0%,color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)) 51%,color-mix(in srgb, var(--ag-background) 70%, transparent) 70%,transparent 89%);
 }
 
 #climateV4 .cl-hero-icon {
@@ -72,10 +72,10 @@
   flex: none;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg,#ffbc3e,#df8115);
+  background: linear-gradient(145deg,color-mix(in srgb, var(--ag-amber) 26%, var(--ag-surface)),var(--ag-background));
   border-radius: 10px;
-  color: #fff;
-  box-shadow: inset 0 1px 1px #fff8;
+  color: var(--ag-amber);
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--ag-amber) 15%, transparent);
 }
 
 #climateV4 .cl-hero-icon svg {
@@ -86,7 +86,7 @@
 #climateV4 .cl-hero p {
   font-size: 10px;
   margin-top: 4px;
-  color: #596254;
+  color: var(--ag-muted);
 }
 
 #climateV4 .cl-tabs {
@@ -94,11 +94,11 @@
   grid-template-columns: repeat(4,minmax(0,1fr));
   gap: 3px;
   margin: 3px 0;
-  background: #fff;
-  border: 1px solid #edf0e8;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
   border-radius: 22px;
   padding: 1px;
-  box-shadow: 0 2px 5px #2038200a;
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--ag-background) 35%, transparent);
 }
 
 #climateV4 .cl-tabs button {
@@ -114,8 +114,9 @@
 }
 
 #climateV4 .cl-tabs .active {
-  color: #fff;
-  background: linear-gradient(120deg,#f6ac30,#d88715);
+  color: var(--ag-amber);
+  background: linear-gradient(120deg,color-mix(in srgb, var(--ag-amber) 26%, var(--ag-surface)),var(--ag-background));
+  box-shadow: inset 0 0 0 1px var(--ag-amber);
 }
 
 #climateV4 .cl-status {
@@ -124,21 +125,21 @@
   gap: 5px;
   min-height: 24px;
   font-size: 10px;
-  color: #657368;
+  color: var(--ag-muted);
 }
 
 #climateV4 .cl-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #ca962c;
+  background: var(--ag-amber);
   flex: none;
 }
 
 #climateV4 .cl-link {
   font-size: 10px;
   font-weight: 700;
-  color: #9b6716;
+  color: var(--ag-amber);
   min-height: 44px;
   padding: 3px 4px;
   border: 0;
@@ -160,13 +161,13 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid #ffffff90;
+  border: 1px solid var(--ag-border);
   border-radius: 10px;
   min-width: 0;
   min-height: 44px;
   padding: 3px 4px;
   text-align: left;
-  box-shadow: 0 1px 4px #27492c10;
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ag-background) 35%, transparent);
   color: inherit;
 }
 
@@ -183,14 +184,14 @@
 #climateV4 .cl-metric small {
   display: block;
   font-size: 10px;
-  color: #53675c;
+  color: var(--ag-muted);
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
 #climateV4 .cl-metric strong {
   font-size: 17px;
-  color: #19291f;
+  color: var(--ag-text);
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
@@ -198,7 +199,7 @@
 #climateV4 .cl-metric em {
   font-style: normal;
   font-size: 9px;
-  color: #4a5f54;
+  color: var(--ag-muted);
 }
 
 #climateV4 .cl-context .cl-metric strong {
@@ -206,39 +207,39 @@
 }
 
 #climateV4 .cl-green {
-  --tone: #278b4b;
+  --tone: var(--ag-green);
 
-  background: linear-gradient(135deg,#f0fae9,#deefd6);
+  background: linear-gradient(135deg,color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)),color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)));
 }
 
 #climateV4 .cl-purple {
-  --tone: #8751bb;
+  --tone: var(--ag-violet);
 
-  background: linear-gradient(135deg,#f6f0ff,#eadff8);
+  background: linear-gradient(135deg,color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)),color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface)));
 }
 
 #climateV4 .cl-blue {
-  --tone: #237fab;
+  --tone: var(--ag-blue);
 
-  background: linear-gradient(135deg,#eefaff,#d5edf8);
+  background: linear-gradient(135deg,color-mix(in srgb, var(--ag-blue) 12%, var(--ag-surface)),color-mix(in srgb, var(--ag-blue) 12%, var(--ag-surface)));
 }
 
 #climateV4 .cl-gold {
-  --tone: #b47b1c;
+  --tone: var(--ag-amber);
 
-  background: linear-gradient(135deg,#fff9e9,#faeac8);
+  background: linear-gradient(135deg,color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)),color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)));
 }
 
 #climateV4 .cl-peach {
-  --tone: #d26b38;
+  --tone: var(--ag-amber);
 
-  background: linear-gradient(135deg,#fff5ea,#fce7dd);
+  background: linear-gradient(135deg,color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)),color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface)));
 }
 
 #climateV4 .cl-aqua {
-  --tone: #258c87;
+  --tone: var(--ag-cyan);
 
-  background: linear-gradient(135deg,#effbf7,#d9f1ef);
+  background: linear-gradient(135deg,color-mix(in srgb, var(--ag-cyan) 12%, var(--ag-surface)),color-mix(in srgb, var(--ag-cyan) 12%, var(--ag-surface)));
 }
 
 #climateV4 .cl-core {
@@ -250,10 +251,10 @@
 
 #climateV4 .cl-card {
   border: 1px solid var(--cl-border);
-  background: #fff;
+  background: var(--ag-surface);
   border-radius: 12px;
   padding: 4px;
-  box-shadow: 0 2px 5px #2446280b;
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--ag-background) 35%, transparent);
   min-width: 0;
 }
 
@@ -290,20 +291,20 @@
 #climateV4 .cl-gauge-value {
   font-size: 30px;
   font-weight: 700;
-  fill: #17281e;
+  fill: var(--ag-text);
 }
 
 #climateV4 .cl-gauge-unit {
   font-size: 10px;
-  fill: #617265;
+  fill: var(--ag-muted);
 }
 
 #climateV4 .cl-leaf {
   display: flex;
   justify-content: space-between;
   gap: 3px;
-  background: #e8f5e5;
-  color: #277c42;
+  background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+  color: var(--ag-green);
   border-radius: 6px;
   padding: 3px;
   font-size: 10px;
@@ -311,7 +312,7 @@
 
 #climateV4 .cl-tiny {
   font-size: 9px;
-  color: #657467;
+  color: var(--ag-muted);
   line-height: 1.25;
   margin-top: 3px;
   overflow-wrap: anywhere;
@@ -333,7 +334,7 @@
   justify-content: center;
   flex-wrap: wrap;
   font-size: 9px;
-  color: #536459;
+  color: var(--ag-muted);
 }
 
 #climateV4 .cl-legend > span::before {
@@ -347,15 +348,15 @@
 }
 
 #climateV4 .cl-series-temp {
-  --c: #de8d24;
+  --c: var(--ag-amber);
 }
 
 #climateV4 .cl-series-rh {
-  --c: #208dbd;
+  --c: var(--ag-blue);
 }
 
 #climateV4 .cl-series-vpd {
-  --c: #278b50;
+  --c: var(--ag-green);
 }
 
 #climateV4 #clTrend {
@@ -366,7 +367,7 @@
 
 #climateV4 #clTrendEmpty {
   font-size: 10px;
-  fill: #7d8b81;
+  fill: var(--ag-muted);
 }
 
 #climateV4 .cl-summary {
@@ -392,7 +393,7 @@
 #climateV4 .cl-averages small {
   display: block;
   font-size: 9px;
-  color: #526459;
+  color: var(--ag-muted);
 }
 
 #climateV4 .cl-averages small:last-child {
@@ -409,11 +410,11 @@
   padding: 0 0 0 12px;
   font-size: 9.5px;
   line-height: 1.2;
-  color: #46574b;
+  color: var(--ag-muted);
 }
 
 #climateV4 .cl-summary li::marker {
-  color: #d29528;
+  color: var(--ag-amber);
 }
 
 #climateV4 .cl-mode {
@@ -437,13 +438,13 @@
   min-height: 44px;
   padding: 4px 7px;
   border: 0;
-  background: #f0f2ee;
-  color: #3e5147;
+  background: var(--ag-surface);
+  color: var(--ag-muted);
 }
 
 #climateV4 .cl-mode button[aria-pressed="true"] {
-  background: #e0f1db;
-  color: #257c40;
+  background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+  color: var(--ag-green);
 }
 
 #climateV4 .cl-sensors {
@@ -457,11 +458,11 @@
 }
 
 #climateV4 .cl-sensor-grid div {
-  background: #f2f5ef;
+  background: var(--ag-surface);
   border-radius: 7px;
   text-align: center;
   padding: 2px 1px;
-  color: #687b6d;
+  color: var(--ag-muted);
 }
 
 #climateV4 .cl-sensor-grid svg {
@@ -509,12 +510,12 @@
 }
 
 #climateV4 .cl-dock .cl-primary {
-  background: linear-gradient(120deg,#64b747,#27843e);
-  color: #fff;
+  background: var(--ag-active);
+  color: var(--ag-green);
 }
 
 #climateV4 button:focus-visible {
-  outline: 2px solid #278d46;
+  outline: 2px solid var(--ag-green);
   outline-offset: 2px;
 }
 
@@ -573,9 +574,9 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
   display: grid;
   gap: 8px;
   padding: 12px;
-  border: 1px solid #cce1d1;
+  border: 1px solid var(--ag-border);
   border-radius: 12px;
-  background: #f4faf2;
+  background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
   overflow-wrap: anywhere;
 }
 
@@ -595,7 +596,7 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
 
 /* Consistent, theme-aware detail cards; the group accent follows the active tool. */
 #climateDetailPanel {
-  --cl-detail-accent: #378657;
+  --cl-detail-accent: var(--ag-green);
 
   color: var(--app-text);
   inline-size: 100%;
@@ -664,14 +665,14 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
 }
 
 #climateDetailPanel :is(#climateCalculate, #climateSave):not(:disabled) {
-  background: #256c47;
-  color: #fff;
-  border-color: #256c47;
+  background: var(--ag-active);
+  color: var(--ag-green);
+  border-color: color-mix(in srgb, var(--ag-green) 18%, var(--ag-surface));
 }
 
 #climateDetailPanel #climateReset:not(:disabled) {
   color: var(--app-text);
-  border-color: #c28a36;
+  border-color: var(--ag-amber);
 }
 
 @media (width <= 600px) {
@@ -701,8 +702,8 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
 
 #climateDetailPanel .cl-tool-actions > [data-cl-control="calculate"],
 #climateDetailPanel .cl-tool-actions > [data-cl-control="analyze"] {
-  background: #256c47;
-  color: #fff;
+  background: var(--ag-active);
+  color: var(--ag-green);
 }
 
 #climateDetailPanel .cl-tool-actions > button:disabled {
@@ -765,7 +766,7 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
 }
 
 #climateDetailPanel input[aria-invalid="true"] {
-  border-color: #b94a44;
+  border-color: var(--ag-danger);
 }
 
 @media (width <= 600px) {
@@ -795,8 +796,8 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
   min-height: 44px;
   border: 1px solid var(--cl-border);
   border-radius: .6rem;
-  background: #fffefa;
-  color: #15281e;
+  background: var(--ag-background);
+  color: var(--ag-text);
 }
 
 #climateChoiceBank .cl-bank-choice {
@@ -812,6 +813,6 @@ html[dir="rtl"] #climateV4 [data-cl-text] {
 }
 
 #climateChoiceBank .cl-bank-choice[aria-pressed="true"] {
-  color: #26765a;
+  color: var(--ag-green);
   font-weight: 700;
 }
