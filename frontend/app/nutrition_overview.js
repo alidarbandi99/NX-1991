@@ -105,7 +105,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   const ev = i => (evidenceWords[i18n.getLocale()] || evidenceWords.en)[i];
   const wb = i => (waterBankWords[i18n.getLocale()] || waterBankWords.en)[i];
   const wf = i => (waterFormWords[i18n.getLocale()] || waterFormWords.en)[i];
-  const preparationAcidTitle = { en:"Preparation water acid dose", fa:"اسید موردنیاز آب آماده‌سازی", de:"Säurebedarf des Ansatzwassers", es:"Dosis de ácido para agua de preparación", nl:"Zuurdosis voor bereidingswater", zh:"配制用水需酸量" };
+  const preparationAcidTitle = { en:"Nutrient tank acid requirement", fa:"اسید موردنیاز مخازن تغذیه", de:"Säurebedarf der Nährstoffbehälter", es:"Ácido para tanques de nutrientes", nl:"Zuurbehoefte voedingsbakken", zh:"营养液罐需酸量" };
   const t = key => key === "labTitle" ? (labTitles[i18n.getLocale()] || labTitles.en) : key === "guide" ? nutritionGuideTitle(i18n.getLocale()) : key === "checks" ? ev(0) : key === "prepAcid" ? (preparationAcidTitle[i18n.getLocale()] || preparationAcidTitle.en) : key === "waterBank" ? wf(4) : (words[i18n.getLocale()] || words.en)[names.indexOf(key)]
     || (panelWords[i18n.getLocale()] || panelWords.en)[panelNames.indexOf(key)] || (directWords[i18n.getLocale()] || directWords.en)[directNames.indexOf(key)] || (directTranslationKeys[key] ? i18n.t(directTranslationKeys[key]) : key);
   const ex = i => (extraWords[i18n.getLocale()] || extraWords.en)[i];
@@ -184,8 +184,9 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   function renderSolution() {
     const solution = section("solutionGroup").grid;
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
-    tile(solution,"acid","purple","home-flask",setup?.irrigation_acid?.target_ph ?? "—");
-    tile(solution,"prepAcid","gold","nutrition-prep-acid","—");
+    const scopes = setup?.mode === "direct" || !setup ? ["direct"] : Object.keys(setup.tanks || {});
+    const selected = scopes.filter(id => setup?.water_acid_advice?.[id]?.chemical);
+    tile(solution,"prepAcid","gold","nutrition-prep-acid",selected.length ? selected.map(id=>id==="direct" ? t("method") : id).join(" · ") : "—");
     tile(solution,"temperature","aqua","home-thermal",setup?.carrier_temperature?.temperature_c == null ? "—" : String(setup.carrier_temperature.temperature_c) + " °C");
   }
   function renderPreparationMethod(grid) {
@@ -858,6 +859,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     // Restore older navigation using current owners; no retired form is mounted.
     if (key === "volume") key = "method";
     if (key === "newFormula") key = "formula";
+    if (key === "acid") key = "prepAcid";
     if (key === "temperatureEvidence") { leaveDetail(); refresh(); focusCard(); return; }
     if (!key || key === "overview") { refresh(); focusCard(); return; }
     const element=targetKey(key);
@@ -900,7 +902,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   }
   function renderSecondaryDetail(key, revision) {
     if (key === "method") renderMethodDetail({ q, node, units, i18n, body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
-    else if (["acid","prepAcid","temperature"].includes(key)) {
+    else if (["prepAcid","temperature"].includes(key)) {
       renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     } else if (key === "guide") {
       renderNutritionGuide(body, i18n.getLocale(), t);

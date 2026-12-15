@@ -5,8 +5,14 @@ const finalVolume = m3 => amount(m3,"m³")+" ("+amount(m3*1000,"L")+")";
 function acidLines(advice, t) {
   if (!advice) return [];
   if (advice.status !== "estimated") return [t(key("prepAcidUnavailable"))];
-  const dose = Number.isFinite(advice.estimated_product_ml) ? amount(advice.estimated_product_ml, "mL") : amount(advice.estimated_product_g, "g");
-  return [t(key("prepAcidEstimate")) + ": " + advice.chemical + " · " + dose, t("stock.acidSafety")];
+  const quantities = [];
+  if (Number.isFinite(advice.estimated_product_ml)) quantities.push(amount(advice.estimated_product_ml,"mL"), amount(advice.estimated_product_ml/1000,"L"));
+  if (Number.isFinite(advice.estimated_product_g)) quantities.push(amount(advice.estimated_product_g,"g"));
+  const product=advice.product_declaration;
+  const lines=[t(key("prepAcidEstimate")) + ": " + advice.chemical + (Number.isFinite(product?.concentration_wt_percent) ? " · "+product.concentration_wt_percent+"%" : "") + " · " + quantities.join(" / ")];
+  if (Number.isFinite(advice.water_liters)) lines.push(t("stock.acidPreparationWater")+": "+amount(advice.water_liters,"L"));
+  if (advice.element && Number.isFinite(advice.estimated_final_mg_l)) lines.push(advice.element+" · "+amount(advice.estimated_final_mg_l,"mg/L"));
+  return [...lines,t("stock.acidSafety")];
 }
 function ingredientAmount(value, unit) {
   if (unit==="g" && Number.isFinite(value) && value!==0) {

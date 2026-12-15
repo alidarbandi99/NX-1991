@@ -63,11 +63,12 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
   const workspaceTabs = new Map([["water-lab", waterTabs], ["tissue", tissueTabs], ["soil", soilTabs]]);
   workspaceTabs.set("map", new Set(["field", "layers", "scenes", "soil", "archive", "report"]));
   workspaceTabs.set("settings", new Set(["language", "theme", "scale", "units", "batch", "history", "clearhistory"]));
-  workspaceTabs.set("nutrition", new Set(["guide", "water", "ro", "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "targets", "volume", "acid", "temperature", "method", "report", "history", "comparison", "inventory", "chemistry", "output", "economics", "prepPlan", "waterBank", "overrides", "advanced", "soilLink", "tissueLink", "waterBreakdown", "nutrientLimits", "prepAcid", "newFertilizer"]));
+  workspaceTabs.set("nutrition", new Set(["guide", "water", "ro", "cultivation", "substrates", "crop", "stage", "formula", "fertilizer", "targets", "volume", "temperature", "method", "report", "history", "comparison", "inventory", "chemistry", "output", "economics", "prepPlan", "waterBank", "overrides", "advanced", "soilLink", "tissueLink", "waterBreakdown", "nutrientLimits", "prepAcid", "newFertilizer"]));
   workspaceTabs.set("climate", new Set(["context","zone","crop","period","readings","calculate","reference","targets","planning","light","engineering","ventilation","scenario","thermal","history","sensors","online","report","vpd","equipment","outside","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]));
   function normalizeDetail(view, detail) {
     if (view === "nutrition" && detail === "tankSettings") return "method";
     if (view === "nutrition" && detail === "newFormula") return "formula";
+    if (view === "nutrition" && detail === "acid") return "prepAcid";
     if (view === "nutrition" && detail === "mode") return "fertilizer";
     if (view === "nutrition" && detail === "roAnalysis") return "ro";
     if (view === "nutrition" && detail === "waterSettings") return "water";

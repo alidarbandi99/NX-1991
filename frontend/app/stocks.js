@@ -1,6 +1,6 @@
 import { downloadFarmerText } from "./farmer_report.js";
 import { renderTankPreparationVisual } from "./industrial_visuals.js";
-import { acidAccountingQuantities, irrigationAcidLines, appendAcidTransfer, createAcidReceiptView, renderStockAcidControls } from "./stock_acid_view.js";
+import { acidAccountingQuantities, irrigationAcidLines, appendAcidTransfer, createAcidReceiptView, renderStockAcidControls, preparationAcidDraftValid } from "./stock_acid_view.js";
 import { qs, qsa } from "./dom.js";
 import { renderLiquidControls } from "./stock_liquid_view.js";
 import { renderManualAssignments, renderTankSettingsFields } from "./stock_manual_setup_view.js";
@@ -410,7 +410,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   }
 
   function validDraft() {
-    return stockNumericDraftValid(settings) && explicitChemistryPointsValid(settings.chemistry_points);
+    return stockNumericDraftValid(settings) && explicitChemistryPointsValid(settings.chemistry_points) && preparationAcidDraftValid(settings);
   }
 
   function changed() {
@@ -486,7 +486,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     tankControls.hidden = direct || (!manualPreparation && !variableTemperature && !independentInput.checked && !settings.mode);
     acidControls.replaceChildren();
     preparationAcidControls.replaceChildren();
-    renderStockAcidControls({ direct, settings, container: acidControls, preparationContainer: preparationAcidControls, changed, t, textElement, bank: acidBank, locale: i18n.getLocale(), sharedWaterTemperature: farmerLiquidView === "acid" });
+    renderStockAcidControls({ direct, settings, container: acidControls, preparationContainer: preparationAcidControls, changed, t, textElement, bank: acidBank, locale: i18n.getLocale(), sharedWaterTemperature: farmerLiquidView === "acid", farmerPreparation: farmerLiquidView === "prepAcid" });
     renderExplicitChemistryPoints({ parent: temperatureEvidenceControls, settings, t, changed, rerender: renderSettings });
     renderTankSettingsFields({ settings, tankControls, liquidTemperatureFields, manualPreparation, i18n, textElement, independentInput, t, units, stockVolumeValue, changed, plan, injectionInput, renderSettings, allocationControl });
     renderManualAssignments({ manualPreparation, settings, i18n, textElement });

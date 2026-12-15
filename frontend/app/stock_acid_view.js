@@ -369,6 +369,16 @@ const irrigationFormWords = {
 };
 const acidDrafts = new WeakMap();
 
+// An explicitly selected but incomplete tank treatment must not silently become no acid.
+export function preparationAcidDraftValid(settings) {
+  const drafts=acidDrafts.get(settings)?.preparation || {};
+  const scopes=settings.mode==="direct" ? ["direct"] : Object.keys(settings.tanks || {});
+  return scopes.every(id=>{
+    const draft=drafts[id];
+    return !draft?.chemical || Boolean(readPreparationAcidInputs(draft.chemical,draft).advice);
+  });
+}
+
 function renderAlkalinityBasis({canonical,w,drafts,textElement,updateIrrigationAcid}) {
     const basisLabel = textElement("label", w[3]);
     const basis = document.createElement("select");
@@ -413,7 +423,7 @@ function renderAlkalinityBasis({canonical,w,drafts,textElement,updateIrrigationA
     return {basis, meq, updateBasis};
 }
 
-export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en", sharedWaterTemperature = false }) {
+export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en", sharedWaterTemperature = false, farmerPreparation = false }) {
   const drafts=acidDrafts.get(settings)||{preparation:{}};
   acidDrafts.set(settings,drafts);
   function renderIrrigationAcidInput() {
@@ -574,6 +584,16 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
   }
 
   function renderAcidAdviceInputs(direct) {
+    const optionalWords={
+      fa:["اختیاری؛ فقط برای مخزنی که نیاز به اسید دارد نوع اسید را انتخاب کنید. حجم واقعی آب پیش از کود و قلیائیت اندازه‌گیری‌شده همان آب را وارد کنید. قلیائیت مطلوب، pH هدف نیست؛ pH را پس از آماده‌سازی اندازه بگیرید.","بدون اسید"],
+      en:["Optional: select acid only for tanks that need treatment. Enter actual water volume before fertilizer and measured alkalinity of that water. Residual alkalinity is not target pH; measure pH after preparation.","No acid"],
+      de:["Optional: Säure nur für behandlungsbedürftige Behälter wählen. Tatsächliches Wasservolumen und gemessene Alkalinität eingeben. Restalkalinität ist kein Ziel-pH; pH nach Herstellung messen.","Keine Säure"],
+      es:["Opcional: elija ácido solo en tanques que lo necesiten. Introduzca volumen real y alcalinidad medida del agua. La alcalinidad residual no es el pH objetivo; mida el pH después de preparar.","Sin ácido"],
+      nl:["Optioneel: kies zuur alleen voor tanks die behandeling nodig hebben. Voer het werkelijke watervolume en gemeten alkaliniteit in. Restalkaliniteit is geen doel-pH; meet pH na bereiding.","Geen zuur"],
+      zh:["可选：仅为需要处理的储罐选择酸。填写加肥前实际水量及实测碱度。剩余碱度不是目标 pH；配制后测量 pH。","不加酸"],
+    };
+    const words=optionalWords[locale]||optionalWords.en;
+    if(farmerPreparation) preparationContainer.append(textElement("p",words[0],"hint"));
     for (const id of direct ? ["direct"] : Object.keys(settings.tanks)) {
       const section = document.createElement("fieldset");
       section.dataset.preparationAcidScope = id;
@@ -586,11 +606,13 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       section.append(textElement("legend", direct ? directLabel : tankLabel + " " + id));
       const chemical = document.createElement("select");
       populateAcidBank(chemical, bank, "preparation", locale, t);
+      if(farmerPreparation) chemical.options[0].textContent=words[1];
       let syncCompact=()=>{};
+      const inputs=document.createElement("div");
       const saved = {...settings.water_acid_advice?.[id],...drafts.preparation[id]};
       chemical.value = saved?.chemical || "";
       chemical.setAttribute("aria-label", id + " · " + t("stock.waterAcidAdvice"));
-      section.append(chemical);
+      section.append(chemical,inputs);
       const fields = {};
       const feedback = textElement("p", "", "hint");
       feedback.setAttribute("aria-live", "polite");
@@ -603,6 +625,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
         else delete settings.water_acid_advice[id];
         for (const [key, field] of Object.entries(fields)) field.setAttribute("aria-invalid", String(parsed.invalid.includes(key)));
         feedback.textContent = parsed.invalid.length || parsed.missing.length ? t("stock.acidIncomplete") : "";
+        if(farmerPreparation) inputs.hidden=!chemical.value;
         syncCompact();
         changed();
       }
@@ -624,9 +647,10 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
         fields[key] = field;
         field.addEventListener("input", updateAdvice);
         label.append(field);
-        section.append(label);
+        inputs.append(label);
       }
-      section.append(feedback);
+      inputs.append(feedback);
+      if(farmerPreparation) inputs.hidden=!chemical.value;
       syncCompact=installCompactAcidFields(section,{locale,rules:preparationFields,preparation:true});
       preparationContainer.append(section);
     }

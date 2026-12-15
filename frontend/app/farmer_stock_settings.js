@@ -1,5 +1,5 @@
 // Farmer drafts reuse the stock planner, not saved manual pins. Preserve actual prepared inventory and explicit pH dosing.
-export function farmerAutomaticStockSettings(settings, adjusters = []) {
+export function farmerAutomaticStockSettings(settings, adjusters = [], stockOnly = false) {
   if (!settings) return settings;
   const assignments = Object.fromEntries(Object.entries(settings.assignments || {}).filter(([,id]) => Boolean(settings.tanks?.[id]?.prepared)));
   for (const name of adjusters) {
@@ -22,7 +22,12 @@ export function farmerAutomaticStockSettings(settings, adjusters = []) {
       Object.entries(settings.water_acid_advice).filter(([id])=>id==="direct"),
     );
   }
-  if (settings.irrigation_acid) {
+  if (stockOnly) {
+    // The nutrition workspace prepares stock tanks, not irrigation water.
+    delete result.irrigation_acid;
+    delete result.acid_targets_mg_l;
+    for(const name of adjusters) delete result.assignments[name];
+  } else if (settings.irrigation_acid) {
     const advice = { ...settings.irrigation_acid };
     const temperature = settings.carrier_temperature?.temperature_c;
     delete advice.water_temperature_c;
