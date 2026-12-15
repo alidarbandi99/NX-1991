@@ -10,7 +10,16 @@ def test_climate_frontend_is_one_feature_package():
     assert len(list(root.glob("climate_*.js"))) >= 13
     assert (root / "climate-v4.css").is_file()
     assert not list(frontend_path("app").glob("climate_*.js"))
-    assert not list(frontend_path("i18n").glob("climate_*.js"))
+    # Climate behaviour stays in its feature package; translation data belongs
+    # to the shared six-locale catalogue, with exactly one climate catalogue.
+    i18n = frontend_path("i18n")
+    assert {path.name for path in i18n.glob("climate_*.js")} == {"climate_ui_messages.js"}
+    runtime = (i18n / "runtime.js").read_text(encoding="utf-8")
+    assert runtime.count('from "./climate_ui_messages.js"') == 1
+    assert "...climateUiMessages[locale]" in runtime
+    adapter = (root / "climate_v4_messages.js").read_text(encoding="utf-8")
+    assert 'from "../../i18n/runtime.js"' in adapter
+    assert 'const full = "climateUi." + scope + "." + key' in adapter
     assert not (frontend_path("styles") / "climate-v4.css").exists()
     for path in root.glob("*.js"):
         for relative in re.findall(r'from\s+"(\.[^"]+)"', path.read_text(encoding="utf-8")):
