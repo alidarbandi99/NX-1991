@@ -197,18 +197,15 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading }) {
   actions.append(button("lightCalculate",calculate),copy,print,download);
   const sourceNotice=node("p");
   sourceNotice.setAttribute("role","status");
-  const importCrop=button("climateUseCrop",()=>{
-    const reading=getReading();
-    if (!reading) {sourceNotice.textContent=t("cloudNeedReading");return;}
-    if (!reading.crop || !Object.keys(referenceBank?.crop_dli || {}).includes(reading.crop)) {
-      sourceNotice.textContent=t("crop")+" · "+t("none");return;
-    }
-    crop.value=reading.crop;
-    crop.dispatchEvent(new Event("change",{bubbles:true}));
+  function syncReading(reading) {
+    const selected=reading?.crop && Object.keys(referenceBank?.crop_dli || {}).includes(reading.crop)?reading.crop:"";
+    if(crop.value!==selected){crop.value=selected;crop.dispatchEvent(new Event("change",{bubbles:true}));}
     importedContext=manualReadingContext(reading);
-    sourceNotice.textContent=climateImportLabel(i18n,importedContext);
-  });
-  root.append(translated("p","lightInstructions"),importCrop,sourceNotice,settings, intervals,button("lightAdd",addRow),actions);
+    sourceNotice.textContent=importedContext?climateImportLabel(i18n,importedContext):t("cloudNeedReading");
+    invalidate();
+  }
+  crop.disabled=true;
+  root.append(translated("p","lightInstructions"),sourceNotice,settings, intervals,button("lightAdd",addRow),actions);
   const picker=bindDliTargetPicker({i18n,crop,target,reference,container:settings,invalidate});
   root.addEventListener("input",invalidate);
   root.addEventListener("change",invalidate);
@@ -223,12 +220,14 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading }) {
   addRow();
   return {
     getReport,
+    syncReading,
     refresh: picker.refresh,
     setBank(bank) {
       referenceBank = bank;
       refreshBankSelect(crop, Object.keys(bank.crop_dli || {}), "lightCrop_");
       for (const row of rows) {refreshSpectrum(row.spectrum);row.updateSpectrum();}
       picker.setBank(bank);
+      syncReading(getReading());
     },
   };
 }

@@ -162,6 +162,9 @@ async function manual(page, dialog) {
   await dialog.locator('input[aria-label="air_temp_c"]').fill("25");
   await dialog.locator('input[aria-label="rh_percent"]').fill("70");
   await dialog.locator('input[aria-label="leaf_temp_c"]').fill("23");
+  for(const [key,value] of Object.entries({outside_temp_c:10,outside_rh_percent:80,wind_m_s:2,illuminance_lux:27000,outside_illuminance_lux:54000,rootzone_temp_c:30,co2_ppm:500,outside_co2_ppm:420})) await dialog.locator('input[aria-label="'+key+'"]').fill(String(value));
+  await dialog.locator("#climate-indoor_light_spectrum").selectOption("sunlight");
+  await dialog.locator("#climate-outdoor_light_spectrum").selectOption("sunlight");
   await capture(page,dialog,"fa-readings");
   await dialog.locator("#climateCalculate").click();
   await dialog.locator("#climateCopy:not([disabled])").waitFor();
@@ -189,7 +192,7 @@ async function manual(page, dialog) {
 async function planners(page,dialog) {
   await route(dialog,"planning","light");
   const light=dialog.locator("#climateLightForm");
-  await light.locator('[data-cl-control="climateUseCrop"]').click();
+  assert.equal(await light.locator("#climateLightCrop").isDisabled(),true);
   assert.equal(await light.locator("#climateLightCrop").inputValue(),"pepper");
   await light.locator("#climateDliPreset").selectOption("min");
   const row=light.locator(".cl-interval").first();
@@ -209,14 +212,14 @@ async function planners(page,dialog) {
   await calculateTool(page,light);
   await route(dialog,"planning","engineering");
   const eng=dialog.locator("#climateEngineeringForm");
-  await eng.locator('[data-cl-control="climateUseReading"]').click();
+  assert.equal(await eng.locator('[data-climate-field="indoor_temp_c"]').evaluate(el=>el.readOnly),true);
   assert.equal(await eng.locator('[data-climate-field="indoor_temp_c"]').inputValue(),"25");
   assert.equal(await eng.locator('[data-climate-field="leaf_temp_c"]').inputValue(),"23");
-  await fields(eng,{volume_m3:5000,indoor_temp_c:25,indoor_rh_percent:70,outdoor_temp_c:10,outdoor_rh_percent:80,floor_area_m2:1000,pressure_kpa:101.3,target_temp_c:25,target_rh_percent:70,envelope_ua_w_k:6000,net_sensible_gain_kw:0,background_airflow_m3_h:1000,moisture_generation_kg_h:20,dehumidifier_kg_h:0});
+  await fields(eng,{volume_m3:5000,floor_area_m2:1000,pressure_kpa:101.3,target_temp_c:25,target_rh_percent:70,envelope_ua_w_k:6000,net_sensible_gain_kw:0,background_airflow_m3_h:1000,moisture_generation_kg_h:20,dehumidifier_kg_h:0});
   await calculateTool(page,eng);
   await route(dialog,"planning","ventilation");
   const vent=dialog.locator("#climateVentForm");
-  await fields(vent,{volume_m3:500,indoor_temp_c:25,outdoor_temp_c:25,wind_m_s:2,lower_minus_upper_wind_cp:0.5,vertical_separation_m:0,desired_airflow_m3_h:10800,coefficients_reference:"Measured QA coefficients"});
+  await fields(vent,{volume_m3:500,lower_minus_upper_wind_cp:0.5,vertical_separation_m:0,desired_airflow_m3_h:10800,coefficients_reference:"Measured QA coefficients"});
   for(const key of ["length_m","width_m","count","discharge_coefficient","max_open_percent"]){
     const value={length_m:10,width_m:1,count:1,discharge_coefficient:0.6,max_open_percent:100}[key];
     for(const input of await vent.locator('[data-climate-field="'+key+'"]').all())await input.fill(String(value));
@@ -224,13 +227,13 @@ async function planners(page,dialog) {
   await calculateTool(page,vent);
   await route(dialog,"planning","scenario");
   const scenario=dialog.locator("#climateDynamicForm");
-  await fields(scenario,{volume_m3:500,indoor_temp_c:30,indoor_rh_percent:20,thermal_capacity_kwh_k:10,envelope_ua_kw_k:5,pressure_kpa:101.3,calibration_reference:"Measured QA thermal mass",duration_minutes:60,outside_temp_c:20,outside_rh_percent:40,airflow_m3_h:0,net_sensible_gain_kw:0,net_water_vapor_kg_h:0});
+  await fields(scenario,{volume_m3:500,thermal_capacity_kwh_k:10,envelope_ua_kw_k:5,pressure_kpa:101.3,calibration_reference:"Measured QA thermal mass",duration_minutes:60,outside_temp_c:20,outside_rh_percent:40,airflow_m3_h:0,net_sensible_gain_kw:0,net_water_vapor_kg_h:0});
   await scenario.locator('[data-cl-control="add"]').click();
   await scenario.locator(".cl-interval").last().locator('[data-cl-control="remove"]').click();
   await calculateTool(page,scenario);
   await route(dialog,"planning","thermal");
   const thermal=dialog.locator("#climateThermalForm");
-  await fields(thermal,{indoor_temp_c:20,outdoor_temp_c:0,open_ua_w_k:5000,closed_ua_w_k:3000,other_heat_loss_kw:10,heating_capacity_kw:80,operating_hours:10,heating_efficiency_percent:80,measured_reference:"Measured QA UA comparison"});
+  await fields(thermal,{open_ua_w_k:5000,closed_ua_w_k:3000,other_heat_loss_kw:10,heating_capacity_kw:80,operating_hours:10,heating_efficiency_percent:80,measured_reference:"Measured QA UA comparison"});
   await calculateTool(page,thermal);
 }
 
@@ -279,6 +282,10 @@ async function analysis(page,dialog) {
     assert.equal(bundle.scope,"independent_session_reports");
     for(const key of ["manual","light","engineering","vent","dynamic","thermal","imported_observations"])assert.ok(bundle.reports[key],key);
     assert.equal(bundle.reports.engineering.inputs.indoor_temp_c,25);
+    assert.equal(bundle.reports.vent.inputs.wind_m_s,2);
+    assert.equal(bundle.reports.dynamic.inputs.indoor_rh_percent,70);
+    assert.equal(bundle.reports.thermal.inputs.outdoor_temp_c,10);
+    assert.equal(bundle.reports.manual.light_snapshot.inside.ppfd_umol_m2_s,500);
     assert.equal(bundle.reports.engineering.imported_reading_context.zone_id,"QA-Climate");
     for(const [locale,width] of [["fa",320],["en",430],["de",390],["es",390],["nl",390],["zh",390],["fa",1024]]){
       await page.setViewportSize({width,height:844});

@@ -44,7 +44,7 @@ class GreenhouseBalance(StrictModel):
     fuel_price_per_unit: float | None = Field(default=None, ge=0, le=1e9)
     operating_hours: float | None = Field(default=None, ge=0, le=24)
     target_co2_ppm: float | None = Field(default=None, ge=0, le=1500)
-    outdoor_co2_ppm: float | None = Field(default=None, ge=0, le=1500)
+    outdoor_co2_ppm: float | None = Field(default=None, ge=0, le=10000)
     net_crop_co2_uptake_kg_h: float | None = Field(default=None, ge=0, le=1e6)
 
     @model_validator(mode="after")
@@ -59,7 +59,7 @@ class GreenhouseBalance(StrictModel):
         if self.pad_efficiency_percent is not None and self.fan_capacity_m3_h is None:
             raise ValueError("Pad requires measured operating airflow")
         co2 = (self.target_co2_ppm,self.outdoor_co2_ppm,self.net_crop_co2_uptake_kg_h)
-        if any(v is not None for v in co2) and any(v is None for v in co2):
+        if (self.target_co2_ppm is not None or self.net_crop_co2_uptake_kg_h is not None) and any(v is None for v in co2):
             raise ValueError("CO2 balance requires all three inputs")
         return self
 

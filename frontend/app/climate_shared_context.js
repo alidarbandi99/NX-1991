@@ -8,6 +8,7 @@ export function manualEngineeringValues(reading) {
     outdoor_rh_percent: "outside_rh_percent",
     leaf_temp_c: "leaf_temp_c",
     wind_m_s: "wind_m_s",
+    outdoor_co2_ppm: "outside_co2_ppm",
   };
   return Object.fromEntries(Object.entries(mapping).flatMap(([target, source]) =>
     Number.isFinite(reading[source]) ? [[target, reading[source]]] : []));
@@ -31,3 +32,5 @@ export function collectClimateReports(reports) {
   if (!Object.keys(available).length) return null;
   return {schema_version:1,scope:"independent_session_reports",reports:available,automatic_actuator_commands:[]};
 }
+
+export const sharedEngineeringFields = new Set(["indoor_temp_c","indoor_rh_percent","outdoor_temp_c","outdoor_rh_percent","leaf_temp_c","wind_m_s","outdoor_co2_ppm"]);

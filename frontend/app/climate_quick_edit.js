@@ -50,7 +50,7 @@ export function mountClimateQuickEdit(i18n) {
     return search.hidden ? list.querySelector('[aria-pressed="true"]') : null;
   }
   function open(source, title) {
-    if (source.disabled || dialog.open) return;
+    if (source.disabled || source.readOnly || dialog.open) return;
     current = source;
     dialog.dataset.navigationKey = ({climateZone:"zone",climateExpertCrop:"crop",climateExpertPeriod:"period"})[source.id] ||
       source.id || source.getAttribute("aria-label") || source.dataset.climateField || "field";
@@ -99,7 +99,7 @@ export function mountClimateQuickEdit(i18n) {
     focus?.focus();
     focus?.select?.();
   }
-  const selector = 'input[inputmode="decimal"], select:not([multiple])';
+  const selector = 'input[inputmode="decimal"]:not([readonly]), select:not([multiple], [disabled])';
   for (const name of ["pointerdown","mousedown"]) panel.addEventListener(name, event => {
     if (event.target.matches(selector)) event.preventDefault();
   }, true);

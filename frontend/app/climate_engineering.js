@@ -3,7 +3,7 @@ import { copyText } from "./notifications.js";
 import { printFarmerReport } from "./farmer_report.js";
 import { parseAssayInput } from "./formatting.js";
 import { climateDetailText } from "./climate_v4_messages.js";
-import { manualEngineeringValues, manualReadingContext, climateImportLabel } from "./climate_shared_context.js";
+import { manualEngineeringValues, manualReadingContext, climateImportLabel, sharedEngineeringFields } from "./climate_shared_context.js";
 
 const common = [
   ["volume_m3","Volume (m³)","حجم گلخانه (مترمکعب)"],
@@ -189,7 +189,6 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
   const status=el("p"), output=el("div");
   status.setAttribute("role","status");
   let report=null, revision=0, importedContext=null, reportInputs=null;
-  const importedFields = new Set();
   const groups=[], steps=[], texts=[], captions=[];
   output.className="cl-tool-results";
   const detailText=key=>climateDetailText(i18n.getLocale(),key);
@@ -229,24 +228,18 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
   captions.push([requiredHeading,"required"]);
   const sourceNotice=el("p");
   sourceNotice.setAttribute("role","status");
-  function importReading() {
-    const reading=getReading();
-    if (!reading) { sourceNotice.textContent=t("cloudNeedReading"); return; }
+  function syncReading(reading) {
     const mapped=manualEngineeringValues(reading);
     for (const {key,input} of main.controls) {
-      if (Object.prototype.hasOwnProperty.call(mapped,key)) {
-        input.value=String(mapped[key]);
-        importedFields.add(key);
-      } else if (importedFields.has(key)) {
-        input.value="";
-        importedFields.delete(key);
-      }
+      if (!sharedEngineeringFields.has(key)) continue;
+      input.readOnly=true;
+      input.value=Object.prototype.hasOwnProperty.call(mapped,key)?String(mapped[key]):"";
     }
     importedContext=manualReadingContext(reading);
-    sourceNotice.textContent=climateImportLabel(i18n,importedContext);
+    sourceNotice.textContent=importedContext?climateImportLabel(i18n,importedContext):t("cloudNeedReading");
     invalidate();
   }
-  root.append(button("climateUseReading",importReading),sourceNotice,requiredHeading);
+  root.append(sourceNotice,requiredHeading);
   appendGroup(root,main);
   let lower, upper;
   if (mode==="vent") {
@@ -332,6 +325,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
     invalidate();
     const ticket=revision;
     try {
+      if (!getReading()) {status.textContent=t("cloudNeedReading");return;}
       const missing=groups.flatMap(g=>g.controls).find(({input})=>!input.disabled && input.required && !input.value.trim());
       if(missing){missing.input.reportValidity();missing.input.focus();status.textContent=detailText("missing")+" · "+missing.title.textContent;return;}
       const submitted=payload();
@@ -368,7 +362,8 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
   });
   invalidate();
   if (mode==="dynamic") addStep();
-  return {getReport};
+  syncReading(getReading());
+  return {getReport,syncReading};
 }
 
 export function mountClimateEngineering({api,i18n,exportReport,getReading}) {
@@ -379,5 +374,5 @@ export function mountClimateEngineering({api,i18n,exportReport,getReading}) {
     ["climateDynamicForm",dynamic,"/climate/scenario","dynamic"],
     ["climateThermalForm",thermal,"/climate/thermal-screen","thermal"],
   ]) tools[mode]=createPanel({root:document.getElementById(id),api,i18n,exportReport,spec,endpoint,mode,getReading});
-  return {getReports:()=>Object.fromEntries(Object.entries(tools).map(([mode,tool])=>[mode,tool.getReport()]))};
+  return {syncReading:reading=>Object.values(tools).forEach(tool=>tool.syncReading(reading)),getReports:()=>Object.fromEntries(Object.entries(tools).map(([mode,tool])=>[mode,tool.getReport()]))};
 }

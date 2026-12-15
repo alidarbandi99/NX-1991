@@ -19,6 +19,7 @@ const fields = [
   ["air_temp_c", "°C"], ["rh_percent", "%"], ["leaf_temp_c", "°C"],
   ["ppfd_umol_m2_s", "µmol/m²/s"], ["illuminance_lux", "lux"], ["co2_ppm", "ppm"],
   ["outside_temp_c", "°C"], ["outside_rh_percent", "%"], ["outside_radiation_w_m2", "W/m²"],
+  ["outside_illuminance_lux", "lux"], ["outside_co2_ppm", "ppm"],
   ["wind_m_s", "m/s"], ["rootzone_temp_c", "°C"], ["rootzone_vwc_percent", "%"],
   ["leaf_vpd_target_min_kpa", "kPa"], ["leaf_vpd_target_max_kpa", "kPa"],
 ];
@@ -103,7 +104,9 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   let equipmentControls;
   let targetPicker;
   let lightPicker;
+  let engineeringTools;
   let readingDraft;
+  const spectra = new Map(), rangeInputs = new Map();
   const edit = mountClimateQuickEdit(i18n);
   const refreshOverview = () => {
     const draft = {zone_id:q("climateZone").value.trim()};
@@ -139,6 +142,8 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     report = null;
     refreshOverview();
     cloud?.invalidate();
+    engineeringTools?.syncReading(null);
+    lightPicker?.syncReading(null);
     renderEmptyReport();
     clearOverview();
     q("climateStatus").textContent = "";
@@ -163,14 +168,52 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     if (index < 2) input.required = true;
     input.addEventListener("input", () => { input.removeAttribute("aria-invalid"); clearReport(); });
     label.append(title, input);
-    q(index < 3 ? "climateFields" : index < 12 ? "climateExtraFields" : "climateTargetFields").append(label);
+    q(index < 3 ? "climateFields" : key.startsWith("leaf_vpd_target_") ? "climateTargetFields" : "climateExtraFields").append(label);
     inputs.set(key, { title, input, unit });
   });
+
+  function refreshSpectra() {
+    for (const [key, {select,title}] of spectra) {
+      const current = select.value;
+      title.textContent = t(key);
+      select.replaceChildren(new window.Option(t("none"), ""), ...Object.keys(referenceBank?.lux_per_ppfd || {}).map(s => new window.Option(t("lightSpectrum_"+s),s)));
+      select.value = current;
+    }
+  }
+  for (const key of ["indoor_light_spectrum","outdoor_light_spectrum"]) {
+    const label=element("label"), title=element("span",t(key)), select=element("select");
+    select.id="climate-"+key;
+    select.setAttribute("aria-label",key);
+    label.append(title,select);
+    q("climateExtraFields").append(label);
+    spectra.set(key,{select,title});
+    select.addEventListener("change",()=>{clearReport();scheduleManualCalculation();});
+  }
+  refreshSpectra();
+  for (const key of ["rootzone_temp_c","rootzone_vwc_percent","co2_ppm"]) {
+    const group=element("section"), heading=element("h3",t(key)), grid=element("div");
+    grid.className="climate-grid";
+    const controls={};
+    const titles={};
+    for (const [name,textKey] of [["min","climateRangeMin"],["max","climateRangeMax"],["reference","targetSource"]]) {
+      const label=element("label"), title=element("span",t(textKey)), input=element("input");
+      input.id="climate-range-"+key+"-"+name;
+      if(name!=="reference")input.inputMode="decimal";else input.maxLength=500;
+      label.append(title,input);grid.append(label);
+      controls[name]=input;titles[name]=[title,textKey];
+      input.addEventListener("input",()=>{clearReport();scheduleManualCalculation();});
+    }
+    group.append(heading,grid);
+    q("climateTargetsPanel").append(group);
+    rangeInputs.set(key,{controls,titles,heading});
+  }
 
   function reset() {
     window.clearTimeout(autoTimer);
     equipmentControls?.reset();
     for (const { input } of inputs.values()) input.value = "";
+    for (const {select} of spectra.values()) select.value="";
+    for (const {controls} of rangeInputs.values()) for (const field of Object.values(controls)) field.value="";
     q("climateTargetReference").value = "";
     q("climateTimestamp").value = localTime(new Date());
     q("climateHistoryDate").value = q("climateTimestamp").value.slice(0, 10);
@@ -197,6 +240,15 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       if (!Number.isFinite(value)) throw new Error(t(key));
       data[key] = value;
     }
+    for (const [key,{select}] of spectra) if(select.value) data[key]=select.value;
+    const limits={};
+    for (const [key,{controls}] of rangeInputs) {
+      if (!Object.values(controls).some(input=>input.value.trim())) continue;
+      const min=parseAssayInput(controls.min.value), max=parseAssayInput(controls.max.value), reference=controls.reference.value.trim();
+      if (!Number.isFinite(min) || !Number.isFinite(max) || min>=max || reference.length<8) throw new Error(t(key)+" · "+t("targetSource"));
+      limits[key]={min,max,reference};
+    }
+    if (Object.keys(limits).length) data.reference_limits=limits;
     const reference = q("climateTargetReference").value.trim();
     if (reference) data.leaf_vpd_target_reference = reference;
     return { ...data, ...equipmentControls?.payload() };
@@ -235,10 +287,14 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     for (const [key,value] of [["zone",data.reading.zone_id],["station",data.reading.station_id],["crop",data.reading.crop ? t("lightCrop_"+data.reading.crop) : null],["expertPeriod",data.reading.period ? t(data.reading.period==="day"?"expertDay":"expertNight") : null],["timestamp",data.reading.timestamp]]) {
       if (value) meta.append(element("p", t(key)+" · "+value));
     }
-    for (const [key,unit] of fields.slice(0,12)) {
+    for (const [key,unit] of fields.filter(([key])=>!key.startsWith("leaf_vpd_target_"))) {
       if (Number.isFinite(data.reading[key])) meta.append(element("p",t(key)+" · "+formatNumber(data.reading[key])+" "+unit));
     }
     root.replaceChildren(meta, summary);
+    for (const [key,value,unit] of [["climateInsidePpfd",data.light_snapshot?.inside?.ppfd_umol_m2_s,"µmol/m²/s"],["climateOutsidePpfd",data.light_snapshot?.outside?.ppfd_umol_m2_s,"µmol/m²/s"],["climatePpfdRatio",data.light_snapshot?.inside_outside_ppfd_ratio_percent,"%"],["climateCo2Difference",data.inside_minus_outside_co2_ppm,"ppm"]]) {
+      if(Number.isFinite(value)) root.append(element("p",t(key)+" · "+formatNumber(value)+" "+unit));
+    }
+    if ([data.light_snapshot?.inside,data.light_snapshot?.outside].some(point=>point?.method==="spectral_estimate")) root.append(element("p",t("lightSpectralEstimate")));
     const overview = q("climateOverviewMetrics");
     overview.replaceChildren(element("h3", data.reading.zone_id));
     const band = data.vpd_chart.target_kpa;
@@ -250,7 +306,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     })]);
     overview.append(element("p", t("air_temp_c") + " · " + formatNumber(data.reading.air_temp_c) + " °C"),
       element("p", t("rh_percent") + " · " + formatNumber(data.reading.rh_percent) + " %"),
-      element("p", t("ppfd_umol_m2_s") + " · " + formatNumber(data.reading.ppfd_umol_m2_s) + " µmol/m²/s"),
+      element("p", t("ppfd_umol_m2_s") + " · " + formatNumber(data.light_snapshot?.inside?.ppfd_umol_m2_s ?? data.reading.ppfd_umol_m2_s) + " µmol/m²/s"),
       element("p", t("co2_ppm") + " · " + formatNumber(data.reading.co2_ppm) + " ppm"),
       element("p", t("timestamp") + " · " + data.reading.timestamp));
     renderClimateReferenceVisuals(overview,data,t,formatNumber);
@@ -318,6 +374,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     for (const key of expert.required_context || []) {
       root.append(element("p", t(contextLabels[key]) + " · " + t("none")));
     }
+    for (const key of expert.missing_documented_ranges || []) root.append(element("p",t(key)+" · "+t("climateMissingRange")));
     for (const row of expert.diagnoses) {
       root.append(element("p", t(row.metric) + ": " + formatNumber(row.value) + " " + row.unit +
         " | " + t("expert_" + row.status) + " | " + formatNumber(row.min) + "–" + formatNumber(row.max)));
@@ -415,6 +472,8 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       const data = await api.postJson(endpoint, payload(), t("invalid"));
       if (revision !== readingRevision) return;
       report = data;
+      engineeringTools?.syncReading(data.reading);
+      lightPicker?.syncReading(data.reading);
       renderReading(data);
       refreshOverview();
       onReading?.(data);
@@ -442,6 +501,8 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   }
   void api.getJson("/climate/reference-bank", t("invalid")).then(bank => {
     referenceBank = bank;
+    refreshSpectra();
+    for(const key of spectra.keys()) readingDraft?.restore(key);
     lightPicker?.setBank(bank);
     onProfiles(bank.greenhouse_climate_profiles);
     if (!q("climateV4References").hidden) renderReferences(referenceBank,i18n);
@@ -465,7 +526,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   });
   const getReading = () => report?.reading;
   lightPicker = mountLightPlanner({ api, i18n, exportReport, getReading });
-  const engineeringTools = mountClimateEngineering({ api, i18n, exportReport, getReading });
+  engineeringTools = mountClimateEngineering({ api, i18n, exportReport, getReading });
   cloud = mountClimateCloud({ api, i18n, getReading, getLocalExpert: () => report?.expert, openReadings: () => openOverviewDetail("readings") });
   const sensorTool = mountClimateSensors({ api, i18n, exportReport });
   function setMode(online) {
@@ -568,6 +629,8 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     ...draftFields(["climateZone", "climateStation", "climateTimestamp", "climateTargetReference",
       "climateExpertCrop", "climateExpertPeriod", "climateHistoryDate"]),
     ...Object.fromEntries(Array.from(inputs, ([key, field]) => [key, field.input])),
+    ...Object.fromEntries(Array.from(spectra, ([key, field]) => [key, field.select])),
+    ...Object.fromEntries(Array.from(rangeInputs, ([key, {controls}]) => Object.entries(controls).map(([name,input])=>[key+"_"+name,input])).flat()),
     ...Object.fromEntries(Array.from(q("climateEquipmentFields").querySelectorAll("select"), field => [field.id, field])),
   }, { onFailure: () => { q("climateStatus").textContent = i18n.t("errors.saveFailed"); } });
   for (const {input} of inputs.values()) input.addEventListener("input", scheduleManualCalculation);
@@ -579,6 +642,8 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     if (!q("climateDetailPanel").hidden) selectClimateDetail(q("climateDetailPanel").dataset.navigationKey,i18n,onBack);
     equipmentControls.localize();
     refreshCropLabels();
+    refreshSpectra();
+    for(const [key,{heading,titles}] of rangeInputs){heading.textContent=t(key);for(const [title,textKey] of Object.values(titles))title.textContent=t(textKey);}
     targetPicker.refresh();
     refreshOverview();
     if (!q("climateV4References").hidden) renderReferences(referenceBank,i18n);

@@ -58,6 +58,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
     output.append(el("h3",t("expertTitle")));
     const contextLabels={crop:"crop",period:"expertPeriod",leaf_vpd_target:"targetClimate"};
     for (const key of expert.required_context || []) output.append(el("p",t(contextLabels[key])+" · "+t("none")));
+    for (const key of expert.missing_documented_ranges || []) output.append(el("p",t(key)+" · "+t("climateMissingRange")));
     for (const row of expert.diagnoses) {
       output.append(el("p",t(row.metric) + ": " + nf.format(row.value) + " " + row.unit +
         " | " + t("expert_" + row.status) + " | " + nf.format(row.min) + "–" + nf.format(row.max)));

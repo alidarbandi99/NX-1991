@@ -90,7 +90,7 @@ export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
   const editing = [...measurementActions].some(key => Number.isFinite(draft[key]));
   const current = report || (editing ? {reading:draft} : latestSaved);
   const reading = current?.reading || {}, physics = current?.physics || {};
-  for (const key of ["zone_id","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]) display(key, key === "zone_id" ? draft.zone_id ?? reading[key] : reading[key]);
+  for (const key of ["zone_id","air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","leaf_temp_c"]) display(key, key === "zone_id" ? draft.zone_id ?? reading[key] : key === "ppfd_umol_m2_s" ? report?.light_snapshot?.inside?.ppfd_umol_m2_s ?? reading[key] : reading[key]);
   display("crop",selected ? i18n.t("science.lightCrop_"+selected.crop) : null);
   display("period",q("climateExpertPeriod").selectedOptions[0]?.textContent);
   for (const key of ["air_vpd_kpa","leaf_vpd_kpa","dewpoint_c"]) display(key,physics[key]);
@@ -115,7 +115,7 @@ export const detailRoutes = {
   report: "climateResult", vpd: "climateVpdGuide", equipment: "climateEquipmentPanel", outside: "climateExtraPanel",
 };
 const measurementActions = new Set(["air_temp_c", "rh_percent", "co2_ppm", "ppfd_umol_m2_s", "leaf_temp_c"]);
-const readingExtras = new Set(["ppfd_umol_m2_s", "illuminance_lux", "co2_ppm"]);
+const readingExtras = new Set(["ppfd_umol_m2_s", "illuminance_lux", "co2_ppm", "indoor_light_spectrum"]);
 let revealFrame;
 export function revealClimateControl(action) {
   window.cancelAnimationFrame(revealFrame);
@@ -132,8 +132,8 @@ function updateClimateMeasurementVisibility(action, single, reading) {
   for (const id of ["climateFields","climateExtraFields"]) {
     const parent=q(id);
     for (const label of parent.children) {
-      const key=label.querySelector("input")?.getAttribute("aria-label");
-      label.hidden = single ? key !== action : action === "outside" ? readingExtras.has(key) : id === "climateExtraFields" && !readingExtras.has(key);
+      const key=label.querySelector("input,select")?.getAttribute("aria-label");
+      label.hidden = single ? key !== action : action === "outside" ? readingExtras.has(key) : !reading && id === "climateExtraFields" && !readingExtras.has(key);
     }
     if (reading || single || (action === "outside" && id === "climateExtraFields")) parent.parentElement.hidden = !Array.from(parent.children).some(label => !label.hidden);
   }
