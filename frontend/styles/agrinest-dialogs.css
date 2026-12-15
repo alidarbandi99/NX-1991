@@ -69,6 +69,7 @@
     background: var(--ag-active);
     border-color: var(--ag-green);
   }
+
   html .app-body dialog[open]:not([data-land-inline]) :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
   #nutritionOverview #nutritionDetailPanel[data-presentation]:not([data-presentation="page"]) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
     background: var(--ag-background);

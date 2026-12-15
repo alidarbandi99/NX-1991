@@ -45,7 +45,7 @@
     padding: 2px 9px;
     margin: 0;
     direction: ltr;
-    color: #203d27;
+    color: var(--ag-text);
     background: var(--shell-surface);
   }
 
@@ -65,13 +65,13 @@
   }
 
   #mobileSharedHeader .dash-brand strong {
-    color: #141a16;
+    color: var(--ag-text);
     font-size: clamp(14px, 4.3vw, 21px);
     line-height: 1.1;
   }
 
   #mobileSharedHeader .dash-brand small {
-    color: #536459;
+    color: var(--ag-muted);
     font-size: 10px;
     line-height: 1.2;
     white-space: normal;
@@ -89,10 +89,10 @@
     width: var(--shell-touch);
     min-height: var(--shell-touch);
     padding: 0;
-    border: 1px solid #dfe7dc;
+    border: 1px solid var(--ag-border);
     border-radius: 9px;
-    color: #24432c;
-    background: #fff;
+    color: var(--ag-cyan);
+    background: var(--ag-surface);
   }
 
   html[data-ui-layout="mobile"] .app-shell[data-workspace]:not([hidden]) {
@@ -194,9 +194,9 @@ html[data-ui-layout="mobile"] #mobileAppNavigation:not([hidden]) {
   gap: 4px;
   padding: 5px clamp(8px, 2.5vw, 14px) 4px;
   direction: ltr;
-  border-top: 1px solid #e6e7e1;
+  border-top: 1px solid var(--ag-border);
   border-radius: 16px 16px 0 0;
-  background: var(--shell-surface, #fff);
+  background: var(--shell-surface, var(--ag-surface));
   block-size: calc(var(--shell-tab-size) + 9px);
 }
 
@@ -208,7 +208,7 @@ html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab {
   gap: 3px;
   border-radius: 12px;
   padding: 4px 1px;
-  color: #15251e;
+  color: var(--ag-text);
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -226,8 +226,8 @@ html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab .dash-icon {
 }
 
 html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"] {
-  background: #d5edd8;
-  color: #197b39;
+  background: var(--ag-active);
+  color: var(--ag-green);
   font-weight: 700;
 }
 
@@ -244,8 +244,8 @@ html[data-ui-layout="mobile"] #mobileSharedHeader .agrinest-original-logo {
 }
 
 html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button:last-child {
-  background: #e5f3e6;
-  color: #197b39;
+  background: var(--ag-active);
+  color: var(--ag-green);
 }
 
 @media screen {
@@ -268,37 +268,37 @@ html[data-ui-layout="mobile"] .dash-brand .nutrilab-brand-name {
   font-weight: 650;
   font-size: 11px;
   letter-spacing: .02em;
-  color: #245b51;
+  color: var(--ag-muted);
   white-space: nowrap;
 }
 
 /* Atlas adopts the approved palette without changing global native-inset ownership.
    The body grid supplies actual top/bottom/side padding exactly once. */
 
-html[data-ui-layout="mobile"] :is(#mobileSharedHeader,#mobileAppNavigation){
+html[data-ui-layout="mobile"]:has(.app-shell) :is(#mobileSharedHeader,#mobileAppNavigation){
   background:var(--ag-background);
   color:var(--ag-text);
   border-color:var(--ag-border);
 }
-html[data-ui-layout="mobile"] #mobileSharedHeader :is(strong,small,.nutrilab-brand-name){color:var(--ag-text)}
+html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader :is(strong,small,.nutrilab-brand-name){color:var(--ag-text)}
 
-html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button{
+html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-button{
   --chrome-tone:var(--ag-cyan);
 
   color:var(--chrome-tone);
   border:1px solid color-mix(in srgb,var(--chrome-tone) 55%,var(--ag-border));
   background:linear-gradient(145deg,color-mix(in srgb,var(--chrome-tone) 20%,var(--ag-surface)),var(--ag-background));
 }
-html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button:nth-child(2){--chrome-tone:var(--ag-amber)}
-html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button:last-child{--chrome-tone:var(--ag-green)}
+html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-button:nth-child(2){--chrome-tone:var(--ag-amber)}
+html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-button:last-child{--chrome-tone:var(--ag-green)}
 
-html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab{
+html[data-ui-layout="mobile"]:has(.app-shell) #mobileAppNavigation .dash-tab{
   color:var(--ag-text);
   background:var(--ag-surface);
   border:1px solid var(--ag-border);
 }
 
-html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"]{
+html[data-ui-layout="mobile"]:has(.app-shell) #mobileAppNavigation .dash-tab[aria-current="page"]{
   color:var(--ag-green);
   border-color:var(--ag-green);
   background:linear-gradient(145deg,color-mix(in srgb,var(--ag-green) 24%,var(--ag-surface)),var(--ag-background));
@@ -306,12 +306,12 @@ html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"
 
 
 /* The same wordmark stays readable on both dark scientific workspaces. */
-html[data-ui-layout="mobile"] #agrinest-original-logo .ag-word {
+html[data-ui-layout="mobile"]:has(.app-shell) #agrinest-original-logo .ag-word {
   fill: var(--ag-text);
 }
 
 /* Dark workspaces share the same painted action surface, not the legacy light inset. */
-html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button::before {
+html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-button::before {
   background: transparent;
   border: 0;
   box-shadow: none;

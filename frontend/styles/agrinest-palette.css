@@ -23,7 +23,7 @@
   --ag-stem-soft: color-mix(in srgb, var(--ag-stem) 14%, var(--ag-surface));
   --ag-stem-panel: color-mix(in srgb, var(--ag-stem) 10%, var(--ag-background));
   --ag-stem-border: color-mix(in srgb, var(--ag-stem) 36%, var(--ag-border));
-  --ag-on-danger: #FFFFFF;
+  --ag-on-danger: #FFF;
   --ag-disabled: color-mix(in srgb, var(--ag-muted) 10%, var(--ag-surface));
   --ag-disabled-border: color-mix(in srgb, var(--ag-muted) 35%, var(--ag-border));
 }
