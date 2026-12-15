@@ -74,5 +74,7 @@ def test_climate_cloud_is_composed_by_climate_adapter():
     repo = Path(__file__).resolve().parents[1]
     adapter = (repo / "api/climate/__init__.py").read_text(encoding="utf-8")
     shared = (repo / "api/science_modules.py").read_text(encoding="utf-8")
-    assert "router.include_router(cloud_router)" in adapter
+    assert "feature_router.include_router(router)" in adapter
+    assert "feature_router.include_router(cloud_router)" in adapter
+    assert "from api.climate import feature_router as climate_router" in shared
     assert "api.climate.cloud" not in shared

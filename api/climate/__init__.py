@@ -110,4 +110,7 @@ def climate_thermal_screen(payload: ThermalScreen) -> dict:
     return thermal_screen(payload)
 
 
-router.include_router(cloud_router)
+# Compose the feature once; keep direct endpoint owners independently inspectable.
+feature_router = APIRouter()
+feature_router.include_router(router)
+feature_router.include_router(cloud_router)
