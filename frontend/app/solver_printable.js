@@ -1,7 +1,7 @@
 import { inventoryRow, solverTargetRow } from "./solver_result_rows.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
 import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "./constants.js";
-import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts } from "./formatting.js";
+import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts, formatDisplayList } from "./formatting.js";
 import { formatClipboardIonLabel, solverResultDisplayKeys } from "./solver_payload.js";
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
 import { buildStockClipboardText } from "./stock_report_model.js";
@@ -271,7 +271,7 @@ export function farmerReportStatus(result,t,locale="en") {
   const state=hard||declared.length||gross.length?"blocked":verified?"ok":"review";
   const notices=[];
   if(declared.length)notices.push(t(farmerKey+"declaredBoundNotice",{elements:declared.map(shortIon).join("، ")}));
-  if(gross.length)notices.push(t(farmerKey+"largeExcessNotice",{elements:gross.map(row=>shortIon(row.key)).join(locale==="fa"?"، ":", ")}));
+  if(gross.length)notices.push(t(farmerKey+"largeExcessNotice",{elements:formatDisplayList(gross.map(row=>shortIon(row.key)), locale)}));
   if(hard)notices.push(t(farmerKey+"safetyReviewNotice"));
   if(!verified&&blockers.includes("delivered_target_outside_bounds")&&violations.some(key=>limits[key]?.basis!=="declared"))
     notices.push(t(farmerKey+"numericalToleranceNotice"));

@@ -5,6 +5,7 @@ import {
   buildAlignedRows,
   buildDoseTable,
   formatNumber,
+  formatDisplayList,
   parseDecimalInput,
   sidebarRatioRows,
 } from "../../frontend/app/formatting.js";
@@ -93,4 +94,14 @@ test("milliliter and milligram use shared canonical conversions and preserve tra
   assert.equal(units.formatDoseInput(250, "liquid"), "250");
   assert.equal(units.doseUnitDefinition("solid").symbol, "mg");
   assert.equal(units.doseUnitDefinition("liquid").symbol, "mL");
+});
+
+test("localized display lists preserve canonical identifiers across all six locales", () => {
+  const values = ["N_NO3", "Ca", "Tank A"];
+  assert.equal(formatDisplayList(values, "fa"), "N_NO3، Ca، Tank A");
+  for (const locale of ["en", "de", "es", "nl", "zh"]) {
+    assert.equal(formatDisplayList(values, locale), "N_NO3, Ca, Tank A");
+  }
+  assert.equal(formatDisplayList([], "fa"), "");
+  assert.equal(formatDisplayList(["Ca"], "fa"), "Ca");
 });

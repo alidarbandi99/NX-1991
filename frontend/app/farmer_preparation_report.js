@@ -1,4 +1,5 @@
 import { reportNumber, reportQuantity, reportDose, reportDoseRows, reportSectionText } from "./farmer_report_format.js";
+import { formatDisplayList } from "./formatting.js";
 const key=name=>"solver.farmer."+name;
 function acidLines(advice,t,locale) {
   if(!advice)return [];
@@ -96,7 +97,7 @@ function appendStockScopes(section,plan,t,verified,locale,fertilizerCatalogue) {
     for(const tank of [...(plan.tanks||[])].sort((a,b)=>a.id.localeCompare(b.id)))section.children.push(scopeSection({id:tank.id,title:t(key("prepTank"),{tank:tank.id})+" · "+reportQuantity(tank.liters,"L",locale),items:tank.ingredients||[],plan,t,locale,catalogue:fertilizerCatalogue,tank,verified}));
     const used=new Set((plan.tanks||[]).map(tank=>tank.id));
     const unused=Object.keys(plan.settings?.tanks||{}).sort().filter(id=>!used.has(id));
-    if(unused.length)section.children.push({key:"unusedTanks",title:t(key("unusedTankList"),{tanks:unused.join(locale==="fa"?"، ":", ")}),lines:[]});
+    if(unused.length)section.children.push({key:"unusedTanks",title:t(key("unusedTankList"),{tanks:formatDisplayList(unused, locale)}),lines:[]});
   }
 }
 function appendPreparationChecks(section,plan,separate,t,verified) {

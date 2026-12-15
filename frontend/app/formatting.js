@@ -48,6 +48,11 @@ export function formatNumber(value, formatter = defaultNumberFormatter, locale) 
   return formatted.replace(/[0-9]/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]).replace(".", "٫");
 }
 
+// Shared localized display punctuation; never change scientific identifiers.
+export function formatDisplayList(values, locale = "en") {
+  return values.join(locale === "fa" ? "، " : ", ");
+}
+
 // Display only: keep canonical grams in the solver and saved recipes.
 export function practicalMassParts(grams) {
   if (!Number.isFinite(grams)) return ["—", "g"];
