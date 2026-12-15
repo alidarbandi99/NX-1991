@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Annotated, Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 from uuid import uuid4
 
 import yaml
@@ -17,11 +17,33 @@ from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, BeforeValidator, Field, FiniteFloat, StrictBool, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from api.industrial import router as industrial_router
+from api.nutrition_payload import CalculationResponse as CalculationResponse
+from api.nutrition_payload import FertilizerEntry as FertilizerEntry
+from api.nutrition_payload import FertilizerPayload as FertilizerPayload
+from api.nutrition_payload import InputNumber as InputNumber
+from api.nutrition_payload import InputTarget as InputTarget
+from api.nutrition_payload import InputWaterValue as InputWaterValue
+from api.nutrition_payload import MAX_COLLECTION_ITEMS as MAX_COLLECTION_ITEMS
+from api.nutrition_payload import MAX_MAPPING_ITEMS as MAX_MAPPING_ITEMS
+from api.nutrition_payload import MAX_NAME_LENGTH as MAX_NAME_LENGTH
+from api.nutrition_payload import MAX_TEXT_LENGTH as MAX_TEXT_LENGTH
+from api.nutrition_payload import NutrientSolutionPayload as NutrientSolutionPayload
+from api.nutrition_payload import RecipePayload as RecipePayload
+from api.nutrition_payload import RecipeRequest as RecipeRequest
+from api.nutrition_payload import RecommendationRequest as RecommendationRequest
+from api.nutrition_payload import SolveFertilizerEntry as SolveFertilizerEntry
+from api.nutrition_payload import SolveRequest as SolveRequest
+from api.nutrition_payload import SolveResponse as SolveResponse
+from api.nutrition_payload import StockPlanRequest as StockPlanRequest
+from api.nutrition_payload import StockPlanResponse as StockPlanResponse
+from api.nutrition_payload import StockSettingsMigrationRequest as StockSettingsMigrationRequest
+from api.nutrition_payload import WaterProfilePayload as WaterProfilePayload
+from api.nutrition_payload import _reject_scientific_bool as _reject_scientific_bool
 from api.plant_tissue import router as plant_tissue_router
 from api.science_modules import router as science_router
 from horticalc import __version__
@@ -55,13 +77,13 @@ from horticalc.data_io import (
     validate_catalogue_namespace,
 )
 from horticalc.fertilizer_migration import convert_catalogue_references, migrate_recipe_references
-from horticalc.injection_session import (
-    SessionPreviewSettings,
-    preview_injection_session,
-)
-from horticalc.injection_trace import SessionTraceSettings, preview_session_trace
+from horticalc.injection_session import SessionPreviewSettings as SessionPreviewSettings
+from horticalc.injection_session import preview_injection_session
+from horticalc.injection_trace import SessionTraceSettings as SessionTraceSettings
+from horticalc.injection_trace import preview_session_trace
 from horticalc.inventory_uncertainty import validate_inventory_options
-from horticalc.lab_nutrition import LabNutritionContext, apply_lab_priorities, mark_lab_draft, restrict_lab_proposal
+from horticalc.lab_nutrition import LabNutritionContext as LabNutritionContext
+from horticalc.lab_nutrition import apply_lab_priorities, mark_lab_draft, restrict_lab_proposal
 from horticalc.material_quality import (
     active_catalogue_reference_map,
     audit_material,
@@ -120,7 +142,8 @@ from horticalc.solver_history import (
 )
 from horticalc.stock_acid import AcidProduct, IrrigationAcidAdvice, SupplementalAcidProduct, WaterAcidAdvice
 from horticalc.stock_injection import plan_stock_injection
-from horticalc.stock_models import InjectionSettings, StockSettings, StockWater, migrate_stock_settings
+from horticalc.stock_models import InjectionSettings as InjectionSettings
+from horticalc.stock_models import StockSettings, StockWater, migrate_stock_settings
 from horticalc.stock_preparation_evidence import material_fingerprint, verify_prepared_acid_receipt
 from horticalc.stock_solutions import (
     plan_stock_solutions,
@@ -143,10 +166,6 @@ from horticalc.water_evidence import WaterValue, WaterValueError, validate_water
 logger = logging.getLogger(__name__)
 
 MAX_REQUEST_BODY_BYTES = 1_048_576
-MAX_COLLECTION_ITEMS = 1_000
-MAX_MAPPING_ITEMS = 256
-MAX_NAME_LENGTH = 200
-MAX_TEXT_LENGTH = 4_000
 SESSION_COOKIE_NAME = "horticalc_session"
 SESSION_TOKEN_ENV = "HORTICALC_SESSION_TOKEN"
 DESKTOP_ROUTE_PREFIXES = (
@@ -314,35 +333,6 @@ _saved_resource_lock = threading.RLock()
 FRONTEND_DIR = app_root() / "frontend"
 
 
-def _reject_scientific_bool(value: Any) -> Any:
-    if isinstance(value, bool):
-        raise ValueError("Scientific input must be numeric, not boolean")
-    return value
-
-
-InputNumber = Annotated[FiniteFloat, BeforeValidator(_reject_scientific_bool)]
-InputTarget = Annotated[float, BeforeValidator(_reject_scientific_bool)]
-InputWaterValue = Annotated[WaterValue, BeforeValidator(_reject_scientific_bool)]
-
-
-class FertilizerEntry(BaseModel):
-    name: str = Field(max_length=MAX_NAME_LENGTH)
-    grams: InputNumber = Field(ge=0)
-
-
-class FertilizerPayload(BaseModel):
-    name: str = Field(max_length=MAX_NAME_LENGTH)
-    liquid: bool
-    weight_factor: float | None = None
-    comp: Dict[str, float] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    solver_max_dose_per_l: FiniteFloat | None = Field(default=None, ge=0)
-    chemistry_identity: Dict[str, Any] | None = Field(default=None, max_length=3)
-    family_id: str | None = Field(default=None, max_length=MAX_NAME_LENGTH)
-    label_source: str | None = Field(default=None, max_length=4000)
-    label_percent: Dict[str, InputNumber] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    catalogue_id: str | None = Field(default=None, max_length=MAX_NAME_LENGTH)
-
-
 class PreferencesPayload(BaseModel):
     theme: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
     locale: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
@@ -360,193 +350,6 @@ class PreferencesPayload(BaseModel):
 
 class SolverHistoryPinPayload(BaseModel):
     pinned: bool
-
-
-class RecipeRequest(BaseModel):
-    ph_adjuster_names: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
-    inventory_uncertainty: Dict[str, Any] | None = Field(default=None, max_length=4)
-    solution_chemistry: Dict[str, Any] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    liters: InputNumber = Field(default=10.0, gt=0)
-    fertilizers: List[FertilizerEntry] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
-    urea_as_nh4: bool = False
-    water_profile_name: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    water_profile: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    stock_solution: StockSettings | None = None
-    water_mg_l: Optional[Dict[str, InputWaterValue]] = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    ro_mg_per_l: Dict[str, InputWaterValue] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    osmosis_percent: InputNumber | None = Field(default=None, ge=0, le=100)
-
-
-class CalculationResponse(BaseModel):
-    inventory_uncertainty: Dict[str, Any] | None = None
-    solution_chemistry: Dict[str, Any] | None = None
-    liters: float
-    elements_mg_per_l: Dict[str, float]
-    oxides_mg_per_l: Dict[str, float]
-    ions_mmol_per_l: Dict[str, float]
-    ions_meq_per_l: Dict[str, float]
-    ion_balance: Dict[str, float | str]
-    fertilizer_elements_mg_per_l: Dict[str, float]
-    fertilizer_contributions_mg_per_l: Dict[str, Dict[str, float]]
-    contribution_balance: Dict[str, Any]
-    fertilizer_oxides_mg_per_l: Dict[str, float]
-    fertilizer_ions_mmol_per_l: Dict[str, float]
-    fertilizer_ions_meq_per_l: Dict[str, float]
-    fertilizer_ion_balance: Dict[str, float | str]
-    ec_fertilizer: Dict[str, Any]
-    water_elements_mg_per_l: Dict[str, float]
-    water_data_status: Dict[str, str]
-    water_evidence: Dict[str, Any]
-    water_calculation_provisional: bool
-    water_elements_verified_mg_per_l: Dict[str, float | None]
-    final_elements_verified_mg_per_l: Dict[str, float | None]
-    water_oxides_mg_per_l: Dict[str, float]
-    water_ions_mmol_per_l: Dict[str, float]
-    water_ions_meq_per_l: Dict[str, float]
-    water_ion_balance: Dict[str, float | str]
-    ec: Dict[str, Any]
-    ec_water: Dict[str, Any]
-    npk_metrics: Dict[str, Any]
-    sluijsmann: Dict[str, Any]
-    water_blend: Dict[str, Any]
-    osmosis_percent: float
-
-
-class SolveRequest(BaseModel):
-    tissue_wue: TissueRequest | None = None
-    lab_context: LabNutritionContext | None = None
-    stock_settings: StockSettings | None = None
-    ph_adjuster_names: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
-    inventory_uncertainty: Dict[str, Any] | None = Field(default=None, max_length=4)
-    evaluate_remedies: bool = False
-    balance_farmer_draft: bool = False
-    auto_stock_acid: bool = False
-    advisory_nutrient_bounds: bool = False
-    solution_chemistry: Dict[str, Any] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    fertilizer_stock_kg: Dict[str, InputNumber] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    fertilizer_prices_per_kg: Dict[str, InputNumber] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    targets: Dict[str, InputTarget] = Field(default_factory=dict, max_length=MAX_MAPPING_ITEMS)
-    nutrient_bounds_mg_per_l: Dict[str, Dict[str, Any]] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    liters: InputNumber = Field(default=10.0, gt=0)
-    water_profile: Optional[Dict[str, Any]] = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    fertilizers_allowed: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
-    fixed_grams: Dict[str, InputNumber] = Field(default_factory=dict, max_length=MAX_MAPPING_ITEMS)
-    urea_as_nh4: bool = False
-    solver_config: Dict[str, Any] = Field(default_factory=dict, max_length=MAX_MAPPING_ITEMS)
-
-
-class RecommendationRequest(SolveRequest):
-    pass
-
-
-class SolveFertilizerEntry(BaseModel):
-    name: str = Field(max_length=MAX_NAME_LENGTH)
-    grams: float
-
-
-class SolveResponse(BaseModel):
-    liters: float
-    solver_model: str
-    fertilizers: List[SolveFertilizerEntry]
-    objective_elements: List[str]
-    ignored_elements: List[str]
-    target_priorities: Dict[str, Dict[str, int]]
-    priority_stages: List[Dict[str, int | float]]
-    targets_mg_per_l: Dict[str, float]
-    achieved_elements_mg_per_l: Dict[str, float]
-    errors_mg_per_l: Dict[str, float]
-    errors_percent: Dict[str, float]
-    nutrient_diagnostics: Dict[str, Any]
-    delivery_plan: Dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
-    delivery_error: str | None = Field(default=None, exclude_if=lambda value: value is None)
-    delivery_checks: Dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
-    stock_acid_fixed_doses: Dict[str, float] | None = Field(default=None, exclude_if=lambda value: value is None)
-
-
-class WaterProfilePayload(BaseModel):
-    name: str = Field(max_length=MAX_NAME_LENGTH)
-    source: Optional[str] = Field(default="", max_length=MAX_TEXT_LENGTH)
-    mg_per_l: Dict[str, InputWaterValue] = Field(default_factory=dict, max_length=MAX_MAPPING_ITEMS)
-    ro_mg_per_l: Dict[str, InputWaterValue] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    osmosis_percent: InputNumber | None = Field(default=0, ge=0, le=100)
-
-
-class NutrientSolutionPayload(BaseModel):
-    name: str = Field(max_length=MAX_NAME_LENGTH)
-    source: Optional[str] = Field(default="", max_length=MAX_TEXT_LENGTH)
-    targets_mg_per_l: Dict[str, InputTarget] = Field(default_factory=dict, max_length=MAX_MAPPING_ITEMS)
-    liters: Optional[InputNumber] = Field(default=None, gt=0)
-    water_profile: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    water_mg_l: Dict[str, InputWaterValue] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    ro_mg_per_l: Dict[str, InputWaterValue] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    osmosis_percent: Optional[InputNumber] = Field(default=None, ge=0, le=100)
-    fertilizers_allowed: Optional[List[str]] = Field(default=None, max_length=MAX_COLLECTION_ITEMS)
-    fixed_grams: Optional[Dict[str, InputNumber]] = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    ph_adjuster_names: Optional[List[str]] = Field(default=None, max_length=MAX_COLLECTION_ITEMS)
-    urea_as_nh4: Optional[bool] = None
-    solver_config: Optional[Dict[str, Any]] = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    nutrient_bounds_mg_per_l: Dict[str, Dict[str, Any]] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    inventory_uncertainty: Dict[str, Any] | None = Field(default=None, max_length=4)
-    solution_chemistry: Dict[str, Any] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    fertilizer_stock_kg: Dict[str, InputNumber] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    fertilizer_prices_per_kg: Dict[str, InputNumber] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    stock_solution: StockSettings | None = None
-    advisory_nutrient_bounds: StrictBool | None = None
-    overwrite: bool = False
-
-
-class RecipePayload(BaseModel):
-    ph_adjuster_names: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
-    name: str = Field(max_length=MAX_NAME_LENGTH)
-    liters: InputNumber = Field(default=10.0, gt=0)
-    fertilizers: List[FertilizerEntry] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
-    fertilizers_allowed: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
-    urea_as_nh4: bool = False
-    water_profile: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    water_mg_l: Optional[Dict[str, InputWaterValue]] = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    ro_mg_per_l: Dict[str, InputWaterValue] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    osmosis_percent: InputNumber | None = Field(default=None, ge=0, le=100)
-    solver_config: Dict[str, Any] = Field(default_factory=dict, max_length=MAX_MAPPING_ITEMS)
-    stock_solution: StockSettings | None = None
-    inventory_uncertainty: Dict[str, Any] | None = Field(default=None, max_length=4)
-    solution_chemistry: Dict[str, Any] | None = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-
-
-class StockPlanRequest(BaseModel):
-    recipe: RecipeRequest
-    settings: StockSettings = Field(default_factory=StockSettings)
-    suggest_assignments: bool = False
-    assess_chemistry: bool = True
-    preview_separation: bool = False
-    preview_dilution: bool = False
-    injection: InjectionSettings | None = None
-    session_preview: SessionPreviewSettings | None = None
-    session_trace: SessionTraceSettings | None = None
-    acid_receipt_fingerprint: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
-
-
-class StockSettingsMigrationRequest(BaseModel):
-    settings: Dict[str, Any] = Field(max_length=MAX_MAPPING_ITEMS)
-
-
-class StockPlanResponse(BaseModel):
-    liters: FiniteFloat
-    mode: str
-    delivery: Dict[str, Any]
-    ingredients: List[Dict[str, Any]]
-    tanks: List[Dict[str, Any]]
-    complete: bool
-    exportable: bool
-    makeup_water_liters: FiniteFloat
-    findings: List[Dict[str, Any]]
-    settings: StockSettings
-    final_solution: CalculationResponse | None
-    separation_preview: Dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
-    dilution_preview: Dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
-    precipitation_chemistry: Dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
-    injection_plan: Dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
-    session_preview: Dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
-    session_trace: Dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 async def _parse_request_payload(request: Request) -> dict:
