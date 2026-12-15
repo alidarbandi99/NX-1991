@@ -4,23 +4,14 @@ import math
 
 from .material_quality import audit_material, material_family
 from .nutrient_diagnostics import target_deltas
-from .solver import (
-    _fertilizer_element_contrib_per_g,
-    _fertilizer_stock_kg,
-    farmer_fit_score,
-    farmer_form_review_enabled,
-    solve_recipe_data,
-    unallocated_nitrogen_forms,
-)
+from .solver import solve_recipe_data
+from .solver_problem import _fertilizer_element_contrib_per_g, _fertilizer_stock_kg
+from .solver_review import farmer_fit_score, farmer_form_review_enabled, unallocated_nitrogen_forms
 from .stock_acid import AcidProduct
 from .stock_models import StockSettings, StockWater
-from .stock_solutions import (
-    CHELATES,
-    METAL_SALTS,
-    dilute_stock_water,
-    metal_form,
-    plan_stock_solutions,
-)
+from .stock_compatibility import CHELATES, METAL_SALTS, metal_form
+from .stock_delivery_balance import dilute_stock_water
+from .stock_solutions import plan_stock_solutions
 from .validation import non_negative_float
 
 

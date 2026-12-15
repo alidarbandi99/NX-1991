@@ -13,7 +13,6 @@ from .material_quality import (
     assay_fingerprint,
     audit_material,
     catalogue_reference_material,
-    material_family,
 )
 from .stock_acid import AcidProduct as AcidProduct
 from .stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
@@ -53,37 +52,10 @@ from .stock_preparation_evidence import preparation_ec_report
 from .stock_preparation_evidence import preparation_snapshot as preparation_snapshot
 from .stock_preparation_evidence import prepared_acid_receipt
 from .stock_preparation_evidence import verify_prepared_acid_receipt as verify_prepared_acid_receipt
+from .stock_solubility import _solubility_comparison_signature as _solubility_comparison_signature
 from .stock_solubility import screen_stock_solubility, screen_stock_temperature_range
+from .stock_solubility import stock_material_solubility_evidence as stock_material_solubility_evidence
 from .validation import non_negative_float, positive_float
-
-def _solubility_comparison_signature(material):
-    family = material_family(material)
-    return {
-        "family_id": family["id"] if family else None,
-        "comp": material.comp,
-        "unit": "mL" if material.liquid else "g",
-        "weight_factor": material.weight_factor,
-    }
-
-
-def stock_material_solubility_evidence(material, molar_masses):
-    quality = audit_material(material, molar_masses)
-    reference = catalogue_reference_material(material, stock_solubility._references())
-    result = screen_stock_solubility(
-        reference.name,
-        "mL" if material.liquid else "g",
-        0,
-        None,
-        material_fingerprint(reference),
-        assay_fingerprint=assay_fingerprint(reference),
-        product_document_id=quality.get("commercial_evidence", {}).get("selected_document_id"),
-        comparison_signature=_solubility_comparison_signature(material),
-    )
-    result["catalogue_status"] = (
-        "reference_available" if result.get("reason") == "missing_temperature" else "unresolved"
-    )
-    return result
-
 
 def plan_stock_solutions(
     recipe: dict,

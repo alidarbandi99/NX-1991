@@ -9,6 +9,9 @@ from functools import lru_cache
 from importlib.resources import files
 from math import isclose, isfinite
 
+from .material_quality import assay_fingerprint, audit_material, catalogue_reference_material, material_family
+from .stock_preparation_evidence import material_fingerprint
+
 
 @lru_cache(maxsize=1)
 def _references() -> dict:
@@ -736,3 +739,32 @@ def screen_stock_temperature_range(
         "temperature_guidance": _temperature_guidance(samples, qualified, current_c, minimum_c),
         "samples": samples,
     }
+
+
+def _solubility_comparison_signature(material):
+    family = material_family(material)
+    return {
+        "family_id": family["id"] if family else None,
+        "comp": material.comp,
+        "unit": "mL" if material.liquid else "g",
+        "weight_factor": material.weight_factor,
+    }
+
+
+def stock_material_solubility_evidence(material, molar_masses):
+    quality = audit_material(material, molar_masses)
+    reference = catalogue_reference_material(material, _references())
+    result = screen_stock_solubility(
+        reference.name,
+        "mL" if material.liquid else "g",
+        0,
+        None,
+        material_fingerprint(reference),
+        assay_fingerprint=assay_fingerprint(reference),
+        product_document_id=quality.get("commercial_evidence", {}).get("selected_document_id"),
+        comparison_signature=_solubility_comparison_signature(material),
+    )
+    result["catalogue_status"] = (
+        "reference_available" if result.get("reason") == "missing_temperature" else "unresolved"
+    )
+    return result
