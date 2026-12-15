@@ -92,7 +92,7 @@ function verifyPlan(result,payload,scenario) {
   if(!checks.can_apply)assert.ok(checks.blocking_reasons.length);
 }
 function reportNumeric(raw) {
-  return Number(String(raw).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬,\s\u200e\u200f]/g,"").replace("٫",".").replace(/^≥/,""));
+  return Number(String(raw).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬,\s\u200e\u200f]/g,"").replace("٫",".").replace(/^≥/,"").replace("−","-").replace("×10^","e"));
 }
 function verifyReportValue(text,verified,known) {
   if(!Number.isFinite(verified)&&!Number.isFinite(known)){assert.equal(text,"—");return;}

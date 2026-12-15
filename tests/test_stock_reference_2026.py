@@ -276,3 +276,23 @@ def test_last_magnesium_source_is_not_lost_to_remove_pair_warning():
     assert MG in result["recommended_names"]
     assert "pair_risk" in result["delivery_checks"]["blocking_reasons"]
     assert not result["delivery_checks"]["acceptance"]["operational"]
+
+
+def test_stock_preparation_order_follows_composition_in_swapped_tanks():
+    ref = next(x for x in REFERENCES if x["page"] == 53)
+    recipe, _, amounts = reference_case(ref)
+    assignments = {n: ("B" if n in (CA, KN) or "EDTA" in n or "EDDHA" in n else "A") for n in amounts}
+    plan = plan_stock_solutions(
+        {"liters": recipe["liters"], "fertilizers": [{"name": n, "grams": g} for n, g in amounts.items()]},
+        StockWater(**WATER),
+        StockSettings(mode="ab", assignments=assignments),
+        REPLAY,
+        MM,
+    )
+    guides = {tank["id"]: tank["preparation_guide"] for tank in plan["tanks"]}
+    assert guides["B"]["ordered"] == [CA, KN]
+    assert guides["B"]["profile"] == "nitrate"
+    assert len(guides["B"]["chelates"]) == 4
+    assert guides["A"]["ordered"] == [MAP, MG]
+    assert guides["A"]["profile"] == "phosphate_sulfate"
+    assert not guides["A"]["chelates"]

@@ -78,3 +78,39 @@ test("tank-specific acid and pH guidance distinguishes zero, missing and calcula
   assert.ok(!get(true,"C").children.find(x=>x.key==="tankSteps").lines.includes(t("solver.farmer.prepStepAcid")));
   assert.ok(farmerPreparationSection(plan,t,true).children.some(x=>x.key==="storage"));
 });
+
+test("single final volume and separate liquid displacement remain distinct in direct mode",()=>{
+  const text=farmerPreparationLines({mode:"direct",complete:true,liters:500,
+    delivery:{carrier_water_liters:499.75},ingredients:[{name:"Liquid",assignment:"separate",unit:"mL",separate_delivery_ml:250}]},t,false).join("\n");
+  assert.match(text,/directVolume:500 L/);
+  assert.match(text,/waterBasis:499.75 L 500 L/);
+  assert.match(text,/Liquid \| 250 mL/);
+  assert.doesNotMatch(text,/feedRatio|batchShare|stockPh/);
+});
+
+test("twelve tanks stay ordered and distinguish full preparation from withdrawal",async()=>{
+  const {farmerPreparationSection}=await import("../../frontend/app/farmer_preparation_report.js");
+  const tanks=[..."LKJIHGFEDCBA"].map(id=>({id,liters:500,dose_ml:200000,dose_l_per_final_m3:10,
+    ingredients:[{name:"KN",unit:"g",recipe_amount:40,stock_amount:100}]}));
+  const plan={mode:"multi",complete:true,liters:20000,tanks,ingredients:[{parts:[{},{}]}]};
+  const result=farmerPreparationSection(plan,t,false);
+  assert.deepEqual(result.children.filter(c=>c.key==="tank").map(c=>c.scope),[..."ABCDEFGHIJKL"]);
+  assert.ok(result.leadLines.includes("solver.farmer.splitNote"));
+  for(const scope of result.children.slice(0,12)){
+    assert.deepEqual(scope.rows,[["KN","100 g"]]);
+    assert.ok(scope.lines.includes("solver.farmer.batchShare:200 L 20,000 L"));
+    assert.ok(scope.lines.includes("solver.farmer.feedRatio:10 L"));
+  }
+  assert.equal(tanks[0].id,"L");
+});
+
+test("Haifa condition stays scoped to the MgSO4 stock and blocks order while unresolved",()=>{
+  const plan={mode:"ab",complete:true,tanks:[{id:"A",liters:1000,preparation_guide:{ordered:["MAP","MgSO4"]}},
+    {id:"B",liters:1000,preparation_guide:{profile:"nitrate",ordered:["MgN","CaN"],chelates:["Fe"]}}],
+    findings:[{tank:"A",code:"pair_risk",risks:["magnesium_phosphorus"],ph_condition:"unknown"}]};
+  const [a,b]=farmerPreparationLines(plan,t,false).join("\n").split("solver.farmer.prepTank:B");
+  assert.match(a,/maxMgPh/);
+  assert.doesNotMatch(a,/mixOrder|stockPh/);
+  assert.doesNotMatch(b,/maxMgPh/);
+  assert.match(b,/stockPh.*5–7[\s\S]*1\. MgN\n2\. CaN\n.*lateChelates.*Fe/);
+});

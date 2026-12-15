@@ -20,7 +20,24 @@ export function jpegPagesPdf(pages) {
   append(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
   return new Blob(chunks,{type:"application/pdf"});
 }
-export async function makeWaterReportPdf(text,rtl) {
+// Use the report's own cells. Splitting the clipboard version on pipes loses
+// multiline commercial labels and may detach a dose from its material.
+async function nutritionBlocks(model) {
+  const {reportSectionText}=await import("./farmer_report_format.js");
+  const [prep,...rest]=model.sections;
+  const blocks=[{heading:model.title},model.statusTitle,...model.notices,model.context,
+    ...reportSectionText({...prep,children:[]})];
+  for(const scope of prep.children) {
+    blocks.push({heading:scope.title},...(scope.leadLines||[]));
+    if(scope.rows?.length)blocks.push({cells:scope.headers,header:true,scope:scope.title},
+      ...scope.rows.map(cells=>({cells,scope:scope.title})));
+    blocks.push(...(scope.lines||[]));
+    for(const child of scope.children||[])blocks.push(...reportSectionText(child));
+  }
+  for(const section of rest)blocks.push({heading:section.title},...reportSectionText(section).slice(1));
+  return blocks.filter(x=>x!=null);
+}
+export async function makeWaterReportPdf(text,rtl,model) {
   await document.fonts?.ready;
   const width=1240,height=1754,margin=84,lineHeight=36,pages=[];
   let canvas,ctx,y;
@@ -28,7 +45,7 @@ export async function makeWaterReportPdf(text,rtl) {
     canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
     ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);
     ctx.fillStyle="#176b55";ctx.fillRect(margin,54,width-2*margin,5);
-    ctx.fillStyle="#16372c";ctx.font="26px sans-serif";ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=112;
+    ctx.fillStyle="#16372c";ctx.font=model?"26px Vazirmatn, sans-serif":"26px sans-serif";ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=112;
   }
   async function finish() {
     ctx.fillStyle="#176b55";ctx.font="23px sans-serif";ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-50);
@@ -40,7 +57,35 @@ export async function makeWaterReportPdf(text,rtl) {
     ctx.fillText(line,rtl?width-margin:margin,y);y+=lineHeight;
   }
   start();
-  for(const para of text.split("\n")) {
+  function band(title) {
+    ctx.fillStyle="#176b55";ctx.fillRect(margin,y-32,width-2*margin,52);
+    ctx.fillStyle="#fff";ctx.fillText(title,rtl?width-margin-16:margin+16,y+3,width-2*margin-32);
+    ctx.fillStyle="#16372c";y+=60;
+  }
+  const blocks=model?await nutritionBlocks(model):text.split("\n");
+  for(const para of blocks) {
+    if(para.heading!=null) {
+      if(y>height-margin-240){await finish();start();}
+      y+=12;band(para.heading);continue;
+    }
+    if(para.cells) {
+      const [name,amount]=para.cells;
+      const labels=name.split("\n");
+      if(y+labels.length*lineHeight+10>height-margin){await finish();start();band(para.scope);}
+      ctx.fillStyle=para.header?"#d3eae2":"#f1f7f4";
+      ctx.fillRect(margin,y-28,width-2*margin,labels.length*lineHeight+6);
+      ctx.fillStyle="#16372c";
+      ctx.textAlign=rtl?"left":"right";
+      ctx.fillText(amount,rtl?margin+14:width-margin-14,y,310);
+      ctx.textAlign=rtl?"right":"left";
+      for(const label of labels){
+        ctx.direction=rtl&&/[\u0600-\u06ff]/u.test(label)?"rtl":"ltr";
+        ctx.fillText(label,rtl?width-margin-14:margin+14,y,width-2*margin-360);
+        y+=lineHeight;
+      }
+      ctx.direction=rtl?"rtl":"ltr";
+      y+=10;continue;
+    }
     if(!para.trim()) {y+=lineHeight/2;continue;}
     let line="";
     for(const word of para.split(/\s+/)) {

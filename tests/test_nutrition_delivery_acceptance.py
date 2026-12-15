@@ -2,6 +2,8 @@
 
 import pytest
 
+from tests.stock_layout_cases import CASES, check_layout
+
 LAYOUTS = [
     pytest.param("direct", 0, id="direct"),
     pytest.param("ab", 2, id="ab"),
@@ -182,3 +184,9 @@ def test_direct_manual_calculation_blends_measured_water(api_client, raw, revers
     else:
         assert report["water_elements_mg_per_l"]["Ca"] == pytest.approx(expected)
         assert report["elements_mg_per_l"]["Ca"] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("layout", ["direct", "ab", "multi"], ids=["direct", "AB", "12-active"])
+@pytest.mark.parametrize(("index", "variant"), CASES)
+def test_farmer_stock_challenges(layout, index, variant):
+    check_layout(layout, index, variant)

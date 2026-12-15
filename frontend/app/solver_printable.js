@@ -267,6 +267,17 @@ function largeTargetExcess(result) {
     return Number.isFinite(target)&&target>0&&Number.isFinite(value)&&value>=2*target?[{key,value,target,ratio:value/target,lower:!Number.isFinite(measured)}]:[];
   }).sort((a,b)=>b.ratio-a.ratio);
 }
+function appendBlockingNotices(blockers,notices,t) {
+  for (const reason of blockers) {
+    const key=farmerKey+reason;
+    const label=t(key,{}, {optional:true});
+    if(label!==key&&!notices.includes(label))notices.push(label);
+  }
+}
+function recipeTitle(state,checks,t) {
+  const ready=state==="review"&&checks.acceptance?.numerical===true&&checks.can_apply===true&&!checks.blocking_reasons?.length;
+  return t(farmerKey+(ready?"formulaReady":"state_"+state));
+}
 export function farmerReportStatus(result,t,locale="en") {
   const checks=result?.delivery_checks||{};
   const blockers=checks.blocking_reasons||[];
@@ -285,13 +296,9 @@ export function farmerReportStatus(result,t,locale="en") {
     notices.push(t(farmerKey+"numericalToleranceNotice"));
   if(!verified&&(blockers.includes("delivered_targets_unverified")||blockers.includes("nutrient_targets_unverified")))
     notices.push(t(farmerKey+"unknownEvidenceNotice"));
-  if(!verified&&!notices.length)notices.push(t(farmerKey+"reviewRequired"));
-  for (const reason of blockers) {
-    const key=farmerKey+reason;
-    const label=t(key,{}, {optional:true});
-    if(label!==key&&!notices.includes(label))notices.push(label);
-  }
-  return {state,title:t(farmerKey+"state_"+state),notices,verified,gross,declared};
+  if(!verified&&!notices.length&&!checks.acceptance?.numerical)notices.push(t(farmerKey+"reviewRequired"));
+  appendBlockingNotices(blockers,notices,t);
+  return {state,title:recipeTitle(state,checks,t),notices,verified,gross,declared};
 }
 
 export function finalReviewLines(result,t,locale,status=farmerReportStatus(result,t,locale)) {
@@ -324,11 +331,24 @@ function preparationControl(result,t) {
   return {key:"control",title:t(farmerKey+"controlTitle"),lines,expandable:true};
 }
 
+function preparationNotices(preparation,status,result,t) {
+  if(status.state==="blocked") {
+    // The standalone preparation panel must retain the same safety notices.
+    preparation.safetyNotices=[status.title,...status.notices];
+  } else if(!status.verified&&result?.delivery_plan?.mode==="direct"&&result.delivery_plan.complete
+    &&result.delivery_checks?.acceptance?.numerical&&result.delivery_checks.can_apply
+    &&!result.delivery_plan.delivery?.manual_ph?.direct?.water_treatment&&!result.delivery_plan.delivery?.irrigation_acid
+    &&!result.delivery_plan.ingredients?.some(item=>item.unit==="mL")) {
+    preparation.children.find(section=>section.key==="sequence")?.lines.unshift(t(farmerKey+"directMethod"));
+  }
+}
+
 export function buildPracticalFarmerDocument({result,t,fertilizerCatalogue=[],fertilizerKinds={},locale="en",liters}) {
   const status=farmerReportStatus(result,t,locale);
   const [summary,details]=farmerComparisonSections(result,t,locale);
-  const volume=reportQuantity(liters,"L",locale);
+  const volume=reportQuantity(result?.delivery_plan?.liters??result?.liters??liters,"L",locale);
   const preparation=farmerPreparationSection(result?.delivery_plan,t,status.verified&&status.state==="ok",{locale,fertilizerCatalogue});
+  preparationNotices(preparation,status,result,t);
   const catalogue=new Map(fertilizerCatalogue.map(item=>[item.name,item]));
   const doses=reportDoseRows((result?.fertilizers||[]).map(item=>{
     const material=catalogue.get(item.name);
@@ -336,6 +356,12 @@ export function buildPracticalFarmerDocument({result,t,fertilizerCatalogue=[],fe
     const planned=result?.delivery_plan?.ingredients?.find(row=>row.name===item.name)?.unit;
     return {name:item.name,amount:item.grams,unit:planned||(kind==="liquid"?"mL":kind==="solid"?"g":"—")};
   }),fertilizerCatalogue,locale);
+  // A missing stock plan must not conceal the calculated amounts or invent a tank.
+  if(!result?.delivery_plan&&doses.length) {
+    preparation.headers=[t("common.fertilizer"),t("common.amount")];
+    preparation.rows=doses.map(row=>row.values);
+    preparation.rowMeta=doses.map(row=>row.meta);
+  }
   const finalWarnings=finalReviewLines(result,t,locale,status);
   const technical=[...new Set(diagnosticWarningLines(result,t,value=>reportNumber(value,locale),{farmerReport:true}))];
   const sections=[preparation,summary];
@@ -345,8 +371,8 @@ export function buildPracticalFarmerDocument({result,t,fertilizerCatalogue=[],fe
       rows:doses.map(row=>row.values),rowMeta:doses.map(row=>row.meta),leadLines:[t(farmerKey+"totalDoseNote"),
         ...(doses.some(row=>row.meta.unit==="g"&&row.meta.amount<.001)?[t(farmerKey+"traceDoseNote")]:[])],
       lines:doses.length?[]:[t("solver.noFertilizersCalculated")],expandable:true},
-    {key:"technical",title:t(farmerKey+"nominalDiagnostics"),lines:technical,expandable:true},preparationControl(result,t));
-  return {title:t("solver.clipboardTitle"),verified:status.verified,status:status.state,statusTitle:status.title,
+    {key:"technical",title:t("solver.clipboardTitle")+" · "+t(farmerKey+"nominalDiagnostics"),lines:technical,expandable:true},preparationControl(result,t));
+  return {title:t(farmerKey+"formulaTitle"),verified:status.verified,status:status.state,statusTitle:status.title,
     notices:status.notices,context:t("stock.context",{volume}),sections};
 }
 export function farmerDocumentText(doc) {

@@ -665,7 +665,10 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
           if(revision!==reportRevision||solver.lastResult!==result||panel.hidden)return;
           output.replaceChildren();
           const section=report?.document?.sections.find(item=>item.key==="preparation");
-          if(section)renderFarmerReportSection(output,section,i18n.getLocale());
+          if(section) {
+            for(const warning of section.safetyNotices||[])output.append(node("p","nutrition-report-notice",warning));
+            renderFarmerReportSection(output,section,i18n.getLocale());
+          }
           else output.textContent=t("noResult");
         }).catch(error=>{if(revision===reportRevision){output.textContent=t("noResult");notifications.reportError(error);}});
       }
@@ -797,7 +800,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
           preparation.dataset.reportDetail = "prepPlan";
           preparation.addEventListener("click", () => open("prepPlan"));
           commands.append(preparation);
-          addNutritionReportActions({commands,text,i18n,notifications,current,copyLabel:t("copy")});
+          addNutritionReportActions({commands,text,model:report.document,i18n,notifications,current,copyLabel:t("copy")});
           body.insertBefore(commands, reportContent);
           const diagnostics=output.querySelector("[data-report-diagnostics]");
           if(diagnostics&&result.nutrient_diagnostics?.inventory_uncertainty)transfer(q("solverInventoryResult"),diagnostics);

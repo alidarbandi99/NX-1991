@@ -852,6 +852,31 @@ CHELATES = {"edta", "dtpa", "eddha", "hbed"}
 METAL_SALTS = {"sulfate", "nitrate", "chloride"}
 
 
+def _preparation_guide(names, fertilizers):
+    """Haifa two-tank preparation table. Partial order only, never a compatibility decision."""
+    nitrate = ("ammonium_nitrate", "magnesium_nitrate", "calcium_nitrate", "potassium_nitrate")
+    phosphate = ("potassium_sulfate", "mkp", "map", "potassium_nitrate", "magnesium_sulfate")
+    families = {n: _family(fertilizers[n]) for n in sorted(names)}
+    # Greenhouse calcium nitrate double salt, Haifa Cal GG SDS section 1.
+    families = {n: "calcium_nitrate" if f == "calcium_ammonium_nitrate" else f for n, f in families.items()}
+    present = set(families.values())
+    a = bool(present.intersection(nitrate[:-1]))
+    b = bool(present.intersection(phosphate) - {"potassium_nitrate"})
+    chelates = [n for n in families if metal_form(fertilizers[n]) in CHELATES]
+    order = nitrate if a and not b else phosphate if b and not a else ()
+    ordered = [n for family in order for n, value in families.items() if value == family]
+    # Do not prescribe a pH range for mixed or unidentified bulk products.
+    known = all(
+        n in ordered or n in chelates or f in {"borax", "boron_acid", "molybdate_sodium"} for n, f in families.items()
+    )
+    return {
+        "source": "https://www.haifa-group.com/how-prepare-fertilizer-solutions-two-tank-system",
+        "ordered": ordered if len(ordered) > 1 else [],
+        "chelates": chelates,
+        "profile": ("nitrate" if a else "phosphate_sulfate") if known and order else None,
+    }
+
+
 def _stock_parts(settings, assignments, doses, tanks, fertilizers, liters, suggest, adjusters):
     """Water-fill compatible nitrate stocks by delivered concentration (Yara 2026 p.32).
 
@@ -984,21 +1009,31 @@ def _suggest_assignments(
         # Yara pp.32,36: avoid a strongly acidic or phosphate-rich location for chelates.
         chelated = metal_form(fertilizers[name]) in CHELATES
 
-        def placement(key, chelated=chelated):
-            if not chelated:
+        phosphate = fertilizers[name].comp.get("P2O5", 0) > 0
+
+        def placement(key, chelated=chelated, phosphate=phosphate):
+            if not (chelated or phosphate):
                 return (False, False)
             ph = (tanks[key].get("chemistry_evidence") or {}).get("measured_ph")
             return (
-                ph is not None and ph <= 3.5,
-                any(a == key and fertilizers[n].comp.get("P2O5", 0) > 0 for n, a in assignments.items()),
+                chelated and ph is not None and ph <= 3.5,
+                any(
+                    (a == key or key in pinned.get(n, {}))
+                    and (
+                        (chelated and fertilizers[n].comp.get("P2O5", 0) > 0)
+                        or (phosphate and metal_form(fertilizers[n]) in CHELATES)
+                    )
+                    for n, a in assignments.items()
+                ),
             )
 
         assignments[name] = min(
             available,
             key=lambda tank: (
                 tanks[tank]["liters"] * tanks[tank]["factor"] < batch_liters,
-                placement(tank),
+                placement(tank)[0],
                 sum(assignments[other] == tank or tank in pinned.get(other, {}) for other in conditional[name]),
+                placement(tank)[1],
                 loads[tank] == 0,
                 (loads[tank] + doses[name]) * tanks[tank]["factor"],
                 tank,
@@ -1562,6 +1597,8 @@ def plan_stock_solutions(
             )
         names = {i["name"] for i in tank["ingredients"]}
         ph = (tank.get("chemistry_evidence") or {}).get("measured_ph")
+        if not tank.get("prepared") and tank.get("role", "fertilizer") == "fertilizer":
+            tank["preparation_guide"] = _preparation_guide(names, fertilizers)
         for name in sorted(names):
             if metal_form(fertilizers[name]) in CHELATES and ph is not None and ph <= 3.5:
                 finding("chelate_low_ph", [name], tank["id"])["blocks_export"] = True
