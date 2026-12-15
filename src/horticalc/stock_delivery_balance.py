@@ -4,6 +4,9 @@ import math
 
 from .chemistry import ALLOWED_TARGET_KEYS
 from .core import compute_solution
+from .nutrition_water import normalize_water_profile
+from .stock_models import StockWater
+from .water_evidence import WaterValue, parse_water_value, validate_water_values
 
 
 def _stock_delivery_mass_balance(plan, final_calculation, recipe, source_water, fertilizers, mm):
@@ -105,4 +108,30 @@ def _stock_delivery_mass_balance(plan, final_calculation, recipe, source_water, 
         "product_dose_residuals": product_residuals,
         "elements": elements,
         "physical_approval": False,
+    }
+
+
+def dilute_stock_water(source_water: StockWater, water_fraction: float, molar_masses: dict[str, float]) -> dict:
+    """Apply the delivery carrier fraction to both raw water analyses without inventing evidence."""
+    if not 0 < water_fraction <= 1:
+        raise ValueError("Invalid carrier water fraction")
+
+    def dilute(analysis: dict[str, WaterValue]) -> dict[str, WaterValue]:
+        normalized = validate_water_values(analysis)
+        normalize_water_profile(molar_masses, normalized)
+        return {
+            key: (
+                value * water_fraction
+                if isinstance(value, float)
+                else parse_water_value(f"<{float(value[1:]) * water_fraction!r}", key)
+                if isinstance(value, str) and value.startswith("<")
+                else value
+            )
+            for key, value in normalized.items()
+        }
+
+    return {
+        "mg_per_l": dilute(source_water.mg_per_l),
+        "ro_mg_per_l": dilute(source_water.ro_mg_per_l) if source_water.ro_mg_per_l is not None else None,
+        "osmosis_percent": source_water.osmosis_percent,
     }

@@ -7,9 +7,13 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
+from .core import compute_solution
 from .material_quality import audit_materials
-from .solution_chemistry import solution_chemistry_report
+from .solution_chemistry import solution_chemistry_report, source_water_chemistry
 from .solution_equilibrium import DeliveryError, assess_solution, chemistry
+
+
+PREPARATION_TEMPERATURE_C = 25.0
 
 
 class InventoryChemistryEvidence(BaseModel):
@@ -246,4 +250,162 @@ def derive_complete_mix_evidence(streams, final_liters):
         "basis": "ideal_complete_mix_closed_carbon_additive_volume",
         "stream_solvent_kg": masses,
         "derived_evidence": derived,
+    }
+
+
+def _effective_liquid_state(state, policy):
+    """Plan at the reference temperature without relabeling old measurements."""
+    data = state.model_dump() if state is not None else {}
+    if policy == "research_range":
+        return data
+    current = data.get("temperature_c")
+    evidence = data.get("chemistry_evidence") or {}
+    if current != PREPARATION_TEMPERATURE_C:
+        # A planning setpoint is not evidence of the measurement temperature.
+        evidence = {**evidence, "measured_ph": None}
+    data.pop("temperature_min_c", None)
+    data.pop("temperature_max_c", None)
+    return {**data, "temperature_c": PREPARATION_TEMPERATURE_C, "chemistry_evidence": evidence}
+
+
+def _recipe_linked_chemistry(
+    plan, recipe, final_calculation, settings, source_water, fertilizers, mm, mixed_water, mixed_ro
+):
+    """Use the existing nutrient calculation for every actual delivered inventory."""
+    carrier = _effective_liquid_state(settings.carrier_temperature, settings.temperature_policy)
+    final_state = _effective_liquid_state(settings.final_temperature, settings.temperature_policy)
+    carrier_volume = plan["delivery"]["carrier_water_liters"]
+    carrier_calc = compute_solution(
+        {"liters": carrier_volume, "fertilizers": []},
+        fertilizers,
+        mm,
+        source_water.mg_per_l,
+        osmosis_percent=source_water.osmosis_percent,
+        ro_water_mg_l=source_water.ro_mg_per_l,
+    )
+    carrier_balance = {}
+    if carrier.get("temperature_c") is not None:
+        carrier_balance = source_water_chemistry(
+            carrier_calc, mm, carrier.get("chemistry_evidence") or {}, temperature_c=carrier["temperature_c"]
+        )
+    carrier_derived = carrier_balance.get("derived_evidence", {})
+    carrier_report = assess_recipe_inventory(
+        carrier_calc, mm, carrier, derived_evidence=carrier_derived, provisional_water=bool(carrier_derived)
+    )
+    if carrier_balance:
+        carrier_report["source_water_balance"] = carrier_balance
+    tank_reports = {}
+    tank_calcs = {}
+    streams = [("carrier", carrier_volume, carrier.get("chemistry_evidence") or {})]
+    for tank in plan["tanks"]:
+        tank_id = tank["id"]
+        tank_recipe = {
+            "liters": tank["liters"],
+            "fertilizers": [{"name": item["name"], "grams": item["stock_amount"]} for item in tank["ingredients"]],
+        }
+        if tank.get("water_treatment_material"):
+            treatment = tank["water_treatment_material"]
+            tank_recipe["fertilizers"].append({"name": treatment["name"], "grams": treatment["stock_amount"]})
+        try:
+            calc = compute_solution(tank_recipe, fertilizers, mm, {}, osmosis_percent=100)
+            tank_calcs[tank_id] = calc
+            tank_reports[tank_id] = assess_recipe_inventory(calc, mm, tank)
+            tank_reports[tank_id]["preparation_water_basis"] = "ion_free_assumption"
+            if tank_id in settings.water_acid_advice:
+                tank_reports[tank_id]["manual_treatment_inventory_limit"] = "preparation_water_ions_not_measured"
+        except (ValueError, OverflowError) as exc:
+            tank_reports[tank_id] = {"status": "incomplete", "reason": str(exc), "physical_approval": False}
+        streams.append((tank_id, tank["dose_ml"] / 1000, tank.get("chemistry_evidence") or {}))
+    has_separate = any(item["assignment"] == "separate" for item in plan["ingredients"])
+    incomplete_delivery = not plan["complete"] or any(
+        item["code"] in {"material_changed", "insufficient_stock", "injection_flow_mismatch"}
+        for item in plan["findings"]
+    )
+    mixture = {"status": "not_derived", "reason": "no_complete_stock_stream_inventory"}
+    if plan["tanks"] and not has_separate and not incomplete_delivery and len(tank_calcs) == len(plan["tanks"]):
+        mixture = derive_complete_mix_evidence(streams, plan["liters"])
+        if final_calculation is not None and not recipe.get("urea_as_nh4"):
+            errors = {}
+            for key, final_value in final_calculation.elements_mg_l.items():
+                amount = math.fsum(
+                    [carrier_calc.elements_mg_l.get(key, 0) * carrier_volume]
+                    + [
+                        tank_calcs[tank["id"]].elements_mg_l.get(key, 0) * tank["dose_ml"] / 1000
+                        for tank in plan["tanks"]
+                    ]
+                )
+                errors[key] = amount / plan["liters"] - final_value
+            mixture["known_component_balance_residuals_mg_per_l"] = errors
+    derived = mixture.get("derived_evidence", {})
+    auto_source = False
+    if not derived and carrier_derived and final_calculation is not None and not incomplete_delivery:
+        # Source carbon and charge are carried by volume; the ordinary plan assumes
+        # ion-free stock water and no undeclared carbon from fertilizers. A finished
+        # dilute solution uses the explicitly labeled 1 kg/L approximation.
+        no_extra_carbon = not any(final_calculation.fertilizer_forms_mg_l.get(key, 0) > 0 for key in ("HCO3", "CO3"))
+        explicit_stock_charge_or_carbon = any(
+            (tank.get("chemistry_evidence") or {}).get(key) not in (None, 0)
+            for tank in plan["tanks"]
+            for key in ("inorganic_carbon_mmol_per_l", "residual_charge_eq_per_kg_water")
+        )
+        if (
+            no_extra_carbon
+            and not explicit_stock_charge_or_carbon
+            and plan["delivery"]["direct_liquid_liters"] == 0
+            and not settings.water_acid_advice
+            and not any(item["unit"] == "mL" for tank in plan["tanks"] for item in tank["ingredients"])
+        ):
+            final_solvent = (final_state.get("chemistry_evidence") or {}).get("solvent_kg_per_l") or 1
+            fraction = carrier_volume / plan["liters"]
+            derived = {
+                "solvent_kg_per_l": final_solvent,
+                "inorganic_carbon_mmol_per_l": carrier_derived["inorganic_carbon_mmol_per_l"] * fraction,
+                "residual_charge_eq_per_kg_water": (
+                    carrier_derived["residual_charge_eq_per_kg_water"]
+                    * carrier_derived["solvent_kg_per_l"]
+                    * fraction
+                    / final_solvent
+                ),
+            }
+            auto_source = True
+            mixture["source_water_estimate"] = {
+                "basis": "ion_free_stock_water_no_undeclared_fertilizer_carbon_closed_carbon",
+                "derived_evidence": derived,
+                "physical_approval": False,
+            }
+    final_evidence = final_state.get("chemistry_evidence") or {}
+    differences = {
+        key: final_evidence[key] - value
+        for key, value in derived.items()
+        if final_evidence.get(key) is not None
+        and not math.isclose(final_evidence[key], value, rel_tol=1e-6, abs_tol=1e-9)
+    }
+    if differences:
+        mixture["status"] = "inconsistent_final_evidence"
+        mixture["final_evidence_differences"] = differences
+        derived = {}
+        auto_source = False
+    final_report = {"status": "incomplete", "physical_approval": False}
+    if final_calculation is not None:
+        if recipe.get("urea_as_nh4"):
+            # A nutrient-accounting conversion is not a chemical hydrolysis measurement.
+            final_calculation = compute_solution(
+                {**recipe, "urea_as_nh4": False, "solution_chemistry": None},
+                fertilizers,
+                mm,
+                mixed_water,
+                osmosis_percent=source_water.osmosis_percent,
+                ro_water_mg_l=mixed_ro,
+            )
+        final_report = assess_recipe_inventory(
+            final_calculation, mm, final_state, derived_evidence=derived, provisional_water=auto_source
+        )
+    return {
+        "temperature_policy": settings.temperature_policy,
+        "carrier": carrier_report,
+        "tanks": tank_reports,
+        "fully_mixed_final": final_report,
+        "complete_mix": mixture,
+        "local_mixing": "not_inferred_without_geometry_and_local_temperatures",
+        "physical_approval": False,
     }

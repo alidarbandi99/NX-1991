@@ -14,6 +14,7 @@ from .measured_water import shrink_bracket
 from .solution_chemistry import source_water_chemistry
 from .solution_equilibrium import DeliveryError, solve
 from .solution_temperature import temperature_supported
+from .stock_compatibility import _pair_risks
 
 
 class AcidProduct(BaseModel):
@@ -587,3 +588,160 @@ class IrrigationAcidAdvice(AcidProduct):
             "candidates": rows,
             "preferred_candidates": [row["chemical"] for row in rows if row["status"] == "within_targets"],
         }
+
+
+def _preparation_acid_pair_risks(tank, advice, fertilizers, mm):
+    if tank["id"] == "direct":
+        return {}
+    acid = Fertilizer(advice.chemical, True, advice.density_g_ml, advice.assay(mm))
+    return {
+        item["name"]: risks
+        for item in tank.get("ingredients", [])
+        if (risks := _pair_risks(acid, fertilizers[item["name"]]))
+    }
+
+
+def _manual_water_treatments(settings, treatment_tanks, liters, fertilizers, mm, adjusters, overlapping):
+    """Report each treatment against its own preparation volume and withdrawal."""
+    reports = {}
+    if overlapping:
+        return reports
+    for tank in treatment_tanks:
+        scope = tank["id"]
+        advice = settings.water_acid_advice.get(scope)
+        if advice is None:
+            continue
+        report = {"chemical": advice.chemical, "status": "unavailable"}
+        preparation_liters = max(advice.water_liters, tank.get("preparation_water_liters") or 0.0)
+        if preparation_liters > tank["liters"]:
+            report["reason"] = "preparation_water_exceeds_volume"
+        elif advice.residual_meq_l > advice.alkalinity_meq_l:
+            report["reason"] = "acid_cannot_raise_alkalinity"
+        else:
+            fraction = tank.get("dose_ml", liters * 1000) / (1000 * tank["liters"])
+            try:
+                treatment = advice.estimate(mm, fraction, liters)
+                matched = advice.matching_product(fertilizers, mm)
+                risks = (
+                    _preparation_acid_pair_risks(tank, advice, fertilizers, mm)
+                    if treatment["estimated_product_ml"] > 0
+                    else {}
+                )
+                other_liquid_ml = sum(
+                    item["stock_amount"]
+                    for item in tank.get("ingredients", [])
+                    if item["unit"] == "mL" and not (item["name"] == matched and matched in adjusters)
+                )
+                if treatment["estimated_product_ml"] > 0 and tank.get("prepared") is not None:
+                    report["reason"] = "material_changed"
+                elif risks:
+                    report["reason"] = "pair_risk"
+                    report["incompatible_materials"] = risks
+                elif preparation_liters + (other_liquid_ml + treatment["estimated_product_ml"]) / 1000 > tank["liters"]:
+                    report["reason"] = "preparation_water_exceeds_volume"
+                else:
+                    report = {
+                        **treatment,
+                        "status": "estimated",
+                        "water_liters": advice.water_liters,
+                        "delivered_fraction": fraction,
+                        "matched_solver_product": matched,
+                    }
+            except (DeliveryError, OverflowError, ZeroDivisionError):
+                report["reason"] = "acid_product_out_of_numeric_range"
+        reports[scope] = report
+    return reports
+
+
+def _allocate_stock_water_acid(ingredients, active_tanks, treatments, adjusters):
+    """Account for declared pretreatment inside the stock rather than injecting its volume twice."""
+    by_name = {item["name"]: item for item in ingredients if item["name"] in adjusters and item["unit"] == "mL"}
+    tanks = {tank["id"]: tank for tank in active_tanks}
+    grouped = {}
+    for scope, treatment in treatments.items():
+        name = treatment.get("matched_solver_product")
+        if scope not in tanks or name not in by_name or treatment.get("status") != "estimated":
+            continue
+        item = by_name[name]
+        if item["assignment"] == "separate":
+            grouped.setdefault(name, []).append((scope, treatment))
+        elif item["assignment"] == scope and math.isclose(
+            item["stock_amount"], treatment["estimated_product_ml"], rel_tol=1e-8, abs_tol=1e-9
+        ):
+            treatment["accounted_in_stock"] = True
+        else:
+            treatment["placement_review_required"] = True
+    for name, entries in grouped.items():
+        item = by_name[name]
+        amount = math.fsum(row["delivered_product_ml"] for _, row in entries)
+        dose = item["recipe_amount"]
+        if amount > dose and not math.isclose(amount, dose, rel_tol=1e-8, abs_tol=1e-9):
+            for _, row in entries:
+                row["placement_review_required"] = True
+            continue
+        item["stock_water_treatment_ml"] = min(amount, dose)
+        item["separate_delivery_ml"] = max(0.0, dose - amount)
+        for scope, row in entries:
+            row["accounted_in_stock"] = True
+            tanks[scope]["water_treatment_material"] = {"name": name, "stock_amount": row["estimated_product_ml"]}
+            tanks[scope]["total_liquid_ml"] += row["estimated_product_ml"]
+
+
+def _manual_acid_accounting(treatments, irrigation, ingredients, adjusters):
+    """Compare the entire proposed dose with the recipe; never interpret it as an extra dose."""
+    rows = list(treatments.items()) + ([("carrier", irrigation)] if irrigation is not None else [])
+    if not rows:
+        return None
+    existing = {item["name"]: item for item in ingredients}
+    expected = {}
+    details = []
+    for scope, row in rows:
+        name = row.get("matched_solver_product")
+        amount = row.get("delivered_recipe_amount", row.get("delivered_product_ml"))
+        unit = row.get("delivered_recipe_unit", "mL")
+        if row.get("status") == "unavailable" or amount is None:
+            details.append({"scope": scope, "chemical": row["chemical"], "status": "unavailable"})
+        elif amount > 0 and name is None:
+            details.append({"scope": scope, "chemical": row["chemical"], "status": "not_registered"})
+        elif name:
+            aggregate = expected.setdefault(name, {"amount": 0.0, "unit": unit, "placement_review_required": False})
+            aggregate["amount"] += amount
+            aggregate["placement_review_required"] |= row.get("placement_review_required", False)
+    for name, value in expected.items():
+        item = existing.get(name, {})
+        actual = item.get("recipe_amount", 0.0)
+        planned = value["amount"]
+        unit = value["unit"]
+        matches = (
+            name in adjusters and item.get("unit") == unit and math.isclose(actual, planned, rel_tol=1e-8, abs_tol=1e-9)
+        )
+        status = (
+            "review_difference"
+            if value["placement_review_required"] or (actual and not matches)
+            else "included"
+            if matches or (actual == planned == 0)
+            else "not_in_recipe"
+        )
+        quantities = (
+            {"expected_ml": planned, "recipe_ml": actual}
+            if unit == "mL"
+            else {"expected_g": planned, "recipe_g": actual}
+        )
+        details.append({"name": name, **quantities, "status": status})
+    unknown_demand = any(row["status"] in {"unavailable", "not_registered"} for row in details)
+    for name in sorted(adjusters - expected.keys()):
+        item = existing.get(name, {})
+        actual = item.get("recipe_amount", 0)
+        if actual > 0:
+            proposed = None if unknown_demand else 0.0
+            quantities = (
+                {"expected_ml": proposed, "recipe_ml": actual}
+                if item["unit"] == "mL"
+                else {"expected_g": proposed, "recipe_g": actual}
+            )
+            details.append({"name": name, **quantities, "status": "review_difference"})
+    return {
+        "basis": "total_estimated_vs_declared_recipe_not_additional_dose",
+        "rows": details,
+        "requires_review": any(row["status"] != "included" for row in details),
+    }
