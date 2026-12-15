@@ -308,11 +308,18 @@ async function assertSharedNavigation(page, locale) {
   await page.locator("#mobileAtlas .atlas-pick-location").click();
   const picker = page.locator("#atlasMapFrame .atlas-location-picker");
   await picker.waitFor();
-  await picker.locator(".atlas-location-actions button").first().click();
+  const initialZoom=Number(await picker.getAttribute("data-zoom-level"));
+  assert.ok(Number.isInteger(initialZoom)&&initialZoom>=1&&initialZoom<=19);
+  const zoomIn=picker.locator(".atlas-location-actions button").first();
+  const zoomOut=picker.locator(".atlas-location-actions button").nth(1);
+  const atMax=initialZoom===19;
+  await (atMax?zoomOut:zoomIn).click();
+  const expectedZoom=initialZoom+(atMax?-1:1);
+  assert.equal(Number(await picker.getAttribute("data-zoom-level")),expectedZoom);
   for (const layer of ["fcc","map","road","tcc"]) {
     await page.locator('#mobileAtlas [data-atlas-layer="'+layer+'"]').click();
     assert.equal(await picker.getAttribute("data-preview-layer"),layer);
-    assert.equal(await picker.getAttribute("data-zoom-level"),"3");
+    assert.equal(Number(await picker.getAttribute("data-zoom-level")),expectedZoom,"Layer switching must preserve camera zoom");
     assert.equal(await page.locator("#mobileAtlas [data-atlas-layer], #mobileAtlas button[data-preview-layer]").count(),4);
     assert.ok(await picker.locator("[data-atlas-picker-confirm]").evaluate(el=>el.offsetWidth>110 && el.scrollWidth<=el.clientWidth+1));
     assert.ok(await picker.locator(".atlas-location-tiles").evaluate(el=>{
@@ -322,7 +329,7 @@ async function assertSharedNavigation(page, locale) {
         tiles.some(t=>t.left<=x && t.right>=x && t.top<=y && t.bottom>=y)));
     }));
   }
-  await picker.locator(".atlas-location-actions button").nth(4).click();
+  await picker.locator("[data-atlas-picker-close]").click();
   await picker.waitFor({state:"hidden"});
   await page.locator('#mobileAtlas [data-atlas-target="add"]').first().click();
   const atlasDialog = page.locator("#landAssessmentDialog[open]");

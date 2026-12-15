@@ -38,9 +38,24 @@ async function copy(page, selector) {
   return copyResultText(page, selector, { confirmation, normalize: false });
 }
 
+async function printStockPdf(page,sheet) {
+  const before=await page.evaluate(()=>globalThis.__stockPrintCalls);
+  assert.ok(Number.isInteger(before),"Print interceptor must persist after navigation");
+  await page.locator("#printStocks").click();
+  assert.equal(await page.evaluate(()=>globalThis.__stockPrintCalls),before+1);
+  assert.equal(await page.locator("#stockPrintableSheet").textContent(),sheet);
+  try {
+    await page.emulateMedia({media:"print"});
+    assert.equal((await page.pdf()).subarray(0,5).toString(),"%PDF-");
+  } finally {
+    await page.emulateMedia({media:"screen"});
+    await page.evaluate(()=>globalThis.dispatchEvent(new globalThis.Event("afterprint")));
+  }
+  assert.equal(await page.locator("#stockPrintableSheet").count(),0);
+}
+
 async function acceptManualLayouts(page, expectedPotassium) {
   const modes = [["direct", 0], ["ab", 2], ...Array.from({ length: 11 }, (_, i) => ["multi", i + 2])];
-  await page.evaluate(() => { globalThis.print = () => {}; });
   let abRecipe;
   for (const [mode, count] of modes) {
     if (mode === "multi" && count === 2) {
@@ -81,12 +96,7 @@ async function acceptManualLayouts(page, expectedPotassium) {
       - expectedPotassium) < 1e-8);
     const sheet = await copy(page, "#copyStocks");
     assert.match(sheet, /Stock solutions/);
-    await page.locator("#printStocks").click();
-    assert.equal(await page.locator("#stockPrintableSheet").textContent(), sheet);
-    await page.emulateMedia({ media: "print" });
-    assert.equal((await page.pdf()).subarray(0, 5).toString(), "%PDF-");
-    await page.emulateMedia({ media: "screen" });
-    await page.evaluate(() => globalThis.dispatchEvent(new globalThis.Event("afterprint")));
+    await printStockPdf(page,sheet);
     const name = "Stage 07 layout " + mode + " " + count;
     await page.locator("#profileName").fill(name);
     const saved = await submit(page, "/recipes", "#saveProfile", payload => payload.name === name);
@@ -145,6 +155,12 @@ async function prepareVirtualWiredRecipe(page, water, proofFile) {
   const browser = await chromium.launch({ headless: true, executablePath });
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    // Every navigation (including legacy recipe reload) gets a fresh document.
+    // Intercept only the native print dialog; Chromium still renders the actual PDF.
+    await page.addInitScript(() => {
+      globalThis.__stockPrintCalls = 0;
+      globalThis.print = () => { globalThis.__stockPrintCalls++; };
+    });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(process.env.HORTICALC_TEST_URL);
@@ -239,13 +255,7 @@ async function prepareVirtualWiredRecipe(page, water, proofFile) {
     const sheet = await copy(page, "#copyStocks");
     assert.match(sheet, /Stock solutions/);
     assert.match(sheet, /Unresolved water species: Fe/);
-    await page.evaluate(() => { globalThis.print = () => {}; });
-    await page.locator("#printStocks").click();
-    assert.equal(await page.locator("#stockPrintableSheet").textContent(), sheet);
-    await page.emulateMedia({ media: "print" });
-    assert.equal((await page.pdf()).subarray(0, 5).toString(), "%PDF-");
-    await page.emulateMedia({ media: "screen" });
-    await page.evaluate(() => globalThis.dispatchEvent(new globalThis.Event("afterprint")));
+    await printStockPdf(page,sheet);
     console.log("Fixed-dose test → stock preparation → chemistry explains unmodeled source iron → manual clipboard and PDF.");
 
     await page.locator("#stockInjectionPanel > summary").click();

@@ -125,10 +125,15 @@ async function assertApprovedHomeActions(page) {
     await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
   }
   const climateDetail = page.locator("#climateDetailPanel");
+  const climateQuick = page.locator("#climateQuickEdit");
   for (const [metric, value] of [["crop","pepper"],["period","day"]]) {
     await climate.locator('button:has([data-cl-value="' + metric + '"])').click();
-    await climateDetail.locator('[data-cl-bank-value="' + value + '"]').click();
-    await climateDetail.waitFor({state:"hidden"});
+    await climateQuick.waitFor({state:"visible"});
+    assert.equal(await climateQuick.getAttribute("data-navigation-key"),metric);
+    assert.equal(await climateDetail.isVisible(),false);
+    assert.ok(await climateQuick.evaluate(el=>el.matches(":modal")));
+    await climateQuick.locator('[data-cl-bank-value="' + value + '"]').click();
+    await climateQuick.waitFor({state:"hidden"});
     await climate.waitFor();
   }
   assert.equal(await page.locator("#climateExpertCrop").inputValue(),"pepper");
@@ -208,6 +213,10 @@ async function assertNutritionReportRoute(page) {
   const comparison = panel.locator('[data-report-detail="comparison"]');
   await comparison.waitFor({state:"visible"});
   await comparison.click();
+  await panel.locator("[data-farmer-summary-comparison]").waitFor({state:"visible"});
+  assert.equal(await panel.locator("[data-farmer-summary-comparison] thead th").count(),4);
+  const technical=panel.locator("details").filter({has:panel.locator("#solverTargetsResultsTable")});
+  await technical.locator("summary").first().click();
   await panel.locator("#solverTargetsResultsTable").waitFor({state:"visible"});
   assert.equal(await panel.getAttribute("data-navigation-key"), "comparison");
   await page.waitForFunction(() => document.activeElement?.id === "nutritionDetailTitle");

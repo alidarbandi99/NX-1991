@@ -1,0 +1,36 @@
+name: Previous CI browser regression repair
+on:
+  workflow_dispatch:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.event_name == 'workflow_dispatch' || (github.event.issue.title == 'NUT-06 diagnostic baseline Yara stock acid' && github.event.comment.body == 'Previous CI browser regression run' && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10','3.13']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          python -m pip install -c constraints-release.txt PyYAML fastapi pydantic uvicorn numpy scipy cryptography pyserial pytest httpx
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Re-run all three previously failing browser tests
+        env:
+          PYTHONPATH: src:.
+        run: |
+          export HORTICALC_BROWSER_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          python -m pytest -q -s tests/test_frontend_browser_smoke.py -k 'frontend_smoke or module_surfaces_smoke or step07_lab_smoke'
