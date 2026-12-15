@@ -558,6 +558,7 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
     const proposal = await recommendFromBank({ automatic: false, balanceFarmerDraft });
     if (!proposal || !autoRecommendInput.checked) return;
   }
+  const explicitStock = stockSettings !== undefined;
   try { if (stockSettings === undefined) stockSettings = getStockSettings(); }
   catch (error) { notifications.reportError(error, t("errors.solveFailed")); return; }
   if (!solverAllowedFertilizers.length) {
@@ -565,7 +566,7 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
     return;
   }
   const deliverySettings = nutritionDeliverySettings(stockSettings, {
-    farmer: balanceFarmerDraft, adjusters: solverAdjusters, includeDelivery,
+    farmer: balanceFarmerDraft, adjusters: solverAdjusters, includeDelivery, explicitStock,
   });
   renderSolverResults(null);
   const version = solveRequests.reserve();
@@ -600,7 +601,7 @@ async function recommendFromBank({ automatic = false, balanceFarmerDraft = false
   if (recommendationStatus) recommendationStatus.textContent = t("solver.recommendationRunning");
   try {
     const stockSettings = nutritionDeliverySettings(getStockSettings(), {
-      farmer: balanceFarmerDraft, adjusters: solverAdjusters, includeDelivery: balanceFarmerDraft, recommending: true,
+      farmer: balanceFarmerDraft, adjusters: solverAdjusters, includeDelivery: balanceFarmerDraft,
     });
     const payload = JSON.parse(JSON.stringify({
       ...buildSolvePayload(true, stockSettings, balanceFarmerDraft),

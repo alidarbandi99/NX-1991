@@ -4,12 +4,13 @@ import { manualAcidSolveSettings } from "./stock_acid_view.js";
 // Both proposal and final calculation consume the same projected stock draft.
 // Industrial flow and prepared inventory remain owned by the stock controller.
 export function nutritionDeliverySettings(settings, {
-  farmer = false, adjusters = [], includeDelivery = false, recommending = false,
+  farmer = false, adjusters = [], includeDelivery = false, explicitStock = false,
 } = {}) {
   const draft = farmer ? farmerAutomaticStockSettings(settings, adjusters, true) : settings;
-  const needsStock = ["ab", "multi"].includes(draft?.mode);
+  // A saved industrial draft is not an instruction to change a nominal specialist solve.
+  // Only an explicit delivery request or acid calculation may attach it.
   const delivery = manualAcidSolveSettings(draft, farmer ? [] : adjusters)
-    || ((includeDelivery || needsStock || recommending) ? draft : null)
+    || ((includeDelivery || explicitStock) ? draft : null)
     || (includeDelivery ? { schema_version: 2, mode: "direct", tanks: {} } : null);
   return includeDelivery && delivery ? { ...delivery, chemistry_screen_enabled: true } : delivery;
 }

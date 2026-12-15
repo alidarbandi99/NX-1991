@@ -205,7 +205,9 @@ export async function exerciseOriginalUI(fixture, label, stockFertilizers = null
   check(detail.setup.solver_config.solver_model === "relative_minimax", "Wrong solver model");
   const result = detail.result;
   check(result.nutrient_diagnostics.feasibility.application_status === "draft_only", "UI scientific status changed");
-  check(Math.abs(result.achieved_elements_mg_per_l.N_total - 125.90719034966145) < 1e-6, "UI actual dose parity");
+  check(Math.abs(result.achieved_elements_mg_per_l.N_total - 125.90719034966145) < 1e-6,
+    "UI actual dose parity: N_total=" + result.achieved_elements_mg_per_l.N_total
+      + "; delivery mode=" + (detail.setup.stock_settings?.mode ?? "nominal"));
   const byName = new Map(fixture.products.map(product => [product.name, product]));
   const inventory = { ...fixture.water };
   for (const { name, grams } of result.fertilizers) {

@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - 'frontend/app/nutrition*.js'
+      - 'frontend/app/climate/climate_approved_dashboard.js'
+      - 'frontend/app/main.js'
+      - 'frontend/i18n/**'
+      - 'api/**'
+      - 'src/horticalc/**'
       - 'frontend/app/acid_compact_editor.js'
       - 'frontend/app/stock_acid_view.js'
       - 'frontend/app/solver*.js'
