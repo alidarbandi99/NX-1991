@@ -35,6 +35,9 @@ from .stock_injection import _controller_draft as _controller_draft
 from .stock_injection import _pump_target as _pump_target
 from .stock_injection import _simultaneous_capacity as _simultaneous_capacity
 from .stock_injection import plan_stock_injection as plan_stock_injection
+from .stock_mitigation import _preview_dilution as _preview_dilution
+from .stock_mitigation import _preview_separation as _preview_separation
+from .stock_mitigation import _screen_samples as _screen_samples
 from .stock_models import Assignment as Assignment
 from .stock_models import InjectionSettings as InjectionSettings
 from .stock_models import MaterialName as MaterialName
@@ -493,152 +496,11 @@ def plan_stock_solutions(
                 result[key] = {"status": "not_applicable", "reason": "fractional_assignment"}
     if preview_separation and not shares:
         result["separation_preview"] = _preview_separation(
-            result, recipe, source_water, settings, fertilizers, molar_masses, assess_chemistry
+            result, recipe, source_water, settings, fertilizers, molar_masses, assess_chemistry, planner=plan_stock_solutions
         )
     if preview_dilution and not shares:
         result["dilution_preview"] = _preview_dilution(
-            result, recipe, source_water, settings, fertilizers, molar_masses, assess_chemistry
+            result, recipe, source_water, settings, fertilizers, molar_masses, assess_chemistry, planner=plan_stock_solutions
         )
     json.dumps(result, allow_nan=False)
     return result
-
-
-def _preview_separation(plan, recipe, source_water, settings, fertilizers, mm, assess_chemistry):
-    """Evaluate a separate candidate with the original planner; never commit it."""
-    risks = [item for item in plan["findings"] if item["code"] == "pair_risk"]
-    if not risks or not plan["complete"]:
-        return {"status": "not_applicable"}
-    if any(tank.prepared is not None for tank in settings.tanks.values()):
-        return {"status": "not_applicable", "reason": "prepared_stock_requires_explicit_replacement"}
-    original_assignments = dict(plan["settings"]["assignments"])
-    assignments = dict(original_assignments)
-    for item in risks:
-        for name in item["materials"]:
-            assignments[name] = None
-    doses = {item["name"]: item["recipe_amount"] for item in plan["ingredients"]}
-    pairs = {
-        (left, right): pair_risks
-        for left, right in combinations(sorted(doses), 2)
-        if (pair_risks := _pair_risks(fertilizers[left], fertilizers[right]))
-    }
-    _suggest_assignments(
-        assignments,
-        pairs,
-        fertilizers,
-        {key: tank.model_dump() for key, tank in settings.tanks.items()},
-        doses,
-        plan["liters"],
-    )
-    changed_tanks = {
-        assignment
-        for name, old in original_assignments.items()
-        if old != assignments[name]
-        for assignment in (old, assignments[name])
-        if assignment in settings.tanks
-    }
-    # The original measured water and pH belong to the old preparation.
-    tanks = {
-        key: tank.model_copy(
-            update={
-                "preparation_water_mass_kg": None,
-                "preparation_water_liters": None,
-                "chemistry_evidence": None,
-            }
-        )
-        if key in changed_tanks
-        else tank
-        for key, tank in settings.tanks.items()
-    }
-    final_temperature = settings.final_temperature
-    if changed_tanks and final_temperature is not None:
-        final_temperature = final_temperature.model_copy(update={"chemistry_evidence": None})
-    trial = settings.model_copy(
-        update={"assignments": assignments, "tanks": tanks, "final_temperature": final_temperature}
-    )
-    try:
-        candidate = plan_stock_solutions(
-            recipe, source_water, trial, fertilizers, mm, assess_chemistry=assess_chemistry
-        )
-    except (ValueError, OverflowError) as exc:
-        return {"status": "invalid_candidate", "reason": str(exc)}
-    remaining = sum(item["code"] == "pair_risk" for item in candidate["findings"])
-    return {
-        "status": "ready"
-        if candidate["complete"] and candidate["exportable"] and remaining < len(risks)
-        else "no_verified_improvement",
-        "pair_findings_before": len(risks),
-        "pair_findings_after": remaining,
-        "candidate": candidate,
-    }
-
-
-def _screen_samples(ingredient):
-    screen = ingredient.get("solubility") or {}
-    return [screen, *screen.get("temperature_range", {}).get("samples", [])]
-
-
-def _preview_dilution(plan, recipe, source_water, settings, fertilizers, mm, assess_chemistry):
-    """Try half concentration and twice finished stock volume, not a pump recommendation."""
-    risks = [item for item in plan["findings"] if item["code"] == "solubility_exceeds_screen"]
-    if not risks or not plan["complete"]:
-        return {"status": "not_applicable"}
-    affected = {item["tank"] for item in risks}
-    if any(settings.tanks[key].prepared is not None for key in affected):
-        return {"status": "not_applicable", "reason": "prepared_stock_requires_explicit_replacement"}
-    tanks = dict(settings.tanks)
-    for tank_id in affected:
-        tank = tanks[tank_id]
-        if tank.factor <= 2:
-            return {"status": "no_verified_improvement", "reason": "trial_factor_must_exceed_one"}
-        # New mixture preparation measurements cannot be copied as measured facts.
-        # Preserve any entered injector flow so an incompatible pump is visible.
-        tanks[tank_id] = tank.model_copy(
-            update={
-                "liters": tank.liters * 2,
-                "factor": tank.factor / 2,
-                "preparation_water_mass_kg": None,
-                "preparation_water_liters": None,
-                "chemistry_evidence": None,
-            }
-        )
-    trial = settings.model_copy(
-        update={
-            "tanks": tanks,
-            "assignments": dict(plan["settings"]["assignments"]),
-            "final_temperature": (
-                settings.final_temperature.model_copy(update={"chemistry_evidence": None})
-                if settings.final_temperature is not None
-                else None
-            ),
-        }
-    )
-    try:
-        candidate = plan_stock_solutions(
-            recipe, source_water, trial, fertilizers, mm, assess_chemistry=assess_chemistry
-        )
-    except (ValueError, OverflowError) as exc:
-        return {"status": "invalid_candidate", "reason": str(exc)}
-    original = {item["name"]: item for item in plan["ingredients"]}
-    revised = {item["name"]: item for item in candidate["ingredients"]}
-    checked = True
-    for risk in risks:
-        for name in risk["materials"]:
-            original_exceedances = [
-                sample for sample in _screen_samples(original[name]) if sample["status"] == "above_reference"
-            ]
-            trial_samples = {sample.get("temperature_c"): sample for sample in _screen_samples(revised[name])}
-            for sample in original_exceedances:
-                result = trial_samples.get(sample["temperature_c"], {})
-                checked = (
-                    checked
-                    and sample["qualification"]["qualified_reference_screen"]
-                    and result.get("qualification", {}).get("qualified_reference_screen", False)
-                    and result.get("status") == "within_reference"
-                )
-    remaining = sum(item["code"] == "solubility_exceeds_screen" for item in candidate["findings"])
-    return {
-        "status": "ready" if checked and candidate["exportable"] and remaining == 0 else "review_required",
-        "solubility_findings_before": len(risks),
-        "solubility_findings_after": remaining,
-        "candidate": candidate,
-    }
