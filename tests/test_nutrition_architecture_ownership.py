@@ -9,6 +9,7 @@ from horticalc import (
     solver,
     solver_result,
     solver_review,
+    solver_selection,
     solver_variants,
     stock_mitigation,
     stock_solutions,
@@ -46,3 +47,8 @@ def test_api_uses_same_nutrition_contracts():
     assert app.SolveResponse is nutrition_payload.SolveResponse
     assert app.StockPlanRequest is nutrition_payload.StockPlanRequest
     assert app.StockPlanResponse is nutrition_payload.StockPlanResponse
+
+
+def test_catalogue_screening_has_one_owner():
+    assert solver._screen_fertilizer_selection is solver_selection._screen_fertilizer_selection
+    assert solver.screen_fertilizer_selection is solver_selection.screen_fertilizer_selection
