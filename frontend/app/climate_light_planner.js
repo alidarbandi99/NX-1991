@@ -191,7 +191,8 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading }) {
     } catch (error) { status.textContent = error.message; }
   });
   const print = button("climatePrint", () => { if (result) printFarmerReport(output, i18n); });
-  const download = button("export", () => {if(result) exportReport({...result,inputs:reportInputs,imported_reading_context:importedContext},"agrinest-nutrilab-light.json");});
+  const getReport=()=>result ? {...result,inputs:reportInputs,imported_reading_context:importedContext} : null;
+  const download = button("export", () => {if(result) exportReport(getReport(),"agrinest-nutrilab-light.json");});
   const actions=node("div");actions.className="cl-tool-actions";
   actions.append(button("lightCalculate",calculate),copy,print,download);
   const sourceNotice=node("p");
@@ -221,6 +222,7 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading }) {
   });
   addRow();
   return {
+    getReport,
     refresh: picker.refresh,
     setBank(bank) {
       referenceBank = bank;

@@ -24,3 +24,10 @@ export function climateImportLabel(i18n, context) {
   const t = key => i18n.t("science." + key);
   return [t("climateImportedFrom"), context.zone_id, context.station_id, context.timestamp].filter(Boolean).join(" · ");
 }
+
+// A bundle is a set of independent results, never a merged scientific diagnosis.
+export function collectClimateReports(reports) {
+  const available=Object.fromEntries(Object.entries(reports).filter(([,report])=>report != null));
+  if (!Object.keys(available).length) return null;
+  return {schema_version:1,scope:"independent_session_reports",reports:available,automatic_actuator_commands:[]};
+}

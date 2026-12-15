@@ -11,6 +11,7 @@ import { mountLightPlanner } from "./climate_light_planner.js";
 import { mountClimateEngineering } from "./climate_engineering.js";
 import { mountClimateCloud } from "./climate_cloud.js";
 import { mountClimateSensors } from "./climate_sensors.js";
+import { collectClimateReports } from "./climate_shared_context.js";
 import { printFarmerReport, farmerReportText } from "./farmer_report.js";
 import { makeWaterReportPdf } from "./water_lab_pdf.js";
 
@@ -464,15 +465,13 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   });
   const getReading = () => report?.reading;
   lightPicker = mountLightPlanner({ api, i18n, exportReport, getReading });
-  mountClimateEngineering({ api, i18n, exportReport, getReading });
+  const engineeringTools = mountClimateEngineering({ api, i18n, exportReport, getReading });
   cloud = mountClimateCloud({ api, i18n, getReading, getLocalExpert: () => report?.expert, openReadings: () => openOverviewDetail("readings") });
-  mountClimateSensors({ api, i18n, exportReport });
+  const sensorTool = mountClimateSensors({ api, i18n, exportReport });
   function setMode(online) {
-    const changed = onlineMode !== online;
     onlineMode = online;
     q("climateModeNotice").removeAttribute("data-i18n");
     q("climateModeNotice").textContent = t(online ? "modeOnlineNotice" : "localNotice");
-    if (changed && !online) cloud.invalidate();
     q("climateV4").querySelectorAll("[data-cl-action=offline], [data-cl-action=online]").forEach(button => button.setAttribute("aria-pressed", String((button.dataset.clAction === "online") === online)));
   }
   q("climatePrint").addEventListener("click", () => { if (report) printFarmerReport(q("climateResult"), i18n); });
@@ -510,6 +509,15 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   q("climateHistoryDate").addEventListener("change", loadHistory);
   q("climateHistoryExport").addEventListener("click", () => exportReport(dayReport, "agrinest-nutrilab-climate-day.json"));
   q("climateExport").addEventListener("click", () => exportReport(report, "agrinest-nutrilab-climate-report.json"));
+  q("climateBundle").addEventListener("click", () => {
+    const bundle=collectClimateReports({
+      manual:report, journal:dayReport?.entries.length ? dayReport : null,
+      light:lightPicker.getReport(), ...engineeringTools.getReports(),
+      imported_observations:sensorTool.getReport(), cloud:cloud.getReport(),
+    });
+    if (!bundle) { q("climateStatus").textContent=t("none"); return; }
+    exportReport(bundle,"agrinest-nutrilab-climate-session.json");
+  });
   function openOverviewDetail(action) {
     onNavigate(action, {replace: !q("climateDetailPanel").hidden});
   }

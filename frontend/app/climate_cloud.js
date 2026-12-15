@@ -1,5 +1,6 @@
 import { copyText } from "./notifications.js";
 import { printFarmerReport } from "./farmer_report.js";
+import { manualReadingContext } from "./climate_shared_context.js";
 export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openReadings }) {
   const root = document.getElementById("climateCloudForm");
   const t = key => i18n.t("science." + key);
@@ -27,7 +28,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
   const status = el("p");
   status.setAttribute("role","status");
   const output = el("div");
-  let revision = 0, report = null;
+  let revision = 0, report = null, readingContext = null;
   const enter = translated("button","measurements");
   enter.type="button";
   enter.hidden=true;
@@ -41,6 +42,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
   function invalidate() {
     revision++;
     report = null;
+    readingContext = null;
     status.textContent = "";
     enter.hidden=true;
     output.replaceChildren();
@@ -100,6 +102,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
       const data=await api.postJson("/climate/cloud/analyze",{provider:provider.value,consent:true,reading},t("invalid"));
       if (ticket!==revision) return;
       report=data;
+      readingContext=manualReadingContext(reading);
       render();
     } catch (error) {
       if (ticket===revision) {
@@ -107,6 +110,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
         const expert=getLocalExpert();
         if (expert) {
           report={local_expert:expert,reviews:[],agreement:null,cloud_failed:true};
+          readingContext=manualReadingContext(reading);
           render();
         }
       }
@@ -128,5 +132,5 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
     if (report) render();
   });
   invalidate();
-  return {invalidate};
+  return {invalidate,getReport:()=>report ? {...report,reading_context:readingContext} : null};
 }

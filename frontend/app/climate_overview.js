@@ -172,7 +172,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
   }
   updateClimateMeasurementVisibility(action, single, reading);
   for (const button of q("climateReportActions").querySelectorAll("button")) {
-    button.hidden = report ? ["climateCalculate","climateReset"].includes(button.id) : ["climateExport","climateCopy","climatePrint","climatePdf"].includes(button.id);
+    button.hidden = report ? ["climateCalculate","climateReset"].includes(button.id) : ["climateExport","climateCopy","climatePrint","climatePdf","climateBundle"].includes(button.id);
   }
   if (choice) {
     const source=q(action === "crop" ? "climateExpertCrop" : "climateExpertPeriod");

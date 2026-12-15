@@ -110,7 +110,6 @@ function formFields(spec, label, changed) {
       angle.input.closest("label").hidden=!hinged;
       angle.input.required=hinged;
       angle.input.disabled=!hinged;
-      if(hinged) angle.input.closest("details").open=true;
     };
     geometry.input.addEventListener("change",refreshAngle);
     optional.addEventListener("climate-group-ready",refreshAngle);
@@ -354,7 +353,8 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
     } catch (error) {status.textContent=error.message;}
   });
   const print=button("climatePrint",()=>{if(report) printFarmerReport(output,i18n);});
-  const download=button("export",()=>{if(report) exportReport({...report,inputs:reportInputs,imported_reading_context:importedContext},"agrinest-nutrilab-climate-"+mode+".json");});
+  const getReport=()=>report ? {...report,inputs:reportInputs,imported_reading_context:importedContext} : null;
+  const download=button("export",()=>{if(report) exportReport(getReport(),"agrinest-nutrilab-climate-"+mode+".json");});
   if (mode==="dynamic") root.append(stepRoot,button("engAdd",addStep));
   const actions=el("div");actions.className="cl-tool-actions";
   actions.append(button("engCalculate",calculate),copy,print,download);
@@ -368,13 +368,16 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
   });
   invalidate();
   if (mode==="dynamic") addStep();
+  return {getReport};
 }
 
 export function mountClimateEngineering({api,i18n,exportReport,getReading}) {
+  const tools = {};
   for (const [id,spec,endpoint,mode] of [
     ["climateEngineeringForm",engineering,"/climate/engineering","engineering"],
     ["climateVentForm",vent,"/climate/ventilation-plan","vent"],
     ["climateDynamicForm",dynamic,"/climate/scenario","dynamic"],
     ["climateThermalForm",thermal,"/climate/thermal-screen","thermal"],
-  ]) createPanel({root:document.getElementById(id),api,i18n,exportReport,spec,endpoint,mode,getReading});
+  ]) tools[mode]=createPanel({root:document.getElementById(id),api,i18n,exportReport,spec,endpoint,mode,getReading});
+  return {getReports:()=>Object.fromEntries(Object.entries(tools).map(([mode,tool])=>[mode,tool.getReport()]))};
 }

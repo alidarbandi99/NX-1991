@@ -189,7 +189,8 @@ async function manual(page, dialog) {
 async function planners(page,dialog) {
   await route(dialog,"planning","light");
   const light=dialog.locator("#climateLightForm");
-  await light.locator("#climateLightCrop").selectOption("pepper");
+  await light.locator('[data-cl-control="climateUseCrop"]').click();
+  assert.equal(await light.locator("#climateLightCrop").inputValue(),"pepper");
   await light.locator("#climateDliPreset").selectOption("min");
   const row=light.locator(".cl-interval").first();
   await row.locator('[data-cl-light-field="start"]').fill("00:00");
@@ -208,6 +209,9 @@ async function planners(page,dialog) {
   await calculateTool(page,light);
   await route(dialog,"planning","engineering");
   const eng=dialog.locator("#climateEngineeringForm");
+  await eng.locator('[data-cl-control="climateUseReading"]').click();
+  assert.equal(await eng.locator('[data-climate-field="indoor_temp_c"]').inputValue(),"25");
+  assert.equal(await eng.locator('[data-climate-field="leaf_temp_c"]').inputValue(),"23");
   await fields(eng,{volume_m3:5000,indoor_temp_c:25,indoor_rh_percent:70,outdoor_temp_c:10,outdoor_rh_percent:80,floor_area_m2:1000,pressure_kpa:101.3,target_temp_c:25,target_rh_percent:70,envelope_ua_w_k:6000,net_sensible_gain_kw:0,background_airflow_m3_h:1000,moisture_generation_kg_h:20,dehumidifier_kg_h:0});
   await calculateTool(page,eng);
   await route(dialog,"planning","ventilation");
@@ -267,6 +271,15 @@ async function analysis(page,dialog) {
     await manual(page,dialog);
     await planners(page,dialog);
     await analysis(page,dialog);
+    await route(dialog,"analysis","report");
+    const bundleDownload=page.waitForEvent("download");
+    await dialog.locator("#climateBundle").click();
+    const bundleFile=await bundleDownload;
+    const bundle=JSON.parse(await fs.promises.readFile(await bundleFile.path(),"utf8"));
+    assert.equal(bundle.scope,"independent_session_reports");
+    for(const key of ["manual","light","engineering","vent","dynamic","thermal","imported_observations"])assert.ok(bundle.reports[key],key);
+    assert.equal(bundle.reports.engineering.inputs.indoor_temp_c,25);
+    assert.equal(bundle.reports.engineering.imported_reading_context.zone_id,"QA-Climate");
     for(const [locale,width] of [["fa",320],["en",430],["de",390],["es",390],["nl",390],["zh",390],["fa",1024]]){
       await page.setViewportSize({width,height:844});
       await page.evaluate(async locale=>{const {setLocale}=await import("/i18n/runtime.js");setLocale(locale,{persist:false});await document.fonts.ready;},locale);
