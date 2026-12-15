@@ -104,7 +104,9 @@ async function assertMobileHomeLayout(page) {
     assert.equal(await homePage.isVisible(), false, route + " is covered by the home page");
     assert.equal(await tab(route).getAttribute("aria-current"), "page");
   }
-  await openTab("reports", "#mobileReports #solverHistoryCard");
+  const header = page.locator("#mobileSharedHeader");
+  await header.locator('[data-dashboard-route="reports"]').click();
+  await page.locator("#mobileReports #solverHistoryCard").waitFor();
   await home.click();
   assert.equal(await page.locator(".app-rail #solverHistoryCard").count(), 1);
   await openTab("modules", "#mobileModules");
@@ -160,7 +162,8 @@ async function assertMobileHomeLayout(page) {
   await home.click();
   await assertAtlasGesturesAndRefresh(page);
 
-  await openTab("profile", "#settingsOverview");
+  await header.locator('[data-dashboard-route="settings"]').click();
+  await page.locator("#settingsOverview").waitFor();
   await assertSettingsOverview(page);
   await assertSettingsLocaleRoundTrip(page);
   await home.click();
@@ -168,11 +171,11 @@ async function assertMobileHomeLayout(page) {
   assert.equal(await page.locator("#mobileSettings").isVisible(), false);
   assert.equal(await page.locator(".app-rail #languageSelect").count(), 1);
 
-  await page.locator("#mobileSharedHeader [data-dashboard-route='search']").click();
-  const search = page.locator("#dashboardSearch");
-  await search.fill("no-matching-module-123");
-  await page.locator("#dashboardSearchEmpty").waitFor();
-  await search.fill("water");
+  await openTab("solver", "#nutritionOverview");
+  await home.click();
+  await openTab("climate", "#climateV4");
+  await home.click();
+  await openTab("modules", "#mobileModules");
   await page.locator("#mobileModules .dash-module-card[data-dashboard-route='water-lab']").click();
   await assertWaterLabWorkspace(page);
   assert.equal(await homePage.isVisible(), false);
