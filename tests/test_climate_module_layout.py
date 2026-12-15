@@ -17,3 +17,18 @@ def test_climate_frontend_is_one_feature_package():
             assert (path.parent / relative).is_file(), (path, relative)
     config = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
     assert '"frontend/app/climate" = ["frontend/app/climate/*.js", "frontend/app/climate/*.css"]' in config
+
+
+def test_climate_scientific_resources_and_adapters_are_local():
+    repo = Path(__file__).resolve().parents[1]
+    core = repo / "src/horticalc/science_reference/climate_core"
+    assert (core / "journal.py").is_file()
+    assert (core / "climate_reference_bank.json").is_file()
+    assert not (core.parent / "climate_reference_bank.json").exists()
+    assert not (repo / "src/horticalc/climate_journal.py").exists()
+    assert (repo / "api/climate/__init__.py").is_file()
+    assert (repo / "api/climate/cloud.py").is_file()
+    assert not (repo / "api/climate.py").exists()
+    assert not (repo / "api/climate_cloud.py").exists()
+    config = (repo / "pyproject.toml").read_text(encoding="utf-8")
+    assert '"horticalc.science_reference.climate_core" = ["*.json"]' in config

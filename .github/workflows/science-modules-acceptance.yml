@@ -16,7 +16,8 @@ on:
       - 'tests/test_soil_report_en.py'
       - 'tests/test_science_isolation.py'
       - 'src/horticalc/soil_report_en.py'
-      - 'frontend/app/climate_*.js'
+      - 'frontend/app/climate/**'
+      - 'api/climate/**'
       - 'frontend/app/science_modules.js'
       - '.github/workflows/science-modules-acceptance.yml'
 permissions:
@@ -39,5 +40,5 @@ jobs:
         run: python -m pytest -ra -v -s tests/test_water_royan.py tests/test_water_lab.py
       - name: Check adapter and tests
         run: |
-          python -m ruff format --check api/science_modules.py tests/test_science_modules.py tests/test_soil_lab_analytics.py tests/test_climate_*.py tests/test_soil_report_en.py tests/test_science_isolation.py
-          python -m ruff check api/science_modules.py tests/test_science_modules.py tests/test_soil_lab_analytics.py tests/test_climate_*.py tests/test_soil_report_en.py tests/test_science_isolation.py
+          python -m ruff format --check api/science_modules.py api/climate tests/test_science_modules.py tests/test_soil_lab_analytics.py tests/test_climate_*.py tests/test_soil_report_en.py tests/test_science_isolation.py
+          python -m ruff check api/science_modules.py api/climate tests/test_science_modules.py tests/test_soil_lab_analytics.py tests/test_climate_*.py tests/test_soil_report_en.py tests/test_science_isolation.py
