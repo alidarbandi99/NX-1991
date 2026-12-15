@@ -64,7 +64,7 @@ if [[ -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}" ]]; then
     printf '%s\n' 'ephemeral-debug-key; clean install only; not a verified cross-build update' > "$output/android-update-channel.txt"
   fi
   grep -F "package: name='org.agrinest.horticalc' versionCode='$version_code'" "$output/android-package.txt"
-  grep -F "application-label:'NutriLab'" "$output/android-package.txt"
-  grep -F "application-label-fa:'نورتی لب'" "$output/android-package.txt"
-  grep -F "launchable-activity: name='org.agrinest.horticalc.MainActivity'  label='NutriLab'" "$output/android-package.txt"
+  grep -F "application-label:'Agrinest NutriLab'" "$output/android-package.txt"
+  grep -F "application-label-fa:'Agrinest NutriLab'" "$output/android-package.txt"
+  grep -F "launchable-activity: name='org.agrinest.horticalc.MainActivity'  label='Agrinest NutriLab'" "$output/android-package.txt"
 fi

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="nutrilab_launcher_background">#075c35</color>
-    <string name="nutrilab_launcher_name">NutriLab</string>
+    <color name="nutrilab_launcher_background">#051718</color>
+    <string name="nutrilab_launcher_name">Agrinest NutriLab</string>
 </resources>
