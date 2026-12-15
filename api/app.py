@@ -56,7 +56,6 @@ from horticalc.activation import (
     validate_activation_token,
 )
 from horticalc.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS
-from horticalc.core import compute_solution, saved_recipe_water
 from horticalc.data_io import (
     MAX_YAML_BYTES,
     Fertilizer,
@@ -104,6 +103,7 @@ from horticalc.material_quality import (
 )
 from horticalc.nutrient_conversion import augment_water_profile_with_elements
 from horticalc.nutrient_profiles import normalize_nutrient_solution_data, nutrient_solution_has_setup
+from horticalc.nutrition_calculation import compute_solution, saved_recipe_water
 from horticalc.nutrition_water import normalize_water_profile
 from horticalc.paths import (
     PortableLayout,
@@ -126,7 +126,6 @@ from horticalc.recommendation import (
     solve_nutrition,
 )
 from horticalc.solution_chemistry import validate_solution_chemistry_schema
-from horticalc.solver import screen_fertilizer_selection
 from horticalc.solver_config import SOLVER_CONFIG_DEFINITIONS, validate_solver_config
 from horticalc.snapshot_identity import snapshot_fingerprint
 from horticalc.solver_history import (
@@ -143,15 +142,14 @@ from horticalc.solver_history import (
     solver_history_summaries,
     trim_solver_history,
 )
+from horticalc.solver_selection import screen_fertilizer_selection
 from horticalc.stock_acid import AcidProduct, IrrigationAcidAdvice, SupplementalAcidProduct, WaterAcidAdvice
 from horticalc.stock_injection import plan_stock_injection
 from horticalc.stock_models import InjectionSettings as InjectionSettings
 from horticalc.stock_models import StockSettings, StockWater, migrate_stock_settings
 from horticalc.stock_preparation_evidence import material_fingerprint, verify_prepared_acid_receipt
-from horticalc.stock_solutions import (
-    plan_stock_solutions,
-    stock_material_solubility_evidence,
-)
+from horticalc.stock_solubility import stock_material_solubility_evidence
+from horticalc.stock_solutions import plan_stock_solutions
 from horticalc.units import (
     CANONICAL_LIQUID_DOSE_UNIT,
     CANONICAL_SOLID_DOSE_UNIT,
