@@ -476,3 +476,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
   line-height: 1.25;
   text-align: center;
 }
+
+#nutritionOverview #nutritionDetailBody .nutrition-report-notice[data-report-status="ok"] {color:var(--ag-green);border-color:var(--ag-green);background:var(--ag-active);}
+#nutritionOverview #nutritionDetailBody .nutrition-report-notice[data-report-status="blocked"] {color:var(--ag-danger);border-color:var(--ag-danger-border);background:var(--ag-danger-soft);}
+#nutritionOverview #nutritionDetailBody .nutrition-report-notice[data-report-status="review"] {color:var(--ag-amber);border-color:var(--ag-amber);}

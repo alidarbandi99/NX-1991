@@ -1,23 +1,29 @@
-// Structured view of the same model used for farmer report exports.
+// Screen and export consume one structured report model; no independent arithmetic.
 function el(tag,text,cls) {
   const node=document.createElement(tag);
-  if(text!=null) node.textContent=String(text);
-  if(cls) node.className=cls;
+  if(text!=null)node.textContent=String(text);
+  if(cls)node.className=cls;
   return node;
 }
 function renderTable(section) {
   const wrap=el("div",null,"nutrition-report-table-wrap");
   const table=el("table",null,"nutrition-report-table");
-  if(section.key==="comparison") table.dataset.farmerNutrientComparison="";
+  if(section.key==="comparison")table.dataset.farmerNutrientComparison="";
+  if(section.key==="comparisonSummary")table.dataset.farmerSummaryComparison="";
+  if(section.key==="doses")table.dataset.farmerDoseSummary="";
+  const isComparison=section.key==="comparison"||section.key==="comparisonSummary";
   const head=table.createTHead().insertRow();
   for(const label of section.headers){const th=el("th",label);th.scope="col";head.append(th);}
   const body=table.createTBody();
-  for(const values of section.rows){
-    const row=body.insertRow();
+  for(const [index,values] of section.rows.entries()) {
+    const row=body.insertRow(),meta=section.rowMeta?.[index];
+    if(meta){row.dataset.materialName=meta.name;row.dataset.canonicalAmount=String(meta.amount);row.dataset.canonicalUnit=meta.unit;}
     values.forEach((value,i)=>{
-      const cell=el(i===0&&section.key==="comparison"?"th":"td",value);
-      if(cell.tagName==="TH") cell.scope="row";
-      if((section.key==="comparison"&&i>0)||(section.key==="doses"&&i>=2)) cell.className="nutrition-report-number";
+      const cell=el(i===0&&isComparison?"th":"td",value);
+      if(cell.tagName==="TH")cell.scope="row";
+      if(i>0)cell.className="nutrition-report-number";
+      if(i===0&&!isComparison)cell.className="nutrition-report-material";
+      if(i>0&&section.key==="comparisonSummary"&&i===3)cell.classList.add("nutrition-report-final");
       row.append(cell);
     });
   }
@@ -25,13 +31,18 @@ function renderTable(section) {
   return wrap;
 }
 export function renderFarmerReportSection(parent,section,locale) {
-  const expandable=["warnings","science"].includes(section.key);
+  const expandable=section.expandable||["warnings","science"].includes(section.key);
   const block=el(expandable?"details":"section",null,"nutrition-report-section");
   block.dir=locale==="fa"?"rtl":"ltr";
+  block.dataset.reportSection=section.key;
+  if(section.scope)block.dataset.reportScope=section.scope;
+  if(section.key==="control")block.dataset.reportDiagnostics="";
   block.append(el(expandable?"summary":"h4",section.title));
-  if(expandable) block.open=section.key==="warnings";
-  if(section.headers&&section.rows?.length) block.append(renderTable(section));
-  for(const line of section.lines||[]) block.append(line?el("p",line):el("div",null,"nutrition-report-spacer"));
+  if(expandable)block.open=false;
+  for(const line of section.leadLines||[])if(line)block.append(el("p",line,"nutrition-report-lead"));
+  if(section.headers&&section.rows?.length)block.append(renderTable(section));
+  for(const line of section.lines||[])if(line)block.append(el("p",line));
+  for(const child of section.children||[])renderFarmerReportSection(block,child,locale);
   parent.append(block);
 }
 export function renderFarmerDocument(root,doc,locale) {
@@ -39,12 +50,14 @@ export function renderFarmerDocument(root,doc,locale) {
   root.dir=locale==="fa"?"rtl":"ltr";
   root.lang=locale;
   root.append(el("h3",doc.title));
-  if(doc.notices.length){
+  if(doc.statusTitle||doc.notices.length) {
     const notice=el("div",null,"nutrition-report-notice");
+    notice.dataset.reportStatus=doc.status||"review";
     notice.setAttribute("role","status");
-    for(const text of doc.notices) notice.append(el("p",text));
+    if(doc.statusTitle)notice.append(el("strong",doc.statusTitle));
+    for(const text of doc.notices)notice.append(el("p",text));
     root.append(notice);
   }
-  root.append(el("p",doc.context));
-  for(const section of doc.sections) renderFarmerReportSection(root,section,locale);
+  root.append(el("p",doc.context,"nutrition-report-context"));
+  for(const section of doc.sections)renderFarmerReportSection(root,section,locale);
 }

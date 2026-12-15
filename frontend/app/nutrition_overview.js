@@ -1,6 +1,5 @@
 import { parseAssayInput } from "./formatting.js";
-import { farmerNutrientComparison, farmerReportVerified } from "./solver_printable.js";
-import { farmerPreparationLines } from "./farmer_preparation_report.js";
+import { farmerComparisonSections } from "./solver_printable.js";
 import { renderFarmerDocument, renderFarmerReportSection } from "./nutrition_report_view.js";
 import { nutritionGuideTitle, renderNutritionGuide } from "./nutrition_guide.js";
 import { renderMethodDetail, renderFarmerLiquidDetail } from "./nutrition_preparation_view.js";
@@ -655,8 +654,16 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     prepPlan() {
       if (!solver.lastResult) body.append(node("p","hint",t("noResult")));
       else {
-        const lines=farmerPreparationLines(solver.lastResult.delivery_plan,i18n.t,farmerReportVerified(solver.lastResult));
-        renderFarmerReportSection(body,{key:"preparation",title:lines[0],lines:lines.slice(1)},i18n.getLocale());
+        const result=solver.lastResult,revision=reportRevision;
+        const output=node("div","nutrition-printable",t("calculating"));
+        body.append(output);
+        solver.buildPrintableReport({farmerReport:true,structured:true}).then(report=>{
+          if(revision!==reportRevision||solver.lastResult!==result||panel.hidden)return;
+          output.replaceChildren();
+          const section=report?.document?.sections.find(item=>item.key==="preparation");
+          if(section)renderFarmerReportSection(output,section,i18n.getLocale());
+          else output.textContent=t("noResult");
+        }).catch(error=>{if(revision===reportRevision){output.textContent=t("noResult");notifications.reportError(error);}});
       }
       addPanelButton(t("close"),()=>open("report"),true);
     },
@@ -781,34 +788,18 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
           breakdown.type = "button";
           breakdown.dataset.reportDetail = "waterBreakdown";
           breakdown.addEventListener("click", () => open("waterBreakdown"));
-          secondary.append(breakdown);
+          commands.append(breakdown);
           const preparation = node("button", "btn btn--outline", t("prepPlan"));
           preparation.type = "button";
           preparation.dataset.reportDetail = "prepPlan";
           preparation.addEventListener("click", () => open("prepPlan"));
           commands.append(preparation,more);
           body.insertBefore(commands, reportContent);
-          const diagnostics = node("section", "nutrition-panel");
-          diagnostics.dataset.reportDiagnostics = "true";
-          diagnostics.append(node("h3", "", t("prepChecks")));
-          const actual = result.delivery_plan?.precipitation_chemistry?.recipe_linked;
-          const chemistry = result.nutrient_diagnostics?.solution_chemistry;
-          const points = actual ? [[i18n.t("stock.carrierTemperature"), actual.carrier], ...Object.entries(actual.tanks || {}), [i18n.t("stock.finalTemperature"), actual.fully_mixed_final]] : [];
-          for (const [label, point] of points) {
-            if (point?.status) diagnostics.append(node("p", "hint", label + " — " + i18n.t("stock.chemistryStatus." + point.status)));
-          }
-          if (chemistry?.status) diagnostics.append(node("p", "hint", t("chemistry") + " — " + i18n.t("stock.chemistryStatus." + chemistry.status)));
-          if (!points.some(([, point]) => point?.status) && !chemistry?.status) diagnostics.append(node("p", "hint", ev(6)));
-          const uncertainty = result.nutrient_diagnostics?.inventory_uncertainty;
-          if (uncertainty) {
-            const title = node("h3", "", t("inventory"));
-            diagnostics.append(title);
-            transfer(q("solverInventoryResult"), diagnostics);
-          } else diagnostics.append(node("p", "hint", ev(5)));
-          body.append(diagnostics);
+          const diagnostics=output.querySelector("[data-report-diagnostics]");
+          if(diagnostics&&result.nutrient_diagnostics?.inventory_uncertainty)transfer(q("solverInventoryResult"),diagnostics);
           checkReport = () => {
             if (current()) return;
-            commands.remove();diagnostics.hidden = true;output.textContent = t("noResult");
+            commands.remove();output.textContent = t("noResult");
           };
           const industrial = node("label", "toggle");
           const toggle = node("input");
@@ -921,13 +912,13 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     } else if(key==="comparison"){
       if (!solver.lastResult) body.append(node("p", "hint", t("noResult")));
       else {
-        const comparison = farmerNutrientComparison(solver.lastResult, i18n.t);
-        renderFarmerReportSection(body, {
-          key:"comparison", title:comparison.title, headers:comparison.headers,
-          rows:comparison.rows, lines:[comparison.evidence],
-        }, i18n.getLocale());
+        for(const section of farmerComparisonSections(solver.lastResult,i18n.t,i18n.getLocale()))
+          renderFarmerReportSection(body,section,i18n.getLocale());
+        const nominal=node("details","nutrition-report-section");
+        nominal.append(node("summary","",i18n.t("solver.farmer.nominalDiagnostics")));
+        body.append(nominal);
+        transfer(q("solverTargetsResultsTable").closest(".solver-panel"),nominal);
       }
-      transfer(q("solverTargetsResultsTable").closest(".solver-panel"));
     } else if(key==="inventory"||key==="chemistry"){
       const section=q(key==="inventory"?"solverInventory":"solverSolutionChemistry");
       body.append(node("p", "hint", ev(key === "inventory" ? 3 : 4)));

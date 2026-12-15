@@ -5,7 +5,8 @@ import { formatClipboardIonLabel, solverResultDisplayKeys } from "./solver_paylo
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
 import { buildStockClipboardText } from "./stocks.js";
 import { compactFertilizerLabel } from "./dom.js";
-import { farmerPreparationLines } from "./farmer_preparation_report.js";
+import { farmerPreparationSection } from "./farmer_preparation_report.js";
+import { reportNumber, reportQuantity, reportDoseRows, reportSectionText } from "./farmer_report_format.js";
 
 // A completed preparation plan is the relevant final inventory. Otherwise label
 // the original solver estimate explicitly; unknown water never proves a deficit.
@@ -15,7 +16,7 @@ export function farmerNutrientComparison(result, t, format = value => formatNumb
   const targets = result?.targets_mg_per_l || {};
   const diagnostics = result?.nutrient_diagnostics?.elements || {};
   const show = value => Number.isFinite(value) ? format(value) : "—";
-  const lower = (value, known) => Number.isFinite(value) ? show(value) : Number.isFinite(known) ? "≥" + show(known) : "—";
+  const lower = (value, known) => Number.isFinite(value) ? show(value) : Number.isFinite(known) ? "≥" + format(known,true) : "—";
   const rows = solverResultDisplayKeys(result, SUMMARY_COLUMN_ORDER).map(key => {
     const row = diagnostics[key] || {};
     const target = targets[key];
@@ -34,7 +35,7 @@ export function farmerNutrientComparison(result, t, format = value => formatNumb
   });
   return {
     title: t(prepared ? "solver.farmer.prepared" : "solver.farmer.nominal"),
-    headers: [t("common.element"), t("common.target"), "H₂O", t("common.fertilizer"), t("common.achieved"), t("solver.farmer.deficit"), t("solver.farmer.surplus")],
+    headers: [t("common.element"), t("common.target"), t("solver.farmer.waterShare"), t("common.fertilizer"), t("common.achieved"), t("solver.farmer.deficit"), t("solver.farmer.surplus")],
     rows, evidence: t("solver.farmer.evidence"),
   };
 }
@@ -237,25 +238,106 @@ export function farmerReportVerified(result) {
   return result?.nutrient_diagnostics?.feasibility?.application_status==="verified_targets"
     && (!checks || checks.can_apply===true) && Boolean(plan?.complete && plan.exportable);
 }
-export function buildPracticalFarmerDocument({result,t,units,fertilizerCatalogue,fertilizerKinds,locale,liters}) {
+const farmerKey="solver.farmer.";
+const targetOnly=new Set(["delivered_target_outside_bounds","delivered_targets_unverified","nutrient_targets_unverified"]);
+const shortIon=key=>({N_NO3:"N–NO₃",N_NH4:"N–NH₄",N_UREA:"N–urea"}[key]||key);
+
+export function farmerComparisonSections(result,t,locale="en") {
+  const comparison=farmerNutrientComparison(result,t,(value,lower)=>reportNumber(value,locale,lower));
+  return [
+    {key:"comparisonSummary",title:comparison.title,
+      headers:[t("common.element"),t("common.target"),t(farmerKey+"waterShare"),t(farmerKey+"finalConcentration")],
+      rows:comparison.rows.map(row=>[shortIon(row[0]),row[1],row[2],row[4]]),lines:[comparison.evidence]},
+    {key:"comparison",title:t(farmerKey+"comparisonDetails"),headers:comparison.headers,rows:comparison.rows,
+      lines:[comparison.evidence],expandable:true},
+  ];
+}
+
+// Display severity is separate from application authorization. Legacy 0.2%
+// target matching is numerical, not a crop-specific toxicity/safety limit.
+// A twofold excess is a presentation flag only, never a new agronomic bound.
+export function farmerReportStatus(result,t,locale="en") {
+  const checks=result?.delivery_checks||{};
+  const blockers=checks.blocking_reasons||[];
+  const limits=result?.nutrient_diagnostics?.feasibility?.constraint_checks||{};
+  const violations=Object.keys(checks.delivered_bound_violations_mg_per_l||{});
+  const declared=violations.filter(key=>limits[key]?.basis==="declared");
+  const final=result?.delivery_plan?.complete?result.delivery_plan.final_solution:null;
+  const targets=result?.targets_mg_per_l||{};
+  const gross=Object.entries(targets).flatMap(([key,target])=>{
+    const value=final?.final_elements_verified_mg_per_l?.[key]??final?.elements_mg_per_l?.[key];
+    return Number.isFinite(target)&&target>0&&Number.isFinite(value)&&value>=2*target?[{key,value,target,ratio:value/target}]:[];
+  }).sort((a,b)=>b.ratio-a.ratio);
+  const hard=blockers.some(reason=>!targetOnly.has(reason));
   const verified=farmerReportVerified(result);
-  const comparison=farmerNutrientComparison(result,t);
-  const volume=Number.isFinite(liters)?units.formatVolumeValue(units.litersToDisplayVolume(liters))+" "+units.getVolumeUnitDefinition().symbol:"—";
-  const key="solver.farmer.";
-  const recognized=new Set(["delivered_target_outside_bounds","delivered_targets_unverified","nutrient_targets_unverified","pair_risk"]);
-  const notices=[...new Set((result?.delivery_checks?.blocking_reasons||[]).map(reason=>t(key+(recognized.has(reason)?reason:"reviewRequired"))))];
-  const preparation=farmerPreparationLines(result?.delivery_plan,t,verified);
-  const doses=farmerDoseRows(result?.fertilizers||[],{t,units,fertilizerCatalogue,fertilizerKinds,locale,practical:true});
-  return {title:t("solver.clipboardTitle"),verified,notices:verified?[]:[t("solver.reportStatus.applicationUnverified"),...notices],context:t("stock.context",{volume}),sections:[
-    {key:"preparation",title:preparation[0],lines:preparation.slice(1)},
-    {key:"doses",title:t(key+"usedFertilizers"),headers:[t("common.fertilizer"),t("common.productType"),t("common.amount"),t("common.unit")],rows:doses,lines:doses.length?[]:[t("solver.noFertilizersCalculated")]},
-    {key:"comparison",title:comparison.title,headers:comparison.headers,rows:comparison.rows,lines:[comparison.evidence]},
-    {key:"warnings",title:t(key+"warnings"),lines:[...new Set(diagnosticWarningLines(result,t,value=>formatNumber(value,NUTRIENT_FORMATTER),{farmerReport:true}))]},
-  ]};
+  const state=hard||declared.length||gross.length?"blocked":verified?"ok":"review";
+  const notices=[];
+  if(declared.length)notices.push(t(farmerKey+"declaredBoundNotice",{elements:declared.map(shortIon).join("، ")}));
+  if(gross.length)notices.push(t(farmerKey+"largeExcessNotice",{elements:gross.map(row=>shortIon(row.key)).join(locale==="fa"?"، ":", ")}));
+  if(hard)notices.push(t(farmerKey+"safetyReviewNotice"));
+  if(!verified&&blockers.includes("delivered_target_outside_bounds")&&violations.some(key=>limits[key]?.basis!=="declared"))
+    notices.push(t(farmerKey+"numericalToleranceNotice"));
+  if(!verified&&(blockers.includes("delivered_targets_unverified")||blockers.includes("nutrient_targets_unverified")))
+    notices.push(t(farmerKey+"unknownEvidenceNotice"));
+  if(!verified&&!notices.length)notices.push(t(farmerKey+"reviewRequired"));
+  return {state,title:t(farmerKey+"state_"+state),notices,verified,gross,declared};
+}
+
+function finalReviewLines(result,t,locale,status) {
+  const plan=result?.delivery_plan;
+  const final=plan?.complete?plan.final_solution:null;
+  const lines=status.gross.map(row=>t(farmerKey+"finalReviewRow",{
+    element:shortIon(row.key),target:reportNumber(row.target,locale),actual:reportNumber(row.value,locale),
+  }));
+  for(const [key,target] of Object.entries(result?.targets_mg_per_l||{})) {
+    const water=final?.water_elements_verified_mg_per_l?.[key]??final?.water_elements_mg_per_l?.[key];
+    if(Number.isFinite(target)&&Number.isFinite(water)&&water>target+1e-9)
+      lines.push(t(farmerKey+"sourceWaterExcess",{element:shortIon(key),water:reportNumber(water,locale),target:reportNumber(target,locale)}));
+  }
+  for(const finding of plan?.findings||[]) {
+    const label=finding.code==="pair_risk"?(finding.risks||[]).map(risk=>t("stock.risk."+risk)).join("; "):t("stock.finding."+finding.code,{}, {optional:true});
+    const message=label==="stock.finding."+finding.code?t(farmerKey+"reviewRequired"):label;
+    lines.push([finding.tank, (finding.materials||[]).join(", "),message].filter(Boolean).join(" — "));
+  }
+  return [...new Set(lines)];
+}
+function preparationControl(result,t) {
+  const actual=result?.delivery_plan?.precipitation_chemistry?.recipe_linked;
+  const chemistry=result?.nutrient_diagnostics?.solution_chemistry;
+  const points=actual?[[t("stock.carrierTemperature"),actual.carrier],...Object.entries(actual.tanks||{}),[t("stock.finalTemperature"),actual.fully_mixed_final]]:[];
+  const lines=points.filter(([,point])=>point?.status).map(([label,point])=>label+" — "+t("stock.chemistryStatus."+point.status));
+  if(chemistry?.status)lines.push(t("solver.farmer.controlTitle")+" — "+t("stock.chemistryStatus."+chemistry.status));
+  if(!lines.length)lines.push(t(farmerKey+"chemistryUnknown"));
+  lines.push(t(farmerKey+(result?.nutrient_diagnostics?.inventory_uncertainty?"uncertaintyReported":"uncertaintyUnknown")));
+  return {key:"control",title:t(farmerKey+"controlTitle"),lines,expandable:true};
+}
+
+export function buildPracticalFarmerDocument({result,t,units,fertilizerCatalogue=[],fertilizerKinds={},locale="en",liters}) {
+  const status=farmerReportStatus(result,t,locale);
+  const [summary,details]=farmerComparisonSections(result,t,locale);
+  const volume=reportQuantity(liters,"L",locale);
+  const preparation=farmerPreparationSection(result?.delivery_plan,t,status.verified,{locale,fertilizerCatalogue});
+  const catalogue=new Map(fertilizerCatalogue.map(item=>[item.name,item]));
+  const doses=reportDoseRows((result?.fertilizers||[]).map(item=>{
+    const material=catalogue.get(item.name);
+    const kind=typeof material?.liquid==="boolean"?(material.liquid?"liquid":"solid"):fertilizerKinds[item.name];
+    const planned=result?.delivery_plan?.ingredients?.find(row=>row.name===item.name)?.unit;
+    return {name:item.name,amount:item.grams,unit:planned||(kind==="liquid"?"mL":kind==="solid"?"g":"—")};
+  }),fertilizerCatalogue,locale);
+  const finalWarnings=finalReviewLines(result,t,locale,status);
+  const technical=[...new Set(diagnosticWarningLines(result,t,value=>reportNumber(value,locale),{farmerReport:true}))];
+  const sections=[preparation,summary];
+  if(finalWarnings.length)sections.push({key:"warnings",title:t(farmerKey+"warnings"),lines:finalWarnings,expandable:true});
+  sections.push(details,
+    {key:"doses",title:t(farmerKey+"usedFertilizers"),headers:[t("common.fertilizer"),t("common.amount")],
+      rows:doses.map(row=>row.values),rowMeta:doses.map(row=>row.meta),leadLines:[t(farmerKey+"totalDoseNote")],
+      lines:doses.length?[]:[t("solver.noFertilizersCalculated")],expandable:true},
+    {key:"technical",title:t(farmerKey+"nominalDiagnostics"),lines:technical,expandable:true},preparationControl(result,t));
+  return {title:t("solver.clipboardTitle"),verified:status.verified,status:status.state,statusTitle:status.title,
+    notices:status.notices,context:t("stock.context",{volume}),sections};
 }
 export function farmerDocumentText(doc) {
-  return [doc.title,...doc.notices,doc.context,...doc.sections.flatMap(section=>["",section.title,
-    ...(section.headers&&section.rows?.length?[section.headers.join(" | "),...section.rows.map(row=>row.join(" | "))]:[]),...(section.lines||[])])].join("\n");
+  return [doc.title,doc.statusTitle,...doc.notices,doc.context,...doc.sections.flatMap(section=>["",...reportSectionText(section)])].filter(line=>line!=null).join("\n");
 }
 export function buildReviewedSolverPrintableText(options) {
   const { result, t, units, allowManualReport = false, farmerReport = false } = options;

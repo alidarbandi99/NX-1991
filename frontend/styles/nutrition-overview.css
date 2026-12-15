@@ -2234,3 +2234,31 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 /* Uniform stock volumes need no empty per-tank cards in the farmer form. */
 .nutrition-stock-setup .nutrition-stock-tank[hidden],
 .nutrition-stock-setup .nutrition-stock-tank-basic[hidden] { display: none; }
+
+/* Farmer report: four readable columns on narrow screens, full details on demand. */
+#nutritionDetailPanel .nutrition-report-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
+#nutritionDetailPanel .nutrition-report-actions > * {min-width:0;white-space:normal;overflow-wrap:normal;word-break:normal;}
+#nutritionDetailPanel .nutrition-report-actions > details {grid-column:1/-1;}
+#nutritionDetailPanel .nutrition-report-content {padding:0;border:0;background:transparent;}
+.nutrition-report-section {padding:.6rem;min-width:0;}
+.nutrition-report-section > .nutrition-report-section {margin-block-start:.65rem;}
+.nutrition-report-section[data-report-section="preparation"] {padding:.45rem;}
+.nutrition-report-section[data-report-section="tank"] {border-inline-start:3px solid var(--ag-green);}
+.nutrition-report-section[data-report-section="tank"] h4 {font-size:1rem;}
+.nutrition-report-table {table-layout:auto;font-size:.85rem;}
+.nutrition-report-table th {word-break:normal;overflow-wrap:normal;white-space:normal;}
+.nutrition-report-table[data-farmer-summary-comparison] {table-layout:fixed;width:100%;min-width:0;}
+.nutrition-report-table[data-farmer-summary-comparison] th,.nutrition-report-table[data-farmer-summary-comparison] td {padding:.45rem .12rem;text-align:center;line-height:1.35;font-size:clamp(.72rem,3.2vw,.9rem);}
+.nutrition-report-table[data-farmer-summary-comparison] th[scope="row"] {white-space:nowrap;}
+.nutrition-report-table[data-farmer-nutrient-comparison] {min-width:34rem;}
+.nutrition-report-table .nutrition-report-material {white-space:pre-line;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start;}
+.nutrition-report-table .nutrition-report-number {white-space:nowrap;direction:ltr;unicode-bidi:isolate;text-align:end;}
+.nutrition-report-table[data-farmer-summary-comparison] .nutrition-report-number {text-align:center;}
+.nutrition-report-table .nutrition-report-final {font-weight:750;color:var(--ag-cyan);}
+.nutrition-report-table:not([data-farmer-nutrient-comparison]):not([data-farmer-summary-comparison]) th:last-child,.nutrition-report-table:not([data-farmer-nutrient-comparison]):not([data-farmer-summary-comparison]) td:last-child {width:39%;white-space:normal;overflow-wrap:normal;word-break:normal;direction:inherit;}
+.nutrition-report-notice {border:1px solid var(--ag-amber);border-inline-start-width:3px;border-radius:.65rem;padding:.65rem;}
+.nutrition-report-notice strong {display:block;line-height:1.5;margin-bottom:.3rem;}
+.nutrition-report-context {font-weight:650;}
+.nutrition-report-lead {font-weight:550;}
+@media (max-width:380px) {.nutrition-report-section {padding:.35rem;}.nutrition-report-table[data-farmer-summary-comparison] th,.nutrition-report-table[data-farmer-summary-comparison] td {padding-inline:.08rem;}}
+@media print {.nutrition-report-table[data-farmer-nutrient-comparison]{min-width:0;}.nutrition-report-table th,.nutrition-report-table td{white-space:normal;}.nutrition-report-section[data-report-section="tank"]{break-inside:avoid;}}
