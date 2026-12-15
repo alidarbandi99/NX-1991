@@ -992,8 +992,7 @@ async function assertIndustrialSessionPreview(page) {
   // The actual browser/API/core must also accept valid inputs in all four modes.
   assert.equal(proportional.mode_review.setpoint_review.status, "calibrated_candidate");
   assert.ok(Math.abs(proportional.mode_review.pump_setpoints.A.value - 10) < 1e-8);
-  session.counter_baselines = {};
-  session.previous_counters = {};
+  Object.assign(session, { counter_baselines: {}, previous_counters: {} });
   for (const channel of ["main", "A", "B"]) {
     session.counter_baselines[channel] = { epoch: "ui-preview", count: 1000 };
     session.previous_counters[channel] = { epoch: "ui-preview", count: 1000 };
