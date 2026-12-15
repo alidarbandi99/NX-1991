@@ -234,7 +234,7 @@
 }
 
 #landAssessmentDialog .mobile-workspace-links button[aria-pressed="true"] {
-  outline: 2px solid #278b50;
+  outline: 2px solid var(--ag-green);
   outline-offset: -2px;
 }
 
@@ -243,9 +243,9 @@
   min-width: 0;
   margin-block: 0.45rem;
   padding: 0.55rem 0.75rem;
-  border-inline-start: 3px solid #278b50;
+  border-inline-start: 3px solid var(--ag-green);
   border-radius: 0.4rem;
-  background: var(--app-surface, #f3f7ef);
+  background: var(--app-surface, var(--ag-surface));
   color: inherit;
   font-size: 0.85rem;
   line-height: 1.55;
@@ -281,7 +281,7 @@
   justify-content: space-between;
   gap: 0.65rem;
   padding-block: 0.35rem;
-  background: var(--app-surface, #fffefa);
+  background: var(--app-surface, var(--ag-surface));
 }
 
 .detail-dialog-heading h2 {

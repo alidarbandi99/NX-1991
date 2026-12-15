@@ -1,16 +1,25 @@
 /* AGRINEST Scientific Dark — canonical colour contract. Do not duplicate these hex values in feature styles. */
 :root {
-  --ag-background: #101713;
-  --ag-surface: #1B2723;
-  --ag-border: #40524A;
-  --ag-text: #EAF4EF;
-  --ag-muted: #9CAFA5;
-  --ag-green: #8CFF55;
-  --ag-cyan: #39D8F5;
-  --ag-violet: #B79AFF;
-  --ag-amber: #FFB85C;
-  --ag-blue: #78B9FF;
-  --ag-danger: #FF7373;
+  --ag-background: #0E1512;
+  --ag-surface: #18231F;
+  --ag-border: #34463F;
+  --ag-text: #F1F6F3;
+  --ag-muted: #AFBFB7;
+  --ag-green: #8DEB55;
+  --ag-cyan: #43CEE2;
+  --ag-violet: #B6A0ED;
+  --ag-amber: #F2B563;
+  --ag-blue: #78AEF5;
+  --ag-danger: #F47D7D;
+  --ag-input: #111A17;
+  --ag-green-active: #9BF567;
+  --ag-climate: #E8C568;
+  --ag-atlas: #58C4D8;
+  --ag-water: var(--ag-cyan);
+  --ag-soil: var(--ag-amber);
+  --ag-tissue: var(--ag-violet);
+  --ag-industrial: var(--ag-blue);
+  --ag-settings: var(--ag-muted);
   --ag-surface-soft: color-mix(in srgb, var(--ag-surface) 75%, var(--ag-background));
   --ag-active: color-mix(in srgb, var(--ag-green) 15%, var(--ag-surface));
   --ag-focus: var(--ag-cyan);

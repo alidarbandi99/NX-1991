@@ -21,8 +21,8 @@
   --solver-number-field-measure: 10rem;
   --app-ui-scale: 1;
 
-  background-color: #10141b;
-  color: #e8edf2;
+  background-color: var(--ag-background);
+  color: var(--ag-text);
 }
 
 *,
@@ -36,7 +36,7 @@ body {
   padding: 0;
   height: 100%;
   overflow: hidden;
-  background: #0d1016;
+  background: var(--ag-background);
 }
 
 .compact {
@@ -63,8 +63,8 @@ body {
 #solverAllowedSearch,
 #fertEditorSearch {
   padding: var(--space-2) var(--space-3);
-  background: #0f141d;
-  border: 1px solid #2b3543;
+  background: var(--ag-input);
+  border: 1px solid var(--ag-border);
   color: inherit;
   border-radius: var(--radius-1);
   font-size: var(--text-sm);
@@ -102,13 +102,13 @@ button:hover {
 
 .btn--outline {
   background: transparent;
-  border: 1px solid #2b3543;
-  color: #d6deea;
+  border: 1px solid var(--ag-border);
+  color: var(--ag-text);
   border-radius: var(--radius-1);
 }
 
 .btn--outline:hover {
-  background: rgb(255 255 255 / 4%);
+  background: color-mix(in srgb, var(--ag-text) 4%, transparent);
 }
 
 .btn--solver-primary {
@@ -140,8 +140,8 @@ main {
 }
 
 .block {
-  background: #131923;
-  border: 1px solid #2b3543;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
   border-radius: var(--radius-2);
   padding: var(--space-4);
 }
@@ -231,7 +231,7 @@ main {
 
 .grid th,
 .grid td {
-  border: 1px solid #2b3543;
+  border: 1px solid var(--ag-border);
   padding: var(--space-2) var(--space-3);
   text-align: start;
   white-space: nowrap;
@@ -240,20 +240,20 @@ main {
 }
 
 .grid th {
-  background: #1a2230;
+  background: var(--ag-surface);
   white-space: normal;
 }
 
 .grid tbody tr:nth-child(odd) {
-  background: #111722;
+  background: var(--ag-input);
 }
 
 .grid tbody tr:nth-child(even) {
-  background: #0e131c;
+  background: var(--ag-background);
 }
 
 .grid tbody tr:hover {
-  background: #182133;
+  background: var(--ag-surface-soft);
 }
 
 
@@ -345,7 +345,7 @@ main {
 .nutrient-grid--summary .column-expander {
   border: none;
   background: transparent;
-  color: rgb(255 255 255 / 70%);
+  color: color-mix(in srgb, var(--ag-text) 70%, transparent);
   cursor: pointer;
   padding: 0;
   font-size: 0.9em;
@@ -354,11 +354,11 @@ main {
 
 .nutrient-grid--summary .column-expander:hover,
 .nutrient-grid--summary .column-expander:focus-visible {
-  color: rgb(255 255 255 / 95%);
+  color: color-mix(in srgb, var(--ag-text) 95%, transparent);
 }
 
 .nutrient-grid--summary .ion-n-extra {
-  color: rgb(255 255 255 / 60%);
+  color: color-mix(in srgb, var(--ag-text) 60%, transparent);
   font-size: 0.9em;
 }
 
@@ -597,7 +597,7 @@ main {
 
 .table-sort-button:hover,
 .table-sort-button:focus-visible {
-  background: rgb(255 255 255 / 8%);
+  background: color-mix(in srgb, var(--ag-text) 8%, transparent);
 }
 
 #fertilizerEditorTable th[aria-sort="ascending"] .table-sort-button::after {
@@ -653,7 +653,7 @@ main {
   bottom: 20%;
   inset-inline-start: 3px;
   width: 1px;
-  background: rgb(255 255 255 / 28%);
+  background: color-mix(in srgb, var(--ag-text) 28%, transparent);
 }
 
 #fertilizerEditorTable .column-resize-handle:hover::after {
@@ -679,7 +679,7 @@ main {
   width: var(--fert-editor-weight-width);
   z-index: 7;
   background-clip: padding-box;
-  box-shadow: 2px 0 0 #2b3543;
+  box-shadow: 2px 0 0 var(--ag-border);
 }
 
 #fertilizerEditorTable tbody tr:nth-child(odd) td:nth-child(-n + 4) {
@@ -702,13 +702,13 @@ main {
 }
 
 #fertilizerEditorTable tbody tr.is-selected {
-  outline: 2px solid rgb(255 255 255 / 18%);
+  outline: 2px solid color-mix(in srgb, var(--ag-text) 18%, transparent);
   outline-offset: -2px;
 }
 
 #fertilizerSelectTable tbody tr.is-selected,
 #calculatorTable tbody tr.is-selected {
-  outline: 2px solid rgb(255 255 255 / 22%);
+  outline: 2px solid color-mix(in srgb, var(--ag-text) 22%, transparent);
   outline-offset: -2px;
 }
 
@@ -970,7 +970,7 @@ main {
   align-items: center;
   gap: var(--space-2);
   cursor: pointer;
-  color: #b4bdc8;
+  color: var(--ag-muted);
   font-size: var(--text-sm);
 }
 
@@ -985,8 +985,8 @@ main {
 }
 
 .table-card {
-  background: #0f141d;
-  border: 1px solid #2b3543;
+  background: var(--ag-input);
+  border: 1px solid var(--ag-border);
   border-radius: var(--radius-1);
   padding: var(--space-3);
 }
@@ -994,7 +994,7 @@ main {
 .table-card h3 {
   margin: 0 0 var(--space-2) 0;
   font-size: 1rem;
-  color: #c6d0dc;
+  color: var(--ag-muted);
 }
 
 .table-card-title {
@@ -1059,7 +1059,7 @@ main {
 .compact-ion-table th,
 .compact-ion-table td {
   padding: var(--space-1) var(--space-2);
-  border: 1px solid #2b3543;
+  border: 1px solid var(--ag-border);
   white-space: nowrap;
   font-size: var(--text-sm);
 }
@@ -1303,7 +1303,7 @@ main {
 }
 
 .solver-picker-row.is-selected {
-  color: #26765a;
+  color: var(--ag-green);
   font-weight: 650;
 }
 
@@ -1386,7 +1386,7 @@ main {
   align-items: baseline;
   justify-content: space-between;
   cursor: pointer;
-  color: #eaf4e5;
+  color: var(--ag-text);
   font-weight: 800;
 }
 
@@ -1400,7 +1400,7 @@ main {
 
 .solver-advanced-config summary {
   cursor: pointer;
-  color: #eaf4e5;
+  color: var(--ag-text);
   font-weight: 800;
 }
 
@@ -1487,6 +1487,6 @@ main {
 }
 
 :is(#calculatorTable, #solverMode) input[aria-invalid="true"] {
-  outline: 2px solid var(--app-red, #d66f5e);
+  outline: 2px solid var(--app-red, var(--ag-danger));
   outline-offset: -2px;
 }

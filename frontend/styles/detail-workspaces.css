@@ -21,7 +21,7 @@
     padding: clamp(0.6rem, 2.7vw, 0.9rem);
     border: 1px solid var(--app-border);
     border-radius: 0.9rem;
-    background: var(--app-surface, #fffefa);
+    background: var(--app-surface, var(--ag-surface));
   }
 
   html[data-ui-layout="mobile"] :is(#landAssessmentDialog, #nutritionDetailDialog) .detail-dialog-heading {
@@ -81,7 +81,7 @@
     border: 0;
     border-radius: 0;
     box-shadow: none;
-    background: linear-gradient(90deg, #dbeed8, #459a54, #dbeed8);
+    background: linear-gradient(90deg, var(--ag-surface-soft), var(--ag-green), var(--ag-surface-soft));
   }
 
   html[data-ui-layout="mobile"][data-startup-preview] #appStartup strong {
@@ -113,9 +113,9 @@
 }
 
 #waterLabMeasurementGroups button[aria-pressed="true"] {
-  border-color: #276f8d;
-  background: #e1f3f9;
-  color: #164f66;
+  border-color: var(--ag-water);
+  background: color-mix(in srgb, var(--ag-water) 12%, var(--ag-surface));
+  color: var(--ag-water);
 }
 
 #waterLabMeasurements [data-wl-filtered] {
@@ -156,7 +156,7 @@ html[lang="fa"] .solar-date-trigger {
   direction: rtl;
   inline-size: min(94vw, 25rem);
   max-inline-size: 100%;
-  background: var(--app-surface, #fffefa);
+  background: var(--app-surface, var(--ag-surface));
 }
 
 .solar-calendar :is(header, nav) {
@@ -189,9 +189,9 @@ html[lang="fa"] .solar-date-trigger {
 }
 
 .solar-calendar-days button[aria-pressed="true"] {
-  border: 2px solid #26633c;
-  background: #e0f1dc;
-  color: #163d25;
+  border: 2px solid var(--ag-green);
+  background: color-mix(in srgb, var(--ag-green) 12%, var(--ag-surface));
+  color: var(--ag-green);
 }
 
 .solar-calendar-days button[aria-current="date"] {
@@ -201,7 +201,7 @@ html[lang="fa"] .solar-date-trigger {
 /* Field atlas: scoped mobile/desktop workspace, color-coded functional routes. */
 
 #landAssessmentDialog .detail-dialog-heading {
-  background: var(--app-surface,#fffefa);
+  background: var(--app-surface,var(--ag-surface));
 }
 
 #landAssessmentDialog .mobile-workspace-links {
@@ -212,23 +212,23 @@ html[lang="fa"] .solar-date-trigger {
 
 
 #landAssessmentDialog [data-land-page="layers"] {
-  --land-tab-bg: #dbeefa;
-  --land-tab-fg: #18567c;
+  --land-tab-bg: color-mix(in srgb, var(--ag-blue) 12%, var(--ag-surface));
+  --land-tab-fg: var(--ag-blue);
 }
 
 #landAssessmentDialog [data-land-page="scenes"] {
-  --land-tab-bg: #e9e3fa;
-  --land-tab-fg: #55408d;
+  --land-tab-bg: color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface));
+  --land-tab-fg: var(--ag-violet);
 }
 
 #landAssessmentDialog [data-land-page="soil"] {
-  --land-tab-bg: #f8e9d8;
-  --land-tab-fg: #80511e;
+  --land-tab-bg: color-mix(in srgb, var(--ag-amber) 12%, var(--ag-surface));
+  --land-tab-fg: var(--ag-amber);
 }
 
 #landAssessmentDialog [data-land-page="archive"] {
-  --land-tab-bg: #e1eeee;
-  --land-tab-fg: #226364;
+  --land-tab-bg: color-mix(in srgb, var(--ag-atlas) 12%, var(--ag-surface));
+  --land-tab-fg: var(--ag-atlas);
 }
 
 #landAssessmentDialog .land-tab-icon {
@@ -258,18 +258,18 @@ html[lang="fa"] .solar-date-trigger {
 }
 
 #landAssessmentDialog :is(#landWorld,#landSearch,#landEopf,#landDownloadRaster,#landMap) {
-  background: #24688b;
-  color: white;
+  background: var(--ag-surface);
+  color: var(--ag-text);
 }
 
 #landAssessmentDialog :is(#landArea,#landCenter,#landGPS) {
-  background: #376e75;
-  color: white;
+  background: var(--ag-surface);
+  color: var(--ag-text);
 }
 
 #landAssessmentDialog #landDelete {
-  background: #963e46;
-  color: white;
+  background: var(--ag-danger-deep);
+  color: var(--ag-text);
 }
 
 #landAssessmentDialog #landStatus:not(:empty) {
@@ -277,18 +277,18 @@ html[lang="fa"] .solar-date-trigger {
   top: 0;
   z-index: 4;
   padding: .65rem;
-  background: var(--app-surface,#fffefa);
+  background: var(--app-surface,var(--ag-surface));
   color: var(--app-text);
   border: 1px solid var(--app-border);
-  border-inline-start: 4px solid #27847d;
+  border-inline-start: 4px solid var(--ag-atlas);
   border-radius: .65rem;
 }
 
 #landAssessmentDialog #landSaveField {
   width: 100%;
   min-height: 44px;
-  background: #237b78;
-  color: white;
+  background: var(--ag-surface);
+  color: var(--ag-atlas);
 }
 
 #landAssessmentDialog #landMapFrame {
@@ -317,9 +317,9 @@ html[lang="fa"] .solar-date-trigger {
   pointer-events: none;
   min-width: 5px;
   min-height: 5px;
-  border: 2px solid #fff;
-  outline: 2px solid #176a78;
-  background: #168d9b33;
+  border: 2px solid var(--ag-text);
+  outline: 2px solid var(--ag-atlas);
+  background: color-mix(in srgb, var(--ag-atlas) 20%, transparent);
   box-sizing: border-box;
 }
 
@@ -371,7 +371,7 @@ html[lang="fa"] .solar-date-trigger {
     z-index: 12;
     margin: 0;
     padding: .7rem .75rem;
-    background: var(--app-surface,#fffefa);
+    background: var(--app-surface,var(--ag-surface));
     border-radius: 0;
     border-bottom: 1px solid var(--app-border);
   }
@@ -410,15 +410,15 @@ html[lang="fa"] .solar-date-trigger {
 
 /* Simple borders and a restrained pistachio accent for the atlas. */
 #landAssessmentDialog {
-  --land-accent: #237b78;
-  --land-pistachio: #dce9c8;
-  --land-line: #cbd6c3;
+  --land-accent: var(--ag-atlas);
+  --land-pistachio: var(--ag-active);
+  --land-line: var(--ag-border);
 }
 
 #landAssessmentDialog .land-panel {
   border-radius: .7rem;
   padding: clamp(.65rem,3vw,1.15rem);
-  background: var(--app-surface,#fffefa);
+  background: var(--app-surface,var(--ag-surface));
   border: 1px solid var(--land-line);
 }
 
@@ -429,18 +429,18 @@ html[lang="fa"] .solar-date-trigger {
   gap: .45rem;
   min-height: 44px;
   padding: .55rem;
-  background: var(--land-tab-bg,#eaf5ee);
-  color: var(--land-tab-fg,#164b35);
+  background: var(--land-tab-bg,color-mix(in srgb, var(--ag-green) 12%, var(--ag-surface)));
+  color: var(--land-tab-fg,var(--ag-green));
   border: 1px solid var(--land-line);
   border-radius: .6rem;
 
-  --land-tab-bg: #edf3e3;
-  --land-tab-fg: #365d38;
+  --land-tab-bg: color-mix(in srgb, var(--ag-green) 12%, var(--ag-surface));
+  --land-tab-fg: var(--ag-green);
 }
 
 #landAssessmentDialog .mobile-workspace-links button[aria-pressed="true"] {
   background: var(--land-pistachio);
-  border: 1px solid #698853;
+  border: 1px solid var(--ag-green);
 }
 
 #landAssessmentDialog .land-grid label {
@@ -464,14 +464,14 @@ html[lang="fa"] .solar-date-trigger {
 }
 
 #landAssessmentDialog :is(#landWorld,#landSearch,#landMap,#landSaveField) {
-  background: #547c43;
-  color: #fff;
+  background: var(--ag-surface);
+  color: var(--ag-text);
 }
 
 #landAssessmentDialog :is(#landEopf,#landCenter,#landGPS,#landArea,#landDownloadRaster,#landIndexRun,#landOfflineIndex) {
-  background: #f0f4e8;
-  color: #355237;
-  border: 1px solid #a9bd99;
+  background: color-mix(in srgb, var(--ag-green) 12%, var(--ag-surface));
+  color: var(--ag-green);
+  border: 1px solid var(--ag-border);
 }
 
 #landAssessmentDialog button:disabled {
@@ -488,8 +488,8 @@ html[lang="fa"] .solar-date-trigger {
 
 #landAssessmentDialog #landAreaOutput:not(:empty) {
   padding: .6rem;
-  background: #e5efd6;
-  color: #365d38;
+  background: color-mix(in srgb, var(--ag-green) 12%, var(--ag-surface));
+  color: var(--ag-green);
   border-radius: .5rem;
   font-weight: 700;
 }
@@ -503,7 +503,7 @@ html[lang="fa"] .solar-date-trigger {
   bottom: 0;
   z-index: 3;
   padding: .45rem;
-  background: var(--app-surface,#fffefa);
+  background: var(--app-surface,var(--ag-surface));
   border-top: 1px solid var(--app-border);
   border-color: var(--land-line);
 }
@@ -515,8 +515,8 @@ html[lang="fa"] .solar-date-trigger {
 /* Native modal fallback across all workspaces. A theme must not let the
    document beneath a modal bleed through its surface. */
 dialog[open] {
-  background-color: var(--app-surface, var(--app-panel, #fff));
-  color: var(--app-text, #14241c);
+  background-color: var(--app-surface, var(--app-panel, var(--ag-text)));
+  color: var(--app-text, var(--ag-text));
 }
 
 dialog[open] :is(button, input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible {

@@ -1023,11 +1023,11 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   color: var(--ag-text);
   color-scheme: dark;
   opacity: 1;
-  box-shadow: 0 12px 36px rgb(16 31 23 / 25%);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--ag-background) 25%, transparent);
 }
 
 #nutritionDetailBody dialog.acid-edit-dialog::backdrop {
-  background: rgb(16 31 23 / 50%);
+  background: color-mix(in srgb, var(--ag-background) 50%, transparent);
 }
 
 #nutritionDetailBody .acid-edit-title {
@@ -1121,7 +1121,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgb(16 31 23 / 35%);
+  background: color-mix(in srgb, var(--ag-background) 35%, transparent);
   touch-action: none;
 }
 
@@ -1139,7 +1139,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   border-radius: 1rem;
   background: var(--ag-surface);
   color: var(--ag-text);
-  box-shadow: 0 12px 40px rgb(16 31 23 / 22%);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--ag-background) 22%, transparent);
 }
 
 #nutritionDetailPanel[data-presentation="number"]:not([hidden]) {

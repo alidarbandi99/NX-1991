@@ -56,9 +56,9 @@ html {
 }
 
 .api-status[data-state="error"] {
-  border-color: #b95a57;
+  border-color: var(--ag-danger-border);
   color: var(--app-heading-text);
-  background: color-mix(in srgb, var(--app-panel) 84%, #cd554d);
+  background: color-mix(in srgb, var(--app-panel) 84%, var(--ag-danger));
 }
 
 .app-shell {
@@ -327,7 +327,7 @@ html {
 
 .solver-advanced-config summary {
   cursor: pointer;
-  color: #eaf4e5;
+  color: var(--ag-text);
   text-transform: uppercase;
 }
 
@@ -361,7 +361,7 @@ html {
   padding-top: var(--space-2);
   background:
     linear-gradient(180deg, rgb(240 166 43 / 8%), rgb(240 166 43 / 2%));
-  border-top: 1px solid rgb(240 166 43 / 16%);
+  border-top: 1px solid color-mix(in srgb, var(--ag-amber) 16%, transparent);
 }
 
 .rail-guide summary {
@@ -373,7 +373,7 @@ html {
 }
 
 .rail-guide summary:focus-visible {
-  outline: 2px solid rgb(240 166 43 / 48%);
+  outline: 2px solid color-mix(in srgb, var(--ag-amber) 48%, transparent);
   outline-offset: 2px;
   border-radius: 4px;
 }
