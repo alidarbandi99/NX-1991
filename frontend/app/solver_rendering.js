@@ -354,8 +354,7 @@ export function renderSolverFixedAmountRows({
       remove.type = "button";
       remove.dataset.removeFixedDose = name;
       remove.className = "fixed-dose-remove";
-      const removeLabels = { en:"Remove fixed dose",fa:"حذف دوز ثابت",de:"Feste Dosis entfernen",es:"Eliminar dosis fija",nl:"Vaste dosis verwijderen",zh:"移除固定剂量" };
-      remove.setAttribute("aria-label", (removeLabels[locale] || removeLabels.en) + " · " + label);
+      remove.setAttribute("aria-label", t("nutritionWorkspace.removeFixedDose") + " · " + label);
       remove.title = remove.getAttribute("aria-label");
       remove.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg>';
       remove.addEventListener("click", () => onRemove(name));
