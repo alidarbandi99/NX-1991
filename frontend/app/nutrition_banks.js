@@ -1,4 +1,5 @@
 import { createElement as node, observeChildren } from "./dom.js";
+import { formatLocalizedNumber } from "./formatting.js";
 
 // The panel owns disposal and revision state. Banks only project live source controls.
 export function createNutritionBanks({
@@ -155,7 +156,7 @@ export function createNutritionBanks({
       confirm.id = "nutritionFertilizerConfirm";
       const countNode = q("solverAllowedCount");
       const syncCount = () => {
-        confirm.textContent = t("apply") + " · " + new Intl.NumberFormat(i18n.getLocale()).format(solver.allowedFertilizers.length);
+        confirm.textContent = t("apply") + " · " + formatLocalizedNumber(solver.allowedFertilizers.length, i18n.getLocale());
       };
       observeChildren(countNode, syncCount, cleanup, { characterData: true });
   }

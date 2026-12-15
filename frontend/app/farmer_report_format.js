@@ -1,18 +1,9 @@
 import { reportUnit } from "../i18n/units.js";
 export { reportUnit };
 // Presentation only: canonical engine values and units are never rounded or mutated.
-import { practicalMassParts } from "./formatting.js";
+import { practicalMassParts, reportNumber } from "./formatting.js";
 import { materialLabel, compactFertilizerLabel } from "./fertilizer_identity.js";
-export function reportNumber(value,locale="en",lower=false) {
-  if(!Number.isFinite(value))return "—";
-  const magnitude=Math.abs(value);
-  const places=magnitude===0||magnitude>=1?2:Math.min(16,Math.max(3,Math.ceil(-Math.log10(magnitude))+2));
-  const scale=10**places;
-  const displayed=lower&&value>=0?Math.floor(value*scale+1e-10)/scale:value;
-  if(displayed!==0&&Math.abs(displayed)<1e-15)
-    return new Intl.NumberFormat(locale,{notation:"scientific",maximumSignificantDigits:3}).format(displayed);
-  return new Intl.NumberFormat(locale,{maximumFractionDigits:places,useGrouping:true}).format(displayed);
-}
+export { reportNumber };
 export function reportQuantity(value,unit,locale="en") {
   return Number.isFinite(value)?reportNumber(value,locale)+" "+reportUnit(unit,locale):"—";
 }

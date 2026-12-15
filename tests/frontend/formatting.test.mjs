@@ -6,6 +6,8 @@ import {
   buildDoseTable,
   formatNumber,
   formatDisplayList,
+  formatLocalizedNumber,
+  reportNumber,
   parseDecimalInput,
   sidebarRatioRows,
 } from "../../frontend/app/formatting.js";
@@ -104,4 +106,18 @@ test("localized display lists preserve canonical identifiers across all six loca
   }
   assert.equal(formatDisplayList([], "fa"), "");
   assert.equal(formatDisplayList(["Ca"], "fa"), "Ca");
+});
+
+test("nutrition and industrial number presentation shares the report formatting owner", async () => {
+  const report = await import("../../frontend/app/farmer_report_format.js");
+  assert.equal(report.reportNumber, reportNumber);
+  for (const locale of ["en", "fa", "de", "es", "nl", "zh"]) {
+    for (const value of [0, 0.00012345, 1.23456, 12345.678]) {
+      const options = { maximumSignificantDigits: 4, useGrouping: false };
+      assert.equal(formatLocalizedNumber(value, locale, options), new Intl.NumberFormat(locale, options).format(value));
+    }
+  }
+  assert.equal(reportNumber(Number.NaN), "—");
+  assert.equal(reportNumber(1.239, "en", true), "1.23");
+  assert.equal(reportNumber(1.239, "en"), "1.24");
 });

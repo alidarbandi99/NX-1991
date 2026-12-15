@@ -20,7 +20,9 @@ SCOPE = re.compile(
     r"browser_catalogue_storage|fertilizer_(?:migration|identity|picker)|history(?:\.js|$)|"
     r"storage(?:\.js|$)|formatting(?:\.js|$)|units(?:\.js|\.py|$)|report_(?:export|pages)|"
     r"app\.py|nutrition_payload|browser_transport|runtime\.js|catalogs\.js|structured_labels\.js|"
-    r"agrinest-palette\.css)"
+    r"agrinest-palette\.css|profiles\.js|crop_profile|workspace_routes|settings_routes|"
+    r"farmer_stock_settings|fertilizer_controls|equipment_profile|"
+    r"flowmeter_conversion|sensor_monitor|virtual_wired|ble_gateway|farmer_preparation_report)"
 )
 JS_IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)[\"'](\.[^\"']+)[\"']""")
 JS_FUNCTION = re.compile(r"\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(")
@@ -223,6 +225,15 @@ def collect(root):
             ):
                 literal_styles.append({"file": path.relative_to(root).as_posix(),
                                        "declaration": match[0].lstrip(";{ \n").strip()})
+    # File inventory includes bank data and markup without claiming semantic acceptance.
+    source_inventory = {}
+    for folder in ("src/horticalc", "api", "frontend", "data", "recipes"):
+        source_inventory[folder] = sorted(
+            path.relative_to(root).as_posix() for path in (root / folder).rglob("*")
+            if path.is_file() and path.suffix in {".py", ".js", ".html", ".css", ".svg", ".json", ".csv", ".yml", ".yaml"}
+            and not any(part in {"node_modules", "__pycache__", ".venv", "dist", "vendor"} for part in path.parts)
+        )
+
     def scoped_cycles(graph):
         return [
             group for group in components(graph)
@@ -234,6 +245,7 @@ def collect(root):
                       "scoped_python_modules": sum(bool(SCOPE.search(path.relative_to(root).as_posix())) for path in python_paths),
                       "scoped_javascript_files": sum(bool(SCOPE.search(path.relative_to(root).as_posix())) for path in js_paths),
                       "nutrition_industrial_stylesheets": len(style_paths)},
+        "source_inventory": source_inventory,
         "literal_nutrition_industrial_style_candidates": literal_styles,
         "parse_errors": parse_errors,
         "potential_unresolved_python_globals": unresolved,
@@ -260,6 +272,7 @@ def collect(root):
             "Token counts include tests, comments and strings; reflection may hide real callers.",
             "JavaScript regex is approximate; confirm in source and with established lint/test entrypoints.",
             "CSS candidates cover dedicated nutrition/industrial/stock stylesheets only; inspect shared CSS, markup, SVG and computed styles separately.",
+            "Bank data and markup inventory is path coverage only; it does not validate data schemas or rendered HTML/SVG.",
             "No percentage or automatic deletion is derived from these counts.",
         ],
     }

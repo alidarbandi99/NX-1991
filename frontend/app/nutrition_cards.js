@@ -1,6 +1,6 @@
 import { createElement as node } from "./dom.js";
 import { elements, cropKeys } from "./nutrition_routes.js";
-import { parseAssayInput, formatDisplayList } from "./formatting.js";
+import { parseAssayInput, formatDisplayList, formatLocalizedNumber } from "./formatting.js";
 
 function icon(symbol) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -76,7 +76,7 @@ export function createNutritionCards({
       const input = q("solverTargetsTable").querySelector('input[data-target-key="' + key + '"]');
       const value = input?.getAttribute("aria-invalid") === "true" ? null : (input ? input.value.trim() || null : solver.targets[key]);
       const numeric = parseAssayInput(value);
-      const display = value == null ? "—" : Number.isFinite(numeric) ? new Intl.NumberFormat(i18n.getLocale(), { maximumSignificantDigits: 4, useGrouping: false }).format(numeric) : value;
+      const display = value == null ? "—" : Number.isFinite(numeric) ? formatLocalizedNumber(numeric, i18n.getLocale(), { maximumSignificantDigits: 4, useGrouping: false }) : value;
       card.append(node("b","",key === "N_total" ? "N" : key),node("strong","",display));
       if (value != null) card.title = String(value) + " mg/L";
       target.grid.append(card);
