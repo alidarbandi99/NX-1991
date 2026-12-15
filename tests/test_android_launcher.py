@@ -39,17 +39,18 @@ def _pixel_digest(path, size):
 
 def test_approved_android_legacy_icon():
     digest = _pixel_digest(ROOT / "assets/nutrilab-launcher-legacy.svg", 192)
-    assert digest == "074620bee3384ef27dda71c6ffda892f8a9e7e206b732192dbd42f93a314572b"
+    assert digest == "c06ebc4f6926ed64bc123d4488a0960e7b2e5ca726efdddf78a7acd1541f2f8d"
 
 
 def test_approved_android_adaptive_icon():
     path = ROOT / "assets/nutrilab-launcher.svg"
     root = ET.parse(path).getroot()
     assert root.get("viewBox") == "0 0 108 108"
+    assert root.find(f"{NS}rect").get("fill") == "#06100c"
     vector = root.find(f"{NS}svg")
     assert vector is not None
     assert [vector.get(key) for key in ("x", "y", "width", "height")] == ["18", "18", "72", "72"]
-    assert _pixel_digest(path, 288) == "69284293510eb5a2f66bb9722d2030e747deff7820ee3648a663a01a173dd124"
+    assert _pixel_digest(path, 288) == "4c37b2a63fa7711c3a5c99a7d8e4ef39d89e83eb9cad3b5ecc0914c6263988af"
 
 
 def test_android_launcher_name_in_both_locales():
@@ -57,3 +58,5 @@ def test_android_launcher_name_in_both_locales():
     for locale in ("values", "values-fa"):
         root = ET.parse(res / locale / "nutrilab_launcher.xml").getroot()
         assert root.findtext("string[@name='nutrilab_launcher_name']") == "Agrinest NutriLab"
+        if locale == "values":
+            assert root.findtext("color[@name='nutrilab_launcher_background']") == "#06100c"
