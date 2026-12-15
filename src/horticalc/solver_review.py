@@ -12,7 +12,7 @@ from .solver_problem import ALWAYS_IGNORED_TARGETS, _PreparedProblem
 from .validation import non_negative_float
 
 if TYPE_CHECKING:
-    from .solver import SolveResult
+    from .solver_result import SolveResult
 
 
 def _nutrient_ratios(rows: dict) -> dict:

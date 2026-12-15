@@ -1,22 +1,21 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Dict
 
 import numpy as np
 
-from .core import compute_solution
+from .core import compute_solution as compute_solution
 from .data_io import Fertilizer, load_recipe
-from .material_quality import audit_materials
-from .nutrient_diagnostics import assess_target_feasibility, build_nutrient_diagnostics, normalize_nutrient_bounds
+from .material_quality import audit_materials as audit_materials
+from .nutrient_diagnostics import assess_target_feasibility as assess_target_feasibility
+from .nutrient_diagnostics import build_nutrient_diagnostics as build_nutrient_diagnostics
+from .nutrient_diagnostics import normalize_nutrient_bounds
 from .priority_solver import InfeasiblePriorityProblem, solve_hierarchical_priorities
-from .solver_config import (
-    SOLVER_CONFIG_DEFAULTS,
-    resolve_solver_config,
-)
-from .solver_numeric import _bounded_nnls
+from .solver_config import SOLVER_CONFIG_DEFAULTS as SOLVER_CONFIG_DEFAULTS
+from .solver_config import resolve_solver_config
+from .solver_numeric import _bounded_nnls as _bounded_nnls
 from .solver_numeric import _build_base_priority as _build_base_priority
 from .solver_numeric import _build_n_total_overshoot_weights as _build_n_total_overshoot_weights
 from .solver_numeric import _build_row_scales as _build_row_scales
@@ -30,7 +29,7 @@ from .solver_numeric import _rms_percent_error as _rms_percent_error
 from .solver_numeric import _score_percent_errors as _score_percent_errors
 from .solver_numeric import _signed_percent_error as _signed_percent_error
 from .solver_numeric import _singleton_supplier_pass as _singleton_supplier_pass
-from .solver_numeric import _solve_weights
+from .solver_numeric import _solve_weights as _solve_weights
 from .solver_problem import ALWAYS_IGNORED_TARGETS as ALWAYS_IGNORED_TARGETS
 from .solver_problem import S_TARGETS as S_TARGETS
 from .solver_problem import _DoseConstraints as _DoseConstraints
@@ -44,6 +43,9 @@ from .solver_problem import _normalize_targets as _normalize_targets
 from .solver_problem import _objective_keys as _objective_keys
 from .solver_problem import _prepare_solve_problem as _prepare_solve_problem
 from .solver_problem import _stock_dose_cap as _stock_dose_cap
+from .solver_result import SolveResult as SolveResult
+from .solver_result import _build_solve_result as _build_solve_result
+from .solver_result import _validate_solve_result as _validate_solve_result
 from .solver_review import _costs_per_dose_unit as _costs_per_dose_unit
 from .solver_review import _nutrient_ratios as _nutrient_ratios
 from .solver_review import _prefer_balanced_macro_draft as _prefer_balanced_macro_draft
@@ -52,87 +54,15 @@ from .solver_review import _review_manual_report as _review_manual_report
 from .solver_review import farmer_fit_score as farmer_fit_score
 from .solver_review import farmer_form_review_enabled as farmer_form_review_enabled
 from .solver_review import unallocated_nitrogen_forms as unallocated_nitrogen_forms
-
-DEFAULT_SOLVER_CONFIG = dict(SOLVER_CONFIG_DEFAULTS)
-SOLVER_OUTPUT_DOSE_EPSILON = 1e-10
-
-
-@dataclass
-class SolveResult:
-    liters: float
-    solver_model: str
-    fertilizers: List[Dict[str, float | str]]
-    objective_elements: List[str]
-    ignored_elements: List[str]
-    target_priorities: Dict[str, Dict[str, int]]
-    priority_stages: List[Dict[str, int | float]]
-    targets_mg_l: Dict[str, float]
-    achieved_elements_mg_l: Dict[str, float]
-    errors_mg_l: Dict[str, float]
-    errors_percent: Dict[str, float]
-    nutrient_diagnostics: Dict[str, Any] = field(default_factory=dict)
-
-    def to_dict(self) -> dict:
-        return {
-            "liters": self.liters,
-            "solver_model": self.solver_model,
-            "fertilizers": self.fertilizers,
-            "objective_elements": self.objective_elements,
-            "ignored_elements": self.ignored_elements,
-            "target_priorities": self.target_priorities,
-            "priority_stages": self.priority_stages,
-            "targets_mg_per_l": self.targets_mg_l,
-            "achieved_elements_mg_per_l": self.achieved_elements_mg_l,
-            "errors_mg_per_l": self.errors_mg_l,
-            "errors_percent": self.errors_percent,
-            "nutrient_diagnostics": self.nutrient_diagnostics,
-        }
-
-
-def _solver_config_value_matches_default(key: str, value: object) -> bool:
-    if key not in DEFAULT_SOLVER_CONFIG:
-        return False
-    default_value = DEFAULT_SOLVER_CONFIG[key]
-    if isinstance(default_value, bool):
-        return bool(value) is default_value
-    if isinstance(default_value, int) and not isinstance(default_value, bool):
-        try:
-            return int(value) == default_value
-        except (TypeError, ValueError):
-            return False
-    if isinstance(default_value, float):
-        try:
-            return abs(float(value) - default_value) <= 1e-12
-        except (TypeError, ValueError):
-            return False
-    return str(value) == str(default_value)
-
-
-def _uses_default_solver_portfolio(solver_config: Dict[str, object]) -> bool:
-    if not solver_config:
-        return True
-    return all(_solver_config_value_matches_default(str(key), value) for key, value in solver_config.items())
-
-
-def _build_solution_payload(
-    *,
-    weights: np.ndarray,
-    allowed: List[Fertilizer],
-    liters: float,
-    recipe: dict,
-) -> tuple[list[dict[str, float | str]], dict]:
-    ferts_out: list[dict[str, float | str]] = []
-    for idx, fert in enumerate(allowed):
-        grams = float(weights[idx])
-        if grams > SOLVER_OUTPUT_DOSE_EPSILON:
-            ferts_out.append({"name": fert.name, "grams": grams})
-    recipe_payload = {
-        "liters": liters,
-        "fertilizers": ferts_out,
-        "urea_as_nh4": bool(recipe.get("urea_as_nh4", False)),
-    }
-    return ferts_out, recipe_payload
-
+from .solver_variants import DEFAULT_SOLVER_CONFIG as DEFAULT_SOLVER_CONFIG
+from .solver_variants import SOLVER_OUTPUT_DOSE_EPSILON as SOLVER_OUTPUT_DOSE_EPSILON
+from .solver_variants import _Variant as _Variant
+from .solver_variants import _VariantResult as _VariantResult
+from .solver_variants import _VariantRunner as _VariantRunner
+from .solver_variants import _build_solution_payload as _build_solution_payload
+from .solver_variants import _select_solver_variant as _select_solver_variant
+from .solver_variants import _solver_config_value_matches_default as _solver_config_value_matches_default
+from .solver_variants import _uses_default_solver_portfolio as _uses_default_solver_portfolio
 
 def _minimum_violation_result(problem: _PreparedProblem, constraints: _DoseConstraints) -> SolveResult:
     """Diagnostic-only fallback: minimize normalized bound violations, then target error.
@@ -213,343 +143,6 @@ def _minimum_violation_result(problem: _PreparedProblem, constraints: _DoseConst
         diagnostics["economics"] = _price_result(
             result.fertilizers, _costs_per_dose_unit(problem, prices), problem.liters, "not_optimized_in_this_mode"
         )
-    return result
-
-
-_Variant = tuple[bool, bool, bool]
-_VariantResult = tuple[list[dict[str, float | str]], dict[str, float]]
-
-
-class _VariantRunner:
-    def __init__(self, problem: _PreparedProblem) -> None:
-        self.problem = problem
-        self._solved_variants: dict[_Variant, _VariantResult] = {}
-
-    def _build_solution_for_weights(self, weights: np.ndarray) -> _VariantResult:
-        problem = self.problem
-        fertilizers_out, recipe_payload = _build_solution_payload(
-            weights=weights,
-            allowed=problem.allowed,
-            liters=problem.liters,
-            recipe=problem.recipe,
-        )
-        achieved_solution = compute_solution(
-            recipe_payload,
-            problem.fertilizers,
-            problem.molar_masses,
-            problem.water_mg_l,
-            osmosis_percent=problem.osmosis_percent,
-            ro_water_mg_l=problem.ro_water_mg_l,
-        )
-        return fertilizers_out, achieved_solution.elements_mg_l
-
-    def _achieved_for_weights(self, weights: np.ndarray) -> Dict[str, float]:
-        return self._build_solution_for_weights(weights)[1]
-
-    def _apply_singleton_pass(
-        self,
-        weights: np.ndarray,
-        achieved_elements: Dict[str, float],
-        *,
-        mode: str,
-        share_threshold: float,
-        use_potential_share: bool,
-    ) -> tuple[np.ndarray, Dict[str, float], bool]:
-        problem = self.problem
-        skip_keys = {"N_total"} if problem.solver_config["n_total_governor_enabled"] else None
-        updated_weights, updated_elements = _singleton_supplier_pass(
-            A=problem.matrix,
-            x_full=weights,
-            variable_mask_full=problem.variable_mask,
-            objective_keys=problem.objective_keys,
-            targets_raw=problem.targets,
-            achieved_elements=achieved_elements,
-            share_threshold=share_threshold,
-            max_regress_pp=problem.solver_config["singleton_max_regress_pp"],
-            skip_keys=skip_keys,
-            recompute_achieved_fn=self._achieved_for_weights,
-            mode=mode,
-            use_potential_share=use_potential_share,
-            upper_bounds_full=problem.upper_bounds,
-            scale_eps_mg_per_l=problem.solver_config["scale_eps_mg_per_l"],
-        )
-        if problem.dose_constraints is not None and not problem.dose_constraints.accepts(
-            updated_weights[problem.variable_mask]
-        ):
-            return weights, achieved_elements, False
-        changed = bool(np.any(np.abs(updated_weights - weights) > 1e-12))
-        return updated_weights, updated_elements, changed
-
-    def _solve_once(self, variant: _Variant) -> _VariantResult:
-        cached = self._solved_variants.get(variant)
-        if cached is not None:
-            return cached
-
-        use_relative_weighting, supplier_enabled, underfill_enabled = variant
-        problem = self.problem
-        config = problem.solver_config
-
-        def fit_doses(A, b, upper_bounds, *, tol=1e-10):
-            if problem.dose_constraints is None:
-                return _bounded_nnls(A, b, upper_bounds, tol=tol)
-            return _constrained_nnls(A, b, upper_bounds, constraints=problem.dose_constraints, tol=tol)
-
-        solved_weights = _solve_weights(
-            problem.matrix,
-            problem.remaining_targets,
-            problem.fixed_weights,
-            problem.variable_mask,
-            relative_weighting=use_relative_weighting,
-            objective_keys=problem.objective_keys,
-            targets_raw=problem.targets,
-            n_form_priority_weights=config["n_form_priority_weights"],
-            n_total_governor_enabled=config["n_total_governor_enabled"],
-            n_total_governor_weight=config["n_total_governor_weight"],
-            overshoot_penalty=config["overshoot_penalty"],
-            irls_max_outer_iter=config["irls_max_outer_iter"],
-            scale_eps_mg_per_l=config["scale_eps_mg_per_l"],
-            upper_bounds=problem.upper_bounds,
-            dose_fit=fit_doses,
-        )
-        weights = problem.fixed_weights.copy()
-        weights[problem.variable_mask] += solved_weights
-        achieved_elements = self._achieved_for_weights(weights)
-
-        if supplier_enabled:
-            weights, achieved_elements, _ = self._apply_singleton_pass(
-                weights,
-                achieved_elements,
-                mode="overshoot",
-                share_threshold=config["singleton_share_threshold"],
-                use_potential_share=False,
-            )
-
-        if underfill_enabled:
-            for _ in range(config["singleton_underfill_max_iter"]):
-                weights, achieved_elements, changed = self._apply_singleton_pass(
-                    weights,
-                    achieved_elements,
-                    mode="underfill",
-                    share_threshold=config["singleton_underfill_share_threshold"],
-                    use_potential_share=True,
-                )
-                if not changed:
-                    break
-
-        fertilizers_out, _ = _build_solution_payload(
-            weights=weights,
-            allowed=problem.allowed,
-            liters=problem.liters,
-            recipe=problem.recipe,
-        )
-        result = fertilizers_out, achieved_elements
-        self._solved_variants[variant] = result
-        return result
-
-    def solve(self, variant: _Variant) -> _VariantResult:
-        result = self._solve_once(variant)
-        use_relative_weighting, supplier_enabled, underfill_enabled = variant
-        config = self.problem.solver_config
-        if use_relative_weighting and not (config["n_total_governor_enabled"] or config["n_form_priority_weights"]):
-            unweighted = self._solve_once((False, supplier_enabled, underfill_enabled))
-            weighted_score = _score_percent_errors(
-                self.problem.objective_keys,
-                self.problem.targets,
-                result[1],
-                scale_eps_mg_per_l=config["scale_eps_mg_per_l"],
-            )
-            unweighted_score = _score_percent_errors(
-                self.problem.objective_keys,
-                self.problem.targets,
-                unweighted[1],
-                scale_eps_mg_per_l=config["scale_eps_mg_per_l"],
-            )
-            if unweighted_score < weighted_score:
-                return unweighted
-        return result
-
-
-def _select_solver_variant(problem: _PreparedProblem, runner: _VariantRunner) -> _VariantResult:
-    config = problem.solver_config
-    current_variant = (
-        config["relative_weighting"],
-        config["singleton_supplier_enabled"],
-        config["singleton_underfill_enabled"],
-    )
-    best_result = runner.solve(current_variant)
-    if config["nitrogen_objective_mode"] != "n_total_only" or not _uses_default_solver_portfolio(config):
-        return best_result
-
-    variants = (
-        current_variant,
-        (True, False, current_variant[2]),
-        (False, current_variant[1], current_variant[2]),
-        (False, False, current_variant[2]),
-    )
-    best_score = _default_portfolio_score(
-        problem.objective_keys,
-        problem.targets,
-        best_result[1],
-    )
-    for candidate in dict.fromkeys(variants):
-        if candidate == current_variant:
-            continue
-        candidate_result = runner.solve(candidate)
-        candidate_score = _default_portfolio_score(
-            problem.objective_keys,
-            problem.targets,
-            candidate_result[1],
-        )
-        if candidate_score < best_score:
-            best_result = candidate_result
-            best_score = candidate_score
-    return best_result
-
-
-def _build_solve_result(
-    problem: _PreparedProblem,
-    variant_result: _VariantResult,
-    *,
-    priority_stages: List[Dict[str, int | float]] | None = None,
-    verify_economics: bool = True,
-) -> SolveResult:
-    fertilizers_out, achieved_elements = variant_result
-    errors_mg_l: dict[str, float] = {}
-    errors_percent: dict[str, float] = {}
-    for key in problem.objective_keys:
-        target = problem.targets.get(key, 0.0)
-        achieved = achieved_elements.get(key, 0.0)
-        errors_mg_l[key] = achieved - target
-        errors_percent[key] = _signed_percent_error(target, achieved)
-
-    independent = compute_solution(
-        {
-            "liters": problem.liters,
-            "fertilizers": fertilizers_out,
-            "ph_adjuster_names": problem.recipe.get("ph_adjuster_names", []),
-            "inventory_uncertainty": problem.recipe.get("inventory_uncertainty"),
-            "urea_as_nh4": bool(problem.recipe.get("urea_as_nh4", False)),
-        },
-        problem.fertilizers,
-        problem.molar_masses,
-        problem.water_mg_l,
-        osmosis_percent=problem.osmosis_percent,
-        ro_water_mg_l=problem.ro_water_mg_l,
-    )
-    diagnostics = build_nutrient_diagnostics(
-        problem.targets,
-        problem.water_mg_l,
-        problem.water_elements_mg_l,
-        achieved_elements,
-        problem.osmosis_percent,
-        fertilizer_elements=independent.fertilizer_elements_mg_l,
-        ro_water_input=problem.ro_water_mg_l,
-    )
-    diagnostics["water_blend"] = problem.water_blend
-    diagnostics["fertilizer_contributions_mg_per_l"] = independent.fertilizer_contributions()
-    diagnostics["contribution_balance"] = independent.contribution_balance(achieved_elements)
-    if independent.inventory_uncertainty is not None:
-        diagnostics["inventory_uncertainty"] = independent.inventory_uncertainty
-    diagnostics["material_quality"] = audit_materials(independent.used_materials, problem.molar_masses)
-    rows = diagnostics["elements"]
-    diagnostics["nutrient_ratios"] = _nutrient_ratios(rows)
-    nutrient_bounds = normalize_nutrient_bounds(problem.recipe.get("nutrient_bounds_mg_per_l"))
-    report_keys = [key for key, row in rows.items() if row["target_mg_per_l"] is not None or key in nutrient_bounds]
-    report_matrix = _build_matrix(
-        problem.allowed,
-        problem.molar_masses,
-        report_keys,
-        problem.liters,
-        urea_as_nh4=bool(problem.recipe.get("urea_as_nh4", False)),
-    )
-    prices = problem.recipe.get("fertilizer_prices_per_kg") if verify_economics else None
-    cost_vector = None
-    costs_per_dose_unit: dict[str, float] = {}
-    economic_weights: list[float] = []
-    if prices is not None:
-        costs_per_dose_unit = _costs_per_dose_unit(problem, prices)
-        cost_vector = np.array([costs_per_dose_unit[fert.name] for fert in problem.allowed])
-    diagnostics["feasibility"] = assess_target_feasibility(
-        rows,
-        report_matrix,
-        problem.fixed_weights,
-        problem.variable_mask,
-        problem.upper_bounds,
-        nutrient_bounds,
-        dose_costs=cost_vector,
-        economic_weights=economic_weights,
-    )
-    if prices is not None:
-        baseline_cost = sum(float(item["grams"]) * costs_per_dose_unit[item["name"]] for item in fertilizers_out)
-        economics = {
-            "status": "no_verified_improvement",
-            "total_cost": baseline_cost,
-            "cost_per_m3": baseline_cost * 1000 / problem.liters,
-        }
-        if economic_weights and diagnostics["feasibility"]["status"] == "feasible":
-            candidate = _build_solve_result(
-                problem,
-                _VariantRunner(problem)._build_solution_for_weights(np.asarray(economic_weights)),
-                verify_economics=False,
-            )
-            cost = sum(float(item["grams"]) * costs_per_dose_unit[item["name"]] for item in candidate.fertilizers)
-            if candidate.nutrient_diagnostics["feasibility"]["application_status"] == "verified_targets" and (
-                diagnostics["feasibility"]["application_status"] != "verified_targets" or cost <= baseline_cost + 1e-12
-            ):
-                candidate.nutrient_diagnostics["economics"] = {
-                    "status": "cost_optimized",
-                    "total_cost": cost,
-                    "cost_per_m3": cost * 1000 / problem.liters,
-                    "baseline_cost": baseline_cost,
-                }
-                return candidate
-        diagnostics["economics"] = economics
-    if problem.recipe.get("solution_chemistry") is not None:
-        final = compute_solution(
-            {
-                "liters": problem.liters,
-                "fertilizers": fertilizers_out,
-                "urea_as_nh4": bool(problem.recipe.get("urea_as_nh4", False)),
-                "solution_chemistry": problem.recipe["solution_chemistry"],
-            },
-            problem.fertilizers,
-            problem.molar_masses,
-            problem.water_mg_l,
-            osmosis_percent=problem.osmosis_percent,
-            ro_water_mg_l=problem.ro_water_mg_l,
-        )
-        diagnostics["solution_chemistry"] = final.solution_chemistry
-    return SolveResult(
-        liters=problem.liters,
-        solver_model=str(problem.solver_config["solver_model"]),
-        fertilizers=fertilizers_out,
-        objective_elements=problem.objective_keys,
-        ignored_elements=problem.ignored_elements,
-        target_priorities=problem.target_priorities,
-        priority_stages=priority_stages or [],
-        targets_mg_l=problem.targets,
-        achieved_elements_mg_l=achieved_elements,
-        errors_mg_l=errors_mg_l,
-        errors_percent=errors_percent,
-        nutrient_diagnostics=diagnostics,
-    )
-
-
-def _validate_solve_result(result: SolveResult) -> SolveResult:
-    values = (
-        *(float(item["grams"]) for item in result.fertilizers),
-        *result.achieved_elements_mg_l.values(),
-        *result.errors_mg_l.values(),
-    )
-    model_label = {
-        "mass_nnls": "Mass NNLS",
-        "hierarchical": "Hierarchical solver",
-        "nnls_tuning": "NNLS + tuning solver",
-    }.get(result.solver_model, f"Solver model {result.solver_model!r}")
-    if not all(np.isfinite(value) for value in values):
-        raise ValueError(f"{model_label} produced a non-finite result")
-    if any(float(item["grams"]) < 0.0 for item in result.fertilizers):
-        raise ValueError(f"{model_label} produced a negative fertilizer dose")
     return result
 
 
