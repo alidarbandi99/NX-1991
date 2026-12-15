@@ -1,6 +1,7 @@
 // Central dashboard, settings and climate navigation translations.
 export default {
   "en": {
+    "climateUi.overview.settingsTitle": "Climate settings",
     "climateUi.overview.title": "Greenhouse Climate",
     "climateUi.overview.subtitle": "VPD · Environment & crop management",
     "climateUi.overview.overview": "Overview",
@@ -159,6 +160,7 @@ export default {
     "climateUi.report.localAnalysis": "Local climate analysis; optional online review."
   },
   "fa": {
+    "climateUi.overview.settingsTitle": "تنظیمات اقلیم",
     "climateUi.overview.title": "اقلیم گلخانه",
     "climateUi.overview.subtitle": "VPD · مدیریت محیط و محصول",
     "climateUi.overview.overview": "نمای کلی",
@@ -317,6 +319,7 @@ export default {
     "climateUi.report.localAnalysis": "تحلیل محلی موتور اقلیم؛ بررسی آنلاین اختیاری است."
   },
   "de": {
+    "climateUi.overview.settingsTitle": "Klimaeinstellungen",
     "climateUi.overview.title": "Gewächshausklima",
     "climateUi.overview.subtitle": "VPD · Umwelt & Kulturmanagement",
     "climateUi.overview.overview": "Übersicht",
@@ -475,6 +478,7 @@ export default {
     "climateUi.report.localAnalysis": "Lokale Klimaanalyse; Online-Prüfung optional."
   },
   "es": {
+    "climateUi.overview.settingsTitle": "Configuración del clima",
     "climateUi.overview.title": "Clima de invernadero",
     "climateUi.overview.subtitle": "VPD · Ambiente y cultivo",
     "climateUi.overview.overview": "Resumen",
@@ -633,6 +637,7 @@ export default {
     "climateUi.report.localAnalysis": "Análisis climático local; revisión en línea opcional."
   },
   "nl": {
+    "climateUi.overview.settingsTitle": "Klimaatinstellingen",
     "climateUi.overview.title": "Kasklimaat",
     "climateUi.overview.subtitle": "VPD · Milieu en gewasbeheer",
     "climateUi.overview.overview": "Overzicht",
@@ -791,6 +796,7 @@ export default {
     "climateUi.report.localAnalysis": "Lokale klimaatanalyse; online beoordeling optioneel."
   },
   "zh": {
+    "climateUi.overview.settingsTitle": "气候设置",
     "climateUi.overview.title": "温室气候",
     "climateUi.overview.subtitle": "VPD · 环境与作物管理",
     "climateUi.overview.overview": "概览",

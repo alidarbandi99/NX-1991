@@ -1,3 +1,5 @@
+import settingsMessages from "./settings_messages.js";
+import interfaceLabels from "./interface_labels.js";
 import de from "./de.js";
 import en from "./en.js";
 import es from "./es.js";
@@ -22,7 +24,6 @@ import landMessages from "./land_messages.js";
 import waterLabMessages from "./water_lab_messages.js";
 import dashboardMessages from "./dashboard_messages.js";
 import nutritionWorkspaceMessages from "./nutrition_workspace_messages.js";
-import climateUiMessages from "./climate_ui_messages.js";
 
 // Later domains take precedence, in the same order for every language.
 const languages = { de, en, es, fa, nl, zh };
@@ -31,13 +32,15 @@ const industrialForms = {
   fa: industrialFormFa, nl: industrialFormNl, zh: industrialFormZh,
 };
 const domains = [
-  industrialForms, solverAlternatives, solverReports, farmerNutritionMessages,
+  settingsMessages, interfaceLabels, industrialForms, solverAlternatives, solverReports, farmerNutritionMessages,
   industrialUi, extendedMessages, tissueMessages, scienceMessages, scientificContext,
-  landMessages, waterLabMessages, dashboardMessages, nutritionWorkspaceMessages, climateUiMessages,
+  landMessages, waterLabMessages, dashboardMessages, nutritionWorkspaceMessages,
 ];
 
-export const catalogs = Object.freeze(Object.fromEntries(
-  Object.entries(languages).map(([locale, base]) => [
-    locale, Object.freeze(Object.assign({}, base, ...domains.map(domain => domain[locale]))),
-  ]),
-));
+export function buildCatalogs(finalMessages) {
+  return Object.freeze(Object.fromEntries(
+    Object.entries(languages).map(([locale, base]) => [
+      locale, Object.freeze(Object.assign({}, base, ...domains.map(domain => domain[locale]), finalMessages(locale))),
+    ]),
+  ));
+}

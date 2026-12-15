@@ -13,3 +13,15 @@ export function climateText(locale, key) {
 export function climateDetailText(locale, key) {
   return climateMessage(locale, "detail", key);
 }
+
+export function settingsLabel(i18n, key) {
+  const full = "climateUi.settings." + key;
+  const value = i18n.t(full, {}, { optional: true });
+  return value === full ? i18n.t("science." + key) : value;
+}
+
+export function dashboardText(locale, key) {
+  const full = "climateUi.dashboard." + key;
+  const value = translate(locale, full, {}, { optional: true });
+  return value === full ? climateText(locale, key) : value;
+}

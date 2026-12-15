@@ -1,5 +1,9 @@
+import { structuredLabels } from "./structured_labels.js";
 import { createTranslationBindings } from "./dom_bindings.js";
-import { catalogs } from "./catalogs.js";
+import { buildCatalogs } from "./catalogs.js";
+import climateUiMessages from "./climate_ui_messages.js";
+
+const catalogs = buildCatalogs(locale => ({ ...climateUiMessages[locale] }));
 
 export const DEFAULT_LOCALE = "en";
 export const LOCALE_STORAGE_KEY = "horticalc.locale";
@@ -8,6 +12,10 @@ const listeners = new Set();
 const missingMessages = new Map();
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const hasMessage = (object, key) => own(object, key) && typeof object[key] === "string" && object[key].trim().length > 0;
+
+export function labelsFor(locale = currentLocale) {
+  return structuredLabels[locale] ?? structuredLabels[DEFAULT_LOCALE];
+}
 
 export function translationCoverage(locale = currentLocale) {
   const local = catalogs[locale] || {};

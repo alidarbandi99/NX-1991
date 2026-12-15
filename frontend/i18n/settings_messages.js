@@ -1,3 +1,4 @@
+import { columns } from "./locale_columns.js";
 // Settings copy; six locales, fixed icon geometry. Keys are the English source strings.
 export const settingsTranslations = {
   "Specialist calculation settings": ["تنظیمات تخصصی محاسبه","Fachliche Berechnungseinstellungen","Configuración especializada de cálculo","Specialistische rekeninstellingen","专业计算设置"],
@@ -169,5 +170,8 @@ export const settingsTranslations = {
   "Climate readings & alerts": ["قرائت‌ها و هشدارهای اقلیم","Klimawerte und Warnungen","Lecturas y alertas climáticas","Klimaatmetingen en waarschuwingen","气候读数与警报"],
   "Open resource": ["باز کردن منبع","Ressource öffnen","Abrir recurso","Bron openen","打开资源"]
 };
-const indexes = { fa: 0, de: 1, es: 2, nl: 3, zh: 4 };
-export const translateSettings = (value, locale) => settingsTranslations[value]?.[indexes[locale]] ?? value;
+export const hasSettingsLabel = value => Object.prototype.hasOwnProperty.call(settingsTranslations, value);
+export const translateSettings = (value, locale) => settingsTranslations[value]?.[columns.indexOf(locale) - 1] ?? value;
+export default Object.fromEntries(columns.map(locale => [locale, Object.fromEntries(
+  Object.keys(settingsTranslations).map(key => ["settingsUi." + key, translateSettings(key, locale)]),
+)]));
