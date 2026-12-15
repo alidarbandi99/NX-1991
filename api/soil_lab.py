@@ -1,8 +1,8 @@
 """Independent soil laboratory HTTP adapter."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
-from api.science_payload import SciencePayload
+from api.science_payload import SciencePayload, science_input_errors
 from horticalc.science_reference.soil_expert_report import BANK as SOIL_EXPERT_BANK
 from horticalc.science_reference.soil_interpreter import ELEMENTS, METALS_BANK, NAMES, PROPERTIES, diagnose_manual
 from horticalc.science_reference.soil_threshold_engine import BANK
@@ -53,9 +53,7 @@ def soil_schema() -> dict:
 
 @router.post("/soil-test/diagnose")
 def soil_test(payload: SciencePayload) -> dict:
-    try:
+    with science_input_errors(raw_mapping=True):
         result = diagnose_manual(payload.data)
         result["report_en"] = english_report(result)
         return result
-    except (ValueError, KeyError, TypeError, ArithmeticError) as exc:
-        raise HTTPException(422, detail=str(exc)) from exc

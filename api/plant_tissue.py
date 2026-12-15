@@ -1,7 +1,8 @@
 """Authenticated, transport-independent plant tissue and commercial calculation API."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
+from api.science_payload import science_input_errors
 from horticalc.plant_tissue import (
     CommercialRequest,
     TissueRequest,
@@ -21,18 +22,14 @@ def profiles() -> dict:
 
 @router.post("/calculate")
 def tissue(payload: TissueRequest) -> dict:
-    try:
+    with science_input_errors():
         return calculate_tissue(payload)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.post("/commercial")
 def commercial(payload: CommercialRequest) -> dict:
-    try:
+    with science_input_errors():
         return calculate_commercial(payload)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.get("/diagnosis-references")
@@ -42,7 +39,5 @@ def diagnostic_profiles() -> dict:
 
 @router.post("/diagnose")
 def diagnostic_result(payload: DiagnosisRequest) -> dict:
-    try:
+    with science_input_errors():
         return diagnose(payload)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc

@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 
 from api.climate.cloud import router as cloud_router
-from api.science_payload import SciencePayload
+from api.science_payload import SciencePayload, science_input_errors
 from horticalc.paths import user_dir
 from horticalc.science_reference.climate_core.climate_monitor import analyze_climate_timeseries, climate_capabilities
 from horticalc.science_reference.climate_core.dynamics import ClimateScenario, VentilationPlan, simulate, vent_plan
@@ -53,10 +53,8 @@ def climate_journal_day(
 
 @router.post("/climate/analyze")
 def climate_analyze(payload: SciencePayload) -> dict:
-    try:
+    with science_input_errors(raw_mapping=True):
         return analyze_climate_timeseries(payload.data)
-    except (ValueError, KeyError, TypeError, ArithmeticError) as exc:
-        raise HTTPException(422, detail=str(exc)) from exc
 
 
 @router.get("/climate/capabilities")
@@ -76,18 +74,14 @@ def climate_light_schema() -> dict:
 
 @router.post("/climate/light")
 def climate_light(payload: LightPlan) -> dict:
-    try:
+    with science_input_errors():
         return calculate_light(payload)
-    except ValueError as exc:
-        raise HTTPException(422, detail=str(exc)) from exc
 
 
 @router.post("/climate/engineering")
 def climate_engineering(payload: GreenhouseBalance) -> dict:
-    try:
+    with science_input_errors():
         return greenhouse_balance(payload)
-    except ValueError as exc:
-        raise HTTPException(422, detail=str(exc)) from exc
 
 
 @router.get("/climate/reference-bank")
