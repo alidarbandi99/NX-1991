@@ -191,3 +191,26 @@ def test_sensor_leaf_vpd_target_time_excludes_gaps_and_missing_leaf_temperature(
     day = response.json()["streams"][0]["daily"][0]["leaf_vpd_target_time"]
     assert day["covered_seconds"] == 0
     assert day["estimated_in_target_percent_of_covered_time"] is None
+
+
+
+def test_manual_climate_missing_context_is_not_a_complete_diagnosis(api_client):
+    reading = {
+        "timestamp": "2026-12-06T12:00:00+03:30",
+        "zone_id": "A",
+        "air_temp_c": 25,
+        "rh_percent": 65,
+    }
+    response = api_client.post("/climate/manual-reading", json=reading)
+    assert response.status_code == 200
+    expert = response.json()["expert"]
+    assert expert["required_context"] == ["crop", "period", "leaf_vpd_target"]
+    assert expert["required_measurements"] == ["leaf_temp_c"]
+    assert expert["actions"] == []
+    selected = api_client.post(
+        "/climate/manual-reading",
+        json={**reading, "crop": "pepper", "period": "day", "leaf_temp_c": 25},
+    ).json()["expert"]
+    assert selected["required_context"] == ["leaf_vpd_target"]
+    assert selected["required_measurements"] == []
+    assert selected["automatic_actuator_commands"] == []

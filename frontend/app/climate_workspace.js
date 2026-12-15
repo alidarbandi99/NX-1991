@@ -312,7 +312,11 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   }
 
   function renderExpert(expert, root) {
-    if (expert.diagnoses.length || expert.actions.length) root.append(element("h3", t("expertTitle")));
+    root.append(element("h3", t("expertTitle")));
+    const contextLabels = {crop: "crop", period: "expertPeriod", leaf_vpd_target: "targetClimate"};
+    for (const key of expert.required_context || []) {
+      root.append(element("p", t(contextLabels[key]) + " · " + t("none")));
+    }
     for (const row of expert.diagnoses) {
       root.append(element("p", t(row.metric) + ": " + formatNumber(row.value) + " " + row.unit +
         " | " + t("expert_" + row.status) + " | " + formatNumber(row.min) + "–" + formatNumber(row.max)));

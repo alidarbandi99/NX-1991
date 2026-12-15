@@ -54,3 +54,26 @@ def test_cloud_plan_preserves_all_actions_and_priorities():
 def test_cloud_rejects_invalid_or_invented_plan(output):
     with pytest.raises(ValueError):
         _validate_plan(output, [{"priority": 1}, {"priority": 2}, {"priority": 2}, {"priority": 4}])
+
+
+
+def test_cloud_no_action_keeps_incomplete_local_diagnosis(api_client, monkeypatch):
+    monkeypatch.setenv("AGRINEST_OPENROUTER_API_KEY", "test-no-network-call")
+    payload = {
+        "provider": "nemotron",
+        "consent": True,
+        "reading": {
+            "timestamp": "2026-12-06T12:00:00+03:30",
+            "zone_id": "A",
+            "air_temp_c": 25,
+            "rh_percent": 65,
+        },
+    }
+    response = api_client.post("/climate/cloud/analyze", json=payload)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["cloud_called"] is False
+    assert result["reviews"] == []
+    assert result["local_expert"]["required_context"] == ["crop", "period", "leaf_vpd_target"]
+    assert result["local_expert"]["required_measurements"] == ["leaf_temp_c"]
+    assert result["automatic_actuator_commands"] == []

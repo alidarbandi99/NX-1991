@@ -54,6 +54,8 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
   function renderLocal(expert, nf) {
     if (!expert) return;
     output.append(el("h3",t("expertTitle")));
+    const contextLabels={crop:"crop",period:"expertPeriod",leaf_vpd_target:"targetClimate"};
+    for (const key of expert.required_context || []) output.append(el("p",t(contextLabels[key])+" · "+t("none")));
     for (const row of expert.diagnoses) {
       output.append(el("p",t(row.metric) + ": " + nf.format(row.value) + " " + row.unit +
         " | " + t("expert_" + row.status) + " | " + nf.format(row.min) + "–" + nf.format(row.max)));
@@ -67,7 +69,8 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
     if (!report) return;
     const nf = new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3});
     renderLocal(report.local_expert, nf);
-    if (!report.reviews.length && !report.local_expert?.actions.length) output.append(el("p",t("cloudNoActions")));
+    if (report.cloud_failed) output.append(el("p",t("cloud_unavailable")));
+    else if (!report.reviews.length && !report.local_expert?.actions.length) output.append(el("p",t("cloudNoActions")));
     for (const row of report.reviews) {
       output.append(el("h3",row.model));
       output.append(el("p",t("cloud_" + row.status)));
@@ -103,7 +106,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, openR
         status.textContent=error.message;
         const expert=getLocalExpert();
         if (expert) {
-          report={local_expert:expert,reviews:[],agreement:null};
+          report={local_expert:expert,reviews:[],agreement:null,cloud_failed:true};
           render();
         }
       }

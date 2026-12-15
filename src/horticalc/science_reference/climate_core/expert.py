@@ -69,8 +69,13 @@ def diagnose(reading, physics, target_rh):
         actions.append({"priority":4,"code":"crop_range_correction","metric":row["metric"],
                         "current":row["value"],"target":row["target"],"adjustment":row["adjustment"],
                         "min":row["min"],"max":row["max"],"unit":row["unit"]})
+    required_context = []
+    if reading.crop is None:
+        required_context.extend(["crop", "period"])
+    if vpd_limits is None:
+        required_context.append("leaf_vpd_target")
     return {"kind":"offline_rule_based_expert_system","bank_version":reference_bank()["version"],
             "crop":reading.crop,"period":reading.period,"diagnoses":rows,
             "actions":sorted(actions,key=lambda a:a["priority"]),
-            "required_measurements":required,"constraint_conflict":conflict,
+            "required_measurements":required,"required_context":required_context,"constraint_conflict":conflict,
             "automatic_actuator_commands":[]}
