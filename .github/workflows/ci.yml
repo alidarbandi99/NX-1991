@@ -11,8 +11,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  # Preserve the running acceptance evidence while independent changes are queued.
+  # Each run gets its own group: GitHub otherwise replaces older pending runs
+  # even when cancel-in-progress is false.
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
