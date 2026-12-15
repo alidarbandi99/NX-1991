@@ -81,10 +81,46 @@ def _validate_plan(output, actions):
     return indices
 
 
-def _remote_choice(provider, key, actions, diagnoses):
+def _scientific_context(report):
+    """Expose validated numerical evidence, never site identifiers or user free text."""
+    numeric_fields = (
+        "air_temp_c", "rh_percent", "leaf_temp_c", "ppfd_umol_m2_s",
+        "illuminance_lux", "co2_ppm", "outside_temp_c", "outside_rh_percent",
+        "outside_radiation_w_m2", "outside_illuminance_lux", "outside_co2_ppm",
+        "wind_m_s", "rootzone_temp_c", "rootzone_vwc_percent",
+        "leaf_vpd_target_min_kpa", "leaf_vpd_target_max_kpa",
+    )
+    reading = report["reading"]
+    physics = report["physics"]
+    light = report["light_snapshot"]
+    return {
+        "measurements": {key: reading[key] for key in numeric_fields if reading.get(key) is not None},
+        "physics": {key: physics.get(key) for key in (
+            "air_vpd_kpa", "leaf_vpd_kpa", "dewpoint_c", "leaf_condensation_possible",
+        )},
+        "light": {
+            location: {
+                "ppfd_umol_m2_s": light[location]["ppfd_umol_m2_s"],
+                "method": light[location]["method"],
+            }
+            for location in ("inside", "outside")
+        },
+        "inside_outside_ppfd_ratio_percent": light["inside_outside_ppfd_ratio_percent"],
+        "inside_minus_outside_temp_c": report["inside_minus_outside_temp_c"],
+        "inside_minus_outside_co2_ppm": report["inside_minus_outside_co2_ppm"],
+        "inside_minus_outside_vapor_pressure_kpa": report["decision_support"]["inside_minus_outside_kpa"],
+        "dli_mol_m2_day": report["dli_mol_m2_day"],
+    }
+
+
+def _remote_choice(provider, key, actions, diagnoses, context):
     endpoint, model, _ = PROVIDERS[provider]
     # No identifiers, timestamps, calibration text, user notes or full raw reports.
-    data = {"actions": actions, "diagnoses": diagnoses}
+    data = {
+        "actions": [{k: v for k, v in row.items() if k != "reference"} for row in actions],
+        "diagnoses": [{k: v for k, v in row.items() if k != "reference"} for row in diagnoses],
+        "scientific_context": context,
+    }
     body = {
         "model": model,
         "messages": [
@@ -128,13 +164,13 @@ def _remote_choice(provider, key, actions, diagnoses):
         raise HTTPException(502, detail="Cloud response unavailable or invalid") from exc
 
 
-def _review(provider, actions, diagnoses):
+def _review(provider, actions, diagnoses, context):
     _, model, env = PROVIDERS[provider]
     key = os.environ.get(env)
     if not key:
         return {"provider": provider, "model": model, "status": "not_configured"}
     try:
-        indices = _remote_choice(provider, key, actions, diagnoses)
+        indices = _remote_choice(provider, key, actions, diagnoses, context)
     except HTTPException as exc:
         status = "rate_limited" if exc.status_code == 429 else "unavailable"
         return {"provider": provider, "model": model, "status": status}
@@ -155,7 +191,9 @@ def cloud_analyze(payload: CloudRequest) -> dict:
     providers = list(PROVIDERS) if payload.provider == "both" else [payload.provider]
     if not any(os.environ.get(PROVIDERS[p][2]) for p in providers):
         raise HTTPException(503, detail="Configure the provider API key on the server")
-    expert = analyze_manual(payload.reading)["expert"]
+    local_report = analyze_manual(payload.reading)
+    expert = local_report["expert"]
+    context = _scientific_context(local_report)
     actions = expert["actions"]
     if not actions:
         return {
@@ -166,7 +204,7 @@ def cloud_analyze(payload: CloudRequest) -> dict:
             "automatic_actuator_commands": [],
         }
     with ThreadPoolExecutor(max_workers=2) as pool:
-        futures = [pool.submit(_review, p, actions, expert["diagnoses"]) for p in providers]
+        futures = [pool.submit(_review, p, actions, expert["diagnoses"], context) for p in providers]
         reviews = [future.result() for future in futures]
     valid = [review for review in reviews if review["status"] == "received"]
     agreement = valid[0]["action_index"] == valid[1]["action_index"] if len(valid) == 2 else None

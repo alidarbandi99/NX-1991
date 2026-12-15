@@ -20,6 +20,10 @@ ALLOWED_NUMERICS = {
     "leaf_temp_c": (-40, 70), "ppfd_umol_m2_s": (0, 10000),
     "co2_ppm": (0, 10000), "rootzone_temp_c": (-20, 65),
     "rootzone_vwc_percent": (0, 100),
+    "outside_temp_c": (-60, 70), "outside_rh_percent": (0, 100),
+    "illuminance_lux": (0, 300000), "outside_illuminance_lux": (0, 300000),
+    "outside_radiation_w_m2": (0, 2000), "outside_co2_ppm": (0, 10000),
+    "wind_m_s": (0, 150),
 }
 ALLOWED_BOUNDS = {"air_temp_c", "rh_percent", "vpd_kpa", "leaf_vpd_kpa",
                   "ppfd_umol_m2_s", "co2_ppm", "rootzone_temp_c",
@@ -248,8 +252,7 @@ def climate_capabilities() -> dict:
     return {
         "version": "0.3.20", "mode": "scientific_climate_observation_and_decision_support",
         "data_contract": "ISO-8601 offset timestamps, numeric JSON values, zone_id and sensor_id",
-        "sensors": ["air_temp_c", "rh_percent", "leaf_temp_c", "ppfd_umol_m2_s",
-                    "co2_ppm", "rootzone_temp_c", "rootzone_vwc_percent"],
+        "sensors": list(ALLOWED_NUMERICS),
         "derived": ["site_elevation_pressure", "air_vpd_kpa", "leaf_vpd_kpa", "dewpoint_c", "leaf_condensation_possible",
                     "dli_mol_m2_day_with_coverage_gate", "time_weighted_air_vpd_kpa"],
         "realtime_actuator_control": False, "crop_universal_thresholds": False,

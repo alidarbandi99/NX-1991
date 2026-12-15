@@ -34,7 +34,7 @@ test("saved manual readings flow into the real time-series schema with no invent
     leaf_temp_c:23,rootzone_temp_c:20,rootzone_vwc_percent:0,co2_ppm:450,illuminance_lux:27000,outside_temp_c:10};
   assert.deepEqual(journalClimateObservations([{reading,light_snapshot:{inside:{ppfd_umol_m2_s:500,method:"spectral_estimate"}}}]),{
     observations:[{timestamp:reading.timestamp,zone_id:"A",sensor_id:"manual-journal",air_temp_c:25,rh_percent:0,
-      leaf_temp_c:23,rootzone_temp_c:20,rootzone_vwc_percent:0,co2_ppm:450}]
+      leaf_temp_c:23,rootzone_temp_c:20,rootzone_vwc_percent:0,co2_ppm:450,illuminance_lux:27000,outside_temp_c:10}]
   });
   const measured=journalClimateObservations([{reading:{...reading,station_id:"Station A",ppfd_umol_m2_s:0}}]);
   assert.equal(measured.observations[0].ppfd_umol_m2_s,0);

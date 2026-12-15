@@ -240,7 +240,7 @@ html[lang="fa"] :is(#climateModule, #climateV4, #climateDetailPanel, #climateQui
   width: 39%;
   height: 100%;
   z-index: -2;
-  mask-image: linear-gradient(90deg, transparent, currentColor 40%);
+  mask-image: linear-gradient(90deg, transparent, currentcolor 40%);
   pointer-events: none;
 }
 
