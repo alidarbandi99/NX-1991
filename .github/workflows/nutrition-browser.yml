@@ -23,6 +23,9 @@ on:
       - 'scripts/nutrition_preparation_smoke.cjs'
       - 'scripts/nutrition_detail_smoke.cjs'
       - 'scripts/nutrition_manual_e2e_smoke.cjs'
+      - 'scripts/manual_acid_smoke.cjs'
+      - 'scripts/acid_feedback_smoke.cjs'
+      - 'scripts/p0_stock_parity.mjs'
       - 'tests/test_frontend_browser_smoke.py'
       - '.github/workflows/nutrition-browser.yml'
 permissions:
