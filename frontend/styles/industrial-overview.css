@@ -6,7 +6,7 @@
   --line: var(--ag-border);
 
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--ag-type-size-13px);
   min-width: 0;
   direction: ltr;
 }
@@ -101,17 +101,17 @@
 }
 
 #industrialOverview .hero h1 {
-  font-size: clamp(17px, 4.8vw, 25px);
-  line-height: 1.08;
+  font-size: var(--ag-type-size-clamp-17px-4d8vw-25px);
+  line-height: var(--ag-type-leading-1d08);
   margin: 0 0 5px;
   color: var(--ag-text);
-  font-weight: 850;
+  font-weight: var(--ag-type-weight-850);
   letter-spacing: -.3px;
 }
 
 #industrialOverview .hero small {
-  font-size: 10px;
-  font-weight: 600;
+  font-size: var(--ag-type-size-10px);
+  font-weight: var(--ag-type-weight-600);
   color: var(--ag-muted);
 }
 
@@ -155,14 +155,14 @@
 
 #industrialOverview .connection strong {
   display: block;
-  font-size: 12px;
+  font-size: var(--ag-type-size-12px);
   overflow-wrap: anywhere;
 }
 
 #industrialOverview .sub {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--ag-type-size-10px);
   margin-top: 3px;
 }
 
@@ -188,8 +188,8 @@
   border: 1px solid color-mix(in srgb, var(--ag-amber) 45%, var(--ag-border));
   border-radius: 10px;
   color: var(--ag-amber);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--ag-type-size-11px);
+  font-weight: var(--ag-type-weight-700);
 }
 
 #industrialOverview .lockbar .ic {
@@ -199,8 +199,8 @@
 
 #industrialOverview .lockbar span:last-child {
   margin-left: auto;
-  font-size: 9px;
-  font-weight: 500;
+  font-size: var(--ag-type-size-9px);
+  font-weight: var(--ag-type-weight-500);
 }
 
 #industrialOverview .grid3,
@@ -237,8 +237,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--ag-type-size-12px);
+  font-weight: var(--ag-type-weight-800);
 }
 
 #industrialOverview .label .ic {
@@ -264,12 +264,12 @@
   position: absolute;
   bottom: 1px;
   inset-inline: 0;
-  font-size: 19px;
+  font-size: var(--ag-type-size-19px);
   color: var(--ag-text);
 }
 
 #industrialOverview .metric .sub {
-  font-size: 9px;
+  font-size: var(--ag-type-size-9px);
   color: var(--ag-muted);
 }
 
@@ -294,7 +294,7 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  font-size: 10px;
+  font-size: var(--ag-type-size-10px);
   padding: 3px 1px;
   border: 0;
   border-right: 1px solid var(--ag-border);
@@ -327,8 +327,8 @@
 }
 
 #industrialOverview .section-head h2 {
-  font-size: 14px;
-  font-weight: 850;
+  font-size: var(--ag-type-size-14px);
+  font-weight: var(--ag-type-weight-850);
   color: var(--ag-text);
   margin: 0;
 }
@@ -342,7 +342,7 @@
 #industrialOverview .section-head button {
   margin-left: auto;
   color: var(--ag-green);
-  font-size: 10px;
+  font-size: var(--ag-type-size-10px);
   background: transparent;
   border: 0;
   display: flex;
@@ -395,12 +395,12 @@
 }
 
 #industrialOverview .method strong {
-  font-size: 11px;
+  font-size: var(--ag-type-size-11px);
   overflow-wrap: anywhere;
 }
 
 #industrialOverview .method small {
-  font-size: 9px;
+  font-size: var(--ag-type-size-9px);
   color: var(--ag-muted);
 }
 
@@ -452,26 +452,26 @@
 }
 
 #industrialOverview .tank strong {
-  font-size: 10px;
+  font-size: var(--ag-type-size-10px);
   overflow-wrap: anywhere;
 }
 
 #industrialOverview .tank .letter {
   display: block;
   color: var(--ag-cyan);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--ag-type-size-11px);
+  font-weight: var(--ag-type-weight-800);
 }
 
 #industrialOverview .tank .reading {
-  font-size: 15px;
-  font-weight: 800;
+  font-size: var(--ag-type-size-15px);
+  font-weight: var(--ag-type-weight-800);
   overflow-wrap: anywhere;
 }
 
 #industrialOverview .tank small {
   display: block;
-  font-size: 9px;
+  font-size: var(--ag-type-size-9px);
   color: var(--muted);
   margin: 4px 0;
 }
@@ -494,8 +494,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 11px;
-  font-weight: 750;
+  font-size: var(--ag-type-size-11px);
+  font-weight: var(--ag-type-weight-750);
   border: 0;
   border-radius: 9px;
   background: linear-gradient(180deg, var(--ag-surface), var(--ag-surface));
@@ -526,7 +526,7 @@
 
 #industrialOverview .device strong,
 #industrialOverview .device small {
-  font-size: 10px;
+  font-size: var(--ag-type-size-10px);
   overflow-wrap: anywhere;
 }
 
@@ -542,8 +542,8 @@
   background: linear-gradient(180deg, var(--ag-surface), var(--ag-surface));
   border: 1px solid var(--line);
   border-radius: 10px;
-  font-weight: 700;
-  font-size: 11px;
+  font-weight: var(--ag-type-weight-700);
+  font-size: var(--ag-type-size-11px);
 }
 
 #industrialOverview .tools .ic {
@@ -568,18 +568,18 @@
 }
 
 #industrialOverview .alert strong {
-  font-size: 12px;
+  font-size: var(--ag-type-size-12px);
   color: var(--ag-danger);
 }
 
 #industrialOverview .alert span {
-  font-size: 10px;
+  font-size: var(--ag-type-size-10px);
   margin-left: auto;
   color: var(--ag-danger);
 }
 
 #industrialOverview .preview {
-  font-size: 10px;
+  font-size: var(--ag-type-size-10px);
   color: var(--ag-muted);
   text-align: center;
   margin: 0;
@@ -619,12 +619,12 @@
 
 #industrialStopDock .stop strong {
   display: block;
-  font-size: 14px;
+  font-size: var(--ag-type-size-14px);
 }
 
 #industrialStopDock .stop small {
   display: block;
-  font-size: 9px;
+  font-size: var(--ag-type-size-9px);
   color: var(--ag-on-danger);
 }
 
@@ -635,7 +635,7 @@
 
   #industrialOverview .method strong,
   #industrialOverview .env button {
-    font-size: 9px;
+    font-size: var(--ag-type-size-9px);
   }
 }
 

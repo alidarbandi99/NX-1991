@@ -31,7 +31,7 @@
 
 #nutritionOverview .nutrition-toolbar h2 {
   margin: 0;
-  font-size: clamp(14px, 4vw, 18px);
+  font-size: var(--ag-type-size-clamp-14px-4vw-18px);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -54,7 +54,7 @@
   border-radius: 8px;
   background: var(--ag-surface);
   color: var(--ag-text);
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650);
 }
 
 #nutritionOverview .nutrition-toolbar-button .dash-icon {
@@ -68,7 +68,7 @@
   gap: 6px;
   min-height: 32px;
   padding: 6px 9px;
-  font-size: 12px;
+  font-size: var(--ag-type-size-12px);
   color: var(--nutrition-muted);
   margin: 4px 0 8px;
   background: var(--ag-surface);
@@ -98,11 +98,11 @@
   align-items: center;
   gap: 6px;
   margin: 0 0 5px;
-  font-size: clamp(12px, 3.75vw, 16px);
+  font-size: var(--ag-type-size-clamp-12px-3d75vw-16px);
   color: var(--nutrition-ink);
-  line-height: 1.2;
+  line-height: var(--ag-type-leading-1d2);
   margin-bottom: 8px;
-  font-weight: 750;
+  font-weight: var(--ag-type-weight-750);
 }
 
 #nutritionIndustrial {
@@ -184,16 +184,16 @@
 }
 
 #nutritionOverview .nutrition-label strong {
-  font-size: clamp(10px, 3.15vw, 13px);
-  line-height: 1.15;
+  font-size: var(--ag-type-size-clamp-10px-3d15vw-13px);
+  line-height: var(--ag-type-leading-1d15);
   overflow-wrap: anywhere;
 }
 
 #nutritionOverview .nutrition-label small {
-  font-size: clamp(9px, 2.7vw, 11px);
+  font-size: var(--ag-type-size-clamp-9px-2d7vw-11px);
   color: var(--nutrition-muted);
   overflow-wrap: anywhere;
-  line-height: 1.35;
+  line-height: var(--ag-type-leading-1d35);
 }
 
 #nutritionOverview .nutrition-label select {
@@ -204,7 +204,7 @@
   color: var(--nutrition-ink);
   border: 0;
   background: transparent;
-  font-size: 11px;
+  font-size: var(--ag-type-size-11px);
 }
 
 #nutritionOverview .nutrition-chevron {
@@ -213,8 +213,8 @@
 }
 
 #nutritionOverview .nutrition-unit {
-  font-size: 10px;
-  font-weight: 400;
+  font-size: var(--ag-type-size-10px);
+  font-weight: var(--ag-type-weight-400);
 }
 
 #nutritionOverview .nutrition-edit {
@@ -223,7 +223,7 @@
   background: transparent;
   min-height: 32px;
   border: 0;
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
 }
 
 #nutritionOverview .nutrition-targets {
@@ -269,7 +269,7 @@
 
 #nutritionOverview .nutrition-target b {
   color: var(--ag-text);
-  font-size: 11px;
+  font-size: var(--ag-type-size-11px);
   padding: 2px 1px;
   background: color-mix(in srgb,var(--nutrient-color) 14%,var(--ag-surface));
   border-bottom: 2px solid var(--nutrient-color);
@@ -277,7 +277,7 @@
 
 #nutritionOverview .nutrition-target strong {
   min-height: 24px;
-  font-size: clamp(.62rem, 2.1vw, 1rem);
+  font-size: var(--ag-type-size-clamp-d62rem-2d1vw-1rem);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -303,8 +303,8 @@
   min-height: 48px;
   border: 0;
   border-radius: 10px;
-  font-weight: 700;
-  font-size: 12px;
+  font-weight: var(--ag-type-weight-700);
+  font-size: var(--ag-type-size-12px);
   background: var(--ag-surface);
   color: var(--ag-cyan);
 }
@@ -370,7 +370,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
 }
 
 #nutritionDetailPanel h2 {
-  font-size: clamp(1.05rem, 3vw, 1.3rem);
+  font-size: var(--ag-type-size-clamp-1d05rem-3vw-1d3rem);
   margin: 0;
 }
 
@@ -413,7 +413,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
   cursor: pointer;
   padding: .6rem;
   color: var(--app-heading-text);
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650);
 }
 
 #nutritionDetailBody .nutrition-advanced > * + * {
@@ -450,7 +450,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
   min-height: 44px;
   direction: ltr;
   text-align: center;
-  font-size: 1.15rem;
+  font-size: var(--ag-type-size-1d15rem);
 }
 
 #nutritionDetailBody #configVolumeUnitSymbol {
@@ -596,7 +596,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
 #nutritionDetailPanel .nutrition-report-content pre {
   margin: 0;
   font-family: inherit;
-  line-height: 1.7;
+  line-height: var(--ag-type-leading-1d7);
 }
 
 #nutritionDetailPanel :is(button, select, textarea, input:not([type="checkbox"], [type="radio"])) {
@@ -694,7 +694,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   border: 0;
   border-block-end: 1px solid var(--app-border);
   border-radius: 0;
-  font-weight: 500;
+  font-weight: var(--ag-type-weight-500);
   padding: .45rem .6rem;
   text-align: start;
   min-block-size: 44px;
@@ -706,7 +706,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 #nutritionDetailBody .nutrition-choice[aria-pressed="true"] {
   color: var(--ag-green);
   background: transparent;
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
 }
 
 #nutritionDetailBody .nutrition-formula-name,
@@ -716,8 +716,8 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 #nutritionDetailBody .nutrition-formula-source {
-  font-size: .75rem;
-  font-weight: 400;
+  font-size: var(--ag-type-size-d75rem);
+  font-weight: var(--ag-type-weight-400);
   opacity: .8;
 }
 
@@ -746,18 +746,18 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
-  font-size: .86rem;
+  font-size: var(--ag-type-size-d86rem);
   text-align: start;
 }
 
 #nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) td:first-child {
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650);
   white-space: nowrap;
 }
 
 #nutritionDetailBody :is(#waterValuesTable, #roWaterValuesTable) td:last-child {
   white-space: nowrap;
-  font-size: .75rem;
+  font-size: var(--ag-type-size-d75rem);
   direction: ltr;
 }
 
@@ -767,7 +767,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   text-align: center;
   min-height: 2rem;
   padding: .25rem .15rem;
-  font-size: .85rem;
+  font-size: var(--ag-type-size-d85rem);
   direction: ltr;
 }
 
@@ -823,16 +823,16 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 
 .fertilizer-entry-identity .fertilizer-entry-assay {
   margin-block-start: .2rem;
-  font-size: .78rem;
-  font-weight: 400;
+  font-size: var(--ag-type-size-d78rem);
+  font-weight: var(--ag-type-weight-400);
   opacity: .8;
 }
 
 .fertilizer-entry-caption {
   display: block;
   margin-block-end: .25rem;
-  font-size: .78rem;
-  font-weight: 600;
+  font-size: var(--ag-type-size-d78rem);
+  font-weight: var(--ag-type-weight-600);
 }
 
 .fertilizer-numeric-step {
@@ -859,7 +859,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   background: var(--app-surface, var(--ag-surface));
   border: 1px solid var(--app-border, var(--ag-border));
   border-radius: .5rem;
-  font-size: 1.15rem;
+  font-size: var(--ag-type-size-1d15rem);
 }
 
 #nutritionDetailBody #solverEconomics > h3 {
@@ -980,15 +980,15 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 
 #nutritionDetailBody .acid-field-caption {
   grid-column: 1;
-  font-weight: 600;
+  font-weight: var(--ag-type-weight-600);
   overflow-wrap: anywhere;
   unicode-bidi: plaintext;
 }
 
 #nutritionDetailBody .acid-field-value {
   grid-column: 1;
-  font-size: .9rem;
-  font-weight: 400;
+  font-size: var(--ag-type-size-d9rem);
+  font-weight: var(--ag-type-weight-400);
   opacity: .82;
   overflow-wrap: anywhere;
   unicode-bidi: plaintext;
@@ -998,7 +998,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   grid-column: 2;
   grid-row: 1 / 3;
   align-self: center;
-  font-size: 1.2rem;
+  font-size: var(--ag-type-size-1d2rem);
 }
 
 #nutritionDetailBody .acid-field-trigger:disabled {
@@ -1015,7 +1015,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 #nutritionDetailBody .stock-form-section :is(legend,p) {
-  line-height: 1.55;
+  line-height: var(--ag-type-leading-1d55);
   overflow-wrap: anywhere;
   unicode-bidi: plaintext;
 }
@@ -1048,7 +1048,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 
 #nutritionDetailBody .acid-edit-title {
   margin: 0 0 .6rem;
-  font-size: 1rem;
+  font-size: var(--ag-type-size-1rem);
   overflow-wrap: anywhere;
   unicode-bidi: plaintext;
   color: var(--ag-text);
@@ -1079,7 +1079,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   border-color: var(--ag-border);
   background: var(--ag-active);
   color: var(--ag-green);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
 }
 
 #nutritionDetailBody .acid-edit-dialog input {
@@ -1096,13 +1096,13 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 
 #nutritionDetailBody .acid-edit-dialog .hint {
   color: var(--ag-muted);
-  font-size: .78rem;
-  line-height: 1.5;
+  font-size: var(--ag-type-size-d78rem);
+  line-height: var(--ag-type-leading-1d5);
 }
 
 #nutritionDetailBody .acid-edit-error {
   color: var(--ag-danger);
-  font-size: .85rem;
+  font-size: var(--ag-type-size-d85rem);
 }
 
 #nutritionDetailBody .acid-edit-error:empty {
@@ -1215,7 +1215,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 #nutritionDetailPanel[data-presentation]:not([data-presentation="page"]) :is(.nutrition-choice[aria-pressed="true"], #solverAllowedFertilizers [aria-selected="true"]) {
   color: var(--ag-green);
   background: var(--ag-active);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
 }
 
 #nutritionDetailPanel[data-presentation="bank"] #solverAllowedFertilizers {
@@ -1243,7 +1243,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 #nutritionDetailBody .nutrition-water-sample {
   display: grid;
   gap: .25rem;
-  font-size: .8rem;
+  font-size: var(--ag-type-size-d8rem);
 }
 
 #nutritionDetailBody .nutrition-water-name-row {
@@ -1256,13 +1256,13 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 #nutritionDetailBody .nutrition-water-name-row input {
   min-width: 0;
   width: 100%;
-  font-size: .85rem;
+  font-size: var(--ag-type-size-d85rem);
 }
 
 #nutritionDetailBody .nutrition-water-choose {
   min-height: 2.3rem;
   padding: .3rem .55rem;
-  font-size: .75rem;
+  font-size: var(--ag-type-size-d75rem);
   white-space: nowrap;
 }
 
@@ -1293,14 +1293,14 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   border: 0;
   text-align: start;
   color: inherit;
-  font-size: .85rem;
-  font-weight: 650;
+  font-size: var(--ag-type-size-d85rem);
+  font-weight: var(--ag-type-weight-650);
   padding: .1rem 0;
   cursor: pointer;
 }
 
 #nutritionDetailBody .nutrition-lab-state {
-  font-size: .75rem;
+  font-size: var(--ag-type-size-d75rem);
   color: var(--ag-muted);
 }
 
@@ -1313,8 +1313,8 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   border-radius: 1.25rem;
   background: var(--ag-surface);
   color: var(--ag-danger);
-  font-weight: 700;
-  font-size: .75rem;
+  font-weight: var(--ag-type-weight-700);
+  font-size: var(--ag-type-size-d75rem);
   cursor: pointer;
 }
 
@@ -1330,7 +1330,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   justify-content: space-between;
   gap: .35rem;
   flex-wrap: wrap;
-  font-size: .8rem;
+  font-size: var(--ag-type-size-d8rem);
 }
 
 #nutritionDetailBody .nutrition-unit-choices {
@@ -1348,18 +1348,18 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   border-radius: .4rem;
   background: transparent;
   color: inherit;
-  font-size: .78rem;
+  font-size: var(--ag-type-size-d78rem);
   cursor: pointer;
 }
 
 #nutritionDetailBody .nutrition-unit-option[aria-pressed="true"] {
   background: var(--ag-green);
   color: var(--ag-text);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
 }
 
 #nutritionDetailBody .nutrition-water-autosave {
-  font-size: .75rem;
+  font-size: var(--ag-type-size-d75rem);
   color: inherit;
   text-align: center;
   margin-block: .35rem;
@@ -1391,7 +1391,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   width: 100%;
   min-height: 1.9rem;
   padding: 0;
-  font-size: .95rem;
+  font-size: var(--ag-type-size-d95rem);
 }
 
 /* A single-choice cultivation picker commits on selection; outside tap cancels. */
@@ -1429,7 +1429,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   min-height: 44px;
   padding: .3rem .4rem;
   direction: ltr;
-  font-size: .95rem;
+  font-size: var(--ag-type-size-d95rem);
 }
 
 #nutritionDetailBody .nutrition-volume-row input[aria-invalid="true"] {
@@ -1444,7 +1444,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 
 #nutritionDetailPanel[data-navigation-key="volume"] .nutrition-volume-presets button {
   padding: .3rem .15rem;
-  font-size: .8rem;
+  font-size: var(--ag-type-size-d8rem);
   min-height: 44px;
   white-space: nowrap;
 }
@@ -1468,7 +1468,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   max-width: 50%;
   min-height: 2.2rem;
   padding: .25rem .4rem;
-  font-size: .8rem;
+  font-size: var(--ag-type-size-d8rem);
 }
 
 /* Smaller live acid fields in both irrigation and preparation forms. */
@@ -1483,12 +1483,12 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 #nutritionDetailPanel:is([data-navigation-key="acid"], [data-navigation-key="prepAcid"]) .acid-field-caption {
-  font-size: .84rem;
-  line-height: 1.4;
+  font-size: var(--ag-type-size-d84rem);
+  line-height: var(--ag-type-leading-1d4);
 }
 
 #nutritionDetailPanel:is([data-navigation-key="acid"], [data-navigation-key="prepAcid"]) .acid-field-value {
-  font-size: .8rem;
+  font-size: var(--ag-type-size-d8rem);
   color: var(--ag-muted);
   opacity: 1;
 }
@@ -1498,8 +1498,8 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 #nutritionDetailPanel:is([data-navigation-key="acid"], [data-navigation-key="prepAcid"]) .stock-form-section .hint {
-  font-size: .78rem;
-  line-height: 1.5;
+  font-size: var(--ag-type-size-d78rem);
+  line-height: var(--ag-type-leading-1d5);
 }
 
 /* A genuine content-sized numeric editor, without a second tall frame. */
@@ -1519,8 +1519,8 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 #nutritionDetailBody dialog.acid-edit-dialog[data-editor-kind="number"] .acid-edit-title {
-  font-size: .9rem;
-  line-height: 1.4;
+  font-size: var(--ag-type-size-d9rem);
+  line-height: var(--ag-type-leading-1d4);
   margin: 0 0 .45rem;
 }
 
@@ -1550,7 +1550,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 #nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"]) .acid-field-caption {
-  font-size: .8rem;
+  font-size: var(--ag-type-size-d8rem);
   align-self: center;
 }
 
@@ -1558,7 +1558,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   grid-column: 2;
   align-self: center;
   max-inline-size: 7rem;
-  font-size: .8rem;
+  font-size: var(--ag-type-size-d8rem);
 }
 
 #nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"]) .acid-field-arrow {
@@ -1571,8 +1571,8 @@ html[data-ui-layout="mobile"] #nutritionReturn {
 }
 
 #nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"]) .stock-form-section .hint {
-  font-size: .78rem;
-  line-height: 1.45;
+  font-size: var(--ag-type-size-d78rem);
+  line-height: var(--ag-type-leading-1d45);
   margin-block: .3rem;
 }
 
@@ -1630,7 +1630,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   flex-direction: column;
   gap: .3rem;
   min-width: 0;
-  font-size: .8rem;
+  font-size: var(--ag-type-size-d8rem);
 }
 
 #nutritionDetailBody .nutrition-ro-control :is(input, button) {
@@ -1664,7 +1664,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   overflow-wrap: anywhere;
   min-width: 0;
   min-height: 44px;
-  font-size: .82rem;
+  font-size: var(--ag-type-size-d82rem);
 }
 
 #nutritionDetailPanel[data-navigation-key="fertilizer"] #nutritionReturn[hidden] {
@@ -1735,8 +1735,8 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
 #fertLabelValues .fert-label-caption {
   grid-column: 1 / -1;
-  font-size: .82rem;
-  font-weight: 600;
+  font-size: var(--ag-type-size-d82rem);
+  font-weight: var(--ag-type-weight-600);
   overflow-wrap: anywhere;
 }
 
@@ -1761,7 +1761,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 #nutritionDetailBody #solverFixedTable .fixed-dose-heading strong {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: .88rem;
+  font-size: var(--ag-type-size-d88rem);
 }
 
 #nutritionDetailBody #solverFixedTable .fixed-dose-remove {
@@ -1807,8 +1807,8 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   flex-direction: column;
   gap: .3rem;
   min-width: 0;
-  font-size: .84rem;
-  font-weight: 600;
+  font-size: var(--ag-type-size-d84rem);
+  font-weight: var(--ag-type-weight-600);
   overflow-wrap: anywhere;
 }
 
@@ -1829,15 +1829,15 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 .irrigation-acid-inline [hidden] { display:none !important; }
 
 .irrigation-acid-inline .hint {
-  font-size: .8rem;
-  line-height: 1.8;
+  font-size: var(--ag-type-size-d8rem);
+  line-height: var(--ag-type-leading-1d8);
 }
 
 /* Structured in-app nutrition guide: readable on mobile, semantic headings. */
 .nutrition-guide {
   display: grid;
   gap: 1rem;
-  line-height: 1.7;
+  line-height: var(--ag-type-leading-1d7);
   min-width: 0;
   overflow-wrap: anywhere;
   text-align: start;
@@ -1845,19 +1845,19 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
 .nutrition-guide p {
   margin: .35rem 0;
-  font-size: .88rem;
+  font-size: var(--ag-type-size-d88rem);
 }
 
 .nutrition-guide-heading {
   color: var(--ag-green);
-  font-weight: 750;
-  font-size: 1.08rem;
+  font-weight: var(--ag-type-weight-750);
+  font-size: var(--ag-type-size-1d08rem);
   margin: .25rem 0;
 }
 
 .nutrition-guide-subtitle {
   color: var(--ag-cyan);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
   margin: .5rem 0 .15rem;
 }
 
@@ -1868,12 +1868,12 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   min-width: 0;
 }
 
-.nutrition-guide-parameters { font-weight:600; }
+.nutrition-guide-parameters { font-weight:var(--ag-type-weight-600); }
 
 .nutrition-guide-warning {
   border-inline-start: 3px solid var(--ag-amber);
   padding: .55rem .7rem;
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650);
 }
 
 .nutrition-guide-step-title {
@@ -1881,9 +1881,9 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   align-items: flex-start;
   gap: .45rem;
   color: var(--ag-cyan);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
   margin: 0 0 .25rem;
-  font-size: .92rem;
+  font-size: var(--ag-type-size-d92rem);
   text-align: start;
 }
 
@@ -1943,7 +1943,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
 .nutrition-stock-tank legend {
   color: var(--ag-green);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
 }
 
 .nutrition-stock-tank-basic {
@@ -1960,7 +1960,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 }
 
 .nutrition-stock-tank-advanced summary, .nutrition-stock-assignments summary {
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650);
   cursor: pointer;
 }
 
@@ -1976,7 +1976,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 .nutrition-temperature-primary {
   display: grid;
   gap: .4rem;
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650);
 }
 
 .nutrition-temperature-primary input {
@@ -1994,7 +1994,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 }
 
 .nutrition-temperature-more summary {
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650);
   cursor: pointer;
 }
 
@@ -2019,8 +2019,8 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   background: var(--ag-surface);
   color:var(--shortcut-ink);
   padding:8px 4px;
-  font-size:clamp(.72rem,2.8vw,.88rem);
-  line-height:1.35;
+  font-size:var(--ag-type-size-clamp-d72rem-2d8vw-d88rem);
+  line-height:var(--ag-type-leading-1d35);
   text-align:center;
   overflow-wrap:anywhere;
   box-shadow:0 2px 6px color-mix(in srgb, var(--ag-background) 15%, transparent);
@@ -2072,14 +2072,14 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
 .nutrition-guide-checklist dt {
   color: var(--ag-cyan);
-  font-weight: 700;
-  font-size: .84rem;
+  font-weight: var(--ag-type-weight-700);
+  font-size: var(--ag-type-size-d84rem);
 }
 
 .nutrition-guide-checklist dd {
   margin: .2rem 0 0;
-  font-size: .87rem;
-  line-height: 1.65;
+  font-size: var(--ag-type-size-d87rem);
+  line-height: var(--ag-type-leading-1d65);
   overflow-wrap: anywhere;
 }
 
@@ -2094,7 +2094,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 .nutrition-printable h3, .nutrition-report-section h4 {
   margin: 0 0 .4rem;
   color: var(--ag-green);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
 }
 
 .nutrition-report-section {
@@ -2106,7 +2106,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
 .nutrition-report-section p, .nutrition-printable p {
   margin: .2rem 0;
-  line-height: 1.6;
+  line-height: var(--ag-type-leading-1d6);
   overflow-wrap: anywhere;
   unicode-bidi: plaintext;
   text-align: start;
@@ -2130,7 +2130,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   width: 100%;
   border-collapse: collapse;
   table-layout: auto;
-  font-size: .85rem;
+  font-size: var(--ag-type-size-d85rem);
 }
 
 .nutrition-report-table th, .nutrition-report-table td {
@@ -2142,7 +2142,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
 .nutrition-report-table th {
   background: var(--app-panel);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
   word-break: normal;
   overflow-wrap: normal;
   white-space: normal;
@@ -2171,7 +2171,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
 .nutrition-report-more summary {
   cursor: pointer;
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650);
   min-height: 32px;
 }
 
@@ -2184,7 +2184,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
 .nutrition-report-section summary {
   cursor: pointer;
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
   color: var(--ag-green);
 }
 
@@ -2280,7 +2280,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 }
 
 .nutrition-report-section[data-report-section="tank"] h4 {
-  font-size: 1rem;
+  font-size: var(--ag-type-size-1rem);
 }
 
 .nutrition-report-table[data-farmer-summary-comparison] {
@@ -2292,8 +2292,8 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 .nutrition-report-table[data-farmer-summary-comparison] th,.nutrition-report-table[data-farmer-summary-comparison] td {
   padding: .45rem .12rem;
   text-align: center;
-  line-height: 1.35;
-  font-size: clamp(.72rem,3.2vw,.9rem);
+  line-height: var(--ag-type-leading-1d35);
+  font-size: var(--ag-type-size-clamp-d72rem-3d2vw-d9rem);
 }
 
 .nutrition-report-table[data-farmer-summary-comparison] th[scope="row"] {
@@ -2316,7 +2316,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 }
 
 .nutrition-report-table .nutrition-report-final {
-  font-weight: 750;
+  font-weight: var(--ag-type-weight-750);
   color: var(--ag-cyan);
 }
 
@@ -2330,16 +2330,16 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
 .nutrition-report-notice strong {
   display: block;
-  line-height: 1.5;
+  line-height: var(--ag-type-leading-1d5);
   margin-bottom: .3rem;
 }
 
 .nutrition-report-context {
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650);
 }
 
 .nutrition-report-lead {
-  font-weight: 550;
+  font-weight: var(--ag-type-weight-550);
 }
 
 @media (width <= 380px) {
@@ -2377,7 +2377,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 }
 
 .nutrition-report-section[data-report-section="tank"] .nutrition-report-table td:last-child {
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
   color: var(--ag-green);
 }
 
@@ -2385,9 +2385,9 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
 #nutritionDetailPanel .nutrition-ion-label {
   display: block;
-  font-weight: 400;
-  font-size: .68rem;
-  line-height: 1.35;
+  font-weight: var(--ag-type-weight-400);
+  font-size: var(--ag-type-size-d68rem);
+  line-height: var(--ag-type-leading-1d35);
   white-space: normal;
   overflow-wrap: anywhere;
   direction: inherit;
@@ -2425,7 +2425,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   white-space: normal;
   overflow-wrap: anywhere;
   text-overflow: clip;
-  line-height: 1.45;
+  line-height: var(--ag-type-leading-1d45);
 }
 
 #nutritionDetailPanel .nutrition-legacy-comparison .grid :is(th,td) {
@@ -2433,7 +2433,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   overflow-wrap: anywhere;
   text-overflow: clip;
   overflow: visible;
-  line-height: 1.45;
+  line-height: var(--ag-type-leading-1d45);
 }
 
 #nutritionDetailPanel .nutrition-legacy-comparison .grid {
@@ -2507,8 +2507,8 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
   #nutritionDetailPanel .nutrition-report-table[data-farmer-nutrient-comparison] td::before {
     content: attr(data-column-label);
-    font-size: .72rem;
-    font-weight: 400;
+    font-size: var(--ag-type-size-d72rem);
+    font-weight: var(--ag-type-weight-400);
     color: var(--ag-muted);
   }
 }

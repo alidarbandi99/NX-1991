@@ -80,7 +80,7 @@
 .stock-findings [data-severity="review"] {
   border-inline-start: 3px solid var(--app-red, var(--ag-danger));
   padding-inline-start: var(--space-3);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
 }
 
 #stockOutput[hidden],
@@ -142,7 +142,7 @@
 #stockInjectionModeControls button[aria-pressed="true"] {
   outline: 2px solid currentcolor;
   outline-offset: -3px;
-  font-weight: bold;
+  font-weight: var(--ag-type-weight-bold);
 }
 #stockSessionFeedback { overflow-x: auto; }
 

@@ -106,16 +106,16 @@
 
 #nutritionOverview #nutritionTitle {
   color: var(--ag-green);
-  font-size: 20px;
-  line-height: 1.4;
+  font-size: var(--ag-type-size-20px);
+  line-height: var(--ag-type-leading-1d4);
   text-align: left;
 }
 
 #nutritionOverview .nutrition-hero-copy small {
   display: block;
   color: var(--ag-muted);
-  font-size: 11.5px;
-  line-height: 1.6;
+  font-size: var(--ag-type-size-11d5px);
+  line-height: var(--ag-type-leading-1d6);
 }
 
 #nutritionOverview .nutrition-toolbar .nutrition-icon {
@@ -138,8 +138,8 @@
   flex-direction: row;
   gap: 5px;
   padding: 8px 2px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--ag-type-size-12px);
+  font-weight: var(--ag-type-weight-700);
   color: var(--shortcut-ink);
   border: 1px solid color-mix(in srgb, var(--shortcut-ink) var(--ag-card-border-tint), var(--ag-border));
   background: linear-gradient(140deg, color-mix(in srgb, var(--shortcut-ink) var(--ag-card-tint), var(--ag-surface)), var(--ag-background) 86%);
@@ -186,8 +186,8 @@
 }
 
 #nutritionOverview .nutrition-panel h3 {
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: var(--ag-type-size-15px);
+  line-height: var(--ag-type-leading-1d5);
   margin: 0 1px 8px;
   color: var(--ag-text);
 }
@@ -226,14 +226,14 @@ html[dir="rtl"] #nutritionOverview .nutrition-panel h3 > .nutrition-text {
 
 #nutritionOverview .nutrition-label strong {
   color: var(--ag-text);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--ag-type-size-14px);
+  line-height: var(--ag-type-leading-1d5);
 }
 
 #nutritionOverview .nutrition-label small {
   color: var(--ag-muted);
-  font-size: 11.5px;
-  line-height: 1.6;
+  font-size: var(--ag-type-size-11d5px);
+  line-height: var(--ag-type-leading-1d6);
 }
 
 #nutritionOverview .nutrition-chevron {
@@ -253,7 +253,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-panel h3 > .nutrition-text {
   color: var(--ag-green);
   min-height: 34px;
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: var(--ag-type-size-12px);
 }
 
 html[dir="rtl"] #nutritionOverview .nutrition-edit {
@@ -280,20 +280,20 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
   color: var(--nutrient-color);
   background: transparent;
   border: 0;
-  font-size: 14px;
+  font-size: var(--ag-type-size-14px);
   padding: 0;
 }
 
 #nutritionOverview .nutrition-target strong {
   background: transparent;
   color: var(--ag-text);
-  font-size: 12px;
+  font-size: var(--ag-type-size-12px);
   min-height: 0;
 }
 
 #nutritionOverview .nutrition-dock button {
-  font-size: 15px;
-  font-weight: 800;
+  font-size: var(--ag-type-size-15px);
+  font-weight: var(--ag-type-weight-800);
   min-height: 48px;
 }
 
@@ -489,7 +489,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
   align-self: center;
   min-block-size: 44px;
   padding: .5rem .85rem;
-  line-height: 1.25;
+  line-height: var(--ag-type-leading-1d25);
   text-align: center;
 }
 
