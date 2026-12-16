@@ -39,6 +39,147 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 IMPLICIT_GLOBALS = {"__name__", "__file__", "__package__", "__path__", "__spec__", "__loader__", "__builtins__", "__cached__", "__annotations__", "__doc__"}
 
 
+DOMAIN_SEEDS = {
+    "calculation": (
+        "src/horticalc/nutrition_calculation.py",
+        "src/horticalc/solution_inventory.py",
+    ),
+    "chemistry": (
+        "src/horticalc/chemistry.py",
+        "src/horticalc/nutrient_conversion.py",
+        "src/horticalc/solution_equilibrium.py",
+        "src/horticalc/solution_chemistry.py",
+        "src/horticalc/ec.py",
+    ),
+    "solver": (
+        "src/horticalc/solver.py",
+        "src/horticalc/solver_problem.py",
+        "src/horticalc/solver_result.py",
+        "src/horticalc/solver_variants.py",
+        "src/horticalc/priority_solver.py",
+        "src/horticalc/recommendation.py",
+    ),
+    "water_ro": (
+        "src/horticalc/nutrition_water.py",
+        "src/horticalc/water_evidence.py",
+        "frontend/app/water.js",
+        "frontend/app/nutrition_water_payload.js",
+    ),
+    "formula_bank": (
+        "data/nutrient_solutions",
+        "src/horticalc/nutrient_profiles.py",
+        "src/horticalc/paths.py",
+        "src/horticalc/data_io.py",
+        "frontend/app/profiles.js",
+        "frontend/app/crop_profile_metadata.js",
+    ),
+    "fertilizer_bank": (
+        "data/fertilizers.csv",
+        "src/horticalc/data_io.py",
+        "src/horticalc/material_quality.py",
+        "frontend/app/fertilizer_picker.js",
+        "frontend/app/fertilizer_identity.js",
+    ),
+    "traditional": (
+        "src/horticalc/nutrition_calculation.py",
+        "frontend/app/calculator.js",
+    ),
+    "direct_preparation": (
+        "src/horticalc/stock_solutions.py",
+        "frontend/app/nutrition_preparation_view.js",
+        "frontend/app/farmer_stock_settings.js",
+    ),
+    "multi_tank": (
+        "src/horticalc/stock_models.py",
+        "src/horticalc/stock_allocation.py",
+        "src/horticalc/stock_delivery_balance.py",
+        "frontend/app/stocks.js",
+    ),
+    "acid_compatibility": (
+        "src/horticalc/stock_acid.py",
+        "src/horticalc/stock_compatibility.py",
+        "src/horticalc/stock_solubility.py",
+        "frontend/app/stock_acid_model.js",
+    ),
+    "industrial_injection": (
+        "src/horticalc/stock_injection.py",
+        "src/horticalc/injection_control.py",
+        "src/horticalc/injection_session.py",
+        "frontend/app/nutrition_industrial.js",
+    ),
+    "plc_safety": (
+        "src/horticalc/industrial_control.py",
+        "src/horticalc/injection_gateway.py",
+        "src/horticalc/injection_equipment.py",
+        "api/industrial.py",
+    ),
+    "persistence": (
+        "src/horticalc/data_io.py",
+        "src/horticalc/solver_history.py",
+        "src/horticalc/snapshot_identity.py",
+        "frontend/app/storage.js",
+        "frontend/app/history.js",
+    ),
+    "six_locales": (
+        "frontend/i18n/nutrition_workspace_messages.js",
+        "frontend/i18n/catalogs.js",
+        "frontend/i18n/runtime.js",
+    ),
+    "palette_typography": (
+        "frontend/styles/agrinest-palette.css",
+        "frontend/app/typography.js",
+    ),
+    "report_formatting": (
+        "frontend/app/formatting.js",
+        "frontend/app/solver_printable.js",
+        "frontend/app/farmer_report_format.js",
+        "frontend/app/report_export.js",
+    ),
+    "navigation_settings": (
+        "frontend/app/nutrition_routes.js",
+        "frontend/app/settings_routes.js",
+        "frontend/app/industrial_routes.js",
+        "frontend/app/settings.js",
+        "frontend/app/shell.js",
+    ),
+    "controllers_ui": (
+        "frontend/app/nutrition_overview.js",
+        "frontend/app/solver.js",
+        "frontend/app/stocks.js",
+        "frontend/app/dom.js",
+        "api/app.py",
+        "api/nutrition_payload.py",
+    ),
+}
+
+
+def domain_import_inventory(root, py_sources, js_graph, import_sites):
+    """Report source-backed entrypoint candidates and direct import consumers by domain."""
+    python_paths = {path.relative_to(root).as_posix(): name for name, path in py_sources.items()}
+    inventory = {}
+    for domain, seeds in DOMAIN_SEEDS.items():
+        present = [path for path in seeds if (root / path).exists()]
+        python_targets = {python_paths[path] for path in present if path in python_paths}
+        js_targets = {path for path in present if path in js_graph}
+        python_consumers = [site for site in import_sites if site["target"] in python_targets]
+        javascript_consumers = [
+            {"source": source, "target": target}
+            for source, targets in sorted(js_graph.items())
+            for target in sorted(targets & js_targets)
+        ]
+        inventory[domain] = {
+            "entrypoint_candidates": present,
+            "missing_entrypoint_candidates": sorted(set(seeds) - set(present)),
+            "python_import_sites": python_consumers,
+            "javascript_import_edges": javascript_consumers,
+            "non_import_entrypoints": [
+                path for path in present if path not in python_paths and path not in js_graph
+            ],
+            "acceptance": "not_measured",
+        }
+    return inventory
+
+
 def module_name(path, root):
     relative = path.relative_to(root)
     if relative.parts[0] == "src":
@@ -385,6 +526,7 @@ def collect(root):
                       "scoped_javascript_files": sum(bool(SCOPE.search(path.relative_to(root).as_posix())) for path in js_paths),
                       "nutrition_industrial_stylesheets": len(style_paths)},
         "source_inventory": source_inventory,
+        "domain_import_inventory": domain_import_inventory(root, py_sources, js_graph, import_sites),
         "central_nutrition_catalogue_coverage": nutrition_catalogue_coverage(root),
         "formula_bank_inventory": formula_bank_inventory(root),
         "unresolved_relative_python_module_candidates": missing_python,
@@ -422,6 +564,7 @@ def collect(root):
             "Catalogue parity does not prove translation correctness or coverage of dynamic UI keys.",
             "Relative Python module checks do not resolve imported member attributes or dynamic imports.",
             "Import contexts are syntactic: deferred or conditional edges are not proof that a cycle executes; TYPE_CHECKING recognizes conventional guards, not arbitrary aliases.",
+            "Domain seeds are overlapping entrypoint candidates, not an exhaustive responsibility inventory; direct imports do not capture data access, HTML events, reflection or runtime dispatch.",
             "No percentage or automatic deletion is derived from these counts.",
         ],
     }
