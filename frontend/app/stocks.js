@@ -1,3 +1,4 @@
+import { industrialError } from "./industrial_display.js";
 import { buildStockPlanPayload } from "./nutrition_request.js";
 import { downloadFarmerText } from "./farmer_report.js";
 import { renderTankPreparationVisual } from "./industrial_visuals.js";
@@ -413,7 +414,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     } catch (error) {
       if (requests.isCurrent(version)) {
         renderPlan();
-        status.textContent = error.message;
+        status.textContent = industrialError(t, error);
       }
     }
   }
@@ -451,7 +452,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       renderPlan();
       if (!reviewOnly) onSettingsChange();
     } catch (error) {
-      if (requests.isCurrent(version)) status.textContent = error.message;
+      if (requests.isCurrent(version)) status.textContent = industrialError(t, error);
     }
   }
 

@@ -31,7 +31,17 @@ export function industrialText(t, source, params = {}, options = {}) {
   return interpolate(label, params);
 }
 
-const measurementPatterns = [
+const diagnosticPatterns = [
+  [/^Liquid ingredients exceed the finished volume of stock (.+)$/, "Liquid ingredients exceed the finished volume of stock {tank_id}", "tank_id"],
+  [/^Inactive tank (.+) has assigned materials$/, "Inactive tank {tank_id} has assigned materials", "tank_id"],
+  [/^Dedicated tank (.+) requires a single explicitly assigned product$/, "Dedicated tank {tank_id} requires a single explicitly assigned product", "tank_id"],
+  [/^Prepared stock (.+) does not match assigned materials$/, "Prepared stock {tank_id} does not match assigned materials", "tank_id"],
+  [/^Prepared stock (.+) cannot be used as a concentrate for this recipe$/, "Prepared stock {tank_id} cannot be used as a concentrate for this recipe", "tank_id"],
+  [/^Prepared stock (.+) cannot deliver this recipe with one withdrawal ratio$/, "Prepared stock {tank_id} cannot deliver this recipe with one withdrawal ratio", "tank_id"],
+  [/^Pump inventory for channel (.+) disagrees with prepared stock inventory$/, "Pump inventory for channel {channel} disagrees with prepared stock inventory", "channel"],
+  [/^Pump calibration for channel (.+) disagrees with equipment profile$/, "Pump calibration for channel {channel} disagrees with equipment profile", "channel"],
+  [/^Unknown fertilizer: (.+)$/, "Unknown fertilizer: {name}", "name"],
+  [/^Assignment refers to an unavailable stock: (.+)$/, "Assignment refers to an unavailable stock: {assignment}", "assignment"],
   [/^Invalid or non-increasing PLC sample: (.+)$/, "Invalid or non-increasing PLC sample: {key}", "key"],
   [/^Stale or future PLC sample: (.+)$/, "Stale or future PLC sample: {key}", "key"],
   [/^Non-increasing PLC sample time: (.+)$/, "Non-increasing PLC sample time: {key}", "key"],
@@ -73,7 +83,7 @@ function industrialErrorMessage(t, message) {
     return industrialText(t, ecLimit[2] ? "Invalid {side} EC limits" : "EC range exceeds approved {side} limits", { side });
   }
   const diagnostic = message.startsWith(validationPrefix) ? message.slice(validationPrefix.length) : message;
-  for (const [pattern, source, parameter] of measurementPatterns) {
+  for (const [pattern, source, parameter] of diagnosticPatterns) {
     const match = pattern.exec(diagnostic);
     if (match) return t("industrial.ui." + source, { [parameter]: match[1] });
   }
