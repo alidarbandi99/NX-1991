@@ -38,7 +38,7 @@ export function explicitChemistryPointsValid(points) {
     && Array.isArray(point.streams) && point.streams.length >= contract.streams.min_length && point.streams.length <= contract.streams.max_length
     && point.streams.every(stream => stream != null && Number.isFinite(stream.solvent_kg) && stream.solvent_kg > contract.solvent.gt
       && Number.isFinite(stream.residual_charge_eq_per_kg_water)
-      && Number.isFinite(stream.totals_mol_per_kg_water?.["CO3-2"])
+      && Number.isFinite(stream.totals_mol_per_kg_water?.[contract.chemistryRequiredComponent])
       && Object.entries(stream.totals_mol_per_kg_water).every(([key, value]) =>
-        CHEMISTRY_BASES.includes(key) && Number.isFinite(value) && value >= 0)));
+        CHEMISTRY_BASES.includes(key) && Number.isFinite(value) && value >= contract.chemistryComponentMinimum)));
 }

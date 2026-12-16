@@ -70,6 +70,8 @@ export const stockScientificContract = {
   "solvent": {
     "gt": 0
   },
+  "chemistryRequiredComponent": "CO3-2",
+  "chemistryComponentMinimum": 0,
   "irrigationFields": {
     "target_ph": {
       "gt": 0,
@@ -140,4 +142,12 @@ export const stockScientificContract = {
 
 export function ureaSulfuricMassExceeds(nitrogen_wt_percent, sulfur_wt_percent) {
   return nitrogen_wt_percent / 100 * 60.056 / 28.014 + sulfur_wt_percent / 100 * 98.079 / 32.06 > 1;
+}
+
+export function acidEndpointRaisesPh(target_ph, inlet_ph) {
+  return target_ph > inlet_ph;
+}
+
+export function acidRaisesAlkalinity(residual_meq_l, alkalinity_meq_l) {
+  return residual_meq_l > alkalinity_meq_l;
 }

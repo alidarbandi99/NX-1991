@@ -724,6 +724,7 @@ def stock_contract_source(root):
 
     acid = tree("stock_acid.py")
     models = tree("stock_models.py")
+    stock_chemistry = tree("stock_chemistry.py")
     temperature = tree("solution_temperature.py")
 
     def class_fields(source, name):
@@ -763,6 +764,42 @@ def stock_contract_source(root):
         value = ast.literal_eval(node.value)
         return int(value) if int(value) == value else value
 
+    def function(source, name):
+        return next(node for node in ast.walk(source) if isinstance(node, ast.FunctionDef) and node.name == name)
+
+    def comparison(owner, left, operator, right):
+        matches = [
+            node for node in ast.walk(owner) if isinstance(node, ast.Compare)
+            and len(node.ops) == 1 and isinstance(node.ops[0], operator)
+            and ast.unparse(node.left) == left and ast.unparse(node.comparators[0]) == right
+        ]
+        if len(matches) != 1:
+            raise ValueError(f"Scientific predicate changed: {left} / {right}")
+        return matches[0]
+
+    endpoint_owner = next(
+        node for node in acid.body if isinstance(node, ast.ClassDef) and node.name == "UreaSulfuricEndpoint"
+    )
+    ph = comparison(function(endpoint_owner, "validate_assay"), "self.target_ph", ast.Gt, "self.inlet_ph")
+    residual = comparison(
+        function(acid, "_manual_water_treatments"), "advice.residual_meq_l", ast.Gt, "advice.alkalinity_meq_l"
+    )
+    point_owner = function(stock_chemistry, "assess_stock_points")
+    carbon = [
+        node.left.value for node in ast.walk(point_owner) if isinstance(node, ast.Compare)
+        and len(node.ops) == 1 and isinstance(node.ops[0], ast.NotIn)
+        and isinstance(node.left, ast.Constant) and isinstance(node.left.value, str)
+        and ast.unparse(node.comparators[0]) == "stream.totals_mol_per_kg_water"
+    ]
+    minimum = [
+        node.comparators[0].value for node in ast.walk(point_owner) if isinstance(node, ast.Compare)
+        and len(node.ops) == 1 and isinstance(node.ops[0], ast.Lt)
+        and ast.unparse(node.left) == "value" and isinstance(node.comparators[0], ast.Constant)
+        and type(node.comparators[0].value) in (int, float)
+    ]
+    if len(carbon) != 1 or len(minimum) != 1:
+        raise ValueError("Stock inventory predicates changed; review JS translation before regenerating")
+
     chemistry = json.loads((root / "src/horticalc/chemistry_25c.json").read_text(encoding="utf-8"))
     data = {
         "acidBank": {
@@ -778,6 +815,8 @@ def stock_contract_source(root):
         "streams": bounds(models, "StockChemistryPoint", "streams"),
         "points": bounds(models, "StockSettings", "chemistry_points"),
         "solvent": bounds(models, "ChemistryStream", "solvent_kg"),
+        "chemistryRequiredComponent": carbon[0],
+        "chemistryComponentMinimum": minimum[0],
         "irrigationFields": {
             name: bounds(acid, "IrrigationAcidAdvice", name)
             for name in ("target_ph", "concentration_wt_percent", "density_g_ml", "water_temperature_c")
@@ -821,6 +860,12 @@ def stock_contract_source(root):
         "export const stockScientificContract = " + json.dumps(data, ensure_ascii=False, indent=2) + ";\n\n"
         "export function ureaSulfuricMassExceeds(nitrogen_wt_percent, sulfur_wt_percent) {\n"
         f"  return {expression};\n"
+        "}\n\n"
+        "export function acidEndpointRaisesPh(target_ph, inlet_ph) {\n"
+        f"  return {ast.unparse(ph).replace('self.', '')};\n"
+        "}\n\n"
+        "export function acidRaisesAlkalinity(residual_meq_l, alkalinity_meq_l) {\n"
+        f"  return {ast.unparse(residual).replace('advice.', '')};\n"
         "}\n"
     )
 

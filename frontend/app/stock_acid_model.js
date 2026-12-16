@@ -1,5 +1,5 @@
 import { parseAssayInput } from "./formatting.js";
-import { stockScientificContract, ureaSulfuricMassExceeds } from "./stock_scientific_contract.js";
+import { stockScientificContract, ureaSulfuricMassExceeds, acidEndpointRaisesPh, acidRaisesAlkalinity } from "./stock_scientific_contract.js";
 
 // Generated from the backend schema; offline operation needs no network.
 export const defaultAcidBank = Object.freeze({
@@ -82,7 +82,7 @@ function readUreaEndpoint(raw) {
     else if (!Number.isFinite(value) || !withinBounds(value, stockScientificContract.endpointFields[key === "target_ph" ? "inlet_ph" : key])) invalid.push("endpoint_" + key);
     else endpoint[key] = value;
   }
-  if (ureaSulfuricMassExceeds(endpoint.nitrogen_wt_percent, endpoint.sulfur_wt_percent) || endpoint.target_ph > endpoint.inlet_ph || (endpoint.target_ph != null && !withinBounds(endpoint.target_ph, stockScientificContract.endpointFields.target_ph))) invalid.push("endpoint_assay");
+  if (ureaSulfuricMassExceeds(endpoint.nitrogen_wt_percent, endpoint.sulfur_wt_percent) || acidEndpointRaisesPh(endpoint.target_ph, endpoint.inlet_ph) || (endpoint.target_ph != null && !withinBounds(endpoint.target_ph, stockScientificContract.endpointFields.target_ph))) invalid.push("endpoint_assay");
   return { endpoint, invalid, missing, entered: endpointKeys.some(key => String(raw["endpoint_" + key] ?? "").trim()) };
 }
 
@@ -102,7 +102,7 @@ export function readPreparationAcidInputs(chemical, raw) {
     else if (!Number.isFinite(value) || !valid(value)) invalid.push(key);
     else values[key] = value;
   }
-  if (values.residual_meq_l > values.alkalinity_meq_l) invalid.push("residual_meq_l");
+  if (acidRaisesAlkalinity(values.residual_meq_l, values.alkalinity_meq_l)) invalid.push("residual_meq_l");
   return { advice: invalid.length || missing.length ? null : { chemical, ...values }, invalid, missing };
 }
 
