@@ -2227,6 +2227,119 @@ def collect(root):
     }
 
 
+# The reviewed CSS declaration sets are exact AST identities, not path exemptions.
+# A changed selector, declaration, or inventory invalidates its group for review.
+CLIMATE_CSS_REVIEWS = {
+    "frontend/app/climate/climate-v4.css": (258, "08a671a3a42d8aced14101c4bec28f0ffb7f800a396c6eb22230586e7ef05bef", "Climate module, detail, quick-edit and chart selectors; semantic palette/type consumers"),
+    "frontend/styles/agrinest-dialogs.css": (7, "18edaa77e88923ef064a152959c56628c07e0d46fee5d3806edb65feb30757fc", "Shared dark dialog and picker rules also used by soil, tissue, atlas and settings"),
+    "frontend/styles/agrinest-global-skin.css": (12, "ebc3f052f6dc0ddf6144944214f451c905b500573f02ca34b7858d1511e4a759", "Shared hero and tab geometry for independent scientific modules"),
+    "frontend/styles/agrinest-palette.css": (28, "97b0dd7a17cbc0dc8fb29005023e461b3bc7dc1269276d55822ce98509d6e9d8", "Central root palette is the authority for climate semantic and scientific color tokens"),
+    "frontend/styles/dashboard-mobile.css": (11, "c301e45d09b3098b2d7e944eaf4e280f8bba0c0e75826dc108f32357a2efe9fa", "Mobile dashboard display and shared workspace title rules"),
+    "frontend/styles/dashboard.css": (17, "774fefb5f1645aa335ed47873e648a59b34fdf2a59d93e92aede1a6f16e4f187", "Dashboard owns read-only summary cards, gauges and status layout"),
+    "frontend/styles/home-approved.css": (3, "c962988996e5abc208226eb0c9e9b20a9b5693c9d0dc2fdf66cef3165da93e62", "Approved home dashboard mobile presentation, not climate workspace"),
+    "frontend/styles/home-v3.css": (11, "ca9d7d84146d12007ad2e9f61ec619e513e4d5972dc20f97888709d2bcea110c", "Home V3 read-only VPD card, not climate workspace"),
+    "frontend/styles/mobile-shell.css": (6, "08aafe0654e198cf75a4c504341500616ef49db744d254f588188889e72e4954", "Shared navigation and header consume the active workspace palette"),
+    "frontend/styles/responsive.css": (1, "56a0be9a2ab594cd7b62dcac347271d50013d9744347d7e30954b549e2bb801a", "Shared responsive button line-height for multiple independent workspaces"),
+}
+
+CLIMATE_EXTERNAL_UI_REVIEWS = {
+    "00953e24c39c2963719c": "Atlas report print label uses the central translation service",
+    "09e4bb67b6c2742e35f7": "Dashboard read-only below-target alert label",
+    "54216ea8132960176a16": "Dashboard read-only above-target alert label",
+    "3243ca4fe000971fd67b": "Dashboard VPD display scale labels, not a physical calculation",
+    "8975f1d0d100e87b6d91": "Dashboard route event consumed by climate_workspace",
+    "564070514fb7d8ac2511": "Dashboard delegated navigation for all dashboard routes",
+    "1e620e1c5ed0ee629796": "Industrial overview navigation only; no calculation or actuator command",
+    "196ebe62b734dbab628b": "Atlas dossier read-only journal link label",
+    "5799217d042dc32b0c58": "Main application view-change event consumed by climate_workspace",
+    "34953c655b9179384533": "Dashboard reads the latest climate record from its canonical archive owner",
+    "a2eecc3503ca06c6731d": "Home uses climate's public journal visualization entry point",
+    "d9153dd9a30674f175b0": "Science module composition mounts the public climate workspace",
+    "e4e449ab07ab4678f60d": "Shared shell consumes climate's route keys",
+    "09d8ec20a4156c9c10d1": "Shared shell delegates visibility to climate's route adapter",
+}
+
+
+class ClimateMarkup(NutritionMarkup):
+    """Record ownership ancestry separately from stable markup evidence IDs."""
+
+    def __init__(self, scope_pattern):
+        super().__init__(scope_pattern)
+        self.ownership_anchors = []
+
+    def handle_starttag(self, tag, attrs):
+        before = len(self.rows)
+        ancestors = [attributes for _, _, attributes in self.stack] + [dict(attrs)]
+        super().handle_starttag(tag, attrs)
+        self.ownership_anchors.extend([ancestors] * (len(self.rows) - before))
+
+    def handle_data(self, data):
+        before = len(self.rows)
+        super().handle_data(data)
+        self.ownership_anchors.extend([[attributes for _, _, attributes in self.stack]] * (len(self.rows) - before))
+
+
+def review_climate_structure(rows, frontend):
+    """Accept only structural ownership supported by inspected source evidence."""
+    def accept(row, status, owner, proof):
+        row.update(resolution_status=status, current_owner=owner,
+                   correct_destination_owner=owner, required_action="Preserve the verified owner",
+                   ownership_evidence=proof)
+
+    css_groups = defaultdict(list)
+    for row in rows:
+        if row["category"] == "frontend_style":
+            css_groups[row["source_path"]].append(row)
+    for file, group in css_groups.items():
+        reviewed = CLIMATE_CSS_REVIEWS.get(file)
+        digest = hashlib.sha256("\n".join(sorted(row["audit_id"] for row in group)).encode()).hexdigest()
+        if not reviewed or (len(group), digest) != reviewed[:2]:
+            continue
+        for row in group:
+            status = "Canonically centralized" if file.startswith("frontend/app/climate/") else "Authorized shared infrastructure or adapter"
+            accept(row, status, file, {"declaration": row["evidence"], "reviewed_set_sha256": digest, "responsibility": reviewed[2]})
+
+    shared_imports = {
+        "frontend/app/element_lookup.js": {"byId"},
+        "frontend/app/formatting.js": {"parseAssayInput"},
+        "frontend/app/download.js": {"downloadBlob"},
+        "frontend/app/notifications.js": {"copyText"},
+        "frontend/app/farmer_report.js": {"printFarmerReport", "farmerReportText"},
+        "frontend/app/report_export.js": {"textReportPdf"},
+        "frontend/app/report_visuals.js": {"pairedValueBars", "reportVisuals", "reportDial", "referenceBars", "finiteStatistics", "observationPlot"},
+        "frontend/app/crop_profile_filters.js": {"cultivationOrStageLabel", "allGrowingMediaChoices"},
+        "frontend/app/dom.js": {"createElement"},
+        "frontend/app/form_draft.js": {"bindFormDraft", "draftFields"},
+        "frontend/app/storage.js": {"recordArchive", "storageGet", "storageSet"},
+        "frontend/i18n/runtime.js": {"translate"},
+        "frontend/i18n/science_engineering_messages.js": {"default"},
+        "frontend/i18n/science_readings_messages.js": {"default"},
+    }
+    shared_anchors = {"home-climate", "openClimate", "homeDashboard", "homeV3", "mobileModules", "mobileAtlas", "mobileReports", "mobileAppNavigation"}
+    for row in rows:
+        if row["audit_id"] in CLIMATE_EXTERNAL_UI_REVIEWS:
+            accept(row, "Authorized shared infrastructure or adapter", row["source_path"],
+                   {"responsibility": CLIMATE_EXTERNAL_UI_REVIEWS[row["audit_id"]], "source_evidence": row["evidence"]})
+        if row["category"] == "frontend_import" and row["source_path"].startswith("frontend/app/climate/"):
+            target, symbol = row["evidence"], row["symbol"]
+            if frontend["errors"] or frontend["missingBindings"] or frontend["cycles"]:
+                continue
+            if target.startswith("frontend/app/climate/"):
+                accept(row, "Canonically centralized", row["source_path"], {"resolved_binding": symbol, "target": target, "graph": "acyclic"})
+            elif symbol in shared_imports.get(target, set()):
+                accept(row, "Authorized shared infrastructure or adapter", row["source_path"], {"resolved_binding": symbol, "shared_owner": target, "graph": "acyclic"})
+        if row["category"] == "markup" and row["source_path"] == "frontend/index.html":
+            anchors = row.get("ownership_anchors", [])
+            ids = [attrs.get("id") for attrs in anchors if attrs.get("id")]
+            if "climateModule" in ids:
+                accept(row, "Canonically centralized", "frontend/index.html#climateModule", {"ancestor_ids": ids, "contract": "Single static application mount, climate controllers own behavior"})
+            elif shared_anchors.intersection(ids):
+                anchor = next(id_ for id_ in reversed(ids) if id_ in shared_anchors)
+                accept(row, "Authorized shared infrastructure or adapter", "frontend/index.html#" + anchor, {"ancestor_ids": ids, "contract": "Shared shell, icon or read-only navigation/display surface"})
+            elif row["evidence"].get("attributes", {}).get("href", "").split("?")[0] == "app/climate/climate-v4.css":
+                accept(row, "Authorized shared infrastructure or adapter", "frontend/index.html", {"contract": "Single existing stylesheet entry point", "href": row["evidence"]["attributes"]["href"]})
+
+
 def climate_profile(root, report):
     """Structural review queue; no automatic acceptance of unreviewed ownership."""
     frontend = report["frontend_ast"]
@@ -2270,16 +2383,21 @@ def climate_profile(root, report):
     for file in report["source_inventory"]["frontend"]:
         if not file.endswith(".html"):
             continue
-        parser = NutritionMarkup(scope.pattern)
+        parser = ClimateMarkup(scope.pattern)
         parser.feed((root / file).read_text(encoding="utf-8"))
         parser.close()
-        for row in parser.rows:
+        for row, anchors in zip(parser.rows, parser.ownership_anchors, strict=True):
             add("markup", file, row["line"], row["tag"], {k: v for k, v in row.items() if k != "line"})
+            rows[-1]["ownership_anchors"] = anchors
+    review_climate_structure(rows, frontend)
     references = repository_reference_candidates(root, signal=scope, path_scope=scope)
     return {"scope": "Climate structural review queue, not complete semantic acceptance",
             "repository_references": references, "inventory": rows,
             "category_counts": dict(Counter(row["category"] for row in rows)),
-            "review_pending": len(rows), "consolidation_percentage": None,
+            "review_pending": sum(row["resolution_status"] == "review_pending" for row in rows),
+            "review_classifications": dict(Counter(row["resolution_status"] for row in rows)),
+            "review_coverage_percentage": round(100 * sum(row["resolution_status"] != "review_pending" for row in rows) / len(rows), 2) if rows else None,
+            "consolidation_percentage": None,
             "limitations": ["Review queue includes valid independent/shared responsibilities.",
                             "Lexical references require semantic review; no deletion authorization.",
                             "No scientific, functional or browser acceptance."]}
