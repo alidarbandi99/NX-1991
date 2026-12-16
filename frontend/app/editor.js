@@ -1,6 +1,6 @@
 import { materialQualityLabel, createNutritionMessageTranslator } from "../i18n/nutrition.js";
 import { labelsFor } from "../i18n/runtime.js";
-import { createTable, qs, qsa } from "./dom.js";
+import { createTable, qs, qsa, createTextElement } from "./dom.js";
 import { fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
 import { normalizeDecimalInputElement, numericDraft, parseAssayInput, roundDisplaySignificant, nutrientSymbol } from "./formatting.js";
 
@@ -374,8 +374,7 @@ function renderFertilizerEditor() {
     tr.classList.toggle("is-selected", index === fertilizerEditorSelectedIndex);
     tr.addEventListener("click", () => setSelectedEditorRow(index));
 
-    const indexCell = document.createElement("td");
-    indexCell.textContent = String(visibleIndex + 1);
+    const indexCell = createTextElement("td", String(visibleIndex + 1));
     tr.appendChild(indexCell);
 
     let colIndex = 0;

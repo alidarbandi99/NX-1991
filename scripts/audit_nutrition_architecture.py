@@ -1122,6 +1122,53 @@ def source_links(root, report):
             "scope": "Reachability via explicit imports, entry scripts and module URLs only. Not proof of runtime use."}
 
 
+def apply_nutrition_source_reviews(root, report, reachable):
+    """Apply individually reviewed source evidence, never drop inventory rows.
+
+    Reviews are scoped to ownership, not behavioral acceptance. A changed source,
+    dependency or ambiguous AST identity invalidates the associated review.
+    """
+    manifest_path = root / "scripts/nutrition_source_reviews.json"
+    report["sourceReviewEvidence"] = {"applied": [], "stale": []}
+    if not manifest_path.is_file():
+        return
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    matches = defaultdict(list)
+    for row in report["candidates"]:
+        matches[(row["file"], row["line"], row["kind"])].append(row)
+    digest_cache = {}
+    def digest(path):
+        if path not in digest_cache:
+            source = root / path
+            digest_cache[path] = hashlib.sha256(source.read_bytes()).hexdigest() if source.is_file() else None
+        return digest_cache[path]
+    for path, group in manifest["files"].items():
+        hashes = {name: manifest["sha256"].get(name) for name in [path, *group["dependencies"]]}
+        valid_source = path in hashes and path in reachable and all(
+            isinstance(expected, str) and name.startswith("frontend/")
+            and ".." not in Path(name).parts and digest(name) == expected
+            for name, expected in hashes.items()
+        )
+        keys = [(path, line, kind) for line, kind, _, _ in group["sites"]]
+        counts = Counter(keys)
+        for key, (line, kind, classification, rationale) in zip(keys, group["sites"]):
+            rows = matches.get(key, [])
+            evidence = {"file": path, "line": line, "kind": kind, "classification": classification,
+                        "rationale": rationale, "source_sha256": hashes}
+            if (not valid_source or counts[key] != 1 or len(rows) != 1
+                    or classification not in {"Required independent responsibility", "Legitimate shared dependency"}
+                    or not rationale.strip()):
+                report["sourceReviewEvidence"]["stale"].append(evidence)
+                continue
+            row = rows[0]
+            # Automatic positive proof has precedence; do not overwrite it.
+            if row["classification"] != "Unresolved":
+                continue
+            evidence.update(owner=row["owner"], expression=row["expression"])
+            row.update(classification=classification, evidence={"source_review": evidence})
+            report["sourceReviewEvidence"]["applied"].append(evidence)
+
+
 def classify_nutrition_sites(root, report):
     """Attach positive evidence to individual sites. Absence of evidence keeps a site open."""
     locales = ("en", "fa", "de", "es", "nl", "zh")
@@ -1290,6 +1337,7 @@ def classify_nutrition_sites(root, report):
             elif identity in shared_text:
                 # Exact right-hand side, resolved import binding and published shared owner.
                 row.update(classification="Legitimate shared dependency", evidence=shared_text[identity])
+    apply_nutrition_source_reviews(root, report, reachable)
     return dict(Counter(row["classification"] for row in report["candidates"] if CONTROLLER_SCOPE.search(row["file"])))
 
 
