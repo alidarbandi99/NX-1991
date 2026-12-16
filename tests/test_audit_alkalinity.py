@@ -1,7 +1,7 @@
 import pytest
 
 from horticalc.core import compute_solution, normalize_water_profile
-from horticalc.data_io import load_molar_masses
+from horticalc.nutrition.data_io import load_molar_masses
 
 
 @pytest.mark.parametrize("ro", [None, {}, {"CO3": 0.0, "HCO3": 0.0}])

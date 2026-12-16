@@ -2,8 +2,8 @@ import struct
 
 import pytest
 
-from horticalc.injection_equipment import RegisterReadMapping
-from horticalc.modbus_read import crc16
+from horticalc.industrial.injection_equipment import RegisterReadMapping
+from horticalc.industrial.modbus_read import crc16
 
 
 def _profile(transport):

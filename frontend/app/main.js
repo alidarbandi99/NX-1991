@@ -1,4 +1,4 @@
-import { createNutritionProfileState } from "./nutrition_profile_state.js";
+import { createNutritionProfileState } from "./nutrition/nutrition_profile_state.js";
 import "./platform_layout.js";
 import * as api from "./api.js";
 import { mountPlantTissue } from "./tissue/plant_tissue.js";
@@ -15,22 +15,22 @@ import {
   FALLBACK_SOLVER_CONFIG_DEFINITIONS,
   FALLBACK_VOLUME_UNITS,
 } from "./constants.js";
-import { createCalculatorController } from "./calculator.js";
-import { createEditorController } from "./editor.js";
-import { createHistoryController } from "./history.js";
+import { createCalculatorController } from "./nutrition/calculator.js";
+import { createEditorController } from "./nutrition/editor.js";
+import { createHistoryController } from "./nutrition/history.js";
 import { createNotifications } from "./notifications.js";
-import { createProfilesController } from "./profiles.js";
+import { createProfilesController } from "./nutrition/profiles.js";
 import { createSettingsController } from "./settings.js";
 import { mountSettingsOverview } from "./settings_overview.js";
 import { mountDashboard } from "./dashboard.js";
 import { createShellController } from "./shell.js";
-import { createSolverController } from "./solver.js";
-import { mountNutritionOverview } from "./nutrition_overview.js";
-import { createStocksController } from "./stocks.js";
-import { createNutritionIndustrial } from "./nutrition_industrial.js";
+import { createSolverController } from "./nutrition/solver.js";
+import { mountNutritionOverview } from "./nutrition/nutrition_overview.js";
+import { createStocksController } from "./industrial/stocks.js";
+import { createNutritionIndustrial } from "./industrial/nutrition_industrial.js";
 import { createBrowserSnapshotStore, migrateStoredSelections } from "./browser_catalogue_storage.js";
 import { createUnitService } from "./units.js";
-import { createWaterController } from "./water.js";
+import { createWaterController } from "./nutrition/water.js";
 import { mountWaterLab } from "./water/water_lab.js";
 import { mountSolarCalendar } from "./solar_calendar.js";
 

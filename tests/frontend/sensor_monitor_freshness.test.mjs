@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { monitorResponseAge } from "../../frontend/app/sensor_monitor_view.js";
+import { monitorResponseAge } from "../../frontend/app/industrial/sensor_monitor_view.js";
 
 test("sensor monitor refuses unknown, coerced and future-dated evidence", () => {
   for (const age of [null, undefined, "", "0", false, NaN, Infinity, -1, -0.001]) {

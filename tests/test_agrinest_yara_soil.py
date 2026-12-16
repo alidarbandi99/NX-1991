@@ -187,7 +187,7 @@ def test_farmer_draft_returns_one_balanced_yara_solution(api_client):
 
 def test_priority06_reference_baseline_and_optional_chemistry(api_client):
     """Priority 6.1: capture real baseline and protect nominal nutrient inventory."""
-    from horticalc.solver_history import snapshot_fingerprint
+    from horticalc.nutrition.solver_history import snapshot_fingerprint
 
     root = Path(__file__).resolve().parents[1]
     fixture = json.loads(
@@ -258,8 +258,8 @@ def test_priority06_reference_baseline_and_optional_chemistry(api_client):
 
 
 def test_priority06_equilibrium_status_does_not_destroy_nominal_result(api_client, monkeypatch):
-    from horticalc import solution_chemistry
-    from horticalc.solution_equilibrium import DeliveryError
+    from horticalc.nutrition import solution_chemistry
+    from horticalc.nutrition.solution_equilibrium import DeliveryError
 
     recipe = {
         "liters": 1000,

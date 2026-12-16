@@ -9,8 +9,8 @@ and conductivity are evaluated by the application at 25 °C.
 import math
 import re
 
-from horticalc.ec import compute_ec
-from horticalc.solution_equilibrium import calculate_equilibrium_ph, chemistry
+from horticalc.nutrition.ec import compute_ec
+from horticalc.nutrition.solution_equilibrium import calculate_equilibrium_ph, chemistry
 
 
 def _quantity(value):

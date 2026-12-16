@@ -1,7 +1,7 @@
 import pytest
 
-from horticalc.data_io import Fertilizer, load_molar_masses
-from horticalc.solver import solve_recipe_data
+from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
+from horticalc.nutrition.solver import solve_recipe_data
 
 CONFIGS = [
     {"solver_model": "nnls_tuning"},

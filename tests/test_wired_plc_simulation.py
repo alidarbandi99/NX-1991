@@ -14,13 +14,13 @@ from contextlib import contextmanager
 
 import pytest
 
-from horticalc.industrial_control import Mailbox
-from horticalc.industrial_modbus import ModbusError, ModbusRTU, ModbusTCP, read_registers
-from horticalc.industrial_runner import export_session_csv
-from horticalc.industrial_session import LocalInjectionSession
-from horticalc.injection_equipment import EquipmentProfile, LiveInstrumentation
-from horticalc.injection_session import SessionPreviewSettings
-from horticalc.modbus_read import crc16
+from horticalc.industrial.industrial_control import Mailbox
+from horticalc.industrial.industrial_modbus import ModbusError, ModbusRTU, ModbusTCP, read_registers
+from horticalc.industrial.industrial_runner import export_session_csv
+from horticalc.industrial.industrial_session import LocalInjectionSession
+from horticalc.industrial.injection_equipment import EquipmentProfile, LiveInstrumentation
+from horticalc.industrial.injection_session import SessionPreviewSettings
+from horticalc.industrial.modbus_read import crc16
 from tests.test_injection_session import _payload
 
 

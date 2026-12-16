@@ -36,21 +36,21 @@
       "canonical": [
         "frontend/app/nutrition/",
         "src/horticalc/nutrition/",
-        "src/horticalc/",
-        "frontend/app/",
         "api/nutrition_payload.py",
-        "data/nutrient_solutions/"
+        "data/nutrient_solutions/",
+        "api/nutrition/"
       ],
       "public": [
-        "frontend/app/nutrition_routes.js",
-        "frontend/app/nutrition_request.js",
+        "frontend/app/nutrition/nutrition_routes.js",
+        "frontend/app/nutrition/nutrition_request.js",
         "api/nutrition_payload.py",
         "src/horticalc/nutrition/public_v1.py",
         "src/horticalc/nutrition/assay_v1.py",
         "src/horticalc/nutrition/analysis_v1.py",
         "src/horticalc/nutrition/equilibrium_v1.py",
         "frontend/app/nutrition/water_v1.js",
-        "frontend/app/nutrition/material_v1.js"
+        "frontend/app/nutrition/material_v1.js",
+        "api/nutrition/payload_v1.py"
       ]
     },
     "industrial": {
@@ -58,30 +58,29 @@
       "canonical": [
         "frontend/app/industrial/",
         "src/horticalc/industrial/",
-        "src/horticalc/",
-        "frontend/app/",
-        "api/industrial.py"
+        "api/industrial/"
       ],
       "public": [
-        "frontend/app/industrial_routes.js",
-        "api/industrial.py",
+        "frontend/app/industrial/industrial_routes.js",
+        "api/industrial/__init__.py",
         "src/horticalc/industrial/public_v1.py",
         "src/horticalc/industrial/settings_v1.py",
         "frontend/app/industrial/settings_v1.js",
         "frontend/app/industrial/report_v1.js",
         "frontend/app/industrial/bounds_v1.js",
-        "frontend/i18n/industrial_labels_v1.js"
+        "frontend/i18n/industrial_labels_v1.js",
+        "api/industrial/payload_v1.py"
       ]
     },
     "water_lab": {
       "fa": "آزمایشگاه مستقل آب",
       "canonical": [
         "src/horticalc/water_lab/",
-        "api/water_lab.py",
+        "api/water_lab/",
         "frontend/app/water/"
       ],
       "public": [
-        "api/water_lab.py",
+        "api/water_lab/__init__.py",
         "frontend/app/water/water_lab.js",
         "frontend/app/water/dossier_v1.js"
       ]
@@ -91,13 +90,13 @@
       "canonical": [
         "src/horticalc/soil/",
         "src/horticalc/science_reference/",
-        "api/soil_lab.py",
+        "api/soil_lab/",
         "frontend/app/soil/"
       ],
       "public": [
         "frontend/app/soil/soil_atlas_history.js",
         "frontend/app/soil/soil_workspace.js",
-        "api/soil_lab.py",
+        "api/soil_lab/__init__.py",
         "src/horticalc/soil/public_v1.py"
       ]
     },
@@ -105,12 +104,11 @@
       "fa": "آزمایشگاه بافت گیاهی",
       "canonical": [
         "src/horticalc/tissue/",
-        "src/horticalc/plant_tissue.py",
-        "api/plant_tissue.py",
+        "api/plant_tissue/",
         "frontend/app/tissue/"
       ],
       "public": [
-        "api/plant_tissue.py",
+        "api/plant_tissue/__init__.py",
         "frontend/app/tissue/plant_tissue.js",
         "frontend/app/tissue/dossier_v1.js",
         "src/horticalc/tissue/public_v1.py"
@@ -197,6 +195,42 @@
     [
       "shared",
       [
+        "api/response_fields.py"
+      ]
+    ],
+    [
+      "nutrition",
+      [
+        "api/nutrition/**"
+      ]
+    ],
+    [
+      "soil",
+      [
+        "api/soil_lab/**"
+      ]
+    ],
+    [
+      "tissue",
+      [
+        "api/plant_tissue/**"
+      ]
+    ],
+    [
+      "water_lab",
+      [
+        "api/water_lab/**"
+      ]
+    ],
+    [
+      "industrial",
+      [
+        "api/industrial/**"
+      ]
+    ],
+    [
+      "shared",
+      [
         "frontend/app/civil_day.js"
       ]
     ],
@@ -221,9 +255,9 @@
     [
       "industrial",
       [
-        "frontend/app/acid_compact_editor.js",
-        "frontend/app/acid_feedback_view.js",
-        "frontend/app/acid_report_view.js"
+        "frontend/app/industrial/acid_compact_editor.js",
+        "frontend/app/industrial/acid_feedback_view.js",
+        "frontend/app/industrial/acid_report_view.js"
       ]
     ],
     [
@@ -267,8 +301,8 @@
     [
       "nutrition",
       [
-        "frontend/app/farmer_preparation_report.js",
-        "src/horticalc/metrics.py"
+        "frontend/app/nutrition/farmer_preparation_report.js",
+        "src/horticalc/nutrition/metrics.py"
       ]
     ],
     [
@@ -297,8 +331,7 @@
         "frontend/styles/water-lab*.css",
         "frontend/styles/water-atlas-skin.css",
         "frontend/i18n/water_lab_messages.js",
-        "src/horticalc/water_lab*.py",
-        "api/water_lab.py"
+        "src/horticalc/water_lab*.py"
       ]
     ],
     [
@@ -308,8 +341,7 @@
         "frontend/app/soil_*.js",
         "frontend/styles/soil-mobile.css",
         "frontend/i18n/soil_advice.js",
-        "api/soil_lab.py",
-        "src/horticalc/soil_report_en.py",
+        "src/horticalc/soil/soil_report_en.py",
         "src/horticalc/science_reference/soil_*"
       ]
     ],
@@ -321,9 +353,8 @@
         "frontend/app/tissue_*.js",
         "frontend/styles/tissue-*.css",
         "frontend/i18n/tissue_messages*.js",
-        "src/horticalc/plant_tissue.py",
-        "src/horticalc/tissue_*",
-        "api/plant_tissue.py"
+        "src/horticalc/tissue/plant_tissue.py",
+        "src/horticalc/tissue_*"
       ]
     ],
     [
@@ -361,24 +392,23 @@
         "frontend/app/industrial_*.js",
         "frontend/app/injection_*.js",
         "frontend/app/stock_*.js",
-        "frontend/app/stocks.js",
-        "frontend/app/farmer_stock_settings.js",
-        "frontend/app/nutrition_industrial.js",
-        "frontend/app/ble_gateway.js",
-        "frontend/app/virtual_wired_view.js",
-        "frontend/app/flowmeter_conversion_view.js",
-        "frontend/app/equipment_profile_view.js",
-        "frontend/app/sensor_monitor_view.js",
+        "frontend/app/industrial/stocks.js",
+        "frontend/app/industrial/farmer_stock_settings.js",
+        "frontend/app/industrial/nutrition_industrial.js",
+        "frontend/app/industrial/ble_gateway.js",
+        "frontend/app/industrial/virtual_wired_view.js",
+        "frontend/app/industrial/flowmeter_conversion_view.js",
+        "frontend/app/industrial/equipment_profile_view.js",
+        "frontend/app/industrial/sensor_monitor_view.js",
         "frontend/styles/stocks.css",
         "frontend/styles/industrial-*.css",
         "frontend/i18n/industrial*.js",
         "frontend/i18n/preparation_labels.js",
-        "api/industrial.py",
         "src/horticalc/stock_*.py",
         "src/horticalc/industrial_*.py",
         "src/horticalc/injection_*.py",
-        "src/horticalc/modbus_read.py",
-        "src/horticalc/windows_ble.py",
+        "src/horticalc/industrial/modbus_read.py",
+        "src/horticalc/industrial/windows_ble.py",
         "src/horticalc/stock_solubility_reference.json"
       ]
     ],
@@ -387,16 +417,16 @@
       [
         "frontend/app/nutrition_*.js",
         "frontend/app/solver*.js",
-        "frontend/app/water.js",
+        "frontend/app/nutrition/water.js",
         "frontend/app/acid_*.js",
         "frontend/app/calculator*.js",
         "frontend/app/fertilizer_*.js",
-        "frontend/app/inventory_controls.js",
-        "frontend/app/solution_chemistry_view.js",
-        "frontend/app/scaling.js",
-        "frontend/app/profiles.js",
-        "frontend/app/editor.js",
-        "frontend/app/history.js",
+        "frontend/app/nutrition/inventory_controls.js",
+        "frontend/app/nutrition/solution_chemistry_view.js",
+        "frontend/app/nutrition/scaling.js",
+        "frontend/app/nutrition/profiles.js",
+        "frontend/app/nutrition/editor.js",
+        "frontend/app/nutrition/history.js",
         "frontend/styles/nutrition-*.css",
         "frontend/i18n/nutrition*.js",
         "frontend/i18n/farmer_nutrition_messages.js",
@@ -406,18 +436,18 @@
         "api/nutrition_payload.py",
         "src/horticalc/core.py",
         "src/horticalc/chemistry*",
-        "src/horticalc/ec.py",
+        "src/horticalc/nutrition/ec.py",
         "src/horticalc/solver*.py",
-        "src/horticalc/priority_solver.py",
+        "src/horticalc/nutrition/priority_solver.py",
         "src/horticalc/recommendation*.py",
         "src/horticalc/nutri*.py",
         "src/horticalc/solution_*.py",
-        "src/horticalc/measured_water.py",
-        "src/horticalc/lab_nutrition.py",
-        "src/horticalc/sluijsmann.py",
+        "src/horticalc/nutrition/measured_water.py",
+        "src/horticalc/nutrition/lab_nutrition.py",
+        "src/horticalc/nutrition/sluijsmann.py",
         "src/horticalc/material_*",
-        "src/horticalc/fertilizer_migration.py",
-        "src/horticalc/data_io.py",
+        "src/horticalc/nutrition/fertilizer_migration.py",
+        "src/horticalc/nutrition/data_io.py",
         "src/horticalc/retired_factory_assays.json",
         "data/fertilizers.csv",
         "data/nutrient_solutions/**",
@@ -507,13 +537,15 @@
     "*.toml",
     "src/horticalc/industrial_*.py",
     "src/horticalc/injection_*.py",
-    "api/industrial.py",
+    "api/industrial/__init__.py",
     "src/horticalc/stock_*.py",
-    "src/horticalc/modbus_read.py",
-    "src/horticalc/windows_ble.py",
+    "src/horticalc/industrial/modbus_read.py",
+    "src/horticalc/industrial/windows_ble.py",
     "frontend/styles/dashboard.css",
     "frontend/styles/dashboard-mobile.css",
-    "frontend/styles/home-v3.css"
+    "frontend/styles/home-v3.css",
+    "src/horticalc/industrial/**",
+    "api/industrial/**"
   ],
   "shared_core": [
     "frontend/index.html",
@@ -578,7 +610,7 @@
       "frontend/app/units.js",
       "src/horticalc/units.py",
       "src/horticalc/validation.py",
-      "src/horticalc/metrics.py"
+      "src/horticalc/nutrition/metrics.py"
     ],
     "report_export_print": [
       "frontend/app/report*.js",
@@ -721,6 +753,17 @@
     "frontend/app/nutrition/material_v1.js": [
       "materialQualityLabel",
       "createNutritionDiagnosticTranslator"
+    ],
+    "api/nutrition/payload_v1.py": [
+      "CalculationResponse",
+      "RecipeRequest",
+      "MAX_MAPPING_ITEMS"
+    ],
+    "api/industrial/payload_v1.py": [
+      "StockPlanRequest",
+      "StockSettingsMigrationRequest",
+      "StockPlanResponse",
+      "AcidCatalogueRequest"
     ]
   }
 }

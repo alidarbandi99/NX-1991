@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from horticalc.data_io import load_nutrient_solution_data
+from horticalc.nutrition.data_io import load_nutrient_solution_data
 from tests.test_relative_minimax import ALLOWED, CONFIG, WATER
 
 ROOT = Path(__file__).resolve().parents[1]

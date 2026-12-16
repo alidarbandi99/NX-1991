@@ -13,7 +13,7 @@ import scipy
 
 from horticalc import __version__
 from horticalc.core import compute_solution
-from horticalc.data_io import (
+from horticalc.nutrition.data_io import (
     load_fertilizers,
     load_molar_masses,
     load_recipe,
@@ -21,7 +21,7 @@ from horticalc.data_io import (
     save_recipe,
     save_water_profile,
 )
-from horticalc.solver import solve_recipe_data
+from horticalc.nutrition.solver import solve_recipe_data
 
 
 def run(root, fixture, state_root, reopen=False):

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { structuredLabels } from "../../frontend/i18n/structured_labels.js";
 import { columns } from "../../frontend/i18n/locale_columns.js";
-import { fertilizerSelectionLabel } from "../../frontend/app/fertilizer_identity.js";
+import { fertilizerSelectionLabel } from "../../frontend/app/nutrition/fertilizer_identity.js";
 
 test("each supported locale exposes the same structured banks", () => {
   assert.deepEqual(Object.keys(structuredLabels), columns);

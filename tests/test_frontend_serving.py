@@ -31,7 +31,7 @@ def test_frontend_serves_every_es_module(api_client: TestClient) -> None:
     sources = frontend_app_sources()
     assert "app/main.js" in sources
     assert "app/storage.js" in sources
-    assert "app/profiles.js" in sources
+    assert "app/nutrition/profiles.js" in sources
     for source in [*sources, "request_gate.js", "i18n/runtime.js"]:
         response = api_client.get(f"/{source}")
         assert response.status_code == 200, source

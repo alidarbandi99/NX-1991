@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from horticalc.core import compute_solution
-from horticalc.data_io import load_fertilizers, load_molar_masses, load_recipe
+from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_recipe
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ROOT / "tests/fixtures/legacy_catalogue"

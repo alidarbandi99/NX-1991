@@ -2,7 +2,7 @@ from math import log
 
 import pytest
 
-from horticalc.tissue_diagnosis import DiagnosisRequest, diagnose
+from horticalc.tissue.tissue_diagnosis import DiagnosisRequest, diagnose
 
 
 def request(reference_id, composition, **kwargs):

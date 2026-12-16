@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import en from "../../frontend/i18n/en.js";
 import solverAlternatives from "../../frontend/i18n/solver_alternatives.js";
-import { renderRecommendationStatus } from "../../frontend/app/solver_rendering.js";
+import { renderRecommendationStatus } from "../../frontend/app/nutrition/solver_rendering.js";
 
 import {
   activeFixedAmountCount,
   buildNutrientSolutionPayload,
   buildSolvePayload,
   nutrientSolutionHasSetup,
-} from "../../frontend/app/solver_payload.js";
+} from "../../frontend/app/nutrition/solver_payload.js";
 
 test("target-only profiles omit every Solver setup field", () => {
   assert.deepEqual(buildNutrientSolutionPayload({

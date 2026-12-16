@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-import horticalc.data_io as data_io
+import horticalc.nutrition.data_io as data_io
 from horticalc import paths
-from horticalc.data_io import Fertilizer, load_fertilizers, save_fertilizers
+from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, save_fertilizers
 
 
 def test_writable_directory_probe_is_parallel_safe(tmp_path: Path) -> None:

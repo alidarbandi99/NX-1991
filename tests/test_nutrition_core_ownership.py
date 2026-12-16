@@ -1,6 +1,7 @@
 """Single ownership of scientific conversion and water-profile helpers."""
 
-from horticalc import core, nutrient_conversion, nutrition_water
+from horticalc import core
+from horticalc.nutrition import nutrient_conversion, nutrition_water
 
 
 def test_conversion_ownership():

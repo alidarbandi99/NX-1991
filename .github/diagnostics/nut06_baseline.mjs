@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import {buildPracticalFarmerDocument, farmerDocumentText} from "../../frontend/app/solver_printable.js";
+import {buildPracticalFarmerDocument, farmerDocumentText} from "../../frontend/app/nutrition/solver_printable.js";
 import {createUnitService} from "../../frontend/app/units.js";
 import {translate} from "../../frontend/i18n/runtime.js";
 const read = name => JSON.parse(fs.readFileSync("/tmp/nut06/"+name+".json","utf8"));

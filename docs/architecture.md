@@ -6,8 +6,8 @@ Python calculation core. The runtime has five boundaries:
 1. static UI in `frontend/`;
 2. same-origin FastAPI application in `api/app.py`;
 3. calculation and data services in `src/horticalc/`;
-4. Solver implementations in `src/horticalc/solver.py` and
-   `src/horticalc/priority_solver.py`;
+4. Solver implementations in `src/horticalc/nutrition/solver.py` and
+   `src/horticalc/nutrition/priority_solver.py`;
 5. desktop launcher and packaging in `src/horticalc/launcher.py` and
    `scripts/packaging/`.
 
@@ -64,12 +64,12 @@ clipboard transport in `frontend/app/notifications.js`. Sidebar ratio rows are
 shared with Calculator's export. Stock preparation exports plain text through
 this same path.
 
-Stock preparation is a Calculator subview owned by `frontend/app/stocks.js`.
+Stock preparation is a Calculator subview owned by `frontend/app/industrial/stocks.js`.
 Calculator and Solver retain the accepted request alongside its result; changes
 to calculation inputs invalidate dependent preparation output. The composition
 root connects the controllers without cross-feature imports.
 
-`src/horticalc/stock_solutions.py` scales the selected recipe using the existing
+`src/horticalc/industrial/stock_solutions.py` scales the selected recipe using the existing
 fertilizer definitions. It compares declared composition between different
 products, preserving each manufacturer's formulation as one ingredient. The
 same pair risks drive deterministic, best-effort tank suggestions and advisory

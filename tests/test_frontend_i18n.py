@@ -189,7 +189,7 @@ def test_industrial_ui_persian_keys_and_parameters_are_preserved() -> None:
 
 def test_industrial_sensor_payload_quality_is_not_translated() -> None:
     for filename, expected in (("acid_feedback_view.js", 3), ("injection_session_view.js", 2), ("injection_session_fields.js", 2)):
-        source = frontend_path(f"app/{filename}").read_text(encoding="utf-8")
+        source = frontend_path(f"app/industrial/{filename}").read_text(encoding="utf-8")
         assert source.count('? "good" : "unknown"') >= expected
         assert 'industrialText(t, "good") : industrialText(t, "unknown")' not in source
 

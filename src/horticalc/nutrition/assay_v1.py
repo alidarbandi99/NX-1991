@@ -1,7 +1,7 @@
 """Version 1: assay interface. Preserve provider validation, units and errors."""
 
-from ..chemistry import ALLOWED_TARGET_KEYS, Fertilizer
-from ..material_quality import (
+from .chemistry import ALLOWED_TARGET_KEYS, Fertilizer
+from .material_quality import (
     assay_fingerprint,
     audit_material,
     audit_materials,

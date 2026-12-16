@@ -1,19 +1,7 @@
 """Regression of canonical ownership after nutrition source transfers."""
 
-from horticalc import (
-    injection_acid_review,
-    injection_gateway,
-    injection_session,
-    recommendation,
-    recommendation_review,
-    solver,
-    solver_result,
-    solver_review,
-    solver_selection,
-    solver_variants,
-    stock_mitigation,
-    stock_solutions,
-)
+from horticalc.industrial import injection_acid_review, injection_gateway, injection_session, stock_mitigation, stock_solutions
+from horticalc.nutrition import recommendation, recommendation_review, solver, solver_result, solver_review, solver_selection, solver_variants
 
 
 def test_solver_result_and_variant_owners():
@@ -56,8 +44,8 @@ def test_catalogue_screening_has_one_owner():
 
 def test_scientific_draft_delivery_policy_belongs_to_core():
     from api import app
-    from horticalc import lab_nutrition
-    from horticalc.plant_tissue import TissueRequest
+    from horticalc.nutrition import lab_nutrition
+    from horticalc.tissue.plant_tissue import TissueRequest
 
     assert app._mark_tissue_wue_draft is lab_nutrition.mark_tissue_wue_draft
     assert app._restrict_tissue_wue_proposal is lab_nutrition.restrict_tissue_wue_proposal
@@ -92,10 +80,9 @@ def test_scientific_draft_delivery_policy_belongs_to_core():
 
 def test_nutrition_and_industrial_share_snapshot_identity():
     from api import app
-    from horticalc import (
-        industrial_control, industrial_runner, industrial_session, injection_equipment,
-        injection_trace, snapshot_identity, solver_history, stock_injection, stock_preparation_evidence,
-    )
+    from horticalc.industrial import industrial_control, industrial_runner, industrial_session, injection_equipment, injection_trace, stock_injection, stock_preparation_evidence
+    from horticalc import snapshot_identity
+    from horticalc.nutrition import solver_history
     for owner in (app, solver_history, industrial_control, industrial_runner, industrial_session,
                   injection_acid_review, injection_equipment, injection_gateway, injection_session,
                   injection_trace, stock_injection, stock_preparation_evidence):

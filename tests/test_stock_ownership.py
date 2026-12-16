@@ -1,6 +1,6 @@
 """Ownership regression: legacy stock imports resolve to the canonical models."""
 
-from horticalc import stock_acid, stock_models, stock_solutions
+from horticalc.industrial import stock_acid, stock_models, stock_solutions
 
 
 def test_stock_models_have_one_owner():

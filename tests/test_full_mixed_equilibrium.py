@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from horticalc.solution_equilibrium import assess_solution, chemistry, solve
+from horticalc.nutrition.solution_equilibrium import assess_solution, chemistry, solve
 
 # FlahaX tests/test_fertilizer_equilibrium.py:
 # test_precipitation_allocation_conserves_named_elements.

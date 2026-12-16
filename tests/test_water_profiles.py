@@ -7,8 +7,8 @@ from horticalc.core import (
     oxide_to_element_mg_l,
     resolve_recipe_water,
 )
-from horticalc.data_io import Fertilizer, load_molar_masses
-from horticalc.solver import solve_recipe_data
+from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
+from horticalc.nutrition.solver import solve_recipe_data
 
 
 def test_oxide_to_element_helper_matches_internal_rules() -> None:

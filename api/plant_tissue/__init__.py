@@ -1,0 +1,43 @@
+"""Authenticated, transport-independent plant tissue and commercial calculation API."""
+
+from fastapi import APIRouter
+
+from api.science_payload import science_input_errors
+from horticalc.tissue.plant_tissue import (
+    CommercialRequest,
+    TissueRequest,
+    calculate_commercial,
+    calculate_tissue,
+    reference_profiles,
+)
+from horticalc.tissue.tissue_diagnosis import DiagnosisRequest, diagnose, references
+
+router = APIRouter(prefix="/plant-tissue")
+
+
+@router.get("/profiles")
+def profiles() -> dict:
+    return reference_profiles()
+
+
+@router.post("/calculate")
+def tissue(payload: TissueRequest) -> dict:
+    with science_input_errors():
+        return calculate_tissue(payload)
+
+
+@router.post("/commercial")
+def commercial(payload: CommercialRequest) -> dict:
+    with science_input_errors():
+        return calculate_commercial(payload)
+
+
+@router.get("/diagnosis-references")
+def diagnostic_profiles() -> dict:
+    return references()
+
+
+@router.post("/diagnose")
+def diagnostic_result(payload: DiagnosisRequest) -> dict:
+    with science_input_errors():
+        return diagnose(payload)

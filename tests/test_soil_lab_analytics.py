@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.science_reference.soil_lab_analytics import fertility_screen, physical_screen, supplementary_metrics
+from horticalc.soil.soil_lab_analytics import fertility_screen, physical_screen, supplementary_metrics
 
 
 def exchange(value, method="ammonium_acetate"):

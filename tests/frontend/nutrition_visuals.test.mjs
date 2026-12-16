@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { solverVisualRows, calculatorVisualRows } from "../../frontend/app/nutrition_visuals.js";
+import { solverVisualRows, calculatorVisualRows } from "../../frontend/app/nutrition/nutrition_visuals.js";
 test("solver visualization preserves verified zero, excess and unknown evidence", () => {
   const data = { targets_mg_per_l: { N: 100, P: 0, K: 50 }, achieved_elements_mg_per_l: { K: 52 },
     nutrient_diagnostics: { elements: { N: { final_mg_per_l: 120, delta_percent: 20, water_mg_per_l: 20, fertilizer_mg_per_l: 100 },

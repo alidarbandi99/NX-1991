@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.stock_solubility import limit_at, screen_stock_solubility, source_concentration_g_per_l
+from horticalc.industrial.stock_solubility import limit_at, screen_stock_solubility, source_concentration_g_per_l
 
 
 def test_water_basis_is_not_solution_basis():
@@ -293,7 +293,7 @@ def test_unspecified_temperature_is_not_invented(api_client):
 
 
 def test_all_79_catalogue_records_have_real_source_and_chemical_signature(api_client):
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     records = _references()
     rows = api_client.get("/fertilizers").json()
@@ -309,7 +309,7 @@ def test_all_79_catalogue_records_have_real_source_and_chemical_signature(api_cl
 
 
 def test_name_independent_comparison_matches_chemistry_and_exact_assay():
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     record = _references()["KNO₃"]
     signature = record["comparison_signature"]
@@ -554,7 +554,7 @@ def test_urea_original_water_mass_basis(api_client):
     assert screen["limit_g_per_l"] == pytest.approx(899.2)
     assert screen["reference_source_basis"] == "g_per_100g_water"
     # The original NOAA curve must still never extrapolate; the new independent table covers 40 C.
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     assert limit_at(_references()[name]["standard_water_mass_evidence"]["points"], 40) is None
     extended = screen_stock_solubility(name, "g", 100, 40, fp, water_mass_kg_per_l=0.8)
@@ -610,7 +610,7 @@ def test_documented_exceedance_blocks_export_without_destroying_calculation(
 
 @pytest.mark.parametrize("current", [20, 25, 30])
 def test_all_catalogue_products_in_real_stock_api(api_client, current):
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     catalogue = api_client.get("/fertilizers").json()
     assert len(catalogue) == len(_references()) == 79
@@ -675,7 +675,7 @@ def test_all_catalogue_products_in_real_stock_api(api_client, current):
 
 
 def test_stock_qualification_distinguishes_recorded_and_interpolated_temperatures():
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     name = "KNO₃"
     fingerprint = _references()[name]["material_fingerprint"]
@@ -699,7 +699,7 @@ def test_stock_qualification_distinguishes_recorded_and_interpolated_temperature
     ],
 )
 def test_inapplicable_reference_never_exposes_numeric_source_evidence(name, document, fingerprint, reason):
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     fingerprint = fingerprint or _references()[name]["material_fingerprint"]
     screen = screen_stock_solubility(
@@ -729,7 +729,7 @@ def test_inapplicable_reference_never_exposes_numeric_source_evidence(name, docu
 
 
 def test_aqueous_reference_cannot_be_used_as_solid():
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     name = "Phosphorsäure 15%"
     record = _references()[name]
@@ -740,7 +740,7 @@ def test_aqueous_reference_cannot_be_used_as_solid():
 
 
 def test_renamed_composition_match_keeps_analogue_but_not_independent_grade_comparison():
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     record = _references()["KNO₃"]
     screen = screen_stock_solubility(
@@ -771,7 +771,7 @@ def test_renamed_composition_match_keeps_analogue_but_not_independent_grade_comp
     ],
 )
 def test_equal_assay_different_reference_never_selects_arbitrarily(name):
-    from horticalc.stock_solubility import _references, screen_stock_temperature_range
+    from horticalc.industrial.stock_solubility import _references, screen_stock_temperature_range
 
     signature = _references()[name]["comparison_signature"]
     options = {
@@ -791,7 +791,7 @@ def test_equal_assay_different_reference_never_selects_arbitrarily(name):
 
 @pytest.mark.parametrize("difference", ["source", "grade", "evidence_kind", "product_document_id"])
 def test_same_numeric_curve_with_conflicting_provenance_is_not_interchangeable(monkeypatch, difference):
-    from horticalc import stock_solubility
+    from horticalc.industrial import stock_solubility
 
     original = stock_solubility._references()["KNO₃"]
     conflicting = {**original, difference: "different"}
@@ -804,7 +804,7 @@ def test_same_numeric_curve_with_conflicting_provenance_is_not_interchangeable(m
 
 
 def test_identical_duplicate_evidence_can_only_be_used_as_analogue(monkeypatch):
-    from horticalc import stock_solubility
+    from horticalc.industrial import stock_solubility
 
     original = stock_solubility._references()["KNO₃"]
     duplicate = {**original, "material_fingerprint": "another"}
@@ -836,7 +836,7 @@ def test_identical_duplicate_evidence_can_only_be_used_as_analogue(monkeypatch):
     ],
 )
 def test_invalid_packaged_reference_data_cannot_enter_calculation(change):
-    from horticalc.stock_solubility import _references, _validate_reference_bank
+    from horticalc.industrial.stock_solubility import _references, _validate_reference_bank
 
     record = {**_references()["KNO₃"], **change}
     with pytest.raises(ValueError, match="Invalid solubility reference"):
@@ -846,7 +846,7 @@ def test_invalid_packaged_reference_data_cannot_enter_calculation(change):
 def test_reference_bank_rejects_duplicate_json_keys_and_accepts_explicitly_unresolved_entries():
     import json
 
-    from horticalc.stock_solubility import _references, _unique_reference_keys, _validate_reference_bank
+    from horticalc.industrial.stock_solubility import _references, _unique_reference_keys, _validate_reference_bank
 
     with pytest.raises(ValueError, match="Duplicate solubility reference key"):
         json.loads('{"x": {"points": [], "points": []}}', object_pairs_hook=_unique_reference_keys)
@@ -859,7 +859,7 @@ def test_reference_bank_rejects_duplicate_json_keys_and_accepts_explicitly_unres
 
 @pytest.mark.parametrize(("mass", "volume"), [(8, 4), (4, 8), (8000, 8), (8, 8000)])
 def test_inconsistent_preparation_water_measurements_are_rejected(mass, volume):
-    from horticalc.stock_solutions import StockTank
+    from horticalc.industrial.stock_solutions import StockTank
 
     with pytest.raises(ValueError, match="Preparation water mass and volume disagree"):
         StockTank(liters=10, preparation_water_mass_kg=mass, preparation_water_liters=volume)
@@ -867,7 +867,7 @@ def test_inconsistent_preparation_water_measurements_are_rejected(mass, volume):
 
 @pytest.mark.parametrize(("mass", "volume"), [(8, 8), (7.94, 8), (8, None), (None, 8)])
 def test_preparation_water_checks_do_not_invent_missing_measurements(mass, volume):
-    from horticalc.stock_solutions import StockTank
+    from horticalc.industrial.stock_solutions import StockTank
 
     tank = StockTank(liters=10, preparation_water_mass_kg=mass, preparation_water_liters=volume)
     assert tank.preparation_water_mass_kg == mass
@@ -905,7 +905,7 @@ def test_preparation_water_consistency_reaches_real_plan_api(api_client):
 
 
 def test_all_19_historical_references_are_unqualified_and_name_missing_inputs():
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     records = {name: record for name, record in _references().items() if "source_basis" not in record}
     assert len(records) == 19
@@ -937,7 +937,7 @@ def test_all_19_historical_references_are_unqualified_and_name_missing_inputs():
 def test_all_25_analogue_records_have_reviewed_source_and_never_approve_target_grade():
     from collections import Counter
 
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     records = {name: row for name, row in _references().items() if row.get("analogue_only")}
     assert len(records) == 25
@@ -981,7 +981,7 @@ def test_all_25_analogue_records_have_reviewed_source_and_never_approve_target_g
 
 @pytest.mark.parametrize("review", [None, {}, {"relation": "exact_grade", "source_check": "s"}])
 def test_unreviewed_or_invalid_analogue_cannot_enter_reference_bank(review):
-    from horticalc.stock_solubility import _references, _validate_reference_bank
+    from horticalc.industrial.stock_solubility import _references, _validate_reference_bank
 
     name = "Mn(NO3)2"
     record = {**_references()[name], "analogue_review": review}
@@ -990,7 +990,7 @@ def test_unreviewed_or_invalid_analogue_cannot_enter_reference_bank(review):
 
 
 def test_analogue_review_is_not_exposed_on_mismatched_analysis():
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     name = "Mn(NO3)2"
     assert _references()[name]["analogue_review"]
@@ -1001,7 +1001,7 @@ def test_analogue_review_is_not_exposed_on_mismatched_analysis():
 
 
 def test_all_18_unresolved_solid_volume_bases_remain_unqualified_even_with_measured_water():
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     records = {
         name: row
@@ -1035,7 +1035,7 @@ def test_all_18_unresolved_solid_volume_bases_remain_unqualified_even_with_measu
 
 @pytest.mark.parametrize("review", [None, {}, {"source_check": "s", "missing": []}])
 def test_unresolved_basis_requires_review(review):
-    from horticalc.stock_solubility import _references, _validate_reference_bank
+    from horticalc.industrial.stock_solubility import _references, _validate_reference_bank
 
     name = "Yara Tera CALCINIT"
     record = {**_references()[name], "basis_review": review}
@@ -1044,7 +1044,7 @@ def test_unresolved_basis_requires_review(review):
 
 
 def test_chelate_preparation_guidance_is_not_saturation_limit():
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     name = "Green House Feeding Ca-EDTA"
     row = _references()[name]
@@ -1087,7 +1087,7 @@ def test_chelate_preparation_guidance_is_not_saturation_limit():
 
 @pytest.mark.parametrize("change", [{"temperature_c": 20}, {"value": 0}, {"basis": "unknown_volume_basis"}])
 def test_invalid_chelate_preparation_guidance_rejected(change):
-    from horticalc.stock_solubility import _references, _validate_reference_bank
+    from horticalc.industrial.stock_solubility import _references, _validate_reference_bank
 
     name = "Green House Feeding Ca-EDTA"
     row = _references()[name]
@@ -1097,7 +1097,7 @@ def test_invalid_chelate_preparation_guidance_rejected(change):
 
 
 def test_all_chelate_and_trace_blend_records_never_borrow_saturation_limits():
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     records = {
         name: row
@@ -1127,7 +1127,7 @@ def test_all_chelate_and_trace_blend_records_never_borrow_saturation_limits():
 
 
 def test_npk_source_assay_comparison_for_all_nine_grades():
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     rows = {name: row for name, row in _references().items() if row["comparison_signature"]["family_id"] == "npk"}
     assert len(rows) == 9
@@ -1156,7 +1156,7 @@ def test_npk_source_assay_comparison_for_all_nine_grades():
 
 
 def test_all_five_aqueous_grades_report_nominal_mass_not_saturation():
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     rows = {name: row for name, row in _references().items() if row.get("assessment_kind") == "aqueous_solution"}
     assert len(rows) == 5
@@ -1176,7 +1176,7 @@ def test_all_five_aqueous_grades_report_nominal_mass_not_saturation():
 
 
 def test_urea_extended_range_uses_one_source_without_splicing():
-    from horticalc.stock_solubility import _references, screen_stock_temperature_range
+    from horticalc.industrial.stock_solubility import _references, screen_stock_temperature_range
 
     name = "CO(NH₂)₂"
     fp = _references()[name]["material_fingerprint"]
@@ -1201,7 +1201,7 @@ def test_npktools_actual_table_entries_match_packaged_references():
     import csv
     from pathlib import Path
 
-    from horticalc.stock_solubility import _references
+    from horticalc.industrial.stock_solubility import _references
 
     path = Path(__file__).parent / "fixtures/npktools_reference/solubility_20c.csv"
     with path.open(encoding="utf-8", newline="") as stream:
@@ -1248,7 +1248,7 @@ def test_npktools_actual_table_entries_match_packaged_references():
     ],
 )
 def test_new_full_temperature_references_preserve_npktools_points(name, percent, source):
-    from horticalc.stock_solubility import _references, screen_stock_temperature_range
+    from horticalc.industrial.stock_solubility import _references, screen_stock_temperature_range
 
     row = _references()[name]
     fp = row["material_fingerprint"]

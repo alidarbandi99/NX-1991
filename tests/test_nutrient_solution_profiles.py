@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from horticalc.data_io import load_molar_masses, load_nutrient_solution_data
+from horticalc.nutrition.data_io import load_molar_masses, load_nutrient_solution_data
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE_DIR = ROOT / "tests/fixtures/legacy_catalogue/data/nutrient_solutions"

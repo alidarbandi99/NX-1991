@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { acidReportCsv, readAcidHistory, readAcidReport, saveAcidReport } from "../../frontend/app/acid_report_view.js";
+import { acidReportCsv, readAcidHistory, readAcidReport, saveAcidReport } from "../../frontend/app/industrial/acid_report_view.js";
 
 test("C16.6 archive and CSV preserve unknowns, signed difference and simulation scope", () => {
   const data = new Map();

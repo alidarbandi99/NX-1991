@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from horticalc.data_io import load_fertilizers, load_molar_masses
-from horticalc.material_quality import audit_material, reference_identities, validate_identity_declaration
+from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
+from horticalc.nutrition.material_quality import audit_material, reference_identities, validate_identity_declaration
 
 CALCINIT = "Yara Tera CALCINIT"
 SOP = "Haifa SOP Bio Kaliumsulfat wasserlöslich 0-0-52"

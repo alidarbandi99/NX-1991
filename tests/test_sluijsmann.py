@@ -1,7 +1,7 @@
 import pytest
 
-from horticalc.data_io import load_molar_masses
-from horticalc.sluijsmann import compute_sluijsmann
+from horticalc.nutrition.data_io import load_molar_masses
+from horticalc.nutrition.sluijsmann import compute_sluijsmann
 
 
 @pytest.mark.parametrize(("mode", "n"), [("arable", 1.0), ("grassland", 0.8)])

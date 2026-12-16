@@ -1,8 +1,8 @@
 import pytest
 
 from horticalc.core import _compute_ion_balance, compute_solution, oxide_to_element_mg_l
-from horticalc.data_io import load_fertilizers, load_molar_masses, load_recipe, load_water_profile_data
-from horticalc.metrics import format_npks
+from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_recipe, load_water_profile_data
+from horticalc.nutrition.metrics import format_npks
 from horticalc.paths import repo_root
 
 

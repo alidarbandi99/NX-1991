@@ -15,16 +15,16 @@
 
 | مسئولیت | محل مرجع |
 |---|---|
-| محاسبه و موازنه | src/horticalc/nutrition_calculation.py، core.py، solution_inventory.py |
-| شیمی، تبدیل و EC | src/horticalc/chemistry.py، nutrient_conversion.py، solution_chemistry.py، solution_equilibrium.py، ec.py، units.py |
+| محاسبه و موازنه | src/horticalc/nutrition/nutrition_calculation.py، core.py، solution_inventory.py |
+| شیمی، تبدیل و EC | src/horticalc/nutrition/chemistry.py، nutrient_conversion.py، solution_chemistry.py، solution_equilibrium.py، ec.py، units.py |
 | حل‌گر و راهبردها | src/horticalc/solver*.py، priority_solver.py، recommendation*.py |
-| آب و RO تغذیه | src/horticalc/nutrition_water.py، water_evidence.py، measured_water.py؛ frontend/app/nutrition_water*.js و water.js |
-| بانک کود و فرمول | data/fertilizers.csv، data/greenhouse_catalogue_manifest.json، data/nutrient_solutions/؛ src/horticalc/data_io.py، nutrient_profiles.py، material_quality.py، fertilizer_migration.py |
-| آماده‌سازی و مخازن | src/horticalc/stock*.py؛ frontend/app/stocks.js، stock_*.js، farmer_stock_settings.js |
+| آب و RO تغذیه | src/horticalc/nutrition/nutrition_water.py، water_evidence.py، measured_water.py؛ frontend/app/nutrition_water*.js و water.js |
+| بانک کود و فرمول | data/fertilizers.csv، data/greenhouse_catalogue_manifest.json، data/nutrient_solutions/؛ src/horticalc/nutrition/data_io.py، nutrient_profiles.py، material_quality.py، fertilizer_migration.py |
+| آماده‌سازی و مخازن | src/horticalc/stock*.py؛ frontend/app/industrial/stocks.js، stock_*.js، farmer_stock_settings.js |
 | تزریق، PLC و پایش | src/horticalc/injection*.py، industrial*.py، modbus_read.py، windows_ble.py؛ api/industrial.py؛ frontend/app/industrial_*.js، injection_*.js، nutrition_industrial.js |
-| قرارداد ورودی و انتقال | api/nutrition_payload.py، api/app.py؛ frontend/app/nutrition_request.js، solver_payload.js، api.js؛ frontend/runtime/client.js |
-| مسیر و رابط تغذیه | frontend/app/nutrition_routes.js، nutrition_overview.js، nutrition_banks.js، solver.js، solver_*.js، nutrition_*.js؛ frontend/index.html |
-| گزارش و تاریخچه | frontend/app/nutrition_report_*.js، farmer_report*.js، solver_printable.js، history.js، report_export.js؛ src/horticalc/solver_history.py، snapshot_identity.py |
+| قرارداد ورودی و انتقال | api/nutrition_payload.py، api/app.py؛ frontend/app/nutrition/nutrition_request.js، solver_payload.js، api.js؛ frontend/runtime/client.js |
+| مسیر و رابط تغذیه | frontend/app/nutrition/nutrition_routes.js، nutrition_overview.js، nutrition_banks.js، solver.js، solver_*.js، nutrition_*.js؛ frontend/index.html |
+| گزارش و تاریخچه | frontend/app/nutrition_report_*.js، farmer_report*.js، solver_printable.js، history.js، report_export.js؛ src/horticalc/nutrition/solver_history.py، snapshot_identity.py |
 | ذخیره‌سازی مشترک | frontend/app/storage.js، browser_catalogue_storage.js؛ src/horticalc/workspace_sync.py؛ قراردادهای ذخیره موجود |
 | طراحی و زبان | frontend/styles/agrinest-palette.css، frontend/app/typography.js، formatting.js، dom.js؛ frontend/i18n/runtime.js، catalogs.js، nutrition*.js، industrial_ui*.js، industrial_form_*.js |
 | ممیزی و شواهد | scripts/audit_nutrition_architecture.py، scripts/nutrition_source_reviews.json، tests/test_nutrition_architecture_audit.py، tests/test_nutrition_architecture_ownership.py |
@@ -65,3 +65,11 @@ ROLE: Principal Nutrition Architect, AGRINEST NutriLab. Work only on hydrobuddyo
 ## ۸. جایگاه در معماری آینده
 
 این سند مرجع اختصاصی تغذیه است. پس از تثبیت هر ماژول، سند اختصاصی همان ماژول ایجاد شود. نقشه جامع کل نرم‌افزار پس از تکمیل نقشه‌های ماژولی، با حل تعارض‌ها و مالکیت زیرساخت مشترک، تدوین می‌شود. در این تغییر هیچ بازسازی اقلیم یا تغییر اجرایی انجام نمی‌شود. الزام خودکار CI این قرارداد مرحله‌ای جداگانه است و هنوز فعال نشده است.
+
+## قرارداد انتقال نسخه و مالکیت پوشه‌ها
+
+هسته در src/horticalc/nutrition و مصرف‌کنندهٔ مهندسی در src/horticalc/industrial قرار دارند. حل‌گر solve_recipe_data تنها مرجع فرمول‌بندی است. بازسازی جرم جریان، تحلیل محلول و تصحیح آب حامل در مسیر قبلی خود باقی می‌مانند. کد جدید باید از همان مالک استفاده کند. درگاه‌های assay_v1، equilibrium_v1 و analysis_v1 نام‌های مشخص علمی را بدون پیاده‌سازی دوباره عرضه می‌کنند. قواعد اعتبارسنجی، واحدها و خطاهای مرجع در این درگاه‌ها ثابت‌اند.
+
+NutritionRecipeV1 نمای جداشده برای بازبینی تحویل است. شناسهٔ طرح، مدل حل‌گر، نام و مقدار اقلام، لیتر، گرم، اهداف و مقادیر حاصل بر حسب میلی‌گرم بر لیتر در صورت وجود در دادهٔ حل‌گر و اثرانگشت محتوایی را نگه می‌دارد. تابع read با اثرانگشت مورد انتظار دادهٔ تازه می‌سازد. نسخهٔ پشتیبانی‌نشده، اثرانگشت نامنطبق، مقدار نامعتبر و واحد ناسازگار با ValueError رد می‌شوند. این قرارداد به‌تنهایی گواه تصویب علمی یا مجوز اجرا نیست. بازبینی صنعت باید هویت ماده و تمام محدودیت‌های تحویل را مستقل کنترل کند. تغییر نتیجه باید شواهد پیشین را از اعتبار بیندازد. قرارداد کامل تأیید کاربر و اتصال اثرانگشت مستقل در پذیرش نهایی بررسی شود.
+
+مدل‌های HTTP در api/nutrition/payload_v1.py و api/industrial/payload_v1.py هستند. api/nutrition_payload.py نام‌های قبلی را برای سازگاری عرضه می‌کند. مسیرهای رابط frontend/app/nutrition و frontend/app/industrial هستند. ترجمهٔ تشخیص صنعت در frontend/i18n/industrial_labels_v1.js از تابع ترجمهٔ مشترک استفاده می‌کند. نمونه‌های خاک و بافت به طور پیش‌فرض وارد حل نمی‌شوند. soil_diagnostic_context_v1 فقط سطرهای همخوان با روش و بدون تعارض را تحویل می‌دهد. tissue_diagnostic_context_v1 پس از اعتبارسنجی، مرجع، منبع و سطرها را جدا می‌کند. این داده‌ها فقط برای اولویت تشخیصی هستند.

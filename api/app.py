@@ -22,31 +22,31 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from api.industrial import router as industrial_router
-from api.nutrition_payload import AcidCatalogueRequest as AcidCatalogueRequest
-from api.nutrition_payload import CalculationResponse as CalculationResponse
-from api.nutrition_payload import FertilizerEntry as FertilizerEntry
-from api.nutrition_payload import FertilizerPayload as FertilizerPayload
-from api.nutrition_payload import InputNumber as InputNumber
-from api.nutrition_payload import InputTarget as InputTarget
-from api.nutrition_payload import InputWaterValue as InputWaterValue
-from api.nutrition_payload import MAX_COLLECTION_ITEMS as MAX_COLLECTION_ITEMS
-from api.nutrition_payload import MAX_MAPPING_ITEMS as MAX_MAPPING_ITEMS
-from api.nutrition_payload import MAX_NAME_LENGTH as MAX_NAME_LENGTH
-from api.nutrition_payload import MAX_TEXT_LENGTH as MAX_TEXT_LENGTH
-from api.nutrition_payload import NutrientSolutionPayload as NutrientSolutionPayload
-from api.nutrition_payload import RecipePayload as RecipePayload
-from api.nutrition_payload import RecipeRequest as RecipeRequest
-from api.nutrition_payload import RecommendationRequest as RecommendationRequest
-from api.nutrition_payload import SolveFertilizerEntry as SolveFertilizerEntry
-from api.nutrition_payload import SolveRequest as SolveRequest
-from api.nutrition_payload import SolveResponse as SolveResponse
-from api.nutrition_payload import SolverAcceptancePayload as SolverAcceptancePayload
-from api.nutrition_payload import SolverHistoryPinPayload as SolverHistoryPinPayload
-from api.nutrition_payload import StockPlanRequest as StockPlanRequest
-from api.nutrition_payload import StockPlanResponse as StockPlanResponse
-from api.nutrition_payload import StockSettingsMigrationRequest as StockSettingsMigrationRequest
-from api.nutrition_payload import WaterProfilePayload as WaterProfilePayload
-from api.nutrition_payload import _reject_scientific_bool as _reject_scientific_bool
+from api.industrial.payload_v1 import AcidCatalogueRequest as AcidCatalogueRequest
+from api.nutrition.payload_v1 import CalculationResponse as CalculationResponse
+from api.nutrition.payload_v1 import FertilizerEntry as FertilizerEntry
+from api.nutrition.payload_v1 import FertilizerPayload as FertilizerPayload
+from api.nutrition.payload_v1 import InputNumber as InputNumber
+from api.nutrition.payload_v1 import InputTarget as InputTarget
+from api.nutrition.payload_v1 import InputWaterValue as InputWaterValue
+from api.nutrition.payload_v1 import MAX_COLLECTION_ITEMS as MAX_COLLECTION_ITEMS
+from api.nutrition.payload_v1 import MAX_MAPPING_ITEMS as MAX_MAPPING_ITEMS
+from api.nutrition.payload_v1 import MAX_NAME_LENGTH as MAX_NAME_LENGTH
+from api.nutrition.payload_v1 import MAX_TEXT_LENGTH as MAX_TEXT_LENGTH
+from api.nutrition.payload_v1 import NutrientSolutionPayload as NutrientSolutionPayload
+from api.nutrition.payload_v1 import RecipePayload as RecipePayload
+from api.nutrition.payload_v1 import RecipeRequest as RecipeRequest
+from api.nutrition.payload_v1 import RecommendationRequest as RecommendationRequest
+from api.nutrition.payload_v1 import SolveFertilizerEntry as SolveFertilizerEntry
+from api.nutrition.payload_v1 import SolveRequest as SolveRequest
+from api.nutrition.payload_v1 import SolveResponse as SolveResponse
+from api.nutrition.payload_v1 import SolverAcceptancePayload as SolverAcceptancePayload
+from api.nutrition.payload_v1 import SolverHistoryPinPayload as SolverHistoryPinPayload
+from api.industrial.payload_v1 import StockPlanRequest as StockPlanRequest
+from api.industrial.payload_v1 import StockPlanResponse as StockPlanResponse
+from api.industrial.payload_v1 import StockSettingsMigrationRequest as StockSettingsMigrationRequest
+from api.nutrition.payload_v1 import WaterProfilePayload as WaterProfilePayload
+from api.nutrition.payload_v1 import _reject_scientific_bool as _reject_scientific_bool
 from api.plant_tissue import router as plant_tissue_router
 from api.science_modules import router as science_router
 from horticalc import __version__
@@ -58,8 +58,8 @@ from horticalc.activation import (
     request_activation,
     validate_activation_token,
 )
-from horticalc.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS, Fertilizer
-from horticalc.data_io import (
+from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS, Fertilizer
+from horticalc.nutrition.data_io import (
     saved_recipe_water,
     MAX_YAML_BYTES,
     convert_catalogue_references,
@@ -80,16 +80,16 @@ from horticalc.data_io import (
     save_water_profile,
     validate_catalogue_namespace,
 )
-from horticalc.injection_session import SessionPreviewSettings as SessionPreviewSettings
-from horticalc.injection_session import preview_injection_session
-from horticalc.injection_trace import SessionTraceSettings as SessionTraceSettings
-from horticalc.injection_trace import preview_session_trace
+from horticalc.industrial.injection_session import SessionPreviewSettings as SessionPreviewSettings
+from horticalc.industrial.injection_session import preview_injection_session
+from horticalc.industrial.injection_trace import SessionTraceSettings as SessionTraceSettings
+from horticalc.industrial.injection_trace import preview_session_trace
 from horticalc.nutrition.inventory_uncertainty import validate_inventory_options
-from horticalc.lab_nutrition import LabNutritionContext as LabNutritionContext
-from horticalc.lab_nutrition import apply_lab_priorities, mark_lab_draft, restrict_lab_proposal
-from horticalc.lab_nutrition import mark_tissue_wue_draft as _mark_tissue_wue_draft
-from horticalc.lab_nutrition import restrict_tissue_wue_proposal as _restrict_tissue_wue_proposal
-from horticalc.material_quality import (
+from horticalc.nutrition.lab_nutrition import LabNutritionContext as LabNutritionContext
+from horticalc.nutrition.lab_nutrition import apply_lab_priorities, mark_lab_draft, restrict_lab_proposal
+from horticalc.nutrition.lab_nutrition import mark_tissue_wue_draft as _mark_tissue_wue_draft
+from horticalc.nutrition.lab_nutrition import restrict_tissue_wue_proposal as _restrict_tissue_wue_proposal
+from horticalc.nutrition.material_quality import (
     active_catalogue_reference_map,
     audit_material,
     chemical_catalogue_identity,
@@ -105,10 +105,10 @@ from horticalc.material_quality import (
     validate_identity_declaration,
     validate_label_metadata,
 )
-from horticalc.nutrient_conversion import augment_water_profile_with_elements
-from horticalc.nutrient_profiles import normalize_nutrient_solution_data, nutrient_solution_has_setup
-from horticalc.nutrition_calculation import compute_solution
-from horticalc.nutrition_water import normalize_water_profile
+from horticalc.nutrition.nutrient_conversion import augment_water_profile_with_elements
+from horticalc.nutrition.nutrient_profiles import normalize_nutrient_solution_data, nutrient_solution_has_setup
+from horticalc.nutrition.nutrition_calculation import compute_solution
+from horticalc.nutrition.nutrition_water import normalize_water_profile
 from horticalc.paths import (
     PortableLayout,
     app_root,
@@ -120,19 +120,19 @@ from horticalc.paths import (
     shipped_water_profiles_dir,
     user_solver_history_path,
 )
-from horticalc.plant_tissue import TissueRequest as TissueRequest
-from horticalc.plant_tissue import calculate_tissue
-from horticalc.recommendation import (
+from horticalc.tissue.plant_tissue import TissueRequest as TissueRequest
+from horticalc.tissue.plant_tissue import calculate_tissue
+from horticalc.nutrition.recommendation import (
     farmer_stock_only,
     recommend_fertilizers,
     reconcile_farmer_stock_acid,
     review_solved_delivery,
     solve_nutrition,
 )
-from horticalc.solution_chemistry import validate_solution_chemistry_schema
-from horticalc.solver_config import SOLVER_CONFIG_DEFINITIONS, validate_solver_config
+from horticalc.nutrition.solution_chemistry import validate_solution_chemistry_schema
+from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS, validate_solver_config
 from horticalc.snapshot_identity import material_fingerprint, snapshot_fingerprint
-from horticalc.solver_history import (
+from horticalc.nutrition.solver_history import (
     DEFAULT_SOLVER_HISTORY_LIMIT,
     MAX_SOLVER_HISTORY_LIMIT,
     SOLVER_HISTORY_SCHEMA_VERSION,
@@ -147,16 +147,16 @@ from horticalc.solver_history import (
     solver_history_summaries,
     trim_solver_history,
 )
-from horticalc.solver_selection import screen_fertilizer_selection
-from horticalc.stock_acid import AcidProduct as AcidProduct
-from horticalc.stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
-from horticalc.stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
-from horticalc.stock_injection import plan_stock_injection
-from horticalc.stock_models import InjectionSettings as InjectionSettings
-from horticalc.stock_models import StockSettings, StockWater, migrate_stock_settings
-from horticalc.stock_preparation_evidence import verify_prepared_acid_receipt
-from horticalc.stock_solubility import stock_material_solubility_evidence
-from horticalc.stock_solutions import plan_stock_solutions
+from horticalc.nutrition.solver_selection import screen_fertilizer_selection
+from horticalc.industrial.stock_acid import AcidProduct as AcidProduct
+from horticalc.industrial.stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
+from horticalc.industrial.stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
+from horticalc.industrial.stock_injection import plan_stock_injection
+from horticalc.industrial.stock_models import InjectionSettings as InjectionSettings
+from horticalc.industrial.stock_models import StockSettings, StockWater, migrate_stock_settings
+from horticalc.industrial.stock_preparation_evidence import verify_prepared_acid_receipt
+from horticalc.industrial.stock_solubility import stock_material_solubility_evidence
+from horticalc.industrial.stock_solutions import plan_stock_solutions
 from horticalc.units import (
     CANONICAL_LIQUID_DOSE_UNIT,
     CANONICAL_SOLID_DOSE_UNIT,

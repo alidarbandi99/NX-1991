@@ -5,8 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
-from horticalc.data_io import Fertilizer, load_fertilizers, load_molar_masses, load_recipe, safe_load_yaml
-from horticalc.stock_solutions import StockSettings, StockWater, material_fingerprint, plan_stock_solutions
+from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses, load_recipe, safe_load_yaml
+from horticalc.industrial.stock_solutions import StockSettings, StockWater, material_fingerprint, plan_stock_solutions
 
 ROOT = Path(__file__).resolve().parents[1]
 CALCIUM = "Yara Tera CALCINIT"
@@ -616,7 +616,7 @@ def test_unassigned_stock_does_not_claim_delivery_balance(materials):
 
 
 def test_chemistry_screen_preference_roundtrip_does_not_change_default():
-    from horticalc.stock_solutions import StockSettings, migrate_stock_settings
+    from horticalc.industrial.stock_solutions import StockSettings, migrate_stock_settings
 
     assert StockSettings().chemistry_screen_enabled is True
     disabled = StockSettings(chemistry_screen_enabled=False).model_dump()

@@ -3,9 +3,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/horticalc/solver.py'
-      - 'src/horticalc/solver_config.py'
-      - 'src/horticalc/priority_solver.py'
+      - 'src/horticalc/nutrition/solver.py'
+      - 'src/horticalc/nutrition/solver_config.py'
+      - 'src/horticalc/nutrition/priority_solver.py'
       - 'tests/test_relative_minimax.py'
       - 'tests/test_relative_minimax_bank.py'
       - '.github/workflows/agr017-relative-minimax.yml'
@@ -39,5 +39,5 @@ jobs:
         run: python -m pytest -s -q tests/test_relative_minimax_bank.py
       - name: Formatting and lint
         run: |
-          python -m ruff format --check src/horticalc/solver.py src/horticalc/solver_config.py src/horticalc/priority_solver.py tests/test_relative_minimax.py tests/test_relative_minimax_bank.py
-          python -m ruff check src/horticalc/solver.py src/horticalc/solver_config.py src/horticalc/priority_solver.py tests/test_relative_minimax.py tests/test_relative_minimax_bank.py
+          python -m ruff format --check src/horticalc/nutrition/solver.py src/horticalc/nutrition/solver_config.py src/horticalc/nutrition/priority_solver.py tests/test_relative_minimax.py tests/test_relative_minimax_bank.py
+          python -m ruff check src/horticalc/nutrition/solver.py src/horticalc/nutrition/solver_config.py src/horticalc/nutrition/priority_solver.py tests/test_relative_minimax.py tests/test_relative_minimax_bank.py

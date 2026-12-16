@@ -6,9 +6,9 @@ from contextlib import suppress
 
 import pytest
 
-from horticalc.industrial_control import LocalDispatcher, Mailbox
-from horticalc.industrial_modbus import ModbusError, ModbusRTU, ModbusTCP, read_budget, read_registers
-from horticalc.modbus_read import crc16
+from horticalc.industrial.industrial_control import LocalDispatcher, Mailbox
+from horticalc.industrial.industrial_modbus import ModbusError, ModbusRTU, ModbusTCP, read_budget, read_registers
+from horticalc.industrial.modbus_read import crc16
 
 
 def test_tcp_real_loopback_read():

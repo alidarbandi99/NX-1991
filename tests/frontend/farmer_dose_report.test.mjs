@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { farmerDoseLines } from "../../frontend/app/solver_printable.js";
+import { farmerDoseLines } from "../../frontend/app/nutrition/solver_printable.js";
 import { createUnitService } from "../../frontend/app/units.js";
 import { practicalMassParts } from "../../frontend/app/formatting.js";
 

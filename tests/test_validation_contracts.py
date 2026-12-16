@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 
 from horticalc.core import compute_solution
-from horticalc.data_io import Fertilizer, load_fertilizers, load_molar_masses
-from horticalc.solver import solve_recipe_data
-from horticalc.solver_config import validate_solver_config
+from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses
+from horticalc.nutrition.solver import solve_recipe_data
+from horticalc.nutrition.solver_config import validate_solver_config
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -82,7 +82,7 @@ def test_one_irls_iteration_performs_the_initial_solve() -> None:
 
 
 def test_empty_injected_fertilizer_mapping_is_not_replaced(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("horticalc.solver_problem.load_fertilizers", lambda: pytest.fail("unexpected load"))
+    monkeypatch.setattr("horticalc.nutrition.solver_problem.load_fertilizers", lambda: pytest.fail("unexpected load"))
     with pytest.raises(KeyError, match="Unknown fertilizer"):
         solve_recipe_data(
             {

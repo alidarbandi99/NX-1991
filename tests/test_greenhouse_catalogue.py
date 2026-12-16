@@ -5,14 +5,14 @@ from pathlib import Path
 import pytest
 
 from horticalc import paths
-from horticalc.data_io import (
+from horticalc.nutrition.data_io import (
     load_fertilizers,
     load_molar_masses,
     load_nutrient_solution_data,
     load_recipe,
     save_fertilizers,
 )
-from horticalc.material_quality import audit_material
+from horticalc.nutrition.material_quality import audit_material
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ROOT / "tests/fixtures/legacy_catalogue"

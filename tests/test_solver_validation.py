@@ -1,7 +1,7 @@
 import pytest
 
-from horticalc.data_io import Fertilizer, load_molar_masses
-from horticalc.solver import (
+from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
+from horticalc.nutrition.solver import (
     SOLVER_OUTPUT_DOSE_EPSILON,
     SolveResult,
     _build_solution_payload,

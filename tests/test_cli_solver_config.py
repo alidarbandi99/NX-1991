@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 import horticalc.__main__ as cli
-from horticalc.solver_config import (
+from horticalc.nutrition.solver_config import (
     MAX_IRLS_MAX_OUTER_ITER,
     MAX_SINGLETON_UNDERFILL_MAX_ITER,
     SOLVER_CONFIG_DEFAULTS,

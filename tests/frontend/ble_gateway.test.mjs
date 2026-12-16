@@ -3,7 +3,7 @@ import test from "node:test";
 import { webcrypto } from "node:crypto";
 import { Buffer } from "node:buffer";
 
-import { createGatewayMonitorReader, exchangeGatewayReceiptProbe, readGatewayFrame, reviewGatewayCheckpoint, receiptTransportKind, selectWebGatewayDevice } from "../../frontend/app/ble_gateway.js";
+import { createGatewayMonitorReader, exchangeGatewayReceiptProbe, readGatewayFrame, reviewGatewayCheckpoint, receiptTransportKind, selectWebGatewayDevice } from "../../frontend/app/industrial/ble_gateway.js";
 
 const binding = { service_uuid: "12345678-1234-1234-1234-123456789abc",
   characteristic_uuid: "87654321-4321-4321-4321-cba987654321" };

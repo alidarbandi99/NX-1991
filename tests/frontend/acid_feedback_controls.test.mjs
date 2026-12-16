@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createAcidFeedbackView } from "../../frontend/app/acid_feedback_view.js";
+import { createAcidFeedbackView } from "../../frontend/app/industrial/acid_feedback_view.js";
 import { createLatestRequestGate } from "../../frontend/request_gate.js";
 
 // Test-only minimal DOM and deferred API responses to reproduce the race.

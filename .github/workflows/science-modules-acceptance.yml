@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'src/horticalc/science_reference/**'
+      - 'src/horticalc/soil/**'
       - 'api/science_modules.py'
       - 'api/app.py'
       - 'api/browser_transport.py'
@@ -16,7 +17,7 @@ on:
       - 'tests/test_climate_*.py'
       - 'tests/test_soil_report_en.py'
       - 'tests/test_science_isolation.py'
-      - 'src/horticalc/soil_report_en.py'
+      - 'src/horticalc/soil/soil_report_en.py'
       - 'frontend/app/climate/**'
       - 'frontend/i18n/climate_ui_messages.js'
       - 'frontend/i18n/runtime.js'

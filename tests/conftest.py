@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 import api.app as api_app
 from horticalc import paths
 from horticalc.activation import clear_activation_handler, configure_activation_token
-from horticalc.data_io import load_fertilizers, load_molar_masses
+from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
 from horticalc.paths import PortableLayout, shipped_fertilizers_path
 
 TEST_SESSION_TOKEN = "t" * 43

@@ -45,86 +45,86 @@ IMPLICIT_GLOBALS = {"__name__", "__file__", "__package__", "__path__", "__spec__
 
 DOMAIN_SEEDS = {
     "calculation": (
-        "src/horticalc/nutrition_calculation.py",
-        "src/horticalc/solution_inventory.py",
+        "src/horticalc/nutrition/nutrition_calculation.py",
+        "src/horticalc/nutrition/solution_inventory.py",
     ),
     "chemistry": (
-        "src/horticalc/chemistry.py",
-        "src/horticalc/nutrient_conversion.py",
-        "src/horticalc/solution_equilibrium.py",
-        "src/horticalc/solution_chemistry.py",
-        "src/horticalc/ec.py",
+        "src/horticalc/nutrition/chemistry.py",
+        "src/horticalc/nutrition/nutrient_conversion.py",
+        "src/horticalc/nutrition/solution_equilibrium.py",
+        "src/horticalc/nutrition/solution_chemistry.py",
+        "src/horticalc/nutrition/ec.py",
     ),
     "solver": (
-        "src/horticalc/solver.py",
-        "src/horticalc/solver_strategies.py",
-        "src/horticalc/solver_problem.py",
-        "src/horticalc/solver_result.py",
-        "src/horticalc/solver_variants.py",
-        "src/horticalc/priority_solver.py",
-        "src/horticalc/recommendation.py",
+        "src/horticalc/nutrition/solver.py",
+        "src/horticalc/nutrition/solver_strategies.py",
+        "src/horticalc/nutrition/solver_problem.py",
+        "src/horticalc/nutrition/solver_result.py",
+        "src/horticalc/nutrition/solver_variants.py",
+        "src/horticalc/nutrition/priority_solver.py",
+        "src/horticalc/nutrition/recommendation.py",
     ),
     "water_ro": (
-        "src/horticalc/nutrition_water.py",
+        "src/horticalc/nutrition/nutrition_water.py",
         "src/horticalc/water_evidence.py",
-        "frontend/app/water.js",
-        "frontend/app/nutrition_water_payload.js",
+        "frontend/app/nutrition/water.js",
+        "frontend/app/nutrition/nutrition_water_payload.js",
     ),
     "formula_bank": (
         "data/nutrient_solutions",
-        "src/horticalc/nutrient_profiles.py",
+        "src/horticalc/nutrition/nutrient_profiles.py",
         "src/horticalc/paths.py",
-        "src/horticalc/data_io.py",
-        "frontend/app/profiles.js",
+        "src/horticalc/nutrition/data_io.py",
+        "frontend/app/nutrition/profiles.js",
         "frontend/app/crop_profile_metadata.js",
     ),
     "fertilizer_bank": (
         "data/fertilizers.csv",
-        "src/horticalc/data_io.py",
-        "src/horticalc/material_quality.py",
-        "frontend/app/fertilizer_picker.js",
-        "frontend/app/fertilizer_identity.js",
+        "src/horticalc/nutrition/data_io.py",
+        "src/horticalc/nutrition/material_quality.py",
+        "frontend/app/nutrition/fertilizer_picker.js",
+        "frontend/app/nutrition/fertilizer_identity.js",
     ),
     "traditional": (
-        "src/horticalc/nutrition_calculation.py",
-        "frontend/app/calculator.js",
+        "src/horticalc/nutrition/nutrition_calculation.py",
+        "frontend/app/nutrition/calculator.js",
     ),
     "direct_preparation": (
-        "src/horticalc/stock_solutions.py",
-        "frontend/app/nutrition_preparation_view.js",
-        "frontend/app/farmer_stock_settings.js",
+        "src/horticalc/industrial/stock_solutions.py",
+        "frontend/app/nutrition/nutrition_preparation_view.js",
+        "frontend/app/industrial/farmer_stock_settings.js",
     ),
     "multi_tank": (
-        "src/horticalc/stock_models.py",
-        "src/horticalc/stock_allocation.py",
-        "src/horticalc/stock_delivery_balance.py",
-        "frontend/app/stocks.js",
+        "src/horticalc/industrial/stock_models.py",
+        "src/horticalc/industrial/stock_allocation.py",
+        "src/horticalc/industrial/stock_delivery_balance.py",
+        "frontend/app/industrial/stocks.js",
     ),
     "acid_compatibility": (
-        "src/horticalc/stock_acid.py",
-        "src/horticalc/stock_compatibility.py",
-        "src/horticalc/stock_solubility.py",
-        "frontend/app/stock_acid_model.js",
+        "src/horticalc/industrial/stock_acid.py",
+        "src/horticalc/industrial/stock_compatibility.py",
+        "src/horticalc/industrial/stock_solubility.py",
+        "frontend/app/industrial/stock_acid_model.js",
     ),
     "industrial_injection": (
-        "src/horticalc/stock_injection.py",
-        "src/horticalc/injection_control.py",
-        "src/horticalc/injection_session.py",
-        "frontend/app/nutrition_industrial.js",
+        "src/horticalc/industrial/stock_injection.py",
+        "src/horticalc/industrial/injection_control.py",
+        "src/horticalc/industrial/injection_session.py",
+        "frontend/app/industrial/nutrition_industrial.js",
     ),
     "plc_safety": (
-        "src/horticalc/industrial_control.py",
-        "src/horticalc/industrial_monitor.py",
-        "src/horticalc/injection_gateway.py",
-        "src/horticalc/injection_equipment.py",
-        "api/industrial.py",
+        "src/horticalc/industrial/industrial_control.py",
+        "src/horticalc/industrial/industrial_monitor.py",
+        "src/horticalc/industrial/injection_gateway.py",
+        "src/horticalc/industrial/injection_equipment.py",
+        "api/industrial/__init__.py",
     ),
     "persistence": (
-        "src/horticalc/data_io.py",
-        "src/horticalc/solver_history.py",
+        "src/horticalc/nutrition/data_io.py",
+        "src/horticalc/nutrition/solver_history.py",
         "src/horticalc/snapshot_identity.py",
         "frontend/app/storage.js",
-        "frontend/app/history.js",
+        "frontend/app/nutrition/history.js",
     ),
     "six_locales": (
         "frontend/i18n/nutrition_workspace_messages.js",
@@ -137,73 +137,75 @@ DOMAIN_SEEDS = {
     ),
     "report_formatting": (
         "frontend/app/formatting.js",
-        "frontend/app/solver_printable.js",
+        "frontend/app/nutrition/solver_printable.js",
         "frontend/app/farmer_report_format.js",
         "frontend/app/report_export.js",
     ),
     "navigation_settings": (
-        "frontend/app/nutrition_routes.js",
+        "frontend/app/nutrition/nutrition_routes.js",
         "frontend/app/settings_routes.js",
-        "frontend/app/industrial_routes.js",
+        "frontend/app/industrial/industrial_routes.js",
         "frontend/app/settings.js",
         "frontend/app/shell.js",
     ),
     "controllers_ui": (
-        "frontend/app/nutrition_overview.js",
-        "frontend/app/solver.js",
-        "frontend/app/stocks.js",
+        "frontend/app/nutrition/nutrition_overview.js",
+        "frontend/app/nutrition/solver.js",
+        "frontend/app/industrial/stocks.js",
         "frontend/app/dom.js",
         "api/app.py",
         "api/nutrition_payload.py",
+        "api/nutrition/payload_v1.py",
+        "api/industrial/payload_v1.py",
     ),
 }
 
 
 REVIEWED_OWNERS = {
     "scientific_chemistry": {
-        "horticalc.nutrition_calculation": ("compute_solution", "CalcResult"),
-        "horticalc.chemistry": ("Fertilizer",),
-        "horticalc.solution_inventory": ("_compute_solution_state",),
-        "horticalc.nutrient_conversion": ("_form_to_element", "_oxide_to_element"),
-        "horticalc.nutrition_water": ("normalize_water_profile", "mix_water_profiles"),
+        "horticalc.nutrition.nutrition_calculation": ("compute_solution", "CalcResult"),
+        "horticalc.nutrition.chemistry": ("Fertilizer",),
+        "horticalc.nutrition.solution_inventory": ("_compute_solution_state",),
+        "horticalc.nutrition.nutrient_conversion": ("_form_to_element", "_oxide_to_element"),
+        "horticalc.nutrition.nutrition_water": ("normalize_water_profile", "mix_water_profiles"),
         "horticalc.snapshot_identity": ("material_fingerprint", "snapshot_fingerprint"),
-        "horticalc.nutrient_diagnostics": ("normalize_nutrient_bounds",),
+        "horticalc.nutrition.nutrient_diagnostics": ("normalize_nutrient_bounds",),
     },
     "solver": {
-        "horticalc.solver_strategies": ("_minimum_violation_result", "_solve_mass_nnls", "_solve_relative_minimax", "_solve_hierarchical", "_solve_balanced_nutrients"),
-        "horticalc.solver_result": ("_build_solve_result", "_validate_solve_result"),
-        "horticalc.solver_problem": ("_prepare_solve_problem", "_constrained_nnls", "_declared_dose_constraints"),
-        "horticalc.solver_variants": ("_select_solver_variant", "_VariantRunner"),
-        "horticalc.solver": ("solve_recipe_data",),
-        "horticalc.solver_selection": ("evaluate_ammonium_remedies", "screen_fertilizer_selection", "_screen_fertilizer_selection"),
-        "horticalc.solver_review": ("review_farmer_forms", "nutrient_bounds_exceeded"),
+        "horticalc.nutrition.solver_strategies": ("_minimum_violation_result", "_solve_mass_nnls", "_solve_relative_minimax", "_solve_hierarchical", "_solve_balanced_nutrients"),
+        "horticalc.nutrition.solver_result": ("_build_solve_result", "_validate_solve_result"),
+        "horticalc.nutrition.solver_problem": ("_prepare_solve_problem", "_constrained_nnls", "_declared_dose_constraints"),
+        "horticalc.nutrition.solver_variants": ("_select_solver_variant", "_VariantRunner"),
+        "horticalc.nutrition.solver": ("solve_recipe_data",),
+        "horticalc.nutrition.solver_selection": ("evaluate_ammonium_remedies", "screen_fertilizer_selection", "_screen_fertilizer_selection"),
+        "horticalc.nutrition.solver_review": ("review_farmer_forms", "nutrient_bounds_exceeded"),
     },
     "traditional_direct_stock": {
-        "horticalc.stock_solutions": ("plan_stock_solutions",),
-        "horticalc.stock_allocation": ("_apply_prepared_stock", "_stock_parts", "_portions", "_suggest_assignments"),
-        "horticalc.stock_solubility": ("review_preparation_solubility", "screen_stock_solubility", "screen_stock_temperature_range"),
-        "horticalc.stock_compatibility": ("review_tank_compatibility",),
-        "horticalc.stock_delivery_balance": ("complete_tank_delivery", "dilute_stock_water", "_stock_delivery_mass_balance"),
-        "horticalc.stock_preparation_evidence": ("preparation_snapshot", "prepared_acid_receipt"),
-        "horticalc.stock_acid": (
+        "horticalc.industrial.stock_solutions": ("plan_stock_solutions",),
+        "horticalc.industrial.stock_allocation": ("_apply_prepared_stock", "_stock_parts", "_portions", "_suggest_assignments"),
+        "horticalc.industrial.stock_solubility": ("review_preparation_solubility", "screen_stock_solubility", "screen_stock_temperature_range"),
+        "horticalc.industrial.stock_compatibility": ("review_tank_compatibility",),
+        "horticalc.industrial.stock_delivery_balance": ("complete_tank_delivery", "dilute_stock_water", "_stock_delivery_mass_balance"),
+        "horticalc.industrial.stock_preparation_evidence": ("preparation_snapshot", "prepared_acid_receipt"),
+        "horticalc.industrial.stock_acid": (
             "_manual_water_treatments", "_allocate_stock_water_acid", "_manual_acid_accounting",
             "_validate_urea_sulfuric_mass",
         ),
-        "horticalc.stock_chemistry": ("_recipe_linked_chemistry", "assess_stock_points"),
-        "horticalc.stock_models": ("migrate_stock_settings",),
+        "horticalc.industrial.stock_chemistry": ("_recipe_linked_chemistry", "assess_stock_points"),
+        "horticalc.industrial.stock_models": ("migrate_stock_settings",),
     },
     "industrial_injection": {
-        "horticalc.injection_session": ("preview_injection_session",),
-        "horticalc.injection_report": ("build_acid_simulation_report",),
-        "horticalc.injection_gateway": ("review_session_gateway", "review_gateway_frame", "accept_gateway_frame"),
-        "horticalc.injection_acid_review": ("review_session_acid", "acid_sensor_evidence"),
-        "horticalc.injection_equipment": ("_industrial_profile_reasons",),
-        "horticalc.injection_control": ("_industrial_contract", "_fixed_nominal_flow_review_only", "industrial_readiness_report", "process_guard", "review_mode", "process_observations"),
-        "horticalc.stock_injection": ("plan_stock_injection",),
-        "horticalc.injection_observations": ("review_meter_observations",),
-        "horticalc.industrial_control": ("prepare_plc_panel_request", "bounded_ec_targets"),
-        "horticalc.injection_feedback": ("extend_feedback_history", "_session_feedback"),
-        "horticalc.stock_delivery_balance": ("_session_delivery_plan",),
+        "horticalc.industrial.injection_session": ("preview_injection_session",),
+        "horticalc.industrial.injection_report": ("build_acid_simulation_report",),
+        "horticalc.industrial.injection_gateway": ("review_session_gateway", "review_gateway_frame", "accept_gateway_frame"),
+        "horticalc.industrial.injection_acid_review": ("review_session_acid", "acid_sensor_evidence"),
+        "horticalc.industrial.injection_equipment": ("_industrial_profile_reasons",),
+        "horticalc.industrial.injection_control": ("_industrial_contract", "_fixed_nominal_flow_review_only", "industrial_readiness_report", "process_guard", "review_mode", "process_observations"),
+        "horticalc.industrial.stock_injection": ("plan_stock_injection",),
+        "horticalc.industrial.injection_observations": ("review_meter_observations",),
+        "horticalc.industrial.industrial_control": ("prepare_plc_panel_request", "bounded_ec_targets"),
+        "horticalc.industrial.injection_feedback": ("extend_feedback_history", "_session_feedback"),
+        "horticalc.industrial.stock_delivery_balance": ("_session_delivery_plan",),
     },
 }
 
@@ -211,41 +213,41 @@ REVIEWED_OWNERS = {
 # Additional source ownership checks. Domains overlap and must not be summed.
 ADDITIONAL_OWNERS = {
     "chemistry": {
-        "horticalc.nutrient_conversion": ("element_rule", "element_to_form_mg_l", "p2o5_from_po4",
+        "horticalc.nutrition.nutrient_conversion": ("element_rule", "element_to_form_mg_l", "p2o5_from_po4",
                                           "hco3_from_caco3", "hco3_from_kh", "_validate_n_form"),
-        "horticalc.ec": ("compute_ec", "parse_ion_key"),
-        "horticalc.solution_equilibrium": ("assess_solution", "calculate_equilibrium_ph", "model_qualification"),
-        "horticalc.stock_acid": ("_acid_product_volume",),
-        "horticalc.solution_temperature": ("validate_temperature_order", "temperature_supported"),
+        "horticalc.nutrition.ec": ("compute_ec", "parse_ion_key"),
+        "horticalc.nutrition.solution_equilibrium": ("assess_solution", "calculate_equilibrium_ph", "model_qualification"),
+        "horticalc.industrial.stock_acid": ("_acid_product_volume",),
+        "horticalc.nutrition.solution_temperature": ("validate_temperature_order", "temperature_supported"),
     },
     "water_ro": {
-        "horticalc.nutrition_water": ("apply_osmosis_mix", "mix_water_profiles", "normalize_water_profile"),
+        "horticalc.nutrition.nutrition_water": ("apply_osmosis_mix", "mix_water_profiles", "normalize_water_profile"),
         "horticalc.water_evidence": ("parse_water_value", "validate_water_values", "quantified_water", "evidence_status"),
-        "horticalc.data_io": ("resolve_recipe_water", "saved_recipe_water"),
+        "horticalc.nutrition.data_io": ("resolve_recipe_water", "saved_recipe_water"),
     },
     "storage": {
-        "horticalc.data_io": ("save_fertilizers", "load_fertilizers", "save_water_profile", "load_water_profile_data",
+        "horticalc.nutrition.data_io": ("save_fertilizers", "load_fertilizers", "save_water_profile", "load_water_profile_data",
                               "save_recipe", "load_recipe", "save_nutrient_solution", "load_nutrient_solution_data",
                               "convert_catalogue_references", "migrate_recipe_references", "validate_catalogue_namespace"),
     },
     "history_snapshots": {
-        "horticalc.solver_history": ("_atomic_write_entries", "_read_entries_unlocked", "history_limit_out_of_range",
+        "horticalc.nutrition.solver_history": ("_atomic_write_entries", "_read_entries_unlocked", "history_limit_out_of_range",
                                      "append_solver_history", "trim_solver_history", "set_solver_history_pinned",
                                      "clear_solver_history", "accept_solver_snapshot", "compare_solver_snapshots"),
         "horticalc.snapshot_identity": ("snapshot_fingerprint", "material_fingerprint"),
-        "horticalc.stock_preparation_evidence": ("preparation_snapshot", "prepared_acid_receipt",
+        "horticalc.industrial.stock_preparation_evidence": ("preparation_snapshot", "prepared_acid_receipt",
                                                 "verify_prepared_acid_receipt"),
     },
     "plc_monitoring": {
-        "horticalc.industrial_control": ("LocalDispatcher", "Mailbox", "PLCPanelIntent", "prepare_plc_panel_request"),
-        "horticalc.industrial_session": ("LocalInjectionSession", "read_flow_observations"),
-        "horticalc.industrial_measurements": ("read_instrumentation", "_validate_process_value", "_quality_sequence"),
-        "horticalc.injection_equipment": ("PumpRange", "validate_pump_range", "PumpCalibration"),
+        "horticalc.industrial.industrial_control": ("LocalDispatcher", "Mailbox", "PLCPanelIntent", "prepare_plc_panel_request"),
+        "horticalc.industrial.industrial_session": ("LocalInjectionSession", "read_flow_observations"),
+        "horticalc.industrial.industrial_measurements": ("read_instrumentation", "_validate_process_value", "_quality_sequence"),
+        "horticalc.industrial.injection_equipment": ("PumpRange", "validate_pump_range", "PumpCalibration"),
     },
     "injection": {
-        "horticalc.injection_session": ("preview_injection_session",),
-        "horticalc.stock_injection": ("_pump_target", "_simultaneous_capacity", "_controller_draft", "plan_stock_injection"),
-        "horticalc.injection_observations": ("review_meter_observations",),
+        "horticalc.industrial.injection_session": ("preview_injection_session",),
+        "horticalc.industrial.stock_injection": ("_pump_target", "_simultaneous_capacity", "_controller_draft", "plan_stock_injection"),
+        "horticalc.industrial.injection_observations": ("review_meter_observations",),
     },
 }
 
@@ -607,7 +609,7 @@ def delivery_reason_inventory(root):
     codes = defaultdict(list)
     indirect = []
     for name in ("lab_nutrition", "recommendation", "recommendation_review"):
-        path = root / "src/horticalc" / f"{name}.py"
+        path = root / "src/horticalc/nutrition" / f"{name}.py"
         tree = ast.parse(path.read_text(encoding="utf-8"))
         parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
         for node in ast.walk(tree):
@@ -749,8 +751,8 @@ const sharedOwnerCalls = [];
 const sharedOwnerSymbols = new Map([
   ["frontend/app/nutrition/material_v1.js", new Set(["materialQualityLabel","createNutritionDiagnosticTranslator"])],
   ["frontend/app/dom.js", new Set(["createButton", "bindCheckboxProjection", "createTextElement"])],
-  ["frontend/app/stock_scientific_contract.js", new Set(["finiteWithinScientificBounds"])],
-  ["frontend/app/nutrition_result_values.js", new Set(["nutritionIonBalanceRows"])],
+  ["frontend/app/industrial/stock_scientific_contract.js", new Set(["finiteWithinScientificBounds"])],
+  ["frontend/app/nutrition/nutrition_result_values.js", new Set(["nutritionIonBalanceRows"])],
   ["frontend/i18n/nutrition.js", new Set(["materialQualityLabel", "nutritionIonColumnLabel", "nutritionOxideColumnLabel", "solverAlternativeLabel", "solverRemedyStatusLabel", "createNutritionMessageTranslator", "createNutritionDiagnosticTranslator"])],
   ["frontend/i18n/industrial_labels_v1.js", new Set(["stockChemistryStatusLabel", "stockSolubilityStatusLabel", "stockSolubilityReasonLabel", "stockChemistryAllocationLabel", "stockCitricFormLabel", "stockAcidTemperatureLabel", "stockSeverityLabel", "stockModeLabel", "stockWiredFieldLabel", "stockSolubilitySourceBasisLabel", "stockTemperatureCoverageLabel", "stockInjectionFindingLabel", "stockAcidIncompleteText", "stockPreparedProtectionText"])],
   ["frontend/app/industrial/bounds_v1.js", new Set(["finiteWithinScientificBounds"])],
@@ -1046,7 +1048,9 @@ def frontend_owner_inventory(report):
     for domain, modules in registry.items():
         rows = []
         for module, names in modules.items():
-            path = f"frontend/app/{module}.js"
+            paths = [candidate for candidate in report["symbols"] if candidate.startswith("frontend/app/")
+                     and Path(candidate).name == module + ".js"]
+            path = paths[0] if len(paths) == 1 else f"frontend/app/{module}.js"
             for name in names:
                 sites = definitions[name]
                 consumers = [item for item in report["bindings"]
@@ -1114,10 +1118,10 @@ def source_links(root, report):
                "classification": "Unresolved"}
         if file in reached:
             row["classification"] = "Legitimate shared dependency" if file in entries else "Consolidated"
-        elif (file == "frontend/app/stock_mass_balance_view.js"
+        elif (file == "frontend/app/industrial/stock_mass_balance_view.js"
               and not report["symbols"][file]
               and any(b["file"] == file and b["name"] == "stockMassBalanceLines"
-                      and b.get("target") == "frontend/app/stock_mass_balance_report.js"
+                      and b.get("target") == "frontend/app/industrial/stock_mass_balance_report.js"
                       for b in report["bindings"])):
             row["classification"] = "Required compatibility adapter"
         modules.append(row)
@@ -1212,11 +1216,11 @@ def classify_nutrition_sites(root, report):
 
     prefix = re.search(r'export const farmerReportPrefix = "([^"]+)";',
                        (directory / "nutrition.js").read_text(encoding="utf-8"))
-    preparation = (root / "frontend/app/farmer_preparation_report.js").read_text(encoding="utf-8")
+    preparation = (root / "frontend/app/nutrition/farmer_preparation_report.js").read_text(encoding="utf-8")
     handlers = {(item["file"], item["line"], item["kind"]): item for item in report["handlers"]}
     imports = {(b["file"], b.get("local")): b.get("target") for b in report["bindings"]}
     reachable = {x["file"] for x in report["source_links"]["controller_import_paths"] if x["reachable"]}
-    equipment = (root / "frontend/app/equipment_profile_view.js").read_text(encoding="utf-8")
+    equipment = (root / "frontend/app/industrial/equipment_profile_view.js").read_text(encoding="utf-8")
     equipment_event = re.search(r'export const equipmentProfilesChanged = "([^"]+)";', equipment)
     duplicates = {(item["file"], item["line"]) for group in report["duplicateBodies"] for item in group}
     for row in report["candidates"]:
@@ -1229,10 +1233,10 @@ def classify_nutrition_sites(root, report):
             literal = re.match(r'^(?:i18n\.)?t\(\s*["\']([\w.:-]+)["\']\s*[,)]', code)
             if literal:
                 key = literal.group(1)
-                if "." not in key and path.startswith("frontend/app/nutrition_") and code.startswith("t("):
+                if "." not in key and path.startswith("frontend/app/nutrition/nutrition_") and code.startswith("t("):
                     key = aliases.get(key, "nutritionWorkspace." + key)
                 proof = evidence(key)
-            elif prefix and path == "frontend/app/farmer_preparation_report.js" and "key=name=>farmerReportPrefix+name;" in preparation:
+            elif prefix and path == "frontend/app/nutrition/farmer_preparation_report.js" and "key=name=>farmerReportPrefix+name;" in preparation:
                 match = re.match(r't\(key\("([\w.]+)"\)', code)
                 if match:
                     proof = evidence(prefix.group(1) + match.group(1))
@@ -1243,7 +1247,7 @@ def classify_nutrition_sites(root, report):
             if not proof and prefix:
                 key_arg, suffix = row.get("keyArgument", {}), row.get("keySuffix", {})
                 values = None
-                if (path == "frontend/app/farmer_preparation_report.js" and key_arg.get("name") == "key"
+                if (path == "frontend/app/nutrition/farmer_preparation_report.js" and key_arg.get("name") == "key"
                         and key_arg.get("alternatives") and (key_arg.get("definition") or {}).get("type") == "Variable"
                         and "key=name=>farmerReportPrefix+name;" in preparation
                         and imports.get((path, "farmerReportPrefix")) == "frontend/i18n/nutrition.js"):
@@ -1259,7 +1263,7 @@ def classify_nutrition_sites(root, report):
             if not proof and row.get("alternatives"):
                 options = []
                 for value in row["alternatives"]:
-                    if "." not in value and path.startswith("frontend/app/nutrition_") and code.startswith("t("):
+                    if "." not in value and path.startswith("frontend/app/nutrition/nutrition_") and code.startswith("t("):
                         value = aliases.get(value, "nutritionWorkspace." + value)
                     options.append(evidence(value))
                 if all(options):
@@ -1272,8 +1276,8 @@ def classify_nutrition_sites(root, report):
         elif kind == "textContent" and row.get("producer") and row["producer"]["type"] == "ImportBinding":
             name = row["producer"]["name"]
             module = imports.get((path, name))
-            if module in {"frontend/app/industrial_display.js", "frontend/app/formatting.js",
-                          "frontend/app/nutrition_value_format.js", "frontend/app/farmer_report_format.js"}:
+            if module in {"frontend/app/industrial/industrial_display.js", "frontend/app/formatting.js",
+                          "frontend/app/nutrition/nutrition_value_format.js", "frontend/app/farmer_report_format.js"}:
                 proof = {"import": module, "producer": name}
                 status = "Legitimate shared dependency"
         elif kind == "createElement" and re.match(r'document\.createElement\(', code) and row.get("alternatives"):
@@ -1303,10 +1307,10 @@ def classify_nutrition_sites(root, report):
             if imports.get((path, kind)) == "frontend/app/storage.js":
                 proof = {"import": "frontend/app/storage.js", "method": kind}
                 status = "Legitimate shared dependency"
-        elif kind in {"getItem", "setItem"} and path == "frontend/app/ble_gateway.js" and code.startswith("storage."):
+        elif kind in {"getItem", "setItem"} and path == "frontend/app/industrial/ble_gateway.js" and code.startswith("storage."):
             proof = {"adapter": "BLE checkpoint storage with platform locking and read-back"}
             status = "Required independent responsibility"
-        elif kind == "getItem" and path == "frontend/app/flowmeter_conversion_view.js" and code == "getItem()":
+        elif kind == "getItem" and path == "frontend/app/industrial/flowmeter_conversion_view.js" and code == "getItem()":
             proof = {"callback": "flowmeterConversionControls.getItem", "source": "equipment_profile_view.js"}
             status = "Required independent responsibility"
         elif kind in {"addEventListener", "removeEventListener"}:
@@ -1315,7 +1319,7 @@ def classify_nutrition_sites(root, report):
                 continue
             options = binding["eventOptions"]
             if (not options and equipment_event and binding["event"] == "equipmentProfilesChanged"
-                    and imports.get((path, binding["event"])) == "frontend/app/equipment_profile_view.js"
+                    and imports.get((path, binding["event"])) == "frontend/app/industrial/equipment_profile_view.js"
                     and "new Event(equipmentProfilesChanged)" in equipment):
                 options = [equipment_event.group(1)]
             if (options and (binding["callbackType"] == "ArrowFunctionExpression"
@@ -1401,11 +1405,11 @@ def industrial_diagnostic_inventory(root):
     """Inventory literal exception diagnostics; dynamic expressions remain candidates."""
     i18n = root / "frontend/i18n"
     catalogue = industrial_ui_catalogue(i18n)
-    sources = sorted(set((root / "src/horticalc").glob("industrial_*.py"))
-                     | set((root / "src/horticalc").glob("injection_*.py"))
-                     | set((root / "src/horticalc").glob("stock_*.py"))
-                     | {root / "api/industrial.py", root / "src/horticalc/modbus_read.py",
-                        root / "src/horticalc/windows_ble.py"})
+    sources = sorted(set((root / "src/horticalc/industrial").glob("industrial_*.py"))
+                     | set((root / "src/horticalc/industrial").glob("injection_*.py"))
+                     | set((root / "src/horticalc/industrial").glob("stock_*.py"))
+                     | {root / "api/industrial/__init__.py", root / "src/horticalc/industrial/modbus_read.py",
+                        root / "src/horticalc/industrial/windows_ble.py"})
     occurrences = defaultdict(list)
     dynamic = []
     for path in sources:
@@ -1433,7 +1437,7 @@ def industrial_diagnostic_inventory(root):
                 variants = list(diagnostic_variants(value))
                 # The API only relays these existing diagnostics; it does not own their text.
                 expression = ast.unparse(value)
-                forwarded = relative == "api/industrial.py" and name == "HTTPException" and expression in {"detail", "str(exc)"}
+                forwarded = relative == "api/industrial/__init__.py" and name == "HTTPException" and expression in {"detail", "str(exc)"}
                 dynamic.append({**site, "expression": expression,
                                 "kind": "forwarded" if forwarded else "template" if variants else "unresolved",
                                 "variants": [
@@ -1467,7 +1471,7 @@ def acid_diagnostic_inventory(root):
     sources = ("stock_acid.py", "solution_chemistry.py", "measured_water.py", "solution_equilibrium.py")
     occurrences = defaultdict(list)
     for name in sources:
-        tree = ast.parse((root / "src/horticalc" / name).read_text(encoding="utf-8"))
+        tree = ast.parse((root / "src/horticalc" / ("industrial" if name.startswith("stock_") else "nutrition") / name).read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             code = None
             if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
@@ -1689,13 +1693,13 @@ def javascript_dynamic_import_candidates(source, relative):
     return result
 
 
-STOCK_CONTRACT_PATH = "frontend/app/stock_scientific_contract.js"
+STOCK_CONTRACT_PATH = "frontend/app/industrial/stock_scientific_contract.js"
 
 
 def stock_contract_source(root):
     """Generate the offline JS contract from scientific source, without importing runtime modules."""
     def tree(name):
-        return ast.parse((root / "src/horticalc" / name).read_text(encoding="utf-8"))
+        return ast.parse((root / "src/horticalc" / ("industrial" if name.startswith("stock_") else "nutrition") / name).read_text(encoding="utf-8"))
 
     acid = tree("stock_acid.py")
     models = tree("stock_models.py")
@@ -1945,7 +1949,7 @@ def nutrition_controller_inventory(root, js_paths):
         path = re.sub(r"\$\{encodeURIComponent\(\w+\)\}", "{}", path)
         return re.sub(r"\{[^{}]+\}", "{}", path)
 
-    for relative in ("api/app.py", "api/industrial.py"):
+    for relative in ("api/app.py", "api/industrial/__init__.py"):
         tree = ast.parse((root / relative).read_text(encoding="utf-8"))
         for node in tree.body:
             if not isinstance(node, FUNCTIONS):

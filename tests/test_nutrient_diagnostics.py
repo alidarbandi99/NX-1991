@@ -1,8 +1,8 @@
 import pytest
 
-from horticalc.chemistry import ALLOWED_TARGET_KEYS
-from horticalc.data_io import Fertilizer, load_molar_masses
-from horticalc.solver import solve_recipe_data
+from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS
+from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
+from horticalc.nutrition.solver import solve_recipe_data
 from tests.test_agrinest_yara_soil import FERTILIZERS, PROFILE, WATER
 
 
@@ -284,7 +284,7 @@ def test_verified_solution_and_unattained_feasible_result_have_different_applica
 def test_unattained_result_is_not_released_even_if_feasible():
     import numpy as np
 
-    from horticalc.nutrient_diagnostics import assess_target_feasibility, build_nutrient_diagnostics
+    from horticalc.nutrition.nutrient_diagnostics import assess_target_feasibility, build_nutrient_diagnostics
 
     rows = build_nutrient_diagnostics({"K": 100}, {"K": 0.0}, {"K": 0.0}, {"K": 75.0}, 0.0)["elements"]
     assessment = assess_target_feasibility(
@@ -363,7 +363,7 @@ def test_npktools_extended_nutrient_ratios_preserve_unknowns_and_explicit_zero()
 
 @pytest.mark.parametrize("side", ["minimum", "maximum"])
 def test_nutrient_bounds_reject_unrepresentable_integer(side):
-    from horticalc.nutrient_diagnostics import normalize_nutrient_bounds
+    from horticalc.nutrition.nutrient_diagnostics import normalize_nutrient_bounds
 
     with pytest.raises(ValueError, match="Nutrient bounds must be finite and nonnegative for K"):
         normalize_nutrient_bounds({"K": {side: 10**400}})

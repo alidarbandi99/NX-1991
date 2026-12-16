@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from horticalc.data_io import Fertilizer, load_molar_masses
-from horticalc.solver import _build_n_total_overshoot_weights, solve_recipe_data
+from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
+from horticalc.nutrition.solver import _build_n_total_overshoot_weights, solve_recipe_data
 
 
 def test_n_total_governor_builds_the_exact_overshoot_weight_vector() -> None:

@@ -1,7 +1,7 @@
 import pytest
 
-from horticalc.data_io import Fertilizer, load_molar_masses
-from horticalc.solver import solve_recipe_data
+from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
+from horticalc.nutrition.solver import solve_recipe_data
 
 
 def test_solver_subtracts_the_exact_osmosis_adjusted_water_calcium() -> None:

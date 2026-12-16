@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from horticalc.data_io import load_molar_masses
+from horticalc.nutrition.data_io import load_molar_masses
 from horticalc.water_lab.report import EQUIVALENT_CHARGES
 
 CASES = [

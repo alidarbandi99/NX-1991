@@ -1,7 +1,7 @@
 import pytest
 
-from horticalc.solution_equilibrium import DeliveryError, assess_solution, solve
-from horticalc.solution_temperature import davies_a, reaction_enthalpies
+from horticalc.nutrition.solution_equilibrium import DeliveryError, assess_solution, solve
+from horticalc.nutrition.solution_temperature import davies_a, reaction_enthalpies
 
 
 @pytest.mark.parametrize(

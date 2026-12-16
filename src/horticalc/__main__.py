@@ -7,7 +7,7 @@ from pathlib import Path
 from . import __version__
 from .core import run_recipe, solve_recipe
 from .paths import resolve_recipe_path, resolve_water_profile_path
-from .solver_config import add_solver_config_arguments, solver_config_overrides_from_args
+from .nutrition.solver_config import add_solver_config_arguments, solver_config_overrides_from_args
 
 
 def _add_common_arguments(parser: argparse.ArgumentParser, recipe_help: str) -> None:
@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> None:
     args_list = list(argv) if argv is not None else sys.argv[1:]
 
     if args_list and args_list[0] == "industrial":
-        from .industrial_runner import industrial_cli
+        from .industrial.industrial_runner import industrial_cli
 
         industrial_cli(args_list[1:])
         return

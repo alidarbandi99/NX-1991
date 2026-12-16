@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { editorNumberDraft, editorNumberText } from "../../frontend/app/editor.js";
+import { editorNumberDraft, editorNumberText } from "../../frontend/app/nutrition/editor.js";
 
 test("fertilizer editor redraw preserves invalid text rather than displaying absence", () => {
   for (const raw of ["0x10", "۱۲٫۳٫۴", "bad", "Infinity"]) {

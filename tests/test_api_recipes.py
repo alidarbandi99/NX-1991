@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 import api.app as api_app
 from horticalc.core import run_recipe
-from horticalc.solver_config import SOLVER_CONFIG_DEFINITIONS
+from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS
 
 
 def test_yaml_filename_normalizes_route_input() -> None:

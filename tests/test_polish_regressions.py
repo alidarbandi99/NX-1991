@@ -2,8 +2,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from horticalc.core import compute_solution
-from horticalc.data_io import Fertilizer, load_fertilizers, load_molar_masses
-from horticalc.solver import solve_recipe_data
+from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses
+from horticalc.nutrition.solver import solve_recipe_data
 
 
 @pytest.mark.parametrize(

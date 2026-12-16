@@ -2,8 +2,8 @@
 
 import pytest
 
-from horticalc.measured_water import balance_water_analysis, total_alkalinity
-from horticalc.solution_equilibrium import calculate_equilibrium_ph, solve
+from horticalc.nutrition.measured_water import balance_water_analysis, total_alkalinity
+from horticalc.nutrition.solution_equilibrium import calculate_equilibrium_ph, solve
 
 # Shomar et al. 2024, Groundwater, DOI 10.1111/gwat.13411, station 104.
 STATION = {

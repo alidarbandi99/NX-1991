@@ -2,8 +2,8 @@ from dataclasses import replace
 
 import pytest
 
-from horticalc.data_io import Fertilizer, load_fertilizers, load_molar_masses, save_fertilizers
-from horticalc.material_quality import _document_assay_bounds, audit_material
+from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses, save_fertilizers
+from horticalc.nutrition.material_quality import _document_assay_bounds, audit_material
 
 
 def test_csv_rejects_impossible_elemental_mass(tmp_path):
@@ -85,7 +85,7 @@ def test_magnisal_hydration_is_documented_not_batch_verified():
 
 
 def test_catalogue_load_reads_molar_masses_once(monkeypatch, tmp_path):
-    import horticalc.data_io as data_io
+    import horticalc.nutrition.data_io as data_io
 
     mm = load_molar_masses()
     calls = []

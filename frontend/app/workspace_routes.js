@@ -1,5 +1,5 @@
 import { preferencePages } from "./settings_routes.js";
-import { normalizeNutritionDetail } from "./nutrition_routes.js";
+import { normalizeNutritionDetail } from "./nutrition/nutrition_routes.js";
 
 // The shell supplies climate routes from the feature package.
 export function createDetailRouter(climateDetailKeys) {

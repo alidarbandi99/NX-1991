@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { farmerNutrientComparison } from "../../frontend/app/solver_printable.js";
+import { farmerNutrientComparison } from "../../frontend/app/nutrition/solver_printable.js";
 const t = key => key;
 const format = String;
 test("prepared delivery comparison exposes deficit, surplus and unknown independently", () => {

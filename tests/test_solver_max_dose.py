@@ -3,8 +3,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from horticalc.data_io import Fertilizer, load_molar_masses
-from horticalc.solver import _bounded_nnls, _nnls, _singleton_supplier_pass, solve_recipe_data
+from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
+from horticalc.nutrition.solver import _bounded_nnls, _nnls, _singleton_supplier_pass, solve_recipe_data
 
 
 def test_bounded_nnls_enforces_multiple_upper_bounds() -> None:

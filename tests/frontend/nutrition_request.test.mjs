@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { nutritionDeliverySettings } from "../../frontend/app/nutrition_request.js";
+import { nutritionDeliverySettings } from "../../frontend/app/nutrition/nutrition_request.js";
 
 test("farmer proposal and final calculation use identical stock projection for every tank count", () => {
   for (let count = 2; count <= 12; count++) {

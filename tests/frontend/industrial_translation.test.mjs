@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import catalogs from "../../frontend/i18n/industrial_ui.js";
-import { industrialText, industrialError } from "../../frontend/app/industrial_display.js";
+import { industrialText, industrialError } from "../../frontend/app/industrial/industrial_display.js";
 
 const translate = locale => key => catalogs[locale]?.[key] ?? catalogs.en[key] ?? key;
 

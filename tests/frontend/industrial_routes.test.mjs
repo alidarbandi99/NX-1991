@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { industrialRoutes } from "../../frontend/app/industrial_routes.js";
+import { industrialRoutes } from "../../frontend/app/industrial/industrial_routes.js";
 import { batchVolumeControlId, destinations, preferenceIds, preferencePages } from "../../frontend/app/settings_routes.js";
 
 test("settings and industrial overview share canonical navigation anchors without altering command scope", () => {

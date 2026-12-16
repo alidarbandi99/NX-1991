@@ -2,9 +2,9 @@ import struct
 
 import pytest
 
-from horticalc.industrial_measurements import LiveInstrumentation, read_instrumentation
-from horticalc.industrial_modbus import ModbusError
-from horticalc.injection_equipment import EquipmentProfile
+from horticalc.industrial.industrial_measurements import LiveInstrumentation, read_instrumentation
+from horticalc.industrial.industrial_modbus import ModbusError
+from horticalc.industrial.injection_equipment import EquipmentProfile
 
 
 class RegisterPeer:

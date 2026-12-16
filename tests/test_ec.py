@@ -3,8 +3,8 @@ import math
 import pytest
 
 from horticalc.core import compute_solution
-from horticalc.data_io import load_fertilizers, load_molar_masses
-from horticalc.ec import (
+from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
+from horticalc.nutrition.ec import (
     FALLBACK_LAMBDA_25,
     MCCLESKEY_PARAMS,
     _ionic_strength,

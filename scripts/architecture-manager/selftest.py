@@ -49,4 +49,11 @@ with tempfile.TemporaryDirectory() as td:
     assert len(report['metrics']['type_only'])==1
     assert report['cycles']==[['src/horticalc/chemistry.py','src/horticalc/metrics.py']]
     assert report['metrics']['physical_locations']['src/horticalc/metrics.py']=='shared-parent'
+with tempfile.TemporaryDirectory() as td:
+    t=Path(td);src=t/'original';src.mkdir()
+    put(src,'src/horticalc/nutrition/public_v1.py','class NutritionRecipeV1: pass\n_secret = 1\n')
+    put(src,'src/horticalc/industrial/consumer.py','from ..nutrition.public_v1 import _secret\n')
+    run('audit',src,'--report',t/'report.json')
+    report=json.loads((t/'report.json').read_text())
+    assert any(row['kind']=='private-symbol-import' and row['evidence']==['_secret'] for row in report['issues'])
 print('PASS: relocation, Unicode import offsets, token repair, protected consumer rejection, input preservation, verify, guard, static markup reads, inline overrides and fixed point')

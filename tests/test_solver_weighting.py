@@ -1,7 +1,7 @@
 import numpy as np
 
-from horticalc.data_io import Fertilizer
-from horticalc.solver import (
+from horticalc.nutrition.data_io import Fertilizer
+from horticalc.nutrition.solver import (
     _fertilizer_element_contrib_per_g,
     _score_percent_errors,
     _singleton_supplier_pass,

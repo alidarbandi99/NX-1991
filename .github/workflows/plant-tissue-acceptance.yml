@@ -6,8 +6,9 @@ on:
     paths:
       - 'frontend/app/tissue/**'
       - 'src/horticalc/tissue*'
-      - 'src/horticalc/plant_tissue.py'
-      - 'api/plant_tissue.py'
+      - 'src/horticalc/tissue/**'
+      - 'src/horticalc/tissue/plant_tissue.py'
+      - 'api/plant_tissue/**'
       # The browser acceptance also exercises shared startup and routing.
       - 'frontend/app/main.js'
       - 'frontend/app/notifications.js'
@@ -15,7 +16,7 @@ on:
       - 'frontend/app/api.js'
       - 'frontend/app/science_modules.js'
       - 'frontend/app/climate/**'
-      - 'frontend/app/stocks.js'
+      - 'frontend/app/industrial/stocks.js'
       - 'frontend/i18n/runtime.js'
       - 'frontend/styles/tissue-mobile.css'
       - 'frontend/styles/tissue-atlas-skin.css'
@@ -65,5 +66,5 @@ jobs:
           python -m pytest -ra tests/test_frontend_browser_smoke.py -k tissue_workspace_smoke
       - name: Check production and test source formatting and lint
         run: |
-          python -m ruff format --check src/horticalc/plant_tissue.py src/horticalc/tissue_diagnosis.py src/horticalc/tissue_balance.py api/plant_tissue.py tests/test_plant_tissue.py tests/test_tissue_diagnosis.py tests/test_tissue_balance.py
-          python -m ruff check src/horticalc/plant_tissue.py src/horticalc/tissue_diagnosis.py src/horticalc/tissue_balance.py api/plant_tissue.py tests/test_plant_tissue.py tests/test_tissue_diagnosis.py tests/test_tissue_balance.py
+          python -m ruff format --check src/horticalc/tissue/plant_tissue.py src/horticalc/tissue/tissue_diagnosis.py src/horticalc/tissue/tissue_balance.py api/plant_tissue/__init__.py tests/test_plant_tissue.py tests/test_tissue_diagnosis.py tests/test_tissue_balance.py
+          python -m ruff check src/horticalc/tissue/plant_tissue.py src/horticalc/tissue/tissue_diagnosis.py src/horticalc/tissue/tissue_balance.py api/plant_tissue/__init__.py tests/test_plant_tissue.py tests/test_tissue_diagnosis.py tests/test_tissue_balance.py

@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from ..science_reference.soil_interpreter import diagnose_manual
+from .soil_interpreter import diagnose_manual
 
 
 def soil_diagnostic_context_v1(sample: dict) -> tuple[dict, ...]:

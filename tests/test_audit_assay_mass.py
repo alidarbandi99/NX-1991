@@ -1,9 +1,9 @@
 import pytest
 
 from horticalc.core import compute_solution
-from horticalc.data_io import Fertilizer, load_fertilizers, load_molar_masses
-from horticalc.material_quality import audit_material
-from horticalc.solver import solve_recipe_data
+from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses
+from horticalc.nutrition.material_quality import audit_material
+from horticalc.nutrition.solver import solve_recipe_data
 
 
 def test_reject_impossible_ordinary_assay_without_mutating_bank(api_client):

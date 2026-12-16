@@ -24,7 +24,7 @@ def profile():
 
 
 def test_equipment_profile_and_draft_binding(api_client):
-    from horticalc.solver_history import snapshot_fingerprint
+    from horticalc.nutrition.solver_history import snapshot_fingerprint
 
     equipment = profile()
     validated = api_client.post("/stock-solutions/equipment-profile/validate", json=equipment)
@@ -204,7 +204,7 @@ def test_c16_module_requires_distinct_inputs(api_client):
 
 
 def test_c16_user_declared_pump_nameplate_and_reagent_concentration(api_client):
-    from horticalc.injection_equipment import PHReagentDeclaration
+    from horticalc.industrial.injection_equipment import PHReagentDeclaration
 
     equipment = profile()
     equipment["pump_nameplates"] = {"A": {"model": "declared", "serial_number": "123", "rated_power_kw": 0.75}}

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from horticalc.nutrient_diagnostics import assess_target_feasibility, build_nutrient_diagnostics
+from horticalc.nutrition.nutrient_diagnostics import assess_target_feasibility, build_nutrient_diagnostics
 
 
 def test_zero_cannot_be_reached_when_water_alone_exceeds_it():

@@ -6,8 +6,8 @@ import {
   buildSolverConfigPayload,
   normalizeSolverConfigDefinitions,
   sanitizeSolverConfig,
-} from "../../frontend/app/solver_config.js";
-import { buildSolvePayload, formatClipboardIonLabel, parseNutrientLimitInputs } from "../../frontend/app/solver_payload.js";
+} from "../../frontend/app/nutrition/solver_config.js";
+import { buildSolvePayload, formatClipboardIonLabel, parseNutrientLimitInputs } from "../../frontend/app/nutrition/solver_payload.js";
 
 const fallback = [
   { key: "solver_model", type: "string", defaultValue: "nnls_tuning", choices: ["mass_nnls", "hierarchical", "nnls_tuning"] },

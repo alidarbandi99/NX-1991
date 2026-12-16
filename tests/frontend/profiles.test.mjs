@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { sortFavoriteProfiles } from "../../frontend/app/profiles.js";
+import { sortFavoriteProfiles } from "../../frontend/app/nutrition/profiles.js";
 
 test("profile favorites sort first without changing order inside either group", () => {
   const profiles = [

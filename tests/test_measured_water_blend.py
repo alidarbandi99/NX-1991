@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.data_io import load_molar_masses
+from horticalc.nutrition.data_io import load_molar_masses
 
 
 def test_same_measured_blend_reaches_calculator_and_solver(api_client):

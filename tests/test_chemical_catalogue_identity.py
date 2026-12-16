@@ -1,7 +1,7 @@
 from dataclasses import replace
 
-from horticalc.data_io import Fertilizer, load_fertilizers
-from horticalc.material_quality import chemical_catalogue_identity
+from horticalc.nutrition.data_io import Fertilizer, load_fertilizers
+from horticalc.nutrition.material_quality import chemical_catalogue_identity
 
 
 def test_every_active_catalogue_record_has_distinct_stable_chemical_id(api_client):
@@ -56,7 +56,7 @@ def test_custom_unbranded_family_does_not_inherit_factory_id():
 
 
 def test_declared_npk_calculates_without_brand_or_batch_document(api_client):
-    from horticalc.data_io import load_molar_masses
+    from horticalc.nutrition.data_io import load_molar_masses
 
     name = "NPK 12-12-36 standard"
     response = api_client.put(
@@ -161,7 +161,7 @@ def test_saved_nutrient_solution_rejects_alias_collision(api_client):
 
 
 def test_renamed_factory_material_retains_persisted_identifier(api_client):
-    from horticalc.data_io import load_fertilizers
+    from horticalc.nutrition.data_io import load_fertilizers
 
     rows = api_client.get("/fertilizers").json()
     material = next(row for row in rows if row["name"] == "KNO₃")
@@ -191,7 +191,7 @@ def test_duplicate_persisted_factory_identifier_is_rejected(api_client):
 
 def test_automatic_user_overlay_and_saved_recipe_migration(isolated_app_root):
     from horticalc import paths
-    from horticalc.data_io import load_recipe, safe_load_yaml
+    from horticalc.nutrition.data_io import load_recipe, safe_load_yaml
 
     shipped = load_fertilizers()
     material = shipped["KNO₃"]
@@ -227,7 +227,7 @@ def test_automatic_user_overlay_and_saved_recipe_migration(isolated_app_root):
 
 def test_saved_recipe_reopens_after_factory_title_changes(api_client, isolated_app_root):
     from horticalc import paths
-    from horticalc.data_io import safe_load_yaml
+    from horticalc.nutrition.data_io import safe_load_yaml
 
     rows = api_client.get("/fertilizers").json()
     material = next(row for row in rows if row["name"] == "KNO₃")

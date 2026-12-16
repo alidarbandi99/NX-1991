@@ -846,7 +846,7 @@ def test_signed_gateway_rejects_bad_evidence_in_api_and_session(api_client, faul
 def test_gateway_durable_acceptance_and_explicit_recovery(api_client, monkeypatch, isolated_app_root):
     from types import SimpleNamespace
 
-    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: 101))
+    monkeypatch.setattr("horticalc.industrial.injection_gateway.time", SimpleNamespace(time=lambda: 101))
     payload, key = _signed_gateway_payload(api_client)
     settings = payload["session_preview"]
     frame = settings["gateway_frame"]
@@ -920,7 +920,7 @@ def test_gateway_acceptance_owns_time_and_requires_signature(api_client, monkeyp
 
     payload, _ = _signed_gateway_payload(api_client)
     settings = payload["session_preview"]
-    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: 10000))
+    monkeypatch.setattr("horticalc.industrial.injection_gateway.time", SimpleNamespace(time=lambda: 10000))
     request = {
         "profile": settings["profile"],
         "frame": settings["gateway_frame"],
@@ -1027,7 +1027,7 @@ def test_c11_counter_conversion_failure_preserves_calibrated_flow(api_client):
 def test_c11_signed_monitor_stale_counter_does_not_expire_valid_flow(api_client, monkeypatch):
     from types import SimpleNamespace
 
-    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: 101))
+    monkeypatch.setattr("horticalc.industrial.injection_gateway.time", SimpleNamespace(time=lambda: 101))
     payload, key = _signed_gateway_payload(api_client)
     settings = payload["session_preview"]
     frame = settings["gateway_frame"]
@@ -1127,7 +1127,7 @@ def test_c11_signed_gateway_process_readings_are_bound_to_signature_and_time(api
 def test_c11_signed_fault_diagnostic_keeps_independent_flow_without_accepting_frame(api_client, monkeypatch):
     from types import SimpleNamespace
 
-    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: 101))
+    monkeypatch.setattr("horticalc.industrial.injection_gateway.time", SimpleNamespace(time=lambda: 101))
     payload, key = _signed_gateway_payload(api_client)
     settings = payload["session_preview"]
     frame = settings["gateway_frame"]
@@ -2177,7 +2177,7 @@ def test_c16_unreconciled_acid_is_returned_to_upstream_recipe(api_client, mode):
 
 
 def test_c16_temperature_specific_ec_uses_shared_inventory_model(api_client):
-    from horticalc.ec import compute_ec
+    from horticalc.nutrition.ec import compute_ec
 
     payload = _payload(api_client)
     mode = {"industrial_review": True}
@@ -2656,8 +2656,8 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
 
 
 def test_c16_sensor_evidence_requires_calibration_and_coherence(api_client):
-    from horticalc.injection_equipment import EquipmentProfile
-    from horticalc.injection_session import acid_sensor_evidence
+    from horticalc.industrial.injection_equipment import EquipmentProfile
+    from horticalc.industrial.injection_session import acid_sensor_evidence
 
     equipment = _payload(api_client)["session_preview"]["profile"]
     equipment["ph_reagent_channels"] = {"acid": "B"}
@@ -2727,7 +2727,7 @@ def test_c16_sensor_evidence_requires_calibration_and_coherence(api_client):
 def test_c16_feedback_uses_existing_dose_and_waits_for_mixing():
     from types import SimpleNamespace
 
-    from horticalc.injection_control import AcidFeedbackPolicy, review_acid_feedback
+    from horticalc.industrial.injection_control import AcidFeedbackPolicy, review_acid_feedback
 
     policy = AcidFeedbackPolicy(
         tolerance_ph=0.1,
@@ -2809,7 +2809,7 @@ def test_c16_signed_four_sensor_monitor_rejects_calibration_fault_and_replay(api
     from types import SimpleNamespace
 
     clock = SimpleNamespace(now=101.0)
-    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: clock.now))
+    monkeypatch.setattr("horticalc.industrial.injection_gateway.time", SimpleNamespace(time=lambda: clock.now))
     payload, key = _signed_gateway_payload(api_client)
     settings = payload["session_preview"]
     profile = settings["profile"]

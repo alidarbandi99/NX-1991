@@ -2,9 +2,9 @@
 
 The Solver chooses non-negative fertilizer doses for elemental concentration
 targets. Its standard optimization is non-negative least squares (NNLS). The
-implementation is split between `src/horticalc/solver.py`, the configuration
-contract in `src/horticalc/solver_config.py`, and the staged linear program in
-`src/horticalc/priority_solver.py`.
+implementation is split between `src/horticalc/nutrition/solver.py`, the configuration
+contract in `src/horticalc/nutrition/solver_config.py`, and the staged linear program in
+`src/horticalc/nutrition/priority_solver.py`.
 
 ## Inputs and constraints
 
@@ -18,7 +18,7 @@ A solve provides:
 - urea handling and Solver configuration.
 
 Target keys must belong to `ALLOWED_TARGET_KEYS` in
-`src/horticalc/chemistry.py`. Values and fixed doses must be finite and
+`src/horticalc/nutrition/chemistry.py`. Values and fixed doses must be finite and
 non-negative. Each allowed fertilizer name is unique, and every fixed-dose
 fertilizer must also be allowed.
 

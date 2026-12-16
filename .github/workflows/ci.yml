@@ -97,7 +97,7 @@ jobs:
           import json
           import os
           from pathlib import Path
-          from horticalc.fertilizer_migration import prepare_factory_migration
+          from horticalc.nutrition.fertilizer_migration import prepare_factory_migration
 
           destination = Path(os.environ["RUNNER_TEMP"]) / "chemical-catalogue-v1"
           result = prepare_factory_migration(Path.cwd(), destination)

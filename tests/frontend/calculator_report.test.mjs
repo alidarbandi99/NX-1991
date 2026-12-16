@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCalculatorClipboardText } from "../../frontend/app/calculator_report.js";
+import { buildCalculatorClipboardText } from "../../frontend/app/nutrition/calculator_report.js";
 
 test("calculator report receives result and water context without constructing a controller", () => {
   const t = key => key;

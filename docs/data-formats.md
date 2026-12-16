@@ -18,7 +18,7 @@ user file reveals the shipped version again.
 
 Path resolution and portable-directory creation are owned by
 `src/horticalc/paths.py`; CSV/YAML loading and saving are owned by
-`src/horticalc/data_io.py`.
+`src/horticalc/nutrition/data_io.py`.
 
 ## Canonical units
 
@@ -46,7 +46,7 @@ The catalogue begins with these fields:
 | `SolverMaxDosePerL` | Optional non-negative variable Solver limit |
 
 Remaining numeric columns are composition mass fractions. Supported forms are
-defined by `COMP_COLS` in `src/horticalc/chemistry.py`: nitrogen forms, common
+defined by `COMP_COLS` in `src/horticalc/nutrition/chemistry.py`: nitrogen forms, common
 oxides and salts, and trace elements. For example, `0.14` is 14% by mass.
 
 For a canonical dose:
@@ -74,7 +74,7 @@ mg_per_l:
 `osmosis_percent` is between `0` and `100`. Horticalc multiplies every source-
 water concentration by `1 - osmosis_percent / 100`; RO water is modelled as
 `0 mg/L`. Accepted water keys are `ALLOWED_WATER_KEYS` in
-`src/horticalc/chemistry.py`.
+`src/horticalc/nutrition/chemistry.py`.
 
 ## Calculator recipes
 
@@ -131,7 +131,7 @@ stock solubility. Missing evidence remains explicitly unresolved.
 ### Stock preparation attachment
 
 Recipes may contain an optional `stock_solution` object. Its validated schema
-is `StockSettings` in `src/horticalc/stock_solutions.py`. Optional
+is `StockSettings` in `src/horticalc/industrial/stock_solutions.py`. Optional
 `temperature_min_c`, `temperature_c` and `temperature_max_c` fields on each
 tank are ordered liquid temperatures. Operational plans use the default
 `temperature_policy: fixed_25` regardless of previously recorded temperatures;
@@ -208,13 +208,13 @@ solver_config:
 ```
 
 Targets are elemental `mg/L`; accepted keys are `ALLOWED_TARGET_KEYS` in
-`src/horticalc/chemistry.py`. `K2O`, `P2O5`, and `SO4` are composition forms,
+`src/horticalc/nutrition/chemistry.py`. `K2O`, `P2O5`, and `SO4` are composition forms,
 not target aliases. `S` means elemental sulfur.
 
 A target profile may also store a complete Solver setup: `liters`,
 `water_profile`, `osmosis_percent`, `fertilizers_allowed`, `fixed_grams`,
 `urea_as_nh4`, and `solver_config`. The normalization contract shared by API
-and YAML is in `src/horticalc/nutrient_profiles.py`.
+and YAML is in `src/horticalc/nutrition/nutrient_profiles.py`.
 
 ## Sulfur conversion and profile sources
 
@@ -239,7 +239,7 @@ The authoritative mapping is `CalcResult.to_dict()` in `src/horticalc/core.py`.
 
 Solver JSON returns the actual solver model, fertilizer doses,
 `objective_elements`, target and achieved concentrations, residuals, and
-priority audit data. `SolveResult.to_dict()` in `src/horticalc/solver.py` owns
+priority audit data. `SolveResult.to_dict()` in `src/horticalc/nutrition/solver.py` owns
 the authoritative mapping. The HTTP representations are available in generated
 OpenAPI as described in [HTTP API](api.md).
 

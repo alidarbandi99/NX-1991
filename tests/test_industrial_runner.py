@@ -11,8 +11,8 @@ import time
 
 import pytest
 
-from horticalc.industrial_modbus import ModbusError, ModbusTCP
-from horticalc.industrial_runner import (
+from horticalc.industrial.industrial_modbus import ModbusError, ModbusTCP
+from horticalc.industrial.industrial_runner import (
     ConnectionProbeConfig,
     LocalRunConfig,
     TCPEndpoint,
@@ -21,10 +21,10 @@ from horticalc.industrial_runner import (
     run_session,
     wired_exclusive,
 )
-from horticalc.industrial_serial import NativeSerial
-from horticalc.industrial_session import LocalInjectionSession
-from horticalc.injection_equipment import EquipmentProfile, RTUEndpoint
-from horticalc.modbus_read import crc16
+from horticalc.industrial.industrial_serial import NativeSerial
+from horticalc.industrial.industrial_session import LocalInjectionSession
+from horticalc.industrial.injection_equipment import EquipmentProfile, RTUEndpoint
+from horticalc.industrial.modbus_read import crc16
 
 
 @pytest.mark.parametrize("host", ["8.8.8.8", "example.com", "0.0.0.0", "224.0.0.1"])
@@ -143,7 +143,7 @@ def test_native_serial_explicit_port_parameters(monkeypatch):
         from types import SimpleNamespace
 
         monkeypatch.setattr(
-            "horticalc.industrial_serial.os",
+            "horticalc.industrial.industrial_serial.os",
             SimpleNamespace(name="posix", stat=lambda _: SimpleNamespace(st_mode=stat.S_IFCHR)),
         )
     calls = []
@@ -330,7 +330,7 @@ def test_wired_profile_endpoint_changes_fingerprint():
 
 
 def test_wired_owner_excludes_second_connection(tmp_path, monkeypatch):
-    monkeypatch.setattr("horticalc.industrial_runner.user_dir", lambda: tmp_path)
+    monkeypatch.setattr("horticalc.industrial.industrial_runner.user_dir", lambda: tmp_path)
     with wired_exclusive(), pytest.raises(ValueError, match="Another industrial connection"), wired_exclusive():
         pytest.fail("Second owner acquired the connection")
     with wired_exclusive():
@@ -367,9 +367,9 @@ def test_rtu_rejects_trailing_byte_on_native_stream():
 
 
 def test_wired_owner_excludes_separate_process(tmp_path, monkeypatch):
-    monkeypatch.setattr("horticalc.industrial_runner.user_dir", lambda: tmp_path)
+    monkeypatch.setattr("horticalc.industrial.industrial_runner.user_dir", lambda: tmp_path)
     program = (
-        "import sys; from pathlib import Path; import horticalc.industrial_runner as runner\n"
+        "import sys; from pathlib import Path; import horticalc.industrial.industrial_runner as runner\n"
         "runner.user_dir = lambda: Path(sys.argv[1])\n"
         "with runner.wired_exclusive(): print('acquired')\n"
     )
@@ -431,7 +431,7 @@ def test_rtu_rejects_interrupted_frame():
 
 
 def test_recipe_independent_wired_monitor_retains_counter_continuity(isolated_app_root):
-    from horticalc.industrial_runner import WiredMonitorRequest, read_wired_monitor
+    from horticalc.industrial.industrial_runner import WiredMonitorRequest, read_wired_monitor
 
     def receive(stream, size):
         data = b""
@@ -524,7 +524,7 @@ def test_recipe_independent_wired_monitor_retains_counter_continuity(isolated_ap
 
 
 def test_c11_wired_monitor_isolates_counter_and_process_faults_over_tcp(isolated_app_root):
-    from horticalc.industrial_runner import WiredMonitorRequest, read_wired_monitor
+    from horticalc.industrial.industrial_runner import WiredMonitorRequest, read_wired_monitor
 
     profile = _probe_profile()
     profile["transport"] = "modbus_tcp"
@@ -725,7 +725,7 @@ def test_c13_daily_legacy_counter_uses_flow_sample_time_not_export_cycle(tmp_pat
 
 
 def test_c14_terminal_clock_regression_preserves_verified_journal(api_client, tmp_path, monkeypatch):
-    from horticalc.injection_session import SessionPreviewSettings
+    from horticalc.industrial.injection_session import SessionPreviewSettings
     from tests.test_injection_session import _payload
 
     settings = SessionPreviewSettings.model_validate(_payload(api_client)["session_preview"])
@@ -749,7 +749,7 @@ def test_c14_terminal_clock_regression_preserves_verified_journal(api_client, tm
             },
         }
     )
-    monkeypatch.setattr("horticalc.industrial_session.time.time", lambda: 99)
+    monkeypatch.setattr("horticalc.industrial.industrial_session.time.time", lambda: 99)
     session.record_interruption(settings, RuntimeError("Clock regressed"))
     records = [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()]
     assert records[-1]["evaluated_at_s"] == 100
@@ -764,8 +764,8 @@ def test_c14_terminal_clock_regression_preserves_verified_journal(api_client, tm
 
 
 def _c14_local_fixture(api_client, tmp_path):
-    from horticalc.injection_equipment import LiveInstrumentation
-    from horticalc.injection_session import SessionPreviewSettings
+    from horticalc.industrial.injection_equipment import LiveInstrumentation
+    from horticalc.industrial.injection_session import SessionPreviewSettings
     from tests.test_injection_session import _payload
 
     payload = _payload(api_client)
@@ -855,7 +855,7 @@ def test_c14_scan_deadline_rejects_before_any_observed_record(api_client, tmp_pa
 
     plan, settings, new_session, calls, journal = _c14_local_fixture(api_client, tmp_path)
     ticks = iter((0, settings.max_sample_age_s + 1))
-    monkeypatch.setattr("horticalc.industrial_modbus.time", SimpleNamespace(monotonic=lambda: next(ticks)))
+    monkeypatch.setattr("horticalc.industrial.industrial_modbus.time", SimpleNamespace(monotonic=lambda: next(ticks)))
     session = new_session()
     with pytest.raises(ModbusError, match="read cycle timed out"):
         session.step(plan, settings)
@@ -867,7 +867,7 @@ def test_c14_scan_deadline_rejects_before_any_observed_record(api_client, tmp_pa
 
 
 def test_c16_process_csv_values_distinguish_measured_and_estimated():
-    from horticalc.industrial_runner import _process_csv_values
+    from horticalc.industrial.industrial_runner import _process_csv_values
 
     record = {
         "evaluated_at_s": 100,
@@ -893,7 +893,7 @@ def test_c16_process_csv_values_distinguish_measured_and_estimated():
 
 
 def test_c16_wired_four_sensor_monitor_over_tcp(isolated_app_root):
-    from horticalc.industrial_runner import WiredMonitorRequest, read_wired_monitor
+    from horticalc.industrial.industrial_runner import WiredMonitorRequest, read_wired_monitor
 
     profile = _probe_profile()
     profile["transport"] = "modbus_tcp"

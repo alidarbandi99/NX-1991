@@ -63,10 +63,10 @@ def test_soil_has_only_opt_in_read_only_context():
 def test_import_boundaries():
     folders = ROOT / "src/horticalc/science_reference"
     sources = {
-        "soil": list(folders.glob("soil_*.py")),
+        "soil": list((ROOT / "src/horticalc/soil").glob("*.py")) + list(folders.glob("soil_*.py")),
         "climate": list((folders / "climate_core").glob("*.py")),
         "tissue": [
-            ROOT / "src/horticalc" / name for name in ("plant_tissue.py", "tissue_diagnosis.py", "tissue_balance.py")
+            ROOT / "src/horticalc/tissue" / name for name in ("plant_tissue.py", "tissue_diagnosis.py", "tissue_balance.py")
         ],
     }
     blocked = {
@@ -76,7 +76,7 @@ def test_import_boundaries():
             "tissue_diagnosis",
             "tissue_balance",
             "horticalc.core",
-            "horticalc.solver",
+            "horticalc.nutrition.solver",
         ),
         "climate": (
             "soil_",
@@ -84,9 +84,9 @@ def test_import_boundaries():
             "tissue_diagnosis",
             "tissue_balance",
             "horticalc.core",
-            "horticalc.solver",
+            "horticalc.nutrition.solver",
         ),
-        "tissue": ("soil_", "climate_core", "horticalc.core", "horticalc.solver"),
+        "tissue": ("soil_", "climate_core", "horticalc.core", "horticalc.nutrition.solver"),
     }
     for domain, paths in sources.items():
         assert paths

@@ -2,7 +2,7 @@ import { reportUnit } from "../i18n/units.js";
 export { reportUnit };
 // Presentation only: canonical engine values and units are never rounded or mutated.
 import { practicalMassParts, reportNumber } from "./formatting.js";
-import { materialLabel, compactFertilizerLabel } from "./fertilizer_identity.js";
+import { materialLabel, compactFertilizerLabel } from "./nutrition/fertilizer_identity.js";
 export { reportNumber };
 export function reportQuantity(value,unit,locale="en") {
   return Number.isFinite(value)?reportNumber(value,locale)+" "+reportUnit(unit,locale):"—";

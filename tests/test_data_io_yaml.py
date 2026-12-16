@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-import horticalc.data_io as data_io
-from horticalc.data_io import (
+import horticalc.nutrition.data_io as data_io
+from horticalc.nutrition.data_io import (
     load_molar_masses,
     load_nutrient_solution_data,
     load_recipe,

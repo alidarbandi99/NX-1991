@@ -2,7 +2,7 @@
 
 Horticalc calculates electrical conductivity from the ion concentrations
 produced by the chemistry core. It does not estimate EC from a ppm/TDS factor.
-The implementation is `src/horticalc/ec.py`.
+The implementation is `src/horticalc/nutrition/ec.py`.
 
 ## Model
 

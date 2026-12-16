@@ -36,8 +36,8 @@ def test_manual_solver_imports_and_runs_without_stock_or_plc():
             "-c",
             """
 import sys
-from horticalc.data_io import load_molar_masses, load_fertilizers
-from horticalc.recommendation import solve_nutrition
+from horticalc.nutrition.data_io import load_molar_masses, load_fertilizers
+from horticalc.nutrition.recommendation import solve_nutrition
 result = solve_nutrition({"liters":10,"targets":{"K":50},"fertilizers_allowed":["KNO₃"]},
     ferts=load_fertilizers(), mm=load_molar_masses(), water_profile_data={"mg_per_l":{}})
 assert result["fertilizers"]
@@ -46,3 +46,22 @@ assert not any(k.startswith(("horticalc.stock_", "horticalc.injection_", "hortic
         ],
         check=True,
     )
+
+
+def test_scientific_ports_preserve_single_implementation():
+    from horticalc.nutrition import analysis_v1, assay_v1, equilibrium_v1
+    from horticalc.nutrition import material_quality, nutrition_calculation, solution_equilibrium
+
+    assert analysis_v1.compute_solution is nutrition_calculation.compute_solution
+    assert assay_v1.validate_assay_mass is material_quality.validate_assay_mass
+    assert equilibrium_v1.solve is solution_equilibrium.solve
+
+
+def test_http_compatibility_names_point_to_their_domain():
+    from api import nutrition_payload
+    from api.industrial import payload_v1 as industrial
+    from api.nutrition import payload_v1 as nutrition
+
+    assert nutrition_payload.StockPlanRequest is industrial.StockPlanRequest
+    assert nutrition_payload.SolveResponse is nutrition.SolveResponse
+    assert industrial.StockPlanRequest.model_fields["recipe"].annotation is nutrition.RecipeRequest

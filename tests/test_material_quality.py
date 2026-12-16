@@ -2,8 +2,8 @@ from dataclasses import replace
 
 import pytest
 
-from horticalc.data_io import Fertilizer, load_fertilizers, load_molar_masses
-from horticalc.material_quality import audit_material, reference_identities, validate_identity_declaration
+from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses
+from horticalc.nutrition.material_quality import audit_material, reference_identities, validate_identity_declaration
 
 
 def test_reference_catalogue_and_bound_assay():
@@ -79,7 +79,7 @@ def test_chemical_boundary_preserves_nutrient_calculation(legacy_api_client):
 
 
 def test_identity_declaration_round_trips_through_csv(tmp_path):
-    from horticalc.data_io import save_fertilizers
+    from horticalc.nutrition.data_io import save_fertilizers
 
     declaration = {"identity_id": "idn-potassium-nitrate", "source": "chemical formula reference"}
     material = Fertilizer("reviewed", False, 1, {"NO3": 0.1}, chemistry_identity=declaration)

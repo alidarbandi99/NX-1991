@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 import api.app as api_app
 from horticalc import paths
-from horticalc.solver_history import (
+from horticalc.nutrition.solver_history import (
     SOLVER_HISTORY_SCHEMA_VERSION,
     SolverHistoryReadError,
     accept_solver_snapshot,

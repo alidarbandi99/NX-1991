@@ -147,9 +147,9 @@ def test_stock_solubility_and_invalid_injector_flow_are_visible(api_client):
 
 
 def test_stock_reference_requires_measured_temperature_and_matching_grade():
-    from horticalc.data_io import load_fertilizers
-    from horticalc.stock_solubility import screen_stock_solubility
-    from horticalc.stock_solutions import material_fingerprint
+    from horticalc.nutrition.data_io import load_fertilizers
+    from horticalc.industrial.stock_solubility import screen_stock_solubility
+    from horticalc.industrial.stock_solutions import material_fingerprint
 
     fingerprint = material_fingerprint(load_fertilizers()["KNO₃"])
     known = screen_stock_solubility("KNO₃", "g", 100, 20, fingerprint)
@@ -310,9 +310,9 @@ def test_lab_21666_recipe_delivers_same_fertilizer_inventory(api_client, mode, c
     ],
 )
 def test_extended_single_product_reference_coverage(name, limit):
-    from horticalc.data_io import load_fertilizers
-    from horticalc.stock_solubility import screen_stock_solubility
-    from horticalc.stock_solutions import material_fingerprint
+    from horticalc.nutrition.data_io import load_fertilizers
+    from horticalc.industrial.stock_solubility import screen_stock_solubility
+    from horticalc.industrial.stock_solutions import material_fingerprint
 
     fingerprint = material_fingerprint(load_fertilizers()[name])
     result = screen_stock_solubility(name, "g", limit / 2, 20, fingerprint)
@@ -330,7 +330,7 @@ def test_extended_single_product_reference_coverage(name, limit):
 
 
 def test_uncovered_catalogue_product_reports_concentration_without_limit():
-    from horticalc.stock_solubility import screen_stock_solubility
+    from horticalc.industrial.stock_solubility import screen_stock_solubility
 
     result = screen_stock_solubility("unknown product", "g", 12, 20, "unknown")
     assert result["status"] == "not_checked"
@@ -341,9 +341,9 @@ def test_uncovered_catalogue_product_reports_concentration_without_limit():
 
 
 def test_manufacturer_map_reference_uses_product_specific_assay():
-    from horticalc.data_io import load_fertilizers
-    from horticalc.stock_solubility import screen_stock_solubility
-    from horticalc.stock_solutions import material_fingerprint
+    from horticalc.nutrition.data_io import load_fertilizers
+    from horticalc.industrial.stock_solubility import screen_stock_solubility
+    from horticalc.industrial.stock_solutions import material_fingerprint
 
     name = "Haifa MAP Monoammoniumphosphat MAP 12-61-0"
     fingerprint = material_fingerprint(load_fertilizers()[name])
@@ -529,7 +529,7 @@ def test_priority07_ab_unequal_ratios_and_equipment_review(api_client):
 
 
 def test_priority07_common_capacity_and_bound_controller_draft(api_client):
-    from horticalc.solver_history import snapshot_fingerprint
+    from horticalc.nutrition.solver_history import snapshot_fingerprint
 
     recipe = {"liters": 1000, "fertilizers": [{"name": "KNO₃", "grams": 10}, {"name": "KH₂PO₄", "grams": 10}]}
     settings = {
@@ -684,7 +684,7 @@ def test_priority07_injection_uses_prepared_inventory_without_reentry(api_client
 
 
 def test_priority07_industrial_defaults_and_micronutrient_reservation(api_client):
-    from horticalc.stock_solutions import StockSettings
+    from horticalc.industrial.stock_solutions import StockSettings
 
     assert StockSettings().tanks["A"].liters == 1
     for mode in ("ab", "multi"):

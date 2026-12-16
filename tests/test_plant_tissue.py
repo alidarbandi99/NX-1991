@@ -2,7 +2,7 @@
 
 import pytest
 
-from horticalc.plant_tissue import (
+from horticalc.tissue.plant_tissue import (
     ELEMENTS,
     MACRO,
     CommercialRequest,

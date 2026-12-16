@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildSolverConfigPayload } from "../../frontend/app/solver_config.js";
-import { isPrioritizedModel, solverModelLabel, targetPrioritySummary } from "../../frontend/app/solver_presentation.js";
-import { diagnosticWarningLines } from "../../frontend/app/solver_diagnostic_warnings.js";
+import { buildSolverConfigPayload } from "../../frontend/app/nutrition/solver_config.js";
+import { isPrioritizedModel, solverModelLabel, targetPrioritySummary } from "../../frontend/app/nutrition/solver_presentation.js";
+import { diagnosticWarningLines } from "../../frontend/app/nutrition/solver_diagnostic_warnings.js";
 
 test("relative minimax UI selects all declared nitrogen forms and sulfur, with priorities", () => {
   const definitions = [

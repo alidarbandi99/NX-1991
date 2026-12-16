@@ -37,7 +37,7 @@ Windows PowerShell:
 
 FastAPI publishes the exact request and response schemas at `/docs` and
 `/openapi.json`. Those generated schemas, the Pydantic models in `api/app.py`,
-and the domain keys in `src/horticalc/chemistry.py` own field-level truth.
+and the domain keys in `src/horticalc/nutrition/chemistry.py` own field-level truth.
 
 ## Calculate
 
@@ -699,9 +699,9 @@ pump curves and shared capacity. This is a candidate only; it can change deliver
 not the saved nutrient targets. Acid/organic/other channels and direct transfer are excluded.
 The preview remains non-executable. No automatic acid adjustment is added.
 
-The local Python transport in `horticalc.industrial_modbus` supports TCP socket transactions
+The local Python transport in `horticalc.industrial.industrial_modbus` supports TCP socket transactions
 and RTU over a caller-provided timeout-bounded serial stream. The local
-`horticalc.industrial_session.LocalInjectionSession` reads declared flowmeter registers,
+`horticalc.industrial.industrial_session.LocalInjectionSession` reads declared flowmeter registers,
 reuses the existing proportional planner, verifies approved preparation/profile fingerprints
 and can send setpoints through an explicitly configured PLC mailbox with local operator
 approval. The mailbox requires a separate PLC implementation of permit, fault, sequence,

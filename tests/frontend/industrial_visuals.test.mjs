@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { industrialVisualRows } from "../../frontend/app/industrial_visuals.js";
+import { industrialVisualRows } from "../../frontend/app/industrial/industrial_visuals.js";
 test("industrial read-only charts preserve missing and zero observations and signed deviations", () => {
   const report = { feedback: { channels: { A: { target_l_per_h:10,actual_l_per_h:0,difference_percent:-100,status:"stopped" }, B: { target_l_per_h:5,actual_l_per_h:null } } },
     mode_review:{ fixed_session:{ A:{target_liters:20,measured_liters:3,remaining_liters:17},B:{target_liters:10,measured_liters:null,remaining_liters:null} } } };

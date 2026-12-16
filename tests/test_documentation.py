@@ -108,7 +108,7 @@ def test_obsolete_documentation_language_is_absent() -> None:
         "Status: `",
         "Wasserwerte",
         "historical report",
-        "ALLOWED_TARGET_KEYS` in `src/horticalc/solver.py",
+        "ALLOWED_TARGET_KEYS` in `src/horticalc/nutrition/solver.py",
     ):
         assert stale_text not in combined
 

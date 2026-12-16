@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyEquipmentCalibration } from "../../frontend/app/injection_draft_view.js";
+import { applyEquipmentCalibration } from "../../frontend/app/industrial/injection_draft_view.js";
 
-import { commitEquipmentProfile, equipmentProfileCurrent, readEquipmentProfiles, equipmentNumericDraft, requiredEquipmentNumber } from "../../frontend/app/equipment_profile_view.js";
+import { commitEquipmentProfile, equipmentProfileCurrent, readEquipmentProfiles, equipmentNumericDraft, requiredEquipmentNumber } from "../../frontend/app/industrial/equipment_profile_view.js";
 
 function fixture() {
   const values = new Map();

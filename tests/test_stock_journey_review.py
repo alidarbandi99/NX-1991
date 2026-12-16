@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from horticalc.data_io import load_nutrient_solution_data
+from horticalc.nutrition.data_io import load_nutrient_solution_data
 from tests.test_nutrition_journey_cases import ROOT, farmer_journeys
 
 

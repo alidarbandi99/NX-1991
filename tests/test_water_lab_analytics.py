@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.data_io import load_molar_masses
+from horticalc.nutrition.data_io import load_molar_masses
 from horticalc.water_lab import interpret_water_sample
 from horticalc.water_lab.analytics import iwqi, ussl
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {farmerReportStatus,farmerComparisonSections} from "../../frontend/app/solver_printable.js";
+import {farmerReportStatus,farmerComparisonSections} from "../../frontend/app/nutrition/solver_printable.js";
 const t=(key,p={})=>key+" "+Object.values(p).join(" ");
 function fixture(value,basis="legacy_target_tolerance"){
   return {targets_mg_per_l:{K:100},nutrient_diagnostics:{feasibility:{application_status:"draft_only",constraint_checks:{K:{basis}}}},

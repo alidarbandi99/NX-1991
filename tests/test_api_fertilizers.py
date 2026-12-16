@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 import api.app as api_app
 from horticalc.core import COMP_COLS
-from horticalc.data_io import Fertilizer, load_molar_masses
+from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
 
 
 def test_fertilizer_save_failure_preserves_runtime_catalog(monkeypatch) -> None:
@@ -114,7 +114,7 @@ def test_fertilizer_api_uses_liquid_boolean_schema(api_client: TestClient) -> No
 
 
 def test_three_layers_use_one_catalogue_and_custom_assay(api_client):
-    from horticalc.data_io import load_fertilizers, load_molar_masses
+    from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
 
     rows = api_client.get("/fertilizers").json()
     families = api_client.get("/fertilizers/families").json()

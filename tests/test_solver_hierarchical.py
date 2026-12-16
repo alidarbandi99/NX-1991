@@ -3,9 +3,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from horticalc.data_io import Fertilizer, load_molar_masses
-from horticalc.priority_solver import solve_hierarchical_priorities
-from horticalc.solver import solve_recipe_data
+from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
+from horticalc.nutrition.priority_solver import solve_hierarchical_priorities
+from horticalc.nutrition.solver import solve_recipe_data
 
 MOLAR_MASSES = load_molar_masses()
 

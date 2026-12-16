@@ -129,8 +129,8 @@ test("nutrition and industrial number presentation shares the report formatting 
 });
 
 test("industrial time display and nutrient trace display use central formatting", async () => {
-  const { industrialDateTime } = await import("../../frontend/app/industrial_display.js");
-  const { formatTraceValue } = await import("../../frontend/app/nutrition_value_format.js");
+  const { industrialDateTime } = await import("../../frontend/app/industrial/industrial_display.js");
+  const { formatTraceValue } = await import("../../frontend/app/nutrition/nutrition_value_format.js");
   for (const locale of ["en", "fa", "de", "es", "nl", "zh"]) {
     for (const seconds of [null, 0, 1700000000]) assert.equal(industrialDateTime(seconds, locale), formatEpochSeconds(seconds, locale));
   }

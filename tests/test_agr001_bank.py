@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from horticalc.core import compute_solution
-from horticalc.data_io import load_fertilizers, load_molar_masses, load_nutrient_solution_data
+from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_nutrient_solution_data
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "data/agr001_bank_manifest.json").read_text(encoding="utf-8"))

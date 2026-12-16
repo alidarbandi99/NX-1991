@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.tissue_diagnosis import DiagnosisRequest, diagnose, references
+from horticalc.tissue.tissue_diagnosis import DiagnosisRequest, diagnose, references
 
 
 def test_contextual_thresholds_and_missing_values(api_client):
@@ -104,7 +104,7 @@ def test_fao_bank_uses_only_published_optimal_ranges():
     [("uf_pepper_fl", "B", 350.0), ("uf_cucumber_fl", "Mn", 900.0), ("uf_tomato_fl", "Zn", 300.0)],
 )
 def test_published_toxicity_boundary(reference_id, element, boundary):
-    from horticalc.tissue_diagnosis import classify, references
+    from horticalc.tissue.tissue_diagnosis import classify, references
 
     ref = next(row for row in references()["references"] if row["id"] == reference_id)
     rule = ref["rules"][element]

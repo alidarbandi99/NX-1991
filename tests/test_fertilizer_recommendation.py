@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.recommendation import _delivery_checks
+from horticalc.nutrition.recommendation import _delivery_checks
 
 
 def test_recommendation_uses_active_bank_water_and_existing_solver(api_client):
@@ -164,8 +164,8 @@ def test_delivery_checks_verified_upper_bound_even_without_known_map():
 
 
 def test_recommendation_prices_equivalent_recipes_by_delivered_mass() -> None:
-    from horticalc.data_io import Fertilizer, load_molar_masses
-    from horticalc.recommendation import recommend_fertilizers
+    from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
+    from horticalc.nutrition.recommendation import recommend_fertilizers
 
     materials = {
         "A": Fertilizer(name="A", liquid=False, weight_factor=1.0, comp={"K2O": 0.4}),
@@ -206,8 +206,8 @@ def test_recommendation_prices_equivalent_recipes_by_delivered_mass() -> None:
 
 @pytest.mark.parametrize("stock, reason", [({"A": 0}, "out_of_stock"), ({"A": 1}, "fixed_zero")])
 def test_zero_fixed_dose_does_not_require_price_or_reenter_suggestions(stock, reason):
-    from horticalc.data_io import Fertilizer, load_molar_masses
-    from horticalc.recommendation import recommend_fertilizers
+    from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
+    from horticalc.nutrition.recommendation import recommend_fertilizers
 
     materials = {name: Fertilizer(name=name, liquid=False, weight_factor=1.0, comp={"K2O": 0.4}) for name in ("A", "B")}
     result = recommend_fertilizers(
@@ -238,14 +238,14 @@ def test_zero_fixed_dose_does_not_require_price_or_reenter_suggestions(stock, re
     ],
 )
 def test_farmer_nitrogen_partition_only_infers_unallocated_forms_from_complete_budget(targets, unallocated):
-    from horticalc.solver import unallocated_nitrogen_forms
+    from horticalc.nutrition.solver import unallocated_nitrogen_forms
 
     assert unallocated_nitrogen_forms(targets) == unallocated
 
 
 def test_farmer_form_review_preserves_fixed_doses_and_original_targets():
-    from horticalc.data_io import load_fertilizers, load_molar_masses
-    from horticalc.solver import solve_recipe_data
+    from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
+    from horticalc.nutrition.solver import solve_recipe_data
 
     materials = load_fertilizers()
     names = ["KNO₃", "NH₄NO₃", "CO(NH₂)₂", "KH₂PO₄"]
@@ -270,8 +270,8 @@ def test_farmer_form_review_preserves_fixed_doses_and_original_targets():
 
 @pytest.mark.parametrize("model", ["relative_minimax", "mass_nnls", "hierarchical"])
 def test_farmer_review_does_not_replace_specialist_algorithm(model):
-    from horticalc.data_io import load_fertilizers, load_molar_masses
-    from horticalc.solver import solve_recipe_data
+    from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
+    from horticalc.nutrition.solver import solve_recipe_data
 
     recipe = {
         "liters": 1000,
@@ -292,7 +292,7 @@ def test_farmer_review_does_not_replace_specialist_algorithm(model):
 
 
 def test_farmer_recommendation_ranks_prepared_inventory_not_nominal_recipe():
-    from horticalc.recommendation import _delivered_fit_inventory, _farmer_rank
+    from horticalc.nutrition.recommendation import _delivered_fit_inventory, _farmer_rank
 
     result = {
         "targets_mg_per_l": {"K": 100},

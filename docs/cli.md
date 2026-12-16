@@ -70,7 +70,7 @@ recipe-domain, and Solver-configuration errors return exit code `2`, write the
 error to standard error, and do not write a JSON result.
 
 The parser and option definitions are owned by `src/horticalc/__main__.py` and
-`src/horticalc/solver_config.py`.
+`src/horticalc/nutrition/solver_config.py`.
 
 ## Local industrial session (TCP/RTU observation)
 

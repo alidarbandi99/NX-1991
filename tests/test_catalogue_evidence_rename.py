@@ -1,9 +1,9 @@
 from dataclasses import replace
 
 from horticalc.core import compute_solution
-from horticalc.data_io import load_fertilizers, load_molar_masses
-from horticalc.material_quality import audit_material, chemical_catalogue_identity, material_family
-from horticalc.stock_solutions import (
+from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
+from horticalc.nutrition.material_quality import audit_material, chemical_catalogue_identity, material_family
+from horticalc.industrial.stock_solutions import (
     StockSettings,
     StockTank,
     StockWater,

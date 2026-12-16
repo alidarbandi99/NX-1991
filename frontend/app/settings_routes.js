@@ -1,4 +1,4 @@
-import { industrialRoutes } from "./industrial_routes.js";
+import { industrialRoutes } from "./industrial/industrial_routes.js";
 
 // Batch volume is a scientific input, not a display preference for backup.
 export const batchVolumeControlId = "configLiters";

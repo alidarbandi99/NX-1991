@@ -1,5 +1,5 @@
 import { labelsFor } from "../i18n/runtime.js";
-import { cropKeys as order } from "./nutrition_routes.js";
+import { cropKeys as order } from "./nutrition/nutrition_routes.js";
 import metadata from "./crop_profile_metadata.js";
 import { storageGet, storageSet } from "./storage.js";
 

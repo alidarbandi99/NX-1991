@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { acidAccountingQuantities, confirmedAcidRows, manualAcidSolveSettings, iranAcidPreset, readManualAcidInputs, readManualWaterInputs, readPreparationAcidInputs, replaceAcidAdjusters } from "../../frontend/app/stock_acid_view.js";
+import { acidAccountingQuantities, confirmedAcidRows, manualAcidSolveSettings, iranAcidPreset, readManualAcidInputs, readManualWaterInputs, readPreparationAcidInputs, replaceAcidAdjusters } from "../../frontend/app/industrial/stock_acid_view.js";
 
 test("a confirmed acid plan replaces former adjusters and preserves fertilizer amounts", () => {
   const allowed = ["KNO3", "old acid", "other fertilizer"];
@@ -128,7 +128,7 @@ test("preparation acid inputs accept local digits and reject impossible assay or
 
 
 test("acid bank scopes match the engine and exclude unsupported products", async () => {
-  const { acidBankChoices, defaultAcidBank } = await import("../../frontend/app/stock_acid_view.js");
+  const { acidBankChoices, defaultAcidBank } = await import("../../frontend/app/industrial/stock_acid_view.js");
   assert.deepEqual(acidBankChoices(undefined, "irrigation"), ["HNO3", "H2SO4", "H3PO4", "C6H8O7", "urea_sulfuric"]);
   assert.deepEqual(acidBankChoices(defaultAcidBank, "preparation"), ["HNO3", "H2SO4", "H3PO4"]);
   assert.deepEqual(acidBankChoices({ preparation: ["HNO3", "HNO3", "C6H8O7", "unknown"] }, "preparation"), ["HNO3"]);

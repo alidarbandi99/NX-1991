@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { matchesInjectionArchive, readInjectionArchive, saveInjectionArchive, invalidInjectionNumericField } from "../../frontend/app/injection_draft_storage.js";
+import { matchesInjectionArchive, readInjectionArchive, saveInjectionArchive, invalidInjectionNumericField } from "../../frontend/app/industrial/injection_draft_storage.js";
 
 test("injection archive keeps non-executable draft and rejects stale fingerprints", () => {
   const values = new Map();

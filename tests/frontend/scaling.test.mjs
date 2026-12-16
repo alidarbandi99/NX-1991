@@ -6,7 +6,7 @@ import {
   roundScaleFactor,
   scaleAmountsByVolume,
   scaledValues,
-} from "../../frontend/app/scaling.js";
+} from "../../frontend/app/nutrition/scaling.js";
 
 test("scaling rounds the factor while preserving quantity precision", () => {
   const rows = [{ base: 1.111 }, { base: 2 }];

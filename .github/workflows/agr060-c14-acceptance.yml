@@ -6,9 +6,9 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/agr060-c14-acceptance.yml'
-      - 'src/horticalc/injection_*.py'
-      - 'src/horticalc/industrial_*.py'
-      - 'src/horticalc/stock_solutions.py'
+      - 'src/horticalc/industrial/injection_*.py'
+      - 'src/horticalc/industrial/industrial_*.py'
+      - 'src/horticalc/industrial/stock_solutions.py'
       - 'api/app.py'
       - 'tests/test_injection_session.py'
       - 'tests/test_industrial_runner.py'

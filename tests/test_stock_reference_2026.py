@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from horticalc.data_io import Fertilizer, load_fertilizers, load_molar_masses
-from horticalc.recommendation import recommend_fertilizers, review_solved_delivery, solve_with_delivery_water
-from horticalc.stock_solutions import StockSettings, StockWater, plan_stock_solutions, preparation_snapshot
+from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses
+from horticalc.nutrition.recommendation import recommend_fertilizers, review_solved_delivery, solve_with_delivery_water
+from horticalc.industrial.stock_solutions import StockSettings, StockWater, plan_stock_solutions, preparation_snapshot
 
 CA = "Yara Tera CALCINIT"
 KN = "Yara Tera KRISTA K PLUS"
@@ -257,7 +257,7 @@ def test_recommend_then_solve_real_http(page, api_client):
 
 
 def test_last_magnesium_source_is_not_lost_to_remove_pair_warning():
-    from horticalc.material_quality import material_family
+    from horticalc.nutrition.material_quality import material_family
 
     recipe, _, _ = reference_case(next(x for x in REFERENCES if x["page"] == 53))
     bank = {

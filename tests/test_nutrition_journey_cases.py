@@ -3,7 +3,7 @@
 from collections import Counter
 from pathlib import Path
 
-from horticalc.data_io import load_molar_masses, load_water_profile_data
+from horticalc.nutrition.data_io import load_molar_masses, load_water_profile_data
 from tests.test_agrinest_yara_soil import WATER
 from tests.test_water_royan import CASES, KEYS
 

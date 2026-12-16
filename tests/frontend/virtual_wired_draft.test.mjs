@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { virtualWiredControls } from "../../frontend/app/virtual_wired_view.js";
+import { virtualWiredControls } from "../../frontend/app/industrial/virtual_wired_view.js";
 
 class Element extends globalThis.EventTarget {
   constructor(tag = "") { super(); this.tag = tag; this.children = []; this.value = ""; this.textContent = ""; this.dataset = {}; this.isConnected = true; }

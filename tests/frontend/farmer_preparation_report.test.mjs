@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { farmerPreparationLines } from "../../frontend/app/farmer_preparation_report.js";
+import { farmerPreparationLines } from "../../frontend/app/nutrition/farmer_preparation_report.js";
 const t = (key, params) => params ? key + ":" + Object.values(params).join(" ") : key;
 test("tank allocations and acid estimates remain visible without authorizing an unverified recipe", () => {
   const plan = { mode: "multi", settings: { tanks: { A: {}, B: {}, L: {} } },
@@ -41,7 +41,7 @@ test("verified stock report uses engine capacity and withdrawal ratios, not a su
 });
 
 test("Persian preparation quantities and grouped unused tanks are practical without changing canonical dose", async()=>{
-  const {farmerPreparationSection}=await import("../../frontend/app/farmer_preparation_report.js");
+  const {farmerPreparationSection}=await import("../../frontend/app/nutrition/farmer_preparation_report.js");
   const {translate}=await import("../../frontend/i18n/runtime.js");
   const plan={mode:"multi",settings:{tanks:{A:{},B:{},C:{}}},tanks:[{id:"A",liters:1000,factor:100,
     ingredients:[{name:"KNO₃",unit:"g",stock_amount:38486.795}]}]};
@@ -54,7 +54,7 @@ test("Persian preparation quantities and grouped unused tanks are practical with
 });
 
 test("sub-milligram dose remains present and has a practical weighing warning",async()=>{
-  const {farmerPreparationSection}=await import("../../frontend/app/farmer_preparation_report.js");
+  const {farmerPreparationSection}=await import("../../frontend/app/nutrition/farmer_preparation_report.js");
   const section=farmerPreparationSection({mode:"direct",ingredients:[{name:"CuSO4",assignment:"separate",recipe_amount:0.000047476559,unit:"g"}]},t,false);
   const direct=section.children.find(child=>child.scope==="direct");
   assert.equal(direct.rowMeta[0].amount,0.000047476559);
@@ -63,7 +63,7 @@ test("sub-milligram dose remains present and has a practical weighing warning",a
 });
 
 test("tank-specific acid and pH guidance distinguishes zero, missing and calculated treatment; draft has no dosing steps",async()=>{
-  const {farmerPreparationSection}=await import("../../frontend/app/farmer_preparation_report.js");
+  const {farmerPreparationSection}=await import("../../frontend/app/nutrition/farmer_preparation_report.js");
   const plan={mode:"multi",settings:{tanks:{A:{},B:{},C:{}}},tanks:["A","B","C"].map(id=>({id,liters:1000,ingredients:[]})),delivery:{manual_ph:{
     A:{measured_ph:6,water_treatment:{status:"estimated",chemical:"HNO3",estimated_product_ml:0}},
     B:{water_treatment:{status:"estimated",chemical:"HNO3",estimated_product_ml:12}},
@@ -89,7 +89,7 @@ test("single final volume and separate liquid displacement remain distinct in di
 });
 
 test("twelve tanks stay ordered and distinguish full preparation from withdrawal",async()=>{
-  const {farmerPreparationSection}=await import("../../frontend/app/farmer_preparation_report.js");
+  const {farmerPreparationSection}=await import("../../frontend/app/nutrition/farmer_preparation_report.js");
   const tanks=[..."LKJIHGFEDCBA"].map(id=>({id,liters:500,dose_ml:200000,dose_l_per_final_m3:10,
     ingredients:[{name:"KN",unit:"g",recipe_amount:40,stock_amount:100}]}));
   const plan={mode:"multi",complete:true,liters:20000,tanks,ingredients:[{parts:[{},{}]}]};
