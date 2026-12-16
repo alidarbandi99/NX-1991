@@ -12,6 +12,7 @@ import re
 import subprocess
 import symtable
 from collections import Counter, defaultdict
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -626,7 +627,7 @@ const espree = createRequire(require.resolve("eslint"))("espree");
 const postcss = createRequire(require.resolve("stylelint"))("postcss");
 const paths = JSON.parse(fs.readFileSync(0, "utf8"));
 const known = new Set(paths);
-const runtimeTokens = [], bindings = [], published = [], handlers = [], cssDefinitions = [], cssUses = [];
+const assets = [], runtimeTokens = [], bindings = [], published = [], handlers = [], cssDefinitions = [], cssUses = [];
 const bodies = new Map();
 const symbol = node => node?.name ?? node?.value;
 function names(node) {
@@ -693,6 +694,11 @@ for (const file of paths) {
           bodies.get(signature).push({file, line, owner: scope.join("/")});
         }
       }
+      if (n.type === "NewExpression" && n.callee.name === "URL" && n.arguments[0]?.type === "Literal" &&
+          n.arguments[1]?.object?.type === "MetaProperty" && n.arguments[1]?.property?.name === "url") {
+        const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), n.arguments[0].value));
+        assets.push({file, line, target});
+      }
       if (n.type === "ExportDefaultDeclaration") published.push({file, line, name: "default"});
       if (n.type === "ExportNamedDeclaration") {
         for (const spec of n.specifiers) published.push({file, line, name: symbol(spec.exported)});
@@ -758,7 +764,7 @@ const cssRuntimeProviders = cssMissing.map(use => ({
 }));
 const duplicateBodies = [...bodies.values()].filter(group => group.length > 1);
 process.stdout.write(JSON.stringify({forward, reverse, symbols, candidates, errors, handlers, published,
-  bindings, missingBindings, unreferencedExports, duplicateBodies, cssDefinitions, cssUses, cssMissing, cssRuntimeProviders}));
+  bindings, missingBindings, unreferencedExports, duplicateBodies, cssDefinitions, cssUses, cssMissing, cssRuntimeProviders, assets}));
 """
 
 
@@ -829,6 +835,74 @@ def frontend_owner_inventory(report):
     return results
 
 
+class NutritionMarkup(HTMLParser):
+    """Collect source locations, including text fallbacks and inline SVG, without rendering."""
+
+    def __init__(self):
+        super().__init__()
+        self.stack = []
+        self.rows = []
+        self.scripts = []
+        self.ids = defaultdict(list)
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        line = self.getpos()[0]
+        if tag == "script" and attributes.get("src"):
+            self.scripts.append(attributes["src"].split("?")[0])
+        if attributes.get("id"):
+            self.ids[attributes["id"]].append(line)
+        scope = any(re.search(r"nutrition|solver|industrial|stock|farmer.report|injection|fertilizer|calculator",
+                              f"{k} {v}", re.I) for k, v in attrs)
+        active = scope or bool(self.stack and self.stack[-1][1])
+        if active:
+            self.rows.append({"line": line, "tag": tag, "attributes": attributes})
+        if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input",
+                       "link", "meta", "param", "source", "track", "wbr"}:
+            self.stack.append((tag, active, attributes))
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                return
+
+    def handle_data(self, data):
+        if self.stack and self.stack[-1][1] and data.strip():
+            tag, _, attrs = self.stack[-1]
+            self.rows.append({"line": self.getpos()[0], "tag": tag, "attributes": attrs, "text": data.strip()})
+
+
+def source_links(root, report):
+    """Distinguish imports, entry scripts, asset URLs and compatibility-only exports."""
+    parser = NutritionMarkup()
+    parser.feed((root / "frontend/index.html").read_text(encoding="utf-8"))
+    parser.close()
+    entries = {"frontend/" + name.removeprefix("./") for name in parser.scripts}
+    graph = {file: {edge["target"] for edge in edges} for file, edges in report["forward"].items()}
+    for asset in report["assets"]:
+        graph[asset["file"]].add(asset["target"])
+    reached = entries | set(dependency_closure(graph, entries))
+    scoped = sorted(file for file in graph if CONTROLLER_SCOPE.search(file))
+    modules = []
+    for file in scoped:
+        row = {"file": file, "entry": file in entries, "reachable": file in reached,
+               "classification": "Unresolved"}
+        if file in reached:
+            row["classification"] = "Legitimate shared dependency" if file in entries else "Consolidated"
+        elif (file == "frontend/app/stock_mass_balance_view.js"
+              and not report["symbols"][file]
+              and any(b["file"] == file and b["name"] == "stockMassBalanceLines"
+                      and b.get("target") == "frontend/app/stock_mass_balance_report.js"
+                      for b in report["bindings"])):
+            row["classification"] = "Required compatibility adapter"
+        modules.append(row)
+    return {"entry_scripts": sorted(entries), "markup": parser.rows, "controller_import_paths": modules,
+            "duplicate_ids": {key: lines for key, lines in parser.ids.items() if len(lines) > 1},
+            "unreachable_js": sorted(file for file in graph if file.endswith(".js") and file not in reached),
+            "scope": "Reachability via explicit imports, entry scripts and module URLs only. Not proof of runtime use."}
+
+
 def frontend_ast_inventory(root):
     paths = sorted(path.relative_to(root).as_posix() for path in (root / "frontend").rglob("*")
                    if path.is_file() and path.suffix in {".js", ".mjs", ".css"})
@@ -840,6 +914,7 @@ def frontend_ast_inventory(root):
         raise RuntimeError("Frontend AST inventory failed: " + result.stderr)
     report = json.loads(result.stdout)
     report["ownership"] = frontend_owner_inventory(report)
+    report["source_links"] = source_links(root, report)
     report["cycles"] = components({
         file: {edge["target"] for edge in edges} for file, edges in report["forward"].items()
     })

@@ -21,7 +21,6 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
   const oxideSummaryTable = qs("#oxideSummaryTable");
   const ionSummaryTable = qs("#ionSummaryTable");
   const waterSummaryBadge = qs("#waterSummaryBadge");
-  const oxideSummaryBadge = qs("#oxideSummaryBadge");
   const ionSummaryBadge = qs("#ionSummaryBadge");
   const summaryViewToggle = qs("#summaryViewToggle");
   const summaryPanels = qsa(".summary-panel[data-summary-panel]");
@@ -309,9 +308,6 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
 
   function renderOxideSummaryTable(table, oxides) {
     const oxideMap = new Map(Object.entries(oxides || {}));
-    if (oxideSummaryBadge) {
-      oxideSummaryBadge.textContent = t("unit.mgLoxide");
-    }
     renderSummaryTable({
       table,
       headerLabels: (column) => t(column.oxideHeaderLabelKey || column.oxideHeaderLabel),
