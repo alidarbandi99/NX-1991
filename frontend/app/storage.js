@@ -76,3 +76,89 @@ export function archiveRaw(key, raw, storage) {
   }
   if (storage.getItem(candidate) === null) storage.setItem(candidate, raw);
 }
+
+export function storedKeys(storage) {
+  return Array.from({ length: storage.length }, (_, index) => storage.key(index));
+}
+
+export function archiveCurrent(key, backupKey, storage) {
+  archiveRaw(backupKey, storage.getItem(key), storage);
+}
+
+export function snapshotObject(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Invalid browser snapshot");
+  }
+  return value;
+}
+
+// Serialize writes and preserve both records until the owner validates migration.
+export function snapshotStore({ key, draftKey, backupKey, recoveryPrefix, storage, convert, convertRaw, archiveLegacy }) {
+  let queue = Promise.resolve();
+  let blocked = false;
+  let initialized = false;
+  function stage(snapshot) {
+    if (!initialized || blocked) return;
+    writeStoredJson(draftKey, snapshotObject(snapshot), storage);
+  }
+
+  function save(snapshot) {
+    const serialized = JSON.stringify(snapshot);
+    const copy = JSON.parse(serialized);
+    const operation = queue.then(async () => {
+      if (blocked || (!initialized && storage.getItem(key) !== null)) {
+        throw new Error("Saved snapshot requires recovery before replacement");
+      }
+      const result = await convert(copy);
+      writeStoredJson(key, snapshotObject(result.stable), storage);
+      if (storage.getItem(draftKey) === serialized) storage.removeItem(draftKey);
+      initialized = true;
+    });
+    // Keep write order, even after an individual failed save.
+    queue = operation.catch(() => {});
+    return operation;
+  }
+  async function restore() {
+    await queue;
+    blocked = true;
+    const settled = storage.getItem(key);
+    const draft = storage.getItem(draftKey);
+    const raw = draft ?? settled;
+    if (raw === null) {
+      initialized = true;
+      blocked = false;
+      return null;
+    }
+    // A newer draft must not silently overwrite an invalid committed snapshot.
+    // Validate both without writing; recovery archives both original records.
+    if (draft !== null && settled !== null && draft !== settled) {
+      const previous = await convertRaw(settled);
+      snapshotObject(previous.result.stable);
+      snapshotObject(previous.result.restored);
+    }
+    const { original, legacyStock, result } = await convertRaw(raw);
+    const stable = snapshotObject(result.stable);
+    const restored = snapshotObject(result.restored);
+    // Never partially commit stock migration before catalogue conversion succeeds.
+    if (legacyStock) archiveLegacy(raw);
+    if (draft !== null || JSON.stringify(original) !== JSON.stringify(stable)) {
+      backupAndReplace(key, stable, storage, backupKey);
+      if (draft !== null) storage.removeItem(draftKey);
+    }
+    initialized = true;
+    blocked = false;
+    return restored;
+  }
+  async function recover() {
+    await queue;
+    if (!blocked) throw new Error("No failed snapshot recovery");
+    const raw = storage.getItem(key);
+    archiveRaw(recoveryPrefix + key, raw, storage);
+    archiveRaw(recoveryPrefix + draftKey, storage.getItem(draftKey), storage);
+    storage.removeItem(draftKey);
+    storage.removeItem(key);
+    initialized = true;
+    blocked = false;
+  }
+  return { stage, save, restore, recover };
+}

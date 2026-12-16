@@ -1,5 +1,5 @@
 import { LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX, LAST_SOLUTION_CALCULATED_KEY } from "./constants.js";
-import { readStoredJson, writeStoredJson, storageBackend, backupAndReplace, archiveRaw } from "./storage.js";
+import { readStoredJson, writeStoredJson, storageBackend, backupAndReplace, archiveRaw, snapshotObject, snapshotStore, storedKeys, archiveCurrent } from "./storage.js";
 
 // Only persisted IDs are written. Historical installations without an
 // ID column retain their existing keys.
@@ -72,7 +72,7 @@ export function saveCatalogueSelection(catalogue, key, names, { recover = false,
   } catch (error) {
     // Only the explicit Clear action is allowed to replace a damaged context.
     if (!recover) throw error;
-    archiveRaw("horticalc.catalogue_recovery::" + key, storage.getItem(key), storage);
+    archiveCurrent(key, "horticalc.catalogue_recovery::" + key, storage);
   }
   writeStoredJson(key, converted, storage);
 }
@@ -81,95 +81,28 @@ export function migrateStoredSelections(catalogue, storage = storageBackend()) {
   const refs = catalogueStorageReferences(catalogue);
   if (!refs.enabled || !storage) return;
   // Preflight every context before writing any transformed selection.
-  const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
+  const keys = storedKeys(storage)
     .filter((key) => key?.startsWith(LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX));
   const pending = keys.map((key) => [key, convertSelection(readSelection(key, storage), refs.stable)]);
   for (const [key, value] of pending) backupAndReplace(key, value, storage, "horticalc.catalogue_v1_backup::" + key);
 }
 
-function snapshotObject(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new Error("Invalid browser snapshot");
-  }
-  return value;
-}
-
 export function createBrowserSnapshotStore({ convert, migrateStock, storage = storageBackend() }) {
-  const draftKey = LAST_SOLUTION_CALCULATED_KEY + ".draft.v1";
-  let queue = Promise.resolve();
-  let blocked = false;
-  let initialized = false;
-  function stage(snapshot) {
-    if (!initialized || blocked) return;
-    writeStoredJson(draftKey, snapshotObject(snapshot), storage);
+  const key = LAST_SOLUTION_CALCULATED_KEY;
+  async function convertRaw(value) {
+    const original = snapshotObject(JSON.parse(value));
+    const legacyStock = original.stock_solution && original.stock_solution.schema_version !== 2;
+    const candidate = legacyStock
+      ? { ...original, stock_solution: await migrateStock(original.stock_solution) }
+      : original;
+    const result = await convert(candidate);
+    return { original, legacyStock, result };
   }
-
-  function save(snapshot) {
-    const serialized = JSON.stringify(snapshot);
-    const copy = JSON.parse(serialized);
-    const operation = queue.then(async () => {
-      if (blocked || (!initialized && storage.getItem(LAST_SOLUTION_CALCULATED_KEY) !== null)) {
-        throw new Error("Saved snapshot requires recovery before replacement");
-      }
-      const result = await convert(copy);
-      writeStoredJson(LAST_SOLUTION_CALCULATED_KEY, snapshotObject(result.stable), storage);
-      if (storage.getItem(draftKey) === serialized) storage.removeItem(draftKey);
-      initialized = true;
-    });
-    // Keep write order, even after an individual failed save.
-    queue = operation.catch(() => {});
-    return operation;
-  }
-  async function restore() {
-    await queue;
-    blocked = true;
-    const settled = storage.getItem(LAST_SOLUTION_CALCULATED_KEY);
-    const draft = storage.getItem(draftKey);
-    const raw = draft ?? settled;
-    if (raw === null) {
-      initialized = true;
-      blocked = false;
-      return null;
-    }
-    async function convertRaw(value) {
-      const original = snapshotObject(JSON.parse(value));
-      const legacyStock = original.stock_solution && original.stock_solution.schema_version !== 2;
-      const candidate = legacyStock
-        ? { ...original, stock_solution: await migrateStock(original.stock_solution) }
-        : original;
-      const result = await convert(candidate);
-      return { original, legacyStock, result };
-    }
-    // A newer draft must not silently overwrite an invalid committed snapshot.
-    // Validate both without writing; recovery archives both original records.
-    if (draft !== null && settled !== null && draft !== settled) {
-      const previous = await convertRaw(settled);
-      snapshotObject(previous.result.stable);
-      snapshotObject(previous.result.restored);
-    }
-    const { original, legacyStock, result } = await convertRaw(raw);
-    const stable = snapshotObject(result.stable);
-    const restored = snapshotObject(result.restored);
-    // Never partially commit stock migration before catalogue conversion succeeds.
-    if (legacyStock) archiveRaw(LAST_SOLUTION_CALCULATED_KEY + "_stock_backup", raw, storage);
-    if (draft !== null || JSON.stringify(original) !== JSON.stringify(stable)) {
-      backupAndReplace(LAST_SOLUTION_CALCULATED_KEY, stable, storage, "horticalc.catalogue_v1_backup::" + LAST_SOLUTION_CALCULATED_KEY);
-      if (draft !== null) storage.removeItem(draftKey);
-    }
-    initialized = true;
-    blocked = false;
-    return restored;
-  }
-  async function recover() {
-    await queue;
-    if (!blocked) throw new Error("No failed snapshot recovery");
-    const raw = storage.getItem(LAST_SOLUTION_CALCULATED_KEY);
-    archiveRaw("horticalc.catalogue_recovery::" + LAST_SOLUTION_CALCULATED_KEY, raw, storage);
-    archiveRaw("horticalc.catalogue_recovery::" + draftKey, storage.getItem(draftKey), storage);
-    storage.removeItem(draftKey);
-    storage.removeItem(LAST_SOLUTION_CALCULATED_KEY);
-    initialized = true;
-    blocked = false;
-  }
-  return { stage, save, restore, recover };
+  return snapshotStore({
+    key, storage, convert, convertRaw,
+    draftKey: key + ".draft.v1",
+    backupKey: "horticalc.catalogue_v1_backup::" + key,
+    recoveryPrefix: "horticalc.catalogue_recovery::",
+    archiveLegacy: raw => archiveRaw(key + "_stock_backup", raw, storage),
+  });
 }
