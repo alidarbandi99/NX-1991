@@ -59,6 +59,7 @@ where = ["src"]
 "horticalc.nutrition" = ["*.json"]
 "horticalc.industrial" = ["*.json"]
 "horticalc.tissue" = ["*.json"]
+"horticalc.soil" = ["*.json"]
 
 "horticalc.science_reference" = ["*.json"]
 "horticalc.science_reference.climate_core" = ["*.json"]

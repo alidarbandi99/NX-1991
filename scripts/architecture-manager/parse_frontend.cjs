@@ -40,21 +40,32 @@ function staticMessages(file, stack = new Set()) {
   if (record.forward) return staticMessages(record.forward, next);
   const sources = new Set([file]);
   const overrides = [];
+  function readImportedMember(node) {
+    const keys = [];
+    let root = node;
+    while (root.type === 'MemberExpression') {
+      const key = root.property;
+      if (root.computed ? key.type !== 'Literal' || typeof key.value !== 'string' : key.type !== 'Identifier') return null;
+      keys.unshift(name(key));
+      root = root.object;
+    }
+    if (root.type !== 'Identifier') return null;
+    const source = staticMessages(record.imports.get(root.name), next);
+    if (!source) return null;
+    for (const part of source.sources) sources.add(part);
+    return keys.reduce((value, key) =>
+      value && typeof value === 'object' && Object.hasOwn(value, key) ? value[key] : null, source.data);
+  }
+
   function read(node) {
+    if (node.type === 'MemberExpression') return readImportedMember(node);
     if (node.type === 'Literal' && typeof node.value === 'string') return node.value;
     if (node.type === 'ObjectExpression') {
       const out = Object.create(null);
       for (const prop of node.properties) {
         let values;
         if (prop.type === 'SpreadElement') {
-          const arg = prop.argument;
-          const member = arg.type === 'MemberExpression' && !arg.computed;
-          const variable = member ? arg.object : arg;
-          if (variable.type !== 'Identifier') return null;
-          const source = staticMessages(record.imports.get(variable.name), next);
-          if (!source) return null;
-          for (const part of source.sources) sources.add(part);
-          values = member ? source.data[name(arg.property)] : source.data;
+          values = readImportedMember(prop.argument);
           if (!values || typeof values !== 'object') return null;
         } else {
           if (prop.computed || prop.kind !== 'init' || prop.method) return null;
@@ -111,7 +122,7 @@ for(const file of input.files){
     const res={file,imports:[],symbols:[],sites:[],css:[],dynamic:[],catalogs:[]};
     if(file.endsWith('.css')){
       const ast=postcss.parse(source,{from:file});
-      ast.walkDecls(d=>{let parents=[];for(let p=d.parent;p&&p.type!=='root';p=p.parent)parents.unshift(p.type==='rule'?p.selector:'@'+p.name+' '+p.params);res.css.push({line:d.source.start.line,property:d.prop,value:d.value,important:!!d.important,scope:parents});});
+      ast.walkDecls(d=>{let parents=[];for(let p=d.parent;p&&p.type!=='root';p=p.parent)parents.unshift(p.type==='rule'?p.selector:('@'+p.name+' '+p.params).trim());res.css.push({line:d.source.start.line,property:d.prop,value:d.value,important:!!d.important,scope:parents});});
     }else{
       let ast;try{ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'module',locations:true,allowHashBang:true});}catch(e){if(!file.endsWith('.cjs'))throw e;ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'script',locations:true,allowHashBang:true});}
       if (file.startsWith('frontend/i18n/') || file.startsWith('frontend/app/')) collectModule(file, ast);

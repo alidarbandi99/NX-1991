@@ -6,7 +6,7 @@ import { byId as q } from "../element_lookup.js";
 import { bindSwipe } from "../gestures.js";
 import { LAND_REPORTS_CHANGE, listReports, rasterIndex } from "../atlas/read_v1.js";
 import { storageGet, storageSet } from "../storage.js";
-import { readLatestClimateReading, climateVpdStatusV1 } from "../climate/index.js";
+import { climateNavigationEvents, readLatestClimateReading, climateVpdStatusV1 } from "../climate/index.js";
 import { mountMobileAtlas } from "../atlas/mobile_atlas.js";
 import { fieldKey, growthDay, irrigationEntry, irrigationSummary, localDay, tissueSummary, validDay } from "./dashboard_data.js";
 import { mountHomeV3 } from "./home_v3.js";
@@ -437,7 +437,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     const requested = button.dataset.homeClimate;
     const detail = ["history","context"].includes(requested) ? requested
       : button.closest("#mobileReports") ? "history" : button.matches(".dash-quick-button") ? "context" : null;
-    if (detail) document.dispatchEvent(new window.CustomEvent("agrinest:climate-detail-open", { detail }));
+    if (detail) document.dispatchEvent(new window.CustomEvent(climateNavigationEvents.detailOpen, { detail }));
     else shell.show("climate");
   }
   function prepareFieldDialog(mode) {

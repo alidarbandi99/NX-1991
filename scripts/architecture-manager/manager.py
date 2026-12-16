@@ -230,7 +230,10 @@ def scan(root):
             sites.append({'path':p,'owner':owner(p),**n})
             if n['kind']=='nutrition-controller-call' and owner(p)=='industrial':
                 issue('industrial-nutrition-controller-review',p,n['line'],n,canonical_owner='nutrition')
-            if n['kind'] in ('palette','typography') and re.search(r'#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(|\b\d+px\b',n['value']):issue('renderer-token-review',p,n['line'],n)
+            if n['kind'] in ('palette', 'typography'):
+                expression = re.sub(r'--[\w-]+', '', n['value'])
+                if re.search(r'#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(|\b\d+px\b', expression):
+                    issue('renderer-token-review', p, n['line'], n)
         for d in r['css']:
             prop=d['property'];v=d['value'];category['css_declarations']+=1
             if prop.startswith('--'):tokens.add(prop)
@@ -311,7 +314,6 @@ def scan(root):
     for rule in PROFILE['auto_move_rules']:
         for p in files:
             if match(p,[rule['source']]):issue('relocation-review',p,0,rule,canonical_owner=rule['owner'],destination=rule['destination']+Path(p).name)
-    summary={'files':len(files),'owner_file_counts':dict(collections.Counter(file_owners.values())),'central_service_file_counts':{k:len(v) for k,v in central.items()},'symbols':len(symbols),'static_edges':len(edges),'sites':len(sites),'issues':len(issues),'issue_counts':dict(collections.Counter(x['kind'] for x in issues)),'cycles':len(cycles),'css_declarations':category['css_declarations'],'catalog_blocks':len(catalog_checks),'acceptance':'NOT ESTABLISHED; heuristic findings require semantic evidence'}
     domains = set(PROFILE['domains']) - {'shared', 'unknown', 'evidence'}
     locations = {}
     layers = collections.defaultdict(list)
@@ -325,18 +327,22 @@ def scan(root):
                            for r in roots) else 'shared-parent' if parent in
                            {'frontend/app','api','src/horticalc','frontend/i18n','frontend/styles','src/horticalc/science_reference'}
                            else 'other-location')
-        if path == 'src/horticalc/core.py' and path in raw:
-            # A compatibility path stays visible in the denominator. No executable logic allowed.
+        compatibility_targets = PROFILE.get('compatibility_reexports', {}).get(path)
+        if compatibility_targets and path in raw:
+            # Keep compatibility paths in the denominator and verify they only re-export the reviewed owners.
             try:
                 body = ast.parse(raw[path]).body
             except SyntaxError:
                 body = []
-            if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+            if (body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant)
+                    and isinstance(body[0].value.value, str)):
                 body = body[1:]
-            if body and all(isinstance(node, ast.ImportFrom) and node.level == 1
-                            and node.module == 'nutrition.core'
+            if body and all(isinstance(node, ast.ImportFrom)
+                            and '.' * node.level + (node.module or '') in compatibility_targets
                             and all(alias.name == alias.asname for alias in node.names) for node in body):
                 locations[path] = 'compatibility-reexport'
+            else:
+                issue('compatibility-reexport-review', path, 0, compatibility_targets)
         for layer, pattern in {
             'science': r'^(src/horticalc/|data/)', 'api': r'^api/',
             'translation': r'^frontend/i18n/|/translations/', 'css': r'\.css$',
@@ -345,6 +351,7 @@ def scan(root):
         }.items():
             if re.search(pattern, path):
                 layers[layer].append(path)
+    summary={'files':len(files),'owner_file_counts':dict(collections.Counter(file_owners.values())),'central_service_file_counts':{k:len(v) for k,v in central.items()},'symbols':len(symbols),'static_edges':len(edges),'sites':len(sites),'issues':len(issues),'issue_counts':dict(collections.Counter(x['kind'] for x in issues)),'cycles':len(cycles),'css_declarations':category['css_declarations'],'catalog_blocks':len(catalog_checks),'acceptance':'NOT ESTABLISHED; heuristic findings require semantic evidence'}
     cross = [x for x in issues if x['kind']=='cross-domain-interface-review']
     metrics = {
         'domain_service_map':service_map,
@@ -458,7 +465,7 @@ def main():
             if args.auto_moves:
                 moves.extend({'source':p,'destination':r['destination']+Path(p).name,'sha256':before['files'][p]} for r in PROFILE['auto_move_rules'] if not r.get('require_explicit_review',True) for p in before['files'] if match(p,[r['source']]))
             mapping,rejected=relocate(work,before,parsed,moves);token_changes=repair_tokens(work,{'files':inventory(work)}) if args.auto_tokens else [];after,_=scan(work)
-            fail_kinds={'private-path-import','domain-import-in-infrastructure','missing-shared-module','domain-resource-missing-or-misplaced','duplicate-domain-resource','industrial-nutrition-controller-review','domain-import-in-renderer','missing-service-provider','missing-domain-owner','provider-ownership-conflict','private-symbol-import','catalog-overwrite-review','catalog-local-key-review','catalog-placeholder-review','parse-error','unresolved-js-import','unresolved-python-import','unresolved-markup-reference','dependency-cycle-review'}
+            fail_kinds={'compatibility-reexport-review','private-path-import','domain-import-in-infrastructure','missing-shared-module','domain-resource-missing-or-misplaced','duplicate-domain-resource','industrial-nutrition-controller-review','domain-import-in-renderer','missing-service-provider','missing-domain-owner','provider-ownership-conflict','private-symbol-import','catalog-overwrite-review','catalog-local-key-review','catalog-placeholder-review','parse-error','unresolved-js-import','unresolved-python-import','unresolved-markup-reference','dependency-cycle-review'}
             def key(x):return (x['kind'],x['path'],json.dumps(x['evidence'],sort_keys=True,ensure_ascii=False))
             old={key(x) for x in before['issues'] if x['kind'] in fail_kinds};new={key(x) for x in after['issues'] if x['kind'] in fail_kinds}-old
             unchanged=all(after['files'].get(p)==h for p,h in before['files'].items() if protected(p))

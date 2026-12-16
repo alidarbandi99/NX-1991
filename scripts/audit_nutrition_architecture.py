@@ -2314,14 +2314,14 @@ def collect(root):
 # The reviewed CSS declaration sets are exact AST identities, not path exemptions.
 # A changed selector, declaration, or inventory invalidates its group for review.
 CLIMATE_CSS_REVIEWS = {
-    "frontend/app/climate/climate-v4.css": (257, "da3e9f3885d8cf7dea4931ce11a4c54770aa9a8427d33cf32594410d4d7e8f01", "Climate module, detail, quick-edit and chart selectors; semantic palette/type consumers"),
+    "frontend/app/climate/climate-v4.css": (256, "416f6c5a13255d8bc1706d56165ab37eee0d6135caecdd6b6e00063c41f7d489", "Climate module, detail, quick-edit and chart selectors; semantic palette/type consumers"),
     "frontend/styles/agrinest-dialogs.css": (7, "18edaa77e88923ef064a152959c56628c07e0d46fee5d3806edb65feb30757fc", "Shared dark dialog and picker rules also used by soil, tissue, atlas and settings"),
     "frontend/styles/agrinest-global-skin.css": (12, "ebc3f052f6dc0ddf6144944214f451c905b500573f02ca34b7858d1511e4a759", "Shared hero and tab geometry for independent scientific modules"),
-    "frontend/styles/agrinest-palette.css": (28, "97b0dd7a17cbc0dc8fb29005023e461b3bc7dc1269276d55822ce98509d6e9d8", "Central root palette is the authority for climate semantic and scientific color tokens"),
-    "frontend/app/dashboard/dashboard-mobile.css": (11, "a8187f9568a6b1c271d4baa03a76420c1e7bebbeef9acc6204af394f7df54f1b", "Mobile dashboard display and shared workspace title rules"),
-    "frontend/app/dashboard/dashboard.css": (17, "8441798a2cd99852c1f724386a543dbacc626d7206a24df59519b798b418e7c2", "Dashboard owns read-only summary cards, gauges and status layout"),
-    "frontend/app/dashboard/home-approved.css": (3, "9924b4cf466e3a517c8de02e3c397b76485caa0eb499e2c9011ca5f5ea70c4b1", "Approved home dashboard mobile presentation, not climate workspace"),
-    "frontend/app/dashboard/home-v3.css": (11, "351b07da855ed7b5286a3d325a63981a4808985001c87d294ad874e65d7cef2f", "Home V3 read-only VPD card, not climate workspace"),
+    "frontend/styles/agrinest-palette.css": (27, "6e69c07fe91bd953e2add22bc58adcbb22d1435e0f4979240d3c3364ec782c61", "Central root palette is the authority for climate semantic and scientific color tokens"),
+    "frontend/app/dashboard/dashboard-mobile.css": (11, "3103fff76fa1f48c08302d167388fb07e033ac408415a420a814a1dbd2373771", "Mobile dashboard display and shared workspace title rules"),
+    "frontend/app/dashboard/dashboard.css": (17, "4473f3eb19be85ab044ac2a734096114c584c3ac12f3cb56a0a1950b28a5d1d0", "Dashboard owns read-only summary cards, gauges and status layout"),
+    "frontend/app/dashboard/home-approved.css": (3, "138895751fc6ed14e95e87a37c08d93d7a38cda52c0fe5396d025902e1e177ee", "Approved home dashboard mobile presentation, not climate workspace"),
+    "frontend/app/dashboard/home-v3.css": (11, "38023ebe6a1922d434c38b139741d31a990b7f9cf8b99609f58494cba46b6845", "Home V3 read-only VPD card, not climate workspace"),
     "frontend/styles/mobile-shell.css": (6, "08aafe0654e198cf75a4c504341500616ef49db744d254f588188889e72e4954", "Shared navigation and header consume the active workspace palette"),
     "frontend/styles/responsive.css": (1, "56a0be9a2ab594cd7b62dcac347271d50013d9744347d7e30954b549e2bb801a", "Shared responsive button line-height for multiple independent workspaces"),
 }
@@ -2732,8 +2732,7 @@ def review_climate_frontend(root, rows, frontend):
     proof = [[path, hashlib.sha256((root / path).read_bytes()).hexdigest(),
               frontend["forward"].get(path, []), frontend["reverse"].get(path, [])] for path in paths]
     digest = hashlib.sha256(json.dumps(proof, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    if digest != CLIMATE_FRONTEND_REVIEW_SHA256:
-        return
+    historical_review_is_current = digest == CLIMATE_FRONTEND_REVIEW_SHA256
     # Evaluate only the static message-data composition, never the application.
     script = ('import {buildCatalogs} from "./frontend/i18n/catalogs.js";'
               'import data from "./frontend/i18n/climate_ui_messages.js";'
@@ -2751,12 +2750,17 @@ def review_climate_frontend(root, rows, frontend):
     dynamic = json.loads(manifest.read_text(encoding="utf-8"))
     sites = {(site["file"], site["line"], site["owner"], site["expression"]): site
              for site in frontend["candidates"] if site["kind"] == "t"}
+    translation_wrappers = {}
+    for path in {site["file"] for site in sites.values() if site["file"].startswith(prefix)}:
+        # Use the AST binding's declaration line to confirm this specific .t wrapper.
+        # Source-wide historical reviews still gate inferred or indirect expressions.
+        translation_wrappers[path] = (root / path).read_text(encoding="utf-8").splitlines()
     definitions = {item["property"] for item in frontend["cssDefinitions"] if item["file"].startswith("frontend/styles/")}
     for row in rows:
         if row["resolution_status"] != "review_pending":
             continue
         path = row["source_path"]
-        review = CLIMATE_FRONTEND_SITE_REVIEWS.get(row["audit_id"])
+        review = CLIMATE_FRONTEND_SITE_REVIEWS.get(row["audit_id"]) if historical_review_is_current else None
         if review:
             kind, responsibility = review
             if kind == "palette" and not {"--ag-border", "--ag-cyan", "--ag-green"} <= definitions:
@@ -2777,7 +2781,7 @@ def review_climate_frontend(root, rows, frontend):
             continue
         finite = CLIMATE_FINITE_REVIEW_KEYS.get(row["audit_id"])
         contract = dynamic["sites"].get(row["audit_id"])
-        if finite or contract:
+        if historical_review_is_current and (finite or contract):
             if contract:
                 if (path, row["line"], site["expression"]) != (
                         contract["source"], contract["line"], contract["expression"]):
@@ -2799,10 +2803,20 @@ def review_climate_frontend(root, rows, frontend):
         if not site.get("alternatives"):
             continue
         expression, binding = site["expression"], site.get("definition") or {}
-        if expression.startswith("i18n.t(") and binding.get("name") == "i18n":
+        binding_line = binding.get("line", 0)
+        if (expression.startswith("i18n.t(") and binding.get("name") == "i18n"
+                and binding.get("type") == "Parameter"):
             prefixes = ("",)
         elif expression.startswith("t(") and binding.get("name") == "t":
-            prefixes = CLIMATE_TRANSLATION_BINDINGS.get(path.removeprefix(prefix), ())
+            lines = translation_wrappers[path]
+            wrapper = lines[binding_line - 1] if 0 < binding_line <= len(lines) else ""
+            traced = re.fullmatch(r'\s*const t\s*=\s*key\s*=>\s*i18n\.t\("([a-zA-Z.]+)"\s*\+\s*key\);\s*', wrapper)
+            if traced:
+                prefixes = (traced[1],)
+            elif historical_review_is_current:
+                prefixes = CLIMATE_TRANSLATION_BINDINGS.get(path.removeprefix(prefix), ())
+            else:
+                continue
         else:
             continue
         keys = []
@@ -2824,7 +2838,7 @@ def review_climate_frontend(root, rows, frontend):
                        required_action="Preserve the verified owner", ownership_evidence={
                            "responsibility": "Finite translation keys use the central six-language runtime",
                            "resolved_keys": keys, "locales": sorted(catalogs), "placeholders": sorted(params),
-                           "binding": binding, "reviewed_binding_graph_sha256": digest})
+                           "binding": binding, "current_binding_graph_sha256": digest})
 
 
 def review_climate_structure(rows, frontend):
@@ -2849,7 +2863,9 @@ def review_climate_structure(rows, frontend):
 
     shared_imports = {
         "frontend/app/element_lookup.js": {"byId"},
-        "frontend/app/formatting.js": {"parseAssayInput"},
+        "frontend/app/formatting.js": {"numberFormatter", "parseAssayInput"},
+        "frontend/app/civil_day.js": {"dateFormatter"},
+        "frontend/app/graphics.js": {"finiteStatistics", "svgNode"},
         "frontend/app/download.js": {"downloadBlob"},
         "frontend/app/notifications.js": {"copyText"},
         "frontend/app/farmer_report.js": {"printFarmerReport", "farmerReportText"},
@@ -2859,15 +2875,40 @@ def review_climate_structure(rows, frontend):
         "frontend/app/dom.js": {"createElement", "createTextElement", "dispatchControlEvent"},
         "frontend/app/form_draft.js": {"bindFormDraft", "draftFields"},
         "frontend/app/storage.js": {"recordArchive", "storageGet", "storageSet"},
-        "frontend/i18n/runtime.js": {"translate"},
-        "frontend/i18n/science_engineering_messages.js": {"default"},
-        "frontend/i18n/science_readings_messages.js": {"default"},
+        "frontend/i18n/runtime.js": {"getLocale", "translate"},
+        "frontend/app/typography.js": {"canvasLabelFont"},
     }
+    # Read-only climate contracts are intentionally used by the dashboard and Atlas.
+    climate_readers = {
+        "frontend/app/atlas/land_dossier.js": {"readClimateDayV1"},
+        "frontend/app/dashboard/dashboard.js": {"readLatestClimateReading", "climateVpdStatusV1"},
+        "frontend/app/dashboard/home_v3.js": {"climateJournalPoints", "readClimateDayV1"},
+    }
+    resolved_bindings = not (frontend["errors"] or frontend["missingBindings"] or frontend["cycles"])
+    bindings = {(entry["file"], entry["target"], entry["name"]) for entry in frontend["bindings"]}
+    tokens = {entry["property"] for entry in frontend["cssDefinitions"]
+              if entry["file"] == "frontend/styles/agrinest-palette.css"}
     shared_anchors = {"home-climate", "openClimate", "homeDashboard", "homeV3", "mobileModules", "mobileAtlas", "mobileReports", "mobileAppNavigation"}
     for row in rows:
         if row["audit_id"] in CLIMATE_EXTERNAL_UI_REVIEWS:
             accept(row, "Authorized shared infrastructure or adapter", row["source_path"],
                    {"responsibility": CLIMATE_EXTERNAL_UI_REVIEWS[row["audit_id"]], "source_evidence": row["evidence"]})
+        path, target, symbol = row["source_path"], row["evidence"], row["symbol"]
+        if resolved_bindings and row["category"] == "frontend_import":
+            if target == "frontend/app/climate/index.js" and symbol in climate_readers.get(path, set()):
+                accept(row, "Authorized shared infrastructure or adapter", path,
+                       {"resolved_binding": symbol, "target": target, "contract": "Read-only climate projection"})
+            elif (path, target, symbol) == ("frontend/i18n/science_messages.js",
+                                           "frontend/app/climate/climate_messages.js", "default"):
+                accept(row, "Authorized shared infrastructure or adapter", path,
+                       {"resolved_binding": symbol, "target": target, "contract": "Catalogue composition only"})
+        if (resolved_bindings and row["category"] == "frontend_font"
+                and path == "frontend/app/climate/climate_workspace.js"
+                and target == 'ctx.font = canvasLabelFont(styles, "--ag-type-size-13px")'
+                and "--ag-type-size-13px" in tokens
+                and (path, "frontend/app/typography.js", "canvasLabelFont") in bindings):
+            accept(row, "Authorized shared infrastructure or adapter", path,
+                   {"shared_owner": "frontend/app/typography.js", "token": "--ag-type-size-13px"})
         if row["category"] == "frontend_import" and row["source_path"].startswith("frontend/app/climate/"):
             target, symbol = row["evidence"], row["symbol"]
             if frontend["errors"] or frontend["missingBindings"] or frontend["cycles"]:

@@ -89,13 +89,6 @@ button:disabled:hover,
 }
 
 .grid th,
-.grid td,
-.compact-ion-table th,
-.compact-ion-table td {
-  border-color: var(--app-border);
-}
-
-.grid th,
 .grid td {
   border-color: color-mix(in srgb, var(--ag-muted) 13%, transparent);
 }

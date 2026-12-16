@@ -11,6 +11,11 @@ export const detailRoutes = {
 };
 export const measurementActions = new Set(["air_temp_c", "rh_percent", "co2_ppm", "ppfd_umol_m2_s", "leaf_temp_c"]);
 
+export const climateNavigationEvents = Object.freeze({
+  detailOpen: "agrinest:climate-detail-open",
+  overviewOpen: "agrinest:climate-overview-open",
+});
+
 export const climateDetailKeys = [...Object.keys(detailRoutes), ...measurementActions];
 
 export function setClimateModuleView(doc, mode, detail) {

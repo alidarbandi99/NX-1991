@@ -1,7 +1,7 @@
 """Independent ten-section agronomic narrative. No nutrient dosing or automatic transfer."""
 import json
 from pathlib import Path
-BANK=json.loads((Path(__file__).parent.parent / "science_reference" / "soil_expert_bank.json").read_text(encoding="utf-8"))
+BANK=json.loads(Path(__file__).with_name("soil_expert_bank.json").read_text(encoding="utf-8"))
 S=BANK["sources"]
 
 def texture_class(sand,silt,clay):

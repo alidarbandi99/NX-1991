@@ -2512,3 +2512,35 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
     color: var(--ag-muted);
   }
 }
+
+.compact-ion-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.compact-ion-label-col {
+  width: 5rem;
+}
+
+.compact-ion-value-col {
+  width: calc((100% - 5rem) / var(--ion-cols, 1));
+}
+
+.compact-ion-table th,
+.compact-ion-table td {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--ag-border);
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+
+.compact-ion-table th {
+  text-align: start;
+  background: var(--app-table-head-bg);
+  color: var(--app-table-head-text);
+}
+
+.compact-ion-cell {
+  font-variant-numeric: tabular-nums;
+}

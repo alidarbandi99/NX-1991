@@ -26,6 +26,8 @@ import { storageGet } from "../storage.js";
 import { saveLatestClimateReading } from "./report_archive.js";
 import { climateDefaultReading, lightPairs } from "./climate_shared_context.js";
 import { farmerReportText } from "../farmer_report.js";
+import { canvasLabelFont } from "../typography.js";
+import { climateNavigationEvents } from "./climate_routes.js";
 
 
 
@@ -46,7 +48,7 @@ function drawTimeline(canvas, entries, formatNumber) {
   const y = value => bottom - ((value - low) / (high - low)) * (bottom - top);
   const x = time => left + time * (right - left) / 1440;
   ctx.clearRect(0, 0, W, H);
-  ctx.font = `${styles.getPropertyValue("--ag-type-size-13px").trim()} ${styles.fontFamily}`;
+  ctx.font = canvasLabelFont(styles, "--ag-type-size-13px");
   ctx.fillStyle = styles.color;
   ctx.strokeStyle = styles.getPropertyValue("--ag-border").trim() || styles.color;
   ctx.lineWidth = 1;
@@ -505,10 +507,10 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     openOverviewDetail(action);
   }
   bindClimateOverview({openDetail:openCard, refresh:refreshOverview, setOffline:()=>openOverviewDetail("readings")});
-  document.addEventListener("agrinest:climate-detail-open", event => {
+  document.addEventListener(climateNavigationEvents.detailOpen, event => {
     if (["context", "history"].includes(event.detail)) openOverviewDetail(event.detail);
   });
-  document.addEventListener("agrinest:climate-overview-open", () => {
+  document.addEventListener(climateNavigationEvents.overviewOpen, () => {
     refreshOverview();
     scheduleManualCalculation();
     void loadHistory();

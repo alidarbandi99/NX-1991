@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { dossierSources } from "../../frontend/app/laboratory_archives.js";
+import { dossierSources } from "../../frontend/app/atlas/dossier_sources.js";
 import messages from "../../frontend/app/tissue/tissue_messages.js";
 
 const source = path => readFileSync(new URL("../../frontend/" + path, import.meta.url), "utf8");

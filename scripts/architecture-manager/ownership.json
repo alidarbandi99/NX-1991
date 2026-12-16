@@ -95,7 +95,6 @@
       "fa": "آزمایشگاه خاک",
       "canonical": [
         "src/horticalc/soil/",
-        "src/horticalc/science_reference/",
         "api/soil_lab/",
         "frontend/app/soil/"
       ],
@@ -393,8 +392,7 @@
         "frontend/app/soil_*.js",
         "frontend/styles/soil-mobile.css",
         "frontend/i18n/soil_advice.js",
-        "src/horticalc/soil/soil_report_en.py",
-        "src/horticalc/science_reference/soil_*"
+        "src/horticalc/soil/soil_report_en.py"
       ]
     ],
     [
@@ -542,7 +540,6 @@
         "frontend/app/farmer_report*.js",
         "frontend/app/form_draft.js",
         "frontend/app/science_*.js",
-        "frontend/app/laboratory_archives.js",
         "frontend/app/workspace_*.js",
         "frontend/app/crop_*.js",
         "frontend/app/units.js",
@@ -556,6 +553,7 @@
         "src/horticalc/__main__.py",
         "src/horticalc/atomic_storage.py",
         "src/horticalc/science_reference/lab_bands.py",
+        "src/horticalc/science_reference/soil_threshold_bank.json",
         "src/horticalc/activation.py",
         "src/horticalc/launcher.py",
         "src/horticalc/paths.py",
@@ -662,7 +660,6 @@
     "storage_archive": [
       "frontend/app/storage.js",
       "frontend/app/browser_catalogue_storage.js",
-      "frontend/app/laboratory_archives.js",
       "frontend/app/form_draft.js",
       "src/horticalc/workspace_sync.py",
       "src/horticalc/atomic_storage.py",
@@ -875,6 +872,7 @@
       "readLatestClimateReading",
       "climateVpdStatusV1",
       "climateJournalPoints",
+      "climateNavigationEvents",
       "readClimateDayV1"
     ],
     "frontend/app/atlas/mobile_atlas.js": [
@@ -941,6 +939,15 @@
     "graphics": "frontend/app/graphics.js",
     "calendar": "frontend/app/civil_day.js"
   },
+  "compatibility_reexports": {
+    "src/horticalc/core.py": [
+      ".nutrition.core"
+    ],
+    "api/nutrition_payload.py": [
+      "api.nutrition.payload_v1",
+      "api.industrial.payload_v1"
+    ]
+  },
   "domain_resources": {
     "nutrition": [
       "data/nutrition/agr001_bank_manifest.json",
@@ -958,6 +965,11 @@
     "tissue": [
       "src/horticalc/tissue/tissue_diagnosis_references.json",
       "src/horticalc/tissue/tissue_profiles.json"
+    ],
+    "soil": [
+      "src/horticalc/soil/soil_consultation_bank.json",
+      "src/horticalc/soil/soil_expert_bank.json",
+      "src/horticalc/soil/soil_metals_reference.json"
     ]
   }
 }

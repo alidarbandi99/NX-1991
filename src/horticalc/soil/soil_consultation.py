@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from math import isfinite
 from .soil_expert_report import BANK as EXPERT_BANK
-A=json.loads((Path(__file__).parent.parent / "science_reference" / "soil_consultation_bank.json").read_text(encoding="utf-8"))
+A=json.loads(Path(__file__).with_name("soil_consultation_bank.json").read_text(encoding="utf-8"))
 S=EXPERT_BANK["sources"]
 LABEL={"low":"کمبود","high":"بیشبود","adequate":"مطلوب","borderline":"مرزی","adequate_or_higher":"در حد بحرانی یا بالاتر"}
 def management_calculations(report, metrics, plan):

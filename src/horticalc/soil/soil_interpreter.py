@@ -96,7 +96,7 @@ PROPERTIES.update({k+"_exchangeable":"cmolc/kg" for k in ("Ca","Mg","K")})
 NAMES.update({"Ca_exchangeable":"کلسیم تبادلی","Mg_exchangeable":"منیزیم تبادلی","K_exchangeable":"پتاسیم تبادلی"})
 PROPERTIES.update({"OM": "%", "BS": "%", "bulk_density": "g/cm3", "penetration_resistance": "MPa", "infiltration_rate": "mm/h", "aggregate_stability": "%"})
 NAMES.update({"OM": "ماده آلی", "BS": "اشباع بازی", "bulk_density": "چگالی ظاهری", "penetration_resistance": "مقاومت نفوذ", "infiltration_rate": "سرعت نفوذ آب", "aggregate_stability": "پایداری خاکدانه"})
-METALS_DATA = json.loads((Path(__file__).parent.parent / "science_reference" / "soil_metals_reference.json").read_text(encoding="utf-8"))
+METALS_DATA = json.loads(Path(__file__).with_name("soil_metals_reference.json").read_text(encoding="utf-8"))
 IRAN_METALS = METALS_DATA["iran_agricultural"]
 METALS_BANK = {**IRAN_METALS["rules"], **METALS_DATA["rules"]}
 

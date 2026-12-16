@@ -1,7 +1,7 @@
 import { svgNode } from "../graphics.js";
 import { numberFormatter } from "../formatting.js";
 import { reportElement as el } from "../report_visuals.js";
-import { dossierSources } from "../laboratory_archives.js";
+import { dossierSources } from "./dossier_sources.js";
 import { readStoredJson, writeStoredJson } from "../storage.js";
 import { downloadJson } from "../download.js";
 import { fieldIdentity, fieldGeometryKey } from "./land_core.js";

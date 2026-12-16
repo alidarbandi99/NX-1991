@@ -19,6 +19,10 @@ export async function loadReportFontFamily(rtl) {
   return family;
 }
 
+export function canvasLabelFont(style, sizeToken) {
+  return `${style.getPropertyValue(sizeToken).trim()} ${style.fontFamily}`;
+}
+
 // Canvas cannot resolve CSS custom properties in ctx.font; resolve them at the shared boundary.
 export async function loadReportTypography(rtl) {
   const family = await loadReportFontFamily(rtl);

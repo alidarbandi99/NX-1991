@@ -309,3 +309,28 @@ html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-but
   border: 0;
   box-shadow: none;
 }
+
+/* Match the approved climate page, including native safe areas, without changing chrome geometry. */
+html:has(.app-shell[data-workspace="climate"]) {
+  --ag-background: var(--ag-climate-page-background);
+  --ag-surface: var(--ag-climate-page-surface);
+  --ag-border: var(--ag-climate-page-border);
+  --ag-active: var(--ag-climate-page-surface);
+}
+
+html[data-ui-layout="mobile"]:has(.app-shell[data-workspace="climate"]) #mobileSharedHeader .dash-icon-button {
+  --chrome-tone: var(--ag-climate-page-accent);
+
+  background-image: none;
+  box-shadow: none;
+}
+
+html[data-ui-layout="mobile"]:has(.app-shell[data-workspace="climate"]) #mobileAppNavigation .dash-tab {
+  background-image: none;
+  box-shadow: none;
+}
+
+html[data-ui-layout="mobile"]:has(.app-shell[data-workspace="climate"]) #mobileAppNavigation .dash-tab[aria-current="page"] {
+  color: var(--ag-climate-page-accent);
+  border-color: var(--ag-climate-page-border);
+}

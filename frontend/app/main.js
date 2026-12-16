@@ -1,3 +1,4 @@
+import { climateNavigationEvents } from "./climate/index.js";
 import { createNutritionProfileState } from "./nutrition/nutrition_profile_state.js";
 import "./platform_layout.js";
 import * as api from "./api.js";
@@ -210,7 +211,7 @@ shell = createShellController({
   onViewChange(nextView, previousView, detail) {
     dashboard?.onView(nextView, previousView);
     if(!startupControllersReady)return;
-    if (nextView === "climate") document.dispatchEvent(new window.Event("agrinest:climate-overview-open"));
+    if (nextView === "climate") document.dispatchEvent(new window.Event(climateNavigationEvents.overviewOpen));
     if (previousView === "editor") editor.deactivate();
     const nextNutrition = nextView === "solver" || nextView === "nutrition";
     if ((previousView === "solver" || previousView === "nutrition") && !nextNutrition) solver.deactivate();
