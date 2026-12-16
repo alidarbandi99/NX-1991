@@ -574,6 +574,50 @@ def industrial_catalogue_coverage(root):
         "overview": catalogue_coverage(overview),
     }
 
+def industrial_diagnostic_inventory(root):
+    """Inventory literal exception diagnostics; dynamic expressions remain candidates."""
+    i18n = root / "frontend/i18n"
+    catalogue = {}
+    for pair in ("en_fa", "de_es", "nl_zh"):
+        catalogue.update(json_export_catalogue(i18n / f"industrial_ui_{pair}.js"))
+    sources = sorted(set((root / "src/horticalc").glob("industrial_*.py"))
+                     | set((root / "src/horticalc").glob("injection_*.py"))
+                     | {root / "api/industrial.py", root / "src/horticalc/modbus_read.py",
+                        root / "src/horticalc/windows_ble.py"})
+    occurrences = defaultdict(list)
+    dynamic = []
+    for path in sources:
+        if not path.is_file():
+            continue
+        relative = path.relative_to(root).as_posix()
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(node, ast.Raise) or not isinstance(node.exc, ast.Call):
+                continue
+            call = node.exc
+            name = call.func.id if isinstance(call.func, ast.Name) else ""
+            if name == "HTTPException":
+                value = next((kw.value for kw in call.keywords if kw.arg == "detail"), None)
+            elif name.endswith(("Error", "Exception")) and call.args:
+                value = call.args[0]
+            else:
+                continue
+            site = {"file": relative, "line": node.lineno}
+            if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                occurrences[value.value].append(site)
+            elif value is not None:
+                dynamic.append({**site, "expression": ast.unparse(value)})
+    coverage = {}
+    for message, sites in sorted(occurrences.items()):
+        key = "industrial.ui." + message
+        coverage[message] = {"sites": sites, "missing_locales": [
+            locale for locale in ("en", "fa", "de", "es", "nl", "zh")
+            if not catalogue.get(locale, {}).get(key)
+        ]}
+    return {"literal_candidates": coverage, "candidate_count": len(coverage),
+            "covered_count": sum(not row["missing_locales"] for row in coverage.values()),
+            "dynamic_candidates": dynamic}
+
+
 def acid_diagnostic_inventory(root):
     """Literal diagnostic candidates from acid and its chemical model dependencies.
 
@@ -1258,6 +1302,7 @@ def collect(root):
         "formula_bank_inventory": formula_bank_inventory(root),
         "stock_contract_inventory": stock_contract_inventory(root),
         "acid_diagnostic_inventory": acid_diagnostic_inventory(root),
+        "industrial_diagnostic_inventory": industrial_diagnostic_inventory(root),
         "shared_nutrition_typography_candidates": shared_nutrition_typography_candidates(root),
         "unresolved_relative_python_module_candidates": missing_python,
         "literal_nutrition_industrial_style_candidates": literal_styles,
