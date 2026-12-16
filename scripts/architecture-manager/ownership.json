@@ -615,6 +615,8 @@
     "frontend/i18n/catalogs.js"
   ],
   "boundary_notes": [
+    "The overall architecture map is governance; nine independent domain contracts plus the shared service contract remain authoritative. New work must obey the actual owner's local twelve rules.",
+    "Domain-owned report/PDF content, specialist layout and export decisions never become shared providers. The central report_export_print service supplies only generic rendering, pagination, printing and download. Existing file-level anchors do not establish semantic ownership for all symbols.",
     "Nutrition source water (water.js, nutrition_water*) is not the independent water laboratory.",
     "Climate and independent water lab must not send scientific data or commands into Nutrition, tanks or PLC. Dashboard/Atlas read-only displays are allowed.",
     "Soil/tissue validated context transfers to nutrition are optional, default-off; no automatic physical command.",

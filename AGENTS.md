@@ -29,6 +29,10 @@ One product core: src/horticalc; API and UI are adapters, not competing scientif
 
 Before adding or modifying any domain feature, read its local MASTER-ARCHITECTURE-FA.md and the single master roadmap. All new code, state, scientific logic, specialist translations, reports and data belong to their actual domain owner and existing responsibility-specific submodule. Use public versioned contracts for cross-domain communication and the twelve central services for domain-neutral infrastructure. Do not copy engines or create cross-domain private dependencies. The index of nine domain contracts and the shared-infrastructure contract is maintained in the master roadmap. Verify ownership and regressions before merging.
 
+## Mandatory architecture map and domain-specific rules
+
+The [overall architecture diagram](docs/architecture-map-fa.svg) and [master architecture](AGRINEST-MASTER-ARCHITECTURE-FA.md) govern the product; they do not replace the nine independent domain contracts and the shared-infrastructure contract. Before any change, read the specific owner's local MASTER-ARCHITECTURE-FA.md and follow its twelve rules and domain-specific boundary. The architecture manager is a development governance tool, not a runtime service. Every domain owns its report and PDF content, layout, specialist tables/charts, analysis and export decisions. Shared services provide only domain-neutral rendering, mechanical pagination, printing and download. Do not introduce new dispersion, private cross-domain imports, duplicate scientific logic or duplicate infrastructure. A new violation or unresolved finding attributable to the change blocks acceptance; retain existing checks and report historical findings separately. Record the owner, reason for any new path, public contract impact and before/after audit and regression evidence. No approval solely from a static count.
+
 ## Engineering and documents
 
 For any nutrition design or code change, read and obey [the nutrition module architecture contract](docs/NUTRITION-MASTER-ARCHITECTURE-FA.md). This is an ownership contract, not a second roadmap; it does not change climate scope.
