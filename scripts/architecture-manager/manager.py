@@ -255,8 +255,14 @@ def scan(root):
             if previous in files:
                 issue('duplicate-domain-resource',previous,0,resource,canonical_owner=domain)
     service_map = service_inventory(files, file_owners, central, edges, issue)
+    domain_free = set(PROFILE.get('domain_free_modules', ()))
+    for path in sorted(domain_free):
+        if file_owners.get(path) != 'shared':
+            issue('missing-shared-module', path, 0, 'Expected a shared infrastructure module')
     for e in edges:
         a,b=owner(e['from']),owner(e['to'])
+        if e['from'] in domain_free and b in PROFILE['domain_order']:
+            issue('domain-import-in-infrastructure', e['from'], e['line'], e, canonical_owner=b)
         if a!=b and a not in ('shared','evidence','unknown') and b not in ('shared','evidence','unknown'):
             allowed = PROFILE.get('public_symbols', {}).get(e['to'])
             public = e['to'] in PROFILE['domains'][b]['public']
@@ -266,6 +272,8 @@ def scan(root):
                 if invalid:
                     issue('private-symbol-import', e['from'], e['line'], invalid, destination=e['to'])
                     public = False
+            if not public and not invalid:
+                issue('private-path-import', e['from'], e['line'], e, canonical_owner=b)
             status = ('private-symbol' if allowed is not None and invalid else
                       'declared-symbol' if public and allowed is not None else
                       'public-path-review' if public else 'private-path-review')
@@ -340,6 +348,16 @@ def scan(root):
     cross = [x for x in issues if x['kind']=='cross-domain-interface-review']
     metrics = {
         'domain_service_map':service_map,
+        'domain_boundaries': {
+            domain: {
+                'owned_files': sum(value == domain for value in file_owners.values()),
+                'private_imports': [x['id'] for x in issues if x['owner'] == domain
+                                    and x['kind'] in ('private-symbol-import', 'private-path-import')],
+                'public_edges': sum(x['owner'] == domain and x['known_public'] for x in cross),
+                'report_sources': sorted(path for path, current in file_owners.items()
+                                         if current == domain and re.search(r'report|pdf', Path(path).stem, re.I)),
+            } for domain in PROFILE['domain_order']
+        },
         'functional_owner_inventory':summary['owner_file_counts'],
         'physical_locations':locations, 'layer_candidates_by_path':dict(layers),
         'public_destination_candidates':sum(x['known_public'] for x in cross),
@@ -440,7 +458,7 @@ def main():
             if args.auto_moves:
                 moves.extend({'source':p,'destination':r['destination']+Path(p).name,'sha256':before['files'][p]} for r in PROFILE['auto_move_rules'] if not r.get('require_explicit_review',True) for p in before['files'] if match(p,[r['source']]))
             mapping,rejected=relocate(work,before,parsed,moves);token_changes=repair_tokens(work,{'files':inventory(work)}) if args.auto_tokens else [];after,_=scan(work)
-            fail_kinds={'domain-resource-missing-or-misplaced','duplicate-domain-resource','industrial-nutrition-controller-review','domain-import-in-renderer','missing-service-provider','missing-domain-owner','provider-ownership-conflict','private-symbol-import','catalog-overwrite-review','catalog-local-key-review','catalog-placeholder-review','parse-error','unresolved-js-import','unresolved-python-import','unresolved-markup-reference','dependency-cycle-review'}
+            fail_kinds={'private-path-import','domain-import-in-infrastructure','missing-shared-module','domain-resource-missing-or-misplaced','duplicate-domain-resource','industrial-nutrition-controller-review','domain-import-in-renderer','missing-service-provider','missing-domain-owner','provider-ownership-conflict','private-symbol-import','catalog-overwrite-review','catalog-local-key-review','catalog-placeholder-review','parse-error','unresolved-js-import','unresolved-python-import','unresolved-markup-reference','dependency-cycle-review'}
             def key(x):return (x['kind'],x['path'],json.dumps(x['evidence'],sort_keys=True,ensure_ascii=False))
             old={key(x) for x in before['issues'] if x['kind'] in fail_kinds};new={key(x) for x in after['issues'] if x['kind'] in fail_kinds}-old
             unchanged=all(after['files'].get(p)==h for p,h in before['files'].items() if protected(p))

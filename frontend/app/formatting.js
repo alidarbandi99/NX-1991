@@ -1,3 +1,5 @@
+import { dateFormatter, localTimestamp } from "./civil_day.js";
+
 function normalizeDecimalText(raw) {
   return String(raw ?? "").trim()
     .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
@@ -94,13 +96,17 @@ export function roundDisplaySignificant(value, digits) {
   return Number(formatDisplayPrecision(value, digits));
 }
 
+export function numberFormatter(locale, options) {
+  return new Intl.NumberFormat(locale, options);
+}
+
 export function formatLocalizedNumber(value, locale, options) {
-  return new Intl.NumberFormat(locale, options).format(value);
+  return numberFormatter(locale, options).format(value);
 }
 
 // A missing measurement is not a timestamp; preserve the existing locale display.
 export function formatEpochSeconds(seconds, locale) {
-  return seconds == null ? "—" : new Date(seconds * 1000).toLocaleString(locale);
+  return seconds == null ? "—" : localTimestamp(seconds * 1000, locale);
 }
 
 // Compact solver-history date display; retain its existing locale and invalid marker.
@@ -108,7 +114,7 @@ export function formatHistoryTimestamp(value, locale) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? "–"
-    : new Intl.DateTimeFormat(locale, {
+    : dateFormatter(locale, {
       month: "2-digit",
       day: "2-digit",
       hour: "2-digit",
@@ -168,51 +174,7 @@ export function buildDoseTable(fertilizers, { t, units, fertilizerKinds = {} }) 
   );
 }
 
-function ratioValueText(value) {
-  const text = String(value || "").trim();
-  if (!text) return "-";
-  const markerIndex = text.indexOf("=");
-  return markerIndex >= 0 ? text.slice(markerIndex + 1) : text;
-}
-
-function formatRatioNumber(value) {
-  if (!Number.isFinite(value)) return "-";
-  return (Math.round(value * 10) / 10).toFixed(1).replace(/\.0$/, "");
-}
-
-function calciumMagnesiumRatio(value) {
-  const parts = ratioValueText(value).split(":").map(Number);
-  if (parts.length !== 2 || !parts.every(Number.isFinite)) return "-";
-  const [left, right] = parts;
-  if (left <= 0 && right <= 0) return "0 Ca : 0 Mg";
-  if (right <= 0) return `${formatRatioNumber(left)} Ca : 0 Mg`;
-  return `${formatRatioNumber(left / right)} Ca : 1 Mg`;
-}
-
-export function sidebarRatioRows(metrics = {}) {
-  const ratios = metrics.npk_ratios_ion || {};
-  const nitrogen = metrics.n_form_pct;
-  return [
-    ["Ca:Mg", calciumMagnesiumRatio(ratios["Ca:Mg"])],
-    ["N:K", ratioValueText(ratios["N:K"])],
-    ["Ca:K", ratioValueText(ratios["Ca:K"])],
-    ["NO3:NH4:UR (%)", nitrogen ? `${nitrogen.no3}:${nitrogen.nh4}:${nitrogen.urea}` : "-", "live.nitrogenFormsHint"],
-    ["SO4:P", ratioValueText(ratios["SO4:P"])],
-    ["P:K", ratioValueText(ratios["P:K"])],
-    ["Fe:Mg", ratioValueText(ratios["Fe:Mg"])],
-  ];
-}
-
 // Shared display-only chemical subscripts; never modify a payload identifier.
 export function chemicalSubscripts(caption) {
   return caption.replace(/[0-9]/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]);
-}
-
-// Keep the scientific identifier intact in payloads and use the short symbol only for display.
-export function nutrientSymbol(key, caption = key) {
-  return key === "N_total" ? "N" : caption;
-}
-
-export function nutrientTargetLabel(key) {
-  return nutrientSymbol(key) + " (mg/L)";
 }

@@ -1,4 +1,4 @@
-import { svgNode as svg } from "../report_visuals.js";
+import { svgNode as svg } from "../graphics.js";
 import { bindScientificViewport } from "../gestures.js";
 // Descriptive visualizations of the scientific diagnostic response, not a crop-health or dose model.
 import { reportDial, reportVisuals } from "../report_visuals.js";
@@ -46,7 +46,7 @@ function chart(node, viewBox, label) {
   return graph;
 }
 function label(graph, x, y, value, anchor = "middle") {
-  svg("text", { x, y, "text-anchor": anchor, "font-size": 10, fill: "currentColor" }, graph).textContent = value;
+  svg("text", { x, y, "text-anchor": anchor, "font-size":"var(--ag-type-size-10px)", fill: "currentColor" }, graph).textContent = value;
 }
 function bars(model, t, format) {
   if (!model.points.length) return null;

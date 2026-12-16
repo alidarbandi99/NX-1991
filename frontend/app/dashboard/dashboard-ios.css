@@ -16,7 +16,7 @@ html[data-ui-platform="ios"] {
 /* WebKit zooms the visual viewport on focus when editable controls are too small.
    Keep the effective text size at least 16 CSS px without disabling pinch zoom. */
 html[data-ui-platform="ios"] .app-body :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea) {
-  font-size: max(1rem, calc(16px / var(--app-ui-scale)));
+  font-size: max(var(--ag-type-size-1rem), calc(var(--ag-type-size-16px) / var(--app-ui-scale)));
   min-inline-size: 0;
   max-inline-size: 100%;
 }

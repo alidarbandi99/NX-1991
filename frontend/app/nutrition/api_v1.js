@@ -1,0 +1,51 @@
+import { getJson, postJson, putJson, deleteJson } from "../../runtime/json.js";
+
+export const fetchFertilizers = (message) => getJson("/fertilizers", message);
+export const fetchFertilizerFamilies = (message) => getJson("/fertilizers/families", message);
+export const fetchAcidBank = (message) => getJson("/schema/acid-bank", message);
+export const putFertilizers = (payload, message) => putJson("/fertilizers", payload, message);
+export const registerAcidProducts = (payload, message) => postJson("/fertilizers/acid-products", payload, message);
+export const fetchMolarMasses = (message) => getJson("/molar-masses", message);
+export const fetchWaterProfiles = (message) => getJson("/water-profiles", message);
+export const fetchWaterProfileData = (filename, message) =>
+  getJson(`/water-profiles/${encodeURIComponent(filename)}`, message);
+export const saveWaterProfileData = (payload, message) =>
+  postJson("/water-profiles", payload, message);
+export const fetchDefaultRecipe = (message) => getJson("/recipes/default", message);
+export const fetchRecipes = (message) => getJson("/recipes", message);
+export const fetchRecipeData = (filename, message) =>
+  getJson(`/recipes/${encodeURIComponent(filename)}`, message);
+export const saveRecipeData = (payload, message) => postJson("/recipes", payload, message);
+export const deleteRecipeData = (filename, message) =>
+  deleteJson(`/recipes/${encodeURIComponent(filename)}`, message);
+export const fetchNutrientSolutions = (message) => getJson("/nutrient-solutions", message);
+export const fetchNutrientSolutionData = (filename, message) =>
+  getJson(`/nutrient-solutions/${encodeURIComponent(filename)}`, message);
+export const saveNutrientSolutionData = (payload, message) =>
+  postJson("/nutrient-solutions", payload, message);
+export const deleteNutrientSolutionData = (filename, message) =>
+  deleteJson(`/nutrient-solutions/${encodeURIComponent(filename)}`, message);
+export const calculate = (payload, message) => postJson("/calculate", payload, message);
+export const solve = (payload, message) => postJson("/solve", payload, message);
+export const recommend = (payload, message) => postJson("/solve/recommend", payload, message);
+export const migrateBrowserReferences = (snapshot, message) => postJson("/fertilizers/browser-references", snapshot, message);
+export const fetchSolverHistory = (message) => getJson("/solver-history", message);
+export const fetchSolverHistoryEntry = (entryId, message) =>
+  getJson(`/solver-history/${encodeURIComponent(entryId)}`, message);
+export const setSolverHistoryPinned = (entryId, pinned, message) =>
+  putJson(`/solver-history/${encodeURIComponent(entryId)}`, { pinned }, message);
+export const acceptSolverVersion = (entryId, payload, message) =>
+  postJson(`/solver-history/${encodeURIComponent(entryId)}/accept`, payload, message);
+export const compareSolverVersions = (entryId, otherId, message) =>
+  getJson(`/solver-history/${encodeURIComponent(entryId)}/compare/${encodeURIComponent(otherId)}`, message);
+export const clearSolverHistory = (message) => deleteJson("/solver-history", message);
+
+export async function fetchFertilizerCompKeys(message) {
+  const data = await getJson("/schema/fertilizer-comp-keys", message);
+  return Array.isArray(data) ? data : Array.isArray(data?.keys) ? data.keys : [];
+}
+
+export async function fetchSolverConfigDefinitions(message) {
+  const data = await getJson("/schema/solver-config", message);
+  return data?.definitions || [];
+}

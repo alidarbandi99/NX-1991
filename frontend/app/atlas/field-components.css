@@ -1,0 +1,48 @@
+#landOutput img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#landAssessmentDialog {
+  width: min(58rem, 96vw);
+  max-width: 96vw;
+}
+
+.land-panel {
+  min-width: 0;
+  margin-block: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-2);
+}
+
+.land-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem;
+}
+
+.land-grid input,
+.land-grid select,
+.land-grid textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.land-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+#landPicker {
+  width: min(100%, 32rem);
+  height: auto;
+  cursor: crosshair;
+}
+
+#landOutput {
+  overflow-wrap: anywhere;
+}

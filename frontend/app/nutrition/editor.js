@@ -2,7 +2,8 @@ import { materialQualityLabel, createNutritionMessageTranslator } from "../../i1
 import { labelsFor } from "../../i18n/runtime.js";
 import { createTable, qs, qsa, createTextElement } from "../dom.js";
 import { fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
-import { normalizeDecimalInputElement, numericDraft, parseAssayInput, roundDisplaySignificant, nutrientSymbol, chemicalSubscripts } from "../formatting.js";
+import { normalizeDecimalInputElement, numericDraft, parseAssayInput, roundDisplaySignificant, chemicalSubscripts } from "../formatting.js";
+import { nutrientSymbol } from "./nutrient_display.js";
 
 // Malformed user input is retained across redraws but rejected by the existing save validation.
 export function editorNumberDraft(raw, divisor = 1) {

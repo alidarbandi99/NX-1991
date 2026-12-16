@@ -1,0 +1,19 @@
+/* Industrial detail navigation is presentation only; keep the safety dock and
+ * original controls within their controller-owned DOM tree. */
+#stockSolutionPanel[data-industrial-detail] [data-industrial-hidden] {
+  display: none !important;
+}
+
+/* A linked laboratory draft is an industrial review, not a loaded stock recipe. */
+#stockSolutionPanel[data-lab-review] > :not(#stockLabReview, #industrialStopDock) {
+  display: none !important;
+}
+
+.app-shell[data-workspace="stocks"][data-workspace-detail="lab-review"] #profileSection {
+  display: none !important;
+}
+
+#stockLabReviewText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

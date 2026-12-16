@@ -1,3 +1,4 @@
+import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 import { createReadingForm, localTime } from "./climate_reading_form.js";
 import { createReadingView } from "./climate_reading_view.js";
@@ -130,7 +131,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
 
   function formatNumber(value, digits = 3) {
     return Number.isFinite(value)
-      ? new Intl.NumberFormat(i18n.getLocale(), { maximumFractionDigits: digits }).format(value)
+      ? numberFormatter(i18n.getLocale(), { maximumFractionDigits: digits }).format(value)
       : "—";
   }
 

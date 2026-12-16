@@ -1,3 +1,4 @@
+import { svgNode } from "../graphics.js";
 import { byId as q } from "../element_lookup.js";
 export { soilMeasurementGroup } from "./soil_measurements.js";
 import { standardSoilKeys, soilMeasurementGroup } from "./soil_measurements.js";
@@ -5,7 +6,7 @@ import { labelsFor } from "../../i18n/runtime.js";
 // Mobile Soil Laboratory view. Existing controller owns every measurement, report and persistence operation.
 import { renderSoilAssessment, renderSoilTexture } from "./soil_lab_visuals.js";
 import { renderFertilityDetails, renderSoilHistory, soilDetailWords, textureKeys, fertilityKeys } from "./soil_detail_views.js";
-const ns="http://www.w3.org/2000/svg";
+
 const icons={samples:"home-layers",fields:"home-map",ph:"home-flask",coverage:"home-reports",ec:"home-drop",om:"home-leaf",physical:"home-layers",plus:"home-flask",compare:"home-modules",report:"home-reports"};
 const icon=id=>'<svg class="sl-icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
 const keys=["overview","analysis","texture","fertility","history"];
@@ -27,7 +28,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  let seed=147;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const art=ui.querySelector(".sl-clods");
  for(let i=0;i<450;i++){const x=30+rnd()*310,y= Math.max(24,120-(x-28)*.29)+rnd()*Math.max(0,132-Math.max(24,120-(x-28)*.29)),r=1+rnd()*6;
- const e=document.createElementNS(ns,"path");const pts=Array.from({length:7},(_,j)=>{const a=j*2*Math.PI/7,v=r*(.68+rnd()*.64);return (x+Math.cos(a)*v*1.35).toFixed(1)+" "+(y+Math.sin(a)*v*.82).toFixed(1)});e.setAttribute("d","M"+pts.join("L")+"Z");e.setAttribute("fill",["color-mix(in srgb, var(--ag-amber) 20%, var(--ag-surface))","color-mix(in srgb, var(--ag-amber) 12%, var(--ag-surface))","color-mix(in srgb, var(--ag-amber) 36%, var(--ag-surface))","var(--ag-surface)","color-mix(in srgb, var(--ag-amber) 26%, var(--ag-surface))"][Math.floor(rnd()*5)]);e.setAttribute("stroke","var(--ag-border)");e.setAttribute("stroke-width",".35");art.append(e)}
+ const e=svgNode("path");const pts=Array.from({length:7},(_,j)=>{const a=j*2*Math.PI/7,v=r*(.68+rnd()*.64);return (x+Math.cos(a)*v*1.35).toFixed(1)+" "+(y+Math.sin(a)*v*.82).toFixed(1)});e.setAttribute("d","M"+pts.join("L")+"Z");e.setAttribute("fill",["color-mix(in srgb, var(--ag-amber) 20%, var(--ag-surface))","color-mix(in srgb, var(--ag-amber) 12%, var(--ag-surface))","color-mix(in srgb, var(--ag-amber) 36%, var(--ag-surface))","var(--ag-surface)","color-mix(in srgb, var(--ag-amber) 26%, var(--ag-surface))"][Math.floor(rnd()*5)]);e.setAttribute("stroke","var(--ag-border)");e.setAttribute("stroke-width",".35");art.append(e)}
  const pane=(id,groups)=>{const e=q(id);if(!e)return;let parent=e;while(parent.parentElement&&parent.parentElement!==root)parent=parent.parentElement;parent.dataset.slPane=groups};
  const saveActions=node("div","actions sl-save-actions");
  const save=q("soilSampleSave");

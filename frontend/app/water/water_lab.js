@@ -1,3 +1,4 @@
+import { numberFormatter } from "../formatting.js";
 import { waterSamples } from "./archive.js";
 import { createWaterLabMeasurements } from "./water_lab_measurements.js";
 import { createWaterLabHistory } from "./water_lab_history.js";
@@ -7,12 +8,13 @@ import { workspaceHelp } from "../workspace_help.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 import { stiffChart, piperChart, usslChart } from "./water_lab_charts.js";
 import { tableReportPdf } from "../report_export.js";
-import { renderWaterDocument, waterDocumentWords } from "./water_report_document.js";
+import { waterDocumentWords } from "./display_labels.js";
+import { renderWaterDocument } from "./water_report_document.js";
 import { createFarmerReportActions } from "../farmer_report.js";
 import { storageGet, storageSet } from "../storage.js";
 import { sampleId, identifySamples, saveSample, referenceScale } from "./water_lab_display.js";
 import { phGuidance } from "./water_lab_ph.js";
-import { svgNode } from "../report_visuals.js";
+import { svgNode } from "../graphics.js";
 
 const SETTINGS_KEY = "horticalc.waterLab.settings.v1";
 const labels = {
@@ -35,7 +37,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   let reportDate;
   let sampleDraft;
   let tab = "overview";
-  let comparisonVersion = 0;
+  const comparisonGate = createLatestRequestGate();
   let samples;
   let unreadable = false;
   try { samples = waterSamples.read(); }
@@ -85,7 +87,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     svgNode("use",{href:"#"+name},svg);return svg;
   }
   function compact(value, digits=settings.precision) {
-    return typeof value==="number"?new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:digits,minimumFractionDigits:digits}).format(value):"—";
+    return typeof value==="number"?numberFormatter(i18n.getLocale(),{maximumFractionDigits:digits,minimumFractionDigits:digits}).format(value):"—";
   }
   function metric(root,title,value,unit,kind,symbol,note) {
     const box=node("div");box.className="wl-metric wl-"+kind;
@@ -126,7 +128,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     for(let i=0;i<5;i++){const [x,y]=point(bands[i]),[x2,y2]=point(bands[i+1]);part("path",{d:`M${x} ${y} A73 73 0 0 1 ${x2} ${y2}`,fill:"none",stroke:colors[i],"stroke-width":13,"stroke-linecap":i===0||i===4?"round":"butt"});}
     if(a?.status==="exact"||a?.status==="bounded"){const vals=a.status==="exact"?[a.value]:[a.lower,a.upper];for(const v of vals){const [x,y]=point(Math.max(0,Math.min(100,v)));part("circle",{cx:x,cy:y,r:5,fill:"var(--ag-background)",stroke:"var(--ag-text)","stroke-width":2});}}
     const value=a?.status==="exact"?compact(a.value,1):a?.status==="bounded"?compact(a.lower,0)+"–"+compact(a.upper,0):"—";
-    part("text",{x:90,y:65,"text-anchor":"middle","font-size":25,"font-weight":750,fill:"var(--ag-text)"},value);return svg;
+    part("text",{x:90,y:65,"text-anchor":"middle","font-size":"var(--ag-type-size-25px)","font-weight":"var(--ag-type-weight-750)",fill:"var(--ag-text)"},value);return svg;
   }
   function renderQuality(summary,a) {
     const w=overviewCard(summary,t("caption.qualityTitle"),"quality",t("caption.qualityNote"));
@@ -196,10 +198,10 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     const draw=(tag,attrs,text)=>svgNode(tag,attrs,svg,text);
     const low=breaks[0],high=breaks.at(-1),point=v=>{const angle=Math.PI*(1-(v-low)/(high-low));return [90+69*Math.cos(angle),82-69*Math.sin(angle)];};
     for(let i=0;i<colors.length;i++){const [x,y]=point(breaks[i]),[x2,y2]=point(breaks[i+1]);draw("path",{d:`M${x} ${y} A69 69 0 0 1 ${x2} ${y2}`,stroke:colors[i],fill:"none","stroke-width":12,"stroke-linecap":"butt"});}
-    for(const v of breaks){const [x,y]=point(v);const tx=90+(x-90)*1.13,ty=82+(y-82)*1.13;draw("text",{x:tx,y:ty+3,"text-anchor":"middle","font-size":7,fill:"var(--ag-muted)"},display(v));}
+    for(const v of breaks){const [x,y]=point(v);const tx=90+(x-90)*1.13,ty=82+(y-82)*1.13;draw("text",{x:tx,y:ty+3,"text-anchor":"middle","font-size":"var(--ag-type-size-7px)",fill:"var(--ag-muted)"},display(v));}
     if(Number.isFinite(value)){const [x,y]=point(Math.max(low,Math.min(high,value)));draw("line",{x1:90+(x-90)*.74,y1:82+(y-82)*.74,x2:x,y2:y,stroke:"var(--ag-cyan)","stroke-width":2});draw("circle",{cx:x,cy:y,r:5,fill:"var(--ag-cyan)",stroke:"var(--ag-text)","stroke-width":2});}
-    draw("text",{x:90,y:70,"text-anchor":"middle","font-size":23,"font-weight":750,fill:"var(--ag-text)"},compact(value));
-    draw("text",{x:90,y:83,"text-anchor":"middle","font-size":10,fill:"var(--ag-muted)"},unit);
+    draw("text",{x:90,y:70,"text-anchor":"middle","font-size":"var(--ag-type-size-23px)","font-weight":"var(--ag-type-weight-750)",fill:"var(--ag-text)"},compact(value));
+    draw("text",{x:90,y:83,"text-anchor":"middle","font-size":"var(--ag-type-size-10px)",fill:"var(--ag-muted)"},unit);
     const root=node("div");root.append(svg);if(note){const pill=node("small",note);pill.className="wl-quality-pill";root.append(pill);}return root;
   }
   function syncCommands() {
@@ -298,18 +300,18 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   }
   function compareReady() {q("Compare").disabled=q("FirstSample").value===""||q("CompareSample").value===""||q("FirstSample").value===q("CompareSample").value;}
   async function compareSamples() {
-    const version=++comparisonVersion;
+    const version=comparisonGate.reserve();
     const first=samples[q("FirstSample").value],second=samples[q("CompareSample").value];
     const root=q("Comparison");root.replaceChildren();
     if(!first||!second||first===second) {root.append(node("p",tr("noCompare")));return;}
     try {
       const results=await Promise.all([first,second].map(s=>api.postJson("/water-test/diagnose",{measurements:s.measurements,use:s.use},t("interpretError"))));
-      if(version!==comparisonVersion)return;
+      if(!comparisonGate.isCurrent(version))return;
       const maps=results.map(r=>new Map([...r.measurements.map(x=>[x.key,x.value]),...Object.entries(r.analytics.indices),["SAR_calculated",r.analytics.sar],["RSC_meq_L",r.metrics.RSC_meq_L]]));
       const keys=new Set(maps.flatMap(m=>[...m.keys()]));
       addTable([tr("sample"),first.name,second.name,tr("difference")],[...keys].map(k=>{const a=maps[0].get(k),b=maps[1].get(k);return [fieldLabel(k),display(a),display(b),Number.isFinite(a)&&Number.isFinite(b)?display(b-a):"—"]; }),root);
       addTable([tr("sample"),first.name,second.name],[[tr("source"),first.source||tr("sourceUnknown"),second.source||tr("sourceUnknown")],[tr("date"),first.date||"—",second.date||"—"],[tr("iwqi"),...results.map(r=>iwqiText(r.analytics.iwqi))],[tr("ussl"),...results.map(r=>r.analytics.ussl.classification||"—")]],root);
-    } catch(error) {if(version===comparisonVersion)root.append(node("p",error.message));}
+    } catch(error) {if(comparisonGate.isCurrent(version))root.append(node("p",error.message));}
   }
   function fieldLabel(key) {
     if (["H2S","bacteria"].includes(key)) return tr(key);
@@ -324,12 +326,12 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
 
   function display(value) {
     return typeof value === "number"
-      ? new Intl.NumberFormat(i18n.getLocale(), { maximumSignificantDigits: 9 }).format(value)
+      ? numberFormatter(i18n.getLocale(), { maximumSignificantDigits: 9 }).format(value)
       : value ?? "—";
   }
 
   function sampleOptions(selected = "") {
-    comparisonVersion++;
+    comparisonGate.invalidate();
     q("Comparison").replaceChildren();
     q("Samples").replaceChildren(new window.Option(i18n.t("common.selectEmpty"), ""));
     samples.forEach((sample, index) => q("Samples").append(new window.Option(sample.name, String(index))));
@@ -375,7 +377,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
       caution: t("caption.caution"),
       alkaline: t("caption.phAlkalineAdvice"),
     };
-    reading.textContent = "pH " + new Intl.NumberFormat(i18n.getLocale(), {maximumFractionDigits: 8}).format(result.value) + " · " + labels[result.status] + (result.outsideScale ? t("caption.outsideScale") : "");
+    reading.textContent = "pH " + numberFormatter(i18n.getLocale(), {maximumFractionDigits: 8}).format(result.value) + " · " + labels[result.status] + (result.outsideScale ? t("caption.outsideScale") : "");
   }
   function updateProgress() {updatePhGuide();q("Progress").textContent=display([...fields.values()].filter(f=>f.input.value.trim()).length)+" / "+display(fields.size);}
   function invalidate() {
@@ -559,7 +561,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   q("New").addEventListener("click",()=>{q("Reset").click();showTab("analysis");q("Name").focus();});
   q("CompareOpen").addEventListener("click",()=>showTab("compare"));
   function comparisonChanged() {
-    comparisonVersion++;
+    comparisonGate.invalidate();
     q("Comparison").replaceChildren();
     compareReady();
   }

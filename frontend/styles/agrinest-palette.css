@@ -1,5 +1,6 @@
 /* AGRINEST Scientific Dark — canonical colour contract. Do not duplicate these hex values in feature styles. */
 :root {
+  --ag-type-size-22px: 22px;
   --ag-terrain-background: #edf3ee;
   --ag-type-leading-1d06: 1.06;
   --ag-type-leading-1d18: 1.18;
@@ -215,7 +216,10 @@
   --ag-danger: #F47D7D;
   --ag-input: #111A17;
   --ag-green-active: #9BF567;
-  --ag-climate: #E8C568;
+  --ag-gold: #E8C568;
+  --ag-climate: var(--ag-gold);
+  --ag-chart-soil-slight-salinity: var(--ag-gold);
+  --ag-nutrition-water: var(--ag-cyan);
 
   /* Owner-approved climate dashboard and its shared mobile chrome. */
   --ag-climate-page-background: #061313;
@@ -374,6 +378,7 @@
   --ag-type-size-1d6rem: 1.6rem;
   --ag-type-size-21px: 21px;
   --ag-type-size-24px: 24px;
+  --ag-type-size-23px: 23px;
   --ag-type-size-25px: 25px;
   --ag-type-size-27px: 27px;
   --ag-type-size-9pt: 9pt;

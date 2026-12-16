@@ -53,3 +53,13 @@ export function installPresentation(host = globalThis) {
 }
 
 if (typeof document !== "undefined") installPresentation();
+
+export function applyPresentationTheme(theme, host = window) {
+  const { document } = host;
+  document.body.dataset.theme = theme;
+  syncViewportChrome(document, host.getComputedStyle(document.body));
+}
+
+export function applyPresentationScale(percent, doc = document) {
+  doc.documentElement.style.setProperty("--app-ui-scale", String(percent / 100));
+}

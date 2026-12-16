@@ -1,3 +1,4 @@
+import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 import { workspaceHelp } from "../workspace_help.js";
 import { renderTissueOverviewCharts, tissueChartModel } from "./tissue_visuals.js";
@@ -9,7 +10,7 @@ const icon = name => '<svg class="dash-icon" aria-hidden="true"><use href="#home
 const label = key => '<span data-i18n="tissue.' + key + '"></span>';
 const action = (key, name, route, cls = "") => '<button type="button" class="' + cls + '" data-tm-action="' + route + '">' + (name ? icon(name) : "") + label(key) + '</button>';
 const art = '<svg class="tm-art" viewBox="0 0 210 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tm-leaf" x2=".7" y2="1"><stop stop-color="var(--ag-green)"/><stop offset=".5" stop-color="color-mix(in srgb, var(--ag-green) 35%, var(--ag-surface))"/><stop offset="1" stop-color="var(--ag-surface)"/></linearGradient><linearGradient id="tm-fade"><stop stop-color="var(--ag-background)"/><stop offset=".4" stop-color="var(--ag-background)" stop-opacity=".85"/><stop offset=".8" stop-color="var(--ag-background)" stop-opacity="0"/></linearGradient></defs><rect width="210" height="100" fill="color-mix(in srgb, var(--ag-green) 15%, var(--ag-surface))"/><path d="M96 108C89 46 134 3 197 -8C199 51 171 93 105 105Z" fill="url(#tm-leaf)" stroke="var(--ag-green)" stroke-width="1.3"/><g fill="none" stroke="var(--ag-text)" stroke-linecap="round"><path d="M101 108Q147 47 193 -2" stroke-width="1.6"/><path d="M121 82Q109 57 116 40M133 68Q127 42 134 25M148 51Q143 26 154 11M164 32Q165 12 174 4M121 82Q149 78 166 61M133 68Q161 65 178 48M148 51Q178 44 189 29M164 32Q183 27 192 13" opacity=".9"/></g><path d="M170 100Q184 73 210 60V100Z" fill="color-mix(in srgb, var(--ag-green) 35%, var(--ag-surface))"/><path d="M119 12H109Q103 12 103 18V28M186 12H196Q202 12 202 18V28M103 72V82Q103 88 109 88H119M202 72V82Q202 88 196 88H186" stroke="var(--ag-text)" stroke-width="3" fill="none" opacity=".85"/><rect width="210" height="100" fill="url(#tm-fade)"/></svg>';
-const barAxes = '<svg viewBox="0 0 160 110" aria-hidden="true"><g fill="none" stroke="var(--ag-border)"><path d="M22 10V90H151"/><path d="M22 30H151M22 60H151" stroke-dasharray="3 3"/></g><g fill="var(--ag-muted)" font-size="9" text-anchor="middle">' + ["N","P","K","Ca","Mg","Fe"].map((k,i) => '<text x="' + (33+i*22) + '" y="104">'+k+'</text>').join("") + '</g></svg>';
+const barAxes = '<svg viewBox="0 0 160 110" aria-hidden="true"><g fill="none" stroke="var(--ag-border)"><path d="M22 10V90H151"/><path d="M22 30H151M22 60H151" stroke-dasharray="3 3"/></g><g fill="var(--ag-muted)" font-size="var(--ag-type-size-9px)" text-anchor="middle">' + ["N","P","K","Ca","Mg","Fe"].map((k,i) => '<text x="' + (33+i*22) + '" y="104">'+k+'</text>').join("") + '</g></svg>';
 const radarAxes = '<svg viewBox="0 0 160 110" aria-hidden="true"><g fill="none" stroke="var(--ag-border)"><path d="M80 8 125 34 125 82 80 108 35 82 35 34ZM80 25 110 42 110 74 80 91 50 74 50 42ZM80 42 94 50 94 66 80 74 66 66 66 50ZM80 8V108M35 34 125 82M125 34 35 82"/></g></svg>';
 
 export function mountTissueMobile({ i18n, getState, onNavigate, onBack, onChoose, onRetry }) {
@@ -97,7 +98,7 @@ export function mountTissueMobile({ i18n, getState, onNavigate, onBack, onChoose
   }
   function renderCharts(model) {
     emptyChart(q("tmBars"),barAxes); emptyChart(q("tmRadar"),radarAxes);
-    renderTissueOverviewCharts(q("tmBars"),q("tmRadar"),model,t,v=>new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:1}).format(v));
+    renderTissueOverviewCharts(q("tmBars"),q("tmRadar"),model,t,v=>numberFormatter(i18n.getLocale(),{maximumFractionDigits:1}).format(v));
   }
   function renderDiagnosis(result, model) {
     const d = q("tmDiagnosis"), advice = q("tmAdvice");
@@ -119,7 +120,7 @@ export function mountTissueMobile({ i18n, getState, onNavigate, onBack, onChoose
     q("tmSampleStatus").textContent = state.result?.rows ? (q("tissueDiagnosisName").value || t("analyzed")) : state.result ? t("analyzed") : t("mobileNoSample");
     dash.querySelectorAll("[data-tm-element]").forEach(node=>{
       const point=model.points.find(p=>p.element===node.dataset.tmElement);
-      node.querySelector("strong").textContent=point ? new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:1}).format(point.value)+"%" : "—";
+      node.querySelector("strong").textContent=point ? numberFormatter(i18n.getLocale(),{maximumFractionDigits:1}).format(point.value)+"%" : "—";
     });
     emptyDiagnosis.hidden=Boolean(state.result);
     renderCharts(model); renderDiagnosis(state.result,model);

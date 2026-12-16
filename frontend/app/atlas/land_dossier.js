@@ -1,3 +1,5 @@
+import { svgNode } from "../graphics.js";
+import { numberFormatter } from "../formatting.js";
 import { reportElement as el } from "../report_visuals.js";
 import { dossierSources } from "../laboratory_archives.js";
 import { readStoredJson, writeStoredJson } from "../storage.js";
@@ -41,8 +43,7 @@ function table(root,headers,rows){
   wrap.append(t);root.append(wrap);
 }
 function graph(root,points,t,format){
-  const ns="http://www.w3.org/2000/svg";
-  const svg=(tag,attrs,parent)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));parent.append(e);return e;};
+  const svg = svgNode;
   const valid=points.filter(p=>Number.isFinite(p.value)&&p.quality==="adequate");
   if(valid.length<2)return;
   const min=Math.min(...valid.map(p=>p.value)),max=Math.max(...valid.map(p=>p.value));
@@ -51,7 +52,7 @@ function graph(root,points,t,format){
   const y=p=>120-88*(p.value-min)/(max-min||1);
   const g=svg("svg",{viewBox:"0 0 340 156",width:"100%",role:"img","aria-label":t("compare")},root);
   svg("path",{d:"M45 25 V120 H315",stroke:"currentColor",fill:"none",opacity:".5"},g);
-  for(const [v,yy] of [[max,32],[min,120]])svg("text",{x:40,y:yy,"text-anchor":"end","font-size":10,fill:"currentColor"},g).textContent=format(v);
+  for(const [v,yy] of [[max,32],[min,120]])svg("text",{x:40,y:yy,"text-anchor":"end","font-size":"var(--ag-type-size-10px)",fill:"currentColor"},g).textContent=format(v);
   for(let n=0;n<points.length;n++){
     const p=points[n],prev=points[n-1];
     if(!valid.includes(p))continue;
@@ -59,11 +60,11 @@ function graph(root,points,t,format){
     const dot=svg("circle",{cx:x(p),cy:y(p),r:3.5,fill:"var(--ag-green)"},g);
     svg("title",{},dot).textContent=p.date+" · "+format(p.value);
   }
-  svg("text",{x:45,y:143,"font-size":10,fill:"currentColor"},g).textContent=points[0].date.slice(0,10);
-  svg("text",{x:315,y:143,"text-anchor":"end","font-size":10,fill:"currentColor"},g).textContent=points.at(-1).date.slice(0,10);
+  svg("text",{x:45,y:143,"font-size":"var(--ag-type-size-10px)",fill:"currentColor"},g).textContent=points[0].date.slice(0,10);
+  svg("text",{x:315,y:143,"text-anchor":"end","font-size":"var(--ag-type-size-10px)",fill:"currentColor"},g).textContent=points.at(-1).date.slice(0,10);
 }
 export function renderFieldComparison(root,records,selected,i18n){
-  const t=k=>i18n.t("land."+k),format=v=>Number.isFinite(v)?new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4}).format(v):"—";
+  const t=k=>i18n.t("land."+k),format=v=>Number.isFinite(v)?numberFormatter(i18n.getLocale(),{maximumFractionDigits:4}).format(v):"—";
   root.append(el("h3",t("compare")));
   const rasters=comparableRasters(records,selected);
   const index=select(root,t("index"),RASTER_INDEX_KEYS.map(k=>[k,k.toUpperCase()]),"ndvi");

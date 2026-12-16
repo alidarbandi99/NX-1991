@@ -1,3 +1,4 @@
+import { numberFormatter } from "../formatting.js";
 import { createElement as node } from "../dom.js";
 import { bindDliTargetPicker } from "./climate_target_picker.js";
 import { renderLightVisuals } from "./climate_visuals.js";
@@ -138,7 +139,7 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
     output.replaceChildren();
     if (!result) return;
     if (importedContext) output.append(node("p",undefined, climateImportLabel(i18n,importedContext)));
-    const nf = new Intl.NumberFormat(i18n.getLocale(), {maximumFractionDigits:3});
+    const nf = numberFormatter(i18n.getLocale(), {maximumFractionDigits:3});
     const metric = (key, value, unit) => output.append(node("p", undefined, t(key) + ": " + (value == null ? "—" : nf.format(value) + " " + unit)));
     metric("lightCoverage",result.coverage_percent,"%");
     metric("lightPartial",result.integrated_partial_mol_m2,"mol/m²");
@@ -193,7 +194,7 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
   function updateSourceNotice() {
     sourceNotice.textContent=importedContext?climateImportLabel(i18n,importedContext):t("cloudNeedReading");
     const snapshot=getSnapshot();
-    const format=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:2});
+    const format=numberFormatter(i18n.getLocale(),{maximumFractionDigits:2});
     for (const [key,point] of [["climateInsidePpfd",snapshot?.inside],["climateOutsidePpfd",snapshot?.outside]]) {
       if(Number.isFinite(point?.ppfd_umol_m2_s)) sourceNotice.append(node("p",undefined, t(key)+" · "+format.format(point.ppfd_umol_m2_s)+" µmol/m²/s"));
     }

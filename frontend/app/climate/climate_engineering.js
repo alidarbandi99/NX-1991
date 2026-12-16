@@ -1,3 +1,4 @@
+import { numberFormatter } from "../formatting.js";
 import { createElement as el } from "../dom.js";
 import { pairedValueBars, reportVisuals } from "../report_visuals.js";
 import { copyClimatePanel } from "./climate_reports.js";
@@ -279,7 +280,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
     return data;
   }
   function renderNumbers(data,parent) {
-    const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3});
+    const nf=numberFormatter(i18n.getLocale(),{maximumFractionDigits:3});
     for (const key of resultNames) {
       if (Number.isFinite(data[key])) parent.append(el("p",undefined, label(key)+": "+nf.format(data[key])));
     }
@@ -289,7 +290,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
     if (!report) return;
     if (importedContext) output.append(el("p",undefined, climateImportLabel(i18n,importedContext)));
     renderNumbers(report,output);
-    const fmt = value => new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3}).format(value);
+    const fmt = value => numberFormatter(i18n.getLocale(),{maximumFractionDigits:3}).format(value);
     const names = keys => keys.map(label);
     const groupPlot = (title,keys,unit) => pairedValueBars(title,[{name:title,values:keys.map(key=>report[key])}],names(keys),fmt,unit);
     reportVisuals(output,[
@@ -304,7 +305,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
       }
     }
     if (mode==="dynamic") {
-      const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3});
+      const nf=numberFormatter(i18n.getLocale(),{maximumFractionDigits:3});
       for (const row of report.series) {
         output.append(el("p",undefined, row.minute+" min | "+nf.format(row.air_temp_c)+" °C | "+
           nf.format(row.rh_percent)+" % | "+nf.format(row.air_vpd_kpa)+" kPa"+

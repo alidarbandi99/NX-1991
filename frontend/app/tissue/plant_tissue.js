@@ -1,3 +1,4 @@
+import { createLatestRequestGate } from "../../request_gate.js";
 import { tissueProfiles, tissueDiagnoses } from "./archive.js";
 import { byId as q } from "../element_lookup.js";
 import { createTissueRequest } from "./tissue_request.js";
@@ -45,7 +46,8 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
   let editingDiagnosis = null;
   let result = null;
   let comparisons = [];
-  let generation = 0;
+  const analysisGate = createLatestRequestGate();
+  const profileSaveGate = createLatestRequestGate();
   let opened = false;
   let opening = false;
   let resultInput = null;
@@ -135,7 +137,8 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
   function status(message) { q("tissueStatus").textContent = message; }
   function invalidate() {
     q("tissueDiagnosisSave").disabled = true;
-    generation += 1;
+    analysisGate.invalidate();
+    profileSaveGate.invalidate();
     farmerReport.clear();
     result = null;
     resultInput = null;
@@ -226,7 +229,8 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
   async function calculate() {
     if (!opened) return null;
     q("tissueDiagnosisSave").disabled = true;
-    const version = ++generation;
+    const version = analysisGate.reserve();
+    profileSaveGate.invalidate();
     farmerReport.clear();
     result = null;
     resultInput = null;
@@ -240,7 +244,7 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
       const endpoint = mode.value === "diagnosis" ? "/plant-tissue/diagnose" : tissue ? "/plant-tissue/calculate" : "/plant-tissue/commercial";
       const input = requestData();
       const data = await api.postJson(endpoint, input, t("invalid"));
-      if (version !== generation) return null;
+      if (!analysisGate.isCurrent(version)) return null;
       result = data;
       resultInput = input;
       if (data.rows) {
@@ -265,7 +269,7 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
       status(t("done"));
       return data;
     } catch (error) {
-      if (version === generation) { invalidate(); errorMessage(error); }
+      if (analysisGate.isCurrent(version)) { invalidate(); errorMessage(error); }
       return null;
     }
   }
@@ -274,6 +278,8 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
     custom = next;
   }
   async function save(update) {
+    const version = profileSaveGate.reserve();
+    const selected = profile.value;
     try {
       const label = name.value.trim();
       if (!label || label.length > 160) throw new Error(t("invalid"));
@@ -282,16 +288,15 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
       if (factory.some((item) => item.name === label) || custom.some((item, i) => i !== index && item.name === label)) {
         status(t("duplicate")); return;
       }
-      const version = generation;
       const data = await api.postJson("/plant-tissue/calculate", input, t("invalid"));
-      if (version !== generation || data.method !== "hydrobuddy-tissue-wue-dry-mass") return;
+      if (!profileSaveGate.isCurrent(version) || profile.value !== selected || name.value.trim() !== label || data.method !== "hydrobuddy-tissue-wue-dry-mass") return;
       const next = [...custom];
       const entry = { name: label, composition: input.composition, wue: input.wue_g_dry_per_l, wue_reference_id: wueSelect.value || null };
       if (index >= 0) next[index] = entry; else next.push(entry);
       persist(next);
       options("u:" + (index < 0 ? next.length - 1 : index));
       status(t("saved"));
-    } catch (error) { errorMessage(error); }
+    } catch (error) { if (profileSaveGate.isCurrent(version)) errorMessage(error); }
   }
   function reset() {
     editingDiagnosis = null;

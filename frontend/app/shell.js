@@ -1,3 +1,4 @@
+import { localTime } from "./civil_day.js";
 import { createDetailRouter } from "./workspace_routes.js";
 import { syncViewportChrome, syncNativeBars } from "./platform_layout.js";
 import { qs, qsa } from "./dom.js";
@@ -247,7 +248,7 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
     lastCalculation = data;
     if (!liveLastCalc) return;
     liveLastCalc.textContent = data
-      ? i18n.t("status.updatedAt", { time: new Date().toLocaleTimeString(i18n.getLocale()) })
+      ? i18n.t("status.updatedAt", { time: localTime(new Date(), i18n.getLocale()) })
       : i18n.t("status.noCalculation");
   }
 

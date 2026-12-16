@@ -1,0 +1,64 @@
+.solar-date-trigger {
+  display: none;
+}
+
+html[lang="fa"] .solar-date-trigger {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-block-size: 44px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.65rem;
+  background: var(--app-panel);
+  color: var(--app-heading-text);
+  font: inherit;
+}
+
+.solar-calendar {
+  direction: rtl;
+  inline-size: min(94vw, 25rem);
+  max-inline-size: 100%;
+  background: var(--app-surface, var(--ag-surface));
+}
+
+.solar-calendar :is(header, nav) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-block-end: 0.55rem;
+}
+
+.solar-calendar header h2 {
+  margin: 0;
+  font-size: var(--ag-type-size-1d1rem, 1.1rem);
+}
+
+.solar-calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.18rem;
+}
+
+.solar-calendar-days :is(span, button) {
+  min-inline-size: 0;
+  padding-inline: 0;
+  text-align: center;
+}
+
+.solar-calendar :is(nav, .solar-calendar-days) button {
+  min-block-size: 44px;
+}
+
+.solar-calendar-days button[aria-pressed="true"] {
+  border: 2px solid var(--ag-green);
+  background: color-mix(in srgb, var(--ag-green) 12%, var(--ag-surface));
+  color: var(--ag-green);
+}
+
+.solar-calendar-days button[aria-current="date"] {
+  text-decoration: underline;
+}

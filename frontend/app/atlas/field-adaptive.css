@@ -1,0 +1,63 @@
+.land-panel {
+  margin-block: 1rem;
+  padding: clamp(0.75rem, 1.8vw, 1.25rem);
+  border-radius: var(--hc-card-radius);
+  background: var(--app-panel-soft);
+}
+
+.land-panel legend {
+  padding-inline: 0.5rem;
+  color: var(--app-heading-text);
+  font-size: var(--ag-type-size-1rem, 1rem);
+  font-weight: var(--ag-type-weight-700, 700);
+}
+
+.land-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+
+.land-actions {
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+
+#landOutput {
+  margin-block: 1rem;
+}
+
+#landOutput img,
+#landPicker {
+  border-radius: 10px;
+}
+
+#landOutput img {
+  object-fit: contain;
+}
+
+#landStatus:not(:empty) {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding: 0.7rem;
+  border: 1px solid var(--app-border);
+  border-inline-start: 3px solid var(--app-teal);
+  border-radius: 10px;
+  background: var(--app-panel-soft);
+}
+
+@media (width <= 640px) {
+  #landAssessmentDialog {
+    width: min(96vw, calc(100vw / var(--app-ui-scale) - 1rem));
+  }
+}
+
+@media (width <= 640px) {
+  .land-actions > button {
+    flex: 1 1 10rem;
+  }
+
+  .land-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

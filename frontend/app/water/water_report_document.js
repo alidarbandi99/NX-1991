@@ -1,10 +1,8 @@
+import { waterDocumentWords } from "./display_labels.js";
+import { dateFormatter } from "../civil_day.js";
 import { reportElement as node } from "../report_visuals.js";
 import { labelsFor } from "../../i18n/runtime.js";
 // Compact, printable laboratory report. All thresholds and classifications come from the API.
-export function waterDocumentWords(locale){
- return Object.fromEntries(["standard","title","partial","scope","sar","balance","hardness","unrated"].map((k,i)=>[k,(labelsFor(locale).waterReportLabels)[i]]));
-}
-
 const good=new Set(["none","usual","non_saline","adequate","within_trace_max","rsc_low"]);
 const caution=new Set(["moderate","low","acidic","alkaline","outside_usual","rsc_marginal","trace_limit_unresolved"]);
 const bad=new Set(["severe","high","saline","restriction","above_trace_max","rsc_high"]);
@@ -81,7 +79,7 @@ export function renderWaterDocument(root,report,input,o){
  root.classList.add("lab-report-document");
  root.replaceChildren(node("h2","Agrinest NutriLab","lab-doc-brand"),node("h3",labels.title,"lab-doc-title"));
  const meta=node("section",undefined,"lab-doc-meta");
- const fields=[[o.tr("sample"),input.name],[o.t("caption.sampleId"),input.id],[o.tr("source"),input.source],[o.tr("date"),input.date],[o.i18n.t("science.soilIssueDate"),new Intl.DateTimeFormat(o.i18n.getLocale()).format(o.reportDate)],[o.t("use"),o.t(input.use)]];
+ const fields=[[o.tr("sample"),input.name],[o.t("caption.sampleId"),input.id],[o.tr("source"),input.source],[o.tr("date"),input.date],[o.i18n.t("science.soilIssueDate"),dateFormatter(o.i18n.getLocale()).format(o.reportDate)],[o.t("use"),o.t(input.use)]];
  for(const [label,value] of fields){const field=node("p",undefined,"lab-doc-field");field.append(node("strong",label+": "),node("span",value||"—"));meta.append(field);}
  root.append(meta);
  const rows=reportRows(report,o,labels);

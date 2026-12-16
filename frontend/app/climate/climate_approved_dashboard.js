@@ -1,19 +1,18 @@
+import { getLocale as locale } from "../../i18n/runtime.js";
+import { svgNode } from "../graphics.js";
+import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 // Owner-approved climate dashboard. All scientific VPD calculations are supplied by the existing engine.
 import { dashboardText } from "./climate_v4_messages.js";
 
 import { climateJournalPoints, vpdContourBoundary, vpdContourRuns } from "./climate_visuals.js";
 
-const locale=()=>document.documentElement.lang||"en";
 const t = key => dashboardText(locale(), key);
-const n=v=>Number.isFinite(v)?new Intl.NumberFormat(locale(),{maximumFractionDigits:2}).format(v):"—";
+const n=v=>Number.isFinite(v)?numberFormatter(locale(),{maximumFractionDigits:2}).format(v):"—";
 const color=k=>"var(--ag-climate-page-"+k+")",mapColor=i=>"var(--ag-climate-map-"+i+")";
-const ns="http://www.w3.org/2000/svg";
+
 function svg(name,attrs={},text){
-  const el=document.createElementNS(ns,name);
-  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
-  if(text!==undefined)el.textContent=text;
-  return el;
+  return svgNode(name, attrs, null, text);
 }
 function icon(name){return '<svg class="cv-icon" aria-hidden="true"><use href="#'+name+'"/></svg>';}
 function display(key,value){document.querySelectorAll('#climateModule [data-cl-value="'+key+'"]').forEach(el=>{el.textContent=typeof value==="string"?value:n(value);});}

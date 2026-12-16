@@ -1,6 +1,6 @@
 import { parseAssayInput } from "../formatting.js";
 
-export { nutrientSymbol as formatClipboardIonLabel } from "../formatting.js";
+export { nutrientSymbol as formatClipboardIonLabel } from "./nutrient_display.js";
 
 const NUTRIENT_SOLUTION_SETUP_FIELDS = [
   "liters",

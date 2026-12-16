@@ -1,3 +1,4 @@
+import { fetchExternal } from "../../runtime/external.js";
 // Independent remote sensing module. Only explicitly requested fixed-provider GETs.
 export const EARTH = "https://earth-search.aws.element84.com/v1";
 export const PLANETARY = "https://planetarycomputer.microsoft.com/api/stac/v1";
@@ -76,8 +77,7 @@ async function response(url) {
   for (let attempt = 0; attempt < 2; attempt++) {
     let r;
     try {
-      r = await fetch(url, { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
-        signal: globalThis.AbortSignal.timeout(25000) });
+      r = await fetchExternal(url, { signal: globalThis.AbortSignal.timeout(25000) });
     } catch (error) {
       if (attempt || !["TimeoutError", "NetworkError", "TypeError"].includes(error.name)) throw error;
     }

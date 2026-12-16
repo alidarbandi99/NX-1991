@@ -1,12 +1,14 @@
+import { svgNode } from "../graphics.js";
 import { createElement as node, createButton } from "../dom.js";
 import { elements, cropKeys } from "./nutrition_routes.js";
-import { parseAssayInput, formatDisplayList, formatLocalizedNumber, nutrientSymbol } from "../formatting.js";
+import { parseAssayInput, formatDisplayList, formatLocalizedNumber } from "../formatting.js";
+import { nutrientSymbol } from "./nutrient_display.js";
 
 function icon(symbol) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const svg = svgNode("svg");
   svg.setAttribute("class", "dash-icon");
   svg.setAttribute("aria-hidden", "true");
-  const use = document.createElementNS(svg.namespaceURI, "use");
+  const use = svgNode("use");
   use.setAttribute("href", "#" + symbol);
   svg.append(use);
   return svg;

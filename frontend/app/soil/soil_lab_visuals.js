@@ -6,7 +6,7 @@ const soilBandColors = Object.freeze({
   "adequate": "var(--ag-green)",
   "slightly_alkaline": "var(--ag-green-active)",
   "non_saline": "var(--ag-green)",
-  "slight_salinity": "var(--ag-climate)",
+  "slight_salinity": "var(--ag-chart-soil-slight-salinity)",
   "moderate_salinity": "var(--ag-amber)",
   "strong_salinity": "var(--ag-danger)",
   "extreme_salinity": "var(--ag-danger-strong)",
@@ -42,7 +42,7 @@ function triangle(rows, texture, format, t, fa) {
   svg("circle", { cx: position[0], cy: position[1], r: 5, fill: "var(--ag-green)", stroke: "white", "stroke-width": 2 }, graph);
   for (const [i, key] of ["sand", "silt", "clay"].entries()) {
     const row = rows.find(item => item.key === key);
-    const caption = svg("text", { x: corners[i][0], y: i === 2 ? 10 : 179, "text-anchor": "middle", "font-size": 10, fill: "currentColor" }, graph);
+    const caption = svg("text", { x: corners[i][0], y: i === 2 ? 10 : 179, "text-anchor": "middle", "font-size":"var(--ag-type-size-10px)", fill: "currentColor" }, graph);
     caption.textContent = key;
     card.append(element("small", (fa ? row.name_fa : key) + " " + format(values[i]) + "%"));
   }
@@ -100,7 +100,7 @@ function depthDiagram(physical, t, format) {
     svg("circle", { cx: 110, cy: y(rootDepth), r: 4, fill: "var(--ag-green)" }, graph);
   }
   for (const cm of [...new Set([0, ...(depth || []), ...(Number.isFinite(rootDepth) ? [rootDepth] : [])])]) {
-    const tick = svg("text", { x: 48, y: y(cm) + 4, "text-anchor": "end", "font-size": 10, fill: "currentColor" }, graph);
+    const tick = svg("text", { x: 48, y: y(cm) + 4, "text-anchor": "end", "font-size":"var(--ag-type-size-10px)", fill: "currentColor" }, graph);
     tick.textContent = format(cm);
   }
   card.append(element("small", t("soilDepthLegend")));

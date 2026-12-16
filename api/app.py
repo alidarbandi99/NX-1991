@@ -22,6 +22,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from api.industrial import router as industrial_router
+from api.industrial.preparation_v1 import plan_preparation_v1
+from api.settings.preferences_v1 import load_preference_options, preference_updates
 from api.industrial.payload_v1 import AcidCatalogueRequest as AcidCatalogueRequest
 from api.nutrition.payload_v1 import CalculationResponse as CalculationResponse
 from api.nutrition.payload_v1 import FertilizerEntry as FertilizerEntry
@@ -81,9 +83,7 @@ from horticalc.nutrition.data_io import (
     validate_catalogue_namespace,
 )
 from horticalc.industrial.injection_session import SessionPreviewSettings as SessionPreviewSettings
-from horticalc.industrial.injection_session import preview_injection_session
 from horticalc.industrial.injection_trace import SessionTraceSettings as SessionTraceSettings
-from horticalc.industrial.injection_trace import preview_session_trace
 from horticalc.nutrition.inventory_uncertainty import validate_inventory_options
 from horticalc.nutrition.lab_nutrition import LabNutritionContext as LabNutritionContext
 from horticalc.nutrition.lab_nutrition import apply_lab_priorities, mark_lab_draft, restrict_lab_proposal
@@ -152,19 +152,13 @@ from horticalc.nutrition.solver_selection import screen_fertilizer_selection
 from horticalc.industrial.stock_acid import AcidProduct as AcidProduct
 from horticalc.industrial.stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
 from horticalc.industrial.stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
-from horticalc.industrial.stock_injection import plan_stock_injection
 from horticalc.industrial.stock_models import InjectionSettings as InjectionSettings
 from horticalc.industrial.stock_models import StockSettings, StockWater, migrate_stock_settings
-from horticalc.industrial.stock_preparation_evidence import verify_prepared_acid_receipt
 from horticalc.industrial.stock_solubility import stock_material_solubility_evidence
-from horticalc.industrial.stock_solutions import plan_stock_solutions
 from horticalc.units import (
     CANONICAL_LIQUID_DOSE_UNIT,
     CANONICAL_SOLID_DOSE_UNIT,
     CANONICAL_VOLUME_UNIT,
-    LIQUID_VOLUME_UNIT_KEYS,
-    MASS_UNIT_KEYS,
-    VOLUME_UNIT_KEYS,
     liquid_volume_units_schema,
     mass_units_schema,
     volume_units_schema,
@@ -611,41 +605,7 @@ def units_schema() -> dict:
 
 
 def _load_preference_options() -> dict[str, Any]:
-    try:
-        data = json.loads((FRONTEND_DIR / "preferences.json").read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise RuntimeError("Unable to load frontend preference options") from exc
-    if not isinstance(data, dict):
-        raise RuntimeError("Frontend preference options must be an object")
-    themes = data.get("themes")
-    locales = data.get("locales")
-    default_theme = data.get("default_theme")
-    ui_scales = data.get("ui_scales")
-    default_ui_scale = data.get("default_ui_scale")
-    if (
-        not isinstance(default_theme, str)
-        or not isinstance(themes, list)
-        or not themes
-        or any(not isinstance(theme, str) for theme in themes)
-        or default_theme not in themes
-        or not isinstance(locales, list)
-        or not locales
-        or any(not isinstance(locale, str) for locale in locales)
-        or not isinstance(ui_scales, list)
-        or not ui_scales
-        or any(isinstance(scale, bool) or not isinstance(scale, int) or scale <= 0 for scale in ui_scales)
-        or not isinstance(default_ui_scale, int)
-        or isinstance(default_ui_scale, bool)
-        or default_ui_scale not in ui_scales
-    ):
-        raise RuntimeError("Frontend preference options are invalid")
-    return {
-        "default_theme": default_theme,
-        "default_ui_scale": default_ui_scale,
-        "themes": themes,
-        "ui_scales": ui_scales,
-        "locales": locales,
-    }
+    return load_preference_options(FRONTEND_DIR)
 
 
 PREFERENCE_OPTIONS = _load_preference_options()
@@ -675,41 +635,11 @@ def preferences() -> dict[str, Any]:
 
 @app.put("/preferences")
 def put_preferences(payload: PreferencesPayload) -> dict[str, Any]:
-    updates = payload.model_dump(exclude_unset=True)
-    if "theme" in updates and payload.theme not in THEME_OPTIONS:
-        raise HTTPException(status_code=400, detail="Unknown theme")
-    if "locale" in updates and payload.locale not in LOCALE_OPTIONS:
-        raise HTTPException(status_code=400, detail="Unknown locale")
-    if "ui_scale" in updates and payload.ui_scale not in UI_SCALE_OPTIONS:
-        raise HTTPException(status_code=400, detail="Unknown UI scale")
-    if "volume_unit" in updates and payload.volume_unit not in VOLUME_UNIT_KEYS:
-        raise HTTPException(status_code=400, detail="Unknown volume unit")
-    if "solid_dose_unit" in updates and payload.solid_dose_unit not in MASS_UNIT_KEYS:
-        raise HTTPException(status_code=400, detail="Unknown solid dose unit")
-    if "liquid_dose_unit" in updates and payload.liquid_dose_unit not in LIQUID_VOLUME_UNIT_KEYS:
-        raise HTTPException(status_code=400, detail="Unknown liquid dose unit")
-    if payload.default_liters is not None and not math.isfinite(payload.default_liters):
-        raise HTTPException(status_code=400, detail="Invalid default liters")
-    if payload.last_water_profile is not None:
-        profile_name = payload.last_water_profile.strip()
-        if not profile_name or Path(profile_name).name != profile_name:
-            raise HTTPException(status_code=400, detail="Invalid water profile")
-        updates["last_water_profile"] = profile_name
-    if payload.solver_config is not None:
-        updates["solver_config"] = _validated_solver_config(
-            payload.solver_config,
-            allow_advanced=False,
-        )
-    if "solver_history_limit" in updates:
-        updates["solver_history_limit"] = (
-            DEFAULT_SOLVER_HISTORY_LIMIT if payload.solver_history_limit is None else int(payload.solver_history_limit)
-        )
-    for field_name in ("favorite_recipes", "favorite_nutrient_solutions"):
-        if field_name in updates:
-            updates[field_name] = _validated_yaml_filenames(
-                updates[field_name],
-                field_name=field_name,
-            )
+    updates = preference_updates(
+        payload, themes=THEME_OPTIONS, locales=LOCALE_OPTIONS, scales=UI_SCALE_OPTIONS,
+        validate_solver=_validated_solver_config, default_history_limit=DEFAULT_SOLVER_HISTORY_LIMIT,
+        validate_files=_validated_yaml_filenames,
+    )
     with _preferences_lock:
         preferences = load_user_preferences()
         preferences.update(updates)
@@ -1375,7 +1305,7 @@ def build_stock_plan(payload: StockPlanRequest) -> dict:
                 raise HTTPException(status_code=409, detail="stock.stale") from exc
             if identity.model_dump() != current:
                 raise HTTPException(status_code=409, detail="stock.stale")
-        result = plan_stock_solutions(
+        result = plan_preparation_v1(
             recipe,
             StockWater(mg_per_l=water_mg_l, osmosis_percent=osmosis_percent, ro_mg_per_l=ro_mg_per_l),
             _nutrition_stock_settings(payload.settings),
@@ -1385,19 +1315,11 @@ def build_stock_plan(payload: StockPlanRequest) -> dict:
             assess_chemistry=payload.assess_chemistry,
             preview_separation=payload.preview_separation,
             preview_dilution=payload.preview_dilution,
+            acid_receipt_fingerprint=payload.acid_receipt_fingerprint,
+            injection=payload.injection,
+            session_preview=payload.session_preview,
+            session_trace=payload.session_trace,
         )
-        if payload.acid_receipt_fingerprint is not None:
-            result["delivery"]["confirmed_acid_receipt_fingerprint"] = verify_prepared_acid_receipt(
-                result, payload.acid_receipt_fingerprint
-            )
-        if sum(item is not None for item in (payload.injection, payload.session_preview, payload.session_trace)) > 1:
-            raise ValueError("Choose manual injection planning, session preview or session trace")
-        if payload.injection is not None:
-            result["injection_plan"] = plan_stock_injection(result, payload.injection)
-        if payload.session_preview is not None:
-            result["session_preview"] = preview_injection_session(result, payload.session_preview)
-        if payload.session_trace is not None:
-            result["session_trace"] = preview_session_trace(result, payload.session_trace)
     except (ValueError, OverflowError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return result

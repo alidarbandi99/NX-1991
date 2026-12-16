@@ -1,17 +1,18 @@
+import { numberFormatter } from "./formatting.js";
 import { solarTitle, solarDays, solarCaptions } from "../i18n/solar_calendar.js";
-import { localDateTime, localDay, validDay } from "./civil_day.js";
+import { dateFormatter, localDateTime, localDay, validDay } from "./civil_day.js";
 
 const dayMs = 86400000;
-const numericDate = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", {
+const numericDate = dateFormatter("en-u-ca-persian-nu-latn", {
   year: "numeric", month: "numeric", day: "numeric", timeZone: "UTC",
 });
-const monthName = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+const monthName = dateFormatter("fa-IR-u-ca-persian", {
   year: "numeric", month: "long", timeZone: "UTC",
 });
-const fullDate = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+const fullDate = dateFormatter("fa-IR-u-ca-persian", {
   dateStyle: "long", timeZone: "UTC",
 });
-const digits = new Intl.NumberFormat("fa-IR");
+const digits = numberFormatter("fa-IR");
 
 function dateParts(timestamp) {
   return Object.fromEntries(numericDate.formatToParts(timestamp)

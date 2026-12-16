@@ -583,54 +583,6 @@ button:disabled:hover,
   box-sizing: border-box;
 }
 
-#landOutput img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-#landAssessmentDialog {
-  width: min(58rem, 96vw);
-  max-width: 96vw;
-}
-
-.land-panel {
-  min-width: 0;
-  margin-block: 0.75rem;
-  padding: 0.75rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-2);
-}
-
-.land-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 0.5rem;
-}
-
-.land-grid input,
-.land-grid select,
-.land-grid textarea {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.land-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-#landPicker {
-  width: min(100%, 32rem);
-  height: auto;
-  cursor: crosshair;
-}
-
-#landOutput {
-  overflow-wrap: anywhere;
-}
 
 .farmer-advisory-text {
   white-space: pre-wrap;
@@ -659,100 +611,8 @@ button:disabled:hover,
     unicode-bidi: plaintext;
     color: var(--ag-print-black);
     background: var(--ag-paper-background);
-    font: 10pt/1.55 var(--app-locale-font, monospace);
+    font: var(--ag-type-size-10pt)/var(--ag-type-leading-1d55) var(--app-locale-font, monospace);
   }
 }
 
 .lab-report-table td:last-child { font-weight: var(--ag-type-weight-650, 650); }
-
-.lab-report-table tr[data-rating="low"] td:last-child,
-.lab-report-table tr[data-rating="very_low"] td:last-child { color: var(--ag-report-low); }
-
-.lab-report-table tr[data-rating="adequate"] td:last-child,
-.lab-report-table tr[data-rating="non_saline"] td:last-child,
-.lab-report-table tr[data-rating="slightly_alkaline"] td:last-child { color: var(--ag-report-ok); }
-
-.lab-report-table tr[data-rating="high"] td:last-child,
-.lab-report-table tr[data-rating="very_high"] td:last-child,
-.lab-report-table tr[data-rating="strong_salinity"] td:last-child,
-.lab-report-table tr[data-rating="extreme_salinity"] td:last-child,
-.lab-report-table tr[data-rating="possible_toxicity"] td:last-child { color: var(--ag-report-high); }
-
-.lab-report-table tr[data-rating="metal_above"] td:last-child { color: var(--ag-report-high); }
-
-.lab-report-table tr[data-rating="metal_below"] td:last-child { color: var(--ag-report-ok); }
-
-/* Independent water laboratory: one scrollable form, no horizontal overflow. */
-.water-lab-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-block: 0.75rem;
-}
-
-.water-lab-tabs button[aria-current="page"] {
-  background: color-mix(in srgb, var(--ag-water) 12%, var(--ag-surface));
-  color: var(--ag-water);
-}
-
-.water-lab-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
-  gap: 0.6rem;
-  margin-block: 0.7rem;
-}
-
-.water-lab-card {
-  border: 1px solid var(--ag-border);
-  border-radius: 0.8rem;
-  padding: 0.75rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.water-lab-card strong {
-  display: block;
-  font-size: var(--ag-type-size-1d3rem, 1.3rem);
-  margin-block: 0.3rem;
-}
-
-.water-lab-graph {
-  width: 100%;
-  max-width: 420px;
-  display: block;
-  margin-inline: auto;
-}
-
-#waterLab [data-water-panel][hidden] {
-  display: none;
-}
-
-#waterLabMeasurements {
-  width: 100%;
-  table-layout: fixed;
-}
-
-#waterLabMeasurements td,
-#waterLabMeasurements th {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  padding: 0.35rem;
-}
-
-#waterLabMeasurements input {
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-#waterLabMeasurements .water-lab-group th {
-  text-align: start;
-  background: var(--ag-surface-soft);
-  color: var(--ag-water);
-}
-
-#waterLab .table-wrap {
-  max-width: 100%;
-  overflow-x: auto;
-}

@@ -1,3 +1,4 @@
+import { fieldKey as atlasFieldKey } from "../atlas/field_v1.js";
 // Sample history uses the existing local store. Missing readings are not zeros.
 import { soilSamples } from "./archive.js";
 export { SOIL_SAMPLE_STORAGE_KEY } from "./archive.js";
@@ -41,9 +42,7 @@ export function compareSoilSamples(first, second) {
   });
 }
 
-export function atlasFieldKey(record) {
-  return record.field.field_id||JSON.stringify([record.field.name, record.field.box,record.field.polygon??null]);
-}
+export { atlasFieldKey };
 
 export function atlasSoilHistory(samples, records, selected) {
   if (!selected) return [];

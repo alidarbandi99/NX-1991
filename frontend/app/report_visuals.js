@@ -1,13 +1,6 @@
 import { bindScientificViewport } from "./gestures.js";
-const ns = "http://www.w3.org/2000/svg";
-
-export function svgNode(tag, attrs, parent, text) {
-  const node = document.createElementNS(ns, tag);
-  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-  if (text !== undefined) node.textContent = text;
-  if (parent) parent.append(node);
-  return node;
-}
+import { svgNode, finiteStatistics } from "./graphics.js";
+export { svgNode, finiteStatistics } from "./graphics.js";
 
 export function reportElement(tag, text, cls) {
   const node = document.createElement(tag);
@@ -146,30 +139,17 @@ export function observationPlot(label, points, unit, format, { start = 0, end = 
   const y = value => 108 - 92 * (value - low) / (high - low);
   for (const value of [min, ...(min === max ? [] : [(min + max) / 2, max])]) {
     svgNode("line", { x1: 45, x2: 305, y1: y(value), y2: y(value), stroke: "currentColor", opacity: .2 }, graph);
-    svgNode("text", { x: 41, y: y(value) + 3, "text-anchor": "end", "font-size": 9, fill: "currentColor" }, graph).textContent = format(value);
+    svgNode("text", { x: 41, y: y(value) + 3, "text-anchor": "end", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = format(value);
   }
   for (const minute of [start, (start + end) / 2, end]) {
     const time = String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(Math.floor(minute % 60)).padStart(2, "0");
-    svgNode("text", { x: x(minute), y: 125, "text-anchor": minute === start ? "start" : minute === end ? "end" : "middle", "font-size": 9, fill: "currentColor" }, graph).textContent = time;
+    svgNode("text", { x: x(minute), y: 125, "text-anchor": minute === start ? "start" : minute === end ? "end" : "middle", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = time;
   }
   for (const point of valid) {
     const mark = svgNode("circle", { cx: x(point.minute), cy: y(point.value), r: 3.5, fill: "var(--ag-cyan)" }, graph);
     svgNode("title", {}, mark).textContent = format(point.value) + " " + unit;
   }
-  svgNode("text", { x: 175, y: 139, "text-anchor": "middle", "font-size": 9, fill: "currentColor" }, graph).textContent = unit;
+  svgNode("text", { x: 175, y: 139, "text-anchor": "middle", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = unit;
   figure.append(reportElement("small", "n = " + valid.length + " · " + format(min) + "–" + format(max) + " " + unit));
   return figure;
-}
-
-/** Summarize all finite readings without argument-list limits. */
-export function finiteStatistics(values) {
-  let count = 0, sum = 0, min = Infinity, max = -Infinity;
-  for (const value of values) {
-    if (!Number.isFinite(value)) continue;
-    count += 1;
-    sum += value;
-    min = Math.min(min, value);
-    max = Math.max(max, value);
-  }
-  return count ? { count, mean: sum / count, min, max } : { count: 0, mean: null, min: null, max: null };
 }

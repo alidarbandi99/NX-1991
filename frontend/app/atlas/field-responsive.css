@@ -1,0 +1,27 @@
+/* Keep inactive tools out of the scroll flow while preserving live controls. */
+#landAssessmentDialog [data-detail-hidden] {
+  display: none !important;
+}
+
+#landAssessmentDialog[data-land-focused="true"] .mobile-workspace-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.4rem;
+}
+
+#landAssessmentDialog .mobile-workspace-links button[aria-pressed="true"] {
+  outline: 2px solid var(--ag-green);
+  outline-offset: -2px;
+}
+
+@media (width <= 600px) {
+  #landAssessmentDialog :is(.land-grid, .land-actions) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  #landAssessmentDialog .land-panel textarea {
+    width: 100%;
+  }
+}

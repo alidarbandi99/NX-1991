@@ -1,3 +1,4 @@
+import { fetchExternal } from "../../runtime/external.js";
 import { bounds, EARTH, COLLECTION, PLANETARY, PC_COLLECTION, validatePolygon, pointInPolygon } from "./land_core.js";
 
 export const BAND_KEYS=["green","red","rededge1","nir","nir08","swir16","scl"];
@@ -75,7 +76,7 @@ async function providerResponse(url,signal){
   const label=endpoint.hostname+(endpoint.pathname.includes("/api/sas/")?" SAS":"");
   for(let attempt=0;attempt<2;attempt++){
     let response;
-    try{response=await fetch(url,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal});}
+    try{response=await fetchExternal(url,{signal});}
     catch(error){
       if(attempt||signal.aborted||error.name!=="TypeError")throw new Error("providerUnavailable",{cause:new Error(label+" network failure")});
     }

@@ -1,3 +1,5 @@
+import { svgNode } from "../graphics.js";
+import { numberFormatter } from "../formatting.js";
 import { INDEX_KEYS, newest, latestAtlasRaster, atlasIndexEvidence } from "./atlas_evidence.js";
 export { latestAtlasRaster, atlasIndexEvidence };
 import { fieldWalk } from "./atlas_scouting.js";
@@ -171,10 +173,10 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     const series=rasterSeries(comparableRasters(allRecords,selectedField()),"ndvi");
     const points=series.filter(p=>p.quality==="adequate"&&Number.isFinite(p.value));
     if(points.length<2){root.textContent=tr("compareNeed");return;}
-    const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 320 92");svg.setAttribute("role","img");svg.setAttribute("aria-label",tr("atlasTrend"));
+    const svg=svgNode("svg");svg.setAttribute("viewBox","0 0 320 92");svg.setAttribute("role","img");svg.setAttribute("aria-label",tr("atlasTrend"));
     const min=Date.parse(points[0].date),max=Date.parse(points.at(-1).date),x=p=>15+290*(Date.parse(p.date)-min)/Math.max(1,max-min),y=p=>80-70*(p.value+1)/2;
-    for(const p of points){const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",x(p));dot.setAttribute("cy",y(p));dot.setAttribute("r","3");dot.setAttribute("fill","var(--ag-green)");const title=document.createElementNS(ns,"title");title.textContent=p.date+" · "+format.format(p.value);dot.append(title);svg.append(dot);}
-    for(let n=1;n<series.length;n++){const a=series[n-1],b=series[n];if(!points.includes(a)||!points.includes(b))continue;const line=document.createElementNS(ns,"line");for(const [k,v] of Object.entries({x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:"var(--ag-green)","stroke-width":2}))line.setAttribute(k,v);svg.prepend(line);}
+    for(const p of points){const dot=svgNode("circle");dot.setAttribute("cx",x(p));dot.setAttribute("cy",y(p));dot.setAttribute("r","3");dot.setAttribute("fill","var(--ag-green)");const title=svgNode("title");title.textContent=p.date+" · "+format.format(p.value);dot.append(title);svg.append(dot);}
+    for(let n=1;n<series.length;n++){const a=series[n-1],b=series[n];if(!points.includes(a)||!points.includes(b))continue;const line=svgNode("line");for(const [k,v] of Object.entries({x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:"var(--ag-green)","stroke-width":2}))line.setAttribute(k,v);svg.prepend(line);}
     root.append(svg);const dates=document.createElement("small");dates.textContent=points[0].date.slice(0,10)+" — "+points.at(-1).date.slice(0,10);root.append(dates);
   }
   function updateWalkNote(d) {
@@ -224,7 +226,7 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     const field = selectedField();
     const matches = fieldRecords();
     const map = newest(matches.filter(r => r.data?.kind === "worldcover" && r.data.layer === layer));
-    const format = new Intl.NumberFormat(i18n.getLocale(), { maximumFractionDigits: 3 });
+    const format = numberFormatter(i18n.getLocale(), { maximumFractionDigits: 3 });
     byId("atlasFieldCount").textContent = archiveAvailable ? format.format(fields.length) : "—";
     byId("atlasFieldArea").textContent = field ? format.format(field.field.area_ha) + " ha" : "—";
     byId("atlasFieldCrop").textContent = field?.field.crop || "—";

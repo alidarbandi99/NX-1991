@@ -1,6 +1,9 @@
 import { createNutritionProfileState } from "./nutrition/nutrition_profile_state.js";
 import "./platform_layout.js";
 import * as api from "./api.js";
+import * as nutritionRequests from "./nutrition/api_v1.js";
+import * as industrialRequests from "./industrial/api_v1.js";
+import { preparationDraftV1 } from "./industrial/settings_v1.js";
 import { mountPlantTissue } from "./tissue/plant_tissue.js";
 import { mountScienceModules } from "./science_modules.js";
 import { mountLandAssessment } from "./atlas/land_assessment.js";
@@ -35,6 +38,15 @@ import { createWaterController } from "./nutrition/water.js";
 import { mountWaterLab } from "./water/water_lab.js";
 import { mountSolarCalendar } from "./solar_calendar.js";
 
+// Compose only the operations consumed by each controller.
+const nutritionApi = Object.freeze({ ...nutritionRequests, persistPreferences: api.persistPreferences });
+const industrialApi = Object.freeze({
+  ...industrialRequests,
+  fetchAcidBank: api.fetchAcidBank,
+  registerAcidProducts: api.registerAcidProducts,
+});
+const readApi = Object.freeze({ getJson: api.getJson });
+const scienceApi = Object.freeze({ ...readApi, postJson: api.postJson });
 const notifications = createNotifications(i18n);
 const snapshotStore = createBrowserSnapshotStore({
   convert: (snapshot) => api.migrateBrowserReferences(snapshot, i18n.t("catalogue.migrationFailed")),
@@ -78,7 +90,7 @@ const units = createUnitService({
 });
 
 water = createWaterController({
-  api,
+  api: nutritionApi,
   i18n,
   notifications,
   onDraftChange: () => calculator.persistDraft(),
@@ -90,7 +102,7 @@ water = createWaterController({
 });
 
 solver = createSolverController({
-  api,
+  api: nutritionApi,
   i18n,
   notifications,
   units,
@@ -108,7 +120,7 @@ solver = createSolverController({
 });
 
 calculator = createCalculatorController({
-  api,
+  api: nutritionApi,
   i18n,
   notifications,
   units,
@@ -136,21 +148,22 @@ calculator = createCalculatorController({
 });
 
 const industrial = createNutritionIndustrial({
-  api, i18n, units, notifications, createStocksController,
+  api: industrialApi, i18n, units, notifications, createStocksController,
   source: createPreparationSourceV1({
-    api, i18n, notifications, calculator, solver, water, snapshotStore,
+    api: nutritionApi, i18n, notifications, calculator, solver, water, snapshotStore,
     getEditor: () => editor, getShell: () => shell,
   }),
   getShell: () => shell, startRecipe: () => nutritionOverview.startIndustrialRecipe(),
 });
 stocks = industrial.stocks;
+const preparationDraft = preparationDraftV1(stocks);
 
 const { restoreSolverHistorySetup, applyRecipeProfile, applyNutrientSolutionProfile, buildTargetProfile } = createNutritionProfileState({
-  i18n, units, water, solver, calculator, stocks, getShell: () => shell,
+  i18n, units, water, solver, calculator, stocks: preparationDraft, getShell: () => shell,
 });
 
 history = createHistoryController({
-  api,
+  api: nutritionApi,
   i18n,
   notifications,
   units,
@@ -159,7 +172,7 @@ history = createHistoryController({
 });
 
 editor = createEditorController({
-  api,
+  api: nutritionApi,
   i18n,
   notifications,
   isActive: () => shell?.isActive("editor") || false,
@@ -172,7 +185,7 @@ editor = createEditorController({
 });
 
 profiles = createProfilesController({
-  api,
+  api: nutritionApi,
   i18n,
   notifications,
   actions: {
@@ -353,8 +366,8 @@ function finishStartupDashboard() {
 
 async function init() {
   notifications.setApiStatus(i18n.t("status.loadingData"), "loading");
-  landAssessment = mountLandAssessment({ i18n, shell, api });
-  dashboard = mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil: id => scienceModules?.selectAtlasField(id) });
+  landAssessment = mountLandAssessment({ i18n, shell, api: readApi });
+  dashboard = mountDashboard({ api: readApi, i18n, shell, landAssessment, onAtlasSoil: id => scienceModules?.selectAtlasField(id) });
   shell.mount();
   showStartupDashboard();
   const preferencesRequest = api.loadPreferences();
@@ -395,16 +408,16 @@ async function init() {
   profiles.setFavorites(preferences);
   profiles.setProfiles({ recipeProfiles: resources.recipes, solutions: resources.solutions });
   profiles.mount();
-  nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history, onLabIndustrialReview: industrial.openLabIndustrialReview, onIndustrialPreparation: industrial.openSolverStocks });
+  nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks: preparationDraft, profiles, editor, units, notifications, history, onLabIndustrialReview: industrial.openLabIndustrialReview, onIndustrialPreparation: industrial.openSolverStocks });
   document.getElementById("appVersion").textContent=resources.appVersion ? "v"+resources.appVersion : "";
-  settingsOverview = mountSettingsOverview({ i18n, shell, api, settings });
+  settingsOverview = mountSettingsOverview({ i18n, shell, api: readApi, settings });
   history.mount();
-  waterLab = mountWaterLab({ api, i18n, onReport: dashboard.onWaterLab,
+  waterLab = mountWaterLab({ api: scienceApi, i18n, onReport: dashboard.onWaterLab,
     onNavigate: detail => shell.show("water-lab", { detail, scroll: false }),
     onBack: () => shell.back(),
   });
-  scienceModules = mountScienceModules({ api, i18n, onNutritionContext: solver.setSoilContext, onClimateReading: dashboard.onReading, onClimateProfiles: dashboard.onClimateProfiles, onSoilReport: dashboard.onSoil, onSoilNavigate: (detail, options) => shell.show("soil", { detail, ...options }), onSoilBack: () => shell.back("soil"), onClimateNavigate: (detail, options) => shell.show("climate", { detail, ...options }), onClimateBack: () => shell.back("climate") });
-  plantTissue = mountPlantTissue({ api, i18n, onNutritionContext: solver.setTissueContext, onDiagnosis: dashboard.onTissue, onNavigate: detail => shell.show("tissue", { detail, scroll: false }), onBack: () => shell.back("tissue") });
+  scienceModules = mountScienceModules({ api: scienceApi, i18n, onNutritionContext: solver.setSoilContext, onClimateReading: dashboard.onReading, onClimateProfiles: dashboard.onClimateProfiles, onSoilReport: dashboard.onSoil, onSoilNavigate: (detail, options) => shell.show("soil", { detail, ...options }), onSoilBack: () => shell.back("soil"), onClimateNavigate: (detail, options) => shell.show("climate", { detail, ...options }), onClimateBack: () => shell.back("climate") });
+  plantTissue = mountPlantTissue({ api: scienceApi, i18n, onNutritionContext: solver.setTissueContext, onDiagnosis: dashboard.onTissue, onNavigate: detail => shell.show("tissue", { detail, scroll: false }), onBack: () => shell.back("tissue") });
   const migrationMessage = i18n.t("catalogue.migrationFailed");
   const reportMigrationError = (error) => {
     resources.errors.push({ error, message: migrationMessage });

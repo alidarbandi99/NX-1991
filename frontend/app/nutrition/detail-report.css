@@ -1,0 +1,16 @@
+.nutrition-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+#nutritionDetailBody .nutrition-printable {
+  margin: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.75rem;
+  background: var(--app-panel);
+  font: var(--ag-type-inherit);
+  line-height: var(--ag-type-leading-1d55);
+  text-align: start;
+}

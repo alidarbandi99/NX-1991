@@ -3,7 +3,7 @@ import { createFertilizerPicker } from "./fertilizer_picker.js";
 import { reportMaterial } from "./nutrition_report_content.js";
 import { downloadFarmerText } from "../farmer_report.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
-import { createTissueContextView } from "../science_context_view.js";
+import { createSolverLabView } from "./solver_lab_view.js";
 import { buildNutritionPayload, nutritionApiRequest, nutritionDeliverySettings, resolvedNutritionRequest } from "./nutrition_request.js";
 import {
   FALLBACK_SOLVER_CONFIG_DEFINITIONS,
@@ -128,7 +128,7 @@ const invalidFixedAmounts = new Map();
 const solverAdjusters = new Set();
 const solveRequests = createLatestRequestGate();
 const t = createNutritionMessageTranslator(i18n);
-const tissueContextView = createTissueContextView(t, i18n.getLocale, () => {
+const tissueContextView = createSolverLabView(t, i18n.getLocale, () => {
   updateSolverTargetScaleDisplay();
   renderSolverTargetsTable();
   renderSolverResults(null);

@@ -1,4 +1,4 @@
-import { finiteStatistics, svgNode as el } from "../report_visuals.js";
+import { finiteStatistics, svgNode as el } from "../graphics.js";
 import { bindScientificViewport } from "../gestures.js";
 // Real measured ion data only; the engine supplies equivalent concentrations.
 function graph(label) {
@@ -7,7 +7,7 @@ function graph(label) {
   return svg;
 }
 function label(svg,x,y,text,anchor="middle") {
-  el("text",{x,y,"text-anchor":anchor,"font-size":10,fill:"currentColor"},svg,text);
+  el("text",{x,y,"text-anchor":anchor,"font-size":"var(--ag-type-size-10px)",fill:"currentColor"},svg,text);
 }
 function line(svg,x1,y1,x2,y2,stroke="var(--ag-muted)") {
   el("line",{x1,y1,x2,y2,stroke,"stroke-width":1},svg);

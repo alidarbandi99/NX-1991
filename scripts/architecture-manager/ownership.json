@@ -66,6 +66,7 @@
       ],
       "public": [
         "frontend/app/industrial/industrial_routes.js",
+        "api/industrial/preparation_v1.py",
         "api/industrial/__init__.py",
         "src/horticalc/industrial/public_v1.py",
         "src/horticalc/industrial/settings_v1.py",
@@ -99,6 +100,7 @@
         "frontend/app/soil/"
       ],
       "public": [
+        "frontend/app/soil/nutrition_context_v1.js",
         "frontend/app/soil/soil_atlas_history.js",
         "frontend/app/soil/soil_workspace.js",
         "api/soil_lab/__init__.py",
@@ -114,6 +116,7 @@
       ],
       "public": [
         "api/plant_tissue/__init__.py",
+        "frontend/app/tissue/nutrition_context_v1.js",
         "frontend/app/tissue/plant_tissue.js",
         "frontend/app/tissue/dossier_v1.js",
         "src/horticalc/tissue/public_v1.py"
@@ -136,10 +139,12 @@
     "settings": {
       "fa": "تنظیمات",
       "canonical": [
+        "api/settings/",
         "frontend/app/settings/",
         "frontend/i18n/settings/"
       ],
       "public": [
+        "api/settings/preferences_v1.py",
         "frontend/app/settings/settings.js",
         "frontend/app/settings/settings_routes.js"
       ]
@@ -182,6 +187,7 @@
     [
       "settings",
       [
+        "api/settings/**",
         "frontend/app/settings/**",
         "frontend/i18n/settings/**"
       ]
@@ -526,6 +532,7 @@
         "frontend/app/dom.js",
         "frontend/app/typography.js",
         "frontend/app/formatting.js",
+        "frontend/app/graphics.js",
         "frontend/app/download.js",
         "frontend/app/notifications.js",
         "frontend/app/storage.js",
@@ -636,6 +643,7 @@
       "frontend/styles/base.css"
     ],
     "layout_spacing_shell": [
+      "frontend/styles/detail-workspaces.css",
       "frontend/styles/base.css",
       "frontend/styles/components.css",
       "frontend/styles/shell.css",
@@ -698,16 +706,31 @@
       "src/horticalc/single_instance.py"
     ],
     "graphics": [
+      "frontend/app/graphics.js",
       "frontend/app/report_visuals.js",
       "frontend/app/gestures.js"
     ],
     "calendar": [
+      "frontend/styles/solar-calendar.css",
       "frontend/app/civil_day.js",
       "frontend/app/solar_calendar.js",
       "frontend/i18n/solar_calendar.js"
     ]
   },
-  "central_service_policy": "One owner per domain. Translation content, scientific thresholds, chart inputs and report projections stay with the domain. Central infrastructure handles shared operations.",
+  "domain_free_modules": [
+    "frontend/app/dom.js",
+    "frontend/app/graphics.js",
+    "frontend/app/platform_layout.js",
+    "frontend/app/formatting.js",
+    "frontend/app/civil_day.js",
+    "frontend/app/storage.js",
+    "frontend/app/units.js",
+    "frontend/app/typography.js",
+    "frontend/runtime/external.js",
+    "frontend/runtime/json.js",
+    "frontend/request_gate.js"
+  ],
+  "central_service_policy": "One owner per domain. Translation content, scientific thresholds, chart inputs and report projections stay with the domain. Each domain owns its report, PDF content, layout and export decisions. Shared print primitives provide rendering and download only.",
   "auto_move_rules": [
     {
       "source": "frontend/app/climate_*.js",
@@ -717,6 +740,10 @@
     }
   ],
   "public_symbols": {
+    "api/industrial/preparation_v1.py": ["plan_preparation_v1"],
+    "api/settings/preferences_v1.py": ["load_preference_options", "preference_updates"],
+    "frontend/app/tissue/nutrition_context_v1.js": ["tissueLinesV1", "tissueDraftV1"],
+    "frontend/app/soil/nutrition_context_v1.js": ["soilLinesV1"],
     "src/horticalc/nutrition/assay_v1.py": [
       "ALLOWED_TARGET_KEYS",
       "Fertilizer",
@@ -784,12 +811,14 @@
       "LAND_REPORTS_CHANGE",
       "listReports",
       "rasterIndex",
+      "checkSatelliteServiceV1",
       "WORLD"
     ],
     "frontend/app/nutrition/water_v1.js": [
       "nutritionSourceWaterFields"
     ],
     "frontend/app/industrial/settings_v1.js": [
+      "preparationDraftV1",
       "farmerBatchLiters",
       "farmerAutomaticStockSettings",
       "manualAcidSolveSettings"
@@ -891,7 +920,7 @@
     "layout_spacing_shell": "چیدمان و پوسته",
     "storage_archive": "ذخیره‌سازی",
     "units_format_validation": "واحدها و اعتبارسنجی",
-    "report_export_print": "موتور چاپ و خروجی",
+    "report_export_print": "ابزار عمومی چاپ و خروجی",
     "api_transport_runtime": "رابط و انتقال API",
     "activation_security": "امنیت و احراز هویت",
     "dom_notifications_components": "اجزای رابط کاربری",
@@ -906,10 +935,10 @@
     "storage_archive": "frontend/app/storage.js",
     "units_format_validation": "frontend/app/units.js",
     "report_export_print": "frontend/app/report_export.js",
-    "api_transport_runtime": "frontend/app/api.js",
+    "api_transport_runtime": "frontend/runtime/json.js",
     "dom_notifications_components": "frontend/app/dom.js",
     "activation_security": "src/horticalc/activation.py",
-    "graphics": "frontend/app/report_visuals.js",
+    "graphics": "frontend/app/graphics.js",
     "calendar": "frontend/app/civil_day.js"
   },
   "domain_resources": {

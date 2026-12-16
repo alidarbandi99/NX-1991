@@ -1,12 +1,13 @@
+import { getLocale as locale } from "../../i18n/runtime.js";
+import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 import { climateText } from "./climate_v4_messages.js";
 import { detailRoutes, measurementActions } from "./climate_routes.js";
 
 import { renderApprovedClimate } from "./climate_approved_dashboard.js";
 const equipment = [["heating_on","heating"],["ventilation_on","vent"],["cooling_on","cooling"],["shading_on","shading"],["supplemental_light_on","supplemental"]];
-const locale = () => document.documentElement.lang || "en";
 const t = key => climateText(locale(),key);
-const format = value => new Intl.NumberFormat(locale(), {maximumFractionDigits:2}).format(value);
+const format = value => numberFormatter(locale(), {maximumFractionDigits:2}).format(value);
 export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
   renderApprovedClimate({report, day, i18n, selected, draft});
 }

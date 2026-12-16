@@ -1,9 +1,10 @@
+import { numberFormatter } from "../formatting.js";
 import { referenceBars, reportVisuals } from "../report_visuals.js";
 import { renderTissueVisuals, tissueChartModel } from "./tissue_visuals.js";
 
 export function createTissueReport({ q, t, i18n, mode, wueSelect, farmerReport, referenceLabel, cells, contextNow }) {
   function formatDiagnosticNumber(value) {
-    return Number.isFinite(value) ? new Intl.NumberFormat(i18n.getLocale(), { maximumFractionDigits: 6, useGrouping: false }).format(value) : "—";
+    return Number.isFinite(value) ? numberFormatter(i18n.getLocale(), { maximumFractionDigits: 6, useGrouping: false }).format(value) : "—";
   }
   function reportLine(root, value, tag = "p") {
     const node = document.createElement(tag);

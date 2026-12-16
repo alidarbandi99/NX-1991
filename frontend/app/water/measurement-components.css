@@ -1,0 +1,74 @@
+/* Independent water laboratory: one scrollable form, no horizontal overflow. */
+.water-lab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-block: 0.75rem;
+}
+
+.water-lab-tabs button[aria-current="page"] {
+  background: color-mix(in srgb, var(--ag-water) 12%, var(--ag-surface));
+  color: var(--ag-water);
+}
+
+.water-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 0.6rem;
+  margin-block: 0.7rem;
+}
+
+.water-lab-card {
+  border: 1px solid var(--ag-border);
+  border-radius: 0.8rem;
+  padding: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.water-lab-card strong {
+  display: block;
+  font-size: var(--ag-type-size-1d3rem, 1.3rem);
+  margin-block: 0.3rem;
+}
+
+.water-lab-graph {
+  width: 100%;
+  max-width: 420px;
+  display: block;
+  margin-inline: auto;
+}
+
+#waterLab [data-water-panel][hidden] {
+  display: none;
+}
+
+#waterLabMeasurements {
+  width: 100%;
+  table-layout: fixed;
+}
+
+#waterLabMeasurements td,
+#waterLabMeasurements th {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  padding: 0.35rem;
+}
+
+#waterLabMeasurements input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#waterLabMeasurements .water-lab-group th {
+  text-align: start;
+  background: var(--ag-surface-soft);
+  color: var(--ag-water);
+}
+
+#waterLab .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}

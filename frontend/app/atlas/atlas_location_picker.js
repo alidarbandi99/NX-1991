@@ -1,3 +1,4 @@
+import { svgNode } from "../graphics.js";
 import { labelsFor } from "../../i18n/runtime.js";
 import { mountFullResolution } from "./atlas_view.js";
 import { polygonBounds,validatePolygon } from "./land_core.js";
@@ -20,7 +21,7 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
   map.tabIndex = 0;
   const saved = document.createElement("span");
   saved.className = "atlas-location-boundary atlas-saved-boundary";
-  const polygonSVG=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  const polygonSVG=svgNode("svg");
   polygonSVG.setAttribute("class","atlas-polygon-overlay");polygonSVG.setAttribute("aria-hidden","true");
   const selection = document.createElement("span");
   selection.className = "atlas-location-boundary";
@@ -99,11 +100,11 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
     const drawRing=(ring,draft)=>{
       if(!ring?.length)return;
       const screen=ring.map(([x,y])=>[(wrap(x-center[0]+.5)-.5)*scale()+map.clientWidth/2,(y-center[1])*scale()+map.clientHeight/2]);
-      const shape=document.createElementNS(polygonSVG.namespaceURI,screen.length>=3?"polygon":"polyline");
+      const shape=svgNode(screen.length>=3?"polygon":"polyline");
       shape.setAttribute("points",screen.map(pt=>pt.join(",")).join(" "));
       shape.setAttribute("fill",screen.length>=3?"var(--ag-green)":"none");shape.setAttribute("fill-opacity",".16");
       shape.setAttribute("stroke",draft?"var(--ag-green)":"var(--ag-text)");shape.setAttribute("stroke-width","2");polygonSVG.append(shape);
-      if(draft)for(const [x,y] of screen){const dot=document.createElementNS(polygonSVG.namespaceURI,"circle");dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("r",4);dot.setAttribute("fill","var(--ag-green)");polygonSVG.append(dot);}
+      if(draft)for(const [x,y] of screen){const dot=svgNode("circle");dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("r",4);dot.setAttribute("fill","var(--ag-green)");polygonSVG.append(dot);}
     };
     drawRing(savedVertices,false);drawRing(vertices,true);
   }

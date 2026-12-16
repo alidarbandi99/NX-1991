@@ -1,5 +1,5 @@
 import { preferenceIds, batchVolumeControlId } from "./settings_routes.js";
-import { syncViewportChrome } from "../platform_layout.js";
+import { applyPresentationTheme, applyPresentationScale } from "../platform_layout.js";
 import {
   DEFAULT_LITERS,
   DEFAULT_THEME,
@@ -92,8 +92,7 @@ export function createSettingsController({
 
   function applyTheme(theme) {
     const nextTheme = normalizeTheme(theme);
-    document.body.dataset.theme = nextTheme;
-    syncViewportChrome(document, window.getComputedStyle(document.body));
+    applyPresentationTheme(nextTheme);
     if (themeSelect) themeSelect.value = nextTheme;
     storageSet(THEME_STORAGE_KEY, nextTheme);
     return nextTheme;
@@ -102,7 +101,7 @@ export function createSettingsController({
   function applyUiScale(scale) {
     const numericScale = Number(scale);
     uiScale = uiScales.includes(numericScale) ? numericScale : defaultUiScale;
-    document.documentElement.style.setProperty("--app-ui-scale", String(uiScale / 100));
+    applyPresentationScale(uiScale);
     if (uiScaleSelect) uiScaleSelect.value = String(uiScale);
     return uiScale;
   }

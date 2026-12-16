@@ -1,6 +1,7 @@
 export function createLatestRequestGate() {
   let version = 0;
   return {
+    current() { return version; },
     reserve() {
       version += 1;
       return version;

@@ -11,11 +11,7 @@
 #climateDetailPanel {
   --ag-module-accent: var(--ag-climate);
 
-  font-family: var(--ag-font-latin);
-}
-
-html[lang="fa"] :is(#climateModule, #climateV4, #climateDetailPanel, #climateQuickEdit) {
-  font-family: var(--ag-font-fa);
+  font-family: var(--app-locale-font);
 }
 
 :is(#climateV4, #climateDetailPanel, #climateQuickEdit) :is(button, input, select, textarea) {

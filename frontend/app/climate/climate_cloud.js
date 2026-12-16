@@ -1,3 +1,4 @@
+import { numberFormatter } from "../formatting.js";
 import { renderExpert, appendExpertAction } from "./climate_reading_view.js";
 import { createElement } from "../dom.js";
 import { downloadBlob } from "../download.js";
@@ -59,7 +60,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   function render() {
     output.replaceChildren();
     if (!report) return;
-    const nf = new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3});
+    const nf = numberFormatter(i18n.getLocale(),{maximumFractionDigits:3});
     if(i18n.getLocale()==="fa"&&report.farmer_advice_fa?.length){
       for(const paragraph of report.farmer_advice_fa)output.append(el("p",paragraph));
     }else if (report.local_expert) {

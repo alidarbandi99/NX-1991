@@ -538,7 +538,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-text {
 
 /* Scoped professional nutrition workflow, preserving the shared shell and controls. */
 #nutritionDetailPanel:is([data-navigation-key="water"], [data-navigation-key="temperature"], [data-navigation-key="waterBank"]) {
-  --nutrition-stage-accent: var(--ag-water);
+  --nutrition-stage-accent: var(--ag-nutrition-water);
 }
 
 #nutritionDetailPanel[data-navigation-key="ro"] {

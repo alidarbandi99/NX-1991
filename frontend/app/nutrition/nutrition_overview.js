@@ -6,7 +6,8 @@ import { cropKeys, targetKey, isCompact, presentationFor, normalizeNutritionDeta
 import { createElement as node, createButton, commitControlEdit } from "../dom.js";
 import { createNutritionBanks } from "./nutrition_banks.js";
 import { createNutritionTranslator } from "../../i18n/nutrition/nutrition.js";
-import { parseAssayInput, nutrientTargetLabel } from "../formatting.js";
+import { parseAssayInput } from "../formatting.js";
+import { nutrientTargetLabel } from "./nutrient_display.js";
 import { farmerComparisonSections, finalReviewLines } from "./solver_printable.js";
 import { renderFarmerDocument, renderFarmerReportSection } from "./nutrition_report_view.js";
 import { renderNutritionGuide } from "./nutrition_guide.js";

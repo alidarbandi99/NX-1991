@@ -1,3 +1,5 @@
+import { svgNode } from "../graphics.js";
+import { numberFormatter } from "../formatting.js";
 import { readStoredJson } from "../storage.js";
 import { byId as q } from "../element_lookup.js";
 import { createAtlasRasterView } from "./atlas_raster_view.js";
@@ -119,7 +121,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
     analysisSelect(root,t("index"),RASTER_INDEX_KEYS.map(key=>[key,key.toUpperCase()]),index,value=>{reportIndex=value;});
     analysisSelect(root,t("surfaceScope"),["surface","land","vegetation"].map(key=>[key,t("scope_"+key)]),scope,value=>{reportScope=value;reportIndex=index;});
     renderRasterSummary(root,d,stats,index,scope);
-    const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
+    const nf=numberFormatter(i18n.getLocale(),{maximumFractionDigits:4});
     for(const k of ["mean","min","max","count","valid_percent","field_count","clear_percent","vegetation_percent"])
       line(root,t("stat_"+k)+": "+(stats[k]===null?"—":nf.format(stats[k])));
     drawIndexMap(root,d,stats,index);
@@ -307,7 +309,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
       button.type = "button";
       button.className = "btn";
       button.dataset.landPage = page;
-      const ns="http://www.w3.org/2000/svg",symbol=document.createElementNS(ns,"svg"),use=document.createElementNS(ns,"use");symbol.setAttribute("class","dash-icon land-tab-icon");symbol.setAttribute("aria-hidden","true");use.setAttribute("href","#"+{field:"icon-editor",layers:"home-layers",scenes:"home-satellite",soil:"home-soil",archive:"home-reports",report:"home-reports"}[page]);symbol.append(use);
+      const symbol=svgNode("svg"),use=svgNode("use");symbol.setAttribute("class","dash-icon land-tab-icon");symbol.setAttribute("aria-hidden","true");use.setAttribute("href","#"+{field:"icon-editor",layers:"home-layers",scenes:"home-satellite",soil:"home-soil",archive:"home-reports",report:"home-reports"}[page]);symbol.append(use);
       const label=document.createElement("span");label.textContent=i18n.t(key);button.append(symbol,label);
       return button;
     }));

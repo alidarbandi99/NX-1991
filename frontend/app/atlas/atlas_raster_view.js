@@ -1,10 +1,11 @@
+import { numberFormatter } from "../formatting.js";
 import { INDEX_KEYS } from "./atlas_evidence.js";
 import { fieldGeometryKey } from "./land_core.js";
 import { evidenceQuality, rasterIndex, rasterSeries, rasterDisplayRange } from "./land_raster.js";
 
 export function createAtlasRasterView({ i18n, t, image, line, render, getRecords }) {
   function renderRasterSummary(root,d,stats,selected,scope) {
-    const nf = new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
+    const nf = numberFormatter(i18n.getLocale(),{maximumFractionDigits:4});
     const summary = document.createElement("div");
     summary.className = "atlas-index-summary";
     for (const key of INDEX_KEYS) {
@@ -50,7 +51,7 @@ export function createAtlasRasterView({ i18n, t, image, line, render, getRecords
     const points=rasterSeries([d,...history],index,scope);
     if(points.length<2)return;
     line(root,t("historyActual"),"h4");
-    const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:4});
+    const nf=numberFormatter(i18n.getLocale(),{maximumFractionDigits:4});
     for(const p of points)line(root,p.date.slice(0,10)+" | "+(p.value===null?"—":nf.format(p.value))+" | "+nf.format(p.valid_percent)+"% | "+t("quality_"+p.quality));
   }
   return { renderRasterSummary, analysisSelect, drawIndexMap, renderSeries };

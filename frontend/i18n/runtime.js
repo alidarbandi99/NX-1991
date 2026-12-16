@@ -1,3 +1,4 @@
+import { storageBackend } from "../app/storage.js";
 import faFormulaNames from "./nutrition/fa_formula_names.js";
 import { structuredLabels } from "./structured_labels.js";
 import { createTranslationBindings } from "./dom_bindings.js";
@@ -50,7 +51,7 @@ function isSupportedLocale(locale) {
 
 function readStoredLocale() {
   try {
-    return localStorage.getItem(LOCALE_STORAGE_KEY);
+    return storageBackend().getItem(LOCALE_STORAGE_KEY);
   } catch {
     return null;
   }
@@ -58,7 +59,7 @@ function readStoredLocale() {
 
 function writeStoredLocale(locale) {
   try {
-    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    storageBackend().setItem(LOCALE_STORAGE_KEY, locale);
   } catch {
     // The active page language still changes when storage is unavailable.
   }
@@ -119,8 +120,6 @@ export function setLocale(locale, { persist = true } = {}) {
   applyDocumentLocale();
   if (persist) writeStoredLocale(currentLocale);
   if (typeof document !== "undefined") {
-    const select = document.querySelector("#languageSelect");
-    if (select) select.value = currentLocale;
     applyDomTranslations();
   }
   listeners.forEach((listener) => listener(currentLocale));

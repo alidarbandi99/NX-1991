@@ -1,3 +1,4 @@
+import { numberFormatter } from "./formatting.js";
 export const DEFAULT_LITERS = 10;
 export const DEFAULT_VOLUME_UNIT = "liter";
 export const DEFAULT_SOLID_DOSE_UNIT = "gram";
@@ -37,22 +38,22 @@ export const ION_NITROGEN_EXPANDED_KEY = "horticalc.ion_n_expanded";
 export const SOLVER_AUTO_APPLY_KEY = "horticalc.solver_auto_apply";
 export const LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX = "last_fertilizers_allowed::";
 
-export const NUTRIENT_FORMATTER = new Intl.NumberFormat("en-US", {
+export const NUTRIENT_FORMATTER = numberFormatter("en-US", {
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
   useGrouping: false,
 });
-export const SOLVER_MAX_FORMATTER = new Intl.NumberFormat("en-US", {
+export const SOLVER_MAX_FORMATTER = numberFormatter("en-US", {
   minimumFractionDigits: 0,
   maximumFractionDigits: 6,
   useGrouping: false,
 });
-export const ION_FORMATTER = new Intl.NumberFormat("en-US", {
+export const ION_FORMATTER = numberFormatter("en-US", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
   useGrouping: false,
 });
-export const NUTRIENT_INTEGER_FORMATTER = new Intl.NumberFormat("en-US", {
+export const NUTRIENT_INTEGER_FORMATTER = numberFormatter("en-US", {
   minimumFractionDigits: 0,
   maximumFractionDigits: 0,
   useGrouping: false,

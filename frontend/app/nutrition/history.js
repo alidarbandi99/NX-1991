@@ -1,7 +1,8 @@
 import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { localeDirection } from "../../i18n/runtime.js";
 import { qs } from "../dom.js";
-import { formatDisplayList, formatLocalizedNumber, formatHistoryTimestamp, nutrientSymbol } from "../formatting.js";
+import { formatDisplayList, formatLocalizedNumber, formatHistoryTimestamp } from "../formatting.js";
+import { nutrientSymbol } from "./nutrient_display.js";
 import { buildReviewedSolverPrintableText } from "./solver_printable.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 

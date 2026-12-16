@@ -1,3 +1,4 @@
+import { fetchExternal } from "../../runtime/external.js";
 import { validateRaster } from "./land_raster.js";
 import { bounds, areaHectares, png, validateSnapshot, validatePolygon, polygonAreaHectares, samePolygon } from "./land_core.js";
 
@@ -84,7 +85,7 @@ export function eopfURL(box,start,end) {
   return url.href;
 }
 async function requestJSON(url,options={}) {
-  const r = await fetch(url,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:globalThis.AbortSignal.timeout(60000),...options});
+  const r = await fetchExternal(url,{signal:globalThis.AbortSignal.timeout(60000),...options});
   if (!r.ok) throw new Error("providerUnavailable");
   const raw = await r.text();
   if (raw.length > 8000000) throw new Error("invalidProvider");
@@ -199,4 +200,14 @@ export async function cropWorldMap(data, box) {
   canvas.width=Math.max(1,Math.floor(width));canvas.height=Math.max(1,Math.floor(height));
   canvas.getContext("2d").drawImage(img,x,y,width,height,0,0,canvas.width,canvas.height);
   return validateData({...data,box,source_box:data.source_box??data.box,image:canvas.toDataURL("image/png")});
+}
+
+// Read-only service availability, independent of the current field or map.
+export async function checkSatelliteServiceV1(signal) {
+  const url = new URL(WORLD);
+  url.search = "SERVICE=WMS&REQUEST=GetCapabilities";
+  const response = await fetchExternal(url, { signal });
+  if (!response.ok || !response.headers.get("content-type")?.includes("xml")) throw new Error();
+  const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+  if (xml.documentElement.localName !== "WMS_Capabilities") throw new Error();
 }

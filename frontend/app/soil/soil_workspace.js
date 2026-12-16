@@ -1,3 +1,6 @@
+import { createLatestRequestGate } from "../../request_gate.js";
+import { numberFormatter } from "../formatting.js";
+import { dateFormatter } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
 import { createSoilMeasurements } from "./soil_measurements.js";
 import { downloadBlob } from "../download.js";
@@ -16,7 +19,7 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onNutritionCo
   const t = (key) => i18n.t("science." + key);
   let soilSchema;
   let soilReport;
-  let soilRevision = 0;
+  const soilGate = createLatestRequestGate();
   let opening = false;
   let soilInput = null;
   let savedSamples = [];
@@ -42,10 +45,10 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onNutritionCo
   }
   const { soilRows, metadataFields, methodLabel, formatSoilMeasurementLabel, drawSoil, soilPayload } = createSoilMeasurements({ q, t, i18n, node, option, invalidate });
   function displayNumber(value) {
-    return Number.isFinite(value) ? new Intl.NumberFormat(i18n.getLocale(), { maximumFractionDigits: 8, useGrouping: false }).format(value) : "—";
+    return Number.isFinite(value) ? numberFormatter(i18n.getLocale(), { maximumFractionDigits: 8, useGrouping: false }).format(value) : "—";
   }
   function invalidate() {
-    soilRevision++;
+    soilGate.invalidate();
     q("soilSampleSave").disabled = true;
     soilReport = null;
     soilInput = null;
@@ -70,7 +73,7 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onNutritionCo
       [t("depth"), soilInput.sample_depth_cm?.map(displayNumber).join("–")],
       ...(meta.root_depth_cm != null && meta.root_depth_cm !== "" && Number.isFinite(Number(meta.root_depth_cm))
         ? [[t("soilRootDepth"), displayNumber(Number(meta.root_depth_cm)) + " cm"]] : []),
-      [t("soilIssueDate"), new Intl.DateTimeFormat(i18n.getLocale()).format(reportDate)],
+      [t("soilIssueDate"), dateFormatter(i18n.getLocale()).format(reportDate)],
       [t("crop"), fa ? soilSchema.crops?.[soilInput.crop] || soilInput.crop : soilInput.crop],
     ];
     renderSoilDocument(q("soilResult"), report, { fields, i18n, t, fa, displayNumber,
@@ -253,11 +256,11 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onNutritionCo
   q("soilCalculate").addEventListener("click", async () => {
     if (!soilSchema) return;
     invalidate();
-    const revision = soilRevision;
+    const revision = soilGate.current();
     try {
       const input = soilPayload();
       const data = await api.postJson("/soil-test/diagnose", input, t("invalid"));
-      if (revision !== soilRevision) return;
+      if (!soilGate.isCurrent(revision)) return;
       soilReport = data;
       soilInput = input.data;
       reportDate = new Date();
@@ -267,22 +270,22 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onNutritionCo
       q("soilExport").disabled = false;
       q("soilSampleSave").disabled = false;
       q("soilStatus").textContent = t("done");
-    } catch (error) { if (revision === soilRevision) { invalidate(); q("soilStatus").textContent = t("invalid") + ": " + error.message; } }
+    } catch (error) { if (soilGate.isCurrent(revision)) { invalidate(); q("soilStatus").textContent = t("invalid") + ": " + error.message; } }
   });
   q("soilReset").addEventListener("click", resetSoil);
-  q("soilSampleName").addEventListener("input", () => { if (soilReport) { soilRevision++; renderSoil(soilReport); } });
+  q("soilSampleName").addEventListener("input", () => { if (soilReport) { soilGate.invalidate(); renderSoil(soilReport); } });
 
   q("soilExport").addEventListener("click", () => exportReport(soilReport, "agrinest-nutrilab-soil-report.json"));
   q("soilReportPdf").addEventListener("click", async () => {
     if (!soilReport) return;
-    const revision = soilRevision;
+    const revision = soilGate.current();
     q("soilReportPdf").disabled = true;
     try {
       const pdf = await tableReportPdf(q("soilResult"), i18n.getLocale());
-      if (revision !== soilRevision) return;
+      if (!soilGate.isCurrent(revision)) return;
       downloadBlob(pdf, "agrinest-nutrilab-soil-report.pdf");
-    } catch (error) { if(revision===soilRevision)q("soilStatus").textContent = error.message; }
-    finally { if (revision === soilRevision && soilReport) q("soilReportPdf").disabled = false; }
+    } catch (error) { if(soilGate.isCurrent(revision))q("soilStatus").textContent = error.message; }
+    finally { if (soilGate.isCurrent(revision) && soilReport) q("soilReportPdf").disabled = false; }
   });
   i18n.onLocaleChange(() => {
     sampleOptions(q("soilSavedSample").value);

@@ -1,3 +1,4 @@
+import { dateFormatter } from "../civil_day.js";
 import { reportElement as el } from "../report_visuals.js";
 import { localeDirection } from "../../i18n/runtime.js";
 import { fieldWalk } from "./atlas_scouting.js";
@@ -34,7 +35,7 @@ export function renderWalk(root,field,data,i18n){
   report.className="atlas-walk";
   report.dir=localeDirection(locale);
   report.dataset.walkState=result.state;
-  const date=new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"});
+  const date=dateFormatter(locale,{dateStyle:"medium",timeZone:"UTC"});
   report.append(el("h3",t("title")+" · "+field.name),el("p",[field.crop,i18n.t("land."+field.use),
     t("date")+" "+date.format(new Date(data.scene.datetime))].filter(Boolean).join(" · ")));
   report.append(el("p",t(result.state)));

@@ -1,3 +1,4 @@
+import { fetchExternal } from "../../runtime/external.js";
 // Display-only terrain adapter. Actual Mapzen/AWS Terrarium height data and
 // the native Sentinel-2 true-colour image; never used for nutrient or index calculations.
 const HOST="https://elevation-tiles-prod.s3.amazonaws.com/terrarium";
@@ -36,7 +37,7 @@ export function terrainMeshLocations(grid,project){
   return {nx,ny,points,width,height};
 }
 async function terrainPixels(url,signal){
-  const response=await fetch(url,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal});
+  const response=await fetchExternal(url,{signal});
   if(!response.ok||!response.headers.get("content-type")?.toLowerCase().includes("image/png"))throw new Error("providerUnavailable");
   const bytes=new Uint8Array(await response.arrayBuffer());
   if(bytes.length<24||bytes.length>1000000||![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))throw invalid();

@@ -1,3 +1,4 @@
+import { numberFormatter } from "../formatting.js";
 import { createElement as node } from "../dom.js";
 import { renderClimateHistoryVisuals } from "./climate_visuals.js";
 import { referenceBars, reportVisuals } from "../report_visuals.js";
@@ -40,7 +41,7 @@ export function mountClimateSensors({ api, i18n, exportReport }) {
     output.replaceChildren();
     if(!report) return;
     if(source==="manual_journal") output.append(node("p",undefined, t("climateJournalSource")));
-    const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3});
+    const nf=numberFormatter(i18n.getLocale(),{maximumFractionDigits:3});
     function metric(key,value,unit){
       if(Number.isFinite(value)) output.append(node("p",undefined, t(key)+": "+nf.format(value)+" "+unit));
     }

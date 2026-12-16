@@ -1,8 +1,5 @@
 import { roundDisplaySignificant } from "./formatting.js";
 
-export { appendFertilizerIdentity, createSearchableCombobox } from "./nutrition/fertilizer_controls.js";
-export { compactFertilizerLabel, fertilizerDisplayName, fertilizerMatchesQuery, fertilizerSearchNames } from "./nutrition/fertilizer_identity.js";
-
 export function createElement(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;

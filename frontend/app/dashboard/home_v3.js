@@ -1,15 +1,17 @@
+import { svgNode } from "../graphics.js";
+import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 // Mobile presentation of the existing dashboard's measured evidence. No independent scientific engine or bank.
 import { climateJournalPoints, readClimateDayV1 } from "../climate/index.js";
 import { localDay } from "../civil_day.js";
-const SVG="http://www.w3.org/2000/svg";
+
 const set=(id,value)=>{const node=q(id);node.removeAttribute("data-i18n");node.textContent=value;};
 const from=(id,source)=>set(id,q(source).textContent);
 const chartColors=["var(--ag-amber)","var(--ag-cyan)"];
 
 export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
   const t=key=>i18n.t("home."+key);
-  const format=(n,digits=2)=>Number.isFinite(n)?new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:digits}).format(n):"—";
+  const format=(n,digits=2)=>Number.isFinite(n)?numberFormatter(i18n.getLocale(),{maximumFractionDigits:digits}).format(n):"—";
   let journal=[],journalKey="",generation=0,failedImageUrl=null;
   function renderTrend(){
     const root=q("homeV3TrendPoints");
@@ -22,13 +24,13 @@ export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
       const low=Math.min(...points.map(p=>p.value)),high=Math.max(...points.map(p=>p.value)),span=high-low;
       const xy=points.map(p=>[p.minute/1440*340,span?49-43*(p.value-low)/span:27,p.value]);
       if(xy.length>1){
-        const line=document.createElementNS(SVG,"path");
+        const line=svgNode("path");
         line.setAttribute("d",xy.map(([x,y],i)=>(i?"L":"M")+x+" "+y).join(" "));
         line.setAttribute("fill","none");line.setAttribute("stroke",chartColors[index]);line.setAttribute("stroke-width","1.8");
         line.setAttribute("vector-effect","non-scaling-stroke");root.append(line);
       }
       for(const [x,y,value] of xy){
-        const dot=document.createElementNS(SVG,"circle"),title=document.createElementNS(SVG,"title");
+        const dot=svgNode("circle"),title=svgNode("title");
         dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("r","1.7");dot.setAttribute("fill",chartColors[index]);
         title.textContent=format(value)+(index?" %":" °C");dot.append(title);root.append(dot);
       }

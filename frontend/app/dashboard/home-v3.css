@@ -213,7 +213,7 @@
   #homeV3 .hv3-chevron {
     margin-left: auto;
     color: var(--ag-muted);
-    font: 18px var(--app-locale-font, var(--ag-font-latin));
+    font: var(--ag-type-size-18px) var(--app-locale-font, var(--ag-font-latin));
     flex: none;
   }
 
@@ -284,12 +284,12 @@
     position: absolute;
     top: 40%;
     text-align: center;
-    font: 700 25px/1 var(--app-locale-font, var(--ag-font-latin));
+    font: var(--ag-type-weight-700) var(--ag-type-size-25px)/var(--ag-type-leading-1) var(--app-locale-font, var(--ag-font-latin));
   }
 
   #homeV3 .hv3-vpd-value small {
     display: block;
-    font: 10px/1.6 var(--app-locale-font, var(--ag-font-latin));
+    font: var(--ag-type-size-10px)/var(--ag-type-leading-1d6) var(--app-locale-font, var(--ag-font-latin));
     color: var(--ag-muted);
   }
 
@@ -388,7 +388,7 @@
     display: flex;
     justify-content: space-between;
     color: var(--ag-muted);
-    font: 9px var(--app-locale-font, var(--ag-font-latin));
+    font: var(--ag-type-size-9px) var(--app-locale-font, var(--ag-font-latin));
   }
 
   #homeV3 .hv3-pair {
@@ -471,7 +471,7 @@
   }
 
   #homeV3 .hv3-volume .hv3-num {
-    font: 700 25px/1.2 var(--app-locale-font, var(--ag-font-latin));
+    font: var(--ag-type-weight-700) var(--ag-type-size-25px)/var(--ag-type-leading-1d2) var(--app-locale-font, var(--ag-font-latin));
     color: var(--ag-blue);
   }
 
@@ -520,7 +520,7 @@
   }
 
   #homeV3 .hv3-donut .hv3-num {
-    font: 22px var(--app-locale-font, var(--ag-font-latin));
+    font: var(--ag-type-size-22px) var(--app-locale-font, var(--ag-font-latin));
     color: var(--ag-muted);
   }
 
@@ -588,7 +588,7 @@
   }
 
   #homeV3 .hv3-plus {
-    font: 24px var(--app-locale-font, var(--ag-font-latin));
+    font: var(--ag-type-size-24px) var(--app-locale-font, var(--ag-font-latin));
     color: var(--ag-green);
   }
 

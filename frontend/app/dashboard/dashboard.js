@@ -1,3 +1,6 @@
+import { svgNode } from "../graphics.js";
+import { numberFormatter } from "../formatting.js";
+import { dateFormatter, localTimestamp } from "../civil_day.js";
 import { preferenceIds } from "../settings/settings_routes.js";
 import { byId as q } from "../element_lookup.js";
 import { bindSwipe } from "../gestures.js";
@@ -9,7 +12,7 @@ import { fieldKey, growthDay, irrigationEntry, irrigationSummary, localDay, tiss
 import { mountHomeV3 } from "./home_v3.js";
 
 const fieldLogKey = "horticalc.dashboard.field-log.v1";
-const svgNamespace = "http://www.w3.org/2000/svg";
+
 const routes = {
   home: "dashboard", calculator: "fertilizers", water: "water", solver: "solver",
   "water-lab": "water-lab", tissue: "tissue", soil: "soil", stocks: "stocks", editor: "editor",
@@ -52,7 +55,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
 
   function formatted(value, digits = 1) {
     return Number.isFinite(value)
-      ? new Intl.NumberFormat(i18n.getLocale(), { maximumFractionDigits: digits }).format(value)
+      ? numberFormatter(i18n.getLocale(), { maximumFractionDigits: digits }).format(value)
       : "—";
   }
 
@@ -112,7 +115,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     stamp.hidden = !Number.isFinite(timestamp.getTime());
     if (!stamp.hidden) {
       stamp.dateTime = timestamp.toISOString();
-      stamp.textContent = t("lastReading") + " · " + new Intl.DateTimeFormat(i18n.getLocale(), {
+      stamp.textContent = t("lastReading") + " · " + dateFormatter(i18n.getLocale(), {
         dateStyle: "short", timeStyle: "short",
       }).format(timestamp);
     }
@@ -167,7 +170,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
       const share = shares[index];
       q(id).textContent = total ? formatted(share, 0) + "%" : "—";
       if (!share) continue;
-      const segment = document.createElementNS(svgNamespace, "circle");
+      const segment = svgNode("circle");
       const length = circumference * share / 100;
       for (const [key, val] of Object.entries({cx: 36, cy: 36, r: 28, fill: "none", stroke: colors[index], "stroke-width": 9,
         "stroke-dasharray": length + " " + circumference, "stroke-dashoffset": -offset, transform: "rotate(-90 36 36)"})) segment.setAttribute(key, String(val));
@@ -208,7 +211,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
       const path = xy.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join("");
       if (xy.length > 1) { line.setAttribute("d", path); area.setAttribute("d", `${path} L${xy.at(-1)[0]} 49 L${xy[0][0]} 49 Z`); }
       for (const [x, y] of xy) {
-        const dot = document.createElementNS(svgNamespace, "circle");
+        const dot = svgNode("circle");
         for (const [key, val] of Object.entries({ cx: x, cy: y, r: 2.5, fill: "var(--ag-cyan)", stroke: "var(--ag-text)" })) dot.setAttribute(key, String(val));
         dots.append(dot);
       }
@@ -222,7 +225,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     entries.forEach((entry, index) => {
       if (!Number.isFinite(Date.parse(entry?.timestamp)) || !Number.isFinite(entry?.volume_m3)) return;
       const row = document.createElement("div"), text = document.createElement("span"), remove = document.createElement("button");
-      text.textContent = `${new Date(entry.timestamp).toLocaleString(i18n.getLocale())} · ${formatted(entry.volume_m3, 3)} m³`;
+      text.textContent = `${localTimestamp(entry.timestamp, i18n.getLocale())} · ${formatted(entry.volume_m3, 3)} m³`;
       remove.type = "button"; remove.textContent = t("removeRecord");
       remove.addEventListener("click", () => {
         if (window.confirm(t("removeRecord"))) showSaveStatus(saveLog({ ...currentLog(), irrigation: entries.filter((_, i) => i !== index) }));
@@ -275,7 +278,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     line.setAttribute("d", path);
     area.setAttribute("d", path + " L176 49 L4 49 Z");
     for (const [x, y] of points) {
-      const dot = document.createElementNS(svgNamespace, "circle");
+      const dot = svgNode("circle");
       for (const [name, value] of Object.entries({ cx: x, cy: y, r: 2.5, fill: "var(--ag-cyan)", stroke: "var(--ag-text)" })) {
         dot.setAttribute(name, String(value));
       }

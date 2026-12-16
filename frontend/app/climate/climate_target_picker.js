@@ -1,9 +1,10 @@
+import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 import { climateText } from "./climate_v4_messages.js";
 
 function rangeText(range, unit, locale) {
   if (!Number.isFinite(range?.min) || !Number.isFinite(range?.max)) return "—";
-  const nf = new Intl.NumberFormat(locale,{maximumFractionDigits:2});
+  const nf = numberFormatter(locale,{maximumFractionDigits:2});
   return nf.format(range.min)+"–"+nf.format(range.max)+" "+unit;
 }
 export function selectedClimateReference(bank) {
@@ -68,7 +69,7 @@ export function bindDliTargetPicker({i18n,crop,target,reference,container,invali
     title.textContent=t("lightCropRange");
     select.replaceChildren(new window.Option(t("none"),""));
     if (row?.source) {
-      const nf=new Intl.NumberFormat(i18n.getLocale());
+      const nf=numberFormatter(i18n.getLocale());
       for (const key of ["min","max"]) {
         const value=row[key];
         if (Number.isFinite(value)) select.add(new window.Option(nf.format(value)+" mol/m²/day",key));

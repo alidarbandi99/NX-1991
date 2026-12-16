@@ -1,10 +1,11 @@
+import { dateFormatter } from "../civil_day.js";
 import { createElement as el } from "../dom.js";
 import { parseAssayInput } from "../formatting.js";
 import { reportDial, reportVisuals, observationPlot } from "../report_visuals.js";
 import { printFarmerReport } from "../farmer_report.js";
 
 function solarParts(date) {
-  const fmt = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", {
+  const fmt = dateFormatter("en-u-ca-persian-nu-latn", {
     timeZone:"UTC", year:"numeric", month:"numeric", day:"numeric",
   });
   if (fmt.resolvedOptions().calendar !== "persian") throw new RangeError("calendar");
@@ -99,7 +100,7 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
     const fmt=value=>formatNumber(value,2);
     output.append(el("h3","",text("title")),el("p","",[report.inputs.zone,report.inputs.station,q("climateExpertCrop").selectedOptions[0]?.textContent].filter(Boolean).join(" · ")));
     const line=(key,value)=>output.append(el("p","",text(key)+" · "+value));
-    const dateLabel=iso=>new Intl.DateTimeFormat(i18n.getLocale(),{timeZone:"UTC",dateStyle:"medium"}).format(new Date(iso));
+    const dateLabel=iso=>dateFormatter(i18n.getLocale(),{timeZone:"UTC",dateStyle:"medium"}).format(new Date(iso));
     for(const day of report.days) {
       const {annual,light,points}=day;
       const season=solarSeason(day.day,report.inputs.latitude);

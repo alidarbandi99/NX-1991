@@ -1,3 +1,5 @@
+import { storageBackend } from "../storage.js";
+
 // GATT observation and non-executing receipt probes; no actuator commands.
 const maxChunkBytes = 512;
 const maxFrameBytes = 16384;
@@ -540,7 +542,7 @@ function durableRecovery(review, previous, requirePersistedHistory, requireAuthe
 
 // Serialize checkpoint read, review and durable update across browser windows.
 export async function reviewGatewayCheckpoint({ fingerprint, frame, reviewFrame, isCurrent,
-  storage = globalThis.localStorage, locks = globalThis.navigator?.locks, timeoutMs = defaultTimeoutMs,
+  storage = storageBackend(), locks = globalThis.navigator?.locks, timeoutMs = defaultTimeoutMs,
   requireAuthentication = false, requirePersistedHistory = false, recoverFromBootId = null }) {
   const atomic = typeof storage?.compareAndSet === "function";
   if (!storage || (!atomic && typeof locks?.request !== "function")) {

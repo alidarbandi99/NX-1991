@@ -10,7 +10,8 @@ import {
   SUMMARY_VIEW_KEY,
 } from "../constants.js";
 import { qs, qsa, createTextElement } from "../dom.js";
-import { formatNumber, sidebarRatioRows } from "../formatting.js";
+import { formatNumber } from "../formatting.js";
+import { sidebarRatioRows } from "./nutrient_display.js";
 import { storageGet, storageSet } from "../storage.js";
 
 // Own only the presentation of accepted calculation results. The nutrition

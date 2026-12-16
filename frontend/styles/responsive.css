@@ -217,21 +217,6 @@
   }
 }
 
-/* Keep inactive tools out of the scroll flow while preserving live controls. */
-#landAssessmentDialog [data-detail-hidden] {
-  display: none !important;
-}
-
-#landAssessmentDialog[data-land-focused="true"] .mobile-workspace-links {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: 0.4rem;
-}
-
-#landAssessmentDialog .mobile-workspace-links button[aria-pressed="true"] {
-  outline: 2px solid var(--ag-green);
-  outline-offset: -2px;
-}
 
 .workspace-detail-help:not([hidden]) {
   display: block;
@@ -247,25 +232,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Industrial detail navigation is presentation only; keep the safety dock and
- * original controls within their controller-owned DOM tree. */
-#stockSolutionPanel[data-industrial-detail] [data-industrial-hidden] {
-  display: none !important;
-}
-
-/* A linked laboratory draft is an industrial review, not a loaded stock recipe. */
-#stockSolutionPanel[data-lab-review] > :not(#stockLabReview, #industrialStopDock) {
-  display: none !important;
-}
-
-.app-shell[data-workspace="stocks"][data-workspace-detail="lab-review"] #profileSection {
-  display: none !important;
-}
-
-#stockLabReviewText {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 
 :is(#landAssessmentDialog, #nutritionDetailDialog) > .detail-dialog-heading {
   position: sticky;
@@ -292,16 +258,4 @@
 
 .detail-dialog-heading button {
   min-block-size: 44px;
-}
-
-@media (width <= 600px) {
-  #landAssessmentDialog :is(.land-grid, .land-actions) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem;
-  }
-
-  #landAssessmentDialog .land-panel textarea {
-    width: 100%;
-  }
 }

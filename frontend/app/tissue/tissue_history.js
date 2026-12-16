@@ -1,4 +1,4 @@
-import { svgNode as svg } from "../report_visuals.js";
+import { svgNode as svg } from "../graphics.js";
 import { bindScientificViewport } from "../gestures.js";
 // Descriptive history of validated laboratory inputs; never infers nutrient targets or doses.
 
@@ -61,7 +61,7 @@ export function renderTissueHistory(historyRoot, trendRoot, rows, series, key, u
   const y = value => maximum === 0 ? 140 : 140 - 112 * value / maximum;
   svg("path", { d: "M50 20 V140 H330", fill: "none", stroke: "currentColor" }, graph);
   for (const [label, px, py, anchor] of [[format(0), 43, 144, "end"], [format(maximum), 43, 30, "end"], [series[0].date, 50, 165, "start"], [series[series.length - 1].date, 330, 165, "end"]]) {
-    const node = svg("text", { x: px, y: py, "text-anchor": anchor, "font-size": 10, fill: "currentColor" }, graph);
+    const node = svg("text", { x: px, y: py, "text-anchor": anchor, "font-size":"var(--ag-type-size-10px)", fill: "currentColor" }, graph);
     node.textContent = label;
   }
   // Lines connect distinct recorded dates only; the table contains the actual observations.
@@ -106,10 +106,10 @@ export function renderTissueMultiTrend(root, entries, anchor, reference, t, form
   svg("path", { d: "M50 20 V155 H330", fill: "none", stroke: "currentColor" }, graph);
   for (const value of [...new Set([0, 100, maximum])]) {
     svg("line", { x1: 50, x2: 330, y1: y(value), y2: y(value), stroke: "currentColor", opacity: .25, "stroke-dasharray": "3 3" }, graph);
-    svg("text", { x: 43, y: y(value) + 3, "text-anchor": "end", "font-size": 10, fill: "currentColor" }, graph).textContent = format(value) + "%";
+    svg("text", { x: 43, y: y(value) + 3, "text-anchor": "end", "font-size":"var(--ag-type-size-10px)", fill: "currentColor" }, graph).textContent = format(value) + "%";
   }
   for (const date of first === last ? [dates[0]] : [dates[0], dates.at(-1)]) {
-    svg("text", { x: x(date), y: 180, "text-anchor": first === last ? "middle" : date === dates[0] ? "start" : "end", "font-size": 10, fill: "currentColor" }, graph).textContent = date;
+    svg("text", { x: x(date), y: 180, "text-anchor": first === last ? "middle" : date === dates[0] ? "start" : "end", "font-size":"var(--ag-type-size-10px)", fill: "currentColor" }, graph).textContent = date;
   }
   const legend = document.createElement("div"); legend.className = "tissue-chips"; root.append(legend);
   for (const item of series) {

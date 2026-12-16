@@ -13,7 +13,7 @@ html[data-booting] #appStartup {
   gap: 0.65rem;
   background: var(--ag-background);
   color: var(--ag-green);
-  font: 700 1.15rem/1.3 var(--app-locale-font);
+  font: var(--ag-type-weight-700) var(--ag-type-size-1d15rem)/var(--ag-type-leading-1d3) var(--app-locale-font);
 }
 
 html[data-booting]:not([data-startup-preview]) :is(.app-shell, .dash-bottom) {

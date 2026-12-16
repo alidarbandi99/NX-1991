@@ -9,3 +9,15 @@ export function localDateTime(date = new Date()) {
 export function localDay(date = new Date()) {
   return localDateTime(date).slice(0, 10);
 }
+
+export function dateFormatter(locale, options) {
+  return new Intl.DateTimeFormat(locale, options);
+}
+
+export function localTimestamp(value, locale) {
+  return new Date(value).toLocaleString(locale);
+}
+
+export function localTime(value, locale) {
+  return value.toLocaleTimeString(locale);
+}
