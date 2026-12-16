@@ -6,6 +6,7 @@ import argparse
 import ast
 import builtins
 import hashlib
+import importlib.util
 import json
 import re
 import symtable
@@ -169,6 +170,8 @@ def domain_import_inventory(root, py_sources, js_graph, import_sites):
         ]
         inventory[domain] = {
             "entrypoint_candidates": present,
+            "existing_entrypoint_path_count": len(present),
+            "entrypoint_path_count": len(seeds),
             "missing_entrypoint_candidates": sorted(set(seeds) - set(present)),
             "python_import_sites": python_consumers,
             "javascript_import_edges": javascript_consumers,
@@ -267,21 +270,72 @@ def python_dependencies(tree, module, is_package, known):
     return eager, {site["target"] for site in sites}
 
 
-def python_dynamic_import_candidates(tree, module):
-    """Flag explicit dynamic import calls without running or resolving them."""
+def python_dynamic_import_candidates(tree, module, known=None, is_package=False):
+    """Resolve literal internal import calls where possible; computed targets stay open."""
+    known = set(known or ())
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+    import_module_names = {"import_module"}
+    importlib_names = {"importlib"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module == "importlib" and not node.level:
+            import_module_names.update(
+                alias.asname or alias.name for alias in node.names if alias.name == "import_module"
+            )
+        elif isinstance(node, ast.Import):
+            importlib_names.update(
+                alias.asname or alias.name for alias in node.names if alias.name == "importlib"
+            )
     candidates = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
         name = node.func
-        if isinstance(name, ast.Name) and name.id in {"__import__", "import_module"} or (
-            isinstance(name, ast.Attribute) and name.attr == "import_module"
-        ):
-            argument = node.args[0] if node.args else None
-            literal = argument.value if isinstance(argument, ast.Constant) and isinstance(argument.value, str) else None
-            candidates.append({"module": module, "line": node.lineno, "literal_target": literal})
-    return candidates
+        builtin_import = isinstance(name, ast.Name) and name.id == "__import__"
+        module_import = (
+            isinstance(name, ast.Name) and name.id in import_module_names
+            or isinstance(name, ast.Attribute) and name.attr == "import_module"
+            and isinstance(name.value, ast.Name) and name.value.id in importlib_names
+        )
+        if not (builtin_import or module_import):
+            continue
 
+        def argument(position, keyword):
+            return node.args[position] if len(node.args) > position else next(
+                (item.value for item in node.keywords if item.arg == keyword), None
+            )
+
+        arg = argument(0, "name")
+        literal = arg.value if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else None
+        resolved = literal
+        if builtin_import:
+            level = argument(4, "level")
+            if level is not None and not (isinstance(level, ast.Constant) and level.value == 0):
+                resolved = None
+        if resolved and resolved.startswith("."):
+            package = argument(1, "package")
+            if module_import and isinstance(package, ast.Name) and package.id == "__package__":
+                package_name = module if is_package else module.rpartition(".")[0]
+            elif module_import and isinstance(package, ast.Constant) and isinstance(package.value, str):
+                package_name = package.value
+            else:
+                package_name = None
+            try:
+                resolved = importlib.util.resolve_name(resolved, package_name) if package_name else None
+            except (ImportError, ValueError):
+                resolved = None
+        targets = set()
+        if resolved:
+            parts = resolved.split(".")
+            for size in range(1, len(parts) + 1):
+                target = ".".join(parts[:size])
+                if target in known and target != module:
+                    targets.add(target)
+        context, conditional = _import_context(node, parents)
+        candidates.append({
+            "module": module, "line": node.lineno, "literal_target": literal,
+            "context": context, "conditional": conditional, "resolved_targets": sorted(targets),
+        })
+    return candidates
 
 def unresolved_relative_python_modules(tree, module, is_package, known):
     """Check explicitly named relative modules, not imported member attributes."""
@@ -308,7 +362,12 @@ def nutrition_catalogue_coverage(root):
     # This catalogue is a JSON object exported by an ES module, not arbitrary JS.
     catalogue = json.loads(source[source.index("{"):source.rindex("}") + 1])
     expected_locales = ("en", "fa", "de", "es", "nl", "zh")
-    reference = set(catalogue.get("en", {}))
+    reference_messages = catalogue.get("en", {})
+    reference = set(reference_messages)
+
+    def placeholders(value):
+        return set(re.findall(r"\{([a-zA-Z0-9_]+)\}", value)) if isinstance(value, str) else set()
+
     coverage = {}
     for locale in expected_locales:
         messages = catalogue.get(locale, {})
@@ -318,6 +377,12 @@ def nutrition_catalogue_coverage(root):
             "extra": sorted(set(messages) - reference),
             "blank": sorted(key for key, value in messages.items()
                             if not isinstance(value, str) or not value.strip()),
+            "placeholder_mismatches": [
+                {"key": key, "missing": sorted(placeholders(reference_messages[key]) - placeholders(messages[key])),
+                 "extra": sorted(placeholders(messages[key]) - placeholders(reference_messages[key]))}
+                for key in sorted(reference & set(messages))
+                if placeholders(reference_messages[key]) != placeholders(messages[key])
+            ],
         }
     return {
         "reference_keys": len(reference),
@@ -415,6 +480,58 @@ def body_fingerprint(node):
     return hashlib.sha256(shape.encode()).hexdigest()
 
 
+def nutrition_typography_inventory(root, style_paths):
+    """Measure direct central references separately from inherited/local/literal values."""
+    owners = (
+        "frontend/styles/agrinest-palette.css", "frontend/styles/base.css",
+        "frontend/styles/themes.css", "frontend/styles/agrinest-global-skin.css",
+    )
+    central_tokens = set()
+    for owner in owners:
+        path = root / owner
+        if path.is_file():
+            central_tokens.update(re.findall(r"(?m)^\s*(--[\w-]+)\s*:", path.read_text(encoding="utf-8")))
+    inventory = {}
+    pattern = re.compile(r"(?im)(?:^|(?<=[;{]))\s*(font-family|font-size|font-weight|line-height|font)\s*:\s*([^;}]+)")
+    for path in style_paths:
+        source = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        counts = Counter()
+        candidates = []
+        for match in pattern.finditer(source):
+            prop, value = match.groups()
+            value = re.sub(r"\s*!important\s*$", "", value.strip(), flags=re.I)
+            refs = set(re.findall(r"var\(\s*(--[\w-]+)", value))
+            if value.lower() in {"inherit", "unset", "revert", "revert-layer", "normal"}:
+                kind = "inherited_or_intrinsic"
+            elif refs and refs <= central_tokens:
+                kind = "central_reference"
+            elif refs:
+                kind = "local_or_unresolved_reference"
+            else:
+                kind = "literal_or_expression"
+            counts[kind] += 1
+            if kind not in {"central_reference", "inherited_or_intrinsic"}:
+                candidates.append({"property": prop, "value": value,
+                                   "noncentral_tokens": sorted(refs - central_tokens)})
+        inventory[path.relative_to(root).as_posix()] = {
+            "declarations": sum(counts.values()), "classification": dict(counts),
+            "candidates": candidates,
+        }
+    return inventory
+
+
+def javascript_dynamic_import_candidates(source, relative):
+    """Flag literal and computed import() sites without evaluating JavaScript."""
+    result = []
+    for match in re.finditer(r"\bimport\s*\(\s*", source):
+        literal = re.match(r"""(["'])([^"'\n]+)\1\s*(?=[,)])""", source[match.end():])
+        result.append({
+            "file": relative, "line": source.count("\n", 0, match.start()) + 1,
+            "literal_target": literal[2] if literal else None,
+        })
+    return result
+
+
 def collect(root):
     required = ("src/horticalc", "api", "frontend/app", "frontend/i18n", "frontend/styles", "tests", "scripts")
     absent = [folder for folder in required if not (root / folder).is_dir()]
@@ -445,8 +562,14 @@ def collect(root):
         try:
             tree = ast.parse(source, filename=relative)
             sites = python_import_sites(tree, module, path.name == "__init__.py", py_sources)
+            calls = python_dynamic_import_candidates(tree, module, py_sources, path.name == "__init__.py")
+            dynamic_imports.extend(calls)
+            sites.extend(
+                {"source": module, "target": target, "line": call["line"],
+                 "context": call["context"], "conditional": call["conditional"], "kind": "dynamic_literal"}
+                for call in calls for target in call["resolved_targets"]
+            )
             import_sites.extend(sites)
-            dynamic_imports.extend(python_dynamic_import_candidates(tree, module))
             eager[module] = {site["target"] for site in sites if site["context"] == "eager"}
             all_edges[module] = {site["target"] for site in sites}
             runtime_edges[module] = {site["target"] for site in sites if site["context"] != "type_checking"}
@@ -476,10 +599,12 @@ def collect(root):
                 large.append({**location, "lines": length})
     js_names = defaultdict(list)
     missing_js = []
+    dynamic_js = []
     for path in js_paths:
         relative = path.relative_to(root).as_posix()
         source = path.read_text(encoding="utf-8")
         js_graph[relative] = set()
+        dynamic_js.extend(javascript_dynamic_import_candidates(source, relative))
         for target in JS_IMPORT.findall(source):
             candidate = (path.parent / target).resolve()
             options = (candidate, candidate.with_suffix(".js"), candidate / "index.js")
@@ -531,6 +656,7 @@ def collect(root):
         "formula_bank_inventory": formula_bank_inventory(root),
         "unresolved_relative_python_module_candidates": missing_python,
         "literal_nutrition_industrial_style_candidates": literal_styles,
+        "nutrition_typography_inventory": nutrition_typography_inventory(root, style_paths),
         "parse_errors": parse_errors,
         "potential_unresolved_python_globals": unresolved,
         "eager_python_cycles": scoped_cycles(eager),
@@ -539,6 +665,7 @@ def collect(root):
         "python_import_sites": import_sites,
         "python_import_context_counts": dict(Counter(site["context"] for site in import_sites)),
         "python_dynamic_import_candidates": dynamic_imports,
+        "javascript_dynamic_import_candidates": dynamic_js,
         "javascript_import_cycle_candidates": scoped_cycles(js_graph),
         "unresolved_relative_javascript_import_candidates": missing_js,
         "identical_python_function_body_candidates": [
@@ -559,10 +686,10 @@ def collect(root):
             "Name overlap and identical bodies are review candidates, not proof of duplicate responsibility.",
             "Token counts include tests, comments and strings; reflection may hide real callers.",
             "JavaScript regex is approximate; confirm in source and with established lint/test entrypoints.",
-            "CSS candidates cover dedicated nutrition/industrial/stock stylesheets only; inspect shared CSS, markup, SVG and computed styles separately.",
+            "CSS candidates and direct token counts cover dedicated nutrition/industrial/stock stylesheets only; inherited styles, local aliases, markup, SVG and computed styles require separate inspection.",
             "Bank data and markup inventory is path coverage only; it does not validate data schemas or rendered HTML/SVG.",
-            "Catalogue parity does not prove translation correctness or coverage of dynamic UI keys.",
-            "Relative Python module checks do not resolve imported member attributes or dynamic imports.",
+            "Catalogue key and placeholder parity do not prove translation correctness or coverage of dynamic UI keys.",
+            "Relative Python module checks do not resolve imported member attributes; literal dynamic calls are candidates, computed calls remain unresolved.",
             "Import contexts are syntactic: deferred or conditional edges are not proof that a cycle executes; TYPE_CHECKING recognizes conventional guards, not arbitrary aliases.",
             "Domain seeds are overlapping entrypoint candidates, not an exhaustive responsibility inventory; direct imports do not capture data access, HTML events, reflection or runtime dispatch.",
             "No percentage or automatic deletion is derived from these counts.",
