@@ -1,5 +1,5 @@
 import { LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX, LAST_SOLUTION_CALCULATED_KEY } from "./constants.js";
-import { readStoredJson, writeStoredJson } from "./storage.js";
+import { readStoredJson, writeStoredJson, storageBackend, backupAndReplace, archiveRaw } from "./storage.js";
 
 // Only persisted IDs are written. Historical installations without an
 // ID column retain their existing keys.
@@ -39,15 +39,6 @@ export function remapSolverCatalogueState(previousCatalogue, nextCatalogue, allo
   return { allowed: nextAllowed, fixed: nextFixed, adjusters: nextAdjusters };
 }
 
-function backupAndReplace(key, value, storage) {
-  const original = storage.getItem(key);
-  const next = JSON.stringify(value);
-  if (original === next) return;
-  const backupKey = "horticalc.catalogue_v1_backup::" + key;
-  if (original !== null && storage.getItem(backupKey) === null) storage.setItem(backupKey, original);
-  storage.setItem(key, next);
-}
-
 function convertSelection(names, convert) {
   const converted = names.map(convert);
   if (new Set(converted).size !== new Set(names).size) throw new Error("Fertilizer identifier collision in browser selection");
@@ -64,17 +55,7 @@ function readSelection(key, storage) {
   return names;
 }
 
-function archiveRaw(key, raw, storage) {
-  if (raw === null) return;
-  let candidate = key;
-  let suffix = 2;
-  while (storage.getItem(candidate) !== null && storage.getItem(candidate) !== raw) {
-    candidate = key + "-" + suffix++;
-  }
-  if (storage.getItem(candidate) === null) storage.setItem(candidate, raw);
-}
-
-export function readCatalogueSelection(catalogue, key, storage = globalThis.localStorage) {
+export function readCatalogueSelection(catalogue, key, storage = storageBackend()) {
   const names = readSelection(key, storage);
   if (names === null) return null;
   const refs = catalogueStorageReferences(catalogue);
@@ -82,7 +63,7 @@ export function readCatalogueSelection(catalogue, key, storage = globalThis.loca
   return convertSelection(names, refs.restored).filter((name) => available.has(name));
 }
 
-export function saveCatalogueSelection(catalogue, key, names, { recover = false, storage = globalThis.localStorage } = {}) {
+export function saveCatalogueSelection(catalogue, key, names, { recover = false, storage = storageBackend() } = {}) {
   const refs = catalogueStorageReferences(catalogue);
   const converted = convertSelection(names, refs.stable);
   try {
@@ -96,14 +77,14 @@ export function saveCatalogueSelection(catalogue, key, names, { recover = false,
   writeStoredJson(key, converted, storage);
 }
 
-export function migrateStoredSelections(catalogue, storage = globalThis.localStorage) {
+export function migrateStoredSelections(catalogue, storage = storageBackend()) {
   const refs = catalogueStorageReferences(catalogue);
   if (!refs.enabled || !storage) return;
   // Preflight every context before writing any transformed selection.
   const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
     .filter((key) => key?.startsWith(LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX));
   const pending = keys.map((key) => [key, convertSelection(readSelection(key, storage), refs.stable)]);
-  for (const [key, value] of pending) backupAndReplace(key, value, storage);
+  for (const [key, value] of pending) backupAndReplace(key, value, storage, "horticalc.catalogue_v1_backup::" + key);
 }
 
 function snapshotObject(value) {
@@ -113,7 +94,7 @@ function snapshotObject(value) {
   return value;
 }
 
-export function createBrowserSnapshotStore({ convert, migrateStock, storage = globalThis.localStorage }) {
+export function createBrowserSnapshotStore({ convert, migrateStock, storage = storageBackend() }) {
   const draftKey = LAST_SOLUTION_CALCULATED_KEY + ".draft.v1";
   let queue = Promise.resolve();
   let blocked = false;
@@ -172,7 +153,7 @@ export function createBrowserSnapshotStore({ convert, migrateStock, storage = gl
     // Never partially commit stock migration before catalogue conversion succeeds.
     if (legacyStock) archiveRaw(LAST_SOLUTION_CALCULATED_KEY + "_stock_backup", raw, storage);
     if (draft !== null || JSON.stringify(original) !== JSON.stringify(stable)) {
-      backupAndReplace(LAST_SOLUTION_CALCULATED_KEY, stable, storage);
+      backupAndReplace(LAST_SOLUTION_CALCULATED_KEY, stable, storage, "horticalc.catalogue_v1_backup::" + LAST_SOLUTION_CALCULATED_KEY);
       if (draft !== null) storage.removeItem(draftKey);
     }
     initialized = true;

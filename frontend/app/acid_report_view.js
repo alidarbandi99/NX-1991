@@ -1,6 +1,6 @@
 import { downloadBlob } from "./download.js";
 import { industrialText } from "./industrial_display.js";
-import { readStoredJson, storageSet, isStoredFingerprint as isFingerprint } from "./storage.js";
+import { storageBackend, readStoredJson, storageSet, isStoredFingerprint as isFingerprint } from "./storage.js";
 
 const key = "horticalc.acid_simulation_report.v1";
 const columns = [
@@ -76,7 +76,7 @@ function archive(storage) {
 
 export function readAcidHistory(storage) {
   try {
-    return archive(storage === undefined ? globalThis.localStorage : storage);
+    return archive(storageBackend(storage));
   } catch {
     return [];
   }
@@ -85,7 +85,7 @@ export function readAcidHistory(storage) {
 export function saveAcidReport(report, storage) {
   try {
     if (!validAcidReport(report)) return false;
-    const target = storage === undefined ? globalThis.localStorage : storage;
+    const target = storageBackend(storage);
     const previous = archive(target);
     const same = previous.find(item => item.fingerprint === report.fingerprint);
     if (same && JSON.stringify(same) !== JSON.stringify(report)) return false;

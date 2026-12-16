@@ -1,4 +1,4 @@
-import { readStoredJson, writeStoredJson, isStoredFingerprint } from "./storage.js";
+import { storageBackend, readStoredJson, writeStoredJson, isStoredFingerprint } from "./storage.js";
 import { industrialText, industrialError, diagnosticLabel, diagnosticWarning } from "./industrial_display.js";
 import { gatewayCheckpointBackend, hasAuthenticatedBinding, readGatewayEvidence, reviewGatewayCheckpoint } from "./ble_gateway.js";
 import { isLocalRuntime } from "../runtime/client.js";
@@ -17,7 +17,7 @@ function validDescriptor(item) {
     && item.hardware_command === false;
 }
 
-export function readEquipmentProfiles(storage = globalThis.localStorage) {
+export function readEquipmentProfiles(storage = storageBackend()) {
   const values = readStoredJson(key, [], storage);
   if (!Array.isArray(values) || values.some(item => !validDescriptor(item))
       || new Set(values.map((item) => item.profile.profile_id)).size !== values.length) {
@@ -47,7 +47,7 @@ export function equipmentProfileCurrent(profile, storage) {
 }
 
 export async function commitEquipmentProfile(item, expectedFingerprint, {
-  storage = globalThis.localStorage, locks = globalThis.navigator?.locks, isCurrent = () => true,
+  storage = storageBackend(), locks = globalThis.navigator?.locks, isCurrent = () => true,
 } = {}) {
   // No read/modify/write without cross-document exclusion. On unsupported
   // runtimes preserve the existing data rather than guessing that it is safe.
