@@ -11,6 +11,7 @@ from math import isclose, isfinite
 
 from .material_quality import assay_fingerprint, audit_material, catalogue_reference_material, material_family
 from .snapshot_identity import material_fingerprint
+from .solution_temperature import validate_temperature_order
 
 
 @lru_cache(maxsize=1)
@@ -694,8 +695,7 @@ def screen_stock_temperature_range(
     known = [value for value in (minimum_c, current_c, maximum_c) if value is not None]
     if not all(_finite_number(value) for value in known):
         raise ValueError("Invalid stock temperature")
-    if known != sorted(known):
-        raise ValueError("Temperature must satisfy minimum <= current <= maximum")
+    validate_temperature_order(known)
     temperatures = set(known)
     record, _, _ = _reference_for(name, reference_options.get("comparison_signature"))
     bounded = minimum_c is not None and maximum_c is not None

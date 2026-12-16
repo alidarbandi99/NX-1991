@@ -141,6 +141,7 @@ from horticalc.solver_history import (
     append_solver_history,
     clear_solver_history,
     compare_solver_snapshots,
+    history_limit_out_of_range,
     set_solver_history_pinned,
     solver_history_entry,
     solver_history_summaries,
@@ -661,7 +662,7 @@ def _effective_solver_history_limit(preferences_data: dict[str, Any] | None = No
     value = values.get("solver_history_limit", DEFAULT_SOLVER_HISTORY_LIMIT)
     if isinstance(value, bool) or not isinstance(value, int):
         return DEFAULT_SOLVER_HISTORY_LIMIT
-    if value < 0 or value > MAX_SOLVER_HISTORY_LIMIT:
+    if history_limit_out_of_range(value):
         return DEFAULT_SOLVER_HISTORY_LIMIT
     return value
 

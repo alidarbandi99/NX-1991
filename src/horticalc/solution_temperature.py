@@ -14,6 +14,12 @@ def reaction_enthalpies():
     return json.loads(files(__package__).joinpath("chemistry_temperature.json").read_text(encoding="utf-8"))
 
 
+def validate_temperature_order(known) -> None:
+    """Check supplied points only, independently of model applicability."""
+    if known != sorted(known):
+        raise ValueError("Temperature must satisfy minimum <= current <= maximum")
+
+
 def temperature_supported(temperature_c):
     return (
         isinstance(temperature_c, (int, float))

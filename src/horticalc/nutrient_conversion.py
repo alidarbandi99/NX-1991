@@ -49,15 +49,18 @@ def _form_to_element(mg_l: float, mm: Dict[str, float], form: str) -> Tuple[str,
     return element, mg_l * (multiplier * _mm(mm, element)) / _mm(mm, form)
 
 
-def _n_molecule_to_n_element(mg_l_molecule: float, mm: Dict[str, float], molecule: str) -> float:
+def _validate_n_form(molecule: str) -> None:
     if molecule not in N_MOLECULE_FORMS:
         raise ValueError(molecule)
+
+
+def _n_molecule_to_n_element(mg_l_molecule: float, mm: Dict[str, float], molecule: str) -> float:
+    _validate_n_form(molecule)
     return mg_l_molecule * _mm(mm, "N") / _mm(mm, molecule)
 
 
 def _n_element_to_molecule(mg_l_n: float, mm: Dict[str, float], molecule: str) -> float:
-    if molecule not in N_MOLECULE_FORMS:
-        raise ValueError(molecule)
+    _validate_n_form(molecule)
     return mg_l_n * _mm(mm, molecule) / _mm(mm, "N")
 
 

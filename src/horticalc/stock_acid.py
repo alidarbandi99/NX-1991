@@ -22,6 +22,13 @@ def _validate_urea_sulfuric_mass(nitrogen_wt_percent: float, sulfur_wt_percent: 
         raise ValueError("Urea nitrogen and sulfuric sulfur exceed product mass")
 
 
+def _acid_product_volume(product_g: float, density_g_ml: float | None) -> float | None:
+    product_ml = product_g / density_g_ml if density_g_ml is not None else None
+    if not math.isfinite(product_g) or (product_ml is not None and not math.isfinite(product_ml)):
+        raise DeliveryError("acid_product_out_of_numeric_range", "Acid product amount is outside numeric range")
+    return product_ml
+
+
 class AcidProduct(BaseModel):
     """Declared water pretreatment at an explicit residual alkalinity endpoint."""
 
@@ -80,9 +87,7 @@ class AcidProduct(BaseModel):
         element, molar_mass = {"HNO3": ("N", 63.012), "H2SO4": ("S", 98.079), "H3PO4": ("P", 97.994)}[self.chemical]
         active_g = moles * molar_mass
         product_g = active_g / (self.concentration_wt_percent / 100)
-        product_ml = product_g / self.density_g_ml if self.density_g_ml is not None else None
-        if not math.isfinite(product_g) or (product_ml is not None and not math.isfinite(product_ml)):
-            raise DeliveryError("acid_product_out_of_numeric_range", "Acid product amount is outside numeric range")
+        product_ml = _acid_product_volume(product_g, self.density_g_ml)
         return {
             "chemical": self.chemical,
             "product_declaration": {
@@ -282,9 +287,7 @@ class IrrigationAcidAdvice(AcidProduct):
             return super().product_report(mm, moles, delivered_fraction, final_liters)
         formula_mass = 210.139 if self.citric_form == "monohydrate" else 192.124
         product_g = moles * formula_mass / (self.concentration_wt_percent / 100)
-        product_ml = product_g / self.density_g_ml if self.density_g_ml is not None else None
-        if not math.isfinite(product_g) or (product_ml is not None and not math.isfinite(product_ml)):
-            raise DeliveryError("acid_product_out_of_numeric_range", "Acid product amount is outside numeric range")
+        product_ml = _acid_product_volume(product_g, self.density_g_ml)
         return {
             "chemical": self.chemical,
             "citric_form": self.citric_form,
@@ -326,9 +329,7 @@ class IrrigationAcidAdvice(AcidProduct):
         if carrier_pool_liters is not None and self.density_g_ml is not None:
             treated = carrier_pool_liters / (1 + dose / self.density_g_ml / 1000)
         product_g = dose * treated
-        product_ml = product_g / self.density_g_ml if self.density_g_ml is not None else None
-        if not math.isfinite(product_g) or (product_ml is not None and not math.isfinite(product_ml)):
-            raise DeliveryError("acid_product_out_of_numeric_range", "Acid product amount is outside numeric range")
+        product_ml = _acid_product_volume(product_g, self.density_g_ml)
         endpoint = self.urea_sulfuric_endpoint
         n = product_g * endpoint.nitrogen_wt_percent * 10 / final_liters
         sulfur = product_g * endpoint.sulfur_wt_percent * 10 / final_liters

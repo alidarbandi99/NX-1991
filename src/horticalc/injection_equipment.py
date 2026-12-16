@@ -15,16 +15,24 @@ MeterChannel = Annotated[str, Field(pattern=r"^(?:main|[A-L]|direct)$")]
 ProfileId = Annotated[str, Field(min_length=1, max_length=80, pattern=r"^[a-zA-Z0-9_-]+$")]
 
 
-class PumpCalibration(BaseModel):
+class PumpRange(BaseModel):
     model_config = ConfigDict(extra="forbid")
     min_flow_l_per_h: FiniteFloat = Field(ge=0)
     max_flow_l_per_h: FiniteFloat = Field(gt=0)
     calibrated_pressure_bar: FiniteFloat = Field(ge=0)
 
+
+def validate_pump_range(point: PumpRange) -> None:
+    if point.min_flow_l_per_h > point.max_flow_l_per_h:
+        raise ValueError("Pump minimum flow exceeds maximum flow")
+
+
+class PumpCalibration(PumpRange):
+    """Declared pump calibration independent of current operating conditions."""
+
     @model_validator(mode="after")
     def check_range(self):
-        if self.min_flow_l_per_h > self.max_flow_l_per_h:
-            raise ValueError("Pump minimum flow exceeds maximum flow")
+        validate_pump_range(self)
         return self
 
 

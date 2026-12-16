@@ -8,7 +8,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator, model_validator
 
 from .chemistry import ALLOWED_TARGET_KEYS
-from .injection_equipment import EquipmentProfile
+from .injection_equipment import EquipmentProfile, PumpRange, validate_pump_range
+from .solution_temperature import validate_temperature_order
 from .stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
 from .water_evidence import WaterValue, validate_water_values
 
@@ -46,20 +47,15 @@ class StockChemistryPoint(BaseModel):
     phase_scope: Literal["selected", "all_supported"] = "selected"
 
 
-class PumpOperatingPoint(BaseModel):
+class PumpOperatingPoint(PumpRange):
     """Declared flow range at the calibrated operating pressure, not a pump curve."""
 
-    model_config = ConfigDict(extra="forbid")
-    min_flow_l_per_h: FiniteFloat = Field(ge=0)
-    max_flow_l_per_h: FiniteFloat = Field(gt=0)
-    calibrated_pressure_bar: FiniteFloat = Field(ge=0)
     operating_pressure_bar: FiniteFloat = Field(ge=0)
     available_liters: FiniteFloat | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def validate_flow_range(self):
-        if self.min_flow_l_per_h > self.max_flow_l_per_h:
-            raise ValueError("Pump minimum flow exceeds maximum flow")
+        validate_pump_range(self)
         return self
 
 
@@ -101,8 +97,7 @@ class TemperatureRange(BaseModel):
     def validate_temperature_order(self):
         values = (self.temperature_min_c, self.temperature_c, self.temperature_max_c)
         known = [value for value in values if value is not None]
-        if known != sorted(known):
-            raise ValueError("Temperature must satisfy minimum <= current <= maximum")
+        validate_temperature_order(known)
         return self
 
 

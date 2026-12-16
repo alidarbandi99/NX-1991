@@ -119,11 +119,19 @@ def load_solver_history(path: Path) -> list[dict[str, Any]]:
         return _read_entries_unlocked(path)
 
 
+def history_limit_out_of_range(limit: int) -> bool:
+    return limit < 0 or limit > MAX_SOLVER_HISTORY_LIMIT
+
+
+def _validate_history_limit(limit: int) -> None:
+    if history_limit_out_of_range(limit):
+        raise ValueError("Invalid solver history limit")
+
+
 def append_solver_history(path: Path, entry: dict[str, Any], limit: int) -> None:
     if not _valid_entry(entry):
         raise ValueError("Invalid solver history entry")
-    if limit < 0 or limit > MAX_SOLVER_HISTORY_LIMIT:
-        raise ValueError("Invalid solver history limit")
+    _validate_history_limit(limit)
     with _history_lock:
         entries = _read_entries_unlocked(path, for_write=True)
         if limit == 0:
@@ -134,8 +142,7 @@ def append_solver_history(path: Path, entry: dict[str, Any], limit: int) -> None
 
 
 def trim_solver_history(path: Path, limit: int) -> int:
-    if limit < 0 or limit > MAX_SOLVER_HISTORY_LIMIT:
-        raise ValueError("Invalid solver history limit")
+    _validate_history_limit(limit)
     with _history_lock:
         entries = _read_entries_unlocked(path, for_write=True)
         retained = _retain_history(entries, limit)
@@ -152,8 +159,7 @@ def clear_solver_history(path: Path) -> int:
 
 
 def set_solver_history_pinned(path: Path, entry_id: str, pinned: bool, limit: int) -> bool:
-    if limit < 0 or limit > MAX_SOLVER_HISTORY_LIMIT:
-        raise ValueError("Invalid solver history limit")
+    _validate_history_limit(limit)
     with _history_lock:
         entries = _read_entries_unlocked(path, for_write=True)
         updated = False
