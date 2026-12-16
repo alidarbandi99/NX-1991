@@ -1,3 +1,4 @@
+import { createTextElement } from "./dom.js";
 import { roundDisplaySignificant } from "./formatting.js";
 import { pairedValueBars, reportVisuals } from "./report_visuals.js";
 import { industrialText } from "./industrial_display.js";
@@ -27,8 +28,7 @@ export function renderIndustrialVisuals(root, report, t) {
     const groups = new Map(Array.from(flow.querySelectorAll("[data-numeric-series]"), node => [node.dataset.numericSeries, node]));
     for (const row of flows) {
       const group = groups.get(row.name);
-      const note = document.createElement("small");
-      note.textContent = [row.status ? label(row.status) : "—", row.deviation === null ? "—" : format(row.deviation) + "%"].join(" · ");
+      const note = createTextElement("small", [row.status ? label(row.status) : "—", row.deviation === null ? "—" : format(row.deviation) + "%"].join(" · "));
       group?.append(note);
     }
   }

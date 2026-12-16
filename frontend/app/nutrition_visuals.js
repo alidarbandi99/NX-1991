@@ -1,3 +1,4 @@
+import { createTextElement } from "./dom.js";
 import { pairedValueBars, reportVisuals } from "./report_visuals.js";
 
 // Use only the server's declared, verified result. An unknown final is not zero.
@@ -27,8 +28,7 @@ export function renderNutritionVisuals(root, result, keys, t, format) {
     for (const row of rows) {
       if (row.delta === null) continue;
       const item = items.get(row.name);
-      const delta = document.createElement("small");
-      delta.textContent = t("common.delta") + ": " + format(row.delta) + "%";
+      const delta = createTextElement("small", t("common.delta") + ": " + format(row.delta) + "%");
       item?.append(delta);
     }
   }

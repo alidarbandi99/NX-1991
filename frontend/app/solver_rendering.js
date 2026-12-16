@@ -3,16 +3,15 @@ import { solverTargetRow } from "./solver_result_rows.js";
 import { appendFertilizerIdentity } from "./fertilizer_controls.js";
 import { formatFixedDecimal, parseAssayInput } from "./formatting.js";
 import { DEFAULT_TARGET_PRIORITY, isPrioritizedModel, normalizedPriority } from "./solver_presentation.js";
-import { bindNonnegativeInput, numericStepControl } from "./dom.js";
+import { bindNonnegativeInput, numericStepControl, createTextElement } from "./dom.js";
 import { fertilizerSelectionLabel } from "./fertilizer_identity.js";
 
 const NITROGEN_KEYS = ["N_total", "N_NO3", "N_NH4", "N_UREA"];
 
 function appendEmptyFertilizerRow(tableBody, label) {
   const row = document.createElement("tr");
-  const cell = document.createElement("td");
+  const cell = createTextElement("td", label);
   cell.colSpan = 2;
-  cell.textContent = label;
   row.appendChild(cell);
   tableBody.appendChild(row);
 }
@@ -20,11 +19,9 @@ function appendEmptyFertilizerRow(tableBody, label) {
 function appendFertilizerRows(tableBody, fertilizers, formatAmount, labels) {
   fertilizers.forEach((fertilizer) => {
     const row = document.createElement("tr");
-    const nameCell = document.createElement("td");
-    nameCell.textContent = labels.materialLabel?.(fertilizer.name)||fertilizer.name;
+    const nameCell = createTextElement("td", labels.materialLabel?.(fertilizer.name)||fertilizer.name);
     nameCell.classList.add("nutrition-report-material");
-    const amountCell = document.createElement("td");
-    amountCell.textContent = formatAmount(fertilizer);
+    const amountCell = createTextElement("td", formatAmount(fertilizer));
     row.append(nameCell, amountCell);
     tableBody.appendChild(row);
   });
@@ -72,16 +69,13 @@ function appendDiagnosticDetails(keyCell, diagnostic, labels, formatNutrient, co
 function appendMaterialContributions(keyCell,contributions,balance,labels,formatNutrient) {
   if (contributions.length && labels.diagnosticText) {
     const group = document.createElement("details");
-    const summary = document.createElement("summary");
-    summary.textContent = labels.diagnosticText("solver.contributions");
+    const summary = createTextElement("summary", labels.diagnosticText("solver.contributions"));
     group.append(summary);
     for (const [name, amount] of contributions) {
-      const line = document.createElement("div");
       const role = balance?.material_sources?.[name]?.role;
       const suffix = role === "ph_adjuster" ? ` (${labels.diagnosticText("solver.phAdjuster")})` : "";
       const identity=labels.materialLabel?.(name)||name;
-      line.textContent = `${identity}${suffix}: ${formatNutrient(amount)} mg/L`;
-      group.append(line);
+      group.append(createTextElement("div", `${identity}${suffix}: ${formatNutrient(amount)} mg/L`));
     }
     keyCell.appendChild(group);
   }
@@ -106,9 +100,8 @@ function appendWarningRows(tableBody, data, labels, formatNutrient) {
   if (!labels.diagnosticText) return;
   for (const line of diagnosticWarningLines(data, labels.diagnosticText, formatNutrient)) {
     const row = document.createElement("tr");
-    const cell = document.createElement("td");
+    const cell = createTextElement("td", line);
     cell.colSpan = 5;
-    cell.textContent = line;
     row.appendChild(cell);
     tableBody.appendChild(row);
   }
@@ -138,9 +131,7 @@ function appendRemedyRows(tableBody, data, labels, formatNutrient, formatAmount)
     summary.textContent = `${t("solver.remedy.trial")}: ${option.name}${nh4 ? " — " + comparison("N_NH4", nh4) : ""}`;
     details.appendChild(summary);
     const line = (content) => {
-      const p = document.createElement("p");
-      p.textContent = content;
-      details.appendChild(p);
+      details.appendChild(createTextElement("p", content));
     };
     if (option.status !== "evaluated_candidate") {
       line(t("solver.remedy.not_evaluated") + ": " + (option.reason || option.status));
@@ -184,14 +175,11 @@ function appendTargetRows(tableBody, data, displayKeys, labels, formatNutrient) 
   displayKeys.forEach((key) => {
     const row = document.createElement("tr");
     const keyCell = document.createElement("td");
-    const keyLabel = document.createElement("span");
-    keyLabel.textContent = labels[key] || key;
+    const keyLabel = createTextElement("span", labels[key] || key);
     keyCell.appendChild(keyLabel);
     const prioritySummary = labels.prioritySummary?.(key);
     if (prioritySummary) {
-      const priorityBadge = document.createElement("small");
-      priorityBadge.className = "solver-result-priority";
-      priorityBadge.textContent = prioritySummary;
+      const priorityBadge = createTextElement("small", prioritySummary, "solver-result-priority");
       keyCell.appendChild(priorityBadge);
     }
     if (reportOnlyKeys.has(key)) row.classList.add("solver-result-report-only");
@@ -210,8 +198,7 @@ function appendTargetRows(tableBody, data, displayKeys, labels, formatNutrient) 
       data.nutrient_diagnostics?.contribution_balance, key,
     );
     const cells = values.map((value) => {
-      const cell = document.createElement("td");
-      cell.textContent = value;
+      const cell = createTextElement("td", value);
       if (nitrogenExtra) cell.classList.add("solver-n-extra");
       return cell;
     });
@@ -340,9 +327,7 @@ export function renderSolverFixedAmountRows({
     if (compact) {
       const heading = document.createElement("div");
       heading.className = "fixed-dose-heading";
-      const identity = document.createElement("strong");
-      identity.className = "fertilizer-entry-name";
-      identity.textContent = label;
+      const identity = createTextElement("strong", label, "fertilizer-entry-name");
       const remove = document.createElement("button");
       remove.type = "button";
       remove.dataset.removeFixedDose = name;
@@ -400,9 +385,7 @@ export function renderSolverFixedAmountRows({
         onChange();
       },
     });
-    const caption = document.createElement("span");
-    caption.className = "fertilizer-entry-caption";
-    caption.textContent = t("solver.overrideAmount") + " (" + unitSymbol + ")";
+    const caption = createTextElement("span", t("solver.overrideAmount") + " (" + unitSymbol + ")", "fertilizer-entry-caption");
     valueCell.append(caption, numericStepControl(input, { step: 0.01, parse: parseAssayInput }));
 
     row.append(nameCell, valueCell);

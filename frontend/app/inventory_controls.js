@@ -1,4 +1,4 @@
-import { qs, qsa } from "./dom.js";
+import { qs, qsa, createTextElement } from "./dom.js";
 import { parseAssayInput } from "./formatting.js";
 
 export function createInventoryControls({ panel = qs("#calculatorInventory"), onChange, t, format }) {
@@ -45,9 +45,7 @@ export function createInventoryControls({ panel = qs("#calculatorInventory"), on
         element, format(bounds.lower_mg_per_l),
         bounds.upper_mg_per_l == null ? t("inventory.unknown") : format(bounds.upper_mg_per_l),
       ]) {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        row.append(cell);
+        row.append(createTextElement("td", value));
       }
       body.append(row);
     }
