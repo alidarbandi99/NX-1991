@@ -1,3 +1,5 @@
+import { industrialError } from "./industrial_display.js";
+
 // Explicit offline simulation; never connects to a PLC or commits a profile.
 export function virtualWiredControls({ api, t, textElement, request, panel, equipmentProfileCurrent }) {
   const section = document.createElement("details");
@@ -72,7 +74,7 @@ export function virtualWiredControls({ api, t, textElement, request, panel, equi
           || result.authorization !== "not_authorized") throw new Error(t("stock.wiredRejected"));
       output.textContent = t("stock.virtualWired") + "\n" + JSON.stringify(result, null, 2);
     } catch (error) {
-      if (current === generation && section.isConnected && eligibleProfile() === profile) output.textContent = error.message;
+      if (current === generation && section.isConnected && eligibleProfile() === profile) output.textContent = industrialError(t, error);
     } finally {
       if (current === generation) button.disabled = !canPreview();
     }

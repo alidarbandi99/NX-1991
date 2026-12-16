@@ -624,6 +624,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {createRequire} = require("node:module");
 const espree = createRequire(require.resolve("eslint"))("espree");
+const lexical = createRequire(require.resolve("eslint"))("eslint-scope");
 const postcss = createRequire(require.resolve("stylelint"))("postcss");
 const paths = JSON.parse(fs.readFileSync(0, "utf8"));
 const known = new Set(paths);
@@ -678,7 +679,17 @@ for (const file of paths) {
       });
       continue;
     }
-    const tree = espree.parse(source, {ecmaVersion: "latest", sourceType: "module", loc: true});
+    const tree = espree.parse(source, {ecmaVersion: "latest", sourceType: "module", loc: true, range: true});
+    const resolved = new Map();
+    const initializers = new Map();
+    for (const scope of lexical.analyze(tree, {ecmaVersion: 2024, sourceType: "module"}).scopes) {
+      for (const ref of scope.references) {
+        const defs = ref.resolved?.defs || [];
+        if (defs.length === 1 && defs[0].node?.init) initializers.set(ref.identifier.start, defs[0].node.init);
+        if (defs.length === 1) resolved.set(ref.identifier.start,
+          {type: defs[0].type, line: defs[0].name.loc.start.line, name: ref.identifier.name});
+      }
+    }
     function visit(n, parent) {
       if (!n || typeof n.type !== "string") return;
       const line = n.loc.start.line;
@@ -689,7 +700,7 @@ for (const file of paths) {
         scope.push(name + "@" + line);
         const body = n.body;
         if (body.type === "BlockStatement" && body.body.length > 1) {
-          const signature = JSON.stringify(body, (k, v) => ["start","end","loc","raw"].includes(k) ? undefined : v);
+          const signature = JSON.stringify(body, (k, v) => ["start","end","loc","raw","range"].includes(k) ? undefined : v);
           if (!bodies.has(signature)) bodies.set(signature, []);
           bodies.get(signature).push({file, line, owner: scope.join("/")});
         }
@@ -728,9 +739,15 @@ for (const file of paths) {
         if (["addEventListener","removeEventListener"].includes(key) && n.arguments) {
           const [event, callback] = n.arguments;
           const code = part => part && source.slice(part.start, part.end);
-          handlers.push({file, line, owner: scope.join("/") || file, kind: key,
+          const eventValue = event?.type === "Identifier" ? initializers.get(event.start) : event;
+          const branches = eventValue?.type === "ConditionalExpression"
+            ? [eventValue.consequent, eventValue.alternate] : [eventValue];
+          const eventOptions = branches.every(x => x?.type === "Literal" && typeof x.value === "string")
+            ? branches.map(x => x.value) : [];
+          const factory = callback?.type === "CallExpression" ? resolved.get(callback.callee.start) : null;
+          handlers.push({file, line, factory, eventOptions, owner: scope.join("/") || file, kind: key,
             target: code(callee.object), event: code(event), handler: code(callback),
-            dynamic: event?.type !== "Literal", callbackType: callback?.type});
+            definition: resolved.get(callback?.start), dynamic: event?.type !== "Literal", callbackType: callback?.type});
         }
         if (key === "setProperty" && n.arguments?.[0]?.type === "Literal" &&
             String(n.arguments[0].value).startsWith("--"))
@@ -903,6 +920,96 @@ def source_links(root, report):
             "scope": "Reachability via explicit imports, entry scripts and module URLs only. Not proof of runtime use."}
 
 
+def classify_nutrition_sites(root, report):
+    """Attach positive evidence to individual sites. Absence of evidence keeps a site open."""
+    locales = ("en", "fa", "de", "es", "nl", "zh")
+    catalogue = defaultdict(dict)
+    directory = root / "frontend/i18n"
+    for locale in locales:
+        for stem in (locale, "industrial_form_" + locale):
+            path = directory / (stem + ".js")
+            source = path.read_text(encoding="utf-8")
+            for line in source.splitlines():
+                match = re.fullmatch(r'\s*("(?:[^"\\]|\\.)*")\s*:\s*("(?:[^"\\]|\\.)*"),?\s*', line)
+                if match:
+                    key, text = map(json.loads, match.groups())
+                    catalogue[key][locale] = (path.name, text)
+    for stem in ("solver_alternatives", "solver_reports", "farmer_nutrition_messages", "industrial_ui_en_fa",
+                 "tissue_messages_en_fa_de", "tissue_messages_es_nl_zh",
+                 "industrial_ui_de_es", "industrial_ui_nl_zh", "extended_messages", "scientific_context_messages",
+                 "nutrition_workspace_messages"):
+        path = directory / (stem + ".js")
+        for locale, messages in json_export_catalogue(path).items():
+            for key, text in messages.items():
+                catalogue[key][locale] = (path.name, text)
+
+    aliases = dict(re.findall(r'(\w+): "([\w.]+)"', (directory / "nutrition.js").read_text(encoding="utf-8")))
+    def evidence(key):
+        rows = catalogue.get(key, {})
+        if not all(lang in rows and isinstance(rows[lang][1], str) and rows[lang][1].strip() for lang in locales):
+            return None
+        if len({tuple(sorted(re.findall(r"\{\w+\}", rows[lang][1]))) for lang in locales}) != 1:
+            return None
+        return {"key": key, "catalogues": sorted({rows[lang][0] for lang in locales})}
+
+    handlers = {(item["file"], item["line"], item["kind"]): item for item in report["handlers"]}
+    imports = {(b["file"], b.get("local")): b.get("target") for b in report["bindings"]}
+    reachable = {x["file"] for x in report["source_links"]["controller_import_paths"] if x["reachable"]}
+    equipment = (root / "frontend/app/equipment_profile_view.js").read_text(encoding="utf-8")
+    equipment_event = re.search(r'export const equipmentProfilesChanged = "([^"]+)";', equipment)
+    duplicates = {(item["file"], item["line"]) for group in report["duplicateBodies"] for item in group}
+    for row in report["candidates"]:
+        path, kind, line, code = row["file"], row["kind"], row["line"], row["expression"]
+        if path not in reachable:
+            continue
+        proof = None
+        status = "Consolidated"
+        if kind == "t":
+            literal = re.match(r'^(?:i18n\.)?t\(\s*["\']([\w.:-]+)["\']\s*[,)]', code)
+            if literal:
+                key = literal.group(1)
+                if "." not in key and path.startswith("frontend/app/nutrition_") and code.startswith("t("):
+                    key = aliases.get(key, "nutritionWorkspace." + key)
+                proof = evidence(key)
+        elif kind == "createElement" and re.fullmatch(r'document\.createElement\("[a-z0-9-]+"\)', code):
+            # Only the DOM construction site is attributed here. Text, style and events are separate rows.
+            proof = {"constructor": code, "scope": row["owner"]}
+            status = "Required independent responsibility"
+        elif kind in {"innerHTML", "textContent"} and re.fullmatch(r'.+\.(?:innerHTML|textContent)\s*=\s*"(?:—|-|)"', code):
+            proof = {"operation": "clear or empty display marker", "scope": row["owner"]}
+            status = "Required independent responsibility"
+        elif kind in {"storageGet", "storageSet", "readStoredJson", "writeStoredJson", "recordArchive"}:
+            if imports.get((path, kind)) == "frontend/app/storage.js":
+                proof = {"import": "frontend/app/storage.js", "method": kind}
+                status = "Legitimate shared dependency"
+        elif kind in {"getItem", "setItem"} and path == "frontend/app/ble_gateway.js" and code.startswith("storage."):
+            proof = {"adapter": "BLE checkpoint storage with platform locking and read-back"}
+            status = "Required independent responsibility"
+        elif kind == "getItem" and path == "frontend/app/flowmeter_conversion_view.js" and code == "getItem()":
+            proof = {"callback": "flowmeterConversionControls.getItem", "source": "equipment_profile_view.js"}
+            status = "Required independent responsibility"
+        elif kind in {"addEventListener", "removeEventListener"}:
+            binding = handlers.get((path, line, kind))
+            if not binding:
+                continue
+            options = binding["eventOptions"]
+            if (not options and equipment_event and binding["event"] == "equipmentProfilesChanged"
+                    and imports.get((path, binding["event"])) == "frontend/app/equipment_profile_view.js"
+                    and "new Event(equipmentProfilesChanged)" in equipment):
+                options = [equipment_event.group(1)]
+            if (options and (binding["callbackType"] == "ArrowFunctionExpression"
+                        or (binding["callbackType"] == "Identifier" and binding.get("definition"))
+                        or (binding.get("factory") or {}).get("type") == "FunctionName")
+                    and (path, line) not in duplicates and binding["handler"] in code):
+                proof = {"callback_owner": binding["owner"], "event": binding["event"],
+                         "target": binding.get("target"), "definition": binding.get("definition"),
+                         "factory": binding.get("factory"), "events": options}
+                status = "Required independent responsibility"
+        if proof:
+            row.update(classification=status, evidence=proof)
+    return dict(Counter(row["classification"] for row in report["candidates"] if CONTROLLER_SCOPE.search(row["file"])))
+
+
 def frontend_ast_inventory(root):
     paths = sorted(path.relative_to(root).as_posix() for path in (root / "frontend").rglob("*")
                    if path.is_file() and path.suffix in {".js", ".mjs", ".css"})
@@ -915,6 +1022,7 @@ def frontend_ast_inventory(root):
     report = json.loads(result.stdout)
     report["ownership"] = frontend_owner_inventory(report)
     report["source_links"] = source_links(root, report)
+    report["controller_site_review"] = classify_nutrition_sites(root, report)
     report["cycles"] = components({
         file: {edge["target"] for edge in edges} for file, edges in report["forward"].items()
     })
