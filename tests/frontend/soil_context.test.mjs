@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { soilNutritionContext } from "../../frontend/app/science_context_view.js";
+import { soilNutritionContext } from "../../frontend/app/soil/context.js";
 const input = { measurements: { P: { value: 0, unit: "mg/kg_dry_soil", method: "olsen" } } };
 const result = { field_use_approved: false, measurements: input.measurements, professional_report: {} };
 test("soil context is opt-in and preserves original units and zero without shared mutation", () => {

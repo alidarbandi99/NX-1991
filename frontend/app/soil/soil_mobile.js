@@ -1,7 +1,7 @@
-import { byId as q } from "./element_lookup.js";
+import { byId as q } from "../element_lookup.js";
 export { soilMeasurementGroup } from "./soil_measurements.js";
 import { standardSoilKeys, soilMeasurementGroup } from "./soil_measurements.js";
-import { labelsFor } from "../i18n/runtime.js";
+import { labelsFor } from "../../i18n/runtime.js";
 // Mobile Soil Laboratory view. Existing controller owns every measurement, report and persistence operation.
 import { renderSoilAssessment, renderSoilTexture } from "./soil_lab_visuals.js";
 import { renderFertilityDetails, renderSoilHistory, soilDetailWords, textureKeys, fertilityKeys } from "./soil_detail_views.js";

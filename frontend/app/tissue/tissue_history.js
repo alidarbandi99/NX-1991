@@ -1,4 +1,4 @@
-import { bindScientificViewport } from "./gestures.js";
+import { bindScientificViewport } from "../gestures.js";
 // Descriptive history of validated laboratory inputs; never infers nutrient targets or doses.
 const ns = "http://www.w3.org/2000/svg";
 const normalize = value => String(value ?? "").trim().toLowerCase();

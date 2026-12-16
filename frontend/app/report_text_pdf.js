@@ -23,7 +23,7 @@ async function nutritionBlocks(model) {
   for(const section of rest)blocks.push({heading:section.title},...reportSectionText(section).slice(1));
   return blocks.filter(x=>x!=null);
 }
-export async function makeWaterReportPdf(text,rtl,model) {
+export async function makeTextPagesPdf(text,rtl,model) {
   const colors = paperPalette();
   const typography = await loadReportTypography(rtl);
   const margin=84,lineHeight=typography.lineHeight,pages=[];

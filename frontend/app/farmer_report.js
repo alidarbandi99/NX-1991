@@ -24,7 +24,7 @@ export function printFarmerReport(root, i18n, structured = false) {
   sheet.id = "sciencePrintableSheet";
   sheet.dir = localeDirection(i18n.getLocale());
   if (structured) {
-    sheet.className = "soil-report-document";
+    sheet.className = "lab-report-document";
     sheet.append(...Array.from(root.children, child => child.cloneNode(true)));
     for (const child of sheet.querySelectorAll("[id]")) child.removeAttribute("id");
   } else sheet.textContent = farmerReportText(root);

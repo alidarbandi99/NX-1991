@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {sampleId,referenceScale,identifySamples,saveSample,waterHistorySeries,searchWaterSamples,waterSourceKey} from '../../frontend/app/water_lab_display.js';
+import {sampleId,referenceScale,identifySamples,saveSample,waterHistorySeries,searchWaterSamples,waterSourceKey} from '../../frontend/app/water/water_lab_display.js';
 test('unique stable sample identifiers at generation',()=>{const ids=Array.from({length:100},sampleId);assert.equal(new Set(ids).size,100);assert.match(ids[0],/^WL-[A-F0-9]{32}$/);});
 test('reference range retains real thresholds and marker',()=>{const r=referenceScale({value:7.46,usual_range:[6.5,8.4]});assert.equal(r.segments[1].tone,'good');assert.ok(r.position>r.segments[1].start&&r.position<r.segments[1].end);});
 test('maximum and reverse infiltration bands',()=>{assert.equal(referenceScale({value:4,maximum:2}).segments[1].tone,'bad');assert.equal(referenceScale({value:.2,bands:[{max:.3,status:'severe'},{max:.7,status:'moderate'},{max:null,status:'none'}]}).segments[0].tone,'bad');});

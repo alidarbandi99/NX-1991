@@ -1,4 +1,4 @@
-import { parseAssayInput } from "./formatting.js";
+import { parseAssayInput } from "../formatting.js";
 
 // AGRINEST management target, not a raw-water suitability standard.
 export function phGuidance(raw) {

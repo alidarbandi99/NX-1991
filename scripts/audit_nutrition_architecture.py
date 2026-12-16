@@ -1189,7 +1189,8 @@ def classify_nutrition_sites(root, report):
                  "tissue_messages_en_fa_de", "tissue_messages_es_nl_zh",
                  "extended_messages", "scientific_context_messages",
                  "nutrition_workspace_messages"):
-        path = directory / (stem + ".js")
+        owner = directory.parent / "app" / "tissue" if stem.startswith("tissue_messages_") else directory
+        path = owner / (stem + ".js")
         for locale, messages in json_export_catalogue(path).items():
             for key, text in messages.items():
                 catalogue[key][locale] = (path.name, text)
@@ -2352,7 +2353,7 @@ CLIMATE_TRANSLATION_BINDINGS = {
         "climate_visuals.js", "climate_workspace.js")},
     **{name: () for name in ("climate_approved_settings.js", "climate_quick_edit.js", "climate_v4_messages.js")},
 }
-CLIMATE_FRONTEND_REVIEW_SHA256 = "cacce3890b9780485bd3ce3c81ec3b992b143aab19b8321814991e5fde3c314a"
+CLIMATE_FRONTEND_REVIEW_SHA256 = "05a4ccd35693ba2393ac09e7ae2c9c1df65ad3a452399a903ea55705539485c6"
 CLIMATE_FRONTEND_SITE_REVIEWS = {
     "f0d6664002a469b3f3cc": ("controller", "Construct accessible SVG marks and format observed values (svg@12, createElementNS)"),
     "dc81368d07d543bfdfe4": ("controller", "Construct accessible SVG marks and format observed values (svg@12, textContent)"),

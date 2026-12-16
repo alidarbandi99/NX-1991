@@ -4,7 +4,7 @@ import { downloadJson } from "./download.js";
 import { fieldIdentity, fieldGeometryKey } from "./land_core.js";
 import { rasterSeries, RASTER_INDEX_KEYS } from "./land_raster.js";
 import { readClimateDayV1 } from "./climate/index.js";
-import { readAtlasSoilHistoryV1 } from "./soil_atlas_history.js";
+import { readAtlasSoilHistoryV1 } from "./soil/soil_atlas_history.js";
 
 // Read-only composition of existing science engines. No estimates are invented.
 const LINK_KEY="agrinest.field.dossier.v1";
@@ -99,13 +99,12 @@ function addLink(key,kind,title,data){
   updateLinks(key,rows);
 }
 function bankPicker(root,key,kind,t,refresh){
-  const rows=dossierSources[kind]().filter(r=>r&&typeof r.name==="string"&&
-    (kind==="water"?r.id&&r.measurements:r.input));
-  const control=select(root,t("link_"+kind),[["","—"],...rows.map((r,n)=>[String(n),r.name+" · "+(r.date||r.samplingDate||"—")])],"");
+  const rows=dossierSources[kind]();
+  const control=select(root,t("link_"+kind),[["","—"],...rows.map((r,n)=>[String(n),r.name+" · "+(r.date||"—")])],"");
   action(root,t("linkAdd"),()=>{
     if(control.value==="")return;
     const row=rows[Number(control.value)];if(!row)return;
-    try{addLink(key,kind,row.name,row);refresh();}catch{root.append(el("p",t("storageFailed")));}
+    try{addLink(key,kind,row.name,row.snapshot);refresh();}catch{root.append(el("p",t("storageFailed")));}
   });
 }
 function climatePicker(root,key,t,api,refresh){

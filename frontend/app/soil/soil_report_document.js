@@ -1,6 +1,6 @@
 // Display exact numerical bands from the existing soil engine; no second classifier.
-import { soilAdvice } from "../i18n/soil_advice.js";
-export { makeTableDocumentPdf as makeSoilDocumentPdf } from "./report_export.js";
+import { soilAdvice } from "./soil_advice.js";
+export { makeTableDocumentPdf as makeSoilDocumentPdf } from "../report_export.js";
 
 const ORDER = "EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split(" ");
 const LOW = new Set(["low", "very_low", "acidic", "borderline"]);
@@ -36,7 +36,7 @@ function tableRow(table, values, row) {
   for (const value of values) tr.insertCell().textContent = value;
 }
 function renderTable(root, lab, {t,fa,displayNumber,name}) {
-  const table = element("table",undefined,"soil-lab-report-table");
+  const table = element("table",undefined,"lab-report-table");
   const head = table.createTHead().insertRow();
   for (const key of ["parameter","soilReportValue","soilReportLow","soilReportTarget","soilReportHigh","labStatus"]) head.append(element("th",t(key)));
   const body = table.createTBody();
@@ -51,7 +51,7 @@ function renderTable(root, lab, {t,fa,displayNumber,name}) {
     const status = (fa ? row.status_fa : t("rating_"+row.status)) + (row.toxicity_risk ? " · "+t("soilReportRisk") : "");
     tableRow(body,[parameter,displayNumber(row.value)+" "+row.unit,...limits,status],row);
   }
-  const scroll = element("div",undefined,"sl-table-scroll");
+  const scroll = element("div",undefined,"lab-table-scroll");
   scroll.append(table);
   root.append(scroll);
 }
@@ -75,18 +75,18 @@ function advice(report, options) {
 }
 export function renderSoilDocument(root, report, options) {
   const {fields,t}=options,lab=report.laboratory_report;
-  root.classList.add("soil-report-document");
-  root.replaceChildren(element("h2","Agrinest NutriLab","soil-doc-brand"),element("h3",t("soilReportTitle"),"soil-doc-title"));
-  const header=element("section",undefined,"soil-doc-meta");
+  root.classList.add("lab-report-document");
+  root.replaceChildren(element("h2","Agrinest NutriLab","lab-doc-brand"),element("h3",t("soilReportTitle"),"lab-doc-title"));
+  const header=element("section",undefined,"lab-doc-meta");
   for(const [label,value] of fields) {
-    const field=element("p",undefined,"soil-doc-field");
+    const field=element("p",undefined,"lab-doc-field");
     field.append(element("strong",label+": "),element("span",value||"—"));
     header.append(field);
   }
   root.append(header);
   renderTable(root,lab,options);
-  root.append(element("h3",t("labSummary"),"soil-doc-heading"),element("p",interpretation(lab,options),"soil-doc-text"));
-  if(lab.reference_convention==="royan_report_examples"&&(lab.rows.some(row=>row.method_assumed)||lab.texture_assumed))root.append(element("p",t("royanAssumption"),"soil-doc-note"));
-  root.append(element("h3",t("recommendations"),"soil-doc-heading"));
-  for(const item of advice(report,options))root.append(element("p",item,"soil-doc-advice"));
+  root.append(element("h3",t("labSummary"),"lab-doc-heading"),element("p",interpretation(lab,options),"lab-doc-text"));
+  if(lab.reference_convention==="royan_report_examples"&&(lab.rows.some(row=>row.method_assumed)||lab.texture_assumed))root.append(element("p",t("royanAssumption"),"lab-doc-note"));
+  root.append(element("h3",t("recommendations"),"lab-doc-heading"));
+  for(const item of advice(report,options))root.append(element("p",item,"lab-doc-advice"));
 }

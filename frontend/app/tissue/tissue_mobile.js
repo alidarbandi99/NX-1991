@@ -1,7 +1,7 @@
-import { byId as q } from "./element_lookup.js";
-import { workspaceHelp } from "./workspace_help.js";
+import { byId as q } from "../element_lookup.js";
+import { workspaceHelp } from "../workspace_help.js";
 import { renderTissueOverviewCharts, tissueChartModel } from "./tissue_visuals.js";
-import { bindTabNavigation } from "./gestures.js";
+import { bindTabNavigation } from "../gestures.js";
 
 const elements = ["N", "P", "K", "Ca", "Mg", "Fe", "Zn", "B"];
 const tabs = ["overview", "analysis", "diagnosis", "history"];

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'frontend/app/soil/**'
       - 'frontend/app/soil_*.js'
       - 'src/horticalc/science_reference/soil_threshold*'
       - 'tests/test_royan_report_convention.py'

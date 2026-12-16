@@ -1,7 +1,7 @@
 import { createNutritionProfileState } from "./nutrition_profile_state.js";
 import "./platform_layout.js";
 import * as api from "./api.js";
-import { mountPlantTissue } from "./plant_tissue.js";
+import { mountPlantTissue } from "./tissue/plant_tissue.js";
 import { mountScienceModules } from "./science_modules.js";
 import { mountLandAssessment } from "./land_assessment.js";
 import * as i18n from "../i18n/runtime.js";
@@ -31,7 +31,7 @@ import { createNutritionIndustrial } from "./nutrition_industrial.js";
 import { createBrowserSnapshotStore, migrateStoredSelections } from "./browser_catalogue_storage.js";
 import { createUnitService } from "./units.js";
 import { createWaterController } from "./water.js";
-import { mountWaterLab } from "./water_lab.js";
+import { mountWaterLab } from "./water/water_lab.js";
 import { mountSolarCalendar } from "./solar_calendar.js";
 
 const notifications = createNotifications(i18n);

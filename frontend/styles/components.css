@@ -663,24 +663,24 @@ button:disabled:hover,
   }
 }
 
-.soil-lab-report-table td:last-child { font-weight: var(--ag-type-weight-650, 650); }
+.lab-report-table td:last-child { font-weight: var(--ag-type-weight-650, 650); }
 
-.soil-lab-report-table tr[data-rating="low"] td:last-child,
-.soil-lab-report-table tr[data-rating="very_low"] td:last-child { color: var(--ag-report-low); }
+.lab-report-table tr[data-rating="low"] td:last-child,
+.lab-report-table tr[data-rating="very_low"] td:last-child { color: var(--ag-report-low); }
 
-.soil-lab-report-table tr[data-rating="adequate"] td:last-child,
-.soil-lab-report-table tr[data-rating="non_saline"] td:last-child,
-.soil-lab-report-table tr[data-rating="slightly_alkaline"] td:last-child { color: var(--ag-report-ok); }
+.lab-report-table tr[data-rating="adequate"] td:last-child,
+.lab-report-table tr[data-rating="non_saline"] td:last-child,
+.lab-report-table tr[data-rating="slightly_alkaline"] td:last-child { color: var(--ag-report-ok); }
 
-.soil-lab-report-table tr[data-rating="high"] td:last-child,
-.soil-lab-report-table tr[data-rating="very_high"] td:last-child,
-.soil-lab-report-table tr[data-rating="strong_salinity"] td:last-child,
-.soil-lab-report-table tr[data-rating="extreme_salinity"] td:last-child,
-.soil-lab-report-table tr[data-rating="possible_toxicity"] td:last-child { color: var(--ag-report-high); }
+.lab-report-table tr[data-rating="high"] td:last-child,
+.lab-report-table tr[data-rating="very_high"] td:last-child,
+.lab-report-table tr[data-rating="strong_salinity"] td:last-child,
+.lab-report-table tr[data-rating="extreme_salinity"] td:last-child,
+.lab-report-table tr[data-rating="possible_toxicity"] td:last-child { color: var(--ag-report-high); }
 
-.soil-lab-report-table tr[data-rating="metal_above"] td:last-child { color: var(--ag-report-high); }
+.lab-report-table tr[data-rating="metal_above"] td:last-child { color: var(--ag-report-high); }
 
-.soil-lab-report-table tr[data-rating="metal_below"] td:last-child { color: var(--ag-report-ok); }
+.lab-report-table tr[data-rating="metal_below"] td:last-child { color: var(--ag-report-ok); }
 
 /* Independent water laboratory: one scrollable form, no horizontal overflow. */
 .water-lab-tabs {

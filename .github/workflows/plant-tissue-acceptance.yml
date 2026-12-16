@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'frontend/app/tissue/**'
       - 'src/horticalc/tissue*'
       - 'src/horticalc/plant_tissue.py'
       - 'api/plant_tissue.py'

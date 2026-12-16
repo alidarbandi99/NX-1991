@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tissueChartModel, tissueSampleSummary } from "../../frontend/app/tissue_visuals.js";
+import { tissueChartModel, tissueSampleSummary } from "../../frontend/app/tissue/tissue_visuals.js";
 
 test("chart normalizes only comparable measurements to each reference midpoint, not a target", () => {
   const model = tissueChartModel([
@@ -26,7 +26,7 @@ test("sample overview counts real crops and actual sampling dates; legacy dates 
 });
 
 test("multi-element trends compare the same reference, preserve zero and omit unknown assays", async () => {
-  const { tissueMultiTrend } = await import("../../frontend/app/tissue_history.js");
+  const { tissueMultiTrend } = await import("../../frontend/app/tissue/tissue_history.js");
   const sample = (date, composition) => ({ name: date, samplingDate: date, samplingGroup: "North", input: { reference_id: "r", cultivar: "A", sample_matches_reference: true, possible_spray_contamination: false, composition } });
   const a = sample("2026-03-10", { N: 0, P: 3 }), b = sample("2026-03-20", { N: 3, P: null });
   const ref = { id: "r", rules: { N: [1, 2, 4, 5], P: [1, 2, 4, 5] } };

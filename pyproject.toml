@@ -66,6 +66,9 @@ version = {attr = "horticalc.__version__"}
 
 [tool.setuptools.data-files]
 "frontend" = ["frontend/index.html", "frontend/preferences.json", "frontend/request_gate.js"]
+"frontend/app/soil" = ["frontend/app/soil/*.js", "frontend/app/soil/*.css"]
+"frontend/app/water" = ["frontend/app/water/*.js", "frontend/app/water/*.css"]
+"frontend/app/tissue" = ["frontend/app/tissue/*.js", "frontend/app/tissue/*.css"]
 "frontend/app" = ["frontend/app/*.js"]
 "frontend/app/climate" = ["frontend/app/climate/*.js", "frontend/app/climate/*.css"]
 "frontend/i18n" = ["frontend/i18n/*.js"]

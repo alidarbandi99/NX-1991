@@ -60,7 +60,7 @@
 | HTML و مسیرها | `frontend/index.html`، `frontend/app/shell.js`، `frontend/app/main.js` |
 | داشبورد، موقعیت‌ها، راست‌چین، ترجمه | `frontend/app/dashboard.js`، `frontend/styles/dashboard.css`، `frontend/i18n/dashboard_messages.js`، `frontend/i18n/runtime.js` |
 | اقلیم و ناحیه‌ها | `frontend/app/climate_workspace.js`، `frontend/app/science_modules.js`، `api/science_modules.py` |
-| آب، خاک، بافت و نمودارهای واقعی | `frontend/app/water_lab.js`، `frontend/app/science_modules.js`، `frontend/app/plant_tissue.js`، `frontend/app/report_visuals.js`، `src/horticalc/water_lab.py` |
+| آب، خاک، بافت و نمودارهای واقعی | `frontend/app/water/water_lab.js`، `frontend/app/science_modules.js`، `frontend/app/tissue/plant_tissue.js`، `frontend/app/report_visuals.js`، `src/horticalc/water_lab.py` |
 | نقشه و ذخیرهٔ قطعه | `frontend/app/land_assessment.js`، `land_core.js`، `land_layers.js`، `land_store.js` |
 | بسته‌بندی | `RELEASE.md`، `.github/workflows/release.yml`، `.github/workflows/p0-platform-apps.yml`، `scripts/packaging/`، `scripts/p0_mobile/` |
 | آزمون‌ها | `python scripts/test.py`، `npm run lint`، `scripts/frontend_smoke.cjs`، `scripts/workspace_smoke.cjs`، `scripts/science_workspace_smoke.cjs`، `scripts/land_browser.mjs` |

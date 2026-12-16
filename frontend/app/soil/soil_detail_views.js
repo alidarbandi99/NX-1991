@@ -1,4 +1,4 @@
-import { labelsFor } from "../i18n/runtime.js";
+import { labelsFor } from "../../i18n/runtime.js";
 // Direct laboratory pages share the existing entry form, saved selection and interpretation.
 import { renderSoilAssessment } from "./soil_lab_visuals.js";
 export const textureKeys = new Set(["sand","silt","clay"]);

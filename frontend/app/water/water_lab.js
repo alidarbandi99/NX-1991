@@ -1,15 +1,15 @@
-import { waterSamples } from "./laboratory_archives.js";
+import { waterSamples } from "./archive.js";
 import { createWaterLabMeasurements } from "./water_lab_measurements.js";
 import { createWaterLabHistory } from "./water_lab_history.js";
-import { downloadBlob } from "./download.js";
-import { bindFormDraft } from "./form_draft.js";
-import { workspaceHelp } from "./workspace_help.js";
-import { createLatestRequestGate } from "../request_gate.js";
+import { downloadBlob } from "../download.js";
+import { bindFormDraft } from "../form_draft.js";
+import { workspaceHelp } from "../workspace_help.js";
+import { createLatestRequestGate } from "../../request_gate.js";
 import { stiffChart, piperChart, usslChart } from "./water_lab_charts.js";
-import { tableReportPdf } from "./report_export.js";
+import { tableReportPdf } from "../report_export.js";
 import { renderWaterDocument, waterDocumentWords } from "./water_report_document.js";
-import { createFarmerReportActions } from "./farmer_report.js";
-import { storageGet, storageSet } from "./storage.js";
+import { createFarmerReportActions } from "../farmer_report.js";
+import { storageGet, storageSet } from "../storage.js";
 import { sampleId, identifySamples, saveSample, referenceScale } from "./water_lab_display.js";
 import { phGuidance } from "./water_lab_ph.js";
 

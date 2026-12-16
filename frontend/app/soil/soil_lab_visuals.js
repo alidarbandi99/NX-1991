@@ -1,5 +1,5 @@
-import { bindScientificViewport } from "./gestures.js";
-import { reportDial, reportDonut, reportVisuals } from "./report_visuals.js";
+import { bindScientificViewport } from "../gestures.js";
+import { reportDial, reportDonut, reportVisuals } from "../report_visuals.js";
 
 const ns = "http://www.w3.org/2000/svg";
 function element(tag, value) {

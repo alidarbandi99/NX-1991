@@ -1,6 +1,6 @@
 // Sample history uses the existing local store. Missing readings are not zeros.
-import { soilSamples } from "./laboratory_archives.js";
-export { SOIL_SAMPLE_STORAGE_KEY } from "./laboratory_archives.js";
+import { soilSamples } from "./archive.js";
+export { SOIL_SAMPLE_STORAGE_KEY } from "./archive.js";
 export const SOIL_SAMPLE_CHANGE = "agrinest-soil-samples-change";
 export function soilSampleStats(samples, records = []) {
   const fields = new Set();

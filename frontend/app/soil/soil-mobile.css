@@ -803,7 +803,8 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
   color: var(--ag-surface);
 }
 
-#soilTestDialog .sl-table-scroll {
+#soilTestDialog .sl-table-scroll,
+#soilTestDialog .lab-table-scroll {
   min-inline-size: 0;
   max-inline-size: 100%;
   overflow-x: auto;
@@ -1239,123 +1240,6 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
   }
 }
 
-/* Structured report, shared by screen and print. */
-.soil-report-document {
-  color: var(--ag-report-ink);
-  background: var(--ag-report-paper);
-  padding: .8rem;
-  border: 1px solid var(--ag-report-rule);
-  border-radius: .55rem;
-  overflow-wrap: anywhere;
-}
-
-.soil-report-document .soil-doc-brand {
-  color: var(--ag-report-heading);
-  font-size: var(--ag-type-size-1d15rem, 1.15rem);
-  font-weight: var(--ag-type-weight-750, 750);
-  margin: 0;
-}
-
-.soil-report-document .soil-doc-title,
-.soil-report-document .soil-doc-heading {
-  color: var(--ag-report-heading);
-  border-block-end: 2px solid var(--ag-report-rule);
-  padding-block: .4rem;
-  margin-block: .7rem .45rem;
-}
-
-.soil-report-document .soil-doc-meta {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .3rem .8rem;
-  margin-block: .6rem;
-}
-
-.soil-report-document .soil-doc-field {
-  margin: 0;
-  font-size: var(--ag-type-size-d85rem, .85rem);
-  color: var(--ag-report-ink);
-}
-
-.soil-report-document .sl-table-scroll {
-  overflow-x: auto;
-  max-width: 100%;
-}
-
-.soil-report-document .soil-lab-report-table {
-  width: 100%;
-  min-width: 40rem;
-  border-collapse: collapse;
-  font-size: var(--ag-type-size-d82rem, .82rem);
-  background: var(--ag-report-paper);
-  color: var(--ag-report-ink);
-}
-
-.soil-report-document .soil-lab-report-table :is(th, td) {
-  border: 1px solid var(--ag-report-rule);
-  padding: .42rem;
-  text-align: center;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.soil-report-document .soil-lab-report-table th {
-  color: var(--ag-report-table-head-ink);
-  background: var(--ag-report-table-head);
-}
-
-.soil-report-document .soil-lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
-  color: var(--ag-report-high);
-  background: var(--ag-report-high-bg);
-  font-weight: var(--ag-type-weight-700, 700);
-}
-
-.soil-report-document .soil-lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
-  color: var(--ag-report-low);
-  background: var(--ag-report-low-bg);
-  font-weight: var(--ag-type-weight-700, 700);
-}
-
-.soil-report-document .soil-lab-report-table tr[data-tone="ok"] :is(td:nth-child(2), td:last-child) {
-  color: var(--ag-report-ok);
-  background: var(--ag-report-ok-bg);
-  font-weight: var(--ag-type-weight-700, 700);
-}
-
-.soil-report-document :is(.soil-doc-text, .soil-doc-advice, .soil-doc-note) {
-  margin-block: .4rem;
-  line-height: var(--ag-type-leading-1d65, 1.65);
-  color: var(--ag-report-ink);
-}
-
-.soil-report-document .soil-doc-note {
-  font-size: var(--ag-type-size-d75rem, .75rem);
-  color: var(--ag-report-muted);
-}
-
-@media print {
-  #sciencePrintableSheet.soil-report-document {
-    white-space: normal;
-    unicode-bidi: normal;
-    border: 0;
-    padding: 0;
-    print-color-adjust: exact;
-  }
-
-  #sciencePrintableSheet.soil-report-document .soil-lab-report-table {
-    min-width: 0;
-    font-size: var(--ag-type-size-9pt, 9pt);
-  }
-
-  #sciencePrintableSheet.soil-report-document .soil-lab-report-table tr {
-    break-inside: avoid;
-  }
-
-  #sciencePrintableSheet.soil-report-document .soil-doc-heading {
-    break-after: avoid;
-  }
-}
-
 /* Standard soil entry uses one compact measurement line; specialist methods stay accessible. */
 #soilMeasurements .sl-measure-name {
   font-size: var(--ag-type-size-0d73rem, .73rem);
@@ -1584,45 +1468,45 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
     text-align: left;
   }
 
-  #soilTestDialog .soil-report-document {
+  #soilTestDialog .lab-report-document {
     color: var(--ag-text);
     background: var(--ag-surface);
     border-color: var(--ag-border);
   }
 
-  #soilTestDialog .soil-report-document :is(.soil-doc-brand, .soil-doc-title, .soil-doc-heading) {
+  #soilTestDialog .lab-report-document :is(.lab-doc-brand, .lab-doc-title, .lab-doc-heading) {
     color: var(--ag-green);
     border-color: var(--ag-border);
   }
 
-  #soilTestDialog .soil-report-document :is(.soil-doc-field, .soil-doc-text, .soil-doc-advice, .soil-doc-note, .soil-lab-report-table) {
+  #soilTestDialog .lab-report-document :is(.lab-doc-field, .lab-doc-text, .lab-doc-advice, .lab-doc-note, .lab-report-table) {
     color: var(--ag-text);
   }
 
-  #soilTestDialog .soil-report-document .soil-lab-report-table {
+  #soilTestDialog .lab-report-document .lab-report-table {
     background: var(--ag-background);
   }
 
-  #soilTestDialog .soil-report-document .soil-lab-report-table :is(th, td) {
+  #soilTestDialog .lab-report-document .lab-report-table :is(th, td) {
     border-color: var(--ag-border);
   }
 
-  #soilTestDialog .soil-report-document .soil-lab-report-table th {
+  #soilTestDialog .lab-report-document .lab-report-table th {
     color: var(--ag-green);
     background: var(--ag-active);
   }
 
-  #soilTestDialog .soil-report-document .soil-lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
+  #soilTestDialog .lab-report-document .lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
     color: var(--ag-danger);
     background: color-mix(in srgb, var(--ag-danger) 12%, var(--ag-surface));
   }
 
-  #soilTestDialog .soil-report-document .soil-lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
+  #soilTestDialog .lab-report-document .lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
     color: var(--ag-amber);
     background: color-mix(in srgb, var(--ag-amber) 12%, var(--ag-surface));
   }
 
-  #soilTestDialog .soil-report-document .soil-lab-report-table tr[data-tone="ok"] :is(td:nth-child(2), td:last-child) {
+  #soilTestDialog .lab-report-document .lab-report-table tr[data-tone="ok"] :is(td:nth-child(2), td:last-child) {
     color: var(--ag-green);
     background: var(--ag-active);
   }

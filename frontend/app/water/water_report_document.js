@@ -1,4 +1,4 @@
-import { labelsFor } from "../i18n/runtime.js";
+import { labelsFor } from "../../i18n/runtime.js";
 // Compact, printable laboratory report. All thresholds and classifications come from the API.
 export function waterDocumentWords(locale){
  return Object.fromEntries(["standard","title","partial","scope","sar","balance","hardness","unrated"].map((k,i)=>[k,(labelsFor(locale).waterReportLabels)[i]]));
@@ -45,7 +45,7 @@ function reportRows(report,o,labels){
  return rows;
 }
 function table(root,rows,o,labels){
- const el=node("table",undefined,"soil-lab-report-table");
+ const el=node("table",undefined,"lab-report-table");
  const head=el.createTHead().insertRow();
  for(const key of ["science.labElement","science.soilReportValue","science.soilReportLow","science.soilReportTarget","science.soilReportHigh","science.labStatus"]){const heading=key==="science.soilReportLow"?(labelsFor(o.i18n.getLocale()).waterAdvisory)[0]:o.i18n.t(key);head.append(node("th",heading));}
  const body=el.createTBody();
@@ -55,7 +55,7 @@ function table(root,rows,o,labels){
   const values=[row.label,row.value,...rangeCells(row.rating,o),status?statusText(status,o):labels.unrated];
   for(const value of values)tr.insertCell().textContent=value;
  }
- const wrap=node("div",undefined,"sl-table-scroll");wrap.append(el);root.append(wrap);
+ const wrap=node("div",undefined,"lab-table-scroll");wrap.append(el);root.append(wrap);
 }
 function royanAdvice(report,locale){
  const lab=report.laboratory_report;
@@ -69,28 +69,28 @@ function royanAdvice(report,locale){
 function summary(root,report,rows,o,labels){
  const lab=report.laboratory_report;
  const parts=rows.filter(r=>r.rating).map(r=>r.label+": "+statusText(r.rating.status,o));
- root.append(node("h3",o.i18n.t("science.labSummary"),"soil-doc-heading"),node("p",parts.join("؛ ")+".","soil-doc-text"));
+ root.append(node("h3",o.i18n.t("science.labSummary"),"lab-doc-heading"),node("p",parts.join("؛ ")+".","lab-doc-text"));
  if(lab?.balance){
   const b=lab.balance;
-  root.append(node("p",labels.balance+": "+o.display(b.cations)+" / "+o.display(b.anions)+" meq/L · "+o.display(b.percent)+"%","soil-doc-text"));
-  if(!b.complete)root.append(node("p",labels.partial,"soil-doc-note"));
+  root.append(node("p",labels.balance+": "+o.display(b.cations)+" / "+o.display(b.anions)+" meq/L · "+o.display(b.percent)+"%","lab-doc-text"));
+  if(!b.complete)root.append(node("p",labels.partial,"lab-doc-note"));
  }
- if(lab?.reference)root.append(node("p",labels.scope,"soil-doc-note"));
+ if(lab?.reference)root.append(node("p",labels.scope,"lab-doc-note"));
 }
 export function renderWaterDocument(root,report,input,o){
  const labels=waterDocumentWords(o.i18n.getLocale());
- root.classList.add("soil-report-document");
- root.replaceChildren(node("h2","Agrinest NutriLab","soil-doc-brand"),node("h3",labels.title,"soil-doc-title"));
- const meta=node("section",undefined,"soil-doc-meta");
+ root.classList.add("lab-report-document");
+ root.replaceChildren(node("h2","Agrinest NutriLab","lab-doc-brand"),node("h3",labels.title,"lab-doc-title"));
+ const meta=node("section",undefined,"lab-doc-meta");
  const fields=[[o.tr("sample"),input.name],[o.t("caption.sampleId"),input.id],[o.tr("source"),input.source],[o.tr("date"),input.date],[o.i18n.t("science.soilIssueDate"),new Intl.DateTimeFormat(o.i18n.getLocale()).format(o.reportDate)],[o.t("use"),o.t(input.use)]];
- for(const [label,value] of fields){const field=node("p",undefined,"soil-doc-field");field.append(node("strong",label+": "),node("span",value||"—"));meta.append(field);}
+ for(const [label,value] of fields){const field=node("p",undefined,"lab-doc-field");field.append(node("strong",label+": "),node("span",value||"—"));meta.append(field);}
  root.append(meta);
  const rows=reportRows(report,o,labels);
  table(root,rows,o,labels);summary(root,report,rows,o,labels);
- root.append(node("h3",o.i18n.t("science.recommendations"),"soil-doc-heading"));
- for(const advice of new Set([...royanAdvice(report,o.i18n.getLocale()),...o.guidance]))root.append(node("p",advice,"soil-doc-advice"));
- if(report.conflicts.length)root.append(node("p",o.t("conflict")+" "+report.conflicts.map(o.fieldLabel).join(", "),"soil-doc-note"));
- if(report.results.some(r=>r.maximum!==undefined))root.append(node("p",o.t("traceScope"),"soil-doc-note"));
+ root.append(node("h3",o.i18n.t("science.recommendations"),"lab-doc-heading"));
+ for(const advice of new Set([...royanAdvice(report,o.i18n.getLocale()),...o.guidance]))root.append(node("p",advice,"lab-doc-advice"));
+ if(report.conflicts.length)root.append(node("p",o.t("conflict")+" "+report.conflicts.map(o.fieldLabel).join(", "),"lab-doc-note"));
+ if(report.results.some(r=>r.maximum!==undefined))root.append(node("p",o.t("traceScope"),"lab-doc-note"));
  const sources=[...new Set(report.results.map(r=>r.source).filter(Boolean))];
- if(sources.length)root.append(node("p",o.t("reference")+": "+sources.join(" · "),"soil-doc-note"));
+ if(sources.length)root.append(node("p",o.t("reference")+": "+sources.join(" · "),"lab-doc-note"));
 }

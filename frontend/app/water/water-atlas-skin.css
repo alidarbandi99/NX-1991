@@ -97,42 +97,42 @@
     border-color: color-mix(in srgb, var(--ag-violet) var(--ag-card-border-tint), var(--ag-border));
   }
 
-  #waterLab .soil-report-document {
+  #waterLab .lab-report-document {
     background: var(--ag-surface);
     color: var(--ag-text);
     border-color: var(--ag-border);
   }
 
-  #waterLab .soil-report-document :is(.soil-doc-brand, .soil-doc-title, .soil-doc-heading, .soil-doc-field, .soil-doc-text, .soil-doc-note, .soil-doc-advice) {
+  #waterLab .lab-report-document :is(.lab-doc-brand, .lab-doc-title, .lab-doc-heading, .lab-doc-field, .lab-doc-text, .lab-doc-note, .lab-doc-advice) {
     color: var(--ag-text);
     border-color: var(--ag-border);
   }
 
-  #waterLab .soil-report-document .soil-lab-report-table {
+  #waterLab .lab-report-document .lab-report-table {
     background: var(--ag-background);
     color: var(--ag-text);
   }
 
-  #waterLab .soil-report-document .soil-lab-report-table :is(th, td) {
+  #waterLab .lab-report-document .lab-report-table :is(th, td) {
     border-color: var(--ag-border);
   }
 
-  #waterLab .soil-report-document .soil-lab-report-table th {
+  #waterLab .lab-report-document .lab-report-table th {
     background: var(--ag-active);
     color: var(--ag-green);
   }
 
-  #waterLab .soil-report-document .soil-lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
+  #waterLab .lab-report-document .lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
     background: var(--ag-danger-soft);
     color: var(--ag-danger);
   }
 
-  #waterLab .soil-report-document .soil-lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
+  #waterLab .lab-report-document .lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
     background: var(--ag-report-low-bg);
     color: var(--ag-amber);
   }
 
-  #waterLab .soil-report-document .soil-lab-report-table tr[data-tone="ok"] :is(td:nth-child(2), td:last-child) {
+  #waterLab .lab-report-document .lab-report-table tr[data-tone="ok"] :is(td:nth-child(2), td:last-child) {
     background: var(--ag-active);
     color: var(--ag-green);
   }

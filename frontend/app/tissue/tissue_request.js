@@ -1,4 +1,4 @@
-import { parseAssayInput } from "./formatting.js";
+import { parseAssayInput } from "../formatting.js";
 
 export function createTissueRequest({ q, t, inputs, mode, diagnosisSelect, getReferences }) {
   function readNumber(id, optional = false) {

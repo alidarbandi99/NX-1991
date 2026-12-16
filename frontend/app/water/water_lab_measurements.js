@@ -1,4 +1,4 @@
-import { parseAssayInput } from "./formatting.js";
+import { parseAssayInput } from "../formatting.js";
 import { waterDocumentWords } from "./water_report_document.js";
 
 export function createWaterLabMeasurements({ q, t, tr, i18n, fields, node }) {

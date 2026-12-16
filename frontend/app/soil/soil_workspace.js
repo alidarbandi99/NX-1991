@@ -1,19 +1,18 @@
-import { byId as q } from "./element_lookup.js";
+import { byId as q } from "../element_lookup.js";
 import { createSoilMeasurements } from "./soil_measurements.js";
-import { downloadBlob } from "./download.js";
-import { bindFormDraft, draftFields } from "./form_draft.js";
-import { bindCropSuggestions } from "./crop_suggestions.js";
+import { downloadBlob } from "../download.js";
+import { bindFormDraft, draftFields } from "../form_draft.js";
+import { bindCropSuggestions } from "../crop_suggestions.js";
 import { mountSoilMobile } from "./soil_mobile.js";
-import { tableReportPdf } from "./report_export.js";
+import { tableReportPdf } from "../report_export.js";
 import { renderSoilDocument } from "./soil_report_document.js";
-import { createFarmerReportActions } from "./farmer_report.js";
+import { createFarmerReportActions } from "../farmer_report.js";
 import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasFieldKey, readSoilSamples, writeSoilSamples, SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
-import { listAtlasFieldsV1 } from "./land_store.js";
-import { soilNutritionContext } from "./science_context_view.js";
+import { soilNutritionContext } from "./context.js";
 
-import { exportReport } from "./science_report_export.js";
+import { exportReport } from "../science_report_export.js";
 
-export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, onSoilReport = () => {}, onSoilNavigate, onSoilBack }) {
+export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onNutritionContext = () => {}, onSoilReport = () => {}, onSoilNavigate, onSoilBack }) {
   const t = (key) => i18n.t("science." + key);
   let soilSchema;
   let soilReport;

@@ -77,7 +77,7 @@ def test_screen_styles_use_canonical_colors() -> None:
     styles = frontend_path("styles")
     literal = re.compile(r"(?<![\w-])#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(", re.I)
     declarations = re.compile(r"(?:^|[;{])\s*([\w-]+)\s*:\s*([^;{}]+)", re.M)
-    for path in sorted([*styles.glob("*.css"), *frontend_path("app/climate").glob("*.css")]):
+    for path in sorted([*styles.glob("*.css"), *frontend_path("app").rglob("*.css")]):
         if path.name in {"agrinest-palette.css", "themes.css"}:
             continue
         css = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
@@ -98,7 +98,7 @@ def test_runtime_chart_and_settings_colors_are_tokenized() -> None:
         "dashboard.js",
         "home_v3.js",
         "report_visuals.js",
-        "water_lab_charts.js",
+        "water/water_lab_charts.js",
         "climate/climate_workspace.js",
         "climate/climate_overview.js",
         "climate/climate_visuals.js",

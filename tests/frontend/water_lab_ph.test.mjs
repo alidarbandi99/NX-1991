@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { phGuidance } from "../../frontend/app/water_lab_ph.js";
+import { phGuidance } from "../../frontend/app/water/water_lab_ph.js";
 
 test("pH guidance respects management boundaries and actual position", () => {
   for (const [value,status] of [[5.79,"acidic"],[5.8,"optimal"],[6.5,"optimal"],[6.5001,"caution"],[7.5,"caution"],[7.5001,"alkaline"]]) assert.equal(phGuidance(String(value)).status,status);

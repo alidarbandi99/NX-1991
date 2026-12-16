@@ -62,23 +62,24 @@
       "canonical": [
         "src/horticalc/water_lab.py",
         "api/water_lab.py",
-        "frontend/app/water_lab.js"
+        "frontend/app/water/"
       ],
       "public": [
         "api/water_lab.py",
-        "frontend/app/water_lab.js"
+        "frontend/app/water/water_lab.js",
+        "frontend/app/water/dossier_v1.js"
       ]
     },
     "soil": {
       "fa": "آزمایشگاه خاک",
       "canonical": [
         "src/horticalc/science_reference/",
-        "frontend/app/",
-        "api/soil_lab.py"
+        "api/soil_lab.py",
+        "frontend/app/soil/"
       ],
       "public": [
-        "frontend/app/soil_atlas_history.js",
-        "frontend/app/soil_workspace.js",
+        "frontend/app/soil/soil_atlas_history.js",
+        "frontend/app/soil/soil_workspace.js",
         "api/soil_lab.py"
       ]
     },
@@ -86,12 +87,13 @@
       "fa": "آزمایشگاه بافت گیاهی",
       "canonical": [
         "src/horticalc/plant_tissue.py",
-        "frontend/app/plant_tissue.js",
-        "api/plant_tissue.py"
+        "api/plant_tissue.py",
+        "frontend/app/tissue/"
       ],
       "public": [
         "api/plant_tissue.py",
-        "frontend/app/plant_tissue.js"
+        "frontend/app/tissue/plant_tissue.js",
+        "frontend/app/tissue/dossier_v1.js"
       ]
     },
     "atlas": {
@@ -101,7 +103,8 @@
       ],
       "public": [
         "frontend/app/atlas_view.js",
-        "frontend/app/mobile_atlas.js"
+        "frontend/app/mobile_atlas.js",
+        "frontend/app/land_fields_v1.js"
       ]
     },
     "settings": {
@@ -195,6 +198,7 @@
     [
       "water_lab",
       [
+        "frontend/app/water/**",
         "frontend/app/water_lab*.js",
         "frontend/app/water_report_document.js",
         "frontend/styles/water-lab*.css",
@@ -207,6 +211,7 @@
     [
       "soil",
       [
+        "frontend/app/soil/**",
         "frontend/app/soil_*.js",
         "frontend/styles/soil-mobile.css",
         "frontend/i18n/soil_advice.js",
@@ -218,6 +223,7 @@
     [
       "tissue",
       [
+        "frontend/app/tissue/**",
         "frontend/app/plant_tissue.js",
         "frontend/app/tissue_*.js",
         "frontend/styles/tissue-*.css",
@@ -358,6 +364,7 @@
         "frontend/app/storage.js",
         "frontend/app/browser_catalogue_storage.js",
         "frontend/app/report*.js",
+        "frontend/styles/lab-report.css",
         "frontend/app/farmer_report*.js",
         "frontend/app/form_draft.js",
         "frontend/app/science_*.js",
@@ -484,6 +491,7 @@
     ],
     "report_export_print": [
       "frontend/app/report*.js",
+      "frontend/styles/lab-report.css",
       "frontend/app/farmer_report*.js",
       "frontend/app/science_report_export.js",
       "frontend/app/download.js"

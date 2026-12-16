@@ -2,7 +2,7 @@
 import { jpegPagesPdf, paperPalette, createReportPage, capturePage, wrapParagraph,
   pageWidth as width, pageHeight as height } from "./report_pages.js";
 import { loadReportTypography } from "./typography.js";
-export async function makeSoilTablePdf(blocks,rtl) {
+export async function makeTablePagesPdf(blocks,rtl) {
   const colors = paperPalette();
   const typography = await loadReportTypography(rtl);
   const palette = {

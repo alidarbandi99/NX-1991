@@ -1,5 +1,5 @@
-import { finiteStatistics } from "./report_visuals.js";
-import { bindScientificViewport } from "./gestures.js";
+import { finiteStatistics } from "../report_visuals.js";
+import { bindScientificViewport } from "../gestures.js";
 // Real measured ion data only; the engine supplies equivalent concentrations.
 const ns = "http://www.w3.org/2000/svg";
 function el(tag, attrs, parent, text) {

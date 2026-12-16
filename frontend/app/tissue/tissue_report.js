@@ -1,4 +1,4 @@
-import { referenceBars, reportVisuals } from "./report_visuals.js";
+import { referenceBars, reportVisuals } from "../report_visuals.js";
 import { renderTissueVisuals, tissueChartModel } from "./tissue_visuals.js";
 
 export function createTissueReport({ q, t, i18n, mode, wueSelect, farmerReport, referenceLabel, cells, contextNow }) {

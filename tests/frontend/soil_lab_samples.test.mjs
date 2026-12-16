@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasSoilHistory } from "../../frontend/app/soil_lab_samples.js";
+import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasSoilHistory } from "../../frontend/app/soil/soil_lab_samples.js";
 
 const sample = (name, field, ph, method = "saturated_paste_extract") => ({
   name, input: { sample_metadata: { field_id: field }, sample_depth_cm: [0, 30], measurements: { pH: { value: ph, method, unit: "pH" } } },

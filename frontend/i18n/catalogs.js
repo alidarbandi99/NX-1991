@@ -17,11 +17,11 @@ import solverReports from "./solver_reports.js";
 import farmerNutritionMessages from "./farmer_nutrition_messages.js";
 import extendedMessages from "./extended_messages.js";
 import industrialUi from "./industrial_ui.js";
-import tissueMessages from "./tissue_messages.js";
+import tissueMessages from "../app/tissue/tissue_messages.js";
 import scientificContext from "./scientific_context_messages.js";
 import scienceMessages from "./science_messages.js";
 import landMessages from "./land_messages.js";
-import waterLabMessages from "./water_lab_messages.js";
+import waterLabMessages from "../app/water/water_lab_messages.js";
 import dashboardMessages from "./dashboard_messages.js";
 import nutritionWorkspaceMessages from "./nutrition_workspace_messages.js";
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filterTissueHistory, tissueHistoryComparison, validSamplingDate } from "../../frontend/app/tissue_history.js";
+import { filterTissueHistory, tissueHistoryComparison, validSamplingDate } from "../../frontend/app/tissue/tissue_history.js";
 
 const sample = (name, date, value, overrides = {}) => ({
   name, samplingDate: date, samplingGroup: "North", input: {

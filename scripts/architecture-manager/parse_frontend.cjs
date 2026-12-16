@@ -28,7 +28,7 @@ for(const file of input.files){
         if(n.type==='CallExpression'&&name(n.callee)==='require')ref(n.arguments[0],'require');
         if(n.type==='NewExpression'&&name(n.callee)==='URL'&&source.slice(n.start,n.end).includes('import.meta.url'))ref(n.arguments[0],'relative-url');
         if(n.type==='MetaProperty'&&name(n.meta)==='import'&&name(n.property)==='meta')res.sites.push({kind:'import-meta',line:n.loc.start.line,symbol:'import.meta',value:''});
-        if(n.type==='ObjectExpression' && /(?:i18n\/|\/climate\/)/.test(file)){
+        if(n.type==='ObjectExpression' && /(?:i18n\/|\/(?:climate|soil|water|tissue)\/)/.test(file)){
           const props=n.properties.filter(p=>p.type==='Property'&&!p.computed);const locales=props.filter(p=>['fa','en','de','es','nl','zh'].includes(name(p.key))&&p.value.type==='ObjectExpression');
           if(locales.length>=2){const languages={};let partial=false;for(const p of locales){const entries={};for(const item of p.value.properties){if(item.type==='Property'&&!item.computed&&item.value.type==='Literal'&&typeof item.value.value==='string'){const k=name(item.key);entries[k]=item.value.value;}else partial=true;}languages[name(p.key)]=entries;}res.catalogs.push({line:n.loc.start.line,languages,partial});}
         }

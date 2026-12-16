@@ -1,6 +1,6 @@
-import { bindScientificViewport } from "./gestures.js";
+import { bindScientificViewport } from "../gestures.js";
 // Descriptive visualizations of the scientific diagnostic response, not a crop-health or dose model.
-import { reportDial, reportVisuals } from "./report_visuals.js";
+import { reportDial, reportVisuals } from "../report_visuals.js";
 
 const ns = "http://www.w3.org/2000/svg";
 const colors = { deficient: "var(--ag-amber)", below: "var(--ag-amber)", sufficient: "var(--ag-green)", above: "var(--ag-violet)", excess: "var(--ag-violet)", toxicity: "var(--ag-danger)" };

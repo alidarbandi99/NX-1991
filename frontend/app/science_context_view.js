@@ -1,11 +1,6 @@
 import { createTextElement } from "./dom.js";
 import { formatScaleFactor } from "./formatting.js";
 
-export function soilNutritionContext(enabled, input, result) {
-  if (!enabled || !input || !result || result.field_use_approved !== false || !result.measurements || !result.professional_report) return null;
-  return JSON.parse(JSON.stringify({ input, result }));
-}
-
 export function createTissueContextView(t, getLocale, onWueChange = () => {}) {
 let tissueContext = null;
 const tissueContextPanel = document.querySelector("#solverTissueContext");

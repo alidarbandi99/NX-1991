@@ -1,13 +1,4 @@
-import { recordArchive } from "./storage.js";
+import { listDossierRecordsV1 as water } from "./water/dossier_v1.js";
+import { listDossierRecordsV1 as tissue } from "./tissue/dossier_v1.js";
 
-// Separate stores, no shared sample state. Atlas receives only read functions.
-export const waterSamples = recordArchive("horticalc.waterLab.samples.v1");
-export const tissueProfiles = recordArchive("horticalc.tissue.profiles.v1");
-export const tissueDiagnoses = recordArchive("horticalc.tissue.diagnoses.v1");
-export const SOIL_SAMPLE_STORAGE_KEY = "horticalc.soil.samples.v1";
-export const soilSamples = recordArchive(SOIL_SAMPLE_STORAGE_KEY);
-
-export const dossierSources = Object.freeze({
-  water: waterSamples.read,
-  tissue: tissueDiagnoses.read,
-});
+export const dossierSources = Object.freeze({ water, tissue });

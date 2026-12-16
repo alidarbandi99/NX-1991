@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tissueNutritionContext } from "../../frontend/app/plant_tissue.js";
+import { tissueNutritionContext } from "../../frontend/app/tissue/plant_tissue.js";
 
 const input = { composition: { N: 4, Fe: null, K: 0 }, wue_g_dry_per_l: 3 };
 const result = { method: "hydrobuddy-tissue-wue-dry-mass", targets_mg_per_l: { N_total: 120, Fe: null, K: 0 } };

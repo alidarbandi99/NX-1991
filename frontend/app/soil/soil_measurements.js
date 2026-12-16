@@ -1,4 +1,4 @@
-import { parseAssayInput } from "./formatting.js";
+import { parseAssayInput } from "../formatting.js";
 
 export const standardSoilKeys = Object.freeze("EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split(" "));
 

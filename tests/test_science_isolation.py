@@ -7,10 +7,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_plant_tissue_has_only_opt_in_read_only_context():
-    ui = (ROOT / "frontend/app/plant_tissue.js").read_text(encoding="utf-8")
+    ui = (ROOT / "frontend/app/tissue/plant_tissue.js").read_text(encoding="utf-8")
     main = (ROOT / "frontend/app/main.js").read_text(encoding="utf-8")
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
-    mobile = (ROOT / "frontend/app/tissue_mobile.js").read_text(encoding="utf-8")
+    mobile = (ROOT / "frontend/app/tissue/tissue_mobile.js").read_text(encoding="utf-8")
     assert "tissueApply" not in ui + html + mobile
     assert "onApply" not in ui + mobile
     # The only extra dependency is workspace navigation; the nutrition context
@@ -33,7 +33,7 @@ def test_plant_tissue_has_only_opt_in_read_only_context():
 
 
 def test_soil_has_only_opt_in_read_only_context():
-    ui = (ROOT / "frontend/app/soil_workspace.js").read_text(encoding="utf-8")
+    ui = (ROOT / "frontend/app/soil/soil_workspace.js").read_text(encoding="utf-8")
     composition = (ROOT / "frontend/app/science_modules.js").read_text(encoding="utf-8")
     assert "mountSoilWorkspace(" in composition
     assert "mountClimateWorkspace(" in composition
