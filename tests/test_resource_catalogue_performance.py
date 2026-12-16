@@ -1,7 +1,7 @@
 """Verify that listing profiles does not repeatedly reload the same bank."""
 
-from horticalc.nutrition import data_io
 from horticalc import paths
+from horticalc.nutrition import data_io
 
 
 def test_target_only_profile_needs_no_fertilizer_bank(isolated_app_root, monkeypatch):

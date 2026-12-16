@@ -49,8 +49,14 @@ assert not any(k.startswith(("horticalc.stock_", "horticalc.injection_", "hortic
 
 
 def test_scientific_ports_preserve_single_implementation():
-    from horticalc.nutrition import analysis_v1, assay_v1, equilibrium_v1
-    from horticalc.nutrition import material_quality, nutrition_calculation, solution_equilibrium
+    from horticalc.nutrition import (
+        analysis_v1,
+        assay_v1,
+        equilibrium_v1,
+        material_quality,
+        nutrition_calculation,
+        solution_equilibrium,
+    )
 
     assert analysis_v1.compute_solution is nutrition_calculation.compute_solution
     assert assay_v1.validate_assay_mass is material_quality.validate_assay_mass

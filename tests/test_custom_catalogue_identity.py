@@ -1,8 +1,8 @@
 from dataclasses import replace
 
 from horticalc import paths
-from horticalc.nutrition.data_io import load_fertilizers
 from horticalc.industrial.stock_solutions import material_fingerprint
+from horticalc.nutrition.data_io import load_fertilizers
 
 
 def test_custom_identifier_survives_rename_restart_and_legacy_snapshot(api_client, monkeypatch):

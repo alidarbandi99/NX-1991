@@ -9,9 +9,9 @@ from collections import Counter
 
 import pytest
 
+from horticalc.industrial.stock_solutions import StockSettings, StockWater, dilute_stock_water, plan_stock_solutions
 from horticalc.nutrition.recommendation import review_solved_delivery, solve_with_delivery_water
 from horticalc.nutrition.solver import solve_recipe_data
-from horticalc.industrial.stock_solutions import StockSettings, StockWater, dilute_stock_water, plan_stock_solutions
 from tests.test_nutrition_journey_cases import farmer_journeys
 from tests.test_stock_reference_2026 import MM, REFERENCES, REPLAY, WATER, reference_case
 

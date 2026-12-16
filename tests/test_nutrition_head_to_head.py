@@ -12,10 +12,10 @@ import numpy as np
 import pytest
 from scipy.optimize import linprog
 
+from horticalc.industrial.stock_solutions import StockSettings
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_water_profile_data
 from horticalc.nutrition.recommendation import recommend_fertilizers
 from horticalc.nutrition.solver import farmer_fit_score, solve_recipe_data
-from horticalc.industrial.stock_solutions import StockSettings
 
 AVAILABLE = (
     "CaCl₂·2H₂O",

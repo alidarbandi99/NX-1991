@@ -8,8 +8,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
-from horticalc.nutrition import data_io
 from horticalc import paths
+from horticalc.nutrition import data_io
 from horticalc.nutrition.data_io import load_user_preferences, save_user_preferences
 from tests.frontend_assets import frontend_path
 

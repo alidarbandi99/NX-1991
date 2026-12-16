@@ -1,7 +1,7 @@
 from dataclasses import replace
 
-from horticalc.nutrition.data_io import load_fertilizers
 from horticalc.industrial.stock_solutions import material_fingerprint
+from horticalc.nutrition.data_io import load_fertilizers
 
 
 def test_browser_snapshot_roundtrip_rename_preserves_doses_and_matching_hash(api_client):

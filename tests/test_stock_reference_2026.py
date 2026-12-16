@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
+from horticalc.industrial.stock_solutions import StockSettings, StockWater, plan_stock_solutions, preparation_snapshot
 from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses
 from horticalc.nutrition.recommendation import recommend_fertilizers, review_solved_delivery, solve_with_delivery_water
-from horticalc.industrial.stock_solutions import StockSettings, StockWater, plan_stock_solutions, preparation_snapshot
 
 CA = "Yara Tera CALCINIT"
 KN = "Yara Tera KRISTA K PLUS"

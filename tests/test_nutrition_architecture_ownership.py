@@ -111,6 +111,7 @@ def test_scientific_draft_delivery_policy_belongs_to_core():
 
 def test_nutrition_and_industrial_share_snapshot_identity():
     from api import app
+    from horticalc import snapshot_identity
     from horticalc.industrial import (
         industrial_control,
         industrial_runner,
@@ -120,7 +121,6 @@ def test_nutrition_and_industrial_share_snapshot_identity():
         stock_injection,
         stock_preparation_evidence,
     )
-    from horticalc import snapshot_identity
     from horticalc.nutrition import solver_history
 
     for owner in (

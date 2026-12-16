@@ -5,9 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from horticalc.nutrition import material_quality
-from horticalc.industrial import stock_solubility
 from horticalc.core import compute_solution
+from horticalc.industrial import stock_solubility
+from horticalc.industrial.stock_solutions import material_fingerprint, stock_material_solubility_evidence
+from horticalc.nutrition import material_quality
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_recipe, save_fertilizers
 from horticalc.nutrition.fertilizer_migration import (
     migrate_catalogue,
@@ -18,7 +19,6 @@ from horticalc.nutrition.fertilizer_migration import (
     prepare_user_migration,
 )
 from horticalc.nutrition.material_quality import assay_fingerprint
-from horticalc.industrial.stock_solutions import material_fingerprint, stock_material_solubility_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src/horticalc"

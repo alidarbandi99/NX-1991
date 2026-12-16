@@ -147,9 +147,9 @@ def test_stock_solubility_and_invalid_injector_flow_are_visible(api_client):
 
 
 def test_stock_reference_requires_measured_temperature_and_matching_grade():
-    from horticalc.nutrition.data_io import load_fertilizers
     from horticalc.industrial.stock_solubility import screen_stock_solubility
     from horticalc.industrial.stock_solutions import material_fingerprint
+    from horticalc.nutrition.data_io import load_fertilizers
 
     fingerprint = material_fingerprint(load_fertilizers()["KNO₃"])
     known = screen_stock_solubility("KNO₃", "g", 100, 20, fingerprint)
@@ -310,9 +310,9 @@ def test_lab_21666_recipe_delivers_same_fertilizer_inventory(api_client, mode, c
     ],
 )
 def test_extended_single_product_reference_coverage(name, limit):
-    from horticalc.nutrition.data_io import load_fertilizers
     from horticalc.industrial.stock_solubility import screen_stock_solubility
     from horticalc.industrial.stock_solutions import material_fingerprint
+    from horticalc.nutrition.data_io import load_fertilizers
 
     fingerprint = material_fingerprint(load_fertilizers()[name])
     result = screen_stock_solubility(name, "g", limit / 2, 20, fingerprint)
@@ -341,9 +341,9 @@ def test_uncovered_catalogue_product_reports_concentration_without_limit():
 
 
 def test_manufacturer_map_reference_uses_product_specific_assay():
-    from horticalc.nutrition.data_io import load_fertilizers
     from horticalc.industrial.stock_solubility import screen_stock_solubility
     from horticalc.industrial.stock_solutions import material_fingerprint
+    from horticalc.nutrition.data_io import load_fertilizers
 
     name = "Haifa MAP Monoammoniumphosphat MAP 12-61-0"
     fingerprint = material_fingerprint(load_fertilizers()[name])

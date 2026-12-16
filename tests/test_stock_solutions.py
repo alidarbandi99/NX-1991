@@ -5,8 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
-from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses, load_recipe, safe_load_yaml
 from horticalc.industrial.stock_solutions import StockSettings, StockWater, material_fingerprint, plan_stock_solutions
+from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses, load_recipe, safe_load_yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 CALCIUM = "Yara Tera CALCINIT"

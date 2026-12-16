@@ -133,10 +133,12 @@ def test_outdoor_ppfd_and_catalog_without_invented_reference():
 
 def test_solar_day_contract_and_calibrated_response():
     from datetime import date
+
     import pytest
+    from fastapi import FastAPI
+
     from api.climate import feature_router
     from horticalc.science_reference.climate_core.photoperiod import SolarRequest, analyze_solar_day, sun_window
-    from fastapi import FastAPI
 
     app = FastAPI()
     app.include_router(feature_router)
