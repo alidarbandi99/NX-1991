@@ -1,3 +1,5 @@
+import { stockScientificContract as contract } from "./stock_scientific_contract.js";
+
 export const temperatureFields = [
   ["temperature_min_c", "stock.temperatureMin"],
   ["temperature_c", "stock.temperatureCurrent"],
@@ -25,16 +27,16 @@ export function stockNumericDraftValid(settings) {
 
 // Same analytical component names as the existing equilibrium model.
 // Blank is not zero; explicit carbon and charge must be entered.
-export const CHEMISTRY_BASES = ["Ca+2","Mg+2","K+","Na+","Cl-","NO3-","NH4+","SO4-2","CO3-2","PO4-3","Fe+3","Fe+2","Mn+2","Zn+2","Cu+2","H3BO3","MoO4-2","Edta-4","Citrate-3","Dtp-5","Edd-4","Ure"];
+export const CHEMISTRY_BASES = [...contract.chemistryBases];
 export function explicitChemistryPointsValid(points) {
   if (points == null) return true;
-  if (typeof points !== "object" || Array.isArray(points) || Object.keys(points).length > 16) return false;
+  if (typeof points !== "object" || Array.isArray(points) || Object.keys(points).length > contract.points.max_length) return false;
   return Object.values(points).every(point => point != null && Number.isFinite(point.temperature_c)
-    && point.temperature_c >= 5 && point.temperature_c <= 45
-    && (point.measured_ph == null || Number.isFinite(point.measured_ph) && point.measured_ph >= 0 && point.measured_ph <= 14)
-    && ["selected", "all_supported"].includes(point.phase_scope)
-    && Array.isArray(point.streams) && point.streams.length >= 1 && point.streams.length <= 13
-    && point.streams.every(stream => stream != null && Number.isFinite(stream.solvent_kg) && stream.solvent_kg > 0
+    && point.temperature_c >= contract.temperature.ge && point.temperature_c <= contract.temperature.le
+    && (point.measured_ph == null || Number.isFinite(point.measured_ph) && point.measured_ph >= contract.measuredPh.ge && point.measured_ph <= contract.measuredPh.le)
+    && contract.phaseScopes.includes(point.phase_scope)
+    && Array.isArray(point.streams) && point.streams.length >= contract.streams.min_length && point.streams.length <= contract.streams.max_length
+    && point.streams.every(stream => stream != null && Number.isFinite(stream.solvent_kg) && stream.solvent_kg > contract.solvent.gt
       && Number.isFinite(stream.residual_charge_eq_per_kg_water)
       && Number.isFinite(stream.totals_mol_per_kg_water?.["CO3-2"])
       && Object.entries(stream.totals_mol_per_kg_water).every(([key, value]) =>

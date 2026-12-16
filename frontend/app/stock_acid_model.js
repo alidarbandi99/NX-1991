@@ -1,9 +1,10 @@
 import { parseAssayInput } from "./formatting.js";
+import { stockScientificContract, ureaSulfuricMassExceeds } from "./stock_scientific_contract.js";
 
-// Offline baseline mirrors the API's supported chemical enum; no product assay is assumed.
+// Generated from the backend schema; offline operation needs no network.
 export const defaultAcidBank = Object.freeze({
-  irrigation: Object.freeze(["HNO3", "H2SO4", "H3PO4", "C6H8O7", "urea_sulfuric"]),
-  preparation: Object.freeze(["HNO3", "H2SO4", "H3PO4"]),
+  irrigation: Object.freeze([...stockScientificContract.acidBank.irrigation]),
+  preparation: Object.freeze([...stockScientificContract.acidBank.preparation]),
 });
 export function acidBankChoices(bank, scope) {
   const values = bank?.[scope];
@@ -60,7 +61,7 @@ export function readManualWaterInputs(raw) {
   return { values, invalid };
 }
 
-export const endpointKeys = ["product_g_per_l_water", "nitrogen_wt_percent", "sulfur_wt_percent", "inlet_ph", "target_ph", "temperature_c", "alkalinity_mg_l_as_caco3"];
+export const endpointKeys = [...stockScientificContract.endpointKeys];
 
 function readUreaEndpoint(raw) {
   const endpoint = {};
@@ -72,7 +73,7 @@ function readUreaEndpoint(raw) {
     else if (!Number.isFinite(value) || (key !== "temperature_c" && value < 0) || (key.endsWith("ph") && value > 14) || (key.endsWith("percent") && (value <= 0 || value > 100))) invalid.push("endpoint_" + key);
     else endpoint[key] = value;
   }
-  if (endpoint.nitrogen_wt_percent / 100 * 60.056 / 28.014 + endpoint.sulfur_wt_percent / 100 * 98.079 / 32.06 > 1 || endpoint.target_ph > endpoint.inlet_ph || endpoint.target_ph === 0 || endpoint.target_ph === 14) invalid.push("endpoint_assay");
+  if (ureaSulfuricMassExceeds(endpoint.nitrogen_wt_percent, endpoint.sulfur_wt_percent) || endpoint.target_ph > endpoint.inlet_ph || endpoint.target_ph === 0 || endpoint.target_ph === 14) invalid.push("endpoint_assay");
   return { endpoint, invalid, missing, entered: endpointKeys.some(key => String(raw["endpoint_" + key] ?? "").trim()) };
 }
 
