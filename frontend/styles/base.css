@@ -4,8 +4,8 @@
   --app-locale-font: var(--ag-font-latin);
 
   font-family: var(--app-locale-font);
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: var(--ag-type-size-15px);
+  line-height: var(--ag-type-leading-1d45);
 
   --space-1: 2px;
   --space-2: 4px;
@@ -13,9 +13,9 @@
   --space-4: 8px;
   --radius-1: 8px;
   --radius-2: 10px;
-  --text-xs: 0.76rem;
-  --text-sm: 0.84rem;
-  --text-md: 0.9rem;
+  --text-xs: var(--ag-type-size-d76rem);
+  --text-sm: var(--ag-type-size-d84rem);
+  --text-md: var(--ag-type-size-d9rem);
   --col-width-wide: 5.5rem;
   --col-width-standard: 4.6rem;
   --workspace-form-measure: 72rem;
@@ -121,7 +121,7 @@ button:hover {
   color: var(--app-primary-button-text);
   background: var(--app-button-bg);
   box-shadow: var(--app-control-shadow);
-  font-weight: 800;
+  font-weight: var(--ag-type-weight-800);
 }
 
 .btn--solver-primary:hover,
@@ -1152,7 +1152,7 @@ main {
 
 .solver-panel h3 {
   margin: 0 0 var(--space-3);
-  font-size: 1rem;
+  font-size: var(--ag-type-size-1rem);
 }
 
 .solver-panel-heading {
@@ -1196,7 +1196,7 @@ main {
 
 #solverPriorityLegend {
   flex: 1 0 100%;
-  line-height: 1.35;
+  line-height: var(--ag-type-leading-1d35);
 }
 
 #solverTargetsTable tbody tr,
@@ -1219,7 +1219,7 @@ main {
 .solver-model-bar label {
   display: grid;
   gap: var(--space-1);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
 }
 
 .solver-model-bar .hint {
@@ -1253,9 +1253,9 @@ main {
   display: block;
   margin-top: 0.1rem;
   color: var(--app-muted);
-  font-size: 0.68rem;
+  font-size: var(--ag-type-size-d68rem);
   font-style: normal;
-  font-weight: 600;
+  font-weight: var(--ag-type-weight-600);
   white-space: nowrap;
 }
 
@@ -1266,8 +1266,8 @@ main {
   padding: var(--space-4);
   color: var(--app-muted);
   font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: 1.35;
+  font-weight: var(--ag-type-weight-700);
+  line-height: var(--ag-type-leading-1d35);
   text-align: center;
 }
 
@@ -1307,18 +1307,18 @@ main {
 
 .solver-picker-row.is-selected {
   color: var(--ag-green);
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650);
 }
 
 .solver-picker-row .nutrition-fertilizer-name {
   display: block;
-  font-weight: 600;
+  font-weight: var(--ag-type-weight-600);
 }
 
 .solver-picker-row .nutrition-fertilizer-detail:not(:empty) {
   display: block;
-  font-size: .75rem;
-  font-weight: 400;
+  font-size: var(--ag-type-size-d75rem);
+  font-weight: var(--ag-type-weight-400);
   opacity: .85;
   unicode-bidi: plaintext;
 }
@@ -1356,7 +1356,7 @@ main {
   padding-inline: var(--space-2);
   white-space: normal;
   overflow-wrap: anywhere;
-  line-height: 1.2;
+  line-height: var(--ag-type-leading-1d2);
 }
 
 .solver-picker-toggle {
@@ -1390,7 +1390,7 @@ main {
   justify-content: space-between;
   cursor: pointer;
   color: var(--ag-text);
-  font-weight: 800;
+  font-weight: var(--ag-type-weight-800);
 }
 
 .solver-overrides[open] summary {
@@ -1404,7 +1404,7 @@ main {
 .solver-advanced-config summary {
   cursor: pointer;
   color: var(--ag-text);
-  font-weight: 800;
+  font-weight: var(--ag-type-weight-800);
 }
 
 .solver-advanced-config[open] summary {
@@ -1451,7 +1451,7 @@ main {
 
 .solver-results .solver-n-extra {
   color: var(--app-deemphasized-text);
-  font-size: 0.9em;
+  font-size: var(--ag-type-size-d9em);
 }
 
 .solver-results .solver-n-row td:first-child {

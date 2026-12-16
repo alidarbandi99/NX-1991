@@ -614,6 +614,26 @@ def acid_diagnostic_inventory(root):
             "covered_count": sum(not row["missing_locales"] for row in coverage.values())}
 
 
+def shared_nutrition_typography_candidates(root):
+    """Scan explicit nutrition selectors in shared CSS; inherited rules need separate review."""
+    scope = re.compile(r"nutrition|solver|stock|industrial|farmer-report", re.I)
+    declaration = re.compile(r"\\b(font(?:-size|-family|-weight)?|line-height)\\s*:\\s*([^;{}]+);")
+    candidates = []
+    for path in sorted((root / "frontend/styles").glob("*.css")):
+        source = path.read_text(encoding="utf-8")
+        for rule in re.finditer(r"([^{}]+)\\{([^{}]*)\\}", source):
+            selector, body = rule.groups()
+            if not scope.search(selector):
+                continue
+            for match in declaration.finditer(body):
+                value = match[2].strip()
+                if not value.startswith("var("):
+                    candidates.append({"file": str(path.relative_to(root)), "selector": selector.strip(),
+                                       "property": match[1], "value": value})
+    return {"literal_candidates": candidates, "candidate_count": len(candidates),
+            "scope": "explicit selector regex; no computed-style or inherited-rule acceptance"}
+
+
 def formula_bank_inventory(root):
     """Distinguish shipped scientific targets from historical regression fixtures."""
     shipped = root / "data/nutrient_solutions"
@@ -1235,6 +1255,7 @@ def collect(root):
         "formula_bank_inventory": formula_bank_inventory(root),
         "stock_contract_inventory": stock_contract_inventory(root),
         "acid_diagnostic_inventory": acid_diagnostic_inventory(root),
+        "shared_nutrition_typography_candidates": shared_nutrition_typography_candidates(root),
         "unresolved_relative_python_module_candidates": missing_python,
         "literal_nutrition_industrial_style_candidates": literal_styles,
         "nutrition_typography_inventory": nutrition_typography_inventory(root, style_paths),

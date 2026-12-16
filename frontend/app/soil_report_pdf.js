@@ -1,10 +1,10 @@
 // Offline color table PDF: shared JPEG-to-PDF container, browser-shaped Unicode.
 import { jpegPagesPdf, paperPalette, createReportPage, capturePage, wrapParagraph,
   pageWidth as width, pageHeight as height } from "./report_pages.js";
-import { loadReportFontFamily } from "./typography.js";
+import { loadReportTypography } from "./typography.js";
 export async function makeSoilTablePdf(blocks,rtl) {
   const colors = paperPalette();
-  const family = await loadReportFontFamily(rtl);
+  const typography = await loadReportTypography(rtl);
   const palette = {
     header: [colors.heading, colors.background],
     high: [colors["high-bg"], colors.high],
@@ -20,7 +20,7 @@ export async function makeSoilTablePdf(blocks,rtl) {
     ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=margin;
   }
   async function finish(){
-    ctx.fillStyle=colors.heading;ctx.font="22px "+family;ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-30);
+    ctx.fillStyle=colors.heading;ctx.font=typography.tablePageNumber;ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-30);
     pages.push(await capturePage(ctx, 0.94));
   }
   async function reserve(size){if(y+size>height-margin){await finish();start();}}
@@ -39,7 +39,7 @@ export async function makeSoilTablePdf(blocks,rtl) {
       ctx.fillStyle=colored?bg:colors.background;ctx.fillRect(left,y,w,rowHeight);
       ctx.strokeStyle=colors.rule;ctx.strokeRect(left,y,w,rowHeight);
       ctx.fillStyle=colored?ink:colors.ink;
-      lines[i].forEach((line,j)=>ctx.fillText(line,rtl?left+w-9:left+9,y+29+j*29));
+      lines[i].forEach((line,j)=>ctx.fillText(line,rtl?left+w-9:left+9,y+typography.tableLineHeight+j*typography.tableLineHeight));
       x+=rtl?-w:w;
     }
     y+=rowHeight;
@@ -48,11 +48,11 @@ export async function makeSoilTablePdf(blocks,rtl) {
     const header=rows[0];
     const layout=row=>row.cells.map((cell,i)=>wrap(cell,widths[i]-18));
     for(const row of rows){
-      ctx.font="21px "+family;
-      const lines=layout(row),rowHeight=Math.max(...lines.map(a=>a.length))*29+14;
+      ctx.font=typography.table;
+      const lines=layout(row),rowHeight=Math.max(...lines.map(a=>a.length))*typography.tableLineHeight+14;
       if(y+rowHeight>height-margin){
-        await finish();start();ctx.font="21px "+family;
-        if(row!==header){const hl=layout(header);drawCells(header,hl,Math.max(...hl.map(a=>a.length))*29+14);}
+        await finish();start();ctx.font=typography.table;
+        if(row!==header){const hl=layout(header);drawCells(header,hl,Math.max(...hl.map(a=>a.length))*typography.tableLineHeight+14);}
       }
       drawCells(row,lines,rowHeight);
     }
@@ -61,11 +61,11 @@ export async function makeSoilTablePdf(blocks,rtl) {
   start();
   for(const block of blocks){
     if(block.rows){await drawTable(block.rows);continue;}
-    const font=(block.heading?"bold 32px ":"25px ")+family;
+    const font=block.heading?typography.tableHeading:typography.tableBody;
     ctx.font=font;
     const lines=wrap(block.text,usable);
     if(block.heading)await reserve(85);
-    for(const line of lines){await reserve(38);ctx.font=font;ctx.fillStyle=block.heading?colors.heading:colors.ink;ctx.fillText(line,rtl?width-margin:margin,y+29);y+=38;}
+    for(const line of lines){await reserve(typography.tableBodyLineHeight);ctx.font=font;ctx.fillStyle=block.heading?colors.heading:colors.ink;ctx.fillText(line,rtl?width-margin:margin,y+typography.tableLineHeight);y+=typography.tableBodyLineHeight;}
     y+=12;
   }
   await finish();return jpegPagesPdf(pages);

@@ -458,9 +458,9 @@ button:disabled:hover,
   background: var(--app-panel);
   color: var(--app-text);
   box-shadow: var(--app-shell-shadow);
-  font-family: var(--app-locale-font, ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace);
+  font-family: var(--app-locale-font, var(--ag-font-report-mono-fallback));
   font-size: var(--text-xs);
-  line-height: 1.4;
+  line-height: var(--ag-type-leading-1d4);
   pointer-events: none;
   white-space: pre-wrap;
 }
@@ -505,9 +505,9 @@ button:disabled:hover,
   border-radius: var(--radius-2);
   background: var(--app-input-bg);
   color: var(--app-text);
-  font-family: var(--app-locale-font, ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace);
+  font-family: var(--app-locale-font, var(--ag-font-report-mono-fallback));
   font-size: var(--text-xs);
-  line-height: 1.45;
+  line-height: var(--ag-type-leading-1d45);
   white-space: pre;
 }
 

@@ -1,6 +1,6 @@
 // Offline PDF export with Unicode shaping by the browser canvas. The text report
 // remains available separately for searchable/copyable content.
-import { loadReportFontFamily } from "./typography.js";
+import { loadReportTypography } from "./typography.js";
 
 import { jpegPagesPdf, paperPalette, createReportPage, capturePage, wrapParagraph,
   pageWidth as width, pageHeight as height } from "./report_pages.js";
@@ -25,16 +25,16 @@ async function nutritionBlocks(model) {
 }
 export async function makeWaterReportPdf(text,rtl,model) {
   const colors = paperPalette();
-  const family = await loadReportFontFamily(rtl);
-  const margin=84,lineHeight=36,pages=[];
+  const typography = await loadReportTypography(rtl);
+  const margin=84,lineHeight=typography.lineHeight,pages=[];
   let ctx,y;
   function start() {
     ctx = createReportPage(colors.background);
     ctx.fillStyle=colors.accent;ctx.fillRect(margin,54,width-2*margin,5);
-    ctx.fillStyle=colors.text;ctx.font="26px "+family;ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=112;
+    ctx.fillStyle=colors.text;ctx.font=typography.body;ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=112;
   }
   async function finish() {
-    ctx.fillStyle=colors.accent;ctx.font="23px "+family;ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-50);
+    ctx.fillStyle=colors.accent;ctx.font=typography.pageNumber;ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-50);
     pages.push(await capturePage(ctx, 0.93));
   }
   async function write(line) {

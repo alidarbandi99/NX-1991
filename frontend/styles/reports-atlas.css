@@ -176,7 +176,7 @@ html[dir="rtl"] #mobileReports .report-card-copy {
 #mobileReports #solverHistoryCard > summary {
   min-height: 44px;
   color: var(--ag-cyan);
-  font-size: 15px;
+  font-size: var(--ag-type-size-15px);
 }
 
 #mobileReports .rail-history-count {

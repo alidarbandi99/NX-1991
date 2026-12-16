@@ -3,11 +3,32 @@ export function reportFontFamily(style, rtl) {
   return style.getPropertyValue(rtl ? "--ag-font-fa" : "--ag-font-latin").trim() || style.fontFamily;
 }
 
+function paperType(style, name) {
+  const value = style.getPropertyValue("--ag-paper-type-" + name).trim();
+  if (!value) throw new Error("Missing report typography: " + name);
+  return value;
+}
+
 export async function loadReportFontFamily(rtl) {
-  const family = reportFontFamily(window.getComputedStyle(document.documentElement), rtl);
+  const style = window.getComputedStyle(document.documentElement);
+  const family = reportFontFamily(style, rtl);
   if (document.fonts) {
-    await document.fonts.load("26px " + family);
+    await document.fonts.load(paperType(style, "body") + " " + family);
     await document.fonts.ready;
   }
   return family;
+}
+
+// Canvas cannot resolve CSS custom properties in ctx.font; resolve them at the shared boundary.
+export async function loadReportTypography(rtl) {
+  const family = await loadReportFontFamily(rtl);
+  const style = window.getComputedStyle(document.documentElement);
+  const font = name => paperType(style, name) + " " + family;
+  const leading = name => Number.parseFloat(paperType(style, name));
+  return {
+    body: font("body"), pageNumber: font("page-number"), lineHeight: leading("leading"),
+    table: font("table"), tablePageNumber: font("table-page-number"),
+    tableBody: font("table-body"), tableHeading: style.getPropertyValue("--ag-type-weight-bold").trim() + " " + font("table-heading"),
+    tableLineHeight: leading("table-leading"), tableBodyLineHeight: leading("table-body-leading"),
+  };
 }
