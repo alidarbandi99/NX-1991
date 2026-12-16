@@ -25,12 +25,9 @@ from .industrial_session import LocalInjectionSession, read_flow_observations
 from .injection_control import ModeSettings, process_observations
 from .injection_equipment import EquipmentProfile, MeterChannel, RTUEndpoint, TCPEndpoint
 from .injection_acid_review import acid_sensor_evidence
-from .injection_session import (
-    CounterCheckpoint,
-    Fingerprint,
-    SessionPreviewSettings,
-    review_meter_observations,
-)
+from .injection_gateway import Fingerprint
+from .injection_observations import CounterCheckpoint, review_meter_observations
+from .injection_session import SessionPreviewSettings
 from .paths import user_dir
 from .snapshot_identity import snapshot_fingerprint
 

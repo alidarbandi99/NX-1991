@@ -6,7 +6,7 @@ from .industrial_modbus import ModbusError, read_registers
 from .injection_control import ProcessReading
 from .injection_equipment import LiveInstrumentation as LiveInstrumentation
 from .injection_equipment import plc_sequence_advances
-from .injection_session import CounterCheckpoint, MeterObservation
+from .injection_observations import CounterCheckpoint, MeterObservation
 
 
 class SensorEvidenceError(ModbusError):
