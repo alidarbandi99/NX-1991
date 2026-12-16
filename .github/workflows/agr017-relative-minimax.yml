@@ -3,8 +3,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/horticalc/nutrition/solver.py'
-      - 'src/horticalc/nutrition/solver_config.py'
+      - 'src/horticalc/nutrition/solver*.py'
+      - 'src/horticalc/nutrition/nutrient_diagnostics.py'
+      - 'data/nutrient_solutions/**'
       - 'src/horticalc/nutrition/priority_solver.py'
       - 'tests/test_relative_minimax.py'
       - 'tests/test_relative_minimax_bank.py'

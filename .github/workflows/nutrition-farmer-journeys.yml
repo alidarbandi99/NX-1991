@@ -4,9 +4,17 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/horticalc/nutrition/solution_chemistry.py'
-      - 'src/horticalc/industrial/stock_solutions.py'
-      - 'src/horticalc/nutrition/nutrient_diagnostics.py'
+      - 'src/horticalc/nutrition/**'
+      - 'src/horticalc/industrial/**'
+      - 'api/**'
+      - 'frontend/app/nutrition/**'
+      - 'frontend/app/industrial/**'
+      - 'frontend/app/main.js'
+      - 'frontend/i18n/**'
+      - 'frontend/runtime/**'
+      - 'frontend/styles/**'
+      - 'frontend/index.html'
+      - 'data/**'
       - 'tests/test_nutrition_journey_cases.py'
       - 'scripts/nutrition_farmer_journeys.cjs'
       - 'tests/test_frontend_browser_smoke.py'

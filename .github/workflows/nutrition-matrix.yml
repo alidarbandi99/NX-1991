@@ -9,6 +9,9 @@ on:
       - 'tests/test_extended_stock_delivery.py'
       - 'src/horticalc/**'
       - 'api/**'
+      - 'data/**'
+      - 'recipes/**'
+      - 'constraints-release.txt'
       - '.github/workflows/nutrition-matrix.yml'
 permissions:
   contents: read
