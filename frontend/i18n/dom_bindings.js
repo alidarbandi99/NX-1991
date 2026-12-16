@@ -1,3 +1,25 @@
+// Explicit text slots allow mixed text/SVG markup to keep its original node geometry.
+// Keys are static application identifiers; translations are written only as textContent.
+export function messageTextSlot(key) {
+  return "{{i18n:" + String(key).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "}}";
+}
+
+export function bindMessageTextSlots(root, translateMessage) {
+  const pattern = /\{\{i18n:([^{}]+)\}\}/g;
+  const slots = [];
+  const walker = root.ownerDocument.createTreeWalker(root, 4); // NodeFilter.SHOW_TEXT
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const template = node.textContent;
+    if (template.includes("{{i18n:") && [...template.matchAll(pattern)].length) slots.push([node, template]);
+  }
+  return () => {
+    for (const [node, template] of slots) {
+      node.textContent = template.replace(pattern, (_, key) => translateMessage(key));
+    }
+  };
+}
+
 export function createTranslationBindings(t) {
   const bindings = [
     ["data-i18n", null],
