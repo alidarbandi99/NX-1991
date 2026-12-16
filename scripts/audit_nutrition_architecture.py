@@ -156,10 +156,152 @@ DOMAIN_SEEDS = {
 }
 
 
+REVIEWED_OWNERS = {
+    "scientific_chemistry": {
+        "horticalc.nutrition_calculation": ("compute_solution", "CalcResult"),
+        "horticalc.chemistry": ("Fertilizer",),
+        "horticalc.solution_inventory": ("_compute_solution_state",),
+        "horticalc.nutrient_conversion": ("_form_to_element", "_oxide_to_element"),
+        "horticalc.nutrition_water": ("normalize_water_profile", "mix_water_profiles"),
+        "horticalc.snapshot_identity": ("material_fingerprint", "snapshot_fingerprint"),
+        "horticalc.nutrient_diagnostics": ("normalize_nutrient_bounds",),
+    },
+    "solver": {
+        "horticalc.solver_strategies": ("_minimum_violation_result", "_solve_mass_nnls", "_solve_relative_minimax", "_solve_hierarchical", "_solve_balanced_nutrients"),
+        "horticalc.solver_result": ("_build_solve_result", "_validate_solve_result"),
+        "horticalc.solver_problem": ("_prepare_solve_problem", "_constrained_nnls", "_declared_dose_constraints"),
+        "horticalc.solver_variants": ("_select_solver_variant", "_VariantRunner"),
+        "horticalc.solver": ("solve_recipe_data",),
+        "horticalc.solver_selection": ("evaluate_ammonium_remedies", "screen_fertilizer_selection", "_screen_fertilizer_selection"),
+        "horticalc.solver_review": ("review_farmer_forms", "nutrient_bounds_exceeded"),
+    },
+    "traditional_direct_stock": {
+        "horticalc.stock_solutions": ("plan_stock_solutions",),
+        "horticalc.stock_allocation": ("_apply_prepared_stock", "_stock_parts", "_portions", "_suggest_assignments"),
+        "horticalc.stock_solubility": ("review_preparation_solubility", "screen_stock_solubility", "screen_stock_temperature_range"),
+        "horticalc.stock_compatibility": ("review_tank_compatibility",),
+        "horticalc.stock_delivery_balance": ("complete_tank_delivery", "dilute_stock_water", "_stock_delivery_mass_balance"),
+        "horticalc.stock_preparation_evidence": ("preparation_snapshot", "prepared_acid_receipt"),
+        "horticalc.stock_acid": ("_manual_water_treatments", "_allocate_stock_water_acid", "_manual_acid_accounting"),
+        "horticalc.stock_chemistry": ("_recipe_linked_chemistry", "assess_stock_points"),
+        "horticalc.stock_models": ("migrate_stock_settings",),
+    },
+    "industrial_injection": {
+        "horticalc.injection_session": ("preview_injection_session",),
+        "horticalc.injection_gateway": ("review_session_gateway", "review_gateway_frame", "accept_gateway_frame"),
+        "horticalc.injection_acid_review": ("review_session_acid", "acid_sensor_evidence"),
+        "horticalc.injection_equipment": ("_industrial_profile_reasons",),
+        "horticalc.injection_control": ("_industrial_contract", "_fixed_nominal_flow_review_only", "industrial_readiness_report", "process_guard", "review_mode", "process_observations"),
+        "horticalc.stock_injection": ("plan_stock_injection",),
+        "horticalc.injection_observations": ("review_meter_observations",),
+        "horticalc.industrial_control": ("prepare_plc_panel_request", "bounded_ec_targets"),
+        "horticalc.injection_feedback": ("extend_feedback_history", "_session_feedback"),
+        "horticalc.stock_delivery_balance": ("_session_delivery_plan",),
+    },
+}
+
+
+def reviewed_owner_inventory(definitions):
+    """Count unique top-level definitions for the explicit, reviewed responsibility set."""
+    result = {}
+    for domain, owners in REVIEWED_OWNERS.items():
+        rows = []
+        for module, names in owners.items():
+            for name in names:
+                actual = definitions.get(name, [])
+                rows.append({
+                    "name": name, "expected_module": module, "definitions": actual,
+                    "unique_expected_owner": len(actual) == 1 and actual[0]["module"] == module,
+                })
+        result[domain] = {
+            "unique_owner_count": sum(row["unique_expected_owner"] for row in rows),
+            "reviewed_responsibility_count": len(rows),
+            "responsibilities": rows,
+        }
+    return result
+
+
+def dependency_closure(graph, seeds):
+    """Include indirect consumers or dependencies without assuming exclusive ownership."""
+    found = set(seeds)
+    pending = list(found)
+    while pending:
+        for target in graph.get(pending.pop(), ()):
+            if target not in found:
+                found.add(target)
+                pending.append(target)
+    return found - set(seeds)
+
+
+def reverse_dependencies(graph):
+    reverse = defaultdict(set)
+    for source, targets in graph.items():
+        for target in targets:
+            reverse[target].add(source)
+    return reverse
+
+
+def repository_reference_candidates(root):
+    """Inventory tracked cross-module references, including paths outside the runtime roots."""
+    import subprocess
+
+    excluded = {".git", "node_modules", "__pycache__", ".venv", "dist", "vendor"}
+    suffixes = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".css", ".svg",
+                ".json", ".yml", ".yaml", ".toml", ".md", ".txt", ".xml", ".java", ".kt", ".sh",
+                ".ps1", ".gradle", ".swift", ".rs", ".bat", ".csv"}
+    try:
+        tracked = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z"], check=True, capture_output=True,
+        ).stdout.decode("utf-8").split("\0")
+        paths = sorted(root / path for path in tracked if path)
+        basis = "git_tracked"
+    except (OSError, UnicodeError, subprocess.CalledProcessError):
+        paths = sorted(root.rglob("*"))
+        basis = "filesystem_fallback"
+    candidates = []
+    skipped = []
+    scanned = 0
+    signal = re.compile(
+        r"\b(?:horticalc\.(?:solver\w*|stock\w*|nutrition\w*|nutrient\w*|injection\w*|industrial\w*)"
+        r"|(?:plan_stock_solutions|compute_solution|solve_recipe_data|preview_injection_session)"
+        r"|nutritionWorkspace\.|industrialOverview\.|stock-solutions|data-nutrition-action)\b"
+    )
+    for path in paths:
+        relative = path.relative_to(root)
+        if not path.is_file() or path.suffix.lower() not in suffixes or excluded.intersection(relative.parts):
+            continue
+        if path.is_symlink():
+            skipped.append(relative.as_posix())
+            continue
+        try:
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            skipped.append(relative.as_posix())
+            continue
+        scanned += 1
+        matches = sorted(set(signal.findall(source)))
+        if matches or SCOPE.search(relative.as_posix()):
+            category = (
+                "historical_or_test" if relative.parts[0] in {"tests", "AGRINEST-NutriLab-Page-Codes"}
+                else "runtime_or_integration" if relative.parts[0] in {"src", "api", "frontend"}
+                else "external_reference_candidate"
+            )
+            candidates.append({"file": relative.as_posix(), "category": category,
+                               "signals": matches, "path_scope_match": bool(SCOPE.search(relative.as_posix()))})
+    return {"basis": basis, "text_files_scanned": scanned, "unreadable_or_symlink": skipped,
+            "candidates": candidates}
+
+
 def domain_import_inventory(root, py_sources, js_graph, import_sites):
     """Report source-backed entrypoint candidates and direct import consumers by domain."""
     python_paths = {path.relative_to(root).as_posix(): name for name, path in py_sources.items()}
     inventory = {}
+    python_graph = defaultdict(set)
+    for site in import_sites:
+        if site["context"] != "type_checking":
+            python_graph[site["source"]].add(site["target"])
+    python_reverse = reverse_dependencies(python_graph)
+    javascript_reverse = reverse_dependencies(js_graph)
     for domain, seeds in DOMAIN_SEEDS.items():
         present = [path for path in seeds if (root / path).exists()]
         python_targets = {python_paths[path] for path in present if path in python_paths}
@@ -177,6 +319,10 @@ def domain_import_inventory(root, py_sources, js_graph, import_sites):
             "missing_entrypoint_candidates": sorted(set(seeds) - set(present)),
             "python_import_sites": python_consumers,
             "javascript_import_edges": javascript_consumers,
+            "indirect_python_consumer_candidates": sorted(dependency_closure(python_reverse, python_targets)),
+            "python_dependency_candidates": sorted(dependency_closure(python_graph, python_targets)),
+            "indirect_javascript_consumer_candidates": sorted(dependency_closure(javascript_reverse, js_targets)),
+            "javascript_dependency_candidates": sorted(dependency_closure(js_graph, js_targets)),
             "non_import_entrypoints": [
                 path for path in present if path not in python_paths and path not in js_graph
             ],
@@ -548,6 +694,7 @@ def collect(root):
     eager, all_edges, runtime_edges, js_graph = {}, {}, {}, {}
     import_sites, dynamic_imports = [], []
     duplicate_bodies, same_names = defaultdict(list), defaultdict(list)
+    top_level_definitions = defaultdict(list)
     private, unresolved, parse_errors, large = [], [], [], []
     missing_python = []
     counts = Counter()
@@ -563,6 +710,11 @@ def collect(root):
         source = path.read_text(encoding="utf-8")
         try:
             tree = ast.parse(source, filename=relative)
+            for node in tree.body:
+                if isinstance(node, (*FUNCTIONS, ast.ClassDef)):
+                    top_level_definitions[node.name].append({
+                        "module": module, "file": relative, "line": node.lineno,
+                    })
             sites = python_import_sites(tree, module, path.name == "__init__.py", py_sources)
             calls = python_dynamic_import_candidates(tree, module, py_sources, path.name == "__init__.py")
             dynamic_imports.extend(calls)
@@ -654,6 +806,8 @@ def collect(root):
                       "nutrition_industrial_stylesheets": len(style_paths)},
         "source_inventory": source_inventory,
         "domain_import_inventory": domain_import_inventory(root, py_sources, js_graph, import_sites),
+        "reviewed_owner_inventory": reviewed_owner_inventory(top_level_definitions),
+        "repository_reference_candidates": repository_reference_candidates(root),
         "central_nutrition_catalogue_coverage": nutrition_catalogue_coverage(root),
         "formula_bank_inventory": formula_bank_inventory(root),
         "unresolved_relative_python_module_candidates": missing_python,
@@ -694,7 +848,9 @@ def collect(root):
             "Relative Python module checks do not resolve imported member attributes; literal dynamic calls are candidates, computed calls remain unresolved.",
             "Import contexts are syntactic: deferred or conditional edges are not proof that a cycle executes; TYPE_CHECKING recognizes conventional guards, not arbitrary aliases.",
             "Domain seeds are overlapping entrypoint candidates, not an exhaustive responsibility inventory; direct imports do not capture data access, HTML events, reflection or runtime dispatch.",
-            "No percentage or automatic deletion is derived from these counts.",
+            "Reviewed owner counts cover only explicit top-level responsibility names, not all code or runtime acceptance.",
+            "Repository reference signals are lexical and include non-runtime references; no deletion is authorized by absence of a signal.",
+            "No overall consolidation percentage or automatic deletion is derived from these counts.",
         ],
     }
 
