@@ -32,6 +32,7 @@ export function industrialText(t, source, params = {}, options = {}) {
 }
 
 const errorPatterns = [
+  [/^Windows BLE transport rejected request: (.+)$/, "Windows BLE transport rejected request: {reason}", "reason"],
   [/^Conflicting nutrient limits · (.+)$/, "Conflicting nutrient limits · {field}"],
   [/^Missing meter calibration · (.+)$/, "Missing meter calibration · {field}"],
   [/^Invalid pulse count · (.+)$/, "Invalid pulse count · {field}"],
@@ -41,19 +42,40 @@ const errorPatterns = [
   [/^Invalid (.+)$/, "Invalid {field}"],
 ];
 
-export function industrialError(t, error) {
-  const message = String(error?.message ?? error ?? "");
+function industrialErrorMessage(t, message) {
   const key = "industrial.ui." + message;
   // English translations may equal the original message. Compare the key, not its text.
   if (t(key, {}, { optional: true }) !== key) return t(key);
+  const validationPrefix = "Value error, ";
+  if (message.startsWith(validationPrefix)) {
+    const validationKey = "industrial.ui." + message.slice(validationPrefix.length);
+    if (t(validationKey, {}, { optional: true }) !== validationKey) return t(validationKey);
+  }
   const ecLimit = /^(Invalid (inlet|outlet) EC limits|EC range exceeds approved (inlet|outlet) limits)$/.exec(message);
   if (ecLimit) {
     const side = industrialText(t, ecLimit[2] || ecLimit[3]);
     return industrialText(t, ecLimit[2] ? "Invalid {side} EC limits" : "EC range exceeds approved {side} limits", { side });
   }
-  for (const [pattern, source] of errorPatterns) {
+  for (const [pattern, source, parameter = "field"] of errorPatterns) {
     const match = pattern.exec(message);
-    if (match) return industrialText(t, source, { field: match[1] });
+    if (match) return industrialText(t, source, { [parameter]: match[1] });
   }
   return message;
+}
+
+export function industrialError(t, error) {
+  const message = String(error?.message ?? error ?? "");
+  // Preserve validation location and type, without rendering submitted input or internal context.
+  const detail = error?.detail;
+  if (Array.isArray(detail)) {
+    const rows = detail.flatMap(item => {
+      if (typeof item === "string") return [industrialErrorMessage(t, item)];
+      if (typeof item?.msg !== "string") return [];
+      const location = Array.isArray(item.loc) ? item.loc.map(String).join(".") : "";
+      const type = typeof item.type === "string" ? item.type : "";
+      return [[location, industrialErrorMessage(t, item.msg), type].filter(Boolean).join(" · ")];
+    });
+    if (rows.length) return rows.join(" | ");
+  }
+  return industrialErrorMessage(t, message);
 }

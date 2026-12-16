@@ -163,7 +163,7 @@
   :is(#mobileAtlas .atlas-hero h2, #waterLab #waterLabTitle, #soilTestDialog .sl-hero h2, #plantTissueDialog .tm-hero h2, #climateV4 .cl-hero h2, #industrialOverview .hero h1, #nutritionOverview #nutritionTitle) {
     color: var(--ag-module-accent);
     font-size: var(--ag-hero-title-size);
-    line-height: 1.35;
+    line-height: var(--ag-type-leading-1d35);
     overflow-wrap: break-word;
   }
 

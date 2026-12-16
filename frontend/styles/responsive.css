@@ -208,7 +208,7 @@
 
   :is(#mobileAtlas, #soilTestDialog, #waterLab, #plantTissueDialog, #climateV4, #climateDetailPanel, #nutritionOverview, #stockSolutionPanel, #mobileSettings) button {
     white-space: normal;
-    line-height: 1.25;
+    line-height: var(--ag-type-leading-1d25);
   }
 
   :is(#soilTestDialog, #waterLab, #plantTissueDialog, #climateDetailPanel, #stockSolutionPanel, #mobileSettings) :is(input, select, textarea) {
