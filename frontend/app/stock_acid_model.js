@@ -1,5 +1,5 @@
 import { parseAssayInput } from "./formatting.js";
-import { stockScientificContract, ureaSulfuricMassExceeds, acidEndpointRaisesPh, acidRaisesAlkalinity } from "./stock_scientific_contract.js";
+import { stockScientificContract, finiteWithinScientificBounds as withinBounds, ureaSulfuricMassExceeds, acidEndpointRaisesPh, acidRaisesAlkalinity } from "./stock_scientific_contract.js";
 
 // Generated from the backend schema; offline operation needs no network.
 export const defaultAcidBank = Object.freeze({
@@ -37,11 +37,6 @@ export function manualAcidSolveSettings(settings, adjusters) {
 }
 
 // Draft presentation keeps its own required/optional state; numeric bounds come from Python.
-function withinBounds(value, rule) {
-  return (rule.gt == null || value > rule.gt) && (rule.ge == null || value >= rule.ge)
-    && (rule.lt == null || value < rule.lt) && (rule.le == null || value <= rule.le);
-}
-
 const fieldValidator = (group, key) => value => withinBounds(value, stockScientificContract[group][key]);
 
 const acidFields = {

@@ -1,4 +1,4 @@
-import { stockScientificContract as contract } from "./stock_scientific_contract.js";
+import { stockScientificContract as contract, finiteWithinScientificBounds } from "./stock_scientific_contract.js";
 
 export const temperatureFields = [
   ["temperature_min_c", "stock.temperatureMin"],
@@ -31,12 +31,11 @@ export const CHEMISTRY_BASES = [...contract.chemistryBases];
 export function explicitChemistryPointsValid(points) {
   if (points == null) return true;
   if (typeof points !== "object" || Array.isArray(points) || Object.keys(points).length > contract.points.max_length) return false;
-  return Object.values(points).every(point => point != null && Number.isFinite(point.temperature_c)
-    && point.temperature_c >= contract.temperature.ge && point.temperature_c <= contract.temperature.le
-    && (point.measured_ph == null || Number.isFinite(point.measured_ph) && point.measured_ph >= contract.measuredPh.ge && point.measured_ph <= contract.measuredPh.le)
+  return Object.values(points).every(point => point != null && finiteWithinScientificBounds(point.temperature_c, contract.temperature)
+    && (point.measured_ph == null || finiteWithinScientificBounds(point.measured_ph, contract.measuredPh))
     && contract.phaseScopes.includes(point.phase_scope)
     && Array.isArray(point.streams) && point.streams.length >= contract.streams.min_length && point.streams.length <= contract.streams.max_length
-    && point.streams.every(stream => stream != null && Number.isFinite(stream.solvent_kg) && stream.solvent_kg > contract.solvent.gt
+    && point.streams.every(stream => stream != null && finiteWithinScientificBounds(stream.solvent_kg, contract.solvent)
       && Number.isFinite(stream.residual_charge_eq_per_kg_water)
       && Number.isFinite(stream.totals_mol_per_kg_water?.[contract.chemistryRequiredComponent])
       && Object.entries(stream.totals_mol_per_kg_water).every(([key, value]) =>

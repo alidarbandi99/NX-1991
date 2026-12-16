@@ -95,6 +95,18 @@ export const stockScientificContract = {
       "ge": 0
     }
   },
+  "solutionFields": {
+    "solvent_kg_per_l": {
+      "gt": 0
+    },
+    "inorganic_carbon_mmol_per_l": {
+      "ge": 0
+    },
+    "measured_final_ph": {
+      "ge": 0,
+      "le": 14
+    }
+  },
   "endpointFields": {
     "product_g_per_l_water": {
       "ge": 0
@@ -139,6 +151,11 @@ export const stockScientificContract = {
     }
   }
 };
+
+export function finiteWithinScientificBounds(value, rule) {
+  return Number.isFinite(value) && (rule.gt == null || value > rule.gt) && (rule.ge == null || value >= rule.ge)
+    && (rule.lt == null || value < rule.lt) && (rule.le == null || value <= rule.le);
+}
 
 export function ureaSulfuricMassExceeds(nitrogen_wt_percent, sulfur_wt_percent) {
   return nitrogen_wt_percent / 100 * 60.056 / 28.014 + sulfur_wt_percent / 100 * 98.079 / 32.06 > 1;

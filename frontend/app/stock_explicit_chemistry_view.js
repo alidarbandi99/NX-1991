@@ -1,5 +1,6 @@
 import { createButton } from "./dom.js";
 import { numericDraft } from "./formatting.js";
+import { stockScientificContract as contract } from "./stock_scientific_contract.js";
 import { CHEMISTRY_BASES } from "./stock_chemistry_model.js";
 export { temperatureFields, chemistryFields, stockNumericDraftValid, CHEMISTRY_BASES, explicitChemistryPointsValid } from "./stock_chemistry_model.js";
 export { stockChemistryLines } from "./stock_chemistry_report.js";
@@ -72,11 +73,11 @@ export function renderExplicitChemistryPoints({ parent, settings, t, changed, re
       streamGroup.append(streamLegend);
       field(streamGroup, t("pointForm.solvent") + " (kg)", stream, "solvent_kg");
       field(streamGroup, t("stock.chemistryCharge") + " (eq/kg)", stream, "residual_charge_eq_per_kg_water");
-      for (const key of CHEMISTRY_BASES) field(streamGroup, key + " (mol/kg)", stream.totals_mol_per_kg_water, key, key !== "CO3-2");
-      button(streamGroup, "pointForm.removeStream", () => point.streams.splice(index, 1), point.streams.length === 1);
+      for (const key of CHEMISTRY_BASES) field(streamGroup, key + " (mol/kg)", stream.totals_mol_per_kg_water, key, key !== contract.chemistryRequiredComponent);
+      button(streamGroup, "pointForm.removeStream", () => point.streams.splice(index, 1), point.streams.length === contract.streams.min_length);
       group.append(streamGroup);
     }
-    button(group, "pointForm.addStream", () => point.streams.push(blankStream()), point.streams.length >= 13);
+    button(group, "pointForm.addStream", () => point.streams.push(blankStream()), point.streams.length >= contract.streams.max_length);
     button(group, "pointForm.removePoint", () => {
       delete points[name];
       if (!Object.keys(points).length) delete settings.chemistry_points;
@@ -88,7 +89,7 @@ export function renderExplicitChemistryPoints({ parent, settings, t, changed, re
     while (Object.prototype.hasOwnProperty.call(points, "P" + index)) index++;
     points["P" + index] = blankPoint();
     settings.chemistry_points = points;
-  }, Object.keys(points).length >= 16);
+  }, Object.keys(points).length >= contract.points.max_length);
   parent.append(details);
 }
 

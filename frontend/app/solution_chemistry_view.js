@@ -1,12 +1,13 @@
 import { qs, qsa } from "./dom.js";
 import { parseAssayInput } from "./formatting.js";
+import { stockScientificContract as contract, finiteWithinScientificBounds } from "./stock_scientific_contract.js";
+import { stockAcidReasonLabel } from "../i18n/nutrition.js";
 
 const fields = {
-  temperature_c: { min: 5, max: 45 },
-  solvent_kg_per_l: { min: 0, exclusive: true },
-  inorganic_carbon_mmol_per_l: { min: 0 },
-  measured_final_ph: { min: 0, max: 14, optional: true },
-  residual_charge_eq_per_kg_water: { min: -Infinity, optional: true },
+  temperature_c: contract.temperature,
+  ...contract.solutionFields,
+  measured_final_ph: { ...contract.solutionFields.measured_final_ph, optional: true },
+  residual_charge_eq_per_kg_water: { optional: true },
 };
 
 export function createSolutionChemistryView({ panel, t, format, onChange }) {
@@ -26,10 +27,10 @@ export function createSolutionChemistryView({ panel, t, format, onChange }) {
     const values = { phase_scope: scope.value, allocate_solids: allocate.checked };
     for (const input of inputs) {
       const key = input.dataset.chemistryKey;
-      const { min, max = Infinity, optional, exclusive } = fields[key];
+      const rule = fields[key];
       const value = parseAssayInput(input.value);
-      if (value === null && optional) continue;
-      if (!Number.isFinite(value) || value < min || value > max || (exclusive && value === min)) {
+      if (value === null && rule.optional) continue;
+      if (!finiteWithinScientificBounds(value, rule)) {
         throw new RangeError(t("chemistry.invalidInput"));
       }
       values[key] = value;
@@ -61,7 +62,7 @@ export function createSolutionChemistryView({ panel, t, format, onChange }) {
       lines.push(`${t(label)} ${format(report.ph)}`);
     }
     if (report.missing?.length) lines.push(`${t("stock.chemistryMissing")} · ${report.missing.join(", ")}`);
-    if (report.reason) lines.push(`${t("stock.chemistryLimit")} · ${report.details || report.reason}`);
+    if (report.reason) lines.push(`${t("stock.chemistryLimit")} · ${report.details || stockAcidReasonLabel(t, report.reason)}`);
     for (const [phase, info] of Object.entries(report.phases || {})) {
       if (Number.isFinite(info.saturation_index)) lines.push(`${phase} · SI ${format(info.saturation_index)}`);
     }
