@@ -2341,8 +2341,16 @@ CLIMATE_TRANSLATION_BINDINGS = {
         "climate_visuals.js", "climate_workspace.js")},
     **{name: () for name in ("climate_approved_settings.js", "climate_quick_edit.js", "climate_v4_messages.js")},
 }
-CLIMATE_FRONTEND_REVIEW_SHA256 = "0fdd4bdf410c25a4a00f9ad110dd4de91f04f1f7182c83049ea2bd40c8cfec38"
+CLIMATE_FRONTEND_REVIEW_SHA256 = "979189e65d39f45d9dbb0c94d8020a8bb640d1b8f94e85da045a626a643187e8"
 CLIMATE_FRONTEND_SITE_REVIEWS = {
+    "1da9e393a925b4f942ef": ("controller", "Climate archive read error is rendered in the climate report status through the shared translation runtime"),
+    "b60179cedc20efe33735": ("controller", "Climate report archive selection invokes its own renderer without changing the scientific reading"),
+    "f9a226302ba0ba15a05e": ("report_adapter", "Climate copy control delegates actual rendered text extraction and clipboard access to shared services"),
+    "c6830b89bdab2e83c516": ("controller", "Climate save control requests validation through the workspace and archives only its accepted session report"),
+    "af62e9af7b51f16c5036": ("controller", "Climate archive write result uses its localized success label or the central save failure label"),
+    "21f0b9f74d47529e1ea6": ("report_adapter", "Climate current-reading print requires the session report and delegates to the central printer"),
+    "66343e5d18d5026dbe6a": ("report_adapter", "Climate journal print requires saved entries and delegates to the central printer"),
+    "78a93dc4d08af77f9281": ("controller", "Climate archive delegates read failures to the consuming report status callback"),
     "5d2adb3645ab81da6c54": ("storage", "Workspace reads its historical climate draft namespace through shared storage"),
     "85c6ef5d63312e4d45b4": ("storage", "Latest climate reading uses historical dashboard compatibility key through shared storage"),
     "844be1ef362c93ac1e70": ("storage", "Only persisted readings update the latest climate record through shared storage"),
@@ -2357,6 +2365,15 @@ CLIMATE_FRONTEND_SITE_REVIEWS = {
 }
 
 
+# Finite values traced to physicsFields in climate_shared_context.js and the
+# advice code branches in climate_core/manual_advice.py, not arbitrary API text.
+CLIMATE_FINITE_REVIEW_KEYS = {
+    "2eecafa66caa777e5352": ("air_vpd_kpa", "leaf_vpd_kpa", "dewpoint_c"),
+    "c887252e31bd32f1b4ec": ("condensation", "leaf_missing", "outside_missing", "drying_gradient",
+                              "moistening_gradient", "no_gradient", "below_target", "above_target", "within_target"),
+}
+
+
 def review_climate_frontend(root, rows, frontend):
     """Verify finite translation calls and the reviewed storage/rendering bindings."""
     if frontend["errors"] or frontend["missingBindings"] or frontend["cycles"]:
@@ -2364,7 +2381,10 @@ def review_climate_frontend(root, rows, frontend):
     prefix = "frontend/app/climate/"
     paths = sorted({prefix + name for name in CLIMATE_TRANSLATION_BINDINGS} | {
         prefix + "report_archive.js", "frontend/app/science_modules.js", "frontend/app/main.js",
-        "frontend/i18n/runtime.js", "frontend/i18n/catalogs.js", "frontend/app/storage.js"})
+        "frontend/i18n/runtime.js", "frontend/i18n/catalogs.js", "frontend/app/storage.js",
+        "frontend/app/dom.js", "frontend/app/farmer_report.js", "frontend/app/report_export.js",
+        "frontend/app/download.js", "frontend/app/notifications.js", prefix + "climate_session.js",
+        "frontend/index.html", "src/horticalc/science_reference/climate_core/manual_advice.py"})
     proof = [[path, hashlib.sha256((root / path).read_bytes()).hexdigest(),
               frontend["forward"].get(path, []), frontend["reverse"].get(path, [])] for path in paths]
     digest = hashlib.sha256(json.dumps(proof, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -2395,7 +2415,9 @@ def review_climate_frontend(root, rows, frontend):
                 continue
             if kind == "typography" and not {"--ag-type-size-13px"} <= definitions:
                 continue
-            status = "Authorized shared infrastructure or adapter" if kind != "nonlinguistic" else "Canonically centralized"
+            status = ("Independent responsibility with correct ownership" if kind == "controller"
+                      else "Canonically centralized" if kind == "nonlinguistic"
+                      else "Authorized shared infrastructure or adapter")
             row.update(resolution_status=status, current_owner=path, correct_destination_owner=path,
                        required_action="Preserve the verified owner", ownership_evidence={
                            "responsibility": responsibility, "reviewed_binding_graph_sha256": digest})
@@ -2403,7 +2425,21 @@ def review_climate_frontend(root, rows, frontend):
         if row["category"] != "frontend_t" or not path.startswith(prefix):
             continue
         site = sites.get((path, row["line"], row["symbol"], row["evidence"]))
-        if not site or not site.get("alternatives"):
+        if not site:
+            continue
+        finite = CLIMATE_FINITE_REVIEW_KEYS.get(row["audit_id"])
+        if finite:
+            keys = ["science." + key for key in finite]
+            values = [catalogs[locale].get(key) for key in keys for locale in sorted(catalogs)]
+            if not all(isinstance(value, str) and value.strip() and not re.search(r"\{[A-Za-z0-9_]+\}", value) for value in values):
+                continue
+            row.update(resolution_status="Canonically centralized", current_owner=path,
+                       correct_destination_owner=path, required_action="Preserve the verified owner",
+                       ownership_evidence={"responsibility": "Finite report keys traced to climate scientific or field contracts",
+                                           "resolved_keys": keys, "locales": sorted(catalogs), "placeholders": [],
+                                           "reviewed_binding_graph_sha256": digest})
+            continue
+        if not site.get("alternatives"):
             continue
         expression, binding = site["expression"], site.get("definition") or {}
         if expression.startswith("i18n.t(") and binding.get("name") == "i18n":

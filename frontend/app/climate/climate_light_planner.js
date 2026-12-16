@@ -1,3 +1,4 @@
+import { createElement as node } from "../dom.js";
 import { bindDliTargetPicker } from "./climate_target_picker.js";
 import { renderLightVisuals } from "./climate_visuals.js";
 import { copyText } from "../notifications.js";
@@ -6,11 +7,7 @@ import { parseAssayInput } from "../formatting.js";
 import { climateDetailText } from "./climate_v4_messages.js";
 import { manualReadingContext, climateImportLabel } from "./climate_shared_context.js";
 
-function node(tag, text) {
-  const item = document.createElement(tag);
-  if (text !== undefined) item.textContent = text;
-  return item;
-}
+
 
 function minute(value) {
   if (!/^\d{2}:\d{2}$/.test(value)) throw new Error("HH:MM");
@@ -38,7 +35,7 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
     refreshBankSelect(control, [...Object.keys(referenceBank?.lux_per_ppfd || {}), "calibrated"], "lightSpectrum_");
   }
   function translated(tag, key) {
-    const item = node(tag, t(key));
+    const item = node(tag, undefined, t(key));
     localized.push([item, key]);
     return item;
   }
@@ -100,7 +97,7 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
   function addRow() {
     const wrap = node("div");
     wrap.className = "cl-interval";
-    const heading=node("h3",climateDetailText(i18n.getLocale(),"interval"));
+    const heading=node("h3",undefined, climateDetailText(i18n.getLocale(),"interval"));
     const grid=node("div");grid.className="climate-grid";
     wrap.append(heading,grid);
     const start = node("input"), end = node("input");
@@ -140,16 +137,16 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
   function render() {
     output.replaceChildren();
     if (!result) return;
-    if (importedContext) output.append(node("p",climateImportLabel(i18n,importedContext)));
+    if (importedContext) output.append(node("p",undefined, climateImportLabel(i18n,importedContext)));
     const nf = new Intl.NumberFormat(i18n.getLocale(), {maximumFractionDigits:3});
-    const metric = (key, value, unit) => output.append(node("p", t(key) + ": " + (value == null ? "—" : nf.format(value) + " " + unit)));
+    const metric = (key, value, unit) => output.append(node("p", undefined, t(key) + ": " + (value == null ? "—" : nf.format(value) + " " + unit)));
     metric("lightCoverage",result.coverage_percent,"%");
     metric("lightPartial",result.integrated_partial_mol_m2,"mol/m²");
     metric("lightDli",result.dli_mol_m2_day,"mol/m²/day");
     metric("lightMean",result.mean_ppfd_over_recorded_intervals,"µmol/m²/s");
     if (result.crop_reference) {
-      output.append(node("p", t("lightCropRange") + ": " + nf.format(result.crop_reference.min) + "–" + nf.format(result.crop_reference.max) + " mol/m²/day"));
-      if (result.crop_reference_status) output.append(node("p", t("expert_" + result.crop_reference_status)));
+      output.append(node("p", undefined, t("lightCropRange") + ": " + nf.format(result.crop_reference.min) + "–" + nf.format(result.crop_reference.max) + " mol/m²/day"));
+      if (result.crop_reference_status) output.append(node("p", undefined, t("expert_" + result.crop_reference_status)));
     }
     metric("lightTarget",result.target_dli,"mol/m²/day");
     metric("lightMinimumMet",result.crop_minimum_met_percent,"%");
@@ -160,12 +157,12 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
     renderLightVisuals(output,result,t,value=>nf.format(value));
     metric("lightRemaining",result.remaining_deficit_at_available_hours,"mol/m²/day");
     for (const row of result.intervals) {
-      output.append(node("p", row.start_minute + "–" + row.end_minute + " min: " + nf.format(row.canopy_ppfd) + " µmol/m²/s; " + nf.format(row.integrated_mol_m2) + " mol/m²"));
+      output.append(node("p", undefined, row.start_minute + "–" + row.end_minute + " min: " + nf.format(row.canopy_ppfd) + " µmol/m²/s; " + nf.format(row.integrated_mol_m2) + " mol/m²"));
     }
-    if (result.dli_mol_m2_day === null) output.append(node("p",t("lightIncomplete")));
-    if (result.within_available_lighting_hours === false) output.append(node("p",t("lightHoursInsufficient")));
-    if (result.conversion_is_spectral_estimate) output.append(node("p",t("lightSpectralEstimate")));
-    output.append(node("p", t("lightAdvisory")));
+    if (result.dli_mol_m2_day === null) output.append(node("p",undefined, t("lightIncomplete")));
+    if (result.within_available_lighting_hours === false) output.append(node("p",undefined, t("lightHoursInsufficient")));
+    if (result.conversion_is_spectral_estimate) output.append(node("p",undefined, t("lightSpectralEstimate")));
+    output.append(node("p", undefined, t("lightAdvisory")));
     // Sources remain in the structured export and reference bank.
   }
   async function calculate() {
@@ -202,9 +199,9 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
     const snapshot=getSnapshot();
     const format=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:2});
     for (const [key,point] of [["climateInsidePpfd",snapshot?.inside],["climateOutsidePpfd",snapshot?.outside]]) {
-      if(Number.isFinite(point?.ppfd_umol_m2_s)) sourceNotice.append(node("p",t(key)+" · "+format.format(point.ppfd_umol_m2_s)+" µmol/m²/s"));
+      if(Number.isFinite(point?.ppfd_umol_m2_s)) sourceNotice.append(node("p",undefined, t(key)+" · "+format.format(point.ppfd_umol_m2_s)+" µmol/m²/s"));
     }
-    if ([snapshot?.inside,snapshot?.outside].some(point=>point?.method==="spectral_estimate")) sourceNotice.append(node("p",t("lightSpectralEstimate")));
+    if ([snapshot?.inside,snapshot?.outside].some(point=>point?.method==="spectral_estimate")) sourceNotice.append(node("p",undefined, t("lightSpectralEstimate")));
   }
   function syncReading(reading) {
     const selected=reading?.crop && Object.keys(referenceBank?.crop_dli || {}).includes(reading.crop)?reading.crop:"";

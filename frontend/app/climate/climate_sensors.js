@@ -1,3 +1,4 @@
+import { createElement as node } from "../dom.js";
 import { renderClimateHistoryVisuals } from "./climate_visuals.js";
 import { referenceBars, reportVisuals } from "../report_visuals.js";
 import { copyText } from "../notifications.js";
@@ -7,14 +8,10 @@ import { journalClimateObservations } from "./climate_shared_context.js";
 export function mountClimateSensors({ api, i18n, exportReport }) {
   const root=document.getElementById("climateSensorsForm");
   const t=key=>i18n.t("science."+key);
-  const node=(tag,text)=>{
-    const item=document.createElement(tag);
-    if(text!==undefined) item.textContent=text;
-    return item;
-  };
+
   const labels=[];
   function translated(tag,key) {
-    const item=node(tag,t(key));
+    const item=node(tag,undefined, t(key));
     labels.push([item,key]);
     return item;
   }
@@ -42,15 +39,15 @@ export function mountClimateSensors({ api, i18n, exportReport }) {
   function render(){
     output.replaceChildren();
     if(!report) return;
-    if(source==="manual_journal") output.append(node("p",t("climateJournalSource")));
+    if(source==="manual_journal") output.append(node("p",undefined, t("climateJournalSource")));
     const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3});
     function metric(key,value,unit){
-      if(Number.isFinite(value)) output.append(node("p",t(key)+": "+nf.format(value)+" "+unit));
+      if(Number.isFinite(value)) output.append(node("p",undefined, t(key)+": "+nf.format(value)+" "+unit));
     }
     for(const s of report.streams){
-      output.append(node("h3",s.zone_id+" / "+s.sensor_id));
-      output.append(node("p",t("sensorSamples")+": "+s.samples+" | "+s.latest.timestamp));
-      output.append(node("p",t("sensor_"+s.timeliness_status)));
+      output.append(node("h3",undefined, s.zone_id+" / "+s.sensor_id));
+      output.append(node("p",undefined, t("sensorSamples")+": "+s.samples+" | "+s.latest.timestamp));
+      output.append(node("p",undefined, t("sensor_"+s.timeliness_status)));
       metric("sensorAge",s.latest_age_minutes,"min");
       metric("air_temp_c",s.latest.air_temp_c,"°C");
       metric("rh_percent",s.latest.rh_percent,"%");
@@ -63,7 +60,7 @@ export function mountClimateSensors({ api, i18n, exportReport }) {
       metric("rootzone_vwc_percent",s.latest.rootzone_vwc_percent,"%");
       function comparison(row){
         if(!row) return;
-        output.append(node("p",t(row.metric)+": "+nf.format(row.observed)+" | "+
+        output.append(node("p",undefined, t(row.metric)+": "+nf.format(row.observed)+" | "+
           nf.format(row.reference_min)+"–"+nf.format(row.reference_max)+" | "+t("sensor_"+row.status)));
       }
       for(const row of s.reference_comparisons) comparison(row);
@@ -85,9 +82,9 @@ export function mountClimateSensors({ api, i18n, exportReport }) {
         const entries=entriesByDay.get(chartDay.value) || [];
         renderClimateHistoryVisuals(history,entries,t,value=>nf.format(value));
       }
-      if(s.daily.length){const label=node("label",t("journalDate"));label.append(chartDay);output.append(label,history);chartDay.addEventListener("change",renderStreamDay);renderStreamDay();}
+      if(s.daily.length){const label=node("label",undefined, t("journalDate"));label.append(chartDay);output.append(label,history);chartDay.addEventListener("change",renderStreamDay);renderStreamDay();}
       for(const day of s.daily){
-        output.append(node("h4",day.local_date));
+        output.append(node("h4",undefined, day.local_date));
         metric("sensorDailyMeanTemp",day.mean_air_temp_c_sampled,"°C");
         metric("sensorDailyMinTemp",day.min_air_temp_c_sampled,"°C");
         metric("sensorDailyMaxTemp",day.max_air_temp_c_sampled,"°C");
@@ -99,19 +96,19 @@ export function mountClimateSensors({ api, i18n, exportReport }) {
         comparison(day.reference_comparison);
         const timing=day.leaf_vpd_target_time;
         if(timing){
-          output.append(node("p",t("leafTargetTime")+" · "+nf.format(timing.minimum_kpa)+"–"+nf.format(timing.maximum_kpa)+" kPa · "+timing.reference));
+          output.append(node("p",undefined, t("leafTargetTime")+" · "+nf.format(timing.minimum_kpa)+"–"+nf.format(timing.maximum_kpa)+" kPa · "+timing.reference));
           metric("leafTargetCoverage",100*timing.coverage_fraction,"%");
           metric("leafTargetCovered",timing.covered_seconds/3600,"h");
           if(Number.isFinite(timing.estimated_in_target_percent_of_covered_time)){
             const meter=node("meter");meter.min=0;meter.max=100;meter.value=timing.estimated_in_target_percent_of_covered_time;meter.setAttribute("aria-label",t("leafTargetTime"));output.append(meter);
             metric("leafTargetTime",timing.estimated_in_target_percent_of_covered_time,"%");
             metric("leafTargetHours",timing.estimated_in_target_seconds/3600,"h");
-          } else output.append(node("p",t("leafTargetNoIntervals")));
-          output.append(node("p",t("leafTargetTimeNote")));
+          } else output.append(node("p",undefined, t("leafTargetNoIntervals")));
+          output.append(node("p",undefined, t("leafTargetTimeNote")));
         }
-        for(const warning of day.warnings) output.append(node("p",t("sensor_"+warning)));
+        for(const warning of day.warnings) output.append(node("p",undefined, t("sensor_"+warning)));
       }
-      for(const warning of s.warnings) output.append(node("p",t("sensor_"+warning)));
+      for(const warning of s.warnings) output.append(node("p",undefined, t("sensor_"+warning)));
     }
     copy.disabled=print.disabled=download.disabled=false;
   }

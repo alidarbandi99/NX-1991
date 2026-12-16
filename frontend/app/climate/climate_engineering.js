@@ -1,3 +1,4 @@
+import { createElement as el } from "../dom.js";
 import { pairedValueBars, reportVisuals } from "../report_visuals.js";
 import { copyText } from "../notifications.js";
 import { printFarmerReport } from "../farmer_report.js";
@@ -71,11 +72,7 @@ const forcing = [
   ["net_water_vapor_kg_h"],
 ];
 
-function el(tag, text) {
-  const item = document.createElement(tag);
-  if (text !== undefined) item.textContent = text;
-  return item;
-}
+
 
 function formFields(spec, label, changed) {
   const grid = el("div");
@@ -83,12 +80,12 @@ function formFields(spec, label, changed) {
   const optional = el("div");
   optional.className = "climate-grid";
   const controls = spec.map(([key,type]) => {
-    const wrapper = el("label"), title = el("span",label(key));
+    const wrapper = el("label"), title = el("span",undefined, label(key));
     const input = el(type === "geometry" ? "select" : "input");
     input.dataset.climateField = key;
     if (type === "geometry") {
       for (const value of ["rollup","hinged"]) {
-        const option = el("option",label(value));
+        const option = el("option",undefined, label(value));
         option.value = value;
         input.append(option);
       }
@@ -195,7 +192,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
   function appendGroup(parent,g) {
     parent.append(g.grid);
     if (!g.optional.children.length) return;
-    const details=el("section"), summary=el("h3",detailText("advanced"));
+    const details=el("section"), summary=el("h3",undefined, detailText("advanced"));
     details.className="cl-advanced";
     captions.push([summary,"advanced"]);
     details.append(summary,g.optional);
@@ -203,7 +200,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
     g.optional.dispatchEvent(new Event("climate-group-ready"));
   }
   function button(key, action) {
-    const b=el("button",t(key));
+    const b=el("button",undefined, t(key));
     b.type="button";
     b.dataset.clControl=({engCalculate:"calculate",engAdd:"add",engRemove:"remove",engCopy:"copy",climatePrint:"print",export:"export"})[key] || key;
     b.addEventListener("click",action);
@@ -224,7 +221,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
     return g;
   }
   const main=group(spec);
-  const requiredHeading=el("h3",detailText("required"));
+  const requiredHeading=el("h3",undefined, detailText("required"));
   captions.push([requiredHeading,"required"]);
   const sourceNotice=el("p");
   sourceNotice.setAttribute("role","status");
@@ -246,7 +243,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
     lower=group(opening);
     upper=group(opening);
     for (const [g,key] of [[lower,"engLower"],[upper,"engUpper"]]) {
-      const h=el("h3",t(key));
+      const h=el("h3",undefined, t(key));
       texts.push([h,key]);
       root.append(h);
       appendGroup(root,g);
@@ -257,7 +254,7 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
     const g=group(forcing), wrap=el("div");
     steps.push(g);
     wrap.className="cl-interval";
-    const heading=el("h3",detailText("scenarioStep"));
+    const heading=el("h3",undefined, detailText("scenarioStep"));
     captions.push([heading,"scenarioStep"]);
     wrap.append(heading);
     appendGroup(wrap,g);
@@ -284,13 +281,13 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
   function renderNumbers(data,parent) {
     const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3});
     for (const key of resultNames) {
-      if (Number.isFinite(data[key])) parent.append(el("p",label(key)+": "+nf.format(data[key])));
+      if (Number.isFinite(data[key])) parent.append(el("p",undefined, label(key)+": "+nf.format(data[key])));
     }
   }
   function render() {
     output.replaceChildren();
     if (!report) return;
-    if (importedContext) output.append(el("p",climateImportLabel(i18n,importedContext)));
+    if (importedContext) output.append(el("p",undefined, climateImportLabel(i18n,importedContext)));
     renderNumbers(report,output);
     const fmt = value => new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3}).format(value);
     const names = keys => keys.map(label);
@@ -302,24 +299,24 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
     ]);
     if (mode==="vent") {
       for (const [key,title] of [["lower_opening","engLower"],["upper_opening","engUpper"]]) {
-        output.append(el("h3",t(title)));
+        output.append(el("h3",undefined, t(title)));
         renderNumbers(report[key],output);
       }
     }
     if (mode==="dynamic") {
       const nf=new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3});
       for (const row of report.series) {
-        output.append(el("p",row.minute+" min | "+nf.format(row.air_temp_c)+" °C | "+
+        output.append(el("p",undefined, row.minute+" min | "+nf.format(row.air_temp_c)+" °C | "+
           nf.format(row.rh_percent)+" % | "+nf.format(row.air_vpd_kpa)+" kPa"+
           (row.leaf_vpd_kpa===null?"":" | "+nf.format(row.leaf_vpd_kpa)+" kPa")));
       }
-      if (report.termination) output.append(el("p",t("eng_"+report.termination.reason)+" · "+report.termination.minute+" min"));
+      if (report.termination) output.append(el("p",undefined, t("eng_"+report.termination.reason)+" · "+report.termination.minute+" min"));
     }
-    if (mode==="vent") output.append(el("p",t(report.feasible ? "ventFeasible" : "ventInfeasible")));
-    if (mode==="engineering" && report.extra_drying_airflow_m3_h === null) output.append(el("p",t("ventDryingUnavailable")));
-    if (mode==="engineering" && report.within_declared_opening_limit === false) output.append(el("p",t("ventInfeasible")));
-    if (mode==="thermal") output.append(el("p",t("thermal_"+report.capacity_status)));
-    output.append(el("p",t("engNoControl")));
+    if (mode==="vent") output.append(el("p",undefined, t(report.feasible ? "ventFeasible" : "ventInfeasible")));
+    if (mode==="engineering" && report.extra_drying_airflow_m3_h === null) output.append(el("p",undefined, t("ventDryingUnavailable")));
+    if (mode==="engineering" && report.within_declared_opening_limit === false) output.append(el("p",undefined, t("ventInfeasible")));
+    if (mode==="thermal") output.append(el("p",undefined, t("thermal_"+report.capacity_status)));
+    output.append(el("p",undefined, t("engNoControl")));
   }
   async function calculate() {
     invalidate();
