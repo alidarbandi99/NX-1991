@@ -27,6 +27,9 @@ One product core: src/horticalc; API and UI are adapters, not competing scientif
 
 ## Engineering and documents
 
+For any nutrition design or code change, read and obey [the nutrition module architecture contract](docs/NUTRITION-MASTER-ARCHITECTURE-FA.md). This is an ownership contract, not a second roadmap; it does not change climate scope.
+
+
 Standing owner instruction (2026-12-15): When checking CI, tests or APK builds, automatically investigate every observed actionable failure, correct its verified root cause in Ali/main, and trigger and verify focused and full regression again within available execution access. Do not stop merely to report a failure or ask the owner to repeat the repair instruction. Never delete or weaken tests, suppress lint, change scientific tolerances or bypass safety gates to obtain a pass. Report only concise verified outcomes and genuine blockers (including pending external CI); do not claim unattended work or successful tests/artifacts without evidence. This standing authorization does not authorize unrelated changes or publishing releases.
 
 Plan → Edit → Verify. Source of truth: src/horticalc/, api/, frontend/, data/, recipes/, scripts/, tests/ and .github/. Use existing utilities and patterns; no additional dependencies, scientific algorithm changes, architecture redesign or features outside approved scope. Migrate persisted records explicitly when necessary; no silent compatibility shims. Use shared formatting, units, clipboard and translation services; keep user inputs and scientific identifiers unchanged by locale.
