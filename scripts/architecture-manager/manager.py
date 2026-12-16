@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""AGRINEST source architecture assistant. Never writes to input source or contacts GitHub."""
+import argparse, ast, collections, fnmatch, hashlib, json, os, posixpath, re, shutil, subprocess, sys, tempfile, zipfile
+from pathlib import Path, PurePosixPath
+from html.parser import HTMLParser
+HOME=Path(__file__).resolve().parent
+# Reuse existing locked repository dependencies; NODE_PATH can supply offline parsers.
+NODE_ENV=dict(os.environ)
+try:
+    global_modules=subprocess.check_output(['npm','root','-g'],text=True,timeout=10).strip()
+    NODE_ENV['NODE_PATH']=os.pathsep.join(filter(None,[NODE_ENV.get('NODE_PATH'),global_modules,str(Path(global_modules)/'ts-node'/'node_modules')]))
+except (OSError,subprocess.SubprocessError):
+    pass
+PROFILE=json.loads((HOME/'ownership.json').read_text())
+SKIP={'.git','node_modules','__pycache__','.venv','dist','build'}
+TEXT={'.py','.js','.mjs','.cjs','.css','.html','.svg','.json','.md','.toml','.yml','.yaml','.ts','.tsx','.jsx','.sh'}
+def match(p,patterns): return any(fnmatch.fnmatchcase(p,x) for x in patterns)
+def sha(b): return hashlib.sha256(b).hexdigest()
+def inventory(root):
+    out={}
+    for p in sorted(root.rglob('*')):
+        if any(x in SKIP for x in p.relative_to(root).parts): continue
+        if p.is_symlink(): raise ValueError(f'Symlink not supported: {p}')
+        if p.is_file(): out[p.relative_to(root).as_posix()]=sha(p.read_bytes())
+    return out
+
+def owner(p):
+    return next((d for d,patterns in PROFILE['rules'] if match(p,patterns)),'unknown')
+def services(p): return [s for s,patterns in PROFILE['central_services'].items() if match(p,patterns)]
+def protected(p): return match(p,PROFILE['protected']) or p in PROFILE['shared_core'] or bool(services(p))
+def open_root(source, tmp):
+    if source.is_dir(): return source.resolve()
+    root=Path(tmp)/'input';root.mkdir()
+    with zipfile.ZipFile(source) as z:
+        if z.testzip(): raise ValueError('Corrupt archive')
+        if sum(i.file_size for i in z.infolist())>2_000_000_000: raise ValueError('Archive too large')
+        seen=set()
+        for i in z.infolist():
+            n=PurePosixPath(i.filename)
+            if n.is_absolute() or '..' in n.parts or '\\' in i.filename or ':' in i.filename or (i.external_attr>>16)&0o170000==0o120000: raise ValueError(f'Unsafe archive entry {i.filename}')
+            if i.filename in seen: raise ValueError('Duplicate archive entry')
+            seen.add(i.filename)
+            z.extract(i,root)
+            f=root/i.filename;mode=(i.external_attr>>16)&0o777
+            if mode and f.is_file(): f.chmod(mode)
+    dirs=list(root.iterdir());return dirs[0] if len(dirs)==1 and dirs[0].is_dir() else root
+class Markup(HTMLParser):
+    def __init__(self): super().__init__(convert_charrefs=True);self.rows=[]
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs);self.rows.append((self.getpos()[0],tag,a))
+    handle_startendtag=handle_starttag
+
+def scan(root):
+    files=inventory(root); issues=[]; edges=[]; symbols=[]; sites=[]; raw={}; refs=[]; duplicates=collections.defaultdict(list); tokens=set(); token_uses=[]; catalog_checks=[]; category=collections.Counter(); file_owners={p:owner(p) for p in files}; central={s:[p for p in files if s in services(p)] for s in PROFILE['central_services']}
+    def issue(kind,p,line,evidence,**extra):
+        rec={'kind':kind,'path':p,'line':line,'owner':owner(p),'evidence':evidence,**extra};rec['id']=sha(json.dumps(rec,sort_keys=True,ensure_ascii=False).encode())[:24];issues.append(rec)
+    def resolve(p,v,web=False):
+        if not v or v.startswith(('#','//','http:','https:','data:','mailto:','blob:','javascript:')):return None
+        v=v.split('?')[0].split('#')[0]
+        if v.startswith('/'):
+            base='frontend'+v if web or p.startswith('frontend/') else v[1:]
+        elif v.startswith('.') or web:base=posixpath.normpath(posixpath.join(posixpath.dirname(p),v))
+        else:return None
+        for x in (base,base+'.js',base+'/index.js'):
+            if x in files:return x
+        return ''
+    def edge(p,t,line,kind):
+        if t and t in files: edges.append({'from':p,'to':t,'line':line,'kind':kind})
+    runtime=[p for p in files if owner(p)!='evidence' and not match(p,['frontend/vendor/**','frontend/fonts/**','frontend/references/**','assets/**'])]
+    for p in files:
+        if owner(p)=='unknown':issue('unknown-file-owner',p,0,'No exact project ownership rule matches')
+    for p in runtime:
+        if Path(p).suffix not in TEXT:continue
+        try:raw[p]=(root/p).read_text(encoding='utf-8-sig')
+        except UnicodeError:issue('decode-error',p,0,'Non UTF-8 source');continue
+        s=raw[p]
+        if p.endswith('.py'):
+            try:t=ast.parse(s,filename=p)
+            except SyntaxError as e:issue('parse-error',p,e.lineno or 0,str(e));continue
+            for n in ast.walk(t):
+                if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):
+                    symbols.append({'path':p,'line':n.lineno,'name':n.name,'owner':owner(p),'kind':type(n).__name__})
+                    if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and len(n.body)>=3:
+                        key=ast.dump(ast.Module(body=n.body,type_ignores=[]),include_attributes=False);duplicates[sha(key.encode())].append((p,n.lineno,n.name))
+                if isinstance(n,(ast.Import,ast.ImportFrom)):
+                    names=[a.name for a in n.names] if isinstance(n,ast.Import) else [n.module or '']
+                    for mod in names:
+                        if isinstance(n,ast.ImportFrom) and n.level:
+                            prefix=Path(p).parent
+                            for _ in range(n.level-1):prefix=prefix.parent
+                            b=(prefix/Path(mod.replace('.','/'))).as_posix(); opts=[b+'.py',b+'/__init__.py']
+                        else:opts=[q for b in (mod.replace('.','/'),'src/'+mod.replace('.','/')) for q in (b+'.py',b+'/__init__.py')]
+                        dest=next((x for x in opts if x in files),None)
+                        if dest:edge(p,dest,n.lineno,'python-import')
+                        elif (isinstance(n,ast.ImportFrom) and n.level and mod) or mod.startswith('horticalc.'):issue('unresolved-python-import',p,n.lineno,mod)
+        elif p.endswith(('.html','.svg')):
+            h=Markup();h.feed(s)
+            for line,tag,a in h.rows:
+                for k,v in a.items():
+                    if v is None:continue
+                    if k in ('src','href') and tag in ('script','link','img','use'):
+                        t=resolve(p,v,True)
+                        if t:edge(p,t,line,'markup-reference')
+                        elif t=='':issue('unresolved-markup-reference',p,line,v)
+                    if k.startswith('data-i18n') or k in ('aria-label','title','style','font-family','font-size','fill','stroke'):
+                        sites.append({'path':p,'line':line,'kind':k,'value':v,'owner':owner(p)})
+    js=[p for p in raw if p.endswith(('.js','.mjs','.cjs','.css'))]
+    req={'root':str(root),'files':js,'module_roots':[]}
+    cp=subprocess.run(['node',str(HOME/'parse_frontend.cjs')],input=json.dumps(req),text=True,capture_output=True,timeout=240,env=NODE_ENV)
+    if cp.returncode:raise RuntimeError(cp.stderr[:2000])
+    parsed=json.loads(cp.stdout)
+    for e in parsed['errors']:issue('parse-error',e['file'],0,e['error'])
+    parsed_by={r['file']:r for r in parsed['rows']}
+    for r in parsed['rows']:
+        p=r['file']
+        for c in r.get('catalogs',[]):
+            languages=c['languages'];keys=set().union(*(set(x) for x in languages.values()));check={'path':p,'line':c['line'],'locales':sorted(languages),'keys':len(keys),'partial':c['partial']};catalog_checks.append(check)
+            if not c['partial'] and set(languages)==set(PROFILE['languages']):
+                for key in sorted(keys):
+                    missing=[l for l in PROFILE['languages'] if not languages[l].get(key,'').strip()]
+                    if missing:issue('catalog-local-key-review',p,c['line'],{'key':key,'missing_or_empty':missing})
+                    placeholders={l:sorted(re.findall(r'\{([\w.-]+)\}',languages[l].get(key,''))) for l in PROFILE['languages'] if l not in missing}
+                    if len({tuple(v) for v in placeholders.values()})>1:issue('catalog-placeholder-review',p,c['line'],{'key':key,'placeholders':placeholders})
+        for n in r['imports']:
+            dest=resolve(p,n['value']);n['target']=dest
+            if dest:edge(p,dest,n['line'],n['kind'])
+            elif dest=='':issue('unresolved-js-import',p,n['line'],n['value'])
+        for n in r['dynamic']:issue('dynamic-reference-review',p,n['line'],n['kind'])
+        for n in r['symbols']:symbols.append({'path':p,'owner':owner(p),**n})
+        for n in r['sites']:
+            sites.append({'path':p,'owner':owner(p),**n})
+            if n['kind'] in ('palette','typography') and re.search(r'#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(|\b\d+px\b',n['value']):issue('renderer-token-review',p,n['line'],n)
+        for d in r['css']:
+            prop=d['property'];v=d['value'];category['css_declarations']+=1
+            if prop.startswith('--'):tokens.add(prop)
+            for tok in re.findall(r'var\(\s*(--[\w-]+)',v):token_uses.append((p,d['line'],tok))
+            if prop.startswith('--'):continue
+            if re.search(r'color|background|shadow|fill|stroke|border',prop) and re.search(r'#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(',v):issue('palette-literal-review',p,d['line'],d)
+            if prop in ('font','font-size','font-weight','font-family','line-height','letter-spacing') and 'var(' not in v and v not in ('inherit','initial','unset','normal'):issue('typography-literal-review',p,d['line'],d)
+    for k,group in duplicates.items():
+        if len(group)>1 and len({owner(x[0]) for x in group})>1:issue('duplicate-python-body-review',group[0][0],group[0][1],group,body_hash=k)
+    for e in edges:
+        a,b=owner(e['from']),owner(e['to'])
+        if a!=b and a not in ('shared','evidence','unknown') and b not in ('shared','evidence','unknown'):
+            issue('cross-domain-interface-review',e['from'],e['line'],e,canonical_owner=b,known_public=e['to'] in PROFILE['domains'][b]['public'])
+    for p,line,t in token_uses:
+        if t not in tokens:issue('token-definition-review',p,line,t)
+    graph=collections.defaultdict(set)
+    for e in edges:graph[e['from']].add(e['to'])
+    # Iterative graph traversal; report SCCs by two-pass Kosaraju.
+    visited=set();finish=[]
+    for p in files:
+        if p in visited:continue
+        stack=[(p,False)]
+        while stack:
+            n,done=stack.pop()
+            if done:finish.append(n);continue
+            if n in visited:continue
+            visited.add(n);stack.append((n,True));stack.extend((x,False) for x in sorted(graph[n]) if x not in visited)
+    rev=collections.defaultdict(set)
+    for a,bs in graph.items():
+        for b in bs:rev[b].add(a)
+    seen=set();cycles=[]
+    for p in reversed(finish):
+        if p in seen:continue
+        q=[p];group=[];seen.add(p)
+        while q:
+            n=q.pop();group.append(n)
+            for x in rev[n]:
+                if x not in seen:seen.add(x);q.append(x)
+        if len(group)>1 or p in graph[p]:cycles.append(sorted(group))
+    for g in cycles:issue('dependency-cycle-review',g[0],0,g)
+    for rule in PROFILE['auto_move_rules']:
+        for p in files:
+            if match(p,[rule['source']]):issue('relocation-review',p,0,rule,canonical_owner=rule['owner'],destination=rule['destination']+Path(p).name)
+    summary={'files':len(files),'owner_file_counts':dict(collections.Counter(file_owners.values())),'central_service_file_counts':{k:len(v) for k,v in central.items()},'symbols':len(symbols),'static_edges':len(edges),'sites':len(sites),'issues':len(issues),'issue_counts':dict(collections.Counter(x['kind'] for x in issues)),'cycles':len(cycles),'css_declarations':category['css_declarations'],'catalog_blocks':len(catalog_checks),'acceptance':'NOT ESTABLISHED; heuristic findings require semantic evidence'}
+    return {'summary':summary,'files':files,'owners':file_owners,'central_services':central,'catalog_checks':catalog_checks,'symbols':symbols,'sites':sites,'edges':edges,'issues':issues,'cycles':cycles},parsed_by
+
+def relocate(root,report,parsed,moves):
+    mapping={}; reasons=[]
+    for m in moves:
+        p=m['source'];d=m['destination']
+        if p in mapping or p not in report['files'] or report['files'][p]!=m['sha256'] or protected(p) or protected(d) or d in report['files'] or d in mapping.values() or not p.endswith('.js') or not d.endswith('.js') or Path(p).name!=Path(d).name or not any(match(p,[r['source']]) and d==r['destination']+Path(p).name for r in PROFILE['auto_move_rules']):
+            reasons.append({'move':m,'reason':'Hash/path/protection/rule check failed'});continue
+        if p not in parsed or parsed[p]['dynamic'] or any(n['kind']=='import-meta' for n in parsed[p]['sites']):reasons.append({'move':m,'reason':'Dynamic or unparsed references'});continue
+        mapping[p]=d
+    # Reject any moved file with an unhandled textual consumer. Conservative by design.
+    for p in list(mapping):
+        name=Path(p).name
+        for q in report['files']:
+            if q==p or Path(q).suffix not in TEXT:continue
+            try:data=(root/q).read_bytes()
+            except OSError:continue
+            hits=data.count(name.encode());known=sum(n['target']==p and name in n['value'] for n in parsed.get(q,{}).get('imports',[]))
+            if hits!=known or (hits and protected(q)):
+                reasons.append({'source':p,'consumer':q,'reason':'Unrewritable, protected or ambiguous reference'});mapping.pop(p);break
+    edits={}
+    for q,r in parsed.items():
+        changes=[]
+        for n in r['imports']:
+            t=n['target']
+            if not t or (q not in mapping and t not in mapping):continue
+            if not n['value'].startswith('.') or protected(q):raise ValueError('Non-relative or protected consumer')
+            new=posixpath.relpath(mapping.get(t,t),posixpath.dirname(mapping.get(q,q)));new=new if new.startswith('.') else './'+new
+            changes.append((n['start'],n['end'],json.dumps(new,ensure_ascii=False).encode()))
+        if changes:
+            b=(root/q).read_bytes()
+            for a,z,v in sorted(changes,reverse=True):b=b[:a]+v+b[z:]
+            edits[q]=b
+    for p,d in mapping.items():
+        dest=root/d;dest.parent.mkdir(parents=True,exist_ok=True);shutil.move(root/p,dest)
+    for p,b in edits.items():(root/mapping.get(p,p)).write_bytes(b)
+    return mapping,reasons
+
+def repair_tokens(root,report):
+    palette='frontend/styles/agrinest-palette.css'
+    if palette not in report['files'] or 'frontend/index.html' not in report['files']:return []
+    markup=Markup();markup.feed((root/'frontend/index.html').read_text())
+    loaded={a.get('href','').split('?')[0] for _,tag,a in markup.rows if tag=='link' and a.get('rel')=='stylesheet'}
+    if 'styles/agrinest-palette.css' not in loaded:return []
+    css=[p for p in report['files'] if p.endswith('.css') and p.startswith('frontend/') and not match(p,['frontend/vendor/**','frontend/references/**'])]
+    eligible=[p for p in css if p.removeprefix('frontend/') in loaded and not protected(p) and owner(p) not in ('shared','evidence','unknown')]
+    # Reject tokens named in JS/HTML sources outside the central stylesheet; a dynamic mutation can alter semantics.
+    names=set(re.findall(r'(--ag-type-[\w-]+)\s*:',(root/palette).read_text()))
+    dynamic=set()
+    for p in report['files']:
+        if p.startswith('frontend/') and p.endswith(('.js','.html','.svg')) and not match(p,['frontend/vendor/**','frontend/references/**']):
+            t=(root/p).read_text(errors='replace');dynamic.update(k for k in names if k in t)
+    q={'root':str(root),'files':css,'eligible':eligible,'palette':palette,'dynamicTokens':sorted(dynamic)}
+    c=subprocess.run(['node',str(HOME/'repair_tokens.cjs')],input=json.dumps(q),capture_output=True,text=True,timeout=120,env=NODE_ENV)
+    if c.returncode:raise RuntimeError(c.stderr[:2000])
+    changes=json.loads(c.stdout)
+    for row in changes:(root/row['path']).write_text(row.pop('content'),encoding='utf-8')
+    return changes
+
+def write_json(path,obj):Path(path).write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf-8')
+def main():
+    a=argparse.ArgumentParser(description=__doc__);a.add_argument('mode',choices=['audit','repair','verify','guard']);a.add_argument('source',type=Path);a.add_argument('--report',type=Path,required=True);a.add_argument('--output',type=Path);a.add_argument('--moves',type=Path);a.add_argument('--baseline',type=Path);a.add_argument('--auto-tokens',action='store_true',help='Use exact existing central typography tokens on the isolated copy');a.add_argument('--auto-moves',action='store_true',help='Apply only unambiguously approved ownership rules');args=a.parse_args()
+    src=args.source.resolve();out=args.output.resolve() if args.output else None;rp=args.report.resolve()
+    if src.is_dir() and (rp.is_relative_to(src) or (out and (out.is_relative_to(src) or src.is_relative_to(out)))):raise ValueError('Report/output must be outside input directory')
+    if rp==src or out==src:raise ValueError('Input must be preserved')
+    source_zip_hash=sha(src.read_bytes()) if src.is_file() else None
+    with tempfile.TemporaryDirectory(prefix='agrinest-arch-') as tmp:
+        root=open_root(src,tmp);before,parsed=scan(root);result=before;code=0
+        if args.mode=='repair':
+            if not out or out.exists():raise ValueError('Repair requires a new --output directory')
+            work=Path(tmp)/'working';shutil.copytree(root,work,ignore=shutil.ignore_patterns(*SKIP));moves=json.loads(args.moves.read_text()) if args.moves else []
+            # Approved rule-based candidates are generated automatically; ambiguous candidates stay in the report.
+            if args.auto_moves:
+                moves.extend({'source':p,'destination':r['destination']+Path(p).name,'sha256':before['files'][p]} for r in PROFILE['auto_move_rules'] if not r.get('require_explicit_review',True) for p in before['files'] if match(p,[r['source']]))
+            mapping,rejected=relocate(work,before,parsed,moves);token_changes=repair_tokens(work,{'files':inventory(work)}) if args.auto_tokens else [];after,_=scan(work)
+            fail_kinds={'parse-error','unresolved-js-import','unresolved-python-import','unresolved-markup-reference','dependency-cycle-review'}
+            def key(x):return (x['kind'],x['path'],json.dumps(x['evidence'],sort_keys=True,ensure_ascii=False))
+            old={key(x) for x in before['issues'] if x['kind'] in fail_kinds};new={key(x) for x in after['issues'] if x['kind'] in fail_kinds}-old
+            unchanged=all(after['files'].get(p)==h for p,h in before['files'].items() if protected(p))
+            if inventory(root)!=before['files']:raise RuntimeError('Input changed concurrently')
+            if new or not unchanged:result['repair']={'status':'ROLLED_BACK','new_errors':list(new),'protected_unchanged':unchanged,'rejected':rejected};code=2
+            else:
+                out.parent.mkdir(parents=True,exist_ok=True);shutil.copytree(work,out);result=after;result['repair']={'status':'COPIED_AND_STATICALLY_CHECKED','moves':mapping,'token_changes':token_changes,'rejected':rejected,'protected_unchanged':unchanged,'remaining_review_candidates':len(after['issues']),'source_unchanged':True}
+        elif args.mode in ('verify','guard'):
+            if not args.baseline:raise ValueError('--baseline required')
+            b=json.loads(args.baseline.read_text());prior=b['files'];result['comparison']={'added':sorted(set(before['files'])-set(prior)),'removed':sorted(set(prior)-set(before['files'])),'changed':sorted(p for p in set(prior)&set(before['files']) if prior[p]!=before['files'][p]),'new_findings':[x for x in before['issues'] if x['id'] not in {i['id'] for i in b['issues']}]}
+            if args.mode=='guard' and (result['comparison']['new_findings'] or any(protected(p) for k in ('added','removed','changed') for p in result['comparison'][k])):code=2
+            if args.mode=='verify' and any(result['comparison'][k] for k in ('added','removed','changed')):code=2
+        if source_zip_hash and sha(src.read_bytes())!=source_zip_hash:raise RuntimeError('Input ZIP changed concurrently')
+        rp.parent.mkdir(parents=True,exist_ok=True);write_json(rp,result);print(json.dumps(result['summary'],ensure_ascii=False));return code
+if __name__=='__main__':
+    try:sys.exit(main())
+    except Exception as e:print(f'ERROR: {e}',file=sys.stderr);sys.exit(2)

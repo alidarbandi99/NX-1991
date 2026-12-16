@@ -28,12 +28,12 @@
 
 .tissue-overview-grid span {
   display:block;
-  font-size:.8rem;
+  font-size:var(--ag-type-size-d8rem, .8rem);
 }
 
 .tissue-overview-grid strong {
   display:block;
-  font-size:1.15rem;
+  font-size:var(--ag-type-size-1d15rem, 1.15rem);
   overflow-wrap:anywhere;
 }
 
@@ -57,7 +57,7 @@
   border:1px solid;
   border-radius:.4rem;
   padding:.2rem .4rem;
-  font-size:.75rem;
+  font-size:var(--ag-type-size-d75rem, .75rem);
 }
 
 #tissueHistoryTrend svg {
@@ -124,7 +124,7 @@
 }
 
 .tissue-details dt {
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650, 650);
 }
 
 .tissue-details dd {

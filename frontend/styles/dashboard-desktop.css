@@ -64,7 +64,7 @@
 
   .home-v7-brand strong {
     display: block;
-    font-size: 19px;
+    font-size: var(--ag-type-size-19px, 19px);
     line-height: 1.1;
     color: var(--ag-text);
   }
@@ -97,7 +97,7 @@
   .home-v7-rail button[aria-current="page"] {
     background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
     color: var(--ag-green);
-    font-weight: 750;
+    font-weight: var(--ag-type-weight-750, 750);
   }
 
   .home-v7-content {
@@ -161,12 +161,12 @@
   }
 
   .home-v7-map-title h3 {
-    font-size: 1.2rem;
+    font-size: var(--ag-type-size-1d2rem, 1.2rem);
     color: var(--ag-text);
   }
 
   .home-v7-map-title small {
-    font-size: .75rem;
+    font-size: var(--ag-type-size-d75rem, .75rem);
     color: var(--ag-muted);
   }
 
@@ -207,7 +207,7 @@
   }
 
   .home-v7-labs strong {
-    font-size: .85rem;
+    font-size: var(--ag-type-size-d85rem, .85rem);
     overflow-wrap: anywhere;
   }
 
@@ -290,13 +290,13 @@
 
   .home-v7-field-stats small {
     color: var(--ag-muted);
-    font-size: .75rem;
+    font-size: var(--ag-type-size-d75rem, .75rem);
   }
 
   .home-v7-field-stats strong {
     color: var(--ag-text);
     overflow-wrap: anywhere;
-    font-size: 1rem;
+    font-size: var(--ag-type-size-1rem, 1rem);
   }
   .home-v7-map-panel { grid-template-rows: auto minmax(150px,1fr) auto; }
   .home-v7-content .dash-tile-green { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-green) 20%, var(--ag-surface)),color-mix(in srgb, var(--ag-green) 20%, var(--ag-surface))); }
@@ -353,12 +353,12 @@
     box-shadow: none;
     font-size: clamp(1.8rem,2.5vw,2.5rem);
   }
-  .home-v7-content .dash-site-name { font-size: 1rem; }
+  .home-v7-content .dash-site-name { font-size: var(--ag-type-size-1rem, 1rem); }
 
   .home-v7-content .dash-growth {
     min-height: 2.8rem;
     min-width: 10rem;
-    font-size: 1rem;
+    font-size: var(--ag-type-size-1rem, 1rem);
   }
   .home-v7-content .dash-main-grid { grid-template-rows: minmax(0,1.7fr) minmax(0,1.7fr) minmax(0,1.35fr); }
   .home-v7-content .dash-climate { grid-template-rows: minmax(0,1.6fr) minmax(0,.9fr); }
@@ -376,7 +376,7 @@
     font-size: 1.6rem;
     color: var(--ag-text);
   }
-  .home-v7-map-title small { font-size: .85rem; }
+  .home-v7-map-title small { font-size: var(--ag-type-size-d85rem, .85rem); }
   .home-v7-map-panel .dash-photo { min-height: 0; }
   .home-v7-labs button { grid-template-rows: auto auto auto; }
   .home-v7-labs strong { font-size: clamp(.78rem,1.12vw,1.03rem); }
@@ -384,7 +384,7 @@
 
   .home-v7-content .dash-quick-button {
     min-height: 74px;
-    font-size: .8rem;
+    font-size: var(--ag-type-size-d8rem, .8rem);
   }
 
   .home-v7-content .dash-quick-button .dash-icon {
@@ -393,18 +393,18 @@
   }
   .home-v7-content .dash-quick h3 { font-size: 1.3rem; }
   .home-v7-content .dash-tile { min-height: 76px; }
-  .home-v7-content .dash-tile-caption { font-size: 1.15rem; }
-  .home-v7-content .dash-tile-caption small { font-size: .88rem; }
+  .home-v7-content .dash-tile-caption { font-size: var(--ag-type-size-1d15rem, 1.15rem); }
+  .home-v7-content .dash-tile-caption small { font-size: var(--ag-type-size-d88rem, .88rem); }
   .home-v7-content .dash-nutrient-donut { inline-size: min(46%,8rem); }
-  .home-v7-content .dash-npk-legend > span { font-size: .85rem; }
-  .home-v7-content .dash-npk-legend > span strong { font-size: .85rem; }
+  .home-v7-content .dash-npk-legend > span { font-size: var(--ag-type-size-d85rem, .85rem); }
+  .home-v7-content .dash-npk-legend > span strong { font-size: var(--ag-type-size-d85rem, .85rem); }
 
   .home-v7-content .dash-alert {
     align-content: center;
-    font-size: 1rem;
+    font-size: var(--ag-type-size-1rem, 1rem);
   }
-  .home-v7-content .dash-alert strong { font-size: 1rem; }
-  .home-v7-content #dashboardAlertText { font-size: .9rem; }
+  .home-v7-content .dash-alert strong { font-size: var(--ag-type-size-1rem, 1rem); }
+  .home-v7-content #dashboardAlertText { font-size: var(--ag-type-size-d9rem, .9rem); }
   .home-v7-rail button { font-size: clamp(.83rem,1.02vw,1rem); }
 
   .home-v7-rail .dash-icon {
@@ -520,7 +520,7 @@
     padding: .7rem;
     background: var(--ag-surface);
     border-radius: .65rem;
-    font-size: 1rem;
+    font-size: var(--ag-type-size-1rem, 1rem);
     text-align: center;
   }
 

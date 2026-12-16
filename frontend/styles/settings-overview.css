@@ -224,7 +224,7 @@
 
 #settingsOverview .quick small {
   margin-top: 3px;
-  font-size: 10px;
+  font-size: var(--ag-type-size-10px, 10px);
   color: var(--muted);
 }
 
@@ -293,7 +293,7 @@
   gap: 5px;
   margin: 1px 0 5px;
   font-size: clamp(11px, 3.25vw, 17px);
-  line-height: 1.2;
+  line-height: var(--ag-type-leading-1d2, 1.2);
 }
 
 #settingsOverview .card h2 .ic,
@@ -385,7 +385,7 @@
 #settingsOverview .detailhead small,
 #settingsOverview .fact small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--ag-type-size-10px, 10px);
 }
 
 #settingsOverview .caption {
@@ -413,7 +413,7 @@
 
 #settingsOverview .detailhead h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--ag-type-size-18px, 18px);
 }
 
 #settingsOverview .detailhead .ic {
@@ -507,7 +507,7 @@
 #settingsPreferenceHeading {
   margin: 0;
   padding: 14px 12px 4px;
-  font-size: 1.15rem;
+  font-size: var(--ag-type-size-1d15rem, 1.15rem);
 }
 
 #mobileSettings[data-preference-detail]:not([data-preference-detail="overview"]) .rail-settings-controls {

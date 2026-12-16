@@ -91,8 +91,8 @@
   margin:0;
   color:var(--ag-atlas);
   font-size:var(--ag-hero-title-size);
-  line-height:1.2;
-  font-weight:800;
+  line-height:var(--ag-type-leading-1d2, 1.2);
+  font-weight:var(--ag-type-weight-800, 800);
 }
 
 #mobileAtlas .atlas-hero p{
@@ -100,7 +100,7 @@
   color:var(--ag-muted);
   font-size:var(--ag-hero-caption-size);
   max-width:220px;
-  line-height:1.45;
+  line-height:var(--ag-type-leading-1d45, 1.45);
 }
 
 #mobileAtlas .atlas-picker-row{
@@ -165,15 +165,15 @@
 
 #mobileAtlas .mobile-atlas-stats span{
   display:block;
-  font-size:10px;
+  font-size:var(--ag-type-size-10px, 10px);
   color:var(--ag-muted);
-  line-height:1.35;
+  line-height:var(--ag-type-leading-1d35, 1.35);
 }
 
 #mobileAtlas .mobile-atlas-stats strong{
   display:block;
   font-size:13px;
-  line-height:1.4;
+  line-height:var(--ag-type-leading-1d4, 1.4);
   color:var(--ag-text);
   overflow-wrap:anywhere;
 }
@@ -196,7 +196,7 @@
   padding:5px 2px;
   min-height:44px;
   white-space:normal;
-  line-height:1.55;
+  line-height:var(--ag-type-leading-1d55, 1.55);
   min-width:0;
   flex-wrap:wrap;
 }
@@ -271,12 +271,12 @@
   min-height:37px;
   padding:2px;
   border-radius:10px;
-  font-size:19px;
+  font-size:var(--ag-type-size-19px, 19px);
   line-height:1;
   flex-direction:column;
   gap:1px;
 }
-#mobileAtlas .mobile-atlas-map-tools small{font-size:10px}
+#mobileAtlas .mobile-atlas-map-tools small{font-size:var(--ag-type-size-10px, 10px)}
 
 #mobileAtlas #atlasMapSource:not([hidden]){
   position:static;
@@ -288,7 +288,7 @@
   border-radius:8px;
   padding:6px 8px;
   font-size:12px;
-  line-height:1.6;
+  line-height:var(--ag-type-leading-1d6, 1.6);
   white-space:normal;
   overflow-wrap:anywhere;
   unicode-bidi:plaintext;
@@ -347,7 +347,7 @@
 #mobileAtlas h3{
   margin:0;
   font-size:14px;
-  line-height:1.45;
+  line-height:var(--ag-type-leading-1d45, 1.45);
   color:var(--ag-text);
   display:flex;
   align-items:center;
@@ -398,8 +398,8 @@
 #mobileAtlas small{
   color:var(--ag-muted);
   font-size:11px;
-  line-height:1.4;
-  font-weight:500;
+  line-height:var(--ag-type-leading-1d4, 1.4);
+  font-weight:var(--ag-type-weight-500, 500);
 }
 
 #mobileAtlas .atlas-evidence-meta{
@@ -424,7 +424,7 @@
 
 #mobileAtlas .atlas-evidence,#mobileAtlas .atlas-card p{
   font-size:12px;
-  line-height:1.5;
+  line-height:var(--ag-type-leading-1d5, 1.5);
   color:var(--ag-muted);
   margin:6px 0;
   overflow-wrap:anywhere;
@@ -445,7 +445,7 @@
   text-align:center;
   color:var(--ag-muted);
   font-size:12px;
-  line-height:1.8;
+  line-height:var(--ag-type-leading-1d8, 1.8);
   padding:6px;
   overflow-wrap:break-word;
 }
@@ -475,7 +475,7 @@
   font-size:11px;
   overflow-wrap:anywhere;
 }
-#mobileAtlas .atlas-science-links small{font-size:10px}
+#mobileAtlas .atlas-science-links small{font-size:var(--ag-type-size-10px, 10px)}
 
 #mobileAtlas button:disabled{
   opacity:.78;
@@ -536,7 +536,7 @@
 
 #mobileAtlas .atlas-location-actions button{
   flex:0 0 40px;
-  line-height:1.5;
+  line-height:var(--ag-type-leading-1d5, 1.5);
   min-width:0;
   min-height:40px;
   padding:4px 2px;
@@ -588,7 +588,7 @@
   inset:auto 0 0 auto;
   z-index:3;
   max-width:100%;
-  font-size:10px;
+  font-size:var(--ag-type-size-10px, 10px);
   padding:2px 4px;
   color:var(--ag-text);
   background:var(--ag-background);
@@ -824,7 +824,7 @@ html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bi
 
 #mobileAtlas #landAssessmentDialog .detail-dialog-heading h2{
   margin:0;
-  font-size:18px;
+  font-size:var(--ag-type-size-18px, 18px);
 }
 
 #mobileAtlas #landAssessmentDialog .mobile-workspace-links{
@@ -949,13 +949,13 @@ html[data-ui-layout="mobile"] #mobileAtlas #landCrop-bank {
 #mobileAtlas :is(.atlas-card-head,.atlas-science-links,.atlas-map-tabs,.atlas-map-footer,.atlas-evidence-meta,.mobile-atlas-stats) :is(button,span,small,b,strong,h3){
   min-width:0;
   max-width:100%;
-  line-height:1.55;
+  line-height:var(--ag-type-leading-1d55, 1.55);
   white-space:normal;
   overflow-wrap:break-word;
 }
 
 #mobileAtlas .atlas-location-credit{
-  line-height:1.5;
+  line-height:var(--ag-type-leading-1d5, 1.5);
   font-size:11px;
   color:var(--ag-cyan);
   unicode-bidi:plaintext;
@@ -971,7 +971,7 @@ html[data-ui-layout="mobile"] #mobileAtlas #landCrop-bank {
 
 #mobileAtlas .atlas-location-messages {
   color:var(--ag-text);
-  line-height:1.55;
+  line-height:var(--ag-type-leading-1d55, 1.55);
 }
 
 #mobileAtlas .atlas-location-actions, #mobileAtlas .atlas-location-messages{background:var(--ag-stem-panel)}
@@ -1022,7 +1022,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
   box-sizing:border-box;
   border-radius:10px;
   white-space:normal;
-  line-height:1.55;
+  line-height:var(--ag-type-leading-1d55, 1.55);
 }
 
 #mobileAtlas #atlasCompactEditor input{
@@ -1054,7 +1054,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 #mobileAtlas .atlas-source-address{
   color:var(--ag-cyan);
   font-size:12px;
-  line-height:1.6;
+  line-height:var(--ag-type-leading-1d6, 1.6);
   max-height:18dvh;
   overflow:auto;
 }
@@ -1072,8 +1072,8 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 
 #mobileAtlas #landOutput .atlas-walk h3 {
   color:var(--ag-green);
-  font-size:20px;
-  line-height:1.6;
+  font-size:var(--ag-type-size-20px, 20px);
+  line-height:var(--ag-type-leading-1d6, 1.6);
 }
 
 #mobileAtlas #landOutput .atlas-walk p {
@@ -1097,7 +1097,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 
 #mobileAtlas #landAssessmentDialog #landOutput .atlas-walk :is(th,td) {
   white-space:normal;
-  line-height:1.8;
+  line-height:var(--ag-type-leading-1d8, 1.8);
   vertical-align:top;
   overflow-wrap:break-word;
   color:var(--ag-text);
@@ -1113,7 +1113,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 
 #mobileAtlas #landAssessmentDialog #landOutput .atlas-walk [scope="row"] {
   color:var(--ag-cyan);
-  font-weight:800;
+  font-weight:var(--ag-type-weight-800, 800);
 }
 
 #mobileAtlas .atlas-measurements summary {
@@ -1165,7 +1165,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
     padding:8pt;
     text-align:start;
     border:1px solid var(--ag-border);
-    line-height:1.6;
+    line-height:var(--ag-type-leading-1d6, 1.6);
   }
 
   #sciencePrintableSheet:has(.atlas-walk-print) tr {break-inside:avoid}
@@ -1177,7 +1177,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
   margin-block:6px;
   background:var(--ag-stem-panel);
   color:var(--ag-text);
-  line-height:1.8;
+  line-height:var(--ag-type-leading-1d8, 1.8);
   font-size:15px;
   border-inline-start:3px solid var(--ag-amber);
   unicode-bidi:plaintext;

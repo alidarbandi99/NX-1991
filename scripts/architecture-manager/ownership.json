@@ -1,0 +1,515 @@
+{
+  "schema": 1,
+  "project": "AGRINEST NutriLab / hydrobuddyor2-maker/Ali",
+  "baseline_library_version": 26,
+  "authority_documents": [
+    "AGENTS.md",
+    "AGRINEST-MASTER-ARCHITECTURE-FA.md",
+    "docs/NUTRITION-MASTER-ARCHITECTURE-FA.md"
+  ],
+  "languages": [
+    "fa",
+    "en",
+    "de",
+    "es",
+    "nl",
+    "zh"
+  ],
+  "domains": {
+    "climate": {
+      "fa": "اقلیم",
+      "canonical": [
+        "frontend/app/climate/",
+        "api/climate/",
+        "src/horticalc/science_reference/climate_core/"
+      ],
+      "public": [
+        "frontend/app/climate/climate_workspace.js",
+        "frontend/app/climate/climate_routes.js",
+        "frontend/app/climate/climate_reports.js",
+        "api/climate/__init__.py"
+      ]
+    },
+    "nutrition": {
+      "fa": "تغذیه و آب تغذیه",
+      "canonical": [
+        "src/horticalc/",
+        "frontend/app/",
+        "api/nutrition_payload.py",
+        "data/nutrient_solutions/"
+      ],
+      "public": [
+        "frontend/app/nutrition_routes.js",
+        "frontend/app/nutrition_request.js",
+        "api/nutrition_payload.py"
+      ]
+    },
+    "industrial": {
+      "fa": "صنعت، مخازن و تزریق",
+      "canonical": [
+        "src/horticalc/",
+        "frontend/app/",
+        "api/industrial.py"
+      ],
+      "public": [
+        "frontend/app/industrial_routes.js",
+        "api/industrial.py"
+      ]
+    },
+    "water_lab": {
+      "fa": "آزمایشگاه مستقل آب",
+      "canonical": [
+        "src/horticalc/water_lab.py",
+        "api/water_lab.py",
+        "frontend/app/water_lab.js"
+      ],
+      "public": [
+        "api/water_lab.py",
+        "frontend/app/water_lab.js"
+      ]
+    },
+    "soil": {
+      "fa": "آزمایشگاه خاک",
+      "canonical": [
+        "src/horticalc/science_reference/",
+        "frontend/app/",
+        "api/soil_lab.py"
+      ],
+      "public": [
+        "frontend/app/soil_workspace.js",
+        "api/soil_lab.py"
+      ]
+    },
+    "tissue": {
+      "fa": "آزمایشگاه بافت گیاهی",
+      "canonical": [
+        "src/horticalc/plant_tissue.py",
+        "frontend/app/plant_tissue.js",
+        "api/plant_tissue.py"
+      ],
+      "public": [
+        "api/plant_tissue.py",
+        "frontend/app/plant_tissue.js"
+      ]
+    },
+    "atlas": {
+      "fa": "اطلس و زمین",
+      "canonical": [
+        "frontend/app/"
+      ],
+      "public": [
+        "frontend/app/atlas_view.js",
+        "frontend/app/mobile_atlas.js"
+      ]
+    },
+    "settings": {
+      "fa": "تنظیمات",
+      "canonical": [
+        "frontend/app/"
+      ],
+      "public": [
+        "frontend/app/settings.js",
+        "frontend/app/settings_routes.js"
+      ]
+    },
+    "dashboard": {
+      "fa": "داشبورد",
+      "canonical": [
+        "frontend/app/"
+      ],
+      "public": [
+        "frontend/app/dashboard.js",
+        "frontend/app/home_v3.js"
+      ]
+    },
+    "shared": {
+      "fa": "زیرساخت مرکزی",
+      "canonical": [
+        "frontend/i18n/",
+        "frontend/styles/",
+        "frontend/runtime/",
+        "frontend/app/",
+        "api/",
+        "src/horticalc/"
+      ],
+      "public": []
+    },
+    "evidence": {
+      "fa": "شواهد، آزمون و اسناد",
+      "canonical": [],
+      "public": []
+    },
+    "unknown": {
+      "fa": "نامشخص؛ نیازمند تعیین مالک",
+      "canonical": [],
+      "public": []
+    }
+  },
+  "rules": [
+    [
+      "evidence",
+      [
+        ".github/**",
+        "tests/**",
+        "docs/**",
+        "scripts/**",
+        "licenses/**",
+        "AGRINEST-NutriLab-Page-Codes/**",
+        "*.md",
+        "LICENSE",
+        "*.toml",
+        "*.yml",
+        "*.yaml",
+        "package*.json",
+        "eslint.config.js",
+        ".*",
+        "constraints-release.txt"
+      ]
+    ],
+    [
+      "nutrition",
+      [
+        "frontend/app/farmer_preparation_report.js",
+        "src/horticalc/metrics.py"
+      ]
+    ],
+    [
+      "shared",
+      [
+        "frontend/favicon.svg",
+        "frontend/preferences.json",
+        "frontend/request_gate.js",
+        "src/horticalc/snapshot_identity.py"
+      ]
+    ],
+    [
+      "climate",
+      [
+        "frontend/app/climate/**",
+        "api/climate/**",
+        "src/horticalc/science_reference/climate_core/**"
+      ]
+    ],
+    [
+      "water_lab",
+      [
+        "frontend/app/water_lab*.js",
+        "frontend/app/water_report_document.js",
+        "frontend/styles/water-lab*.css",
+        "frontend/styles/water-atlas-skin.css",
+        "frontend/i18n/water_lab_messages.js",
+        "src/horticalc/water_lab*.py",
+        "api/water_lab.py"
+      ]
+    ],
+    [
+      "soil",
+      [
+        "frontend/app/soil_*.js",
+        "frontend/styles/soil-mobile.css",
+        "frontend/i18n/soil_advice.js",
+        "api/soil_lab.py",
+        "src/horticalc/soil_report_en.py",
+        "src/horticalc/science_reference/soil_*"
+      ]
+    ],
+    [
+      "tissue",
+      [
+        "frontend/app/plant_tissue.js",
+        "frontend/app/tissue_*.js",
+        "frontend/styles/tissue-*.css",
+        "frontend/i18n/tissue_messages*.js",
+        "src/horticalc/plant_tissue.py",
+        "src/horticalc/tissue_*",
+        "api/plant_tissue.py"
+      ]
+    ],
+    [
+      "atlas",
+      [
+        "frontend/app/atlas_*.js",
+        "frontend/app/land_*.js",
+        "frontend/app/mobile_atlas.js",
+        "frontend/styles/atlas-mobile.css",
+        "frontend/i18n/land_messages*.js",
+        "frontend/i18n/map_labels.js"
+      ]
+    ],
+    [
+      "settings",
+      [
+        "frontend/app/settings*.js",
+        "frontend/styles/settings-overview.css",
+        "frontend/i18n/settings_messages.js"
+      ]
+    ],
+    [
+      "dashboard",
+      [
+        "frontend/app/dashboard*.js",
+        "frontend/app/home_v3.js",
+        "frontend/styles/dashboard*.css",
+        "frontend/styles/home-*.css",
+        "frontend/i18n/dashboard_messages.js"
+      ]
+    ],
+    [
+      "industrial",
+      [
+        "frontend/app/industrial_*.js",
+        "frontend/app/injection_*.js",
+        "frontend/app/stock_*.js",
+        "frontend/app/stocks.js",
+        "frontend/app/farmer_stock_settings.js",
+        "frontend/app/nutrition_industrial.js",
+        "frontend/app/ble_gateway.js",
+        "frontend/app/virtual_wired_view.js",
+        "frontend/app/flowmeter_conversion_view.js",
+        "frontend/app/equipment_profile_view.js",
+        "frontend/app/sensor_monitor_view.js",
+        "frontend/styles/stocks.css",
+        "frontend/styles/industrial-*.css",
+        "frontend/i18n/industrial*.js",
+        "frontend/i18n/preparation_labels.js",
+        "api/industrial.py",
+        "src/horticalc/stock_*.py",
+        "src/horticalc/industrial_*.py",
+        "src/horticalc/injection_*.py",
+        "src/horticalc/modbus_read.py",
+        "src/horticalc/windows_ble.py",
+        "src/horticalc/inventory_uncertainty.py",
+        "src/horticalc/stock_solubility_reference.json"
+      ]
+    ],
+    [
+      "nutrition",
+      [
+        "frontend/app/nutrition_*.js",
+        "frontend/app/solver*.js",
+        "frontend/app/water.js",
+        "frontend/app/acid_*.js",
+        "frontend/app/calculator*.js",
+        "frontend/app/fertilizer_*.js",
+        "frontend/app/inventory_controls.js",
+        "frontend/app/solution_chemistry_view.js",
+        "frontend/app/scaling.js",
+        "frontend/app/profiles.js",
+        "frontend/app/editor.js",
+        "frontend/app/history.js",
+        "frontend/styles/nutrition-*.css",
+        "frontend/i18n/nutrition*.js",
+        "frontend/i18n/farmer_nutrition_messages.js",
+        "frontend/i18n/fertilizer_labels.js",
+        "frontend/i18n/fa_formula_names.js",
+        "frontend/i18n/solver_*.js",
+        "api/nutrition_payload.py",
+        "src/horticalc/core.py",
+        "src/horticalc/chemistry*",
+        "src/horticalc/ec.py",
+        "src/horticalc/solver*.py",
+        "src/horticalc/priority_solver.py",
+        "src/horticalc/recommendation*.py",
+        "src/horticalc/nutri*.py",
+        "src/horticalc/solution_*.py",
+        "src/horticalc/water_evidence.py",
+        "src/horticalc/measured_water.py",
+        "src/horticalc/lab_nutrition.py",
+        "src/horticalc/sluijsmann.py",
+        "src/horticalc/material_*",
+        "src/horticalc/fertilizer_migration.py",
+        "src/horticalc/data_io.py",
+        "src/horticalc/retired_factory_assays.json",
+        "data/fertilizers.csv",
+        "data/nutrient_solutions/**",
+        "data/water_profiles/**",
+        "data/greenhouse_catalogue_manifest.json",
+        "data/agr001_*",
+        "data/molar_masses.yml",
+        "recipes/**"
+      ]
+    ],
+    [
+      "shared",
+      [
+        "frontend/index.html",
+        "frontend/runtime/**",
+        "frontend/vendor/**",
+        "frontend/fonts/**",
+        "frontend/references/**",
+        "frontend/styles/**",
+        "frontend/i18n/**",
+        "assets/**",
+        "api/app.py",
+        "api/browser_transport.py",
+        "api/science_modules.py",
+        "api/science_payload.py",
+        "frontend/app/api.js",
+        "frontend/app/main.js",
+        "frontend/app/shell.js",
+        "frontend/app/element_lookup.js",
+        "frontend/app/dom.js",
+        "frontend/app/typography.js",
+        "frontend/app/formatting.js",
+        "frontend/app/download.js",
+        "frontend/app/notifications.js",
+        "frontend/app/storage.js",
+        "frontend/app/browser_catalogue_storage.js",
+        "frontend/app/report*.js",
+        "frontend/app/farmer_report*.js",
+        "frontend/app/form_draft.js",
+        "frontend/app/science_*.js",
+        "frontend/app/laboratory_archives.js",
+        "frontend/app/workspace_*.js",
+        "frontend/app/crop_*.js",
+        "frontend/app/units.js",
+        "frontend/app/constants.js",
+        "frontend/app/combobox.js",
+        "frontend/app/platform_layout.js",
+        "frontend/app/panel.js",
+        "frontend/app/gestures.js",
+        "frontend/app/solar_calendar.js",
+        "src/horticalc/__init__.py",
+        "src/horticalc/__main__.py",
+        "src/horticalc/activation.py",
+        "src/horticalc/launcher.py",
+        "src/horticalc/paths.py",
+        "src/horticalc/single_instance.py",
+        "src/horticalc/units.py",
+        "src/horticalc/validation.py",
+        "src/horticalc/workspace_sync.py",
+        "src/horticalc/science_reference/__init__.py",
+        "src/horticalc/science_reference/provenance.json"
+      ]
+    ]
+  ],
+  "protected": [
+    ".github/**",
+    "tests/**",
+    "docs/**",
+    "scripts/**",
+    "licenses/**",
+    "AGRINEST-NutriLab-Page-Codes/**",
+    "frontend/vendor/**",
+    "frontend/fonts/**",
+    "frontend/references/**",
+    "assets/**",
+    "data/**",
+    "recipes/**",
+    "*.md",
+    "LICENSE",
+    "*.json",
+    "*.csv",
+    "*.yml",
+    "*.yaml",
+    "*.toml",
+    "src/horticalc/industrial_*.py",
+    "src/horticalc/injection_*.py",
+    "api/industrial.py",
+    "src/horticalc/stock_*.py",
+    "src/horticalc/modbus_read.py",
+    "src/horticalc/windows_ble.py",
+    "frontend/styles/dashboard.css",
+    "frontend/styles/dashboard-mobile.css",
+    "frontend/styles/home-v3.css"
+  ],
+  "shared_core": [
+    "frontend/index.html",
+    "frontend/app/main.js",
+    "frontend/app/shell.js",
+    "frontend/app/api.js",
+    "api/app.py",
+    "frontend/styles/agrinest-palette.css",
+    "frontend/app/typography.js",
+    "frontend/app/storage.js",
+    "frontend/i18n/runtime.js",
+    "frontend/i18n/catalogs.js"
+  ],
+  "boundary_notes": [
+    "Nutrition source water (water.js, nutrition_water*) is not the independent water laboratory.",
+    "Climate and independent water lab must not send scientific data or commands into Nutrition, tanks or PLC. Dashboard/Atlas read-only displays are allowed.",
+    "Soil/tissue validated context transfers to nutrition are optional, default-off; no automatic physical command.",
+    "Industrial safety gates and scientific banks are protected against automatic edits.",
+    "For non-climate domains, current flat file families are canonical candidates; do not create new folder layouts without a reviewed contract.",
+    "Shared translation runtime, palette, typography, storage and shell remain central. File-path classification is not semantic acceptance."
+  ],
+  "central_services": {
+    "language_translation": [
+      "frontend/i18n/**"
+    ],
+    "palette": [
+      "frontend/styles/agrinest-palette.css",
+      "frontend/styles/themes.css"
+    ],
+    "typography": [
+      "frontend/app/typography.js",
+      "frontend/fonts/**",
+      "frontend/styles/agrinest-palette.css"
+    ],
+    "layout_spacing_shell": [
+      "frontend/styles/base.css",
+      "frontend/styles/components.css",
+      "frontend/styles/shell.css",
+      "frontend/styles/mobile-shell.css",
+      "frontend/styles/responsive.css",
+      "frontend/styles/adaptive.css",
+      "frontend/styles/agrinest-global-skin.css",
+      "frontend/styles/agrinest-dialogs.css",
+      "frontend/app/shell.js",
+      "frontend/app/platform_layout.js",
+      "frontend/index.html",
+      "frontend/app/workspace_routes.js",
+      "frontend/preferences.json",
+      "frontend/favicon.svg"
+    ],
+    "storage_archive": [
+      "frontend/app/storage.js",
+      "frontend/app/browser_catalogue_storage.js",
+      "frontend/app/laboratory_archives.js",
+      "frontend/app/form_draft.js",
+      "src/horticalc/workspace_sync.py",
+      "src/horticalc/snapshot_identity.py"
+    ],
+    "units_format_validation": [
+      "frontend/app/formatting.js",
+      "frontend/app/units.js",
+      "src/horticalc/units.py",
+      "src/horticalc/validation.py",
+      "src/horticalc/metrics.py"
+    ],
+    "report_export_print": [
+      "frontend/app/report*.js",
+      "frontend/app/farmer_report*.js",
+      "frontend/app/science_report_export.js",
+      "frontend/app/download.js"
+    ],
+    "api_transport_runtime": [
+      "frontend/app/api.js",
+      "frontend/runtime/**",
+      "api/app.py",
+      "api/browser_transport.py",
+      "frontend/request_gate.js"
+    ],
+    "dom_notifications_components": [
+      "frontend/app/dom.js",
+      "frontend/app/element_lookup.js",
+      "frontend/app/notifications.js",
+      "frontend/app/combobox.js",
+      "frontend/app/panel.js",
+      "frontend/app/gestures.js"
+    ],
+    "activation_security": [
+      "src/horticalc/activation.py",
+      "src/horticalc/single_instance.py"
+    ]
+  },
+  "central_service_policy": "Shared services and domain-owned translation catalogs are distinct. A match is a location hint, not semantic acceptance. Preserve central runtime and prevent competing owners.",
+  "auto_move_rules": [
+    {
+      "source": "frontend/app/climate_*.js",
+      "destination": "frontend/app/climate/",
+      "owner": "climate",
+      "require_explicit_review": true
+    }
+  ]
+}

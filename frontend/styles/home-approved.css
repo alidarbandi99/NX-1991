@@ -90,7 +90,7 @@
     justify-self: end;
     max-width: 100%;
     padding: 0.32rem 0.56rem;
-    line-height: 1.15;
+    line-height: var(--ag-type-leading-1d15, 1.15);
     text-align: center;
   }
 
@@ -196,7 +196,7 @@
     display: inline !important;
     fill: var(--ag-text);
     font-size: 27px;
-    font-weight: 750;
+    font-weight: var(--ag-type-weight-750, 750);
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .home-mobile-dial-target {

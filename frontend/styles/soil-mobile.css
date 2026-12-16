@@ -231,7 +231,7 @@
   }
 
   .sl-stat span {
-    font-size:10px;
+    font-size:var(--ag-type-size-10px, 10px);
     text-align:center;
   }
 
@@ -274,17 +274,17 @@
   .sl-head h3 {
     margin:0;
     font-size:14px;
-    font-weight:750;
-    line-height:1.2;
+    font-weight:var(--ag-type-weight-750, 750);
+    line-height:var(--ag-type-leading-1d2, 1.2);
   }
 
   .sl-head small {
-    font-size:10px;
-    font-weight:400;
+    font-size:var(--ag-type-size-10px, 10px);
+    font-weight:var(--ag-type-weight-400, 400);
   }
 
   .sl-head button {
-    font-size:10px;
+    font-size:var(--ag-type-size-10px, 10px);
     min-height:44px;
   }
 
@@ -310,7 +310,7 @@
 
   .sl-card>small {
     color:var(--ag-muted);
-    font-size:10px;
+    font-size:var(--ag-type-size-10px, 10px);
   }
 
   .sl-pill {
@@ -319,7 +319,7 @@
     background:color-mix(in srgb, var(--ag-green) var(--ag-card-tint), var(--ag-surface));
     color:var(--ag-muted);
     padding:4px 8px;
-    font-size:10px;
+    font-size:var(--ag-type-size-10px, 10px);
     font-weight:700;
   }
 
@@ -359,7 +359,7 @@
     flex:1;
     display:grid;
     gap:6px;
-    font-size:10px;
+    font-size:var(--ag-type-size-10px, 10px);
   }
 
   .sl-legend>div {
@@ -429,12 +429,12 @@
   }
 
   .sl-metrics span {
-    font-size:10px;
+    font-size:var(--ag-type-size-10px, 10px);
   }
 
   .sl-metrics strong {
     display:block;
-    font-size:19px;
+    font-size:var(--ag-type-size-19px, 19px);
   }
 
   .sl-metrics small {
@@ -443,7 +443,7 @@
     border-radius:20px;
     text-align:center;
     padding:3px;
-    font-size:10px;
+    font-size:var(--ag-type-size-10px, 10px);
     color:var(--ag-amber);
   }
 
@@ -473,7 +473,7 @@
   }
 
   .sl-physical small {
-    font-size:10px;
+    font-size:var(--ag-type-size-10px, 10px);
     color:var(--ag-muted);
   }
 
@@ -596,7 +596,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
 
  html[data-ui-layout="mobile"] #soilTestDialog > label[data-sl-visible] > span:first-child {
    grid-column: 1/-1;
-   font-weight: 650;
+   font-weight: var(--ag-type-weight-650, 650);
  }
 
  html[data-ui-layout="mobile"] #soilTestDialog > label[data-sl-visible] > :is(input,select) {
@@ -682,7 +682,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
 
  html[data-ui-layout="mobile"] #soilTestDialog #soilMeasurements td:first-child {
    grid-column: 1/-1;
-   font-weight: 650;
+   font-weight: var(--ag-type-weight-650, 650);
    display: flex;
    align-items: baseline;
    flex-wrap: wrap;
@@ -692,7 +692,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
 
  html[data-ui-layout="mobile"] #soilTestDialog #soilMeasurements td:nth-child(2)::before,html[data-ui-layout="mobile"] #soilTestDialog #soilMeasurements td:nth-child(3)::before {
    display: block;
-   font-size: .75rem;
+   font-size: var(--ag-type-size-d75rem, .75rem);
    margin-block-end: 4px;
    color: var(--app-muted,var(--ag-muted));
  }
@@ -1098,7 +1098,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > label[da
 }
 
 html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > label[data-sl-visible] > span:first-child {
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650, 650);
 }
 
 html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > label[data-sl-visible] > :is(input, select) {
@@ -1251,8 +1251,8 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
 .soil-report-document .soil-doc-brand {
   color: var(--ag-report-heading);
-  font-size: 1.15rem;
-  font-weight: 750;
+  font-size: var(--ag-type-size-1d15rem, 1.15rem);
+  font-weight: var(--ag-type-weight-750, 750);
   margin: 0;
 }
 
@@ -1273,7 +1273,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
 .soil-report-document .soil-doc-field {
   margin: 0;
-  font-size: .85rem;
+  font-size: var(--ag-type-size-d85rem, .85rem);
   color: var(--ag-report-ink);
 }
 
@@ -1286,7 +1286,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
   width: 100%;
   min-width: 40rem;
   border-collapse: collapse;
-  font-size: .82rem;
+  font-size: var(--ag-type-size-d82rem, .82rem);
   background: var(--ag-report-paper);
   color: var(--ag-report-ink);
 }
@@ -1324,12 +1324,12 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
 .soil-report-document :is(.soil-doc-text, .soil-doc-advice, .soil-doc-note) {
   margin-block: .4rem;
-  line-height: 1.65;
+  line-height: var(--ag-type-leading-1d65, 1.65);
   color: var(--ag-report-ink);
 }
 
 .soil-report-document .soil-doc-note {
-  font-size: .75rem;
+  font-size: var(--ag-type-size-d75rem, .75rem);
   color: var(--ag-report-muted);
 }
 
@@ -1359,7 +1359,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 /* Standard soil entry uses one compact measurement line; specialist methods stay accessible. */
 #soilMeasurements .sl-measure-name {
   font-size: .73rem;
-  font-weight: 400;
+  font-weight: var(--ag-type-weight-400, 400);
   color: var(--app-muted);
 }
 
@@ -1371,7 +1371,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
   html[data-ui-layout="mobile"] #soilTestDialog[data-sl-simple] #soilMeasurements tr[data-sl-standard] .sl-measure-unit {
     grid-column: 1/-1;
     font-size: .7rem;
-    font-weight: 400;
+    font-weight: var(--ag-type-weight-400, 400);
   }
 }
 
@@ -1458,12 +1458,12 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
 #soilTestDialog .sl-specialist-results > summary {
   cursor: pointer;
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650, 650);
 }
 
 #soilTestDialog .sl-nutrients [data-sl-unit] {
   min-height: 1.1em;
-  font-size: .68rem;
+  font-size: var(--ag-type-size-d68rem, .68rem);
   text-align: center;
   overflow-wrap: anywhere;
 }
