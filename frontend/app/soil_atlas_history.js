@@ -11,7 +11,7 @@ export function renderAtlasSoilHistory(root, record, records, i18n) {
   };
   line(t("soilAtlasHistory"), "h3");
   try {
-    const samples = atlasSoilHistory(readSoilSamples(), records, record);
+    const samples = readAtlasSoilHistoryV1( records, record);
     line(t("soilSampleCount") + ": " + samples.length);
     for (const sample of samples) {
       const input = sample.input;
@@ -25,4 +25,16 @@ export function renderAtlasSoilHistory(root, record, records, i18n) {
   } catch {
     line(i18n.t("land.storageFailed"));
   }
+}
+
+export { SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
+
+// Read-only field history. Never expose the archive writer to Atlas.
+export function readAtlasSoilHistoryV1(records, selected) {
+  if (!selected) return [];
+  const valid = record => typeof record?.id === "string" && record.id.trim() &&
+    typeof record.field?.name === "string" && Array.isArray(record.field.box);
+  if (!Array.isArray(records) || !valid(selected) || !records.every(valid))
+    throw new TypeError("invalidField");
+  return atlasSoilHistory(readSoilSamples(), records, selected);
 }

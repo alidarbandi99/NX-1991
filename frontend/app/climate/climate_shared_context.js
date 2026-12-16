@@ -75,3 +75,30 @@ export const lightPairs = Object.freeze([
 ]);
 export const reportFields = climateMeasurementFields.filter(([key]) => !key.startsWith("leaf_vpd_target_"));
 export const physicsFields = [["air_vpd_kpa", "kPa"], ["leaf_vpd_kpa", "kPa"], ["dewpoint_c", "°C"]];
+
+// Read-only integration boundary. Preserve the timestamp's local journal day.
+export async function readClimateDayV1(api, {day, zone, station = ""}, unavailable) {
+  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+      !Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0,10) !== day ||
+      typeof zone !== "string" || !zone.trim() || zone.length > 80 ||
+      typeof station !== "string" || station.length > 80) throw new TypeError(unavailable);
+  const query = new globalThis.URLSearchParams({day, zone, station});
+  const data = await api.getJson("/climate/journal?" + query, unavailable);
+  if (data?.day !== day || !Array.isArray(data.entries) || data.entries.length > 5000 ||
+      !data.entries.every(entry => {
+        const r = entry?.reading;
+        return typeof r?.timestamp === "string" && r.timestamp.startsWith(day + "T") &&
+        Number.isFinite(Date.parse(r.timestamp)) && r.zone_id === zone.trim() &&
+        (r.station_id ?? "") === station.trim() &&
+        Number.isFinite(r.air_temp_c) && r.air_temp_c >= -40 && r.air_temp_c <= 70 &&
+        Number.isFinite(r.rh_percent) && r.rh_percent >= 0 && r.rh_percent <= 100;
+      }))
+    throw new TypeError(unavailable);
+  return data;
+}
+
+export function climateVpdStatusV1(leafVpd, target) {
+  const hasTarget = Number.isFinite(leafVpd) && Array.isArray(target) && target.length === 2 &&
+    Number.isFinite(target[0]) && Number.isFinite(target[1]) && target[0] <= target[1];
+  return {hasTarget, below: hasTarget && leafVpd < target[0], above: hasTarget && leafVpd > target[1]};
+}

@@ -104,3 +104,22 @@ def test_mass_nnls_respects_explicit_nitrogen_and_sulfur_settings() -> None:
     assert result.objective_elements == ["N_NO3"]
     assert result.errors_mg_l["N_NO3"] == pytest.approx(0.0, abs=1e-7)
     assert "S" not in result.errors_mg_l
+
+
+@pytest.mark.parametrize("liters", [1.0, 10.0, 1_000.0, 50_000.0])
+@pytest.mark.parametrize("target", [0.01, 1.0, 100.0, 280.0])
+@pytest.mark.parametrize("fraction", [0.01, 0.1, 0.45])
+def test_mass_nnls_reconstructs_independent_assay_across_scales(liters, target, fraction):
+    """Reconstruct elemental Cu directly from grams, independent of solver diagnostics."""
+    result = solve_recipe_data(
+        {"liters": liters, "targets_mg_per_l": {"Cu": target},
+         "fertilizers_allowed": ["single"],
+         "solver_config": {"solver_model": "mass_nnls"}},
+        ferts={"single": _fertilizer("single", "Cu", fraction)},
+        mm=MOLAR_MASSES,
+        water_profile_data={"mg_per_l": {}},
+    )
+    grams = next(row["grams"] for row in result.fertilizers if row["name"] == "single")
+    assert grams >= 0
+    assert grams * fraction * 1000 / liters == pytest.approx(target, rel=1e-7, abs=1e-9)
+    assert result.achieved_elements_mg_l["Cu"] == pytest.approx(target, rel=1e-7, abs=1e-9)

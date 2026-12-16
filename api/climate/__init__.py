@@ -14,6 +14,7 @@ from horticalc.science_reference.climate_core.engineering import GreenhouseBalan
 from horticalc.science_reference.climate_core.journal import JournalConflict, load_day, save_reading
 from horticalc.science_reference.climate_core.light_planning import LightPlan, calculate_light, light_capabilities
 from horticalc.science_reference.climate_core.manual_entry import ManualClimateReading, analyze_manual
+from horticalc.science_reference.climate_core.photoperiod import SolarRequest, analyze_solar_day
 from horticalc.science_reference.climate_core.reference_bank import reference_bank
 from horticalc.science_reference.climate_core.thermal_screen import ThermalScreen, thermal_screen
 
@@ -102,6 +103,21 @@ def climate_scenario(payload: ClimateScenario) -> dict:
 @router.post("/climate/thermal-screen")
 def climate_thermal_screen(payload: ThermalScreen) -> dict:
     return thermal_screen(payload)
+
+
+@router.post("/climate/photoperiod/v1")
+def climate_photoperiod(payload: SolarRequest) -> dict:
+    """Read only the specified local zone, station and days. No provider calls."""
+    results = []
+    for row in payload.days:
+        try:
+            entries = load_day(user_dir(), date.fromisoformat(row.day), payload.zone, payload.station) if payload.zone.strip() else []
+        except (ValueError, OSError) as exc:
+            raise HTTPException(503, detail="Climate journal storage unavailable") from exc
+        with science_input_errors():
+            results.append(analyze_solar_day(payload, row, entries))
+    return {"schema_version": 1, "days": results, "inputs": payload.model_dump(),
+            "automatic_actuator_commands": []}
 
 
 # Compose the feature once; keep direct endpoint owners independently inspectable.

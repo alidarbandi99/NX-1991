@@ -1,6 +1,7 @@
 """Independent analysis of source-water laboratory reports."""
 
-from horticalc.science_reference.soil_threshold_engine import BANK, water_thresholds
+from horticalc.science_reference.lab_bands import BANK
+from horticalc.water_lab_thresholds import water_thresholds
 from horticalc.water_evidence import evidence_status
 from horticalc.water_lab_analytics import analyze_water_chemistry
 from horticalc.water_lab_report import laboratory_water_report, normalize_water_measurements

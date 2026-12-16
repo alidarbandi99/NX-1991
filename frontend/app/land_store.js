@@ -37,3 +37,9 @@ export async function deleteReport(id) {
   await transact("readwrite", store => store.delete(id));
   window.dispatchEvent(new Event(LAND_REPORTS_CHANGE));
 }
+
+// Soil receives field identity only, excluding notes and remote raster data.
+export async function listAtlasFieldsV1() {
+  return (await listReports()).map(({id, field: {name, field_id, box, polygon}}) =>
+    ({id, field: {name, field_id, box, polygon}}));
+}

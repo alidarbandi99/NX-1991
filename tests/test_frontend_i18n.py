@@ -11,15 +11,18 @@ LOCALES = ("de", "en", "nl", "es", "zh")
 
 def _catalog(locale: str) -> dict[str, str]:
     if locale == "industrial_ui":
-        groups = ("en_fa", "de_es", "nl_zh")
-        catalogs = [_catalog(f"industrial_ui_{group}") for group in groups]
-        merged = {name: values for catalog in catalogs for name, values in catalog.items()}
-        assert len(merged) == sum(map(len, catalogs)), "Duplicate industrial translation locale"
-        return merged
+        registry = frontend_path("i18n/industrial_ui.js").read_text(encoding="utf-8")
+        languages = (*LOCALES, "fa")
+        for lang in languages:
+            assert registry.count(f'import {lang} from "./industrial_ui_{lang}.js"') == 1
+        exported = re.search(r"export default\s*\{([^}]+)\}", registry)
+        assert exported and sorted(item.strip() for item in exported[1].split(",")) == sorted(languages)
+        return {lang: _catalog(f"industrial_ui_{lang}") for lang in languages}
     content = frontend_path(f"i18n/{locale}.js").read_text(encoding="utf-8")
     match = re.search(r"export default\s*(\{.*\});", content, re.S)
     assert match, f"catalog export missing for {locale}"
-    return json.loads(match.group(1))
+    # Module literals permit a trailing comma before the closing brace.
+    return json.loads(re.sub(r",(?=\s*\}\s*$)", "", match.group(1)))
 
 
 def test_i18n_catalogs_have_matching_nonempty_keys() -> None:
@@ -185,7 +188,7 @@ def test_industrial_ui_persian_keys_and_parameters_are_preserved() -> None:
 
 
 def test_industrial_sensor_payload_quality_is_not_translated() -> None:
-    for filename, expected in (("acid_feedback_view.js", 3), ("injection_session_view.js", 4)):
+    for filename, expected in (("acid_feedback_view.js", 3), ("injection_session_view.js", 2), ("injection_session_fields.js", 2)):
         source = frontend_path(f"app/{filename}").read_text(encoding="utf-8")
         assert source.count('? "good" : "unknown"') >= expected
         assert 'industrialText(t, "good") : industrialText(t, "unknown")' not in source

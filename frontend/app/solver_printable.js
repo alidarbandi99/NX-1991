@@ -132,7 +132,7 @@ export function buildSolverPrintableText({
 
   lines.push("");
   lines.push(t("solver.clipboardTargets"));
-  const solverRows = solverResultDisplayKeys(result, SUMMARY_COLUMN_ORDER).map((key) => {
+  const solverRows = (result ? solverResultDisplayKeys(result, SUMMARY_COLUMN_ORDER) : []).map((key) => {
     const { diagnostic, hasTarget, target: targetValue, actual: achievedValue, delta } = solverTargetRow(result, key);
     return [
       [nutrientSymbol(key), targetPrioritySummary(result, key, t)]

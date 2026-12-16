@@ -75,7 +75,7 @@
 }
 
 #waterLab .wl-detail-card h3, #waterLab .wl-sample-card h3 {
-  font-size: 16px;
+  font-size: var(--ag-type-size-16px, 16px);
   color: var(--ag-cyan);
   margin: 0 0 8px;
 }
@@ -229,7 +229,7 @@
   }
 
   #waterLab .wl-rail-brand strong {
-    font-size: 16px;
+    font-size: var(--ag-type-size-16px, 16px);
     color: var(--ag-text);
   }
 
@@ -307,8 +307,8 @@
     background-size: auto 100%;
   }
   #waterLab .wl-hero-icon { width: 52px; }
-  #waterLabTitle { font-size: clamp(22px,2.4cqw,34px); }
-  #waterLabSubtitle { font-size: clamp(11px,1.15cqw,15px); }
+  #waterLabTitle { font-size: var(--ag-type-size-clamp-22px-2d4cqw-34px, clamp(22px,2.4cqw,34px)); }
+  #waterLabSubtitle { font-size: var(--ag-type-size-clamp-11px-1d15cqw-15px, clamp(11px,1.15cqw,15px)); }
 
   #waterLab .water-lab-tabs {
     top: 0;
@@ -317,7 +317,7 @@
   }
 
   #waterLab .water-lab-tabs button {
-    font-size: 14px;
+    font-size: var(--ag-type-size-14px, 14px);
     border-radius: 8px;
   }
   #waterLab .water-lab-tabs button[aria-current="page"] { background: linear-gradient(color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface)),var(--ag-background)); }
@@ -394,11 +394,11 @@
     grid-template-columns: minmax(0,1fr) minmax(0,1.6fr);
     font-size: var(--ag-type-size-12px, 12px);
   }
-  #waterLab .wl-card-heading h3 { font-size: clamp(12px,1.25cqw,17px); }
+  #waterLab .wl-card-heading h3 { font-size: var(--ag-type-size-clamp-12px-1d25cqw-17px, clamp(12px,1.25cqw,17px)); }
   #waterLab .wl-metric-main span:not(.wl-metric-icon), #waterLab .wl-hazard { font-size: var(--ag-type-size-12px, 12px); }
   #waterLab .wl-reading strong { font-size: var(--ag-type-size-20px, 20px); }
   #waterLab .wl-gauge { max-width: 180px; }
-  #waterLab .wl-ion span, #waterLab .wl-ion strong { font-size: 14px; }
+  #waterLab .wl-ion span, #waterLab .wl-ion strong { font-size: var(--ag-type-size-14px, 14px); }
   #waterLab .wl-quality-pill, #waterLab .wl-pill { font-size: var(--ag-type-size-12px, 12px); }
   #waterLab .wl-overview-actions { grid-column: 1/-1; }
 
@@ -414,7 +414,7 @@
   #waterLab .wl-detail-card :is(th,td) { font-size: var(--ag-type-size-12px, 12px); }
   #waterLab .wl-sample-info { grid-template-columns: repeat(3,minmax(0,1fr)); }
   #waterLab #waterLabMeasurements { border-spacing: 0 3px; }
-  #waterLab #waterLabMeasurements :is(th,td) { font-size: 14px; }
+  #waterLab #waterLabMeasurements :is(th,td) { font-size: var(--ag-type-size-14px, 14px); }
 
   #waterLab .wl-form-actions {
     position: static;
@@ -431,7 +431,7 @@
 
   #waterLab[data-active-water-tab="analysis"] .wl-command-bar button {
     display: none;
-    font-size: clamp(10px,2.8vw,13px);
+    font-size: var(--ag-type-size-clamp-10px-2d8vw-13px, clamp(10px,2.8vw,13px));
   }
   #waterLab[data-active-water-tab="analysis"] .wl-command-bar button:is([data-water-command="Save"],[data-water-command="Interpret"],[data-water-command="ViewReport"]) { display: block; }
   #waterLabOverview .wl-toolbar button { width: 100%; }
@@ -541,7 +541,7 @@
   border-radius: 20px;
   background: var(--ag-surface);
   color: var(--ag-muted);
-  font-size: clamp(8px, 2.45cqw, 12px);
+  font-size: var(--ag-type-size-clamp-8px-2d45cqw-12px, clamp(8px, 2.45cqw, 12px));
   text-align: center;
   pointer-events: none;
 }
@@ -549,7 +549,7 @@
 #waterLab .wl-stiff-balance {
   margin: 3px 0 0;
   color: var(--ag-muted);
-  font-size: clamp(9px, 2.4cqw, 13px);
+  font-size: var(--ag-type-size-clamp-9px-2d4cqw-13px, clamp(9px, 2.4cqw, 13px));
   text-align: center;
 }
 
@@ -642,7 +642,7 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: clamp(10px, 2.9cqw, 14px);
+    font-size: var(--ag-type-size-clamp-10px-2d9cqw-14px, clamp(10px, 2.9cqw, 14px));
   }
 
   #waterLab .wl-current-sample::before {

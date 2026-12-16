@@ -2,7 +2,7 @@ import { createDetailRouter } from "./workspace_routes.js";
 import { syncViewportChrome, syncNativeBars } from "./platform_layout.js";
 import { qs, qsa } from "./dom.js";
 import { bindTabNavigation } from "./gestures.js";
-import { climateDetailKeys, setClimateModuleView } from "./climate/climate_routes.js";
+import { climateDetailKeys, setClimateModuleView } from "./climate/index.js";
 
 const VIEW_CONFIG = {
   dashboard: { mode: "dashboard", anchor: "dashboard" },

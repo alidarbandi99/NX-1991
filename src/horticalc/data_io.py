@@ -5,12 +5,10 @@ import io
 import json
 import logging
 import math
-import os
+import os as os  # Existing persistence failure-injection hook.
 import re
 import struct
-import tempfile
 import threading
-from contextlib import suppress
 from copy import deepcopy
 from dataclasses import replace
 from functools import lru_cache
@@ -22,6 +20,7 @@ from typing import Any, Callable, Dict
 import yaml
 
 from . import paths
+from .atomic_storage import atomic_write_text as _atomic_write_text
 from .chemistry import COMP_COLS
 from .chemistry import Fertilizer as Fertilizer
 from .material_quality import _chemical_catalogue_ids, fertilizer_catalogue_id
@@ -169,28 +168,6 @@ def _load_yaml(path: Path) -> dict:
     _require_finite_numbers(payload, str(path))
     return payload
 
-
-def _atomic_write_text(path: Path, content: str, *, newline: str | None = None) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp_path: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            newline=newline,
-            delete=False,
-            dir=path.parent,
-            prefix=f".{path.name}.tmp-",
-        ) as temp_file:
-            temp_path = Path(temp_file.name)
-            temp_file.write(content)
-            temp_file.flush()
-            os.fsync(temp_file.fileno())
-        os.replace(temp_path, path)
-    finally:
-        if temp_path is not None:
-            with suppress(OSError):
-                temp_path.unlink(missing_ok=True)
 
 
 def _save_yaml(path: Path, payload: dict) -> None:

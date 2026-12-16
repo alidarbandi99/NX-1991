@@ -182,7 +182,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   function appendEvidence(root) {
     root.append(node("h3",t("caption.evidenceRanges")));
     if(!report.results.length){root.append(node("p",t(report.use==="hydroponic"?"hydroScope":"noRating")));return;}
-    addTable([i18n.t("tissue.element"),i18n.t("science.value"),t("limits"),t("interpretation"),t("reference")],report.results.map(row=>{
+    addTable([i18n.t("science.labElement"),i18n.t("science.value"),t("limits"),t("interpretation"),t("reference")],report.results.map(row=>{
       const range=node("div",referenceRanges(row));const graphic=rangeGraphic(row);if(graphic)range.append(graphic);
       const link=node("a",row.source);link.href=row.source;link.target="_blank";link.rel="noopener noreferrer";
       return [fieldLabel(row.key),display(row.value)+" "+row.unit,range,statusLabel(row.status),link];
@@ -216,7 +216,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     if(!a){for(const root of [evidence,indices,charts,advice])root.append(node("p",tr("noSample")));}
     else {
       const rows=report.results.filter(r=>["Ca","Mg","Na","K","Cl","B","HCO3","SO4","ECw","pH"].includes(r.key));
-      if(rows.length)addTable([i18n.t("tissue.element"),i18n.t("science.value"),t("limits"),t("interpretation")],rows.map(row=>{const range=node("div",referenceRanges(row));const graphic=rangeGraphic(row);if(graphic)range.append(graphic);return [fieldLabel(row.key),display(row.value)+" "+row.unit,range,statusLabel(row.status)];}),evidence);
+      if(rows.length)addTable([i18n.t("science.labElement"),i18n.t("science.value"),t("limits"),t("interpretation")],rows.map(row=>{const range=node("div",referenceRanges(row));const graphic=rangeGraphic(row);if(graphic)range.append(graphic);return [fieldLabel(row.key),display(row.value)+" "+row.unit,range,statusLabel(row.status)];}),evidence);
       else evidence.append(node("p",t(report.use==="hydroponic"?"hydroScope":"noRating")));
       const grid=node("div");grid.className="wl-index-grid";indices.append(grid);
       for(const [key,value] of Object.entries(a.indices))card(grid,tr(key),display(value),a.index_screening?.find(r=>r.key===key)?screeningText(a.index_screening.find(r=>r.key===key)):null);
@@ -263,7 +263,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     if(!a){ions.append(node("p",tr("noSample")));for(const key of ["stiff","piper","usslGraph"])card(charts,tr(key),tr("noSample"));return; }
     ions.append(node("h3",tr("ionsTitle")));
     appendEvidence(ions);
-    addTable([i18n.t("tissue.element"),"mg/L","meq/L"],Object.entries(a.ions_meq_L).map(([k,v])=>[fieldLabel(k),display(report.measurements.find(r=>r.key===k)?.value ?? "—"),display(v)]),ions);
+    addTable([i18n.t("science.labElement"),"mg/L","meq/L"],Object.entries(a.ions_meq_L).map(([k,v])=>[fieldLabel(k),display(report.measurements.find(r=>r.key===k)?.value ?? "—"),display(v)]),ions);
     if(a.missing_major_ions.length) ions.append(node("p",tr("missingFields")+": "+a.missing_major_ions.join(", ")));
     for(const [key,value] of Object.entries(a.indices)) {const screening=a.index_screening?.find(row=>row.key===key);card(ions,tr(key),display(value),screening?screeningText(screening):null);}
     if(a.major_ion_groups) card(ions,tr("balance"),display(a.major_ion_groups.major_ion_balance_percent),balanceText(a.major_ion_groups.charge_balance));
@@ -350,7 +350,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     samples = next;
     sampleOptions(selected);
     sampleDraft?.save();
-    q("Status").textContent = i18n.t("tissue.saved");
+    q("Status").textContent = i18n.t("science.labSaved");
   }
 
   function updatePhGuide() {

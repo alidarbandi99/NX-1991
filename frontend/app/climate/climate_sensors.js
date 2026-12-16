@@ -1,7 +1,7 @@
 import { createElement as node } from "../dom.js";
 import { renderClimateHistoryVisuals } from "./climate_visuals.js";
 import { referenceBars, reportVisuals } from "../report_visuals.js";
-import { copyText } from "../notifications.js";
+import { copyClimatePanel } from "./climate_reports.js";
 import { printFarmerReport } from "../farmer_report.js";
 import { journalClimateObservations } from "./climate_shared_context.js";
 
@@ -58,14 +58,16 @@ export function mountClimateSensors({ api, i18n, exportReport }) {
       metric("co2_ppm",s.latest.co2_ppm,"ppm");
       metric("rootzone_temp_c",s.latest.rootzone_temp_c,"°C");
       metric("rootzone_vwc_percent",s.latest.rootzone_vwc_percent,"%");
+      // The sensor contract names air VPD vpd_kpa, whereas the readings catalogue uses air_vpd_kpa.
+      const metricLabel = key => key === "vpd_kpa" ? "air_vpd_kpa" : key === "dli_mol_m2_day" ? "lightDli" : key;
       function comparison(row){
         if(!row) return;
-        output.append(node("p",undefined, t(row.metric)+": "+nf.format(row.observed)+" | "+
+        output.append(node("p",undefined, t(metricLabel(row.metric))+": "+nf.format(row.observed)+" | "+
           nf.format(row.reference_min)+"–"+nf.format(row.reference_max)+" | "+t("sensor_"+row.status)));
       }
       for(const row of s.reference_comparisons) comparison(row);
-      const units={air_temp_c:"°C",leaf_temp_c:"°C",rh_percent:"%",air_vpd_kpa:"kPa",leaf_vpd_kpa:"kPa",co2_ppm:"ppm",ppfd_umol_m2_s:"µmol/m²/s",rootzone_temp_c:"°C",rootzone_vwc_percent:"%"};
-      reportVisuals(output,[referenceBars(s.zone_id+" / "+s.sensor_id,s.reference_comparisons.filter(row=>units[row.metric]).map(row=>({name:t(row.metric),value:row.observed,min:row.reference_min,max:row.reference_max,unit:units[row.metric]})),value=>nf.format(value))]);
+      const units={air_temp_c:"°C",leaf_temp_c:"°C",rh_percent:"%",vpd_kpa:"kPa",air_vpd_kpa:"kPa",leaf_vpd_kpa:"kPa",co2_ppm:"ppm",ppfd_umol_m2_s:"µmol/m²/s",rootzone_temp_c:"°C",rootzone_vwc_percent:"%"};
+      reportVisuals(output,[referenceBars(s.zone_id+" / "+s.sensor_id,s.reference_comparisons.filter(row=>units[row.metric]).map(row=>({name:t(metricLabel(row.metric)),value:row.observed,min:row.reference_min,max:row.reference_max,unit:units[row.metric]})),value=>nf.format(value))]);
       const chartDay=node("select");
       chartDay.setAttribute("aria-label",t("journalDate"));
       for(const day of s.daily)chartDay.add(new window.Option(day.local_date,day.local_date));
@@ -138,11 +140,8 @@ export function mountClimateSensors({ api, i18n, exportReport }) {
       render();
     }catch(error){if(ticket===revision) status.textContent=error.message;}
   });
-  copy.addEventListener("click",async()=>{
-    if(!report) return;
-    try{await copyText("Agrinest NutriLab\n"+output.innerText, i18n.t("errors.copyFailed"));}
-    catch(error){status.textContent=error.message;}
-  });
+  copy.addEventListener("click", () =>
+    copyClimatePanel(report, output, status, i18n));
   print.addEventListener("click",()=>{if(report) printFarmerReport(output,i18n);});
   const getReport=()=>report ? {...report,inputs:reportInputs,observation_source:source} : null;
   download.addEventListener("click",()=>{if(report) exportReport(getReport(),"agrinest-nutrilab-climate-sensors.json");});

@@ -56,7 +56,7 @@ export function installCompactAcidFields(section, {locale, rules={}, preparation
       const commit=raw=>{
         if(!choice&&raw.trim()){
           const number=parseAssayInput(raw);
-          if(!Number.isFinite(number)||(Object.hasOwn(rules,key)&&!rules[key](number))){error.textContent=w[15];return;}
+          if(!Number.isFinite(number)||(Object.prototype.hasOwnProperty.call(rules,key)&&!rules[key](number))){error.textContent=w[15];return;}
           raw=String(number);
         }
         if(!field.isConnected){close();return;}

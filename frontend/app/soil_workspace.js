@@ -8,7 +8,7 @@ import { tableReportPdf } from "./report_export.js";
 import { renderSoilDocument } from "./soil_report_document.js";
 import { createFarmerReportActions } from "./farmer_report.js";
 import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasFieldKey, readSoilSamples, writeSoilSamples, SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
-import { listReports } from "./land_store.js";
+import { listAtlasFieldsV1 } from "./land_store.js";
 import { soilNutritionContext } from "./science_context_view.js";
 
 import { exportReport } from "./science_report_export.js";
@@ -62,7 +62,7 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
     const fa = i18n.getLocale() === "fa";
     const meta = soilInput.sample_metadata || {};
     const fields = [
-      [i18n.t("tissue.diagnosisName"), q("soilSampleName").value.trim()],
+      [i18n.t("science.labDiagnosisName"), q("soilSampleName").value.trim()],
       [t("soilApplicant"), meta.applicant_name],
       [t("soilLabNumber"), meta.lab_number],
       [t("soilField"), meta.field_id || (meta.atlas_record_id && q("soilAtlasField").selectedOptions[0]?.textContent)],
@@ -117,7 +117,7 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
   }
   q("soilSampleName").addEventListener("input",()=>{
     const title=q("soilReportSampleName");
-    if(title)title.textContent=i18n.t("tissue.diagnosisName")+": "+(q("soilSampleName").value.trim()||"—");
+    if(title)title.textContent=i18n.t("science.labDiagnosisName")+": "+(q("soilSampleName").value.trim()||"—");
     refreshMobile();
   });
   q("soilSavedSample").addEventListener("change", () => sampleOptions(q("soilSavedSample").value));
@@ -147,10 +147,10 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
     try {
       const name = q("soilSampleName").value.trim();
       if (!name || name.length > 160) throw new Error(t("invalid"));
-      if (savedSamples.some(sample => sample.name === name)) throw new Error(i18n.t("tissue.duplicate"));
+      if (savedSamples.some(sample => sample.name === name)) throw new Error(i18n.t("science.labDuplicate"));
       persistSamples([...savedSamples, { name, input: soilInput }]);
       sampleOptions(String(savedSamples.length - 1));
-      q("soilStatus").textContent = i18n.t("tissue.saved");
+      q("soilStatus").textContent = i18n.t("science.labSaved");
     } catch (error) { q("soilStatus").textContent = error.message; }
   });
   q("soilSampleLoad").addEventListener("click", () => {
@@ -185,7 +185,7 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
   });
   q("soilSampleDelete").addEventListener("click", () => {
     const selected = q("soilSavedSample").value;
-    if (selected === "" || !window.confirm(i18n.t("tissue.deleteConfirm"))) return;
+    if (selected === "" || !window.confirm(i18n.t("science.labDeleteConfirm"))) return;
     try {
       persistSamples(savedSamples.filter((_, index) => index !== Number(selected)));
       sampleOptions();
@@ -197,7 +197,7 @@ export function mountSoilWorkspace({ api, i18n, onNutritionContext = () => {}, o
     const version = ++atlasFieldRequest;
     const previous = select.value;
     try {
-      const records = await listReports();
+      const records = await listAtlasFieldsV1();
       if (version !== atlasFieldRequest) return;
       const selection = select.value === previous && records.some(record => record.id === requestedId)
         ? requestedId : select.value;

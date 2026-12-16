@@ -66,7 +66,7 @@
 
   #mobileSharedHeader .dash-brand strong {
     color: var(--ag-text);
-    font-size: clamp(14px, 4.3vw, 21px);
+    font-size: var(--ag-type-size-clamp-14px-4d3vw-21px, clamp(14px, 4.3vw, 21px));
     line-height: var(--ag-type-leading-1d1, 1.1);
   }
 
@@ -212,7 +212,7 @@ html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab {
   background: transparent;
   border: 0;
   box-shadow: none;
-  font-size: clamp(10px,3vw,13px);
+  font-size: var(--ag-type-size-clamp-10px-3vw-13px, clamp(10px,3vw,13px));
   line-height: var(--ag-type-leading-1d05, 1.05);
 }
 

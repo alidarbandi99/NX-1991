@@ -40,7 +40,7 @@ export function reportDial({ label, value, unit, low, high, format, note, bands 
   const result = card(label);
   const graph = svgNode("svg", { viewBox: "0 0 160 91", "aria-hidden": "true", class: "lab-gauge" }, result);
   svgNode("path", { d: "M12 79a68 68 0 0 1 136 0", fill: "none", stroke: "currentColor", "stroke-width": 9, "stroke-linecap": "round", opacity: 0.26 }, graph);
-  const colors = { adequate: "var(--ag-green)", slightly_alkaline: "var(--ag-green-active)", non_saline: "var(--ag-green)", slight_salinity: "var(--ag-climate)", moderate_salinity: "var(--ag-amber)", strong_salinity: "var(--ag-danger)", extreme_salinity: "var(--ag-danger-strong)", acidic: "var(--ag-amber)", alkaline: "var(--ag-amber)", low: "var(--ag-amber)", high: "var(--ag-amber)" };
+  const colors = { cool: "var(--ag-cyan)", warm: "var(--ag-amber)", green: "var(--ag-green)", adequate: "var(--ag-green)", slightly_alkaline: "var(--ag-green-active)", non_saline: "var(--ag-green)", slight_salinity: "var(--ag-climate)", moderate_salinity: "var(--ag-amber)", strong_salinity: "var(--ag-danger)", extreme_salinity: "var(--ag-danger-strong)", acidic: "var(--ag-amber)", alkaline: "var(--ag-amber)", low: "var(--ag-amber)", high: "var(--ag-amber)" };
   let start = low;
   for (const band of bands) {
     const end = Math.min(high, band.upper ?? high);

@@ -126,7 +126,7 @@
   }
 
   .home-v7-content .dash-site-picker {
-    font-size: clamp(1.6rem,2.4vw,2.25rem);
+    font-size: var(--ag-type-size-clamp-1d6rem-2d4vw-2d25rem, clamp(1.6rem,2.4vw,2.25rem));
     color: var(--ag-text);
     justify-self: start;
   }
@@ -351,7 +351,7 @@
 
   .home-v7-content .dash-site-picker {
     box-shadow: none;
-    font-size: clamp(1.8rem,2.5vw,2.5rem);
+    font-size: var(--ag-type-size-clamp-1d8rem-2d5vw-2d5rem, clamp(1.8rem,2.5vw,2.5rem));
   }
   .home-v7-content .dash-site-name { font-size: var(--ag-type-size-1rem, 1rem); }
 
@@ -368,7 +368,7 @@
     max-height: 8rem;
   }
   .home-v7-content .dash-dial-reading { bottom: .45rem; }
-  .home-v7-content :is(h3,.dash-card-title) { font-size: clamp(.9rem,1.3vw,1.2rem); }
+  .home-v7-content :is(h3,.dash-card-title) { font-size: var(--ag-type-size-clamp-d9rem-1d3vw-1d2rem, clamp(.9rem,1.3vw,1.2rem)); }
   .home-v7-content .dash-dial-card h3 .dash-icon { color: var(--ag-amber); }
   .home-v7-content .dash-humidity h3 .dash-icon { color: var(--ag-blue); }
 
@@ -379,7 +379,7 @@
   .home-v7-map-title small { font-size: var(--ag-type-size-d85rem, .85rem); }
   .home-v7-map-panel .dash-photo { min-height: 0; }
   .home-v7-labs button { grid-template-rows: auto auto auto; }
-  .home-v7-labs strong { font-size: clamp(.78rem,1.12vw,1.03rem); }
+  .home-v7-labs strong { font-size: var(--ag-type-size-clamp-d78rem-1d12vw-1d03rem, clamp(.78rem,1.12vw,1.03rem)); }
   .home-v7-labs small { font-size: var(--ag-type-size-0d73rem, .73rem); }
 
   .home-v7-content .dash-quick-button {
@@ -405,7 +405,7 @@
   }
   .home-v7-content .dash-alert strong { font-size: var(--ag-type-size-1rem, 1rem); }
   .home-v7-content #dashboardAlertText { font-size: var(--ag-type-size-d9rem, .9rem); }
-  .home-v7-rail button { font-size: clamp(.83rem,1.02vw,1rem); }
+  .home-v7-rail button { font-size: var(--ag-type-size-clamp-d83rem-1d02vw-1rem, clamp(.83rem,1.02vw,1rem)); }
 
   .home-v7-rail .dash-icon {
     width: 1.6rem;
@@ -538,7 +538,7 @@
     height: 44px;
     flex: none;
   }
-  html[data-ui-layout="desktop"] .home-v7-rail .home-v7-brand strong { font-size: clamp(1.05rem,1.6vw,1.45rem); }
+  html[data-ui-layout="desktop"] .home-v7-rail .home-v7-brand strong { font-size: var(--ag-type-size-clamp-1d05rem-1d6vw-1d45rem, clamp(1.05rem,1.6vw,1.45rem)); }
 
   html[data-ui-layout="desktop"] .home-v7-content .dash-quick > div:first-child > button {
     background: transparent;

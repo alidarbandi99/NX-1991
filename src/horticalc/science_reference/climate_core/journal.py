@@ -7,7 +7,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from threading import RLock
 
-from ...data_io import _atomic_write_text
+from ...atomic_storage import atomic_write_text
 from .climate_monitor import climate_reading
 from .manual_entry import ManualClimateReading, snapshot_light
 
@@ -63,7 +63,7 @@ def save_reading(root: Path, reading: ManualClimateReading) -> bool:
         if len(records) >= _MAX_DAILY_READINGS:
             raise JournalConflict("The daily journal is full")
         records.append(normalized)
-        _atomic_write_text(path, json.dumps([r.model_dump(exclude_none=True) for r in records], ensure_ascii=False))
+        atomic_write_text(path, json.dumps([r.model_dump(exclude_none=True) for r in records], ensure_ascii=False))
         return True
 
 

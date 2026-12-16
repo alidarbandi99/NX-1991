@@ -1,7 +1,7 @@
 import { createElement as node } from "../dom.js";
 import { bindDliTargetPicker } from "./climate_target_picker.js";
 import { renderLightVisuals } from "./climate_visuals.js";
-import { copyText } from "../notifications.js";
+import { copyClimatePanel } from "./climate_reports.js";
 import { printFarmerReport } from "../farmer_report.js";
 import { parseAssayInput } from "../formatting.js";
 import { climateDetailText } from "./climate_v4_messages.js";
@@ -181,12 +181,8 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
       if (ticket === revision) status.textContent = t("invalid") + ": " + error.message;
     }
   }
-  const copy = button("lightCopy", async () => {
-    if (!result) return;
-    try {
-      await copyText("Agrinest NutriLab\n" + t("lightPlanner") + "\n" + output.innerText, i18n.t("errors.copyFailed"));
-    } catch (error) { status.textContent = error.message; }
-  });
+  const copy = button("lightCopy", () =>
+    copyClimatePanel(result, output, status, i18n, t("lightPlanner")));
   const print = button("climatePrint", () => { if (result) printFarmerReport(output, i18n); });
   const getReport=()=>result ? {...result,inputs:reportInputs,imported_reading_context:importedContext} : null;
   const download = button("export", () => {if(result) exportReport(getReport(),"agrinest-nutrilab-light.json");});

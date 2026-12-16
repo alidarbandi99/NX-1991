@@ -59,11 +59,11 @@
 
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-dial-reading {
     bottom: 0.28rem;
-    line-height: 1.15;
+    line-height: var(--ag-type-leading-1d15, 1.15);
   }
 
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-dial-reading small {
-    font-size: 0.62rem;
+    font-size: var(--ag-type-size-0d62rem, 0.62rem);
   }
 
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-site {
@@ -103,7 +103,7 @@
   :where(html[data-ui-layout="mobile"]) .dash-vpd-status {
     padding-inline: 0.35rem;
     white-space: nowrap;
-    font-size: 0.6rem;
+    font-size: var(--ag-type-size-0d6rem, 0.6rem);
   }
 
   :where(html[data-ui-layout="mobile"]) .dash-alert > strong {
@@ -140,7 +140,7 @@
 
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-quick-button {
     min-height: var(--mobile-action-target, 2.85rem);
-    font-size: clamp(0.55rem, 2.35vw, 0.68rem);
+    font-size: var(--ag-type-size-clamp-0d55rem-2d35vw-0d68rem, clamp(0.55rem, 2.35vw, 0.68rem));
     box-shadow: none;
   }
 
@@ -188,7 +188,7 @@
   :where(html[data-ui-layout="mobile"]) .dash-tab[aria-current="page"] {
     background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
     color: var(--ag-green);
-    font-weight: 750;
+    font-weight: var(--ag-type-weight-750, 750);
   }
 
   :where(html[data-ui-layout="mobile"]) .app-shell:not([data-workspace="dashboard"]) {
@@ -354,7 +354,7 @@
 
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard :is(.dash-dial-reading output, .dash-vpd output, .dash-summary strong) {
     font-size: calc(var(--home-caption) * 1.55);
-    line-height: 1.08;
+    line-height: var(--ag-type-leading-1d08, 1.08);
   }
 
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-vpd {
@@ -408,7 +408,7 @@
 
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard :is(.dash-npk-legend small, .dash-water-data small, .dash-npk-legend > span, .dash-npk-legend > span strong) {
     font-size: calc(var(--home-caption) * 0.77);
-    line-height: 1.1;
+    line-height: var(--ag-type-leading-1d1, 1.1);
   }
 
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-npk-legend {
@@ -433,7 +433,7 @@
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-tile-caption {
     min-width: 0;
     font-size: var(--home-caption);
-    line-height: 1.12;
+    line-height: var(--ag-type-leading-1d12, 1.12);
   }
 
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-tile-caption :is(strong, small) {
@@ -477,7 +477,7 @@
     min-height: 0;
     padding: 0.16rem 0.08rem;
     font-size: calc(var(--home-caption) * 0.76);
-    line-height: 1.05;
+    line-height: var(--ag-type-leading-1d05, 1.05);
   }
 
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-quick-button span {
@@ -506,7 +506,7 @@
   :where(html[data-ui-layout="mobile"]) .dash-bottom .dash-tab {
     min-height: 2.65rem;
     grid-template-rows: 1.35rem 1rem;
-    font-size: clamp(0.56rem, 2.45vw, 0.74rem);
+    font-size: var(--ag-type-size-clamp-0d56rem-2d45vw-0d74rem, clamp(0.56rem, 2.45vw, 0.74rem));
   }
 }
 
@@ -531,10 +531,10 @@
     border-radius: 0.7rem;
     background: var(--module-surface, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)));
     color: var(--ag-text);
-    font-size: clamp(0.69rem, 3vw, 0.94rem);
-    font-weight: 750;
+    font-size: var(--ag-type-size-clamp-0d69rem-3vw-0d94rem, clamp(0.69rem, 3vw, 0.94rem));
+    font-weight: var(--ag-type-weight-750, 750);
     text-align: left;
-    line-height: 1.12;
+    line-height: var(--ag-type-leading-1d12, 1.12);
   }
 
   :where(html[data-ui-layout="mobile"]) .dash-module-card span {
@@ -586,8 +586,8 @@
     border-radius: 0.68rem;
     background: var(--mobile-workspace-tint, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)));
     color: var(--ag-text);
-    font-size: clamp(0.65rem, 2.8vw, 0.82rem);
-    line-height: 1.12;
+    font-size: var(--ag-type-size-clamp-0d65rem-2d8vw-0d82rem, clamp(0.65rem, 2.8vw, 0.82rem));
+    line-height: var(--ag-type-leading-1d12, 1.12);
     white-space: normal;
     overflow-wrap: anywhere;
     text-shadow: none;
@@ -606,8 +606,8 @@
     border-radius: 0.7rem;
     background: linear-gradient(120deg, var(--ag-background), var(--mobile-workspace-tint, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface))));
     color: var(--ag-text);
-    font-size: clamp(1.05rem, 4.6vw, 1.4rem);
-    line-height: 1.1;
+    font-size: var(--ag-type-size-clamp-1d05rem-4d6vw-1d4rem, clamp(1.05rem, 4.6vw, 1.4rem));
+    line-height: var(--ag-type-leading-1d1, 1.1);
     text-shadow: none;
   }
 
@@ -673,7 +673,7 @@
     border-radius: 0.65rem;
     background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
     color: inherit;
-    line-height: 1.15;
+    line-height: var(--ag-type-leading-1d15, 1.15);
   }
 
   :where(html[data-ui-layout="mobile"][dir="rtl"]) #mobileSettings .rail-settings-controls > label > span {
@@ -748,7 +748,7 @@
 
   .mobile-tab-page .dash-brand strong {
     color: var(--ag-text);
-    line-height: 1.05;
+    line-height: var(--ag-type-leading-1d05, 1.05);
   }
 
   .mobile-tab-page .dash-brand small,
@@ -767,15 +767,15 @@
   .mobile-tab-page h2 {
     margin: 0;
     color: var(--ag-text);
-    font-size: clamp(1.4rem, 5.6vw, 2.1rem);
-    font-weight: 800;
-    line-height: 1.06;
+    font-size: var(--ag-type-size-clamp-1d4rem-5d6vw-2d1rem, clamp(1.4rem, 5.6vw, 2.1rem));
+    font-weight: var(--ag-type-weight-800, 800);
+    line-height: var(--ag-type-leading-1d06, 1.06);
   }
 
   .mobile-tab-description {
     margin: 0.18rem 0 0;
-    font-size: clamp(0.66rem, 2.9vw, 0.98rem);
-    line-height: 1.25;
+    font-size: var(--ag-type-size-clamp-0d66rem-2d9vw-0d98rem, clamp(0.66rem, 2.9vw, 0.98rem));
+    line-height: var(--ag-type-leading-1d25, 1.25);
   }
 
   :where(html[dir="rtl"]) .mobile-tab-page :is(h2, h3, .mobile-tab-description, .mobile-module-label, [data-i18n]:not(:has(*))) {
@@ -828,17 +828,17 @@
 
   .mobile-module-label strong {
     display: block;
-    font-size: clamp(0.68rem, 3.35vw, 1rem);
-    font-weight: 800;
-    line-height: 1.08;
+    font-size: var(--ag-type-size-clamp-0d68rem-3d35vw-1rem, clamp(0.68rem, 3.35vw, 1rem));
+    font-weight: var(--ag-type-weight-800, 800);
+    line-height: var(--ag-type-leading-1d08, 1.08);
   }
 
   .mobile-module-label small {
     display: block;
     max-width: 13ch;
-    font-size: clamp(0.55rem, 2.52vw, 0.78rem);
-    font-weight: 500;
-    line-height: 1.18;
+    font-size: var(--ag-type-size-clamp-0d55rem-2d52vw-0d78rem, clamp(0.55rem, 2.52vw, 0.78rem));
+    font-weight: var(--ag-type-weight-500, 500);
+    line-height: var(--ag-type-leading-1d18, 1.18);
   }
 
   #mobileModules .dash-module-card > .dash-icon:last-child {
@@ -862,7 +862,7 @@
     border-radius: 0.58rem;
     background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
     color: var(--ag-green);
-    font-size: clamp(0.57rem, 2.68vw, 0.8rem);
+    font-size: var(--ag-type-size-clamp-0d57rem-2d68vw-0d8rem, clamp(0.57rem, 2.68vw, 0.8rem));
     text-align: center;
     overflow-wrap: anywhere;
   }
@@ -912,7 +912,7 @@
     border-radius: 0.64rem;
     background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
     color: var(--ag-text);
-    font-size: clamp(0.57rem, 2.58vw, 0.78rem);
+    font-size: var(--ag-type-size-clamp-0d57rem-2d58vw-0d78rem, clamp(0.57rem, 2.58vw, 0.78rem));
   }
 
   .mobile-atlas-stats > div:nth-child(2) {
@@ -932,7 +932,7 @@
   }
 
   .mobile-atlas-stats strong {
-    font-size: 1.26em;
+    font-size: var(--ag-type-size-1d26em, 1.26em);
   }
 
   .mobile-atlas-stats .dash-icon {
@@ -983,7 +983,7 @@
   .mobile-atlas-map-tools .dash-icon-button {
     width: 2rem;
     min-height: 2rem;
-    font-weight: 750;
+    font-weight: var(--ag-type-weight-750, 750);
   }
 
   .mobile-atlas-select {
@@ -993,8 +993,8 @@
     gap: 0.5rem;
     margin-block: 0.5rem 0.2rem;
     color: var(--ag-text);
-    font-size: 0.78rem;
-    font-weight: 750;
+    font-size: var(--ag-type-size-0d78rem, 0.78rem);
+    font-weight: var(--ag-type-weight-750, 750);
   }
 
   .mobile-atlas-select select {
@@ -1010,7 +1010,7 @@
     min-height: 1rem;
     margin-block: 0 0.35rem;
     color: var(--ag-muted);
-    font-size: 0.72rem;
+    font-size: var(--ag-type-size-0d72rem, 0.72rem);
   }
 
   .mobile-atlas-actions button:nth-child(2) {
@@ -1038,7 +1038,7 @@
 :where(html[data-ui-layout="mobile"]) .home-v7-map-panel { display: contents; }
 
 :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-brand strong {
-  letter-spacing: 0;
+  letter-spacing: var(--ag-type-tracking-0, 0);
   color: var(--ag-text);
 }
 
@@ -1074,9 +1074,9 @@
 }
 
 @media screen and (orientation: portrait) and (height >= 700px) {
-  :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-brand strong { font-size: clamp(1.05rem,4.7vw,1.4rem); }
-  :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-site-picker { font-size: clamp(1.05rem,4.4vw,1.35rem); }
-  :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-tile-caption { font-size: clamp(.65rem,2.8vw,.9rem); }
+  :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-brand strong { font-size: var(--ag-type-size-clamp-1d05rem-4d7vw-1d4rem, clamp(1.05rem,4.7vw,1.4rem)); }
+  :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-site-picker { font-size: var(--ag-type-size-clamp-1d05rem-4d4vw-1d35rem, clamp(1.05rem,4.4vw,1.35rem)); }
+  :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-tile-caption { font-size: var(--ag-type-size-clamp-d65rem-2d8vw-d9rem, clamp(.65rem,2.8vw,.9rem)); }
 
   :where(html[data-ui-layout="mobile"]) .nutrilab-dashboard .dash-tile > .dash-icon:first-child {
     width: 1.65rem;
@@ -1101,8 +1101,8 @@
     padding-inline: .5rem;
     gap: .45rem;
   }
-  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-caption { font-size: clamp(.72rem, 3.15vw, .96rem); }
-  html[data-ui-layout="mobile"] #homeDashboard .dash-quick-button { font-size: clamp(.57rem, 2.55vw, .74rem); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-caption { font-size: var(--ag-type-size-clamp-d72rem-3d15vw-d96rem, clamp(.72rem, 3.15vw, .96rem)); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-quick-button { font-size: var(--ag-type-size-clamp-d57rem-2d55vw-d74rem, clamp(.57rem, 2.55vw, .74rem)); }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-quick-button .dash-icon {
     width: 1.55rem;
@@ -1120,7 +1120,7 @@
     color: var(--ag-danger);
   }
   html[data-ui-layout="mobile"] #homeDashboard .home-v7-time-axis { font-size: calc(var(--home-caption) * .75); }
-  html[data-ui-layout="mobile"] .dash-bottom .dash-tab { font-size: clamp(.65rem, 2.7vw, .82rem); }
+  html[data-ui-layout="mobile"] .dash-bottom .dash-tab { font-size: var(--ag-type-size-clamp-d65rem-2d7vw-d82rem, clamp(.65rem, 2.7vw, .82rem)); }
 }
 
 @media screen and (orientation: portrait) and (height >= 700px) {
@@ -1132,7 +1132,7 @@
   html[data-ui-layout="mobile"] #homeDashboard .dash-tile-caption strong {
     white-space: normal;
     overflow-wrap: normal;
-    font-size: clamp(.67rem, 2.85vw, .87rem);
+    font-size: var(--ag-type-size-clamp-d67rem-2d85vw-d87rem, clamp(.67rem, 2.85vw, .87rem));
   }
-  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-caption small { font-size: clamp(.48rem, 2.1vw, .65rem); }
+  html[data-ui-layout="mobile"] #homeDashboard .dash-tile-caption small { font-size: var(--ag-type-size-clamp-d48rem-2d1vw-d65rem, clamp(.48rem, 2.1vw, .65rem)); }
 }

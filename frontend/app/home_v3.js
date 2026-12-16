@@ -1,6 +1,6 @@
 import { byId as q } from "./element_lookup.js";
 // Mobile presentation of the existing dashboard's measured evidence. No independent scientific engine or bank.
-import { climateJournalPoints } from "./climate/index.js";
+import { climateJournalPoints, readClimateDayV1 } from "./climate/index.js";
 import { localDay } from "./dashboard_data.js";
 const SVG="http://www.w3.org/2000/svg";
 const set=(id,value)=>{const node=q(id);node.removeAttribute("data-i18n");node.textContent=value;};
@@ -42,8 +42,7 @@ export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
     journalKey=key;const rev=++generation;journal=[];renderTrend();
     if(!key||!api)return;
     try{
-      const query=new globalThis.URLSearchParams({day,zone,station:station||""});
-      const data=await api.getJson("/climate/journal?"+query,t("unavailable"));
+      const data=await readClimateDayV1(api,{day,zone,station:station||""},t("unavailable"));
       if(rev!==generation)return;
       journal=Array.isArray(data?.entries)?data.entries:[];renderTrend();
     }catch{if(rev===generation){journal=[];renderTrend();}}

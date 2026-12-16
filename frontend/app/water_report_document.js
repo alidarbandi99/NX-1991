@@ -47,7 +47,7 @@ function reportRows(report,o,labels){
 function table(root,rows,o,labels){
  const el=node("table",undefined,"soil-lab-report-table");
  const head=el.createTHead().insertRow();
- for(const key of ["tissue.element","science.soilReportValue","science.soilReportLow","science.soilReportTarget","science.soilReportHigh","science.labStatus"]){const heading=key==="science.soilReportLow"?(labelsFor(o.i18n.getLocale()).waterAdvisory)[0]:o.i18n.t(key);head.append(node("th",heading));}
+ for(const key of ["science.labElement","science.soilReportValue","science.soilReportLow","science.soilReportTarget","science.soilReportHigh","science.labStatus"]){const heading=key==="science.soilReportLow"?(labelsFor(o.i18n.getLocale()).waterAdvisory)[0]:o.i18n.t(key);head.append(node("th",heading));}
  const body=el.createTBody();
  for(const row of rows){
   const tr=body.insertRow(),status=row.rating?.status;

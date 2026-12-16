@@ -192,7 +192,7 @@
 }
 
 #mobileAtlas .atlas-map-tabs button{
-  font-size:clamp(9px,2.8vw,12px);
+  font-size:var(--ag-type-size-clamp-9px-2d8vw-12px, clamp(9px,2.8vw,12px));
   padding:5px 2px;
   min-height:44px;
   white-space:normal;
@@ -324,7 +324,7 @@
   width:100%;
   margin-block:8px;
   min-height:48px;
-  font-size:14px;
+  font-size:var(--ag-type-size-14px, 14px);
 }
 
 #mobileAtlas .atlas-card{
@@ -346,7 +346,7 @@
 
 #mobileAtlas h3{
   margin:0;
-  font-size:14px;
+  font-size:var(--ag-type-size-14px, 14px);
   line-height:var(--ag-type-leading-1d45, 1.45);
   color:var(--ag-text);
   display:flex;
@@ -792,7 +792,7 @@ html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bi
   text-align:start;
   white-space:normal;
   overflow-wrap:anywhere;
-  font-size:14px;
+  font-size:var(--ag-type-size-14px, 14px);
 }
 
 #mobileAtlas .atlas-bank-list button[aria-pressed="true"]{
@@ -1077,7 +1077,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 }
 
 #mobileAtlas #landOutput .atlas-walk p {
-  font-size:16px;
+  font-size:var(--ag-type-size-16px, 16px);
   line-height:var(--ag-type-leading-1d85, 1.85);
   color:var(--ag-text);
   margin:8px 0;
@@ -1085,7 +1085,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 
 #mobileAtlas #landOutput .atlas-walk p:first-of-type {
   color:var(--ag-muted);
-  font-size:14px;
+  font-size:var(--ag-type-size-14px, 14px);
 }
 
 #mobileAtlas #landAssessmentDialog #landOutput .atlas-walk table {
@@ -1151,7 +1151,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 
   #mobileAtlas #landOutput .atlas-walk td:last-child {
     grid-column:1/-1;
-    font-size:16px;
+    font-size:var(--ag-type-size-16px, 16px);
   }
 }
 

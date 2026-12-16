@@ -80,7 +80,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-hero:not([hidden]) {
 
 #plantTissueDialog .tm-hero h2 {
   margin: 0;
-  font-size: clamp(15px, 4.7vw, 23px);
+  font-size: var(--ag-type-size-clamp-15px-4d7vw-23px, clamp(15px, 4.7vw, 23px));
   line-height: var(--ag-type-leading-1d15, 1.15);
   color: var(--ag-text);
   font-weight: var(--ag-type-weight-780, 780);
@@ -111,7 +111,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-tabs:not([hidden]) {
   border-radius: 22px;
   background: transparent;
   color: var(--ag-text);
-  font-size: clamp(10px, 3vw, 13px);
+  font-size: var(--ag-type-size-clamp-10px-3vw-13px, clamp(10px, 3vw, 13px));
   font-weight: var(--ag-type-weight-700, 700);
   overflow-wrap: break-word;
 }

@@ -27,9 +27,10 @@ test("nutrition and industrial vector symbols use the central scientific font", 
   const palette = readFileSync(new URL("../../frontend/styles/agrinest-palette.css", import.meta.url), "utf8");
   assert.match(palette, /--ag-font-latin:/);
   const scoped = html.split("\n").filter(line => line.includes('id="nutritionIndustrial"')
-    || line.includes('data-dashboard-route="solver"')
-    || line.includes('font-size="56" font-weight="700" text-anchor="middle"><text x="960"'));
+    || (line.includes('data-dashboard-route="solver"') && line.includes("<text "))
+    || line.includes('<text x="960"'));
   assert.equal(scoped.length, 3);
+  assert.doesNotMatch(html, /font-family="sans-serif"/);
   for (const line of scoped) {
     assert.doesNotMatch(line, /font-family="sans-serif"/);
     assert.match(line, /font-family: var\(--ag-font-latin\)/);

@@ -47,8 +47,8 @@ export function mountTargetPicker({i18n,getBank,onChange,edit}) {
     }
     q("climatePresetHeading").textContent=climateText(locale,"reference");
   }
-  crop.addEventListener("change",()=>{refresh();onChange();});
-  period.addEventListener("change",()=>{refresh();onChange();});
+  const changeTarget = () => { refresh(); onChange(); };
+  for (const field of [crop, period]) field.addEventListener("change", changeTarget);
   refresh();
   return {refresh};
 }

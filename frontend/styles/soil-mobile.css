@@ -120,7 +120,7 @@
   }
 
   .sl-hero h2 {
-    font-size:clamp(19px,5.3vw,29px);
+    font-size:var(--ag-type-size-clamp-19px-5d3vw-29px, clamp(19px,5.3vw,29px));
     margin:0;
     line-height:var(--ag-type-leading-1d1, 1.1);
     font-weight:var(--ag-type-weight-760, 760);
@@ -149,7 +149,7 @@
     color:var(--ag-text);
     min-height:44px;
     padding:2px;
-    font-size:clamp(10px,3vw,13px);
+    font-size:var(--ag-type-size-clamp-10px-3vw-13px, clamp(10px,3vw,13px));
     font-weight:var(--ag-type-weight-700, 700);
     border-radius:23px;
     overflow-wrap:anywhere;
@@ -273,7 +273,7 @@
 
   .sl-head h3 {
     margin:0;
-    font-size:14px;
+    font-size:var(--ag-type-size-14px, 14px);
     font-weight:var(--ag-type-weight-750, 750);
     line-height:var(--ag-type-leading-1d2, 1.2);
   }
@@ -486,8 +486,8 @@
   .sl-actions button {
     min-height:46px;
     border-radius:12px;
-    font-weight:750!important;
-    font-size:11px!important;
+    font-weight:var(--ag-type-weight-750, 750)!important;
+    font-size:var(--ag-type-size-11px, 11px)!important;
     background:color-mix(in srgb, var(--ag-blue) 12%, var(--ag-surface));
     color:var(--ag-blue)!important;
   }
@@ -872,7 +872,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
   overflow-wrap: normal;
   word-break: normal;
   white-space: nowrap;
-  font-size: clamp(.8rem, 3.4vw, 1.15rem);
+  font-size: var(--ag-type-size-clamp-d8rem-3d4vw-1d15rem, clamp(.8rem, 3.4vw, 1.15rem));
 }
 
 #soilTestDialog [data-sl-assessed] {

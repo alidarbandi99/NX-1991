@@ -115,7 +115,12 @@ def scan(root):
         p=r['file']
         for c in r.get('catalogs',[]):
             languages=c['languages'];keys=set().union(*(set(x) for x in languages.values()));check={'path':p,'line':c['line'],'locales':sorted(languages),'keys':len(keys),'partial':c['partial']};catalog_checks.append(check)
-            if not c['partial'] and set(languages)==set(PROFILE['languages']):
+            expected = set(PROFILE['languages'])
+            if set(languages) != expected:
+                issue('catalog-locale-review',p,c['line'],{'missing':sorted(expected-set(languages))})
+            if c['partial']:
+                issue('catalog-composition-review',p,c['line'],check)
+            if not c['partial'] and set(languages)==expected:
                 for key in sorted(keys):
                     missing=[l for l in PROFILE['languages'] if not languages[l].get(key,'').strip()]
                     if missing:issue('catalog-local-key-review',p,c['line'],{'key':key,'missing_or_empty':missing})
@@ -124,7 +129,17 @@ def scan(root):
         for n in r['imports']:
             dest=resolve(p,n['value']);n['target']=dest
             if dest:edge(p,dest,n['line'],n['kind'])
-            elif dest=='':issue('unresolved-js-import',p,n['line'],n['value'])
+            elif dest=='':
+                builder = root/'scripts/build_offline_web.py'
+                if (p == 'frontend/runtime/client.js' and n['value'] == '../offline-sw.js'
+                    and builder.is_file() and any(
+                        isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute)
+                        and node.func.attr == 'write_text'
+                        and ast.unparse(node.func.value) == "output / 'offline-sw.js'"
+                        for node in ast.walk(ast.parse(builder.read_text(encoding='utf-8'))))):
+                    issue('generated-asset-review',p,n['line'],{'asset':n['value'],'producer':'scripts/build_offline_web.py'})
+                else:
+                    issue('unresolved-js-import',p,n['line'],n['value'])
         for n in r['dynamic']:issue('dynamic-reference-review',p,n['line'],n['kind'])
         for n in r['symbols']:symbols.append({'path':p,'owner':owner(p),**n})
         for n in r['sites']:

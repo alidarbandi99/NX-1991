@@ -84,3 +84,14 @@ export function mountClimateReports({
   bindPdf("climateHistoryPdf","climateHistoryResult","climateHistoryStatus",getJournalRevision);
   return renderSimpleReport;
 }
+
+// Each tool supplies its current result at click time, never a cached report.
+export async function copyClimatePanel(report, output, status, i18n, title = "") {
+  if (!report) return;
+  const heading = title ? title + "\n" : "";
+  try {
+    await copyText("Agrinest NutriLab\n" + heading + output.innerText, i18n.t("errors.copyFailed"));
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}

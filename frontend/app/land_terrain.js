@@ -111,7 +111,7 @@ export function paintTerrain(canvas,image,mesh,yaw=25,pitch=50){
   if(!ctx)throw invalid();
   const points=projectTerrain(mesh,yaw,pitch,canvas.width,canvas.height);
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle="#edf3ee";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle=window.getComputedStyle(canvas).getPropertyValue("--ag-terrain-background").trim();ctx.fillRect(0,0,canvas.width,canvas.height);
   for(const face of meshFaces(mesh,points))textureTriangle(ctx,image,face.p);
 }
 function slider(root,label,min,max,value,change){

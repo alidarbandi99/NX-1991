@@ -38,7 +38,7 @@
 
   html[data-ui-layout="mobile"] :is(#landAssessmentDialog .mobile-workspace-links) button {
     min-inline-size: 0;
-    font-size: clamp(0.73rem, 2.8vw, 0.88rem);
+    font-size: var(--ag-type-size-clamp-0d73rem-2d8vw-0d88rem, clamp(0.73rem, 2.8vw, 0.88rem));
     line-height: var(--ag-type-leading-1d2, 1.2);
     overflow-wrap: break-word;
   }

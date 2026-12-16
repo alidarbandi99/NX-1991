@@ -576,9 +576,10 @@
         <button type="button" id="climateJournalAnalyze" disabled data-i18n="science.climateAnalyzeJournal">Analyze saved readings</button>
         <button type="button" id="climateHistoryExport" disabled data-i18n="science.exportDay">Export day (JSON)</button>
         <button type="button" id="climateHistoryPrint" disabled data-i18n="science.climatePrint">Print report</button>
-        <button type="button" id="climateHistoryPdf" disabled data-i18n="science.soilPdf">PDF</button>
+        <button type="button" id="climateHistoryPdf" disabled data-i18n="climateUi.report.pdf">PDF</button>
         <p id="climateHistoryStatus" role="status"></p>
         <div id="climateHistoryResult"></div>
+        <section id="climatePhotoperiod" class="climate-card"></section>
       </section>
 
       <p id="climateModeNotice" data-i18n="science.localNotice">Local calculation; no internet required.</p>
@@ -600,13 +601,13 @@
       <section id="climateTools" class="climate-card" hidden><details><summary data-cv-text="tools"></summary><div class="cv-tool-grid"><button type="button" data-cl-action="air_temp_c"><span data-cv-text="air_temp_c"></span></button><button type="button" data-cl-action="rh_percent"><span data-cv-text="rh_percent"></span></button><button type="button" data-cl-action="ppfd_umol_m2_s"><span data-cv-text="ppfd_umol_m2_s"></span></button><button type="button" data-cl-action="co2_ppm"><span data-cv-text="co2_ppm"></span></button><button type="button" data-cl-action="leaf_temp_c"><span data-cv-text="leaf_temp_c"></span></button><button type="button" data-cl-action="context"><span data-cv-text="context"></span></button><button type="button" data-cl-action="zone"><span data-cv-text="zone"></span> <strong data-cl-value="zone_id">—</strong></button><button type="button" data-cl-action="crop"><span data-cv-text="crop"></span> <strong data-cl-value="crop">—</strong></button><button type="button" data-cl-action="period"><span data-cv-text="period"></span> <strong data-cl-value="period">—</strong></button><button type="button" data-cl-action="targets"><span data-cv-text="targets"></span> <strong data-cl-value="target">—</strong></button><button type="button" data-cl-action="equipment"><span data-cv-text="equipment"></span></button><button type="button" data-cl-action="outside"><span data-cv-text="outside"></span></button><button type="button" data-cl-action="light"><span data-cv-text="light"></span></button><button type="button" data-cl-action="engineering"><span data-cv-text="engineering"></span></button><button type="button" data-cl-action="ventilation"><span data-cv-text="ventilation"></span></button><button type="button" data-cl-action="scenario"><span data-cv-text="scenario"></span></button><button type="button" data-cl-action="thermal"><span data-cv-text="thermal"></span></button><button type="button" data-cl-action="sensors"><span data-cv-text="sensors"></span></button><button type="button" data-cl-action="reference"><span data-cv-text="reference"></span></button><button type="button" data-cl-action="vpd"><span data-cv-text="vpd"></span></button><button type="button" data-cl-action="report"><span data-cv-text="report"></span></button><button type="button" data-cl-action="history"><span data-cl-text="history"></span></button></div></details></section>
       <section id="climateSimpleReport" class="climate-card cs-report" hidden><select id="climateReportArchive" aria-label="Saved climate reports" data-i18n-aria-label="climateUi.settings.savedReports" hidden></select><div id="climateSimpleReportText" aria-live="polite"></div><div class="cs-report-actions"><button id="climateSimpleCopy" type="button" data-cs-label="copy"></button><button id="climateSimpleDownload" type="button" data-cs-label="download"></button><button id="climateSimpleSave" type="button" data-cs-label="save"></button></div><p id="climateSimpleStatus" role="status"></p></section>
       <div id="climateReportActions" class="climate-actions">
-        <button type="button" id="climateCalculate" data-i18n="tissue.calculate">Calculate</button>
+        <button type="button" id="climateCalculate" data-i18n="science.labCalculate">Calculate</button>
         <button type="button" id="climateSave" data-i18n="science.saveReading">Save reading</button>
-        <button type="button" id="climateReset" data-i18n="tissue.reset">Reset</button>
+        <button type="button" id="climateReset" data-i18n="science.labReset">Reset</button>
         <button type="button" id="climateExport" disabled data-i18n="science.export">Export report (JSON)</button>
         <button type="button" id="climateCopy" disabled data-i18n="science.lightCopy">Copy report</button>
         <button type="button" id="climatePrint" disabled data-i18n="science.climatePrint">Print report</button>
-        <button type="button" id="climatePdf" disabled data-i18n="science.soilPdf">PDF</button>
+        <button type="button" id="climatePdf" disabled data-i18n="climateUi.report.pdf">PDF</button>
         <button type="button" id="climateBundle" data-i18n="science.climateSessionExport">Export independent session reports (JSON)</button>
       </div>
       <p id="climateStatus" role="status"></p><div id="climateResult"></div>
@@ -740,7 +741,7 @@
             <span class="mobile-module-label"><strong data-i18n="home.soilLab">Soil Laboratory</strong><small data-i18n="home.soilDescription">Soil fertility & texture</small></span>
             <svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
           </button>
-          <button type="button" class="dash-module-card dash-module-blue" data-dashboard-route="water-lab"><svg class="module-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs><radialGradient id="mod-water-a" cx=".66" cy=".57" r=".75"><stop stop-color="var(--ag-cyan)" stop-opacity=".25"/><stop offset="1" stop-color="var(--ag-background)" stop-opacity="0"/></radialGradient><linearGradient id="mod-water-b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--ag-cyan)" stop-opacity=".9"/><stop offset=".55" stop-color="var(--ag-cyan)" stop-opacity=".25"/><stop offset="1" stop-color="var(--ag-background)"/></linearGradient><linearGradient id="mod-water-m" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--ag-surface)"/><stop offset=".35" stop-color="var(--ag-muted)"/><stop offset=".55" stop-color="var(--ag-text)"/><stop offset="1" stop-color="var(--ag-surface)"/></linearGradient></defs><g transform="scale(5.3333333333)"><rect width="360" height="202.5" fill="url(#mod-water-a)"/><g transform="translate(60 18)"><path d="M65 21v59L31 152Q25 165 40 170H132Q147 166 141 152L107 80V21Z" fill="var(--ag-background)" fill-opacity=".65" stroke="var(--ag-cyan)" stroke-width="2"/><path d="M50 118Q90 109 122 118L140 154Q146 165 132 166H40Q30 164 36 153Z" fill="url(#mod-water-b)"/><path d="M65 21h42M68 57h18m-18 15h12M56 108h14m-26 26h23m-30 18h22" stroke="var(--ag-text)" stroke-width="1.4" opacity=".65" fill="none"/><g fill="var(--ag-cyan)"><circle cx="55" cy="145" r="2" opacity=".6"/><circle cx="70" cy="133" r="3" opacity=".6"/><circle cx="85" cy="121" r="2" opacity=".6"/><circle cx="100" cy="145" r="3" opacity=".6"/><circle cx="115" cy="133" r="2" opacity=".6"/></g></g><g transform="translate(249 89)"><path d="M0 -63C-12 -38 -43 -10 -43 16A43 43 0 0 0 43 16C43 -10 12 -38 0 -63Z" fill="url(#mod-water-b)" stroke="var(--ag-cyan)" stroke-width="2"/><path d="M-29 12Q-33 30 -12 40" stroke="var(--ag-text)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><g fill="var(--ag-text)" font-size="14" text-anchor="middle" font-family="sans-serif"><text y="6">pH</text><text y="25">EC</text></g></g><circle cx="249" cy="101" r="57" fill="none" stroke="var(--ag-cyan)" stroke-width="1" stroke-dasharray="2 4" opacity=".45"/></g></svg>
+          <button type="button" class="dash-module-card dash-module-blue" data-dashboard-route="water-lab"><svg class="module-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs><radialGradient id="mod-water-a" cx=".66" cy=".57" r=".75"><stop stop-color="var(--ag-cyan)" stop-opacity=".25"/><stop offset="1" stop-color="var(--ag-background)" stop-opacity="0"/></radialGradient><linearGradient id="mod-water-b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--ag-cyan)" stop-opacity=".9"/><stop offset=".55" stop-color="var(--ag-cyan)" stop-opacity=".25"/><stop offset="1" stop-color="var(--ag-background)"/></linearGradient><linearGradient id="mod-water-m" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--ag-surface)"/><stop offset=".35" stop-color="var(--ag-muted)"/><stop offset=".55" stop-color="var(--ag-text)"/><stop offset="1" stop-color="var(--ag-surface)"/></linearGradient></defs><g transform="scale(5.3333333333)"><rect width="360" height="202.5" fill="url(#mod-water-a)"/><g transform="translate(60 18)"><path d="M65 21v59L31 152Q25 165 40 170H132Q147 166 141 152L107 80V21Z" fill="var(--ag-background)" fill-opacity=".65" stroke="var(--ag-cyan)" stroke-width="2"/><path d="M50 118Q90 109 122 118L140 154Q146 165 132 166H40Q30 164 36 153Z" fill="url(#mod-water-b)"/><path d="M65 21h42M68 57h18m-18 15h12M56 108h14m-26 26h23m-30 18h22" stroke="var(--ag-text)" stroke-width="1.4" opacity=".65" fill="none"/><g fill="var(--ag-cyan)"><circle cx="55" cy="145" r="2" opacity=".6"/><circle cx="70" cy="133" r="3" opacity=".6"/><circle cx="85" cy="121" r="2" opacity=".6"/><circle cx="100" cy="145" r="3" opacity=".6"/><circle cx="115" cy="133" r="2" opacity=".6"/></g></g><g transform="translate(249 89)"><path d="M0 -63C-12 -38 -43 -10 -43 16A43 43 0 0 0 43 16C43 -10 12 -38 0 -63Z" fill="url(#mod-water-b)" stroke="var(--ag-cyan)" stroke-width="2"/><path d="M-29 12Q-33 30 -12 40" stroke="var(--ag-text)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><g fill="var(--ag-text)" font-size="var(--ag-type-size-14px)" text-anchor="middle" font-family="var(--ag-font-latin)"><text y="6">pH</text><text y="25">EC</text></g></g><circle cx="249" cy="101" r="57" fill="none" stroke="var(--ag-cyan)" stroke-width="1" stroke-dasharray="2 4" opacity=".45"/></g></svg>
             <svg class="dash-icon mobile-module-icon" aria-hidden="true"><use href="#home-drop"></use></svg>
             <span class="mobile-module-label"><strong data-i18n="waterLab.title">Water Laboratory</strong><small data-i18n="home.waterDescription">Water quality & irrigation</small></span>
             <svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
@@ -1540,8 +1541,8 @@
         <option value="fao_mediterranean_greenhouse" data-i18n="science.soilFao">FAO Mediterranean greenhouse</option>
       </select></label>
       <label><span data-i18n="science.savedSamples">Saved soil tests</span> <select id="soilSavedSample"></select></label>
-      <label><span data-i18n="tissue.diagnosisName">Sample name</span> <input id="soilSampleName" maxlength="160" /></label>
-      <div class="actions"><button type="button" id="soilSampleSave" disabled data-i18n="tissue.save">Save new</button> <button type="button" id="soilSampleLoad" disabled data-i18n="tissue.restoreDiagnosis">Restore</button> <button type="button" id="soilSampleDelete" disabled data-i18n="tissue.delete">Delete</button></div>
+      <label><span data-i18n="science.labDiagnosisName">Sample name</span> <input id="soilSampleName" maxlength="160" /></label>
+      <div class="actions"><button type="button" id="soilSampleSave" disabled data-i18n="science.labSave">Save new</button> <button type="button" id="soilSampleLoad" disabled data-i18n="science.labRestoreDiagnosis">Restore</button> <button type="button" id="soilSampleDelete" disabled data-i18n="science.labDelete">Delete</button></div>
       <label><span data-i18n="science.soilApplicant">Applicant name</span> <input id="soilApplicantName" maxlength="160" /></label>
       <label><span data-i18n="science.soilLabNumber">Laboratory sample ID</span> <input id="soilLabNumber" maxlength="160" /></label>
       <label><span data-i18n="science.soilField">Field ID</span> <input id="soilField" maxlength="160" /></label>
@@ -1563,15 +1564,15 @@
       </section>
       <p data-i18n="science.blank">Blank = unknown; enter zero only if measured.</p>
       <label class="sl-entry-option"><input type="checkbox" id="soilAdvancedEntry" /> <span data-i18n="science.advancedEntry">Methods and sample details</span></label>
-      <table id="soilMeasurements"><thead><tr><th data-i18n="tissue.element">Element</th><th data-i18n="science.value">Value</th><th data-i18n="science.method">Method</th></tr></thead><tbody></tbody></table>
-      <button type="button" id="soilCalculate" disabled data-i18n="tissue.calculate">Calculate</button>
-      <button type="button" id="soilReset" data-i18n="tissue.reset">Reset</button>
+      <table id="soilMeasurements"><thead><tr><th data-i18n="science.labElement">Element</th><th data-i18n="science.value">Value</th><th data-i18n="science.method">Method</th></tr></thead><tbody></tbody></table>
+      <button type="button" id="soilCalculate" disabled data-i18n="science.labCalculate">Calculate</button>
+      <button type="button" id="soilReset" data-i18n="science.labReset">Reset</button>
       <button type="button" id="soilExport" disabled data-i18n="science.export">Export report (JSON)</button>
       <p id="soilStatus" role="status"></p><div id="soilResult" aria-live="polite"></div>
-      <div class="actions" id="soilReportDownloadActions"><button type="button" id="soilReportPdf" disabled data-i18n="science.soilPdf">PDF report</button> <button type="button" id="soilReportDownload" disabled data-i18n="tissue.reportDownload">Download farmer report</button><button type="button" id="soilReportPrint" disabled data-i18n="tissue.reportPrint">Print farmer report</button></div>
+      <div class="actions" id="soilReportDownloadActions"><button type="button" id="soilReportPdf" disabled data-i18n="science.soilPdf">PDF report</button> <button type="button" id="soilReportDownload" disabled data-i18n="science.labReportDownload">Download farmer report</button><button type="button" id="soilReportPrint" disabled data-i18n="science.labReportPrint">Print farmer report</button></div>
       <div class="water-flow">
-        <label><input id="soilNutritionEnabled" type="checkbox" /> <span data-i18n="tissue.soilLink">Share soil report with nutrition (optional)</span></label>
-        <p class="hint" data-i18n="tissue.soilCaution">Matched soil findings change numerical optimization priorities only; no inferred fertilizer rate.</p>
+        <label><input id="soilNutritionEnabled" type="checkbox" /> <span data-i18n="science.soilLink">Share soil report with nutrition (optional)</span></label>
+        <p class="hint" data-i18n="science.soilCaution">Matched soil findings change numerical optimization priorities only; no inferred fertilizer rate.</p>
       </div>
     </section>
     <section id="waterLab" class="block is-hidden" data-panel-anchor="water-lab" aria-labelledby="waterLabTitle">
@@ -1671,8 +1672,8 @@
         <div id="waterLabHistoryList" class="wl-history-list"></div>
         <label><span data-i18n="waterLab.samples">Saved water samples</span> <select id="waterLabSamples"></select></label>
         <div class="actions">
-          <button type="button" id="waterLabLoad" disabled data-i18n="tissue.restoreDiagnosis">Restore</button>
-          <button type="button" id="waterLabDelete" disabled data-i18n="tissue.delete">Delete</button>
+          <button type="button" id="waterLabLoad" disabled data-i18n="science.labRestoreDiagnosis">Restore</button>
+          <button type="button" id="waterLabDelete" disabled data-i18n="science.labDelete">Delete</button>
         </div>
       </div>
       <div data-water-panel="compare" hidden>
@@ -1690,7 +1691,7 @@
         <div class="wl-sample-info">
         <h3 id="waterLabEntrySampleTitle">Sample Information</h3>
         <label><span id="waterLabSampleIdLabel">Sample ID</span><output id="waterLabSampleId">—</output></label>
-        <label><span data-i18n="tissue.diagnosisName">Sample name</span> <input id="waterLabName" maxlength="160" /></label>
+        <label><span data-i18n="science.labDiagnosisName">Sample name</span> <input id="waterLabName" maxlength="160" /></label>
         <label><span id="waterLabSourceLabel">Water source</span> <input id="waterLabSource" maxlength="160" /></label>
         <label><span id="waterLabDateLabel">Sampling date</span> <input type="date" id="waterLabDate" /></label>
         <label><span data-i18n="waterLab.use">Intended use</span> <select id="waterLabUse"></select></label>
@@ -1699,14 +1700,14 @@
         <div id="waterLabMeasurementGroups" class="wl-measure-groups" role="group" data-i18n-aria-label="waterLab.title"></div>
         <div class="table-wrap">
           <table id="waterLabMeasurements">
-            <thead><tr><th data-i18n="tissue.element">Parameter</th><th data-i18n="science.value">Value</th><th data-i18n="waterLab.unit">Unit</th></tr></thead>
+            <thead><tr><th data-i18n="science.labElement">Parameter</th><th data-i18n="science.value">Value</th><th data-i18n="waterLab.unit">Unit</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
         <div class="actions wl-form-actions">
           <button type="submit" id="waterLabInterpret" disabled data-i18n="waterLab.interpret">Interpret sample</button>
-          <button type="button" id="waterLabReset" data-i18n="tissue.reset">Reset</button>
-          <button type="button" id="waterLabSave" disabled data-i18n="tissue.save">Save new</button>
+          <button type="button" id="waterLabReset" data-i18n="science.labReset">Reset</button>
+          <button type="button" id="waterLabSave" disabled data-i18n="science.labSave">Save new</button>
           <button type="button" id="waterLabAnalysisReport" disabled>View report</button>
         </div>
         <section class="wl-ph-guide" aria-labelledby="waterLabPhTitle">
@@ -1726,9 +1727,9 @@
       <div class="wl-section-heading"><h3 id="waterLabReportTitle">Scientific report</h3><button type="button" data-water-back>←</button></div>
       <div id="waterLabResult" aria-live="polite"></div>
       <div class="actions" id="waterLabReportDownloadActions">
-        <button type="button" id="waterLabReportDownload" disabled data-i18n="tissue.reportDownload">Download report</button>
+        <button type="button" id="waterLabReportDownload" disabled data-i18n="science.labReportDownload">Download report</button>
         <button type="button" id="waterLabReportPdf" disabled>Download PDF</button>
-        <button type="button" id="waterLabReportPrint" disabled data-i18n="tissue.reportPrint">Print report</button>
+        <button type="button" id="waterLabReportPrint" disabled data-i18n="science.labReportPrint">Print report</button>
       </div>
       </div>
       </div><!-- wl-workspace -->

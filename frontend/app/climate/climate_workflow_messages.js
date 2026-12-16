@@ -1,6 +1,8 @@
 // Localized climate workflow and cloud review controls.
 export default {
   "en": {
+    "science.day_air_temp_c": "Day air temperature",
+    "science.night_air_temp_c": "Night air temperature",
     "science.climateAnalyzeJournal": "Analyze saved readings",
     "science.climateJournalSource": "Source: manual journal (measured PPFD only; lux estimates excluded from daily integration)",
     "science.readingContext": "Greenhouse and time",
@@ -80,6 +82,7 @@ export default {
     "science.climateRangeMin": "Documented minimum",
     "science.climateRangeMax": "Documented maximum",
     "science.climateInsidePpfd": "Indoor PPFD",
+    "science.outside_ppfd_umol_m2_s": "Outdoor PPFD",
     "science.climateOutsidePpfd": "Outdoor PPFD",
     "science.climatePpfdRatio": "Indoor/outdoor PPFD ratio (instantaneous)",
     "science.climateCo2Difference": "Indoor minus outdoor CO₂",
@@ -88,6 +91,8 @@ export default {
     "science.rootzone_substrate": "Growing medium (optional)"
   },
   "fa": {
+    "science.day_air_temp_c": "دمای هوای روز",
+    "science.night_air_temp_c": "دمای هوای شب",
     "science.climateAnalyzeJournal": "تحلیل قرائت‌های ذخیره‌شده",
     "science.climateJournalSource": "منبع: دفتر ثبت دستی (فقط PPFD اندازه‌گیری‌شده؛ برآورد لوکس وارد انتگرال روزانه نمی‌شود)",
     "science.readingContext": "گلخانه و زمان",
@@ -167,6 +172,7 @@ export default {
     "science.climateRangeMin": "حداقل مستند",
     "science.climateRangeMax": "حداکثر مستند",
     "science.climateInsidePpfd": "PPFD داخل",
+    "science.outside_ppfd_umol_m2_s": "PPFD بیرون",
     "science.climateOutsidePpfd": "PPFD بیرون",
     "science.climatePpfdRatio": "نسبت لحظه‌ای PPFD داخل به بیرون",
     "science.climateCo2Difference": "اختلاف CO₂ داخل و بیرون",
@@ -175,6 +181,8 @@ export default {
     "science.rootzone_substrate": "نوع بستر کشت (اختیاری)"
   },
   "de": {
+    "science.day_air_temp_c": "Lufttemperatur am Tag",
+    "science.night_air_temp_c": "Lufttemperatur bei Nacht",
     "science.climateAnalyzeJournal": "Gespeicherte Messwerte analysieren",
     "science.climateJournalSource": "Quelle: manuelles Protokoll (nur gemessener PPFD; Lux-Schätzwerte nicht in der Tagesintegration)",
     "science.readingContext": "Gewächshaus und Zeit",
@@ -254,6 +262,7 @@ export default {
     "science.climateRangeMin": "Dokumentiertes Minimum",
     "science.climateRangeMax": "Dokumentiertes Maximum",
     "science.climateInsidePpfd": "PPFD innen",
+    "science.outside_ppfd_umol_m2_s": "PPFD außen",
     "science.climateOutsidePpfd": "PPFD außen",
     "science.climatePpfdRatio": "Momentanes PPFD-Verhältnis innen/außen",
     "science.climateCo2Difference": "CO₂-Differenz innen/außen",
@@ -262,6 +271,8 @@ export default {
     "science.rootzone_substrate": "Kultursubstrat (optional)"
   },
   "es": {
+    "science.day_air_temp_c": "Temperatura diurna del aire",
+    "science.night_air_temp_c": "Temperatura nocturna del aire",
     "science.climateAnalyzeJournal": "Analizar lecturas guardadas",
     "science.climateJournalSource": "Fuente: registro manual (solo PPFD medido; estimaciones de lux excluidas de la integración diaria)",
     "science.readingContext": "Invernadero y hora",
@@ -341,6 +352,7 @@ export default {
     "science.climateRangeMin": "Mínimo documentado",
     "science.climateRangeMax": "Máximo documentado",
     "science.climateInsidePpfd": "PPFD interior",
+    "science.outside_ppfd_umol_m2_s": "PPFD exterior",
     "science.climateOutsidePpfd": "PPFD exterior",
     "science.climatePpfdRatio": "Relación instantánea PPFD interior/exterior",
     "science.climateCo2Difference": "Diferencia de CO₂ interior/exterior",
@@ -349,6 +361,8 @@ export default {
     "science.rootzone_substrate": "Sustrato de cultivo (opcional)"
   },
   "nl": {
+    "science.day_air_temp_c": "Luchttemperatuur overdag",
+    "science.night_air_temp_c": "Luchttemperatuur ’s nachts",
     "science.climateAnalyzeJournal": "Opgeslagen metingen analyseren",
     "science.climateJournalSource": "Bron: handmatig logboek (alleen gemeten PPFD; luxschattingen uitgesloten van dagintegratie)",
     "science.readingContext": "Kas en tijd",
@@ -428,6 +442,7 @@ export default {
     "science.climateRangeMin": "Gedocumenteerd minimum",
     "science.climateRangeMax": "Gedocumenteerd maximum",
     "science.climateInsidePpfd": "PPFD binnen",
+    "science.outside_ppfd_umol_m2_s": "PPFD buiten",
     "science.climateOutsidePpfd": "PPFD buiten",
     "science.climatePpfdRatio": "Momentane PPFD-verhouding binnen/buiten",
     "science.climateCo2Difference": "CO₂-verschil binnen/buiten",
@@ -436,6 +451,8 @@ export default {
     "science.rootzone_substrate": "Teeltmedium (optioneel)"
   },
   "zh": {
+    "science.day_air_temp_c": "白天空气温度",
+    "science.night_air_temp_c": "夜间空气温度",
     "science.climateAnalyzeJournal": "分析已保存的测量值",
     "science.climateJournalSource": "来源：手动日志（仅实测PPFD；照度估算不计入日积分）",
     "science.readingContext": "温室与时间",
@@ -515,6 +532,7 @@ export default {
     "science.climateRangeMin": "有依据的下限",
     "science.climateRangeMax": "有依据的上限",
     "science.climateInsidePpfd": "室内PPFD",
+    "science.outside_ppfd_umol_m2_s": "室外PPFD",
     "science.climateOutsidePpfd": "室外PPFD",
     "science.climatePpfdRatio": "瞬时室内外PPFD比值",
     "science.climateCo2Difference": "室内外二氧化碳差",

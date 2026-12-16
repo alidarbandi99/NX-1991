@@ -805,7 +805,6 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   display: inline-block;
   width: 1.32cqw;
   height: 1.32cqw;
-  background: var(--cv-dot);
   border-radius: 50%;
   flex: none;
 }

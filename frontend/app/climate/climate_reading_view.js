@@ -3,7 +3,7 @@ import { reportDial, reportVisuals } from "../report_visuals.js";
 import { renderClimateReferenceVisuals } from "./climate_visuals.js";
 import { reportFields, physicsFields } from "./climate_shared_context.js";
 
-export function createReadingView({ q, t, i18n, formatNumber, element }) {
+export function createReadingView({ q, t, i18n, formatNumber, element, cropLabel }) {
   function snapshotPpfd(data) {return data.light_snapshot?.inside?.ppfd_umol_m2_s ?? data.reading.ppfd_umol_m2_s;}
 
   function renderSnapshotDetails(data,root) {
@@ -44,7 +44,7 @@ export function createReadingView({ q, t, i18n, formatNumber, element }) {
     summary.append(dial, metrics);
     const meta = element("section");
     meta.className = "cl-report-meta";
-    for (const [key,value] of [["zone",data.reading.zone_id],["station",data.reading.station_id],["crop",data.reading.crop ? t("lightCrop_"+data.reading.crop) : null],["expertPeriod",data.reading.period ? t(data.reading.period==="day"?"expertDay":"expertNight") : null],["timestamp",data.reading.timestamp]]) {
+    for (const [key,value] of [["zone",data.reading.zone_id],["station",data.reading.station_id],["crop",data.reading.crop ? cropLabel(data.reading.crop) : null],["expertPeriod",data.reading.period ? t(data.reading.period==="day"?"expertDay":"expertNight") : null],["timestamp",data.reading.timestamp]]) {
       if (value) meta.append(element("p", t(key)+" · "+value));
     }
     for (const [key,unit] of reportFields) {
@@ -88,7 +88,7 @@ export function createReadingView({ q, t, i18n, formatNumber, element }) {
       root.append(item);
     }
     const expert = data.expert;
-    if (expert) renderExpert(expert, root);
+    if (expert) renderExpert(expert, root, t, formatNumber, element);
     const target = data.vpd_chart.conditional_target_rh;
     if (target) {
       root.append(element("p", `${t("conditionalRh")} · ${formatNumber(target.min_percent, 1)}–${formatNumber(target.max_percent, 1)} %`));
@@ -125,24 +125,28 @@ export function createReadingView({ q, t, i18n, formatNumber, element }) {
     root.append(details);
   }
 
-  function renderExpert(expert, root) {
-    root.append(element("h3", t("expertTitle")));
-    const contextLabels = {crop: "crop", period: "expertPeriod", leaf_vpd_target: "targetClimate"};
-    for (const key of expert.required_context || []) {
-      root.append(element("p", t(contextLabels[key]) + " · " + t("none")));
-    }
-    for (const key of expert.missing_documented_ranges || []) root.append(element("p",t(key)+" · "+t("climateMissingRange")));
-    for (const row of expert.diagnoses) {
-      root.append(element("p", t(row.metric) + ": " + formatNumber(row.value) + " " + row.unit +
-        " | " + t("expert_" + row.status) + " | " + formatNumber(row.min) + "–" + formatNumber(row.max)));
-    }
-    for (const row of expert.actions) {
-      const relation = row.relation === "greater_than" ? "> " : "";
-      root.append(element("p", t("expert_" + row.code) + " · " + t(row.metric) + ": " +
-        formatNumber(row.current) + " → " + relation + formatNumber(row.target) + " " + row.unit));
-    }
-    if (expert.constraint_conflict) root.append(element("p", t("expertConflict")));
-  }
-
   return renderReading;
+}
+
+export function appendExpertAction(root, row, t, formatNumber, element) {
+  const relation = row.relation === "greater_than" ? "> " : "";
+  root.append(element("p", t("expert_" + row.code) + " · " + t(row.metric) + ": " +
+    formatNumber(row.current) + " → " + relation + formatNumber(row.target) + " " + row.unit));
+}
+
+export function renderExpert(expert, root, t, formatNumber, element) {
+  root.append(element("h3", t("expertTitle")));
+  const contextLabels = {crop: "crop", period: "expertPeriod", leaf_vpd_target: "targetClimate"};
+  for (const key of expert.required_context || []) {
+    root.append(element("p", t(contextLabels[key]) + " · " + t("none")));
+  }
+  for (const key of expert.missing_documented_ranges || []) root.append(element("p",t(key)+" · "+t("climateMissingRange")));
+  for (const row of expert.diagnoses) {
+    root.append(element("p", t(row.metric) + ": " + formatNumber(row.value) + " " + row.unit +
+      " | " + t("expert_" + row.status) + " | " + formatNumber(row.min) + "–" + formatNumber(row.max)));
+  }
+  for (const row of expert.actions) {
+    appendExpertAction(root, row, t, formatNumber, element);
+  }
+  if (expert.constraint_conflict) root.append(element("p", t("expertConflict")));
 }

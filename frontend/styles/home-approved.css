@@ -9,7 +9,7 @@
 @media screen {
   html[data-ui-layout="mobile"] #mobileSharedHeader .dash-brand strong {
     display: block;
-    line-height: 1;
+    line-height: var(--ag-type-leading-1, 1);
   }
 
   html[data-ui-layout="mobile"] #mobileSharedHeader .agrinest-original-logo {
@@ -99,13 +99,13 @@
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-growth strong {
-    font-size: 1.15em;
+    font-size: var(--ag-type-size-1d15em, 1.15em);
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-climate-time {
     padding-inline: 0.25rem;
-    font-size: clamp(0.56rem, 2.45vw, 0.69rem);
-    line-height: 1.1;
+    font-size: var(--ag-type-size-clamp-0d56rem-2d45vw-0d69rem, clamp(0.56rem, 2.45vw, 0.69rem));
+    line-height: var(--ag-type-leading-1d1, 1.1);
   }
 
   html[data-ui-layout="mobile"] #mobileAppNavigation {
@@ -195,7 +195,7 @@
   html[data-ui-layout="mobile"] #homeDashboard .home-mobile-dial-number {
     display: inline !important;
     fill: var(--ag-text);
-    font-size: 27px;
+    font-size: var(--ag-type-size-27px, 27px);
     font-weight: var(--ag-type-weight-750, 750);
   }
 

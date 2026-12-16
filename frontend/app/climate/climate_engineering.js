@@ -1,6 +1,6 @@
 import { createElement as el } from "../dom.js";
 import { pairedValueBars, reportVisuals } from "../report_visuals.js";
-import { copyText } from "../notifications.js";
+import { copyClimatePanel } from "./climate_reports.js";
 import { printFarmerReport } from "../farmer_report.js";
 import { parseAssayInput } from "../formatting.js";
 import { climateDetailText } from "./climate_v4_messages.js";
@@ -337,12 +337,8 @@ function createPanel({root,api,i18n,exportReport,spec,endpoint,mode,getReading})
       if (ticket===revision) status.textContent=t("invalid")+": "+error.message;
     }
   }
-  const copy=button("engCopy",async()=>{
-    if (!report) return;
-    try {
-      await copyText("Agrinest NutriLab\n"+output.innerText, i18n.t("errors.copyFailed"));
-    } catch (error) {status.textContent=error.message;}
-  });
+  const copy=button("engCopy", () =>
+    copyClimatePanel(report, output, status, i18n));
   const print=button("climatePrint",()=>{if(report) printFarmerReport(output,i18n);});
   const getReport=()=>report ? {...report,inputs:reportInputs,imported_reading_context:importedContext} : null;
   const download=button("export",()=>{if(report) exportReport(getReport(),"agrinest-nutrilab-climate-"+mode+".json");});

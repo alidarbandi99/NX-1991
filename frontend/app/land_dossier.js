@@ -3,7 +3,8 @@ import { readStoredJson, writeStoredJson } from "./storage.js";
 import { downloadJson } from "./download.js";
 import { fieldIdentity, fieldGeometryKey } from "./land_core.js";
 import { rasterSeries, RASTER_INDEX_KEYS } from "./land_raster.js";
-import { readSoilSamples, atlasSoilHistory } from "./soil_lab_samples.js";
+import { readClimateDayV1 } from "./climate/index.js";
+import { readAtlasSoilHistoryV1 } from "./soil_atlas_history.js";
 
 // Read-only composition of existing science engines. No estimates are invented.
 const LINK_KEY="agrinest.field.dossier.v1";
@@ -120,7 +121,7 @@ function climatePicker(root,key,t,api,refresh){
     if(!zone||!day){note.textContent=t("invalidField");return;}
     b.disabled=true;note.textContent=t("loading");
     try{
-      const data=await api.getJson("/climate/journal?"+new globalThis.URLSearchParams({day,zone,station}),t("providerUnavailable"));
+      const data=await readClimateDayV1(api,{day,zone,station},t("providerUnavailable"));
       if(!root.isConnected)return;
       if(!Array.isArray(data.entries)||!data.entries.length){note.textContent=t("empty");return;}
       addLink(key,"climate",[zone,station,day].filter(Boolean).join(" · "),{zone,station,day,entries:data.entries});refresh();
@@ -136,7 +137,7 @@ export function renderFieldDossier(root,records,selected,i18n,api){
     body.replaceChildren();
     body.append(el("h3",t("dossier")),el("p",f.name+" · "+f.crop+" · "+f.area_ha.toFixed(3)+" ha"));
     try{
-      const archive=dossierRecords(records,selected),soil=atlasSoilHistory(readSoilSamples(),records,selected),links=fieldLinks(key);
+      const archive=dossierRecords(records,selected),soil=readAtlasSoilHistoryV1(records,selected),links=fieldLinks(key);
       body.append(el("h4",t("atlasArchive")));
       table(body,[t("retrieved"),t("atlasSource"),t("geometryRevision")],archive.map(r=>[
         r.data?.scene?.datetime||r.data?.retrieved||r.saved,r.data?.kind||t("field"),

@@ -1,12 +1,12 @@
 import { byId as q } from "../element_lookup.js";
 // Owner-approved climate dashboard. All scientific VPD calculations are supplied by the existing engine.
 import { dashboardText } from "./climate_v4_messages.js";
-export { climateDefaultReading } from "./climate_shared_context.js";
+
 import { climateJournalPoints, vpdContourBoundary, vpdContourRuns } from "./climate_visuals.js";
 
 const locale=()=>document.documentElement.lang||"en";
 const t = key => dashboardText(locale(), key);
-const n=v=>Number.isFinite(v)?new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(v):"—";
+const n=v=>Number.isFinite(v)?new Intl.NumberFormat(locale(),{maximumFractionDigits:2}).format(v):"—";
 const color=k=>"var(--ag-climate-page-"+k+")",mapColor=i=>"var(--ag-climate-map-"+i+")";
 const ns="http://www.w3.org/2000/svg";
 function svg(name,attrs={},text){

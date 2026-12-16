@@ -1,6 +1,7 @@
+import { renderExpert, appendExpertAction } from "./climate_reading_view.js";
 import { createElement } from "../dom.js";
 import { downloadBlob } from "../download.js";
-import { copyText } from "../notifications.js";
+import { copyClimatePanel } from "./climate_reports.js";
 import { printFarmerReport, farmerReportText } from "../farmer_report.js";
 import { textReportPdf } from "../report_export.js";
 import { cloudReports } from "./report_archive.js";
@@ -55,38 +56,22 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     output.replaceChildren();
     copy.disabled = print.disabled = download.disabled = save.disabled = true;
   }
-  function appendAction(action, nf) {
-    output.append(el("p",t("expert_" + action.code) + " · " + t(action.metric) + ": " +
-      nf.format(action.current) + " → " + (action.relation === "greater_than" ? "> " : "") +
-      nf.format(action.target) + " " + action.unit));
-  }
-  function renderLocal(expert, nf) {
-    if (!expert) return;
-    output.append(el("h3",t("expertTitle")));
-    const contextLabels={crop:"crop",period:"expertPeriod",leaf_vpd_target:"targetClimate"};
-    for (const key of expert.required_context || []) output.append(el("p",t(contextLabels[key])+" · "+t("none")));
-    for (const key of expert.missing_documented_ranges || []) output.append(el("p",t(key)+" · "+t("climateMissingRange")));
-    for (const row of expert.diagnoses) {
-      output.append(el("p",t(row.metric) + ": " + nf.format(row.value) + " " + row.unit +
-        " | " + t("expert_" + row.status) + " | " + nf.format(row.min) + "–" + nf.format(row.max)));
-    }
-    for (const action of expert.actions) appendAction(action, nf);
-    if (expert.constraint_conflict) output.append(el("p",t("expertConflict")));
-    if (expert.required_measurements.includes("leaf_temp_c")) output.append(el("p",t("leaf_missing")));
-  }
   function render() {
     output.replaceChildren();
     if (!report) return;
     const nf = new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:3});
     if(i18n.getLocale()==="fa"&&report.farmer_advice_fa?.length){
       for(const paragraph of report.farmer_advice_fa)output.append(el("p",paragraph));
-    }else renderLocal(report.local_expert, nf);
+    }else if (report.local_expert) {
+      renderExpert(report.local_expert, output, t, nf.format, el);
+      if (report.local_expert.required_measurements.includes("leaf_temp_c")) output.append(el("p",t("leaf_missing")));
+    }
     if (report.cloud_failed) output.append(el("p",t("cloud_unavailable")));
     else if (!report.local_only && !report.reviews.length && !report.local_expert?.actions.length) output.append(el("p",t("cloudNoActions")));
     for (const row of report.reviews) {
       output.append(el("h3",row.model));
       output.append(el("p",t("cloud_" + row.status)));
-      if(i18n.getLocale()!=="fa"||!report.farmer_advice_fa?.length)for (const action of row.ranked_actions || []) appendAction(action, nf);
+      if(i18n.getLocale()!=="fa"||!report.farmer_advice_fa?.length)for (const action of row.ranked_actions || []) appendExpertAction(output, action, t, nf.format, el);
     }
     if (report.agreement !== null) output.append(el("p",t(report.agreement ? "cloudAgree" : "cloudDisagree")));
     copy.disabled = print.disabled = download.disabled = save.disabled = false;
@@ -136,11 +121,8 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     }
     finally {run.disabled=false;}
   });
-  copy.addEventListener("click",async()=>{
-    if (!report) return;
-    try {await copyText("Agrinest NutriLab\n"+output.innerText, i18n.t("errors.copyFailed"));}
-    catch (error) {status.textContent=error.message;}
-  });
+  copy.addEventListener("click", () =>
+    copyClimatePanel(report, output, status, i18n));
   print.addEventListener("click",()=>{if(report) printFarmerReport(output,i18n);});
   save.addEventListener("click",()=>{
     if(!report)return;

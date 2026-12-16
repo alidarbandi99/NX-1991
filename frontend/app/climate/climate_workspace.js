@@ -2,6 +2,7 @@ import { byId as q } from "../element_lookup.js";
 import { createReadingForm, localTime } from "./climate_reading_form.js";
 import { createReadingView } from "./climate_reading_view.js";
 import { mountClimateReports } from "./climate_reports.js";
+import { mountPhotoperiod } from "./photoperiod.js";
 import { createElement } from "../dom.js";
 const element = (tag, value) => createElement(tag, "", value);
 import { mountClimateQuickEdit } from "./climate_quick_edit.js";
@@ -17,7 +18,7 @@ import { mountLightPlanner } from "./climate_light_planner.js";
 import { mountClimateEngineering } from "./climate_engineering.js";
 import { mountClimateCloud } from "./climate_cloud.js";
 import { mountClimateSensors } from "./climate_sensors.js";
-import { climateMeasurementFields as fields, collectClimateReports } from "./climate_shared_context.js";
+import { climateMeasurementFields as fields, collectClimateReports, readClimateDayV1 } from "./climate_shared_context.js";
 import { createClimateSession } from "./climate_session.js";
 import { mountApprovedSettings } from "./climate_approved_settings.js";
 import { storageGet } from "../storage.js";
@@ -77,7 +78,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   const session = createClimateSession();
   let cloud;
   let onlineMode = false;
-  let dayReport;
+  let dayReport, clearSolar;
 
   let savedDashboardReport;
   let savedDashboardRevision = 0;
@@ -108,7 +109,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     q, t, i18n, inputs, spectra, substrate, rangeInputs, openOverviewDetail,
     getSettings: () => settings, getEquipment: () => equipmentControls,
   });
-  const renderReading = createReadingView({ q, t, i18n, formatNumber, element });
+  const renderReading = createReadingView({ q, t, i18n, formatNumber, element, cropLabel });
   const renderSimpleReport = mountClimateReports({
     q, t, i18n, formatNumber, session, calculate, element,
     getDayReport: () => dayReport, getSavedReport: () => savedDashboardReport,
@@ -163,6 +164,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   }
 
   function clearHistory() {
+    clearSolar?.();
     journalRevision++;
     savedDashboardRevision++;
     savedDashboardReport = null;
@@ -190,6 +192,11 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     inputs.set(key, { title, input, unit });
   });
 
+  function onManualEdit() {
+    clearReport();
+    scheduleManualCalculation();
+  }
+
   function refreshSpectra() {
     for (const [key, {select,title}] of spectra) {
       const current = select.value;
@@ -207,7 +214,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     label.append(title,select);
     q("climateExtraFields").append(label);
     spectra.set(key,{select,title});
-    select.addEventListener("change",()=>{clearReport();scheduleManualCalculation();});
+    select.addEventListener("change",onManualEdit);
   }
   refreshSpectra();
   function refreshSubstrate() {
@@ -219,7 +226,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   const substrateLabel=element("label");
   substrateLabel.append(substrateTitle,substrate);
   q("climateExtraFields").append(substrateLabel);
-  substrate.addEventListener("change",()=>{clearReport();scheduleManualCalculation();});
+  substrate.addEventListener("change",onManualEdit);
   refreshSubstrate();
   for (const key of ["rootzone_temp_c","rootzone_vwc_percent","co2_ppm"]) {
     const group=element("section"), heading=element("h3",t(key)), grid=element("div");
@@ -232,7 +239,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       if(name!=="reference")input.inputMode="decimal";else input.maxLength=500;
       label.append(title,input);grid.append(label);
       controls[name]=input;titles[name]=[title,textKey];
-      input.addEventListener("input",()=>{clearReport();scheduleManualCalculation();});
+      input.addEventListener("input",onManualEdit);
     }
     group.append(heading,grid);
     q("climateTargetsPanel").append(group);
@@ -303,9 +310,8 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     const zone = q("climateZone").value.trim();
     const station = q("climateStation").value.trim();
     if (!day || !zone) return;
-    const query = new window.URLSearchParams({ day, zone, station });
     try {
-      const data = await api.getJson(`/climate/journal?${query}`, t("journalError"));
+      const data = await readClimateDayV1(api, {day, zone, station}, t("journalError"));
       if (revision !== journalRevision) return;
       dayReport = data;
       renderHistory(data);
@@ -523,7 +529,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     }, 450);
   }
   targetPicker = mountTargetPicker({i18n,edit,getBank:()=>referenceBank,onChange:refreshOverview});
-  equipmentControls = mountEquipment(() => { clearReport(); scheduleManualCalculation(); });
+  equipmentControls = mountEquipment(onManualEdit);
   settings=mountApprovedSettings({inputs,spectra,substrate,i18n});
   readingDraft = bindFormDraft(draftKey, q("climateDetailPanel"), {
     ...settings.controls,
@@ -542,7 +548,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     readingDraft.save();
   }
   settings.restoreModes(savedDraft);
-  for(const control of Object.values(settings.controls)) control.addEventListener("change",()=>{clearReport();scheduleManualCalculation();});
+  for(const control of Object.values(settings.controls)) control.addEventListener("change",onManualEdit);
   for (const {input} of inputs.values()) input.addEventListener("input", scheduleManualCalculation);
   for (const id of ["climateZone", "climateStation", "climateTimestamp", "climateTargetReference", "climateExpertCrop", "climateExpertPeriod"]) {
     q(id).addEventListener("change", scheduleManualCalculation);
@@ -566,5 +572,6 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     else { clearOverview(); renderEmptyReport(); }
     if (dayReport) renderHistory(dayReport);
   });
+  clearSolar=mountPhotoperiod({api,i18n,q,formatNumber,exportReport});
   return {renderDetail};
 }

@@ -1,6 +1,6 @@
 """Input unit normalization and general laboratory interpretation of irrigation water."""
 
-from horticalc.science_reference.soil_threshold_engine import BANK, classify
+from horticalc.science_reference.lab_bands import BANK, classify
 from horticalc.water_evidence import parse_water_value
 
 # Only chemically specified species with unambiguous ionic charges.

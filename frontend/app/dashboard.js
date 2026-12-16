@@ -3,7 +3,7 @@ import { byId as q } from "./element_lookup.js";
 import { bindSwipe } from "./gestures.js";
 import { LAND_REPORTS_CHANGE, listReports } from "./land_store.js";
 import { storageGet, storageSet } from "./storage.js";
-import { readLatestClimateReading } from "./climate/report_archive.js";
+import { readLatestClimateReading, climateVpdStatusV1 } from "./climate/index.js";
 import { mountMobileAtlas } from "./mobile_atlas.js";
 import { fieldKey, growthDay, irrigationEntry, irrigationSummary, localDay, tissueSummary, validDay } from "./dashboard_data.js";
 import { rasterIndex } from "./land_raster.js";
@@ -79,10 +79,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
   }
 
   function updateVpdStatus(leafVpd, target) {
-    const hasTarget = Number.isFinite(leafVpd) && Array.isArray(target)
-      && target.length === 2 && target.every(Number.isFinite) && target[0] <= target[1];
-    const below = hasTarget && leafVpd < target[0];
-    const above = hasTarget && leafVpd > target[1];
+    const {hasTarget, below, above} = climateVpdStatusV1(leafVpd, target);
     const status = q("dashboardVpdStatus");
     status.dataset.state = !hasTarget ? "unknown" : below || above ? "warning" : "optimal";
     status.textContent = !hasTarget ? t("unavailable") : below || above ? t("outsideTarget") : t("optimal");

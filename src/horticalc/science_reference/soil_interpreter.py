@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 from .soil_expert_report import expert_report, measured_texture
 from .soil_consultation import consultation
-from .soil_threshold_engine import soil_thresholds, sodium_report, operational_assessment, laboratory_report, method_match, BANK as THRESHOLD_BANK
+from .soil_threshold_engine import soil_thresholds, sodium_report, operational_assessment, laboratory_report, method_match
+from .lab_bands import BANK as THRESHOLD_BANK
 
 FAO = "https://www.fao.org/4/i3284e/i3284e.pdf#page=260"
 IRAN = "https://pubmed.ncbi.nlm.nih.gov/37318653/"

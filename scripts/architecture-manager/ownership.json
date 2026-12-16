@@ -24,6 +24,7 @@
         "src/horticalc/science_reference/climate_core/"
       ],
       "public": [
+        "frontend/app/climate/index.js",
         "frontend/app/climate/climate_workspace.js",
         "frontend/app/climate/climate_routes.js",
         "frontend/app/climate/climate_reports.js",
@@ -76,6 +77,7 @@
         "api/soil_lab.py"
       ],
       "public": [
+        "frontend/app/soil_atlas_history.js",
         "frontend/app/soil_workspace.js",
         "api/soil_lab.py"
       ]
@@ -371,6 +373,8 @@
         "frontend/app/solar_calendar.js",
         "src/horticalc/__init__.py",
         "src/horticalc/__main__.py",
+        "src/horticalc/atomic_storage.py",
+        "src/horticalc/science_reference/lab_bands.py",
         "src/horticalc/activation.py",
         "src/horticalc/launcher.py",
         "src/horticalc/paths.py",
@@ -468,6 +472,7 @@
       "frontend/app/laboratory_archives.js",
       "frontend/app/form_draft.js",
       "src/horticalc/workspace_sync.py",
+      "src/horticalc/atomic_storage.py",
       "src/horticalc/snapshot_identity.py"
     ],
     "units_format_validation": [

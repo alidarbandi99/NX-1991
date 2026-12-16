@@ -11,7 +11,7 @@ export function createWaterLabHistory({ q, t, tr, i18n, node, display, compact, 
     const chart=waterHistoryChart(series,unit,display);
     if(!chart){root.append(node("p",t("caption.sourceNeeded")));return;}
     root.append(chart);
-    addTable([tr("date"),tr("sample"),i18n.t("tissue.element"),t("caption.measuredValue")],series.flatMap(item=>item.points.filter(point=>point.value!==null).map(point=>[point.date,point.id,item.key,display(point.value)+" "+unit])),root);
+    addTable([tr("date"),tr("sample"),i18n.t("science.labElement"),t("caption.measuredValue")],series.flatMap(item=>item.points.filter(point=>point.value!==null).map(point=>[point.date,point.id,item.key,display(point.value)+" "+unit])),root);
     root.append(node("p",t("caption.trendNote")));
   }
   function renderHistory() {

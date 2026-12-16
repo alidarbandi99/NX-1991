@@ -58,7 +58,7 @@
   margin: 0;
   background: transparent;
   color: var(--ag-green);
-  font-size: clamp(18px, 5vw, 24px);
+  font-size: var(--ag-type-size-clamp-18px-5vw-24px, clamp(18px, 5vw, 24px));
   line-height: var(--ag-type-leading-1d5, 1.5);
 }
 
@@ -143,7 +143,7 @@
 }
 
 #mobileReports .report-card-copy span {
-  font-size: clamp(13px, 3.5vw, 16px);
+  font-size: var(--ag-type-size-clamp-13px-3d5vw-16px, clamp(13px, 3.5vw, 16px));
   font-weight: var(--ag-type-weight-750, 750);
   color: var(--report-tone);
   line-height: var(--ag-type-leading-1d4, 1.4);

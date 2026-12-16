@@ -62,7 +62,9 @@ def test_climate_style_uses_shared_palette_and_font_contract():
     shared = frontend_path("styles/detail-workspaces.css").read_text(encoding="utf-8")
     assert ".climate-card" not in shared
     workspace = frontend_path("app/climate/climate_workspace.js").read_text(encoding="utf-8")
-    assert "ctx.font = `13px ${styles.fontFamily}`" in workspace
+    palette = frontend_path("styles/agrinest-palette.css").read_text(encoding="utf-8")
+    assert "--ag-type-size-13px: 13px;" in palette
+    assert 'ctx.font = `${styles.getPropertyValue("--ag-type-size-13px").trim()} ${styles.fontFamily}`' in workspace
 
 
 def test_climate_has_one_runtime_boundary_and_navigation_contract():
@@ -124,3 +126,36 @@ def test_outdoor_ppfd_and_catalog_without_invented_reference():
     assert report["light_snapshot"]["inside_outside_ppfd_ratio_percent"] == 43.75
     assert "rose" in reference_bank()["crop_catalog"]
     assert report["expert"]["diagnoses"] == []
+
+
+def test_solar_day_contract_and_calibrated_response():
+    from datetime import date
+    import pytest
+    from api.climate import feature_router
+    from horticalc.science_reference.climate_core.photoperiod import SolarRequest, analyze_solar_day, sun_window
+    from fastapi import FastAPI
+
+    app = FastAPI()
+    app.include_router(feature_router)
+    assert "/climate/photoperiod/v1" in app.openapi()["paths"]
+    day = "2026-12-16"
+    payload = dict(days=[dict(day=day, sunrise_min=360, sunset_min=1080)], zone="A", latitude=32.8)
+    request = SolarRequest(**payload, curve=dict(alpha=.05, gross_max=20, dark_respiration=2, reference="lab"))
+    def sample(time, temp, light):
+        return dict(reading=dict(timestamp=f"{day}T{time}:00+03:30", air_temp_c=temp, ppfd_umol_m2_s=light),
+                    physics={"air_vpd_kpa": 1})
+    result = analyze_solar_day(request, request.days[0], [
+        sample("05:30", 5, 0), sample("06:00", 18, 400), sample("17:59", 29, 400), sample("18:00", 31, 0)])
+    assert result["day_max"][0] == 29 and result["night_min"][0] == 5
+    assert result["counts"] == {"night": 2, "day": 2}
+    assert result["points"][1]["gross_percent"] == 50 and result["points"][1]["net_umol_co2_m2_s"] == 8
+    assert result["points"][-1]["net_umol_co2_m2_s"] == -2
+    assert result["light"]["dli_mol_m2_day"] is None
+    assert result["light"]["integrated_light_partial_mol_m2"] == pytest.approx(.372)
+    assert result["annual"]["short"]["minutes"] < 630 < 840 < result["annual"]["long"]["minutes"]
+    assert sun_window(date(2026,6,21),80,0,0)[2] == 1440
+    assert sun_window(date(2026,12,21),80,0,0)[2] == 0
+    assert 720 < sun_window(date(2024,3,20),0,0,0)[2] < 730
+    for days in [[], [{"day":day}]*2, [{"day":day,"sunrise_min":330}], [{"day":day}]*5]:
+        with pytest.raises(ValueError):
+            SolarRequest(days=days,zone="A",latitude=32,longitude=51,utc_minutes=210)

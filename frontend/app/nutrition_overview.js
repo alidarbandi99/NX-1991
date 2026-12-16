@@ -302,7 +302,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     if (element) {
       const source=q("solverTargetsTable").querySelector('input[data-target-key="'+element+'"]');
       renderNumericDraft({source,id:"nutritionTargetDraft",label:nutrientTargetLabel(element),valid:value=>value>=0,allowBlank:true});
-    } else if (Object.hasOwn(additionalPanels, key) && typeof additionalPanels[key] === "function") {
+    } else if (Object.prototype.hasOwnProperty.call(additionalPanels, key) && typeof additionalPanels[key] === "function") {
       additionalPanels[key]();
     } else if (cropKeys.includes(key)) {
       const source=q("cropFilter-" + key);
