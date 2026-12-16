@@ -1,5 +1,23 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
+from typing import Any, Dict
+
+@dataclass(frozen=True)
+class Fertilizer:
+    name: str
+    liquid: bool
+    weight_factor: float
+    # composition fractions (mass fraction, e.g. 0.14 = 14%)
+    comp: Dict[str, float]
+    solver_max_dose_per_l: float | None = None
+    chemistry_identity: dict[str, Any] | None = None
+    family_id: str | None = None
+    label_source: str | None = None
+    catalogue_id: str | None = None
+    catalogue_aliases: tuple[str, ...] = ()
+
+
 N_FERTILIZER_FORM_COLS = ("NO3", "NH4", "UREA")
 OXIDE_FERTILIZER_COLS = ("P2O5", "K2O", "CaO", "MgO", "Na2O")
 OTHER_FERTILIZER_FORM_COLS = ("SO4", "Cl", "CO3", "HCO3", "SiO2")

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from .data_io import Fertilizer
+from .chemistry import Fertilizer
 from .snapshot_identity import material_fingerprint as _material_fingerprint
 from .snapshot_identity import snapshot_fingerprint
 

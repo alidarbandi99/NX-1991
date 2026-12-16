@@ -11,11 +11,12 @@ import numpy as np
 from .chemistry import (
     ALLOWED_TARGET_KEYS,
     FERTILIZER_N_FORM_OUTPUT_KEYS,
+    Fertilizer,
     N_FORM_KEYS,
     OTHER_ELEMENT_FORMS,
     OXIDE_ELEMENT_FORMS,
 )
-from .data_io import Fertilizer, load_fertilizers, load_molar_masses
+from .data_io import load_fertilizers, load_molar_masses
 from .material_quality import validate_assay_mass
 from .nutrient_conversion import _form_to_element, _oxide_to_element
 from .nutrient_diagnostics import normalize_nutrient_bounds

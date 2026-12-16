@@ -6,7 +6,7 @@ from typing import Dict, List
 
 import numpy as np
 
-from .data_io import Fertilizer
+from .chemistry import Fertilizer
 from .nutrition_calculation import compute_solution
 from .solver_config import SOLVER_CONFIG_DEFAULTS
 from .solver_numeric import (

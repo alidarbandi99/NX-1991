@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from .data_io import Fertilizer
+from .chemistry import Fertilizer
 from .stock_compatibility import CHELATES, _family, _pair_risks, metal_form
 from .stock_models import Assignment
 from .validation import positive_float

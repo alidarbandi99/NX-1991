@@ -5,7 +5,8 @@ from typing import Dict
 
 import numpy as np
 
-from .data_io import Fertilizer, load_recipe
+from .chemistry import Fertilizer
+from .data_io import load_recipe
 from .material_quality import audit_materials as audit_materials
 from .nutrient_diagnostics import assess_target_feasibility as assess_target_feasibility
 from .nutrient_diagnostics import build_nutrient_diagnostics as build_nutrient_diagnostics

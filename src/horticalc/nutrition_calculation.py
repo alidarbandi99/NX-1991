@@ -8,9 +8,9 @@ from typing import Dict
 from .chemistry import (
     ALLOWED_TARGET_KEYS,
     COMP_COLS,
+    Fertilizer,
 )
 from .data_io import (
-    Fertilizer,
     load_fertilizers,
     load_molar_masses,
     load_recipe,

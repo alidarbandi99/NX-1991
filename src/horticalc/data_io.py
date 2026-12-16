@@ -12,7 +12,7 @@ import tempfile
 import threading
 from contextlib import suppress
 from copy import deepcopy
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from functools import lru_cache
 from hashlib import sha256
 from importlib.resources import files
@@ -23,6 +23,7 @@ import yaml
 
 from . import paths
 from .chemistry import COMP_COLS
+from .chemistry import Fertilizer as Fertilizer
 from .material_quality import _chemical_catalogue_ids, fertilizer_catalogue_id
 from .nutrient_profiles import normalize_nutrient_solution_data
 from .snapshot_identity import material_fingerprint
@@ -67,21 +68,6 @@ def safe_load_yaml(stream: Any) -> Any:
         return loader.get_single_data()
     finally:
         loader.dispose()
-
-
-@dataclass(frozen=True)
-class Fertilizer:
-    name: str
-    liquid: bool
-    weight_factor: float
-    # composition fractions (mass fraction, e.g. 0.14 = 14%)
-    comp: Dict[str, float]
-    solver_max_dose_per_l: float | None = None
-    chemistry_identity: dict[str, Any] | None = None
-    family_id: str | None = None
-    label_source: str | None = None
-    catalogue_id: str | None = None
-    catalogue_aliases: tuple[str, ...] = ()
 
 
 FERTILIZER_NAME_FIELDS = ("Düngername", "Duengername")

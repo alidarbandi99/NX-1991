@@ -1,6 +1,6 @@
 """Stock material identity, preparation order and composition-based compatibility screening."""
 
-from .data_io import Fertilizer
+from .chemistry import Fertilizer
 from .material_quality import material_family
 
 

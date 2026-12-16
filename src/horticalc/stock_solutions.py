@@ -7,7 +7,7 @@ import math
 from itertools import combinations
 
 from . import stock_solubility
-from .data_io import Fertilizer
+from .chemistry import Fertilizer
 from .material_quality import (
     assay_fingerprint,
     audit_material,
