@@ -55,10 +55,9 @@ from horticalc.activation import (
     request_activation,
     validate_activation_token,
 )
-from horticalc.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS
+from horticalc.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS, Fertilizer
 from horticalc.data_io import (
     MAX_YAML_BYTES,
-    Fertilizer,
     convert_catalogue_references,
     fertilizer_name_key,
     load_fertilizers,

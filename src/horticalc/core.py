@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .chemistry import Fertilizer as Fertilizer
 from .nutrition_calculation import ALLOWED_TARGET_KEYS as ALLOWED_TARGET_KEYS
 from .nutrition_calculation import COMP_COLS as COMP_COLS
 from .nutrition_calculation import CalcResult as CalcResult
 from .nutrition_calculation import Dict as Dict
-from .nutrition_calculation import Fertilizer as Fertilizer
 from .nutrition_calculation import WaterValue as WaterValue
 from .nutrition_calculation import _compute_ion_balance as _compute_ion_balance
 from .nutrition_calculation import _compute_ions as _compute_ions

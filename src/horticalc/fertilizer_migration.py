@@ -10,8 +10,8 @@ from tempfile import TemporaryDirectory
 
 import yaml
 
+from .chemistry import Fertilizer
 from .data_io import (
-    Fertilizer,
     _migrate_names,
     _rekey,
     _validate_mapping,
