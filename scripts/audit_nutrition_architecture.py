@@ -2328,6 +2328,112 @@ def review_climate_python(root, rows, report):
                                        "duplicate_body_inventory": "empty", "scope": "ownership only"})
 
 
+# The inspected binding chains are anchored to their complete source and import
+# graph, including the composition root and central runtime. New/different
+# bindings are not silently accepted.
+CLIMATE_TRANSLATION_BINDINGS = {
+    "climate_approved_dashboard.js": ("climateUi.dashboard.", "climateUi.overview."),
+    "climate_overview.js": ("climateUi.overview.",),
+    **{name: ("science.",) for name in (
+        "climate_cloud.js", "climate_engineering.js", "climate_light_planner.js",
+        "climate_reading_form.js", "climate_reading_view.js", "climate_reports.js",
+        "climate_sensors.js", "climate_shared_context.js", "climate_target_picker.js",
+        "climate_visuals.js", "climate_workspace.js")},
+    **{name: () for name in ("climate_approved_settings.js", "climate_quick_edit.js", "climate_v4_messages.js")},
+}
+CLIMATE_FRONTEND_REVIEW_SHA256 = "0fdd4bdf410c25a4a00f9ad110dd4de91f04f1f7182c83049ea2bd40c8cfec38"
+CLIMATE_FRONTEND_SITE_REVIEWS = {
+    "5d2adb3645ab81da6c54": ("storage", "Workspace reads its historical climate draft namespace through shared storage"),
+    "85c6ef5d63312e4d45b4": ("storage", "Latest climate reading uses historical dashboard compatibility key through shared storage"),
+    "844be1ef362c93ac1e70": ("storage", "Only persisted readings update the latest climate record through shared storage"),
+    "78fcb90d57e139d46782": ("storage", "Separate local and cloud record contracts consume shared archive infrastructure"),
+    "e0ead3f0be995bfd552b": ("palette", "Reading ring uses semantic border and green tokens from computed styles"),
+    "8804dc81cc73265390c3": ("palette", "Journal plot inherits semantic text color from computed styles"),
+    "05b328efaf92925095c9": ("palette", "Journal plot grid uses semantic border token"),
+    "8d73ab9aa6f4492bca92": ("palette", "Journal series use semantic cyan and green tokens"),
+    "4590309f80618bd1b413": ("typography", "Canvas inherits computed font family and central 13px size token"),
+    "46676ba176f05cd58993": ("nonlinguistic", "Canvas tick is formatted numeric data, not a hardcoded interface message"),
+    "9bd534b20f6896528860": ("nonlinguistic", "Canvas tick is a 24-hour time coordinate, not prose"),
+}
+
+
+def review_climate_frontend(root, rows, frontend):
+    """Verify finite translation calls and the reviewed storage/rendering bindings."""
+    if frontend["errors"] or frontend["missingBindings"] or frontend["cycles"]:
+        return
+    prefix = "frontend/app/climate/"
+    paths = sorted({prefix + name for name in CLIMATE_TRANSLATION_BINDINGS} | {
+        prefix + "report_archive.js", "frontend/app/science_modules.js", "frontend/app/main.js",
+        "frontend/i18n/runtime.js", "frontend/i18n/catalogs.js", "frontend/app/storage.js"})
+    proof = [[path, hashlib.sha256((root / path).read_bytes()).hexdigest(),
+              frontend["forward"].get(path, []), frontend["reverse"].get(path, [])] for path in paths]
+    digest = hashlib.sha256(json.dumps(proof, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if digest != CLIMATE_FRONTEND_REVIEW_SHA256:
+        return
+    # Evaluate only the static message-data composition, never the application.
+    script = ('import {buildCatalogs} from "./frontend/i18n/catalogs.js";'
+              'import data from "./frontend/i18n/climate_ui_messages.js";'
+              'console.log(JSON.stringify(buildCatalogs(locale=>({...data[locale]}))));')
+    result = subprocess.run(["node", "--input-type=module", "-e", script], cwd=root,
+                            encoding="utf-8", capture_output=True, check=False)
+    if result.returncode:
+        return
+    catalogs = json.loads(result.stdout)
+    if set(catalogs) != {"en", "fa", "de", "es", "nl", "zh"}:
+        return
+    sites = {(site["file"], site["line"], site["owner"], site["expression"]): site
+             for site in frontend["candidates"] if site["kind"] == "t"}
+    definitions = {item["property"] for item in frontend["cssDefinitions"] if item["file"].startswith("frontend/styles/")}
+    for row in rows:
+        if row["resolution_status"] != "review_pending":
+            continue
+        path = row["source_path"]
+        review = CLIMATE_FRONTEND_SITE_REVIEWS.get(row["audit_id"])
+        if review:
+            kind, responsibility = review
+            if kind == "palette" and not {"--ag-border", "--ag-cyan", "--ag-green"} <= definitions:
+                continue
+            if kind == "typography" and not {"--ag-type-size-13px"} <= definitions:
+                continue
+            status = "Authorized shared infrastructure or adapter" if kind != "nonlinguistic" else "Canonically centralized"
+            row.update(resolution_status=status, current_owner=path, correct_destination_owner=path,
+                       required_action="Preserve the verified owner", ownership_evidence={
+                           "responsibility": responsibility, "reviewed_binding_graph_sha256": digest})
+            continue
+        if row["category"] != "frontend_t" or not path.startswith(prefix):
+            continue
+        site = sites.get((path, row["line"], row["symbol"], row["evidence"]))
+        if not site or not site.get("alternatives"):
+            continue
+        expression, binding = site["expression"], site.get("definition") or {}
+        if expression.startswith("i18n.t(") and binding.get("name") == "i18n":
+            prefixes = ("",)
+        elif expression.startswith("t(") and binding.get("name") == "t":
+            prefixes = CLIMATE_TRANSLATION_BINDINGS.get(path.removeprefix(prefix), ())
+        else:
+            continue
+        keys = []
+        for alternative in site["alternatives"]:
+            key = next((p + alternative for p in prefixes if p + alternative in catalogs["en"]), None)
+            if key is None:
+                break
+            keys.append(key)
+        else:
+            values = [catalogs[locale].get(key) for key in keys for locale in sorted(catalogs)]
+            if not all(isinstance(value, str) and value.strip() for value in values):
+                continue
+            params = set(re.findall(r"[,\{]\s*([A-Za-z_][A-Za-z_0-9]*)\s*:", expression))
+            if any(set(re.findall(r"\{([A-Za-z0-9_]+)\}", value)) != params for value in values):
+                continue
+            shared = all(key.startswith(("errors.", "home.", "common.")) or key == "science.invalid" for key in keys)
+            status = "Authorized shared infrastructure or adapter" if shared else "Canonically centralized"
+            row.update(resolution_status=status, current_owner=path, correct_destination_owner=path,
+                       required_action="Preserve the verified owner", ownership_evidence={
+                           "responsibility": "Finite translation keys use the central six-language runtime",
+                           "resolved_keys": keys, "locales": sorted(catalogs), "placeholders": sorted(params),
+                           "binding": binding, "reviewed_binding_graph_sha256": digest})
+
+
 def review_climate_structure(rows, frontend):
     """Accept only structural ownership supported by inspected source evidence."""
     def accept(row, status, owner, proof):
@@ -2440,6 +2546,7 @@ def climate_profile(root, report):
             rows[-1]["ownership_anchors"] = anchors
     review_climate_structure(rows, frontend)
     review_climate_python(root, rows, report)
+    review_climate_frontend(root, rows, frontend)
     references = repository_reference_candidates(root, signal=scope, path_scope=scope)
     return {"scope": "Climate structural review queue, not complete semantic acceptance",
             "repository_references": references, "inventory": rows,

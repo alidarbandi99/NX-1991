@@ -58,7 +58,7 @@ export function mountClimateQuickEdit(i18n) {
     heading.id = "climateEditLabel";
     const form = make("form");
     form.onsubmit = e => e.preventDefault();
-    const cancel = make("button", i18n.t("tissue.close"));
+    const cancel = make("button", i18n.t("climateUi.detail.close"));
     cancel.type = "button";
     cancel.onclick = () => dialog.close();
     dialog.replaceChildren(heading,form,cancel);

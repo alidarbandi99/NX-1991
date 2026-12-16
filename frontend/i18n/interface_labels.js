@@ -1,37 +1,5 @@
 import { columns } from "./locale_columns.js";
 const guidance = {
-  "climate.readings": [
-    "Enter the measured temperature and humidity; calculate first, then save the reading if you want it in the journal.",
-    "دما و رطوبت اندازه‌گیری‌شده را وارد کنید؛ ابتدا محاسبه و سپس برای ثبت در سوابق ذخیره کنید.",
-    "Gemessene Temperatur und Feuchte eingeben, berechnen und bei Bedarf im Journal speichern.",
-    "Introduzca temperatura y humedad medidas, calcule y guarde la lectura si desea conservarla.",
-    "Voer gemeten temperatuur en vochtigheid in, bereken en sla desgewenst op in het journaal.",
-    "输入实测温度和湿度，先计算，再按需保存到日志。"
-  ],
-  "climate.planning": [
-    "Choose a single planning tool. Enter its inputs and review its result; these estimates do not command equipment.",
-    "یک ابزار برنامه‌ریزی انتخاب کنید، ورودی‌های آن را وارد و نتیجه را بررسی کنید؛ برآوردها فرمان تجهیزات نیستند.",
-    "Ein Planungswerkzeug wählen, Eingaben prüfen und Ergebnis ansehen; keine Gerätebefehle.",
-    "Elija una herramienta, introduzca sus datos y revise el resultado; no controla equipos.",
-    "Kies één planningsinstrument, vul de gegevens in en bekijk de uitkomst; geen apparaatbesturing.",
-    "选择一个规划工具，输入数据并查看结果；估算不会控制设备。"
-  ],
-  "climate.history": [
-    "Select the zone and date to review saved readings; the report shows actual saved or calculated evidence.",
-    "منطقه و تاریخ را برای دیدن اندازه‌گیری‌های ذخیره‌شده انتخاب کنید؛ گزارش از داده واقعی استفاده می‌کند.",
-    "Zone und Datum wählen, um gespeicherte Messungen zu prüfen.",
-    "Seleccione zona y fecha para consultar mediciones guardadas.",
-    "Kies zone en datum om opgeslagen metingen te bekijken.",
-    "选择区域和日期查看已保存的测量记录。"
-  ],
-  "climate.analysis": [
-    "Review sensor evidence, documented references or the optional online analysis; no live control is implied.",
-    "شواهد حسگر، منابع معتبر یا تحلیل آنلاین اختیاری را بررسی کنید؛ این بخش کنترل زنده تجهیزات نیست.",
-    "Sensordaten, Quellen oder optionale Onlineanalyse prüfen; keine Live-Steuerung.",
-    "Revise sensores, referencias o análisis en línea opcional; sin control en vivo.",
-    "Bekijk sensorgegevens, bronnen of optionele onlineanalyse; geen livebesturing.",
-    "查看传感器证据、参考资料或可选在线分析；不代表实时控制。"
-  ],
   "land.field": [
     "Name the field, select its use and set its location or boundaries before requesting maps.",
     "نام زمین و محصول را انتخاب کنید. با GPS یا مختصات، محدوده را تعیین کنید؛ سپس ذخیره کنید.",
