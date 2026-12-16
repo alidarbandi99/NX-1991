@@ -1,3 +1,4 @@
+import { deliveryBlockedText, deliveryReasonLabel, farmerReportPrefix as farmerKey, preparationFindingLabel } from "../i18n/nutrition.js";
 import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { inventoryRow, solverTargetRow } from "./solver_result_rows.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
@@ -170,7 +171,7 @@ export function deliveryReviewText(result, t) {
   const plan = result.delivery_plan;
   return checks.can_apply
     ? t("solver.recommendationDelivery", { mode: plan?.mode || "—", count: plan?.findings?.length || 0 })
-    : t("solver.recommendationBlocked", { reasons: checks.blocking_reasons.join(", ") }) + (result.delivery_error ? ` · ${result.delivery_error}` : "");
+    : deliveryBlockedText(t, checks.blocking_reasons) + (result.delivery_error ? ` · ${result.delivery_error}` : "");
 }
 
 export function manualReportAllowed(result) {
@@ -220,7 +221,6 @@ export function farmerReportVerified(result) {
   return result?.nutrient_diagnostics?.feasibility?.application_status==="verified_targets"
     && checks?.acceptance?.scientific_conditional !== false && (!checks || checks.can_apply===true) && Boolean(plan?.complete && plan.exportable);
 }
-const farmerKey="solver.farmer.";
 const targetOnly=new Set(["delivered_target_outside_bounds","delivered_targets_unverified","nutrient_targets_unverified"]);
 const shortIon=key=>({N_NO3:"N–NO₃",N_NH4:"N–NH₄",N_UREA:"N–UR"}[key]||key);
 
@@ -251,9 +251,8 @@ function largeTargetExcess(result) {
 }
 function appendBlockingNotices(blockers,notices,t) {
   for (const reason of blockers) {
-    const key=farmerKey+reason;
-    const label=t(key,{}, {optional:true});
-    if(label!==key&&!notices.includes(label))notices.push(label);
+    const label=deliveryReasonLabel(t, reason);
+    if(!notices.includes(label))notices.push(label);
   }
 }
 function recipeTitle(state,checks,t) {
@@ -271,7 +270,7 @@ export function farmerReportStatus(result,t,locale="en") {
   const verified=farmerReportVerified(result);
   const state=hard||declared.length||gross.length?"blocked":verified?"ok":"review";
   const notices=[];
-  if(declared.length)notices.push(t(farmerKey+"declaredBoundNotice",{elements:declared.map(shortIon).join("، ")}));
+  if(declared.length)notices.push(t(farmerKey+"declaredBoundNotice",{elements:formatDisplayList(declared.map(shortIon), locale)}));
   if(gross.length)notices.push(t(farmerKey+"largeExcessNotice",{elements:formatDisplayList(gross.map(row=>shortIon(row.key)), locale)}));
   if(hard)notices.push(t(farmerKey+"safetyReviewNotice"));
   if(!verified&&blockers.includes("delivered_target_outside_bounds")&&violations.some(key=>limits[key]?.basis!=="declared"))
@@ -296,7 +295,7 @@ export function finalReviewLines(result,t,locale,status=farmerReportStatus(resul
       lines.push(t(farmerKey+"sourceWaterExcess",{element:shortIon(key),water:(Number.isFinite(measured)?"":"≥")+reportNumber(water,locale,!Number.isFinite(measured)),target:reportNumber(target,locale)}));
   }
   for(const finding of plan?.findings||[]) {
-    const label=finding.code==="pair_risk"?(finding.risks||[]).map(risk=>t("stock.risk."+risk)).join("; "):t("stock.finding."+finding.code,{}, {optional:true});
+    const label=preparationFindingLabel(t, finding, "; ", true);
     const message=label==="stock.finding."+finding.code?t(farmerKey+"reviewRequired"):label;
     lines.push([finding.tank, (finding.materials||[]).join(", "),message].filter(Boolean).join(" — "));
   }

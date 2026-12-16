@@ -1,3 +1,4 @@
+import { preparationFindingLabel } from "../i18n/nutrition.js";
 import { acidAccountingQuantities, irrigationAcidLines } from "./stock_acid_report.js";
 import { buildAlignedRows, buildDoseTable, roundDisplaySignificant } from "./formatting.js";
 import { manualECReportLines } from "./stock_ec_report.js";
@@ -10,14 +11,9 @@ export const readingSources = [
   { name: "Frontiers in Agronomy", url: "https://www.frontiersin.org/journals/agronomy/articles/10.3389/fagro.2026.1823187/full" },
 ];
 
-function findingMessage(finding, t) {
-  return finding.code === "pair_risk"
-    ? finding.risks.map((risk) => t(`stock.risk.${risk}`)).join(" ") : t(`stock.finding.${finding.code}`);
-}
-
 export function findingText(finding, t) {
   const details = finding.limit_g_per_l == null ? "" : `${roundDisplaySignificant(finding.actual_g_per_l, 6)} / ${roundDisplaySignificant(finding.limit_g_per_l, 6)} g/L · ${finding.temperature_c} °C`;
-  return [finding.tank, finding.materials.join(", "), findingMessage(finding, t), details].filter(Boolean).join(" · ");
+  return [finding.tank, finding.materials.join(", "), preparationFindingLabel(t, finding), details].filter(Boolean).join(" · ");
 }
 
 export function stockAmount(item, amount, units) {
@@ -275,7 +271,7 @@ export function buildStockClipboardText(plan, t, units) {
     lines.push("", t("stock.checks"));
     plan.findings.forEach((item) => lines.push(
       "", `${t(`stock.${item.severity}`)}${item.tank ? `: ${item.tank}` : ""}`,
-      ...item.materials.map((name) => `- ${name}`), findingMessage(item, t),
+      ...item.materials.map((name) => `- ${name}`), preparationFindingLabel(t, item),
     ));
   }
   const chemistry = plan.precipitation_chemistry?.recipe_linked;

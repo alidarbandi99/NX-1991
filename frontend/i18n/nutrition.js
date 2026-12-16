@@ -23,3 +23,29 @@ export function stockAcidReasonLabel(t, reason) {
   const label = t(key, {}, { optional: true });
   return label === key ? reason : t(key);
 }
+
+// Preserve the raw reason when an older or newer engine supplies an unknown code.
+export const farmerReportPrefix = "solver.farmer.";
+
+export function deliveryReasonLabel(t, reason) {
+  const keys = [farmerReportPrefix + reason, "stock.finding." + reason, "stock.chemistryStatus." + reason];
+  for (const key of keys) {
+    const value = t(key, {}, { optional: true });
+    if (value && value !== key) return value;
+  }
+  return reason;
+}
+
+export function deliveryBlockedText(t, reasons) {
+  return t("solver.recommendationBlocked", {
+    reasons: reasons.map(reason => deliveryReasonLabel(t, reason)).join(" · "),
+  });
+}
+
+export function preparationFindingLabel(t, finding, separator = " ", optional = false) {
+  if (finding.code === "pair_risk") {
+    return (finding.risks || []).map(risk => t("stock.risk." + risk)).join(separator);
+  }
+  const key = "stock.finding." + finding.code;
+  return optional ? t(key, {}, { optional: true }) : t(key);
+}

@@ -1,6 +1,7 @@
+import { farmerReportPrefix } from "../i18n/nutrition.js";
 import { reportNumber, reportQuantity, reportDose, reportDoseRows, reportSectionText } from "./farmer_report_format.js";
 import { formatDisplayList } from "./formatting.js";
-const key=name=>"solver.farmer."+name;
+const key=name=>farmerReportPrefix+name;
 function acidLines(advice,t,locale) {
   if(!advice)return [];
   if(advice.status!=="estimated")return [t(key("prepAcidUnavailable"))];

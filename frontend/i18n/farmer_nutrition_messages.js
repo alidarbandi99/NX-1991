@@ -112,7 +112,13 @@ export default {
     "solver.farmer.prepSequence": "Start with water; dissolve compatible products separately according to their labels, add to stirred water, complete the volume, then measure EC and pH.",
     "solver.farmer.prepSeparate": "Never mix concentrated stocks directly; verify product-specific addition order.",
     "solver.farmer.prepNoAcid": "No acid treatment specified.",
-    "solver.farmer.prepAcidUnavailable": "Acid dose unavailable: check inputs."
+    "solver.farmer.prepAcidUnavailable": "Acid dose unavailable: check inputs.",
+    "solver.farmer.delivery_error": "The preparation calculation failed.",
+    "solver.farmer.delivery_incomplete": "The preparation plan is incomplete.",
+    "solver.farmer.inconsistent_final_evidence": "The evidence for the final solution is inconsistent.",
+    "solver.farmer.manual_acid_reconciliation": "Review the manual acid dose against the preparation plan.",
+    "solver.farmer.scientific_lab_draft": "Laboratory draft. Application is not approved.",
+    "solver.farmer.scientific_wue_draft": "Water use efficiency draft. Application is not approved."
   },
   "fa": {
     "solver.farmer.directMethod": "روش محلول مستقیم • ابتدا آب، سپس هر کود سازگار به‌صورت جداگانه طبق برچسب و همراه هم‌زدن. پس از حل کامل هر کود نوبت کود بعدی است. در پایان حجم را با آب کامل و شفافیت، pH و EC را بررسی کنید. محلول‌های غلیظ را با هم مخلوط نکنید.",
@@ -227,7 +233,13 @@ export default {
     "solver.farmer.prepSequence": "ابتدا آب بریزید؛ مواد سازگار را طبق دستور محصول جداگانه حل کنید و به آب در حال هم‌زدن اضافه کنید؛ حجم را کامل کنید و EC و pH را اندازه بگیرید.",
     "solver.farmer.prepSeparate": "محلول‌های غلیظ مخازن را مستقیم با هم مخلوط نکنید؛ ترتیب اختصاصی محصولات را رعایت کنید.",
     "solver.farmer.prepNoAcid": "تیمار اسیدی مشخص نشده است.",
-    "solver.farmer.prepAcidUnavailable": "دوز اسید موجود نیست؛ اطلاعات ورودی را بررسی کنید."
+    "solver.farmer.prepAcidUnavailable": "دوز اسید موجود نیست؛ اطلاعات ورودی را بررسی کنید.",
+    "solver.farmer.delivery_error": "محاسبه آماده‌سازی انجام نشد.",
+    "solver.farmer.delivery_incomplete": "برنامه آماده‌سازی ناقص است.",
+    "solver.farmer.inconsistent_final_evidence": "شواهد مربوط به محلول نهایی با هم سازگار نیستند.",
+    "solver.farmer.manual_acid_reconciliation": "دوز دستی اسید را با برنامه آماده‌سازی تطبیق دهید.",
+    "solver.farmer.scientific_lab_draft": "پیش‌نویس آزمایشگاهی است و مصرف آن تأیید نشده است.",
+    "solver.farmer.scientific_wue_draft": "پیش‌نویس کارایی مصرف آب است و مصرف آن تأیید نشده است."
   },
   "de": {
     "solver.farmer.directMethod": "Direktansatz · Erst Wasser, dann verträgliche Dünger einzeln unter Rühren auflösen, zum Schluss auffüllen. Klarheit, pH und EC prüfen. Konzentrate nicht mischen.",
@@ -342,7 +354,13 @@ export default {
     "solver.farmer.prepSequence": "Wasser vorlegen, kompatible Produkte nach Etikett getrennt lösen, unter Rühren zugeben, auffüllen und EC/pH messen.",
     "solver.farmer.prepSeparate": "Konzentrierte Stammlösungen nie direkt mischen; Produktreihenfolge prüfen.",
     "solver.farmer.prepNoAcid": "Keine Säurebehandlung angegeben.",
-    "solver.farmer.prepAcidUnavailable": "Säuredosis nicht verfügbar; Eingaben prüfen."
+    "solver.farmer.prepAcidUnavailable": "Säuredosis nicht verfügbar; Eingaben prüfen.",
+    "solver.farmer.delivery_error": "Die Berechnung der Zubereitung ist fehlgeschlagen.",
+    "solver.farmer.delivery_incomplete": "Der Zubereitungsplan ist unvollständig.",
+    "solver.farmer.inconsistent_final_evidence": "Die Nachweise zur fertigen Lösung sind widersprüchlich.",
+    "solver.farmer.manual_acid_reconciliation": "Manuelle Säuredosis mit dem Zubereitungsplan abgleichen.",
+    "solver.farmer.scientific_lab_draft": "Laborentwurf. Anwendung nicht freigegeben.",
+    "solver.farmer.scientific_wue_draft": "Entwurf zur Wassernutzungseffizienz. Anwendung nicht freigegeben."
   },
   "es": {
     "solver.farmer.directMethod": "Mezcla directa · Primero agua, después disolver cada abono compatible por separado con agitación y completar el volumen. Comprobar claridad, pH y CE. No mezclar concentrados.",
@@ -457,7 +475,13 @@ export default {
     "solver.farmer.prepSequence": "Empezar con agua, disolver productos compatibles por separado según etiqueta, añadir agitando, completar volumen y medir EC/pH.",
     "solver.farmer.prepSeparate": "No mezclar concentrados directamente; verificar orden específico.",
     "solver.farmer.prepNoAcid": "Sin tratamiento ácido indicado.",
-    "solver.farmer.prepAcidUnavailable": "Dosis ácida no disponible; revisar datos."
+    "solver.farmer.prepAcidUnavailable": "Dosis ácida no disponible; revisar datos.",
+    "solver.farmer.delivery_error": "Falló el cálculo de preparación.",
+    "solver.farmer.delivery_incomplete": "El plan de preparación está incompleto.",
+    "solver.farmer.inconsistent_final_evidence": "Los datos de la solución final son contradictorios.",
+    "solver.farmer.manual_acid_reconciliation": "Revise la dosis manual de ácido según el plan de preparación.",
+    "solver.farmer.scientific_lab_draft": "Borrador de laboratorio. Aplicación no autorizada.",
+    "solver.farmer.scientific_wue_draft": "Borrador de eficiencia del uso del agua. Aplicación no autorizada."
   },
   "nl": {
     "solver.farmer.directMethod": "Direct · Eerst water, los geschikte meststoffen apart op onder roeren, vul dan aan. Controleer helderheid, pH en EC. Meng geen concentraten.",
@@ -572,7 +596,13 @@ export default {
     "solver.farmer.prepSequence": "Begin met water, los compatibele producten apart op volgens etiket, voeg roerend toe, vul aan en meet EC/pH.",
     "solver.farmer.prepSeparate": "Meng concentraten nooit rechtstreeks; verifieer productvolgorde.",
     "solver.farmer.prepNoAcid": "Geen zuurbehandeling opgegeven.",
-    "solver.farmer.prepAcidUnavailable": "Zuurdosis niet beschikbaar; controleer invoer."
+    "solver.farmer.prepAcidUnavailable": "Zuurdosis niet beschikbaar; controleer invoer.",
+    "solver.farmer.delivery_error": "De berekening van de bereiding is mislukt.",
+    "solver.farmer.delivery_incomplete": "Het bereidingsplan is onvolledig.",
+    "solver.farmer.inconsistent_final_evidence": "De gegevens over de uiteindelijke oplossing zijn tegenstrijdig.",
+    "solver.farmer.manual_acid_reconciliation": "Controleer de handmatige zuurdosis aan de hand van het bereidingsplan.",
+    "solver.farmer.scientific_lab_draft": "Laboratoriumconcept. Toepassing niet goedgekeurd.",
+    "solver.farmer.scientific_wue_draft": "Concept voor watergebruiksefficiëntie. Toepassing niet goedgekeurd."
   },
   "zh": {
     "solver.farmer.directMethod": "直接配制原则：先加水，在搅拌下逐一单独溶解兼容肥料，最后补足体积。检查澄清度、pH 和 EC。切勿混合浓缩液。",
@@ -687,6 +717,12 @@ export default {
     "solver.farmer.prepSequence": "先加水，按标签分别溶解相容产品，搅拌加入，定容后测量 EC 和 pH。",
     "solver.farmer.prepSeparate": "不得直接混合浓缩母液；核实产品添加顺序。",
     "solver.farmer.prepNoAcid": "未指定酸处理。",
-    "solver.farmer.prepAcidUnavailable": "无可用酸量；检查输入。"
+    "solver.farmer.prepAcidUnavailable": "无可用酸量；检查输入。",
+    "solver.farmer.delivery_error": "配制计算失败。",
+    "solver.farmer.delivery_incomplete": "配制方案不完整。",
+    "solver.farmer.inconsistent_final_evidence": "最终溶液的依据不一致。",
+    "solver.farmer.manual_acid_reconciliation": "请根据配制方案核对手动酸用量。",
+    "solver.farmer.scientific_lab_draft": "实验室草稿，尚未批准施用。",
+    "solver.farmer.scientific_wue_draft": "水分利用效率草稿，尚未批准施用。"
   }
 };

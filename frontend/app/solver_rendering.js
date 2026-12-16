@@ -1,3 +1,4 @@
+import { deliveryBlockedText, preparationFindingLabel } from "../i18n/nutrition.js";
 import { solverTargetRow } from "./solver_result_rows.js";
 import { appendFertilizerIdentity } from "./fertilizer_controls.js";
 import { formatFixedDecimal, parseAssayInput } from "./formatting.js";
@@ -297,8 +298,7 @@ export function renderRecommendationStatus(recommendationStatus, proposal, t, fo
   if (findings.length) {
     summary.push(findings.map((item) => [
       item.tank, (item.materials || []).join(", "),
-      item.code === "pair_risk" ? (item.risks || []).map((risk) => t("stock.risk." + risk)).join(" ")
-        : t("stock.finding." + item.code),
+      preparationFindingLabel(t, item),
     ].filter(Boolean).join(" · ")).join("; "));
   }
   const chemistry = plan?.precipitation_chemistry?.recipe_linked;
@@ -322,7 +322,7 @@ export function renderRecommendationStatus(recommendationStatus, proposal, t, fo
   summary.push(...alternativeCostLines(proposal.alternatives, t, format));
   summary.push(t("solver.recommendationWinner", { name: t("solver.alternative." + proposal.selected_alternative) }));
   if (!proposal.delivery_checks?.can_apply) {
-    summary.push(t("solver.recommendationBlocked", { reasons: (proposal.delivery_checks?.blocking_reasons || []).join(", ") }));
+    summary.push(deliveryBlockedText(t, proposal.delivery_checks?.blocking_reasons || []));
   }
   recommendationStatus.textContent = summary.join(" — ");
 }

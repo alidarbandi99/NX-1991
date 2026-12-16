@@ -596,6 +596,52 @@ def catalogue_coverage(catalogue):
 
 
 
+def delivery_reason_inventory(root):
+    """Trace literal delivery blockers and conditional finding codes to all display banks."""
+    directory = root / "frontend/i18n"
+    farmer = json_export_catalogue(directory / "farmer_nutrition_messages.js")
+    languages = ("en", "fa", "de", "es", "nl", "zh")
+    base = {lang: json.loads(re.sub(r",\s*}$", "}", (directory / f"{lang}.js").read_text(
+        encoding="utf-8").split("export default ", 1)[1].strip().rstrip(";"))) for lang in languages}
+    codes = defaultdict(list)
+    indirect = []
+    for name in ("lab_nutrition", "recommendation", "recommendation_review"):
+        path = root / "src/horticalc" / f"{name}.py"
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+        for node in ast.walk(tree):
+            candidates = []
+            if isinstance(node, ast.Call) and ast.unparse(node.func) == "blockers.append":
+                arg = node.args[0]
+                parent = parents.get(parents.get(node))
+                if (isinstance(arg, ast.Name) and isinstance(parent, ast.If)
+                        and isinstance(parent.test, ast.Compare) and isinstance(parent.test.ops[0], ast.In)
+                        and ast.unparse(parent.test.left) == arg.id and isinstance(parent.test.comparators[0], ast.Set)):
+                    candidates = parent.test.comparators[0].elts
+                else:
+                    candidates = [arg]
+            elif isinstance(node, ast.Call) and ast.unparse(node.func) == "_lock_scientific_proposal":
+                candidates = [node.args[1]]
+            elif isinstance(node, ast.Assign) and any(
+                    isinstance(t, ast.Subscript) and isinstance(t.slice, ast.Constant)
+                    and t.slice.value == "blocking_reasons" for t in node.targets):
+                candidates = [v for group in ast.walk(node.value) if isinstance(group, ast.Set)
+                              for v in group.elts if not isinstance(v, ast.Starred)]
+            for value in candidates:
+                site = {"module": name, "line": node.lineno}
+                if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                    codes[value.value].append(site)
+                else:
+                    indirect.append({**site, "expression": ast.unparse(value)})
+    coverage = {}
+    for code, sites in sorted(codes.items()):
+        keys = ["solver.farmer." + code, "stock.finding." + code, "stock.chemistryStatus." + code]
+        coverage[code] = {"sites": sites, "missing_locales": [lang for lang in languages
+                          if not any(farmer[lang].get(key) or base[lang].get(key) for key in keys)]}
+    return {"reasons": coverage, "indirect": indirect, "farmer": catalogue_coverage(farmer),
+            "base": catalogue_coverage(base)}
+
+
 def industrial_catalogue_coverage(root):
     """Use the same parity check for the existing industrial UI, forms and overview."""
     i18n = root / "frontend/i18n"
@@ -1795,6 +1841,7 @@ def collect(root):
         "repository_reference_candidates": repository_reference_candidates(root),
         "central_nutrition_catalogue_coverage": nutrition_catalogue_coverage(root),
         "central_industrial_catalogue_coverage": industrial_catalogue_coverage(root),
+        "delivery_reasons": delivery_reason_inventory(root),
         "formula_bank_inventory": formula_bank_inventory(root),
         "stock_contract_inventory": stock_contract_inventory(root),
         "acid_diagnostic_inventory": acid_diagnostic_inventory(root),
