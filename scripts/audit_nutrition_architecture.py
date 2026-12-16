@@ -182,12 +182,16 @@ REVIEWED_OWNERS = {
         "horticalc.stock_compatibility": ("review_tank_compatibility",),
         "horticalc.stock_delivery_balance": ("complete_tank_delivery", "dilute_stock_water", "_stock_delivery_mass_balance"),
         "horticalc.stock_preparation_evidence": ("preparation_snapshot", "prepared_acid_receipt"),
-        "horticalc.stock_acid": ("_manual_water_treatments", "_allocate_stock_water_acid", "_manual_acid_accounting"),
+        "horticalc.stock_acid": (
+            "_manual_water_treatments", "_allocate_stock_water_acid", "_manual_acid_accounting",
+            "_validate_urea_sulfuric_mass",
+        ),
         "horticalc.stock_chemistry": ("_recipe_linked_chemistry", "assess_stock_points"),
         "horticalc.stock_models": ("migrate_stock_settings",),
     },
     "industrial_injection": {
         "horticalc.injection_session": ("preview_injection_session",),
+        "horticalc.injection_report": ("build_acid_simulation_report",),
         "horticalc.injection_gateway": ("review_session_gateway", "review_gateway_frame", "accept_gateway_frame"),
         "horticalc.injection_acid_review": ("review_session_acid", "acid_sensor_evidence"),
         "horticalc.injection_equipment": ("_industrial_profile_reasons",),
@@ -830,6 +834,67 @@ def stock_contract_inventory(root):
     }
 
 
+def scientific_definition_candidates(tree, relative, inventory):
+    """Short exact AST matches, including validators and schema declarations.
+
+    Equal syntax is a review signal only: distinct schemas, scope and safety
+    gates may intentionally have equal constraints.
+    """
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+
+    def owner(node):
+        scopes = []
+        while node in parents:
+            node = parents[node]
+            if isinstance(node, (*FUNCTIONS, ast.ClassDef)):
+                scopes.append(node.name)
+        return ".".join(reversed(scopes))
+
+    def record(kind, signature, node, name):
+        key = hashlib.sha256(signature.encode()).hexdigest()
+        inventory[kind][key].append({
+            "file": relative, "owner": owner(node), "name": name, "line": node.lineno,
+        })
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.If) and any(isinstance(item, ast.Raise) for item in node.body):
+            record("validation_predicates", ast.dump(node.test, include_attributes=False), node, "if")
+        elif isinstance(node, FUNCTIONS) and isinstance(parents.get(node), ast.ClassDef):
+            fingerprint = body_fingerprint(node)
+            if fingerprint:
+                record("class_method_bodies", fingerprint, node, node.name)
+        elif isinstance(node, ast.AnnAssign) and isinstance(parents.get(node), ast.ClassDef):
+            if isinstance(node.target, ast.Name):
+                record("schema_field_declarations", ast.dump(node, include_attributes=False), node, node.target.id)
+    for node in tree.body:
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)):
+            continue
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        for target in targets:
+            if isinstance(target, ast.Name) and target.id.isupper() and node.value is not None:
+                try:
+                    ast.literal_eval(node.value)
+                except (ValueError, TypeError, SyntaxError):
+                    continue
+                signature = target.id + ":" + ast.dump(node.value, include_attributes=False)
+                record("constant_declarations", signature, node, target.id)
+
+
+def inventory_delta(previous, current):
+    """Compare explicit inventories, not percentages of architectural acceptance."""
+    before = previous["source_inventory"]
+    after = current["source_inventory"]
+    return {
+        domain: {
+            "before": len(before.get(domain, [])),
+            "after": len(after.get(domain, [])),
+            "added": sorted(set(after.get(domain, [])) - set(before.get(domain, []))),
+            "removed": sorted(set(before.get(domain, [])) - set(after.get(domain, []))),
+        }
+        for domain in sorted(set(before) | set(after))
+    }
+
+
 def collect(root):
     required = ("src/horticalc", "api", "frontend/app", "frontend/i18n", "frontend/styles", "tests", "scripts")
     absent = [folder for folder in required if not (root / folder).is_dir()]
@@ -844,6 +909,7 @@ def collect(root):
     eager, all_edges, runtime_edges, js_graph = {}, {}, {}, {}
     import_sites, dynamic_imports = [], []
     duplicate_bodies, same_names = defaultdict(list), defaultdict(list)
+    scientific_candidates = defaultdict(lambda: defaultdict(list))
     top_level_definitions = defaultdict(list)
     private, unresolved, parse_errors, large = [], [], [], []
     missing_python = []
@@ -879,6 +945,7 @@ def collect(root):
             runtime_edges[module] = {site["target"] for site in sites if site["context"] != "type_checking"}
             if not SCOPE.search(relative):
                 continue
+            scientific_definition_candidates(tree, relative, scientific_candidates)
             missing = unresolved_relative_python_modules(tree, module, path.name == "__init__.py", py_sources)
             if missing:
                 missing_python.append({"file": relative, "imports": missing})
@@ -955,6 +1022,16 @@ def collect(root):
                       "scoped_javascript_files": sum(bool(SCOPE.search(path.relative_to(root).as_posix())) for path in js_paths),
                       "nutrition_industrial_stylesheets": len(style_paths)},
         "source_inventory": source_inventory,
+        "dependency_graphs": {
+            "python_eager": {name: sorted(edges) for name, edges in sorted(eager.items())},
+            "python_runtime": {name: sorted(edges) for name, edges in sorted(runtime_edges.items())},
+            "python_all": {name: sorted(edges) for name, edges in sorted(all_edges.items())},
+            "javascript_relative": {name: sorted(edges) for name, edges in sorted(js_graph.items())},
+        },
+        "scientific_definition_candidates": {
+            kind: [entries for entries in groups.values() if len(entries) > 1]
+            for kind, groups in sorted(scientific_candidates.items())
+        },
         "domain_import_inventory": domain_import_inventory(root, py_sources, js_graph, import_sites),
         "reviewed_owner_inventory": reviewed_owner_inventory(top_level_definitions),
         "repository_reference_candidates": repository_reference_candidates(root),
@@ -992,6 +1069,7 @@ def collect(root):
         "limitations": [
             "Static inventory only; no numerical, runtime, dynamic import, UI or equipment acceptance.",
             "Name overlap and identical bodies are review candidates, not proof of duplicate responsibility.",
+            "Exact AST matches of short validation predicates, class methods, constants and schema fields are review candidates, not deletion authorization.",
             "Token counts include tests, comments and strings; reflection may hide real callers.",
             "JavaScript regex is approximate; confirm in source and with established lint/test entrypoints.",
             "CSS candidates and direct token counts cover dedicated nutrition/industrial/stock stylesheets only; inherited styles, local aliases, markup, SVG and computed styles require separate inspection.",
@@ -1011,11 +1089,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--compare-baseline", type=Path, help="Compare source inventory against an earlier audit JSON")
     parser.add_argument("--write-stock-contract", action="store_true", help="Regenerate the offline scientific input contract")
     args = parser.parse_args()
     if args.write_stock_contract:
         (args.root.resolve() / STOCK_CONTRACT_PATH).write_text(stock_contract_source(args.root.resolve()), encoding="utf-8")
-    result = json.dumps(collect(args.root.resolve()), ensure_ascii=False, indent=2)
+    report = collect(args.root.resolve())
+    if args.compare_baseline:
+        previous = json.loads(args.compare_baseline.read_text(encoding="utf-8"))
+        report["source_inventory_delta"] = inventory_delta(previous, report)
+    result = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         args.output.write_text(result + "\n", encoding="utf-8")
     else:
