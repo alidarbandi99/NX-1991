@@ -1,5 +1,6 @@
+import { nutritionIonColumnLabel, nutritionOxideColumnLabel } from "../i18n/nutrition.js";
 import { formatNutrientValue, formatOxideValue, formatTraceValue } from "./nutrition_value_format.js";
-import { nutritionIonBalanceValues } from "./nutrition_result_values.js";
+import { nutritionIonBalanceRows } from "./nutrition_result_values.js";
 import {
   ION_NITROGEN_EXPANDED_KEY,
   ION_FORMATTER,
@@ -43,6 +44,25 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
   let ionNitrogenExpanded = storageGet(ION_NITROGEN_EXPANDED_KEY, false);
   const t = (key, params) => i18n.t(key, params);
 
+  function createCompactIonTable(columns, balance = false) {
+    const table = document.createElement("table");
+    table.classList.add("compact-ion-table");
+    if (balance) table.classList.add("compact-balance-table");
+    table.style.setProperty("--ion-cols", String(columns));
+    const colgroup = document.createElement("colgroup");
+    const labelCol = document.createElement("col");
+    labelCol.classList.add("compact-ion-label-col");
+    colgroup.appendChild(labelCol);
+    for (let i = 0; i < columns; i += 1) {
+      const col = document.createElement("col");
+      col.classList.add("compact-ion-value-col");
+      colgroup.appendChild(col);
+    }
+    table.appendChild(colgroup);
+    const tbody = document.createElement("tbody");
+    return { table, tbody };
+  }
+
   function renderIonCompactList(container, entries) {
     container.innerHTML = "";
     const cations = [];
@@ -62,22 +82,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
     });
 
     const maxCols = Math.max(cations.length, anions.length, 1);
-    const table = document.createElement("table");
-    table.classList.add("compact-ion-table");
-    table.style.setProperty("--ion-cols", `${maxCols}`);
-
-    const colgroup = document.createElement("colgroup");
-    const labelCol = document.createElement("col");
-    labelCol.classList.add("compact-ion-label-col");
-    colgroup.appendChild(labelCol);
-    for (let i = 0; i < maxCols; i += 1) {
-      const col = document.createElement("col");
-      col.classList.add("compact-ion-value-col");
-      colgroup.appendChild(col);
-    }
-    table.appendChild(colgroup);
-
-    const tbody = document.createElement("tbody");
+    const { table, tbody } = createCompactIonTable(maxCols);
     tbody.appendChild(buildIonRow(t("chem.cations"), cations, maxCols));
     tbody.appendChild(buildIonRow(t("chem.anions"), anions, maxCols));
     table.appendChild(tbody);
@@ -109,54 +114,22 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
 
   function renderIonBalanceCompact(container, entries) {
     container.innerHTML = "";
-    const labelMap = {
-      cations_meq_per_l: t("calculator.ionBalance.cations"),
-      anions_meq_per_l: t("calculator.ionBalance.anions"),
-      raw_cbe_percent_signed: t("calculator.ionBalance.cbeRaw"),
-      din_38402_62_percent_signed: t("calculator.ionBalance.dinRaw"),
-    };
-    const unitMap = {
-      cations_meq_per_l: "meq/L",
-      anions_meq_per_l: "meq/L",
-      raw_cbe_percent_signed: "%",
-      din_38402_62_percent_signed: "%",
-    };
-    const rows = [
-      ["cations_meq_per_l", "anions_meq_per_l"],
-      ["raw_cbe_percent_signed", "din_38402_62_percent_signed"],
-    ];
-    const values = new Map(Object.entries(nutritionIonBalanceValues(Object.fromEntries(entries))));
-
-    const table = document.createElement("table");
-    table.classList.add("compact-ion-table", "compact-balance-table");
-    table.style.setProperty("--ion-cols", "2");
-
-    const colgroup = document.createElement("colgroup");
-    const labelCol = document.createElement("col");
-    labelCol.classList.add("compact-ion-label-col");
-    colgroup.appendChild(labelCol);
-    for (let i = 0; i < 2; i += 1) {
-      const col = document.createElement("col");
-      col.classList.add("compact-ion-value-col");
-      colgroup.appendChild(col);
-    }
-    table.appendChild(colgroup);
-
-    const tbody = document.createElement("tbody");
-    rows.forEach((rowKeys) => {
+    const fields = nutritionIonBalanceRows(Object.fromEntries(entries), t);
+    const rows = [fields.slice(0, 2), fields.slice(2)];
+    const { table, tbody } = createCompactIonTable(2, true);
+    rows.forEach((fields) => {
       const row = document.createElement("tr");
-      const unit = unitMap[rowKeys[0]];
+      const unit = fields[0].unit;
       const labelCell = document.createElement("th");
       labelCell.classList.add("compact-label");
       labelCell.textContent = unit.toUpperCase();
       row.appendChild(labelCell);
 
-      rowKeys.forEach((key) => {
+      fields.forEach(({ label, value, unit }) => {
         const cell = document.createElement("td");
         cell.classList.add("compact-ion-cell");
-        const value = values.get(key);
         cell.textContent = Number.isFinite(value)
-          ? `${labelMap[key]} ${ionFormatter.format(value)} ${unitMap[key]}`
+          ? `${label} ${ionFormatter.format(value)} ${unit}`
           : "";
         row.appendChild(cell);
       });
@@ -295,7 +268,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
     }
     renderSummaryTable({
       table,
-      headerLabels: (column) => t(column.ionHeaderLabelKey || column.ionHeaderLabel),
+      headerLabels: (column) => nutritionIonColumnLabel(t, column),
       valueKey: (column) => column.element,
       rowLabel: t("water.rowWaterValues"),
       valueMap: waterMap,
@@ -310,7 +283,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
     const oxideMap = new Map(Object.entries(oxides || {}));
     renderSummaryTable({
       table,
-      headerLabels: (column) => t(column.oxideHeaderLabelKey || column.oxideHeaderLabel),
+      headerLabels: (column) => nutritionOxideColumnLabel(t, column),
       valueKey: (column) => column.oxide,
       rowLabel: t("calculator.oxideForms"),
       valueMap: oxideMap,
@@ -326,7 +299,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
 
     renderSummaryTable({
       table,
-      headerLabels: (column) => t(column.ionHeaderLabelKey || column.ionHeaderLabel),
+      headerLabels: (column) => nutritionIonColumnLabel(t, column),
       valueKey: (column) => column.element,
       rowLabel: t("water.rowDissolvedIons"),
       rowLabelClass: "row-label--ion",

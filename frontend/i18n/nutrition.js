@@ -34,6 +34,13 @@ export const stockSolubilityStatusLabel = (t, code) => t("stock.solubility." + c
 export const stockSolubilityReasonLabel = (t, code) => t("stock.solubilityReason." + code);
 export const stockChemistryAllocationLabel = (t, code) => t("stock.chemistryAllocation." + code);
 export const materialQualityLabel = (t, code) => t("material.quality." + code);
+export const stockCitricFormLabel = (t, code) => t("stock.citric." + code);
+export const stockAcidTemperatureLabel = (t, code) => t("stock.acidTemperature." + code);
+export const stockSeverityLabel = (t, code) => t("stock." + code);
+
+// The calculator summary and its exported report resolve the same column labels.
+export const nutritionIonColumnLabel = (t, column) => t(column.ionHeaderLabelKey || column.ionHeaderLabel);
+export const nutritionOxideColumnLabel = (t, column) => t(column.oxideHeaderLabelKey || column.oxideHeaderLabel);
 
 export function deliveryReasonLabel(t, reason) {
   const keys = [farmerReportPrefix + reason, "stock.finding." + reason, "stock.chemistryStatus." + reason];

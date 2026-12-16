@@ -1,3 +1,4 @@
+import { stockCitricFormLabel, stockAcidTemperatureLabel } from "../i18n/nutrition.js";
 import { buildStockPlanPayload } from "./nutrition_request.js";
 import { labelsFor } from "../i18n/runtime.js";
 import { diagnosticLabel, industrialError, industrialText } from "./industrial_display.js";
@@ -133,7 +134,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
     const acidLabel=textElement('label',w[0]);acidLabel.append(select);section.insertBefore(acidLabel, section.children[2] || null);
     const fields = {};
     const form = document.createElement("select");
-    for (const value of ["anhydrous", "monohydrate", "solution"]) form.add(new window.Option(t("stock.citric." + value), value));
+    for (const value of ["anhydrous", "monohydrate", "solution"]) form.add(new window.Option(stockCitricFormLabel(t, value), value));
     form.value = saved.citric_form || "anhydrous";
     form.dataset.acidEditorKey="citric_form";
     const formLabel = textElement("label", t("stock.citricForm"));
@@ -144,7 +145,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
     endpointWarning.setAttribute("aria-live", "polite");
     const endpointFields = {};
     const provenance = document.createElement("select");
-    for (const value of ["approximate", "measured"]) provenance.add(new window.Option(t("stock.acidTemperature." + value), value));
+    for (const value of ["approximate", "measured"]) provenance.add(new window.Option(stockAcidTemperatureLabel(t, value), value));
     provenance.value = saved.water_temperature_source || "approximate";
     provenance.dataset.acidEditorKey="water_temperature_source";
     provenance.setAttribute("aria-label", t("stock.acidTemperatureSource"));

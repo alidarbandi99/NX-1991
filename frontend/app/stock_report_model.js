@@ -1,4 +1,4 @@
-import { preparationFindingLabel, stockSolubilityStatusLabel, stockSolubilityReasonLabel } from "../i18n/nutrition.js";
+import { preparationFindingLabel, stockSolubilityStatusLabel, stockSolubilityReasonLabel, stockSeverityLabel } from "../i18n/nutrition.js";
 import { acidAccountingQuantities, irrigationAcidLines } from "./stock_acid_report.js";
 import { buildAlignedRows, buildDoseTable, roundDisplaySignificant } from "./formatting.js";
 import { manualECReportLines } from "./stock_ec_report.js";
@@ -270,7 +270,7 @@ export function buildStockClipboardText(plan, t, units) {
   if (plan.findings.length) {
     lines.push("", t("stock.checks"));
     plan.findings.forEach((item) => lines.push(
-      "", `${t(`stock.${item.severity}`)}${item.tank ? `: ${item.tank}` : ""}`,
+      "", `${stockSeverityLabel(t, item.severity)}${item.tank ? `: ${item.tank}` : ""}`,
       ...item.materials.map((name) => `- ${name}`), preparationFindingLabel(t, item),
     ));
   }

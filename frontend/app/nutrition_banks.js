@@ -33,7 +33,7 @@ export function createNutritionBanks({
         });
         list.append(button);
       }
-      if (!list.childElementCount) list.append(node("p", "hint", i18n.t("home.noSearchResults")));
+      if (!list.childElementCount) list.append(node("p", "hint", t("noMatchingChoices")));
     };
     if (searchable) body.append(search);
     body.append(list);

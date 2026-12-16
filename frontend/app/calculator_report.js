@@ -1,5 +1,6 @@
+import { nutritionIonColumnLabel, nutritionOxideColumnLabel } from "../i18n/nutrition.js";
 import { formatOxideValue } from "./nutrition_value_format.js";
-import { nutritionIonBalanceValues } from "./nutrition_result_values.js";
+import { nutritionIonBalanceRows } from "./nutrition_result_values.js";
 import { ION_FORMATTER, NUTRIENT_FORMATTER, NITROGEN_COLUMNS, SUMMARY_COLUMN_ORDER } from "./constants.js";
 import { buildAlignedRows, buildDoseTable, formatNumber, sidebarRatioRows } from "./formatting.js";
 
@@ -57,7 +58,7 @@ export function buildCalculatorClipboardText({ fertilizers, lastCalculation, t, 
     ...buildAlignedRows(
       null,
       summaryColumnOrder.flatMap((column) => [
-        [t(column.ionHeaderLabelKey || column.ionHeaderLabel),
+        [nutritionIonColumnLabel(t, column),
           formatNumber(elementValues[column.element], nutrientFormatter)],
         ...(column.element === "N_total" ? NITROGEN_COLUMNS.map(({ key, labelKey }) => [
           `${t(labelKey)}-N`, formatNumber(elementValues[key], nutrientFormatter),
@@ -74,7 +75,7 @@ export function buildCalculatorClipboardText({ fertilizers, lastCalculation, t, 
     ...buildAlignedRows(
       null,
       summaryColumnOrder.map((column) => [
-        t(column.oxideHeaderLabelKey || column.oxideHeaderLabel),
+        nutritionOxideColumnLabel(t, column),
         formatOxideValue(column.oxide, oxideValues[column.oxide]),
       ]),
       [1]
@@ -94,20 +95,14 @@ export function buildCalculatorClipboardText({ fertilizers, lastCalculation, t, 
     )
   );
 
-  const balance = nutritionIonBalanceValues(lastCalculation?.ion_balance);
-  const rawCbe = balance.raw_cbe_percent_signed;
-  const dinCbe = balance.din_38402_62_percent_signed;
   lines.push("");
   lines.push(t("calculator.ionBalance"));
   lines.push(
     ...buildAlignedRows(
       [t("common.parameter"), t("common.value"), t("common.unit")],
-      [
-        [t("calculator.ionBalance.cations"), formatNumber(balance.cations_meq_per_l, ionFormatter), "meq/L"],
-        [t("calculator.ionBalance.anions"), formatNumber(balance.anions_meq_per_l, ionFormatter), "meq/L"],
-        [t("calculator.ionBalance.cbeRaw"), formatNumber(rawCbe, ionFormatter), "%"],
-        [t("calculator.ionBalance.dinRaw"), formatNumber(dinCbe, ionFormatter), "%"],
-      ],
+      nutritionIonBalanceRows(lastCalculation?.ion_balance, t).map(({ label, value, unit }) => [
+        label, formatNumber(value, ionFormatter), unit,
+      ]),
       [1]
     )
   );

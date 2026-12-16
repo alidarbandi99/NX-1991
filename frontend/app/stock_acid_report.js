@@ -1,5 +1,5 @@
 import { roundDisplaySignificant } from "./formatting.js";
-import { stockAcidReasonLabel } from "../i18n/nutrition.js";
+import { stockAcidReasonLabel, stockCitricFormLabel, stockAcidTemperatureLabel } from "../i18n/nutrition.js";
 export function acidAccountingQuantities(row, t) {
   const format = value => value == null ? "—" : roundDisplaySignificant(value, 5);
   if ("recipe_g" in row) return ` · ${format(row.expected_g)} g / ${format(row.recipe_g)} g`;
@@ -42,7 +42,7 @@ export function irrigationAcidLines(plan, t) {
   if (!row) return [];
   const basis = `${t("stock.irrigationAcid")} · ${row.chemical} · ${t("stock.finalVolume")} ${row.final_liters} L · ${t("stock.carrierVolume")} ${row.carrier_liters} L`;
   if (row.reason === "overlapping_direct_treatment") return [basis, t("stock.acidOverlap")];
-  const temperature = row.temperature_source ? `${row.model_temperature_c} °C · ${t("stock.acidTemperature." + row.temperature_source)}` : "";
+  const temperature = row.temperature_source ? `${row.model_temperature_c} °C · ${stockAcidTemperatureLabel(t, row.temperature_source)}` : "";
   if (row.status !== "estimated") {
     const reasons = (Array.isArray(row.reason) ? row.reason : [row.reason])
       .map(reason => stockAcidReasonLabel(t, reason)).filter(Boolean);
@@ -67,7 +67,7 @@ export function irrigationAcidLines(plan, t) {
     }
   }
   lines.push(t("stock.acidCheckFinalPh"), t("stock.acidSafety"));
-  if (row.citric_form) lines.push(t("stock.citric." + row.citric_form));
+  if (row.citric_form) lines.push(stockCitricFormLabel(t, row.citric_form));
   if (row.nutrient_additions_mg_l) for (const [key, value] of Object.entries(row.nutrient_additions_mg_l)) lines.push(`${key}: ${roundDisplaySignificant(value, 5)} mg/L`);
   if (row.transfer_available === false) lines.push(t("stock.supplementalAcidReview"));
   if (row.estimated_treated_water_liters != null) lines.push(t("stock.acidTreatedVolume", { liters: roundDisplaySignificant(row.estimated_treated_water_liters, 6) }));

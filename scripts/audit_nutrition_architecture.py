@@ -683,7 +683,8 @@ const sharedOwnerCalls = [];
 const sharedOwnerSymbols = new Map([
   ["frontend/app/dom.js", new Set(["createButton", "bindCheckboxProjection"])],
   ["frontend/app/stock_scientific_contract.js", new Set(["finiteWithinScientificBounds"])],
-  ["frontend/i18n/nutrition.js", new Set(["stockChemistryStatusLabel", "stockSolubilityStatusLabel", "stockSolubilityReasonLabel", "stockChemistryAllocationLabel", "materialQualityLabel"])],
+  ["frontend/app/nutrition_result_values.js", new Set(["nutritionIonBalanceRows"])],
+  ["frontend/i18n/nutrition.js", new Set(["stockChemistryStatusLabel", "stockSolubilityStatusLabel", "stockSolubilityReasonLabel", "stockChemistryAllocationLabel", "materialQualityLabel", "stockCitricFormLabel", "stockAcidTemperatureLabel", "stockSeverityLabel", "nutritionIonColumnLabel", "nutritionOxideColumnLabel"])],
 ]);
 const bodies = new Map();
 const symbol = node => node?.name ?? node?.value;

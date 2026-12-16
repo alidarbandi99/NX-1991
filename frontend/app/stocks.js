@@ -1,4 +1,4 @@
-import { stockChemistryAllocationLabel, materialQualityLabel } from "../i18n/nutrition.js";
+import { stockChemistryAllocationLabel, materialQualityLabel, stockSeverityLabel } from "../i18n/nutrition.js";
 import { industrialError } from "./industrial_display.js";
 import { buildStockPlanPayload } from "./nutrition_request.js";
 import { downloadFarmerText } from "./farmer_report.js";
@@ -318,7 +318,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     if (plan.delivery?.temperature_policy === "fixed_25") instructions.unshift("stock.prepareAt25");
     qs("#stockInstructions").replaceChildren(...instructions.map((key) => textElement("li", t(key))));
     qs("#stockFindings").replaceChildren(...plan.findings.map((item) => {
-      const element = textElement("li", `${t(`stock.${item.severity}`)}: ${findingText(item, t)}`);
+      const element = textElement("li", `${stockSeverityLabel(t, item.severity)}: ${findingText(item, t)}`);
       element.dataset.severity = item.severity;
       if (item.code === "material_changed") {
         const reassess = textElement("button", t("stock.reassessed"), "btn btn--outline");
