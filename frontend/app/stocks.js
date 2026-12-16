@@ -1,4 +1,4 @@
-import { stockChemistryAllocationLabel, materialQualityLabel, stockSeverityLabel, stockModeLabel } from "../i18n/nutrition.js";
+import { stockChemistryAllocationLabel, materialQualityLabel, stockSeverityLabel, stockModeLabel, stockPreparedProtectionText } from "../i18n/nutrition.js";
 import { industrialError } from "./industrial_display.js";
 import { buildStockPlanPayload } from "./nutrition_request.js";
 import { downloadFarmerText } from "./farmer_report.js";
@@ -496,7 +496,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       .map(([id]) => id);
     if (!protectedTanks.length) return true;
     renderSettings();
-    status.textContent = t("stock.invalidSettings") + " — " + formatDisplayList(protectedTanks, i18n.getLocale()) + ": " + t("stock.preparedNote");
+    status.textContent = stockPreparedProtectionText(t, formatDisplayList(protectedTanks, i18n.getLocale()));
     return false;
   }
 
@@ -615,7 +615,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       if (addCButton.disabled) return;
       if (settings.tanks.C) {
         if (settings.tanks.C.prepared) {
-          status.textContent = t("stock.invalidSettings") + " — C: " + t("stock.preparedNote");
+          status.textContent = stockPreparedProtectionText(t, "C");
           return;
         }
         delete settings.tanks.C;

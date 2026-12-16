@@ -1,4 +1,4 @@
-import { deliveryBlockedText, preparationFindingLabel, stockChemistryStatusLabel, stockSolubilityStatusLabel } from "../i18n/nutrition.js";
+import { deliveryBlockedText, preparationFindingLabel, stockChemistryStatusLabel, stockSolubilityStatusLabel, solverAlternativeLabel, solverRemedyStatusLabel } from "../i18n/nutrition.js";
 import { solverTargetRow } from "./solver_result_rows.js";
 import { appendFertilizerIdentity } from "./fertilizer_controls.js";
 import { formatFixedDecimal, parseAssayInput } from "./formatting.js";
@@ -155,9 +155,9 @@ function appendRemedyRows(tableBody, data, labels, formatNutrient, formatAmount)
       const checks = option.feasibility?.constraint_checks || {};
       for (const key of option.remaining_constraints || []) {
         const check = checks[key];
-        if (check) line(`${key}: ${t("solver.remedy." + check.status)} · ${check.minimum_mg_per_l ?? "—"} – ${check.maximum_mg_per_l ?? "—"} mg/L`);
+        if (check) line(`${key}: ${solverRemedyStatusLabel(t, check.status)} · ${check.minimum_mg_per_l ?? "—"} – ${check.maximum_mg_per_l ?? "—"} mg/L`);
       }
-      line(t("solver.remedy." + option.feasibility.application_status));
+      line(solverRemedyStatusLabel(t, option.feasibility.application_status));
       for (const fertilizer of option.candidate_fertilizers || []) {
         line(`${fertilizer.name}: ${formatAmount(fertilizer)}`);
       }
@@ -271,7 +271,7 @@ function alternativeCostLines(alternatives, t, format) {
   return Object.entries(alternatives || {}).flatMap(([name, option]) => {
     const cost = option.cost;
     if (!Number.isFinite(cost?.total_cost) || !Number.isFinite(cost.cost_per_m3)) return [];
-    const label = t("solver.alternative." + name);
+    const label = solverAlternativeLabel(t, name);
     return [label + " · " + t("solver.costValues", {
       total: format(cost.total_cost), perM3: format(cost.cost_per_m3),
     })];
@@ -320,7 +320,7 @@ export function renderRecommendationStatus(recommendationStatus, proposal, t, fo
     }));
   }
   summary.push(...alternativeCostLines(proposal.alternatives, t, format));
-  summary.push(t("solver.recommendationWinner", { name: t("solver.alternative." + proposal.selected_alternative) }));
+  summary.push(t("solver.recommendationWinner", { name: solverAlternativeLabel(t, proposal.selected_alternative) }));
   if (!proposal.delivery_checks?.can_apply) {
     summary.push(deliveryBlockedText(t, proposal.delivery_checks?.blocking_reasons || []));
   }

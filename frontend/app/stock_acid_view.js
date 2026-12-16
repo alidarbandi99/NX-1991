@@ -1,4 +1,4 @@
-import { stockCitricFormLabel, stockAcidTemperatureLabel } from "../i18n/nutrition.js";
+import { stockCitricFormLabel, stockAcidTemperatureLabel, stockAcidIncompleteText } from "../i18n/nutrition.js";
 import { buildStockPlanPayload } from "./nutrition_request.js";
 import { labelsFor } from "../i18n/runtime.js";
 import { diagnosticLabel, industrialError, industrialText } from "./industrial_display.js";
@@ -185,7 +185,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       else delete settings.irrigation_acid;
       meq.setAttribute("aria-invalid", String(evidence.invalid.includes("alkalinity_mg_l_as_caco3")));
       for (const [key, field] of Object.entries(fields)) field.setAttribute("aria-invalid", String(parsed.invalid.includes(key)));
-      feedback.textContent = missingManual || evidence.invalid.length || parsed.invalid.length || parsed.missing.length ? t("stock.acidIncomplete") : "";
+      feedback.textContent = stockAcidIncompleteText(t, missingManual || evidence.invalid.length || parsed.invalid.length || parsed.missing.length);
       changed();
     }
     for (const [key, title] of Object.entries({ target_ph: w[2], concentration_wt_percent: w[9], density_g_ml: w[10], water_temperature_c: w[11] })) {
@@ -290,7 +290,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
         if (parsed.advice) settings.water_acid_advice[id] = parsed.advice;
         else delete settings.water_acid_advice[id];
         for (const [key, field] of Object.entries(fields)) field.setAttribute("aria-invalid", String(parsed.invalid.includes(key)));
-        feedback.textContent = parsed.invalid.length || parsed.missing.length ? t("stock.acidIncomplete") : "";
+        feedback.textContent = stockAcidIncompleteText(t, parsed.invalid.length || parsed.missing.length);
         if(farmerPreparation) inputs.hidden=!chemical.value;
         syncCompact();
         changed();

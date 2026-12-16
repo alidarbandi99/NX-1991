@@ -42,6 +42,11 @@ export const stockWiredFieldLabel = (t, code) => t("stock.wired." + code);
 export const stockSolubilitySourceBasisLabel = (t, code) => t("stock.solubilitySourceBasis." + code);
 export const stockTemperatureCoverageLabel = (t, code) => t("stock.temperatureCoverage." + code);
 export const stockInjectionFindingLabel = (t, code) => t("stock.injectionFinding." + code);
+// Shared messages retain the caller's validated state and original display value.
+export const stockAcidIncompleteText = (t, incomplete) => incomplete ? t("stock.acidIncomplete") : "";
+export const stockPreparedProtectionText = (t, displayTanks) => t("stock.invalidSettings") + " — " + displayTanks + ": " + t("stock.preparedNote");
+export const solverAlternativeLabel = (t, code) => t("solver.alternative." + code);
+export const solverRemedyStatusLabel = (t, code) => t("solver.remedy." + code);
 
 // The calculator summary and its exported report resolve the same column labels.
 export const nutritionIonColumnLabel = (t, column) => t(column.ionHeaderLabelKey || column.ionHeaderLabel);

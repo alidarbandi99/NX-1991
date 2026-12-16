@@ -749,7 +749,7 @@ const sharedOwnerSymbols = new Map([
   ["frontend/app/dom.js", new Set(["createButton", "bindCheckboxProjection"])],
   ["frontend/app/stock_scientific_contract.js", new Set(["finiteWithinScientificBounds"])],
   ["frontend/app/nutrition_result_values.js", new Set(["nutritionIonBalanceRows"])],
-  ["frontend/i18n/nutrition.js", new Set(["stockChemistryStatusLabel", "stockSolubilityStatusLabel", "stockSolubilityReasonLabel", "stockChemistryAllocationLabel", "materialQualityLabel", "stockCitricFormLabel", "stockAcidTemperatureLabel", "stockSeverityLabel", "nutritionIonColumnLabel", "nutritionOxideColumnLabel", "stockModeLabel", "stockWiredFieldLabel", "stockSolubilitySourceBasisLabel", "stockTemperatureCoverageLabel", "stockInjectionFindingLabel"])],
+  ["frontend/i18n/nutrition.js", new Set(["stockChemistryStatusLabel", "stockSolubilityStatusLabel", "stockSolubilityReasonLabel", "stockChemistryAllocationLabel", "materialQualityLabel", "stockCitricFormLabel", "stockAcidTemperatureLabel", "stockSeverityLabel", "nutritionIonColumnLabel", "nutritionOxideColumnLabel", "stockModeLabel", "stockWiredFieldLabel", "stockSolubilitySourceBasisLabel", "stockTemperatureCoverageLabel", "stockInjectionFindingLabel", "stockAcidIncompleteText", "stockPreparedProtectionText", "solverAlternativeLabel", "solverRemedyStatusLabel"])],
 ]);
 const bodies = new Map();
 const symbol = node => node?.name ?? node?.value;
@@ -1211,11 +1211,19 @@ def classify_nutrition_sites(root, report):
             row.update(classification=status, evidence=proof)
     translated = {(row["file"], row["line"], row["expression"]): row["evidence"] for row in report["candidates"]
                   if row["kind"] == "t" and "evidence" in row}
+    shared_text = {(site["file"], site["line"], site["expression"]): site
+                   for site in report["sharedOwnerCalls"]
+                   if site["classification"] == "Legitimate shared dependency"
+                   and site["target"] == "frontend/i18n/nutrition.js"}
     for row in report["candidates"]:
         if row["kind"] == "textContent" and row["classification"] == "Unresolved":
-            source = translated.get((row["file"], row["line"], row.get("value")))
+            identity = (row["file"], row["line"], row.get("value"))
+            source = translated.get(identity)
             if source:
                 row.update(classification="Consolidated", evidence=source)
+            elif identity in shared_text:
+                # Exact right-hand side, resolved import binding and published shared owner.
+                row.update(classification="Legitimate shared dependency", evidence=shared_text[identity])
     return dict(Counter(row["classification"] for row in report["candidates"] if CONTROLLER_SCOPE.search(row["file"])))
 
 
