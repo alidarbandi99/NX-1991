@@ -1,3 +1,4 @@
+import { createTextElement, dispatchControlEvent } from "../dom.js";
 import { parseAssayInput } from "../formatting.js";
 
 export function mountClimateQuickEdit(i18n) {
@@ -6,16 +7,12 @@ export function mountClimateQuickEdit(i18n) {
   dialog.setAttribute("aria-labelledby", "climateEditLabel");
   document.body.append(dialog);
   const panel = document.getElementById("climateDetailPanel");
-  const make = (tag, text = "") => {
-    const node = document.createElement(tag);
-    node.textContent = text;
-    return node;
-  };
+  const make = (tag, text = "") => createTextElement(tag, text);
   let current;
   function apply(value) {
     if (!current.isConnected || current.disabled) return;
     current.value = value;
-    for (const name of ["input","change"]) current.dispatchEvent(new Event(name,{bubbles:true}));
+    for (const name of ["input","change"]) dispatchControlEvent(current, name);
     dialog.close();
   }
   function choices(source, form) {

@@ -1,3 +1,4 @@
+import { createElement } from "../dom.js";
 import { downloadBlob } from "../download.js";
 import { copyText } from "../notifications.js";
 import { printFarmerReport, farmerReportText } from "../farmer_report.js";
@@ -8,11 +9,7 @@ import { manualReadingContext } from "./climate_shared_context.js";
 export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLocalReport, openReadings }) {
   const root = document.getElementById("climateCloudForm");
   const t = key => i18n.t("science." + key);
-  const el = (tag, text) => {
-    const node = document.createElement(tag);
-    if (text) node.textContent = text;
-    return node;
-  };
+  const el = (tag, text) => createElement(tag, undefined, text || undefined);
   const labels = [];
   function translated(tag, key) {
     const node = el(tag, t(key));
