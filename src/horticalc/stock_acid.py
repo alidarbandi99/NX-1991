@@ -17,6 +17,11 @@ from .solution_temperature import temperature_supported
 from .stock_compatibility import _pair_risks
 
 
+def _validate_urea_sulfuric_mass(nitrogen_wt_percent: float, sulfur_wt_percent: float) -> None:
+    if nitrogen_wt_percent / 100 * 60.056 / 28.014 + sulfur_wt_percent / 100 * 98.079 / 32.06 > 1:
+        raise ValueError("Urea nitrogen and sulfuric sulfur exceed product mass")
+
+
 class AcidProduct(BaseModel):
     """Declared water pretreatment at an explicit residual alkalinity endpoint."""
 
@@ -132,8 +137,7 @@ class SupplementalAcidProduct(BaseModel):
         else:
             if self.nitrogen_wt_percent is None or self.sulfur_wt_percent is None:
                 raise ValueError("Urea-sulfuric nitrogen and sulfur mass percentages required")
-            if self.nitrogen_wt_percent / 100 * 60.056 / 28.014 + self.sulfur_wt_percent / 100 * 98.079 / 32.06 > 1:
-                raise ValueError("Urea nitrogen and sulfuric sulfur exceed product mass")
+            _validate_urea_sulfuric_mass(self.nitrogen_wt_percent, self.sulfur_wt_percent)
         if self.liquid != (self.density_g_ml is not None):
             raise ValueError("Liquid products require density; solids use mass")
         return self
@@ -201,8 +205,7 @@ class UreaSulfuricEndpoint(BaseModel):
 
     @model_validator(mode="after")
     def validate_assay(self):
-        if self.nitrogen_wt_percent / 100 * 60.056 / 28.014 + self.sulfur_wt_percent / 100 * 98.079 / 32.06 > 1:
-            raise ValueError("Urea nitrogen and sulfuric sulfur exceed product mass")
+        _validate_urea_sulfuric_mass(self.nitrogen_wt_percent, self.sulfur_wt_percent)
         if self.target_ph > self.inlet_ph:
             raise ValueError("Acid endpoint cannot raise pH")
         return self

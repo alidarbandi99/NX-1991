@@ -103,6 +103,19 @@ export function formatEpochSeconds(seconds, locale) {
   return seconds == null ? "—" : new Date(seconds * 1000).toLocaleString(locale);
 }
 
+// Compact solver-history date display; retain its existing locale and invalid marker.
+export function formatHistoryTimestamp(value, locale) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "–"
+    : new Intl.DateTimeFormat(locale, {
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(date);
+}
+
 // Farmer report precision and conservative display rounding; never mutate engine values.
 export function reportNumber(value,locale="en",lower=false) {
   if(!Number.isFinite(value))return "—";

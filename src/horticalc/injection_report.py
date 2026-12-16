@@ -2,7 +2,7 @@
 
 import math
 
-from .solver_history import snapshot_fingerprint
+from .snapshot_identity import snapshot_fingerprint
 
 
 def _number(value):

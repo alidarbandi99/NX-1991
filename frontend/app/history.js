@@ -1,6 +1,6 @@
 import { localeDirection } from "../i18n/runtime.js";
 import { qs } from "./dom.js";
-import { formatDisplayList, formatLocalizedNumber } from "./formatting.js";
+import { formatDisplayList, formatLocalizedNumber, formatHistoryTimestamp } from "./formatting.js";
 import { buildReviewedSolverPrintableText } from "./solver_printable.js";
 import { createLatestRequestGate } from "../request_gate.js";
 
@@ -13,15 +13,7 @@ function finiteTarget(value) {
 }
 
 export function formatSolverHistorySummary(entry, { locale, units }) {
-  const date = new Date(entry?.created_at);
-  const timestamp = Number.isNaN(date.getTime())
-    ? "–"
-    : new Intl.DateTimeFormat(locale, {
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(date);
+  const timestamp = formatHistoryTimestamp(entry?.created_at, locale);
   const targets = entry?.targets_mg_per_l || {};
   const formatTarget = (value) => String(Math.round(finiteTarget(value) * 10) / 10);
   const volume = units.formatVolumeValue(units.litersToDisplayVolume(Number(entry?.liters) || 0), { compact: true });
