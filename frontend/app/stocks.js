@@ -1,3 +1,4 @@
+import { buildStockPlanPayload } from "./nutrition_request.js";
 import { downloadFarmerText } from "./farmer_report.js";
 import { renderTankPreparationVisual } from "./industrial_visuals.js";
 import { appendAcidTransfer, createAcidReceiptView, renderStockAcidControls, preparationAcidDraftValid } from "./stock_acid_view.js";
@@ -359,9 +360,9 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     const version = requests.reserve();
     previewPanel.replaceChildren(textElement("p", t("status.loadingData")));
     try {
-      const reviewed = await api.planStocks({
-        recipe: getRecipe(), settings, assess_chemistry: chemistryEnabled, [`preview_${kind}`]: true,
-      }, t("stock.failed"));
+      const reviewed = await api.planStocks(buildStockPlanPayload(getRecipe(), settings, chemistryEnabled, {
+        [`preview_${kind}`]: true,
+      }), t("stock.failed"));
       if (!requests.isCurrent(version) || plan !== original) return;
       const preview = reviewed[`${kind}_preview`];
       const candidate = preview?.candidate;
@@ -435,7 +436,10 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     try {
       const targets = getTargets();
       const requestedSettings = settings.irrigation_acid && targets ? { ...settings, acid_targets_mg_l: targets } : settings;
-      const result = await api.planStocks({ recipe, settings: suggestAssignments ? { ...requestedSettings, fractional_allocation: true } : requestedSettings, suggest_assignments: suggestAssignments, assess_chemistry: chemistryEnabled }, t("stock.failed"));
+      const result = await api.planStocks(buildStockPlanPayload(
+        recipe, suggestAssignments ? { ...requestedSettings, fractional_allocation: true } : requestedSettings,
+        chemistryEnabled, { suggest_assignments: suggestAssignments },
+      ), t("stock.failed"));
       if (!requests.isCurrent(version)) return;
       plan = result;
       if (!reviewOnly) {

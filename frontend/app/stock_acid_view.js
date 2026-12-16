@@ -1,3 +1,4 @@
+import { buildStockPlanPayload } from "./nutrition_request.js";
 import { labelsFor } from "../i18n/runtime.js";
 import { diagnosticLabel, industrialText } from "./industrial_display.js";
 import { parseAssayInput } from "./formatting.js";
@@ -382,10 +383,9 @@ export function createAcidReceiptView({ api, t, textElement, getRecipe, getPlan,
       const version = requests.reserve();
       confirm.disabled = true;
       try {
-        const response = await api.planStocks({
-          recipe: getRecipe(), settings: preparation.settings, assess_chemistry: getChemistryEnabled(),
+        const response = await api.planStocks(buildStockPlanPayload(getRecipe(), preparation.settings, getChemistryEnabled(), {
           acid_receipt_fingerprint: receipt.fingerprint,
-        }, t("stock.failed"));
+        }), t("stock.failed"));
         if (!requests.isCurrent(version) || !isCurrent() || getPlan() !== preparation) return;
         if (response.delivery?.confirmed_acid_receipt_fingerprint !== receipt.fingerprint) throw new Error(t("stock.failed"));
         confirmedAcidReceipt = receipt.fingerprint;

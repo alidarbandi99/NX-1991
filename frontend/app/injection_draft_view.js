@@ -1,3 +1,4 @@
+import { buildStockPlanPayload } from "./nutrition_request.js";
 import { industrialError, industrialText } from "./industrial_display.js";
 import { roundDisplaySignificant } from "./formatting.js";
 import { matchesInjectionArchive, readInjectionArchive, saveInjectionArchive, invalidInjectionNumericField } from "./injection_draft_storage.js";
@@ -101,7 +102,7 @@ export function createInjectionDraftView({ api, t, notifications, injectionPanel
       activeTankIds: original.tanks.map((tank) => tank.id),
       api, t, textElement, notifications, requestGate: injectionRequests,
       isCurrent: () => isCurrent() && getPlan() === original,
-      getPayload: () => ({ recipe: getRecipe(), settings: original.settings, assess_chemistry: getChemistryEnabled() }),
+      getPayload: () => buildStockPlanPayload(getRecipe(), original.settings, getChemistryEnabled()),
       getConfirmedAcidReceipt,
     });
     const acidCapacityView = createAcidCapacityForm({ api, t, textElement, getConfirmedAcidReceipt, onReviewAcidReport, sessionStates,
@@ -112,7 +113,7 @@ export function createInjectionDraftView({ api, t, notifications, injectionPanel
       },
       isCurrent: () => isCurrent() && getPlan() === original,
       requestGate: injectionRequests,
-      getPayload: () => ({ recipe: getRecipe(), settings: original.settings, assess_chemistry: getChemistryEnabled() }),
+      getPayload: () => buildStockPlanPayload(getRecipe(), original.settings, getChemistryEnabled()),
     });
     const clear = () => {
       injectionRequests.invalidate();
@@ -227,9 +228,9 @@ export function createInjectionDraftView({ api, t, notifications, injectionPanel
     };
     output.replaceChildren(textElement("p", t("status.loadingData")));
     try {
-      const response = await api.planStocks({
-        recipe: getRecipe(), settings: getSettings(), assess_chemistry: getChemistryEnabled(), injection: submitted,
-      }, t("stock.failed"));
+      const response = await api.planStocks(buildStockPlanPayload(getRecipe(), getSettings(), getChemistryEnabled(), {
+        injection: submitted,
+      }), t("stock.failed"));
       if (!stillCurrent()) return;
       const draft = response.injection_plan?.controller_draft;
       if (saved && !matchesInjectionArchive(saved, draft)) {

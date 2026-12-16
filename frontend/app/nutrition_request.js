@@ -1,8 +1,7 @@
 import { readNutritionWater } from "./nutrition_water_payload.js";
-import { farmerBatchLiters } from "./farmer_stock_settings.js";
+import { farmerBatchLiters, farmerAutomaticStockSettings } from "./farmer_stock_settings.js";
 import { scaleAmountsByVolume } from "./scaling.js";
 import { buildSolvePayload as createSolvePayload } from "./solver_payload.js";
-import { farmerAutomaticStockSettings } from "./farmer_stock_settings.js";
 import { manualAcidSolveSettings } from "./stock_acid_model.js";
 
 // Both proposal and final calculation consume the same projected stock draft.
@@ -71,4 +70,10 @@ export function nutritionApiRequest(payload, stockSettings, farmer, { recommendi
   // Keep the editable proposal detached from the live draft during the async call.
   if (recommending) return JSON.parse(JSON.stringify(request));
   return { ...request, evaluate_remedies: !farmer, auto_stock_acid: farmer };
+}
+
+// Shared HTTP projection for preparation, mitigation, receipt review and injection.
+// Callers still own draft/current state and explicitly choose the operation.
+export function buildStockPlanPayload(recipe, settings, assessChemistry, options = {}) {
+  return { recipe, settings, assess_chemistry: assessChemistry, ...options };
 }
