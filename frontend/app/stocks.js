@@ -511,7 +511,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   }
 
   function mount() {
-    void api.getJson("/schema/acid-bank", t("stock.failed")).then(bank => {
+    void api.fetchAcidBank(t("stock.failed")).then(bank => {
       acidBank = bank;
       // Do not replace active inputs and lose a farmer\u2019s draft; the bank is used on the next render.
       if (!acidControls.contains(document.activeElement) && !preparationAcidControls.contains(document.activeElement)) renderSettings();

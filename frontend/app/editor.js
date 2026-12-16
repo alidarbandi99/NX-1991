@@ -780,7 +780,7 @@ function mount() {
     labelDensity.value = labelLiquid.checked ? "" : "1";
   });
   labelSave.addEventListener("click", saveLabelProduct);
-  api.getJson("/fertilizers/families", t("errors.loadFertilizers")).then((families) => {
+  api.fetchFertilizerFamilies(t("errors.loadFertilizers")).then((families) => {
     labelFamilies = families;
     renderLabelFamilies();
   }).catch((error) => notifications.reportError(error, t("errors.loadFertilizers")));

@@ -83,6 +83,8 @@ export function persistPreferences(updates) {
 }
 
 export const fetchFertilizers = (message) => getJson("/fertilizers", message);
+export const fetchFertilizerFamilies = (message) => getJson("/fertilizers/families", message);
+export const fetchAcidBank = (message) => getJson("/schema/acid-bank", message);
 export const putFertilizers = (payload, message) => putJson("/fertilizers", payload, message);
 export const registerAcidProducts = (payload, message) => postJson("/fertilizers/acid-products", payload, message);
 export const fetchMolarMasses = (message) => getJson("/molar-masses", message);
