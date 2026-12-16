@@ -503,12 +503,19 @@ def unresolved_relative_python_modules(tree, module, is_package, known):
     return sorted(missing)
 
 
+def json_export_catalogue(path):
+    """Read the repository's JSON-shaped ES module without evaluating JavaScript."""
+    source = path.read_text(encoding="utf-8")
+    return json.loads(source[source.index("{"):source.rindex("}") + 1])
+
+
 def nutrition_catalogue_coverage(root):
     """Verify parity of the existing JSON-shaped central nutrition message bank."""
-    path = root / "frontend/i18n/nutrition_workspace_messages.js"
-    source = path.read_text(encoding="utf-8")
-    # This catalogue is a JSON object exported by an ES module, not arbitrary JS.
-    catalogue = json.loads(source[source.index("{"):source.rindex("}") + 1])
+    return catalogue_coverage(json_export_catalogue(root / "frontend/i18n/nutrition_workspace_messages.js"))
+
+
+def catalogue_coverage(catalogue):
+    """Compare keys, nonblank messages and dynamic placeholders across all six locales."""
     expected_locales = ("en", "fa", "de", "es", "nl", "zh")
     reference_messages = catalogue.get("en", {})
     reference = set(reference_messages)
@@ -539,6 +546,29 @@ def nutrition_catalogue_coverage(root):
         "coverage": coverage,
     }
 
+
+
+def industrial_catalogue_coverage(root):
+    """Use the same parity check for the existing industrial UI, forms and overview."""
+    i18n = root / "frontend/i18n"
+    ui = {}
+    for pair in ("en_fa", "de_es", "nl_zh"):
+        ui.update(json_export_catalogue(i18n / f"industrial_ui_{pair}.js"))
+    locales = ("en", "fa", "de", "es", "nl", "zh")
+    forms = {locale: json_export_catalogue(i18n / f"industrial_form_{locale}.js") for locale in locales}
+    source = (i18n / "interface_labels.js").read_text(encoding="utf-8")
+    section = source.split("const labels = {", 1)[1].split("\nconst labCaptions", 1)[0]
+    overview = {locale: {} for locale in locales}
+    for match in re.finditer(r'(?m)^\s*("(?:\\.|[^"\\])*")\s*:\s*(\[[^\n]+\]),?\s*$', section):
+        key = json.loads(match[1])
+        values = json.loads(match[2])
+        for locale, value in zip(locales, [key, *values]):
+            overview[locale]["industrialOverview." + key] = value
+    return {
+        "ui": catalogue_coverage(ui),
+        "forms": catalogue_coverage(forms),
+        "overview": catalogue_coverage(overview),
+    }
 
 def formula_bank_inventory(root):
     """Distinguish shipped scientific targets from historical regression fixtures."""
@@ -809,6 +839,7 @@ def collect(root):
         "reviewed_owner_inventory": reviewed_owner_inventory(top_level_definitions),
         "repository_reference_candidates": repository_reference_candidates(root),
         "central_nutrition_catalogue_coverage": nutrition_catalogue_coverage(root),
+        "central_industrial_catalogue_coverage": industrial_catalogue_coverage(root),
         "formula_bank_inventory": formula_bank_inventory(root),
         "unresolved_relative_python_module_candidates": missing_python,
         "literal_nutrition_industrial_style_candidates": literal_styles,

@@ -74,7 +74,7 @@ export function detectBrowserLocale(languages = globalThis.navigator?.languages,
 
 let currentLocale = normalizeLocale(readStoredLocale() || detectBrowserLocale());
 
-function interpolate(text, params) {
+export function interpolate(text, params) {
   return String(text).replace(/\{([a-zA-Z0-9_]+)\}/g, (match, key) =>
     Object.prototype.hasOwnProperty.call(params || {}, key) ? String(params[key]) : match
   );

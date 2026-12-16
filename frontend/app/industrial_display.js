@@ -1,10 +1,11 @@
+import { interpolate } from "../i18n/runtime.js";
 import { formatEpochSeconds } from "./formatting.js";
 
 export function diagnosticLabel(t, category, code) {
   const key = "industrial." + category + "." + code;
   if (code == null) return "—";
   const label = t(key, {}, { optional: true });
-  if (label !== key) return label;
+  if (label !== key) return t(key);
   return category === "status" ? industrialText(t, code) : code;
 }
 
@@ -27,7 +28,7 @@ export function industrialText(t, source, params = {}, options = {}) {
   const key = "industrial.ui." + source;
   const translated = t(key, params, options);
   const label = translated === key ? source : translated;
-  return label.replace(/\{(\w+)\}/g, (match, name) => Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match);
+  return interpolate(label, params);
 }
 
 const errorPatterns = [
@@ -43,7 +44,7 @@ const errorPatterns = [
 export function industrialError(t, error) {
   const message = error?.message ?? String(error ?? "");
   const exact = industrialText(t, message, {}, { optional: true });
-  if (exact !== message) return exact;
+  if (exact !== message) return industrialText(t, message);
   const ecLimit = /^(Invalid (inlet|outlet) EC limits|EC range exceeds approved (inlet|outlet) limits)$/.exec(message);
   if (ecLimit) {
     const side = industrialText(t, ecLimit[2] || ecLimit[3]);
