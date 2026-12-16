@@ -6,7 +6,7 @@ import { cropKeys, targetKey, isCompact, presentationFor, normalizeNutritionDeta
 import { createElement as node, createButton } from "./dom.js";
 import { createNutritionBanks } from "./nutrition_banks.js";
 import { createNutritionTranslator } from "../i18n/nutrition.js";
-import { parseAssayInput } from "./formatting.js";
+import { parseAssayInput, nutrientTargetLabel } from "./formatting.js";
 import { farmerComparisonSections, finalReviewLines } from "./solver_printable.js";
 import { renderFarmerDocument, renderFarmerReportSection } from "./nutrition_report_view.js";
 import { renderNutritionGuide } from "./nutrition_guide.js";
@@ -285,7 +285,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const revision = ++reportRevision;
     panel.dataset.navigationKey = key;
     q("nutritionReturn").hidden = ["cultivation", "waterBank", "fertilizer"].includes(key);
-    q("nutritionDetailTitle").textContent = element ? (element==="N_total"?"N":element)+" (mg/L)" : t(key);
+    q("nutritionDetailTitle").textContent = element ? nutrientTargetLabel(element) : t(key);
     if(notice)body.append(node("p","nutrition-notice",notice));
     return revision;
   }
@@ -298,7 +298,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const revision = prepareDetailPanel(key, element);
     if (element) {
       const source=q("solverTargetsTable").querySelector('input[data-target-key="'+element+'"]');
-      renderNumericDraft({source,id:"nutritionTargetDraft",label:(element==="N_total"?"N":element)+" (mg/L)",valid:value=>value>=0,allowBlank:true});
+      renderNumericDraft({source,id:"nutritionTargetDraft",label:nutrientTargetLabel(element),valid:value=>value>=0,allowBlank:true});
     } else if (Object.hasOwn(additionalPanels, key) && typeof additionalPanels[key] === "function") {
       additionalPanels[key]();
     } else if (cropKeys.includes(key)) {
@@ -390,7 +390,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     } else {
       const elementKey = event.target.closest("[data-target-element]")?.dataset.targetElement;
       returnFocus = { action: key, element: elementKey };
-      open(elementKey ? "target-"+elementKey : key === "volume" ? "method" : key);
+      open(elementKey ? "target-" + elementKey : normalizeNutritionDetail(key));
     }
   });
   function queueRefresh() {
@@ -408,7 +408,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   i18n.onLocaleChange(() => {
     if (panel.hidden) { queueRefresh(); return; }
     const key = panel.dataset.navigationKey;
-    q("nutritionDetailTitle").textContent = targetKey(key)?(targetKey(key)==="N_total"?"N":targetKey(key))+" (mg/L)":t(key);
+    q("nutritionDetailTitle").textContent = targetKey(key) ? nutrientTargetLabel(targetKey(key)) : t(key);
     // Rebuild computed report views from the current result so all text and
     // export callbacks use the new locale. Keep numeric draft editors intact.
     if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "output", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan"].includes(key)) {

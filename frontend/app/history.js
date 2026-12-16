@@ -1,6 +1,6 @@
 import { localeDirection } from "../i18n/runtime.js";
 import { qs } from "./dom.js";
-import { formatDisplayList, formatLocalizedNumber, formatHistoryTimestamp } from "./formatting.js";
+import { formatDisplayList, formatLocalizedNumber, formatHistoryTimestamp, nutrientSymbol } from "./formatting.js";
 import { buildReviewedSolverPrintableText } from "./solver_printable.js";
 import { createLatestRequestGate } from "../request_gate.js";
 
@@ -19,7 +19,7 @@ export function formatSolverHistorySummary(entry, { locale, units }) {
   const volume = units.formatVolumeValue(units.litersToDisplayVolume(Number(entry?.liters) || 0), { compact: true });
   const volumeUnit = units.getVolumeUnitDefinition().symbol;
   const nutrients = ["N_total", "P", "K"]
-    .map((key) => `${key === "N_total" ? "N" : key}${formatTarget(targets[key])}`)
+    .map((key) => `${nutrientSymbol(key)}${formatTarget(targets[key])}`)
     .join("/");
   return `${timestamp} · ${volume} ${volumeUnit} · ${nutrients}`;
 }

@@ -2,8 +2,8 @@ import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { inventoryRow, solverTargetRow } from "./solver_result_rows.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
 import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "./constants.js";
-import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts, formatDisplayList } from "./formatting.js";
-import { formatClipboardIonLabel, solverResultDisplayKeys } from "./solver_payload.js";
+import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts, formatDisplayList, nutrientSymbol } from "./formatting.js";
+import { solverResultDisplayKeys } from "./solver_payload.js";
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
 import { buildStockClipboardText } from "./stock_report_model.js";
 import { compactFertilizerLabel } from "./fertilizer_identity.js";
@@ -20,7 +20,7 @@ export function farmerNutrientComparison(result, t, format = value => formatNumb
   const rows = solverResultDisplayKeys(result, SUMMARY_COLUMN_ORDER).map(key => {
     const { target, water, waterKnown, fertilizer, final, finalKnown, deficit, surplus, knownSurplus } =
       inventoryRow(result, prepared, key);
-    return [formatClipboardIonLabel(key), show(target), lower(water, waterKnown), show(fertilizer),
+    return [nutrientSymbol(key), show(target), lower(water, waterKnown), show(fertilizer),
       lower(final, finalKnown), show(deficit), lower(surplus, knownSurplus)];
   });
   return {
@@ -134,7 +134,7 @@ export function buildSolverPrintableText({
   const solverRows = solverResultDisplayKeys(result, SUMMARY_COLUMN_ORDER).map((key) => {
     const { diagnostic, hasTarget, target: targetValue, actual: achievedValue, delta } = solverTargetRow(result, key);
     return [
-      [formatClipboardIonLabel(key), targetPrioritySummary(result, key, t)]
+      [nutrientSymbol(key), targetPrioritySummary(result, key, t)]
         .filter(Boolean)
         .join(" · "),
       hasTarget ? formatNumber(targetValue, NUTRIENT_FORMATTER) : "-",
@@ -157,7 +157,7 @@ export function buildSolverPrintableText({
   lines.push("");
   lines.push(t("solver.clipboardIons"));
   const ionRows = SUMMARY_COLUMN_ORDER.map(({ element }) => [
-    formatClipboardIonLabel(element),
+    nutrientSymbol(element),
     formatNumber(ionValues[element], NUTRIENT_FORMATTER),
   ]);
   lines.push(...buildAlignedRows(null, ionRows, [1]));

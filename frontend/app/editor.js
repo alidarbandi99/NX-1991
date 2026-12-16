@@ -1,7 +1,7 @@
 import { labelsFor } from "../i18n/runtime.js";
 import { createTable, qs, qsa } from "./dom.js";
 import { fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
-import { normalizeDecimalInputElement, numericDraft, parseAssayInput, roundDisplaySignificant } from "./formatting.js";
+import { normalizeDecimalInputElement, numericDraft, parseAssayInput, roundDisplaySignificant, nutrientSymbol } from "./formatting.js";
 
 // Malformed user input is retained across redraws but rejected by the existing save validation.
 export function editorNumberDraft(raw, divisor = 1) {
@@ -643,7 +643,7 @@ function buildLabelFields(comp) {
       const select = document.createElement("select");
       select.dir = "ltr";
       group.forEach(([key, caption]) => {
-        const symbol = key === "N_total" ? "N" : caption.replace(/[0-9]/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]);
+        const symbol = nutrientSymbol(key, caption.replace(/[0-9]/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]));
         select.append(option(key, symbol + " %"));
       });
       select.dataset.labelBasis = "";

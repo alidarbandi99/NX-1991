@@ -202,3 +202,12 @@ export function sidebarRatioRows(metrics = {}) {
     ["Fe:Mg", ratioValueText(ratios["Fe:Mg"])],
   ];
 }
+
+// Keep the scientific identifier intact in payloads and use the short symbol only for display.
+export function nutrientSymbol(key, caption = key) {
+  return key === "N_total" ? "N" : caption;
+}
+
+export function nutrientTargetLabel(key) {
+  return nutrientSymbol(key) + " (mg/L)";
+}
