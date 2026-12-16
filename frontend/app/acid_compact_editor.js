@@ -1,5 +1,5 @@
 import { labelsFor } from "../i18n/runtime.js";
-import { createElement as el, createButton as makeButton } from "./dom.js";
+import { createElement as el, createButton as makeButton, dispatchControlEvent } from "./dom.js";
 import { formatFixedDecimal, parseAssayInput } from "./formatting.js";
 
 const indices={chemical:0,measured_ph:1,alkalinity_mg_l_as_caco3:2,target_ph:3,concentration_wt_percent:4,density_g_ml:5,water_temperature_c:6,water_temperature_source:7,water_liters:8,alkalinity_meq_l:9,residual_meq_l:10};
@@ -61,7 +61,7 @@ export function installCompactAcidFields(section, {locale, rules={}, preparation
         }
         if(!field.isConnected){close();return;}
         field.value=raw;
-        field.dispatchEvent(new window.Event(choice?"change":"input",{bubbles:true}));
+        dispatchControlEvent(field, choice?"change":"input", window.Event);
         sync();close();
       };
       const error=el("p","acid-edit-error");error.setAttribute("aria-live","polite");

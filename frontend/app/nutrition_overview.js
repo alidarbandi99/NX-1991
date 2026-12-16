@@ -3,7 +3,7 @@ import { createNutritionCards } from "./nutrition_cards.js";
 import { bindPanelKeyboard, createPanelContent } from "./panel.js";
 import { createNutritionWaterViews, laboratoryLinks } from "./nutrition_water_view.js";
 import { cropKeys, targetKey, isCompact, presentationFor, normalizeNutritionDetail } from "./nutrition_routes.js";
-import { createElement as node, createButton } from "./dom.js";
+import { createElement as node, createButton, commitControlEdit } from "./dom.js";
 import { createNutritionBanks } from "./nutrition_banks.js";
 import { createNutritionTranslator } from "../i18n/nutrition.js";
 import { parseAssayInput, nutrientTargetLabel } from "./formatting.js";
@@ -106,8 +106,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
         return;
       }
       source.value=blank?"":String(parseAssayInput(draft.value));
-      source.dispatchEvent(new window.Event("input",{bubbles:true}));
-      source.dispatchEvent(new window.Event("change",{bubbles:true}));
+      commitControlEdit(source);
       closePanel();
     };
     draft.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();confirm();}});

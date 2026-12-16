@@ -1,5 +1,5 @@
 import { waterInputUnits } from "./units.js";
-import { createElement as node, createButton } from "./dom.js";
+import { createElement as node, createButton, dispatchControlEvent, commitControlEdit } from "./dom.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { localeDirection } from "../i18n/runtime.js";
 
@@ -35,7 +35,7 @@ export function createNutritionWaterViews({
     };
     toggle.addEventListener("click", () => {
       control.checked = !control.checked;
-      control.dispatchEvent(new window.Event("change", { bubbles: true }));
+      dispatchControlEvent(control, "change", window.Event);
       sync();
     });
     control.addEventListener("change", sync);
@@ -147,7 +147,7 @@ export function createNutritionWaterViews({
       };
       toggle.addEventListener("click", () => {
         measured.checked = !measured.checked;
-        measured.dispatchEvent(new window.Event("change", { bubbles: true }));
+        dispatchControlEvent(measured, "change", window.Event);
         sync();
       });
       measured.addEventListener("change", sync);
@@ -171,8 +171,7 @@ export function createNutritionWaterViews({
           return;
         }
         source.value = String(value);
-        source.dispatchEvent(new window.Event("input", { bubbles: true }));
-        source.dispatchEvent(new window.Event("change", { bubbles: true }));
+        commitControlEdit(source);
         closePanel();
       };
       draft.addEventListener("input", () => {

@@ -17,6 +17,16 @@ export function createButton(className, label, onClick) {
   return button;
 }
 
+// Forward edits to the original control. Its existing listeners remain the state owners.
+export function dispatchControlEvent(control, type, EventType = Event) {
+  control.dispatchEvent(new EventType(type, { bubbles: true }));
+}
+
+export function commitControlEdit(control) {
+  dispatchControlEvent(control, "input", window.Event);
+  dispatchControlEvent(control, "change", window.Event);
+}
+
 export function observeChildren(source, render, cleanup, options = {}) {
   const observer = new window.MutationObserver(render);
   observer.observe(source, { childList: true, subtree: true, ...options });

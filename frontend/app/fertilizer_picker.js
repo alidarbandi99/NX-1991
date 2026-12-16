@@ -1,5 +1,5 @@
 import { materialLabel, compactFertilizerLabel, fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
-import { createElement, createButton } from "./dom.js";
+import { createElement, createButton, dispatchControlEvent } from "./dom.js";
 import { roundDisplaySignificant } from "./formatting.js";
 
 export function createFertilizerPicker({
@@ -84,7 +84,7 @@ export function createFertilizerPicker({
         row.setAttribute("aria-selected", String(!wasSelected));
         row.classList.toggle("is-selected", !wasSelected);
         if (solverAllowedHideInactive && wasSelected) renderSolverAllowedOptions();
-        solverAllowedFertilizersSelect.dispatchEvent(new Event("fertilizer-selection", { bubbles: true }));
+        dispatchControlEvent(solverAllowedFertilizersSelect, "fertilizer-selection");
       });
       solverAllowedFertilizersSelect.append(row);
     }

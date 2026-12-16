@@ -753,7 +753,7 @@ for (const file of paths) {
             String(n.arguments[0].value).startsWith("--"))
           runtimeTokens.push({file, line, property: n.arguments[0].value, expression: excerpt()});
         if (callee.computed && name.type !== "Literal") record("computed dispatch or write", line, excerpt(), n.type);
-        if (/^(?:on\w+|addEventListener|removeEventListener|dispatchEvent|createElementNS|createElement|insertAdjacentHTML|innerHTML|textContent|fillText|strokeText|font|fillStyle|strokeStyle|storageGet|storageSet|getItem|setItem|removeItem|readStoredJson|writeStoredJson|recordArchive|fetch|t)$/.test(key))
+        if (/^(?:on\w+|addEventListener|removeEventListener|dispatchEvent|dispatchControlEvent|commitControlEdit|createElementNS|createElement|insertAdjacentHTML|innerHTML|textContent|fillText|strokeText|font|fillStyle|strokeStyle|storageGet|storageSet|getItem|setItem|removeItem|readStoredJson|writeStoredJson|recordArchive|fetch|t)$/.test(key))
           record(key, line, excerpt());
       }
       for (const child of Object.values(n)) {
@@ -978,6 +978,11 @@ def classify_nutrition_sites(root, report):
         elif kind in {"innerHTML", "textContent"} and re.fullmatch(r'.+\.(?:innerHTML|textContent)\s*=\s*"(?:—|-|)"', code):
             proof = {"operation": "clear or empty display marker", "scope": row["owner"]}
             status = "Required independent responsibility"
+        elif kind in {"dispatchControlEvent", "commitControlEdit"}:
+            if imports.get((path, kind)) == "frontend/app/dom.js":
+                proof = {"import": "frontend/app/dom.js", "method": kind,
+                         "events": ["input", "change"] if kind == "commitControlEdit" else [code]}
+                status = "Legitimate shared dependency"
         elif kind in {"storageGet", "storageSet", "readStoredJson", "writeStoredJson", "recordArchive"}:
             if imports.get((path, kind)) == "frontend/app/storage.js":
                 proof = {"import": "frontend/app/storage.js", "method": kind}

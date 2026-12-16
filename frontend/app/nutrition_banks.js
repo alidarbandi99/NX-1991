@@ -1,4 +1,4 @@
-import { createElement as node, observeChildren } from "./dom.js";
+import { createElement as node, observeChildren, dispatchControlEvent } from "./dom.js";
 import { formatLocalizedNumber } from "./formatting.js";
 
 // The panel owns disposal and revision state. Banks only project live source controls.
@@ -28,7 +28,7 @@ export function createNutritionBanks({
           // Re-selecting the current cultivation must not clear its downstream choices.
           if (cultivation && source.value === value) { closePanel(); return; }
           source.value = value;
-          source.dispatchEvent(new window.Event("change", { bubbles: true }));
+          dispatchControlEvent(source, "change", window.Event);
           if (source.value === value) closePanel();
           else if (source.id === "stockDeliveryMode") body.append(node("p", "nutrition-notice", q("stockStatus").textContent));
         });
@@ -63,14 +63,14 @@ export function createNutritionBanks({
           list.querySelectorAll("button").forEach(item => { item.disabled = true; });
           const previous = source.value;
           source.value = option.value;
-          source.dispatchEvent(new window.Event("change", { bubbles: true }));
+          dispatchControlEvent(source, "change", window.Event);
           const revision = getRevision();
           const loaded = await water.loadSelectedProfile();
           if (revision !== getRevision()) return;
           if (loaded) closePanel();
           else {
             source.value = previous;
-            source.dispatchEvent(new window.Event("change", { bubbles: true }));
+            dispatchControlEvent(source, "change", window.Event);
             loading = false;
             render();
           }
@@ -111,11 +111,11 @@ export function createNutritionBanks({
       const onlyActive = q("solverAllowedHideInactive");
       if (onlyActive.checked) {
         onlyActive.checked = false;
-        onlyActive.dispatchEvent(new Event("change", { bubbles: true }));
+        dispatchControlEvent(onlyActive, "change");
       }
       if (search.value) {
         search.value = "";
-        search.dispatchEvent(new Event("input", { bubbles: true }));
+        dispatchControlEvent(search, "input");
       }
       const header = node("div", "nutrition-fertilizer-toolbar");
       const add = node("button", "btn btn--solver-primary", "+ " + t("newFertilizer"));
@@ -134,7 +134,7 @@ export function createNutritionBanks({
       };
       toggle.addEventListener("click", () => {
         auto.checked = !auto.checked;
-        auto.dispatchEvent(new window.Event("change", { bubbles: true }));
+        dispatchControlEvent(auto, "change", window.Event);
       });
       auto.addEventListener("change", syncMode);
       cleanup.push(() => auto.removeEventListener("change", syncMode));

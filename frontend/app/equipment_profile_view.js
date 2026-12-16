@@ -1,3 +1,4 @@
+import { dispatchControlEvent } from "./dom.js";
 import { storageBackend, readStoredJson, writeStoredJson, isStoredFingerprint } from "./storage.js";
 import { industrialText, industrialError, diagnosticLabel, diagnosticWarning } from "./industrial_display.js";
 import { gatewayCheckpointBackend, hasAuthenticatedBinding, readGatewayEvidence, reviewGatewayCheckpoint } from "./ble_gateway.js";
@@ -367,7 +368,7 @@ function equipmentFields(editor, t, textElement, draft = null) {
     }
     editor.value = JSON.stringify(candidate, null, 2);
     formEditing = true;
-    try { editor.dispatchEvent(new Event("input", { bubbles: true })); }
+    try { dispatchControlEvent(editor, "input"); }
     finally { formEditing = false; }
     if (path[0] === "transport" || path.length === 1 && path[0] === "live_instrumentation") render();
   }

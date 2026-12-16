@@ -1,6 +1,6 @@
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { waterInputUnits } from "./units.js";
-import { applyNonnegativeStep, qs, syncSelectedOptionTitle } from "./dom.js";
+import { applyNonnegativeStep, qs, syncSelectedOptionTitle, dispatchControlEvent } from "./dom.js";
 import { parseAssayInput } from "./formatting.js";
 import { createLatestRequestGate } from "../request_gate.js";
 import { createNutritionWaterSummary } from "./nutrition_water_summary.js";
@@ -379,7 +379,7 @@ function renderWaterProfileOptions() {
       setProfiles(await api.fetchWaterProfiles(t("errors.loadWaterProfiles")));
       if (saved?.filename && [...waterProfileSelect.options].some(option => option.value === saved.filename)) {
         waterProfileSelect.value = saved.filename;
-        waterProfileSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        dispatchControlEvent(waterProfileSelect, "change");
         await api.persistPreferences({ last_water_profile: saved.filename })
           .catch(error => notifications.reportError(error, t("errors.saveFailed")));
         onDraftChange();
@@ -439,7 +439,7 @@ function renderWaterProfileOptions() {
     waterUnitToggle.checked = waterUnit === "mol_l";
     renderWaterTable();
     summary.refreshUnit();
-    waterUnitToggle.dispatchEvent(new Event("water-unit-changed", { bubbles: true }));
+    dispatchControlEvent(waterUnitToggle, "water-unit-changed");
     onDraftChange();
   }
 
