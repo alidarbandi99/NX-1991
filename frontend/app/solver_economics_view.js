@@ -1,5 +1,5 @@
 import { appendFertilizerIdentity } from "./fertilizer_controls.js";
-import { numericStepControl, qs } from "./dom.js";
+import { numericStepControl, qs, createTextElement } from "./dom.js";
 import { parseAssayInput } from "./formatting.js";
 import { storageGet, storageSet } from "./storage.js";
 
@@ -50,9 +50,9 @@ export function createSolverEconomicsView({ t, getLocale, onChange, format }) {
     });
     input.addEventListener("change", () => values.persist(key));
     const cell = row.insertCell();
-    const caption = document.createElement("span");
-    caption.className = "fertilizer-entry-caption";
-    caption.textContent = title;
+    const caption = createTextElement(
+      "span", title, "fertilizer-entry-caption",
+    );
     cell.append(caption, numericStepControl(input, { step: field === "priceFor" ? 1 : 0.1, parse: parseAssayInput }));
   }
 

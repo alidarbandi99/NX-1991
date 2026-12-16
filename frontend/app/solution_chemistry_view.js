@@ -1,4 +1,4 @@
-import { qs, qsa } from "./dom.js";
+import { qs, qsa, createTextElement } from "./dom.js";
 import { parseAssayInput } from "./formatting.js";
 import { stockScientificContract as contract, finiteWithinScientificBounds } from "./stock_scientific_contract.js";
 import { stockAcidReasonLabel, stockChemistryStatusLabel } from "../i18n/nutrition.js";
@@ -67,8 +67,8 @@ export function createSolutionChemistryView({ panel, t, format, onChange }) {
       if (Number.isFinite(info.saturation_index)) lines.push(`${phase} · SI ${format(info.saturation_index)}`);
     }
     for (const line of lines) {
-      const text = document.createElement("p");
-      text.textContent = line;
+      const text = createTextElement(
+        "p", line);
       output.append(text);
     }
   }

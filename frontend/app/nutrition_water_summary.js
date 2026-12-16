@@ -9,7 +9,7 @@ import {
   SUMMARY_COLUMN_ORDER,
   SUMMARY_VIEW_KEY,
 } from "./constants.js";
-import { qs, qsa } from "./dom.js";
+import { qs, qsa, createTextElement } from "./dom.js";
 import { formatNumber, sidebarRatioRows } from "./formatting.js";
 import { storageGet, storageSet } from "./storage.js";
 
@@ -230,8 +230,8 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
 
     const tbody = document.createElement("tbody");
     const tr = document.createElement("tr");
-    const labelCell = document.createElement("th");
-    labelCell.textContent = rowLabel;
+    const labelCell = createTextElement(
+      "th", rowLabel);
     labelCell.classList.add("row-label");
     if (rowLabelClass) {
       labelCell.classList.add(rowLabelClass);
@@ -246,17 +246,17 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
         const formatted = extraFormatter
           ? extraFormatter(key, Number(rawValue))
           : formatter({ element: key }, Number(rawValue));
-        const extraCell = document.createElement("td");
-        extraCell.textContent = formatted;
+        const extraCell = createTextElement(
+          "td", formatted);
         extraCell.classList.add(`col-${normalizeColumnKey(key)}`, "ion-n-extra");
         tr.appendChild(extraCell);
         return;
       }
       const column = columnGroup.column;
       const rawValue = valueMap.get(valueKey(column));
-      const td = document.createElement("td");
       const formatted = formatter(column, Number(rawValue));
-      td.textContent = formatted;
+      const td = createTextElement(
+        "td", formatted);
       td.classList.add(`col-${normalizeColumnKey(column.oxide)}`);
       tr.appendChild(td);
     });
@@ -403,10 +403,10 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
         item.title = t(titleKey);
       }
 
-      const label = document.createElement("span");
-      label.textContent = name;
-      const value = document.createElement("strong");
-      value.textContent = ratio;
+      const label = createTextElement(
+        "span", name);
+      const value = createTextElement(
+        "strong", ratio);
 
       item.append(label, value);
       ionRatioList.appendChild(item);
