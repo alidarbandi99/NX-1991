@@ -21,6 +21,11 @@ from horticalc.modbus_read import ModbusReadRequest, review_modbus_read
 router = APIRouter()
 
 
+def _require_local_client(request: Request, detail: str) -> None:
+    if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
+        raise HTTPException(status_code=403, detail=detail)
+
+
 @router.post("/stock-solutions/equipment-profile/validate")
 def validate_equipment_profile(payload: EquipmentProfile) -> dict:
     return payload.descriptor()
@@ -33,8 +38,7 @@ _wired_probe_lock = threading.Lock()
 def modbus_connection_probe(payload: ConnectionProbeConfig, request: Request) -> dict:
     if sys.platform == "emscripten":
         raise HTTPException(status_code=501, detail="Wired diagnostics require the local desktop runtime")
-    if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
-        raise HTTPException(status_code=403, detail="Local desktop connection probe only")
+    _require_local_client(request, "Local desktop connection probe only")
     if not _wired_probe_lock.acquire(blocking=False):
         raise HTTPException(status_code=409, detail="Another wired connection probe is active")
     try:
@@ -49,8 +53,7 @@ def modbus_connection_probe(payload: ConnectionProbeConfig, request: Request) ->
 def modbus_monitor(payload: WiredMonitorRequest, request: Request) -> dict:
     if sys.platform == "emscripten":
         raise HTTPException(status_code=501, detail="Wired monitoring requires the local desktop runtime")
-    if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
-        raise HTTPException(status_code=403, detail="Local desktop monitoring only")
+    _require_local_client(request, "Local desktop monitoring only")
     try:
         return read_wired_monitor(payload)
     except (OSError, ValueError, OverflowError) as exc:
@@ -72,8 +75,7 @@ _windows_ble_lock = threading.Lock()
 def windows_ble_receipt_probe(payload: WindowsBLEProbeRequest, request: Request) -> dict:
     if sys.platform != "win32":
         raise HTTPException(status_code=501, detail="Native BLE receipt transport requires Windows")
-    if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
-        raise HTTPException(status_code=403, detail="Local desktop BLE only")
+    _require_local_client(request, "Local desktop BLE only")
     from horticalc.windows_ble import exchange_windows_receipt_probe
 
     if not _windows_ble_lock.acquire(blocking=False):

@@ -22,6 +22,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from api.industrial import router as industrial_router
+from api.nutrition_payload import AcidCatalogueRequest as AcidCatalogueRequest
 from api.nutrition_payload import CalculationResponse as CalculationResponse
 from api.nutrition_payload import FertilizerEntry as FertilizerEntry
 from api.nutrition_payload import FertilizerPayload as FertilizerPayload
@@ -39,6 +40,8 @@ from api.nutrition_payload import RecommendationRequest as RecommendationRequest
 from api.nutrition_payload import SolveFertilizerEntry as SolveFertilizerEntry
 from api.nutrition_payload import SolveRequest as SolveRequest
 from api.nutrition_payload import SolveResponse as SolveResponse
+from api.nutrition_payload import SolverAcceptancePayload as SolverAcceptancePayload
+from api.nutrition_payload import SolverHistoryPinPayload as SolverHistoryPinPayload
 from api.nutrition_payload import StockPlanRequest as StockPlanRequest
 from api.nutrition_payload import StockPlanResponse as StockPlanResponse
 from api.nutrition_payload import StockSettingsMigrationRequest as StockSettingsMigrationRequest
@@ -144,7 +147,9 @@ from horticalc.solver_history import (
     trim_solver_history,
 )
 from horticalc.solver_selection import screen_fertilizer_selection
-from horticalc.stock_acid import AcidProduct, IrrigationAcidAdvice, SupplementalAcidProduct, WaterAcidAdvice
+from horticalc.stock_acid import AcidProduct as AcidProduct
+from horticalc.stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
+from horticalc.stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
 from horticalc.stock_injection import plan_stock_injection
 from horticalc.stock_models import InjectionSettings as InjectionSettings
 from horticalc.stock_models import StockSettings, StockWater, migrate_stock_settings
@@ -348,10 +353,6 @@ class PreferencesPayload(BaseModel):
     solver_history_limit: Optional[int] = Field(default=None, ge=0, le=MAX_SOLVER_HISTORY_LIMIT)
     favorite_recipes: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
     favorite_nutrient_solutions: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
-
-
-class SolverHistoryPinPayload(BaseModel):
-    pinned: bool
 
 
 async def _parse_request_payload(request: Request) -> dict:
@@ -777,11 +778,6 @@ def put_solver_history_entry(entry_id: str, payload: SolverHistoryPinPayload) ->
     return {"status": "ok", "pinned": payload.pinned}
 
 
-class SolverAcceptancePayload(BaseModel):
-    fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
-    reason: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
-
-
 @app.post("/solver-history/{entry_id}/accept")
 def accept_solver_history(entry_id: str, payload: SolverAcceptancePayload) -> dict:
     reason = payload.reason.strip()
@@ -869,10 +865,6 @@ def fertilizer_chemistry_identities() -> list[dict]:
 
 
 _catalogue_write_lock = threading.RLock()
-
-
-class AcidCatalogueRequest(BaseModel):
-    products: list[AcidProduct | SupplementalAcidProduct] = Field(min_length=1, max_length=13)
 
 
 @app.post("/fertilizers/acid-products")

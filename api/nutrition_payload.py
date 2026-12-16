@@ -10,6 +10,7 @@ from horticalc.injection_session import SessionPreviewSettings
 from horticalc.injection_trace import SessionTraceSettings
 from horticalc.lab_nutrition import LabNutritionContext
 from horticalc.plant_tissue import TissueRequest
+from horticalc.stock_acid import AcidProduct, SupplementalAcidProduct
 from horticalc.stock_models import InjectionSettings, StockSettings
 from horticalc.water_evidence import WaterValue
 
@@ -233,3 +234,16 @@ class StockPlanResponse(BaseModel):
     injection_plan: Dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
     session_preview: Dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
     session_trace: Dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class SolverHistoryPinPayload(BaseModel):
+    pinned: bool
+
+
+class SolverAcceptancePayload(BaseModel):
+    fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    reason: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
+
+
+class AcidCatalogueRequest(BaseModel):
+    products: list[AcidProduct | SupplementalAcidProduct] = Field(min_length=1, max_length=13)
