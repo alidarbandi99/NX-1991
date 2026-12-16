@@ -2243,6 +2243,8 @@ CLIMATE_CSS_REVIEWS = {
 }
 
 CLIMATE_EXTERNAL_UI_REVIEWS = {
+    "356f5266e31ee8cc52b2": "Central locale runtime registers the canonical climate UI catalogue through its compatibility entry point",
+    "e084c48a99da19370344": "Central science catalogue composes the canonical climate readings and engineering messages through its compatibility entry point",
     "00953e24c39c2963719c": "Atlas report print label uses the central translation service",
     "09e4bb67b6c2742e35f7": "Dashboard read-only below-target alert label",
     "54216ea8132960176a16": "Dashboard read-only above-target alert label",
