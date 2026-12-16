@@ -13,6 +13,42 @@ def _mm(mm: Dict[str, float], key: str) -> float:
     return float(mm[key])
 
 
+CACO3_MG_L_PER_DKH = 17.848
+
+
+def element_rule(form: str) -> Tuple[str, float]:
+    return OXIDE_ELEMENT_RULES[form] if form in OXIDE_ELEMENT_RULES else FORM_ELEMENT_RULES[form]
+
+
+def element_to_form_mg_l(mm: Dict[str, float], form: str, element_mg_l: float) -> float:
+    """Inverse of the shared elemental conversion, with the same mass basis."""
+    if element_mg_l == 0.0:
+        return 0.0
+    element_key, multiplier = element_rule(form)
+    return element_mg_l * _mm(mm, form) / (multiplier * _mm(mm, element_key))
+
+
+def p2o5_from_po4(mm: Dict[str, float], mg_l_po4: float) -> float:
+    if mg_l_po4 == 0.0:
+        return 0.0
+    mg_l_p = mg_l_po4 * _mm(mm, "P") / _mm(mm, "PO4")
+    return element_to_form_mg_l(mm, "P2O5", mg_l_p)
+
+
+def hco3_from_caco3(mm: Dict[str, float], mg_l_caco3: float) -> float:
+    if mg_l_caco3 == 0.0:
+        return 0.0
+    equiv_weight_caco3 = _mm(mm, "CaCO3") / 2.0
+    return mg_l_caco3 * _mm(mm, "HCO3") / equiv_weight_caco3
+
+
+def hco3_from_kh(mm: Dict[str, float], dkh: float) -> float:
+    if dkh == 0.0:
+        return 0.0
+    mg_l_caco3 = dkh * CACO3_MG_L_PER_DKH
+    return hco3_from_caco3(mm, mg_l_caco3)
+
+
 def _oxide_to_element(mg_l_oxide: float, mm: Dict[str, float], oxide: str) -> Tuple[str, float]:
     try:
         element, multiplier = OXIDE_ELEMENT_RULES[oxide]

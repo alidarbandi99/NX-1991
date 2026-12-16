@@ -6,6 +6,7 @@ from math import isclose
 
 from .material_quality import audit_materials
 from .measured_water import balance_water_analysis
+from .nutrient_conversion import CACO3_MG_L_PER_DKH
 from .nutrient_diagnostics import water_data_state
 from .solution_equilibrium import DeliveryError, assess_solution, number
 
@@ -143,7 +144,7 @@ def _analysis_alkalinity(source, mm, *, bicarbonate_only=False):
     if len(proxies) == 2 or (proxies and any(known(key) and source[key] > 0 for key in ("HCO3", "CO3"))):
         raise DeliveryError("ambiguous_alkalinity", "Supply one alkalinity basis")
     if proxies:
-        value = source[proxies[0]] * (17.848 if proxies[0] == "KH" else 1)
+        value = source[proxies[0]] * (CACO3_MG_L_PER_DKH if proxies[0] == "KH" else 1)
         return value / (500 * mm["CaCO3"]), "total_alkalinity"
     if known("HCO3") and known("CO3"):
         return (source["HCO3"] / mm["HCO3"] + 2 * source["CO3"] / mm["CO3"]) / 1000, "carbonate_alkalinity"

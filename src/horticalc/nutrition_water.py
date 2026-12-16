@@ -6,7 +6,7 @@ from math import isclose
 from typing import Dict
 
 from .chemistry import WATER_PROFILE_KEYS
-from .nutrient_conversion import _mm
+from .nutrient_conversion import element_rule, element_to_form_mg_l, hco3_from_caco3, hco3_from_kh, p2o5_from_po4
 from .validation import non_negative_float, percentage_float
 from .water_evidence import WaterValue, quantified_water
 
@@ -24,32 +24,6 @@ def normalize_water_profile(mm: Dict[str, float], water_mg_l: Dict[str, WaterVal
             return
         normalized[key] = normalized.get(key, 0.0) + value
 
-    def oxide_from_element(element_mg_l: float, oxide_key: str, element_key: str, multiplier: float = 1.0) -> float:
-        if element_mg_l == 0.0:
-            return 0.0
-        return element_mg_l * _mm(mm, oxide_key) / (multiplier * _mm(mm, element_key))
-
-    def p2o5_from_p(mg_l_p: float) -> float:
-        return oxide_from_element(mg_l_p, "P2O5", "P", multiplier=2.0)
-
-    def p2o5_from_po4(mg_l_po4: float) -> float:
-        if mg_l_po4 == 0.0:
-            return 0.0
-        mg_l_p = mg_l_po4 * _mm(mm, "P") / _mm(mm, "PO4")
-        return p2o5_from_p(mg_l_p)
-
-    def hco3_from_caco3(mg_l_caco3: float) -> float:
-        if mg_l_caco3 == 0.0:
-            return 0.0
-        equiv_weight_caco3 = _mm(mm, "CaCO3") / 2.0
-        return mg_l_caco3 * _mm(mm, "HCO3") / equiv_weight_caco3
-
-    def hco3_from_kh(dkh: float) -> float:
-        if dkh == 0.0:
-            return 0.0
-        mg_l_caco3 = dkh * 17.848
-        return hco3_from_caco3(mg_l_caco3)
-
     def add_equivalent_forms(canonical: str, candidates: Dict[str, float]) -> None:
         # Multiple reporting units of the same analyte are not separate nutrient sources.
         supplied = [(key, value) for key, value in candidates.items() if key in raw]
@@ -61,7 +35,8 @@ def normalize_water_profile(mm: Dict[str, float], water_mg_l: Dict[str, WaterVal
                 raise ValueError(f"Conflicting water measurements: {first_key} and {key}; enter one analytical basis")
         add(canonical, first_value)
 
-    equivalent_keys = {"P2O5", "SO4", "K2O", "Na2O", "CaO", "MgO"}
+    simple_forms = ("SO4", "K2O", "Na2O", "CaO", "MgO")
+    equivalent_keys = {"P2O5", *simple_forms}
     for key in WATER_PROFILE_KEYS:
         if key not in equivalent_keys:
             add(key, raw.get(key, 0.0))
@@ -74,7 +49,9 @@ def normalize_water_profile(mm: Dict[str, float], water_mg_l: Dict[str, WaterVal
     if proxies:
         # Keep the bicarbonate-equivalent inventory for a titrated proxy;
         # the report distinguishes this from measured bicarbonate.
-        normalized["HCO3"] = hco3_from_caco3(raw["CaCO3"]) if proxies[0] == "CaCO3" else hco3_from_kh(raw["KH"])
+        normalized["HCO3"] = (
+            hco3_from_caco3(mm, raw["CaCO3"]) if proxies[0] == "CaCO3" else hco3_from_kh(mm, raw["KH"])
+        )
     else:
         add("CO3", raw.get("CO3", 0.0))
 
@@ -82,26 +59,18 @@ def normalize_water_profile(mm: Dict[str, float], water_mg_l: Dict[str, WaterVal
         "P2O5",
         {
             "P2O5": raw.get("P2O5", 0.0),
-            "PO4": p2o5_from_po4(raw.get("PO4", 0.0)),
-            "P": p2o5_from_p(raw.get("P", 0.0)),
+            "PO4": p2o5_from_po4(mm, raw.get("PO4", 0.0)),
+            "P": element_to_form_mg_l(mm, "P2O5", raw.get("P", 0.0)),
         },
     )
 
-    element_to_oxide: Dict[str, tuple[str, float]] = {
-        "S": ("SO4", 1.0),
-        "K": ("K2O", 2.0),
-        "Na": ("Na2O", 2.0),
-        "Ca": ("CaO", 1.0),
-        "Mg": ("MgO", 1.0),
-    }
-    for element_key, (oxide_key, multiplier) in element_to_oxide.items():
+    for oxide_key in simple_forms:
+        element_key = element_rule(oxide_key)[0]
         add_equivalent_forms(
             oxide_key,
             {
                 oxide_key: raw.get(oxide_key, 0.0),
-                element_key: oxide_from_element(
-                    raw.get(element_key, 0.0), oxide_key, element_key, multiplier=multiplier
-                ),
+                element_key: element_to_form_mg_l(mm, oxide_key, raw.get(element_key, 0.0)),
             },
         )
 
