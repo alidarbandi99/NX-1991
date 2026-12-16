@@ -14,3 +14,11 @@ export function createNutritionTranslator(i18n) {
     return value === message ? key : value;
   };
 }
+
+// Known acid diagnostics use the central catalog. Unknown field identifiers stay explicit.
+export function stockAcidReasonLabel(t, reason) {
+  if (reason == null) return "";
+  const key = "stock.acidReason." + reason;
+  const label = t(key, {}, { optional: true });
+  return label === key ? reason : t(key);
+}

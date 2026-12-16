@@ -993,10 +993,4 @@ export default {
   "stock.supersaturationAdvice": "Supersaturation screen: {phases}. Review the mixture at the stated temperature before use.",
   "editor.liquidDensity": "Liquid density (g/mL)",
   "editor.liquidDensityHint": "Use the liquid product label. For example, 1.25 kg/L equals 1.25 g/mL.",
-  "stock.acidReason.temperature_out_of_model_range": "Water temperature is outside the supported range.",
-  "stock.acidReason.acid_cannot_raise_ph": "Choose a target pH no higher than measured inlet pH.",
-  "stock.acidReason.unsupported_inventory": "This water composition contains species the acid model cannot represent.",
-  "stock.acidReason.ambiguous_alkalinity": "Report the measured total alkalinity of the mixed water.",
-  "stock.acidReason.ambiguous_carbon": "Enter total alkalinity or inorganic carbon. Use only one of these two reports.",
-  "stock.acidReason.measured_pH_and_explicit_charge_disagree": "Measured pH and entered charge balance disagree."
 };

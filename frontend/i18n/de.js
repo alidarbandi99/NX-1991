@@ -991,10 +991,4 @@ export default {
   "stock.supersaturationAdvice": "Übersättigungsprüfung: {phases}. Mischung bei angegebener Temperatur vor Gebrauch prüfen.",
   "editor.liquidDensity": "Flüssigkeitsdichte (g/mL)",
   "editor.liquidDensityHint": "Etikett des Flüssigprodukts verwenden. Beispiel: 1.25 kg/L entspricht 1.25 g/mL.",
-  "stock.acidReason.temperature_out_of_model_range": "Wassertemperatur außerhalb des unterstützten Bereichs.",
-  "stock.acidReason.acid_cannot_raise_ph": "Soll-pH nicht höher als gemessenen Einlass-pH wählen.",
-  "stock.acidReason.unsupported_inventory": "Diese Wasserzusammensetzung enthält Spezies, die das Säuremodell nicht abbilden kann.",
-  "stock.acidReason.ambiguous_alkalinity": "Gemessene Gesamtalkalinität des Mischwassers angeben.",
-  "stock.acidReason.ambiguous_carbon": "Gesamtalkalinität oder anorganischen Kohlenstoff eingeben. Nur einen dieser beiden Messwerte verwenden.",
-  "stock.acidReason.measured_pH_and_explicit_charge_disagree": "Gemessener pH und eingegebene Ladungsbilanz stimmen nicht überein."
 };

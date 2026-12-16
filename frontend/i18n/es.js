@@ -991,10 +991,4 @@ export default {
   "stock.supersaturationAdvice": "Evaluación de sobresaturación: {phases}. Revise la mezcla a la temperatura indicada antes de usarla.",
   "editor.liquidDensity": "Densidad del líquido (g/mL)",
   "editor.liquidDensityHint": "Use la etiqueta del producto líquido. Por ejemplo, 1,25 kg/L equivale a 1,25 g/mL.",
-  "stock.acidReason.temperature_out_of_model_range": "Temperatura del agua fuera del rango admitido.",
-  "stock.acidReason.acid_cannot_raise_ph": "Elija un pH objetivo no superior al pH de entrada medido.",
-  "stock.acidReason.unsupported_inventory": "Esta composición de agua contiene especies que el modelo de ácido no puede representar.",
-  "stock.acidReason.ambiguous_alkalinity": "Indique la alcalinidad total medida del agua mezclada.",
-  "stock.acidReason.ambiguous_carbon": "Introduzca alcalinidad total o carbono inorgánico. Use solo uno de estos dos resultados.",
-  "stock.acidReason.measured_pH_and_explicit_charge_disagree": "El pH medido y el balance de cargas introducido no coinciden."
 };

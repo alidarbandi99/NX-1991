@@ -991,10 +991,4 @@ export default {
   "stock.supersaturationAdvice": "Oververzadigingsscreening: {phases}. Beoordeel het mengsel bij de vermelde temperatuur vóór gebruik.",
   "editor.liquidDensity": "Vloeistofdichtheid (g/mL)",
   "editor.liquidDensityHint": "Gebruik het etiket van het vloeibare product. Bijvoorbeeld: 1,25 kg/L is gelijk aan 1,25 g/mL.",
-  "stock.acidReason.temperature_out_of_model_range": "Watertemperatuur buiten ondersteund bereik.",
-  "stock.acidReason.acid_cannot_raise_ph": "Kies een doel-pH niet hoger dan de gemeten inlaat-pH.",
-  "stock.acidReason.unsupported_inventory": "Deze watersamenstelling bevat soorten die het zuurmodel niet kan weergeven.",
-  "stock.acidReason.ambiguous_alkalinity": "Geef de gemeten totale alkaliteit van het gemengde water op.",
-  "stock.acidReason.ambiguous_carbon": "Voer totale alkaliteit of anorganische koolstof in. Gebruik slechts één van beide meetresultaten.",
-  "stock.acidReason.measured_pH_and_explicit_charge_disagree": "Gemeten pH en ingevoerde ladingsbalans komen niet overeen."
 };

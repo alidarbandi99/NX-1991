@@ -991,10 +991,4 @@ export default {
   "stock.supersaturationAdvice": "过饱和筛查：{phases}。使用前按所述温度审核混合液。",
   "editor.liquidDensity": "液体密度（g/mL）",
   "editor.liquidDensityHint": "使用液体产品标签。例如 1.25 kg/L 等于 1.25 g/mL。",
-  "stock.acidReason.temperature_out_of_model_range": "水温超出支持范围。",
-  "stock.acidReason.acid_cannot_raise_ph": "选择不高于实测入口 pH 的目标 pH。",
-  "stock.acidReason.unsupported_inventory": "此水组成包含酸模型无法表示的物种。",
-  "stock.acidReason.ambiguous_alkalinity": "报告混合水的实测总碱度。",
-  "stock.acidReason.ambiguous_carbon": "输入总碱度或无机碳。仅使用两种报告中的一种。",
-  "stock.acidReason.measured_pH_and_explicit_charge_disagree": "实测 pH 与输入的电荷平衡不一致。"
 };

@@ -1,4 +1,5 @@
 import { roundDisplaySignificant } from "./formatting.js";
+import { stockAcidReasonLabel } from "../i18n/nutrition.js";
 export function acidAccountingQuantities(row, t) {
   const format = value => value == null ? "—" : roundDisplaySignificant(value, 5);
   if ("recipe_g" in row) return ` · ${format(row.expected_g)} g / ${format(row.recipe_g)} g`;
@@ -27,7 +28,7 @@ function acidComparisonLines(comparison, t) {
     for (const [key, values] of Object.entries(comparison.water_budget)) lines.push(acidNutrientLine(key, values, t));
   }
   for (const row of comparison.candidates) {
-    lines.push(`${row.chemical} · ${t("stock.acidCompare." + row.status)}${row.reason ? " · " + row.reason : ""}`);
+    lines.push(`${row.chemical} · ${t("stock.acidCompare." + row.status)}${row.reason ? " · " + stockAcidReasonLabel(t, row.reason) : ""}`);
     if (row.pure_anhydrous_g != null) lines.push(`${t("stock.citric.anhydrous")}: ${roundDisplaySignificant(row.pure_anhydrous_g, 5)} g`);
     if (row.estimated_product_g != null) lines.push(`${roundDisplaySignificant(row.estimated_product_g, 5)} g`);
     if (row.pure_acid_g != null) lines.push(t("stock.pureAcidMass", { grams: roundDisplaySignificant(row.pure_acid_g, 5) }));
@@ -36,11 +37,6 @@ function acidComparisonLines(comparison, t) {
   return lines;
 }
 
-const localAcidReasons = new Set([
-  "temperature_out_of_model_range", "acid_cannot_raise_ph", "unsupported_inventory",
-  "ambiguous_alkalinity", "ambiguous_carbon", "measured_pH_and_explicit_charge_disagree",
-]);
-
 export function irrigationAcidLines(plan, t) {
   const row = plan.delivery?.irrigation_acid;
   if (!row) return [];
@@ -48,10 +44,8 @@ export function irrigationAcidLines(plan, t) {
   if (row.reason === "overlapping_direct_treatment") return [basis, t("stock.acidOverlap")];
   const temperature = row.temperature_source ? `${row.model_temperature_c} °C · ${t("stock.acidTemperature." + row.temperature_source)}` : "";
   if (row.status !== "estimated") {
-    const reasons = (Array.isArray(row.reason) ? row.reason : [row.reason]).filter(Boolean).map((reason) => {
-      const key = "stock.acidReason." + reason;
-      return localAcidReasons.has(reason) ? t(key) : reason;
-    });
+    const reasons = (Array.isArray(row.reason) ? row.reason : [row.reason]).filter(Boolean)
+      .map(reason => stockAcidReasonLabel(t, reason));
     return [basis, temperature, t("stock.acidEvidence"), ...reasons, t("stock.acidSafety")].filter(Boolean);
   }
   const dose = row.estimated_product_liters == null

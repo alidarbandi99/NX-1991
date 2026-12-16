@@ -991,10 +991,4 @@ export default {
   "stock.supersaturationAdvice": "مدل برای این فازها فوق‌اشباع نشان می‌دهد: {phases}. مخلوط را در دمای گزارش‌شده پیش از مصرف بررسی کنید.",
   "editor.liquidDensity": "چگالی کود مایع (g/mL)",
   "editor.liquidDensityHint": "چگالی را از برچسب کود مایع بخوانید. برای نمونه، ۱٫۲۵ کیلوگرم بر لیتر برابر ۱٫۲۵ گرم بر میلی‌لیتر است.",
-  "stock.acidReason.temperature_out_of_model_range": "دمای آب خارج از محدوده معتبر مدل است.",
-  "stock.acidReason.acid_cannot_raise_ph": "pH هدف باید از pH اندازه‌گیری‌شده ورودی بیشتر نباشد.",
-  "stock.acidReason.unsupported_inventory": "برخی گونه‌های این آزمایش آب در مدل برآورد اسید پوشش داده نمی‌شوند.",
-  "stock.acidReason.ambiguous_alkalinity": "قلیائیت کلِ اندازه‌گیری‌شدهٔ مخلوط آب را وارد کنید.",
-  "stock.acidReason.ambiguous_carbon": "قلیائیت کل یا کربن معدنی را وارد کنید. فقط یکی از این دو مبنا را به کار ببرید.",
-  "stock.acidReason.measured_pH_and_explicit_charge_disagree": "pH اندازه‌گیری‌شده و بار یونی واردشده با هم سازگار نیستند."
 };
