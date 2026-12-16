@@ -67,3 +67,25 @@ def _pair_risks(left: Fertilizer, right: Fertilizer) -> list[str]:
         if first.get("SiO2", 0) > 0:
             risks.add("silicon")
     return sorted(risks)
+
+
+def review_tank_compatibility(tank, fertilizers, pairs, finding):
+    """Apply existing pair and measured-pH preparation reviews without changing their evidence gates."""
+    names = {i["name"] for i in tank["ingredients"]}
+    ph = (tank.get("chemistry_evidence") or {}).get("measured_ph")
+    if not tank.get("prepared") and tank.get("role", "fertilizer") == "fertilizer":
+        tank["preparation_guide"] = _preparation_guide(names, fertilizers)
+    for name in sorted(names):
+        if metal_form(fertilizers[name]) in CHELATES and ph is not None and ph <= 3.5:
+            finding("chelate_low_ph", [name], tank["id"])["blocks_export"] = True
+    for (left, right), risks in pairs.items():
+        if left in names and right in names:
+            issue = finding("pair_risk", [left, right], tank["id"], risks)
+            if risks == ["magnesium_phosphorus"] and any(
+                _family(fertilizers[n]) == "magnesium_sulfate" for n in (left, right)
+            ):
+                issue["measured_stock_ph"] = ph
+                issue["ph_condition"] = "unknown" if ph is None else ("met" if ph <= 5 else "exceeded")
+                issue["evidence"] = "Haifa two-tank MgSO4 + P; pH condition only"
+                if ph is not None and ph > 5:
+                    issue["blocks_export"] = True

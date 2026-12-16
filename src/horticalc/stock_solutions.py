@@ -8,11 +8,9 @@ from itertools import combinations
 
 from . import stock_solubility
 from .chemistry import Fertilizer
-from .material_quality import (
-    assay_fingerprint,
-    audit_material,
-    catalogue_reference_material,
-)
+from .material_quality import assay_fingerprint as assay_fingerprint
+from .material_quality import audit_material
+from .material_quality import catalogue_reference_material as catalogue_reference_material
 from .nutrition_calculation import compute_solution
 from .snapshot_identity import material_fingerprint
 from .stock_acid import AcidProduct as AcidProduct
@@ -26,9 +24,11 @@ from .stock_chemistry import PREPARATION_TEMPERATURE_C as PREPARATION_TEMPERATUR
 from .stock_chemistry import _effective_liquid_state, _recipe_linked_chemistry, assess_stock_points
 from .stock_compatibility import CHELATES as CHELATES
 from .stock_compatibility import METAL_SALTS as METAL_SALTS
-from .stock_compatibility import _family, _pair_risks, _preparation_guide
+from .stock_compatibility import _family as _family
+from .stock_compatibility import _pair_risks, review_tank_compatibility
+from .stock_compatibility import _preparation_guide as _preparation_guide
 from .stock_compatibility import metal_form as metal_form
-from .stock_delivery_balance import _stock_delivery_mass_balance
+from .stock_delivery_balance import _stock_delivery_mass_balance, complete_tank_delivery
 from .stock_delivery_balance import dilute_stock_water as dilute_stock_water
 from .stock_injection import _controller_draft as _controller_draft
 from .stock_injection import _pump_target as _pump_target
@@ -56,7 +56,8 @@ from .stock_preparation_evidence import preparation_snapshot as preparation_snap
 from .stock_preparation_evidence import prepared_acid_receipt
 from .stock_preparation_evidence import verify_prepared_acid_receipt as verify_prepared_acid_receipt
 from .stock_solubility import _solubility_comparison_signature as _solubility_comparison_signature
-from .stock_solubility import screen_stock_solubility, screen_stock_temperature_range
+from .stock_solubility import screen_stock_solubility as screen_stock_solubility
+from .stock_solubility import screen_stock_temperature_range as screen_stock_temperature_range
 from .stock_solubility import stock_material_solubility_evidence as stock_material_solubility_evidence
 from .validation import non_negative_float, positive_float
 
@@ -153,72 +154,7 @@ def plan_stock_solutions(
             per_liter = positive_float(dose / liters * tank["factor"], "stock concentration")
             item["stock_amount"] = positive_float(per_liter * tank["liters"], "stock amount")
             item["stock_amount_per_l"] = per_liter
-            reference = catalogue_reference_material(material, stock_solubility._references())
-            reference_fingerprint = material_fingerprint(reference)
-            reference_options = {
-                "assay_fingerprint": assay_fingerprint(reference),
-                "comparison_signature": _solubility_comparison_signature(material),
-                "reference_temperatures": (
-                    tank.get("temperature_min_c"),
-                    tank.get("temperature_c"),
-                    tank.get("temperature_max_c"),
-                ),
-                "product_document_id": item["material_quality"]
-                .get("commercial_evidence", {})
-                .get("selected_document_id"),
-                "water_mass_kg_per_l": (
-                    tank["preparation_water_mass_kg"] / tank["liters"]
-                    if tank.get("preparation_water_mass_kg")
-                    else None
-                ),
-                "water_liters_per_l": (
-                    tank["preparation_water_liters"] / tank["liters"] if tank.get("preparation_water_liters") else None
-                ),
-            }
-            item["solubility"] = screen_stock_solubility(
-                reference.name,
-                item["unit"],
-                per_liter,
-                tank.get("temperature_c"),
-                reference_fingerprint,
-                **reference_options,
-            )
-            screen = item["solubility"]
-            if tank.get("temperature_min_c") is not None or tank.get("temperature_max_c") is not None:
-                screen["temperature_range"] = screen_stock_temperature_range(
-                    reference.name,
-                    item["unit"],
-                    per_liter,
-                    tank.get("temperature_min_c"),
-                    tank.get("temperature_c"),
-                    tank.get("temperature_max_c"),
-                    reference_fingerprint,
-                    **reference_options,
-                )
-            samples = [screen, *screen.get("temperature_range", {}).get("samples", [])]
-            for sample in samples:
-                if sample.get("aqueous_dose"):
-                    sample["aqueous_dose"]["nominal_mass_g_in_tank"] = (
-                        sample["aqueous_dose"]["nominal_mass_g_per_l"] * tank["liters"]
-                    )
-                for prefix in ("reference", "analogue", "comparison"):
-                    limit_key = "limit_g_per_l" if prefix == "reference" else f"{prefix}_limit_g_per_l"
-                    limit = sample.get(limit_key)
-                    if limit is not None:
-                        sample[f"{prefix}_limit_g_in_tank"] = limit * tank["liters"]
-                        sample[f"{prefix}_headroom_g_in_tank"] = (limit - per_liter) * tank["liters"]
-            exceeded = [sample for sample in samples if sample["status"] == "above_reference"]
-            if exceeded:
-                issue = finding("solubility_exceeds_screen", [name], tank=assignment)
-                documented = [
-                    sample for sample in exceeded if sample["reference_limit_kind"] != "historical_density_one_screen"
-                ]
-                issue["blocks_export"] = bool(documented)
-                worst = min(documented or exceeded, key=lambda sample: sample["limit_g_per_l"])
-                issue["actual_g_per_l"] = per_liter
-                issue["limit_g_per_l"] = worst["limit_g_per_l"]
-                issue["temperature_c"] = worst["temperature_c"]
-                issue["reference_limit_kind"] = worst["reference_limit_kind"]
+            stock_solubility.review_preparation_solubility(item, material, tank, per_liter, name, assignment, finding)
             tank["ingredients"].append(item)
         elif assignment is None:
             finding("unassigned", [name])
@@ -244,60 +180,8 @@ def plan_stock_solutions(
             tank["preparation_water_density_kg_per_l"] = (
                 tank["preparation_water_mass_kg"] / tank["preparation_water_liters"]
             )
-        names = {i["name"] for i in tank["ingredients"]}
-        ph = (tank.get("chemistry_evidence") or {}).get("measured_ph")
-        if not tank.get("prepared") and tank.get("role", "fertilizer") == "fertilizer":
-            tank["preparation_guide"] = _preparation_guide(names, fertilizers)
-        for name in sorted(names):
-            if metal_form(fertilizers[name]) in CHELATES and ph is not None and ph <= 3.5:
-                finding("chelate_low_ph", [name], tank["id"])["blocks_export"] = True
-        for (left, right), risks in pairs.items():
-            if left in names and right in names:
-                issue = finding("pair_risk", [left, right], tank["id"], risks)
-                if risks == ["magnesium_phosphorus"] and any(
-                    _family(fertilizers[n]) == "magnesium_sulfate" for n in (left, right)
-                ):
-                    issue["measured_stock_ph"] = ph
-                    issue["ph_condition"] = "unknown" if ph is None else ("met" if ph <= 5 else "exceeded")
-                    issue["evidence"] = "Haifa two-tank MgSO4 + P; pH condition only"
-                    if ph is not None and ph > 5:
-                        issue["blocks_export"] = True
-        tank["total_solid_grams"] = math.fsum(
-            item["stock_amount"] for item in tank["ingredients"] if item["unit"] == "g"
-        )
-        tank["total_solid_grams_per_l"] = tank["total_solid_grams"] / tank["liters"]
-        liquid_ml = sum(item["stock_amount"] for item in tank["ingredients"] if item["unit"] == "mL")
-        tank["total_liquid_ml"] = liquid_ml
-        if liquid_ml > tank["liters"] * 1000:
-            raise ValueError(f"Liquid ingredients exceed the finished volume of stock {tank['id']}")
-        tank["dose_ml"] = positive_float(liters / tank["factor"] * 1000, "stock dose")
-        available = tank["prepared"]["available_liters"] if tank.get("prepared") is not None else tank["liters"]
-        if tank.get("prepared") is not None:
-            tank["available_liters"] = available
-            if tank["prepared"].get("actual_liters") is not None:
-                tank["actual_liters"] = tank["prepared"]["actual_liters"]
-        tank["capacity_liters"] = non_negative_float(available * tank["factor"], "stock capacity")
-        tank["capacity_final_m3"] = tank["capacity_liters"] / 1000
-        tank["dose_l_per_final_m3"] = tank["dose_ml_per_l"]
-        if tank.get("injection_flow_l_per_h") is not None and settings.final_flow_l_per_h is None:
-            raise ValueError("Injector flow requires the final solution flow")
-        if settings.final_flow_l_per_h is not None:
-            expected = settings.final_flow_l_per_h / tank["factor"]
-            tank["required_injection_flow_l_per_h"] = expected
-            entered = tank.get("injection_flow_l_per_h")
-            if entered is not None and abs(entered - expected) > 1e-8 * expected:
-                finding("injection_flow_mismatch", [], tank=tank["id"])
-        for ingredient in tank["ingredients"]:
-            ingredient["reconstructed_batch_amount"] = (
-                ingredient["stock_amount"] * (tank["dose_ml"] / 1000) / tank["liters"]
-            )
-            if (
-                abs(ingredient["recipe_amount"] - ingredient["reconstructed_batch_amount"])
-                > 1e-8 * ingredient["recipe_amount"]
-            ):
-                raise ValueError("Stock mass balance failed")
-        if tank["dose_ml"] > available * 1000:
-            finding("insufficient_stock", [], tank=tank["id"])
+        review_tank_compatibility(tank, fertilizers, pairs, finding)
+        complete_tank_delivery(tank, liters, settings, finding)
 
     for item in split_items.values():
         item["reconstructed_batch_amount"] = math.fsum(part["reconstructed_batch_amount"] for part in item["parts"])

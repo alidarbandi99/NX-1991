@@ -6,6 +6,7 @@ from .chemistry import ALLOWED_TARGET_KEYS
 from .nutrition_calculation import compute_solution
 from .nutrition_water import normalize_water_profile
 from .stock_models import StockWater
+from .validation import non_negative_float, positive_float
 from .water_evidence import WaterValue, parse_water_value, validate_water_values
 
 
@@ -197,3 +198,43 @@ def _session_delivery_plan(plan, mode):
         "stock_injected_liters": math.fsum(required.values()),
     }
     return {**plan, "tanks": tanks, "delivery": delivery, "final_solution": None}, review
+
+
+def complete_tank_delivery(tank, liters, settings, finding):
+    """Calculate the existing tank volume, delivery reconstruction and capacity checks."""
+    tank["total_solid_grams"] = math.fsum(
+        item["stock_amount"] for item in tank["ingredients"] if item["unit"] == "g"
+    )
+    tank["total_solid_grams_per_l"] = tank["total_solid_grams"] / tank["liters"]
+    liquid_ml = sum(item["stock_amount"] for item in tank["ingredients"] if item["unit"] == "mL")
+    tank["total_liquid_ml"] = liquid_ml
+    if liquid_ml > tank["liters"] * 1000:
+        raise ValueError(f"Liquid ingredients exceed the finished volume of stock {tank['id']}")
+    tank["dose_ml"] = positive_float(liters / tank["factor"] * 1000, "stock dose")
+    available = tank["prepared"]["available_liters"] if tank.get("prepared") is not None else tank["liters"]
+    if tank.get("prepared") is not None:
+        tank["available_liters"] = available
+        if tank["prepared"].get("actual_liters") is not None:
+            tank["actual_liters"] = tank["prepared"]["actual_liters"]
+    tank["capacity_liters"] = non_negative_float(available * tank["factor"], "stock capacity")
+    tank["capacity_final_m3"] = tank["capacity_liters"] / 1000
+    tank["dose_l_per_final_m3"] = tank["dose_ml_per_l"]
+    if tank.get("injection_flow_l_per_h") is not None and settings.final_flow_l_per_h is None:
+        raise ValueError("Injector flow requires the final solution flow")
+    if settings.final_flow_l_per_h is not None:
+        expected = settings.final_flow_l_per_h / tank["factor"]
+        tank["required_injection_flow_l_per_h"] = expected
+        entered = tank.get("injection_flow_l_per_h")
+        if entered is not None and abs(entered - expected) > 1e-8 * expected:
+            finding("injection_flow_mismatch", [], tank=tank["id"])
+    for ingredient in tank["ingredients"]:
+        ingredient["reconstructed_batch_amount"] = (
+            ingredient["stock_amount"] * (tank["dose_ml"] / 1000) / tank["liters"]
+        )
+        if (
+            abs(ingredient["recipe_amount"] - ingredient["reconstructed_batch_amount"])
+            > 1e-8 * ingredient["recipe_amount"]
+        ):
+            raise ValueError("Stock mass balance failed")
+    if tank["dose_ml"] > available * 1000:
+        finding("insufficient_stock", [], tank=tank["id"])

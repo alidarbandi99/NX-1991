@@ -768,3 +768,73 @@ def stock_material_solubility_evidence(material, molar_masses):
         "reference_available" if result.get("reason") == "missing_temperature" else "unresolved"
     )
     return result
+
+
+def review_preparation_solubility(item, material, tank, per_liter, name, assignment, finding):
+    """Attach the existing single-material screens and qualified reference findings to a preparation item."""
+    reference = catalogue_reference_material(material, _references())
+    reference_fingerprint = material_fingerprint(reference)
+    reference_options = {
+        "assay_fingerprint": assay_fingerprint(reference),
+        "comparison_signature": _solubility_comparison_signature(material),
+        "reference_temperatures": (
+            tank.get("temperature_min_c"),
+            tank.get("temperature_c"),
+            tank.get("temperature_max_c"),
+        ),
+        "product_document_id": item["material_quality"]
+        .get("commercial_evidence", {})
+        .get("selected_document_id"),
+        "water_mass_kg_per_l": (
+            tank["preparation_water_mass_kg"] / tank["liters"]
+            if tank.get("preparation_water_mass_kg")
+            else None
+        ),
+        "water_liters_per_l": (
+            tank["preparation_water_liters"] / tank["liters"] if tank.get("preparation_water_liters") else None
+        ),
+    }
+    item["solubility"] = screen_stock_solubility(
+        reference.name,
+        item["unit"],
+        per_liter,
+        tank.get("temperature_c"),
+        reference_fingerprint,
+        **reference_options,
+    )
+    screen = item["solubility"]
+    if tank.get("temperature_min_c") is not None or tank.get("temperature_max_c") is not None:
+        screen["temperature_range"] = screen_stock_temperature_range(
+            reference.name,
+            item["unit"],
+            per_liter,
+            tank.get("temperature_min_c"),
+            tank.get("temperature_c"),
+            tank.get("temperature_max_c"),
+            reference_fingerprint,
+            **reference_options,
+        )
+    samples = [screen, *screen.get("temperature_range", {}).get("samples", [])]
+    for sample in samples:
+        if sample.get("aqueous_dose"):
+            sample["aqueous_dose"]["nominal_mass_g_in_tank"] = (
+                sample["aqueous_dose"]["nominal_mass_g_per_l"] * tank["liters"]
+            )
+        for prefix in ("reference", "analogue", "comparison"):
+            limit_key = "limit_g_per_l" if prefix == "reference" else f"{prefix}_limit_g_per_l"
+            limit = sample.get(limit_key)
+            if limit is not None:
+                sample[f"{prefix}_limit_g_in_tank"] = limit * tank["liters"]
+                sample[f"{prefix}_headroom_g_in_tank"] = (limit - per_liter) * tank["liters"]
+    exceeded = [sample for sample in samples if sample["status"] == "above_reference"]
+    if exceeded:
+        issue = finding("solubility_exceeds_screen", [name], tank=assignment)
+        documented = [
+            sample for sample in exceeded if sample["reference_limit_kind"] != "historical_density_one_screen"
+        ]
+        issue["blocks_export"] = bool(documented)
+        worst = min(documented or exceeded, key=lambda sample: sample["limit_g_per_l"])
+        issue["actual_g_per_l"] = per_liter
+        issue["limit_g_per_l"] = worst["limit_g_per_l"]
+        issue["temperature_c"] = worst["temperature_c"]
+        issue["reference_limit_kind"] = worst["reference_limit_kind"]
