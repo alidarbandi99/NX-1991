@@ -6,24 +6,7 @@ import { jpegPagesPdf, paperPalette, createReportPage, capturePage, wrapParagrap
   pageWidth as width, pageHeight as height } from "./report_pages.js";
 export { jpegPagesPdf };
 
-// Use the report's own cells. Splitting the clipboard version on pipes loses
-// multiline commercial labels and may detach a dose from its material.
-async function nutritionBlocks(model) {
-  const {reportSectionText}=await import("./farmer_report_format.js");
-  const [prep,...rest]=model.sections;
-  const blocks=[{heading:model.title},model.statusTitle,...model.notices,model.context,
-    ...reportSectionText({...prep,children:[]})];
-  for(const scope of prep.children) {
-    blocks.push({heading:scope.title},...(scope.leadLines||[]));
-    if(scope.rows?.length)blocks.push({cells:scope.headers,header:true,scope:scope.title},
-      ...scope.rows.map(cells=>({cells,scope:scope.title})));
-    blocks.push(...(scope.lines||[]));
-    for(const child of scope.children||[])blocks.push(...reportSectionText(child));
-  }
-  for(const section of rest)blocks.push({heading:section.title},...reportSectionText(section).slice(1));
-  return blocks.filter(x=>x!=null);
-}
-export async function makeTextPagesPdf(text,rtl,model) {
+export async function makeTextPagesPdf(text,rtl,content) {
   const colors = paperPalette();
   const typography = await loadReportTypography(rtl);
   const margin=84,lineHeight=typography.lineHeight,pages=[];
@@ -47,21 +30,21 @@ export async function makeTextPagesPdf(text,rtl,model) {
     ctx.fillStyle=colors.background;ctx.fillText(title,rtl?width-margin-16:margin+16,y+3,width-2*margin-32);
     ctx.fillStyle=colors.text;y+=60;
   }
-  const blocks=model?await nutritionBlocks(model):text.split("\n");
+  const blocks=content ?? text.split("\n");
   for(const para of blocks) {
     if(para.heading!=null) {
       if(y>height-margin-240){await finish();start();}
       y+=12;band(para.heading);continue;
     }
     if(para.cells) {
-      const [name,amount]=para.cells;
-      const labels=name.split("\n");
+      const [leftCell,rightCell]=para.cells;
+      const labels=leftCell.split("\n");
       if(y+labels.length*lineHeight+10>height-margin){await finish();start();band(para.scope);}
       ctx.fillStyle=para.header?colors.band:colors.row;
       ctx.fillRect(margin,y-28,width-2*margin,labels.length*lineHeight+6);
       ctx.fillStyle=colors.text;
       ctx.textAlign=rtl?"left":"right";
-      ctx.fillText(amount,rtl?margin+14:width-margin-14,y,310);
+      ctx.fillText(rightCell,rtl?margin+14:width-margin-14,y,310);
       ctx.textAlign=rtl?"right":"left";
       for(const label of labels){
         ctx.direction=rtl&&/[\u0600-\u06ff]/u.test(label)?"rtl":"ltr";

@@ -1,6 +1,6 @@
 import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { createFertilizerPicker } from "./fertilizer_picker.js";
-import { reportMaterial } from "../farmer_report_format.js";
+import { reportMaterial } from "./nutrition_report_content.js";
 import { downloadFarmerText } from "../farmer_report.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
 import { createTissueContextView } from "../science_context_view.js";

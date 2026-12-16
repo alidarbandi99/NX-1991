@@ -50,6 +50,55 @@ class Markup(HTMLParser):
         a=dict(attrs);self.rows.append((self.getpos()[0],tag,a))
     handle_startendtag=handle_starttag
 
+def service_inventory(files, owners, central, edges, issue):
+    """Trace consumption through shared modules only. Missing evidence is never a pass."""
+    domains = PROFILE['domain_order']
+    labels = PROFILE['service_labels']
+    anchors = PROFILE['service_anchors']
+    providers = collections.defaultdict(list)
+    for service, paths in central.items():
+        anchor = anchors.get(service)
+        if anchor not in paths:
+            issue('missing-service-provider', anchor or 'scripts/architecture-manager/ownership.json', 0, service)
+        for path in paths:
+            if owners[path] != 'shared':
+                issue('provider-ownership-conflict', path, 0, service, actual_owner=owners[path])
+            else:
+                providers[path].append(service)
+    links = collections.defaultdict(set)
+    for edge in edges:
+        source, target = edge['from'], edge['to']
+        if owners[target] in domains and any(
+            service in ('report_export_print', 'graphics', 'calendar') for service in providers.get(source, ())
+        ):
+            issue('domain-import-in-renderer', source, edge['line'], edge, canonical_owner=owners[target])
+        if edge['kind'] != 'type-only' and owners[target] == 'shared':
+            links[edge['from']].add(edge['to'])
+    rows = {}
+    for domain in domains:
+        owned = sorted(path for path, current in owners.items() if current == domain)
+        if not owned:
+            issue('missing-domain-owner', 'scripts/architecture-manager/ownership.json', 0, domain)
+        routes = {name: None for name in labels}
+        queue = collections.deque((path,) for path in owned)
+        visited = set()
+        while queue:
+            route = queue.popleft()
+            current = route[-1]
+            if current in visited:
+                continue
+            visited.add(current)
+            for service in providers.get(current, ()):
+                if routes[service] is None:
+                    routes[service] = list(route)
+            for target in sorted(links.get(current, ())):
+                if target not in visited:
+                    queue.append(route + (target,))
+        rows[domain] = {'owner': PROFILE['domains'][domain]['fa'], 'files': len(owned), 'paths': routes}
+    return {'services': labels, 'providers': anchors, 'domains': rows,
+            'scope': 'Static paths only. Null means no explicit path. Shell, inherited CSS and runtime injection require separate evidence.'}
+
+
 def scan(root):
     files=inventory(root); issues=[]; edges=[]; symbols=[]; sites=[]; raw={}; refs=[]; duplicates=collections.defaultdict(list); tokens=set(); token_uses=[]; catalog_checks=[]; category=collections.Counter(); file_owners={p:owner(p) for p in files}; central={s:[p for p in files if s in services(p)] for s in PROFILE['central_services']}
     def issue(kind,p,line,evidence,**extra):
@@ -193,6 +242,7 @@ def scan(root):
             if prop in ('font','font-size','font-weight','font-family','line-height','letter-spacing') and 'var(' not in v and v not in ('inherit','initial','unset','normal'):issue('typography-literal-review',p,d['line'],d)
     for k,group in duplicates.items():
         if len(group)>1:issue('duplicate-python-body-review',group[0][0],group[0][1],group,body_hash=k)
+    service_map = service_inventory(files, file_owners, central, edges, issue)
     for e in edges:
         a,b=owner(e['from']),owner(e['to'])
         if a!=b and a not in ('shared','evidence','unknown') and b not in ('shared','evidence','unknown'):
@@ -265,6 +315,7 @@ def scan(root):
                 layers[layer].append(path)
     cross = [x for x in issues if x['kind']=='cross-domain-interface-review']
     metrics = {
+        'domain_service_map':service_map,
         'functional_owner_inventory':summary['owner_file_counts'],
         'physical_locations':locations, 'layer_candidates_by_path':dict(layers),
         'public_destination_candidates':sum(x['known_public'] for x in cross),
@@ -365,7 +416,7 @@ def main():
             if args.auto_moves:
                 moves.extend({'source':p,'destination':r['destination']+Path(p).name,'sha256':before['files'][p]} for r in PROFILE['auto_move_rules'] if not r.get('require_explicit_review',True) for p in before['files'] if match(p,[r['source']]))
             mapping,rejected=relocate(work,before,parsed,moves);token_changes=repair_tokens(work,{'files':inventory(work)}) if args.auto_tokens else [];after,_=scan(work)
-            fail_kinds={'private-symbol-import','catalog-overwrite-review','catalog-local-key-review','catalog-placeholder-review','parse-error','unresolved-js-import','unresolved-python-import','unresolved-markup-reference','dependency-cycle-review'}
+            fail_kinds={'domain-import-in-renderer','missing-service-provider','missing-domain-owner','provider-ownership-conflict','private-symbol-import','catalog-overwrite-review','catalog-local-key-review','catalog-placeholder-review','parse-error','unresolved-js-import','unresolved-python-import','unresolved-markup-reference','dependency-cycle-review'}
             def key(x):return (x['kind'],x['path'],json.dumps(x['evidence'],sort_keys=True,ensure_ascii=False))
             old={key(x) for x in before['issues'] if x['kind'] in fail_kinds};new={key(x) for x in after['issues'] if x['kind'] in fail_kinds}-old
             unchanged=all(after['files'].get(p)==h for p,h in before['files'].items() if protected(p))

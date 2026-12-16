@@ -1,10 +1,10 @@
 import { bindScientificViewport } from "./gestures.js";
 const ns = "http://www.w3.org/2000/svg";
-const ringColors = ["var(--ag-chart-soil-sand)", "var(--ag-chart-soil-silt)", "var(--ag-chart-soil-clay)"];
 
-export function svgNode(tag, attrs, parent) {
+export function svgNode(tag, attrs, parent, text) {
   const node = document.createElementNS(ns, tag);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
   if (parent) parent.append(node);
   return node;
 }
@@ -34,21 +34,21 @@ function card(label) {
 }
 
 export function reportDial({ label, value, unit, low, high, format, note, bands = [] }) {
-  if (!Number.isFinite(value)) return null;
+  if (![value, low, high].every(Number.isFinite) || high <= low) return null;
   low = Math.min(low, value);
   high = Math.max(high, value);
   const fraction = Math.PI * (1 - (value - low) / (high - low));
   const result = card(label);
   const graph = svgNode("svg", { viewBox: "0 0 160 91", "aria-hidden": "true", class: "lab-gauge" }, result);
   svgNode("path", { d: "M12 79a68 68 0 0 1 136 0", fill: "none", stroke: "currentColor", "stroke-width": 9, "stroke-linecap": "round", opacity: 0.26 }, graph);
-  const colors = { cool: "var(--ag-cyan)", warm: "var(--ag-amber)", green: "var(--ag-green)", adequate: "var(--ag-green)", slightly_alkaline: "var(--ag-green-active)", non_saline: "var(--ag-green)", slight_salinity: "var(--ag-climate)", moderate_salinity: "var(--ag-amber)", strong_salinity: "var(--ag-danger)", extreme_salinity: "var(--ag-danger-strong)", acidic: "var(--ag-amber)", alkaline: "var(--ag-amber)", low: "var(--ag-amber)", high: "var(--ag-amber)" };
+  const colors = {"cool": "var(--ag-cyan)", "warm": "var(--ag-amber)", "green": "var(--ag-green)", "adequate": "var(--ag-green)", "low": "var(--ag-amber)", "high": "var(--ag-amber)"};
   let start = low;
   for (const band of bands) {
     const end = Math.min(high, band.upper ?? high);
     if (end > start) {
       const angle = x => Math.PI * (1 - (x - low) / (high - low));
       const a = angle(start), b = angle(end);
-      svgNode("path", { d: "M" + (80 + 68 * Math.cos(a)) + " " + (79 - 68 * Math.sin(a)) + " A68 68 0 0 1 " + (80 + 68 * Math.cos(b)) + " " + (79 - 68 * Math.sin(b)), fill: "none", stroke: colors[band.status] || "var(--ag-muted)", "stroke-width": 9 }, graph);
+      svgNode("path", { d: "M" + (80 + 68 * Math.cos(a)) + " " + (79 - 68 * Math.sin(a)) + " A68 68 0 0 1 " + (80 + 68 * Math.cos(b)) + " " + (79 - 68 * Math.sin(b)), fill: "none", stroke: band.color || colors[band.status] || "var(--ag-muted)", "stroke-width": 9 }, graph);
     }
     start = Math.max(start, end);
   }
@@ -63,7 +63,7 @@ export function reportDial({ label, value, unit, low, high, format, note, bands 
   return result;
 }
 
-export function reportDonut(label, series, format) {
+export function reportDonut(label, series, format, ringColors = []) {
   if (!series.every(([, value]) => Number.isFinite(value) && value >= 0)) return null;
   const total = series.reduce((sum, [, value]) => sum + value, 0);
   if (total <= 0) return null;
@@ -73,7 +73,7 @@ export function reportDonut(label, series, format) {
   let offset = 0;
   series.forEach(([name, value], index) => {
     const length = value / total * circumference;
-    svgNode("circle", { cx: 50, cy: 50, r: 37, fill: "none", stroke: ringColors[index], "stroke-width": 17,
+    svgNode("circle", { cx: 50, cy: 50, r: 37, fill: "none", stroke: ringColors[index] ?? "var(--ag-muted)", "stroke-width": 17,
       transform: "rotate(-90 50 50)", "stroke-dasharray": length + " " + circumference, "stroke-dashoffset": -offset }, graph);
     offset += length;
     result.append(reportElement("small", name + " · " + format(value) + "%"));

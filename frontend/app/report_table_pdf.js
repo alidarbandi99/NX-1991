@@ -13,7 +13,12 @@ export async function makeTablePagesPdf(blocks,rtl) {
     neutral: [colors["neutral-bg"], colors.neutral],
   };
   const margin=64,usable=width-2*margin,pages=[];
-  const widths=[.25,.17,.13,.16,.13,.16].map(x=>x*usable);
+  // The six-column report layout keeps its established print proportions.
+  // Other table shapes share the same renderer without inheriting those widths.
+  function columnWidths(count) {
+    const fractions = count === 6 ? [.25,.17,.13,.16,.13,.16] : Array(count).fill(1/count);
+    return fractions.map(fraction => fraction * usable);
+  }
   let ctx,y;
   function start(){
     ctx = createReportPage(colors.background);
@@ -30,12 +35,12 @@ export async function makeTablePagesPdf(blocks,rtl) {
       return lines.length ? lines : [""];
     });
   }
-  function drawCells(row,lines,rowHeight){
+  function drawCells(row,lines,rowHeight,widths){
     let x=rtl?width-margin:margin;
     for(let i=0;i<lines.length;i++){
       const w=widths[i],left=rtl?x-w:x;
       const [bg,ink]=palette[row.tone]||palette.neutral;
-      const colored=row.tone==="header"||i===1||i===5;
+      const colored=row.tone==="header"||i===1||i===widths.length-1;
       ctx.fillStyle=colored?bg:colors.background;ctx.fillRect(left,y,w,rowHeight);
       ctx.strokeStyle=colors.rule;ctx.strokeRect(left,y,w,rowHeight);
       ctx.fillStyle=colored?ink:colors.ink;
@@ -45,6 +50,10 @@ export async function makeTablePagesPdf(blocks,rtl) {
     y+=rowHeight;
   }
   async function drawTable(rows){
+    if (!rows.length) return;
+    const count = Math.max(...rows.map(row => row.cells.length));
+    if (!count) return;
+    const widths = columnWidths(count);
     const header=rows[0];
     const layout=row=>row.cells.map((cell,i)=>wrap(cell,widths[i]-18));
     for(const row of rows){
@@ -52,9 +61,9 @@ export async function makeTablePagesPdf(blocks,rtl) {
       const lines=layout(row),rowHeight=Math.max(...lines.map(a=>a.length))*typography.tableLineHeight+14;
       if(y+rowHeight>height-margin){
         await finish();start();ctx.font=typography.table;
-        if(row!==header){const hl=layout(header);drawCells(header,hl,Math.max(...hl.map(a=>a.length))*typography.tableLineHeight+14);}
+        if(row!==header){const hl=layout(header);drawCells(header,hl,Math.max(...hl.map(a=>a.length))*typography.tableLineHeight+14,widths);}
       }
-      drawCells(row,lines,rowHeight);
+      drawCells(row,lines,rowHeight,widths);
     }
     y+=24;
   }

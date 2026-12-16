@@ -560,7 +560,11 @@
     "frontend/styles/dashboard-mobile.css",
     "frontend/styles/home-v3.css",
     "src/horticalc/industrial/**",
-    "api/industrial/**"
+    "api/industrial/**",
+    "frontend/i18n/**",
+    "src/horticalc/nutrition/metrics.py",
+    "frontend/app/report*.js",
+    "frontend/app/farmer_report*.js"
   ],
   "shared_core": [
     "frontend/index.html",
@@ -579,12 +583,16 @@
     "Climate and independent water lab must not send scientific data or commands into Nutrition, tanks or PLC. Dashboard/Atlas read-only displays are allowed.",
     "Soil/tissue validated context transfers to nutrition are optional, default-off; no automatic physical command.",
     "Industrial safety gates and scientific banks are protected against automatic edits.",
-    "For non-climate domains, current flat file families are canonical candidates; do not create new folder layouts without a reviewed contract.",
+    "New domain work belongs under its dedicated roots. Existing shared-parent modules need explicit ownership; a shared parent does not establish a shared provider.",
     "Shared translation runtime, palette, typography, storage and shell remain central. File-path classification is not semantic acceptance."
   ],
   "central_services": {
     "language_translation": [
-      "frontend/i18n/**"
+      "frontend/i18n/runtime.js",
+      "frontend/i18n/catalogs.js",
+      "frontend/i18n/locale_columns.js",
+      "frontend/i18n/structured_labels.js",
+      "frontend/i18n/dom_bindings.js"
     ],
     "palette": [
       "frontend/styles/agrinest-palette.css",
@@ -593,7 +601,8 @@
     "typography": [
       "frontend/app/typography.js",
       "frontend/fonts/**",
-      "frontend/styles/agrinest-palette.css"
+      "frontend/styles/agrinest-palette.css",
+      "frontend/styles/base.css"
     ],
     "layout_spacing_shell": [
       "frontend/styles/base.css",
@@ -625,14 +634,18 @@
       "frontend/app/units.js",
       "src/horticalc/units.py",
       "src/horticalc/validation.py",
-      "src/horticalc/nutrition/metrics.py"
+      "frontend/i18n/units.js"
     ],
     "report_export_print": [
-      "frontend/app/report*.js",
-      "frontend/styles/lab-report.css",
-      "frontend/app/farmer_report*.js",
+      "frontend/app/report_export.js",
+      "frontend/app/report_pages.js",
+      "frontend/app/report_table_pdf.js",
+      "frontend/app/report_text_pdf.js",
+      "frontend/app/farmer_report.js",
+      "frontend/app/farmer_report_format.js",
       "frontend/app/science_report_export.js",
-      "frontend/app/download.js"
+      "frontend/app/download.js",
+      "frontend/styles/lab-report.css"
     ],
     "api_transport_runtime": [
       "frontend/app/api.js",
@@ -652,9 +665,18 @@
     "activation_security": [
       "src/horticalc/activation.py",
       "src/horticalc/single_instance.py"
+    ],
+    "graphics": [
+      "frontend/app/report_visuals.js",
+      "frontend/app/gestures.js"
+    ],
+    "calendar": [
+      "frontend/app/civil_day.js",
+      "frontend/app/solar_calendar.js",
+      "frontend/i18n/solar_calendar.js"
     ]
   },
-  "central_service_policy": "Shared services and domain-owned translation catalogs are distinct. A match is a location hint, not semantic acceptance. Preserve central runtime and prevent competing owners.",
+  "central_service_policy": "One owner per domain. Translation content, scientific thresholds, chart inputs and report projections stay with the domain. Central infrastructure handles shared operations.",
   "auto_move_rules": [
     {
       "source": "frontend/app/climate_*.js",
@@ -784,6 +806,75 @@
     "src/horticalc/industrial/config_v1.py": [
       "StockSettings",
       "migrate_stock_settings"
+    ],
+    "frontend/app/settings_routes.js": [
+      "preferenceIds",
+      "batchVolumeControlId"
+    ],
+    "frontend/app/climate/index.js": [
+      "readLatestClimateReading",
+      "climateVpdStatusV1",
+      "climateJournalPoints",
+      "readClimateDayV1"
+    ],
+    "frontend/app/mobile_atlas.js": [
+      "mountMobileAtlas"
+    ],
+    "frontend/app/soil/soil_atlas_history.js": [
+      "renderAtlasSoilHistory",
+      "SOIL_SAMPLE_CHANGE",
+      "readAtlasSoilHistoryV1"
+    ],
+    "frontend/app/industrial/industrial_routes.js": [
+      "industrialRoutes"
+    ],
+    "frontend/app/land_fields_v1.js": [
+      "listAtlasFieldsV1"
+    ],
+    "frontend/app/water/dossier_v1.js": [
+      "listDossierRecordsV1"
+    ],
+    "frontend/app/tissue/dossier_v1.js": [
+      "listDossierRecordsV1"
     ]
+  },
+  "domain_order": [
+    "nutrition",
+    "industrial",
+    "climate",
+    "water_lab",
+    "soil",
+    "tissue",
+    "atlas",
+    "settings",
+    "dashboard"
+  ],
+  "service_labels": {
+    "language_translation": "زبان و ترجمه",
+    "palette": "رنگ و پالت",
+    "typography": "فونت و تایپوگرافی",
+    "layout_spacing_shell": "چیدمان و پوسته",
+    "storage_archive": "ذخیره‌سازی",
+    "units_format_validation": "واحدها و اعتبارسنجی",
+    "report_export_print": "موتور چاپ و خروجی",
+    "api_transport_runtime": "رابط و انتقال API",
+    "activation_security": "امنیت و احراز هویت",
+    "dom_notifications_components": "اجزای رابط کاربری",
+    "graphics": "موتور ترسیم گرافیکی",
+    "calendar": "تقویم و تاریخ"
+  },
+  "service_anchors": {
+    "language_translation": "frontend/i18n/runtime.js",
+    "palette": "frontend/styles/agrinest-palette.css",
+    "typography": "frontend/app/typography.js",
+    "layout_spacing_shell": "frontend/app/shell.js",
+    "storage_archive": "frontend/app/storage.js",
+    "units_format_validation": "frontend/app/units.js",
+    "report_export_print": "frontend/app/report_export.js",
+    "api_transport_runtime": "frontend/app/api.js",
+    "dom_notifications_components": "frontend/app/dom.js",
+    "activation_security": "src/horticalc/activation.py",
+    "graphics": "frontend/app/report_visuals.js",
+    "calendar": "frontend/app/civil_day.js"
   }
 }

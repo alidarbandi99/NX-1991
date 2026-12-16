@@ -12,6 +12,7 @@ import { createFarmerReportActions } from "../farmer_report.js";
 import { storageGet, storageSet } from "../storage.js";
 import { sampleId, identifySamples, saveSample, referenceScale } from "./water_lab_display.js";
 import { phGuidance } from "./water_lab_ph.js";
+import { svgNode } from "../report_visuals.js";
 
 const SETTINGS_KEY = "horticalc.waterLab.settings.v1";
 const labels = {
@@ -79,9 +80,9 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     root.append(div);
   }
   function icon(name) {
-    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    const svg=svgNode("svg", {});
     svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("class","wl-icon");svg.setAttribute("aria-hidden","true");
-    const use=document.createElementNS(svg.namespaceURI,"use");use.setAttribute("href","#"+name);svg.append(use);return svg;
+    svgNode("use",{href:"#"+name},svg);return svg;
   }
   function compact(value, digits=settings.precision) {
     return typeof value==="number"?new Intl.NumberFormat(i18n.getLocale(),{maximumFractionDigits:digits,minimumFractionDigits:digits}).format(value):"—";
@@ -118,9 +119,9 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     box.append(head);root.append(box);return box;
   }
   function gauge(a) {
-    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 180 92");svg.setAttribute("class","wl-gauge");svg.setAttribute("role","img");svg.setAttribute("aria-label",a?iwqiText(a):tr("noSample"));
-    const part=(tag,attrs,text)=>{const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;svg.append(n);return n;};
-    const colors=["#e82b10","#ff8b00","#ffca08","#8cce1c","#069e12"], bands=[0,40,55,70,85,100];
+    const svg=svgNode("svg", {});svg.setAttribute("viewBox","0 0 180 92");svg.setAttribute("class","wl-gauge");svg.setAttribute("role","img");svg.setAttribute("aria-label",a?iwqiText(a):tr("noSample"));
+    const part=(tag,attrs,text)=>svgNode(tag,attrs,svg,text);
+    const colors=["var(--ag-chart-water-iwqi-1)","var(--ag-chart-water-iwqi-2)","var(--ag-chart-water-iwqi-3)","var(--ag-chart-water-iwqi-4)","var(--ag-chart-water-iwqi-5)"], bands=[0,40,55,70,85,100];
     const point=v=>[90+73*Math.cos(Math.PI*(1-v/100)),82-73*Math.sin(Math.PI*(1-v/100))];
     for(let i=0;i<5;i++){const [x,y]=point(bands[i]),[x2,y2]=point(bands[i+1]);part("path",{d:`M${x} ${y} A73 73 0 0 1 ${x2} ${y2}`,fill:"none",stroke:colors[i],"stroke-width":13,"stroke-linecap":i===0||i===4?"round":"butt"});}
     if(a?.status==="exact"||a?.status==="bounded"){const vals=a.status==="exact"?[a.value]:[a.lower,a.upper];for(const v of vals){const [x,y]=point(Math.max(0,Math.min(100,v)));part("circle",{cx:x,cy:y,r:5,fill:"var(--ag-background)",stroke:"var(--ag-text)","stroke-width":2});}}
@@ -189,10 +190,10 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     }),root);
   }
   function coloredGauge(title, value, unit, breaks, colors, note) {
-    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    const svg=svgNode("svg", {});
     svg.setAttribute("viewBox","0 0 180 104");svg.setAttribute("class","wl-gauge wl-reading-dial");svg.setAttribute("role","img");
     svg.setAttribute("aria-label",title+" · "+compact(value)+" "+unit);
-    const draw=(tag,attrs,text)=>{const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;svg.append(n);return n;};
+    const draw=(tag,attrs,text)=>svgNode(tag,attrs,svg,text);
     const low=breaks[0],high=breaks.at(-1),point=v=>{const angle=Math.PI*(1-(v-low)/(high-low));return [90+69*Math.cos(angle),82-69*Math.sin(angle)];};
     for(let i=0;i<colors.length;i++){const [x,y]=point(breaks[i]),[x2,y2]=point(breaks[i+1]);draw("path",{d:`M${x} ${y} A69 69 0 0 1 ${x2} ${y2}`,stroke:colors[i],fill:"none","stroke-width":12,"stroke-linecap":"butt"});}
     for(const v of breaks){const [x,y]=point(v);const tx=90+(x-90)*1.13,ty=82+(y-82)*1.13;draw("text",{x:tx,y:ty+3,"text-anchor":"middle","font-size":7,fill:"var(--ag-muted)"},display(v));}
@@ -253,10 +254,10 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     const reading=key=>report?.results.find(r=>r.key===key);
     const ec=measured("ECw"),ph=measured("pH"),sar=a?.sar,alk=a?.alkalinity_meq_L;
     const specs=[
-      ["ec","EC",ec,"dS/m",[0,.25,.75,2.25,Math.max(3,Number.isFinite(ec)?ec:0)],["#08a19b","#7bcf30","#ffc128","#ef8524"],reading("ECw")&&statusLabel(reading("ECw").status)],
-      ["ph","pH",ph,"",[Math.min(5,Number.isFinite(ph)?ph:5),5.8,6.5,7.5,Math.max(9,Number.isFinite(ph)?ph:9)],["#ed853f","#37bc4a","#f6c344","#ef6262"],Number.isFinite(ph)?({acidic:t("caption.reviewAcidity"),optimal:t("caption.managementTarget"),caution:t("caption.caution"),alkaline:t("caption.alkaline")})[phGuidance(String(ph))?.status]:null],
-      ["sar","SAR",sar,"",[0,Math.max(30,Number.isFinite(sar)?sar:0)],["#45b9d1"],a?.ussl.sodium_class],
-      ["alk",t("caption.alkalinity"),alk,"meq/L",[0,Math.max(10,Number.isFinite(alk)?alk:0)],["#45b9d1"],null]
+      ["ec","EC",ec,"dS/m",[0,.25,.75,2.25,Math.max(3,Number.isFinite(ec)?ec:0)],["var(--ag-chart-water-ec-1)","var(--ag-chart-water-ec-2)","var(--ag-chart-water-ec-3)","var(--ag-chart-water-ec-4)"],reading("ECw")&&statusLabel(reading("ECw").status)],
+      ["ph","pH",ph,"",[Math.min(5,Number.isFinite(ph)?ph:5),5.8,6.5,7.5,Math.max(9,Number.isFinite(ph)?ph:9)],["var(--ag-chart-water-ph-1)","var(--ag-chart-water-ph-2)","var(--ag-chart-water-ph-3)","var(--ag-chart-water-ph-4)"],Number.isFinite(ph)?({acidic:t("caption.reviewAcidity"),optimal:t("caption.managementTarget"),caution:t("caption.caution"),alkaline:t("caption.alkaline")})[phGuidance(String(ph))?.status]:null],
+      ["sar","SAR",sar,"",[0,Math.max(30,Number.isFinite(sar)?sar:0)],["var(--ag-chart-water-reading-1)"],a?.ussl.sodium_class],
+      ["alk",t("caption.alkalinity"),alk,"meq/L",[0,Math.max(10,Number.isFinite(alk)?alk:0)],["var(--ag-chart-water-reading-1)"],null]
     ];
     for(const [key,title,value,unit,breaks,colors,note] of specs){const box=overviewCard(summary,title,"reading-gauge");box.classList.add("wl-dial-"+key);box.append(coloredGauge(title,value,unit,breaks,colors,note));}
     renderOverviewExtras(a);syncCommands();

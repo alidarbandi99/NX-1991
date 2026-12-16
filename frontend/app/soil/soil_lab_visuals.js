@@ -1,14 +1,21 @@
 import { bindScientificViewport } from "../gestures.js";
-import { reportElement as element, reportDial, reportDonut, reportVisuals } from "../report_visuals.js";
+import { svgNode as svg, reportElement as element, reportDial, reportDonut, reportVisuals } from "../report_visuals.js";
 
-const ns = "http://www.w3.org/2000/svg";
+const ringColors = ["var(--ag-chart-soil-sand)", "var(--ag-chart-soil-silt)", "var(--ag-chart-soil-clay)"];
+const soilBandColors = Object.freeze({
+  "adequate": "var(--ag-green)",
+  "slightly_alkaline": "var(--ag-green-active)",
+  "non_saline": "var(--ag-green)",
+  "slight_salinity": "var(--ag-climate)",
+  "moderate_salinity": "var(--ag-amber)",
+  "strong_salinity": "var(--ag-danger)",
+  "extreme_salinity": "var(--ag-danger-strong)",
+  "acidic": "var(--ag-amber)",
+  "alkaline": "var(--ag-amber)",
+  "low": "var(--ag-amber)",
+  "high": "var(--ag-amber)"
+});
 
-function svg(tag, attributes, parent) {
-  const node = document.createElementNS(ns, tag);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-  parent.append(node);
-  return node;
-}
 function figure(label) {
   const card = document.createElement("figure");
   card.className = "lab-visual";
@@ -139,9 +146,9 @@ export function renderSoilVisuals(root, report, { t, fa, displayNumber, name }) 
     if (!row) return null;
     return reportDial({ label: key === "EC" && row.method === "saturated_paste_extract_25c" ? "ECe" : key,
       value: row.value, unit: key === "pH" ? "" : row.unit, low: 0, high: key === "pH" ? 14 : 16,
-      format: displayNumber, note: fa ? row.status_fa : t("rating_" + row.status), bands: row.bands });
+      format: displayNumber, note: fa ? row.status_fa : t("rating_" + row.status), bands: (row.bands ?? []).map(band => ({ ...band, color: soilBandColors[band.status] })) });
   });
-  reportVisuals(root, [...gauges, nutrientSummary(rows, t), report.derived_metrics.texture_usda && reportDonut(t("texture"), texture, displayNumber),
+  reportVisuals(root, [...gauges, nutrientSummary(rows, t), report.derived_metrics.texture_usda && reportDonut(t("texture"), texture, displayNumber, ringColors),
     triangle(rows, report.derived_metrics.texture_usda, displayNumber, t, fa), ...cards(rows, t, displayNumber, name, fa)]);
 }
 
@@ -150,6 +157,6 @@ export function renderSoilTexture(root, report, {t, fa, displayNumber, name}) {
   const texture = report.derived_metrics.texture_usda || report.laboratory_report.texture_code;
   if (!texture) return;
   const values = ["sand","silt","clay"].map(key => {const row=rows.find(r=>r.key===key);return [fa?row?.name_fa:name(key),row?.value];});
-  reportVisuals(root,[reportDonut(t("texture"),values,displayNumber),triangle(rows,texture,displayNumber,t,fa)]);
+  reportVisuals(root,[reportDonut(t("texture"),values,displayNumber,ringColors),triangle(rows,texture,displayNumber,t,fa)]);
   if (report.laboratory_report.texture_assumed) root.append(element("p", t("royanAssumption")));
 }

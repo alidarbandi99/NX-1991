@@ -1,5 +1,5 @@
 import { solarTitle, solarDays, solarCaptions } from "../i18n/solar_calendar.js";
-import { localDay, validDay } from "./civil_day.js";
+import { localDateTime, localDay, validDay } from "./civil_day.js";
 
 const dayMs = 86400000;
 const numericDate = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", {
@@ -37,7 +37,7 @@ export function solarMonth(iso, direction = 0) {
 export function calendarValue(day, current, time, now = new Date()) {
   if (!validDay(day)) throw new RangeError("Invalid calendar date");
   if (!time) return day;
-  const clock = current.split("T")[1] || new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(11, 16);
+  const clock = current.split("T")[1] || localDateTime(now).slice(11);
   return day + "T" + clock;
 }
 

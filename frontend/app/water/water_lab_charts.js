@@ -1,14 +1,6 @@
-import { finiteStatistics } from "../report_visuals.js";
+import { finiteStatistics, svgNode as el } from "../report_visuals.js";
 import { bindScientificViewport } from "../gestures.js";
 // Real measured ion data only; the engine supplies equivalent concentrations.
-const ns = "http://www.w3.org/2000/svg";
-function el(tag, attrs, parent, text) {
-  const node = document.createElementNS(ns, tag);
-  for (const [k,v] of Object.entries(attrs)) node.setAttribute(k, v);
-  if (text !== undefined) node.textContent = text;
-  if (parent) parent.append(node);
-  return node;
-}
 function graph(label) {
   const svg = el("svg", {viewBox:"0 0 360 245", class:"water-lab-graph", role:"img", "aria-label":label, direction:"ltr", tabindex:"0"});
   bindScientificViewport(svg, "0 0 360 245");

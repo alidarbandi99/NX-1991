@@ -139,6 +139,7 @@ DOMAIN_SEEDS = {
         "frontend/app/formatting.js",
         "frontend/app/nutrition/solver_printable.js",
         "frontend/app/farmer_report_format.js",
+        "frontend/app/nutrition/nutrition_report_content.js",
         "frontend/app/report_export.js",
     ),
     "navigation_settings": (
