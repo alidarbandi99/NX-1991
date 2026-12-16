@@ -101,6 +101,8 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
   const substrate=element("select"), substrateTitle=element("span");
   substrate.id="climate-rootzone-substrate";
   substrate.setAttribute("aria-label","rootzone_substrate");
+  substrateTitle.id="climate-label-rootzone_substrate";
+  substrate.setAttribute("aria-labelledby",substrateTitle.id);
   const edit = mountClimateQuickEdit(i18n);
   const { payload, validateReading } = createReadingForm({
     q, t, i18n, inputs, spectra, substrate, rangeInputs, openOverviewDetail,
@@ -177,7 +179,10 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     const input = element("input");
     input.inputMode = "decimal";
 
+    // Retain the stable field identifier used by existing navigation and validation.
     input.setAttribute("aria-label", key);
+    title.id = "climate-label-" + key;
+    input.setAttribute("aria-labelledby", title.id);
     if (index < 2) input.required = true;
     input.addEventListener("input", () => { input.removeAttribute("aria-invalid"); clearReport(); });
     label.append(title, input);
@@ -197,6 +202,8 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
     const label=element("label"), title=element("span",t(key)), select=element("select");
     select.id="climate-"+key;
     select.setAttribute("aria-label",key);
+    title.id="climate-label-"+key;
+    select.setAttribute("aria-labelledby",title.id);
     label.append(title,select);
     q("climateExtraFields").append(label);
     spectra.set(key,{select,title});

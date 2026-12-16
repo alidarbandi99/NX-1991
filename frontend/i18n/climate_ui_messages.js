@@ -1,6 +1,9 @@
 // Central dashboard, settings and climate navigation translations.
 export default {
   "en": {
+    "climateUi.settings.decreaseField": "Decrease {field}",
+    "climateUi.settings.increaseField": "Increase {field}",
+    "climateUi.settings.lightUnit": "{field} unit",
     "climateUi.overview.settingsTitle": "Climate settings",
     "climateUi.overview.title": "Greenhouse Climate",
     "climateUi.overview.subtitle": "VPD · Environment & crop management",
@@ -160,6 +163,9 @@ export default {
     "climateUi.report.localAnalysis": "Local climate analysis; optional online review."
   },
   "fa": {
+    "climateUi.settings.decreaseField": "کاهش {field}",
+    "climateUi.settings.increaseField": "افزایش {field}",
+    "climateUi.settings.lightUnit": "واحد {field}",
     "climateUi.overview.settingsTitle": "تنظیمات اقلیم",
     "climateUi.overview.title": "اقلیم گلخانه",
     "climateUi.overview.subtitle": "VPD · مدیریت محیط و محصول",
@@ -319,6 +325,9 @@ export default {
     "climateUi.report.localAnalysis": "تحلیل محلی موتور اقلیم؛ بررسی آنلاین اختیاری است."
   },
   "de": {
+    "climateUi.settings.decreaseField": "{field} verringern",
+    "climateUi.settings.increaseField": "{field} erhöhen",
+    "climateUi.settings.lightUnit": "Einheit: {field}",
     "climateUi.overview.settingsTitle": "Klimaeinstellungen",
     "climateUi.overview.title": "Gewächshausklima",
     "climateUi.overview.subtitle": "VPD · Umwelt & Kulturmanagement",
@@ -478,6 +487,9 @@ export default {
     "climateUi.report.localAnalysis": "Lokale Klimaanalyse; Online-Prüfung optional."
   },
   "es": {
+    "climateUi.settings.decreaseField": "Disminuir {field}",
+    "climateUi.settings.increaseField": "Aumentar {field}",
+    "climateUi.settings.lightUnit": "Unidad de {field}",
     "climateUi.overview.settingsTitle": "Configuración del clima",
     "climateUi.overview.title": "Clima de invernadero",
     "climateUi.overview.subtitle": "VPD · Ambiente y cultivo",
@@ -637,6 +649,9 @@ export default {
     "climateUi.report.localAnalysis": "Análisis climático local; revisión en línea opcional."
   },
   "nl": {
+    "climateUi.settings.decreaseField": "{field} verlagen",
+    "climateUi.settings.increaseField": "{field} verhogen",
+    "climateUi.settings.lightUnit": "Eenheid: {field}",
     "climateUi.overview.settingsTitle": "Klimaatinstellingen",
     "climateUi.overview.title": "Kasklimaat",
     "climateUi.overview.subtitle": "VPD · Milieu en gewasbeheer",
@@ -796,6 +811,9 @@ export default {
     "climateUi.report.localAnalysis": "Lokale klimaatanalyse; online beoordeling optioneel."
   },
   "zh": {
+    "climateUi.settings.decreaseField": "降低{field}",
+    "climateUi.settings.increaseField": "提高{field}",
+    "climateUi.settings.lightUnit": "{field}单位",
     "climateUi.overview.settingsTitle": "气候设置",
     "climateUi.overview.title": "温室气候",
     "climateUi.overview.subtitle": "VPD · 环境与作物管理",

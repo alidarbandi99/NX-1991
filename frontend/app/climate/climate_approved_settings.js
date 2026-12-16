@@ -18,6 +18,7 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
   basic.insertBefore(substrate.closest("label"),q("climateTimestamp").closest("label"));
   const modeControls={};
   const unitLabels=[];
+  const stepperLabels=[];
   for(const [group,keys] of groupKeys){
     let grid=temp;
     if(group!=="temperature"){
@@ -33,7 +34,7 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
       const [min,max,step]=limits[key];
       const control=sign=>{
         const b=document.createElement("button");b.type="button";b.textContent=sign<0?"−":"+";b.dataset.csStep=String(sign);
-        b.setAttribute("aria-label",key+" "+(sign<0?"decrease":"increase"));
+        stepperLabels.push({button:b,key,sign});
         b.addEventListener("click",()=>{
           const v=parseAssayInput(f.input.value);
           const next=Number.isFinite(v)?v+sign*step:Math.max(min,0);
@@ -49,7 +50,7 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
   }
   for(const [side,ppfd,lux,spectrum] of lightPairs){
     const first=inputs.get(ppfd).input.closest("label"), second=inputs.get(lux).input.closest("label");
-    const select=document.createElement("select");select.className="cs-light-unit";select.id="climate-unit-"+side;select.setAttribute("aria-label",side+" light unit");
+    const select=document.createElement("select");select.className="cs-light-unit";select.id="climate-unit-"+side;
     for(const value of ["ppfd","lux"]){const option=document.createElement("option");option.value=value;option.textContent=value==="ppfd"?"PPFD":"Lux";select.append(option);}
     // The unit selector is a real independent control; inactive numeric representations are never submitted.
     const container=document.createElement("div");container.className="cs-light-mode";container.append(select);
@@ -68,6 +69,8 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
   function localize(){
     document.querySelectorAll("#climateDetailPanel [data-cs-label]").forEach(node=>node.textContent=settingsLabel(i18n,node.dataset.csLabel));
     for(const [key,title] of unitLabels)title.textContent=settingsLabel(i18n,key);
+    for(const {button,key,sign} of stepperLabels)button.setAttribute("aria-label",i18n.t("climateUi.settings."+(sign<0?"decreaseField":"increaseField"),{field:settingsLabel(i18n,key)}));
+    for(const {select,lux} of Object.values(modeControls))select.setAttribute("aria-label",i18n.t("climateUi.settings.lightUnit",{field:settingsLabel(i18n,lux)}));
   }
   function excluded(key){
     for(const {select,ppfd,lux,spectrum} of Object.values(modeControls)){
