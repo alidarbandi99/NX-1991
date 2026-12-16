@@ -678,6 +678,13 @@ const postcss = createRequire(require.resolve("stylelint"))("postcss");
 const paths = JSON.parse(fs.readFileSync(0, "utf8"));
 const known = new Set(paths);
 const assets = [], runtimeTokens = [], bindings = [], published = [], handlers = [], cssDefinitions = [], cssUses = [];
+// Track migrated helper calls separately from the historical controller census.
+const sharedOwnerCalls = [];
+const sharedOwnerSymbols = new Map([
+  ["frontend/app/dom.js", new Set(["createButton", "bindCheckboxProjection"])],
+  ["frontend/app/stock_scientific_contract.js", new Set(["finiteWithinScientificBounds"])],
+  ["frontend/i18n/nutrition.js", new Set(["stockChemistryStatusLabel", "stockSolubilityStatusLabel", "stockSolubilityReasonLabel", "stockChemistryAllocationLabel", "materialQualityLabel"])],
+]);
 const bodies = new Map();
 const symbol = node => node?.name ?? node?.value;
 function names(node) {
@@ -739,6 +746,16 @@ for (const file of paths) {
           {type: defs[0].type, line: defs[0].name.loc.start.line, name: ref.identifier.name});
       }
     }
+    const sharedImports = new Map();
+    for (const statement of tree.body) {
+      if (statement.type !== "ImportDeclaration" || !statement.source.value.startsWith(".")) continue;
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), statement.source.value));
+      for (const spec of statement.specifiers) {
+        if (spec.type === "ImportSpecifier" && sharedOwnerSymbols.get(target)?.has(symbol(spec.imported))) {
+          sharedImports.set(spec.local.name, {target, symbol: symbol(spec.imported), bindingLine: spec.local.loc.start.line});
+        }
+      }
+    }
     function stringBranches(node) {
       if (node?.type === "Literal" && typeof node.value === "string") return [node.value];
       if (node?.type !== "ConditionalExpression") return null;
@@ -791,6 +808,10 @@ for (const file of paths) {
         const callee = n.callee || n.left;
         const name = callee.property || callee;
         const key = name.name || name.value || "";
+        if (n.type === "CallExpression" && callee.type === "Identifier" && sharedImports.has(callee.name)) {
+          sharedOwnerCalls.push({file, line, expression: excerpt(), local: callee.name,
+            ...sharedImports.get(callee.name), definition: resolved.get(callee.start)});
+        }
         if (["addEventListener","removeEventListener"].includes(key) && n.arguments) {
           const [event, callback] = n.arguments;
           const code = part => part && source.slice(part.start, part.end);
@@ -839,6 +860,10 @@ for (const file of paths) {
 const id = (file, name) => file + ":" + name;
 const exportsById = new Set(published.map(s => id(s.file, s.name)));
 const used = new Set(bindings.map(s => id(s.target, s.name)));
+for (const site of sharedOwnerCalls) {
+  site.classification = site.definition?.type === "ImportBinding" && site.definition.line === site.bindingLine
+    && exportsById.has(id(site.target, site.symbol)) ? "Legitimate shared dependency" : "Unresolved";
+}
 const defined = new Set(cssDefinitions.map(s => s.property));
 const missingBindings = bindings.filter(s => s.name !== "*" && !exportsById.has(id(s.target, s.name)));
 const unreferencedExports = published.filter(s => !used.has(id(s.file, s.name))).map(s => ({
@@ -850,7 +875,7 @@ const cssRuntimeProviders = cssMissing.map(use => ({
 }));
 const duplicateBodies = [...bodies.values()].filter(group => group.length > 1);
 process.stdout.write(JSON.stringify({forward, reverse, symbols, candidates, errors, handlers, published,
-  bindings, missingBindings, unreferencedExports, duplicateBodies, cssDefinitions, cssUses, cssMissing, cssRuntimeProviders, assets}));
+  bindings, missingBindings, unreferencedExports, duplicateBodies, cssDefinitions, cssUses, cssMissing, cssRuntimeProviders, assets, sharedOwnerCalls}));
 """
 
 
@@ -1141,6 +1166,9 @@ def frontend_ast_inventory(root):
     report["ownership"] = frontend_owner_inventory(report)
     report["source_links"] = source_links(root, report)
     report["controller_site_review"] = classify_nutrition_sites(root, report)
+    report["shared_owner_call_review"] = dict(Counter(
+        site["classification"] for site in report["sharedOwnerCalls"] if CONTROLLER_SCOPE.search(site["file"])
+    ))
     report["cycles"] = components({
         file: {edge["target"] for edge in edges} for file, edges in report["forward"].items()
     })
