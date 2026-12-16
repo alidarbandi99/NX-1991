@@ -111,6 +111,7 @@ DOMAIN_SEEDS = {
     ),
     "plc_safety": (
         "src/horticalc/industrial_control.py",
+        "src/horticalc/industrial_monitor.py",
         "src/horticalc/injection_gateway.py",
         "src/horticalc/injection_equipment.py",
         "api/industrial.py",

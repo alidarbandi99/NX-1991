@@ -5,7 +5,7 @@ import threading
 
 from fastapi import APIRouter, HTTPException, Request
 
-from horticalc.industrial_runner import ConnectionProbeConfig, WiredMonitorRequest, probe_connection, read_wired_monitor
+from horticalc.industrial_monitor import ConnectionProbeConfig, WiredMonitorRequest, probe_connection, read_wired_monitor
 from horticalc.injection_equipment import EquipmentProfile, FlowmeterSample
 from horticalc.injection_gateway import (
     GatewayAcceptRequest,
