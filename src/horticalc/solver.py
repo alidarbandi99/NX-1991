@@ -54,7 +54,7 @@ from .solver_review import _review_manual_report as _review_manual_report
 from .solver_review import farmer_fit_score as farmer_fit_score
 from .solver_review import farmer_form_review_enabled as farmer_form_review_enabled
 from .solver_review import unallocated_nitrogen_forms as unallocated_nitrogen_forms
-from .solver_review import review_farmer_forms
+from .solver_review import nutrient_bounds_exceeded, review_farmer_forms
 from .solver_selection import _screen_fertilizer_selection as _screen_fertilizer_selection
 from .solver_selection import screen_fertilizer_selection as screen_fertilizer_selection
 from .solver_selection import evaluate_ammonium_remedies
@@ -240,14 +240,7 @@ def _solve_relative_minimax(problem: _PreparedProblem) -> SolveResult:
     )
     diagnostics = result.nutrient_diagnostics
     rows = diagnostics["elements"]
-    if status != "optimized" or any(
-        rows[key]["final_known_contribution_mg_per_l"] > limits.get("maximum", float("inf")) + 1e-7
-        or (
-            "minimum" in limits
-            and (rows[key]["final_mg_per_l"] is None or rows[key]["final_mg_per_l"] < limits["minimum"] - 1e-7)
-        )
-        for key, limits in scope.items()
-    ):
+    if status != "optimized" or nutrient_bounds_exceeded(rows, scope):
         diagnostics["feasibility"]["application_status"] = "draft_only"
         if status == "optimized":
             status = "candidate_unverified"
@@ -388,14 +381,7 @@ def _solve_balanced_nutrients(problem: _PreparedProblem) -> SolveResult:
     final = diagnostics["elements"]
     if status in {"constraints_infeasible", "undetermined"}:
         diagnostics["feasibility"]["application_status"] = "draft_only"
-    if any(
-        final[key]["final_known_contribution_mg_per_l"] > limits.get("maximum", float("inf")) + 1e-7
-        or (
-            "minimum" in limits
-            and (final[key]["final_mg_per_l"] is None or final[key]["final_mg_per_l"] < limits["minimum"] - 1e-7)
-        )
-        for key, limits in scope.items()
-    ):
+    if nutrient_bounds_exceeded(final, scope):
         status = "constraints_infeasible" if status == "constraints_infeasible" else "candidate_unverified"
         diagnostics["feasibility"]["application_status"] = "draft_only"
     diagnostics["balanced_nutrients"] = {

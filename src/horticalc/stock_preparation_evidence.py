@@ -4,14 +4,8 @@ from __future__ import annotations
 
 import math
 
-from .chemistry import Fertilizer
-from .snapshot_identity import material_fingerprint as _material_fingerprint
+from .snapshot_identity import material_fingerprint as material_fingerprint
 from .snapshot_identity import snapshot_fingerprint
-
-
-def material_fingerprint(material: Fertilizer) -> str:
-    """Compatibility entry point for the shared material identity."""
-    return _material_fingerprint(material)
 
 
 def preparation_snapshot(plan):

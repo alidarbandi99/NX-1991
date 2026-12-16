@@ -15,6 +15,18 @@ if TYPE_CHECKING:
     from .solver_result import SolveResult
 
 
+def nutrient_bounds_exceeded(rows, scope):
+    """Review delivered nutrient evidence against the declared limits, including unknown minima."""
+    return any(
+        rows[key]["final_known_contribution_mg_per_l"] > limits.get("maximum", float("inf")) + 1e-7
+        or (
+            "minimum" in limits
+            and (rows[key]["final_mg_per_l"] is None or rows[key]["final_mg_per_l"] < limits["minimum"] - 1e-7)
+        )
+        for key, limits in scope.items()
+    )
+
+
 def _nutrient_ratios(rows: dict) -> dict:
     def ratio(numerator, denominator):
         if numerator is None or denominator is None or denominator <= 0:
