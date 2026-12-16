@@ -2281,6 +2281,53 @@ class ClimateMarkup(NutritionMarkup):
         self.ownership_anchors.extend([[attributes for _, _, attributes in self.stack]] * (len(self.rows) - before))
 
 
+# Reviewed source and dependency fingerprints bind the ownership decisions to the
+# inspected implementations. A changed implementation or consumer graph reopens review.
+CLIMATE_PYTHON_OWNERSHIP = {
+    "climate.py": ("6d8309592d70c76f1d067817c15ede0b6c9650c0c48c71c53accac41a0e3ec3e", "9e0c963c161fa8ae76394946cb2d384c35aa5ef2483a9d059174e027ebb9426d", "_svp:saturation pressure equation;_air_vapor_pressures:actual and saturated pressure pair;actual_vapor_pressure_kpa:public vapor-pressure projection;_inverse_svp:inverse saturation equation;vapor_pressure_deficits:air and leaf VPD;vpd:public VPD compatibility projection;dli:constant PPFD exposure integral;fao56_et0:FAO56 reference evapotranspiration"),
+    "climate_monitor.py": ("22ce4b6c2cdc039cc452be924885667315d1385826981346f6ee21b31e3803f9", "0c82fcd2e29a9dfc22677e7b48391d3e6466d339b6a67b70d1a28fd7f99ed08f", "_bounded:climate input range;_stamp:observation timestamp validation;pressure_and_psychrometric_from_elevation:atmospheric pressure and psychrometric constant;saturation_vapor_pressure_slope_kpa_per_c:saturation slope;dewpoint_c:dew-point derivation;climate_reading:single observation physics;_reading:validated sample extraction;_source_thresholds:source-specific thresholds;_compare:threshold comparison;_linear_in_range_fraction:interpolated duration fraction;_daily_group:daily measured integration;climate_capabilities:monitor capability contract;analyze_climate_timeseries:measured series aggregation"),
+    "dynamics.py": ("9778eed7451cc349d8c9904fbdaa6f4a018775bb09dcfb8283dfae6b3b733e19", "c67b0955ff6b81365c3ad3850483ed970a4ee0be890ef5f2cfb0be9799197f56", "Opening:vent opening input;VentilationPlan:ventilation input model;vent_plan:ventilation calculation;ClimateForcing:scenario forcing;ClimateScenario:scenario input model;_advance:scenario timestep integration;simulate:scenario orchestration"),
+    "engineering.py": ("a7ecaeda67dfc30f9f4d91854912feed6fab2051284a03c49a4add1502cb1469", "015cbcf59f413ad32f600458a653f220edacd5ddad8305137b8761da859db654", "GreenhouseBalance:engineering model;humidity_ratio:moist air mass ratio;dry_air_density:dry air density;greenhouse_balance:greenhouse heat and moisture balance"),
+    "expert.py": ("9633baaa101bf5a4675679f5984a158a4f7b1cc483da08d6232ad912ca7a5341", "451c8edc98975494a271d2bdad67c72dfacdceb11713a3cebaa59fbb24ddf55f", "_row:diagnostic row;diagnose:climate diagnosis from physics and reference bank"),
+    "farmer_advice.py": ("ecb18698432be1fcb1e2253dac310ac3105218ffc9316b2cb78ca540f2c6ab03", "30bc045c42a114f6cf3f8d220c93568e968b0a9a806711d2392cc5e834a9975d", "_n:advice number formatting;farmer_advice_fa:Persian advice content contract (translation review separate)"),
+    "journal.py": ("32c1430927088902b9e5a1228808eb68db9184cb0198cc4a8b85b9ffbe487892", "ea33b8ca3a683ad698c6a7cd3022be8b06b7bb3c3b5f053ef30cb67a222302ad", "JournalConflict:journal conflict contract;_instant:UTC observation identity;_path:climate journal namespace;_read:bounded validated records;save_reading:idempotent write via shared atomic writer;load_day:zone and station filtered observation retrieval"),
+    "light_planning.py": ("e783bd2af67d2bef29a84c0ab95d610f64da247e5f804854078a25171789006c", "4a83d2f4a744ea5bb45c88100db8b39e1273868d92b3fd56bd80a4810dbe8917", "StrictModel:strict climate light input base;LightInterval:declared light interval;LightPlan:light planning model;light_capabilities:light capability contract;convert_lux:source-dependent light conversion;calculate_light:declared interval light integral"),
+    "manual_advice.py": ("504415745cf7039bd048389e893ff42215a269b1a4c2442ea63e81497776a4e2", "67137e3a27bbd9820f65e404e79d945f2d31d46ea8d8621c873012bda3e3ce54", "moisture_advice:manual moisture advice from shared climate physics (translation review separate)"),
+    "manual_entry.py": ("202e30d0be64eab2de8210445a7f3a1a01847b07e9bdc94b4b0ffb63a01f8910", "8443d5704a7e9a6067de7111aca1a37d61b641dd1cb40cc4a5fe55e9595bf37a", "DocumentedRange:documented target model;ManualClimateReading:manual observation schema;snapshot_light:observation light interpretation;analyze_manual:manual analysis composition"),
+    "reference_bank.py": ("8a9af9fd5f463f93e4d44c257ad4be3a724dc0b3e2be64cbb429f25268d5749f", "62c4ae4fcaf48d8a7b1234adaef60d0545bf87986519b07c576801a6e12e0cae", "reference_bank:scientific reference catalogue;classify:reference band classification;profile:crop climate profile lookup"),
+    "thermal_screen.py": ("9b37554d326e2b014fc0da0d59a0b455900e68654166d1403c111f19d3861f8f", "715cb8d00bb66125fec52235e86406f0d25b0e8a461d11c864ea410eaa374ab8", "ThermalScreen:screen input model;thermal_screen:screen energy and light assessment"),
+    "vpd_chart.py": ("015237f47851d0af46c48582aa71102a5cebc68ebbee302fc583e899ba69a8a9", "ea6958670506986c32f67363f353a0894a5f37a5d1e4a7f1c94b587cfab7b0af", "build_vpd_chart:chart grid generated from canonical climate physics"),
+    "api/climate/__init__.py": ("4606f8c34eff35dd1e1299eeeddd104f573edf141861346cead0107c88c24d43", "d9e014b65f8db68538fa427e3e7dc3275f63e00a1888c18b7d7cf10b8c6b410b", "climate_manual:manual analysis endpoint;climate_journal_save:journal write endpoint and conflict mapping;climate_journal_day:journal read endpoint;climate_analyze:series endpoint via shared validation;climate_schema:physics capability endpoint;climate_light_schema:light capability endpoint;climate_light:light endpoint;climate_engineering:engineering endpoint;climate_reference_bank:reference endpoint;climate_ventilation_plan:ventilation endpoint;climate_scenario:scenario endpoint;climate_thermal_screen:screen endpoint"),
+    "api/climate/cloud.py": ("ca86d854cd623daba80428f0d8dfe68776f4ae44e3bcb7157864625075fac617", "96a709ba8f9f98e167459f34260d42789a3726a1a4921f27d27ba49d1217fda4", "CloudRequest:explicit consent and cloud request schema;NoRedirect:cloud redirect rejection;cloud_capabilities:cloud capabilities endpoint;_validate_choice:compatibility choice validation;_validate_plan:ordered plan validation;_scientific_context:deterministic local analysis context;_remote_choice:remote provider transport;_review:cloud review content;cloud_analyze:consent-gated cloud endpoint"),
+}
+
+
+def review_climate_python(root, rows, report):
+    """Record reviewed Python ownership, not scientific or translation acceptance."""
+    if report["identical_python_function_body_candidates"]:
+        return
+    prefix = "src/horticalc/science_reference/climate_core/"
+    for row in rows:
+        if row["category"] != "python_symbol":
+            continue
+        path = row["source_path"]
+        key = path.removeprefix(prefix) if path.startswith(prefix) else path
+        review = CLIMATE_PYTHON_OWNERSHIP.get(key)
+        if review is None:
+            continue
+        source_hash, graph_hash, roles = review
+        responsibility = dict(part.split(":", 1) for part in roles.split(";")).get(row["symbol"])
+        current_hash = hashlib.sha256((root / path).read_bytes()).hexdigest()
+        current_graph = hashlib.sha256(json.dumps(row["dependency_relationships"], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        if not responsibility or current_hash != source_hash or current_graph != graph_hash:
+            continue
+        row.update(resolution_status="Canonically centralized", current_owner=path,
+                   correct_destination_owner=path, required_action="Preserve the verified owner",
+                   ownership_evidence={"responsibility": responsibility, "source_sha256": source_hash,
+                                       "consumer_graph_sha256": graph_hash,
+                                       "duplicate_body_inventory": "empty", "scope": "ownership only"})
+
+
 def review_climate_structure(rows, frontend):
     """Accept only structural ownership supported by inspected source evidence."""
     def accept(row, status, owner, proof):
@@ -2392,6 +2439,7 @@ def climate_profile(root, report):
             add("markup", file, row["line"], row["tag"], {k: v for k, v in row.items() if k != "line"})
             rows[-1]["ownership_anchors"] = anchors
     review_climate_structure(rows, frontend)
+    review_climate_python(root, rows, report)
     references = repository_reference_candidates(root, signal=scope, path_scope=scope)
     return {"scope": "Climate structural review queue, not complete semantic acceptance",
             "repository_references": references, "inventory": rows,
