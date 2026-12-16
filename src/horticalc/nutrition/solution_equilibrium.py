@@ -128,7 +128,7 @@ def chemistry():
     """The packaged 25 °C thermodynamic data
     (``data/chemistry_25c.json``), loaded once.
     """
-    return json.loads(files("horticalc").joinpath("chemistry_25c.json").read_text(encoding="utf-8"))
+    return json.loads(files("horticalc.nutrition").joinpath("chemistry_25c.json").read_text(encoding="utf-8"))
 
 
 _derived = [None, {}]

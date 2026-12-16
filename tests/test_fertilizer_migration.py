@@ -25,8 +25,8 @@ DATA = ROOT / "src/horticalc"
 
 
 def _inputs():
-    data = json.loads((DATA / "material_identities.json").read_text(encoding="utf-8"))
-    before = load_fertilizers(ROOT / "data/fertilizers.csv")
+    data = json.loads((DATA / "nutrition" / "material_identities.json").read_text(encoding="utf-8"))
+    before = load_fertilizers(ROOT / "data/nutrition/fertilizers.csv")
     mapping = data["chemical_catalogue_ids"]
     return data, before, mapping
 
@@ -106,7 +106,7 @@ def test_recipe_migrates_all_typed_references_without_reapproving_stale_fingerpr
 def test_reference_migration_keeps_all_scientific_points_and_provenance():
     data, before, mapping = _inputs()
     after = migrate_catalogue(before, mapping)
-    references = json.loads((DATA / "stock_solubility_reference.json").read_text(encoding="utf-8"))
+    references = json.loads((DATA / "industrial" / "stock_solubility_reference.json").read_text(encoding="utf-8"))
     moved = migrate_reference_records(references, mapping, before, after)
     assert len(moved) == len(references) == 79
     for old, ref in references.items():
@@ -131,7 +131,7 @@ def test_reference_migration_keeps_all_scientific_points_and_provenance():
 def test_scientific_evidence_and_dose_equivalence_for_all_migrated_grades(monkeypatch):
     data, before, mapping = _inputs()
     after = migrate_catalogue(before, mapping)
-    references = json.loads((DATA / "stock_solubility_reference.json").read_text(encoding="utf-8"))
+    references = json.loads((DATA / "industrial" / "stock_solubility_reference.json").read_text(encoding="utf-8"))
     identities = migrate_identity_records(data, mapping, before, after)
     moved_references = migrate_reference_records(references, mapping, before, after)
     mm = load_molar_masses()
@@ -184,7 +184,7 @@ def test_scientific_evidence_and_dose_equivalence_for_all_migrated_grades(monkey
 
 
 def test_prepare_real_factory_files_preserves_source_and_target_bank(tmp_path):
-    source_csv = ROOT / "data/fertilizers.csv"
+    source_csv = ROOT / "data/nutrition/fertilizers.csv"
     original_csv = source_csv.read_bytes()
     target = tmp_path / "candidate"
     report = prepare_factory_migration(ROOT, target)
@@ -195,11 +195,11 @@ def test_prepare_real_factory_files_preserves_source_and_target_bank(tmp_path):
     assert len(report["changed_yaml_files"]) == 2
     assert source_csv.read_bytes() == original_csv
     _, before, mapping = _inputs()
-    bank = load_fertilizers(target / "data/fertilizers.csv")
+    bank = load_fertilizers(target / "data/nutrition/fertilizers.csv")
     assert bank == migrate_catalogue(before, mapping)
     with source_csv.open(encoding="utf-8", newline="") as stream:
         original_rows = list(csv.reader(stream))
-    with (target / "data/fertilizers.csv").open(encoding="utf-8", newline="") as stream:
+    with (target / "data/nutrition/fertilizers.csv").open(encoding="utf-8", newline="") as stream:
         migrated_rows = list(csv.reader(stream))
     assert migrated_rows[0] == original_rows[0]
     name_column = original_rows[0].index("Düngername")
@@ -216,7 +216,7 @@ def test_prepare_real_factory_files_preserves_source_and_target_bank(tmp_path):
         assert all(row["name"] in bank for row in recipe.get("fertilizers", []))
     with pytest.raises(FileExistsError):
         prepare_factory_migration(ROOT, target)
-    assert load_fertilizers(target / "data/fertilizers.csv") == bank
+    assert load_fertilizers(target / "data/nutrition/fertilizers.csv") == bank
 
 
 def test_prepare_user_migration_preserves_edited_assays_and_signed_history(tmp_path):

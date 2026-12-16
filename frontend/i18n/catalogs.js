@@ -1,3 +1,5 @@
+import industrialExtras from "./industrial/extended.js";
+import nutritionExtras from "./nutrition/extended.js";
 import settingsMessages from "./settings_messages.js";
 import interfaceLabels from "./interface_labels.js";
 import de from "./de.js";
@@ -33,7 +35,7 @@ const industrialForms = {
 };
 const domains = [
   settingsMessages, interfaceLabels, industrialForms, solverAlternatives, solverReports, farmerNutritionMessages,
-  industrialUi, extendedMessages, tissueMessages, scienceMessages, scientificContext,
+  industrialUi, extendedMessages, industrialExtras, nutritionExtras, tissueMessages, scienceMessages, scientificContext,
   landMessages, waterLabMessages, dashboardMessages, nutritionWorkspaceMessages,
 ];
 

@@ -19,7 +19,7 @@
 | شیمی، تبدیل و EC | src/horticalc/nutrition/chemistry.py، nutrient_conversion.py، solution_chemistry.py، solution_equilibrium.py، ec.py، units.py |
 | حل‌گر و راهبردها | src/horticalc/solver*.py، priority_solver.py، recommendation*.py |
 | آب و RO تغذیه | src/horticalc/nutrition/nutrition_water.py، water_evidence.py، measured_water.py؛ frontend/app/nutrition_water*.js و water.js |
-| بانک کود و فرمول | data/fertilizers.csv، data/greenhouse_catalogue_manifest.json، data/nutrient_solutions/؛ src/horticalc/nutrition/data_io.py، nutrient_profiles.py، material_quality.py، fertilizer_migration.py |
+| بانک کود و فرمول | data/nutrition/fertilizers.csv، data/nutrition/greenhouse_catalogue_manifest.json، data/nutrient_solutions/؛ src/horticalc/nutrition/data_io.py، nutrient_profiles.py، material_quality.py، fertilizer_migration.py |
 | آماده‌سازی و مخازن | src/horticalc/stock*.py؛ frontend/app/industrial/stocks.js، stock_*.js، farmer_stock_settings.js |
 | تزریق، PLC و پایش | src/horticalc/injection*.py، industrial*.py، modbus_read.py، windows_ble.py؛ api/industrial.py؛ frontend/app/industrial_*.js، injection_*.js، nutrition_industrial.js |
 | قرارداد ورودی و انتقال | api/nutrition_payload.py، api/app.py؛ frontend/app/nutrition/nutrition_request.js، solver_payload.js، api.js؛ frontend/runtime/client.js |
@@ -85,3 +85,9 @@ NutritionRecipeV1 نمای جداشده برای بازبینی تحویل اس�
 ### مرز گزارش تغذیه و چاپ
 
 مالک نام علمی و تجاری ماده، واحد مصرف، اتصال ماده به مقدار و ترتیب محتوای نسخه، frontend/app/nutrition/nutrition_report_content.js است. سازندهٔ گزارش تغذیه از ردیف‌های اصلی و اطلاعات همان نسخه استفاده می‌کند. برای چاپ، nutritionBlocks عنوان‌ها، متن‌ها و سلول‌های مستقل را به ترتیب آماده می‌کند. برچسب چندخطی یک ماده کنار مقدار همان ماده می‌ماند. موتور چاپ عمومی دادهٔ آماده را صفحه‌بندی می‌کند و به بانک کود، حل‌گر و کنترلر تغذیه دسترسی ندارد. متن ساده و گزارش جدولی همچنان مسیرهای مشترک خروجی هستند.
+
+### مرز سازگاری و آماده‌سازی نسخهٔ ۱
+
+خواندن و اجرای نسخهٔ فایل در `src/horticalc/nutrition/core.py` انجام می‌شود. `horticalc.core` فقط نام‌های قبلی را بازصادر می‌کند. مسیر بانک فعال `data/nutrition/fertilizers.csv` است. پروفایل‌های آب، فرمول و داده‌های کاربر مسیر قبلی خود را دارند.
+
+کنترلر صنعت از createPreparationSourceV1 تصویر جداگانهٔ نسخه، اهداف و آب را می‌گیرد. انتقال تغییر دوز اسید فقط با انتخاب کاربر و در کنترلر تغذیه انجام می‌شود. مسیر /stock-solutions/plan برای درخواست‌های جدید preparation_version برابر ۱ و شناسهٔ محاسبه می‌خواهد. نبودن یا تغییر شناسه خطای ۴۰۹ و نسخهٔ ناشناخته خطای اعتبارسنجی می‌دهد. پاسخ preparation_review شامل نسخه، اثرانگشت ورودی، زمان بررسی و execution برابر false است. مشتری پیش از نمایش، شناسه را با محاسبهٔ جاری تطبیق می‌دهد. این شواهد به هیچ تجهیزی مجوز عمل نمی‌دهند.

@@ -113,4 +113,4 @@ def test_desktop_package_includes_reference_data():
 
     spec = (repo_root() / "scripts/packaging/horticalc.spec").read_text(encoding="utf-8")
     for filename in ("chemistry_25c.json", "chemistry_temperature.json", "material_identities.json"):
-        assert f'"{filename}"), "horticalc")' in spec
+        assert f'"nutrition" / "{filename}"), "horticalc/nutrition")' in spec

@@ -18,6 +18,10 @@ def _catalog(locale: str) -> dict[str, str]:
         exported = re.search(r"export default\s*\{([^}]+)\}", registry)
         assert exported and sorted(item.strip() for item in exported[1].split(",")) == sorted(languages)
         return {lang: _catalog(f"industrial_ui_{lang}") for lang in languages}
+    if locale in (*LOCALES, "fa"):
+        from scripts.audit_nutrition_architecture import base_messages
+
+        return base_messages(frontend_path(f"i18n/{locale}.js"))
     folder = "i18n"
     if locale.startswith(("industrial_form_", "industrial_ui_")) or locale == "preparation_labels":
         folder += "/industrial"
@@ -202,6 +206,12 @@ def test_industrial_sensor_payload_quality_is_not_translated() -> None:
 
 def test_extended_messages_cover_all_locales_without_overriding_existing_catalogues() -> None:
     messages = _catalog("extended_messages")
+    for domain in ("industrial", "nutrition"):
+        extra = _catalog(f"{domain}/extended")
+        assert set(extra) == set(messages)
+        for language, entries in extra.items():
+            assert not messages[language].keys() & entries.keys()
+            messages[language].update(entries)
     expected = {
         "solver.ratio.nitrogen_potassium",
         "solver.ratio.potassium_magnesium",

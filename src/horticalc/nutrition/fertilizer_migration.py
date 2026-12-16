@@ -123,15 +123,15 @@ def prepare_factory_migration(source_root: Path, destination: Path) -> dict:
         raise FileExistsError(destination)
     if destination.is_relative_to(source_root):
         raise ValueError("Migration destination must be outside the source tree")
-    identity_path = Path("src/horticalc/material_identities.json")
-    reference_path = Path("src/horticalc/stock_solubility_reference.json")
+    identity_path = Path("src/horticalc/nutrition/material_identities.json")
+    reference_path = Path("src/horticalc/industrial/stock_solubility_reference.json")
 
     def read_json(relative):
         return json.loads((source_root / relative).read_text(encoding="utf-8"))
 
     data = read_json(identity_path)
     mapping = data["chemical_catalogue_ids"]
-    before = load_fertilizers(source_root / "data/fertilizers.csv")
+    before = load_fertilizers(source_root / "data/nutrition/fertilizers.csv")
     if set(mapping) != set(before):
         raise ValueError("Factory mapping must cover every active material exactly once")
     after = migrate_catalogue(before, mapping)
@@ -150,12 +150,12 @@ def prepare_factory_migration(source_root: Path, destination: Path) -> dict:
         staging = Path(temp) / "candidate"
         copytree(source_root / "data", staging / "data")
         copytree(source_root / "recipes", staging / "recipes")
-        _migrate_factory_csv(source_root / "data/fertilizers.csv", staging / "data/fertilizers.csv", mapping)
-        if load_fertilizers(staging / "data/fertilizers.csv") != after:
+        _migrate_factory_csv(source_root / "data/nutrition/fertilizers.csv", staging / "data/nutrition/fertilizers.csv", mapping)
+        if load_fertilizers(staging / "data/nutrition/fertilizers.csv") != after:
             raise ValueError("Migrated CSV did not round-trip exactly")
         write_json(staging / identity_path, identities)
         write_json(staging / reference_path, solubility)
-        manifest_path = staging / "data/greenhouse_catalogue_manifest.json"
+        manifest_path = staging / "data/nutrition/greenhouse_catalogue_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         manifest["fertilizers"] = _migrate_names(manifest["fertilizers"], mapping)
         write_json(manifest_path, manifest)

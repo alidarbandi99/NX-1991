@@ -7,7 +7,7 @@ from horticalc.core import compute_solution
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_nutrient_solution_data
 
 ROOT = Path(__file__).resolve().parents[1]
-M = json.loads((ROOT / "data/agr001_reference_bank_review.json").read_text())
+M = json.loads((ROOT / "data/nutrition/agr001_reference_bank_review.json").read_text())
 
 
 def test_reference_bank_added_salts_actual_core():

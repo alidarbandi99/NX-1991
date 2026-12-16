@@ -228,6 +228,8 @@ def scan(root):
         for n in r['symbols']:symbols.append({'path':p,'owner':owner(p),**n})
         for n in r['sites']:
             sites.append({'path':p,'owner':owner(p),**n})
+            if n['kind']=='nutrition-controller-call' and owner(p)=='industrial':
+                issue('industrial-nutrition-controller-review',p,n['line'],n,canonical_owner='nutrition')
             if n['kind'] in ('palette','typography') and re.search(r'#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(|\b\d+px\b',n['value']):issue('renderer-token-review',p,n['line'],n)
         for d in r['css']:
             prop=d['property'];v=d['value'];category['css_declarations']+=1
@@ -242,6 +244,13 @@ def scan(root):
             if prop in ('font','font-size','font-weight','font-family','line-height','letter-spacing') and 'var(' not in v and v not in ('inherit','initial','unset','normal'):issue('typography-literal-review',p,d['line'],d)
     for k,group in duplicates.items():
         if len(group)>1:issue('duplicate-python-body-review',group[0][0],group[0][1],group,body_hash=k)
+    for domain, resources in PROFILE.get('domain_resources', {}).items():
+        for resource in resources:
+            if resource not in files or owner(resource) != domain:
+                issue('domain-resource-missing-or-misplaced',resource,0,domain,canonical_owner=domain)
+            previous = str(Path(resource).parent.parent / Path(resource).name)
+            if previous in files:
+                issue('duplicate-domain-resource',previous,0,resource,canonical_owner=domain)
     service_map = service_inventory(files, file_owners, central, edges, issue)
     for e in edges:
         a,b=owner(e['from']),owner(e['to'])
@@ -305,6 +314,18 @@ def scan(root):
                            for r in roots) else 'shared-parent' if parent in
                            {'frontend/app','api','src/horticalc','frontend/i18n','frontend/styles','src/horticalc/science_reference'}
                            else 'other-location')
+        if path == 'src/horticalc/core.py' and path in raw:
+            # A compatibility path stays visible in the denominator. No executable logic allowed.
+            try:
+                body = ast.parse(raw[path]).body
+            except SyntaxError:
+                body = []
+            if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+                body = body[1:]
+            if body and all(isinstance(node, ast.ImportFrom) and node.level == 1
+                            and node.module == 'nutrition.core'
+                            and all(alias.name == alias.asname for alias in node.names) for node in body):
+                locations[path] = 'compatibility-reexport'
         for layer, pattern in {
             'science': r'^(src/horticalc/|data/)', 'api': r'^api/',
             'translation': r'^frontend/i18n/|/translations/', 'css': r'\.css$',
@@ -416,7 +437,7 @@ def main():
             if args.auto_moves:
                 moves.extend({'source':p,'destination':r['destination']+Path(p).name,'sha256':before['files'][p]} for r in PROFILE['auto_move_rules'] if not r.get('require_explicit_review',True) for p in before['files'] if match(p,[r['source']]))
             mapping,rejected=relocate(work,before,parsed,moves);token_changes=repair_tokens(work,{'files':inventory(work)}) if args.auto_tokens else [];after,_=scan(work)
-            fail_kinds={'domain-import-in-renderer','missing-service-provider','missing-domain-owner','provider-ownership-conflict','private-symbol-import','catalog-overwrite-review','catalog-local-key-review','catalog-placeholder-review','parse-error','unresolved-js-import','unresolved-python-import','unresolved-markup-reference','dependency-cycle-review'}
+            fail_kinds={'domain-resource-missing-or-misplaced','duplicate-domain-resource','industrial-nutrition-controller-review','domain-import-in-renderer','missing-service-provider','missing-domain-owner','provider-ownership-conflict','private-symbol-import','catalog-overwrite-review','catalog-local-key-review','catalog-placeholder-review','parse-error','unresolved-js-import','unresolved-python-import','unresolved-markup-reference','dependency-cycle-review'}
             def key(x):return (x['kind'],x['path'],json.dumps(x['evidence'],sort_keys=True,ensure_ascii=False))
             old={key(x) for x in before['issues'] if x['kind'] in fail_kinds};new={key(x) for x in after['issues'] if x['kind'] in fail_kinds}-old
             unchanged=all(after['files'].get(p)==h for p,h in before['files'].items() if protected(p))

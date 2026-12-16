@@ -39,7 +39,8 @@
         "api/nutrition_payload.py",
         "data/nutrient_solutions/",
         "api/nutrition/",
-        "frontend/i18n/nutrition/"
+        "frontend/i18n/nutrition/",
+        "data/nutrition/"
       ],
       "public": [
         "frontend/app/nutrition/nutrition_routes.js",
@@ -51,7 +52,8 @@
         "src/horticalc/nutrition/equilibrium_v1.py",
         "frontend/app/nutrition/water_v1.js",
         "frontend/app/nutrition/material_v1.js",
-        "api/nutrition/payload_v1.py"
+        "api/nutrition/payload_v1.py",
+        "frontend/app/nutrition/preparation_v1.js"
       ]
     },
     "industrial": {
@@ -175,6 +177,12 @@
     }
   },
   "rules": [
+    [
+      "nutrition",
+      [
+        "data/nutrition/**"
+      ]
+    ],
     [
       "evidence",
       [
@@ -836,6 +844,10 @@
     ],
     "frontend/app/tissue/dossier_v1.js": [
       "listDossierRecordsV1"
+    ],
+    "frontend/app/nutrition/preparation_v1.js": [
+      "createPreparationSourceV1",
+      "replaceAcidAdjusters"
     ]
   },
   "domain_order": [
@@ -876,5 +888,24 @@
     "activation_security": "src/horticalc/activation.py",
     "graphics": "frontend/app/report_visuals.js",
     "calendar": "frontend/app/civil_day.js"
+  },
+  "domain_resources": {
+    "nutrition": [
+      "data/nutrition/agr001_bank_manifest.json",
+      "data/nutrition/agr001_reference_bank_review.json",
+      "data/nutrition/fertilizers.csv",
+      "data/nutrition/greenhouse_catalogue_manifest.json",
+      "src/horticalc/nutrition/chemistry_25c.json",
+      "src/horticalc/nutrition/chemistry_temperature.json",
+      "src/horticalc/nutrition/material_identities.json",
+      "src/horticalc/nutrition/retired_factory_assays.json"
+    ],
+    "industrial": [
+      "src/horticalc/industrial/stock_solubility_reference.json"
+    ],
+    "tissue": [
+      "src/horticalc/tissue/tissue_diagnosis_references.json",
+      "src/horticalc/tissue/tissue_profiles.json"
+    ]
   }
 }

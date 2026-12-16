@@ -4,8 +4,8 @@ on:
     branches: [main]
     paths:
       - 'data/nutrient_solutions/**'
-      - 'data/fertilizers.csv'
-      - 'data/agr001_bank_manifest.json'
+      - 'data/nutrition/fertilizers.csv'
+      - 'data/nutrition/agr001_bank_manifest.json'
       - 'tests/test_agr001_bank.py'
       - '.github/workflows/agr001-bank.yml'
   workflow_dispatch:

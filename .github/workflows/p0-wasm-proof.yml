@@ -37,10 +37,10 @@ jobs:
           from pathlib import Path
           from zipfile import ZipFile, ZIP_DEFLATED
           with ZipFile("p0-wasm/site/product.zip", "w", ZIP_DEFLATED) as archive:
-              for path in sorted(Path("src/horticalc").iterdir()):
+              for path in sorted(Path("src/horticalc").rglob("*")):
                   if path.suffix in {".py", ".json"}:
                       archive.write(path, str(path))
-              for path in ("data/fertilizers.csv", "data/molar_masses.yml", "scripts/p0_wasm_engine_probe.py"):
+              for path in ("data/nutrition/fertilizers.csv", "data/molar_masses.yml", "scripts/p0_wasm_engine_probe.py"):
                   archive.write(path, path)
               archive.write("p0-wasm/site/fixture.json", "fixture.json")
           PY

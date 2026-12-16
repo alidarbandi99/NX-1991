@@ -1366,6 +1366,8 @@ def build_stock_plan(payload: StockPlanRequest) -> dict:
     recipe, water_mg_l, osmosis_percent, ro_mg_per_l = _calculation_inputs(payload.recipe)
     try:
         identity = payload.recipe.calculation_identity
+        if payload.preparation_version == 1 and identity is None:
+            raise HTTPException(status_code=409, detail="stock.stale")
         if identity is not None:
             try:
                 current = _resolved_identity(recipe, water_mg_l, osmosis_percent, ro_mg_per_l)
@@ -1403,7 +1405,17 @@ def build_stock_plan(payload: StockPlanRequest) -> dict:
 
 @app.post("/stock-solutions/plan", response_model=StockPlanResponse)
 def stock_plan(payload: StockPlanRequest) -> StockPlanResponse:
-    return StockPlanResponse(**build_stock_plan(payload))
+    result = build_stock_plan(payload)
+    if payload.preparation_version == 1:
+        from datetime import datetime, timezone
+
+        result["preparation_review"] = {
+            "schema_version": 1,
+            "input_fingerprint": payload.recipe.calculation_identity.input_fingerprint,
+            "reviewed_at": datetime.now(timezone.utc),
+            "execution": False,
+        }
+    return StockPlanResponse(**result)
 
 
 @app.post("/calculate", response_model=CalculationResponse)

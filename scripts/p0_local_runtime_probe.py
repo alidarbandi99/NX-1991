@@ -369,7 +369,7 @@ def run(binary, mode):
         "mode": mode,
         "platform": platform.platform(),
         "engine_version": version,
-        "bank_sha256": hashlib.sha256((binary.parent / "data/fertilizers.csv").read_bytes()).hexdigest(),
+        "bank_sha256": hashlib.sha256((binary.parent / "data/nutrition/fertilizers.csv").read_bytes()).hexdigest(),
         "cold_start_seconds": start,
         "restart_seconds": restart,
         "targets": targets,

@@ -16,11 +16,11 @@ from horticalc.nutrition.material_quality import audit_material
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ROOT / "tests/fixtures/legacy_catalogue"
-MANIFEST = json.loads((ROOT / "data/greenhouse_catalogue_manifest.json").read_text(encoding="utf-8"))
+MANIFEST = json.loads((ROOT / "data/nutrition/greenhouse_catalogue_manifest.json").read_text(encoding="utf-8"))
 
 
 def test_active_catalogue_is_exact_and_preserves_retained_grades(api_client):
-    bank = load_fertilizers(ROOT / "data/fertilizers.csv")
+    bank = load_fertilizers(ROOT / "data/nutrition/fertilizers.csv")
     historical = load_fertilizers(LEGACY / "data/fertilizers.csv")
     assert len(bank) == 79
     assert set(bank) == set(MANIFEST["fertilizers"])
@@ -177,7 +177,7 @@ def test_each_active_product_calculates_and_reconstructs_in_delivery_modes(api_c
 def test_upgrade_does_not_restore_retired_factory_rows_but_preserves_user_assay(isolated_app_root, serialized):
     historical_path = LEGACY / "data/fertilizers.csv"
     old = load_fertilizers(historical_path)
-    active = load_fertilizers(ROOT / "data/fertilizers.csv")
+    active = load_fertilizers(ROOT / "data/nutrition/fertilizers.csv")
     edited_name = MANIFEST["removed_fertilizers"][0]
     edited = replace(old[edited_name], solver_max_dose_per_l=0.123)
     legacy_path = paths.user_fertilizers_path(isolated_app_root)

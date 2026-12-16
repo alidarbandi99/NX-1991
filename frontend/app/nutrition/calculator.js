@@ -344,6 +344,8 @@ function buildPayload() {
 }
 
 async function calculateAndRender(payloadOverride = null, requestVersion = null) {
+  // An immediate calculation supersedes any scheduled recalculation of this draft.
+  if (requestVersion === null) clearTimeout(recalculateTimer);
   const activeVersion = requestVersion ?? calculationRequests.reserve();
   if (!calculationRequests.isCurrent(activeVersion)) return null;
   setCalculatorResultCurrent(false);

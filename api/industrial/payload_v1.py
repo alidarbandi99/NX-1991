@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
-from pydantic import BaseModel, Field, FiniteFloat
+from typing import Any, Dict, List, Literal
+from datetime import datetime
+from pydantic import BaseModel, Field, FiniteFloat, field_validator
 
 from api.response_fields import omit_absent_result
 from api.nutrition.payload_v1 import CalculationResponse, MAX_MAPPING_ITEMS, RecipeRequest
@@ -17,8 +18,25 @@ from horticalc.industrial.settings_v1 import (
 )
 
 
+class IndustrialPreparationResultV1(BaseModel):
+    schema_version: Literal[1]
+    input_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    reviewed_at: datetime
+    execution: Literal[False]
+
+
 class StockPlanRequest(BaseModel):
+    # Omission is reserved for legacy clients. Explicit null and unknown versions fail.
+    preparation_version: Literal[1] | None = Field(default=None, exclude_if=lambda value: value is None)
     recipe: RecipeRequest
+
+    @field_validator("preparation_version", mode="before")
+    @classmethod
+    def validate_version(cls, value):
+        if type(value) is not int or value != 1:
+            raise ValueError("Unsupported industrial preparation version")
+        return value
+
     settings: StockSettings = Field(default_factory=StockSettings)
     suggest_assignments: bool = False
     assess_chemistry: bool = True
@@ -35,6 +53,7 @@ class StockSettingsMigrationRequest(BaseModel):
 
 
 class StockPlanResponse(BaseModel):
+    preparation_review: IndustrialPreparationResultV1 | None = omit_absent_result()
     liters: FiniteFloat
     mode: str
     delivery: Dict[str, Any]

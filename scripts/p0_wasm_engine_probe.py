@@ -25,7 +25,7 @@ from horticalc.nutrition.solver import solve_recipe_data
 
 
 def run(root, fixture, state_root, reopen=False):
-    bank = root / "data/fertilizers.csv"
+    bank = root / "data/nutrition/fertilizers.csv"
     materials = load_fertilizers(bank)
     masses = load_molar_masses(root / "data/molar_masses.yml")
     state_root.mkdir(parents=True, exist_ok=True)

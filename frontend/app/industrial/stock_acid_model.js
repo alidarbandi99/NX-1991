@@ -11,16 +11,7 @@ export function acidBankChoices(bank, scope) {
   if (!Array.isArray(values)) return defaultAcidBank[scope];
   return [...new Set(values)].filter(value => defaultAcidBank[scope].includes(value));
 }
-// The explicitly confirmed acid plan replaces earlier pH-adjuster doses only.
-export function replaceAcidAdjusters(allowed, fixed, previousRoles, doses) {
-  const previous = new Set(previousRoles);
-  const roles = Object.keys(doses);
-  return {
-    allowed: [...new Set([...allowed.filter(name => !previous.has(name)), ...roles])],
-    fixed: { ...Object.fromEntries(Object.entries(fixed).filter(([name]) => !previous.has(name))), ...doses },
-    roles,
-  };
-}
+export { replaceAcidAdjusters } from "../nutrition/preparation_v1.js";
 
 export function confirmedAcidRows(treatments) {
   const available = treatments.filter(Boolean);

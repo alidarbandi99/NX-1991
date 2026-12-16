@@ -76,7 +76,7 @@ def legacy_catalogue(isolated_app_root: Path) -> Path:
     Never used by production or the active catalogue acceptance tests.
     """
     root = Path(__file__).resolve().parent / "fixtures/legacy_catalogue"
-    copy2(root / "data/fertilizers.csv", isolated_app_root / "data/fertilizers.csv")
+    copy2(root / "data/fertilizers.csv", shipped_fertilizers_path(isolated_app_root))
     for recipe in (root / "recipes").glob("*.yml"):
         copy2(recipe, isolated_app_root / "recipes" / recipe.name)
     return isolated_app_root

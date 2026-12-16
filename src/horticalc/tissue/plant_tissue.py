@@ -18,7 +18,7 @@ US_GALLON_L = 3.785411784
 
 
 def reference_profiles() -> dict:
-    return json.loads((Path(__file__).parent.parent / "tissue_profiles.json").read_text(encoding="utf-8"))
+    return json.loads((Path(__file__).parent / "tissue_profiles.json").read_text(encoding="utf-8"))
 
 
 def _validate_assays(values: dict[str, float | None], keys: tuple[str, ...], percentages: tuple[str, ...]) -> None:

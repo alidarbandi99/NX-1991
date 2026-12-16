@@ -144,7 +144,7 @@ def summarize(doses, assays, water, targets):
 
 def test_real_well_pepper_head_to_head(isolated_app_root):
     data = isolated_app_root / "data"
-    csv_path = data / "fertilizers.csv"
+    csv_path = data / "nutrition/fertilizers.csv"
     profile = json.loads((data / "nutrient_solutions/AGR001_Yara2026_p53_Base.yml").read_text(encoding="utf-8"))
     sample = load_water_profile_data(data / "water_profiles/agrinest_test_well.yml")
     targets = profile["targets_mg_per_l"]

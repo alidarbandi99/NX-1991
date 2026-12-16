@@ -7,7 +7,7 @@ language never rename stored keys or change the physical value.
 
 Shipped data is read from:
 
-- `data/fertilizers.csv` and `data/molar_masses.yml`;
+- `data/nutrition/fertilizers.csv` and `data/molar_masses.yml`;
 - `data/water_profiles/*.yml` and `data/nutrient_solutions/*.yml`;
 - `recipes/*.yml`.
 
@@ -114,7 +114,7 @@ sources, selected international and Iran-market NPK grades, acidifying PK, and c
 target catalogue preserves all 88 original nutrient target profiles. The three shipped
 recipes are the empty default and two calculator verification recipes.
 The reviewed selection and exclusions are recorded in
-`data/greenhouse_catalogue_manifest.json`.
+`data/nutrition/greenhouse_catalogue_manifest.json`.
 
 A target profile is not a fixed manufacturer dose schedule. Distinct crop,
 substrate, growth stage, and replenishment targets retain their original

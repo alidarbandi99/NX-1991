@@ -72,7 +72,7 @@ conversion = {
     "SO4": ("S", 32.065 / 96.0626),
     **{e: (e, 1) for e in ("Fe", "Mn", "Zn", "Cu", "B", "Mo", "Cl")},
 }
-with (ROOT / "data/fertilizers.csv").open(encoding="utf-8-sig", newline="") as f:
+with (ROOT / "data/nutrition/fertilizers.csv").open(encoding="utf-8-sig", newline="") as f:
     bank = {r["Düngername"]: r for r in csv.DictReader(f)}
 products = []
 for i, name in enumerate(names):

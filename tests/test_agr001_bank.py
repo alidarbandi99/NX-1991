@@ -7,7 +7,7 @@ from horticalc.core import compute_solution
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_nutrient_solution_data
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = json.loads((ROOT / "data/agr001_bank_manifest.json").read_text(encoding="utf-8"))
+MANIFEST = json.loads((ROOT / "data/nutrition/agr001_bank_manifest.json").read_text(encoding="utf-8"))
 
 
 def test_imported_fertilizers_actual_element_concentrations():

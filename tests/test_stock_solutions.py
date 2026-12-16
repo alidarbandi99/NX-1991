@@ -16,7 +16,7 @@ BLEND = "Agrolution Special 313 14-7-14+14CaO+TE"
 
 @pytest.fixture
 def materials():
-    return load_fertilizers(ROOT / "data/fertilizers.csv")
+    return load_fertilizers(ROOT / "data/nutrition/fertilizers.csv")
 
 
 @pytest.fixture

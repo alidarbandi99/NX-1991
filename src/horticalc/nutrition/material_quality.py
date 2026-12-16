@@ -54,19 +54,19 @@ CHELATED = frozenset(ion for ion in ION_FORMS if "EDTA" in ion or "DTPA" in ion 
 
 @lru_cache(maxsize=1)
 def _catalogue():
-    data = json.loads(files("horticalc").joinpath("material_identities.json").read_text(encoding="utf-8"))
+    data = json.loads(files("horticalc.nutrition").joinpath("material_identities.json").read_text(encoding="utf-8"))
     return {row["id"]: row for row in data["identities"]}, data["reviewed_catalogue_links"]
 
 
 @lru_cache(maxsize=1)
 def _commercial_documents():
-    data = json.loads(files("horticalc").joinpath("material_identities.json").read_text(encoding="utf-8"))
+    data = json.loads(files("horticalc.nutrition").joinpath("material_identities.json").read_text(encoding="utf-8"))
     return {row["id"]: row for row in data.get("commercial_product_documents", [])}
 
 
 @lru_cache(maxsize=1)
 def _theoretical_assay_references():
-    data = json.loads(files("horticalc").joinpath("material_identities.json").read_text(encoding="utf-8"))
+    data = json.loads(files("horticalc.nutrition").joinpath("material_identities.json").read_text(encoding="utf-8"))
     return data.get("theoretical_assay_references", {})
 
 
@@ -110,7 +110,7 @@ def theoretical_assay_evidence(material, mm):
 
 @lru_cache(maxsize=1)
 def _commercial_assay_reconciliations():
-    data = json.loads(files("horticalc").joinpath("material_identities.json").read_text(encoding="utf-8"))
+    data = json.loads(files("horticalc.nutrition").joinpath("material_identities.json").read_text(encoding="utf-8"))
     return data.get("commercial_assay_reconciliations", {})
 
 
@@ -137,7 +137,7 @@ def commercial_reconciliation(material):
 
 @lru_cache(maxsize=1)
 def _family_catalogue():
-    data = json.loads(files("horticalc").joinpath("material_identities.json").read_text(encoding="utf-8"))
+    data = json.loads(files("horticalc.nutrition").joinpath("material_identities.json").read_text(encoding="utf-8"))
     return data["material_families"], data["material_family_templates"]
 
 
@@ -153,7 +153,7 @@ def material_family(material):
 
 @lru_cache(maxsize=1)
 def _chemical_catalogue_ids():
-    data = json.loads(files("horticalc").joinpath("material_identities.json").read_text(encoding="utf-8"))
+    data = json.loads(files("horticalc.nutrition").joinpath("material_identities.json").read_text(encoding="utf-8"))
     return data["chemical_catalogue_ids"]
 
 

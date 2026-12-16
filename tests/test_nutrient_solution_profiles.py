@@ -49,7 +49,7 @@ def _profile_paths() -> list[Path]:
 def test_historical_catalogue_preserves_all_original_evidence_backed_profiles() -> None:
     filenames = {path.name for path in _profile_paths()}
 
-    manifest = json.loads((ROOT / "data" / "agr001_bank_manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "data" / "nutrition" / "agr001_bank_manifest.json").read_text(encoding="utf-8"))
     assert filenames == EXPECTED_PROFILE_FILENAMES | set(manifest["formulas"])
     for filename, expected in manifest["formulas"].items():
         assert load_nutrient_solution_data(PROFILE_DIR / filename) == expected

@@ -128,6 +128,9 @@ for(const file of input.files){
         }
         if(['FunctionDeclaration','ClassDeclaration'].includes(n.type)&&n.id)res.symbols.push({kind:n.type,name:n.id.name,line:n.loc.start.line});
         if(n.type==='VariableDeclarator'&&n.id?.type==='Identifier'&&['ArrowFunctionExpression','FunctionExpression'].includes(n.init?.type))res.symbols.push({kind:n.init.type,name:n.id.name,line:n.loc.start.line});
+        if(n.type==='CallExpression' && /^(solver|calculator)\.(set[A-Z]|runSolve$|applyRecipe$|applySolverResult$|calculateAndRender$|invalidateRecommendation$)/.test(name(n.callee))){
+          res.sites.push({kind:'nutrition-controller-call',line:n.loc.start.line,symbol:name(n.callee),value:''});
+        }
         if(n.type==='CallExpression'){
           const callee=name(n.callee), a=n.arguments[0], value=a?.type==='Literal'?String(a.value):'';
           if (callee.endsWith('.style.setProperty') && value.startsWith('--') && n.arguments.length >= 2) {

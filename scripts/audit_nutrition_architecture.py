@@ -79,7 +79,7 @@ DOMAIN_SEEDS = {
         "frontend/app/crop_profile_metadata.js",
     ),
     "fertilizer_bank": (
-        "data/fertilizers.csv",
+        "data/nutrition/fertilizers.csv",
         "src/horticalc/nutrition/data_io.py",
         "src/horticalc/nutrition/material_quality.py",
         "frontend/app/nutrition/fertilizer_picker.js",
@@ -561,6 +561,26 @@ def json_export_catalogue(path):
     return json.loads(source[source.index("{"):source.rindex("}") + 1])
 
 
+def base_messages(path):
+    """Read the exact domain spreads of a language module without evaluating JS."""
+    source = path.read_text(encoding="utf-8")
+    body = source.split("export default ", 1)[1].strip().rstrip(";")
+    result = {}
+    for domain in ("nutrition", "industrial"):
+        relative = f"{domain}/base_{path.stem}.js"
+        if f'import {domain} from "./{relative}";' not in source or body.count(f"...{domain},") != 1:
+            raise ValueError(f"Missing locale binding in {path}")
+        body = body.replace(f"...{domain},", "", 1)
+        part = json_export_catalogue(path.parent / relative)
+        if result.keys() & part.keys():
+            raise ValueError(f"Duplicate domain messages in {path}")
+        result.update(part)
+    shared = json.loads(body)
+    if result.keys() & shared.keys():
+        raise ValueError(f"Duplicate shared messages in {path}")
+    return {**result, **shared}
+
+
 def nutrition_catalogue_coverage(root):
     """Verify parity of the existing JSON-shaped central nutrition message bank."""
     return catalogue_coverage(json_export_catalogue(root / "frontend/i18n/nutrition/nutrition_workspace_messages.js"))
@@ -605,8 +625,7 @@ def delivery_reason_inventory(root):
     directory = root / "frontend/i18n"
     farmer = json_export_catalogue(directory / "nutrition/farmer_nutrition_messages.js")
     languages = ("en", "fa", "de", "es", "nl", "zh")
-    base = {lang: json.loads(re.sub(r",\s*}$", "}", (directory / f"{lang}.js").read_text(
-        encoding="utf-8").split("export default ", 1)[1].strip().rstrip(";"))) for lang in languages}
+    base = {lang: base_messages(directory / f"{lang}.js") for lang in languages}
     codes = defaultdict(list)
     indirect = []
     for name in ("lab_nutrition", "recommendation", "recommendation_review"):
@@ -671,8 +690,8 @@ def industrial_catalogue_coverage(root):
     ui = industrial_ui_catalogue(i18n)
     locales = ("en", "fa", "de", "es", "nl", "zh")
     forms = {locale: json_export_catalogue(i18n / f"industrial/industrial_form_{locale}.js") for locale in locales}
-    source = (i18n / "interface_labels.js").read_text(encoding="utf-8")
-    section = source.split("const labels = {", 1)[1].split("\nconst labCaptions", 1)[0]
+    source = (i18n / "industrial/overview_labels.js").read_text(encoding="utf-8")
+    section = source.split("export default {", 1)[1]
     overview = {locale: {} for locale in locales}
     for match in re.finditer(r'(?m)^\s*("(?:\\.|[^"\\])*")\s*:\s*(\[[^\n]+\]),?\s*$', section):
         key = json.loads(match[1])
@@ -1026,7 +1045,8 @@ def frontend_owner_inventory(report):
         "multi_tank": {
             "stocks": ("createStocksController",),
             "stock_manual_setup_view": ("renderManualAssignments", "renderTankSettingsFields"),
-            "preparation_request_v1": ("buildStockPlanPayload",),
+            "preparation_request_v1": ("buildStockPlanPayload", "preparationClientV1"),
+            "preparation_v1": ("createPreparationSourceV1", "replaceAcidAdjusters"),
             "industrial_visuals": ("renderTankPreparationVisual",),
             "stock_report_model": ("stockPreparationRows", "preparationSummaryLines"),
         },
@@ -1199,7 +1219,7 @@ def classify_nutrition_sites(root, report):
     catalogue = defaultdict(dict)
     directory = root / "frontend/i18n"
     for locale in locales:
-        for stem in (locale, "industrial_form_" + locale):
+        for stem in (locale, "industrial_form_" + locale, "industrial/base_" + locale, "nutrition/base_" + locale):
             path = (directory / "industrial" if stem.startswith("industrial_form_") else directory) / (stem + ".js")
             source = path.read_text(encoding="utf-8")
             for line in source.splitlines():
@@ -1209,7 +1229,7 @@ def classify_nutrition_sites(root, report):
                     catalogue[key][locale] = (path.name, text)
     for stem in ("solver_alternatives", "solver_reports", "farmer_nutrition_messages",
                  "tissue_messages_en_fa_de", "tissue_messages_es_nl_zh",
-                 "extended_messages", "scientific_context_messages",
+                 "extended_messages", "industrial/extended", "nutrition/extended", "scientific_context_messages",
                  "nutrition_workspace_messages"):
         owner = directory.parent / "app" / "tissue" if stem.startswith("tissue_messages_") else directory
         if stem in {"solver_alternatives", "solver_reports", "farmer_nutrition_messages", "nutrition_workspace_messages"}:
@@ -1548,8 +1568,8 @@ def shared_nutrition_typography_candidates(root):
 
 def fertilizer_bank_inventory(root):
     """Audit the single shipped fertilizer catalogue against the approved manifest."""
-    path = root / "data/fertilizers.csv"
-    manifest = json.loads((root / "data/greenhouse_catalogue_manifest.json").read_text(encoding="utf-8"))
+    path = root / "data/nutrition/fertilizers.csv"
+    manifest = json.loads((root / "data/nutrition/greenhouse_catalogue_manifest.json").read_text(encoding="utf-8"))
     with path.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
     names = Counter(row.get("Düngername", "").strip() for row in rows)
@@ -1562,7 +1582,7 @@ def fertilizer_bank_inventory(root):
     missing_ids = identities.get("", 0)
     valid = sum(names[name] == 1 for name in approved)
     return {
-        "owner": "data/fertilizers.csv",
+        "owner": "data/nutrition/fertilizers.csv",
         "approved_count": len(approved), "shipped_count": len(rows),
         "matched_approved_count": valid,
         "unique_nonempty_id_count": len(identities) - int("" in identities),
@@ -1800,7 +1820,7 @@ def stock_contract_source(root):
     if len(carbon) != 1 or len(minimum) != 1:
         raise ValueError("Stock inventory predicates changed; review JS translation before regenerating")
 
-    chemistry = json.loads((root / "src/horticalc/chemistry_25c.json").read_text(encoding="utf-8"))
+    chemistry = json.loads((root / "src/horticalc/nutrition/chemistry_25c.json").read_text(encoding="utf-8"))
     data = {
         "acidBank": {
             "irrigation": literal(acid, "IrrigationAcidAdvice", "chemical"),

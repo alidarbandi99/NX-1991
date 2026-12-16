@@ -1,5 +1,10 @@
+import labels from "./industrial/overview_labels.js";
+import nutrition from "./nutrition/guidance.js";
+import industrial from "./industrial/guidance.js";
+import tissue from "../app/tissue/guidance.js";
 import { columns } from "./locale_columns.js";
 const guidance = {
+  ...nutrition, ...industrial, ...tissue,
   "land.field": [
     "Name the field, select its use and set its location or boundaries before requesting maps.",
     "نام زمین و محصول را انتخاب کنید. با GPS یا مختصات، محدوده را تعیین کنید؛ سپس ذخیره کنید.",
@@ -144,110 +149,6 @@ const guidance = {
     "Stel gebruik en weergaveprecisie in; meetwaarden veranderen niet.",
     "设置默认用途和显示精度；不会改变实测数值。"
   ],
-  "tissue.analysis": [
-    "Select crop, stage, organ and reference; enter measured nutrient concentrations before analysis.",
-    "گیاه، مرحله رشد، اندام و مرجع را انتخاب کنید؛ سپس غلظت عناصر اندازه‌گیری‌شده را وارد کنید.",
-    "Kultur, Stadium, Organ und Referenz wählen; gemessene Nährstoffgehalte eingeben.",
-    "Elija cultivo, etapa, órgano y referencia; introduzca concentraciones medidas.",
-    "Kies gewas, stadium, orgaan en referentie; voer gemeten concentraties in.",
-    "选择作物、生育期、器官和参考，输入实测养分浓度。"
-  ],
-  "tissue.diagnosis": [
-    "Review nutrient classifications and balance against the selected reference; missing norms limit conclusions.",
-    "رده‌بندی عناصر و تعادل را نسبت به مرجع بررسی کنید؛ نبود هنجار معتبر نتیجه‌گیری را محدود می‌کند.",
-    "Nährstoffklassen und Balance anhand der Referenz prüfen; fehlende Normen begrenzen Aussagen.",
-    "Revise clasificación y equilibrio según referencia; sin normas hay límites.",
-    "Beoordeel nutriënten en balans volgens de referentie; ontbrekende normen beperken conclusies.",
-    "根据参考查看养分分类和平衡；缺失规范会限制结论。"
-  ],
-  "tissue.history": [
-    "Find saved tissue analyses and compare samples with compatible contexts.",
-    "آنالیزهای برگ ذخیره‌شده را پیدا و نمونه‌های دارای شرایط قابل مقایسه را مقایسه کنید.",
-    "Gespeicherte Analysen finden und vergleichbare Proben vergleichen.",
-    "Busque análisis guardados y compare muestras compatibles.",
-    "Zoek opgeslagen analyses en vergelijk monsters met vergelijkbare context.",
-    "查找已保存组织分析并比较背景相容的样本。"
-  ],
-  "nutrition.formula": [
-    "Select a formula appropriate to the crop and growth stage before solving.",
-    "پیش از محاسبه، فرمول مناسب گیاه و مرحله رشد را انتخاب کنید.",
-    "Vor der Berechnung passende Formel für Kultur und Stadium wählen.",
-    "Elija una fórmula adecuada al cultivo y etapa antes de calcular.",
-    "Kies vóór berekening een formule voor gewas en stadium.",
-    "计算前选择适合作物与生育期的配方。"
-  ],
-  "nutrition.fertilizer": [
-    "Choose which fertilizers the solver may use; selection alone does not calculate doses.",
-    "کودهای مجاز برای حل‌گر را انتخاب کنید؛ انتخاب به‌تنهایی مقدار مصرف را محاسبه نمی‌کند.",
-    "Zulässige Dünger wählen; Auswahl allein berechnet keine Dosierung.",
-    "Elija fertilizantes permitidos; seleccionar no calcula dosis.",
-    "Kies toegestane meststoffen; selectie berekent geen dosering.",
-    "选择求解器可用的肥料；选择本身不计算用量。"
-  ],
-  "nutrition.targets": [
-    "Review or edit the desired nutrient concentrations in mg/L before calculation.",
-    "غلظت هدف عناصر را بر حسب mg/L پیش از محاسبه بررسی یا ویرایش کنید.",
-    "Zielkonzentrationen in mg/L vor der Berechnung prüfen oder ändern.",
-    "Revise concentraciones objetivo en mg/L antes de calcular.",
-    "Controleer doelconcentraties in mg/L vóór berekening.",
-    "计算前检查或编辑 mg/L 养分目标浓度。"
-  ],
-  "nutrition.volume": [
-    "Set the final solution volume and verify the volume unit.",
-    "حجم نهایی محلول و واحد حجم را مشخص کنید.",
-    "Endvolumen und Volumeneinheit festlegen.",
-    "Configure volumen final y unidad.",
-    "Stel eindvolume en volume-eenheid in.",
-    "设置最终溶液体积并核对单位。"
-  ],
-  "nutrition.preparation": [
-    "These controls share preparation settings. Review water temperature, treatment and delivery method before preparing the solution.",
-    "این کنترل‌ها تنظیمات مشترک آماده‌سازی‌اند؛ دمای آب، تصفیه و روش رساندن محلول را بررسی کنید.",
-    "Gemeinsame Einstellungen: Temperatur, Aufbereitung und Ausbringungsmethode prüfen.",
-    "Ajustes compartidos: revise temperatura, tratamiento y método de suministro.",
-    "Gedeelde instellingen: controleer temperatuur, behandeling en toedieningsmethode.",
-    "这些是共用配制设置；检查水温、处理和供液方式。"
-  ],
-  "nutrition.report": [
-    "The report uses the last available calculation; calculate first if there is no result.",
-    "گزارش از آخرین محاسبه موجود استفاده می‌کند؛ اگر نتیجه نیست ابتدا محاسبه کنید.",
-    "Bericht nutzt letzte Berechnung; bei fehlendem Ergebnis zuerst berechnen.",
-    "El informe usa el último cálculo; calcule primero si no hay resultado.",
-    "Rapport gebruikt laatste berekening; bereken eerst indien nodig.",
-    "报告使用最近的计算；若无结果，请先计算。"
-  ],
-  "nutrition.checks": [
-    "Review nutrient comparison, analytical uncertainty, chemistry and preparation prerequisites separately.",
-    "مقایسه عناصر، عدم قطعیت، شیمی و پیش‌نیازهای آماده‌سازی را جداگانه بررسی کنید.",
-    "Nährstoffvergleich, Unsicherheit, Chemie und Voraussetzungen einzeln prüfen.",
-    "Revise comparación, incertidumbre, química y requisitos por separado.",
-    "Bekijk vergelijking, onzekerheid, chemie en voorwaarden afzonderlijk.",
-    "分别查看养分比较、不确定性、化学和配制前提。"
-  ],
-  "industrial.preparation": [
-    "Review tank volume, concentration, assignments and plan before preparing stock solutions.",
-    "پیش از تهیه محلول مادر، حجم مخزن، غلظت، تخصیص کودها و برنامه را بررسی کنید.",
-    "Tankvolumen, Konzentration, Zuordnung und Plan vor der Herstellung prüfen.",
-    "Revise volumen, concentración, asignaciones y plan antes de preparar soluciones.",
-    "Controleer tankvolume, concentratie, toewijzingen en plan.",
-    "配制母液前检查罐体积、浓度、分配与方案。"
-  ],
-  "industrial.monitor": [
-    "Read verified sensor and controller evidence. No reading means unknown, not zero.",
-    "شواهد معتبر حسگر و کنترلر را بخوانید؛ نبود قرائت یعنی نامشخص، نه صفر.",
-    "Verifizierte Sensor- und Steuerungsdaten prüfen; fehlende Werte sind unbekannt.",
-    "Revise datos verificados de sensores; sin lectura no significa cero.",
-    "Bekijk geverifieerde sensordata; geen meting betekent onbekend.",
-    "查看已验证的传感器和控制器证据；无读数不等于零。"
-  ],
-  "industrial.session": [
-    "Review the planned injection session and equipment prerequisites. Physical control remains locked without verified authorization.",
-    "جلسه تزریق و پیش‌نیازهای تجهیزات را بررسی کنید؛ کنترل فیزیکی بدون تأیید معتبر قفل می‌ماند.",
-    "Dosierplan und Gerätevoraussetzungen prüfen; physische Steuerung bleibt ohne Freigabe gesperrt.",
-    "Revise sesión y requisitos de equipos; el control físico sigue bloqueado sin autorización.",
-    "Bekijk doseersessie en apparatuurvoorwaarden; fysieke besturing blijft vergrendeld zonder toestemming.",
-    "查看注入计划和设备前提；没有有效授权时实体控制仍锁定。"
-  ],
   "settings.Devices": [
     "Configure equipment profiles and calibration; physical actuation needs separate commissioning.",
     "پروفایل تجهیزات و کالیبراسیون را تنظیم کنید؛ کنترل فیزیکی به راه‌اندازی مستقل نیاز دارد.",
@@ -281,59 +182,6 @@ const guidance = {
     "查看安装版本、文档和支持链接。"
   ]
 };
-const labels = {
-  "Industrial Automation": ["اتوماسیون صنعتی", "Industrieautomation", "Automatización industrial", "Industriële automatisering", "工业自动化"],
-  "& Control": ["و کنترل", "& Steuerung", "y control", "& besturing", "与控制"],
-  "PLC · Tanks · Pumps · Injection · Safety": ["PLC · مخازن · پمپ‌ها · تزریق · ایمنی", "PLC · Tanks · Pumpen · Dosierung · Sicherheit", "PLC · Tanques · Bombas · Inyección · Seguridad", "PLC · Tanks · Pompen · Injectie · Veiligheid", "PLC · 储罐 · 泵 · 注入 · 安全"],
-  "PLC Connection": ["اتصال PLC", "PLC-Verbindung", "Conexión PLC", "PLC-verbinding", "PLC 连接"],
-  "Bluetooth / Gateway": ["بلوتوث / درگاه", "Bluetooth / Gateway", "Bluetooth / pasarela", "Bluetooth / gateway", "蓝牙 / 网关"],
-  "Not verified": ["تأیید نشده", "Nicht verifiziert", "Sin verificar", "Niet geverifieerd", "未验证"],
-  "Verified reading": ["قرائت معتبر", "Verifizierte Messung", "Lectura verificada", "Geverifieerde meting", "已验证读数"],
-  "Read-only · Physical control locked": ["فقط خواندنی · کنترل فیزیکی قفل", "Nur Lesen · Steuerung gesperrt", "Solo lectura · Control bloqueado", "Alleen lezen · Besturing vergrendeld", "只读 · 物理控制锁定"],
-  "No live data": ["بدون داده زنده", "Keine Live-Daten", "Sin datos en vivo", "Geen livegegevens", "无实时数据"],
-  "Measured data": ["داده اندازه‌گیری‌شده", "Messdaten", "Datos medidos", "Meetgegevens", "实测数据"],
-  "Flow": ["دبی", "Durchfluss", "Caudal", "Debiet", "流量"],
-  "Target": ["هدف", "Ziel", "Objetivo", "Doel", "目标"],
-  "Total": ["مجموع", "Gesamt", "Total", "Totaal", "总计"],
-  "Quality": ["کیفیت", "Qualität", "Calidad", "Kwaliteit", "质量"],
-  "Injection Method": ["روش تزریق", "Dosierverfahren", "Método de inyección", "Injectiemethode", "注入方式"],
-  "Not selected": ["انتخاب نشده", "Nicht gewählt", "Sin seleccionar", "Niet gekozen", "未选择"],
-  "Proportional": ["تناسبی", "Proportional", "Proporcional", "Proportioneel", "比例式"],
-  "L/m³ ratio": ["نسبت لیتر بر مترمکعب", "L/m³-Verhältnis", "Relación L/m³", "L/m³-verhouding", "L/m³ 比例"],
-  "Volumetric": ["حجمی", "Volumetrisch", "Volumétrico", "Volumetrisch", "定量式"],
-  "Dose / irrigation": ["دوز هر آبیاری", "Dosis/Bewässerung", "Dosis/riego", "Dosis/bewatering", "每次灌溉剂量"],
-  "EC-based": ["بر مبنای EC", "EC-basiert", "Por CE", "EC-gestuurd", "EC 控制"],
-  "Target EC": ["EC هدف", "Ziel-EC", "CE objetivo", "Doel-EC", "目标 EC"],
-  "Combined": ["ترکیبی", "Kombiniert", "Combinado", "Gecombineerd", "组合式"],
-  "Formula · EC · pH": ["فرمول · EC · pH", "Formel · EC · pH", "Fórmula · CE · pH", "Formule · EC · pH", "配方 · EC · pH"],
-  "Tanks & Pumps": ["مخازن و پمپ‌ها", "Tanks & Pumpen", "Tanques y bombas", "Tanks & pompen", "储罐与泵"],
-  "Up to 12 · View all": ["تا ۱۲ · نمایش همه", "Bis 12 · Alle", "Hasta 12 · Ver todos", "Tot 12 · Alles", "最多 12 · 查看全部"],
-  "View all": ["نمایش همه", "Alle", "Ver todos", "Alles", "查看全部"],
-  "Slot": ["جایگاه", "Platz", "Posición", "Positie", "槽位"],
-  "Tank": ["مخزن", "Tank", "Tanque", "Tank", "储罐"],
-  "Dose": ["دوز", "Dosis", "Dosis", "Dosis", "剂量"],
-  "Planned": ["برنامه‌ریزی‌شده", "Geplant", "Planificado", "Gepland", "计划值"],
-  "Automatic · locked": ["خودکار · قفل", "Automatik · gesperrt", "Automático · bloqueado", "Automatisch · vergrendeld", "自动 · 锁定"],
-  "Manual review": ["بررسی دستی", "Manuelle Prüfung", "Revisión manual", "Handmatige controle", "手动审查"],
-  "Pumps & Valves": ["پمپ‌ها و شیرها", "Pumpen & Ventile", "Bombas y válvulas", "Pompen & kleppen", "泵与阀门"],
-  "Details": ["جزئیات", "Details", "Detalles", "Details", "详情"],
-  "Main pump": ["پمپ اصلی", "Hauptpumpe", "Bomba principal", "Hoofdpomp", "主泵"],
-  "Injection pump": ["پمپ تزریق", "Dosierpumpe", "Bomba de inyección", "Injectiepomp", "注入泵"],
-  "Mixing pump": ["پمپ همزن", "Mischpumpe", "Bomba mezcladora", "Mengpomp", "混合泵"],
-  "Irrigation valve": ["شیر آبیاری", "Bewässerungsventil", "Válvula de riego", "Irrigatieklep", "灌溉阀"],
-  "Unknown": ["نامشخص", "Unbekannt", "Desconocido", "Onbekend", "未知"],
-  "Recipe": ["نسخه غذایی", "Rezept", "Receta", "Recept", "配方"],
-  "Live monitor": ["پایش زنده", "Live-Monitor", "Monitor en vivo", "Live-monitor", "实时监测"],
-  "Equipment": ["تجهیزات", "Geräte", "Equipos", "Apparatuur", "设备"],
-  "Safety & Interlocks": ["ایمنی و قفل‌ها", "Sicherheit & Verriegelung", "Seguridad y bloqueos", "Veiligheid & vergrendeling", "安全与联锁"],
-  "Status unverified": ["وضعیت تأیید نشده", "Status ungeprüft", "Estado sin verificar", "Status niet geverifieerd", "状态未验证"],
-  "EMERGENCY STOP": ["توقف اضطراری", "NOT-HALT", "PARADA DE EMERGENCIA", "NOODSTOP", "紧急停止"],
-  "No verified control channel": ["کانال کنترل تأیید نشده", "Kein verifizierter Steuerkanal", "Sin canal de control verificado", "Geen geverifieerd besturingskanaal", "无已验证控制通道"],
-  "Complete a valid stock plan first.": ["ابتدا برنامه معتبر مخزن را تکمیل کنید.", "Zuerst einen gültigen Tankplan erstellen.", "Complete primero un plan válido.", "Maak eerst een geldig tankplan.", "请先完成有效的储罐方案。"],
-  "Review prerequisites": ["بررسی پیش‌نیازها", "Voraussetzungen prüfen", "Revisar requisitos", "Vereisten controleren", "查看前提条件"],
-  "Back to industrial overview": ["بازگشت به نمای صنعتی", "Zur Industrieübersicht", "Volver al resumen industrial", "Terug naar industrieel overzicht", "返回工业概览"]
-};
-
 const labCaptions = {
   "science.drySoilUnit": ["mg/kg · dry soil", "mg/kg · خاک خشک", "mg/kg · trockener Boden", "mg/kg · suelo seco", "mg/kg · droge grond", "mg/kg · 干土"],
   "waterLab.workspace.balanceScreen": ["Measured-ion QA screen", "کنترل بار یون‌های اندازه‌گیری‌شده", "Prüfung der gemessenen Ionen", "Control de iones medidos", "Controle van gemeten ionen", "实测离子质量检查"],

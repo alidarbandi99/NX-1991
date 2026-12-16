@@ -196,7 +196,7 @@ def test_free_allocation_at_published_masses(page):
         MM,
         suggest_assignments=True,
     )
-    assays = independent_assays(Path(__file__).resolve().parents[1] / "data/fertilizers.csv", amounts)
+    assays = independent_assays(Path(__file__).resolve().parents[1] / "data/nutrition/fertilizers.csv", amounts)
     expected = ref["grams"]
     for tank in plan["tanks"]:
         published = {GRADES[k]: g for k, g in expected[tank["id"]].items()}
@@ -246,7 +246,7 @@ def test_recommend_then_solve_real_http(page, api_client):
     }
     assert not any(i["code"] == "pair_risk" for i in plan["findings"])
     assays = independent_assays(
-        Path(__file__).resolve().parents[1] / "data/fertilizers.csv", request["fertilizers_allowed"]
+        Path(__file__).resolve().parents[1] / "data/nutrition/fertilizers.csv", request["fertilizers_allowed"]
     )
     for key, target in recipe["targets"].items():
         value = math.fsum(

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { CHEMISTRY_BASES, explicitChemistryPointsValid } from "../../frontend/app/industrial/stock_explicit_chemistry_view.js";
 
 test("local mixing controls use the real equilibrium component set", () => {
-  const data = JSON.parse(readFileSync(new URL("../../src/horticalc/chemistry_25c.json", import.meta.url), "utf8"));
+  const data = JSON.parse(readFileSync(new URL("../../src/horticalc/nutrition/chemistry_25c.json", import.meta.url), "utf8"));
   assert.deepEqual(CHEMISTRY_BASES, data.bases);
 });
 test("local mixing validates explicit solvent, carbon and signed charge", () => {

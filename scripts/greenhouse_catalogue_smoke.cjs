@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-const manifest = JSON.parse(fs.readFileSync(path.resolve(path.dirname(require.resolve("./greenhouse_catalogue_smoke.cjs")), "../data/greenhouse_catalogue_manifest.json"), "utf8"));
+const manifest = JSON.parse(fs.readFileSync(path.resolve(path.dirname(require.resolve("./greenhouse_catalogue_smoke.cjs")), "../data/nutrition/greenhouse_catalogue_manifest.json"), "utf8"));
 async function waitForScientificWorkspace(page) {
   await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
   const entry = page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="solver"]');

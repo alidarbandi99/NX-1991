@@ -39,13 +39,12 @@ def repo_root() -> Path:
 REQUIRED_APP_ASSETS = (
     Path("frontend/index.html"),
     Path("frontend/preferences.json"),
-    Path("data/fertilizers.csv"),
     Path("recipes/default.yml"),
 )
 
 
 def _has_app_assets(root: Path) -> bool:
-    return all((root / asset).exists() for asset in REQUIRED_APP_ASSETS)
+    return all((root / asset).exists() for asset in REQUIRED_APP_ASSETS) and shipped_fertilizers_path(root).is_file()
 
 
 def _first_app_root_with_assets(candidates: tuple[Path, ...]) -> Path | None:
@@ -124,7 +123,10 @@ def default_recipe_path(root: Path | None = None) -> Path:
 
 
 def shipped_fertilizers_path(root: Path | None = None) -> Path:
-    return shipped_data_dir(root) / "fertilizers.csv"
+    data = shipped_data_dir(root)
+    bank = data / "nutrition/fertilizers.csv"
+    legacy = data / "fertilizers.csv"
+    return legacy if not bank.exists() and legacy.is_file() else bank
 
 
 def shipped_water_profiles_dir(root: Path | None = None) -> Path:

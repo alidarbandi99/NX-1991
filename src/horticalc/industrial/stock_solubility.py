@@ -16,7 +16,7 @@ from ..nutrition.equilibrium_v1 import validate_temperature_order
 
 @lru_cache(maxsize=1)
 def _references() -> dict:
-    text = files("horticalc").joinpath("stock_solubility_reference.json").read_text(encoding="utf-8")
+    text = files("horticalc.industrial").joinpath("stock_solubility_reference.json").read_text(encoding="utf-8")
     return _validate_reference_bank(json.loads(text, object_pairs_hook=_unique_reference_keys))
 
 

@@ -11,7 +11,7 @@ TEMPERATURE_MAX_C = 45.0
 
 @lru_cache(maxsize=1)
 def reaction_enthalpies():
-    return json.loads(files("horticalc").joinpath("chemistry_temperature.json").read_text(encoding="utf-8"))
+    return json.loads(files("horticalc.nutrition").joinpath("chemistry_temperature.json").read_text(encoding="utf-8"))
 
 
 def validate_temperature_order(known) -> None:

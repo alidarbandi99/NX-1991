@@ -27,6 +27,7 @@ import { createShellController } from "./shell.js";
 import { createSolverController } from "./nutrition/solver.js";
 import { mountNutritionOverview } from "./nutrition/nutrition_overview.js";
 import { createStocksController } from "./industrial/stocks.js";
+import { createPreparationSourceV1 } from "./nutrition/preparation_v1.js";
 import { createNutritionIndustrial } from "./industrial/nutrition_industrial.js";
 import { createBrowserSnapshotStore, migrateStoredSelections } from "./browser_catalogue_storage.js";
 import { createUnitService } from "./units.js";
@@ -135,8 +136,12 @@ calculator = createCalculatorController({
 });
 
 const industrial = createNutritionIndustrial({
-  api, i18n, units, notifications, calculator, solver, water, snapshotStore, createStocksController,
-  getShell: () => shell, getEditor: () => editor, startRecipe: () => nutritionOverview.startIndustrialRecipe(),
+  api, i18n, units, notifications, createStocksController,
+  source: createPreparationSourceV1({
+    api, i18n, notifications, calculator, solver, water, snapshotStore,
+    getEditor: () => editor, getShell: () => shell,
+  }),
+  getShell: () => shell, startRecipe: () => nutritionOverview.startIndustrialRecipe(),
 });
 stocks = industrial.stocks;
 

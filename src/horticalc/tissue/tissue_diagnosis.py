@@ -10,7 +10,7 @@ from horticalc.tissue.tissue_balance import balance_cnd, balance_dris
 
 
 def references() -> dict:
-    return json.loads((Path(__file__).parent.parent / "tissue_diagnosis_references.json").read_text(encoding="utf-8"))
+    return json.loads((Path(__file__).parent / "tissue_diagnosis_references.json").read_text(encoding="utf-8"))
 
 
 class DiagnosisRequest(BaseModel):
