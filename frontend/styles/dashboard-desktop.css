@@ -72,7 +72,7 @@
   .home-v7-brand small {
     display: block;
     color: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
-    font-size: 11px;
+    font-size: var(--ag-type-size-11px, 11px);
   }
 
   .home-v7-rail nav {
@@ -175,7 +175,7 @@
     color: var(--ag-green);
     border-radius: 8px;
     padding: 8px 12px;
-    font-weight: 700;
+    font-weight: var(--ag-type-weight-700, 700);
   }
 
   .home-v7-map-panel .dash-photo {
@@ -421,7 +421,7 @@
 .home-v7-lab-metric {
   color: var(--ag-green);
   font-size: .76rem;
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700, 700);
 }
 .home-v7-labs button:first-child .home-v7-lab-metric { color: var(--ag-amber); }
 .home-v7-labs button:nth-child(3) .home-v7-lab-metric { color: var(--ag-violet); }

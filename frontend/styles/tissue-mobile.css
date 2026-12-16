@@ -88,7 +88,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-hero:not([hidden]) {
 
 #plantTissueDialog .tm-hero p {
   margin: 3px 0 0;
-  font-size: 11px;
+  font-size: var(--ag-type-size-11px, 11px);
   color: var(--ag-muted);
 }
 
@@ -112,7 +112,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-tabs:not([hidden]) {
   background: transparent;
   color: var(--ag-text);
   font-size: clamp(10px, 3vw, 13px);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700, 700);
   overflow-wrap: break-word;
 }
 
@@ -138,7 +138,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="overview"] .tm-das
 }
 
 #plantTissueDialog .tm-status {
-  font-size: 11px;
+  font-size: var(--ag-type-size-11px, 11px);
   color: var(--ag-muted);
 }
 
@@ -151,8 +151,8 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="overview"] .tm-das
   border: 0;
   background: transparent;
   color: var(--ag-violet);
-  font-weight: 700;
-  font-size: 11px;
+  font-weight: var(--ag-type-weight-700, 700);
+  font-size: var(--ag-type-size-11px, 11px);
   min-height: 32px;
   padding: 3px;
 }
@@ -225,13 +225,13 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="overview"] .tm-das
 
 #plantTissueDialog .tm-card h3 {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--ag-type-size-12px, 12px);
   line-height: var(--ag-type-leading-1d2, 1.2);
   color: var(--ag-text);
 }
 
 #plantTissueDialog .tm-card small {
-  font-size: 9px;
+  font-size: var(--ag-type-size-9px, 9px);
   color: var(--ag-muted);
   font-weight: var(--ag-type-weight-400, 400);
 }
@@ -308,7 +308,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="overview"] .tm-das
 
 #plantTissueDialog .tm-card p {
   margin: 5px 0;
-  font-size: 11px;
+  font-size: var(--ag-type-size-11px, 11px);
   line-height: var(--ag-type-leading-1d35, 1.35);
   overflow-wrap: anywhere;
 }
@@ -333,7 +333,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="overview"] .tm-das
 
 #plantTissueDialog .tm-balance b, #plantTissueDialog .tm-balance small {
   display: block;
-  font-size: 11px;
+  font-size: var(--ag-type-size-11px, 11px);
   overflow-wrap: anywhere;
 }
 
@@ -360,8 +360,8 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="overview"] .tm-das
   border-radius: 11px;
   background: color-mix(in srgb, var(--ag-blue) 12%, var(--ag-surface));
   color: var(--ag-blue);
-  font-weight: 700;
-  font-size: 11px;
+  font-weight: var(--ag-type-weight-700, 700);
+  font-size: var(--ag-type-size-11px, 11px);
   overflow-wrap: anywhere;
 }
 
@@ -410,7 +410,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog #tissueTable {
   width: 100%;
   table-layout: fixed;
   overflow-wrap: anywhere;
-  font-size: 11px;
+  font-size: var(--ag-type-size-11px, 11px);
 }
 
 html[data-ui-layout="mobile"] #plantTissueDialog button:not(.tm-link, .tm-info) {
@@ -474,13 +474,13 @@ html[data-ui-layout="mobile"] #plantTissueDialog button:not(.tm-link, .tm-info) 
 .tm-bank-page .tm-bank-switch > * {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--ag-type-size-12px, 12px);
 }
 
 .tm-bank-page button[aria-pressed="true"] {
   background: transparent;
   color: var(--ag-green);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700, 700);
 }
 
 .tm-bank-page .tm-bank-list {
@@ -703,7 +703,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-info {
 
  html[data-ui-layout="mobile"] #plantTissueDialog #tissueHistoryTable td:first-child {
    grid-column: 1/-1;
-   font-weight: 700;
+   font-weight: var(--ag-type-weight-700, 700);
  }
 
  html[data-ui-layout="mobile"] #plantTissueDialog .tm-history-empty {

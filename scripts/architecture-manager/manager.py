@@ -225,7 +225,18 @@ def repair_tokens(root,report):
     dynamic=set()
     for p in report['files']:
         if p.startswith('frontend/') and p.endswith(('.js','.html','.svg')) and not match(p,['frontend/vendor/**','frontend/references/**']):
-            t=(root/p).read_text(errors='replace');dynamic.update(k for k in names if k in t)
+            t=(root/p).read_text(errors='replace')
+            # Only actual presentation-attribute var() reads are exempt.
+            # Keep script text, data attributes and inline definitions blocked.
+            reads=collections.Counter()
+            if p.endswith(('.html','.svg')):
+                markup=Markup();markup.feed(t)
+                for _,_,attrs in markup.rows:
+                    for attr,value in attrs.items():
+                        if attr in ('style','font-size','font-weight','font-family','line-height','letter-spacing') and value:
+                            reads.update(re.findall(r'var\(\s*(--ag-type-[\w-]+)(?=\s*[,\)])',value))
+            occurrences=collections.Counter(re.findall(r'(?<![\w-])--ag-type-[\w-]+',t))
+            dynamic.update(k for k in names if occurrences[k]>reads[k])
     q={'root':str(root),'files':css,'eligible':eligible,'palette':palette,'dynamicTokens':sorted(dynamic)}
     c=subprocess.run(['node',str(HOME/'repair_tokens.cjs')],input=json.dumps(q),capture_output=True,text=True,timeout=120,env=NODE_ENV)
     if c.returncode:raise RuntimeError(c.stderr[:2000])

@@ -11,7 +11,7 @@
 
 #waterLab .wl-command-bar button {
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--ag-type-size-12px, 12px);
   line-height: var(--ag-type-leading-1d15, 1.15);
 }
 
@@ -82,7 +82,7 @@
 
 #waterLab .wl-detail-card p {
   margin: 6px 0;
-  font-size: 12px;
+  font-size: var(--ag-type-size-12px, 12px);
   line-height: var(--ag-type-leading-1d45, 1.45);
 }
 
@@ -93,7 +93,7 @@
 
 #waterLab .wl-detail-card :is(th,td) {
   padding: 6px 4px;
-  font-size: 11px;
+  font-size: var(--ag-type-size-11px, 11px);
   overflow-wrap: anywhere;
   white-space: normal;
   color: var(--ag-text);
@@ -125,7 +125,7 @@
   color: var(--ag-cyan);
   padding: 9px 12px;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: var(--ag-type-size-15px, 15px);
 }
 #waterLab .wl-sample-info label { margin: 0; }
 
@@ -255,7 +255,7 @@
     margin-bottom: 8px;
     background: color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface));
     font-size: 13px;
-    font-weight: 700;
+    font-weight: var(--ag-type-weight-700, 700);
   }
 
   #waterLab .wl-desktop-rail button[data-water-route], #waterLab .wl-rail-exit button[data-dashboard-route] {
@@ -392,14 +392,14 @@
 
   #waterLab .wl-sample-card dl {
     grid-template-columns: minmax(0,1fr) minmax(0,1.6fr);
-    font-size: 12px;
+    font-size: var(--ag-type-size-12px, 12px);
   }
   #waterLab .wl-card-heading h3 { font-size: clamp(12px,1.25cqw,17px); }
-  #waterLab .wl-metric-main span:not(.wl-metric-icon), #waterLab .wl-hazard { font-size: 12px; }
+  #waterLab .wl-metric-main span:not(.wl-metric-icon), #waterLab .wl-hazard { font-size: var(--ag-type-size-12px, 12px); }
   #waterLab .wl-reading strong { font-size: var(--ag-type-size-20px, 20px); }
   #waterLab .wl-gauge { max-width: 180px; }
   #waterLab .wl-ion span, #waterLab .wl-ion strong { font-size: 14px; }
-  #waterLab .wl-quality-pill, #waterLab .wl-pill { font-size: 12px; }
+  #waterLab .wl-quality-pill, #waterLab .wl-pill { font-size: var(--ag-type-size-12px, 12px); }
   #waterLab .wl-overview-actions { grid-column: 1/-1; }
 
   #waterLabOverview .wl-toolbar {
@@ -411,7 +411,7 @@
   #waterLabOverviewCharts { grid-column: 1/9; }
 
   #waterLab .wl-diagram-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  #waterLab .wl-detail-card :is(th,td) { font-size: 12px; }
+  #waterLab .wl-detail-card :is(th,td) { font-size: var(--ag-type-size-12px, 12px); }
   #waterLab .wl-sample-info { grid-template-columns: repeat(3,minmax(0,1fr)); }
   #waterLab #waterLabMeasurements { border-spacing: 0 3px; }
   #waterLab #waterLabMeasurements :is(th,td) { font-size: 14px; }

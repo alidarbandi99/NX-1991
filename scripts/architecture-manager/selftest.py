@@ -27,4 +27,16 @@ with tempfile.TemporaryDirectory() as td:
     put(src,'frontend/index.html','<script src="app/climate_probe.js"></script>');out2=t/'blocked';run('repair',src,'--output',out2,'--report',t/'blocked.json','--moves',m)
     assert not json.loads((t/'blocked.json').read_text())['repair']['moves'];assert (out2/'frontend/app/climate_probe.js').exists()
     run('guard',src,'--report',t/'guard.json','--baseline',before,expected=2)
-print('PASS: relocation, Unicode import offsets, token repair, protected consumer rejection, input preservation, verify and guard')
+with tempfile.TemporaryDirectory() as td:
+    t=Path(td);src=t/'original';src.mkdir()
+    put(src,'frontend/styles/agrinest-palette.css',':root { --ag-type-size-12px: 12px; --ag-type-size-13px: 13px; }')
+    put(src,'frontend/styles/soil-mobile.css','.soil { font-size:12px; } .other {font-size:13px;}')
+    put(src,'frontend/index.html','<link rel="stylesheet" href="styles/agrinest-palette.css"><link rel="stylesheet" href="styles/soil-mobile.css"><svg font-size="var(--ag-type-size-12px)"></svg><div style="--ag-type-size-13px:14px"></div>')
+    out=t/'auto';p=subprocess.run([sys.executable,str(HOME/'run_auto.py'),str(src),str(out)],capture_output=True,text=True)
+    assert p.returncode==0,(p.stdout,p.stderr)
+    r=json.loads((t/'auto-report.json').read_text());assert len(r['automation']['passes'])==2
+    assert r['automation']['stop']=='fixed_point_with_review'
+    css=(out/'frontend/styles/soil-mobile.css').read_text()
+    assert 'var(--ag-type-size-12px, 12px)' in css and 'font-size:13px' in css
+    assert 'font-size:12px' in (src/'frontend/styles/soil-mobile.css').read_text()
+print('PASS: relocation, Unicode import offsets, token repair, protected consumer rejection, input preservation, verify, guard, static markup reads, inline overrides and fixed point')

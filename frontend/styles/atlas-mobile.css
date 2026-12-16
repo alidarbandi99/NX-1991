@@ -36,7 +36,7 @@
   background:linear-gradient(145deg,color-mix(in srgb,var(--tone,var(--ag-atlas)) var(--ag-card-tint),var(--ag-surface)),var(--ag-background) 85%);
   box-shadow:none;
   border-radius:12px;
-  font-weight:700;
+  font-weight:var(--ag-type-weight-700, 700);
   display:flex;
   align-items:center;
   justify-content:center;
@@ -117,7 +117,7 @@
   padding:8px;
   width:100%;
 }
-#atlasRecords{font-weight:700}
+#atlasRecords{font-weight:var(--ag-type-weight-700, 700)}
 
 #mobileAtlas .mobile-atlas-actions{
   display:grid;
@@ -245,7 +245,7 @@
 
 #atlasEmptyHint{
   color:var(--ag-muted);
-  font-size:12px;
+  font-size:var(--ag-type-size-12px, 12px);
   max-width:240px;
 }
 
@@ -287,7 +287,7 @@
   border:1px solid var(--ag-border);
   border-radius:8px;
   padding:6px 8px;
-  font-size:12px;
+  font-size:var(--ag-type-size-12px, 12px);
   line-height:var(--ag-type-leading-1d6, 1.6);
   white-space:normal;
   overflow-wrap:anywhere;
@@ -310,7 +310,7 @@
 }
 
 #mobileAtlas .atlas-map-footer button{
-  font-size:11px;
+  font-size:var(--ag-type-size-11px, 11px);
   min-height:36px;
   padding:4px 7px;
 }
@@ -361,7 +361,7 @@
 }
 
 #mobileAtlas .atlas-card-head button{
-  font-size:12px;
+  font-size:var(--ag-type-size-12px, 12px);
   min-height:36px;
 }
 
@@ -386,7 +386,7 @@
   display:flex;
   align-items:center;
   gap:5px;
-  font-size:15px;
+  font-size:var(--ag-type-size-15px, 15px);
 }
 
 #mobileAtlas .atlas-indices strong{
@@ -397,7 +397,7 @@
 
 #mobileAtlas small{
   color:var(--ag-muted);
-  font-size:11px;
+  font-size:var(--ag-type-size-11px, 11px);
   line-height:var(--ag-type-leading-1d4, 1.4);
   font-weight:var(--ag-type-weight-500, 500);
 }
@@ -407,7 +407,7 @@
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:5px;
   margin-top:9px;
-  font-size:11px;
+  font-size:var(--ag-type-size-11px, 11px);
 }
 
 #mobileAtlas .atlas-evidence-meta>div{
@@ -423,7 +423,7 @@
 }
 
 #mobileAtlas .atlas-evidence,#mobileAtlas .atlas-card p{
-  font-size:12px;
+  font-size:var(--ag-type-size-12px, 12px);
   line-height:var(--ag-type-leading-1d5, 1.5);
   color:var(--ag-muted);
   margin:6px 0;
@@ -444,7 +444,7 @@
   place-items:center;
   text-align:center;
   color:var(--ag-muted);
-  font-size:12px;
+  font-size:var(--ag-type-size-12px, 12px);
   line-height:var(--ag-type-leading-1d8, 1.8);
   padding:6px;
   overflow-wrap:break-word;
@@ -472,7 +472,7 @@
   padding:5px 3px;
   gap:3px;
   text-align:center;
-  font-size:11px;
+  font-size:var(--ag-type-size-11px, 11px);
   overflow-wrap:anywhere;
 }
 #mobileAtlas .atlas-science-links small{font-size:var(--ag-type-size-10px, 10px)}
@@ -486,7 +486,7 @@
 
 #mobileAtlas .mobile-atlas-status{
   color:var(--ag-amber);
-  font-size:12px;
+  font-size:var(--ag-type-size-12px, 12px);
 }
 
 #mobileAtlas .atlas-picking{
@@ -544,7 +544,7 @@
   border-radius:9px;
   color:var(--ag-cyan);
   background:var(--ag-surface);
-  font-size:12px;
+  font-size:var(--ag-type-size-12px, 12px);
   overflow-wrap:anywhere;
 }
 
@@ -624,7 +624,7 @@
   min-width:0;
   max-height:46px;
   overflow:auto;
-  font-size:11px;
+  font-size:var(--ag-type-size-11px, 11px);
 }
 
 .atlas-location-messages [hidden]{display:none}
@@ -841,7 +841,7 @@ html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bi
   white-space:normal;
   min-width:0;
   overflow-wrap:anywhere;
-  font-size:12px;
+  font-size:var(--ag-type-size-12px, 12px);
 }
 
 #mobileAtlas #landAssessmentDialog .mobile-workspace-links .dash-icon{
@@ -861,7 +861,7 @@ html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bi
   min-width:0;
   display:grid;
   gap:5px;
-  font-size:12px;
+  font-size:var(--ag-type-size-12px, 12px);
   color:var(--ag-muted);
 }
 
@@ -915,7 +915,7 @@ html[lang="fa"] #mobileAtlas :is([data-i18n],h2,p,small,label,option){unicode-bi
 #mobileAtlas #landAssessmentDialog #landOutput table{
   border-collapse:collapse;
   width:100%;
-  font-size:12px;
+  font-size:var(--ag-type-size-12px, 12px);
 }
 
 #mobileAtlas #landAssessmentDialog #landOutput :is(th,td){
@@ -956,7 +956,7 @@ html[data-ui-layout="mobile"] #mobileAtlas #landCrop-bank {
 
 #mobileAtlas .atlas-location-credit{
   line-height:var(--ag-type-leading-1d5, 1.5);
-  font-size:11px;
+  font-size:var(--ag-type-size-11px, 11px);
   color:var(--ag-cyan);
   unicode-bidi:plaintext;
   white-space:normal;
@@ -1053,7 +1053,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 
 #mobileAtlas .atlas-source-address{
   color:var(--ag-cyan);
-  font-size:12px;
+  font-size:var(--ag-type-size-12px, 12px);
   line-height:var(--ag-type-leading-1d6, 1.6);
   max-height:18dvh;
   overflow:auto;
@@ -1092,7 +1092,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
   table-layout:fixed;
   min-width:0;
   width:100%;
-  font-size:15px;
+  font-size:var(--ag-type-size-15px, 15px);
 }
 
 #mobileAtlas #landAssessmentDialog #landOutput .atlas-walk :is(th,td) {
@@ -1119,7 +1119,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 #mobileAtlas .atlas-measurements summary {
   padding:12px;
   color:var(--ag-cyan);
-  font-weight:700;
+  font-weight:var(--ag-type-weight-700, 700);
   cursor:pointer;
 }
 
@@ -1178,7 +1178,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
   background:var(--ag-stem-panel);
   color:var(--ag-text);
   line-height:var(--ag-type-leading-1d8, 1.8);
-  font-size:15px;
+  font-size:var(--ag-type-size-15px, 15px);
   border-inline-start:3px solid var(--ag-amber);
   unicode-bidi:plaintext;
 }

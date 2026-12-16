@@ -122,7 +122,7 @@
   html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"] {
     color: var(--ag-green);
     background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
-    font-weight: 700;
+    font-weight: var(--ag-type-weight-700, 700);
   }
 
   html[data-ui-layout="mobile"] #mobileAppNavigation [data-dashboard-route="home"][aria-current="page"] .dash-icon {
@@ -202,7 +202,7 @@
   html[data-ui-layout="mobile"] #homeDashboard .home-mobile-dial-target {
     display: inline !important;
     fill: var(--ag-muted);
-    font-size: 11px;
+    font-size: var(--ag-type-size-11px, 11px);
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-summary {
@@ -217,7 +217,7 @@
   html[data-ui-layout="mobile"] #homeDashboard .dash-quick-button {
     color: var(--ag-green);
     background: linear-gradient(145deg, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)), color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)));
-    font-weight: 700;
+    font-weight: var(--ag-type-weight-700, 700);
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-alert {

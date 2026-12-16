@@ -148,7 +148,7 @@
   border-radius: 20px;
   background: transparent;
   font-size: clamp(9px, 2.65vw, 15px);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700, 700);
   overflow-wrap: break-word;
 }
 
@@ -357,7 +357,7 @@
   text-align: start;
   min-height: 58px;
   font-size: clamp(9px, 2.7vw, 14px);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700, 700);
 }
 
 #settingsOverview .shortcut > .ic {
@@ -402,7 +402,7 @@
   border-radius: 10px;
   background: color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
   color: var(--ag-amber);
-  font-size: 11px;
+  font-size: var(--ag-type-size-11px, 11px);
 }
 
 #settingsOverview .detailhead {
