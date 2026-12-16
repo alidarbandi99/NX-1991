@@ -32,7 +32,8 @@ test("nutrition and industrial vector symbols use the central scientific font", 
   assert.equal(scoped.length, 3);
   assert.doesNotMatch(html, /font-family="sans-serif"/);
   for (const line of scoped) {
-    assert.doesNotMatch(line, /font-family="sans-serif"/);
-    assert.match(line, /font-family: var\(--ag-font-latin\)/);
+    const declaredFonts = Array.from(line.matchAll(/\bfont-family="([^"]+)"/g), match => match[1]);
+    assert.ok(declaredFonts.length > 0, "module SVG must declare its scientific font");
+    for (const font of declaredFonts) assert.equal(font, "var(--ag-font-latin)");
   }
 });
