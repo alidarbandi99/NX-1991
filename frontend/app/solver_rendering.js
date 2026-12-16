@@ -44,7 +44,7 @@ function appendDiagnosticDetails(keyCell, diagnostic, labels, formatNutrient, co
     details.textContent += ` + ${labels.diagnosticText("solver.phAdjuster")}: ${formatNutrient(sourceRow?.ph_adjuster_contribution_mg_per_l ?? 0)}`;
   }
   if (diagnostic.water_exceeds_target) details.textContent += ` · ${waterLabel} ↑ ${formatNutrient(diagnostic.water_excess_mg_per_l)}`;
-  if (diagnostic.final_exceeds_target) details.textContent += ` · total ↑ ${formatNutrient(diagnostic.final_excess_mg_per_l)}`;
+  if (diagnostic.final_exceeds_target) details.textContent += ` · ${labels.diagnosticText?.("solver.farmer.finalConcentration") || "Σ"} ↑ ${formatNutrient(diagnostic.final_excess_mg_per_l)}`;
   keyCell.appendChild(details);
   if (balance && labels.diagnosticText) {
     const line = document.createElement("small");

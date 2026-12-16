@@ -739,6 +739,12 @@ for (const file of paths) {
           {type: defs[0].type, line: defs[0].name.loc.start.line, name: ref.identifier.name});
       }
     }
+    function stringBranches(node) {
+      if (node?.type === "Literal" && typeof node.value === "string") return [node.value];
+      if (node?.type !== "ConditionalExpression") return null;
+      const yes = stringBranches(node.consequent), no = stringBranches(node.alternate);
+      return yes && no ? [...yes, ...no] : null;
+    }
     function visit(n, parent) {
       if (!n || typeof n.type !== "string") return;
       const line = n.loc.start.line;
@@ -801,9 +807,23 @@ for (const file of paths) {
         if (key === "setProperty" && n.arguments?.[0]?.type === "Literal" &&
             String(n.arguments[0].value).startsWith("--"))
           runtimeTokens.push({file, line, property: n.arguments[0].value, expression: excerpt()});
-        if (callee.computed && name.type !== "Literal") record("computed dispatch or write", line, excerpt(), n.type);
-        if (/^(?:on\w+|addEventListener|removeEventListener|dispatchEvent|dispatchControlEvent|commitControlEdit|createElementNS|createElement|insertAdjacentHTML|innerHTML|textContent|fillText|strokeText|font|fillStyle|strokeStyle|storageGet|storageSet|getItem|setItem|removeItem|readStoredJson|writeStoredJson|recordArchive|fetch|t)$/.test(key))
+        if (callee.computed && name.type !== "Literal") {
+          record("computed dispatch or write", line, excerpt(), n.type);
+          let base = callee.object;
+          while (base.type === "MemberExpression") base = base.object;
+          candidates.at(-1).receiver = resolved.get(base.start);
+          candidates.at(-1).index = resolved.get(name.start);
+        }
+        if (/^(?:on\w+|addEventListener|removeEventListener|dispatchEvent|dispatchControlEvent|commitControlEdit|createElementNS|createElement|insertAdjacentHTML|innerHTML|textContent|fillText|strokeText|font|fillStyle|strokeStyle|storageGet|storageSet|getItem|setItem|removeItem|readStoredJson|writeStoredJson|recordArchive|fetch|t)$/.test(key)) {
           record(key, line, excerpt());
+          const site = candidates.at(-1);
+          site.definition = resolved.get(callee.start);
+          if (key === "textContent" && n.right) {
+            site.value = source.slice(n.right.start, n.right.end);
+            site.producer = resolved.get(n.right.callee?.start ?? n.right.start);
+          }
+          if (key === "t" || key === "createElement") site.alternatives = stringBranches(n.arguments?.[0]);
+        }
       }
       for (const child of Object.values(n)) {
         if (Array.isArray(child)) child.forEach(item => visit(item, n));
@@ -1004,6 +1024,9 @@ def classify_nutrition_sites(root, report):
             return None
         return {"key": key, "catalogues": sorted({rows[lang][0] for lang in locales})}
 
+    prefix = re.search(r'export const farmerReportPrefix = "([^"]+)";',
+                       (directory / "nutrition.js").read_text(encoding="utf-8"))
+    preparation = (root / "frontend/app/farmer_preparation_report.js").read_text(encoding="utf-8")
     handlers = {(item["file"], item["line"], item["kind"]): item for item in report["handlers"]}
     imports = {(b["file"], b.get("local")): b.get("target") for b in report["bindings"]}
     reachable = {x["file"] for x in report["source_links"]["controller_import_paths"] if x["reachable"]}
@@ -1023,6 +1046,37 @@ def classify_nutrition_sites(root, report):
                 if "." not in key and path.startswith("frontend/app/nutrition_") and code.startswith("t("):
                     key = aliases.get(key, "nutritionWorkspace." + key)
                 proof = evidence(key)
+            elif prefix and path == "frontend/app/farmer_preparation_report.js" and "key=name=>farmerReportPrefix+name;" in preparation:
+                match = re.match(r't\(key\("([\w.]+)"\)', code)
+                if match:
+                    proof = evidence(prefix.group(1) + match.group(1))
+            elif prefix and imports.get((path, "farmerKey")) == "frontend/i18n/nutrition.js":
+                match = re.match(r't\(farmerKey\+"([\w.]+)"\s*[,)]', code)
+                if match:
+                    proof = evidence(prefix.group(1) + match.group(1))
+            if not proof and row.get("alternatives"):
+                options = []
+                for value in row["alternatives"]:
+                    if "." not in value and path.startswith("frontend/app/nutrition_") and code.startswith("t("):
+                        value = aliases.get(value, "nutritionWorkspace." + value)
+                    options.append(evidence(value))
+                if all(options):
+                    proof = {"alternatives": options}
+        elif kind == "computed dispatch or write" and row.get("operation") == "AssignmentExpression":
+            receiver, index = row.get("receiver"), row.get("index")
+            if receiver and index and receiver["type"] == "Variable" and index["type"] in {"Parameter", "Variable"}:
+                proof = {"write_target": receiver, "key_source": index}
+                status = "Required independent responsibility"
+        elif kind == "textContent" and row.get("producer") and row["producer"]["type"] == "ImportBinding":
+            name = row["producer"]["name"]
+            module = imports.get((path, name))
+            if module in {"frontend/app/industrial_display.js", "frontend/app/formatting.js",
+                          "frontend/app/nutrition_value_format.js", "frontend/app/farmer_report_format.js"}:
+                proof = {"import": module, "producer": name}
+                status = "Legitimate shared dependency"
+        elif kind == "createElement" and re.match(r'document\.createElement\(', code) and row.get("alternatives"):
+            proof = {"constructor": code, "tags": row["alternatives"]}
+            status = "Required independent responsibility"
         elif kind == "createElement" and re.fullmatch(r'document\.createElement\("[a-z0-9-]+"\)', code):
             # Only the DOM construction site is attributed here. Text, style and events are separate rows.
             proof = {"constructor": code, "scope": row["owner"]}
@@ -1064,6 +1118,13 @@ def classify_nutrition_sites(root, report):
                 status = "Required independent responsibility"
         if proof:
             row.update(classification=status, evidence=proof)
+    translated = {(row["file"], row["line"], row["expression"]): row["evidence"] for row in report["candidates"]
+                  if row["kind"] == "t" and "evidence" in row}
+    for row in report["candidates"]:
+        if row["kind"] == "textContent" and row["classification"] == "Unresolved":
+            source = translated.get((row["file"], row["line"], row.get("value")))
+            if source:
+                row.update(classification="Consolidated", evidence=source)
     return dict(Counter(row["classification"] for row in report["candidates"] if CONTROLLER_SCOPE.search(row["file"])))
 
 

@@ -1,3 +1,4 @@
+import { dispatchControlEvent } from "./dom.js";
 import { translate } from "../i18n/runtime.js";
 import { bindMessageTextSlots, messageTextSlot } from "../i18n/dom_bindings.js";
 import { workspaceHelp } from "./workspace_help.js";
@@ -111,7 +112,7 @@ root.querySelector('#ia-devices').innerHTML=[['Main pump','pump'],['Injection pu
     detailNotice.hidden = true;
     if (node.id === "stockSessionMode" && [...node.options].some(option => option.value === key)) {
       node.value = key;
-      node.dispatchEvent(new window.Event("change", { bubbles: true }));
+      dispatchControlEvent(node, "change", window.Event);
     }
     const target = channel ? panel.querySelector('[data-tank="' + channel + '"]') : node;
     const destination = target && !target.closest("[hidden]") ? target : node;

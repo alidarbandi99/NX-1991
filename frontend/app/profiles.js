@@ -1,5 +1,5 @@
 import { labelsFor } from "../i18n/runtime.js";
-import { qs, syncSelectedOptionTitle } from "./dom.js";
+import { dispatchControlEvent, qs, syncSelectedOptionTitle } from "./dom.js";
 import { createLatestRequestGate } from "../request_gate.js";
 import { createCropProfileFilters } from "./crop_profile_filters.js";
 
@@ -215,7 +215,7 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
     if (mode !== "solver" || !nutrientSolutions.some(profile => profile.filename === filename)) return false;
     // The bank is a manual selection, independent of the recommendation filters.
     select.value = filename;
-    select.dispatchEvent(new window.Event("change", { bubbles: true }));
+    dispatchControlEvent(select, "change", window.Event);
     return loadProfile(filename, true);
   }
 
