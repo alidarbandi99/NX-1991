@@ -993,6 +993,46 @@ def load_water_profile_data(path: Path) -> dict:
     return profile
 
 
+def saved_recipe_water(recipe: dict) -> dict | None:
+    """Return frozen water analysis, if stored, rather than reopening a mutable reference."""
+    if recipe.get("water_mg_l") is not None or recipe.get("ro_mg_per_l") is not None:
+        return {
+            "mg_per_l": recipe.get("water_mg_l") or {},
+            "ro_mg_per_l": recipe.get("ro_mg_per_l"),
+            "osmosis_percent": recipe.get("osmosis_percent") or 0,
+        }
+    attachment = recipe.get("stock_solution") or {}
+    return attachment.get("source_water")
+
+
+def resolve_recipe_water(
+    recipe: dict,
+    water_profile_data: dict | None = None,
+    water_profile_path: Path | None = None,
+    *,
+    allow_recipe_path: bool = False,
+) -> tuple[dict, bool]:
+    """Resolve the same water precedence for calculation and optimization.
+
+    Only the trusted local recipe runner accepts a file path in a recipe.
+    Solver/API named profiles retain the contained resource lookup.
+    The second return value indicates a frozen saved analysis.
+    """
+    if water_profile_data is not None:
+        return water_profile_data, False
+    if water_profile_path is not None:
+        return load_water_profile_data(water_profile_path), False
+    frozen = saved_recipe_water(recipe)
+    if frozen is not None:
+        return frozen, True
+    value = recipe.get("water_profile")
+    if isinstance(value, dict):
+        return value, False
+    name = str(value or "default")
+    resolver = paths.resolve_water_profile_path if allow_recipe_path else paths.resolve_water_profile_name
+    return load_water_profile_data(resolver(name)), False
+
+
 def save_water_profile(
     path: Path,
     name: str,

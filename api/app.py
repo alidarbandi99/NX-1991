@@ -57,6 +57,7 @@ from horticalc.activation import (
 )
 from horticalc.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS, Fertilizer
 from horticalc.data_io import (
+    saved_recipe_water,
     MAX_YAML_BYTES,
     convert_catalogue_references,
     fertilizer_name_key,
@@ -103,7 +104,7 @@ from horticalc.material_quality import (
 )
 from horticalc.nutrient_conversion import augment_water_profile_with_elements
 from horticalc.nutrient_profiles import normalize_nutrient_solution_data, nutrient_solution_has_setup
-from horticalc.nutrition_calculation import compute_solution, saved_recipe_water
+from horticalc.nutrition_calculation import compute_solution
 from horticalc.nutrition_water import normalize_water_profile
 from horticalc.paths import (
     PortableLayout,

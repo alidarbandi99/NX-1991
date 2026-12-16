@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 from .chemistry import Fertilizer
 from .material_quality import new_custom_catalogue_id, validate_assay_mass
 from .measured_water import shrink_bracket
+from .nutrition_calculation import compute_solution
 from .solution_chemistry import source_water_chemistry
 from .solution_equilibrium import DeliveryError, solve
 from .solution_temperature import temperature_supported
@@ -379,9 +380,6 @@ class IrrigationAcidAdvice(AcidProduct):
         }
         if not temperature_supported(temperature):
             return {**report, "status": "unavailable", "reason": "temperature_out_of_model_range"}
-        # Calculation is needed for an explicit review, not schema loading.
-        from .nutrition_calculation import compute_solution
-
         calc = compute_solution(
             {"liters": carrier_liters, "fertilizers": []},
             fertilizers,
