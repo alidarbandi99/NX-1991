@@ -895,6 +895,115 @@ def inventory_delta(previous, current):
     }
 
 
+CONTROLLER_SCOPE = re.compile(
+    r"^frontend/app/(?:(?:nutrition|solver|stock|industrial|injection|farmer|acid_|"
+    r"calculator|equipment_profile|sensor_monitor|flowmeter|ble_gateway|virtual_wired|"
+    r"browser_catalogue_storage|inventory_controls|solution_chemistry|science_context|"
+    r"fertilizer_)[^/]*|water|history|profiles|editor|main)\.js$"
+)
+HTTP_METHODS = {"getJson": "GET", "postJson": "POST", "putJson": "PUT", "deleteJson": "DELETE"}
+JS_API_EXPORT = re.compile(r"(?m)^export\s+(?:(?:async\s+)?function|const)\s+([\w$]+)\b")
+JS_API_CALL = re.compile(r"\bapi\.([A-Za-z_$][\w$]*)\s*\(")
+JS_LITERAL_HTTP = re.compile(r"""\b(getJson|postJson|putJson|deleteJson|fetch|request)\s*\(\s*(["'\x60])(/[^"'\x60\n]+)\2""")
+
+
+def nutrition_controller_inventory(root, js_paths):
+    """Match literal HTTP routes and named client calls; not runtime reachability."""
+    server = defaultdict(list)
+
+    def normalized(path):
+        path = re.sub(r"\$\{encodeURIComponent\(\w+\)\}", "{}", path)
+        return re.sub(r"\{[^{}]+\}", "{}", path)
+
+    for relative in ("api/app.py", "api/industrial.py"):
+        tree = ast.parse((root / relative).read_text(encoding="utf-8"))
+        for node in tree.body:
+            if not isinstance(node, FUNCTIONS):
+                continue
+            for decorator in node.decorator_list:
+                if not isinstance(decorator, ast.Call) or not decorator.args:
+                    continue
+                function = decorator.func
+                argument = decorator.args[0]
+                if (
+                    isinstance(function, ast.Attribute)
+                    and isinstance(function.value, ast.Name)
+                    and function.value.id in {"app", "router"}
+                    and function.attr in {"get", "post", "put", "delete", "patch"}
+                    and isinstance(argument, ast.Constant)
+                    and isinstance(argument.value, str)
+                ):
+                    route = (function.attr.upper(), normalized(argument.value))
+                    server[route].append({
+                        "file": relative, "handler": node.name, "line": node.lineno,
+                        "path": argument.value,
+                    })
+
+    adapter = (root / "frontend/app/api.js").read_text(encoding="utf-8")
+    exports = list(JS_API_EXPORT.finditer(adapter))
+    methods = {}
+    for index, export in enumerate(exports):
+        end = exports[index + 1].start() if index + 1 < len(exports) else len(adapter)
+        segment = adapter[export.end():end]
+        routes = []
+        for match in JS_LITERAL_HTTP.finditer(segment):
+            method = HTTP_METHODS.get(match[1])
+            if method:
+                route = (method, normalized(match[3]))
+                routes.append({
+                    "method": method, "path": match[3],
+                    "server_owners": server.get(route, []),
+                })
+        methods[export[1]] = routes
+
+    files, calls, raw, factories = [], [], [], []
+    for path in js_paths:
+        relative = path.relative_to(root).as_posix()
+        if not CONTROLLER_SCOPE.fullmatch(relative):
+            continue
+        files.append(relative)
+        source = path.read_text(encoding="utf-8")
+        for match in JS_API_CALL.finditer(source):
+            name = match[1]
+            routes = methods.get(name, [])
+            calls.append({
+                "file": relative, "line": source.count("\n", 0, match.start()) + 1,
+                "method": name, "export_exists": name in methods,
+                "unique_server_owner": bool(routes) and all(len(row["server_owners"]) == 1 for row in routes),
+            })
+        for match in JS_LITERAL_HTTP.finditer(source):
+            raw.append({
+                "file": relative, "line": source.count("\n", 0, match.start()) + 1,
+                "transport": match[1], "path": match[3],
+            })
+        for match in JS_API_EXPORT.finditer(source):
+            if match[1].startswith(("create", "mount")):
+                factories.append({"file": relative, "name": match[1]})
+
+    routes = [row for rows in methods.values() for row in rows]
+    return {
+        "scoped_files": files,
+        "controller_factory_candidates": factories,
+        "named_api_calls": calls,
+        "named_api_call_count": len(calls),
+        "resolved_named_api_call_count": sum(row["unique_server_owner"] for row in calls),
+        "unresolved_named_api_calls": [row for row in calls if not row["unique_server_owner"]],
+        "raw_transport_candidates": raw,
+        "client_route_count": len(routes),
+        "unique_client_route_owner_count": sum(len(row["server_owners"]) == 1 for row in routes),
+        "server_route_count": sum(len(rows) for rows in server.values()),
+        "duplicate_server_route_candidates": [
+            {"method": method, "path": path, "owners": rows}
+            for (method, path), rows in sorted(server.items()) if len(rows) > 1
+        ],
+        "client_methods": methods,
+        "limitations": [
+            "Lexical JS matching covers the declared nutrition file scope and literal HTTP calls.",
+            "Computed URLs, indirect dispatch, DOM bindings, state ownership and runtime behavior require separate review.",
+        ],
+    }
+
+
 def collect(root):
     required = ("src/horticalc", "api", "frontend/app", "frontend/i18n", "frontend/styles", "tests", "scripts")
     absent = [folder for folder in required if not (root / folder).is_dir()]
@@ -1033,6 +1142,7 @@ def collect(root):
             for kind, groups in sorted(scientific_candidates.items())
         },
         "domain_import_inventory": domain_import_inventory(root, py_sources, js_graph, import_sites),
+        "nutrition_controller_inventory": nutrition_controller_inventory(root, js_paths),
         "reviewed_owner_inventory": reviewed_owner_inventory(top_level_definitions),
         "repository_reference_candidates": repository_reference_candidates(root),
         "central_nutrition_catalogue_coverage": nutrition_catalogue_coverage(root),
