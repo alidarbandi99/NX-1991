@@ -37,7 +37,7 @@ function farmerComparisonLines(result, t, farmerReport) {
   return ["", comparison.title, ...buildAlignedRows(comparison.headers, comparison.rows, [1, 2, 3, 4, 5, 6]), comparison.evidence];
 }
 
-export function farmerDoseRows(fertilizers, { t, units, fertilizerCatalogue = [], fertilizerKinds = {}, locale = "en", practical = false }) {
+function farmerDoseRows(fertilizers, { t, units, fertilizerCatalogue = [], fertilizerKinds = {}, locale = "en", practical = false }) {
   const catalogue = new Map(fertilizerCatalogue.map(item => [item.name, item]));
   const rows = fertilizers.filter(item => Number.isFinite(item.grams) && item.grams > 0).map(({ name, grams }) => {
     const storedKind=fertilizerKinds[name];
@@ -218,7 +218,7 @@ function labInputStatus(used, linked) {
 }
 
 // One report model for screen, archive and export; never changes approval.
-export function farmerReportVerified(result) {
+function farmerReportVerified(result) {
   const plan=result?.delivery_plan, checks=result?.delivery_checks;
   return result?.nutrient_diagnostics?.feasibility?.application_status==="verified_targets"
     && checks?.acceptance?.scientific_conditional !== false && (!checks || checks.can_apply===true) && Boolean(plan?.complete && plan.exportable);

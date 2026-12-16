@@ -67,7 +67,7 @@ const diagnosticPatterns = [
 ];
 
 const errorPatterns = [
-  [/^Windows BLE transport rejected request: (.+)$/, "Windows BLE transport rejected request: {reason}", "reason"],
+  [/^Windows BLE transport rejected request: ([\s\S]*)$/, "Windows BLE transport rejected request: {reason}", "reason"],
   [/^Conflicting nutrient limits · (.+)$/, "Conflicting nutrient limits · {field}"],
   [/^Missing meter calibration · (.+)$/, "Missing meter calibration · {field}"],
   [/^Invalid pulse count · (.+)$/, "Invalid pulse count · {field}"],

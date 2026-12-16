@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import ast
 import builtins
+import csv
 import hashlib
 import importlib.util
 import json
@@ -1425,7 +1426,12 @@ def industrial_diagnostic_inventory(root):
                 occurrences[value.value].append(site)
             elif value is not None:
                 variants = list(diagnostic_variants(value))
-                dynamic.append({**site, "expression": ast.unparse(value), "variants": [
+                # The API only relays these existing diagnostics; it does not own their text.
+                expression = ast.unparse(value)
+                forwarded = relative == "api/industrial.py" and name == "HTTPException" and expression in {"detail", "str(exc)"}
+                dynamic.append({**site, "expression": expression,
+                                "kind": "forwarded" if forwarded else "template" if variants else "unresolved",
+                                "variants": [
                     {"message": message, "missing_locales": [
                         locale for locale in ("en", "fa", "de", "es", "nl", "zh")
                         if not catalogue.get(locale, {}).get("industrial.ui." + message)
@@ -1440,7 +1446,11 @@ def industrial_diagnostic_inventory(root):
         ]}
     return {"literal_candidates": coverage, "candidate_count": len(coverage),
             "covered_count": sum(not row["missing_locales"] for row in coverage.values()),
-            "dynamic_candidates": dynamic}
+            "dynamic_candidates": dynamic,
+            "dynamic_template_count": sum(len(row["variants"]) for row in dynamic),
+            "covered_dynamic_templates": sum(not variant["missing_locales"] for row in dynamic for variant in row["variants"]),
+            "forwarded_count": sum(row["kind"] == "forwarded" for row in dynamic),
+            "unresolved_dynamic_count": sum(row["kind"] == "unresolved" for row in dynamic)}
 
 
 def acid_diagnostic_inventory(root):
@@ -1504,6 +1514,34 @@ def shared_nutrition_typography_candidates(root):
                                        "property": match[1], "value": value})
     return {"literal_candidates": candidates, "candidate_count": len(candidates),
             "scope": "explicit selector regex; no computed-style or inherited-rule acceptance"}
+
+
+def fertilizer_bank_inventory(root):
+    """Audit the single shipped fertilizer catalogue against the approved manifest."""
+    path = root / "data/fertilizers.csv"
+    manifest = json.loads((root / "data/greenhouse_catalogue_manifest.json").read_text(encoding="utf-8"))
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    names = Counter(row.get("Düngername", "").strip() for row in rows)
+    identities = Counter(row.get("CatalogueId", "").strip() for row in rows)
+    approved = set(manifest["fertilizers"])
+    missing = sorted(approved - names.keys())
+    unexpected = sorted(names.keys() - approved)
+    duplicate_names = sorted(name for name, count in names.items() if count > 1)
+    duplicate_ids = sorted(identity for identity, count in identities.items() if count > 1)
+    missing_ids = identities.get("", 0)
+    valid = sum(names[name] == 1 for name in approved)
+    return {
+        "owner": "data/fertilizers.csv",
+        "approved_count": len(approved), "shipped_count": len(rows),
+        "matched_approved_count": valid,
+        "unique_nonempty_id_count": len(identities) - int("" in identities),
+        "missing_names": missing, "unexpected_names": unexpected,
+        "duplicate_names": duplicate_names, "duplicate_ids": duplicate_ids,
+        "missing_ids": missing_ids,
+        "complete": len(rows) == len(approved) and not any((missing, unexpected, duplicate_names, duplicate_ids, missing_ids)),
+        "scope": "Shipped bank names and catalogue identifiers; not assay or runtime acceptance",
+    }
 
 
 def formula_bank_inventory(root):
@@ -2137,6 +2175,7 @@ def collect(root):
         "central_industrial_catalogue_coverage": industrial_catalogue_coverage(root),
         "delivery_reasons": delivery_reason_inventory(root),
         "formula_bank_inventory": formula_bank_inventory(root),
+        "fertilizer_bank_inventory": fertilizer_bank_inventory(root),
         "stock_contract_inventory": stock_contract_inventory(root),
         "acid_diagnostic_inventory": acid_diagnostic_inventory(root),
         "industrial_diagnostic_inventory": industrial_diagnostic_inventory(root),

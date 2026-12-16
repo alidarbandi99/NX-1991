@@ -1,8 +1,8 @@
 import { parseDecimalInput } from "./formatting.js";
 import { RELATIVE_MINIMAX_MODEL } from "./solver_presentation.js";
 
-export const NITROGEN_OBJECTIVE_TOTAL_ONLY = "n_total_only";
-export const NITROGEN_OBJECTIVE_FORMS_ONLY = "n_forms_only";
+const NITROGEN_OBJECTIVE_TOTAL_ONLY = "n_total_only";
+const NITROGEN_OBJECTIVE_FORMS_ONLY = "n_forms_only";
 
 const SUPPORTED_TYPES = new Set(["boolean", "number", "integer", "string"]);
 

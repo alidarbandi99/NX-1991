@@ -2,7 +2,7 @@ import { parseAssayInput } from "./formatting.js";
 
 export { nutrientSymbol as formatClipboardIonLabel } from "./formatting.js";
 
-export const NUTRIENT_SOLUTION_SETUP_FIELDS = [
+const NUTRIENT_SOLUTION_SETUP_FIELDS = [
   "liters",
   "water_profile",
   "water_mg_l",
@@ -22,7 +22,7 @@ export const NUTRIENT_SOLUTION_SETUP_FIELDS = [
   "advisory_nutrient_bounds",
 ];
 
-export function positiveEntries(values = {}) {
+function positiveEntries(values = {}) {
   return Object.fromEntries(
     Object.entries(values).filter(([, value]) => Number(value) > 0),
   );

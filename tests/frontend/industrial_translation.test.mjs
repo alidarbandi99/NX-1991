@@ -77,3 +77,14 @@ test("EC limits and the prepared acid receipt retain technical values in all loc
     if (locale !== "en") assert.notEqual(industrialText(local, "Confirm prepared acid receipt"), "Confirm prepared acid receipt");
   }
 });
+
+test("BLE transport diagnostics preserve empty, multiline and literal brace evidence in every locale", async () => {
+  const runtime = await import("../../frontend/i18n/runtime.js");
+  for (const locale of runtime.supportedLocales) {
+    const local = (key, params, options) => runtime.translate(locale, key, params, options);
+    for (const reason of ["", "line one\nline two", "{reason}"]) {
+      const message = "Windows BLE transport rejected request: " + reason;
+      assert.equal(industrialError(local, new Error(message)), industrialText(local, "Windows BLE transport rejected request: {reason}", { reason }));
+    }
+  }
+});

@@ -236,7 +236,8 @@ class _NativeSession:
         if not isinstance(result, dict):
             raise ValueError("Invalid Windows BLE transport response")
         if set(result) != {"values"} or not isinstance(result["values"], dict):
-            raise ValueError("Windows BLE transport rejected request: " + str(result.get("error", ""))[:240])
+            reason = str(result.get("error", ""))[:240]
+            raise ValueError(f"Windows BLE transport rejected request: {reason}")
         return result["values"]
 
 
