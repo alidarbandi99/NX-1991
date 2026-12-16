@@ -100,7 +100,7 @@
     height:100%;
     width:68%;
     z-index:-1;
-    mask-image:linear-gradient(to right,transparent,#000 25%);
+    mask-image:linear-gradient(to right,transparent,var(--ag-mask-opaque) 25%);
   }
 
   .sl-hero-icon {

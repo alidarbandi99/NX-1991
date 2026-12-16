@@ -1229,7 +1229,8 @@ def classify_nutrition_sites(root, report):
                     catalogue[key][locale] = (path.name, text)
     for stem in ("solver_alternatives", "solver_reports", "farmer_nutrition_messages",
                  "tissue_messages_en_fa_de", "tissue_messages_es_nl_zh",
-                 "extended_messages", "industrial/extended", "nutrition/extended", "scientific_context_messages",
+                 "extended_messages", "industrial/extended", "nutrition/extended", "../app/soil/context_messages", "../app/tissue/context_messages",
+                 "../app/soil/science_messages",
                  "nutrition_workspace_messages"):
         owner = directory.parent / "app" / "tissue" if stem.startswith("tissue_messages_") else directory
         if stem in {"solver_alternatives", "solver_reports", "farmer_nutrition_messages", "nutrition_workspace_messages"}:

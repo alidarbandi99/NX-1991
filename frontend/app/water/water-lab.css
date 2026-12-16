@@ -892,7 +892,7 @@ html[lang="en"] #waterLabTitle { text-transform:capitalize; }
   transform:translate(-50%,-50%);
   height:16px;
   width:5px;
-  border:1px solid white;
+  border:1px solid var(--ag-highlight-white);
   background:var(--ag-background);
   border-radius:2px;
 }

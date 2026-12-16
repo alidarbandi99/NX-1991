@@ -339,7 +339,7 @@ html {
   width: min(100%, 20rem);
   margin-bottom: var(--space-3);
   border-color: color-mix(in srgb, var(--app-teal) 34%, transparent);
-  color: color-mix(in srgb, white 82%, var(--app-teal));
+  color: color-mix(in srgb, var(--ag-highlight-white) 82%, var(--app-teal));
 }
 
 .rail-config-grid--advanced {

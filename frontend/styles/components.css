@@ -647,7 +647,7 @@ button:disabled:hover,
     display: block !important;
     height: auto !important;
     overflow: visible !important;
-    background: white !important;
+    background: var(--ag-paper-background) !important;
   }
 
   body:has(> #sciencePrintableSheet) > :not(#sciencePrintableSheet) { display: none !important; }
@@ -657,8 +657,8 @@ button:disabled:hover,
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     unicode-bidi: plaintext;
-    color: black;
-    background: white;
+    color: var(--ag-print-black);
+    background: var(--ag-paper-background);
     font: 10pt/1.55 var(--app-locale-font, monospace);
   }
 }

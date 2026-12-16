@@ -235,7 +235,10 @@ def scan(root):
             prop=d['property'];v=d['value'];category['css_declarations']+=1
             if prop.startswith('--'):tokens.add(prop)
             for tok in re.findall(r'var\(\s*(--[\w-]+)',v):token_uses.append((p,d['line'],tok))
-            if prop.startswith('--'):continue
+            if prop.startswith('--') or 'mask' in prop:
+                if p != 'frontend/styles/agrinest-palette.css' and re.search(r'#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(',v,re.I):
+                    issue('palette-literal-review',p,d['line'],d)
+                if prop.startswith('--'):continue
             if '@font-face' in d.get('scope',[]) and prop in ('font-family','font-weight'):
                 sites.append({'kind':'font-registration','path':p,'owner':owner(p),**d})
                 if 'typography' in services(p):

@@ -20,7 +20,8 @@ import farmerNutritionMessages from "./nutrition/farmer_nutrition_messages.js";
 import extendedMessages from "./extended_messages.js";
 import industrialUi from "./industrial/industrial_ui.js";
 import tissueMessages from "../app/tissue/tissue_messages.js";
-import scientificContext from "./scientific_context_messages.js";
+import soilContext from "../app/soil/context_messages.js";
+import tissueContext from "../app/tissue/context_messages.js";
 import scienceMessages from "./science_messages.js";
 import landMessages from "./atlas/land_messages.js";
 import waterLabMessages from "../app/water/water_lab_messages.js";
@@ -35,7 +36,7 @@ const industrialForms = {
 };
 const domains = [
   settingsMessages, interfaceLabels, industrialForms, solverAlternatives, solverReports, farmerNutritionMessages,
-  industrialUi, extendedMessages, industrialExtras, nutritionExtras, tissueMessages, scienceMessages, scientificContext,
+  industrialUi, extendedMessages, industrialExtras, nutritionExtras, tissueMessages, scienceMessages, soilContext, tissueContext,
   landMessages, waterLabMessages, dashboardMessages, nutritionWorkspaceMessages,
 ];
 

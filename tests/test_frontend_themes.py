@@ -78,12 +78,12 @@ def test_screen_styles_use_canonical_colors() -> None:
     literal = re.compile(r"(?<![\w-])#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(", re.I)
     declarations = re.compile(r"(?:^|[;{])\s*([\w-]+)\s*:\s*([^;{}]+)", re.M)
     for path in sorted([*styles.glob("*.css"), *frontend_path("app").rglob("*.css")]):
-        if path.name in {"agrinest-palette.css", "themes.css"}:
+        if path.name == "agrinest-palette.css":
             continue
         css = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
         for prop, value in declarations.findall(css):
             if prop.startswith(
-                ("--", "background", "border", "outline", "color", "box-shadow", "text-shadow", "fill", "stroke")
+                ("--", "mask", "background", "border", "outline", "color", "box-shadow", "text-shadow", "fill", "stroke")
             ):
                 assert not literal.search(value), (path.name, prop, value)
     legacy = (styles / "themes.css").read_text(encoding="utf-8")

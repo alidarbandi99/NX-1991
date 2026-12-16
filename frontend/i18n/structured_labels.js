@@ -1,5 +1,6 @@
 import * as preparation from "./industrial/preparation_labels.js";
-import * as laboratory from "./laboratory_labels.js";
+import * as soil from "../app/soil/laboratory_labels.js";
+import * as water from "../app/water/laboratory_labels.js";
 import * as crop from "./crop_labels.js";
 import * as map from "./atlas/map_labels.js";
 import * as fertilizer from "./nutrition/fertilizer_labels.js";
@@ -7,10 +8,10 @@ import { columns } from "./locale_columns.js";
 
 // Convert the source tables once. Callers use locale names and never infer column order.
 const { acidNames, ...preparationLabels } = preparation;
-const { soilStages, ...laboratoryLabels } = laboratory;
+const { soilStages, ...soilLabels } = soil;
 const { choiceLabels, ...cropNames } = crop;
 const { walkLabels, ...mapLabels } = map;
-const groups = { ...preparationLabels, ...laboratoryLabels, ...mapLabels, ...fertilizer, choiceLabels };
+const groups = { ...preparationLabels, ...soilLabels, ...water, ...mapLabels, ...fertilizer, choiceLabels };
 const byColumn = { ...cropNames, acidNames, soilStages };
 function column(rows, index) {
   return Object.freeze(Object.fromEntries(Object.entries(rows).map(([name, values]) => [name, values[index]])));

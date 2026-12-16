@@ -816,7 +816,7 @@
     aspect-ratio: 1;
     padding: 0.25rem;
     border-radius: 0.48rem;
-    background: linear-gradient(145deg, color-mix(in srgb, var(--module-ink, var(--ag-green)) 60%, white), var(--module-ink, var(--ag-green)));
+    background: linear-gradient(145deg, color-mix(in srgb, var(--module-ink, var(--ag-green)) 60%, var(--ag-highlight-white)), var(--module-ink, var(--ag-green)));
     color: var(--ag-text);
   }
 

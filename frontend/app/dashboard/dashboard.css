@@ -65,7 +65,7 @@ html[data-startup-preview] #appStartup svg {
 .nutrilab-dashboard {
   --dash-ink: var(--ag-text);
   --dash-subtle: var(--ag-muted);
-  --dash-green: var(--ag-green);
+  --dash-green: var(--ag-dashboard);
   --dash-surface: var(--ag-background);
   --dash-line: var(--ag-border);
 
@@ -346,9 +346,9 @@ html[data-startup-preview] #appStartup svg {
   color: var(--ag-blue);
 }
 
-.dash-thermal .dash-stop-a { stop-color: var(--ag-green); }
-.dash-thermal .dash-stop-b { stop-color: var(--ag-amber); }
-.dash-thermal .dash-stop-c { stop-color: var(--ag-danger); }
+.dash-thermal .dash-stop-a { stop-color: var(--ag-status-good); }
+.dash-thermal .dash-stop-b { stop-color: var(--ag-status-caution); }
+.dash-thermal .dash-stop-c { stop-color: var(--ag-status-critical); }
 .dash-humidity .dash-stop-a { stop-color: var(--ag-cyan); }
 .dash-humidity .dash-stop-b { stop-color: var(--ag-blue); }
 .dash-humidity .dash-stop-c { stop-color: var(--ag-blue); }

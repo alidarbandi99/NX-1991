@@ -148,7 +148,7 @@
 }
 
 #nutritionOverview .nutrition-green {
-  --nutrition-accent: var(--ag-green);
+  --nutrition-accent: var(--ag-nutrition);
 }
 
 #nutritionOverview .nutrition-gold {
