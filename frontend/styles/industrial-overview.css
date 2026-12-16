@@ -26,7 +26,7 @@
 
 #industrialOverview button,
 #industrialStopDock button {
-  font: inherit;
+  font: var(--ag-type-inherit);
   color: inherit;
   cursor: pointer;
   min-height: 44px;

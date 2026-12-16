@@ -106,7 +106,7 @@
     unicode-bidi: plaintext;
     color: black;
     background: white;
-    font: 10pt/1.55 var(--app-locale-font, monospace);
+    font: var(--ag-type-size-10pt)/var(--ag-type-leading-1d55) var(--app-locale-font, monospace);
     border: 0;
     padding: 0;
     overflow: visible;

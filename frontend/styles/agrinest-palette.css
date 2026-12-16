@@ -3,6 +3,12 @@
   --ag-font-latin: inter, "Segoe UI", system-ui, sans-serif;
   --ag-font-fa: vazirmatn, tahoma, "Segoe UI", system-ui, sans-serif;
   /* Shared typography scale; feature styles reference these unchanged design values. */
+  /* A CSS-wide keyword cannot be stored directly as a custom-property value.
+     Resolve inherit through the guaranteed-invalid initial value instead;
+     this preserves the actual parent's font, including its locale and weight. */
+  --ag-type-inherit-default: initial;
+  --ag-type-inherit: var(--ag-type-inherit-default, inherit);
+  --ag-type-size-10pt: 10pt;
   --ag-type-leading-1d08: 1.08;
   --ag-type-leading-1d15: 1.15;
   --ag-type-leading-1d2: 1.2;
