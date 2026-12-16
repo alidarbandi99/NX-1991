@@ -1,3 +1,4 @@
+import { createNutritionMessageTranslator } from "../i18n/nutrition.js";
 import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { buildCalculatorClipboardText } from "./calculator_report.js";
 import { nutritionRecipeWaterFields } from "./nutrition_water_payload.js";
@@ -36,7 +37,7 @@ const removeRowButton = qs("#removeFertilizerRow");
 const calculatorScaleDownButton = qs("#calculatorScaleDown");
 const calculatorScaleUpButton = qs("#calculatorScaleUp");
 const calculatorScaleValue = qs("#calculatorScaleValue");
-const t = (key, params) => i18n.t(key, params);
+const t = createNutritionMessageTranslator(i18n);
 const nutrientFormatter = NUTRIENT_FORMATTER;
 const calculationRequests = createLatestRequestGate();
 let fertilizerOptions = [];

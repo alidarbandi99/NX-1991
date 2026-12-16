@@ -1,3 +1,4 @@
+import { createNutritionMessageTranslator } from "../i18n/nutrition.js";
 import { localeDirection } from "../i18n/runtime.js";
 import { qs } from "./dom.js";
 import { formatDisplayList, formatLocalizedNumber, formatHistoryTimestamp, nutrientSymbol } from "./formatting.js";
@@ -45,7 +46,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
   const detailCache = new Map();
   const listRequests = createLatestRequestGate();
   const dialogRequests = createLatestRequestGate();
-  const t = (key, params) => i18n.t(key, params);
+  const t = createNutritionMessageTranslator(i18n);
   const versionControls = document.createElement("div");
   versionControls.hidden = true;
   let entries = [];

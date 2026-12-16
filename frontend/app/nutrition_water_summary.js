@@ -1,4 +1,4 @@
-import { nutritionIonColumnLabel, nutritionOxideColumnLabel } from "../i18n/nutrition.js";
+import { nutritionIonColumnLabel, nutritionOxideColumnLabel, createNutritionMessageTranslator } from "../i18n/nutrition.js";
 import { formatNutrientValue, formatOxideValue, formatTraceValue } from "./nutrition_value_format.js";
 import { nutritionIonBalanceRows } from "./nutrition_result_values.js";
 import {
@@ -42,7 +42,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
   let lastWaterSummary = null;
   let summaryView = storageGet(SUMMARY_VIEW_KEY, "ion");
   let ionNitrogenExpanded = storageGet(ION_NITROGEN_EXPANDED_KEY, false);
-  const t = (key, params) => i18n.t(key, params);
+  const t = createNutritionMessageTranslator(i18n);
 
   function createCompactIonTable(columns, balance = false) {
     const table = document.createElement("table");

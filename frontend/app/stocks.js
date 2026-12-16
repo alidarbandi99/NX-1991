@@ -1,4 +1,4 @@
-import { stockChemistryAllocationLabel, materialQualityLabel, stockSeverityLabel, stockModeLabel, stockPreparedProtectionText } from "../i18n/nutrition.js";
+import { stockChemistryAllocationLabel, materialQualityLabel, stockSeverityLabel, stockModeLabel, stockPreparedProtectionText, createNutritionDiagnosticTranslator } from "../i18n/nutrition.js";
 import { industrialError } from "./industrial_display.js";
 import { buildStockPlanPayload } from "./nutrition_request.js";
 import { downloadFarmerText } from "./farmer_report.js";
@@ -45,7 +45,7 @@ function injectionInput(labelText, id, onInput, initial = null) {
 }
 
 export function createStocksController({ api, i18n, units, notifications, getRecipe, getWater, getTargets = () => null, onApplyAcidDoses, onReviewAcidReport, onDisplayResult, onSettingsChange, onClose, onNavigate }) {
-  const t = (key, params, options) => i18n.t(key, params, options);
+  const t = createNutritionDiagnosticTranslator(i18n);
   let acidBank;
   const requests = createLatestRequestGate();
   const panel = qs("#stockSolutionPanel");

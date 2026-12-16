@@ -1,3 +1,4 @@
+import { createNutritionMessageTranslator } from "../i18n/nutrition.js";
 import { labelsFor } from "../i18n/runtime.js";
 import { dispatchControlEvent, qs, syncSelectedOptionTitle } from "./dom.js";
 import { createLatestRequestGate } from "../request_gate.js";
@@ -38,7 +39,7 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
   let favoriteNutrientSolutions = new Set();
   let mounted = false;
   let favoriteWritePending = false;
-  const t = (key, params) => i18n.t(key, params);
+  const t = createNutritionMessageTranslator(i18n);
 
   const cropFilters = createCropProfileFilters({ select, t, getLocale: i18n.getLocale, onChange: () => { requests.invalidate(); renderOptions(); } });
 

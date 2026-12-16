@@ -1,5 +1,10 @@
 import { translate } from "./runtime.js";
 
+// General controllers preserve their two-argument translation contract. The
+// stock diagnostics adapter also forwards optional lookup options, as before.
+export const createNutritionMessageTranslator = i18n => (key, params) => i18n.t(key, params);
+export const createNutritionDiagnosticTranslator = i18n => (key, params, options) => i18n.t(key, params, options);
+
 export const nutritionGuideTitle = locale => translate(locale, "nutritionGuide.title");
 const directTranslationKeys = { roAnalysis: "water.roAnalysis", waterBreakdown: "water.sourceBreakdown", nutrientLimits: "solver.nutrientLimits", newFertilizer: "editor.labelTitle" };
 

@@ -1,3 +1,4 @@
+import { createNutritionMessageTranslator } from "../i18n/nutrition.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { waterInputUnits } from "./units.js";
 import { applyNonnegativeStep, qs, syncSelectedOptionTitle, dispatchControlEvent } from "./dom.js";
@@ -43,7 +44,7 @@ export function createWaterController({ api, i18n, notifications, onChange, onDr
   let mounted = false;
   let roEditorVisible = false;
 
-  const t = (key, params) => i18n.t(key, params);
+  const t = createNutritionMessageTranslator(i18n);
   const scheduleRecalculate = () => onChange();
   function readOsmosisPercent() {
     return parseNutritionOsmosisPercent(osmosisPercentInput.value);

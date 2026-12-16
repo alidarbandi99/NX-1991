@@ -1,4 +1,4 @@
-import { materialQualityLabel } from "../i18n/nutrition.js";
+import { materialQualityLabel, createNutritionMessageTranslator } from "../i18n/nutrition.js";
 import { labelsFor } from "../i18n/runtime.js";
 import { createTable, qs, qsa } from "./dom.js";
 import { fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
@@ -33,7 +33,7 @@ const labelSave = qs("#fertLabelSave");
 let labelFamilies = [];
 let labelTemplates = [];
 let labelManualOnly = false;
-const t = (key, params) => i18n.t(key, params);
+const t = createNutritionMessageTranslator(i18n);
 let fertilizerEditorRows = [];
 let fertilizerEditorSelectedIndex = 0;
 let fertilizerEditorFilter = "";

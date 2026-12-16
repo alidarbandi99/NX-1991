@@ -1,3 +1,4 @@
+import { createNutritionMessageTranslator } from "../i18n/nutrition.js";
 import { createFertilizerPicker } from "./fertilizer_picker.js";
 import { reportMaterial } from "./farmer_report_format.js";
 import { downloadFarmerText } from "./farmer_report.js";
@@ -126,7 +127,7 @@ const invalidTargets = new Map();
 const invalidFixedAmounts = new Map();
 const solverAdjusters = new Set();
 const solveRequests = createLatestRequestGate();
-const t = (key, params) => i18n.t(key, params);
+const t = createNutritionMessageTranslator(i18n);
 const tissueContextView = createTissueContextView(t, i18n.getLocale, () => {
   updateSolverTargetScaleDisplay();
   renderSolverTargetsTable();
