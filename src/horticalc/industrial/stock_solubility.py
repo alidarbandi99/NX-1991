@@ -782,13 +782,9 @@ def review_preparation_solubility(item, material, tank, per_liter, name, assignm
             tank.get("temperature_c"),
             tank.get("temperature_max_c"),
         ),
-        "product_document_id": item["material_quality"]
-        .get("commercial_evidence", {})
-        .get("selected_document_id"),
+        "product_document_id": item["material_quality"].get("commercial_evidence", {}).get("selected_document_id"),
         "water_mass_kg_per_l": (
-            tank["preparation_water_mass_kg"] / tank["liters"]
-            if tank.get("preparation_water_mass_kg")
-            else None
+            tank["preparation_water_mass_kg"] / tank["liters"] if tank.get("preparation_water_mass_kg") else None
         ),
         "water_liters_per_l": (
             tank["preparation_water_liters"] / tank["liters"] if tank.get("preparation_water_liters") else None

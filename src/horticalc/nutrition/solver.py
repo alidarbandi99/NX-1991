@@ -73,14 +73,17 @@ from .solver_variants import _select_solver_variant as _select_solver_variant
 from .solver_variants import _solver_config_value_matches_default as _solver_config_value_matches_default
 from .solver_variants import _uses_default_solver_portfolio as _uses_default_solver_portfolio
 
+
 def _evaluate_ammonium_remedies(problem: _PreparedProblem, baseline: SolveResult) -> dict:
-    return evaluate_ammonium_remedies(problem, baseline, solve_candidate=solve_recipe_data,
-                                       screen_selection=_screen_fertilizer_selection)
+    return evaluate_ammonium_remedies(
+        problem, baseline, solve_candidate=solve_recipe_data, screen_selection=_screen_fertilizer_selection
+    )
 
 
 def _review_farmer_forms(result, recipe, problem, ferts, mm, water_profile_data, water_profile_path):
-    return review_farmer_forms(result, recipe, problem, ferts, mm, water_profile_data, water_profile_path,
-                               solve_candidate=solve_recipe_data)
+    return review_farmer_forms(
+        result, recipe, problem, ferts, mm, water_profile_data, water_profile_path, solve_candidate=solve_recipe_data
+    )
 
 
 def solve_recipe_data(

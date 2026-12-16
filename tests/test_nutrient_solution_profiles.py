@@ -143,6 +143,7 @@ def test_sonneveld_voogt_tomato_closed_profile_is_derived_from_source_mmol_per_l
     assert "10.1007/978-90-481-2532-6" in data["source"]
     assert data["targets_mg_per_l"] == expected
 
+
 def test_shipped_bank_preserves_historical_scientific_targets_and_provenance() -> None:
     shipped = ROOT / "data/nutrient_solutions"
     for fixture in sorted(PROFILE_DIR.glob("*.yml")):

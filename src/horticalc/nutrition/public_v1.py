@@ -13,9 +13,9 @@ from ..validation import non_negative_float, positive_float
 
 def calculation_identity_v1(recipe, water, materials, molar_masses):
     """Bind a manual calculation to the resolved input bank, without granting permission."""
-    active = {"fertilizers": [
-        {**row, "name": row["name"].strip()} for row in recipe["fertilizers"] if row["grams"] > 0
-    ]}
+    active = {
+        "fertilizers": [{**row, "name": row["name"].strip()} for row in recipe["fertilizers"] if row["grams"] > 0]
+    }
     for row in active["fertilizers"]:
         if row["name"] not in materials:
             raise KeyError(f"Unknown fertilizer in recipe: {row['name']}")
@@ -85,8 +85,12 @@ def _inputs(recipe, water, materials):
 
 
 def _units():
-    return {"volume": "L", "concentration": "mg/L", "solid": CANONICAL_SOLID_DOSE_UNIT,
-            "liquid": CANONICAL_LIQUID_DOSE_UNIT}
+    return {
+        "volume": "L",
+        "concentration": "mg/L",
+        "solid": CANONICAL_SOLID_DOSE_UNIT,
+        "liquid": CANONICAL_LIQUID_DOSE_UNIT,
+    }
 
 
 def delivery_snapshot_v1(recipe, result, *, water=None, materials=None):

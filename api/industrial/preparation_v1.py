@@ -8,9 +8,20 @@ from horticalc.industrial.stock_solutions import plan_stock_solutions
 
 
 def plan_preparation_v1(
-    recipe, water, settings, materials, molar_masses, *,
-    suggest_assignments, assess_chemistry, preview_separation, preview_dilution,
-    acid_receipt_fingerprint, injection, session_preview, session_trace,
+    recipe,
+    water,
+    settings,
+    materials,
+    molar_masses,
+    *,
+    suggest_assignments,
+    assess_chemistry,
+    preview_separation,
+    preview_dilution,
+    acid_receipt_fingerprint,
+    injection,
+    session_preview,
+    session_trace,
 ) -> dict:
     result = plan_stock_solutions(
         recipe,

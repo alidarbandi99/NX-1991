@@ -93,7 +93,18 @@ def test_screen_styles_use_canonical_colors() -> None:
         css = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
         for prop, value in declarations.findall(css):
             if prop.startswith(
-                ("--", "mask", "background", "border", "outline", "color", "box-shadow", "text-shadow", "fill", "stroke")
+                (
+                    "--",
+                    "mask",
+                    "background",
+                    "border",
+                    "outline",
+                    "color",
+                    "box-shadow",
+                    "text-shadow",
+                    "fill",
+                    "stroke",
+                )
             ):
                 assert not literal.search(value), (path.name, prop, value)
     legacy = (styles / "themes.css").read_text(encoding="utf-8")

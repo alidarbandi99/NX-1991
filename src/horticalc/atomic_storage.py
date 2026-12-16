@@ -1,4 +1,5 @@
 """Shared UTF-8 file replacement for local application data."""
+
 from __future__ import annotations
 
 import os

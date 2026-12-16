@@ -25,8 +25,14 @@ def _catalog(locale: str) -> dict[str, str]:
     folder = "i18n"
     if locale.startswith(("industrial_form_", "industrial_ui_")) or locale == "preparation_labels":
         folder += "/industrial"
-    elif locale in {"fa_formula_names", "farmer_nutrition_messages", "fertilizer_labels", "nutrition_workspace_messages",
-                    "solver_alternatives", "solver_reports"}:
+    elif locale in {
+        "fa_formula_names",
+        "farmer_nutrition_messages",
+        "fertilizer_labels",
+        "nutrition_workspace_messages",
+        "solver_alternatives",
+        "solver_reports",
+    }:
         folder += "/nutrition"
     content = frontend_path(f"{folder}/{locale}.js").read_text(encoding="utf-8")
     match = re.search(r"export default\s*(\{.*\});", content, re.S)
@@ -198,7 +204,11 @@ def test_industrial_ui_persian_keys_and_parameters_are_preserved() -> None:
 
 
 def test_industrial_sensor_payload_quality_is_not_translated() -> None:
-    for filename, expected in (("acid_feedback_view.js", 3), ("injection_session_view.js", 2), ("injection_session_fields.js", 2)):
+    for filename, expected in (
+        ("acid_feedback_view.js", 3),
+        ("injection_session_view.js", 2),
+        ("injection_session_fields.js", 2),
+    ):
         source = frontend_path(f"app/industrial/{filename}").read_text(encoding="utf-8")
         assert source.count('? "good" : "unknown"') >= expected
         assert 'industrialText(t, "good") : industrialText(t, "unknown")' not in source

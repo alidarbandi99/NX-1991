@@ -122,3 +122,66 @@ jobs:
         uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
         with:
           fail-on-severity: high
+
+  architecture-inventory:
+    name: Full source architecture inventory (read-only)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install existing locked AST dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Inventory the complete checked-out source
+        run: |
+          mkdir -p "$RUNNER_TEMP/agrinest-architecture"
+          python scripts/architecture-manager/manager.py audit . --report "$RUNNER_TEMP/agrinest-architecture/manager.json"
+      - name: Inspect nutrition and climate AST evidence
+        run: python scripts/audit_nutrition_architecture.py --frontend-ast --profile climate --output "$RUNNER_TEMP/agrinest-architecture/ast.json"
+      - name: Summarize findings without claiming semantic acceptance
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+
+          directory = Path(os.environ["RUNNER_TEMP"]) / "agrinest-architecture"
+          manager = directory / "manager.json"
+          ast = directory / "ast.json"
+          print("SOURCE_SHA", os.environ["GITHUB_SHA"])
+          if manager.is_file():
+              report = json.loads(manager.read_text())
+              print("ARCHITECTURE_SUMMARY", json.dumps(report["summary"], ensure_ascii=False))
+              for owner in sorted(set(report["owners"].values())):
+                  issues = [row for row in report["issues"] if row["owner"] == owner]
+                  print("DOMAIN_FINDINGS", owner, json.dumps(Counter(row["kind"] for row in issues)))
+              for owner, boundary in report["metrics"]["domain_boundaries"].items():
+                  print("DOMAIN_BOUNDARY", owner, "files", boundary["owned_files"], "public_edges", boundary["public_edges"], "private_imports", len(boundary["private_imports"]))
+              for row in report["issues"]:
+                  if row["kind"] in {"private-path-import", "private-symbol-import", "domain-import-in-infrastructure", "domain-import-in-renderer", "domain-resource-missing-or-misplaced", "duplicate-domain-resource", "provider-ownership-conflict", "industrial-nutrition-controller-review", "parse-error", "unresolved-js-import", "unresolved-python-import", "unresolved-markup-reference"}:
+                      print("REVIEW_LOCATION", row["owner"], row["kind"], row["path"], row["line"])
+          if ast.is_file():
+              report = json.loads(ast.read_text())
+              frontend = report.get("frontend_ast", {})
+              print("CONTROLLER_SITE_REVIEW", json.dumps(frontend.get("controller_site_review", {})))
+              climate = report.get("climate_profile", {})
+              print("CLIMATE_REVIEW", json.dumps({key: climate.get(key) for key in ("review_pending", "review_classifications", "review_coverage_percentage")}))
+          PY
+          git diff --exit-code
+      - name: Store complete architecture evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: architecture-inventory-${{ github.sha }}
+          path: ${{ runner.temp }}/agrinest-architecture/
+          if-no-files-found: warn

@@ -1,7 +1,21 @@
 """Regression of canonical ownership after nutrition source transfers."""
 
-from horticalc.industrial import injection_acid_review, injection_gateway, injection_session, stock_mitigation, stock_solutions
-from horticalc.nutrition import recommendation, recommendation_review, solver, solver_result, solver_review, solver_selection, solver_variants
+from horticalc.industrial import (
+    injection_acid_review,
+    injection_gateway,
+    injection_session,
+    stock_mitigation,
+    stock_solutions,
+)
+from horticalc.nutrition import (
+    recommendation,
+    recommendation_review,
+    solver,
+    solver_result,
+    solver_review,
+    solver_selection,
+    solver_variants,
+)
 
 
 def test_solver_result_and_variant_owners():
@@ -50,21 +64,38 @@ def test_scientific_draft_delivery_policy_belongs_to_core():
     assert app._mark_tissue_wue_draft is lab_nutrition.mark_tissue_wue_draft
     assert app._restrict_tissue_wue_proposal is lab_nutrition.restrict_tissue_wue_proposal
     for reason, restrict, source in (
-        ("scientific_wue_draft", lab_nutrition.restrict_tissue_wue_proposal,
-         TissueRequest(composition={"N": 2.0}, wue_g_dry_per_l=1.0)),
+        (
+            "scientific_wue_draft",
+            lab_nutrition.restrict_tissue_wue_proposal,
+            TissueRequest(composition={"N": 2.0}, wue_g_dry_per_l=1.0),
+        ),
         ("scientific_lab_draft", lab_nutrition.restrict_lab_proposal, {"decisions": []}),
     ):
+
         def result():
-            return {"nutrient_diagnostics": {"feasibility": {"application_status": "verified_targets"},
-                    "manual_nutrient_limits": {"can_export_with_warning": True}}}
+            return {
+                "nutrient_diagnostics": {
+                    "feasibility": {"application_status": "verified_targets"},
+                    "manual_nutrient_limits": {"can_export_with_warning": True},
+                }
+            }
 
         def checks():
-            return {"can_apply": True, "can_export_manual": True,
-                    "acceptance": {"scientific_conditional": True}, "blocking_reasons": ["existing"]}
+            return {
+                "can_apply": True,
+                "can_export_manual": True,
+                "acceptance": {"scientific_conditional": True},
+                "blocking_reasons": ["existing"],
+            }
 
-        proposal = {"result": result(), "comparison": {"other": result()},
-                    "delivery_checks": checks(), "alternatives": {"other": {"delivery_checks": checks()}},
-                    "delivery_plan": {"existing": True}, "physical_approval": True}
+        proposal = {
+            "result": result(),
+            "comparison": {"other": result()},
+            "delivery_checks": checks(),
+            "alternatives": {"other": {"delivery_checks": checks()}},
+            "delivery_plan": {"existing": True},
+            "physical_approval": True,
+        }
         restrict(proposal, source)
         for item in (proposal["result"], proposal["comparison"]["other"]):
             assert item["nutrient_diagnostics"]["feasibility"]["application_status"] == "draft_only"
@@ -80,12 +111,32 @@ def test_scientific_draft_delivery_policy_belongs_to_core():
 
 def test_nutrition_and_industrial_share_snapshot_identity():
     from api import app
-    from horticalc.industrial import industrial_control, industrial_runner, industrial_session, injection_equipment, injection_trace, stock_injection, stock_preparation_evidence
+    from horticalc.industrial import (
+        industrial_control,
+        industrial_runner,
+        industrial_session,
+        injection_equipment,
+        injection_trace,
+        stock_injection,
+        stock_preparation_evidence,
+    )
     from horticalc import snapshot_identity
     from horticalc.nutrition import solver_history
-    for owner in (app, solver_history, industrial_control, industrial_runner, industrial_session,
-                  injection_acid_review, injection_equipment, injection_gateway, injection_session,
-                  injection_trace, stock_injection, stock_preparation_evidence):
+
+    for owner in (
+        app,
+        solver_history,
+        industrial_control,
+        industrial_runner,
+        industrial_session,
+        injection_acid_review,
+        injection_equipment,
+        injection_gateway,
+        injection_session,
+        injection_trace,
+        stock_injection,
+        stock_preparation_evidence,
+    ):
         assert owner.snapshot_fingerprint is snapshot_identity.snapshot_fingerprint
     assert snapshot_identity.snapshot_fingerprint({}) == (
         "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"

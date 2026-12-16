@@ -143,22 +143,29 @@ def test_solar_day_contract_and_calibrated_response():
     assert "/climate/photoperiod/v1" in app.openapi()["paths"]
     day = "2026-12-16"
     payload = dict(days=[dict(day=day, sunrise_min=360, sunset_min=1080)], zone="A", latitude=32.8)
-    request = SolarRequest(**payload, curve=dict(alpha=.05, gross_max=20, dark_respiration=2, reference="lab"))
+    request = SolarRequest(**payload, curve=dict(alpha=0.05, gross_max=20, dark_respiration=2, reference="lab"))
+
     def sample(time, temp, light):
-        return dict(reading=dict(timestamp=f"{day}T{time}:00+03:30", air_temp_c=temp, ppfd_umol_m2_s=light),
-                    physics={"air_vpd_kpa": 1})
-    result = analyze_solar_day(request, request.days[0], [
-        sample("05:30", 5, 0), sample("06:00", 18, 400), sample("17:59", 29, 400), sample("18:00", 31, 0)])
+        return dict(
+            reading=dict(timestamp=f"{day}T{time}:00+03:30", air_temp_c=temp, ppfd_umol_m2_s=light),
+            physics={"air_vpd_kpa": 1},
+        )
+
+    result = analyze_solar_day(
+        request,
+        request.days[0],
+        [sample("05:30", 5, 0), sample("06:00", 18, 400), sample("17:59", 29, 400), sample("18:00", 31, 0)],
+    )
     assert result["day_max"][0] == 29 and result["night_min"][0] == 5
     assert result["counts"] == {"night": 2, "day": 2}
     assert result["points"][1]["gross_percent"] == 50 and result["points"][1]["net_umol_co2_m2_s"] == 8
     assert result["points"][-1]["net_umol_co2_m2_s"] == -2
     assert result["light"]["dli_mol_m2_day"] is None
-    assert result["light"]["integrated_light_partial_mol_m2"] == pytest.approx(.372)
+    assert result["light"]["integrated_light_partial_mol_m2"] == pytest.approx(0.372)
     assert result["annual"]["short"]["minutes"] < 630 < 840 < result["annual"]["long"]["minutes"]
-    assert sun_window(date(2026,6,21),80,0,0)[2] == 1440
-    assert sun_window(date(2026,12,21),80,0,0)[2] == 0
-    assert 720 < sun_window(date(2024,3,20),0,0,0)[2] < 730
-    for days in [[], [{"day":day}]*2, [{"day":day,"sunrise_min":330}], [{"day":day}]*5]:
+    assert sun_window(date(2026, 6, 21), 80, 0, 0)[2] == 1440
+    assert sun_window(date(2026, 12, 21), 80, 0, 0)[2] == 0
+    assert 720 < sun_window(date(2024, 3, 20), 0, 0, 0)[2] < 730
+    for days in [[], [{"day": day}] * 2, [{"day": day, "sunrise_min": 330}], [{"day": day}] * 5]:
         with pytest.raises(ValueError):
-            SolarRequest(days=days,zone="A",latitude=32,longitude=51,utc_minutes=210)
+            SolarRequest(days=days, zone="A", latitude=32, longitude=51, utc_minutes=210)

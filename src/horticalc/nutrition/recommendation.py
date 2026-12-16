@@ -138,7 +138,13 @@ def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
     error = None
     try:
         plan = review_recipe_v1(
-            delivery_recipe, delivery_recipe.fingerprint, source_water, settings, ferts, mm, suggest_assignments=settings.mode != "direct"
+            delivery_recipe,
+            delivery_recipe.fingerprint,
+            source_water,
+            settings,
+            ferts,
+            mm,
+            suggest_assignments=settings.mode != "direct",
         )
     except (ValueError, OverflowError) as exc:
         error = str(exc)

@@ -59,9 +59,7 @@ def _preview_separation(plan, recipe, source_water, settings, fertilizers, mm, a
         update={"assignments": assignments, "tanks": tanks, "final_temperature": final_temperature}
     )
     try:
-        candidate = planner(
-            recipe, source_water, trial, fertilizers, mm, assess_chemistry=assess_chemistry
-        )
+        candidate = planner(recipe, source_water, trial, fertilizers, mm, assess_chemistry=assess_chemistry)
     except (ValueError, OverflowError) as exc:
         return {"status": "invalid_candidate", "reason": str(exc)}
     remaining = sum(item["code"] == "pair_risk" for item in candidate["findings"])
@@ -116,9 +114,7 @@ def _preview_dilution(plan, recipe, source_water, settings, fertilizers, mm, ass
         }
     )
     try:
-        candidate = planner(
-            recipe, source_water, trial, fertilizers, mm, assess_chemistry=assess_chemistry
-        )
+        candidate = planner(recipe, source_water, trial, fertilizers, mm, assess_chemistry=assess_chemistry)
     except (ValueError, OverflowError) as exc:
         return {"status": "invalid_candidate", "reason": str(exc)}
     original = {item["name"]: item for item in plan["ingredients"]}

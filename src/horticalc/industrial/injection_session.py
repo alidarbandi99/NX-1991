@@ -73,6 +73,7 @@ from .stock_injection import plan_stock_injection
 from .stock_models import InjectionSettings, PumpOperatingPoint
 from .stock_preparation_evidence import preparation_snapshot as preparation_snapshot
 
+
 class SessionPreviewSettings(BaseModel):
     """Simulation/diagnostic input, not a PLC state or a trusted live measurement."""
 
@@ -255,7 +256,9 @@ def preview_injection_session(plan, settings: SessionPreviewSettings):
     if settings.mode_settings.acid_review:
         mode_report["acid_pump_review"] = review_session_acid(plan, settings, observation_meters, gateway, reasons)
     if settings.mode_settings.industrial_review:
-        mode_report["industrial_readiness"] = industrial_readiness_report(settings, reasons, acid_handoff, contract, operator_review)
+        mode_report["industrial_readiness"] = industrial_readiness_report(
+            settings, reasons, acid_handoff, contract, operator_review
+        )
     report = {
         "schema_version": 1,
         "session_id": settings.session_id,

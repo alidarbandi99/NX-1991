@@ -202,9 +202,7 @@ def _session_delivery_plan(plan, mode):
 
 def complete_tank_delivery(tank, liters, settings, finding):
     """Calculate the existing tank volume, delivery reconstruction and capacity checks."""
-    tank["total_solid_grams"] = math.fsum(
-        item["stock_amount"] for item in tank["ingredients"] if item["unit"] == "g"
-    )
+    tank["total_solid_grams"] = math.fsum(item["stock_amount"] for item in tank["ingredients"] if item["unit"] == "g")
     tank["total_solid_grams_per_l"] = tank["total_solid_grams"] / tank["liters"]
     liquid_ml = sum(item["stock_amount"] for item in tank["ingredients"] if item["unit"] == "mL")
     tank["total_liquid_ml"] = liquid_ml

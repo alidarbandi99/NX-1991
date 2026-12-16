@@ -3,7 +3,13 @@ import pytest
 from horticalc.core import compute_solution
 from horticalc.nutrition.data_io import load_molar_masses
 from horticalc.nutrition.solution_chemistry import source_water_chemistry
-from horticalc.nutrition.solution_equilibrium import DeliveryError, assess_solution, calculate_equilibrium_ph, number, solve
+from horticalc.nutrition.solution_equilibrium import (
+    DeliveryError,
+    assess_solution,
+    calculate_equilibrium_ph,
+    number,
+    solve,
+)
 
 
 def test_closed_carbon_calcite_against_flahax_phreeqc_fixture():

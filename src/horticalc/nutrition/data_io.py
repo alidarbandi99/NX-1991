@@ -386,9 +386,9 @@ def _migrate_legacy_user_fertilizers(root: Path) -> None:
     legacy_fertilizers = _load_fertilizer_csv(legacy_path, allow_legacy_schema=True)
     shipped_path = paths.shipped_fertilizers_path(root)
     shipped_keys = _shipped_fertilizer_catalog_keys(shipped_path) if shipped_path.exists() else set()
-    retired = json.loads(files("horticalc.nutrition").joinpath("retired_factory_assays.json").read_text(encoding="utf-8"))[
-        "assay_sha256"
-    ]
+    retired = json.loads(
+        files("horticalc.nutrition").joinpath("retired_factory_assays.json").read_text(encoding="utf-8")
+    )["assay_sha256"]
     custom_fertilizers = {
         name: fertilizer
         for name, fertilizer in legacy_fertilizers.items()

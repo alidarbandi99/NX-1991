@@ -114,7 +114,9 @@ if TYPE_CHECKING:
     from .solver_result import SolveResult
 
 
-def evaluate_ammonium_remedies(problem: _PreparedProblem, baseline: SolveResult, *, solve_candidate, screen_selection) -> dict:
+def evaluate_ammonium_remedies(
+    problem: _PreparedProblem, baseline: SolveResult, *, solve_candidate, screen_selection
+) -> dict:
     """Adapt FlahaX evaluated_remedies: re-solve independent catalogue additions.
 
     Only the existing solver and acceptance checks decide the outcome.

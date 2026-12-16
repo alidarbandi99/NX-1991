@@ -90,6 +90,7 @@ class FertilizerPayload(BaseModel):
 
 class CalculationIdentityV1(BaseModel):
     """Consistency evidence only. This digest cannot authorize operation."""
+
     schema_version: Literal[1]
     input_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
 

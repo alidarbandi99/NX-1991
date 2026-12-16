@@ -636,8 +636,12 @@ def preferences() -> dict[str, Any]:
 @app.put("/preferences")
 def put_preferences(payload: PreferencesPayload) -> dict[str, Any]:
     updates = preference_updates(
-        payload, themes=THEME_OPTIONS, locales=LOCALE_OPTIONS, scales=UI_SCALE_OPTIONS,
-        validate_solver=_validated_solver_config, default_history_limit=DEFAULT_SOLVER_HISTORY_LIMIT,
+        payload,
+        themes=THEME_OPTIONS,
+        locales=LOCALE_OPTIONS,
+        scales=UI_SCALE_OPTIONS,
+        validate_solver=_validated_solver_config,
+        default_history_limit=DEFAULT_SOLVER_HISTORY_LIMIT,
         validate_files=_validated_yaml_filenames,
     )
     with _preferences_lock:

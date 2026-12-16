@@ -6,6 +6,7 @@ import time
 from contextlib import contextmanager
 from typing import Protocol
 
+
 def crc16(data: bytes) -> int:
     crc = 0xFFFF
     for byte in data:

@@ -49,9 +49,7 @@ def normalize_water_profile(mm: Dict[str, float], water_mg_l: Dict[str, WaterVal
     if proxies:
         # Keep the bicarbonate-equivalent inventory for a titrated proxy;
         # the report distinguishes this from measured bicarbonate.
-        normalized["HCO3"] = (
-            hco3_from_caco3(mm, raw["CaCO3"]) if proxies[0] == "CaCO3" else hco3_from_kh(mm, raw["KH"])
-        )
+        normalized["HCO3"] = hco3_from_caco3(mm, raw["CaCO3"]) if proxies[0] == "CaCO3" else hco3_from_kh(mm, raw["KH"])
     else:
         add("CO3", raw.get("CO3", 0.0))
 

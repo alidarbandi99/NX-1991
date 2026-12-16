@@ -114,7 +114,10 @@ class ConnectionProbeConfig(BaseModel):
 def probe_connection(config: ConnectionProbeConfig, *, directory_provider=None) -> dict:
     """Read declared meter registers only; a connection test is not a safety or actuator test."""
     endpoint = config.rtu if config.rtu is not None else config.tcp
-    with local_transport(endpoint, directory_provider=directory_provider) as transport, read_budget(transport, config.scan_timeout_s):
+    with (
+        local_transport(endpoint, directory_provider=directory_provider) as transport,
+        read_budget(transport, config.scan_timeout_s),
+    ):
         observations = read_flow_observations(transport, config.profile)
     bound_profile = config.profile
     if bound_profile.wired_endpoint != endpoint:
@@ -221,7 +224,10 @@ def read_wired_monitor(config: WiredMonitorRequest, *, directory_provider=None) 
     instruments = profile.live_instrumentation
     fingerprint = profile.descriptor()["fingerprint"]
     path = (directory_provider or user_dir)() / "wired_observations" / (fingerprint + ".json")
-    with local_transport(profile.wired_endpoint, directory_provider=directory_provider) as transport, read_budget(transport, config.max_sample_age_s):
+    with (
+        local_transport(profile.wired_endpoint, directory_provider=directory_provider) as transport,
+        read_budget(transport, config.max_sample_age_s),
+    ):
         try:
             state = WiredMonitorState.model_validate_json(path.read_text(encoding="utf-8"))
         except FileNotFoundError:

@@ -5,7 +5,9 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("nutrition_architecture_audit", ROOT / "scripts/audit_nutrition_architecture.py")
+SPEC = importlib.util.spec_from_file_location(
+    "nutrition_architecture_audit", ROOT / "scripts/audit_nutrition_architecture.py"
+)
 assert SPEC is not None and SPEC.loader is not None
 AUDIT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(AUDIT)
@@ -62,6 +64,7 @@ def test_central_nutrition_message_catalogue_has_six_complete_locales():
         assert not row["extra"]
         assert not row["blank"]
 
+
 def test_formula_bank_inventory_reports_changes_and_additions_separately(tmp_path):
     shipped = tmp_path / "data/nutrient_solutions"
     fixture = tmp_path / "tests/fixtures/legacy_catalogue/data/nutrient_solutions"
@@ -105,8 +108,13 @@ def test_controller_inventory_resolves_domain_adapters():
 
 
 def test_controller_inventory_exposes_missing_and_duplicate_exports(tmp_path):
-    for name in ("api/app.py", "api/industrial/__init__.py", "frontend/app/nutrition/api_v1.js",
-                 "frontend/app/industrial/api_v1.js", "frontend/app/api.js"):
+    for name in (
+        "api/app.py",
+        "api/industrial/__init__.py",
+        "frontend/app/nutrition/api_v1.js",
+        "frontend/app/industrial/api_v1.js",
+        "frontend/app/api.js",
+    ):
         path = tmp_path / name
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_text("", encoding="utf-8")
@@ -121,9 +129,7 @@ def test_controller_inventory_exposes_missing_and_duplicate_exports(tmp_path):
             f'export const {method} = () => postJson("/solve", {{}});\n', encoding="utf-8"
         )
     result = AUDIT.nutrition_controller_inventory(tmp_path, [])
-    assert result["missing_client_exports"] == [
-        {"file": "frontend/app/nutrition/api_v1.js", "name": "missing"}
-    ]
+    assert result["missing_client_exports"] == [{"file": "frontend/app/nutrition/api_v1.js", "name": "missing"}]
     assert result["duplicate_client_exports"] == {
         "solve": ["frontend/app/nutrition/api_v1.js", "frontend/app/industrial/api_v1.js"]
     }

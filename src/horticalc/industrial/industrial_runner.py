@@ -44,6 +44,7 @@ from .injection_session import SessionPreviewSettings
 from ..paths import user_dir
 from ..snapshot_identity import snapshot_fingerprint
 
+
 # Keep the existing CLI entrypoints as adapters to the one wired owner.
 # Passing the directory provider preserves the caller's installation scope.
 def wired_exclusive():

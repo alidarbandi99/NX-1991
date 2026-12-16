@@ -112,9 +112,12 @@ def test_mass_nnls_respects_explicit_nitrogen_and_sulfur_settings() -> None:
 def test_mass_nnls_reconstructs_independent_assay_across_scales(liters, target, fraction):
     """Reconstruct elemental Cu directly from grams, independent of solver diagnostics."""
     result = solve_recipe_data(
-        {"liters": liters, "targets_mg_per_l": {"Cu": target},
-         "fertilizers_allowed": ["single"],
-         "solver_config": {"solver_model": "mass_nnls"}},
+        {
+            "liters": liters,
+            "targets_mg_per_l": {"Cu": target},
+            "fertilizers_allowed": ["single"],
+            "solver_config": {"solver_model": "mass_nnls"},
+        },
         ferts={"single": _fertilizer("single", "Cu", fraction)},
         mm=MOLAR_MASSES,
         water_profile_data={"mg_per_l": {}},

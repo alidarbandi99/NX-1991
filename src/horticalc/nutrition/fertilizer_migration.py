@@ -150,7 +150,9 @@ def prepare_factory_migration(source_root: Path, destination: Path) -> dict:
         staging = Path(temp) / "candidate"
         copytree(source_root / "data", staging / "data")
         copytree(source_root / "recipes", staging / "recipes")
-        _migrate_factory_csv(source_root / "data/nutrition/fertilizers.csv", staging / "data/nutrition/fertilizers.csv", mapping)
+        _migrate_factory_csv(
+            source_root / "data/nutrition/fertilizers.csv", staging / "data/nutrition/fertilizers.csv", mapping
+        )
         if load_fertilizers(staging / "data/nutrition/fertilizers.csv") != after:
             raise ValueError("Migrated CSV did not round-trip exactly")
         write_json(staging / identity_path, identities)

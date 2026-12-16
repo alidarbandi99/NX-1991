@@ -66,7 +66,8 @@ def test_import_boundaries():
         "soil": list((ROOT / "src/horticalc/soil").glob("*.py")) + list(folders.glob("soil_*.py")),
         "climate": list((folders / "climate_core").glob("*.py")),
         "tissue": [
-            ROOT / "src/horticalc/tissue" / name for name in ("plant_tissue.py", "tissue_diagnosis.py", "tissue_balance.py")
+            ROOT / "src/horticalc/tissue" / name
+            for name in ("plant_tissue.py", "tissue_diagnosis.py", "tissue_balance.py")
         ],
     }
     blocked = {

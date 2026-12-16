@@ -61,6 +61,7 @@ from .stock_solubility import screen_stock_temperature_range as screen_stock_tem
 from .stock_solubility import stock_material_solubility_evidence as stock_material_solubility_evidence
 from ..validation import non_negative_float, positive_float
 
+
 def plan_stock_solutions(
     recipe: dict,
     source_water: StockWater,
@@ -380,11 +381,25 @@ def plan_stock_solutions(
                 result[key] = {"status": "not_applicable", "reason": "fractional_assignment"}
     if preview_separation and not shares:
         result["separation_preview"] = _preview_separation(
-            result, recipe, source_water, settings, fertilizers, molar_masses, assess_chemistry, planner=plan_stock_solutions
+            result,
+            recipe,
+            source_water,
+            settings,
+            fertilizers,
+            molar_masses,
+            assess_chemistry,
+            planner=plan_stock_solutions,
         )
     if preview_dilution and not shares:
         result["dilution_preview"] = _preview_dilution(
-            result, recipe, source_water, settings, fertilizers, molar_masses, assess_chemistry, planner=plan_stock_solutions
+            result,
+            recipe,
+            source_water,
+            settings,
+            fertilizers,
+            molar_masses,
+            assess_chemistry,
+            planner=plan_stock_solutions,
         )
     json.dumps(result, allow_nan=False)
     return result

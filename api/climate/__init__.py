@@ -111,13 +111,16 @@ def climate_photoperiod(payload: SolarRequest) -> dict:
     results = []
     for row in payload.days:
         try:
-            entries = load_day(user_dir(), date.fromisoformat(row.day), payload.zone, payload.station) if payload.zone.strip() else []
+            entries = (
+                load_day(user_dir(), date.fromisoformat(row.day), payload.zone, payload.station)
+                if payload.zone.strip()
+                else []
+            )
         except (ValueError, OSError) as exc:
             raise HTTPException(503, detail="Climate journal storage unavailable") from exc
         with science_input_errors():
             results.append(analyze_solar_day(payload, row, entries))
-    return {"schema_version": 1, "days": results, "inputs": payload.model_dump(),
-            "automatic_actuator_commands": []}
+    return {"schema_version": 1, "days": results, "inputs": payload.model_dump(), "automatic_actuator_commands": []}
 
 
 # Compose the feature once; keep direct endpoint owners independently inspectable.
