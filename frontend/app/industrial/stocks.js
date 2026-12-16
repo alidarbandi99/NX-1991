@@ -1,6 +1,6 @@
 import { materialQualityLabel, createNutritionDiagnosticTranslator } from "../nutrition/material_v1.js"; import { stockChemistryAllocationLabel, stockSeverityLabel, stockModeLabel, stockPreparedProtectionText } from "../../i18n/industrial/industrial_labels_v1.js";
 import { industrialError } from "./industrial_display.js";
-import { buildStockPlanPayload } from "../nutrition/nutrition_request.js";
+import { buildStockPlanPayload, preparationSourceV1 } from "./preparation_request_v1.js";
 import { downloadFarmerText } from "../farmer_report.js";
 import { renderTankPreparationVisual } from "./industrial_visuals.js";
 import { appendAcidTransfer, createAcidReceiptView, renderStockAcidControls, preparationAcidDraftValid } from "./stock_acid_view.js";
@@ -72,6 +72,16 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   let settings = defaultStockSettings();
   let plan = null;
   let current = false;
+  let reviewedSource = null;
+  function sourceMatches(expected) {
+    if (!expected) return false;
+    try { return preparationSourceV1(getRecipe(), getTargets()) === expected; }
+    catch { return false; }
+  }
+  function ensureCurrent() {
+    if (current && !sourceMatches(reviewedSource)) invalidate();
+    return current;
+  }
   let hasSettings = false;
   let freshStockSetup = true;
   let manualPreparation = null;
@@ -87,8 +97,8 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   const chemistryToggleLabel = document.createElement("label");
   const previewPanel = document.createElement("section");
   previewPanel.id = "stockSeparationPreview";
-  const acidReceiptView = createAcidReceiptView({ api, t, textElement, getRecipe, getPlan: () => plan, isCurrent: () => current, requests, getChemistryEnabled: () => chemistryEnabled });
-  const industrial = createIndustrialStockWorkspace({ api, t, i18n, notifications, panel, onNavigate, getPlan: () => plan, isCurrent: () => current, getRecipe, getSettings: () => settings, getChemistryEnabled: () => chemistryEnabled, getConfirmedAcidReceipt: acidReceiptView.confirmed, onReviewAcidReport, textElement, injectionInput });
+  const acidReceiptView = createAcidReceiptView({ api, t, textElement, getRecipe, getPlan: () => plan, isCurrent: ensureCurrent, requests, getChemistryEnabled: () => chemistryEnabled });
+  const industrial = createIndustrialStockWorkspace({ api, t, i18n, notifications, panel, onNavigate, getPlan: () => plan, isCurrent: ensureCurrent, getRecipe, getSettings: () => settings, getChemistryEnabled: () => chemistryEnabled, getConfirmedAcidReceipt: acidReceiptView.confirmed, onReviewAcidReport, textElement, injectionInput });
 
   function displayResult() {
     onDisplayResult(opened && active && current && plan?.complete ? plan.final_solution : null);
@@ -97,9 +107,10 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   function invalidate() {
     document.getElementById("stockPrintableSheet")?.remove();
     requests.invalidate();
+    current = false;
+    reviewedSource = null;
     industrial.invalidateDraft();
     previewPanel.replaceChildren();
-    current = false;
     industrial.updatePlan(null);
     acidReceiptView.clear();
     printButton.disabled = copyButton.disabled = true;
@@ -297,14 +308,14 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     qs("#stockPreparationSummary").replaceChildren(...preparationSummaryLines(plan, t).map((line) => textElement("p", line)));
     const preparationForTransfer = plan;
     renderManualECObservations({ plan, parent: qs("#stockPreparationSummary"), t, textElement, onApply: (measurements) => {
-      if (!current || plan !== preparationForTransfer) return;
+      if (!ensureCurrent() || plan !== preparationForTransfer) return;
       if (measurements) settings.manual_ec_measurements = measurements;
       else delete settings.manual_ec_measurements;
       changed();
       update();
     } });
     appendAcidTransfer({ preparation: plan, parent: qs("#stockPreparationSummary"), api, t, textElement, notifications,
-      onApplyAcidDoses, isCurrent: () => current && plan === preparationForTransfer });
+      onApplyAcidDoses, isCurrent: () => ensureCurrent() && plan === preparationForTransfer });
     acidReceiptView.render(plan, qs("#stockPreparationSummary"));
     qs("#stockSeparate").replaceChildren(...separateItems(plan).map((item) =>
       textElement("li", `${t("stock.separate")}: ${item.name} — ${stockAmount(item, item.separate_delivery_ml ?? item.recipe_amount, units)}`)
@@ -352,7 +363,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   }
 
   async function previewMitigation(kind, label) {
-    if (!current || !plan) return;
+    if (!ensureCurrent() || !plan) return;
     const original = plan;
     const version = requests.reserve();
     previewPanel.replaceChildren(textElement("p", t("status.loadingData")));
@@ -360,7 +371,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       const reviewed = await api.planStocks(buildStockPlanPayload(getRecipe(), settings, chemistryEnabled, {
         [`preview_${kind}`]: true,
       }), t("stock.failed"));
-      if (!requests.isCurrent(version) || plan !== original) return;
+      if (!requests.isCurrent(version) || plan !== original || !ensureCurrent()) return;
       const preview = reviewed[`${kind}_preview`];
       const candidate = preview?.candidate;
       previewPanel.replaceChildren(textElement("h4", t(label)));
@@ -392,7 +403,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
         apply.id = "applyStockSeparation";
         apply.disabled = preview.status !== "ready";
         apply.addEventListener("click", () => {
-          if (!requests.isCurrent(version) || plan !== original) return;
+          if (!requests.isCurrent(version) || plan !== original || !ensureCurrent()) return;
           plan = candidate;
           settings = candidate.settings;
           hasSettings = true;
@@ -432,12 +443,15 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     status.textContent = t("status.loadingData");
     try {
       const targets = getTargets();
+      const source = preparationSourceV1(recipe, targets);
       const requestedSettings = settings.irrigation_acid && targets ? { ...settings, acid_targets_mg_l: targets } : settings;
       const result = await api.planStocks(buildStockPlanPayload(
         recipe, suggestAssignments ? { ...requestedSettings, fractional_allocation: true } : requestedSettings,
         chemistryEnabled, { suggest_assignments: suggestAssignments },
       ), t("stock.failed"));
       if (!requests.isCurrent(version)) return;
+      if (!sourceMatches(source)) { invalidate(); return; }
+      reviewedSource = source;
       plan = result;
       if (!reviewOnly) {
         settings = result.settings;
@@ -624,7 +638,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       renderIngredients();
     });
     printButton.addEventListener("click", () => {
-      if (!current || !plan?.exportable) return;
+      if (!ensureCurrent() || !plan?.exportable) return;
       const sheet = textElement("pre", buildStockClipboardText(plan, t, units));
       sheet.id = "stockPrintableSheet";
       document.getElementById(sheet.id)?.remove();
@@ -639,7 +653,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       }
     });
     copyButton.addEventListener("click", async () => {
-      if (!current || !plan?.exportable) return;
+      if (!ensureCurrent() || !plan?.exportable) return;
       try {
         await notifications.copyText(buildStockClipboardText(plan, t, units));
         status.textContent = t("status.copied");
@@ -663,7 +677,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       industrial.refreshMonitoring();
       panel.classList.remove("is-hidden");
       calculatorMode.classList.add("is-stock-view");
-      if (!current) {
+      if (!ensureCurrent()) {
         renderIngredients();
         // A recipe load or a debounced calculator request may still be in flight.
         // Refresh from the current calculator result when that request completes.

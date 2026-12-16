@@ -1011,7 +1011,7 @@ def frontend_owner_inventory(report):
         "multi_tank": {
             "stocks": ("createStocksController",),
             "stock_manual_setup_view": ("renderManualAssignments", "renderTankSettingsFields"),
-            "nutrition_request": ("buildStockPlanPayload",),
+            "preparation_request_v1": ("buildStockPlanPayload",),
             "industrial_visuals": ("renderTankPreparationVisual",),
             "stock_report_model": ("stockPreparationRows", "preparationSummaryLines"),
         },

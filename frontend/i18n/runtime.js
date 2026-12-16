@@ -1,3 +1,4 @@
+import faFormulaNames from "./nutrition/fa_formula_names.js";
 import { structuredLabels } from "./structured_labels.js";
 import { createTranslationBindings } from "./dom_bindings.js";
 import { buildCatalogs } from "./catalogs.js";
@@ -13,8 +14,12 @@ const missingMessages = new Map();
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const hasMessage = (object, key) => own(object, key) && typeof object[key] === "string" && object[key].trim().length > 0;
 
+// Formula titles are optional overrides. All other locales retain the original bank title.
+const localizedLabels = new Map(Object.entries(structuredLabels).map(([locale, banks]) => [
+  locale, Object.freeze({ ...banks, formulaNames: Object.freeze(locale === "fa" ? faFormulaNames : {}) }),
+]));
 export function labelsFor(locale = currentLocale) {
-  return structuredLabels[locale] ?? structuredLabels[DEFAULT_LOCALE];
+  return localizedLabels.get(locale) ?? localizedLabels.get(DEFAULT_LOCALE);
 }
 
 export function translationCoverage(locale = currentLocale) {

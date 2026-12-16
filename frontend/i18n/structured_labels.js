@@ -4,7 +4,6 @@ import * as crop from "./crop_labels.js";
 import * as map from "./map_labels.js";
 import * as fertilizer from "./nutrition/fertilizer_labels.js";
 import { columns } from "./locale_columns.js";
-import faFormulaNames from "./nutrition/fa_formula_names.js";
 
 // Convert the source tables once. Callers use locale names and never infer column order.
 const { acidNames, ...preparationLabels } = preparation;
@@ -22,7 +21,5 @@ export const structuredLabels = Object.freeze(Object.fromEntries(columns.map((lo
     ...Object.fromEntries(Object.entries(byColumn).map(([key, rows]) => [key, column(rows, index)])),
     // The field-walk source lists Persian before English.
     walkLabels: column(walkLabels, index < 2 ? 1 - index : index),
-    // Only documented translations; other locales display the original bank title.
-    formulaNames: Object.freeze(locale === "fa" ? faFormulaNames : {}),
   }),
 ])));

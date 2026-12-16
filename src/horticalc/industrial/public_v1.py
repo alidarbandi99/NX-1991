@@ -15,7 +15,7 @@ from .stock_solutions import plan_stock_solutions
 def review_recipe_v1(snapshot: NutritionRecipeV1, expected: str, water, settings, fertilizers, mm, **options):
     if not isinstance(snapshot, NutritionRecipeV1):
         raise ValueError("Expected NutritionRecipeV1")
-    recipe = snapshot.read(expected)
-    if any(entry["name"] not in fertilizers for entry in recipe["fertilizers"]):
-        raise ValueError("Unknown preparation material")
+    if not isinstance(water, StockWater) or not isinstance(settings, StockSettings):
+        raise ValueError("Expected validated preparation settings and water")
+    recipe = snapshot.read(expected, water=water.model_dump(mode="json"), materials=fertilizers)
     return plan_stock_solutions(recipe, water, settings, fertilizers, mm, **options)

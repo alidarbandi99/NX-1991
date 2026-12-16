@@ -17,12 +17,12 @@ from .solver_review import farmer_form_review_enabled, unallocated_nitrogen_form
 from ..validation import non_negative_float
 
 
-def _delivery_inputs(recipe, result, settings):
+def _delivery_inputs(recipe, result, settings, water, ferts):
     if settings.mode in ("ab", "multi"):
         settings = settings.model_copy(update={"fractional_allocation": True})
     if settings.irrigation_acid:
         settings = settings.model_copy(update={"acid_targets_mg_l": recipe.get("targets", {})})
-    return delivery_snapshot_v1(recipe, result), settings
+    return delivery_snapshot_v1(recipe, result, water=water.model_dump(mode="json"), materials=ferts), settings
 
 
 def solve_with_delivery_water(
@@ -53,7 +53,7 @@ def solve_with_delivery_water(
             evaluate_remedies=evaluate_remedies,
             balance_farmer_draft=balance_farmer_draft,
         ).to_dict()
-        delivery_recipe, settings = _delivery_inputs(recipe, result, stock_settings)
+        delivery_recipe, settings = _delivery_inputs(recipe, result, stock_settings, source_water, ferts)
         try:
             plan = review_recipe_v1(
                 delivery_recipe,
@@ -133,7 +133,7 @@ def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
     """Use the same delivered inventory and bounds review for manual and bank-assisted solves."""
     from ..industrial.public_v1 import metal_form, review_recipe_v1
 
-    delivery_recipe, settings = _delivery_inputs(recipe, result, settings)
+    delivery_recipe, settings = _delivery_inputs(recipe, result, settings, source_water, ferts)
     plan = None
     error = None
     try:

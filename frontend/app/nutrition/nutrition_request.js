@@ -72,12 +72,6 @@ export function nutritionApiRequest(payload, stockSettings, farmer, { recommendi
   return { ...request, evaluate_remedies: !farmer, auto_stock_acid: farmer };
 }
 
-// Shared HTTP projection for preparation, mitigation, receipt review and injection.
-// Callers still own draft/current state and explicitly choose the operation.
-export function buildStockPlanPayload(recipe, settings, assessChemistry, options = {}) {
-  return { recipe, settings, assess_chemistry: assessChemistry, ...options };
-}
-
 // Shared calculation fields for the live calculator and reviewed solver report.
 // A report uses its frozen request, never the current editable water controller.
 export function buildNutritionCalculationPayload({ liters, fertilizers, phAdjusterNames, waterFields, ureaAsNh4, inventoryOptions, solutionChemistry }) {

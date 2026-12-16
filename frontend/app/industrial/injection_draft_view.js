@@ -1,5 +1,5 @@
 import { stockInjectionFindingLabel } from "../../i18n/industrial/industrial_labels_v1.js";
-import { buildStockPlanPayload } from "../nutrition/nutrition_request.js";
+import { buildStockPlanPayload } from "./preparation_request_v1.js";
 import { industrialError, industrialText } from "./industrial_display.js";
 import { roundDisplaySignificant } from "../formatting.js";
 import { matchesInjectionArchive, readInjectionArchive, saveInjectionArchive, invalidInjectionNumericField } from "./injection_draft_storage.js";
