@@ -93,7 +93,7 @@ export function snapshotObject(value) {
 }
 
 // Serialize writes and preserve both records until the owner validates migration.
-export function snapshotStore({ key, draftKey, backupKey, recoveryPrefix, storage, convert, convertRaw, archiveLegacy }) {
+export function createSnapshotStore({ key, draftKey, backupKey, recoveryPrefix, storage, convert, convertRaw, archiveLegacy }) {
   let queue = Promise.resolve();
   let blocked = false;
   let initialized = false;

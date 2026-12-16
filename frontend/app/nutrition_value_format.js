@@ -28,35 +28,26 @@ export function formatTraceValue(value) {
   });
 }
 
-export function formatNutrientValue(key, value) {
+function formatByBasis(key, value, integerKeys, traceKeys) {
   if (!Number.isFinite(value)) {
     return "-";
   }
 
-  if (nutrientIntegerKeys.has(key)) {
+  if (integerKeys.has(key)) {
     return nutrientIntegerFormatter.format(value);
   }
 
-  if (nutrientTraceKeys.has(key)) {
+  if (traceKeys.has(key)) {
     return formatTraceValue(value);
   }
 
   return nutrientFormatter.format(value);
+}
+
+export function formatNutrientValue(key, value) {
+  return formatByBasis(key, value, nutrientIntegerKeys, nutrientTraceKeys);
 }
 
 export function formatOxideValue(key, value) {
-  if (!Number.isFinite(value)) {
-    return "-";
-  }
-
-  if (oxideIntegerKeys.has(key)) {
-    return nutrientIntegerFormatter.format(value);
-  }
-
-  if (oxideTraceKeys.has(key)) {
-    return formatTraceValue(value);
-  }
-
-  return nutrientFormatter.format(value);
+  return formatByBasis(key, value, oxideIntegerKeys, oxideTraceKeys);
 }
-

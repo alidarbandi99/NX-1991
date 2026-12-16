@@ -774,16 +774,11 @@ function bindConfigEvents() {
     const input = solverConfigControls[definition.key];
     if (!input || input.dataset.solverBound === "true") return;
     input.dataset.solverBound = "true";
-    const eventName = definition.type === "boolean"
-      || definition.type === "string"
-      || definition.key === "nitrogen_objective_mode"
-      ? "change"
-      : "input";
+    const numeric = definition.type !== "boolean" && definition.type !== "string"
+      && definition.key !== "nitrogen_objective_mode";
+    const eventName = numeric ? "input" : "change";
     input.addEventListener(eventName, () => {
-      if (definition.type !== "boolean"
-        && definition.type !== "string"
-        && definition.key !== "nitrogen_objective_mode"
-        && parseDecimalInput(input.value) === null) return;
+      if (numeric && parseDecimalInput(input.value) === null) return;
       if (definition.key === "solver_model") {
         syncSolverModelControls();
         renderSolverTargetsTable();

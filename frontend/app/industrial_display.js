@@ -26,7 +26,8 @@ export function industrialDateTime(seconds, locale) {
 export function industrialText(t, source, params = {}, options = {}) {
   if (source == null) return "—";
   const key = "industrial.ui." + source;
-  const translated = t(key, params, options);
+  // Resolve the template before inserting identifiers. Never expand braces in user values.
+  const translated = t(key, {}, options);
   const label = translated === key ? source : translated;
   return interpolate(label, params);
 }

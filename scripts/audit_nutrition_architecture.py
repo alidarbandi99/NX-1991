@@ -206,10 +206,52 @@ REVIEWED_OWNERS = {
 }
 
 
-def reviewed_owner_inventory(definitions):
+# Additional source ownership checks. Domains overlap and must not be summed.
+ADDITIONAL_OWNERS = {
+    "chemistry": {
+        "horticalc.nutrient_conversion": ("element_rule", "element_to_form_mg_l", "p2o5_from_po4",
+                                          "hco3_from_caco3", "hco3_from_kh", "_validate_n_form"),
+        "horticalc.ec": ("compute_ec", "parse_ion_key"),
+        "horticalc.solution_equilibrium": ("assess_solution", "calculate_equilibrium_ph", "model_qualification"),
+        "horticalc.stock_acid": ("_acid_product_volume",),
+        "horticalc.solution_temperature": ("validate_temperature_order", "temperature_supported"),
+    },
+    "water_ro": {
+        "horticalc.nutrition_water": ("apply_osmosis_mix", "mix_water_profiles", "normalize_water_profile"),
+        "horticalc.water_evidence": ("parse_water_value", "validate_water_values", "quantified_water", "evidence_status"),
+        "horticalc.data_io": ("resolve_recipe_water", "saved_recipe_water"),
+    },
+    "storage": {
+        "horticalc.data_io": ("save_fertilizers", "load_fertilizers", "save_water_profile", "load_water_profile_data",
+                              "save_recipe", "load_recipe", "save_nutrient_solution", "load_nutrient_solution_data",
+                              "convert_catalogue_references", "migrate_recipe_references", "validate_catalogue_namespace"),
+    },
+    "history_snapshots": {
+        "horticalc.solver_history": ("_atomic_write_entries", "_read_entries_unlocked", "history_limit_out_of_range",
+                                     "append_solver_history", "trim_solver_history", "set_solver_history_pinned",
+                                     "clear_solver_history", "accept_solver_snapshot", "compare_solver_snapshots"),
+        "horticalc.snapshot_identity": ("snapshot_fingerprint", "material_fingerprint"),
+        "horticalc.stock_preparation_evidence": ("preparation_snapshot", "prepared_acid_receipt",
+                                                "verify_prepared_acid_receipt"),
+    },
+    "plc_monitoring": {
+        "horticalc.industrial_control": ("LocalDispatcher", "Mailbox", "PLCPanelIntent", "prepare_plc_panel_request"),
+        "horticalc.industrial_session": ("LocalInjectionSession", "read_flow_observations"),
+        "horticalc.industrial_measurements": ("read_instrumentation", "_validate_process_value", "_quality_sequence"),
+        "horticalc.injection_equipment": ("PumpRange", "validate_pump_range", "PumpCalibration"),
+    },
+    "injection": {
+        "horticalc.injection_session": ("preview_injection_session",),
+        "horticalc.stock_injection": ("_pump_target", "_simultaneous_capacity", "_controller_draft", "plan_stock_injection"),
+        "horticalc.injection_observations": ("review_meter_observations",),
+    },
+}
+
+
+def reviewed_owner_inventory(definitions, registry=REVIEWED_OWNERS):
     """Count unique top-level definitions for the explicit, reviewed responsibility set."""
     result = {}
-    for domain, owners in REVIEWED_OWNERS.items():
+    for domain, owners in registry.items():
         rows = []
         for module, names in owners.items():
             for name in names:
@@ -603,8 +645,8 @@ for (const file of paths) {
 for (const file of paths) {
   const source = fs.readFileSync(file, "utf8");
   const scope = [];
-  function record(kind, line, expression) {
-    candidates.push({file, line, kind, expression, owner: scope.join("/") || file, classification: "Unresolved"});
+  function record(kind, line, expression, operation) {
+    candidates.push({file, line, kind, expression, operation, owner: scope.join("/") || file, classification: "Unresolved"});
   }
   function edge(spec, line, dynamic) {
     const target = typeof spec === "string" && spec.startsWith(".")
@@ -672,7 +714,7 @@ for (const file of paths) {
         else record("computed import", line, excerpt());
       }
       if (n.id && /^(FunctionDeclaration|ClassDeclaration|VariableDeclarator)$/.test(n.type))
-        symbols[file].push({line, name: source.slice(n.id.start, n.id.end), kind: n.type});
+        symbols[file].push({line, topLevel: scope.length === (fn ? 1 : 0), name: source.slice(n.id.start, n.id.end), kind: n.type});
       if (n.type === "CallExpression" || n.type === "AssignmentExpression") {
         const callee = n.callee || n.left;
         const name = callee.property || callee;
@@ -687,7 +729,7 @@ for (const file of paths) {
         if (key === "setProperty" && n.arguments?.[0]?.type === "Literal" &&
             String(n.arguments[0].value).startsWith("--"))
           runtimeTokens.push({file, line, property: n.arguments[0].value, expression: excerpt()});
-        if (callee.computed && name.type !== "Literal") record("computed dispatch or write", line, excerpt());
+        if (callee.computed && name.type !== "Literal") record("computed dispatch or write", line, excerpt(), n.type);
         if (/^(?:on\w+|addEventListener|removeEventListener|dispatchEvent|createElementNS|createElement|insertAdjacentHTML|innerHTML|textContent|fillText|strokeText|font|fillStyle|strokeStyle|storageGet|storageSet|getItem|setItem|removeItem|readStoredJson|writeStoredJson|recordArchive|fetch|t)$/.test(key))
           record(key, line, excerpt());
       }
@@ -720,6 +762,73 @@ process.stdout.write(JSON.stringify({forward, reverse, symbols, candidates, erro
 """
 
 
+def frontend_owner_inventory(report):
+    """Require one top-level implementation, its declared export and an incoming binding."""
+    registry = {
+        "traditional": {
+            "solver": ("createSolverController",),
+            "nutrition_request": ("buildNutritionPayload", "nutritionApiRequest", "resolvedNutritionRequest"),
+            "nutrition_water_payload": ("readNutritionWater", "nutritionRecipeWaterFields", "nutritionSourceWaterFields"),
+            "nutrition_overview": ("mountNutritionOverview",),
+        },
+        "direct": {
+            "calculator": ("createCalculatorController",),
+            "nutrition_request": ("buildNutritionCalculationPayload", "nutritionDeliverySettings"),
+            "farmer_stock_settings": ("farmerBatchLiters", "farmerAutomaticStockSettings"),
+            "nutrition_preparation_view": ("renderMethodDetail", "renderFarmerLiquidDetail"),
+        },
+        "multi_tank": {
+            "stocks": ("createStocksController",),
+            "stock_manual_setup_view": ("renderManualAssignments", "renderTankSettingsFields"),
+            "nutrition_request": ("buildStockPlanPayload",),
+            "industrial_visuals": ("renderTankPreparationVisual",),
+            "stock_report_model": ("stockPreparationRows", "preparationSummaryLines"),
+        },
+        "industrial": {
+            "nutrition_industrial": ("createNutritionIndustrial",),
+            "industrial_stock_workspace": ("createIndustrialStockWorkspace",),
+            "industrial_overview": ("mountIndustrialOverview",),
+            "injection_session_view": ("createSessionPreviewView", "createAcidCapacityForm"),
+            "acid_feedback_view": ("acidReviewInvalidator", "createAcidFeedbackView"),
+            "flowmeter_conversion_view": ("flowmeterConversionControls",),
+        },
+        "report": {
+            "nutrition_report_view": ("renderFarmerDocument", "renderFarmerReportSection"),
+            "nutrition_report_actions": ("addNutritionReportActions",),
+            "farmer_preparation_report": ("farmerPreparationSection",),
+            "stock_report_model": ("buildStockClipboardText",),
+            "industrial_visuals": ("renderIndustrialVisuals",),
+            "solver_printable": ("buildCurrentSolverPrintableText",),
+        },
+        "persistence": {
+            "storage": ("createSnapshotStore", "recordArchive", "storageGet", "storageSet", "archiveRaw",
+                        "backupAndReplace", "writeStoredJson", "readStoredJson", "isStoredFingerprint"),
+            "browser_catalogue_storage": ("createBrowserSnapshotStore", "migrateStoredSelections"),
+            "history": ("createHistoryController",),
+        },
+    }
+    definitions = defaultdict(list)
+    for file, symbols in report["symbols"].items():
+        for item in symbols:
+            if item["topLevel"]:
+                definitions[item["name"]].append({"file": file, "line": item["line"]})
+    exported = {(item["file"], item["name"]) for item in report["published"]}
+    results = {}
+    for domain, modules in registry.items():
+        rows = []
+        for module, names in modules.items():
+            path = f"frontend/app/{module}.js"
+            for name in names:
+                sites = definitions[name]
+                consumers = [item for item in report["bindings"]
+                             if item.get("target") == path and item["name"] == name]
+                resolved = (len(sites) == 1 and sites[0]["file"] == path and (path, name) in exported and bool(consumers))
+                rows.append({"name": name, "owner": path, "sites": sites, "consumers": consumers,
+                             "classification": "Consolidated" if resolved else "Unresolved"})
+        results[domain] = rows
+    return results
+
+
 def frontend_ast_inventory(root):
     paths = sorted(path.relative_to(root).as_posix() for path in (root / "frontend").rglob("*")
                    if path.is_file() and path.suffix in {".js", ".mjs", ".css"})
@@ -730,6 +839,7 @@ def frontend_ast_inventory(root):
     if result.returncode:
         raise RuntimeError("Frontend AST inventory failed: " + result.stderr)
     report = json.loads(result.stdout)
+    report["ownership"] = frontend_owner_inventory(report)
     report["cycles"] = components({
         file: {edge["target"] for edge in edges} for file, edges in report["forward"].items()
     })
@@ -1493,6 +1603,7 @@ def collect(root):
         "domain_import_inventory": domain_import_inventory(root, py_sources, js_graph, import_sites),
         "nutrition_controller_inventory": nutrition_controller_inventory(root, js_paths),
         "reviewed_owner_inventory": reviewed_owner_inventory(top_level_definitions),
+        "additional_owners": reviewed_owner_inventory(top_level_definitions, ADDITIONAL_OWNERS),
         "repository_reference_candidates": repository_reference_candidates(root),
         "central_nutrition_catalogue_coverage": nutrition_catalogue_coverage(root),
         "central_industrial_catalogue_coverage": industrial_catalogue_coverage(root),

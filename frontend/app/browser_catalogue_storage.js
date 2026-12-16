@@ -1,5 +1,5 @@
 import { LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX, LAST_SOLUTION_CALCULATED_KEY } from "./constants.js";
-import { readStoredJson, writeStoredJson, storageBackend, backupAndReplace, archiveRaw, snapshotObject, snapshotStore, storedKeys, archiveCurrent } from "./storage.js";
+import { readStoredJson, writeStoredJson, storageBackend, backupAndReplace, archiveRaw, snapshotObject, createSnapshotStore, storedKeys, archiveCurrent } from "./storage.js";
 
 // Only persisted IDs are written. Historical installations without an
 // ID column retain their existing keys.
@@ -98,7 +98,7 @@ export function createBrowserSnapshotStore({ convert, migrateStock, storage = st
     const result = await convert(candidate);
     return { original, legacyStock, result };
   }
-  return snapshotStore({
+  return createSnapshotStore({
     key, storage, convert, convertRaw,
     draftKey: key + ".draft.v1",
     backupKey: "horticalc.catalogue_v1_backup::" + key,
