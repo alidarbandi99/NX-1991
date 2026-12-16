@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { compactFertilizerLabel } from "../../frontend/app/dom.js";
+import { compactFertilizerLabel } from "../../frontend/app/nutrition/fertilizer_identity.js";
 
 test("compact fertilizer name omits assay and internal identifier but keeps chemistry", () => {
   const fertilizer = { name: "reference record", chemical_catalogue_identity: {

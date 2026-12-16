@@ -33,7 +33,7 @@ SCOPE = re.compile(
     r"settings(?:_backup|_overview)?\.js|shell\.js|typography\.js|water\.js|"
     r"fertilizer_labels|fa_formula_names|preparation_labels|"
     r"api\.js|request_gate\.js|runtime/client\.js|combobox\.js|form_draft\.js|inventory_controls\.js|"
-    r"crop_suggestions\.js|science_context_view\.js|download\.js|notifications\.js|workspace_help\.js|"
+    r"crop_suggestions\.js|solver_lab_view\.js|api_v1\.js|runtime/json\.js|download\.js|notifications\.js|workspace_help\.js|"
     r"locale_columns\.js|dom_bindings\.js|paths\.py)"
 )
 JS_IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)[\"'](\.[^\"']+)[\"']""")
@@ -1974,7 +1974,7 @@ def inventory_delta(previous, current):
 CONTROLLER_SCOPE = re.compile(
     r"^frontend/app/(?:(?:nutrition|industrial)/[^/]+|(?:nutrition|solver|stock|industrial|injection|farmer|acid_|"
     r"calculator|equipment_profile|sensor_monitor|flowmeter|ble_gateway|virtual_wired|"
-    r"browser_catalogue_storage|inventory_controls|solution_chemistry|science_context|"
+    r"browser_catalogue_storage|inventory_controls|solution_chemistry|"
     r"fertilizer_)[^/]*|water|history|profiles|editor|main)\.js$"
 )
 HTTP_METHODS = {"getJson": "GET", "postJson": "POST", "putJson": "PUT", "deleteJson": "DELETE"}
@@ -2015,27 +2015,56 @@ def nutrition_controller_inventory(root, js_paths):
                         "path": argument.value,
                     })
 
-    adapter = (root / "frontend/app/api.js").read_text(encoding="utf-8")
-    exports = list(JS_API_EXPORT.finditer(adapter))
+    # Resolve named domain exports through the composition layer. A function
+    # removed from the facade must not be counted just because its file exists.
+    facade = root / "frontend/app/api.js"
+    adapter = facade.read_text(encoding="utf-8")
     methods = {}
-    for index, export in enumerate(exports):
-        end = exports[index + 1].start() if index + 1 < len(exports) else len(adapter)
-        segment = adapter[export.end():end]
-        routes = []
-        for match in JS_LITERAL_HTTP.finditer(segment):
-            method = HTTP_METHODS.get(match[1])
-            if method:
-                route = (method, normalized(match[3]))
-                routes.append({
-                    "method": method, "path": match[3],
-                    "server_owners": server.get(route, []),
-                })
-        methods[export[1]] = routes
+    owners = defaultdict(list)
+    adapter_paths = set()
+    missing_exports = []
+
+    def collect(path, source, exposed=None):
+        relative = path.relative_to(root).as_posix()
+        adapter_paths.add(relative)
+        exports = list(JS_API_EXPORT.finditer(source))
+        found = set()
+        for index, export in enumerate(exports):
+            local = export[1]
+            if exposed is not None and local not in exposed:
+                continue
+            found.add(local)
+            name = exposed[local] if exposed is not None else local
+            owners[name].append(relative)
+            end = exports[index + 1].start() if index + 1 < len(exports) else len(source)
+            routes = methods.setdefault(name, [])
+            for match in JS_LITERAL_HTTP.finditer(source[export.end():end]):
+                method = HTTP_METHODS.get(match[1])
+                if method:
+                    route = (method, normalized(match[3]))
+                    routes.append({
+                        "method": method, "path": match[3],
+                        "server_owners": server.get(route, []),
+                    })
+        for local in sorted(set(exposed or {}) - found):
+            missing_exports.append({"file": relative, "name": local})
+
+    collect(facade, adapter)
+    for names, module in re.findall(
+        r"""export\s*\{([^{}]*)\}\s*from\s*["'](\./[\w-]+/api_v1\.js)["']""", adapter
+    ):
+        exposed = {}
+        for item in names.split(","):
+            if item.strip():
+                parts = re.split(r"\s+as\s+", item.strip())
+                exposed[parts[0]] = parts[-1]
+        path = facade.parent / module
+        collect(path, path.read_text(encoding="utf-8") if path.is_file() else "", exposed)
 
     files, calls, raw, factories = [], [], [], []
     for path in js_paths:
         relative = path.relative_to(root).as_posix()
-        if not CONTROLLER_SCOPE.fullmatch(relative):
+        if not CONTROLLER_SCOPE.fullmatch(relative) or relative in adapter_paths:
             continue
         files.append(relative)
         source = path.read_text(encoding="utf-8")
@@ -2045,7 +2074,7 @@ def nutrition_controller_inventory(root, js_paths):
             calls.append({
                 "file": relative, "line": source.count("\n", 0, match.start()) + 1,
                 "method": name, "export_exists": name in methods,
-                "unique_server_owner": bool(routes) and all(len(row["server_owners"]) == 1 for row in routes),
+                "unique_server_owner": len(owners[name]) == 1 and bool(routes) and all(len(row["server_owners"]) == 1 for row in routes),
             })
         for match in JS_LITERAL_HTTP.finditer(source):
             raw.append({
@@ -2073,6 +2102,10 @@ def nutrition_controller_inventory(root, js_paths):
             for (method, path), rows in sorted(server.items()) if len(rows) > 1
         ],
         "client_methods": methods,
+        "client_adapter_paths": sorted(adapter_paths),
+        "client_method_owners": dict(owners),
+        "missing_client_exports": missing_exports,
+        "duplicate_client_exports": {k: v for k, v in owners.items() if len(v) > 1},
         "limitations": [
             "Lexical JS matching covers the declared nutrition file scope and literal HTTP calls.",
             "Computed URLs, indirect dispatch, DOM bindings, state ownership and runtime behavior require separate review.",

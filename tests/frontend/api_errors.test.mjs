@@ -59,6 +59,7 @@ test("preference writes reject failures and keep later writes queued", async () 
     rejectFirst();
     await rejected;
     assert.deepEqual(await recovered, { theme: "soil", locale: "de" });
+    assert.deepEqual(await loadPreferences(), { theme: "soil", locale: "de" });
     assert.deepEqual(requests, [{ solver_history_limit: 0 }, { locale: "de" }]);
   } finally {
     globalThis.fetch = previousFetch;

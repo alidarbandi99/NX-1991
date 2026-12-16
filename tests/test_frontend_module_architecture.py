@@ -8,7 +8,9 @@ FEATURES = {"calculator", "editor", "history", "profiles", "settings", "shell", 
 
 
 def _feature_path(feature: str) -> str:
-    if feature in {"shell", "settings"}:
+    if feature == "settings":
+        return "settings/settings.js"
+    if feature == "shell":
         return feature + ".js"
     return ("industrial/" if feature == "stocks" else "nutrition/") + feature + ".js"
 
@@ -34,7 +36,11 @@ def test_main_is_the_only_composition_root() -> None:
 
 
 def test_api_transport_has_no_dom_or_feature_dependency() -> None:
-    api = read_frontend_file("app/api.js")
+    for path in ("app/api.js", "runtime/json.js", "runtime/external.js"):
+        _assert_transport_boundary(read_frontend_file(path))
+
+
+def _assert_transport_boundary(api: str) -> None:
     assert "document." not in api
     assert "querySelector" not in api
     assert not (_imports(api) & ({_feature_path(f) for f in FEATURES} | {f"{f}.js" for f in FEATURES}))

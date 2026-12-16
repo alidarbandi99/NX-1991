@@ -56,9 +56,12 @@ def test_retired_climate_dialog_has_no_runtime_styles():
 def test_climate_style_uses_shared_palette_and_font_contract():
     css = frontend_path("app/climate/climate-v4.css").read_text(encoding="utf-8")
     assert "font-family: var(--ag-font-latin)" in css
-    assert "font-family: var(--ag-font-fa)" in css
+    base = frontend_path("styles/base.css").read_text(encoding="utf-8")
+    assert "font-family: var(--app-locale-font)" in css
+    assert "--app-locale-font: var(--ag-font-latin);" in base
+    assert re.search(r":root:lang\(fa\)\s*\{[^}]*--app-locale-font:\s*var\(--ag-font-fa\)", base)
     assert "font-family: inherit" in css
-    assert not re.search(r"var\(--app-", css)
+    assert not re.search(r"var\(--app-(?!locale-font\))", css)
     shared = frontend_path("styles/detail-workspaces.css").read_text(encoding="utf-8")
     assert ".climate-card" not in shared
     workspace = frontend_path("app/climate/climate_workspace.js").read_text(encoding="utf-8")

@@ -55,6 +55,16 @@ def _relative_luminance(hex_color: str) -> float:
 def test_scientific_dark_palette_and_native_theme_are_canonical() -> None:
     palette = frontend_path("styles/agrinest-palette.css").read_text(encoding="utf-8")
     colors = dict(re.findall(r"--ag-([a-z-]+):\s*(#[0-9A-Fa-f]{6});", palette))
+    aliases = dict(re.findall(r"--ag-([a-z-]+):\s*var\(--ag-([a-z-]+)\);", palette))
+    for name in aliases:
+        target = name
+        visited = set()
+        while target in aliases:
+            assert target not in visited, f"Cyclic palette alias: {name}"
+            visited.add(target)
+            target = aliases[target]
+        if target in colors:
+            colors[name] = colors[target]
     assert colors["background"] == "#0E1512"
     assert colors["surface"] == "#18231F"
     assert colors["input"] == "#111A17"

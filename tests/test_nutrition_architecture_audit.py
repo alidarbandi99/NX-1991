@@ -29,7 +29,14 @@ def test_scoped_nutrition_owners_include_acid_water_and_shared_controls():
         "frontend/runtime/client.js",
         "frontend/app/form_draft.js",
         "frontend/app/nutrition/inventory_controls.js",
-        "frontend/app/science_context_view.js",
+        "frontend/app/nutrition/solver_lab_view.js",
+        "frontend/app/nutrition/nutrient_display.js",
+        "frontend/app/soil/nutrition_context_v1.js",
+        "frontend/app/tissue/nutrition_context_v1.js",
+        "frontend/app/nutrition/api_v1.js",
+        "frontend/app/industrial/api_v1.js",
+        "frontend/app/settings/api_v1.js",
+        "frontend/runtime/json.js",
         "frontend/i18n/dom_bindings.js",
     ):
         assert (ROOT / path).is_file(), path
@@ -77,4 +84,46 @@ def test_formula_bank_inventory_reports_changes_and_additions_separately(tmp_pat
         "shipped_additions": ["added.yml"],
         "identical_historical_files": 1,
         "changed_historical_files": ["changed.yml"],
+    }
+
+
+def test_controller_inventory_resolves_domain_adapters():
+    root = ROOT / "frontend/app"
+    result = AUDIT.nutrition_controller_inventory(ROOT, sorted(root.rglob("*.js")))
+    assert not result["missing_client_exports"]
+    assert not result["duplicate_client_exports"]
+    for method, domain, verb, route in [
+        ("solve", "nutrition", "POST", "/solve"),
+        ("planStocks", "industrial", "POST", "/stock-solutions/plan"),
+        ("persistPreferences", "settings", "PUT", "/preferences"),
+    ]:
+        assert result["client_method_owners"][method] == [f"frontend/app/{domain}/api_v1.js"]
+        rows = result["client_methods"][method]
+        assert [(row["method"], row["path"]) for row in rows] == [(verb, route)]
+        assert len(rows[0]["server_owners"]) == 1
+        assert any(call["method"] == method and call["unique_server_owner"] for call in result["named_api_calls"])
+
+
+def test_controller_inventory_exposes_missing_and_duplicate_exports(tmp_path):
+    for name in ("api/app.py", "api/industrial/__init__.py", "frontend/app/nutrition/api_v1.js",
+                 "frontend/app/industrial/api_v1.js", "frontend/app/api.js"):
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_text("", encoding="utf-8")
+    app = tmp_path / "frontend/app"
+    (app / "api.js").write_text(
+        'export { solve, missing } from "./nutrition/api_v1.js";\n'
+        'export { another as solve } from "./industrial/api_v1.js";\n',
+        encoding="utf-8",
+    )
+    for domain, method in (("nutrition", "solve"), ("industrial", "another")):
+        (app / domain / "api_v1.js").write_text(
+            f'export const {method} = () => postJson("/solve", {{}});\n', encoding="utf-8"
+        )
+    result = AUDIT.nutrition_controller_inventory(tmp_path, [])
+    assert result["missing_client_exports"] == [
+        {"file": "frontend/app/nutrition/api_v1.js", "name": "missing"}
+    ]
+    assert result["duplicate_client_exports"] == {
+        "solve": ["frontend/app/nutrition/api_v1.js", "frontend/app/industrial/api_v1.js"]
     }

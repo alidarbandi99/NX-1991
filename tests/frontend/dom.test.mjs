@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { fertilizerDisplayName, fertilizerMatchesQuery, fertilizerSearchNames, syncSelectedOptionTitle } from "../../frontend/app/dom.js";
+import { fertilizerDisplayName, fertilizerMatchesQuery, fertilizerSearchNames } from "../../frontend/app/nutrition/fertilizer_identity.js";
+import { syncSelectedOptionTitle } from "../../frontend/app/dom.js";
 import { parseAssayInput } from "../../frontend/app/formatting.js";
 
 test("selected option titles expose the complete active label", () => {

@@ -15,8 +15,8 @@ import {
   formatEpochSeconds,
   reportNumber,
   parseDecimalInput,
-  sidebarRatioRows,
 } from "../../frontend/app/formatting.js";
+import { sidebarRatioRows } from "../../frontend/app/nutrition/nutrient_display.js";
 import { createUnitService } from "../../frontend/app/units.js";
 
 test("decimal parsing accepts both supported separators and rejects invalid values", () => {
