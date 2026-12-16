@@ -1,3 +1,4 @@
+import { stockWiredFieldLabel } from "../i18n/nutrition.js";
 import { dispatchControlEvent } from "./dom.js";
 import { storageBackend, readStoredJson, writeStoredJson, isStoredFingerprint } from "./storage.js";
 import { industrialText, industrialError, diagnosticLabel, diagnosticWarning } from "./industrial_display.js";
@@ -91,7 +92,7 @@ export function requiredEquipmentNumber(raw, label) {
 
 function wiredEndpointField(t, key, type, choices = []) {
   const label = document.createElement("label");
-  label.textContent = t("stock.wired." + key);
+  label.textContent = stockWiredFieldLabel(t, key);
   const input = document.createElement(choices.length ? "select" : "input");
   input.id = "stockWired-" + key;
   input.className = "input-field";
@@ -157,7 +158,7 @@ function wiredConnectionControls({ api, t, textElement, request, clear, onBound,
     for (const key of endpointKeys(item)) {
       const value = fields[key].input.value.trim();
       if (!value) throw new Error(t("stock.wiredRequired"));
-      connection[key] = ["host", "device", "parity"].includes(key) ? value : requiredEquipmentNumber(value, t("stock.wired." + key));
+      connection[key] = ["host", "device", "parity"].includes(key) ? value : requiredEquipmentNumber(value, stockWiredFieldLabel(t, key));
     }
     return connection;
   }

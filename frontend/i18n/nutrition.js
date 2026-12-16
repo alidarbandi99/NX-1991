@@ -37,6 +37,11 @@ export const materialQualityLabel = (t, code) => t("material.quality." + code);
 export const stockCitricFormLabel = (t, code) => t("stock.citric." + code);
 export const stockAcidTemperatureLabel = (t, code) => t("stock.acidTemperature." + code);
 export const stockSeverityLabel = (t, code) => t("stock." + code);
+export const stockModeLabel = (t, code) => t("stock.mode." + code);
+export const stockWiredFieldLabel = (t, code) => t("stock.wired." + code);
+export const stockSolubilitySourceBasisLabel = (t, code) => t("stock.solubilitySourceBasis." + code);
+export const stockTemperatureCoverageLabel = (t, code) => t("stock.temperatureCoverage." + code);
+export const stockInjectionFindingLabel = (t, code) => t("stock.injectionFinding." + code);
 
 // The calculator summary and its exported report resolve the same column labels.
 export const nutritionIonColumnLabel = (t, column) => t(column.ionHeaderLabelKey || column.ionHeaderLabel);

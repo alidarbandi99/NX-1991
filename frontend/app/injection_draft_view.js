@@ -1,3 +1,4 @@
+import { stockInjectionFindingLabel } from "../i18n/nutrition.js";
 import { buildStockPlanPayload } from "./nutrition_request.js";
 import { industrialError, industrialText } from "./industrial_display.js";
 import { roundDisplaySignificant } from "./formatting.js";
@@ -56,7 +57,7 @@ function injectionReportLines(report, t) {
   for (const channel of report.channels || []) {
     lines.push(`${channel.channel_id}: ${format(channel.required_flow_l_per_h)} L/h · ${format(channel.required_liters)} L`);
     if (channel.available_runtime_h != null) lines.push(`  ${t("stock.injectionAvailable")}: ${format(channel.available_liters)} L · ${t("stock.duration")}: ${format(channel.available_runtime_h)} h`);
-    for (const finding of channel.findings) lines.push(`  ${t(`stock.injectionFinding.${finding}`)}`);
+    for (const finding of channel.findings) lines.push(`  ${stockInjectionFindingLabel(t, finding)}`);
   }
   const capacity = report.simultaneous_capacity;
   if (capacity) {
@@ -65,7 +66,7 @@ function injectionReportLines(report, t) {
       lines.push(`${t("stock.injectionFinalRange")}: ${format(capacity.min_final_flow_l_per_h)}–${format(capacity.max_final_flow_l_per_h)} L/h`);
     }
   }
-  for (const finding of report.findings || []) lines.push(t(`stock.injectionFinding.${finding}`));
+  for (const finding of report.findings || []) lines.push(stockInjectionFindingLabel(t, finding));
   if (report.separate_materials?.length) lines.push(report.separate_materials.join(", "));
   return lines;
 }

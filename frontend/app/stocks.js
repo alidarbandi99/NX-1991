@@ -1,4 +1,4 @@
-import { stockChemistryAllocationLabel, materialQualityLabel, stockSeverityLabel } from "../i18n/nutrition.js";
+import { stockChemistryAllocationLabel, materialQualityLabel, stockSeverityLabel, stockModeLabel } from "../i18n/nutrition.js";
 import { industrialError } from "./industrial_display.js";
 import { buildStockPlanPayload } from "./nutrition_request.js";
 import { downloadFarmerText } from "./farmer_report.js";
@@ -159,7 +159,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       for (const caption of section.querySelectorAll("[data-stock-delivery-label]")) caption.textContent=t(caption.dataset.stockDeliveryLabel);
     }
     for (const option of modeControl.options) {
-      option.textContent=t("stock.mode."+option.value);
+      option.textContent=stockModeLabel(t, option.value);
       option.hidden = Boolean(manualPreparation && option.value === "legacy" && settings.mode);
     }
     modeControl.value = settings.mode || "legacy";
@@ -524,7 +524,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       label.append(caption,control);
       (control === flowControl ? industrialFlowControls : deliveryControls).append(label);
     }
-    for (const value of ["legacy", "direct", "ab", "multi"]) modeControl.add(new window.Option(t(`stock.mode.${value}`), value));
+    for (const value of ["legacy", "direct", "ab", "multi"]) modeControl.add(new window.Option(stockModeLabel(t, value), value));
     for (let count = 2; count <= 12; count++) countControl.add(new window.Option(String(count), String(count)));
     flowControl.id = "stockFinalFlow";
     flowControl.type = "text";
