@@ -15,6 +15,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
+from ..paths import user_dir
 from .industrial_measurements import read_instrumentation
 from .industrial_modbus import ModbusRTU, read_budget
 from .industrial_session import read_flow_observations
@@ -23,7 +24,6 @@ from .injection_control import ModeSettings, process_observations
 from .injection_equipment import EquipmentProfile, MeterChannel, RTUEndpoint, TCPEndpoint
 from .injection_gateway import Fingerprint
 from .injection_observations import CounterCheckpoint, review_meter_observations
-from ..paths import user_dir
 
 _wired_lock = threading.Lock()
 

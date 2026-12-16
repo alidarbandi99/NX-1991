@@ -6,9 +6,9 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 from ..nutrition.analysis_v1 import compute_ec
-from .industrial_control import ECAdjustmentPolicy, bounded_ec_targets
-from ..snapshot_identity import snapshot_fingerprint
 from ..nutrition.equilibrium_v1 import temperature_supported
+from ..snapshot_identity import snapshot_fingerprint
+from .industrial_control import ECAdjustmentPolicy, bounded_ec_targets
 from .stock_preparation_evidence import preparation_snapshot
 
 

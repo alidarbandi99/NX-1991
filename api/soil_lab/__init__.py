@@ -5,8 +5,8 @@ from fastapi import APIRouter
 from api.science_payload import SciencePayload, science_input_errors
 from horticalc.soil.soil_expert_report import BANK as SOIL_EXPERT_BANK
 from horticalc.soil.soil_interpreter import ELEMENTS, METALS_BANK, NAMES, PROPERTIES, diagnose_manual
-from horticalc.soil.soil_threshold_engine import BANK
 from horticalc.soil.soil_report_en import english_report, name_en
+from horticalc.soil.soil_threshold_engine import BANK
 
 router = APIRouter()
 

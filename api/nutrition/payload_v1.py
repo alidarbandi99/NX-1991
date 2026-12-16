@@ -6,11 +6,11 @@ from typing import Annotated, Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, BeforeValidator, Field, FiniteFloat, StrictBool
 
+from api.response_fields import omit_absent_result
 from horticalc.industrial.config_v1 import StockSettings
 from horticalc.nutrition.lab_nutrition import LabNutritionContext
 from horticalc.tissue.public_v1 import TissueRequest
 from horticalc.water_evidence import WaterValue
-from api.response_fields import omit_absent_result
 
 MAX_COLLECTION_ITEMS = 1_000
 MAX_MAPPING_ITEMS = 256

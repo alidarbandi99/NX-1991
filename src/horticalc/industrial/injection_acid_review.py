@@ -2,9 +2,9 @@
 
 import math
 
+from ..snapshot_identity import snapshot_fingerprint
 from .injection_control import process_guard, process_observations
 from .injection_observations import _invalid_meter
-from ..snapshot_identity import snapshot_fingerprint
 from .stock_preparation_evidence import verify_prepared_acid_receipt
 
 

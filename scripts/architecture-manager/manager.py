@@ -1,9 +1,22 @@
 #!/usr/bin/env python3
 """AGRINEST source architecture assistant. Never writes to input source or contacts GitHub."""
 
-import argparse, ast, collections, fnmatch, hashlib, json, os, posixpath, re, shutil, subprocess, sys, tempfile, zipfile
-from pathlib import Path, PurePosixPath
+import argparse
+import ast
+import collections
+import fnmatch
+import hashlib
+import json
+import os
+import posixpath
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
 from html.parser import HTMLParser
+from pathlib import Path, PurePosixPath
 
 HOME = Path(__file__).resolve().parent
 # Reuse existing locked repository dependencies; NODE_PATH can supply offline parsers.

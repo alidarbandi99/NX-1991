@@ -6,6 +6,7 @@ import os
 import threading
 import time
 
+from ..snapshot_identity import snapshot_fingerprint
 from .industrial_control import LocalDispatcher
 from .industrial_measurements import read_instrumentation
 from .industrial_modbus import ModbusError, read_budget, read_registers
@@ -13,7 +14,6 @@ from .injection_equipment import plc_sequence_advances
 from .injection_feedback import extend_feedback_history
 from .injection_observations import CounterCheckpoint, MeterObservation
 from .injection_session import preview_injection_session
-from ..snapshot_identity import snapshot_fingerprint
 
 
 def read_flow_observations(transport, profile, clock=time.time):

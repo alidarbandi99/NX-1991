@@ -1,4 +1,8 @@
-import json, tempfile, subprocess, sys, hashlib
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 HOME = Path(__file__).resolve().parent

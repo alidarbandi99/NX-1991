@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Literal
 from datetime import datetime
+from typing import Any, Dict, List, Literal
+
 from pydantic import BaseModel, Field, FiniteFloat, field_validator
 
+from api.nutrition.payload_v1 import MAX_MAPPING_ITEMS, CalculationResponse, RecipeRequest
 from api.response_fields import omit_absent_result
-from api.nutrition.payload_v1 import CalculationResponse, MAX_MAPPING_ITEMS, RecipeRequest
 from horticalc.industrial.settings_v1 import (
     AcidProduct,
-    SupplementalAcidProduct,
     InjectionSettings,
     SessionPreviewSettings,
     SessionTraceSettings,
     StockSettings,
+    SupplementalAcidProduct,
 )
 
 
