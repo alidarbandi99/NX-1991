@@ -1,5 +1,22 @@
 # Agrinest NutriLab — سند مادر واحد
 
+## قراردادهای دائمی مالکیت ده حوزه مهندسی
+
+نه دامنه مستقل و یک زیرساخت مشترک (نه ماژول علمی جدید). توسعه در محل مالک و زیرواحد تخصصی آن، مصرف خدمات مرکزی و اتصال از قرارداد عمومی نسخه‌دار الزامی است. این قراردادها نقشه راه موازی نیستند و پذیرش فعلی را اعلام نمی‌کنند.
+
+- [تغذیه و آب تغذیه](frontend/app/nutrition/MASTER-ARCHITECTURE-FA.md)
+- [صنعت، مخازن و تزریق](frontend/app/industrial/MASTER-ARCHITECTURE-FA.md)
+- [اقلیم](frontend/app/climate/MASTER-ARCHITECTURE-FA.md)
+- [آزمایشگاه مستقل آب](frontend/app/water/MASTER-ARCHITECTURE-FA.md)
+- [آزمایشگاه خاک](frontend/app/soil/MASTER-ARCHITECTURE-FA.md)
+- [آزمایشگاه بافت گیاهی](frontend/app/tissue/MASTER-ARCHITECTURE-FA.md)
+- [اطلس و زمین](frontend/app/atlas/MASTER-ARCHITECTURE-FA.md)
+- [تنظیمات](frontend/app/settings/MASTER-ARCHITECTURE-FA.md)
+- [داشبورد](frontend/app/dashboard/MASTER-ARCHITECTURE-FA.md)
+- [زیرساخت مشترک](frontend/app/MASTER-ARCHITECTURE-FA.md)
+
+آرشیو غیر اجرایی مصوب: `archive/page-codes/`؛ ابزارهای مورد استفاده ممیزی، ساخت و CI تا زمانی که وابستگی فعال دارند در جای فعلی باقی می‌مانند. گزارش‌های تولیدشده در artifact قرار می‌گیرند. جابه‌جایی آرشیو حذف شواهد نیست و نباید قواعد ممیزی را تضعیف کند.
+
 بازبینی معماری: ۱۶ دسامبر ۲۰۲۶. نسخه کد: 0.6.8. تنها شاخه مرجع: `hydrobuddyor2-maker/Ali/main`.
 مخزن Ali نسخه توسعه‌یافته و مستقل HydroBuddy2 و HydroBuddy3 است. توسعه و اصلاح فقط روی Ali/main انجام می‌شود؛ مخازن پیشین و نسخه‌های کتابخانه مرجع اجرایی نیستند. پیوندهای تاریخی آزمون‌ها، طرح‌ها و کامیت‌های پیشین صرفاً شواهد منشأ هستند و پذیرش نسخه فعلی محسوب نمی‌شوند.
 این سند جایگزین کامل نقشه‌های مرحله‌ای قبلی است؛ نسخه موازی یا گزارش تجمیعی دیگری در main ساخته نمی‌شود. مبنای بررسی: [398b98fec00c](https://github.com/hydrobuddyor2-maker/HydroBuddy3/tree/398b98fec00c02d3204309e444df9500d27b02c5). وضعیت ثبت کد، آزمون نرم‌افزاری و پذیرش فیزیکی سه موضوع جدا هستند. جدول شواهد صرفاً مربوط به SHA ذکرشده است و موفقیت نسخه‌های بعدی از آن نتیجه‌گیری نمی‌شود.

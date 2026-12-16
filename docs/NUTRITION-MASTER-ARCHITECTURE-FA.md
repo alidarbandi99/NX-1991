@@ -29,7 +29,7 @@
 | طراحی و زبان | frontend/styles/agrinest-palette.css، frontend/app/typography.js، formatting.js، dom.js؛ frontend/i18n/runtime.js، catalogs.js، nutrition*.js، industrial_ui*.js، industrial_form_*.js |
 | ممیزی و شواهد | scripts/audit_nutrition_architecture.py، scripts/nutrition_source_reviews.json، tests/test_nutrition_architecture_audit.py، tests/test_nutrition_architecture_ownership.py |
 
-مالکیت مشترک به معنای مالکیت اختصاصی تغذیه نیست؛ تغییر قرارداد مشترک نیازمند بررسی مصرف‌کنندگان دیگر است. نسخه‌های غیر اجرایی طرح صفحه در AGRINEST-NutriLab-Page-Codes نگهداری می‌شوند و نباید runtime دوم ایجاد کنند.
+مالکیت مشترک به معنای مالکیت اختصاصی تغذیه نیست؛ تغییر قرارداد مشترک نیازمند بررسی مصرف‌کنندگان دیگر است. نسخه‌های غیر اجرایی طرح صفحه در archive/page-codes نگهداری می‌شوند و نباید runtime دوم ایجاد کنند.
 
 ## ۳. قرارداد طراحی و UI
 

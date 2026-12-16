@@ -25,6 +25,10 @@ One product core: src/horticalc; API and UI are adapters, not competing scientif
 - When the farmer enables soil or tissue context, preserve the resulting advisory, evidence and applied optimizer priorities in a downloadable manual report. Offer explicit entry into an industrial review of the same result, even if it is not eligible for execution. Never substitute an older stock recipe or unlock an unapproved draft. A nutrient subtraction must have validated units, applicability and evidence; a diagnostic priority alone is not a measured nutrient credit.
 - Independent water laboratory and climate laboratory must not send scientific results or control commands to nutrition, tanks or PLC. Read-only dashboard summaries are display only, not a transfer to the optimizer. Keep the two water workspaces distinct.
 
+## Mandatory domain architecture contracts — no new dispersion
+
+Before adding or modifying any domain feature, read its local MASTER-ARCHITECTURE-FA.md and the single master roadmap. All new code, state, scientific logic, specialist translations, reports and data belong to their actual domain owner and existing responsibility-specific submodule. Use public versioned contracts for cross-domain communication and the twelve central services for domain-neutral infrastructure. Do not copy engines or create cross-domain private dependencies. The index of nine domain contracts and the shared-infrastructure contract is maintained in the master roadmap. Verify ownership and regressions before merging.
+
 ## Engineering and documents
 
 For any nutrition design or code change, read and obey [the nutrition module architecture contract](docs/NUTRITION-MASTER-ARCHITECTURE-FA.md). This is an ownership contract, not a second roadmap; it does not change climate scope.
@@ -34,7 +38,7 @@ Standing owner instruction (2026-12-15): When checking CI, tests or APK builds, 
 
 Plan → Edit → Verify. Source of truth: src/horticalc/, api/, frontend/, data/, recipes/, scripts/, tests/ and .github/. Use existing utilities and patterns; no additional dependencies, scientific algorithm changes, architecture redesign or features outside approved scope. Migrate persisted records explicitly when necessary; no silent compatibility shims. Use shared formatting, units, clipboard and translation services; keep user inputs and scientific identifiers unchanged by locale.
 
-Current user instructions and API/data contracts belong in README.md, CONTRIBUTING.md, RELEASE.md, SECURITY.md and docs/. The single master roadmap is the only active development plan. Do not accumulate separate handoffs, archived reports or copies inside the source. Replace superseded roadmap content in place; do not append milestone reports or create an archive inside main. Keep current verified status in that roadmap and actual change evidence in commits and CI: baseline, affected file/function, root cause, commands, counts, exact SHA, result and limits. Never imply a skipped job passed.
+Current user instructions and API/data contracts belong in README.md, CONTRIBUTING.md, RELEASE.md, SECURITY.md and docs/. The single master roadmap is the only active development plan. Do not accumulate separate handoffs, archived reports or copies inside runtime source. Keep only explicitly approved non-executable reference materials in archive/; publish generated audit outputs as CI artifacts. Replace superseded roadmap content in place; do not append milestone reports to the master roadmap. The owner-approved archive/ is separate from runtime and is not a second roadmap. Keep current verified status in that roadmap and actual change evidence in commits and CI: baseline, affected file/function, root cause, commands, counts, exact SHA, result and limits. Never imply a skipped job passed.
 
 Run the canonical test entrypoint:
 ```bash
@@ -55,7 +59,7 @@ See [Contributing](CONTRIBUTING.md) and [release instructions](RELEASE.md). Run 
 
 ## Owner's repository-only page archive rule
 
-Use Ali main as the canonical development source. Keep named, non-executable reference snapshots of approved page code in `AGRINEST-NutriLab-Page-Codes/` at repository root, outside runtime source directories. Update snapshots after approval and integration; label pending designs explicitly. Do not use ChatGPT Library as a parallel source of truth. Do not integrate unapproved redesigns into runtime source. The archive must never be loaded as a second UI or scientific engine.
+Use Ali main as the canonical development source. Keep named, non-executable reference snapshots of approved page code in `archive/page-codes/` under the repository's non-runtime archive/, outside runtime source directories. Update snapshots after approval and integration; label pending designs explicitly. Do not use ChatGPT Library as a parallel source of truth. Do not integrate unapproved redesigns into runtime source. The archive must never be loaded as a second UI or scientific engine.
 
 ## Bank-backed selections and real values (all pages)
 
