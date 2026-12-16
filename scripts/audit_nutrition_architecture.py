@@ -642,12 +642,15 @@ def delivery_reason_inventory(root):
             "base": catalogue_coverage(base)}
 
 
+def industrial_ui_catalogue(i18n):
+    return {locale: json_export_catalogue(i18n / f"industrial_ui_{locale}.js")
+            for locale in ("en", "fa", "de", "es", "nl", "zh")}
+
+
 def industrial_catalogue_coverage(root):
     """Use the same parity check for the existing industrial UI, forms and overview."""
     i18n = root / "frontend/i18n"
-    ui = {}
-    for pair in ("en_fa", "de_es", "nl_zh"):
-        ui.update(json_export_catalogue(i18n / f"industrial_ui_{pair}.js"))
+    ui = industrial_ui_catalogue(i18n)
     locales = ("en", "fa", "de", "es", "nl", "zh")
     forms = {locale: json_export_catalogue(i18n / f"industrial_form_{locale}.js") for locale in locales}
     source = (i18n / "interface_labels.js").read_text(encoding="utf-8")
@@ -980,15 +983,18 @@ def classify_nutrition_sites(root, report):
                 if match:
                     key, text = map(json.loads, match.groups())
                     catalogue[key][locale] = (path.name, text)
-    for stem in ("solver_alternatives", "solver_reports", "farmer_nutrition_messages", "industrial_ui_en_fa",
+    for stem in ("solver_alternatives", "solver_reports", "farmer_nutrition_messages",
                  "tissue_messages_en_fa_de", "tissue_messages_es_nl_zh",
-                 "industrial_ui_de_es", "industrial_ui_nl_zh", "extended_messages", "scientific_context_messages",
+                 "extended_messages", "scientific_context_messages",
                  "nutrition_workspace_messages"):
         path = directory / (stem + ".js")
         for locale, messages in json_export_catalogue(path).items():
             for key, text in messages.items():
                 catalogue[key][locale] = (path.name, text)
 
+    for locale, messages in industrial_ui_catalogue(directory).items():
+        for key, text in messages.items():
+            catalogue[key][locale] = (f"industrial_ui_{locale}.js", text)
     aliases = dict(re.findall(r'(\w+): "([\w.]+)"', (directory / "nutrition.js").read_text(encoding="utf-8")))
     def evidence(key):
         rows = catalogue.get(key, {})
@@ -1108,9 +1114,7 @@ def diagnostic_variants(value):
 def industrial_diagnostic_inventory(root):
     """Inventory literal exception diagnostics; dynamic expressions remain candidates."""
     i18n = root / "frontend/i18n"
-    catalogue = {}
-    for pair in ("en_fa", "de_es", "nl_zh"):
-        catalogue.update(json_export_catalogue(i18n / f"industrial_ui_{pair}.js"))
+    catalogue = industrial_ui_catalogue(i18n)
     sources = sorted(set((root / "src/horticalc").glob("industrial_*.py"))
                      | set((root / "src/horticalc").glob("injection_*.py"))
                      | set((root / "src/horticalc").glob("stock_*.py"))
