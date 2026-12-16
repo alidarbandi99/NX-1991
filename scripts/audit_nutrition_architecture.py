@@ -49,11 +49,45 @@ def module_name(path, root):
     return ".".join(parts)
 
 
-def python_dependencies(tree, module, is_package, known):
-    """Separate eager import edges from deferred/conditional candidates."""
-    eager = set()
-    all_edges = set()
+def _type_checking_guard(test):
+    """Recognize the conventional positive/negative TYPE_CHECKING guard."""
+    negative = isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not)
+    value = test.operand if negative else test
+    recognized = (
+        isinstance(value, ast.Name) and value.id == "TYPE_CHECKING"
+        or isinstance(value, ast.Attribute) and value.attr == "TYPE_CHECKING"
+        and isinstance(value.value, ast.Name) and value.value.id == "typing"
+    )
+    return (not negative) if recognized else None
+
+
+def _import_context(node, parents):
+    """Classify syntactic execution context; not a proof of runtime reachability."""
+    deferred = False
+    conditional = False
+    guards = (ast.If, ast.Try, ast.For, ast.AsyncFor, ast.While, ast.Match)
+    child = node
+    while child in parents:
+        parent = parents[child]
+        if isinstance(parent, ast.If):
+            checking = _type_checking_guard(parent.test)
+            if (checking is True and child in parent.body) or (
+                checking is False and child in parent.orelse
+            ):
+                return "type_checking", conditional
+        if isinstance(parent, FUNCTIONS):
+            deferred = True
+        if isinstance(parent, guards):
+            conditional = True
+        child = parent
+    return ("deferred" if deferred else "conditional" if conditional else "eager"), conditional
+
+
+def python_import_sites(tree, module, is_package, known):
+    """Record each internal import edge with its source line and execution context."""
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     package = module.split(".") if is_package else module.split(".")[:-1]
+    sites = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             candidates = [alias.name for alias in node.names]
@@ -76,10 +110,36 @@ def python_dependencies(tree, module, is_package, known):
                 target = ".".join(parts[:size])
                 if target in known and target != module:
                     edges.add(target)
-        all_edges.update(edges)
-        if node in tree.body:
-            eager.update(edges)
-    return eager, all_edges
+        context, conditional = _import_context(node, parents)
+        sites.extend(
+            {"source": module, "target": target, "line": node.lineno,
+             "context": context, "conditional": conditional}
+            for target in sorted(edges)
+        )
+    return sites
+
+
+def python_dependencies(tree, module, is_package, known):
+    """Retain the existing two-graph interface for external audit consumers."""
+    sites = python_import_sites(tree, module, is_package, known)
+    eager = {site["target"] for site in sites if site["context"] == "eager"}
+    return eager, {site["target"] for site in sites}
+
+
+def python_dynamic_import_candidates(tree, module):
+    """Flag explicit dynamic import calls without running or resolving them."""
+    candidates = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        name = node.func
+        if isinstance(name, ast.Name) and name.id in {"__import__", "import_module"} or (
+            isinstance(name, ast.Attribute) and name.attr == "import_module"
+        ):
+            argument = node.args[0] if node.args else None
+            literal = argument.value if isinstance(argument, ast.Constant) and isinstance(argument.value, str) else None
+            candidates.append({"module": module, "line": node.lineno, "literal_target": literal})
+    return candidates
 
 
 def unresolved_relative_python_modules(tree, module, is_package, known):
@@ -225,7 +285,8 @@ def collect(root):
     js_paths = sorted((root / "frontend").rglob("*.js"))
     py_sources = {module_name(path, root): path for path in python_paths}
     js_sources = {path.resolve(): path.relative_to(root).as_posix() for path in js_paths}
-    eager, all_edges, js_graph = {}, {}, {}
+    eager, all_edges, runtime_edges, js_graph = {}, {}, {}, {}
+    import_sites, dynamic_imports = [], []
     duplicate_bodies, same_names = defaultdict(list), defaultdict(list)
     private, unresolved, parse_errors, large = [], [], [], []
     missing_python = []
@@ -242,9 +303,12 @@ def collect(root):
         source = path.read_text(encoding="utf-8")
         try:
             tree = ast.parse(source, filename=relative)
-            eager[module], all_edges[module] = python_dependencies(
-                tree, module, path.name == "__init__.py", py_sources
-            )
+            sites = python_import_sites(tree, module, path.name == "__init__.py", py_sources)
+            import_sites.extend(sites)
+            dynamic_imports.extend(python_dynamic_import_candidates(tree, module))
+            eager[module] = {site["target"] for site in sites if site["context"] == "eager"}
+            all_edges[module] = {site["target"] for site in sites}
+            runtime_edges[module] = {site["target"] for site in sites if site["context"] != "type_checking"}
             if not SCOPE.search(relative):
                 continue
             missing = unresolved_relative_python_modules(tree, module, path.name == "__init__.py", py_sources)
@@ -329,6 +393,10 @@ def collect(root):
         "potential_unresolved_python_globals": unresolved,
         "eager_python_cycles": scoped_cycles(eager),
         "all_python_import_cycle_candidates": scoped_cycles(all_edges),
+        "runtime_python_import_cycle_candidates": scoped_cycles(runtime_edges),
+        "python_import_sites": import_sites,
+        "python_import_context_counts": dict(Counter(site["context"] for site in import_sites)),
+        "python_dynamic_import_candidates": dynamic_imports,
         "javascript_import_cycle_candidates": scoped_cycles(js_graph),
         "unresolved_relative_javascript_import_candidates": missing_js,
         "identical_python_function_body_candidates": [
@@ -353,6 +421,7 @@ def collect(root):
             "Bank data and markup inventory is path coverage only; it does not validate data schemas or rendered HTML/SVG.",
             "Catalogue parity does not prove translation correctness or coverage of dynamic UI keys.",
             "Relative Python module checks do not resolve imported member attributes or dynamic imports.",
+            "Import contexts are syntactic: deferred or conditional edges are not proof that a cycle executes; TYPE_CHECKING recognizes conventional guards, not arbitrary aliases.",
             "No percentage or automatic deletion is derived from these counts.",
         ],
     }
