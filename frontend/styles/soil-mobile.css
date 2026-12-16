@@ -122,8 +122,8 @@
   .sl-hero h2 {
     font-size:clamp(19px,5.3vw,29px);
     margin:0;
-    line-height:1.1;
-    font-weight:760;
+    line-height:var(--ag-type-leading-1d1, 1.1);
+    font-weight:var(--ag-type-weight-760, 760);
     color:var(--ag-text);
   }
 
@@ -236,8 +236,8 @@
   }
 
   .sl-stat strong {
-    font-size:21px;
-    line-height:1.1;
+    font-size:var(--ag-type-size-21px, 21px);
+    line-height:var(--ag-type-leading-1d1, 1.1);
   }
 
   .sl-science {
@@ -305,7 +305,7 @@
   .sl-gauge strong {
     position:absolute;
     inset:42% 0 0;
-    font-size:25px;
+    font-size:var(--ag-type-size-25px, 25px);
   }
 
   .sl-card>small {
@@ -394,7 +394,7 @@
     overflow-wrap:anywhere;
     background:var(--tone);
     color:var(--ag-text);
-    font-size:13px;
+    font-size:var(--ag-type-size-13px, 13px);
   }
 
   .sl-nutrients strong {
@@ -469,7 +469,7 @@
   }
 
   .sl-physical b {
-    font-size:13px;
+    font-size:var(--ag-type-size-13px, 13px);
   }
 
   .sl-physical small {
@@ -566,7 +566,7 @@ html[data-ui-layout="mobile"] #soilTestDialog .sl-head button {
 /* Keep values and units distinct; all original input nodes remain connected. */
 #soilMeasurements .sl-measure-unit {
   display: block;
-  font-size: .8em;
+  font-size: var(--ag-type-size-0d8em, .8em);
   unicode-bidi: isolate;
   overflow-wrap: anywhere;
   color: var(--app-muted,var(--ag-muted));
@@ -1344,7 +1344,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
   #sciencePrintableSheet.soil-report-document .soil-lab-report-table {
     min-width: 0;
-    font-size: 9pt;
+    font-size: var(--ag-type-size-9pt, 9pt);
   }
 
   #sciencePrintableSheet.soil-report-document .soil-lab-report-table tr {
@@ -1358,7 +1358,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
 /* Standard soil entry uses one compact measurement line; specialist methods stay accessible. */
 #soilMeasurements .sl-measure-name {
-  font-size: .73rem;
+  font-size: var(--ag-type-size-0d73rem, .73rem);
   font-weight: var(--ag-type-weight-400, 400);
   color: var(--app-muted);
 }
@@ -1370,7 +1370,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
   html[data-ui-layout="mobile"] #soilTestDialog[data-sl-simple] #soilMeasurements tr[data-sl-standard] .sl-measure-unit {
     grid-column: 1/-1;
-    font-size: .7rem;
+    font-size: var(--ag-type-size-d7rem, .7rem);
     font-weight: var(--ag-type-weight-400, 400);
   }
 }

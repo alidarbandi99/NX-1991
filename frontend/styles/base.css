@@ -43,7 +43,7 @@ body {
 }
 
 .compact {
-  line-height: 1.4;
+  line-height: var(--ag-type-leading-1d4, 1.4);
 }
 
 .api-config {
@@ -86,7 +86,7 @@ button {
 
 button.btn {
   min-height: 2.45rem;
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650, 650);
   transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
@@ -151,7 +151,7 @@ main {
 
 .block h2 {
   margin: 0 0 var(--space-2);
-  font-size: 1rem;
+  font-size: var(--ag-type-size-1rem, 1rem);
 }
 
 .block-heading {
@@ -277,7 +277,7 @@ main {
 .summary .nutrient-grid--summary th,
 .summary .nutrient-grid--summary td {
   padding: var(--space-1) var(--space-2);
-  line-height: 1.1;
+  line-height: var(--ag-type-leading-1d1, 1.1);
 }
 
 .summary .nutrient-grid--summary col {
@@ -324,14 +324,14 @@ main {
 .nutrient-grid--summary th.row-label,
 .nutrient-grid--summary td.row-label {
   text-align: start;
-  font-weight: 600;
+  font-weight: var(--ag-type-weight-600, 600);
   white-space: normal;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
 
 .nutrient-grid--summary .row-label--ion {
-  font-size: 1em;
+  font-size: var(--ag-type-size-1em, 1em);
 }
 
 .nutrient-grid--summary thead th:first-child {
@@ -351,8 +351,8 @@ main {
   color: color-mix(in srgb, var(--ag-text) 70%, transparent);
   cursor: pointer;
   padding: 0;
-  font-size: 0.9em;
-  line-height: 1;
+  font-size: var(--ag-type-size-d9em, 0.9em);
+  line-height: var(--ag-type-leading-1, 1);
 }
 
 .nutrient-grid--summary .column-expander:hover,
@@ -362,7 +362,7 @@ main {
 
 .nutrient-grid--summary .ion-n-extra {
   color: color-mix(in srgb, var(--ag-text) 60%, transparent);
-  font-size: 0.9em;
+  font-size: var(--ag-type-size-d9em, 0.9em);
 }
 
 .nutrient-grid--summary.is-n-collapsed .ion-n-extra,
@@ -412,7 +412,7 @@ main {
   min-width: 2ch;
   color: var(--app-muted);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700, 700);
   white-space: nowrap;
 }
 
@@ -720,7 +720,7 @@ main {
   height: 1.6rem;
   padding: 0;
   font-size: var(--text-sm);
-  line-height: 1;
+  line-height: var(--ag-type-leading-1, 1);
 }
 
 .inline-actions #solverAllowedFromRecipe {
@@ -761,7 +761,7 @@ main {
   padding: 0.35rem 0.9rem;
   border-radius: 999px;
   font-size: var(--text-xs);
-  letter-spacing: 0.03em;
+  letter-spacing: var(--ag-type-tracking-0d03em, 0.03em);
   text-transform: uppercase;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, border 0.2s ease;
@@ -847,20 +847,20 @@ main {
 }
 
 .ec-temp {
-  font-size: 0.85em;
+  font-size: var(--ag-type-size-0d85em, 0.85em);
   opacity: 0.75;
 }
 
 /* Match the typography used for KPI values. */
 .ec-value {
-  font-size: 1em;
-  font-weight: 600;
+  font-size: var(--ag-type-size-1em, 1em);
+  font-weight: var(--ag-type-weight-600, 600);
   font-variant-numeric: tabular-nums;
 }
 
 /* Keep labels intentionally small and unobtrusive. */
 .ec-label {
-  font-size: 0.8em;
+  font-size: var(--ag-type-size-0d8em, 0.8em);
   opacity: 0.65;
 }
 
@@ -893,7 +893,7 @@ main {
 #cropProfileFilters legend {
   padding-inline: var(--space-2);
   color: var(--app-heading-text);
-  font-weight: 750;
+  font-weight: var(--ag-type-weight-750, 750);
 }
 
 .crop-filter-options {
@@ -996,7 +996,7 @@ main {
 
 .table-card h3 {
   margin: 0 0 var(--space-2) 0;
-  font-size: 1rem;
+  font-size: var(--ag-type-size-1rem, 1rem);
   color: var(--ag-muted);
 }
 
@@ -1018,7 +1018,7 @@ main {
 .table-badge {
   font-size: var(--text-xs);
   text-transform: uppercase;
-  letter-spacing: 0;
+  letter-spacing: var(--ag-type-tracking-0, 0);
   color: var(--app-table-badge-text);
   border: 1px solid var(--app-table-badge-border);
   border-radius: 999px;
@@ -1040,7 +1040,7 @@ main {
 
 .compact-label {
   font-size: var(--text-xs);
-  letter-spacing: 0;
+  letter-spacing: var(--ag-type-tracking-0, 0);
   text-transform: uppercase;
   color: var(--app-compact-label);
 }
@@ -1086,7 +1086,7 @@ main {
 .compact h1,
 .compact h2,
 .compact h3 {
-  letter-spacing: 0.01em;
+  letter-spacing: var(--ag-type-tracking-0d01em, 0.01em);
 }
 
 .mode-panel.is-hidden {
@@ -1338,7 +1338,7 @@ main {
   border: 0;
   background: transparent;
   color: var(--app-text);
-  font-size: 1.15rem;
+  font-size: var(--ag-type-size-1d15rem, 1.15rem);
 }
 
 .solver-picker-actions {

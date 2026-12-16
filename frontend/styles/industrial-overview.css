@@ -106,7 +106,7 @@
   margin: 0 0 5px;
   color: var(--ag-text);
   font-weight: var(--ag-type-weight-850);
-  letter-spacing: -.3px;
+  letter-spacing: var(--ag-type-tracking-neg-0d3px, -.3px);
 }
 
 #industrialOverview .hero small {

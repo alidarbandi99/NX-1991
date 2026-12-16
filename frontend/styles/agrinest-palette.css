@@ -252,3 +252,44 @@
     --ag-report-ok-bg: var(--ag-paper-ok-bg);
   }
 }
+
+/* Architecture manager: exact numeric typography tokens. */
+:root {
+  --ag-type-leading-1: 1;
+  --ag-type-leading-1d05: 1.05;
+  --ag-type-leading-1d1: 1.1;
+  --ag-type-leading-1d12: 1.12;
+  --ag-type-leading-1d85: 1.85;
+  --ag-type-size-0d69rem: 0.69rem;
+  --ag-type-size-0d73rem: 0.73rem;
+  --ag-type-size-0d8em: 0.8em;
+  --ag-type-size-17px: 17px;
+  --ag-type-size-1d15em: 1.15em;
+  --ag-type-size-1d3rem: 1.3rem;
+  --ag-type-size-1d6rem: 1.6rem;
+  --ag-type-size-21px: 21px;
+  --ag-type-size-24px: 24px;
+  --ag-type-size-25px: 25px;
+  --ag-type-size-27px: 27px;
+  --ag-type-size-9pt: 9pt;
+  --ag-type-tracking-neg-0d3px: -0.3px;
+  --ag-type-weight-760: 760;
+  --ag-type-weight-780: 780;
+}
+
+/* Architecture manager: exact numeric typography tokens. */
+:root {
+  --ag-type-size-0d6rem: 0.6rem;
+  --ag-type-size-0d85em: 0.85em;
+  --ag-type-size-0d93rem: 0.93rem;
+  --ag-type-size-1d1rem: 1.1rem;
+  --ag-type-size-1d22rem: 1.22rem;
+  --ag-type-size-1d32rem: 1.32rem;
+  --ag-type-size-1em: 1em;
+  --ag-type-tracking-0: 0;
+  --ag-type-tracking-0d01em: 0.01em;
+  --ag-type-tracking-0d025em: 0.025em;
+  --ag-type-tracking-0d02em: 0.02em;
+  --ag-type-tracking-0d03em: 0.03em;
+  --ag-type-tracking-0d08em: 0.08em;
+}

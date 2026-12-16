@@ -172,7 +172,7 @@
 
 #mobileAtlas .mobile-atlas-stats strong{
   display:block;
-  font-size:13px;
+  font-size:var(--ag-type-size-13px, 13px);
   line-height:var(--ag-type-leading-1d4, 1.4);
   color:var(--ag-text);
   overflow-wrap:anywhere;
@@ -272,7 +272,7 @@
   padding:2px;
   border-radius:10px;
   font-size:var(--ag-type-size-19px, 19px);
-  line-height:1;
+  line-height:var(--ag-type-leading-1, 1);
   flex-direction:column;
   gap:1px;
 }
@@ -390,8 +390,8 @@
 }
 
 #mobileAtlas .atlas-indices strong{
-  font-size:24px;
-  line-height:1.1;
+  font-size:var(--ag-type-size-24px, 24px);
+  line-height:var(--ag-type-leading-1d1, 1.1);
   color:var(--tone);
 }
 
@@ -1066,7 +1066,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
   border-radius:14px;
   padding:12px;
   margin-bottom:12px;
-  line-height:1.85;
+  line-height:var(--ag-type-leading-1d85, 1.85);
   min-width:0;
 }
 
@@ -1078,7 +1078,7 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 
 #mobileAtlas #landOutput .atlas-walk p {
   font-size:16px;
-  line-height:1.85;
+  line-height:var(--ag-type-leading-1d85, 1.85);
   color:var(--ag-text);
   margin:8px 0;
 }

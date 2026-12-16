@@ -67,13 +67,13 @@
   #mobileSharedHeader .dash-brand strong {
     color: var(--ag-text);
     font-size: clamp(14px, 4.3vw, 21px);
-    line-height: 1.1;
+    line-height: var(--ag-type-leading-1d1, 1.1);
   }
 
   #mobileSharedHeader .dash-brand small {
     color: var(--ag-muted);
-    font-size: 10px;
-    line-height: 1.2;
+    font-size: var(--ag-type-size-10px, 10px);
+    line-height: var(--ag-type-leading-1d2, 1.2);
     white-space: normal;
     overflow-wrap: anywhere;
   }
@@ -153,7 +153,7 @@
     min-height: var(--shell-tab-size);
     grid-template-rows: 1.35rem minmax(0, 1fr);
     align-items: center;
-    line-height: 1.15;
+    line-height: var(--ag-type-leading-1d15, 1.15);
     white-space: normal;
     overflow-wrap: anywhere;
   }
@@ -213,7 +213,7 @@ html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab {
   border: 0;
   box-shadow: none;
   font-size: clamp(10px,3vw,13px);
-  line-height: 1.05;
+  line-height: var(--ag-type-leading-1d05, 1.05);
 }
 
 html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab .dash-icon {
@@ -228,7 +228,7 @@ html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab .dash-icon {
 html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"] {
   background: var(--ag-active);
   color: var(--ag-green);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700, 700);
 }
 
 html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"] .dash-icon {
@@ -258,9 +258,9 @@ html[data-ui-layout="mobile"] .dash-brand .nutrilab-brand-name {
   direction: ltr;
   unicode-bidi: isolate;
   font-family: var(--ag-font-latin);
-  font-weight: 650;
-  font-size: 11px;
-  letter-spacing: .02em;
+  font-weight: var(--ag-type-weight-650, 650);
+  font-size: var(--ag-type-size-11px, 11px);
+  letter-spacing: var(--ag-type-tracking-0d02em, .02em);
   color: var(--ag-muted);
   white-space: nowrap;
 }

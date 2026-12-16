@@ -120,7 +120,7 @@
 #settingsOverview .hero h1 {
   margin: 0 0 5px;
   font-size: clamp(24px, 6.8vw, 38px);
-  line-height: 1.05;
+  line-height: var(--ag-type-leading-1d05, 1.05);
   color: var(--ag-text);
 }
 
@@ -428,7 +428,7 @@
 #settingsOverview .fact strong {
   display: block;
   color: var(--ag-green);
-  font-size: 17px;
+  font-size: var(--ag-type-size-17px, 17px);
   overflow-wrap: break-word;
 }
 

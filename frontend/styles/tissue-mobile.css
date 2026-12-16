@@ -83,7 +83,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog .tm-hero:not([hidden]) {
   font-size: clamp(15px, 4.7vw, 23px);
   line-height: var(--ag-type-leading-1d15, 1.15);
   color: var(--ag-text);
-  font-weight: 780;
+  font-weight: var(--ag-type-weight-780, 780);
 }
 
 #plantTissueDialog .tm-hero p {
@@ -195,8 +195,8 @@ html[data-ui-layout="mobile"] #plantTissueDialog[data-tm-tab="overview"] .tm-das
 }
 
 #plantTissueDialog .tm-stats strong {
-  font-size: 17px;
-  line-height: 1.1;
+  font-size: var(--ag-type-size-17px, 17px);
+  line-height: var(--ag-type-leading-1d1, 1.1);
   overflow-wrap: anywhere;
 }
 
@@ -393,7 +393,7 @@ html[data-ui-layout="mobile"] #plantTissueDialog :is(#tissueDiagnosisPanel, #tis
 html[data-ui-layout="mobile"] #plantTissueDialog label {
   display: block;
   margin-block: 7px;
-  font-size: 13px;
+  font-size: var(--ag-type-size-13px, 13px);
 }
 
 html[data-ui-layout="mobile"] #plantTissueDialog :is(input:not([type="checkbox"]), select) {

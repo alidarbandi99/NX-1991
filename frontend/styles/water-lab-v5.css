@@ -254,7 +254,7 @@
     padding: 12px 6px;
     margin-bottom: 8px;
     background: color-mix(in srgb, var(--ag-cyan) var(--ag-card-tint), var(--ag-surface));
-    font-size: 13px;
+    font-size: var(--ag-type-size-13px, 13px);
     font-weight: var(--ag-type-weight-700, 700);
   }
 
@@ -265,7 +265,7 @@
     box-shadow: none;
     border: 1px solid transparent;
     padding: 9px;
-    font-size: 13px;
+    font-size: var(--ag-type-size-13px, 13px);
     min-height: 37px;
   }
 

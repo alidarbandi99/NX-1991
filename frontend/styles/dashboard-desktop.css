@@ -65,7 +65,7 @@
   .home-v7-brand strong {
     display: block;
     font-size: var(--ag-type-size-19px, 19px);
-    line-height: 1.1;
+    line-height: var(--ag-type-leading-1d1, 1.1);
     color: var(--ag-text);
   }
 
@@ -89,7 +89,7 @@
     background: transparent;
     padding: 10px;
     min-height: 42px;
-    font-size: 13px;
+    font-size: var(--ag-type-size-13px, 13px);
     box-shadow: none;
     border-radius: 9px;
   }
@@ -212,7 +212,7 @@
   }
 
   .home-v7-labs small {
-    font-size: .69rem;
+    font-size: var(--ag-type-size-0d69rem, .69rem);
     color: var(--ag-muted);
     padding-inline-end: 14px;
     overflow-wrap: anywhere;
@@ -373,14 +373,14 @@
   .home-v7-content .dash-humidity h3 .dash-icon { color: var(--ag-blue); }
 
   .home-v7-map-title h3 {
-    font-size: 1.6rem;
+    font-size: var(--ag-type-size-1d6rem, 1.6rem);
     color: var(--ag-text);
   }
   .home-v7-map-title small { font-size: var(--ag-type-size-d85rem, .85rem); }
   .home-v7-map-panel .dash-photo { min-height: 0; }
   .home-v7-labs button { grid-template-rows: auto auto auto; }
   .home-v7-labs strong { font-size: clamp(.78rem,1.12vw,1.03rem); }
-  .home-v7-labs small { font-size: .73rem; }
+  .home-v7-labs small { font-size: var(--ag-type-size-0d73rem, .73rem); }
 
   .home-v7-content .dash-quick-button {
     min-height: 74px;
@@ -391,7 +391,7 @@
     width: 1.8rem;
     height: 1.8rem;
   }
-  .home-v7-content .dash-quick h3 { font-size: 1.3rem; }
+  .home-v7-content .dash-quick h3 { font-size: var(--ag-type-size-1d3rem, 1.3rem); }
   .home-v7-content .dash-tile { min-height: 76px; }
   .home-v7-content .dash-tile-caption { font-size: var(--ag-type-size-1d15rem, 1.15rem); }
   .home-v7-content .dash-tile-caption small { font-size: var(--ag-type-size-d88rem, .88rem); }
@@ -420,7 +420,7 @@
 
 .home-v7-lab-metric {
   color: var(--ag-green);
-  font-size: .76rem;
+  font-size: var(--ag-type-size-d76rem, .76rem);
   font-weight: var(--ag-type-weight-700, 700);
 }
 .home-v7-labs button:first-child .home-v7-lab-metric { color: var(--ag-amber); }
@@ -509,7 +509,7 @@
 
   html[data-ui-layout="desktop"] .home-v7-content .dash-alert > strong {
     color: var(--ag-danger);
-    font-size: 1.3rem;
+    font-size: var(--ag-type-size-1d3rem, 1.3rem);
   }
 
   html[data-ui-layout="desktop"] .home-v7-content .dash-alert > #dashboardAlertText {
@@ -548,7 +548,7 @@
   html[data-ui-layout="desktop"] .home-v7-content .home-v7-time-axis {
     display: flex;
     justify-content: center;
-    font-size: .73rem;
+    font-size: var(--ag-type-size-0d73rem, .73rem);
   }
 }
 

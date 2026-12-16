@@ -39,7 +39,7 @@
   html[data-ui-layout="mobile"] :is(#landAssessmentDialog .mobile-workspace-links) button {
     min-inline-size: 0;
     font-size: clamp(0.73rem, 2.8vw, 0.88rem);
-    line-height: 1.2;
+    line-height: var(--ag-type-leading-1d2, 1.2);
     overflow-wrap: break-word;
   }
 
@@ -108,8 +108,8 @@
   border-radius: 0.65rem;
   background: var(--app-panel);
   color: inherit;
-  font-size: 0.8rem;
-  line-height: 1.2;
+  font-size: var(--ag-type-size-d8rem, 0.8rem);
+  line-height: var(--ag-type-leading-1d2, 1.2);
 }
 
 #waterLabMeasurementGroups button[aria-pressed="true"] {
@@ -130,7 +130,7 @@ html[data-ui-layout="mobile"] #mobileAtlas .mobile-atlas-stats span {
   overflow: visible;
   white-space: normal;
   overflow-wrap: break-word;
-  line-height: 1.4;
+  line-height: var(--ag-type-leading-1d4, 1.4);
 }
 
 .solar-date-trigger {
@@ -169,7 +169,7 @@ html[lang="fa"] .solar-date-trigger {
 
 .solar-calendar header h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--ag-type-size-1d1rem, 1.1rem);
 }
 
 .solar-calendar-days {
@@ -232,12 +232,12 @@ html[lang="fa"] .solar-date-trigger {
 }
 
 #landAssessmentDialog .land-tab-icon {
-  font-size: 1.15rem;
+  font-size: var(--ag-type-size-1d15rem, 1.15rem);
   flex: none;
 }
 
 #landAssessmentDialog .land-panel legend {
-  font-weight: 750;
+  font-weight: var(--ag-type-weight-750, 750);
   padding-inline: .45rem;
 }
 
@@ -324,8 +324,8 @@ html[lang="fa"] .solar-date-trigger {
 }
 
 #landAssessmentDialog .land-map-resolution {
-  font-size: .85rem;
-  font-weight: 650;
+  font-size: var(--ag-type-size-d85rem, .85rem);
+  font-weight: var(--ag-type-weight-650, 650);
 }
 
 #landAssessmentDialog #landOutput img {
@@ -483,7 +483,7 @@ html[lang="fa"] .solar-date-trigger {
   width: 100%;
   min-height: 38px;
   margin-top: .25rem;
-  font-size: .8rem;
+  font-size: var(--ag-type-size-d8rem, .8rem);
 }
 
 #landAssessmentDialog #landAreaOutput:not(:empty) {
@@ -491,7 +491,7 @@ html[lang="fa"] .solar-date-trigger {
   background: color-mix(in srgb, var(--ag-green) 12%, var(--ag-surface));
   color: var(--ag-green);
   border-radius: .5rem;
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700, 700);
 }
 
 #landAssessmentDialog #landAreaOutput:empty,#landAssessmentDialog #landOutput:empty {
