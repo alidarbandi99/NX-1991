@@ -4,7 +4,7 @@ import { buildStockPlanPayload } from "./nutrition_request.js";
 import { downloadFarmerText } from "./farmer_report.js";
 import { renderTankPreparationVisual } from "./industrial_visuals.js";
 import { appendAcidTransfer, createAcidReceiptView, renderStockAcidControls, preparationAcidDraftValid } from "./stock_acid_view.js";
-import { qs, qsa } from "./dom.js";
+import { qs, qsa, createTextElement } from "./dom.js";
 import { renderLiquidControls } from "./stock_liquid_view.js";
 import { renderManualAssignments, renderTankSettingsFields } from "./stock_manual_setup_view.js";
 import { numericDraft, formatDisplayList, formatDisplayPrecision, roundDisplaySignificant } from "./formatting.js";
@@ -24,12 +24,7 @@ function defaultStockSettings() {
   return { schema_version: 2, temperature_policy: "research_range", tanks: { A: { liters: 1, factor: 100 }, B: { liters: 1, factor: 100 } }, assignments: {}, material_fingerprints: {} };
 }
 
-function textElement(tag, text, className = "") {
-  const element = document.createElement(tag);
-  element.textContent = text;
-  element.className = className;
-  return element;
-}
+const textElement = (tag, text, className = "") => createTextElement(tag, text, className);
 
 function injectionInput(labelText, id, onInput, initial = null) {
   const label = textElement("label", labelText + " ");

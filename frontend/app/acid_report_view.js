@@ -1,3 +1,4 @@
+import { createTextElement } from "./dom.js";
 import { downloadBlob } from "./download.js";
 import { industrialText } from "./industrial_display.js";
 import { storageBackend, readStoredJson, storageSet, isStoredFingerprint as isFingerprint } from "./storage.js";
@@ -134,11 +135,7 @@ function reviewLines(review, textElement, t) {
 }
 
 export function renderAcidSolverReview(panel, { report, archived }, t) {
-  const textElement = (tag, text) => {
-    const element = document.createElement(tag);
-    element.textContent = text;
-    return element;
-  };
+  const textElement = createTextElement;
   panel.replaceChildren(
     textElement("h3", industrialText(t, "Acid simulation review")),
     textElement("p", industrialText(t, "Software simulation only · ") + report.session_id),

@@ -9,6 +9,7 @@ import {
   appendDoseInput,
   bindNonnegativeInput,
   createTable,
+  createTextElement,
   qs,
   qsa,
   renderTableRows,
@@ -182,8 +183,7 @@ function renderSelectionTable() {
     const row = document.createElement("tr");
     prepareSelectableCalculatorRow(row, i);
 
-    const indexCell = document.createElement("td");
-    indexCell.textContent = `${i + 1}`;
+    const indexCell = createTextElement("td", `${i + 1}`);
 
     const selectCell = document.createElement("td");
     const combobox = createSearchableCombobox({
@@ -244,8 +244,7 @@ function renderCalculatorTable() {
         calculatorScaleFactor > 0 ? currentAmount / calculatorScaleFactor : 0;
     }
 
-    const indexCell = document.createElement("td");
-    indexCell.textContent = `${i + 1}`;
+    const indexCell = createTextElement("td", `${i + 1}`);
 
     const nameCell = document.createElement("td");
     nameCell.textContent = calculatorRow.name || "-";

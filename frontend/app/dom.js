@@ -10,6 +10,15 @@ export function createElement(tag, className, text) {
   return element;
 }
 
+// Text-first adapter shared by stock and report renderers; keep the native
+// textContent conversion and explicit empty class attribute when requested.
+export function createTextElement(tag, text, className) {
+  const element = createElement(tag);
+  element.textContent = text;
+  if (className !== undefined) element.className = className;
+  return element;
+}
+
 export function createButton(className, label, onClick) {
   const button = createElement("button", className, label);
   button.type = "button";

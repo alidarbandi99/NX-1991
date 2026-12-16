@@ -1,3 +1,4 @@
+import { createTextElement } from "./dom.js";
 import { formatScaleFactor } from "./formatting.js";
 
 export function soilNutritionContext(enabled, input, result) {
@@ -26,9 +27,7 @@ function renderTissueContext() {
   if (!tissueContext) return;
   const { mode, result } = tissueContext;
   const append = (value) => {
-    const line = document.createElement("p");
-    line.textContent = value;
-    tissueContextRows.append(line);
+    tissueContextRows.append(createTextElement("p", value));
   };
   if (mode === "diagnosis") {
     append(result.reference_id + " — " + result.source);
@@ -63,9 +62,7 @@ function renderSoilContext() {
   if (!soilContext) return;
   const { input, result } = soilContext;
   const append = (value) => {
-    const line = document.createElement("p");
-    line.textContent = value;
-    rows.append(line);
+    rows.append(createTextElement("p", value));
   };
   append([input.crop, input.stage, input.profile, (input.sample_depth_cm || []).join("–")].filter(Boolean).join(" | "));
   for (const [key, row] of Object.entries(input.measurements || {})) {

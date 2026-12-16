@@ -44,6 +44,15 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
   let ionNitrogenExpanded = storageGet(ION_NITROGEN_EXPANDED_KEY, false);
   const t = createNutritionMessageTranslator(i18n);
 
+  function syncNitrogenToggle(button) {
+    button.setAttribute("aria-expanded", ionNitrogenExpanded ? "true" : "false");
+    button.textContent = ionNitrogenExpanded ? "‹" : "›";
+  }
+
+  function refreshWaterSummaryBadge() {
+    if (waterSummaryBadge) waterSummaryBadge.textContent = getWaterUnit() === "mol_l" ? "mmol/L" : "mg/L";
+  }
+
   function createCompactIonTable(columns, balance = false) {
     const table = document.createElement("table");
     table.classList.add("compact-ion-table");
@@ -210,8 +219,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
           toggleButton.classList.add("column-expander");
           toggleButton.dataset.ionNToggle = "true";
           toggleButton.setAttribute("aria-label", t("aria.toggleNDetails"));
-          toggleButton.setAttribute("aria-expanded", ionNitrogenExpanded ? "true" : "false");
-          toggleButton.textContent = ionNitrogenExpanded ? "‹" : "›";
+          syncNitrogenToggle(toggleButton);
           th.appendChild(toggleButton);
         }
       }
@@ -263,9 +271,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
         if (!waterMap.has(key)) waterMap.set(key, 0);
       } else if (!waterMap.get(key)) waterMap.delete(key);
     });
-    if (waterSummaryBadge) {
-      waterSummaryBadge.textContent = getWaterUnit() === "mol_l" ? "mmol/L" : "mg/L";
-    }
+    refreshWaterSummaryBadge();
     renderSummaryTable({
       table,
       headerLabels: (column) => nutritionIonColumnLabel(t, column),
@@ -317,8 +323,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
         storageSet(ION_NITROGEN_EXPANDED_KEY, ionNitrogenExpanded);
         table.classList.toggle("is-n-expanded", ionNitrogenExpanded);
         table.classList.toggle("is-n-collapsed", !ionNitrogenExpanded);
-        toggleButton.textContent = ionNitrogenExpanded ? "‹" : "›";
-        toggleButton.setAttribute("aria-expanded", ionNitrogenExpanded ? "true" : "false");
+        syncNitrogenToggle(toggleButton);
       });
     }
   }
@@ -472,7 +477,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
 
   function refreshUnit() {
     if (lastWaterSummary) renderWaterSummaryTable(waterSummaryTable, waterElementsForDisplay(lastWaterSummary.elements), lastWaterSummary.status);
-    else if (waterSummaryBadge) waterSummaryBadge.textContent = getWaterUnit() === "mol_l" ? "mmol/L" : "mg/L";
+    else refreshWaterSummaryBadge();
   }
 
   return { mount, refreshUnit, formatOxideValue, renderCalculation, renderEmptyCalculation };
