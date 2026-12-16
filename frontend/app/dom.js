@@ -17,6 +17,27 @@ export function createButton(className, label, onClick) {
   return button;
 }
 
+// A projected switch never owns its checked value. Keep the original input and
+// its change listeners authoritative, including when a listener rejects an edit.
+export function bindCheckboxProjection(toggle, control, { label, onSync, syncAfterClick = false }) {
+  const sync = () => {
+    toggle.setAttribute("aria-checked", String(control.checked));
+    toggle.textContent = label(control.checked);
+    onSync?.(control.checked);
+  };
+  const activate = () => {
+    control.checked = !control.checked;
+    dispatchControlEvent(control, "change", window.Event);
+    if (syncAfterClick) sync();
+  };
+  toggle.addEventListener("click", activate);
+  control.addEventListener("change", sync);
+  return { sync, dispose: () => {
+    toggle.removeEventListener("click", activate);
+    control.removeEventListener("change", sync);
+  } };
+}
+
 // Forward edits to the original control. Its existing listeners remain the state owners.
 export function dispatchControlEvent(control, type, EventType = Event) {
   control.dispatchEvent(new EventType(type, { bubbles: true }));

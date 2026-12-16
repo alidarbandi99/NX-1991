@@ -1,4 +1,4 @@
-import { createElement as node, observeChildren, dispatchControlEvent } from "./dom.js";
+import { createElement as node, createButton, bindCheckboxProjection, observeChildren, dispatchControlEvent } from "./dom.js";
 import { formatLocalizedNumber } from "./formatting.js";
 
 // The panel owns disposal and revision state. Banks only project live source controls.
@@ -19,8 +19,7 @@ export function createNutritionBanks({
       for (const option of source.options) {
         const label = cultivation && !option.value ? t("notSelected") : option.textContent;
         if (!label.toLocaleLowerCase().includes(term)) continue;
-        const button = node("button", "nutrition-choice", label);
-        button.type = "button";
+        const button = createButton("nutrition-choice", label);
         button.dataset.choiceValue = option.value;
         button.setAttribute("aria-pressed", String(option.selected));
         button.addEventListener("click", () => {
@@ -51,8 +50,7 @@ export function createNutritionBanks({
       const options = [...source.options].filter(option =>
         option.dataset.userWater === "true" || option.dataset.waterExample === "true");
       for (const option of options) {
-        const button = node("button", "nutrition-choice", option.textContent);
-        button.type = "button";
+        const button = createButton("nutrition-choice", option.textContent);
         if (option.dataset.waterExample === "true") button.dataset.waterExample = option.value;
         else button.dataset.waterProfile = option.value;
         button.setAttribute("aria-pressed", String(option.selected));
@@ -89,8 +87,7 @@ export function createNutritionBanks({
     const render = () => {
       list.replaceChildren();
       for (const profile of profiles.formulaBank) {
-        const item = node("button", "nutrition-choice", profile.name.replaceAll(" | ", " — "));
-        item.type = "button";
+        const item = createButton("nutrition-choice", profile.name.replaceAll(" | ", " — "));
         item.dataset.formulaId = profile.filename;
         item.setAttribute("aria-pressed", String(profiles.loadedSolutionFilename === profile.filename));
         item.addEventListener("click", async () => {
@@ -118,27 +115,19 @@ export function createNutritionBanks({
         dispatchControlEvent(search, "input");
       }
       const header = node("div", "nutrition-fertilizer-toolbar");
-      const add = node("button", "btn btn--solver-primary", "+ " + t("newFertilizer"));
-      add.type = "button";
+      const add = createButton("btn btn--solver-primary", "+ " + t("newFertilizer"));
       add.dataset.bankAdd = "fertilizer";
       add.addEventListener("click", () => shell.show("nutrition", { detail: "newFertilizer" }));
       const auto = q("solverAutoRecommend");
-      const toggle = node("button", "nutrition-lab-switch");
-      toggle.type = "button";
+      const toggle = createButton("nutrition-lab-switch");
       toggle.id = "nutritionFertilizerMode";
       toggle.setAttribute("role", "switch");
       toggle.setAttribute("aria-label", t("mode"));
-      const syncMode = () => {
-        toggle.setAttribute("aria-checked", String(auto.checked));
-        toggle.textContent = t(auto.checked ? "smartChoice" : "manualChoice");
-      };
-      toggle.addEventListener("click", () => {
-        auto.checked = !auto.checked;
-        dispatchControlEvent(auto, "change", window.Event);
+      const projection = bindCheckboxProjection(toggle, auto, {
+        label: checked => t(checked ? "smartChoice" : "manualChoice"),
       });
-      auto.addEventListener("change", syncMode);
-      cleanup.push(() => auto.removeEventListener("change", syncMode));
-      syncMode();
+      cleanup.push(projection.dispose);
+      projection.sync();
       header.append(add, toggle);
       body.append(header);
       transfer(search);

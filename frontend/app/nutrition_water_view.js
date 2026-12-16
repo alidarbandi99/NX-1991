@@ -1,5 +1,5 @@
 import { waterInputUnits } from "./units.js";
-import { createElement as node, createButton, dispatchControlEvent, commitControlEdit } from "./dom.js";
+import { createElement as node, createButton, bindCheckboxProjection, commitControlEdit } from "./dom.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { localeDirection } from "../i18n/runtime.js";
 
@@ -22,31 +22,26 @@ export function createNutritionWaterViews({
     const caption = createButton("nutrition-lab-label", i18n.t(link.short));
     caption.addEventListener("click", () => shell.show(link.view, { detail: link.tab }));
     const state = node("small", "nutrition-lab-state");
-    const toggle = node("button", "nutrition-lab-switch");
-    toggle.type = "button";
+    const toggle = createButton("nutrition-lab-switch");
     toggle.dataset.labSwitch = link.view;
     toggle.setAttribute("role", "switch");
     toggle.setAttribute("aria-label", i18n.t(link.translation));
-    const sync = () => {
-      toggle.setAttribute("aria-checked", String(control.checked));
-      toggle.textContent = control.checked ? t("on") : t("off");
-      state.hidden = !control.checked;
-      state.textContent = control.checked ? labStatus(link) : "";
-    };
-    toggle.addEventListener("click", () => {
-      control.checked = !control.checked;
-      dispatchControlEvent(control, "change", window.Event);
-      sync();
+    const projection = bindCheckboxProjection(toggle, control, {
+      label: checked => checked ? t("on") : t("off"),
+      onSync: checked => {
+        state.hidden = !checked;
+        state.textContent = checked ? labStatus(link) : "";
+      },
+      syncAfterClick: true,
     });
-    control.addEventListener("change", sync);
-    const watch = new window.MutationObserver(sync);
+    const watch = new window.MutationObserver(projection.sync);
     watch.observe(q(link.context), { attributes: true, attributeFilter: ["hidden"] });
-    cleanup.push(() => { control.removeEventListener("change", sync); watch.disconnect(); });
+    cleanup.push(() => { projection.dispose(); watch.disconnect(); });
     const description = node("div", "nutrition-lab-description");
     description.append(caption, state);
     row.append(description, toggle);
     parent.append(row);
-    sync();
+    projection.sync();
   }
 
   function renderWaterUnit(parent = body) {
@@ -81,8 +76,7 @@ export function createNutritionWaterViews({
     header.append(sample);
     body.append(header);
     transfer(name, nameRow);
-    const choose = node("button", "btn btn--outline nutrition-water-choose", t("selectSample"));
-    choose.type = "button";
+    const choose = createButton("btn btn--outline nutrition-water-choose", t("selectSample"));
     choose.addEventListener("click", async () => {
       const revision = getRevision();
       choose.disabled = true;
@@ -135,23 +129,16 @@ export function createNutritionWaterViews({
       percentGroup.append(caption, draft);
       const switchGroup = node("div", "nutrition-ro-control");
       const switchCaption = node("span", "", i18n.t("water.roAnalysis"));
-      const toggle = node("button", "nutrition-lab-switch");
-      toggle.type = "button";
+      const toggle = createButton("nutrition-lab-switch");
       toggle.id = "nutritionRoSwitch";
       toggle.setAttribute("role", "switch");
       toggle.setAttribute("aria-label", i18n.t("water.measuredRo"));
       toggle.setAttribute("aria-controls", "roAnalysisPanel");
-      const sync = () => {
-        toggle.setAttribute("aria-checked", String(measured.checked));
-        toggle.textContent = measured.checked ? t("on") : t("off");
-      };
-      toggle.addEventListener("click", () => {
-        measured.checked = !measured.checked;
-        dispatchControlEvent(measured, "change", window.Event);
-        sync();
+      const projection = bindCheckboxProjection(toggle, measured, {
+        label: checked => checked ? t("on") : t("off"),
+        syncAfterClick: true,
       });
-      measured.addEventListener("change", sync);
-      cleanup.push(() => measured.removeEventListener("change", sync));
+      cleanup.push(projection.dispose);
       switchGroup.append(switchCaption, toggle);
       header.append(percentGroup, switchGroup);
       body.append(header);
@@ -162,7 +149,7 @@ export function createNutritionWaterViews({
       transfer(q("roAnalysisPanel"));
       water.setRoEditorVisible(true);
       cleanup.push(() => water.setRoEditorVisible(false));
-      sync();
+      projection.sync();
       const confirm = () => {
         const value = parseNutritionOsmosisPercent(draft.value);
         if (value === null) {

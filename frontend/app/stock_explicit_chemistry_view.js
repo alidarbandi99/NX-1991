@@ -1,3 +1,4 @@
+import { createButton } from "./dom.js";
 import { numericDraft } from "./formatting.js";
 import { CHEMISTRY_BASES } from "./stock_chemistry_model.js";
 export { temperatureFields, chemistryFields, stockNumericDraftValid, CHEMISTRY_BASES, explicitChemistryPointsValid } from "./stock_chemistry_model.js";
@@ -17,11 +18,8 @@ export function renderExplicitChemistryPoints({ parent, settings, t, changed, re
   const points = settings.chemistry_points || {};
   details.open = Object.keys(points).length > 0;
   function button(target, key, action, disabled = false) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn btn--outline";
+    const b = createButton("btn btn--outline", t(key));
     b.dataset.pointAction = key;
-    b.textContent = t(key);
     b.disabled = disabled;
     b.addEventListener("click", () => { action(); changed(); rerender(); });
     target.append(b);

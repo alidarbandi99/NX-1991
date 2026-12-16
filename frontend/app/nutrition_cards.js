@@ -1,4 +1,4 @@
-import { createElement as node } from "./dom.js";
+import { createElement as node, createButton } from "./dom.js";
 import { elements, cropKeys } from "./nutrition_routes.js";
 import { parseAssayInput, formatDisplayList, formatLocalizedNumber, nutrientSymbol } from "./formatting.js";
 
@@ -26,8 +26,7 @@ export function createNutritionCards({
     return { heading, grid };
   }
   function tile(grid, key, tone, symbol, summary) {
-    const button = node("button","nutrition-tile nutrition-" + tone);
-    button.type = "button";
+    const button = createButton("nutrition-tile nutrition-" + tone);
     button.dataset.nutritionAction = key;
     const badge = node("span","nutrition-icon");
     badge.append(icon(symbol));
@@ -63,14 +62,12 @@ export function createNutritionCards({
   function renderTargetCards() {
     const target = section("targets");
     target.heading.append(node("small","nutrition-unit","mg/L"));
-    const edit = node("button","nutrition-edit",t("edit") + " ›");
-    edit.type = "button";
+    const edit = createButton("nutrition-edit",t("edit") + " ›");
     edit.dataset.nutritionAction = "targets";
     target.heading.append(edit);
     target.grid.classList.add("nutrition-targets");
     for (const [index,key] of elements.entries()) {
-      const card = node("button","nutrition-target nutrition-target-" + index % 6);
-      card.type = "button";
+      const card = createButton("nutrition-target nutrition-target-" + index % 6);
       card.dataset.nutritionAction = "targets";
       card.dataset.targetElement = key;
       const input = q("solverTargetsTable").querySelector('input[data-target-key="' + key + '"]');
