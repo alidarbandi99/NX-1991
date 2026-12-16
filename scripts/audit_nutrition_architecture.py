@@ -574,6 +574,46 @@ def industrial_catalogue_coverage(root):
         "overview": catalogue_coverage(overview),
     }
 
+def acid_diagnostic_inventory(root):
+    """Literal diagnostic candidates from acid and its chemical model dependencies.
+
+    Candidates may be unreachable in acid review; computed codes and missing-field
+    lists are not exhaustively resolved by this inventory.
+    """
+    sources = ("stock_acid.py", "solution_chemistry.py", "measured_water.py", "solution_equilibrium.py")
+    occurrences = defaultdict(list)
+    for name in sources:
+        tree = ast.parse((root / "src/horticalc" / name).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            code = None
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                    and node.func.id == "DeliveryError" and node.args):
+                code = node.args[0]
+            elif isinstance(node, ast.Assign) and any(
+                isinstance(target, ast.Subscript) and isinstance(target.slice, ast.Constant)
+                and target.slice.value == "reason" for target in node.targets
+            ):
+                code = node.value
+            if isinstance(code, ast.Constant) and isinstance(code.value, str):
+                occurrences[code.value].append({"file": name, "line": node.lineno})
+            if isinstance(node, ast.Dict):
+                for key, value in zip(node.keys, node.values):
+                    if (isinstance(key, ast.Constant) and key.value == "reason"
+                            and isinstance(value, ast.Constant) and isinstance(value.value, str)
+                            and re.fullmatch(r"[a-z][a-z0-9_]*", value.value)):
+                        occurrences[value.value].append({"file": name, "line": value.lineno})
+    catalogue = json_export_catalogue(root / "frontend/i18n/nutrition_workspace_messages.js")
+    coverage = {}
+    for code, sites in sorted(occurrences.items()):
+        key = "stock.acidReason." + code
+        coverage[code] = {"sites": sites, "missing_locales": [
+            locale for locale in ("en", "fa", "de", "es", "nl", "zh")
+            if not catalogue.get(locale, {}).get(key)
+        ]}
+    return {"literal_candidates": coverage, "candidate_count": len(coverage),
+            "covered_count": sum(not row["missing_locales"] for row in coverage.values())}
+
+
 def formula_bank_inventory(root):
     """Distinguish shipped scientific targets from historical regression fixtures."""
     shipped = root / "data/nutrient_solutions"
@@ -1194,6 +1234,7 @@ def collect(root):
         "central_industrial_catalogue_coverage": industrial_catalogue_coverage(root),
         "formula_bank_inventory": formula_bank_inventory(root),
         "stock_contract_inventory": stock_contract_inventory(root),
+        "acid_diagnostic_inventory": acid_diagnostic_inventory(root),
         "unresolved_relative_python_module_candidates": missing_python,
         "literal_nutrition_industrial_style_candidates": literal_styles,
         "nutrition_typography_inventory": nutrition_typography_inventory(root, style_paths),

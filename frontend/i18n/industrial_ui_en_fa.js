@@ -405,7 +405,8 @@ export default {
     "industrial.ui.PLC receipt: {status}": "PLC receipt: {status}",
     "industrial.ui.Review acid difference in nutrient solver": "Review acid difference in nutrient solver",
     "industrial.ui.Acid simulation review": "Acid simulation review",
-    "industrial.ui.Source acid receipt": "Source acid receipt"
+    "industrial.ui.Source acid receipt": "Source acid receipt",
+    "industrial.ui.Invalid max_observation_gap_s": "Invalid maximum observation gap (max_observation_gap_s)"
   },
   "fa": {
     "industrial.ui.Flowmeter calibration check": "بررسی کالیبراسیون دبی‌سنج",
@@ -813,6 +814,7 @@ export default {
     "industrial.ui.PLC receipt: {status}": "رسید PLC: {status}",
     "industrial.ui.Review acid difference in nutrient solver": "بررسی اختلاف دوز اسید در حل‌گر تغذیه",
     "industrial.ui.Acid simulation review": "بررسی شبیه‌سازی اسید",
-    "industrial.ui.Source acid receipt": "رسید مبنای دوز اسید"
+    "industrial.ui.Source acid receipt": "رسید مبنای دوز اسید",
+    "industrial.ui.Invalid max_observation_gap_s": "حداکثر فاصله مشاهده نامعتبر است (max_observation_gap_s)"
   }
 };

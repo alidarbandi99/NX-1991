@@ -42,9 +42,10 @@ const errorPatterns = [
 ];
 
 export function industrialError(t, error) {
-  const message = error?.message ?? String(error ?? "");
-  const exact = industrialText(t, message, {}, { optional: true });
-  if (exact !== message) return industrialText(t, message);
+  const message = String(error?.message ?? error ?? "");
+  const key = "industrial.ui." + message;
+  // English translations may equal the original message. Compare the key, not its text.
+  if (t(key, {}, { optional: true }) !== key) return t(key);
   const ecLimit = /^(Invalid (inlet|outlet) EC limits|EC range exceeds approved (inlet|outlet) limits)$/.exec(message);
   if (ecLimit) {
     const side = industrialText(t, ecLimit[2] || ecLimit[3]);

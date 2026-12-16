@@ -405,7 +405,8 @@ export default {
     "industrial.ui.PLC receipt: {status}": "PLC-Empfangsnachweis: {status}",
     "industrial.ui.Review acid difference in nutrient solver": "Säuredifferenz im Nährstoffrechner prüfen",
     "industrial.ui.Acid simulation review": "Prüfung der Säuresimulation",
-    "industrial.ui.Source acid receipt": "Zugehöriger Säuredosisbeleg"
+    "industrial.ui.Source acid receipt": "Zugehöriger Säuredosisbeleg",
+    "industrial.ui.Invalid max_observation_gap_s": "Maximaler Beobachtungsabstand ungültig (max_observation_gap_s)"
   },
   "es": {
     "industrial.ui.Flowmeter calibration check": "Comprobar calibración del caudalímetro",
@@ -813,6 +814,7 @@ export default {
     "industrial.ui.PLC receipt: {status}": "Acuse del PLC: {status}",
     "industrial.ui.Review acid difference in nutrient solver": "Revisar la diferencia de ácido en el solucionador de nutrientes",
     "industrial.ui.Acid simulation review": "Revisión de la simulación de ácido",
-    "industrial.ui.Source acid receipt": "Comprobante de dosis de ácido de origen"
+    "industrial.ui.Source acid receipt": "Comprobante de dosis de ácido de origen",
+    "industrial.ui.Invalid max_observation_gap_s": "Intervalo máximo de observación no válido (max_observation_gap_s)"
   }
 };

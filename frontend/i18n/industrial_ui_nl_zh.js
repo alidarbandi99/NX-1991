@@ -405,7 +405,8 @@ export default {
     "industrial.ui.PLC receipt: {status}": "PLC-ontvangstbewijs: {status}",
     "industrial.ui.Review acid difference in nutrient solver": "Zuurverschil beoordelen in de voedingscalculator",
     "industrial.ui.Acid simulation review": "Beoordeling van de zuursimulatie",
-    "industrial.ui.Source acid receipt": "Origineel zuurdoseringsbewijs"
+    "industrial.ui.Source acid receipt": "Origineel zuurdoseringsbewijs",
+    "industrial.ui.Invalid max_observation_gap_s": "Ongeldig maximaal observatie-interval (max_observation_gap_s)"
   },
   "zh": {
     "industrial.ui.Flowmeter calibration check": "检查流量计校准",
@@ -813,6 +814,7 @@ export default {
     "industrial.ui.PLC receipt: {status}": "PLC 回执：{status}",
     "industrial.ui.Review acid difference in nutrient solver": "在营养求解器中查看酸剂量差值",
     "industrial.ui.Acid simulation review": "酸剂量模拟审核",
-    "industrial.ui.Source acid receipt": "原始酸剂量凭证"
+    "industrial.ui.Source acid receipt": "原始酸剂量凭证",
+    "industrial.ui.Invalid max_observation_gap_s": "最大观测间隔无效 (max_observation_gap_s)"
   }
 };

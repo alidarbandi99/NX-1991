@@ -18,6 +18,7 @@ export function createNutritionTranslator(i18n) {
 // Known acid diagnostics use the central catalog. Unknown field identifiers stay explicit.
 export function stockAcidReasonLabel(t, reason) {
   if (reason == null) return "";
+  if (Array.isArray(reason)) return reason.map(item => stockAcidReasonLabel(t, item)).filter(Boolean).join(" · ");
   const key = "stock.acidReason." + reason;
   const label = t(key, {}, { optional: true });
   return label === key ? reason : t(key);
