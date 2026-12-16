@@ -4,9 +4,9 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .climate import _svp, actual_vapor_pressure_kpa
+from .climate import _svp
 from .climate_monitor import climate_reading
-from .engineering import humidity_ratio
+from .engineering import CP, WATER_DRY_MASS_RATIO, dry_air_density, humidity_ratio
 from .light_planning import StrictModel
 
 VENT_SOURCE = "https://handbook.ashrae.org/handbooks/F25/SI/F25_Ch16/F25_Ch16_si.aspx"
@@ -135,7 +135,7 @@ def simulate(r):
     # Constant dry-air mass at the initial measured state; effective heat capacity is calibrated.
     temp=r.indoor_temp_c
     w=humidity_ratio(temp,r.indoor_rh_percent,r.pressure_kpa)
-    dry_density=(r.pressure_kpa-actual_vapor_pressure_kpa(temp, r.indoor_rh_percent))*1000/(287.05*(temp+273.15))
+    dry_density=dry_air_density(temp, r.indoor_rh_percent, r.pressure_kpa)
     mass=dry_density*r.volume_m3
     elapsed=0
     rows=[]
@@ -143,7 +143,7 @@ def simulate(r):
     for step in r.steps:
         outside_w=humidity_ratio(step.outside_temp_c,step.outside_rh_percent,r.pressure_kpa)
         flow_kg_h=step.airflow_m3_h*dry_density
-        conductance=r.envelope_ua_kw_k+flow_kg_h*1006/3600000
+        conductance=r.envelope_ua_kw_k+flow_kg_h*CP/3600000
         # Exact solution with piecewise constant inputs; output every minute to detect model limits.
         start_temp,start_w=temp,w
         for minute in range(1,step.duration_minutes+1):
@@ -154,7 +154,7 @@ def simulate(r):
             if not -40<=temp<=70 or not isfinite(w) or w<0 or (leaf is not None and not -40<=leaf<=70):
                 stop={"minute":elapsed+minute,"reason":"state_outside_model_domain"}
                 break
-            vapor=r.pressure_kpa*w/(.621945+w)
+            vapor=r.pressure_kpa*w/(WATER_DRY_MASS_RATIO+w)
             rh=100*vapor/_svp(temp)
             if rh>100+1e-8:
                 stop={"minute":elapsed+minute,"reason":"condensation_model_required"}

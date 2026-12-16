@@ -3,13 +3,13 @@ import { byId as q } from "./element_lookup.js";
 import { bindSwipe } from "./gestures.js";
 import { LAND_REPORTS_CHANGE, listReports } from "./land_store.js";
 import { storageGet, storageSet } from "./storage.js";
+import { readLatestClimateReading } from "./climate/report_archive.js";
 import { mountMobileAtlas } from "./mobile_atlas.js";
 import { fieldKey, growthDay, irrigationEntry, irrigationSummary, localDay, tissueSummary, validDay } from "./dashboard_data.js";
 import { rasterIndex } from "./land_raster.js";
 import { mountHomeV3 } from "./home_v3.js";
 
 const fieldLogKey = "horticalc.dashboard.field-log.v1";
-const readingKey = "horticalc.dashboard.climate.v1";
 const svgNamespace = "http://www.w3.org/2000/svg";
 const routes = {
   home: "dashboard", calculator: "fertilizers", water: "water", solver: "solver",
@@ -34,7 +34,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
   } });
   const isMobile = () => document.documentElement.dataset.uiLayout === "mobile";
   const mapImage = q("dashboardMapImage");
-  let reading = storageGet(readingKey, null);
+  let reading = readLatestClimateReading();
   let calculation;
   let mapRequest = 0;
   let mapRefresh;
@@ -545,7 +545,6 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     onClimateProfiles(next) { climateProfiles = next || {}; updateClimate(); },
     onReading(next) {
       reading = next;
-      if (next?.stored) storageSet(readingKey, next);
       updateClimate(); mobileHome.onReading();
     },
     onCalculation(next) {

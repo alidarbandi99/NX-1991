@@ -1,4 +1,14 @@
-import { recordArchive } from "../storage.js";
+import { recordArchive, storageGet, storageSet } from "../storage.js";
+
+// Keep the historical key so existing dashboard readings remain available.
+const latestReadingKey = "horticalc.dashboard.climate.v1";
+export function readLatestClimateReading() {
+  return storageGet(latestReadingKey, null);
+}
+export function saveLatestClimateReading(report) {
+  if (report?.stored) return storageSet(latestReadingKey, report);
+  return false;
+}
 
 // The two histories have independent keys and row contracts. Only local
 // readings replace an earlier entry for the same station, zone and time.

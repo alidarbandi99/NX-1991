@@ -15,6 +15,7 @@ SOURCES = {
 }
 R_DRY = 287.05
 CP = 1006.0
+WATER_DRY_MASS_RATIO = .621945
 
 class GreenhouseBalance(StrictModel):
     volume_m3: float = Field(gt=0, le=1e8)
@@ -67,12 +68,16 @@ def humidity_ratio(t,rh,p):
     e = actual_vapor_pressure_kpa(t, rh)
     if e >= p:
         raise ValueError("Vapor pressure exceeds atmospheric pressure")
-    return .621945*e/(p-e)
+    return WATER_DRY_MASS_RATIO*e/(p-e)
+
+def dry_air_density(t, rh, p):
+    """Dry-air density at the declared measured or target state (kg/m³)."""
+    return (p-actual_vapor_pressure_kpa(t, rh))*1000/(R_DRY*(t+273.15))
 
 def greenhouse_balance(r: GreenhouseBalance):
     target_w = humidity_ratio(r.target_temp_c,r.target_rh_percent,r.pressure_kpa)
     outside_w = humidity_ratio(r.outdoor_temp_c,r.outdoor_rh_percent,r.pressure_kpa)
-    rho_dry = (r.pressure_kpa-actual_vapor_pressure_kpa(r.target_temp_c, r.target_rh_percent))*1000/(R_DRY*(r.target_temp_c+273.15))
+    rho_dry = dry_air_density(r.target_temp_c, r.target_rh_percent, r.pressure_kpa)
     delta_w = target_w-outside_w
     removal = r.background_airflow_m3_h*rho_dry*delta_w
     residual = r.moisture_generation_kg_h-r.dehumidifier_kg_h-removal

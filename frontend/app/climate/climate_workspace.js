@@ -21,6 +21,7 @@ import { climateMeasurementFields as fields, collectClimateReports } from "./cli
 import { createClimateSession } from "./climate_session.js";
 import { mountApprovedSettings } from "./climate_approved_settings.js";
 import { storageGet } from "../storage.js";
+import { saveLatestClimateReading } from "./report_archive.js";
 import { climateDefaultReading, lightPairs } from "./climate_shared_context.js";
 import { farmerReportText } from "../farmer_report.js";
 
@@ -347,6 +348,7 @@ export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onPr
       if (!session.accept(revision, submitted, data)) return false;
       renderReading(data);
       refreshOverview();
+      saveLatestClimateReading(data);
       onReading?.(data);
       q("climateExport").disabled = q("climateCopy").disabled = q("climatePrint").disabled = q("climatePdf").disabled = false;
       q("climateStatus").textContent = t(save ? (data.inserted ? "readingSaved" : "alreadySaved") : "done");
