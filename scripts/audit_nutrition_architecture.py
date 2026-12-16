@@ -804,10 +804,26 @@ for (const file of paths) {
     const tree = espree.parse(source, {ecmaVersion: "latest", sourceType: "module", loc: true, range: true});
     const resolved = new Map();
     const initializers = new Map();
+    const immutableInitializers = new Map();
+    const constDeclarations = new Set();
+    function findConstDeclarations(node) {
+      if (!node || typeof node.type !== "string") return;
+      if (node.type === "VariableDeclaration" && node.kind === "const") {
+        for (const item of node.declarations) if (item.id.type === "Identifier") constDeclarations.add(item.start);
+      }
+      for (const child of Object.values(node)) {
+        if (Array.isArray(child)) child.forEach(findConstDeclarations);
+        else if (child && typeof child === "object" && child.type) findConstDeclarations(child);
+      }
+    }
+    findConstDeclarations(tree);
     for (const scope of lexical.analyze(tree, {ecmaVersion: 2024, sourceType: "module"}, file).scopes) {
       for (const ref of scope.references) {
         const defs = ref.resolved?.defs || [];
-        if (defs.length === 1 && defs[0].node?.init) initializers.set(ref.identifier.start, defs[0].node.init);
+        if (defs.length === 1 && defs[0].node?.init) {
+          initializers.set(ref.identifier.start, defs[0].node.init);
+          if (constDeclarations.has(defs[0].node.start)) immutableInitializers.set(ref.identifier.start, defs[0].node.init);
+        }
         if (defs.length === 1) resolved.set(ref.identifier.start,
           {type: defs[0].type, line: defs[0].name.loc.start.line, name: ref.identifier.name});
       }
@@ -822,11 +838,22 @@ for (const file of paths) {
         }
       }
     }
-    function stringBranches(node) {
-      if (node?.type === "Literal" && typeof node.value === "string") return [node.value];
-      if (node?.type !== "ConditionalExpression") return null;
-      const yes = stringBranches(node.consequent), no = stringBranches(node.alternate);
-      return yes && no ? [...yes, ...no] : null;
+    // Enumerate only finite string expressions; never evaluate conditions, calls or mutable values.
+    function stringBranches(node, depth = 0) {
+      if (!node || depth > 16) return null;
+      if (node.type === "Literal" && typeof node.value === "string") return [node.value];
+      const next = value => stringBranches(value, depth + 1);
+      if (node.type === "Identifier") return next(immutableInitializers.get(node.start));
+      if (node.type === "ConditionalExpression") {
+        const yes = next(node.consequent), no = next(node.alternate);
+        return yes && no && yes.length + no.length <= 64 ? [...new Set([...yes, ...no])] : null;
+      }
+      if (node.type === "BinaryExpression" && node.operator === "+") {
+        const left = next(node.left), right = next(node.right);
+        return left && right && left.length * right.length <= 64
+          ? [...new Set(left.flatMap(a => right.map(b => a + b)))] : null;
+      }
+      return null;
     }
     function visit(n, parent) {
       if (!n || typeof n.type !== "string") return;
@@ -910,6 +937,21 @@ for (const file of paths) {
             site.producer = resolved.get(n.right.callee?.start ?? n.right.start);
           }
           if (key === "t" || key === "createElement") site.alternatives = stringBranches(n.arguments?.[0]);
+          if (key === "t") {
+            const arg = n.arguments?.[0];
+            if (arg?.type === "CallExpression" && arg.callee.type === "Identifier" && arg.arguments.length === 1) {
+              site.keyArgument = {name: arg.callee.name, definition: resolved.get(arg.callee.start), alternatives: stringBranches(arg.arguments[0])};
+            }
+            if (arg?.type === "BinaryExpression" && arg.operator === "+" && arg.left.type === "Identifier") {
+              site.keySuffix = {name: arg.left.name, definition: resolved.get(arg.left.start), alternatives: stringBranches(arg.right)};
+            }
+          }
+          if (key === "innerHTML" && n.right) {
+            const rhs = n.right.type === "Identifier" ? immutableInitializers.get(n.right.start) : n.right;
+            if (rhs?.type === "Literal" && typeof rhs.value === "string") {
+              site.staticMarkup = {literal: rhs.value, line: rhs.loc.start.line};
+            }
+          }
         }
       }
       for (const child of Object.values(n)) {
@@ -1145,6 +1187,22 @@ def classify_nutrition_sites(root, report):
                 match = re.match(r't\(farmerKey\+"([\w.]+)"\s*[,)]', code)
                 if match:
                     proof = evidence(prefix.group(1) + match.group(1))
+            if not proof and prefix:
+                key_arg, suffix = row.get("keyArgument", {}), row.get("keySuffix", {})
+                values = None
+                if (path == "frontend/app/farmer_preparation_report.js" and key_arg.get("name") == "key"
+                        and key_arg.get("alternatives") and (key_arg.get("definition") or {}).get("type") == "Variable"
+                        and "key=name=>farmerReportPrefix+name;" in preparation
+                        and imports.get((path, "farmerReportPrefix")) == "frontend/i18n/nutrition.js"):
+                    values = key_arg["alternatives"]
+                elif (suffix.get("name") == "farmerKey" and suffix.get("alternatives")
+                        and (suffix.get("definition") or {}).get("type") == "ImportBinding"
+                        and imports.get((path, "farmerKey")) == "frontend/i18n/nutrition.js"):
+                    values = suffix["alternatives"]
+                if values:
+                    options = [evidence(prefix.group(1) + value) for value in values]
+                    if all(options):
+                        proof = {"alternatives": options, "prefix_owner": "frontend/i18n/nutrition.js"}
             if not proof and row.get("alternatives"):
                 options = []
                 for value in row["alternatives"]:
@@ -1172,6 +1230,14 @@ def classify_nutrition_sites(root, report):
             # Only the DOM construction site is attributed here. Text, style and events are separate rows.
             proof = {"constructor": code, "scope": row["owner"]}
             status = "Required independent responsibility"
+        elif kind == "innerHTML" and (row.get("staticMarkup") or {}).get("literal"):
+            markup = row["staticMarkup"]["literal"]
+            # Static, source-owned presentation only. Dynamic templates remain open.
+            if (markup and not re.search(r"<\s*(?:script|iframe|object|embed)\b|\son[a-z]+\s*=|(?:javascript|vbscript)\s*:", markup, re.I)
+                    and not re.search(r"\$\{", markup)):
+                proof = {"operation": "source-owned literal markup", "literal_line": row["staticMarkup"]["line"],
+                         "scope": row["owner"], "length": len(markup)}
+                status = "Required independent responsibility"
         elif kind in {"innerHTML", "textContent"} and re.fullmatch(r'.+\.(?:innerHTML|textContent)\s*=\s*"(?:—|-|)"', code):
             proof = {"operation": "clear or empty display marker", "scope": row["owner"]}
             status = "Required independent responsibility"
