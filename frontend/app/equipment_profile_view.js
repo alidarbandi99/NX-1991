@@ -1,4 +1,4 @@
-import { stockWiredFieldLabel } from "../i18n/nutrition.js";
+import { stockWiredFieldLabel } from "../i18n/industrial_labels_v1.js";
 import { dispatchControlEvent } from "./dom.js";
 import { storageBackend, readStoredJson, writeStoredJson, isStoredFingerprint } from "./storage.js";
 import { industrialText, industrialError, diagnosticLabel, diagnosticWarning } from "./industrial_display.js";

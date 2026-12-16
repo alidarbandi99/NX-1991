@@ -1,7 +1,7 @@
 """Irrigation water screening. No automatic dosing or soil input."""
 import math
 
-from .science_reference.lab_bands import BANK, LABEL, band_text, classify
+from ..science_reference.lab_bands import BANK, LABEL, band_text, classify
 
 
 def water_thresholds(report):

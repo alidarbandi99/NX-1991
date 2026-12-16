@@ -7,11 +7,11 @@ import math
 from itertools import combinations
 
 from . import stock_solubility
-from .chemistry import Fertilizer
-from .material_quality import assay_fingerprint as assay_fingerprint
-from .material_quality import audit_material
-from .material_quality import catalogue_reference_material as catalogue_reference_material
-from .nutrition_calculation import compute_solution
+from .nutrition.assay_v1 import Fertilizer
+from .nutrition.assay_v1 import assay_fingerprint as assay_fingerprint
+from .nutrition.assay_v1 import audit_material
+from .nutrition.assay_v1 import catalogue_reference_material as catalogue_reference_material
+from .nutrition.analysis_v1 import compute_solution
 from .snapshot_identity import material_fingerprint
 from .stock_acid import AcidProduct as AcidProduct
 from .stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice

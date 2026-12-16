@@ -6,11 +6,10 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from horticalc.chemistry import ALLOWED_TARGET_KEYS
-from horticalc.plant_tissue import TissueRequest
 from horticalc.priority_solver import MIN_PRIORITY
-from horticalc.science_reference.soil_interpreter import diagnose_manual
+from horticalc.soil.public_v1 import soil_diagnostic_context_v1
 from horticalc.solver_config import DEFAULT_TARGET_PRIORITY
-from horticalc.tissue_diagnosis import DiagnosisRequest, diagnose
+from horticalc.tissue.public_v1 import DiagnosisRequest, TissueRequest, tissue_diagnostic_context_v1
 
 
 class LabNutritionContext(BaseModel):
@@ -27,12 +26,7 @@ class LabNutritionContext(BaseModel):
 
 
 def _soil_findings(data):
-    report = diagnose_manual(data)
-    for row in report["operational_assessment"]:
-        # Unknown extraction, conflicting references and regional screens are not
-        # adequate evidence for altering even an optimization priority.
-        if row["mode"] != "matched_reference" or row["disagreement"]:
-            continue
+    for row in soil_diagnostic_context_v1(data):
         key = {"NO3_N": "N_NO3", "NH4_N": "N_NH4"}.get(row["key"], row["key"])
         if key == "N_total":  # total soil nitrogen is a reserve, not available N
             continue
@@ -54,7 +48,7 @@ def _soil_findings(data):
 
 
 def _tissue_findings(data):
-    report = diagnose(data)
+    report = tissue_diagnostic_context_v1(data)
     for row in report["rows"]:
         key = "N_total" if row["element"] == "N" else row["element"]
         direction = {

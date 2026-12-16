@@ -1,5 +1,5 @@
 import { solarTitle, solarDays, solarCaptions } from "../i18n/solar_calendar.js";
-import { localDay, validDay } from "./dashboard_data.js";
+import { localDay, validDay } from "./civil_day.js";
 
 const dayMs = 86400000;
 const numericDate = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", {

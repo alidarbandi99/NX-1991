@@ -1,7 +1,7 @@
 import { byId as q } from "./element_lookup.js";
 // Mobile presentation of the existing dashboard's measured evidence. No independent scientific engine or bank.
 import { climateJournalPoints, readClimateDayV1 } from "./climate/index.js";
-import { localDay } from "./dashboard_data.js";
+import { localDay } from "./civil_day.js";
 const SVG="http://www.w3.org/2000/svg";
 const set=(id,value)=>{const node=q(id);node.removeAttribute("data-i18n");node.textContent=value;};
 const from=(id,source)=>set(id,q(source).textContent);

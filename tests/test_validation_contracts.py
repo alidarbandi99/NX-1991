@@ -82,7 +82,7 @@ def test_one_irls_iteration_performs_the_initial_solve() -> None:
 
 
 def test_empty_injected_fertilizer_mapping_is_not_replaced(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("horticalc.solver.load_fertilizers", lambda: pytest.fail("unexpected load"))
+    monkeypatch.setattr("horticalc.solver_problem.load_fertilizers", lambda: pytest.fail("unexpected load"))
     with pytest.raises(KeyError, match="Unknown fertilizer"):
         solve_recipe_data(
             {

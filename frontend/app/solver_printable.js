@@ -1,4 +1,4 @@
-import { deliveryBlockedText, deliveryReasonLabel, farmerReportPrefix as farmerKey, preparationFindingLabel, stockChemistryStatusLabel } from "../i18n/nutrition.js";
+import { deliveryBlockedText, deliveryReasonLabel, farmerReportPrefix as farmerKey } from "../i18n/nutrition.js"; import { preparationFindingLabel, stockChemistryStatusLabel } from "../i18n/industrial_labels_v1.js";
 import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { inventoryRow, solverTargetRow } from "./solver_result_rows.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
@@ -6,7 +6,7 @@ import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "./constants.js";
 import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts, formatDisplayList, nutrientSymbol } from "./formatting.js";
 import { solverResultDisplayKeys } from "./solver_payload.js";
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
-import { buildStockClipboardText } from "./stock_report_model.js";
+import { buildStockClipboardText } from "./industrial/report_v1.js";
 import { compactFertilizerLabel } from "./fertilizer_identity.js";
 import { farmerPreparationSection } from "./farmer_preparation_report.js";
 import { reportNumber, reportQuantity, reportDoseRows, reportSectionText } from "./farmer_report_format.js";

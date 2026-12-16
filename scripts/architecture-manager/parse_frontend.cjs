@@ -21,9 +21,9 @@ for(const file of input.files){
       ast.walkDecls(d=>{let parents=[];for(let p=d.parent;p&&p.type!=='root';p=p.parent)parents.unshift(p.type==='rule'?p.selector:'@'+p.name+' '+p.params);res.css.push({line:d.source.start.line,property:d.prop,value:d.value,important:!!d.important,scope:parents});});
     }else{
       let ast;try{ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'module',locations:true,allowHashBang:true});}catch(e){if(!file.endsWith('.cjs'))throw e;ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'script',locations:true,allowHashBang:true});}
-      function ref(n,kind){if(n?.type==='Literal'&&typeof n.value==='string'){res.imports.push({value:n.value,kind,line:n.loc.start.line,start:Buffer.byteLength(source.slice(0,n.start)),end:Buffer.byteLength(source.slice(0,n.end))});}else res.dynamic.push({line:n?.loc?.start?.line||0,kind});}
+      function ref(n,kind,symbols=[]){if(n?.type==='Literal'&&typeof n.value==='string'){res.imports.push({value:n.value,kind,symbols,line:n.loc.start.line,start:Buffer.byteLength(source.slice(0,n.start)),end:Buffer.byteLength(source.slice(0,n.end))});}else res.dynamic.push({line:n?.loc?.start?.line||0,kind});}
       walk(ast,n=>{
-        if(['ImportDeclaration','ExportNamedDeclaration','ExportAllDeclaration'].includes(n.type)&&n.source)ref(n.source,n.type);
+        if(['ImportDeclaration','ExportNamedDeclaration','ExportAllDeclaration'].includes(n.type)&&n.source)ref(n.source,n.type,(n.specifiers||[]).map(s=>s.type==='ImportDefaultSpecifier'?'default':name(s.imported||s.local)||'*'));
         if(n.type==='ImportExpression')ref(n.source,'dynamic-import');
         if(n.type==='CallExpression'&&name(n.callee)==='require')ref(n.arguments[0],'require');
         if(n.type==='NewExpression'&&name(n.callee)==='URL'&&source.slice(n.start,n.end).includes('import.meta.url'))ref(n.arguments[0],'relative-url');

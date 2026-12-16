@@ -4,6 +4,7 @@ import math
 
 from .material_quality import audit_material, material_family
 from .nutrient_diagnostics import target_deltas as target_deltas
+from .nutrition.public_v1 import delivery_snapshot_v1
 from .recommendation_review import _delivered_fit_inventory as _delivered_fit_inventory
 from .recommendation_review import _delivery_checks as _delivery_checks
 from .recommendation_review import _farmer_rank as _farmer_rank
@@ -13,11 +14,6 @@ from .solver import solve_recipe_data
 from .solver_problem import _fertilizer_element_contrib_per_g, _fertilizer_stock_kg
 from .solver_review import farmer_fit_score as farmer_fit_score
 from .solver_review import farmer_form_review_enabled, unallocated_nitrogen_forms
-from .stock_acid import AcidProduct
-from .stock_models import StockSettings, StockWater
-from .stock_compatibility import CHELATES, METAL_SALTS, metal_form
-from .stock_delivery_balance import dilute_stock_water
-from .stock_solutions import plan_stock_solutions
 from .validation import non_negative_float
 
 
@@ -26,14 +22,7 @@ def _delivery_inputs(recipe, result, settings):
         settings = settings.model_copy(update={"fractional_allocation": True})
     if settings.irrigation_acid:
         settings = settings.model_copy(update={"acid_targets_mg_l": recipe.get("targets", {})})
-    delivery_recipe = {
-        "liters": result["liters"],
-        "fertilizers": result["fertilizers"],
-        "ph_adjuster_names": recipe.get("ph_adjuster_names", []),
-        "urea_as_nh4": recipe.get("urea_as_nh4", False),
-        "inventory_uncertainty": recipe.get("inventory_uncertainty"),
-    }
-    return delivery_recipe, settings
+    return delivery_snapshot_v1(recipe, result), settings
 
 
 def solve_with_delivery_water(
@@ -45,6 +34,8 @@ def solve_with_delivery_water(
     solver materials. Empty tanks are not counted. Unknown evidence stays unknown.
     A nonconvergent or incomplete plan is never an approved delivery.
     """
+    from .industrial.public_v1 import StockWater, dilute_stock_water, review_recipe_v1
+
     source_water = StockWater(
         mg_per_l=water_profile_data.get("mg_per_l") or {},
         ro_mg_per_l=water_profile_data.get("ro_mg_per_l"),
@@ -64,8 +55,9 @@ def solve_with_delivery_water(
         ).to_dict()
         delivery_recipe, settings = _delivery_inputs(recipe, result, stock_settings)
         try:
-            plan = plan_stock_solutions(
+            plan = review_recipe_v1(
                 delivery_recipe,
+                delivery_recipe.fingerprint,
                 source_water,
                 settings,
                 ferts,
@@ -139,12 +131,14 @@ def solve_nutrition(
 
 def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
     """Use the same delivered inventory and bounds review for manual and bank-assisted solves."""
+    from .industrial.public_v1 import metal_form, review_recipe_v1
+
     delivery_recipe, settings = _delivery_inputs(recipe, result, settings)
     plan = None
     error = None
     try:
-        plan = plan_stock_solutions(
-            delivery_recipe, source_water, settings, ferts, mm, suggest_assignments=settings.mode != "direct"
+        plan = review_recipe_v1(
+            delivery_recipe, delivery_recipe.fingerprint, source_water, settings, ferts, mm, suggest_assignments=settings.mode != "direct"
         )
     except (ValueError, OverflowError) as exc:
         error = str(exc)
@@ -244,6 +238,8 @@ def farmer_stock_only(recipe, settings):
 
 def _stock_acid_doses(plan, register_products):
     """Use only the existing planner's measured-water pretreatment estimates."""
+    from .industrial.public_v1 import AcidProduct
+
     if not plan or not plan["complete"]:
         return None
     treatments = [
@@ -275,6 +271,8 @@ def reconcile_farmer_stock_acid(
     recipe, settings, result_data, *, resolve_water_profile, get_fertilizers, get_molar_masses, register_products
 ):
     """Repeat the single existing solver with the planner's fixed acid doses, not a second chemistry engine."""
+    from .industrial.public_v1 import StockWater
+
     source_water = StockWater(**resolve_water_profile())
     base_recipe, base_settings = recipe, settings
     doses = {}
@@ -342,6 +340,8 @@ def reconcile_farmer_stock_acid(
 
 def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settings=None, balance_farmer_draft=False):
     """Compare bank, focused bank and farmer-selected candidates using one solver."""
+    from .industrial.public_v1 import CHELATES, METAL_SALTS, StockSettings, StockWater, metal_form
+
     if water_profile_data is None:
         raise ValueError("Provide the current water analysis for an automatic proposal")
     if not recipe.get("targets"):

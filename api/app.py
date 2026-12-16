@@ -84,7 +84,7 @@ from horticalc.injection_session import SessionPreviewSettings as SessionPreview
 from horticalc.injection_session import preview_injection_session
 from horticalc.injection_trace import SessionTraceSettings as SessionTraceSettings
 from horticalc.injection_trace import preview_session_trace
-from horticalc.inventory_uncertainty import validate_inventory_options
+from horticalc.nutrition.inventory_uncertainty import validate_inventory_options
 from horticalc.lab_nutrition import LabNutritionContext as LabNutritionContext
 from horticalc.lab_nutrition import apply_lab_priorities, mark_lab_draft, restrict_lab_proposal
 from horticalc.lab_nutrition import mark_tissue_wue_draft as _mark_tissue_wue_draft

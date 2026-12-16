@@ -5,7 +5,7 @@ import { labelsFor } from "../i18n/runtime.js";
 import { downloadJson } from "./download.js";
 import { renderWalk } from "./atlas_farmer_report.js";
 import { mountAtlasInputEditors } from "./land_inputs.js";
-import { localDay } from "./dashboard_data.js";
+import { localDay } from "./civil_day.js";
 import { bindCropSuggestions } from "./crop_suggestions.js";
 import { workspaceHelp } from "./workspace_help.js";
 import { renderAtlasSoilHistory, SOIL_SAMPLE_CHANGE } from "./soil/soil_atlas_history.js";

@@ -11,6 +11,7 @@ on:
       - 'tests/test_science_modules.py'
       - 'tests/test_water_royan.py'
       - 'src/horticalc/water_lab*.py'
+      - 'src/horticalc/water_lab/**'
       - 'tests/test_soil_lab_analytics.py'
       - 'tests/test_climate_*.py'
       - 'tests/test_soil_report_en.py'

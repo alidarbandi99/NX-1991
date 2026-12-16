@@ -9,9 +9,9 @@ from functools import lru_cache
 from importlib.resources import files
 from math import isclose, isfinite
 
-from .material_quality import assay_fingerprint, audit_material, catalogue_reference_material, material_family
+from .nutrition.assay_v1 import assay_fingerprint, audit_material, catalogue_reference_material, material_family
 from .snapshot_identity import material_fingerprint
-from .solution_temperature import validate_temperature_order
+from .nutrition.equilibrium_v1 import validate_temperature_order
 
 
 @lru_cache(maxsize=1)

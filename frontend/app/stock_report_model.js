@@ -1,4 +1,4 @@
-import { preparationFindingLabel, stockSolubilityStatusLabel, stockSolubilityReasonLabel, stockSeverityLabel, stockSolubilitySourceBasisLabel, stockTemperatureCoverageLabel } from "../i18n/nutrition.js";
+import { preparationFindingLabel, stockSolubilityStatusLabel, stockSolubilityReasonLabel, stockSeverityLabel, stockSolubilitySourceBasisLabel, stockTemperatureCoverageLabel } from "../i18n/industrial_labels_v1.js";
 import { acidAccountingQuantities, irrigationAcidLines } from "./stock_acid_report.js";
 import { buildAlignedRows, buildDoseTable, roundDisplaySignificant } from "./formatting.js";
 import { manualECReportLines } from "./stock_ec_report.js";

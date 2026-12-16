@@ -1,4 +1,4 @@
-import { deliveryBlockedText, preparationFindingLabel, stockChemistryStatusLabel, stockSolubilityStatusLabel, solverAlternativeLabel, solverRemedyStatusLabel } from "../i18n/nutrition.js";
+import { deliveryBlockedText, solverAlternativeLabel, solverRemedyStatusLabel } from "../i18n/nutrition.js"; import { preparationFindingLabel, stockChemistryStatusLabel, stockSolubilityStatusLabel } from "../i18n/industrial_labels_v1.js";
 import { solverTargetRow } from "./solver_result_rows.js";
 import { appendFertilizerIdentity } from "./fertilizer_controls.js";
 import { formatFixedDecimal, parseAssayInput } from "./formatting.js";

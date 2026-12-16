@@ -460,7 +460,7 @@ def test_ble_receipt_durable_ingestion_rejects_replayed_frame(
 ):
     from types import SimpleNamespace
 
-    monkeypatch.setattr("horticalc.injection_session.time", SimpleNamespace(time=lambda: 101))
+    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: 101))
     payload, key = _payload(api_client)
     prepared = _request(api_client, payload, "ble", "claim", "owner", 1, 0)
     settings = payload["session_preview"]
@@ -495,7 +495,7 @@ def test_fresh_signed_frame_cannot_confirm_old_receipt_again(api_client, monkeyp
     from types import SimpleNamespace
 
     clock = [101.0]
-    monkeypatch.setattr("horticalc.injection_session.time", SimpleNamespace(time=lambda: clock[0]))
+    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: clock[0]))
     payload, key = _payload(api_client)
     prepared = _request(api_client, payload, "ble", "claim", "owner", 1, 0)
     settings = payload["session_preview"]

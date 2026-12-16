@@ -2,7 +2,7 @@ import pytest
 
 from horticalc.data_io import load_molar_masses
 from horticalc.water_lab import interpret_water_sample
-from horticalc.water_lab_analytics import iwqi, ussl
+from horticalc.water_lab.analytics import iwqi, ussl
 
 
 def test_iwqi_published_weights_and_exact_interior():

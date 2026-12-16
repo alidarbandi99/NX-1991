@@ -3,6 +3,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Dict
 
+from .water_species import ALLOWED_WATER_KEYS as ALLOWED_WATER_KEYS
+from .water_species import OXIDE_FERTILIZER_COLS as OXIDE_FERTILIZER_COLS
+from .water_species import TRACE_ELEMENT_KEYS as TRACE_ELEMENT_KEYS
+
+
 @dataclass(frozen=True)
 class Fertilizer:
     name: str
@@ -19,9 +24,7 @@ class Fertilizer:
 
 
 N_FERTILIZER_FORM_COLS = ("NO3", "NH4", "UREA")
-OXIDE_FERTILIZER_COLS = ("P2O5", "K2O", "CaO", "MgO", "Na2O")
 OTHER_FERTILIZER_FORM_COLS = ("SO4", "Cl", "CO3", "HCO3", "SiO2")
-TRACE_ELEMENT_KEYS = ("Fe", "Mn", "Cu", "Zn", "B", "Mo")
 
 COMP_COLS: list[str] = [
     *N_FERTILIZER_FORM_COLS,
@@ -63,26 +66,6 @@ OXIDE_TOTAL_KEYS = [
     "SiO2",
 ]
 
-ALLOWED_WATER_KEYS = {
-    "NH4",
-    "NO3",
-    "PO4",
-    "P",
-    "SO4",
-    "S",
-    "K",
-    "Ca",
-    "Mg",
-    "Na",
-    "Cl",
-    "HCO3",
-    "CO3",
-    "CaCO3",
-    "KH",
-    *TRACE_ELEMENT_KEYS,
-    *OXIDE_FERTILIZER_COLS,
-    "SiO2",
-}
 
 ALLOWED_TARGET_KEYS = {
     "N_total",

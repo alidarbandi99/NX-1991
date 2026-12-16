@@ -39,4 +39,14 @@ with tempfile.TemporaryDirectory() as td:
     css=(out/'frontend/styles/soil-mobile.css').read_text()
     assert 'var(--ag-type-size-12px, 12px)' in css and 'font-size:13px' in css
     assert 'font-size:12px' in (src/'frontend/styles/soil-mobile.css').read_text()
+with tempfile.TemporaryDirectory() as td:
+    t=Path(td);src=t/'original';src.mkdir()
+    put(src,'src/horticalc/metrics.py','from typing import TYPE_CHECKING as TC\nif TC:\n    from .solver import X\nelse:\n    from .chemistry import Y\n')
+    put(src,'src/horticalc/solver.py','from .metrics import M')
+    put(src,'src/horticalc/chemistry.py','from .metrics import M')
+    run('audit',src,'--report',t/'report.json')
+    report=json.loads((t/'report.json').read_text())
+    assert len(report['metrics']['type_only'])==1
+    assert report['cycles']==[['src/horticalc/chemistry.py','src/horticalc/metrics.py']]
+    assert report['metrics']['physical_locations']['src/horticalc/metrics.py']=='shared-parent'
 print('PASS: relocation, Unicode import offsets, token repair, protected consumer rejection, input preservation, verify, guard, static markup reads, inline overrides and fixed point')

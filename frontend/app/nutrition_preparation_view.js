@@ -1,7 +1,7 @@
 import { dispatchControlEvent, commitControlEdit } from "./dom.js";
 import { preferenceIds, batchVolumeControlId } from "./settings_routes.js";
 // Views of existing volume and stock controls; no separate calculation or settings state.
-import { farmerBatchLiters } from "./farmer_stock_settings.js";
+import { farmerBatchLiters } from "./industrial/settings_v1.js";
 
 function applyRecipeVolume({q,units}, liters, unit=units.volumeUnit) {
   const source=q(batchVolumeControlId);

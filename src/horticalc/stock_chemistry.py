@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import math
-from .material_quality import audit_materials
-from .nutrition_calculation import compute_solution
-from .solution_chemistry import solution_chemistry_report, source_water_chemistry
-from .solution_equilibrium import DeliveryError, assess_solution, chemistry
+from .nutrition.assay_v1 import audit_materials
+from .nutrition.analysis_v1 import compute_solution
+from .nutrition.equilibrium_v1 import solution_chemistry_report, source_water_chemistry
+from .nutrition.equilibrium_v1 import DeliveryError, assess_solution, chemistry
 from .stock_models import ChemistryStream as ChemistryStream
 from .stock_models import InventoryChemistryEvidence as InventoryChemistryEvidence
 from .stock_models import StockChemistryPoint as StockChemistryPoint

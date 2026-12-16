@@ -64,8 +64,8 @@ def scan(root):
         for x in (base,base+'.js',base+'/index.js'):
             if x in files:return x
         return ''
-    def edge(p,t,line,kind):
-        if t and t in files: edges.append({'from':p,'to':t,'line':line,'kind':kind})
+    def edge(p,t,line,kind,bindings=None):
+        if t and t in files: edges.append({'from':p,'to':t,'line':line,'kind':kind,'bindings':bindings or []})
     runtime=[p for p in files if owner(p)!='evidence' and not match(p,['frontend/vendor/**','frontend/fonts/**','frontend/references/**','assets/**'])]
     for p in files:
         if owner(p)=='unknown':issue('unknown-file-owner',p,0,'No exact project ownership rule matches')
@@ -77,6 +77,20 @@ def scan(root):
         if p.endswith('.py'):
             try:t=ast.parse(s,filename=p)
             except SyntaxError as e:issue('parse-error',p,e.lineno or 0,str(e));continue
+            # Exclude only the guarded suite, never the runtime else suite.
+            guards = {a.asname or a.name for node in t.body if isinstance(node, ast.ImportFrom)
+                      and node.module == 'typing' for a in node.names if a.name == 'TYPE_CHECKING'}
+            modules = {a.asname or a.name for node in t.body if isinstance(node, ast.Import)
+                       for a in node.names if a.name == 'typing'}
+            type_only = set()
+            for node in ast.walk(t):
+                if not isinstance(node, ast.If):
+                    continue
+                test = node.test
+                if ((isinstance(test, ast.Name) and test.id in guards) or
+                    (isinstance(test, ast.Attribute) and test.attr == 'TYPE_CHECKING'
+                     and isinstance(test.value, ast.Name) and test.value.id in modules)):
+                    type_only.update(child for stmt in node.body for child in ast.walk(stmt))
             for n in ast.walk(t):
                 if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):
                     symbols.append({'path':p,'line':n.lineno,'name':n.name,'owner':owner(p),'kind':type(n).__name__})
@@ -91,7 +105,7 @@ def scan(root):
                             b=(prefix/Path(mod.replace('.','/'))).as_posix(); opts=[b+'.py',b+'/__init__.py']
                         else:opts=[q for b in (mod.replace('.','/'),'src/'+mod.replace('.','/')) for q in (b+'.py',b+'/__init__.py')]
                         dest=next((x for x in opts if x in files),None)
-                        if dest:edge(p,dest,n.lineno,'python-import')
+                        if dest:edge(p,dest,n.lineno,'type-only' if n in type_only else 'python-import', [a.name for a in n.names] if isinstance(n,ast.ImportFrom) else ['*'])
                         elif (isinstance(n,ast.ImportFrom) and n.level and mod) or mod.startswith('horticalc.'):issue('unresolved-python-import',p,n.lineno,mod)
         elif p.endswith(('.html','.svg')):
             h=Markup();h.feed(s)
@@ -128,7 +142,7 @@ def scan(root):
                     if len({tuple(v) for v in placeholders.values()})>1:issue('catalog-placeholder-review',p,c['line'],{'key':key,'placeholders':placeholders})
         for n in r['imports']:
             dest=resolve(p,n['value']);n['target']=dest
-            if dest:edge(p,dest,n['line'],n['kind'])
+            if dest:edge(p,dest,n['line'],n['kind'],n.get('symbols'))
             elif dest=='':
                 builder = root/'scripts/build_offline_web.py'
                 if (p == 'frontend/runtime/client.js' and n['value'] == '../offline-sw.js'
@@ -157,11 +171,19 @@ def scan(root):
     for e in edges:
         a,b=owner(e['from']),owner(e['to'])
         if a!=b and a not in ('shared','evidence','unknown') and b not in ('shared','evidence','unknown'):
-            issue('cross-domain-interface-review',e['from'],e['line'],e,canonical_owner=b,known_public=e['to'] in PROFILE['domains'][b]['public'])
+            allowed = PROFILE.get('public_symbols', {}).get(e['to'])
+            public = e['to'] in PROFILE['domains'][b]['public']
+            if allowed is not None:
+                invalid = sorted(set(e['bindings'] or ['*']) - set(allowed))
+                if invalid:
+                    issue('private-symbol-import', e['from'], e['line'], invalid, destination=e['to'])
+                    public = False
+            issue('cross-domain-interface-review',e['from'],e['line'],e,canonical_owner=b,known_public=public)
     for p,line,t in token_uses:
         if t not in tokens:issue('token-definition-review',p,line,t)
     graph=collections.defaultdict(set)
-    for e in edges:graph[e['from']].add(e['to'])
+    for e in edges:
+        if e['kind'] != 'type-only':graph[e['from']].add(e['to'])
     # Iterative graph traversal; report SCCs by two-pass Kosaraju.
     visited=set();finish=[]
     for p in files:
@@ -189,7 +211,41 @@ def scan(root):
         for p in files:
             if match(p,[rule['source']]):issue('relocation-review',p,0,rule,canonical_owner=rule['owner'],destination=rule['destination']+Path(p).name)
     summary={'files':len(files),'owner_file_counts':dict(collections.Counter(file_owners.values())),'central_service_file_counts':{k:len(v) for k,v in central.items()},'symbols':len(symbols),'static_edges':len(edges),'sites':len(sites),'issues':len(issues),'issue_counts':dict(collections.Counter(x['kind'] for x in issues)),'cycles':len(cycles),'css_declarations':category['css_declarations'],'catalog_blocks':len(catalog_checks),'acceptance':'NOT ESTABLISHED; heuristic findings require semantic evidence'}
-    return {'summary':summary,'files':files,'owners':file_owners,'central_services':central,'catalog_checks':catalog_checks,'symbols':symbols,'sites':sites,'edges':edges,'issues':issues,'cycles':cycles},parsed_by
+    domains = set(PROFILE['domains']) - {'shared', 'unknown', 'evidence'}
+    locations = {}
+    layers = collections.defaultdict(list)
+    for path, domain in file_owners.items():
+        if domain not in domains:
+            continue
+        parent = str(Path(path).parent)
+        roots = PROFILE['domains'][domain]['canonical']
+        locations[path] = ('dedicated' if any(r.endswith('/') and path.startswith(r)
+                           and r not in {'frontend/app/', 'api/', 'src/horticalc/', 'src/horticalc/science_reference/'}
+                           for r in roots) else 'shared-parent' if parent in
+                           {'frontend/app','api','src/horticalc','frontend/i18n','frontend/styles','src/horticalc/science_reference'}
+                           else 'other-location')
+        for layer, pattern in {
+            'science': r'^(src/horticalc/|data/)', 'api': r'^api/',
+            'translation': r'^frontend/i18n/|/translations/', 'css': r'\.css$',
+            'ui': r'^frontend/app/', 'controller': r'controller|routes|handlers',
+            'storage': r'archive|storage|history|store|persistence',
+        }.items():
+            if re.search(pattern, path):
+                layers[layer].append(path)
+    cross = [x for x in issues if x['kind']=='cross-domain-interface-review']
+    metrics = {
+        'functional_owner_inventory':summary['owner_file_counts'],
+        'physical_locations':locations, 'layer_candidates_by_path':dict(layers),
+        'public_destination_candidates':sum(x['known_public'] for x in cross),
+        'private_review_candidates':sum(not x['known_public'] for x in cross),
+        'confirmed_unauthorized':None, 'authorized_shared_usage':None,
+        'shared_edges':[e for e in edges if owner(e['from']) in domains and owner(e['to'])=='shared'],
+        'duplicate_body_candidates':[v for v in duplicates.values() if len(v)>1],
+        'no_inbound_static_edge_candidates':sorted(set(runtime)-{e['to'] for e in edges}),
+        'runtime_cycle_candidates':cycles, 'type_only':[e for e in edges if e['kind']=='type-only'],
+        'semantic_review_coverage':None, 'acceptance':summary['acceptance'],
+    }
+    return {'metrics':metrics,'summary':summary,'files':files,'owners':file_owners,'central_services':central,'catalog_checks':catalog_checks,'symbols':symbols,'sites':sites,'edges':edges,'issues':issues,'cycles':cycles},parsed_by
 
 def relocate(root,report,parsed,moves):
     mapping={}; reasons=[]

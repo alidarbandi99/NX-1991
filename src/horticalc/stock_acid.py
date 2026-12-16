@@ -7,13 +7,13 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
-from .chemistry import Fertilizer
-from .material_quality import new_custom_catalogue_id, validate_assay_mass
-from .measured_water import shrink_bracket
-from .nutrition_calculation import compute_solution
-from .solution_chemistry import source_water_chemistry
-from .solution_equilibrium import DeliveryError, solve
-from .solution_temperature import temperature_supported
+from .nutrition.assay_v1 import Fertilizer
+from .nutrition.assay_v1 import new_custom_catalogue_id, validate_assay_mass
+from .nutrition.analysis_v1 import shrink_bracket
+from .nutrition.analysis_v1 import compute_solution
+from .nutrition.equilibrium_v1 import source_water_chemistry
+from .nutrition.equilibrium_v1 import DeliveryError, solve
+from .nutrition.equilibrium_v1 import temperature_supported
 from .stock_compatibility import _pair_risks
 
 

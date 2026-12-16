@@ -229,7 +229,7 @@ def test_full_simulation_request_api_uses_existing_prepared_reference(api_client
     reference = settings.reference.model_dump(mode="json")
     profile = settings.profile.model_dump(mode="json")
     now = reference["expires_at_s"] if fault == "expired" else 101.5
-    monkeypatch.setattr("horticalc.injection_session.time", SimpleNamespace(time=lambda: now))
+    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: now))
     if fault == "changed_reference":
         reference["setpoint_estimates"]["A"]["value"] += 1
     elif fault == "missing_binding":
@@ -257,7 +257,7 @@ def test_ble_full_claim_apply_stop_through_same_virtual_plc(api_client, monkeypa
     binding = profile.ble_binding
     clock = [101.25]
     monkeypatch.setattr(windows_ble, "time", SimpleNamespace(time=lambda: clock[0]))
-    monkeypatch.setattr("horticalc.injection_session.time", SimpleNamespace(time=lambda: clock[0]))
+    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: clock[0]))
     claim = _request(api_client, payload, "ble", "claim", "owner", 11, 0)
     apply = _request(api_client, payload, "ble", "apply_recipe", "owner", 12, 1)
     stop = _request(api_client, payload, "ble", "stop", "owner", 13, 2)

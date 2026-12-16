@@ -5,9 +5,9 @@ from typing import Any
 from fastapi import APIRouter
 
 from api.science_payload import ScienceRequest, science_input_errors
-from horticalc.data_io import load_molar_masses
+from horticalc.reference_io import load_molar_masses
 from horticalc.water_lab import UNITS, USES, interpret_water_sample
-from horticalc.water_lab_report import EQUIVALENT_CHARGES
+from horticalc.water_lab.report import EQUIVALENT_CHARGES
 
 router = APIRouter()
 

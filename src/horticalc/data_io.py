@@ -15,7 +15,7 @@ from functools import lru_cache
 from hashlib import sha256
 from importlib.resources import files
 from pathlib import Path
-from typing import Any, Callable, Dict
+from typing import Any, Dict
 
 import yaml
 
@@ -25,6 +25,15 @@ from .chemistry import COMP_COLS
 from .chemistry import Fertilizer as Fertilizer
 from .material_quality import _chemical_catalogue_ids, fertilizer_catalogue_id
 from .nutrient_profiles import normalize_nutrient_solution_data
+from .reference_io import MAX_YAML_BYTES as MAX_YAML_BYTES
+from .reference_io import MAX_YAML_DEPTH as MAX_YAML_DEPTH
+from .reference_io import MAX_YAML_NODES as MAX_YAML_NODES
+from .reference_io import BoundedSafeLoader as BoundedSafeLoader
+from .reference_io import _float_mapping as _float_mapping
+from .reference_io import _load_yaml as _load_yaml
+from .reference_io import _require_finite_numbers as _require_finite_numbers
+from .reference_io import load_molar_masses as load_molar_masses
+from .reference_io import safe_load_yaml as safe_load_yaml
 from .snapshot_identity import material_fingerprint
 from .validation import finite_float as _finite_float
 from .validation import percentage_float as _percentage_float
@@ -34,39 +43,6 @@ from .water_evidence import WaterValue, validate_water_values
 logger = logging.getLogger(__name__)
 # Windows readers may hold a handle that prevents atomic replacement of preferences.
 _preferences_file_lock = threading.RLock()
-
-MAX_YAML_BYTES = 1_048_576
-MAX_YAML_DEPTH = 64
-MAX_YAML_NODES = 10_000
-
-
-class BoundedSafeLoader(yaml.SafeLoader):
-    def __init__(self, stream: Any) -> None:
-        super().__init__(stream)
-        self._depth = 0
-        self._nodes = 0
-
-    def compose_node(self, parent: Any, index: Any) -> yaml.Node:
-        if self.check_event(yaml.AliasEvent):
-            raise yaml.YAMLError("YAML aliases are not supported")
-        self._depth += 1
-        self._nodes += 1
-        try:
-            if self._depth > MAX_YAML_DEPTH:
-                raise yaml.YAMLError("YAML nesting is too deep")
-            if self._nodes > MAX_YAML_NODES:
-                raise yaml.YAMLError("YAML document is too large")
-            return super().compose_node(parent, index)
-        finally:
-            self._depth -= 1
-
-
-def safe_load_yaml(stream: Any) -> Any:
-    loader = BoundedSafeLoader(stream)
-    try:
-        return loader.get_single_data()
-    finally:
-        loader.dispose()
 
 
 FERTILIZER_NAME_FIELDS = ("Düngername", "Duengername")
@@ -138,38 +114,6 @@ def _fertilizer_name_from_row(row: dict[str, str | None]) -> str:
     return ""
 
 
-def _require_finite_numbers(value: Any, location: str, *, _depth: int = 0, _nodes: list[int] | None = None) -> None:
-    if _depth > MAX_YAML_DEPTH:
-        raise ValueError(f"{location} is nested too deeply")
-    if _nodes is None:
-        _nodes = [0]
-    _nodes[0] += 1
-    if _nodes[0] > MAX_YAML_NODES:
-        raise ValueError(f"{location} contains too many values")
-    if isinstance(value, float) and not math.isfinite(value):
-        raise ValueError(f"{location} must contain only finite numbers")
-    if isinstance(value, dict):
-        for key, item in value.items():
-            _require_finite_numbers(item, f"{location}.{key}", _depth=_depth + 1, _nodes=_nodes)
-    elif isinstance(value, (list, tuple)):
-        for index, item in enumerate(value):
-            _require_finite_numbers(item, f"{location}[{index}]", _depth=_depth + 1, _nodes=_nodes)
-
-
-def _load_yaml(path: Path) -> dict:
-    if path.stat().st_size > MAX_YAML_BYTES:
-        raise ValueError(f"{path} exceeds the {MAX_YAML_BYTES}-byte YAML limit")
-    with path.open("r", encoding="utf-8") as f:
-        payload = safe_load_yaml(f)
-    if payload is None:
-        return {}
-    if not isinstance(payload, dict):
-        raise ValueError(f"{path} must contain a YAML mapping")
-    _require_finite_numbers(payload, str(path))
-    return payload
-
-
-
 def _save_yaml(path: Path, payload: dict) -> None:
     _require_finite_numbers(payload, str(path))
     content = yaml.safe_dump(payload, sort_keys=True, allow_unicode=True)
@@ -211,16 +155,6 @@ def save_user_preferences(payload: dict[str, Any]) -> None:
             preference_path,
             json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
         )
-
-
-def _float_mapping(
-    data: dict,
-    location: str,
-    validate_value: Callable[[Any, str], float] = _finite_float,
-) -> Dict[str, float]:
-    if not isinstance(data, dict):
-        raise ValueError(f"{location} must be a mapping")
-    return {str(key): validate_value(value, f"{location}.{key}") for key, value in data.items()}
 
 
 def _load_fertilizer_csv(
@@ -940,13 +874,6 @@ def save_fertilizers(
     _write_fertilizer_csv(fertilizers, csv_path, header)
 
 
-def load_molar_masses(path: Path | None = None) -> Dict[str, float]:
-    if path is None:
-        path = paths.app_root() / "data" / "molar_masses.yml"
-    data = _load_yaml(path)
-    return _float_mapping(data, f"{path}: molar masses", _positive_float)
-
-
 def load_water_profile_data(path: Path) -> dict:
     data = _load_yaml(path)
     raw_mg_per_l = data.get("mg_per_l")
@@ -1033,7 +960,7 @@ def save_water_profile(
 def load_recipe(path: Path, *, catalogue_loader=None) -> dict:
     recipe = _load_yaml(path)
     if recipe.get("stock_solution") is not None:
-        from .stock_models import migrate_stock_settings
+        from .industrial.public_v1 import migrate_stock_settings
 
         attachment = recipe["stock_solution"]
         recipe["stock_solution"] = migrate_stock_settings(attachment).model_dump()

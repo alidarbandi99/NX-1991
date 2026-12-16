@@ -5,7 +5,7 @@ import math
 import pytest
 
 from horticalc.data_io import load_molar_masses
-from horticalc.water_lab_report import EQUIVALENT_CHARGES
+from horticalc.water_lab.report import EQUIVALENT_CHARGES
 
 CASES = [
     (1.05, 7.15, [3.9, 2.2, 4.8, 4.3, 2.2, 4.3], 10.8, 10.9, "usual", "moderate", "adequate", "none"),

@@ -6,12 +6,12 @@ from typing import Annotated, Any, Dict, List, Optional
 
 from pydantic import BaseModel, BeforeValidator, Field, FiniteFloat, StrictBool
 
-from horticalc.injection_session import SessionPreviewSettings
-from horticalc.injection_trace import SessionTraceSettings
+from horticalc.industrial.settings_v1 import SessionPreviewSettings
+from horticalc.industrial.settings_v1 import SessionTraceSettings
 from horticalc.lab_nutrition import LabNutritionContext
-from horticalc.plant_tissue import TissueRequest
-from horticalc.stock_acid import AcidProduct, SupplementalAcidProduct
-from horticalc.stock_models import InjectionSettings, StockSettings
+from horticalc.tissue.public_v1 import TissueRequest
+from horticalc.industrial.settings_v1 import AcidProduct, SupplementalAcidProduct
+from horticalc.industrial.settings_v1 import InjectionSettings, StockSettings
 from horticalc.water_evidence import WaterValue
 
 MAX_COLLECTION_ITEMS = 1_000

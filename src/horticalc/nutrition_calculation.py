@@ -404,7 +404,7 @@ def compute_solution(
     )
 
     if recipe.get("inventory_uncertainty") is not None:
-        from .inventory_uncertainty import inventory_bounds
+        from .nutrition.inventory_uncertainty import inventory_bounds
 
         result.inventory_uncertainty = inventory_bounds(result, recipe["inventory_uncertainty"])
 

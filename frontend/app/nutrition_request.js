@@ -1,8 +1,8 @@
 import { readNutritionWater } from "./nutrition_water_payload.js";
-import { farmerBatchLiters, farmerAutomaticStockSettings } from "./farmer_stock_settings.js";
+import { farmerBatchLiters, farmerAutomaticStockSettings, manualAcidSolveSettings } from "./industrial/settings_v1.js";
 import { scaleAmountsByVolume } from "./scaling.js";
 import { buildSolvePayload as createSolvePayload } from "./solver_payload.js";
-import { manualAcidSolveSettings } from "./stock_acid_model.js";
+
 
 // Both proposal and final calculation consume the same projected stock draft.
 // Industrial flow and prepared inventory remain owned by the stock controller.

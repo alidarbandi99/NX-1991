@@ -1,18 +1,10 @@
 // Presentation-only summaries of actual, explicitly identified data.
-const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
-export function validDay(day) {
-  return typeof day === "string" && dayPattern.test(day) && Number.isFinite(Date.parse(day))
-    && new Date(day).toISOString().slice(0, 10) === day;
-}
-export function localDay(date = new Date()) {
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-}
+import { localDay, validDay } from "./civil_day.js";
+import { fieldKey } from "./atlas/field_v1.js";
+export { localDay, validDay, fieldKey };
 export function growthDay(planting, today) {
   if (!validDay(planting) || !validDay(today) || planting > today) return null;
   return Math.round((Date.parse(today) - Date.parse(planting)) / 86400000) + 1;
-}
-export function fieldKey(record) {
-  return record?.field ? (record.field.field_id||JSON.stringify([record.field.name,record.field.box,record.field.polygon??null])) : null;
 }
 export function irrigationEntry(timestamp, volume, now = Date.now()) {
   const parsed = Date.parse(timestamp);

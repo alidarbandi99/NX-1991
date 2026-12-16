@@ -7,6 +7,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 DOCS_DIR = ROOT / "docs"
 EXPECTED_DOCS = {
+    "NUTRITION-MASTER-ARCHITECTURE-FA.md",
     "api.md",
     "architecture.md",
     "cli.md",

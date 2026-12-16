@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from .chemistry import ALLOWED_TARGET_KEYS
-from .inventory_uncertainty import validate_inventory_options
+from .nutrition.inventory_uncertainty import validate_inventory_options
 from .nutrient_diagnostics import normalize_nutrient_bounds
 from .solution_chemistry import validate_solution_chemistry_schema
 from .solver_config import validate_solver_config
@@ -156,7 +156,7 @@ def normalize_nutrient_solution_data(
             raise ValueError(f"{_field_location(location, 'advisory_nutrient_bounds')} must be a boolean")
         result["advisory_nutrient_bounds"] = advisory
     if value.get("stock_solution") is not None:
-        from .stock_models import migrate_stock_settings
+        from .industrial.public_v1 import migrate_stock_settings
 
         result["stock_solution"] = migrate_stock_settings(value["stock_solution"]).model_dump()
     if "solution_chemistry" in value:

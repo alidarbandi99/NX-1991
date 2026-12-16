@@ -242,7 +242,7 @@ def test_virtual_plant_12_tanks_four_modes_real_api(api_client, monkeypatch, mod
     payload, key = _plant_payload(api_client, mode)
     session = payload["session_preview"]
     clock = [101.0]
-    monkeypatch.setattr("horticalc.injection_session.time", SimpleNamespace(time=lambda: clock[0]))
+    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: clock[0]))
     claim = _request(api_client, payload, "ble", "claim", "owner", 1, 0)
     plc = _PLC(claim)
     plant = _VirtualPlant(plc, 880)
@@ -386,7 +386,7 @@ def test_water_analysis_and_selected_crop_reaches_real_solver_and_stock_plan(api
 )
 def test_virtual_plant_detects_fault_without_motor_restart(api_client, monkeypatch, fault):
     payload, _ = _plant_payload(api_client, "proportional")
-    monkeypatch.setattr("horticalc.injection_session.time", SimpleNamespace(time=lambda: 101.0))
+    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: 101.0))
     claim = _request(api_client, payload, "ble", "claim", "owner", 1, 0)
     plc = _PLC(claim)
     plant = _VirtualPlant(plc, 880)
@@ -510,7 +510,7 @@ def test_short_fixed_irrigation_from_solver_to_counter_stop(api_client, monkeypa
     payload, key = _plant_payload(api_client, "fixed_session")
     session = payload["session_preview"]
     clock = [101.0]
-    monkeypatch.setattr("horticalc.injection_session.time", SimpleNamespace(time=lambda: clock[0]))
+    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: clock[0]))
     # Scale the actual solution to 125 mL so the entire cycle fits one lease.
     # Stock concentration, pump curves and carrier ratio are unchanged.
     recipe = payload["recipe"]
@@ -553,7 +553,7 @@ def test_proportional_replan_follows_changed_carrier_through_ble(api_client, mon
     payload, key = _plant_payload(api_client, "proportional")
     session = payload["session_preview"]
     clock = [101.0]
-    monkeypatch.setattr("horticalc.injection_session.time", SimpleNamespace(time=lambda: clock[0]))
+    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: clock[0]))
     claim = _request(api_client, payload, "ble", "claim", "owner", 1, 0)
     plc = _PLC(claim)
     plant = _VirtualPlant(plc, 880)
@@ -585,7 +585,7 @@ def test_mixed_solution_feedback_changes_both_virtual_motors(api_client, monkeyp
     """
     payload, key = _payload(api_client)
     clock = [101.0]
-    monkeypatch.setattr("horticalc.injection_session.time", SimpleNamespace(time=lambda: clock[0]))
+    monkeypatch.setattr("horticalc.injection_gateway.time", SimpleNamespace(time=lambda: clock[0]))
     payload["recipe"].update(
         osmosis_percent=100,
         water_mg_l={},

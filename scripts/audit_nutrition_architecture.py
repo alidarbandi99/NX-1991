@@ -747,10 +747,13 @@ const assets = [], runtimeTokens = [], bindings = [], published = [], handlers =
 // Track migrated helper calls separately from the historical controller census.
 const sharedOwnerCalls = [];
 const sharedOwnerSymbols = new Map([
+  ["frontend/app/nutrition/material_v1.js", new Set(["materialQualityLabel","createNutritionDiagnosticTranslator"])],
   ["frontend/app/dom.js", new Set(["createButton", "bindCheckboxProjection", "createTextElement"])],
   ["frontend/app/stock_scientific_contract.js", new Set(["finiteWithinScientificBounds"])],
   ["frontend/app/nutrition_result_values.js", new Set(["nutritionIonBalanceRows"])],
-  ["frontend/i18n/nutrition.js", new Set(["stockChemistryStatusLabel", "stockSolubilityStatusLabel", "stockSolubilityReasonLabel", "stockChemistryAllocationLabel", "materialQualityLabel", "stockCitricFormLabel", "stockAcidTemperatureLabel", "stockSeverityLabel", "nutritionIonColumnLabel", "nutritionOxideColumnLabel", "stockModeLabel", "stockWiredFieldLabel", "stockSolubilitySourceBasisLabel", "stockTemperatureCoverageLabel", "stockInjectionFindingLabel", "stockAcidIncompleteText", "stockPreparedProtectionText", "solverAlternativeLabel", "solverRemedyStatusLabel", "createNutritionMessageTranslator", "createNutritionDiagnosticTranslator"])],
+  ["frontend/i18n/nutrition.js", new Set(["materialQualityLabel", "nutritionIonColumnLabel", "nutritionOxideColumnLabel", "solverAlternativeLabel", "solverRemedyStatusLabel", "createNutritionMessageTranslator", "createNutritionDiagnosticTranslator"])],
+  ["frontend/i18n/industrial_labels_v1.js", new Set(["stockChemistryStatusLabel", "stockSolubilityStatusLabel", "stockSolubilityReasonLabel", "stockChemistryAllocationLabel", "stockCitricFormLabel", "stockAcidTemperatureLabel", "stockSeverityLabel", "stockModeLabel", "stockWiredFieldLabel", "stockSolubilitySourceBasisLabel", "stockTemperatureCoverageLabel", "stockInjectionFindingLabel", "stockAcidIncompleteText", "stockPreparedProtectionText"])],
+  ["frontend/app/industrial/bounds_v1.js", new Set(["finiteWithinScientificBounds"])],
 ]);
 const bodies = new Map();
 const symbol = node => node?.name ?? node?.value;
@@ -1330,7 +1333,7 @@ def classify_nutrition_sites(root, report):
     shared_text = {(site["file"], site["line"], site["expression"]): site
                    for site in report["sharedOwnerCalls"]
                    if site["classification"] == "Legitimate shared dependency"
-                   and site["target"] == "frontend/i18n/nutrition.js"}
+                   and site["target"] in {"frontend/i18n/nutrition.js", "frontend/i18n/industrial_labels_v1.js"}}
     for row in report["candidates"]:
         if row["kind"] == "textContent" and row["classification"] == "Unresolved":
             identity = (row["file"], row["line"], row.get("value"))
@@ -1923,7 +1926,7 @@ def inventory_delta(previous, current):
 
 
 CONTROLLER_SCOPE = re.compile(
-    r"^frontend/app/(?:(?:nutrition|solver|stock|industrial|injection|farmer|acid_|"
+    r"^frontend/app/(?:(?:nutrition|industrial)/[^/]+|(?:nutrition|solver|stock|industrial|injection|farmer|acid_|"
     r"calculator|equipment_profile|sensor_monitor|flowmeter|ble_gateway|virtual_wired|"
     r"browser_catalogue_storage|inventory_controls|solution_chemistry|science_context|"
     r"fertilizer_)[^/]*|water|history|profiles|editor|main)\.js$"
