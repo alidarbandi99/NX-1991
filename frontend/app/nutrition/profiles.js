@@ -1,4 +1,4 @@
-import { createNutritionMessageTranslator } from "../../i18n/nutrition.js";
+import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { labelsFor } from "../../i18n/runtime.js";
 import { dispatchControlEvent, qs, syncSelectedOptionTitle } from "../dom.js";
 import { createLatestRequestGate } from "../../request_gate.js";

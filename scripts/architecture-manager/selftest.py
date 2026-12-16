@@ -41,14 +41,14 @@ with tempfile.TemporaryDirectory() as td:
     assert 'font-size:12px' in (src/'frontend/styles/soil-mobile.css').read_text()
 with tempfile.TemporaryDirectory() as td:
     t=Path(td);src=t/'original';src.mkdir()
-    put(src,'src/horticalc/metrics.py','from typing import TYPE_CHECKING as TC\nif TC:\n    from .solver import X\nelse:\n    from .chemistry import Y\n')
-    put(src,'src/horticalc/solver.py','from .metrics import M')
-    put(src,'src/horticalc/chemistry.py','from .metrics import M')
+    put(src,'src/horticalc/core.py','from typing import TYPE_CHECKING as TC\nif TC:\n    from .solver import X\nelse:\n    from .chemistry import Y\n')
+    put(src,'src/horticalc/solver.py','from .core import M')
+    put(src,'src/horticalc/chemistry.py','from .core import M')
     run('audit',src,'--report',t/'report.json')
     report=json.loads((t/'report.json').read_text())
     assert len(report['metrics']['type_only'])==1
-    assert report['cycles']==[['src/horticalc/chemistry.py','src/horticalc/metrics.py']]
-    assert report['metrics']['physical_locations']['src/horticalc/metrics.py']=='shared-parent'
+    assert report['cycles']==[['src/horticalc/chemistry.py','src/horticalc/core.py']]
+    assert report['metrics']['physical_locations']['src/horticalc/core.py']=='shared-parent'
 with tempfile.TemporaryDirectory() as td:
     t=Path(td);src=t/'original';src.mkdir()
     put(src,'src/horticalc/nutrition/public_v1.py','class NutritionRecipeV1: pass\n_secret = 1\n')

@@ -1,7 +1,7 @@
 import { localeDirection, translate } from "../../i18n/runtime.js";
 import { createElement as el } from "../dom.js";
 import { formatLocalizedNumber } from "../formatting.js";
-export { nutritionGuideTitle } from "../../i18n/nutrition.js";
+export { nutritionGuideTitle } from "../../i18n/nutrition/nutrition.js";
 
 const steps = [
   ["water", ["water"]],

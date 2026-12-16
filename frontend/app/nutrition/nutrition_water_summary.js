@@ -1,4 +1,4 @@
-import { nutritionIonColumnLabel, nutritionOxideColumnLabel, createNutritionMessageTranslator } from "../../i18n/nutrition.js";
+import { nutritionIonColumnLabel, nutritionOxideColumnLabel, createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { formatNutrientValue, formatOxideValue, formatTraceValue } from "./nutrition_value_format.js";
 import { nutritionIonBalanceRows } from "./nutrition_result_values.js";
 import {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import en from "../../frontend/i18n/en.js";
-import solverAlternatives from "../../frontend/i18n/solver_alternatives.js";
+import solverAlternatives from "../../frontend/i18n/nutrition/solver_alternatives.js";
 import { renderRecommendationStatus } from "../../frontend/app/nutrition/solver_rendering.js";
 
 import {

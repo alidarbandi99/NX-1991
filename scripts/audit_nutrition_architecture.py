@@ -127,7 +127,7 @@ DOMAIN_SEEDS = {
         "frontend/app/nutrition/history.js",
     ),
     "six_locales": (
-        "frontend/i18n/nutrition_workspace_messages.js",
+        "frontend/i18n/nutrition/nutrition_workspace_messages.js",
         "frontend/i18n/catalogs.js",
         "frontend/i18n/runtime.js",
     ),
@@ -562,7 +562,7 @@ def json_export_catalogue(path):
 
 def nutrition_catalogue_coverage(root):
     """Verify parity of the existing JSON-shaped central nutrition message bank."""
-    return catalogue_coverage(json_export_catalogue(root / "frontend/i18n/nutrition_workspace_messages.js"))
+    return catalogue_coverage(json_export_catalogue(root / "frontend/i18n/nutrition/nutrition_workspace_messages.js"))
 
 
 def catalogue_coverage(catalogue):
@@ -602,7 +602,7 @@ def catalogue_coverage(catalogue):
 def delivery_reason_inventory(root):
     """Trace literal delivery blockers and conditional finding codes to all display banks."""
     directory = root / "frontend/i18n"
-    farmer = json_export_catalogue(directory / "farmer_nutrition_messages.js")
+    farmer = json_export_catalogue(directory / "nutrition/farmer_nutrition_messages.js")
     languages = ("en", "fa", "de", "es", "nl", "zh")
     base = {lang: json.loads(re.sub(r",\s*}$", "}", (directory / f"{lang}.js").read_text(
         encoding="utf-8").split("export default ", 1)[1].strip().rstrip(";"))) for lang in languages}
@@ -646,7 +646,7 @@ def delivery_reason_inventory(root):
 
 
 def industrial_ui_catalogue(i18n):
-    return {locale: json_export_catalogue(i18n / f"industrial_ui_{locale}.js")
+    return {locale: json_export_catalogue(i18n / f"industrial/industrial_ui_{locale}.js")
             for locale in ("en", "fa", "de", "es", "nl", "zh")}
 
 
@@ -655,7 +655,7 @@ def industrial_catalogue_coverage(root):
     i18n = root / "frontend/i18n"
     ui = industrial_ui_catalogue(i18n)
     locales = ("en", "fa", "de", "es", "nl", "zh")
-    forms = {locale: json_export_catalogue(i18n / f"industrial_form_{locale}.js") for locale in locales}
+    forms = {locale: json_export_catalogue(i18n / f"industrial/industrial_form_{locale}.js") for locale in locales}
     source = (i18n / "interface_labels.js").read_text(encoding="utf-8")
     section = source.split("const labels = {", 1)[1].split("\nconst labCaptions", 1)[0]
     overview = {locale: {} for locale in locales}
@@ -753,8 +753,8 @@ const sharedOwnerSymbols = new Map([
   ["frontend/app/dom.js", new Set(["createButton", "bindCheckboxProjection", "createTextElement"])],
   ["frontend/app/industrial/stock_scientific_contract.js", new Set(["finiteWithinScientificBounds"])],
   ["frontend/app/nutrition/nutrition_result_values.js", new Set(["nutritionIonBalanceRows"])],
-  ["frontend/i18n/nutrition.js", new Set(["materialQualityLabel", "nutritionIonColumnLabel", "nutritionOxideColumnLabel", "solverAlternativeLabel", "solverRemedyStatusLabel", "createNutritionMessageTranslator", "createNutritionDiagnosticTranslator"])],
-  ["frontend/i18n/industrial_labels_v1.js", new Set(["stockChemistryStatusLabel", "stockSolubilityStatusLabel", "stockSolubilityReasonLabel", "stockChemistryAllocationLabel", "stockCitricFormLabel", "stockAcidTemperatureLabel", "stockSeverityLabel", "stockModeLabel", "stockWiredFieldLabel", "stockSolubilitySourceBasisLabel", "stockTemperatureCoverageLabel", "stockInjectionFindingLabel", "stockAcidIncompleteText", "stockPreparedProtectionText"])],
+  ["frontend/i18n/nutrition/nutrition.js", new Set(["materialQualityLabel", "nutritionIonColumnLabel", "nutritionOxideColumnLabel", "solverAlternativeLabel", "solverRemedyStatusLabel", "createNutritionMessageTranslator", "createNutritionDiagnosticTranslator"])],
+  ["frontend/i18n/industrial/industrial_labels_v1.js", new Set(["stockChemistryStatusLabel", "stockSolubilityStatusLabel", "stockSolubilityReasonLabel", "stockChemistryAllocationLabel", "stockCitricFormLabel", "stockAcidTemperatureLabel", "stockSeverityLabel", "stockModeLabel", "stockWiredFieldLabel", "stockSolubilitySourceBasisLabel", "stockTemperatureCoverageLabel", "stockInjectionFindingLabel", "stockAcidIncompleteText", "stockPreparedProtectionText"])],
   ["frontend/app/industrial/bounds_v1.js", new Set(["finiteWithinScientificBounds"])],
 ]);
 const bodies = new Map();
@@ -1185,7 +1185,7 @@ def classify_nutrition_sites(root, report):
     directory = root / "frontend/i18n"
     for locale in locales:
         for stem in (locale, "industrial_form_" + locale):
-            path = directory / (stem + ".js")
+            path = (directory / "industrial" if stem.startswith("industrial_form_") else directory) / (stem + ".js")
             source = path.read_text(encoding="utf-8")
             for line in source.splitlines():
                 match = re.fullmatch(r'\s*("(?:[^"\\]|\\.)*")\s*:\s*("(?:[^"\\]|\\.)*"),?\s*', line)
@@ -1197,6 +1197,8 @@ def classify_nutrition_sites(root, report):
                  "extended_messages", "scientific_context_messages",
                  "nutrition_workspace_messages"):
         owner = directory.parent / "app" / "tissue" if stem.startswith("tissue_messages_") else directory
+        if stem in {"solver_alternatives", "solver_reports", "farmer_nutrition_messages", "nutrition_workspace_messages"}:
+            owner = directory / "nutrition"
         path = owner / (stem + ".js")
         for locale, messages in json_export_catalogue(path).items():
             for key, text in messages.items():
@@ -1205,7 +1207,7 @@ def classify_nutrition_sites(root, report):
     for locale, messages in industrial_ui_catalogue(directory).items():
         for key, text in messages.items():
             catalogue[key][locale] = (f"industrial_ui_{locale}.js", text)
-    aliases = dict(re.findall(r'(\w+): "([\w.]+)"', (directory / "nutrition.js").read_text(encoding="utf-8")))
+    aliases = dict(re.findall(r'(\w+): "([\w.]+)"', (directory / "nutrition/nutrition.js").read_text(encoding="utf-8")))
     def evidence(key):
         rows = catalogue.get(key, {})
         if not all(lang in rows and isinstance(rows[lang][1], str) and rows[lang][1].strip() for lang in locales):
@@ -1215,7 +1217,7 @@ def classify_nutrition_sites(root, report):
         return {"key": key, "catalogues": sorted({rows[lang][0] for lang in locales})}
 
     prefix = re.search(r'export const farmerReportPrefix = "([^"]+)";',
-                       (directory / "nutrition.js").read_text(encoding="utf-8"))
+                       (directory / "nutrition/nutrition.js").read_text(encoding="utf-8"))
     preparation = (root / "frontend/app/nutrition/farmer_preparation_report.js").read_text(encoding="utf-8")
     handlers = {(item["file"], item["line"], item["kind"]): item for item in report["handlers"]}
     imports = {(b["file"], b.get("local")): b.get("target") for b in report["bindings"]}
@@ -1240,7 +1242,7 @@ def classify_nutrition_sites(root, report):
                 match = re.match(r't\(key\("([\w.]+)"\)', code)
                 if match:
                     proof = evidence(prefix.group(1) + match.group(1))
-            elif prefix and imports.get((path, "farmerKey")) == "frontend/i18n/nutrition.js":
+            elif prefix and imports.get((path, "farmerKey")) == "frontend/i18n/nutrition/nutrition.js":
                 match = re.match(r't\(farmerKey\+"([\w.]+)"\s*[,)]', code)
                 if match:
                     proof = evidence(prefix.group(1) + match.group(1))
@@ -1250,16 +1252,16 @@ def classify_nutrition_sites(root, report):
                 if (path == "frontend/app/nutrition/farmer_preparation_report.js" and key_arg.get("name") == "key"
                         and key_arg.get("alternatives") and (key_arg.get("definition") or {}).get("type") == "Variable"
                         and "key=name=>farmerReportPrefix+name;" in preparation
-                        and imports.get((path, "farmerReportPrefix")) == "frontend/i18n/nutrition.js"):
+                        and imports.get((path, "farmerReportPrefix")) == "frontend/i18n/nutrition/nutrition.js"):
                     values = key_arg["alternatives"]
                 elif (suffix.get("name") == "farmerKey" and suffix.get("alternatives")
                         and (suffix.get("definition") or {}).get("type") == "ImportBinding"
-                        and imports.get((path, "farmerKey")) == "frontend/i18n/nutrition.js"):
+                        and imports.get((path, "farmerKey")) == "frontend/i18n/nutrition/nutrition.js"):
                     values = suffix["alternatives"]
                 if values:
                     options = [evidence(prefix.group(1) + value) for value in values]
                     if all(options):
-                        proof = {"alternatives": options, "prefix_owner": "frontend/i18n/nutrition.js"}
+                        proof = {"alternatives": options, "prefix_owner": "frontend/i18n/nutrition/nutrition.js"}
             if not proof and row.get("alternatives"):
                 options = []
                 for value in row["alternatives"]:
@@ -1337,7 +1339,7 @@ def classify_nutrition_sites(root, report):
     shared_text = {(site["file"], site["line"], site["expression"]): site
                    for site in report["sharedOwnerCalls"]
                    if site["classification"] == "Legitimate shared dependency"
-                   and site["target"] in {"frontend/i18n/nutrition.js", "frontend/i18n/industrial_labels_v1.js"}}
+                   and site["target"] in {"frontend/i18n/nutrition/nutrition.js", "frontend/i18n/industrial/industrial_labels_v1.js"}}
     for row in report["candidates"]:
         if row["kind"] == "textContent" and row["classification"] == "Unresolved":
             identity = (row["file"], row["line"], row.get("value"))
@@ -1493,7 +1495,7 @@ def acid_diagnostic_inventory(root):
                             and isinstance(value, ast.Constant) and isinstance(value.value, str)
                             and re.fullmatch(r"[a-z][a-z0-9_]*", value.value)):
                         occurrences[value.value].append({"file": name, "line": value.lineno})
-    catalogue = json_export_catalogue(root / "frontend/i18n/nutrition_workspace_messages.js")
+    catalogue = json_export_catalogue(root / "frontend/i18n/nutrition/nutrition_workspace_messages.js")
     coverage = {}
     for code, sites in sorted(occurrences.items()):
         key = "stock.acidReason." + code
@@ -2130,7 +2132,8 @@ def collect(root):
         if SCOPE.search(relative):
             for match in JS_FUNCTION.finditer(source):
                 js_names[match[1]].append({"file": relative, "line": source.count("\n", 0, match.start()) + 1})
-    style_paths = sorted(path for path in (root / "frontend/styles").glob("*.css")
+    style_paths = sorted(path for directory in ("frontend/styles", "frontend/app/industrial", "frontend/app/nutrition")
+                         for path in (root / directory).glob("*.css")
                          if path.name.startswith(("nutrition-", "industrial-", "stock")))
     literal_styles = []
     for path in style_paths:

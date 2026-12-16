@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import messages from "../../frontend/i18n/nutrition_workspace_messages.js";
+import messages from "../../frontend/i18n/nutrition/nutrition_workspace_messages.js";
 import { translate, clearMissingTranslationKeys, missingTranslationKeys } from "../../frontend/i18n/runtime.js";
-import { createNutritionTranslator } from "../../frontend/i18n/nutrition.js";
+import { createNutritionTranslator } from "../../frontend/i18n/nutrition/nutrition.js";
 import { nutritionGuideTitle } from "../../frontend/app/nutrition/nutrition_guide.js";
 
 test("nutrition workspace and guide use the central catalog in all six languages", () => {

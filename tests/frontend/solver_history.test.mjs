@@ -6,8 +6,8 @@ import {
   formatSolverHistorySummary,
 } from "../../frontend/app/nutrition/history.js";
 import { buildReviewedSolverPrintableText, buildSolverPrintableText, manualReportAllowed, buildPracticalFarmerDocument, farmerDocumentText } from "../../frontend/app/nutrition/solver_printable.js";
-import solverReports from "../../frontend/i18n/solver_reports.js";
-import farmerNutritionMessages from "../../frontend/i18n/farmer_nutrition_messages.js";
+import solverReports from "../../frontend/i18n/nutrition/solver_reports.js";
+import farmerNutritionMessages from "../../frontend/i18n/nutrition/farmer_nutrition_messages.js";
 import { createUnitService } from "../../frontend/app/units.js";
 
 const t = (key, params = {}) => `${key}${params.unit ? ` (${params.unit})` : ""}`;

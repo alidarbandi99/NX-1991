@@ -1,10 +1,10 @@
-import * as preparation from "./preparation_labels.js";
+import * as preparation from "./industrial/preparation_labels.js";
 import * as laboratory from "./laboratory_labels.js";
 import * as crop from "./crop_labels.js";
 import * as map from "./map_labels.js";
-import * as fertilizer from "./fertilizer_labels.js";
+import * as fertilizer from "./nutrition/fertilizer_labels.js";
 import { columns } from "./locale_columns.js";
-import faFormulaNames from "./fa_formula_names.js";
+import faFormulaNames from "./nutrition/fa_formula_names.js";
 
 // Convert the source tables once. Callers use locale names and never infer column order.
 const { acidNames, ...preparationLabels } = preparation;

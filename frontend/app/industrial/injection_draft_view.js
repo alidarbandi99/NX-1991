@@ -1,4 +1,4 @@
-import { stockInjectionFindingLabel } from "../../i18n/industrial_labels_v1.js";
+import { stockInjectionFindingLabel } from "../../i18n/industrial/industrial_labels_v1.js";
 import { buildStockPlanPayload } from "../nutrition/nutrition_request.js";
 import { industrialError, industrialText } from "./industrial_display.js";
 import { roundDisplaySignificant } from "../formatting.js";

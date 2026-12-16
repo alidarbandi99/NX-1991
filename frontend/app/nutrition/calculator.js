@@ -1,4 +1,4 @@
-import { createNutritionMessageTranslator } from "../../i18n/nutrition.js";
+import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { buildCalculatorClipboardText } from "./calculator_report.js";
 import { nutritionRecipeWaterFields } from "./nutrition_water_payload.js";

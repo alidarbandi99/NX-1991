@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import faFormulaNames from "../../frontend/i18n/fa_formula_names.js";
+import faFormulaNames from "../../frontend/i18n/nutrition/fa_formula_names.js";
 import { labelsFor } from "../../frontend/i18n/runtime.js";
 
 test("the structured locale registry owns formula labels without inventing translated names", () => {

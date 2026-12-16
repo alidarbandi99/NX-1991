@@ -1,4 +1,4 @@
-import { materialQualityLabel, createNutritionMessageTranslator } from "../../i18n/nutrition.js";
+import { materialQualityLabel, createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { labelsFor } from "../../i18n/runtime.js";
 import { createTable, qs, qsa, createTextElement } from "../dom.js";
 import { fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";

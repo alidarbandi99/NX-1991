@@ -1,4 +1,4 @@
-import { createNutritionMessageTranslator } from "../../i18n/nutrition.js";
+import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { waterInputUnits } from "../units.js";
 import { applyNonnegativeStep, qs, syncSelectedOptionTitle, dispatchControlEvent } from "../dom.js";

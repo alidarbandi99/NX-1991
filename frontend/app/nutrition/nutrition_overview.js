@@ -5,7 +5,7 @@ import { createNutritionWaterViews, laboratoryLinks } from "./nutrition_water_vi
 import { cropKeys, targetKey, isCompact, presentationFor, normalizeNutritionDetail } from "./nutrition_routes.js";
 import { createElement as node, createButton, commitControlEdit } from "../dom.js";
 import { createNutritionBanks } from "./nutrition_banks.js";
-import { createNutritionTranslator } from "../../i18n/nutrition.js";
+import { createNutritionTranslator } from "../../i18n/nutrition/nutrition.js";
 import { parseAssayInput, nutrientTargetLabel } from "../formatting.js";
 import { farmerComparisonSections, finalReviewLines } from "./solver_printable.js";
 import { renderFarmerDocument, renderFarmerReportSection } from "./nutrition_report_view.js";

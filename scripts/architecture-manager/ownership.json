@@ -38,7 +38,8 @@
         "src/horticalc/nutrition/",
         "api/nutrition_payload.py",
         "data/nutrient_solutions/",
-        "api/nutrition/"
+        "api/nutrition/",
+        "frontend/i18n/nutrition/"
       ],
       "public": [
         "frontend/app/nutrition/nutrition_routes.js",
@@ -58,7 +59,8 @@
       "canonical": [
         "frontend/app/industrial/",
         "src/horticalc/industrial/",
-        "api/industrial/"
+        "api/industrial/",
+        "frontend/i18n/industrial/"
       ],
       "public": [
         "frontend/app/industrial/industrial_routes.js",
@@ -68,7 +70,7 @@
         "frontend/app/industrial/settings_v1.js",
         "frontend/app/industrial/report_v1.js",
         "frontend/app/industrial/bounds_v1.js",
-        "frontend/i18n/industrial_labels_v1.js",
+        "frontend/i18n/industrial/industrial_labels_v1.js",
         "api/industrial/payload_v1.py"
       ]
     },
@@ -190,6 +192,18 @@
         "eslint.config.js",
         ".*",
         "constraints-release.txt"
+      ]
+    ],
+    [
+      "industrial",
+      [
+        "frontend/i18n/industrial/**"
+      ]
+    ],
+    [
+      "nutrition",
+      [
+        "frontend/i18n/nutrition/**"
       ]
     ],
     [
@@ -400,10 +414,10 @@
         "frontend/app/industrial/flowmeter_conversion_view.js",
         "frontend/app/industrial/equipment_profile_view.js",
         "frontend/app/industrial/sensor_monitor_view.js",
-        "frontend/styles/stocks.css",
+        "frontend/app/industrial/stocks.css",
         "frontend/styles/industrial-*.css",
         "frontend/i18n/industrial*.js",
-        "frontend/i18n/preparation_labels.js",
+        "frontend/i18n/industrial/preparation_labels.js",
         "src/horticalc/stock_*.py",
         "src/horticalc/industrial_*.py",
         "src/horticalc/injection_*.py",
@@ -429,9 +443,9 @@
         "frontend/app/nutrition/history.js",
         "frontend/styles/nutrition-*.css",
         "frontend/i18n/nutrition*.js",
-        "frontend/i18n/farmer_nutrition_messages.js",
-        "frontend/i18n/fertilizer_labels.js",
-        "frontend/i18n/fa_formula_names.js",
+        "frontend/i18n/nutrition/farmer_nutrition_messages.js",
+        "frontend/i18n/nutrition/fertilizer_labels.js",
+        "frontend/i18n/nutrition/fa_formula_names.js",
         "frontend/i18n/solver_*.js",
         "api/nutrition_payload.py",
         "src/horticalc/core.py",
@@ -732,7 +746,7 @@
       "solutionBounds",
       "finiteWithinScientificBounds"
     ],
-    "frontend/i18n/industrial_labels_v1.js": [
+    "frontend/i18n/industrial/industrial_labels_v1.js": [
       "stockAcidReasonLabel",
       "stockChemistryStatusLabel",
       "stockSolubilityStatusLabel",

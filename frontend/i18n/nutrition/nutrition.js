@@ -1,4 +1,4 @@
-import { translate } from "./runtime.js";
+import { translate } from "../runtime.js";
 
 // General controllers preserve their two-argument translation contract. The
 // stock diagnostics adapter also forwards optional lookup options, as before.

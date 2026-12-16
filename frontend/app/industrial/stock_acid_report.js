@@ -1,5 +1,5 @@
 import { roundDisplaySignificant } from "../formatting.js";
-import { stockAcidReasonLabel, stockCitricFormLabel, stockAcidTemperatureLabel } from "../../i18n/industrial_labels_v1.js";
+import { stockAcidReasonLabel, stockCitricFormLabel, stockAcidTemperatureLabel } from "../../i18n/industrial/industrial_labels_v1.js";
 export function acidAccountingQuantities(row, t) {
   const format = value => value == null ? "—" : roundDisplaySignificant(value, 5);
   if ("recipe_g" in row) return ` · ${format(row.expected_g)} g / ${format(row.recipe_g)} g`;

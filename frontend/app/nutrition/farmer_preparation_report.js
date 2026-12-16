@@ -1,4 +1,4 @@
-import { farmerReportPrefix } from "../../i18n/nutrition.js";
+import { farmerReportPrefix } from "../../i18n/nutrition/nutrition.js";
 import { reportNumber, reportQuantity, reportDose, reportDoseRows, reportSectionText } from "../farmer_report_format.js";
 import { formatDisplayList } from "../formatting.js";
 const key=name=>farmerReportPrefix+name;

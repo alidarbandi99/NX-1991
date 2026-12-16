@@ -1,4 +1,4 @@
-import { stockChemistryAllocationLabel } from "../../i18n/industrial_labels_v1.js";
+import { stockChemistryAllocationLabel } from "../../i18n/industrial/industrial_labels_v1.js";
 import { createButton, createTextElement } from "../dom.js";
 import { numericDraft } from "../formatting.js";
 import { stockScientificContract as contract } from "./stock_scientific_contract.js";

@@ -11,14 +11,20 @@ LOCALES = ("de", "en", "nl", "es", "zh")
 
 def _catalog(locale: str) -> dict[str, str]:
     if locale == "industrial_ui":
-        registry = frontend_path("i18n/industrial_ui.js").read_text(encoding="utf-8")
+        registry = frontend_path("i18n/industrial/industrial_ui.js").read_text(encoding="utf-8")
         languages = (*LOCALES, "fa")
         for lang in languages:
             assert registry.count(f'import {lang} from "./industrial_ui_{lang}.js"') == 1
         exported = re.search(r"export default\s*\{([^}]+)\}", registry)
         assert exported and sorted(item.strip() for item in exported[1].split(",")) == sorted(languages)
         return {lang: _catalog(f"industrial_ui_{lang}") for lang in languages}
-    content = frontend_path(f"i18n/{locale}.js").read_text(encoding="utf-8")
+    folder = "i18n"
+    if locale.startswith(("industrial_form_", "industrial_ui_")) or locale == "preparation_labels":
+        folder += "/industrial"
+    elif locale in {"fa_formula_names", "farmer_nutrition_messages", "fertilizer_labels", "nutrition_workspace_messages",
+                    "solver_alternatives", "solver_reports"}:
+        folder += "/nutrition"
+    content = frontend_path(f"{folder}/{locale}.js").read_text(encoding="utf-8")
     match = re.search(r"export default\s*(\{.*\});", content, re.S)
     assert match, f"catalog export missing for {locale}"
     # Module literals permit a trailing comma before the closing brace.

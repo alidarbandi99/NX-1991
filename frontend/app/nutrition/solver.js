@@ -1,4 +1,4 @@
-import { createNutritionMessageTranslator } from "../../i18n/nutrition.js";
+import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { createFertilizerPicker } from "./fertilizer_picker.js";
 import { reportMaterial } from "../farmer_report_format.js";
 import { downloadFarmerText } from "../farmer_report.js";
