@@ -1,3 +1,4 @@
+import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { inventoryRow, solverTargetRow } from "./solver_result_rows.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
 import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "./constants.js";
@@ -377,15 +378,17 @@ export function buildReviewedSolverPrintableText(options) {
 }
 
 export async function buildCurrentSolverPrintableText({ result, request, api, t, units, allowManualReport, farmerReport, structured = false, isCurrent, getScienceReport, fertilizerCatalogue, locale }) {
-  const calculateData = {
+  const calculateData = buildNutritionCalculationPayload({
     liters: request.liters,
     fertilizers: result.fertilizers,
-    ph_adjuster_names: request.ph_adjuster_names || [],
-    urea_as_nh4: request.urea_as_nh4,
-    water_mg_l: request.water_profile.mg_per_l,
-    ro_mg_per_l: request.water_profile.ro_mg_per_l,
-    osmosis_percent: request.water_profile.osmosis_percent,
-  };
+    phAdjusterNames: request.ph_adjuster_names || [],
+    ureaAsNh4: request.urea_as_nh4,
+    waterFields: {
+      water_mg_l: request.water_profile.mg_per_l,
+      ro_mg_per_l: request.water_profile.ro_mg_per_l,
+      osmosis_percent: request.water_profile.osmosis_percent,
+    },
+  });
   let calculation = result?.delivery_plan?.final_solution;
   let verificationNotice = "";
   if (!calculation) {

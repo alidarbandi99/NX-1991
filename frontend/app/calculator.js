@@ -1,3 +1,4 @@
+import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { buildCalculatorClipboardText } from "./calculator_report.js";
 import { nutritionRecipeWaterFields } from "./nutrition_water_payload.js";
 import { createSearchableCombobox } from "./fertilizer_controls.js";
@@ -331,15 +332,15 @@ function buildPayload() {
   requireValidDoses();
   const bounds = inventory.options(units.liters);
   const solutionChemistry = chemistry.options();
-  return {
-    ...(bounds ? { inventory_uncertainty: bounds } : {}),
-    ...(solutionChemistry ? { solution_chemistry: solutionChemistry } : {}),
+  return buildNutritionCalculationPayload({
     liters: units.liters,
     fertilizers: buildSelectedFertilizerEntries(),
-    ph_adjuster_names: selectedAdjusters(),
-    ...nutritionRecipeWaterFields(water),
-    urea_as_nh4: ureaAsNh4,
-  };
+    phAdjusterNames: selectedAdjusters(),
+    waterFields: nutritionRecipeWaterFields(water),
+    ureaAsNh4,
+    inventoryOptions: bounds,
+    solutionChemistry,
+  });
 }
 
 async function calculateAndRender(payloadOverride = null, requestVersion = null) {

@@ -77,3 +77,17 @@ export function nutritionApiRequest(payload, stockSettings, farmer, { recommendi
 export function buildStockPlanPayload(recipe, settings, assessChemistry, options = {}) {
   return { recipe, settings, assess_chemistry: assessChemistry, ...options };
 }
+
+// Shared calculation fields for the live calculator and reviewed solver report.
+// A report uses its frozen request, never the current editable water controller.
+export function buildNutritionCalculationPayload({ liters, fertilizers, phAdjusterNames, waterFields, ureaAsNh4, inventoryOptions, solutionChemistry }) {
+  return {
+    ...(inventoryOptions ? { inventory_uncertainty: inventoryOptions } : {}),
+    ...(solutionChemistry ? { solution_chemistry: solutionChemistry } : {}),
+    liters,
+    fertilizers,
+    ph_adjuster_names: phAdjusterNames,
+    ...waterFields,
+    urea_as_nh4: ureaAsNh4,
+  };
+}
