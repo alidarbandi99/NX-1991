@@ -8,12 +8,7 @@ const TARGET = new Set(["adequate", "non_saline", "slightly_alkaline", "lime_low
 const HIGH = new Set(["high", "very_high", "saline", "slight_salinity", "moderate_salinity", "strong_salinity", "extreme_salinity", "alkaline", "lime_high", "possible_toxicity", "metal_above"]);
 const tone = row => row.toxicity_risk || HIGH.has(row.status) ? "high" : LOW.has(row.status) ? "low" : TARGET.has(row.status) ? "ok" : "neutral";
 const symbol = {EC:"EC",pH:"pH",OC:"OC",OM:"OM",N_total:"N total",TNV:"TNV",P:"P",K:"K",Zn:"Zn",Fe:"Fe",Cu:"Cu",Mn:"Mn"};
-const element = (tag, text, cls) => {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (cls) node.className = cls;
-  return node;
-};
+import { reportElement as element } from "../report_visuals.js";
 const bandGroup = status => LOW.has(status) ? 0 : TARGET.has(status) ? 1 : HIGH.has(status) ? 2 : -1;
 export function limitColumns(bands, format, label) {
   const columns = [[], [], []];

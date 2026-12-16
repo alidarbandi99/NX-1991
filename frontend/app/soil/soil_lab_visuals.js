@@ -1,12 +1,8 @@
 import { bindScientificViewport } from "../gestures.js";
-import { reportDial, reportDonut, reportVisuals } from "../report_visuals.js";
+import { reportElement as element, reportDial, reportDonut, reportVisuals } from "../report_visuals.js";
 
 const ns = "http://www.w3.org/2000/svg";
-function element(tag, value) {
-  const node = document.createElement(tag);
-  node.textContent = value;
-  return node;
-}
+
 function svg(tag, attributes, parent) {
   const node = document.createElementNS(ns, tag);
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);

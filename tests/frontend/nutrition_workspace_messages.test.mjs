@@ -20,7 +20,7 @@ test("nutrition workspace and guide use the central catalog in all six languages
   }
   assert.deepEqual(missingTranslationKeys(), []);
   for (const path of ["nutrition_overview.js", "nutrition_guide.js", "solver_rendering.js"]) {
-    const source = readFileSync(new URL("../../frontend/app/" + path, import.meta.url), "utf8");
+    const source = readFileSync(new URL("../../frontend/app/nutrition/" + path, import.meta.url), "utf8");
     assert.doesNotMatch(source, /(?:\bfa|["']fa["'])\s*:\s*(?:\[|["'])/);
   }
 });

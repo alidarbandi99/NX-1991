@@ -557,8 +557,13 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   for(const button of q("").querySelectorAll("[data-water-tab], [data-water-route]")) button.addEventListener("click",()=>showTab(button.dataset.waterTab||button.dataset.waterRoute));
   q("New").addEventListener("click",()=>{q("Reset").click();showTab("analysis");q("Name").focus();});
   q("CompareOpen").addEventListener("click",()=>showTab("compare"));
-  q("FirstSample").addEventListener("change",()=>{comparisonVersion++;q("Comparison").replaceChildren();compareReady();});
-  q("CompareSample").addEventListener("change",()=>{comparisonVersion++;q("Comparison").replaceChildren();compareReady();});
+  function comparisonChanged() {
+    comparisonVersion++;
+    q("Comparison").replaceChildren();
+    compareReady();
+  }
+  q("FirstSample").addEventListener("change",comparisonChanged);
+  q("CompareSample").addEventListener("change",comparisonChanged);
   q("Compare").addEventListener("click",()=>void compareSamples());
   q("ViewReport").addEventListener("click",()=>showTab("report"));
   q("AnalysisReport").addEventListener("click",()=>showTab("report"));

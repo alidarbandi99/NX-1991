@@ -1,6 +1,7 @@
+import { svgNode as svg } from "../report_visuals.js";
 import { bindScientificViewport } from "../gestures.js";
 // Descriptive history of validated laboratory inputs; never infers nutrient targets or doses.
-const ns = "http://www.w3.org/2000/svg";
+
 const normalize = value => String(value ?? "").trim().toLowerCase();
 export function validSamplingDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -42,12 +43,7 @@ function makeTable(root, headers, rows) {
   }
   root.append(table);
 }
-function svg(tag, attrs, parent) {
-  const node = document.createElementNS(ns, tag);
-  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-  parent.append(node);
-  return node;
-}
+
 export function renderTissueHistory(historyRoot, trendRoot, rows, series, key, unit, t, format, refLabel) {
   historyRoot.replaceChildren();
   trendRoot.replaceChildren();

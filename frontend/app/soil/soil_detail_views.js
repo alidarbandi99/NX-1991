@@ -1,3 +1,4 @@
+import { reportElement as node } from "../report_visuals.js";
 import { labelsFor } from "../../i18n/runtime.js";
 // Direct laboratory pages share the existing entry form, saved selection and interpretation.
 import { renderSoilAssessment } from "./soil_lab_visuals.js";
@@ -7,12 +8,7 @@ export function soilDetailWords(locale) {
   const values=labelsFor(locale).soilDetailLabels;
   return Object.fromEntries(["texture","fertility","physical","empty","newTest","compare","choose","noMatch","nutrients","strict"].map((key,i)=>[key,values[i]]));
 }
-function node(tag,text,cls) {
-  const el=document.createElement(tag);
-  if(text!==undefined)el.textContent=text;
-  if(cls)el.className=cls;
-  return el;
-}
+
 function route(text,key,reset=false) {
   const button=node("button",text,"sl-detail-action");button.type="button";button.dataset.slGo=key;
   if(reset)button.dataset.slNew="true";

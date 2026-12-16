@@ -1,13 +1,10 @@
+import { reportElement as el } from "./report_visuals.js";
 import { localeDirection } from "../i18n/runtime.js";
 import { fieldWalk } from "./atlas_scouting.js";
 import { walkText } from "./atlas_walk_text.js";
 import { printFarmerReport, farmerReportText, downloadFarmerText } from "./farmer_report.js";
 
-function el(tag,text){
-  const node=document.createElement(tag);
-  if(text!==undefined)node.textContent=text;
-  return node;
-}
+
 const directions=["nw","ne","sw","se"];
 function addRows(report,result,t){
   const table=el("table"),head=el("thead"),header=el("tr"),body=el("tbody");

@@ -1,8 +1,9 @@
+import { svgNode as svg } from "../report_visuals.js";
 import { bindScientificViewport } from "../gestures.js";
 // Descriptive visualizations of the scientific diagnostic response, not a crop-health or dose model.
 import { reportDial, reportVisuals } from "../report_visuals.js";
 
-const ns = "http://www.w3.org/2000/svg";
+
 const colors = { deficient: "var(--ag-amber)", below: "var(--ag-amber)", sufficient: "var(--ag-green)", above: "var(--ag-violet)", excess: "var(--ag-violet)", toxicity: "var(--ag-danger)" };
 const categories = { deficient: "below", below: "below", sufficient: "sufficient", above: "above", excess: "above", toxicity: "toxicity" };
 export function tissueChartModel(rows = []) {
@@ -31,12 +32,7 @@ function el(tag, value) {
   if (value != null) node.textContent = value;
   return node;
 }
-function svg(tag, attrs, parent) {
-  const node = document.createElementNS(ns, tag);
-  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-  parent.append(node);
-  return node;
-}
+
 function figure(label, kind) {
   const node = el("figure");
   node.className = "lab-visual tissue-chart";

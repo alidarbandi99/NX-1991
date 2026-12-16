@@ -1,3 +1,4 @@
+import { reportElement as el } from "./report_visuals.js";
 import { dossierSources } from "./laboratory_archives.js";
 import { readStoredJson, writeStoredJson } from "./storage.js";
 import { downloadJson } from "./download.js";
@@ -23,7 +24,7 @@ export function comparisonDelta(first,second){
     !Number.isFinite(first.value)||!Number.isFinite(second.value))return null;
   return second.value-first.value;
 }
-const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
+
 function action(root,label,run){const b=el("button",label);b.type="button";b.addEventListener("click",run);root.append(b);return b;}
 function select(root,label,options,selected){
   const wrapper=el("label",label),node=el("select");

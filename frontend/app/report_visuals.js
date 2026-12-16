@@ -2,16 +2,17 @@ import { bindScientificViewport } from "./gestures.js";
 const ns = "http://www.w3.org/2000/svg";
 const ringColors = ["var(--ag-chart-soil-sand)", "var(--ag-chart-soil-silt)", "var(--ag-chart-soil-clay)"];
 
-function svgNode(tag, attrs, parent) {
+export function svgNode(tag, attrs, parent) {
   const node = document.createElementNS(ns, tag);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
   if (parent) parent.append(node);
   return node;
 }
 
-function caption(tag, value) {
+export function reportElement(tag, text, cls) {
   const node = document.createElement(tag);
-  node.textContent = value;
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
   return node;
 }
 
@@ -28,7 +29,7 @@ export function reportVisuals(root, visuals) {
 function card(label) {
   const result = document.createElement("figure");
   result.className = "lab-visual";
-  result.append(caption("figcaption", label));
+  result.append(reportElement("figcaption", label));
   return result;
 }
 
@@ -52,13 +53,13 @@ export function reportDial({ label, value, unit, low, high, format, note, bands 
     start = Math.max(start, end);
   }
   svgNode("circle", { cx: 80 + 68 * Math.cos(fraction), cy: 79 - 68 * Math.sin(fraction), r: 6, fill: "currentColor" }, graph);
-  const measured = caption("strong", format(value) + (unit ? " " + unit : ""));
+  const measured = reportElement("strong", format(value) + (unit ? " " + unit : ""));
   measured.dir = "ltr";
   graph.after(measured);
-  const range = caption("small", format(low) + " – " + format(high));
+  const range = reportElement("small", format(low) + " – " + format(high));
   range.dir = "ltr";
   result.append(range);
-  if (note) result.append(caption("span", note));
+  if (note) result.append(reportElement("span", note));
   return result;
 }
 
@@ -75,7 +76,7 @@ export function reportDonut(label, series, format) {
     svgNode("circle", { cx: 50, cy: 50, r: 37, fill: "none", stroke: ringColors[index], "stroke-width": 17,
       transform: "rotate(-90 50 50)", "stroke-dasharray": length + " " + circumference, "stroke-dashoffset": -offset }, graph);
     offset += length;
-    result.append(caption("small", name + " · " + format(value) + "%"));
+    result.append(reportElement("small", name + " · " + format(value) + "%"));
   });
   return result;
 }
@@ -88,7 +89,7 @@ export function referenceBars(label, rows, format) {
   for (const { name, value, unit, min, max } of valid) {
     const row = document.createElement("div");
     const scale = Math.max(max, value) * 1.15;
-    row.append(caption("strong", name), caption("span", format(value) + " " + unit));
+    row.append(reportElement("strong", name), reportElement("span", format(value) + " " + unit));
     const graph = svgNode("svg", { viewBox: "0 0 300 18", preserveAspectRatio: "none", "aria-hidden": "true" }, row);
     svgNode("rect", { x: 0, y: 3, width: 300, height: 12, rx: 5, fill: "var(--ag-surface-soft)" }, graph);
     // Purple band represents the actual laboratory reference interval, not a universal target.
@@ -96,7 +97,7 @@ export function referenceBars(label, rows, format) {
     // Keep the band visible behind the measured bar and preserve the original units.
     svgNode("rect", { x: 0, y: 5, width: Math.max(0, value) / scale * 300, height: 8, rx: 3, fill: "var(--ag-green)" }, graph);
     svgNode("circle", { cx: Math.max(0, value) / scale * 300, cy: 9, r: 3, fill: "var(--ag-green-active)" }, graph);
-    const interval = caption("small", format(min) + "–" + format(max) + " " + unit);
+    const interval = reportElement("small", format(min) + "–" + format(max) + " " + unit);
     interval.dir = "ltr";
     row.append(interval);
     result.append(row);
@@ -116,7 +117,7 @@ export function pairedValueBars(label, rows, seriesLabels, format, unit, { share
   for (const row of valid) {
     const group = document.createElement("div");
     group.dataset.numericSeries = row.name;
-    group.append(caption("strong", row.name));
+    group.append(reportElement("strong", row.name));
     const max = sharedScale ? sharedMaximum : Math.max(0, ...row.values.filter(value => Number.isFinite(value) && value >= 0));
     const graph = svgNode("svg", { viewBox: "0 0 300 " + (row.values.length * 17), preserveAspectRatio: "none", "aria-hidden": "true" }, group);
     for (const [index, value] of row.values.entries()) {
@@ -124,8 +125,8 @@ export function pairedValueBars(label, rows, seriesLabels, format, unit, { share
       svgNode("rect", { x: 0, y: index * 17 + 2, width: max === 0 ? 0 : 300 * value / max, height: 12, rx: 3, fill: colors[index % colors.length] }, graph);
       svgNode("circle", { cx: max === 0 ? 2 : Math.max(2, 300 * value / max - 2), cy: index * 17 + 8, r: 2, fill: colors[index % colors.length] }, graph);
     }
-    const detail = caption("small", row.values.map((value, i) => seriesLabels[i] + ": " + (Number.isFinite(value) && value >= 0 ? format(value) + " " + unit : "—")).join(" · "));
-    group.append(detail,caption("small","0–"+format(max)+" "+unit));
+    const detail = reportElement("small", row.values.map((value, i) => seriesLabels[i] + ": " + (Number.isFinite(value) && value >= 0 ? format(value) + " " + unit : "—")).join(" · "));
+    group.append(detail,reportElement("small","0–"+format(max)+" "+unit));
     figure.append(group);
   }
   return figure;
@@ -156,7 +157,7 @@ export function observationPlot(label, points, unit, format, { start = 0, end = 
     svgNode("title", {}, mark).textContent = format(point.value) + " " + unit;
   }
   svgNode("text", { x: 175, y: 139, "text-anchor": "middle", "font-size": 9, fill: "currentColor" }, graph).textContent = unit;
-  figure.append(caption("small", "n = " + valid.length + " · " + format(min) + "–" + format(max) + " " + unit));
+  figure.append(reportElement("small", "n = " + valid.length + " · " + format(min) + "–" + format(max) + " " + unit));
   return figure;
 }
 

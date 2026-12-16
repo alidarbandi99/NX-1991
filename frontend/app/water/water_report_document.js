@@ -1,11 +1,10 @@
+import { reportElement as node } from "../report_visuals.js";
 import { labelsFor } from "../../i18n/runtime.js";
 // Compact, printable laboratory report. All thresholds and classifications come from the API.
 export function waterDocumentWords(locale){
  return Object.fromEntries(["standard","title","partial","scope","sar","balance","hardness","unrated"].map((k,i)=>[k,(labelsFor(locale).waterReportLabels)[i]]));
 }
-function node(tag,text,cls){
- const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;
-}
+
 const good=new Set(["none","usual","non_saline","adequate","within_trace_max","rsc_low"]);
 const caution=new Set(["moderate","low","acidic","alkaline","outside_usual","rsc_marginal","trace_limit_unresolved"]);
 const bad=new Set(["severe","high","saline","restriction","above_trace_max","rsc_high"]);

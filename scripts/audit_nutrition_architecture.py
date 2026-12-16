@@ -645,6 +645,20 @@ def delivery_reason_inventory(root):
             "base": catalogue_coverage(base)}
 
 
+def industrial_science_labels(directory):
+    source = (directory / "science_messages.js").read_text(encoding="utf-8")
+    rows = defaultdict(dict)
+    locale = None
+    for line in source.splitlines():
+        lang = re.fullmatch(r'  "(en|fa|de|nl|zh|es)": \{', line)
+        if lang:
+            locale = lang[1]
+        item = re.fullmatch(r'    "science.value": (".*"),?', line)
+        if item and locale:
+            rows[locale]["science.value"] = json.loads(item[1])
+    return rows
+
+
 def industrial_ui_catalogue(i18n):
     return {locale: json_export_catalogue(i18n / f"industrial/industrial_ui_{locale}.js")
             for locale in ("en", "fa", "de", "es", "nl", "zh")}
@@ -1207,6 +1221,10 @@ def classify_nutrition_sites(root, report):
     for locale, messages in industrial_ui_catalogue(directory).items():
         for key, text in messages.items():
             catalogue[key][locale] = (f"industrial_ui_{locale}.js", text)
+    # Science labels are composed with the six locale catalogues at runtime.
+    for locale, messages in industrial_science_labels(directory).items():
+        for key, text in messages.items():
+            catalogue[key][locale] = ("science_messages.js", text)
     aliases = dict(re.findall(r'(\w+): "([\w.]+)"', (directory / "nutrition/nutrition.js").read_text(encoding="utf-8")))
     def evidence(key):
         rows = catalogue.get(key, {})
@@ -2261,17 +2279,17 @@ CLIMATE_EXTERNAL_UI_REVIEWS = {
     "4fb994734d5205b21dee": "Dashboard uses climate-owned leaf VPD band classification in kPa",
     "211aaaa4340fa53f7bbf": "Dashboard reads persisted climate snapshot through public entry",
     "ebe75cd1beaaa3788f58": "Atlas owns the label for linking an existing climate journal",
-    "01bd0bfb396d4f8adaa6": "Dashboard emits climate detail navigation to mounted workspace",
-    "4ccaed862383896c9513": "Dashboard formats VPD axis ticks, without a scientific calculation",
+    "23641e3e8a9d41727255": "Dashboard emits climate detail navigation to mounted workspace",
+    "a1c99e6f61afa1ee9791": "Dashboard formats VPD axis ticks, without a scientific calculation",
     "356f5266e31ee8cc52b2": "Central locale runtime registers the canonical climate UI catalogue through its compatibility entry point",
     "e084c48a99da19370344": "Central science catalogue composes the canonical climate readings and engineering messages through its compatibility entry point",
-    "00953e24c39c2963719c": "Atlas report print label uses the central translation service",
-    "09e4bb67b6c2742e35f7": "Dashboard read-only below-target alert label",
-    "54216ea8132960176a16": "Dashboard read-only above-target alert label",
+    "3797c83201c1d62365d6": "Atlas report print label uses the central translation service",
+    "5b0c7936144c1785506b": "Dashboard read-only below-target alert label",
+    "4db861ada8bfb4b86a71": "Dashboard read-only above-target alert label",
     "3243ca4fe000971fd67b": "Dashboard VPD display scale labels, not a physical calculation",
     "8975f1d0d100e87b6d91": "Dashboard route event consumed by climate_workspace",
-    "564070514fb7d8ac2511": "Dashboard delegated navigation for all dashboard routes",
-    "1e620e1c5ed0ee629796": "Industrial overview navigation only; no calculation or actuator command",
+    "df2fcc0bdac1be93f67d": "Dashboard delegated navigation for all dashboard routes",
+    "0907bc729dedb8282b66": "Industrial overview navigation only; no calculation or actuator command",
     "196ebe62b734dbab628b": "Atlas dossier read-only journal link label",
     "5799217d042dc32b0c58": "Main application view-change event consumed by climate_workspace",
     "34953c655b9179384533": "Dashboard reads the latest climate record from its canonical archive owner",
@@ -2363,7 +2381,7 @@ CLIMATE_TRANSLATION_BINDINGS = {
         "climate_visuals.js", "climate_workspace.js")},
     **{name: () for name in ("climate_approved_settings.js", "climate_quick_edit.js", "climate_v4_messages.js")},
 }
-CLIMATE_FRONTEND_REVIEW_SHA256 = "05a4ccd35693ba2393ac09e7ae2c9c1df65ad3a452399a903ea55705539485c6"
+CLIMATE_FRONTEND_REVIEW_SHA256 = "050c84abbcb2e7ac1392403fc4b21d4776f5eaf6565036285fb0ea57a8104ac4"
 CLIMATE_FRONTEND_SITE_REVIEWS = {
     "f0d6664002a469b3f3cc": ("controller", "Construct accessible SVG marks and format observed values (svg@12, createElementNS)"),
     "dc81368d07d543bfdfe4": ("controller", "Construct accessible SVG marks and format observed values (svg@12, textContent)"),

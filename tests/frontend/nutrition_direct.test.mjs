@@ -15,7 +15,7 @@ test("compact fertilizer name omits assay and internal identifier but keeps chem
 });
 
 test("obsolete nutrition wizard does not ship in current markup or controller", () => {
-  for (const path of ["frontend/index.html", "frontend/app/nutrition/nutrition_overview.js", "frontend/styles/nutrition-overview.css"]) {
+  for (const path of ["frontend/index.html", "frontend/app/nutrition/nutrition_overview.js", "frontend/app/nutrition/nutrition-overview.css"]) {
     const source = readFileSync(new URL("../../" + path, import.meta.url), "utf8");
     assert.doesNotMatch(source, /nutritionStepMenu|nutritionJourney|nutrition-journey|guidedSteps/);
   }
