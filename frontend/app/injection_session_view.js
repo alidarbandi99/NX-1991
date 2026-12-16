@@ -1,4 +1,4 @@
-import { createAcidFeedbackView, acidSensorInputs } from "./acid_feedback_view.js";
+import { createAcidFeedbackView, acidSensorInputs, acidReviewInvalidator } from "./acid_feedback_view.js";
 import { panelRequestStatus, receiptProbeControls } from "./industrial_receipt_view.js";
 import { parseAssayInput, requireDecimalInput } from "./formatting.js";
 
@@ -257,6 +257,7 @@ export function createAcidCapacityForm({ api, t, textElement, getPayload, getPro
   let submitted = null;
   let proposal = null;
   let confirmed = false;
+  const invalidateReview = acidReviewInvalidator(requestGate, clear);
   function clear() {
     submitted = null;
     proposal = null;
@@ -284,24 +285,24 @@ export function createAcidCapacityForm({ api, t, textElement, getPayload, getPro
     if (type === "number") field.inputMode = "decimal";
     const label = textElement("label", caption + " ");
     label.append(field);
-    field.addEventListener("input", () => { requestGate.invalidate(); clear(); });
+    field.addEventListener("input", invalidateReview);
     fields[key] = field;
     panel.append(label);
   }
   const communication = document.createElement("input");
   communication.type = "checkbox";
   communication.id = "stockAcidCapacityCommunication";
-  communication.addEventListener("change", () => { requestGate.invalidate(); clear(); });
+  communication.addEventListener("change", invalidateReview);
   const communicationLabel = textElement("label", industrialText(t, "Operator declares communication available for this diagnostic "));
   communicationLabel.append(communication);
   const quality = document.createElement("input");
   quality.type = "checkbox";
   quality.id = "stockAcidCapacityQuality";
-  quality.addEventListener("change", () => { requestGate.invalidate(); clear(); });
+  quality.addEventListener("change", invalidateReview);
   const qualityLabel = textElement("label", industrialText(t, "I confirm all supplied observations are good at the stated shared timestamp "));
   qualityLabel.append(quality);
   panel.append(communicationLabel, qualityLabel);
-  const sensorInput = acidSensorInputs({ t, textElement, onChange: () => { requestGate.invalidate(); clear(); } });
+  const sensorInput = acidSensorInputs({ t, textElement, onChange: invalidateReview });
   panel.append(sensorInput.panel);
   function number(key) {
     return requireDecimalInput(fields[key].value, key);

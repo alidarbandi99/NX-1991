@@ -483,6 +483,12 @@ function equipmentFields(editor, t, textElement, draft = null) {
       parent.append(label);
     }
   }
+  function removeSection(path) {
+    return () => {
+      changeAt(path, undefined);
+      render();
+    };
+  }
   function renderPumpCurve(id) {
     const group = document.createElement("details");
     group.id = "stockEquipmentPumpCurve";
@@ -524,7 +530,7 @@ function equipmentFields(editor, t, textElement, draft = null) {
       changeAt([...root, "points"], current.slice(0, -1));
       render();
     });
-    clearCurve.addEventListener("click", () => { changeAt(root, undefined); render(); });
+    clearCurve.addEventListener("click", removeSection(root));
     group.append(add, remove, clearCurve);
     fields.append(group);
   }
@@ -593,7 +599,7 @@ function equipmentFields(editor, t, textElement, draft = null) {
       const remove = textElement("button", industrialText(t, "Remove declared product"), "btn btn--outline");
       remove.type = "button";
       remove.id = "stockEquipmentRemoveReagent-" + reagent;
-      remove.addEventListener("click", () => { changeAt(root, undefined); render(); });
+      remove.addEventListener("click", removeSection(root));
       group.append(remove);
       fields.append(group);
     }

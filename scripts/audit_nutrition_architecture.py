@@ -584,6 +584,16 @@ const espree = createRequire(require.resolve("eslint"))("espree");
 const postcss = createRequire(require.resolve("stylelint"))("postcss");
 const paths = JSON.parse(fs.readFileSync(0, "utf8"));
 const known = new Set(paths);
+const runtimeTokens = [], bindings = [], published = [], handlers = [], cssDefinitions = [], cssUses = [];
+const bodies = new Map();
+const symbol = node => node?.name ?? node?.value;
+function names(node) {
+  if (!node) return [];
+  if (node.type === "Identifier") return [node.name];
+  if (node.type === "ObjectPattern") return node.properties.flatMap(p => names(p.value || p.argument));
+  if (node.type === "ArrayPattern") return node.elements.flatMap(names);
+  return names(node.left || node.argument);
+}
 const forward = {}, reverse = {}, candidates = [], symbols = {}, errors = [];
 for (const file of paths) {
   forward[file] = [];
@@ -592,8 +602,9 @@ for (const file of paths) {
 }
 for (const file of paths) {
   const source = fs.readFileSync(file, "utf8");
+  const scope = [];
   function record(kind, line, expression) {
-    candidates.push({file, line, kind, expression, classification: "Unresolved"});
+    candidates.push({file, line, kind, expression, owner: scope.join("/") || file, classification: "Unresolved"});
   }
   function edge(spec, line, dynamic) {
     const target = typeof spec === "string" && spec.startsWith(".")
@@ -604,6 +615,7 @@ for (const file of paths) {
     }
     forward[file].push({target, line, dynamic});
     reverse[target].push({file, line, dynamic});
+    return target;
   }
   try {
     if (file.endsWith(".css")) {
@@ -613,6 +625,9 @@ for (const file of paths) {
         edge(match ? match[1] : rule.params, rule.source.start.line, true);
       });
       root.walkDecls(d => {
+        const site = {file, line: d.source.start.line, selector: d.parent.selector, property: d.prop};
+        if (d.prop.startsWith("--")) cssDefinitions.push({...site, value: d.value});
+        for (const match of d.value.matchAll(/var\(\s*(--[\w-]+)/g)) cssUses.push({...site, name: match[1]});
         if (/^(?:font|line-height|color|background|border|fill|stroke|.*shadow|outline)/i.test(d.prop)
             || /#[\da-f]{3,8}\b|(?:rgb|hsl|oklch)a?\(/i.test(d.value)) {
           record("style", d.source.start.line, [d.parent.selector, d.prop, d.value]);
@@ -621,12 +636,39 @@ for (const file of paths) {
       continue;
     }
     const tree = espree.parse(source, {ecmaVersion: "latest", sourceType: "module", loc: true});
-    function visit(n) {
+    function visit(n, parent) {
       if (!n || typeof n.type !== "string") return;
       const line = n.loc.start.line;
       const excerpt = () => source.slice(n.start, n.end);
+      const fn = ["FunctionDeclaration","FunctionExpression","ArrowFunctionExpression"].includes(n.type);
+      if (fn) {
+        const name = n.id?.name || parent?.id?.name || symbol(parent?.key) || "anonymous";
+        scope.push(name + "@" + line);
+        const body = n.body;
+        if (body.type === "BlockStatement" && body.body.length > 1) {
+          const signature = JSON.stringify(body, (k, v) => ["start","end","loc","raw"].includes(k) ? undefined : v);
+          if (!bodies.has(signature)) bodies.set(signature, []);
+          bodies.get(signature).push({file, line, owner: scope.join("/")});
+        }
+      }
+      if (n.type === "ExportDefaultDeclaration") published.push({file, line, name: "default"});
+      if (n.type === "ExportNamedDeclaration") {
+        for (const spec of n.specifiers) published.push({file, line, name: symbol(spec.exported)});
+        const decl = n.declaration;
+        for (const item of decl?.declarations || (decl ? [decl] : []))
+          for (const name of names(item.id)) published.push({file, line, name});
+      }
       if (["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "ImportExpression"].includes(n.type) && n.source) {
-        if (n.source.type === "Literal") edge(n.source.value, line, n.type === "ImportExpression");
+        if (n.source.type === "Literal") {
+          const target = edge(n.source.value, line, n.type === "ImportExpression");
+          for (const spec of n.specifiers || []) {
+            const name = spec.type === "ImportDefaultSpecifier" ? "default" :
+              spec.type === "ImportNamespaceSpecifier" ? "*" : symbol(spec.imported || spec.local);
+            bindings.push({file, line, target, name, local: symbol(spec.local)});
+          }
+          if (n.type === "ExportAllDeclaration" || n.type === "ImportExpression")
+            bindings.push({file, line, target, name: "*"});
+        }
         else record("computed import", line, excerpt());
       }
       if (n.id && /^(FunctionDeclaration|ClassDeclaration|VariableDeclarator)$/.test(n.type))
@@ -635,21 +677,46 @@ for (const file of paths) {
         const callee = n.callee || n.left;
         const name = callee.property || callee;
         const key = name.name || name.value || "";
+        if (["addEventListener","removeEventListener"].includes(key) && n.arguments) {
+          const [event, callback] = n.arguments;
+          const code = part => part && source.slice(part.start, part.end);
+          handlers.push({file, line, owner: scope.join("/") || file, kind: key,
+            target: code(callee.object), event: code(event), handler: code(callback),
+            dynamic: event?.type !== "Literal", callbackType: callback?.type});
+        }
+        if (key === "setProperty" && n.arguments?.[0]?.type === "Literal" &&
+            String(n.arguments[0].value).startsWith("--"))
+          runtimeTokens.push({file, line, property: n.arguments[0].value, expression: excerpt()});
         if (callee.computed && name.type !== "Literal") record("computed dispatch or write", line, excerpt());
         if (/^(?:on\w+|addEventListener|removeEventListener|dispatchEvent|createElementNS|createElement|insertAdjacentHTML|innerHTML|textContent|fillText|strokeText|font|fillStyle|strokeStyle|storageGet|storageSet|getItem|setItem|removeItem|readStoredJson|writeStoredJson|recordArchive|fetch|t)$/.test(key))
           record(key, line, excerpt());
       }
       for (const child of Object.values(n)) {
-        if (Array.isArray(child)) child.forEach(visit);
-        else if (child && typeof child === "object" && child.type) visit(child);
+        if (Array.isArray(child)) child.forEach(item => visit(item, n));
+        else if (child && typeof child === "object" && child.type) visit(child, n);
       }
+      if (fn) scope.pop();
     }
     visit(tree);
   } catch (error) {
     errors.push({file, error: String(error)});
   }
 }
-process.stdout.write(JSON.stringify({forward, reverse, symbols, candidates, errors}));
+const id = (file, name) => file + ":" + name;
+const exportsById = new Set(published.map(s => id(s.file, s.name)));
+const used = new Set(bindings.map(s => id(s.target, s.name)));
+const defined = new Set(cssDefinitions.map(s => s.property));
+const missingBindings = bindings.filter(s => s.name !== "*" && !exportsById.has(id(s.target, s.name)));
+const unreferencedExports = published.filter(s => !used.has(id(s.file, s.name))).map(s => ({
+  ...s, namespaceConsumer: used.has(id(s.file, "*"))
+}));
+const cssMissing = cssUses.filter(s => !defined.has(s.name));
+const cssRuntimeProviders = cssMissing.map(use => ({
+  ...use, providers: runtimeTokens.filter(token => token.property === use.name)
+}));
+const duplicateBodies = [...bodies.values()].filter(group => group.length > 1);
+process.stdout.write(JSON.stringify({forward, reverse, symbols, candidates, errors, handlers, published,
+  bindings, missingBindings, unreferencedExports, duplicateBodies, cssDefinitions, cssUses, cssMissing, cssRuntimeProviders}));
 """
 
 

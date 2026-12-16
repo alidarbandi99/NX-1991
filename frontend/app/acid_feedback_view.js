@@ -26,6 +26,14 @@ function fieldsPanel(textElement, parent, specs, onChange, t) {
   return fields;
 }
 
+// Cancel the pending review before removing any result for the old inputs.
+export function acidReviewInvalidator(requestGate, clear) {
+  return () => {
+    requestGate.invalidate();
+    clear();
+  };
+}
+
 export function acidSensorInputs({ textElement, onChange, t }) {
   const panel = document.createElement("details");
   panel.append(textElement("summary", t("industrial.form.fourSensors")));
@@ -65,6 +73,7 @@ export function createAcidFeedbackView({ api, t, textElement, getPayload, getIni
   let result = null;
   let busy = false;
   const reportView = createAcidReportView(textElement, t, onReviewAcidReport);
+  const invalidateReview = acidReviewInvalidator(requestGate, clear);
   function clear() {
     trace = result = null;
     advance.disabled = true;
@@ -76,7 +85,7 @@ export function createAcidFeedbackView({ api, t, textElement, getPayload, getIni
     ["maximum_step_fraction", "Maximum fraction step (0–1)"], ["outlet_minimum_ph", "Approved outlet pH minimum"],
     ["outlet_maximum_ph", "Approved outlet pH maximum"], ["max_step_gap_s", "Maximum trace gap (s)"],
     ["acknowledgement_timeout_s", "Simulated ACK timeout (s)"]];
-  const policy = fieldsPanel(textElement, panel, policySpecs, () => { requestGate.invalidate(); clear(); }, t);
+  const policy = fieldsPanel(textElement, panel, policySpecs, invalidateReview, t);
   const next = document.createElement("fieldset");
   next.append(textElement("legend", industrialText(t, "Next observation (manual simulation only)")));
   const nextSpecs = [["evaluated_at_s", "Evaluation time (s)"], ["sampled_at_s", "Shared sample time (s)"],
