@@ -435,3 +435,32 @@ def acid_sensor_evidence(profile, sensors, meters, now, max_age, source, max_ske
         "hardware_command": False,
         "execution_authorized": False,
     }
+
+
+def review_session_acid(plan, settings, observation_meters, gateway, reasons):
+    """Combine the existing acid capacity and sensor evidence, retaining authentication gates."""
+    acid_review = _acid_pump_review(plan, settings, observation_meters, gateway)
+    capacity = _acid_capacity_review(plan, settings, observation_meters, gateway, reasons)
+    acid_review["capacity_review"] = capacity
+    acid_review["sensor_evidence"] = acid_sensor_evidence(
+        settings.profile,
+        process_observations(settings),
+        observation_meters,
+        settings.evaluated_at_s,
+        settings.max_sample_age_s,
+        "supplied_gateway_frame" if gateway is not None else "supplied_observations_only",
+        settings.max_channel_skew_s,
+    )
+    if gateway is not None and (
+        not gateway["accepted"]
+        or not gateway["device_authentication_verified"]
+        or "mixed_gateway_process_observations" in reasons
+    ):
+        evidence = acid_review["sensor_evidence"]
+        evidence["status"] = "blocked"
+        evidence["reasons"].append("acid_signed_gateway_authentication_required")
+        for sensor in evidence["sensors"].values():
+            sensor["accepted"] = False
+            sensor["observation"].update(value=None, status="invalid_or_unverified")
+    acid_review["nominal_flow_l_per_h"] = capacity["nominal_flow_l_per_h"]
+    return acid_review

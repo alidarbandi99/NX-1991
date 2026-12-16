@@ -603,3 +603,41 @@ class FlowmeterSample(BaseModel):
             raise ValueError("Flowmeter channel is not declared")
         result = self.profile.flowmeters[self.channel].convert(self.raw, self.pulse_count)
         return {**result, "channel": self.channel, "profile_fingerprint": self.profile.descriptor()["fingerprint"]}
+
+
+def _industrial_profile_reasons(settings, channels):
+    """Review declared installation readiness, not a physical or execution authorization."""
+    profile = settings.profile
+    reasons = []
+    reserved = set(profile.ph_reagent_channels.values())
+    required = {"main", *channels, *reserved}
+    if not required <= set(profile.flowmeters):
+        reasons.append("industrial_flowmeter_mapping_incomplete")
+    if not set(channels) <= set(profile.pumps):
+        reasons.append("industrial_pump_mapping_incomplete")
+    if not set(channels) <= set(profile.pump_curves):
+        reasons.append("industrial_pump_curve_mapping_incomplete")
+    if profile.chemistry_module is None:
+        reasons.append("industrial_chemistry_module_declaration_required")
+    if profile.transport in ("modbus_tcp", "modbus_rtu") and settings.gateway_frame is None:
+        instruments = profile.live_instrumentation
+        if profile.wired_endpoint is None or instruments is None:
+            reasons.append("industrial_wired_instrumentation_required")
+        elif (
+            not instruments.timestamped
+            or not {"ec", "ec_inlet", "ph", "ph_inlet"} <= set(instruments.process)
+            or not required <= set(instruments.counters)
+        ):
+            reasons.append("industrial_timestamped_four_sensors_and_counters_required")
+    elif profile.ble_binding is not None or profile.transport == "ble_gateway":
+        binding = profile.ble_binding
+        if (
+            binding is None
+            or binding.public_key_hex is None
+            or not {"ec", "ec_inlet", "ph", "ph_inlet"} <= set(binding.process_sensors)
+            or settings.gateway_frame is None
+        ):
+            reasons.append("industrial_signed_four_sensor_gateway_required")
+    else:
+        reasons.append("industrial_equipment_profile_required")
+    return reasons

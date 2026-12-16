@@ -7,7 +7,9 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 from .ec import compute_ec
 from .industrial_control import ECAdjustmentPolicy, bounded_ec_targets
+from .snapshot_identity import snapshot_fingerprint
 from .solution_temperature import temperature_supported
+from .stock_preparation_evidence import preparation_snapshot
 
 
 class ProcessReading(BaseModel):
@@ -842,3 +844,78 @@ def review_mode(plan, settings, meters, targets):
         if reasons:
             report["pump_setpoints"] = {}
     return report, reasons
+
+
+def _fixed_nominal_flow_review_only(targets):
+    """Allow residual-budget review only for nominal flow-capacity findings."""
+    allowed = {
+        "equipment_or_inventory_review",
+        "simultaneous_capacity_exceeded",
+        "no_common_calibrated_flow_range",
+    }
+    if not targets["channels"] or not set(targets["findings"]) <= allowed:
+        return False
+    return all(set(row["findings"]) <= {"outside_declared_flow_range"} for row in targets["channels"])
+
+
+def _industrial_contract(plan, settings, acid_handoff=None):
+    mode = settings.mode_settings
+    policy = mode.model_dump(
+        exclude={
+            name + "_reading"
+            for name in ("ec", "ec_inlet", "ph", "ph_inlet", "pressure", "level", "temperature", "temperature_inlet")
+        }
+    )
+    if mode.ec_adjustment is not None:
+        policy["ec_adjustment"] = mode.ec_adjustment.model_dump(exclude={"previous_multiplier", "last_change_at_s"})
+    body = {
+        "schema_version": 1,
+        "preparation_fingerprint": snapshot_fingerprint(preparation_snapshot(plan)),
+        "profile_fingerprint": settings.profile.descriptor()["fingerprint"],
+        "session_id": settings.session_id,
+        "main_flow_basis": settings.main_flow_basis,
+        "mode_policy": policy,
+        "pumps": {key: value.model_dump(mode="json") for key, value in settings.pumps.items()},
+        "simultaneous_max_flow_l_per_h": settings.simultaneous_max_flow_l_per_h,
+        "max_sample_age_s": settings.max_sample_age_s,
+        "max_channel_skew_s": settings.max_channel_skew_s,
+        "max_observation_gap_s": settings.max_observation_gap_s,
+        "minimum_main_flow_m3_h": settings.minimum_main_flow_m3_h,
+        "tolerance_percent": settings.tolerance_percent,
+        "hardware_command": False,
+    }
+    if acid_handoff is not None:
+        body["acid_handoff"] = acid_handoff
+    return {**body, "fingerprint": snapshot_fingerprint(body)}
+
+
+def industrial_readiness_report(settings, reasons, acid_handoff, contract, operator_review):
+    """Report the existing non-authorizing industrial readiness contract."""
+    return {
+        "status": "blocked" if reasons else "diagnostic_review_complete",
+        "reasons": list(reasons),
+        "execution_authorized": False,
+        "requires_independent_plc_safety": True,
+        "ph_reagent_channels": settings.profile.ph_reagent_channels,
+        "ph_reagent_execution_authorized": False,
+        "ph_reagent_declarations": {
+            role: reagent.diagnostic() for role, reagent in settings.profile.ph_reagents.items()
+        },
+        "ph_reagent_declarations_missing": sorted(
+            settings.profile.ph_reagent_channels.keys() - settings.profile.ph_reagents.keys()
+        ),
+        "chemistry_module_declared": settings.profile.chemistry_module is not None,
+        "physical_module_verified": False,
+        "control_basis": {
+            "proportional": "recipe_derived_ratio_per_carrier_volume",
+            "fixed_session": "recipe_derived_total_channel_volume",
+            "target_ec": "explicit_outlet_ec_with_bounded_recipe_ratio",
+            "hybrid": "recipe_delivery_with_optional_bounded_ec_correction",
+        }[settings.mode_settings.mode]
+        if operator_review is None
+        else operator_review["input_unit"],
+        "ec_correction_configured": settings.mode_settings.ec_adjustment is not None,
+        "acid_handoff": acid_handoff,
+        "contract": contract,
+        "contract_confirmed": settings.industrial_contract_fingerprint == contract["fingerprint"],
+    }

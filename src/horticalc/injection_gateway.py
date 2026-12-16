@@ -755,3 +755,42 @@ def accept_gateway_frame(settings: GatewayAcceptRequest) -> dict:
             and not boot_changed,
             "previous_checkpoint": previous.model_dump(mode="json") if previous else None,
         }
+
+
+def review_session_gateway(settings, reasons):
+    """Use the existing authenticated gateway review to select session observations."""
+    gateway = None
+    if settings.gateway_frame is not None:
+        if settings.samples:
+            raise ValueError("Choose supplied samples or a gateway frame, not both")
+        gateway = review_gateway_frame(
+            GatewayReviewRequest(
+                profile=settings.profile,
+                evaluated_at_s=settings.evaluated_at_s,
+                frame=settings.gateway_frame,
+                previous=settings.gateway_previous,
+                proof=settings.gateway_proof,
+                panel_receipt_reference=settings.panel_receipt_reference,
+            )
+        )
+        reasons.extend(gateway["reasons"])
+        samples = settings.gateway_frame.samples if gateway["accepted"] else {}
+        mode = settings.mode_settings
+        if settings.profile.ble_binding and settings.profile.ble_binding.process_sensors:
+            names = settings.profile.ble_binding.process_sensors
+            if any(getattr(mode, name + "_reading") is not None for name in names):
+                reasons.append("mixed_gateway_process_observations")
+            mode = mode.model_copy(
+                update={
+                    name + "_reading": settings.gateway_frame.process.get(name) if gateway["accepted"] else None
+                    for name in names
+                }
+            )
+        settings = settings.model_copy(update={"samples": samples, "mode_settings": mode})
+    elif (
+        settings.gateway_previous is not None
+        or settings.gateway_proof is not None
+        or settings.panel_receipt_reference is not None
+    ):
+        raise ValueError("Gateway checkpoint, proof or panel receipt reference requires a gateway frame")
+    return settings, gateway

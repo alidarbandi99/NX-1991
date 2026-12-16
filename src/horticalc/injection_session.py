@@ -7,8 +7,12 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 from .industrial_control import PLCPanelIntent, prepare_plc_panel_request
-from .injection_control import ModeSettings, process_guard, process_observations, review_mode
+from .injection_control import ModeSettings, industrial_readiness_report, process_guard, review_mode
+from .injection_control import _fixed_nominal_flow_review_only as _fixed_nominal_flow_review_only
+from .injection_control import _industrial_contract as _industrial_contract
+from .injection_control import process_observations as process_observations
 from .injection_equipment import Channel, EquipmentProfile, MeterChannel
+from .injection_equipment import _industrial_profile_reasons as _industrial_profile_reasons
 from .injection_observations import CounterCheckpoint as CounterCheckpoint
 from .injection_observations import CounterValue as CounterValue
 from .injection_observations import MeterObservation as MeterObservation
@@ -29,6 +33,7 @@ from .injection_acid_review import _acid_capacity_review as _acid_capacity_revie
 from .injection_acid_review import _acid_pump_review as _acid_pump_review
 from .injection_acid_review import _industrial_acid_handoff as _industrial_acid_handoff
 from .injection_acid_review import acid_sensor_evidence as acid_sensor_evidence
+from .injection_acid_review import review_session_acid
 from .injection_gateway import Fingerprint as Fingerprint
 from .injection_gateway import GatewayAcceptRequest as GatewayAcceptRequest
 from .injection_gateway import GatewayCheckpoint as GatewayCheckpoint
@@ -59,13 +64,14 @@ from .injection_gateway import _verify_gateway_proof as _verify_gateway_proof
 from .injection_gateway import _verify_history as _verify_history
 from .injection_gateway import accept_gateway_frame as accept_gateway_frame
 from .injection_gateway import review_gateway_frame as review_gateway_frame
+from .injection_gateway import review_session_gateway
 from .injection_gateway import simulation_request_packets as simulation_request_packets
 from .injection_gateway import simulation_request_transfer as simulation_request_transfer
-from .snapshot_identity import snapshot_fingerprint
+from .snapshot_identity import snapshot_fingerprint as snapshot_fingerprint
 from .stock_delivery_balance import _session_delivery_plan as _session_delivery_plan
 from .stock_injection import plan_stock_injection
 from .stock_models import InjectionSettings, PumpOperatingPoint
-from .stock_preparation_evidence import preparation_snapshot
+from .stock_preparation_evidence import preparation_snapshot as preparation_snapshot
 
 class SessionPreviewSettings(BaseModel):
     """Simulation/diagnostic input, not a PLC state or a trusted live measurement."""
@@ -99,87 +105,6 @@ class SessionPreviewSettings(BaseModel):
     previous_counters: dict[MeterChannel, CounterCheckpoint] = Field(default_factory=dict, max_length=14)
 
 
-def _fixed_nominal_flow_review_only(targets):
-    """Allow residual-budget review only for nominal flow-capacity findings."""
-    allowed = {
-        "equipment_or_inventory_review",
-        "simultaneous_capacity_exceeded",
-        "no_common_calibrated_flow_range",
-    }
-    if not targets["channels"] or not set(targets["findings"]) <= allowed:
-        return False
-    return all(set(row["findings"]) <= {"outside_declared_flow_range"} for row in targets["channels"])
-
-
-def _industrial_contract(plan, settings, acid_handoff=None):
-    mode = settings.mode_settings
-    policy = mode.model_dump(
-        exclude={
-            name + "_reading"
-            for name in ("ec", "ec_inlet", "ph", "ph_inlet", "pressure", "level", "temperature", "temperature_inlet")
-        }
-    )
-    if mode.ec_adjustment is not None:
-        policy["ec_adjustment"] = mode.ec_adjustment.model_dump(exclude={"previous_multiplier", "last_change_at_s"})
-    body = {
-        "schema_version": 1,
-        "preparation_fingerprint": snapshot_fingerprint(preparation_snapshot(plan)),
-        "profile_fingerprint": settings.profile.descriptor()["fingerprint"],
-        "session_id": settings.session_id,
-        "main_flow_basis": settings.main_flow_basis,
-        "mode_policy": policy,
-        "pumps": {key: value.model_dump(mode="json") for key, value in settings.pumps.items()},
-        "simultaneous_max_flow_l_per_h": settings.simultaneous_max_flow_l_per_h,
-        "max_sample_age_s": settings.max_sample_age_s,
-        "max_channel_skew_s": settings.max_channel_skew_s,
-        "max_observation_gap_s": settings.max_observation_gap_s,
-        "minimum_main_flow_m3_h": settings.minimum_main_flow_m3_h,
-        "tolerance_percent": settings.tolerance_percent,
-        "hardware_command": False,
-    }
-    if acid_handoff is not None:
-        body["acid_handoff"] = acid_handoff
-    return {**body, "fingerprint": snapshot_fingerprint(body)}
-
-
-def _industrial_profile_reasons(settings, channels):
-    """Review declared installation readiness, not a physical or execution authorization."""
-    profile = settings.profile
-    reasons = []
-    reserved = set(profile.ph_reagent_channels.values())
-    required = {"main", *channels, *reserved}
-    if not required <= set(profile.flowmeters):
-        reasons.append("industrial_flowmeter_mapping_incomplete")
-    if not set(channels) <= set(profile.pumps):
-        reasons.append("industrial_pump_mapping_incomplete")
-    if not set(channels) <= set(profile.pump_curves):
-        reasons.append("industrial_pump_curve_mapping_incomplete")
-    if profile.chemistry_module is None:
-        reasons.append("industrial_chemistry_module_declaration_required")
-    if profile.transport in ("modbus_tcp", "modbus_rtu") and settings.gateway_frame is None:
-        instruments = profile.live_instrumentation
-        if profile.wired_endpoint is None or instruments is None:
-            reasons.append("industrial_wired_instrumentation_required")
-        elif (
-            not instruments.timestamped
-            or not {"ec", "ec_inlet", "ph", "ph_inlet"} <= set(instruments.process)
-            or not required <= set(instruments.counters)
-        ):
-            reasons.append("industrial_timestamped_four_sensors_and_counters_required")
-    elif profile.ble_binding is not None or profile.transport == "ble_gateway":
-        binding = profile.ble_binding
-        if (
-            binding is None
-            or binding.public_key_hex is None
-            or not {"ec", "ec_inlet", "ph", "ph_inlet"} <= set(binding.process_sensors)
-            or settings.gateway_frame is None
-        ):
-            reasons.append("industrial_signed_four_sensor_gateway_required")
-    else:
-        reasons.append("industrial_equipment_profile_required")
-    return reasons
-
-
 def preview_injection_session(plan, settings: SessionPreviewSettings):
     """Reuse the existing injection planner; never issue or authorize a command."""
     acid_handoff = _industrial_acid_handoff(plan) if settings.mode_settings.industrial_review else None
@@ -188,40 +113,7 @@ def preview_injection_session(plan, settings: SessionPreviewSettings):
     expected_basis = "final" if direct else "carrier"
     channels = ["direct"] if direct else [tank["id"] for tank in plan["tanks"]]
     reasons = []
-    gateway = None
-    if settings.gateway_frame is not None:
-        if settings.samples:
-            raise ValueError("Choose supplied samples or a gateway frame, not both")
-        gateway = review_gateway_frame(
-            GatewayReviewRequest(
-                profile=settings.profile,
-                evaluated_at_s=settings.evaluated_at_s,
-                frame=settings.gateway_frame,
-                previous=settings.gateway_previous,
-                proof=settings.gateway_proof,
-                panel_receipt_reference=settings.panel_receipt_reference,
-            )
-        )
-        reasons.extend(gateway["reasons"])
-        samples = settings.gateway_frame.samples if gateway["accepted"] else {}
-        mode = settings.mode_settings
-        if settings.profile.ble_binding and settings.profile.ble_binding.process_sensors:
-            names = settings.profile.ble_binding.process_sensors
-            if any(getattr(mode, name + "_reading") is not None for name in names):
-                reasons.append("mixed_gateway_process_observations")
-            mode = mode.model_copy(
-                update={
-                    name + "_reading": settings.gateway_frame.process.get(name) if gateway["accepted"] else None
-                    for name in names
-                }
-            )
-        settings = settings.model_copy(update={"samples": samples, "mode_settings": mode})
-    elif (
-        settings.gateway_previous is not None
-        or settings.gateway_proof is not None
-        or settings.panel_receipt_reference is not None
-    ):
-        raise ValueError("Gateway checkpoint, proof or panel receipt reference requires a gateway frame")
+    settings, gateway = review_session_gateway(settings, reasons)
     meters = {channel: _meter(settings, channel) for channel in ["main", *channels]}
     observation_meters = dict(meters)
     unplanned = (settings.samples.keys() | settings.profile.flowmeters.keys()) - meters.keys()
@@ -361,60 +253,9 @@ def preview_injection_session(plan, settings: SessionPreviewSettings):
         mode_report["automatic_correction_allowed"] = False
         mode_report["ec_adjustment"] = None
     if settings.mode_settings.acid_review:
-        acid_review = _acid_pump_review(plan, settings, observation_meters, gateway)
-        capacity = _acid_capacity_review(plan, settings, observation_meters, gateway, reasons)
-        acid_review["capacity_review"] = capacity
-        acid_review["sensor_evidence"] = acid_sensor_evidence(
-            settings.profile,
-            process_observations(settings),
-            observation_meters,
-            settings.evaluated_at_s,
-            settings.max_sample_age_s,
-            "supplied_gateway_frame" if gateway is not None else "supplied_observations_only",
-            settings.max_channel_skew_s,
-        )
-        if gateway is not None and (
-            not gateway["accepted"]
-            or not gateway["device_authentication_verified"]
-            or "mixed_gateway_process_observations" in reasons
-        ):
-            evidence = acid_review["sensor_evidence"]
-            evidence["status"] = "blocked"
-            evidence["reasons"].append("acid_signed_gateway_authentication_required")
-            for sensor in evidence["sensors"].values():
-                sensor["accepted"] = False
-                sensor["observation"].update(value=None, status="invalid_or_unverified")
-        acid_review["nominal_flow_l_per_h"] = capacity["nominal_flow_l_per_h"]
-        mode_report["acid_pump_review"] = acid_review
+        mode_report["acid_pump_review"] = review_session_acid(plan, settings, observation_meters, gateway, reasons)
     if settings.mode_settings.industrial_review:
-        mode_report["industrial_readiness"] = {
-            "status": "blocked" if reasons else "diagnostic_review_complete",
-            "reasons": list(reasons),
-            "execution_authorized": False,
-            "requires_independent_plc_safety": True,
-            "ph_reagent_channels": settings.profile.ph_reagent_channels,
-            "ph_reagent_execution_authorized": False,
-            "ph_reagent_declarations": {
-                role: reagent.diagnostic() for role, reagent in settings.profile.ph_reagents.items()
-            },
-            "ph_reagent_declarations_missing": sorted(
-                settings.profile.ph_reagent_channels.keys() - settings.profile.ph_reagents.keys()
-            ),
-            "chemistry_module_declared": settings.profile.chemistry_module is not None,
-            "physical_module_verified": False,
-            "control_basis": {
-                "proportional": "recipe_derived_ratio_per_carrier_volume",
-                "fixed_session": "recipe_derived_total_channel_volume",
-                "target_ec": "explicit_outlet_ec_with_bounded_recipe_ratio",
-                "hybrid": "recipe_delivery_with_optional_bounded_ec_correction",
-            }[settings.mode_settings.mode]
-            if operator_review is None
-            else operator_review["input_unit"],
-            "ec_correction_configured": settings.mode_settings.ec_adjustment is not None,
-            "acid_handoff": acid_handoff,
-            "contract": contract,
-            "contract_confirmed": settings.industrial_contract_fingerprint == contract["fingerprint"],
-        }
+        mode_report["industrial_readiness"] = industrial_readiness_report(settings, reasons, acid_handoff, contract, operator_review)
     report = {
         "schema_version": 1,
         "session_id": settings.session_id,
