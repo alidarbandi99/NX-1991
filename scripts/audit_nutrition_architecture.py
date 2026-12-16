@@ -9,6 +9,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import subprocess
 import symtable
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -574,6 +575,120 @@ def industrial_catalogue_coverage(root):
         "overview": catalogue_coverage(overview),
     }
 
+# Read source as data only. Resolve parsers from the existing locked lint dependencies.
+_FRONTEND_INVENTORY = r"""
+const fs = require("node:fs");
+const path = require("node:path");
+const {createRequire} = require("node:module");
+const espree = createRequire(require.resolve("eslint"))("espree");
+const postcss = createRequire(require.resolve("stylelint"))("postcss");
+const paths = JSON.parse(fs.readFileSync(0, "utf8"));
+const known = new Set(paths);
+const forward = {}, reverse = {}, candidates = [], symbols = {}, errors = [];
+for (const file of paths) {
+  forward[file] = [];
+  reverse[file] = [];
+  symbols[file] = [];
+}
+for (const file of paths) {
+  const source = fs.readFileSync(file, "utf8");
+  function record(kind, line, expression) {
+    candidates.push({file, line, kind, expression, classification: "Unresolved"});
+  }
+  function edge(spec, line, dynamic) {
+    const target = typeof spec === "string" && spec.startsWith(".")
+      ? path.posix.normalize(path.posix.join(path.posix.dirname(file), spec)) : null;
+    if (!known.has(target)) {
+      record("unresolved import", line, spec);
+      return;
+    }
+    forward[file].push({target, line, dynamic});
+    reverse[target].push({file, line, dynamic});
+  }
+  try {
+    if (file.endsWith(".css")) {
+      const root = postcss.parse(source, {from: file});
+      root.walkAtRules("import", rule => {
+        const match = /^(?:url\()?["']([^"']+)["']/.exec(rule.params);
+        edge(match ? match[1] : rule.params, rule.source.start.line, true);
+      });
+      root.walkDecls(d => {
+        if (/^(?:font|line-height|color|background|border|fill|stroke|.*shadow|outline)/i.test(d.prop)
+            || /#[\da-f]{3,8}\b|(?:rgb|hsl|oklch)a?\(/i.test(d.value)) {
+          record("style", d.source.start.line, [d.parent.selector, d.prop, d.value]);
+        }
+      });
+      continue;
+    }
+    const tree = espree.parse(source, {ecmaVersion: "latest", sourceType: "module", loc: true});
+    function visit(n) {
+      if (!n || typeof n.type !== "string") return;
+      const line = n.loc.start.line;
+      const excerpt = () => source.slice(n.start, n.end);
+      if (["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "ImportExpression"].includes(n.type) && n.source) {
+        if (n.source.type === "Literal") edge(n.source.value, line, n.type === "ImportExpression");
+        else record("computed import", line, excerpt());
+      }
+      if (n.id && /^(FunctionDeclaration|ClassDeclaration|VariableDeclarator)$/.test(n.type))
+        symbols[file].push({line, name: source.slice(n.id.start, n.id.end), kind: n.type});
+      if (n.type === "CallExpression" || n.type === "AssignmentExpression") {
+        const callee = n.callee || n.left;
+        const name = callee.property || callee;
+        const key = name.name || name.value || "";
+        if (callee.computed && name.type !== "Literal") record("computed dispatch or write", line, excerpt());
+        if (/^(?:on\w+|addEventListener|removeEventListener|dispatchEvent|createElementNS|createElement|insertAdjacentHTML|innerHTML|textContent|fillText|strokeText|font|fillStyle|strokeStyle|storageGet|storageSet|getItem|setItem|removeItem|readStoredJson|writeStoredJson|recordArchive|fetch|t)$/.test(key))
+          record(key, line, excerpt());
+      }
+      for (const child of Object.values(n)) {
+        if (Array.isArray(child)) child.forEach(visit);
+        else if (child && typeof child === "object" && child.type) visit(child);
+      }
+    }
+    visit(tree);
+  } catch (error) {
+    errors.push({file, error: String(error)});
+  }
+}
+process.stdout.write(JSON.stringify({forward, reverse, symbols, candidates, errors}));
+"""
+
+
+def frontend_ast_inventory(root):
+    paths = sorted(path.relative_to(root).as_posix() for path in (root / "frontend").rglob("*")
+                   if path.is_file() and path.suffix in {".js", ".mjs", ".css"})
+    result = subprocess.run(
+        ["node", "-e", _FRONTEND_INVENTORY], cwd=root, input=json.dumps(paths),
+        encoding="utf-8", capture_output=True, check=False,
+    )
+    if result.returncode:
+        raise RuntimeError("Frontend AST inventory failed: " + result.stderr)
+    report = json.loads(result.stdout)
+    report["cycles"] = components({
+        file: {edge["target"] for edge in edges} for file, edges in report["forward"].items()
+    })
+    return report
+
+
+def diagnostic_variants(value):
+    """Extract both conditional branches and simple named fields without evaluating code."""
+    if isinstance(value, ast.IfExp):
+        yield from diagnostic_variants(value.body)
+        yield from diagnostic_variants(value.orelse)
+    elif isinstance(value, ast.Constant) and isinstance(value.value, str):
+        yield value.value
+    elif isinstance(value, ast.JoinedStr):
+        parts = []
+        for node in value.values:
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                parts.append(node.value)
+            elif (isinstance(node, ast.FormattedValue) and isinstance(node.value, ast.Name)
+                  and node.conversion == -1 and node.format_spec is None):
+                parts.append("{" + node.value.id + "}")
+            else:
+                return
+        yield "".join(parts)
+
+
 def industrial_diagnostic_inventory(root):
     """Inventory literal exception diagnostics; dynamic expressions remain candidates."""
     i18n = root / "frontend/i18n"
@@ -605,7 +720,13 @@ def industrial_diagnostic_inventory(root):
             if isinstance(value, ast.Constant) and isinstance(value.value, str):
                 occurrences[value.value].append(site)
             elif value is not None:
-                dynamic.append({**site, "expression": ast.unparse(value)})
+                variants = list(diagnostic_variants(value))
+                dynamic.append({**site, "expression": ast.unparse(value), "variants": [
+                    {"message": message, "missing_locales": [
+                        locale for locale in ("en", "fa", "de", "es", "nl", "zh")
+                        if not catalogue.get(locale, {}).get("industrial.ui." + message)
+                    ]} for message in variants
+                ]})
     coverage = {}
     for message, sites in sorted(occurrences.items()):
         key = "industrial.ui." + message
@@ -1356,10 +1477,14 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--compare-baseline", type=Path, help="Compare source inventory against an earlier audit JSON")
     parser.add_argument("--write-stock-contract", action="store_true", help="Regenerate the offline scientific input contract")
+    parser.add_argument("--frontend-ast", action="store_true",
+                        help="Include Espree and PostCSS inventory using installed lint dependencies")
     args = parser.parse_args()
     if args.write_stock_contract:
         (args.root.resolve() / STOCK_CONTRACT_PATH).write_text(stock_contract_source(args.root.resolve()), encoding="utf-8")
     report = collect(args.root.resolve())
+    if args.frontend_ast:
+        report["frontend_ast"] = frontend_ast_inventory(args.root.resolve())
     if args.compare_baseline:
         previous = json.loads(args.compare_baseline.read_text(encoding="utf-8"))
         report["source_inventory_delta"] = inventory_delta(previous, report)
@@ -1368,6 +1493,9 @@ def main():
         args.output.write_text(result + "\n", encoding="utf-8")
     else:
         print(result)
+
+    if report.get("frontend_ast", {}).get("errors"):
+        raise SystemExit("Incomplete frontend inventory: see frontend_ast.errors")
 
 
 if __name__ == "__main__":
