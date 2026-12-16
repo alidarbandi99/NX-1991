@@ -1,7 +1,7 @@
 import { qs, qsa } from "./dom.js";
 import { parseAssayInput } from "./formatting.js";
 import { stockScientificContract as contract, finiteWithinScientificBounds } from "./stock_scientific_contract.js";
-import { stockAcidReasonLabel } from "../i18n/nutrition.js";
+import { stockAcidReasonLabel, stockChemistryStatusLabel } from "../i18n/nutrition.js";
 
 const fields = {
   temperature_c: contract.temperature,
@@ -56,7 +56,7 @@ export function createSolutionChemistryView({ panel, t, format, onChange }) {
     output.replaceChildren();
     output.hidden = !report;
     if (!report) return;
-    const lines = [t("stock.chemistryStatus." + report.status)];
+    const lines = [stockChemistryStatusLabel(t, report.status)];
     if (Number.isFinite(report.ph)) {
       const label = report.ph_basis === "measured_final_solution" ? "stock.chemistryPh" : "chemistry.modelPh";
       lines.push(`${t(label)} ${format(report.ph)}`);

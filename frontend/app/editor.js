@@ -1,3 +1,4 @@
+import { materialQualityLabel } from "../i18n/nutrition.js";
 import { labelsFor } from "../i18n/runtime.js";
 import { createTable, qs, qsa } from "./dom.js";
 import { fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
@@ -274,7 +275,7 @@ function materialIdentityControl(row) {
   const details = document.createElement("details");
   const summary = document.createElement("summary");
   const audit = row.materialQuality;
-  summary.textContent = t("editor.chemistryIdentity") + (audit ? ": " + t(`material.quality.${audit.status}`) : "");
+  summary.textContent = t("editor.chemistryIdentity") + (audit ? ": " + materialQualityLabel(t, audit.status) : "");
   details.append(summary);
   if (audit) {
     const report = document.createElement("pre");

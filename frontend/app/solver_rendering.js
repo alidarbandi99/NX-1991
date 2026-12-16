@@ -1,4 +1,4 @@
-import { deliveryBlockedText, preparationFindingLabel } from "../i18n/nutrition.js";
+import { deliveryBlockedText, preparationFindingLabel, stockChemistryStatusLabel, stockSolubilityStatusLabel } from "../i18n/nutrition.js";
 import { solverTargetRow } from "./solver_result_rows.js";
 import { appendFertilizerIdentity } from "./fertilizer_controls.js";
 import { formatFixedDecimal, parseAssayInput } from "./formatting.js";
@@ -306,12 +306,12 @@ export function renderRecommendationStatus(recommendationStatus, proposal, t, fo
     const reports = [[t("stock.carrierTemperature"), chemistry.carrier],
       ...Object.entries(chemistry.tanks || {}), [t("stock.finalTemperature"), chemistry.fully_mixed_final]];
     summary.push(reports.filter(([, report]) => report).map(([label, report]) =>
-      `${label}: ${t("stock.chemistryStatus." + report.status)}`).join("; "));
+      `${label}: ${stockChemistryStatusLabel(t, report.status)}`).join("; "));
     summary.push(t("stock.chemistryLocal"));
   }
   if (plan?.ingredients?.length) {
     summary.push(plan.ingredients.flatMap(item => item.parts || [item]).filter((item) => item.solubility).map((item) =>
-      `${item.name}: ${t("stock.solubility." + item.solubility.status)}`).join("; "));
+      `${item.name}: ${stockSolubilityStatusLabel(t, item.solubility.status)}`).join("; "));
   }
   if (plan?.final_solution) {
     summary.push(t("solver.recommendationDelivered", {

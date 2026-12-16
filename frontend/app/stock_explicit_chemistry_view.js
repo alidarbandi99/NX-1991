@@ -1,3 +1,4 @@
+import { stockChemistryAllocationLabel } from "../i18n/nutrition.js";
 import { createButton } from "./dom.js";
 import { numericDraft } from "./formatting.js";
 import { stockScientificContract as contract } from "./stock_scientific_contract.js";
@@ -55,7 +56,7 @@ export function renderExplicitChemistryPoints({ parent, settings, t, changed, re
     allocation.textContent = t("stock.chemistryAllocation");
     const select = document.createElement("select");
     for (const [value, key] of [["screen", "screen"], ["selected", "selected"], ["all_supported", "all"]]) {
-      select.add(new window.Option(t("stock.chemistryAllocation." + key), value));
+      select.add(new window.Option(stockChemistryAllocationLabel(t, key), value));
     }
     select.value = point.allocate_solids ? point.phase_scope || "selected" : "screen";
     select.addEventListener("change", () => {

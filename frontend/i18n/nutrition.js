@@ -27,6 +27,14 @@ export function stockAcidReasonLabel(t, reason) {
 // Preserve the raw reason when an older or newer engine supplies an unknown code.
 export const farmerReportPrefix = "solver.farmer.";
 
+// All nutrition reports use the same domain-specific key construction. Keep
+// required lookups so new or unknown engine codes remain visible to the audit.
+export const stockChemistryStatusLabel = (t, code) => t("stock.chemistryStatus." + code);
+export const stockSolubilityStatusLabel = (t, code) => t("stock.solubility." + code);
+export const stockSolubilityReasonLabel = (t, code) => t("stock.solubilityReason." + code);
+export const stockChemistryAllocationLabel = (t, code) => t("stock.chemistryAllocation." + code);
+export const materialQualityLabel = (t, code) => t("material.quality." + code);
+
 export function deliveryReasonLabel(t, reason) {
   const keys = [farmerReportPrefix + reason, "stock.finding." + reason, "stock.chemistryStatus." + reason];
   for (const key of keys) {

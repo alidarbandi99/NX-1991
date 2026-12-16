@@ -1,3 +1,4 @@
+import { stockChemistryAllocationLabel, materialQualityLabel } from "../i18n/nutrition.js";
 import { industrialError } from "./industrial_display.js";
 import { buildStockPlanPayload } from "./nutrition_request.js";
 import { downloadFarmerText } from "./farmer_report.js";
@@ -129,7 +130,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     const select = document.createElement("select");
     select.className = "input-field";
     for (const [value, key] of [["screen", "screen"], ["selected", "selected"], ["all_supported", "all"]]) {
-      const option = textElement("option", t(`stock.chemistryAllocation.${key}`));
+      const option = textElement("option", stockChemistryAllocationLabel(t, key));
       option.value = value;
       select.append(option);
     }
@@ -271,7 +272,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       tank.ingredients.forEach((item) => {
         const screen = item.solubility;
         const row = textElement("li", `${item.name}: ${stockAmount(item, item.stock_amount, units)}`);
-        if (item.material_quality) row.append(textElement("p", t(`material.quality.${item.material_quality.status}`), "hint"));
+        if (item.material_quality) row.append(textElement("p", materialQualityLabel(t, item.material_quality.status), "hint"));
         const details = stockSolubilityDetails(screen, t);
         if (details.length) {
           const report = document.createElement("ul");

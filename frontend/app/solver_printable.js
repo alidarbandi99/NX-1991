@@ -1,4 +1,4 @@
-import { deliveryBlockedText, deliveryReasonLabel, farmerReportPrefix as farmerKey, preparationFindingLabel } from "../i18n/nutrition.js";
+import { deliveryBlockedText, deliveryReasonLabel, farmerReportPrefix as farmerKey, preparationFindingLabel, stockChemistryStatusLabel } from "../i18n/nutrition.js";
 import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { inventoryRow, solverTargetRow } from "./solver_result_rows.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
@@ -305,8 +305,8 @@ function preparationControl(result,t) {
   const actual=result?.delivery_plan?.precipitation_chemistry?.recipe_linked;
   const chemistry=result?.nutrient_diagnostics?.solution_chemistry;
   const points=actual?[[t("stock.carrierTemperature"),actual.carrier],...Object.entries(actual.tanks||{}),[t("stock.finalTemperature"),actual.fully_mixed_final]]:[];
-  const lines=points.filter(([,point])=>point?.status).map(([label,point])=>label+" — "+t("stock.chemistryStatus."+point.status));
-  if(chemistry?.status)lines.push(t("solver.farmer.controlTitle")+" — "+t("stock.chemistryStatus."+chemistry.status));
+  const lines=points.filter(([,point])=>point?.status).map(([label,point])=>label+" — "+stockChemistryStatusLabel(t, point.status));
+  if(chemistry?.status)lines.push(t("solver.farmer.controlTitle")+" — "+stockChemistryStatusLabel(t, chemistry.status));
   if(!lines.length)lines.push(t(farmerKey+"chemistryUnknown"));
   lines.push(t(farmerKey+(result?.nutrient_diagnostics?.inventory_uncertainty?"uncertaintyReported":"uncertaintyUnknown")));
   return {key:"control",title:t(farmerKey+"controlTitle"),lines,expandable:true};

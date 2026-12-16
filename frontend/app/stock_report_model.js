@@ -1,4 +1,4 @@
-import { preparationFindingLabel } from "../i18n/nutrition.js";
+import { preparationFindingLabel, stockSolubilityStatusLabel, stockSolubilityReasonLabel } from "../i18n/nutrition.js";
 import { acidAccountingQuantities, irrigationAcidLines } from "./stock_acid_report.js";
 import { buildAlignedRows, buildDoseTable, roundDisplaySignificant } from "./formatting.js";
 import { manualECReportLines } from "./stock_ec_report.js";
@@ -65,14 +65,14 @@ function appendAssayAndLiquidDetails(rows, screen, t, format) {
 
 function appendTemperatureRangeDetails(rows, range, t, format) {
   if (!range) return;
-  rows.push([t("stock.temperatureRange"), t(`stock.solubility.${range.status}`) + " · " + t(`stock.temperatureCoverage.${range.coverage}`)]);
+  rows.push([t("stock.temperatureRange"), stockSolubilityStatusLabel(t, range.status) + " · " + t(`stock.temperatureCoverage.${range.coverage}`)]);
   if (range.qualified_coverage) {
     rows.push([t("stock.solubilityDetail.qualifiedCoverage"), t(`stock.temperatureCoverage.${range.qualified_coverage}`)]);
   }
   for (const sample of range.samples || []) {
-    const detail = [format(sample.limit_g_per_l, "g/L"), t(`stock.solubility.${sample.status}`)];
+    const detail = [format(sample.limit_g_per_l, "g/L"), stockSolubilityStatusLabel(t, sample.status)];
     if (sample.reference_headroom_g_in_tank != null) detail.push(`${t("stock.solubilityDetail.tankHeadroom")}: ${format(sample.reference_headroom_g_in_tank, "g")}`);
-    if (sample.reason) detail.push(t(`stock.solubilityReason.${sample.reason}`));
+    if (sample.reason) detail.push(stockSolubilityReasonLabel(t, sample.reason));
     rows.push([format(sample.temperature_c, "°C"), detail.join(" · ")]);
   }
   if (range.worst_checked) rows.push([t("stock.worstTemperature"), format(range.worst_checked.temperature_c, "°C")]);
@@ -86,7 +86,7 @@ export function stockSolubilityDetails(screen, t) {
   if (!screen) return [];
   const format = (value, unit) => value == null ? "—" : `${roundDisplaySignificant(value, 6)} ${unit}`;
   const rows = [
-    [t("stock.solubilityDetail.status"), t(`stock.solubility.${screen.status}`)],
+    [t("stock.solubilityDetail.status"), stockSolubilityStatusLabel(t, screen.status)],
     [t("stock.solubilityDetail.temperature"), format(screen.temperature_c, "°C")],
     [t("stock.solubilityDetail.concentration"), format(screen.concentration_per_l, screen.concentration_unit)],
     [t("stock.solubilityDetail.limit"), format(screen.limit_g_per_l, "g/L")],
@@ -111,7 +111,7 @@ export function stockSolubilityDetails(screen, t) {
     rows.push([t("stock.solubilityDetail.densityAssumption"), format(screen.density_assumed_g_per_ml, "g/mL")]);
     rows.push([t("stock.solubilityDetail.historicalWarning"), t("stock.solubilityHistoricalWarning")]);
     for (const reason of screen.historical_reference_requirements || []) {
-      rows.push([t("stock.solubilityDetail.reason"), t(`stock.solubilityReason.${reason}`)]);
+      rows.push([t("stock.solubilityDetail.reason"), stockSolubilityReasonLabel(t, reason)]);
     }
   }
   if (screen.analogue_review) {
@@ -146,7 +146,7 @@ export function stockSolubilityDetails(screen, t) {
   if (screen.reference_source_points?.length) {
     rows.push([t("stock.solubilityDetail.sourcePoints"), screen.reference_source_points.map(([temp, value]) => `${temp} °C: ${value}`).join(" · ") + " (" + t(`stock.solubilitySourceBasis.${screen.reference_source_basis}`) + ")"]);
   }
-  if (screen.reason) rows.push([t("stock.solubilityDetail.reason"), t(`stock.solubilityReason.${screen.reason}`)]);
+  if (screen.reason) rows.push([t("stock.solubilityDetail.reason"), stockSolubilityReasonLabel(t, screen.reason)]);
   if (screen.reference_notes) rows.push([t("stock.solubilityDetail.notes"), screen.reference_notes]);
   appendTemperatureRangeDetails(rows, screen.temperature_range, t, format);
   return rows;
