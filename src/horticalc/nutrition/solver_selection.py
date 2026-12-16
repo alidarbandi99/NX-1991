@@ -9,11 +9,11 @@ import numpy as np
 
 from .nutrient_diagnostics import normalize_nutrient_bounds
 from .solver_problem import (
-    _PreparedProblem,
     _build_matrix,
     _fertilizer_element_contrib_per_g,
     _fertilizer_stock_kg,
     _prepare_solve_problem,
+    _PreparedProblem,
     _stock_dose_cap,
 )
 

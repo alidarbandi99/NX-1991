@@ -8,10 +8,10 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator, model_validator
 
 from ..nutrition.assay_v1 import ALLOWED_TARGET_KEYS
-from .injection_equipment import EquipmentProfile, PumpRange, validate_pump_range
 from ..nutrition.equilibrium_v1 import validate_temperature_order
-from .stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
 from ..water_evidence import WaterValue, validate_water_values
+from .injection_equipment import EquipmentProfile, PumpRange, validate_pump_range
+from .stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
 
 TankId = Literal["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
 Assignment = TankId | Literal["separate"] | None

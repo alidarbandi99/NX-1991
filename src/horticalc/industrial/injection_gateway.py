@@ -14,6 +14,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
+from ..paths import user_dir
+from ..snapshot_identity import snapshot_fingerprint
 from .industrial_control import PLCPanelIntent
 from .injection_acid_review import acid_sensor_evidence
 from .injection_control import ModeSettings, ProcessReading, process_observations
@@ -25,8 +27,6 @@ from .injection_observations import (
     _counter_has_evidence,
     review_meter_observations,
 )
-from ..paths import user_dir
-from ..snapshot_identity import snapshot_fingerprint
 
 Fingerprint = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 

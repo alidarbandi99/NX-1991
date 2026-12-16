@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import TypeAlias
 
-from .water_species import ALLOWED_WATER_KEYS
 from .validation import non_negative_float, positive_float
+from .water_species import ALLOWED_WATER_KEYS
 
 WaterValue: TypeAlias = float | str | None
 

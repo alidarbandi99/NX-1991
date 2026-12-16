@@ -8,13 +8,15 @@ from typing import Any, Dict, List
 
 import numpy as np
 
+from ..validation import non_negative_float, percentage_float, positive_float, unique_strings
+from ..water_evidence import WaterValue, validate_water_values
 from .chemistry import (
     ALLOWED_TARGET_KEYS,
     FERTILIZER_N_FORM_OUTPUT_KEYS,
-    Fertilizer,
     N_FORM_KEYS,
     OTHER_ELEMENT_FORMS,
     OXIDE_ELEMENT_FORMS,
+    Fertilizer,
 )
 from .data_io import load_fertilizers, load_molar_masses, resolve_recipe_water
 from .material_quality import validate_assay_mass
@@ -23,8 +25,6 @@ from .nutrient_diagnostics import normalize_nutrient_bounds
 from .nutrition_calculation import compute_solution
 from .solver_config import DEFAULT_TARGET_PRIORITY, NITROGEN_OBJECTIVE_MODES, resolve_solver_config
 from .solver_numeric import _bounded_nnls
-from ..validation import non_negative_float, percentage_float, positive_float, unique_strings
-from ..water_evidence import WaterValue, validate_water_values
 
 ALWAYS_IGNORED_TARGETS = {"NA", "CL"}
 S_TARGETS = {"S"}

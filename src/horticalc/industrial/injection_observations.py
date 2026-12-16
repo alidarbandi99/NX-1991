@@ -8,7 +8,6 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 from .injection_equipment import plc_sequence_advances
 
-
 CounterValue = Annotated[int, Field(strict=True, ge=0, le=2**53 - 1)]
 
 

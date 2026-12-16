@@ -11,7 +11,7 @@ from .material_quality import audit_materials
 from .nutrient_diagnostics import assess_target_feasibility, build_nutrient_diagnostics, normalize_nutrient_bounds
 from .nutrition_calculation import compute_solution
 from .solver_numeric import _signed_percent_error
-from .solver_problem import _PreparedProblem, _build_matrix
+from .solver_problem import _build_matrix, _PreparedProblem
 from .solver_review import _costs_per_dose_unit, _nutrient_ratios
 from .solver_variants import _VariantResult, _VariantRunner
 

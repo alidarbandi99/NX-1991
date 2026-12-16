@@ -1,8 +1,9 @@
 """Actionable, sample-driven soil consultation. Does not write nutrient targets."""
 
 import json
-from pathlib import Path
 from math import isfinite
+from pathlib import Path
+
 from .soil_expert_report import BANK as EXPERT_BANK
 
 A = json.loads(Path(__file__).with_name("soil_consultation_bank.json").read_text(encoding="utf-8"))
@@ -102,16 +103,16 @@ def consultation(rows, table, ops, thresholds, metrics, report, plan, sections):
 
     def task(code, when, title, evidence, do, avoid, check, source):
         tasks.append(
-            dict(
-                code=code,
-                when=when,
-                title_fa=title,
-                evidence_fa=evidence,
-                do_fa=do,
-                avoid_fa=avoid,
-                check_fa=check,
-                source=ref(source),
-            )
+            {
+                "code": code,
+                "when": when,
+                "title_fa": title,
+                "evidence_fa": evidence,
+                "do_fa": do,
+                "avoid_fa": avoid,
+                "check_fa": check,
+                "source": ref(source),
+            }
         )
 
     ec = v("EC", "saturated_paste_extract_25c")
@@ -316,29 +317,29 @@ def consultation(rows, table, ops, thresholds, metrics, report, plan, sections):
             do += " در خاک شور، اصلاح کمبود با افزایش کلی EC انجام نشود."
         unit = "میلی‌گرم بر کیلوگرم خاک خشک" if row["unit"] == "mg/kg_dry_soil" else row["unit"]
         notes.append(
-            dict(
-                key=k,
-                name_fa=name,
-                value=row["value"],
-                unit_fa=unit,
-                diagnosis_fa=decision,
-                lab_status_fa=LABEL.get(lab, "ثبت نشده"),
-                conflict=conflict,
-                reference_fa=o["ranges_fa"] if o else None,
-                reference_title=selected["source_title"] if selected else None,
-                reference_method=selected["method_required"] if selected else None,
-                reference_mode=mode,
-                margin_fa=ratio,
-                cause_fa=cause,
-                impact_fa=impact,
-                do_fa=do,
-                avoid_fa=avoid,
-                check_fa=check,
-                source=o["source"] if o else ref("fertility"),
-                comparisons=[
-                    dict(title=r["source_title"], status_fa=r["status_fa"], source=r["source"]) for r in matched
+            {
+                "key": k,
+                "name_fa": name,
+                "value": row["value"],
+                "unit_fa": unit,
+                "diagnosis_fa": decision,
+                "lab_status_fa": LABEL.get(lab, "ثبت نشده"),
+                "conflict": conflict,
+                "reference_fa": o["ranges_fa"] if o else None,
+                "reference_title": selected["source_title"] if selected else None,
+                "reference_method": selected["method_required"] if selected else None,
+                "reference_mode": mode,
+                "margin_fa": ratio,
+                "cause_fa": cause,
+                "impact_fa": impact,
+                "do_fa": do,
+                "avoid_fa": avoid,
+                "check_fa": check,
+                "source": o["source"] if o else ref("fertility"),
+                "comparisons": [
+                    {"title": r["source_title"], "status_fa": r["status_fa"], "source": r["source"]} for r in matched
                 ],
-            )
+            }
         )
 
     # Cross-parameter decisions use the operational diagnosis, not a sample ID or lab label alone.
@@ -613,11 +614,11 @@ def consultation(rows, table, ops, thresholds, metrics, report, plan, sections):
         for t in tasks:
             if t["code"] in {"salinity", "leaching_sequence"}:
                 t["do_fa"] = "ابتدا برنامه اصلاح سدیم و نفوذ تعیین شود. " + t["do_fa"]
-    return dict(
-        management_estimates=quant,
-        summary_fa="؛ ".join(main) + ".",
-        method_note_fa="با فرض صحت نمونه‌گیری و نتایج آزمایشگاهی و انطباق روش آزمون با حدود مرجع، تشخیص و توصیه‌های زیر ارائه می‌شود.",
-        nutrients=notes,
-        tasks=tasks,
-        scope_fa="مقدار کود بر اساس محصول، مرحله رشد و کیفیت آب تعیین می‌شود.",
-    )
+    return {
+        "management_estimates": quant,
+        "summary_fa": "؛ ".join(main) + ".",
+        "method_note_fa": "با فرض صحت نمونه‌گیری و نتایج آزمایشگاهی و انطباق روش آزمون با حدود مرجع، تشخیص و توصیه‌های زیر ارائه می‌شود.",
+        "nutrients": notes,
+        "tasks": tasks,
+        "scope_fa": "مقدار کود بر اساس محصول، مرحله رشد و کیفیت آب تعیین می‌شود.",
+    }

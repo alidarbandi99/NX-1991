@@ -5,8 +5,8 @@ from __future__ import annotations
 from math import isfinite
 from typing import Any
 
-from .chemistry import ALLOWED_TARGET_KEYS
 from ..water_evidence import WaterValue, evidence_status
+from .chemistry import ALLOWED_TARGET_KEYS
 
 # Alternative analytical representations supported by the existing water core.
 WATER_EVIDENCE = {

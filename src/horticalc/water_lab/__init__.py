@@ -1,10 +1,10 @@
 """Independent analysis of source-water laboratory reports."""
 
 from horticalc.science_reference.lab_bands import BANK
-from horticalc.water_lab.thresholds import water_thresholds
 from horticalc.water_evidence import evidence_status
 from horticalc.water_lab.analytics import analyze_water_chemistry
 from horticalc.water_lab.report import laboratory_water_report, normalize_water_measurements
+from horticalc.water_lab.thresholds import water_thresholds
 
 ION_FIELDS = (
     "Ca",

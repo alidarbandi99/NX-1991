@@ -5,9 +5,9 @@ from __future__ import annotations
 import math
 
 from ..snapshot_identity import snapshot_fingerprint
+from ..validation import positive_float
 from .stock_models import InjectionSettings
 from .stock_preparation_evidence import preparation_snapshot
-from ..validation import positive_float
 
 
 def _pump_target(channel, required_liters, duration, operating_point, stock_available_liters=None):

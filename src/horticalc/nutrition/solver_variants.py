@@ -16,7 +16,7 @@ from .solver_numeric import (
     _singleton_supplier_pass,
     _solve_weights,
 )
-from .solver_problem import _PreparedProblem, _constrained_nnls
+from .solver_problem import _constrained_nnls, _PreparedProblem
 
 DEFAULT_SOLVER_CONFIG = dict(SOLVER_CONFIG_DEFAULTS)
 SOLVER_OUTPUT_DOSE_EPSILON = 1e-10

@@ -1,39 +1,32 @@
 """Non-executable irrigation-session preview from explicit meter observations."""
 
-import json
 import math
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
+from ..snapshot_identity import snapshot_fingerprint as snapshot_fingerprint
 from .industrial_control import PLCPanelIntent, prepare_plc_panel_request
+from .injection_acid_review import _acid_capacity_review as _acid_capacity_review
+from .injection_acid_review import _acid_pump_review as _acid_pump_review
+from .injection_acid_review import _industrial_acid_handoff as _industrial_acid_handoff
+from .injection_acid_review import acid_sensor_evidence as acid_sensor_evidence
+from .injection_acid_review import review_session_acid
 from .injection_control import ModeSettings, industrial_readiness_report, process_guard, review_mode
 from .injection_control import _fixed_nominal_flow_review_only as _fixed_nominal_flow_review_only
 from .injection_control import _industrial_contract as _industrial_contract
 from .injection_control import process_observations as process_observations
 from .injection_equipment import Channel, EquipmentProfile, MeterChannel
 from .injection_equipment import _industrial_profile_reasons as _industrial_profile_reasons
-from .injection_observations import CounterCheckpoint as CounterCheckpoint
-from .injection_observations import CounterValue as CounterValue
-from .injection_observations import MeterObservation as MeterObservation
-from .injection_observations import _counter_discontinuity_kind as _counter_discontinuity_kind
-from .injection_observations import _counter_evidence_complete as _counter_evidence_complete
-from .injection_observations import _counter_has_evidence as _counter_has_evidence
-from .injection_observations import _counter_volume as _counter_volume
-from .injection_observations import _invalid_meter as _invalid_meter
-from .injection_observations import _meter as _meter
-from .injection_observations import review_meter_observations as review_meter_observations
 from .injection_feedback import _compare as _compare
 from .injection_feedback import _feedback_sample_skew as _feedback_sample_skew
 from .injection_feedback import _proportional_contract as _proportional_contract
 from .injection_feedback import _session_feedback as _session_feedback
 from .injection_feedback import _session_material_amounts as _session_material_amounts
 from .injection_feedback import extend_feedback_history as extend_feedback_history
-from .injection_acid_review import _acid_capacity_review as _acid_capacity_review
-from .injection_acid_review import _acid_pump_review as _acid_pump_review
-from .injection_acid_review import _industrial_acid_handoff as _industrial_acid_handoff
-from .injection_acid_review import acid_sensor_evidence as acid_sensor_evidence
-from .injection_acid_review import review_session_acid
+from .injection_gateway import SIMULATION_REQUEST_HEADER_BYTES as SIMULATION_REQUEST_HEADER_BYTES
+from .injection_gateway import SIMULATION_REQUEST_MAX_BYTES as SIMULATION_REQUEST_MAX_BYTES
+from .injection_gateway import SIMULATION_REQUEST_PACKET_BYTES as SIMULATION_REQUEST_PACKET_BYTES
 from .injection_gateway import Fingerprint as Fingerprint
 from .injection_gateway import GatewayAcceptRequest as GatewayAcceptRequest
 from .injection_gateway import GatewayCheckpoint as GatewayCheckpoint
@@ -46,9 +39,6 @@ from .injection_gateway import GatewayProof as GatewayProof
 from .injection_gateway import GatewayReviewRequest as GatewayReviewRequest
 from .injection_gateway import GatewaySimulationRequestCapability as GatewaySimulationRequestCapability
 from .injection_gateway import PanelReceiptReference as PanelReceiptReference
-from .injection_gateway import SIMULATION_REQUEST_HEADER_BYTES as SIMULATION_REQUEST_HEADER_BYTES
-from .injection_gateway import SIMULATION_REQUEST_MAX_BYTES as SIMULATION_REQUEST_MAX_BYTES
-from .injection_gateway import SIMULATION_REQUEST_PACKET_BYTES as SIMULATION_REQUEST_PACKET_BYTES
 from .injection_gateway import SimulationRequestTransfer as SimulationRequestTransfer
 from .injection_gateway import WindowsBLEProbeRequest as WindowsBLEProbeRequest
 from .injection_gateway import _gateway_counter_fresh_at_acceptance as _gateway_counter_fresh_at_acceptance
@@ -67,7 +57,16 @@ from .injection_gateway import review_gateway_frame as review_gateway_frame
 from .injection_gateway import review_session_gateway
 from .injection_gateway import simulation_request_packets as simulation_request_packets
 from .injection_gateway import simulation_request_transfer as simulation_request_transfer
-from ..snapshot_identity import snapshot_fingerprint as snapshot_fingerprint
+from .injection_observations import CounterCheckpoint as CounterCheckpoint
+from .injection_observations import CounterValue as CounterValue
+from .injection_observations import MeterObservation as MeterObservation
+from .injection_observations import _counter_discontinuity_kind as _counter_discontinuity_kind
+from .injection_observations import _counter_evidence_complete as _counter_evidence_complete
+from .injection_observations import _counter_has_evidence as _counter_has_evidence
+from .injection_observations import _counter_volume as _counter_volume
+from .injection_observations import _invalid_meter as _invalid_meter
+from .injection_observations import _meter as _meter
+from .injection_observations import review_meter_observations as review_meter_observations
 from .stock_delivery_balance import _session_delivery_plan as _session_delivery_plan
 from .stock_injection import plan_stock_injection
 from .stock_models import InjectionSettings, PumpOperatingPoint

@@ -13,7 +13,6 @@ from .nutrition_calculation import compute_solution as compute_solution
 from .priority_solver import InfeasiblePriorityProblem as InfeasiblePriorityProblem
 from .priority_solver import solve_hierarchical_priorities as solve_hierarchical_priorities
 from .solver_config import SOLVER_CONFIG_DEFAULTS as SOLVER_CONFIG_DEFAULTS
-from .solver_config import resolve_solver_config
 from .solver_numeric import _bounded_nnls as _bounded_nnls
 from .solver_numeric import _build_base_priority as _build_base_priority
 from .solver_numeric import _build_n_total_overshoot_weights as _build_n_total_overshoot_weights
@@ -31,16 +30,16 @@ from .solver_numeric import _singleton_supplier_pass as _singleton_supplier_pass
 from .solver_numeric import _solve_weights as _solve_weights
 from .solver_problem import ALWAYS_IGNORED_TARGETS as ALWAYS_IGNORED_TARGETS
 from .solver_problem import S_TARGETS as S_TARGETS
-from .solver_problem import _DoseConstraints as _DoseConstraints
-from .solver_problem import _PreparedProblem as _PreparedProblem
 from .solver_problem import _build_matrix as _build_matrix
 from .solver_problem import _constrained_nnls as _constrained_nnls
 from .solver_problem import _declared_dose_constraints as _declared_dose_constraints
+from .solver_problem import _DoseConstraints as _DoseConstraints
 from .solver_problem import _fertilizer_element_contrib_per_g as _fertilizer_element_contrib_per_g
 from .solver_problem import _fertilizer_stock_kg as _fertilizer_stock_kg
 from .solver_problem import _normalize_targets as _normalize_targets
 from .solver_problem import _objective_keys as _objective_keys
 from .solver_problem import _prepare_solve_problem as _prepare_solve_problem
+from .solver_problem import _PreparedProblem as _PreparedProblem
 from .solver_problem import _stock_dose_cap as _stock_dose_cap
 from .solver_result import SolveResult as SolveResult
 from .solver_result import _build_solve_result as _build_solve_result
@@ -52,26 +51,26 @@ from .solver_review import _price_result as _price_result
 from .solver_review import _review_manual_report as _review_manual_report
 from .solver_review import farmer_fit_score as farmer_fit_score
 from .solver_review import farmer_form_review_enabled as farmer_form_review_enabled
-from .solver_review import unallocated_nitrogen_forms as unallocated_nitrogen_forms
 from .solver_review import nutrient_bounds_exceeded as nutrient_bounds_exceeded
 from .solver_review import review_farmer_forms
+from .solver_review import unallocated_nitrogen_forms as unallocated_nitrogen_forms
 from .solver_selection import _screen_fertilizer_selection as _screen_fertilizer_selection
-from .solver_selection import screen_fertilizer_selection as screen_fertilizer_selection
 from .solver_selection import evaluate_ammonium_remedies
+from .solver_selection import screen_fertilizer_selection as screen_fertilizer_selection
 from .solver_strategies import _minimum_violation_result as _minimum_violation_result
+from .solver_strategies import _solve_balanced_nutrients as _solve_balanced_nutrients
+from .solver_strategies import _solve_hierarchical as _solve_hierarchical
 from .solver_strategies import _solve_mass_nnls as _solve_mass_nnls
 from .solver_strategies import _solve_relative_minimax as _solve_relative_minimax
-from .solver_strategies import _solve_hierarchical as _solve_hierarchical
-from .solver_strategies import _solve_balanced_nutrients as _solve_balanced_nutrients
 from .solver_variants import DEFAULT_SOLVER_CONFIG as DEFAULT_SOLVER_CONFIG
 from .solver_variants import SOLVER_OUTPUT_DOSE_EPSILON as SOLVER_OUTPUT_DOSE_EPSILON
-from .solver_variants import _Variant as _Variant
-from .solver_variants import _VariantResult as _VariantResult
-from .solver_variants import _VariantRunner as _VariantRunner
 from .solver_variants import _build_solution_payload as _build_solution_payload
 from .solver_variants import _select_solver_variant as _select_solver_variant
 from .solver_variants import _solver_config_value_matches_default as _solver_config_value_matches_default
 from .solver_variants import _uses_default_solver_portfolio as _uses_default_solver_portfolio
+from .solver_variants import _Variant as _Variant
+from .solver_variants import _VariantResult as _VariantResult
+from .solver_variants import _VariantRunner as _VariantRunner
 
 
 def _evaluate_ammonium_remedies(problem: _PreparedProblem, baseline: SolveResult) -> dict:

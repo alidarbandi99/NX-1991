@@ -26,9 +26,12 @@ def supplementary_metrics(rows):
         result["base_saturation_calculated_percent"] = value
         result["base_saturation_source"] = BASE_SATURATION_SOURCE
         result["base_saturation_status"] = "review_excess_bases" if value > 100 else "screening"
-        if "BS" in rows and method_match(rows["BS"]["method"], "ammonium_acetate"):
-            if not isclose(value, rows["BS"]["value"], rel_tol=0.03, abs_tol=0.5):
-                result["base_saturation_status"] = "reported_calculated_conflict"
+        if (
+            "BS" in rows
+            and method_match(rows["BS"]["method"], "ammonium_acetate")
+            and not isclose(value, rows["BS"]["value"], rel_tol=0.03, abs_tol=0.5)
+        ):
+            result["base_saturation_status"] = "reported_calculated_conflict"
     return result
 
 

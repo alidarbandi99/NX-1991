@@ -10,7 +10,9 @@ from tempfile import TemporaryDirectory
 
 import yaml
 
+from ..snapshot_identity import material_fingerprint
 from .chemistry import Fertilizer
+from .data_io import _migrate_fingerprints as _migrate_fingerprints
 from .data_io import (
     _migrate_names,
     _rekey,
@@ -20,10 +22,8 @@ from .data_io import (
     safe_load_yaml,
     save_fertilizers,
 )
-from .data_io import _migrate_fingerprints as _migrate_fingerprints
 from .data_io import convert_catalogue_references as convert_catalogue_references
 from .material_quality import assay_fingerprint
-from ..snapshot_identity import material_fingerprint
 
 MIGRATION_VERSION = 1
 

@@ -6,10 +6,10 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from ..validation import non_negative_float
 from .chemistry import N_FORM_KEYS
 from .solver_config import resolve_solver_config
-from .solver_problem import ALWAYS_IGNORED_TARGETS, _PreparedProblem, _fertilizer_element_contrib_per_g
-from ..validation import non_negative_float
+from .solver_problem import ALWAYS_IGNORED_TARGETS, _fertilizer_element_contrib_per_g, _PreparedProblem
 
 if TYPE_CHECKING:
     from .solver_result import SolveResult

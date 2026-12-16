@@ -158,7 +158,7 @@ def service_inventory(files, owners, central, edges, issue):
         owned = sorted(path for path, current in owners.items() if current == domain)
         if not owned:
             issue("missing-domain-owner", "scripts/architecture-manager/ownership.json", 0, domain)
-        routes = {name: None for name in labels}
+        routes = dict.fromkeys(labels)
         queue = collections.deque((path,) for path in owned)
         visited = set()
         while queue:
@@ -189,7 +189,6 @@ def scan(root):
     symbols = []
     sites = []
     raw = {}
-    refs = []
     duplicates = collections.defaultdict(list)
     tokens = set()
     token_uses = []
@@ -380,13 +379,13 @@ def scan(root):
                 issue("catalog-composition-review", p, c["line"], check)
             if not c["partial"] and set(languages) == expected:
                 for key in sorted(keys):
-                    missing = [l for l in PROFILE["languages"] if not languages[l].get(key, "").strip()]
+                    missing = [locale for locale in PROFILE["languages"] if not languages[locale].get(key, "").strip()]
                     if missing:
                         issue("catalog-local-key-review", p, c["line"], {"key": key, "missing_or_empty": missing})
                     placeholders = {
-                        l: sorted(re.findall(r"\{([\w.-]+)\}", languages[l].get(key, "")))
-                        for l in PROFILE["languages"]
-                        if l not in missing
+                        locale: sorted(re.findall(r"\{([\w.-]+)\}", languages[locale].get(key, "")))
+                        for locale in PROFILE["languages"]
+                        if locale not in missing
                     }
                     if len({tuple(v) for v in placeholders.values()}) > 1:
                         issue("catalog-placeholder-review", p, c["line"], {"key": key, "placeholders": placeholders})

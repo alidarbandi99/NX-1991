@@ -60,15 +60,15 @@ def water_thresholds(report):
 
     def add(k, value, unit, status, source, bands=None):
         results.append(
-            dict(
-                key=k,
-                value=value,
-                unit=unit,
-                status=status,
-                status_fa=LABEL.get(status, status),
-                source=BANK["sources"][source]["url"],
-                ranges_fa=band_text(bands) if bands else None,
-            )
+            {
+                "key": k,
+                "value": value,
+                "unit": unit,
+                "status": status,
+                "status_fa": LABEL.get(status, status),
+                "source": BANK["sources"][source]["url"],
+                "ranges_fa": band_text(bands) if bands else None,
+            }
         )
 
     for r in BANK["water_rules"]:
@@ -103,18 +103,18 @@ def water_thresholds(report):
                 )
                 metrics["infiltration_ec_limits"] = [bad, good]
                 break
-    return dict(
-        results=results,
-        metrics=metrics,
-        manual_transfer_only=True,
-        scope="irrigation_water_only",
-        iran_lab_comparison=[
-            dict(practice=x["practice"], source=BANK["sources"][x["source"]]["url"])
+    return {
+        "results": results,
+        "metrics": metrics,
+        "manual_transfer_only": True,
+        "scope": "irrigation_water_only",
+        "iran_lab_comparison": [
+            {"practice": x["practice"], "source": BANK["sources"][x["source"]]["url"]}
             for x in BANK["iran_lab_comparison"]
         ],
-        limitations_fa=[
+        "limitations_fa": [
             "حدود آب آبیاری بر عصاره خاک یا محلول غذایی اعمال نمی‌شود.",
             "طبقه‌بندی ایران تاریخی است، نه تأیید انطباق قانونی امروز.",
             "برای قطره‌ای و محصول حساس، حدود اختصاصی و خطر گرفتگی جداگانه بررسی شوند.",
         ],
-    )
+    }

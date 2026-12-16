@@ -144,14 +144,14 @@ def test_solar_day_contract_and_calibrated_response():
     app.include_router(feature_router)
     assert "/climate/photoperiod/v1" in app.openapi()["paths"]
     day = "2026-12-16"
-    payload = dict(days=[dict(day=day, sunrise_min=360, sunset_min=1080)], zone="A", latitude=32.8)
-    request = SolarRequest(**payload, curve=dict(alpha=0.05, gross_max=20, dark_respiration=2, reference="lab"))
+    payload = {"days": [{"day": day, "sunrise_min": 360, "sunset_min": 1080}], "zone": "A", "latitude": 32.8}
+    request = SolarRequest(**payload, curve={"alpha": 0.05, "gross_max": 20, "dark_respiration": 2, "reference": "lab"})
 
     def sample(time, temp, light):
-        return dict(
-            reading=dict(timestamp=f"{day}T{time}:00+03:30", air_temp_c=temp, ppfd_umol_m2_s=light),
-            physics={"air_vpd_kpa": 1},
-        )
+        return {
+            "reading": {"timestamp": f"{day}T{time}:00+03:30", "air_temp_c": temp, "ppfd_umol_m2_s": light},
+            "physics": {"air_vpd_kpa": 1},
+        }
 
     result = analyze_solar_day(
         request,

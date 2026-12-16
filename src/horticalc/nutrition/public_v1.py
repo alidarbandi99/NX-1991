@@ -64,9 +64,10 @@ class NutritionRecipeV1:
             if not isinstance(item.get("grams"), (int, float)):
                 raise ValueError("Invalid dose")
             non_negative_float(item.get("grams"), "grams")
-        if water is not None or materials is not None:
-            if water is None or materials is None or data.get("inputs") != _inputs(recipe, water, materials):
-                raise ValueError("Stale preparation inputs")
+        if (water is not None or materials is not None) and (
+            water is None or materials is None or data.get("inputs") != _inputs(recipe, water, materials)
+        ):
+            raise ValueError("Stale preparation inputs")
         return recipe
 
 

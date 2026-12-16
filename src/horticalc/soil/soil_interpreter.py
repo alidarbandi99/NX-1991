@@ -1,19 +1,20 @@
 """Standalone soil screening. Never converts soil mg/kg to solution mg/L."""
 
+import json
 from datetime import date
 from math import isfinite
-import json
 from pathlib import Path
-from .soil_expert_report import expert_report, measured_texture
+
+from ..science_reference.lab_bands import BANK as THRESHOLD_BANK
 from .soil_consultation import consultation
+from .soil_expert_report import expert_report, measured_texture
 from .soil_threshold_engine import (
-    soil_thresholds,
-    sodium_report,
-    operational_assessment,
     laboratory_report,
     method_match,
+    operational_assessment,
+    sodium_report,
+    soil_thresholds,
 )
-from ..science_reference.lab_bands import BANK as THRESHOLD_BANK
 
 FAO = "https://www.fao.org/4/i3284e/i3284e.pdf#page=260"
 IRAN = "https://pubmed.ncbi.nlm.nih.gov/37318653/"
@@ -246,7 +247,7 @@ def metal_reference(key, rows, profile):
     return limit, IRAN_METALS["source"], "حد آلودگی خاک کشاورزی ایران"
 
 
-PROPERTIES.update({k: "mg/kg_dry_soil" for k in METALS_BANK})
+PROPERTIES.update(dict.fromkeys(METALS_BANK, "mg/kg_dry_soil"))
 NAMES.update({k: v["name_fa"] for k, v in METALS_BANK.items()})
 SODICITY_SOURCE = "https://extension.oregonstate.edu/catalog/pnw-601-managing-salt-affected-soils-crop-production"
 CROP_SALT_SOURCE = "https://ask.ifas.ufl.edu/publication/SS117"
@@ -268,7 +269,7 @@ CROP_ECE = {
 
 
 def extract_diagnostics(rows, crop, add):
-    from math import sqrt, isclose
+    from math import isclose, sqrt
 
     def value(key, method):
         r = rows.get(key)
@@ -465,15 +466,15 @@ def farmer_action_plan(rows, metrics, findings, crop):
 
     def add(code, severity, title, evidence, action, verification, source):
         plan.append(
-            dict(
-                code=code,
-                severity=severity,
-                title_fa=title,
-                evidence_fa=evidence,
-                action_fa=action,
-                verification_fa=verification,
-                source=source,
-            )
+            {
+                "code": code,
+                "severity": severity,
+                "title_fa": title,
+                "evidence_fa": evidence,
+                "action_fa": action,
+                "verification_fa": verification,
+                "source": source,
+            }
         )
 
     def ext(key):
@@ -726,19 +727,19 @@ def farmer_measurement_table(rows, profile, metrics, findings, plan, review):
             else "در ارزیابی ترکیبی خاک لحاظ شود؛ از این شاخص به تنهایی دوز کود تعیین نمی‌شود."
         )
         result.append(
-            dict(
-                key=key,
-                name_fa=NAMES[key],
-                value=v,
-                unit=row["unit"],
-                method=row["method"],
-                status_fa=status,
-                reference_fa=reference,
-                conditional_reference_fa=conditional,
-                lab_status_fa=lab,
-                action_fa=action,
-                source=source,
-            )
+            {
+                "key": key,
+                "name_fa": NAMES[key],
+                "value": v,
+                "unit": row["unit"],
+                "method": row["method"],
+                "status_fa": status,
+                "reference_fa": reference,
+                "conditional_reference_fa": conditional,
+                "lab_status_fa": lab,
+                "action_fa": action,
+                "source": source,
+            }
         )
     return result
 
@@ -781,9 +782,8 @@ def diagnose_manual(report):
     ):
         raise ValueError("Invalid sample metadata")
     for key in ("sample_date", "analysis_date"):
-        if key in metadata:
-            if date.fromisoformat(metadata[key]).isoformat() != metadata[key]:
-                raise ValueError("Invalid ISO date: " + key)
+        if key in metadata and date.fromisoformat(metadata[key]).isoformat() != metadata[key]:
+            raise ValueError("Invalid ISO date: " + key)
     if (
         metadata.get("sample_date")
         and metadata.get("analysis_date")

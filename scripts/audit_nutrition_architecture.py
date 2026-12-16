@@ -641,7 +641,7 @@ def python_dynamic_import_candidates(tree, module, known=None, is_package=False)
         if not (builtin_import or module_import):
             continue
 
-        def argument(position, keyword):
+        def argument(position, keyword, node=node):
             return (
                 node.args[position]
                 if len(node.args) > position
@@ -871,7 +871,7 @@ def industrial_catalogue_coverage(root):
     for match in re.finditer(r'(?m)^\s*("(?:\\.|[^"\\])*")\s*:\s*(\[[^\n]+\]),?\s*$', section):
         key = json.loads(match[1])
         values = json.loads(match[2])
-        for locale, value in zip(locales, [key, *values]):
+        for locale, value in zip(locales, [key, *values], strict=False):
             overview[locale]["industrialOverview." + key] = value
     return {
         "ui": catalogue_coverage(ui),
@@ -1424,7 +1424,7 @@ def apply_nutrition_source_reviews(root, report, reachable):
         )
         keys = [(path, line, kind) for line, kind, _, _ in group["sites"]]
         counts = Counter(keys)
-        for key, (line, kind, classification, rationale) in zip(keys, group["sites"]):
+        for key, (line, kind, classification, rationale) in zip(keys, group["sites"], strict=False):
             rows = matches.get(key, [])
             evidence = {
                 "file": path,
@@ -1899,7 +1899,7 @@ def acid_diagnostic_inventory(root):
                 if isinstance(candidate, ast.Constant) and isinstance(candidate.value, str):
                     occurrences[candidate.value].append({"file": name, "line": node.lineno})
             if isinstance(node, ast.Dict):
-                for key, value in zip(node.keys, node.values):
+                for key, value in zip(node.keys, node.values, strict=False):
                     if (
                         isinstance(key, ast.Constant)
                         and key.value == "reason"
@@ -2063,9 +2063,12 @@ def global_candidates(source, path):
 
 def body_fingerprint(node):
     body = list(node.body)
-    if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
-        if isinstance(body[0].value.value, str):
-            body.pop(0)
+    if (
+        body and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+        and isinstance(body[0].value.value, str)
+    ):
+        body.pop(0)
     if sum(1 for statement in body for _ in ast.walk(statement)) < 25:
         return None
     shape = (
@@ -2372,9 +2375,12 @@ def scientific_definition_candidates(tree, relative, inventory):
             fingerprint = body_fingerprint(node)
             if fingerprint:
                 record("class_method_bodies", fingerprint, node, node.name)
-        elif isinstance(node, ast.AnnAssign) and isinstance(parents.get(node), ast.ClassDef):
-            if isinstance(node.target, ast.Name):
-                record("schema_field_declarations", ast.dump(node, include_attributes=False), node, node.target.id)
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(parents.get(node), ast.ClassDef)
+            and isinstance(node.target, ast.Name)
+        ):
+            record("schema_field_declarations", ast.dump(node, include_attributes=False), node, node.target.id)
     for node in tree.body:
         if not isinstance(node, (ast.Assign, ast.AnnAssign)):
             continue
@@ -3014,9 +3020,8 @@ CLIMATE_TRANSLATION_BINDINGS = {
     "climate_approved_dashboard.js": ("climateUi.dashboard.", "climateUi.overview."),
     "climate_overview.js": ("climateUi.overview.",),
     "photoperiod.js": ("climateUi.sun.",),
-    **{
-        name: ("science.",)
-        for name in (
+    **dict.fromkeys(
+        (
             "climate_cloud.js",
             "climate_engineering.js",
             "climate_light_planner.js",
@@ -3028,9 +3033,10 @@ CLIMATE_TRANSLATION_BINDINGS = {
             "climate_target_picker.js",
             "climate_visuals.js",
             "climate_workspace.js",
-        )
-    },
-    **{name: () for name in ("climate_approved_settings.js", "climate_quick_edit.js", "climate_v4_messages.js")},
+        ),
+        ("science.",),
+    ),
+    **dict.fromkeys(("climate_approved_settings.js", "climate_quick_edit.js", "climate_v4_messages.js"), ()),
 }
 CLIMATE_FRONTEND_REVIEW_SHA256 = "050c84abbcb2e7ac1392403fc4b21d4776f5eaf6565036285fb0ea57a8104ac4"
 CLIMATE_FRONTEND_SITE_REVIEWS = {
@@ -4343,19 +4349,19 @@ def climate_profile(root, report):
                 "incoming": sorted(name for name, edges in graph.items() if module in edges),
             }
         rows.append(
-            dict(
-                audit_id=identity,
-                category=category,
-                source_path=file,
-                line=line,
-                symbol=symbol,
-                current_owner=owner,
-                correct_destination_owner=target,
-                dependency_relationships=dependencies,
-                evidence=evidence,
-                required_action="Inspect implementation and consumers before classification",
-                resolution_status="review_pending",
-            )
+            {
+                "audit_id": identity,
+                "category": category,
+                "source_path": file,
+                "line": line,
+                "symbol": symbol,
+                "current_owner": owner,
+                "correct_destination_owner": target,
+                "dependency_relationships": dependencies,
+                "evidence": evidence,
+                "required_action": "Inspect implementation and consumers before classification",
+                "resolution_status": "review_pending",
+            }
         )
 
     for file in report["source_inventory"]["src/horticalc"] + report["source_inventory"]["api"]:

@@ -2,6 +2,7 @@
 
 import math
 
+from ..validation import non_negative_float
 from .material_quality import audit_material, material_family
 from .nutrient_diagnostics import target_deltas as target_deltas
 from .public_v1 import delivery_snapshot_v1
@@ -14,7 +15,6 @@ from .solver import solve_recipe_data
 from .solver_problem import _fertilizer_element_contrib_per_g, _fertilizer_stock_kg
 from .solver_review import farmer_fit_score as farmer_fit_score
 from .solver_review import farmer_form_review_enabled, unallocated_nitrogen_forms
-from ..validation import non_negative_float
 
 
 def _delivery_inputs(recipe, result, settings, water, ferts):

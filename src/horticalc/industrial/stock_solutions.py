@@ -6,13 +6,13 @@ import json
 import math
 from itertools import combinations
 
-from . import stock_solubility
-from ..nutrition.assay_v1 import Fertilizer
-from ..nutrition.assay_v1 import assay_fingerprint as assay_fingerprint
-from ..nutrition.assay_v1 import audit_material
-from ..nutrition.assay_v1 import catalogue_reference_material as catalogue_reference_material
 from ..nutrition.analysis_v1 import compute_solution
+from ..nutrition.assay_v1 import Fertilizer, audit_material
+from ..nutrition.assay_v1 import assay_fingerprint as assay_fingerprint
+from ..nutrition.assay_v1 import catalogue_reference_material as catalogue_reference_material
 from ..snapshot_identity import material_fingerprint
+from ..validation import non_negative_float, positive_float
+from . import stock_solubility
 from .stock_acid import AcidProduct as AcidProduct
 from .stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
 from .stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
@@ -51,15 +51,13 @@ from .stock_models import StockWater as StockWater
 from .stock_models import TankId as TankId
 from .stock_models import TemperatureRange as TemperatureRange
 from .stock_models import migrate_stock_settings as migrate_stock_settings
-from .stock_preparation_evidence import preparation_ec_report
+from .stock_preparation_evidence import preparation_ec_report, prepared_acid_receipt
 from .stock_preparation_evidence import preparation_snapshot as preparation_snapshot
-from .stock_preparation_evidence import prepared_acid_receipt
 from .stock_preparation_evidence import verify_prepared_acid_receipt as verify_prepared_acid_receipt
 from .stock_solubility import _solubility_comparison_signature as _solubility_comparison_signature
 from .stock_solubility import screen_stock_solubility as screen_stock_solubility
 from .stock_solubility import screen_stock_temperature_range as screen_stock_temperature_range
 from .stock_solubility import stock_material_solubility_evidence as stock_material_solubility_evidence
-from ..validation import non_negative_float, positive_float
 
 
 def plan_stock_solutions(

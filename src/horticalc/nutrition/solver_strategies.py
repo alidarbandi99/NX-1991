@@ -10,7 +10,7 @@ import numpy as np
 
 from .nutrient_diagnostics import normalize_nutrient_bounds
 from .priority_solver import InfeasiblePriorityProblem, solve_hierarchical_priorities
-from .solver_problem import _DoseConstraints, _PreparedProblem, _build_matrix
+from .solver_problem import _build_matrix, _DoseConstraints, _PreparedProblem
 from .solver_result import SolveResult, _build_solve_result
 from .solver_review import _costs_per_dose_unit, _price_result, nutrient_bounds_exceeded
 from .solver_selection import _screen_fertilizer_selection

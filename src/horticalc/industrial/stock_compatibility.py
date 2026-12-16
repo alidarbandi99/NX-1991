@@ -1,7 +1,6 @@
 """Stock material identity, preparation order and composition-based compatibility screening."""
 
-from ..nutrition.assay_v1 import Fertilizer
-from ..nutrition.assay_v1 import material_family
+from ..nutrition.assay_v1 import Fertilizer, material_family
 
 
 def _family(material):

@@ -2,12 +2,11 @@
 
 import math
 
+from ..nutrition.analysis_v1 import compute_solution, normalize_water_profile
 from ..nutrition.assay_v1 import ALLOWED_TARGET_KEYS
-from ..nutrition.analysis_v1 import compute_solution
-from ..nutrition.analysis_v1 import normalize_water_profile
-from .stock_models import StockWater
 from ..validation import non_negative_float, positive_float
 from ..water_evidence import WaterValue, parse_water_value, validate_water_values
+from .stock_models import StockWater
 
 
 def _stock_delivery_mass_balance(plan, final_calculation, recipe, source_water, fertilizers, mm):

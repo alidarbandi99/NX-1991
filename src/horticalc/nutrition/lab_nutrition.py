@@ -7,8 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS
 from horticalc.nutrition.priority_solver import MIN_PRIORITY
-from horticalc.soil.public_v1 import soil_diagnostic_context_v1
 from horticalc.nutrition.solver_config import DEFAULT_TARGET_PRIORITY
+from horticalc.soil.public_v1 import soil_diagnostic_context_v1
 from horticalc.tissue.public_v1 import DiagnosisRequest, TissueRequest, tissue_diagnostic_context_v1
 
 

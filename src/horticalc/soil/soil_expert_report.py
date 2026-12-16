@@ -20,7 +20,7 @@ def texture_class(sand, silt, clay):
         return "sandy_loam"
     if 7 <= clay < 27 and 28 <= silt < 50 and sand <= 52:
         return "loam"
-    if (50 <= silt and 12 <= clay < 27) or (50 <= silt < 80 and clay < 12):
+    if (silt >= 50 and 12 <= clay < 27) or (50 <= silt < 80 and clay < 12):
         return "silt_loam"
     if silt >= 80 and clay < 12:
         return "silt"
@@ -60,19 +60,19 @@ def expert_report(rows, metrics, table, findings, plan, report, threshold_result
         "برنامه اجرایی و پایش",
         "جمع‌بندی کارشناسی",
     ]
-    sections = [dict(number=i + 1, title_fa=t, items=[]) for i, t in enumerate(titles)]
+    sections = [{"number": i + 1, "title_fa": t, "items": []} for i, t in enumerate(titles)]
 
     def add(i, code, title, evidence, meaning, action, source, priority=3):
         sections[i - 1]["items"].append(
-            dict(
-                code=code,
-                title_fa=title,
-                evidence_fa=evidence,
-                meaning_fa=meaning,
-                action_fa=action,
-                source=S.get(source, source),
-                priority=priority,
-            )
+            {
+                "code": code,
+                "title_fa": title,
+                "evidence_fa": evidence,
+                "meaning_fa": meaning,
+                "action_fa": action,
+                "source": S.get(source, source),
+                "priority": priority,
+            }
         )
 
     def v(k, method=None):

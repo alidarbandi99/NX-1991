@@ -5,9 +5,9 @@ from __future__ import annotations
 import math
 
 from ..nutrition.assay_v1 import Fertilizer
+from ..validation import positive_float
 from .stock_compatibility import CHELATES, _family, _pair_risks, metal_form
 from .stock_models import Assignment
-from ..validation import positive_float
 
 
 def _stock_parts(settings, assignments, doses, tanks, fertilizers, liters, suggest, adjusters):

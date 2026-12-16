@@ -13,7 +13,8 @@ def soil_thresholds(rows, report):
     cal = rows.get("TNV", {})
     calcareous = cal.get("method") == "back_titration" and cal.get("value", 0) > 0
     prof = report.get("profile")
-    from .soil_expert_report import measured_texture, BANK as EXPERT_BANK
+    from .soil_expert_report import BANK as EXPERT_BANK
+    from .soil_expert_report import measured_texture
 
     crop = EXPERT_BANK["aliases"].get(crop, crop)
     tex = measured_texture(rows)
@@ -61,60 +62,60 @@ def soil_thresholds(rows, report):
             else:
                 applicability = "comparison_only"
             output.append(
-                dict(
-                    rule_id=r["id"],
-                    key=key,
-                    value=row["value"],
-                    unit=row["unit"],
-                    method_required=r["method"],
-                    method_reported=row["method"],
-                    scope=scope,
-                    applicability=applicability,
-                    status=status,
-                    status_fa=LABEL[status] if status else "روش منطبق نیست؛ طبقه‌بندی انجام نشد",
-                    bands=r["bands"],
-                    ranges_fa=band_text(r["bands"]),
-                    critical=r.get("critical"),
-                    environmental_threshold=r.get("environmental_threshold"),
-                    toxicity_threshold=r["toxicity_threshold"],
-                    possible_toxicity_threshold=r.get("possible_toxicity_threshold"),
-                    potential_problem_above=r.get("potential_problem_above"),
-                    conditional_status=conditional,
-                    conditional_status_fa=LABEL.get(conditional),
-                    interpretation_kind=r.get("interpretation_kind", "nutrient_range"),
-                    toxicity_confirmed=False,
-                    source=source["url"],
-                    source_title=source["title"],
-                    source_location=source["location"],
-                    source_scope=source["scope"],
-                )
+                {
+                    "rule_id": r["id"],
+                    "key": key,
+                    "value": row["value"],
+                    "unit": row["unit"],
+                    "method_required": r["method"],
+                    "method_reported": row["method"],
+                    "scope": scope,
+                    "applicability": applicability,
+                    "status": status,
+                    "status_fa": LABEL[status] if status else "روش منطبق نیست؛ طبقه‌بندی انجام نشد",
+                    "bands": r["bands"],
+                    "ranges_fa": band_text(r["bands"]),
+                    "critical": r.get("critical"),
+                    "environmental_threshold": r.get("environmental_threshold"),
+                    "toxicity_threshold": r["toxicity_threshold"],
+                    "possible_toxicity_threshold": r.get("possible_toxicity_threshold"),
+                    "potential_problem_above": r.get("potential_problem_above"),
+                    "conditional_status": conditional,
+                    "conditional_status_fa": LABEL.get(conditional),
+                    "interpretation_kind": r.get("interpretation_kind", "nutrient_range"),
+                    "toxicity_confirmed": False,
+                    "source": source["url"],
+                    "source_title": source["title"],
+                    "source_location": source["location"],
+                    "source_scope": source["scope"],
+                }
             )
     if "Na" in rows:
         row = rows["Na"]
         src = BANK["sources"]["fao_gh"]
         output.append(
-            dict(
-                rule_id="fao_gh_Na_unresolved",
-                key="Na",
-                value=row["value"],
-                unit=row["unit"],
-                method_required="acetic_acid",
-                method_reported=row["method"],
-                scope="greenhouse_reference",
-                applicability="source_ambiguous",
-                status=None,
-                status_fa="ردیف منبع مبهم؛ غیرفعال",
-                bands=[],
-                ranges_fa="علامت چاپ‌شده >500؛ برای تشخیص یا افزودن سدیم استفاده نمی‌شود.",
-                critical=None,
-                environmental_threshold=None,
-                toxicity_threshold=None,
-                toxicity_confirmed=False,
-                source=src["url"],
-                source_title=src["title"],
-                source_location=src["location"],
-                source_scope=src["scope"],
-            )
+            {
+                "rule_id": "fao_gh_Na_unresolved",
+                "key": "Na",
+                "value": row["value"],
+                "unit": row["unit"],
+                "method_required": "acetic_acid",
+                "method_reported": row["method"],
+                "scope": "greenhouse_reference",
+                "applicability": "source_ambiguous",
+                "status": None,
+                "status_fa": "ردیف منبع مبهم؛ غیرفعال",
+                "bands": [],
+                "ranges_fa": "علامت چاپ‌شده >500؛ برای تشخیص یا افزودن سدیم استفاده نمی‌شود.",
+                "critical": None,
+                "environmental_threshold": None,
+                "toxicity_threshold": None,
+                "toxicity_confirmed": False,
+                "source": src["url"],
+                "source_title": src["title"],
+                "source_location": src["location"],
+                "source_scope": src["scope"],
+            }
         )
     return output
 
@@ -126,17 +127,17 @@ def sodium_report(rows, metrics):
     sar = metrics.get("SAR_used")
     esp = metrics.get("ESP_used_percent")
     cls = metrics.get("salt_class", "unknown")
-    result = dict(
-        classification=cls,
-        ec=e,
-        sar=sar,
-        esp=esp,
-        limits={"ECe": rule["ec"], "SAR": rule["sar"], "ESP": rule["esp"]},
-        action_fa=rule["classification"][cls],
-        source=BANK["sources"][rule["source"]]["url"],
-        iran_evidence=[dict(note=x["note"], source=BANK["sources"][x["source"]]["url"]) for x in rule["iran_evidence"]],
-        gypsum_dose=None,
-    )
+    result = {
+        "classification": cls,
+        "ec": e,
+        "sar": sar,
+        "esp": esp,
+        "limits": {"ECe": rule["ec"], "SAR": rule["sar"], "ESP": rule["esp"]},
+        "action_fa": rule["classification"][cls],
+        "source": BANK["sources"][rule["source"]]["url"],
+        "iran_evidence": [{"note": x["note"], "source": BANK["sources"][x["source"]]["url"]} for x in rule["iran_evidence"]],
+        "gypsum_dose": None,
+    }
     if cls == "unknown":
         result["missing_fa"] = "SAR یا ESP معتبر و EC لازم است؛ از pH یا غلظت کل سدیم به تنهایی طبقه قطعی ساخته نمی‌شود."
     return result
@@ -215,7 +216,7 @@ def operational_assessment(rows, results):
             continue
         normalized = groups.get(status, "unknown")
         comparisons = [
-            dict(rule_id=r["rule_id"], status=r["status"], source=r["source"], source_title=r["source_title"])
+            {"rule_id": r["rule_id"], "status": r["status"], "source": r["source"], "source_title": r["source_title"]}
             for r in compatible
         ]
         contradictory = any(
@@ -225,12 +226,12 @@ def operational_assessment(rows, results):
             for r in compatible
         )
         risks = [
-            dict(
-                rule_id=r["rule_id"],
-                source=r["source"],
-                threshold=r.get("possible_toxicity_threshold"),
-                label_fa=r["status_fa"],
-            )
+            {
+                "rule_id": r["rule_id"],
+                "source": r["source"],
+                "threshold": r.get("possible_toxicity_threshold"),
+                "label_fa": r["status_fa"],
+            }
             for r in results
             if r["key"] == k and r.get("status") == "possible_toxicity"
         ]
@@ -249,23 +250,23 @@ def operational_assessment(rows, results):
             "high": "از افزودن تقویتی عنصر خودداری و تداخل عناصر و شوری بررسی شود.",
         }.get(normalized, "مرجع تکمیلی لازم است.")
         output.append(
-            dict(
-                key=k,
-                value=row["value"],
-                unit=row["unit"],
-                mode=mode,
-                status=normalized,
-                status_fa=labels[normalized],
-                context_fa=context,
-                action_fa=action,
-                selected_rule=chosen["rule_id"],
-                ranges_fa=chosen["ranges_fa"],
-                source=chosen["source"],
-                method_required=chosen["method_required"],
-                disagreement=contradictory,
-                comparisons=comparisons,
-                possible_toxicity_screens=risks,
-            )
+            {
+                "key": k,
+                "value": row["value"],
+                "unit": row["unit"],
+                "mode": mode,
+                "status": normalized,
+                "status_fa": labels[normalized],
+                "context_fa": context,
+                "action_fa": action,
+                "selected_rule": chosen["rule_id"],
+                "ranges_fa": chosen["ranges_fa"],
+                "source": chosen["source"],
+                "method_required": chosen["method_required"],
+                "disagreement": contradictory,
+                "comparisons": comparisons,
+                "possible_toxicity_screens": risks,
+            }
         )
     return output
 
@@ -447,7 +448,7 @@ def laboratory_report(rows, results, operational, metrics, findings, names, repo
                     else "—"
                 )
                 bounds.append(
-                    dict(interval=interval, status=b["status"], label_fa=label, upper=hi, inclusive=b["inclusive"])
+                    {"interval": interval, "status": b["status"], "label_fa": label, "upper": hi, "inclusive": b["inclusive"]}
                 )
                 previous = hi
         if status in {"low", "very_low"}:
@@ -514,20 +515,20 @@ def laboratory_report(rows, results, operational, metrics, findings, names, repo
             status = metal["status"]
             if metal["limit"] is not None:
                 bounds = [
-                    dict(
-                        interval=f"تا {metal['limit']:g}",
-                        status="metal_below",
-                        label_fa=fa["metal_below"],
-                        upper=metal["limit"],
-                        inclusive=True,
-                    ),
-                    dict(
-                        interval=f"بیشتر از {metal['limit']:g}",
-                        status="metal_above",
-                        label_fa=fa["metal_above"],
-                        upper=None,
-                        inclusive=False,
-                    ),
+                    {
+                        "interval": f"تا {metal['limit']:g}",
+                        "status": "metal_below",
+                        "label_fa": fa["metal_below"],
+                        "upper": metal["limit"],
+                        "inclusive": True,
+                    },
+                    {
+                        "interval": f"بیشتر از {metal['limit']:g}",
+                        "status": "metal_above",
+                        "label_fa": fa["metal_above"],
+                        "upper": None,
+                        "inclusive": False,
+                    },
                 ]
             if status == "metal_above":
                 a = (
@@ -542,24 +543,24 @@ def laboratory_report(rows, results, operational, metrics, findings, names, repo
             else:
                 a = ("pH، روش و گونه شیمیایی فلز را مشخص کنید.", "Specify pH, analytical method and metal species.")
         output.append(
-            dict(
-                key=key,
-                name_fa=names[key],
-                value=row["value"],
-                unit=row["unit"],
-                method=row["method"],
-                status=status,
-                status_fa=fa.get(status, status),
-                status_en=en.get(status, status),
-                bands=bounds,
-                action_fa=a[0],
-                action_en=a[1],
-                toxicity_risk=bool(risk),
-                risk_limits=[r["possible_toxicity_threshold"] for r in risk],
-                toxicity_confirmed=False,
-                source=chosen["source"] if chosen else metal["source"] if metal else None,
-                method_assumed=assumed,
-            )
+            {
+                "key": key,
+                "name_fa": names[key],
+                "value": row["value"],
+                "unit": row["unit"],
+                "method": row["method"],
+                "status": status,
+                "status_fa": fa.get(status, status),
+                "status_en": en.get(status, status),
+                "bands": bounds,
+                "action_fa": a[0],
+                "action_en": a[1],
+                "toxicity_risk": bool(risk),
+                "risk_limits": [r["possible_toxicity_threshold"] for r in risk],
+                "toxicity_confirmed": False,
+                "source": chosen["source"] if chosen else metal["source"] if metal else None,
+                "method_assumed": assumed,
+            }
         )
     groups = []
     for states, label in [
@@ -624,12 +625,12 @@ def laboratory_report(rows, results, operational, metrics, findings, names, repo
         actions.insert(
             0, f"شوری از آستانه محصول ({metrics['crop_ece_threshold_ds_m']:g} dS/m) بیشتر است؛ مدیریت شوری اولویت دارد."
         )
-    return dict(
-        rows=output,
-        summary_fa="؛ ".join(groups) + ("." if groups else ""),
-        recommendations_fa=list(dict.fromkeys(actions)),
-        texture_fa=tex,
-        texture_code=texture_code,
-        texture_assumed=texture_assumed,
-        reference_convention="royan_report_examples" if royan else None,
-    )
+    return {
+        "rows": output,
+        "summary_fa": "؛ ".join(groups) + ("." if groups else ""),
+        "recommendations_fa": list(dict.fromkeys(actions)),
+        "texture_fa": tex,
+        "texture_code": texture_code,
+        "texture_assumed": texture_assumed,
+        "reference_convention": "royan_report_examples" if royan else None,
+    }
