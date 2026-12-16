@@ -672,10 +672,75 @@ _FRONTEND_INVENTORY = r"""
 const fs = require("node:fs");
 const path = require("node:path");
 const {createRequire} = require("node:module");
-const espree = createRequire(require.resolve("eslint"))("espree");
-const lexical = createRequire(require.resolve("eslint"))("eslint-scope");
-const postcss = createRequire(require.resolve("stylelint"))("postcss");
+const offlineRoot = process.argv[1];
 const paths = JSON.parse(fs.readFileSync(0, "utf8"));
+let espree, lexical, postcss, parserBackend;
+if (offlineRoot) {
+  // Explicit alternate inventory only: never substitute it for the locked lint backend.
+  const offlineRequire = createRequire(path.join(offlineRoot, "package.json"));
+  const ts = offlineRequire("typescript");
+  const tsNodeRequire = createRequire(offlineRequire.resolve("ts-node/package.json"));
+  const acorn = tsNodeRequire("acorn");
+  postcss = offlineRequire("postcss");
+  espree = {parse: (source, opts) => acorn.parse(source, {...opts, locations: true, ranges: true})};
+  parserBackend = {mode: "offline", canonical: false, acorn: acorn.version,
+    typescript: ts.version, postcss: offlineRequire("postcss/package.json").version};
+  const program = ts.createProgram(paths.filter(p => !p.endsWith(".css")), {
+    allowJs: true, noLib: true, noResolve: true, target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext,
+  });
+  const checker = program.getTypeChecker();
+  lexical = {analyze(tree, _options, file) {
+    const astByStart = new Map();
+    function collect(n) {
+      if (!n || typeof n.type !== "string") return;
+      if (n.type === "Identifier") astByStart.set(n.start, n);
+      if (n.type === "VariableDeclarator" && n.id?.type === "Identifier") astByStart.set("var:" + n.id.start, n);
+      for (const child of Object.values(n)) {
+        if (Array.isArray(child)) child.forEach(collect);
+        else if (child && typeof child === "object" && child.type) collect(child);
+      }
+    }
+    collect(tree);
+    const sf = program.getSourceFile(file), references = [];
+    if (!sf) throw Error("No TypeScript source: " + file);
+    function visit(n) {
+      if (ts.isIdentifier(n) && astByStart.has(n.getStart(sf))) {
+        const p = n.parent;
+        if (!(ts.isPropertyAccessExpression(p) && p.name === n) &&
+            !(ts.isPropertyAssignment(p) && p.name === n) && !(ts.isMethodDeclaration(p) && p.name === n)) {
+          const ds = checker.getSymbolAtLocation(n)?.declarations || [];
+          if (ds.length === 1 && ds[0].getSourceFile() === sf) {
+            const d = ds[0], nm = d.name;
+            if (nm && ts.isIdentifier(nm)) {
+              let type;
+              if (ts.isImportSpecifier(d) || ts.isImportClause(d) || ts.isNamespaceImport(d)) type = "ImportBinding";
+              else if (ts.isFunctionDeclaration(d) || ts.isFunctionExpression(d)) type = "FunctionName";
+              else if (ts.isVariableDeclaration(d)) type = "Variable";
+              else if (ts.isParameter(d)) type = "Parameter";
+              else if (ts.isBindingElement(d)) {
+                let a = d.parent;
+                while (a && !ts.isVariableDeclaration(a) && !ts.isParameter(a)) a = a.parent;
+                if (a) type = ts.isParameter(a) ? "Parameter" : "Variable";
+              }
+              const name = astByStart.get(nm.getStart(sf));
+              if (type && name) references.push({identifier: astByStart.get(n.getStart(sf)), resolved: {
+                defs: [{type, name, node: astByStart.get("var:" + name.start)}],
+              }});
+            }
+          }
+        }
+      }
+      ts.forEachChild(n, visit);
+    }
+    visit(sf);
+    return {scopes: [{references}]};
+  }};
+} else {
+  espree = createRequire(require.resolve("eslint"))("espree");
+  lexical = createRequire(require.resolve("eslint"))("eslint-scope");
+  postcss = createRequire(require.resolve("stylelint"))("postcss");
+  parserBackend = {mode: "canonical", canonical: true};
+}
 const known = new Set(paths);
 const assets = [], runtimeTokens = [], bindings = [], published = [], handlers = [], cssDefinitions = [], cssUses = [];
 // Track migrated helper calls separately from the historical controller census.
@@ -739,7 +804,7 @@ for (const file of paths) {
     const tree = espree.parse(source, {ecmaVersion: "latest", sourceType: "module", loc: true, range: true});
     const resolved = new Map();
     const initializers = new Map();
-    for (const scope of lexical.analyze(tree, {ecmaVersion: 2024, sourceType: "module"}).scopes) {
+    for (const scope of lexical.analyze(tree, {ecmaVersion: 2024, sourceType: "module"}, file).scopes) {
       for (const ref of scope.references) {
         const defs = ref.resolved?.defs || [];
         if (defs.length === 1 && defs[0].node?.init) initializers.set(ref.identifier.start, defs[0].node.init);
@@ -876,7 +941,7 @@ const cssRuntimeProviders = cssMissing.map(use => ({
 }));
 const duplicateBodies = [...bodies.values()].filter(group => group.length > 1);
 process.stdout.write(JSON.stringify({forward, reverse, symbols, candidates, errors, handlers, published,
-  bindings, missingBindings, unreferencedExports, duplicateBodies, cssDefinitions, cssUses, cssMissing, cssRuntimeProviders, assets, sharedOwnerCalls}));
+  bindings, missingBindings, unreferencedExports, duplicateBodies, cssDefinitions, cssUses, cssMissing, cssRuntimeProviders, assets, sharedOwnerCalls, parserBackend}));
 """
 
 
@@ -1154,11 +1219,14 @@ def classify_nutrition_sites(root, report):
     return dict(Counter(row["classification"] for row in report["candidates"] if CONTROLLER_SCOPE.search(row["file"])))
 
 
-def frontend_ast_inventory(root):
+def frontend_ast_inventory(root, offline_modules=None):
     paths = sorted(path.relative_to(root).as_posix() for path in (root / "frontend").rglob("*")
                    if path.is_file() and path.suffix in {".js", ".mjs", ".css"})
+    command = ["node", "-e", _FRONTEND_INVENTORY]
+    if offline_modules is not None:
+        command.append(str(Path(offline_modules).resolve()))
     result = subprocess.run(
-        ["node", "-e", _FRONTEND_INVENTORY], cwd=root, input=json.dumps(paths),
+        command, cwd=root, input=json.dumps(paths),
         encoding="utf-8", capture_output=True, check=False,
     )
     if result.returncode:
@@ -2003,14 +2071,17 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--compare-baseline", type=Path, help="Compare source inventory against an earlier audit JSON")
     parser.add_argument("--write-stock-contract", action="store_true", help="Regenerate the offline scientific input contract")
-    parser.add_argument("--frontend-ast", action="store_true",
-                        help="Include Espree and PostCSS inventory using installed lint dependencies")
+    backend = parser.add_mutually_exclusive_group()
+    backend.add_argument("--frontend-ast", action="store_true",
+                         help="Include Espree and PostCSS inventory using installed lint dependencies")
+    backend.add_argument("--frontend-ast-offline", type=Path, metavar="NODE_MODULES",
+                         help="Alternate static inventory using existing TypeScript, ts-node/Acorn and PostCSS; not canonical lint")
     args = parser.parse_args()
     if args.write_stock_contract:
         (args.root.resolve() / STOCK_CONTRACT_PATH).write_text(stock_contract_source(args.root.resolve()), encoding="utf-8")
     report = collect(args.root.resolve())
-    if args.frontend_ast:
-        report["frontend_ast"] = frontend_ast_inventory(args.root.resolve())
+    if args.frontend_ast or args.frontend_ast_offline is not None:
+        report["frontend_ast"] = frontend_ast_inventory(args.root.resolve(), args.frontend_ast_offline)
     if args.compare_baseline:
         previous = json.loads(args.compare_baseline.read_text(encoding="utf-8"))
         report["source_inventory_delta"] = inventory_delta(previous, report)
