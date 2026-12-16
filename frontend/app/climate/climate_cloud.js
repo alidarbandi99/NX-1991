@@ -174,7 +174,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   refreshArchive();
   i18n.onLocaleChange(()=>{
     for (const [node,key] of labels) node.textContent=t(key);
-    download.textContent=settingsLabel(i18n,"download");save.textContent=settingsLabel(i18n,"save");refreshArchive();
+    download.textContent=settingsLabel(i18n,"download");save.textContent=settingsLabel(i18n,"save");archive.setAttribute("aria-label",settingsLabel(i18n,"savedReports"));refreshArchive();
     if (report) render();
   });
   invalidate();

@@ -290,7 +290,7 @@ def reverse_dependencies(graph):
     return reverse
 
 
-def repository_reference_candidates(root):
+def repository_reference_candidates(root, signal=None, path_scope=SCOPE):
     """Inventory tracked cross-module references, including paths outside the runtime roots."""
     import subprocess
 
@@ -310,7 +310,7 @@ def repository_reference_candidates(root):
     candidates = []
     skipped = []
     scanned = 0
-    signal = re.compile(
+    signal = signal or re.compile(
         r"\b(?:horticalc\.(?:solver\w*|stock\w*|nutrition\w*|nutrient\w*|injection\w*|industrial\w*)"
         r"|(?:plan_stock_solutions|compute_solution|solve_recipe_data|preview_injection_session)"
         r"|nutritionWorkspace\.|industrialOverview\.|stock-solutions|data-nutrition-action)\b"
@@ -329,14 +329,14 @@ def repository_reference_candidates(root):
             continue
         scanned += 1
         matches = sorted(set(signal.findall(source)))
-        if matches or SCOPE.search(relative.as_posix()):
+        if matches or path_scope.search(relative.as_posix()):
             category = (
                 "historical_or_test" if relative.parts[0] in {"tests", "AGRINEST-NutriLab-Page-Codes"}
                 else "runtime_or_integration" if relative.parts[0] in {"src", "api", "frontend"}
                 else "external_reference_candidate"
             )
             candidates.append({"file": relative.as_posix(), "category": category,
-                               "signals": matches, "path_scope_match": bool(SCOPE.search(relative.as_posix()))})
+                               "signals": matches, "path_scope_match": bool(path_scope.search(relative.as_posix()))})
     return {"basis": basis, "text_files_scanned": scanned, "unreadable_or_symlink": skipped,
             "candidates": candidates}
 
@@ -1058,8 +1058,9 @@ def frontend_owner_inventory(report):
 class NutritionMarkup(HTMLParser):
     """Collect source locations, including text fallbacks and inline SVG, without rendering."""
 
-    def __init__(self):
+    def __init__(self, scope_pattern=r"nutrition|solver|industrial|stock|farmer.report|injection|fertilizer|calculator"):
         super().__init__()
+        self.scope_pattern = scope_pattern
         self.stack = []
         self.rows = []
         self.scripts = []
@@ -1072,7 +1073,7 @@ class NutritionMarkup(HTMLParser):
             self.scripts.append(attributes["src"].split("?")[0])
         if attributes.get("id"):
             self.ids[attributes["id"]].append(line)
-        scope = any(re.search(r"nutrition|solver|industrial|stock|farmer.report|injection|fertilizer|calculator",
+        scope = any(re.search(self.scope_pattern,
                               f"{k} {v}", re.I) for k, v in attrs)
         active = scope or bool(self.stack and self.stack[-1][1])
         if active:
@@ -2226,10 +2227,69 @@ def collect(root):
     }
 
 
+def climate_profile(root, report):
+    """Structural review queue; no automatic acceptance of unreviewed ownership."""
+    frontend = report["frontend_ast"]
+    scope = re.compile(r"climate|psychrometric|dew.?point|vpd|ppfd|thermal.screen|light.planning", re.I)
+    domain = ("src/horticalc/science_reference/climate_core/", "api/climate/", "frontend/app/climate/")
+    rows = []
+    occurrences = Counter()
+
+    def add(category, file, line, symbol, evidence):
+        owner = next((prefix for prefix in domain if file.startswith(prefix)), file)
+        target = owner if owner in domain else "review domain versus shared ownership"
+        key = json.dumps([category, file, symbol, evidence], sort_keys=True, ensure_ascii=False)
+        occurrences[key] += 1
+        identity = hashlib.sha256((key + str(occurrences[key])).encode()).hexdigest()[:20]
+        dependencies = {"outgoing": frontend["forward"].get(file, []),
+                        "incoming": frontend["reverse"].get(file, [])}
+        if file.endswith(".py"):
+            module = module_name(root / file, root)
+            graph = report["dependency_graphs"]["python_all"]
+            dependencies = {"outgoing": graph.get(module, []),
+                            "incoming": sorted(name for name, edges in graph.items() if module in edges)}
+        rows.append(dict(audit_id=identity, category=category, source_path=file, line=line,
+                         symbol=symbol, current_owner=owner, correct_destination_owner=target,
+                         dependency_relationships=dependencies, evidence=evidence,
+                         required_action="Inspect implementation and consumers before classification",
+                         resolution_status="review_pending"))
+
+    for file in report["source_inventory"]["src/horticalc"] + report["source_inventory"]["api"]:
+        if not file.endswith(".py"):
+            continue
+        tree = ast.parse((root / file).read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, (*FUNCTIONS, ast.ClassDef)) and (file.startswith(domain) or scope.search(ast.unparse(node))):
+                add("python_symbol", file, node.lineno, node.name, ast.unparse(node).splitlines()[0])
+    for site in frontend["candidates"]:
+        if site["file"].startswith(domain) or scope.search(str(site["expression"])):
+            add("frontend_" + site["kind"], site["file"], site["line"], site["owner"], site["expression"])
+    for binding in frontend["bindings"]:
+        if binding["file"].startswith(domain) or binding["target"].startswith(domain) or scope.search(binding["name"]):
+            add("frontend_import", binding["file"], binding["line"], binding["name"], binding["target"])
+    for file in report["source_inventory"]["frontend"]:
+        if not file.endswith(".html"):
+            continue
+        parser = NutritionMarkup(scope.pattern)
+        parser.feed((root / file).read_text(encoding="utf-8"))
+        parser.close()
+        for row in parser.rows:
+            add("markup", file, row["line"], row["tag"], {k: v for k, v in row.items() if k != "line"})
+    references = repository_reference_candidates(root, signal=scope, path_scope=scope)
+    return {"scope": "Climate structural review queue, not complete semantic acceptance",
+            "repository_references": references, "inventory": rows,
+            "category_counts": dict(Counter(row["category"] for row in rows)),
+            "review_pending": len(rows), "consolidation_percentage": None,
+            "limitations": ["Review queue includes valid independent/shared responsibilities.",
+                            "Lexical references require semantic review; no deletion authorization.",
+                            "No scientific, functional or browser acceptance."]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--profile", choices=("nutrition", "climate"), default="nutrition")
     parser.add_argument("--compare-baseline", type=Path, help="Compare source inventory against an earlier audit JSON")
     parser.add_argument("--write-stock-contract", action="store_true", help="Regenerate the offline scientific input contract")
     backend = parser.add_mutually_exclusive_group()
@@ -2241,8 +2301,10 @@ def main():
     if args.write_stock_contract:
         (args.root.resolve() / STOCK_CONTRACT_PATH).write_text(stock_contract_source(args.root.resolve()), encoding="utf-8")
     report = collect(args.root.resolve())
-    if args.frontend_ast or args.frontend_ast_offline is not None:
+    if args.frontend_ast or args.frontend_ast_offline is not None or args.profile == "climate":
         report["frontend_ast"] = frontend_ast_inventory(args.root.resolve(), args.frontend_ast_offline)
+    if args.profile == "climate":
+        report["climate_profile"] = climate_profile(args.root.resolve(), report)
     if args.compare_baseline:
         previous = json.loads(args.compare_baseline.read_text(encoding="utf-8"))
         report["source_inventory_delta"] = inventory_delta(previous, report)

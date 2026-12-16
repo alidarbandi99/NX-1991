@@ -42,7 +42,7 @@ function mapContours(rows,rhs,target,xx,yy,x,w) {
 }
 function renderMap(chart,reading){
   const host=q("cvMap"),x=76,y=10,w=509,h=286;
-  const root=svg("svg",{viewBox:"0 0 606 350",direction:"ltr",role:"img","aria-label":t(chart?.metric==="air_vpd_kpa"?"airMap":"map"),"font-size":16});
+  const root=svg("svg",{viewBox:"0 0 606 350",direction:"ltr",role:"img","aria-label":t(chart?.metric==="air_vpd_kpa"?"airMap":"map"),"font-size":"var(--ag-type-size-16px)"});
   const rows=chart?.rows||[],rhs=chart?.rh_percent||[];
   const targeted=Array.isArray(chart?.target_kpa)&&chart.target_kpa.length===2;
   const low=Math.min(10,...rows.map(row=>row.air_temp_c)),high=Math.max(40,...rows.map(row=>row.air_temp_c));
@@ -108,7 +108,7 @@ function chart(spec,entries,current){
   el.querySelectorAll(".cv-key b").forEach((node,i)=>{node.textContent=n(i?vb:va)+" "+spec.unit;});
   const state=renderTrend(el,spec,current,a,va,minute);
   el.querySelectorAll(".cv-key small").forEach((node,i)=>{node.textContent=t(i?"outsideLabel":"inside");});
-  const plot=svg("svg",{class:"cv-lineplot",viewBox:"0 0 394 158",direction:"ltr",role:"img","aria-label":t(spec.label),"font-size":14});
+  const plot=svg("svg",{class:"cv-lineplot",viewBox:"0 0 394 158",direction:"ltr",role:"img","aria-label":t(spec.label),"font-size":"var(--ag-type-size-14px)"});
   const grid=svg("g",{stroke:color("grid"),"stroke-width":1});
   for(let v=min;v<=max+step/100;v+=step){const p=yy(v);grid.append(svg("line",{x1:x,x2:x+w,y1:p,y2:p}),txt(x-12,p+5,Math.round(v)+(spec.unit==="%"?"%":spec.unit==="°C"?"°":""),{"text-anchor":"end"}));}
   for(let hour=0;hour<=24;hour+=6){const p=xx(hour*60);grid.append(svg("line",{x1:p,x2:p,y1:y,y2:y+h}),txt(p,149,String(hour).padStart(2,"0")+":00"));}

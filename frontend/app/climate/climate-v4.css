@@ -95,7 +95,7 @@ html[lang="fa"] :is(#climateModule, #climateV4, #climateDetailPanel, #climateQui
 
 .climate-card :is(legend, summary) {
   color: var(--ag-text);
-  font-weight: 650;
+  font-weight: var(--ag-type-weight-650);
 }
 
 .climate-card details {
@@ -155,11 +155,11 @@ html[lang="fa"] :is(#climateModule, #climateV4, #climateDetailPanel, #climateQui
 }
 
 .climate-dial-range {
-  font-size: 0.7rem;
+  font-size: var(--ag-type-size-d7rem);
 }
 
 .climate-dial strong {
-  font-size: 1.5rem;
+  font-size: var(--ag-type-size-1d5rem);
 }
 
 .climate-dial meter {
@@ -171,7 +171,7 @@ html[lang="fa"] :is(#climateModule, #climateV4, #climateDetailPanel, #climateQui
 }
 
 .climate-warning {
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
   color: var(--ag-amber);
 }
 
@@ -202,11 +202,11 @@ html[lang="fa"] :is(#climateModule, #climateV4, #climateDetailPanel, #climateQui
 }
 
 #climatePresetRange {
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
 }
 
 #climatePresetSource {
-  font-size: .85rem;
+  font-size: var(--ag-type-size-d85rem);
 }
 
 /* Consistent, theme-aware detail cards; the group accent follows the active tool. */
@@ -233,8 +233,8 @@ html[lang="fa"] :is(#climateModule, #climateV4, #climateDetailPanel, #climateQui
 
 #climateDetailPanel :is(legend, summary, h3) {
   color: var(--ag-text);
-  font-weight: 700;
-  line-height: 1.35;
+  font-weight: var(--ag-type-weight-700);
+  line-height: var(--ag-type-leading-1d35);
 }
 
 #climateDetailPanel .climate-grid {
@@ -255,7 +255,7 @@ html[lang="fa"] :is(#climateModule, #climateV4, #climateDetailPanel, #climateQui
   border-radius: 0;
   background: transparent;
   color: var(--ag-text);
-  font-size: .88rem;
+  font-size: var(--ag-type-size-d88rem);
 }
 
 #climateDetailPanel :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
@@ -359,7 +359,7 @@ html[lang="fa"] :is(#climateModule, #climateV4, #climateDetailPanel, #climateQui
 #climateDetailPanel .cl-interval > h3 {
   margin-block: 0 .55rem;
   color: var(--ag-text);
-  font-size: .94rem;
+  font-size: var(--ag-type-size-d94rem);
 }
 
 #climateDetailPanel [role="status"]:not(:empty) {
@@ -412,7 +412,7 @@ html[lang="fa"] :is(#climateModule, #climateV4, #climateDetailPanel, #climateQui
 
 #climateChoiceBank .cl-bank-choice[aria-pressed="true"] {
   color: var(--ag-green);
-  font-weight: 700;
+  font-weight: var(--ag-type-weight-700);
 }
 
 dialog#climateQuickEdit {
@@ -458,7 +458,7 @@ html[lang="fa"] #climateQuickEdit {direction:rtl}
 #climateQuickEdit input[inputmode="decimal"] {
   direction:ltr;
   text-align:center;
-  font-size:18px;
+  font-size:var(--ag-type-size-18px);
 }
 
 #climateQuickEdit button:is([type="submit"],[aria-pressed="true"]) {
@@ -473,7 +473,7 @@ html[lang="fa"] #climateQuickEdit {direction:rtl}
 #climateQuickEdit :is(button,strong,small) {
   white-space:normal;
   overflow-wrap:anywhere;
-  line-height:1.55;
+  line-height:var(--ag-type-leading-1d55);
 }
 
 #climateQuickEdit #climateEditLabel {color:var(--ag-cyan)}
@@ -584,7 +584,7 @@ html[lang="fa"] #climateQuickEdit {direction:rtl}
 
   html[data-ui-layout="mobile"] #climateDetailPanel .climate-card label {
     min-inline-size: 0;
-    line-height: 1.35;
+    line-height: var(--ag-type-leading-1d35);
   }
 
   html[data-ui-layout="mobile"] #climateDetailPanel .climate-card :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
@@ -657,9 +657,9 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   align-items: center;
   justify-content: center;
   gap: 1.15cqw;
-  font-size: max(10px, 2.65cqw);
-  font-weight: 650;
-  line-height: 1.2;
+  font-size: var(--ag-type-size-max-10px-2d65cqw);
+  font-weight: var(--ag-type-weight-650);
+  line-height: var(--ag-type-leading-1d2);
   padding: 0;
   min-width: 0;
 }
@@ -688,9 +688,9 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   top: 1.15cqw;
   right: 2.65cqw;
   margin: 0;
-  font-size: 3.05cqw;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: var(--ag-type-size-3d05cqw);
+  font-weight: var(--ag-type-weight-700);
+  line-height: var(--ag-type-leading-1d3);
   display: flex;
   align-items: center;
   gap: 1.1cqw;
@@ -731,9 +731,9 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.25cqw;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: var(--ag-type-size-2d25cqw);
+  font-weight: var(--ag-type-weight-600);
+  line-height: var(--ag-type-leading-1d2);
 }
 
 #climateV4 .cv-status[data-state="within_target"] {
@@ -748,7 +748,7 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   align-items: center;
   gap: .25cqw;
   border-bottom: 1px solid var(--ag-climate-page-divider);
-  line-height: 1.4;
+  line-height: var(--ag-type-leading-1d4);
 }
 
 #climateV4 .cv-reading:last-child {
@@ -756,8 +756,8 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
 }
 
 #climateV4 .cv-reading > span {
-  font-size: 2.32cqw;
-  font-weight: 600;
+  font-size: var(--ag-type-size-2d32cqw);
+  font-weight: var(--ag-type-weight-600);
   display: flex;
   align-items: center;
   gap: 1.15cqw;
@@ -766,13 +766,13 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
 
 #climateV4 .cv-reading strong {
   color: var(--ag-climate-page-accent);
-  font-size: 3.16cqw;
-  font-weight: 750;
+  font-size: var(--ag-type-size-3d16cqw);
+  font-weight: var(--ag-type-weight-750);
   white-space: nowrap;
 }
 
 #climateV4 .cv-reading strong small {
-  font-size: .75em;
+  font-size: var(--ag-type-size-d75em);
 }
 
 #climateV4 .cv-latin {
@@ -791,7 +791,7 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   justify-content: space-between;
   align-items: center;
   gap: .5cqw;
-  font-size: 2.05cqw;
+  font-size: var(--ag-type-size-2d05cqw);
   white-space: nowrap;
 }
 
@@ -830,8 +830,8 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   top: 1.05cqw;
   right: 1.55cqw;
   margin: 0;
-  font-size: 2.55cqw;
-  line-height: 1.3;
+  font-size: var(--ag-type-size-2d55cqw);
+  line-height: var(--ag-type-leading-1d3);
   display: flex;
   align-items: center;
   gap: 1cqw;
@@ -845,20 +845,20 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   display: flex;
   flex-direction: column;
   gap: .38cqw;
-  line-height: 1.2;
-  font-size: 1.85cqw;
+  line-height: var(--ag-type-leading-1d2);
+  font-size: var(--ag-type-size-1d85cqw);
   direction: ltr;
   white-space: nowrap;
 }
 
 #climateV4 .cv-key b {
-  font-size: 1.86cqw;
-  font-weight: 700;
+  font-size: var(--ag-type-size-1d86cqw);
+  font-weight: var(--ag-type-weight-700);
 }
 
 #climateV4 .cv-chart[data-chart="light"] .cv-key {
   left: 6.5cqw;
-  font-size: 1.73cqw;
+  font-size: var(--ag-type-size-1d73cqw);
 }
 
 #climateV4 .cv-lineplot {
@@ -973,48 +973,48 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   align-items: center;
   justify-content: center;
   gap: .8cqw;
-  font-size: 2.12cqw;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: var(--ag-type-size-2d12cqw);
+  font-weight: var(--ag-type-weight-600);
+  line-height: var(--ag-type-leading-1d3);
 }
 
 #climateV4 .cv-metric strong {
   color: var(--ag-climate-page-accent);
-  font-size: 3.43cqw;
-  line-height: 1.15;
+  font-size: var(--ag-type-size-3d43cqw);
+  line-height: var(--ag-type-leading-1d15);
   white-space: nowrap;
-  font-weight: 750;
+  font-weight: var(--ag-type-weight-750);
 }
 
 #climateV4 .cv-metric strong small {
-  font-size: .77em;
+  font-size: var(--ag-type-size-d77em);
 }
 
 #climateV4 .cv-four .cv-metric-label {
-  font-size: 1.95cqw;
+  font-size: var(--ag-type-size-1d95cqw);
 }
 
 #climateV4 .cv-four .cv-metric strong {
-  font-size: 3.35cqw;
+  font-size: var(--ag-type-size-3d35cqw);
 }
 
 #climateV4 .cv-metric[data-metric="dli"] strong {
-  font-size: 3.1cqw;
+  font-size: var(--ag-type-size-3d1cqw);
 }
 
 #climateV4 .cv-metric[data-metric="dli"] small {
-  font-size: .69em;
+  font-size: var(--ag-type-size-d69em);
 }
 
 #climateV4 .cv-metric[data-metric="ratio"] .cv-metric-label {
-  font-size: 1.75cqw;
+  font-size: var(--ag-type-size-1d75cqw);
   gap: .45cqw;
 }
 
 #climateV4 :is(.cv-map, .cv-lineplot) text {
   fill: var(--ag-climate-page-sub);
   stroke: none;
-  font-weight: 500;
+  font-weight: var(--ag-type-weight-500);
 }
 
 #climateV4 button:focus-visible {
@@ -1055,7 +1055,7 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
 }
 
 #climateDetailPanel:is([data-navigation-key="readings"], [data-navigation-key="calculate"]) .climate-heading h2 {
-  font-size: 1.25rem;
+  font-size: var(--ag-type-size-1d25rem);
   color: var(--ag-climate-page-text);
 }
 
@@ -1070,15 +1070,15 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   padding: .15rem;
   border: 0;
   background: transparent;
-  font-size: .78rem;
-  line-height: 1.4;
+  font-size: var(--ag-type-size-d78rem);
+  line-height: var(--ag-type-leading-1d4);
 }
 
 #climateDetailPanel .cs-group h3,
 #climateDetailPanel .cs-basic legend {
   color: var(--ag-climate-page-text);
-  font-size: 1.06rem;
-  font-weight: 700;
+  font-size: var(--ag-type-size-1d06rem);
+  font-weight: var(--ag-type-weight-700);
   margin: 0 0 .65rem;
 }
 
@@ -1097,7 +1097,7 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
 #climateDetailPanel .cs-grid .cs-unit {
   color: var(--ag-climate-page-sub);
   direction: ltr;
-  font-size: .67rem;
+  font-size: var(--ag-type-size-d67rem);
 }
 
 #climateDetailPanel .cs-stepper {
@@ -1118,7 +1118,7 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   min-height: var(--ag-touch-min);
   color: var(--ag-climate-page-text);
   background: var(--ag-climate-page-grid);
-  font-size: 1.15rem;
+  font-size: var(--ag-type-size-1d15rem);
   box-shadow: none;
 }
 
@@ -1132,8 +1132,8 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   background: var(--ag-climate-page-background);
   color: var(--ag-climate-page-accent);
   font-family: var(--ag-font-latin);
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: var(--ag-type-size-1rem);
+  font-weight: var(--ag-type-weight-700);
 }
 
 #climateDetailPanel :is(.cs-basic, .cs-group) select,
@@ -1174,7 +1174,7 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
 }
 
 #climateDetailPanel .cs-note {
-  font-size: .75rem;
+  font-size: var(--ag-type-size-d75rem);
   color: var(--ag-climate-page-sub);
   margin: .25rem 0;
 }
@@ -1183,7 +1183,7 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   border-block-end: 1px solid var(--ag-climate-page-divider);
   padding-block: .55rem;
   margin: 0;
-  line-height: 1.6;
+  line-height: var(--ag-type-leading-1d6);
 }
 
 #climateDetailPanel .cs-ai-request {
@@ -1207,7 +1207,7 @@ html[lang="fa"] #climateDetailPanel :is(.cs-grid, .cs-actions, .cs-report-action
   display: grid;
   gap: .2rem;
   min-inline-size: 0;
-  font-size: .78rem;
+  font-size: var(--ag-type-size-d78rem);
 }
 
 #climateDetailPanel .cs-light-pair select {

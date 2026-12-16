@@ -117,7 +117,7 @@ export function createReadingView({ q, t, i18n, formatNumber, element }) {
         td.dataset.vpdState = cell.state;
         td.title = t("vpdState_" + cell.state);
         if (cell.state === "condensation") td.className = "climate-warning";
-        if (cell.state === "within_target") td.style.fontWeight = "bold";
+        if (cell.state === "within_target") td.style.fontWeight = "var(--ag-type-weight-bold)";
       }
     }
     wrapper.append(table);

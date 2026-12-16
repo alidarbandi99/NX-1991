@@ -44,7 +44,7 @@ function drawTimeline(canvas, entries, formatNumber) {
   const y = value => bottom - ((value - low) / (high - low)) * (bottom - top);
   const x = time => left + time * (right - left) / 1440;
   ctx.clearRect(0, 0, W, H);
-  ctx.font = `13px ${styles.fontFamily}`;
+  ctx.font = `${styles.getPropertyValue("--ag-type-size-13px").trim()} ${styles.fontFamily}`;
   ctx.fillStyle = styles.color;
   ctx.strokeStyle = styles.getPropertyValue("--ag-border").trim() || styles.color;
   ctx.lineWidth = 1;
