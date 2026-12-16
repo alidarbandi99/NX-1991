@@ -32,6 +32,7 @@ export function industrialText(t, source, params = {}, options = {}) {
 }
 
 const diagnosticPatterns = [
+  [/^Duplicate solubility reference key: (.+)$/, "Duplicate solubility reference key: {key}", "key"],
   [/^Liquid ingredients exceed the finished volume of stock (.+)$/, "Liquid ingredients exceed the finished volume of stock {tank_id}", "tank_id"],
   [/^Inactive tank (.+) has assigned materials$/, "Inactive tank {tank_id} has assigned materials", "tank_id"],
   [/^Dedicated tank (.+) requires a single explicitly assigned product$/, "Dedicated tank {tank_id} requires a single explicitly assigned product", "tank_id"],
@@ -83,6 +84,13 @@ function industrialErrorMessage(t, message) {
     return industrialText(t, ecLimit[2] ? "Invalid {side} EC limits" : "EC range exceeds approved {side} limits", { side });
   }
   const diagnostic = message.startsWith(validationPrefix) ? message.slice(validationPrefix.length) : message;
+  const reference = /^Invalid solubility reference (.+?): (.+)$/.exec(diagnostic);
+  if (reference) {
+    const [, name, reason] = reference;
+    const reasonKey = "industrial.ui." + reason;
+    const exc = t(reasonKey, {}, { optional: true }) === reasonKey ? reason : t(reasonKey);
+    return t("industrial.ui.Invalid solubility reference {name}: {exc}", { name, exc });
+  }
   for (const [pattern, source, parameter] of diagnosticPatterns) {
     const match = pattern.exec(diagnostic);
     if (match) return t("industrial.ui." + source, { [parameter]: match[1] });

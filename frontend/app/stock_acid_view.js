@@ -1,6 +1,6 @@
 import { buildStockPlanPayload } from "./nutrition_request.js";
 import { labelsFor } from "../i18n/runtime.js";
-import { diagnosticLabel, industrialText } from "./industrial_display.js";
+import { diagnosticLabel, industrialError, industrialText } from "./industrial_display.js";
 import { parseAssayInput } from "./formatting.js";
 import { installCompactAcidFields } from "./acid_compact_editor.js";
 import { defaultAcidBank, acidBankChoices, confirmedAcidRows, readManualWaterInputs, readPreparationAcidInputs, iranAcidPreset, readManualAcidInputs, waterFields, endpointKeys, preparationFields } from "./stock_acid_model.js";
@@ -393,7 +393,7 @@ export function createAcidReceiptView({ api, t, textElement, getRecipe, getPlan,
       } catch (error) {
         if (requests.isCurrent(version) && isCurrent() && getPlan() === preparation) {
           confirmedAcidReceipt = null;
-          state.textContent = error.message;
+          state.textContent = industrialError(t, error);
           confirm.disabled = false;
         }
       }

@@ -684,6 +684,11 @@ def diagnostic_variants(value):
             elif (isinstance(node, ast.FormattedValue) and isinstance(node.value, ast.Name)
                   and node.conversion == -1 and node.format_spec is None):
                 parts.append("{" + node.value.id + "}")
+            elif (isinstance(node, ast.FormattedValue) and node.conversion == -1 and node.format_spec is None
+                  and isinstance(node.value, ast.Subscript) and isinstance(node.value.value, ast.Name)
+                  and isinstance(node.value.slice, ast.Constant) and isinstance(node.value.slice.value, str)
+                  and node.value.slice.value.isidentifier()):
+                parts.append("{" + node.value.value.id + "_" + node.value.slice.value + "}")
             else:
                 return
         yield "".join(parts)
@@ -697,6 +702,7 @@ def industrial_diagnostic_inventory(root):
         catalogue.update(json_export_catalogue(i18n / f"industrial_ui_{pair}.js"))
     sources = sorted(set((root / "src/horticalc").glob("industrial_*.py"))
                      | set((root / "src/horticalc").glob("injection_*.py"))
+                     | set((root / "src/horticalc").glob("stock_*.py"))
                      | {root / "api/industrial.py", root / "src/horticalc/modbus_read.py",
                         root / "src/horticalc/windows_ble.py"})
     occurrences = defaultdict(list)
@@ -712,6 +718,9 @@ def industrial_diagnostic_inventory(root):
             name = call.func.id if isinstance(call.func, ast.Name) else ""
             if name == "HTTPException":
                 value = next((kw.value for kw in call.keywords if kw.arg == "detail"), None)
+            elif name == "DeliveryError" and len(call.args) > 1:
+                # The first argument is a stable code, the second the display diagnostic.
+                value = call.args[1]
             elif name.endswith(("Error", "Exception")) and call.args:
                 value = call.args[0]
             else:
