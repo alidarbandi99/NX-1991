@@ -34,7 +34,8 @@ export function renderLiquidControls({ variableTemperature, liquidTemperatureFie
     section.append(textElement("legend", scope === "carrier_temperature" ? w[5] : w[6]));
     const advanced = document.createElement("fieldset");
     advanced.className = "stock-liquid-fields";
-    advanced.append(textElement("legend", t(labelKey)));
+    const labelTitle = t(labelKey);
+    advanced.append(textElement("legend", labelTitle));
     for (const [key, translation] of [...liquidTemperatureFields, ...fields]) {
       const label = textElement("label", t(translation));
       const input = document.createElement("input");
@@ -73,7 +74,7 @@ export function renderLiquidControls({ variableTemperature, liquidTemperatureFie
       label.append(input);
       (isChemistry ? advanced : section).append(label);
     }
-    advanced.append(allocationControl(t(labelKey), settings[scope]?.chemistry_evidence, (choice) => {
+    advanced.append(allocationControl(labelTitle, settings[scope]?.chemistry_evidence, (choice) => {
       const existing = settings[scope] || {};
       settings[scope] = { ...existing, chemistry_evidence: { ...existing.chemistry_evidence, ...choice } };
     }));

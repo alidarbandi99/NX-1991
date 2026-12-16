@@ -1,11 +1,18 @@
 import { interpolate } from "../i18n/runtime.js";
 import { formatEpochSeconds } from "./formatting.js";
 
+// One optional-to-required lookup policy for diagnostics. Preserve the two
+// distinct translator calls and the caller's own missing-key fallback.
+function knownIndustrialTranslation(t, key) {
+  const found = t(key, {}, { optional: true }) !== key;
+  return found ? { found, text: t(key) } : { found };
+}
+
 export function diagnosticLabel(t, category, code) {
   const key = "industrial." + category + "." + code;
   if (code == null) return "—";
-  const label = t(key, {}, { optional: true });
-  if (label !== key) return t(key);
+  const label = knownIndustrialTranslation(t, key);
+  if (label.found) return label.text;
   return category === "status" ? industrialText(t, code) : code;
 }
 
@@ -73,11 +80,13 @@ const errorPatterns = [
 function industrialErrorMessage(t, message) {
   const key = "industrial.ui." + message;
   // English translations may equal the original message. Compare the key, not its text.
-  if (t(key, {}, { optional: true }) !== key) return t(key);
+  const translated = knownIndustrialTranslation(t, key);
+  if (translated.found) return translated.text;
   const validationPrefix = "Value error, ";
   if (message.startsWith(validationPrefix)) {
     const validationKey = "industrial.ui." + message.slice(validationPrefix.length);
-    if (t(validationKey, {}, { optional: true }) !== validationKey) return t(validationKey);
+    const validation = knownIndustrialTranslation(t, validationKey);
+    if (validation.found) return validation.text;
   }
   const ecLimit = /^(Invalid (inlet|outlet) EC limits|EC range exceeds approved (inlet|outlet) limits)$/.exec(message);
   if (ecLimit) {
@@ -89,7 +98,8 @@ function industrialErrorMessage(t, message) {
   if (reference) {
     const [, name, reason] = reference;
     const reasonKey = "industrial.ui." + reason;
-    const exc = t(reasonKey, {}, { optional: true }) === reasonKey ? reason : t(reasonKey);
+    const translatedReason = knownIndustrialTranslation(t, reasonKey);
+    const exc = translatedReason.found ? translatedReason.text : reason;
     return t("industrial.ui.Invalid solubility reference {name}: {exc}", { name, exc });
   }
   for (const [pattern, source, parameter] of diagnosticPatterns) {

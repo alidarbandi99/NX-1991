@@ -265,6 +265,10 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       }
   }
 
+  function renderDetailTitle(key, element) {
+    q("nutritionDetailTitle").textContent = element ? nutrientTargetLabel(element) : t(key);
+  }
+
   function prepareDetailPanel(key, element) {
     const compact = isCompact(key);
     panel.dataset.presentation = presentationFor(key);
@@ -284,7 +288,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     const revision = ++reportRevision;
     panel.dataset.navigationKey = key;
     q("nutritionReturn").hidden = ["cultivation", "waterBank", "fertilizer"].includes(key);
-    q("nutritionDetailTitle").textContent = element ? nutrientTargetLabel(element) : t(key);
+    renderDetailTitle(key, element);
     if(notice)body.append(node("p","nutrition-notice",notice));
     return revision;
   }
@@ -407,7 +411,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   i18n.onLocaleChange(() => {
     if (panel.hidden) { queueRefresh(); return; }
     const key = panel.dataset.navigationKey;
-    q("nutritionDetailTitle").textContent = targetKey(key) ? nutrientTargetLabel(targetKey(key)) : t(key);
+    renderDetailTitle(key, targetKey(key));
     // Rebuild computed report views from the current result so all text and
     // export callbacks use the new locale. Keep numeric draft editors intact.
     if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "output", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan"].includes(key)) {

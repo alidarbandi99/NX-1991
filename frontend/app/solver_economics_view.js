@@ -42,7 +42,8 @@ export function createSolverEconomicsView({ t, getLocale, onChange, format }) {
     input.inputMode = "decimal";
     input.value = values.read(key) ?? "";
     input.dataset[field] = item.name;
-    input.setAttribute("aria-label", `${label} · ${t(titleKey)}`);
+    const title = t(titleKey);
+    input.setAttribute("aria-label", `${label} · ${title}`);
     input.addEventListener("input", () => {
       values.write(key, input.value);
       onChange();
@@ -51,7 +52,7 @@ export function createSolverEconomicsView({ t, getLocale, onChange, format }) {
     const cell = row.insertCell();
     const caption = document.createElement("span");
     caption.className = "fertilizer-entry-caption";
-    caption.textContent = t(titleKey);
+    caption.textContent = title;
     cell.append(caption, numericStepControl(input, { step: field === "priceFor" ? 1 : 0.1, parse: parseAssayInput }));
   }
 

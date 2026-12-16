@@ -384,10 +384,10 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
   }
 
   function renderEcPair(ecValues, el18, el25) {
-    const ec18 = ecValues["18.0"];
-    const ec25 = ecValues["25.0"];
-    el18.textContent = Number.isFinite(ec18) ? formatNumber(ec18) : "-";
-    el25.textContent = Number.isFinite(ec25) ? formatNumber(ec25) : "-";
+    for (const [node, temperature] of [[el18, "18.0"], [el25, "25.0"]]) {
+      const value = ecValues[temperature];
+      node.textContent = Number.isFinite(value) ? formatNumber(value) : "-";
+    }
   }
 
   function renderIonRatios(metrics) {

@@ -74,6 +74,10 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
     });
   }
 
+  function renderDialogDetailText(detail) {
+    dialogOutput.textContent = detailText(detail);
+  }
+
   function renderEmpty(messageKey = limit === 0 ? "history.disabled" : "history.empty") {
     empty.textContent = t(messageKey);
     empty.dataset.i18n = messageKey;
@@ -197,7 +201,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
       if (!dialogRequests.isCurrent(version) || !detailIsOpen()) return;
       activeDialogDetail = detail;
       dialogOutput.dir = localeDirection(i18n.getLocale());
-      dialogOutput.textContent = detailText(detail);
+      renderDialogDetailText(detail);
       renderVersionControls(detail);
       copyButton.disabled = false;
       const restoreProblem = restoreEvidenceMessage(detail);
@@ -278,7 +282,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
 
   function refreshDisplay() {
     renderEntries();
-    if (activeDialogDetail) dialogOutput.textContent = detailText(activeDialogDetail);
+    if (activeDialogDetail) renderDialogDetailText(activeDialogDetail);
   }
 
   function renderVersionControls(detail) {
@@ -338,7 +342,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
           && activeDialogDetail === detail && detailIsOpen() && versions.isConnected;
         const otherId = versions.value;
         dialogOutput.dir = localeDirection(i18n.getLocale());
-        dialogOutput.textContent = detailText(detail);
+        renderDialogDetailText(detail);
         if (!otherId) return;
         try {
           const comparison = await api.compareSolverVersions(detail.id, otherId, t("errors.loadSolverHistoryEntry"));
