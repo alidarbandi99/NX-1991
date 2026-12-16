@@ -2964,8 +2964,10 @@ CLIMATE_PYTHON_OWNERSHIP = {
         "ea6958670506986c32f67363f353a0894a5f37a5d1e4a7f1c94b587cfab7b0af",
         "build_vpd_chart:chart grid generated from canonical climate physics",
     ),
+    # Reviewed all 13 HTTP endpoints and the feature_router composition: only
+    # api.science_modules consumes the feature, and all science stays in climate_core.
     "api/climate/__init__.py": (
-        "4691c6340ad983bc9c21e6d061de8cf2ae78c73c5627dcd697a8a18ece67e3bb",
+        "b7f6cf26dffee46e0edda06c32a1e75a83b09a4484dd1ff354b9de9f53211438",
         "e51a3ec98cbcc42db09225aeea60efb2a2a4e18b2de9ab6cfa493f6c57179072",
         "climate_manual:manual analysis endpoint;climate_journal_save:journal write endpoint and conflict mapping;climate_journal_day:journal read endpoint;climate_analyze:series endpoint via shared validation;climate_schema:physics capability endpoint;climate_light_schema:light capability endpoint;climate_light:light endpoint;climate_engineering:engineering endpoint;climate_reference_bank:reference endpoint;climate_ventilation_plan:ventilation endpoint;climate_scenario:scenario endpoint;climate_thermal_screen:screen endpoint;climate_photoperiod:local journal read and versioned solar analysis adapter",
     ),
@@ -4189,7 +4191,7 @@ def review_climate_structure(rows, frontend):
     shared_imports = {
         "frontend/app/element_lookup.js": {"byId"},
         "frontend/app/formatting.js": {"numberFormatter", "parseAssayInput"},
-        "frontend/app/civil_day.js": {"dateFormatter"},
+        "frontend/app/civil_day.js": {"dateFormatter", "recordedLocalMinute"},
         "frontend/app/graphics.js": {"finiteStatistics", "svgNode"},
         "frontend/app/download.js": {"downloadBlob"},
         "frontend/app/notifications.js": {"copyText"},

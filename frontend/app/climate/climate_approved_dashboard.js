@@ -1,3 +1,4 @@
+import { recordedLocalMinute } from "../civil_day.js";
 import { getLocale as locale } from "../../i18n/runtime.js";
 import { svgNode } from "../graphics.js";
 import { numberFormatter } from "../formatting.js";
@@ -74,9 +75,7 @@ function chartObservations(spec,entries,current){
   const reading=current?.reading||{},light=current?.light_snapshot;
   const va=spec.id==="light"?light?.inside?.ppfd_umol_m2_s??reading[spec.a]:reading[spec.a],vb=spec.id==="light"?light?.outside?.ppfd_umol_m2_s:reading[spec.b];
   // Plot the current observation, even if it has not been recorded in the journal.
-  const timestamp=reading.timestamp;
-  const clock=typeof timestamp==="string"&&Number.isFinite(Date.parse(timestamp))?timestamp.slice(11,16).split(":").map(Number):[];
-  const minute=clock.length===2?clock[0]*60+clock[1]:null;
+  const minute=recordedLocalMinute(reading.timestamp);
   if(Number.isFinite(minute)){
     for(const [points,value] of [[a,va],[b,vb]]){
       if(!Number.isFinite(value))continue;

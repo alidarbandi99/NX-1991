@@ -1,14 +1,14 @@
+import { recordedLocalMinute } from "../civil_day.js";
 import { finiteStatistics } from "../graphics.js";
 import { observationPlot, pairedValueBars, referenceBars, reportVisuals } from "../report_visuals.js";
 
 export function climateJournalPoints(entries, key, section = "reading") {
   return entries.flatMap(entry => {
-    const timestamp = entry?.reading?.timestamp;
-    if (typeof timestamp !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(timestamp) || !Number.isFinite(Date.parse(timestamp))) return [];
-    const [hour, minute] = timestamp.slice(11,16).split(":").map(Number);
+    const minute = recordedLocalMinute(entry?.reading?.timestamp);
+    if (minute === null) return [];
     const value = key === "ppfd_umol_m2_s" && section === "reading" ? entry.light_snapshot?.inside?.ppfd_umol_m2_s ?? entry.reading?.[key]
       : key === "climateOutsidePpfd" ? entry.light_snapshot?.outside?.ppfd_umol_m2_s : entry[section]?.[key];
-    return hour >= 0 && hour < 24 && minute >= 0 && minute < 60 && Number.isFinite(value) ? [{ minute: hour * 60 + minute, value }] : [];
+    return Number.isFinite(value) ? [{ minute, value }] : [];
   });
 }
 export function sampleStatistics(points) {
