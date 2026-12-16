@@ -1,7 +1,7 @@
 import * as preparation from "./industrial/preparation_labels.js";
 import * as laboratory from "./laboratory_labels.js";
 import * as crop from "./crop_labels.js";
-import * as map from "./map_labels.js";
+import * as map from "./atlas/map_labels.js";
 import * as fertilizer from "./nutrition/fertilizer_labels.js";
 import { columns } from "./locale_columns.js";
 

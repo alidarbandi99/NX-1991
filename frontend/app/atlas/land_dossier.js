@@ -1,11 +1,11 @@
-import { reportElement as el } from "./report_visuals.js";
-import { dossierSources } from "./laboratory_archives.js";
-import { readStoredJson, writeStoredJson } from "./storage.js";
-import { downloadJson } from "./download.js";
+import { reportElement as el } from "../report_visuals.js";
+import { dossierSources } from "../laboratory_archives.js";
+import { readStoredJson, writeStoredJson } from "../storage.js";
+import { downloadJson } from "../download.js";
 import { fieldIdentity, fieldGeometryKey } from "./land_core.js";
 import { rasterSeries, RASTER_INDEX_KEYS } from "./land_raster.js";
-import { readClimateDayV1 } from "./climate/index.js";
-import { readAtlasSoilHistoryV1 } from "./soil/soil_atlas_history.js";
+import { readClimateDayV1 } from "../climate/index.js";
+import { readAtlasSoilHistoryV1 } from "../soil/soil_atlas_history.js";
 
 // Read-only composition of existing science engines. No estimates are invented.
 const LINK_KEY="agrinest.field.dossier.v1";

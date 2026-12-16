@@ -1,4 +1,4 @@
-import { storageGet, storageSet } from "./storage.js";
+import { storageGet, storageSet } from "../storage.js";
 import { PREVIEW_LAYERS, previewTileURL } from "./land_layers.js";
 import { fieldGeometryKey } from "./land_core.js";
 

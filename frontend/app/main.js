@@ -3,7 +3,7 @@ import "./platform_layout.js";
 import * as api from "./api.js";
 import { mountPlantTissue } from "./tissue/plant_tissue.js";
 import { mountScienceModules } from "./science_modules.js";
-import { mountLandAssessment } from "./land_assessment.js";
+import { mountLandAssessment } from "./atlas/land_assessment.js";
 import * as i18n from "../i18n/runtime.js";
 import {
   DEFAULT_LITERS,
@@ -20,9 +20,9 @@ import { createEditorController } from "./nutrition/editor.js";
 import { createHistoryController } from "./nutrition/history.js";
 import { createNotifications } from "./notifications.js";
 import { createProfilesController } from "./nutrition/profiles.js";
-import { createSettingsController } from "./settings.js";
-import { mountSettingsOverview } from "./settings_overview.js";
-import { mountDashboard } from "./dashboard.js";
+import { createSettingsController } from "./settings/settings.js";
+import { mountSettingsOverview } from "./settings/settings_overview.js";
+import { mountDashboard } from "./dashboard/dashboard.js";
 import { createShellController } from "./shell.js";
 import { createSolverController } from "./nutrition/solver.js";
 import { mountNutritionOverview } from "./nutrition/nutrition_overview.js";

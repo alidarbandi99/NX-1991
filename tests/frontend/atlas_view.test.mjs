@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readAtlasView, rememberAtlasView, matchesView, viewportRequest } from "../../frontend/app/atlas_view.js";
+import { readAtlasView, rememberAtlasView, matchesView, viewportRequest } from "../../frontend/app/atlas/atlas_view.js";
 
 test("Atlas restores the camera only for the matching geometry and rejects invalid zoom",()=>{
   const storage = new Map();

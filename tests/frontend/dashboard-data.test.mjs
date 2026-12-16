@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validDay, localDay, growthDay, fieldKey, irrigationEntry, irrigationSummary, tissueSummary } from "../../frontend/app/dashboard_data.js";
+import { validDay, localDay, growthDay, fieldKey, irrigationEntry, irrigationSummary, tissueSummary } from "../../frontend/app/dashboard/dashboard_data.js";
 
 test("growth day uses calendar days, no assumed dates", () => {
   assert.equal(growthDay("2026-03-01", "2026-03-01"), 1);

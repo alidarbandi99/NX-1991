@@ -1,8 +1,8 @@
-import { reportElement as el } from "./report_visuals.js";
-import { localeDirection } from "../i18n/runtime.js";
+import { reportElement as el } from "../report_visuals.js";
+import { localeDirection } from "../../i18n/runtime.js";
 import { fieldWalk } from "./atlas_scouting.js";
 import { walkText } from "./atlas_walk_text.js";
-import { printFarmerReport, farmerReportText, downloadFarmerText } from "./farmer_report.js";
+import { printFarmerReport, farmerReportText, downloadFarmerText } from "../farmer_report.js";
 
 
 const directions=["nw","ne","sw","se"];

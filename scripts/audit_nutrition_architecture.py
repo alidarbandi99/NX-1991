@@ -144,9 +144,9 @@ DOMAIN_SEEDS = {
     ),
     "navigation_settings": (
         "frontend/app/nutrition/nutrition_routes.js",
-        "frontend/app/settings_routes.js",
+        "frontend/app/settings/settings_routes.js",
         "frontend/app/industrial/industrial_routes.js",
-        "frontend/app/settings.js",
+        "frontend/app/settings/settings.js",
         "frontend/app/shell.js",
     ),
     "controllers_ui": (
@@ -2284,10 +2284,10 @@ CLIMATE_CSS_REVIEWS = {
     "frontend/styles/agrinest-dialogs.css": (7, "18edaa77e88923ef064a152959c56628c07e0d46fee5d3806edb65feb30757fc", "Shared dark dialog and picker rules also used by soil, tissue, atlas and settings"),
     "frontend/styles/agrinest-global-skin.css": (12, "ebc3f052f6dc0ddf6144944214f451c905b500573f02ca34b7858d1511e4a759", "Shared hero and tab geometry for independent scientific modules"),
     "frontend/styles/agrinest-palette.css": (28, "97b0dd7a17cbc0dc8fb29005023e461b3bc7dc1269276d55822ce98509d6e9d8", "Central root palette is the authority for climate semantic and scientific color tokens"),
-    "frontend/styles/dashboard-mobile.css": (11, "a8187f9568a6b1c271d4baa03a76420c1e7bebbeef9acc6204af394f7df54f1b", "Mobile dashboard display and shared workspace title rules"),
-    "frontend/styles/dashboard.css": (17, "8441798a2cd99852c1f724386a543dbacc626d7206a24df59519b798b418e7c2", "Dashboard owns read-only summary cards, gauges and status layout"),
-    "frontend/styles/home-approved.css": (3, "9924b4cf466e3a517c8de02e3c397b76485caa0eb499e2c9011ca5f5ea70c4b1", "Approved home dashboard mobile presentation, not climate workspace"),
-    "frontend/styles/home-v3.css": (11, "351b07da855ed7b5286a3d325a63981a4808985001c87d294ad874e65d7cef2f", "Home V3 read-only VPD card, not climate workspace"),
+    "frontend/app/dashboard/dashboard-mobile.css": (11, "a8187f9568a6b1c271d4baa03a76420c1e7bebbeef9acc6204af394f7df54f1b", "Mobile dashboard display and shared workspace title rules"),
+    "frontend/app/dashboard/dashboard.css": (17, "8441798a2cd99852c1f724386a543dbacc626d7206a24df59519b798b418e7c2", "Dashboard owns read-only summary cards, gauges and status layout"),
+    "frontend/app/dashboard/home-approved.css": (3, "9924b4cf466e3a517c8de02e3c397b76485caa0eb499e2c9011ca5f5ea70c4b1", "Approved home dashboard mobile presentation, not climate workspace"),
+    "frontend/app/dashboard/home-v3.css": (11, "351b07da855ed7b5286a3d325a63981a4808985001c87d294ad874e65d7cef2f", "Home V3 read-only VPD card, not climate workspace"),
     "frontend/styles/mobile-shell.css": (6, "08aafe0654e198cf75a4c504341500616ef49db744d254f588188889e72e4954", "Shared navigation and header consume the active workspace palette"),
     "frontend/styles/responsive.css": (1, "56a0be9a2ab594cd7b62dcac347271d50013d9744347d7e30954b549e2bb801a", "Shared responsive button line-height for multiple independent workspaces"),
 }
@@ -2689,7 +2689,7 @@ def review_climate_frontend(root, rows, frontend):
         "frontend/app/download.js", "frontend/app/notifications.js", prefix + "climate_session.js",
         "frontend/index.html", "src/horticalc/science_reference/climate_core/manual_advice.py"})
     paths = sorted(set(paths) | {
-        "frontend/app/dashboard.js", "frontend/app/home_v3.js", "frontend/app/land_dossier.js",
+        "frontend/app/dashboard/dashboard.js", "frontend/app/dashboard/home_v3.js", "frontend/app/atlas/land_dossier.js",
         "frontend/app/shell.js", prefix + "index.js", prefix + "climate_routes.js", prefix + "climate_ui_catalog.js", "api/climate/cloud.py",
         "src/horticalc/science_reference/climate_core/climate_reference_bank.json",
         *(path.relative_to(root).as_posix() for path in

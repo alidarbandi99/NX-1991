@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {searchSentinel, fetchSoilMap, validateSnapshot} from "../frontend/app/land_core.js";
+import {searchSentinel, fetchSoilMap, validateSnapshot} from "../frontend/app/atlas/land_core.js";
 
 const box=[57.1,27.2,57.11,27.21];
 const results=await Promise.allSettled([

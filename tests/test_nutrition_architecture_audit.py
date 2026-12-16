@@ -19,7 +19,7 @@ def test_scoped_nutrition_owners_include_acid_water_and_shared_controls():
         "frontend/app/industrial/stocks.js",
         "src/horticalc/industrial/stock_solutions.py",
         "frontend/app/shell.js",
-        "frontend/app/settings.js",
+        "frontend/app/settings/settings.js",
         "src/horticalc/nutrition/measured_water.py",
         "src/horticalc/validation.py",
         "src/horticalc/industrial/modbus_read.py",

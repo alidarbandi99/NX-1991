@@ -1,14 +1,14 @@
 import { preferenceIds, batchVolumeControlId } from "./settings_routes.js";
-import { syncViewportChrome } from "./platform_layout.js";
+import { syncViewportChrome } from "../platform_layout.js";
 import {
   DEFAULT_LITERS,
   DEFAULT_THEME,
   DEFAULT_UI_SCALE,
   FALLBACK_UI_SCALES,
   THEME_STORAGE_KEY,
-} from "./constants.js";
-import { qs } from "./dom.js";
-import { storageGet, storageSet } from "./storage.js";
+} from "../constants.js";
+import { qs } from "../dom.js";
+import { storageGet, storageSet } from "../storage.js";
 
 export function createSettingsController({
   units,

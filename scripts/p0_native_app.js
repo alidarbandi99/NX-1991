@@ -254,8 +254,8 @@ async function exerciseMobileNavigation() {
   check(tab("map").querySelector("use").getAttribute("href") === "#home-satellite", "Native atlas satellite icon");
   // CI-only fixture exercises actual native WebView rendering and IndexedDB.
   // Live provider imagery is independently verified by land_browser and land_live.
-  const { saveReport, deleteReport } = await import("./app/land_store.js");
-  const { worldURL } = await import("./app/land_layers.js");
+  const { saveReport, deleteReport } = await import("./app/atlas/land_store.js");
+  const { worldURL } = await import("./app/atlas/land_layers.js");
   const id = "native_atlas_fixture_" + Date.now();
   const box = [57.1, 27.2, 57.11, 27.21];
   const canvas = document.createElement("canvas");

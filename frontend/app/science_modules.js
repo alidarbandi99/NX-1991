@@ -1,4 +1,4 @@
-import { listAtlasFieldsV1 } from "./land_fields_v1.js";
+import { listAtlasFieldsV1 } from "./atlas/land_fields_v1.js";
 import { mountSoilWorkspace } from "./soil/soil_workspace.js";
 import { mountClimateWorkspace } from "./climate/index.js";
 import { exportReport } from "./science_report_export.js";

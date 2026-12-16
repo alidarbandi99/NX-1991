@@ -1,6 +1,6 @@
 // Presentation-only summaries of actual, explicitly identified data.
-import { localDay, validDay } from "./civil_day.js";
-import { fieldKey } from "./atlas/field_v1.js";
+import { localDay, validDay } from "../civil_day.js";
+import { fieldKey } from "../atlas/field_v1.js";
 export { localDay, validDay, fieldKey };
 export function growthDay(planting, today) {
   if (!validDay(planting) || !validDay(today) || planting > today) return null;

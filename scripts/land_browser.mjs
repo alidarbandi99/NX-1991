@@ -95,7 +95,7 @@ try{
   await page.setViewportSize({width:1366,height:900});
   await page.locator("#landSaveField").click();
   await page.locator("#atlasRecords option").filter({hasText:"Atlas OSM test field"}).waitFor({state:"attached"});
-  const savedRectangle=await page.evaluate(async()=>{const {listReports}=await import("/app/land_store.js");return (await listReports()).find(r=>r.field.name==="Atlas OSM test field")?.field;});
+  const savedRectangle=await page.evaluate(async()=>{const {listReports}=await import("/app/atlas/land_store.js");return (await listReports()).find(r=>r.field.name==="Atlas OSM test field")?.field;});
   assert.ok(savedRectangle?.field_id,"A new rectangular field must have a stable identity just like a polygon");
   await page.locator("#atlasMapFrame").waitFor();
   // Direct dashboard controls, including the three scientific layers and map positioning.
@@ -120,7 +120,7 @@ try{
   await atlas.locator('[data-atlas-layer="tcc"]').click();
   await preview.locator("[data-atlas-save-layer]").click();
   await page.waitForFunction(async()=>{
-    const {listReports}=await import("/app/land_store.js");
+    const {listReports}=await import("/app/atlas/land_store.js");
     return (await listReports()).some(r=>r.field.name==="Atlas OSM test field" && r.data?.layer==="tcc" && r.data.image.startsWith("data:image/png;base64,"));
   },null,{timeout:60000});
   await preview.locator("[data-atlas-picker-close]").click();
@@ -193,7 +193,7 @@ try{
   await page.locator("#landSaveField").click();
   await page.locator("#atlasMapFrame").waitFor();
   const savedPolygon=await page.evaluate(async()=>{
-    const {listReports}=await import("/app/land_store.js");return (await listReports()).find(r=>r.field.name==="Atlas polygon test field")?.field;
+    const {listReports}=await import("/app/atlas/land_store.js");return (await listReports()).find(r=>r.field.name==="Atlas polygon test field")?.field;
   });
   assert.equal(savedPolygon?.polygon?.length,3);assert.ok(savedPolygon.field_id&&savedPolygon.area_ha>0);
   for(const target of ["compare","dossier"]){
@@ -237,12 +237,12 @@ try{
   assert.doesNotMatch(await walk.innerText(),/Microsoft Planetary|Earth Search|https:\/\//);
   assert.ok(await walk.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   const nativeImage=await page.evaluate(async()=>{
-    const {listReports}=await import("/app/land_store.js");
-    const {downloadTrueColor}=await import("/app/land_raster.js");
+    const {listReports}=await import("/app/atlas/land_store.js");
+    const {downloadTrueColor}=await import("/app/atlas/land_raster.js");
     const saved=(await listReports()).find(r=>r.data?.kind==="raster"&&r.data.provider==="earth");
     if(!saved)throw new Error("No saved Earth Search scene for native TCI");
     const d=saved.data,photo=await downloadTrueColor(d.box,{...d.scene,source:d.source});
-    const {downloadTerrainMesh,paintTerrain}=await import("/app/land_terrain.js");
+    const {downloadTerrainMesh,paintTerrain}=await import("/app/atlas/land_terrain.js");
     const mesh=await downloadTerrainMesh(photo.grid);
     const texture=document.createElement("canvas");texture.width=photo.grid.width;texture.height=photo.grid.height;
     const ctx=texture.getContext("2d"),rgba=ctx.createImageData(texture.width,texture.height);
@@ -307,7 +307,7 @@ try{
   await page.locator("#landAnalyzeAll").click();await page.waitForFunction(()=>document.querySelector("#landStatus").textContent.includes("ذخیره شد"),null,{timeout:260000});
   assert.equal(await page.locator("[data-index-summary]").count(),4);
   // Exercise temporal comparison with a second independent observation from the real catalog.
-  const first=await page.evaluate(async id=>{const {listReports}=await import("/app/land_store.js");return (await listReports()).find(r=>r.id===id);},rasterID);
+  const first=await page.evaluate(async id=>{const {listReports}=await import("/app/atlas/land_store.js");return (await listReports()).find(r=>r.id===id);},rasterID);
   await openTab("archive");
   await page.locator("#landRecords").selectOption(catalogID);
   await page.locator("#landRestore").click();
@@ -320,7 +320,7 @@ try{
   await page.locator("#landScene").selectOption(otherScene);
   await page.locator("#landDownloadRaster").click();await saved();
   const secondID=await page.locator("#landRecords").inputValue();
-  const second=await page.evaluate(async id=>{const {listReports}=await import("/app/land_store.js");return (await listReports()).find(r=>r.id===id);},secondID);
+  const second=await page.evaluate(async id=>{const {listReports}=await import("/app/atlas/land_store.js");return (await listReports()).find(r=>r.id===id);},secondID);
   assert.notEqual(second.data.scene.datetime,first.data.scene.datetime);
   assert.equal(second.field.field_id,first.field.field_id);
   assert.deepEqual(second.field.box,first.field.box);
@@ -355,7 +355,7 @@ try{
   await page.locator("#landSaveField").click();await saved();
   const fieldID=await page.locator("#landRecords").inputValue();
   const savedCrop=await page.evaluate(async id=>{
-    const {listReports}=await import("/app/land_store.js");
+    const {listReports}=await import("/app/atlas/land_store.js");
     return (await listReports()).find(r=>r.id===id);
   },fieldID);
   assert.equal(savedCrop.data.kind,"worldcover");
@@ -383,7 +383,7 @@ try{
   await page.waitForFunction(id=>document.querySelector("#landRecords").value!==id&&document.querySelector("#landStatus").textContent.includes("ذخیره شد"),originalID);
   const importedID=await page.locator("#landRecords").inputValue();
   const pair=await page.evaluate(async ids=>{
-    const {listReports}=await import("/app/land_store.js");const rows=await listReports();
+    const {listReports}=await import("/app/atlas/land_store.js");const rows=await listReports();
     return ids.map(id=>rows.find(r=>r.id===id));
   },[originalID,importedID]);
   assert.deepEqual(pair[0].field,pair[1].field);
@@ -410,8 +410,8 @@ try{
   await page.waitForFunction(()=>navigator.onLine);
   // Independent provider download using the exact same shipped raster adapter.
   const planetary=await page.evaluate(async()=>{
-    const {searchSentinel}=await import("/app/land_core.js");
-    const {downloadRaster,rasterIndex}=await import("/app/land_raster.js");
+    const {searchSentinel}=await import("/app/atlas/land_core.js");
+    const {downloadRaster,rasterIndex}=await import("/app/atlas/land_raster.js");
     const box=[57.1,27.2,57.11,27.21];
     const catalog=await searchSentinel(box,"2025-01-01","2025-01-31","planetary");
     let last;

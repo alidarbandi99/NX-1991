@@ -48,7 +48,7 @@ def test_retired_climate_dialog_has_no_runtime_styles():
         css = path.read_text(encoding="utf-8")
         assert "#climateDialog" not in css, path
         assert ".climate-overview" not in css, path
-    dashboard = frontend_path("styles/dashboard.css").read_text(encoding="utf-8")
+    dashboard = frontend_path("app/dashboard/dashboard.css").read_text(encoding="utf-8")
     assert "#climateOverviewMetrics" not in dashboard
     assert ".climate-zone-panel" not in dashboard
 

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ATLAS_NUMBER_LIMITS } from "../../frontend/app/land_inputs.js";
-import { centerBounds } from "../../frontend/app/land_layers.js";
+import { ATLAS_NUMBER_LIMITS } from "../../frontend/app/atlas/land_inputs.js";
+import { centerBounds } from "../../frontend/app/atlas/land_layers.js";
 test("compact radius limits exactly match the underlying land engine",()=>{
   const [min,max]=ATLAS_NUMBER_LIMITS.landRadius;
   assert.doesNotThrow(()=>centerBounds(57,27,min));

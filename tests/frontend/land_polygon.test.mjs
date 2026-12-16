@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {polygonBounds,validatePolygon,polygonAreaHectares,pointInPolygon,areaHectares,fieldGeometryKey} from "../../frontend/app/land_core.js";
-import {fieldRecord,reportRecord} from "../../frontend/app/land_layers.js";
+import {polygonBounds,validatePolygon,polygonAreaHectares,pointInPolygon,areaHectares,fieldGeometryKey} from "../../frontend/app/atlas/land_core.js";
+import {fieldRecord,reportRecord} from "../../frontend/app/atlas/land_layers.js";
 const triangle=[[57.1,27.2],[57.11,27.2],[57.1,27.21]],box=polygonBounds(triangle);
 test("triangle footprint excludes bounding rectangle exterior; area is near half",()=>{
   assert.equal(pointInPolygon([57.101,27.201],triangle),true);

@@ -1,6 +1,6 @@
 import industrialExtras from "./industrial/extended.js";
 import nutritionExtras from "./nutrition/extended.js";
-import settingsMessages from "./settings_messages.js";
+import settingsMessages from "./settings/settings_messages.js";
 import interfaceLabels from "./interface_labels.js";
 import de from "./de.js";
 import en from "./en.js";
@@ -22,9 +22,9 @@ import industrialUi from "./industrial/industrial_ui.js";
 import tissueMessages from "../app/tissue/tissue_messages.js";
 import scientificContext from "./scientific_context_messages.js";
 import scienceMessages from "./science_messages.js";
-import landMessages from "./land_messages.js";
+import landMessages from "./atlas/land_messages.js";
 import waterLabMessages from "../app/water/water_lab_messages.js";
-import dashboardMessages from "./dashboard_messages.js";
+import dashboardMessages from "./dashboard/dashboard_messages.js";
 import nutritionWorkspaceMessages from "./nutrition/nutrition_workspace_messages.js";
 
 // Later domains take precedence, in the same order for every language.

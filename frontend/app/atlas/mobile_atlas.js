@@ -6,10 +6,10 @@ import { readAtlasView, matchesView, rememberAtlasView } from "./atlas_view.js";
 import { saveReport } from "./land_store.js";
 import { fetchWorld, PREVIEW_LAYERS } from "./land_layers.js";
 import { mountLocationPicker } from "./atlas_location_picker.js";
-import { renderAtlasSoilHistory, SOIL_SAMPLE_CHANGE } from "./soil/soil_atlas_history.js";
-import { bindViewport, zoomBounds } from "./gestures.js";
+import { renderAtlasSoilHistory, SOIL_SAMPLE_CHANGE } from "../soil/soil_atlas_history.js";
+import { bindViewport, zoomBounds } from "../gestures.js";
 import { rasterIndex, rasterSeries } from "./land_raster.js";
-import { fieldKey } from "./atlas/field_v1.js";
+import { fieldKey } from "./field_v1.js";
 import { fieldGeometryKey } from "./land_core.js";
 import { comparableRasters } from "./land_dossier.js";
 

@@ -12,10 +12,10 @@ async function assertAtlasGesturesAndRefresh(page) {
   const archiveWriter = await page.context().newPage();
   const fixture = await (async () => {
     try {
-      await archiveWriter.goto(new URL("/app/land_store.js", page.url()).href);
+      await archiveWriter.goto(new URL("/app/atlas/land_store.js", page.url()).href);
       return await archiveWriter.evaluate(async () => {
-        const { listReports, saveReport } = await import("/app/land_store.js");
-        const { worldURL } = await import("/app/land_layers.js");
+        const { listReports, saveReport } = await import("/app/atlas/land_store.js");
+        const { worldURL } = await import("/app/atlas/land_layers.js");
         const base = (await listReports()).find(row => row.field.name === "Atlas regression field");
         if (!base) throw new Error("Missing stored atlas field for gesture test");
         const canvas = document.createElement("canvas");
@@ -83,7 +83,7 @@ async function assertAtlasGesturesAndRefresh(page) {
     await touch.send("Emulation.setTouchEmulationEnabled",{enabled:false});
     await touch.detach();
     await page.evaluate(async id=>{
-      const {deleteReport}=await import("/app/land_store.js");
+      const {deleteReport}=await import("/app/atlas/land_store.js");
       await deleteReport(id);
     },fixture.id);
     await page.locator('#atlasRecords option[value="'+fixture.id+'"]').waitFor({state:"detached"});

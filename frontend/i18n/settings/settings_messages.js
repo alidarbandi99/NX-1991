@@ -1,4 +1,4 @@
-import { columns } from "./locale_columns.js";
+import { columns } from "../locale_columns.js";
 // Settings copy; six locales, fixed icon geometry. Keys are the English source strings.
 export const settingsTranslations = {
   "Specialist calculation settings": ["تنظیمات تخصصی محاسبه","Fachliche Berechnungseinstellungen","Configuración especializada de cálculo","Specialistische rekeninstellingen","专业计算设置"],

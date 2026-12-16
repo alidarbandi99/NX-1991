@@ -4,16 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'frontend/app/land_*.js'
-      - 'frontend/app/mobile_atlas.js'
-      - 'frontend/app/atlas_location_picker.js'
-      - 'frontend/app/dashboard.js'
+      - 'frontend/app/atlas/**'
+      - 'frontend/app/dashboard/dashboard.js'
       - 'frontend/app/shell.js'
-      - 'frontend/styles/atlas-mobile.css'
       - 'frontend/styles/mobile-shell.css'
       - 'frontend/app/platform_layout.js'
       - 'frontend/index.html'
-      - 'frontend/i18n/land_messages.js'
+      - 'frontend/i18n/atlas/**'
       - 'frontend/styles/components.css'
       - 'scripts/land_browser.mjs'
       - '.github/workflows/land-browser.yml'

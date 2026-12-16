@@ -95,19 +95,19 @@ def test_screen_styles_use_canonical_colors() -> None:
 
 def test_runtime_chart_and_settings_colors_are_tokenized() -> None:
     for name in (
-        "dashboard.js",
-        "home_v3.js",
+        "dashboard/dashboard.js",
+        "dashboard/home_v3.js",
         "report_visuals.js",
         "water/water_lab_charts.js",
         "climate/climate_workspace.js",
         "climate/climate_overview.js",
         "climate/climate_visuals.js",
-        "settings_overview.js",
+        "settings/settings_overview.js",
         "platform_layout.js",
     ):
         source = frontend_path(f"app/{name}").read_text(encoding="utf-8")
         assert not re.search(r"""['"]#[0-9a-fA-F]{6}['"]""", source), name
-    settings = frontend_path("styles/settings-overview.css").read_text(encoding="utf-8")
+    settings = frontend_path("app/settings/settings-overview.css").read_text(encoding="utf-8")
     for accent in ("green", "cyan", "amber", "violet", "blue"):
         assert f'[data-accent="{accent}"]' in settings
         assert f"--accent: var(--ag-{accent});" in settings

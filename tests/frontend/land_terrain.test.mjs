@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { terrariumHeight, terrainTileAt, terrainMeshLocations, projectTerrain } from "../../frontend/app/land_terrain.js";
+import { terrariumHeight, terrainTileAt, terrainMeshLocations, projectTerrain } from "../../frontend/app/atlas/land_terrain.js";
 test("Terrarium documented height decoding preserves negative, zero and fractional elevations",()=>{
   assert.equal(terrariumHeight(128,0,0),0);
   assert.equal(terrariumHeight(127,255,128),-.5);

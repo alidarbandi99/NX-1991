@@ -1,6 +1,6 @@
 import { preferenceIds } from "./settings_routes.js";
-import { downloadJson } from "./download.js";
-import { storageGet, storageSet } from "./storage.js";
+import { downloadJson } from "../download.js";
+import { storageGet, storageSet } from "../storage.js";
 const localKey = "agrinest.settings.preference-backup.v1";
 const autoKey = "agrinest.settings.preference-backup-auto.v1";
 

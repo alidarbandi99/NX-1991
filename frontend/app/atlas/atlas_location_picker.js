@@ -1,4 +1,4 @@
-import { labelsFor } from "../i18n/runtime.js";
+import { labelsFor } from "../../i18n/runtime.js";
 import { mountFullResolution } from "./atlas_view.js";
 import { polygonBounds,validatePolygon } from "./land_core.js";
 import { cornerBounds, previewTileRequests, PREVIEW_LAYERS } from "./land_layers.js";

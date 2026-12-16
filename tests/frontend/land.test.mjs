@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { searchSentinel, bounds, areaHectares, sentinelURL, soilURL, scenes, validateSnapshot, EARTH, COLLECTION } from "../../frontend/app/land_core.js";
+import { searchSentinel, bounds, areaHectares, sentinelURL, soilURL, scenes, validateSnapshot, EARTH, COLLECTION } from "../../frontend/app/atlas/land_core.js";
 
 test("offline area and bounds", () => {
   assert.ok(Math.abs(areaHectares([0,0,.01,.01]) - 123.64) < .1);

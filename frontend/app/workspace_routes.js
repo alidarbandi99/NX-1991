@@ -1,4 +1,4 @@
-import { preferencePages } from "./settings_routes.js";
+import { preferencePages } from "./settings/settings_routes.js";
 import { normalizeNutritionDetail } from "./nutrition/nutrition_routes.js";
 
 // The shell supplies climate routes from the feature package.

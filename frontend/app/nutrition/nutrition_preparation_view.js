@@ -1,5 +1,5 @@
 import { dispatchControlEvent, commitControlEdit } from "../dom.js";
-import { preferenceIds, batchVolumeControlId } from "../settings_routes.js";
+import { preferenceIds, batchVolumeControlId } from "../settings/settings_routes.js";
 // Views of existing volume and stock controls; no separate calculation or settings state.
 import { farmerBatchLiters } from "../industrial/settings_v1.js";
 

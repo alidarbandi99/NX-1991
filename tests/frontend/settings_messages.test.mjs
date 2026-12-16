@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { settingsTranslations, translateSettings } from "../../frontend/i18n/settings_messages.js";
+import { settingsTranslations, translateSettings } from "../../frontend/i18n/settings/settings_messages.js";
 
 test("Settings messages have all six locales, with English as source", () => {
   assert.ok(Object.keys(settingsTranslations).length > 100);

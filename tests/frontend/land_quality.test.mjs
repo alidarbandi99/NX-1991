@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BAND_KEYS, RASTER_INDEX_KEYS, rasterIndex, validateRaster, evidenceQuality, rasterSeries, rasterDisplayRange } from "../../frontend/app/land_raster.js";
+import { BAND_KEYS, RASTER_INDEX_KEYS, rasterIndex, validateRaster, evidenceQuality, rasterSeries, rasterDisplayRange } from "../../frontend/app/atlas/land_raster.js";
 
 const encode=values=>globalThis.btoa(values.map(v=>String.fromCharCode(v&255,v>>8)).join(""));
 function raster(scl,mask){

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {centerBounds,mapPoint,cornerBounds,worldURL,eopfURL,indexURL,cleanStats,fieldRecord,reportRecord,previewTileURL,previewTileRequests} from "../../frontend/app/land_layers.js";
-import {soilURL} from "../../frontend/app/land_core.js";
+import {centerBounds,mapPoint,cornerBounds,worldURL,eopfURL,indexURL,cleanStats,fieldRecord,reportRecord,previewTileURL,previewTileRequests} from "../../frontend/app/atlas/land_layers.js";
+import {soilURL} from "../../frontend/app/atlas/land_core.js";
 const box=[57.1,27.2,57.11,27.21];
 test("farmer center, corners and map georeference",()=>{
   const b=centerBounds(57.1,27.2,500);
@@ -37,7 +37,7 @@ test("archive rejects field / report location mismatch",()=>{
 
 
 test("Planetary Computer fallback uses fixed collection and archive provenance",async()=>{
-  const {sentinelURL,scenes,validateSnapshot}=await import("../../frontend/app/land_core.js");
+  const {sentinelURL,scenes,validateSnapshot}=await import("../../frontend/app/atlas/land_core.js");
   const start="2025-01-01",end="2025-01-31";
   const source=sentinelURL(box,start,end,"planetary");
   assert.equal(new URL(source).origin,"https://planetarycomputer.microsoft.com");
@@ -51,7 +51,7 @@ test("Planetary Computer fallback uses fixed collection and archive provenance",
 
 
 test("Offline raster uses calibrated reflectance and excludes cloud/nodata",async()=>{
-  const {rasterIndex,BAND_KEYS,validateRaster}=await import("../../frontend/app/land_raster.js");
+  const {rasterIndex,BAND_KEYS,validateRaster}=await import("../../frontend/app/atlas/land_raster.js");
   const id="S2A_T40RDP_20250101T000000_L2A";
   const pack=values=>globalThis.btoa(values.map(v=>String.fromCharCode(v&255,v>>8)).join(""));
   const bands=Object.fromEntries(BAND_KEYS.map(k=>[k,{href:"https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/sentinel-2-c1-l2a/test/"+k+".tif",scale:k==="scl"?1:.0001,offset:k==="scl"?0:-.1,nodata:0,raw:pack(k==="scl"?[4,9,4]:k==="nir"?[5000,5000,0]:[2000,2000,2000])}]));
@@ -87,7 +87,7 @@ test("Offline raster uses calibrated reflectance and excludes cloud/nodata",asyn
 
 
 test("stored satellite index report rejects values that cannot be rendered as finite numbers",async()=>{
-  const {validateData}=await import("../../frontend/app/land_layers.js");
+  const {validateData}=await import("../../frontend/app/atlas/land_layers.js");
   const id="S2A_MSIL2A_20250101T000000";
   const item={kind:"index",box,index:"ndvi",scene:{id,datetime:"2025-01-01T00:00:00Z",cloud_percent:0},
     source:indexURL(id,"ndvi"),retrieved:"2025-01-02T00:00:00Z",cloud_masked:false,
@@ -121,7 +121,7 @@ test("stored satellite index report rejects values that cannot be rendered as fi
 });
 
 test("Planetary archive rejects signed or unrelated raster URLs",async()=>{
-  const {validateRaster,BAND_KEYS}=await import("../../frontend/app/land_raster.js");
+  const {validateRaster,BAND_KEYS}=await import("../../frontend/app/atlas/land_raster.js");
   const id="S2B_MSIL2A_20250127T065723_N0511_R120_T40RER_20250127T083504";
   const root="https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/test/";
   const bands=Object.fromEntries(BAND_KEYS.map(key=>[key,{href:root+key+".tif",scale:key==="scl"?1:.0001,offset:key==="scl"?0:-.1,nodata:0,raw:globalThis.btoa(String.fromCharCode(200,0))}]));

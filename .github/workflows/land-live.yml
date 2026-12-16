@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'frontend/app/land_*.js'
+      - 'frontend/app/atlas/**'
       - 'tests/frontend/land*.test.mjs'
       - 'scripts/land_live.mjs'
       - 'scripts/land_farmer_live.mjs'

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {dossierRecords,comparableRasters,comparisonDelta} from "../../frontend/app/land_dossier.js";
+import {dossierRecords,comparableRasters,comparisonDelta} from "../../frontend/app/atlas/land_dossier.js";
 const field={field_id:"A",name:"old",box:[0,0,.1,.1],use:"open",crop:"pepper"};
 test("dossier follows stable identity across name and geometry revisions, comparison does not",()=>{
   const selected={field,data:null};

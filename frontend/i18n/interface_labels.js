@@ -1,58 +1,12 @@
+import atlas from "./atlas/guidance.js";
+import settings from "./settings/guidance.js";
 import labels from "./industrial/overview_labels.js";
 import nutrition from "./nutrition/guidance.js";
 import industrial from "./industrial/guidance.js";
 import tissue from "../app/tissue/guidance.js";
 import { columns } from "./locale_columns.js";
 const guidance = {
-  ...nutrition, ...industrial, ...tissue,
-  "land.field": [
-    "Name the field, select its use and set its location or boundaries before requesting maps.",
-    "نام زمین و محصول را انتخاب کنید. با GPS یا مختصات، محدوده را تعیین کنید؛ سپس ذخیره کنید.",
-    "Feld benennen, Nutzung und Lage oder Grenzen vor der Kartenabfrage festlegen.",
-    "Identifique la parcela, su uso y sus límites antes de solicitar mapas.",
-    "Geef het perceel een naam, gebruik en locatie of grenzen vóór kaartaanvragen.",
-    "先填写地块名称、用途和位置或边界，再请求地图。"
-  ],
-  "land.layers": [
-    "Set the field location or boundaries, choose the map year and layer, then load the historical map.",
-    "موقعیت زمین را تعیین کنید و یکی از لایه‌های نقشه تاریخی را دریافت کنید.",
-    "Lage oder Grenzen der Fläche festlegen, Kartenjahr und Ebene wählen und die historische Karte laden.",
-    "Defina la ubicación o los límites de la parcela, elija el año y la capa y cargue el mapa histórico.",
-    "Stel de ligging of grenzen van het perceel in, kies jaar en laag en laad de historische kaart.",
-    "设置地块位置或边界，选择年份和图层，然后加载历史地图。"
-  ],
-  "land.scenes": [
-    "Choose dates, search scenes and select an index. Check cloud coverage and data quality before interpretation.",
-    "برای بررسی سبزینگی و رطوبت، تصویر ماهواره‌ای مناسب را پیدا و تحلیل کنید. ابتدا تاریخ، سپس تصویر و شاخص را انتخاب کنید.",
-    "Zeitraum, Szene und Index wählen; Wolken und Datenqualität vor der Auswertung prüfen.",
-    "Elija fechas, escena e índice; revise nubes y calidad antes de interpretar.",
-    "Kies datums, scène en index; controleer bewolking en datakwaliteit.",
-    "选择日期、影像和指数；解读前检查云量与数据质量。"
-  ],
-  "land.soil": [
-    "Choose property and depth. SoilGrids estimates do not replace laboratory samples.",
-    "ویژگی و عمق خاک را انتخاب کنید؛ برآورد SoilGrids جای آزمایش خاک را نمی‌گیرد.",
-    "Eigenschaft und Tiefe wählen; SoilGrids ersetzt keine Laborprobe.",
-    "Elija propiedad y profundidad; SoilGrids no sustituye el laboratorio.",
-    "Kies eigenschap en diepte; SoilGrids vervangt geen laboratoriumanalyse.",
-    "选择土壤属性和深度；SoilGrids 估算不能代替实验室检测。"
-  ],
-  "land.report": [
-    "Review and export the selected field record, including the recorded source and date.",
-    "رکورد انتخاب‌شده زمین و منبع و تاریخ ثبت‌شده را بررسی و صادر کنید.",
-    "Den gewählten Feldeintrag mit Quelle und Datum prüfen und exportieren.",
-    "Revise y exporte el registro seleccionado con su fuente y fecha.",
-    "Bekijk en exporteer het gekozen perceelrecord met bron en datum.",
-    "查看并导出所选地块记录及其来源和日期。"
-  ],
-  "land.archive": [
-    "Save, open or export real field records. Deleting a record removes it from the local archive.",
-    "رکورد واقعی زمین را ذخیره، باز یا صادر کنید؛ حذف، رکورد را از آرشیو محلی برمی‌دارد.",
-    "Feldaufzeichnungen speichern, öffnen oder exportieren; Löschen entfernt den lokalen Eintrag.",
-    "Guarde, abra o exporte registros; eliminar los quita del archivo local.",
-    "Sla perceelgegevens op, open of exporteer ze; verwijderen wist het lokale record.",
-    "保存、打开或导出地块记录；删除会移除本地记录。"
-  ],
+  ...atlas, ...settings, ...nutrition, ...industrial, ...tissue,
   "soil.analysis": [
     "Enter laboratory values with the stated units and method, then calculate and save the sample.",
     "اعداد برگه آزمایش را با واحد و روش صحیح وارد، محاسبه و نمونه را ذخیره کنید.",
@@ -149,38 +103,6 @@ const guidance = {
     "Stel gebruik en weergaveprecisie in; meetwaarden veranderen niet.",
     "设置默认用途和显示精度；不会改变实测数值。"
   ],
-  "settings.Devices": [
-    "Configure equipment profiles and calibration; physical actuation needs separate commissioning.",
-    "پروفایل تجهیزات و کالیبراسیون را تنظیم کنید؛ کنترل فیزیکی به راه‌اندازی مستقل نیاز دارد.",
-    "Geräteprofile und Kalibrierung konfigurieren; physische Steuerung separat in Betrieb nehmen.",
-    "Configure perfiles y calibración; el control físico requiere puesta en marcha independiente.",
-    "Configureer apparatuur en kalibratie; fysieke besturing vereist aparte ingebruikname.",
-    "配置设备档案和校准；实体控制需要独立调试。"
-  ],
-  "settings.Connectivity": [
-    "Check runtime, network and connection evidence. Internet access alone is not cloud sync.",
-    "محیط اجرا، شبکه و شواهد اتصال را بررسی کنید؛ دسترسی اینترنت به معنی همگام‌سازی ابری نیست.",
-    "Laufzeit, Netzwerk und Verbindungen prüfen; Internet allein ist keine Cloud-Synchronisierung.",
-    "Revise ejecución, red y conexiones; Internet no equivale a sincronización.",
-    "Controleer runtime, netwerk en verbindingen; internet is geen cloudsynchronisatie.",
-    "检查运行环境、网络和连接；联网不等于云同步。"
-  ],
-  "settings.System": [
-    "Manage preferences, records, backup and maintenance. Review the effect before clearing or restoring records.",
-    "تنظیمات، سوابق، پشتیبان‌گیری و نگهداری را مدیریت کنید؛ قبل از پاک‌کردن یا بازیابی اثر آن را بررسی کنید.",
-    "Einstellungen, Aufzeichnungen, Sicherung und Wartung verwalten; Folgen vor Löschen prüfen.",
-    "Gestione preferencias, registros y copias; revise efectos antes de borrar o restaurar.",
-    "Beheer voorkeuren, records en back-ups; controleer gevolgen vóór wissen of herstellen.",
-    "管理偏好、记录、备份与维护；删除或恢复前确认影响。"
-  ],
-  "settings.About": [
-    "Review installed version, documentation and support links.",
-    "نسخه نصب‌شده، مستندات و مسیرهای پشتیبانی را بررسی کنید.",
-    "Installierte Version, Dokumentation und Support prüfen.",
-    "Consulte versión instalada, documentación y soporte.",
-    "Bekijk geïnstalleerde versie, documentatie en ondersteuning.",
-    "查看安装版本、文档和支持链接。"
-  ]
 };
 const labCaptions = {
   "science.drySoilUnit": ["mg/kg · dry soil", "mg/kg · خاک خشک", "mg/kg · trockener Boden", "mg/kg · suelo seco", "mg/kg · droge grond", "mg/kg · 干土"],

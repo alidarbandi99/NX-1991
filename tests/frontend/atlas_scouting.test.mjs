@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EARTH,COLLECTION } from "../../frontend/app/land_core.js";
-import { rasterIndex,scoutingBands,RASTER_INDEX_KEYS } from "../../frontend/app/land_raster.js";
-import { fieldWalk } from "../../frontend/app/atlas_scouting.js";
-import { walkText } from "../../frontend/app/atlas_walk_text.js";
-import { latestAtlasRaster } from "../../frontend/app/mobile_atlas.js";
+import { EARTH,COLLECTION } from "../../frontend/app/atlas/land_core.js";
+import { rasterIndex,scoutingBands,RASTER_INDEX_KEYS } from "../../frontend/app/atlas/land_raster.js";
+import { fieldWalk } from "../../frontend/app/atlas/atlas_scouting.js";
+import { walkText } from "../../frontend/app/atlas/atlas_walk_text.js";
+import { latestAtlasRaster } from "../../frontend/app/atlas/mobile_atlas.js";
 
 const id="S2A_SCOUTING_TEST";
 const packed=values=>globalThis.btoa(values.map(v=>String.fromCharCode(v&255,v>>8)).join(""));

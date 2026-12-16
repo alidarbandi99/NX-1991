@@ -1,10 +1,10 @@
-import { preferenceIds } from "./settings_routes.js";
-import { byId as q } from "./element_lookup.js";
-import { bindSwipe } from "./gestures.js";
-import { LAND_REPORTS_CHANGE, listReports, rasterIndex } from "./atlas/read_v1.js";
-import { storageGet, storageSet } from "./storage.js";
-import { readLatestClimateReading, climateVpdStatusV1 } from "./climate/index.js";
-import { mountMobileAtlas } from "./mobile_atlas.js";
+import { preferenceIds } from "../settings/settings_routes.js";
+import { byId as q } from "../element_lookup.js";
+import { bindSwipe } from "../gestures.js";
+import { LAND_REPORTS_CHANGE, listReports, rasterIndex } from "../atlas/read_v1.js";
+import { storageGet, storageSet } from "../storage.js";
+import { readLatestClimateReading, climateVpdStatusV1 } from "../climate/index.js";
+import { mountMobileAtlas } from "../atlas/mobile_atlas.js";
 import { fieldKey, growthDay, irrigationEntry, irrigationSummary, localDay, tissueSummary, validDay } from "./dashboard_data.js";
 import { mountHomeV3 } from "./home_v3.js";
 
