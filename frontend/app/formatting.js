@@ -80,6 +80,11 @@ export function formatScaleFactor(value) {
   return `${value.toFixed(2)}x`;
 }
 
+// Fixed decimal presentation preserves the caller's precision and ASCII digits.
+export function formatFixedDecimal(value, digits) {
+  return value.toFixed(digits);
+}
+
 // Presentation rounding only; callers retain their own missing-value and precision policies.
 export function formatDisplayPrecision(value, digits) {
   return value.toPrecision(digits);

@@ -1,9 +1,9 @@
 import { labelsFor } from "../i18n/runtime.js";
 import { createElement as el, createButton as makeButton } from "./dom.js";
-import { parseAssayInput } from "./formatting.js";
+import { formatFixedDecimal, parseAssayInput } from "./formatting.js";
 
 const indices={chemical:0,measured_ph:1,alkalinity_mg_l_as_caco3:2,target_ph:3,concentration_wt_percent:4,density_g_ml:5,water_temperature_c:6,water_temperature_source:7,water_liters:8,alkalinity_meq_l:9,residual_meq_l:10};
-const phChoices=Array.from({length:21},(_,i)=>(5+i/10).toFixed(1));
+const phChoices=Array.from({length:21},(_,i)=>formatFixedDecimal(5+i/10,1));
 const assayChoices=[...Array.from({length:99},(_,i)=>String(i+1)),"99.5","100"];
 
 // Progressive enhancement: original fields and their handlers remain authoritative.

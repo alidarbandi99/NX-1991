@@ -1,6 +1,6 @@
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { waterInputUnits } from "./units.js";
-import { qs, syncSelectedOptionTitle } from "./dom.js";
+import { applyNonnegativeStep, qs, syncSelectedOptionTitle } from "./dom.js";
 import { parseAssayInput } from "./formatting.js";
 import { createLatestRequestGate } from "../request_gate.js";
 import { createNutritionWaterSummary } from "./nutrition_water_summary.js";
@@ -177,14 +177,9 @@ function renderWaterSourceTable(body, values, isRo) {
       button.textContent = direction > 0 ? "+" : "−";
       button.setAttribute("aria-label", button.textContent + " " + field.key);
       button.addEventListener("click", () => {
-        const raw = input.value.trim();
-        const current = raw ? parseAssayInput(raw) : 0;
-        // A nonnumeric laboratory observation must not silently become zero.
-        if (!Number.isFinite(current) || current < 0 || (direction < 0 && !raw)) return;
-        const step = Number(input.step);
-        input.value = String(Math.max(0, Number((current + direction * step).toPrecision(12))));
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        input.dispatchEvent(new Event("change", { bubbles: true }));
+        applyNonnegativeStep(input, {
+          direction, step: Number(input.step), parse: parseAssayInput, precision: 12,
+        });
       });
       return button;
     };

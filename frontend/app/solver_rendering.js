@@ -1,6 +1,6 @@
 import { solverTargetRow } from "./solver_result_rows.js";
 import { appendFertilizerIdentity } from "./fertilizer_controls.js";
-import { parseAssayInput } from "./formatting.js";
+import { formatFixedDecimal, parseAssayInput } from "./formatting.js";
 import { DEFAULT_TARGET_PRIORITY, isPrioritizedModel, normalizedPriority } from "./solver_presentation.js";
 import { bindNonnegativeInput, numericStepControl } from "./dom.js";
 import { fertilizerSelectionLabel } from "./fertilizer_identity.js";
@@ -172,7 +172,7 @@ function targetRowValues(hasTarget, diagnostic, target, actual, delta, percent, 
     hasTarget ? formatNutrient(target) : "-",
     diagnostic && diagnostic.final_mg_per_l === null ? `≥${formatNutrient(actual)}` : formatNutrient(actual),
     diagnostic ? (diagnostic.delta_mg_per_l === null ? "-" : formatNutrient(diagnostic.delta_mg_per_l)) : hasTarget ? formatNutrient(delta) : "-",
-    diagnostic ? (diagnostic.delta_percent === null ? "-" : `${diagnostic.delta_percent.toFixed(1)}%`) : hasTarget && Number.isFinite(percent) ? `${percent.toFixed(1)}%` : "-",
+    diagnostic ? (diagnostic.delta_percent === null ? "-" : `${formatFixedDecimal(diagnostic.delta_percent, 1)}%`) : hasTarget && Number.isFinite(percent) ? `${formatFixedDecimal(percent, 1)}%` : "-",
   ];
 }
 
