@@ -32,9 +32,12 @@ function renderTissueContext() {
   if (mode === "diagnosis") {
     append(result.reference_id + " — " + result.source);
     const priority = tissueContext.priority ?? 1;
-    append(t("tissue.priority") + ": " + t(["", "tissue.priorityHigh", "tissue.priorityMedium", "tissue.priorityLow"][priority]));
+    append(t("tissue.priority") + ": " +
+      t(["", "tissue.priorityHigh", "tissue.priorityMedium", "tissue.priorityLow"][priority]));
     for (const row of result.rows) {
-      append(row.element + ": " + (row.value ?? "—") + " " + row.unit + " — " + t("tissue." + row.status) + (row.action ? " — " + t("tissue." + row.action) : ""));
+      append(row.element + ": " + (row.value ?? "—") + " " + row.unit + " — "
+        + t("tissue." + row.status)
+        + (row.action ? " — " + t("tissue." + row.action) : ""));
     }
   } else {
     append(t("tissue.wueDraft"));

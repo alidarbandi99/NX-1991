@@ -1,5 +1,5 @@
 import { stockChemistryAllocationLabel } from "../i18n/nutrition.js";
-import { createButton } from "./dom.js";
+import { createButton, createTextElement } from "./dom.js";
 import { numericDraft } from "./formatting.js";
 import { stockScientificContract as contract } from "./stock_scientific_contract.js";
 import { CHEMISTRY_BASES } from "./stock_chemistry_model.js";
@@ -13,9 +13,9 @@ export function renderExplicitChemistryPoints({ parent, settings, t, changed, re
   details.id = "stockExplicitPoints";
   const summary = document.createElement("summary");
   summary.textContent = t("stock.explicitPoint");
-  const hint = document.createElement("p");
-  hint.className = "hint";
-  hint.textContent = t("stock.chemistryLocal") + " " + t("pointForm.hint");
+  const hint = createTextElement(
+    "p", t("stock.chemistryLocal") + " " + t("pointForm.hint"),
+    "hint");
   details.append(summary, hint);
   const points = settings.chemistry_points || {};
   details.open = Object.keys(points).length > 0;
@@ -27,8 +27,8 @@ export function renderExplicitChemistryPoints({ parent, settings, t, changed, re
     target.append(b);
   }
   function field(target, labelText, record, key, optional = false) {
-    const label = document.createElement("label");
-    label.textContent = labelText;
+    const label = createTextElement(
+      "label", labelText);
     const input = document.createElement("input");
     input.type = "text";
     input.inputMode = "decimal";
@@ -47,8 +47,8 @@ export function renderExplicitChemistryPoints({ parent, settings, t, changed, re
   for (const [name, point] of Object.entries(points)) {
     const group = document.createElement("fieldset");
     group.dataset.chemistryPoint = name;
-    const legend = document.createElement("legend");
-    legend.textContent = name;
+    const legend = createTextElement(
+      "legend", name);
     group.append(legend);
     field(group, t("stock.temperatureCurrent") + " (°C)", point, "temperature_c");
     field(group, t("stock.chemistryPh"), point, "measured_ph", true);
@@ -69,8 +69,8 @@ export function renderExplicitChemistryPoints({ parent, settings, t, changed, re
     for (const [index, stream] of point.streams.entries()) {
       const streamGroup = document.createElement("fieldset");
       streamGroup.dataset.chemistryStream = String(index);
-      const streamLegend = document.createElement("legend");
-      streamLegend.textContent = t("pointForm.stream") + " " + (index + 1);
+      const streamLegend = createTextElement(
+        "legend", t("pointForm.stream") + " " + (index + 1));
       streamGroup.append(streamLegend);
       field(streamGroup, t("pointForm.solvent") + " (kg)", stream, "solvent_kg");
       field(streamGroup, t("stock.chemistryCharge") + " (eq/kg)", stream, "residual_charge_eq_per_kg_water");

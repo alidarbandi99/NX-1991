@@ -2,7 +2,7 @@ import { createNutritionMessageTranslator } from "../i18n/nutrition.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { waterInputUnits } from "./units.js";
 import { applyNonnegativeStep, qs, syncSelectedOptionTitle, dispatchControlEvent } from "./dom.js";
-import { parseAssayInput } from "./formatting.js";
+import { parseAssayInput, chemicalSubscripts } from "./formatting.js";
 import { createLatestRequestGate } from "../request_gate.js";
 import { createNutritionWaterSummary } from "./nutrition_water_summary.js";
 
@@ -142,7 +142,7 @@ function renderWaterSourceTable(body, values, isRo) {
     const label = document.createElement("span");
     label.className = "water-field-symbol";
     label.dir = "ltr";
-    label.textContent = field.key.replace(/[0-9]/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]);
+    label.textContent = chemicalSubscripts(field.key);
     label.title = t(field.labelKey);
     labelCell.append(label);
     const valueCell = document.createElement("td");

@@ -2,7 +2,7 @@ import { materialQualityLabel, createNutritionMessageTranslator } from "../i18n/
 import { labelsFor } from "../i18n/runtime.js";
 import { createTable, qs, qsa, createTextElement } from "./dom.js";
 import { fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
-import { normalizeDecimalInputElement, numericDraft, parseAssayInput, roundDisplaySignificant, nutrientSymbol } from "./formatting.js";
+import { normalizeDecimalInputElement, numericDraft, parseAssayInput, roundDisplaySignificant, nutrientSymbol, chemicalSubscripts } from "./formatting.js";
 
 // Malformed user input is retained across redraws but rejected by the existing save validation.
 export function editorNumberDraft(raw, divisor = 1) {
@@ -643,7 +643,7 @@ function buildLabelFields(comp) {
       const select = document.createElement("select");
       select.dir = "ltr";
       group.forEach(([key, caption]) => {
-        const symbol = nutrientSymbol(key, caption.replace(/[0-9]/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]));
+        const symbol = nutrientSymbol(key, chemicalSubscripts(caption));
         select.append(option(key, symbol + " %"));
       });
       select.dataset.labelBasis = "";

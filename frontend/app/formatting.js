@@ -203,6 +203,11 @@ export function sidebarRatioRows(metrics = {}) {
   ];
 }
 
+// Shared display-only chemical subscripts; never modify a payload identifier.
+export function chemicalSubscripts(caption) {
+  return caption.replace(/[0-9]/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]);
+}
+
 // Keep the scientific identifier intact in payloads and use the short symbol only for display.
 export function nutrientSymbol(key, caption = key) {
   return key === "N_total" ? "N" : caption;

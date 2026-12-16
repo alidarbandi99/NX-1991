@@ -32,7 +32,8 @@ function clearProductAssay(fields) {
 function addSourceEvidence(section, settings, update, t, textElement) {
   const fields = {};
   for (const [key, { translation }] of Object.entries(waterFields)) {
-    const label = textElement("label", t("stock.carrierTemperature") + " · " + t(translation));
+    const label = textElement("label", t("stock.carrierTemperature") + " · " +
+      t(translation));
     const input = document.createElement("input");
     input.type = "text";
     input.inputMode = "decimal";

@@ -78,7 +78,8 @@ function appendTemperatureRangeDetails(rows, range, t, format) {
   if (range.worst_checked) rows.push([t("stock.worstTemperature"), format(range.worst_checked.temperature_c, "°C")]);
   const guidance = range.temperature_guidance;
   if (guidance) {
-    rows.push([t(`stock.temperatureGuidance.${guidance.direction}`), `${format(guidance.from_temperature_c, "°C")} → ${format(guidance.checked_temperature_c, "°C")} · ${format(guidance.from_limit_g_per_l, "g/L")} → ${format(guidance.checked_limit_g_per_l, "g/L")} · ${stockSolubilitySourceBasisLabel(t, guidance.basis)} · ${guidance.source} · ${t("stock.temperatureGuidance.condition")}`]);
+    rows.push([t(`stock.temperatureGuidance.${guidance.direction}`), `${format(guidance.from_temperature_c, "°C")} → ${format(guidance.checked_temperature_c, "°C")} · ${format(guidance.from_limit_g_per_l, "g/L")} → ${format(guidance.checked_limit_g_per_l, "g/L")} · ${stockSolubilitySourceBasisLabel(t, guidance.basis)} · ${guidance.source} · ${
+      t("stock.temperatureGuidance.condition")}`]);
   }
 }
 
@@ -94,14 +95,17 @@ export function stockSolubilityDetails(screen, t) {
     [t("stock.solubilityDetail.headroom"), format(screen.reference_headroom_g_per_l, "g/L")],
     [t("stock.solubilityDetail.product"), screen.reference_product ?? "—"],
     [t("stock.solubilityDetail.grade"), screen.reference_grade ?? "—"],
-    [t("stock.solubilityDetail.basis"), screen.basis ? t(`stock.solubilityBasis.${screen.basis}`) : "—"],
+    [t("stock.solubilityDetail.basis"), screen.basis ?
+      t(`stock.solubilityBasis.${screen.basis}`) : "—"],
     [t("stock.solubilityDetail.source"), screen.source ?? "—"],
   ];
   if (screen.reference_limit_kind) {
-    rows.push([t("stock.solubilityDetail.kind"), t(`stock.solubilityKind.${screen.reference_limit_kind}`)]);
+    rows.push([t("stock.solubilityDetail.kind"),
+      t(`stock.solubilityKind.${screen.reference_limit_kind}`)]);
   }
   if (screen.reference_temperature_method) {
-    rows.push([t("stock.solubilityDetail.method"), t(`stock.solubilityMethod.${screen.reference_temperature_method}`)]);
+    rows.push([t("stock.solubilityDetail.method"),
+      t(`stock.solubilityMethod.${screen.reference_temperature_method}`)]);
   }
   if (screen.reference_limit_g_in_tank != null) {
     rows.push([t("stock.solubilityDetail.tankLimit"), format(screen.reference_limit_g_in_tank, "g")]);
@@ -115,7 +119,8 @@ export function stockSolubilityDetails(screen, t) {
     }
   }
   if (screen.analogue_review) {
-    rows.push([t("stock.solubilityDetail.analogueRelation"), t(`stock.solubilityAnalogueRelation.${screen.analogue_review.relation}`)]);
+    rows.push([t("stock.solubilityDetail.analogueRelation"),
+      t(`stock.solubilityAnalogueRelation.${screen.analogue_review.relation}`)]);
     rows.push([t("stock.solubilityDetail.analogueSourceReview"), screen.analogue_review.source_check]);
   }
   if (screen.analogue_limit_g_per_l != null) {
@@ -135,7 +140,8 @@ export function stockSolubilityDetails(screen, t) {
   }
   if (screen.basis_review) {
     rows.push([t("stock.solubilityDetail.basisReview"), screen.basis_review.source_check]);
-    rows.push([t("stock.solubilityDetail.missingSourceInputs"), screen.basis_review.missing.map(key => t(`stock.solubilityMissingSource.${key}`)).join(" · ")]);
+    rows.push([t("stock.solubilityDetail.missingSourceInputs"), screen.basis_review.missing.map(key =>
+      t(`stock.solubilityMissingSource.${key}`)).join(" · ")]);
   }
   appendPreparationGuidance(rows, screen, t, format);
   appendAssayAndLiquidDetails(rows, screen, t, format);
@@ -265,7 +271,9 @@ export function buildStockClipboardText(plan, t, units) {
   }
   if (plan.delivery?.temperature_policy === "fixed_25") lines.push("", t("stock.prepareAt25"));
   if (plan.mode !== "direct") {
-    lines.push("", t("stock.instructions"), ...instructionKeys.map((key) => `- ${t(key)}`), "", t("stock.guidance"));
+    lines.push("", t("stock.instructions"), ...instructionKeys.map((key) => `- ${
+      t(key)}`), "",
+      t("stock.guidance"));
   }
   if (plan.findings.length) {
     lines.push("", t("stock.checks"));

@@ -90,7 +90,9 @@ function appendNutrientRatios(tableBody, data, labels, formatNumber) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
     cell.colSpan = 5;
-    cell.textContent = `${t("solver.ratio." + key)} · ${t("solver.ratio.target")}: ${display(values.target)} · ${t("solver.ratio.final")}: ${display(values.final)}`;
+    cell.textContent = `${t("solver.ratio." + key)} · ${
+      t("solver.ratio.target")}: ${display(values.target)} · ${
+      t("solver.ratio.final")}: ${display(values.final)}`;
     row.append(cell);
     tableBody.append(row);
   }
@@ -246,7 +248,8 @@ export function renderNutrientLimitInputs(table, definitions, values, t, onInput
       input.dataset.nutrientLimitSide = side;
       input.setAttribute("aria-label", `${label} · ${t(labelKey)}`);
       input.addEventListener("input", () => {
-        (values[key] ??= {})[side] = input.value;
+        const elementDraft = (values[key] ??= {});
+        elementDraft[side] = input.value;
         onInput();
       });
       row.insertCell().appendChild(input);
@@ -411,8 +414,8 @@ export function renderSolverTargetEditor({
   solverTargetDefinitions.forEach((field) => {
     const row = document.createElement("tr");
 
-    const labelCell = document.createElement("td");
-    labelCell.textContent = field.labelKey ? t(field.labelKey) : field.label;
+    const labelCell = createTextElement(
+      "td", field.labelKey ? t(field.labelKey) : field.label);
 
     const valueCell = document.createElement("td");
     const input = document.createElement("input");

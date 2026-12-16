@@ -206,7 +206,9 @@ function reportCalculationStatus(result, verified, t, farmerReport) {
       t(status + "title", { status: t(status + (reportStatus ? "executable" : "draft")) }),
       ...(verified && !reportStatus ? [t(status + "deliveryUnverified")] : []),
     ]),
-    ...inputs.map(([label, state]) => `${t(label)} — ${t(status + state)}`),
+    ...inputs.map(([label, state]) => `${t(label)} — ${
+      t(status + state)
+    }`),
   ].join("\n");
 }
 
