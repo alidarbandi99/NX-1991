@@ -54,6 +54,7 @@ DOMAIN_SEEDS = {
     ),
     "solver": (
         "src/horticalc/solver.py",
+        "src/horticalc/solver_strategies.py",
         "src/horticalc/solver_problem.py",
         "src/horticalc/solver_result.py",
         "src/horticalc/solver_variants.py",
