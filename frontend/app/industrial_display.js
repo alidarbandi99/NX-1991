@@ -31,6 +31,22 @@ export function industrialText(t, source, params = {}, options = {}) {
   return interpolate(label, params);
 }
 
+const measurementPatterns = [
+  [/^Invalid or non-increasing PLC sample: (.+)$/, "Invalid or non-increasing PLC sample: {key}", "key"],
+  [/^Stale or future PLC sample: (.+)$/, "Stale or future PLC sample: {key}", "key"],
+  [/^Non-increasing PLC sample time: (.+)$/, "Non-increasing PLC sample time: {key}", "key"],
+  [/^Invalid register conversion: (.+)$/, "Invalid register conversion: {key}", "key"],
+  [/^Outside physical pH range: process:(.+)$/, "Outside physical pH range: process:{name}", "name"],
+  [/^Negative EC measurement: process:(.+)$/, "Negative EC measurement: process:{name}", "name"],
+  [/^Negative physical process measurement: process:(.+)$/, "Negative physical process measurement: process:{name}", "name"],
+  [/^Below absolute zero: process:(.+)$/, "Below absolute zero: process:{name}", "name"],
+  [/^Outside declared sensor calibration: process:(.+)$/, "Outside declared sensor calibration: process:{name}", "name"],
+  [/^Unknown PLC counter event: (.+)$/, "Unknown PLC counter event: {key}", "key"],
+  [/^Outside declared calibration: (.+)$/, "Outside declared calibration: {key}", "key"],
+  [/^(.+): declared calibration below physical minimum$/, "{name}: declared calibration below physical minimum", "name"],
+  [/^Nonfinite comparison for channel (.+)$/, "Nonfinite comparison for channel {channel}", "channel"],
+];
+
 const errorPatterns = [
   [/^Windows BLE transport rejected request: (.+)$/, "Windows BLE transport rejected request: {reason}", "reason"],
   [/^Conflicting nutrient limits · (.+)$/, "Conflicting nutrient limits · {field}"],
@@ -55,6 +71,11 @@ function industrialErrorMessage(t, message) {
   if (ecLimit) {
     const side = industrialText(t, ecLimit[2] || ecLimit[3]);
     return industrialText(t, ecLimit[2] ? "Invalid {side} EC limits" : "EC range exceeds approved {side} limits", { side });
+  }
+  const diagnostic = message.startsWith(validationPrefix) ? message.slice(validationPrefix.length) : message;
+  for (const [pattern, source, parameter] of measurementPatterns) {
+    const match = pattern.exec(diagnostic);
+    if (match) return t("industrial.ui." + source, { [parameter]: match[1] });
   }
   for (const [pattern, source, parameter = "field"] of errorPatterns) {
     const match = pattern.exec(message);
