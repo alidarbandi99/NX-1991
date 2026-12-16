@@ -12,6 +12,99 @@ try {acorn=load('acorn');postcss=load('postcss');} catch(e){console.error(e.mess
 const rows=[], errors=[];
 function walk(node,fn){if(!node||typeof node!=='object')return;if(Array.isArray(node)){for(const n of node)walk(n,fn);return;}if(typeof node.type==='string')fn(node);for(const [k,v] of Object.entries(node))if(!['loc','start','end','range'].includes(k))walk(v,fn);}
 function name(n){if(!n)return '';if(n.type==='Identifier')return n.name;if(n.type==='Literal')return String(n.value);if(n.type==='MemberExpression')return name(n.object)+'.'+name(n.property);return n.type;}
+// Resolve only static default object literals, default re-exports and locale spreads.
+// Dynamic expressions remain open findings. Never execute application modules.
+const catalogModules = new Map();
+function collectModule(file, ast) {
+  const imports = new Map();
+  const resolve = specifier => path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier));
+  const record = { imports };
+  for (const stmt of ast.body) {
+    if (stmt.type === 'ImportDeclaration') {
+      for (const binding of stmt.specifiers) {
+        if (binding.type === 'ImportDefaultSpecifier') imports.set(binding.local.name, resolve(stmt.source.value));
+      }
+    }
+    if (stmt.type === 'ExportDefaultDeclaration' && stmt.declaration.type === 'ObjectExpression') record.object = stmt.declaration;
+    if (stmt.type === 'ExportNamedDeclaration' && stmt.source && stmt.specifiers.some(
+      s => name(s.exported) === 'default' && name(s.local) === 'default'
+    )) record.forward = resolve(stmt.source.value);
+  }
+  if (record.object || record.forward) catalogModules.set(file, record);
+}
+
+function staticMessages(file, stack = new Set()) {
+  const record = catalogModules.get(file);
+  if (!record || stack.has(file)) return null;
+  const next = new Set(stack).add(file);
+  if (record.forward) return staticMessages(record.forward, next);
+  const sources = new Set([file]);
+  const overrides = [];
+  function read(node) {
+    if (node.type === 'Literal' && typeof node.value === 'string') return node.value;
+    if (node.type === 'ObjectExpression') {
+      const out = Object.create(null);
+      for (const prop of node.properties) {
+        let values;
+        if (prop.type === 'SpreadElement') {
+          const arg = prop.argument;
+          const member = arg.type === 'MemberExpression' && !arg.computed;
+          const variable = member ? arg.object : arg;
+          if (variable.type !== 'Identifier') return null;
+          const source = staticMessages(record.imports.get(variable.name), next);
+          if (!source) return null;
+          for (const part of source.sources) sources.add(part);
+          values = member ? source.data[name(arg.property)] : source.data;
+          if (!values || typeof values !== 'object') return null;
+        } else {
+          if (prop.computed || prop.kind !== 'init' || prop.method) return null;
+          const value = read(prop.value);
+          if (value === null) return null;
+          values = { [name(prop.key)]: value };
+        }
+        for (const [key, value] of Object.entries(values)) {
+          if (Object.hasOwn(out, key)) overrides.push({ key, line: prop.loc.start.line });
+          out[key] = value;
+        }
+      }
+      return out;
+    }
+    return null;
+  }
+  const data = read(record.object);
+  return data && { data, sources, overrides };
+}
+
+function composeCatalogs() {
+  const locales = ['en','fa','de','es','nl','zh'];
+  const indexed = new Map(rows.map(row => [row.file, row]));
+  for (const [file, record] of catalogModules) {
+    if (!record.object || !record.object.properties.some(p => p.type === 'SpreadElement' ||
+      p.value?.properties?.some(child => child.type === 'SpreadElement'))) continue;
+    const resolved = staticMessages(file);
+    if (!resolved || resolved.sources.size < 2) continue;
+    const {data, sources, overrides} = resolved;
+    if (!locales.every(key => data[key] && typeof data[key] === 'object' &&
+      Object.values(data[key]).every(v => typeof v === 'string'))) continue;
+    const line = record.object.loc.start.line;
+    const row = indexed.get(file);
+    const existing = row.catalogs.find(c => c.line === line);
+    const composed = {line, languages: data, partial:false, sources:[...sources], overrides};
+    if (existing) Object.assign(existing, composed);
+    else row.catalogs.push(composed);
+    for (const source of sources) {
+      if (source === file) continue;
+      const sourceLine = catalogModules.get(source)?.object?.loc.start.line;
+      const fragment = indexed.get(source)?.catalogs.find(c => c.line === sourceLine);
+      if (!fragment || fragment.partial) continue;
+      if (Object.entries(fragment.languages).every(([locale, table]) =>
+        Object.entries(table).every(([key, value]) => data[locale]?.[key] === value))) {
+        (fragment.composedInto ||= []).push(file);
+      }
+    }
+  }
+}
+
 for(const file of input.files){
   try {
     const source=fs.readFileSync(path.join(input.root,file),'utf8');
@@ -21,6 +114,7 @@ for(const file of input.files){
       ast.walkDecls(d=>{let parents=[];for(let p=d.parent;p&&p.type!=='root';p=p.parent)parents.unshift(p.type==='rule'?p.selector:'@'+p.name+' '+p.params);res.css.push({line:d.source.start.line,property:d.prop,value:d.value,important:!!d.important,scope:parents});});
     }else{
       let ast;try{ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'module',locations:true,allowHashBang:true});}catch(e){if(!file.endsWith('.cjs'))throw e;ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'script',locations:true,allowHashBang:true});}
+      if (file.startsWith('frontend/i18n/') || file.startsWith('frontend/app/')) collectModule(file, ast);
       function ref(n,kind,symbols=[]){if(n?.type==='Literal'&&typeof n.value==='string'){res.imports.push({value:n.value,kind,symbols,line:n.loc.start.line,start:Buffer.byteLength(source.slice(0,n.start)),end:Buffer.byteLength(source.slice(0,n.end))});}else res.dynamic.push({line:n?.loc?.start?.line||0,kind});}
       walk(ast,n=>{
         if(['ImportDeclaration','ExportNamedDeclaration','ExportAllDeclaration'].includes(n.type)&&n.source)ref(n.source,n.type,(n.specifiers||[]).map(s=>s.type==='ImportDefaultSpecifier'?'default':name(s.imported||s.local)||'*'));
@@ -36,6 +130,9 @@ for(const file of input.files){
         if(n.type==='VariableDeclarator'&&n.id?.type==='Identifier'&&['ArrowFunctionExpression','FunctionExpression'].includes(n.init?.type))res.symbols.push({kind:n.init.type,name:n.id.name,line:n.loc.start.line});
         if(n.type==='CallExpression'){
           const callee=name(n.callee), a=n.arguments[0], value=a?.type==='Literal'?String(a.value):'';
+          if (callee.endsWith('.style.setProperty') && value.startsWith('--') && n.arguments.length >= 2) {
+            res.sites.push({kind:'runtime-token',line:n.loc.start.line,symbol:callee,value});
+          }
           let kind='';if(/(^|\.)(t|translate|tKey|tr)$/.test(callee))kind='translation';else if(/(^|\.)(addEventListener|removeEventListener|dispatchEvent)$/.test(callee))kind='controller';else if(/storage|getItem|setItem|recordArchive|removeItem/i.test(callee))kind='storage';else if(/print|report|pdf/i.test(callee))kind='report';
           if(kind)res.sites.push({kind,line:n.loc.start.line,symbol:callee,value});
         }
@@ -45,4 +142,5 @@ for(const file of input.files){
     rows.push(res);
   } catch(e){errors.push({file,error:String(e.message||e)});}
 }
+composeCatalogs();
 process.stdout.write(JSON.stringify({rows,errors}));

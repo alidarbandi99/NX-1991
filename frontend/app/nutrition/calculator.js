@@ -353,7 +353,7 @@ async function calculateAndRender(payloadOverride = null, requestVersion = null)
     return null;
   });
   if (!calculationRequests.isCurrent(activeVersion)) return null;
-  lastCalculationRequest = JSON.parse(JSON.stringify(payload));
+  lastCalculationRequest = JSON.parse(JSON.stringify({ ...payload, calculation_identity: data.calculation_identity }));
   renderCalculation(data);
   return data;
 }

@@ -156,7 +156,7 @@ def normalize_nutrient_solution_data(
             raise ValueError(f"{_field_location(location, 'advisory_nutrient_bounds')} must be a boolean")
         result["advisory_nutrient_bounds"] = advisory
     if value.get("stock_solution") is not None:
-        from ..industrial.public_v1 import migrate_stock_settings
+        from ..industrial.config_v1 import migrate_stock_settings
 
         result["stock_solution"] = migrate_stock_settings(value["stock_solution"]).model_dump()
     if "solution_chemistry" in value:

@@ -105,7 +105,20 @@ def scan(root):
                             b=(prefix/Path(mod.replace('.','/'))).as_posix(); opts=[b+'.py',b+'/__init__.py']
                         else:opts=[q for b in (mod.replace('.','/'),'src/'+mod.replace('.','/')) for q in (b+'.py',b+'/__init__.py')]
                         dest=next((x for x in opts if x in files),None)
-                        if dest:edge(p,dest,n.lineno,'type-only' if n in type_only else 'python-import', [a.name for a in n.names] if isinstance(n,ast.ImportFrom) else ['*'])
+                        if dest:
+                            phase = 'type-only' if n in type_only else 'python-import'
+                            bindings = [a.name for a in n.names] if isinstance(n,ast.ImportFrom) else ['*']
+                            edge(p, dest, n.lineno, phase, bindings)
+                            # A package import also loads named submodules, including relative imports.
+                            if dest.endswith('/__init__.py') and isinstance(n, ast.ImportFrom):
+                                parent = Path(dest).parent
+                                for alias in n.names:
+                                    if alias.name == '*':
+                                        continue
+                                    sub = (parent / alias.name).as_posix()
+                                    target = next((x for x in (sub+'.py',sub+'/__init__.py') if x in files), None)
+                                    if target and target != dest:
+                                        edge(p, target, n.lineno, phase, ['*'])
                         elif (isinstance(n,ast.ImportFrom) and n.level and mod) or mod.startswith('horticalc.'):issue('unresolved-python-import',p,n.lineno,mod)
         elif p.endswith(('.html','.svg')):
             h=Markup();h.feed(s)
@@ -125,12 +138,20 @@ def scan(root):
     parsed=json.loads(cp.stdout)
     for e in parsed['errors']:issue('parse-error',e['file'],0,e['error'])
     parsed_by={r['file']:r for r in parsed['rows']}
+    providers = collections.defaultdict(list)
+    for r in parsed['rows']:
+        for site in r['sites']:
+            if site['kind'] == 'runtime-token':
+                providers[site['value']].append({'path':r['file'],'line':site['line']})
     for r in parsed['rows']:
         p=r['file']
         for c in r.get('catalogs',[]):
             languages=c['languages'];keys=set().union(*(set(x) for x in languages.values()));check={'path':p,'line':c['line'],'locales':sorted(languages),'keys':len(keys),'partial':c['partial']};catalog_checks.append(check)
             expected = set(PROFILE['languages'])
-            if set(languages) != expected:
+            check.update({k:c[k] for k in ('sources','overrides','composedInto') if k in c})
+            if c.get('overrides'):
+                issue('catalog-overwrite-review',p,c['line'],c['overrides'])
+            if set(languages) != expected and not (set(languages) < expected and c.get('composedInto')):
                 issue('catalog-locale-review',p,c['line'],{'missing':sorted(expected-set(languages))})
             if c['partial']:
                 issue('catalog-composition-review',p,c['line'],check)
@@ -164,23 +185,33 @@ def scan(root):
             if prop.startswith('--'):tokens.add(prop)
             for tok in re.findall(r'var\(\s*(--[\w-]+)',v):token_uses.append((p,d['line'],tok))
             if prop.startswith('--'):continue
+            if '@font-face' in d.get('scope',[]) and prop in ('font-family','font-weight'):
+                sites.append({'kind':'font-registration','path':p,'owner':owner(p),**d})
+                if 'typography' in services(p):
+                    continue
             if re.search(r'color|background|shadow|fill|stroke|border',prop) and re.search(r'#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(',v):issue('palette-literal-review',p,d['line'],d)
             if prop in ('font','font-size','font-weight','font-family','line-height','letter-spacing') and 'var(' not in v and v not in ('inherit','initial','unset','normal'):issue('typography-literal-review',p,d['line'],d)
     for k,group in duplicates.items():
-        if len(group)>1 and len({owner(x[0]) for x in group})>1:issue('duplicate-python-body-review',group[0][0],group[0][1],group,body_hash=k)
+        if len(group)>1:issue('duplicate-python-body-review',group[0][0],group[0][1],group,body_hash=k)
     for e in edges:
         a,b=owner(e['from']),owner(e['to'])
         if a!=b and a not in ('shared','evidence','unknown') and b not in ('shared','evidence','unknown'):
             allowed = PROFILE.get('public_symbols', {}).get(e['to'])
             public = e['to'] in PROFILE['domains'][b]['public']
+            invalid = []
             if allowed is not None:
                 invalid = sorted(set(e['bindings'] or ['*']) - set(allowed))
                 if invalid:
                     issue('private-symbol-import', e['from'], e['line'], invalid, destination=e['to'])
                     public = False
-            issue('cross-domain-interface-review',e['from'],e['line'],e,canonical_owner=b,known_public=public)
+            status = ('private-symbol' if allowed is not None and invalid else
+                      'declared-symbol' if public and allowed is not None else
+                      'public-path-review' if public else 'private-path-review')
+            issue('cross-domain-interface-review',e['from'],e['line'],e,canonical_owner=b,
+                  known_public=public, interface_status=status, phase='typing' if e['kind']=='type-only' else 'runtime')
     for p,line,t in token_uses:
-        if t not in tokens:issue('token-definition-review',p,line,t)
+        if t not in tokens:
+            issue('token-definition-review',p,line,t,runtime_providers=providers.get(t,[]))
     graph=collections.defaultdict(set)
     for e in edges:
         if e['kind'] != 'type-only':graph[e['from']].add(e['to'])
@@ -238,7 +269,10 @@ def scan(root):
         'physical_locations':locations, 'layer_candidates_by_path':dict(layers),
         'public_destination_candidates':sum(x['known_public'] for x in cross),
         'private_review_candidates':sum(not x['known_public'] for x in cross),
+        'interface_evidence':dict(collections.Counter(x['interface_status'] for x in cross)),
+        'confirmed_private_symbol_imports':sum(x['kind']=='private-symbol-import' for x in issues),
         'confirmed_unauthorized':None, 'authorized_shared_usage':None,
+        'runtime_token_providers':dict(providers),
         'shared_edges':[e for e in edges if owner(e['from']) in domains and owner(e['to'])=='shared'],
         'duplicate_body_candidates':[v for v in duplicates.values() if len(v)>1],
         'no_inbound_static_edge_candidates':sorted(set(runtime)-{e['to'] for e in edges}),
@@ -331,7 +365,7 @@ def main():
             if args.auto_moves:
                 moves.extend({'source':p,'destination':r['destination']+Path(p).name,'sha256':before['files'][p]} for r in PROFILE['auto_move_rules'] if not r.get('require_explicit_review',True) for p in before['files'] if match(p,[r['source']]))
             mapping,rejected=relocate(work,before,parsed,moves);token_changes=repair_tokens(work,{'files':inventory(work)}) if args.auto_tokens else [];after,_=scan(work)
-            fail_kinds={'parse-error','unresolved-js-import','unresolved-python-import','unresolved-markup-reference','dependency-cycle-review'}
+            fail_kinds={'private-symbol-import','catalog-overwrite-review','catalog-local-key-review','catalog-placeholder-review','parse-error','unresolved-js-import','unresolved-python-import','unresolved-markup-reference','dependency-cycle-review'}
             def key(x):return (x['kind'],x['path'],json.dumps(x['evidence'],sort_keys=True,ensure_ascii=False))
             old={key(x) for x in before['issues'] if x['kind'] in fail_kinds};new={key(x) for x in after['issues'] if x['kind'] in fail_kinds}-old
             unchanged=all(after['files'].get(p)==h for p,h in before['files'].items() if protected(p))

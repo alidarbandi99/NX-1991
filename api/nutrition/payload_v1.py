@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Any, Dict, List, Optional
+from typing import Annotated, Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, BeforeValidator, Field, FiniteFloat, StrictBool
 
-from horticalc.industrial.settings_v1 import StockSettings
+from horticalc.industrial.config_v1 import StockSettings
 from horticalc.nutrition.lab_nutrition import LabNutritionContext
 from horticalc.tissue.public_v1 import TissueRequest
 from horticalc.water_evidence import WaterValue
@@ -88,7 +88,14 @@ class FertilizerPayload(BaseModel):
     catalogue_id: str | None = _optional_name()
 
 
+class CalculationIdentityV1(BaseModel):
+    """Consistency evidence only. This digest cannot authorize operation."""
+    schema_version: Literal[1]
+    input_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class RecipeRequest(BaseModel):
+    calculation_identity: CalculationIdentityV1 | None = None
     ph_adjuster_names: List[str] = _empty_collection()
     inventory_uncertainty: Dict[str, Any] | None = _inventory_uncertainty()
     solution_chemistry: Dict[str, Any] | None = _optional_mapping()
@@ -104,6 +111,7 @@ class RecipeRequest(BaseModel):
 
 
 class CalculationResponse(BaseModel):
+    calculation_identity: CalculationIdentityV1 | None = omit_absent_result()
     inventory_uncertainty: Dict[str, Any] | None = None
     solution_chemistry: Dict[str, Any] | None = None
     liters: float

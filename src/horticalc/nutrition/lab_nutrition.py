@@ -27,6 +27,8 @@ class LabNutritionContext(BaseModel):
 
 def _soil_findings(data):
     for row in soil_diagnostic_context_v1(data):
+        if row.get("schema_version") != 1 or row.get("advisory_only") is not True:
+            raise ValueError("Unsupported soil advisory context")
         key = {"NO3_N": "N_NO3", "NH4_N": "N_NH4"}.get(row["key"], row["key"])
         if key == "N_total":  # total soil nitrogen is a reserve, not available N
             continue
@@ -43,12 +45,16 @@ def _soil_findings(data):
                 "value": row["value"],
                 "unit": row["unit"],
                 "reference": row["selected_rule"],
+                "method_reported": row["method_reported"],
+                "sampling_depth_cm": row["sampling_depth_cm"],
                 "source": row["source"],
             }
 
 
 def _tissue_findings(data):
     report = tissue_diagnostic_context_v1(data)
+    if report.get("schema_version") != 1 or report.get("advisory_only") is not True:
+        raise ValueError("Unsupported tissue advisory context")
     for row in report["rows"]:
         key = "N_total" if row["element"] == "N" else row["element"]
         direction = {
@@ -67,6 +73,8 @@ def _tissue_findings(data):
                 "value": row["value"],
                 "unit": row["unit"],
                 "reference": report["reference_id"],
+                "context": deepcopy(report["context"]),
+                "possible_spray_contamination": report["possible_spray_contamination"],
                 "source": report["source"],
             }
 

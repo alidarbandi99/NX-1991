@@ -131,6 +131,7 @@ from horticalc.nutrition.recommendation import (
 )
 from horticalc.nutrition.solution_chemistry import validate_solution_chemistry_schema
 from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS, validate_solver_config
+from horticalc.nutrition.public_v1 import calculation_identity_v1
 from horticalc.snapshot_identity import material_fingerprint, snapshot_fingerprint
 from horticalc.nutrition.solver_history import (
     DEFAULT_SOLVER_HISTORY_LIMIT,
@@ -1351,10 +1352,27 @@ def _nutrition_stock_settings(settings: StockSettings) -> StockSettings:
     return StockSettings(**resolved["stock_solution"])
 
 
+def _resolved_identity(recipe, water_mg_l, osmosis_percent, ro_mg_per_l):
+    return calculation_identity_v1(
+        recipe,
+        {"mg_per_l": water_mg_l, "osmosis_percent": osmosis_percent, "ro_mg_per_l": ro_mg_per_l},
+        FERTILIZERS,
+        MOLAR_MASSES,
+    )
+
+
 def build_stock_plan(payload: StockPlanRequest) -> dict:
     _ensure_initialized()
     recipe, water_mg_l, osmosis_percent, ro_mg_per_l = _calculation_inputs(payload.recipe)
     try:
+        identity = payload.recipe.calculation_identity
+        if identity is not None:
+            try:
+                current = _resolved_identity(recipe, water_mg_l, osmosis_percent, ro_mg_per_l)
+            except (KeyError, ValueError) as exc:
+                raise HTTPException(status_code=409, detail="stock.stale") from exc
+            if identity.model_dump() != current:
+                raise HTTPException(status_code=409, detail="stock.stale")
         result = plan_stock_solutions(
             recipe,
             StockWater(mg_per_l=water_mg_l, osmosis_percent=osmosis_percent, ro_mg_per_l=ro_mg_per_l),
@@ -1394,6 +1412,7 @@ def calculate(payload: RecipeRequest) -> CalculationResponse:
     recipe, water_mg_l, osmosis_percent, ro_mg_per_l = _calculation_inputs(payload)
 
     try:
+        identity = _resolved_identity(recipe, water_mg_l, osmosis_percent, ro_mg_per_l)
         result = compute_solution(
             recipe,
             FERTILIZERS,
@@ -1407,7 +1426,10 @@ def calculate(payload: RecipeRequest) -> CalculationResponse:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    return CalculationResponse(**result.to_dict())
+    return CalculationResponse(
+        **result.to_dict(),
+        calculation_identity=identity,
+    )
 
 
 def _solve_inputs(payload: SolveRequest) -> tuple[dict, dict | None]:
@@ -1540,15 +1562,14 @@ def solve(payload: SolveRequest) -> SolveResponse:
     balance = payload.balance_farmer_draft and ordinary
     try:
         delivery_settings = settings if ordinary else None
+        # Resolve a referenced sample once. Later review and history must not reopen a changed file.
+        if delivery_settings is not None:
+            water_profile_data = _resolved_history_water_profile(water_profile_data)
         result_data = solve_nutrition(
             recipe,
             ferts=FERTILIZERS,
             mm=MOLAR_MASSES,
-            water_profile_data=(
-                _resolved_history_water_profile(water_profile_data)
-                if delivery_settings is not None
-                else water_profile_data
-            ),
+            water_profile_data=water_profile_data,
             stock_settings=delivery_settings,
             evaluate_remedies=payload.evaluate_remedies and ordinary,
             balance_farmer_draft=balance,

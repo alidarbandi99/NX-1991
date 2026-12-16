@@ -7,7 +7,25 @@ from dataclasses import dataclass
 
 from .. import __version__
 from ..snapshot_identity import material_fingerprint, snapshot_fingerprint
+from ..units import CANONICAL_LIQUID_DOSE_UNIT, CANONICAL_SOLID_DOSE_UNIT
 from ..validation import non_negative_float, positive_float
+
+
+def calculation_identity_v1(recipe, water, materials, molar_masses):
+    """Bind a manual calculation to the resolved input bank, without granting permission."""
+    active = {"fertilizers": [
+        {**row, "name": row["name"].strip()} for row in recipe["fertilizers"] if row["grams"] > 0
+    ]}
+    for row in active["fertilizers"]:
+        if row["name"] not in materials:
+            raise KeyError(f"Unknown fertilizer in recipe: {row['name']}")
+    evidence = {
+        "engine": __version__,
+        "recipe": recipe,
+        "inputs": _inputs(active, water, materials),
+        "molar_masses": snapshot_fingerprint(molar_masses),
+    }
+    return {"schema_version": 1, "input_fingerprint": snapshot_fingerprint(evidence)}
 
 
 @dataclass(frozen=True)
@@ -23,13 +41,20 @@ class NutritionRecipeV1:
             raise ValueError("Unsupported nutrition recipe")
         if self.fingerprint != expected or snapshot_fingerprint(data) != expected:
             raise ValueError("Stale nutrition recipe")
-        if data.get("units") != {"liters": "L", "grams": "g"} or data.get("execution") is not False:
+        if data.get("units") != _units() or data.get("execution") is not False:
             raise ValueError("Incompatible nutrition recipe")
         recipe = data.get("recipe")
         if not isinstance(recipe, dict) or not isinstance(recipe.get("fertilizers"), list):
             raise ValueError("Incomplete nutrition recipe")
         if data.get("source") != "solve_recipe_data" or data.get("engine") != __version__:
             raise ValueError("Incompatible nutrition provenance")
+        if set(recipe) != {"liters", "fertilizers", "ph_adjuster_names", "urea_as_nh4", "inventory_uncertainty"}:
+            raise ValueError("Unexpected nutrition recipe fields")
+        if not isinstance(recipe["urea_as_nh4"], bool):
+            raise ValueError("Invalid urea basis")
+        roles = recipe["ph_adjuster_names"]
+        if not isinstance(roles, list) or not all(isinstance(name, str) and name.strip() for name in roles):
+            raise ValueError("Invalid acid roles")
         if not isinstance(recipe.get("liters"), (int, float)):
             raise ValueError("Invalid volume")
         positive_float(recipe.get("liters"), "liters")
@@ -51,15 +76,32 @@ def _inputs(recipe, water, materials):
         name = entry["name"]
         if name not in materials:
             raise ValueError("Unknown preparation material")
-        assays[name] = material_fingerprint(materials[name])
+        material = materials[name]
+        assays[name] = {
+            "fingerprint": material_fingerprint(material),
+            "dose_unit": CANONICAL_LIQUID_DOSE_UNIT if material.liquid else CANONICAL_SOLID_DOSE_UNIT,
+        }
     return {"water": snapshot_fingerprint(water), "materials": assays}
 
 
+def _units():
+    return {"volume": "L", "concentration": "mg/L", "solid": CANONICAL_SOLID_DOSE_UNIT,
+            "liquid": CANONICAL_LIQUID_DOSE_UNIT}
+
+
 def delivery_snapshot_v1(recipe, result, *, water=None, materials=None):
+    diagnostics = result.get("nutrient_diagnostics") or {}
     data = {
         "schema": "NutritionRecipeV1",
         "execution": False,
-        "units": {"liters": "L", "grams": "g"},
+        "units": _units(),
+        "evidence": {
+            "water": diagnostics.get("water_evidence"),
+            "water_blend": diagnostics.get("water_blend"),
+            "feasibility": diagnostics.get("feasibility"),
+            "unknown_water_targets": diagnostics.get("unknown_water_targets"),
+            "inventory_uncertainty": diagnostics.get("inventory_uncertainty"),
+        },
         "recipe": {
             "liters": result["liters"],
             "fertilizers": result["fertilizers"],
