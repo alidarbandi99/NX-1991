@@ -44,8 +44,8 @@ export function irrigationAcidLines(plan, t) {
   if (row.reason === "overlapping_direct_treatment") return [basis, t("stock.acidOverlap")];
   const temperature = row.temperature_source ? `${row.model_temperature_c} °C · ${t("stock.acidTemperature." + row.temperature_source)}` : "";
   if (row.status !== "estimated") {
-    const reasons = (Array.isArray(row.reason) ? row.reason : [row.reason]).filter(Boolean)
-      .map(reason => stockAcidReasonLabel(t, reason));
+    const reasons = (Array.isArray(row.reason) ? row.reason : [row.reason])
+      .map(reason => stockAcidReasonLabel(t, reason)).filter(Boolean);
     return [basis, temperature, t("stock.acidEvidence"), ...reasons, t("stock.acidSafety")].filter(Boolean);
   }
   const dose = row.estimated_product_liters == null

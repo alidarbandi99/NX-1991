@@ -153,7 +153,8 @@ export default {
     "stock.acidReason.invalid_type": "A chemical input has an invalid data type.",
     "stock.acidReason.unknown_phase": "The requested phase is unknown to the model.",
     "stock.acidReason.temperature_reaction_evidence_missing": "Temperature-dependent reaction evidence is missing.",
-    "stock.acidReason.invalid_phase_scope": "The selected phase scope is invalid."
+    "stock.acidReason.invalid_phase_scope": "The selected phase scope is invalid.",
+    "stock.acidReason.material_identity_not_qualified": "Material identity is not qualified for the chemical model."
   },
   "fa": {
     "nutritionWorkspace.wellWaterExample": "نمونه آزمایشی آب چاه – صرفاً جهت تست",
@@ -308,7 +309,8 @@ export default {
     "stock.acidReason.invalid_type": "نوع داده یک ورودی شیمیایی نامعتبر است.",
     "stock.acidReason.unknown_phase": "فاز درخواستی برای مدل ناشناخته است.",
     "stock.acidReason.temperature_reaction_evidence_missing": "شواهد واکنش وابسته به دما موجود نیست.",
-    "stock.acidReason.invalid_phase_scope": "دامنه انتخاب‌شده فازها نامعتبر است."
+    "stock.acidReason.invalid_phase_scope": "دامنه انتخاب‌شده فازها نامعتبر است.",
+    "stock.acidReason.material_identity_not_qualified": "هویت ماده برای مدل شیمیایی تأیید نشده است."
   },
   "de": {
     "nutritionWorkspace.wellWaterExample": "Brunnenwasser-Beispiel – nur zum Test",
@@ -463,7 +465,8 @@ export default {
     "stock.acidReason.invalid_type": "Eine chemische Eingabe hat einen ungültigen Datentyp.",
     "stock.acidReason.unknown_phase": "Die angeforderte Phase ist dem Modell unbekannt.",
     "stock.acidReason.temperature_reaction_evidence_missing": "Temperaturabhängige Reaktionsdaten fehlen.",
-    "stock.acidReason.invalid_phase_scope": "Der ausgewählte Phasenumfang ist ungültig."
+    "stock.acidReason.invalid_phase_scope": "Der ausgewählte Phasenumfang ist ungültig.",
+    "stock.acidReason.material_identity_not_qualified": "Die Materialidentität ist für das chemische Modell nicht qualifiziert."
   },
   "es": {
     "nutritionWorkspace.wellWaterExample": "Ejemplo de agua de pozo – solo para pruebas",
@@ -618,7 +621,8 @@ export default {
     "stock.acidReason.invalid_type": "Una entrada química tiene un tipo de dato no válido.",
     "stock.acidReason.unknown_phase": "La fase solicitada es desconocida para el modelo.",
     "stock.acidReason.temperature_reaction_evidence_missing": "Faltan datos de reacción dependientes de la temperatura.",
-    "stock.acidReason.invalid_phase_scope": "El ámbito de fases seleccionado no es válido."
+    "stock.acidReason.invalid_phase_scope": "El ámbito de fases seleccionado no es válido.",
+    "stock.acidReason.material_identity_not_qualified": "La identidad del material no está cualificada para el modelo químico."
   },
   "nl": {
     "nutritionWorkspace.wellWaterExample": "Voorbeeld bronwater – uitsluitend voor test",
@@ -773,7 +777,8 @@ export default {
     "stock.acidReason.invalid_type": "Een chemische invoer heeft een ongeldig gegevenstype.",
     "stock.acidReason.unknown_phase": "De gevraagde fase is onbekend in het model.",
     "stock.acidReason.temperature_reaction_evidence_missing": "Temperatuurafhankelijke reactiegegevens ontbreken.",
-    "stock.acidReason.invalid_phase_scope": "Het geselecteerde fasebereik is ongeldig."
+    "stock.acidReason.invalid_phase_scope": "Het geselecteerde fasebereik is ongeldig.",
+    "stock.acidReason.material_identity_not_qualified": "De materiaalidentiteit is niet gekwalificeerd voor het chemische model."
   },
   "zh": {
     "nutritionWorkspace.wellWaterExample": "井水示例（仅供测试）",
@@ -928,6 +933,7 @@ export default {
     "stock.acidReason.invalid_type": "化学输入的数据类型无效。",
     "stock.acidReason.unknown_phase": "模型无法识别所请求的相。",
     "stock.acidReason.temperature_reaction_evidence_missing": "缺少与温度相关的反应数据。",
-    "stock.acidReason.invalid_phase_scope": "所选相范围无效。"
+    "stock.acidReason.invalid_phase_scope": "所选相范围无效。",
+    "stock.acidReason.material_identity_not_qualified": "材料身份尚未通过化学模型适用性确认。"
   }
 };

@@ -594,8 +594,11 @@ def acid_diagnostic_inventory(root):
                 and target.slice.value == "reason" for target in node.targets
             ):
                 code = node.value
-            if isinstance(code, ast.Constant) and isinstance(code.value, str):
-                occurrences[code.value].append({"file": name, "line": node.lineno})
+            # DeliveryError(code or "literal") retains a literal fallback.
+            codes = code.values if isinstance(code, ast.BoolOp) and isinstance(code.op, ast.Or) else [code]
+            for candidate in codes:
+                if isinstance(candidate, ast.Constant) and isinstance(candidate.value, str):
+                    occurrences[candidate.value].append({"file": name, "line": node.lineno})
             if isinstance(node, ast.Dict):
                 for key, value in zip(node.keys, node.values):
                     if (isinstance(key, ast.Constant) and key.value == "reason"
@@ -617,11 +620,11 @@ def acid_diagnostic_inventory(root):
 def shared_nutrition_typography_candidates(root):
     """Scan explicit nutrition selectors in shared CSS; inherited rules need separate review."""
     scope = re.compile(r"nutrition|solver|stock|industrial|farmer-report", re.I)
-    declaration = re.compile(r"\\b(font(?:-size|-family|-weight)?|line-height)\\s*:\\s*([^;{}]+);")
+    declaration = re.compile(r"\b(font(?:-size|-family|-weight)?|line-height)\s*:\s*([^;{}]+);")
     candidates = []
     for path in sorted((root / "frontend/styles").glob("*.css")):
         source = path.read_text(encoding="utf-8")
-        for rule in re.finditer(r"([^{}]+)\\{([^{}]*)\\}", source):
+        for rule in re.finditer(r"([^{}]+)\{([^{}]*)\}", source):
             selector, body = rule.groups()
             if not scope.search(selector):
                 continue
