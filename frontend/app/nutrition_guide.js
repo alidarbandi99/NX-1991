@@ -41,7 +41,7 @@ export function renderNutritionGuide(body, locale, t) {
   steps.forEach(([description, keys], index) => {
     const section = el("section", "nutrition-guide-step");
     const heading = el("h4", "nutrition-guide-step-title");
-    heading.append(el("span", "nutrition-guide-number", formatLocalizedNumber(index + 1, locale)), el("span", "", keys.map(t).join(" · ")));
+    heading.append(el("span", "nutrition-guide-number", formatLocalizedNumber(index + 1, locale)), el("span", "", keys.map(key => t(key)).join(" · ")));
     section.append(heading, el("p", "", message(description)));
     guide.append(section);
   });

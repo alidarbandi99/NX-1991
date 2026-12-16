@@ -740,7 +740,10 @@ def stock_contract_source(root):
         return list(ast.literal_eval(annotation.slice))
 
     def bounds(source, name, field):
-        value = class_fields(source, name)[field].value
+        declaration = class_fields(source, name)[field]
+        value = declaration.value
+        if value is None and isinstance(declaration.annotation, ast.Name) and declaration.annotation.id == "FiniteFloat":
+            return {}
         if not isinstance(value, ast.Call) or not isinstance(value.func, ast.Name) or value.func.id != "Field":
             raise ValueError(f"{name}.{field} no longer uses Field")
         return {
@@ -771,6 +774,24 @@ def stock_contract_source(root):
         "streams": bounds(models, "StockChemistryPoint", "streams"),
         "points": bounds(models, "StockSettings", "chemistry_points"),
         "solvent": bounds(models, "ChemistryStream", "solvent_kg"),
+        "irrigationFields": {
+            name: bounds(acid, "IrrigationAcidAdvice", name)
+            for name in ("target_ph", "concentration_wt_percent", "density_g_ml", "water_temperature_c")
+        },
+        "waterFields": {
+            name: bounds(models, "InventoryChemistryEvidence", name)
+            for name in ("measured_ph", "alkalinity_mg_l_as_caco3")
+        },
+        "endpointFields": {
+            name: bounds(acid, "UreaSulfuricEndpoint", name)
+            for name in class_fields(acid, "UreaSulfuricEndpoint")
+        },
+        "preparationFields": {
+            **{name: bounds(acid, "WaterAcidAdvice", name)
+               for name in ("water_liters", "alkalinity_meq_l", "residual_meq_l")},
+            **{name: bounds(acid, "AcidProduct", name)
+               for name in ("concentration_wt_percent", "density_g_ml")},
+        },
     }
     validator = next(
         node for node in acid.body if isinstance(node, ast.FunctionDef)
@@ -778,7 +799,13 @@ def stock_contract_source(root):
     )
     predicate = validator.body[0]
     allowed = (ast.Compare, ast.Gt, ast.BinOp, ast.Add, ast.Mult, ast.Div, ast.Name, ast.Load, ast.Constant)
-    if not isinstance(predicate, ast.If) or not all(isinstance(node, allowed) for node in ast.walk(predicate.test)):
+    if (
+        not isinstance(predicate, ast.If) or not isinstance(predicate.test, ast.Compare)
+        or len(predicate.test.ops) != 1
+        or not all(isinstance(node, allowed) for node in ast.walk(predicate.test))
+        or any(isinstance(node, ast.Constant) and type(node.value) not in (int, float)
+               for node in ast.walk(predicate.test))
+    ):
         raise ValueError("Mass validator changed; review JS translation before regenerating")
     names = {node.id for node in ast.walk(predicate.test) if isinstance(node, ast.Name)}
     if names != {"nitrogen_wt_percent", "sulfur_wt_percent"}:

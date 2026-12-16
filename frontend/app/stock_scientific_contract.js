@@ -69,6 +69,72 @@ export const stockScientificContract = {
   },
   "solvent": {
     "gt": 0
+  },
+  "irrigationFields": {
+    "target_ph": {
+      "gt": 0,
+      "lt": 14
+    },
+    "concentration_wt_percent": {
+      "gt": 0,
+      "le": 100
+    },
+    "density_g_ml": {
+      "gt": 0
+    },
+    "water_temperature_c": {}
+  },
+  "waterFields": {
+    "measured_ph": {
+      "ge": 0,
+      "le": 14
+    },
+    "alkalinity_mg_l_as_caco3": {
+      "ge": 0
+    }
+  },
+  "endpointFields": {
+    "product_g_per_l_water": {
+      "ge": 0
+    },
+    "nitrogen_wt_percent": {
+      "gt": 0,
+      "le": 100
+    },
+    "sulfur_wt_percent": {
+      "gt": 0,
+      "le": 100
+    },
+    "inlet_ph": {
+      "ge": 0,
+      "le": 14
+    },
+    "target_ph": {
+      "gt": 0,
+      "lt": 14
+    },
+    "temperature_c": {},
+    "alkalinity_mg_l_as_caco3": {
+      "ge": 0
+    }
+  },
+  "preparationFields": {
+    "water_liters": {
+      "gt": 0
+    },
+    "alkalinity_meq_l": {
+      "ge": 0
+    },
+    "residual_meq_l": {
+      "ge": 0
+    },
+    "concentration_wt_percent": {
+      "gt": 0,
+      "le": 100
+    },
+    "density_g_ml": {
+      "gt": 0
+    }
   }
 };
 

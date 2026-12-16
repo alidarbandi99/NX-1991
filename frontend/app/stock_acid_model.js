@@ -36,16 +36,24 @@ export function manualAcidSolveSettings(settings, adjusters) {
   return { ...settings, assignments: { ...settings.assignments, ...Object.fromEntries([...adjusters].map(name => [name, settings.assignments?.[name] ?? "separate"])) } };
 }
 
+// Draft presentation keeps its own required/optional state; numeric bounds come from Python.
+function withinBounds(value, rule) {
+  return (rule.gt == null || value > rule.gt) && (rule.ge == null || value >= rule.ge)
+    && (rule.lt == null || value < rule.lt) && (rule.le == null || value <= rule.le);
+}
+
+const fieldValidator = (group, key) => value => withinBounds(value, stockScientificContract[group][key]);
+
 const acidFields = {
-  target_ph: { valid: value => value > 0 && value < 14 },
-  concentration_wt_percent: { valid: value => value > 0 && value <= 100 },
-  density_g_ml: { optional: true, valid: value => value > 0 },
-  water_temperature_c: { optional: true, valid: () => true },
+  target_ph: { valid: fieldValidator("irrigationFields", "target_ph") },
+  concentration_wt_percent: { valid: fieldValidator("irrigationFields", "concentration_wt_percent") },
+  density_g_ml: { optional: true, valid: fieldValidator("irrigationFields", "density_g_ml") },
+  water_temperature_c: { optional: true, valid: fieldValidator("irrigationFields", "water_temperature_c") },
 };
 
 export const waterFields = {
-  measured_ph: { translation: "stock.chemistryPh", valid: value => value >= 0 && value <= 14 },
-  alkalinity_mg_l_as_caco3: { translation: "stock.waterAlkalinity", valid: value => value >= 0 },
+  measured_ph: { translation: "stock.chemistryPh", valid: fieldValidator("waterFields", "measured_ph") },
+  alkalinity_mg_l_as_caco3: { translation: "stock.waterAlkalinity", valid: fieldValidator("waterFields", "alkalinity_mg_l_as_caco3") },
 };
 
 export function readManualWaterInputs(raw) {
@@ -70,20 +78,17 @@ function readUreaEndpoint(raw) {
   for (const key of endpointKeys) {
     const value = parseAssayInput(raw["endpoint_" + key]);
     if (value === null) missing.push("endpoint_" + key);
-    else if (!Number.isFinite(value) || (key !== "temperature_c" && value < 0) || (key.endsWith("ph") && value > 14) || (key.endsWith("percent") && (value <= 0 || value > 100))) invalid.push("endpoint_" + key);
+    // The target pH endpoint boundary is reported as an assay error, as before.
+    else if (!Number.isFinite(value) || !withinBounds(value, stockScientificContract.endpointFields[key === "target_ph" ? "inlet_ph" : key])) invalid.push("endpoint_" + key);
     else endpoint[key] = value;
   }
-  if (ureaSulfuricMassExceeds(endpoint.nitrogen_wt_percent, endpoint.sulfur_wt_percent) || endpoint.target_ph > endpoint.inlet_ph || endpoint.target_ph === 0 || endpoint.target_ph === 14) invalid.push("endpoint_assay");
+  if (ureaSulfuricMassExceeds(endpoint.nitrogen_wt_percent, endpoint.sulfur_wt_percent) || endpoint.target_ph > endpoint.inlet_ph || (endpoint.target_ph != null && !withinBounds(endpoint.target_ph, stockScientificContract.endpointFields.target_ph))) invalid.push("endpoint_assay");
   return { endpoint, invalid, missing, entered: endpointKeys.some(key => String(raw["endpoint_" + key] ?? "").trim()) };
 }
 
-export const preparationFields = {
-  water_liters: value => value > 0,
-  alkalinity_meq_l: value => value >= 0,
-  residual_meq_l: value => value >= 0,
-  concentration_wt_percent: value => value > 0 && value <= 100,
-  density_g_ml: value => value > 0,
-};
+export const preparationFields = Object.fromEntries(
+  Object.keys(stockScientificContract.preparationFields).map(key => [key, fieldValidator("preparationFields", key)]),
+);
 
 export function readPreparationAcidInputs(chemical, raw) {
   const values = {};
