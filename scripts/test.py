@@ -53,22 +53,44 @@ def compose_index(*, write: bool = False) -> None:
         raise RuntimeError("Generated index.html is stale; run python scripts/test.py --compose-html")
 
 
-def check_source_hygiene() -> None:
-    """Prevent tracked development documentation and tools from returning to main."""
-    if not (REPO_ROOT / ".git").exists():
-        return
-    tracked = (
-        subprocess.check_output(["git", "ls-files", "-z"], cwd=REPO_ROOT).decode("utf-8").split("\0")
-    )
+def source_hygiene_violations(tracked: list[str]) -> list[str]:
+    """Classify tracked development debris without excluding functional reports or fixtures."""
     allowed_docs = {"README.md", "AGENTS.md", "SECURITY.md"}
     allowed_tools = {"scripts/test.py", "scripts/restore_audit_tools.py"}
-    forbidden = [
-        name
-        for name in tracked
-        if (name.lower().endswith(".md") and name not in allowed_docs)
-        or name.startswith(("docs/", "reports/", ".reports-checkout/", ".audit-tools-checkout/"))
-        or (name.startswith("scripts/") and name not in allowed_tools)
-    ]
+    forbidden_dirs = {
+        "docs", "reports", ".reports-checkout", ".audit-tools-checkout", "_docs_backup", "_repomix",
+        "handoffs", "audit-output", "audit-exports", "evidence-exports", "progress-reports",
+        "development-reports", "temporary-inventories", "debug-output", "logs",
+    }
+    forbidden_suffixes = {
+        ".md", ".markdown", ".rst", ".adoc", ".log", ".tmp", ".bak", ".old",
+        ".orig", ".rej", ".swp", ".swo", ".pyc", ".pyo",
+    }
+    artifact = re.compile(
+        r"^(?:ai[-_]handoff|development[-_]handoff|audit[-_](?:report|output|export|inventory)|"
+        r"progress[-_]report|development[-_]report|evidence[-_]export|temporary[-_]inventory|"
+        r"debug[-_]output|source[-_]review|implementation[-_]plan|architecture[-_]evidence)(?:[-_.]|$)"
+    )
+    forbidden = []
+    for name in tracked:
+        if not name or name in allowed_docs:
+            continue
+        parts = name.casefold().split("/")
+        if (
+            Path(parts[-1]).suffix in forbidden_suffixes
+            or any(part in forbidden_dirs or artifact.match(part) for part in parts)
+            or (parts[0] == "scripts" and name not in allowed_tools)
+        ):
+            forbidden.append(name)
+    return sorted(forbidden)
+
+
+def check_source_hygiene() -> None:
+    """Reject tracked development documentation, temporary artifacts and independent tools."""
+    if not (REPO_ROOT / ".git").exists():
+        return
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=REPO_ROOT).decode("utf-8").split("\0")
+    forbidden = source_hygiene_violations(tracked)
     if forbidden:
         raise RuntimeError("Development material tracked in product source:\n" + "\n".join(forbidden))
 

@@ -78,6 +78,36 @@ def _anchors(path: Path) -> set[str]:
     return anchors
 
 
+def test_source_hygiene_rejects_development_debris_but_preserves_product_files() -> None:
+    from scripts.test import source_hygiene_violations
+
+    prohibited = [
+        "frontend/app/nutrition/audit-report-2026.json",
+        "data/temporary-inventory.csv",
+        "frontend/app/debug-output.txt",
+        "frontend/app/notes.markdown",
+        "frontend/app/notes.md",
+        "frontend/app/cache.tmp",
+        "reports/log.json",
+        "scripts/extra.py",
+        "frontend/app/soil/development_handoff.json",
+        "data/progress-report.csv",
+    ]
+    permitted = [
+        "README.md",
+        "AGENTS.md",
+        "SECURITY.md",
+        "scripts/test.py",
+        "scripts/restore_audit_tools.py",
+        "frontend/app/soil/soil_report_document.js",
+        "src/horticalc/industrial/stock_preparation_evidence.py",
+        "tests/fixtures/catalogue-evidence/agr001_bank_manifest.json",
+        "frontend/vendor/geotiff.LICENSE.txt",
+        "frontend/app/settings/settings_backup.js",
+    ]
+    assert source_hygiene_violations(prohibited + permitted + [""]) == sorted(prohibited)
+
+
 def test_active_document_set_is_intentional() -> None:
     assert not (ROOT / "docs").exists()
     assert {path.name for path in DOCS_DIR.glob("*.md")} == EXPECTED_DOCS
