@@ -74,7 +74,7 @@ def test_scientific_dark_palette_and_native_theme_are_canonical() -> None:
     assert colors["green"] == "#8DEB55"
     markup = frontend_path("index.html").read_text(encoding="utf-8")
     assert re.findall(r'<meta name="theme-color" content="([^"]+)"', markup) == [colors["background"]]
-    config = frontend_path("../scripts/p0_mobile/capacitor.config.json").read_text(encoding="utf-8")
+    config = frontend_path("../assets/native/capacitor.config.json").read_text(encoding="utf-8")
     assert json.loads(config)["backgroundColor"] == colors["background"]
     for surface in ("background", "surface", "input"):
         for ink in ("text", "muted", "green", "cyan", "violet", "amber", "blue", "danger", "climate", "atlas"):

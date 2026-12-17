@@ -54,7 +54,7 @@ def test_approved_android_adaptive_icon():
 
 
 def test_android_launcher_name_in_both_locales():
-    res = ROOT / "scripts/p0_mobile/android-res"
+    res = ROOT / "assets/android-res"
     for locale in ("values", "values-fa"):
         root = ET.parse(res / locale / "nutrilab_launcher.xml").getroot()
         assert root.findtext("string[@name='nutrilab_launcher_name']") == "Agrinest NutriLab"
