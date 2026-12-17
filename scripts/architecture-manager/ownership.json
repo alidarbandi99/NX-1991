@@ -1,11 +1,9 @@
 {
   "schema": 1,
   "project": "AGRINEST NutriLab / hydrobuddyor2-maker/Ali",
-  "baseline_library_version": 26,
   "authority_documents": [
     "AGENTS.md",
-    "AGRINEST-MASTER-ARCHITECTURE-FA.md",
-    "docs/NUTRITION-MASTER-ARCHITECTURE-FA.md"
+    "reports:reports/AGRINEST-MASTER-ARCHITECTURE-FA.md"
   ],
   "languages": [
     "fa",
@@ -615,14 +613,10 @@
     "frontend/i18n/catalogs.js"
   ],
   "boundary_notes": [
-    "The overall architecture map is governance; nine independent domain contracts plus the shared service contract remain authoritative. New work must obey the actual owner's local twelve rules.",
-    "Domain-owned report/PDF content, specialist layout and export decisions never become shared providers. The central report_export_print service supplies only generic rendering, pagination, printing and download. Existing file-level anchors do not establish semantic ownership for all symbols.",
-    "Nutrition source water (water.js, nutrition_water*) is not the independent water laboratory.",
-    "Climate and independent water lab must not send scientific data or commands into Nutrition, tanks or PLC. Dashboard/Atlas read-only displays are allowed.",
-    "Soil/tissue validated context transfers to nutrition are optional, default-off; no automatic physical command.",
-    "Industrial safety gates and scientific banks are protected against automatic edits.",
-    "New domain work belongs under its dedicated roots. Existing shared-parent modules need explicit ownership; a shared parent does not establish a shared provider.",
-    "Shared translation runtime, palette, typography, storage and shell remain central. File-path classification is not semantic acceptance."
+    "One central master and nine domain maps in reports; no additional architecture maps or development reports in main.",
+    "Report/PDF generation, layout, printing and pagination belong to the domain. Shared report engines are forbidden.",
+    "All domain bridges forbidden, including public interfaces. Soil and tissue to nutrition remain disabled; require explicit owner authorization to activate.",
+    "Preserve real scientific equations, unit consistency, safety, user data and regression. No new research or perfect physical prediction as completion requirement."
   ],
   "central_services": {
     "language_translation": [
@@ -679,17 +673,6 @@
       "src/horticalc/validation.py",
       "frontend/i18n/units.js"
     ],
-    "report_export_print": [
-      "frontend/app/report_export.js",
-      "frontend/app/report_pages.js",
-      "frontend/app/report_table_pdf.js",
-      "frontend/app/report_text_pdf.js",
-      "frontend/app/farmer_report.js",
-      "frontend/app/farmer_report_format.js",
-      "frontend/app/science_report_export.js",
-      "frontend/app/download.js",
-      "frontend/styles/lab-report.css"
-    ],
     "api_transport_runtime": [
       "frontend/app/api.js",
       "frontend/runtime/**",
@@ -713,7 +696,6 @@
     ],
     "graphics": [
       "frontend/app/graphics.js",
-      "frontend/app/report_visuals.js",
       "frontend/app/gestures.js"
     ],
     "calendar": [
@@ -721,6 +703,9 @@
       "frontend/app/civil_day.js",
       "frontend/app/solar_calendar.js",
       "frontend/i18n/solar_calendar.js"
+    ],
+    "file_download": [
+      "frontend/app/download.js"
     ]
   },
   "domain_free_modules": [
@@ -736,7 +721,7 @@
     "frontend/runtime/json.js",
     "frontend/request_gate.js"
   ],
-  "central_service_policy": "One owner per domain. Translation content, scientific thresholds, chart inputs and report projections stay with the domain. Each domain owns its report, PDF content, layout and export decisions. Shared print primitives provide rendering and download only.",
+  "central_service_policy": "Each domain owns its complete report and PDF code, printing and pagination. No inter-domain import or data/control bridge is authorized; soil/tissue to nutrition are locked off pending owner approval. Central generic primitives only.",
   "auto_move_rules": [
     {
       "source": "frontend/app/climate_*.js",
@@ -944,12 +929,12 @@
     "layout_spacing_shell": "چیدمان و پوسته",
     "storage_archive": "ذخیره‌سازی",
     "units_format_validation": "واحدها و اعتبارسنجی",
-    "report_export_print": "ابزار عمومی چاپ و خروجی",
     "api_transport_runtime": "رابط و انتقال API",
     "activation_security": "امنیت و احراز هویت",
     "dom_notifications_components": "اجزای رابط کاربری",
     "graphics": "موتور ترسیم گرافیکی",
-    "calendar": "تقویم و تاریخ"
+    "calendar": "تقویم و تاریخ",
+    "file_download": "دانلود فایل آماده"
   },
   "service_anchors": {
     "language_translation": "frontend/i18n/runtime.js",
@@ -958,12 +943,12 @@
     "layout_spacing_shell": "frontend/app/shell.js",
     "storage_archive": "frontend/app/storage.js",
     "units_format_validation": "frontend/app/units.js",
-    "report_export_print": "frontend/app/report_export.js",
     "api_transport_runtime": "frontend/runtime/json.js",
     "dom_notifications_components": "frontend/app/dom.js",
     "activation_security": "src/horticalc/activation.py",
     "graphics": "frontend/app/graphics.js",
-    "calendar": "frontend/app/civil_day.js"
+    "calendar": "frontend/app/civil_day.js",
+    "file_download": "frontend/app/download.js"
   },
   "compatibility_reexports": {
     "src/horticalc/core.py": [
@@ -1598,5 +1583,16 @@
         "contract": "Native inset override with CSS env() and pixel fallback"
       }
     }
-  }
+  },
+  "forbidden_shared_reports": [
+    "frontend/app/report_export.js",
+    "frontend/app/report_pages.js",
+    "frontend/app/report_table_pdf.js",
+    "frontend/app/report_text_pdf.js",
+    "frontend/app/farmer_report.js",
+    "frontend/app/farmer_report_format.js",
+    "frontend/app/science_report_export.js",
+    "frontend/styles/lab-report.css",
+    "frontend/app/report_visuals.js"
+  ]
 }

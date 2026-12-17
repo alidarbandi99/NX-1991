@@ -31,7 +31,7 @@ try:
 except (OSError, subprocess.SubprocessError):
     pass
 PROFILE = json.loads((HOME / "ownership.json").read_text())
-SKIP = {".git", "node_modules", "__pycache__", ".venv", "dist", "build"}
+SKIP = {".git", "node_modules", "__pycache__", ".venv", "dist", "build", ".reports-checkout", ".audit-tools-checkout", ".pytest_cache", ".ruff_cache"}
 TEXT = {
     ".py",
     ".js",
@@ -193,16 +193,7 @@ def review_contracts(issues, files):
         if not all(path in files and files[path] == registry["sha256"].get(path) for path in proof["sources"]):
             continue
         kind = item["kind"]
-        if kind == "cross-domain-interface-review":
-            edge = item["evidence"]
-            if (
-                not item["known_public"]
-                or item["interface_status"] != "declared-symbol"
-                or edge["to"] not in proof["sources"]
-                or not edge["bindings"]
-            ):
-                continue
-        elif kind not in {"generated-asset-review", "dynamic-reference-review", "token-definition-review"}:
+        if kind not in {"generated-asset-review", "dynamic-reference-review", "token-definition-review"}:
             continue
         reviews[item["id"]] = dict(disposition="CONTRACT", **proof)
     return reviews
@@ -498,11 +489,15 @@ def scan(root):
     for path in sorted(domain_free):
         if file_owners.get(path) != "shared":
             issue("missing-shared-module", path, 0, "Expected a shared infrastructure module")
+    for path in PROFILE.get("forbidden_shared_reports", ()):
+        if path in files:
+            issue("shared-report-forbidden", path, 0, "Report/PDF code must belong to a domain")
     for e in edges:
         a, b = owner(e["from"]), owner(e["to"])
         if e["from"] in domain_free and b in PROFILE["domain_order"]:
             issue("domain-import-in-infrastructure", e["from"], e["line"], e, canonical_owner=b)
         if a != b and a not in ("shared", "evidence", "unknown") and b not in ("shared", "evidence", "unknown"):
+            issue("unauthorized-domain-bridge", e["from"], e["line"], e, canonical_owner=b)
             allowed = PROFILE.get("public_symbols", {}).get(e["to"])
             public = e["to"] in PROFILE["domains"][b]["public"]
             invalid = []
@@ -866,9 +861,9 @@ def write_json(path, obj):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__)
-    a.add_argument("mode", choices=["audit", "repair", "verify", "guard"])
+    a.add_argument("mode", choices=["audit", "repair", "verify", "guard", "strict"])
     a.add_argument("source", type=Path)
-    a.add_argument("--report", type=Path, required=True)
+    a.add_argument("--report", type=Path)
     a.add_argument("--output", type=Path)
     a.add_argument("--moves", type=Path)
     a.add_argument("--baseline", type=Path)
@@ -879,6 +874,22 @@ def main():
     args = a.parse_args()
     src = args.source.resolve()
     out = args.output.resolve() if args.output else None
+    if args.mode == "strict":
+        if not src.is_dir() or args.report or args.output or args.moves or args.baseline or args.auto_tokens or args.auto_moves:
+            a.error("strict requires a source directory and creates no reports")
+        result, _ = scan(src)
+        prohibited = {"unauthorized-domain-bridge", "shared-report-forbidden", "private-path-import",
+                      "private-symbol-import", "domain-import-in-infrastructure", "domain-import-in-renderer",
+                      "dependency-cycle-review", "parse-error", "unresolved-js-import",
+                      "unresolved-python-import", "unresolved-markup-reference", "missing-service-provider",
+                      "missing-domain-owner", "provider-ownership-conflict", "domain-resource-missing-or-misplaced",
+                      "duplicate-domain-resource"}
+        findings = [item for item in result["issues"] if item["kind"] in prohibited]
+        for item in findings:
+            print(f'FORBIDDEN: {item["kind"]}: {item["path"]}:{item["line"]}', file=sys.stderr)
+        return 2 if findings else 0
+    if not args.report:
+        a.error("--report is required outside strict mode")
     rp = args.report.resolve()
     if src.is_dir() and (rp.is_relative_to(src) or (out and (out.is_relative_to(src) or src.is_relative_to(out)))):
         raise ValueError("Report/output must be outside input directory")
@@ -910,6 +921,8 @@ def main():
             after, _ = scan(work)
             fail_kinds = {
                 "compatibility-reexport-review",
+                "unauthorized-domain-bridge",
+                "shared-report-forbidden",
                 "private-path-import",
                 "domain-import-in-infrastructure",
                 "missing-shared-module",
