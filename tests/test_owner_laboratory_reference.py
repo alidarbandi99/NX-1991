@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1] / "reference-data" / "laboratory"
+ROOT = Path(__file__).resolve().parent / "fixtures" / "laboratory"
 WATER = json.loads((ROOT / "irrigation-water" / "measurements.json").read_text(encoding="utf-8"))["records"]
 SOIL = json.loads((ROOT / "soil" / "measurements.json").read_text(encoding="utf-8"))["records"]
 

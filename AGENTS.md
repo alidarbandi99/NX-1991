@@ -66,6 +66,8 @@ See [Contributing](CONTRIBUTING.md) and [release instructions](RELEASE.md). Run 
 
 ## Owner's source history rule
 
+Owner directive (2026-12-17): Keep read-only scientific literature, obsolete handoffs, and development reports outside main in the dedicated [reports branch](https://github.com/hydrobuddyor2-maker/Ali/tree/reports/reports). Never execute or develop product code from that branch, merge it into main, or add runtime dependencies on it. Keep executable scientific banks and source provenance needed by the product in their owner locations. Test-only sample data belongs in tests/fixtures, not runtime banks. Keep current architecture contracts and required build/test infrastructure in main, but exclude them from distributed runtime. For practical agricultural software, nominal documented composition and finite regression gates suffice; optional research and natural measurement uncertainty are not open architecture defects. Maintain real numerical correctness and safety constraints.
+
 Ali/main is the only development source. The owner has retired duplicate page-code snapshots. Do not recreate `archive/page-codes/` or other parallel page source copies. Recover approved earlier source through Git history. Keep current design contracts, essential reference assets, scientific evidence and required acceptance fixtures. Store temporary development reports as CI artifacts, not runtime files. Do not use ChatGPT Library or integrate unapproved redesigns.
 
 ## Bank-backed selections and real values (all pages)

@@ -11,7 +11,7 @@ import pytest
 from tests.test_nutrition_formula_matrix import ALLOWED
 
 ROOT = Path(__file__).resolve().parents[1]
-WATER_REFERENCE = ROOT / "reference-data/laboratory/irrigation-water/measurements.json"
+WATER_REFERENCE = ROOT / "tests/fixtures/laboratory/irrigation-water/measurements.json"
 WATERS = json.loads(WATER_REFERENCE.read_text(encoding="utf-8"))["records"]
 EQ_MASS = {"Ca": 40.078 / 2, "Mg": 24.305 / 2, "Na": 22.98977, "Cl": 35.45, "HCO3": 61.0168, "SO4": 96.0626 / 2}
 
