@@ -20,10 +20,12 @@
 - `frontend/fonts/**`
 - `frontend/styles/agrinest-palette.css`
 - `frontend/styles/base.css`
+- `frontend/styles/base-locale.css`
 
 ### layout_spacing_shell
 - `frontend/styles/detail-workspaces.css`
 - `frontend/styles/base.css`
+- `frontend/styles/base-locale.css`
 - `frontend/styles/components.css`
 - `frontend/styles/shell.css`
 - `frontend/styles/mobile-shell.css`

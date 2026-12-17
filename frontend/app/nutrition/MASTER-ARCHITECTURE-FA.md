@@ -10,6 +10,7 @@
 
 ## ریشه‌های مالکیت موجود
 - `frontend/app/nutrition/`
+- `frontend/app/nutrition/solver-base.css` — قواعد پایه اختصاصی حل‌گر و آب تغذیه؛ ترتیب cascade در پوسته حفظ شود.
 - `src/horticalc/nutrition/`
 - `api/nutrition_payload.py`
 - `data/nutrient_solutions/`
