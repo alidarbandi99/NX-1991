@@ -1,7 +1,7 @@
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { svgNode } from "../graphics.js";
 import { formatFixedDecimal, numberFormatter } from "../formatting.js";
-import { dateFormatter, localTimestamp } from "../civil_day.js";
+import { dateFormatter, localDateTime, localTimestamp } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
 import { bindSwipe } from "../gestures.js";
 import { LAND_REPORTS_CHANGE, listReports, rasterIndex } from "../atlas/read_v1.js";
@@ -442,8 +442,7 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
     const chooseField = fieldDialog.querySelector("button[data-dashboard-route=\"map\"], button[data-dashboard-route=\"home-field\"]");
     if (chooseField) chooseField.dataset.dashboardRoute = fieldDialog.dataset.navigationKey === "full" ? "map" : "home-field";
     updateFieldLog();
-    const now = new Date();
-    q("dashboardIrrigationTime").value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    q("dashboardIrrigationTime").value = localDateTime();
     q("dashboardFieldLogStatus").textContent = "";
   }
   fieldDialog.addEventListener("agrinest:dialog-replay", event => { prepareFieldDialog(event.detail); });

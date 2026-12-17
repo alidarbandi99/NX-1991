@@ -1,13 +1,10 @@
+import { validDay } from "../civil_day.js";
 import { svgNode as svg } from "../graphics.js";
 import { bindScientificViewport } from "../gestures.js";
 // Descriptive history of validated laboratory inputs; never infers nutrient targets or doses.
 
 const normalize = value => String(value ?? "").trim().toLowerCase();
-export function validSamplingDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const time = Date.parse(value + "T00:00:00Z");
-  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
-}
+export { validDay as validSamplingDate };
 export function filterTissueHistory(entries, query) {
   const needle = normalize(query);
   return entries.filter(entry => entry && typeof entry.name === "string" && entry.input &&
@@ -21,7 +18,7 @@ export function tissueHistoryComparison(entries, anchor, key) {
     const input = entry?.input;
     return input && input.reference_id === base.reference_id && normalize(input.cultivar) === normalize(base.cultivar)
       && normalize(entry.samplingGroup) === group && input.sample_matches_reference === true && input.possible_spray_contamination === false
-      && validSamplingDate(entry.samplingDate) && Number.isFinite(input.composition?.[key]) && input.composition[key] >= 0;
+      && validDay(entry.samplingDate) && Number.isFinite(input.composition?.[key]) && input.composition[key] >= 0;
   }).map(entry => ({ name: entry.name, date: entry.samplingDate, value: entry.input.composition[key] }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }

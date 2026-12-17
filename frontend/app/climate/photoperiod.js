@@ -1,42 +1,16 @@
+import { solarDateParts, parseCalendarDay } from "../solar_calendar.js";
 import { dateFormatter } from "../civil_day.js";
 import { createElement as el } from "../dom.js";
 import { parseAssayInput } from "../formatting.js";
 import { reportDial, reportVisuals, observationPlot } from "../report_visuals.js";
 import { printFarmerReport } from "../farmer_report.js";
 
-function solarParts(date) {
-  const fmt = dateFormatter("en-u-ca-persian-nu-latn", {
-    timeZone:"UTC", year:"numeric", month:"numeric", day:"numeric",
-  });
-  if (fmt.resolvedOptions().calendar !== "persian") throw new RangeError("calendar");
-  const parts = Object.fromEntries(fmt.formatToParts(date).map(p => [p.type, Number(p.value)]));
-  return [parts.year, parts.month, parts.day];
-}
-
-// Invert the same platform calendar used for display. Never guess the leap day.
 export function journalDate(raw) {
-  const parts = raw.trim().split(/[-/]/);
-  if (parts.length !== 3 || !parts.every(part => /^[0-9۰-۹٠-٩]+$/.test(part))) throw new RangeError("date");
-  const [y,m,d] = parts.map(parseAssayInput);
-  if (y >= 1900 && y <= 2100) {
-    const iso = new Date(Date.UTC(y,m-1,d)).toISOString().slice(0,10);
-    if (iso !== [y,String(m).padStart(2,"0"),String(d).padStart(2,"0")].join("-")) throw new RangeError("date");
-    return iso;
-  }
-  if (y < 1278 || y > 1479 || !m || !d || m > 12 || d > 31) throw new RangeError("date");
-  let lo = Date.UTC(y+621,2,18)/86400000, hi = lo+372;
-  while (lo <= hi) {
-    const mid = Math.floor((lo+hi)/2), date = new Date(mid*86400000);
-    const [year,month,day] = solarParts(date);
-    const diff = year-y || month-m || day-d;
-    if (!diff) return date.toISOString().slice(0,10);
-    if (diff < 0) lo=mid+1; else hi=mid-1;
-  }
-  throw new RangeError("date");
+  return parseCalendarDay(raw, { gregorian: [1900, 2100], persian: [1278, 1479] });
 }
 
 export function solarSeason(iso, latitude) {
-  const month = solarParts(new Date(iso))[1];
+  const month = solarDateParts(new Date(iso)).month;
   return ["spring","summer","autumn","winter"][(Math.floor((month-1)/3)+(latitude<0?2:0))%4];
 }
 

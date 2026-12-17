@@ -1,3 +1,4 @@
+import { validDay } from "../civil_day.js";
 import { fetchExternal } from "../../runtime/external.js";
 import { validateRaster } from "./land_raster.js";
 import { bounds, areaHectares, png, validateSnapshot, validatePolygon, polygonAreaHectares, samePolygon } from "./land_core.js";
@@ -71,7 +72,7 @@ export function mapPoint(box,x,y) {
 export function cornerBounds(a,b) { return bounds(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])); }
 
 function validDates(start,end) {
-  return [start,end].every(v => /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0,10) === v) &&
+  return [start,end].every(validDay) &&
     start <= end && Date.parse(end)-Date.parse(start) <= 366*86400000;
 }
 export function eopfURL(box,start,end) {

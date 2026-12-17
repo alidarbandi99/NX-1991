@@ -1,3 +1,4 @@
+import { validDay } from "../civil_day.js";
 export const climateMeasurementFields = Object.freeze([
   ["air_temp_c", "°C"], ["rh_percent", "%"], ["leaf_temp_c", "°C"],
   ["ppfd_umol_m2_s", "µmol/m²/s"], ["illuminance_lux", "lux"], ["co2_ppm", "ppm"],
@@ -82,8 +83,7 @@ export const physicsFields = [
 
 // Read-only integration boundary. Preserve the timestamp's local journal day.
 export async function readClimateDayV1(api, {day, zone, station = ""}, unavailable) {
-  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
-      !Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0,10) !== day ||
+  if (!validDay(day) ||
       typeof zone !== "string" || !zone.trim() || zone.length > 80 ||
       typeof station !== "string" || station.length > 80) throw new TypeError(unavailable);
   const query = new globalThis.URLSearchParams({day, zone, station});

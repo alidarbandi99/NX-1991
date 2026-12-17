@@ -1,3 +1,4 @@
+import { validDay } from "../civil_day.js";
 import { fetchExternal } from "../../runtime/external.js";
 // Independent remote sensing module. Only explicitly requested fixed-provider GETs.
 export const EARTH = "https://earth-search.aws.element84.com/v1";
@@ -27,9 +28,7 @@ export function areaHectares(box) {
 
 export function sentinelURL(box, start, end, provider = "earth") {
   bounds(...box);
-  const valid = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
-  if (!valid(start) || !valid(end) || start > end ||
+  if (!validDay(start) || !validDay(end) || start > end ||
       Date.parse(end) - Date.parse(start) > 366 * 86400000) throw new Error("invalidDates");
   if (!["earth","planetary"].includes(provider)) throw new Error("invalidProvider");
   const url = new URL(provider === "earth" ? EARTH + "/collections/" + COLLECTION + "/items" : PLANETARY + "/search");

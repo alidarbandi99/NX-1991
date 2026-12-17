@@ -1,3 +1,4 @@
+import { validDay } from "../civil_day.js";
 // Presentation helpers only: do not modify the scientific engine or reported values.
 export function sampleId() {
   const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
@@ -50,11 +51,7 @@ export function searchWaterSamples(samples, query) {
 }
 export function waterHistorySeries(samples, source, keys) {
   if (!source) return [];
-  const dated = samples.filter(sample => {
-    if (waterSourceKey(sample) !== source || !/^\d{4}-\d{2}-\d{2}$/.test(sample.date || "")) return false;
-    const time = Date.parse(sample.date + "T00:00:00Z");
-    return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === sample.date;
-  }).sort((a,b) => a.date.localeCompare(b.date));
+  const dated = samples.filter(sample => waterSourceKey(sample) === source && validDay(sample.date)).sort((a,b) => a.date.localeCompare(b.date));
   return keys.map(key => ({ key, points: dated.map(sample => ({
     date: sample.date, id: sample.id, value: Number.isFinite(sample.measurements?.[key]) && sample.measurements[key] >= 0 ? sample.measurements[key] : null,
   })) })).filter(series => series.points.some(point => point.value !== null));

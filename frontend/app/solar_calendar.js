@@ -1,4 +1,4 @@
-import { numberFormatter } from "./formatting.js";
+import { numberFormatter, parseAssayInput } from "./formatting.js";
 import { solarTitle, solarDays, solarCaptions } from "../i18n/solar_calendar.js";
 import { dateFormatter, localDateTime, localDay, validDay } from "./civil_day.js";
 
@@ -14,7 +14,8 @@ const fullDate = dateFormatter("fa-IR-u-ca-persian", {
 });
 const digits = numberFormatter("fa-IR");
 
-function dateParts(timestamp) {
+export function solarDateParts(timestamp) {
+  if (numericDate.resolvedOptions().calendar !== "persian") throw new RangeError("calendar");
   return Object.fromEntries(numericDate.formatToParts(timestamp)
     .filter(({ type }) => ["year", "month", "day"].includes(type))
     .map(({ type, value }) => [type, Number(value)]));
@@ -24,14 +25,36 @@ function isoDay(timestamp) {
   return new Date(timestamp).toISOString().slice(0, 10);
 }
 
+// Invert the same platform calendar used for display. Never guess the leap day.
+export function parseCalendarDay(raw, { gregorian, persian }) {
+  const parts = raw.trim().split(/[-/]/);
+  if (parts.length !== 3 || !parts.every(part => /^[0-9۰-۹٠-٩]+$/.test(part))) throw new RangeError("date");
+  const [y,m,d] = parts.map(parseAssayInput);
+  if (y >= gregorian[0] && y <= gregorian[1]) {
+    const iso = isoDay(Date.UTC(y,m-1,d));
+    if (iso !== [y,String(m).padStart(2,"0"),String(d).padStart(2,"0")].join("-")) throw new RangeError("date");
+    return iso;
+  }
+  if (y < persian[0] || y > persian[1] || !m || !d || m > 12 || d > 31) throw new RangeError("date");
+  let lo = Date.UTC(y+621,2,18)/dayMs, hi = lo+372;
+  while (lo <= hi) {
+    const mid = Math.floor((lo+hi)/2), date = new Date(mid*dayMs);
+    const {year,month,day} = solarDateParts(date);
+    const diff = year-y || month-m || day-d;
+    if (!diff) return isoDay(date);
+    if (diff < 0) lo=mid+1; else hi=mid-1;
+  }
+  throw new RangeError("date");
+}
+
 export function solarMonth(iso, direction = 0) {
   if (!validDay(iso)) throw new RangeError("Invalid calendar date");
   const date = Date.parse(iso);
-  const currentStart = date - (dateParts(date).day - 1) * dayMs;
+  const currentStart = date - (solarDateParts(date).day - 1) * dayMs;
   const anchor = direction < 0 ? currentStart - dayMs : direction > 0 ? currentStart + 32 * dayMs : currentStart;
-  const start = anchor - (dateParts(anchor).day - 1) * dayMs;
+  const start = anchor - (solarDateParts(anchor).day - 1) * dayMs;
   return Array.from({ length: 31 }, (_, index) => start + index * dayMs)
-    .filter(timestamp => dateParts(timestamp).month === dateParts(start).month)
+    .filter(timestamp => solarDateParts(timestamp).month === solarDateParts(start).month)
     .map(isoDay);
 }
 
@@ -84,7 +107,7 @@ export function mountSolarCalendar(i18n) {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.date = iso;
-      button.textContent = digits.format(dateParts(Date.parse(iso)).day);
+      button.textContent = digits.format(solarDateParts(Date.parse(iso)).day);
       button.setAttribute("aria-label", fullDate.format(Date.parse(iso)));
       button.setAttribute("aria-pressed", String(active.value.slice(0, 10) === iso));
       if (iso === localDay()) button.setAttribute("aria-current", "date");

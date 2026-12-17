@@ -1,10 +1,9 @@
+import { localDateTime as localTime } from "../civil_day.js";
 import { parseAssayInput } from "../formatting.js";
 import { climateDetailText } from "./climate_v4_messages.js";
 import { lightPairs } from "./climate_shared_context.js";
 
-export function localTime(date) {
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-}
+export { localTime };
 
 function readingTime(value) {
   const date = new Date(value);
