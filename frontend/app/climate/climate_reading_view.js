@@ -35,12 +35,13 @@ export function createReadingView({ q, t, i18n, formatNumber, element, cropLabel
     dial.append(ring, element("strong", formatNumber(value)), element("span", "kPa"), range, meter);
     const metrics = element("div");
     metrics.append(element("h3", t(metric)));
-    for (const [key, unit] of [
+    for (const [key, unit, digits] of [
       ...physicsFields,
       ["leaf_dewpoint_margin_c", "°C"],
     ]) {
-      metrics.append(element("p", `${t(key)} · ${formatNumber(data.physics[key])} ${unit}`));
+      metrics.append(element("p", `${t(key)} · ${formatNumber(data.physics[key], digits)} ${unit}`));
     }
+    if (data.physics.humidity_ratio_kg_kg_dry_air == null) metrics.append(element("p", t("humidityRatioPressureMissing")));
     summary.append(dial, metrics);
     const meta = element("section");
     meta.className = "cl-report-meta";
@@ -143,10 +144,16 @@ export function renderExpert(expert, root, t, formatNumber, element) {
   for (const key of expert.missing_documented_ranges || []) root.append(element("p",t(key)+" · "+t("climateMissingRange")));
   for (const row of expert.diagnoses) {
     root.append(element("p", t(row.metric) + ": " + formatNumber(row.value) + " " + row.unit +
-      " | " + t("expert_" + row.status) + " | " + formatNumber(row.min) + "–" + formatNumber(row.max)));
+      " | " + t("expert_" + row.status) + " | " + formatNumber(row.min) + "–" + formatNumber(row.max)
+      + (row.reference ? " | " + t("targetSource") + " · " + row.reference : "")));
   }
   for (const row of expert.actions) {
     appendExpertAction(root, row, t, formatNumber, element);
   }
+  if (expert.actions.some(a => a.code === "vpd_rh_correction") &&
+      expert.actions.some(a => a.code === "vpd_leaf_temperature_alternative"))
+    root.append(element("p", t("expertAlternatives")));
+  const co2Review = expert.co2_enrichment_review;
+  if (co2Review) root.append(element("p", t("co2Review_" + co2Review.reason)));
   if (expert.constraint_conflict) root.append(element("p", t("expertConflict")));
 }

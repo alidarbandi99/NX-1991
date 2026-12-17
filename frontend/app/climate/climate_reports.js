@@ -5,6 +5,7 @@ import { textReportPdf } from "../report_export.js";
 import { localReports } from "./report_archive.js";
 import { climateText, settingsLabel } from "./climate_v4_messages.js";
 import { reportFields, physicsFields } from "./climate_shared_context.js";
+import { renderExpert } from "./climate_reading_view.js";
 
 export function mountClimateReports({
   q, t, i18n, formatNumber, session, calculate, element, getDayReport, getSavedReport, getJournalRevision,
@@ -32,10 +33,12 @@ export function mountClimateReports({
       for(const [key,unit] of reportFields){
         if(Number.isFinite(r[key]))host.append(element("p",settingsLabel(i18n,key)+" · "+formatNumber(r[key])+" "+unit));
       }
-      for(const [key,unit] of physicsFields){
-        if(Number.isFinite(p[key]))host.append(element("p",t(key)+" · "+formatNumber(p[key])+" "+unit));
+      for(const [key,unit,digits] of physicsFields){
+        if(Number.isFinite(p[key]))host.append(element("p",t(key)+" · "+formatNumber(p[key],digits)+" "+unit));
       }
+      if(p.humidity_ratio_kg_kg_dry_air==null)host.append(element("p",t("humidityRatioPressureMissing")));
       for(const advice of report.decision_support?.advice||[])host.append(element("p",t(advice.code)));
+      if(report.expert)renderExpert(report.expert,host,t,formatNumber,element);
       }
       const daily=report.daily_light ?? (dayReport?.day===r.timestamp.slice(0,10)?dayReport:null);
       if(Number.isFinite(daily?.dli_mol_m2_day))host.append(element("p",i18n.t("climateUi.report.dailyLight", { value: formatNumber(daily.dli_mol_m2_day) })));

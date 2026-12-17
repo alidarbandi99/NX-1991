@@ -74,7 +74,11 @@ export const lightPairs = Object.freeze([
   ["outside", "outside_ppfd_umol_m2_s", "outside_illuminance_lux", "outdoor_light_spectrum"],
 ]);
 export const reportFields = climateMeasurementFields.filter(([key]) => !key.startsWith("leaf_vpd_target_"));
-export const physicsFields = [["air_vpd_kpa", "kPa"], ["leaf_vpd_kpa", "kPa"], ["dewpoint_c", "°C"]];
+export const physicsFields = [
+  ["air_vpd_kpa", "kPa"], ["leaf_vpd_kpa", "kPa"], ["dewpoint_c", "°C"],
+  ["saturation_vapor_pressure_kpa", "kPa"], ["actual_vapor_pressure_kpa", "kPa"],
+  ["absolute_humidity_g_m3", "g/m³"], ["humidity_ratio_kg_kg_dry_air", "kg/kg", 5],
+];
 
 // Read-only integration boundary. Preserve the timestamp's local journal day.
 export async function readClimateDayV1(api, {day, zone, station = ""}, unavailable) {

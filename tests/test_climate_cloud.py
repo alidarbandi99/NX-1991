@@ -135,3 +135,25 @@ def test_farmer_advice_uses_validated_targets_and_condensation():
     assert "نقطه شبنم" in text and "دریچه‌ها" in text and "سرعت باد" in text
     assert "تخمین طیفی از لوکس" in text
     assert report["automatic_actuator_commands"] == []
+
+
+def test_cloud_context_includes_psychrometrics_and_equipment_but_no_user_identifiers():
+    reading = ManualClimateReading(
+        timestamp="2026-12-17T12:00:00+03:30", zone_id="PRIVATE-ZONE",
+        station_id="PRIVATE-STATION", crop="pepper", period="day",
+        air_temp_c=25, rh_percent=65, leaf_temp_c=23,
+        ppfd_umol_m2_s=0, co2_ppm=350, ventilation_on=False, heating_on=True,
+        rootzone_substrate="PRIVATE-SUBSTRATE",
+        reference_limits={"co2_ppm": {"min": 700, "max": 900, "reference": "PRIVATE-REFERENCE"}},
+    )
+    context = _scientific_context(analyze_manual(reading))
+    assert context["scope"] == "validated_manual_snapshot_not_a_daily_time_series"
+    assert context["crop"] == "pepper" and context["period"] == "day"
+    assert context["equipment_states"]["ventilation_on"] is False
+    assert context["equipment_states"]["cooling_on"] is None
+    assert context["physics"]["absolute_humidity_g_m3"] > 0
+    assert context["physics"]["humidity_ratio_kg_kg_dry_air"] is None
+    assert context["co2_enrichment_review"]["reason"] == "no_measured_light"
+    assert context["light"]["inside"]["ppfd_umol_m2_s"] == 0
+    assert context["dli_mol_m2_day"] is None
+    assert "PRIVATE" not in repr(context)

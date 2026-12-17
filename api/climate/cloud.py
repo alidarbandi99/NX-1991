@@ -105,7 +105,26 @@ def _scientific_context(report):
     reading = report["reading"]
     physics = report["physics"]
     light = report["light_snapshot"]
+    expert = report["expert"]
+    co2_review = expert.get("co2_enrichment_review")
     return {
+        "scope": "validated_manual_snapshot_not_a_daily_time_series",
+        "crop": reading.get("crop"),
+        "period": reading.get("period"),
+        "equipment_states": {
+            key: reading.get(key)
+            for key in ("heating_on", "ventilation_on", "cooling_on", "shading_on", "supplemental_light_on")
+        },
+        "evidence_gaps": {
+            "measurements": expert["required_measurements"],
+            "context": expert["required_context"],
+            "documented_ranges": expert.get("missing_documented_ranges", []),
+        },
+        "constraint_conflict": expert["constraint_conflict"],
+        "co2_enrichment_review": (
+            {key: co2_review[key] for key in ("reason", "ppfd_umol_m2_s", "ventilation_on")}
+            if co2_review else None
+        ),
         "measurements": {key: reading[key] for key in numeric_fields if reading.get(key) is not None},
         "physics": {
             key: physics.get(key)
@@ -113,13 +132,21 @@ def _scientific_context(report):
                 "air_vpd_kpa",
                 "leaf_vpd_kpa",
                 "dewpoint_c",
+                "leaf_dewpoint_margin_c",
                 "leaf_condensation_possible",
+                "saturation_vapor_pressure_kpa",
+                "actual_vapor_pressure_kpa",
+                "absolute_humidity_g_m3",
+                "humidity_ratio_kg_kg_dry_air",
+                "atmospheric_pressure_kpa",
             )
         },
         "light": {
             location: {
                 "ppfd_umol_m2_s": light[location]["ppfd_umol_m2_s"],
                 "method": light[location]["method"],
+                "spectrum": light[location].get("spectrum"),
+                "lux_per_ppfd": light[location].get("lux_per_ppfd"),
             }
             for location in ("inside", "outside")
         },
@@ -146,7 +173,10 @@ def _remote_choice(provider, key, actions, diagnoses, context):
                 "role": "system",
                 "content": (
                     "Order all supplied greenhouse actions, with lowest numerical priority first. "
-                    "Within each equal priority, rank the most useful actions first. "
+                    "Within each equal priority, rank the most useful actions first using the validated scientific context. "
+                    "Respect missing evidence, condensation, measured light, and CO2 constraints. "
+                    "Conditional humidity and leaf-temperature alternatives are not simultaneous instructions. "
+                    "Never infer daily light from a single reading or assume an unknown equipment state. "
                     'Return only JSON with one key "action_indices", an array of all zero-based indices, '
                     "each exactly once. Do not invent settings or issue hardware commands."
                 ),
