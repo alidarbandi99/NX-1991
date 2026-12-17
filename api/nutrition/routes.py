@@ -38,6 +38,9 @@ from fastapi import APIRouter
 from api.nutrition.preferences_v1 import NutritionPreferencesV1, nutrition_updates
 
 
+SESSION_PREFIXES = ("/nutrition/preferences", "/solver-history", "/fertilizers", "/water-profiles", "/nutrient-solutions", "/molar-masses", "/recipes", "/stock-solutions")
+AUTOMATION_ROUTES = ("/calculate", "/solve")
+
 router = APIRouter()
 router.include_router(nutrition_router)
 

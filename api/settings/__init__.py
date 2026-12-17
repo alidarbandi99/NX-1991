@@ -28,6 +28,8 @@ class PreferencesPayload(BaseModel, extra="forbid"):
     liquid_dose_unit: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
 
 
+SESSION_PREFIXES = ("/preferences",)
+
 router = APIRouter()
 _lock = threading.RLock()
 _options = load_preference_options(app_root() / "frontend")

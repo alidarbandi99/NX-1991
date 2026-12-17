@@ -13,6 +13,8 @@ from horticalc.tissue.plant_tissue import (
 )
 from horticalc.tissue.tissue_diagnosis import DiagnosisRequest, diagnose, references
 
+SESSION_PREFIXES = ("/plant-tissue",)
+
 router = APIRouter(prefix="/plant-tissue")
 
 

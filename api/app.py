@@ -8,7 +8,10 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
-from api.science_modules import router as science_router, initializers, available_domains
+from api.science_modules import (
+    automation_routes, available_domains, initializers, native_only_routes,
+    router as science_router, session_prefixes,
+)
 from horticalc import __version__
 from horticalc.activation import ActivationUnavailable, InvalidActivationToken, activation_token_configured, configure_activation_token, request_activation, validate_activation_token
 from horticalc.paths import app_root
@@ -19,34 +22,11 @@ from api.science_payload import _validation_details
 MAX_REQUEST_BODY_BYTES = 1_048_576
 SESSION_COOKIE_NAME = "horticalc_session"
 SESSION_TOKEN_ENV = "HORTICALC_SESSION_TOKEN"
-DESKTOP_ROUTE_PREFIXES = (
-    "/preferences",
-    "/nutrition/preferences",
-    "/solver-history",
-    "/fertilizers",
-    "/water-profiles",
-    "/nutrient-solutions",
-    "/molar-masses",
-    "/recipes",
-    "/stock-solutions",
-    "/plant-tissue",
-    "/soil-test",
-    "/water-test",
-    "/climate",
-)
-
-
-AUTOMATION_ROUTES = ("/calculate", "/solve")
-LOCAL_ROUTE_PREFIXES = ("/health", "/schema", *DESKTOP_ROUTE_PREFIXES, *AUTOMATION_ROUTES)
-NATIVE_ONLY_ROUTES = frozenset({
-    "/stock-solutions/modbus/connection-probe",
-    "/stock-solutions/modbus/monitor",
-    "/stock-solutions/gateway/windows-receipt-probe",
-})
+LOCAL_ROUTE_PREFIXES = ("/health", "/schema", *session_prefixes, *automation_routes)
 
 
 def local_route_allowed(path: str) -> bool:
-    return path.rstrip("/") not in NATIVE_ONLY_ROUTES and any(
+    return path.rstrip("/") not in native_only_routes and any(
         path == prefix or path.startswith(prefix + "/") for prefix in LOCAL_ROUTE_PREFIXES
     )
 
@@ -131,7 +111,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 
 
 def _is_desktop_route(path: str) -> bool:
-    return any(path == prefix or path.startswith(f"{prefix}/") for prefix in DESKTOP_ROUTE_PREFIXES)
+    return any(path == prefix or path.startswith(f"{prefix}/") for prefix in session_prefixes)
 
 
 @app.middleware("http")
@@ -150,7 +130,9 @@ async def desktop_session(request: Request, call_next):
         return response
 
     internal = _is_desktop_route(request.url.path)
-    if internal or request.url.path.rstrip("/") in AUTOMATION_ROUTES:
+    automation = any(request.url.path == route or request.url.path.startswith(route + "/")
+                     for route in automation_routes)
+    if internal or automation:
         # Sessionless loopback automation remains available to non-browser clients.
         if internal and not validate_activation_token(request.cookies.get(SESSION_COOKIE_NAME, "")):
             return JSONResponse(status_code=403, content={"detail": "Desktop session required"})

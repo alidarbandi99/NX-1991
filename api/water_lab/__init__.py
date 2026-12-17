@@ -10,6 +10,8 @@ from horticalc.reference_io import load_molar_masses
 from horticalc.water_lab import UNITS, USES, interpret_water_sample
 from horticalc.water_lab.report import EQUIVALENT_CHARGES
 
+SESSION_PREFIXES = ("/water-test",)
+
 router = APIRouter()
 
 

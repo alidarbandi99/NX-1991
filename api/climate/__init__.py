@@ -19,6 +19,8 @@ from horticalc.science_reference.climate_core.photoperiod import SolarRequest, a
 from horticalc.science_reference.climate_core.reference_bank import reference_bank
 from horticalc.science_reference.climate_core.thermal_screen import ThermalScreen, thermal_screen
 
+SESSION_PREFIXES = ("/climate",)
+
 router = APIRouter()
 
 
