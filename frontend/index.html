@@ -439,7 +439,7 @@
         </details>
       </aside>
 
-      <dialog id="solverHistoryDialog" class="solver-history-dialog" aria-labelledby="solverHistoryDialogTitle">
+      <dialog id="solverHistoryDialog" class="app-detail-dialog solver-history-dialog" aria-labelledby="solverHistoryDialogTitle">
         <div class="solver-history-dialog-heading">
           <div>
             <h2 id="solverHistoryDialogTitle" data-i18n="history.detailTitle">Solver run</h2>
@@ -937,7 +937,7 @@
         </div>
         <div class="water-content">
           <p class="hint" data-i18n="water.hint">Save/load water profiles locally and account for the RO-water proportion.</p>
-          <div class="water-flow">
+          <div class="app-inline-flow water-flow">
             <div>
               <strong data-i18n="water.concentrationUnit">mg/L (approximately ppm for dilute water)</strong>
               <p class="hint" data-i18n="water.flowHint">Use the analysis from your laboratory. Complete the formula and review water excess before printing the recipe.</p>
@@ -1638,7 +1638,7 @@
       <button type="button" id="soilExport" disabled data-i18n="science.export">Export report (JSON)</button>
       <p id="soilStatus" role="status"></p><div id="soilResult" aria-live="polite"></div>
       <div class="actions" id="soilReportDownloadActions"><button type="button" id="soilReportPdf" disabled data-i18n="science.soilPdf">PDF report</button> <button type="button" id="soilReportDownload" disabled data-i18n="science.labReportDownload">Download farmer report</button><button type="button" id="soilReportPrint" disabled data-i18n="science.labReportPrint">Print farmer report</button></div>
-      <div class="water-flow">
+      <div class="app-inline-flow water-flow">
         <label><input id="soilNutritionEnabled" type="checkbox" disabled /> <span data-i18n="science.soilLink">Share soil report with nutrition (optional)</span></label>
         <p class="hint" data-i18n="science.soilCaution">Matched soil findings change numerical optimization priorities only; no inferred fertilizer rate.</p>
       </div>
@@ -1890,7 +1890,7 @@
       <div id="tissueComparisons"></div>
       <div id="tissueDiagnosisReport" aria-live="polite"></div>
       <div class="actions" id="tissueReportDownloadActions"><button type="button" id="tissueReportPdf" disabled data-i18n="tissue.reportPdf">PDF report</button> <button type="button" id="tissueReportDownload" disabled data-i18n="tissue.reportDownload">Download farmer report</button><button type="button" id="tissueReportPrint" disabled data-i18n="tissue.reportPrint">Print farmer report</button></div>
-      <div class="water-flow">
+      <div class="app-inline-flow water-flow">
         <label><input id="tissueNutritionEnabled" type="checkbox" disabled /> <span data-i18n="tissue.linkEnabled">Share tissue results with nutrition (optional)</span></label>
         <label id="tissuePriorityControl" hidden><span data-i18n="tissue.priority">Diagnostic influence</span>
           <select id="tissueNutritionPriority" disabled>
@@ -1906,7 +1906,7 @@
       </section>
     </main>
 
-    <dialog id="landAssessmentDialog" class="solver-history-dialog science-dialog" aria-labelledby="landAssessmentTitle">
+    <dialog id="landAssessmentDialog" class="app-detail-dialog solver-history-dialog science-dialog" aria-labelledby="landAssessmentTitle">
       <header class="detail-dialog-heading">
         <h2 id="landAssessmentTitle" data-i18n="land.title">Satellite land assessment</h2>
         <form method="dialog"><button data-i18n="tissue.close">Close</button></form>

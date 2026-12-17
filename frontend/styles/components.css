@@ -118,7 +118,7 @@ button:disabled:hover,
   scrollbar-color: var(--app-scrollbar-thumb) var(--app-scrollbar-track);
 }
 
-.solver-history-dialog {
+.app-detail-dialog {
   z-index: 20;
   box-sizing: border-box;
   width: min(54rem, calc((100vw / var(--app-ui-scale)) - 2rem));
@@ -132,11 +132,11 @@ button:disabled:hover,
   box-shadow: var(--app-shell-shadow);
 }
 
-.solver-history-dialog::backdrop {
+.app-detail-dialog::backdrop {
   background: color-mix(in srgb, var(--ag-background) 58%, transparent);
 }
 
-.water-flow {
+.app-inline-flow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -149,7 +149,7 @@ button:disabled:hover,
   border-radius: 8px;
 }
 
-.water-flow .hint {
+.app-inline-flow .hint {
   margin-block-end: 0;
 }
 
