@@ -9,14 +9,14 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = "37f967276036f2ab2c76fa07ba08e1bd3af01a26"
+REVISION = "cd0c949337732ed744dc3c94ebb832b2c2b50cda"
 FILES = {
     "scripts/acid_capacity_smoke_helpers.cjs": "f2ca413e8fc9b8492527a2d59bc06783bc5ae2e1",
     "scripts/acid_feedback_smoke.cjs": "3648cc9a2281bd657a78c5910317068dfce30e48",
     "scripts/architecture-manager/README-FA.md": "c3275be3c68ebae921fd07f97b1e95c761bf7c3c",
     "scripts/architecture-manager/README.md": "9e644d05413c0148533c66aeab45f1217263892a",
     "scripts/architecture-manager/manager.py": "559b1f4bd2a544386478debea2a08b8437c1c073",
-    "scripts/architecture-manager/ownership.json": "e5f9762620487a537f84c16fff06330de81c166e",
+    "scripts/architecture-manager/ownership.json": "065c0fdff2f3b36e07feac50474dec4dc7f1693d",
     "scripts/architecture-manager/parse_frontend.cjs": "886a10bff9f890b56b0c0caeddb805e4424f5259",
     "scripts/architecture-manager/repair_tokens.cjs": "777b427861a5af9afd3f5e4161fe6d4761f9b01e",
     "scripts/architecture-manager/run_auto.py": "ff1bc0b6483817b3a79c5a2d7759d109219bcc3e",
@@ -135,7 +135,7 @@ def restore(source: Path | None = None) -> None:
         if actual == digest:
             continue
         if actual == PREVIOUS.get(name) or (
-            name == "scripts/architecture-manager/ownership.json" and actual == "e3881d7f5814c758472a8c52a91550b644a30bf4"
+            name == "scripts/architecture-manager/ownership.json" and actual in {"e3881d7f5814c758472a8c52a91550b644a30bf4", "e5f9762620487a537f84c16fff06330de81c166e"}
         ):
             missing.append(name)
             continue

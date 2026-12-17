@@ -5,7 +5,7 @@ runs:
   steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
-        ref: "37f967276036f2ab2c76fa07ba08e1bd3af01a26"
+        ref: "cd0c949337732ed744dc3c94ebb832b2c2b50cda"
         path: .audit-tools-checkout
         persist-credentials: false
     - shell: bash
