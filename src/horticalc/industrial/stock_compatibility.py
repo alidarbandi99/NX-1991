@@ -68,6 +68,13 @@ def _pair_risks(left: Fertilizer, right: Fertilizer) -> list[str]:
     return sorted(risks)
 
 
+def magnesium_phosphate_condition(left, right, risks, ph):
+    """Haifa MgSO4 + phosphate condition; not a general mixture approval."""
+    if risks == ["magnesium_phosphorus"] and any(_family(m) == "magnesium_sulfate" for m in (left, right)):
+        return "unknown" if ph is None else ("met" if ph <= 5 else "exceeded")
+    return None
+
+
 def review_tank_compatibility(tank, fertilizers, pairs, finding):
     """Apply existing pair and measured-pH preparation reviews without changing their evidence gates."""
     names = {i["name"] for i in tank["ingredients"]}
@@ -80,11 +87,10 @@ def review_tank_compatibility(tank, fertilizers, pairs, finding):
     for (left, right), risks in pairs.items():
         if left in names and right in names:
             issue = finding("pair_risk", [left, right], tank["id"], risks)
-            if risks == ["magnesium_phosphorus"] and any(
-                _family(fertilizers[n]) == "magnesium_sulfate" for n in (left, right)
-            ):
+            condition = magnesium_phosphate_condition(fertilizers[left], fertilizers[right], risks, ph)
+            if condition is not None:
                 issue["measured_stock_ph"] = ph
-                issue["ph_condition"] = "unknown" if ph is None else ("met" if ph <= 5 else "exceeded")
+                issue["ph_condition"] = condition
                 issue["evidence"] = "Haifa two-tank MgSO4 + P; pH condition only"
-                if ph is not None and ph > 5:
+                if condition == "exceeded":
                     issue["blocks_export"] = True

@@ -2,7 +2,9 @@
 
 from itertools import combinations
 
+from ..nutrition.assay_v1 import audit_material
 from .stock_allocation import _suggest_assignments
+from .stock_chemistry import _effective_liquid_state
 from .stock_compatibility import _pair_risks
 
 
@@ -28,9 +30,11 @@ def _preview_separation(plan, recipe, source_water, settings, fertilizers, mm, a
         assignments,
         pairs,
         fertilizers,
-        {key: tank.model_dump() for key, tank in settings.tanks.items()},
+        {key: _effective_liquid_state(tank, settings.temperature_policy) for key, tank in settings.tanks.items()},
         doses,
         plan["liters"],
+        pinned=settings.fractions,
+        qualities={name: audit_material(fertilizers[name], mm) for name in doses},
     )
     changed_tanks = {
         assignment

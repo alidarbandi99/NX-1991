@@ -117,8 +117,9 @@ def plan_stock_solutions(
         for left, right in combinations(sorted(doses), 2)
         if (risks := _pair_risks(fertilizers[left], fertilizers[right]))
     }
+    qualities = {name: audit_material(fertilizers[name], molar_masses) for name in doses}
     if suggest_assignments:
-        _suggest_assignments(assignments, pairs, fertilizers, tanks, doses, liters, settings.fractions)
+        _suggest_assignments(assignments, pairs, fertilizers, tanks, doses, liters, settings.fractions, qualities)
     _apply_prepared_stock(tanks, assignments, doses, liters)
     shares = _stock_parts(
         settings,
@@ -129,6 +130,7 @@ def plan_stock_solutions(
         liters,
         suggest_assignments,
         set(recipe.get("ph_adjuster_names") or []),
+        qualities,
     )
     split_items = {}
     for name, dose, assignment in _portions(doses, assignments, shares):
@@ -141,7 +143,7 @@ def plan_stock_solutions(
             raise ValueError(f"Assignment refers to an unavailable stock: {assignment}")
         item = {
             "name": name,
-            "material_quality": audit_material(material, molar_masses),
+            "material_quality": qualities[name],
             "assignment": assignment,
             "recipe_amount": dose,
             "unit": "mL" if material.liquid else "g",

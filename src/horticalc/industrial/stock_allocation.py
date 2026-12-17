@@ -6,11 +6,38 @@ import math
 
 from ..nutrition.assay_v1 import Fertilizer
 from ..validation import positive_float
-from .stock_compatibility import CHELATES, _family, _pair_risks, metal_form
+from .stock_compatibility import CHELATES, _family, _pair_risks, magnesium_phosphate_condition, metal_form
 from .stock_models import Assignment
+from .stock_solubility import preparation_solubility_screen
 
 
-def _stock_parts(settings, assignments, doses, tanks, fertilizers, liters, suggest, adjusters):
+def _reference_capacity(material, quality, tank, liters):
+    """Known single-product screen ceiling in delivered recipe grams; not mixture approval."""
+    screen = preparation_solubility_screen(material, quality, tank, 0)
+    samples = [screen, *screen.get("temperature_range", {}).get("samples", [])]
+    limits = [sample["limit_g_per_l"] for sample in samples if sample["limit_g_per_l"] is not None]
+    return min(limits) * liters / tank["factor"] if limits else math.inf
+
+
+def _capped_parts(parts, dose, loads, tanks, capacities):
+    """Keep balanced nitrate splits unless they exceed a known reference ceiling."""
+    amounts = {key: fraction * dose for key, fraction in parts.items()}
+    if all(amount <= capacities[key] for key, amount in amounts.items()):
+        return parts
+    if math.fsum(capacities.values()) < dose:
+        return None
+    amounts = {key: min(amounts.get(key, 0), cap) for key, cap in capacities.items()}
+    remaining = dose - math.fsum(amounts.values())
+    for key in sorted(amounts, key=lambda k: ((loads[k] + amounts[k]) * tanks[k]["factor"], k)):
+        extra = min(max(0, remaining), capacities[key] - amounts[key])
+        amounts[key] += extra
+        remaining -= extra
+    if remaining > max(1e-12, dose * 1e-12):
+        return None
+    return {key: amount / dose for key, amount in amounts.items() if amount > 0}
+
+
+def _stock_parts(settings, assignments, doses, tanks, fertilizers, liters, suggest, adjusters, qualities):
     """Water-fill compatible nitrate stocks by delivered concentration (Yara 2026 p.32).
 
     Only reuse occupied tanks, so this cannot silently change the water withdrawal.
@@ -62,8 +89,14 @@ def _stock_parts(settings, assignments, doses, tanks, fertilizers, liters, sugge
                 active = valid
             if len(active) > 1:
                 parts = {k: (level / tanks[k]["factor"] - loads[k]) / doses[name] for k in active}
+                capacities = {
+                    key: _reference_capacity(fertilizers[name], qualities[name], tanks[key], liters)
+                    for key in loads
+                }
+                parts = _capped_parts(parts, doses[name], loads, tanks, capacities)
                 if (
-                    min(parts.values()) > 0
+                    parts and len(parts) > 1
+                    and min(parts.values()) > 0
                     and max(parts.values()) < 1
                     and math.isclose(math.fsum(parts.values()), 1, rel_tol=0, abs_tol=1e-12)
                 ):
@@ -92,8 +125,10 @@ def _suggest_assignments(
     doses: dict[str, float],
     batch_liters: float,
     pinned=None,
+    qualities=None,
 ) -> None:
     pinned = pinned or {}
+    qualities = qualities or {}
     neighbors: dict[str, set[str]] = {name: set() for name in assignments}
     conditional: dict[str, set[str]] = {name: set() for name in assignments}
     for (left, right), risks in pairs.items():
@@ -138,11 +173,28 @@ def _suggest_assignments(
                 ),
             )
 
+        def reference_risk(key):
+            capacity = _reference_capacity(fertilizers[name], qualities.get(name, {}), tanks[key], batch_liters)
+            return (doses[name] > capacity, max(0, doses[name] / capacity - 1) if capacity else math.inf)
+
+        def adverse_ph(key):
+            ph = (tanks[key].get("chemistry_evidence") or {}).get("measured_ph")
+            return sum(
+                magnesium_phosphate_condition(
+                    fertilizers[name], fertilizers[other], pairs[tuple(sorted((name, other)))], ph
+                ) == "exceeded"
+                for other in conditional[name]
+                if assignments[other] == key or key in pinned.get(other, {})
+            )
+
+        risks = {key: reference_risk(key) for key in available}
         assignments[name] = min(
             available,
             key=lambda tank: (
                 tanks[tank]["liters"] * tanks[tank]["factor"] < batch_liters,
                 placement(tank)[0],
+                adverse_ph(tank),
+                risks[tank],
                 sum(assignments[other] == tank or tank in pinned.get(other, {}) for other in conditional[name]),
                 placement(tank)[1],
                 loads[tank] == 0,

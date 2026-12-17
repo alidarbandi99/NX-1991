@@ -770,8 +770,8 @@ def stock_material_solubility_evidence(material, molar_masses):
     return result
 
 
-def review_preparation_solubility(item, material, tank, per_liter, name, assignment, finding):
-    """Attach the existing single-material screens and qualified reference findings to a preparation item."""
+def preparation_solubility_screen(material, quality, tank, per_liter):
+    """Use one reference screen for candidate placement and final preparation review."""
     reference = catalogue_reference_material(material, _references())
     reference_fingerprint = material_fingerprint(reference)
     reference_options = {
@@ -782,7 +782,7 @@ def review_preparation_solubility(item, material, tank, per_liter, name, assignm
             tank.get("temperature_c"),
             tank.get("temperature_max_c"),
         ),
-        "product_document_id": item["material_quality"].get("commercial_evidence", {}).get("selected_document_id"),
+        "product_document_id": quality.get("commercial_evidence", {}).get("selected_document_id"),
         "water_mass_kg_per_l": (
             tank["preparation_water_mass_kg"] / tank["liters"] if tank.get("preparation_water_mass_kg") else None
         ),
@@ -790,19 +790,19 @@ def review_preparation_solubility(item, material, tank, per_liter, name, assignm
             tank["preparation_water_liters"] / tank["liters"] if tank.get("preparation_water_liters") else None
         ),
     }
-    item["solubility"] = screen_stock_solubility(
+    unit = "mL" if material.liquid else "g"
+    screen = screen_stock_solubility(
         reference.name,
-        item["unit"],
+        unit,
         per_liter,
         tank.get("temperature_c"),
         reference_fingerprint,
         **reference_options,
     )
-    screen = item["solubility"]
     if tank.get("temperature_min_c") is not None or tank.get("temperature_max_c") is not None:
         screen["temperature_range"] = screen_stock_temperature_range(
             reference.name,
-            item["unit"],
+            unit,
             per_liter,
             tank.get("temperature_min_c"),
             tank.get("temperature_c"),
@@ -810,6 +810,13 @@ def review_preparation_solubility(item, material, tank, per_liter, name, assignm
             reference_fingerprint,
             **reference_options,
         )
+    return screen
+
+
+def review_preparation_solubility(item, material, tank, per_liter, name, assignment, finding):
+    """Attach the existing single-material screens and qualified reference findings to a preparation item."""
+    screen = preparation_solubility_screen(material, item["material_quality"], tank, per_liter)
+    item["solubility"] = screen
     samples = [screen, *screen.get("temperature_range", {}).get("samples", [])]
     for sample in samples:
         if sample.get("aqueous_dose"):
