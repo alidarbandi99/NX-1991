@@ -109,8 +109,8 @@ async function assertAtlasSoilLink(page) {
   await page.locator('#soilMeasurements tr:has(input[aria-label="penetration_resistance"]) select').selectOption("cone_penetrometer_field_capacity");
   await page.locator("#soilCalculate").click();
   await page.locator("#soilReportDownload:not([disabled])").waitFor();
-  assert.match(await page.locator("#soilResult .soil-doc-meta").innerText(), /20 cm/);
-  assert.match(await page.locator("#soilResult .soil-doc-meta").innerText(), /0–30/);
+  assert.match(await page.locator("#soilResult .lab-doc-meta").innerText(), /20 cm/);
+  assert.match(await page.locator("#soilResult .lab-doc-meta").innerText(), /0–30/);
   assert.match(await page.locator('#soilResult tr[data-element="penetration_resistance"]').innerText(), /2\.2 MPa/);
   await page.locator("#soilSampleName").fill("Atlas soil regression");
   await page.locator("#soilSampleSave").click();

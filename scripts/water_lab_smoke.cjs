@@ -83,7 +83,7 @@ async function assertWaterLabWorkspace(page) {
   assert.equal(await carbonate.textContent(), "0.000");
   await lab.locator("#waterLabViewReport").click();
   await lab.locator("#waterLabReportPdf:not([disabled])").waitFor();
-  assert.equal(await lab.locator("#waterLabResult .soil-lab-report-table th").count(),6);
+  assert.equal(await lab.locator("#waterLabResult .lab-report-table th").count(),6);
   assert.match(await lab.locator("#waterLabResult").innerText(),/meq\/L/);
   const [download] = await Promise.all([page.waitForEvent("download"),lab.locator("#waterLabReportPdf").click()]);
   assert.match(download.suggestedFilename(),/\.pdf$/);

@@ -4,7 +4,12 @@ async function assertThemePalette(page, theme, expected) {
     const rule = [...sheet.cssRules].find(r=>r.selectorText === '.app-body[data-theme="'+name+'"]');
     const live = globalThis.getComputedStyle(document.body);
     const tokens = {panel:"surface",text:"text",solver:"violet"};
-    const values = Object.fromEntries(Object.keys(tokens).map(k=>[k,rule.style.getPropertyValue("--app-"+k).trim()]));
+    const values = Object.fromEntries(Object.keys(tokens).map(key => {
+      const declaration = rule.style.getPropertyValue("--app-" + key).trim();
+      const swatch = /^var\((--ag-swatch-[a-z0-9-]+)\)$/.exec(declaration);
+      if (!swatch) throw new Error(name + " missing palette binding for " + key);
+      return [key, live.getPropertyValue(swatch[1]).trim()];
+    }));
     const matches = Object.entries(tokens).every(([key,token])=>{
       const value = live.getPropertyValue("--ag-"+token).trim();
       return value && live.getPropertyValue("--app-"+key).trim() === value;
