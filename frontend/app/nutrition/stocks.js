@@ -1,7 +1,7 @@
 import { materialQualityLabel, createNutritionDiagnosticTranslator } from "./material_v1.js"; import { stockChemistryAllocationLabel, stockSeverityLabel, stockModeLabel, stockPreparedProtectionText } from "../../i18n/industrial/industrial_labels_v1.js";
 import { industrialError } from "./stock_display.js";
 import { buildStockPlanPayload, preparationSourceV1 } from "./preparation_request_v1.js";
-import { downloadFarmerText } from "../farmer_report.js";
+import { downloadNutritionText } from "./nutrition_report_actions.js";
 import { renderTankPreparationVisual } from "./stock_visuals.js";
 import { appendAcidTransfer, createAcidReceiptView, renderStockAcidControls, preparationAcidDraftValid } from "./stock_acid_view.js";
 import { qs, qsa, createTextElement } from "../dom.js";
@@ -574,7 +574,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     qs("#closeStocks").addEventListener("click", onClose);
     qs("#stockLabReviewBack").addEventListener("click", () => onNavigate("solver"));
     qs("#stockLabReviewDownload").addEventListener("click", () => {
-      if (!qs("#stockLabReviewDownload").disabled) downloadFarmerText(qs("#stockLabReviewText").textContent, "nutrition");
+      if (!qs("#stockLabReviewDownload").disabled) downloadNutritionText(qs("#stockLabReviewText").textContent);
     });
     updateButton.addEventListener("click", () => { freshStockSetup = false; update(); });
     suggestButton.addEventListener("click", () => { freshStockSetup = false; update(true); });

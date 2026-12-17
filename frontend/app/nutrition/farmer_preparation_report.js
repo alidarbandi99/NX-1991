@@ -1,6 +1,6 @@
 import { reportDoseRows } from "./nutrition_report_content.js";
 import { farmerReportPrefix } from "../../i18n/nutrition/nutrition.js";
-import { reportNumber, reportQuantity, reportDose, reportSectionText } from "../farmer_report_format.js";
+import { reportNumber, reportQuantity, reportDose, reportSectionText } from "./nutrition_report_format.js";
 import { formatDisplayList } from "../formatting.js";
 const key=name=>farmerReportPrefix+name;
 function acidLines(advice,t,locale) {

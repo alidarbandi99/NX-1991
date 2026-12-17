@@ -1,6 +1,7 @@
 import { qs, qsa, createTextElement } from "../dom.js";
 import { parseAssayInput } from "../formatting.js";
-import { solutionBounds as contract, finiteWithinScientificBounds } from "../industrial/bounds_v1.js";
+import { stockScientificContract, finiteWithinScientificBounds } from "./stock_scientific_contract.js";
+const contract = stockScientificContract;
 import { stockAcidReasonLabel, stockChemistryStatusLabel } from "../../i18n/industrial/industrial_labels_v1.js";
 
 const fields = {

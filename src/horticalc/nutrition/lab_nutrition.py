@@ -1,141 +1,44 @@
-"""Use laboratory findings in the existing optimizer, never as an inferred field dose."""
+"""Nutrition-owned, data-only laboratory inputs. Both bridges are locked OFF."""
 
 from copy import deepcopy
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
-from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS
-from horticalc.nutrition.priority_solver import MIN_PRIORITY
-from horticalc.nutrition.solver_config import DEFAULT_TARGET_PRIORITY
-from horticalc.soil.public_v1 import soil_diagnostic_context_v1
-from horticalc.tissue.public_v1 import DiagnosisRequest, TissueRequest, tissue_diagnostic_context_v1
+from .chemistry import ALLOWED_TARGET_KEYS
+
+
+class LabAssay(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    value: FiniteFloat | None = Field(ge=0)
+    unit: Literal["mg/kg_dry_soil", "mg/kg_dry_tissue", "%_dry_mass"]
 
 
 class LabNutritionContext(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    soil: dict[str, Any] | None = Field(default=None, max_length=24)
-    tissue: DiagnosisRequest | None = None
-    tissue_priority: int | None = Field(default=None, ge=1, le=3, strict=True)
+    model_config = ConfigDict(extra="forbid", strict=True)
+    soil: dict[str, LabAssay] | None = Field(default=None, max_length=24)
+    tissue: dict[str, LabAssay] | None = Field(default=None, max_length=24)
 
-    @model_validator(mode="after")
-    def validate_tissue_priority(self):
-        if self.tissue_priority is not None and self.tissue is None:
-            raise ValueError("Tissue priority requires tissue diagnostic context")
-        return self
-
-
-def _soil_findings(data):
-    for row in soil_diagnostic_context_v1(data):
-        if row.get("schema_version") != 1 or row.get("advisory_only") is not True:
-            raise ValueError("Unsupported soil advisory context")
-        key = {"NO3_N": "N_NO3", "NH4_N": "N_NH4"}.get(row["key"], row["key"])
-        if key == "N_total":  # total soil nitrogen is a reserve, not available N
-            continue
-        if key == "N":
-            continue
-        status = row["status"]
-        direction = {"low": "under", "high": "over"}.get(status)
-        if direction and key in ALLOWED_TARGET_KEYS:
-            yield {
-                "element": key,
-                "direction": direction,
-                "laboratory": "soil",
-                "status": status,
-                "value": row["value"],
-                "unit": row["unit"],
-                "reference": row["selected_rule"],
-                "method_reported": row["method_reported"],
-                "sampling_depth_cm": row["sampling_depth_cm"],
-                "source": row["source"],
-            }
-
-
-def _tissue_findings(data):
-    report = tissue_diagnostic_context_v1(data)
-    if report.get("schema_version") != 1 or report.get("advisory_only") is not True:
-        raise ValueError("Unsupported tissue advisory context")
-    for row in report["rows"]:
-        key = "N_total" if row["element"] == "N" else row["element"]
-        direction = {
-            "deficient": "under",
-            "below": "under",
-            "excess": "over",
-            "above": "over",
-            "toxicity": "over",
-        }.get(row["status"])
-        if direction and key in ALLOWED_TARGET_KEYS:
-            yield {
-                "element": key,
-                "direction": direction,
-                "laboratory": "tissue",
-                "status": row["status"],
-                "value": row["value"],
-                "unit": row["unit"],
-                "reference": report["reference_id"],
-                "context": deepcopy(report["context"]),
-                "possible_spray_contamination": report["possible_spray_contamination"],
-                "source": report["source"],
-            }
+    # No diagnostics, WUE, solver configuration, or calculated dose is accepted.
+    def model_post_init(self, __context: Any) -> None:
+        for values, allowed_units in (
+            (self.soil, {"mg/kg_dry_soil", "%_dry_mass"}),
+            (self.tissue, {"mg/kg_dry_tissue", "%_dry_mass"}),
+        ):
+            if values is None:
+                continue
+            if set(values) - (ALLOWED_TARGET_KEYS | {"N"}):
+                raise ValueError("Unknown laboratory element")
+            for assay in values.values():
+                if assay.unit not in allowed_units:
+                    raise ValueError("Laboratory unit does not match sample type")
+                if assay.value is not None and assay.unit == "%_dry_mass" and assay.value > 100:
+                    raise ValueError("Invalid dry-mass percentage")
 
 
 def apply_lab_priorities(recipe: dict, context: LabNutritionContext) -> dict:
-    """Prioritize residuals around existing targets; no soil/tissue-to-dose coefficient.
-
-    The first optimizer tier is a review policy, not a crop-response model.
-    Both laboratories remain independent; conflicting evidence is retained but
-    not applied. The result is a non-executable scientific draft.
-    """
-    findings = []
-    if context.soil is not None:
-        findings.extend(_soil_findings(context.soil))
-    if context.tissue is not None:
-        findings.extend(_tissue_findings(context.tissue))
-    config = deepcopy(recipe["solver_config"])
-    priorities = deepcopy(config.get("target_priorities", {}))
-    decisions = []
-    for key in sorted({row["element"] for row in findings}):
-        rows = [row for row in findings if row["element"] == key]
-        directions = {row["direction"] for row in rows}
-        decision = {"element": key, "evidence": rows, "applied": False}
-        if len(directions) != 1:
-            decision["reason"] = "conflicting_evidence"
-        elif key not in recipe["targets"] or key in config.get("ignored_elements", []):
-            decision["reason"] = "no_active_target"
-        else:
-            direction = next(iter(directions))
-            current = priorities.get(key, {}).get(direction, DEFAULT_TARGET_PRIORITY)
-            if current == 0:
-                decision["reason"] = "report_only_target"
-            elif direction == "under" and recipe["targets"][key] == 0:
-                decision["reason"] = "zero_target"
-            else:
-                requested = min(
-                    MIN_PRIORITY if row["laboratory"] == "soil" else (context.tissue_priority or MIN_PRIORITY)
-                    for row in rows
-                )
-                effective = min(current, requested)
-                priorities.setdefault(key, {})[direction] = effective
-                decision.update(applied=True, direction=direction, priority=effective)
-        decisions.append(decision)
-    if any(row["applied"] for row in decisions):
-        # Reuse the existing relative staged optimizer, not a second solver.
-        config.update(solver_model="relative_minimax", balanced_nutrients=False, target_priorities=priorities)
-        recipe["solver_config"] = config
-    return {
-        "method": "diagnostic_directional_priority_v1",
-        "soil_linked": context.soil is not None,
-        "tissue_linked": context.tissue is not None,
-        "tissue_priority": (context.tissue_priority or MIN_PRIORITY) if context.tissue is not None else None,
-        "decisions": decisions,
-        "field_use_approved": False,
-        "automatic_actuator_commands": [],
-        "numeric_fertilizer_adjustment_mg_per_l": None,
-        "sources": [
-            "https://ask.ifas.ufl.edu/publication/SS621",
-            "https://licultures.omafra.gov.on.ca/en-ca/soil-diagnostics/plant-tissue-analysis",
-        ],
-    }
+    """Retired diagnostic bridge: never call an external laboratory or modify a recipe."""
+    raise ValueError("Soil and tissue nutrition contributions are not enabled")
 
 
 def mark_lab_draft(result: dict, review: dict) -> None:
@@ -181,7 +84,7 @@ def _lock_scientific_proposal(proposal: dict, reason: str) -> None:
     proposal["physical_approval"] = False
 
 
-def mark_tissue_wue_draft(result_data: dict[str, Any], source: TissueRequest) -> None:
+def mark_tissue_wue_draft(result_data: dict[str, Any], source: Any) -> None:
     # Preserve the numerical solver result and record why it is not a field prescription.
     diagnostics = result_data["nutrient_diagnostics"]
     feasibility = diagnostics["feasibility"]
@@ -195,7 +98,7 @@ def mark_tissue_wue_draft(result_data: dict[str, Any], source: TissueRequest) ->
     _lock_scientific_draft(diagnostics, feasibility)
 
 
-def restrict_tissue_wue_proposal(proposal: dict[str, Any], source: TissueRequest) -> None:
+def restrict_tissue_wue_proposal(proposal: dict[str, Any], source: Any) -> None:
     mark_tissue_wue_draft(proposal["result"], source)
     for result in (proposal.get("comparison") or {}).values():
         if isinstance(result, dict) and "nutrient_diagnostics" in result:

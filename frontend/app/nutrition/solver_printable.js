@@ -8,10 +8,10 @@ import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts, for
 import { nutrientSymbol } from "./nutrient_display.js";
 import { solverResultDisplayKeys } from "./solver_payload.js";
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
-import { buildStockClipboardText } from "../industrial/report_v1.js";
+import { buildStockClipboardText } from "./stock_report_model.js";
 import { compactFertilizerLabel } from "./fertilizer_identity.js";
 import { farmerPreparationSection } from "./farmer_preparation_report.js";
-import { reportNumber, reportQuantity, reportSectionText } from "../farmer_report_format.js";
+import { reportNumber, reportQuantity, reportSectionText } from "./nutrition_report_format.js";
 
 // A completed preparation plan is the relevant final inventory. Otherwise label
 // the original solver estimate explicitly; unknown water never proves a deficit.

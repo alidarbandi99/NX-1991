@@ -15,7 +15,6 @@ from api.science_payload import reject_scientific_bool as _reject_scientific_boo
 from horticalc.nutrition.stock_models import StockSettings
 from horticalc.nutrition.stock_acid import AcidProduct, SupplementalAcidProduct
 from horticalc.nutrition.lab_nutrition import LabNutritionContext
-from horticalc.tissue.public_v1 import TissueRequest
 from horticalc.water_evidence import WaterValue
 
 MAX_TEXT_LENGTH = 4_000
@@ -143,7 +142,8 @@ class CalculationResponse(BaseModel):
 
 
 class SolveRequest(BaseModel):
-    tissue_wue: TissueRequest | None = None
+    # Retired legacy input is explicitly rejected by the solver before calculation.
+    tissue_wue: Dict[str, Any] | None = _optional_mapping()
     lab_context: LabNutritionContext | None = None
     stock_settings: StockSettings | None = None
     ph_adjuster_names: List[str] = _empty_collection()

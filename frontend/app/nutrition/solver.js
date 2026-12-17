@@ -1,7 +1,7 @@
 import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { createFertilizerPicker } from "./fertilizer_picker.js";
 import { reportMaterial } from "./nutrition_report_content.js";
-import { downloadFarmerText } from "../farmer_report.js";
+import { downloadNutritionText } from "./nutrition_report_actions.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
 import { createSolverLabView } from "./solver_lab_view.js";
 import { buildNutritionPayload, nutritionApiRequest, nutritionDeliverySettings, resolvedNutritionRequest } from "./nutrition_request.js";
@@ -48,7 +48,6 @@ export function createSolverController({
   api, i18n, notifications, units, water, getSelectedFertilizers,
   onApplyResult, onFixedAmountsChange = () => {}, onSolved = () => {}, onAcidCatalogueChange = () => {}, isActive,
   getStockSettings = () => null,
-  labContextReaders,
 }) {
 const solverTargetsTableEl = qs("#solverTargetsTable");
 const solverTargetsTable = qs("#solverTargetsTable tbody");
@@ -123,12 +122,7 @@ const invalidFixedAmounts = new Map();
 const solverAdjusters = new Set();
 const solveRequests = createLatestRequestGate();
 const t = createNutritionMessageTranslator(i18n);
-const tissueContextView = createSolverLabView(t, i18n.getLocale, () => {
-  updateSolverTargetScaleDisplay();
-  renderSolverTargetsTable();
-  renderSolverResults(null);
-  scheduleRecommendation();
-}, labContextReaders);
+const tissueContextView = createSolverLabView();
 const nutrientFormatter = NUTRIENT_FORMATTER;
 const inventory = createInventoryControls({
   panel: qs("#solverInventory"),
@@ -601,7 +595,7 @@ function isLabReviewResult(result = lastSolveResult) {
 async function downloadSolverReport() {
   try {
     const text = await buildSolverClipboardText({ farmerReport: true });
-    if (text) downloadFarmerText(text, "nutrition");
+    if (text) downloadNutritionText(text);
   } catch (error) {
     notifications.reportError(error, t("errors.copyFailed"));
   }
