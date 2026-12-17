@@ -79,10 +79,12 @@ import sys
 sys.path.insert(0, "/product")
 sys.path.insert(0, "/product/src")
 from functools import partial
-from api.app import app, load_app_data
+from api.app import app
 from api.browser_transport import initialize, dispatch as dispatch_asgi
 initialize()
-load_app_data()
+# The worker owns a single application lifetime, including all registered routers.
+application_lifetime = app.router.lifespan_context(app)
+await application_lifetime.__aenter__()
 dispatch = partial(dispatch_asgi, app)
 `);
   await sync(runtime, false);

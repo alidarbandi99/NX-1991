@@ -1,4 +1,4 @@
-import { waterInputUnits } from "../units.js";
+import { waterInputUnits } from "./recipe_units.js";
 import { createElement as node, createButton, bindCheckboxProjection, commitControlEdit } from "../dom.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { localeDirection } from "../../i18n/runtime.js";

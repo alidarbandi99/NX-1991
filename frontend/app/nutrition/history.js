@@ -1,10 +1,25 @@
 import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { localeDirection } from "../../i18n/runtime.js";
 import { qs } from "../dom.js";
-import { formatDisplayList, formatLocalizedNumber, formatHistoryTimestamp } from "../formatting.js";
+import { formatDisplayList, formatLocalizedNumber } from "../formatting.js";
 import { nutrientSymbol } from "./nutrient_display.js";
 import { buildReviewedSolverPrintableText } from "./solver_printable.js";
 import { createLatestRequestGate } from "../../request_gate.js";
+
+import { dateFormatter } from "../civil_day.js";
+
+// Compact solver-history date display; retain its existing locale and invalid marker.
+function formatHistoryTimestamp(value, locale) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "–"
+    : dateFormatter(locale, {
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(date);
+}
 
 const HISTORY_DEFAULT_LIMIT = 1000;
 const HISTORY_PREVIEW_MAX_LINES = 18;

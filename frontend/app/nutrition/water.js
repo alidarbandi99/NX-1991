@@ -1,6 +1,6 @@
 import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
-import { waterInputUnits } from "../units.js";
+import { waterInputUnits } from "./recipe_units.js";
 import { applyNonnegativeStep, qs, syncSelectedOptionTitle, dispatchControlEvent } from "../dom.js";
 import { parseAssayInput, chemicalSubscripts } from "../formatting.js";
 import { createLatestRequestGate } from "../../request_gate.js";

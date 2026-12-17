@@ -8,7 +8,21 @@ import {
   FALLBACK_MASS_UNITS,
   FALLBACK_VOLUME_UNITS,
 } from "../constants.js";
-import { parseAssayInput, parseDecimalInput, formatVolumeValue, formatDoseValue } from "../formatting.js";
+import { parseAssayInput, parseDecimalInput, formatVolumeValue, formatFixedDecimal } from "../formatting.js";
+
+// Persisted mol_l denotes millimoles. Keep mole_l distinct for existing samples.
+export const waterInputUnits = Object.freeze({
+  mg_l: "mg/L", g_l: "g/L", mol_l: "mmol/L", mole_l: "mol/L", meq_l: "meq/L",
+});
+
+function formatDoseValue(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return "-";
+  const abs = Math.abs(numeric);
+  const decimals = abs >= 1 ? 4 : abs >= 0.01 ? 6 : 8;
+  const formatted = formatFixedDecimal(numeric, decimals).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
+  return numeric !== 0 && Number(formatted) === 0 ? numeric.toExponential(4) : formatted;
+}
 
 export function createRecipeUnits({ onLitersChange = () => {}, onDoseUnitsChange = () => {}, onRecipeVolumeChange = () => {} } = {}) {
   let liters = DEFAULT_LITERS;

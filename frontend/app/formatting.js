@@ -1,4 +1,4 @@
-import { dateFormatter, localTimestamp } from "./civil_day.js";
+import { localTimestamp } from "./civil_day.js";
 
 function normalizeDecimalText(raw) {
   return String(raw ?? "").trim()
@@ -69,15 +69,6 @@ export function formatVolumeValue(value, { compact = false } = {}) {
   return String(Number(value.toPrecision(15)));
 }
 
-export function formatDoseValue(value) {
-  const numeric = Number(value);
-  if (!Number.isFinite(numeric)) return "-";
-  const abs = Math.abs(numeric);
-  const decimals = abs >= 1 ? 4 : abs >= 0.01 ? 6 : 8;
-  const formatted = numeric.toFixed(decimals).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
-  return numeric !== 0 && Number(formatted) === 0 ? numeric.toExponential(4) : formatted;
-}
-
 export function formatScaleFactor(value) {
   return `${value.toFixed(2)}x`;
 }
@@ -107,19 +98,6 @@ export function formatLocalizedNumber(value, locale, options) {
 // A missing measurement is not a timestamp; preserve the existing locale display.
 export function formatEpochSeconds(seconds, locale) {
   return seconds == null ? "—" : localTimestamp(seconds * 1000, locale);
-}
-
-// Compact solver-history date display; retain its existing locale and invalid marker.
-export function formatHistoryTimestamp(value, locale) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? "–"
-    : dateFormatter(locale, {
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(date);
 }
 
 // Farmer report precision and conservative display rounding; never mutate engine values.
