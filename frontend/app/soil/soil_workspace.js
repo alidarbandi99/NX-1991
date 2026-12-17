@@ -11,11 +11,10 @@ import { tableReportPdf } from "../report_export.js";
 import { renderSoilDocument } from "./soil_report_document.js";
 import { createFarmerReportActions } from "../farmer_report.js";
 import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasFieldKey, readSoilSamples, writeSoilSamples, SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
-import { soilNutritionContext } from "./context.js";
 
 import { exportReport } from "../science_report_export.js";
 
-export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onNutritionContext = () => {}, onSoilReport = () => {}, onSoilNavigate, onSoilBack }) {
+export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport = () => {}, onSoilNavigate, onSoilBack }) {
   const t = (key) => i18n.t("science." + key);
   let soilSchema;
   let soilReport;
@@ -29,7 +28,7 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onNutritionCo
   const linkEnabled = q("soilNutritionEnabled");
   let soilMobile;
   const refreshMobile = () => soilMobile?.update();
-  function syncNutrition() { onNutritionContext(soilNutritionContext(linkEnabled.checked, soilInput, soilReport)); }
+  function syncNutrition() { linkEnabled.checked = false; linkEnabled.disabled = true; }
   linkEnabled.checked = false;
   linkEnabled.addEventListener("change", syncNutrition);
 

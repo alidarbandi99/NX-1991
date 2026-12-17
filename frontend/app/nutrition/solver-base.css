@@ -1,3 +1,418 @@
+.nutrient-grid {
+  table-layout: fixed;
+}
+
+.summary .nutrient-grid {
+  min-width: max-content;
+}
+
+.summary .nutrient-grid--summary th,
+.summary .nutrient-grid--summary td {
+  padding: var(--space-1) var(--space-2);
+  line-height: var(--ag-type-leading-1d1, 1.1);
+}
+
+.summary .nutrient-grid--summary col {
+  width: 3.6rem;
+}
+
+.summary .nutrient-grid--summary col.col-row-label {
+  width: var(--summary-row-label-measure);
+}
+
+.summary .nutrient-grid--summary col.col-n-total {
+  width: 4.4rem;
+}
+
+.nutrient-grid th,
+.nutrient-grid td {
+  white-space: nowrap;
+}
+
+.nutrient-grid col {
+  width: 4.5rem;
+}
+
+.nutrient-grid col.col-row-label {
+  width: 7.5rem;
+}
+
+.nutrient-grid col.col-n-total {
+  width: var(--col-width-wide);
+}
+
+.nutrient-grid col.col-p2o5 {
+  width: 4.2rem;
+}
+
+.nutrient-grid col.col-k2o,
+.nutrient-grid col.col-cao,
+.nutrient-grid col.col-mgo,
+.nutrient-grid col.col-so4,
+.nutrient-grid col.col-sio2 {
+  width: var(--col-width-standard);
+}
+
+.nutrient-grid--summary th.row-label,
+.nutrient-grid--summary td.row-label {
+  text-align: start;
+  font-weight: var(--ag-type-weight-600, 600);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.nutrient-grid--summary .row-label--ion {
+  font-size: var(--ag-type-size-1em, 1em);
+}
+
+.nutrient-grid--summary thead th:first-child {
+  text-align: start;
+}
+
+.nutrient-grid--summary th.has-expander {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.nutrient-grid--summary .column-expander {
+  border: none;
+  background: transparent;
+  color: color-mix(in srgb, var(--ag-text) 70%, transparent);
+  cursor: pointer;
+  padding: 0;
+  font-size: var(--ag-type-size-d9em, 0.9em);
+  line-height: var(--ag-type-leading-1, 1);
+}
+
+.nutrient-grid--summary .column-expander:hover,
+.nutrient-grid--summary .column-expander:focus-visible {
+  color: color-mix(in srgb, var(--ag-text) 95%, transparent);
+}
+
+.nutrient-grid--summary .ion-n-extra {
+  color: color-mix(in srgb, var(--ag-text) 60%, transparent);
+  font-size: var(--ag-type-size-d9em, 0.9em);
+}
+
+.nutrient-grid--summary.is-n-collapsed .ion-n-extra,
+.nutrient-grid--summary.is-n-collapsed col.ion-n-extra {
+  display: none;
+}
+
+.grid--fertilizer .col-index {
+  width: 2ch;
+}
+
+.grid--fertilizer .col-name {
+  width: 18rem;
+}
+
+.grid--fertilizer .col-form,
+.grid--fertilizer .col-liquid {
+  width: 8rem;
+}
+
+.grid--fertilizer .col-weight {
+  width: 7rem;
+}
+
+.grid--fertilizer .col-nutrient {
+  width: 6ch;
+}
+
+.grid--fertilizer .col-amount {
+  width: 10rem;
+}
+
+#fertilizerEditorMode:not(.is-hidden),
+#fertilizerEditorMode > .block {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#fertilizerEditorTable {
+  border-collapse: separate;
+  border-spacing: 0;
+
+  --fert-editor-index-width: calc(1ch + (var(--space-2) * 2));
+  --fert-editor-name-width: 18rem;
+  --fert-editor-liquid-width: 58px;
+  --fert-editor-weight-width: 52px;
+}
+
+#fertilizerEditorTable th,
+#fertilizerEditorTable td {
+  padding: var(--space-1) var(--space-2);
+}
+
+#fertilizerEditorTable.grid--fertilizer-editor .col-nutrient {
+  width: 6ch;
+}
+
+#fertilizerEditorTable.grid--fertilizer-editor .col-index {
+  width: var(--fert-editor-index-width);
+}
+
+#fertilizerEditorTable.grid--fertilizer-editor .col-name {
+  width: var(--fert-editor-name-width);
+}
+
+#fertilizerEditorTable.grid--fertilizer-editor .col-liquid {
+  width: var(--fert-editor-liquid-width);
+}
+
+#fertilizerEditorTable.grid--fertilizer-editor .col-weight {
+  width: var(--fert-editor-weight-width);
+}
+
+#fertilizerEditorTable th:nth-child(3) .table-sort-button {
+  padding-inline-start: 4px;
+  padding-right: 4px;
+  text-align: center;
+}
+
+#fertilizerEditorTable td:nth-child(3) {
+  padding-inline-start: 4px;
+  padding-right: 4px;
+}
+
+#fertilizerEditorTable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  background-clip: padding-box;
+}
+
+#fertilizerEditorTable th.is-sortable {
+  padding: 0;
+}
+
+#fertilizerEditorTable th[aria-sort="ascending"] .table-sort-button::after {
+  content: " \2191";
+}
+
+#fertilizerEditorTable th[aria-sort="descending"] .table-sort-button::after {
+  content: " \2193";
+}
+
+#fertilizerEditorTable th:nth-child(1),
+#fertilizerEditorTable td:nth-child(1) {
+  position: sticky;
+  inset-inline-start: 0;
+  min-width: var(--fert-editor-index-width);
+  width: var(--fert-editor-index-width);
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+  z-index: 7;
+  background-clip: padding-box;
+}
+
+#fertilizerEditorTable th:nth-child(2),
+#fertilizerEditorTable td:nth-child(2) {
+  position: sticky;
+  inset-inline-start: var(--fert-editor-index-width);
+  min-width: var(--fert-editor-name-width);
+  width: var(--fert-editor-name-width);
+  z-index: 7;
+  background-clip: padding-box;
+}
+
+#fertilizerEditorTable th:nth-child(2) {
+  overflow: visible;
+}
+
+#fertilizerEditorTable .column-resize-handle {
+  position: absolute;
+  top: 0;
+  inset-inline-end: -3px;
+  bottom: 0;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 12;
+}
+
+#fertilizerEditorTable .column-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 20%;
+  bottom: 20%;
+  inset-inline-start: 3px;
+  width: 1px;
+  background: color-mix(in srgb, var(--ag-text) 28%, transparent);
+}
+
+#fertilizerEditorTable .column-resize-handle:hover::after {
+  background: currentcolor;
+}
+
+#fertilizerEditorTable th:nth-child(3),
+#fertilizerEditorTable td:nth-child(3) {
+  position: sticky;
+  inset-inline-start: calc(var(--fert-editor-index-width) + var(--fert-editor-name-width));
+  min-width: var(--fert-editor-liquid-width);
+  width: var(--fert-editor-liquid-width);
+  z-index: 7;
+  background-clip: padding-box;
+  text-align: center;
+}
+
+#fertilizerEditorTable th:nth-child(4),
+#fertilizerEditorTable td:nth-child(4) {
+  position: sticky;
+  inset-inline-start: calc(var(--fert-editor-index-width) + var(--fert-editor-name-width) + var(--fert-editor-liquid-width));
+  min-width: var(--fert-editor-weight-width);
+  width: var(--fert-editor-weight-width);
+  z-index: 7;
+  background-clip: padding-box;
+  box-shadow: 2px 0 0 var(--ag-border);
+}
+
+#fertilizerEditorTable tbody tr:nth-child(odd) td:nth-child(-n + 4) {
+  background: var(--app-table-row-odd);
+}
+
+#fertilizerEditorTable tbody tr:nth-child(even) td:nth-child(-n + 4) {
+  background: var(--app-table-row-even);
+}
+
+#fertilizerEditorTable thead th:nth-child(-n + 4) {
+  background: var(--app-fert-editor-head-bg);
+  z-index: 9;
+}
+
+#fertilizerEditorTable td:nth-child(4) input {
+  padding-inline-start: 4px;
+  padding-right: 4px;
+  text-align: center;
+}
+
+#fertilizerEditorTable tbody tr.is-selected {
+  outline: 2px solid color-mix(in srgb, var(--ag-text) 18%, transparent);
+  outline-offset: -2px;
+}
+
+#fertilizerSelectTable tbody tr.is-selected,
+#calculatorTable tbody tr.is-selected {
+  outline: 2px solid color-mix(in srgb, var(--ag-text) 22%, transparent);
+  outline-offset: -2px;
+}
+
+#plagronSchedules iframe {
+  width: 100%;
+  height: min(65vh, 40rem);
+  border: 0;
+}
+
+.water-controls {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.water-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+#cropProfileFilters {
+  min-inline-size: 0;
+  padding: var(--space-4);
+  margin-inline: 0;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  background: var(--app-panel);
+}
+
+#cropProfileFilters legend {
+  padding-inline: var(--space-2);
+  color: var(--app-heading-text);
+  font-weight: var(--ag-type-weight-750, 750);
+}
+
+.crop-filter-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-2);
+}
+
+.crop-filter-options label {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.crop-filter-options select {
+  width: 100%;
+  min-inline-size: 0;
+  min-height: 2.45rem;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--app-input-border);
+  border-radius: var(--radius-1);
+  background: var(--app-input-bg);
+  color: var(--app-text);
+}
+
+.water-control-row {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.water-control-row select,
+.water-control-row input {
+  min-width: 220px;
+  font-size: var(--text-sm);
+}
+
+.profile-picker-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+
+.profile-picker-row select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.profile-picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+#waterValuesTable input.is-helper {
+  color: var(--app-helper-text);
+  background: var(--app-helper-bg);
+}
+
+.water-settings {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.water-settings input[inputmode="decimal"] {
+  max-width: 6rem;
+}
+
+:is(#calculatorTable, #solverMode) input[aria-invalid="true"] {
+  outline: 2px solid var(--app-red, var(--ag-danger));
+  outline-offset: -2px;
+}
+
 .btn--solver-primary {
   min-height: 2.45rem;
   padding-inline: calc(var(--space-4) * 2);

@@ -26,7 +26,7 @@ export function tissueNutritionContext(enabled, mode, result, input, priority) {
   return JSON.parse(JSON.stringify({ mode, input, result, ...(mode === "diagnosis" && priority !== undefined ? { priority } : {}) }));
 }
 
-export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onDiagnosis = () => {}, onNavigate, onBack }) {
+export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate, onBack }) {
   const t = (key) => i18n.t("tissue." + key);
   const linkEnabled = q("tissueNutritionEnabled");
   const priorityControl = q("tissueNutritionPriority");
@@ -127,8 +127,9 @@ export function mountPlantTissue({ api, i18n, onNutritionContext = () => {}, onD
     const diagnostic = mode.value === "diagnosis";
     q("tissuePriorityControl").hidden = !diagnostic;
     q("tissuePriorityHint").hidden = !diagnostic;
-    priorityControl.disabled = !diagnostic || !linkEnabled.checked;
-    onNutritionContext(tissueNutritionContext(linkEnabled.checked, mode.value, result, resultInput, Number(priorityControl.value)));
+    linkEnabled.checked = false;
+    linkEnabled.disabled = true;
+    priorityControl.disabled = true;
   }
   linkEnabled.checked = false;
   linkEnabled.addEventListener("change", syncNutrition);
