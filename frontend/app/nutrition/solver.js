@@ -5,13 +5,7 @@ import { downloadFarmerText } from "../farmer_report.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
 import { createSolverLabView } from "./solver_lab_view.js";
 import { buildNutritionPayload, nutritionApiRequest, nutritionDeliverySettings, resolvedNutritionRequest } from "./nutrition_request.js";
-import {
-  FALLBACK_SOLVER_CONFIG_DEFINITIONS,
-  LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX,
-  NUTRIENT_FORMATTER,
-  SOLVER_AUTO_APPLY_KEY,
-  SUMMARY_COLUMN_ORDER,
-} from "../constants.js";
+import { FALLBACK_SOLVER_CONFIG_DEFINITIONS, LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX, NUTRIENT_FORMATTER, SOLVER_AUTO_APPLY_KEY, SUMMARY_COLUMN_ORDER } from "./constants.js";
 import { qs } from "../dom.js";
 import { fertilizerSelectionLabel } from "./fertilizer_identity.js";
 import {
@@ -47,13 +41,14 @@ import {
   targetPrioritySummary,
 } from "./solver_presentation.js";
 import { storageGet, storageSet } from "../storage.js";
-import { readCatalogueSelection, remapSolverCatalogueState, saveCatalogueSelection } from "../browser_catalogue_storage.js";
+import { readCatalogueSelection, remapSolverCatalogueState, saveCatalogueSelection } from "./browser_catalogue_storage.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 
 export function createSolverController({
   api, i18n, notifications, units, water, getSelectedFertilizers,
   onApplyResult, onFixedAmountsChange = () => {}, onSolved = () => {}, onAcidCatalogueChange = () => {}, isActive,
   getStockSettings = () => null,
+  labContextReaders,
 }) {
 const solverTargetsTableEl = qs("#solverTargetsTable");
 const solverTargetsTable = qs("#solverTargetsTable tbody");
@@ -133,7 +128,7 @@ const tissueContextView = createSolverLabView(t, i18n.getLocale, () => {
   renderSolverTargetsTable();
   renderSolverResults(null);
   scheduleRecommendation();
-});
+}, labContextReaders);
 const nutrientFormatter = NUTRIENT_FORMATTER;
 const inventory = createInventoryControls({
   panel: qs("#solverInventory"),

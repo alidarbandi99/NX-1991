@@ -17,7 +17,6 @@ import {
   FALLBACK_UI_SCALES,
   FALLBACK_LIQUID_VOLUME_UNITS,
   FALLBACK_MASS_UNITS,
-  FALLBACK_SOLVER_CONFIG_DEFINITIONS,
   FALLBACK_VOLUME_UNITS,
 } from "./constants.js";
 import { createCalculatorController } from "./nutrition/calculator.js";
@@ -31,11 +30,14 @@ import { mountSettingsOverview } from "./settings/settings_overview.js";
 import { mountDashboard } from "./dashboard/dashboard.js";
 import { createShellController } from "./shell.js";
 import { createSolverController } from "./nutrition/solver.js";
+import { FALLBACK_SOLVER_CONFIG_DEFINITIONS } from "./nutrition/constants.js";
+import { tissueDraftV1, tissueLinesV1 } from "./tissue/nutrition_context_v1.js";
+import { soilLinesV1 } from "./soil/nutrition_context_v1.js";
 import { mountNutritionOverview } from "./nutrition/nutrition_overview.js";
 import { createStocksController } from "./industrial/stocks.js";
 import { createPreparationSourceV1 } from "./nutrition/preparation_v1.js";
 import { createNutritionIndustrial } from "./industrial/nutrition_industrial.js";
-import { createBrowserSnapshotStore, migrateStoredSelections } from "./browser_catalogue_storage.js";
+import { createBrowserSnapshotStore, migrateStoredSelections } from "./nutrition/browser_catalogue_storage.js";
 import { createUnitService } from "./units.js";
 import { createWaterController } from "./nutrition/water.js";
 import { mountWaterLab } from "./water/water_lab.js";
@@ -105,6 +107,7 @@ water = createWaterController({
 });
 
 solver = createSolverController({
+  labContextReaders: Object.freeze({ tissueDraftV1, tissueLinesV1, soilLinesV1 }),
   api: nutritionApi,
   i18n,
   notifications,

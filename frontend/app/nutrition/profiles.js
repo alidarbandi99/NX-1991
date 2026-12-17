@@ -2,7 +2,7 @@ import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition
 import { labelsFor } from "../../i18n/runtime.js";
 import { dispatchControlEvent, qs, syncSelectedOptionTitle } from "../dom.js";
 import { createLatestRequestGate } from "../../request_gate.js";
-import { createCropProfileFilters } from "../crop_profile_filters.js";
+import { createCropProfileFilters } from "./crop_profile_filters.js";
 
 export function sortFavoriteProfiles(profiles = [], favorites = []) {
   const favoriteSet = new Set(favorites);

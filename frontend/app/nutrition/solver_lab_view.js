@@ -1,10 +1,9 @@
 import { createTextElement } from "../dom.js";
 import { formatScaleFactor } from "../formatting.js";
 
-import { tissueDraftV1, tissueLinesV1 } from "../tissue/nutrition_context_v1.js";
-import { soilLinesV1 } from "../soil/nutrition_context_v1.js";
 
-export function createSolverLabView(t, getLocale, onWueChange = () => {}) {
+export function createSolverLabView(t, getLocale, onWueChange = () => {}, readers = {}) {
+  const { tissueDraftV1 = () => null, tissueLinesV1 = () => [], soilLinesV1 = () => [] } = readers;
   let tissueContext = null;
   const tissueContextPanel = document.querySelector("#solverTissueContext");
   const tissueContextRows = document.querySelector("#solverTissueContextRows");

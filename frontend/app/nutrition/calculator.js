@@ -4,7 +4,7 @@ import { buildCalculatorClipboardText } from "./calculator_report.js";
 import { nutritionRecipeWaterFields } from "./nutrition_water_payload.js";
 import { createSearchableCombobox } from "./fertilizer_controls.js";
 import { renderCalculatorVisuals } from "./nutrition_visuals.js";
-import { NUTRIENT_FORMATTER } from "../constants.js";
+import { NUTRIENT_FORMATTER } from "./constants.js";
 import {
   appendDoseInput,
   bindNonnegativeInput,
@@ -17,7 +17,7 @@ import {
 import { formatNumber, formatScaleFactor } from "../formatting.js";
 import { applyScaledValues, bindScaleButtons } from "./scaling.js";
 import { createLatestRequestGate } from "../../request_gate.js";
-import { catalogueStorageReferences } from "../browser_catalogue_storage.js";
+import { catalogueStorageReferences } from "./browser_catalogue_storage.js";
 import { createSolutionChemistryView } from "./solution_chemistry_view.js";
 import { createInventoryControls } from "./inventory_controls.js";
 
