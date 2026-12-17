@@ -220,6 +220,7 @@
         "scripts/**",
         "licenses/**",
         "archive/page-codes/**",
+        "reference-data/laboratory/**",
         "*.md",
         "LICENSE",
         "*.toml",
