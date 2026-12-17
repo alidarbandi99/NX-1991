@@ -30,7 +30,7 @@ def parse_args(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
 def compose_index(*, write: bool = False) -> None:
     """Compose static HTML from the shared shell and owner source fragments."""
     frontend = REPO_ROOT / "frontend"
-    include = re.compile(r"^<!-- agrinest:include (app/[a-z]+/[a-z0-9-]+\.html) -->\n", re.MULTILINE)
+    include = re.compile(r"^<!-- agrinest:include (app/(?:graphics\.html|[a-z]+/[a-z0-9-]+\.html)) -->\n", re.MULTILINE)
     seen: set[str] = set()
 
     def expand(content: str) -> str:
@@ -43,7 +43,7 @@ def compose_index(*, write: bool = False) -> None:
 
         return include.sub(fragment, content)
 
-    expected = expand((frontend / "index.source.html").read_text(encoding="utf-8"))
+    expected = expand((frontend / "app/shell.html").read_text(encoding="utf-8"))
     target = frontend / "index.html"
     if write:
         target.write_text(expected, encoding="utf-8", newline="\n")

@@ -1,0 +1,63 @@
+        <section class="rail-card rail-config" aria-label="Current configuration" data-i18n-aria-label="aria.config" data-testid="rail-config-controls">
+          <div class="rail-card-heading">
+            <span data-i18n="config.title">Configuration</span>
+            <label class="rail-config-liters" for="configLiters" id="configLitersStatus">
+              <span data-i18n="config.solutionLiters">NS:</span>
+              <input id="configLiters" type="text" inputmode="decimal" value="10" aria-label="Nutrient solution volume" data-i18n-aria-label="industrial.ui.Nutrient solution volume" />
+              <span id="configVolumeUnitSymbol" aria-hidden="true">L</span>
+            </label>
+          </div>
+          <details class="rail-settings">
+            <summary>
+              <span data-i18n="config.settings">Settings</span>
+              <span id="configUnitSummary" class="rail-settings-summary">L · g · mL</span>
+            </summary>
+            <div class="rail-settings-controls">
+              <label class="rail-theme-control" for="themeSelect">
+                <span data-i18n="config.design">Design</span>
+                <select id="themeSelect" aria-label="Select appearance" data-i18n-aria-label="aria.theme"></select>
+              </label>
+              <label class="rail-theme-control" for="languageSelect">
+                <span data-i18n="config.language">Language</span>
+                <select id="languageSelect" aria-label="Select language" data-i18n-aria-label="aria.language"></select>
+              </label>
+              <label class="rail-theme-control" for="uiScaleSelect">
+                <span data-i18n="config.uiScale">UI scale</span>
+                <select id="uiScaleSelect" aria-label="Select UI scale" data-i18n-aria-label="aria.uiScale"></select>
+              </label>
+              <label class="rail-theme-control" for="configVolumeUnit">
+                <span data-i18n="config.volumeUnit">Batch volume unit</span>
+                <select id="configVolumeUnit" aria-label="Volume unit" data-i18n-aria-label="aria.volumeUnit">
+                  <option value="liter">L</option>
+                  <option value="us_gallon">US gal</option>
+                  <option value="imperial_gallon">Imp gal</option>
+                  <option value="cubic_meter">m³</option>
+                </select>
+              </label>
+              <label class="rail-theme-control" for="configSolidDoseUnit">
+                <span data-i18n="config.solidDoseUnit">Solid dose</span>
+                <select id="configSolidDoseUnit" aria-label="Select solid dose unit" data-i18n-aria-label="aria.solidDoseUnit">
+                  <option value="gram">g</option>
+                  <option value="kilogram">kg</option>
+                  <option value="ounce">oz</option>
+                  <option value="pound">lb</option>
+                </select>
+              </label>
+              <label class="rail-theme-control" for="configLiquidDoseUnit">
+                <span data-i18n="config.liquidDoseUnit">Liquid dose</span>
+                <select id="configLiquidDoseUnit" aria-label="Select liquid dose unit" data-i18n-aria-label="aria.liquidDoseUnit">
+                  <option value="milliliter">mL</option>
+                  <option value="liter">L</option>
+                  <option value="us_fluid_ounce">US fl oz</option>
+                  <option value="imperial_fluid_ounce">Imp fl oz</option>
+                </select>
+              </label>
+              <label class="rail-theme-control" for="solverHistoryLimit">
+                <span data-i18n="history.limitLabel">Solver history limit</span>
+                <input id="solverHistoryLimit" type="number" min="0" max="10000" step="1" value="1000" />
+              </label>
+              <button id="clearSolverHistory" class="btn btn--outline" type="button" data-i18n="history.clear">Clear history</button>
+              <span id="solverHistorySettingsStatus" class="inline-hint" aria-live="polite"></span>
+            </div>
+          </details>
+        </section>
