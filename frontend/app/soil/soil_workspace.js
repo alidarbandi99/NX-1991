@@ -8,9 +8,8 @@ import { downloadBlob, downloadText, downloadJson } from "../download.js";
 import { bindFormDraft, draftFields } from "../form_draft.js";
 import { bindCropSuggestions } from "../crop_suggestions.js";
 import { mountSoilMobile } from "./soil_mobile.js";
-import { tableReportPdf } from "../report_export.js";
-import { renderSoilDocument } from "./soil_report_document.js";
-import { farmerReportText, printFarmerReport } from "../farmer_report.js";
+import { soilReportPdf } from "./soil_report_pdf.js";
+import { renderSoilDocument, soilText, printSoil } from "./soil_report_document.js";
 import { soilSampleStats, searchSoilSamples, compareSoilSamples, readSoilSamples, writeSoilSamples } from "./soil_lab_samples.js";
 
 
@@ -25,10 +24,10 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
   const saveText = q("soilReportDownload");
   const printDocument = q("soilReportPrint");
   saveText.addEventListener("click", () => {
-    if (!saveText.disabled) downloadText(farmerReportText(q("soilResult")), "agrinest-nutrilab-soil-report.txt");
+    if (!saveText.disabled) downloadText(soilText(q("soilResult")), "agrinest-nutrilab-soil-report.txt");
   });
   printDocument.addEventListener("click", () => {
-    if (!printDocument.disabled) printFarmerReport(q("soilResult"), i18n, true);
+    if (!printDocument.disabled) printSoil(q("soilResult"), i18n);
   });
   let reportDate;
   let soilMobile;
@@ -256,7 +255,7 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
     const revision = soilGate.current();
     q("soilReportPdf").disabled = true;
     try {
-      const pdf = await tableReportPdf(q("soilResult"), i18n.getLocale());
+      const pdf = await soilReportPdf(q("soilResult"), i18n.getLocale());
       if (!soilGate.isCurrent(revision)) return;
       downloadBlob(pdf, "agrinest-nutrilab-soil-report.pdf");
     } catch (error) { if(soilGate.isCurrent(revision))q("soilStatus").textContent = error.message; }

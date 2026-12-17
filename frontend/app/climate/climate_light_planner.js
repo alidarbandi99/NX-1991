@@ -1,10 +1,8 @@
-import { numberFormatter } from "../formatting.js";
+import { numberFormatter, parseAssayInput } from "../formatting.js";
 import { createElement as node } from "../dom.js";
 import { bindDliTargetPicker } from "./climate_target_picker.js";
 import { renderLightVisuals } from "./climate_visuals.js";
-import { copyClimatePanel } from "./climate_reports.js";
-import { printFarmerReport } from "../farmer_report.js";
-import { parseAssayInput } from "../formatting.js";
+import { copyClimatePanel, printFarmerReport } from "./climate_reports.js";
 import { climateDetailText } from "./climate_v4_messages.js";
 import { manualReadingContext, climateImportLabel } from "./climate_shared_context.js";
 

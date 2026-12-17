@@ -1,7 +1,7 @@
 import { bindScientificViewport } from "../gestures.js";
 import { svgNode as svg } from "../graphics.js";
 import { createTextElement as element } from "../dom.js";
-import { reportDial, reportDonut, reportVisuals } from "../report_visuals.js";
+import { reportDial, figureCard, reportVisuals } from "../report_visuals.js";
 
 const ringColors = ["var(--ag-chart-soil-sand)", "var(--ag-chart-soil-silt)", "var(--ag-chart-soil-clay)"];
 const soilBandColors = Object.freeze({
@@ -161,4 +161,22 @@ export function renderSoilTexture(root, report, {t, fa, displayNumber, name}) {
   const values = ["sand","silt","clay"].map(key => {const row=rows.find(r=>r.key===key);return [fa?row?.name_fa:name(key),row?.value];});
   reportVisuals(root,[reportDonut(t("texture"),values,displayNumber,ringColors),triangle(rows,texture,displayNumber,t,fa)]);
   if (report.laboratory_report.texture_assumed) root.append(element("p", t("royanAssumption")));
+}
+
+function reportDonut(label, series, format, ringColors = []) {
+  if (!series.every(([, value]) => Number.isFinite(value) && value >= 0)) return null;
+  const total = series.reduce((sum, [, value]) => sum + value, 0);
+  if (total <= 0) return null;
+  const result = figureCard(label);
+  const graph = svg("svg", { viewBox: "0 0 100 100", "aria-hidden": "true", class: "lab-ring" }, result);
+  const circumference = 2 * Math.PI * 37;
+  let offset = 0;
+  series.forEach(([name, value], index) => {
+    const length = value / total * circumference;
+    svg("circle", { cx: 50, cy: 50, r: 37, fill: "none", stroke: ringColors[index] ?? "var(--ag-muted)", "stroke-width": 17,
+      transform: "rotate(-90 50 50)", "stroke-dasharray": length + " " + circumference, "stroke-dashoffset": -offset }, graph);
+    offset += length;
+    result.append(element("small", name + " · " + format(value) + "%"));
+  });
+  return result;
 }

@@ -1,9 +1,10 @@
+import { observationPlot } from "./climate_visuals.js";
 import { solarDateParts, parseCalendarDay } from "../solar_calendar.js";
 import { dateFormatter } from "../civil_day.js";
 import { createElement as el } from "../dom.js";
 import { parseAssayInput } from "../formatting.js";
-import { reportDial, reportVisuals, observationPlot } from "../report_visuals.js";
-import { printFarmerReport } from "../farmer_report.js";
+import { reportDial, reportVisuals } from "../report_visuals.js";
+import { printFarmerReport } from "./climate_reports.js";
 
 export function journalDate(raw) {
   return parseCalendarDay(raw, { gregorian: [1900, 2100], persian: [1278, 1479] });

@@ -1,6 +1,7 @@
+import { mountTransient } from "../dom.js";
 import { downloadBlob, downloadText } from "../download.js";
-import { textReportPdf } from "../report_export.js";
-import { farmerReportText, printFarmerReport } from "../farmer_report.js";
+import { textReportPdf } from "./tissue_report_pdf.js";
+import { localeDirection } from "../../i18n/runtime.js";
 import { numberFormatter } from "../formatting.js";
 import { referenceBars, reportVisuals } from "../report_visuals.js";
 import { renderTissueVisuals, tissueChartModel } from "./tissue_visuals.js";
@@ -116,7 +117,7 @@ export function bindTissueOutput(q, i18n, onPdfError) {
   pdf.addEventListener("click", async () => {
     if (pdf.disabled) return;
     const version = revision;
-    const snapshot = farmerReportText(root);
+    const snapshot = diagnosisText(root);
     pdf.disabled = true;
     try {
       const blob = await textReportPdf(snapshot, i18n.getLocale());
@@ -125,13 +126,28 @@ export function bindTissueOutput(q, i18n, onPdfError) {
     finally { if (version === revision) pdf.disabled = false; }
   });
   download.addEventListener("click", () => {
-    if (!download.disabled) downloadText(farmerReportText(root), "agrinest-nutrilab-tissue-report.txt");
+    if (!download.disabled) downloadText(diagnosisText(root), "agrinest-nutrilab-tissue-report.txt");
   });
   print.addEventListener("click", () => {
-    if (!print.disabled) printFarmerReport(root, i18n);
+    if (!print.disabled) printDiagnosis(root, i18n);
   });
   return {
     clear() { root.replaceChildren(); setReady(false); },
     ready() { setReady(true); },
   };
+}
+
+function diagnosisText(root) {
+  const lines = Array.from(root.children).filter(node => node.dataset.reportExclude !== "true")
+    .map(node => node.textContent.trim()).filter(Boolean);
+  return ["Agrinest NutriLab", ...lines].join("\n\n");
+}
+
+function printDiagnosis(root, i18n) {
+  const sheet = document.createElement("pre");
+  sheet.id = "sciencePrintableSheet";
+  sheet.dir = localeDirection(i18n.getLocale());
+  sheet.textContent = diagnosisText(root);
+  const cleanup = mountTransient(sheet, window, "afterprint");
+  try { window.print(); } catch (error) { cleanup(); throw error; }
 }

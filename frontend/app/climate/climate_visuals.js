@@ -1,7 +1,8 @@
+import { bindScientificViewport } from "../gestures.js";
 import { recordedLocalMinute } from "../civil_day.js";
-import { finiteStatistics } from "../graphics.js";
-import { observationPlot, pairedValueBars, referenceBars, reportVisuals } from "../report_visuals.js";
-import { createElement } from "../dom.js";
+import { finiteStatistics, svgNode } from "../graphics.js";
+import { figureCard, pairedValueBars, referenceBars, reportVisuals } from "../report_visuals.js";
+import { createElement, createTextElement as reportElement } from "../dom.js";
 export function climateJournalPoints(entries, key, section = "reading") {
   return entries.flatMap(entry => {
     const minute = recordedLocalMinute(entry?.reading?.timestamp);
@@ -72,4 +73,33 @@ export function vpdContourRuns(rows, humidities) {
   }
   if (run.length > 1) runs.push(run);
   return runs;
+}
+
+/* Scatter, not interpolation: missing intervals must remain unknown. */
+export function observationPlot(label, points, unit, format, { start = 0, end = 1440 } = {}) {
+  const valid = points.filter(point => Number.isFinite(point.minute) && point.minute >= start && point.minute <= end && Number.isFinite(point.value));
+  if (!valid.length || !(end > start)) return null;
+  const figure = figureCard(label);
+  const graph = svgNode("svg", { viewBox: "0 0 320 144", role: "img", "aria-label": label + " · " + unit, direction: "ltr" }, figure);
+  bindScientificViewport(graph, "0 0 320 144");
+  const { min, max } = finiteStatistics(valid.map(point => point.value));
+  const pad = max === min ? Math.max(Math.abs(min) * .05, .01) : (max - min) * .08;
+  const low = min - pad, high = max + pad;
+  const x = minute => 45 + 260 * (minute - start) / (end - start);
+  const y = value => 108 - 92 * (value - low) / (high - low);
+  for (const value of [min, ...(min === max ? [] : [(min + max) / 2, max])]) {
+    svgNode("line", { x1: 45, x2: 305, y1: y(value), y2: y(value), stroke: "currentColor", opacity: .2 }, graph);
+    svgNode("text", { x: 41, y: y(value) + 3, "text-anchor": "end", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = format(value);
+  }
+  for (const minute of [start, (start + end) / 2, end]) {
+    const time = String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(Math.floor(minute % 60)).padStart(2, "0");
+    svgNode("text", { x: x(minute), y: 125, "text-anchor": minute === start ? "start" : minute === end ? "end" : "middle", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = time;
+  }
+  for (const point of valid) {
+    const mark = svgNode("circle", { cx: x(point.minute), cy: y(point.value), r: 3.5, fill: "var(--ag-cyan)" }, graph);
+    svgNode("title", {}, mark).textContent = format(point.value) + " " + unit;
+  }
+  svgNode("text", { x: 175, y: 139, "text-anchor": "middle", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = unit;
+  figure.append(reportElement("small", "n = " + valid.length + " · " + format(min) + "–" + format(max) + " " + unit));
+  return figure;
 }

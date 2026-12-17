@@ -1,7 +1,8 @@
+import { mountTransient, tableTextRows } from "../dom.js";
 import { downloadBlob } from "../download.js";
 import { copyText } from "../notifications.js";
-import { printFarmerReport, farmerReportText } from "../farmer_report.js";
-import { textReportPdf } from "../report_export.js";
+import { localeDirection } from "../../i18n/runtime.js";
+import { textReportPdf } from "./climate_report_pdf.js";
 import { localReports } from "./report_archive.js";
 import { climateText, settingsLabel } from "./climate_v4_messages.js";
 import { reportFields, physicsFields } from "./climate_shared_context.js";
@@ -97,4 +98,28 @@ export async function copyClimatePanel(report, output, status, i18n, title = "")
   } catch (error) {
     status.textContent = error.message;
   }
+}
+
+function reportLines(node) {
+  if (node.dataset?.reportExclude === "true") return [];
+  if (node.tagName === "TABLE") return tableTextRows(node);
+  if (node.tagName === "CANVAS" || node.tagName === "METER") return [];
+  if (node.querySelector?.("table") || ["DIV","SECTION","ARTICLE","FIELDSET"].includes(node.tagName)) {
+    return Array.from(node.childNodes).flatMap(child => child.nodeType === 1 ? reportLines(child) : [child.textContent.trim()]);
+  }
+  return [node.textContent.trim()];
+}
+
+export function farmerReportText(root) {
+  return ["Agrinest NutriLab", ...Array.from(root.children).flatMap(reportLines).filter(Boolean)].join("\n\n");
+}
+
+
+export function printFarmerReport(root, i18n) {
+  const sheet = document.createElement("pre");
+  sheet.id = "sciencePrintableSheet";
+  sheet.dir = localeDirection(i18n.getLocale());
+  sheet.textContent = farmerReportText(root);
+  const cleanup = mountTransient(sheet, window, "afterprint");
+  try { window.print(); } catch (error) { cleanup(); throw error; }
 }

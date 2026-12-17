@@ -1,6 +1,5 @@
 import { createTextElement as reportElement } from "./dom.js";
-import { bindScientificViewport } from "./gestures.js";
-import { svgNode, finiteStatistics } from "./graphics.js";
+import { svgNode } from "./graphics.js";
 
 export function reportVisuals(root, visuals) {
   const available = visuals.filter(Boolean);
@@ -12,7 +11,7 @@ export function reportVisuals(root, visuals) {
   root.append(panel);
 }
 
-function card(label) {
+export function figureCard(label) {
   const result = document.createElement("figure");
   result.className = "lab-visual";
   result.append(reportElement("figcaption", label));
@@ -24,7 +23,7 @@ export function reportDial({ label, value, unit, low, high, format, note, bands 
   low = Math.min(low, value);
   high = Math.max(high, value);
   const fraction = Math.PI * (1 - (value - low) / (high - low));
-  const result = card(label);
+  const result = figureCard(label);
   const graph = svgNode("svg", { viewBox: "0 0 160 91", "aria-hidden": "true", class: "lab-gauge" }, result);
   svgNode("path", { d: "M12 79a68 68 0 0 1 136 0", fill: "none", stroke: "currentColor", "stroke-width": 9, "stroke-linecap": "round", opacity: 0.26 }, graph);
   const colors = {"cool": "var(--ag-cyan)", "warm": "var(--ag-amber)", "green": "var(--ag-green)", "adequate": "var(--ag-green)", "low": "var(--ag-amber)", "high": "var(--ag-amber)"};
@@ -49,28 +48,10 @@ export function reportDial({ label, value, unit, low, high, format, note, bands 
   return result;
 }
 
-export function reportDonut(label, series, format, ringColors = []) {
-  if (!series.every(([, value]) => Number.isFinite(value) && value >= 0)) return null;
-  const total = series.reduce((sum, [, value]) => sum + value, 0);
-  if (total <= 0) return null;
-  const result = card(label);
-  const graph = svgNode("svg", { viewBox: "0 0 100 100", "aria-hidden": "true", class: "lab-ring" }, result);
-  const circumference = 2 * Math.PI * 37;
-  let offset = 0;
-  series.forEach(([name, value], index) => {
-    const length = value / total * circumference;
-    svgNode("circle", { cx: 50, cy: 50, r: 37, fill: "none", stroke: ringColors[index] ?? "var(--ag-muted)", "stroke-width": 17,
-      transform: "rotate(-90 50 50)", "stroke-dasharray": length + " " + circumference, "stroke-dashoffset": -offset }, graph);
-    offset += length;
-    result.append(reportElement("small", name + " · " + format(value) + "%"));
-  });
-  return result;
-}
-
 export function referenceBars(label, rows, format) {
   const valid = rows.filter(row => [row.value, row.min, row.max].every(Number.isFinite) && row.min >= 0 && row.max > row.min);
   if (!valid.length) return null;
-  const result = card(label);
+  const result = figureCard(label);
   result.classList.add("lab-reference-bars");
   for (const { name, value, unit, min, max } of valid) {
     const row = document.createElement("div");
@@ -95,7 +76,7 @@ export function referenceBars(label, rows, format) {
 export function pairedValueBars(label, rows, seriesLabels, format, unit, { sharedScale = false } = {}) {
   const valid = rows.filter(row => row.values.some(value => Number.isFinite(value) && value >= 0));
   if (!valid.length) return null;
-  const figure = card(label);
+  const figure = figureCard(label);
   figure.classList.add("lab-reference-bars");
   const colors = ["var(--ag-blue)", "var(--ag-green)", "var(--ag-amber)"];
   const allValues = valid.flatMap(row=>row.values).filter(value=>Number.isFinite(value)&&value>=0);
@@ -115,34 +96,5 @@ export function pairedValueBars(label, rows, seriesLabels, format, unit, { share
     group.append(detail,reportElement("small","0–"+format(max)+" "+unit));
     figure.append(group);
   }
-  return figure;
-}
-
-/* Scatter, not interpolation: missing intervals must remain unknown. */
-export function observationPlot(label, points, unit, format, { start = 0, end = 1440 } = {}) {
-  const valid = points.filter(point => Number.isFinite(point.minute) && point.minute >= start && point.minute <= end && Number.isFinite(point.value));
-  if (!valid.length || !(end > start)) return null;
-  const figure = card(label);
-  const graph = svgNode("svg", { viewBox: "0 0 320 144", role: "img", "aria-label": label + " · " + unit, direction: "ltr" }, figure);
-  bindScientificViewport(graph, "0 0 320 144");
-  const { min, max } = finiteStatistics(valid.map(point => point.value));
-  const pad = max === min ? Math.max(Math.abs(min) * .05, .01) : (max - min) * .08;
-  const low = min - pad, high = max + pad;
-  const x = minute => 45 + 260 * (minute - start) / (end - start);
-  const y = value => 108 - 92 * (value - low) / (high - low);
-  for (const value of [min, ...(min === max ? [] : [(min + max) / 2, max])]) {
-    svgNode("line", { x1: 45, x2: 305, y1: y(value), y2: y(value), stroke: "currentColor", opacity: .2 }, graph);
-    svgNode("text", { x: 41, y: y(value) + 3, "text-anchor": "end", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = format(value);
-  }
-  for (const minute of [start, (start + end) / 2, end]) {
-    const time = String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(Math.floor(minute % 60)).padStart(2, "0");
-    svgNode("text", { x: x(minute), y: 125, "text-anchor": minute === start ? "start" : minute === end ? "end" : "middle", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = time;
-  }
-  for (const point of valid) {
-    const mark = svgNode("circle", { cx: x(point.minute), cy: y(point.value), r: 3.5, fill: "var(--ag-cyan)" }, graph);
-    svgNode("title", {}, mark).textContent = format(point.value) + " " + unit;
-  }
-  svgNode("text", { x: 175, y: 139, "text-anchor": "middle", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = unit;
-  figure.append(reportElement("small", "n = " + valid.length + " · " + format(min) + "–" + format(max) + " " + unit));
   return figure;
 }

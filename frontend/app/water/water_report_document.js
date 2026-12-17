@@ -1,7 +1,7 @@
+import { mountTransient, copyChildren, tableTextRows, createTextElement as node } from "../dom.js";
+import { localeDirection, labelsFor } from "../../i18n/runtime.js";
 import { waterDocumentWords } from "./display_labels.js";
 import { dateFormatter } from "../civil_day.js";
-import { createTextElement as node } from "../dom.js";
-import { labelsFor } from "../../i18n/runtime.js";
 // Compact, printable laboratory report. All thresholds and classifications come from the API.
 const good=new Set(["none","usual","non_saline","adequate","within_trace_max","rsc_low"]);
 const caution=new Set(["moderate","low","acidic","alkaline","outside_usual","rsc_marginal","trace_limit_unresolved"]);
@@ -124,4 +124,27 @@ export function renderWaterDocument(root,report,input,o){
  if(report.results.some(r=>r.maximum!==undefined))root.append(node("p",o.t("traceScope"),"lab-doc-note"));
  const sources=[...new Set(report.results.map(r=>r.source).filter(Boolean))];
  if(sources.length)root.append(node("p",o.t("reference")+": "+sources.join(" · "),"lab-doc-note"));
+}
+
+export function waterText(root) {
+  const lines = ["Agrinest NutriLab"];
+  for (const child of root.children) {
+    if (child.dataset.reportExclude === "true") continue;
+    const table = child.querySelector("table");
+    if (table) lines.push(...tableTextRows(table));
+    else if (child.classList.contains("lab-doc-meta")) {
+      for (const field of child.children) lines.push(field.textContent.trim());
+    } else lines.push(child.textContent.trim());
+  }
+  return lines.filter(Boolean).join("\n\n");
+}
+
+export function printWater(root, i18n) {
+  const sheet = document.createElement("article");
+  sheet.id = "sciencePrintableSheet";
+  sheet.dir = localeDirection(i18n.getLocale());
+  sheet.className = "lab-report-document";
+  copyChildren(root, sheet);
+  const cleanup = mountTransient(sheet, window, "afterprint");
+  try { window.print(); } catch (error) { cleanup(); throw error; }
 }

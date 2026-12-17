@@ -1,6 +1,8 @@
+import { mountTransient, copyChildren, tableTextRows, createTextElement as element } from "../dom.js";
+import { localeDirection } from "../../i18n/runtime.js";
 // Display exact numerical bands from the existing soil engine; no second classifier.
 import { soilAdvice } from "./soil_advice.js";
-export { makeTableDocumentPdf as makeSoilDocumentPdf } from "../report_export.js";
+export { makeSoilDocumentPdf } from "./soil_report_pdf.js";
 
 const ORDER = "EC pH OC N_total P K Zn Fe Cu Mn TNV sand silt clay".split(" ");
 const LOW = new Set(["low", "very_low", "acidic", "borderline"]);
@@ -8,7 +10,6 @@ const TARGET = new Set(["adequate", "non_saline", "slightly_alkaline", "lime_low
 const HIGH = new Set(["high", "very_high", "saline", "slight_salinity", "moderate_salinity", "strong_salinity", "extreme_salinity", "alkaline", "lime_high", "possible_toxicity", "metal_above"]);
 const tone = row => row.toxicity_risk || HIGH.has(row.status) ? "high" : LOW.has(row.status) ? "low" : TARGET.has(row.status) ? "ok" : "neutral";
 const symbol = {EC:"EC",pH:"pH",OC:"OC",OM:"OM",N_total:"N total",TNV:"TNV",P:"P",K:"K",Zn:"Zn",Fe:"Fe",Cu:"Cu",Mn:"Mn"};
-import { createTextElement as element } from "../dom.js";
 const bandGroup = status => LOW.has(status) ? 0 : TARGET.has(status) ? 1 : HIGH.has(status) ? 2 : -1;
 export function limitColumns(bands, format, label) {
   const columns = [[], [], []];
@@ -112,4 +113,25 @@ export function renderSoilDocument(root, report, options) {
   if(lab.reference_convention==="royan_report_examples"&&(lab.rows.some(row=>row.method_assumed)||lab.texture_assumed))root.append(element("p",t("royanAssumption"),"lab-doc-note"));
   root.append(element("h3",t("recommendations"),"lab-doc-heading"));
   for(const item of advice(report,options))root.append(element("p",item,"lab-doc-advice"));
+}
+
+export function soilText(root) {
+  const sections = Array.from(root.children).flatMap(section => {
+    if (section.dataset.reportExclude === "true") return [];
+    const table = section.querySelector("table");
+    if (table) return tableTextRows(table);
+    if (section.matches("section,div")) return Array.from(section.childNodes, node => node.textContent.trim());
+    return [section.textContent.trim()];
+  });
+  return ["Agrinest NutriLab", ...sections.filter(Boolean)].join("\n\n");
+}
+
+export function printSoil(root, i18n) {
+  const sheet = document.createElement("article");
+  sheet.id = "sciencePrintableSheet";
+  sheet.dir = localeDirection(i18n.getLocale());
+  sheet.className = "lab-report-document";
+  copyChildren(root, sheet);
+  const cleanup = mountTransient(sheet, window, "afterprint");
+  try { window.print(); } catch (error) { cleanup(); throw error; }
 }

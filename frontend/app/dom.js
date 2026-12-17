@@ -184,3 +184,24 @@ export function renderTableRows(tableBody, rowCount, buildRow) {
   }
 }
 
+// Copy DOM content without introducing duplicate identifiers in the live document.
+export function copyChildren(source, target) {
+  target.append(...Array.from(source.children, child => child.cloneNode(true)));
+  for (const child of target.querySelectorAll("[id]")) child.removeAttribute("id");
+}
+
+export function tableTextRows(table) {
+  return [table.caption?.textContent.trim() || "",
+    ...Array.from(table.rows, row => Array.from(row.cells, cell => cell.textContent.trim()).join(" | "))];
+}
+
+export function mountTransient(node, target, eventName) {
+  if (node.id) document.getElementById(node.id)?.remove();
+  document.body.append(node);
+  function cleanup() {
+    target.removeEventListener(eventName, cleanup);
+    node.remove();
+  }
+  target.addEventListener(eventName, cleanup, { once: true });
+  return cleanup;
+}

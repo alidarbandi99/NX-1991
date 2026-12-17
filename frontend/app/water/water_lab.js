@@ -8,10 +8,9 @@ import { bindFormDraft } from "../form_draft.js";
 import { workspaceHelp } from "../workspace_help.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 import { stiffChart, piperChart, usslChart } from "./water_lab_charts.js";
-import { tableReportPdf } from "../report_export.js";
+import { waterReportPdf } from "./water_report_pdf.js";
 import { waterDocumentWords } from "./display_labels.js";
-import { renderWaterDocument } from "./water_report_document.js";
-import { farmerReportText, printFarmerReport } from "../farmer_report.js";
+import { renderWaterDocument, waterText, printWater } from "./water_report_document.js";
 import { storageGet, storageSet } from "../storage.js";
 import { sampleId, identifySamples, saveSample, referenceScale } from "./water_lab_display.js";
 import { phGuidance } from "./water_lab_ph.js";
@@ -32,10 +31,10 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
   const saveText = q("ReportDownload");
   const printDocument = q("ReportPrint");
   saveText.addEventListener("click", () => {
-    if (!saveText.disabled) downloadText(farmerReportText(output), "agrinest-nutrilab-waterLab-report.txt");
+    if (!saveText.disabled) downloadText(waterText(output), "agrinest-nutrilab-waterLab-report.txt");
   });
   printDocument.addEventListener("click", () => {
-    if (!printDocument.disabled) printFarmerReport(output, i18n, true);
+    if (!printDocument.disabled) printWater(output, i18n);
   });
   const fields = new Map();
   let schema;
@@ -584,7 +583,7 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
   q("ReportPdf").addEventListener("click",async()=>{
     if(!report)return;const version=gate.reserve();q("ReportPdf").disabled=true;syncCommands();
     try {
-      const blob=await tableReportPdf(output,i18n.getLocale());
+      const blob=await waterReportPdf(output,i18n.getLocale());
       if(!gate.isCurrent(version))return;
       downloadBlob(blob, "agrinest-water-report.pdf");
     } catch {if(gate.isCurrent(version))q("Status").textContent=tr("pdfError");}

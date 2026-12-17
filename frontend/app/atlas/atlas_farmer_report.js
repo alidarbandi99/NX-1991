@@ -1,10 +1,9 @@
+import { mountTransient, createTextElement as el, copyChildren, tableTextRows } from "../dom.js";
 import { dateFormatter } from "../civil_day.js";
-import { createTextElement as el } from "../dom.js";
 import { localeDirection } from "../../i18n/runtime.js";
 import { fieldWalk } from "./atlas_scouting.js";
 import { walkText } from "./atlas_walk_text.js";
 import { downloadText } from "../download.js";
-import { printFarmerReport, farmerReportText } from "../farmer_report.js";
 
 
 const directions=["nw","ne","sw","se"];
@@ -47,8 +46,8 @@ export function renderWalk(root,field,data,i18n){
   actions.className="land-actions";
   const print=el("button",i18n.t("science.climatePrint")),save=el("button",i18n.t("common.save")+" · TXT");
   print.type=save.type="button";
-  print.onclick=()=>printFarmerReport(report,i18n,true);
-  save.onclick=()=>downloadText(farmerReportText(report),"agrinest-nutrilab-atlas-"+data.scene.datetime.slice(0,10)+"-report.txt");
+  print.onclick=()=>printWalk(report,i18n);
+  save.onclick=()=>downloadText(walkSummary(report),"agrinest-nutrilab-atlas-"+data.scene.datetime.slice(0,10)+"-report.txt");
   actions.append(print,save);
   root.append(report,actions);
   const technical=el("details");
@@ -56,4 +55,20 @@ export function renderWalk(root,field,data,i18n){
   technical.append(el("summary",t("more")));
   root.append(technical);
   return technical;
+}
+
+function walkSummary(report) {
+  const rows = Array.from(report.children).flatMap(node =>
+    node.tagName === "TABLE" ? tableTextRows(node) : [node.textContent.trim()]);
+  return ["Agrinest NutriLab", ...rows.filter(Boolean)].join("\n\n");
+}
+
+function printWalk(root, i18n) {
+  const sheet = document.createElement("article");
+  sheet.id = "sciencePrintableSheet";
+  sheet.dir = localeDirection(i18n.getLocale());
+  sheet.className = "lab-report-document";
+  copyChildren(root, sheet);
+  const cleanup = mountTransient(sheet, window, "afterprint");
+  try { window.print(); } catch (error) { cleanup(); throw error; }
 }

@@ -22,3 +22,25 @@ export function downloadText(text, filename) {
   if (typeof text !== "string" || !text.trim()) return;
   downloadBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), filename);
 }
+
+// Data-neutral assembly of UTF-8 fragments and binary chunks, preserving byte offsets.
+export function byteSequence() {
+  const chunks = [];
+  const encoder = new TextEncoder();
+  let length = 0;
+  return {
+    append(...parts) {
+      const start = length;
+      for (const part of parts) {
+        const bytes = typeof part === "string" ? encoder.encode(part) : part;
+        chunks.push(bytes);
+        length += bytes.byteLength;
+      }
+      return start;
+    },
+    appendRecords(records, prefix, suffix) {
+      return records.map((parts, index) => this.append(String(index + 1), prefix, ...parts, suffix));
+    },
+    blob(type) { return new Blob(chunks, { type }); },
+  };
+}
