@@ -1,23 +1,5 @@
 @media screen {
 
-
-  html[data-ui-layout="mobile"] :is(.stock-form-section, .land-panel, #waterLab .wl-sample-info, #soilTestDialog fieldset, #plantTissueDialog fieldset, #mobileSettings .rail-settings) {
-    min-inline-size: 0;
-    padding: clamp(0.55rem, 2.5vw, 0.9rem);
-    border: 1px solid var(--app-border);
-    border-radius: 0.75rem;
-  }
-
-  html[data-ui-layout="mobile"] :is(.stock-form-section, .land-panel, #waterLab .wl-sample-info, #soilTestDialog fieldset, #plantTissueDialog fieldset, #mobileSettings .rail-settings) label {
-    min-inline-size: 0;
-    line-height: var(--ag-type-leading-1d35);
-  }
-
-  html[data-ui-layout="mobile"] :is(.stock-form-section, .land-panel, #waterLab .wl-sample-info, #soilTestDialog fieldset, #plantTissueDialog fieldset, #mobileSettings .rail-settings) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
-    inline-size: 100%;
-    min-inline-size: 0;
-  }
-
   html[data-ui-layout="mobile"][data-booting][data-startup-preview] #appStartup {
     inset: calc(var(--shell-safe-top) + var(--shell-header-size) - 3px) 0 auto;
     width: 100%;
@@ -38,9 +20,6 @@
     clip-path: inset(50%);
   }
 }
-
-
-
 
 /* Native modal fallback across all workspaces. A theme must not let the
    document beneath a modal bleed through its surface. */
