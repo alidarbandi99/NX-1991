@@ -21,13 +21,6 @@ export function labelsFor(locale = currentLocale) {
   return localizedLabels.get(locale) ?? localizedLabels.get(DEFAULT_LOCALE);
 }
 
-export function cultivationOrStageLabel(value, key, t, locale) {
-  const { additionalSubstrateLabels, additionalCropLabels, choiceLabels } = labelsFor(locale);
-  if (key === "substrates" && additionalSubstrateLabels[value]) return additionalSubstrateLabels[value];
-  if (key === "crop" && additionalCropLabels[value]) return additionalCropLabels[value];
-  return (key === "cultivation" || key === "stage" ? choiceLabels[value] : null) || t("cropFilter.value." + value);
-}
-
 export function translationCoverage(locale = currentLocale) {
   const local = catalogs[locale] || {};
   const reference = catalogs[DEFAULT_LOCALE];

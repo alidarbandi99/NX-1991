@@ -1,4 +1,5 @@
-import "./platform_layout.js";
+import { applyPresentationTheme, applyPresentationScale } from "./platform_layout.js";
+import { DEFAULT_THEME, DEFAULT_UI_SCALE } from "./constants.js";
 import * as api from "./api.js";
 import * as i18n from "../i18n/runtime.js";
 import { createNotifications } from "./notifications.js";
@@ -12,7 +13,7 @@ let startupControllersReady = false;
 let startupQueuedControl = null;
 const startupSurfaces = [document.querySelector(".app-shell"), document.getElementById("mobileAppNavigation"), document.getElementById("mobileSharedHeader")].filter(Boolean);
 
-function showStartupDashboard() {
+function showStartupSurfaces() {
   i18n.applyDomTranslations();
   for (const surface of startupSurfaces) {
     surface.inert = false;
@@ -24,9 +25,9 @@ function showStartupDashboard() {
   document.addEventListener("click", queueStartupControl, true);
 }
 function queueStartupControl(event) {
-  const control=event.target.closest("button, a, [data-dashboard-route], [role=button]");
+  const control=event.target.closest("button, a, [data-route-view], [data-route-owner], [role=button]");
   if(!control||!startupSurfaces.some(surface=>surface.contains(control)))return;
-  if(["home","modules","search"].includes(control.dataset.dashboardRoute)||["dashboard","modules"].includes(control.dataset.shellView)){
+  if(control.hasAttribute("data-startup-navigation")){
     startupQueuedControl=null;return;
   }
   event.preventDefault();event.stopImmediatePropagation();
@@ -34,7 +35,7 @@ function queueStartupControl(event) {
   document.querySelector("#appStartup strong").textContent=i18n.t("status.loadingData");
 }
 
-function finishStartupDashboard() {
+function finishStartupSurfaces() {
   for (const surface of startupSurfaces) {
     surface.hidden = false;
     surface.inert = false;
@@ -48,6 +49,8 @@ function finishStartupDashboard() {
 }
 
 async function init() {
+  applyPresentationTheme(DEFAULT_THEME);
+  applyPresentationScale(DEFAULT_UI_SCALE);
   notifications.setApiStatus(i18n.t("status.loadingData"), "loading");
   const errors = [];
   function failed(error) {
@@ -73,7 +76,7 @@ async function init() {
     }
   }
   shell.mount({ version: info?.version });
-  showStartupDashboard();
+  showStartupSurfaces();
   mountSolarCalendar(i18n);
   i18n.onLocaleChange(notifications.refreshApiStatus);
   const started = await Promise.allSettled(workspaces.map(async owner => owner.start?.()));
@@ -88,4 +91,4 @@ async function init() {
 init().catch(error => {
   notifications.reportError(error, i18n.t("errors.unknown"));
   notifications.setApiStatus(i18n.t("status.dataIncomplete"), "error");
-}).finally(finishStartupDashboard);
+}).finally(finishStartupSurfaces);

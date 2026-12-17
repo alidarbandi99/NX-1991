@@ -1,4 +1,4 @@
-import { cultivationOrStageLabel } from "../../i18n/runtime.js";
+import { cultivationOrStageLabel } from "./climate_v4_messages.js";
 import { reportDial, reportVisuals } from "./climate_visuals.js";
 import { renderClimateReferenceVisuals } from "./climate_visuals.js";
 import { reportFields, physicsFields } from "./climate_shared_context.js";

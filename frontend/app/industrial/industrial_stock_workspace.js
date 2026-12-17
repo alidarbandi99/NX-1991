@@ -16,7 +16,8 @@ export function createIndustrialEquipmentWorkspace({ panel, i18n, notifications,
 export function register({ i18n, notifications }) {
   let workspace;
   return {
-    routes: { industrial: ["industrial", "industrial"] },
+    routes: { industrial: ["industrial", "industrial", null, { label: "home.automation" }] },
+    layout(mode) { document.getElementById("industrialWorkspace")?.classList.toggle("is-hidden", mode !== "industrial"); },
     leave(view) { if (view === "industrial") workspace?.close(); },
     view(view) {
       if (view !== "industrial") return;

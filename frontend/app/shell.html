@@ -35,7 +35,6 @@
     <link rel="stylesheet" href="app/climate/responsive-domain.css" />
     <link rel="stylesheet" href="app/settings/responsive-domain.css" />
     <link rel="stylesheet" href="app/nutrition/responsive-owned.css" />
-    <link rel="stylesheet" href="app/settings/responsive-owned.css" />
     <link rel="stylesheet" href="app/atlas/field-responsive.css?v=1" />
     <link rel="stylesheet" href="app/nutrition/stocks.css" />
     <link rel="stylesheet" href="app/industrial/report-visuals.css" />
@@ -115,9 +114,9 @@
     <header id="mobileSharedHeader" class="dash-header" hidden inert aria-label="AGRINEST">
       <div class="dash-brand"><div><strong><svg class="agrinest-original-logo" viewBox="0 0 604 155" role="img" aria-label="AGRINEST"><use href="#agrinest-original-logo"/></svg></strong><small class="nutrilab-brand-name" lang="en" dir="ltr">Agrinest NutriLab</small></div></div>
       <div class="dash-header-actions">
-        <button type="button" class="dash-icon-button" data-dashboard-route="reports" data-i18n-aria-label="home.reports" aria-label="Reports"><svg class="dash-icon" aria-hidden="true"><use href="#home-reports"/></svg></button>
-        <button type="button" class="dash-icon-button" data-dashboard-route="alerts" data-i18n-aria-label="home.alerts" aria-label="Alerts"><svg class="dash-icon" aria-hidden="true"><use href="#home-bell"/></svg><span id="mobileSharedBellCount" class="dash-bell-count" hidden>0</span></button>
-        <button type="button" class="dash-icon-button" data-dashboard-route="settings" data-i18n-aria-label="config.settings" aria-label="Settings"><svg class="dash-icon" aria-hidden="true"><use href="#home-gear"/></svg></button>
+        <button type="button" class="dash-icon-button" data-dashboard-route="reports" data-i18n-aria-label="home.reports" aria-label="Reports" data-route-view="reports"><svg class="dash-icon" aria-hidden="true"><use href="#home-reports"/></svg></button>
+        <button type="button" class="dash-icon-button" data-dashboard-route="alerts" data-i18n-aria-label="home.alerts" aria-label="Alerts" data-route-owner="dashboard"><svg class="dash-icon" aria-hidden="true"><use href="#home-bell"/></svg><span id="mobileSharedBellCount" class="dash-bell-count" hidden>0</span></button>
+        <button type="button" class="dash-icon-button" data-dashboard-route="settings" data-i18n-aria-label="config.settings" aria-label="Settings" data-route-view="settings"><svg class="dash-icon" aria-hidden="true"><use href="#home-gear"/></svg></button>
       </div>
     </header>
     <main hidden inert class="app-shell" data-workspace="dashboard" data-testid="horticalc-app-frame">
@@ -137,91 +136,33 @@
             <span data-i18n="app.tagline">Hydroponic nutrient-solution calculator and nutrient solver.</span>
           </div>
         </div>
-        <button type="button" class="dash-rail-home" data-dashboard-route="home" id="dashboardRailHome"><svg class="dash-icon" aria-hidden="true"><use href="#home-home"></use></svg><span data-i18n="home.title">Dashboard</span></button>
+        <button type="button" class="dash-rail-home" data-dashboard-route="home" id="dashboardRailHome" data-route-view="@home" data-startup-navigation><svg class="dash-icon" aria-hidden="true"><use href="#home-home"></use></svg><span data-i18n="home.title">Dashboard</span></button>
+        <button type="button" class="btn btn--outline" data-route-view="modules" data-i18n="home.modules">Modules</button>
         <section class="rail-card rail-api-card api-config" aria-label="System status" data-i18n-aria-label="aria.system" data-testid="rail-api-controls">
           <div class="rail-card-heading">
             <span data-i18n="aria.system">System</span>
             <span class="api-status" id="apiStatus" data-testid="api-status" data-i18n="status.apiReady">API ready</span>
           </div>
         </section>
-<!-- agrinest:include app/settings/rail.html -->
-        <section class="rail-card rail-workflow" aria-label="Main controls" data-i18n-aria-label="aria.workflow" data-testid="workflow-nav">
+        <section class="rail-card rail-config" aria-label="Current configuration" data-i18n-aria-label="aria.config" data-testid="rail-config-controls">
           <div class="rail-card-heading">
-            <span data-i18n="workflow.menu">Main menu</span>
+            <span data-i18n="config.title">Configuration</span>
+<!-- agrinest:include app/nutrition/batch-volume.html -->
           </div>
-          <nav class="workflow-nav" aria-label="Workflow steps" data-i18n-aria-label="aria.workflowSteps">
-            <button class="workflow-step workflow-step--editor" type="button" data-shell-view="editor" data-testid="workflow-editor">
-              <span class="workflow-step-index" aria-hidden="true">
-                <svg class="app-icon"><use href="#icon-editor"></use></svg>
-              </span>
-              <span class="workflow-step-copy">
-                <span class="workflow-step-title" data-i18n="workflow.editor">Fertilizer editor</span>
-                <span class="workflow-step-hint" data-i18n="workflow.editorHint">Manage fertilizer database</span>
-              </span>
-              <span class="workflow-step-arrow" aria-hidden="true">›</span>
-            </button>
-            <button class="workflow-step" type="button" data-shell-view="water" data-testid="workflow-water">
-              <span class="workflow-step-index" aria-hidden="true">
-                <svg class="app-icon"><use href="#icon-water"></use></svg>
-              </span>
-              <span class="workflow-step-copy">
-                <span class="workflow-step-title" data-i18n="workflow.water">Water analysis</span>
-                <span class="workflow-step-hint" data-i18n="workflow.waterHint">Profiles and RO water</span>
-              </span>
-              <span class="workflow-step-arrow" aria-hidden="true">›</span>
-            </button>
-            <button class="workflow-step is-active" type="button" data-shell-view="fertilizers" data-testid="workflow-fertilizers">
-              <span class="workflow-step-index" aria-hidden="true">
-                <svg class="app-icon"><use href="#icon-calculator"></use></svg>
-              </span>
-              <span class="workflow-step-copy">
-                <span class="workflow-step-title" data-i18n="workflow.calculator">Calculator</span>
-                <span class="workflow-step-hint" data-i18n="workflow.calculatorHint">Build recipe manually</span>
-              </span>
-              <span class="workflow-step-arrow" aria-hidden="true">›</span>
-            </button>
-            <button class="workflow-step" type="button" data-shell-view="stocks" data-testid="workflow-stocks">
-              <span class="workflow-step-index" aria-hidden="true">
-                <svg class="app-icon"><use href="#icon-components"></use></svg>
-              </span>
-              <span class="workflow-step-copy">
-                <span class="workflow-step-title" data-i18n="stock.title">Stock solutions</span>
-                <span class="workflow-step-hint" data-i18n="workflow.stocksHint">Prepare A/B/C from your recipe</span>
-              </span>
-              <span class="workflow-step-arrow" aria-hidden="true">›</span>
-            </button>
-            <button class="workflow-step workflow-step--solver" type="button" data-shell-view="solver" data-testid="workflow-solver">
-              <span class="workflow-step-index" aria-hidden="true">
-                <svg class="app-icon"><use href="#icon-solver"></use></svg>
-              </span>
-              <span class="workflow-step-copy">
-                <span class="workflow-step-title" data-i18n="workflow.solver">Solver</span>
-                <span class="workflow-step-hint" data-i18n="workflow.solverHint">Solve target profile automatically</span>
-              </span>
-              <span class="workflow-step-arrow" aria-hidden="true">›</span>
-            </button>
-          </nav>
-          <details class="rail-guide" data-testid="workflow-guide">
-            <summary data-i18n="workflow.shortGuide">Quick workflow</summary>
-            <ol class="rail-guide-list">
-              <li><strong data-i18n="workflow.guide.editor">Create or load your own fertilizers in the fertilizer editor.</strong></li>
-              <li><strong data-i18n="workflow.guide.water">Configure your water analysis.</strong></li>
-              <li><strong data-i18n="workflow.guide.calculator">Build recipes manually in the calculator.</strong></li>
-              <li><strong data-i18n="workflow.guide.solver">Or let the solver solve them for you.</strong></li>
-            </ol>
-          </details>
+<!-- agrinest:include app/settings/rail.html -->
         </section>
+<!-- agrinest:include app/nutrition/rail-workflow.html -->
         <section class="rail-card rail-context" aria-labelledby="contextToolsTitle">
           <div class="rail-card-heading" id="contextToolsTitle" data-i18n="contextTools.title">Crop and environment</div>
           <div class="context-tool-grid" aria-describedby="contextToolsAvailability">
             <button type="button" class="context-tool" id="openPlantTissue" data-shell-view="tissue" data-i18n="contextTools.tissue">Plant tissue</button>
             <button type="button" class="context-tool" id="openSoilTest" data-shell-view="soil" data-i18n="contextTools.soil">Soil test</button>
             <button type="button" class="context-tool" id="openWaterTest" data-shell-view="water-lab" data-i18n="waterLab.title">Water laboratory</button>
-            <button type="button" class="context-tool" id="openClimate" aria-describedby="contextToolsClimate">
+            <button type="button" class="context-tool" id="openClimate" data-route-view="climate" data-route-detail="readings" aria-describedby="contextToolsClimate">
               <span data-i18n="contextTools.climate">Climate</span>
               <small id="contextToolsClimate" data-i18n="contextTools.climateMeasurements">Temperature, relative humidity and VPD</small>
             </button>
-            <button type="button" class="context-tool" id="openLandAssessment" data-i18n="land.title">Satellite land assessment</button>
+            <button type="button" class="context-tool" id="openLandAssessment" data-route-view="map" data-route-detail="field" data-i18n="land.title">Satellite land assessment</button>
           </div>
           <p class="hint" id="contextToolsAvailability" data-i18n="contextTools.availability">Available when the calculation modules are connected.</p>
         </section>
@@ -232,11 +173,12 @@
 
       <section class="workspace" data-testid="workspace-scroll-frame">
       <button id="workspaceBack" type="button" class="btn btn--outline is-hidden" hidden data-i18n="home.back">Back</button>
+        <section id="workspaceDirectory" class="mode-panel is-hidden" data-panel-anchor="workspace-directory"><h2 data-i18n="home.modules">Modules</h2><nav class="workspace-directory-links" data-i18n-aria-label="workflow.menu"></nav></section>
 <!-- agrinest:include app/dashboard/home.html -->
 <!-- agrinest:include app/settings/workspace.html -->
 <!-- agrinest:include app/climate/workspace.html -->
 <!-- agrinest:include app/nutrition/overview.html -->
-        <section class="mode-panel is-hidden" id="industrialWorkspace" data-panel-anchor="industrial" aria-label="Automation"><div id="industrialEquipmentHost"></div></section>
+<!-- agrinest:include app/industrial/workspace.html -->
 <!-- agrinest:include app/dashboard/modules.html -->
 <!-- agrinest:include app/atlas/workspace.html -->
 <!-- agrinest:include app/dashboard/reports.html -->
@@ -257,11 +199,9 @@
 
 
 
-    <nav hidden inert id="mobileAppNavigation" class="dash-bottom" data-i18n-aria-label="workflow.menu" aria-label="Main menu"><button type="button" class="dash-tab" data-dashboard-route="home" aria-current="page"><svg class="dash-icon" aria-hidden="true"><use href="#home-home"></use></svg><span data-i18n="home.navHome">Home</span></button><button type="button" class="dash-tab" data-dashboard-route="modules" ><svg class="dash-icon" aria-hidden="true"><use href="#home-modules"></use></svg><span data-i18n="home.modules">Modules</span></button><button type="button" class="dash-tab" data-dashboard-route="map" ><svg class="dash-icon" aria-hidden="true"><use href="#home-satellite"></use></svg><span data-i18n="home.map">Map</span></button><button type="button" class="dash-tab" data-dashboard-route="solver" ><svg class="dash-icon" aria-hidden="true"><use href="#home-leaf"></use></svg><span data-i18n="home.nutrition">Nutrition</span></button><button type="button" class="dash-tab" data-dashboard-route="climate" ><svg class="dash-icon" aria-hidden="true"><use href="#home-climate"></use></svg><span data-i18n="contextTools.climate">Climate</span></button></nav>
+    <nav hidden inert id="mobileAppNavigation" data-preserve-anchor-focus class="dash-bottom" data-i18n-aria-label="workflow.menu" aria-label="Main menu"><button type="button" class="dash-tab" data-dashboard-route="home" data-navigation-tab="home" aria-current="page" data-route-view="@home" data-startup-navigation><svg class="dash-icon" aria-hidden="true"><use href="#home-home"></use></svg><span data-i18n="home.navHome">Home</span></button><button type="button" class="dash-tab" data-dashboard-route="modules" data-navigation-tab="modules"  data-route-view="modules" data-startup-navigation><svg class="dash-icon" aria-hidden="true"><use href="#home-modules"></use></svg><span data-i18n="home.modules">Modules</span></button><button type="button" class="dash-tab" data-dashboard-route="map" data-navigation-tab="map"  data-route-view="map"><svg class="dash-icon" aria-hidden="true"><use href="#home-satellite"></use></svg><span data-i18n="home.map">Map</span></button><button type="button" class="dash-tab" data-dashboard-route="solver" data-navigation-tab="solver"  data-route-view="solver" data-route-mobile="nutrition"><svg class="dash-icon" aria-hidden="true"><use href="#home-leaf"></use></svg><span data-i18n="home.nutrition">Nutrition</span></button><button type="button" class="dash-tab" data-dashboard-route="climate" data-navigation-tab="climate"  data-route-view="climate"><svg class="dash-icon" aria-hidden="true"><use href="#home-climate"></use></svg><span data-i18n="contextTools.climate">Climate</span></button></nav>
 
 <!-- agrinest:include app/dashboard/dialogs.html -->
-    <script src="vendor/geotiff.js"></script>
-    <script src="vendor/proj4.js"></script>
     <script type="module" src="app/main.js?v=8"></script>
 </body>
 </html>

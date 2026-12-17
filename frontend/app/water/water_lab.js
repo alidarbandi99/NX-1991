@@ -14,6 +14,7 @@ import { storageGet, storageSet } from "../storage.js";
 import { sampleId, identifySamples, saveSample, referenceScale } from "./water_lab_display.js";
 import { phGuidance } from "./water_lab_ph.js";
 import { svgNode } from "../graphics.js";
+import { bindTabNavigation } from "../gestures.js";
 
 const SETTINGS_KEY = "horticalc.waterLab.settings.v1";
 const labels = {
@@ -606,8 +607,10 @@ export function register({ api, shell, i18n }) {
     onNavigate: detail => shell.show("water-lab", { detail, scroll: false }), onBack: () => shell.back("water-lab"),
   });
   i18n.onLocaleChange(() => page.refreshLocalized());
+  bindTabNavigation(document.querySelector("#waterLab .water-lab-tabs"), "[data-water-tab]");
   return {
-    routes: { "water-lab": ["water-lab", "water-lab", "overview analysis ions charts history compare report settings".split(" ")] },
+    layout(mode) { document.getElementById("waterLab")?.classList.toggle("is-hidden", mode !== "water-lab"); },
+    routes: { "water-lab": ["water-lab", "water-lab", "overview analysis ions charts history compare report settings".split(" "), { label: "waterLab.title" }] },
     view(view) { if (view === "water-lab") page.activate(); },
     detail(view, key) { if (view === "water-lab") page.renderTab(key); },
   };

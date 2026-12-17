@@ -301,7 +301,8 @@ export function register({ api, shell, i18n }) {
     onSoilNavigate: (detail, options) => shell.show("soil", { detail, ...options }), onSoilBack: () => shell.back("soil"),
   });
   return {
-    routes: { "soil": ["soil", "soil", "overview analysis texture fertility history reference compare report fields physical cropBank stageBank fieldBank sampleBank compareBank".split(" ")] },
+    layout(mode) { document.getElementById("soilTestDialog")?.classList.toggle("is-hidden", mode !== "soil"); },
+    routes: { "soil": ["soil", "soil", "overview analysis texture fertility history reference compare report fields physical cropBank stageBank fieldBank sampleBank compareBank".split(" "), { label: "contextTools.soil" }] },
     view(view) { if (view === "soil") page.activateSoil(); },
     detail(view, key) { if (view === "soil") page.renderSoilTab(key); },
   };

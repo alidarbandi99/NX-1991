@@ -457,7 +457,6 @@ export function mountLandAssessment({ i18n, shell }) {
     }
   });
   dates();
-  q("openLandAssessment").addEventListener("click", () => void open());
   for(const id of [...coords,...selection])q(id).addEventListener("input",()=>{resetResults();if(coords.includes(id)){polygon=null;q("landAreaOutput").textContent="";clearMap();}});
   for(const id of meta)q(id).addEventListener("input",()=>{revision++;if(record)try{record=reportRecord({...record,field:field()});}catch{record=null;}render();status("");});
   for(const id of ["landSort","landMaxCloud"])q(id).addEventListener("input",render);

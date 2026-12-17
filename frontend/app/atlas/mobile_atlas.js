@@ -439,7 +439,8 @@ export function register({ i18n, shell }) {
     } finally { clearTimeout(timeout); }
   }
   return {
-    routes: { map: ["map", "mobile-atlas", ["field","layers","scenes","soil","archive","report","service","map-add","map-center","map-layers"]] },
+    routes: { map: ["map", "mobile-atlas", ["field","layers","scenes","soil","archive","report","service","map-add","map-center","map-layers"], { label: "land.title", tab: "map", top: true }] },
+    layout(mode) { document.getElementById("mobileAtlas")?.classList.toggle("is-hidden", mode !== "map"); },
     view(next) {
       if (next === "map") atlas.activate();
       else { atlas.closePicker(); land.leave(); }

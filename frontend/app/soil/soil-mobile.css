@@ -1,3 +1,38 @@
+/* Layout and presentation owned here; moved from dashboard styling. */
+@media screen {
+:where(html[data-ui-layout="mobile"]) #soilTestTitle {
+    display: grid;
+    align-content: center;
+    min-block-size: 4.3rem;
+    margin-block: 0 0.45rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.7rem;
+    background: linear-gradient(120deg, var(--ag-background), var(--mobile-workspace-tint, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface))));
+    color: var(--ag-text);
+    font-size: var(--ag-type-size-clamp-1d05rem-4d6vw-1d4rem, clamp(1.05rem, 4.6vw, 1.4rem));
+    line-height: var(--ag-type-leading-1d1, 1.1);
+    text-shadow: none;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) #soilTestDialog {
+    --mobile-workspace-tint: color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
+  }
+}
+
+@media screen {
+:where(html[data-ui-platform="android"], html[data-ui-platform="ios"]) .app-shell[data-workspace="soil"] > .app-rail {
+    display: none;
+  }
+}
+
+@media screen and (pointer: coarse) {
+:where(html[data-ui-layout="mobile"]) .app-shell[data-workspace="soil"] > .app-rail {
+    display: none;
+  }
+}
+
 /* Scoped mobile-only visual adapter; shared shell owns Safe Area and navigation. */
 
 .sl-mobile,.sl-mobile-detail,.sl-choice {

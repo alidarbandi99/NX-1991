@@ -1,7 +1,14 @@
-import { labelsFor, cultivationOrStageLabel } from "../../i18n/runtime.js";
+import { labelsFor } from "../../i18n/runtime.js";
 import { cropKeys as order } from "./nutrition_routes.js";
 import metadata from "./crop_profile_metadata.js";
 import { storageGet, storageSet } from "../storage.js";
+
+function cultivationOrStageLabel(value, key, t, locale) {
+  const { additionalSubstrateLabels, additionalCropLabels, choiceLabels } = labelsFor(locale);
+  if (key === "substrates" && additionalSubstrateLabels[value]) return additionalSubstrateLabels[value];
+  if (key === "crop" && additionalCropLabels[value]) return additionalCropLabels[value];
+  return (key === "cultivation" || key === "stage" ? choiceLabels[value] : null) || t("cropFilter.value." + value);
+}
 
 
 // Water culture is an explicitly documented subset of hydroponics; never

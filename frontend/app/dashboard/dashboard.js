@@ -393,7 +393,7 @@ export function register({ i18n, shell }) {
   function prepareFieldDialog(mode) {
     fieldDialog.dataset.navigationKey = ["irrigation","planting"].includes(mode) ? mode : "full";
     const chooseField = fieldDialog.querySelector("button[data-dashboard-route=\"map\"], button[data-dashboard-route=\"home-field\"]");
-    if (chooseField) chooseField.dataset.dashboardRoute = "home-field";
+    if (chooseField) { chooseField.dataset.dashboardRoute = "home-field"; delete chooseField.dataset.routeView; chooseField.dataset.routeOwner = "dashboard"; }
     updateFieldLog();
     q("dashboardIrrigationTime").value = localDateTime();
     q("dashboardFieldLogStatus").textContent = "";
@@ -401,7 +401,7 @@ export function register({ i18n, shell }) {
   fieldDialog.addEventListener("agrinest:dialog-replay", event => { prepareFieldDialog(event.detail); });
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-dashboard-route]");
-    if (!button) return;
+    if (!button || button.hidden || button.disabled || event.defaultPrevented) return;
     const route = button.dataset.dashboardRoute;
 
     if (route === "field-log") {
@@ -413,6 +413,7 @@ export function register({ i18n, shell }) {
     if (fieldDialog.open) fieldDialog.close();
     if (route === "modules" || route === "search") {
       if (menu.open) menu.close();
+      event.preventDefault();
       openMobileModules(route === "search");
       return;
     }
@@ -446,7 +447,15 @@ export function register({ i18n, shell }) {
   const mobileHome = mountHomeV3({ i18n, getReading: () => reading, getFieldLog: currentLog,
     getLabEvidence: () => ({ water: waterSample, soil: soilSample, tissue: tissueReport }) });
   return {
-    routes: { dashboard: ["dashboard", "dashboard"] },
+    routes: {
+      dashboard: ["dashboard", "dashboard", null, { home: true, tab: "home", top: true }],
+      modules: ["modules", "mobile-modules"], reports: ["reports", "mobile-reports"],
+    },
+    layout(mode) {
+      for (const [id, route] of [["homeDashboard", "dashboard"], ["mobileModules", "modules"], ["mobileReports", "reports"]]) {
+        q(id)?.classList.toggle("is-hidden", mode !== route);
+      }
+    },
     view(view) {
       if (view === "dashboard") { updateFieldLog(); mobileHome.onView(); }
     },

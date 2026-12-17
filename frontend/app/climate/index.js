@@ -7,7 +7,7 @@ export function register({ i18n, shell, api }) {
     onBack: () => shell.back("climate"),
   });
   return {
-    routes: { climate: ["climate", "climate-overview", climateDetailKeys] },
+    routes: { climate: ["climate", "climate-overview", climateDetailKeys, { label: "contextTools.climate", tab: "climate", top: true }] },
     layout(mode, key) { setClimateModuleView(document, mode, key); },
     view(view) {
       if (view === "climate") document.dispatchEvent(new window.Event(climateNavigationEvents.overviewOpen));

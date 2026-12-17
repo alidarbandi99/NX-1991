@@ -1,3 +1,4 @@
+import { labelsFor } from "../../i18n/runtime.js";
 import { translate } from "../../i18n/runtime.js";
 
 function climateMessage(locale, scope, key) {
@@ -24,4 +25,11 @@ export function dashboardText(locale, key) {
   const full = "climateUi.dashboard." + key;
   const value = translate(locale, full, {}, { optional: true });
   return value === full ? climateText(locale, key) : value;
+}
+
+export function cultivationOrStageLabel(value, key, t, locale) {
+  const { additionalSubstrateLabels, additionalCropLabels, choiceLabels } = labelsFor(locale);
+  if (key === "substrates" && additionalSubstrateLabels[value]) return additionalSubstrateLabels[value];
+  if (key === "crop" && additionalCropLabels[value]) return additionalCropLabels[value];
+  return (key === "cultivation" || key === "stage" ? choiceLabels[value] : null) || t("cropFilter.value." + value);
 }

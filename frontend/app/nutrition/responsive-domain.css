@@ -1,3 +1,19 @@
+/* Layout and presentation owned here; moved from dashboard styling. */
+#summaryViewToggle { touch-action: pan-y; }
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) .mobile-nutrition-links {
+    --mobile-workspace-tint: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) .app-shell[data-workspace="nutrition"] > .app-rail,
+:where(html[data-ui-layout="mobile"]) .app-shell[data-workspace="stocks"] > .app-rail {
+    display: none;
+  }
+}
+
 @container (width <= 640px) {
 .workspace :is(button.btn, .input-field, .water-control-row select, .crop-filter-options select) {
     min-height: 48px;

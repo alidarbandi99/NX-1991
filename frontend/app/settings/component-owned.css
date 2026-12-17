@@ -4,12 +4,3 @@
   color: var(--app-text);
   box-shadow: var(--app-input-shadow);
 }
-
-.rail-config .rail-config-liters input {
-  width: 4.4rem;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-}

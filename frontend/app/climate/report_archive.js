@@ -1,9 +1,15 @@
 import { readStoredJson, writeStoredJson, storageGet, storageSet } from "../storage.js";
 
-// Keep the historical key so existing dashboard readings remain available.
-const latestReadingKey = "horticalc.dashboard.climate.v1";
+// The previous key was exclusively written by Climate. Preserve existing
+// installations without writing new records under the retired namespace.
+const latestReadingKey = "horticalc.climate.latestReading.v1";
+const legacyLatestReadingKey = "horticalc.dashboard.climate.v1";
 export function readLatestClimateReading() {
-  return storageGet(latestReadingKey, null);
+  const reading = storageGet(latestReadingKey, null);
+  if (reading !== null) return reading;
+  const legacy = storageGet(legacyLatestReadingKey, null);
+  if (legacy !== null) storageSet(latestReadingKey, legacy);
+  return legacy;
 }
 export function saveLatestClimateReading(report) {
   if (report?.stored) return storageSet(latestReadingKey, report);

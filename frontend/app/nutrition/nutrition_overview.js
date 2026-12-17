@@ -305,9 +305,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       const card = q("solverHistoryCard");
       const wasOpen = card.open;
       transfer(card);
-      for (const control of [q("solverHistoryLimit")?.closest("label"), q("clearSolverHistory"), q("solverHistorySettingsStatus")]) {
-        if (control) transfer(control);
-      }
       card.open = true;
       const historyDetail = node("div", "nutrition-history-detail");
       body.append(historyDetail);

@@ -1,4 +1,5 @@
 import { qs } from "../dom.js";
+import { bindTabNavigation } from "../gestures.js";
 import { createNutritionProfileState } from "./nutrition_profile_state.js";
 import * as nutritionRequests from "./api_v1.js";
 import { createCalculatorController } from "./calculator.js";
@@ -405,11 +406,20 @@ export function register({ display, shell, notifications: shared, i18n }) {
     return resources.errors;
   }
 
+  bindTabNavigation(qs("#summaryViewToggle"), "[data-summary-view]");
+  if (window.matchMedia("(max-width: 640px)").matches) qs("#liveMetricsPane").open = false;
   return {
+    layout(mode) {
+      for (const [id, modes] of [
+        ["calculatorMode", ["calculator", "stocks"]], ["solverMode", ["solver"]],
+        ["nutritionOverview", ["nutrition"]], ["fertilizerEditorMode", ["editor"]],
+        ["waterSection", ["water"]], ["profileSection", ["calculator", "solver", "stocks"]],
+      ]) qs("#" + id)?.classList.toggle("is-hidden", !modes.includes(mode));
+    },
     routes: {
-      fertilizers: ["calculator", "fertilizers"], stocks: ["stocks", "stocks", ["overview"]],
-      water: ["water", "water"], solver: ["solver", "profile"], editor: ["editor", "editor"],
-      nutrition: ["nutrition", "nutrition", normalizeNutritionDetail],
+      fertilizers: ["calculator", "fertilizers", null, { tab: "solver" }], stocks: ["stocks", "stocks", ["overview"], { tab: "solver" }],
+      water: ["water", "water"], solver: ["solver", "profile", null, { tab: "solver" }], editor: ["editor", "editor"],
+      nutrition: ["nutrition", "nutrition", normalizeNutritionDetail, { label: "home.nutrition", tab: "solver", top: true }],
     },
     start,
     leave(view) { if (view === "nutrition") nutritionOverview?.leaveDetail(); },

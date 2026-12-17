@@ -1,4 +1,4 @@
-import { finiteStatistics, svgNode as el } from "../graphics.js";
+import { svgNode as el } from "../graphics.js";
 import { bindScientificViewport } from "../gestures.js";
 // Real measured ion data only; the engine supplies equivalent concentrations.
 function graph(label) {
@@ -62,6 +62,19 @@ export function usslChart(ussl) {
   }
   el("circle",{cx:px(ussl.EC*1000),cy:py(ussl.SAR),r:5,fill:"var(--ag-cyan)"},svg);
   label(svg,180,239,"EC (dS/m)");label(svg,16,14,"SAR");return svg;
+}
+
+/** Summarize all finite readings without argument-list limits. */
+function finiteStatistics(values) {
+  let count = 0, sum = 0, min = Infinity, max = -Infinity;
+  for (const value of values) {
+    if (!Number.isFinite(value)) continue;
+    count += 1;
+    sum += value;
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+  }
+  return count ? { count, mean: sum / count, min, max } : { count: 0, mean: null, min: null, max: null };
 }
 
 const historyColors = ["var(--ag-cyan)", "var(--ag-green)", "var(--ag-violet)", "var(--ag-amber)", "var(--ag-danger)", "var(--ag-blue)", "var(--ag-chart-history-seven)", "var(--ag-chart-history-eight)"];

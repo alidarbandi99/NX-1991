@@ -2,7 +2,7 @@ import { createTextElement as chartText } from "../dom.js";
 import { svgNode as chartSvg, drawRectAndMarker, drawArc } from "../graphics.js";
 import { bindScientificViewport } from "../gestures.js";
 import { recordedLocalMinute } from "../civil_day.js";
-import { finiteStatistics, svgNode } from "../graphics.js";
+import { svgNode } from "../graphics.js";
 import { createElement, createTextElement as reportElement } from "../dom.js";
 export function climateJournalPoints(entries, key, section = "reading") {
   return entries.flatMap(entry => {
@@ -47,6 +47,19 @@ export function renderLightVisuals(root, result, t, format) {
     pairedValueBars(t("lightPlanner"), rows, [t("lightTarget"),t("lightDli")],format,"mol/m²/day"),
     observationPlot(t("lightIntervalChart"),intervals,"µmol/m²/s",format)
   ]);
+}
+
+/** Summarize all finite readings without argument-list limits. */
+function finiteStatistics(values) {
+  let count = 0, sum = 0, min = Infinity, max = -Infinity;
+  for (const value of values) {
+    if (!Number.isFinite(value)) continue;
+    count += 1;
+    sum += value;
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+  }
+  return count ? { count, mean: sum / count, min, max } : { count: 0, mean: null, min: null, max: null };
 }
 
 /* Visualization only: interpolate the RH crossing of an engine-supplied VPD

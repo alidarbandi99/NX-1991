@@ -8,29 +8,7 @@ export function createShellController({ i18n, workspaces }) {
   const shell = qs(".app-shell");
   let homeView;
   const appVersion = qs("#appVersion");
-  const home = qs("#homeDashboard");
-  const calculatorMode = qs("#calculatorMode");
-  const solverMode = qs("#solverMode");
-  const nutritionOverview = qs("#nutritionOverview");
-  const editorMode = qs("#fertilizerEditorMode");
-  const waterSection = qs("#waterSection");
-  const profileSection = qs("#profileSection");
-  const tissueSection = qs("#plantTissueDialog");
-  const soilSection = qs("#soilTestDialog");
-  const waterLabSection = qs("#waterLab");
-  const modulePage = qs("#mobileModules");
-  const mapPage = qs("#mobileAtlas");
-  const batchControl = qs("#configLitersStatus");
-  const batchHome = document.createComment("settings-batch-control");
-  batchControl?.before(batchHome);
-  const mobilePanels = [
-    { mode: "settings", workspace: qs("#mobileSettings"), panel: qs(".rail-settings") },
-    { mode: "reports", workspace: qs("#mobileReports"), panel: qs(".rail-history") },
-  ].filter(entry => entry.panel && entry.workspace);
-  for (const entry of mobilePanels) {
-    entry.home = document.createComment(entry.mode);
-    entry.panel.before(entry.home);
-  }
+  const directory = qs("#workspaceDirectory");
   let currentView, currentAnchor;
   let currentDetail = null;
   let mounted = false;
@@ -170,34 +148,8 @@ export function createShellController({ i18n, workspaces }) {
     shell.dataset.workspace = mode;
     syncViewportChrome(document,window.getComputedStyle(document.documentElement));
     syncNativeBars();
-    home?.classList.toggle("is-hidden", mode !== "dashboard");
-    modulePage?.classList.toggle("is-hidden", mode !== "modules");
-    mapPage?.classList.toggle("is-hidden", mode !== "map");
-    calculatorMode?.classList.toggle("is-hidden", mode !== "calculator" && mode !== "stocks");
-    solverMode?.classList.toggle("is-hidden", mode !== "solver");
-    nutritionOverview?.classList.toggle("is-hidden", mode !== "nutrition");
-    qs("#industrialWorkspace")?.classList.toggle("is-hidden", mode !== "industrial");
+    directory?.classList.toggle("is-hidden", mode !== "workspace-directory");
     for (const owner of workspaces) owner.layout?.(mode, currentDetail);
-    editorMode?.classList.toggle("is-hidden", mode !== "editor");
-    waterSection?.classList.toggle("is-hidden", mode !== "water");
-    profileSection?.classList.toggle("is-hidden", !["calculator", "solver", "stocks"].includes(mode));
-    tissueSection?.classList.toggle("is-hidden", mode !== "tissue");
-    waterLabSection?.classList.toggle("is-hidden", mode !== "water-lab");
-    soilSection?.classList.toggle("is-hidden", mode !== "soil");
-    const settingsControls = qs(".rail-settings-controls");
-    if (mode === "settings" && batchControl && settingsControls) settingsControls.prepend(batchControl);
-    else if (batchControl && settingsControls && batchControl.parentElement === settingsControls) batchHome.after(batchControl);
-    for (const entry of mobilePanels) {
-      const active = entry.mode === mode;
-      entry.workspace.classList.toggle("is-hidden", !active);
-      if (active) {
-        const details = entry.panel.matches("details") ? entry.panel : qs("details", entry.panel);
-        if (details) details.open = true;
-        entry.workspace.append(entry.panel);
-      } else if (entry.panel.parentElement === entry.workspace) {
-        entry.home.after(entry.panel);
-      }
-    }
   }
 
   function scrollToAnchor(anchor, { instant = false } = {}) {
@@ -220,7 +172,7 @@ export function createShellController({ i18n, workspaces }) {
     target.setAttribute("tabindex", "-1");
     // Keyboard tab-strip navigation intentionally keeps focus on its active
     // tab so another arrow key works after the deferred anchor scroll.
-    if (!document.activeElement?.closest?.("#mobileAppNavigation, #waterLab .water-lab-tabs")) {
+    if (!document.activeElement?.closest?.("[data-preserve-anchor-focus]")) {
       target.focus({ preventScroll: true });
     }
   }
@@ -267,15 +219,15 @@ export function createShellController({ i18n, workspaces }) {
       for (const owner of workspaces) owner.view?.(nextView, previousView, nextDetail);
     }
     for (const owner of workspaces) owner.detail?.(nextView, nextDetail);
-    const tab = ({dashboard:"home",map:"map",nutrition:"solver",solver:"solver",stocks:"solver",climate:"climate"})[nextView] ?? "modules";
+    const tab = routes[nextView].tab ?? "modules";
     for (const button of qsa("#mobileAppNavigation button")) {
-      if (button.dataset.dashboardRoute === tab) button.setAttribute("aria-current", "page");
+      if (button.dataset.navigationTab === tab) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     }
     const savedPosition = !record && changed ? positions.get(positionKey(nextView, nextAnchor, nextDetail)) : null;
     if (savedPosition) {
       restorePosition(savedPosition);
-    } else if (scroll && ["dashboard", "nutrition", "climate", "settings", "map"].includes(nextView)) {
+    } else if (scroll && routes[nextView].top) {
       resetScrollPosition();
     } else if (scroll) {
       window.setTimeout(() => {
@@ -290,50 +242,54 @@ export function createShellController({ i18n, workspaces }) {
     // The single shell owns history and input once per document. A repeated
     // startup call must not register another handler or reset the user's state.
     if (mounted) return;
-    if (modulePage) routes.modules = { mode: "modules", anchor: "mobile-modules" };
-    if (qs("#mobileReports")) routes.reports = { mode: "reports", anchor: "mobile-reports" };
     for (const owner of workspaces) {
-      for (const [view, [mode, anchor, details]] of Object.entries(owner.routes)) {
+      for (const [view, [mode, anchor, details, presentation]] of Object.entries(owner.routes)) {
         if (available(view)) throw new Error("Duplicate workspace: " + view);
-        routes[view] = { mode, anchor, details };
+        routes[view] = { mode, anchor, details, ...presentation };
       }
     }
-    homeView = available("dashboard") ? "dashboard" : available("modules") ? "modules" : Object.keys(routes)[0];
+    // A generic directory remains available independently of any optional home.
+    if (!available("modules") && directory) {
+      routes.modules = { mode: "workspace-directory", anchor: "workspace-directory", top: true };
+      const list = directory.querySelector("nav");
+      for (const [view, route] of Object.entries(routes)) {
+        if (!route.label) continue;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn btn--outline";
+        button.dataset.routeView = view;
+        button.dataset.i18n = route.label;
+        button.textContent = i18n.t(route.label);
+        list.append(button);
+      }
+    }
+    homeView = Object.keys(routes).find(view => routes[view].home) ?? (available("modules") ? "modules" : Object.keys(routes)[0]);
     currentView = homeView;
     currentAnchor = routes[homeView]?.anchor;
-    if (!available("nutrition")) {
-      for (const node of [batchControl, qs("#solverHistoryLimit")?.closest("label"), qs("#clearSolverHistory"),
-                          qs("#solverHistorySettingsStatus"), qs(".rail-history"), qs("#liveMetricsPane")]) {
-        if (node) node.hidden = true;
-      }
+    const targetFor = button => navigationTarget(button, homeView);
+    for (const node of qsa("[data-workspace-owner]")) {
+      if (!available(node.dataset.workspaceOwner)) node.hidden = true;
     }
-    if (!available("dashboard")) {
-      for (const el of qsa('[data-dashboard-route="search"], #dashboardSearchField')) el.hidden = true;
-    }
-    if (!available("settings")) qs(".rail-settings")?.setAttribute("hidden", "");
-    for (const button of qsa("[data-dashboard-route]")) {
-      const target = navigationTarget(button);
-      if (target ? !available(target[0]) : !available("dashboard")) {
+    for (const button of qsa("[data-route-view], [data-route-owner]")) {
+      const target = targetFor(button);
+      if (target ? !available(target[0]) : !available(button.dataset.routeOwner)) {
         button.hidden = true;
         button.setAttribute("aria-disabled", "true");
       }
     }
     document.addEventListener("click", event => {
-      const button = event.target.closest("[data-dashboard-route]");
+      const button = event.target.closest("[data-route-view]");
       if (!button || button.hidden || button.disabled || event.defaultPrevented) return;
-      const target = navigationTarget(button);
-      if (!target || (!available(target[0]))) return;
-      if (available("dashboard") && ["modules", "search"].includes(button.dataset.dashboardRoute)) return;
+      const target = targetFor(button);
+      if (!target || !available(target[0])) return;
       show(...target);
     });
     document.addEventListener("keydown", event => {
-      if ((event.key === "Enter" || event.key === " ") && event.target.matches('[role="button"][data-dashboard-route]')) {
+      if ((event.key === "Enter" || event.key === " ") && event.target.matches('[role="button"]:is([data-route-view], [data-route-owner])')) {
         event.preventDefault(); event.target.click();
       }
     });
     if (appVersion) appVersion.textContent = version ? `v${version}` : "";
-    const metrics = qs("#liveMetricsPane");
-    if (metrics && window.matchMedia("(max-width: 640px)").matches) metrics.open = false;
     qsa("[data-shell-view]").forEach((button) => {
       if (!available(button.dataset.shellView)) button.hidden = true;
       else button.addEventListener("click", () => show(button.dataset.shellView));
@@ -355,9 +311,7 @@ export function createShellController({ i18n, workspaces }) {
     }
     mounted = true;
     backButton?.addEventListener("click", () => back());
-    bindTabNavigation(qs("#mobileAppNavigation"), "[data-dashboard-route]");
-    bindTabNavigation(qs("#waterLab .water-lab-tabs"), "[data-water-tab]");
-    bindTabNavigation(qs("#summaryViewToggle"), "[data-summary-view]");
+    bindTabNavigation(qs("#mobileAppNavigation"), "[data-route-view]");
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
     window.addEventListener("popstate", restoreHistory);
     document.addEventListener("keydown", onNavigationKey);

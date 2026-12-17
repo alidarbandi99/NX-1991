@@ -1,14 +1,15 @@
-        <section class="rail-card rail-history" aria-label="Solver history" data-i18n-aria-label="history.title" data-testid="solver-history-card">
+        <section class="rail-card rail-history" data-workspace-owner="nutrition" aria-label="Solver history" data-i18n-aria-label="history.title" data-testid="solver-history-card">
           <details id="solverHistoryCard" open>
             <summary>
               <span data-i18n="history.title">Solver history</span>
               <span id="solverHistoryCount" class="rail-history-count">0</span>
             </summary>
+<!-- agrinest:include app/nutrition/history-settings.html -->
             <div id="solverHistoryList" class="rail-history-list" role="list"></div>
             <p id="solverHistoryEmpty" class="rail-history-empty" data-i18n="history.empty">No solver runs saved yet.</p>
           </details>
         </section>
-        <details id="liveMetricsPane" class="rail-card rail-metrics" open>
+        <details id="liveMetricsPane" data-workspace-owner="nutrition" class="rail-card rail-metrics" open>
           <summary class="live-bar-heading">
             <span data-i18n="live.title">Live results</span>
           </summary>

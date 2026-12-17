@@ -1,63 +1,10 @@
 /* Dashboard arrangement stays physical when the writing language changes. */
-#appStartup {
-  display: none;
-}
-
-html[data-booting] #appStartup {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.65rem;
-  background: var(--ag-background);
-  color: var(--ag-green);
-  font: var(--ag-type-weight-700) var(--ag-type-size-1d15rem)/var(--ag-type-leading-1d3) var(--app-locale-font);
-}
-
-html[data-booting]:not([data-startup-preview]) :is(.app-shell, .dash-bottom) {
-  visibility: hidden;
-}
 
 /* Show the real dashboard while the local engine initializes, not a second splash. */
-html[data-booting][data-startup-preview] #appStartup {
-  inset: auto 0 max(4.5rem, calc(4.5rem + env(safe-area-inset-bottom, 0px)));
-  width: fit-content;
-  max-width: 90%;
-  margin-inline: auto;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid var(--ag-border);
-  border-radius: 0.6rem;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--ag-background) 35%, transparent);
-  font-size: var(--ag-type-size-0d9rem, 0.9rem);
-  pointer-events: none;
-}
-
-html[data-startup-preview] #appStartup svg {
-  display: none;
-}
-
-.dash-brand .dash-brand-mark {
-  stroke: none;
-  fill: none;
-}
-
-.app-shell {
-  direction: ltr;
-}
-
-[dir="rtl"] .app-shell > :is(.workspace, dialog) {
-  direction: rtl;
-}
 
 /* Layout direction and text direction are independent. */
-.app-shell > .app-rail,
 #homeDashboard,
-#mobileAppNavigation,
 #dashboardMenu,
-.mobile-tab-page,
-.mobile-workspace-links,
 :is(.dash-header, .dash-header-actions, .dash-dial-card, .dash-dial, .dash-menu-item, .dash-module-card, .home-v7-rail, .dash-module-tools) {
   direction: ltr;
 }
@@ -78,48 +25,25 @@ html[data-startup-preview] #appStartup svg {
 }
 
 /* Keep physical navigation and chart coordinates fixed across languages. */
-[dir="rtl"] :is(.nutrilab-dashboard, .dash-bottom, .dash-menu, .app-rail, .mobile-tab-page, .mobile-workspace-links) :is([data-i18n]:not(:has(*)), .dash-site-name, .dash-tile-caption, #dashboardAlertText) {
-  direction: rtl;
-  unicode-bidi: isolate;
-}
 
 [dir="rtl"] .nutrilab-dashboard :is(.dash-tile-caption, .dash-site-name, #dashboardAlertText) {
   text-align: right;
 }
 
-.dash-icon {
-  display: inline-block;
-  flex: none;
-  width: 1.4em;
-  height: 1.4em;
-  stroke: currentcolor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-  vertical-align: middle;
-}
-
 .nutrilab-dashboard button,
-.dash-bottom button,
-.dash-menu button,
-.dash-rail-home {
+.dash-menu button {
   min-width: 0;
   border: 0;
   cursor: pointer;
   transition: box-shadow 140ms ease, filter 140ms ease, transform 140ms ease;
 }
 
-.dash-header,
-.dash-header-actions,
-.dash-brand,
 .dash-site,
 .dash-quick > div:first-child {
   display: flex;
   align-items: center;
 }
 
-.dash-header,
 .dash-site,
 .dash-main-grid,
 .dash-tiles,
@@ -128,54 +52,21 @@ html[data-startup-preview] #appStartup svg {
   margin-bottom: clamp(0.55rem, 1vw, 0.9rem);
 }
 
-.dash-header,
 .dash-quick > div:first-child {
   justify-content: space-between;
   gap: 0.6rem;
 }
 
-.dash-brand,
-.dash-header-actions {
-  gap: clamp(0.3rem, 1.3vw, 0.65rem);
-}
-
-.dash-brand strong,
-.dash-brand small,
 .dash-tile-caption,
 .dash-tile-caption small {
   display: block;
 }
 
-.dash-brand > .dash-icon {
-  width: clamp(1.9rem, 4vw, 2.8rem);
-  height: clamp(1.9rem, 4vw, 2.8rem);
-  color: var(--ag-green);
-  fill: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
-}
-
-.dash-brand strong {
-  font-size: var(--ag-type-size-clamp-1d05rem-3d8vw-1d65rem, clamp(1.05rem, 3.8vw, 1.65rem));
-  letter-spacing: var(--ag-type-tracking-0d02em, 0.02em);
-}
-
-.dash-brand small,
 .dash-site-name,
 .dash-dial-reading small,
 .dash-summary small {
   color: var(--dash-subtle);
   font-size: var(--ag-type-size-d76rem, 0.76rem);
-}
-
-.dash-icon-button {
-  display: grid;
-  place-items: center;
-  inline-size: 2.65rem;
-  min-block-size: 2.65rem;
-  padding: 0.25rem;
-  border-radius: 0.7rem;
-  color: inherit;
-  background: var(--ag-background);
-  box-shadow: 0 1px 5px color-mix(in srgb, var(--ag-background) 35%, transparent);
 }
 
 .dash-site {
@@ -513,8 +404,7 @@ html[data-startup-preview] #appStartup svg {
   direction: ltr;
 }
 
-.dash-quick-button,
-.dash-tab {
+.dash-quick-button {
   display: grid;
   justify-items: center;
   align-content: center;
@@ -529,8 +419,7 @@ html[data-startup-preview] #appStartup svg {
   line-height: var(--ag-type-leading-1d12, 1.12);
 }
 
-.dash-quick-button .dash-icon,
-.dash-tab .dash-icon {
+.dash-quick-button .dash-icon {
   width: 1.38rem;
   height: 1.38rem;
 }
@@ -546,23 +435,6 @@ html[data-startup-preview] #appStartup svg {
 .dash-alert span {
   color: var(--dash-ink);
   font-size: var(--ag-type-size-0d73rem, 0.73rem);
-}
-
-.dash-rail-home {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.6rem;
-  min-height: 3rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: 0.7rem;
-  color: var(--ag-surface);
-  background: var(--ag-green);
-  font-weight: var(--ag-type-weight-750, 750);
-}
-
-.dash-bottom {
-  display: none;
 }
 
 .dash-menu {
@@ -611,8 +483,7 @@ html[data-startup-preview] #appStartup svg {
 }
 
 @media (hover: hover) {
-  :is(.nutrilab-dashboard, .dash-bottom, .dash-menu) button:hover,
-  .dash-rail-home:hover {
+  :is(.nutrilab-dashboard, .dash-menu) button:hover {
     box-shadow: 0 3px 11px color-mix(in srgb, var(--ag-background) 35%, transparent);
     filter: brightness(1.06);
   }
@@ -641,22 +512,6 @@ html[data-startup-preview] #appStartup svg {
 .dash-vpd-status[data-state="warning"] {
   color: var(--ag-amber);
   background: color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
-}
-
-.dash-header-actions button {
-  position: relative;
-}
-
-.dash-bell-count:not([hidden]) {
-  position: absolute;
-  top: 0;
-  right: 0;
-  min-width: 1rem;
-  padding: 0.1rem;
-  border-radius: 50%;
-  color: var(--ag-surface);
-  background: var(--ag-danger);
-  font-size: var(--ag-type-size-0d62rem, 0.62rem);
 }
 
 .dash-npk-legend {
@@ -702,15 +557,8 @@ html[data-startup-preview] #appStartup svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.nutrilab-dashboard, .dash-bottom, .dash-menu) button {
+  :is(.nutrilab-dashboard, .dash-menu) button {
     transition: none;
-  }
-}
-
-@media print {
-  .dash-bottom,
-  .dash-rail-home {
-    display: none;
   }
 }
 
@@ -721,10 +569,6 @@ html[data-startup-preview] #appStartup svg {
 .dash-module-tools {
   display: grid;
   gap: 0.45rem;
-}
-
-.mobile-workspace-links {
-  display: none;
 }
 
 .dash-menu :is(#dashboardSearchField, .dash-module-card, .dash-menu-item)[hidden] {
@@ -797,25 +641,10 @@ html[data-startup-preview] #appStartup svg {
 
 /* At normal scale, a vertical drag scrolls the page. Zoomed views own
    local drag and pinch; ordinary forms never capture those gestures. */
-.mobile-atlas-map[data-map-kind="field"] .mobile-atlas-scroll,
-[data-scientific-viewport] {
-  touch-action: pan-y;
-}
-
-.mobile-atlas-map[data-map-kind="field"] .mobile-atlas-scroll[data-viewport-zoomed="true"],
-[data-scientific-viewport][data-viewport-zoomed="true"] {
-  touch-action: none;
-}
-
-#mobileAppNavigation,
-.water-lab-tabs {
-  touch-action: pan-y;
-}
 
 /* Explicit scientific plot viewports share the gesture controller; data and tiny readouts remain unchanged. */
-[data-scientific-viewport]:focus-visible {
-  outline: 2px solid currentcolor;
-  outline-offset: 3px;
-}
 
-#summaryViewToggle { touch-action: pan-y; }
+[dir="rtl"] :is(.nutrilab-dashboard, .dash-menu) :is([data-i18n]:not(:has(*)), .dash-site-name, .dash-tile-caption, #dashboardAlertText) {
+  direction: rtl;
+  unicode-bidi: isolate;
+}

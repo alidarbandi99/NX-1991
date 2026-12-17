@@ -1,13 +1,4 @@
-        <section class="rail-card rail-config" aria-label="Current configuration" data-i18n-aria-label="aria.config" data-testid="rail-config-controls">
-          <div class="rail-card-heading">
-            <span data-i18n="config.title">Configuration</span>
-            <label class="rail-config-liters" for="configLiters" id="configLitersStatus">
-              <span data-i18n="config.solutionLiters">NS:</span>
-              <input id="configLiters" type="text" inputmode="decimal" value="10" aria-label="Nutrient solution volume" data-i18n-aria-label="config.solutionLiters" />
-              <span id="configVolumeUnitSymbol" aria-hidden="true">L</span>
-            </label>
-          </div>
-          <details class="rail-settings">
+          <details class="rail-settings" data-workspace-owner="settings">
             <summary>
               <span data-i18n="config.settings">Settings</span>
               <span id="configUnitSummary" class="rail-settings-summary">L · g · mL</span>
@@ -52,7 +43,5 @@
                   <option value="imperial_fluid_ounce">Imp fl oz</option>
                 </select>
               </label>
-<!-- agrinest:include app/nutrition/history-settings.html -->
             </div>
           </details>
-        </section>

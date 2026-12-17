@@ -7,61 +7,8 @@
 }
 
 @media screen {
-  html[data-ui-layout="mobile"] #mobileSharedHeader .dash-brand strong {
-    display: block;
-    line-height: var(--ag-type-leading-1, 1);
-  }
-
-  html[data-ui-layout="mobile"] #mobileSharedHeader .agrinest-original-logo {
-    display: block;
-    width: min(100%, 10.1rem, 42vw);
-    height: auto;
-    overflow: visible;
-  }
-
-  html[data-ui-layout="mobile"] #mobileSharedHeader .dash-brand small {
-    display: block;
-    max-width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    text-align: start;
-  }
-
-  html[data-ui-layout="mobile"] #mobileSharedHeader .dash-header-actions {
-    gap: 2px;
-  }
-
-  html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button {
-    isolation: isolate;
-    border: 0;
-    color: var(--ag-text);
-    background: transparent;
-    box-shadow: none;
-  }
 
   /* Draw the compact buttons within the full shared touch area. */
-  html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button::before {
-    position: absolute;
-    z-index: -1;
-    inset: 6px;
-    border: 1px solid var(--ag-border);
-    border-radius: 0.6rem;
-    background: var(--ag-background);
-    box-shadow: 0 1px 4px color-mix(in srgb, var(--ag-background) 35%, transparent);
-    content: "";
-  }
-
-  html[data-ui-layout="mobile"] #mobileSharedHeader .dash-icon-button[data-dashboard-route="profile"] {
-    color: var(--ag-green);
-    background: transparent;
-  }
-
-  html[data-ui-layout="mobile"] #mobileSharedHeader [data-dashboard-route="profile"]::before {
-    inset: 3px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
-  }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-site {
     grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
@@ -106,27 +53,6 @@
     padding-inline: 0.25rem;
     font-size: var(--ag-type-size-clamp-0d56rem-2d45vw-0d69rem, clamp(0.56rem, 2.45vw, 0.69rem));
     line-height: var(--ag-type-leading-1d1, 1.1);
-  }
-
-  html[data-ui-layout="mobile"] #mobileAppNavigation {
-    border-top: 1px solid var(--ag-border);
-    box-shadow: none;
-  }
-
-  html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab {
-    border-radius: 0.72rem;
-    color: var(--ag-text);
-    background: transparent;
-  }
-
-  html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"] {
-    color: var(--ag-green);
-    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
-    font-weight: var(--ag-type-weight-700, 700);
-  }
-
-  html[data-ui-layout="mobile"] #mobileAppNavigation [data-dashboard-route="home"][aria-current="page"] .dash-icon {
-    fill: currentcolor;
   }
 
   html[data-ui-layout="mobile"] #homeDashboard {

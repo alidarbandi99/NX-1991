@@ -1,9 +1,114 @@
-/* Approved settings cards; the shared application shell owns the safe areas and navigation. */
-#mobileSettings .rail-settings-controls #configLitersStatus {
-  width: 100%;
-  margin: 0;
+/* Layout and presentation owned here; moved from dashboard styling. */
+@media screen {
+:where(html[data-ui-layout="mobile"]) #mobileSettingsTitle {
+    display: grid;
+    align-content: center;
+    min-block-size: 4.3rem;
+    margin-block: 0 0.45rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.7rem;
+    background: linear-gradient(120deg, var(--ag-background), var(--mobile-workspace-tint, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface))));
+    color: var(--ag-text);
+    font-size: var(--ag-type-size-clamp-1d05rem-4d6vw-1d4rem, clamp(1.05rem, 4.6vw, 1.4rem));
+    line-height: var(--ag-type-leading-1d1, 1.1);
+    text-shadow: none;
+  }
 }
 
+@media screen {
+:where(html[data-ui-platform="android"], html[data-ui-platform="ios"]) .app-shell[data-workspace="settings"] > .app-rail {
+    display: none;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) #mobileSettings {
+    --mobile-workspace-tint: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+
+    color-scheme: light;
+    background: var(--ag-background);
+    color: var(--ag-text);
+    text-shadow: none;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) .app-shell[data-workspace="settings"] > .app-rail {
+    display: none;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) #mobileSettings .rail-settings {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) #mobileSettings .rail-settings-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    direction: ltr;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) #mobileSettings .rail-settings-controls > label {
+    display: grid;
+    grid-template-rows: minmax(2.4em, auto) minmax(2.75rem, auto);
+    align-content: space-between;
+    gap: 0.35rem;
+    overflow-wrap: break-word;
+    min-width: 0;
+    padding: 0.45rem;
+    border-radius: 0.65rem;
+    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+    color: inherit;
+    line-height: var(--ag-type-leading-1d15, 1.15);
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"][dir="rtl"]) #mobileSettings .rail-settings-controls > label > span {
+    direction: rtl;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) #mobileSettings .rail-settings-controls :is(select, input) {
+    max-width: 100%;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) .app-shell[data-workspace="settings"] {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0 0 calc(4.15rem + env(safe-area-inset-bottom, 0px));
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: var(--ag-background);
+    box-shadow: none;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) .app-shell[data-workspace="settings"] > .workspace {
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+/* Approved settings cards; the shared application shell owns the safe areas and navigation. */
 #mobileSettings {
   min-width: 0;
 }
@@ -523,10 +628,6 @@
   min-height: 44px;
   max-width: 100%;
   font: inherit;
-}
-
-#mobileSettings .rail-settings-controls #configLiters {
-  width: 100%;
 }
 
 html[lang="fa"] #settingsOverview .row .label,

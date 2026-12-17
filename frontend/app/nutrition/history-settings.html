@@ -1,6 +1,9 @@
-              <label class="rail-theme-control" for="solverHistoryLimit">
+            <details class="nutrition-history-settings">
+              <summary data-i18n="config.settings">Settings</summary>
+              <label class="nutrition-history-control" for="solverHistoryLimit">
                 <span data-i18n="history.limitLabel">Solver history limit</span>
                 <input id="solverHistoryLimit" type="number" min="0" max="10000" step="1" value="1000" />
               </label>
               <button id="clearSolverHistory" class="btn btn--outline" type="button" data-i18n="history.clear">Clear history</button>
               <span id="solverHistorySettingsStatus" class="inline-hint" aria-live="polite"></span>
+            </details>

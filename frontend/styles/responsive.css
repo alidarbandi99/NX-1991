@@ -123,3 +123,9 @@
 .detail-dialog-heading button {
   min-block-size: 44px;
 }
+
+@container (width <= 640px) {
+.rail-config {
+    grid-column: 1 / -1;
+  }
+}

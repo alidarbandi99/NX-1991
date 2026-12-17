@@ -228,8 +228,20 @@ export function createSettingsController({
 
 export function register({ display, shell, notifications, i18n, api }) {
   let overview;
+  const workspace = qs("#mobileSettings");
+  const controls = qs(".rail-settings");
+  const home = document.createComment("settings-controls");
+  controls?.before(home);
   return {
-    routes: { settings: ["settings", "mobile-settings", Object.keys(preferencePages)] },
+    layout(mode) {
+      const active = mode === "settings";
+      workspace.classList.toggle("is-hidden", !active);
+      if (active && controls) {
+        controls.open = true;
+        workspace.append(controls);
+      } else if (controls?.parentElement === workspace) home.after(controls);
+    },
+    routes: { settings: ["settings", "mobile-settings", Object.keys(preferencePages), { label: "config.settings", top: true }] },
     async start() {
       const [preferences, options] = await Promise.all([
         preferencesApi.loadPreferences(), preferencesApi.fetchPreferenceOptions(i18n.t("errors.loadPreferenceOptions")).catch(error => {

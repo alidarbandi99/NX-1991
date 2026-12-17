@@ -536,3 +536,9 @@ html {
 .toggle {
   color: var(--app-muted);
 }
+
+.rail-config {
+  background: var(--app-config-bg);
+}
+
+.workspace-directory-links { display: grid; gap: var(--space-3); }

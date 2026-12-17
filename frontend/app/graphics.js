@@ -8,19 +8,6 @@ export function svgNode(tag, attrs = {}, parent, text) {
   return node;
 }
 
-/** Summarize all finite readings without argument-list limits. */
-export function finiteStatistics(values) {
-  let count = 0, sum = 0, min = Infinity, max = -Infinity;
-  for (const value of values) {
-    if (!Number.isFinite(value)) continue;
-    count += 1;
-    sum += value;
-    min = Math.min(min, value);
-    max = Math.max(max, value);
-  }
-  return count ? { count, mean: sum / count, min, max } : { count: 0, mean: null, min: null, max: null };
-}
-
 export function appendDeleteIcon(parent) {
   const icon = svgNode("svg", {
     width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",

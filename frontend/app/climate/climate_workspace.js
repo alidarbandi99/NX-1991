@@ -8,7 +8,7 @@ import { mountPhotoperiod } from "./photoperiod.js";
 import { createElement } from "../dom.js";
 const element = (tag, value) => createElement(tag, "", value);
 import { mountClimateQuickEdit } from "./climate_quick_edit.js";
-import { cultivationOrStageLabel } from "../../i18n/runtime.js";
+import { cultivationOrStageLabel } from "./climate_v4_messages.js";
 const allGrowingMediaChoices = () => ["bark","coir","dwc","inert","nft","organic","organicDrainage","organicEbb","perlite","pineBark","rockwool","soil","water","coirPerlite"];
 import { bindClimateOverview, renderClimateOverview, revealClimateControl, renderReferences, mountEquipment, selectClimateDetail } from "./climate_overview.js";
 import { climateText, settingsLabel } from "./climate_v4_messages.js";
@@ -435,7 +435,6 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     q("climateV4").querySelectorAll("[data-cl-action=offline], [data-cl-action=online]").forEach(button => button.setAttribute("aria-pressed", String((button.dataset.clAction === "online") === online)));
   }
   setMode(false);
-  q("openClimate").addEventListener("click", () => openOverviewDetail("readings"));
   q("climateApplyReading").addEventListener("click", async () => {
     const panel = q("climateDetailPanel");
     const action = panel.dataset.navigationKey;

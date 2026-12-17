@@ -573,7 +573,8 @@ export function register({ api, shell, i18n }) {
     onNavigate: detail => shell.show("tissue", { detail, scroll: false }), onBack: () => shell.back("tissue"),
   });
   return {
-    routes: { "tissue": ["tissue", "tissue", "overview analysis diagnosis history diagnosticBank profileBank wueBank barsInfo radarInfo".split(" ")] },
+    layout(mode) { document.getElementById("plantTissueDialog")?.classList.toggle("is-hidden", mode !== "tissue"); },
+    routes: { "tissue": ["tissue", "tissue", "overview analysis diagnosis history diagnosticBank profileBank wueBank barsInfo radarInfo".split(" "), { label: "contextTools.tissue" }] },
     view(view) { if (view === "tissue") page.activate(); },
     detail(view, key) { if (view === "tissue") page.renderTab(key); },
   };

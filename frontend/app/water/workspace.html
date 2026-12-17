@@ -10,17 +10,17 @@
         <button type="button" data-water-route="compare">Compare</button>
         <button type="button" data-water-route="report" data-water-requires-report>Report</button>
         <button type="button" data-water-route="settings">Laboratory settings</button>
-        <div class="wl-rail-exit"><button type="button" data-dashboard-route="home" data-i18n="home.navHome">Home</button><button type="button" data-dashboard-route="modules" data-i18n="home.modules">Modules</button></div>
+        <div class="wl-rail-exit"><button type="button" data-dashboard-route="home" data-i18n="home.navHome" data-route-view="@home" data-startup-navigation>Home</button><button type="button" data-dashboard-route="modules" data-i18n="home.modules" data-route-view="modules" data-startup-navigation>Modules</button></div>
       </aside>
       <div class="wl-workspace">
-      <nav class="actions" aria-labelledby="waterLabTitle"><button type="button" id="waterLabHomeRoute" data-dashboard-route="home" data-i18n="home.navHome">Home</button> <button type="button" id="waterLabModulesRoute" data-dashboard-route="modules" data-i18n="home.modules">Modules</button> <button type="button" id="waterLabSoilRoute" data-dashboard-route="soil" data-i18n="contextTools.soil">Soil test</button></nav>
+      <nav class="actions" aria-labelledby="waterLabTitle"><button type="button" id="waterLabHomeRoute" data-dashboard-route="home" data-i18n="home.navHome" data-route-view="@home" data-startup-navigation>Home</button> <button type="button" id="waterLabModulesRoute" data-dashboard-route="modules" data-i18n="home.modules" data-route-view="modules" data-startup-navigation>Modules</button> <button type="button" id="waterLabSoilRoute" data-dashboard-route="soil" data-i18n="contextTools.soil" data-route-view="soil">Soil test</button></nav>
       <div class="wl-heading">
         <header class="dash-header">
           <div class="dash-brand"><svg class="dash-icon dash-brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#249d36" d="M23 39C5 39 3 26 3 13c14 0 22 10 20 26Z"/><path fill="#47b72e" d="M25 39C21 18 32 6 46 4c0 20-6 34-21 35Z"/><path d="M12 21 24 40 36 16" stroke="#fff" stroke-width="1.8" fill="none"/></svg><div><strong>AGRINEST</strong><small class="nutrilab-brand-name" lang="en" dir="ltr">Agrinest NutriLab</small></div></div>
           <div class="dash-header-actions">
-            <button type="button" class="dash-icon-button" data-dashboard-route="search" data-i18n-aria-label="home.search"><svg class="dash-icon" aria-hidden="true"><use href="#home-search"></use></svg></button>
-            <button type="button" class="dash-icon-button" data-dashboard-route="alerts" data-i18n-aria-label="home.alerts"><svg class="dash-icon" aria-hidden="true"><use href="#home-bell"></use></svg></button>
-            <button type="button" class="dash-icon-button" data-dashboard-route="profile" data-i18n-aria-label="home.profile"><svg class="dash-icon" aria-hidden="true"><use href="#home-profile"></use></svg></button>
+            <button type="button" class="dash-icon-button" data-dashboard-route="search" data-i18n-aria-label="home.search" data-route-view="modules" data-route-scroll="false" data-startup-navigation><svg class="dash-icon" aria-hidden="true"><use href="#home-search"></use></svg></button>
+            <button type="button" class="dash-icon-button" data-dashboard-route="alerts" data-i18n-aria-label="home.alerts" data-route-owner="dashboard"><svg class="dash-icon" aria-hidden="true"><use href="#home-bell"></use></svg></button>
+            <button type="button" class="dash-icon-button" data-dashboard-route="profile" data-i18n-aria-label="home.profile" data-route-view="settings"><svg class="dash-icon" aria-hidden="true"><use href="#home-profile"></use></svg></button>
           </div>
         </header>
         <div class="wl-hero">
@@ -46,7 +46,7 @@
           </svg>
         </div>
       </div>
-      <nav class="water-lab-tabs" aria-labelledby="waterLabTitle">
+      <nav data-preserve-anchor-focus class="water-lab-tabs" aria-labelledby="waterLabTitle">
         <button type="button" data-water-tab="overview">Overview</button>
         <button type="button" data-water-tab="analysis">Analysis</button>
         <button type="button" data-water-tab="ions">Ions &amp; Salinity</button>

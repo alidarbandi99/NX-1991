@@ -1,3 +1,276 @@
+/* Layout and presentation owned here; moved from dashboard styling. */
+.mobile-atlas-map[data-map-kind="field"] .mobile-atlas-scroll {
+  touch-action: pan-y;
+}
+
+.mobile-atlas-map[data-map-kind="field"] .mobile-atlas-scroll[data-viewport-zoomed="true"] {
+  touch-action: none;
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) #landAssessmentTitle {
+    display: grid;
+    align-content: center;
+    min-block-size: 4.3rem;
+    margin-block: 0 0.45rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.7rem;
+    background: linear-gradient(120deg, var(--ag-background), var(--mobile-workspace-tint, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface))));
+    color: var(--ag-text);
+    font-size: var(--ag-type-size-clamp-1d05rem-4d6vw-1d4rem, clamp(1.05rem, 4.6vw, 1.4rem));
+    line-height: var(--ag-type-leading-1d1, 1.1);
+    text-shadow: none;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) .app-shell[data-workspace="map"] {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0 0 calc(4.15rem + env(safe-area-inset-bottom, 0px));
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: var(--ag-background);
+    box-shadow: none;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) .app-shell[data-workspace="map"] > .workspace {
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+@media screen {
+:where(html[data-ui-layout="mobile"]) .app-shell[data-workspace="map"] > .app-rail {
+    display: none;
+  }
+}
+
+@media screen {
+.mobile-atlas-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--mobile-page-gap);
+  }
+}
+
+@media screen {
+.mobile-atlas-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 2.5rem;
+    padding: 0.28rem;
+    border: 0;
+    border-radius: 0.58rem;
+    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+    color: var(--ag-green);
+    font-size: var(--ag-type-size-clamp-0d57rem-2d68vw-0d8rem, clamp(0.57rem, 2.68vw, 0.8rem));
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen {
+.mobile-atlas-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: clamp(3.45rem, 14vw, 5.5rem);
+    padding-inline: 0.44rem;
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+  }
+}
+
+@media screen {
+.mobile-atlas-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.55rem;
+    background: linear-gradient(145deg, var(--ag-green), var(--ag-green));
+    color: var(--ag-text);
+  }
+}
+
+@media screen {
+.mobile-atlas-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--mobile-page-gap);
+    margin-block: 0.68rem 0.85rem;
+  }
+}
+
+@media screen {
+.mobile-atlas-stats > div {
+    display: grid;
+    grid-template-columns: 1.35rem minmax(0, 1fr);
+    align-content: center;
+    gap: 0.03rem 0.28rem;
+    min-height: clamp(2.85rem, 11.6vw, 4.2rem);
+    min-width: 0;
+    padding: 0.26rem 0.36rem;
+    border-radius: 0.64rem;
+    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+    color: var(--ag-text);
+    font-size: var(--ag-type-size-clamp-0d57rem-2d58vw-0d78rem, clamp(0.57rem, 2.58vw, 0.78rem));
+  }
+}
+
+@media screen {
+.mobile-atlas-stats > div:nth-child(2) {
+    background: color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface));
+    color: var(--ag-violet);
+  }
+}
+
+@media screen {
+.mobile-atlas-stats > div:nth-child(3) {
+    background: color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface));
+    color: var(--ag-cyan);
+  }
+}
+
+@media screen {
+.mobile-atlas-stats :is(span, strong) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media screen {
+.mobile-atlas-stats strong {
+    font-size: var(--ag-type-size-1d26em, 1.26em);
+  }
+}
+
+@media screen {
+.mobile-atlas-stats .dash-icon {
+    grid-row: span 2;
+    align-self: center;
+  }
+}
+
+@media screen {
+.mobile-atlas-map {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 0.8rem;
+    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+  }
+}
+
+@media screen {
+.mobile-atlas-scroll {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media screen {
+.mobile-atlas-scroll img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+}
+
+@media screen {
+.mobile-atlas-map[data-map-kind="field"] img {
+    object-fit: contain;
+  }
+}
+
+@media screen {
+.mobile-atlas-map-tools {
+    position: absolute;
+    inset: 0.42rem 0.42rem 0.42rem auto;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    justify-items: end;
+    gap: 0.25rem;
+  }
+}
+
+@media screen {
+.mobile-atlas-map-tools > :nth-child(3) {
+    align-self: end;
+  }
+}
+
+@media screen {
+.mobile-atlas-map-tools .dash-icon-button {
+    width: 2rem;
+    min-height: 2rem;
+    font-weight: var(--ag-type-weight-750, 750);
+  }
+}
+
+@media screen {
+.mobile-atlas-select {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: 0.5rem 0.2rem;
+    color: var(--ag-text);
+    font-size: var(--ag-type-size-0d78rem, 0.78rem);
+    font-weight: var(--ag-type-weight-750, 750);
+  }
+}
+
+@media screen {
+.mobile-atlas-select select {
+    min-width: 0;
+    min-height: 2rem;
+    border: 1px solid var(--ag-border);
+    border-radius: 0.55rem;
+    background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
+    color: var(--ag-green);
+  }
+}
+
+@media screen {
+.mobile-atlas-status {
+    min-height: 1rem;
+    margin-block: 0 0.35rem;
+    color: var(--ag-muted);
+    font-size: var(--ag-type-size-0d72rem, 0.72rem);
+  }
+}
+
+@media screen {
+.mobile-atlas-actions button:nth-child(2) {
+    background: color-mix(in srgb, var(--ag-cyan) 10%, var(--ag-surface));
+    color: var(--ag-blue);
+  }
+}
+
+@media screen {
+.mobile-atlas-actions button:nth-child(3) {
+    background: color-mix(in srgb, var(--ag-violet) 12%, var(--ag-surface));
+    color: var(--ag-violet);
+  }
+}
+
 /* Atlas Scientific Dark — sole operational Atlas appearance. All feature accents derive from the common palette. */
 #mobileAtlas{
   --atlas-card:var(--ag-surface);
