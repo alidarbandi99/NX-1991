@@ -947,10 +947,12 @@
       "climateUi.sun.annual",
       "climateUi.sun.autumn",
       "climateUi.sun.caution",
+      "climateUi.sun.compensation",
       "climateUi.sun.coverage",
       "climateUi.sun.curve",
       "climateUi.sun.dark",
       "climateUi.sun.date",
+      "climateUi.sun.deltaLongest",
       "climateUi.sun.dli",
       "climateUi.sun.empty",
       "climateUi.sun.gross",
@@ -966,6 +968,7 @@
       "climateUi.sun.min",
       "climateUi.sun.more",
       "climateUi.sun.net",
+      "climateUi.sun.netHours",
       "climateUi.sun.noaa",
       "climateUi.sun.offset",
       "climateUi.sun.partial",
@@ -981,6 +984,7 @@
       "climateUi.sun.storage",
       "climateUi.sun.summer",
       "climateUi.sun.target",
+      "climateUi.sun.temperatureFit",
       "climateUi.sun.title",
       "climateUi.sun.winter"
     ]

@@ -1,7 +1,7 @@
 """Local civil days. No inferred radiation, yield, dosing or actuator commands."""
 from calendar import isleap
 from datetime import date, datetime, timedelta
-from math import acos, cos, degrees, pi, radians, sin, tan
+from math import isfinite, acos, cos, degrees, pi, radians, sin, tan
 
 from pydantic import Field, model_validator
 
@@ -89,6 +89,30 @@ def annual_extremes(year, latitude):
             for key, (minutes, i) in (("short", min(series)), ("long", max(series)))}
 
 
+def temperature_backtest(samples):
+    """Fit a local AR(1) on 15-minute temperature changes, never an equipment signal."""
+    pairs = []
+    step = timedelta(minutes=15)
+    for a, b, c in zip(samples, samples[1:], samples[2:]):
+        if b["_timestamp"] - a["_timestamp"] == c["_timestamp"] - b["_timestamp"] == step:
+            pairs.append((b["air_temp_c"] - a["air_temp_c"], c["air_temp_c"] - b["air_temp_c"]))
+    if len(pairs) < 48:
+        return None
+    train, test = pairs[:-13], pairs[-12:]
+    # Leave one pair between train and holdout so target increments cannot overlap.
+    variance = sum(x*x for x, _ in train)
+    if variance == 0:
+        return None
+    weight = sum(x*y for x,y in train) / variance
+    baseline = sum(abs(y) for _, y in test) / len(test)
+    mae = sum(abs(y-weight*x) for x,y in test) / len(test)
+    if not isfinite(mae) or not isfinite(weight):
+        return None
+    return {"model": "temperature_delta_ar1", "step_minutes": 15, "training_pairs": len(train),
+            "holdout_pairs": len(test), "weight": weight, "mae_c": mae, "persistence_mae_c": baseline,
+            "improved": mae < baseline}
+
+
 def analyze_solar_day(request, row, entries):
     day = date.fromisoformat(row.day)
     manual = row.sunrise_min is not None
@@ -110,7 +134,7 @@ def analyze_solar_day(request, row, entries):
         lit = duration == 1440 or (duration > 0 and (
             rise <= minute < setting if rise < setting else minute >= rise or minute < setting))
         temperatures["day" if lit else "night"].append((r["air_temp_c"], r["timestamp"]))
-        sample = {"_timestamp": stamp, "physics": entry["physics"]}
+        sample = {"_timestamp": stamp, "air_temp_c": r["air_temp_c"], "physics": entry["physics"]}
         intensity = r.get("ppfd_umol_m2_s")
         if intensity is not None:
             sample["ppfd_umol_m2_s"] = intensity
@@ -126,14 +150,28 @@ def analyze_solar_day(request, row, entries):
         samples.append(sample)
     if len(offsets) > 1 or (not manual and offsets and request.utc_minutes not in offsets):
         raise ValueError("Use the journal UTC offset")
+    samples.sort(key=lambda item: item["_timestamp"])
+    # Solve gross_max * alpha * I / (gross_max + alpha * I) = dark_respiration.
+    threshold = None
+    if request.curve:
+        curve = request.curve
+        denominator = curve.alpha * (curve.gross_max - curve.dark_respiration)
+        if denominator <= 0:
+            raise ValueError("Invalid compensation denominator")
+        threshold = curve.dark_respiration * curve.gross_max / denominator
+        if not isfinite(threshold):
+            raise ValueError("Invalid compensation intensity")
     daily = _daily_group(samples, max_gap_s=MAX_GAP_MINUTES_DEFAULT*60,
-                         min_coverage=0.97, bounds={}, source=None)
+                         min_coverage=0.97, bounds={}, source=None, compensation_ppfd=threshold)
     light = daily[0] if daily else {}
     dli = light.get("dli_mol_m2_day")
     reference = CROPS.get(request.crop)
+    annual = annual_extremes(day.year, request.latitude)
     return {"day": row.day, "source": "manual" if manual else "noaa",
             "sunrise_min": rise, "sunset_min": setting, "daylight_min": duration,
-            "annual": annual_extremes(day.year, request.latitude),
+            "temperature_backtest": temperature_backtest(samples),
+            "annual": annual, "compensation_ppfd": threshold,
+            "daylight_delta_from_longest_min": duration - annual["long"]["minutes"] if annual and not manual else None,
             "day_max": max(temperatures["day"], default=None),
             "night_min": min(temperatures["night"], default=None),
             "counts": {key: len(values) for key, values in temperatures.items()},

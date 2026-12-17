@@ -174,3 +174,53 @@ def test_solar_day_contract_and_calibrated_response():
     for days in [[], [{"day": day}] * 2, [{"day": day, "sunrise_min": 330}], [{"day": day}] * 5]:
         with pytest.raises(ValueError):
             SolarRequest(days=days, zone="A", latitude=32, longitude=51, utc_minutes=210)
+
+
+def test_solar_intervals_and_temperature_holdout():
+    import math
+    from datetime import datetime, timedelta
+
+    import pytest
+
+    from horticalc.science_reference.climate_core.photoperiod import SolarRequest, analyze_solar_day
+
+    start = datetime.fromisoformat("2026-12-17T00:00:00+03:30")
+    day = {"day": "2026-12-17"}
+    options = {"days": [day], "zone": "validation", "latitude": 32.8, "longitude": 51.6, "utc_minutes": 210}
+    calibrated = SolarRequest(
+        **options, curve={"alpha": 0.1, "gross_max": 20, "dark_respiration": 10, "reference": "controlled test"}
+    )
+
+    def observe(i, light):
+        return {
+            "reading": {
+                "timestamp": (start + timedelta(minutes=15 * i)).isoformat(),
+                "air_temp_c": 20 + math.sin(i / 9),
+                "ppfd_umol_m2_s": light,
+            },
+            "physics": {"air_vpd_kpa": 1},
+        }
+
+    rows = [observe(i, 400 if 24 <= i < 72 else 0) for i in range(96)]
+
+    def run(request, data):
+        return analyze_solar_day(request, request.days[0], data)
+
+    result = run(calibrated, rows)
+    assert result["light"]["net_positive_observed_hours"] == pytest.approx(12)
+    assert result["compensation_ppfd"] == 200
+    assert result["light"]["dli_mol_m2_day"] == pytest.approx(17.28)
+    assert result["daylight_delta_from_longest_min"] < -180
+    fit = result["temperature_backtest"]
+    assert fit["holdout_pairs"] == 12 and fit["training_pairs"] == 81
+    assert fit["mae_c"] < fit["persistence_mae_c"]
+    # Reverse the trend repeatedly throughout the holdout, keeping training unchanged.
+    for i, row in enumerate(rows[-12:]):
+        row["reading"]["air_temp_c"] = 20 + (-1) ** i
+    changed = run(calibrated, rows)["temperature_backtest"]
+    assert changed["weight"] == fit["weight"] and not changed["improved"]
+    sparse = run(calibrated, [rows[0], rows[24], rows[70]])
+    assert sparse["temperature_backtest"] is None
+    assert sparse["light"]["net_positive_observed_hours"] is None
+    assert "net_positive_observed_hours" not in run(SolarRequest(**options), rows)["light"]
+    assert run(calibrated, [observe(0, 200), observe(1, 200)])["light"]["net_positive_observed_hours"] == 0

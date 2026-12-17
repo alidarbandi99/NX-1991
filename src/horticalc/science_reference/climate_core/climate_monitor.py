@@ -171,7 +171,7 @@ def _linear_in_range_fraction(start: float, end: float, minimum: float, maximum:
 
 
 def _daily_group(items: list[dict], *, max_gap_s: float, min_coverage: float,
-                 bounds: dict, source: str | None) -> list[dict]:
+                 bounds: dict, source: str | None, compensation_ppfd: float | None = None) -> list[dict]:
     days: dict[str, list[dict]] = defaultdict(list)
     for item in items:
         days[item["_timestamp"].date().isoformat()].append(item)
@@ -181,6 +181,7 @@ def _daily_group(items: list[dict], *, max_gap_s: float, min_coverage: float,
         rh_values = [float(r["rh_percent"]) for r in rows if "rh_percent" in r]
         light = 0.0
         light_seconds = 0.0
+        net_positive_seconds = 0.0
         climate_seconds = 0.0
         vpd_integral = 0.0
         leaf_vpd_seconds = 0.0
@@ -196,6 +197,12 @@ def _daily_group(items: list[dict], *, max_gap_s: float, min_coverage: float,
             if "ppfd_umol_m2_s" in a and "ppfd_umol_m2_s" in b:
                 light += (a["ppfd_umol_m2_s"] + b["ppfd_umol_m2_s"]) * 0.5 * dt / 1e6
                 light_seconds += dt
+                if compensation_ppfd is not None:
+                    left, right = a["ppfd_umol_m2_s"], b["ppfd_umol_m2_s"]
+                    if max(left, right) > compensation_ppfd:
+                        net_positive_seconds += dt * _linear_in_range_fraction(
+                            left, right, compensation_ppfd, max(left, right)
+                        )
             pa, pb = a["physics"], b["physics"]
             if pa is not None and pb is not None:
                 vpd_integral += (pa["air_vpd_kpa"] + pb["air_vpd_kpa"]) / 2 * dt
@@ -228,6 +235,8 @@ def _daily_group(items: list[dict], *, max_gap_s: float, min_coverage: float,
             "dli_status": "near_full_day_estimate" if complete else "partial_or_missing_light_data",
             "warnings": sorted(set(warnings)),
         }
+        if compensation_ppfd is not None:
+            record["net_positive_observed_hours"] = net_positive_seconds / 3600 if light_seconds else None
         record["leaf_vpd_target_time"] = None if leaf_bounds is None else {
             "reference": source,
             "minimum_kpa": leaf_bounds["min"],

@@ -117,6 +117,13 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
       for(const [key,row,count] of [["max",day.day_max,day.counts.day],["min",day.night_min,day.counts.night]]) {
         line(key,row?fmt(row[0])+" °C · "+row[1].slice(11,16)+" · n="+fmt(count):"—");
       }
+      if(day.daylight_delta_from_longest_min!=null) line("deltaLongest",fmt(day.daylight_delta_from_longest_min/60)+" h");
+      if(day.compensation_ppfd!=null) {
+        line("compensation",fmt(day.compensation_ppfd)+" µmol m⁻² s⁻¹");
+        line("netHours",light.net_positive_observed_hours==null?"—":fmt(light.net_positive_observed_hours)+" h");
+      }
+      const fit=day.temperature_backtest;
+      if(fit) line("temperatureFit",fmt(fit.mae_c)+" °C / "+fmt(fit.persistence_mae_c)+" °C");
       line("coverage",fmt(100*(light.light_time_coverage_fraction??0))+" %");
       if(light.dli_mol_m2_day!=null) {
         line("dli",fmt(light.dli_mol_m2_day)+" mol m⁻² d⁻¹");

@@ -2901,9 +2901,9 @@ class ClimateMarkup(NutritionMarkup):
 # inspected implementations. A changed implementation or consumer graph reopens review.
 CLIMATE_PYTHON_OWNERSHIP = {
     "photoperiod.py": (
-        "f00af46a1381c4498746ff6cc590f5e86c4b40ba5bd5be4928a6a057212b9e3a",
+        "9decb8477d0e0e5cb6c3c72620b90391b5df961be2a5a91376c0364321297b3e",
         "8b0069762e0533a44bed9c45b4d2f6632dd2fbc261a74c82def588b75095947c",
-        "SolarDay:local time pair and date validation;LeafResponse:measured curve calibration;SolarRequest:bounded four-date request;sun_window:NOAA solar hour angle;annual_extremes:annual daylight endpoints;analyze_solar_day:day and night sample partition and calibrated leaf response",
+        "SolarDay:local time pair and date validation;LeafResponse:measured curve calibration;SolarRequest:bounded four-date request;sun_window:NOAA solar hour angle;annual_extremes:annual daylight endpoints;temperature_backtest:station-local thermal change training and out-of-time validation;analyze_solar_day:day and night partition, seasonal difference and calibrated compensation threshold",
     ),
     "climate.py": (
         "6d8309592d70c76f1d067817c15ede0b6c9650c0c48c71c53accac41a0e3ec3e",
@@ -2911,9 +2911,9 @@ CLIMATE_PYTHON_OWNERSHIP = {
         "_svp:saturation pressure equation;_air_vapor_pressures:actual and saturated pressure pair;actual_vapor_pressure_kpa:public vapor-pressure projection;_inverse_svp:inverse saturation equation;vapor_pressure_deficits:air and leaf VPD;vpd:public VPD compatibility projection;dli:constant PPFD exposure integral;fao56_et0:FAO56 reference evapotranspiration",
     ),
     "climate_monitor.py": (
-        "22ce4b6c2cdc039cc452be924885667315d1385826981346f6ee21b31e3803f9",
+        "6075fda208972a7cd6c848b5391d03eaa2b5c01841e2406e1618a821102f34f4",
         "45bdab3062365753d2ab595bd2b17775cfcabc2aa5df6dc0ed6fc5a2c03f4a99",
-        "_bounded:climate input range;_stamp:observation timestamp validation;pressure_and_psychrometric_from_elevation:atmospheric pressure and psychrometric constant;saturation_vapor_pressure_slope_kpa_per_c:saturation slope;dewpoint_c:dew-point derivation;climate_reading:single observation physics;_reading:validated sample extraction;_source_thresholds:source-specific thresholds;_compare:threshold comparison;_linear_in_range_fraction:interpolated duration fraction;_daily_group:daily measured integration;climate_capabilities:monitor capability contract;analyze_climate_timeseries:measured series aggregation",
+        "_bounded:climate input range;_stamp:observation timestamp validation;pressure_and_psychrometric_from_elevation:atmospheric pressure and psychrometric constant;saturation_vapor_pressure_slope_kpa_per_c:saturation slope;dewpoint_c:dew-point derivation;climate_reading:single observation physics;_reading:validated sample extraction;_source_thresholds:source-specific thresholds;_compare:threshold comparison;_linear_in_range_fraction:interpolated duration fraction;_daily_group:integrate validated intervals including net-positive light duration and daily measured integration;climate_capabilities:monitor capability contract;analyze_climate_timeseries:measured series aggregation",
     ),
     "dynamics.py": (
         "9778eed7451cc349d8c9904fbdaa6f4a018775bb09dcfb8283dfae6b3b733e19",
@@ -3046,7 +3046,7 @@ CLIMATE_TRANSLATION_BINDINGS = {
     ),
     **dict.fromkeys(("climate_approved_settings.js", "climate_quick_edit.js", "climate_v4_messages.js"), ()),
 }
-CLIMATE_FRONTEND_REVIEW_SHA256 = "305928288aa6d7534bef5b412904f537eb925e027c12e150ed641fac06144470"
+CLIMATE_FRONTEND_REVIEW_SHA256 = "038b06382d875ae380abda83c240b33a4b353f991988f55c4caeb10b1c386502"
 CLIMATE_FRONTEND_SITE_REVIEWS = {
     "0150231d13f627dad63c": ("translation", "Atlas report caption for a linked climate observation (renderWalk, t)"),
     "1753aed848318c7698e6": (
@@ -3847,7 +3847,7 @@ CLIMATE_FRONTEND_SITE_REVIEWS = {
         "controller",
         "Bind solar day inputs and render returned daylight data (mountPhotoperiod, addEventListener)",
     ),
-    "238d93febd6d528c276c": (
+    "72017a096c09cfef9b02": (
         "controller",
         "Bind solar day inputs and render returned daylight data (mountPhotoperiod, textContent)",
     ),
@@ -3879,7 +3879,7 @@ CLIMATE_FRONTEND_SITE_REVIEWS = {
         "controller",
         "Relabel the mounted view via the shared locale listener (mountPhotoperiod, onLocaleChange)",
     ),
-    "6eb0388dbed247af5529": (
+    "f6a420ccfcce44da9588": (
         "controller",
         "Bind solar day inputs and render returned daylight data (mountPhotoperiod, textContent)",
     ),
@@ -4903,7 +4903,7 @@ def review_climate_frontend(root, rows, frontend):
     if (
         not manifest.is_file()
         or hashlib.sha256(manifest.read_bytes()).hexdigest()
-        != "cebbdb35e952a4a3b5fd9d9bf750f30c8e67059c9be073996eeaef61d7e163ec"
+        != "6c1905564a07c51c62a40aa1bfc22bc64a2dfa440c7d928151301019f61b9b55"
     ):
         return
     dynamic = json.loads(manifest.read_text(encoding="utf-8"))
