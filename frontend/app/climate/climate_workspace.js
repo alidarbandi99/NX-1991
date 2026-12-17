@@ -2,7 +2,7 @@ import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 import { createReadingForm, localTime } from "./climate_reading_form.js";
 import { createReadingView } from "./climate_reading_view.js";
-import { mountClimateReports, farmerReportText, exportClimateReport } from "./climate_reports.js";
+import { mountClimateReports } from "./climate_reports.js";
 import { mountPhotoperiod } from "./photoperiod.js";
 import { createElement } from "../dom.js";
 const element = (tag, value) => createElement(tag, "", value);
@@ -25,6 +25,7 @@ import { mountApprovedSettings } from "./climate_approved_settings.js";
 import { storageGet } from "../storage.js";
 import { saveLatestClimateReading } from "./report_archive.js";
 import { climateDefaultReading, lightPairs } from "./climate_shared_context.js";
+import { farmerReportText } from "../farmer_report.js";
 import { canvasLabelFont } from "../typography.js";
 import { climateNavigationEvents } from "./climate_routes.js";
 
@@ -74,8 +75,7 @@ function drawTimeline(canvas, entries, formatNumber) {
   }
 }
 
-export function mountClimateWorkspace({ api, i18n, onReading, onProfiles = () => {}, onNavigate, onBack }) {
-  const exportReport = exportClimateReport;
+export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onProfiles = () => {}, onNavigate, onBack }) {
   const t = key => i18n.t("science." + key);
   const inputs = new Map();
   const session = createClimateSession();

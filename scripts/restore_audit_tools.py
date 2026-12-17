@@ -9,43 +9,41 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = "30fc53abc6828005f08e3423e908b381c9d55f44"
-DOCUMENT_REVISION = "d4de56985a2fdcac7c89fff775007ffe8fafdca8"
+REVISION = "cd0c949337732ed744dc3c94ebb832b2c2b50cda"
+DOCUMENT_REVISION = "1f2e964d7d120dab696af407aadd85d8aa9f9080"
 DOCUMENT_FILES = {
     ".github/release-notes/v0.6.8.md": "f10448d1fc965a7d4739ab45da4a1fe6fc48752e",
-    "AGRINEST-MASTER-ARCHITECTURE-FA.md": "43b967e44d75c61ee62b0b3cc0f7efff5851737a",
+    "AGRINEST-MASTER-ARCHITECTURE-FA.md": "9ceb849b678d7620ffe4f7875a1cc7a534e5273d",
     "CONTRIBUTING.md": "f319cfcd0f6f9b073a1634e18f12baafe0fea413",
     "RELEASE.md": "371eddf33db5c3d41278d2f1365deef02d79c8e9",
+    "docs/NUTRITION-MASTER-ARCHITECTURE-FA.md": "3602ef64fca14198ae5d9ee1f1b9a12975c1b436",
     "docs/api.md": "917e04c96430777929f77fb76fc0257ab18ebdce",
+    "docs/architecture-map-fa.svg": "aee137740c17b434443e2d4081977c8b62432ca9",
     "docs/architecture.md": "d4da56b07f3c5a95543d5f8cd2801ca89c7e87d1",
     "docs/cli.md": "04d2ce80bf454124ed2bec4affaa2d73a5d7b880",
     "docs/data-formats.md": "9d1ce44dabe564246aac0a732998bfdce98a725b",
     "docs/ec.md": "43ee0c8136bda786e52e621a4bb937ca159a9470",
     "docs/solver.md": "7b92fea791699292f899390b805e1364396d42c7",
     "docs/usage.md": "bec2881502455093bd2597b02212804b3f3181e5",
-    "frontend/app/atlas/MASTER-ARCHITECTURE-FA.md": "2c4c6e04ac1b7714bb61903f6a00b568c9e8cbf1",
-    "frontend/app/climate/MASTER-ARCHITECTURE-FA.md": "1256b85df4a934ca0768dd8e67e01c25501b049e",
-    "frontend/app/dashboard/MASTER-ARCHITECTURE-FA.md": "7291dc05418ae5825b903bec4c85a4e41fcf675a",
-    "frontend/app/industrial/MASTER-ARCHITECTURE-FA.md": "69ca8bacd5febf4e5d7c78a6b3a1eb0bffca9427",
-    "frontend/app/nutrition/MASTER-ARCHITECTURE-FA.md": "987ab388e8232bd85e4c68d54cdbd4d1d1ca2ce8",
-    "frontend/app/settings/MASTER-ARCHITECTURE-FA.md": "33eb0bd334eb6e43358d3ef79ecbf524854a711b",
-    "frontend/app/soil/MASTER-ARCHITECTURE-FA.md": "1237811d8919f1100bbce335e57e6c32af5585a5",
-    "frontend/app/tissue/MASTER-ARCHITECTURE-FA.md": "984380eedaf67622fc6e525398b59f6b8f961066",
-    "frontend/app/water/MASTER-ARCHITECTURE-FA.md": "dbb4b5867201c334a51465ffafd11095067d5afd",
-    "tests/fixtures/npktools_reference/README.md": "74d9b4dc4e6501075b61041d3143d8f7581bef34",
-}
-RETIRED_DOCUMENTS = {
-    "docs/NUTRITION-MASTER-ARCHITECTURE-FA.md": "3602ef64fca14198ae5d9ee1f1b9a12975c1b436",
-    "docs/architecture-map-fa.svg": "aee137740c17b434443e2d4081977c8b62432ca9",
     "frontend/app/MASTER-ARCHITECTURE-FA.md": "e47b848e392ecc5fdddca5028a3353d61b30c2b2",
+    "frontend/app/atlas/MASTER-ARCHITECTURE-FA.md": "e6aa62d12b66785a2d1641387ef2e9cc0ec5a8d8",
+    "frontend/app/climate/MASTER-ARCHITECTURE-FA.md": "a32753d4d52c4ee68457859da1bd6a8654e1770f",
+    "frontend/app/dashboard/MASTER-ARCHITECTURE-FA.md": "e67b2e9a781af94e547574bd7cd4b58716f5f49b",
+    "frontend/app/industrial/MASTER-ARCHITECTURE-FA.md": "dfee748b5fccc43dc5510fc104b4f98f925c0dfd",
+    "frontend/app/nutrition/MASTER-ARCHITECTURE-FA.md": "cbf4812b4f70c638bc340efc3f3f1017d6964a23",
+    "frontend/app/settings/MASTER-ARCHITECTURE-FA.md": "d5ec9f26f7be3ac644359befa01a966b6297b479",
+    "frontend/app/soil/MASTER-ARCHITECTURE-FA.md": "fd9a692d496bcb847aaef543ef8831802a9234e5",
+    "frontend/app/tissue/MASTER-ARCHITECTURE-FA.md": "76278d9b6a42f2212b35a640539d86e1bd0cfd51",
+    "frontend/app/water/MASTER-ARCHITECTURE-FA.md": "8b53f6364b5b25cddbd4df206f346ead471089ec",
+    "tests/fixtures/npktools_reference/README.md": "74d9b4dc4e6501075b61041d3143d8f7581bef34",
 }
 FILES = {
     "scripts/acid_capacity_smoke_helpers.cjs": "f2ca413e8fc9b8492527a2d59bc06783bc5ae2e1",
     "scripts/acid_feedback_smoke.cjs": "3648cc9a2281bd657a78c5910317068dfce30e48",
     "scripts/architecture-manager/README-FA.md": "c3275be3c68ebae921fd07f97b1e95c761bf7c3c",
     "scripts/architecture-manager/README.md": "9e644d05413c0148533c66aeab45f1217263892a",
-    "scripts/architecture-manager/manager.py": "d0018be61fbefb17e4c888a97c570924714527de",
-    "scripts/architecture-manager/ownership.json": "52f8a5dbc061ebf6c014459d5aef9e20285a85c8",
+    "scripts/architecture-manager/manager.py": "559b1f4bd2a544386478debea2a08b8437c1c073",
+    "scripts/architecture-manager/ownership.json": "065c0fdff2f3b36e07feac50474dec4dc7f1693d",
     "scripts/architecture-manager/parse_frontend.cjs": "886a10bff9f890b56b0c0caeddb805e4424f5259",
     "scripts/architecture-manager/repair_tokens.cjs": "777b427861a5af9afd3f5e4161fe6d4761f9b01e",
     "scripts/architecture-manager/run_auto.py": "ff1bc0b6483817b3a79c5a2d7759d109219bcc3e",
@@ -133,10 +131,9 @@ FILES = {
     "scripts/workspace_smoke.cjs": "1df13174dd140f95de2423913b7f92f0fd685540",
 }
 PREVIOUS = {
-    "scripts/architecture-manager/manager.py": "559b1f4bd2a544386478debea2a08b8437c1c073",
     "scripts/build_offline_web.py": "41472f16404cd13f5cfd2c070f2f05bd027ffc0d",
     "scripts/p0_mobile/prepare.sh": "8a1fe16b21f62b7786313b71c6a0eafcf9ab100e",
-    "scripts/architecture-manager/ownership.json": "065c0fdff2f3b36e07feac50474dec4dc7f1693d",
+    "scripts/architecture-manager/ownership.json": "0129d4ab043db748633d2bd14627081da3b2296e",
 }
 EXECUTABLES = {
     "scripts/p0_mobile/ios-edge-test.sh",
@@ -209,10 +206,6 @@ def restore_documents() -> None:
     """Read pinned documentation for engineering checks only, never runtime."""
     checkout = ROOT / ".reports-checkout"
     destination = checkout / "reports"
-    for name, digest in RETIRED_DOCUMENTS.items():
-        retired = destination / name
-        if retired.is_file() and not retired.is_symlink() and blob_id(retired.read_bytes()) == digest:
-            retired.unlink()
     missing = []
     for name, digest in DOCUMENT_FILES.items():
         path = destination / name

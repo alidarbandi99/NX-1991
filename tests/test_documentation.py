@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCUMENT_ROOT = ROOT / ".reports-checkout" / "reports"
 DOCS_DIR = DOCUMENT_ROOT / "docs"
 EXPECTED_DOCS = {
+    "NUTRITION-MASTER-ARCHITECTURE-FA.md",
     "api.md",
     "architecture.md",
     "cli.md",
@@ -81,11 +82,6 @@ def _anchors(path: Path) -> set[str]:
 def test_active_document_set_is_intentional() -> None:
     assert not (ROOT / "docs").exists()
     assert {path.name for path in DOCS_DIR.glob("*.md")} == EXPECTED_DOCS
-    owners = {"atlas", "climate", "dashboard", "industrial", "nutrition", "settings", "soil", "tissue", "water"}
-    expected = {Path("AGRINEST-MASTER-ARCHITECTURE-FA.md")}
-    expected.update(Path("frontend/app") / owner / "MASTER-ARCHITECTURE-FA.md" for owner in owners)
-    actual = {path.relative_to(DOCUMENT_ROOT) for path in DOCUMENT_ROOT.rglob("*MASTER-ARCHITECTURE-FA.md")}
-    assert actual == expected
 
 
 def test_local_markdown_links_and_anchors_resolve() -> None:

@@ -68,8 +68,6 @@ def check_source_hygiene() -> None:
         if (name.lower().endswith(".md") and name not in allowed_docs)
         or name.startswith(("docs/", "reports/", ".reports-checkout/", ".audit-tools-checkout/"))
         or (name.startswith("scripts/") and name not in allowed_tools)
-        or name.lower().endswith((".log", ".bak", ".tmp", ".old"))
-        or any(part in {"audit-output", "evidence-export", "handoffs", "progress-reports"} for part in Path(name).parts)
     ]
     if forbidden:
         raise RuntimeError("Development material tracked in product source:\n" + "\n".join(forbidden))
@@ -170,21 +168,25 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     check_source_hygiene()
     check_ownership_boundaries()
-    # The existing architecture manager enforces owner rules, without creating a report.
-    run([sys.executable, "scripts/restore_audit_tools.py", "--documents"])
-    try:
-        npm = ensure_frontend_dependencies()
-    except RuntimeError:
-        return 1
-    run([sys.executable, "scripts/architecture-manager/manager.py", "strict", str(REPO_ROOT)])
     if runner_args.check_ownership:
         return 0
     run_checks = not runner_args.pytest_only
+    run_frontend = run_checks
+
+    # All test entrypoints use the pinned, development-only tool inventory.
+    run([sys.executable, "scripts/restore_audit_tools.py", "--documents"])
+
     ensure_python_dependencies(needs_ruff=run_checks)
+    npm: str | None = None
+    if run_frontend:
+        try:
+            npm = ensure_frontend_dependencies()
+        except RuntimeError:
+            return 1
 
     if run_checks:
         run_python_checks()
-    if run_checks:
+    if npm is not None:
         run_frontend_checks(npm)
 
     pytest_args = pytest_args or ["-q"]

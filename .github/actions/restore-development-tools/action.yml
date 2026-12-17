@@ -5,12 +5,12 @@ runs:
   steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
-        ref: "30fc53abc6828005f08e3423e908b381c9d55f44"
+        ref: "cd0c949337732ed744dc3c94ebb832b2c2b50cda"
         path: .audit-tools-checkout
         persist-credentials: false
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
-        ref: "d4de56985a2fdcac7c89fff775007ffe8fafdca8"
+        ref: "1f2e964d7d120dab696af407aadd85d8aa9f9080"
         path: .reports-checkout
         persist-credentials: false
     - shell: bash
