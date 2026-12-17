@@ -149,13 +149,19 @@ def test_industrial_http_routes_have_single_owner():
         "/stock-solutions/gateway/review",
         "/stock-solutions/gateway/accept",
         "/stock-solutions/flowmeter/convert",
+        "/stock-solutions/migrate-settings",
     }
-    assert {route.path for route in router.routes} == expected
+    expected_methods = {path: {"POST"} for path in expected}
+    expected_methods["/schema/acid-bank"] = {"GET"}
+    assert {route.path for route in router.routes} == set(expected_methods)
+    assert len(router.routes) == len(expected_methods)
     schema = app.openapi()["paths"]
     for route in router.routes:
         assert route.endpoint.__module__ == "api.industrial"
-        assert route.methods == {"POST"}
-        assert "post" in schema[route.path]
+        assert route.methods == expected_methods[route.path]
+        for method in route.methods:
+            assert method.lower() in schema[route.path]
     source = (ROOT / "api/app.py").read_text(encoding="utf-8")
-    for path in expected:
-        assert f'@app.post("{path}")' not in source
+    for path, methods in expected_methods.items():
+        for method in methods:
+            assert f'@app.{method.lower()}("{path}")' not in source

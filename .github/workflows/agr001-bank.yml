@@ -30,6 +30,7 @@ jobs:
       - env:
           PYTHONPATH: 'src:.'
         run: python -m pytest -s -q tests/test_agr001_bank.py tests/test_nutrient_solution_profiles.py tests/test_agrinest_lab_21666.py
-      - env:
+      - if: ${{ !cancelled() }}
+        env:
           PYTHONPATH: 'src:.'
         run: python -m pytest tests/test_agr001_reference_bank.py -s -q

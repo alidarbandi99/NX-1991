@@ -59,7 +59,11 @@ def test_climate_style_uses_shared_palette_and_font_contract():
     base = frontend_path("styles/base.css").read_text(encoding="utf-8")
     assert "font-family: var(--app-locale-font)" in css
     assert "--app-locale-font: var(--ag-font-latin);" in base
-    assert re.search(r":root:lang\(fa\)\s*\{[^}]*--app-locale-font:\s*var\(--ag-font-fa\)", base)
+    locale = frontend_path("styles/base-locale.css").read_text(encoding="utf-8")
+    assert re.search(r":root:lang\(fa\)\s*\{[^}]*--app-locale-font:\s*var\(--ag-font-fa\)", locale)
+    assert not re.search(r":root:lang\(fa\)\s*\{[^}]*--app-locale-font:", base)
+    html = frontend_path("index.html").read_text(encoding="utf-8")
+    assert html.count('href="styles/base-locale.css') == 1
     assert "font-family: inherit" in css
     assert not re.search(r"var\(--app-(?!locale-font\))", css)
     shared = frontend_path("styles/detail-workspaces.css").read_text(encoding="utf-8")
