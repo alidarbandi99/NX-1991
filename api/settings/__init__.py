@@ -12,6 +12,7 @@ from api.nutrition.payload_v1 import MAX_COLLECTION_ITEMS, MAX_MAPPING_ITEMS, MA
 from api.settings.preferences_v1 import preference_updates
 from horticalc.nutrition.solver_history import MAX_SOLVER_HISTORY_LIMIT, SolverHistoryReadError
 
+
 class PreferencesPayload(BaseModel):
     theme: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
     locale: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
@@ -41,11 +42,9 @@ def create_preferences_router(
     def preference_schema() -> dict[str, Any]:
         return options
 
-
     @router.get("/preferences")
     def preferences() -> dict[str, Any]:
         return load_preferences()
-
 
     @router.put("/preferences")
     def put_preferences(payload: PreferencesPayload) -> dict[str, Any]:
