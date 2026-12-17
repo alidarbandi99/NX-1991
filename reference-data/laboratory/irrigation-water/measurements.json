@@ -269,6 +269,33 @@
       "tds_mg_L": 597,
       "co3_meq_L": 0,
       "alternate_representation": true
+    },
+    {
+      "id": "21667",
+      "lab": "Sabz Azma",
+      "sample": "well",
+      "ph": 6.85,
+      "ec_dS_m": 2.1,
+      "unit": "mg/L",
+      "reported": {
+        "Ca": 220,
+        "Mg": 81.6,
+        "Na": 288,
+        "Cl": 227,
+        "CO3": 0,
+        "HCO3": 305,
+        "SO4": 907,
+        "N-NH3": "Trace",
+        "N-NO3": 16.8,
+        "P": 0.04,
+        "K": 11,
+        "Fe": 0.057,
+        "Zn": 0.438,
+        "Mn": "<0.01",
+        "Cu": 0.004,
+        "B": 0.91
+      },
+      "source_note": "Letter header 21667; results table prints 211667. Retain discrepancy."
     }
   ]
 }
