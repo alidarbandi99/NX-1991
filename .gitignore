@@ -29,8 +29,10 @@ coverage.xml
 # Materialized development and build tools are not tracked in the product branch.
 /.audit-tools-checkout/
 /scripts/*
-!/scripts/test.py
 !/scripts/restore_audit_tools.py
 
 # Pinned external documentation is available only to engineering checks.
 /.reports-checkout/
+
+# External verification files must never be tracked in product main.
+/tests/
