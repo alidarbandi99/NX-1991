@@ -130,30 +130,6 @@
     border-color: var(--ag-danger);
   }
 
-  html[data-ui-layout="desktop"] #homeDashboard:not(.is-hidden) {
-    --dash-ink: var(--ag-text);
-    --dash-subtle: var(--ag-muted);
-    --dash-green: var(--ag-green);
-    --dash-surface: var(--ag-surface);
-    --dash-line: var(--ag-border);
-
-    background: var(--ag-background);
-    color: var(--ag-text);
-  }
-
-  /* Shared visual hierarchy; feature files own layout, data and scientific states. */
-  #mobileAtlas { --ag-module-accent: var(--ag-atlas); }
-
-  #waterLab { --ag-module-accent: var(--ag-water); }
-
-  #soilTestDialog { --ag-module-accent: var(--ag-soil); }
-
-  #plantTissueDialog { --ag-module-accent: var(--ag-tissue); }
-
-  #industrialOverview { --ag-module-accent: var(--ag-industrial); }
-
-  #nutritionOverview { --ag-module-accent: var(--ag-green); }
-
   :is(#mobileAtlas .atlas-hero, #waterLab .wl-hero, #soilTestDialog .sl-hero, #plantTissueDialog .tm-hero, #climateV4 .cl-hero, #industrialOverview .hero, #nutritionOverview .nutrition-toolbar) {
     border-radius: var(--ag-hero-radius);
     border-color: var(--ag-border);

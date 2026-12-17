@@ -1,0 +1,3 @@
+@media screen {
+#industrialOverview { --ag-module-accent: var(--ag-industrial); }
+}

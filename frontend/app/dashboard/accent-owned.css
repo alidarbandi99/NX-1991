@@ -1,0 +1,12 @@
+@media screen {
+html[data-ui-layout="desktop"] #homeDashboard:not(.is-hidden) {
+    --dash-ink: var(--ag-text);
+    --dash-subtle: var(--ag-muted);
+    --dash-green: var(--ag-green);
+    --dash-surface: var(--ag-surface);
+    --dash-line: var(--ag-border);
+
+    background: var(--ag-background);
+    color: var(--ag-text);
+  }
+}

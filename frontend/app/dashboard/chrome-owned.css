@@ -1,0 +1,7 @@
+@media screen and (orientation: portrait) and (height >= 540px) {
+html[data-ui-layout="mobile"] #homeDashboard:not(.is-hidden) {
+    grid-template-rows: minmax(var(--shell-touch), 6fr) minmax(0, 60fr) minmax(0, 13.8fr) minmax(0, 10.7fr) minmax(0, 6fr);
+    height: 100%;
+    min-height: 0;
+  }
+}

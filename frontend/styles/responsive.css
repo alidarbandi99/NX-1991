@@ -1,37 +1,4 @@
-@container (width >= 1600px) {
-  .summary {
-    --summary-row-label-measure: 8rem;
-  }
 
-  .summary-scroll .table-card {
-    min-width: 100%;
-  }
-
-  .summary-scroll table.grid.nutrient-grid--summary {
-    width: 100%;
-    display: table;
-  }
-
-  .summary .nutrient-grid--summary col:not(.col-row-label) {
-    width: auto;
-  }
-
-  .summary .nutrient-grid--summary :is(thead th:first-child, .row-label) {
-    width: var(--summary-row-label-measure);
-    min-width: var(--summary-row-label-measure);
-    max-width: var(--summary-row-label-measure);
-  }
-
-  #waterValuesTable th:nth-child(2),
-  #waterValuesTable td:nth-child(2) {
-    width: 18rem;
-  }
-
-  #waterValuesTable th:nth-child(3),
-  #waterValuesTable td:nth-child(3) {
-    width: 10rem;
-  }
-}
 
 @container (width <= 980px) {
   .app-shell {
@@ -49,11 +16,9 @@
     overflow: visible;
   }
 
-  .rail-brand,
-  .rail-workflow,
-  .rail-context,
-  .rail-history,
-  .rail-metrics {
+.rail-brand,
+.rail-workflow,
+.rail-context {
     grid-column: 1 / -1;
   }
 
@@ -72,53 +37,10 @@
     display: none;
   }
 
-  .live-bar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .live-meta {
-    grid-column: 1 / -1;
-  }
-
-  .live-ion-ratios {
-    grid-column: 1 / -1;
-  }
-
-  .live-ion-ratios .ion-ratio-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .workspace {
     height: auto;
     overflow: clip visible;
     padding-inline: var(--space-2);
-  }
-
-  .profile-picker-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .solver-comparison-grid,
-  .solver-lower-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .solver-model-bar {
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
-
-  .solver-picker-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .solver-auto-apply {
-    justify-content: flex-start;
-  }
-
-  .rail-config-grid--advanced,
-  .rail-config-grid--advanced label:not(.toggle) {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -128,8 +50,7 @@
     padding: var(--space-3);
   }
 
-  .rail-config,
-  .rail-api-card {
+.rail-api-card {
     grid-column: 1 / -1;
   }
 
@@ -155,23 +76,6 @@
     flex-wrap: wrap;
   }
 
-  .live-bar {
-    grid-template-columns: 1fr;
-  }
-
-  .live-ion-ratios .ion-ratio-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .calculator-block-heading {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .calculator-block-heading .heading-actions {
-    width: 100%;
-  }
-
 }
 
 @container (width <= 560px) {
@@ -190,10 +94,6 @@
 
   .rail-brand span:not(.rail-logo, .rail-version) {
     font-size: var(--ag-type-size-d78rem, 0.78rem);
-  }
-
-  .solver-picker-actions {
-    grid-template-columns: 1fr;
   }
 
 }

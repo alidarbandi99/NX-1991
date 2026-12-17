@@ -1,0 +1,3 @@
+@media screen {
+#waterLab { --ag-module-accent: var(--ag-water); }
+}

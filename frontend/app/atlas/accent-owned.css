@@ -1,0 +1,3 @@
+@media screen {
+#mobileAtlas { --ag-module-accent: var(--ag-atlas); }
+}

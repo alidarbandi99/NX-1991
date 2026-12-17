@@ -1,0 +1,117 @@
+.water-control-row select,
+.water-control-row input,
+.solver-settings input,
+.solver-settings select,
+.solver-advanced-config select,
+#solverAllowedSearch,
+#fertEditorSearch {
+  padding: var(--space-2) var(--space-3);
+  background: var(--ag-input);
+  border: 1px solid var(--ag-border);
+  color: inherit;
+  border-radius: var(--radius-1);
+  font-size: var(--text-sm);
+}
+
+.table-wrap--editor {
+  flex: 1;
+  min-height: 10rem;
+  overflow: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.summary {
+  --summary-row-label-measure: 12rem;
+
+  margin-top: var(--space-4);
+}
+
+.summary-panel[hidden] {
+  display: none !important;
+}
+
+.summary-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: var(--space-2);
+  scrollbar-gutter: stable;
+}
+
+.summary-tables {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: max-content;
+}
+
+.summary-scroll .table-card {
+  width: 100%;
+  min-width: max-content;
+  max-width: none;
+}
+
+.summary-panel {
+  max-width: 100%;
+}
+
+.summary-scroll table.grid.nutrient-grid--summary {
+  width: max-content;
+  display: inline-table;
+}
+
+.summary-scroll,
+.summary-scroll .summary-tables {
+  min-width: 0;
+}
+
+.summary-scroll,
+.solver-results .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+}
+
+.ec-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ec-line {
+  display: grid;
+  grid-template-columns: 48px auto auto auto auto;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.ec-line.ec-primary {
+  opacity: 1;
+}
+
+.ec-temp {
+  font-size: var(--ag-type-size-0d85em, 0.85em);
+  opacity: 0.75;
+}
+
+.ec-value {
+  font-size: var(--ag-type-size-1em, 1em);
+  font-weight: var(--ag-type-weight-600, 600);
+  font-variant-numeric: tabular-nums;
+}
+
+.ec-label {
+  font-size: var(--ag-type-size-0d8em, 0.8em);
+  opacity: 0.65;
+}
+
+.ec-value.muted {
+  opacity: 0.75;
+}
+
+.compact-table-wrap--balance {
+  overflow-x: auto;
+}

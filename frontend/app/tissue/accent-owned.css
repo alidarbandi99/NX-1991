@@ -1,0 +1,3 @@
+@media screen {
+#plantTissueDialog { --ag-module-accent: var(--ag-tissue); }
+}

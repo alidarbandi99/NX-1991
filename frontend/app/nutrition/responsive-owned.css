@@ -1,0 +1,140 @@
+@container (width >= 1600px) {
+.summary {
+    --summary-row-label-measure: 8rem;
+  }
+}
+
+@container (width >= 1600px) {
+.summary-scroll .table-card {
+    min-width: 100%;
+  }
+}
+
+@container (width >= 1600px) {
+.summary-scroll table.grid.nutrient-grid--summary {
+    width: 100%;
+    display: table;
+  }
+}
+
+@container (width >= 1600px) {
+.summary .nutrient-grid--summary col:not(.col-row-label) {
+    width: auto;
+  }
+}
+
+@container (width >= 1600px) {
+.summary .nutrient-grid--summary :is(thead th:first-child, .row-label) {
+    width: var(--summary-row-label-measure);
+    min-width: var(--summary-row-label-measure);
+    max-width: var(--summary-row-label-measure);
+  }
+}
+
+@container (width >= 1600px) {
+#waterValuesTable th:nth-child(2),
+#waterValuesTable td:nth-child(2) {
+    width: 18rem;
+  }
+}
+
+@container (width >= 1600px) {
+#waterValuesTable th:nth-child(3),
+#waterValuesTable td:nth-child(3) {
+    width: 10rem;
+  }
+}
+
+@container (width <= 980px) {
+.rail-history,
+.rail-metrics {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (width <= 980px) {
+.live-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (width <= 980px) {
+.live-meta {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (width <= 980px) {
+.live-ion-ratios {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (width <= 980px) {
+.live-ion-ratios .ion-ratio-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (width <= 980px) {
+.profile-picker-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (width <= 980px) {
+.solver-comparison-grid,
+.solver-lower-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container (width <= 980px) {
+.solver-model-bar {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
+
+@container (width <= 980px) {
+.solver-picker-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (width <= 980px) {
+.solver-auto-apply {
+    justify-content: flex-start;
+  }
+}
+
+@container (width <= 640px) {
+.live-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container (width <= 640px) {
+.live-ion-ratios .ion-ratio-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (width <= 640px) {
+.calculator-block-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@container (width <= 640px) {
+.calculator-block-heading .heading-actions {
+    width: 100%;
+  }
+}
+
+@container (width <= 560px) {
+.solver-picker-actions {
+    grid-template-columns: 1fr;
+  }
+}
