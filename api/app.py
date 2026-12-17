@@ -57,6 +57,10 @@ from api.nutrition.payload_v1 import WaterProfilePayload as WaterProfilePayload
 from api.nutrition.payload_v1 import _reject_scientific_bool as _reject_scientific_bool
 from api.nutrition.profiles_v1 import create_profiles_router
 from api.nutrition.solver_v1 import create_solver_router
+from api.nutrition.validation_v1 import validated_float_mapping as _validated_float_mapping
+from api.nutrition.validation_v1 import validated_osmosis_percent as _validated_osmosis_percent
+from api.nutrition.validation_v1 import validated_solver_config as _validated_solver_config
+from api.nutrition.validation_v1 import validated_water_mg_l as _validated_water_mg_l
 from api.plant_tissue import router as plant_tissue_router
 from api.science_modules import router as science_router
 from api.settings import PreferencesPayload as PreferencesPayload
@@ -138,7 +142,6 @@ from horticalc.nutrition.recommendation import (
 )
 from horticalc.nutrition.solution_chemistry import validate_solution_chemistry_schema as validate_solution_chemistry_schema
 from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS as SOLVER_CONFIG_DEFINITIONS
-from horticalc.nutrition.solver_config import validate_solver_config
 from horticalc.nutrition.solver_history import (
     DEFAULT_SOLVER_HISTORY_LIMIT,
     SOLVER_HISTORY_SCHEMA_VERSION as SOLVER_HISTORY_SCHEMA_VERSION,
@@ -170,8 +173,8 @@ from horticalc.units import (
     mass_units_schema,
     volume_units_schema,
 )
-from horticalc.validation import non_negative_float, percentage_float, unique_strings
-from horticalc.water_evidence import WaterValue, WaterValueError, validate_water_values
+from horticalc.validation import unique_strings
+from horticalc.water_evidence import WaterValue
 
 logger = logging.getLogger(__name__)
 
@@ -452,50 +455,6 @@ def _delete_user_yaml_resource(directory: Path, name: str, not_found_detail: str
         logger.exception("Unable to delete user YAML resource %s", resource_path)
         raise HTTPException(status_code=500, detail="Unable to delete saved profile") from exc
     return {"status": "ok", "filename": resource_path.name}
-
-
-def _validated_float_mapping(
-    values: Dict[str, Any],
-    allowed_keys: set[str],
-    invalid_key_prefix: str,
-) -> Dict[str, float]:
-    result: Dict[str, float] = {}
-    for key, value in values.items():
-        if key not in allowed_keys:
-            raise HTTPException(status_code=400, detail=f"{invalid_key_prefix}: {key}")
-        try:
-            numeric_value = non_negative_float(value, key)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=f"Invalid value for {key}") from exc
-        result[key] = numeric_value
-    return result
-
-
-def _validated_water_mg_l(values: Dict[str, Any]) -> Dict[str, WaterValue]:
-    try:
-        return validate_water_values(values)
-    except WaterValueError as exc:
-        raise HTTPException(status_code=400, detail=f"Invalid value for {exc.key}") from exc
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-def _validated_osmosis_percent(value: Any) -> float:
-    try:
-        return percentage_float(0 if value is None else value, "osmosis_percent")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail="Invalid osmosis_percent value") from exc
-
-
-def _validated_solver_config(
-    values: Dict[str, Any],
-    *,
-    allow_advanced: bool = True,
-) -> Dict[str, Any]:
-    try:
-        return validate_solver_config(values, allow_advanced=allow_advanced)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 def _validated_unique_names(values: List[str], *, field_name: str) -> List[str]:
