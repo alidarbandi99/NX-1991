@@ -3,7 +3,8 @@ import threading
 import yaml
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, ValidationError
-from api.nutrition.preparation_v1 import create_preparation_router, plan_preparation_v1
+from api.nutrition.preparation_v1 import create_preparation_router
+from horticalc.nutrition.stock_solutions import plan_preparation_v1
 from api.nutrition import router as nutrition_router
 from api.nutrition import runtime_v1 as nutrition_runtime
 from api.nutrition.calculation_v1 import create_calculation_router
@@ -28,8 +29,8 @@ from horticalc.nutrition.stock_models import StockSettings, StockWater
 from horticalc.nutrition.stock_solubility import stock_material_solubility_evidence
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_nutrient_solution_data, load_recipe, load_user_preferences, load_water_profile_data, safe_load_yaml, save_fertilizers, save_nutrient_solution, save_recipe, save_user_preferences, save_water_profile, validate_catalogue_namespace
 from horticalc.nutrition.nutrition_calculation import compute_solution
-from horticalc.nutrition.recommendation import recommend_fertilizers, reconcile_farmer_stock_acid, review_solved_delivery, solve_nutrition
-from horticalc.nutrition.solver_history import DEFAULT_SOLVER_HISTORY_LIMIT, append_solver_history, trim_solver_history
+from horticalc.nutrition.recommendation import recommend_fertilizers
+from horticalc.nutrition.solver_history import DEFAULT_SOLVER_HISTORY_LIMIT, trim_solver_history
 from horticalc.nutrition.solver_selection import screen_fertilizer_selection
 from horticalc.nutrition.paths import PortableLayout, ensure_portable_layout
 from api.science_payload import _validation_details
@@ -246,22 +247,11 @@ calculation_router, calculate = create_calculation_router(
 router.include_router(calculation_router)
 
 
-(
-    solver_router,
-    _solve_inputs,
-    fertilizer_screen,
-    recommend,
-    _reconcile_farmer_stock_acid,
-    solve,
-    _resolved_history_water_profile,
-    _history_calculation_snapshot,
-    _record_solver_history,
-) = create_solver_router(
+solver_router = create_solver_router(
     ensure_initialized=lambda: _ensure_initialized(),
     portable_layout=lambda: _portable_layout(),
     materials=lambda: nutrition_runtime.FERTILIZERS,
     masses=lambda: nutrition_runtime.MOLAR_MASSES,
-    stock_water=StockWater,
     validated_water_mg_l=lambda *args, **kwargs: _validated_water_mg_l(*args, **kwargs),
     validated_osmosis_percent=lambda *args, **kwargs: _validated_osmosis_percent(*args, **kwargs),
     validated_unique_names=lambda *args, **kwargs: _validated_unique_names(*args, **kwargs),
@@ -274,11 +264,7 @@ router.include_router(calculation_router)
     register_acid_products=lambda *args, **kwargs: register_acid_products(*args, **kwargs),
     compute_solution=lambda *args, **kwargs: compute_solution(*args, **kwargs),
     load_water_profile_data=lambda *args, **kwargs: load_water_profile_data(*args, **kwargs),
-    append_solver_history=lambda *args, **kwargs: append_solver_history(*args, **kwargs),
     screen_fertilizer_selection=lambda *args, **kwargs: screen_fertilizer_selection(*args, **kwargs),
-    solve_nutrition=lambda *args, **kwargs: solve_nutrition(*args, **kwargs),
     recommend_fertilizers=lambda *args, **kwargs: recommend_fertilizers(*args, **kwargs),
-    reconcile_farmer_stock_acid=lambda *args, **kwargs: reconcile_farmer_stock_acid(*args, **kwargs),
-    review_solved_delivery=lambda *args, **kwargs: review_solved_delivery(*args, **kwargs),
 )
 router.include_router(solver_router)

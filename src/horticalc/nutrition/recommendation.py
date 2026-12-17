@@ -570,3 +570,30 @@ def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settin
         "physical_approval": False,
         "proposal_only": True,
     }
+
+
+def solve_recipe_delivery(recipe, water_profile, settings, *, stock_acid, evaluate_remedies,
+                          balance_farmer_draft, materials, masses, resolve_water, register_products):
+    """Solve against one water snapshot. Acid registration may replace the active bank."""
+    from .stock_models import StockWater
+
+    if stock_acid and settings is not None:
+        recipe, settings = farmer_stock_only(recipe, settings)
+    if settings is not None:
+        water_profile = resolve_water(water_profile)
+    result = solve_nutrition(
+        recipe, ferts=materials(), mm=masses(), water_profile_data=water_profile,
+        stock_settings=settings, evaluate_remedies=evaluate_remedies,
+        balance_farmer_draft=balance_farmer_draft, reconcile_delivery=stock_acid,
+    )
+    if settings is not None:
+        if stock_acid and settings.water_acid_advice:
+            recipe, settings, result = reconcile_farmer_stock_acid(
+                recipe, settings, result, resolve_water_profile=lambda: resolve_water(water_profile),
+                get_fertilizers=materials, get_molar_masses=masses, register_products=register_products,
+            )
+        else:
+            source = StockWater(**resolve_water(water_profile))
+            result.update(review_solved_delivery(recipe, result, settings, source, materials(), masses()))
+        recipe["stock_settings"] = settings.model_dump()
+    return recipe, result, water_profile

@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+from dataclasses import asdict
+from datetime import datetime, timezone
+from uuid import uuid4
+from .. import __version__
+
 import json
 import logging
 import os
@@ -254,3 +259,112 @@ def accept_solver_snapshot(path: Path, entry_id: str, fingerprint: str, reason: 
             _replace_entries(path, entries)
             return acceptance
     return None
+
+
+def _history_calculation_snapshot(
+    result_data: dict[str, Any],
+    water_profile: dict[str, Any],
+    *,
+    materials, masses, compute_solution,
+    urea_as_nh4: bool,
+    ph_adjuster_names: list[str] | None = None,
+) -> dict[str, Any]:
+    calculation = compute_solution(
+        {
+            "liters": result_data["liters"],
+            "fertilizers": result_data.get("fertilizers") or [],
+            "ph_adjuster_names": ph_adjuster_names or [],
+            "urea_as_nh4": urea_as_nh4,
+        },
+        materials(),
+        masses(),
+        water_mg_l=dict(water_profile.get("mg_per_l") or {}),
+        osmosis_percent=float(water_profile.get("osmosis_percent", 0)),
+        ro_water_mg_l=water_profile.get("ro_mg_per_l"),
+    ).to_dict()
+    return {
+        "npk_metrics": calculation.get("npk_metrics") or {},
+        "ec": calculation.get("ec") or {},
+        "elements_mg_per_l": calculation.get("elements_mg_per_l") or {},
+        "final_elements_verified_mg_per_l": calculation.get("final_elements_verified_mg_per_l") or {},
+        "water_calculation_provisional": calculation.get("water_calculation_provisional", True),
+    }
+
+
+def record_solver_history(
+    *, materials, masses, compute_solution, resolve_water, effective_solver_history_limit, solver_history_path,
+    recipe: dict[str, Any],
+    result_data: dict[str, Any],
+    water_profile_data: dict[str, Any] | None,
+) -> None:
+    if os.environ.get("HORTICALC_TEST_DISABLE_SOLVER_HISTORY") == "1":
+        return None
+    limit = effective_solver_history_limit()
+    if limit == 0:
+        return None
+    water_profile = resolve_water(water_profile_data)
+    try:
+        calculation = (result_data.get("delivery_plan") or {}).get("final_solution") or _history_calculation_snapshot(
+            result_data,
+            water_profile,
+            materials=materials, masses=masses, compute_solution=compute_solution,
+            urea_as_nh4=bool(recipe.get("urea_as_nh4")),
+            ph_adjuster_names=recipe.get("ph_adjuster_names"),
+        )
+    except Exception:
+        logger.exception("Unable to build printable calculation snapshot for solver history")
+        calculation = {}
+
+    fertilizer_kinds = {}
+    for fertilizer in result_data.get("fertilizers") or []:
+        name = str(fertilizer.get("name") or "")
+        definition = materials().get(name)
+        fertilizer_kinds[name] = "liquid" if definition is not None and definition.liquid else "solid"
+
+    entry = {
+        "schema_version": SOLVER_HISTORY_SCHEMA_VERSION,
+        "id": str(uuid4()),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "setup": {
+            "liters": float(recipe.get("liters", result_data.get("liters", 10))),
+            "targets": dict(recipe.get("targets") or {}),
+            "water_profile": water_profile,
+            "fertilizers_allowed": list(recipe.get("fertilizers_allowed") or []),
+            "fixed_grams": dict(recipe.get("fixed_grams") or {}),
+            "urea_as_nh4": bool(recipe.get("urea_as_nh4")),
+            "solver_config": dict(recipe.get("solver_config") or {}),
+        },
+        "result": result_data,
+        "fertilizer_kinds": fertilizer_kinds,
+        "calculation": calculation,
+    }
+    if recipe.get("ph_adjuster_names"):
+        entry["setup"]["ph_adjuster_names"] = list(recipe["ph_adjuster_names"])
+    if recipe.get("stock_settings") is not None:
+        entry["setup"]["stock_settings"] = recipe["stock_settings"]
+    if recipe.get("solution_chemistry") is not None:
+        entry["setup"]["solution_chemistry"] = recipe["solution_chemistry"]
+    if recipe.get("inventory_uncertainty") is not None:
+        entry["setup"]["inventory_uncertainty"] = recipe["inventory_uncertainty"]
+    if recipe.get("fertilizer_prices_per_kg") is not None:
+        entry["setup"]["fertilizer_prices_per_kg"] = recipe["fertilizer_prices_per_kg"]
+    if recipe.get("fertilizer_stock_kg") is not None:
+        entry["setup"]["fertilizer_stock_kg"] = recipe["fertilizer_stock_kg"]
+    if recipe.get("nutrient_bounds_mg_per_l"):
+        entry["setup"]["nutrient_bounds_mg_per_l"] = recipe["nutrient_bounds_mg_per_l"]
+    if recipe.get("advisory_nutrient_bounds"):
+        entry["setup"]["advisory_nutrient_bounds"] = True
+    snapshot = {
+        "engine_version": __version__,
+        "setup": entry["setup"],
+        "fertilizer_assays": {
+            name: asdict(materials()[name]) for name in sorted(entry["setup"]["fertilizers_allowed"])
+        },
+        "molar_masses": masses(),
+        "doses": result_data.get("fertilizers") or [],
+        "application_status": result_data["nutrient_diagnostics"].get("feasibility", {}).get("application_status"),
+    }
+    entry["snapshot"] = snapshot
+    fingerprint = snapshot_fingerprint(snapshot)
+    entry["fingerprint"] = fingerprint
+    append_solver_history(solver_history_path(), entry, limit)

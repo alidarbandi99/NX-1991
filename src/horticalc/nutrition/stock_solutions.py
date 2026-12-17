@@ -405,3 +405,34 @@ def review_recipe_v1(snapshot: NutritionRecipeV1, expected: str, water, settings
         raise ValueError("Expected validated preparation settings and water")
     recipe = snapshot.read(expected, water=water.model_dump(mode="json"), materials=fertilizers)
     return plan_stock_solutions(recipe, water, settings, fertilizers, mm, **options)
+
+
+def plan_preparation_v1(
+    recipe,
+    water,
+    settings,
+    materials,
+    molar_masses,
+    *,
+    suggest_assignments,
+    assess_chemistry,
+    preview_separation,
+    preview_dilution,
+    acid_receipt_fingerprint,
+) -> dict:
+    result = plan_stock_solutions(
+        recipe,
+        water,
+        settings,
+        materials,
+        molar_masses,
+        suggest_assignments=suggest_assignments,
+        assess_chemistry=assess_chemistry,
+        preview_separation=preview_separation,
+        preview_dilution=preview_dilution,
+    )
+    if acid_receipt_fingerprint is not None:
+        result["delivery"]["confirmed_acid_receipt_fingerprint"] = verify_prepared_acid_receipt(
+            result, acid_receipt_fingerprint
+        )
+    return result

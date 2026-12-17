@@ -3,22 +3,16 @@
 from __future__ import annotations
 
 import logging
-import os
-from dataclasses import asdict
-from datetime import datetime, timezone
 from typing import Any, Dict
-from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException
 
 from api.nutrition.payload_v1 import AcidCatalogueRequest
 from api.nutrition.payload_v1 import RecommendationRequest, SolveRequest, SolveResponse
-from horticalc import __version__
 from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS
-from horticalc.nutrition.recommendation import farmer_stock_only
-from horticalc.nutrition.solver_history import SOLVER_HISTORY_SCHEMA_VERSION
+from horticalc.nutrition.recommendation import solve_recipe_delivery
+from horticalc.nutrition.solver_history import record_solver_history
 from horticalc.nutrition.paths import resolve_layered_yaml_path, shipped_water_profiles_dir
-from horticalc.snapshot_identity import snapshot_fingerprint
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +23,6 @@ def create_solver_router(
     portable_layout,
     materials,
     masses,
-    stock_water,
     validated_water_mg_l,
     validated_osmosis_percent,
     validated_unique_names,
@@ -42,12 +35,8 @@ def create_solver_router(
     register_acid_products,
     compute_solution,
     load_water_profile_data,
-    append_solver_history,
     screen_fertilizer_selection,
-    solve_nutrition,
     recommend_fertilizers,
-    reconcile_farmer_stock_acid,
-    review_solved_delivery,
 ):
     router = APIRouter()
 
@@ -126,20 +115,6 @@ def create_solver_router(
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-    def _reconcile_farmer_stock_acid(recipe, settings, result_data, water_profile_data):
-        # Catalogue registration may replace materials(). Read the current bank at
-        # every iteration rather than capturing the dictionary before registration.
-        return reconcile_farmer_stock_acid(
-            recipe,
-            settings,
-            result_data,
-            resolve_water_profile=lambda: _resolved_history_water_profile(water_profile_data),
-            get_fertilizers=lambda: materials(),
-            get_molar_masses=lambda: masses(),
-            register_products=lambda products: register_acid_products(AcidCatalogueRequest(products=products))["names"],
-        )
-
-
     @router.post("/solve", response_model=SolveResponse)
     def solve(payload: SolveRequest) -> SolveResponse:
         recipe, water_profile_data = _solve_inputs(payload)
@@ -147,47 +122,26 @@ def create_solver_router(
             recipe["advisory_nutrient_bounds"] = True
         stock_acid = payload.auto_stock_acid
         settings = nutrition_stock_settings(payload.stock_settings) if payload.stock_settings is not None else None
-        if stock_acid and settings is not None:
-            recipe, settings = farmer_stock_only(recipe, settings)
-        balance = payload.balance_farmer_draft
         try:
-            delivery_settings = settings
-            # Resolve a referenced sample once. Later review and history must not reopen a changed file.
-            if delivery_settings is not None:
-                water_profile_data = _resolved_history_water_profile(water_profile_data)
-            result_data = solve_nutrition(
-                recipe,
-                ferts=materials(),
-                mm=masses(),
-                water_profile_data=water_profile_data,
-                stock_settings=delivery_settings,
-                evaluate_remedies=payload.evaluate_remedies,
-                balance_farmer_draft=balance,
-                reconcile_delivery=stock_acid,
+            recipe, result_data, water_profile_data = solve_recipe_delivery(
+                recipe, water_profile_data, settings, stock_acid=stock_acid,
+                evaluate_remedies=payload.evaluate_remedies, balance_farmer_draft=payload.balance_farmer_draft,
+                materials=materials, masses=masses, resolve_water=_resolved_history_water_profile,
+                register_products=lambda products: register_acid_products(AcidCatalogueRequest(products=products))["names"],
             )
         except (KeyError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-        if settings is not None:
-            if stock_acid and settings.water_acid_advice:
-                try:
-                    recipe, settings, result_data = _reconcile_farmer_stock_acid(
-                        recipe, settings, result_data, water_profile_data
-                    )
-                except (KeyError, ValueError) as exc:
-                    raise HTTPException(status_code=400, detail=str(exc)) from exc
-            else:
-                source_water = stock_water(**_resolved_history_water_profile(water_profile_data))
-                result_data.update(
-                    review_solved_delivery(recipe, result_data, settings, source_water, materials(), masses())
-                )
-            recipe["stock_settings"] = settings.model_dump()
         try:
             history_result = dict(result_data)
             history_result["nutrient_diagnostics"] = {
                 key: value for key, value in result_data["nutrient_diagnostics"].items() if key != "evaluated_remedies"
             }
-            _record_solver_history(recipe, history_result, water_profile_data)
+            record_solver_history(
+                recipe=recipe, result_data=history_result, water_profile_data=water_profile_data,
+                materials=materials, masses=masses, compute_solution=compute_solution,
+                resolve_water=_resolved_history_water_profile, effective_solver_history_limit=effective_solver_history_limit,
+                solver_history_path=solver_history_path,
+            )
         except Exception:
             logger.exception("Unable to record successful solver run")
         return SolveResponse(**result_data)
@@ -211,119 +165,4 @@ def create_solver_router(
         }
 
 
-    def _history_calculation_snapshot(
-        result_data: dict[str, Any],
-        water_profile: dict[str, Any],
-        *,
-        urea_as_nh4: bool,
-        ph_adjuster_names: list[str] | None = None,
-    ) -> dict[str, Any]:
-        calculation = compute_solution(
-            {
-                "liters": result_data["liters"],
-                "fertilizers": result_data.get("fertilizers") or [],
-                "ph_adjuster_names": ph_adjuster_names or [],
-                "urea_as_nh4": urea_as_nh4,
-            },
-            materials(),
-            masses(),
-            water_mg_l=dict(water_profile.get("mg_per_l") or {}),
-            osmosis_percent=float(water_profile.get("osmosis_percent", 0)),
-            ro_water_mg_l=water_profile.get("ro_mg_per_l"),
-        ).to_dict()
-        return {
-            "npk_metrics": calculation.get("npk_metrics") or {},
-            "ec": calculation.get("ec") or {},
-            "elements_mg_per_l": calculation.get("elements_mg_per_l") or {},
-            "final_elements_verified_mg_per_l": calculation.get("final_elements_verified_mg_per_l") or {},
-            "water_calculation_provisional": calculation.get("water_calculation_provisional", True),
-        }
-
-
-    def _record_solver_history(
-        recipe: dict[str, Any],
-        result_data: dict[str, Any],
-        water_profile_data: dict[str, Any] | None,
-    ) -> None:
-        if os.environ.get("HORTICALC_TEST_DISABLE_SOLVER_HISTORY") == "1":
-            return None
-        limit = effective_solver_history_limit()
-        if limit == 0:
-            return None
-        water_profile = _resolved_history_water_profile(water_profile_data)
-        try:
-            calculation = (result_data.get("delivery_plan") or {}).get("final_solution") or _history_calculation_snapshot(
-                result_data,
-                water_profile,
-                urea_as_nh4=bool(recipe.get("urea_as_nh4")),
-                ph_adjuster_names=recipe.get("ph_adjuster_names"),
-            )
-        except Exception:
-            logger.exception("Unable to build printable calculation snapshot for solver history")
-            calculation = {}
-
-        fertilizer_kinds = {}
-        for fertilizer in result_data.get("fertilizers") or []:
-            name = str(fertilizer.get("name") or "")
-            definition = materials().get(name)
-            fertilizer_kinds[name] = "liquid" if definition is not None and definition.liquid else "solid"
-
-        entry = {
-            "schema_version": SOLVER_HISTORY_SCHEMA_VERSION,
-            "id": str(uuid4()),
-            "created_at": datetime.now(timezone.utc).isoformat(),
-            "setup": {
-                "liters": float(recipe.get("liters", result_data.get("liters", 10))),
-                "targets": dict(recipe.get("targets") or {}),
-                "water_profile": water_profile,
-                "fertilizers_allowed": list(recipe.get("fertilizers_allowed") or []),
-                "fixed_grams": dict(recipe.get("fixed_grams") or {}),
-                "urea_as_nh4": bool(recipe.get("urea_as_nh4")),
-                "solver_config": dict(recipe.get("solver_config") or {}),
-            },
-            "result": result_data,
-            "fertilizer_kinds": fertilizer_kinds,
-            "calculation": calculation,
-        }
-        if recipe.get("ph_adjuster_names"):
-            entry["setup"]["ph_adjuster_names"] = list(recipe["ph_adjuster_names"])
-        if recipe.get("stock_settings") is not None:
-            entry["setup"]["stock_settings"] = recipe["stock_settings"]
-        if recipe.get("solution_chemistry") is not None:
-            entry["setup"]["solution_chemistry"] = recipe["solution_chemistry"]
-        if recipe.get("inventory_uncertainty") is not None:
-            entry["setup"]["inventory_uncertainty"] = recipe["inventory_uncertainty"]
-        if recipe.get("fertilizer_prices_per_kg") is not None:
-            entry["setup"]["fertilizer_prices_per_kg"] = recipe["fertilizer_prices_per_kg"]
-        if recipe.get("fertilizer_stock_kg") is not None:
-            entry["setup"]["fertilizer_stock_kg"] = recipe["fertilizer_stock_kg"]
-        if recipe.get("nutrient_bounds_mg_per_l"):
-            entry["setup"]["nutrient_bounds_mg_per_l"] = recipe["nutrient_bounds_mg_per_l"]
-        if recipe.get("advisory_nutrient_bounds"):
-            entry["setup"]["advisory_nutrient_bounds"] = True
-        snapshot = {
-            "engine_version": __version__,
-            "setup": entry["setup"],
-            "fertilizer_assays": {
-                name: asdict(materials()[name]) for name in sorted(entry["setup"]["fertilizers_allowed"])
-            },
-            "molar_masses": masses(),
-            "doses": result_data.get("fertilizers") or [],
-            "application_status": result_data["nutrient_diagnostics"].get("feasibility", {}).get("application_status"),
-        }
-        entry["snapshot"] = snapshot
-        fingerprint = snapshot_fingerprint(snapshot)
-        entry["fingerprint"] = fingerprint
-        append_solver_history(solver_history_path(), entry, limit)
-
-    return (
-        router,
-        _solve_inputs,
-        fertilizer_screen,
-        recommend,
-        _reconcile_farmer_stock_acid,
-        solve,
-        _resolved_history_water_profile,
-        _history_calculation_snapshot,
-        _record_solver_history,
-    )
+    return router

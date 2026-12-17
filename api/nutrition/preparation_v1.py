@@ -6,39 +6,6 @@ from fastapi import APIRouter, HTTPException
 
 from api.nutrition.preparation_payload_v1 import StockPlanRequest, StockPlanResponse
 from horticalc.nutrition.stock_models import StockWater
-from horticalc.nutrition.stock_preparation_evidence import verify_prepared_acid_receipt
-from horticalc.nutrition.stock_solutions import plan_stock_solutions
-
-
-def plan_preparation_v1(
-    recipe,
-    water,
-    settings,
-    materials,
-    molar_masses,
-    *,
-    suggest_assignments,
-    assess_chemistry,
-    preview_separation,
-    preview_dilution,
-    acid_receipt_fingerprint,
-) -> dict:
-    result = plan_stock_solutions(
-        recipe,
-        water,
-        settings,
-        materials,
-        molar_masses,
-        suggest_assignments=suggest_assignments,
-        assess_chemistry=assess_chemistry,
-        preview_separation=preview_separation,
-        preview_dilution=preview_dilution,
-    )
-    if acid_receipt_fingerprint is not None:
-        result["delivery"]["confirmed_acid_receipt_fingerprint"] = verify_prepared_acid_receipt(
-            result, acid_receipt_fingerprint
-        )
-    return result
 
 
 def create_preparation_router(
