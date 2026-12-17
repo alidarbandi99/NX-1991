@@ -9,6 +9,7 @@
 ## ریشه‌های مالکیت موجود
 - `frontend/app/industrial/`
 - `src/horticalc/industrial/`
+- `src/horticalc/industrial/AgrinestBle.java` — رابط بومی صنعتی Android؛ رابط iOS در آداپتور بومی مشترک `src/horticalc/native/AgrinestBle.swift` باقی می‌ماند.
 - `api/industrial/`
 - `frontend/i18n/industrial/`
 

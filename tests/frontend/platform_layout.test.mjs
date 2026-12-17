@@ -58,7 +58,7 @@ test("native and web chrome share the canonical safe-area owner", () => {
   syncViewportChrome(doc, palette);
   assert.equal(color.content, "#0E1512");
   assert.equal(scheme.content, "dark");
-  const config = JSON.parse(readFileSync(new URL("../../scripts/p0_mobile/capacitor.config.json", import.meta.url), "utf8"));
+  const config = JSON.parse(readFileSync(new URL("../../assets/native/capacitor.config.json", import.meta.url), "utf8"));
   const css = readFileSync(new URL("../../frontend/styles/mobile-shell.css", import.meta.url), "utf8");
   assert.equal(config.ios.contentInset, "never");
   assert.equal(config.plugins.SystemBars.insetsHandling, "css");

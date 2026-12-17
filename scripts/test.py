@@ -72,11 +72,8 @@ def main(argv: list[str] | None = None) -> int:
     run_checks = not runner_args.pytest_only
     run_frontend = run_checks
 
-    # Full discovery and explicit architecture-audit tests need the development tools.
-    # Focused ordinary test files can run without fetching them.
-    explicit_files = [arg for arg in pytest_args if not arg.startswith("-") and ".py" in arg]
-    if run_checks or not explicit_files or any("test_nutrition_architecture_audit" in arg for arg in explicit_files):
-        run([sys.executable, "scripts/restore_audit_tools.py"])
+    # All test entrypoints use the pinned, development-only tool inventory.
+    run([sys.executable, "scripts/restore_audit_tools.py"])
 
     ensure_python_dependencies(needs_ruff=run_checks)
     npm: str | None = None

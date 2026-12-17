@@ -26,10 +26,8 @@ coverage.xml
 
 /recipes/imports/
 
-# Pinned audit tools restored only for development; never commit into main.
+# Materialized development and build tools are not tracked in the product branch.
 /.audit-tools-checkout/
-/scripts/architecture-manager/
-/scripts/ui-coverage-audit/
-/scripts/audit_nutrition_architecture.py
-/scripts/nutrition_source_reviews.json
-/scripts/climate_translation_reviews.json
+/scripts/*
+!/scripts/test.py
+!/scripts/restore_audit_tools.py

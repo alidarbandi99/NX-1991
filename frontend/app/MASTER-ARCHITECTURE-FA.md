@@ -4,6 +4,7 @@
 زیرساخت دهمین حوزه مهندسی است، نه یک ماژول علمی یا صفحه جدید. این قرارداد مالکیت فعلی را مستند می‌کند؛ پذیرش عملکردی نیازمند آزمون است.
 
 ## دوازده خدمت مرکزی موجود
+Service Worker آفلاین محصول در `src/horticalc/offline_service_worker.js` است؛ ابزار تولید بسته در شاخه مستقل development-tools قرار دارد.
 ### language_translation
 - `frontend/i18n/runtime.js`
 - `frontend/i18n/catalogs.js`
@@ -23,6 +24,8 @@
 - `frontend/styles/base-locale.css`
 
 ### layout_spacing_shell
+- `src/horticalc/native/` — رابط بومی مشترک iOS و بدنه ناوبری اندروید؛ بدون موتور علمی دوم.
+- `assets/native/capacitor.config.json` و `assets/android-res/` — پیکربندی و منابع بومی محصول.
 - `frontend/styles/detail-workspaces.css`
 - `frontend/styles/base.css`
 - `frontend/styles/base-locale.css`
