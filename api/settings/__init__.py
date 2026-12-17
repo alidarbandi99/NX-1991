@@ -3,29 +3,23 @@
 from __future__ import annotations
 
 import threading
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 from fastapi import APIRouter
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from api.nutrition import MAX_SOLVER_HISTORY_LIMIT
-from api.science_payload import MAX_COLLECTION_ITEMS, MAX_MAPPING_ITEMS, MAX_NAME_LENGTH, InputNumber
+from api.nutrition.preferences_v1 import NutritionPreferencesV1
+from api.science_payload import MAX_NAME_LENGTH
 from api.settings.preferences_v1 import preference_updates
 
 
-class PreferencesPayload(BaseModel):
+class PreferencesPayload(NutritionPreferencesV1):
     theme: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
     locale: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
     ui_scale: Optional[int] = None
-    default_liters: Optional[InputNumber] = Field(default=None, gt=0)
     volume_unit: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
     solid_dose_unit: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
     liquid_dose_unit: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    solver_config: Optional[Dict[str, Any]] = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    last_water_profile: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    solver_history_limit: Optional[int] = Field(default=None, ge=0, le=MAX_SOLVER_HISTORY_LIMIT)
-    favorite_recipes: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
-    favorite_nutrient_solutions: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
 
 
 def create_preferences_router(

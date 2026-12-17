@@ -7,15 +7,15 @@ from typing import Any, Dict, List, Literal
 
 from pydantic import BaseModel, Field, FiniteFloat, field_validator
 
-from api.nutrition.payload_v1 import MAX_MAPPING_ITEMS, CalculationResponse, RecipeRequest
+from api.nutrition.payload_v1 import AcidCatalogueRequest as AcidCatalogueRequest
+from api.nutrition.payload_v1 import CalculationResponse, RecipeRequest
+from api.science_payload import MAX_MAPPING_ITEMS
 from api.response_fields import omit_absent_result
 from horticalc.industrial.settings_v1 import (
-    AcidProduct,
     InjectionSettings,
     SessionPreviewSettings,
     SessionTraceSettings,
     StockSettings,
-    SupplementalAcidProduct,
 )
 
 
@@ -74,5 +74,3 @@ class StockPlanResponse(BaseModel):
     session_trace: Dict[str, Any] | None = omit_absent_result()
 
 
-class AcidCatalogueRequest(BaseModel):
-    products: list[AcidProduct | SupplementalAcidProduct] = Field(min_length=1, max_length=13)

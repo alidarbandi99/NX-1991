@@ -21,7 +21,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from api.industrial import acid_bank_schema as acid_bank_schema
 from api.industrial import router as industrial_router
 from api.industrial import stock_settings_migration as stock_settings_migration
-from api.industrial.payload_v1 import AcidCatalogueRequest as AcidCatalogueRequest
+from api.nutrition.payload_v1 import AcidCatalogueRequest as AcidCatalogueRequest
 from api.industrial.payload_v1 import StockPlanRequest as StockPlanRequest
 from api.industrial.payload_v1 import StockPlanResponse as StockPlanResponse
 from api.industrial.payload_v1 import StockSettingsMigrationRequest as StockSettingsMigrationRequest

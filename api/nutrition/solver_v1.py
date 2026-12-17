@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException
 
-from api.industrial.payload_v1 import AcidCatalogueRequest
+from api.nutrition.payload_v1 import AcidCatalogueRequest
 from api.nutrition.payload_v1 import RecommendationRequest, SolveRequest, SolveResponse
 from horticalc import __version__
 from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS

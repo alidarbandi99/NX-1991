@@ -13,6 +13,7 @@ from api.science_payload import MAX_NAME_LENGTH as MAX_NAME_LENGTH
 from api.science_payload import InputNumber as InputNumber
 from api.science_payload import reject_scientific_bool as _reject_scientific_bool
 from horticalc.industrial.config_v1 import StockSettings
+from horticalc.industrial.settings_v1 import AcidProduct, SupplementalAcidProduct
 from horticalc.nutrition.lab_nutrition import LabNutritionContext
 from horticalc.tissue.public_v1 import TissueRequest
 from horticalc.water_evidence import WaterValue
@@ -248,3 +249,7 @@ class SolverHistoryPinPayload(BaseModel):
 class SolverAcceptancePayload(BaseModel):
     fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     reason: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
+
+
+class AcidCatalogueRequest(BaseModel):
+    products: list[AcidProduct | SupplementalAcidProduct] = Field(min_length=1, max_length=13)

@@ -8,7 +8,7 @@ from typing import Any, Dict, List
 
 from fastapi import APIRouter, HTTPException
 
-from api.industrial.payload_v1 import AcidCatalogueRequest
+from api.nutrition.payload_v1 import AcidCatalogueRequest
 from api.nutrition.payload_v1 import FertilizerPayload
 from horticalc.nutrition.chemistry import COMP_COLS, Fertilizer
 from horticalc.nutrition.data_io import convert_catalogue_references, fertilizer_name_key
