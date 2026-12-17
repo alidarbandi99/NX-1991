@@ -11,6 +11,3 @@ export const exchangeWindowsReceiptProbe = (payload, message) =>
   postJson("/stock-solutions/gateway/windows-receipt-probe", payload, message);
 export const reviewGatewayFrame = (payload, message) => postJson("/stock-solutions/gateway/review", payload, message);
 export const acceptGatewayFrame = (payload, message) => postJson("/stock-solutions/gateway/accept", payload, message);
-
-// The only nutrition transfer endpoint is owner-locked on the server.
-export const transferNutritionRecipe = (payload, message) => postJson("/industrial/recipe-transfer", payload, message);

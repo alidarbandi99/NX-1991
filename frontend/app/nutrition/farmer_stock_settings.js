@@ -5,7 +5,7 @@ export function farmerAutomaticStockSettings(settings, adjusters = [], stockOnly
   for (const name of adjusters) {
     if (!Object.prototype.hasOwnProperty.call(assignments, name)) assignments[name] = "separate";
   }
-  // Farmer recipes are volume-based. Keep industrial flow on the original draft.
+  // Farmer recipes are volume-based.
   const result = { ...settings, assignments };
   delete result.fractions;
   delete result.final_flow_l_per_h;

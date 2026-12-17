@@ -12,6 +12,7 @@ const VIEW_CONFIG = {
   water: { mode: "water", anchor: "water" },
   solver: { mode: "solver", anchor: "profile" },
   nutrition: { mode: "nutrition", anchor: "nutrition" },
+  industrial: { mode: "industrial", anchor: "industrial" },
   climate: { mode: "climate", anchor: "climate-overview" },
   editor: { mode: "editor", anchor: "editor" },
   tissue: { mode: "tissue", anchor: "tissue" },
@@ -196,6 +197,7 @@ export function createShellController({ i18n, onViewChange, onDetailChange = () 
     calculatorMode.classList.toggle("is-hidden", mode !== "calculator" && mode !== "stocks");
     solverMode.classList.toggle("is-hidden", mode !== "solver");
     nutritionOverview.classList.toggle("is-hidden", mode !== "nutrition");
+    qs("#industrialWorkspace")?.classList.toggle("is-hidden", mode !== "industrial");
     setClimateModuleView(document, mode, currentDetail);
     editorMode.classList.toggle("is-hidden", mode !== "editor");
     waterSection.classList.toggle("is-hidden", mode !== "water");

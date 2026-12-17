@@ -36,12 +36,6 @@ export function createPreparationSourceV1({
       const result = await calculator.calculateAndRender();
       return Boolean(result && result === calculator.lastCalculation && calculator.currentRequest);
     },
-    async labReview() {
-      const result = solver.lastResult;
-      if (!solver.canReviewLabResult) return null;
-      const text = await solver.buildPrintableReport({ farmerReport: true });
-      return result === solver.lastResult && solver.canReviewLabResult ? text : null;
-    },
     async onApplyAcidDoses(doses, isCurrent, stockSettings) {
       doses = copy(doses);
       stockSettings = copy(stockSettings);
@@ -103,7 +97,6 @@ export function createNutritionPreparation({ api, i18n, units, notifications, so
     },
     onSettingsChange: source.onSettingsChange,
     onClose: () => getShell().show(fromNutrition ? "nutrition" : "fertilizers"),
-    onNavigate: view => getShell().show(view),
   });
   async function openSolverStocks() {
     try { if (await source.prepare()) getShell().show("stocks"); }

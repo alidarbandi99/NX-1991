@@ -5,7 +5,14 @@ import { createTranslationBindings } from "./dom_bindings.js";
 import { buildCatalogs } from "./catalogs.js";
 import climateUiMessages from "./climate_ui_messages.js";
 
-const catalogs = buildCatalogs(locale => ({ ...climateUiMessages[locale] }));
+let catalogs = buildCatalogs(locale => ({ ...climateUiMessages[locale] }));
+
+// Optional domains register their own immutable translations without becoming startup dependencies.
+export function registerDomainMessages(messages) {
+  catalogs = Object.freeze(Object.fromEntries(Object.entries(catalogs).map(([locale, catalog]) => [
+    locale, Object.freeze({ ...messages[locale], ...catalog }),
+  ])));
+}
 
 export const DEFAULT_LOCALE = "en";
 export const LOCALE_STORAGE_KEY = "horticalc.locale";

@@ -1,9 +1,7 @@
 import nutrition from "./nutrition/base_zh.js";
-import industrial from "./industrial/base_zh.js";
 
 export default {
   ...nutrition,
-  ...industrial,
   "app.tagline": "水培营养液计算器与营养求解器。",
   "aria.rail": "Agrinest NutriLab 控制栏",
   "aria.system": "系统状态",

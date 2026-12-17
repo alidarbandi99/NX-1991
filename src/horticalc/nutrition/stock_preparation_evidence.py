@@ -9,7 +9,7 @@ from ..snapshot_identity import snapshot_fingerprint
 
 
 def preparation_snapshot(plan):
-    """Canonical stock preparation identity shared by industrial reviews and targets."""
+    """Canonical stock preparation identity owned by Nutrition."""
     materials = [
         {key: item[key] for key in ("name", "unit", "assignment", "recipe_amount", "stock_amount_per_l")}
         for item in plan["ingredients"]

@@ -105,19 +105,6 @@
   font-weight: var(--ag-type-weight-750);
 }
 
-#nutritionIndustrial {
-  width: 100%;
-  margin-block: 8px;
-  text-align: start;
-}
-
-#nutritionIndustrial > .module-art {
-  display: block;
-  width: clamp(60px, 22%, 120px);
-  height: auto;
-  flex: none;
-}
-
 #nutritionOverview .nutrition-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -1,41 +1,5 @@
 /* Presentation only: do not infer equipment states or alter physical interlocks. */
 @media screen {
-  .app-shell[data-workspace="stocks"] #stockSolutionPanel {
-    --app-bg: var(--ag-background);
-    --app-text: var(--ag-text);
-    --app-heading-text: var(--ag-text);
-    --app-muted: var(--ag-muted);
-    --app-border: var(--ag-border);
-    --app-surface: var(--ag-surface);
-    --app-panel: var(--ag-surface);
-    --app-panel-soft: var(--ag-surface-soft);
-    --app-input-bg: var(--ag-input);
-    --app-input-border: var(--ag-border);
-    --app-green: var(--ag-green);
-    --app-teal: var(--ag-cyan);
-    --app-amber: var(--ag-amber);
-    --app-red: var(--ag-danger);
-    --app-button-bg: var(--ag-active);
-    --app-button-text: var(--ag-green);
-    --app-button-outline-text: var(--ag-cyan);
-    --app-button-outline-border: var(--ag-border);
-    --app-disabled-bg: var(--ag-disabled);
-    --app-disabled-text: var(--ag-muted);
-    --app-card-bg: var(--ag-surface);
-    --app-table-wrap-bg: var(--ag-background);
-    --app-table-head-bg: var(--ag-surface);
-    --app-table-head-text: var(--ag-text);
-    --app-table-row-odd: var(--ag-surface-soft);
-    --app-table-row-even: var(--ag-background);
-
-    background: var(--ag-background);
-    color: var(--ag-text);
-    direction: ltr;
-    text-align: left;
-    color-scheme: dark;
-    border-color: var(--ag-border);
-  }
-
   #industrialOverview .metric {
     background: linear-gradient(145deg, color-mix(in srgb, var(--accent) var(--ag-card-tint), var(--ag-surface)), var(--ag-background));
     border-color: color-mix(in srgb, var(--accent) var(--ag-card-border-tint), var(--ag-border));
@@ -68,42 +32,4 @@
     cursor: not-allowed;
   }
 
-  #stockSolutionPanel[data-industrial-detail] :is(fieldset, details, .stock-tank, .stock-form-section) {
-    background: var(--ag-surface);
-    border-color: var(--ag-border);
-    border-radius: 12px;
-    color: var(--ag-text);
-  }
-
-  #stockSolutionPanel[data-industrial-detail] :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
-    background: var(--ag-background);
-    color: var(--ag-text);
-    border: 1px solid var(--ag-border);
-    border-radius: 10px;
-    color-scheme: dark;
-    min-inline-size: 0;
-  }
-
-  #stockSolutionPanel[data-industrial-detail] :is(input[type="checkbox"], input[type="radio"]) {
-    accent-color: var(--ag-green);
-  }
-
-  #stockSolutionPanel[data-industrial-detail] #stockSessionPreview fieldset label {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-
-  #stockSolutionPanel[data-industrial-detail] #stockSessionPreview fieldset input:not([type="checkbox"]) {
-    inline-size: min(100%, 16rem);
-  }
-
-  #stockSolutionPanel[data-industrial-detail] :is(label, legend, summary, .hint) {
-    text-align: left;
-    overflow-wrap: anywhere;
-  }
-
-  #stockSolutionPanel :is(input, select, textarea)[aria-invalid="true"] {
-    border-color: var(--ag-danger);
-  }
 }

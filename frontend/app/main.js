@@ -21,6 +21,7 @@ import { createCalculatorController } from "./nutrition/calculator.js";
 import { createEditorController } from "./nutrition/editor.js";
 import { createHistoryController } from "./nutrition/history.js";
 import { createNotifications } from "./notifications.js";
+import { createTextElement } from "./dom.js";
 import { createProfilesController } from "./nutrition/profiles.js";
 import { createSettingsController } from "./settings/settings.js";
 import { preferenceIds } from "./settings/settings_routes.js";
@@ -62,6 +63,21 @@ let water;
 let plantTissue;
 let scienceModules;
 let waterLab;
+let industrialWorkspace;
+let industrialLoading;
+async function openIndustrialEquipment() {
+  const panel = document.querySelector("#industrialEquipmentHost");
+  if (!panel) return;
+  if (!industrialLoading) industrialLoading = import("./industrial/industrial_stock_workspace.js").then(({ createIndustrialEquipmentWorkspace }) => {
+    industrialWorkspace = createIndustrialEquipmentWorkspace({ panel, i18n, notifications, textElement: createTextElement });
+    if (!shell.isActive("industrial")) industrialWorkspace.close();
+  }).catch(() => {
+    panel.textContent = i18n.t("home.unavailable");
+    industrialLoading = undefined;
+  });
+  await industrialLoading;
+  if (shell.isActive("industrial")) industrialWorkspace?.refresh();
+}
 let startupControllersReady = false;
 let startupQueuedControl = null;
 const units = createUnitService({
@@ -199,6 +215,7 @@ shell = createShellController({
   i18n,
   beforeViewRender(previousView) {
     if (previousView === "nutrition") nutritionOverview?.leaveDetail();
+    if (previousView === "industrial") industrialWorkspace?.close();
     if (previousView === "settings") settingsOverview?.leaveDetail();
   },
   onViewChange(nextView, previousView, detail) {
@@ -215,6 +232,7 @@ shell = createShellController({
     if (nextView === "editor") editor.activate();
     if (nextNutrition) solver.activate();
     if (nextView === "nutrition") nutritionOverview?.refresh();
+    if (nextView === "industrial") void openIndustrialEquipment();
     if (nextView === "fertilizers") calculator.refreshLocalized();
     if (nextView === "tissue") plantTissue?.activate();
     if (nextView === "water-lab") waterLab?.activate();

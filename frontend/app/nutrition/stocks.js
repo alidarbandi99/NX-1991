@@ -1,7 +1,6 @@
 import { materialQualityLabel, createNutritionDiagnosticTranslator } from "./material_v1.js"; import { stockChemistryAllocationLabel, stockSeverityLabel, stockModeLabel, stockPreparedProtectionText } from "../../i18n/nutrition/preparation_labels_v1.js";
-import { industrialError } from "./stock_display.js";
+import { preparationError } from "./stock_display.js";
 import { buildStockPlanPayload, preparationSourceV1 } from "./preparation_request_v1.js";
-import { downloadNutritionText } from "./nutrition_report_actions.js";
 import { renderTankPreparationVisual } from "./stock_visuals.js";
 import { appendAcidTransfer, createAcidReceiptView, renderStockAcidControls, preparationAcidDraftValid } from "./stock_acid_view.js";
 import { qs, qsa, createTextElement } from "../dom.js";
@@ -38,7 +37,7 @@ function numericPreparationInput(labelText, id, onInput, initial = null) {
   return label;
 }
 
-export function createStocksController({ api, i18n, units, notifications, getRecipe, getWater, getTargets = () => null, onApplyAcidDoses, onDisplayResult, onSettingsChange, onClose, onNavigate }) {
+export function createStocksController({ api, i18n, units, notifications, getRecipe, getWater, getTargets = () => null, onApplyAcidDoses, onDisplayResult, onSettingsChange, onClose }) {
   const t = createNutritionDiagnosticTranslator(i18n);
   let acidBank;
   const requests = createLatestRequestGate();
@@ -415,7 +414,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     } catch (error) {
       if (requests.isCurrent(version)) {
         renderPlan();
-        status.textContent = industrialError(t, error);
+        status.textContent = preparationError(t, error);
       }
     }
   }
@@ -456,32 +455,16 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       renderPlan();
       if (!reviewOnly) onSettingsChange();
     } catch (error) {
-      if (requests.isCurrent(version)) status.textContent = industrialError(t, error);
+      if (requests.isCurrent(version)) status.textContent = preparationError(t, error);
     }
   }
 
   function close() {
-    panel.removeAttribute("data-lab-review");
-    qs("#stockLabReview").hidden = true;
-    qs("#stockLabReviewText").textContent = "";
-    qs("#stockLabReviewDownload").disabled = true;
-
     opened = false;
     batchRefreshPending = false;
     panel.classList.add("is-hidden");
     calculatorMode.classList.remove("is-stock-view");
     displayResult();
-  }
-
-  function openLabReview(report) {
-    close();
-    active = false;
-    panel.classList.remove("is-hidden");
-    calculatorMode.classList.add("is-stock-view");
-    panel.dataset.labReview = "true";
-    qs("#stockLabReview").hidden = false;
-    qs("#stockLabReviewText").textContent = report || t("solver.noResult");
-    qs("#stockLabReviewDownload").disabled = !report;
   }
 
   function refreshBatch() {
@@ -572,10 +555,6 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       renderIngredients();
     });
     qs("#closeStocks").addEventListener("click", onClose);
-    qs("#stockLabReviewBack").addEventListener("click", () => onNavigate("solver"));
-    qs("#stockLabReviewDownload").addEventListener("click", () => {
-      if (!qs("#stockLabReviewDownload").disabled) downloadNutritionText(qs("#stockLabReviewText").textContent);
-    });
     updateButton.addEventListener("click", () => { freshStockSetup = false; update(); });
     suggestButton.addEventListener("click", () => { freshStockSetup = false; update(true); });
     const readingLink = qs("#stockReading");
@@ -655,8 +634,6 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   return {
     mount,
     close,
-    openLabReview,
-    get isLabReview() { return panel.dataset.labReview === "true"; },
     invalidate,
     refreshBatch,
     onBatchVolumeChange() { batchRefreshPending = opened; },

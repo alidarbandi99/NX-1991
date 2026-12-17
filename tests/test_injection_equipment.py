@@ -23,8 +23,8 @@ def profile():
     }
 
 
-def test_equipment_profile_and_draft_binding(api_client):
-    from horticalc.nutrition.solver_history import snapshot_fingerprint
+def test_equipment_profile_independent_from_scientific_plan(api_client):
+    from horticalc.snapshot_identity import snapshot_fingerprint
 
     equipment = profile()
     validated = api_client.post("/stock-solutions/equipment-profile/validate", json=equipment)
@@ -47,22 +47,18 @@ def test_equipment_profile_and_draft_binding(api_client):
             "equipment_profile": equipment,
         },
     }
-    response = api_client.post("/stock-solutions/plan", json=payload)
-    assert response.status_code == 200, response.text
-    draft = response.json()["injection_plan"]["controller_draft"]
-    assert draft["status"] == "calculated_draft"
-    assert draft["equipment_profile"] == descriptor
-    assert draft["simultaneous_capacity"]["max_final_flow_l_per_h"] == pytest.approx(8000)
-    assert not draft["hardware_command"]
+    rejected = api_client.post("/stock-solutions/plan", json=payload)
+    assert rejected.status_code == 422
+    del payload["injection"]
+    scientific = api_client.post("/stock-solutions/plan", json=payload)
+    assert scientific.status_code == 200, scientific.text
+    assert "injection_plan" not in scientific.json()
     equipment["revision"] = 2
-    revised = api_client.post("/stock-solutions/plan", json=payload).json()["injection_plan"]["controller_draft"]
-    assert revised["preparation_fingerprint"] == draft["preparation_fingerprint"]
-    assert revised["draft_fingerprint"] != draft["draft_fingerprint"]
-    payload["injection"]["pumps"]["B"]["max_flow_l_per_h"] = 99
-    assert api_client.post("/stock-solutions/plan", json=payload).status_code == 400
-    payload["injection"]["pumps"]["B"]["max_flow_l_per_h"] = 100
-    payload["injection"]["simultaneous_max_flow_l_per_h"] = 121
-    assert api_client.post("/stock-solutions/plan", json=payload).status_code == 400
+    revised = api_client.post("/stock-solutions/equipment-profile/validate", json=equipment)
+    assert revised.status_code == 200, revised.text
+    assert revised.json()["fingerprint"] != descriptor["fingerprint"]
+    assert not revised.json()["hardware_command"]
+    assert api_client.post("/stock-solutions/plan", json=payload).json() == scientific.json()
 
 
 @pytest.mark.parametrize("raw,expected", [(4, 0), (12, 5), (20, 10)])

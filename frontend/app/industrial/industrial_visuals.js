@@ -38,5 +38,3 @@ export function renderIndustrialVisuals(root, report, t) {
       t("live.solution")], format, "mS/cm") : null;
   reportVisuals(root, [flow, pairedValueBars(label("Volume per irrigation · {status}", { status: "" }), volumes, [label("Target L"),label("Delivered L"),label("Remaining dose L")],format,"L"), chemistry]);
 }
-
-export { renderTankPreparationVisual } from "../nutrition/stock_visuals.js";

@@ -509,3 +509,45 @@ html[dir="rtl"] #nutritionOverview .nutrition-edit {
   color: var(--ag-amber);
   border-color: var(--ag-amber);
 }
+
+@media screen {
+  .app-shell[data-workspace="stocks"] #stockSolutionPanel {
+    --app-bg: var(--ag-background);
+    --app-text: var(--ag-text);
+    --app-heading-text: var(--ag-text);
+    --app-muted: var(--ag-muted);
+    --app-border: var(--ag-border);
+    --app-surface: var(--ag-surface);
+    --app-panel: var(--ag-surface);
+    --app-panel-soft: var(--ag-surface-soft);
+    --app-input-bg: var(--ag-input);
+    --app-input-border: var(--ag-border);
+    --app-green: var(--ag-green);
+    --app-teal: var(--ag-cyan);
+    --app-amber: var(--ag-amber);
+    --app-red: var(--ag-danger);
+    --app-button-bg: var(--ag-active);
+    --app-button-text: var(--ag-green);
+    --app-button-outline-text: var(--ag-cyan);
+    --app-button-outline-border: var(--ag-border);
+    --app-disabled-bg: var(--ag-disabled);
+    --app-disabled-text: var(--ag-muted);
+    --app-card-bg: var(--ag-surface);
+    --app-table-wrap-bg: var(--ag-background);
+    --app-table-head-bg: var(--ag-surface);
+    --app-table-head-text: var(--ag-text);
+    --app-table-row-odd: var(--ag-surface-soft);
+    --app-table-row-even: var(--ag-background);
+
+    background: var(--ag-background);
+    color: var(--ag-text);
+    direction: ltr;
+    text-align: left;
+    color-scheme: dark;
+    border-color: var(--ag-border);
+  }
+
+  #stockSolutionPanel :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--ag-danger);
+  }
+}

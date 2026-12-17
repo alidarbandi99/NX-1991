@@ -5,7 +5,7 @@
       <form id="dashboardPlantingForm"><label><span data-i18n="home.plantingDate">Planting date</span><input id="dashboardPlantingDate" type="date" required/></label><button type="submit" data-i18n="common.save">Save</button></form>
       <form id="dashboardIrrigationForm"><label><span data-i18n="home.recordTime">Measurement time</span><input id="dashboardIrrigationTime" type="datetime-local" required/></label><label><span data-i18n="home.measuredVolume">Measured water volume (m³)</span><input id="dashboardIrrigationVolume" type="number" min="0.000001" step="any" required/></label><button type="submit" data-i18n="common.save">Save</button></form>
       <div id="dashboardIrrigationRecords"></div><p id="dashboardFieldLogStatus" role="status"></p>
-      <button type="button" data-dashboard-route="stocks" data-i18n="home.automation">Automation</button>
+      <button type="button" data-dashboard-route="industrial" data-i18n="home.automation">Automation</button>
       <h3 data-i18n="home.batchVolume">Recipe volume</h3><output id="dashboardWater">— L</output><svg viewBox="0 0 180 55" class="dash-water-series" aria-hidden="true"><path class="dash-spark-grid" d="M4 15h172M4 32h172M4 49h172"/><defs><linearGradient id="dashboardWaterFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--ag-cyan)" stop-opacity=".55"/><stop offset="1" stop-color="var(--ag-cyan)" stop-opacity=".04"/></linearGradient></defs><path id="dashboardWaterArea" fill="url(#dashboardWaterFill)"/><g id="dashboardWaterDots"></g><path id="dashboardWaterLine" fill="none" stroke="var(--ag-cyan)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
     </dialog>
     <dialog id="dashboardMenu" class="dash-menu science-dialog" aria-labelledby="dashboardMenuTitle">

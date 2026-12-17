@@ -1,9 +1,7 @@
 import nutrition from "./nutrition/base_nl.js";
-import industrial from "./industrial/base_nl.js";
 
 export default {
   ...nutrition,
-  ...industrial,
   "app.tagline": "Calculator voor hydroponische voedingsoplossingen en voedingsstoffen-solver.",
   "aria.rail": "Agrinest NutriLab-bedieningsbalk",
   "aria.system": "Systeemstatus",

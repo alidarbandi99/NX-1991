@@ -7,7 +7,7 @@ const phChoices=Array.from({length:21},(_,i)=>formatFixedDecimal(5+i/10,1));
 const assayChoices=[...Array.from({length:99},(_,i)=>String(i+1)),"99.5","100"];
 
 // Progressive enhancement: original fields and their handlers remain authoritative.
-// Scientific/industrial workspace retains its direct form.
+// Scientific workspace retains its direct form.
 export function installCompactAcidFields(section, {locale, rules={}, preparation=false}={}) {
   const w=labelsFor(locale).compactAcidWords;
   const entries=[];

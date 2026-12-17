@@ -7,17 +7,6 @@ export {
   fetchPreferenceOptions,
 } from "./settings/api_v1.js";
 export {
-  validateEquipmentProfile,
-  convertFlowmeterSample,
-  probeWiredConnection,
-  previewModbusRead,
-  readWiredMonitor,
-  prepareSimulationRequest,
-  exchangeWindowsReceiptProbe,
-  reviewGatewayFrame,
-  acceptGatewayFrame,
-} from "./industrial/api_v1.js";
-export {
   fetchFertilizers,
   fetchFertilizerFamilies,
   fetchAcidBank,

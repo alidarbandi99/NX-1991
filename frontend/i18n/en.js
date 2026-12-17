@@ -1,9 +1,7 @@
 import nutrition from "./nutrition/base_en.js";
-import industrial from "./industrial/base_en.js";
 
 export default {
   ...nutrition,
-  ...industrial,
   "app.tagline": "Hydroponic nutrient-solution calculator and nutrient solver.",
   "aria.rail": "Agrinest NutriLab control rail",
   "aria.system": "System status",

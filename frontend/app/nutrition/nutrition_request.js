@@ -11,7 +11,7 @@ export function nutritionDeliverySettings(settings, {
   farmer = false, adjusters = [], includeDelivery = false, explicitStock = false,
 } = {}) {
   const draft = farmer ? farmerAutomaticStockSettings(settings, adjusters, true) : settings;
-  // A saved industrial draft is not an instruction to change a nominal specialist solve.
+  // A saved preparation draft does not change a nominal specialist solve.
   // Only an explicit delivery request or acid calculation may attach it.
   const delivery = manualAcidSolveSettings(draft, farmer ? [] : adjusters)
     || ((includeDelivery || explicitStock) ? draft : null)

@@ -2,22 +2,22 @@ import { interpolate } from "../../i18n/runtime.js";
 
 // One optional-to-required lookup policy for diagnostics. Preserve the two
 // distinct translator calls and the caller's own missing-key fallback.
-function knownIndustrialTranslation(t, key) {
+function knownPreparationTranslation(t, key) {
   const found = t(key, {}, { optional: true }) !== key;
   return found ? { found, text: t(key) } : { found };
 }
 
 export function diagnosticLabel(t, category, code) {
-  const key = "industrial." + category + "." + code;
+  const key = "nutrition.preparation." + category + "." + code;
   if (code == null) return "—";
-  const label = knownIndustrialTranslation(t, key);
+  const label = knownPreparationTranslation(t, key);
   if (label.found) return label.text;
-  return category === "status" ? industrialText(t, code) : code;
+  return category === "status" ? preparationText(t, code) : code;
 }
 
-export function industrialText(t, source, params = {}, options = {}) {
+export function preparationText(t, source, params = {}, options = {}) {
   if (source == null) return "—";
-  const key = "industrial.ui." + source;
+  const key = "nutrition.preparation.ui." + source;
   // Resolve the template before inserting identifiers. Never expand braces in user values.
   const translated = t(key, {}, options);
   const label = translated === key ? source : translated;
@@ -51,56 +51,56 @@ const errorPatterns = [
   [/^Invalid (.+)$/, "Invalid {field}"],
 ];
 
-function industrialErrorMessage(t, message) {
+function preparationErrorMessage(t, message) {
   if (message === "stock.stale") return t("stock.stale");
-  const key = "industrial.ui." + message;
+  const key = "nutrition.preparation.ui." + message;
   // English translations may equal the original message. Compare the key, not its text.
-  const translated = knownIndustrialTranslation(t, key);
+  const translated = knownPreparationTranslation(t, key);
   if (translated.found) return translated.text;
   const validationPrefix = "Value error, ";
   if (message.startsWith(validationPrefix)) {
-    const validationKey = "industrial.ui." + message.slice(validationPrefix.length);
-    const validation = knownIndustrialTranslation(t, validationKey);
+    const validationKey = "nutrition.preparation.ui." + message.slice(validationPrefix.length);
+    const validation = knownPreparationTranslation(t, validationKey);
     if (validation.found) return validation.text;
   }
   const ecLimit = /^(Invalid (inlet|outlet) EC limits|EC range exceeds approved (inlet|outlet) limits)$/.exec(message);
   if (ecLimit) {
-    const side = industrialText(t, ecLimit[2] || ecLimit[3]);
-    return industrialText(t, ecLimit[2] ? "Invalid {side} EC limits" : "EC range exceeds approved {side} limits", { side });
+    const side = preparationText(t, ecLimit[2] || ecLimit[3]);
+    return preparationText(t, ecLimit[2] ? "Invalid {side} EC limits" : "EC range exceeds approved {side} limits", { side });
   }
   const diagnostic = message.startsWith(validationPrefix) ? message.slice(validationPrefix.length) : message;
   const reference = /^Invalid solubility reference (.+?): (.+)$/.exec(diagnostic);
   if (reference) {
     const [, name, reason] = reference;
-    const reasonKey = "industrial.ui." + reason;
-    const translatedReason = knownIndustrialTranslation(t, reasonKey);
+    const reasonKey = "nutrition.preparation.ui." + reason;
+    const translatedReason = knownPreparationTranslation(t, reasonKey);
     const exc = translatedReason.found ? translatedReason.text : reason;
-    return t("industrial.ui.Invalid solubility reference {name}: {exc}", { name, exc });
+    return t("nutrition.preparation.ui.Invalid solubility reference {name}: {exc}", { name, exc });
   }
   for (const [pattern, source, parameter] of diagnosticPatterns) {
     const match = pattern.exec(diagnostic);
-    if (match) return t("industrial.ui." + source, { [parameter]: match[1] });
+    if (match) return t("nutrition.preparation.ui." + source, { [parameter]: match[1] });
   }
   for (const [pattern, source, parameter = "field"] of errorPatterns) {
     const match = pattern.exec(message);
-    if (match) return industrialText(t, source, { [parameter]: match[1] });
+    if (match) return preparationText(t, source, { [parameter]: match[1] });
   }
   return message;
 }
 
-export function industrialError(t, error) {
+export function preparationError(t, error) {
   const message = String(error?.message ?? error ?? "");
   // Preserve validation location and type, without rendering submitted input or internal context.
   const detail = error?.detail;
   if (Array.isArray(detail)) {
     const rows = detail.flatMap(item => {
-      if (typeof item === "string") return [industrialErrorMessage(t, item)];
+      if (typeof item === "string") return [preparationErrorMessage(t, item)];
       if (typeof item?.msg !== "string") return [];
       const location = Array.isArray(item.loc) ? item.loc.map(String).join(".") : "";
       const type = typeof item.type === "string" ? item.type : "";
-      return [[location, industrialErrorMessage(t, item.msg), type].filter(Boolean).join(" · ")];
+      return [[location, preparationErrorMessage(t, item.msg), type].filter(Boolean).join(" · ")];
     });
     if (rows.length) return rows.join(" | ");
   }
-  return industrialErrorMessage(t, message);
+  return preparationErrorMessage(t, message);
 }

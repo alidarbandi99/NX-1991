@@ -135,3 +135,27 @@
   width: 100%;
   min-inline-size: 0;
 }
+
+html[data-ui-layout="mobile"] .app-shell[data-workspace="stocks"] #profileSection {
+  display: none;
+}
+
+/* The stock panel owns the gutter inside the preparation workspace. */
+html[data-ui-layout="mobile"] #calculatorMode.is-stock-view #stockSolutionPanel {
+  padding: 0 clamp(10px, 3vw, 16px) 10px;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+html[data-ui-layout="mobile"] #stockSolutionPanel :is(fieldset, select, textarea, input) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+html[data-ui-layout="mobile"] #stockSolutionPanel :is(legend, label, .hint) {
+  overflow-wrap: anywhere;
+}

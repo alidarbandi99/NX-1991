@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from horticalc.industrial.stock_solutions import material_fingerprint
+from horticalc.nutrition.stock_solutions import material_fingerprint
 from horticalc.nutrition.data_io import load_fertilizers
 
 

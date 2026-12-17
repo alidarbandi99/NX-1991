@@ -27,3 +27,22 @@ html[data-ui-layout="mobile"] :is(#nutritionDetailDialog) .detail-dialog-heading
 html[data-ui-layout="mobile"][dir="rtl"] :is(#nutritionOverview #nutritionTitle) {
   line-height: var(--ag-type-leading-1d5);
 }
+
+@media screen {
+  html[data-ui-layout="mobile"] :is(.stock-form-section) {
+    min-inline-size: 0;
+    padding: clamp(0.55rem, 2.5vw, 0.9rem);
+    border: 1px solid var(--app-border);
+    border-radius: 0.75rem;
+  }
+
+  html[data-ui-layout="mobile"] :is(.stock-form-section) label {
+    min-inline-size: 0;
+    line-height: var(--ag-type-leading-1d35);
+  }
+
+  html[data-ui-layout="mobile"] :is(.stock-form-section) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+}

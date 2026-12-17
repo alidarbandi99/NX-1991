@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.industrial.stock_solutions import StockTank
+from horticalc.nutrition.stock_solutions import StockTank
 
 
 @pytest.mark.parametrize(
@@ -64,7 +64,7 @@ def test_real_tank_dose_checks_cold_reference_and_keeps_other_temperatures(api_c
 
 def test_outside_reference_never_becomes_complete():
     from horticalc.nutrition.stock_solubility import screen_stock_temperature_range
-    from horticalc.industrial.stock_solutions import material_fingerprint
+    from horticalc.nutrition.stock_solutions import material_fingerprint
     from horticalc.nutrition.data_io import load_fertilizers
 
     name = "KNO₃"

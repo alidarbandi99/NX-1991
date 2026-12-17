@@ -1,7 +1,7 @@
 import { stockCitricFormLabel, stockAcidTemperatureLabel, stockAcidIncompleteText } from "../../i18n/nutrition/preparation_labels_v1.js";
 import { buildStockPlanPayload } from "./preparation_request_v1.js";
 import { labelsFor } from "../../i18n/runtime.js";
-import { diagnosticLabel, industrialError, industrialText } from "./stock_display.js";
+import { diagnosticLabel, preparationError, preparationText } from "./stock_display.js";
 import { parseAssayInput } from "../formatting.js";
 import { installCompactAcidFields } from "./acid_compact_editor.js";
 import { defaultAcidBank, acidBankChoices, confirmedAcidRows, readManualWaterInputs, readPreparationAcidInputs, iranAcidPreset, readManualAcidInputs, waterFields, endpointKeys, preparationFields } from "./stock_acid_model.js";
@@ -355,28 +355,28 @@ export function createAcidReceiptView({ api, t, textElement, getRecipe, getPlan,
     show(t("stock.acidDensityOptional"), receipt.product?.density_g_ml);
     show(t("stock.carrierVolume") + " (L)", receipt.carrier_liters);
     show(t("stock.finalVolume") + " (L)", receipt.final_liters);
-    show(industrialText(t, "Upstream dose (L)"), receipt.upstream_dose_liters, "upstream_dose_liters");
-    show(industrialText(t, "Independent dose (L)"), receipt.independent_dose_liters, "independent_dose_liters");
-    show(industrialText(t, "Water basis"), receipt.alkalinity_basis);
+    show(preparationText(t, "Upstream dose (L)"), receipt.upstream_dose_liters, "upstream_dose_liters");
+    show(preparationText(t, "Independent dose (L)"), receipt.independent_dose_liters, "independent_dose_liters");
+    show(preparationText(t, "Water basis"), receipt.alkalinity_basis);
     show(t("stock.waterAlkalinity"), receipt.water_evidence?.alkalinity_mg_l_as_caco3);
-    show(industrialText(t, "Source HCO3 (mg/L)"), receipt.source_water?.mg_per_l?.HCO3);
-    show(industrialText(t, "Source CO3 (mg/L)"), receipt.source_water?.mg_per_l?.CO3);
-    show(industrialText(t, "RO HCO3 (mg/L)"), receipt.source_water?.ro_mg_per_l?.HCO3);
-    show(industrialText(t, "RO CO3 (mg/L)"), receipt.source_water?.ro_mg_per_l?.CO3);
-    show(industrialText(t, "Route"), receipt.route, "route");
-    show(industrialText(t, "Fingerprint of preparation"), receipt.preparation_fingerprint);
-    show(industrialText(t, "Product fingerprint"), receipt.product_fingerprint);
+    show(preparationText(t, "Source HCO3 (mg/L)"), receipt.source_water?.mg_per_l?.HCO3);
+    show(preparationText(t, "Source CO3 (mg/L)"), receipt.source_water?.mg_per_l?.CO3);
+    show(preparationText(t, "RO HCO3 (mg/L)"), receipt.source_water?.ro_mg_per_l?.HCO3);
+    show(preparationText(t, "RO CO3 (mg/L)"), receipt.source_water?.ro_mg_per_l?.CO3);
+    show(preparationText(t, "Route"), receipt.route, "route");
+    show(preparationText(t, "Fingerprint of preparation"), receipt.preparation_fingerprint);
+    show(preparationText(t, "Product fingerprint"), receipt.product_fingerprint);
     for (const [scope, treatment] of Object.entries(receipt.stock_treatments)) {
-      show(scope + " · " + treatment.chemical + " " + industrialText(t, "stock preparation (mL)"), treatment.estimated_product_ml);
-      show(scope + " · " + treatment.chemical + " " + industrialText(t, "delivered (mL)"), treatment.delivered_product_ml);
+      show(scope + " · " + treatment.chemical + " " + preparationText(t, "stock preparation (mL)"), treatment.estimated_product_ml);
+      show(scope + " · " + treatment.chemical + " " + preparationText(t, "delivered (mL)"), treatment.delivered_product_ml);
     }
-    show(industrialText(t, "Fingerprint"), receipt.fingerprint, "fingerprint");
+    show(preparationText(t, "Fingerprint"), receipt.fingerprint, "fingerprint");
     const reasonLabel = reason => reason === "preparation_not_ready"
-      ? t("industrial.warning.preparation_not_ready") : industrialText(t, reason, {}, { optional: true });
+      ? t("nutrition.preparation.warning.preparation_not_ready") : preparationText(t, reason, {}, { optional: true });
     const state = textElement("p", diagnosticLabel(t, "status", receipt.status)
       + (receipt.reasons.length ? " · " + receipt.reasons.map(reasonLabel).join(", ") : ""));
     state.setAttribute("role", "status");
-    const confirm = textElement("button", industrialText(t, "Confirm prepared acid receipt"), "btn btn--outline");
+    const confirm = textElement("button", preparationText(t, "Confirm prepared acid receipt"), "btn btn--outline");
     confirm.type = "button";
     confirm.id = "stockConfirmAcidReceipt";
     confirm.disabled = receipt.status !== "received" || confirmedAcidReceipt === receipt.fingerprint;
@@ -391,16 +391,16 @@ export function createAcidReceiptView({ api, t, textElement, getRecipe, getPlan,
         if (!requests.isCurrent(version) || !isCurrent() || getPlan() !== preparation) return;
         if (response.delivery?.confirmed_acid_receipt_fingerprint !== receipt.fingerprint) throw new Error(t("stock.failed"));
         confirmedAcidReceipt = receipt.fingerprint;
-        state.textContent = industrialText(t, "Confirmed · {fingerprint}", { fingerprint: receipt.fingerprint });
+        state.textContent = preparationText(t, "Confirmed · {fingerprint}", { fingerprint: receipt.fingerprint });
       } catch (error) {
         if (requests.isCurrent(version) && isCurrent() && getPlan() === preparation) {
           confirmedAcidReceipt = null;
-          state.textContent = industrialError(t, error);
+          state.textContent = preparationError(t, error);
           confirm.disabled = false;
         }
       }
     });
-    if (confirmedAcidReceipt === receipt.fingerprint) state.textContent = industrialText(t, "Confirmed · {fingerprint}", { fingerprint: receipt.fingerprint });
+    if (confirmedAcidReceipt === receipt.fingerprint) state.textContent = preparationText(t, "Confirmed · {fingerprint}", { fingerprint: receipt.fingerprint });
     fieldset.append(state, confirm, textElement("p", t("stock.acidSafety"), "hint"));
     parent.append(fieldset);
   }

@@ -91,7 +91,7 @@ root.querySelector('#ia-devices').innerHTML=[['Main pump','pump'],['Injection pu
     if (node.matches("input, select, button, textarea")) node.focus({preventScroll: true});
   }
   function showRoute(key, channel) {
-    if (key === "climate" || key === "recipe") { onNavigate(key === "recipe" ? "nutrition" : "climate"); return; }
+    if (key === "climate" || key === "recipe") return;
     detailGroup = ["plc", "ble", "monitor"].includes(key) ? "monitor" : key === "tanks" ? "preparation" : "session";
     workspaceHelp(back, "industrial." + detailGroup, i18n.getLocale());
     const node = lookup(routes[key]);

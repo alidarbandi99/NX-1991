@@ -148,7 +148,7 @@ def test_stock_solubility_and_invalid_injector_flow_are_visible(api_client):
 
 def test_stock_reference_requires_measured_temperature_and_matching_grade():
     from horticalc.nutrition.stock_solubility import screen_stock_solubility
-    from horticalc.industrial.stock_solutions import material_fingerprint
+    from horticalc.nutrition.stock_solutions import material_fingerprint
     from horticalc.nutrition.data_io import load_fertilizers
 
     fingerprint = material_fingerprint(load_fertilizers()["KNO₃"])
@@ -311,7 +311,7 @@ def test_lab_21666_recipe_delivers_same_fertilizer_inventory(api_client, mode, c
 )
 def test_extended_single_product_reference_coverage(name, limit):
     from horticalc.nutrition.stock_solubility import screen_stock_solubility
-    from horticalc.industrial.stock_solutions import material_fingerprint
+    from horticalc.nutrition.stock_solutions import material_fingerprint
     from horticalc.nutrition.data_io import load_fertilizers
 
     fingerprint = material_fingerprint(load_fertilizers()[name])
@@ -342,7 +342,7 @@ def test_uncovered_catalogue_product_reports_concentration_without_limit():
 
 def test_manufacturer_map_reference_uses_product_specific_assay():
     from horticalc.nutrition.stock_solubility import screen_stock_solubility
-    from horticalc.industrial.stock_solutions import material_fingerprint
+    from horticalc.nutrition.stock_solutions import material_fingerprint
     from horticalc.nutrition.data_io import load_fertilizers
 
     name = "Haifa MAP Monoammoniumphosphat MAP 12-61-0"
@@ -684,7 +684,7 @@ def test_priority07_injection_uses_prepared_inventory_without_reentry(api_client
 
 
 def test_priority07_industrial_defaults_and_micronutrient_reservation(api_client):
-    from horticalc.industrial.stock_solutions import StockSettings
+    from horticalc.nutrition.stock_solutions import StockSettings
 
     assert StockSettings().tanks["A"].liters == 1
     for mode in ("ab", "multi"):

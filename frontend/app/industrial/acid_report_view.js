@@ -145,7 +145,7 @@ export function renderAcidSolverReview(panel, { report, archived }, t) {
   );
 }
 
-export function createAcidReportView(textElement, t = key => key, onReview) {
+export function createAcidReportView(textElement, t = key => key) {
   const panel = document.createElement("details");
   panel.id = "stockAcidReport";
   panel.append(textElement("summary", industrialText(t, "C16.6 · Acid simulation report and archive")));
@@ -155,8 +155,7 @@ export function createAcidReportView(textElement, t = key => key, onReview) {
   const restore = textElement("button", industrialText(t, "Open saved report (read only)"), "btn btn--outline");
   const csv = textElement("button", industrialText(t, "Export CSV"), "btn btn--outline");
   const json = textElement("button", industrialText(t, "Export upstream review JSON"), "btn btn--outline");
-  const reviewInSolver = textElement("button", industrialText(t, "Review acid difference in nutrient solver"), "btn btn--outline");
-  for (const button of [save, restore, csv, json, reviewInSolver]) button.type = "button";
+  for (const button of [save, restore, csv, json]) button.type = "button";
   status.setAttribute("role", "status");
   const history = document.createElement("select");
   history.id = "stockAcidReportHistory";
@@ -183,7 +182,6 @@ export function createAcidReportView(textElement, t = key => key, onReview) {
     displayingArchive = archived;
     body.replaceChildren();
     csv.disabled = json.disabled = !report;
-    reviewInSolver.disabled = !report?.receipt_fingerprint || report.upstream_review.status !== "review_required";
     if (!report) return;
     body.append(textElement("p", (archived ? industrialText(t, "Local historical archive; not reverified · ") : "")
       + industrialText(t, "Software simulation only · ") + report.session_id + " · " + (report.stop_latched ? industrialText(t, "stopped") : industrialText(t, "not latched"))));
@@ -221,11 +219,7 @@ export function createAcidReportView(textElement, t = key => key, onReview) {
     if (displayed) download(JSON.stringify(displayed, null, 2), "acid-simulation-review.json", "application/json");
   });
   back.addEventListener("click", () => { show(current); status.textContent = ""; });
-  reviewInSolver.addEventListener("click", () => {
-    if (!reviewInSolver.disabled && validAcidReport(displayed)) onReview({ report: displayed, archived: displayingArchive });
-  });
   panel.append(save, history, restore, back, csv, json);
-  if (onReview) panel.append(reviewInSolver);
   panel.append(status, body);
   update(null);
   return { panel, update };

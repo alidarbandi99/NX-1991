@@ -1,9 +1,7 @@
 import nutrition from "./nutrition/base_es.js";
-import industrial from "./industrial/base_es.js";
 
 export default {
   ...nutrition,
-  ...industrial,
   "app.tagline": "Calculadora de soluciones nutritivas hidropónicas y solver de nutrientes.",
   "aria.rail": "Barra de control de Agrinest NutriLab",
   "aria.system": "Estado del sistema",

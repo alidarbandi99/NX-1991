@@ -14,7 +14,7 @@ export function createDetailRouter(climateDetailKeys) {
     if (view === "nutrition") return normalizeNutritionDetail(detail);
     const tabs = workspaceTabs.get(view);
     if (tabs) return tabs.has(detail) ? detail : "overview";
-    return view === "stocks" && ["overview", "lab-review"].includes(detail) ? detail : null;
+    return view === "stocks" && detail === "overview" ? detail : null;
   }
   return normalizeDetail;
 }

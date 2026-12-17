@@ -1,5 +1,3 @@
-import { industrialRoutes } from "../industrial/industrial_routes.js";
-
 // Batch volume is a scientific input, not a display preference for backup.
 export const batchVolumeControlId = "configLiters";
 
@@ -26,12 +24,10 @@ export const preferencePages = {
 export const destinations = {
   farm: ["map"],
   activity: ["reports"], reports: ["reports"],
-  ecalert: ["stocks", industrialRoutes.safety], pumpalert: ["stocks", industrialRoutes.safety], climatealert: ["climate"],
-  calibration: ["stocks", industrialRoutes.equipment], equipment: ["stocks", industrialRoutes.equipment],
-  equipmentio: ["stocks", industrialRoutes.equipment], pumpcurve: ["stocks", "stockEquipmentPumpCurve"],
-  flowmeter: ["stocks", "stockFlowmeterConversion"], sensors: ["stocks", industrialRoutes.equipment],
-  plc: ["stocks", industrialRoutes.plc], probe: ["stocks", industrialRoutes.plc],
-  gateway: ["stocks", industrialRoutes.ble], monitor: ["stocks", industrialRoutes.monitor],
-  tanks: ["stocks", industrialRoutes.tanks], injection: ["stocks", "stockInjectionPanel"],
-  safety: ["stocks", industrialRoutes.safety]
+  climatealert: ["climate"],
+  ecalert: ["industrial"], pumpalert: ["industrial"],
+  calibration: ["industrial"], equipment: ["industrial"], equipmentio: ["industrial"],
+  pumpcurve: ["industrial"], flowmeter: ["industrial"], sensors: ["industrial"],
+  plc: ["industrial"], probe: ["industrial"], gateway: ["industrial"],
+  monitor: ["industrial"], safety: ["industrial"],
 };

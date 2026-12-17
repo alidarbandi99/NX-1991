@@ -22,14 +22,14 @@ test("obsolete nutrition wizard does not ship in current markup or controller", 
 });
 
 
-test("nutrition and industrial vector symbols use the central scientific font", () => {
+test("independent nutrition vector symbols use the central scientific font", () => {
   const html = readFileSync(new URL("../../frontend/index.html", import.meta.url), "utf8");
   const palette = readFileSync(new URL("../../frontend/styles/agrinest-palette.css", import.meta.url), "utf8");
   assert.match(palette, /--ag-font-latin:/);
-  const scoped = html.split("\n").filter(line => line.includes('id="nutritionIndustrial"')
-    || (line.includes('data-dashboard-route="solver"') && line.includes("<text "))
+  assert.doesNotMatch(html, /id="nutritionIndustrial"/);
+  const scoped = html.split("\n").filter(line => (line.includes('data-dashboard-route="solver"') && line.includes("<text "))
     || line.includes('<text x="960"'));
-  assert.equal(scoped.length, 3);
+  assert.equal(scoped.length, 2);
   assert.doesNotMatch(html, /font-family="sans-serif"/);
   for (const line of scoped) {
     const declaredFonts = Array.from(line.matchAll(/\bfont-family="([^"]+)"/g), match => match[1]);

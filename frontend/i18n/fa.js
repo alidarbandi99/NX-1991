@@ -1,9 +1,7 @@
 import nutrition from "./nutrition/base_fa.js";
-import industrial from "./industrial/base_fa.js";
 
 export default {
   ...nutrition,
-  ...industrial,
   "app.tagline": "محاسبه محلول غذایی و تنظیم نسخه کود",
   "aria.rail": "پنل کنترل Agrinest NutriLab",
   "aria.system": "وضعیت سامانه",

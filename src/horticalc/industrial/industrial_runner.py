@@ -31,7 +31,6 @@ from .industrial_monitor import local_transport as _local_transport
 from .industrial_monitor import probe_connection as _probe_connection
 from .industrial_monitor import read_wired_monitor as _read_wired_monitor
 from .industrial_monitor import wired_exclusive as _wired_exclusive
-from .industrial_session import LocalInjectionSession
 from .industrial_session import read_flow_observations as read_flow_observations
 from .injection_acid_review import acid_sensor_evidence as acid_sensor_evidence
 from .injection_control import ModeSettings as ModeSettings
@@ -42,7 +41,6 @@ from .injection_equipment import RTUEndpoint, TCPEndpoint
 from .injection_gateway import Fingerprint
 from .injection_observations import CounterCheckpoint as CounterCheckpoint
 from .injection_observations import review_meter_observations as review_meter_observations
-from .injection_session import SessionPreviewSettings
 
 
 # Keep the existing CLI entrypoints as adapters to the one wired owner.
@@ -74,76 +72,8 @@ def probe_cli(argv):
         parser.error(str(exc))
 
 
-class LocalRunConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    schema_version: Literal[1]
-    endpoint: TCPEndpoint | RTUEndpoint
-    stock_request: dict
-    settings: SessionPreviewSettings
-    preparation_fingerprint: Fingerprint
-    instrumentation: LiveInstrumentation
-    mailbox: Mailbox
-    journal: Path
-    interval_s: FiniteFloat = Field(gt=0)
-    maximum_steps: Annotated[int, Field(ge=1, le=1000000)]
-
-    @model_validator(mode="after")
-    def timing_and_profile(self):
-        if self.settings.panel_intent is not None or self.settings.panel_receipt_reference is not None:
-            raise ValueError("Panel requests and receipt review are not local observation runner settings")
-        profile = self.settings.profile
-        if not _endpoint_matches(profile, self.endpoint) or profile.wired_endpoint != self.endpoint:
-            raise ValueError("Endpoint must match the bound wired profile")
-        if self.interval_s * 1000 >= self.mailbox.lease_ms:
-            raise ValueError("Polling interval must be shorter than the PLC lease")
-        if self.interval_s >= (self.settings.max_observation_gap_s or self.settings.max_sample_age_s):
-            raise ValueError("Polling interval must be shorter than the observation watchdog")
-        self.instrumentation.validate_profile(profile)
-        if profile.live_instrumentation is not None and profile.live_instrumentation != self.instrumentation:
-            raise ValueError("Instrumentation differs from the saved profile revision")
-        return self
 
 
-def run_session(config, *, dispatch=False, emit=print):
-    """Use the existing application service to rebuild the approved preparation."""
-    from api.app import StockPlanRequest, build_stock_plan
-
-    request = StockPlanRequest.model_validate(config.stock_request)
-    if any(item is not None for item in (request.injection, request.session_preview, request.session_trace)):
-        raise ValueError("Local session requires only the stock preparation request")
-    plan = build_stock_plan(request)
-    if not plan["complete"] or not plan["exportable"]:
-        raise ValueError("Stock preparation is not ready")
-    if dispatch:
-        raise ValueError("Wired session is observation-only until independent PLC command safety acceptance")
-    session = LocalInjectionSession(
-        None,
-        config.mailbox,
-        config.preparation_fingerprint,
-        config.settings.profile_fingerprint,
-        instrumentation=config.instrumentation,
-        journal=config.journal,
-    )
-    with local_transport(
-        config.endpoint, on_open_error=lambda error: session.record_interruption(config.settings, error)
-    ) as transport:
-        session.dispatcher.transport = transport
-        try:
-            for index in range(config.maximum_steps):
-                started = time.monotonic()
-                result = session.step(plan, config.settings, local_operator_approved=False)
-                try:
-                    emit(json.dumps(result, ensure_ascii=False, allow_nan=False))
-                except Exception as exc:
-                    session.record_interruption(config.settings, exc)
-                    raise
-                if index + 1 == config.maximum_steps:
-                    break
-                elapsed = time.monotonic() - started
-                time.sleep(max(0.0, config.interval_s - elapsed))
-        except KeyboardInterrupt as exc:
-            session.record_interruption(config.settings, exc)
-            raise
 
 
 def export_session_csv(journal, output, day=None, *, daily=False, include_process=False):
@@ -396,18 +326,4 @@ def industrial_cli(argv):
     if argv and argv[0] == "probe":
         probe_cli(argv[1:])
         return
-    parser = argparse.ArgumentParser(prog="horticalc industrial")
-    parser.add_argument("config", type=Path, help="Local installation JSON configuration")
-    parser.add_argument(
-        "--dispatch", action="store_true", help="Disabled until independent PLC command safety acceptance"
-    )
-    args = parser.parse_args(argv)
-    try:
-        config = LocalRunConfig.model_validate_json(args.config.read_text(encoding="utf-8"))
-        if args.dispatch:
-            raise ValueError("Wired session is observation-only until independent PLC command safety acceptance")
-        run_session(config, dispatch=args.dispatch)
-    except KeyboardInterrupt:
-        print("Local session stopped; no further lease renewal.")
-    except (OSError, ValueError, OverflowError) as exc:
-        parser.error(str(exc))
+    raise SystemExit("Industrial recipe execution unavailable; use industrial probe or report.")

@@ -120,9 +120,3 @@ def convert_flowmeter_sample(payload: FlowmeterSample) -> dict:
         return payload.convert()
     except (ValueError, OverflowError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@router.post("/industrial/recipe-transfer", status_code=423)
-def receive_nutrition_recipe() -> None:
-    """Owner-locked bridge. No transfer, state mutation, or equipment command is permitted."""
-    raise HTTPException(status_code=423, detail="nutrition.industrialBridgeDisabled")

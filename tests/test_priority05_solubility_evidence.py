@@ -859,7 +859,7 @@ def test_reference_bank_rejects_duplicate_json_keys_and_accepts_explicitly_unres
 
 @pytest.mark.parametrize(("mass", "volume"), [(8, 4), (4, 8), (8000, 8), (8, 8000)])
 def test_inconsistent_preparation_water_measurements_are_rejected(mass, volume):
-    from horticalc.industrial.stock_solutions import StockTank
+    from horticalc.nutrition.stock_solutions import StockTank
 
     with pytest.raises(ValueError, match="Preparation water mass and volume disagree"):
         StockTank(liters=10, preparation_water_mass_kg=mass, preparation_water_liters=volume)
@@ -867,7 +867,7 @@ def test_inconsistent_preparation_water_measurements_are_rejected(mass, volume):
 
 @pytest.mark.parametrize(("mass", "volume"), [(8, 8), (7.94, 8), (8, None), (None, 8)])
 def test_preparation_water_checks_do_not_invent_missing_measurements(mass, volume):
-    from horticalc.industrial.stock_solutions import StockTank
+    from horticalc.nutrition.stock_solutions import StockTank
 
     tank = StockTank(liters=10, preparation_water_mass_kg=mass, preparation_water_liters=volume)
     assert tank.preparation_water_mass_kg == mass

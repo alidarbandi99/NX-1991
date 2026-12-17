@@ -2,7 +2,7 @@
 
 import pytest
 
-from horticalc.industrial.stock_solutions import StockSettings, StockWater, plan_stock_solutions
+from horticalc.nutrition.stock_solutions import StockSettings, StockWater, plan_stock_solutions
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
 
 KN = "KNO₃"

@@ -6,6 +6,7 @@ import math
 import os
 import threading
 from contextlib import asynccontextmanager
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -19,7 +20,6 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from api.nutrition import acid_bank_schema as acid_bank_schema
-from api.industrial import router as industrial_router
 from api.nutrition import stock_settings_migration as stock_settings_migration
 from api.nutrition.payload_v1 import AcidCatalogueRequest as AcidCatalogueRequest
 from api.nutrition.preparation_payload_v1 import StockPlanRequest as StockPlanRequest
@@ -86,13 +86,10 @@ from horticalc.activation import (
     request_activation,
     validate_activation_token,
 )
-from horticalc.industrial.injection_session import SessionPreviewSettings as SessionPreviewSettings
-from horticalc.industrial.injection_trace import SessionTraceSettings as SessionTraceSettings
 from horticalc.nutrition.stock_acid import AcidProduct as AcidProduct
 from horticalc.nutrition.stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
 from horticalc.nutrition.stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
 from horticalc.nutrition.stock_acid import WaterAcidAdvice as WaterAcidAdvice
-from horticalc.industrial.stock_models import InjectionSettings as InjectionSettings
 from horticalc.nutrition.stock_models import StockSettings, StockWater
 from horticalc.nutrition.stock_models import migrate_stock_settings as migrate_stock_settings
 from horticalc.nutrition.stock_solubility import stock_material_solubility_evidence
@@ -395,7 +392,11 @@ def load_app_data() -> None:
 
 app.include_router(plant_tissue_router)
 app.include_router(science_router)
-app.include_router(industrial_router)
+# Optional product module; absence must not prevent independent Nutrition startup.
+if find_spec("api.industrial") is not None:
+    from api.industrial import router as industrial_router
+
+    app.include_router(industrial_router)
 app.include_router(nutrition_router)
 
 

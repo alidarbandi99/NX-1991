@@ -13,7 +13,7 @@ const fieldLogKey = "horticalc.dashboard.field-log.v1";
 
 const routes = {
   home: "dashboard", calculator: "fertilizers", water: "water", solver: "solver",
-  "water-lab": "water-lab", tissue: "tissue", soil: "soil", stocks: "stocks", editor: "editor",
+  "water-lab": "water-lab", tissue: "tissue", soil: "soil", industrial: "industrial", editor: "editor",
 };
 const menuTitles = {
   laboratory: "home.laboratory", alerts: "home.alerts", "home-field": "home.chooseField",
@@ -366,9 +366,7 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
   function filterModules(input, results, empty) {
     const query = input.value.trim().toLocaleLowerCase(i18n.getLocale());
     for (const button of results) {
-      const text = button.dataset.dashboardRoute === "solver"
-        ? [button.textContent, t("industrialModule"), t("industrialModuleDetail"), t("automation")].join(" ")
-        : button.textContent;
+      const text = button.textContent;
       button.hidden = !text.toLocaleLowerCase(i18n.getLocale()).includes(query);
     }
     empty.hidden = !query || Array.from(results).some(button => !button.hidden);
@@ -474,7 +472,6 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
     // generic lab overview. The same shell owns Back and Forward.
     if (openReportRoute(button, route)) return;
     if (route === "solver" && (mobile || button.closest("#mobileModules"))) shell.show("nutrition");
-    else if (route === "stocks") return; // Industrial workspace is not the nutrition preparation page.
     else if (route === "soil" && button.closest("#mobileAtlas")) {
       shell.show("soil", { detail: "analysis" });
       if (mapRecord) void onAtlasSoil(mapRecord.id);

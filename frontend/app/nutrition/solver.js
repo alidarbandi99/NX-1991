@@ -83,7 +83,6 @@ const copySolverResultsButton = qs("#copySolverResults");
 const strictReportInput = qs("#solverStrictReport");
 const makeSolverStocksButton = qs("#makeSolverStocks");
 const downloadSolverReportButton = qs("#downloadSolverReport");
-const reviewSolverLabIndustrialButton = qs("#reviewSolverLabIndustrial");
 const solverAutoApplyInput = qs("#solverAutoApply");
 const applySolverToCalculatorInlineButton = qs("#applySolverToCalculatorInline");
 const saveSolverAsRecipeButton = qs("#saveSolverAsRecipe");
@@ -588,10 +587,6 @@ function resetSolverTargets() {
 
 const resultCanApply = (result = lastSolveResult) => !tissueContextView.wueDraft() && isSolverResultApplicable(result, lastRecommendation);
 
-function isLabReviewResult(result = lastSolveResult) {
-  return Boolean(result && (result.nutrient_diagnostics?.lab_priority_review || tissueContextView.wueDraft()));
-}
-
 async function downloadSolverReport() {
   try {
     const text = await buildSolverClipboardText({ farmerReport: true });
@@ -612,10 +607,6 @@ function updateSolverResultActions() {
   saveSolverAsRecipeButton.disabled = !canApply;
   makeSolverStocksButton.disabled = !canApply;
   if (downloadSolverReportButton) downloadSolverReportButton.disabled = !hasResult;
-  if (reviewSolverLabIndustrialButton) {
-    reviewSolverLabIndustrialButton.hidden = true;
-    reviewSolverLabIndustrialButton.disabled = true;
-  }
   applySolverToCalculatorButton.disabled = !canApply;
   if (copySolverResultsButton) {
     copySolverResultsButton.disabled = !hasResult;
@@ -907,7 +898,6 @@ return {
   get phAdjusterNames() { return [...solverAdjusters]; },
   get lastResult() { return lastSolveResult; },
   get canApplyResult() { return resultCanApply(); },
-  get canReviewLabResult() { return isLabReviewResult(); },
   get resultRecipe() {
     if (!lastSolveResult || !lastSolveRequest || !resultCanApply()) return null;
     return JSON.parse(JSON.stringify({

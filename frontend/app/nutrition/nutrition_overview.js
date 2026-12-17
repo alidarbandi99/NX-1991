@@ -32,14 +32,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     restoreContent();
   }
   const currentRoute = () => t("manualFarmerReport");
-  // The sole recipe-transfer bridge is owner-locked OFF.
-  const bridge = q("nutritionIndustrial");
-  bridge.setAttribute("role", "switch");
-  bridge.setAttribute("aria-checked", "false");
-  bridge.disabled = true;
-  bridge.dataset.bridgeLocked = "true";
-  const bridgeState = node("span", "nutrition-text", "OFF");
-  bridge.append(bridgeState);
   let pendingNotice = "";
   let running = false;
   let scheduled = false;
@@ -353,7 +345,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   root.addEventListener("click",async event => {
     const key = event.target.closest("[data-nutrition-action]")?.dataset.nutritionAction;
     if (!key) return;
-    if (key === "industrial") return;
     if (key === "calculate") {
       if (running) return;
       if(!solver.hasWueDraft&&!Object.entries(solver.targets).some(([k,v])=>!["Na","Cl"].includes(k)&&Number.isFinite(v))){open("formula",t("chooseFormulaFirst"));return;}
