@@ -35,6 +35,7 @@ from api.nutrition import fertilizer_families as fertilizer_families
 from api.nutrition import router as nutrition_router
 from api.nutrition import solver_config_schema as solver_config_schema
 from api.nutrition.calculation_v1 import create_calculation_router
+from api.nutrition.catalogue_v1 import create_catalogue_router
 from api.nutrition.history_v1 import create_history_router
 from api.nutrition.payload_v1 import MAX_COLLECTION_ITEMS as MAX_COLLECTION_ITEMS
 from api.nutrition.payload_v1 import MAX_MAPPING_ITEMS as MAX_MAPPING_ITEMS
@@ -85,7 +86,7 @@ from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS, Fertil
 from horticalc.nutrition.data_io import (
     MAX_YAML_BYTES,
     convert_catalogue_references,
-    fertilizer_name_key,
+    fertilizer_name_key as fertilizer_name_key,
     load_fertilizers,
     load_molar_masses,
     load_nutrient_solution_data,
@@ -110,17 +111,17 @@ from horticalc.nutrition.lab_nutrition import mark_tissue_wue_draft as _mark_tis
 from horticalc.nutrition.lab_nutrition import restrict_tissue_wue_proposal as _restrict_tissue_wue_proposal
 from horticalc.nutrition.material_quality import (
     active_catalogue_reference_map,
-    audit_material,
-    chemical_catalogue_identity,
-    fertilizer_catalogue_id,
-    is_custom_catalogue_id,
-    material_family,
-    new_custom_catalogue_id,
-    normalize_label_percent,
-    validate_assay_mass,
-    validate_catalogue_id,
-    validate_identity_declaration,
-    validate_label_metadata,
+    audit_material as audit_material,
+    chemical_catalogue_identity as chemical_catalogue_identity,
+    fertilizer_catalogue_id as fertilizer_catalogue_id,
+    is_custom_catalogue_id as is_custom_catalogue_id,
+    material_family as material_family,
+    new_custom_catalogue_id as new_custom_catalogue_id,
+    normalize_label_percent as normalize_label_percent,
+    validate_assay_mass as validate_assay_mass,
+    validate_catalogue_id as validate_catalogue_id,
+    validate_identity_declaration as validate_identity_declaration,
+    validate_label_metadata as validate_label_metadata,
 )
 from horticalc.nutrition.material_quality import material_families as material_families
 from horticalc.nutrition.material_quality import reference_identities as reference_identities
@@ -637,175 +638,28 @@ def _history_fertilizers():
 app.include_router(history_router)
 
 
-@app.get("/fertilizers")
-def fertilizers() -> List[dict]:
-    _ensure_initialized()
-    return [
-        {
-            "name": fert.name,
-            "catalogue_id": fertilizer_catalogue_id(fert),
-            "liquid": fert.liquid,
-            "weight_factor": fert.weight_factor,
-            "comp": fert.comp,
-            "solver_max_dose_per_l": fert.solver_max_dose_per_l,
-            "chemistry_identity": fert.chemistry_identity,
-            "family_id": fert.family_id,
-            "material_family": material_family(fert),
-            "chemical_catalogue_identity": chemical_catalogue_identity(fert),
-            "label_source": fert.label_source,
-            "material_quality": audit_material(fert, MOLAR_MASSES),
-            "solubility_evidence": stock_material_solubility_evidence(fert, MOLAR_MASSES),
-        }
-        for fert in FERTILIZERS.values()
-    ]
-
-
-@app.post("/fertilizers/browser-references")
-def browser_fertilizer_references(payload: dict[str, Any]) -> dict:
-    """Convert editable browser snapshots without modifying server resources."""
-    _ensure_initialized()
-    try:
-        stable = convert_catalogue_references(payload, FERTILIZERS)
-        restored = convert_catalogue_references(stable, FERTILIZERS, restore=True)
-    except (ValueError, KeyError, TypeError, AttributeError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {"stable": stable, "restored": restored}
-
-
-_catalogue_write_lock = threading.RLock()
-
-
-@app.post("/fertilizers/acid-products")
-def register_acid_products(payload: AcidCatalogueRequest) -> dict:
-    """Explicitly confirmed nominal acid products use the existing user catalogue."""
+def _replace_material_state(updated):
     global FERTILIZERS
-    _ensure_initialized()
-    with _catalogue_write_lock:
-        updated = dict(FERTILIZERS)
-        names = []
-        try:
-            for declaration in payload.products:
-                name = declaration.matching_product(updated, MOLAR_MASSES)
-                if name is None:
-                    material = declaration.catalogue_material(MOLAR_MASSES)
-                    if any(fertilizer_name_key(key) == fertilizer_name_key(material.name) for key in updated):
-                        raise ValueError("Declared acid name conflicts with an existing material; review the catalogue")
-                    name = material.name
-                    updated[name] = material
-                names.append(name)
-            if updated != FERTILIZERS:
-                validate_catalogue_namespace(updated)
-                save_fertilizers(updated)
-                FERTILIZERS = updated
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return {"names": names, "count": len(updated)}
+    FERTILIZERS = updated
 
 
-@app.put("/fertilizers")
-def put_fertilizers(payload: List[FertilizerPayload]) -> dict:
-    with _catalogue_write_lock:
-        return _replace_fertilizers(payload)
-
-
-def _replace_fertilizers(payload: List[FertilizerPayload]) -> dict:
-    global FERTILIZERS
-    _ensure_initialized()
-    new_ferts: Dict[str, Fertilizer] = {}
-    existing_by_id = {fertilizer_catalogue_id(material): material for material in FERTILIZERS.values()}
-    modern_catalogue = not FERTILIZERS or any(material.catalogue_id for material in FERTILIZERS.values())
-    seen_names: set[str] = set()
-    seen_ids: set[str] = set()
-    for entry in payload:
-        name = entry.name.strip()
-        if not name:
-            raise HTTPException(status_code=400, detail="Fertilizer name must not be empty")
-        name_key = fertilizer_name_key(name)
-        if name_key in seen_names:
-            raise HTTPException(status_code=400, detail="Fertilizer names must be unique")
-        seen_names.add(name_key)
-
-        weight = entry.weight_factor if entry.weight_factor is not None else 1.0
-        if not math.isfinite(weight) or weight <= 0:
-            raise HTTPException(status_code=400, detail="Invalid weight value")
-
-        comp: Dict[str, float] = {}
-        if entry.comp:
-            for key, value in entry.comp.items():
-                if not math.isfinite(value) or value < 0 or key not in COMP_COLS:
-                    raise HTTPException(status_code=400, detail="Invalid nutrient value")
-                if value == 0 and entry.label_source is None:
-                    continue
-                comp[key] = value
-
-        existing = FERTILIZERS.get(name)
-        identifier = entry.catalogue_id or (fertilizer_catalogue_id(existing) if existing else None)
-        aliases = ()
-        try:
-            validate_catalogue_id(identifier)
-            if is_custom_catalogue_id(identifier):
-                prior = existing_by_id.get(identifier)
-                if prior is None:
-                    raise ValueError("Unknown custom fertilizer identifier")
-                aliases = tuple(sorted({*prior.catalogue_aliases, prior.name} - {name}))
-            elif identifier is None and modern_catalogue:
-                identifier = new_custom_catalogue_id()
-
-            if identifier is not None:
-                if identifier in seen_ids:
-                    raise ValueError("Duplicate fertilizer identifier")
-                seen_ids.add(identifier)
-            validate_identity_declaration(entry.chemistry_identity)
-            validate_label_metadata(entry.family_id, entry.label_source)
-            if entry.label_percent is not None:
-                if entry.comp or entry.chemistry_identity is not None:
-                    raise ValueError("Label entry must not mix assay fractions or inherit chemical identity")
-                if not entry.family_id or not entry.label_source:
-                    raise ValueError("Choose a material family and enter the label source")
-                if name_key in {fertilizer_name_key(existing) for existing in FERTILIZERS}:
-                    raise ValueError("Save the label assay under a new fertilizer name")
-                if entry.liquid and entry.weight_factor is None:
-                    raise ValueError("Liquid label entry requires density in g/mL")
-                if not entry.liquid and weight != 1:
-                    raise ValueError("Solid label mass percentages require a factor of 1")
-                comp = normalize_label_percent(entry.label_percent, MOLAR_MASSES)
-            validate_assay_mass(comp, MOLAR_MASSES)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        new_ferts[name] = Fertilizer(
-            name=name,
-            liquid=entry.liquid,
-            weight_factor=weight,
-            comp=comp,
-            solver_max_dose_per_l=entry.solver_max_dose_per_l,
-            chemistry_identity=entry.chemistry_identity,
-            family_id=entry.family_id,
-            label_source=entry.label_source,
-            catalogue_id=identifier,
-            catalogue_aliases=aliases,
-        )
-        family = material_family(new_ferts[name])
-        if entry.label_source is not None and family and family["manual_only"]:
-            new_ferts[name] = Fertilizer(
-                name,
-                entry.liquid,
-                weight,
-                comp,
-                0,
-                entry.chemistry_identity,
-                entry.family_id,
-                entry.label_source,
-                identifier,
-                aliases,
-            )
-
-    try:
-        validate_catalogue_namespace(new_ferts)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    save_fertilizers(new_ferts)
-    FERTILIZERS = new_ferts
-    return {"count": len(new_ferts)}
+(
+    catalogue_router,
+    fertilizers,
+    browser_fertilizer_references,
+    register_acid_products,
+    put_fertilizers,
+    _replace_fertilizers,
+) = create_catalogue_router(
+    ensure_initialized=lambda: _ensure_initialized(),
+    materials=lambda: FERTILIZERS,
+    molar_masses=lambda: MOLAR_MASSES,
+    persist_materials=lambda value: save_fertilizers(value),
+    replace_materials=_replace_material_state,
+    solubility_evidence=lambda *args: stock_material_solubility_evidence(*args),
+    validate_catalogue_namespace=lambda value: validate_catalogue_namespace(value),
+)
+app.include_router(catalogue_router)
 
 
 @app.get("/water-profiles")
