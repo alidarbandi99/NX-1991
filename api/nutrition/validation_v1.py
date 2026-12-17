@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict
+from pathlib import Path
+from typing import Any, Dict, List
 
 from fastapi import HTTPException
 
 from horticalc.nutrition.solver_config import validate_solver_config
-from horticalc.validation import non_negative_float, percentage_float
+from api.nutrition.resource_files_v1 import yaml_filename
+from horticalc.validation import non_negative_float, percentage_float, unique_strings
 from horticalc.water_evidence import WaterValue, WaterValueError, validate_water_values
 
 
@@ -53,3 +55,18 @@ def validated_solver_config(
         return validate_solver_config(values, allow_advanced=allow_advanced)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+def validated_unique_names(values: List[str], *, field_name: str) -> List[str]:
+    try:
+        return unique_strings(values, field_name)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+def validated_yaml_filenames(values: List[str], *, field_name: str) -> List[str]:
+    filenames = validated_unique_names(values, field_name=field_name)
+    for filename in filenames:
+        if not filename or Path(filename).name != filename or yaml_filename(filename) != filename:
+            raise HTTPException(status_code=400, detail=f"Invalid {field_name} filename: {filename}")
+    return filenames

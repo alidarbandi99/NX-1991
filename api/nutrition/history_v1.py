@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
@@ -10,7 +11,9 @@ from fastapi import APIRouter, HTTPException
 from api.nutrition.payload_v1 import SolverAcceptancePayload, SolverHistoryPinPayload
 from horticalc.nutrition.chemistry import Fertilizer
 from horticalc.nutrition.solver_history import (
+    DEFAULT_SOLVER_HISTORY_LIMIT,
     SolverHistoryReadError,
+    history_limit_out_of_range,
     accept_solver_snapshot,
     clear_solver_history,
     compare_solver_snapshots,
@@ -18,6 +21,7 @@ from horticalc.nutrition.solver_history import (
     solver_history_entry,
     solver_history_summaries,
 )
+from horticalc.paths import user_solver_history_path
 from horticalc.snapshot_identity import material_fingerprint, snapshot_fingerprint
 
 
@@ -132,3 +136,27 @@ def create_history_router(*, history_path, history_limit, current_fertilizers):
         delete_solver_history,
         _solver_history_restore_evidence,
     )
+
+
+def create_history_services(*, portable_layout, load_preferences, trim_history, history_path):
+    def _solver_history_path() -> Path:
+        return user_solver_history_path(portable_layout().root)
+
+
+    def _effective_solver_history_limit(preferences_data: dict[str, Any] | None = None) -> int:
+        values = preferences_data if preferences_data is not None else load_preferences()
+        value = values.get("solver_history_limit", DEFAULT_SOLVER_HISTORY_LIMIT)
+        if isinstance(value, bool) or not isinstance(value, int):
+            return DEFAULT_SOLVER_HISTORY_LIMIT
+        if history_limit_out_of_range(value):
+            return DEFAULT_SOLVER_HISTORY_LIMIT
+        return value
+
+
+    def _trim_history_for_preferences(data: dict[str, Any]) -> None:
+        try:
+            trim_history(history_path(), _effective_solver_history_limit(data))
+        except SolverHistoryReadError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    return _solver_history_path, _effective_solver_history_limit, _trim_history_for_preferences

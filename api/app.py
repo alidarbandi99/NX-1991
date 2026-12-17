@@ -34,7 +34,7 @@ from api.nutrition import runtime_v1 as nutrition_runtime
 from api.nutrition import solver_config_schema as solver_config_schema
 from api.nutrition.calculation_v1 import create_calculation_router
 from api.nutrition.catalogue_v1 import create_catalogue_router
-from api.nutrition.history_v1 import create_history_router
+from api.nutrition.history_v1 import create_history_router, create_history_services
 from api.nutrition.inputs_v1 import create_input_resolver
 from api.nutrition.payload_v1 import MAX_COLLECTION_ITEMS as MAX_COLLECTION_ITEMS
 from api.nutrition.payload_v1 import MAX_MAPPING_ITEMS as MAX_MAPPING_ITEMS
@@ -70,6 +70,8 @@ from api.nutrition.validation_v1 import validated_float_mapping as _validated_fl
 from api.nutrition.validation_v1 import validated_osmosis_percent as _validated_osmosis_percent
 from api.nutrition.validation_v1 import validated_solver_config as _validated_solver_config
 from api.nutrition.validation_v1 import validated_water_mg_l as _validated_water_mg_l
+from api.nutrition.validation_v1 import validated_unique_names as _validated_unique_names
+from api.nutrition.validation_v1 import validated_yaml_filenames as _validated_yaml_filenames
 from api.plant_tissue import router as plant_tissue_router
 from api.science_modules import router as science_router
 from api.settings import PreferencesPayload as PreferencesPayload
@@ -375,21 +377,6 @@ def _validated_request_model(model_type: type[BaseModel], payload: dict) -> Base
         raise HTTPException(status_code=422, detail=_validation_details(exc.errors(include_url=False))) from exc
 
 
-def _validated_unique_names(values: List[str], *, field_name: str) -> List[str]:
-    try:
-        return unique_strings(values, field_name)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-def _validated_yaml_filenames(values: List[str], *, field_name: str) -> List[str]:
-    filenames = _validated_unique_names(values, field_name=field_name)
-    for filename in filenames:
-        if not filename or Path(filename).name != filename or _yaml_filename(filename) != filename:
-            raise HTTPException(status_code=400, detail=f"Invalid {field_name} filename: {filename}")
-    return filenames
-
-
 def _portable_layout() -> PortableLayout:
     return nutrition_runtime.portable_layout(_ensure_initialized)
 
@@ -455,25 +442,16 @@ LOCALE_OPTIONS = frozenset(PREFERENCE_OPTIONS["locales"])
 UI_SCALE_OPTIONS = frozenset(PREFERENCE_OPTIONS["ui_scales"])
 
 
-def _solver_history_path() -> Path:
-    return user_solver_history_path(_portable_layout().root)
-
-
-def _effective_solver_history_limit(preferences_data: dict[str, Any] | None = None) -> int:
-    values = preferences_data if preferences_data is not None else load_user_preferences()
-    value = values.get("solver_history_limit", DEFAULT_SOLVER_HISTORY_LIMIT)
-    if isinstance(value, bool) or not isinstance(value, int):
-        return DEFAULT_SOLVER_HISTORY_LIMIT
-    if history_limit_out_of_range(value):
-        return DEFAULT_SOLVER_HISTORY_LIMIT
-    return value
-
-
-def _trim_history_for_preferences(data: dict[str, Any]) -> None:
-    try:
-        trim_solver_history(_solver_history_path(), _effective_solver_history_limit(data))
-    except SolverHistoryReadError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+(
+    _solver_history_path,
+    _effective_solver_history_limit,
+    _trim_history_for_preferences,
+) = create_history_services(
+    portable_layout=lambda: _portable_layout(),
+    load_preferences=lambda: load_user_preferences(),
+    trim_history=lambda *args: trim_solver_history(*args),
+    history_path=lambda: _solver_history_path(),
+)
 
 
 settings_router, preference_schema, preferences, put_preferences = create_preferences_router(
