@@ -65,7 +65,7 @@ attestation and is not an official release artifact.
 
 ### Web and mobile packages
 
-The [platform workflow](.github/workflows/p0-platform-apps.yml) pins Pyodide and
+The [platform workflow](https://github.com/hydrobuddyor2-maker/Ali/blob/main/.github/workflows/p0-platform-apps.yml) pins Pyodide and
 the WebAssembly wheels. Run its bundle job or use those inputs with
 `python scripts/build_offline_web.py --distribution PYODIDE --wheelhouse WHEELS --output WEB_BUNDLE`.
 Serve the complete output over HTTPS or loopback HTTP. The service worker
@@ -220,6 +220,6 @@ regression to investigate, never as something users should work around by
 disabling protection.
 
 The supported runtime requirements and portable ZIP recovery procedure are in
-[README.md](README.md#system-requirements-and-startup-help).
+[README.md](https://github.com/hydrobuddyor2-maker/Ali/blob/main/README.md#system-requirements-and-startup-help).
 
 The desktop PyInstaller data list includes the pinned aqueous reactions, temperature data, single-product solubility references and material identity catalogue. These are packaged for offline chemical checks; the external reference engine is not a runtime dependency.

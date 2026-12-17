@@ -306,7 +306,7 @@ Ali/main تنها سورس توسعه است. بانک‌های علمی، دا�
 
 پوشش مسیرهای پویا، رفتار نسخه‌های ذخیره‌شده، دقت عددی، تطابق بصری و پذیرش اجرایی روی SHA جاری باز است. بررسی lint، diff، تحلیل نحوی Python و مقصد importهای JS الزامی است.
 
-فرمان پذیرش: `python scripts/test.py`؛ جزئیات فنی در [راهنمای معماری](docs/architecture.md)، [راهنمای استفاده](docs/usage.md) و [قواعد مالک](AGENTS.md). وضعیت زنده: [GitHub Actions](https://github.com/hydrobuddyor2-maker/Ali/actions).
+فرمان پذیرش: `python scripts/test.py`؛ جزئیات فنی در [راهنمای معماری](docs/architecture.md)، [راهنمای استفاده](docs/usage.md) و [قواعد مالک](https://github.com/hydrobuddyor2-maker/Ali/blob/main/AGENTS.md). وضعیت زنده: [GitHub Actions](https://github.com/hydrobuddyor2-maker/Ali/actions).
 
 ### معیارهای جاری پذیرش ناوبری
 

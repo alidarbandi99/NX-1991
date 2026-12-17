@@ -17,7 +17,7 @@ python3 -m venv .venv
 ```
 
 Install GTK/WebKitGTK first using the distribution command in
-[README.md](README.md#system-requirements-and-startup-help).
+[README.md](https://github.com/hydrobuddyor2-maker/Ali/blob/main/README.md#system-requirements-and-startup-help).
 
 Windows PowerShell:
 

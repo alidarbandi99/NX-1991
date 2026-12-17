@@ -355,7 +355,7 @@ only while Agrinest NutriLab is closed.
   **Unblock**, select it before extraction. Files already extracted from a
   blocked ZIP must be deleted and extracted again.
 - **Missing desktop renderer:** install WebView2 on Windows or GTK/WebKitGTK on
-  Linux using the commands in [README.md](../README.md#system-requirements-and-startup-help).
+  Linux using the commands in [README.md](https://github.com/hydrobuddyor2-maker/Ali/blob/main/README.md#system-requirements-and-startup-help).
 - **Application folder is not writable:** move the complete portable folder to
   a writable location; do not run it inside an archive or protected system Folders.
 - **Unexpected startup failure:** inspect `logs/launcher.log` and include the
