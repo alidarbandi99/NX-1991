@@ -131,7 +131,8 @@ def solve_nutrition(
 
 def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
     """Use the same delivered inventory and bounds review for manual and bank-assisted solves."""
-    from ..industrial.public_v1 import metal_form, review_recipe_v1
+    from ..industrial.public_v1 import review_recipe_v1
+    from .stock_compatibility import metal_form
 
     delivery_recipe, settings = _delivery_inputs(recipe, result, settings, source_water, ferts)
     plan = None
@@ -244,7 +245,7 @@ def farmer_stock_only(recipe, settings):
 
 def _stock_acid_doses(plan, register_products):
     """Use only the existing planner's measured-water pretreatment estimates."""
-    from ..industrial.public_v1 import AcidProduct
+    from .stock_acid import AcidProduct
 
     if not plan or not plan["complete"]:
         return None
@@ -346,7 +347,8 @@ def reconcile_farmer_stock_acid(
 
 def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settings=None, balance_farmer_draft=False):
     """Compare bank, focused bank and farmer-selected candidates using one solver."""
-    from ..industrial.public_v1 import CHELATES, METAL_SALTS, StockSettings, StockWater, metal_form
+    from ..industrial.public_v1 import StockSettings, StockWater
+    from .stock_compatibility import CHELATES, METAL_SALTS, metal_form
 
     if water_profile_data is None:
         raise ValueError("Provide the current water analysis for an automatic proposal")
