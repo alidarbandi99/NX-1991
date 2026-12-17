@@ -36,6 +36,7 @@
 - `frontend/app/nutrition/preparation_v1.js`
 
 ## داده‌های مرجع اجرایی ثبت‌شده
+- `frontend/app/nutrition/plagron_schedule_bank.js` — بانک دوزهای هفتگی مرجع برای نمایش در رابط؛ نه هدف حل‌گر یا فرمان تزریق.
 - `data/nutrition/fertilizers.csv`
 - `src/horticalc/nutrition/chemistry_25c.json`
 - `src/horticalc/nutrition/chemistry_temperature.json`
