@@ -155,3 +155,24 @@ def test_metrics_accepts_a_projection_without_the_calculation_builder():
     assert format_npks(source) == format_npks(
         {"elements_mg_per_l": source.elements_mg_l, "oxides_mg_per_l": source.oxides_mg_l}
     )
+
+
+def test_domain_router_owns_moved_routes():
+    from api import app
+
+    expected = {
+        ("GET", "/schema/fertilizer-comp-keys"): "api.nutrition",
+        ("GET", "/schema/solver-config"): "api.nutrition",
+        ("GET", "/fertilizers/families"): "api.nutrition",
+        ("GET", "/fertilizers/chemistry-identities"): "api.nutrition",
+        ("GET", "/schema/acid-bank"): "api.industrial",
+        ("POST", "/stock-solutions/migrate-settings"): "api.industrial",
+    }
+    for (method, path), owner in expected.items():
+        matches = [
+            route
+            for route in app.app.routes
+            if getattr(route, "path", None) == path and method in (getattr(route, "methods", None) or ())
+        ]
+        assert len(matches) == 1, (method, path)
+        assert matches[0].endpoint.__module__ == owner

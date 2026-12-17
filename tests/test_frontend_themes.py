@@ -146,3 +146,22 @@ def test_climate_has_one_runtime_stylesheet_and_shared_palette() -> None:
         assert f"var(--ag-{token})" in css
     overview = markup.split('<section id="climateV4"', 1)[1].split('<section id="climateDetailPanel"', 1)[0]
     assert not re.search(r"#[0-9a-fA-F]{6}\b", overview)
+
+
+def test_nutrition_base_stylesheet_preserves_cascade_order() -> None:
+    markup = frontend_path("index.html").read_text(encoding="utf-8")
+    links = re.findall(r'<link rel="stylesheet" href="([^"?]+)(?:\?[^"]*)?"', markup)
+    start = links.index("styles/base.css")
+    assert links[start : start + 4] == [
+        "styles/base.css",
+        "app/nutrition/solver-base.css",
+        "styles/base-locale.css",
+        "styles/agrinest-palette.css",
+    ]
+    base = frontend_path("styles/base.css").read_text(encoding="utf-8")
+    solver = frontend_path("app/nutrition/solver-base.css").read_text(encoding="utf-8")
+    locale = frontend_path("styles/base-locale.css").read_text(encoding="utf-8")
+    assert ".solver-workbench {" not in base
+    assert ".solver-workbench {" in solver
+    assert "url(\"../fonts/InterVariable.woff2\")" in locale
+    assert "url(\"../fonts/Vazirmatn-wght.woff2\")" in locale
