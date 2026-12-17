@@ -10,7 +10,7 @@ runs:
         persist-credentials: false
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
-        ref: "a13c0347d94d41cca396dab06f432184dda5ded5"
+        ref: "1f2e964d7d120dab696af407aadd85d8aa9f9080"
         path: .reports-checkout
         persist-credentials: false
     - shell: bash
