@@ -1,7 +1,8 @@
 // Offline color table PDF: shared JPEG-to-PDF container, browser-shaped Unicode.
-import { jpegPagesPdf, paperPalette, createReportPage, capturePage, wrapParagraph,
+import { jpegPagesPdf,
   pageWidth as width, pageHeight as height } from "./report_pages.js";
-import { loadReportTypography } from "./typography.js";
+import { createCanvasContext, captureJpeg, paperPalette } from "./graphics.js";
+import { loadReportTypography, wrapParagraph } from "./typography.js";
 export async function makeTablePagesPdf(blocks,rtl) {
   const colors = paperPalette();
   const typography = await loadReportTypography(rtl);
@@ -21,12 +22,12 @@ export async function makeTablePagesPdf(blocks,rtl) {
   }
   let ctx,y;
   function start(){
-    ctx = createReportPage(colors.background);
+    ctx = createCanvasContext(width, height, colors.background);
     ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=margin;
   }
   async function finish(){
     ctx.fillStyle=colors.heading;ctx.font=typography.tablePageNumber;ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-30);
-    pages.push(await capturePage(ctx, 0.94));
+    pages.push(await captureJpeg(ctx, 0.94));
   }
   async function reserve(size){if(y+size>height-margin){await finish();start();}}
   function wrap(text, max) {

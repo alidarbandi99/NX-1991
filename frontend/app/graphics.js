@@ -20,3 +20,41 @@ export function finiteStatistics(values) {
   }
   return count ? { count, mean: sum / count, min, max } : { count: 0, mean: null, min: null, max: null };
 }
+
+export function appendDeleteIcon(parent) {
+  const icon = svgNode("svg", {
+    width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+    "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": true,
+  }, parent);
+  svgNode("path", { d: "M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" }, icon);
+}
+
+export function paperPalette() {
+  const style = window.getComputedStyle(document.documentElement);
+  const color = name => {
+    const value = style.getPropertyValue("--ag-paper-" + name).trim();
+    if (!value) throw new Error("Missing report color: " + name);
+    return value;
+  };
+  return Object.fromEntries([
+    "background", "ink", "rule", "heading", "low", "low-bg", "high", "high-bg", "ok-bg",
+    "neutral", "neutral-bg", "accent", "text", "band", "row",
+  ].map(name => [name, color(name)]));
+}
+
+export function createCanvasContext(width, height, background) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, width, height);
+  return ctx;
+}
+
+export async function captureJpeg(ctx, quality) {
+  const { canvas } = ctx;
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+  if (!blob) throw new Error("JPEG encoding failed");
+  return { width: canvas.width, height: canvas.height, jpeg: new Uint8Array(await blob.arrayBuffer()) };
+}

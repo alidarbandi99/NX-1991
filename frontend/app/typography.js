@@ -36,3 +36,19 @@ export async function loadReportTypography(rtl) {
     tableLineHeight: leading("table-leading"), tableBodyLineHeight: leading("table-body-leading"),
   };
 }
+
+export function wrapParagraph(ctx, paragraph, max) {
+  const lines = [];
+  let line = "";
+  for (const word of paragraph.split(/\s+/)) {
+    const next = line ? line + " " + word : word;
+    if (ctx.measureText(next).width <= max) { line = next; continue; }
+    if (line) { lines.push(line); line = ""; }
+    for (const char of word) {
+      if (ctx.measureText(line + char).width > max) { lines.push(line); line = ""; }
+      line += char;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}

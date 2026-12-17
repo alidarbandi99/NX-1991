@@ -1,3 +1,4 @@
+import { appendDeleteIcon } from "../graphics.js";
 import { deliveryBlockedText, solverAlternativeLabel, solverRemedyStatusLabel } from "../../i18n/nutrition/nutrition.js"; import { preparationFindingLabel, stockChemistryStatusLabel, stockSolubilityStatusLabel } from "../../i18n/nutrition/preparation_labels_v1.js";
 import { solverTargetRow } from "./solver_result_rows.js";
 import { appendFertilizerIdentity } from "./fertilizer_controls.js";
@@ -337,7 +338,7 @@ export function renderSolverFixedAmountRows({
       remove.className = "fixed-dose-remove";
       remove.setAttribute("aria-label", t("nutritionWorkspace.removeFixedDose") + " · " + label);
       remove.title = remove.getAttribute("aria-label");
-      remove.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg>';
+      appendDeleteIcon(remove);
       remove.addEventListener("click", () => onRemove(name));
       heading.append(identity, remove);
       nameCell.append(heading);

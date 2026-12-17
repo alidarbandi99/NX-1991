@@ -1,8 +1,9 @@
 // Offline PDF export with Unicode shaping by the browser canvas. The text report
 // remains available separately for searchable/copyable content.
-import { loadReportTypography } from "./typography.js";
+import { createCanvasContext, captureJpeg, paperPalette } from "./graphics.js";
+import { loadReportTypography, wrapParagraph } from "./typography.js";
 
-import { jpegPagesPdf, paperPalette, createReportPage, capturePage, wrapParagraph,
+import { jpegPagesPdf,
   pageWidth as width, pageHeight as height } from "./report_pages.js";
 export { jpegPagesPdf };
 
@@ -12,13 +13,13 @@ export async function makeTextPagesPdf(text,rtl,content) {
   const margin=84,lineHeight=typography.lineHeight,pages=[];
   let ctx,y;
   function start() {
-    ctx = createReportPage(colors.background);
+    ctx = createCanvasContext(width, height, colors.background);
     ctx.fillStyle=colors.accent;ctx.fillRect(margin,54,width-2*margin,5);
     ctx.fillStyle=colors.text;ctx.font=typography.body;ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=112;
   }
   async function finish() {
     ctx.fillStyle=colors.accent;ctx.font=typography.pageNumber;ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-50);
-    pages.push(await capturePage(ctx, 0.93));
+    pages.push(await captureJpeg(ctx, 0.93));
   }
   async function write(line) {
     if(y>height-margin-lineHeight) {await finish();start();}

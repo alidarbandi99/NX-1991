@@ -1,6 +1,7 @@
 // Offline PDF export with Unicode shaping by the browser canvas. The text report
 // remains available separately for searchable/copyable content.
-import { loadReportTypography } from "../typography.js";
+import { createCanvasContext, captureJpeg, paperPalette } from "../graphics.js";
+import { loadReportTypography, wrapParagraph } from "../typography.js";
 
 const encoder = new globalThis.TextEncoder();
 const bytes = s => encoder.encode(s);
@@ -27,65 +28,19 @@ export const pageWidth = 1240;
 export const pageHeight = 1754;
 const width = pageWidth, height = pageHeight;
 
-export function paperPalette() {
-  const style = window.getComputedStyle(document.documentElement);
-  const color = name => {
-    const value = style.getPropertyValue("--ag-paper-" + name).trim();
-    if (!value) throw new Error("Missing report color: " + name);
-    return value;
-  };
-  return Object.fromEntries([
-    "background", "ink", "rule", "heading", "low", "low-bg", "high", "high-bg", "ok-bg",
-    "neutral", "neutral-bg", "accent", "text", "band", "row",
-  ].map(name => [name, color(name)]));
-}
-
-export function createReportPage(paper) {
-  const canvas = document.createElement("canvas");
-  canvas.width = pageWidth;
-  canvas.height = pageHeight;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = paper;
-  ctx.fillRect(0, 0, pageWidth, pageHeight);
-  return ctx;
-}
-
-export async function capturePage(ctx, quality) {
-  const { canvas } = ctx;
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
-  if (!blob) throw new Error("PDF page rendering failed");
-  return { width: canvas.width, height: canvas.height, jpeg: new Uint8Array(await blob.arrayBuffer()) };
-}
-
-export function wrapParagraph(ctx, paragraph, max) {
-  const lines = [];
-  let line = "";
-  for (const word of paragraph.split(/\s+/)) {
-    const next = line ? line + " " + word : word;
-    if (ctx.measureText(next).width <= max) { line = next; continue; }
-    if (line) { lines.push(line); line = ""; }
-    for (const char of word) {
-      if (ctx.measureText(line + char).width > max) { lines.push(line); line = ""; }
-      line += char;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
 export async function makeTextPagesPdf(text,rtl,content) {
   const colors = paperPalette();
   const typography = await loadReportTypography(rtl);
   const margin=84,lineHeight=typography.lineHeight,pages=[];
   let ctx,y;
   function start() {
-    ctx = createReportPage(colors.background);
+    ctx = createCanvasContext(width, height, colors.background);
     ctx.fillStyle=colors.accent;ctx.fillRect(margin,54,width-2*margin,5);
     ctx.fillStyle=colors.text;ctx.font=typography.body;ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=112;
   }
   async function finish() {
     ctx.fillStyle=colors.accent;ctx.font=typography.pageNumber;ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-50);
-    pages.push(await capturePage(ctx, 0.93));
+    pages.push(await captureJpeg(ctx, 0.93));
   }
   async function write(line) {
     if(y>height-margin-lineHeight) {await finish();start();}
