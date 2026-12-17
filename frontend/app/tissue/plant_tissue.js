@@ -1,3 +1,4 @@
+// OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { createLatestRequestGate } from "../../request_gate.js";
 import { tissueProfiles, tissueDiagnoses } from "./archive.js";
 import { byId as q } from "../element_lookup.js";

@@ -1,5 +1,11 @@
 # AGENTS — mandatory owner rules
 
+## 🛑 ABSOLUTE OWNER LAW — MODULE REMOVABILITY / قانون حذف‌پذیری مستقل
+
+**NON-NEGOTIABLE — applies to every domain, module and function.** Physically removing any domain, or removing its UI independently, must not break the startup, navigation, calculations, API, storage or reports of any remaining domain. No mandatory cross-domain import, state, callback or runtime registration; shared infrastructure must tolerate an absent domain. Authorized optional contracts must remain inert or fail safely when either owner is absent. Verify by physical exclusion in a temporary copy before accepting work. Any violation is a blocking architecture defect: fix the source; never waive the gate.
+
+**دستور قطعی مالک:** حذف فیزیکی هر بلوک یا رابط کاربری آن نباید هیچ بلوک دیگری را مختل کند. این قانون برای تک‌تک توابع نیز الزامی است. تخلف، نقص معماری و مانع پذیرش است؛ اصلاح واقعی و آزمون حذف فیزیکی الزامی است.
+
 # 🛑 FORBIDDEN / ممنوع — OWNER ORDER
 
 - No scattered code, private or public cross-domain calls, unapproved bridges, shared PDF/report engines, circular dependencies or parallel scientific engines. Repair actual source within its existing owner.
