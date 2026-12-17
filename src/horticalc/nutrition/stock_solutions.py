@@ -271,8 +271,6 @@ def plan_stock_solutions(
             if settings.temperature_policy == "fixed_25"
             else None,
             "temperature_is_assumed": settings.temperature_policy == "fixed_25",
-            "final_flow_l_per_h": settings.final_flow_l_per_h,
-            "duration_h": liters / settings.final_flow_l_per_h if settings.final_flow_l_per_h else None,
             "carrier_water_liters": liters * water_fraction,
             "stock_injected_liters": liters * stock_fraction,
             "preparation": preparation,
@@ -285,7 +283,7 @@ def plan_stock_solutions(
         "complete": complete,
         "exportable": complete
         and not any(
-            item["code"] in {"material_changed", "insufficient_stock", "injection_flow_mismatch"}
+            item["code"] in {"material_changed", "insufficient_stock"}
             or item.get("blocks_export", False)
             for item in findings
         ),

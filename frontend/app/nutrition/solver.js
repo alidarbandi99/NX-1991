@@ -619,9 +619,8 @@ function updateSolverResultActions() {
   makeSolverStocksButton.disabled = !canApply;
   if (downloadSolverReportButton) downloadSolverReportButton.disabled = !hasResult;
   if (reviewSolverLabIndustrialButton) {
-    const available = hasResult && isLabReviewResult();
-    reviewSolverLabIndustrialButton.hidden = !available;
-    reviewSolverLabIndustrialButton.disabled = !available;
+    reviewSolverLabIndustrialButton.hidden = true;
+    reviewSolverLabIndustrialButton.disabled = true;
   }
   applySolverToCalculatorButton.disabled = !canApply;
   if (copySolverResultsButton) {

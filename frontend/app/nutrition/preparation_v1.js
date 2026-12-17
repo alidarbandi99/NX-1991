@@ -1,3 +1,5 @@
+import { createStocksController } from "./stocks.js";
+import { preparationClientV1 } from "./preparation_request_v1.js";
 import { nutritionSourceWaterFields } from "./water_v1.js";
 
 // The explicitly confirmed acid plan replaces earlier pH-adjuster doses only.
@@ -75,4 +77,47 @@ export function createPreparationSourceV1({
       }
     },
   });
+}
+
+// Scientific preparation owns its own state and never initializes equipment.
+export function preparationDraftV1(controller) {
+  return Object.freeze({
+    get attachment() { return controller.attachment; },
+    load: value => controller.load(value),
+    manualSetupNodes: action => controller.manualSetupNodes(action),
+    mountManualPreparation: host => controller.mountManualPreparation(host),
+    mountFarmerLiquidView: action => controller.mountFarmerLiquidView(action),
+  });
+}
+
+export function createNutritionPreparation({ api, i18n, units, notifications, source, getShell }) {
+  if (source?.schemaVersion !== 1) throw new TypeError("Expected preparation source v1");
+  let fromNutrition = false;
+  const stocks = createStocksController({
+    api: preparationClientV1(api, source, i18n.t), i18n, units, notifications,
+    onApplyAcidDoses: source.onApplyAcidDoses,
+    getRecipe: source.getRecipe, getTargets: source.getTargets, getWater: source.getWater,
+    onDisplayResult(result) {
+      source.display(result);
+      document.querySelector("#stockSidebarLabel").textContent = result ? i18n.t("stock.expected") : "";
+    },
+    onSettingsChange: source.onSettingsChange,
+    onClose: () => getShell().show(fromNutrition ? "nutrition" : "fertilizers"),
+    onNavigate: view => getShell().show(view),
+  });
+  async function openSolverStocks() {
+    try { if (await source.prepare()) getShell().show("stocks"); }
+    catch (error) { notifications.reportError(error, i18n.t("stock.failed")); }
+  }
+  function onViewChange(nextView, detail, previousView) {
+    if (nextView === "stocks" && previousView !== "stocks") fromNutrition = previousView === "nutrition";
+    const active = nextView === "stocks";
+    stocks.setActive(active);
+    if (active) void stocks.open(); else stocks.close();
+  }
+  function mount() {
+    stocks.mount();
+    document.querySelector("#makeSolverStocks").addEventListener("click", openSolverStocks);
+  }
+  return { stocks, mount, onViewChange, openSolverStocks };
 }

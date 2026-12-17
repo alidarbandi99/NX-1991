@@ -49,3 +49,7 @@ export async function fetchSolverConfigDefinitions(message) {
   const data = await getJson("/schema/solver-config", message);
   return data?.definitions || [];
 }
+
+// Scientific preparation routes; no equipment or PLC requests.
+export const planStocks = (payload, message) => postJson("/stock-solutions/plan", payload, message);
+export const migrateStockSettings = (settings, message) => postJson("/stock-solutions/migrate-settings", { settings }, message);

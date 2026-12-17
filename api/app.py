@@ -18,14 +18,14 @@ from pydantic import BaseModel, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from api.industrial import acid_bank_schema as acid_bank_schema
+from api.nutrition import acid_bank_schema as acid_bank_schema
 from api.industrial import router as industrial_router
-from api.industrial import stock_settings_migration as stock_settings_migration
+from api.nutrition import stock_settings_migration as stock_settings_migration
 from api.nutrition.payload_v1 import AcidCatalogueRequest as AcidCatalogueRequest
-from api.industrial.payload_v1 import StockPlanRequest as StockPlanRequest
-from api.industrial.payload_v1 import StockPlanResponse as StockPlanResponse
-from api.industrial.payload_v1 import StockSettingsMigrationRequest as StockSettingsMigrationRequest
-from api.industrial.preparation_v1 import create_preparation_router, plan_preparation_v1
+from api.nutrition.preparation_payload_v1 import StockPlanRequest as StockPlanRequest
+from api.nutrition.preparation_payload_v1 import StockPlanResponse as StockPlanResponse
+from api.nutrition.preparation_payload_v1 import StockSettingsMigrationRequest as StockSettingsMigrationRequest
+from api.nutrition.preparation_v1 import create_preparation_router, plan_preparation_v1
 from api.nutrition import fertilizer_chemistry_identities as fertilizer_chemistry_identities
 from api.nutrition import fertilizer_comp_keys as fertilizer_comp_keys
 from api.nutrition import fertilizer_families as fertilizer_families

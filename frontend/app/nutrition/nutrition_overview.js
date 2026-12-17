@@ -13,7 +13,7 @@ import { renderFarmerDocument, renderFarmerReportSection } from "./nutrition_rep
 import { renderNutritionGuide } from "./nutrition_guide.js";
 import { renderMethodDetail, renderFarmerLiquidDetail } from "./nutrition_preparation_view.js";
 import { addNutritionReportActions } from "./nutrition_report_actions.js";
-export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history, onLabIndustrialReview, onIndustrialPreparation }) {
+export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history }) {
   const root = q("nutritionOverview");
   const panel = q("nutritionDetailPanel");
   const body = q("nutritionDetailBody");
@@ -31,15 +31,15 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     checkReport = () => {};
     restoreContent();
   }
-  let industrialSelected = false;
-  const currentRoutes = () => [t("manualFarmerReport"), t("industrialPreparation")];
-  const currentRoute = () => currentRoutes()[Number(industrialSelected)];
-  function enterIndustrial() {
-    if (solver.canReviewLabResult) { void onLabIndustrialReview(); return true; }
-    if (!solver.canApplyResult) return false;
-    void onIndustrialPreparation();
-    return true;
-  }
+  const currentRoute = () => t("manualFarmerReport");
+  // The sole recipe-transfer bridge is owner-locked OFF.
+  const bridge = q("nutritionIndustrial");
+  bridge.setAttribute("role", "switch");
+  bridge.setAttribute("aria-checked", "false");
+  bridge.disabled = true;
+  bridge.dataset.bridgeLocked = "true";
+  const bridgeState = node("span", "nutrition-text", "OFF");
+  bridge.append(bridgeState);
   let pendingNotice = "";
   let running = false;
   let scheduled = false;
@@ -181,13 +181,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     },
     output() {
-      for (const value of [false, true]) {
-        const button = addPanelButton(currentRoutes()[Number(value)], () => {
-          industrialSelected = value;
-          closePanel();
-        });
-        button.setAttribute("aria-pressed", String(industrialSelected === value));
-      }
+      const button = addPanelButton(currentRoute(), closePanel);
+      button.setAttribute("aria-pressed", "true");
     },
     economics() {
       transfer(q("solverEconomics"));
@@ -245,18 +240,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
             if (current()) return;
             commands.remove();output.textContent = t("noResult");
           };
-          const industrial = node("label", "toggle");
-          const toggle = node("input");
-          toggle.type = "checkbox";
-          toggle.setAttribute("role", "switch");
-          toggle.disabled = !(solver.canReviewLabResult || solver.canApplyResult);
-          toggle.addEventListener("change", () => {
-            if (!toggle.checked || solver.lastResult !== result) return;
-            toggle.checked = false;
-            enterIndustrial();
-          });
-          industrial.append(toggle, node("span", "", i18n.t("tissue.industrialReview")));
-          if (industrialSelected) body.insertBefore(industrial,reportContent);
         }).catch(error => {
           if (revision === reportRevision && !panel.hidden) {
             output.textContent = String(error.message || error);
@@ -370,11 +353,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   root.addEventListener("click",async event => {
     const key = event.target.closest("[data-nutrition-action]")?.dataset.nutritionAction;
     if (!key) return;
-    if (key === "industrial") {
-      returnFocus = { action: key };
-      shell.show("stocks", { detail: "overview" });
-      return;
-    }
+    if (key === "industrial") return;
     if (key === "calculate") {
       if (running) return;
       if(!solver.hasWueDraft&&!Object.entries(solver.targets).some(([k,v])=>!["Na","Cl"].includes(k)&&Number.isFinite(v))){open("formula",t("chooseFormulaFirst"));return;}
@@ -386,8 +365,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       try { result = await solver.runSolve({ allowAutoApply:false, includeDelivery:true, balanceFarmerDraft:true, ensureAutomaticSelection:automatic }); }
       finally { running = false; refresh(); }
       if (result && result === solver.lastResult && shell.isActive("nutrition")) {
-        if (industrialSelected && enterIndustrial()) return;
-        open("report", industrialSelected ? i18n.t("solver.reportStatus.applicationUnverified") : "");
+        open("report");
       }
     } else if (key === "checks") {
       open("report");
@@ -420,9 +398,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       renderDetail(key);
     }
   });
-  return { refresh, renderDetail, leaveDetail, startIndustrialRecipe() {
-    industrialSelected = true;
-    open("water");
-  } };
+  return { refresh, renderDetail, leaveDetail };
 }
 

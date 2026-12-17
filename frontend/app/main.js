@@ -3,8 +3,6 @@ import { createNutritionProfileState } from "./nutrition/nutrition_profile_state
 import "./platform_layout.js";
 import * as api from "./api.js";
 import * as nutritionRequests from "./nutrition/api_v1.js";
-import * as industrialRequests from "./industrial/api_v1.js";
-import { preparationDraftV1 } from "./industrial/settings_v1.js";
 import { mountPlantTissue } from "./tissue/plant_tissue.js";
 import { mountScienceModules } from "./science_modules.js";
 import { mountLandAssessment } from "./atlas/land_assessment.js";
@@ -32,9 +30,7 @@ import { createShellController } from "./shell.js";
 import { createSolverController } from "./nutrition/solver.js";
 import { FALLBACK_SOLVER_CONFIG_DEFINITIONS } from "./nutrition/constants.js";
 import { mountNutritionOverview } from "./nutrition/nutrition_overview.js";
-import { createStocksController } from "./industrial/stocks.js";
-import { createPreparationSourceV1 } from "./nutrition/preparation_v1.js";
-import { createNutritionIndustrial } from "./industrial/nutrition_industrial.js";
+import { createPreparationSourceV1, createNutritionPreparation, preparationDraftV1 } from "./nutrition/preparation_v1.js";
 import { createBrowserSnapshotStore, migrateStoredSelections } from "./nutrition/browser_catalogue_storage.js";
 import { createUnitService } from "./units.js";
 import { createWaterController } from "./nutrition/water.js";
@@ -43,17 +39,12 @@ import { mountSolarCalendar } from "./solar_calendar.js";
 
 // Compose only the operations consumed by each controller.
 const nutritionApi = Object.freeze({ ...nutritionRequests, persistPreferences: api.persistPreferences });
-const industrialApi = Object.freeze({
-  ...industrialRequests,
-  fetchAcidBank: api.fetchAcidBank,
-  registerAcidProducts: api.registerAcidProducts,
-});
 const readApi = Object.freeze({ getJson: api.getJson });
 const scienceApi = Object.freeze({ ...readApi, postJson: api.postJson });
 const notifications = createNotifications(i18n);
 const snapshotStore = createBrowserSnapshotStore({
   convert: (snapshot) => api.migrateBrowserReferences(snapshot, i18n.t("catalogue.migrationFailed")),
-  migrateStock: (stock) => api.migrateStockSettings(stock, i18n.t("stock.migrationFailed")),
+  migrateStock: (stock) => nutritionRequests.migrateStockSettings(stock, i18n.t("stock.migrationFailed")),
 });
 let calculator;
 let editor;
@@ -150,15 +141,15 @@ calculator = createCalculatorController({
   onShowCalculator: () => shell.show("fertilizers"),
 });
 
-const industrial = createNutritionIndustrial({
-  api: industrialApi, i18n, units, notifications, createStocksController,
+const preparation = createNutritionPreparation({
+  api: nutritionApi, i18n, units, notifications,
   source: createPreparationSourceV1({
     api: nutritionApi, i18n, notifications, calculator, solver, water, snapshotStore,
     getEditor: () => editor, getShell: () => shell,
   }),
-  getShell: () => shell, startRecipe: () => nutritionOverview.startIndustrialRecipe(),
+  getShell: () => shell,
 });
-stocks = industrial.stocks;
+stocks = preparation.stocks;
 const preparationDraft = preparationDraftV1(stocks);
 
 const { restoreSolverHistorySetup, applyRecipeProfile, applyNutrientSolutionProfile, buildTargetProfile } = createNutritionProfileState({
@@ -228,7 +219,7 @@ shell = createShellController({
     if (nextView === "tissue") plantTissue?.activate();
     if (nextView === "water-lab") waterLab?.activate();
     if (nextView === "soil") scienceModules?.activateSoil();
-    industrial.onViewChange(nextView, detail, previousView);
+    preparation.onViewChange(nextView, detail, previousView);
   },
   onDetailChange(view, detail) {
     if (view === "nutrition") nutritionOverview?.renderDetail(detail);
@@ -239,7 +230,6 @@ shell = createShellController({
     if (view === "water-lab") waterLab?.renderTab(detail);
     if (view === "tissue") plantTissue?.renderTab(detail);
     if (view === "soil") scienceModules?.renderSoilTab(detail);
-    industrial.onDetailChange(view, detail);
   },
 });
 
@@ -255,7 +245,6 @@ function refreshLocalizedUi() {
   else if (shell.isActive("fertilizers")) calculator.refreshLocalized();
   history.refreshLocalized();
   stocks.refreshLocalized();
-  industrial.renderAcidReview();
   nutritionOverview?.refresh();
 }
 
@@ -408,7 +397,7 @@ async function init() {
     shell.show("solver");
   });
   calculator.mount();
-  industrial.mount();
+  preparation.mount();
   calculator.setFertilizers(resources.fertilizers);
   solver.setFertilizers(resources.fertilizers, { persist: false });
   solver.mount({ configDefinitions: resources.solverConfigDefinitions, config: preferences.solver_config || {} });
@@ -417,7 +406,7 @@ async function init() {
   profiles.setFavorites(preferences);
   profiles.setProfiles({ recipeProfiles: resources.recipes, solutions: resources.solutions });
   profiles.mount();
-  nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks: preparationDraft, profiles, editor, units, notifications, history, onLabIndustrialReview: industrial.openLabIndustrialReview, onIndustrialPreparation: industrial.openSolverStocks });
+  nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks: preparationDraft, profiles, editor, units, notifications, history });
   document.getElementById("appVersion").textContent=resources.appVersion ? "v"+resources.appVersion : "";
   settingsOverview = mountSettingsOverview({ i18n, shell, api: readApi, settings });
   history.mount();

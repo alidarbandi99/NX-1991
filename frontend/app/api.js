@@ -7,7 +7,6 @@ export {
   fetchPreferenceOptions,
 } from "./settings/api_v1.js";
 export {
-  planStocks,
   validateEquipmentProfile,
   convertFlowmeterSample,
   probeWiredConnection,
@@ -17,12 +16,13 @@ export {
   exchangeWindowsReceiptProbe,
   reviewGatewayFrame,
   acceptGatewayFrame,
-  migrateStockSettings,
 } from "./industrial/api_v1.js";
 export {
   fetchFertilizers,
   fetchFertilizerFamilies,
   fetchAcidBank,
+  planStocks,
+  migrateStockSettings,
   putFertilizers,
   registerAcidProducts,
   fetchMolarMasses,

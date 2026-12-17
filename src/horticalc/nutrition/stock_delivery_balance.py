@@ -154,14 +154,6 @@ def complete_tank_delivery(tank, liters, settings, finding):
     tank["capacity_liters"] = non_negative_float(available * tank["factor"], "stock capacity")
     tank["capacity_final_m3"] = tank["capacity_liters"] / 1000
     tank["dose_l_per_final_m3"] = tank["dose_ml_per_l"]
-    if tank.get("injection_flow_l_per_h") is not None and settings.final_flow_l_per_h is None:
-        raise ValueError("Injector flow requires the final solution flow")
-    if settings.final_flow_l_per_h is not None:
-        expected = settings.final_flow_l_per_h / tank["factor"]
-        tank["required_injection_flow_l_per_h"] = expected
-        entered = tank.get("injection_flow_l_per_h")
-        if entered is not None and abs(entered - expected) > 1e-8 * expected:
-            finding("injection_flow_mismatch", [], tank=tank["id"])
     for ingredient in tank["ingredients"]:
         ingredient["reconstructed_batch_amount"] = (
             ingredient["stock_amount"] * (tank["dose_ml"] / 1000) / tank["liters"]

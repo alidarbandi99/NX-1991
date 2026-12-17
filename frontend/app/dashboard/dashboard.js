@@ -474,7 +474,7 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
     // generic lab overview. The same shell owns Back and Forward.
     if (openReportRoute(button, route)) return;
     if (route === "solver" && (mobile || button.closest("#mobileModules"))) shell.show("nutrition");
-    else if (route === "stocks" && mobile) shell.show("stocks", { detail: "overview" });
+    else if (route === "stocks") return; // Industrial workspace is not the nutrition preparation page.
     else if (route === "soil" && button.closest("#mobileAtlas")) {
       shell.show("soil", { detail: "analysis" });
       if (mapRecord) void onAtlasSoil(mapRecord.id);
