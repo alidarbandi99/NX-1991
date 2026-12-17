@@ -8,6 +8,7 @@ import { preparationDraftV1 } from "./industrial/settings_v1.js";
 import { mountPlantTissue } from "./tissue/plant_tissue.js";
 import { mountScienceModules } from "./science_modules.js";
 import { mountLandAssessment } from "./atlas/land_assessment.js";
+import { mountMobileAtlas } from "./atlas/mobile_atlas.js";
 import * as i18n from "../i18n/runtime.js";
 import {
   DEFAULT_LITERS,
@@ -25,6 +26,7 @@ import { createHistoryController } from "./nutrition/history.js";
 import { createNotifications } from "./notifications.js";
 import { createProfilesController } from "./nutrition/profiles.js";
 import { createSettingsController } from "./settings/settings.js";
+import { preferenceIds } from "./settings/settings_routes.js";
 import { mountSettingsOverview } from "./settings/settings_overview.js";
 import { mountDashboard } from "./dashboard/dashboard.js";
 import { createShellController } from "./shell.js";
@@ -368,7 +370,13 @@ function finishStartupDashboard() {
 async function init() {
   notifications.setApiStatus(i18n.t("status.loadingData"), "loading");
   landAssessment = mountLandAssessment({ i18n, shell, api: readApi });
-  dashboard = mountDashboard({ api: readApi, i18n, shell, landAssessment, onAtlasSoil: id => scienceModules?.selectAtlasField(id) });
+  dashboard = mountDashboard({
+    api: readApi, i18n, shell,
+    localeControlId: preferenceIds.locale,
+    mountAtlas: onSelection => mountMobileAtlas({ i18n, landAssessment, onSelection }),
+    readAtlasSelection: () => landAssessment.atlasSelection(),
+    onAtlasSoil: id => scienceModules?.selectAtlasField(id),
+  });
   shell.mount();
   showStartupDashboard();
   const preferencesRequest = api.loadPreferences();

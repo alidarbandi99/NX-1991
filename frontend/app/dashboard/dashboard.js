@@ -1,13 +1,11 @@
 import { svgNode } from "../graphics.js";
 import { numberFormatter } from "../formatting.js";
 import { dateFormatter, localTimestamp } from "../civil_day.js";
-import { preferenceIds } from "../settings/settings_routes.js";
 import { byId as q } from "../element_lookup.js";
 import { bindSwipe } from "../gestures.js";
 import { LAND_REPORTS_CHANGE, listReports, rasterIndex } from "../atlas/read_v1.js";
 import { storageGet, storageSet } from "../storage.js";
 import { climateNavigationEvents, readLatestClimateReading, climateVpdStatusV1 } from "../climate/index.js";
-import { mountMobileAtlas } from "../atlas/mobile_atlas.js";
 import { fieldKey, growthDay, irrigationEntry, irrigationSummary, localDay, tissueSummary, validDay } from "./dashboard_data.js";
 import { mountHomeV3 } from "./home_v3.js";
 
@@ -21,19 +19,19 @@ const menuTitles = {
   laboratory: "home.laboratory", alerts: "home.alerts", "home-field": "home.chooseField",
 };
 
-export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }) {
+export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, readAtlasSelection, onAtlasSoil }) {
   const t = key => i18n.t("home." + key);
   const nav = q("mobileAppNavigation");
   const menu = q("dashboardMenu");
-  const localeSelect = q(preferenceIds.locale);
+  const localeSelect = q(localeControlId);
   const mobileModules = q("mobileModules");
   const moduleCards = mobileModules.querySelectorAll(".dash-module-card");
   const search = q("dashboardSearch");
   const ndviCache = new WeakMap();
-  const atlas = mountMobileAtlas({ i18n, landAssessment, onSelection: selected => {
+  const atlas = mountAtlas(selected => {
     mapRecord = selected;
     updateMap();
-  } });
+  });
   const isMobile = () => document.documentElement.dataset.uiLayout === "mobile";
   const mapImage = q("dashboardMapImage");
   let reading = readLatestClimateReading();
@@ -515,7 +513,7 @@ export function mountDashboard({ api, i18n, shell, landAssessment, onAtlasSoil }
     if (!landDialog.open) mapRefresh = refreshMap();
   });
   landDialog.addEventListener("close", () => {
-    mapRefresh = refreshMap(landAssessment.atlasSelection());
+    mapRefresh = refreshMap(readAtlasSelection());
     setTab(workspaceTab);
   });
   mapImage.addEventListener("error", () => {
