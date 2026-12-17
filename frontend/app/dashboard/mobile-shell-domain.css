@@ -1,0 +1,12 @@
+@media screen {
+html[data-ui-layout="mobile"] .app-shell[data-workspace="dashboard"] > .workspace {
+    height: 100%;
+  }
+}
+
+@media screen {
+html[data-ui-layout="mobile"] :is(#homeDashboard),
+html[data-ui-layout="mobile"] :is(#mobileModules) {
+    padding-block-start: 4px;
+  }
+}

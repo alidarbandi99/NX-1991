@@ -1,0 +1,22 @@
+@media screen and (width <= 600px) {
+:is(#climateV4) :is(button, label, h2, h3, p, small, [role="status"]),
+:is(#climateDetailPanel) :is(button, label, h2, h3, p, small, [role="status"]) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (width <= 600px) {
+:is(#climateV4) button,
+:is(#climateDetailPanel) button {
+    white-space: normal;
+    line-height: var(--ag-type-leading-1d25);
+  }
+}
+
+@media screen and (width <= 600px) {
+:is(#climateDetailPanel) :is(input, select, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}

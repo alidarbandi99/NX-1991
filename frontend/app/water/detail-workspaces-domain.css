@@ -1,0 +1,19 @@
+@media screen {
+html[data-ui-layout="mobile"] :is(#waterLab .wl-section-heading) :is(h3, h4) {
+    min-inline-size: 0;
+    line-height: var(--ag-type-leading-1d2);
+    overflow-wrap: break-word;
+  }
+}
+
+@media screen {
+html[data-ui-layout="mobile"] :is(#waterLab .wl-section-heading) button {
+    min-inline-size: min(4rem, 36%);
+    line-height: var(--ag-type-leading-1d15);
+    overflow-wrap: break-word;
+  }
+}
+
+html[data-ui-layout="mobile"][dir="rtl"] :is(#waterLab #waterLabTitle) {
+  line-height: var(--ag-type-leading-1d5);
+}

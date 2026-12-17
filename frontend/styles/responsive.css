@@ -68,10 +68,6 @@
     display: none;
   }
 
-  .workspace :is(button.btn, .input-field, .water-control-row select, .crop-filter-options select) {
-    min-height: 48px;
-  }
-
   .workspace .actions {
     flex-wrap: wrap;
   }
@@ -98,25 +94,6 @@
 
 }
 
-/* Keep translated captions in normal flow. Do not alter chart labels, raster
- * geometry, numeric inputs, or deliberately scrollable scientific tables. */
-@media screen and (width <= 600px) {
-  :is(#mobileAtlas, #soilTestDialog, #waterLab, #plantTissueDialog, #climateV4, #climateDetailPanel, #nutritionOverview, #stockSolutionPanel, #mobileSettings) :is(button, label, h2, h3, p, small, [role="status"]) {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
-
-  :is(#mobileAtlas, #soilTestDialog, #waterLab, #plantTissueDialog, #climateV4, #climateDetailPanel, #nutritionOverview, #stockSolutionPanel, #mobileSettings) button {
-    white-space: normal;
-    line-height: var(--ag-type-leading-1d25);
-  }
-
-  :is(#soilTestDialog, #waterLab, #plantTissueDialog, #climateDetailPanel, #stockSolutionPanel, #mobileSettings) :is(input, select, textarea) {
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
-}
-
 
 .workspace-detail-help:not([hidden]) {
   display: block;
@@ -130,19 +107,6 @@
   font-size: var(--ag-type-size-d85rem, 0.85rem);
   line-height: var(--ag-type-leading-1d55, 1.55);
   overflow-wrap: anywhere;
-}
-
-
-:is(#landAssessmentDialog, #nutritionDetailDialog) > .detail-dialog-heading {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  padding-block: 0.35rem;
-  background: var(--app-surface, var(--ag-surface));
 }
 
 .detail-dialog-heading h2 {

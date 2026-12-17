@@ -1,0 +1,5 @@
+@media screen {
+html[data-ui-layout="mobile"] :is(#plantTissueDialog) {
+    padding-block-start: 4px;
+  }
+}

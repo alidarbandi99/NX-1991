@@ -119,16 +119,8 @@
     overflow: visible;
   }
 
-  html[data-ui-layout="mobile"] .app-shell[data-workspace="dashboard"] > .workspace {
-    height: 100%;
-  }
-
   html[data-ui-layout="mobile"] .app-shell[data-workspace] .dash-header {
     display: none;
-  }
-
-  html[data-ui-layout="mobile"] :is(#homeDashboard, #mobileModules, #mobileAtlas, #waterLab, #soilTestDialog, #plantTissueDialog) {
-    padding-block-start: 4px;
   }
 
   html[data-ui-layout="mobile"] #mobileAppNavigation:not([hidden]) {

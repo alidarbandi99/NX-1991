@@ -1,0 +1,81 @@
+#plantTissueDialog {
+  max-block-size: min(90dvh, calc(100vh / var(--app-ui-scale) - 2rem));
+  padding: clamp(1rem, 2.2vw, 1.75rem);
+  border-radius: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+#plantTissueDialog > h2 {
+  margin-block: 0 0.75rem;
+  font-size: var(--ag-type-size-clamp-1d2rem-2vw-1d5rem, clamp(1.2rem, 2vw, 1.5rem));
+  color: var(--app-heading-text);
+}
+
+#plantTissueDialog :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  min-block-size: var(--hc-control-height);
+  max-inline-size: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--app-input-border);
+  border-radius: 9px;
+  background: var(--app-input-bg);
+  color: var(--app-text);
+  font: inherit;
+}
+
+#plantTissueDialog label {
+  color: var(--app-heading-text);
+  line-height: var(--ag-type-leading-1d5, 1.5);
+}
+
+#plantTissueDialog :is(button, summary) {
+  min-block-size: var(--hc-control-height);
+  max-inline-size: 100%;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#plantTissueDialog button:disabled {
+  background: var(--app-disabled-bg);
+  color: var(--app-disabled-text);
+  cursor: not-allowed;
+}
+
+@media (width <= 640px) {
+#plantTissueDialog {
+    width: min(96vw, calc(100vw / var(--app-ui-scale) - 1rem));
+    max-width: 96vw;
+    max-block-size: 92dvh;
+    padding: 0.85rem;
+  }
+}
+
+@media (width <= 640px) {
+#plantTissueDialog :is(button, input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    min-block-size: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+#plantTissueDialog[open] {
+    animation: hc-dialog-enter var(--hc-motion-enter) var(--hc-motion-ease) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+#plantTissueDialog {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media print {
+#plantTissueDialog {
+    max-block-size: none;
+    overflow: visible;
+    box-shadow: none;
+  }
+}

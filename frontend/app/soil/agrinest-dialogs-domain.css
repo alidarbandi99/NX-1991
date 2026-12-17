@@ -1,0 +1,16 @@
+@media screen {
+:is(#soilBankPage) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    background: var(--ag-input);
+    color: var(--ag-text);
+    border-color: var(--ag-stem-border);
+    color-scheme: dark;
+  }
+}
+
+@media screen {
+#soilTestDialog #soilBankPage {
+    background: var(--ag-stem-panel);
+    color: var(--ag-text);
+    border-color: var(--ag-stem-border);
+  }
+}

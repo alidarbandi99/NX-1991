@@ -1,0 +1,19 @@
+@media screen {
+html[data-ui-layout="mobile"] :is(#soilTestDialog .sl-head) :is(h3, h4) {
+    min-inline-size: 0;
+    line-height: var(--ag-type-leading-1d2);
+    overflow-wrap: break-word;
+  }
+}
+
+@media screen {
+html[data-ui-layout="mobile"] :is(#soilTestDialog .sl-head) button {
+    min-inline-size: min(4rem, 36%);
+    line-height: var(--ag-type-leading-1d15);
+    overflow-wrap: break-word;
+  }
+}
+
+html[data-ui-layout="mobile"][dir="rtl"] :is(#soilTestDialog .sl-hero h2) {
+  line-height: var(--ag-type-leading-1d5);
+}

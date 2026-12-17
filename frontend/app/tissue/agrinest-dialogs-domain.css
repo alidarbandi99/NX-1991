@@ -1,0 +1,24 @@
+@media screen {
+:is(#tissueBankPage) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    background: var(--ag-input);
+    color: var(--ag-text);
+    border-color: var(--ag-stem-border);
+    color-scheme: dark;
+  }
+}
+
+@media screen {
+#plantTissueDialog #tissueBankPage {
+    background: var(--ag-stem-panel);
+    color: var(--ag-text);
+    border-color: var(--ag-stem-border);
+  }
+}
+
+@media screen {
+.app-shell :is([data-i18n="tissue.delete"], [data-action-tone="danger"]):not(:disabled) {
+    color: var(--ag-danger);
+    background: var(--ag-danger-panel);
+    border-color: var(--ag-danger-border);
+  }
+}

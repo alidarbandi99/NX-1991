@@ -1,0 +1,9 @@
+@media screen {
+html[data-ui-layout="mobile"] :is(#settingsActionDialog) {
+    inline-size: min(100% - 1rem, 34rem);
+    padding: clamp(0.6rem, 2.7vw, 0.9rem);
+    border: 1px solid var(--app-border);
+    border-radius: 0.9rem;
+    background: var(--app-surface, var(--ag-surface));
+  }
+}

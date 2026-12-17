@@ -140,8 +140,7 @@
   transform: translateY(1px);
 }
 
-.science-dialog,
-#plantTissueDialog {
+.science-dialog {
   max-block-size: min(90dvh, calc(100vh / var(--app-ui-scale) - 2rem));
   padding: clamp(1rem, 2.2vw, 1.75rem);
   border-radius: 18px;
@@ -150,15 +149,13 @@
   scrollbar-gutter: stable;
 }
 
-.science-dialog > h2,
-#plantTissueDialog > h2 {
+.science-dialog > h2 {
   margin-block: 0 0.75rem;
   font-size: var(--ag-type-size-clamp-1d2rem-2vw-1d5rem, clamp(1.2rem, 2vw, 1.5rem));
   color: var(--app-heading-text);
 }
 
-.science-dialog :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
-#plantTissueDialog :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+.science-dialog :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
   min-block-size: var(--hc-control-height);
   max-inline-size: 100%;
   padding: 0.55rem 0.7rem;
@@ -169,14 +166,12 @@
   font: inherit;
 }
 
-.science-dialog label,
-#plantTissueDialog label {
+.science-dialog label {
   color: var(--app-heading-text);
   line-height: var(--ag-type-leading-1d5, 1.5);
 }
 
-.science-dialog :is(button, summary),
-#plantTissueDialog :is(button, summary) {
+.science-dialog :is(button, summary) {
   min-block-size: var(--hc-control-height);
   max-inline-size: 100%;
   padding: 0.55rem 0.8rem;
@@ -185,8 +180,7 @@
   overflow-wrap: anywhere;
 }
 
-.science-dialog button:disabled,
-#plantTissueDialog button:disabled {
+.science-dialog button:disabled {
   background: var(--app-disabled-bg);
   color: var(--app-disabled-text);
   cursor: not-allowed;
@@ -211,17 +205,14 @@
     min-block-size: 72px;
   }
 
-  .science-dialog,
-  #plantTissueDialog {
+.science-dialog {
     width: min(96vw, calc(100vw / var(--app-ui-scale) - 1rem));
     max-width: 96vw;
     max-block-size: 92dvh;
     padding: 0.85rem;
   }
 
-
-  .science-dialog :is(button, input:not([type="checkbox"], [type="radio"]), select, textarea),
-  #plantTissueDialog :is(button, input:not([type="checkbox"], [type="radio"]), select, textarea) {
+.science-dialog :is(button, input:not([type="checkbox"], [type="radio"]), select, textarea) {
     min-block-size: 48px;
   }
 
@@ -234,8 +225,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .science-dialog[open],
-  #plantTissueDialog[open] {
+
+.science-dialog[open] {
     animation: hc-dialog-enter var(--hc-motion-enter) var(--hc-motion-ease) both;
   }
 }
@@ -253,10 +244,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workflow-step,
-  .context-tool-grid .context-tool,
-  .science-dialog,
-  #plantTissueDialog {
+
+.workflow-step,
+.context-tool-grid .context-tool,
+.science-dialog {
     animation: none;
     transition: none;
   }
@@ -267,8 +258,8 @@
 }
 
 @media print {
-  .science-dialog,
-  #plantTissueDialog {
+
+.science-dialog {
     max-block-size: none;
     overflow: visible;
     box-shadow: none;

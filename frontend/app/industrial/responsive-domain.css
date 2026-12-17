@@ -1,0 +1,20 @@
+@media screen and (width <= 600px) {
+:is(#stockSolutionPanel) :is(button, label, h2, h3, p, small, [role="status"]) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (width <= 600px) {
+:is(#stockSolutionPanel) button {
+    white-space: normal;
+    line-height: var(--ag-type-leading-1d25);
+  }
+}
+
+@media screen and (width <= 600px) {
+:is(#stockSolutionPanel) :is(input, select, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}

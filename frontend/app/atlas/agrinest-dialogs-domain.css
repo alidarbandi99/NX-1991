@@ -1,0 +1,26 @@
+@media screen {
+#mobileAtlas .atlas-compact-dialog[open] {
+    --app-surface: var(--ag-stem-panel);
+    --app-panel: var(--ag-stem-panel);
+    --app-panel-soft: var(--ag-stem-soft);
+    --app-text: var(--ag-text);
+    --app-muted: var(--ag-muted);
+    --app-border: var(--ag-stem-border);
+    --app-input-bg: var(--ag-input);
+    --app-input-border: var(--ag-stem-border);
+
+    background: var(--ag-background);
+    border: 1px solid var(--ag-stem-border);
+    color: var(--ag-text);
+    color-scheme: dark;
+    box-shadow: 0 18px 50px color-mix(in srgb, var(--ag-background) 72%, transparent);
+  }
+}
+
+@media screen {
+.atlas-location-picker:not([hidden]) {
+    background: var(--ag-stem-panel);
+    color: var(--ag-text);
+    border-color: var(--ag-stem-border);
+  }
+}

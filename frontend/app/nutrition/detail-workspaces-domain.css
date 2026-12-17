@@ -1,0 +1,29 @@
+@media screen {
+html[data-ui-layout="mobile"] :is(#nutritionDetailDialog) {
+    inline-size: min(100% - 1rem, 34rem);
+    padding: clamp(0.6rem, 2.7vw, 0.9rem);
+    border: 1px solid var(--app-border);
+    border-radius: 0.9rem;
+    background: var(--app-surface, var(--ag-surface));
+  }
+}
+
+@media screen {
+html[data-ui-layout="mobile"] :is(#nutritionDetailDialog) .detail-dialog-heading {
+    min-inline-size: 0;
+    padding-block: 0.25rem 0.45rem;
+    border-block-end: 1px solid var(--app-border);
+  }
+}
+
+@media screen {
+html[data-ui-layout="mobile"] :is(#nutritionDetailDialog) .detail-dialog-heading h2 {
+    font-size: var(--ag-type-size-clamp-1d05rem-4d2vw-1d35rem);
+    line-height: var(--ag-type-leading-1d2);
+    overflow-wrap: anywhere;
+  }
+}
+
+html[data-ui-layout="mobile"][dir="rtl"] :is(#nutritionOverview #nutritionTitle) {
+  line-height: var(--ag-type-leading-1d5);
+}

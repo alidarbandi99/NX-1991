@@ -1,0 +1,5 @@
+@media screen {
+html[data-ui-layout="mobile"] :is(#waterLab) {
+    padding-block-start: 4px;
+  }
+}

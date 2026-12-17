@@ -1,23 +1,4 @@
 @media screen {
-  html[data-ui-layout="mobile"] :is(#landAssessmentDialog, #nutritionDetailDialog, #settingsActionDialog) {
-    inline-size: min(100% - 1rem, 34rem);
-    padding: clamp(0.6rem, 2.7vw, 0.9rem);
-    border: 1px solid var(--app-border);
-    border-radius: 0.9rem;
-    background: var(--app-surface, var(--ag-surface));
-  }
-
-  html[data-ui-layout="mobile"] :is(#landAssessmentDialog, #nutritionDetailDialog) .detail-dialog-heading {
-    min-inline-size: 0;
-    padding-block: 0.25rem 0.45rem;
-    border-block-end: 1px solid var(--app-border);
-  }
-
-  html[data-ui-layout="mobile"] :is(#landAssessmentDialog, #nutritionDetailDialog) .detail-dialog-heading h2 {
-    font-size: var(--ag-type-size-clamp-1d05rem-4d2vw-1d35rem);
-    line-height: var(--ag-type-leading-1d2);
-    overflow-wrap: anywhere;
-  }
 
 
   html[data-ui-layout="mobile"] :is(.stock-form-section, .land-panel, #waterLab .wl-sample-info, #soilTestDialog fieldset, #plantTissueDialog fieldset, #mobileSettings .rail-settings) {
@@ -35,18 +16,6 @@
   html[data-ui-layout="mobile"] :is(.stock-form-section, .land-panel, #waterLab .wl-sample-info, #soilTestDialog fieldset, #plantTissueDialog fieldset, #mobileSettings .rail-settings) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
     inline-size: 100%;
     min-inline-size: 0;
-  }
-
-  html[data-ui-layout="mobile"] :is(#waterLab .wl-section-heading, #soilTestDialog .sl-head, #plantTissueDialog .tm-head, #industrialOverview .section-head) :is(h3, h4) {
-    min-inline-size: 0;
-    line-height: var(--ag-type-leading-1d2);
-    overflow-wrap: break-word;
-  }
-
-  html[data-ui-layout="mobile"] :is(#waterLab .wl-section-heading, #soilTestDialog .sl-head, #plantTissueDialog .tm-head, #industrialOverview .section-head) button {
-    min-inline-size: min(4rem, 36%);
-    line-height: var(--ag-type-leading-1d15);
-    overflow-wrap: break-word;
   }
 
   html[data-ui-layout="mobile"][data-booting][data-startup-preview] #appStartup {
@@ -68,11 +37,6 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-}
-
-
-html[data-ui-layout="mobile"][dir="rtl"] :is(#mobileAtlasTitle, #soilTestDialog .sl-hero h2, #waterLab #waterLabTitle, #nutritionOverview #nutritionTitle) {
-  line-height: var(--ag-type-leading-1d5);
 }
 
 

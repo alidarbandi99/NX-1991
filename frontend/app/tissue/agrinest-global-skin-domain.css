@@ -1,0 +1,38 @@
+@media screen {
+:is(#plantTissueDialog .tm-hero) {
+    border-radius: var(--ag-hero-radius);
+    border-color: var(--ag-border);
+    box-shadow: none;
+  }
+}
+
+@media screen {
+:is(#plantTissueDialog .tm-hero h2) {
+    color: var(--ag-module-accent);
+    font-size: var(--ag-hero-title-size);
+    line-height: var(--ag-type-leading-1d35);
+    overflow-wrap: break-word;
+  }
+}
+
+@media screen {
+:is(#plantTissueDialog .tm-hero p) {
+    color: var(--ag-muted);
+    font-size: var(--ag-hero-caption-size);
+    line-height: var(--ag-hero-caption-leading);
+  }
+}
+
+@media screen {
+:is(#plantTissueDialog .tm-tabs) {
+    border-radius: var(--ag-tab-radius);
+    box-shadow: none;
+  }
+}
+
+@media screen {
+:is(#plantTissueDialog .tm-tabs button) {
+    border-radius: var(--ag-tab-item-radius);
+    overflow-wrap: break-word;
+  }
+}

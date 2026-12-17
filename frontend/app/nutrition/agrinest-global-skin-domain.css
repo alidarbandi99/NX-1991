@@ -1,0 +1,24 @@
+@media screen {
+:is(#nutritionOverview .nutrition-toolbar) {
+    border-radius: var(--ag-hero-radius);
+    border-color: var(--ag-border);
+    box-shadow: none;
+  }
+}
+
+@media screen {
+:is(#nutritionOverview #nutritionTitle) {
+    color: var(--ag-module-accent);
+    font-size: var(--ag-hero-title-size);
+    line-height: var(--ag-type-leading-1d35);
+    overflow-wrap: break-word;
+  }
+}
+
+@media screen {
+:is(#nutritionOverview .nutrition-hero-copy small) {
+    color: var(--ag-muted);
+    font-size: var(--ag-hero-caption-size);
+    line-height: var(--ag-hero-caption-leading);
+  }
+}
