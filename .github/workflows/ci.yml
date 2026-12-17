@@ -51,11 +51,40 @@ jobs:
           PIP_CONSTRAINT: constraints-release.txt
         run: python -m pip install --dry-run . pyinstaller
 
+      - name: Verify installed wheel assets in a clean environment
+        run: |
+          set -euo pipefail
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/agrinest-wheel" .
+          python -m venv "$RUNNER_TEMP/agrinest-wheel-env"
+          "$RUNNER_TEMP/agrinest-wheel-env/bin/python" -m pip install --no-deps "$RUNNER_TEMP"/agrinest-wheel/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/agrinest-wheel-env/bin/python" - <<'PY'
+          import sys
+          from importlib.util import find_spec
+          from pathlib import Path
+
+          root = Path(sys.prefix)
+          required = (
+              "frontend/index.html",
+              "frontend/preferences.json",
+              "frontend/favicon.svg",
+              "frontend/references/plagron.html",
+              "frontend/vendor/geotiff.js",
+              "frontend/vendor/geotiff.LICENSE.txt",
+              "frontend/vendor/proj4.js",
+              "frontend/vendor/proj4.LICENSE.txt",
+          )
+          missing = [name for name in required if not (root / name).is_file()]
+          assert not missing, f"Missing installed frontend assets: {missing}"
+          assert find_spec("api.app") is not None, "Installed launcher API is missing"
+          print("INSTALLED_WHEEL_ASSETS_OK", len(required))
+          PY
+
   tests:
     name: Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-22.04
     # Full browser and scientific matrix exceeded 15 minutes on both Python runners.
-    timeout-minutes: 40
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -88,8 +117,28 @@ jobs:
             python3-gi \
             python3-gi-cairo
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install locked browser test dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          echo "HORTICALC_BROWSER_PATH=$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+
       - name: Run tests
         run: python scripts/test.py -q
+
+      - name: Repeat browser state regression (three independent executions)
+        run: |
+          status=0
+          for trial in 1 2 3; do
+            echo "BROWSER_TRIAL=$trial"
+            .venv/bin/python -m pytest -s -q tests/test_frontend_browser_smoke.py -k state_smoke || status=1
+          done
+          exit "$status"
 
       - name: Generate the validated chemical catalogue migration files
         if: matrix.python-version == '3.13'
