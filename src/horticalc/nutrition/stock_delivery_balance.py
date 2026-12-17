@@ -4,8 +4,8 @@ import math
 
 from .analysis_v1 import compute_solution, normalize_water_profile
 from .assay_v1 import ALLOWED_TARGET_KEYS
-from ..validation import non_negative_float, positive_float
-from ..validation import parse_measured_value as parse_water_value
+from .validation import non_negative_float, positive_float
+from .validation import parse_measured_value as parse_water_value
 from .water_evidence import WaterValue, validate_water_values
 from .stock_models import StockWater
 

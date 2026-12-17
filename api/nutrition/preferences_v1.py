@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
-from api.science_payload import MAX_COLLECTION_ITEMS, MAX_MAPPING_ITEMS, MAX_NAME_LENGTH, InputNumber
+from api.nutrition.payload_v1 import MAX_COLLECTION_ITEMS, MAX_MAPPING_ITEMS, MAX_NAME_LENGTH, InputNumber
 from horticalc.nutrition.solver_history import MAX_SOLVER_HISTORY_LIMIT
 
 

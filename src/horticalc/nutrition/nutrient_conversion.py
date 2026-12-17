@@ -9,7 +9,7 @@ from .chemistry import FORM_ELEMENT_RULES, N_MOLECULE_FORMS, OXIDE_ELEMENT_FORMS
 
 def _mm(mm: Dict[str, float], key: str) -> float:
     if key not in mm:
-        raise KeyError(f"Molar mass missing for '{key}' (data/molar_masses.yml)")
+        raise KeyError(f"Molar mass missing for '{key}' (data/nutrition/molar_masses.yml)")
     return float(mm[key])
 
 

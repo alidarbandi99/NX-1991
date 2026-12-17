@@ -15,7 +15,7 @@ from functools import lru_cache
 from hashlib import sha256
 from importlib.resources import files
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Callable, Dict
 
 import yaml
 
@@ -26,15 +26,13 @@ from ..reference_io import MAX_YAML_BYTES as MAX_YAML_BYTES
 from ..reference_io import MAX_YAML_DEPTH as MAX_YAML_DEPTH
 from ..reference_io import MAX_YAML_NODES as MAX_YAML_NODES
 from ..reference_io import BoundedSafeLoader as BoundedSafeLoader
-from ..reference_io import _float_mapping as _float_mapping
 from ..reference_io import _load_yaml as _load_yaml
 from ..reference_io import _require_finite_numbers as _require_finite_numbers
-from ..reference_io import load_molar_masses as load_molar_masses
 from ..reference_io import safe_load_yaml as safe_load_yaml
 from .chemistry import material_fingerprint
-from ..validation import finite_float as _finite_float
-from ..validation import percentage_float as _percentage_float
-from ..validation import positive_float as _positive_float
+from .validation import finite_float as _finite_float
+from .validation import percentage_float as _percentage_float
+from .validation import positive_float as _positive_float
 from .water_evidence import WaterValue, validate_water_values
 from .chemistry import COMP_COLS
 from .chemistry import Fertilizer as Fertilizer
@@ -1053,3 +1051,19 @@ def save_nutrient_solution(
 
 def save_recipe(path: Path, data: dict) -> None:
     _save_yaml(path, _convert_resource_references(path, dict(data)))
+
+def _float_mapping(
+    data: dict,
+    location: str,
+    validate_value: Callable[[Any, str], float] = _finite_float,
+) -> Dict[str, float]:
+    if not isinstance(data, dict):
+        raise ValueError(f"{location} must be a mapping")
+    return {str(key): validate_value(value, f"{location}.{key}") for key, value in data.items()}
+
+
+def load_molar_masses(path: Path | None = None) -> Dict[str, float]:
+    if path is None:
+        path = paths.app_root() / "data" / "nutrition" / "molar_masses.yml"
+    data = _load_yaml(path)
+    return _float_mapping(data, f"{path}: molar masses", _positive_float)

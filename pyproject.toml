@@ -62,7 +62,7 @@ include = ["horticalc", "horticalc.*", "api", "api.*"]
 "horticalc.tissue" = ["*.json"]
 "horticalc.soil" = ["*.json"]
 
-"horticalc.science_reference" = ["soil_threshold_bank.json"]
+"horticalc.water_lab" = ["*.json"]
 "horticalc.science_reference.climate_core" = ["*.json"]
 
 [tool.setuptools.dynamic]
@@ -96,7 +96,7 @@ version = {attr = "horticalc.__version__"}
 "frontend/fonts" = ["frontend/fonts/*.woff2", "frontend/fonts/OFL.txt"]
 "frontend/runtime" = ["frontend/runtime/*.js"]
 "data" = ["data/*.yml"]
-"data/nutrition" = ["data/nutrition/*.csv", "data/nutrition/*.json"]
+"data/nutrition" = ["data/nutrition/*.csv", "data/nutrition/*.json", "data/nutrition/*.yml"]
 "data/water_profiles" = ["data/water_profiles/*.yml"]
 "data/nutrient_solutions" = ["data/nutrient_solutions/*.yml"]
 "recipes" = ["recipes/*.yml"]

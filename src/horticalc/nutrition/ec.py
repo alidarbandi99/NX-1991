@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import Dict, Iterable
 
-from ..validation import finite_float, non_negative_float, positive_float
+from .validation import finite_float, non_negative_float, positive_float
 
 
 @dataclass(frozen=True)

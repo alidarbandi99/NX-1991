@@ -3,7 +3,10 @@
 
 from fastapi import APIRouter
 
-from api.science_payload import SciencePayload, science_input_errors
+from pydantic import BaseModel, ConfigDict
+from typing import Any
+
+from api.response_fields import request_input_errors
 from horticalc.soil.soil_expert_report import BANK as SOIL_EXPERT_BANK
 from horticalc.soil.soil_interpreter import ELEMENTS, METALS_BANK, NAMES, PROPERTIES, diagnose_manual
 from horticalc.soil.soil_report_en import english_report, name_en
@@ -12,6 +15,11 @@ from horticalc.soil.soil_threshold_engine import BANK
 SESSION_PREFIXES = ("/soil-test",)
 
 router = APIRouter()
+
+
+class SoilPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    data: dict[str, Any]
 
 
 @router.get("/soil-test/schema")
@@ -55,8 +63,8 @@ def soil_schema() -> dict:
 
 
 @router.post("/soil-test/diagnose")
-def soil_test(payload: SciencePayload) -> dict:
-    with science_input_errors(raw_mapping=True):
+def soil_test(payload: SoilPayload) -> dict:
+    with request_input_errors(raw_mapping=True):
         result = diagnose_manual(payload.data)
         result["report_en"] = english_report(result)
         return result

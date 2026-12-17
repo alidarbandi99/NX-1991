@@ -1,8 +1,10 @@
 import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { waterInputUnits } from "./recipe_units.js";
-import { applyNonnegativeStep, qs, syncSelectedOptionTitle, dispatchControlEvent } from "../dom.js";
-import { parseAssayInput, chemicalSubscripts } from "../formatting.js";
+import { qs, syncSelectedOptionTitle, dispatchControlEvent } from "../dom.js";
+import { applyNonnegativeStep } from "./fertilizer_controls.js";
+import { parseAssayInput } from "../formatting.js";
+import { chemicalSubscripts } from "./nutrition_value_format.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 import { createNutritionWaterSummary } from "./nutrition_water_summary.js";
 

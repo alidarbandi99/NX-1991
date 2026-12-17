@@ -1,3 +1,4 @@
+import { storageGet, storageSet } from "../storage.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { createLatestRequestGate } from "../../request_gate.js";
 import { numberFormatter } from "../formatting.js";
@@ -5,7 +6,6 @@ import { dateFormatter } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
 import { createSoilMeasurements } from "./soil_measurements.js";
 import { downloadBlob, downloadText, downloadJson } from "../download.js";
-import { bindFormDraft, draftFields } from "../form_draft.js";
 import { mountSoilMobile } from "./soil_mobile.js";
 import { soilReportPdf } from "./soil_report_pdf.js";
 import { renderSoilDocument, soilText, printSoil } from "./soil_report_document.js";
@@ -305,4 +305,38 @@ export function register({ api, shell, i18n }) {
     view(view) { if (view === "soil") page.activateSoil(); },
     detail(view, key) { if (view === "soil") page.renderSoilTab(key); },
   };
+}
+
+// Keep provisional form text separate from saved samples and scientific results.
+function bindFormDraft(key, root, controls, { onFailure = () => {} } = {}) {
+  const fields = () => Object.entries(typeof controls === "function" ? controls() : controls);
+  const saved = storageGet(key, null);
+  let failed = false;
+
+  function restore(name) {
+    const field = fields().find(([key]) => key === name)?.[1];
+    const value = saved?.[name];
+    if (!field || typeof value !== "string") return;
+    if (field.tagName === "SELECT" && !Array.from(field.options).some(option => option.value === value)) return;
+    field.value = value;
+  }
+
+  function save() {
+    const values = Object.fromEntries(fields().map(([name, input]) => [name, input.value]));
+    const savedSuccessfully = storageSet(key, values);
+    if (!savedSuccessfully && !failed) onFailure();
+    failed = !savedSuccessfully;
+  }
+
+  for (const [name] of fields()) restore(name);
+  function onEdit(event) {
+    if (fields().some(([, input]) => input === event.target)) save();
+  }
+  root.addEventListener("input", onEdit);
+  root.addEventListener("change", onEdit);
+  return { restore, save };
+}
+
+function draftFields(ids) {
+  return Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
 }

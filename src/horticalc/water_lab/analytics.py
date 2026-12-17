@@ -1,6 +1,8 @@
-"""Source-water analytics. All ionic equivalents use the shared molar-mass bank."""
+"""Source-water analytics. All ionic equivalents use the Water Laboratory molar-mass bank."""
 
 import math
+import json
+from pathlib import Path
 
 IWQI_SOURCE = "https://periodicos.ufc.br/revistacienciaagronomica/article/view/84024"
 IWQI_TABLE = "https://www.mdpi.com/2073-4441/15/13/2488"
@@ -186,3 +188,7 @@ def analyze_water_chemistry(values, metrics, conflicts, use, mm):
         "clogging_source": FAO_SOURCE,
         "sar": sar,
     }
+
+
+def load_molar_masses():
+    return json.loads(Path(__file__).with_name("molar_masses.json").read_text(encoding="utf-8"))

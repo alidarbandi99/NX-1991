@@ -1,7 +1,8 @@
 import { qs } from "../dom.js";
 import { volumeFromLiters, volumeInLiters } from "../units.js";
 import { DEFAULT_LITERS } from "./constants.js";
-import { parseAssayInput, parseDecimalInput, formatVolumeValue, formatFixedDecimal } from "../formatting.js";
+import { parseAssayInput, parseDecimalInput, formatFixedDecimal } from "../formatting.js";
+import { formatVolumeValue } from "./nutrition_value_format.js";
 
 // Persisted mol_l denotes millimoles. Keep mole_l distinct for existing samples.
 export const waterInputUnits = Object.freeze({

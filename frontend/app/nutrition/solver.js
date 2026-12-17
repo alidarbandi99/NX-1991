@@ -7,12 +7,8 @@ import { buildNutritionPayload, nutritionApiRequest, nutritionDeliverySettings, 
 import { FALLBACK_SOLVER_CONFIG_DEFINITIONS, LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX, NUTRIENT_FORMATTER, SOLVER_AUTO_APPLY_KEY, SUMMARY_COLUMN_ORDER } from "./constants.js";
 import { qs } from "../dom.js";
 import { fertilizerSelectionLabel } from "./fertilizer_identity.js";
-import {
-  formatNumber,
-  formatScaleFactor,
-  normalizeDecimalInputElement,
-  parseDecimalInput,
-} from "../formatting.js";
+import { formatNumber, normalizeDecimalInputElement, parseDecimalInput } from "../formatting.js";
+import { formatScaleFactor } from "./nutrition_value_format.js";
 import { createSolutionChemistryView } from "./solution_chemistry_view.js";
 import { createSolverEconomicsView } from "./solver_economics_view.js";
 import { createInventoryControls } from "./inventory_controls.js";

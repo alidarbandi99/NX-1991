@@ -1,4 +1,4 @@
-import { recordArchive, storageGet, storageSet } from "../storage.js";
+import { readStoredJson, writeStoredJson, storageGet, storageSet } from "../storage.js";
 
 // Keep the historical key so existing dashboard readings remain available.
 const latestReadingKey = "horticalc.dashboard.climate.v1";
@@ -39,3 +39,26 @@ export const cloudReports = climateArchive(
   "horticalc.climate.aiReports.v1",
   row => typeof row.saved_at === "string" && row.report,
 );
+
+// Module owners supply the existing versioned key and any stricter row contract.
+// A failed read must never turn into permission to overwrite the original archive.
+function recordArchive(key, valid = () => true) {
+  function validate(rows) {
+    if (!Array.isArray(rows) || !rows.every(row =>
+      row && typeof row === "object" && !Array.isArray(row) && valid(row))) {
+      throw new Error("Invalid archive: " + key);
+    }
+    return rows;
+  }
+  function read() {
+    return validate(readStoredJson(key, []));
+  }
+  function write(rows) {
+    read();
+    writeStoredJson(key, validate(rows));
+  }
+  function tryWrite(rows) {
+    try { write(rows); return true; } catch { return false; }
+  }
+  return Object.freeze({ read, write, tryWrite });
+}

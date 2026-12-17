@@ -4,13 +4,10 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Any, Callable, Dict
+from typing import Any
 
 import yaml
 
-from . import paths
-from .validation import finite_float as _finite_float
-from .validation import positive_float as _positive_float
 
 MAX_YAML_BYTES = 1_048_576
 
@@ -79,20 +76,3 @@ def _load_yaml(path: Path) -> dict:
         raise ValueError(f"{path} must contain a YAML mapping")
     _require_finite_numbers(payload, str(path))
     return payload
-
-
-def _float_mapping(
-    data: dict,
-    location: str,
-    validate_value: Callable[[Any, str], float] = _finite_float,
-) -> Dict[str, float]:
-    if not isinstance(data, dict):
-        raise ValueError(f"{location} must be a mapping")
-    return {str(key): validate_value(value, f"{location}.{key}") for key, value in data.items()}
-
-
-def load_molar_masses(path: Path | None = None) -> Dict[str, float]:
-    if path is None:
-        path = paths.app_root() / "data" / "molar_masses.yml"
-    data = _load_yaml(path)
-    return _float_mapping(data, f"{path}: molar masses", _positive_float)

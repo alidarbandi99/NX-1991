@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 from .assay_v1 import Fertilizer
-from ..validation import positive_float
+from .validation import positive_float
 from .stock_compatibility import CHELATES, _family, _pair_risks, magnesium_phosphate_condition, metal_form
 from .stock_models import Assignment
 from .stock_solubility import preparation_solubility_screen

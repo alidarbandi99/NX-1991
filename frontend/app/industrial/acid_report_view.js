@@ -1,7 +1,7 @@
 import { createTextElement } from "../dom.js";
 import { downloadBlob } from "../download.js";
-import { industrialText } from "./industrial_display.js";
-import { storageBackend, readStoredJson, storageSet, isStoredFingerprint as isFingerprint } from "../storage.js";
+import { industrialText, isStoredFingerprint as isFingerprint } from "./industrial_display.js";
+import { storageBackend, readStoredJson, storageSet } from "../storage.js";
 
 const key = "horticalc.acid_simulation_report.v1";
 const columns = [

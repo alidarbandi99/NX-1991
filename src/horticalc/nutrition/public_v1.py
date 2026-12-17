@@ -9,7 +9,7 @@ from .. import __version__
 from .chemistry import material_fingerprint
 from ..snapshot_identity import snapshot_fingerprint
 from ..units import CANONICAL_LIQUID_DOSE_UNIT, CANONICAL_SOLID_DOSE_UNIT
-from ..validation import non_negative_float, positive_float
+from .validation import non_negative_float, positive_float
 
 
 def calculation_identity_v1(recipe, water, materials, molar_masses):

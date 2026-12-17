@@ -1,5 +1,6 @@
 import { appendFertilizerIdentity } from "./fertilizer_controls.js";
-import { numericStepControl, qs, createTextElement } from "../dom.js";
+import { qs, createTextElement } from "../dom.js";
+import { numericStepControl } from "./fertilizer_controls.js";
 import { parseAssayInput } from "../formatting.js";
 import { storageGet, storageSet } from "../storage.js";
 

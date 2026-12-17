@@ -7,7 +7,10 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 
 from api.climate.cloud import router as cloud_router
-from api.science_payload import SciencePayload, science_input_errors
+from pydantic import BaseModel, ConfigDict
+from typing import Any
+
+from api.response_fields import request_input_errors
 from horticalc.paths import user_dir
 from horticalc.science_reference.climate_core.climate_monitor import analyze_climate_timeseries, climate_capabilities
 from horticalc.science_reference.climate_core.dynamics import ClimateScenario, VentilationPlan, simulate, vent_plan
@@ -22,6 +25,11 @@ from horticalc.science_reference.climate_core.thermal_screen import ThermalScree
 SESSION_PREFIXES = ("/climate",)
 
 router = APIRouter()
+
+
+class ClimatePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    data: dict[str, Any]
 
 
 @router.post("/climate/manual-reading")
@@ -56,8 +64,8 @@ def climate_journal_day(
 
 
 @router.post("/climate/analyze")
-def climate_analyze(payload: SciencePayload) -> dict:
-    with science_input_errors(raw_mapping=True):
+def climate_analyze(payload: ClimatePayload) -> dict:
+    with request_input_errors(raw_mapping=True):
         return analyze_climate_timeseries(payload.data)
 
 
@@ -78,13 +86,13 @@ def climate_light_schema() -> dict:
 
 @router.post("/climate/light")
 def climate_light(payload: LightPlan) -> dict:
-    with science_input_errors():
+    with request_input_errors():
         return calculate_light(payload)
 
 
 @router.post("/climate/engineering")
 def climate_engineering(payload: GreenhouseBalance) -> dict:
-    with science_input_errors():
+    with request_input_errors():
         return greenhouse_balance(payload)
 
 
@@ -121,12 +129,17 @@ def climate_photoperiod(payload: SolarRequest) -> dict:
             )
         except (ValueError, OSError) as exc:
             raise HTTPException(503, detail="Climate journal storage unavailable") from exc
-        with science_input_errors():
+        with request_input_errors():
             results.append(analyze_solar_day(payload, row, entries))
     return {"schema_version": 1, "days": results, "inputs": payload.model_dump(), "automatic_actuator_commands": []}
 
 
 # Compose the feature once; keep direct endpoint owners independently inspectable.
 feature_router = APIRouter()
+
+
+class ClimatePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    data: dict[str, Any]
 feature_router.include_router(router)
 feature_router.include_router(cloud_router)

@@ -2,7 +2,7 @@
 
 import math
 
-from ..validation import non_negative_float
+from .validation import non_negative_float
 from .material_quality import audit_material, material_family
 from .nutrient_diagnostics import target_deltas as target_deltas
 from .public_v1 import delivery_snapshot_v1

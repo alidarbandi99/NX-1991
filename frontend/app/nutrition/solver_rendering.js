@@ -4,7 +4,8 @@ import { solverTargetRow } from "./solver_result_rows.js";
 import { appendFertilizerIdentity } from "./fertilizer_controls.js";
 import { formatFixedDecimal, parseAssayInput } from "../formatting.js";
 import { DEFAULT_TARGET_PRIORITY, isPrioritizedModel, normalizedPriority } from "./solver_presentation.js";
-import { bindNonnegativeInput, numericStepControl, createTextElement } from "../dom.js";
+import { createTextElement } from "../dom.js";
+import { bindNonnegativeInput, numericStepControl } from "./fertilizer_controls.js";
 import { fertilizerSelectionLabel } from "./fertilizer_identity.js";
 
 const NITROGEN_KEYS = ["N_total", "N_NO3", "N_NH4", "N_UREA"];

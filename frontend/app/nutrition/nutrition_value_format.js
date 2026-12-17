@@ -51,3 +51,22 @@ export function formatNutrientValue(key, value) {
 export function formatOxideValue(key, value) {
   return formatByBasis(key, value, oxideIntegerKeys, oxideTraceKeys);
 }
+
+export function formatVolumeValue(value, { compact = false } = {}) {
+  if (!Number.isFinite(value)) return "";
+  // Read-only history summaries retain their compact precision, but never
+  // round a nonzero quantity to zero. Editable quantities keep full precision.
+  if (compact) {
+    const rounded = Math.round(value * 10000) / 10000;
+    if (Number.isFinite(rounded) && (rounded !== 0 || value === 0)) return String(rounded);
+  }
+  return String(Number(value.toPrecision(15)));
+}
+
+export function formatScaleFactor(value) {
+  return `${value.toFixed(2)}x`;
+}
+
+export function chemicalSubscripts(caption) {
+  return caption.replace(/[0-9]/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]);
+}

@@ -15,8 +15,10 @@ from pydantic import BaseModel
 from horticalc.paths import app_root, user_dir, user_preferences_path
 from horticalc.atomic_storage import atomic_write_text
 from horticalc.reference_io import _require_finite_numbers
-from api.science_payload import MAX_NAME_LENGTH
 from api.settings.preferences_v1 import load_preference_options, preference_updates
+
+
+MAX_NAME_LENGTH = 200
 
 
 class PreferencesPayload(BaseModel, extra="forbid"):

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from math import isfinite
 
-from ..validation import non_negative_float
+from .validation import non_negative_float
 from .chemistry import ALLOWED_TARGET_KEYS
 from .nutrient_diagnostics import WATER_EVIDENCE
 from .nutrition_water import normalize_water_profile

@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from ..validation import non_negative_float, percentage_float, positive_float, unique_strings
+from .validation import non_negative_float, percentage_float, positive_float, unique_strings
 from .water_evidence import validate_water_values
 from .chemistry import ALLOWED_TARGET_KEYS
 from .inventory_uncertainty import validate_inventory_options

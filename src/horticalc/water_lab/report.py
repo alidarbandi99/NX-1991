@@ -1,7 +1,12 @@
 """Input unit normalization and general laboratory interpretation of irrigation water."""
 
+from __future__ import annotations
+
+import math
+from typing import Any
+
 from horticalc.water_lab.thresholds import BANK, classify
-from horticalc.validation import parse_measured_value as parse_water_value
+
 
 # Only chemically specified species with unambiguous ionic charges.
 EQUIVALENT_CHARGES = {
@@ -27,7 +32,7 @@ def normalize_water_measurements(measurements, units, canonical, mm):
     normalized, original = {}, {}
     for key, raw in measurements.items():
         unit = units.get(key, canonical[key])
-        value = parse_water_value(raw, key)
+        value = parse_measured_value(raw, key)
         original[key] = {"value": value, "unit": unit}
         if unit == canonical[key]:
             normalized[key] = value
@@ -87,3 +92,57 @@ def laboratory_water_report(values, analytics, use):
                 "status": "review" if abs(percent) > 10 else "within_screen",
             }
     return {"rows": rows, "reference": "royan_water_report_examples", "balance": balance}
+
+
+def finite_float(value: Any, location: str) -> float:
+    if isinstance(value, bool):
+        raise ValueError(f"{location} must be numeric")
+    try:
+        numeric_value = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{location} must be numeric") from exc
+    if not math.isfinite(numeric_value):
+        raise ValueError(f"{location} must be finite")
+    return numeric_value
+
+
+def positive_float(value: Any, location: str) -> float:
+    numeric_value = finite_float(value, location)
+    if numeric_value <= 0.0:
+        raise ValueError(f"{location} must be > 0 (greater than zero)")
+    return numeric_value
+
+
+def non_negative_float(value: Any, location: str) -> float:
+    numeric_value = finite_float(value, location)
+    if numeric_value < 0.0:
+        raise ValueError(f"{location} must be >= 0")
+    return numeric_value
+
+
+def parse_measured_value(value: object, key: str) -> float | str | None:
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        raise ValueError(f"Invalid value for {key}")
+    if isinstance(value, str):
+        token = value.strip()
+        if token.casefold() in {"unknown", "not measured", "nd"}:
+            return "unknown"
+        if token.casefold() == "trace":
+            return "Trace"
+        if token.startswith("<"):
+            limit = positive_float(token[1:].strip(), key)
+            # Keep the existing canonical form only when it round-trips exactly.
+            # The default :g format otherwise silently rounds to six digits.
+            compact = f"{limit:g}"
+            return "<" + (compact if float(compact) == limit else repr(limit))
+    return non_negative_float(value, key)
+
+
+def measurement_status(value: float | str | None) -> str:
+    if value is None or value == "unknown":
+        return "unknown"
+    if isinstance(value, str):
+        return "below_detection_limit" if value.startswith("<") else "trace"
+    return "explicit_zero" if value == 0 else "reported_value"

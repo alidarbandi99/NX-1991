@@ -33,7 +33,7 @@ from horticalc.nutrition.recommendation import recommend_fertilizers
 from horticalc.nutrition.solver_history import DEFAULT_SOLVER_HISTORY_LIMIT, trim_solver_history
 from horticalc.nutrition.solver_selection import screen_fertilizer_selection
 from horticalc.nutrition.paths import PortableLayout, ensure_portable_layout
-from api.science_payload import _validation_details
+from api.response_fields import _validation_details
 from fastapi import APIRouter
 from api.nutrition.preferences_v1 import NutritionPreferencesV1, nutrition_updates
 

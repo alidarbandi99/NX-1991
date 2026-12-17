@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TypeAlias
 
-from ..validation import parse_measured_value
+from .validation import parse_measured_value
 from .chemistry import ALLOWED_WATER_KEYS
 
 WaterValue: TypeAlias = float | str | None

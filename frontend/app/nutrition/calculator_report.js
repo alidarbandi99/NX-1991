@@ -3,7 +3,8 @@ import { nutritionIonColumnLabel, nutritionOxideColumnLabel } from "../../i18n/n
 import { formatOxideValue } from "./nutrition_value_format.js";
 import { nutritionIonBalanceRows } from "./nutrition_result_values.js";
 import { ION_FORMATTER, NUTRIENT_FORMATTER, NITROGEN_COLUMNS, SUMMARY_COLUMN_ORDER } from "./constants.js";
-import { buildAlignedRows, formatNumber } from "../formatting.js";
+import { formatNumber } from "../formatting.js";
+import { buildAlignedRows } from "./nutrition_report_format.js";
 import { sidebarRatioRows } from "./nutrient_display.js";
 
 const nutrientFormatter = NUTRIENT_FORMATTER;

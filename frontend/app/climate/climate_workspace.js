@@ -10,7 +10,6 @@ const element = (tag, value) => createElement(tag, "", value);
 import { mountClimateQuickEdit } from "./climate_quick_edit.js";
 import { cultivationOrStageLabel } from "../../i18n/runtime.js";
 const allGrowingMediaChoices = () => ["bark","coir","dwc","inert","nft","organic","organicDrainage","organicEbb","perlite","pineBark","rockwool","soil","water","coirPerlite"];
-import { bindFormDraft, draftFields } from "../form_draft.js";
 import { bindClimateOverview, renderClimateOverview, revealClimateControl, renderReferences, mountEquipment, selectClimateDetail } from "./climate_overview.js";
 import { climateText, settingsLabel } from "./climate_v4_messages.js";
 import { mountTargetPicker, selectedClimateReference } from "./climate_target_picker.js";
@@ -23,7 +22,7 @@ import { mountClimateSensors } from "./climate_sensors.js";
 import { climateMeasurementFields as fields, collectClimateReports, readClimateDayV1, climateDefaultReading, lightPairs } from "./climate_shared_context.js";
 import { createClimateSession } from "./climate_session.js";
 import { mountApprovedSettings } from "./climate_approved_settings.js";
-import { storageGet } from "../storage.js";
+import { storageGet, storageSet } from "../storage.js";
 import { saveLatestClimateReading } from "./report_archive.js";
 import { canvasLabelFont } from "../typography.js";
 import { climateNavigationEvents } from "./climate_routes.js";
@@ -576,4 +575,38 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   });
   clearSolar=mountPhotoperiod({api,i18n,q,formatNumber,exportReport});
   return {renderDetail};
+}
+
+// Keep provisional form text separate from saved samples and scientific results.
+function bindFormDraft(key, root, controls, { onFailure = () => {} } = {}) {
+  const fields = () => Object.entries(typeof controls === "function" ? controls() : controls);
+  const saved = storageGet(key, null);
+  let failed = false;
+
+  function restore(name) {
+    const field = fields().find(([key]) => key === name)?.[1];
+    const value = saved?.[name];
+    if (!field || typeof value !== "string") return;
+    if (field.tagName === "SELECT" && !Array.from(field.options).some(option => option.value === value)) return;
+    field.value = value;
+  }
+
+  function save() {
+    const values = Object.fromEntries(fields().map(([name, input]) => [name, input.value]));
+    const savedSuccessfully = storageSet(key, values);
+    if (!savedSuccessfully && !failed) onFailure();
+    failed = !savedSuccessfully;
+  }
+
+  for (const [name] of fields()) restore(name);
+  function onEdit(event) {
+    if (fields().some(([, input]) => input === event.target)) save();
+  }
+  root.addEventListener("input", onEdit);
+  root.addEventListener("change", onEdit);
+  return { restore, save };
+}
+
+function draftFields(ids) {
+  return Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
 }

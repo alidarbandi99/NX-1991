@@ -5,16 +5,10 @@ import { nutritionRecipeWaterFields } from "./nutrition_water_payload.js";
 import { createSearchableCombobox } from "./fertilizer_controls.js";
 import { renderCalculatorVisuals } from "./nutrition_visuals.js";
 import { NUTRIENT_FORMATTER } from "./constants.js";
-import {
-  appendDoseInput,
-  bindNonnegativeInput,
-  createTable,
-  createTextElement,
-  qs,
-  qsa,
-  renderTableRows,
-} from "../dom.js";
-import { formatNumber, formatScaleFactor } from "../formatting.js";
+import { createTable, createTextElement, qs, qsa, renderTableRows } from "../dom.js";
+import { appendDoseInput, bindNonnegativeInput } from "./fertilizer_controls.js";
+import { formatNumber } from "../formatting.js";
+import { formatScaleFactor } from "./nutrition_value_format.js";
 import { applyScaledValues, bindScaleButtons } from "./scaling.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 import { catalogueStorageReferences } from "./browser_catalogue_storage.js";

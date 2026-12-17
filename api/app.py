@@ -16,7 +16,7 @@ from horticalc import __version__
 from horticalc.activation import ActivationUnavailable, InvalidActivationToken, activation_token_configured, configure_activation_token, request_activation, validate_activation_token
 from horticalc.paths import app_root
 from horticalc.units import CANONICAL_LIQUID_DOSE_UNIT, CANONICAL_SOLID_DOSE_UNIT, CANONICAL_VOLUME_UNIT, liquid_volume_units_schema, mass_units_schema, volume_units_schema
-from api.science_payload import _validation_details
+from api.response_fields import _validation_details
 
 
 MAX_REQUEST_BODY_BYTES = 1_048_576

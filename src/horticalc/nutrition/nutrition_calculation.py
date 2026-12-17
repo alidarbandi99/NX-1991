@@ -4,8 +4,8 @@ from dataclasses import dataclass, field
 from math import isclose, isfinite
 from typing import Dict
 
-from ..validation import non_negative_float, positive_float, unique_strings
-from ..validation import measurement_status as evidence_status
+from .validation import non_negative_float, positive_float, unique_strings
+from .validation import measurement_status as evidence_status
 from .water_evidence import WaterValue, validate_water_values
 from .chemistry import (
     ALLOWED_TARGET_KEYS,

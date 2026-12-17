@@ -11,7 +11,7 @@ from .assay_v1 import Fertilizer, audit_material
 from .assay_v1 import assay_fingerprint as assay_fingerprint
 from .assay_v1 import catalogue_reference_material as catalogue_reference_material
 from .chemistry import material_fingerprint
-from ..validation import non_negative_float, positive_float
+from .validation import non_negative_float, positive_float
 from . import stock_solubility
 from .public_v1 import NutritionRecipeV1
 from .stock_acid import AcidProduct as AcidProduct
