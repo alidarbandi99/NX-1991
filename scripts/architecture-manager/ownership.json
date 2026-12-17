@@ -660,7 +660,10 @@
       "frontend/index.html",
       "frontend/app/workspace_routes.js",
       "frontend/preferences.json",
-      "frontend/favicon.svg"
+      "frontend/favicon.svg",
+      "src/horticalc/native/**",
+      "assets/native/capacitor.config.json",
+      "assets/android-res/**"
     ],
     "storage_archive": [
       "frontend/app/storage.js",
@@ -693,7 +696,9 @@
       "frontend/runtime/**",
       "api/app.py",
       "api/browser_transport.py",
-      "frontend/request_gate.js"
+      "frontend/request_gate.js",
+      "src/horticalc/native/AgrinestBle.swift",
+      "src/horticalc/offline_service_worker.js"
     ],
     "dom_notifications_components": [
       "frontend/app/dom.js",
