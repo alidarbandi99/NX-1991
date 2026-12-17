@@ -513,6 +513,8 @@
       [
         "frontend/index.html",
         "frontend/runtime/**",
+        "src/horticalc/native/**",
+        "src/horticalc/offline_service_worker.js",
         "frontend/vendor/**",
         "frontend/fonts/**",
         "frontend/references/**",

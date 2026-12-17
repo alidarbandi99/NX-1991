@@ -1,0 +1,247 @@
+const assert = require("node:assert/strict");
+async function exerciseDelivery(page,{openStep,closeStep,capture}){
+  await closeStep(page);
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="tankSettings"], #nutritionOverview [data-nutrition-action="volume"]').count(),0);
+  const panel=await openStep(page,"method");
+  const mode=panel.locator("#stockDeliveryMode");
+  assert.equal(await panel.locator("#nutritionDetailBody > p.hint").count(),0,"Preparation starts directly with the method, not explanatory prose");
+  assert.equal(await panel.locator("#nutritionDetailBody > :first-child").getAttribute("class"),"nutrition-stock-setup");
+  for(const value of ["ab","multi","direct"]){
+    await mode.selectOption(value);
+    assert.equal(await panel.isVisible(),true);
+    assert.equal(await mode.inputValue(),value);
+    assert.equal(await panel.locator("#nutritionVolumeDraft").count(),Number(value==="direct"),"Only direct mode accepts a final volume");
+    assert.equal(await panel.locator("#stockFinalFlow, [data-field='injection_flow_l_per_h']").count(),0,"Industrial flow must not be in the farmer form");
+    if(value==="multi"){
+      const count = panel.locator("#stockTankCount");
+      assert.equal(await count.inputValue(),"3","A/B to multi starts with three tanks");
+      assert.deepEqual(await count.locator("option").evaluateAll(options=>options.filter(o=>!o.hidden&&!o.disabled).map(o=>Number(o.value))),Array.from({length:10},(_,i)=>i+3));
+      for(let n=3;n<=12;n++){
+        await count.selectOption(String(n));
+        assert.deepEqual(await panel.locator("[data-manual-tank]").evaluateAll(nodes=>nodes.map(node=>node.dataset.manualTank)),"ABCDEFGHIJKL".slice(0,n).split(""));
+      }
+      assert.equal(await panel.locator("[data-manual-tank]").count(),12);
+      assert.equal(await panel.locator('[data-manual-tank="L"]').count(),1);
+      await panel.locator("#stockIndependent").uncheck();
+      assert.equal(await panel.locator("[data-manual-tank]:visible").count(),0);
+      assert.equal(await panel.locator(".nutrition-stock-tank-advanced").count(),0);
+      await panel.locator("#stockIndependent").check();
+      assert.equal(await panel.locator("[data-manual-tank]:visible").count(),12);
+      assert.equal(await panel.locator('#stockTankSettings input[data-field="liters"]:visible').count(),12);
+      const last=panel.locator('[data-tank="L"][data-field="liters"]');
+      await last.fill("20");
+      assert.equal(await last.inputValue(),"20");
+      await panel.locator("#stockIndependent").uncheck();
+      await panel.locator("#stockVolume").fill("1000");
+      await panel.locator("#stockFactor").fill("100");
+      await panel.locator("[data-volume-apply]").click();
+      await panel.waitFor({state:"hidden"});
+      assert.equal(Number(await page.locator("#configLiters").inputValue()),100000);
+      await openStep(page,"method");
+      assert.equal(await mode.inputValue(),"multi");
+      assert.equal(await panel.locator("#stockTankCount").inputValue(),"12");
+    }
+    if(value==="ab"){
+      assert.equal(await panel.locator('[data-i18n="stock.volume"]').innerText(),"حجم نهایی محلول مادر");
+      assert.equal(await panel.locator('[data-i18n="stock.factor"]').innerText(),"ضریب تغلیظ");
+      assert.equal(await panel.locator("[data-manual-tank]").count(),2);
+      assert.equal(await panel.locator(".nutrition-stock-tank-advanced").count(),0);
+      assert.equal(await panel.locator("[data-manual-stock-assignment]").count(),0);
+      assert.equal(await panel.locator(".nutrition-auto-assignment").isVisible(),true);
+    }
+    if(value==="direct"){
+      assert.equal(await panel.locator("#stockVolume:visible, #stockFactor:visible").count(),0);
+      assert.equal(await panel.locator("[data-manual-stock-assignment]:visible").count(),0);
+      await panel.locator("#nutritionVolumeUnit").selectOption("liter");
+      await panel.locator("#nutritionVolumeDraft").fill("1000");
+      await panel.locator("[data-volume-apply]").click();
+      await panel.waitFor({state:"hidden"});
+      await openStep(page,"method");
+      assert.equal(await mode.inputValue(),"direct");
+      assert.equal(await panel.locator("#stockFinalFlow").count(),0);
+    }
+    await capture(page,"fa-method-"+value);
+  }
+}
+
+async function exerciseLiquidTemperature(page,{openStep,closeStep}) {
+  const panel=await openStep(page,"water");
+  const temperatureTile=page.locator('#nutritionOverview [data-nutrition-action="temperature"]');
+  const actual=panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]');
+  const advanced=panel.locator('.nutrition-temperature-more,[data-stock-temperature-policy],[data-liquid-field="temperature_min_c"],[data-liquid-field="temperature_max_c"],[data-liquid-scope="final_temperature"]');
+  assert.equal(await temperatureTile.count(),0);
+  assert.equal(await actual.count(),1);
+  assert.equal(await actual.isVisible(),true);
+  assert.equal(await advanced.count(),0);
+  assert.equal(await panel.locator("[data-acid-edit]").count(),0);
+  await actual.fill("");
+  await closeStep(page);
+  await openStep(page,"water");
+  assert.equal(await actual.inputValue(),"");
+  await actual.fill("21");
+  await closeStep(page);
+  await openStep(page,"water");
+  assert.equal(await actual.inputValue(),"21");
+  assert.equal(await advanced.count(),0);
+  await closeStep(page);
+  const response=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST");
+  await page.locator('#nutritionOverview [data-nutrition-action="calculate"]').click();
+  const solved=await response;
+  assert.equal(solved.status(),200);
+  const settings=solved.request().postDataJSON().stock_settings;
+  assert.equal(settings.carrier_temperature.temperature_c,21);
+  const result=await solved.json();
+  assert.equal(result.delivery_plan.settings.carrier_temperature.temperature_c,21);
+  await panel.locator(".nutrition-report-content").waitFor();
+  await closeStep(page);
+  await openStep(page,"water");
+  await actual.fill("");
+  await closeStep(page);
+  await openStep(page,"water");
+  assert.equal(await actual.inputValue(),"");
+  assert.equal(await advanced.count(),0);
+  await closeStep(page);
+  console.log("NUTRITION SINGLE INLET TEMPERATURE AND REAL SOLVER PAYLOAD PASS");
+}
+function assertAcidInventory(result){
+  const reconciliation=result.nutrient_diagnostics.delivery_water_reconciliation;
+  assert.equal(reconciliation.status,"converged");
+  assert.ok(Math.abs(reconciliation.solver_carrier_fraction-result.delivery_plan.delivery.carrier_water_liters/result.liters)<1e-10);
+  for(const [key,value] of Object.entries(result.delivery_plan.final_solution.elements_mg_per_l)){
+    assert.ok(Math.abs(value-(result.achieved_elements_mg_per_l[key]??0))<1e-7,key+" acid inventory");
+  }
+  assert.equal(result.delivery_plan.delivery.mass_balance.status,"balanced");
+}
+async function exerciseAcidPopups(page,{openStep,closeStep}) {
+  let panel=await openStep(page,"water");
+  await panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]').fill("25");
+  await closeStep(page);
+  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="acid"]').count(),0);
+  panel=await openStep(page,"prepAcid");
+  assert.equal(await panel.locator('[data-acid-chemical="irrigation"]').count(),0);
+  const popup=panel.locator("dialog.acid-edit-dialog");
+  async function edit(key,value,bank=false,confirm=true,scope=panel) {
+    await scope.locator('[data-acid-edit="'+key+'"]').first().click();
+    await popup.waitFor({state:"visible"});
+    const bounds=await popup.boundingBox();
+    assert.ok(bounds.width<390&&bounds.height<844*.8,"Compact dialog bounds");
+    const style=await popup.evaluate(el=>{
+      const css=globalThis.getComputedStyle(el);
+      const probe=document.createElement("span");
+      probe.style.background="linear-gradient(145deg, var(--ag-stem-soft), var(--ag-stem-panel)) var(--ag-stem-panel)";
+      el.append(probe);
+      const expected=globalThis.getComputedStyle(probe);
+      const canvas=document.createElement("canvas");
+      canvas.width=canvas.height=1;
+      const context=canvas.getContext("2d");
+      context.fillStyle="transparent";
+      context.fillStyle=css.backgroundColor;
+      context.fillRect(0,0,1,1);
+      const result={background:css.backgroundColor,expectedBackground:expected.backgroundColor,
+        image:css.backgroundImage,expectedImage:expected.backgroundImage,opacity:css.opacity,
+        alpha:context.getImageData(0,0,1,1).data[3]};
+      probe.remove();
+      return result;
+    });
+    assert.equal(style.background,style.expectedBackground,key+" canonical stem dialog");
+    assert.equal(style.image,style.expectedImage,key+" canonical dialog gradient");
+    assert.match(style.image,/linear-gradient/,key+" visible gradient");
+    assert.equal(style.alpha,255,key+" opaque dialog");
+    assert.equal(style.opacity,"1",key+" visible dialog");
+    if(["measured_ph","alkalinity_mg_l_as_caco3","density_g_ml","water_temperature_c","water_liters","alkalinity_meq_l","residual_meq_l"].includes(key)){
+      assert.equal(await popup.locator("[data-acid-choice]").count(),0,key+" manual only");
+      assert.equal(await popup.getAttribute("data-editor-kind"),"number");
+      assert.ok(bounds.width<=321&&bounds.height<=220,key+" compact numeric rectangle");
+      assert.equal(await popup.locator("[data-acid-manual]").isVisible(),true);
+    }
+    if(bank)await popup.locator('[data-acid-choice="'+value+'"]').click();
+    else {
+      await popup.locator("[data-acid-manual]").fill(value);
+      await popup.locator(confirm?"[data-acid-confirm]":"[data-acid-cancel]").click();
+    }
+    await popup.waitFor({state:"hidden"});
+  }
+  const calculate=page.locator('#nutritionOverview [data-nutrition-action="calculate"]');
+  assert.equal(await panel.locator("[data-acid-edit]:visible").count(),1,"unselected acid has only the chemical choice");
+  await edit("chemical","H3PO4",true);
+  await edit("water_liters","100");
+  await edit("alkalinity_meq_l","2.4");
+  await edit("residual_meq_l","0.5");
+  await edit("concentration_wt_percent","85",true);
+  await edit("density_g_ml","1.68");
+  await closeStep(page);
+  await openStep(page,"prepAcid");
+  assert.equal(await panel.locator('[data-preparation-acid-field="water_liters"]').inputValue(),"100");
+  await closeStep(page);
+  const prep=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST");
+  await calculate.click();
+  const prepared=await prep;assert.equal(prepared.status(),200);
+  const prepSettings=prepared.request().postDataJSON().stock_settings;
+  assert.deepEqual(prepSettings.water_acid_advice.direct,{chemical:"H3PO4",water_liters:100,alkalinity_meq_l:2.4,residual_meq_l:0.5,concentration_wt_percent:85,density_g_ml:1.68});
+  assert.equal(prepSettings.irrigation_acid,undefined);
+  assertAcidInventory(await prepared.json());
+  await panel.locator(".nutrition-report-content").waitFor();
+  await closeStep(page);
+  await openStep(page,"prepAcid");
+  await edit("chemical","",true);
+  await closeStep(page);
+  const method=await openStep(page,"method");
+  await method.locator("#stockDeliveryMode").selectOption("ab");
+  await method.locator("#nutritionDetailBody > button").last().click();
+  await method.waitFor({state:"hidden"});
+  await openStep(page,"prepAcid");
+  const tankA=panel.locator('[data-preparation-acid-scope="A"]');
+  const tankB=panel.locator('[data-preparation-acid-scope="B"]');
+  assert.equal(await tankA.locator("legend").textContent(),"مخزن A");
+  assert.equal(await tankB.locator("legend").textContent(),"مخزن B");
+  for(const tank of [tankA,tankB])assert.equal(await tank.locator("[data-acid-edit]:visible").count(),1);
+  await edit("chemical","HNO3",true,true,tankA);
+  await edit("chemical","H3PO4",true,true,tankB);
+  for(const tank of [tankA,tankB]){
+    assert.equal(await tank.locator("[data-acid-edit]:visible").count(),6);
+    assert.equal(await tank.locator(".acid-field-source:visible").count(),0);
+    assert.match(await tank.locator('[data-acid-edit="alkalinity_meq_l"]').textContent(),/میلی‌اکی‌والان بر لیتر/);
+  }
+  const heading=panel.locator("header.detail-dialog-heading");
+  await tankB.locator('[data-acid-edit="density_g_ml"]').scrollIntoViewIfNeeded();
+  assert.equal(await heading.evaluate(e=>e.ownerDocument.defaultView.getComputedStyle(e).position),"static");
+  for(const [tank,volume,alkalinity,residual,assay,density] of [
+    [tankA,"80","2.4","0.5","38","1.2335"],
+    [tankB,"90","3.2","0.8","85","1.68"],
+  ]){
+    await edit("water_liters",volume,false,true,tank);
+    await edit("alkalinity_meq_l",alkalinity,false,true,tank);
+    await edit("residual_meq_l",residual,false,true,tank);
+    await edit("concentration_wt_percent",assay,true,true,tank);
+    await edit("density_g_ml",density,false,true,tank);
+  }
+  await edit("water_liters","99",false,false,tankB);
+  await closeStep(page);
+  await openStep(page,"prepAcid");
+  assert.equal(await tankA.locator('[data-preparation-acid-field="water_liters"]').inputValue(),"80");
+  assert.equal(await tankB.locator('[data-preparation-acid-field="water_liters"]').inputValue(),"90");
+  await closeStep(page);
+  const ab=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST");
+  await calculate.click();
+  const abSolved=await ab;
+  assert.equal(abSolved.status(),200);
+  const abSettings=abSolved.request().postDataJSON().stock_settings;
+  assert.equal(abSettings.mode,"ab");
+  assert.deepEqual(abSettings.water_acid_advice.A,{chemical:"HNO3",water_liters:80,alkalinity_meq_l:2.4,residual_meq_l:0.5,concentration_wt_percent:38,density_g_ml:1.2335});
+  assert.deepEqual(abSettings.water_acid_advice.B,{chemical:"H3PO4",water_liters:90,alkalinity_meq_l:3.2,residual_meq_l:0.8,concentration_wt_percent:85,density_g_ml:1.68});
+  assertAcidInventory(await abSolved.json());
+  await panel.locator(".nutrition-report-content").waitFor();
+  await closeStep(page);
+  await openStep(page,"prepAcid");
+  await edit("chemical","",true,true,tankA);
+  await edit("chemical","",true,true,tankB);
+  await closeStep(page);
+  await openStep(page,"method");
+  await method.locator("#stockDeliveryMode").selectOption("direct");
+  await method.locator("#nutritionDetailBody > button").last().click();
+  await method.waitFor({state:"hidden"});
+  console.log("NUTRITION PREPARATION ACID AB INDEPENDENT PAYLOAD PASS");
+  console.log("NUTRITION ACID COMPACT EDITOR AND REAL PAYLOAD PASS");
+}
+
+module.exports = { exerciseDelivery, exerciseLiquidTemperature, exerciseAcidPopups };
