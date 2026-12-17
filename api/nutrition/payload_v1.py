@@ -7,24 +7,18 @@ from typing import Annotated, Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, BeforeValidator, Field, FiniteFloat, StrictBool
 
 from api.response_fields import omit_absent_result
+from api.science_payload import MAX_COLLECTION_ITEMS as MAX_COLLECTION_ITEMS
+from api.science_payload import MAX_MAPPING_ITEMS as MAX_MAPPING_ITEMS
+from api.science_payload import MAX_NAME_LENGTH as MAX_NAME_LENGTH
+from api.science_payload import InputNumber as InputNumber
+from api.science_payload import reject_scientific_bool as _reject_scientific_bool
 from horticalc.industrial.config_v1 import StockSettings
 from horticalc.nutrition.lab_nutrition import LabNutritionContext
 from horticalc.tissue.public_v1 import TissueRequest
 from horticalc.water_evidence import WaterValue
 
-MAX_COLLECTION_ITEMS = 1_000
-MAX_MAPPING_ITEMS = 256
-MAX_NAME_LENGTH = 200
 MAX_TEXT_LENGTH = 4_000
 
-
-def _reject_scientific_bool(value: Any) -> Any:
-    if isinstance(value, bool):
-        raise ValueError("Scientific input must be numeric, not boolean")
-    return value
-
-
-InputNumber = Annotated[FiniteFloat, BeforeValidator(_reject_scientific_bool)]
 InputTarget = Annotated[float, BeforeValidator(_reject_scientific_bool)]
 InputWaterValue = Annotated[WaterValue, BeforeValidator(_reject_scientific_bool)]
 

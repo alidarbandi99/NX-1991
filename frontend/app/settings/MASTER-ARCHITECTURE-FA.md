@@ -17,6 +17,7 @@
 ## رابط‌های عمومی ثبت‌شده در مالکیت فعلی
 - `api/settings/__init__.py` — مالک مسیرهای تنظیمات، مدل ورودی و قفل ثبت ترجیحات؛ سرویس‌های ذخیره و تاریخچه از رابط ترکیب برنامه فراهم می‌شوند.
 - `api/settings/preferences_v1.py`
+- محدودیت‌های عمومی ورودی HTTP از `api/science_payload.py`؛ سقف تاریخچه از قرارداد عمومی تغذیه در `api/nutrition/__init__.py`؛ تبدیل خطای تاریخچه به HTTP 409 در نقطه ترکیب برنامه انجام می‌شود. تنظیمات به پیاده‌سازی داخلی تاریخچه وابسته نیست.
 - `frontend/app/settings/settings.js`
 - `frontend/app/settings/settings_routes.js`
 

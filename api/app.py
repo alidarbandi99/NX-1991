@@ -600,13 +600,20 @@ def _effective_solver_history_limit(preferences_data: dict[str, Any] | None = No
     return value
 
 
+def _trim_history_for_preferences(data: dict[str, Any]) -> None:
+    try:
+        trim_solver_history(_solver_history_path(), _effective_solver_history_limit(data))
+    except SolverHistoryReadError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
 settings_router, preference_schema, preferences, put_preferences = create_preferences_router(
     PREFERENCE_OPTIONS,
     load_preferences=lambda: load_user_preferences(),
     save_preferences=lambda data: save_user_preferences(data),
     validate_solver=_validated_solver_config,
     validate_files=_validated_yaml_filenames,
-    trim_history=lambda data: trim_solver_history(_solver_history_path(), _effective_solver_history_limit(data)),
+    trim_history=_trim_history_for_preferences,
     default_history_limit=DEFAULT_SOLVER_HISTORY_LIMIT,
 )
 app.include_router(settings_router)

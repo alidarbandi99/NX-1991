@@ -5,12 +5,12 @@ from __future__ import annotations
 import threading
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from api.nutrition.payload_v1 import MAX_COLLECTION_ITEMS, MAX_MAPPING_ITEMS, MAX_NAME_LENGTH, InputNumber
+from api.nutrition import MAX_SOLVER_HISTORY_LIMIT
+from api.science_payload import MAX_COLLECTION_ITEMS, MAX_MAPPING_ITEMS, MAX_NAME_LENGTH, InputNumber
 from api.settings.preferences_v1 import preference_updates
-from horticalc.nutrition.solver_history import MAX_SOLVER_HISTORY_LIMIT, SolverHistoryReadError
 
 
 class PreferencesPayload(BaseModel):
@@ -62,10 +62,7 @@ def create_preferences_router(
             preferences.update(updates)
             save_preferences(preferences)
             if "solver_history_limit" in updates:
-                try:
-                    trim_history(preferences)
-                except SolverHistoryReadError as exc:
-                    raise HTTPException(status_code=409, detail=str(exc)) from exc
+                trim_history(preferences)
         return preferences
 
     return router, preference_schema, preferences, put_preferences

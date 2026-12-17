@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from horticalc.nutrition.chemistry import COMP_COLS
 from horticalc.nutrition.material_quality import material_families, reference_identities
 from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS
+from horticalc.nutrition.solver_history import MAX_SOLVER_HISTORY_LIMIT as MAX_SOLVER_HISTORY_LIMIT
 
 router = APIRouter()
 

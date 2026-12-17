@@ -1,10 +1,23 @@
 """Shared request envelope for independent scientific HTTP adapters."""
 
 from contextlib import contextmanager
-from typing import Any, Iterator
+from typing import Annotated, Any, Iterator
 
 from fastapi import HTTPException
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict, FiniteFloat
+
+MAX_COLLECTION_ITEMS = 1_000
+MAX_MAPPING_ITEMS = 256
+MAX_NAME_LENGTH = 200
+
+
+def reject_scientific_bool(value: Any) -> Any:
+    if isinstance(value, bool):
+        raise ValueError("Scientific input must be numeric, not boolean")
+    return value
+
+
+InputNumber = Annotated[FiniteFloat, BeforeValidator(reject_scientific_bool)]
 
 
 class ScienceRequest(BaseModel):
