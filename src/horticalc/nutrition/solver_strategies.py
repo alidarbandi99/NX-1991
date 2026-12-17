@@ -42,10 +42,18 @@ def _minimum_violation_result(problem: _PreparedProblem, constraints: _DoseConst
         if not first.success:
             raise ValueError(f"Minimum nutrient violation could not be determined: {first.message}")
         keys = problem.objective_keys
-        scales = np.array([max(abs(problem.targets[key]), problem.solver_config["scale_eps_mg_per_l"]) for key in keys])
-        design = problem.matrix[:, problem.variable_mask] / scales[:, None]
-        target = (problem.remaining_targets - problem.matrix @ problem.fixed_weights) / scales
-        k = len(keys)
+        if problem.solver_config["balanced_nutrients"]:
+            # Keep the balanced solver's original positive-target relative L1
+            # objective even in the diagnostic fit. Zero targets are already
+            # handled by the first-stage bound violation, not counted twice.
+            indices = [i for i, key in enumerate(keys) if problem.targets[key] > 0]
+            scales = np.array([problem.targets[keys[i]] for i in indices])
+        else:
+            indices = list(range(len(keys)))
+            scales = np.array([max(abs(problem.targets[key]), problem.solver_config["scale_eps_mg_per_l"]) for key in keys])
+        design = problem.matrix[indices][:, problem.variable_mask] / scales[:, None]
+        target = (problem.remaining_targets - problem.matrix @ problem.fixed_weights)[indices] / scales
+        k = len(indices)
         rows = np.vstack(
             [
                 np.c_[hard, -np.eye(m), np.zeros((m, k))],
@@ -316,6 +324,17 @@ def _solve_balanced_nutrients(problem: _PreparedProblem) -> SolveResult:
             bounds=[(0.0, None if np.isinf(cap) else float(cap)) for cap in caps] + [(0.0, None)] * len(keys),
             method="highs",
         )
+        if fit.status == 2 and problem.dose_constraints is None and scope:
+            # A zero target may already be exceeded by water or a fixed dose.
+            # The strict LP is infeasible, but its diagnostic counterpart can
+            # still fit other nutrients without increasing the minimum excess.
+            # Preserve the original target and the blocked application status.
+            hard = np.asarray(inequalities[2 * len(keys):], dtype=float)[:, :columns]
+            limits = np.asarray(rhs[2 * len(keys):], dtype=float)
+            if len(limits):
+                return _minimum_violation_result(
+                    problem, _DoseConstraints(hard, limits, np.ones(len(limits)), None)
+                )
         if fit.success:
             doses = fit.x[:columns]
             if not (np.all(np.isfinite(doses)) and np.all(doses >= 0) and np.all(doses <= caps)):
