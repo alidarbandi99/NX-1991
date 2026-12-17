@@ -21,7 +21,7 @@ from horticalc.nutrition.solver_history import (
     solver_history_entry,
     solver_history_summaries,
 )
-from horticalc.paths import user_solver_history_path
+from horticalc.nutrition.paths import user_solver_history_path
 from horticalc.snapshot_identity import material_fingerprint, snapshot_fingerprint
 
 

@@ -17,7 +17,7 @@ from horticalc import __version__
 from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS
 from horticalc.nutrition.recommendation import farmer_stock_only
 from horticalc.nutrition.solver_history import SOLVER_HISTORY_SCHEMA_VERSION
-from horticalc.paths import resolve_layered_yaml_path, shipped_water_profiles_dir
+from horticalc.nutrition.paths import resolve_layered_yaml_path, shipped_water_profiles_dir
 from horticalc.snapshot_identity import snapshot_fingerprint
 
 logger = logging.getLogger(__name__)

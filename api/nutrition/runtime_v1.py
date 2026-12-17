@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 
 from horticalc.nutrition.chemistry import Fertilizer
-from horticalc.paths import PortableLayout
+from horticalc.nutrition.paths import PortableLayout
 
 FERTILIZERS: dict[str, Fertilizer] = {}
 MOLAR_MASSES: dict[str, float] = {}

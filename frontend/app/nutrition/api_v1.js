@@ -53,3 +53,15 @@ export async function fetchSolverConfigDefinitions(message) {
 // Scientific preparation routes; no equipment or PLC requests.
 export const planStocks = (payload, message) => postJson("/stock-solutions/plan", payload, message);
 export const migrateStockSettings = (settings, message) => postJson("/stock-solutions/migrate-settings", { settings }, message);
+
+// Serialize scientific writes so a slow request cannot replace a newer selection.
+let preferenceWrites = Promise.resolve();
+export function loadPreferences() {
+  return getJson("/nutrition/preferences", "Unable to load nutrition preferences");
+}
+export function persistPreferences(changes) {
+  const write = preferenceWrites.then(() =>
+    putJson("/nutrition/preferences", changes, "Unable to save nutrition preferences", { keepalive: true }));
+  preferenceWrites = write.catch(() => {});
+  return write;
+}

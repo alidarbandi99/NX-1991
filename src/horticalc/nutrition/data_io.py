@@ -19,7 +19,7 @@ from typing import Any, Dict
 
 import yaml
 
-from horticalc import paths
+from horticalc.nutrition import paths
 
 from ..atomic_storage import atomic_write_text as _atomic_write_text
 from ..reference_io import MAX_YAML_BYTES as MAX_YAML_BYTES
@@ -127,7 +127,9 @@ def load_user_preferences() -> dict[str, Any]:
 
 
 def _load_user_preferences_unlocked() -> dict[str, Any]:
-    preference_path = paths.user_preferences_path()
+    preference_path = paths.user_dir() / "nutrition-preferences.json"
+    if not preference_path.exists():
+        preference_path = paths.user_preferences_path()
     if not preference_path.exists():
         return {}
     try:
@@ -143,11 +145,14 @@ def _load_user_preferences_unlocked() -> dict[str, Any]:
     except ValueError as exc:
         logger.warning("Ignoring invalid preferences file %s: %s", preference_path, exc)
         return {}
-    return {str(key): value for key, value in payload.items()}
+    keys = ("default_liters", "solver_config", "last_water_profile", "solver_history_limit",
+            "favorite_recipes", "favorite_nutrient_solutions")
+    return {k: payload[k] for k in keys if k in payload}
+
 
 
 def save_user_preferences(payload: dict[str, Any]) -> None:
-    preference_path = paths.user_preferences_path()
+    preference_path = paths.user_dir() / "nutrition-preferences.json"
     if not isinstance(payload, dict):
         raise ValueError("Preferences must be a JSON object")
     _require_finite_numbers(payload, str(preference_path))

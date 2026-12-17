@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ..paths import resolve_water_profile_name as resolve_water_profile_name
-from ..paths import resolve_water_profile_path as resolve_water_profile_path
+from .paths import resolve_water_profile_name as resolve_water_profile_name
+from .paths import resolve_water_profile_path as resolve_water_profile_path
 from .chemistry import Fertilizer as Fertilizer
 from .data_io import load_fertilizers as load_fertilizers
 from .data_io import load_molar_masses as load_molar_masses

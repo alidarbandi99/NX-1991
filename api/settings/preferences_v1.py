@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 from typing import Any
 
@@ -51,7 +50,7 @@ def load_preference_options(frontend_dir: Path) -> dict[str, Any]:
 
 
 def preference_updates(
-    payload, *, themes, locales, scales, validate_solver, default_history_limit, validate_files
+    payload, *, themes, locales, scales
 ) -> dict[str, Any]:
     updates = payload.model_dump(exclude_unset=True)
     if "theme" in updates and payload.theme not in themes:
@@ -66,26 +65,4 @@ def preference_updates(
         raise HTTPException(status_code=400, detail="Unknown solid dose unit")
     if "liquid_dose_unit" in updates and payload.liquid_dose_unit not in LIQUID_VOLUME_UNIT_KEYS:
         raise HTTPException(status_code=400, detail="Unknown liquid dose unit")
-    if payload.default_liters is not None and not math.isfinite(payload.default_liters):
-        raise HTTPException(status_code=400, detail="Invalid default liters")
-    if payload.last_water_profile is not None:
-        profile_name = payload.last_water_profile.strip()
-        if not profile_name or Path(profile_name).name != profile_name:
-            raise HTTPException(status_code=400, detail="Invalid water profile")
-        updates["last_water_profile"] = profile_name
-    if payload.solver_config is not None:
-        updates["solver_config"] = validate_solver(
-            payload.solver_config,
-            allow_advanced=False,
-        )
-    if "solver_history_limit" in updates:
-        updates["solver_history_limit"] = (
-            default_history_limit if payload.solver_history_limit is None else int(payload.solver_history_limit)
-        )
-    for field_name in ("favorite_recipes", "favorite_nutrient_solutions"):
-        if field_name in updates:
-            updates[field_name] = validate_files(
-                updates[field_name],
-                field_name=field_name,
-            )
     return updates

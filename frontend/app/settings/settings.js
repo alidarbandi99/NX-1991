@@ -16,6 +16,7 @@ export function createSettingsController({
   units,
   i18n,
   persistPreferences,
+  persistRecipe,
   onLocaleChange,
   onUnitsChange = () => {},
   clearSolverHistory = async () => {},
@@ -190,7 +191,7 @@ export function createSettingsController({
       const liters = units.displayVolumeToLiters(event.target.value);
       if (liters === null || liters <= 0) return;
       units.setLiters(liters, { scaleBatch: true, recalculate: true, invalidateSolver: true });
-      savePreferences({ default_liters: liters });
+      persistRecipe({ default_liters: liters }).catch(error => reportError(error, i18n.t("errors.saveFailed")));
       render();
     });
     litersInput?.addEventListener("change", render);
@@ -225,11 +226,11 @@ export function createSettingsController({
       solverHistoryLimitInput.disabled = true;
       solverHistorySettingsStatus.textContent = "";
       try {
-        const saved = await persistPreferences({ solver_history_limit: value });
+        await persistRecipe({ solver_history_limit: value });
         solverHistoryLimit = value;
         solverHistorySettingsStatus.textContent = i18n.t("history.limitSaved");
         onSolverHistoryChange();
-        document.dispatchEvent(new window.CustomEvent("agrinest:preferences-saved", { detail: saved }));
+
       } catch (error) {
         solverHistoryLimitInput.value = String(solverHistoryLimit);
         reportError(error, i18n.t("errors.saveFailed"));

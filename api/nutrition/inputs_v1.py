@@ -11,7 +11,7 @@ from horticalc.nutrition.stock_models import StockSettings
 from horticalc.nutrition.data_io import convert_catalogue_references, migrate_recipe_references, saved_recipe_water
 from horticalc.nutrition.material_quality import active_catalogue_reference_map
 from horticalc.nutrition.public_v1 import calculation_identity_v1
-from horticalc.paths import resolve_layered_yaml_path, shipped_water_profiles_dir
+from horticalc.nutrition.paths import resolve_layered_yaml_path, shipped_water_profiles_dir
 from horticalc.water_evidence import WaterValue
 
 

@@ -21,7 +21,7 @@ from horticalc.activation import (
     configure_activation_handler,
     configure_activation_token,
 )
-from horticalc.paths import PORTABLE_WRITE_ERROR, app_root, ensure_portable_layout, logs_dir
+from horticalc.paths import PORTABLE_WRITE_ERROR, app_root, ensure_runtime_dirs, logs_dir
 from horticalc.single_instance import (
     HEALTH_TIMEOUT_SECONDS,
     PORT_RANGE,
@@ -449,7 +449,7 @@ def run_webview(url: str, storage_path: Path, server: uvicorn.Server) -> None:
 def main() -> None:
     root = app_root()
     try:
-        ensure_portable_layout(root)
+        ensure_runtime_dirs(root)
         logs_path = logs_dir(root)
     except RuntimeError as exc:
         fail_fast(str(exc) or PORTABLE_WRITE_ERROR)

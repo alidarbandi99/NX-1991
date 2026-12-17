@@ -7,7 +7,7 @@ from pathlib import Path
 from . import __version__
 from .nutrition.core import run_recipe, solve_recipe
 from .nutrition.solver_config import add_solver_config_arguments, solver_config_overrides_from_args
-from .paths import resolve_recipe_path, resolve_water_profile_path
+from .nutrition.paths import resolve_recipe_path, resolve_water_profile_path
 
 
 def _add_common_arguments(parser: argparse.ArgumentParser, recipe_help: str) -> None:

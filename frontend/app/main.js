@@ -40,7 +40,7 @@ import { mountWaterLab } from "./water/water_lab.js";
 import { mountSolarCalendar } from "./solar_calendar.js";
 
 // Compose only the operations consumed by each controller.
-const nutritionApi = Object.freeze({ ...nutritionRequests, persistPreferences: preferenceApi.persistPreferences });
+const nutritionApi = nutritionRequests;
 const readApi = Object.freeze({ getJson: api.getJson });
 const scienceApi = Object.freeze({ ...readApi, postJson: api.postJson });
 const notifications = createNotifications(i18n);
@@ -85,7 +85,7 @@ const units = createRecipeUnits({
   onRecipeVolumeChange(updates) {
     history?.refreshDisplay();
     stocks?.refreshLocalized();
-    preferenceApi.persistPreferences(updates).then(saved => {
+    nutritionRequests.persistPreferences({ default_liters: updates.default_liters }).then(() => preferenceApi.persistPreferences({ volume_unit: updates.volume_unit })).then(saved => {
       document.dispatchEvent(new window.CustomEvent("agrinest:preferences-saved", { detail: saved }));
     }).catch(error => notifications.reportError(error, i18n.t("errors.saveFailed")));
   },
@@ -278,6 +278,7 @@ settings = createSettingsController({
   units,
   i18n,
   persistPreferences: preferenceApi.persistPreferences,
+  persistRecipe: nutritionRequests.persistPreferences,
   onLocaleChange: refreshLocalizedUi,
   onUnitsChange: () => { history.refreshDisplay(); stocks.refreshLocalized(); },
   clearSolverHistory: nutritionRequests.clearSolverHistory,
@@ -394,7 +395,7 @@ async function init() {
   });
   shell.mount();
   showStartupDashboard();
-  const preferencesRequest = preferenceApi.loadPreferences();
+  const preferencesRequest = Promise.all([preferenceApi.loadPreferences(), nutritionRequests.loadPreferences()]).then(([display, recipe]) => ({ ...display, ...recipe }));
   const resourcesRequest = loadStartupResources();
   const snapshotRequest = snapshotStore.restore().then(
     snapshot => ({ snapshot }),

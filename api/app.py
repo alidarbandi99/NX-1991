@@ -1,188 +1,27 @@
 from __future__ import annotations
-
 import json
-import logging
-import math
 import os
-import threading
 from contextlib import asynccontextmanager
-from importlib.util import find_spec
-from pathlib import Path
-from typing import Any, Dict, List
-
-import yaml
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
-
-from api.nutrition import acid_bank_schema as acid_bank_schema
-from api.nutrition import stock_settings_migration as stock_settings_migration
-from api.nutrition.payload_v1 import AcidCatalogueRequest as AcidCatalogueRequest
-from api.nutrition.preparation_payload_v1 import StockPlanRequest as StockPlanRequest
-from api.nutrition.preparation_payload_v1 import StockPlanResponse as StockPlanResponse
-from api.nutrition.preparation_payload_v1 import StockSettingsMigrationRequest as StockSettingsMigrationRequest
-from api.nutrition.preparation_v1 import create_preparation_router, plan_preparation_v1
-from api.nutrition import fertilizer_chemistry_identities as fertilizer_chemistry_identities
-from api.nutrition import fertilizer_comp_keys as fertilizer_comp_keys
-from api.nutrition import fertilizer_families as fertilizer_families
-from api.nutrition import router as nutrition_router
-from api.nutrition import runtime_v1 as nutrition_runtime
-from api.nutrition import solver_config_schema as solver_config_schema
-from api.nutrition.calculation_v1 import create_calculation_router
-from api.nutrition.catalogue_v1 import create_catalogue_router
-from api.nutrition.history_v1 import create_history_router, create_history_services
-from api.nutrition.inputs_v1 import create_input_resolver
-from api.nutrition.payload_v1 import MAX_COLLECTION_ITEMS as MAX_COLLECTION_ITEMS
-from api.nutrition.payload_v1 import MAX_MAPPING_ITEMS as MAX_MAPPING_ITEMS
-from api.nutrition.payload_v1 import MAX_NAME_LENGTH as MAX_NAME_LENGTH
-from api.nutrition.payload_v1 import MAX_TEXT_LENGTH as MAX_TEXT_LENGTH
-from api.nutrition.payload_v1 import CalculationResponse as CalculationResponse
-from api.nutrition.payload_v1 import FertilizerEntry as FertilizerEntry
-from api.nutrition.payload_v1 import FertilizerPayload as FertilizerPayload
-from api.nutrition.payload_v1 import InputNumber as InputNumber
-from api.nutrition.payload_v1 import InputTarget as InputTarget
-from api.nutrition.payload_v1 import InputWaterValue as InputWaterValue
-from api.nutrition.payload_v1 import NutrientSolutionPayload as NutrientSolutionPayload
-from api.nutrition.payload_v1 import RecipePayload as RecipePayload
-from api.nutrition.payload_v1 import RecipeRequest as RecipeRequest
-from api.nutrition.payload_v1 import RecommendationRequest as RecommendationRequest
-from api.nutrition.payload_v1 import SolveFertilizerEntry as SolveFertilizerEntry
-from api.nutrition.payload_v1 import SolverAcceptancePayload as SolverAcceptancePayload
-from api.nutrition.payload_v1 import SolveRequest as SolveRequest
-from api.nutrition.payload_v1 import SolveResponse as SolveResponse
-from api.nutrition.payload_v1 import SolverHistoryPinPayload as SolverHistoryPinPayload
-from api.nutrition.payload_v1 import WaterProfilePayload as WaterProfilePayload
-from api.nutrition.payload_v1 import _reject_scientific_bool as _reject_scientific_bool
-from api.nutrition.profiles_v1 import create_profiles_router
-from api.nutrition.resource_files_v1 import safe_filename as _safe_filename
-from api.nutrition.resource_files_v1 import yaml_filename as _yaml_filename
-from api.nutrition.resource_files_v1 import required_name as _required_name
-from api.nutrition.resource_files_v1 import saved_yaml_path as _saved_yaml_path
-from api.nutrition.resource_files_v1 import check_saved_name as _check_saved_name
-from api.nutrition.resource_files_v1 import named_yaml_entries as _named_yaml_entries
-from api.nutrition.resource_files_v1 import delete_user_yaml_resource as _delete_user_yaml_resource
-from api.nutrition.solver_v1 import create_solver_router
-from api.nutrition.validation_v1 import validated_float_mapping as _validated_float_mapping
-from api.nutrition.validation_v1 import validated_osmosis_percent as _validated_osmosis_percent
-from api.nutrition.validation_v1 import validated_solver_config as _validated_solver_config
-from api.nutrition.validation_v1 import validated_water_mg_l as _validated_water_mg_l
-from api.nutrition.validation_v1 import validated_unique_names as _validated_unique_names
-from api.nutrition.validation_v1 import validated_yaml_filenames as _validated_yaml_filenames
-from api.science_modules import router as science_router
-from api.settings import PreferencesPayload as PreferencesPayload
-from api.settings import create_preferences_router
-from api.settings.preferences_v1 import load_preference_options
+from api.science_modules import router as science_router, initializers
 from horticalc import __version__
-from horticalc.activation import (
-    ActivationUnavailable,
-    InvalidActivationToken,
-    activation_token_configured,
-    configure_activation_token,
-    request_activation,
-    validate_activation_token,
-)
-from horticalc.nutrition.stock_acid import AcidProduct as AcidProduct
-from horticalc.nutrition.stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
-from horticalc.nutrition.stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
-from horticalc.nutrition.stock_acid import WaterAcidAdvice as WaterAcidAdvice
-from horticalc.nutrition.stock_models import StockSettings, StockWater
-from horticalc.nutrition.stock_models import migrate_stock_settings as migrate_stock_settings
-from horticalc.nutrition.stock_solubility import stock_material_solubility_evidence
-from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS, Fertilizer
-from horticalc.nutrition.data_io import (
-    convert_catalogue_references,
-    fertilizer_name_key as fertilizer_name_key,
-    load_fertilizers,
-    load_molar_masses,
-    load_nutrient_solution_data,
-    load_recipe,
-    load_user_preferences,
-    load_water_profile_data,
-    migrate_recipe_references,
-    resource_listing_loader as resource_listing_loader,
-    safe_load_yaml,
-    save_fertilizers,
-    save_nutrient_solution,
-    save_recipe,
-    save_user_preferences,
-    save_water_profile,
-    saved_recipe_water,
-    validate_catalogue_namespace,
-)
-from horticalc.nutrition.inventory_uncertainty import validate_inventory_options as validate_inventory_options
-from horticalc.nutrition.material_quality import (
-    active_catalogue_reference_map,
-    audit_material as audit_material,
-    chemical_catalogue_identity as chemical_catalogue_identity,
-    fertilizer_catalogue_id as fertilizer_catalogue_id,
-    is_custom_catalogue_id as is_custom_catalogue_id,
-    material_family as material_family,
-    new_custom_catalogue_id as new_custom_catalogue_id,
-    normalize_label_percent as normalize_label_percent,
-    validate_assay_mass as validate_assay_mass,
-    validate_catalogue_id as validate_catalogue_id,
-    validate_identity_declaration as validate_identity_declaration,
-    validate_label_metadata as validate_label_metadata,
-)
-from horticalc.nutrition.material_quality import material_families as material_families
-from horticalc.nutrition.material_quality import reference_identities as reference_identities
-from horticalc.nutrition.nutrient_conversion import augment_water_profile_with_elements as augment_water_profile_with_elements
-from horticalc.nutrition.nutrient_profiles import normalize_nutrient_solution_data, nutrient_solution_has_setup
-from horticalc.nutrition.nutrition_calculation import compute_solution
-from horticalc.nutrition.nutrition_water import normalize_water_profile
-from horticalc.nutrition.public_v1 import calculation_identity_v1
-from horticalc.nutrition.recommendation import (
-    farmer_stock_only as farmer_stock_only,
-    recommend_fertilizers,
-    reconcile_farmer_stock_acid,
-    review_solved_delivery,
-    solve_nutrition,
-)
-from horticalc.nutrition.solution_chemistry import validate_solution_chemistry_schema as validate_solution_chemistry_schema
-from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS as SOLVER_CONFIG_DEFINITIONS
-from horticalc.nutrition.solver_history import (
-    DEFAULT_SOLVER_HISTORY_LIMIT,
-    SOLVER_HISTORY_SCHEMA_VERSION as SOLVER_HISTORY_SCHEMA_VERSION,
-    SolverHistoryReadError,
-    append_solver_history,
-    history_limit_out_of_range,
-    trim_solver_history,
-)
-from horticalc.nutrition.solver_selection import screen_fertilizer_selection
-from horticalc.paths import (
-    PortableLayout,
-    app_root,
-    default_recipe_path as default_recipe_path,
-    ensure_portable_layout,
-    resolve_layered_yaml_path,
-    shipped_nutrient_solutions_dir as shipped_nutrient_solutions_dir,
-    shipped_recipes_dir as shipped_recipes_dir,
-    shipped_water_profiles_dir,
-    user_solver_history_path,
-)
-from horticalc.snapshot_identity import snapshot_fingerprint as snapshot_fingerprint
-from horticalc.units import (
-    CANONICAL_LIQUID_DOSE_UNIT,
-    CANONICAL_SOLID_DOSE_UNIT,
-    CANONICAL_VOLUME_UNIT,
-    liquid_volume_units_schema,
-    mass_units_schema,
-    volume_units_schema,
-)
-from horticalc.validation import unique_strings
-from horticalc.water_evidence import WaterValue
+from horticalc.activation import ActivationUnavailable, InvalidActivationToken, activation_token_configured, configure_activation_token, request_activation, validate_activation_token
+from horticalc.paths import app_root
+from horticalc.units import CANONICAL_LIQUID_DOSE_UNIT, CANONICAL_SOLID_DOSE_UNIT, CANONICAL_VOLUME_UNIT, liquid_volume_units_schema, mass_units_schema, volume_units_schema
+from api.science_payload import _validation_details
 
-logger = logging.getLogger(__name__)
 
 MAX_REQUEST_BODY_BYTES = 1_048_576
 SESSION_COOKIE_NAME = "horticalc_session"
 SESSION_TOKEN_ENV = "HORTICALC_SESSION_TOKEN"
 DESKTOP_ROUTE_PREFIXES = (
     "/preferences",
+    "/nutrition/preferences",
     "/solver-history",
     "/fertilizers",
     "/water-profiles",
@@ -279,7 +118,8 @@ async def lifespan(_app: FastAPI):
     test_session_token = os.environ.get(SESSION_TOKEN_ENV)
     if test_session_token and not activation_token_configured():
         configure_activation_token(test_session_token)
-    load_app_data()
+    for initialize in initializers:
+        initialize()
     yield
 
 
@@ -339,80 +179,12 @@ async def security_headers(request: Request, call_next):
     return response
 
 
-def _validation_details(errors: list[dict]) -> list[dict]:
-    def safe_value(value: Any) -> Any:
-        if isinstance(value, ValueError) or isinstance(value, float) and not math.isfinite(value):
-            return str(value)
-        if isinstance(value, dict):
-            return {key: safe_value(item) for key, item in value.items()}
-        if isinstance(value, (list, tuple)):
-            return [safe_value(item) for item in value]
-        return value
-
-    return [safe_value(error) for error in errors]
-
-
 @app.exception_handler(RequestValidationError)
 async def request_validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
     return JSONResponse(status_code=422, content={"detail": _validation_details(exc.errors())})
 
 
 FRONTEND_DIR = app_root() / "frontend"
-
-
-async def _parse_request_payload(request: Request) -> dict:
-    content_type = (request.headers.get("content-type") or "").partition(";")[0].strip().lower()
-    if content_type not in {"application/json", "application/yaml", "application/x-yaml", "text/yaml"}:
-        raise HTTPException(status_code=415, detail="Content-Type must be JSON or YAML")
-    try:
-        if content_type != "application/json":
-            raw_body = await request.body()
-            payload = safe_load_yaml(raw_body.decode("utf-8"))
-            if payload is None:
-                payload = {}
-        else:
-            payload = await request.json()
-    except (UnicodeDecodeError, ValueError, yaml.YAMLError) as exc:
-        raise HTTPException(status_code=400, detail="Invalid request payload") from exc
-    if not isinstance(payload, dict):
-        raise HTTPException(status_code=400, detail="Request payload must be an object")
-    return payload
-
-
-def _validated_request_model(model_type: type[BaseModel], payload: dict) -> BaseModel:
-    try:
-        return model_type.model_validate(payload)
-    except ValidationError as exc:
-        raise HTTPException(status_code=422, detail=_validation_details(exc.errors(include_url=False))) from exc
-
-
-def _portable_layout() -> PortableLayout:
-    return nutrition_runtime.portable_layout(_ensure_initialized)
-
-
-def _ensure_initialized() -> None:
-    nutrition_runtime.ensure_initialized(load_app_data)
-
-
-def load_app_data() -> None:
-    nutrition_runtime.initialize(
-        load_fertilizers=load_fertilizers,
-        load_molar_masses=load_molar_masses,
-        ensure_portable_layout=ensure_portable_layout,
-    )
-
-
-if find_spec("api.plant_tissue") is not None and find_spec("horticalc.tissue") is not None:
-    from api.plant_tissue import router as plant_tissue_router
-
-    app.include_router(plant_tissue_router)
-app.include_router(science_router)
-# Optional product module; absence must not prevent independent Nutrition startup.
-if find_spec("api.industrial") is not None:
-    from api.industrial import router as industrial_router
-
-    app.include_router(industrial_router)
-app.include_router(nutrition_router)
 
 
 @app.get("/health")
@@ -448,206 +220,7 @@ def units_schema() -> dict:
     }
 
 
-def _load_preference_options() -> dict[str, Any]:
-    return load_preference_options(FRONTEND_DIR)
-
-
-PREFERENCE_OPTIONS = _load_preference_options()
-THEME_OPTIONS = frozenset(PREFERENCE_OPTIONS["themes"])
-LOCALE_OPTIONS = frozenset(PREFERENCE_OPTIONS["locales"])
-UI_SCALE_OPTIONS = frozenset(PREFERENCE_OPTIONS["ui_scales"])
-
-
-(
-    _solver_history_path,
-    _effective_solver_history_limit,
-    _trim_history_for_preferences,
-) = create_history_services(
-    portable_layout=lambda: _portable_layout(),
-    load_preferences=lambda: load_user_preferences(),
-    trim_history=lambda *args: trim_solver_history(*args),
-    history_path=lambda: _solver_history_path(),
-)
-
-
-settings_router, preference_schema, preferences, put_preferences = create_preferences_router(
-    PREFERENCE_OPTIONS,
-    load_preferences=lambda: load_user_preferences(),
-    save_preferences=lambda data: save_user_preferences(data),
-    validate_solver=_validated_solver_config,
-    validate_files=_validated_yaml_filenames,
-    trim_history=_trim_history_for_preferences,
-    default_history_limit=DEFAULT_SOLVER_HISTORY_LIMIT,
-)
-app.include_router(settings_router)
-
-
-def _history_fertilizers():
-    _ensure_initialized()
-    return nutrition_runtime.FERTILIZERS
-
-
-(
-    history_router,
-    solver_history,
-    solver_history_detail,
-    put_solver_history_entry,
-    accept_solver_history,
-    compare_solver_history,
-    delete_solver_history,
-    _solver_history_restore_evidence,
-) = create_history_router(
-    history_path=lambda: _solver_history_path(),
-    history_limit=lambda: _effective_solver_history_limit(),
-    current_fertilizers=_history_fertilizers,
-)
-app.include_router(history_router)
-
-
-_replace_material_state = nutrition_runtime.replace_materials
-
-
-(
-    catalogue_router,
-    fertilizers,
-    browser_fertilizer_references,
-    register_acid_products,
-    put_fertilizers,
-    _replace_fertilizers,
-) = create_catalogue_router(
-    ensure_initialized=lambda: _ensure_initialized(),
-    materials=lambda: nutrition_runtime.FERTILIZERS,
-    molar_masses=lambda: nutrition_runtime.MOLAR_MASSES,
-    persist_materials=lambda value: save_fertilizers(value),
-    replace_materials=_replace_material_state,
-    solubility_evidence=lambda *args: stock_material_solubility_evidence(*args),
-    validate_catalogue_namespace=lambda value: validate_catalogue_namespace(value),
-)
-app.include_router(catalogue_router)
-
-
-(
-    profiles_router,
-    water_profiles,
-    water_profile,
-    nutrient_solutions,
-    nutrient_solution,
-    delete_nutrient_solution_profile,
-    save_profile,
-    save_nutrient_solution_profile,
-    molar_masses,
-    default_recipe,
-    recipes,
-    recipe,
-    delete_recipe_profile,
-    save_recipe_profile,
-) = create_profiles_router(
-    portable_layout=lambda: _portable_layout(),
-    ensure_initialized=lambda: _ensure_initialized(),
-    masses=lambda: nutrition_runtime.MOLAR_MASSES,
-    saved_resource_lock=nutrition_runtime.saved_resource_lock,
-    stock_water=StockWater,
-    named_yaml_entries=lambda *args, **kwargs: _named_yaml_entries(*args, **kwargs),
-    yaml_filename=lambda *args, **kwargs: _yaml_filename(*args, **kwargs),
-    delete_user_yaml_resource=lambda *args, **kwargs: _delete_user_yaml_resource(*args, **kwargs),
-    parse_request_payload=_parse_request_payload,
-    validated_request_model=lambda *args, **kwargs: _validated_request_model(*args, **kwargs),
-    required_name=lambda *args, **kwargs: _required_name(*args, **kwargs),
-    validated_water_mg_l=lambda *args, **kwargs: _validated_water_mg_l(*args, **kwargs),
-    validated_osmosis_percent=lambda *args, **kwargs: _validated_osmosis_percent(*args, **kwargs),
-    saved_yaml_path=lambda *args, **kwargs: _saved_yaml_path(*args, **kwargs),
-    check_saved_name=lambda *args, **kwargs: _check_saved_name(*args, **kwargs),
-    resolve_active_catalogue_references=lambda *args, **kwargs: _resolve_active_catalogue_references(*args, **kwargs),
-    validated_solver_config=lambda *args, **kwargs: _validated_solver_config(*args, **kwargs),
-    validated_unique_names=lambda *args, **kwargs: _validated_unique_names(*args, **kwargs),
-    load_water_profile_data=lambda *args, **kwargs: load_water_profile_data(*args, **kwargs),
-    load_nutrient_solution_data=lambda *args, **kwargs: load_nutrient_solution_data(*args, **kwargs),
-    load_recipe=lambda *args, **kwargs: load_recipe(*args, **kwargs),
-    save_water_profile=lambda *args, **kwargs: save_water_profile(*args, **kwargs),
-    save_nutrient_solution=lambda *args, **kwargs: save_nutrient_solution(*args, **kwargs),
-    save_recipe=lambda *args, **kwargs: save_recipe(*args, **kwargs),
-)
-app.include_router(profiles_router)
-
-
-(
-    _resolve_active_catalogue_references,
-    _calculation_inputs,
-    _nutrition_stock_settings,
-    _resolved_identity,
-) = create_input_resolver(
-    ensure_initialized=lambda: _ensure_initialized(),
-    materials=lambda: nutrition_runtime.FERTILIZERS,
-    masses=lambda: nutrition_runtime.MOLAR_MASSES,
-    portable_layout=lambda: _portable_layout(),
-    validated_water_mg_l=lambda value: _validated_water_mg_l(value),
-    validated_osmosis_percent=lambda value: _validated_osmosis_percent(value),
-    yaml_filename=lambda value: _yaml_filename(value),
-    load_water_profile_data=lambda path: load_water_profile_data(path),
-    stock_settings=StockSettings,
-)
-
-
-preparation_router, build_stock_plan, stock_plan = create_preparation_router(
-    ensure_initialized=lambda: _ensure_initialized(),
-    calculation_inputs=lambda payload: _calculation_inputs(payload),
-    resolved_identity=lambda *args: _resolved_identity(*args),
-    resolve_settings=lambda settings: _nutrition_stock_settings(settings),
-    materials=lambda: nutrition_runtime.FERTILIZERS,
-    molar_masses=lambda: nutrition_runtime.MOLAR_MASSES,
-    plan_preparation=lambda *args, **kwargs: plan_preparation_v1(*args, **kwargs),
-)
-app.include_router(preparation_router)
-
-calculation_router, calculate = create_calculation_router(
-    ensure_initialized=lambda: _ensure_initialized(),
-    calculation_inputs=lambda payload: _calculation_inputs(payload),
-    resolved_identity=lambda *args: _resolved_identity(*args),
-    materials=lambda: nutrition_runtime.FERTILIZERS,
-    molar_masses=lambda: nutrition_runtime.MOLAR_MASSES,
-    calculate_solution=lambda *args, **kwargs: compute_solution(*args, **kwargs),
-)
-app.include_router(calculation_router)
-
-
-(
-    solver_router,
-    _solve_inputs,
-    fertilizer_screen,
-    recommend,
-    _reconcile_farmer_stock_acid,
-    solve,
-    _resolved_history_water_profile,
-    _history_calculation_snapshot,
-    _record_solver_history,
-) = create_solver_router(
-    ensure_initialized=lambda: _ensure_initialized(),
-    portable_layout=lambda: _portable_layout(),
-    materials=lambda: nutrition_runtime.FERTILIZERS,
-    masses=lambda: nutrition_runtime.MOLAR_MASSES,
-    stock_water=StockWater,
-    validated_water_mg_l=lambda *args, **kwargs: _validated_water_mg_l(*args, **kwargs),
-    validated_osmosis_percent=lambda *args, **kwargs: _validated_osmosis_percent(*args, **kwargs),
-    validated_unique_names=lambda *args, **kwargs: _validated_unique_names(*args, **kwargs),
-    validated_float_mapping=lambda *args, **kwargs: _validated_float_mapping(*args, **kwargs),
-    validated_solver_config=lambda *args, **kwargs: _validated_solver_config(*args, **kwargs),
-    resolve_active_catalogue_references=lambda *args, **kwargs: _resolve_active_catalogue_references(*args, **kwargs),
-    nutrition_stock_settings=lambda *args, **kwargs: _nutrition_stock_settings(*args, **kwargs),
-    effective_solver_history_limit=lambda *args, **kwargs: _effective_solver_history_limit(*args, **kwargs),
-    solver_history_path=lambda *args, **kwargs: _solver_history_path(*args, **kwargs),
-    register_acid_products=lambda *args, **kwargs: register_acid_products(*args, **kwargs),
-    compute_solution=lambda *args, **kwargs: compute_solution(*args, **kwargs),
-    load_water_profile_data=lambda *args, **kwargs: load_water_profile_data(*args, **kwargs),
-    append_solver_history=lambda *args, **kwargs: append_solver_history(*args, **kwargs),
-    screen_fertilizer_selection=lambda *args, **kwargs: screen_fertilizer_selection(*args, **kwargs),
-    solve_nutrition=lambda *args, **kwargs: solve_nutrition(*args, **kwargs),
-    recommend_fertilizers=lambda *args, **kwargs: recommend_fertilizers(*args, **kwargs),
-    reconcile_farmer_stock_acid=lambda *args, **kwargs: reconcile_farmer_stock_acid(*args, **kwargs),
-    review_solved_delivery=lambda *args, **kwargs: review_solved_delivery(*args, **kwargs),
-)
-app.include_router(solver_router)
-
-
+app.include_router(science_router)
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
 
 

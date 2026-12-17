@@ -15,7 +15,7 @@ from horticalc.nutrition.nutrient_conversion import augment_water_profile_with_e
 from horticalc.nutrition.nutrient_profiles import normalize_nutrient_solution_data, nutrient_solution_has_setup
 from horticalc.nutrition.nutrition_water import normalize_water_profile
 from horticalc.nutrition.solution_chemistry import validate_solution_chemistry_schema
-from horticalc.paths import (
+from horticalc.nutrition.paths import (
     default_recipe_path,
     resolve_layered_yaml_path,
     shipped_nutrient_solutions_dir,
