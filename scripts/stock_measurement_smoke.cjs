@@ -74,7 +74,7 @@ async function assertManualObservationGap(page, profile) {
     page.on("request", count);
     try {
       await page.locator("#stockSessionCalculate").click();
-      await page.locator("#stockSessionResult", { hasText: "Invalid max_observation_gap_s" }).waitFor();
+      await page.locator("#stockSessionResult", { hasText: "Invalid maximum observation gap (max_observation_gap_s)" }).waitFor();
       assert.equal(requests, 0);
       assert.equal(await gap.inputValue(), invalid);
     } finally { page.off("request", count); }

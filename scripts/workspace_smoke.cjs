@@ -60,7 +60,13 @@ async function assertAdaptivePresentation(page) {
   await page.locator("#landAssessmentDialog[open]").waitFor();
   await page.locator('#landAssessmentDialog form[method="dialog"] button').click();
   await page.locator("#landAssessmentDialog").waitFor({ state: "hidden" });
-  await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
+  // Atlas closes its inline detail into the map overview. The preceding view is soil.
+  await page.waitForFunction(() => {
+    const state = globalThis.history.state?.agrinestWorkspace;
+    return !state?.dialog && state?.view === "map" && state.detail === "overview";
+  });
+  await page.goBack();
+  await soilPage.waitFor();
   if (await page.locator("html").getAttribute("data-ui-layout") === "mobile") {
     assert.equal(await page.locator("#workspaceBack").isVisible(), false);
     await page.goBack();
