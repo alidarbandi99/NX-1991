@@ -3,6 +3,8 @@ import { formatScaleFactor } from "../formatting.js";
 
 
 export function createSolverLabView(t, getLocale, onWueChange = () => {}, readers = {}) {
+  // Release lock: laboratory contribution remains unavailable until validated.
+  const contributionEnabled = false;
   const { tissueDraftV1 = () => null, tissueLinesV1 = () => [], soilLinesV1 = () => [] } = readers;
   let tissueContext = null;
   const tissueContextPanel = document.querySelector("#solverTissueContext");
@@ -22,7 +24,7 @@ export function createSolverLabView(t, getLocale, onWueChange = () => {}, reader
 
   function setTissueContext(context) {
     const previous = tissueContext;
-    tissueContext = context ? JSON.parse(JSON.stringify(context)) : null;
+    tissueContext = contributionEnabled && context ? JSON.parse(JSON.stringify(context)) : null;
     renderTissueContext();
     if (previous || tissueContext) onWueChange();
   }
@@ -42,7 +44,7 @@ export function createSolverLabView(t, getLocale, onWueChange = () => {}, reader
 
   function setSoilContext(context) {
     const previous = soilContext;
-    soilContext = context ? JSON.parse(JSON.stringify(context)) : null;
+    soilContext = contributionEnabled && context ? JSON.parse(JSON.stringify(context)) : null;
     renderSoilContext();
     if (previous || soilContext) onWueChange();
   }

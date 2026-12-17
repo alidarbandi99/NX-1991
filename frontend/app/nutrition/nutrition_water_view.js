@@ -18,12 +18,15 @@ export function createNutritionWaterViews({
   }
   function renderLabLink(link, parent = body) {
     const control = q(link.control);
+    control.checked = false;
+    control.disabled = true;
     const row = node("div", "nutrition-lab-link");
     const caption = createButton("nutrition-lab-label", i18n.t(link.short));
     caption.addEventListener("click", () => shell.show(link.view, { detail: link.tab }));
     const state = node("small", "nutrition-lab-state");
     const toggle = createButton("nutrition-lab-switch");
     toggle.dataset.labSwitch = link.view;
+    toggle.disabled = true;
     toggle.setAttribute("role", "switch");
     toggle.setAttribute("aria-label", i18n.t(link.translation));
     const projection = bindCheckboxProjection(toggle, control, {

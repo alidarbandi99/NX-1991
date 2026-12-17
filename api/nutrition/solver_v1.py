@@ -56,6 +56,8 @@ def create_solver_router(
     router = APIRouter()
 
     def _solve_inputs(payload: SolveRequest) -> tuple[dict, dict | None]:
+        if payload.tissue_wue is not None or (payload.lab_context is not None and (payload.lab_context.soil is not None or payload.lab_context.tissue is not None)):
+            raise HTTPException(status_code=409, detail="Soil and tissue nutrition contributions are not enabled")
         ensure_initialized()
         water_profile_data: Dict[str, Any] | None = None
         if payload.water_profile:

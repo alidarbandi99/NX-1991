@@ -31,8 +31,6 @@ import { mountDashboard } from "./dashboard/dashboard.js";
 import { createShellController } from "./shell.js";
 import { createSolverController } from "./nutrition/solver.js";
 import { FALLBACK_SOLVER_CONFIG_DEFINITIONS } from "./nutrition/constants.js";
-import { tissueDraftV1, tissueLinesV1 } from "./tissue/nutrition_context_v1.js";
-import { soilLinesV1 } from "./soil/nutrition_context_v1.js";
 import { mountNutritionOverview } from "./nutrition/nutrition_overview.js";
 import { createStocksController } from "./industrial/stocks.js";
 import { createPreparationSourceV1 } from "./nutrition/preparation_v1.js";
@@ -107,7 +105,6 @@ water = createWaterController({
 });
 
 solver = createSolverController({
-  labContextReaders: Object.freeze({ tissueDraftV1, tissueLinesV1, soilLinesV1 }),
   api: nutritionApi,
   i18n,
   notifications,
