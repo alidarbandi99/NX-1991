@@ -1,0 +1,3 @@
+# External AGRINEST verification suite
+
+Owner order: no development tests in product main. Files retain original content and are grouped by primary domain; mixed tests and common harnesses are in shared-platform. `manifest.json` preserves original paths, modes and blob SHA. To run, copy the selected domain(s) and required shared fixtures/harness into a disposable checkout of the recorded source (or a newer compatible main), restoring original relative paths. Never copy or commit these into production main. Archived assertions reflect their source revision, not acceptance of current product. Existing historical fixtures outside this archive are retained.
