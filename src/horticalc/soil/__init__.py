@@ -1,1 +1,0 @@
-"""Soil laboratory advisory contracts."""
