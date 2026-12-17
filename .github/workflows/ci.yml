@@ -54,7 +54,8 @@ jobs:
   tests:
     name: Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
+    # Full browser and scientific matrix exceeded 15 minutes on both Python runners.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
