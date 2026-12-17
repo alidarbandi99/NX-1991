@@ -17,6 +17,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  source-quality:
+    name: Exact Ruff format and lint diagnostics
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Restore independent development tools
+        uses: ./.github/actions/restore-development-tools
+      - name: Install pinned Ruff
+        run: python -m pip install ruff==0.17.1
+      - name: Report exact format differences
+        run: python -m ruff format --diff api scripts src tests
+      - name: Report exact lint violations
+        if: always()
+        run: python -m ruff check --output-format concise api scripts src tests
+
   release-dependencies:
     name: Release dependency resolution
     runs-on: ubuntu-22.04
