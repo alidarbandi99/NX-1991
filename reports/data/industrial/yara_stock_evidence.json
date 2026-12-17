@@ -1,0 +1,78 @@
+{
+  "edition": "Nutrient Solutions for Greenhouse Crops, 5th edition, January 2026",
+  "source": "https://www.yara.com/contentassets/7baaedc4b3a54997ac436b52bbec9e9a/nutrient-solutions-for-greenhouse-crops-5th-edition.pdf",
+  "sha256": "10b91091c7b3cc39d8cc4e4fb3a5258ec5d89779bb011e084e90ecaf6af3f688",
+  "alternate": "https://www.yara.nl/contentassets/8845374c86734386b7362c263ab25d43/nutrient-solutions-for-greenhouse-crops-v5.pdf",
+  "accessed": "2026-12-15",
+  "scope": "Experimental references, not runtime targets. A/B mass and fertigation data on printed pages 42–95 where explicit recipes exist. 53 crop-stage rows; three identical feed/mass pairs indexed under also. Pages 90 (growth) and 95 share weights but differ in nitrogen target. 11 evaluation rows on pages 90–95. No inference of field safety.",
+  "columns": {
+    "root": "Original right-hand root targets in ppm, trace Fe Mn Zn B Cu Mo in ppb. String arrays preserve limits and multiple stage columns in printed order. Soil 1:2 water volume extract for p47 and p53.",
+    "feed": "mg/L as element except pH and EC (mS/cm). N_total is the sum of listed forms. Printed rounded targets, no adjustments. Omission/null means unknown. p50 Mn line break resolved as 110 ppb.",
+    "grams": "Per 1000 L tank, 100x. Fe6 denotes DTPA, EDDHA or HBED 6%; EDDHA used in replay. Stock grades are mapped in test_stock_reference_2026.py. Product percentages differ from table 5. No claims of identical commercial assays.",
+    "source_water": null,
+    "stock_water": null,
+    "actual_stock_ph": null,
+    "temperature_c": null,
+    "added_acid": null,
+    "cost": null,
+    "oxygen": null,
+    "storage_time": null,
+    "experiment": "Explicit zero-ion baseline only. Final volume 100000 L. Default 25 C is configuration, not a measured value."
+  },
+  "rules": [
+    {
+      "pages": "25–26,28–29,41",
+      "scope": "Nominal assays, mass balance and elemental units. Solid calcium nitrate formula contains ammonium; table 5 reports total N. MAP supplies additional ammonium. Do not equate root and feed."
+    },
+    {
+      "pages": "32–33",
+      "scope": "Concentrates: separate calcium from sulfate and phosphate. Nitrate distribution may share loads. Prefer chelates away from strongly acidic solutions. Page 32 warns at pH <=3.5. B guidance <5; A 3.5–5. This is not a measured state."
+    },
+    {
+      "pages": "36–37",
+      "scope": "Non-chelated Fe, Mn, Cu and Zn can form sparingly soluble phosphate, carbonate and hydroxide phases. Elemental assay cannot establish free ion concentration or kinetic outcome."
+    },
+    {
+      "url": "https://www.haifa-group.com/how-prepare-fertilizer-solutions-two-tank-system",
+      "published": null,
+      "scope": "Two-tank system. Mg sulfate with phosphorus: pH must not exceed 5. Meeting this one condition cannot certify the mixture. No inference from final pH."
+    },
+    {
+      "url": "https://www.haifa-group.com/haifa-blog/mastering-tank-mixes",
+      "published": null,
+      "scope": "Stock separation, chelates and concentration-dependent compatibility. Qualitative only."
+    },
+    {
+      "url": "https://www.haifa-group.com/haifa-mkp%E2%84%A2-application-recommendations",
+      "published": null,
+      "scope": "Product-specific MKP application guidance. No general equilibrium constants inferred."
+    },
+    {
+      "url": "https://extension.psu.edu/hydroponics-systems-nutrient-solution-programs-and-recipes",
+      "published": null,
+      "scope": "Supplementary hydroponic program context. No runtime parameters."
+    },
+    {
+      "url": "https://extension.psu.edu/hydroponics-systems-using-the-two-basic-equations-to-calculate-a-nutrient-solution-recipe",
+      "published": null,
+      "scope": "Supplementary elemental recipe arithmetic. No runtime parameters."
+    },
+    {
+      "url": "https://ask.ifas.ufl.edu/publication/CV265",
+      "published": null,
+      "scope": "UF CV265 example context only; no extra profiles imported."
+    },
+    {
+      "url": "https://fieldreport.caes.uga.edu/publications/B1130/drip-chemigation-injecting-fertilizer-acid-and-chlorine/",
+      "published": "2023-06-14",
+      "scope": "B1130 injection and chelated micronutrient guidance, not a solubility guarantee."
+    },
+    {
+      "url": "https://water.usgs.gov/water-resources/software/PHREEQC/Phreeqc_3_2013_manual.pdf",
+      "published": "2013",
+      "scope": "PHREEQC v3, activity models. No new Pitzer/SIT implementation or physical validation. Existing solution_equilibrium.py retains its Davies limit. Unsupported phases and missing solvent, metal, redox or ligand data remain unresolved."
+    }
+  ],
+  "baseline": "https://github.com/hydrobuddyor2-maker/Ali/actions/runs/49508357019",
+  "validation": "A published grams with mapped grades; B eligible bank; C mapped grades, no location pins. Additional independent free allocation and HTTP checks on pages 47/53, no soil or field measurements. Anhydrous calcium chloride uses table 5 only for A/C in tests. No bank edits."
+}
