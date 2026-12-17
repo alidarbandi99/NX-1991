@@ -30,19 +30,3 @@ export const FALLBACK_LIQUID_VOLUME_UNITS = [
 ];
 
 export const THEME_STORAGE_KEY = "horticalc.theme";
-
-// Compatibility exports for existing clients; the nutrition owner is the only implementation.
-export {
-  LAST_SOLUTION_CALCULATED_KEY,
-  SUMMARY_VIEW_KEY,
-  ION_NITROGEN_EXPANDED_KEY,
-  SOLVER_AUTO_APPLY_KEY,
-  LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX,
-  NUTRIENT_FORMATTER,
-  SOLVER_MAX_FORMATTER,
-  ION_FORMATTER,
-  NUTRIENT_INTEGER_FORMATTER,
-  NITROGEN_COLUMNS,
-  SUMMARY_COLUMN_ORDER,
-  FALLBACK_SOLVER_CONFIG_DEFINITIONS,
-} from "./nutrition/constants.js";

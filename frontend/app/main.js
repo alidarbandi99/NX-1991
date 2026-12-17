@@ -44,7 +44,7 @@ const readApi = Object.freeze({ getJson: api.getJson });
 const scienceApi = Object.freeze({ ...readApi, postJson: api.postJson });
 const notifications = createNotifications(i18n);
 const snapshotStore = createBrowserSnapshotStore({
-  convert: (snapshot) => api.migrateBrowserReferences(snapshot, i18n.t("catalogue.migrationFailed")),
+  convert: (snapshot) => nutritionRequests.migrateBrowserReferences(snapshot, i18n.t("catalogue.migrationFailed")),
   migrateStock: (stock) => nutritionRequests.migrateStockSettings(stock, i18n.t("stock.migrationFailed")),
 });
 let calculator;
@@ -279,7 +279,7 @@ settings = createSettingsController({
   persistPreferences: api.persistPreferences,
   onLocaleChange: refreshLocalizedUi,
   onUnitsChange: () => { history.refreshDisplay(); stocks.refreshLocalized(); },
-  clearSolverHistory: api.clearSolverHistory,
+  clearSolverHistory: nutritionRequests.clearSolverHistory,
   onSolverHistoryChange: () => history.refresh(),
   reportError: notifications.reportError,
 });
@@ -293,13 +293,13 @@ function resourceValue(result, fallback, message, errors) {
 async function loadStartupResources() {
   const results = await Promise.allSettled([
     api.fetchPreferenceOptions(i18n.t("errors.loadPreferenceOptions")),
-    api.fetchSolverConfigDefinitions(i18n.t("errors.loadSolverConfig")),
-    api.fetchFertilizerCompKeys(i18n.t("errors.loadFertilizerSchema")),
-    api.fetchFertilizers(i18n.t("errors.loadFertilizers")),
-    api.fetchMolarMasses(i18n.t("errors.loadMolarMasses")),
-    api.fetchWaterProfiles(i18n.t("errors.loadWaterProfiles")),
-    api.fetchRecipes(i18n.t("errors.loadRecipes")),
-    api.fetchNutrientSolutions(i18n.t("errors.loadNutrientSolutions")),
+    nutritionRequests.fetchSolverConfigDefinitions(i18n.t("errors.loadSolverConfig")),
+    nutritionRequests.fetchFertilizerCompKeys(i18n.t("errors.loadFertilizerSchema")),
+    nutritionRequests.fetchFertilizers(i18n.t("errors.loadFertilizers")),
+    nutritionRequests.fetchMolarMasses(i18n.t("errors.loadMolarMasses")),
+    nutritionRequests.fetchWaterProfiles(i18n.t("errors.loadWaterProfiles")),
+    nutritionRequests.fetchRecipes(i18n.t("errors.loadRecipes")),
+    nutritionRequests.fetchNutrientSolutions(i18n.t("errors.loadNutrientSolutions")),
     api.fetchUnitDefinitions(i18n.t("errors.loadUnitSchema")),
     api.fetchAppVersion(),
   ]);
@@ -404,7 +404,7 @@ async function init() {
     if (result.snapshot) return null;
     return Promise.allSettled([
       preferencesRequest.then(fetchInitialWater),
-      api.fetchDefaultRecipe(i18n.t("errors.loadDefaultRecipe")),
+      nutritionRequests.fetchDefaultRecipe(i18n.t("errors.loadDefaultRecipe")),
     ]);
   });
   const [preferences, resources] = await Promise.all([preferencesRequest, resourcesRequest]);

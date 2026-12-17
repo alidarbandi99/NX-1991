@@ -1,4 +1,4 @@
-import { NUTRIENT_FORMATTER, NUTRIENT_INTEGER_FORMATTER } from "../constants.js";
+import { NUTRIENT_FORMATTER, NUTRIENT_INTEGER_FORMATTER } from "./constants.js";
 import { formatLocalizedNumber } from "../formatting.js";
 
 const nutrientFormatter = NUTRIENT_FORMATTER;

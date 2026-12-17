@@ -3,7 +3,7 @@ import { deliveryBlockedText, deliveryReasonLabel, farmerReportPrefix as farmerK
 import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { inventoryRow, solverTargetRow } from "./solver_result_rows.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
-import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "../constants.js";
+import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "./constants.js";
 import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts, formatDisplayList } from "../formatting.js";
 import { nutrientSymbol } from "./nutrient_display.js";
 import { solverResultDisplayKeys } from "./solver_payload.js";

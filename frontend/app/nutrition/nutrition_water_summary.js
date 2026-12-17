@@ -8,7 +8,7 @@ import {
   NITROGEN_COLUMNS,
   SUMMARY_COLUMN_ORDER,
   SUMMARY_VIEW_KEY,
-} from "../constants.js";
+} from "./constants.js";
 import { qs, qsa, createTextElement } from "../dom.js";
 import { formatNumber } from "../formatting.js";
 import { sidebarRatioRows } from "./nutrient_display.js";

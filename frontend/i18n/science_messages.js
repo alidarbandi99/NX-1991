@@ -1,5 +1,6 @@
-import soilMessages from "../app/soil/science_messages.js";
-import climateMessages from "../app/climate/climate_messages.js";
+import { optionalTranslationModule } from "./locale_columns.js";
+const { default: soilMessages = {} } = await optionalTranslationModule("../app/soil/science_messages.js");
+const { default: climateMessages = {} } = await optionalTranslationModule("../app/climate/climate_messages.js");
 
 export default {
   "en": {

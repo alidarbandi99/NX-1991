@@ -39,12 +39,11 @@ def repo_root() -> Path:
 REQUIRED_APP_ASSETS = (
     Path("frontend/index.html"),
     Path("frontend/preferences.json"),
-    Path("recipes/default.yml"),
 )
 
 
 def _has_app_assets(root: Path) -> bool:
-    return all((root / asset).exists() for asset in REQUIRED_APP_ASSETS) and shipped_fertilizers_path(root).is_file()
+    return all((root / asset).exists() for asset in REQUIRED_APP_ASSETS)
 
 
 def _first_app_root_with_assets(candidates: tuple[Path, ...]) -> Path | None:
