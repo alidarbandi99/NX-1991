@@ -47,7 +47,7 @@ export function compactSolverHistoryPreview(text, moreLabel, maxLines = HISTORY_
   return `${lines.slice(0, maxLines).join("\n")}\n\n… ${moreLabel}`;
 }
 
-export function createHistoryController({ api, i18n, notifications, units, onRestore, onEntriesChange = () => {} }) {
+export function createHistoryController({ api, i18n, notifications, units, onRestore }) {
   const card = qs("#solverHistoryCard");
   const list = qs("#solverHistoryList");
   const empty = qs("#solverHistoryEmpty");
@@ -286,13 +286,11 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
       entries = Array.isArray(data?.entries) ? data.entries : [];
       limit = Number.isInteger(data?.limit) ? data.limit : HISTORY_DEFAULT_LIMIT;
       renderEntries();
-      onEntriesChange(entries);
     } catch {
       if (!listRequests.isCurrent(version)) return;
       entries = [];
       renderEntries();
       renderEmpty("history.unavailable");
-      onEntriesChange(entries);
     }
   }
 

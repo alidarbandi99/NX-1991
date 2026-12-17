@@ -1,8 +1,9 @@
+import * as preferencesApi from "./api_v1.js";
+import { mountSettingsOverview } from "./settings_overview.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
-import { preferenceIds, batchVolumeControlId } from "./settings_routes.js";
+import { preferenceIds, preferencePages } from "./settings_routes.js";
 import { applyPresentationTheme, applyPresentationScale } from "../platform_layout.js";
 import {
-  DEFAULT_LITERS,
   DEFAULT_THEME,
   migrateTheme,
   DEFAULT_UI_SCALE,
@@ -16,16 +17,8 @@ export function createSettingsController({
   units,
   i18n,
   persistPreferences,
-  persistRecipe,
-  onLocaleChange,
-  onUnitsChange = () => {},
-  clearSolverHistory = async () => {},
-  onSolverHistoryChange = () => {},
   reportError = () => {},
 }) {
-  const litersInput = qs("#" + batchVolumeControlId);
-  const litersStatus = qs("#configLitersStatus");
-  const volumeUnitSymbol = qs("#configVolumeUnitSymbol");
   const unitSummary = qs("#configUnitSummary");
   const volumeUnitSelect = qs("#" + preferenceIds.volume_unit);
   const solidDoseUnitSelect = qs("#" + preferenceIds.solid_dose_unit);
@@ -33,11 +26,8 @@ export function createSettingsController({
   const themeSelect = qs("#" + preferenceIds.theme);
   const languageSelect = qs("#" + preferenceIds.locale);
   const uiScaleSelect = qs("#" + preferenceIds.ui_scale);
-  const solverHistoryLimitInput = qs("#solverHistoryLimit");
-  const clearSolverHistoryButton = qs("#clearSolverHistory");
-  const solverHistorySettingsStatus = qs("#solverHistorySettingsStatus");
   let mounted = false;
-  let solverHistoryLimit = 1000;
+  let restoring = false;
   let themeOptions = new Set([DEFAULT_THEME]);
   let defaultTheme = DEFAULT_THEME;
   let uiScales = [...FALLBACK_UI_SCALES];
@@ -151,15 +141,6 @@ export function createSettingsController({
 
   function render() {
     const volumeDefinition = units.getVolumeUnitDefinition();
-    const displayValue = units.formatVolumeValue(units.litersToDisplayVolume(units.liters));
-    if (litersInput) litersInput.value = displayValue;
-    if (litersStatus) {
-      litersStatus.setAttribute(
-        "aria-label",
-        `${i18n.t("config.solutionLiters")} ${displayValue} ${volumeDefinition.symbol}`,
-      );
-    }
-    if (volumeUnitSymbol) volumeUnitSymbol.textContent = volumeDefinition.symbol;
     if (unitSummary) {
       unitSummary.textContent = [
         volumeDefinition.symbol,
@@ -187,19 +168,9 @@ export function createSettingsController({
     });
     window.addEventListener("keydown", handleUiScaleShortcut);
     window.addEventListener("wheel", handleUiScaleWheel, { passive: false });
-    litersInput?.addEventListener("input", (event) => {
-      const liters = units.displayVolumeToLiters(event.target.value);
-      if (liters === null || liters <= 0) return;
-      units.setLiters(liters, { scaleBatch: true, recalculate: true, invalidateSolver: true });
-      persistRecipe({ default_liters: liters }).catch(error => reportError(error, i18n.t("errors.saveFailed")));
-      render();
-    });
-    litersInput?.addEventListener("change", render);
     volumeUnitSelect?.addEventListener("change", (event) => {
       units.setVolumeUnit(event.target.value);
-      savePreferences({ volume_unit: units.volumeUnit });
       render();
-      onUnitsChange();
     });
     solidDoseUnitSelect?.addEventListener("change", (event) => {
       units.setSolidDoseUnit(event.target.value, true);
@@ -211,76 +182,37 @@ export function createSettingsController({
       savePreferences({ liquid_dose_unit: units.liquidDoseUnit });
       render();
     });
-    solverHistoryLimitInput?.addEventListener("change", async (event) => {
-      if (solverHistoryLimitInput.disabled) return;
-      const rawValue = String(event.target.value).trim();
-      const value = Number(rawValue);
-      if (!rawValue || !Number.isInteger(value) || value < 0 || value > 10000) {
-        event.target.value = String(solverHistoryLimit);
-        return;
-      }
-      if (value === 0 && solverHistoryLimit !== 0 && !window.confirm(i18n.t("history.confirmDisable"))) {
-        event.target.value = String(solverHistoryLimit);
-        return;
-      }
-      solverHistoryLimitInput.disabled = true;
-      solverHistorySettingsStatus.textContent = "";
-      try {
-        await persistRecipe({ solver_history_limit: value });
-        solverHistoryLimit = value;
-        solverHistorySettingsStatus.textContent = i18n.t("history.limitSaved");
-        onSolverHistoryChange();
-
-      } catch (error) {
-        solverHistoryLimitInput.value = String(solverHistoryLimit);
-        reportError(error, i18n.t("errors.saveFailed"));
-      } finally {
-        solverHistoryLimitInput.disabled = false;
-      }
-    });
-    clearSolverHistoryButton?.addEventListener("click", async () => {
-      if (!window.confirm(i18n.t("history.confirmClear"))) return;
-      try {
-        await clearSolverHistory(i18n.t("errors.clearSolverHistory"));
-        solverHistorySettingsStatus.textContent = i18n.t("history.cleared");
-        onSolverHistoryChange();
-      } catch (error) {
-        reportError(error, i18n.t("errors.clearSolverHistory"));
-      }
-    });
     i18n.onLocaleChange(() => {
       if (languageSelect) languageSelect.value = i18n.getLocale();
       render();
-      onLocaleChange();
     });
   }
 
-  function mount(preferences = {}, definitions = {}, preferenceOptions = {}) {
+  function mount(preferences = {}, preferenceOptions = {}) {
     renderPreferenceOptions(preferenceOptions);
-    units.configure(definitions);
     units.setVolumeUnit(preferences.volume_unit);
     units.setSolidDoseUnit(preferences.solid_dose_unit);
     units.setLiquidDoseUnit(preferences.liquid_dose_unit);
-    units.setLiters(preferences.default_liters || DEFAULT_LITERS, {
-      scaleBatch: false,
-      recalculate: false,
-      invalidateSolver: false,
-    });
     applyTheme(preferences.theme || storageGet(THEME_STORAGE_KEY, DEFAULT_THEME));
     applyUiScale(preferences.ui_scale ?? defaultUiScale);
     i18n.setLocale(preferences.locale || i18n.getLocale(), { persist: Boolean(preferences.locale) });
     if (languageSelect) languageSelect.value = i18n.getLocale();
-    solverHistoryLimit = Number.isInteger(preferences.solver_history_limit)
-      ? preferences.solver_history_limit
-      : 1000;
-    if (solverHistoryLimitInput) solverHistoryLimitInput.value = String(solverHistoryLimit);
+    let lastVolume = units.volumeUnit;
+    units.onChange((key, value) => {
+      render();
+      if (key === "volume_unit" && lastVolume !== value) {
+        lastVolume = value;
+        if (!restoring) savePreferences({ volume_unit: value });
+      }
+    });
     bindEvents();
     render();
   }
 
   async function restoreDisplayPreferences(values) {
     const saved = await persistPreferences(values);
-    units.setVolumeUnit(values.volume_unit);
+    restoring = true;
+    try { units.setVolumeUnit(values.volume_unit); } finally { restoring = false; }
     units.setSolidDoseUnit(values.solid_dose_unit, true);
     units.setLiquidDoseUnit(values.liquid_dose_unit, true);
     applyTheme(values.theme);
@@ -288,9 +220,31 @@ export function createSettingsController({
     i18n.setLocale(values.locale);
     if (languageSelect) languageSelect.value = i18n.getLocale();
     render();
-    onUnitsChange();
     document.dispatchEvent(new window.CustomEvent("agrinest:preferences-saved", { detail: saved }));
   }
 
   return { mount, render, restoreDisplayPreferences };
+}
+
+export function register({ display, shell, notifications, i18n, api }) {
+  let overview;
+  return {
+    routes: { settings: ["settings", "mobile-settings", Object.keys(preferencePages)] },
+    async start() {
+      const [preferences, options] = await Promise.all([
+        preferencesApi.loadPreferences(), preferencesApi.fetchPreferenceOptions(i18n.t("errors.loadPreferenceOptions")).catch(error => {
+          notifications.reportError(error, i18n.t("errors.loadPreferenceOptions"));
+          return { locales: i18n.supportedLocales, uiScales: FALLBACK_UI_SCALES, themes: [DEFAULT_THEME] };
+        }),
+      ]);
+      i18n.configureSupportedLocales(options.locales);
+      const settings = createSettingsController({
+        units: display, i18n, persistPreferences: preferencesApi.persistPreferences, reportError: notifications.reportError,
+      });
+      settings.mount(preferences, options);
+      overview = mountSettingsOverview({ i18n, shell, api, settings });
+    },
+    leave(view) { if (view === "settings") overview?.leaveDetail(); },
+    detail(view, key) { if (view === "settings") overview?.renderDetail(key); },
+  };
 }

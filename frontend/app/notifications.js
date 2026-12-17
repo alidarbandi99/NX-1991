@@ -25,15 +25,7 @@ export async function copyText(text, failureMessage = "Copy failed") {
 
 export function createNotifications(i18n) {
   const apiStatus = qs("#apiStatus");
-  const copySolverStatus = qs("#copySolverResultsStatus");
-  const copyCalculatorStatus = qs("#copyCalculatorResultsStatus");
-  const copyCalculatorButton = qs("#copyCalculatorResults");
-  const solverApplyStatus = qs("#solverApplyStatus");
   let apiState = "ready";
-  let solverTimer;
-  let calculatorTimer;
-  let applyTimer;
-
   function setApiStatus(message, state = "ready") {
     apiState = state;
     if (!apiStatus) return;
@@ -48,41 +40,6 @@ export function createNotifications(i18n) {
         ? "status.dataIncomplete"
         : "status.apiReady";
     setApiStatus(i18n.t(key), apiState);
-  }
-
-  function timedStatus(element, message, timeout, timer, setTimer) {
-    if (!element) return;
-    element.textContent = message;
-    if (timer) window.clearTimeout(timer);
-    if (!message) {
-      setTimer(undefined);
-      return;
-    }
-    setTimer(window.setTimeout(() => {
-      element.textContent = "";
-      setTimer(undefined);
-    }, timeout));
-  }
-
-  function setCopySolverStatus(message) {
-    timedStatus(copySolverStatus, message, 2000, solverTimer, (value) => { solverTimer = value; });
-  }
-  function setCopyCalculatorStatus(message) {
-    timedStatus(
-      copyCalculatorStatus,
-      message,
-      2000,
-      calculatorTimer,
-      (value) => { calculatorTimer = value; },
-    );
-  }
-  function setSolverApplyStatus(message) {
-    timedStatus(solverApplyStatus, message, 2400, applyTimer, (value) => { applyTimer = value; });
-  }
-
-  function setCalculatorResultCurrent(isCurrent) {
-    if (copyCalculatorButton) copyCalculatorButton.disabled = !isCurrent;
-    if (!isCurrent) setCopyCalculatorStatus("");
   }
 
   function reportError(error, fallback = i18n.t("errors.unknown")) {
@@ -102,9 +59,5 @@ export function createNotifications(i18n) {
     refreshApiStatus,
     reportError,
     setApiStatus,
-    setCalculatorResultCurrent,
-    setCopyCalculatorStatus,
-    setCopySolverStatus,
-    setSolverApplyStatus,
   };
 }

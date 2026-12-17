@@ -44,7 +44,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  pane("soilSampleSave","analysis report");
  pane("soilSampleLoad","history compare");
  ["soilApplicantName","soilLabNumber","soilSamplingDate","soilAnalysisDate","soilYield","soilDepthStart"].forEach(id=>pane(id,"analysis"));
- ["soilField","soilAtlasField","soilAtlasRefresh","soilAtlasStatus"].forEach(id=>pane(id,"analysis fields reference"));
+ ["soilField"].forEach(id=>pane(id,"analysis fields reference"));
  ["soilCrop","soilStage"].forEach(id=>pane(id,"analysis reference"));
  pane("soilRootDepth","analysis physical");
  pane("soilMeasurements","analysis physical texture fertility");
@@ -68,7 +68,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  const editReport=node("button","");editReport.type="button";editReport.dataset.slGo="analysis";
  const emptyReport=node("p","sl-report-empty");emptyReport.dataset.slPane="report";
  reportActions.append(editReport,viewReport);q("soilStatus").before(reportActions,emptyReport);
- const desktopAnchors={overview:"soilOverview",analysis:"soilMeasurements",reference:"soilReference",fields:"soilAtlasField",physical:"soilRootDepth",texture:"soilMeasurements",fertility:"soilMeasurements",history:"soilHistoryList",compare:"soilCompareWith",report:"soilResult"};
+ const desktopAnchors={overview:"soilOverview",analysis:"soilMeasurements",reference:"soilReference",fields:"soilField",physical:"soilRootDepth",texture:"soilMeasurements",fertility:"soilMeasurements",history:"soilHistoryList",compare:"soilCompareWith",report:"soilResult"};
  function navigate(key,options){
   root.dataset.slRouted="true";
   // The shell's deferred anchor focus must not steal focus from a routed bank.

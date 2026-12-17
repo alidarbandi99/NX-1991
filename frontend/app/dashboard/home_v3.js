@@ -2,23 +2,22 @@ import { svgNode } from "../graphics.js";
 import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 // Mobile presentation of the existing dashboard's measured evidence. No independent scientific engine or bank.
-import { climateJournalPoints, readClimateDayV1 } from "../climate/index.js";
 import { localDay } from "../civil_day.js";
 
 const set=(id,value)=>{const node=q(id);node.removeAttribute("data-i18n");node.textContent=value;};
 const from=(id,source)=>set(id,q(source).textContent);
 const chartColors=["var(--ag-amber)","var(--ag-cyan)"];
 
-export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
+export function mountHomeV3({i18n,getReading,getLabEvidence,getFieldLog}) {
   const t=key=>i18n.t("home."+key);
   const format=(n,digits=2)=>Number.isFinite(n)?numberFormatter(i18n.getLocale(),{maximumFractionDigits:digits}).format(n):"—";
-  let journal=[],journalKey="",generation=0,failedImageUrl=null;
+  let failedImageUrl=null;
   function renderTrend(){
     const root=q("homeV3TrendPoints");
     root.replaceChildren();
     let visible=false;
     for(const [index,key] of ["air_temp_c","rh_percent"].entries()){
-      const points=climateJournalPoints(journal,key).sort((a,b)=>a.minute-b.minute);
+      const points=(getFieldLog().observations || []).filter(row => Number.isFinite(row.minute) && Number.isFinite(row[key])).map(row => ({ minute: row.minute, value: row[key] })).sort((a,b)=>a.minute-b.minute);
       if(!points.length)continue;
       visible=true;
       const low=Math.min(...points.map(p=>p.value)),high=Math.max(...points.map(p=>p.value)),span=high-low;
@@ -36,18 +35,6 @@ export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
       }
     }
     set("homeV3TrendState",visible?t("trendIndependentScale"):t("unavailable"));
-  }
-  async function loadJournal(force=false){
-    const r=getReading()?.reading, day=localDay(),zone=r?.zone_id,station=r?.station_id;
-    const key=zone?JSON.stringify([day,zone,station||""]):"";
-    if(key===journalKey&&!force)return;
-    journalKey=key;const rev=++generation;journal=[];renderTrend();
-    if(!key||!api)return;
-    try{
-      const data=await readClimateDayV1(api,{day,zone,station:station||""},t("unavailable"));
-      if(rev!==generation)return;
-      journal=Array.isArray(data?.entries)?data.entries:[];renderTrend();
-    }catch{if(rev===generation){journal=[];renderTrend();}}
   }
   function render(){
     const data=getReading(),r=data?.reading;
@@ -87,6 +74,6 @@ export function mountHomeV3({api,i18n,getReading,getLabEvidence,getFieldLog}) {
   // Observe only the existing desktop presentation. No duplicated state, API writes or extra scientific calculations.
   const observer=new globalThis.MutationObserver(render);
   observer.observe(q("homeDashboard").querySelector(".home-v7-content"),{subtree:true,childList:true,characterData:true,attributes:true});
-  render();void loadJournal();
-  return {render,onReading(){render();void loadJournal(true);},onView(){failedImageUrl=null;render();void loadJournal();}};
+  render();
+  return { render, onView() { failedImageUrl=null; render(); } };
 }

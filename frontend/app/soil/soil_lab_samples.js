@@ -1,16 +1,13 @@
-import { fieldKey as atlasFieldKey } from "../atlas/field_v1.js";
 // Sample history uses the existing local store. Missing readings are not zeros.
 import { soilSamples } from "./archive.js";
 export { SOIL_SAMPLE_STORAGE_KEY } from "./archive.js";
-export const SOIL_SAMPLE_CHANGE = "agrinest-soil-samples-change";
-export function soilSampleStats(samples, records = []) {
+export function soilSampleStats(samples) {
   const fields = new Set();
   const phGroups = new Map();
   for (const sample of samples) {
     const metadata = sample.input?.sample_metadata;
     const linked = metadata?.atlas_record_id;
-    const record = linked && records.find(item => item.id === linked);
-    const field = linked ? "atlas:" + (record ? atlasFieldKey(record) : linked) : metadata?.field_id?.trim();
+    const field = metadata?.field_id?.trim() || (linked ? "legacy:" + linked : null);
     if (field) fields.add(field);
     const ph = sample.input?.measurements?.pH;
     if (!Number.isFinite(ph?.value) || ph.value < 0 || ph.value > 14 || ph.unit !== "pH" || !ph.method || ph.method === "unknown") continue;
@@ -40,16 +37,6 @@ export function compareSoilSamples(first, second) {
       x.unit === y.unit && x.method === y.method && x.method !== "unknown" && Boolean(x.method);
     return { key, first: x, second: y, delta: compatible ? y.value - x.value : null };
   });
-}
-
-export { atlasFieldKey };
-
-export function atlasSoilHistory(samples, records, selected) {
-  if (!selected) return [];
-  const key = atlasFieldKey(selected);
-  const ids = new Set(records.filter(record => atlasFieldKey(record) === key).map(record => record.id));
-  ids.add(selected.id);
-  return samples.filter(sample => ids.has(sample.input?.sample_metadata?.atlas_record_id));
 }
 
 export const readSoilSamples = soilSamples.read;

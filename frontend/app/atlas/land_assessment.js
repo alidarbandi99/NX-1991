@@ -10,8 +10,6 @@ import { mountAtlasInputEditors } from "./land_inputs.js";
 import { localDay } from "../civil_day.js";
 import { bindCropSuggestions } from "../crop_suggestions.js";
 import { workspaceHelp } from "../workspace_help.js";
-import { renderAtlasSoilHistory } from "./soil_history_view.js";
-import { SOIL_SAMPLE_CHANGE } from "../soil/soil_atlas_history.js";
 import { downloadRaster,rasterIndex,evidenceQuality,RASTER_INDEX_KEYS,downloadTrueColor } from "./land_raster.js";
 import { parseAssayInput } from "../formatting.js";
 import { bounds,areaHectares,searchSentinel,fetchSoilMap,STORAGE_KEY,validatePolygon,polygonAreaHectares,samePolygon } from "./land_core.js";
@@ -20,7 +18,7 @@ import { listReports,saveReport,deleteReport } from "./land_store.js";
 import { mountTerrainPreview } from "./land_terrain.js";
 import { renderFieldComparison,renderFieldDossier } from "./land_dossier.js";
 
-export function mountLandAssessment({ i18n, shell, api }) {
+export function mountLandAssessment({ i18n, shell }) {
   const t=k=>i18n.t("land."+k);
   const coords=["landWest","landSouth","landEast","landNorth"];
   const meta=["landName","landCrop","landUse","landNotes"];
@@ -161,10 +159,9 @@ export function mountLandAssessment({ i18n, shell, api }) {
     root.toggleAttribute("data-detail-hidden",q("landAssessmentDialog").dataset.landFocused==="true"&&(landPage==="field"||(landPage==="layers"&&record?.data?.kind==="worldcover")));
     q("landGreenhouseWarning").hidden=q("landUse").value!=="greenhouse";
     selectScenes();
-    renderAtlasSoilHistory(q("landSoilHistory"), record, records, i18n);
     if(!record){if(landPage==="report")line(root,t("empty"));return;}
     if(landPage==="report"&&reportMode==="compare"){renderFieldComparison(root,records,record,i18n);return;}
-    if(landPage==="report"&&reportMode==="dossier"){renderFieldDossier(root,records,record,i18n,api);return;}
+    if(landPage==="report"&&reportMode==="dossier"){renderFieldDossier(root,records,record,i18n);return;}
     const f=record.field,d=record.data;
     if(landPage==="report"&&reportMode==="terrain"){
       line(root,t("terrainOpen"),"h3");line(root,f.name);line(root,t("terrainEvidence"));
@@ -198,9 +195,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
     q("landExport").disabled=landPage==="report"?!record:!records.length&&!record;
     for(const r of records){const o=document.createElement("option");o.value=r.id;o.textContent=r.field.name+" | "+(r.data?.kind??t("field"))+" | "+r.saved.slice(0,10);select.append(o);}
     if(selected&&records.some(r=>r.id===selected))select.value=selected;
-    renderAtlasSoilHistory(q("landSoilHistory"), record, records, i18n);
   }
-  window.addEventListener(SOIL_SAMPLE_CHANGE, () => renderAtlasSoilHistory(q("landSoilHistory"), record, records, i18n));
   function makeRecord(f,data) {
     return reportRecord({id:globalThis.crypto.randomUUID(),saved:new Date().toISOString(),field:f,data});
   }

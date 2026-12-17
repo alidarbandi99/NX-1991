@@ -18,7 +18,7 @@ const trace = ["Fe", "Mn", "Zn", "B", "Cu", "Mo", "Na", "Cl"];
 const commercial = ["N_NO3", "N_NH4", "P", "K", "Mg", "Ca", "S", "Fe", "Mn", "Zn", "B", "Cu", "Si", "Mo", "Na", "Cl"];
 const assayDraftKey = "horticalc.tissue.assayDraft.v1";
 
-export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate, onBack }) {
+function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
   const t = (key) => i18n.t("tissue." + key);
   const mode = q("tissueMode");
   const profile = q("tissueProfile");
@@ -123,7 +123,7 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
     result = null;
     resultInput = null;
     refreshOverview();
-    onDiagnosis(null);
+
     cells.forEach((cell) => { cell.textContent = ""; });
     for (const id of ["tissueCompare", "tissueExport"]) q(id).disabled = true;
     q("tissueDiagnosisReport").replaceChildren();
@@ -214,7 +214,7 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
     result = null;
     resultInput = null;
     refreshOverview();
-    onDiagnosis(null);
+
     cells.forEach((cell) => { cell.textContent = ""; });
     for (const id of ["tissueCompare", "tissueExport"]) q(id).disabled = true;
     try {
@@ -228,7 +228,7 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
       if (data.rows) {
         renderDiagnosis(data);
         refreshOverview();
-        onDiagnosis(data);
+
         q("tissueDiagnosisSave").disabled = false;
         q("tissueExport").disabled = false;
         status(t("done"));
@@ -567,4 +567,15 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
     },
   });
   return { activate, renderTab: mobileView.show };
+}
+
+export function register({ api, shell, i18n }) {
+  const page = mountPlantTissue({ api, i18n,
+    onNavigate: detail => shell.show("tissue", { detail, scroll: false }), onBack: () => shell.back("tissue"),
+  });
+  return {
+    routes: { "tissue": ["tissue", "tissue", "overview analysis diagnosis history diagnosticBank profileBank wueBank barsInfo radarInfo".split(" ")] },
+    view(view) { if (view === "tissue") page.activate(); },
+    detail(view, key) { if (view === "tissue") page.renderTab(key); },
+  };
 }

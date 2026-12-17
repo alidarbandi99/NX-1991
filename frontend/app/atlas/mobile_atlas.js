@@ -1,3 +1,4 @@
+import { mountLandAssessment } from "./land_assessment.js";
 import { svgNode } from "../graphics.js";
 import { numberFormatter } from "../formatting.js";
 import { INDEX_KEYS, newest, latestAtlasRaster, atlasIndexEvidence } from "./atlas_evidence.js";
@@ -5,18 +6,16 @@ export { latestAtlasRaster, atlasIndexEvidence };
 import { fieldWalk } from "./atlas_scouting.js";
 import { walkText } from "./atlas_walk_text.js";
 import { readAtlasView, matchesView, rememberAtlasView } from "./atlas_view.js";
-import { saveReport } from "./land_store.js";
-import { fetchWorld, PREVIEW_LAYERS } from "./land_layers.js";
+import { LAND_REPORTS_CHANGE, listReports, saveReport } from "./land_store.js";
+import { fetchWorld, checkSatelliteServiceV1, PREVIEW_LAYERS } from "./land_layers.js";
 import { mountLocationPicker } from "./atlas_location_picker.js";
-import { renderAtlasSoilHistory } from "./soil_history_view.js";
-import { SOIL_SAMPLE_CHANGE } from "../soil/soil_atlas_history.js";
 import { bindViewport, zoomBounds } from "../gestures.js";
 import { rasterIndex, rasterSeries } from "./land_raster.js";
 import { fieldKey } from "./field_v1.js";
 import { fieldGeometryKey } from "./land_core.js";
 import { comparableRasters } from "./land_dossier.js";
 
-export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} }) {
+export function mountMobileAtlas({ i18n, landAssessment }) {
   const byId = id => document.getElementById(id);
   const root = byId("mobileAtlas");
   const picker = byId("atlasRecords");
@@ -238,13 +237,10 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     showImage(map);
     renderControls(field);
     renderEvidence(matches, format);
-    renderSoilHistory();
     status.textContent = archiveAvailable ? "" : tr("storageFailed");
   }
 
-  function renderSoilHistory() {
-    renderAtlasSoilHistory(byId("atlasSoilHistory"), selectedField(), allRecords, i18n);
-  }
+
 
   function chooseRecord(selectedId, previous, groups) {
     const explicit=allRecords.find(record=>record.id===selectedId);
@@ -290,7 +286,6 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     }
     loaded=true;
     render();
-    onSelection(selectedField());
     restoreMap();
   }
 
@@ -384,7 +379,6 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
     remember(selectedField(),layer,null,false);
     setZoom(1);
     render();
-    onSelection(selectedField());
   });
   function changeMapZoom(delta) {
     if(mapPicker.isOpen()){mapPicker.zoomBy(delta);return;}
@@ -404,9 +398,59 @@ export function mountMobileAtlas({ i18n, landAssessment, onSelection = () => {} 
       status.textContent = tr("providerUnavailable");
     }
   });
-  window.addEventListener(SOIL_SAMPLE_CHANGE, renderSoilHistory);
   setZoom(1);
   renderControls();
 
   return { setRecords, markUnavailable, openDetails, activate, closePicker:()=>{active=false;restoring=true;mapPicker.close();frame.classList.remove("atlas-expanded");expand.setAttribute("aria-pressed","false");}, refreshLocale: render };
+}
+
+export function register({ i18n, shell }) {
+  const land = mountLandAssessment({ i18n, shell });
+  const atlas = mountMobileAtlas({ i18n, landAssessment: land });
+  const dialog = document.getElementById("landAssessmentDialog");
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  document.getElementById("mobileAtlas").prepend(status);
+  let revision = 0, pending, probe;
+  async function refresh(selected) {
+    const token = ++revision;
+    const records = await listReports().catch(() => null);
+    if (token !== revision) return;
+    if (records === null) atlas.markUnavailable();
+    else atlas.setRecords(records, selected);
+  }
+  window.addEventListener(LAND_REPORTS_CHANGE, () => {
+    if (!dialog.open) pending = refresh();
+  });
+  dialog.addEventListener("close", () => { pending = refresh(land.atlasSelection()); });
+  i18n.onLocaleChange(() => atlas.refreshLocale());
+  pending = refresh();
+  async function checkService() {
+    probe?.abort();
+    const controller = new AbortController();
+    probe = controller;
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    status.textContent = i18n.t("settingsUi.Checking satellite service…");
+    try {
+      await checkSatelliteServiceV1(controller.signal);
+      if (probe === controller) status.textContent = i18n.t("settingsUi.Satellite service responded.");
+    } catch {
+      if (probe === controller) status.textContent = i18n.t("settingsUi.Satellite service could not be reached.");
+    } finally { clearTimeout(timeout); }
+  }
+  return {
+    routes: { map: ["map", "mobile-atlas", ["field","layers","scenes","soil","archive","report","service","map-add","map-center","map-layers"]] },
+    view(next) {
+      if (next === "map") atlas.activate();
+      else { atlas.closePicker(); land.leave(); }
+    },
+    detail(view, key) {
+      if (view !== "map" || key !== "service") { probe?.abort(); probe = null; status.textContent = ""; }
+      if (view !== "map") return;
+      if (key === "service") { void checkService(); return; }
+      if (key?.startsWith("map-")) {
+        void pending.then(() => { if (shell.isActive("map")) atlas.openDetails(key); });
+      } else land.renderDetail(key);
+    },
+  };
 }

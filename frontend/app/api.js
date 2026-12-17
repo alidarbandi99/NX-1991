@@ -2,9 +2,8 @@
 import { getJson } from "../runtime/json.js";
 export { localizedErrorMessage, getJson, postJson, putJson, deleteJson } from "../runtime/json.js";
 
-export async function fetchAppVersion() {
-  const data = await getJson("/health", "Unable to load application version");
-  return typeof data?.version === "string" ? data.version : "";
+export function fetchAppInfo() {
+  return getJson("/health", "Unable to load application version");
 }
 
 function normalizeDefinitions(entries, factorKey, canonicalKey, message) {

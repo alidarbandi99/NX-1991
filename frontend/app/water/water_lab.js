@@ -24,7 +24,7 @@ const labels = {
   hardness_calculated: "CaCO₃", SAR_calculated: "SAR", RSC_meq_L: "RSC",
 };
 
-export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBack }) {
+function mountWaterLab({ api, i18n, onNavigate, onBack }) {
   const q = (name) => document.getElementById("waterLab" + name);
   const t = (key) => i18n.t("waterLab." + key);
   const gate = createLatestRequestGate();
@@ -514,7 +514,7 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
         measurements:Object.fromEntries(result.measurements.map(row=>[row.key,row.value])), reported_measurements:result.reported_measurements };
       report = result;
       reportDate = new Date();
-      onReport(lastInput);
+
       render();
       q("Status").textContent = "";
     } catch (error) {
@@ -601,4 +601,16 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   refreshLocalized();showTab("overview", false);
   if(unreadable || migrationFailed)q("Status").textContent=i18n.t(unreadable ? "errors.archiveUnreadable" : "errors.saveFailed");
   return { activate, refreshLocalized, renderTab: next => showTab(next, false) };
+}
+
+export function register({ api, shell, i18n }) {
+  const page = mountWaterLab({ api, i18n,
+    onNavigate: detail => shell.show("water-lab", { detail, scroll: false }), onBack: () => shell.back("water-lab"),
+  });
+  i18n.onLocaleChange(() => page.refreshLocalized());
+  return {
+    routes: { "water-lab": ["water-lab", "water-lab", "overview analysis ions charts history compare report settings".split(" ")] },
+    view(view) { if (view === "water-lab") page.activate(); },
+    detail(view, key) { if (view === "water-lab") page.renderTab(key); },
+  };
 }

@@ -11,10 +11,10 @@ import { mountSoilMobile } from "./soil_mobile.js";
 import { tableReportPdf } from "../report_export.js";
 import { renderSoilDocument } from "./soil_report_document.js";
 import { farmerReportText, printFarmerReport } from "../farmer_report.js";
-import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasFieldKey, readSoilSamples, writeSoilSamples, SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
+import { soilSampleStats, searchSoilSamples, compareSoilSamples, readSoilSamples, writeSoilSamples } from "./soil_lab_samples.js";
 
 
-export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport = () => {}, onSoilNavigate, onSoilBack }) {
+function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
   const t = (key) => i18n.t("science." + key);
   let soilSchema;
   let soilReport;
@@ -22,7 +22,6 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
   let opening = false;
   let soilInput = null;
   let savedSamples = [];
-  let atlasRecords = [];
   const saveText = q("soilReportDownload");
   const printDocument = q("soilReportPrint");
   saveText.addEventListener("click", () => {
@@ -109,14 +108,13 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
     other.value = previous;
     q("soilCompare").disabled = select.value === "" || other.value === "";
     q("soilComparison").replaceChildren();
-    const stats = soilSampleStats(savedSamples, atlasRecords);
+    const stats = soilSampleStats(savedSamples);
     refreshMobile();
     q("soilOverview").replaceChildren(node("p", t("soilSampleCount") + ": " + displayNumber(stats.samples)), node("p", t("soilFieldCount") + ": " + displayNumber(stats.fields)), ...(stats.ph.length ? stats.ph.map(group => node("p", t("soilAveragePh") + " (" + methodLabel(group.method) + ", n=" + displayNumber(group.count) + "): " + displayNumber(group.mean))) : [node("p", t("soilAveragePh") + ": —")]));
   }
   function persistSamples(next) {
     writeSoilSamples(next);
     savedSamples = next;
-    window.dispatchEvent(new Event(SOIL_SAMPLE_CHANGE));
   }
   q("soilSampleName").addEventListener("input",()=>{
     const title=q("soilReportSampleName");
@@ -194,41 +192,19 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
       sampleOptions();
     } catch (error) { q("soilStatus").textContent = error.message; }
   });
-  let atlasFieldRequest = 0;
-  async function refreshAtlasFields(requestedId) {
-    const select = q("soilAtlasField");
-    const version = ++atlasFieldRequest;
-    const previous = select.value;
-    try {
-      const records = await listAtlasFieldsV1();
-      if (version !== atlasFieldRequest) return;
-      const selection = select.value === previous && records.some(record => record.id === requestedId)
-        ? requestedId : select.value;
-      atlasRecords = records;
-      const groups = new Map();
-      for (const record of records) {
-        const key = atlasFieldKey(record);
-        if (!groups.has(key) || record.id === selection) groups.set(key, record);
-      }
-      select.replaceChildren(option(t("none"), ""), ...[...groups.values()].map(record => option(record.field.name, record.id)));
-      preserveAtlasSelection(selection);
-      if (selection !== previous && selection === requestedId) invalidate();
-      q("soilAtlasStatus").textContent = "";
-      if (soilSchema) sampleOptions(q("soilSavedSample").value);
-    } catch {
-      if (version === atlasFieldRequest) q("soilAtlasStatus").textContent = i18n.t("land.storageFailed");
-    }
-  }
+  // Legacy identifiers remain readable in saved samples without querying another workspace.
+  const legacyField = q("soilAtlasField");
+  legacyField.closest("label").hidden = true;
+  q("soilAtlasRefresh").hidden = true;
+  q("soilAtlasStatus").hidden = true;
   function preserveAtlasSelection(id) {
     const select = q("soilAtlasField");
     if (id && ![...select.options].some(item => item.value === id)) select.add(option(id + " — " + t("soilAtlasArchived"), id));
     select.value = id || "";
   }
-  q("soilAtlasRefresh").addEventListener("click", () => { void refreshAtlasFields(); });
   let soilDraft;
   const refreshSoilCrops = bindCropSuggestions(q("soilCrop"), i18n, () => Object.keys(soilSchema?.crops || {}));
   async function activateSoil() {
-    void refreshAtlasFields();
     if (soilSchema || opening) return;
     opening = true;
     try {
@@ -265,7 +241,6 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
       soilReport = data;
       soilInput = input.data;
       reportDate = new Date();
-      onSoilReport({ ...soilInput, name: q("soilSampleName").value.trim() });
       renderSoil(data);
       q("soilExport").disabled = false;
       q("soilSampleSave").disabled = false;
@@ -289,7 +264,6 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
   });
   i18n.onLocaleChange(() => {
     sampleOptions(q("soilSavedSample").value);
-    void refreshAtlasFields();
     for (const [key, { spec, label, method }] of soilRows) {
       formatSoilMeasurementLabel(label,spec,key);
       label.parentElement.cells[1].dataset.slValueLabel=t("value");
@@ -300,6 +274,17 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
     if (soilReport) renderSoil(soilReport);
     refreshMobile();
   });
-  soilMobile = mountSoilMobile({i18n,format:displayNumber,onNavigate:onSoilNavigate,onBack:onSoilBack,getState:()=>({report:soilReport,input:soilInput,schema:soilSchema,samples:savedSamples,stats:soilSampleStats(savedSamples,atlasRecords)})});
-  return { activateSoil, renderSoilTab: soilMobile.show, selectAtlasField: refreshAtlasFields };
+  soilMobile = mountSoilMobile({i18n,format:displayNumber,onNavigate:onSoilNavigate,onBack:onSoilBack,getState:()=>({report:soilReport,input:soilInput,schema:soilSchema,samples:savedSamples,stats:soilSampleStats(savedSamples)})});
+  return { activateSoil, renderSoilTab: soilMobile.show };
+}
+
+export function register({ api, shell, i18n }) {
+  const page = mountSoilWorkspace({ api, i18n,
+    onSoilNavigate: (detail, options) => shell.show("soil", { detail, ...options }), onSoilBack: () => shell.back("soil"),
+  });
+  return {
+    routes: { "soil": ["soil", "soil", "overview analysis texture fertility history reference compare report fields physical cropBank stageBank fieldBank sampleBank compareBank".split(" ")] },
+    view(view) { if (view === "soil") page.activateSoil(); },
+    detail(view, key) { if (view === "soil") page.renderSoilTab(key); },
+  };
 }

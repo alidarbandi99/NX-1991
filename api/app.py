@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
-from api.science_modules import router as science_router, initializers
+from api.science_modules import router as science_router, initializers, available_domains
 from horticalc import __version__
 from horticalc.activation import ActivationUnavailable, InvalidActivationToken, activation_token_configured, configure_activation_token, request_activation, validate_activation_token
 from horticalc.paths import app_root
@@ -189,7 +189,7 @@ FRONTEND_DIR = app_root() / "frontend"
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "version": __version__}
+    return {"status": "ok", "version": __version__, "domains": available_domains}
 
 
 @app.post("/_launcher/activate", status_code=204, include_in_schema=False)

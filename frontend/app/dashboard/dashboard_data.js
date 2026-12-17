@@ -1,7 +1,7 @@
 // Presentation-only summaries of actual, explicitly identified data.
 import { localDay, validDay } from "../civil_day.js";
-import { fieldKey } from "../atlas/field_v1.js";
-export { localDay, validDay, fieldKey };
+export { localDay, validDay };
+export const fieldKey = record => record?.id ?? null;
 export function growthDay(planting, today) {
   if (!validDay(planting) || !validDay(today) || planting > today) return null;
   return Math.round((Date.parse(today) - Date.parse(planting)) / 86400000) + 1;

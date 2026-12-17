@@ -1,13 +1,6 @@
-import { findDefinition, volumeFromLiters, volumeInLiters } from "../units.js";
-import {
-  DEFAULT_LIQUID_DOSE_UNIT,
-  DEFAULT_LITERS,
-  DEFAULT_SOLID_DOSE_UNIT,
-  DEFAULT_VOLUME_UNIT,
-  FALLBACK_LIQUID_VOLUME_UNITS,
-  FALLBACK_MASS_UNITS,
-  FALLBACK_VOLUME_UNITS,
-} from "../constants.js";
+import { qs } from "../dom.js";
+import { volumeFromLiters, volumeInLiters } from "../units.js";
+import { DEFAULT_LITERS } from "../constants.js";
 import { parseAssayInput, parseDecimalInput, formatVolumeValue, formatFixedDecimal } from "../formatting.js";
 
 // Persisted mol_l denotes millimoles. Keep mole_l distinct for existing samples.
@@ -24,14 +17,8 @@ function formatDoseValue(value) {
   return numeric !== 0 && Number(formatted) === 0 ? numeric.toExponential(4) : formatted;
 }
 
-export function createRecipeUnits({ onLitersChange = () => {}, onDoseUnitsChange = () => {}, onRecipeVolumeChange = () => {} } = {}) {
+export function createRecipeUnits(display, { onLitersChange = () => {}, onDoseUnitsChange = () => {}, onRecipeVolumeChange = () => {} } = {}) {
   let liters = DEFAULT_LITERS;
-  let volumeUnits = [...FALLBACK_VOLUME_UNITS];
-  let massUnits = [...FALLBACK_MASS_UNITS];
-  let liquidVolumeUnits = [...FALLBACK_LIQUID_VOLUME_UNITS];
-  let volumeUnit = DEFAULT_VOLUME_UNIT;
-  let solidDoseUnit = DEFAULT_SOLID_DOSE_UNIT;
-  let liquidDoseUnit = DEFAULT_LIQUID_DOSE_UNIT;
   let fertilizers = [];
 
   const validLiters = (value) => {
@@ -39,46 +26,12 @@ export function createRecipeUnits({ onLitersChange = () => {}, onDoseUnitsChange
     return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_LITERS;
   };
 
-  function configure(definitions = {}) {
-    volumeUnits = definitions.volumeUnits?.length ? definitions.volumeUnits : [...FALLBACK_VOLUME_UNITS];
-    massUnits = definitions.massUnits?.length ? definitions.massUnits : [...FALLBACK_MASS_UNITS];
-    liquidVolumeUnits = definitions.liquidVolumeUnits?.length
-      ? definitions.liquidVolumeUnits
-      : [...FALLBACK_LIQUID_VOLUME_UNITS];
-    volumeUnit = normalizeVolumeUnit(volumeUnit);
-    solidDoseUnit = normalizeSolidDoseUnit(solidDoseUnit);
-    liquidDoseUnit = normalizeLiquidDoseUnit(liquidDoseUnit);
-  }
-
-  function getVolumeUnitDefinition(key = volumeUnit) {
-    return findDefinition(volumeUnits, key, DEFAULT_VOLUME_UNIT, FALLBACK_VOLUME_UNITS[0]);
-  }
-  function getMassUnitDefinition(key = solidDoseUnit) {
-    return findDefinition(massUnits, key, DEFAULT_SOLID_DOSE_UNIT, FALLBACK_MASS_UNITS[0]);
-  }
-  function getLiquidVolumeUnitDefinition(key = liquidDoseUnit) {
-    return findDefinition(
-      liquidVolumeUnits,
-      key,
-      DEFAULT_LIQUID_DOSE_UNIT,
-      FALLBACK_LIQUID_VOLUME_UNITS[0],
-    );
-  }
-  function normalizeVolumeUnit(key) {
-    return volumeUnits.some((definition) => definition.key === key) ? key : DEFAULT_VOLUME_UNIT;
-  }
-  function normalizeSolidDoseUnit(key) {
-    return massUnits.some((definition) => definition.key === key) ? key : DEFAULT_SOLID_DOSE_UNIT;
-  }
-  function normalizeLiquidDoseUnit(key) {
-    return liquidVolumeUnits.some((definition) => definition.key === key)
-      ? key
-      : DEFAULT_LIQUID_DOSE_UNIT;
-  }
-  function litersToDisplayVolume(value, key = volumeUnit) {
+  const { getVolumeUnitDefinition, getLiquidVolumeUnitDefinition, getMassUnitDefinition } = display;
+  display.onChange(key => { if (key !== "volume_unit") onDoseUnitsChange(); });
+  function litersToDisplayVolume(value, key = display.volumeUnit) {
     return volumeFromLiters(validLiters(value), getVolumeUnitDefinition(key));
   }
-  function displayVolumeToLiters(value, key = volumeUnit) {
+  function displayVolumeToLiters(value, key = display.volumeUnit) {
     return volumeInLiters(value, getVolumeUnitDefinition(key));
   }
   function fertilizerDefinition(fertilizerOrName) {
@@ -108,15 +61,10 @@ export function createRecipeUnits({ onLitersChange = () => {}, onDoseUnitsChange
   }
 
   return {
-    configure,
     setFertilizers(value) { fertilizers = value || []; },
     get liters() { return liters; },
-    get volumeUnit() { return volumeUnit; },
-    get solidDoseUnit() { return solidDoseUnit; },
-    get liquidDoseUnit() { return liquidDoseUnit; },
-    get volumeUnits() { return volumeUnits; },
-    get massUnits() { return massUnits; },
-    get liquidVolumeUnits() { return liquidVolumeUnits; },
+    get volumeUnit() { return display.volumeUnit; },
+    get volumeUnits() { return display.volumeUnits; },
     getVolumeUnitDefinition,
     getMassUnitDefinition,
     getLiquidVolumeUnitDefinition,
@@ -132,26 +80,17 @@ export function createRecipeUnits({ onLitersChange = () => {}, onDoseUnitsChange
       const formatted = formatDoseValue(canonicalDoseToDisplay(value, fertilizer));
       return formatted === "-" ? "0" : formatted;
     },
-    commitRecipeVolume(value, unit = volumeUnit) {
+    commitRecipeVolume(value, unit = display.volumeUnit) {
       const previousLiters = liters;
-      const previousUnit = volumeUnit;
-      volumeUnit = normalizeVolumeUnit(unit);
+      const previousUnit = display.volumeUnit;
+      display.setVolumeUnit(unit);
       const nextLiters = validLiters(value);
       const changed = Math.abs(nextLiters - previousLiters) > Number.EPSILON * Math.max(1, nextLiters, previousLiters) * 4;
       if (changed) liters = nextLiters;
-      if (changed || previousUnit !== volumeUnit) {
+      if (changed || previousUnit !== display.volumeUnit) {
         onLitersChange({ previousLiters, nextLiters: liters, scaleBatch: changed, recalculate: changed, invalidateSolver: changed });
-        onRecipeVolumeChange({ default_liters: liters, volume_unit: volumeUnit });
+        onRecipeVolumeChange({ default_liters: liters });
       }
-    },
-    setVolumeUnit(value) { volumeUnit = normalizeVolumeUnit(value); },
-    setSolidDoseUnit(value, notify = false) {
-      solidDoseUnit = normalizeSolidDoseUnit(value);
-      if (notify) onDoseUnitsChange();
-    },
-    setLiquidDoseUnit(value, notify = false) {
-      liquidDoseUnit = normalizeLiquidDoseUnit(value);
-      if (notify) onDoseUnitsChange();
     },
     setLiters(value, options = {}) {
       const previousLiters = liters;
@@ -160,4 +99,82 @@ export function createRecipeUnits({ onLitersChange = () => {}, onDoseUnitsChange
       onLitersChange({ previousLiters, nextLiters, ...options });
     },
   };
+}
+
+export function bindRecipePreferences({ units, i18n, preferences, persistRecipe, clearSolverHistory, onSolverHistoryChange, reportError }) {
+  const litersInput = qs("#configLiters");
+  const litersStatus = qs("#configLitersStatus");
+  const volumeUnitSymbol = qs("#configVolumeUnitSymbol");
+  const solverHistoryLimitInput = qs("#solverHistoryLimit");
+  const clearSolverHistoryButton = qs("#clearSolverHistory");
+  const solverHistorySettingsStatus = qs("#solverHistorySettingsStatus");
+  let solverHistoryLimit;
+  function render() {
+    const volumeDefinition = units.getVolumeUnitDefinition();
+    const displayValue = units.formatVolumeValue(units.litersToDisplayVolume(units.liters));
+    if (litersInput) litersInput.value = displayValue;
+    if (litersStatus) {
+      litersStatus.setAttribute(
+        "aria-label",
+        `${i18n.t("config.solutionLiters")} ${displayValue} ${volumeDefinition.symbol}`,
+      );
+    }
+    if (volumeUnitSymbol) volumeUnitSymbol.textContent = volumeDefinition.symbol;
+  }
+    units.setLiters(preferences.default_liters || DEFAULT_LITERS, {
+      scaleBatch: false,
+      recalculate: false,
+      invalidateSolver: false,
+    });
+    solverHistoryLimit = Number.isInteger(preferences.solver_history_limit)
+      ? preferences.solver_history_limit
+      : 1000;
+    if (solverHistoryLimitInput) solverHistoryLimitInput.value = String(solverHistoryLimit);
+    litersInput?.addEventListener("input", (event) => {
+      const liters = units.displayVolumeToLiters(event.target.value);
+      if (liters === null || liters <= 0) return;
+      units.setLiters(liters, { scaleBatch: true, recalculate: true, invalidateSolver: true });
+      persistRecipe({ default_liters: liters }).catch(error => reportError(error, i18n.t("errors.saveFailed")));
+      render();
+    });
+    litersInput?.addEventListener("change", render);
+    solverHistoryLimitInput?.addEventListener("change", async (event) => {
+      if (solverHistoryLimitInput.disabled) return;
+      const rawValue = String(event.target.value).trim();
+      const value = Number(rawValue);
+      if (!rawValue || !Number.isInteger(value) || value < 0 || value > 10000) {
+        event.target.value = String(solverHistoryLimit);
+        return;
+      }
+      if (value === 0 && solverHistoryLimit !== 0 && !window.confirm(i18n.t("history.confirmDisable"))) {
+        event.target.value = String(solverHistoryLimit);
+        return;
+      }
+      solverHistoryLimitInput.disabled = true;
+      solverHistorySettingsStatus.textContent = "";
+      try {
+        await persistRecipe({ solver_history_limit: value });
+        solverHistoryLimit = value;
+        solverHistorySettingsStatus.textContent = i18n.t("history.limitSaved");
+        onSolverHistoryChange();
+
+      } catch (error) {
+        solverHistoryLimitInput.value = String(solverHistoryLimit);
+        reportError(error, i18n.t("errors.saveFailed"));
+      } finally {
+        solverHistoryLimitInput.disabled = false;
+      }
+    });
+    clearSolverHistoryButton?.addEventListener("click", async () => {
+      if (!window.confirm(i18n.t("history.confirmClear"))) return;
+      try {
+        await clearSolverHistory(i18n.t("errors.clearSolverHistory"));
+        solverHistorySettingsStatus.textContent = i18n.t("history.cleared");
+        onSolverHistoryChange();
+      } catch (error) {
+        reportError(error, i18n.t("errors.clearSolverHistory"));
+      }
+    });
+  render();
+  return render;
 }

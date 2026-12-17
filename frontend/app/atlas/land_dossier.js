@@ -1,13 +1,10 @@
 import { svgNode } from "../graphics.js";
 import { formatFixedDecimal, numberFormatter } from "../formatting.js";
 import { createTextElement as el } from "../dom.js";
-import { dossierSources } from "./dossier_sources.js";
 import { readStoredJson, writeStoredJson } from "../storage.js";
 import { downloadJson } from "../download.js";
 import { fieldIdentity, fieldGeometryKey } from "./land_core.js";
 import { rasterSeries, RASTER_INDEX_KEYS } from "./land_raster.js";
-import { readClimateDayV1 } from "../climate/index.js";
-import { readAtlasSoilHistoryV1 } from "../soil/soil_atlas_history.js";
 
 // Read-only composition of existing science engines. No estimates are invented.
 const LINK_KEY="agrinest.field.dossier.v1";
@@ -95,41 +92,7 @@ function updateLinks(key,rows){
   if(rows.length>100)throw new Error("storageFailed");
   const bank=linkBank();bank[key]=rows;writeStoredJson(LINK_KEY, bank);
 }
-function addLink(key,kind,title,data){
-  const rows=fieldLinks(key);
-  rows.push({id:globalThis.crypto.randomUUID(),kind,title,data,linked:new Date().toISOString()});
-  updateLinks(key,rows);
-}
-function bankPicker(root,key,kind,t,refresh){
-  const rows=dossierSources[kind]();
-  const control=select(root,t("link_"+kind),[["","—"],...rows.map((r,n)=>[String(n),r.name+" · "+(r.date||"—")])],"");
-  action(root,t("linkAdd"),()=>{
-    if(control.value==="")return;
-    const row=rows[Number(control.value)];if(!row)return;
-    try{addLink(key,kind,row.name,row.snapshot);refresh();}catch{root.append(el("p",t("storageFailed")));}
-  });
-}
-function climatePicker(root,key,t,api,refresh){
-  if(!api)return;
-  const inputs={};
-  for(const name of ["zone","station","day"]){
-    const wrapper=el("label",t("link_"+name)),input=el("input");
-    input.type=name==="day"?"date":"text";input.maxLength=160;wrapper.append(input);root.append(wrapper);inputs[name]=input;
-  }
-  const note=el("p");root.append(note);
-  const b=action(root,t("link_climate"),async()=>{
-    const zone=inputs.zone.value.trim(),station=inputs.station.value.trim(),day=inputs.day.value;
-    if(!zone||!day){note.textContent=t("invalidField");return;}
-    b.disabled=true;note.textContent=t("loading");
-    try{
-      const data=await readClimateDayV1(api,{day,zone,station},t("providerUnavailable"));
-      if(!root.isConnected)return;
-      if(!Array.isArray(data.entries)||!data.entries.length){note.textContent=t("empty");return;}
-      addLink(key,"climate",[zone,station,day].filter(Boolean).join(" · "),{zone,station,day,entries:data.entries});refresh();
-    }catch{note.textContent=t("providerUnavailable");}finally{b.disabled=false;}
-  });
-}
-export function renderFieldDossier(root,records,selected,i18n,api){
+export function renderFieldDossier(root,records,selected,i18n){
   const t=k=>i18n.t("land."+k);
   if(!selected){root.append(el("p",t("empty")));return;}
   const key=fieldIdentity(selected.field),f=selected.field;
@@ -138,21 +101,18 @@ export function renderFieldDossier(root,records,selected,i18n,api){
     body.replaceChildren();
     body.append(el("h3",t("dossier")),el("p",f.name+" · "+f.crop+" · "+formatFixedDecimal(f.area_ha, 3)+" ha"));
     try{
-      const archive=dossierRecords(records,selected),soil=readAtlasSoilHistoryV1(records,selected),links=fieldLinks(key);
+      const archive=dossierRecords(records,selected),links=fieldLinks(key);
       body.append(el("h4",t("atlasArchive")));
       table(body,[t("retrieved"),t("atlasSource"),t("geometryRevision")],archive.map(r=>[
         r.data?.scene?.datetime||r.data?.retrieved||r.saved,r.data?.kind||t("field"),
         fieldGeometryKey(r.field)===fieldGeometryKey(f)?t("geometryCurrent"):t("geometryOld")]));
-      body.append(el("h4",t("atlasSoilMaps")+" · "+soil.length));
-      for(const row of soil)body.append(el("p",row.name+" · "+(row.input?.sample_metadata?.sample_date||"—")));
-      body.append(el("h4",t("linkedRecords")),el("small",t("linkNote")));
+      if (links.length) body.append(el("h4",t("linkedRecords")));
       for(const link of links){
         const row=el("div");row.className="land-dossier-link";row.append(el("b",t("link_"+link.kind)+" · "+link.title),el("small",link.linked));
         action(row,t("linkRemove"),()=>{try{updateLinks(key,fieldLinks(key).filter(r=>r.id!==link.id));refresh();}catch{row.append(el("p",t("storageFailed")));}});body.append(row);
       }
-      bankPicker(body,key,"water",t,refresh);bankPicker(body,key,"tissue",t,refresh);climatePicker(body,key,t,api,refresh);
       action(body,t("dossierExport"),()=>{
-        const payload={schema:"agrinest-field-dossier-v1",field:f,archive:archive.map(r=>({id:r.id,saved:r.saved,field:r.field,kind:r.data?.kind,source:r.data?.source,scene:r.data?.scene})),soil,links};
+        const payload={schema:"agrinest-field-dossier-v1",field:f,archive:archive.map(r=>({id:r.id,saved:r.saved,field:r.field,kind:r.data?.kind,source:r.data?.source,scene:r.data?.scene})),links};
         downloadJson(payload, "agrinest-field-dossier.json");
       });
     }catch{body.append(el("p",t("storageFailed")));}

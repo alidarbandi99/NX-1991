@@ -81,7 +81,7 @@ function exportReport(report, filename) {
   if (report) downloadJson(report, filename);
 }
 
-export function mountClimateWorkspace({ api, i18n, onReading, onProfiles = () => {}, onNavigate, onBack }) {
+export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   const t = key => i18n.t("science." + key);
   const inputs = new Map();
   const session = createClimateSession();
@@ -158,11 +158,9 @@ export function mountClimateWorkspace({ api, i18n, onReading, onProfiles = () =>
   }
 
   function clearReport() {
-    const hadReport = session.report !== null;
     savedDashboardRevision++;
     savedDashboardReport = null;
     session.invalidate();
-    if (hadReport) onReading?.(null);
     refreshOverview();
     if (!q("climateEmptyReport")) {
       renderEmptyReport();
@@ -371,7 +369,6 @@ export function mountClimateWorkspace({ api, i18n, onReading, onProfiles = () =>
       renderReading(data);
       refreshOverview();
       saveLatestClimateReading(data);
-      onReading?.(data);
       q("climateExport").disabled = q("climateCopy").disabled = q("climatePrint").disabled = q("climatePdf").disabled = false;
       q("climateStatus").textContent = t(save ? (data.inserted ? "readingSaved" : "alreadySaved") : "done");
       if (!automatic && !q("climateDetailPanel").hidden && q("climateDetailPanel").dataset.navigationKey === origin) openOverviewDetail("report");
@@ -403,7 +400,6 @@ export function mountClimateWorkspace({ api, i18n, onReading, onProfiles = () =>
     refreshSpectra();
     for(const key of spectra.keys()) readingDraft?.restore(key);
     lightPicker?.setBank(bank);
-    onProfiles(bank.greenhouse_climate_profiles);
     if (!q("climateV4References").hidden) renderReferences(referenceBank,i18n);
     for (const key of bank.crop_catalog || Object.keys(bank.greenhouse_climate_profiles)) {
       const option = element("option", cropLabel(key));

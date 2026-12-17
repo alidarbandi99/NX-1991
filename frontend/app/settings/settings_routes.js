@@ -1,6 +1,3 @@
-// Batch volume is a scientific input, not a display preference for backup.
-export const batchVolumeControlId = "configLiters";
-
 // Only display and unit preferences participate in backup and restore.
 export const preferenceIds = Object.freeze({
   theme: "themeSelect",
@@ -16,9 +13,6 @@ export const preferencePages = {
   theme: ["Theme", preferenceIds.theme],
   scale: ["UI scale", preferenceIds.ui_scale],
   units: ["Units", preferenceIds.volume_unit, preferenceIds.solid_dose_unit, preferenceIds.liquid_dose_unit],
-  batch: ["Default batch volume", batchVolumeControlId],
-  history: ["Solver history limit", "solverHistoryLimit", "clearSolverHistory", "solverHistorySettingsStatus"],
-  clearhistory: ["Clear solver history", "clearSolverHistory", "solverHistorySettingsStatus"],
 };
 
 export const destinations = {

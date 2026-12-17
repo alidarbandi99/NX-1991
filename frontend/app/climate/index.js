@@ -1,8 +1,17 @@
-// OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
-// Public entry points for the climate feature; all implementation lives in this directory.
-export { mountClimateWorkspace } from "./climate_workspace.js";
-export { climateJournalPoints } from "./climate_visuals.js";
+import { mountClimateWorkspace } from "./climate_workspace.js";
+import { climateDetailKeys, climateNavigationEvents, setClimateModuleView } from "./climate_routes.js";
 
-export { climateDetailKeys, climateNavigationEvents, setClimateModuleView } from "./climate_routes.js";
-export { readLatestClimateReading } from "./report_archive.js";
-export { readClimateDayV1, climateVpdStatusV1 } from "./climate_shared_context.js";
+export function register({ i18n, shell, api }) {
+  const climate = mountClimateWorkspace({
+    api, i18n, onNavigate: (detail, options) => shell.show("climate", { detail, ...options }),
+    onBack: () => shell.back("climate"),
+  });
+  return {
+    routes: { climate: ["climate", "climate-overview", climateDetailKeys] },
+    layout(mode, key) { setClimateModuleView(document, mode, key); },
+    view(view) {
+      if (view === "climate") document.dispatchEvent(new window.Event(climateNavigationEvents.overviewOpen));
+    },
+    detail(view, key) { if (view === "climate") climate.renderDetail(key); },
+  };
+}

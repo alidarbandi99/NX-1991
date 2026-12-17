@@ -4,43 +4,27 @@ import { formatFixedDecimal, numberFormatter } from "../formatting.js";
 import { dateFormatter, localDateTime, localTimestamp } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
 import { bindSwipe } from "../gestures.js";
-import { LAND_REPORTS_CHANGE, listReports, rasterIndex } from "../atlas/read_v1.js";
 import { storageGet, storageSet } from "../storage.js";
-import { climateNavigationEvents, readLatestClimateReading, climateVpdStatusV1 } from "../climate/index.js";
 import { fieldKey, growthDay, irrigationEntry, irrigationSummary, localDay, tissueSummary, validDay } from "./dashboard_data.js";
 import { mountHomeV3 } from "./home_v3.js";
 
 const fieldLogKey = "horticalc.dashboard.field-log.v1";
 
-const routes = {
-  home: "dashboard", calculator: "fertilizers", water: "water", solver: "solver",
-  "water-lab": "water-lab", tissue: "tissue", soil: "soil", industrial: "industrial", editor: "editor",
-};
 const menuTitles = {
   laboratory: "home.laboratory", alerts: "home.alerts", "home-field": "home.chooseField",
 };
 
-export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, readAtlasSelection, onAtlasSoil }) {
+export function register({ i18n, shell }) {
   const t = key => i18n.t("home." + key);
-  const nav = q("mobileAppNavigation");
   const menu = q("dashboardMenu");
-  const localeSelect = q(localeControlId);
   const mobileModules = q("mobileModules");
   const moduleCards = mobileModules.querySelectorAll(".dash-module-card");
   const search = q("dashboardSearch");
-  const ndviCache = new WeakMap();
-  const atlas = mountAtlas(selected => {
-    mapRecord = selected;
-    updateMap();
-  });
   const isMobile = () => document.documentElement.dataset.uiLayout === "mobile";
   const mapImage = q("dashboardMapImage");
-  let reading = readLatestClimateReading();
+  let reading;
   let calculation;
-  let mapRequest = 0;
-  let mapRefresh;
   let mapRecord;
-  let mapRecords = [];
   let tissueReport;
   let soilSample;
   let waterSample;
@@ -49,8 +33,6 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
   if (!logs || typeof logs !== "object" || Array.isArray(logs)) logs = {};
   const fieldDialog = q("dashboardFieldLog");
   let selectedMenu = "";
-  let workspaceTab = "home";
-  let returnFromSettings = "dashboard";
 
   function formatted(value, digits = 1) {
     return Number.isFinite(value)
@@ -60,13 +42,6 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
 
   function displayValue(id, value, unit, digits) {
     q(id).textContent = formatted(value, digits) + " " + unit;
-  }
-
-  function setTab(route) {
-    for (const button of nav.querySelectorAll("button")) {
-      if (button.dataset.dashboardRoute === route) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
-    }
   }
 
   function drawPointer(id, value, low, high, semicircle) {
@@ -80,7 +55,9 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
   }
 
   function updateVpdStatus(leafVpd, target) {
-    const {hasTarget, below, above} = climateVpdStatusV1(leafVpd, target);
+    const hasTarget = Number.isFinite(leafVpd) && Array.isArray(target) && target.length === 2 &&
+      target.every(Number.isFinite) && target[0] <= target[1];
+    const below = hasTarget && leafVpd < target[0], above = hasTarget && leafVpd > target[1];
     const status = q("dashboardVpdStatus");
     status.dataset.state = !hasTarget ? "unknown" : below || above ? "warning" : "optimal";
     status.textContent = !hasTarget ? t("unavailable") : below || above ? t("outsideTarget") : t("optimal");
@@ -306,33 +283,24 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
   }
 
   function updateMap() {
-    const matches = mapRecords.filter(record => fieldKey(record) === fieldKey(mapRecord));
-    const imageRecord = matches.find(record => record.data?.kind === "worldcover");
-    showMap(mapRecord, imageRecord?.data.image || "");
+    showMap(mapRecord, "");
     q("dashboardPlot").textContent = mapRecord?.field?.name || "—";
     displayValue("dashboardArea", mapRecord?.field?.area_ha, "ha", 2);
-    const index = matches.find(record => record.data?.kind === "raster" || (record.data?.kind === "index" && record.data.index === "ndvi"));
-    if (index && !ndviCache.has(index)) {
-      let value;
-      try { value = index.data.kind === "raster" ? rasterIndex(index.data, "ndvi").mean : index.data.values.mean; }
-      catch { value = null; }
-      ndviCache.set(index, value);
-    }
-    q("dashboardNdvi").textContent = formatted(index && ndviCache.get(index), 2);
+    q("dashboardNdvi").textContent = formatted(mapRecord?.ndvi, 2);
     updateFieldLog();
   }
-
-  async function refreshMap(selectedId) {
-    const version = ++mapRequest;
-    const records = await listReports().catch(() => null);
-    if (version !== mapRequest) return;
-    // A read error must not discard the selected field or its last valid view.
-    if (records === null) {
-      atlas.markUnavailable();
-      return;
-    }
-    mapRecords = records;
-    atlas.setRecords(records, selectedId);
+  const selectionKey = "horticalc.dashboard.active-field.v1";
+  function selectField(id) {
+    const row = Object.hasOwn(logs, id) ? logs[id] : null;
+    mapRecord = row ? { id, field: { name: row.name || id } } : null;
+    if (row) storageSet(selectionKey, id);
+    updateMap();
+  }
+  function refreshFields() {
+    const stored = storageGet(fieldLogKey, logs);
+    if (stored && typeof stored === "object" && !Array.isArray(stored)) logs = stored;
+    const key = storageGet(selectionKey, "");
+    selectField(Object.hasOwn(logs, key) ? key : Object.keys(logs)[0]);
   }
 
   // Refresh only existing read-only dashboard records; never reload the app,
@@ -343,7 +311,7 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
     dashboardRefreshPending = true;
     const home = q("homeDashboard");
     home.setAttribute("aria-busy", "true");
-    try { mapRefresh = refreshMap(); await mapRefresh; updateClimate(); updateLabMetrics(); }
+    try { refreshFields(); updateClimate(); updateLabMetrics(); }
     finally { dashboardRefreshPending = false; home.removeAttribute("aria-busy"); }
   }
   // Keep the original read-only gesture on both explicit dashboard surfaces.
@@ -368,7 +336,7 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
     const query = input.value.trim().toLocaleLowerCase(i18n.getLocale());
     for (const button of results) {
       const text = button.textContent;
-      button.hidden = !text.toLocaleLowerCase(i18n.getLocale()).includes(query);
+      button.hidden = button.getAttribute("aria-disabled") === "true" || !text.toLocaleLowerCase(i18n.getLocale()).includes(query);
     }
     empty.hidden = !query || Array.from(results).some(button => !button.hidden);
   }
@@ -388,16 +356,26 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
   function openMenu(name) {
     selectedMenu = name;
     if (name === "home-field") {
-      const bank = q("homeV3FieldBank"), picker = q("atlasRecords");
+      const bank = q("homeV3FieldBank");
       bank.replaceChildren();
-      for (const option of picker.options) {
-        if (!option.value || option.hasAttribute("data-pick-location")) continue;
+      for (const [id, row] of Object.entries(logs)) {
         const button = document.createElement("button");
-        button.type = "button"; button.className = "dash-menu-item"; button.textContent = option.textContent;
-        button.setAttribute("aria-pressed", String(picker.value === option.value));
-        button.addEventListener("click", () => { picker.value = option.value; picker.dispatchEvent(new window.Event("change", { bubbles: true })); menu.close(); });
+        button.type = "button"; button.className = "dash-menu-item"; button.textContent = row.name || id;
+        button.setAttribute("aria-pressed", String(fieldKey(mapRecord) === id));
+        button.addEventListener("click", () => { selectField(id); menu.close(); });
         bank.append(button);
       }
+      const add = document.createElement("button");
+      add.type = "button"; add.className = "dash-menu-item"; add.textContent = "+ " + t("chooseField");
+      add.addEventListener("click", () => {
+        const name = window.prompt(t("chooseField"))?.trim();
+        if (!name) return;
+        const id = globalThis.crypto.randomUUID();
+        const updated = { ...logs, [id]: { name } };
+        if (!storageSet(fieldLogKey, updated)) { showSaveStatus(false); return; }
+        logs = updated; selectField(id); menu.close();
+      });
+      bank.append(add);
     }
     menu.dataset.navigationKey = name;
     q("dashboardMenuTitle").textContent = i18n.t(menuTitles[name]);
@@ -412,35 +390,10 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
     if (Object.prototype.hasOwnProperty.call(menuTitles, event.detail)) openMenu(event.detail);
   });
   search.addEventListener("input", filterMobileModules);
-  localeSelect.addEventListener("change", () => {
-    if (shell.isActive("settings")) shell.back(returnFromSettings);
-  });
-
-  function openMap(route) {
-    shell.show("map");
-    if (route !== "map") void mapRefresh.then(() => {
-      if (shell.isActive("map")) atlas.openDetails(route);
-    });
-  }
-
-  function openReportRoute(button, route) {
-    if (!button.closest("#mobileReports")) return false;
-    if (["water-lab", "tissue", "soil"].includes(route)) shell.show(route, { detail: "history" });
-    else if (route === "solver") shell.show("nutrition", { detail: "history" });
-    else return false;
-    return true;
-  }
-  function openClimateRoute(button) {
-    const requested = button.dataset.homeClimate;
-    const detail = ["history","context"].includes(requested) ? requested
-      : button.closest("#mobileReports") ? "history" : button.matches(".dash-quick-button") ? "context" : null;
-    if (detail) document.dispatchEvent(new window.CustomEvent(climateNavigationEvents.detailOpen, { detail }));
-    else shell.show("climate");
-  }
   function prepareFieldDialog(mode) {
     fieldDialog.dataset.navigationKey = ["irrigation","planting"].includes(mode) ? mode : "full";
     const chooseField = fieldDialog.querySelector("button[data-dashboard-route=\"map\"], button[data-dashboard-route=\"home-field\"]");
-    if (chooseField) chooseField.dataset.dashboardRoute = fieldDialog.dataset.navigationKey === "full" ? "map" : "home-field";
+    if (chooseField) chooseField.dataset.dashboardRoute = "home-field";
     updateFieldLog();
     q("dashboardIrrigationTime").value = localDateTime();
     q("dashboardFieldLogStatus").textContent = "";
@@ -450,7 +403,7 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
     const button = event.target.closest("[data-dashboard-route]");
     if (!button) return;
     const route = button.dataset.dashboardRoute;
-    const mobile = isMobile();
+
     if (route === "field-log") {
       if (menu.open) menu.close();
       prepareFieldDialog(button.dataset.homeEditor);
@@ -468,25 +421,6 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
       return;
     }
     if (menu.open) menu.close();
-    // Reports must open the existing saved-record workspaces, not the
-    // generic lab overview. The same shell owns Back and Forward.
-    if (openReportRoute(button, route)) return;
-    if (route === "solver" && (mobile || button.closest("#mobileModules"))) shell.show("nutrition");
-    else if (route === "soil" && button.closest("#mobileAtlas")) {
-      shell.show("soil", { detail: "analysis" });
-      if (mapRecord) void onAtlasSoil(mapRecord.id);
-    } else if (route in routes) shell.show(routes[route]);
-    else if (route === "reports") shell.show("reports");
-    else if (route === "compare") shell.show("solver", { anchor: "solver-comparison" });
-    else if (route.startsWith("map")) openMap(route);
-    else if (route === "climate") openClimateRoute(button);
-    else if (route === "settings" || route === "profile") shell.show("settings");
-  });
-
-  document.addEventListener("keydown", event => {
-    if ((event.key === "Enter" || event.key === " ") && event.target.matches('[role="button"][data-dashboard-route]')) {
-      event.preventDefault(); event.target.click();
-    }
   });
   function onLocaleChange() {
     q("dashboardLocaleCode").textContent = i18n.getLocale().toUpperCase();
@@ -494,56 +428,27 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
     updateCalculation();
     updateTissue();
     updateMap();
-    atlas.refreshLocale();
     if (!q("dashboardSearchField").hidden) filterMobileModules();
     if (menu.open) {
       q("dashboardMenuTitle").textContent = i18n.t(menuTitles[selectedMenu]);
     }
   }
 
-  menu.addEventListener("close", () => {
-    if (menu.open) return;
-    setTab(workspaceTab);
-  });
-  const landDialog = q("landAssessmentDialog");
-  window.addEventListener(LAND_REPORTS_CHANGE, () => {
-    if (!landDialog.open) mapRefresh = refreshMap();
-  });
-  landDialog.addEventListener("close", () => {
-    mapRefresh = refreshMap(readAtlasSelection());
-    setTab(workspaceTab);
-  });
   mapImage.addEventListener("error", () => {
     if (q("dashboardMap").dataset.mapKind === "field") showMap(mapRecord, "");
   });
   i18n.onLocaleChange(onLocaleChange);
   updateClimate();
   updateLabMetrics();
-  mapRefresh = refreshMap();
-  setTab("home");
-  const mobileHome = mountHomeV3({ api, i18n, getReading: () => reading, getFieldLog: currentLog,
+  refreshFields();
+  updateHistory([]);
+  updateCalculation();
+  const mobileHome = mountHomeV3({ i18n, getReading: () => reading, getFieldLog: currentLog,
     getLabEvidence: () => ({ water: waterSample, soil: soilSample, tissue: tissueReport }) });
   return {
-    onView(view, previousView) {
-      if (view !== "map") atlas.closePicker();
-      if (view === "settings" && previousView !== "settings") returnFromSettings = previousView;
-      workspaceTab = { dashboard: "home", map: "map", nutrition: "solver", solver: "solver", stocks: "solver", climate: "climate" }[view] ?? "modules";
-      setTab(workspaceTab);
-      if (view === "map") atlas.activate();
+    routes: { dashboard: ["dashboard", "dashboard"] },
+    view(view) {
       if (view === "dashboard") { updateFieldLog(); mobileHome.onView(); }
-    },
-    onHistory: updateHistory,
-    onTissue(next) { tissueReport = next; updateTissue(); },
-    onSoil(next) { soilSample = next; updateLabMetrics(); },
-    onWaterLab(next) { waterSample = next; updateLabMetrics(); },
-    onClimateProfiles(next) { climateProfiles = next || {}; updateClimate(); },
-    onReading(next) {
-      reading = next;
-      updateClimate(); mobileHome.onReading();
-    },
-    onCalculation(next) {
-      calculation = next;
-      updateCalculation();
     },
   };
 }
