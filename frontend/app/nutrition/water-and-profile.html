@@ -1,4 +1,4 @@
-      <section class="block water-section is-hidden" id="waterSection" data-panel-anchor="water" data-testid="water-view">
+      <section class="block water-section is-hidden" id="waterSection" data-workspace-owner="nutrition" data-panel-anchor="water" data-testid="water-view">
         <div class="section-heading">
           <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-water"></use></svg></span>
           <h2 data-i18n="water.title">Water analysis</h2>
@@ -94,7 +94,7 @@
         </div>
       </section>
 
-      <section class="block is-hidden" id="profileSection" data-panel-anchor="profile" data-testid="profile-panel">
+      <section class="block is-hidden" id="profileSection" data-workspace-owner="nutrition" data-panel-anchor="profile" data-testid="profile-panel">
         <div class="section-heading">
           <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-recipe"></use></svg></span>
           <h2 id="profileSectionTitle" data-i18n="profile.recipeTitle">Recipe management</h2>
@@ -131,7 +131,11 @@
         </div>
         <details id="plagronSchedules" hidden>
           <summary data-i18n="profile.plagronSchedules">Plagron weekly feeding charts (English)</summary>
-          <iframe src="references/plagron.html" loading="lazy" title="Plagron weekly feeding charts" data-i18n-title="profile.plagronSchedules"></iframe>
+          <section class="nutrition-schedule-reference" lang="en" dir="ltr" aria-labelledby="nutritionScheduleTitle">
+            <h2 id="nutritionScheduleTitle">Plagron weekly feeding charts</h2>
+            <p>Tank doses in mL per 10 L of water. Foliar treatments are separate from the tank doses. Open the manufacturer source for application instructions and chart notes.</p>
+            <div id="scheduleBank"></div>
+          </section>
         </details>
         <div class="actions is-hidden" id="solverProfileActions">
           <button id="saveSolverAsRecipe" class="btn btn--outline" type="button" data-i18n="profile.saveSolverAsRecipe">Save as fertilizer recipe</button>

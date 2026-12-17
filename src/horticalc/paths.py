@@ -51,10 +51,6 @@ def shipped_data_dir(root: Path | None = None) -> Path:
     return base / "data"
 
 
-def user_preferences_path(root: Path | None = None) -> Path:
-    return user_dir(root) / "preferences.json"
-
-
 def _ensure_writable_dir(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True)
     descriptor, name = tempfile.mkstemp(prefix=".write_test_", dir=path)

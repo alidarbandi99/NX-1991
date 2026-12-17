@@ -86,7 +86,7 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       [i18n.t("science.labDiagnosisName"), q("soilSampleName").value.trim()],
       [t("soilApplicant"), meta.applicant_name],
       [t("soilLabNumber"), meta.lab_number],
-      [t("soilField"), meta.field_id || (meta.atlas_record_id && q("soilAtlasField").selectedOptions[0]?.textContent)],
+      [t("soilField"), meta.field_id],
       [t("soilSamplingDate"), meta.sample_date],
       [t("soilAnalysisDate"), meta.analysis_date],
       [t("depth"), soilInput.sample_depth_cm?.map(displayNumber).join("–")],
@@ -189,7 +189,7 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       q("soilCrop").value = data.crop || "";
       q("soilStage").value = data.stage || "";
       for (const [key, id] of Object.entries(metadataFields)) q(id).value = data.sample_metadata?.[key] || "";
-      preserveAtlasSelection(data.sample_metadata?.atlas_record_id);
+      if (!q("soilField").value && data.sample_metadata?.atlas_record_id) q("soilField").value = data.sample_metadata.atlas_record_id;
       q("soilDepthStart").value = data.sample_depth_cm?.[0] ?? "";
       q("soilDepthEnd").value = data.sample_depth_cm?.[1] ?? "";
       for (const [key, measurement] of Object.entries(data.measurements)) {
@@ -210,16 +210,6 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       sampleOptions();
     } catch (error) { q("soilStatus").textContent = error.message; }
   });
-  // Legacy identifiers remain readable in saved samples without querying another workspace.
-  const legacyField = q("soilAtlasField");
-  legacyField.closest("label").hidden = true;
-  q("soilAtlasRefresh").hidden = true;
-  q("soilAtlasStatus").hidden = true;
-  function preserveAtlasSelection(id) {
-    const select = q("soilAtlasField");
-    if (id && ![...select.options].some(item => item.value === id)) select.add(option(id + " — " + t("soilAtlasArchived"), id));
-    select.value = id || "";
-  }
   let soilDraft;
   const refreshSoilCrops = bindCropSuggestions(q("soilCrop"), i18n, () => Object.keys(soilSchema?.crops || {}));
   async function activateSoil() {
@@ -234,11 +224,17 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       if (soilSchema.profiles.includes(selected)) reference.value = selected;
       drawSoil(soilSchema);
       refreshSoilCrops();
-      soilDraft = bindFormDraft("horticalc.soil.sampleDraft.v1", q("soilTestDialog"), {
+      const draftKey = "horticalc.soil.sampleDraft.v1";
+      const previousDraft = storageGet(draftKey, null);
+      soilDraft = bindFormDraft(draftKey, q("soilTestDialog"), {
         ...draftFields(["soilCrop", "soilStage", "soilReference", "soilSampleName", "soilDepthStart", "soilDepthEnd", ...Object.values(metadataFields)]),
         ...Object.fromEntries(Array.from(soilRows, ([key, { input }]) => ["measure:" + key, input])),
         ...Object.fromEntries(Array.from(soilRows, ([key, { method }]) => ["method:" + key, method])),
       }, { onFailure: () => { q("soilStatus").textContent = i18n.t("errors.saveFailed"); } });
+      if (!q("soilField").value && typeof previousDraft?.soilAtlasField === "string" && previousDraft.soilAtlasField) {
+        q("soilField").value = previousDraft.soilAtlasField;
+        soilDraft.save();
+      }
       try {
         savedSamples = readSoilSamples();
       } catch { q("soilStatus").textContent = i18n.t("errors.archiveUnreadable"); }
@@ -302,7 +298,7 @@ export function register({ api, shell, i18n }) {
   });
   return {
     layout(mode) { document.getElementById("soilTestDialog")?.classList.toggle("is-hidden", mode !== "soil"); },
-    routes: { "soil": ["soil", "soil", "overview analysis texture fertility history reference compare report fields physical cropBank stageBank fieldBank sampleBank compareBank".split(" "), { label: "contextTools.soil" }] },
+    routes: { "soil": ["soil", "soil", "overview analysis texture fertility history reference compare report fields physical cropBank stageBank sampleBank compareBank".split(" "), { label: "contextTools.soil" }] },
     view(view) { if (view === "soil") page.activateSoil(); },
     detail(view, key) { if (view === "soil") page.renderSoilTab(key); },
   };

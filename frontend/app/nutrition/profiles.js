@@ -3,6 +3,7 @@ import faFormulaNames from "../../i18n/nutrition/fa_formula_names.js";
 import { dispatchControlEvent, qs, syncSelectedOptionTitle } from "../dom.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 import { createCropProfileFilters } from "./crop_profile_filters.js";
+import { mountPlagronSchedules } from "./plagron_schedule_view.js";
 
 export function sortFavoriteProfiles(profiles = [], favorites = []) {
   const favoriteSet = new Set(favorites);
@@ -16,6 +17,9 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
   const sectionHint = qs("#profileSectionHint");
   const select = qs("#profileSelect");
   const plagronSchedules = qs("#plagronSchedules");
+  plagronSchedules.addEventListener("toggle", () => {
+    if (plagronSchedules.open) mountPlagronSchedules(qs("#scheduleBank"));
+  });
   const favoriteButton = qs("#favoriteProfile");
   const loadButton = qs("#loadProfile");
   const deleteButton = qs("#deleteProfile");

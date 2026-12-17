@@ -304,10 +304,19 @@
   outline-offset: -2px;
 }
 
-#plagronSchedules iframe {
+#plagronSchedules .nutrition-schedule-reference {
   width: 100%;
-  height: min(65vh, 40rem);
-  border: 0;
+  max-height: min(65vh, 40rem);
+  overflow: auto;
+  font-family: var(--app-locale-font);
+}
+#plagronSchedules table {
+  border-collapse: collapse;
+}
+#plagronSchedules :is(th, td) {
+  padding: .25rem .5rem;
+  border: 1px solid var(--ag-border);
+  text-align: left;
 }
 
 .water-controls {

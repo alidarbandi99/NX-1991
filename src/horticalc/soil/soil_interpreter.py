@@ -776,7 +776,6 @@ def diagnose_manual(report):
             "analysis_date",
             "target_yield_t_ha",
             "root_depth_cm",
-            "atlas_record_id",
         }
         or any(not isinstance(v, str) or not v.strip() or len(v) > 200 for v in metadata.values())
     ):
@@ -798,11 +797,6 @@ def diagnose_manual(report):
         root_depth = float(metadata["root_depth_cm"])
         if not isfinite(root_depth) or root_depth <= 0:
             raise ValueError("Invalid measured root depth")
-    if "atlas_record_id" in metadata:
-        import re
-
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", metadata["atlas_record_id"]):
-            raise ValueError("Invalid atlas record ID")
     data = report.get("measurements")
     if not isinstance(data, dict) or not data or set(data) - (ELEMENTS | set(PROPERTIES)):
         raise ValueError("Invalid measurements")

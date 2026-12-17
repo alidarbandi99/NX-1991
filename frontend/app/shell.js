@@ -268,7 +268,11 @@ export function createShellController({ i18n, workspaces }) {
     currentAnchor = routes[homeView]?.anchor;
     const targetFor = button => navigationTarget(button, homeView);
     for (const node of qsa("[data-workspace-owner]")) {
-      if (!available(node.dataset.workspaceOwner)) node.hidden = true;
+      if (!available(node.dataset.workspaceOwner)) {
+        node.hidden = true;
+        node.classList.add("is-hidden");
+        node.inert = true;
+      }
     }
     for (const button of qsa("[data-route-view], [data-route-owner]")) {
       const target = targetFor(button);

@@ -127,7 +127,7 @@ def load_user_preferences() -> dict[str, Any]:
 def _load_user_preferences_unlocked() -> dict[str, Any]:
     preference_path = paths.user_dir() / "nutrition-preferences.json"
     if not preference_path.exists():
-        preference_path = paths.user_preferences_path()
+        preference_path = paths.user_dir() / "preferences.json"  # Read-only legacy migration
     if not preference_path.exists():
         return {}
     try:
@@ -138,14 +138,15 @@ def _load_user_preferences_unlocked() -> dict[str, Any]:
     if not isinstance(payload, dict):
         logger.warning("Ignoring invalid preferences file %s: expected a JSON object", preference_path)
         return {}
+    keys = ("default_liters", "solver_config", "last_water_profile", "solver_history_limit",
+            "favorite_recipes", "favorite_nutrient_solutions")
+    owned = {k: payload[k] for k in keys if k in payload}
     try:
-        _require_finite_numbers(payload, str(preference_path))
+        _require_finite_numbers(owned, str(preference_path))
     except ValueError as exc:
         logger.warning("Ignoring invalid preferences file %s: %s", preference_path, exc)
         return {}
-    keys = ("default_liters", "solver_config", "last_water_profile", "solver_history_limit",
-            "favorite_recipes", "favorite_nutrient_solutions")
-    return {k: payload[k] for k in keys if k in payload}
+    return owned
 
 
 

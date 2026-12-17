@@ -24,7 +24,12 @@ from horticalc.industrial.injection_gateway import (
 )
 from horticalc.industrial.modbus_read import ModbusReadRequest, review_modbus_read
 
-SESSION_PREFIXES = ("/stock-solutions",)
+SESSION_PREFIXES = (
+    "/stock-solutions/equipment-profile",
+    "/stock-solutions/modbus",
+    "/stock-solutions/gateway",
+    "/stock-solutions/flowmeter",
+)
 NATIVE_ONLY_ROUTES = frozenset({
     "/stock-solutions/modbus/connection-probe",
     "/stock-solutions/modbus/monitor",

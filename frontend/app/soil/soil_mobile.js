@@ -61,7 +61,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  const history=node("section","sl-history-list");history.id="soilHistoryList";history.dataset.slPane="history";q("soilSavedSample").closest("label").before(history);
  q("soilOverviewTitle").dataset.i18n="science.savedSamples";
  const picker=document.createElement("section");picker.id="soilBankPage";picker.className="sl-bank-page";picker.hidden=true;root.append(picker);
- const bankRoutes={reference:"soilReference",cropBank:"soilCrop",stageBank:"soilStage",fieldBank:"soilAtlasField",sampleBank:"soilSavedSample",compareBank:"soilCompareWith"};
+ const bankRoutes={reference:"soilReference",cropBank:"soilCrop",stageBank:"soilStage",sampleBank:"soilSavedSample",compareBank:"soilCompareWith"};
  const mobile=()=>document.documentElement.dataset.uiLayout==="mobile";
  const reportActions=node("div","sl-report-nav actions");reportActions.dataset.slPane="analysis physical report texture fertility";
  const viewReport=node("button","");viewReport.type="button";viewReport.dataset.slGo="report";viewReport.dataset.slReportAction="true";

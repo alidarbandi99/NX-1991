@@ -1239,8 +1239,7 @@ html[data-ui-layout="desktop"] #soilTestDialog[data-sl-routed="true"] > .sl-save
 
 
 /* Compact entry is one page; the optional controls retain their original values and handlers. */
-#soilTestDialog[data-sl-routed="true"][data-sl-simple] > label:has(:is(#soilApplicantName, #soilLabNumber, #soilField, #soilAtlasField, #soilRootDepth, #soilSamplingDate, #soilAnalysisDate, #soilYield, #soilCrop, #soilStage, #soilDepthStart, #soilReference)),
-#soilTestDialog[data-sl-routed="true"][data-sl-simple] > :is(#soilAtlasRefresh, #soilAtlasStatus),
+#soilTestDialog[data-sl-routed="true"][data-sl-simple] > label:has(:is(#soilApplicantName, #soilLabNumber, #soilField, #soilRootDepth, #soilSamplingDate, #soilAnalysisDate, #soilYield, #soilCrop, #soilStage, #soilDepthStart, #soilReference)),
 #soilTestDialog[data-sl-routed="true"][data-sl-simple] #soilMeasurements tr[data-sl-standard] td:nth-child(3) {
   display: none !important;
 }

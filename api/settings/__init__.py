@@ -12,7 +12,7 @@ from fastapi import APIRouter
 from pydantic import Field
 
 from pydantic import BaseModel
-from horticalc.paths import app_root, user_dir, user_preferences_path
+from horticalc.paths import app_root, user_dir
 from horticalc.atomic_storage import atomic_write_text
 from horticalc.reference_io import _require_finite_numbers
 from api.settings.preferences_v1 import load_preference_options, preference_updates
@@ -40,7 +40,7 @@ _options = load_preference_options(app_root() / "frontend")
 def _read_display():
     path = user_dir() / "display-preferences.json"
     if not path.exists():
-        path = user_preferences_path()
+        path = user_dir() / "preferences.json"  # Read-only legacy migration
     if not path.exists():
         return {}
     try:

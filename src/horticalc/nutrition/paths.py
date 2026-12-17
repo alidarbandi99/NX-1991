@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 
-from ..paths import app_root, ensure_runtime_dirs, logs_dir, shipped_data_dir, user_dir, user_preferences_path
+from ..paths import app_root, ensure_runtime_dirs, logs_dir, shipped_data_dir, user_dir
 
 LEGACY_NUTRIENT_SOLUTION_HASHES = {
     "Abram_Steiner_Hydrokultur_Naehrloesung.yml": (
