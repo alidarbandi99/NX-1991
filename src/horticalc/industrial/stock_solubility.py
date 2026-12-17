@@ -753,17 +753,7 @@ def _solubility_comparison_signature(material):
 
 def stock_material_solubility_evidence(material, molar_masses):
     quality = audit_material(material, molar_masses)
-    reference = catalogue_reference_material(material, _references())
-    result = screen_stock_solubility(
-        reference.name,
-        "mL" if material.liquid else "g",
-        0,
-        None,
-        material_fingerprint(reference),
-        assay_fingerprint=assay_fingerprint(reference),
-        product_document_id=quality.get("commercial_evidence", {}).get("selected_document_id"),
-        comparison_signature=_solubility_comparison_signature(material),
-    )
+    result = preparation_solubility_screen(material, quality, {}, 0)
     result["catalogue_status"] = (
         "reference_available" if result.get("reason") == "missing_temperature" else "unresolved"
     )
@@ -791,25 +781,46 @@ def preparation_solubility_screen(material, quality, tank, per_liter):
         ),
     }
     unit = "mL" if material.liquid else "g"
-    screen = screen_stock_solubility(
-        reference.name,
-        unit,
-        per_liter,
-        tank.get("temperature_c"),
-        reference_fingerprint,
-        **reference_options,
-    )
-    if tank.get("temperature_min_c") is not None or tank.get("temperature_max_c") is not None:
-        screen["temperature_range"] = screen_stock_temperature_range(
+
+    def check(options):
+        screen = screen_stock_solubility(
             reference.name,
             unit,
             per_liter,
-            tank.get("temperature_min_c"),
             tank.get("temperature_c"),
-            tank.get("temperature_max_c"),
             reference_fingerprint,
-            **reference_options,
+            **options,
         )
+        if tank.get("temperature_min_c") is not None or tank.get("temperature_max_c") is not None:
+            screen["temperature_range"] = screen_stock_temperature_range(
+                reference.name,
+                unit,
+                per_liter,
+                tank.get("temperature_min_c"),
+                tank.get("temperature_c"),
+                tank.get("temperature_max_c"),
+                reference_fingerprint,
+                **options,
+            )
+        return screen
+
+    screen = check(reference_options)
+    # An exactly matching nominal assay can provide planning guidance, but it
+    # must never be silently promoted to the selected commercial identity.
+    evidence = quality.get("commercial_evidence", {})
+    candidates = evidence.get("matching_document_ids", [])
+    if (
+        screen.get("reason") == "product_document_required"
+        and evidence.get("status") == "matching_document_candidates"
+        and len(candidates) == 1
+    ):
+        candidate = check({**reference_options, "product_document_id": candidates[0]})
+        screen["nominal_document_reference"] = {
+            "document_id": candidates[0],
+            "qualification": "conditional_on_product_identity_and_preparation_inputs",
+            "screen": candidate,
+            "operational_approval": False,
+        }
     return screen
 
 

@@ -14,7 +14,12 @@ from .stock_solubility import preparation_solubility_screen
 def _reference_capacity(material, quality, tank, liters):
     """Known single-product screen ceiling in delivered recipe grams; not mixture approval."""
     screen = preparation_solubility_screen(material, quality, tank, 0)
+    nominal = screen.get("nominal_document_reference", {}).get("screen")
     samples = [screen, *screen.get("temperature_range", {}).get("samples", [])]
+    if nominal is not None:
+        # A nominal match can steer away from a potentially overloaded tank;
+        # final review still requires explicit identity and retains its status.
+        samples.extend([nominal, *nominal.get("temperature_range", {}).get("samples", [])])
     limits = [sample["limit_g_per_l"] for sample in samples if sample["limit_g_per_l"] is not None]
     return min(limits) * liters / tank["factor"] if limits else math.inf
 

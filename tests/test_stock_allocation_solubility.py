@@ -72,3 +72,43 @@ def test_known_ph_conflict_is_avoided_without_assuming_unknown_ph_is_safe():
     result = plan({mg: 100, phosphate: 100}, tanks, assignments={mg: "A"})
     assert result["settings"]["assignments"][phosphate] == "B"
     assert not any(f["code"] == "pair_risk" for f in result["findings"])
+
+
+def test_nominal_commercial_reference_is_guidance_not_approval():
+    from horticalc.industrial.stock_solubility import preparation_solubility_screen
+    from horticalc.nutrition.assay_v1 import audit_material
+
+    material = load_fertilizers()["Yara Tera KRISTA MAP"]
+    quality = audit_material(material, load_molar_masses())
+    screen = preparation_solubility_screen(
+        material, quality, {"liters": 10, "temperature_c": 20, "preparation_water_liters": 8}, 100
+    )
+    assert screen["reason"] == "product_document_required"
+    assert screen["limit_g_per_l"] is None
+    candidate = screen["nominal_document_reference"]
+    assert candidate["document_id"] == "yara-krista-map-uk-12-61"
+    assert candidate["screen"]["limit_g_per_l"] == pytest.approx(560)
+    assert not candidate["operational_approval"]
+    assert not screen["mixture_approved"]
+
+
+def test_mismatched_commercial_grade_is_not_assumed():
+    from horticalc.industrial.stock_solubility import stock_material_solubility_evidence
+
+    material = load_fertilizers()["K+S soluMOP Kaliumchlorid 60"]
+    screen = stock_material_solubility_evidence(material, load_molar_masses())
+    assert screen["reason"] == "product_document_required"
+    assert "nominal_document_reference" not in screen
+
+
+def test_nominal_reference_steers_away_from_potential_overload():
+    name = "Yara Tera KRISTA MAP"
+    tanks = {
+        "A": {"liters": 10, "factor": 100, "temperature_c": 20, "preparation_water_liters": 4},
+        "B": {"liters": 10, "factor": 100, "temperature_c": 20, "preparation_water_liters": 8},
+    }
+    result = plan({name: 4000}, tanks)
+    assert result["settings"]["assignments"][name] == "B"
+    screen = result["tanks"][0]["ingredients"][0]["solubility"]
+    assert screen["status"] == "not_checked"
+    assert not screen["nominal_document_reference"]["operational_approval"]
