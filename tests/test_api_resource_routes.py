@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
+from api.nutrition import runtime_v1 as nutrition_runtime
 from horticalc import paths
 
 
@@ -105,7 +106,7 @@ def test_resource_routes_layer_user_yaml_over_shipped_defaults(api_client: TestC
         encoding="utf-8",
     )
 
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
     assert api_client.get("/water-profiles").json() == [{"name": "User tap", "filename": "tap.yml", "deletable": True}]
     target_entries = {entry["filename"]: entry for entry in api_client.get("/nutrient-solutions").json()}
     assert set(target_entries) == {
@@ -137,7 +138,7 @@ def test_resource_routes_layer_user_yaml_over_shipped_defaults(api_client: TestC
 def test_nutrient_solution_round_trips_directional_solver_priorities(
     api_client: TestClient, monkeypatch, tmp_path
 ) -> None:
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
     payload = {
         "name": "Prioritized target",
         "source": "Test",
@@ -160,7 +161,7 @@ def test_nutrient_solution_round_trips_directional_solver_priorities(
 
 
 def test_nutrient_solution_persists_complete_solver_setup(api_client: TestClient, monkeypatch, tmp_path) -> None:
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
     payload = {
         "name": "Fixed micronutrients",
         "source": "Horticalc UI",
@@ -208,7 +209,7 @@ def test_nutrient_solution_persists_complete_solver_setup(api_client: TestClient
 def test_saved_solver_setup_recomputes_identical_recipe_with_water_evidence(
     api_client: TestClient, monkeypatch, tmp_path
 ) -> None:
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
     names = ["Yara Tera CALCINIT", "KNO₃"]
     profile = {
         "name": "Complete solver round trip",
@@ -302,7 +303,7 @@ def test_saved_solver_setup_recomputes_identical_recipe_with_water_evidence(
 
 
 def test_nutrient_solution_without_setup_omits_setup_fields(api_client: TestClient, monkeypatch, tmp_path) -> None:
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
     payload = {
         "name": "Targets only",
         "source": "Horticalc UI",
@@ -319,7 +320,7 @@ def test_nutrient_solution_without_setup_omits_setup_fields(api_client: TestClie
 def test_nutrient_solution_requires_explicit_overwrite_and_preserves_existing_setup(
     api_client: TestClient, monkeypatch, tmp_path
 ) -> None:
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
     setup_payload = {
         "name": "Protected target",
         "source": "",
@@ -362,7 +363,7 @@ def test_nutrient_solution_requires_explicit_overwrite_and_preserves_existing_se
 def test_nutrient_solution_filename_collision_cannot_silently_replace_another_profile(
     api_client: TestClient, monkeypatch, tmp_path
 ) -> None:
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
     original = {
         "name": "Collision/A",
         "source": "",
@@ -391,7 +392,7 @@ def test_nutrient_solution_rejects_fixed_amount_outside_allowed_list(
     monkeypatch,
     tmp_path,
 ) -> None:
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
 
     response = api_client.post(
         "/nutrient-solutions",
@@ -412,7 +413,7 @@ def test_nutrient_solution_rejects_duplicate_allowed_fertilizers(
     monkeypatch,
     tmp_path,
 ) -> None:
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
 
     response = api_client.post(
         "/nutrient-solutions",
@@ -428,7 +429,7 @@ def test_nutrient_solution_rejects_duplicate_allowed_fertilizers(
 
 
 def test_nutrient_solution_rejects_empty_water_profile(api_client: TestClient, monkeypatch, tmp_path) -> None:
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
 
     response = api_client.post(
         "/nutrient-solutions",
@@ -440,7 +441,7 @@ def test_nutrient_solution_rejects_empty_water_profile(api_client: TestClient, m
 
 
 def test_nutrient_solution_rejects_invalid_directional_priority(api_client: TestClient, monkeypatch, tmp_path) -> None:
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", paths.ensure_portable_layout(tmp_path))
 
     response = api_client.post(
         "/nutrient-solutions",

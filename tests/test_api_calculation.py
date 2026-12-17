@@ -5,11 +5,12 @@ import yaml
 from fastapi.testclient import TestClient
 
 import api.app as api_app
+from api.nutrition import runtime_v1 as nutrition_runtime
 
 
 def test_calculate_exposes_canonical_result_schema(api_client: TestClient) -> None:
     api_app._ensure_initialized()
-    fertilizer_name = next(iter(api_app.FERTILIZERS))
+    fertilizer_name = next(iter(nutrition_runtime.FERTILIZERS))
     payload = {
         "liters": 10,
         "fertilizers": [{"name": fertilizer_name, "grams": 1.5}],
@@ -26,8 +27,8 @@ def test_calculate_exposes_canonical_result_schema(api_client: TestClient) -> No
             "fertilizers": payload["fertilizers"],
             "urea_as_nh4": payload["urea_as_nh4"],
         },
-        api_app.FERTILIZERS,
-        api_app.MOLAR_MASSES,
+        nutrition_runtime.FERTILIZERS,
+        nutrition_runtime.MOLAR_MASSES,
         water_mg_l=dict(payload["water_mg_l"]),
         osmosis_percent=payload["osmosis_percent"],
     ).to_dict()
@@ -37,8 +38,8 @@ def test_calculate_exposes_canonical_result_schema(api_client: TestClient) -> No
     identity = api_app.calculation_identity_v1(
         recipe,
         {"mg_per_l": water, "osmosis_percent": osmosis, "ro_mg_per_l": ro},
-        api_app.FERTILIZERS,
-        api_app.MOLAR_MASSES,
+        nutrition_runtime.FERTILIZERS,
+        nutrition_runtime.MOLAR_MASSES,
     )
     assert identity["schema_version"] == 1
     assert len(bytes.fromhex(identity["input_fingerprint"])) == 32
@@ -66,7 +67,7 @@ def test_invalid_water_key_in_payload_returns_400(api_client: TestClient) -> Non
 
 def test_invalid_water_key_in_profile_returns_400(api_client: TestClient, monkeypatch, tmp_path) -> None:
     layout = replace(api_app._portable_layout(), water_profiles=tmp_path)
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", layout)
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", layout)
     profile_path = tmp_path / "broken.yml"
     profile_path.write_text(
         yaml.safe_dump(
@@ -94,7 +95,7 @@ def test_invalid_water_key_in_profile_returns_400(api_client: TestClient, monkey
 
 def test_water_profile_name_without_suffix_is_accepted(api_client: TestClient, monkeypatch, tmp_path) -> None:
     layout = replace(api_app._portable_layout(), water_profiles=tmp_path)
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", layout)
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", layout)
     profile_path = tmp_path / "simple.yml"
     profile_path.write_text(
         yaml.safe_dump(

@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
+from api.nutrition import runtime_v1 as nutrition_runtime
 
 
 @pytest.mark.parametrize(
@@ -51,7 +52,7 @@ def test_yaml_save_rejects_malformed_or_non_object_payloads(api_client_no_raise:
 def test_yaml_save_rejects_non_finite_target(api_client: TestClient, monkeypatch, tmp_path) -> None:
     layout = api_app._portable_layout()
     monkeypatch.setattr(
-        api_app,
+        nutrition_runtime,
         "PORTABLE_LAYOUT",
         replace(layout, nutrient_solutions=tmp_path),
     )
@@ -185,7 +186,7 @@ def test_resource_list_skips_invalid_yaml(api_client: TestClient, monkeypatch, t
     user_recipes = tmp_path / "user" / "recipes"
     user_recipes.mkdir(parents=True)
     monkeypatch.setattr(
-        api_app,
+        nutrition_runtime,
         "PORTABLE_LAYOUT",
         replace(layout, root=tmp_path, recipes=user_recipes),
     )

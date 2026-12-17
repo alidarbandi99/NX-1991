@@ -30,6 +30,7 @@ from api.nutrition import fertilizer_chemistry_identities as fertilizer_chemistr
 from api.nutrition import fertilizer_comp_keys as fertilizer_comp_keys
 from api.nutrition import fertilizer_families as fertilizer_families
 from api.nutrition import router as nutrition_router
+from api.nutrition import runtime_v1 as nutrition_runtime
 from api.nutrition import solver_config_schema as solver_config_schema
 from api.nutrition.calculation_v1 import create_calculation_router
 from api.nutrition.catalogue_v1 import create_catalogue_router
@@ -345,10 +346,6 @@ async def request_validation_error(_request: Request, exc: RequestValidationErro
     return JSONResponse(status_code=422, content={"detail": _validation_details(exc.errors())})
 
 
-FERTILIZERS: Dict[str, Fertilizer] = {}
-MOLAR_MASSES: Dict[str, float] = {}
-PORTABLE_LAYOUT: PortableLayout | None = None
-_saved_resource_lock = threading.RLock()
 FRONTEND_DIR = app_root() / "frontend"
 
 
@@ -394,23 +391,19 @@ def _validated_yaml_filenames(values: List[str], *, field_name: str) -> List[str
 
 
 def _portable_layout() -> PortableLayout:
-    _ensure_initialized()
-    if PORTABLE_LAYOUT is None:
-        raise RuntimeError("Portable layout has not been initialized")
-    return PORTABLE_LAYOUT
+    return nutrition_runtime.portable_layout(_ensure_initialized)
 
 
 def _ensure_initialized() -> None:
-    if not MOLAR_MASSES or PORTABLE_LAYOUT is None:
-        load_app_data()
+    nutrition_runtime.ensure_initialized(load_app_data)
 
 
 def load_app_data() -> None:
-    layout = ensure_portable_layout()
-    global FERTILIZERS, MOLAR_MASSES, PORTABLE_LAYOUT
-    FERTILIZERS = load_fertilizers()
-    MOLAR_MASSES = load_molar_masses()
-    PORTABLE_LAYOUT = layout
+    nutrition_runtime.initialize(
+        load_fertilizers=load_fertilizers,
+        load_molar_masses=load_molar_masses,
+        ensure_portable_layout=ensure_portable_layout,
+    )
 
 
 app.include_router(plant_tissue_router)
@@ -497,7 +490,7 @@ app.include_router(settings_router)
 
 def _history_fertilizers():
     _ensure_initialized()
-    return FERTILIZERS
+    return nutrition_runtime.FERTILIZERS
 
 
 (
@@ -517,9 +510,7 @@ def _history_fertilizers():
 app.include_router(history_router)
 
 
-def _replace_material_state(updated):
-    global FERTILIZERS
-    FERTILIZERS = updated
+_replace_material_state = nutrition_runtime.replace_materials
 
 
 (
@@ -531,8 +522,8 @@ def _replace_material_state(updated):
     _replace_fertilizers,
 ) = create_catalogue_router(
     ensure_initialized=lambda: _ensure_initialized(),
-    materials=lambda: FERTILIZERS,
-    molar_masses=lambda: MOLAR_MASSES,
+    materials=lambda: nutrition_runtime.FERTILIZERS,
+    molar_masses=lambda: nutrition_runtime.MOLAR_MASSES,
     persist_materials=lambda value: save_fertilizers(value),
     replace_materials=_replace_material_state,
     solubility_evidence=lambda *args: stock_material_solubility_evidence(*args),
@@ -559,8 +550,8 @@ app.include_router(catalogue_router)
 ) = create_profiles_router(
     portable_layout=lambda: _portable_layout(),
     ensure_initialized=lambda: _ensure_initialized(),
-    masses=lambda: MOLAR_MASSES,
-    saved_resource_lock=_saved_resource_lock,
+    masses=lambda: nutrition_runtime.MOLAR_MASSES,
+    saved_resource_lock=nutrition_runtime.saved_resource_lock,
     stock_water=StockWater,
     named_yaml_entries=lambda *args, **kwargs: _named_yaml_entries(*args, **kwargs),
     yaml_filename=lambda *args, **kwargs: _yaml_filename(*args, **kwargs),
@@ -592,8 +583,8 @@ app.include_router(profiles_router)
     _resolved_identity,
 ) = create_input_resolver(
     ensure_initialized=lambda: _ensure_initialized(),
-    materials=lambda: FERTILIZERS,
-    masses=lambda: MOLAR_MASSES,
+    materials=lambda: nutrition_runtime.FERTILIZERS,
+    masses=lambda: nutrition_runtime.MOLAR_MASSES,
     portable_layout=lambda: _portable_layout(),
     validated_water_mg_l=lambda value: _validated_water_mg_l(value),
     validated_osmosis_percent=lambda value: _validated_osmosis_percent(value),
@@ -608,8 +599,8 @@ preparation_router, build_stock_plan, stock_plan = create_preparation_router(
     calculation_inputs=lambda payload: _calculation_inputs(payload),
     resolved_identity=lambda *args: _resolved_identity(*args),
     resolve_settings=lambda settings: _nutrition_stock_settings(settings),
-    materials=lambda: FERTILIZERS,
-    molar_masses=lambda: MOLAR_MASSES,
+    materials=lambda: nutrition_runtime.FERTILIZERS,
+    molar_masses=lambda: nutrition_runtime.MOLAR_MASSES,
     plan_preparation=lambda *args, **kwargs: plan_preparation_v1(*args, **kwargs),
 )
 app.include_router(preparation_router)
@@ -618,8 +609,8 @@ calculation_router, calculate = create_calculation_router(
     ensure_initialized=lambda: _ensure_initialized(),
     calculation_inputs=lambda payload: _calculation_inputs(payload),
     resolved_identity=lambda *args: _resolved_identity(*args),
-    materials=lambda: FERTILIZERS,
-    molar_masses=lambda: MOLAR_MASSES,
+    materials=lambda: nutrition_runtime.FERTILIZERS,
+    molar_masses=lambda: nutrition_runtime.MOLAR_MASSES,
     calculate_solution=lambda *args, **kwargs: compute_solution(*args, **kwargs),
 )
 app.include_router(calculation_router)
@@ -639,8 +630,8 @@ app.include_router(calculation_router)
 ) = create_solver_router(
     ensure_initialized=lambda: _ensure_initialized(),
     portable_layout=lambda: _portable_layout(),
-    materials=lambda: FERTILIZERS,
-    masses=lambda: MOLAR_MASSES,
+    materials=lambda: nutrition_runtime.FERTILIZERS,
+    masses=lambda: nutrition_runtime.MOLAR_MASSES,
     stock_water=StockWater,
     validated_water_mg_l=lambda *args, **kwargs: _validated_water_mg_l(*args, **kwargs),
     validated_osmosis_percent=lambda *args, **kwargs: _validated_osmosis_percent(*args, **kwargs),

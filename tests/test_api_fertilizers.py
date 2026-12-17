@@ -4,12 +4,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
+from api.nutrition import runtime_v1 as nutrition_runtime
 from horticalc.core import COMP_COLS
 from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
 
 
 def test_fertilizer_save_failure_preserves_runtime_catalog(monkeypatch) -> None:
-    monkeypatch.setattr(api_app, "MOLAR_MASSES", load_molar_masses())
+    monkeypatch.setattr(nutrition_runtime, "MOLAR_MASSES", load_molar_masses())
     original = {
         "Existing": Fertilizer(
             name="Existing",
@@ -18,7 +19,7 @@ def test_fertilizer_save_failure_preserves_runtime_catalog(monkeypatch) -> None:
             comp={"NO3": 0.1},
         ),
     }
-    monkeypatch.setattr(api_app, "FERTILIZERS", original)
+    monkeypatch.setattr(nutrition_runtime, "FERTILIZERS", original)
     monkeypatch.setattr(api_app, "_ensure_initialized", lambda: None)
 
     def fail_save(_fertilizers: dict[str, Fertilizer]) -> None:
@@ -37,14 +38,14 @@ def test_fertilizer_save_failure_preserves_runtime_catalog(monkeypatch) -> None:
     with pytest.raises(OSError, match="disk unavailable"):
         api_app.put_fertilizers(payload)
 
-    assert api_app.FERTILIZERS is original
+    assert nutrition_runtime.FERTILIZERS is original
 
 
 def test_fertilizer_solver_max_round_trips_through_api(monkeypatch) -> None:
-    monkeypatch.setattr(api_app, "MOLAR_MASSES", load_molar_masses())
+    monkeypatch.setattr(nutrition_runtime, "MOLAR_MASSES", load_molar_masses())
     saved: dict[str, Fertilizer] = {}
     monkeypatch.setattr(api_app, "_ensure_initialized", lambda: None)
-    monkeypatch.setattr(api_app, "FERTILIZERS", {})
+    monkeypatch.setattr(nutrition_runtime, "FERTILIZERS", {})
     monkeypatch.setattr(api_app, "save_fertilizers", lambda fertilizers: saved.update(fertilizers))
 
     result = api_app.put_fertilizers(

@@ -38,7 +38,7 @@ def test_custom_identifier_survives_rename_restart_and_legacy_snapshot(api_clien
         custom["name"] = name
         response = api_client.put("/fertilizers", json=rows)
         assert response.status_code == 200, response.text
-        monkeypatch.setattr(api_app, "FERTILIZERS", load_fertilizers())
+        monkeypatch.setattr(nutrition_runtime, "FERTILIZERS", load_fertilizers())
         rows = api_client.get("/fertilizers").json()
         custom = next(row for row in rows if row["name"] == name)
         assert custom["catalogue_id"] == identifier

@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
+from api.nutrition import runtime_v1 as nutrition_runtime
 from horticalc import paths
 from horticalc.activation import clear_activation_handler, configure_activation_token
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
@@ -38,9 +39,9 @@ def _authenticate(client: TestClient) -> None:
 @pytest.fixture
 def isolated_api_layout(monkeypatch: pytest.MonkeyPatch, isolated_app_root: Path) -> PortableLayout:
     layout = paths.ensure_portable_layout()
-    monkeypatch.setattr(api_app, "FERTILIZERS", load_fertilizers(shipped_fertilizers_path(isolated_app_root)))
-    monkeypatch.setattr(api_app, "MOLAR_MASSES", load_molar_masses())
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", layout)
+    monkeypatch.setattr(nutrition_runtime, "FERTILIZERS", load_fertilizers(shipped_fertilizers_path(isolated_app_root)))
+    monkeypatch.setattr(nutrition_runtime, "MOLAR_MASSES", load_molar_masses())
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", layout)
     return layout
 
 

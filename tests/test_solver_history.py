@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
+from api.nutrition import runtime_v1 as nutrition_runtime
 from horticalc import paths
 from horticalc.nutrition.solver_history import (
     SOLVER_HISTORY_SCHEMA_VERSION,
@@ -138,7 +139,7 @@ def test_solver_history_api_records_success_and_exposes_routes(
     api_app._ensure_initialized()
     layout = api_app._portable_layout()
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
     assert api_client.put("/preferences", json={"solver_history_limit": 1000}).status_code == 200
 
     uncertainty = {
@@ -180,9 +181,9 @@ def test_solver_history_api_records_success_and_exposes_routes(
 
     archive_name = detail.json()["setup"]["fertilizers_allowed"][0]
     assert detail.json()["restore_evidence"] == {"status": "matched", "materials": []}
-    original = api_app.FERTILIZERS[archive_name]
+    original = nutrition_runtime.FERTILIZERS[archive_name]
     monkeypatch.setitem(
-        api_app.FERTILIZERS, archive_name, replace(original, weight_factor=original.weight_factor * 1.1)
+        nutrition_runtime.FERTILIZERS, archive_name, replace(original, weight_factor=original.weight_factor * 1.1)
     )
     after = api_client.get(f"/solver-history/{entry_id}")
     assert after.status_code == 200
@@ -199,7 +200,7 @@ def test_solver_history_api_pins_and_preserves_entry_on_clear(
     api_app._ensure_initialized()
     layout = api_app._portable_layout()
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
     history_path = api_app._solver_history_path()
     append_solver_history(history_path, _entry("keep", "2026-01-01T00:00:00+00:00"), 1000)
     append_solver_history(history_path, _entry("remove", "2026-01-02T00:00:00+00:00"), 1000)
@@ -217,7 +218,7 @@ def test_history_limit_preference_trims_immediately(api_client: TestClient, monk
     api_app._ensure_initialized()
     layout = api_app._portable_layout()
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
     history_path = api_app._solver_history_path()
     append_solver_history(history_path, _entry("first", "2026-01-01T00:00:00+00:00"), 1000)
     append_solver_history(history_path, _entry("second", "2026-01-02T00:00:00+00:00"), 1000)
@@ -293,7 +294,7 @@ def test_history_preserves_manual_acid_review_and_rebuilds_same_settings(api_cli
     api_app._ensure_initialized()
     layout = api_app._portable_layout()
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
-    monkeypatch.setattr(api_app, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
+    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
     assert api_client.put("/preferences", json={"solver_history_limit": 1000}).status_code == 200
     settings = {
         "mode": "direct",
