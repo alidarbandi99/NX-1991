@@ -135,7 +135,7 @@ function waterInputDisplay(key, rawValue) {
 }
 
 function renderWaterSourceTable(body, values, isRo) {
-  body.innerHTML = "";
+  body.replaceChildren();
   waterFieldDefinitions.forEach((field) => {
     const row = document.createElement("tr");
     const labelCell = document.createElement("td");
@@ -254,7 +254,7 @@ function applyWaterProfile(profile) {
 
 function renderWaterProfileOptions() {
   const selected = waterProfileSelect.value;
-  waterProfileSelect.innerHTML = "";
+  waterProfileSelect.replaceChildren();
   const empty = document.createElement("option");
   empty.value = "";
   empty.textContent = t("common.selectEmpty");

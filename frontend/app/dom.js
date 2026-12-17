@@ -178,7 +178,7 @@ export function createTable({ id, className, colgroupClasses, headerCells }) {
 }
 
 export function renderTableRows(tableBody, rowCount, buildRow) {
-  tableBody.innerHTML = "";
+  tableBody.replaceChildren();
   for (let i = 0; i < rowCount; i += 1) {
     tableBody.appendChild(buildRow(i));
   }

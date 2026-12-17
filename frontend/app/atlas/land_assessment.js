@@ -1,5 +1,5 @@
 import { svgNode } from "../graphics.js";
-import { numberFormatter } from "../formatting.js";
+import { formatFixedDecimal, numberFormatter } from "../formatting.js";
 import { readStoredJson } from "../storage.js";
 import { byId as q } from "../element_lookup.js";
 import { createAtlasRasterView } from "./atlas_raster_view.js";
@@ -35,7 +35,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
   function ensureName() {
     if(!q("landName").value.trim()) {
       const [w,s,e,n]=getBox();
-      q("landName").value=t("fieldDefault")+" "+((s+n)/2).toFixed(5)+", "+((w+e)/2).toFixed(5);
+      q("landName").value=t("fieldDefault")+" "+formatFixedDecimal(((s+n)/2), 5)+", "+formatFixedDecimal(((w+e)/2), 5);
     }
   }
   const getBox=()=>bounds(...coords.map(id=>parseAssayInput(q(id).value)));
@@ -49,7 +49,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
     polygon=vertices==null?null:validatePolygon(vertices,box);
     coords.forEach((id,i)=>{q(id).value=String(Number(box[i].toFixed(7)));});
     resetResults();
-    q("landAreaOutput").textContent=(polygon?polygonAreaHectares(polygon):areaHectares(getBox())).toFixed(3)+" ha";
+    q("landAreaOutput").textContent=formatFixedDecimal((polygon?polygonAreaHectares(polygon):areaHectares(getBox())), 3)+" ha";
   }
   function clearMap() { map=null;corner=null;q("landPicker").hidden=true;q("landPicker").removeAttribute("src");q("landMapFrame").hidden=true;q("landSelection").hidden=true;q("landPickStatus").textContent="";q("landMapResolution").textContent=""; }
   function showMap(data) {
@@ -151,7 +151,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
       renderRasterResult(root,d,f);
     } else if(d.kind==="index"){
       line(root,d.index.toUpperCase()+" | "+d.scene.datetime);
-      for(const [k,v] of Object.entries(d.values))line(root,k+": "+v.toFixed(4));
+      for(const [k,v] of Object.entries(d.values))line(root,k+": "+formatFixedDecimal(v, 4));
       line(root,t("indexWarning"));
     }
     line(root,d.source);line(root,t("scope"));
@@ -183,7 +183,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
       next.onclick=()=>open({fieldId:record.id,target:"landAnalyzeAll"});
       root.append(next);
     }
-    line(technical,f.name,"h3");line(technical,f.crop+" | "+t(f.use)+" | "+f.area_ha.toFixed(3)+" ha");
+    line(technical,f.name,"h3");line(technical,f.crop+" | "+t(f.use)+" | "+formatFixedDecimal(f.area_ha, 3)+" ha");
     if(f.notes)line(technical,f.notes);
     line(technical,f.box.join(", "));
     if(d)renderRecordData(technical,d,f);
@@ -252,7 +252,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
     const f=r.field;polygon=f.polygon??null;fieldIdDraft=f.field_id;[f.name,f.crop,f.use,f.notes].forEach((v,i)=>{q(meta[i]).value=v;});
     refreshCropBank();
     coords.forEach((id,i)=>{q(id).value=f.box[i];});
-    q("landAreaOutput").textContent=f.area_ha.toFixed(3)+" ha";
+    q("landAreaOutput").textContent=formatFixedDecimal(f.area_ha, 3)+" ha";
     const [west, south, east, north] = f.box;
     q("landLon").value = ((west + east) / 2).toFixed(7);
     q("landLat").value = ((south + north) / 2).toFixed(7);
@@ -437,7 +437,7 @@ export function mountLandAssessment({ i18n, shell, api }) {
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   });
   for (const id of ["landLon", "landLat"]) q(id).addEventListener("input", () => { gpsRequest++; });
-  q("landArea").addEventListener("click",()=>{try{q("landAreaOutput").textContent=(polygon?polygonAreaHectares(polygon):areaHectares(getBox())).toFixed(3)+" ha";status("");}catch(error){fail(error);}});
+  q("landArea").addEventListener("click",()=>{try{q("landAreaOutput").textContent=formatFixedDecimal((polygon?polygonAreaHectares(polygon):areaHectares(getBox())), 3)+" ha";status("");}catch(error){fail(error);}});
   q("landWorld").addEventListener("click",()=>online(box=>fetchWorld(box,q("landYear").value,q("landLayer").value),"worldcover"));
   q("landPicker").addEventListener("click",event=>{
     if(!map)return;

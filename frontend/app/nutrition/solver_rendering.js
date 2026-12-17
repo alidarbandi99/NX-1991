@@ -320,7 +320,7 @@ export function renderRecommendationStatus(recommendationStatus, proposal, t, fo
 export function renderSolverFixedAmountRows({
   table, names, fertilizerOptions, locale, units, t, fixedGrams, invalidFixedAmounts, adjusters, onChange, onAmountChange, compact = false, onRemove = () => {},
 }) {
-  table.innerHTML = "";
+  table.replaceChildren();
   names.forEach((name) => {
     const row = document.createElement("tr");
 
@@ -409,7 +409,7 @@ export function renderSolverTargetEditor({
   solverTargetsTableEl
     ?.closest(".solver-comparison-grid")
     ?.classList.toggle("solver-comparison-grid--priorities", priorityEnabled);
-  solverTargetsTable.innerHTML = "";
+  solverTargetsTable.replaceChildren();
   solverTargetDefinitions.forEach((field) => {
     const row = document.createElement("tr");
 

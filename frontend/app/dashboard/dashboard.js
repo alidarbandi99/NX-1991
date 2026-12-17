@@ -1,6 +1,6 @@
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { svgNode } from "../graphics.js";
-import { numberFormatter } from "../formatting.js";
+import { formatFixedDecimal, numberFormatter } from "../formatting.js";
 import { dateFormatter, localTimestamp } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
 import { bindSwipe } from "../gestures.js";
@@ -301,7 +301,7 @@ export function mountDashboard({ api, i18n, shell, localeControlId, mountAtlas, 
     const box = record?.field?.box;
     coords.dir = box ? "ltr" : "";
     coords.textContent = box
-      ? ((box[1] + box[3]) / 2).toFixed(4) + ", " + ((box[0] + box[2]) / 2).toFixed(4)
+      ? formatFixedDecimal(((box[1] + box[3]) / 2), 4) + ", " + formatFixedDecimal(((box[0] + box[2]) / 2), 4)
       : "—";
   }
 

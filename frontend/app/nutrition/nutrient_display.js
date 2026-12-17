@@ -1,3 +1,5 @@
+import { formatFixedDecimal } from "../formatting.js";
+
 function ratioValueText(value) {
   const text = String(value || "").trim();
   if (!text) return "-";
@@ -7,7 +9,7 @@ function ratioValueText(value) {
 
 function formatRatioNumber(value) {
   if (!Number.isFinite(value)) return "-";
-  return (Math.round(value * 10) / 10).toFixed(1).replace(/\.0$/, "");
+  return formatFixedDecimal((Math.round(value * 10) / 10), 1).replace(/\.0$/, "");
 }
 
 function calciumMagnesiumRatio(value) {

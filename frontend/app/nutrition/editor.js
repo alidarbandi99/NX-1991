@@ -326,7 +326,7 @@ function renderFertilizerEditor() {
   if (!fertilizerEditorTableWrap || !isActive()) {
     return;
   }
-  fertilizerEditorTableWrap.innerHTML = "";
+  fertilizerEditorTableWrap.replaceChildren();
 
   fertilizerEditorCompKeys = buildFertilizerCompKeys(fertilizerEditorRows);
   const sortedRows = fertilizerEditorRows

@@ -74,7 +74,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
   }
 
   function renderIonCompactList(container, entries) {
-    container.innerHTML = "";
+    container.replaceChildren();
     const cations = [];
     const anions = [];
 
@@ -123,7 +123,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
   }
 
   function renderIonBalanceCompact(container, entries) {
-    container.innerHTML = "";
+    container.replaceChildren();
     const fields = nutritionIonBalanceRows(Object.fromEntries(entries), t);
     const rows = [fields.slice(0, 2), fields.slice(2)];
     const { table, tbody } = createCompactIonTable(2, true);
@@ -192,7 +192,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
     extraColumns = [],
     extraFormatter,
   }) {
-    table.innerHTML = "";
+    table.replaceChildren();
     const summaryColumns = buildSummaryColumns(extraColumns);
     table.appendChild(buildSummaryColgroup(summaryColumns));
 
@@ -395,7 +395,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
     const [[, calciumMagnesium], ...entries] = sidebarRatioRows(metrics);
     if (caMgRatioValue) caMgRatioValue.textContent = calciumMagnesium;
     if (!ionRatioList) return;
-    ionRatioList.innerHTML = "";
+    ionRatioList.replaceChildren();
     entries.forEach(([name, ratio, titleKey]) => {
       const item = document.createElement("div");
       item.className = "ion-ratio-pill";

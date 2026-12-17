@@ -1,5 +1,5 @@
 import { svgNode } from "../graphics.js";
-import { numberFormatter } from "../formatting.js";
+import { formatFixedDecimal, numberFormatter } from "../formatting.js";
 import { createTextElement as el } from "../dom.js";
 import { dossierSources } from "./dossier_sources.js";
 import { readStoredJson, writeStoredJson } from "../storage.js";
@@ -136,7 +136,7 @@ export function renderFieldDossier(root,records,selected,i18n,api){
   const body=el("div");root.append(body);
   function refresh(){
     body.replaceChildren();
-    body.append(el("h3",t("dossier")),el("p",f.name+" · "+f.crop+" · "+f.area_ha.toFixed(3)+" ha"));
+    body.append(el("h3",t("dossier")),el("p",f.name+" · "+f.crop+" · "+formatFixedDecimal(f.area_ha, 3)+" ha"));
     try{
       const archive=dossierRecords(records,selected),soil=readAtlasSoilHistoryV1(records,selected),links=fieldLinks(key);
       body.append(el("h4",t("atlasArchive")));
