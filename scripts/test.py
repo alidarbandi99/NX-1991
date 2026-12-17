@@ -57,7 +57,9 @@ def check_source_hygiene() -> None:
     """Prevent tracked development documentation and tools from returning to main."""
     if not (REPO_ROOT / ".git").exists():
         return
-    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=REPO_ROOT).decode("utf-8").split("\\0")
+    tracked = (
+        subprocess.check_output(["git", "ls-files", "-z"], cwd=REPO_ROOT).decode("utf-8").split("\0")
+    )
     allowed_docs = {"README.md", "AGENTS.md", "SECURITY.md"}
     allowed_tools = {"scripts/test.py", "scripts/restore_audit_tools.py"}
     forbidden = [
@@ -68,7 +70,7 @@ def check_source_hygiene() -> None:
         or (name.startswith("scripts/") and name not in allowed_tools)
     ]
     if forbidden:
-        raise RuntimeError("Development material tracked in product source:\\n" + "\\n".join(forbidden))
+        raise RuntimeError("Development material tracked in product source:\n" + "\n".join(forbidden))
 
 
 def check_ownership_boundaries() -> None:

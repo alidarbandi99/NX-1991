@@ -204,7 +204,8 @@ def restore(source: Path | None = None) -> None:
 
 def restore_documents() -> None:
     """Read pinned documentation for engineering checks only, never runtime."""
-    destination = ROOT / ".reports-checkout" / "reports"
+    checkout = ROOT / ".reports-checkout"
+    destination = checkout / "reports"
     missing = []
     for name, digest in DOCUMENT_FILES.items():
         path = destination / name
@@ -213,12 +214,13 @@ def restore_documents() -> None:
         missing.append(name)
     if not missing:
         return
+    source = checkout if (checkout / ".git").exists() else ROOT
     try:
-        git("cat-file", "-e", DOCUMENT_REVISION + "^{commit}")
+        git("cat-file", "-e", DOCUMENT_REVISION + "^{commit}", root=source)
     except (OSError, subprocess.CalledProcessError):
-        git("fetch", "--no-tags", "--depth=1", "origin", DOCUMENT_REVISION)
+        git("fetch", "--no-tags", "--depth=1", "origin", DOCUMENT_REVISION, root=source)
     for name in missing:
-        data = git("show", f"{DOCUMENT_REVISION}:reports/{name}")
+        data = git("show", f"{DOCUMENT_REVISION}:reports/{name}", root=source)
         if blob_id(data) != DOCUMENT_FILES[name]:
             raise RuntimeError(f"Documentation checksum mismatch: {name}")
         path = destination / name

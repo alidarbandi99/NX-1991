@@ -4,6 +4,8 @@ import re
 from pathlib import Path
 from urllib.parse import unquote
 
+from fastapi.testclient import TestClient
+
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENT_ROOT = ROOT / ".reports-checkout" / "reports"
 DOCS_DIR = DOCUMENT_ROOT / "docs"
@@ -91,6 +93,9 @@ def test_local_markdown_links_and_anchors_resolve() -> None:
                 continue
             path_text, _, fragment = target.partition("#")
             logical = (ROOT / _logical_path(source).parent / path_text).resolve()
+            if path_text and not logical.is_relative_to(ROOT):
+                failures.append(f"{_logical_path(source)} -> outside repository {raw_target}")
+                continue
             destination = source if not path_text else _repository_path(str(logical.relative_to(ROOT)))
             if not destination.exists():
                 failures.append(f"{_logical_path(source)} -> missing {raw_target}")
@@ -140,7 +145,7 @@ def test_readme_is_release_first_and_quick() -> None:
     assert "releases/latest" in readme
 
 
-def test_documented_public_api_matches_implemented_subset(api_client) -> None:
+def test_documented_public_api_matches_implemented_subset(api_client: TestClient) -> None:
     api_doc = (DOCS_DIR / "api.md").read_text(encoding="utf-8")
     documented = {(method, path) for method, path in ENDPOINT_ROW.findall(api_doc)}
     schema = api_client.get("/openapi.json")
