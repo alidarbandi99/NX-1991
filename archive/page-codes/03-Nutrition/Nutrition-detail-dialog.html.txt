@@ -1,6 +1,0 @@
-        <section id="nutritionDetailPanel" role="dialog" hidden aria-labelledby="nutritionDetailTitle">
-          <header class="detail-dialog-heading"><h2 id="nutritionDetailTitle"></h2><button id="nutritionReturn" type="button" class="btn btn--outline" data-nutrition-text="close">Close</button></header>
-          <select id="nutritionStepMenu"></select>
-          <nav id="nutritionJourney" class="nutrition-journey" hidden></nav>
-          <div id="nutritionDetailBody"></div>
-        </section>

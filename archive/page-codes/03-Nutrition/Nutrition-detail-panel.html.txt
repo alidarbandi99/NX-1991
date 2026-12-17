@@ -1,5 +1,0 @@
-<section id="nutritionDetailPanel" hidden aria-labelledby="nutritionDetailTitle">
-          <header class="detail-dialog-heading"><h2 id="nutritionDetailTitle"></h2><button id="nutritionReturn" type="button" class="btn btn--outline" data-nutrition-text="workspace">Recipe workspace</button></header>
-          <select id="nutritionStepMenu"></select>
-          <div id="nutritionDetailBody"></div>
-        </section>

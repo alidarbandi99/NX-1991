@@ -1,8 +1,0 @@
-<header id="mobileSharedHeader" class="dash-header" hidden inert aria-label="AGRINEST">
-      <div class="dash-brand"><div><strong><svg class="agrinest-original-logo" viewBox="0 0 604 155" role="img" aria-label="AGRINEST"><use href="#agrinest-original-logo"/></svg></strong><small data-i18n="home.tagline">Smart Farming Platform</small></div></div>
-      <div class="dash-header-actions">
-        <button type="button" class="dash-icon-button" data-dashboard-route="search" data-i18n-aria-label="home.search" aria-label="Search"><svg class="dash-icon" aria-hidden="true"><use href="#home-search"/></svg></button>
-        <button type="button" class="dash-icon-button" data-dashboard-route="alerts" data-i18n-aria-label="home.alerts" aria-label="Alerts"><svg class="dash-icon" aria-hidden="true"><use href="#home-bell"/></svg><span id="mobileSharedBellCount" class="dash-bell-count" hidden>0</span></button>
-        <button type="button" class="dash-icon-button" data-dashboard-route="profile" data-i18n-aria-label="home.profile" aria-label="Profile"><svg class="dash-icon" aria-hidden="true"><use href="#home-profile"/></svg></button>
-      </div>
-    </header>

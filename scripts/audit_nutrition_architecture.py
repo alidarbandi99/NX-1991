@@ -471,7 +471,7 @@ def repository_reference_candidates(root, signal=None, path_scope=SCOPE):
         if matches or path_scope.search(relative.as_posix()):
             category = (
                 "historical_or_test"
-                if relative.parts[0] == "tests" or relative.parts[:2] == ("archive", "page-codes")
+                if relative.parts[0] == "tests"
                 else "runtime_or_integration"
                 if relative.parts[0] in {"src", "api", "frontend"}
                 else "external_reference_candidate"

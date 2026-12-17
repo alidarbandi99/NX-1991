@@ -1,1 +1,0 @@
-Mobile design approved. Scientific acceptance previously passed. Fixed CSS formatting, CSP-blocked inline colors, and browser test navigation through the actual Analysis tab. Report remains accessible after calculation. Revalidation pending; native Back/edge-swipe acceptance remains open.
