@@ -134,11 +134,9 @@ def acid_bank_schema() -> dict:
     }
 
 
-
 @router.post("/stock-solutions/migrate-settings", response_model=StockSettings)
 def stock_settings_migration(payload: StockSettingsMigrationRequest) -> StockSettings:
     try:
         return migrate_stock_settings(payload.settings)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-

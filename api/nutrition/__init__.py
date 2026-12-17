@@ -14,11 +14,9 @@ def fertilizer_comp_keys() -> dict:
     return {"keys": COMP_COLS}
 
 
-
 @router.get("/schema/solver-config")
 def solver_config_schema() -> dict:
     return {"definitions": list(SOLVER_CONFIG_DEFINITIONS)}
-
 
 
 @router.get("/fertilizers/families")
@@ -26,11 +24,6 @@ def fertilizer_families() -> list[dict]:
     return material_families()
 
 
-
 @router.get("/fertilizers/chemistry-identities")
 def fertilizer_chemistry_identities() -> list[dict]:
     return reference_identities()
-
-
-_catalogue_write_lock = threading.RLock()
-

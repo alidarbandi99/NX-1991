@@ -32,8 +32,8 @@ from api.industrial.preparation_v1 import plan_preparation_v1
 from api.nutrition import fertilizer_chemistry_identities as fertilizer_chemistry_identities
 from api.nutrition import fertilizer_comp_keys as fertilizer_comp_keys
 from api.nutrition import fertilizer_families as fertilizer_families
-from api.nutrition import solver_config_schema as solver_config_schema
 from api.nutrition import router as nutrition_router
+from api.nutrition import solver_config_schema as solver_config_schema
 from api.nutrition.payload_v1 import MAX_COLLECTION_ITEMS as MAX_COLLECTION_ITEMS
 from api.nutrition.payload_v1 import MAX_MAPPING_ITEMS as MAX_MAPPING_ITEMS
 from api.nutrition.payload_v1 import MAX_NAME_LENGTH as MAX_NAME_LENGTH
@@ -780,6 +780,9 @@ def browser_fertilizer_references(payload: dict[str, Any]) -> dict:
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"stable": stable, "restored": restored}
+
+
+_catalogue_write_lock = threading.RLock()
 
 
 @app.post("/fertilizers/acid-products")
