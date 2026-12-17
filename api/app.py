@@ -58,6 +58,7 @@ from api.nutrition.payload_v1 import SolveResponse as SolveResponse
 from api.nutrition.payload_v1 import SolverHistoryPinPayload as SolverHistoryPinPayload
 from api.nutrition.payload_v1 import WaterProfilePayload as WaterProfilePayload
 from api.nutrition.payload_v1 import _reject_scientific_bool as _reject_scientific_bool
+from api.nutrition.profiles_v1 import create_profiles_router
 from api.plant_tissue import router as plant_tissue_router
 from api.science_modules import router as science_router
 from api.settings import PreferencesPayload as PreferencesPayload
@@ -94,7 +95,7 @@ from horticalc.nutrition.data_io import (
     load_user_preferences,
     load_water_profile_data,
     migrate_recipe_references,
-    resource_listing_loader,
+    resource_listing_loader as resource_listing_loader,
     safe_load_yaml,
     save_fertilizers,
     save_nutrient_solution,
@@ -104,7 +105,7 @@ from horticalc.nutrition.data_io import (
     saved_recipe_water,
     validate_catalogue_namespace,
 )
-from horticalc.nutrition.inventory_uncertainty import validate_inventory_options
+from horticalc.nutrition.inventory_uncertainty import validate_inventory_options as validate_inventory_options
 from horticalc.nutrition.lab_nutrition import LabNutritionContext as LabNutritionContext
 from horticalc.nutrition.lab_nutrition import apply_lab_priorities, mark_lab_draft, restrict_lab_proposal
 from horticalc.nutrition.lab_nutrition import mark_tissue_wue_draft as _mark_tissue_wue_draft
@@ -125,7 +126,7 @@ from horticalc.nutrition.material_quality import (
 )
 from horticalc.nutrition.material_quality import material_families as material_families
 from horticalc.nutrition.material_quality import reference_identities as reference_identities
-from horticalc.nutrition.nutrient_conversion import augment_water_profile_with_elements
+from horticalc.nutrition.nutrient_conversion import augment_water_profile_with_elements as augment_water_profile_with_elements
 from horticalc.nutrition.nutrient_profiles import normalize_nutrient_solution_data, nutrient_solution_has_setup
 from horticalc.nutrition.nutrition_calculation import compute_solution
 from horticalc.nutrition.nutrition_water import normalize_water_profile
@@ -137,7 +138,7 @@ from horticalc.nutrition.recommendation import (
     review_solved_delivery,
     solve_nutrition,
 )
-from horticalc.nutrition.solution_chemistry import validate_solution_chemistry_schema
+from horticalc.nutrition.solution_chemistry import validate_solution_chemistry_schema as validate_solution_chemistry_schema
 from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS as SOLVER_CONFIG_DEFINITIONS
 from horticalc.nutrition.solver_config import validate_solver_config
 from horticalc.nutrition.solver_history import (
@@ -152,11 +153,11 @@ from horticalc.nutrition.solver_selection import screen_fertilizer_selection
 from horticalc.paths import (
     PortableLayout,
     app_root,
-    default_recipe_path,
+    default_recipe_path as default_recipe_path,
     ensure_portable_layout,
     resolve_layered_yaml_path,
-    shipped_nutrient_solutions_dir,
-    shipped_recipes_dir,
+    shipped_nutrient_solutions_dir as shipped_nutrient_solutions_dir,
+    shipped_recipes_dir as shipped_recipes_dir,
     shipped_water_profiles_dir,
     user_solver_history_path,
 )
@@ -662,281 +663,48 @@ def _replace_material_state(updated):
 app.include_router(catalogue_router)
 
 
-@app.get("/water-profiles")
-def water_profiles() -> List[dict]:
-    layout = _portable_layout()
-    return _named_yaml_entries(
-        (shipped_water_profiles_dir(layout.root), layout.water_profiles),
-        load_water_profile_data,
-        deletable_directory=layout.water_profiles,
-    )
-
-
-@app.get("/water-profiles/{profile_name}")
-def water_profile(profile_name: str) -> dict:
-    layout = _portable_layout()
-    profile_path = resolve_layered_yaml_path(
-        _yaml_filename(profile_name),
-        layout.water_profiles,
-        shipped_water_profiles_dir(layout.root),
-    )
-    if not profile_path.exists():
-        raise HTTPException(status_code=404, detail="Water profile not found")
-    try:
-        data = load_water_profile_data(profile_path)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    mg_per_l = _validated_water_mg_l(data["mg_per_l"])
-    data["mg_per_l"] = mg_per_l
-    try:
-        normalized = normalize_water_profile(MOLAR_MASSES, mg_per_l)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    data["normalized_mg_per_l"] = augment_water_profile_with_elements(MOLAR_MASSES, normalized)
-    return data
-
-
-@app.get("/nutrient-solutions")
-def nutrient_solutions() -> List[dict]:
-    layout = _portable_layout()
-    return _named_yaml_entries(
-        (shipped_nutrient_solutions_dir(layout.root), layout.nutrient_solutions),
-        resource_listing_loader(load_nutrient_solution_data),
-        deletable_directory=layout.nutrient_solutions,
-    )
-
-
-@app.get("/nutrient-solutions/{solution_name}")
-def nutrient_solution(solution_name: str) -> dict:
-    layout = _portable_layout()
-    solution_path = resolve_layered_yaml_path(
-        _yaml_filename(solution_name),
-        layout.nutrient_solutions,
-        shipped_nutrient_solutions_dir(layout.root),
-    )
-    if not solution_path.exists():
-        raise HTTPException(status_code=404, detail="Nutrient Solution not found")
-    return load_nutrient_solution_data(solution_path)
-
-
-@app.delete("/nutrient-solutions/{solution_name}")
-def delete_nutrient_solution_profile(solution_name: str) -> dict[str, str]:
-    return _delete_user_yaml_resource(
-        _portable_layout().nutrient_solutions,
-        solution_name,
-        "Saved nutrient solution not found",
-    )
-
-
-@app.post("/water-profiles")
-@app.put("/water-profiles")
-async def save_profile(request: Request) -> dict:
-    payload = await _parse_request_payload(request)
-
-    profile = _validated_request_model(WaterProfilePayload, payload)
-    name = _required_name(profile.name, "Profile name is required")
-
-    mg_per_l = _validated_water_mg_l(profile.mg_per_l)
-    ro_mg_per_l = _validated_water_mg_l(profile.ro_mg_per_l) if profile.ro_mg_per_l is not None else None
-    try:
-        normalize_water_profile(MOLAR_MASSES, mg_per_l)
-        if ro_mg_per_l is not None:
-            normalize_water_profile(MOLAR_MASSES, ro_mg_per_l)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    osmosis_percent = _validated_osmosis_percent(profile.osmosis_percent)
-    water_profiles_dir = _portable_layout().water_profiles
-    profile_path = _saved_yaml_path(water_profiles_dir, name, "Profile name results in empty filename")
-    with _saved_resource_lock:
-        _check_saved_name(profile_path, name)
-        save_water_profile(
-            profile_path,
-            name=name,
-            source=profile.source or "",
-            mg_per_l=mg_per_l,
-            osmosis_percent=osmosis_percent,
-            ro_mg_per_l=ro_mg_per_l,
-        )
-    return {"status": "ok", "filename": profile_path.name}
-
-
-@app.post("/nutrient-solutions")
-@app.put("/nutrient-solutions")
-async def save_nutrient_solution_profile(request: Request) -> dict:
-    payload = await _parse_request_payload(request)
-
-    solution = _validated_request_model(NutrientSolutionPayload, payload)
-    name = _required_name(solution.name, "Nutrient Solution name is required")
-
-    solution_data = solution.model_dump(exclude_unset=True)
-    solution_data.pop("overwrite", None)
-    solution_data["name"] = name
-    try:
-        normalized = normalize_nutrient_solution_data(solution_data)
-        for field in ("water_mg_l", "ro_mg_per_l"):
-            if field in normalized:
-                normalize_water_profile(MOLAR_MASSES, normalized[field])
-        normalized = _resolve_active_catalogue_references(normalized)
-    except ValueError as exc:
-        detail = str(exc)
-        target_value_prefix = "targets_mg_per_l."
-        if detail.startswith(target_value_prefix):
-            target_key = detail.removeprefix(target_value_prefix).split(" ", 1)[0]
-            detail = f"Invalid value for {target_key}"
-        raise HTTPException(status_code=400, detail=detail) from exc
-
-    layout = _portable_layout()
-    nutrient_solutions_dir = layout.nutrient_solutions
-    solution_path = _saved_yaml_path(
-        nutrient_solutions_dir,
-        name,
-        "Nutrient Solution name results in empty filename",
-    )
-    existing_path = resolve_layered_yaml_path(
-        solution_path.name,
-        layout.nutrient_solutions,
-        shipped_nutrient_solutions_dir(layout.root),
-    )
-    if existing_path.exists() and not solution.overwrite:
-        existing_name = existing_path.stem
-        existing_has_setup = False
-        try:
-            existing = load_nutrient_solution_data(existing_path)
-            existing_name = existing["name"]
-            existing_has_setup = nutrient_solution_has_setup(existing)
-        except (AttributeError, OSError, TypeError, ValueError, yaml.YAMLError) as exc:
-            logger.warning("Unable to inspect existing nutrient solution %s: %s", existing_path, exc)
-        raise HTTPException(
-            status_code=409,
-            detail={
-                "code": "nutrient_solution_exists",
-                "name": existing_name,
-                "filename": solution_path.name,
-                "has_solver_setup": existing_has_setup,
-            },
-        )
-
-    save_nutrient_solution(solution_path, **normalized)
-    return {"status": "ok", "filename": solution_path.name}
-
-
-@app.get("/molar-masses")
-def molar_masses() -> Dict[str, float]:
-    _ensure_initialized()
-    return MOLAR_MASSES
-
-
-@app.get("/recipes/default")
-def default_recipe() -> dict:
-    recipe_path = default_recipe_path(_portable_layout().root)
-    if not recipe_path.exists():
-        raise HTTPException(status_code=404, detail="Default recipe not found")
-    return load_recipe(recipe_path)
-
-
-@app.get("/recipes")
-def recipes() -> List[dict]:
-    layout = _portable_layout()
-    return _named_yaml_entries(
-        (shipped_recipes_dir(layout.root), layout.recipes),
-        resource_listing_loader(load_recipe),
-        skip=lambda path: path.name == "default.yml",
-        deletable_directory=layout.recipes,
-    )
-
-
-@app.get("/recipes/{recipe_name}")
-def recipe(recipe_name: str) -> dict:
-    layout = _portable_layout()
-    recipe_path = resolve_layered_yaml_path(
-        _yaml_filename(recipe_name),
-        layout.recipes,
-        shipped_recipes_dir(layout.root),
-    )
-    if not recipe_path.exists():
-        raise HTTPException(status_code=404, detail="Recipe not found")
-    try:
-        return load_recipe(recipe_path)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@app.delete("/recipes/{recipe_name}")
-def delete_recipe_profile(recipe_name: str) -> dict[str, str]:
-    return _delete_user_yaml_resource(
-        _portable_layout().recipes,
-        recipe_name,
-        "Saved recipe not found",
-    )
-
-
-@app.post("/recipes")
-@app.put("/recipes")
-async def save_recipe_profile(request: Request) -> dict:
-    payload = await _parse_request_payload(request)
-
-    recipe = _validated_request_model(RecipePayload, payload)
-    name = _required_name(recipe.name, "Recipe name is required")
-    solver_config = _validated_solver_config(recipe.solver_config)
-    fertilizers_allowed = _validated_unique_names(
-        [str(entry) for entry in recipe.fertilizers_allowed if str(entry).strip()],
-        field_name="fertilizers_allowed",
-    )
-
-    payload_out = {
-        "name": name,
-        "liters": recipe.liters,
-        "fertilizers": [entry.model_dump() for entry in recipe.fertilizers],
-        "fertilizers_allowed": fertilizers_allowed,
-        "urea_as_nh4": recipe.urea_as_nh4,
-    }
-    if recipe.ph_adjuster_names:
-        payload_out["ph_adjuster_names"] = _validated_unique_names(
-            recipe.ph_adjuster_names, field_name="ph_adjuster_names"
-        )
-    if solver_config:
-        payload_out["solver_config"] = solver_config
-    if recipe.water_profile:
-        if recipe.water_mg_l is not None or recipe.ro_mg_per_l is not None:
-            raise HTTPException(status_code=400, detail="Choose a saved water profile or inline water analysis")
-        payload_out["water_profile"] = recipe.water_profile
-    if recipe.water_mg_l is not None:
-        payload_out["water_mg_l"] = _validated_water_mg_l(recipe.water_mg_l)
-    if recipe.ro_mg_per_l is not None:
-        payload_out["ro_mg_per_l"] = _validated_water_mg_l(recipe.ro_mg_per_l)
-    if recipe.osmosis_percent is not None:
-        payload_out["osmosis_percent"] = recipe.osmosis_percent
-    if recipe.stock_solution is not None:
-        attachment = recipe.stock_solution
-        if recipe.water_mg_l is not None or recipe.ro_mg_per_l is not None:
-            source = StockWater(
-                mg_per_l=payload_out.get("water_mg_l", {}),
-                ro_mg_per_l=payload_out.get("ro_mg_per_l"),
-                osmosis_percent=recipe.osmosis_percent or 0,
-            )
-            attachment = attachment.model_copy(update={"source_water": source})
-        payload_out["stock_solution"] = attachment.model_dump()
-    if recipe.inventory_uncertainty is not None:
-        try:
-            payload_out["inventory_uncertainty"] = validate_inventory_options(
-                recipe.inventory_uncertainty, recipe.liters
-            )
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    if recipe.solution_chemistry is not None:
-        try:
-            payload_out["solution_chemistry"] = validate_solution_chemistry_schema(recipe.solution_chemistry)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    recipes_dir = _portable_layout().recipes
-    recipe_path = _saved_yaml_path(recipes_dir, name, "Recipe name results in empty filename")
-    with _saved_resource_lock:
-        _check_saved_name(recipe_path, name)
-        save_recipe(recipe_path, _resolve_active_catalogue_references(payload_out))
-    return {"status": "ok", "filename": recipe_path.name}
+(
+    profiles_router,
+    water_profiles,
+    water_profile,
+    nutrient_solutions,
+    nutrient_solution,
+    delete_nutrient_solution_profile,
+    save_profile,
+    save_nutrient_solution_profile,
+    molar_masses,
+    default_recipe,
+    recipes,
+    recipe,
+    delete_recipe_profile,
+    save_recipe_profile,
+) = create_profiles_router(
+    portable_layout=lambda: _portable_layout(),
+    ensure_initialized=lambda: _ensure_initialized(),
+    masses=lambda: MOLAR_MASSES,
+    saved_resource_lock=_saved_resource_lock,
+    stock_water=StockWater,
+    named_yaml_entries=lambda *args, **kwargs: _named_yaml_entries(*args, **kwargs),
+    yaml_filename=lambda *args, **kwargs: _yaml_filename(*args, **kwargs),
+    delete_user_yaml_resource=lambda *args, **kwargs: _delete_user_yaml_resource(*args, **kwargs),
+    parse_request_payload=_parse_request_payload,
+    validated_request_model=lambda *args, **kwargs: _validated_request_model(*args, **kwargs),
+    required_name=lambda *args, **kwargs: _required_name(*args, **kwargs),
+    validated_water_mg_l=lambda *args, **kwargs: _validated_water_mg_l(*args, **kwargs),
+    validated_osmosis_percent=lambda *args, **kwargs: _validated_osmosis_percent(*args, **kwargs),
+    saved_yaml_path=lambda *args, **kwargs: _saved_yaml_path(*args, **kwargs),
+    check_saved_name=lambda *args, **kwargs: _check_saved_name(*args, **kwargs),
+    resolve_active_catalogue_references=lambda *args, **kwargs: _resolve_active_catalogue_references(*args, **kwargs),
+    validated_solver_config=lambda *args, **kwargs: _validated_solver_config(*args, **kwargs),
+    validated_unique_names=lambda *args, **kwargs: _validated_unique_names(*args, **kwargs),
+    load_water_profile_data=lambda *args, **kwargs: load_water_profile_data(*args, **kwargs),
+    load_nutrient_solution_data=lambda *args, **kwargs: load_nutrient_solution_data(*args, **kwargs),
+    load_recipe=lambda *args, **kwargs: load_recipe(*args, **kwargs),
+    save_water_profile=lambda *args, **kwargs: save_water_profile(*args, **kwargs),
+    save_nutrient_solution=lambda *args, **kwargs: save_nutrient_solution(*args, **kwargs),
+    save_recipe=lambda *args, **kwargs: save_recipe(*args, **kwargs),
+)
+app.include_router(profiles_router)
 
 
 def _resolve_active_catalogue_references(recipe: dict) -> dict:
