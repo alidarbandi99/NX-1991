@@ -5,7 +5,7 @@ import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 // Owner-approved climate dashboard. All scientific VPD calculations are supplied by the existing engine.
 import { dashboardText } from "./climate_v4_messages.js";
-
+import { createElement } from "../dom.js";
 import { climateJournalPoints, vpdContourBoundary, vpdContourRuns } from "./climate_visuals.js";
 
 const t = key => dashboardText(locale(), key);
@@ -91,7 +91,7 @@ function renderTrend(el,spec,current,a,va,minute){
   const state=assessment(key,current?.dashboard_status?.[spec.a],va);el.dataset.climateState=state;
   const trend=a.length>1&&Number.isFinite(minute)&&a.at(-1).minute===minute?(a.at(-1).value>a.at(-2).value?"rising":a.at(-1).value<a.at(-2).value?"falling":"steady"):"noTrend";
   el.dataset.trend=trend;key.title=t(state)+" · "+t(trend);
-  if(trend!=="noTrend"){const arrow=document.createElement("span");arrow.className="cv-trend-mark";arrow.textContent=trend==="rising"?"↑":trend==="falling"?"↓":"→";arrow.setAttribute("aria-label",t(trend));key.after(arrow);}
+  if(trend!=="noTrend"){const arrow=createElement("span");arrow.className="cv-trend-mark";arrow.textContent=trend==="rising"?"↑":trend==="falling"?"↓":"→";arrow.setAttribute("aria-label",t(trend));key.after(arrow);}
   return state;
 }
 function chart(spec,entries,current){
@@ -99,7 +99,7 @@ function chart(spec,entries,current){
   const x=48,y=8,w=330,h=119,c=color(spec.c||"outside"),blue=color("inside"),values=[...a,...b].map(p=>p.value);
   const min=Math.min(spec.min,...values),max=Math.max(spec.max,...values),step=(max-min)/Math.ceil((max-min)/spec.step);
   const xx=m=>x+w*m/1440,yy=v=>y+(max-v)*h/(max-min);
-  const el=document.createElement("article");
+  const el=createElement("article");
   el.className="cv-card cv-chart";el.dataset.chart=spec.id;
   el.innerHTML='<h2>'+icon(spec.icon)+'<span></span></h2><div class="cv-key"><span>'+dot(blue)+'<b class="cv-latin"></b><small></small></span><span>'+dot(c)+'<b class="cv-latin"></b><small></small></span></div>';
   el.querySelector("h2 span").textContent=t(spec.label);

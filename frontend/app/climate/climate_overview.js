@@ -3,7 +3,7 @@ import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 import { climateText } from "./climate_v4_messages.js";
 import { detailRoutes, measurementActions } from "./climate_routes.js";
-
+import { createElement } from "../dom.js";
 import { renderApprovedClimate } from "./climate_approved_dashboard.js";
 const equipment = [["heating_on","heating"],["ventilation_on","vent"],["cooling_on","cooling"],["shading_on","shading"],["supplemental_light_on","supplemental"]];
 const t = key => climateText(locale(),key);
@@ -77,7 +77,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
   if (choice) {
     const source=q(action === "crop" ? "climateExpertCrop" : "climateExpertPeriod");
     for (const option of source.options) {
-      const button=document.createElement("button");
+      const button=createElement("button");
       button.type="button";
       button.className="cl-bank-choice";
       button.dataset.clBankValue=option.value;
@@ -109,30 +109,30 @@ export function renderReferences(bank, i18n) {
   const root=q("climateV4References");
   root.hidden=false;
   root.replaceChildren();
-  const heading=document.createElement("h3");
+  const heading=createElement("h3");
   heading.textContent=t("reference");
   root.append(heading);
   if (!bank) {root.append(t("referenceUnavailable"));return;}
   for (const [crop,profile] of Object.entries(bank.greenhouse_climate_profiles || {})) {
-    const row=document.createElement("p");
+    const row=createElement("p");
     row.textContent=i18n.t("science.lightCrop_"+crop)+" · "+(profile.scope||"");
     for (const [key,range] of Object.entries(profile)) {
-      if (Number.isFinite(range?.min) && Number.isFinite(range?.max)) row.append(document.createElement("br"),i18n.t("science."+key)+": "+format(range.min)+"–"+format(range.max));
+      if (Number.isFinite(range?.min) && Number.isFinite(range?.max)) row.append(createElement("br"),i18n.t("science."+key)+": "+format(range.min)+"–"+format(range.max));
     }
     if (profile.source?.startsWith("https://")) {
-      const link=document.createElement("a");
+      const link=createElement("a");
       link.href=profile.source; link.textContent=profile.source; link.target="_blank"; link.rel="noopener noreferrer";
-      row.append(document.createElement("br"),link);
+      row.append(createElement("br"),link);
     }
     root.append(row);
   }
 }
 export function mountEquipment(onChange) {
   const root=q("climateEquipmentFields");
-  const heading=document.createElement("p");
+  const heading=createElement("p");
   root.append(heading);
   const controls=equipment.map(([key,label])=>{
-    const wrapper=document.createElement("label"), caption=document.createElement("span"), select=document.createElement("select");
+    const wrapper=createElement("label"), caption=createElement("span"), select=createElement("select");
     select.id="climateEquipment-"+key;
     select.addEventListener("change",onChange);
     wrapper.append(caption,select); root.append(wrapper);

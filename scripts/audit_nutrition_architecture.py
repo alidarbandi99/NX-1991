@@ -1359,7 +1359,12 @@ def source_links(root, report):
     for asset in report["assets"]:
         graph[asset["file"]].add(asset["target"])
     reached = entries | set(dependency_closure(graph, entries))
-    scoped = sorted(file for file in graph if CONTROLLER_SCOPE.search(file))
+    scoped = sorted(
+        file
+        for file in graph
+        if CONTROLLER_SCOPE.search(file)
+        or file in {"frontend/app/tissue/nutrition_context_v1.js", "frontend/app/soil/nutrition_context_v1.js"}
+    )
     modules = []
     for file in scoped:
         row = {"file": file, "entry": file in entries, "reachable": file in reached, "classification": "Unresolved"}
@@ -3041,8 +3046,875 @@ CLIMATE_TRANSLATION_BINDINGS = {
     ),
     **dict.fromkeys(("climate_approved_settings.js", "climate_quick_edit.js", "climate_v4_messages.js"), ()),
 }
-CLIMATE_FRONTEND_REVIEW_SHA256 = "050c84abbcb2e7ac1392403fc4b21d4776f5eaf6565036285fb0ea57a8104ac4"
+CLIMATE_FRONTEND_REVIEW_SHA256 = "305928288aa6d7534bef5b412904f537eb925e027c12e150ed641fac06144470"
 CLIMATE_FRONTEND_SITE_REVIEWS = {
+    "0150231d13f627dad63c": ("translation", "Atlas report caption for a linked climate observation (renderWalk, t)"),
+    "1753aed848318c7698e6": (
+        "translation",
+        "Atlas record picker selects a climate day via readClimateDayV1 (climatePicker, t)",
+    ),
+    "286cafeb44639a994706": (
+        "dom",
+        "Render observed trend and direction arrow without deriving a new target via dom.createElement (renderTrend, createElement)",
+    ),
+    "7bb97f38f0851745b32c": (
+        "controller",
+        "Render observed trend and direction arrow without deriving a new target (renderTrend, textContent)",
+    ),
+    "90a2d13b5d116679203f": (
+        "dom",
+        "Fixed icon and series template from dashboard specs; observations assigned separately via dom.createElement (chart, createElement)",
+    ),
+    "f9af68f6b7e2bf2089f9": (
+        "controller",
+        "Fixed icon and series template from dashboard specs; observations assigned separately (chart, innerHTML)",
+    ),
+    "64693ef9c71869bb4f22": (
+        "controller",
+        "Fixed icon and series template from dashboard specs; observations assigned separately (chart, textContent)",
+    ),
+    "7d8cf2b909ad51443a2f": (
+        "controller",
+        "Fixed icon and series template from dashboard specs; observations assigned separately (chart, textContent)",
+    ),
+    "8c555a2296812ff74134": (
+        "controller",
+        "Fixed icon and series template from dashboard specs; observations assigned separately (chart, textContent)",
+    ),
+    "bff72f9f11f44ef0bdd3": (
+        "controller",
+        "Project current assessment and crop labels into the approved overview (renderApprovedClimate, textContent)",
+    ),
+    "0a089ab5e5bf908bd703": (
+        "controller",
+        "Project current assessment and crop labels into the approved overview (renderApprovedClimate, textContent)",
+    ),
+    "081197c0094231d5956d": (
+        "controller",
+        "Project current assessment and crop labels into the approved overview (renderApprovedClimate, textContent)",
+    ),
+    "bec43558981d2dca34a1": (
+        "dom",
+        "Bind existing measurement controls and PPFD/lux selectors; preserve form authority via dom.createElement (mountApprovedSettings, createElement)",
+    ),
+    "a89271db9f5b45403653": (
+        "dom",
+        "Bind existing measurement controls and PPFD/lux selectors; preserve form authority via dom.createElement (mountApprovedSettings, createElement)",
+    ),
+    "ac5835217b4594894eff": (
+        "dom",
+        "Bind existing measurement controls and PPFD/lux selectors; preserve form authority via dom.createElement (mountApprovedSettings, createElement)",
+    ),
+    "3608260bb55110d4ba1a": (
+        "dom",
+        "Bind existing measurement controls and PPFD/lux selectors; preserve form authority via dom.createElement (mountApprovedSettings, createElement)",
+    ),
+    "bbd7dca21f888b80afe9": (
+        "dom",
+        "Bind existing measurement controls and PPFD/lux selectors; preserve form authority via dom.createElement (mountApprovedSettings, createElement)",
+    ),
+    "14f0dfe9710b9b9c254d": (
+        "dom",
+        "Bind existing measurement controls and PPFD/lux selectors; preserve form authority via dom.createElement (mountApprovedSettings, createElement)",
+    ),
+    "490af8899c20520fc8b7": (
+        "dom",
+        "Bind existing measurement controls and PPFD/lux selectors; preserve form authority via dom.createElement (mountApprovedSettings, createElement)",
+    ),
+    "c7a57241d4e6f6c82674": (
+        "dom",
+        "Bind existing measurement controls and PPFD/lux selectors; preserve form authority via dom.createElement (mountApprovedSettings, createElement)",
+    ),
+    "72f20251bb99d7ca9982": (
+        "dom",
+        "Bind existing measurement controls and PPFD/lux selectors; preserve form authority via dom.createElement (mountApprovedSettings, createElement)",
+    ),
+    "25d61ba8f31dbb48d706": (
+        "dom",
+        "Bind existing measurement controls and PPFD/lux selectors; preserve form authority via dom.createElement (mountApprovedSettings, createElement)",
+    ),
+    "b72685345be81412fd78": (
+        "dom",
+        "Bind remote observation intake and display synchronization results via dom.createElement (mountClimateCloud, createElement)",
+    ),
+    "a71383ffaff4d62bbe34": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, addEventListener)",
+    ),
+    "90a6bda261556548b9af": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "64debf6dbe8345b7ddec": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "8edfb51924a950e1628d": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "d6446c6d716cb1c412d3": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "fe8450759fecd42f38c2": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, addEventListener)",
+    ),
+    "5f08a00fffe41cf768fe": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "0a4314cce8fe40c34551": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, addEventListener)",
+    ),
+    "97201b3f21518ec186f3": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "be32076783752c624909": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "1894491671fd1b3cc982": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "a2a2481437f2ccfd7b3b": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, addEventListener)",
+    ),
+    "69a358b831a9a8586e03": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, addEventListener)",
+    ),
+    "23405db76ad5598b7b05": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, addEventListener)",
+    ),
+    "4258b77d92fcf1d60048": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "ffc4290145ed749a206f": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "5afa72fdf63b9cffa87b": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, addEventListener)",
+    ),
+    "20d9198eb2d169bd4fe1": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, addEventListener)",
+    ),
+    "5193d7953014c98a0486": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "9a50b91655bd8a2ee731": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, addEventListener)",
+    ),
+    "d0f7c33de39e32a2080a": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, addEventListener)",
+    ),
+    "bd648764c762307a8aca": (
+        "controller",
+        "Relabel the mounted view via the shared locale listener (mountClimateCloud, onLocaleChange)",
+    ),
+    "0666909a44e315416995": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "93b8af565f0711e770fc": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "fce86b762eba5ee66f86": (
+        "controller",
+        "Bind remote observation intake and display synchronization results (mountClimateCloud, textContent)",
+    ),
+    "d403d7cdb8c3846ab9fa": (
+        "controller",
+        "Build equipment inputs from the engineering field definitions (formFields, addEventListener)",
+    ),
+    "576204a3d92a66f25324": (
+        "controller",
+        "Build equipment inputs from the engineering field definitions (formFields, addEventListener)",
+    ),
+    "2242f51052f353758568": (
+        "controller",
+        "Build equipment inputs from the engineering field definitions (formFields, addEventListener)",
+    ),
+    "0712db08d8ffb220f95b": (
+        "controller",
+        "Build equipment inputs from the engineering field definitions (formFields, addEventListener)",
+    ),
+    "8e6580d29e5d01343dfc": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, dispatchEvent)",
+    ),
+    "0c212d0d402dd777568b": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, addEventListener)",
+    ),
+    "f0245c1077762e7a5e1b": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, textContent)",
+    ),
+    "dd5867106b796f79f045": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, textContent)",
+    ),
+    "7cb4badaaafa1fd207c9": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, textContent)",
+    ),
+    "85c2368eeca66982eea3": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, textContent)",
+    ),
+    "2f91dc82598dc76571d1": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, textContent)",
+    ),
+    "4869d1844ab87ab43d12": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, textContent)",
+    ),
+    "d2230966236e0e72ed3c": (
+        "controller",
+        "Relabel the mounted view via the shared locale listener (createPanel, onLocaleChange)",
+    ),
+    "06f31cf659cd3f1b8a14": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, textContent)",
+    ),
+    "b402545a8199b409fc1c": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, textContent)",
+    ),
+    "aa14caa0a282cccbe843": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, textContent)",
+    ),
+    "e187fff9a63cffa4a96e": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, textContent)",
+    ),
+    "bce6b7727c34fa50160d": (
+        "controller",
+        "Bind engineering panel inputs and present API results (createPanel, textContent)",
+    ),
+    "c2dc1b124f798f0a5cd2": (
+        "controller",
+        "Select engineering tool by mode and display simulation results (mountClimateEngineering, computed dispatch or write)",
+    ),
+    "bc86b6c8ebe805ecad99": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, addEventListener)",
+    ),
+    "feacb9251baefe16ed56": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, addEventListener)",
+    ),
+    "548df5e176585845fb97": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, textContent)",
+    ),
+    "c34347ec685c4e220be9": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, addEventListener)",
+    ),
+    "4581522533ff90d80290": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, addEventListener)",
+    ),
+    "42b431b3c70433d194be": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, textContent)",
+    ),
+    "ad6d931d199bb41e13c5": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, textContent)",
+    ),
+    "e7503d4f04f0215d2fba": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, textContent)",
+    ),
+    "36c14fdc064bce94b619": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, dispatchEvent)",
+    ),
+    "bdda4f0a2554ea780df0": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, addEventListener)",
+    ),
+    "f919eaef89debac75089": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, addEventListener)",
+    ),
+    "524925e093d505aec015": (
+        "controller",
+        "Relabel the mounted view via the shared locale listener (mountLightPlanner, onLocaleChange)",
+    ),
+    "a81088191f46a0012183": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, textContent)",
+    ),
+    "314faaaf70a38d25cd77": (
+        "controller",
+        "Bind light schedule and present returned DLI and crop references (mountLightPlanner, textContent)",
+    ),
+    "2c2879779f4807231925": (
+        "controller",
+        "Select the climate detail view and its translated heading (selectClimateDetail, textContent)",
+    ),
+    "4790a61c4c060151ec41": (
+        "dom",
+        "Select the climate detail view and its translated heading via dom.createElement (selectClimateDetail, createElement)",
+    ),
+    "1ba28b22dc52db525d09": (
+        "controller",
+        "Select the climate detail view and its translated heading (selectClimateDetail, textContent)",
+    ),
+    "e43c0749c2809224c5f9": (
+        "controller",
+        "Select the climate detail view and its translated heading (selectClimateDetail, addEventListener)",
+    ),
+    "fa708d26787e2be528cb": (
+        "controller",
+        "Select the climate detail view and its translated heading (selectClimateDetail, dispatchEvent)",
+    ),
+    "424ead45b2809c67779b": (
+        "controller",
+        "Select the climate detail view and its translated heading (selectClimateDetail, onChoice)",
+    ),
+    "6149b846241e722f1e15": (
+        "controller",
+        "Route overview actions to detail panels (bindClimateOverview, addEventListener)",
+    ),
+    "85879d975191cc8fb611": (
+        "dom",
+        "Project crop reference ranges and citations via dom.createElement (renderReferences, createElement)",
+    ),
+    "417bbfb3fdb94d221926": (
+        "controller",
+        "Project crop reference ranges and citations (renderReferences, textContent)",
+    ),
+    "63546ac034106d1a6c7e": (
+        "dom",
+        "Project crop reference ranges and citations via dom.createElement (renderReferences, createElement)",
+    ),
+    "04c9277cb8f068826a44": (
+        "controller",
+        "Project crop reference ranges and citations (renderReferences, textContent)",
+    ),
+    "98ac7c1388a775b5c4cf": (
+        "dom",
+        "Project crop reference ranges and citations via dom.createElement (renderReferences, createElement)",
+    ),
+    "fbe6f7fa9d5bd07dfc85": (
+        "dom",
+        "Project crop reference ranges and citations via dom.createElement (renderReferences, createElement)",
+    ),
+    "a12b555e27ceb3245211": (
+        "controller",
+        "Project crop reference ranges and citations (renderReferences, textContent)",
+    ),
+    "36f74fcf1607ef8099ae": (
+        "dom",
+        "Project crop reference ranges and citations via dom.createElement (renderReferences, createElement)",
+    ),
+    "92f743819ce3100bd315": (
+        "dom",
+        "Bind equipment choices to climate context via dom.createElement (mountEquipment, createElement)",
+    ),
+    "487b79f42ed04c3da87f": (
+        "dom",
+        "Bind equipment choices to climate context via dom.createElement (mountEquipment, createElement)",
+    ),
+    "b745bd12c9e720f601ea": (
+        "dom",
+        "Bind equipment choices to climate context via dom.createElement (mountEquipment, createElement)",
+    ),
+    "9332422feb3d20108208": (
+        "dom",
+        "Bind equipment choices to climate context via dom.createElement (mountEquipment, createElement)",
+    ),
+    "23526781ab73b39fa7ce": (
+        "controller",
+        "Bind equipment choices to climate context (mountEquipment, addEventListener)",
+    ),
+    "3a05afa8605e90be5fbd": ("controller", "Bind equipment choices to climate context (mountEquipment, textContent)"),
+    "dc384e6c1484628e6948": ("controller", "Bind equipment choices to climate context (mountEquipment, textContent)"),
+    "facd8e127d52dc94aa2b": (
+        "dom",
+        "Edit the original measurement via its existing control events via dom.createElement (mountClimateQuickEdit, createElement)",
+    ),
+    "35dad05ca3000784f7d2": (
+        "controller",
+        "Bind sensor import and display timestamps, quality and warnings (mountClimateSensors, textContent)",
+    ),
+    "c30dd7cfb338649a965f": (
+        "controller",
+        "Bind sensor import and display timestamps, quality and warnings (mountClimateSensors, addEventListener)",
+    ),
+    "2a7b22c8abecf43ddd7d": (
+        "controller",
+        "Bind sensor import and display timestamps, quality and warnings (mountClimateSensors, addEventListener)",
+    ),
+    "b4a533dfff04696fde16": (
+        "controller",
+        "Bind sensor import and display timestamps, quality and warnings (mountClimateSensors, addEventListener)",
+    ),
+    "58a41013553d6b53df6e": (
+        "controller",
+        "Bind sensor import and display timestamps, quality and warnings (mountClimateSensors, textContent)",
+    ),
+    "8112394bd61ac199fbd2": (
+        "controller",
+        "Bind sensor import and display timestamps, quality and warnings (mountClimateSensors, addEventListener)",
+    ),
+    "9ff33a52755444e0cbea": (
+        "controller",
+        "Bind sensor import and display timestamps, quality and warnings (mountClimateSensors, textContent)",
+    ),
+    "dd0f8a9ee42bbea875bb": (
+        "controller",
+        "Bind sensor import and display timestamps, quality and warnings (mountClimateSensors, addEventListener)",
+    ),
+    "c786314c09b08351a54b": (
+        "controller",
+        "Bind sensor import and display timestamps, quality and warnings (mountClimateSensors, addEventListener)",
+    ),
+    "004a60cb4760e635875c": (
+        "controller",
+        "Bind sensor import and display timestamps, quality and warnings (mountClimateSensors, addEventListener)",
+    ),
+    "d4cea78f1385197b5d9c": (
+        "controller",
+        "Relabel the mounted view via the shared locale listener (mountClimateSensors, onLocaleChange)",
+    ),
+    "ffecfcfeda31fe3f8ca2": (
+        "controller",
+        "Bind sensor import and display timestamps, quality and warnings (mountClimateSensors, textContent)",
+    ),
+    "c664af4d95e37fd8466d": (
+        "dom",
+        "Bind crop and stage choices to the reference picker via dom.createElement (mountTargetPicker, createElement)",
+    ),
+    "77479653a2970867acae": (
+        "dom",
+        "Bind crop and stage choices to the reference picker via dom.createElement (mountTargetPicker, createElement)",
+    ),
+    "f3682185010e17969bc2": (
+        "controller",
+        "Bind crop and stage choices to the reference picker (mountTargetPicker, addEventListener)",
+    ),
+    "a4588a11cea3e3b1c92a": (
+        "controller",
+        "Bind crop and stage choices to the reference picker (mountTargetPicker, textContent)",
+    ),
+    "70efefbc070926ec70af": (
+        "controller",
+        "Bind crop and stage choices to the reference picker (mountTargetPicker, textContent)",
+    ),
+    "d9335e87ea8319011734": (
+        "controller",
+        "Bind crop and stage choices to the reference picker (mountTargetPicker, textContent)",
+    ),
+    "135b3a37b1e7fdf0788a": (
+        "controller",
+        "Bind crop and stage choices to the reference picker (mountTargetPicker, textContent)",
+    ),
+    "6cf2922e4dc8d6712a14": (
+        "controller",
+        "Bind crop and stage choices to the reference picker (mountTargetPicker, textContent)",
+    ),
+    "d58651fb15607c3c64f4": (
+        "controller",
+        "Bind crop and stage choices to the reference picker (mountTargetPicker, onChange)",
+    ),
+    "103bc9e4692402e0ebc3": (
+        "controller",
+        "Bind crop and stage choices to the reference picker (mountTargetPicker, addEventListener)",
+    ),
+    "adbdc0dfc316799b31d1": (
+        "dom",
+        "Select a reference DLI target for the light form via dom.createElement (bindDliTargetPicker, createElement)",
+    ),
+    "0b13bda0f95ac8fe87d8": (
+        "dom",
+        "Select a reference DLI target for the light form via dom.createElement (bindDliTargetPicker, createElement)",
+    ),
+    "2eb402868070c6421c97": (
+        "dom",
+        "Select a reference DLI target for the light form via dom.createElement (bindDliTargetPicker, createElement)",
+    ),
+    "94b5eb0e399f374b57cc": (
+        "controller",
+        "Select a reference DLI target for the light form (bindDliTargetPicker, textContent)",
+    ),
+    "7160fa0468fc983afc05": (
+        "controller",
+        "Select a reference DLI target for the light form (bindDliTargetPicker, addEventListener)",
+    ),
+    "c7951bb27ab5df50eea0": (
+        "controller",
+        "Select a reference DLI target for the light form (bindDliTargetPicker, addEventListener)",
+    ),
+    "8fe4c142142d9779e523": (
+        "controller",
+        "Select a reference DLI target for the light form (bindDliTargetPicker, addEventListener)",
+    ),
+    "8f503555dc5b0ca6ab0e": (
+        "dom",
+        "Annotate observed journal series and sample counts via dom.createElement (renderClimateHistoryVisuals, createElement)",
+    ),
+    "e81975f083d62b46f51b": (
+        "controller",
+        "Annotate observed journal series and sample counts (renderClimateHistoryVisuals, textContent)",
+    ),
+    "0f85289f8fe5e1655e05": (
+        "dom",
+        "Annotate observed journal series and sample counts via dom.createElement (renderClimateHistoryVisuals, createElement)",
+    ),
+    "852ce24a456fa8fba161": (
+        "controller",
+        "Annotate observed journal series and sample counts (renderClimateHistoryVisuals, textContent)",
+    ),
+    "b8de3825acf00c5a3420": (
+        "dom",
+        "Map tag and text to shared DOM factory via dom.createElement (element, createElement)",
+    ),
+    "8e1ae5a3069643f8b59d": (
+        "palette",
+        "Draw observed VPD series with computed theme colors and shared canvas typography (drawTimeline, fillStyle)",
+    ),
+    "37a5c5aae9c31fea1e0b": (
+        "palette",
+        "Draw observed VPD series with computed theme colors and shared canvas typography (drawTimeline, strokeStyle)",
+    ),
+    "92b3ae71decf02360419": (
+        "controller",
+        "Draw observed VPD series with computed theme colors and shared canvas typography (drawTimeline, fillText)",
+    ),
+    "a5384765896e8378f5b1": (
+        "controller",
+        "Draw observed VPD series with computed theme colors and shared canvas typography (drawTimeline, fillText)",
+    ),
+    "7933950eea1c807de97b": (
+        "palette",
+        "Draw observed VPD series with computed theme colors and shared canvas typography (drawTimeline, fillStyle)",
+    ),
+    "dfc93f8fc1674289c9a7": (
+        "storage",
+        "Read only the climate draft via shared storage (mountClimateWorkspace, storageGet)",
+    ),
+    "a90537dafbf4d4a10180": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, computed dispatch or write)",
+    ),
+    "72e85be8af3c0320632a": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "76618625a6f6188b4c0b": (
+        "controller",
+        "Notify the dashboard of a reading or its invalidation (mountClimateWorkspace, onReading)",
+    ),
+    "05448fbd9bf452e8499d": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "4d01793e70e278f7920e": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "c251853404b364956680": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "4fffb572a40a01ef0e4b": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "bdf82a3b77b8f9a0da31": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "881c69331a0fe93db5a0": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "f04c45a04e9026f5a239": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "452de313d71abccaf070": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, computed dispatch or write)",
+    ),
+    "8e1ecb8b2915b8081ee7": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, computed dispatch or write)",
+    ),
+    "ddccc2481d836b1c0484": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "ba74676243075773bbde": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "698b08fa073aa0e47477": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "531b963a373d59365953": (
+        "controller",
+        "Notify the dashboard of a reading or its invalidation (mountClimateWorkspace, onReading)",
+    ),
+    "8f14e028d25652f5a93b": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "50886969d492f5f466f5": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "77845fdf6f31951fdb75": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "70658acc5a76f8644450": (
+        "controller",
+        "Publish greenhouse reference profiles to the dashboard (mountClimateWorkspace, onProfiles)",
+    ),
+    "c26182493dfeb693d714": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "d9f995aa4f6441def0aa": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "ba74a22cd80362aa438b": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "151893f410718557b168": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "acccfeb5dffc603286b9": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "eb439dff2afce6ea8b6a": (
+        "controller",
+        "Track connectivity for the climate cloud view (mountClimateWorkspace, onlineMode)",
+    ),
+    "341cca3ebbe4ba720002": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "6f02a1bb71bac1de6d07": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "9a90427077737659444a": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "7b3975ece2f2069cb139": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, onBack)",
+    ),
+    "a3736f1dd5e22f923040": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "50e8a39e915a74e33eb7": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "7da426ee502953e74cdb": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "937c261f73140711e60c": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "b488905b336cb8ef8ed8": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "446d52a55b33db936979": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "12b17b35dd309d180df7": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "4522b7df1586cb284515": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "bb5c01e367fce012a2f6": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "0a94b312c5fa2593039f": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "af523ddc1240a4322748": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "0e324485f03fdb4f6eb6": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "0002d3eedbe710089ae8": (
+        "controller",
+        "Delegate detail navigation to the shell (mountClimateWorkspace, onNavigate)",
+    ),
+    "2e73adf53e3256aba063": (
+        "navigation",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "56f3e1a73ab5177b0869": (
+        "navigation",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "b12d67643c8fc544d58c": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "a977a83a0c251d0a4de0": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, onBack)",
+    ),
+    "cae3047f4d7016da3c84": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "bccb1454473ab46257f0": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "8845abe74237b29db551": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "7ecf4d4ec281cbab2096": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, addEventListener)",
+    ),
+    "36d0f6b33b33e5fd3fe2": (
+        "controller",
+        "Relabel the mounted view via the shared locale listener (mountClimateWorkspace, onLocaleChange)",
+    ),
+    "c61149cc4e3f6d774dcd": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "a36ac778fc6b64b3bd4b": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "4bdc7f8016a4a8609427": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "30a230d4f8d2867043f5": (
+        "controller",
+        "Coordinate climate drafts, journal and measurement lifecycle; science stays in the API (mountClimateWorkspace, textContent)",
+    ),
+    "7a9cd70f2102b94436db": (
+        "controller",
+        "Bind solar day inputs and render returned daylight data (mountPhotoperiod, textContent)",
+    ),
+    "6d9cc5fe73b7071b9e41": (
+        "controller",
+        "Bind solar day inputs and render returned daylight data (mountPhotoperiod, addEventListener)",
+    ),
+    "238d93febd6d528c276c": (
+        "controller",
+        "Bind solar day inputs and render returned daylight data (mountPhotoperiod, textContent)",
+    ),
+    "773d1f19ba66760682cb": (
+        "controller",
+        "Bind solar day inputs and render returned daylight data (mountPhotoperiod, addEventListener)",
+    ),
+    "c589e8aa7505e612c262": (
+        "controller",
+        "Bind solar day inputs and render returned daylight data (mountPhotoperiod, addEventListener)",
+    ),
+    "040c7e9d33d9be44dd02": (
+        "controller",
+        "Bind solar day inputs and render returned daylight data (mountPhotoperiod, addEventListener)",
+    ),
+    "fcecc9fcebc35d072b46": (
+        "controller",
+        "Bind solar day inputs and render returned daylight data (mountPhotoperiod, addEventListener)",
+    ),
+    "e092cbc9bea4778640f8": (
+        "controller",
+        "Bind solar day inputs and render returned daylight data (mountPhotoperiod, addEventListener)",
+    ),
+    "5664c56d8eff71f5ea40": (
+        "controller",
+        "Bind solar day inputs and render returned daylight data (mountPhotoperiod, addEventListener)",
+    ),
+    "9d64a9146824eff81781": (
+        "controller",
+        "Relabel the mounted view via the shared locale listener (mountPhotoperiod, onLocaleChange)",
+    ),
+    "6eb0388dbed247af5529": (
+        "controller",
+        "Bind solar day inputs and render returned daylight data (mountPhotoperiod, textContent)",
+    ),
+    "3a5e627e27fadab546e2": (
+        "translation",
+        "Read-only VPD gauge and navigation to climate details (mountDashboard, t)",
+    ),
+    "e0edbd217e55f8420e2e": (
+        "translation",
+        "Read-only VPD gauge and navigation to climate details (mountDashboard, t)",
+    ),
+    "f5c7c2755b40dd6bef52": (
+        "controller",
+        "Read-only VPD gauge and navigation to climate details (mountDashboard, textContent)",
+    ),
+    "1b8a92f3bd24a3350120": (
+        "navigation",
+        "Read-only VPD gauge and navigation to climate details (mountDashboard, dispatchEvent)",
+    ),
+    "3f6970182f5f2297e7af": (
+        "controller",
+        "Read-only VPD gauge and navigation to climate details (mountDashboard, addEventListener)",
+    ),
+    "96039dd54173880888ed": (
+        "navigation",
+        "Shell delegates overview selection through the climate event contract (onViewChange, dispatchEvent)",
+    ),
+    "7d330aa278e9f97d835d": (
+        "navigation",
+        "Consume frozen navigation event names via the climate entry point (climateNavigationEvents, import)",
+    ),
+    "f47d8fba86cf2bf8975a": (
+        "navigation",
+        "Consume frozen navigation event names via the climate entry point (climateNavigationEvents, import)",
+    ),
     "f0d6664002a469b3f3cc": (
         "controller",
         "Construct accessible SVG marks and format observed values (svg@12, createElementNS)",
@@ -3984,6 +4856,12 @@ def review_climate_frontend(root, rows, frontend):
             "frontend/app/atlas/land_dossier.js",
             "frontend/app/shell.js",
             prefix + "index.js",
+            "frontend/app/atlas/atlas_farmer_report.js",
+            "frontend/app/typography.js",
+            "frontend/app/graphics.js",
+            "frontend/app/climate/climate_messages.js",
+            "frontend/i18n/science_messages.js",
+            "frontend/i18n/climate_ui_messages.js",
             prefix + "climate_routes.js",
             prefix + "climate_ui_catalog.js",
             prefix + "climate_ui_dashboard_messages.js",
@@ -4025,7 +4903,7 @@ def review_climate_frontend(root, rows, frontend):
     if (
         not manifest.is_file()
         or hashlib.sha256(manifest.read_bytes()).hexdigest()
-        != "ea368438014ee3c732dff03dde17ec8506b79fc3c7ae84eee37d69c17405eb74"
+        != "cebbdb35e952a4a3b5fd9d9bf750f30c8e67059c9be073996eeaef61d7e163ec"
     ):
         return
     dynamic = json.loads(manifest.read_text(encoding="utf-8"))
@@ -4396,6 +5274,16 @@ def climate_profile(root, report):
     review_climate_structure(rows, frontend)
     review_climate_python(root, rows, report)
     review_climate_frontend(root, rows, frontend)
+    for row in rows:
+        if row["resolution_status"] == "review_pending":
+            continue
+        category = row["category"]
+        if category == "frontend_createElement" and row["evidence"].startswith("createElement("):
+            row["disposition"] = "CENTRALIZE"
+        elif category == "frontend_import" or "climateNavigationEvents." in str(row["evidence"]):
+            row["disposition"] = "CONTRACT"
+        else:
+            row["disposition"] = "KEEP"
     references = repository_reference_candidates(root, signal=scope, path_scope=scope)
     return {
         "scope": "Climate structural review queue, not complete semantic acceptance",

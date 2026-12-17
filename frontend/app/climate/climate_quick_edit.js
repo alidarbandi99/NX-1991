@@ -1,8 +1,8 @@
-import { createTextElement, dispatchControlEvent } from "../dom.js";
+import { createElement, createTextElement, dispatchControlEvent } from "../dom.js";
 import { parseAssayInput } from "../formatting.js";
 
 export function mountClimateQuickEdit(i18n) {
-  const dialog = document.createElement("dialog");
+  const dialog = createElement("dialog");
   dialog.id = "climateQuickEdit";
   dialog.setAttribute("aria-labelledby", "climateEditLabel");
   document.body.append(dialog);

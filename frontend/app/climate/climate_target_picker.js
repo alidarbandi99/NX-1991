@@ -1,7 +1,7 @@
 import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 import { climateText } from "./climate_v4_messages.js";
-
+import { createElement } from "../dom.js";
 function rangeText(range, unit, locale) {
   if (!Number.isFinite(range?.min) || !Number.isFinite(range?.max)) return "—";
   const nf = numberFormatter(locale,{maximumFractionDigits:2});
@@ -16,11 +16,11 @@ export function selectedClimateReference(bank) {
 export function mountTargetPicker({i18n,getBank,onChange,edit}) {
   const crop=q("climateExpertCrop"), period=q("climateExpertPeriod");
   const info=q("climatePresetRange"), source=q("climatePresetSource");
-  const chooser=document.createElement("div");
+  const chooser=createElement("div");
   chooser.className="climate-grid";
   const controls=[crop,period].map((field,index)=>{
     const key=index ? "period" : "crop";
-    const button=document.createElement("button");
+    const button=createElement("button");
     button.type="button";
     button.dataset.clPreset=key;
     button.setAttribute("aria-haspopup","dialog");
@@ -54,10 +54,10 @@ export function mountTargetPicker({i18n,getBank,onChange,edit}) {
   return {refresh};
 }
 export function bindDliTargetPicker({i18n,crop,target,reference,container,invalidate}) {
-  const select=document.createElement("select");
+  const select=createElement("select");
   select.id="climateDliPreset";
-  const label=document.createElement("label");
-  const title=document.createElement("span");
+  const label=createElement("label");
+  const title=createElement("span");
   label.append(title,select);
   container.append(label);
   let bank;

@@ -992,190 +992,190 @@
       "line": 26,
       "expression": "t(resolved)"
     },
-    "b78d9c3f6b53b87d7112": {
+    "b1566a6576b4f25f17fe": {
       "group": "approved_dashboard_26_0",
       "source": "frontend/app/climate/climate_approved_dashboard.js",
-      "line": 95,
+      "line": 93,
       "expression": "t(state)"
     },
-    "b99b38dbaba0f16aadd3": {
-      "group": "approved_dashboard_107_1",
-      "source": "frontend/app/climate/climate_approved_dashboard.js",
-      "line": 107,
-      "expression": "t(spec.label)"
-    },
-    "8f12c411dce17aacf399": {
-      "group": "approved_dashboard_107_1",
-      "source": "frontend/app/climate/climate_approved_dashboard.js",
-      "line": 111,
-      "expression": "t(spec.label)"
-    },
-    "e675396c7424b0a2cca1": {
-      "group": "approved_dashboard_130_2",
-      "source": "frontend/app/climate/climate_approved_dashboard.js",
-      "line": 130,
-      "expression": "i18n.t(\"science.lightCrop_\"+selected.crop)"
-    },
-    "a3c99896ad6596d06802": {
-      "group": "approved_dashboard_137_3",
-      "source": "frontend/app/climate/climate_approved_dashboard.js",
-      "line": 137,
-      "expression": "t(el.dataset.cvText)"
-    },
-    "51e9a807dca239b4eb6e": {
+    "12172d856627ea286d11": {
       "group": "approved_dashboard_148_4",
       "source": "frontend/app/climate/climate_approved_dashboard.js",
-      "line": 148,
+      "line": 146,
       "expression": "t(state)"
     },
-    "fd99274b6fed3644bcee": {
+    "0c281a31a1abb789099d": {
+      "group": "approved_dashboard_107_1",
+      "source": "frontend/app/climate/climate_approved_dashboard.js",
+      "line": 105,
+      "expression": "t(spec.label)"
+    },
+    "fee2c0811ed9f808a78d": {
+      "group": "approved_dashboard_107_1",
+      "source": "frontend/app/climate/climate_approved_dashboard.js",
+      "line": 109,
+      "expression": "t(spec.label)"
+    },
+    "a7f7151337d02201fb83": {
+      "group": "approved_dashboard_130_2",
+      "source": "frontend/app/climate/climate_approved_dashboard.js",
+      "line": 128,
+      "expression": "i18n.t(\"science.lightCrop_\"+selected.crop)"
+    },
+    "481bfa772e9beff0d569": {
+      "group": "approved_dashboard_137_3",
+      "source": "frontend/app/climate/climate_approved_dashboard.js",
+      "line": 135,
+      "expression": "t(el.dataset.cvText)"
+    },
+    "51ce50434b9c7765afd0": {
       "group": "cloud_12_5",
       "source": "frontend/app/climate/climate_cloud.js",
-      "line": 12,
+      "line": 13,
       "expression": "i18n.t(\"science.\" + key)"
     },
-    "07b36ac7f189e5b55c08": {
+    "a5424066e9f5ef6c3411": {
       "group": "cloud_16_6",
       "source": "frontend/app/climate/climate_cloud.js",
-      "line": 16,
+      "line": 17,
       "expression": "t(key)"
     },
-    "3a48d35a53f823ef806f": {
+    "a919a0d73a01b05f0260": {
+      "group": "cloud_16_6",
+      "source": "frontend/app/climate/climate_cloud.js",
+      "line": 156,
+      "expression": "t(key)"
+    },
+    "b2a885ace6dad6241be5": {
       "group": "cloud_73_7",
       "source": "frontend/app/climate/climate_cloud.js",
-      "line": 73,
+      "line": 74,
       "expression": "t(\"cloud_\" + row.status)"
     },
-    "1af6c5c0ee139238f8cd": {
-      "group": "cloud_16_6",
-      "source": "frontend/app/climate/climate_cloud.js",
-      "line": 155,
-      "expression": "t(key)"
-    },
-    "0ad598a7e093642fb9bf": {
+    "e3b58bc9c70af25f4bc7": {
       "group": "engineering_184_8",
       "source": "frontend/app/climate/climate_engineering.js",
-      "line": 184,
+      "line": 185,
       "expression": "i18n.t(\"science.\"+key)"
     },
-    "f9931be7a46fa03c07e4": {
+    "d457f84a1f258946a119": {
       "group": "engineering_185_9",
       "source": "frontend/app/climate/climate_engineering.js",
-      "line": 185,
+      "line": 186,
       "expression": "t(\"engField_\"+key)"
     },
-    "ace06163cd0d121424bd": {
+    "ed33621ff41ed5e2c6a3": {
       "group": "engineering_203_10",
       "source": "frontend/app/climate/climate_engineering.js",
-      "line": 203,
+      "line": 204,
       "expression": "t(key)"
     },
-    "f5b977dcc423cda2e23c": {
+    "c7d773476c67f6a39c7e": {
       "group": "engineering_246_11",
       "source": "frontend/app/climate/climate_engineering.js",
-      "line": 246,
+      "line": 247,
       "expression": "t(key)"
     },
-    "ea9e980d00d4daedd6b1": {
-      "group": "engineering_246_11",
-      "source": "frontend/app/climate/climate_engineering.js",
-      "line": 302,
-      "expression": "t(title)"
-    },
-    "503fdbacc1521a075ded": {
-      "group": "engineering_313_12",
-      "source": "frontend/app/climate/climate_engineering.js",
-      "line": 313,
-      "expression": "t(\"eng_\"+report.termination.reason)"
-    },
-    "9a45382190300e242327": {
-      "group": "engineering_318_13",
-      "source": "frontend/app/climate/climate_engineering.js",
-      "line": 318,
-      "expression": "t(\"thermal_\"+report.capacity_status)"
-    },
-    "f5f4413ba27202b9ab93": {
+    "80cf27e032ceaa450b73": {
       "group": "engineering_358_14",
       "source": "frontend/app/climate/climate_engineering.js",
-      "line": 354,
+      "line": 355,
       "expression": "t(key)"
     },
-    "2514eab2b183fd77ec1c": {
+    "268ee8892c9220ccf0db": {
+      "group": "engineering_246_11",
+      "source": "frontend/app/climate/climate_engineering.js",
+      "line": 303,
+      "expression": "t(title)"
+    },
+    "03b7564de62ec01d3285": {
+      "group": "engineering_313_12",
+      "source": "frontend/app/climate/climate_engineering.js",
+      "line": 314,
+      "expression": "t(\"eng_\"+report.termination.reason)"
+    },
+    "3e39f312f64333f9f407": {
+      "group": "engineering_318_13",
+      "source": "frontend/app/climate/climate_engineering.js",
+      "line": 319,
+      "expression": "t(\"thermal_\"+report.capacity_status)"
+    },
+    "bbd6303e60b6825574f1": {
       "group": "light_planner_23_15",
       "source": "frontend/app/climate/climate_light_planner.js",
-      "line": 23,
+      "line": 24,
       "expression": "i18n.t(\"science.\" + key)"
     },
-    "c8f41d69eb3dd8a92d3f": {
+    "04618c03c299285c8c7d": {
       "group": "light_planner_31_16",
       "source": "frontend/app/climate/climate_light_planner.js",
-      "line": 31,
+      "line": 32,
       "expression": "t(prefix + key)"
     },
-    "abdf0b72afa96f86222e": {
+    "daf03debd51f6467fad8": {
       "group": "light_planner_38_17",
       "source": "frontend/app/climate/climate_light_planner.js",
-      "line": 38,
+      "line": 39,
       "expression": "t(key)"
     },
-    "dd2a3e43a0e21f252319": {
+    "5c1512d35234ffa13217": {
       "group": "light_planner_142_18",
       "source": "frontend/app/climate/climate_light_planner.js",
-      "line": 142,
+      "line": 143,
       "expression": "t(key)"
     },
-    "b9e6965b075be2d01fbd": {
-      "group": "light_planner_149_19",
-      "source": "frontend/app/climate/climate_light_planner.js",
-      "line": 149,
-      "expression": "t(\"expert_\" + result.crop_reference_status)"
-    },
-    "084571dfeacaa355c8f1": {
+    "3955ce4cac8ad97908fa": {
       "group": "light_planner_202_20",
       "source": "frontend/app/climate/climate_light_planner.js",
-      "line": 198,
+      "line": 199,
       "expression": "t(key)"
     },
-    "19b514b9647ba7683b75": {
+    "c3e3169ebacd1c698ca1": {
       "group": "light_planner_38_17",
       "source": "frontend/app/climate/climate_light_planner.js",
-      "line": 215,
+      "line": 216,
       "expression": "t(key)"
     },
-    "40f027eaa0ac65d9bbe1": {
+    "f0316e52844c43ebbd01": {
+      "group": "light_planner_149_19",
+      "source": "frontend/app/climate/climate_light_planner.js",
+      "line": 150,
+      "expression": "t(\"expert_\" + result.crop_reference_status)"
+    },
+    "9966ac94c9405c4347b4": {
       "group": "overview_67_21",
       "source": "frontend/app/climate/climate_overview.js",
-      "line": 67,
+      "line": 68,
       "expression": "i18n.t(titles[action])"
     },
-    "1d45a816b15799c2abdb": {
+    "c7b9ecd274309f0a7b38": {
       "group": "overview_67_22",
       "source": "frontend/app/climate/climate_overview.js",
-      "line": 67,
+      "line": 68,
       "expression": "t(action)"
     },
-    "39964c4ccf1d9ec34145": {
+    "e9a0f164fa11d3e1f263": {
       "group": "approved_dashboard_130_2",
       "source": "frontend/app/climate/climate_overview.js",
-      "line": 117,
+      "line": 118,
       "expression": "i18n.t(\"science.lightCrop_\"+crop)"
     },
-    "3e9556356913cfdd29b6": {
+    "7ff1b34ea35c1c755b38": {
       "group": "overview_119_23",
       "source": "frontend/app/climate/climate_overview.js",
-      "line": 119,
+      "line": 120,
       "expression": "i18n.t(\"science.\"+key)"
     },
-    "5fa37a0c21fc599107bb": {
+    "bafa3f9e968772146a8a": {
       "group": "overview_144_24",
       "source": "frontend/app/climate/climate_overview.js",
-      "line": 144,
+      "line": 145,
       "expression": "t(label)"
     },
-    "f2ee072ea328656bd7b1": {
+    "5fb3d1f137787a5fc8ae": {
       "group": "overview_145_25",
       "source": "frontend/app/climate/climate_overview.js",
-      "line": 145,
+      "line": 146,
       "expression": "t(k)"
     },
     "7de18fc66140a0a369ca": {
@@ -1196,18 +1196,6 @@
       "line": 12,
       "expression": "t(key)"
     },
-    "dd2236b27d9334cee013": {
-      "group": "reading_view_29_29",
-      "source": "frontend/app/climate/climate_reading_view.js",
-      "line": 29,
-      "expression": "t(metric)"
-    },
-    "05f53db6ea92e1be04f0": {
-      "group": "reading_view_29_29",
-      "source": "frontend/app/climate/climate_reading_view.js",
-      "line": 37,
-      "expression": "t(metric)"
-    },
     "67b5102328a4b762c6b7": {
       "group": "reading_view_51_32",
       "source": "frontend/app/climate/climate_reading_view.js",
@@ -1225,6 +1213,24 @@
       "source": "frontend/app/climate/climate_reading_view.js",
       "line": 51,
       "expression": "t(key)"
+    },
+    "5a53074b33293a376c95": {
+      "group": "reading_form_46_27",
+      "source": "frontend/app/climate/climate_reading_view.js",
+      "line": 143,
+      "expression": "t(key)"
+    },
+    "dd2236b27d9334cee013": {
+      "group": "reading_view_29_29",
+      "source": "frontend/app/climate/climate_reading_view.js",
+      "line": 29,
+      "expression": "t(metric)"
+    },
+    "05f53db6ea92e1be04f0": {
+      "group": "reading_view_29_29",
+      "source": "frontend/app/climate/climate_reading_view.js",
+      "line": 37,
+      "expression": "t(metric)"
     },
     "2787768f4917f081f165": {
       "group": "reading_view_29_29",
@@ -1262,23 +1268,17 @@
       "line": 133,
       "expression": "t(row.metric)"
     },
-    "fedd9f34455893a637ab": {
-      "group": "reading_view_141_37",
-      "source": "frontend/app/climate/climate_reading_view.js",
-      "line": 141,
-      "expression": "t(contextLabels[key])"
-    },
-    "5a53074b33293a376c95": {
-      "group": "reading_form_46_27",
-      "source": "frontend/app/climate/climate_reading_view.js",
-      "line": 143,
-      "expression": "t(key)"
-    },
     "acdda31c5fdc263af1f7": {
       "group": "reading_view_133_36",
       "source": "frontend/app/climate/climate_reading_view.js",
       "line": 145,
       "expression": "t(row.metric)"
+    },
+    "fedd9f34455893a637ab": {
+      "group": "reading_view_141_37",
+      "source": "frontend/app/climate/climate_reading_view.js",
+      "line": 141,
+      "expression": "t(contextLabels[key])"
     },
     "b53bb48d6083f9ad5b64": {
       "group": "light_planner_149_19",
@@ -1286,65 +1286,65 @@
       "line": 146,
       "expression": "t(\"expert_\" + row.status)"
     },
-    "f19ad1f28b800c93d231": {
+    "8330fdbb38f7be6b3e28": {
       "group": "sensors_10_38",
       "source": "frontend/app/climate/climate_sensors.js",
-      "line": 10,
+      "line": 11,
       "expression": "i18n.t(\"science.\"+key)"
     },
-    "5bd3fc52c81deca1f4fb": {
+    "c4ecfa0692a23e470584": {
       "group": "sensors_14_39",
       "source": "frontend/app/climate/climate_sensors.js",
-      "line": 14,
+      "line": 15,
       "expression": "t(key)"
     },
-    "72807f26bd570f51ec69": {
+    "64a5b44953cb572a9a87": {
       "group": "sensors_45_40",
       "source": "frontend/app/climate/climate_sensors.js",
-      "line": 45,
+      "line": 46,
       "expression": "t(key)"
     },
-    "8059c379c4f57dd6a717": {
-      "group": "sensors_50_41",
-      "source": "frontend/app/climate/climate_sensors.js",
-      "line": 50,
-      "expression": "t(\"sensor_\"+s.timeliness_status)"
-    },
-    "4faa8cbfc203cabd8875": {
-      "group": "sensors_65_42",
-      "source": "frontend/app/climate/climate_sensors.js",
-      "line": 65,
-      "expression": "t(metricLabel(row.metric))"
-    },
-    "e30a3f123b7f94fd87db": {
-      "group": "sensors_66_43",
-      "source": "frontend/app/climate/climate_sensors.js",
-      "line": 66,
-      "expression": "t(\"sensor_\"+row.status)"
-    },
-    "113cc6b2137b05b264bc": {
-      "group": "sensors_65_42",
-      "source": "frontend/app/climate/climate_sensors.js",
-      "line": 70,
-      "expression": "t(metricLabel(row.metric))"
-    },
-    "c1206a89feea5e7eb38d": {
-      "group": "sensors_111_44",
-      "source": "frontend/app/climate/climate_sensors.js",
-      "line": 111,
-      "expression": "t(\"sensor_\"+warning)"
-    },
-    "ad7cb428a760b3e246b2": {
-      "group": "sensors_111_44",
-      "source": "frontend/app/climate/climate_sensors.js",
-      "line": 113,
-      "expression": "t(\"sensor_\"+warning)"
-    },
-    "b74e13910cb5d82e0baf": {
+    "f053ab19ed662b35d4da": {
       "group": "sensors_14_39",
       "source": "frontend/app/climate/climate_sensors.js",
-      "line": 150,
+      "line": 151,
       "expression": "t(key)"
+    },
+    "366340fae46a21babaad": {
+      "group": "sensors_50_41",
+      "source": "frontend/app/climate/climate_sensors.js",
+      "line": 51,
+      "expression": "t(\"sensor_\"+s.timeliness_status)"
+    },
+    "795eb755727a2c393f7e": {
+      "group": "sensors_65_42",
+      "source": "frontend/app/climate/climate_sensors.js",
+      "line": 66,
+      "expression": "t(metricLabel(row.metric))"
+    },
+    "d7b974568d0a57eb29ab": {
+      "group": "sensors_65_42",
+      "source": "frontend/app/climate/climate_sensors.js",
+      "line": 71,
+      "expression": "t(metricLabel(row.metric))"
+    },
+    "6916a174db403a0b2f13": {
+      "group": "sensors_66_43",
+      "source": "frontend/app/climate/climate_sensors.js",
+      "line": 67,
+      "expression": "t(\"sensor_\"+row.status)"
+    },
+    "210a5cabcdecb1e8dfab": {
+      "group": "sensors_111_44",
+      "source": "frontend/app/climate/climate_sensors.js",
+      "line": 112,
+      "expression": "t(\"sensor_\"+warning)"
+    },
+    "648e5ea7183a97e5eccc": {
+      "group": "sensors_111_44",
+      "source": "frontend/app/climate/climate_sensors.js",
+      "line": 114,
+      "expression": "t(\"sensor_\"+warning)"
     },
     "3a46b5b54f27e600d552": {
       "group": "shared_context_41_45",
@@ -1352,10 +1352,10 @@
       "line": 41,
       "expression": "i18n.t(\"science.\" + key)"
     },
-    "d0a041271bc2a621c21f": {
+    "d8ad799f91d5d1463eff": {
       "group": "target_picker_64_46",
       "source": "frontend/app/climate/climate_target_picker.js",
-      "line": 64,
+      "line": 65,
       "expression": "i18n.t(\"science.\"+key)"
     },
     "e7db86db205439aea7cc": {
@@ -1370,106 +1370,106 @@
       "line": 20,
       "expression": "i18n.t(\"science.\" + key)"
     },
-    "9748efcbd84346033ade": {
+    "0c01b4c0dbc55c40e6b7": {
       "group": "visuals_28_49",
       "source": "frontend/app/climate/climate_visuals.js",
-      "line": 28,
+      "line": 29,
       "expression": "t(key)"
     },
-    "274d6e0efd4f5f8b4e90": {
+    "5cb27518b5be020c5d33": {
       "group": "reading_view_133_36",
       "source": "frontend/app/climate/climate_visuals.js",
-      "line": 36,
+      "line": 37,
       "expression": "t(row.metric)"
     },
-    "71b33f598c4e9b4e1d76": {
+    "a36079f0deedbe1ef0ce": {
       "group": "workspace_75_50",
       "source": "frontend/app/climate/climate_workspace.js",
-      "line": 76,
+      "line": 79,
       "expression": "i18n.t(\"science.\" + key)"
     },
-    "6a49e501b5f963df750f": {
+    "97019b583e0495504537": {
       "group": "reading_form_37_26",
       "source": "frontend/app/climate/climate_workspace.js",
-      "line": 180,
+      "line": 183,
       "expression": "t(key)"
     },
-    "1cf6251fd20ee626ea45": {
+    "3f08618dfcf10ccc2a21": {
       "group": "workspace_196_51",
       "source": "frontend/app/climate/climate_workspace.js",
-      "line": 203,
+      "line": 206,
       "expression": "t(key)"
     },
-    "f217e3c181b2cc27a033": {
+    "8c13ba0f56bae14aa5e9": {
+      "group": "reading_form_46_27",
+      "source": "frontend/app/climate/climate_workspace.js",
+      "line": 212,
+      "expression": "t(key)"
+    },
+    "7ba688e29a383884331a": {
+      "group": "reading_form_46_27",
+      "source": "frontend/app/climate/climate_workspace.js",
+      "line": 235,
+      "expression": "t(key)"
+    },
+    "069493c295d8bfd7e48c": {
+      "group": "workspace_292_55",
+      "source": "frontend/app/climate/climate_workspace.js",
+      "line": 286,
+      "expression": "t(key)"
+    },
+    "7f21d2de90bf7b09a3b9": {
+      "group": "workspace_292_55",
+      "source": "frontend/app/climate/climate_workspace.js",
+      "line": 302,
+      "expression": "t(key)"
+    },
+    "747b9c5ac5e0cf65b12d": {
+      "group": "reading_form_37_26",
+      "source": "frontend/app/climate/climate_workspace.js",
+      "line": 567,
+      "expression": "t(key)"
+    },
+    "ab4dfd65c92fd6b32c1c": {
+      "group": "reading_form_37_26",
+      "source": "frontend/app/climate/climate_workspace.js",
+      "line": 572,
+      "expression": "t(key)"
+    },
+    "087bb45c5a53ee1e4072": {
       "group": "workspace_197_52",
       "source": "frontend/app/climate/climate_workspace.js",
-      "line": 204,
+      "line": 207,
       "expression": "t(\"lightSpectrum_\"+s)"
     },
-    "5d57e549b269238a216c": {
-      "group": "reading_form_46_27",
-      "source": "frontend/app/climate/climate_workspace.js",
-      "line": 209,
-      "expression": "t(key)"
-    },
-    "5ee82bb1a407619563a3": {
-      "group": "reading_form_46_27",
-      "source": "frontend/app/climate/climate_workspace.js",
-      "line": 232,
-      "expression": "t(key)"
-    },
-    "40a586cb752f9bf3df7e": {
+    "62ce0c9fad53ff101394": {
       "group": "workspace_230_53",
       "source": "frontend/app/climate/climate_workspace.js",
-      "line": 237,
+      "line": 240,
       "expression": "t(textKey)"
     },
-    "ca526519bf76ad8972c0": {
-      "group": "workspace_292_55",
+    "c391d1220f10a7da6341": {
+      "group": "workspace_230_53",
       "source": "frontend/app/climate/climate_workspace.js",
-      "line": 283,
-      "expression": "t(key)"
+      "line": 567,
+      "expression": "t(textKey)"
     },
-    "a54af90aedefe439d92b": {
-      "group": "workspace_292_55",
-      "source": "frontend/app/climate/climate_workspace.js",
-      "line": 299,
-      "expression": "t(key)"
-    },
-    "2d93910dff6bbef8b38d": {
+    "9a9943ee26730f2c6950": {
       "group": "workspace_196_51",
       "source": "frontend/app/climate/climate_workspace.js",
-      "line": 354,
+      "line": 357,
       "expression": "t(spectrum)"
     },
-    "045b15c5d9d5e3662672": {
+    "f3f2500e0595b7abbf16": {
       "group": "approved_dashboard_130_2",
       "source": "frontend/app/climate/climate_workspace.js",
-      "line": 387,
+      "line": 390,
       "expression": "t(\"lightCrop_\"+key)"
     },
-    "25c22d59d7002a73958a": {
-      "group": "reading_form_37_26",
-      "source": "frontend/app/climate/climate_workspace.js",
-      "line": 564,
-      "expression": "t(key)"
-    },
-    "dd40b44ba26662b4ac61": {
-      "group": "workspace_230_53",
-      "source": "frontend/app/climate/climate_workspace.js",
-      "line": 564,
-      "expression": "t(textKey)"
-    },
-    "06e47447d5161783b106": {
-      "group": "reading_form_37_26",
-      "source": "frontend/app/climate/climate_workspace.js",
-      "line": 569,
-      "expression": "t(key)"
-    },
-    "0ed63918d0c2489b5123": {
+    "ef9f1b419bc4c6cc88e7": {
       "group": "solar",
       "source": "frontend/app/climate/photoperiod.js",
-      "line": 49,
+      "line": 50,
       "expression": "i18n.t(\"climateUi.sun.\"+key)"
     }
   }

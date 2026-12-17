@@ -35,7 +35,6 @@
     "frontend/app/industrial/injection_session_fields.js": "822eb0819544e969133a80e5cca17e73d81eddb972cb0cb4faa0ee0ea5657398",
     "frontend/app/nutrition/inventory_controls.js": "6f6ac41af01000f7abf31a1cfde4093b042761842da1572e5be05473f1090c8a",
     "frontend/app/nutrition/solver.js": "da6d0d8f9b6824843d00084ca49f4640e4cee6cbbd96142e97d166615673495b",
-    "frontend/app/science_context_view.js": "13dd819da0668359cbb39f2c3c90bab0d43a8002209fcf1288f453c3b65eadae",
     "frontend/app/industrial/sensor_monitor_view.js": "53e36956041e4c4b79304650be366c4a5e98e4b8283513cb7c72604c9ec962b6",
     "frontend/app/industrial/industrial_stock_workspace.js": "9c233fe6fe420739231bd60e2ffc9c42d40d1ccdb9ecc4cd79ad0fa888913f32",
     "frontend/app/api.js": "9d8e07efaaea24e5781f5b6ee1f1ea85e0b3fe9e64656f2da3fcd84f128f3fe3",
@@ -68,8 +67,8 @@
     "frontend/app/nutrition/solver_diagnostic_warnings.js": "fd7bed83c3199a380f56526a88eff6bbd894903290e5838008b0dcf672252e99",
     "frontend/app/industrial/stock_report_model.js": "363a16e3691f4e43191f310472f7283ce53ecb6bc326dd0467a1ff85a0cc19e3",
     "frontend/app/tissue/tissue_messages.js": "4cebaf476778f568c59284ada8ceaaa3134c08719e7dc31abc35e61900100e3d",
-    "frontend/app/tissue/tissue_messages_en_fa_de.js": "9fa6a13e73b18e7fde5e5716658cd6d111f9a19600ea0c86501ab9eb7f5726f1",
-    "frontend/app/tissue/tissue_messages_es_nl_zh.js": "c238a01654f18b00695c58c5836d4616184e9bc9fc1cd451e4442cdee7eb3506",
+    "frontend/app/tissue/tissue_messages_en_fa_de.js": "f288b618a265d2defef10de137bfd4ec3b10a7590b5218bf66cc84a5a6beaa58",
+    "frontend/app/tissue/tissue_messages_es_nl_zh.js": "064d237ea584dbfbf66b725eb0f7b5a06082e01d9ffbbc691ca4180eb1e23ea1",
     "frontend/i18n/de.js": "3a7e24a0160bf8e0dbf02e6d002ab97c4e96fc4648b51d918bd78c566f4d2d53",
     "frontend/i18n/en.js": "dc4cbf8db073d8859d2c213325adcffcefc2a15c2a2fea4937369d9c09041ac8",
     "frontend/i18n/es.js": "e5c1144b2664242e95bc14030765c4a21101ed0b55a2d5283ba875ed819d3ed8",
@@ -90,7 +89,7 @@
     "frontend/i18n/industrial/industrial_ui_nl.js": "a9ebce863460d66a125216482bbab9da0dcd56d1b1d6578bb4cc3a784e117f65",
     "frontend/i18n/industrial/industrial_ui_zh.js": "138f49977286f49b046d094ba2d8d67aed2af4c6960b74c994f803e438d1c39e",
     "frontend/app/industrial/industrial_visuals.js": "cb8d1076d29d1abed28aca8926407e23c66163a0ef09c60ea20a1523380996bf",
-    "frontend/app/report_visuals.js": "1769779960bd0abe530df233b97f2cc58425e7fea2c70dd1128ab90263fddca2",
+    "frontend/app/report_visuals.js": "61ab6a2f6d8f1bc5d4fd7969df0504bb72fa19eb338131dbb2b09525112cdf73",
     "frontend/app/dashboard/dashboard.js": "ddb393b33bed9de49d9b65b13030c4b68a66b4eaf48e257011f0d604e77be73d",
     "frontend/app/shell.js": "79e3f3798f01550d8eb7e7323eee70a678c749500fb22077d742b3ea43762d7d",
     "frontend/app/nutrition/solver_presentation.js": "eb693834bf53dc19704de512bba029c1ef68a82f6cd398c522b8c081c4a2469b",
@@ -109,7 +108,7 @@
     "frontend/app/nutrition/preparation_v1.js": "3b5198e28b6304d053dd136ac6ca40c95fe42332d9830d4082298707d7f1390c",
     "frontend/app/soil/context_messages.js": "0574a392208a6abccf7fce1e788d3fbaa3faa59cdb0dd442b0602a705c402864",
     "frontend/app/tissue/context_messages.js": "9ef4d551b64a0138637c92acb7bd469ee140f14849b942cd846b91243288eb76",
-    "frontend/i18n/science_messages.js": "143785edec427335efa368012e4b40d2f7ea4cb900d1a86a08f750032b39d226",
+    "frontend/i18n/science_messages.js": "cf8de07fedb7a168fcbe0033dda4a30d61e2e3e389e42f815e08afcb74b64328",
     "frontend/app/soil/science_messages.js": "40e3be4f861610274190db57395c242689cb4f8a65cab7a4d5cc87ce9466d776",
     "frontend/i18n/structured_labels.js": "260ade9b86cf8b52488a1824ac935266c33e79f2453bce65d944f8891b7d7c11",
     "frontend/app/soil/laboratory_labels.js": "15f58ae023cf69a406c4f3100b6e8ac0109bef31e1d461a77c37b1b77211ea03",
@@ -123,7 +122,7 @@
     "frontend/app/industrial/api_v1.js": "d2be8a66a0cd4048d05bf699089dd0c81c3b12ba704fbc201fc19cd00be8f487",
     "frontend/runtime/json.js": "57b03704cd60e2fb323be073b9573bb08484339aeba8562d566bcb2142da5a1a",
     "frontend/app/settings/settings.js": "2f9fdadeabd47378aa7f8bdc18e540ca92d7218a4adccf8f1f63a0ec9289f10a",
-    "frontend/app/civil_day.js": "00f426942d71292b0016c75653099be528aa5a08183904d557d52e5692a5593f",
+    "frontend/app/civil_day.js": "286770bcbca37788457c2c46a515fa052f4fe971f87a7de33655cc30fc5e8429",
     "frontend/app/climate/climate_routes.js": "886be0a5f322069441d46991d905c79bdcb3d06fa50d02f2bac659e09eed53bd",
     "frontend/app/climate/index.js": "e360a05c154ea4aaf92304211216acc5dfaed05919e12dc0b098aceaecaba9df",
     "frontend/app/nutrition/api_v1.js": "f1525dec5be0e988395a4492d62430fe0783fc4942e7ead5477a75d6bc020063",
@@ -133,7 +132,8 @@
     "frontend/app/nutrition/solver_lab_view.js": "bed8cf7a780613649f9c5763004efc6cfdf7a586f2f5f5165848c0518b955452",
     "frontend/app/tissue/nutrition_context_v1.js": "5f3702a5c77f2bfb3b6521988ae78e8018723f0fd739bd620fc4f44871427c7f",
     "frontend/app/soil/nutrition_context_v1.js": "700b78a21771d086c445155e77a6a2bed873c2e410b873583398583af3fe148d",
-    "frontend/app/graphics.js": "e6904cb746264458df44648b739df62dae40a18c8d7a80598c8e7115f537b1ea"
+    "frontend/app/graphics.js": "e6904cb746264458df44648b739df62dae40a18c8d7a80598c8e7115f537b1ea",
+    "frontend/app/climate/climate_messages.js": "043229d2eed193e2c20bafcd4678105068a9058f9ae2c13b316921e012027776"
   },
   "files": {
     "frontend/app/industrial/acid_compact_editor.js": {
@@ -903,64 +903,6 @@
           "onChange",
           "Required independent responsibility",
           "mount handles only the inventory toggle or inventory key fields; it synchronizes disabled inputs, clears the stale bounds report, then invokes the injected callback. Calculator invalidates its request/result and solver calls editNutrientValues; neither stores a second inventory. Revalidated against the exact former source and current bindings: The new solver_lab_view owns nutrition context state and delegates soilLinesV1 and tissueDraftV1/tissueLinesV1 through their public contracts; WUE draft validation, explicit context clearing and result invalidation are preserved."
-        ]
-      ]
-    },
-    "frontend/app/science_context_view.js": {
-      "dependencies": [
-        "frontend/app/nutrition/solver.js",
-        "frontend/app/dom.js",
-        "frontend/app/tissue/plant_tissue.js",
-        "frontend/app/tissue/tissue_messages.js",
-        "frontend/app/tissue/tissue_messages_en_fa_de.js",
-        "frontend/app/tissue/tissue_messages_es_nl_zh.js",
-        "frontend/i18n/de.js",
-        "frontend/i18n/en.js",
-        "frontend/i18n/es.js",
-        "frontend/i18n/fa.js",
-        "frontend/i18n/nl.js",
-        "frontend/i18n/zh.js",
-        "frontend/i18n/runtime.js",
-        "frontend/i18n/catalogs.js",
-        "frontend/i18n/interface_labels.js",
-        "frontend/app/soil/captions.js",
-        "frontend/app/soil/guidance.js",
-        "frontend/app/water/captions.js",
-        "frontend/app/water/guidance.js",
-        "frontend/app/nutrition/nutrition_report_content.js",
-        "frontend/app/nutrition/fertilizer_identity.js",
-        "frontend/app/farmer_report_format.js"
-      ],
-      "sites": [
-        [
-          50,
-          "onWueChange",
-          "Required independent responsibility",
-          "setTissueContext clones the supplied tissue context, renders the local panel, and notifies the solver when either old or new context exists. Solver owns recalculation and target updates; tissue context is a distinct optional input."
-        ],
-        [
-          83,
-          "onWueChange",
-          "Required independent responsibility",
-          "setSoilContext clones and renders the separate soil context and notifies the same solver invalidation callback when context is added, replaced or removed. Soil and tissue remain distinct lab_payload inputs."
-        ],
-        [
-          31,
-          "t",
-          "Legitimate shared dependency",
-          "Tissue priority is passed from plant_tissue.tissueNutritionContext with allowed priority 1–3; the three selected keys resolve to the central six-language tissue catalogue. Priority is diagnostic influence, not fertilizer amount."
-        ],
-        [
-          34,
-          "t",
-          "Legitimate shared dependency",
-          "Tissue diagnostic status is emitted by tissue_diagnosis.py classify/diagnose: unknownValue, noReference, toxicity, excess, deficient, below, above, sufficient, contamination or methodReview; all ten central keys verified in six locales."
-        ],
-        [
-          35,
-          "t",
-          "Legitimate shared dependency",
-          "Tissue action is present only for a nonempty action_code (reviewSalinity, reviewExcess, reviewTransport, reviewPh, reviewCompetition, reviewSupply or resample); all seven central keys exist in six locales. This is diagnostic display, not dose credit."
         ]
       ]
     },
@@ -2136,7 +2078,9 @@
         "frontend/app/soil/captions.js",
         "frontend/app/soil/guidance.js",
         "frontend/app/water/captions.js",
-        "frontend/app/water/guidance.js"
+        "frontend/app/water/guidance.js",
+        "frontend/app/soil/science_messages.js",
+        "frontend/app/climate/climate_messages.js"
       ],
       "sites": [
         [
@@ -2663,6 +2607,53 @@
           "onWueChange",
           "Required independent responsibility",
           "Nutrition owns solver draft invalidation when a soil context is set or cleared; the existing callback refreshes solver targets/results, while soil report content remains in soil/nutrition_context_v1.js."
+        ]
+      ]
+    },
+    "frontend/app/tissue/nutrition_context_v1.js": {
+      "dependencies": [
+        "frontend/app/nutrition/solver.js",
+        "frontend/app/dom.js",
+        "frontend/app/tissue/plant_tissue.js",
+        "frontend/app/tissue/tissue_messages.js",
+        "frontend/app/tissue/tissue_messages_en_fa_de.js",
+        "frontend/app/tissue/tissue_messages_es_nl_zh.js",
+        "frontend/i18n/de.js",
+        "frontend/i18n/en.js",
+        "frontend/i18n/es.js",
+        "frontend/i18n/fa.js",
+        "frontend/i18n/nl.js",
+        "frontend/i18n/zh.js",
+        "frontend/i18n/runtime.js",
+        "frontend/i18n/catalogs.js",
+        "frontend/i18n/interface_labels.js",
+        "frontend/app/soil/captions.js",
+        "frontend/app/soil/guidance.js",
+        "frontend/app/water/captions.js",
+        "frontend/app/water/guidance.js",
+        "frontend/app/nutrition/nutrition_report_content.js",
+        "frontend/app/nutrition/fertilizer_identity.js",
+        "frontend/app/farmer_report_format.js",
+        "frontend/app/soil/nutrition_context_v1.js"
+      ],
+      "sites": [
+        [
+          20,
+          "t",
+          "Legitimate shared dependency",
+          "Tissue priority is passed from plant_tissue.tissueNutritionContext with allowed priority 1–3; the three selected keys resolve to the central six-language tissue catalogue. Priority is diagnostic influence, not fertilizer amount."
+        ],
+        [
+          23,
+          "t",
+          "Legitimate shared dependency",
+          "Tissue diagnostic status is emitted by tissue_diagnosis.py classify/diagnose: unknownValue, noReference, toxicity, excess, deficient, below, above, sufficient, contamination or methodReview; all ten central keys verified in six locales."
+        ],
+        [
+          24,
+          "t",
+          "Legitimate shared dependency",
+          "Tissue action is present only for a nonempty action_code (reviewSalinity, reviewExcess, reviewTransport, reviewPh, reviewCompetition, reviewSupply or resample); all seven central keys exist in six locales. This is diagnostic display, not dose credit."
         ]
       ]
     }

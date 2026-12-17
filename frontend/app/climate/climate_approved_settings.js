@@ -4,7 +4,7 @@ import { settingsLabel } from "./climate_v4_messages.js";
 export { settingsLabel };
 // Approved single-page settings. Reuse the existing input nodes and bank controls.
 import { parseAssayInput } from "../formatting.js";
-
+import { createElement } from "../dom.js";
 const groupKeys=[
  ["temperature",["air_temp_c","outside_temp_c","leaf_temp_c","rootzone_temp_c"]],
  ["humidity",["rh_percent","outside_rh_percent","rootzone_vwc_percent"]],
@@ -22,18 +22,18 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
   for(const [group,keys] of groupKeys){
     let grid=temp;
     if(group!=="temperature"){
-      const section=document.createElement("section"), heading=document.createElement("h3");
+      const section=createElement("section"), heading=createElement("h3");
       section.className="climate-card cs-group";section.dataset.csGroup=group;heading.dataset.csLabel=group;
-      grid=document.createElement("div");grid.className="climate-grid cs-grid";
+      grid=createElement("div");grid.className="climate-grid cs-grid";
       section.append(heading,grid);extra.append(section);
     }
     for(const key of keys){
       const f=inputs.get(key),label=f.input.closest("label");label.dataset.csField=key;
-      const wrap=document.createElement("div");wrap.className="cs-stepper";
-      const unit=document.createElement("small");unit.className="cs-unit";unit.textContent=f.unit;
+      const wrap=createElement("div");wrap.className="cs-stepper";
+      const unit=createElement("small");unit.className="cs-unit";unit.textContent=f.unit;
       const [min,max,step]=limits[key];
       const control=sign=>{
-        const b=document.createElement("button");b.type="button";b.textContent=sign<0?"−":"+";b.dataset.csStep=String(sign);
+        const b=createElement("button");b.type="button";b.textContent=sign<0?"−":"+";b.dataset.csStep=String(sign);
         stepperLabels.push({button:b,key,sign});
         b.addEventListener("click",()=>{
           const v=parseAssayInput(f.input.value);
@@ -50,12 +50,12 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
   }
   for(const [side,ppfd,lux,spectrum] of lightPairs){
     const first=inputs.get(ppfd).input.closest("label"), second=inputs.get(lux).input.closest("label");
-    const select=document.createElement("select");select.className="cs-light-unit";select.id="climate-unit-"+side;
-    for(const value of ["ppfd","lux"]){const option=document.createElement("option");option.value=value;option.textContent=value==="ppfd"?"PPFD":"Lux";select.append(option);}
+    const select=createElement("select");select.className="cs-light-unit";select.id="climate-unit-"+side;
+    for(const value of ["ppfd","lux"]){const option=createElement("option");option.value=value;option.textContent=value==="ppfd"?"PPFD":"Lux";select.append(option);}
     // The unit selector is a real independent control; inactive numeric representations are never submitted.
-    const container=document.createElement("div");container.className="cs-light-mode";container.append(select);
+    const container=createElement("div");container.className="cs-light-mode";container.append(select);
     const spectrumLabel=spectra.get(spectrum).select.closest("label");spectrumLabel.dataset.csSpectrum=side;
-    const pair=document.createElement("div");pair.className="cs-light-pair";first.before(pair);pair.append(container,first,second,spectrumLabel);modeControls[side]={select,first,second,spectrumLabel,ppfd,lux,spectrum};
+    const pair=createElement("div");pair.className="cs-light-pair";first.before(pair);pair.append(container,first,second,spectrumLabel);modeControls[side]={select,first,second,spectrumLabel,ppfd,lux,spectrum};
   }
   function syncModes(){
     const reading=["readings","calculate"].includes(q("climateDetailPanel").dataset.navigationKey);

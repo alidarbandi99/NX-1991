@@ -1,7 +1,7 @@
 import { recordedLocalMinute } from "../civil_day.js";
 import { finiteStatistics } from "../graphics.js";
 import { observationPlot, pairedValueBars, referenceBars, reportVisuals } from "../report_visuals.js";
-
+import { createElement } from "../dom.js";
 export function climateJournalPoints(entries, key, section = "reading") {
   return entries.flatMap(entry => {
     const minute = recordedLocalMinute(entry?.reading?.timestamp);
@@ -27,10 +27,10 @@ export function renderClimateHistoryVisuals(root, entries, t, format) {
     const points=climateJournalPoints(entries,key,section);
     const stats=sampleStatistics(points);
     const figure=observationPlot(t(key),points,unit,format);
-    if(figure){figure.dataset.climateHistoryMetric=key;const text=document.createElement("small");text.textContent=t("sampleMean")+": "+format(stats.mean)+" "+unit;figure.append(text);}
+    if(figure){figure.dataset.climateHistoryMetric=key;const text=createElement("small");text.textContent=t("sampleMean")+": "+format(stats.mean)+" "+unit;figure.append(text);}
     return figure;
   });
-  const note=document.createElement("p");note.textContent=t("sampleMeanNote");root.append(note);
+  const note=createElement("p");note.textContent=t("sampleMeanNote");root.append(note);
   reportVisuals(root,plots);
 }
 export function renderClimateReferenceVisuals(root, data, t, format) {
