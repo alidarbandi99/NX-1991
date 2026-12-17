@@ -39,6 +39,45 @@ jobs:
       - name: Report exact lint violations
         if: always()
         run: python -m ruff check --output-format concise api scripts src tests
+      - name: Report safe lint corrections
+        if: failure()
+        run: python -m ruff check --diff api scripts src tests
+      - name: Inventory application adapter consumers
+        if: always()
+        run: |
+          python - <<'PY'
+          import ast
+          import pathlib
+
+          for root in ("tests", "api", "src"):
+              for path in sorted(pathlib.Path(root).rglob("*.py")):
+                  if "fixtures" in path.parts or path.as_posix() == "api/app.py":
+                      continue
+                  try:
+                      tree = ast.parse(path.read_text(encoding="utf-8"))
+                  except (SyntaxError, UnicodeError):
+                      continue
+                  aliases = set()
+                  direct = set()
+                  for node in ast.walk(tree):
+                      if isinstance(node, ast.Import):
+                          aliases.update(a.asname or a.name for a in node.names if a.name == "api.app")
+                      elif isinstance(node, ast.ImportFrom):
+                          if node.module == "api":
+                              aliases.update(a.asname or a.name for a in node.names if a.name == "app")
+                          elif node.module == "api.app":
+                              direct.update(a.name for a in node.names)
+                  names = set(direct)
+                  for node in ast.walk(tree):
+                      if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in aliases:
+                          names.add(node.attr)
+                      elif isinstance(node, ast.Call) and len(node.args) >= 2:
+                          obj, key = node.args[:2]
+                          if isinstance(obj, ast.Name) and obj.id in aliases and isinstance(key, ast.Constant):
+                              names.add(str(key.value))
+                  if names:
+                      print("API_CONSUMER", path.as_posix(), ",".join(sorted(names)))
+          PY
 
   release-dependencies:
     name: Release dependency resolution
