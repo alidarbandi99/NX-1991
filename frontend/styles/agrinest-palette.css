@@ -94,7 +94,9 @@
   --ag-type-size-clamp-d9rem-1d3vw-1d2rem: clamp(.9rem,1.3vw,1.2rem);
   --ag-font-latin: inter, "Segoe UI", system-ui, sans-serif;
   --ag-font-fa: vazirmatn, tahoma, "Segoe UI", system-ui, sans-serif;
+
   /* Shared typography scale; feature styles reference these unchanged design values. */
+
   /* A CSS-wide keyword cannot be stored directly as a custom-property value.
      Resolve inherit through the guaranteed-invalid initial value instead;
      this preserves the actual parent's font, including its locale and weight. */
@@ -341,29 +343,8 @@
   --ag-report-ok-bg: var(--ag-active);
   --ag-disabled: color-mix(in srgb, var(--ag-muted) 10%, var(--ag-surface));
   --ag-disabled-border: color-mix(in srgb, var(--ag-muted) 35%, var(--ag-border));
-}
 
-/* Printed documents keep the existing legible paper colours, not the screen theme. */
-@media print {
-  :root {
-    --ag-report-paper: var(--ag-paper-background);
-    --ag-report-ink: var(--ag-paper-ink);
-    --ag-report-muted: var(--ag-paper-muted);
-    --ag-report-rule: var(--ag-paper-rule);
-    --ag-report-heading: var(--ag-paper-heading);
-    --ag-report-table-head: var(--ag-paper-heading);
-    --ag-report-table-head-ink: var(--ag-paper-background);
-    --ag-report-low: var(--ag-paper-low);
-    --ag-report-low-bg: var(--ag-paper-low-bg);
-    --ag-report-high: var(--ag-paper-high);
-    --ag-report-high-bg: var(--ag-paper-high-bg);
-    --ag-report-ok: var(--ag-paper-heading);
-    --ag-report-ok-bg: var(--ag-paper-ok-bg);
-  }
-}
-
-/* Architecture manager: exact numeric typography tokens. */
-:root {
+  /* Architecture manager: exact numeric typography tokens. */
   --ag-type-leading-1: 1;
   --ag-type-leading-1d05: 1.05;
   --ag-type-leading-1d1: 1.1;
@@ -385,10 +366,8 @@
   --ag-type-tracking-neg-0d3px: -0.3px;
   --ag-type-weight-760: 760;
   --ag-type-weight-780: 780;
-}
 
-/* Architecture manager: exact numeric typography tokens. */
-:root {
+  /* Architecture manager: exact numeric typography tokens. */
   --ag-type-size-0d6rem: 0.6rem;
   --ag-type-size-0d85em: 0.85em;
   --ag-type-size-0d93rem: 0.93rem;
@@ -402,10 +381,8 @@
   --ag-type-tracking-0d02em: 0.02em;
   --ag-type-tracking-0d03em: 0.03em;
   --ag-type-tracking-0d08em: 0.08em;
-}
 
-/* Domain accents and status roles. Preserve the scientific scale independently of theme choice. */
-:root {
+  /* Domain accents and status roles. Preserve the scientific scale independently of theme choice. */
   --ag-nutrition: var(--ag-green);
   --ag-dashboard: var(--ag-green);
   --ag-status-good: var(--ag-green);
@@ -414,10 +391,8 @@
   --ag-mask-opaque: var(--ag-swatch-000);
   --ag-print-black: var(--ag-swatch-000);
   --ag-highlight-white: var(--ag-swatch-fff);
-}
 
-/* Shared theme swatches. Theme selectors assign each value to its original role. */
-:root {
+  /* Shared theme swatches. Theme selectors assign each value to its original role. */
   --ag-swatch-rgb-255-255-255-3-5: rgb(255 255 255 / 3.5%);
   --ag-swatch-rgb-0-0-0-24: rgb(0 0 0 / 24%);
   --ag-swatch-rgb-15-31-71-18: rgb(15 31 71 / 18%);
@@ -902,4 +877,23 @@
   --ag-swatch-rgb-255-176-0-38: rgb(255 176 0 / 38%);
   --ag-swatch-rgb-255-176-0-62: rgb(255 176 0 / 62%);
   --ag-swatch-b86d00: #b86d00;
+}
+
+/* Printed documents keep the existing legible paper colours, not the screen theme. */
+@media print {
+  :root {
+    --ag-report-paper: var(--ag-paper-background);
+    --ag-report-ink: var(--ag-paper-ink);
+    --ag-report-muted: var(--ag-paper-muted);
+    --ag-report-rule: var(--ag-paper-rule);
+    --ag-report-heading: var(--ag-paper-heading);
+    --ag-report-table-head: var(--ag-paper-heading);
+    --ag-report-table-head-ink: var(--ag-paper-background);
+    --ag-report-low: var(--ag-paper-low);
+    --ag-report-low-bg: var(--ag-paper-low-bg);
+    --ag-report-high: var(--ag-paper-high);
+    --ag-report-high-bg: var(--ag-paper-high-bg);
+    --ag-report-ok: var(--ag-paper-heading);
+    --ag-report-ok-bg: var(--ag-paper-ok-bg);
+  }
 }

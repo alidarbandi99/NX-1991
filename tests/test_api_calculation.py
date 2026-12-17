@@ -33,7 +33,20 @@ def test_calculate_exposes_canonical_result_schema(api_client: TestClient) -> No
     ).to_dict()
 
     assert response.status_code == 200
+    recipe, water, osmosis, ro = api_app._calculation_inputs(api_app.RecipeRequest(**payload))
+    identity = api_app.calculation_identity_v1(
+        recipe,
+        {"mg_per_l": water, "osmosis_percent": osmosis, "ro_mg_per_l": ro},
+        api_app.FERTILIZERS,
+        api_app.MOLAR_MASSES,
+    )
+    assert identity["schema_version"] == 1
+    assert len(bytes.fromhex(identity["input_fingerprint"])) == 32
+    expected["calculation_identity"] = identity
     assert response.json() == expected
+    changed = api_client.post("/calculate", json={**payload, "water_mg_l": {"Ca": 6}})
+    assert changed.status_code == 200
+    assert changed.json()["calculation_identity"]["input_fingerprint"] != identity["input_fingerprint"]
 
 
 def test_invalid_water_key_in_payload_returns_400(api_client: TestClient) -> None:

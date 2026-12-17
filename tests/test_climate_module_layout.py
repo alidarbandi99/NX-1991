@@ -70,7 +70,7 @@ def test_climate_style_uses_shared_palette_and_font_contract():
     typography = frontend_path("app/typography.js").read_text(encoding="utf-8")
     assert 'import { canvasLabelFont } from "../typography.js";' in workspace
     assert 'ctx.font = canvasLabelFont(styles, "--ag-type-size-13px");' in workspace
-    assert 'return `${style.getPropertyValue(sizeToken).trim()} ${style.fontFamily}`;' in typography
+    assert "return `${style.getPropertyValue(sizeToken).trim()} ${style.fontFamily}`;" in typography
 
 
 def test_climate_has_one_runtime_boundary_and_navigation_contract():
