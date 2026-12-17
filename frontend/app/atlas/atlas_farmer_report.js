@@ -1,5 +1,5 @@
 import { dateFormatter } from "../civil_day.js";
-import { reportElement as el } from "../report_visuals.js";
+import { createTextElement as el } from "../dom.js";
 import { localeDirection } from "../../i18n/runtime.js";
 import { fieldWalk } from "./atlas_scouting.js";
 import { walkText } from "./atlas_walk_text.js";

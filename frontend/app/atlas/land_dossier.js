@@ -1,6 +1,6 @@
 import { svgNode } from "../graphics.js";
 import { numberFormatter } from "../formatting.js";
-import { reportElement as el } from "../report_visuals.js";
+import { createTextElement as el } from "../dom.js";
 import { dossierSources } from "./dossier_sources.js";
 import { readStoredJson, writeStoredJson } from "../storage.js";
 import { downloadJson } from "../download.js";

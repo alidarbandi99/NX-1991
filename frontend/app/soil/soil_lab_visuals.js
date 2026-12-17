@@ -1,5 +1,7 @@
 import { bindScientificViewport } from "../gestures.js";
-import { svgNode as svg, reportElement as element, reportDial, reportDonut, reportVisuals } from "../report_visuals.js";
+import { svgNode as svg } from "../graphics.js";
+import { createTextElement as element } from "../dom.js";
+import { reportDial, reportDonut, reportVisuals } from "../report_visuals.js";
 
 const ringColors = ["var(--ag-chart-soil-sand)", "var(--ag-chart-soil-silt)", "var(--ag-chart-soil-clay)"];
 const soilBandColors = Object.freeze({

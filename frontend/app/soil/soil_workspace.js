@@ -4,7 +4,7 @@ import { numberFormatter } from "../formatting.js";
 import { dateFormatter } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
 import { createSoilMeasurements } from "./soil_measurements.js";
-import { downloadBlob } from "../download.js";
+import { downloadBlob, downloadJson } from "../download.js";
 import { bindFormDraft, draftFields } from "../form_draft.js";
 import { bindCropSuggestions } from "../crop_suggestions.js";
 import { mountSoilMobile } from "./soil_mobile.js";
@@ -13,7 +13,6 @@ import { renderSoilDocument } from "./soil_report_document.js";
 import { createFarmerReportActions } from "../farmer_report.js";
 import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasFieldKey, readSoilSamples, writeSoilSamples, SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
 
-import { exportReport } from "../science_report_export.js";
 
 export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport = () => {}, onSoilNavigate, onSoilBack }) {
   const t = (key) => i18n.t("science." + key);
@@ -268,7 +267,7 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
   q("soilReset").addEventListener("click", resetSoil);
   q("soilSampleName").addEventListener("input", () => { if (soilReport) { soilGate.invalidate(); renderSoil(soilReport); } });
 
-  q("soilExport").addEventListener("click", () => exportReport(soilReport, "agrinest-nutrilab-soil-report.json"));
+  q("soilExport").addEventListener("click", () => soilReport && downloadJson(soilReport, "agrinest-nutrilab-soil-report.json"));
   q("soilReportPdf").addEventListener("click", async () => {
     if (!soilReport) return;
     const revision = soilGate.current();

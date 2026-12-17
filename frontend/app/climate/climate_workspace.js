@@ -1,3 +1,4 @@
+import { downloadJson } from "../download.js";
 import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 import { createReadingForm, localTime } from "./climate_reading_form.js";
@@ -76,7 +77,11 @@ function drawTimeline(canvas, entries, formatNumber) {
   }
 }
 
-export function mountClimateWorkspace({ api, i18n, exportReport, onReading, onProfiles = () => {}, onNavigate, onBack }) {
+function exportReport(report, filename) {
+  if (report) downloadJson(report, filename);
+}
+
+export function mountClimateWorkspace({ api, i18n, onReading, onProfiles = () => {}, onNavigate, onBack }) {
   const t = key => i18n.t("science." + key);
   const inputs = new Map();
   const session = createClimateSession();

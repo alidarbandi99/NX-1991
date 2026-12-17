@@ -1,4 +1,4 @@
-import { reportElement as node } from "../report_visuals.js";
+import { createTextElement as node } from "../dom.js";
 import { labelsFor } from "../../i18n/runtime.js";
 // Direct laboratory pages share the existing entry form, saved selection and interpretation.
 import { renderSoilAssessment } from "./soil_lab_visuals.js";

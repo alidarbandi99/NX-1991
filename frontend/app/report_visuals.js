@@ -1,13 +1,6 @@
+import { createTextElement as reportElement } from "./dom.js";
 import { bindScientificViewport } from "./gestures.js";
 import { svgNode, finiteStatistics } from "./graphics.js";
-export { svgNode, finiteStatistics } from "./graphics.js";
-
-export function reportElement(tag, text, cls) {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (cls) node.className = cls;
-  return node;
-}
 
 export function reportVisuals(root, visuals) {
   const available = visuals.filter(Boolean);

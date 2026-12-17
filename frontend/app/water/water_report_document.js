@@ -1,6 +1,6 @@
 import { waterDocumentWords } from "./display_labels.js";
 import { dateFormatter } from "../civil_day.js";
-import { reportElement as node } from "../report_visuals.js";
+import { createTextElement as node } from "../dom.js";
 import { labelsFor } from "../../i18n/runtime.js";
 // Compact, printable laboratory report. All thresholds and classifications come from the API.
 const good=new Set(["none","usual","non_saline","adequate","within_trace_max","rsc_low"]);
