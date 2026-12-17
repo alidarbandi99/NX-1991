@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List
 from uuid import uuid4
 
 import yaml
@@ -17,7 +17,7 @@ from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -57,7 +57,9 @@ from api.nutrition.payload_v1 import WaterProfilePayload as WaterProfilePayload
 from api.nutrition.payload_v1 import _reject_scientific_bool as _reject_scientific_bool
 from api.plant_tissue import router as plant_tissue_router
 from api.science_modules import router as science_router
-from api.settings.preferences_v1 import load_preference_options, preference_updates
+from api.settings import PreferencesPayload as PreferencesPayload
+from api.settings import create_preferences_router
+from api.settings.preferences_v1 import load_preference_options
 from horticalc import __version__
 from horticalc.activation import (
     ActivationUnavailable,
@@ -137,7 +139,6 @@ from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS as SOLVE
 from horticalc.nutrition.solver_config import validate_solver_config
 from horticalc.nutrition.solver_history import (
     DEFAULT_SOLVER_HISTORY_LIMIT,
-    MAX_SOLVER_HISTORY_LIMIT,
     SOLVER_HISTORY_SCHEMA_VERSION,
     SolverHistoryReadError,
     accept_solver_snapshot,
@@ -341,24 +342,8 @@ async def request_validation_error(_request: Request, exc: RequestValidationErro
 FERTILIZERS: Dict[str, Fertilizer] = {}
 MOLAR_MASSES: Dict[str, float] = {}
 PORTABLE_LAYOUT: PortableLayout | None = None
-_preferences_lock = threading.RLock()
 _saved_resource_lock = threading.RLock()
 FRONTEND_DIR = app_root() / "frontend"
-
-
-class PreferencesPayload(BaseModel):
-    theme: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    locale: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    ui_scale: Optional[int] = None
-    default_liters: Optional[InputNumber] = Field(default=None, gt=0)
-    volume_unit: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    solid_dose_unit: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    liquid_dose_unit: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    solver_config: Optional[Dict[str, Any]] = Field(default=None, max_length=MAX_MAPPING_ITEMS)
-    last_water_profile: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    solver_history_limit: Optional[int] = Field(default=None, ge=0, le=MAX_SOLVER_HISTORY_LIMIT)
-    favorite_recipes: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
-    favorite_nutrient_solutions: List[str] = Field(default_factory=list, max_length=MAX_COLLECTION_ITEMS)
 
 
 async def _parse_request_payload(request: Request) -> dict:
@@ -579,11 +564,6 @@ def activate_launcher(
     return Response(status_code=204)
 
 
-@app.get("/schema/preferences")
-def preference_schema() -> dict[str, Any]:
-    return PREFERENCE_OPTIONS
-
-
 @app.get("/schema/units")
 def units_schema() -> dict:
     return {
@@ -620,32 +600,16 @@ def _effective_solver_history_limit(preferences_data: dict[str, Any] | None = No
     return value
 
 
-@app.get("/preferences")
-def preferences() -> dict[str, Any]:
-    return load_user_preferences()
-
-
-@app.put("/preferences")
-def put_preferences(payload: PreferencesPayload) -> dict[str, Any]:
-    updates = preference_updates(
-        payload,
-        themes=THEME_OPTIONS,
-        locales=LOCALE_OPTIONS,
-        scales=UI_SCALE_OPTIONS,
-        validate_solver=_validated_solver_config,
-        default_history_limit=DEFAULT_SOLVER_HISTORY_LIMIT,
-        validate_files=_validated_yaml_filenames,
-    )
-    with _preferences_lock:
-        preferences = load_user_preferences()
-        preferences.update(updates)
-        save_user_preferences(preferences)
-        if "solver_history_limit" in updates:
-            try:
-                trim_solver_history(_solver_history_path(), _effective_solver_history_limit(preferences))
-            except SolverHistoryReadError as exc:
-                raise HTTPException(status_code=409, detail=str(exc)) from exc
-    return preferences
+settings_router, preference_schema, preferences, put_preferences = create_preferences_router(
+    PREFERENCE_OPTIONS,
+    load_preferences=lambda: load_user_preferences(),
+    save_preferences=lambda data: save_user_preferences(data),
+    validate_solver=_validated_solver_config,
+    validate_files=_validated_yaml_filenames,
+    trim_history=lambda data: trim_solver_history(_solver_history_path(), _effective_solver_history_limit(data)),
+    default_history_limit=DEFAULT_SOLVER_HISTORY_LIMIT,
+)
+app.include_router(settings_router)
 
 
 @app.get("/solver-history")

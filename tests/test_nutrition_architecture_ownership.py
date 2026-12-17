@@ -161,6 +161,9 @@ def test_domain_router_owns_moved_routes():
     from api import app
 
     expected = {
+        ("GET", "/schema/preferences"): "api.settings",
+        ("GET", "/preferences"): "api.settings",
+        ("PUT", "/preferences"): "api.settings",
         ("GET", "/schema/fertilizer-comp-keys"): "api.nutrition",
         ("GET", "/schema/solver-config"): "api.nutrition",
         ("GET", "/fertilizers/families"): "api.nutrition",
