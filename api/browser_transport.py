@@ -14,27 +14,8 @@ from urllib.parse import unquote, urlsplit
 
 import anyio.to_thread
 
-from api.app import app, load_app_data
 from horticalc.activation import configure_activation_token
 
-_ALLOWED_PREFIXES = (
-    "/health",
-    "/schema",
-    "/preferences",
-    "/solver-history",
-    "/fertilizers",
-    "/water-profiles",
-    "/nutrient-solutions",
-    "/molar-masses",
-    "/recipes",
-    "/stock-solutions",
-    "/calculate",
-    "/solve",
-    "/plant-tissue",
-    "/soil-test",
-    "/water-test",
-    "/climate",
-)
 _token = None
 
 
@@ -54,25 +35,14 @@ def initialize():
     anyio.to_thread.run_sync = _single_worker_thread
     _token = secrets.token_urlsafe(32)
     configure_activation_token(_token)
-    load_app_data()
 
 
-async def dispatch(method: str, url: str, body: str = "") -> str:
+async def dispatch(app, method: str, url: str, body: str = "") -> str:
     if _token is None:
         raise RuntimeError("Local API has not been initialized")
     parsed = urlsplit(url)
     path = unquote(parsed.path)
-    if (
-        parsed.scheme
-        or parsed.netloc
-        or path
-        in {
-            "/stock-solutions/modbus/connection-probe",
-            "/stock-solutions/modbus/monitor",
-            "/stock-solutions/gateway/windows-receipt-probe",
-        }
-        or not any(path == prefix or path.startswith(prefix + "/") for prefix in _ALLOWED_PREFIXES)
-    ):
+    if parsed.scheme or parsed.netloc or not app.state.local_route_allowed(path):
         return json.dumps({"status": 404, "body": '{"detail":"Not a local API route"}'})
     if method not in {"GET", "POST", "PUT", "DELETE"}:
         return json.dumps({"status": 405, "body": '{"detail":"Method not allowed"}'})
@@ -80,7 +50,7 @@ async def dispatch(method: str, url: str, body: str = "") -> str:
     payload = body.encode("utf-8")
     headers = [
         (b"host", b"localhost"),
-        (b"cookie", ("horticalc_session=" + _token).encode("ascii")),
+        (b"cookie", (app.state.session_cookie_name + "=" + _token).encode("ascii")),
         (b"content-type", b"application/json"),
         (b"content-length", str(len(payload)).encode("ascii")),
     ]

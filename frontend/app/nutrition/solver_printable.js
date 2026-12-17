@@ -4,14 +4,14 @@ import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { inventoryRow, solverTargetRow } from "./solver_result_rows.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
 import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "./constants.js";
-import { buildAlignedRows, buildDoseTable, formatNumber, practicalMassParts, formatDisplayList } from "../formatting.js";
+import { buildAlignedRows, formatNumber, practicalMassParts, formatDisplayList } from "../formatting.js";
 import { nutrientSymbol } from "./nutrient_display.js";
 import { solverResultDisplayKeys } from "./solver_payload.js";
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
 import { buildStockClipboardText } from "./stock_report_model.js";
 import { compactFertilizerLabel } from "./fertilizer_identity.js";
 import { farmerPreparationSection } from "./farmer_preparation_report.js";
-import { reportNumber, reportQuantity, reportSectionText } from "./nutrition_report_format.js";
+import { buildDoseTable, reportNumber, reportQuantity, reportSectionText } from "./nutrition_report_format.js";
 
 // A completed preparation plan is the relevant final inventory. Otherwise label
 // the original solver estimate explicitly; unknown water never proves a deficit.

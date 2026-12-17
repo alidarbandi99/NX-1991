@@ -197,6 +197,21 @@ DESKTOP_ROUTE_PREFIXES = (
 )
 
 
+AUTOMATION_ROUTES = ("/calculate", "/solve")
+LOCAL_ROUTE_PREFIXES = ("/health", "/schema", *DESKTOP_ROUTE_PREFIXES, *AUTOMATION_ROUTES)
+NATIVE_ONLY_ROUTES = frozenset({
+    "/stock-solutions/modbus/connection-probe",
+    "/stock-solutions/modbus/monitor",
+    "/stock-solutions/gateway/windows-receipt-probe",
+})
+
+
+def local_route_allowed(path: str) -> bool:
+    return path.rstrip("/") not in NATIVE_ONLY_ROUTES and any(
+        path == prefix or path.startswith(prefix + "/") for prefix in LOCAL_ROUTE_PREFIXES
+    )
+
+
 class RequestBodyLimitMiddleware:
     def __init__(self, app: ASGIApp, max_bytes: int) -> None:
         self.app = app
@@ -269,6 +284,8 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Agrinest NutriLab API", version=__version__, lifespan=lifespan)
+app.state.local_route_allowed = local_route_allowed
+app.state.session_cookie_name = SESSION_COOKIE_NAME
 app.add_middleware(RequestBodyLimitMiddleware, max_bytes=MAX_REQUEST_BODY_BYTES)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -292,12 +309,14 @@ async def desktop_session(request: Request, call_next):
         )
         return response
 
-    if _is_desktop_route(request.url.path):
-        if not validate_activation_token(request.cookies.get(SESSION_COOKIE_NAME, "")):
+    internal = _is_desktop_route(request.url.path)
+    if internal or request.url.path.rstrip("/") in AUTOMATION_ROUTES:
+        # Sessionless loopback automation remains available to non-browser clients.
+        if internal and not validate_activation_token(request.cookies.get(SESSION_COOKIE_NAME, "")):
             return JSONResponse(status_code=403, content={"detail": "Desktop session required"})
-        origin = request.headers.get("origin")
+        origins = request.headers.getlist("origin")
         expected_origin = f"{request.url.scheme}://{request.url.netloc}"
-        if origin is not None and origin != expected_origin:
+        if origins and origins != [expected_origin]:
             return JSONResponse(status_code=403, content={"detail": "Cross-origin request rejected"})
     return await call_next(request)
 

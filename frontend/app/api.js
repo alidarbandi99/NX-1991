@@ -1,11 +1,6 @@
 // Composition only. Domain adapters depend on transport, never on this facade.
 import { getJson } from "../runtime/json.js";
 export { localizedErrorMessage, getJson, postJson, putJson, deleteJson } from "../runtime/json.js";
-export {
-  loadPreferences,
-  persistPreferences,
-  fetchPreferenceOptions,
-} from "./settings/api_v1.js";
 
 export async function fetchAppVersion() {
   const data = await getJson("/health", "Unable to load application version");

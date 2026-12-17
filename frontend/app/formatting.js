@@ -162,18 +162,6 @@ export function buildAlignedRows(headers, rows, numericColumns = []) {
   }).join("  ").trimEnd());
 }
 
-export function buildDoseTable(fertilizers, { t, units, fertilizerKinds = {} }) {
-  return buildAlignedRows(
-    [t("common.fertilizer"), t("common.amount"), t("common.unit")],
-    fertilizers.map(({ name, grams }) => {
-      const kind = fertilizerKinds[name];
-      const definition = kind ? { name, liquid: kind === "liquid" } : name;
-      return [name, units.formatDoseDisplay(Number(grams), definition), units.doseUnitDefinition(definition).symbol];
-    }),
-    [1],
-  );
-}
-
 // Shared display-only chemical subscripts; never modify a payload identifier.
 export function chemicalSubscripts(caption) {
   return caption.replace(/[0-9]/g, digit => "₀₁₂₃₄₅₆₇₈₉"[Number(digit)]);

@@ -1,6 +1,7 @@
+import { buildDoseTable } from "./nutrition_report_format.js";
 import { preparationFindingLabel, stockSolubilityStatusLabel, stockSolubilityReasonLabel, stockSeverityLabel, stockSolubilitySourceBasisLabel, stockTemperatureCoverageLabel } from "../../i18n/nutrition/preparation_labels_v1.js";
 import { acidAccountingQuantities, irrigationAcidLines } from "./stock_acid_report.js";
-import { buildAlignedRows, buildDoseTable, roundDisplaySignificant } from "../formatting.js";
+import { buildAlignedRows, roundDisplaySignificant } from "../formatting.js";
 import { manualECReportLines } from "./stock_ec_report.js";
 import { stockMassBalanceLines } from "./stock_mass_balance_report.js";
 import { stockChemistryLines } from "./stock_chemistry_report.js";

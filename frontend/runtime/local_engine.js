@@ -7,8 +7,7 @@ let storageFailed = false;
 // Only these audited API handlers return constants or pure schema definitions.
 // Unknown paths and every mutation retain the original durability barrier.
 const immutableReads = new Set([
-  "/health", "/schema/fertilizer-comp-keys", "/schema/solver-config",
-  "/schema/preferences", "/schema/units",
+  "/health", "/schema/units",
 ]);
 
 export function requiresPersistence(method, path) {
@@ -79,8 +78,12 @@ async function start() {
 import sys
 sys.path.insert(0, "/product")
 sys.path.insert(0, "/product/src")
-from api.browser_transport import initialize, dispatch
+from functools import partial
+from api.app import app, load_app_data
+from api.browser_transport import initialize, dispatch as dispatch_asgi
 initialize()
+load_app_data()
+dispatch = partial(dispatch_asgi, app)
 `);
   await sync(runtime, false);
   console.info("P0_RUNTIME: ready; startup_ms=" + Math.round(globalThis.performance.now() - started));

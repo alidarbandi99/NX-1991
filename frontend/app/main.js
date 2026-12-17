@@ -33,13 +33,14 @@ import { FALLBACK_SOLVER_CONFIG_DEFINITIONS } from "./nutrition/constants.js";
 import { mountNutritionOverview } from "./nutrition/nutrition_overview.js";
 import { createPreparationSourceV1, createNutritionPreparation, preparationDraftV1 } from "./nutrition/preparation_v1.js";
 import { createBrowserSnapshotStore, migrateStoredSelections } from "./nutrition/browser_catalogue_storage.js";
-import { createUnitService } from "./units.js";
+import { createRecipeUnits } from "./nutrition/recipe_units.js";
+import * as preferenceApi from "./settings/api_v1.js";
 import { createWaterController } from "./nutrition/water.js";
 import { mountWaterLab } from "./water/water_lab.js";
 import { mountSolarCalendar } from "./solar_calendar.js";
 
 // Compose only the operations consumed by each controller.
-const nutritionApi = Object.freeze({ ...nutritionRequests, persistPreferences: api.persistPreferences });
+const nutritionApi = Object.freeze({ ...nutritionRequests, persistPreferences: preferenceApi.persistPreferences });
 const readApi = Object.freeze({ getJson: api.getJson });
 const scienceApi = Object.freeze({ ...readApi, postJson: api.postJson });
 const notifications = createNotifications(i18n);
@@ -80,11 +81,11 @@ async function openIndustrialEquipment() {
 }
 let startupControllersReady = false;
 let startupQueuedControl = null;
-const units = createUnitService({
+const units = createRecipeUnits({
   onRecipeVolumeChange(updates) {
     history?.refreshDisplay();
     stocks?.refreshLocalized();
-    api.persistPreferences(updates).then(saved => {
+    preferenceApi.persistPreferences(updates).then(saved => {
       document.dispatchEvent(new window.CustomEvent("agrinest:preferences-saved", { detail: saved }));
     }).catch(error => notifications.reportError(error, i18n.t("errors.saveFailed")));
   },
@@ -276,7 +277,7 @@ function refreshLocalizedUi() {
 settings = createSettingsController({
   units,
   i18n,
-  persistPreferences: api.persistPreferences,
+  persistPreferences: preferenceApi.persistPreferences,
   onLocaleChange: refreshLocalizedUi,
   onUnitsChange: () => { history.refreshDisplay(); stocks.refreshLocalized(); },
   clearSolverHistory: nutritionRequests.clearSolverHistory,
@@ -292,7 +293,7 @@ function resourceValue(result, fallback, message, errors) {
 
 async function loadStartupResources() {
   const results = await Promise.allSettled([
-    api.fetchPreferenceOptions(i18n.t("errors.loadPreferenceOptions")),
+    preferenceApi.fetchPreferenceOptions(i18n.t("errors.loadPreferenceOptions")),
     nutritionRequests.fetchSolverConfigDefinitions(i18n.t("errors.loadSolverConfig")),
     nutritionRequests.fetchFertilizerCompKeys(i18n.t("errors.loadFertilizerSchema")),
     nutritionRequests.fetchFertilizers(i18n.t("errors.loadFertilizers")),
@@ -393,7 +394,7 @@ async function init() {
   });
   shell.mount();
   showStartupDashboard();
-  const preferencesRequest = api.loadPreferences();
+  const preferencesRequest = preferenceApi.loadPreferences();
   const resourcesRequest = loadStartupResources();
   const snapshotRequest = snapshotStore.restore().then(
     snapshot => ({ snapshot }),
