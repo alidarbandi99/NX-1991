@@ -1,4 +1,5 @@
 """Regression checks for owner laboratory evidence; never a potable-water approval."""
+
 import json
 from pathlib import Path
 
@@ -9,7 +10,7 @@ WATER = json.loads((ROOT / "irrigation-water" / "measurements.json").read_text(e
 SOIL = json.loads((ROOT / "soil" / "measurements.json").read_text(encoding="utf-8"))["records"]
 
 
-@pytest.mark.parametrize("record", WATER, ids=[f'{r["id"]}-{r["unit"]}' for r in WATER])
+@pytest.mark.parametrize("record", WATER, ids=[f"{r['id']}-{r['unit']}" for r in WATER])
 def test_owner_water_reference_preserves_measurement_basis(record):
     assert record["unit"] in {"mg/L", "meq/L"}
     assert 0 < record["ph"] <= 14
