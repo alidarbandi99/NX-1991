@@ -1,3 +1,33 @@
+.btn--solver-primary {
+  min-height: 2.45rem;
+  padding-inline: calc(var(--space-4) * 2);
+  border: 1px solid var(--app-button-bg);
+  color: var(--app-primary-button-text);
+  background: var(--app-button-bg);
+  box-shadow: var(--app-control-shadow);
+  font-weight: var(--ag-type-weight-800);
+}
+
+.btn--solver-primary:hover,
+.btn--solver-primary:focus-visible {
+  background: var(--app-button-hover);
+}
+
+.block-heading .btn--solver-primary {
+  flex: 0 0 auto;
+  min-height: 2.15rem;
+  padding-inline: calc(var(--space-4) * 1.5);
+  white-space: nowrap;
+}
+
+#fertilizerEditorTable.grid--fertilizer-editor .col-solver-max {
+  width: 8rem;
+}
+
+.inline-actions #solverAllowedFromRecipe {
+  white-space: nowrap;
+}
+
 #waterSection {
   width: min(100%, var(--workspace-form-measure));
   margin-inline: 0 auto;

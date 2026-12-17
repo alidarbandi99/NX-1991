@@ -1,4 +1,4 @@
-name: AGR-001 active bank acceptance
+name: AGR-001 active and reference bank acceptance
 on:
   push:
     branches: [main]
@@ -7,6 +7,8 @@ on:
       - 'data/nutrition/fertilizers.csv'
       - 'tests/fixtures/catalogue-evidence/agr001_bank_manifest.json'
       - 'tests/test_agr001_bank.py'
+      - 'tests/fixtures/catalogue-evidence/agr001_reference_bank_review.json'
+      - 'tests/test_agr001_reference_bank.py'
       - '.github/workflows/agr001-bank.yml'
   workflow_dispatch:
 permissions:
@@ -14,7 +16,7 @@ permissions:
 jobs:
   bank:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -28,3 +30,6 @@ jobs:
       - env:
           PYTHONPATH: 'src:.'
         run: python -m pytest -s -q tests/test_agr001_bank.py tests/test_nutrient_solution_profiles.py tests/test_agrinest_lab_21666.py
+      - env:
+          PYTHONPATH: 'src:.'
+        run: python -m pytest tests/test_agr001_reference_bank.py -s -q
