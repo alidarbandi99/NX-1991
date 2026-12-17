@@ -85,7 +85,7 @@ def test_owner_real_water_to_farmer_document(api_client, record, mode, count):
         assert not doc["verified"]
     if plan:
         scopes = {child.get("scope") for child in sections["preparation"]["children"]}
-        assert set(tank["id"] for tank in plan["tanks"]) <= scopes
+        assert {tank["id"] for tank in plan["tanks"]} <= scopes
     if destination := os.environ.get("AGRINEST_OWNER_REPORT_OUTPUT"):
         folder = Path(destination)
         folder.mkdir(parents=True, exist_ok=True)
