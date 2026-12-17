@@ -111,6 +111,7 @@ def test_controller_inventory_exposes_missing_and_duplicate_exports(tmp_path):
     for name in (
         "api/app.py",
         "api/industrial/__init__.py",
+        "api/nutrition/__init__.py",
         "frontend/app/nutrition/api_v1.js",
         "frontend/app/industrial/api_v1.js",
         "frontend/app/api.js",

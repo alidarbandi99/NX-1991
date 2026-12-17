@@ -2438,7 +2438,7 @@ def nutrition_controller_inventory(root, js_paths):
         path = re.sub(r"\$\{encodeURIComponent\(\w+\)\}", "{}", path)
         return re.sub(r"\{[^{}]+\}", "{}", path)
 
-    for relative in ("api/app.py", "api/industrial/__init__.py"):
+    for relative in ("api/app.py", "api/industrial/__init__.py", "api/nutrition/__init__.py"):
         tree = ast.parse((root / relative).read_text(encoding="utf-8"))
         for node in tree.body:
             if not isinstance(node, FUNCTIONS):

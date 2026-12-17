@@ -30,6 +30,7 @@
 - `src/horticalc/nutrition/equilibrium_v1.py`
 - `frontend/app/nutrition/water_v1.js`
 - `frontend/app/nutrition/material_v1.js`
+- `api/nutrition/__init__.py`
 - `api/nutrition/payload_v1.py`
 - `frontend/app/nutrition/preparation_v1.js`
 

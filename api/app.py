@@ -21,12 +21,19 @@ from pydantic import BaseModel, Field, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from api.industrial import acid_bank_schema as acid_bank_schema
 from api.industrial import router as industrial_router
+from api.industrial import stock_settings_migration as stock_settings_migration
 from api.industrial.payload_v1 import AcidCatalogueRequest as AcidCatalogueRequest
 from api.industrial.payload_v1 import StockPlanRequest as StockPlanRequest
 from api.industrial.payload_v1 import StockPlanResponse as StockPlanResponse
 from api.industrial.payload_v1 import StockSettingsMigrationRequest as StockSettingsMigrationRequest
 from api.industrial.preparation_v1 import plan_preparation_v1
+from api.nutrition import fertilizer_chemistry_identities as fertilizer_chemistry_identities
+from api.nutrition import fertilizer_comp_keys as fertilizer_comp_keys
+from api.nutrition import fertilizer_families as fertilizer_families
+from api.nutrition import solver_config_schema as solver_config_schema
+from api.nutrition import router as nutrition_router
 from api.nutrition.payload_v1 import MAX_COLLECTION_ITEMS as MAX_COLLECTION_ITEMS
 from api.nutrition.payload_v1 import MAX_MAPPING_ITEMS as MAX_MAPPING_ITEMS
 from api.nutrition.payload_v1 import MAX_NAME_LENGTH as MAX_NAME_LENGTH
@@ -63,10 +70,12 @@ from horticalc.activation import (
 from horticalc.industrial.injection_session import SessionPreviewSettings as SessionPreviewSettings
 from horticalc.industrial.injection_trace import SessionTraceSettings as SessionTraceSettings
 from horticalc.industrial.stock_acid import AcidProduct as AcidProduct
-from horticalc.industrial.stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
+from horticalc.industrial.stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
+from horticalc.industrial.stock_acid import WaterAcidAdvice as WaterAcidAdvice
 from horticalc.industrial.stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
 from horticalc.industrial.stock_models import InjectionSettings as InjectionSettings
-from horticalc.industrial.stock_models import StockSettings, StockWater, migrate_stock_settings
+from horticalc.industrial.stock_models import StockSettings, StockWater
+from horticalc.industrial.stock_models import migrate_stock_settings as migrate_stock_settings
 from horticalc.industrial.stock_solubility import stock_material_solubility_evidence
 from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS, Fertilizer
 from horticalc.nutrition.data_io import (
@@ -101,11 +110,11 @@ from horticalc.nutrition.material_quality import (
     chemical_catalogue_identity,
     fertilizer_catalogue_id,
     is_custom_catalogue_id,
-    material_families,
+    material_families as material_families,
     material_family,
     new_custom_catalogue_id,
     normalize_label_percent,
-    reference_identities,
+    reference_identities as reference_identities,
     validate_assay_mass,
     validate_catalogue_id,
     validate_identity_declaration,
@@ -124,7 +133,8 @@ from horticalc.nutrition.recommendation import (
     solve_nutrition,
 )
 from horticalc.nutrition.solution_chemistry import validate_solution_chemistry_schema
-from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS, validate_solver_config
+from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS as SOLVER_CONFIG_DEFINITIONS
+from horticalc.nutrition.solver_config import validate_solver_config
 from horticalc.nutrition.solver_history import (
     DEFAULT_SOLVER_HISTORY_LIMIT,
     MAX_SOLVER_HISTORY_LIMIT,
@@ -545,6 +555,7 @@ def load_app_data() -> None:
 app.include_router(plant_tissue_router)
 app.include_router(science_router)
 app.include_router(industrial_router)
+app.include_router(nutrition_router)
 
 
 @app.get("/health")
@@ -568,28 +579,9 @@ def activate_launcher(
     return Response(status_code=204)
 
 
-@app.get("/schema/fertilizer-comp-keys")
-def fertilizer_comp_keys() -> dict:
-    return {"keys": COMP_COLS}
-
-
-@app.get("/schema/solver-config")
-def solver_config_schema() -> dict:
-    return {"definitions": list(SOLVER_CONFIG_DEFINITIONS)}
-
-
 @app.get("/schema/preferences")
 def preference_schema() -> dict[str, Any]:
     return PREFERENCE_OPTIONS
-
-
-@app.get("/schema/acid-bank")
-def acid_bank_schema() -> dict:
-    """Expose the actual validated acid types for each use, not commercial assays."""
-    return {
-        "irrigation": IrrigationAcidAdvice.model_json_schema()["properties"]["chemical"]["enum"],
-        "preparation": WaterAcidAdvice.model_json_schema()["properties"]["chemical"]["enum"],
-    }
 
 
 @app.get("/schema/units")
@@ -788,19 +780,6 @@ def browser_fertilizer_references(payload: dict[str, Any]) -> dict:
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"stable": stable, "restored": restored}
-
-
-@app.get("/fertilizers/families")
-def fertilizer_families() -> list[dict]:
-    return material_families()
-
-
-@app.get("/fertilizers/chemistry-identities")
-def fertilizer_chemistry_identities() -> list[dict]:
-    return reference_identities()
-
-
-_catalogue_write_lock = threading.RLock()
 
 
 @app.post("/fertilizers/acid-products")
@@ -1270,14 +1249,6 @@ def _calculation_inputs(
         "urea_as_nh4": payload.urea_as_nh4,
     }
     return _resolve_active_catalogue_references(recipe), water_mg_l, osmosis_percent, ro_mg_per_l
-
-
-@app.post("/stock-solutions/migrate-settings", response_model=StockSettings)
-def stock_settings_migration(payload: StockSettingsMigrationRequest) -> StockSettings:
-    try:
-        return migrate_stock_settings(payload.settings)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 def _nutrition_stock_settings(settings: StockSettings) -> StockSettings:

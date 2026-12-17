@@ -5,6 +5,7 @@ import threading
 
 from fastapi import APIRouter, HTTPException, Request
 
+from api.industrial.payload_v1 import StockSettingsMigrationRequest
 from horticalc.industrial.industrial_monitor import (
     ConnectionProbeConfig,
     WiredMonitorRequest,
@@ -22,6 +23,8 @@ from horticalc.industrial.injection_gateway import (
     simulation_request_transfer,
 )
 from horticalc.industrial.modbus_read import ModbusReadRequest, review_modbus_read
+from horticalc.industrial.stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
+from horticalc.industrial.stock_models import StockSettings, migrate_stock_settings
 
 router = APIRouter()
 
@@ -120,3 +123,22 @@ def convert_flowmeter_sample(payload: FlowmeterSample) -> dict:
         return payload.convert()
     except (ValueError, OverflowError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/schema/acid-bank")
+def acid_bank_schema() -> dict:
+    """Expose the actual validated acid types for each use, not commercial assays."""
+    return {
+        "irrigation": IrrigationAcidAdvice.model_json_schema()["properties"]["chemical"]["enum"],
+        "preparation": WaterAcidAdvice.model_json_schema()["properties"]["chemical"]["enum"],
+    }
+
+
+
+@router.post("/stock-solutions/migrate-settings", response_model=StockSettings)
+def stock_settings_migration(payload: StockSettingsMigrationRequest) -> StockSettings:
+    try:
+        return migrate_stock_settings(payload.settings)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
