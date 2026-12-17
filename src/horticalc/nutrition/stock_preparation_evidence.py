@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from ..snapshot_identity import material_fingerprint as material_fingerprint
+from .chemistry import material_fingerprint as material_fingerprint
 from ..snapshot_identity import snapshot_fingerprint
 
 

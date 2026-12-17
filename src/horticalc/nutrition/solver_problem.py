@@ -9,7 +9,7 @@ from typing import Any, Dict, List
 import numpy as np
 
 from ..validation import non_negative_float, percentage_float, positive_float, unique_strings
-from ..water_evidence import WaterValue, validate_water_values
+from .water_evidence import WaterValue, validate_water_values
 from .chemistry import (
     ALLOWED_TARGET_KEYS,
     FERTILIZER_N_FORM_OUTPUT_KEYS,

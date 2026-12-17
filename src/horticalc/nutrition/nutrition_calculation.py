@@ -5,7 +5,8 @@ from math import isclose, isfinite
 from typing import Dict
 
 from ..validation import non_negative_float, positive_float, unique_strings
-from ..water_evidence import WaterValue, evidence_status, validate_water_values
+from ..validation import measurement_status as evidence_status
+from .water_evidence import WaterValue, validate_water_values
 from .chemistry import (
     ALLOWED_TARGET_KEYS,
     COMP_COLS,

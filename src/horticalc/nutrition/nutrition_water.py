@@ -6,7 +6,7 @@ from math import isclose
 from typing import Dict
 
 from ..validation import non_negative_float, percentage_float
-from ..water_evidence import WaterValue, quantified_water
+from .water_evidence import WaterValue, quantified_water
 from .chemistry import WATER_PROFILE_KEYS
 from .nutrient_conversion import element_rule, element_to_form_mg_l, hco3_from_caco3, hco3_from_kh, p2o5_from_po4
 

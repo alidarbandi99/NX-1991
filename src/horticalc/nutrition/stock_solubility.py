@@ -11,7 +11,7 @@ from math import isclose, isfinite
 
 from .assay_v1 import assay_fingerprint, audit_material, catalogue_reference_material, material_family
 from .equilibrium_v1 import validate_temperature_order
-from ..snapshot_identity import material_fingerprint
+from .chemistry import material_fingerprint
 
 
 @lru_cache(maxsize=1)

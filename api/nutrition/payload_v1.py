@@ -14,7 +14,7 @@ from api.science_payload import InputNumber as InputNumber
 from api.science_payload import reject_scientific_bool as _reject_scientific_bool
 from horticalc.nutrition.stock_models import StockSettings
 from horticalc.nutrition.stock_acid import AcidProduct, SupplementalAcidProduct
-from horticalc.water_evidence import WaterValue
+from horticalc.nutrition.water_evidence import WaterValue
 
 MAX_TEXT_LENGTH = 4_000
 

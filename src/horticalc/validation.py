@@ -49,3 +49,31 @@ def unique_strings(values: Iterable[object], field_name: str) -> list[str]:
     if duplicates:
         raise ValueError(f"{field_name} must not contain duplicates: {duplicates}")
     return normalized
+
+
+def parse_measured_value(value: object, key: str) -> float | str | None:
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        raise ValueError(f"Invalid value for {key}")
+    if isinstance(value, str):
+        token = value.strip()
+        if token.casefold() in {"unknown", "not measured", "nd"}:
+            return "unknown"
+        if token.casefold() == "trace":
+            return "Trace"
+        if token.startswith("<"):
+            limit = positive_float(token[1:].strip(), key)
+            # Keep the existing canonical form only when it round-trips exactly.
+            # The default :g format otherwise silently rounds to six digits.
+            compact = f"{limit:g}"
+            return "<" + (compact if float(compact) == limit else repr(limit))
+    return non_negative_float(value, key)
+
+
+def measurement_status(value: float | str | None) -> str:
+    if value is None or value == "unknown":
+        return "unknown"
+    if isinstance(value, str):
+        return "below_detection_limit" if value.startswith("<") else "trace"
+    return "explicit_zero" if value == 0 else "reported_value"

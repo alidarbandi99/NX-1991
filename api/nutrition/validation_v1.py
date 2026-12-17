@@ -10,7 +10,7 @@ from fastapi import HTTPException
 from horticalc.nutrition.solver_config import validate_solver_config
 from api.nutrition.resource_files_v1 import yaml_filename
 from horticalc.validation import non_negative_float, percentage_float, unique_strings
-from horticalc.water_evidence import WaterValue, WaterValueError, validate_water_values
+from horticalc.nutrition.water_evidence import WaterValue, WaterValueError, validate_water_values
 
 
 def validated_float_mapping(

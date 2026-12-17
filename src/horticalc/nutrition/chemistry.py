@@ -1,11 +1,36 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from typing import Any, Dict
 
-from ..water_species import ALLOWED_WATER_KEYS as ALLOWED_WATER_KEYS
-from ..water_species import OXIDE_FERTILIZER_COLS as OXIDE_FERTILIZER_COLS
-from ..water_species import TRACE_ELEMENT_KEYS as TRACE_ELEMENT_KEYS
+OXIDE_FERTILIZER_COLS = ("P2O5", "K2O", "CaO", "MgO", "Na2O")
+
+
+TRACE_ELEMENT_KEYS = ("Fe", "Mn", "Cu", "Zn", "B", "Mo")
+
+
+ALLOWED_WATER_KEYS = {
+    "NH4",
+    "NO3",
+    "PO4",
+    "P",
+    "SO4",
+    "S",
+    "K",
+    "Ca",
+    "Mg",
+    "Na",
+    "Cl",
+    "HCO3",
+    "CO3",
+    "CaCO3",
+    "KH",
+    *TRACE_ELEMENT_KEYS,
+    *OXIDE_FERTILIZER_COLS,
+    "SiO2",
+}
 
 
 @dataclass(frozen=True)
@@ -117,3 +142,15 @@ OXIDE_ELEMENT_FORMS: tuple[str, ...] = tuple(OXIDE_ELEMENT_RULES)
 OTHER_ELEMENT_FORMS: tuple[str, ...] = tuple(FORM_ELEMENT_RULES)
 DEFAULT_PORTFOLIO_MACRO_KEYS = ("P", "K", "Ca", "Mg", "Si")
 DEFAULT_PORTFOLIO_MICRO_KEYS = TRACE_ELEMENT_KEYS
+
+
+def material_fingerprint(material) -> str:
+    definition = {
+        "name": material.name,
+        "liquid": material.liquid,
+        "weight_factor": float(material.weight_factor),
+        "comp": {key: float(value) for key, value in material.comp.items() if value},
+    }
+    if material.chemistry_identity is not None:
+        definition["chemistry_identity"] = material.chemistry_identity
+    return hashlib.sha256(json.dumps(definition, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()

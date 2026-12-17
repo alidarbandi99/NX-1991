@@ -22,7 +22,8 @@ from horticalc.nutrition.solver_history import (
     solver_history_summaries,
 )
 from horticalc.nutrition.paths import user_solver_history_path
-from horticalc.snapshot_identity import material_fingerprint, snapshot_fingerprint
+from horticalc.nutrition.chemistry import material_fingerprint
+from horticalc.snapshot_identity import snapshot_fingerprint
 
 
 def create_history_router(*, history_path, history_limit, current_fertilizers):

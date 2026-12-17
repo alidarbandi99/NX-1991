@@ -31,11 +31,11 @@ from ..reference_io import _load_yaml as _load_yaml
 from ..reference_io import _require_finite_numbers as _require_finite_numbers
 from ..reference_io import load_molar_masses as load_molar_masses
 from ..reference_io import safe_load_yaml as safe_load_yaml
-from ..snapshot_identity import material_fingerprint
+from .chemistry import material_fingerprint
 from ..validation import finite_float as _finite_float
 from ..validation import percentage_float as _percentage_float
 from ..validation import positive_float as _positive_float
-from ..water_evidence import WaterValue, validate_water_values
+from .water_evidence import WaterValue, validate_water_values
 from .chemistry import COMP_COLS
 from .chemistry import Fertilizer as Fertilizer
 from .material_quality import _chemical_catalogue_ids, fertilizer_catalogue_id
