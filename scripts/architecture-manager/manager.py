@@ -182,6 +182,32 @@ def service_inventory(files, owners, central, edges, issue):
     }
 
 
+def review_contracts(issues, files):
+    """Keep raw findings visible. Drift in either endpoint reopens the contract."""
+    registry = PROFILE["reviewed_contracts_v1"]
+    reviews = {}
+    for item in issues:
+        proof = registry["sites"].get(item["id"])
+        if not proof or proof["sources"][0] != item["path"]:
+            continue
+        if not all(path in files and files[path] == registry["sha256"].get(path) for path in proof["sources"]):
+            continue
+        kind = item["kind"]
+        if kind == "cross-domain-interface-review":
+            edge = item["evidence"]
+            if (
+                not item["known_public"]
+                or item["interface_status"] != "declared-symbol"
+                or edge["to"] not in proof["sources"]
+                or not edge["bindings"]
+            ):
+                continue
+        elif kind not in {"generated-asset-review", "dynamic-reference-review", "token-definition-review"}:
+            continue
+        reviews[item["id"]] = dict(disposition="CONTRACT", **proof)
+    return reviews
+
+
 def scan(root):
     files = inventory(root)
     issues = []
@@ -626,7 +652,10 @@ def scan(root):
         }.items():
             if re.search(pattern, path):
                 layers[layer].append(path)
+    contracts = review_contracts(issues, files)
     summary = {
+        "unresolved": sum(i["id"] not in contracts for i in issues),
+        "reviewed_contracts": len(contracts),
         "files": len(files),
         "owner_file_counts": dict(collections.Counter(file_owners.values())),
         "central_service_file_counts": {k: len(v) for k, v in central.items()},
@@ -679,6 +708,7 @@ def scan(root):
         "acceptance": summary["acceptance"],
     }
     return {
+        "contracts": contracts,
         "metrics": metrics,
         "summary": summary,
         "files": files,
@@ -927,7 +957,7 @@ def main():
                     "token_changes": token_changes,
                     "rejected": rejected,
                     "protected_unchanged": unchanged,
-                    "remaining_review_candidates": len(after["issues"]),
+                    "remaining_review_candidates": after["summary"]["unresolved"],
                     "source_unchanged": True,
                 }
         elif args.mode in ("verify", "guard"):

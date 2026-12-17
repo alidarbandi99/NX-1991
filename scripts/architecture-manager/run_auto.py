@@ -62,7 +62,8 @@ def main():
                     "pass": number,
                     "moves": len(repair["moves"]),
                     "token_edits": changes,
-                    "review_candidates": result["summary"]["issues"],
+                    "raw_findings": result["summary"]["issues"],
+                    "review_candidates": result["summary"]["unresolved"],
                 }
             )
             for key in ("token_changes", "rejected"):
@@ -70,9 +71,7 @@ def main():
             aggregate["moves"].update(repair["moves"])
             current = target
             if not changes and not repair["moves"]:
-                stop = (
-                    "fixed_point_with_review" if result["summary"]["issues"] else "fixed_point_no_heuristic_candidates"
-                )
+                stop = "fixed_point_with_review" if result["summary"]["unresolved"] else "fixed_point_no_open_reviews"
                 break
         result["repair"].update(aggregate)
         result["automation"] = {

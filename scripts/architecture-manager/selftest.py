@@ -58,13 +58,25 @@ with tempfile.TemporaryDirectory() as td:
     )
     out = t / "repaired"
     after = t / "after.json"
+    # A nutrition consumer must block relocation into a private climate path.
+    denied = t / "denied.json"
+    run("repair", src, "--output", t / "invalid", "--report", denied, "--moves", m, "--auto-tokens", expected=2)
+    rollback = json.loads(denied.read_text())["repair"]
+    assert rollback["status"] == "ROLLED_BACK"
+    assert any(error[0] == "private-path-import" for error in rollback["new_errors"])
+    assert not (t / "invalid").exists()
+    # Exercise the successful rewrite with a real same-domain consumer.
+    probe = src / "frontend/app/nutrition_demo.js"
+    put(src, "frontend/app/climate/demo.js", probe.read_text().replace("./climate_probe.js", "../climate_probe.js"))
+    probe.unlink()
+    run("audit", src, "--report", before)
     run("repair", src, "--output", out, "--report", after, "--moves", m, "--auto-tokens")
     r = json.loads(after.read_text())
     assert r["repair"]["status"] == "COPIED_AND_STATICALLY_CHECKED"
     assert r["repair"]["moves"]
     assert r["repair"]["protected_unchanged"]
     assert '"../formatting.js"' in (out / "frontend/app/climate/climate_probe.js").read_text()
-    assert '"./climate/climate_probe.js"' in (out / "frontend/app/nutrition_demo.js").read_text()
+    assert '"./climate_probe.js"' in (out / "frontend/app/climate/demo.js").read_text()
     assert "var(--ag-type-size-12px, 12px)" in (out / "frontend/styles/soil-mobile.css").read_text()
     assert (src / "frontend/app/climate_probe.js").exists()
     assert not (src / "frontend/app/climate/climate_probe.js").exists()
