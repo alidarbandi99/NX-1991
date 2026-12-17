@@ -1,14 +1,21 @@
 # AGENTS — mandatory owner rules
 
+# 🛑 FORBIDDEN / ممنوع — OWNER ORDER
+
+- No scattered code, private or public cross-domain calls, unapproved bridges, shared PDF/report engines, circular dependencies or parallel scientific engines. Repair actual source within its existing owner.
+- Exactly one central master and nine domain maps, in reports only. No extra master maps or development reports in main. No routine report-writing. A short commit message is enough; necessary documents only in the existing external owner location with explicit approval. Do not distribute Git history or reports with the product.
+- This is practical agricultural software, not an AI laboratory or research project. Finish a domain using validated equations, documented nominal data, applicable safety limits and finite software regression. No new laboratory tests, COA, university comparisons or perfect physical prediction as completion conditions. Close completed work; reopen only for a reproducible material defect or owner instruction. No research queues or progress narratives.
+- User-facing language must be concise, actionable and professional. No research disclaimers, repeated caveats, defeatist filler or AI development commentary. Preserve actual missing-input indicators and necessary safety/error messages; never fabricate values or suppress real safety limits. No changing tests to claim completion.
+
 ## Authority and change control
 
 - Ali/main is the only authorized product source. No ChatGPT Library, predecessor repositories, alternate source snapshots, parallel engine, solver, database or runtime. Never force push. Verify live HEAD and use scoped reversible commits. Preserve concurrent work. Releases, builds or physical commissioning require the applicable owner authorization.
-- Before changes read the [master architecture](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/AGRINEST-MASTER-ARCHITECTURE-FA.md), the relevant domain contract linked there and, for nutrition, the [nutrition contract](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/docs/NUTRITION-MASTER-ARCHITECTURE-FA.md). Explicit current owner instructions and actual source supersede historical plans.
+- Before changes read the [master architecture](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/AGRINEST-MASTER-ARCHITECTURE-FA.md), the relevant domain contract linked there and, for nutrition, the [nutrition contract](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/frontend/app/nutrition/MASTER-ARCHITECTURE-FA.md). Explicit current owner instructions and actual source supersede historical plans.
 - Work from actual source, reproduce defects, correct root causes and validate with real regression. Do not invent passing results, suppress checks, weaken assertions, tolerances, safety or accepted features. Report blockers and skipped verification accurately. A static count is not functional acceptance.
 
 ## Scientific and product integrity
 
-- One scientific core, src/horticalc; API and frontend are adapters. Each domain owns its scientific logic, API, controller, HTML, CSS, JS, state, validation, data and report/PDF content in its existing owner locations. No private cross-domain imports, duplicate engines or new dispersion. Use only explicit public versioned contracts and the twelve shared domain-neutral services. Shared rendering, pagination, printing, units, formatting, clipboard, six-language translation, palette, typography, shell and navigation remain central.
+- Each domain exclusively owns all scientific logic, API, UI, state, data, reports, PDF generation, printing and pagination. No shared reporting/PDF service. Only domain-neutral primitives such as typography, palette, language, transport, storage, DOM, generic graphics and download are central.
 - Preserve original/user targets (including the 88 baseline profiles), source values, units, provenance, identity and purpose. Stable full chemical assay, N forms, oxide/element basis, hydrate and physical state are primary; never merge by brand or NPK alone. Preserve user records and explicit migrations with numerical equivalence.
 - Preserve independent dose reconstruction, mass/charge balance, applicability, feasibility, compatibility, unknown/Trace distinction and hard safety constraints. Manual advisory limits may warn without changing doses. Never alter scientific limits to pass tests. Published nominal composition suffices for software acceptance; do not invent data or claim physical validation. COA, new samples and physical commissioning are not software acceptance prerequisites.
 - One PLC architecture with explicit simulated/read-only/physical states. No physical commands or unlocked dispatch without independent commissioning and qualified safety approval. Preserve interlocks, watchdog, timestamps, identity, replay, acknowledgement and no automatic restart after stop.
@@ -16,10 +23,9 @@
 
 ## Laboratory and nutrition ownership
 
-- Nutrition owns source-water entry/analysis, formulas, calculations and farmer manual reports. Industrial preparation, tanks, injection and PLC review are explicit farmer-selected continuation, not automatic physical commands.
-- Soil and tissue laboratories own their independent inputs, interpretation, records and farmer reports. Only explicit, default-off validated public context may transfer to nutrition. Soil/tissue transfer controls remain visible but inactive until the scientific credit model and integration are complete and validated; nutrition source water is unaffected. Turning off context never deletes laboratory reports. Diagnostic priority is not a nutrient dose credit; no unvalidated subtraction or draft bypass.
-- When authorized context is enabled, preserve evidence, advisory and applied optimizer priorities in the downloadable manual report; offer review of the same result without substituting old stock recipes or unlocking unapproved drafts.
-- Independent water, climate and atlas do not feed nutrition, tanks or PLC. Dashboard summaries are read-only display.
+- Nutrition owns its source water and calculations. Industrial owns its independent preparation and injection. No bridge between them is authorized.
+- The only permitted future bridges are soil and tissue to nutrition; both locked OFF at UI and API until explicit owner authorization and validation. Turning off context never deletes laboratory reports. Diagnostic priority is not a nutrient dose credit; no unvalidated subtraction or draft bypass.
+- All other inter-domain data/control bridges are forbidden. Public API status does not authorize a bridge. Independent page navigation is allowed.
 
 ## Product UI and engineering
 

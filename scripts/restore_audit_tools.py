@@ -10,32 +10,34 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = "cd0c949337732ed744dc3c94ebb832b2c2b50cda"
-DOCUMENT_REVISION = "1f2e964d7d120dab696af407aadd85d8aa9f9080"
+DOCUMENT_REVISION = "af969f20494f6c6f3c58e61fd6b5f9514f31fb60"
 DOCUMENT_FILES = {
     ".github/release-notes/v0.6.8.md": "f10448d1fc965a7d4739ab45da4a1fe6fc48752e",
-    "AGRINEST-MASTER-ARCHITECTURE-FA.md": "9ceb849b678d7620ffe4f7875a1cc7a534e5273d",
+    "AGRINEST-MASTER-ARCHITECTURE-FA.md": "43b967e44d75c61ee62b0b3cc0f7efff5851737a",
     "CONTRIBUTING.md": "f319cfcd0f6f9b073a1634e18f12baafe0fea413",
     "RELEASE.md": "371eddf33db5c3d41278d2f1365deef02d79c8e9",
-    "docs/NUTRITION-MASTER-ARCHITECTURE-FA.md": "3602ef64fca14198ae5d9ee1f1b9a12975c1b436",
     "docs/api.md": "917e04c96430777929f77fb76fc0257ab18ebdce",
-    "docs/architecture-map-fa.svg": "aee137740c17b434443e2d4081977c8b62432ca9",
     "docs/architecture.md": "d4da56b07f3c5a95543d5f8cd2801ca89c7e87d1",
     "docs/cli.md": "04d2ce80bf454124ed2bec4affaa2d73a5d7b880",
     "docs/data-formats.md": "9d1ce44dabe564246aac0a732998bfdce98a725b",
     "docs/ec.md": "43ee0c8136bda786e52e621a4bb937ca159a9470",
     "docs/solver.md": "7b92fea791699292f899390b805e1364396d42c7",
     "docs/usage.md": "bec2881502455093bd2597b02212804b3f3181e5",
-    "frontend/app/MASTER-ARCHITECTURE-FA.md": "e47b848e392ecc5fdddca5028a3353d61b30c2b2",
-    "frontend/app/atlas/MASTER-ARCHITECTURE-FA.md": "e6aa62d12b66785a2d1641387ef2e9cc0ec5a8d8",
-    "frontend/app/climate/MASTER-ARCHITECTURE-FA.md": "a32753d4d52c4ee68457859da1bd6a8654e1770f",
-    "frontend/app/dashboard/MASTER-ARCHITECTURE-FA.md": "e67b2e9a781af94e547574bd7cd4b58716f5f49b",
-    "frontend/app/industrial/MASTER-ARCHITECTURE-FA.md": "dfee748b5fccc43dc5510fc104b4f98f925c0dfd",
-    "frontend/app/nutrition/MASTER-ARCHITECTURE-FA.md": "cbf4812b4f70c638bc340efc3f3f1017d6964a23",
-    "frontend/app/settings/MASTER-ARCHITECTURE-FA.md": "d5ec9f26f7be3ac644359befa01a966b6297b479",
-    "frontend/app/soil/MASTER-ARCHITECTURE-FA.md": "fd9a692d496bcb847aaef543ef8831802a9234e5",
-    "frontend/app/tissue/MASTER-ARCHITECTURE-FA.md": "76278d9b6a42f2212b35a640539d86e1bd0cfd51",
-    "frontend/app/water/MASTER-ARCHITECTURE-FA.md": "8b53f6364b5b25cddbd4df206f346ead471089ec",
+    "frontend/app/atlas/MASTER-ARCHITECTURE-FA.md": "2c4c6e04ac1b7714bb61903f6a00b568c9e8cbf1",
+    "frontend/app/climate/MASTER-ARCHITECTURE-FA.md": "1256b85df4a934ca0768dd8e67e01c25501b049e",
+    "frontend/app/dashboard/MASTER-ARCHITECTURE-FA.md": "7291dc05418ae5825b903bec4c85a4e41fcf675a",
+    "frontend/app/industrial/MASTER-ARCHITECTURE-FA.md": "69ca8bacd5febf4e5d7c78a6b3a1eb0bffca9427",
+    "frontend/app/nutrition/MASTER-ARCHITECTURE-FA.md": "987ab388e8232bd85e4c68d54cdbd4d1d1ca2ce8",
+    "frontend/app/settings/MASTER-ARCHITECTURE-FA.md": "33eb0bd334eb6e43358d3ef79ecbf524854a711b",
+    "frontend/app/soil/MASTER-ARCHITECTURE-FA.md": "1237811d8919f1100bbce335e57e6c32af5585a5",
+    "frontend/app/tissue/MASTER-ARCHITECTURE-FA.md": "984380eedaf67622fc6e525398b59f6b8f961066",
+    "frontend/app/water/MASTER-ARCHITECTURE-FA.md": "dbb4b5867201c334a51465ffafd11095067d5afd",
     "tests/fixtures/npktools_reference/README.md": "74d9b4dc4e6501075b61041d3143d8f7581bef34",
+}
+RETIRED_DOCUMENTS = {
+    "docs/NUTRITION-MASTER-ARCHITECTURE-FA.md": "3602ef64fca14198ae5d9ee1f1b9a12975c1b436",
+    "docs/architecture-map-fa.svg": "aee137740c17b434443e2d4081977c8b62432ca9",
+    "frontend/app/MASTER-ARCHITECTURE-FA.md": "e47b848e392ecc5fdddca5028a3353d61b30c2b2",
 }
 FILES = {
     "scripts/acid_capacity_smoke_helpers.cjs": "f2ca413e8fc9b8492527a2d59bc06783bc5ae2e1",
@@ -206,6 +208,10 @@ def restore_documents() -> None:
     """Read pinned documentation for engineering checks only, never runtime."""
     checkout = ROOT / ".reports-checkout"
     destination = checkout / "reports"
+    for name, digest in RETIRED_DOCUMENTS.items():
+        retired = destination / name
+        if retired.is_file() and not retired.is_symlink() and blob_id(retired.read_bytes()) == digest:
+            retired.unlink()
     missing = []
     for name, digest in DOCUMENT_FILES.items():
         path = destination / name
