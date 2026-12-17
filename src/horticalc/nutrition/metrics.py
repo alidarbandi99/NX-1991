@@ -2,12 +2,16 @@ from __future__ import annotations
 
 from dataclasses import asdict, is_dataclass
 from decimal import ROUND_HALF_UP, Decimal
-from typing import TYPE_CHECKING, Mapping
+from typing import Mapping, Protocol
 
 from .chemistry import OXIDE_TOTAL_KEYS
 
-if TYPE_CHECKING:
-    from .nutrition_calculation import CalcResult
+
+class _MetricSource(Protocol):
+    """Only elemental and oxide concentrations are needed by the formatter."""
+
+    elements_mg_l: dict[str, float]
+    oxides_mg_l: dict[str, float]
 
 
 def round0(value: float) -> int:
@@ -18,11 +22,13 @@ def round1(value: float) -> float:
     return float(Decimal(str(value)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
-def _get_sources(result: CalcResult | Mapping[str, object]) -> tuple[Mapping[str, float], Mapping[str, float]]:
+def _get_sources(result: _MetricSource | Mapping[str, object]) -> tuple[Mapping[str, float], Mapping[str, float]]:
     if is_dataclass(result):
         data = asdict(result)
     elif isinstance(result, Mapping):
         data = result
+    elif hasattr(result, "elements_mg_l") and hasattr(result, "oxides_mg_l") and not hasattr(result, "__dict__"):
+        return result.elements_mg_l, result.oxides_mg_l
     else:
         data = result.__dict__
 
@@ -41,7 +47,7 @@ def _sum_keys(keys: list[str], elements: Mapping[str, float], oxides: Mapping[st
     return total
 
 
-def format_npks(result: CalcResult | Mapping[str, object]) -> dict[str, str | dict[str, float | int]]:
+def format_npks(result: _MetricSource | Mapping[str, object]) -> dict[str, str | dict[str, float | int]]:
     elements, oxides = _get_sources(result)
 
     n_nh4 = float(elements.get("N_NH4", 0.0) or 0.0)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import Any, Protocol
 
 import numpy as np
 
@@ -11,8 +11,13 @@ from .chemistry import N_FORM_KEYS
 from .solver_config import resolve_solver_config
 from .solver_problem import ALWAYS_IGNORED_TARGETS, _fertilizer_element_contrib_per_g, _PreparedProblem
 
-if TYPE_CHECKING:
-    from .solver_result import SolveResult
+
+class _ReviewInput(Protocol):
+    """The review consumes a projection, without importing the result builder."""
+
+    fertilizers: list[dict[str, float | str]]
+    targets_mg_l: dict[str, float]
+    nutrient_diagnostics: dict[str, Any]
 
 
 def nutrient_bounds_exceeded(rows, scope):
@@ -68,7 +73,7 @@ def _price_result(doses, costs: dict[str, float], liters: float, status: str) ->
     return {"status": status, "total_cost": total, "cost_per_m3": total * 1000 / liters}
 
 
-def _review_manual_report(result: SolveResult) -> None:
+def _review_manual_report(result: _ReviewInput) -> None:
     """Eligibility for a manual diagnostic prescription never authorizes application."""
     diagnostics = result.nutrient_diagnostics
     feasibility = diagnostics["feasibility"]
@@ -94,7 +99,7 @@ def _review_manual_report(result: SolveResult) -> None:
     }
 
 
-def _prefer_balanced_macro_draft(baseline: SolveResult, candidate: SolveResult) -> bool:
+def _prefer_balanced_macro_draft(baseline: _ReviewInput, candidate: _ReviewInput) -> bool:
     """Select one dose set by its worst preventable relative macronutrient error."""
     candidate_review = candidate.nutrient_diagnostics["relative_minimax"]
     if candidate_review["status"] != "optimized" or not candidate.fertilizers:

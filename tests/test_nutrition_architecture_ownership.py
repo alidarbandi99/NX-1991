@@ -141,3 +141,17 @@ def test_nutrition_and_industrial_share_snapshot_identity():
     assert snapshot_identity.snapshot_fingerprint({}) == (
         "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
     )
+
+
+def test_metrics_accepts_a_projection_without_the_calculation_builder():
+    from horticalc.nutrition.metrics import format_npks
+
+    class Concentrations:
+        __slots__ = ("elements_mg_l", "oxides_mg_l")
+
+    source = Concentrations()
+    source.elements_mg_l = {"N_NO3": 120.0, "N_NH4": 11.0}
+    source.oxides_mg_l = {"P2O5": 35.0, "K2O": 190.0}
+    assert format_npks(source) == format_npks(
+        {"elements_mg_per_l": source.elements_mg_l, "oxides_mg_per_l": source.oxides_mg_l}
+    )
