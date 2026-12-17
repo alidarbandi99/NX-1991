@@ -74,7 +74,7 @@ def test_known_ph_conflict_is_avoided_without_assuming_unknown_ph_is_safe():
 
 
 def test_nominal_commercial_reference_is_guidance_not_approval():
-    from horticalc.industrial.stock_solubility import preparation_solubility_screen
+    from horticalc.nutrition.stock_solubility import preparation_solubility_screen
     from horticalc.nutrition.assay_v1 import audit_material
 
     material = load_fertilizers()["Yara Tera KRISTA MAP"]
@@ -92,7 +92,7 @@ def test_nominal_commercial_reference_is_guidance_not_approval():
 
 
 def test_mismatched_commercial_grade_is_not_assumed():
-    from horticalc.industrial.stock_solubility import stock_material_solubility_evidence
+    from horticalc.nutrition.stock_solubility import stock_material_solubility_evidence
 
     material = load_fertilizers()["K+S soluMOP Kaliumchlorid 60"]
     screen = stock_material_solubility_evidence(material, load_molar_masses())

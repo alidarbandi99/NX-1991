@@ -63,7 +63,7 @@ def test_real_tank_dose_checks_cold_reference_and_keeps_other_temperatures(api_c
 
 
 def test_outside_reference_never_becomes_complete():
-    from horticalc.industrial.stock_solubility import screen_stock_temperature_range
+    from horticalc.nutrition.stock_solubility import screen_stock_temperature_range
     from horticalc.industrial.stock_solutions import material_fingerprint
     from horticalc.nutrition.data_io import load_fertilizers
 
@@ -81,21 +81,21 @@ def test_outside_reference_never_becomes_complete():
 
 @pytest.mark.parametrize("temperatures", [(30, 20, 40), (10, 40, 30), (30, None, 20)])
 def test_direct_temperature_range_rejects_reversed_order(temperatures):
-    from horticalc.industrial.stock_solubility import screen_stock_temperature_range
+    from horticalc.nutrition.stock_solubility import screen_stock_temperature_range
 
     with pytest.raises(ValueError, match="Temperature must satisfy"):
         screen_stock_temperature_range("KNO₃", "g", 20, *temperatures, "unused")
 
 
 def test_stock_screen_rejects_unrepresentable_concentration():
-    from horticalc.industrial.stock_solubility import screen_stock_solubility
+    from horticalc.nutrition.stock_solubility import screen_stock_solubility
 
     with pytest.raises(ValueError, match="Invalid stock concentration"):
         screen_stock_solubility("KNO₃", "g", 10**400, 25, "unused")
 
 
 def test_stock_screen_rejects_overflowing_occupancy():
-    from horticalc.industrial.stock_solubility import _references, screen_stock_solubility
+    from horticalc.nutrition.stock_solubility import _references, screen_stock_solubility
 
     name = "KNO₃"
     fingerprint = _references()[name]["material_fingerprint"]

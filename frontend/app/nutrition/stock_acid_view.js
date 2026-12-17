@@ -1,4 +1,4 @@
-import { stockCitricFormLabel, stockAcidTemperatureLabel, stockAcidIncompleteText } from "../../i18n/industrial/industrial_labels_v1.js";
+import { stockCitricFormLabel, stockAcidTemperatureLabel, stockAcidIncompleteText } from "../../i18n/nutrition/preparation_labels_v1.js";
 import { buildStockPlanPayload } from "./preparation_request_v1.js";
 import { labelsFor } from "../../i18n/runtime.js";
 import { diagnosticLabel, industrialError, industrialText } from "./stock_display.js";

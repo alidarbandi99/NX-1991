@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from horticalc.core import compute_solution
-from horticalc.industrial import stock_solubility
-from horticalc.industrial.stock_solutions import material_fingerprint, stock_material_solubility_evidence
+from horticalc.nutrition import stock_solubility
+from horticalc.nutrition.stock_solutions import material_fingerprint, stock_material_solubility_evidence
 from horticalc.nutrition import material_quality
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_recipe, save_fertilizers
 from horticalc.nutrition.fertilizer_migration import (
@@ -106,7 +106,7 @@ def test_recipe_migrates_all_typed_references_without_reapproving_stale_fingerpr
 def test_reference_migration_keeps_all_scientific_points_and_provenance():
     data, before, mapping = _inputs()
     after = migrate_catalogue(before, mapping)
-    references = json.loads((DATA / "industrial" / "stock_solubility_reference.json").read_text(encoding="utf-8"))
+    references = json.loads((DATA / "nutrition" / "stock_solubility_reference.json").read_text(encoding="utf-8"))
     moved = migrate_reference_records(references, mapping, before, after)
     assert len(moved) == len(references) == 79
     for old, ref in references.items():
@@ -131,7 +131,7 @@ def test_reference_migration_keeps_all_scientific_points_and_provenance():
 def test_scientific_evidence_and_dose_equivalence_for_all_migrated_grades(monkeypatch):
     data, before, mapping = _inputs()
     after = migrate_catalogue(before, mapping)
-    references = json.loads((DATA / "industrial" / "stock_solubility_reference.json").read_text(encoding="utf-8"))
+    references = json.loads((DATA / "nutrition" / "stock_solubility_reference.json").read_text(encoding="utf-8"))
     identities = migrate_identity_records(data, mapping, before, after)
     moved_references = migrate_reference_records(references, mapping, before, after)
     mm = load_molar_masses()

@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.industrial.stock_chemistry import StockChemistryPoint, assess_stock_points, derive_complete_mix_evidence
+from horticalc.nutrition.stock_chemistry import StockChemistryPoint, assess_stock_points, derive_complete_mix_evidence
 
 
 def test_mixing_point_preserves_mass_and_screens_gypsum():

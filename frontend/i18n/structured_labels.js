@@ -1,4 +1,4 @@
-import * as preparation from "./industrial/preparation_labels.js";
+import * as preparation from "./nutrition/preparation_labels.js";
 import * as soil from "../app/soil/laboratory_labels.js";
 import * as water from "../app/water/laboratory_labels.js";
 import * as crop from "./crop_labels.js";

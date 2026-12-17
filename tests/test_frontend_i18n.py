@@ -23,13 +23,14 @@ def _catalog(locale: str) -> dict[str, str]:
 
         return base_messages(frontend_path(f"i18n/{locale}.js"))
     folder = "i18n"
-    if locale.startswith(("industrial_form_", "industrial_ui_")) or locale == "preparation_labels":
+    if locale.startswith(("industrial_form_", "industrial_ui_")):
         folder += "/industrial"
     elif locale in {
         "fa_formula_names",
         "farmer_nutrition_messages",
         "fertilizer_labels",
         "nutrition_workspace_messages",
+        "preparation_labels",
         "solver_alternatives",
         "solver_reports",
     }:

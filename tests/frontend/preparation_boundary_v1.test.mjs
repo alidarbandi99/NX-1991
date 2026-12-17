@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { preparationSourceV1, buildStockPlanPayload } from "../../frontend/app/industrial/preparation_request_v1.js";
+import { preparationSourceV1, buildStockPlanPayload } from "../../frontend/app/nutrition/preparation_request_v1.js";
 import { labelsFor } from "../../frontend/i18n/runtime.js";
 import { structuredLabels } from "../../frontend/i18n/structured_labels.js";
 

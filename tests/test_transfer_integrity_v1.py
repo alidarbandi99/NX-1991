@@ -22,7 +22,7 @@ def test_versioned_python_provider(module):
 
 @pytest.mark.parametrize("change", ["source", "assay", "absent", "unbound"])
 def test_inputs_are_bound_to_the_preparation_projection(change):
-    from horticalc.industrial.public_v1 import StockSettings, StockWater, review_recipe_v1
+    from horticalc.nutrition.stock_solutions import StockSettings, StockWater, review_recipe_v1
 
     ferts = load_fertilizers()
     name = "KNO₃"

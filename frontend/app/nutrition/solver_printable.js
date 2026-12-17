@@ -1,5 +1,5 @@
 import { reportDoseRows } from "./nutrition_report_content.js";
-import { deliveryBlockedText, deliveryReasonLabel, farmerReportPrefix as farmerKey } from "../../i18n/nutrition/nutrition.js"; import { preparationFindingLabel, stockChemistryStatusLabel } from "../../i18n/industrial/industrial_labels_v1.js";
+import { deliveryBlockedText, deliveryReasonLabel, farmerReportPrefix as farmerKey } from "../../i18n/nutrition/nutrition.js"; import { preparationFindingLabel, stockChemistryStatusLabel } from "../../i18n/nutrition/preparation_labels_v1.js";
 import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { inventoryRow, solverTargetRow } from "./solver_result_rows.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";

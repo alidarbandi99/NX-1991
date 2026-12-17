@@ -63,11 +63,11 @@ def test_scientific_ports_preserve_single_implementation():
     assert equilibrium_v1.solve is solution_equilibrium.solve
 
 
-def test_http_compatibility_names_point_to_their_domain():
+def test_preparation_http_contract_owned_by_nutrition():
     from api import nutrition_payload
-    from api.industrial import payload_v1 as industrial
+    from api.nutrition import preparation_payload_v1 as preparation
     from api.nutrition import payload_v1 as nutrition
 
-    assert nutrition_payload.StockPlanRequest is industrial.StockPlanRequest
+    assert nutrition_payload.StockPlanRequest is preparation.StockPlanRequest
     assert nutrition_payload.SolveResponse is nutrition.SolveResponse
-    assert industrial.StockPlanRequest.model_fields["recipe"].annotation is nutrition.RecipeRequest
+    assert preparation.StockPlanRequest.model_fields["recipe"].annotation is nutrition.RecipeRequest

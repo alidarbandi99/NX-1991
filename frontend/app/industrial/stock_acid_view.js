@@ -1,2 +1,0 @@
-// Compatibility import only; scientific UI belongs to nutrition.
-export { preparationAcidDraftValid, renderStockAcidControls, createAcidReceiptView, appendAcidTransfer, defaultAcidBank, acidBankChoices, replaceAcidAdjusters, confirmedAcidRows, manualAcidSolveSettings, readManualWaterInputs, readPreparationAcidInputs, iranAcidPreset, readManualAcidInputs, acidAccountingQuantities, irrigationAcidLines } from "../nutrition/stock_acid_view.js";

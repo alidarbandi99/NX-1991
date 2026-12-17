@@ -16,7 +16,7 @@ on:
       - 'frontend/app/api.js'
       - 'frontend/app/science_modules.js'
       - 'frontend/app/climate/**'
-      - 'frontend/app/industrial/stocks.js'
+      - 'frontend/app/nutrition/stocks.js'
       - 'frontend/i18n/runtime.js'
       - 'frontend/styles/tissue-mobile.css'
       - 'frontend/styles/tissue-atlas-skin.css'

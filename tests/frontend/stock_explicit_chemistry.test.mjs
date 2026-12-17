@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { CHEMISTRY_BASES, explicitChemistryPointsValid } from "../../frontend/app/industrial/stock_explicit_chemistry_view.js";
+import { CHEMISTRY_BASES, explicitChemistryPointsValid } from "../../frontend/app/nutrition/stock_explicit_chemistry_view.js";
 
 test("local mixing controls use the real equilibrium component set", () => {
   const data = JSON.parse(readFileSync(new URL("../../src/horticalc/nutrition/chemistry_25c.json", import.meta.url), "utf8"));

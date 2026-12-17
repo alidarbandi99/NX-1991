@@ -1,0 +1,137 @@
+.is-stock-view > section:not(#stockSolutionPanel) {
+  display: none;
+}
+
+.stock-panel {
+  min-width: 0;
+}
+
+.stock-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+  margin-block: var(--space-4);
+}
+
+.stock-controls label {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.stock-controls input {
+  width: 9rem;
+  min-width: 0;
+}
+
+.stock-input,
+.stock-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stock-checkbox {
+  margin-block: var(--space-3);
+}
+
+.stock-tank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+}
+
+.stock-tank {
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.stock-panel li {
+  margin-block: var(--space-2);
+}
+
+.stock-panel details {
+  margin-block: var(--space-4);
+}
+
+.stock-panel summary {
+  cursor: pointer;
+}
+
+#stockIngredients td:first-child {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+#stockIngredients td:nth-child(2) {
+  min-width: 10rem;
+}
+
+#stockIngredients td:last-child {
+  white-space: nowrap;
+}
+
+#stockIngredients select {
+  width: 100%;
+}
+
+.stock-findings [data-severity="review"] {
+  border-inline-start: 3px solid var(--app-red, var(--ag-danger));
+  padding-inline-start: var(--space-3);
+  font-weight: var(--ag-type-weight-700);
+}
+
+#stockOutput[hidden],
+#stockTankSettings[hidden] {
+  display: none;
+}
+
+#stockPrintableSheet { display: none; }
+
+@media print {
+  body:has(> #stockPrintableSheet) {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: var(--ag-paper-background) !important;
+  }
+  body:has(> #stockPrintableSheet) > :not(#stockPrintableSheet) { display: none !important; }
+
+  #stockPrintableSheet {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    unicode-bidi: plaintext;
+    color: var(--ag-print-black);
+    background: var(--ag-paper-background);
+    font: var(--ag-type-size-10pt)/var(--ag-type-leading-1d55) var(--app-locale-font, monospace);
+    border: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+.stock-form-section,
+.stock-liquid-fields {
+  display: grid;
+  gap: 0.55rem;
+  min-inline-size: 0;
+  margin-block: 0.55rem;
+}
+
+.stock-liquid-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  padding: 0.65rem;
+}
+
+.stock-form-section label:not(.stock-checkbox) {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.stock-form-section :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-inline-size: 0;
+}

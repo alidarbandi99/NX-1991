@@ -1,5 +1,5 @@
 import { roundDisplaySignificant } from "../formatting.js";
-import { stockAcidReasonLabel, stockChemistryStatusLabel } from "../../i18n/industrial/industrial_labels_v1.js";
+import { stockAcidReasonLabel, stockChemistryStatusLabel } from "../../i18n/nutrition/preparation_labels_v1.js";
 function sourceWaterLines(water, t) {
   const lines = [];
   if (water) {

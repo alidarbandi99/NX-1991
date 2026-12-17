@@ -124,7 +124,7 @@ def prepare_factory_migration(source_root: Path, destination: Path) -> dict:
     if destination.is_relative_to(source_root):
         raise ValueError("Migration destination must be outside the source tree")
     identity_path = Path("src/horticalc/nutrition/material_identities.json")
-    reference_path = Path("src/horticalc/industrial/stock_solubility_reference.json")
+    reference_path = Path("src/horticalc/nutrition/stock_solubility_reference.json")
 
     def read_json(relative):
         return json.loads((source_root / relative).read_text(encoding="utf-8"))
@@ -158,9 +158,12 @@ def prepare_factory_migration(source_root: Path, destination: Path) -> dict:
         write_json(staging / identity_path, identities)
         write_json(staging / reference_path, solubility)
         manifest_path = staging / "data/nutrition/greenhouse_catalogue_manifest.json"
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        manifest["fertilizers"] = _migrate_names(manifest["fertilizers"], mapping)
-        write_json(manifest_path, manifest)
+        # Legacy catalogue snapshots may include this optional manifest. The
+        # production bank and reference coverage above are authoritative.
+        if manifest_path.is_file():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["fertilizers"] = _migrate_names(manifest["fertilizers"], mapping)
+            write_json(manifest_path, manifest)
         recipes = sorted((staging / "recipes").glob("*.yml"))
         profiles = sorted((staging / "data/nutrient_solutions").glob("*.yml"))
         changed = []

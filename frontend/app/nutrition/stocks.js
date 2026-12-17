@@ -1,4 +1,4 @@
-import { materialQualityLabel, createNutritionDiagnosticTranslator } from "./material_v1.js"; import { stockChemistryAllocationLabel, stockSeverityLabel, stockModeLabel, stockPreparedProtectionText } from "../../i18n/industrial/industrial_labels_v1.js";
+import { materialQualityLabel, createNutritionDiagnosticTranslator } from "./material_v1.js"; import { stockChemistryAllocationLabel, stockSeverityLabel, stockModeLabel, stockPreparedProtectionText } from "../../i18n/nutrition/preparation_labels_v1.js";
 import { industrialError } from "./stock_display.js";
 import { buildStockPlanPayload, preparationSourceV1 } from "./preparation_request_v1.js";
 import { downloadNutritionText } from "./nutrition_report_actions.js";

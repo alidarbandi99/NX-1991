@@ -18,7 +18,7 @@ def test_scoped_nutrition_owners_include_acid_water_and_shared_controls():
         "frontend/app/industrial/acid_compact_editor.js",
         "frontend/app/nutrition/farmer_preparation_report.js",
         "frontend/app/nutrition/nutrition_overview.js",
-        "frontend/app/industrial/stocks.js",
+        "frontend/app/nutrition/stocks.js",
         "src/horticalc/industrial/stock_solutions.py",
         "frontend/app/shell.js",
         "frontend/app/settings/settings.js",
@@ -97,7 +97,7 @@ def test_controller_inventory_resolves_domain_adapters():
     assert not result["duplicate_client_exports"]
     for method, domain, verb, route in [
         ("solve", "nutrition", "POST", "/solve"),
-        ("planStocks", "industrial", "POST", "/stock-solutions/plan"),
+        ("planStocks", "nutrition", "POST", "/stock-solutions/plan"),
         ("persistPreferences", "settings", "PUT", "/preferences"),
     ]:
         assert result["client_method_owners"][method] == [f"frontend/app/{domain}/api_v1.js"]

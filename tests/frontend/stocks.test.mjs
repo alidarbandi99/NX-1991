@@ -1,8 +1,8 @@
-import { stockNumericDraftValid } from "../../frontend/app/industrial/stock_explicit_chemistry_view.js";
+import { stockNumericDraftValid } from "../../frontend/app/nutrition/stock_explicit_chemistry_view.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import en from "../../frontend/i18n/en.js";
-import { buildStockClipboardText, preparationSummaryLines, stockSolubilityDetails } from "../../frontend/app/industrial/stocks.js";
+import { buildStockClipboardText, preparationSummaryLines, stockSolubilityDetails } from "../../frontend/app/nutrition/stocks.js";
 import { createUnitService } from "../../frontend/app/units.js";
 
 const t = (key, params = {}) => en[key].replace(/\{(\w+)\}/g, (_, name) => params[name]);

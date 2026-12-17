@@ -147,7 +147,7 @@ def test_stock_solubility_and_invalid_injector_flow_are_visible(api_client):
 
 
 def test_stock_reference_requires_measured_temperature_and_matching_grade():
-    from horticalc.industrial.stock_solubility import screen_stock_solubility
+    from horticalc.nutrition.stock_solubility import screen_stock_solubility
     from horticalc.industrial.stock_solutions import material_fingerprint
     from horticalc.nutrition.data_io import load_fertilizers
 
@@ -310,7 +310,7 @@ def test_lab_21666_recipe_delivers_same_fertilizer_inventory(api_client, mode, c
     ],
 )
 def test_extended_single_product_reference_coverage(name, limit):
-    from horticalc.industrial.stock_solubility import screen_stock_solubility
+    from horticalc.nutrition.stock_solubility import screen_stock_solubility
     from horticalc.industrial.stock_solutions import material_fingerprint
     from horticalc.nutrition.data_io import load_fertilizers
 
@@ -330,7 +330,7 @@ def test_extended_single_product_reference_coverage(name, limit):
 
 
 def test_uncovered_catalogue_product_reports_concentration_without_limit():
-    from horticalc.industrial.stock_solubility import screen_stock_solubility
+    from horticalc.nutrition.stock_solubility import screen_stock_solubility
 
     result = screen_stock_solubility("unknown product", "g", 12, 20, "unknown")
     assert result["status"] == "not_checked"
@@ -341,7 +341,7 @@ def test_uncovered_catalogue_product_reports_concentration_without_limit():
 
 
 def test_manufacturer_map_reference_uses_product_specific_assay():
-    from horticalc.industrial.stock_solubility import screen_stock_solubility
+    from horticalc.nutrition.stock_solubility import screen_stock_solubility
     from horticalc.industrial.stock_solutions import material_fingerprint
     from horticalc.nutrition.data_io import load_fertilizers
 
