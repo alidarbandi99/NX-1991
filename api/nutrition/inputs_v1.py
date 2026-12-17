@@ -7,7 +7,7 @@ from typing import Dict
 from fastapi import HTTPException
 
 from api.nutrition.payload_v1 import RecipeRequest
-from horticalc.industrial.config_v1 import StockSettings
+from horticalc.nutrition.stock_models import StockSettings
 from horticalc.nutrition.data_io import convert_catalogue_references, migrate_recipe_references, saved_recipe_water
 from horticalc.nutrition.material_quality import active_catalogue_reference_map
 from horticalc.nutrition.public_v1 import calculation_identity_v1

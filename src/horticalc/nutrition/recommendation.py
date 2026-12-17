@@ -34,7 +34,9 @@ def solve_with_delivery_water(
     solver materials. Empty tanks are not counted. Unknown evidence stays unknown.
     A nonconvergent or incomplete plan is never an approved delivery.
     """
-    from ..industrial.public_v1 import StockWater, dilute_stock_water, review_recipe_v1
+    from .stock_models import StockWater
+    from .stock_delivery_balance import dilute_stock_water
+    from .stock_solutions import review_recipe_v1
 
     source_water = StockWater(
         mg_per_l=water_profile_data.get("mg_per_l") or {},
@@ -131,7 +133,7 @@ def solve_nutrition(
 
 def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
     """Use the same delivered inventory and bounds review for manual and bank-assisted solves."""
-    from ..industrial.public_v1 import review_recipe_v1
+    from .stock_solutions import review_recipe_v1
     from .stock_compatibility import metal_form
 
     delivery_recipe, settings = _delivery_inputs(recipe, result, settings, source_water, ferts)
@@ -278,7 +280,7 @@ def reconcile_farmer_stock_acid(
     recipe, settings, result_data, *, resolve_water_profile, get_fertilizers, get_molar_masses, register_products
 ):
     """Repeat the single existing solver with the planner's fixed acid doses, not a second chemistry engine."""
-    from ..industrial.public_v1 import StockWater
+    from .stock_models import StockWater
 
     source_water = StockWater(**resolve_water_profile())
     base_recipe, base_settings = recipe, settings
@@ -347,7 +349,7 @@ def reconcile_farmer_stock_acid(
 
 def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settings=None, balance_farmer_draft=False):
     """Compare bank, focused bank and farmer-selected candidates using one solver."""
-    from ..industrial.public_v1 import StockSettings, StockWater
+    from .stock_models import StockSettings, StockWater
     from .stock_compatibility import CHELATES, METAL_SALTS, metal_form
 
     if water_profile_data is None:

@@ -88,14 +88,14 @@ from horticalc.activation import (
 )
 from horticalc.industrial.injection_session import SessionPreviewSettings as SessionPreviewSettings
 from horticalc.industrial.injection_trace import SessionTraceSettings as SessionTraceSettings
-from horticalc.industrial.stock_acid import AcidProduct as AcidProduct
-from horticalc.industrial.stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
-from horticalc.industrial.stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
-from horticalc.industrial.stock_acid import WaterAcidAdvice as WaterAcidAdvice
+from horticalc.nutrition.stock_acid import AcidProduct as AcidProduct
+from horticalc.nutrition.stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
+from horticalc.nutrition.stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
+from horticalc.nutrition.stock_acid import WaterAcidAdvice as WaterAcidAdvice
 from horticalc.industrial.stock_models import InjectionSettings as InjectionSettings
-from horticalc.industrial.stock_models import StockSettings, StockWater
-from horticalc.industrial.stock_models import migrate_stock_settings as migrate_stock_settings
-from horticalc.industrial.stock_solubility import stock_material_solubility_evidence
+from horticalc.nutrition.stock_models import StockSettings, StockWater
+from horticalc.nutrition.stock_models import migrate_stock_settings as migrate_stock_settings
+from horticalc.nutrition.stock_solubility import stock_material_solubility_evidence
 from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS, COMP_COLS, Fertilizer
 from horticalc.nutrition.data_io import (
     convert_catalogue_references,
