@@ -1,7 +1,7 @@
 # OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 """Independent analysis of source-water laboratory reports."""
 
-from horticalc.science_reference.lab_bands import BANK
+from horticalc.water_lab.thresholds import BANK
 from horticalc.validation import measurement_status as evidence_status
 from horticalc.water_lab.analytics import analyze_water_chemistry
 from horticalc.water_lab.report import laboratory_water_report, normalize_water_measurements

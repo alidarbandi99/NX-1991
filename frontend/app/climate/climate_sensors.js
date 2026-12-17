@@ -1,7 +1,7 @@
 import { numberFormatter } from "../formatting.js";
 import { createElement as node } from "../dom.js";
 import { renderClimateHistoryVisuals } from "./climate_visuals.js";
-import { referenceBars, reportVisuals } from "../report_visuals.js";
+import { referenceBars, reportVisuals } from "./climate_visuals.js";
 import { copyClimatePanel, printFarmerReport } from "./climate_reports.js";
 import { journalClimateObservations } from "./climate_shared_context.js";
 

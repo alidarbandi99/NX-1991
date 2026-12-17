@@ -1,0 +1,22 @@
+#climatePrintableSheet { display: none; }
+
+@media print {
+  body:has(> #climatePrintableSheet) {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: var(--ag-paper-background) !important;
+  }
+
+  body:has(> #climatePrintableSheet) > :not(#climatePrintableSheet) { display: none !important; }
+
+  #climatePrintableSheet {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    unicode-bidi: plaintext;
+    color: var(--ag-print-black);
+    background: var(--ag-paper-background);
+    font: var(--ag-type-size-10pt)/var(--ag-type-leading-1d55) var(--app-locale-font, monospace);
+  }
+}

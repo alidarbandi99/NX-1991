@@ -1,6 +1,64 @@
 """Soil reference classification and reporting. No fertilizer dosing."""
 
-from ..science_reference.lab_bands import BANK, LABEL, band_text, classify
+import json
+from pathlib import Path
+
+BANK = json.loads(Path(__file__).with_name("soil_threshold_bank.json").read_text(encoding="utf-8"))
+LABEL = {
+    "low": "کمتر از حد بحرانی/مرجع",
+    "marginal": "مرزی",
+    "medium": "متوسط",
+    "adequate": "در بازه کفایت",
+    "at_or_above_critical": "در حد یا بالاتر از حد بحرانی کمبود (حد بالای کفایت تعیین نشده)",
+    "high": "بالا / بیشبود نسبت به مرجع",
+    "excessive": "بیشبود شدید نسبت به مرجع",
+    "environmental_risk": "بیشبود و عبور از آستانه خطر زیست‌محیطی",
+    "none": "بدون محدودیت در این راهنما",
+    "moderate": "محدودیت خفیف تا متوسط",
+    "severe": "محدودیت شدید",
+    "restriction": "دارای محدودیت",
+    "saline": "شور",
+    "very_low": "خیلی پایین",
+    "response_unlikely": "احتمال پاسخ به کود کم",
+    "below_risk_screen": "زیر یا برابر حد هشدار؛ ایمنی قطعی نیست",
+    "possible_toxicity": "خطر احتمالی سمیت",
+    "above_sufficiency": "بالاتر از دامنه کفایت",
+    "above_published_range": "بالاتر از دامنه منتشرشده",
+    "very_high": "خیلی زیاد",
+    "acidic": "اسیدی",
+    "slightly_alkaline": "کمی قلیایی؛ در بازه مطلوب",
+    "alkaline": "قلیایی",
+    "lime_low": "آهک کم",
+    "lime_medium": "آهک متوسط",
+    "lime_high": "آهکی",
+    "non_saline": "غیرشور",
+    "slight_salinity": "اندکی شور",
+    "moderate_salinity": "شور متوسط",
+    "strong_salinity": "شور شدید",
+    "extreme_salinity": "بسیار شور",
+}
+
+
+def classify(value, bands):
+    for band in bands:
+        limit = band["max"]
+        if limit is None or value < limit or (band["inclusive"] and value == limit):
+            return band["status"]
+    raise ValueError("Invalid bands")
+
+
+def band_text(bands):
+    out = []
+    lower = None
+    prev_inclusive = False
+    for band in bands:
+        hi = band["max"]
+        l = "" if lower is None else ("بیشتر از " if prev_inclusive else "از ") + f"{lower:g}"
+        h = "" if hi is None else ("تا و شامل " if band["inclusive"] else "کمتر از ") + f"{hi:g}"
+        out.append(" ".join(x for x in (l, h) if x) + " : " + LABEL[band["status"]])
+        lower = hi
+        prev_inclusive = band["inclusive"]
+    return "؛ ".join(out)
 
 
 def method_match(given, expected):

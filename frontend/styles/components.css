@@ -183,28 +183,3 @@ button:disabled:hover,
   unicode-bidi: plaintext;
   line-height: var(--ag-type-leading-1d65, 1.65);
 }
-
-#sciencePrintableSheet { display: none; }
-
-@media print {
-  body:has(> #sciencePrintableSheet) {
-    display: block !important;
-    height: auto !important;
-    overflow: visible !important;
-    background: var(--ag-paper-background) !important;
-  }
-
-  body:has(> #sciencePrintableSheet) > :not(#sciencePrintableSheet) { display: none !important; }
-
-  #sciencePrintableSheet {
-    display: block;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    unicode-bidi: plaintext;
-    color: var(--ag-print-black);
-    background: var(--ag-paper-background);
-    font: var(--ag-type-size-10pt)/var(--ag-type-leading-1d55) var(--app-locale-font, monospace);
-  }
-}
-
-.lab-report-table td:last-child { font-weight: var(--ag-type-weight-650, 650); }

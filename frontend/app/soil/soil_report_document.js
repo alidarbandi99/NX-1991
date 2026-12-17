@@ -96,7 +96,7 @@ function explainSoilFa(root,report,options){
 }
 export function renderSoilDocument(root, report, options) {
   const {fields,t}=options,lab=report.laboratory_report;
-  root.classList.add("lab-report-document");
+  root.classList.add("lab-report-document", "soil-report-document");
   root.replaceChildren(element("h2","Agrinest NutriLab","lab-doc-brand"),element("h3",t("soilReportTitle"),"lab-doc-title"));
   const header=element("section",undefined,"lab-doc-meta");
   for(const [label,value] of fields) {
@@ -128,9 +128,9 @@ export function soilText(root) {
 
 export function printSoil(root, i18n) {
   const sheet = document.createElement("article");
-  sheet.id = "sciencePrintableSheet";
+  sheet.id = "soilPrintableSheet";
   sheet.dir = localeDirection(i18n.getLocale());
-  sheet.className = "lab-report-document";
+  sheet.className = "lab-report-document soil-report-document";
   copyChildren(root, sheet);
   const cleanup = mountTransient(sheet, window, "afterprint");
   try { window.print(); } catch (error) { cleanup(); throw error; }

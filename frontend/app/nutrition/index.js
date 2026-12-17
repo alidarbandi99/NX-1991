@@ -13,7 +13,7 @@ import { createBrowserSnapshotStore, migrateStoredSelections } from "./browser_c
 import { createRecipeUnits, bindRecipePreferences } from "./recipe_units.js";
 import { createWaterController } from "./water.js";
 import { normalizeNutritionDetail } from "./nutrition_routes.js";
-import { DEFAULT_LITERS } from "../constants.js";
+import { DEFAULT_LITERS } from "./constants.js";
 import { localTime } from "../civil_day.js";
 
 function recipeNotifications(shared) {

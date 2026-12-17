@@ -110,7 +110,7 @@ function summary(root,report,rows,o,labels){
 }
 export function renderWaterDocument(root,report,input,o){
  const labels=waterDocumentWords(o.i18n.getLocale());
- root.classList.add("lab-report-document");
+ root.classList.add("lab-report-document", "water-report-document");
  root.replaceChildren(node("h2","Agrinest NutriLab","lab-doc-brand"),node("h3",labels.title,"lab-doc-title"));
  const meta=node("section",undefined,"lab-doc-meta");
  const fields=[[o.tr("sample"),input.name],[o.t("caption.sampleId"),input.id],[o.tr("source"),input.source],[o.tr("date"),input.date],[o.i18n.t("science.soilIssueDate"),dateFormatter(o.i18n.getLocale()).format(o.reportDate)],[o.t("use"),o.t(input.use)]];
@@ -141,9 +141,9 @@ export function waterText(root) {
 
 export function printWater(root, i18n) {
   const sheet = document.createElement("article");
-  sheet.id = "sciencePrintableSheet";
+  sheet.id = "waterPrintableSheet";
   sheet.dir = localeDirection(i18n.getLocale());
-  sheet.className = "lab-report-document";
+  sheet.className = "lab-report-document water-report-document";
   copyChildren(root, sheet);
   const cleanup = mountTransient(sheet, window, "afterprint");
   try { window.print(); } catch (error) { cleanup(); throw error; }

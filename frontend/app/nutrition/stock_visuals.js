@@ -1,5 +1,5 @@
 import { roundDisplaySignificant } from "../formatting.js";
-import { pairedValueBars, reportVisuals } from "../report_visuals.js";
+import { pairedValueBars, reportVisuals } from "./nutrition_visuals.js";
 const numeric = value => Number.isFinite(value) && value >= 0 ? value : null;
 
 export function renderTankPreparationVisual(card, tank, t) {

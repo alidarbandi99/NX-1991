@@ -58,3 +58,19 @@ export async function captureJpeg(ctx, quality) {
   if (!blob) throw new Error("JPEG encoding failed");
   return { width: canvas.width, height: canvas.height, jpeg: new Uint8Array(await blob.arrayBuffer()) };
 }
+
+// Geometry only. Callers choose angles, colors, data intervals and their meaning.
+export function circularArcPath(cx, cy, radius, start, end) {
+  return "M" + (cx + radius * Math.cos(start)) + " " + (cy - radius * Math.sin(start))
+    + " A" + radius + " " + radius + " 0 0 1 " + (cx + radius * Math.cos(end)) + " " + (cy - radius * Math.sin(end));
+}
+
+// Reusable shape drawing; callers supply geometry and colors, never measurements.
+export function drawRectAndMarker(graph, rect, marker) {
+  svgNode("rect", rect, graph);
+  svgNode("circle", marker, graph);
+}
+
+export function drawArc(graph, cx, cy, radius, from, to, attributes) {
+  return svgNode("path", { d: circularArcPath(cx, cy, radius, from, to), ...attributes }, graph);
+}

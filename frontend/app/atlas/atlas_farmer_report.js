@@ -65,9 +65,9 @@ function walkSummary(report) {
 
 function printWalk(root, i18n) {
   const sheet = document.createElement("article");
-  sheet.id = "sciencePrintableSheet";
+  sheet.id = "atlasPrintableSheet";
   sheet.dir = localeDirection(i18n.getLocale());
-  sheet.className = "lab-report-document";
+  sheet.className = "lab-report-document atlas-report-document";
   copyChildren(root, sheet);
   const cleanup = mountTransient(sheet, window, "afterprint");
   try { window.print(); } catch (error) { cleanup(); throw error; }

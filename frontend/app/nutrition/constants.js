@@ -1,5 +1,7 @@
 import { numberFormatter } from "../formatting.js";
 
+export const DEFAULT_LITERS = 10;
+
 export const LAST_SOLUTION_CALCULATED_KEY = "last_solution_calculated";
 export const SUMMARY_VIEW_KEY = "horticalc.summary_view";
 export const ION_NITROGEN_EXPANDED_KEY = "horticalc.ion_n_expanded";

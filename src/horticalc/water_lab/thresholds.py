@@ -2,7 +2,53 @@
 
 import math
 
-from ..science_reference.lab_bands import BANK, LABEL, band_text, classify
+import json
+from pathlib import Path
+
+BANK = json.loads(Path(__file__).with_name("water_threshold_bank.json").read_text(encoding="utf-8"))
+LABEL = {
+    "low": "کمتر از حد بحرانی/مرجع",
+    "adequate": "در بازه کفایت",
+    "high": "بالا / بیشبود نسبت به مرجع",
+    "none": "بدون محدودیت در این راهنما",
+    "moderate": "محدودیت خفیف تا متوسط",
+    "severe": "محدودیت شدید",
+    "restriction": "دارای محدودیت",
+    "fresh": "شیرین",
+    "slightly_saline": "کمی شور تا مرزی",
+    "brackish": "لب‌شور",
+    "saline": "شور",
+    "very_saline": "بسیار شور",
+    "hyper_saline": "فوق شور",
+    "rsc_low": "پایین‌تر از حد هشدار RSC",
+    "rsc_marginal": "مرزی؛ نیازمند بررسی",
+    "rsc_high": "خطر بالای کربنات باقیمانده",
+    "acidic": "اسیدی",
+    "alkaline": "قلیایی",
+    "non_saline": "غیرشور",
+}
+
+
+def classify(value, bands):
+    for band in bands:
+        limit = band["max"]
+        if limit is None or value < limit or (band["inclusive"] and value == limit):
+            return band["status"]
+    raise ValueError("Invalid bands")
+
+
+def band_text(bands):
+    out = []
+    lower = None
+    prev_inclusive = False
+    for band in bands:
+        hi = band["max"]
+        l = "" if lower is None else ("بیشتر از " if prev_inclusive else "از ") + f"{lower:g}"
+        h = "" if hi is None else ("تا و شامل " if band["inclusive"] else "کمتر از ") + f"{hi:g}"
+        out.append(" ".join(x for x in (l, h) if x) + " : " + LABEL[band["status"]])
+        lower = hi
+        prev_inclusive = band["inclusive"]
+    return "؛ ".join(out)
 
 
 def water_thresholds(report):

@@ -6,12 +6,31 @@ import { byId as q } from "../element_lookup.js";
 import { createSoilMeasurements } from "./soil_measurements.js";
 import { downloadBlob, downloadText, downloadJson } from "../download.js";
 import { bindFormDraft, draftFields } from "../form_draft.js";
-import { bindCropSuggestions } from "../crop_suggestions.js";
 import { mountSoilMobile } from "./soil_mobile.js";
 import { soilReportPdf } from "./soil_report_pdf.js";
 import { renderSoilDocument, soilText, printSoil } from "./soil_report_document.js";
 import { soilSampleStats, searchSoilSamples, compareSoilSamples, readSoilSamples, writeSoilSamples } from "./soil_lab_samples.js";
 
+
+function bindCropSuggestions(input, i18n, bank) {
+  const list = document.createElement("datalist");
+  list.id = input.id + "-crop-options";
+  input.setAttribute("list", list.id);
+  input.after(list);
+  function refresh() {
+    const locale = i18n.getLocale();
+    const labels = [...new Set(bank())].map(value => {
+      const key = "cropFilter.value." + value;
+      const title = i18n.t(key);
+      return [value, title === key ? value : title];
+    });
+    labels.sort((a, b) => a[1].localeCompare(b[1], locale));
+    list.replaceChildren(...labels.map(([value, label]) => new window.Option(label, value)));
+  }
+  refresh();
+  i18n.onLocaleChange(refresh);
+  return refresh;
+}
 
 function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
   const t = (key) => i18n.t("science." + key);

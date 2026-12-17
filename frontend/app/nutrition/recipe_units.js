@@ -1,6 +1,6 @@
 import { qs } from "../dom.js";
 import { volumeFromLiters, volumeInLiters } from "../units.js";
-import { DEFAULT_LITERS } from "../constants.js";
+import { DEFAULT_LITERS } from "./constants.js";
 import { parseAssayInput, parseDecimalInput, formatVolumeValue, formatFixedDecimal } from "../formatting.js";
 
 // Persisted mol_l denotes millimoles. Keep mole_l distinct for existing samples.

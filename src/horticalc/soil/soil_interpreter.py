@@ -5,10 +5,10 @@ from datetime import date
 from math import isfinite
 from pathlib import Path
 
-from ..science_reference.lab_bands import BANK as THRESHOLD_BANK
 from .soil_consultation import consultation
 from .soil_expert_report import expert_report, measured_texture
 from .soil_threshold_engine import (
+    BANK as THRESHOLD_BANK,
     laboratory_report,
     method_match,
     operational_assessment,

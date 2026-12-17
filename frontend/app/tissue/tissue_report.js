@@ -3,7 +3,7 @@ import { downloadBlob, downloadText } from "../download.js";
 import { textReportPdf } from "./tissue_report_pdf.js";
 import { localeDirection } from "../../i18n/runtime.js";
 import { numberFormatter } from "../formatting.js";
-import { referenceBars, reportVisuals } from "../report_visuals.js";
+import { referenceBars, reportVisuals } from "./tissue_visuals.js";
 import { renderTissueVisuals, tissueChartModel } from "./tissue_visuals.js";
 
 export function createTissueReport({ q, t, i18n, mode, wueSelect, farmerReport, referenceLabel, cells, contextNow }) {
@@ -145,7 +145,7 @@ function diagnosisText(root) {
 
 function printDiagnosis(root, i18n) {
   const sheet = document.createElement("pre");
-  sheet.id = "sciencePrintableSheet";
+  sheet.id = "tissuePrintableSheet";
   sheet.dir = localeDirection(i18n.getLocale());
   sheet.textContent = diagnosisText(root);
   const cleanup = mountTransient(sheet, window, "afterprint");

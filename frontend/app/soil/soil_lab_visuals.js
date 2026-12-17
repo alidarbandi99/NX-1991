@@ -1,7 +1,8 @@
+import { createTextElement as chartText } from "../dom.js";
+import { svgNode as chartSvg, drawArc } from "../graphics.js";
 import { bindScientificViewport } from "../gestures.js";
 import { svgNode as svg } from "../graphics.js";
 import { createTextElement as element } from "../dom.js";
-import { reportDial, figureCard, reportVisuals } from "../report_visuals.js";
 
 const ringColors = ["var(--ag-chart-soil-sand)", "var(--ag-chart-soil-silt)", "var(--ag-chart-soil-clay)"];
 const soilBandColors = Object.freeze({
@@ -20,7 +21,7 @@ const soilBandColors = Object.freeze({
 
 function figure(label) {
   const card = document.createElement("figure");
-  card.className = "lab-visual";
+  card.className = "lab-visual soil-visual";
   card.append(element("figcaption", label));
   return card;
 }
@@ -178,5 +179,52 @@ function reportDonut(label, series, format, ringColors = []) {
     offset += length;
     result.append(element("small", name + " · " + format(value) + "%"));
   });
+  return result;
+}
+
+export function reportVisuals(root, visuals) {
+  const available = visuals.filter(Boolean);
+  if (!available.length) return;
+  const panel = document.createElement("div");
+  panel.className = "lab-visuals soil-visuals";
+  panel.dataset.reportExclude = "true";
+  panel.append(...available);
+  root.append(panel);
+}
+
+export function figureCard(label) {
+  const result = document.createElement("figure");
+  result.className = "lab-visual soil-visual";
+  result.append(chartText("figcaption", label));
+  return result;
+}
+
+export function reportDial({ label, value, unit, low, high, format, note, bands = [] }) {
+  if (![value, low, high].every(Number.isFinite) || high <= low) return null;
+  low = Math.min(low, value);
+  high = Math.max(high, value);
+  const fraction = Math.PI * (1 - (value - low) / (high - low));
+  const result = figureCard(label);
+  const graph = chartSvg("svg", { viewBox: "0 0 160 91", "aria-hidden": "true", class: "lab-gauge" }, result);
+  chartSvg("path", { d: "M12 79a68 68 0 0 1 136 0", fill: "none", stroke: "currentColor", "stroke-width": 9, "stroke-linecap": "round", opacity: 0.26 }, graph);
+  const colors = {"cool": "var(--ag-cyan)", "warm": "var(--ag-amber)", "green": "var(--ag-green)", "adequate": "var(--ag-green)", "low": "var(--ag-amber)", "high": "var(--ag-amber)"};
+  let start = low;
+  for (const band of bands) {
+    const end = Math.min(high, band.upper ?? high);
+    if (end > start) {
+      const angle = x => Math.PI * (1 - (x - low) / (high - low));
+      const a = angle(start), b = angle(end);
+      drawArc(graph, 80, 79, 68, a, b, { fill: "none", stroke: band.color || colors[band.status] || "var(--ag-muted)", "stroke-width": 9 });
+    }
+    start = Math.max(start, end);
+  }
+  chartSvg("circle", { cx: 80 + 68 * Math.cos(fraction), cy: 79 - 68 * Math.sin(fraction), r: 6, fill: "currentColor" }, graph);
+  const measured = chartText("strong", format(value) + (unit ? " " + unit : ""));
+  measured.dir = "ltr";
+  graph.after(measured);
+  const range = chartText("small", format(low) + " – " + format(high));
+  range.dir = "ltr";
+  result.append(range);
+  if (note) result.append(chartText("span", note));
   return result;
 }

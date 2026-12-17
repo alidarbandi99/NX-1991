@@ -70,7 +70,7 @@ export function mountSettingsOverview({ i18n, shell, api, settings }) {
 
 
 
-    prefs.auto = tr(backups.auto ? "On" : "Off");
+    prefs.auto = escapeText(tr(backups.auto ? "On" : "Off"));
   }
 function row(icon,label,key,state='',sub=''){return `<button class="row" data-open="${key}">${ic(icon)}<span class="label">${label}${sub?`<small>${sub}</small>`:''}</span>${state?`<span class="state">${state}</span>`:arrow}</button>`}
 function card(icon,title,rows,color='green',wide=false){return `<section class="card ${wide?'wide':''}" data-accent="${color}"><h2>${ic(icon)}${title}</h2><div class="rows">${rows.join('')}</div></section>`}
@@ -82,8 +82,8 @@ function facts(a){return `<div class="factgrid">${a.map(([v,l])=>`<div class="fa
 function group(cards){return `<div class="groups">${cards.join('')}</div>`}
 function general(){return `<div class="quick">${quick($('#st-farmArt').innerHTML,'Farm Profile','—','farm')}${quick(`<span class="bubble">${ic('ruler')}</span>`,'Units',`${prefs.volume} · ${prefs.solid} · ${prefs.liquid}`,'units')}${quick(`<span class="bubble blue">${ic('lang')}</span>`,'Language',prefs.language,'language')}</div>`+group([
 card('leaf','Cultivation Type',[row('leaf','Cultivation Type','cultivation',''),row('layers','Substrate (Coco, Perlite…)','substrate','')]),
-card('layers','System Mode',[row('monitor','Offline (Local)','offline'),row('cloud','Online (Cloud analysis)','online'),row('sync','Hybrid / cloud sync','hybrid',tr('Unavailable'))],'cyan'),
-card('users','User & Access',[row('user','Users & roles','users',tr('Unavailable')),row('shield','Permissions','permissions',tr('Unavailable')),row('doc','View saved records','activity')]),
+card('layers','System Mode',[row('monitor','Offline (Local)','offline'),row('cloud','Online (Cloud analysis)','online'),row('sync','Hybrid / cloud sync','hybrid',escapeText(tr('Unavailable')))],'cyan'),
+card('users','User & Access',[row('user','Users & roles','users',escapeText(tr('Unavailable'))),row('shield','Permissions','permissions',escapeText(tr('Unavailable'))),row('doc','View saved records','activity')]),
 card('bell','Notifications & Alerts',[row('flask','EC / pH review','ecalert'),row('pump','Injection / pump review','pumpalert'),row('temp','Climate readings & alerts','climatealert')],'amber'),
 card('tank','Preference backup',[row('sync','Auto backup','autobackup',prefs.auto),row('download','Backup now','backup'),row('history','Restore from backup','restore')],'cyan'),
 card('tool','System & Maintenance',[row('gauge','Device calibration','calibration'),row('download','App & database update','update'),row('wave','Diagnostics & test','diagnostics')],'amber'),

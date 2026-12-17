@@ -1,6 +1,6 @@
 import { numberFormatter, parseAssayInput } from "../formatting.js";
 import { createElement as el } from "../dom.js";
-import { pairedValueBars, reportVisuals } from "../report_visuals.js";
+import { pairedValueBars, reportVisuals } from "./climate_visuals.js";
 import { copyClimatePanel, printFarmerReport } from "./climate_reports.js";
 import { climateDetailText } from "./climate_v4_messages.js";
 import { manualEngineeringValues, manualReadingContext, climateImportLabel, sharedEngineeringFields } from "./climate_shared_context.js";

@@ -7,7 +7,7 @@ export function resolvePresentation(platform, narrow) {
 }
 
 // The shared shell owns system insets; synchronize browser and native icon contrast with its active surface.
-export const atlasDarkChrome = doc => doc.documentElement.dataset.uiLayout === "mobile";
+export const usesMobileChrome = doc => doc.documentElement.dataset.uiLayout === "mobile";
 let lastNativeStyle, nativeBarsQueue=Promise.resolve();
 export function syncViewportChrome(document, palette) {
   const themeColor = document.querySelector?.('meta[name="theme-color"]');
@@ -19,7 +19,7 @@ export function syncViewportChrome(document, palette) {
 export function syncNativeBars(host=globalThis){
   const cap=host.Capacitor;
   if(!host.document||!cap?.isNativePlatform?.())return;
-  const style=atlasDarkChrome(host.document)?"DARK":"LIGHT";
+  const style=usesMobileChrome(host.document)?"DARK":"LIGHT";
   if(lastNativeStyle===style)return;
   lastNativeStyle=style;
   // Capacitor 8's documented SystemBars enum describes the background, not icon colour.

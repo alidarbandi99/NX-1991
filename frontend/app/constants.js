@@ -1,4 +1,3 @@
-export const DEFAULT_LITERS = 10;
 export const DEFAULT_VOLUME_UNIT = "liter";
 export const DEFAULT_SOLID_DOSE_UNIT = "gram";
 export const DEFAULT_LIQUID_DOSE_UNIT = "milliliter";

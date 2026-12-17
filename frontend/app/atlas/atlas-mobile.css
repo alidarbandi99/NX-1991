@@ -1156,19 +1156,19 @@ html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 }
 
 @media print {
-  #sciencePrintableSheet:has(.atlas-walk-print) table {
+  #atlasPrintableSheet:has(.atlas-walk-print) table {
     width:100%;
     border-collapse:collapse;
   }
 
-  #sciencePrintableSheet:has(.atlas-walk-print) :is(th,td) {
+  #atlasPrintableSheet:has(.atlas-walk-print) :is(th,td) {
     padding:8pt;
     text-align:start;
     border:1px solid var(--ag-border);
     line-height:var(--ag-type-leading-1d6, 1.6);
   }
 
-  #sciencePrintableSheet:has(.atlas-walk-print) tr {break-inside:avoid}
+  #atlasPrintableSheet:has(.atlas-walk-print) tr {break-inside:avoid}
 }
 
 #mobileAtlas .atlas-walk-note {

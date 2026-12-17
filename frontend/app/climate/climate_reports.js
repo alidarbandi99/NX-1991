@@ -117,7 +117,7 @@ export function farmerReportText(root) {
 
 export function printFarmerReport(root, i18n) {
   const sheet = document.createElement("pre");
-  sheet.id = "sciencePrintableSheet";
+  sheet.id = "climatePrintableSheet";
   sheet.dir = localeDirection(i18n.getLocale());
   sheet.textContent = farmerReportText(root);
   const cleanup = mountTransient(sheet, window, "afterprint");
