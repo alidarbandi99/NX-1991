@@ -68,7 +68,9 @@ where = ["src"]
 version = {attr = "horticalc.__version__"}
 
 [tool.setuptools.data-files]
-"frontend" = ["frontend/index.html", "frontend/preferences.json", "frontend/request_gate.js"]
+"frontend" = ["frontend/index.html", "frontend/preferences.json", "frontend/request_gate.js", "frontend/favicon.svg"]
+"frontend/vendor" = ["frontend/vendor/geotiff.js", "frontend/vendor/proj4.js", "frontend/vendor/geotiff.LICENSE.txt", "frontend/vendor/proj4.LICENSE.txt"]
+"frontend/references" = ["frontend/references/plagron.html"]
 "frontend/app/soil" = ["frontend/app/soil/*.js", "frontend/app/soil/*.css"]
 "frontend/app/water" = ["frontend/app/water/*.js", "frontend/app/water/*.css"]
 "frontend/app/tissue" = ["frontend/app/tissue/*.js", "frontend/app/tissue/*.css"]
