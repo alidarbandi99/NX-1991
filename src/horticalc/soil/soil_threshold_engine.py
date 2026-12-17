@@ -135,7 +135,9 @@ def sodium_report(rows, metrics):
         "limits": {"ECe": rule["ec"], "SAR": rule["sar"], "ESP": rule["esp"]},
         "action_fa": rule["classification"][cls],
         "source": BANK["sources"][rule["source"]]["url"],
-        "iran_evidence": [{"note": x["note"], "source": BANK["sources"][x["source"]]["url"]} for x in rule["iran_evidence"]],
+        "iran_evidence": [
+            {"note": x["note"], "source": BANK["sources"][x["source"]]["url"]} for x in rule["iran_evidence"]
+        ],
         "gypsum_dose": None,
     }
     if cls == "unknown":
@@ -448,7 +450,13 @@ def laboratory_report(rows, results, operational, metrics, findings, names, repo
                     else "—"
                 )
                 bounds.append(
-                    {"interval": interval, "status": b["status"], "label_fa": label, "upper": hi, "inclusive": b["inclusive"]}
+                    {
+                        "interval": interval,
+                        "status": b["status"],
+                        "label_fa": label,
+                        "upper": hi,
+                        "inclusive": b["inclusive"],
+                    }
                 )
                 previous = hi
         if status in {"low", "very_low"}:

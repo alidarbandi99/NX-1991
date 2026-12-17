@@ -2064,7 +2064,8 @@ def global_candidates(source, path):
 def body_fingerprint(node):
     body = list(node.body)
     if (
-        body and isinstance(body[0], ast.Expr)
+        body
+        and isinstance(body[0], ast.Expr)
         and isinstance(body[0].value, ast.Constant)
         and isinstance(body[0].value.value, str)
     ):
@@ -3985,6 +3986,8 @@ def review_climate_frontend(root, rows, frontend):
             prefix + "index.js",
             prefix + "climate_routes.js",
             prefix + "climate_ui_catalog.js",
+            prefix + "climate_ui_dashboard_messages.js",
+            prefix + "climate_ui_controls_messages.js",
             "api/climate/cloud.py",
             "src/horticalc/science_reference/climate_core/climate_reference_bank.json",
             *(

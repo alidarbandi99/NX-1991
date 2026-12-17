@@ -165,10 +165,10 @@ async function sample(page,root){
   await root.locator('[data-sl-report-action]').click();
   await root.locator("#soilReportPdf:not([disabled])").waitFor();
   assert.match(await root.locator("#soilResult").innerText(),/QA-Soil-1/);
-  assert.match(await root.locator(".soil-doc-meta").innerText(),/QA-Applicant/);
-  assert.match(await root.locator(".soil-doc-meta").innerText(),/2026-10-11/);
-  assert.match(await root.locator(".soil-doc-meta").innerText(),/40 cm|۴۰ cm/);
-  const phosphorus=root.locator('.soil-lab-report-table tr[data-element="P"]');
+  assert.match(await root.locator("#soilResult .lab-doc-meta").innerText(),/QA-Applicant/);
+  assert.match(await root.locator("#soilResult .lab-doc-meta").innerText(),/2026-10-11/);
+  assert.match(await root.locator("#soilResult .lab-doc-meta").innerText(),/40 cm|۴۰ cm/);
+  const phosphorus=root.locator('#soilResult .lab-report-table tr[data-element="P"]');
   assert.equal(await phosphorus.getAttribute("data-tone"),"low");
   assert.equal(await phosphorus.locator("td").count(),6);
   assert.match(await phosphorus.locator("td").nth(2).innerText(),/25|۲۵/);

@@ -13,10 +13,12 @@ def test_plant_tissue_has_only_opt_in_read_only_context():
     mobile = (ROOT / "frontend/app/tissue/tissue_mobile.js").read_text(encoding="utf-8")
     assert "tissueApply" not in ui + html + mobile
     assert "onApply" not in ui + mobile
+    assert 'const readApi = Object.freeze({ getJson: api.getJson });' in main
+    assert 'const scienceApi = Object.freeze({ ...readApi, postJson: api.postJson });' in main
     # The only extra dependency is workspace navigation; the nutrition context
     # remains opt-in and read-only. Check the complete actual wiring.
     assert (
-        "mountPlantTissue({ api, i18n, onNutritionContext: solver.setTissueContext, "
+        "mountPlantTissue({ api: scienceApi, i18n, onNutritionContext: solver.setTissueContext, "
         'onDiagnosis: dashboard.onTissue, onNavigate: detail => shell.show("tissue", '
         '{ detail, scroll: false }), onBack: () => shell.back("tissue") });'
     ) in main
@@ -41,8 +43,10 @@ def test_soil_has_only_opt_in_read_only_context():
     assert "/climate/" not in ui
     main = (ROOT / "frontend/app/main.js").read_text(encoding="utf-8")
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
+    assert 'const readApi = Object.freeze({ getJson: api.getJson });' in main
+    assert 'const scienceApi = Object.freeze({ ...readApi, postJson: api.postJson });' in main
     assert (
-        "mountScienceModules({ api, i18n, onNutritionContext: solver.setSoilContext, "
+        "mountScienceModules({ api: scienceApi, i18n, onNutritionContext: solver.setSoilContext, "
         "onClimateReading: dashboard.onReading, onClimateProfiles: dashboard.onClimateProfiles, "
         'onSoilReport: dashboard.onSoil, onSoilNavigate: (detail, options) => shell.show("soil", '
         '{ detail, ...options }), onSoilBack: () => shell.back("soil"), '

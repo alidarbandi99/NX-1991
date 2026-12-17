@@ -67,7 +67,10 @@ def test_climate_style_uses_shared_palette_and_font_contract():
     workspace = frontend_path("app/climate/climate_workspace.js").read_text(encoding="utf-8")
     palette = frontend_path("styles/agrinest-palette.css").read_text(encoding="utf-8")
     assert "--ag-type-size-13px: 13px;" in palette
-    assert 'ctx.font = `${styles.getPropertyValue("--ag-type-size-13px").trim()} ${styles.fontFamily}`' in workspace
+    typography = frontend_path("app/typography.js").read_text(encoding="utf-8")
+    assert 'import { canvasLabelFont } from "../typography.js";' in workspace
+    assert 'ctx.font = canvasLabelFont(styles, "--ag-type-size-13px");' in workspace
+    assert 'return `${style.getPropertyValue(sizeToken).trim()} ${style.fontFamily}`;' in typography
 
 
 def test_climate_has_one_runtime_boundary_and_navigation_contract():

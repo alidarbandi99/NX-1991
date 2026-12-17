@@ -208,6 +208,6 @@ export async function checkSatelliteServiceV1(signal) {
   url.search = "SERVICE=WMS&REQUEST=GetCapabilities";
   const response = await fetchExternal(url, { signal });
   if (!response.ok || !response.headers.get("content-type")?.includes("xml")) throw new Error();
-  const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+  const xml = new window.DOMParser().parseFromString(await response.text(), "application/xml");
   if (xml.documentElement.localName !== "WMS_Capabilities") throw new Error();
 }
