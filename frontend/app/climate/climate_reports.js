@@ -1,8 +1,7 @@
-import { downloadBlob } from "../download.js";
+import { downloadBlob, downloadJson } from "../download.js";
 import { copyText } from "../notifications.js";
 import { localeDirection } from "../../i18n/runtime.js";
 import { loadReportTypography } from "../typography.js";
-import { downloadJson } from "../download.js";
 import { localReports } from "./report_archive.js";
 import { climateText, settingsLabel } from "./climate_v4_messages.js";
 import { reportFields, physicsFields } from "./climate_shared_context.js";

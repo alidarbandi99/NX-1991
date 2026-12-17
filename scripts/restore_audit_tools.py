@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = "cd0c949337732ed744dc3c94ebb832b2c2b50cda"
+REVISION = "30fc53abc6828005f08e3423e908b381c9d55f44"
 DOCUMENT_REVISION = "d4de56985a2fdcac7c89fff775007ffe8fafdca8"
 DOCUMENT_FILES = {
     ".github/release-notes/v0.6.8.md": "f10448d1fc965a7d4739ab45da4a1fe6fc48752e",
@@ -44,8 +44,8 @@ FILES = {
     "scripts/acid_feedback_smoke.cjs": "3648cc9a2281bd657a78c5910317068dfce30e48",
     "scripts/architecture-manager/README-FA.md": "c3275be3c68ebae921fd07f97b1e95c761bf7c3c",
     "scripts/architecture-manager/README.md": "9e644d05413c0148533c66aeab45f1217263892a",
-    "scripts/architecture-manager/manager.py": "559b1f4bd2a544386478debea2a08b8437c1c073",
-    "scripts/architecture-manager/ownership.json": "065c0fdff2f3b36e07feac50474dec4dc7f1693d",
+    "scripts/architecture-manager/manager.py": "d0018be61fbefb17e4c888a97c570924714527de",
+    "scripts/architecture-manager/ownership.json": "52f8a5dbc061ebf6c014459d5aef9e20285a85c8",
     "scripts/architecture-manager/parse_frontend.cjs": "886a10bff9f890b56b0c0caeddb805e4424f5259",
     "scripts/architecture-manager/repair_tokens.cjs": "777b427861a5af9afd3f5e4161fe6d4761f9b01e",
     "scripts/architecture-manager/run_auto.py": "ff1bc0b6483817b3a79c5a2d7759d109219bcc3e",
@@ -133,9 +133,10 @@ FILES = {
     "scripts/workspace_smoke.cjs": "1df13174dd140f95de2423913b7f92f0fd685540",
 }
 PREVIOUS = {
+    "scripts/architecture-manager/manager.py": "559b1f4bd2a544386478debea2a08b8437c1c073",
     "scripts/build_offline_web.py": "41472f16404cd13f5cfd2c070f2f05bd027ffc0d",
     "scripts/p0_mobile/prepare.sh": "8a1fe16b21f62b7786313b71c6a0eafcf9ab100e",
-    "scripts/architecture-manager/ownership.json": "0129d4ab043db748633d2bd14627081da3b2296e",
+    "scripts/architecture-manager/ownership.json": "065c0fdff2f3b36e07feac50474dec4dc7f1693d",
 }
 EXECUTABLES = {
     "scripts/p0_mobile/ios-edge-test.sh",

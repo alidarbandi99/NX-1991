@@ -102,54 +102,6 @@ function card(label) {
   return result;
 }
 
-function reportDial({ label, value, unit, low, high, format, note, bands = [] }) {
-  if (![value, low, high].every(Number.isFinite) || high <= low) return null;
-  low = Math.min(low, value);
-  high = Math.max(high, value);
-  const fraction = Math.PI * (1 - (value - low) / (high - low));
-  const result = card(label);
-  const graph = svgNode("svg", { viewBox: "0 0 160 91", "aria-hidden": "true", class: "lab-gauge" }, result);
-  svgNode("path", { d: "M12 79a68 68 0 0 1 136 0", fill: "none", stroke: "currentColor", "stroke-width": 9, "stroke-linecap": "round", opacity: 0.26 }, graph);
-  const colors = {"cool": "var(--ag-cyan)", "warm": "var(--ag-amber)", "green": "var(--ag-green)", "adequate": "var(--ag-green)", "low": "var(--ag-amber)", "high": "var(--ag-amber)"};
-  let start = low;
-  for (const band of bands) {
-    const end = Math.min(high, band.upper ?? high);
-    if (end > start) {
-      const angle = x => Math.PI * (1 - (x - low) / (high - low));
-      const a = angle(start), b = angle(end);
-      svgNode("path", { d: "M" + (80 + 68 * Math.cos(a)) + " " + (79 - 68 * Math.sin(a)) + " A68 68 0 0 1 " + (80 + 68 * Math.cos(b)) + " " + (79 - 68 * Math.sin(b)), fill: "none", stroke: band.color || colors[band.status] || "var(--ag-muted)", "stroke-width": 9 }, graph);
-    }
-    start = Math.max(start, end);
-  }
-  svgNode("circle", { cx: 80 + 68 * Math.cos(fraction), cy: 79 - 68 * Math.sin(fraction), r: 6, fill: "currentColor" }, graph);
-  const measured = reportElement("strong", format(value) + (unit ? " " + unit : ""));
-  measured.dir = "ltr";
-  graph.after(measured);
-  const range = reportElement("small", format(low) + " – " + format(high));
-  range.dir = "ltr";
-  result.append(range);
-  if (note) result.append(reportElement("span", note));
-  return result;
-}
-
-function reportDonut(label, series, format, ringColors = []) {
-  if (!series.every(([, value]) => Number.isFinite(value) && value >= 0)) return null;
-  const total = series.reduce((sum, [, value]) => sum + value, 0);
-  if (total <= 0) return null;
-  const result = card(label);
-  const graph = svgNode("svg", { viewBox: "0 0 100 100", "aria-hidden": "true", class: "lab-ring" }, result);
-  const circumference = 2 * Math.PI * 37;
-  let offset = 0;
-  series.forEach(([name, value], index) => {
-    const length = value / total * circumference;
-    svgNode("circle", { cx: 50, cy: 50, r: 37, fill: "none", stroke: ringColors[index] ?? "var(--ag-muted)", "stroke-width": 17,
-      transform: "rotate(-90 50 50)", "stroke-dasharray": length + " " + circumference, "stroke-dashoffset": -offset }, graph);
-    offset += length;
-    result.append(reportElement("small", name + " · " + format(value) + "%"));
-  });
-  return result;
-}
-
 function referenceBars(label, rows, format) {
   const valid = rows.filter(row => [row.value, row.min, row.max].every(Number.isFinite) && row.min >= 0 && row.max > row.min);
   if (!valid.length) return null;
