@@ -33,13 +33,19 @@ def create_preferences_router(
     locales = frozenset(options["locales"])
     scales = frozenset(options["ui_scales"])
 
+    def read_preferences():
+        values = load_preferences()
+        if "theme" in values and values["theme"] not in options["themes"]:
+            values = {**values, "theme": options["default_theme"]}
+        return values
+
     @router.get("/schema/preferences")
     def preference_schema() -> dict[str, Any]:
         return options
 
     @router.get("/preferences")
     def preferences() -> dict[str, Any]:
-        return load_preferences()
+        return read_preferences()
 
     @router.put("/preferences")
     def put_preferences(payload: PreferencesPayload) -> dict[str, Any]:
@@ -53,7 +59,7 @@ def create_preferences_router(
             validate_files=validate_files,
         )
         with lock:
-            preferences = load_preferences()
+            preferences = read_preferences()
             preferences.update(updates)
             save_preferences(preferences)
             if "solver_history_limit" in updates:

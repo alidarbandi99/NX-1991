@@ -1,3 +1,4 @@
+import { migrateTheme } from "../constants.js";
 import { preferenceIds } from "./settings_routes.js";
 import { downloadJson } from "../download.js";
 import { storageGet, storageSet } from "../storage.js";
@@ -8,7 +9,8 @@ export function createSettingsBackup({ q, tr, settings, render, note, dialog, bo
   let auto = storageGet(autoKey, false) === true;
   function snapshot(source) {
     return Object.fromEntries(Object.entries(preferenceIds).map(([key, id]) => {
-      const value = source === undefined ? q(id).value : source?.[key];
+      const raw = source === undefined ? q(id).value : source?.[key];
+      const value = key === "theme" ? migrateTheme(raw) : raw;
       if (![...q(id).options].some(option => option.value === String(value))) throw new Error(tr("Unsupported setting: ") + key);
       return [key, key === "ui_scale" ? Number(value) : String(value)];
     }));

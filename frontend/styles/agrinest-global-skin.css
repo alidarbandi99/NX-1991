@@ -1,4 +1,4 @@
-/* Canonical colour bridge for all current and compatibility routes. Legacy theme IDs remain valid for non-colour preferences. Print media is intentionally excluded. */
+/* Canonical colour bridge for all current and compatibility routes. Print media is intentionally excluded. */
 @media screen {
   :root,
   html .app-body[data-theme] {

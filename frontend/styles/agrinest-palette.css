@@ -1,5 +1,8 @@
 /* AGRINEST Scientific Dark — canonical colour contract. Do not duplicate these hex values in feature styles. */
 :root {
+  --ag-type-caption-compact: clamp(0.59rem, min(2.65vw, 1.65dvh), 0.86rem);
+  --ag-type-caption-portrait: clamp(0.7rem, 3.1vw, 0.95rem);
+  --ag-type-caption-expanded: clamp(0.72rem, 3.15vw, 0.96rem);
   --ag-type-size-22px: 22px;
   --ag-terrain-background: #edf3ee;
   --ag-type-leading-1d06: 1.06;

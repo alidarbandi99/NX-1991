@@ -4,6 +4,7 @@ import { applyPresentationTheme, applyPresentationScale } from "../platform_layo
 import {
   DEFAULT_LITERS,
   DEFAULT_THEME,
+  migrateTheme,
   DEFAULT_UI_SCALE,
   FALLBACK_UI_SCALES,
   THEME_STORAGE_KEY,
@@ -92,7 +93,7 @@ export function createSettingsController({
   }
 
   function applyTheme(theme) {
-    const nextTheme = normalizeTheme(theme);
+    const nextTheme = normalizeTheme(migrateTheme(theme));
     applyPresentationTheme(nextTheme);
     if (themeSelect) themeSelect.value = nextTheme;
     storageSet(THEME_STORAGE_KEY, nextTheme);
