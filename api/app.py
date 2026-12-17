@@ -28,12 +28,13 @@ from api.industrial.payload_v1 import AcidCatalogueRequest as AcidCatalogueReque
 from api.industrial.payload_v1 import StockPlanRequest as StockPlanRequest
 from api.industrial.payload_v1 import StockPlanResponse as StockPlanResponse
 from api.industrial.payload_v1 import StockSettingsMigrationRequest as StockSettingsMigrationRequest
-from api.industrial.preparation_v1 import plan_preparation_v1
+from api.industrial.preparation_v1 import create_preparation_router, plan_preparation_v1
 from api.nutrition import fertilizer_chemistry_identities as fertilizer_chemistry_identities
 from api.nutrition import fertilizer_comp_keys as fertilizer_comp_keys
 from api.nutrition import fertilizer_families as fertilizer_families
 from api.nutrition import router as nutrition_router
 from api.nutrition import solver_config_schema as solver_config_schema
+from api.nutrition.calculation_v1 import create_calculation_router
 from api.nutrition.history_v1 import create_history_router
 from api.nutrition.payload_v1 import MAX_COLLECTION_ITEMS as MAX_COLLECTION_ITEMS
 from api.nutrition.payload_v1 import MAX_MAPPING_ITEMS as MAX_MAPPING_ITEMS
@@ -1158,79 +1159,26 @@ def _resolved_identity(recipe, water_mg_l, osmosis_percent, ro_mg_per_l):
     )
 
 
-def build_stock_plan(payload: StockPlanRequest) -> dict:
-    _ensure_initialized()
-    recipe, water_mg_l, osmosis_percent, ro_mg_per_l = _calculation_inputs(payload.recipe)
-    try:
-        identity = payload.recipe.calculation_identity
-        if payload.preparation_version == 1 and identity is None:
-            raise HTTPException(status_code=409, detail="stock.stale")
-        if identity is not None:
-            try:
-                current = _resolved_identity(recipe, water_mg_l, osmosis_percent, ro_mg_per_l)
-            except (KeyError, ValueError) as exc:
-                raise HTTPException(status_code=409, detail="stock.stale") from exc
-            if identity.model_dump() != current:
-                raise HTTPException(status_code=409, detail="stock.stale")
-        result = plan_preparation_v1(
-            recipe,
-            StockWater(mg_per_l=water_mg_l, osmosis_percent=osmosis_percent, ro_mg_per_l=ro_mg_per_l),
-            _nutrition_stock_settings(payload.settings),
-            FERTILIZERS,
-            MOLAR_MASSES,
-            suggest_assignments=payload.suggest_assignments,
-            assess_chemistry=payload.assess_chemistry,
-            preview_separation=payload.preview_separation,
-            preview_dilution=payload.preview_dilution,
-            acid_receipt_fingerprint=payload.acid_receipt_fingerprint,
-            injection=payload.injection,
-            session_preview=payload.session_preview,
-            session_trace=payload.session_trace,
-        )
-    except (ValueError, OverflowError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return result
+preparation_router, build_stock_plan, stock_plan = create_preparation_router(
+    ensure_initialized=lambda: _ensure_initialized(),
+    calculation_inputs=lambda payload: _calculation_inputs(payload),
+    resolved_identity=lambda *args: _resolved_identity(*args),
+    resolve_settings=lambda settings: _nutrition_stock_settings(settings),
+    materials=lambda: FERTILIZERS,
+    molar_masses=lambda: MOLAR_MASSES,
+    plan_preparation=lambda *args, **kwargs: plan_preparation_v1(*args, **kwargs),
+)
+app.include_router(preparation_router)
 
-
-@app.post("/stock-solutions/plan", response_model=StockPlanResponse)
-def stock_plan(payload: StockPlanRequest) -> StockPlanResponse:
-    result = build_stock_plan(payload)
-    if payload.preparation_version == 1:
-        from datetime import datetime, timezone
-
-        result["preparation_review"] = {
-            "schema_version": 1,
-            "input_fingerprint": payload.recipe.calculation_identity.input_fingerprint,
-            "reviewed_at": datetime.now(timezone.utc),
-            "execution": False,
-        }
-    return StockPlanResponse(**result)
-
-
-@app.post("/calculate", response_model=CalculationResponse)
-def calculate(payload: RecipeRequest) -> CalculationResponse:
-    _ensure_initialized()
-    recipe, water_mg_l, osmosis_percent, ro_mg_per_l = _calculation_inputs(payload)
-
-    try:
-        identity = _resolved_identity(recipe, water_mg_l, osmosis_percent, ro_mg_per_l)
-        result = compute_solution(
-            recipe,
-            FERTILIZERS,
-            MOLAR_MASSES,
-            water_mg_l=water_mg_l,
-            osmosis_percent=osmosis_percent,
-            ro_water_mg_l=ro_mg_per_l,
-        )
-    except KeyError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    return CalculationResponse(
-        **result.to_dict(),
-        calculation_identity=identity,
-    )
+calculation_router, calculate = create_calculation_router(
+    ensure_initialized=lambda: _ensure_initialized(),
+    calculation_inputs=lambda payload: _calculation_inputs(payload),
+    resolved_identity=lambda *args: _resolved_identity(*args),
+    materials=lambda: FERTILIZERS,
+    molar_masses=lambda: MOLAR_MASSES,
+    calculate_solution=lambda *args, **kwargs: compute_solution(*args, **kwargs),
+)
+app.include_router(calculation_router)
 
 
 def _solve_inputs(payload: SolveRequest) -> tuple[dict, dict | None]:
