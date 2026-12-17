@@ -93,8 +93,6 @@ class StockTank(TemperatureRange):
     prepared: PreparedStock | None = Field(default=None, exclude_if=lambda value: value is None)
     liters: FiniteFloat = Field(default=1, gt=0)
     factor: FiniteFloat = Field(default=100, gt=1)
-    # Legacy persisted metadata; the scientific planner does not consume equipment flow.
-    injection_flow_l_per_h: FiniteFloat | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
     preparation_water_mass_kg: FiniteFloat | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
     preparation_water_liters: FiniteFloat | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
 
@@ -136,8 +134,6 @@ class StockSettings(BaseModel):
         default="fixed_25", exclude_if=lambda value: value == "fixed_25"
     )
     mode: Literal["direct", "ab", "multi"] | None = Field(default=None, exclude_if=lambda value: value is None)
-    # Legacy persisted metadata; physical delivery belongs to industrial.
-    final_flow_l_per_h: FiniteFloat | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
     tanks: dict[TankId, StockTank] = Field(default_factory=lambda: {"A": StockTank(), "B": StockTank()}, max_length=12)
     assignments: dict[MaterialName, Assignment] = Field(default_factory=dict, max_length=1000)
     # Old standalone clients only accept a single tank id per ingredient.

@@ -241,9 +241,6 @@ export function separateItems(plan) {
 export function buildStockClipboardText(plan, t, units) {
   if (!plan?.exportable) return "";
   const lines = [t("stock.title"), t("stock.context", { volume: volume(plan.liters, units) })];
-  if (plan.delivery?.final_flow_l_per_h != null) {
-    lines.push(`${t("stock.finalFlow")}: ${plan.delivery.final_flow_l_per_h}`, `${t("stock.duration")}: ${plan.delivery.duration_h} h`);
-  }
   for (const tank of plan.tanks) {
     lines.push("", t("stock.tankTitle", { tank: tank.id, volume: volume(tank.liters, units), factor: tank.factor }));
     lines.push(...buildAlignedRows(null, [

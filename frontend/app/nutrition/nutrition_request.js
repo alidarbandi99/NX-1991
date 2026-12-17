@@ -6,7 +6,7 @@ import { buildSolvePayload as createSolvePayload } from "./solver_payload.js";
 
 
 // Both proposal and final calculation consume the same projected stock draft.
-// Industrial flow and prepared inventory remain owned by the stock controller.
+// Scientific preparation and prepared inventory belong exclusively to Nutrition.
 export function nutritionDeliverySettings(settings, {
   farmer = false, adjusters = [], includeDelivery = false, explicitStock = false,
 } = {}) {

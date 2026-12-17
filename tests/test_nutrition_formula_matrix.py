@@ -42,9 +42,8 @@ def test_documented_formula_delivery_matrix(api_client, profile, ro_percent, mod
     settings = {
         "schema_version": 2,
         "mode": mode,
-        "final_flow_l_per_h": 1000,
         "tanks": {
-            tank: {"liters": 10, "factor": 100, "temperature_c": 25, "injection_flow_l_per_h": 10}
+            tank: {"liters": 10, "factor": 100, "temperature_c": 25}
             for tank in "ABCDEFGHIJKL"[:count]
         },
     }

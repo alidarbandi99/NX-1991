@@ -8,12 +8,6 @@ export function farmerAutomaticStockSettings(settings, adjusters = [], stockOnly
   // Farmer recipes are volume-based.
   const result = { ...settings, assignments };
   delete result.fractions;
-  delete result.final_flow_l_per_h;
-  if (settings.tanks) result.tanks = Object.fromEntries(Object.entries(settings.tanks).map(([id, tank]) => {
-    const copy = { ...tank };
-    delete copy.injection_flow_l_per_h;
-    return [id, copy];
-  }));
   if (settings.mode === "direct") {
     // The editor retains the stock draft for switching back to A/B; a direct
     // farmer calculation does not use or approve any stock tank inventory.

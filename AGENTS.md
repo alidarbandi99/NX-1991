@@ -29,7 +29,7 @@
 
 ## Laboratory and nutrition ownership
 
-- Nutrition exclusively owns its source water, scientific formulation and scientific stock preparation. Industrial is independent; its scientific engine will be designed later. No runtime connection, shared scientific state, compatibility wrapper, or reverse data flow is authorized. The sole future Nutrition-to-Industrial interface is the inactive numeric-only schema `src/horticalc/nutrition/approved_recipe_transfer_v1.json`; no transport, consumer registration, activation or automatic execution is permitted. Independent equipment protections remain mandatory.
+- Nutrition exclusively owns its source water, scientific formulation and scientific stock preparation. Industrial is independent; its scientific engine will be designed later. No runtime connection, shared scientific state, compatibility wrapper, or reverse data flow is authorized. No Nutrition-to-Industrial interface or schema exists. A future, explicitly owner-authorized numeric-only export contract may be designed separately; no transport, consumer registration, activation or automatic execution is permitted. Independent equipment protections remain mandatory.
 - The two existing soil and tissue input contracts remain unchanged, locked OFF at UI and API until explicit owner authorization and validation. Turning off context never deletes laboratory reports. Diagnostic priority is not a nutrient dose credit; no unvalidated subtraction or draft bypass.
 - All other inter-domain data/control bridges are forbidden. Public API status does not authorize a bridge. Independent page navigation is allowed.
 

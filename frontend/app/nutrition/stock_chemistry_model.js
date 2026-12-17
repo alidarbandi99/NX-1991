@@ -17,10 +17,9 @@ export function stockNumericDraftValid(settings) {
   const fieldsValid = (record, fields) => fields.every(key => numeric(record?.[key]));
   const liquidValid = (liquid) => fieldsValid(liquid, temperatureFields.map(([key]) => key))
     && fieldsValid(liquid?.chemistry_evidence, chemistryFields.map(([key]) => key));
-  return numeric(settings.final_flow_l_per_h)
-    && liquidValid(settings.carrier_temperature) && liquidValid(settings.final_temperature)
+  return liquidValid(settings.carrier_temperature) && liquidValid(settings.final_temperature)
     && Object.values(settings.tanks || {}).every(tank => liquidValid(tank)
-      && fieldsValid(tank, ["liters", "factor", "preparation_water_mass_kg", "preparation_water_liters", "injection_flow_l_per_h"])
+      && fieldsValid(tank, ["liters", "factor", "preparation_water_mass_kg", "preparation_water_liters"])
       && fieldsValid(tank.prepared, ["actual_liters", "available_liters"])
       && Object.values(tank.prepared?.amounts_per_l || {}).every(numeric));
 }

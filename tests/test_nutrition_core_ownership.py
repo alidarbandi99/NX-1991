@@ -23,7 +23,7 @@ def test_numeric_laboratory_bridges_locked_at_api(api_client):
         for route in ("/solve", "/solve/recommend", "/solve/fertilizer-screen"):
             assert api_client.post(route, json={**base, "lab_context": context}).status_code == 409
     assert api_client.post("/solve", json={**base, "tissue_wue": {"composition": {"K": 2}, "wue_g_dry_per_l": 3}}).status_code == 409
-    assert api_client.post("/industrial/recipe-transfer", json={"liters": 10}).status_code == 423
+    assert api_client.post("/industrial/recipe-transfer", json={"liters": 10}).status_code == 404
 
 
 def test_lab_assays_are_values_and_units_only():
