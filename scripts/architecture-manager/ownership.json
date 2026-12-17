@@ -563,8 +563,7 @@
         "src/horticalc/units.py",
         "src/horticalc/validation.py",
         "src/horticalc/workspace_sync.py",
-        "src/horticalc/science_reference/__init__.py",
-        "src/horticalc/science_reference/provenance.json"
+        "src/horticalc/science_reference/__init__.py"
       ]
     ]
   ],
