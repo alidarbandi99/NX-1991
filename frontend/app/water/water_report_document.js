@@ -44,7 +44,7 @@ function reportRows(report,o,labels){
 function table(root,rows,o,labels){
  const el=node("table",undefined,"lab-report-table");
  const head=el.createTHead().insertRow();
- for(const key of ["science.labElement","science.soilReportValue","science.soilReportLow","science.soilReportTarget","science.soilReportHigh","science.labStatus"]){const heading=key==="science.soilReportLow"?(labelsFor(o.i18n.getLocale()).waterAdvisory)[0]:o.i18n.t(key);head.append(node("th",heading));}
+ for(const key of ["science.labElement","science.soilReportValue","science.soilReportLow","science.soilReportTarget","science.soilReportHigh","waterLab.interpretation"]){const heading=key==="science.soilReportLow"?(labelsFor(o.i18n.getLocale()).waterAdvisory)[0]:o.i18n.t(key);head.append(node("th",heading));}
  const body=el.createTBody();
  for(const row of rows){
   const tr=body.insertRow(),status=row.rating?.status;
@@ -63,10 +63,44 @@ function royanAdvice(report,locale){
  const notes=tests.flatMap((flag,i)=>flag?[words[i+1]]:[]);
  return notes.length?notes:[words[9]];
 }
+// Explanatory copy only. Ratings, units and balances remain owned by the water API.
+const meaningFa = {
+ ECw:"هدایت الکتریکی نشان‌دهنده مقدار کل نمک‌های محلول است. حساسیت محصول و زهکشی خاک در ارزیابی اثر شوری اهمیت دارد.",
+ pH:"این شاخص واکنش آب را نشان می‌دهد. برای بررسی نیاز به اصلاح آب، قلیائیت و بی‌کربنات را نیز باید در نظر گرفت.",
+ HCO3:"بی‌کربنات در ظرفیت بافری آب نقش دارد و می‌تواند در حضور کلسیم و با افزایش پی‌اچ، زمینه رسوب در قطره‌چکان را فراهم کند.",
+ Cl:"کلراید در محصولات حساس می‌تواند در حاشیه برگ تجمع یابد. روش آبیاری و امکان شست‌وشوی نمک در ناحیه ریشه مهم است.",
+ SO4:"سولفات بخشی از گوگرد محلول و شوری آب را تأمین می‌کند. در برنامه تغذیه، سهم آب باید پیش از افزودن کود سولفاته محاسبه شود.",
+ Ca:"کلسیم به پایداری ساختمان خاک کمک می‌کند. مقدار آن در کنار منیزیم و سدیم اهمیت دارد.",
+ Mg:"منیزیم از اجزای کلروفیل است و همراه کلسیم در سختی آب نقش دارد.",
+ Na:"اثر سدیم بر نفوذپذیری خاک به مقدار کلسیم و منیزیم، شوری و بافت خاک وابسته است.",
+ Ca_Mg:"مجموع کلسیم و منیزیم برای ارزیابی سختی آب و مقایسه با سدیم به کار می‌رود.",
+ SAR:"نسبت جذب سدیم، غلبه نسبی سدیم بر کلسیم و منیزیم را نشان می‌دهد. خطر افت نفوذ آب باید همراه با هدایت الکتریکی بررسی شود."
+};
+function explainWaterFa(root,report,rows,o){
+ const rated=new Map((report.laboratory_report?.rows||[]).map(r=>[r.key,r]));
+ const details=[];
+ for(const row of rows){
+  const meaning=meaningFa[row.key];
+  if(!meaning)continue;
+  const rating=rated.get(row.key);
+  const reading=row.value.split("\n")[0];
+  const result=rating?" در رده «"+statusText(rating.status,o)+"» قرار دارد.":" ثبت شده است.";
+  const heading=node("h3",row.label,"lab-doc-heading");
+  if(rows.length>=8 && (row.key==="ECw" || row.key==="Cl"))heading.dataset.reportBreak="before";
+  root.append(heading,
+    node("p",meaning+" مقدار این شاخص در نمونه حاضر "+reading+result,"lab-doc-text"));
+  if(rating&&["ECw","pH","HCO3","Na","SAR"].includes(row.key))
+   details.push(row.label+" برابر "+reading+" و در رده «"+statusText(rating.status,o)+"» است");
+ }
+ return details.length?"در آب آبیاری بررسی‌شده، "+details.join("؛ ")+".":null;
+}
 function summary(root,report,rows,o,labels){
  const lab=report.laboratory_report;
+ const narrative=o.i18n.getLocale()==="fa"?explainWaterFa(root,report,rows,o):null;
  const parts=rows.filter(r=>r.rating).map(r=>r.label+": "+statusText(r.rating.status,o));
- root.append(node("h3",o.i18n.t("science.labSummary"),"lab-doc-heading"),node("p",parts.join("؛ ")+".","lab-doc-text"));
+ const heading=node("h3",o.i18n.t("science.labSummary"),"lab-doc-heading");
+ if(narrative && rows.length>=8)heading.dataset.reportBreak="before";
+ root.append(heading,node("p",narrative||parts.join("؛ ")+".","lab-doc-text"));
  if(lab?.balance){
   const b=lab.balance;
   root.append(node("p",labels.balance+": "+o.display(b.cations)+" / "+o.display(b.anions)+" meq/L · "+o.display(b.percent)+"%","lab-doc-text"));

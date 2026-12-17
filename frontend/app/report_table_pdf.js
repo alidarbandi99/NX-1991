@@ -69,6 +69,7 @@ export async function makeTablePagesPdf(blocks,rtl) {
   }
   start();
   for(const block of blocks){
+    if(block.pageBreak && y>margin){await finish();start();}
     if(block.rows){await drawTable(block.rows);continue;}
     const font=block.heading?typography.tableHeading:typography.tableBody;
     ctx.font=font;

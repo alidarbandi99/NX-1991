@@ -3046,7 +3046,7 @@ CLIMATE_TRANSLATION_BINDINGS = {
     ),
     **dict.fromkeys(("climate_approved_settings.js", "climate_quick_edit.js", "climate_v4_messages.js"), ()),
 }
-CLIMATE_FRONTEND_REVIEW_SHA256 = "038b06382d875ae380abda83c240b33a4b353f991988f55c4caeb10b1c386502"
+CLIMATE_FRONTEND_REVIEW_SHA256 = "a5767bb25483971ebb17f2e37c2acd0383837a4bf5a88f1280169fb97fce8cdf"
 CLIMATE_FRONTEND_SITE_REVIEWS = {
     "0150231d13f627dad63c": ("translation", "Atlas report caption for a linked climate observation (renderWalk, t)"),
     "1753aed848318c7698e6": (

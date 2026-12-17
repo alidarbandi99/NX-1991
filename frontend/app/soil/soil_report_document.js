@@ -68,6 +68,31 @@ function advice(report, options) {
   if(["sand","loamy_sand","sandy_loam"].includes(lab.texture_code))items.push(t("coarseAdvice"));
   return [...new Set(items)];
 }
+// Describe the selected laboratory convention without reclassifying the measurement.
+function explainSoilFa(root,report,options){
+  const lab=report.laboratory_report;
+  const interpretations=new Map((report.expert_sections||[]).flatMap(section=>section.items||[]).map(item=>[item.code,item]));
+  const index={EC:"ec",pH:"ph",TNV:"lime",OC:"organic",N_total:"nitrogen_reserve"};
+  let described=0;
+  for(const key of ORDER){
+    const row=lab.rows.find(item=>item.key===key);
+    const item=interpretations.get(index[key]||"nutrient_"+key);
+    if(!row||!item?.meaning_fa)continue;
+    const unit=row.unit==="mg/kg_dry_soil"?"میلی‌گرم در کیلوگرم خاک خشک":row.unit==="pH"?"":row.unit;
+    const reading=[options.displayNumber(row.value),unit].filter(Boolean).join(" ");
+    const methodKey="science.method_"+row.method;
+    const method=row.method_assumed?null:options.i18n.t(methodKey,{}, {optional:true});
+    const label=method&&method!==methodKey?row.name_fa+" · "+method:row.name_fa;
+    const heading=element("h3",label,"lab-doc-heading");
+    if(lab.rows.length>=10 && (described===0 || described===5))heading.dataset.reportBreak="before";
+    described++;
+    root.append(heading,
+      element("p",item.meaning_fa+" مقدار اندازه‌گیری‌شده در این خاک "+reading+" است و بر اساس مرجع انتخابی در رده «"+row.status_fa+"» قرار می‌گیرد.","lab-doc-text"));
+  }
+  const texture=interpretations.get("texture");
+  if(lab.texture_fa&&texture?.meaning_fa)root.append(element("h3","بافت خاک","lab-doc-heading"),
+    element("p","بافت خاک "+lab.texture_fa+" است. "+texture.meaning_fa,"lab-doc-text"));
+}
 export function renderSoilDocument(root, report, options) {
   const {fields,t}=options,lab=report.laboratory_report;
   root.classList.add("lab-report-document");
@@ -80,7 +105,10 @@ export function renderSoilDocument(root, report, options) {
   }
   root.append(header);
   renderTable(root,lab,options);
-  root.append(element("h3",t("labSummary"),"lab-doc-heading"),element("p",interpretation(lab,options),"lab-doc-text"));
+  if(options.fa)explainSoilFa(root,report,options);
+  const summaryHeading=element("h3",t("labSummary"),"lab-doc-heading");
+  if(options.fa && lab.rows.length>=10 && report.expert_sections?.length)summaryHeading.dataset.reportBreak="before";
+  root.append(summaryHeading,element("p",interpretation(lab,options),"lab-doc-text"));
   if(lab.reference_convention==="royan_report_examples"&&(lab.rows.some(row=>row.method_assumed)||lab.texture_assumed))root.append(element("p",t("royanAssumption"),"lab-doc-note"));
   root.append(element("h3",t("recommendations"),"lab-doc-heading"));
   for(const item of advice(report,options))root.append(element("p",item,"lab-doc-advice"));

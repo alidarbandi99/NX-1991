@@ -114,3 +114,9 @@
     break-after: avoid;
   }
 }
+
+@media print {
+  .lab-report-document [data-report-break="before"] {
+    break-before: page;
+  }
+}
