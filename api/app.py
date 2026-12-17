@@ -620,7 +620,6 @@ app.include_router(calculation_router)
     nutrition_stock_settings=lambda *args, **kwargs: _nutrition_stock_settings(*args, **kwargs),
     effective_solver_history_limit=lambda *args, **kwargs: _effective_solver_history_limit(*args, **kwargs),
     solver_history_path=lambda *args, **kwargs: _solver_history_path(*args, **kwargs),
-    calculate_tissue=lambda *args, **kwargs: calculate_tissue(*args, **kwargs),
     register_acid_products=lambda *args, **kwargs: register_acid_products(*args, **kwargs),
     compute_solution=lambda *args, **kwargs: compute_solution(*args, **kwargs),
     load_water_profile_data=lambda *args, **kwargs: load_water_profile_data(*args, **kwargs),

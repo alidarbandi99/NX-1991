@@ -15,9 +15,6 @@ from api.nutrition.payload_v1 import AcidCatalogueRequest
 from api.nutrition.payload_v1 import RecommendationRequest, SolveRequest, SolveResponse
 from horticalc import __version__
 from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS
-from horticalc.nutrition.lab_nutrition import apply_lab_priorities, mark_lab_draft, restrict_lab_proposal
-from horticalc.nutrition.lab_nutrition import mark_tissue_wue_draft as _mark_tissue_wue_draft
-from horticalc.nutrition.lab_nutrition import restrict_tissue_wue_proposal as _restrict_tissue_wue_proposal
 from horticalc.nutrition.recommendation import farmer_stock_only
 from horticalc.nutrition.solver_history import SOLVER_HISTORY_SCHEMA_VERSION
 from horticalc.paths import resolve_layered_yaml_path, shipped_water_profiles_dir
@@ -42,7 +39,6 @@ def create_solver_router(
     nutrition_stock_settings,
     effective_solver_history_limit,
     solver_history_path,
-    calculate_tissue,
     register_acid_products,
     compute_solution,
     load_water_profile_data,
@@ -84,15 +80,6 @@ def create_solver_router(
             field_name="fertilizers_allowed",
         )
         targets = payload.targets
-        if payload.tissue_wue is not None:
-            try:
-                derived = calculate_tissue(payload.tissue_wue)["targets_mg_per_l"]
-            except ValueError as exc:
-                raise HTTPException(status_code=400, detail=str(exc)) from exc
-            derived = {key: value for key, value in derived.items() if value is not None}
-            if targets and targets != derived:
-                raise HTTPException(status_code=400, detail="WUE targets must match the measured composition and WUE")
-            targets = derived
         recipe = {
             "liters": payload.liters,
             "targets": validated_float_mapping(targets, ALLOWED_TARGET_KEYS, "Invalid target key"),
@@ -108,14 +95,6 @@ def create_solver_router(
             "solver_config": validated_solver_config(payload.solver_config),
         }
 
-        if payload.lab_context is not None and (
-            payload.lab_context.soil is not None or payload.lab_context.tissue is not None
-        ):
-            try:
-                recipe["_lab_priority_review"] = apply_lab_priorities(recipe, payload.lab_context)
-            except (ValueError, KeyError, TypeError, ArithmeticError) as exc:
-                raise HTTPException(status_code=400, detail=str(exc)) from exc
-
         return resolve_active_catalogue_references(recipe), water_profile_data
 
 
@@ -126,8 +105,6 @@ def create_solver_router(
             screen = screen_fertilizer_selection(
                 recipe, ferts=materials(), mm=masses(), water_profile_data=water_profile_data
             )
-            if "_lab_priority_review" in recipe:
-                screen["lab_priority_review"] = recipe["_lab_priority_review"]
             return screen
         except (KeyError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -151,10 +128,6 @@ def create_solver_router(
                 stock_settings=settings,
                 balance_farmer_draft=payload.balance_farmer_draft and _ordinary_nutrition_request(payload, recipe),
             )
-            if payload.tissue_wue is not None:
-                _restrict_tissue_wue_proposal(proposal, payload.tissue_wue)
-            if "_lab_priority_review" in recipe:
-                restrict_lab_proposal(proposal, recipe["_lab_priority_review"])
             return proposal
         except (KeyError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -202,14 +175,6 @@ def create_solver_router(
             )
         except (KeyError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-        if payload.tissue_wue is not None:
-            _mark_tissue_wue_draft(result_data, payload.tissue_wue)
-        if "_lab_priority_review" in recipe:
-            mark_lab_draft(result_data, recipe["_lab_priority_review"])
-        if not _ordinary_nutrition_request(payload, recipe):
-            # No delivery plan or ordinary restorable/acceptable solver history for a scientific draft.
-            return SolveResponse(**result_data)
 
         if settings is not None:
             if stock_acid and settings.water_acid_advice:
