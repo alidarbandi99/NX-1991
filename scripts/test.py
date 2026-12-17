@@ -53,6 +53,24 @@ def compose_index(*, write: bool = False) -> None:
         raise RuntimeError("Generated index.html is stale; run python scripts/test.py --compose-html")
 
 
+def check_source_hygiene() -> None:
+    """Prevent tracked development documentation and tools from returning to main."""
+    if not (REPO_ROOT / ".git").exists():
+        return
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=REPO_ROOT).decode("utf-8").split("\\0")
+    allowed_docs = {"README.md", "AGENTS.md", "SECURITY.md"}
+    allowed_tools = {"scripts/test.py", "scripts/restore_audit_tools.py"}
+    forbidden = [
+        name
+        for name in tracked
+        if (name.lower().endswith(".md") and name not in allowed_docs)
+        or name.startswith(("docs/", "reports/", ".reports-checkout/", ".audit-tools-checkout/"))
+        or (name.startswith("scripts/") and name not in allowed_tools)
+    ]
+    if forbidden:
+        raise RuntimeError("Development material tracked in product source:\\n" + "\\n".join(forbidden))
+
+
 def check_ownership_boundaries() -> None:
     """Reject reintroduction of known specialist selectors and central HTTP routes."""
     frontend = REPO_ROOT / "frontend"
@@ -146,6 +164,7 @@ def main(argv: list[str] | None = None) -> int:
     compose_index(write=runner_args.compose_html)
     if runner_args.compose_html or runner_args.check_html:
         return 0
+    check_source_hygiene()
     check_ownership_boundaries()
     if runner_args.check_ownership:
         return 0
@@ -153,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
     run_frontend = run_checks
 
     # All test entrypoints use the pinned, development-only tool inventory.
-    run([sys.executable, "scripts/restore_audit_tools.py"])
+    run([sys.executable, "scripts/restore_audit_tools.py", "--documents"])
 
     ensure_python_dependencies(needs_ruff=run_checks)
     npm: str | None = None

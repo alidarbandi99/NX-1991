@@ -5,7 +5,8 @@ from pathlib import Path
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS_DIR = ROOT / "docs"
+DOCUMENT_ROOT = ROOT / ".reports-checkout" / "reports"
+DOCS_DIR = DOCUMENT_ROOT / "docs"
 EXPECTED_DOCS = {
     "NUTRITION-MASTER-ARCHITECTURE-FA.md",
     "api.md",
@@ -38,7 +39,6 @@ MARKDOWN_LINK = re.compile(r"(?<!!)\[[^]]+\]\(([^)]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*$", re.MULTILINE)
 FENCED_BLOCK = re.compile(r"^```.*?^```[ \t]*$", re.MULTILINE | re.DOTALL)
 ENDPOINT_ROW = re.compile(r"^\| `(GET|POST)` \| `(/[^`]+)` \|", re.MULTILINE)
-SOURCE_ROUTE = re.compile(r'^@app\.(get|post)\("([^"{]+)"', re.MULTILINE)
 PUBLIC_ENDPOINTS = {
     ("GET", "/health"),
     ("GET", "/schema/fertilizer-comp-keys"),
@@ -50,7 +50,18 @@ PUBLIC_ENDPOINTS = {
 
 
 def _markdown_files() -> list[Path]:
-    return [*(ROOT / name for name in ROOT_DOCS), *sorted(DOCS_DIR.glob("*.md"))]
+    return [*(_repository_path(name) for name in ROOT_DOCS), *sorted(DOCS_DIR.glob("*.md"))]
+
+
+def _repository_path(name: str) -> Path:
+    local = ROOT / name
+    return local if local.exists() else DOCUMENT_ROOT / name
+
+
+def _logical_path(path: Path) -> Path:
+    if path.is_relative_to(DOCUMENT_ROOT):
+        return path.relative_to(DOCUMENT_ROOT)
+    return path.relative_to(ROOT)
 
 
 def _anchors(path: Path) -> set[str]:
@@ -67,6 +78,7 @@ def _anchors(path: Path) -> set[str]:
 
 
 def test_active_document_set_is_intentional() -> None:
+    assert not (ROOT / "docs").exists()
     assert {path.name for path in DOCS_DIR.glob("*.md")} == EXPECTED_DOCS
 
 
@@ -78,11 +90,12 @@ def test_local_markdown_links_and_anchors_resolve() -> None:
             if target.startswith(("http://", "https://", "mailto:")):
                 continue
             path_text, _, fragment = target.partition("#")
-            destination = source if not path_text else (source.parent / path_text).resolve()
+            logical = (ROOT / _logical_path(source).parent / path_text).resolve()
+            destination = source if not path_text else _repository_path(str(logical.relative_to(ROOT)))
             if not destination.exists():
-                failures.append(f"{source.relative_to(ROOT)} -> missing {raw_target}")
+                failures.append(f"{_logical_path(source)} -> missing {raw_target}")
             elif fragment and destination.suffix.casefold() == ".md" and fragment not in _anchors(destination):
-                failures.append(f"{source.relative_to(ROOT)} -> missing anchor {raw_target}")
+                failures.append(f"{_logical_path(source)} -> missing anchor {raw_target}")
     assert not failures, "\n".join(failures)
 
 
@@ -94,9 +107,13 @@ def test_referenced_repository_paths_exist() -> None:
         for value in re.findall(r"`([^`\n]+)`", source.read_text(encoding="utf-8")):
             if "<" in value or ">" in value or not (value.startswith(prefixes) or value in root_names):
                 continue
-            matches = list(ROOT.glob(value)) if any(char in value for char in "*?[") else [ROOT / value]
+            matches = (
+                [*ROOT.glob(value), *DOCUMENT_ROOT.glob(value)]
+                if any(char in value for char in "*?[")
+                else [_repository_path(value)]
+            )
             if not matches or not all(path.exists() for path in matches):
-                failures.append(f"{source.relative_to(ROOT)} -> missing repo path {value}")
+                failures.append(f"{_logical_path(source)} -> missing repo path {value}")
     assert not failures, "\n".join(failures)
 
 
@@ -123,11 +140,17 @@ def test_readme_is_release_first_and_quick() -> None:
     assert "releases/latest" in readme
 
 
-def test_documented_public_api_matches_implemented_subset() -> None:
+def test_documented_public_api_matches_implemented_subset(api_client) -> None:
     api_doc = (DOCS_DIR / "api.md").read_text(encoding="utf-8")
     documented = {(method, path) for method, path in ENDPOINT_ROW.findall(api_doc)}
-    source = (ROOT / "api" / "app.py").read_text(encoding="utf-8")
-    implemented = {(method.upper(), path) for method, path in SOURCE_ROUTE.findall(source)}
+    schema = api_client.get("/openapi.json")
+    assert schema.status_code == 200
+    implemented = {
+        (method.upper(), path)
+        for path, operations in schema.json()["paths"].items()
+        for method in operations
+        if method.upper() in {"GET", "POST"}
+    }
     assert documented == PUBLIC_ENDPOINTS
     assert documented <= implemented
     assert "/docs" in api_doc and "/openapi.json" in api_doc

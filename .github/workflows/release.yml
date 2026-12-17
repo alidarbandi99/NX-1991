@@ -505,7 +505,7 @@ jobs:
         shell: bash
         run: |
           release_version="${GITHUB_REF_NAME#v}"
-          notes_path=".github/release-notes/${GITHUB_REF_NAME}.md"
+          notes_path=".reports-checkout/reports/.github/release-notes/${GITHUB_REF_NAME}.md"
           test -n "${release_version}"
           test -f "${notes_path}"
           echo "name=Agrinest NutriLab ${release_version}" >> "$GITHUB_OUTPUT"

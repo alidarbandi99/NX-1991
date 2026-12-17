@@ -18,6 +18,7 @@ except ModuleNotFoundError:  # Python 3.10
     import tomli as tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
+DOCUMENT_ROOT = ROOT / ".reports-checkout" / "reports"
 
 
 def _dependency_names(dependencies: list[str]) -> set[str]:
@@ -165,7 +166,7 @@ def test_release_builds_include_readme_and_clean_smoke_state() -> None:
     assert '- "v*"' in release_workflow
     assert "if: startsWith(github.ref, 'refs/tags/v')" in release_workflow
     assert "Compute release metadata" in release_workflow
-    assert 'notes_path=".github/release-notes/${GITHUB_REF_NAME}.md"' in release_workflow
+    assert 'notes_path=".reports-checkout/reports/.github/release-notes/${GITHUB_REF_NAME}.md"' in release_workflow
     assert "name: ${{ steps.release.outputs.name }}" in release_workflow
     assert "body_path: ${{ steps.release.outputs.notes_path }}" in release_workflow
     cleanup_index = release_workflow.index("Clean smoke-test runtime state")
@@ -220,8 +221,8 @@ def test_linux_runtime_commands_have_user_and_offline_owners() -> None:
 
 def test_windows_release_docs_have_clear_owners() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    release = (ROOT / "RELEASE.md").read_text(encoding="utf-8")
-    usage = (ROOT / "docs" / "usage.md").read_text(encoding="utf-8")
+    release = (DOCUMENT_ROOT / "RELEASE.md").read_text(encoding="utf-8")
+    usage = (DOCUMENT_ROOT / "docs" / "usage.md").read_text(encoding="utf-8")
     portable_readme = (ROOT / "scripts" / "packaging" / "README.txt").read_text(encoding="utf-8")
 
     for text in (readme, release, portable_readme):
@@ -265,6 +266,6 @@ def test_release_tag_must_match_the_single_version_literal() -> None:
 
 
 def test_current_version_has_release_notes() -> None:
-    notes = (ROOT / ".github" / "release-notes" / f"v{__version__}.md").read_text(encoding="utf-8")
+    notes = (DOCUMENT_ROOT / ".github" / "release-notes" / f"v{__version__}.md").read_text(encoding="utf-8")
 
     assert __version__ in notes

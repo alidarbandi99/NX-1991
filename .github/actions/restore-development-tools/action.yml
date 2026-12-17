@@ -8,11 +8,16 @@ runs:
         ref: "cd0c949337732ed744dc3c94ebb832b2c2b50cda"
         path: .audit-tools-checkout
         persist-credentials: false
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: "a13c0347d94d41cca396dab06f432184dda5ded5"
+        path: .reports-checkout
+        persist-credentials: false
     - shell: bash
       run: |
         if command -v python >/dev/null 2>&1; then
-          python scripts/restore_audit_tools.py --source .audit-tools-checkout
+          python scripts/restore_audit_tools.py --source .audit-tools-checkout --documents
         else
-          python3 scripts/restore_audit_tools.py --source .audit-tools-checkout
+          python3 scripts/restore_audit_tools.py --source .audit-tools-checkout --documents
         fi
         rm -rf .audit-tools-checkout

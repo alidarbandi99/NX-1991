@@ -8,7 +8,7 @@ Older prereleases may be replaced instead of patched.
 Official archives and the Windows installer are produced by
 `.github/workflows/release.yml`. Published releases include SHA-256 checksum
 files and GitHub Artifact Attestations. Verification commands and the release
-process are documented in [RELEASE.md](RELEASE.md#verify-a-download).
+process are documented in [RELEASE.md](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/RELEASE.md#verify-a-download).
 
 The Windows application is not Authenticode-signed. A checksum verifies file
 integrity and an attestation verifies GitHub Actions provenance; neither makes
@@ -26,6 +26,6 @@ the warning occurred. A screenshot or relevant event-log excerpt is helpful.
 
 ## Report a vulnerability
 
-Use [GitHub private vulnerability reporting](https://github.com/onethree7/Horticalc/security/advisories/new).
+Use [GitHub private vulnerability reporting](https://github.com/hydrobuddyor2-maker/Ali/security/advisories/new).
 Include reproduction steps, the affected Horticalc version, operating system,
 distribution method, and expected security boundary.

@@ -1,16 +1,6 @@
 # Agrinest NutriLab
 
-**NON-NEGOTIABLE OWNER RULES — READ BEFORE WORKING**
-
-1. **ONE CORE ONLY.** Extend the existing `src/horticalc` engine. Never create parallel engines, solvers, databases, calculation paths, or replacement runtimes.
-2. **NO BYPASSES.** Never create scripts, shims, fake outputs, or test changes to hide failures. Scripts may support legitimate testing, diagnosis and root-cause repair only; read the actual logs, fix the original defect, and rerun unchanged acceptance checks until they pass. Report blockers honestly.
-3. **MAIN SOURCE ONLY.** The sole authoritative upstream is `hydrobuddyor2-maker/Ali` branch `main`. Ali is the independent, evolved successor of HydroBuddy2 and HydroBuddy3; neither predecessor is an active source or development target. Work only on Ali/main; do not publish releases or use another source without explicit owner permission.
-
-**SOFTWARE ACCEPTANCE ONLY.** No project milestone requires commissioning new laboratory, physical, batch or field tests, or obtaining a COA. Use established published data, documented equations and actual software regression. Preserve scientific limitations and evidence provenance; never invent missing values or claim physical validation. Owner handles physical validation after software delivery.
-
-**STOP if any rule cannot be followed. No completion claim without verified tests.**
-
-[Mandatory contributor instructions](AGENTS.md). [Single current master roadmap and audit](AGRINEST-MASTER-ARCHITECTURE-FA.md).
+[Mandatory contributor instructions](AGENTS.md). [Single current master roadmap and audit](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/AGRINEST-MASTER-ARCHITECTURE-FA.md).
 
 Agrinest NutriLab is an offline-first, open-source horticultural laboratory and nutrient solution application. It includes nutrition, soil and plant tissue interpretation, greenhouse climate, land assessment and equipment review. It turns fertilizer analyses, water data, batch volume,
 doses, and RO mixing into elemental, oxide, NPK, dissolved-ion, ion-balance, and
@@ -37,7 +27,7 @@ The greenhouse climate laboratory includes local VPD, light, engineering, ventil
 2. Before extracting, right-click the ZIP and open **Properties**. If Windows
    shows **Unblock** under **Security**, select it and click **Apply**.
 3. Then extract the complete archive to a writable directory and run
-   `Horticalc.exe` inside it. See [startup problems](docs/usage.md#startup-problems)
+   `Horticalc.exe` inside it. See [startup problems](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/docs/usage.md#startup-problems)
    if it was extracted before unblocking.
 
 ### Linux
@@ -46,7 +36,7 @@ The greenhouse climate laboratory includes local VPD, light, engineering, ventil
 2. Extract it to a writable directory.
 3. Run `./horticalc` from the extracted directory.
 
-To run from source, see [Contributing](CONTRIBUTING.md).
+To run from source, see [Contributing](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/CONTRIBUTING.md).
 
 ## First calculation
 
@@ -82,13 +72,13 @@ startup details in `logs/launcher.log`.
 
 ## Documentation
 
-- [Using Agrinest NutriLab](docs/usage.md)
-- [Command-line interface](docs/cli.md)
-- [HTTP API](docs/api.md)
-- [Solver and EC models](docs/solver.md) · [EC](docs/ec.md)
-- [Data formats](docs/data-formats.md)
-- [Architecture](docs/architecture.md)
-- [Contributing](CONTRIBUTING.md) · [Releases](RELEASE.md) · [Security](SECURITY.md)
+- [Using Agrinest NutriLab](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/docs/usage.md)
+- [Command-line interface](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/docs/cli.md)
+- [HTTP API](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/docs/api.md)
+- [Solver and EC models](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/docs/solver.md) · [EC](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/docs/ec.md)
+- [Data formats](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/docs/data-formats.md)
+- [Architecture](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/docs/architecture.md)
+- [Contributing](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/CONTRIBUTING.md) · [Releases](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/RELEASE.md) · [Security](SECURITY.md)
 
 ## Data and safety
 
