@@ -8,15 +8,20 @@ def _row(metric, value, limits, unit):
             "unit":unit,"status":classify(value,limits),"target":nearest,
             "adjustment":nearest-value}
 
-def diagnose(reading, physics, target_rh):
+def diagnose(reading, physics, target_rh, *, light=None):
     rows = []
     actions = []
     required = []
     conflict = False
-    limits = reference_bank()["greenhouse_climate_profiles"].get(reading.crop)
+    bank = reference_bank()
+    co2_enrichment_review = None
+    limits = bank["greenhouse_climate_profiles"].get(reading.crop)
     if limits is not None:
         rows = [_row("air_temp_c",reading.air_temp_c,limits[reading.period+"_air_temp_c"],"°C"),
                 _row("rh_percent",reading.rh_percent,limits["rh_percent"],"%")]
+        for row in rows:
+            row["reference"] = limits.get("source")
+            row["reference_scope"] = limits.get("scope")
     if physics["leaf_condensation_possible"]:
         actions.append({"priority":1,"code":"avoid_condensation","metric":"leaf_temp_c",
                         "current":reading.leaf_temp_c,"target":physics["dewpoint_c"],
@@ -27,6 +32,7 @@ def diagnose(reading, physics, target_rh):
     if reading.leaf_vpd_target_min_kpa is not None:
         vpd_limits = {"min":reading.leaf_vpd_target_min_kpa,"max":reading.leaf_vpd_target_max_kpa}
         vpd = _row("leaf_vpd_kpa",physics["leaf_vpd_kpa"],vpd_limits,"kPa")
+        vpd["reference"] = reading.leaf_vpd_target_reference
         rows.append(vpd)
         if target_rh is not None:
             lo,hi = target_rh["min_percent"],target_rh["max_percent"]
@@ -56,7 +62,7 @@ def diagnose(reading, physics, target_rh):
                                     "current":row["value"],"target":row["target"],"adjustment":row["adjustment"],
                                     "min":lo,"max":hi,"unit":"°C","holds":"air_temperature_and_rh"})
     missing_limits = []
-    root_profiles = reference_bank().get("rootzone_temperature_profiles", {})
+    root_profiles = bank.get("rootzone_temperature_profiles", {})
     for key, unit in (("rootzone_temp_c", "°C"), ("rootzone_vwc_percent", "%"), ("co2_ppm", "ppm")):
         value = getattr(reading, key)
         if value is None:
@@ -71,6 +77,20 @@ def diagnose(reading, physics, target_rh):
         row = _row(key, value, limits, unit)
         row["reference"] = limits.get("reference", limits.get("source"))
         rows.append(row)
+        if key == "co2_ppm" and row["status"] == "below":
+            # The reference range is still reported; a low CO2 measurement is not a dosing request.
+            ppfd = (light or {}).get("inside", {}).get("ppfd_umol_m2_s", reading.ppfd_umol_m2_s)
+            reason = ("light_unknown" if ppfd is None else "no_measured_light" if ppfd == 0
+                      else "ventilation_active" if reading.ventilation_on is True
+                      else "verify_light_ventilation_and_safety")
+            co2_enrichment_review = {
+                "reason": reason, "ppfd_umol_m2_s": ppfd,
+                "ventilation_on": reading.ventilation_on,
+                "reference": "https://www.ontario.ca/page/supplemental-carbon-dioxide-greenhouses",
+            }
+            # Never suggest a numerical increase without confirmed photosynthetic light/ventilation.
+            if reason != "verify_light_ventilation_and_safety" or reading.ventilation_on is None:
+                continue
         if row["adjustment"]:
             actions.append({"priority":5,"code":"review_documented_range","metric":key,
                             "current":value,"target":row["target"],"adjustment":row["adjustment"],
@@ -87,11 +107,12 @@ def diagnose(reading, physics, target_rh):
     required_context = []
     if reading.crop is None:
         required_context.extend(["crop", "period"])
-    elif reading.crop not in reference_bank()["greenhouse_climate_profiles"]:
+    elif reading.crop not in bank["greenhouse_climate_profiles"]:
         required_context.append("crop")
     if vpd_limits is None:
         required_context.append("leaf_vpd_target")
-    return {"kind":"offline_rule_based_expert_system","bank_version":reference_bank()["version"],
+    return {"kind":"offline_rule_based_expert_system","bank_version":bank["version"],
+            "co2_enrichment_review":co2_enrichment_review,
             "crop":reading.crop,"period":reading.period,"diagnoses":rows,
             "actions":sorted(actions,key=lambda a:a["priority"]),
             "required_measurements":required,"required_context":required_context,"missing_documented_ranges":missing_limits,"constraint_conflict":conflict,

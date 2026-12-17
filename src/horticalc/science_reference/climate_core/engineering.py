@@ -1,7 +1,8 @@
 """Conditional steady-state greenhouse engineering balances, with explicit measured inputs."""
 from math import sqrt
 from pydantic import Field, model_validator
-from .climate import actual_vapor_pressure_kpa
+from .climate import WATER_DRY_MASS_RATIO as WATER_DRY_MASS_RATIO
+from .climate import actual_vapor_pressure_kpa, humidity_ratio
 from .climate_monitor import climate_reading
 from .light_planning import StrictModel
 
@@ -15,7 +16,6 @@ SOURCES = {
 }
 R_DRY = 287.05
 CP = 1006.0
-WATER_DRY_MASS_RATIO = .621945
 
 class GreenhouseBalance(StrictModel):
     volume_m3: float = Field(gt=0, le=1e8)
@@ -64,12 +64,6 @@ class GreenhouseBalance(StrictModel):
             raise ValueError("CO2 balance requires all three inputs")
         return self
 
-def humidity_ratio(t,rh,p):
-    e = actual_vapor_pressure_kpa(t, rh)
-    if e >= p:
-        raise ValueError("Vapor pressure exceeds atmospheric pressure")
-    return WATER_DRY_MASS_RATIO*e/(p-e)
-
 def dry_air_density(t, rh, p):
     """Dry-air density at the declared measured or target state (kg/m³)."""
     return (p-actual_vapor_pressure_kpa(t, rh))*1000/(R_DRY*(t+273.15))
@@ -106,7 +100,8 @@ def greenhouse_balance(r: GreenhouseBalance):
         co2_loss = r.background_airflow_m3_h*mol_per_m3*(r.target_co2_ppm-r.outdoor_co2_ppm)*1e-6*.0440095
         co2_need = max(0,co2_loss+r.net_crop_co2_uptake_kg_h)
     return {
-        "physics":climate_reading(r.indoor_temp_c,r.indoor_rh_percent,r.leaf_temp_c),
+        "physics":climate_reading(r.indoor_temp_c,r.indoor_rh_percent,r.leaf_temp_c,
+                                  atmospheric_pressure_kpa=r.pressure_kpa),
         "target_humidity_ratio_kg_kg":target_w,"outdoor_humidity_ratio_kg_kg":outside_w,
         "background_ach":r.background_airflow_m3_h/r.volume_m3,
         "background_net_moisture_removal_kg_h":removal,

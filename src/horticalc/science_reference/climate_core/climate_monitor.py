@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from math import isfinite
 from typing import Any
 
-from .climate import _inverse_svp, _svp, actual_vapor_pressure_kpa, vapor_pressure_deficits
+from .climate import _inverse_svp, _svp, actual_vapor_pressure_kpa, moisture_state
 
 MAX_OBSERVATIONS = 5000
 MAX_GAP_MINUTES_DEFAULT = 30
@@ -74,28 +74,29 @@ def dewpoint_c(air_c: float, rh_percent: float) -> float | None:
     """Invert FAO-56 saturation pressure relation. Zero RH has no finite dewpoint."""
     _svp(air_c)
     rh = _bounded(rh_percent, "rh_percent", 0, 100)
-    if rh == 0:
-        return None
-    # Accurate to the same precision as the FAO-56 0.6108 kPa approximation.
-    return _inverse_svp(actual_vapor_pressure_kpa(air_c, rh))
+    actual = actual_vapor_pressure_kpa(air_c, rh)
+    # Zero vapour pressure (including numeric underflow) has no finite dew point.
+    return None if actual == 0 else _inverse_svp(actual)
 
 
 def climate_reading(air_temp_c: float, rh_percent: float,
-                    leaf_temp_c: float | None = None) -> dict:
+                    leaf_temp_c: float | None = None, *,
+                    atmospheric_pressure_kpa: float | None = None) -> dict:
     t = _bounded(air_temp_c, "air_temp_c", -40, 70)
     rh = _bounded(rh_percent, "rh_percent", 0, 100)
     leaf = None if leaf_temp_c is None else _bounded(leaf_temp_c, "leaf_temp_c", -40, 70)
-    ea, air_vpd, leaf_vpd = vapor_pressure_deficits(t, rh, leaf)
-    dew = None if rh == 0 else _inverse_svp(ea)
-    # A negative leaf VPD denotes leaf-surface supersaturation, not a negative transpiration demand.
-    return {"air_vpd_kpa": air_vpd, "leaf_vpd_kpa": leaf_vpd,
+    state = moisture_state(t, rh, leaf, atmospheric_pressure_kpa=atmospheric_pressure_kpa)
+    ea = state["actual_vapor_pressure_kpa"]
+    dew = None if ea == 0 else _inverse_svp(ea)
+    # Negative leaf VPD denotes supersaturation; no water vapour means no condensation.
+    return {**state,
             "dewpoint_c": dew, "leaf_dewpoint_margin_c": None if leaf is None or dew is None else leaf - dew,
-            "leaf_condensation_possible": None if leaf is None or dew is None else bool(leaf <= dew + 1e-8),
+            "leaf_condensation_possible": None if leaf is None else False if dew is None else bool(leaf <= dew + 1e-8),
             "leaf_temp_measured": leaf is not None,
             "physics_reference": "FAO-56 saturation vapor pressure; leaf saturation approximation"}
 
 
-def _reading(record: Any, i: int) -> dict:
+def _reading(record: Any, i: int, atmospheric_pressure_kpa: float | None = None) -> dict:
     if not isinstance(record, dict) or set(record) - ALLOWED_OBS:
         raise ValueError(f"observation[{i}] must be an object with recognized keys")
     stamp = _stamp(record.get("timestamp"), f"observation[{i}].timestamp")
@@ -116,7 +117,8 @@ def _reading(record: Any, i: int) -> dict:
             output[key] = _bounded(record[key], f"observation[{i}].{key}", lo, hi)
     if "air_temp_c" in output:
         output["physics"] = climate_reading(output["air_temp_c"], output["rh_percent"],
-                                            output.get("leaf_temp_c"))
+                                            output.get("leaf_temp_c"),
+                                            atmospheric_pressure_kpa=atmospheric_pressure_kpa)
     else:
         output["physics"] = None
     return output
@@ -261,6 +263,8 @@ def climate_capabilities() -> dict:
         "data_contract": "ISO-8601 offset timestamps, numeric JSON values, zone_id and sensor_id",
         "sensors": list(ALLOWED_NUMERICS),
         "derived": ["site_elevation_pressure", "air_vpd_kpa", "leaf_vpd_kpa", "dewpoint_c", "leaf_condensation_possible",
+                    "saturation_vapor_pressure_kpa", "actual_vapor_pressure_kpa", "absolute_humidity_g_m3",
+                    "humidity_ratio_kg_kg_dry_air",
                     "dli_mol_m2_day_with_coverage_gate", "time_weighted_air_vpd_kpa"],
         "realtime_actuator_control": False, "crop_universal_thresholds": False,
         "manual_and_timestamped_sensor_input": True, "physical_sensor_drivers": "adapter_required",
@@ -306,7 +310,7 @@ def analyze_climate_timeseries(data: dict) -> dict:
     by_sensor = defaultdict(list)
     seen = set()
     for i, raw in enumerate(observations):
-        record = _reading(raw, i)
+        record = _reading(raw, i, elevation["atmospheric_pressure_kpa"] if elevation else None)
         sensor_key = (record["zone_id"], record["sensor_id"])
         k = (*sensor_key, record["_timestamp"].astimezone(timezone.utc))
         if k in seen:

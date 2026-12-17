@@ -29,6 +29,9 @@ def farmer_advice_fa(r, physics, light, moisture, expert):
             lines.append(f"{name} در محدوده مرجع {lo} تا {hi} {unit} قرار دارد؛ فعلاً اصلاح اجباری لازم نیست.")
     dew = physics["dewpoint_c"]
     lines.append(f"VPD هوای گلخانه برابر {_n(physics['air_vpd_kpa'])} کیلوپاسکال است.")
+    lines.append(f"فشار بخار اشباع {_n(physics['saturation_vapor_pressure_kpa'])} و فشار بخار واقعی {_n(physics['actual_vapor_pressure_kpa'])} کیلوپاسکال است؛ رطوبت مطلق {_n(physics['absolute_humidity_g_m3'])} گرم بر متر مکعب است (FAO-56 و ASHRAE).")
+    if physics["humidity_ratio_kg_kg_dry_air"] is None:
+        lines.append("نسبت جرمی رطوبت بدون فشار جو معتبر تعیین نمی‌شود.")
     if dew is not None:
         lines.append(f"نقطه شبنم {_n(dew)} درجه سانتی‌گراد است؛ سطوحی که به این دما یا پایین‌تر برسند در معرض میعان هستند.")
     else:
@@ -51,6 +54,8 @@ def farmer_advice_fa(r, physics, light, moisture, expert):
             lines.append(f"با ثابت ماندن دمای فعلی هوا و برگ، رطوبت نسبی را به حدود {_n(action['target'])} درصد برسانید تا به هدف مستند VPD نزدیک شوید.")
         elif action["code"] == "vpd_leaf_temperature_alternative":
             lines.append(f"اگر رطوبت و دمای هوا ثابت بمانند، دمای برگ نزدیک {_n(action['target'])} درجه به هدف VPD نزدیک‌تر است؛ این عدد تنظیم مستقیم بخاری نیست.")
+    if humidity_action is not None and any(a["code"] == "vpd_leaf_temperature_alternative" for a in expert["actions"]):
+        lines.append("تغییر رطوبت و تغییر دمای برگ دو راهکار مشروط و جایگزین‌اند، نه دو دستور مستقل برای اجرای هم‌زمان؛ پس از هر اصلاح، VPD را دوباره محاسبه کنید.")
     if expert["constraint_conflict"]:
         lines.append("هدف VPD و محدوده مرجع رطوبت هم‌زمان قابل دستیابی نیستند؛ پیش از تغییر اقلیم، هدف و اندازه‌گیری‌ها را بازبینی کنید.")
     delta = moisture["inside_minus_outside_kpa"]
@@ -100,7 +105,16 @@ def farmer_advice_fa(r, physics, light, moisture, expert):
         co2 = f"غلظت CO₂ داخل {_n(r.co2_ppm)} ppm است."
         if r.outside_co2_ppm is not None:
             co2 += f" غلظت بیرون {_n(r.outside_co2_ppm)} ppm است."
-        lines.append(co2 + " تزریق CO₂ را فقط با هدف مستند، نور کافی و رعایت ایمنی و تهویه تنظیم کنید.")
+        lines.append(co2 + " هر تصمیم درباره غنی‌سازی CO₂ به هدف مستند، نور کافی، تهویه و ارزیابی ایمنی نیاز دارد.")
+        review = expert.get("co2_enrichment_review")
+        if review:
+            messages = {
+                "light_unknown": "نور فتوسنتزی داخل نامعلوم است؛ کمبود نسبت به هدف، مجوز افزایش CO₂ نیست. PPFD را اندازه بگیرید.",
+                "no_measured_light": "PPFD در زمان اندازه‌گیری صفر است؛ غنی‌سازی CO₂ برای فتوسنتز در این وضعیت توصیه نمی‌شود.",
+                "ventilation_active": "تهویه فعال است؛ پیش از غنی‌سازی، اتلاف CO₂ و ضرورت تبادل هوا را بررسی کنید.",
+                "verify_light_ventilation_and_safety": "مثبت بودن PPFD به تنهایی کفایت نور را اثبات نمی‌کند؛ نور، تهویه و ایمنی را پیش از هر اصلاح CO₂ بررسی کنید.",
+            }
+            lines.append(messages[review["reason"]])
         row = rows.get("co2_ppm")
         if row is not None:
             status = {"below": "پایین‌تر از", "above": "بالاتر از", "within": "در"}[row["status"]]

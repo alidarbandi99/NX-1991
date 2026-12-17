@@ -7,6 +7,8 @@ def _svp(t):
 
 def _air_vapor_pressures(air_c, rh_percent):
     """Saturation and actual vapour pressure from the single FAO-56 equation."""
+    if isinstance(rh_percent, bool) or not isfinite(rh_percent) or not 0 <= rh_percent <= 100:
+        raise ValueError("RH must be in [0,100]")
     saturation = _svp(air_c)
     return saturation, saturation * rh_percent / 100
 
@@ -27,6 +29,39 @@ def vapor_pressure_deficits(air_c, rh_percent, leaf_c=None):
     saturation, actual = _air_vapor_pressures(air_c, rh_percent)
     return actual, saturation - actual, None if leaf_c is None else _svp(leaf_c) - actual
 
+
+
+WATER_DRY_MASS_RATIO = .621945
+
+
+def _humidity_ratio_from_pressure(actual, pressure):
+    if isinstance(pressure, bool) or not isfinite(pressure) or pressure <= actual:
+        raise ValueError("Atmospheric pressure must exceed actual vapour pressure")
+    return WATER_DRY_MASS_RATIO * actual / (pressure - actual)
+
+
+def humidity_ratio(t, rh, p):
+    """Water mass per unit dry-air mass at supplied total pressure."""
+    return _humidity_ratio_from_pressure(actual_vapor_pressure_kpa(t, rh), p)
+
+
+def moisture_state(air_c, rh_percent, leaf_c=None, *, atmospheric_pressure_kpa=None):
+    """FAO-56 vapour pressure and ASHRAE perfect-gas moisture relationships.
+
+    No assumed sea-level pressure: humidity ratio is unknown without supplied pressure.
+    Absolute humidity is water vapour mass per volume of moist air (g/m³).
+    """
+    actual, air_vpd, leaf_vpd = vapor_pressure_deficits(air_c, rh_percent, leaf_c)
+    ratio = None
+    if atmospheric_pressure_kpa is not None:
+        ratio = _humidity_ratio_from_pressure(actual, atmospheric_pressure_kpa)
+    return {"saturation_vapor_pressure_kpa": actual + air_vpd,
+            "actual_vapor_pressure_kpa": actual, "air_vpd_kpa": air_vpd,
+            "leaf_vpd_kpa": leaf_vpd,
+            "absolute_humidity_g_m3": actual * 1e6 / (461.5 * (air_c + 273.15)),
+            "humidity_ratio_kg_kg_dry_air": ratio,
+            "atmospheric_pressure_kpa": atmospheric_pressure_kpa,
+            "moisture_reference": "FAO-56; ASHRAE Handbook Fundamentals, Psychrometrics (SI), perfect-gas approximation"}
 
 def vpd(air_c:float,rh_percent:float,leaf_c:float|None=None):
     if not isfinite(rh_percent) or not 0<=rh_percent<=100:raise ValueError("RH must be in [0,100]")

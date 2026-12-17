@@ -48,3 +48,34 @@ def test_condensation_priority_survives_vpd_constraints():
     assert report["physics"]["leaf_condensation_possible"]
     assert report["expert"]["actions"][0]["code"] == "avoid_condensation"
     assert "اولویت فوری جلوگیری از شبنم روی برگ" in "\n".join(report["farmer_advice_fa"])
+
+
+
+@pytest.mark.parametrize("rh, leaf, condensation", [(0, 20, False), (100, 20, True), (50, None, None)])
+def test_moisture_state_and_missing_pressure(rh, leaf, condensation):
+    from math import exp
+    from horticalc.science_reference.climate_core.climate import humidity_ratio
+    from horticalc.science_reference.climate_core.climate_monitor import climate_reading
+    saturation = 0.6108 * exp(17.27 * 25 / (25 + 237.3))
+    actual = saturation * rh / 100
+    data = climate_reading(25, rh, leaf)
+    assert data["actual_vapor_pressure_kpa"] == pytest.approx(actual)
+    assert data["saturation_vapor_pressure_kpa"] == pytest.approx(saturation)
+    assert data["absolute_humidity_g_m3"] == pytest.approx(actual * 1e6 / (461.5 * 298.15))
+    assert data["humidity_ratio_kg_kg_dry_air"] is None
+    assert data["leaf_condensation_possible"] is condensation
+    measured = climate_reading(25, rh, leaf, atmospheric_pressure_kpa=95)
+    assert measured["humidity_ratio_kg_kg_dry_air"] == humidity_ratio(25, rh, 95)
+    assert measured["humidity_ratio_kg_kg_dry_air"] == pytest.approx(0.621945 * actual / (95 - actual))
+
+
+@pytest.mark.parametrize("ppfd, vent, reason", [(None, False, "light_unknown"), (0, False, "no_measured_light"), (500, True, "ventilation_active"), (500, None, "verify_light_ventilation_and_safety")])
+def test_co2_low_range_does_not_imply_enrichment(ppfd, vent, reason):
+    report = analyze_manual(ManualClimateReading.model_validate({
+        **BASE, "ppfd_umol_m2_s": ppfd, "ventilation_on": vent, "co2_ppm": 350,
+        "reference_limits": {"co2_ppm": {"min": 700, "max": 900, "reference": "Documented acceptance range"}},
+    }))
+    assert report["expert"]["co2_enrichment_review"]["reason"] == reason
+    assert not any(a["metric"] == "co2_ppm" for a in report["expert"]["actions"])
+    assert any(r["metric"] == "co2_ppm" and r["status"] == "below" for r in report["expert"]["diagnoses"])
+    assert report["automatic_actuator_commands"] == []

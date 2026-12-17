@@ -116,7 +116,7 @@ def analyze_manual(r: ManualClimateReading) -> dict:
     chart = build_vpd_chart(r.air_temp_c, r.rh_percent, r.leaf_temp_c, target)
     light = snapshot_light(r)
     advice = moisture_advice(r, physics, target)
-    expert = diagnose(r, physics, chart["conditional_target_rh"])
+    expert = diagnose(r, physics, chart["conditional_target_rh"], light=light)
     status = {row["metric"]: row["status"] for row in expert["diagnoses"]}
     if physics["leaf_condensation_possible"] is True:
         for metric in ("leaf_temp_c", "leaf_vpd_kpa", "dewpoint_c"):
