@@ -17,3 +17,8 @@ export function downloadJson(data, filename, options) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   downloadBlob(blob, filename, options);
 }
+
+export function downloadText(text, filename) {
+  if (typeof text !== "string" || !text.trim()) return;
+  downloadBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), filename);
+}

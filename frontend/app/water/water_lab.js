@@ -3,7 +3,7 @@ import { numberFormatter } from "../formatting.js";
 import { waterSamples } from "./archive.js";
 import { createWaterLabMeasurements } from "./water_lab_measurements.js";
 import { createWaterLabHistory } from "./water_lab_history.js";
-import { downloadBlob } from "../download.js";
+import { downloadBlob, downloadText } from "../download.js";
 import { bindFormDraft } from "../form_draft.js";
 import { workspaceHelp } from "../workspace_help.js";
 import { createLatestRequestGate } from "../../request_gate.js";
@@ -11,7 +11,7 @@ import { stiffChart, piperChart, usslChart } from "./water_lab_charts.js";
 import { tableReportPdf } from "../report_export.js";
 import { waterDocumentWords } from "./display_labels.js";
 import { renderWaterDocument } from "./water_report_document.js";
-import { createFarmerReportActions } from "../farmer_report.js";
+import { farmerReportText, printFarmerReport } from "../farmer_report.js";
 import { storageGet, storageSet } from "../storage.js";
 import { sampleId, identifySamples, saveSample, referenceScale } from "./water_lab_display.js";
 import { phGuidance } from "./water_lab_ph.js";
@@ -29,7 +29,14 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
   const t = (key) => i18n.t("waterLab." + key);
   const gate = createLatestRequestGate();
   const output = q("Result");
-  const actions = createFarmerReportActions({ prefix: "waterLab", root: output, i18n, structuredPrint: true });
+  const saveText = q("ReportDownload");
+  const printDocument = q("ReportPrint");
+  saveText.addEventListener("click", () => {
+    if (!saveText.disabled) downloadText(farmerReportText(output), "agrinest-nutrilab-waterLab-report.txt");
+  });
+  printDocument.addEventListener("click", () => {
+    if (!printDocument.disabled) printFarmerReport(output, i18n, true);
+  });
   const fields = new Map();
   let schema;
   let opening = false;
@@ -386,7 +393,8 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
     gate.invalidate();
     report = undefined;
     lastInput = undefined;
-    actions.clear();
+    output.replaceChildren();
+    saveText.disabled = printDocument.disabled = true;
     q("ReportPdf").disabled=true;renderPanels();
     q("Status").textContent = "";
     q("Save").disabled = true;
@@ -435,7 +443,8 @@ export function mountWaterLab({ api, i18n, onReport = () => {}, onNavigate, onBa
       guidance:guidance(),
     });
     renderPanels();
-    actions.ready();q("ReportPdf").disabled=false;
+    saveText.disabled = printDocument.disabled = false;
+    q("ReportPdf").disabled = false;
     q("Save").disabled = false;syncCommands();
   }
 

@@ -3,13 +3,13 @@ import { createLatestRequestGate } from "../../request_gate.js";
 import { tissueProfiles, tissueDiagnoses } from "./archive.js";
 import { byId as q } from "../element_lookup.js";
 import { createTissueRequest } from "./tissue_request.js";
-import { createTissueReport } from "./tissue_report.js";
+import { createTissueReport, bindTissueOutput } from "./tissue_report.js";
 import { downloadBlob } from "../download.js";
 import { bindFormDraft, draftFields } from "../form_draft.js";
 import { storageGet } from "../storage.js";
 import { mountTissueMobile } from "./tissue_mobile.js";
 import { tissueSampleSummary, tissueChartModel } from "./tissue_visuals.js";
-import { createFarmerReportActions } from "../farmer_report.js";
+
 import { parseAssayInput } from "../formatting.js";
 import { filterTissueHistory, tissueHistoryComparison, validSamplingDate, renderTissueHistory, renderTissueMultiTrend } from "./tissue_history.js";
 
@@ -43,7 +43,7 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
   let resultInput = null;
   let mobileView;
   let assayDraft;
-  const farmerReport = createFarmerReportActions({ prefix: "tissue", root: q("tissueDiagnosisReport"), i18n, pdfEnabled: true, onPdfError: errorMessage });
+  const farmerReport = bindTissueOutput(q, i18n, errorMessage);
   q("tissueHistoryElement").replaceChildren(...[...macro, ...trace].map(key => option(key, key)));
   function refreshOverview() {
     const summary = tissueSampleSummary(savedDiagnoses, diagnosisRefs);

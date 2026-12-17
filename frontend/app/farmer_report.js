@@ -1,7 +1,5 @@
 import { localeDirection } from "../i18n/runtime.js";
-import { downloadBlob } from "./download.js";
 // Shared output of actual rendered advisory, independent of opt-in nutrition context.
-import { textReportPdf } from "./report_export.js";
 function reportLines(node) {
   if (node.dataset?.reportExclude === "true") return [];
   if (node.tagName === "TABLE") return [
@@ -33,39 +31,4 @@ export function printFarmerReport(root, i18n, structured = false) {
   const cleanup = () => sheet.remove();
   window.addEventListener("afterprint", cleanup, { once: true });
   try { window.print(); } catch (error) { cleanup(); throw error; }
-}
-
-export function downloadFarmerText(text, name) {
-  if (typeof text !== "string" || !text.trim()) return;
-  downloadBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), "agrinest-nutrilab-" + name + "-report.txt");
-}
-
-export function createFarmerReportActions({ prefix, root, i18n, pdfEnabled = false, structuredPrint = false, onPdfError = () => {} }) {
-  const download = document.getElementById(prefix + "ReportDownload");
-  const print = document.getElementById(prefix + "ReportPrint");
-  const pdf = pdfEnabled ? document.getElementById(prefix + "ReportPdf") : null;
-  let revision = 0;
-  function clear() { revision++; root.replaceChildren(); download.disabled = true; print.disabled = true; if (pdf) pdf.disabled = true; }
-  function ready() { revision++; download.disabled = false; print.disabled = false; if (pdf) pdf.disabled = false; }
-  pdf?.addEventListener("click", async () => {
-    if (pdf.disabled) return;
-    const version = revision;
-    const snapshot = farmerReportText(root);
-    pdf.disabled = true;
-    try {
-      const blob = await textReportPdf(snapshot, i18n.getLocale());
-      if (version !== revision) return;
-      downloadBlob(blob, "agrinest-nutrilab-" + prefix + "-report.pdf");
-    } catch (error) { if (version === revision) onPdfError(error); }
-    finally { if (version === revision) pdf.disabled = false; }
-  });
-  download.addEventListener("click", () => {
-    if (download.disabled) return;
-    downloadFarmerText(farmerReportText(root), prefix);
-  });
-  print.addEventListener("click", () => {
-    if (print.disabled) return;
-    printFarmerReport(root, i18n, structuredPrint);
-  });
-  return { clear, ready };
 }

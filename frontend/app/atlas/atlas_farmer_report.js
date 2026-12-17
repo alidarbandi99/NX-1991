@@ -3,7 +3,8 @@ import { createTextElement as el } from "../dom.js";
 import { localeDirection } from "../../i18n/runtime.js";
 import { fieldWalk } from "./atlas_scouting.js";
 import { walkText } from "./atlas_walk_text.js";
-import { printFarmerReport, farmerReportText, downloadFarmerText } from "../farmer_report.js";
+import { downloadText } from "../download.js";
+import { printFarmerReport, farmerReportText } from "../farmer_report.js";
 
 
 const directions=["nw","ne","sw","se"];
@@ -47,7 +48,7 @@ export function renderWalk(root,field,data,i18n){
   const print=el("button",i18n.t("science.climatePrint")),save=el("button",i18n.t("common.save")+" · TXT");
   print.type=save.type="button";
   print.onclick=()=>printFarmerReport(report,i18n,true);
-  save.onclick=()=>downloadFarmerText(farmerReportText(report),"atlas-"+data.scene.datetime.slice(0,10));
+  save.onclick=()=>downloadText(farmerReportText(report),"agrinest-nutrilab-atlas-"+data.scene.datetime.slice(0,10)+"-report.txt");
   actions.append(print,save);
   root.append(report,actions);
   const technical=el("details");

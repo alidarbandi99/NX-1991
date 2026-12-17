@@ -1,3 +1,6 @@
+import { downloadBlob, downloadText } from "../download.js";
+import { textReportPdf } from "../report_export.js";
+import { farmerReportText, printFarmerReport } from "../farmer_report.js";
 import { numberFormatter } from "../formatting.js";
 import { referenceBars, reportVisuals } from "../report_visuals.js";
 import { renderTissueVisuals, tissueChartModel } from "./tissue_visuals.js";
@@ -98,4 +101,37 @@ export function createTissueReport({ q, t, i18n, mode, wueSelect, farmerReport, 
     farmerReport.ready();
   }
   return { formatDiagnosticNumber, reportLine, renderDiagnosis, renderCalculationReport };
+}
+
+export function bindTissueOutput(q, i18n, onPdfError) {
+  const root = q("tissueDiagnosisReport");
+  const download = q("tissueReportDownload");
+  const print = q("tissueReportPrint");
+  const pdf = q("tissueReportPdf");
+  let revision = 0;
+  function setReady(ready) {
+    revision++;
+    download.disabled = print.disabled = pdf.disabled = !ready;
+  }
+  pdf.addEventListener("click", async () => {
+    if (pdf.disabled) return;
+    const version = revision;
+    const snapshot = farmerReportText(root);
+    pdf.disabled = true;
+    try {
+      const blob = await textReportPdf(snapshot, i18n.getLocale());
+      if (version === revision) downloadBlob(blob, "agrinest-nutrilab-tissue-report.pdf");
+    } catch (error) { if (version === revision) onPdfError(error); }
+    finally { if (version === revision) pdf.disabled = false; }
+  });
+  download.addEventListener("click", () => {
+    if (!download.disabled) downloadText(farmerReportText(root), "agrinest-nutrilab-tissue-report.txt");
+  });
+  print.addEventListener("click", () => {
+    if (!print.disabled) printFarmerReport(root, i18n);
+  });
+  return {
+    clear() { root.replaceChildren(); setReady(false); },
+    ready() { setReady(true); },
+  };
 }

@@ -4,13 +4,13 @@ import { numberFormatter } from "../formatting.js";
 import { dateFormatter } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
 import { createSoilMeasurements } from "./soil_measurements.js";
-import { downloadBlob, downloadJson } from "../download.js";
+import { downloadBlob, downloadText, downloadJson } from "../download.js";
 import { bindFormDraft, draftFields } from "../form_draft.js";
 import { bindCropSuggestions } from "../crop_suggestions.js";
 import { mountSoilMobile } from "./soil_mobile.js";
 import { tableReportPdf } from "../report_export.js";
 import { renderSoilDocument } from "./soil_report_document.js";
-import { createFarmerReportActions } from "../farmer_report.js";
+import { farmerReportText, printFarmerReport } from "../farmer_report.js";
 import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasFieldKey, readSoilSamples, writeSoilSamples, SOIL_SAMPLE_CHANGE } from "./soil_lab_samples.js";
 
 
@@ -23,7 +23,14 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
   let soilInput = null;
   let savedSamples = [];
   let atlasRecords = [];
-  const farmerReport = createFarmerReportActions({ prefix: "soil", root: q("soilResult"), i18n, structuredPrint: true });
+  const saveText = q("soilReportDownload");
+  const printDocument = q("soilReportPrint");
+  saveText.addEventListener("click", () => {
+    if (!saveText.disabled) downloadText(farmerReportText(q("soilResult")), "agrinest-nutrilab-soil-report.txt");
+  });
+  printDocument.addEventListener("click", () => {
+    if (!printDocument.disabled) printFarmerReport(q("soilResult"), i18n, true);
+  });
   let reportDate;
   let soilMobile;
   const refreshMobile = () => soilMobile?.update();
@@ -47,7 +54,8 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
     q("soilSampleSave").disabled = true;
     soilReport = null;
     soilInput = null;
-    farmerReport.clear();
+    q("soilResult").replaceChildren();
+    saveText.disabled = printDocument.disabled = true;
     q("soilResult").replaceChildren();
     q("soilStatus").textContent = "";
     q("soilExport").disabled = true;
@@ -72,7 +80,7 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
     ];
     renderSoilDocument(q("soilResult"), report, { fields, i18n, t, fa, displayNumber,
       name: key => soilRows.get(key)?.spec.name_en || key });
-    farmerReport.ready();
+    saveText.disabled = printDocument.disabled = false;
     q("soilReportPdf").disabled = false;
     refreshMobile();
   }
