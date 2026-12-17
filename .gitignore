@@ -25,3 +25,11 @@ coverage.xml
 /recipes/[a][t][h][e][n][a]_pro_*.yml
 
 /recipes/imports/
+
+# Pinned audit tools restored only for development; never commit into main.
+/.audit-tools-checkout/
+/scripts/architecture-manager/
+/scripts/ui-coverage-audit/
+/scripts/audit_nutrition_architecture.py
+/scripts/nutrition_source_reviews.json
+/scripts/climate_translation_reviews.json
