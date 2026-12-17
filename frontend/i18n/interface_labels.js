@@ -1,12 +1,12 @@
-import { columns, optionalTranslationModule } from "./locale_columns.js";
-const { default: atlas = {} } = await optionalTranslationModule("./atlas/guidance.js");
-const { default: settings = {} } = await optionalTranslationModule("./settings/guidance.js");
-const { default: nutrition = {} } = await optionalTranslationModule("./nutrition/guidance.js");
-const { default: tissue = {} } = await optionalTranslationModule("../app/tissue/guidance.js");
-const { default: waterGuidance = {} } = await optionalTranslationModule("../app/water/guidance.js");
-const { default: waterCaptions = {} } = await optionalTranslationModule("../app/water/captions.js");
-const { default: soilGuidance = {} } = await optionalTranslationModule("../app/soil/guidance.js");
-const { default: soilCaptions = {} } = await optionalTranslationModule("../app/soil/captions.js");
+import { columns } from "./locale_columns.js";
+import atlas from "./atlas/guidance.js";
+import settings from "./settings/guidance.js";
+import nutrition from "./nutrition/guidance.js";
+import tissue from "./tissue/guidance.js";
+import waterGuidance from "./water/guidance.js";
+import waterCaptions from "./water/captions.js";
+import soilGuidance from "./soil/guidance.js";
+import soilCaptions from "./soil/captions.js";
 const guidance = { ...atlas, ...settings, ...nutrition, ...tissue, ...soilGuidance, ...waterGuidance };
 const labCaptions = { ...soilCaptions, ...waterCaptions };
 

@@ -1,5 +1,4 @@
-import { optionalTranslationModule } from "./locale_columns.js";
-const { default: nutrition = {} } = await optionalTranslationModule("./nutrition/base_es.js");
+import nutrition from "./nutrition/base_es.js";
 
 export default {
   ...nutrition,

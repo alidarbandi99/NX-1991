@@ -1,10 +1,10 @@
-import { columns, optionalTranslationModule } from "./locale_columns.js";
-const preparation = await optionalTranslationModule("./nutrition/preparation_labels.js");
-const soil = await optionalTranslationModule("../app/soil/laboratory_labels.js");
-const water = await optionalTranslationModule("../app/water/laboratory_labels.js");
+import { columns } from "./locale_columns.js";
+import * as preparation from "./nutrition/preparation_labels.js";
+import * as soil from "./soil/laboratory_labels.js";
+import * as water from "./water/laboratory_labels.js";
 import * as crop from "./crop_labels.js";
-const map = await optionalTranslationModule("./atlas/map_labels.js");
-const fertilizer = await optionalTranslationModule("./nutrition/fertilizer_labels.js");
+import * as map from "./atlas/map_labels.js";
+import * as fertilizer from "./nutrition/fertilizer_labels.js";
 
 // Convert the source tables once. Callers use locale names and never infer column order.
 const { acidNames, ...preparationLabels } = preparation;
