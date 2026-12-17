@@ -1,0 +1,303 @@
+      <div class="mode-panel is-hidden" id="solverMode" data-testid="solver-view">
+        <section class="block" data-panel-anchor="solver">
+          <div class="block-heading">
+            <div class="section-heading">
+              <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-solver"></use></svg></span>
+              <h2 id="mobileNutritionTitle" data-i18n="solver.title">Nutrient-target solver</h2>
+            </div>
+            <button id="solveBtn" class="btn btn--solver-primary" type="button" data-i18n="solver.solve">Run solver</button>
+          </div>
+          <nav class="mobile-workspace-links mobile-nutrition-links" aria-labelledby="mobileNutritionTitle">
+            <button type="button" class="btn" data-workspace-jump="solverTargetsTable" data-i18n="solver.targetsTitle">Target values</button>
+            <button type="button" class="btn" data-dashboard-route="stocks" data-i18n="home.automation">Automation</button>
+            <button type="button" class="btn" data-dashboard-route="editor" data-i18n="workflow.editor">Fertilizer editor</button>
+            <button type="button" class="btn" data-workspace-jump="profileSection" data-i18n="profile.recipeTitle">Recipe management</button>
+            <button type="button" class="btn" data-workspace-jump="solverAllowedFertilizers" data-i18n="common.fertilizer">Fertilizers</button>
+            <button type="button" class="btn" data-dashboard-route="reports" data-i18n="home.reports">Reports</button>
+          </nav>
+          <p class="hint" data-i18n="solver.hint">Set target values, allow fertilizers, and check the result directly in the calculator.</p>
+          <section id="solverSoilContext" class="table-card" aria-labelledby="solverSoilContextTitle" hidden>
+            <h3 id="solverSoilContextTitle" data-i18n="contextTools.soil">Soil test</h3>
+            <p class="hint" data-i18n="science.soilCaution">Matched soil findings change numerical optimization priorities only; no inferred fertilizer rate.</p>
+            <div id="solverSoilContextRows" aria-live="polite"></div>
+          </section>
+          <section id="solverTissueContext" class="table-card" aria-labelledby="solverTissueContextTitle" hidden>
+            <h3 id="solverTissueContextTitle" data-i18n="contextTools.tissue">Plant tissue</h3>
+            <p class="hint" data-i18n="tissue.linkHint">Diagnosis changes numerical priorities; WUE supplies temporary targets. No automatic fertilizer application.</p>
+            <div id="solverTissueContextRows" aria-live="polite"></div>
+          </section>
+          <section id="solverAcidSimulationReview" class="table-card" tabindex="-1" hidden></section>
+          <div class="solver-model-bar">
+            <label>
+              <span data-i18n="solver.modelLabel">Solver model</span>
+              <select id="solverConfigModel">
+                <option value="mass_nnls" data-i18n="solver.model.massNnls">Mass balance (mg/L², experimental)</option>
+                <option value="hierarchical" data-i18n="solver.model.hierarchical">Prioritized targets (experimental)</option>
+                <option value="relative_minimax" data-i18n="solver.model.relativeMinimax">Relative minimax (experimental)</option>
+                <option value="nnls_tuning" data-i18n="solver.model.nnlsTuning">NNLS + tuning (standard)</option>
+              </select>
+            </label>
+            <p class="hint" id="solverMassModelHint" data-i18n="solver.modelMassHint">Experimental. Mass balance minimizes the sum of squared deviations in mg/L. It always includes N-total and sulfur.</p>
+          </div>
+          <section class="block" id="solverInventory">
+            <h3 data-i18n="inventory.title">Analytical uncertainty</h3>
+            <p class="hint" data-i18n="inventory.help">Enter all four error bounds explicitly. Zero is a declared zero error, not a missing value.</p>
+            <label class="toggle"><input id="solverInventoryEnabled" data-inventory-enabled type="checkbox" /><span data-i18n="inventory.enable">Calculate inventory bounds</span></label>
+            <div class="rail-config-grid">
+              <label><span data-i18n="inventory.solid">Solid weighing error (g)</span><input id="solverInventorySolid" class="input-field" type="text" inputmode="decimal" data-inventory-key="solid_weighing_error_g" disabled /></label>
+              <label><span data-i18n="inventory.liquid">Liquid dose error (mL)</span><input id="solverInventoryLiquid" class="input-field" type="text" inputmode="decimal" data-inventory-key="liquid_dosing_error_ml" disabled /></label>
+              <label><span data-i18n="inventory.volume">Final volume error (L)</span><input id="solverInventoryVolume" class="input-field" type="text" inputmode="decimal" data-inventory-key="volume_error_liters" disabled /></label>
+              <label><span data-i18n="inventory.water">Water relative error (fraction 0–1)</span><input id="solverInventoryWater" class="input-field" type="text" inputmode="decimal" data-inventory-key="water_relative_error" disabled /></label>
+            </div>
+            <div id="solverInventoryResult" data-inventory-result hidden aria-live="polite">
+              <p class="hint" data-i18n="inventory.limits">Conditional bounds only. Assay, injection flow, EC, pH, precipitation and statistical confidence are not assessed.</p>
+              <div class="table-wrap"><table id="solverInventoryBounds" data-inventory-bounds class="grid grid--form">
+                <thead><tr><th data-i18n="inventory.element">Element</th><th data-i18n="inventory.lower">Lower (mg/L)</th><th data-i18n="inventory.upper">Upper (mg/L)</th></tr></thead><tbody></tbody>
+              </table></div>
+            </div>
+          </section>
+          <section class="block" id="solverEconomics">
+            <h3 data-i18n="solver.economicsTitle">Fertilizer prices and stock</h3>
+            <label class="toggle"><input id="solverEconomicsEnabled" type="checkbox" /><span data-i18n="solver.usePrices">Use fertilizer prices</span></label>
+            <p class="hint" data-i18n="solver.pricingHelp">Use one currency. Enter a price for each allowed fertilizer. Recommendations require prices for all eligible products.</p>
+            <p class="hint" data-i18n="solver.stockHelp">Declare the stock available for this calculation. Zero means unavailable. A blank value leaves stock undeclared.</p>
+            <div class="table-wrap solver-target-wrap">
+              <table class="grid grid--form">
+                <thead><tr><th data-i18n="common.fertilizer">Fertilizer</th><th data-i18n="solver.pricePerKg">Price per kg</th><th data-i18n="solver.stockKg">Stock (kg)</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+          <p id="solverEconomicsResult" class="hint" aria-live="polite" hidden></p>
+          <section class="block" id="solverSolutionChemistry">
+            <h3 data-i18n="chemistry.finalTitle">Final solution chemistry</h3>
+            <label class="toggle"><input type="checkbox" data-chemistry-enabled /><span data-i18n="stock.chemistryEnabled">Evaluate mixture chemistry</span></label>
+            <div class="rail-config-grid">
+              <label><span data-i18n="chemistry.temperature">Temperature (°C)</span><input type="text" inputmode="decimal" data-chemistry-key="temperature_c" /></label>
+              <label><span data-i18n="stock.chemistrySolvent">Solvent water (kg per L solution)</span><input type="text" inputmode="decimal" data-chemistry-key="solvent_kg_per_l" /></label>
+              <label><span data-i18n="stock.chemistryCarbon">Total inorganic carbon (mmol/L)</span><input type="text" inputmode="decimal" data-chemistry-key="inorganic_carbon_mmol_per_l" /></label>
+              <label><span data-i18n="stock.chemistryPh">Measured current pH</span><input type="text" inputmode="decimal" data-chemistry-key="measured_final_ph" /></label>
+              <label><span data-i18n="stock.chemistryCharge">Residual charge (eq/kg water)</span><input type="text" inputmode="decimal" data-chemistry-key="residual_charge_eq_per_kg_water" /></label>
+              <label><span data-i18n="chemistry.phaseScope">Phase scope</span><select data-chemistry-scope>
+                <option value="selected" data-i18n="stock.chemistryAllocation.selected">Three risk phases</option>
+                <option value="all_supported" data-i18n="stock.chemistryAllocation.all">All supported phases (theoretical)</option>
+              </select></label>
+              <label class="toggle"><input type="checkbox" data-chemistry-allocate /><span data-i18n="stock.chemistryAllocation">Equilibrium solids</span></label>
+            </div>
+            <p class="hint" data-i18n="stock.chemistryNotApproval">Screen only</p>
+            <p class="hint" data-chemistry-invalid data-i18n="chemistry.invalidInput" aria-live="polite" hidden>Enter a valid temperature, solvent mass, and inorganic carbon. Check optional pH and charge values.</p>
+            <div data-chemistry-output aria-live="polite" hidden></div>
+          </section>
+          <div class="solver-workbench">
+            <div class="solver-results solver-comparison-grid" data-panel-anchor="solver-comparison">
+              <div class="solver-panel solver-panel--targets">
+                <h3 data-i18n="solver.targetsTitle">Target values (mg/L)</h3>
+                <div class="actions inline-actions">
+                  <button id="solverTargetScaleDown" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.scaleDown" data-i18n-title="aria.scaleDown">-</button>
+                  <button id="solverTargetScaleUp" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.scaleUp" data-i18n-title="aria.scaleUp">+</button>
+                  <span class="inline-hint"><span data-i18n="calculator.scale">Scaling</span> <span id="solverTargetScaleValue">1.00x</span></span>
+                  <span class="inline-hint is-hidden" id="solverPriorityLegend" data-i18n="solver.priority.legend">Priority 1 is solved first. Lower levels may not worsen a completed higher level. 0 only reports the result.</span>
+                </div>
+                <div class="table-wrap solver-target-wrap">
+                  <table class="grid grid--form" id="solverTargetsTable">
+                    <thead>
+                      <tr>
+                        <th data-i18n="common.element">Element</th>
+                        <th data-i18n="common.target">Target</th>
+                        <th class="solver-priority-heading" data-i18n="solver.priority.under">Too little</th>
+                        <th class="solver-priority-heading" data-i18n="solver.priority.over">Too much</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <details id="solverNutrientLimits">
+                  <summary data-i18n="solver.nutrientLimits">Nutrient limits (mg/L)</summary>
+                  <div class="table-wrap">
+                    <table class="grid grid--form" id="solverNutrientLimitsTable">
+                      <thead><tr>
+                        <th data-i18n="common.element">Element</th>
+                        <th data-i18n="solver.nutrientMinimum">Minimum</th>
+                        <th data-i18n="solver.nutrientMaximum">Maximum</th>
+                      </tr></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </details>
+              </div>
+
+              <div class="solver-panel solver-panel--target-results">
+                <div class="solver-panel-heading">
+                  <h3 data-i18n="solver.resultsTitle">Solver results</h3>
+                  <span class="inline-hint" id="solverModelUsed" aria-live="polite"></span>
+                </div>
+                <div class="actions inline-actions solver-results-spacer" aria-hidden="true"></div>
+                <div id="solverNutritionVisuals" aria-live="polite"></div>
+                <div class="table-wrap">
+                  <div class="solver-results-empty" id="solverTargetsResultsEmpty">
+                    <span data-i18n="solver.resultsEmpty">Set target values, select allowed fertilizers, then run the solver.</span>
+                  </div>
+                  <table class="grid grid--form is-hidden" id="solverTargetsResultsTable">
+                    <thead>
+                      <tr>
+                        <th data-i18n="common.element">Element</th>
+                        <th data-i18n="common.target">Target</th>
+                        <th data-i18n="common.achieved">Achieved</th>
+                        <th data-i18n="common.delta">Delta</th>
+                        <th><span data-i18n="common.delta">Delta</span> <span data-i18n="common.percent">%</span></th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="solver-lower-grid">
+              <div class="solver-panel solver-panel--fertilizers">
+                <div class="solver-panel-heading">
+                  <h3 data-i18n="solver.allowedTitle">Allowed fertilizers</h3>
+                  <span class="inline-hint" id="solverAllowedCount"></span>
+                </div>
+                <input id="solverAllowedSearch" class="input-field" type="search" placeholder="Search fertilizers, e.g. 313 or soft" data-i18n-placeholder="solver.allowedSearchPlaceholder" autocomplete="off" />
+                <div class="actions inline-actions solver-picker-actions">
+                  <button id="solverRecommend" class="btn btn--outline" type="button" data-i18n="solver.recommend">Suggest from bank</button>
+                  <label class="toggle solver-picker-toggle">
+                    <input id="solverAutoRecommend" type="checkbox" />
+                    <span data-i18n="solver.autoRecommend">Suggest after water edits</span>
+                  </label>
+                  <button id="solverAllowedFromRecipe" class="btn btn--outline" type="button" data-i18n="solver.allowedFromRecipe">Use recipe</button>
+                  <button id="solverAllowedAll" class="btn btn--outline" type="button" data-i18n="common.all">All</button>
+                  <label class="toggle solver-picker-toggle">
+                    <input id="solverAllowedHideInactive" type="checkbox" />
+                    <span data-i18n="solver.onlyActive">Active only</span>
+                  </label>
+                  <button id="solverAllowedClear" class="btn btn--outline" type="button" data-i18n="solver.clearSelection">Clear selection</button>
+                </div>
+                <div id="solverRecommendationStatus" class="inline-hint" aria-live="polite"></div>
+                <div id="solverAllowedFertilizers" class="solver-picker" role="listbox" aria-multiselectable="true" aria-label="Allowed fertilizers" data-i18n-aria-label="aria.allowedFertilizers"></div>
+
+                <section id="solverOverrides" class="solver-overrides">
+                  <h3>
+                    <span data-i18n="solver.overrideTitle">Override / fixed amount (optional)</span>
+                    <span class="inline-hint" id="solverOverrideSummary" data-i18n="status.activeCount" data-i18n-count="0">0 active</span>
+                  </h3>
+                  <p class="hint" data-i18n="solver.fixedAmountHelp"></p>
+                  <div class="table-wrap solver-fixed-wrap">
+                    <table class="grid grid--form" id="solverFixedTable">
+                      <thead>
+                        <tr>
+                          <th data-i18n="common.fertilizer">Fertilizer</th>
+                          <th data-i18n="solver.overrideAmount">Override amount</th>
+                        </tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+
+              <div class="solver-panel solver-panel--fertilizer-results">
+                <h3 data-i18n="solver.amountsTitle">Fertilizer amounts</h3>
+                <div class="table-wrap">
+                  <table class="grid grid--form" id="solverFertilizersTable">
+                    <colgroup>
+                      <col class="solver-result-fertilizer-name-col" />
+                      <col class="solver-result-grams-col" />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th data-i18n="common.fertilizer">Fertilizer</th>
+                        <th data-i18n="common.amount">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="actions result-actions">
+            <label for="solverStrictReport"><input id="solverStrictReport" type="checkbox" checked disabled /> <span data-i18n="solver.strictReport">Strict prescription approval</span></label>
+            <button id="copySolverResults" class="btn btn--outline" type="button" data-i18n="common.copyClipboard">Copy to clipboard</button>
+            <button id="applySolverToCalculatorInline" class="btn btn--outline" type="button" data-i18n="profile.viewInCalculator">View in calculator</button>
+            <button id="makeSolverStocks" class="btn btn--outline" type="button" data-i18n="stock.make" disabled>Make stock solutions</button>
+            <button id="downloadSolverReport" class="btn btn--outline" type="button" data-i18n="tissue.manualDownload" disabled>Download farmer report</button>
+            <button id="reviewSolverLabIndustrial" class="btn btn--outline" type="button" data-i18n="tissue.industrialReview" hidden disabled>Industrial review</button>
+            <span class="inline-hint" id="copySolverResultsStatus" aria-live="polite"></span>
+            <span class="inline-hint" id="solverApplyStatus" aria-live="polite"></span>
+          </div>
+          <details class="solver-advanced-config">
+            <summary data-i18n="solver.advanced">Advanced</summary>
+            <div class="solver-settings">
+              <label class="toggle solver-auto-apply">
+                <input id="solverAutoApply" type="checkbox" checked />
+                <span data-i18n="solver.autoApply">Automatically insert into the fertilizer calculator when solving</span>
+              </label>
+              <label class="toggle">
+                <input id="solverUreaToggle" type="checkbox" />
+                <span data-i18n="solver.ureaAsNh4">Treat urea as NH4</span>
+              </label>
+            </div>
+            <button id="solverConfigResetDefaults" class="btn btn--outline rail-config-reset" type="button" data-i18n="solver.resetConfig">Reset solver configuration</button>
+            <div class="rail-config-grid rail-config-grid--advanced">
+              <label class="toggle">
+                <input id="solverConfigRelativeWeighting" type="checkbox" />
+                <span data-i18n="solver.config.relativeWeighting">Relative weighting</span>
+              </label>
+              <label class="toggle">
+                <input id="solverConfigNitrogenObjectiveMode" type="checkbox" checked />
+                <span data-i18n="solver.nTotalInsteadForms">N-total instead of N forms</span>
+              </label>
+              <label class="toggle">
+                <input id="solverConfigSObjectiveEnabled" type="checkbox" />
+                <span data-i18n="solver.sAsTarget">S as solver target</span>
+              </label>
+              <label>
+                <span data-i18n="solver.config.overshootPenalty">Overshoot penalty</span>
+                <input id="solverConfigOvershootPenalty" type="text" inputmode="decimal" value="1" />
+              </label>
+              <label>
+                <span data-i18n="solver.irlsIterations">IRLS iterations</span>
+                <input id="solverConfigIrlsMaxOuterIter" type="text" inputmode="decimal" value="4" />
+              </label>
+              <label>
+                <span data-i18n="solver.config.scaleEpsilon">Scale epsilon mg/L</span>
+                <input id="solverConfigScaleEpsMgPerL" type="text" inputmode="decimal" value="1" />
+              </label>
+              <label class="toggle">
+                <input id="solverConfigSingletonSupplierEnabled" type="checkbox" checked />
+                <span data-i18n="solver.config.singletonOvershootPass">Singleton overshoot pass</span>
+              </label>
+              <label>
+                <span data-i18n="solver.config.singletonShare">Singleton share</span>
+                <input id="solverConfigSingletonShareThreshold" type="text" inputmode="decimal" value="0.85" />
+              </label>
+              <label>
+                <span data-i18n="solver.config.singletonMaxRegress">Singleton max regress pp</span>
+                <input id="solverConfigSingletonMaxRegressPp" type="text" inputmode="decimal" value="0.25" />
+              </label>
+              <label class="toggle">
+                <input id="solverConfigSingletonUnderfillEnabled" type="checkbox" checked />
+                <span data-i18n="solver.config.singletonUnderfillPass">Singleton underfill pass</span>
+              </label>
+              <label>
+                <span data-i18n="solver.config.underfillShare">Underfill share</span>
+                <input id="solverConfigSingletonUnderfillShareThreshold" type="text" inputmode="decimal" value="0.85" />
+              </label>
+              <label>
+                <span data-i18n="solver.config.underfillMaxIter">Underfill max iter</span>
+                <input id="solverConfigSingletonUnderfillMaxIter" type="text" inputmode="decimal" value="2" />
+              </label>
+              <label class="toggle">
+                <input id="solverConfigNTotalGovernorEnabled" type="checkbox" />
+                <span data-i18n="solver.config.nTotalGovernor">N-total governor</span>
+              </label>
+              <label>
+                <span data-i18n="solver.config.nGovernorWeight">N-governor weight</span>
+                <input id="solverConfigNTotalGovernorWeight" type="text" inputmode="decimal" value="1" />
+              </label>
+            </div>
+          </details>
+        </section>
+      </div>

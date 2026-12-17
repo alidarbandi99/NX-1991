@@ -1,0 +1,107 @@
+      <div id="climateModule" hidden>
+      <section id="climateV4" class="is-hidden" data-panel-anchor="climate-overview" aria-label="Climate" data-i18n-aria-label="climateUi.overview.title">
+        <nav class="cv-actions" aria-label="Climate actions" data-i18n-aria-label="climateUi.dashboard.tools"><button type="button" data-cl-action="readings"><svg class="cv-icon" aria-hidden="true"><use href="#home-gear"/></svg><span data-cv-text="settings"></span></button><button type="button" data-cl-action="reports"><svg class="cv-icon" aria-hidden="true"><use href="#home-reports"/></svg><span data-cv-text="reports"></span></button><button type="button" class="cv-primary" data-cl-action="online"><svg class="cv-icon" aria-hidden="true"><use href="#cv-sparkles"/></svg><span data-cv-text="ai"></span></button></nav>
+        <section class="cv-card cv-vpd"><h2 id="clV4Title"><svg class="cv-icon" aria-hidden="true"><use href="#home-leaf"/></svg><span data-cv-text="map"></span></h2><div id="cvMap" class="cv-map"></div><aside class="cv-stats"><div id="clSource" class="cv-status" role="status"></div><div class="cv-reading"><span><svg class="cv-icon" aria-hidden="true"><use href="#home-leaf"/></svg><span data-cv-text="leaf_vpd_kpa"></span></span><strong class="cv-latin"><span data-cl-value="leaf_vpd_kpa">—</span> <small>kPa</small></strong></div><div class="cv-reading"><span><svg class="cv-icon" aria-hidden="true"><use href="#cv-wind"/></svg><span data-cv-text="air_vpd_kpa"></span></span><strong class="cv-latin"><span data-cl-value="air_vpd_kpa">—</span> <small>kPa</small></strong></div><div class="cv-reading"><span><svg class="cv-icon" aria-hidden="true"><use href="#home-drop"/></svg><span data-cv-text="dewpoint_c"></span></span><strong class="cv-latin"><span data-cl-value="dewpoint_c">—</span> <small>°C</small></strong></div></aside><div class="cv-legend" id="cvLegend"></div></section>
+        <section id="cvCharts" class="cv-charts" aria-label="Climate trends" data-i18n-aria-label="climateUi.overview.trend"></section>
+        <section class="cv-metrics cv-three"><article class="cv-card cv-metric" data-metric="leaf"><div class="cv-metric-label"><svg class="cv-icon" aria-hidden="true"><use href="#home-leaf"/></svg><span data-cv-text="leaf_temp_c"></span></div><strong class="cv-latin"><span data-cl-value="leaf_temp_c">—</span> <small>°C</small></strong></article><article class="cv-card cv-metric" data-metric="root"><div class="cv-metric-label"><svg class="cv-icon" aria-hidden="true"><use href="#cv-roots"/></svg><span data-cv-text="rootzone_temp_c"></span></div><strong class="cv-latin"><span data-cl-value="rootzone_temp_c">—</span> <small>°C</small></strong></article><article class="cv-card cv-metric" data-metric="vwc"><div class="cv-metric-label"><svg class="cv-icon" aria-hidden="true"><use href="#home-drop"/></svg><span data-cv-text="rootzone_vwc_percent"></span></div><strong class="cv-latin"><span data-cl-value="rootzone_vwc_percent">—</span> <small>%</small></strong></article></section>
+        <section class="cv-metrics cv-four"><article class="cv-card cv-metric" data-metric="dli"><div class="cv-metric-label"><svg class="cv-icon" aria-hidden="true"><use href="#cv-layers"/></svg><span data-cv-text="dli"></span></div><strong class="cv-latin"><span data-cl-value="dli_mol_m2_day">—</span> <small>mol/m²/day</small></strong></article><article class="cv-card cv-metric" data-metric="solar"><div class="cv-metric-label"><svg class="cv-icon" aria-hidden="true"><use href="#cl-sun"/></svg><span data-cv-text="outside_radiation_w_m2"></span></div><strong class="cv-latin"><span data-cl-value="outside_radiation_w_m2">—</span> <small>W/m²</small></strong></article><article class="cv-card cv-metric" data-metric="wind"><div class="cv-metric-label"><svg class="cv-icon" aria-hidden="true"><use href="#cv-wind"/></svg><span data-cv-text="wind_m_s"></span></div><strong class="cv-latin"><span data-cl-value="wind_m_s">—</span> <small>m/s</small></strong></article><article class="cv-card cv-metric" data-metric="ratio"><div class="cv-metric-label"><svg class="cv-icon" aria-hidden="true"><use href="#home-reports"/></svg><span data-cv-text="ratio"></span></div><strong class="cv-latin"><span data-cl-value="light_ratio">—</span></strong></article></section>
+        <svg class="cv-symbols" aria-hidden="true"><defs><symbol id="cv-sparkles" viewBox="0 0 24 24"><path d="m14 2 2.7 6.3L23 11l-6.3 2.7L14 20l-2.7-6.3L5 11l6.3-2.7L14 2ZM5 2l1.2 3.8L10 7 6.2 8.2 5 12 3.8 8.2 0 7l3.8-1.2L5 2Z"/></symbol><symbol id="cv-wind" viewBox="0 0 24 24"><path d="M2 7h14c5 0 5-6 1-6-2 0-3 1-3 3M2 12h19M2 17h12c5 0 5 6 1 6-2 0-3-1-3-3"/></symbol><symbol id="cv-roots" viewBox="0 0 24 24"><path d="M12 2v10m-9-5 9 5 9-5M12 12v10m0-7-5 5m5-5 5 5M8 10v5l-4 3m12-8v5l4 3"/></symbol><symbol id="cv-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol></defs></svg>
+      </section>
+      <section id="climateDetailPanel" class="climate-workspace" hidden aria-labelledby="climateTitle">
+      <header class="climate-heading"><h2 id="climateTitle"></h2></header>
+      <section id="climateChoiceBank" hidden></section>
+
+      <section id="climateV4References" class="climate-card" hidden></section>
+      <fieldset id="climateContextPanel" class="climate-card climate-zone-panel cs-basic">
+        <legend data-cs-label="basic">Basic information</legend>
+        <div class="climate-grid">
+          <label><span data-i18n="science.crop">Crop</span><select id="climateExpertCrop"><option value="" data-i18n="science.none">Not specified</option></select></label>
+          <label><span data-i18n="science.expertPeriod">Period</span><select id="climateExpertPeriod"><option value="day" data-i18n="science.expertDay">Day</option><option value="night" data-i18n="science.expertNight">Night</option></select></label>
+          <label><span data-i18n="science.zone">Zone</span><input id="climateZone" value="A" maxlength="80" /></label>
+          <label><span data-i18n="science.station">Station (optional)</span><input id="climateStation" maxlength="80" /></label>
+          <label><span data-i18n="science.timestamp">Timestamp (local)</span><input type="datetime-local" id="climateTimestamp" /></label>
+        </div>
+      </fieldset>
+        <div id="climateOverviewMetrics" aria-live="polite">
+          <h3 data-i18n="science.readingContext">Greenhouse and time</h3>
+          <p data-i18n="science.measurements">Measured conditions</p>
+        </div>
+      <section id="climateHistory" class="climate-card climate-journal-panel">
+        <h3 data-i18n="science.climateJournal">Climate journal</h3>
+        <label><span data-i18n="science.journalDate">Reading date</span><input id="climateHistoryDate" type="date" /></label>
+        <button type="button" id="climateJournalAnalyze" disabled data-i18n="science.climateAnalyzeJournal">Analyze saved readings</button>
+        <button type="button" id="climateHistoryExport" disabled data-i18n="science.exportDay">Export day (JSON)</button>
+        <button type="button" id="climateHistoryPrint" disabled data-i18n="science.climatePrint">Print report</button>
+        <button type="button" id="climateHistoryPdf" disabled data-i18n="climateUi.report.pdf">PDF</button>
+        <p id="climateHistoryStatus" role="status"></p>
+        <div id="climateHistoryResult"></div>
+        <section id="climatePhotoperiod" class="climate-card"></section>
+      </section>
+
+      <p id="climateModeNotice" data-i18n="science.localNotice">Local calculation; no internet required.</p>
+
+      <section id="climateMeasurementPanel" class="climate-card cs-group"><h3 data-cs-label="temperature"></h3><div id="climateFields" class="climate-grid cs-grid"></div></section>
+      <section id="climateExtraPanel" class="climate-card cs-extras"><div id="climateExtraFields"></div></section>
+      <section id="climateEquipmentPanel" class="climate-card"><div id="climateEquipmentFields" class="climate-grid"></div></section>
+      <section id="climateTargetsPanel" class="climate-card">
+        <section id="climatePresetPicker" aria-labelledby="climatePresetHeading">
+          <h3 id="climatePresetHeading"></h3>
+          <p id="climatePresetRange" aria-live="polite">—</p>
+          <a id="climatePresetSource" hidden target="_blank" rel="noopener noreferrer"></a>
+        </section>
+        <h3 data-i18n="science.targetClimate">Leaf VPD target and source</h3>
+        <div id="climateTargetFields" class="climate-grid"></div>
+        <label><span data-i18n="science.targetSource">Target source</span><input id="climateTargetReference" maxlength="500" /></label>
+      </section>
+      <div id="climateSettingsActions" class="cs-actions" hidden><button id="climateApplyReading" type="button" class="btn btn--solver-primary" data-cs-label="apply"></button><button id="climateResetSettings" type="button" data-cs-label="reset"></button></div>
+      <section id="climateTools" class="climate-card" hidden><details><summary data-cv-text="tools"></summary><div class="cv-tool-grid"><button type="button" data-cl-action="air_temp_c"><span data-cv-text="air_temp_c"></span></button><button type="button" data-cl-action="rh_percent"><span data-cv-text="rh_percent"></span></button><button type="button" data-cl-action="ppfd_umol_m2_s"><span data-cv-text="ppfd_umol_m2_s"></span></button><button type="button" data-cl-action="co2_ppm"><span data-cv-text="co2_ppm"></span></button><button type="button" data-cl-action="leaf_temp_c"><span data-cv-text="leaf_temp_c"></span></button><button type="button" data-cl-action="context"><span data-cv-text="context"></span></button><button type="button" data-cl-action="zone"><span data-cv-text="zone"></span> <strong data-cl-value="zone_id">—</strong></button><button type="button" data-cl-action="crop"><span data-cv-text="crop"></span> <strong data-cl-value="crop">—</strong></button><button type="button" data-cl-action="period"><span data-cv-text="period"></span> <strong data-cl-value="period">—</strong></button><button type="button" data-cl-action="targets"><span data-cv-text="targets"></span> <strong data-cl-value="target">—</strong></button><button type="button" data-cl-action="equipment"><span data-cv-text="equipment"></span></button><button type="button" data-cl-action="outside"><span data-cv-text="outside"></span></button><button type="button" data-cl-action="light"><span data-cv-text="light"></span></button><button type="button" data-cl-action="engineering"><span data-cv-text="engineering"></span></button><button type="button" data-cl-action="ventilation"><span data-cv-text="ventilation"></span></button><button type="button" data-cl-action="scenario"><span data-cv-text="scenario"></span></button><button type="button" data-cl-action="thermal"><span data-cv-text="thermal"></span></button><button type="button" data-cl-action="sensors"><span data-cv-text="sensors"></span></button><button type="button" data-cl-action="reference"><span data-cv-text="reference"></span></button><button type="button" data-cl-action="vpd"><span data-cv-text="vpd"></span></button><button type="button" data-cl-action="report"><span data-cv-text="report"></span></button><button type="button" data-cl-action="history"><span data-cl-text="history"></span></button></div></details></section>
+      <section id="climateSimpleReport" class="climate-card cs-report" hidden><select id="climateReportArchive" aria-label="Saved climate reports" data-i18n-aria-label="climateUi.settings.savedReports" hidden></select><div id="climateSimpleReportText" aria-live="polite"></div><div class="cs-report-actions"><button id="climateSimpleCopy" type="button" data-cs-label="copy"></button><button id="climateSimpleDownload" type="button" data-cs-label="download"></button><button id="climateSimpleSave" type="button" data-cs-label="save"></button></div><p id="climateSimpleStatus" role="status"></p></section>
+      <div id="climateReportActions" class="climate-actions">
+        <button type="button" id="climateCalculate" data-i18n="science.labCalculate">Calculate</button>
+        <button type="button" id="climateSave" data-i18n="science.saveReading">Save reading</button>
+        <button type="button" id="climateReset" data-i18n="science.labReset">Reset</button>
+        <button type="button" id="climateExport" disabled data-i18n="science.export">Export report (JSON)</button>
+        <button type="button" id="climateCopy" disabled data-i18n="science.lightCopy">Copy report</button>
+        <button type="button" id="climatePrint" disabled data-i18n="science.climatePrint">Print report</button>
+        <button type="button" id="climatePdf" disabled data-i18n="climateUi.report.pdf">PDF</button>
+        <button type="button" id="climateBundle" data-i18n="science.climateSessionExport">Export independent session reports (JSON)</button>
+      </div>
+      <p id="climateStatus" role="status"></p><div id="climateResult"></div>
+      <section id="climateLightPlanner" class="climate-card">
+        <h3 data-i18n="science.lightPlanner">Light and DLI planner</h3>
+        <div id="climateLightForm"></div>
+        <p id="climateLightStatus" role="status"></p>
+        <div id="climateLightResult"></div>
+      </section>
+      <section id="climateEngineeringPlanner" class="climate-card">
+        <h3 data-i18n="science.engTitle">Greenhouse engineering</h3>
+        <div id="climateEngineeringForm"></div>
+      </section>
+      <section id="climateVentPlanner" class="climate-card">
+        <h3 data-i18n="science.ventTitle">Ventilation geometry</h3>
+        <div id="climateVentForm"></div>
+      </section>
+      <section id="climateDynamicPlanner" class="climate-card">
+        <h3 data-i18n="science.dynTitle">Dynamic climate scenario</h3>
+        <div id="climateDynamicForm"></div>
+      </section>
+      <section id="climateThermalPlanner" class="climate-card">
+        <h3 data-i18n="science.thermalTitle">Thermal screen</h3>
+        <div id="climateThermalForm"></div>
+      </section>
+      <section id="climateSensorsPlanner" class="climate-card">
+        <h3 data-i18n="science.sensorTitle">Sensor data analysis</h3>
+        <div id="climateSensorsForm"></div>
+      </section>
+      <section id="climateCloudPlanner" class="climate-card" hidden>
+        <h3 data-i18n="science.cloudTitle">Cloud AI review</h3>
+        <div id="climateCloudForm"></div>
+      </section>
+
+      <section id="climateVpdGuide" class="climate-card">
+        <h3 data-i18n="science.climateGuide">How to read VPD</h3>
+        <p data-i18n="science.vpdGuide">Use measured leaf temperature to calculate leaf VPD. A low leaf temperature near the dew point increases condensation risk.</p>
+        <p data-i18n="science.targetGuide">Enter a documented target for the crop and growth stage. A single light reading cannot give a daily light total.</p>
+      </section>
+    </section>
+      </div>

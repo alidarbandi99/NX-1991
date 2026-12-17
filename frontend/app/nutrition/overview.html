@@ -1,0 +1,57 @@
+      <section id="nutritionOverview" class="is-hidden" data-panel-anchor="nutrition" aria-labelledby="nutritionTitle">
+        <header class="nutrition-toolbar">
+          <svg class="nutrition-hero-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="nutriAura" cx=".68" cy=".45" r=".62"><stop stop-color="var(--ag-green)" stop-opacity=".3"/><stop offset="1" stop-color="var(--ag-background)" stop-opacity="0"/></radialGradient>
+              <linearGradient id="nutriLeaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--ag-green)"/><stop offset=".65" stop-color="var(--ag-active)"/><stop offset="1" stop-color="var(--ag-background)"/></linearGradient>
+              <linearGradient id="nutriVein"><stop stop-color="var(--ag-cyan)"/><stop offset="1" stop-color="var(--ag-green)"/></linearGradient>
+              <linearGradient id="nutriFade"><stop stop-color="var(--ag-background)"/><stop offset=".45" stop-color="var(--ag-background)" stop-opacity=".9"/><stop offset="1" stop-color="var(--ag-background)" stop-opacity="0"/></linearGradient>
+              <pattern id="nutriGrid" width="140" height="140" patternUnits="userSpaceOnUse"><path d="M140 0H0V140" fill="none" stroke="var(--ag-cyan)" stroke-opacity=".12" stroke-width="2"/></pattern>
+            </defs>
+            <rect width="1920" height="1080" fill="url(#nutriAura)"/><rect width="1920" height="1080" fill="url(#nutriGrid)"/>
+            <g transform="translate(1250 560)" fill="none" stroke="var(--ag-cyan)" stroke-opacity=".4" stroke-width="6">
+              <ellipse rx="510" ry="260" transform="rotate(-24)"/><ellipse rx="510" ry="260" transform="rotate(38)"/><circle r="435" stroke-dasharray="10 30"/>
+              <circle cx="-420" cy="120" r="18" fill="var(--ag-cyan)"/><circle cx="380" cy="-220" r="18" fill="var(--ag-green)"/>
+            </g>
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1285 780C1300 580 1270 390 1370 190" fill="none" stroke="var(--ag-green)" stroke-width="23"/>
+              <path d="M1293 570C1130 530 1010 410 1005 225C1208 237 1326 375 1293 570Z" fill="url(#nutriLeaf)" stroke="var(--ag-green)" stroke-width="8"/>
+              <path d="M1325 420C1310 235 1458 116 1655 98C1622 295 1496 417 1325 420Z" fill="url(#nutriLeaf)" stroke="var(--ag-green)" stroke-width="8"/>
+              <path d="M1295 573L1060 290M1325 422L1587 150" fill="none" stroke="url(#nutriVein)" stroke-width="8"/>
+              <g fill="none" stroke="url(#nutriVein)" stroke-width="8" opacity=".8"><path d="M1285 770Q1215 825 1150 1010M1285 770Q1350 850 1440 1045M1285 770Q1260 940 1280 1070M1210 860L1060 950M1355 860L1535 925M1170 960L1100 1050M1390 940L1490 1030"/></g>
+              <g fill="var(--ag-surface)" stroke="var(--ag-cyan)" stroke-width="7"><circle cx="960" cy="690" r="62"/><circle cx="1600" cy="570" r="62"/><circle cx="1695" cy="795" r="62"/><path d="M1600 632L1667 741M1018 690L1210 750" fill="none"/></g>
+              <g fill="var(--ag-text)" font-family="var(--ag-font-latin)" font-size="var(--ag-type-size-56px)" font-weight="var(--ag-type-weight-700)" text-anchor="middle"><text x="960" y="710">N</text><text x="1600" y="590">P</text><text x="1695" y="815">K</text></g>
+            </g><rect width="1920" height="1080" fill="url(#nutriFade)"/>
+          </svg>
+          <span class="nutrition-icon"><svg class="dash-icon" aria-hidden="true"><use href="#home-flask"/></svg></span>
+          <div class="nutrition-hero-copy">
+            <h2 id="nutritionTitle" class="nutrition-text" data-nutrition-text="title">Nutrition Engine</h2>
+            <small data-nutrition-text="labTitle">Plant Nutrition Lab</small>
+          </div>
+          <div class="nutrition-toolbar-actions">
+            <button type="button" id="nutritionDesktopSettings" class="nutrition-toolbar-button" data-shell-view="settings" data-i18n-aria-label="config.settings" data-i18n-title="config.settings" aria-label="Settings"><svg class="dash-icon" aria-hidden="true"><use href="#home-gear"/></svg></button>
+          </div>
+        </header>
+        <div id="nutritionWorkbench">
+          <div class="nutrition-toolbar-actions nutrition-quick-actions">
+              <button type="button" class="nutrition-toolbar-button" data-nutrition-action="guide" data-nutrition-label="guide" aria-label="Nutrition guide" data-i18n-aria-label="nutritionGuide.title"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .5-1 1.2-1 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg><span data-nutrition-text="guide">Nutrition guide</span></button>
+              <button type="button" class="nutrition-toolbar-button" data-nutrition-action="history" data-nutrition-label="history"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 3v7h7M12 7v5l4 2"/></svg><span data-nutrition-text="history">History</span></button>
+              <button type="button" class="nutrition-toolbar-button" data-nutrition-action="report"><svg class="dash-icon" aria-hidden="true"><use href="#icon-recipe"/></svg><span data-nutrition-text="report">Report</span></button>
+          </div>
+          <div class="nutrition-status"><span class="nutrition-dot"></span><span class="nutrition-text" data-nutrition-status aria-live="polite"></span></div>
+          <div id="nutritionSections"></div>
+          <button type="button" id="nutritionIndustrial" class="nutrition-tile nutrition-aqua" data-nutrition-action="industrial"><svg class="module-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs><radialGradient id="mod-stocks-a" cx=".66" cy=".57" r=".75"><stop stop-color="var(--ag-cyan)" stop-opacity=".25"/><stop offset="1" stop-color="var(--ag-background)" stop-opacity="0"/></radialGradient><linearGradient id="mod-stocks-b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--ag-cyan)" stop-opacity=".9"/><stop offset=".55" stop-color="var(--ag-cyan)" stop-opacity=".25"/><stop offset="1" stop-color="var(--ag-background)"/></linearGradient><linearGradient id="mod-stocks-m" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--ag-surface)"/><stop offset=".35" stop-color="var(--ag-muted)"/><stop offset=".55" stop-color="var(--ag-text)"/><stop offset="1" stop-color="var(--ag-surface)"/></linearGradient></defs><g transform="scale(5.3333333333)"><rect width="360" height="202.5" fill="url(#mod-stocks-a)"/><g transform="translate(30 45)" stroke="var(--ag-cyan)" stroke-width="1.5" fill="none"><path d="M40 15V1h204v37M105 4V-12h139M170 -8v-17h74v33" opacity=".8"/><path d="M40 120v17h204v-30M105 116v21M170 115v22"/></g><g transform="translate(32 68)" stroke="var(--ag-cyan)" stroke-width="1.4"><path d="M0 10V110Q27.5 122 55 110V10Z" fill="url(#mod-stocks-m)" opacity=".78"/><ellipse cx="27.5" cy="10" rx="27.5" ry="10" fill="url(#mod-stocks-m)"/><path d="M8 34v63" stroke="var(--ag-text)" opacity=".45"/><path d="M44 31v65" stroke="var(--ag-green)" stroke-width="3" opacity=".8"/><text x="27.5" y="57" fill="var(--ag-background)" stroke="none" font-weight="var(--ag-type-weight-bold)" font-size="var(--ag-type-size-15px)" font-family="var(--ag-font-latin)" text-anchor="middle">A</text></g><g transform="translate(98 56)" stroke="var(--ag-cyan)" stroke-width="1.4"><path d="M0 10V122Q29.5 134 59 122V10Z" fill="url(#mod-stocks-m)" opacity=".78"/><ellipse cx="29.5" cy="10" rx="29.5" ry="10" fill="url(#mod-stocks-m)"/><path d="M8 34v75" stroke="var(--ag-text)" opacity=".45"/><path d="M48 31v77" stroke="var(--ag-green)" stroke-width="3" opacity=".8"/><text x="29.5" y="57" fill="var(--ag-background)" stroke="none" font-weight="var(--ag-type-weight-bold)" font-size="var(--ag-type-size-15px)" font-family="var(--ag-font-latin)" text-anchor="middle">B</text></g><g transform="translate(164 44)" stroke="var(--ag-cyan)" stroke-width="1.4"><path d="M0 10V134Q31.5 146 63 134V10Z" fill="url(#mod-stocks-m)" opacity=".78"/><ellipse cx="31.5" cy="10" rx="31.5" ry="10" fill="url(#mod-stocks-m)"/><path d="M8 34v87" stroke="var(--ag-text)" opacity=".45"/><path d="M52 31v89" stroke="var(--ag-green)" stroke-width="3" opacity=".8"/><text x="31.5" y="57" fill="var(--ag-background)" stroke="none" font-weight="var(--ag-type-weight-bold)" font-size="var(--ag-type-size-15px)" font-family="var(--ag-font-latin)" text-anchor="middle">C</text></g><g transform="translate(251 78)"><rect width="80" height="102" rx="6" fill="var(--ag-surface)" stroke="var(--ag-cyan)" stroke-width="1.8"/><rect x="8" y="10" width="64" height="37" rx="4" fill="var(--ag-background)" stroke="var(--ag-border)"/><path d="M14 37l12 -9 11 4 11 -13 16 7" fill="none" stroke="var(--ag-green)" stroke-width="1.6"/><text x="40" y="65" text-anchor="middle" font-size="var(--ag-type-size-12px)" font-family="var(--ag-font-latin)" fill="var(--ag-text)">PLC</text><circle cx="23" cy="82" r="4" fill="var(--ag-green)"/><circle cx="40" cy="82" r="4" fill="var(--ag-amber)"/><circle cx="57" cy="82" r="4" fill="var(--ag-danger)"/></g></g></svg>
+
+            <span class="nutrition-label"><strong data-i18n="home.industrialModule">Industrial Automation</strong><small data-i18n="home.industrialModuleDetail">PLC · Pumps · Tanks</small></span>
+            <svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
+          </button>
+          <div class="nutrition-dock">
+            <button type="button" class="nutrition-blue" data-nutrition-action="checks"><svg class="dash-icon" aria-hidden="true"><use href="#home-reports"/></svg><span data-nutrition-text="checks">Checks</span></button>
+            <button type="button" class="nutrition-calculate" data-nutrition-action="calculate"><svg class="dash-icon" aria-hidden="true"><use href="#icon-calculator"/></svg><span data-nutrition-text="calculate">Calculate</span></button>
+          </div>
+        </div>
+        <section id="nutritionDetailPanel" hidden aria-labelledby="nutritionDetailTitle">
+          <header class="detail-dialog-heading"><h2 id="nutritionDetailTitle"></h2><button id="nutritionReturn" type="button" class="btn btn--outline" data-nutrition-text="close">Close</button></header>
+          <div id="nutritionDetailBody"></div>
+        </section>
+      </section>

@@ -1,0 +1,49 @@
+    <section id="soilTestDialog" class="block is-hidden" data-panel-anchor="soil" aria-labelledby="soilTestTitle" data-testid="soil-test-view">
+      <h2 id="soilTestTitle" data-i18n="contextTools.soil">Soil test</h2>
+
+      <p data-i18n="science.localNotice">Local calculation; no internet required.</p>
+      <section aria-labelledby="soilOverviewTitle">
+        <h3 id="soilOverviewTitle" data-i18n="science.soilOverview">Soil overview</h3>
+        <div id="soilOverview" aria-live="polite"></div>
+        <label><span data-i18n="science.soilSearch">Search samples</span> <input id="soilSearch" type="search" /></label>
+      </section>
+      <label><span data-i18n="science.soilReferenceProfile">Reference profile</span> <select id="soilReference">
+        <option value="iran_lab_general" data-i18n="science.iranLab">Iranian laboratory interpretation</option>
+        <option value="iran_calcareous_olsen" data-i18n="science.soilIranOlsen">Iranian calcareous soil / Olsen</option>
+        <option value="fao_mediterranean_greenhouse" data-i18n="science.soilFao">FAO Mediterranean greenhouse</option>
+      </select></label>
+      <label><span data-i18n="science.savedSamples">Saved soil tests</span> <select id="soilSavedSample"></select></label>
+      <label><span data-i18n="science.labDiagnosisName">Sample name</span> <input id="soilSampleName" maxlength="160" /></label>
+      <div class="actions"><button type="button" id="soilSampleSave" disabled data-i18n="science.labSave">Save new</button> <button type="button" id="soilSampleLoad" disabled data-i18n="science.labRestoreDiagnosis">Restore</button> <button type="button" id="soilSampleDelete" disabled data-i18n="science.labDelete">Delete</button></div>
+      <label><span data-i18n="science.soilApplicant">Applicant name</span> <input id="soilApplicantName" maxlength="160" /></label>
+      <label><span data-i18n="science.soilLabNumber">Laboratory sample ID</span> <input id="soilLabNumber" maxlength="160" /></label>
+      <label><span data-i18n="science.soilField">Field ID</span> <input id="soilField" maxlength="160" /></label>
+      <label><span data-i18n="science.soilAtlasField">Atlas field</span> <select id="soilAtlasField"><option value="">—</option></select></label>
+      <button type="button" id="soilAtlasRefresh" data-i18n="science.soilAtlasRefresh">Refresh atlas fields</button>
+      <p id="soilAtlasStatus" role="status"></p>
+      <label><span data-i18n="science.soilRootDepth">Measured root depth (cm)</span> <input id="soilRootDepth" inputmode="decimal" /></label>
+      <label><span data-i18n="science.soilSamplingDate">Sampling date</span> <input id="soilSamplingDate" type="date" /></label>
+      <label><span data-i18n="science.soilAnalysisDate">Analysis date</span> <input id="soilAnalysisDate" type="date" /></label>
+      <label><span data-i18n="science.soilYield">Target yield (t/ha)</span> <input id="soilYield" inputmode="decimal" /></label>
+      <label><span data-i18n="science.crop">Crop</span> <input id="soilCrop" maxlength="160" /></label>
+      <label><span data-i18n="science.stage">Growth stage</span> <input id="soilStage" maxlength="160" /></label>
+      <label><span data-i18n="science.depth">Sample depth (cm)</span> <input id="soilDepthStart" inputmode="decimal" /> — <input id="soilDepthEnd" inputmode="decimal" /></label>
+      <section aria-labelledby="soilCompareTitle">
+        <h3 id="soilCompareTitle" data-i18n="science.soilCompare">Compare saved samples</h3>
+        <label><span data-i18n="science.soilCompareWith">Compare with</span> <select id="soilCompareWith"></select></label>
+        <button type="button" id="soilCompare" disabled data-i18n="science.soilCompare">Compare saved samples</button>
+        <div id="soilComparison" aria-live="polite"></div>
+      </section>
+      <p data-i18n="science.blank">Blank = unknown; enter zero only if measured.</p>
+      <label class="sl-entry-option"><input type="checkbox" id="soilAdvancedEntry" /> <span data-i18n="science.advancedEntry">Methods and sample details</span></label>
+      <table id="soilMeasurements"><thead><tr><th data-i18n="science.labElement">Element</th><th data-i18n="science.value">Value</th><th data-i18n="science.method">Method</th></tr></thead><tbody></tbody></table>
+      <button type="button" id="soilCalculate" disabled data-i18n="science.labCalculate">Calculate</button>
+      <button type="button" id="soilReset" data-i18n="science.labReset">Reset</button>
+      <button type="button" id="soilExport" disabled data-i18n="science.export">Export report (JSON)</button>
+      <p id="soilStatus" role="status"></p><div id="soilResult" aria-live="polite"></div>
+      <div class="actions" id="soilReportDownloadActions"><button type="button" id="soilReportPdf" disabled data-i18n="science.soilPdf">PDF report</button> <button type="button" id="soilReportDownload" disabled data-i18n="science.labReportDownload">Download farmer report</button><button type="button" id="soilReportPrint" disabled data-i18n="science.labReportPrint">Print farmer report</button></div>
+      <div class="water-flow">
+        <label><input id="soilNutritionEnabled" type="checkbox" /> <span data-i18n="science.soilLink">Share soil report with nutrition (optional)</span></label>
+        <p class="hint" data-i18n="science.soilCaution">Matched soil findings change numerical optimization priorities only; no inferred fertilizer rate.</p>
+      </div>
+    </section>

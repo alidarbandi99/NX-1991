@@ -1,0 +1,17 @@
+      <dialog id="solverHistoryDialog" class="solver-history-dialog" aria-labelledby="solverHistoryDialogTitle">
+        <div class="solver-history-dialog-heading">
+          <div>
+            <h2 id="solverHistoryDialogTitle" data-i18n="history.detailTitle">Solver run</h2>
+            <p id="solverHistoryDialogMeta" class="hint"></p>
+          </div>
+          <form method="dialog">
+            <button class="btn btn--outline btn--icon" value="close" type="submit" data-i18n-aria-label="history.close">×</button>
+          </form>
+        </div>
+        <pre id="solverHistoryDialogOutput" class="solver-history-output"></pre>
+        <div class="actions result-actions">
+          <button id="copySolverHistoryEntry" class="btn btn--outline" type="button" data-i18n="common.copyClipboard">Copy to clipboard</button>
+          <button id="restoreSolverHistoryEntry" class="btn btn--solver-primary" type="button" data-i18n="history.restore">Restore setup</button>
+          <span id="solverHistoryDialogStatus" class="inline-hint" aria-live="polite"></span>
+        </div>
+      </dialog>

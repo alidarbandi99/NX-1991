@@ -1,0 +1,131 @@
+      <div class="mode-panel is-hidden" id="calculatorMode" data-testid="calculator-view">
+<!-- agrinest:include app/industrial/preparation.html -->
+        <section class="block" data-panel-anchor="fertilizers" data-testid="fertilizer-selection-panel">
+          <div class="section-heading">
+            <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-components"></use></svg></span>
+            <h2 data-i18n="calculator.fertilizerComponents">Fertilizer components</h2>
+          </div>
+          <div class="actions inline-actions">
+            <button id="addFertilizerRow" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.addFertilizerRow" data-i18n-title="aria.addFertilizerRow">+</button>
+            <button id="removeFertilizerRow" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.removeFertilizerRow" data-i18n-title="aria.removeFertilizerRow">-</button>
+            <span class="inline-hint" data-i18n="calculator.componentHint">Search for or select a fertilizer; plus adds a row and minus removes the selected row.</span>
+          </div>
+          <div class="table-wrap" id="fertilizerSelectTableWrap"></div>
+        </section>
+
+        <section class="block" data-panel-anchor="calculate" data-testid="calculate-panel">
+          <div class="block-heading calculator-block-heading">
+            <div class="section-heading">
+              <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-calculator"></use></svg></span>
+              <h2 data-i18n="calculator.title">Hydroponic Solution Calculator</h2>
+            </div>
+            <div class="heading-actions">
+              <button id="copyCalculatorResults" class="btn btn--outline" type="button" data-i18n="common.copyClipboard" disabled>Copy to clipboard</button>
+              <button id="calculateBtn" class="btn btn--solver-primary" type="button" data-i18n="calculator.calculate">Calculate</button>
+              <span class="inline-hint" id="copyCalculatorResultsStatus" aria-live="polite"></span>
+            </div>
+          </div>
+          <p class="hint" data-i18n="calculator.hint">Enter amounts and start calculation.</p>
+          <div class="actions inline-actions">
+            <button id="calculatorScaleDown" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.scaleDown" data-i18n-title="aria.scaleDown">-</button>
+            <button id="calculatorScaleUp" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.scaleUp" data-i18n-title="aria.scaleUp">+</button>
+            <span class="inline-hint"><span data-i18n="calculator.scale">Scaling</span> <span id="calculatorScaleValue">1.00x</span></span>
+          </div>
+          <div id="calculatorNutritionVisuals" aria-live="polite"></div>
+          <div class="table-wrap" id="calculatorTableWrap"></div>
+          <details class="block" id="calculatorInventory">
+            <summary data-i18n="inventory.title">Analytical uncertainty</summary>
+            <p class="hint" data-i18n="inventory.help">Enter all four error bounds explicitly. Zero is a declared zero error, not a missing value.</p>
+            <label class="toggle"><input id="inventoryEnabled" data-inventory-enabled type="checkbox" /><span data-i18n="inventory.enable">Calculate inventory bounds</span></label>
+            <div class="rail-config-grid">
+              <label><span data-i18n="inventory.solid">Solid weighing error (g)</span><input id="inventorySolid" class="input-field" type="text" inputmode="decimal" data-inventory-key="solid_weighing_error_g" disabled /></label>
+              <label><span data-i18n="inventory.liquid">Liquid dose error (mL)</span><input id="inventoryLiquid" class="input-field" type="text" inputmode="decimal" data-inventory-key="liquid_dosing_error_ml" disabled /></label>
+              <label><span data-i18n="inventory.volume">Final volume error (L)</span><input id="inventoryVolume" class="input-field" type="text" inputmode="decimal" data-inventory-key="volume_error_liters" disabled /></label>
+              <label><span data-i18n="inventory.water">Water relative error (fraction 0–1)</span><input id="inventoryWater" class="input-field" type="text" inputmode="decimal" data-inventory-key="water_relative_error" disabled /></label>
+            </div>
+            <div id="inventoryResult" data-inventory-result hidden aria-live="polite">
+              <p class="hint" data-i18n="inventory.limits">Conditional bounds only. Assay, injection flow, EC, pH, precipitation and statistical confidence are not assessed.</p>
+              <div class="table-wrap"><table id="inventoryBounds" data-inventory-bounds class="grid grid--form">
+                <thead><tr><th data-i18n="inventory.element">Element</th><th data-i18n="inventory.lower">Lower (mg/L)</th><th data-i18n="inventory.upper">Upper (mg/L)</th></tr></thead><tbody></tbody>
+              </table></div>
+            </div>
+          </details>
+          <details class="block" id="calculatorSolutionChemistry">
+            <summary data-i18n="chemistry.finalTitle">Final solution chemistry</summary>
+            <label class="toggle"><input type="checkbox" data-chemistry-enabled /><span data-i18n="stock.chemistryEnabled">Evaluate mixture chemistry</span></label>
+            <div class="rail-config-grid">
+              <label><span data-i18n="chemistry.temperature">Temperature (°C)</span><input type="text" inputmode="decimal" data-chemistry-key="temperature_c" /></label>
+              <label><span data-i18n="stock.chemistrySolvent">Solvent water (kg per L solution)</span><input type="text" inputmode="decimal" data-chemistry-key="solvent_kg_per_l" /></label>
+              <label><span data-i18n="stock.chemistryCarbon">Total inorganic carbon (mmol/L)</span><input type="text" inputmode="decimal" data-chemistry-key="inorganic_carbon_mmol_per_l" /></label>
+              <label><span data-i18n="stock.chemistryPh">Measured current pH</span><input type="text" inputmode="decimal" data-chemistry-key="measured_final_ph" /></label>
+              <label><span data-i18n="stock.chemistryCharge">Residual charge (eq/kg water)</span><input type="text" inputmode="decimal" data-chemistry-key="residual_charge_eq_per_kg_water" /></label>
+              <label><span data-i18n="chemistry.phaseScope">Phase scope</span><select data-chemistry-scope>
+                <option value="selected" data-i18n="stock.chemistryAllocation.selected">Three risk phases</option>
+                <option value="all_supported" data-i18n="stock.chemistryAllocation.all">All supported phases (theoretical)</option>
+              </select></label>
+              <label class="toggle"><input type="checkbox" data-chemistry-allocate /><span data-i18n="stock.chemistryAllocation">Equilibrium solids</span></label>
+            </div>
+            <p class="hint" data-i18n="stock.chemistryNotApproval">Screen only</p>
+            <p class="hint" data-chemistry-invalid data-i18n="chemistry.invalidInput" aria-live="polite" hidden>Enter a valid temperature, solvent mass, and inorganic carbon. Check optional pH and charge values.</p>
+            <div data-chemistry-output aria-live="polite" hidden></div>
+          </details>
+          <div class="summary" data-panel-anchor="results" data-testid="results-panel">
+            <div class="summary-scroll" id="summaryScroll">
+              <div class="summary-tables">
+                <div class="table-card summary-panel" data-summary-panel="water">
+                  <div class="table-card-title summary-table-title">
+                    <div class="segmented" id="summaryViewToggle" role="tablist" aria-label="Result view" data-i18n-aria-label="aria.resultView">
+                      <button class="segmented-btn" type="button" role="tab" data-summary-view="water">
+                        <span data-i18n="water.summaryTab">Water analysis</span>
+                      </button>
+                      <button class="segmented-btn" type="button" role="tab" data-summary-view="oxide">
+                        <span data-i18n="calculator.oxideForms">Oxide forms</span>
+                      </button>
+                      <button class="segmented-btn" type="button" role="tab" data-summary-view="ion">
+                        <span data-i18n="water.dissolvedIonsTab">Dissolved ions</span>
+                      </button>
+                    </div>
+                    <span class="table-badge" id="waterSummaryBadge">mg/L</span>
+                  </div>
+                  <table class="grid grid--matrix nutrient-grid nutrient-grid--summary" id="waterSummaryTable"></table>
+                </div>
+                <div class="table-card summary-panel" data-summary-panel="oxide">
+                  <div class="table-card-title">
+                    <span class="table-badge" id="oxideSummaryBadge" data-i18n="unit.mgLoxide"></span>
+                  </div>
+                  <table class="grid grid--matrix nutrient-grid nutrient-grid--summary" id="oxideSummaryTable"></table>
+                </div>
+                <div class="table-card summary-panel" data-summary-panel="ion">
+                  <div class="table-card-title">
+                    <span class="table-badge" id="ionSummaryBadge">mg/L</span>
+                  </div>
+                  <table class="grid grid--matrix nutrient-grid nutrient-grid--summary" id="ionSummaryTable"></table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" data-panel-anchor="details" data-testid="details-panel">
+          <div class="section-heading">
+            <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-balance"></use></svg></span>
+            <h2 data-i18n="calculator.ionBalance">Ion balance</h2>
+          </div>
+            <div class="data-grid">
+              <div class="table-card compact-card">
+                <div class="table-card-title">
+                  <h3 data-i18n="calculator.ions">Ions</h3>
+                  <span class="table-badge">meq/L</span>
+                </div>
+                <div class="compact-table-wrap" id="ionMeqList"></div>
+              </div>
+              <div class="table-card compact-card">
+                <div class="table-card-title">
+                  <h3 data-i18n="calculator.balance">Balance</h3>
+                  <span class="table-badge" data-i18n="unit.meqPercent">meq/L / %</span>
+                </div>
+                <div class="compact-table-wrap compact-table-wrap--balance" id="ionBalanceList"></div>
+              </div>
+            </div>
+        </section>
+      </div>

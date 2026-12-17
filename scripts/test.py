@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -20,7 +21,34 @@ def run(command: list[str]) -> None:
 def parse_args(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--pytest-only", action="store_true")
+    html = parser.add_mutually_exclusive_group()
+    html.add_argument("--compose-html", action="store_true")
+    html.add_argument("--check-html", action="store_true")
     return parser.parse_known_args(argv)
+
+
+def compose_index(*, write: bool = False) -> None:
+    """Compose static HTML from the shared shell and owner source fragments."""
+    frontend = REPO_ROOT / "frontend"
+    include = re.compile(r"^<!-- agrinest:include (app/[a-z]+/[a-z0-9-]+\.html) -->\n", re.MULTILINE)
+    seen: set[str] = set()
+
+    def expand(content: str) -> str:
+        def fragment(match: re.Match[str]) -> str:
+            relative = match.group(1)
+            if relative in seen:
+                raise ValueError(f"Duplicate or recursive HTML fragment: {relative}")
+            seen.add(relative)
+            return expand((frontend / relative).read_text(encoding="utf-8"))
+
+        return include.sub(fragment, content)
+
+    expected = expand((frontend / "index.source.html").read_text(encoding="utf-8"))
+    target = frontend / "index.html"
+    if write:
+        target.write_text(expected, encoding="utf-8", newline="\n")
+    elif target.read_text(encoding="utf-8") != expected:
+        raise RuntimeError("Generated index.html is stale; run python scripts/test.py --compose-html")
 
 
 def ensure_python_dependencies(*, needs_ruff: bool) -> None:
@@ -69,6 +97,9 @@ def run_frontend_checks(npm: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     runner_args, pytest_args = parse_args(sys.argv[1:] if argv is None else argv)
+    compose_index(write=runner_args.compose_html)
+    if runner_args.compose_html or runner_args.check_html:
+        return 0
     run_checks = not runner_args.pytest_only
     run_frontend = run_checks
 

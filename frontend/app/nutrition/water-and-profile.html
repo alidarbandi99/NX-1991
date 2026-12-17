@@ -1,0 +1,141 @@
+      <section class="block water-section is-hidden" id="waterSection" data-panel-anchor="water" data-testid="water-view">
+        <div class="section-heading">
+          <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-water"></use></svg></span>
+          <h2 data-i18n="water.title">Water analysis</h2>
+        </div>
+        <div class="water-content">
+          <p class="hint" data-i18n="water.hint">Save/load water profiles locally and account for the RO-water proportion.</p>
+          <div class="water-flow">
+            <div>
+              <strong data-i18n="water.concentrationUnit">mg/L (approximately ppm for dilute water)</strong>
+              <p class="hint" data-i18n="water.flowHint">Use the analysis from your laboratory. Complete the formula and review water excess before printing the recipe.</p>
+            </div>
+            <button id="waterContinueToSolver" class="btn btn--solver-primary" type="button" data-i18n="water.continue">Continue to nutrient targets</button>
+          </div>
+          <div class="water-controls">
+            <div class="water-control-group">
+              <label for="waterProfileSelect" data-i18n="common.profileSelect">Select profile</label>
+              <div class="water-control-row profile-picker-row">
+                <select id="waterProfileSelect"></select>
+                <div class="profile-picker-actions">
+                  <button id="loadWaterProfile" class="btn btn--outline" type="button" data-i18n="common.load">Load</button>
+                  <button id="resetWaterProfile" class="btn btn--outline" type="button" data-i18n="common.resetDefault">Reset default</button>
+                </div>
+              </div>
+            </div>
+            <div class="water-control-group">
+              <label for="waterProfileName" data-i18n="common.profileNameSave">Profile name to save</label>
+              <div class="water-control-row">
+                <input id="waterProfileName" type="text" placeholder="e.g. stadenburdenhard" data-i18n-placeholder="water.profilePlaceholder" />
+                <button id="saveWaterProfile" class="btn btn--outline" type="button" data-i18n="common.save">Save</button>
+              </div>
+            </div>
+            <div class="water-control-group water-settings">
+              <div>
+                <label for="osmosisPercent" data-i18n="water.osmosisPercent">RO-water proportion (%)</label>
+                <input id="osmosisPercent" type="text" inputmode="decimal" value="0" aria-invalid="false" aria-describedby="osmosisPercentError" />
+                <p id="osmosisPercentError" class="hint" data-i18n="water.invalidOsmosisPercent" hidden>Enter a valid RO-water proportion from 0 to 100%.</p>
+              </div>
+              <label class="toggle">
+                <input id="waterUnitToggle" type="checkbox" />
+                <span data-i18n="water.mmolToggle">mmol/L input & display</span>
+              </label>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="grid grid--form" id="waterValuesTable">
+              <caption data-i18n="water.wellAnalysis">Well or source-water analysis</caption>
+              <thead>
+                <tr>
+                  <th data-i18n="common.parameter">Parameter</th>
+                  <th data-i18n="common.value">Value</th>
+                  <th data-i18n="common.unit">Unit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- rows inserted by JS -->
+              </tbody>
+            </table>
+          </div>
+          <p class="hint" data-i18n="water.helperHint">CaCO3, °KH and S are helpers for HCO3 and SO4. Enter directly measured CO3 and HCO3 separately.</p>
+          <details id="waterSourceBreakdown" hidden>
+            <summary data-i18n="water.sourceBreakdown">Water contributions (mg/L)</summary>
+            <div class="table-wrap">
+              <table class="grid">
+                <thead><tr>
+                  <th data-i18n="common.element">Element</th>
+                  <th data-i18n="solver.wellSource">Well water</th>
+                  <th>RO</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+          <label class="toggle">
+            <input id="useMeasuredRo" type="checkbox" aria-controls="roAnalysisPanel" />
+            <span data-i18n="water.measuredRo">Use measured RO-water analysis</span>
+          </label>
+          <div id="roAnalysisPanel" hidden>
+            <p class="hint" data-i18n="water.roEvidenceHint">Leave unmeasured values blank. Enter 0 only for a reported zero.</p>
+            <div class="table-wrap">
+              <table class="grid grid--form" id="roWaterValuesTable">
+                <caption data-i18n="water.roAnalysis">Reverse-osmosis water analysis</caption>
+                <thead>
+                  <tr>
+                    <th data-i18n="common.parameter">Parameter</th>
+                    <th data-i18n="common.value">Value</th>
+                    <th data-i18n="common.unit">Unit</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block is-hidden" id="profileSection" data-panel-anchor="profile" data-testid="profile-panel">
+        <div class="section-heading">
+          <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-recipe"></use></svg></span>
+          <h2 id="profileSectionTitle" data-i18n="profile.recipeTitle">Recipe management</h2>
+        </div>
+        <p class="hint" id="profileSectionHint" data-i18n="profile.recipeHint">Save or load recipes locally. Solver target profiles stay in the solver.</p>
+        <div class="water-controls">
+          <div class="water-control-group">
+            <label for="profileSelect" data-i18n="common.profileSelect">Select profile</label>
+            <div class="water-control-row profile-picker-row">
+              <select id="profileSelect"></select>
+              <div class="profile-picker-actions">
+                <button id="favoriteProfile" class="btn btn--outline btn--icon profile-favorite" type="button" aria-pressed="false" disabled>☆</button>
+                <button id="loadProfile" class="btn btn--outline" type="button" data-i18n="common.load">Load</button>
+                <button id="deleteProfile" class="btn btn--outline" type="button" data-i18n="profile.delete" disabled>Delete</button>
+                <button id="resetProfile" class="btn btn--outline" type="button" data-i18n="common.resetDefault">Reset default</button>
+              </div>
+            </div>
+          </div>
+          <div class="water-control-group">
+            <label for="profileName" data-i18n="common.profileNameSave">Profile name to save</label>
+            <div class="water-control-row">
+              <input id="profileName" type="text" placeholder="e.g. default" data-i18n-placeholder="common.defaultNamePlaceholder" />
+              <button id="saveProfile" class="btn btn--outline" type="button" data-i18n="common.save">Save</button>
+            </div>
+            <div class="profile-setup-option is-hidden" id="solverSetupOption">
+              <label class="toggle" for="includeSolverSetup">
+                <input id="includeSolverSetup" type="checkbox" />
+                <span data-i18n="profile.includeSolverSetup">Save/load Solver setup</span>
+              </label>
+              <span class="inline-hint" data-i18n="profile.includeSolverSetupHint">Fertilizer selection, fixed amounts, batch size, water, and Solver settings.</span>
+              <span class="inline-hint profile-setup-warning is-hidden" id="solverSetupSaveWarning" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+        <details id="plagronSchedules" hidden>
+          <summary data-i18n="profile.plagronSchedules">Plagron weekly feeding charts (English)</summary>
+          <iframe src="references/plagron.html" loading="lazy" title="Plagron weekly feeding charts" data-i18n-title="profile.plagronSchedules"></iframe>
+        </details>
+        <div class="actions is-hidden" id="solverProfileActions">
+          <button id="saveSolverAsRecipe" class="btn btn--outline" type="button" data-i18n="profile.saveSolverAsRecipe">Save as fertilizer recipe</button>
+          <button id="applySolverToCalculator" class="btn btn--outline" type="button" data-i18n="profile.viewInCalculator">View in calculator</button>
+          <span class="inline-hint" data-i18n="profile.solverRecipeOutputHint">A fertilizer recipe stores calculated doses, not the Solver setup.</span>
+        </div>
+      </section>

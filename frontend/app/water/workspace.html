@@ -1,0 +1,159 @@
+    <section id="waterLab" class="block is-hidden" data-panel-anchor="water-lab" aria-labelledby="waterLabTitle">
+      <aside class="wl-desktop-rail" aria-label="Water laboratory navigation">
+        <div class="wl-rail-brand"><svg class="wl-icon" aria-hidden="true"><use href="#home-leaf"/></svg><strong>AGRINEST</strong><small>NutriLab</small></div>
+        <div class="wl-rail-title"><svg class="wl-icon" aria-hidden="true"><use href="#home-drop"/></svg><span data-i18n="waterLab.title">Water Laboratory</span></div>
+        <button type="button" data-water-route="overview">Overview</button>
+        <button type="button" data-water-route="analysis">Analysis</button>
+        <button type="button" data-water-route="ions">Ions &amp; Salinity</button>
+        <button type="button" data-water-route="charts">Charts</button>
+        <button type="button" data-water-route="history">History</button>
+        <button type="button" data-water-route="compare">Compare</button>
+        <button type="button" data-water-route="report" data-water-requires-report>Report</button>
+        <button type="button" data-water-route="settings">Laboratory settings</button>
+        <div class="wl-rail-exit"><button type="button" data-dashboard-route="home" data-i18n="home.navHome">Home</button><button type="button" data-dashboard-route="modules" data-i18n="home.modules">Modules</button></div>
+      </aside>
+      <div class="wl-workspace">
+      <nav class="actions" aria-labelledby="waterLabTitle"><button type="button" id="waterLabHomeRoute" data-dashboard-route="home" data-i18n="home.navHome">Home</button> <button type="button" id="waterLabModulesRoute" data-dashboard-route="modules" data-i18n="home.modules">Modules</button> <button type="button" id="waterLabSoilRoute" data-dashboard-route="soil" data-i18n="contextTools.soil">Soil test</button></nav>
+      <div class="wl-heading">
+        <header class="dash-header">
+          <div class="dash-brand"><svg class="dash-icon dash-brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#249d36" d="M23 39C5 39 3 26 3 13c14 0 22 10 20 26Z"/><path fill="#47b72e" d="M25 39C21 18 32 6 46 4c0 20-6 34-21 35Z"/><path d="M12 21 24 40 36 16" stroke="#fff" stroke-width="1.8" fill="none"/></svg><div><strong>AGRINEST</strong><small class="nutrilab-brand-name" lang="en" dir="ltr">Agrinest NutriLab</small></div></div>
+          <div class="dash-header-actions">
+            <button type="button" class="dash-icon-button" data-dashboard-route="search" data-i18n-aria-label="home.search"><svg class="dash-icon" aria-hidden="true"><use href="#home-search"></use></svg></button>
+            <button type="button" class="dash-icon-button" data-dashboard-route="alerts" data-i18n-aria-label="home.alerts"><svg class="dash-icon" aria-hidden="true"><use href="#home-bell"></use></svg></button>
+            <button type="button" class="dash-icon-button" data-dashboard-route="profile" data-i18n-aria-label="home.profile"><svg class="dash-icon" aria-hidden="true"><use href="#home-profile"></use></svg></button>
+          </div>
+        </header>
+        <div class="wl-hero">
+          <span class="wl-hero-icon"><svg class="dash-icon" aria-hidden="true"><use href="#home-drop"/></svg></span>
+          <div class="wl-hero-copy"><h2 id="waterLabTitle" data-i18n="waterLab.title">Water Laboratory</h2><p id="waterLabSubtitle">Water quality · Irrigation &amp; nutrition</p></div>
+          <svg class="wl-hero-art" viewBox="0 0 170 78" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="wlPipeShade" x2="0" y2="1">
+                <stop offset="0" stop-color="var(--ag-muted)"/>
+                <stop offset="1" stop-color="var(--ag-border)"/>
+              </linearGradient>
+              <linearGradient id="wlLeafShade" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="var(--ag-green)"/>
+                <stop offset="1" stop-color="color-mix(in srgb, var(--ag-green) 20%, var(--ag-surface))"/>
+              </linearGradient>
+            </defs>
+            <path d="M56 78c-9-9-14-23-14-38 22 1 43 10 54 28 11-19 31-31 60-33-2 17-11 32-26 43Z" fill="url(#wlLeafShade)"/>
+            <path d="M46 44l40 34M63 59l-15-1m27 10-1-12m60-13-24 35" fill="none" stroke="var(--ag-text)" stroke-width="1"/>
+            <path d="m0 37 124-32L127 16 0 48Z" fill="url(#wlPipeShade)"/>
+            <path d="M117 5h33v11h-7v11h-15V16h-11Z" fill="var(--ag-surface)"/>
+            <path d="M128 25h15v4h-15Z" fill="var(--ag-amber)"/>
+            <path d="M135.5 31c-2.6 6.2-7.3 8.8-7.3 14.2a7.3 7.3 0 0 0 14.6 0c0-5.4-4.7-8-7.3-14.2Z" fill="var(--ag-cyan)" stroke="var(--ag-text)" stroke-width="1.25"/>
+          </svg>
+        </div>
+      </div>
+      <nav class="water-lab-tabs" aria-labelledby="waterLabTitle">
+        <button type="button" data-water-tab="overview">Overview</button>
+        <button type="button" data-water-tab="analysis">Analysis</button>
+        <button type="button" data-water-tab="ions">Ions &amp; Salinity</button>
+        <button type="button" data-water-tab="charts">Charts</button>
+        <button type="button" data-water-tab="history">History</button>
+      </nav>
+      <div id="waterLabOverview" data-water-panel="overview">
+        <div class="wl-overview-top">
+          <p id="waterLabCurrentSample" class="wl-current-sample"></p>
+          <div class="wl-toolbar">
+            <button type="button" id="waterLabSettingsOpen" aria-label="Laboratory settings">
+              <svg class="wl-icon" aria-hidden="true"><use href="#home-gear"/></svg>
+              <span id="waterLabSettingsOpenLabel">Laboratory settings</span>
+            </button>
+          </div>
+        </div>
+        <div id="waterLabStats" class="water-lab-grid"></div>
+        <div id="waterLabSummary" class="water-lab-grid"></div>
+        <div class="wl-overview-side">
+          <section id="waterLabSampleCard" class="wl-sample-card"></section>
+          <section id="waterLabOverviewAdvice" class="wl-detail-card"></section>
+        </div>
+        <section id="waterLabOverviewEvidence" class="wl-detail-card"></section>
+        <section id="waterLabOverviewIndices" class="wl-detail-card"></section>
+        <section id="waterLabOverviewCharts" class="wl-detail-card"></section>
+        <div class="actions wl-overview-actions">
+          <button type="button" id="waterLabNew">New water test</button>
+          <button type="button" id="waterLabCompareOpen">Compare</button>
+          <button type="button" id="waterLabViewReport" disabled>View report</button>
+        </div>
+      </div>
+      <div data-water-panel="settings" hidden class="wl-sample-card">
+        <div class="wl-section-heading"><h3 id="waterLabSettingsTitle">Laboratory settings</h3><button type="button" data-water-back>←</button></div>
+        <label><span id="waterLabDefaultUseLabel">Default use for new samples</span><select id="waterLabDefaultUse"></select></label>
+        <label><span id="waterLabPrecisionLabel">Dashboard decimal places</span><select id="waterLabPrecision"><option>2</option><option>3</option><option>4</option></select></label>
+        <button type="button" id="waterLabSettingsSave">Save settings</button>
+      </div>
+      <div data-water-panel="history" hidden>
+        <div class="wl-history-tools">
+          <label><span id="waterLabHistorySearchLabel">Search samples</span><input id="waterLabHistorySearch" type="search" /></label>
+          <p id="waterLabHistoryCount" role="status"></p>
+          <label><span id="waterLabTrendSourceLabel">Water source</span><select id="waterLabTrendSource"></select></label>
+          <label><span id="waterLabTrendGroupLabel">Measured trend</span><select id="waterLabTrendGroup"><option value="ECw">EC</option><option value="pH">pH</option><option value="ions">Ions (mg/L)</option></select></label>
+          <div id="waterLabHistoryTrend" aria-live="polite"></div>
+        </div>
+        <div id="waterLabHistoryList" class="wl-history-list"></div>
+        <label><span data-i18n="waterLab.samples">Saved water samples</span> <select id="waterLabSamples"></select></label>
+        <div class="actions">
+          <button type="button" id="waterLabLoad" disabled data-i18n="science.labRestoreDiagnosis">Restore</button>
+          <button type="button" id="waterLabDelete" disabled data-i18n="science.labDelete">Delete</button>
+        </div>
+      </div>
+      <div data-water-panel="compare" hidden>
+        <div class="wl-section-heading"><h3 id="waterLabCompareTitle">Compare samples</h3><button type="button" data-water-back>←</button></div>
+        <label><span id="waterLabFirstLabel">First sample</span> <select id="waterLabFirstSample"></select></label>
+        <label><span id="waterLabCompareLabel">Compare with</span> <select id="waterLabCompareSample"></select></label>
+        <button type="button" id="waterLabCompare" disabled>Compare</button>
+        <div id="waterLabComparison" aria-live="polite"></div>
+      </div>
+      <div id="waterLabIons" data-water-panel="ions" hidden></div>
+      <div id="waterLabCharts" data-water-panel="charts" hidden></div>
+      <div data-water-panel="analysis" hidden>
+      <div class="wl-section-heading"><h3 id="waterLabAnalysisTitle">New Water Test</h3><span id="waterLabProgress" role="status"></span></div>
+      <form id="waterLabForm">
+        <div class="wl-sample-info">
+        <h3 id="waterLabEntrySampleTitle">Sample Information</h3>
+        <label><span id="waterLabSampleIdLabel">Sample ID</span><output id="waterLabSampleId">—</output></label>
+        <label><span data-i18n="science.labDiagnosisName">Sample name</span> <input id="waterLabName" maxlength="160" /></label>
+        <label><span id="waterLabSourceLabel">Water source</span> <input id="waterLabSource" maxlength="160" /></label>
+        <label><span id="waterLabDateLabel">Sampling date</span> <input type="date" id="waterLabDate" /></label>
+        <label><span data-i18n="waterLab.use">Intended use</span> <select id="waterLabUse"></select></label>
+        </div>
+        <p class="wl-help" data-i18n="waterLab.inputHelp">Leave unreported values blank. Enter measured zero, Trace, or a detection limit such as &lt;0.1. Use EC referenced to 25 °C.</p>
+        <div id="waterLabMeasurementGroups" class="wl-measure-groups" role="group" data-i18n-aria-label="waterLab.title"></div>
+        <div class="table-wrap">
+          <table id="waterLabMeasurements">
+            <thead><tr><th data-i18n="science.labElement">Parameter</th><th data-i18n="science.value">Value</th><th data-i18n="waterLab.unit">Unit</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="actions wl-form-actions">
+          <button type="submit" id="waterLabInterpret" disabled data-i18n="waterLab.interpret">Interpret sample</button>
+          <button type="button" id="waterLabReset" data-i18n="science.labReset">Reset</button>
+          <button type="button" id="waterLabSave" disabled data-i18n="science.labSave">Save new</button>
+          <button type="button" id="waterLabAnalysisReport" disabled>View report</button>
+        </div>
+        <section class="wl-ph-guide" aria-labelledby="waterLabPhTitle">
+          <h3 id="waterLabPhTitle">pH Guidance</h3>
+          <div class="wl-ph-axis" dir="ltr">
+            <div class="wl-ph-track"><span id="waterLabPhMarker" class="wl-ph-marker" hidden></span></div>
+            <div class="wl-ph-ticks" aria-hidden="true"><span>5.0</span><span>5.5</span><span>6.0</span><span>6.5</span><span>7.0</span><span>7.5</span><span>8.0</span><span>8.5</span><span>9.0</span></div>
+          </div>
+          <div class="wl-ph-legend"><span id="waterLabPhOptimal"></span><span id="waterLabPhCaution"></span><span id="waterLabPhAlkaline"></span></div>
+          <p id="waterLabPhReading" role="status" aria-live="polite"></p>
+          <p id="waterLabPhNote"></p>
+        </section>
+      </form>
+      </div>
+      <p id="waterLabStatus" role="status"></p>
+      <div data-water-panel="report" hidden>
+      <div class="wl-section-heading"><h3 id="waterLabReportTitle">Scientific report</h3><button type="button" data-water-back>←</button></div>
+      <div id="waterLabResult" aria-live="polite"></div>
+      <div class="actions" id="waterLabReportDownloadActions">
+        <button type="button" id="waterLabReportDownload" disabled data-i18n="science.labReportDownload">Download report</button>
+        <button type="button" id="waterLabReportPdf" disabled>Download PDF</button>
+        <button type="button" id="waterLabReportPrint" disabled data-i18n="science.labReportPrint">Print report</button>
+      </div>
+      </div>
+      </div><!-- wl-workspace -->
+    </section>

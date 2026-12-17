@@ -1,0 +1,43 @@
+      <div class="mode-panel is-hidden" id="fertilizerEditorMode" data-testid="fertilizer-editor-view">
+        <section class="block" data-panel-anchor="editor">
+          <div class="section-heading">
+            <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-editor"></use></svg></span>
+            <h2 data-i18n="editor.title">Fertilizer editor</h2>
+          </div>
+          <p class="hint" data-i18n="editor.percentHint">Enter values as percentages (e.g. 15 for 15%). They are saved as fractions (0.15) in the CSV.</p>
+          <p class="hint" data-i18n="editor.listHint">Save/load the fertilizer list locally. Select a row and press minus to delete it.</p>
+          <div class="water-controls">
+            <div class="water-control-group">
+              <label data-i18n="editor.listLabel">Fertilizer list</label>
+              <div class="water-control-row">
+                <button id="fertEditorLoad" class="btn btn--outline" type="button" data-i18n="common.load">Load</button>
+                <button id="fertEditorSave" class="btn btn--outline" type="button" data-i18n="common.save">Save</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions inline-actions">
+            <input id="fertEditorSearch" type="text" placeholder="Search..." data-i18n-placeholder="editor.searchPlaceholder" />
+            <button id="fertEditorAddRow" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.addFertilizerEditorRow" data-i18n-title="aria.addFertilizerEditorRow">+</button>
+            <button id="fertEditorDeleteRow" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.deleteFertilizerEditorRow" data-i18n-title="aria.deleteFertilizerEditorRow">-</button>
+          </div>
+
+          <details id="fertLabelPanel">
+            <summary data-i18n="editor.labelTitle">Create fertilizer from bag analysis</summary>
+            <p class="hint" data-i18n="editor.labelHelp">Choose a chemical family, optionally copy a template, and replace its values with the bag's actual analysis. Blank means not declared. No solubility or chemical identity is inherited.</p>
+            <div class="water-controls fert-label-meta">
+              <label><span data-i18n="editor.labelFamily">Material family</span><select id="fertLabelFamily"></select></label>
+              <label><span data-i18n="editor.labelTemplate">Optional base / commercial template</span><select id="fertLabelTemplate"></select></label>
+              <label><span data-i18n="editor.fertilizerName">Fertilizer name</span><input id="fertLabelName" type="text" maxlength="160" /></label>
+              <label><span data-i18n="editor.labelSource">Bag label / supplier / lot</span><input id="fertLabelSource" type="text" maxlength="4000" /></label>
+              <label class="fert-label-liquid"><span data-i18n="common.liquid">Liquid</span><input id="fertLabelLiquid" type="checkbox" /></label>
+              <label><span data-i18n="editor.liquidDensity">Liquid density (g/mL)</span><input id="fertLabelDensity" inputmode="decimal" type="text" value="1" aria-describedby="fertLabelDensityHint" disabled /></label>
+              <p class="hint" id="fertLabelDensityHint" data-i18n="editor.liquidDensityHint">Use the liquid product label. For example, 1.25 kg/L equals 1.25 g/mL.</p>
+            </div>
+            <div class="water-controls fert-label-assays" id="fertLabelValues"></div>
+            <p class="hint" data-i18n="editor.labelNitrogen">N entries are percentages of elemental N in each form. Enter only one basis per nutrient; total N checks the split, it does not supply a missing split.</p>
+            <button id="fertLabelSave" class="btn btn--outline" type="button" data-i18n="editor.labelSave">Save new product and list</button>
+          </details>
+          <div class="table-wrap table-wrap--editor" id="fertilizerEditorTableWrap"></div>
+        </section>
+      </div>
