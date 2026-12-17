@@ -185,11 +185,6 @@ export function manualReportAllowed(result) {
 
 function reportCalculationStatus(result, verified, t, farmerReport) {
   const diagnostics = result?.nutrient_diagnostics;
-  const labReview = diagnostics?.lab_priority_review;
-  const appliedLabSources = new Set(
-    (labReview?.decisions || []).filter(decision => decision.applied === true)
-      .flatMap(decision => (decision.evidence || []).map(row => row.laboratory)),
-  );
   const waterUsed = Object.values(diagnostics?.elements || {}).some(row =>
     row.water_state === "reported" || row.water_known_contribution_mg_per_l > 0,
   );
@@ -198,10 +193,6 @@ function reportCalculationStatus(result, verified, t, farmerReport) {
   const status = "solver.reportStatus.";
   const inputs = [
     ["water.title", waterUsed ? "used" : "waterUnquantified"],
-    ["contextTools.soil", labInputStatus(appliedLabSources.has("soil"), labReview?.soil_linked)],
-    ["contextTools.tissue", labInputStatus(
-      appliedLabSources.has("tissue") || Boolean(diagnostics?.tissue_wue_draft), labReview?.tissue_linked,
-    )],
   ];
   return [
     ...(farmerReport ? (reportStatus ? [] : [t(status + "applicationUnverified")]) : [
@@ -212,11 +203,6 @@ function reportCalculationStatus(result, verified, t, farmerReport) {
       t(status + state)
     }`),
   ].join("\n");
-}
-
-function labInputStatus(used, linked) {
-  if (used) return "used";
-  return linked ? "reviewedOnly" : "notLinked";
 }
 
 // One report model for screen, archive and export; never changes approval.
@@ -380,7 +366,7 @@ export function buildReviewedSolverPrintableText(options) {
   return [status, heading, text, review, deliveryText].filter(Boolean).join("\n\n");
 }
 
-export async function buildCurrentSolverPrintableText({ result, request, api, t, units, allowManualReport, farmerReport, structured = false, isCurrent, getScienceReport, fertilizerCatalogue, locale }) {
+export async function buildCurrentSolverPrintableText({ result, request, api, t, units, allowManualReport, farmerReport, structured = false, isCurrent, fertilizerCatalogue, locale }) {
   const calculateData = buildNutritionCalculationPayload({
     liters: request.liters,
     fertilizers: result.fertilizers,
@@ -404,12 +390,10 @@ export async function buildCurrentSolverPrintableText({ result, request, api, t,
   }
   if (!isCurrent()) return null;
   const options = { result, calculation, liters: calculateData.liters, osmosisPercent: calculateData.osmosis_percent, t, units, allowManualReport, farmerReport, fertilizerCatalogue, locale };
-  const science = getScienceReport({ farmerReport });
   if (structured && farmerReport) {
     const document = buildPracticalFarmerDocument(options);
     if (verificationNotice) document.notices.push(verificationNotice);
-    if (science) document.sections.push({key:"science",title:t("solver.farmer.details"),lines:String(science).split("\n")});
     return { document, text:farmerDocumentText(document) };
   }
-  return [verificationNotice, buildReviewedSolverPrintableText(options), science].filter(Boolean).join("\n\n");
+  return [verificationNotice, buildReviewedSolverPrintableText(options)].filter(Boolean).join("\n\n");
 }

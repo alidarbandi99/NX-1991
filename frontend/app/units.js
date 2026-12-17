@@ -14,7 +14,7 @@ import {
 } from "./constants.js";
 import { parseAssayInput, parseDecimalInput, formatVolumeValue, formatDoseValue } from "./formatting.js";
 
-export function createUnitService({ onLitersChange = () => {}, onDoseUnitsChange = () => {} } = {}) {
+export function createUnitService({ onLitersChange = () => {}, onDoseUnitsChange = () => {}, onRecipeVolumeChange = () => {} } = {}) {
   let liters = DEFAULT_LITERS;
   let volumeUnits = [...FALLBACK_VOLUME_UNITS];
   let massUnits = [...FALLBACK_MASS_UNITS];
@@ -127,6 +127,18 @@ export function createUnitService({ onLitersChange = () => {}, onDoseUnitsChange
     formatDoseInput(value, fertilizer) {
       const formatted = formatDoseValue(canonicalDoseToDisplay(value, fertilizer));
       return formatted === "-" ? "0" : formatted;
+    },
+    commitRecipeVolume(value, unit = volumeUnit) {
+      const previousLiters = liters;
+      const previousUnit = volumeUnit;
+      volumeUnit = normalizeVolumeUnit(unit);
+      const nextLiters = validLiters(value);
+      const changed = Math.abs(nextLiters - previousLiters) > Number.EPSILON * Math.max(1, nextLiters, previousLiters) * 4;
+      if (changed) liters = nextLiters;
+      if (changed || previousUnit !== volumeUnit) {
+        onLitersChange({ previousLiters, nextLiters: liters, scaleBatch: changed, recalculate: changed, invalidateSolver: changed });
+        onRecipeVolumeChange({ default_liters: liters, volume_unit: volumeUnit });
+      }
     },
     setVolumeUnit(value) { volumeUnit = normalizeVolumeUnit(value); },
     setSolidDoseUnit(value, notify = false) {

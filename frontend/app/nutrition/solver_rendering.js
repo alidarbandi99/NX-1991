@@ -399,7 +399,7 @@ export function renderSolverFixedAmountRows({
 const TARGET_PRIORITY_LEVELS = [1, 2, 3, 4, 0];
 
 export function renderSolverTargetEditor({
-  solverConfigControls, solverTargetsTableEl, solverTargetsTable, tissueContextView,
+  solverConfigControls, solverTargetsTableEl, solverTargetsTable,
   solverTargetDefinitions, t, invalidTargets, solverTargetValues, solverTargetBaseValues,
   getScaleFactor, persistTargetDraft, editNutrientValues, solverTargetPriorities,
   getIgnoredElements, renderSolverResults, persistSolverConfig, REPORT_ONLY_TARGETS,
@@ -410,7 +410,6 @@ export function renderSolverTargetEditor({
     ?.closest(".solver-comparison-grid")
     ?.classList.toggle("solver-comparison-grid--priorities", priorityEnabled);
   solverTargetsTable.innerHTML = "";
-  const draft = tissueContextView.wueDraft();
   solverTargetDefinitions.forEach((field) => {
     const row = document.createElement("tr");
 
@@ -425,12 +424,11 @@ export function renderSolverTargetEditor({
     input.step = "0.1";
     input.dataset.targetKey = field.key;
     bindNonnegativeInput(input, {
-      invalidText: draft ? null : invalidTargets.get(field.key),
+      invalidText: invalidTargets.get(field.key),
       message: t("solver.invalidTarget"),
       parse: parseAssayInput,
-      readDisplay: () => (draft?.targets ?? solverTargetValues)[field.key] ?? "",
+      readDisplay: () => solverTargetValues[field.key] ?? "",
       onEdit(value, invalidText) {
-        if (draft) return;
         if (invalidText !== null) invalidTargets.set(field.key, invalidText);
         else {
           invalidTargets.delete(field.key);
@@ -446,7 +444,6 @@ export function renderSolverTargetEditor({
         editNutrientValues();
       },
     });
-    input.disabled = Boolean(draft);
     valueCell.appendChild(input);
 
     const reportOnly = REPORT_ONLY_TARGETS.has(field.key);

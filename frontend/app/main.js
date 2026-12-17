@@ -81,6 +81,13 @@ async function openIndustrialEquipment() {
 let startupControllersReady = false;
 let startupQueuedControl = null;
 const units = createUnitService({
+  onRecipeVolumeChange(updates) {
+    history?.refreshDisplay();
+    stocks?.refreshLocalized();
+    api.persistPreferences(updates).then(saved => {
+      document.dispatchEvent(new window.CustomEvent("agrinest:preferences-saved", { detail: saved }));
+    }).catch(error => notifications.reportError(error, i18n.t("errors.saveFailed")));
+  },
   onLitersChange({ previousLiters, nextLiters, scaleBatch, recalculate, invalidateSolver }) {
     if (scaleBatch && previousLiters > 0 && previousLiters !== nextLiters) {
       calculator.scaleBatch(previousLiters, nextLiters);

@@ -1,7 +1,7 @@
 import { byId as q } from "../element_lookup.js";
 import { createNutritionCards } from "./nutrition_cards.js";
 import { bindPanelKeyboard, createPanelContent } from "../panel.js";
-import { createNutritionWaterViews, laboratoryLinks } from "./nutrition_water_view.js";
+import { createNutritionWaterViews } from "./nutrition_water_view.js";
 import { cropKeys, targetKey, isCompact, presentationFor, normalizeNutritionDetail } from "./nutrition_routes.js";
 import { createElement as node, createButton, commitControlEdit } from "../dom.js";
 import { createNutritionBanks } from "./nutrition_banks.js";
@@ -31,7 +31,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     checkReport = () => {};
     restoreContent();
   }
-  const currentRoute = () => t("manualFarmerReport");
   let pendingNotice = "";
   let running = false;
   let scheduled = false;
@@ -39,7 +38,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   let checkReport = () => {};
   const refresh = createNutritionCards({
     q, root, panel, shell, stocks, units, solver, water, profiles, t, i18n,
-    currentRoute, isRunning: () => running,
+    isRunning: () => running,
   });
 
   function focusCard() {
@@ -165,16 +164,12 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
       addPanelButton(t("apply"), closePanel, true);
     },
     advanced() {
-      for (const id of ["solverSoilContext", "solverTissueContext", "solverAcidSimulationReview"]) transfer(q(id));
+      transfer(q("solverAcidSimulationReview"));
       transfer(q("solverConfigModel").closest(".solver-model-bar"));
       transfer(q("solverUreaToggle").closest("label"));
       transfer(q("solverConfigRelativeWeighting").closest(".rail-config-grid"));
       transfer(q("solverConfigResetDefaults"));
       addPanelButton(t("apply"), closePanel, true);
-    },
-    output() {
-      const button = addPanelButton(currentRoute(), closePanel);
-      button.setAttribute("aria-pressed", "true");
     },
     economics() {
       transfer(q("solverEconomics"));
@@ -347,7 +342,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     if (!key) return;
     if (key === "calculate") {
       if (running) return;
-      if(!solver.hasWueDraft&&!Object.entries(solver.targets).some(([k,v])=>!["Na","Cl"].includes(k)&&Number.isFinite(v))){open("formula",t("chooseFormulaFirst"));return;}
+      if(!Object.entries(solver.targets).some(([k,v])=>!["Na","Cl"].includes(k)&&Number.isFinite(v))){open("formula",t("chooseFormulaFirst"));return;}
       const automatic = q("solverAutoRecommend").checked;
       if(!automatic&&!solver.allowedFertilizers.length){open("fertilizer",t("chooseFertilizerFirst"));return;}
       running = true;
@@ -375,7 +370,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   for (const id of ["profileSelect","solverTargetsTable","solverAllowedCount","solverOverrideSummary","solverTargetsResultsTable","profileName","cropProfileFilters","waterProfileSelect"]) {
     observer.observe(q(id),{ childList:true,subtree:true,characterData:true });
   }
-  for (const { context } of laboratoryLinks) observer.observe(q(context), { attributes: true, attributeFilter: ["hidden"] });
   document.addEventListener("input",event => { if (!root.contains(event.target) || panel.contains(event.target)) queueRefresh(); });
   document.addEventListener("change",event => { if (!root.contains(event.target) || panel.contains(event.target)) queueRefresh(); });
   i18n.onLocaleChange(() => {
@@ -384,7 +378,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     renderDetailTitle(key, targetKey(key));
     // Rebuild computed report views from the current result so all text and
     // export callbacks use the new locale. Keep numeric draft editors intact.
-    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "output", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan"].includes(key)) {
+    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan"].includes(key)) {
       restore();
       renderDetail(key);
     }

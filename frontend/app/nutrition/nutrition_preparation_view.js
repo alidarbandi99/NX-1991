@@ -1,19 +1,11 @@
-import { dispatchControlEvent, commitControlEdit } from "../dom.js";
-import { preferenceIds, batchVolumeControlId } from "../settings/settings_routes.js";
 // Views of existing volume and stock controls; no separate calculation or settings state.
 import { farmerBatchLiters } from "./farmer_stock_settings.js";
 
-function applyRecipeVolume({q,units}, liters, unit=units.volumeUnit) {
-  const source=q(batchVolumeControlId);
-  const sourceUnit=q(preferenceIds.volume_unit);
-  if(sourceUnit.value!==unit){sourceUnit.value=unit;dispatchControlEvent(sourceUnit, "change", window.Event);}
-  if(Math.abs(liters-units.liters)>Number.EPSILON*Math.max(1,liters,units.liters)*4){
-    source.value=String(units.litersToDisplayVolume(liters,unit));
-    commitControlEdit(source);
-  }
+function applyRecipeVolume({units}, liters, unit=units.volumeUnit) {
+  units.commitRecipeVolume(liters, unit);
 }
 
-function renderDirectVolumeEditor({ q, node, units, i18n, t, body, closePanel }) {
+function renderDirectVolumeEditor({ node, units, i18n, t, body, closePanel }) {
       let draftUnit=units.volumeUnit;
       let draftLiters=units.liters;
       const row=node("div","nutrition-volume-row");
@@ -34,7 +26,7 @@ function renderDirectVolumeEditor({ q, node, units, i18n, t, body, closePanel })
       select.addEventListener("change",()=>{const value=parseDraft();if(value===null){select.value=draftUnit;input.focus();return;}draftLiters=value;draftUnit=select.value;showDraft();});
       const commit=(liters)=>{
         if(!Number.isFinite(liters)||liters<=0){input.setAttribute("aria-invalid","true");input.focus();return;}
-        applyRecipeVolume({q,units},liters,draftUnit);
+        applyRecipeVolume({units},liters,draftUnit);
         closePanel();
       };
       input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();commit(parseDraft());}});
@@ -62,7 +54,7 @@ export function renderMethodDetail({ q, node, units, i18n, body, stocks, transfe
       const direct=node("section","nutrition-direct-volume");
       direct.append(node("label","",t("volume")));
       direct.firstChild.htmlFor="nutritionVolumeDraft";
-      const applyDirect=renderDirectVolumeEditor({q,node,units,i18n,t,body:direct,closePanel});
+      const applyDirect=renderDirectVolumeEditor({node,units,i18n,t,body:direct,closePanel});
       const feedback=node("p","nutrition-notice");
       feedback.setAttribute("aria-live","polite");
       feedback.hidden=true;
@@ -80,7 +72,7 @@ export function renderMethodDetail({ q, node, units, i18n, body, stocks, transfe
         try {
           const liters=farmerBatchLiters(stocks.attachment,units.liters);
           if(!Number.isFinite(liters)||liters<=0) throw new RangeError();
-          applyRecipeVolume({q,units},liters);
+          applyRecipeVolume({units},liters);
           closePanel();
         } catch {
           feedback.textContent=i18n.t("stock.invalidSettings");

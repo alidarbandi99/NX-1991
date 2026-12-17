@@ -1,4 +1,4 @@
-"""Canonical validated preparation and injection settings, including legacy migration."""
+"""Canonical validated scientific preparation settings, including legacy migration."""
 
 from __future__ import annotations
 

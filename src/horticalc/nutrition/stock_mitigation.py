@@ -96,7 +96,6 @@ def _preview_dilution(plan, recipe, source_water, settings, fertilizers, mm, ass
         if tank.factor <= 2:
             return {"status": "no_verified_improvement", "reason": "trial_factor_must_exceed_one"}
         # New mixture preparation measurements cannot be copied as measured facts.
-        # Preserve any entered injector flow so an incompatible pump is visible.
         tanks[tank_id] = tank.model_copy(
             update={
                 "liters": tank.liters * 2,

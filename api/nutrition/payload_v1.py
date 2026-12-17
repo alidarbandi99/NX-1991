@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, BeforeValidator, Field, FiniteFloat, StrictBool
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, FiniteFloat, StrictBool
 
 from api.response_fields import omit_absent_result
 from api.science_payload import MAX_COLLECTION_ITEMS as MAX_COLLECTION_ITEMS
@@ -14,7 +14,6 @@ from api.science_payload import InputNumber as InputNumber
 from api.science_payload import reject_scientific_bool as _reject_scientific_bool
 from horticalc.nutrition.stock_models import StockSettings
 from horticalc.nutrition.stock_acid import AcidProduct, SupplementalAcidProduct
-from horticalc.nutrition.lab_nutrition import LabNutritionContext
 from horticalc.water_evidence import WaterValue
 
 MAX_TEXT_LENGTH = 4_000
@@ -142,9 +141,7 @@ class CalculationResponse(BaseModel):
 
 
 class SolveRequest(BaseModel):
-    # Retired legacy input is explicitly rejected by the solver before calculation.
-    tissue_wue: Dict[str, Any] | None = _optional_mapping()
-    lab_context: LabNutritionContext | None = None
+    model_config = ConfigDict(extra="forbid")
     stock_settings: StockSettings | None = None
     ph_adjuster_names: List[str] = _empty_collection()
     inventory_uncertainty: Dict[str, Any] | None = _inventory_uncertainty()

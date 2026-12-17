@@ -25,7 +25,7 @@ def test_inventory_bounds_keep_trace_unbounded_and_lod_finite(api_client):
     assert report["elements"]["Mn"]["upper_mg_per_l"] == pytest.approx(0.01)
     assert report["elements"]["N_NH4"]["upper_mg_per_l"] is None
     assert report["elements"]["N_total"]["upper_mg_per_l"] is None
-    assert "injection_flow_error" in report["not_assessed"]
+    assert "injection_flow_error" not in report["not_assessed"]
 
 
 def test_recipe_retains_explicit_inventory_error_bounds(api_client):

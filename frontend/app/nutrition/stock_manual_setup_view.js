@@ -43,7 +43,7 @@ function manualTankSections(id, parent, { manualPreparation, i18n, textElement, 
     return { basic, advanced };
   }
 
-export function renderTankSettingsFields({ settings, tankControls, liquidTemperatureFields, manualPreparation, i18n, textElement, independentInput, t, units, stockVolumeValue, changed, plan, injectionInput, renderSettings, allocationControl }) {
+export function renderTankSettingsFields({ settings, tankControls, liquidTemperatureFields, manualPreparation, i18n, textElement, independentInput, t, units, stockVolumeValue, changed, plan, preparedInput, renderSettings, allocationControl }) {
     for (const [id, tank] of Object.entries(settings.tanks)) {
       const { basic, advanced } = manualTankSections(id, tankControls, { manualPreparation, i18n, textElement, independentInput, tank });
       for (const [key, translation] of [["liters", "stock.volume"], ["factor", "stock.factor"], ...liquidTemperatureFields, ...chemistryFields, ["preparation_water_mass_kg", "stock.preparationWaterMass"], ["preparation_water_liters", "stock.preparationWaterVolume"]]) {
@@ -72,7 +72,7 @@ export function renderTankSettingsFields({ settings, tankControls, liquidTempera
         destination.append(label);
       }
       if (!advanced) continue;
-      renderStockRoleAndInventory({ id, tank, parent: advanced, settings, plan, t, textElement, injectionInput, changed, renderSettings });
+      renderStockRoleAndInventory({ id, tank, parent: advanced, settings, plan, t, textElement, preparedInput, changed, renderSettings });
       advanced.append(allocationControl(id, tank.chemistry_evidence, (choice) => {
         tank.chemistry_evidence = { ...tank.chemistry_evidence, ...choice };
       }));

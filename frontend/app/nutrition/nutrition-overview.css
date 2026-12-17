@@ -1253,45 +1253,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   white-space: nowrap;
 }
 
-#nutritionDetailBody .nutrition-water-links {
-  display: grid;
-  gap: .35rem;
-}
-
-#nutritionDetailBody .nutrition-lab-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-  padding: .35rem .45rem;
-  border: 0;
-  border-block-end: 1px solid var(--ag-border);
-  border-radius: 0;
-}
-
-#nutritionDetailBody .nutrition-lab-description {
-  display: grid;
-  gap: .1rem;
-  min-width: 0;
-}
-
-#nutritionDetailBody .nutrition-lab-label {
-  background: transparent;
-  border: 0;
-  text-align: start;
-  color: inherit;
-  font-size: var(--ag-type-size-d85rem);
-  font-weight: var(--ag-type-weight-650);
-  padding: .1rem 0;
-  cursor: pointer;
-}
-
-#nutritionDetailBody .nutrition-lab-state {
-  font-size: var(--ag-type-size-d75rem);
-  color: var(--ag-muted);
-}
-
-#nutritionDetailBody .nutrition-lab-switch {
+#nutritionDetailBody .nutrition-ro-switch {
   flex: none;
   min-width: 4rem;
   min-height: 2.1rem;
@@ -1305,7 +1267,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   cursor: pointer;
 }
 
-#nutritionDetailBody .nutrition-lab-switch[aria-checked="true"] {
+#nutritionDetailBody .nutrition-ro-switch[aria-checked="true"] {
   border-color: var(--ag-green);
   background: var(--ag-active);
   color: var(--ag-green);

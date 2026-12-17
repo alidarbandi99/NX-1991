@@ -72,7 +72,6 @@ from api.nutrition.validation_v1 import validated_solver_config as _validated_so
 from api.nutrition.validation_v1 import validated_water_mg_l as _validated_water_mg_l
 from api.nutrition.validation_v1 import validated_unique_names as _validated_unique_names
 from api.nutrition.validation_v1 import validated_yaml_filenames as _validated_yaml_filenames
-from api.plant_tissue import router as plant_tissue_router
 from api.science_modules import router as science_router
 from api.settings import PreferencesPayload as PreferencesPayload
 from api.settings import create_preferences_router
@@ -115,10 +114,6 @@ from horticalc.nutrition.data_io import (
     validate_catalogue_namespace,
 )
 from horticalc.nutrition.inventory_uncertainty import validate_inventory_options as validate_inventory_options
-from horticalc.nutrition.lab_nutrition import LabNutritionContext as LabNutritionContext
-from horticalc.nutrition.lab_nutrition import apply_lab_priorities, mark_lab_draft, restrict_lab_proposal
-from horticalc.nutrition.lab_nutrition import mark_tissue_wue_draft as _mark_tissue_wue_draft
-from horticalc.nutrition.lab_nutrition import restrict_tissue_wue_proposal as _restrict_tissue_wue_proposal
 from horticalc.nutrition.material_quality import (
     active_catalogue_reference_map,
     audit_material as audit_material,
@@ -170,8 +165,6 @@ from horticalc.paths import (
     user_solver_history_path,
 )
 from horticalc.snapshot_identity import snapshot_fingerprint as snapshot_fingerprint
-from horticalc.tissue.plant_tissue import TissueRequest as TissueRequest
-from horticalc.tissue.plant_tissue import calculate_tissue
 from horticalc.units import (
     CANONICAL_LIQUID_DOSE_UNIT,
     CANONICAL_SOLID_DOSE_UNIT,
@@ -390,7 +383,10 @@ def load_app_data() -> None:
     )
 
 
-app.include_router(plant_tissue_router)
+if find_spec("api.plant_tissue") is not None and find_spec("horticalc.tissue") is not None:
+    from api.plant_tissue import router as plant_tissue_router
+
+    app.include_router(plant_tissue_router)
 app.include_router(science_router)
 # Optional product module; absence must not prevent independent Nutrition startup.
 if find_spec("api.industrial") is not None:
@@ -599,7 +595,6 @@ app.include_router(calculation_router)
     solver_router,
     _solve_inputs,
     fertilizer_screen,
-    _ordinary_nutrition_request,
     recommend,
     _reconcile_farmer_stock_acid,
     solve,

@@ -1,3 +1,14 @@
+// Only the existing scientific StockSettings/StockTank fields are projected.
+const scientificFields = ["schema_version", "chemistry_screen_enabled", "temperature_policy", "mode", "assignments", "fractional_allocation", "fractions", "chemistry_points", "carrier_temperature", "final_temperature", "irrigation_acid", "acid_targets_mg_l", "water_acid_advice", "manual_ec_measurements", "source_water", "material_fingerprints"];
+const tankFields = ["temperature_c", "temperature_min_c", "temperature_max_c", "chemistry_evidence", "role", "prepared", "liters", "factor", "preparation_water_mass_kg", "preparation_water_liters"];
+const pick = (record, fields) => Object.fromEntries(fields.filter(key => Object.hasOwn(record || {}, key)).map(key => [key, record[key]]));
+export function scientificStockSettings(settings) {
+  if (!settings) return settings;
+  const result = pick(settings, scientificFields);
+  if (settings.tanks) result.tanks = Object.fromEntries(Object.entries(settings.tanks).map(([id, tank]) => [id, pick(tank, tankFields)]));
+  return result;
+}
+
 // Farmer drafts reuse the stock planner, not saved manual pins. Preserve actual prepared inventory and explicit pH dosing.
 export function farmerAutomaticStockSettings(settings, adjusters = [], stockOnly = false) {
   if (!settings) return settings;
@@ -6,7 +17,7 @@ export function farmerAutomaticStockSettings(settings, adjusters = [], stockOnly
     if (!Object.prototype.hasOwnProperty.call(assignments, name)) assignments[name] = "separate";
   }
   // Farmer recipes are volume-based.
-  const result = { ...settings, assignments };
+  const result = { ...scientificStockSettings(settings), assignments };
   delete result.fractions;
   if (settings.mode === "direct") {
     // The editor retains the stock draft for switching back to A/B; a direct

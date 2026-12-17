@@ -21,22 +21,15 @@ def test_numeric_laboratory_bridges_locked_at_api(api_client):
         {"tissue": {"K": {"value": 2, "unit": "%_dry_mass"}}},
     ):
         for route in ("/solve", "/solve/recommend", "/solve/fertilizer-screen"):
-            assert api_client.post(route, json={**base, "lab_context": context}).status_code == 409
-    assert api_client.post("/solve", json={**base, "tissue_wue": {"composition": {"K": 2}, "wue_g_dry_per_l": 3}}).status_code == 409
-    assert api_client.post("/industrial/recipe-transfer", json={"liters": 10}).status_code == 404
+            assert api_client.post(route, json={**base, "lab_context": context}).status_code == 422
+    assert api_client.post("/solve", json={**base, "tissue_wue": {"composition": {"K": 2}, "wue_g_dry_per_l": 3}}).status_code == 422
+    from api.app import app
+
+    assert all(getattr(route, "path", None) != "/industrial/recipe-transfer" for route in app.routes)
+    assert api_client.post("/industrial/recipe-transfer", json={"liters": 10}).status_code in (404, 405)
 
 
-def test_lab_assays_are_values_and_units_only():
-    import pytest
-    from pydantic import ValidationError
-    from horticalc.nutrition.lab_nutrition import LabNutritionContext
+def test_removed_lab_fields_are_absent_from_solve_schema():
+    from api.nutrition.payload_v1 import SolveRequest
 
-    assert LabNutritionContext(soil={"K": {"value": None, "unit": "mg/kg_dry_soil"}}).soil["K"].value is None
-    for assay in (
-        {"value": True, "unit": "mg/kg_dry_soil"},
-        {"value": -1, "unit": "mg/kg_dry_soil"},
-        {"value": 1, "unit": "mg/kg_dry_tissue"},
-        {"value": 1, "unit": "mg/kg_dry_soil", "status": "low"},
-    ):
-        with pytest.raises(ValidationError):
-            LabNutritionContext(soil={"K": assay})
+    assert {"lab_context", "tissue_wue"}.isdisjoint(SolveRequest.model_fields)

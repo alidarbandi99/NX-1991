@@ -1,5 +1,5 @@
 import { readNutritionWater } from "./nutrition_water_payload.js";
-import { farmerBatchLiters, farmerAutomaticStockSettings } from "./farmer_stock_settings.js";
+import { farmerBatchLiters, farmerAutomaticStockSettings, scientificStockSettings } from "./farmer_stock_settings.js";
 import { manualAcidSolveSettings } from "./stock_acid_model.js";
 import { scaleAmountsByVolume } from "./scaling.js";
 import { buildSolvePayload as createSolvePayload } from "./solver_payload.js";
@@ -10,7 +10,7 @@ import { buildSolvePayload as createSolvePayload } from "./solver_payload.js";
 export function nutritionDeliverySettings(settings, {
   farmer = false, adjusters = [], includeDelivery = false, explicitStock = false,
 } = {}) {
-  const draft = farmer ? farmerAutomaticStockSettings(settings, adjusters, true) : settings;
+  const draft = farmer ? farmerAutomaticStockSettings(settings, adjusters, true) : scientificStockSettings(settings);
   // A saved preparation draft does not change a nominal specialist solve.
   // Only an explicit delivery request or acid calculation may attach it.
   const delivery = manualAcidSolveSettings(draft, farmer ? [] : adjusters)
@@ -34,32 +34,31 @@ export function resolvedNutritionRequest(payload, data, stockSettings) {
 // of unfinished edits. The payload encoder owns the public API field names.
 export function buildNutritionPayload({
   recommending, stockSettings, farmer, t, units, water, inventory, chemistry, economics,
-  tissueContextView, buildNutrientLimits, buildCurrentSolverConfig,
+  buildNutrientLimits, buildCurrentSolverConfig,
   solverTargetValues, solverFixedGrams, solverAdjusters, solverAllowedFertilizers, ureaAsNh4,
 }) {
   const liters = farmer ? farmerBatchLiters(stockSettings, units.liters) : units.liters;
   if (!Number.isFinite(liters) || liters <= 0) throw new RangeError(t("stock.invalidSettings"));
   const scaledFixed = liters === units.liters ? solverFixedGrams : scaleAmountsByVolume(solverFixedGrams, units.liters, liters);
   const fixedGrams = farmer ? Object.fromEntries(Object.entries(scaledFixed).filter(([name])=>!solverAdjusters.has(name))) : scaledFixed;
-  const draft = tissueContextView.wueDraft();
   const allowed = farmer
     ? solverAllowedFertilizers.filter(name => !solverAdjusters.has(name))
     : solverAllowedFertilizers;
-  return { ...createSolvePayload({
+  return createSolvePayload({
     nutrientLimits: buildNutrientLimits(),
     inventoryOptions: inventory.options(liters),
     solutionChemistry: chemistry.options(),
     fertilizerPrices: economics.prices(recommending ? null : allowed),
     fertilizerStock: economics.stock(),
     liters,
-    targetValues: draft?.targets ?? solverTargetValues,
+    targetValues: solverTargetValues,
     ...readNutritionWater(water),
     allowedFertilizers: allowed,
     fixedGrams,
     phAdjusterNames: farmer ? [] : [...solverAdjusters],
     ureaAsNh4,
     solverConfig: buildCurrentSolverConfig(),
-  }), ...(draft ? { tissue_wue: draft.input } : {}), ...tissueContextView.labPayload() };
+  });
 }
 
 export function nutritionApiRequest(payload, stockSettings, farmer, { recommending = false } = {}) {

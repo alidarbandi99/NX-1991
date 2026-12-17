@@ -12,7 +12,7 @@ const steps = [
   ["preparationAndAcid", ["method", "prepAcid"]],
   ["waterTreatment", ["water"]],
   ["reviewCalculation", ["targets", "checks", "calculate"]],
-  ["saveReport", ["report", "history", "output"]],
+  ["saveReport", ["report", "history"]],
 ];
 
 // Laboratory competence and sample handling: ISO/IEC 17025 and ISO 5667-3.

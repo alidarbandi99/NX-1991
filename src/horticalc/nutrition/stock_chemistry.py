@@ -293,7 +293,7 @@ def _recipe_linked_chemistry(
         streams.append((tank_id, tank["dose_ml"] / 1000, tank.get("chemistry_evidence") or {}))
     has_separate = any(item["assignment"] == "separate" for item in plan["ingredients"])
     incomplete_delivery = not plan["complete"] or any(
-        item["code"] in {"material_changed", "insufficient_stock", "injection_flow_mismatch"}
+        item["code"] in {"material_changed", "insufficient_stock"}
         for item in plan["findings"]
     )
     mixture = {"status": "not_derived", "reason": "no_complete_stock_stream_inventory"}

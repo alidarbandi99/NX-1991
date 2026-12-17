@@ -3,50 +3,10 @@ import { createElement as node, createButton, bindCheckboxProjection, commitCont
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { localeDirection } from "../../i18n/runtime.js";
 
-export const laboratoryLinks = [
-  { control: "soilNutritionEnabled", context: "solverSoilContext", translation: "tissue.soilLink", short: "contextTools.soil", view: "soil", tab: "analysis" },
-  { control: "tissueNutritionEnabled", context: "solverTissueContext", translation: "tissue.linkEnabled", short: "contextTools.tissue", view: "tissue", tab: "analysis" },
-];
-
 export function createNutritionWaterViews({
   q, body, cleanup, closePanel, transfer, addPanelButton, t, i18n,
   water, shell, stocks, getRevision,
 }) {
-  function labStatus(link) {
-    if (!q(link.control).checked) return t("off");
-    return t(q(link.context).hidden ? "waitingSample" : "linked");
-  }
-  function renderLabLink(link, parent = body) {
-    const control = q(link.control);
-    control.checked = false;
-    control.disabled = true;
-    const row = node("div", "nutrition-lab-link");
-    const caption = createButton("nutrition-lab-label", i18n.t(link.short));
-    caption.addEventListener("click", () => shell.show(link.view, { detail: link.tab }));
-    const state = node("small", "nutrition-lab-state");
-    const toggle = createButton("nutrition-lab-switch");
-    toggle.dataset.labSwitch = link.view;
-    toggle.disabled = true;
-    toggle.setAttribute("role", "switch");
-    toggle.setAttribute("aria-label", i18n.t(link.translation));
-    const projection = bindCheckboxProjection(toggle, control, {
-      label: checked => checked ? t("on") : t("off"),
-      onSync: checked => {
-        state.hidden = !checked;
-        state.textContent = checked ? labStatus(link) : "";
-      },
-      syncAfterClick: true,
-    });
-    const watch = new window.MutationObserver(projection.sync);
-    watch.observe(q(link.context), { attributes: true, attributeFilter: ["hidden"] });
-    cleanup.push(() => { projection.dispose(); watch.disconnect(); });
-    const description = node("div", "nutrition-lab-description");
-    description.append(caption, state);
-    row.append(description, toggle);
-    parent.append(row);
-    projection.sync();
-  }
-
   function renderWaterUnit(parent = body) {
     const source = q("waterUnitToggle");
     const group = node("div", "nutrition-water-unit");
@@ -92,15 +52,12 @@ export function createNutritionWaterViews({
       } finally { choose.disabled = false; }
     });
     nameRow.append(choose);
-    const links = node("div", "nutrition-water-links");
-    for (const link of laboratoryLinks) renderLabLink(link, links);
-    header.append(links);
     renderWaterUnit(header);
   }
 
   function renderWater(revision) {
     renderWaterHeader();
-    // Reuse the existing shared inlet temperature controller in the water form.
+    // Nutrition-owned water temperature for acid and solution chemistry.
     cleanup.push(stocks.mountFarmerLiquidView("water"));
     for (const element of stocks.manualSetupNodes("temperature")) transfer(element);
     transfer(q("waterValuesTable"));
@@ -114,8 +71,6 @@ export function createNutritionWaterViews({
   }
 
   const waterPanels = {
-    soilLink() { renderLabLink(laboratoryLinks[0]); },
-    tissueLink() { renderLabLink(laboratoryLinks[1]); },
     ro() {
       const source = q("osmosisPercent");
       const measured = q("useMeasuredRo");
@@ -132,7 +87,7 @@ export function createNutritionWaterViews({
       percentGroup.append(caption, draft);
       const switchGroup = node("div", "nutrition-ro-control");
       const switchCaption = node("span", "", i18n.t("water.roAnalysis"));
-      const toggle = createButton("nutrition-lab-switch");
+      const toggle = createButton("nutrition-ro-switch");
       toggle.id = "nutritionRoSwitch";
       toggle.setAttribute("role", "switch");
       toggle.setAttribute("aria-label", i18n.t("water.measuredRo"));

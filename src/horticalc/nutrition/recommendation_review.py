@@ -68,7 +68,6 @@ def _delivery_checks(result, plan, error):
                 "chelate_low_ph",
                 "material_changed",
                 "insufficient_stock",
-                "injection_flow_mismatch",
                 "unassigned",
                 "pair_risk",
                 "solubility_exceeds_screen",

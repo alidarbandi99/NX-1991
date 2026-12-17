@@ -3,7 +3,7 @@
 export const elements = Object.freeze(["N_total", "P", "K", "Ca", "Mg", "S", "Fe", "Mn", "Zn", "Cu", "B", "Mo"]);
 export const cropKeys = Object.freeze(["cultivation", "substrates", "crop", "stage"]);
 const banks = new Set(["waterBank", "formula", "fertilizer", "crop", "substrates", "stage"]);
-const popups = new Set(["cultivation", "soilLink", "tissueLink", "prepAcid", "method", "output", "prepPlan"]);
+const popups = new Set(["cultivation", "prepAcid", "method", "prepPlan"]);
 const pages = new Set([
   "guide", "water", "ro", "targets", "report", "history", "comparison", "inventory",
   "chemistry", "economics", "overrides", "advanced", "waterBreakdown", "nutrientLimits", "newFertilizer",

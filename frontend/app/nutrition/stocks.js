@@ -1,3 +1,4 @@
+import { scientificStockSettings } from "./farmer_stock_settings.js";
 import { materialQualityLabel, createNutritionDiagnosticTranslator } from "./material_v1.js"; import { stockChemistryAllocationLabel, stockSeverityLabel, stockModeLabel, stockPreparedProtectionText } from "../../i18n/nutrition/preparation_labels_v1.js";
 import { preparationError } from "./stock_display.js";
 import { buildStockPlanPayload, preparationSourceV1 } from "./preparation_request_v1.js";
@@ -197,7 +198,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     preparationAcidControls.replaceChildren();
     renderStockAcidControls({ direct, settings, container: acidControls, preparationContainer: preparationAcidControls, changed, t, textElement, bank: acidBank, locale: i18n.getLocale(), sharedWaterTemperature: farmerLiquidView === "acid", farmerPreparation: farmerLiquidView === "prepAcid" });
     renderExplicitChemistryPoints({ parent: temperatureEvidenceControls, settings, t, changed, rerender: renderSettings });
-    renderTankSettingsFields({ settings, tankControls, liquidTemperatureFields, manualPreparation, i18n, textElement, independentInput, t, units, stockVolumeValue, changed, plan, injectionInput: numericPreparationInput, renderSettings, allocationControl });
+    renderTankSettingsFields({ settings, tankControls, liquidTemperatureFields, manualPreparation, i18n, textElement, independentInput, t, units, stockVolumeValue, changed, plan, preparedInput: numericPreparationInput, renderSettings, allocationControl });
     renderManualAssignments({ manualPreparation, settings, i18n, textElement });
   }
 
@@ -691,7 +692,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     },
     get attachment() {
       if (!validDraft()) throw new Error(t("chemistry.invalidInput"));
-      return hasSettings ? JSON.parse(JSON.stringify({ ...settings, source_water: getWater() })) : null;
+      return hasSettings ? JSON.parse(JSON.stringify({ ...scientificStockSettings(settings), source_water: getWater() })) : null;
     },
   };
 }

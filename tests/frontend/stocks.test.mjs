@@ -238,8 +238,8 @@ test("stock numeric drafts distinguish blank, zero, Persian numerals and malform
   }
   assert.equal(stockNumericDraftValid({ tanks: { A: { liters: 100, factor: 50 } },
     final_temperature: { chemistry_evidence: { residual_charge_eq_per_kg_water: 0, measured_ph: null } } }), true);
-  assert.equal(stockNumericDraftValid({ tanks: { A: { injection_flow_l_per_h: "invalid" } } }), false);
-  assert.equal(stockNumericDraftValid({ final_flow_l_per_h: "invalid" }), false);
+  assert.equal(stockNumericDraftValid({ tanks: { A: { injection_flow_l_per_h: "invalid" } } }), true);
+  assert.equal(stockNumericDraftValid({ final_flow_l_per_h: "invalid" }), true);
   assert.equal(stockNumericDraftValid({ tanks: { A: { prepared: { actual_liters: "bad" } } } }), false);
   assert.equal(stockNumericDraftValid({ tanks: { A: { prepared: { amounts_per_l: { MAP: "bad" } } } } }), false);
   assert.equal(stockNumericDraftValid({ tanks: { A: { prepared: { amounts_per_l: { MAP: 0 }, available_liters: 0 } } } }), true);

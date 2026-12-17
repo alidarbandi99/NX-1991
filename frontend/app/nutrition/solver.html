@@ -15,16 +15,6 @@
             <button type="button" class="btn" data-dashboard-route="reports" data-i18n="home.reports">Reports</button>
           </nav>
           <p class="hint" data-i18n="solver.hint">Set target values, allow fertilizers, and check the result directly in the calculator.</p>
-          <section id="solverSoilContext" class="table-card" aria-labelledby="solverSoilContextTitle" hidden>
-            <h3 id="solverSoilContextTitle" data-i18n="contextTools.soil">Soil test</h3>
-            <p class="hint" data-i18n="science.soilCaution">Matched soil findings change numerical optimization priorities only; no inferred fertilizer rate.</p>
-            <div id="solverSoilContextRows" aria-live="polite"></div>
-          </section>
-          <section id="solverTissueContext" class="table-card" aria-labelledby="solverTissueContextTitle" hidden>
-            <h3 id="solverTissueContextTitle" data-i18n="contextTools.tissue">Plant tissue</h3>
-            <p class="hint" data-i18n="tissue.linkHint">Diagnosis changes numerical priorities; WUE supplies temporary targets. No automatic fertilizer application.</p>
-            <div id="solverTissueContextRows" aria-live="polite"></div>
-          </section>
           <section id="solverAcidSimulationReview" class="table-card" tabindex="-1" hidden></section>
           <div class="solver-model-bar">
             <label>
@@ -49,7 +39,7 @@
               <label><span data-i18n="inventory.water">Water relative error (fraction 0–1)</span><input id="solverInventoryWater" class="input-field" type="text" inputmode="decimal" data-inventory-key="water_relative_error" disabled /></label>
             </div>
             <div id="solverInventoryResult" data-inventory-result hidden aria-live="polite">
-              <p class="hint" data-i18n="inventory.limits">Conditional bounds only. Assay, injection flow, EC, pH, precipitation and statistical confidence are not assessed.</p>
+              <p class="hint" data-i18n="inventory.limits">Conditional bounds only. Assay, EC, pH, precipitation and statistical confidence are not assessed.</p>
               <div class="table-wrap"><table id="solverInventoryBounds" data-inventory-bounds class="grid grid--form">
                 <thead><tr><th data-i18n="inventory.element">Element</th><th data-i18n="inventory.lower">Lower (mg/L)</th><th data-i18n="inventory.upper">Upper (mg/L)</th></tr></thead><tbody></tbody>
               </table></div>

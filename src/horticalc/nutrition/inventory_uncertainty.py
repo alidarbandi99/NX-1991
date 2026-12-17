@@ -108,5 +108,5 @@ def inventory_bounds(calculation, options):
         "elements": elements,
         "water_source_bounds_mg_per_l": source_bounds,
         "basis": "independent_nonnegative_dose_errors_fixed_assay_and_water_volume_fractions",
-        "not_assessed": ["assay_error", "injection_flow_error", "ph", "ec", "precipitation", "statistical_confidence"],
+        "not_assessed": ["assay_error", "ph", "ec", "precipitation", "statistical_confidence"],
     }

@@ -3,13 +3,13 @@ import { createFertilizerPicker } from "./fertilizer_picker.js";
 import { reportMaterial } from "./nutrition_report_content.js";
 import { downloadNutritionText } from "./nutrition_report_actions.js";
 import { renderNutritionVisuals } from "./nutrition_visuals.js";
-import { createSolverLabView } from "./solver_lab_view.js";
 import { buildNutritionPayload, nutritionApiRequest, nutritionDeliverySettings, resolvedNutritionRequest } from "./nutrition_request.js";
 import { FALLBACK_SOLVER_CONFIG_DEFINITIONS, LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX, NUTRIENT_FORMATTER, SOLVER_AUTO_APPLY_KEY, SUMMARY_COLUMN_ORDER } from "./constants.js";
 import { qs } from "../dom.js";
 import { fertilizerSelectionLabel } from "./fertilizer_identity.js";
 import {
   formatNumber,
+  formatScaleFactor,
   normalizeDecimalInputElement,
   parseDecimalInput,
 } from "../formatting.js";
@@ -121,7 +121,6 @@ const invalidFixedAmounts = new Map();
 const solverAdjusters = new Set();
 const solveRequests = createLatestRequestGate();
 const t = createNutritionMessageTranslator(i18n);
-const tissueContextView = createSolverLabView();
 const nutrientFormatter = NUTRIENT_FORMATTER;
 const inventory = createInventoryControls({
   panel: qs("#solverInventory"),
@@ -208,7 +207,9 @@ function applyConfig(config = {}) {
 }
 
 function updateSolverTargetScaleDisplay() {
-  tissueContextView.renderTargetScale(solverTargetScaleValue, solverTargetScaleDownButton, solverTargetScaleUpButton, solverTargetScaleFactor);
+  if (solverTargetScaleValue) solverTargetScaleValue.textContent = formatScaleFactor(solverTargetScaleFactor);
+  if (solverTargetScaleDownButton) solverTargetScaleDownButton.disabled = false;
+  if (solverTargetScaleUpButton) solverTargetScaleUpButton.disabled = false;
 }
 
 const targetDraftKey = "horticalc.solver.targetDraft.v1";
@@ -230,7 +231,6 @@ function restoreTargetDraft() {
 }
 
 function applySolverTargetScaleFactor(nextFactor) {
-  if (tissueContextView.wueDraft()) return;
   solverTargetScaleFactor = applyScaledValues(
     solverTargetDefinitions,
     nextFactor,
@@ -253,7 +253,7 @@ function buildNutrientLimits() {
 }
 
 function inputError() {
-  if (!tissueContextView.wueDraft() && invalidTargets.size) return t("solver.invalidTarget");
+  if (invalidTargets.size) return t("solver.invalidTarget");
   if (solverAllowedFertilizers.some((name) => invalidFixedAmounts.has(name))) return t("calculator.invalidDose");
   return null;
 }
@@ -267,7 +267,7 @@ function buildSolvePayload(recommending = false, stockSettings = null, farmer = 
   requireValidInputs();
   return buildNutritionPayload({
     recommending, stockSettings, farmer, t, units, water, inventory, chemistry, economics,
-    tissueContextView, buildNutrientLimits, buildCurrentSolverConfig,
+    buildNutrientLimits, buildCurrentSolverConfig,
     solverTargetValues, solverFixedGrams, solverAdjusters, solverAllowedFertilizers,
     ureaAsNh4: solverUreaToggle.checked,
   });
@@ -284,7 +284,7 @@ function renderNutrientLimits() {
 
 function renderSolverTargetsTable() {
   renderSolverTargetEditor({
-    solverConfigControls, solverTargetsTableEl, solverTargetsTable, tissueContextView,
+    solverConfigControls, solverTargetsTableEl, solverTargetsTable,
     solverTargetDefinitions, t, invalidTargets, solverTargetValues, solverTargetBaseValues,
     getScaleFactor: () => solverTargetScaleFactor, persistTargetDraft, editNutrientValues,
     solverTargetPriorities, getIgnoredElements: () => solverIgnoredElements,
@@ -401,7 +401,7 @@ function persistSolverAutoApplyPreference() {
 async function buildSolverClipboardText({ farmerReport = false, structured = false } = {}) {
   const result = lastSolveResult;
   return buildCurrentSolverPrintableText({ result, request: lastSolveRequest, api, t, units,
-    allowManualReport: strictReportInput?.checked === false, farmerReport, structured, isCurrent: () => result === lastSolveResult, getScienceReport: tissueContextView.reportText,
+    allowManualReport: strictReportInput?.checked === false, farmerReport, structured, isCurrent: () => result === lastSolveResult,
     fertilizerCatalogue: fertilizerOptions, locale: i18n.getLocale() });
 }
 
@@ -481,7 +481,7 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
 
 async function recommendFromBank({ automatic = false, balanceFarmerDraft = false } = {}) {
   if (recommendationTimer) window.clearTimeout(recommendationTimer);
-  if (!Object.values(tissueContextView.wueDraft()?.targets ?? solverTargetValues).some((value) => Number.isFinite(value) && value > 0)) {
+  if (!Object.values(solverTargetValues).some((value) => Number.isFinite(value) && value > 0)) {
     if (!automatic) notifications.reportError(null, t("solver.recommendationTargetsRequired"));
     return;
   }
@@ -585,7 +585,7 @@ function resetSolverTargets() {
   renderSolverResults(null);
 }
 
-const resultCanApply = (result = lastSolveResult) => !tissueContextView.wueDraft() && isSolverResultApplicable(result, lastRecommendation);
+const resultCanApply = (result = lastSolveResult) => isSolverResultApplicable(result, lastRecommendation);
 
 async function downloadSolverReport() {
   try {
@@ -599,7 +599,7 @@ async function downloadSolverReport() {
 function updateSolverResultActions() {
   const hasResult = !!(lastSolveResult && Array.isArray(lastSolveResult.fertilizers));
   const canApply = hasResult && lastSolveResult.fertilizers.length > 0 && resultCanApply();
-  const manual = hasResult && !canApply && !tissueContextView.wueDraft() && manualReportAllowed(lastSolveResult);
+  const manual = hasResult && !canApply && manualReportAllowed(lastSolveResult);
   if (strictReportInput) {
     strictReportInput.disabled = !manual;
     if (!manual) strictReportInput.checked = true;
@@ -854,7 +854,6 @@ function deactivate() {
 }
 
 function refreshLocalized() {
-  tissueContextView.render();
   economics.refresh();
   renderNutrientLimits();
   renderSolverAllowedOptions();
@@ -914,7 +913,6 @@ return {
     }));
   },
   get targets() { return { ...solverTargetValues }; },
-  get hasWueDraft() { return Boolean(tissueContextView.wueDraft()); },
   get ureaAsNh4() { return solverUreaToggle.checked; },
   get activeFixedAmountCount() { return activeSolverOverrideCount(); },
   missingFertilizers,
@@ -933,7 +931,6 @@ return {
   setPhAdjusters: setSolverAdjusters,
   setFertilizers,
   setUreaAsNh4: setSolverUreaAsNh4,
-  ...tissueContextView.actions,
 };
 }
 

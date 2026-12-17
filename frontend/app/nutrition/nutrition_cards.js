@@ -15,7 +15,7 @@ function icon(symbol) {
 }
 
 export function createNutritionCards({
-  q, root, panel, shell, stocks, units, solver, water, profiles, t, i18n, currentRoute, isRunning,
+  q, root, panel, shell, stocks, units, solver, water, profiles, t, i18n, isRunning,
 }) {
   const sectionRoot = q("nutritionSections");
   function section(title) {
@@ -113,8 +113,6 @@ export function createNutritionCards({
     tile(formula, "economics", "gold", "home-flask", "—");
     tile(formula, "overrides", "purple", "cl-sliders", q("solverOverrideSummary").textContent || "—");
     renderSolution(setup);
-    const output = section("output").grid;
-    tile(output, "output", "aqua", "home-expand", currentRoute());
     renderTargetCards();
     // Scientific controls are executed by the existing solver. Specialist
     // inputs are reached via Settings; computed views belong to the report.

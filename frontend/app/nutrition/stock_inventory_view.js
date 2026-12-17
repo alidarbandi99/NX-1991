@@ -2,7 +2,7 @@ import { parseAssayInput } from "../formatting.js";
 import { ecScopeLabel } from "./stock_ec_report.js";
 export { manualECReportLines } from "./stock_ec_report.js";
 
-export function renderStockRoleAndInventory({ id, tank, parent, settings, plan, t, textElement, injectionInput, changed, renderSettings }) {
+export function renderStockRoleAndInventory({ id, tank, parent, settings, plan, t, textElement, preparedInput, changed, renderSettings }) {
   const details = document.createElement("details");
   details.append(textElement("summary", `${id} · ${t("stock.roleInventory")}`));
   const roleLabel = textElement("label", t("stock.roleInventory") + " ");
@@ -33,12 +33,12 @@ export function renderStockRoleAndInventory({ id, tank, parent, settings, plan, 
   });
   if (tank.prepared) {
     details.open = true;
-    const available = injectionInput(t("stock.preparedAvailable"), `stockPreparedAvailable-${id}`, (value) => {
+    const available = preparedInput(t("stock.preparedAvailable"), `stockPreparedAvailable-${id}`, (value) => {
       tank.prepared.available_liters = value;
       changed();
     });
     available.querySelector("input").value = tank.prepared.available_liters ?? "";
-    const actual = injectionInput(t("stock.preparedActual"), `stockPreparedActual-${id}`, (value) => {
+    const actual = preparedInput(t("stock.preparedActual"), `stockPreparedActual-${id}`, (value) => {
       if (value == null) delete tank.prepared.actual_liters;
       else tank.prepared.actual_liters = value;
       changed();
@@ -49,7 +49,7 @@ export function renderStockRoleAndInventory({ id, tank, parent, settings, plan, 
     const names = new Set([...Object.keys(tank.prepared.amounts_per_l), ...[...knownUnits.keys()].filter((name) => settings.assignments[name] === id)]);
     for (const name of names) {
       const unit = knownUnits.get(name);
-      const field = injectionInput(`${name} (${unit ? `${unit}/L` : t("stock.preparedUnknownUnit")})`, `stockPrepared-${id}-${name}`, (value) => {
+      const field = preparedInput(`${name} (${unit ? `${unit}/L` : t("stock.preparedUnknownUnit")})`, `stockPrepared-${id}-${name}`, (value) => {
         if (value == null) delete tank.prepared.amounts_per_l[name];
         else tank.prepared.amounts_per_l[name] = value;
         changed();

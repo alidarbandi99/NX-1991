@@ -52,8 +52,6 @@ def create_solver_router(
     router = APIRouter()
 
     def _solve_inputs(payload: SolveRequest) -> tuple[dict, dict | None]:
-        if payload.tissue_wue is not None or (payload.lab_context is not None and (payload.lab_context.soil is not None or payload.lab_context.tissue is not None)):
-            raise HTTPException(status_code=409, detail="Soil and tissue nutrition contributions are not enabled")
         ensure_initialized()
         water_profile_data: Dict[str, Any] | None = None
         if payload.water_profile:
@@ -110,11 +108,6 @@ def create_solver_router(
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-    def _ordinary_nutrition_request(payload: SolveRequest, recipe: dict) -> bool:
-        """Lab-context results are advisory, not ordinary executable recipes."""
-        return payload.tissue_wue is None and "_lab_priority_review" not in recipe
-
-
     @router.post("/solve/recommend")
     def recommend(payload: RecommendationRequest) -> dict:
         recipe, water_profile_data = _solve_inputs(payload)
@@ -126,7 +119,7 @@ def create_solver_router(
                 mm=masses(),
                 water_profile_data=water_profile_data,
                 stock_settings=settings,
-                balance_farmer_draft=payload.balance_farmer_draft and _ordinary_nutrition_request(payload, recipe),
+                balance_farmer_draft=payload.balance_farmer_draft,
             )
             return proposal
         except (KeyError, ValueError) as exc:
@@ -152,14 +145,13 @@ def create_solver_router(
         recipe, water_profile_data = _solve_inputs(payload)
         if payload.advisory_nutrient_bounds:
             recipe["advisory_nutrient_bounds"] = True
-        stock_acid = payload.auto_stock_acid and _ordinary_nutrition_request(payload, recipe)
+        stock_acid = payload.auto_stock_acid
         settings = nutrition_stock_settings(payload.stock_settings) if payload.stock_settings is not None else None
         if stock_acid and settings is not None:
             recipe, settings = farmer_stock_only(recipe, settings)
-        ordinary = _ordinary_nutrition_request(payload, recipe)
-        balance = payload.balance_farmer_draft and ordinary
+        balance = payload.balance_farmer_draft
         try:
-            delivery_settings = settings if ordinary else None
+            delivery_settings = settings
             # Resolve a referenced sample once. Later review and history must not reopen a changed file.
             if delivery_settings is not None:
                 water_profile_data = _resolved_history_water_profile(water_profile_data)
@@ -169,7 +161,7 @@ def create_solver_router(
                 mm=masses(),
                 water_profile_data=water_profile_data,
                 stock_settings=delivery_settings,
-                evaluate_remedies=payload.evaluate_remedies and ordinary,
+                evaluate_remedies=payload.evaluate_remedies,
                 balance_farmer_draft=balance,
                 reconcile_delivery=stock_acid,
             )
@@ -328,7 +320,6 @@ def create_solver_router(
         router,
         _solve_inputs,
         fertilizer_screen,
-        _ordinary_nutrition_request,
         recommend,
         _reconcile_farmer_stock_acid,
         solve,
