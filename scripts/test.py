@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import os
 import re
 import shutil
@@ -24,6 +25,7 @@ def parse_args(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
     html = parser.add_mutually_exclusive_group()
     html.add_argument("--compose-html", action="store_true")
     html.add_argument("--check-html", action="store_true")
+    html.add_argument("--check-ownership", action="store_true")
     return parser.parse_known_args(argv)
 
 
@@ -49,6 +51,50 @@ def compose_index(*, write: bool = False) -> None:
         target.write_text(expected, encoding="utf-8", newline="\n")
     elif target.read_text(encoding="utf-8") != expected:
         raise RuntimeError("Generated index.html is stale; run python scripts/test.py --compose-html")
+
+
+def check_ownership_boundaries() -> None:
+    """Reject reintroduction of known specialist selectors and central HTTP routes."""
+    frontend = REPO_ROOT / "frontend"
+    specialist = re.compile(
+        r"#(?:solver|fertilizer|calculator|waterLab|waterValuesTable|roWaterValuesTable|"
+        r"soilTestDialog|soilBankPage|plantTissueDialog|tissueBankPage|climate|nutrition|"
+        r"stockSolutionPanel|industrialOverview|landAssessmentDialog|mobileAtlas|homeDashboard|"
+        r"mobileModules|mobileSettings|settingsActionDialog|dashboardMenu|dashboardFieldLog)"
+        r"|\.(?:solver-|nutrient-grid|rail-history|water-control|water-flow|nutrition-|"
+        r"climate-|cl-preset|wl-hero|stock-form|land-panel)"
+    )
+    findings: list[str] = []
+    for path in sorted((frontend / "styles").glob("*.css")):
+        source = re.sub(r"/\*[\s\S]*?\*/", "", path.read_text(encoding="utf-8"))
+        for match in re.finditer(r"([^{}]+)\{", source):
+            selector = match.group(1).strip()
+            if not selector.startswith("@") and specialist.search(selector):
+                findings.append(f"{path.relative_to(REPO_ROOT)}: {selector}")
+
+    general_routes = {
+        ("get", "/health"),
+        ("post", "/_launcher/activate"),
+        ("get", "/schema/units"),
+    }
+    tree = ast.parse((REPO_ROOT / "api/app.py").read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        for decorator in node.decorator_list:
+            if not isinstance(decorator, ast.Call) or not isinstance(decorator.func, ast.Attribute):
+                continue
+            func = decorator.func
+            if not isinstance(func.value, ast.Name) or func.value.id != "app":
+                continue
+            if func.attr not in {"get", "post", "put", "delete", "patch", "api_route", "websocket", "head", "options"}:
+                continue
+            arg = decorator.args[0] if decorator.args else None
+            route = arg.value if isinstance(arg, ast.Constant) else None
+            if (func.attr, route) not in general_routes:
+                findings.append(f"api/app.py:{node.lineno}: specialist route {func.attr} {route}")
+    if findings:
+        raise RuntimeError("Architecture ownership violations:\n" + "\n".join(findings))
 
 
 def ensure_python_dependencies(*, needs_ruff: bool) -> None:
@@ -99,6 +145,9 @@ def main(argv: list[str] | None = None) -> int:
     runner_args, pytest_args = parse_args(sys.argv[1:] if argv is None else argv)
     compose_index(write=runner_args.compose_html)
     if runner_args.compose_html or runner_args.check_html:
+        return 0
+    check_ownership_boundaries()
+    if runner_args.check_ownership:
         return 0
     run_checks = not runner_args.pytest_only
     run_frontend = run_checks
