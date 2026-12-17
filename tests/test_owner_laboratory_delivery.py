@@ -118,7 +118,5 @@ def test_owner_real_water_to_farmer_document(api_client, record, mode, count):
         name = f"{record['id']}-{record['unit'].replace('/', '-')}-{mode}"
         (folder / f"{name}.txt").write_text(report["text"], encoding="utf-8")
         report_data = {"status": doc["status"], "delivery_checks": checks, "document": doc}
-        (folder / f"{name}.json").write_text(
-            json.dumps(report_data, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        (folder / f"{name}.json").write_text(json.dumps(report_data, ensure_ascii=False, indent=2), encoding="utf-8")
     print("OWNER_JOURNEY", record["id"], mode, doc["status"], flush=True)

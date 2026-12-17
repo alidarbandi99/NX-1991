@@ -17,8 +17,10 @@ def test_owner_water_reference_preserves_measurement_basis(record):
     assert record["ec_dS_m"] > 0
     assert {"Ca", "Mg", "Na", "Cl", "HCO3", "SO4"} <= record["reported"].keys()
     assert all(
-        isinstance(value, (int, float)) and value >= 0
-        or isinstance(value, str) and (value == "Trace" or value.startswith("<"))
+        isinstance(value, (int, float))
+        and value >= 0
+        or isinstance(value, str)
+        and (value == "Trace" or value.startswith("<"))
         for value in record["reported"].values()
     )
 

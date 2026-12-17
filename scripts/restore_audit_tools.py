@@ -135,7 +135,8 @@ def restore(source: Path | None = None) -> None:
         if actual == digest:
             continue
         if actual == PREVIOUS.get(name) or (
-            name == "scripts/architecture-manager/ownership.json" and actual in {"e3881d7f5814c758472a8c52a91550b644a30bf4", "e5f9762620487a537f84c16fff06330de81c166e"}
+            name == "scripts/architecture-manager/ownership.json"
+            and actual in {"e3881d7f5814c758472a8c52a91550b644a30bf4", "e5f9762620487a537f84c16fff06330de81c166e"}
         ):
             missing.append(name)
             continue

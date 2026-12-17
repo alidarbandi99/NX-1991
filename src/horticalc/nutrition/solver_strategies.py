@@ -50,7 +50,9 @@ def _minimum_violation_result(problem: _PreparedProblem, constraints: _DoseConst
             scales = np.array([problem.targets[keys[i]] for i in indices])
         else:
             indices = list(range(len(keys)))
-            scales = np.array([max(abs(problem.targets[key]), problem.solver_config["scale_eps_mg_per_l"]) for key in keys])
+            scales = np.array(
+                [max(abs(problem.targets[key]), problem.solver_config["scale_eps_mg_per_l"]) for key in keys]
+            )
         design = problem.matrix[indices][:, problem.variable_mask] / scales[:, None]
         target = (problem.remaining_targets - problem.matrix @ problem.fixed_weights)[indices] / scales
         k = len(indices)
@@ -329,12 +331,10 @@ def _solve_balanced_nutrients(problem: _PreparedProblem) -> SolveResult:
             # The strict LP is infeasible, but its diagnostic counterpart can
             # still fit other nutrients without increasing the minimum excess.
             # Preserve the original target and the blocked application status.
-            hard = np.asarray(inequalities[2 * len(keys):], dtype=float)[:, :columns]
-            limits = np.asarray(rhs[2 * len(keys):], dtype=float)
+            hard = np.asarray(inequalities[2 * len(keys) :], dtype=float)[:, :columns]
+            limits = np.asarray(rhs[2 * len(keys) :], dtype=float)
             if len(limits):
-                return _minimum_violation_result(
-                    problem, _DoseConstraints(hard, limits, np.ones(len(limits)), None)
-                )
+                return _minimum_violation_result(problem, _DoseConstraints(hard, limits, np.ones(len(limits)), None))
         if fit.success:
             doses = fit.x[:columns]
             if not (np.all(np.isfinite(doses)) and np.all(doses >= 0) and np.all(doses <= caps)):

@@ -122,8 +122,7 @@ def _scientific_context(report):
         },
         "constraint_conflict": expert["constraint_conflict"],
         "co2_enrichment_review": (
-            {key: co2_review[key] for key in ("reason", "ppfd_umol_m2_s", "ventilation_on")}
-            if co2_review else None
+            {key: co2_review[key] for key in ("reason", "ppfd_umol_m2_s", "ventilation_on")} if co2_review else None
         ),
         "measurements": {key: reading[key] for key in numeric_fields if reading.get(key) is not None},
         "physics": {

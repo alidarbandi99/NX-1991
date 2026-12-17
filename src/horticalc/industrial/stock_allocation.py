@@ -95,12 +95,12 @@ def _stock_parts(settings, assignments, doses, tanks, fertilizers, liters, sugge
             if len(active) > 1:
                 parts = {k: (level / tanks[k]["factor"] - loads[k]) / doses[name] for k in active}
                 capacities = {
-                    key: _reference_capacity(fertilizers[name], qualities[name], tanks[key], liters)
-                    for key in loads
+                    key: _reference_capacity(fertilizers[name], qualities[name], tanks[key], liters) for key in loads
                 }
                 parts = _capped_parts(parts, doses[name], loads, tanks, capacities)
                 if (
-                    parts and len(parts) > 1
+                    parts
+                    and len(parts) > 1
                     and min(parts.values()) > 0
                     and max(parts.values()) < 1
                     and math.isclose(math.fsum(parts.values()), 1, rel_tol=0, abs_tol=1e-12)
@@ -178,16 +178,17 @@ def _suggest_assignments(
                 ),
             )
 
-        def reference_risk(key):
+        def reference_risk(key, name=name):
             capacity = _reference_capacity(fertilizers[name], qualities.get(name, {}), tanks[key], batch_liters)
             return (doses[name] > capacity, max(0, doses[name] / capacity - 1) if capacity else math.inf)
 
-        def adverse_ph(key):
+        def adverse_ph(key, name=name):
             ph = (tanks[key].get("chemistry_evidence") or {}).get("measured_ph")
             return sum(
                 magnesium_phosphate_condition(
                     fertilizers[name], fertilizers[other], pairs[tuple(sorted((name, other)))], ph
-                ) == "exceeded"
+                )
+                == "exceeded"
                 for other in conditional[name]
                 if assignments[other] == key or key in pinned.get(other, {})
             )

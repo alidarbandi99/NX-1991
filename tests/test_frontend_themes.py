@@ -163,5 +163,5 @@ def test_nutrition_base_stylesheet_preserves_cascade_order() -> None:
     locale = frontend_path("styles/base-locale.css").read_text(encoding="utf-8")
     assert ".solver-workbench {" not in base
     assert ".solver-workbench {" in solver
-    assert "url(\"../fonts/InterVariable.woff2\")" in locale
-    assert "url(\"../fonts/Vazirmatn-wght.woff2\")" in locale
+    assert 'url("../fonts/InterVariable.woff2")' in locale
+    assert 'url("../fonts/Vazirmatn-wght.woff2")' in locale
