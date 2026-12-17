@@ -10,13 +10,18 @@ def farmer_advice_fa(r, physics, light, moisture, expert):
     rows = {row["metric"]: row for row in expert["diagnoses"]}
     air = rows.get("air_temp_c")
     rh = rows.get("rh_percent")
+    vpd = rows.get("leaf_vpd_kpa")
+    humidity_action = next((a for a in expert["actions"] if a["code"] == "vpd_rh_correction"), None)
     lines.append(f"دمای هوای داخل گلخانه {_n(r.air_temp_c)} درجه سانتی‌گراد و رطوبت نسبی {_n(r.rh_percent)} درصد است.")
     for row, name, unit in ((air, "دمای هوا", "درجه سانتی‌گراد"), (rh, "رطوبت نسبی", "درصد")):
         if row is None:
             lines.append(f"برای تعیین محدوده مطلوب {name}، مرجع مستند محصول و دوره لازم است.")
             continue
         lo, hi = _n(row["min"]), _n(row["max"])
-        if row["status"] == "below":
+        if row is rh and vpd is not None and row["status"] != "within":
+            direction = "پایین‌تر" if row["status"] == "below" else "بالاتر"
+            lines.append(f"{name} {direction} از محدوده مرجع {lo} تا {hi} {unit} است؛ اصلاح آن باید با هدف VPD برگ سازگار باشد.")
+        elif row["status"] == "below":
             lines.append(f"{name} پایین‌تر از محدوده مرجع است؛ به‌تدریج آن را حداقل به {lo} {unit} برسانید (محدوده {lo} تا {hi}).")
         elif row["status"] == "above":
             lines.append(f"{name} بالاتر از محدوده مرجع است؛ به‌تدریج آن را به حداکثر {hi} {unit} کاهش دهید (محدوده {lo} تا {hi}).")
@@ -36,8 +41,11 @@ def farmer_advice_fa(r, physics, light, moisture, expert):
             lines.append("اولویت فوری جلوگیری از شبنم روی برگ است: گردش هوای ملایم و مدیریت گرمایش و رطوبت را بررسی کنید؛ دمای برگ باید بالاتر از نقطه شبنم قرار گیرد.")
         elif dew is not None:
             lines.append(f"دمای برگ اکنون {_n(r.leaf_temp_c-dew)} درجه بالاتر از نقطه شبنم است؛ افت دمای برگ می‌تواند این حاشیه را کم کند.")
-    if "leaf_vpd_kpa" not in rows:
+    if vpd is None:
         lines.append("برای VPD برگ محدوده هدف مستند تعیین نشده است؛ این عدد به‌تنهایی نشانه مطلوب یا نامطلوب بودن نیست.")
+    else:
+        status = {"below": "پایین‌تر از", "above": "بالاتر از", "within": "در"}[vpd["status"]]
+        lines.append(f"VPD برگ {status} محدوده هدف مستند {_n(vpd['min'])} تا {_n(vpd['max'])} کیلوپاسکال است.")
     for action in expert["actions"]:
         if action["code"] == "vpd_rh_correction":
             lines.append(f"با ثابت ماندن دمای فعلی هوا و برگ، رطوبت نسبی را به حدود {_n(action['target'])} درصد برسانید تا به هدف مستند VPD نزدیک شوید.")
@@ -52,12 +60,19 @@ def farmer_advice_fa(r, physics, light, moisture, expert):
         lines.append("سرعت باد اندازه‌گیری‌شده صفر است." if r.wind_m_s == 0 else f"سرعت باد بیرون {_n(r.wind_m_s)} متر بر ثانیه است؛ جهت باد و محدودیت سازه را هنگام تنظیم دریچه‌ها در نظر بگیرید.")
     else:
         lines.append("سرعت باد اندازه‌گیری نشده؛ قبل از تغییر دریچه‌ها شرایط باد را بررسی کنید.")
-    humid_high = (rh is not None and rh["status"] == "above") or physics["leaf_condensation_possible"] is True
-    humid_low = rh is not None and rh["status"] == "below"
+    condensation = physics["leaf_condensation_possible"] is True
+    if vpd is None:
+        humid_high = (rh is not None and rh["status"] == "above") or condensation
+        humid_low = rh is not None and rh["status"] == "below"
+    else:
+        humid_high = condensation or (humidity_action is not None and humidity_action["adjustment"] < 0)
+        humid_low = humidity_action is not None and humidity_action["adjustment"] > 0
     hot = air is not None and air["status"] == "above"
     cold = air is not None and air["status"] == "below"
     if delta is None:
         lines.append("برای توصیه باز یا بسته کردن دریچه‌ها، دما و رطوبت معتبر بیرون را وارد کنید.")
+    elif expert["constraint_conflict"] and not condensation:
+        lines.append("به دلیل تعارض هدف VPD و رطوبت مرجع، تغییر تهویه را صرفاً بر مبنای رطوبت انجام ندهید؛ ابتدا دمای برگ، هدف و شرایط بیرون را بازبینی کنید.")
     elif delta > 0 and humid_high:
         lines.append("هوای بیرون بخار آب کمتری دارد. در صورت ایمن بودن باد و امکان حفظ دمای محصول، دریچه‌ها را تدریجی باز کنید و رطوبت و دمای برگ را دوباره بسنجید؛ اگر بیرون سرد است، نیاز به گرمایش را هم بررسی کنید.")
     elif delta <= 0 and humid_high:
@@ -86,6 +101,12 @@ def farmer_advice_fa(r, physics, light, moisture, expert):
         if r.outside_co2_ppm is not None:
             co2 += f" غلظت بیرون {_n(r.outside_co2_ppm)} ppm است."
         lines.append(co2 + " تزریق CO₂ را فقط با هدف مستند، نور کافی و رعایت ایمنی و تهویه تنظیم کنید.")
+        row = rows.get("co2_ppm")
+        if row is not None:
+            status = {"below": "پایین‌تر از", "above": "بالاتر از", "within": "در"}[row["status"]]
+            lines.append(f"غلظت CO₂ {status} محدوده مستند {_n(row['min'])} تا {_n(row['max'])} ppm است؛ این تشخیص فرمان تزریق نیست.")
+        else:
+            lines.append("بدون محدوده مستند CO₂، مقدار هدف یا دوز تزریق قابل تعیین نیست.")
     for key, title, unit in (("rootzone_temp_c", "دمای ریشه", "درجه سانتی‌گراد"), ("rootzone_vwc_percent", "رطوبت حجمی ریشه", "درصد")):
         value = getattr(r, key)
         if value is None:
