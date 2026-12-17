@@ -1,5 +1,4 @@
 import { storageBackend } from "../app/storage.js";
-import faFormulaNames from "./nutrition/fa_formula_names.js";
 import { structuredLabels } from "./structured_labels.js";
 import { createTranslationBindings } from "./dom_bindings.js";
 import { buildCatalogs } from "./catalogs.js";
@@ -22,12 +21,18 @@ const missingMessages = new Map();
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const hasMessage = (object, key) => own(object, key) && typeof object[key] === "string" && object[key].trim().length > 0;
 
-// Formula titles are optional overrides. All other locales retain the original bank title.
 const localizedLabels = new Map(Object.entries(structuredLabels).map(([locale, banks]) => [
-  locale, Object.freeze({ ...banks, formulaNames: Object.freeze(locale === "fa" ? faFormulaNames : {}) }),
+  locale, Object.freeze({ ...banks }),
 ]));
 export function labelsFor(locale = currentLocale) {
   return localizedLabels.get(locale) ?? localizedLabels.get(DEFAULT_LOCALE);
+}
+
+export function cultivationOrStageLabel(value, key, t, locale) {
+  const { additionalSubstrateLabels, additionalCropLabels, choiceLabels } = labelsFor(locale);
+  if (key === "substrates" && additionalSubstrateLabels[value]) return additionalSubstrateLabels[value];
+  if (key === "crop" && additionalCropLabels[value]) return additionalCropLabels[value];
+  return (key === "cultivation" || key === "stage" ? choiceLabels[value] : null) || t("cropFilter.value." + value);
 }
 
 export function translationCoverage(locale = currentLocale) {

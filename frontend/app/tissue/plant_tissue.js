@@ -18,19 +18,8 @@ const trace = ["Fe", "Mn", "Zn", "B", "Cu", "Mo", "Na", "Cl"];
 const commercial = ["N_NO3", "N_NH4", "P", "K", "Mg", "Ca", "S", "Fe", "Mn", "Zn", "B", "Cu", "Si", "Mo", "Na", "Cl"];
 const assayDraftKey = "horticalc.tissue.assayDraft.v1";
 
-// Session-only opt-in: diagnosis supplies optimizer priorities; WUE supplies temporary, unapproved targets.
-export function tissueNutritionContext(enabled, mode, result, input, priority) {
-  if (!enabled || !result || !input || !["tissue", "diagnosis"].includes(mode)) return null;
-  if (mode === "tissue" && result.method !== "hydrobuddy-tissue-wue-dry-mass") return null;
-  if (mode === "diagnosis" && (!Array.isArray(result.rows) || !result.reference_id)) return null;
-  if (mode === "diagnosis" && priority !== undefined && ![1, 2, 3].includes(priority)) return null;
-  return JSON.parse(JSON.stringify({ mode, input, result, ...(mode === "diagnosis" && priority !== undefined ? { priority } : {}) }));
-}
-
 export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate, onBack }) {
   const t = (key) => i18n.t("tissue." + key);
-  const linkEnabled = q("tissueNutritionEnabled");
-  const priorityControl = q("tissueNutritionPriority");
   const mode = q("tissueMode");
   const profile = q("tissueProfile");
   const name = q("tissueName");
@@ -124,17 +113,6 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
   }
   q("tissueHistorySearch").addEventListener("input", refreshHistory);
   q("tissueHistoryElement").addEventListener("change", refreshHistory);
-  function syncNutrition() {
-    const diagnostic = mode.value === "diagnosis";
-    q("tissuePriorityControl").hidden = !diagnostic;
-    q("tissuePriorityHint").hidden = !diagnostic;
-    linkEnabled.checked = false;
-    linkEnabled.disabled = true;
-    priorityControl.disabled = true;
-  }
-  linkEnabled.checked = false;
-  linkEnabled.addEventListener("change", syncNutrition);
-  priorityControl.addEventListener("change", syncNutrition);
 
   function status(message) { q("tissueStatus").textContent = message; }
   function invalidate() {
@@ -146,7 +124,6 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
     resultInput = null;
     refreshOverview();
     onDiagnosis(null);
-    syncNutrition();
     cells.forEach((cell) => { cell.textContent = ""; });
     for (const id of ["tissueCompare", "tissueExport"]) q(id).disabled = true;
     q("tissueDiagnosisReport").replaceChildren();
@@ -238,7 +215,6 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
     resultInput = null;
     refreshOverview();
     onDiagnosis(null);
-    syncNutrition();
     cells.forEach((cell) => { cell.textContent = ""; });
     for (const id of ["tissueCompare", "tissueExport"]) q(id).disabled = true;
     try {
@@ -254,7 +230,6 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
         refreshOverview();
         onDiagnosis(data);
         q("tissueDiagnosisSave").disabled = false;
-        syncNutrition();
         q("tissueExport").disabled = false;
         status(t("done"));
         return data;
@@ -265,7 +240,6 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
       });
       renderCalculationReport(data);
       refreshOverview();
-      syncNutrition();
       q("tissueCompare").disabled = false;
       q("tissueExport").disabled = false;
       status(t("done"));
@@ -302,8 +276,6 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
   }
   function reset() {
     editingDiagnosis = null;
-    linkEnabled.checked = false;
-    priorityControl.value = "1";
     q("tissueDiagnosisName").value = "";
     q("tissueLabSampleId").value = "";
     q("tissueSampleDate").value = "";
@@ -408,8 +380,6 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
       if (mode.value !== "diagnosis") { mode.value = "diagnosis"; changeMode(); savedDiagnosisOptions(selected); }
       const input = entry?.input;
       if (!input || !diagnosisRefs.some(ref => ref.id === input.reference_id)) throw new Error(t("invalid"));
-      linkEnabled.checked = false;
-      priorityControl.value = "1";
       diagnosisSelect.value = input.reference_id;
       showReference();
       editingDiagnosis = duplicate ? null : entry;
@@ -596,6 +566,5 @@ export function mountPlantTissue({ api, i18n, onDiagnosis = () => {}, onNavigate
       else { if (![...wueSelect.options].some(o=>o.value===record.id)) { profile.value=""; choose(); } wueSelect.value=record.id; wueSelect.dispatchEvent(new Event("change",{bubbles:true})); }
     },
   });
-  syncNutrition();
   return { activate, renderTab: mobileView.show };
 }

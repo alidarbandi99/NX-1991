@@ -1,7 +1,5 @@
 export default {
   "en": {
-    "science.soilCaution": "Matched soil findings change numerical optimization priorities only; no inferred fertilizer rate.",
-    "science.soilLink": "Share soil report with nutrition (optional)",
     "science.soilAtlasField": "Atlas field",
     "science.soilAtlasRefresh": "Refresh atlas fields",
     "science.soilAtlasArchived": "Archived or unavailable field record",
@@ -67,8 +65,6 @@ export default {
     "science.soilReportValue": "Soil test result"
   },
   "fa": {
-    "science.soilCaution": "نتایج منطبق خاک اولویت عددی حل‌گر را تغییر می‌دهند؛ دوز کود از روی حد آزمایش استنباط نمی‌شود.",
-    "science.soilLink": "اتصال اختیاری گزارش خاک به تغذیه",
     "science.soilAtlasField": "قطعه اطلس",
     "science.soilAtlasRefresh": "به‌روزرسانی قطعات اطلس",
     "science.soilAtlasArchived": "رکورد آرشیوشده یا در دسترس نیست",
@@ -134,8 +130,6 @@ export default {
     "science.soilReportValue": "نتیجه آزمایش"
   },
   "de": {
-    "science.soilCaution": "Passende Bodenbefunde ändern nur numerische Optimierungsprioritäten; keine abgeleitete Düngermenge.",
-    "science.soilLink": "Bodenbericht optional mit Ernährung teilen",
     "science.soilAtlasField": "Atlasfeld",
     "science.soilAtlasRefresh": "Atlasfelder aktualisieren",
     "science.soilAtlasArchived": "Archivierter oder nicht verfügbarer Feldbericht",
@@ -201,8 +195,6 @@ export default {
     "science.soilReportValue": "Messwert"
   },
   "es": {
-    "science.soilCaution": "Los resultados de suelo compatibles cambian prioridades numéricas, no dosis inferidas.",
-    "science.soilLink": "Compartir informe de suelo con nutrición (opcional)",
     "science.soilAtlasField": "Parcela del atlas",
     "science.soilAtlasRefresh": "Actualizar parcelas",
     "science.soilAtlasArchived": "Registro archivado o no disponible",
@@ -268,8 +260,6 @@ export default {
     "science.soilReportValue": "Resultado"
   },
   "nl": {
-    "science.soilCaution": "Passende bodembevindingen wijzigen numerieke prioriteiten, geen afgeleide meststofdosering.",
-    "science.soilLink": "Bodemrapport optioneel delen met voeding",
     "science.soilAtlasField": "Atlasperceel",
     "science.soilAtlasRefresh": "Atlaspercelen vernieuwen",
     "science.soilAtlasArchived": "Gearchiveerd of niet beschikbaar perceelrecord",
@@ -335,8 +325,6 @@ export default {
     "science.soilReportValue": "Meetresultaat"
   },
   "zh": {
-    "science.soilCaution": "匹配的土壤诊断仅改变数值优化优先级，不推算肥料用量。",
-    "science.soilLink": "与营养模块共享土壤报告（可选）",
     "science.soilAtlasField": "地图地块",
     "science.soilAtlasRefresh": "刷新地图地块",
     "science.soilAtlasArchived": "已归档或不可用的地块记录",

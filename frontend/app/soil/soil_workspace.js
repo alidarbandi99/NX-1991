@@ -26,12 +26,8 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
   let atlasRecords = [];
   const farmerReport = createFarmerReportActions({ prefix: "soil", root: q("soilResult"), i18n, structuredPrint: true });
   let reportDate;
-  const linkEnabled = q("soilNutritionEnabled");
   let soilMobile;
   const refreshMobile = () => soilMobile?.update();
-  function syncNutrition() { linkEnabled.checked = false; linkEnabled.disabled = true; }
-  linkEnabled.checked = false;
-  linkEnabled.addEventListener("change", syncNutrition);
 
   function node(tag, value) {
     const el = document.createElement(tag);
@@ -53,7 +49,6 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
     soilReport = null;
     soilInput = null;
     farmerReport.clear();
-    syncNutrition();
     q("soilResult").replaceChildren();
     q("soilStatus").textContent = "";
     q("soilExport").disabled = true;
@@ -85,7 +80,6 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
   function resetSoil() {
     q("soilSampleName").value = "";
     sampleOptions();
-    linkEnabled.checked = false;
     for (const id of ["soilCrop", "soilStage", "soilDepthStart", "soilDepthEnd", ...Object.values(metadataFields)]) q(id).value = "";
     q("soilReference").value = "iran_lab_general";
     for (const { input, method } of soilRows.values()) { input.value = ""; method.value = "unknown"; }
@@ -266,7 +260,6 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
       reportDate = new Date();
       onSoilReport({ ...soilInput, name: q("soilSampleName").value.trim() });
       renderSoil(data);
-      syncNutrition();
       q("soilExport").disabled = false;
       q("soilSampleSave").disabled = false;
       q("soilStatus").textContent = t("done");
@@ -301,6 +294,5 @@ export function mountSoilWorkspace({ listAtlasFieldsV1, api, i18n, onSoilReport 
     refreshMobile();
   });
   soilMobile = mountSoilMobile({i18n,format:displayNumber,onNavigate:onSoilNavigate,onBack:onSoilBack,getState:()=>({report:soilReport,input:soilInput,schema:soilSchema,samples:savedSamples,stats:soilSampleStats(savedSamples,atlasRecords)})});
-  syncNutrition();
   return { activateSoil, renderSoilTab: soilMobile.show, selectAtlasField: refreshAtlasFields };
 }

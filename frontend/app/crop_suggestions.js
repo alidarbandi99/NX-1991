@@ -1,7 +1,5 @@
 import { labelsFor } from "../i18n/runtime.js";
-import profiles from "./crop_profile_metadata.js";
-
-const crops = [...new Set(Object.values(profiles).map(profile => profile.crop).filter(Boolean))];
+const crops = ["lettuce","pepper","cucumber","general","tomato","eggplant","melon","blueberry","strawberry","herbs","microgreens","alstroemeria","anthurium","carnation","gerbera","rose","calla","bedding","poinsettia","floweringPlants","foliage","phalaenopsis","orchid"];
 
 // Field identification only, not a bank of nutrient prescriptions.
 

@@ -4,7 +4,6 @@ import climateMessages from "../app/climate/climate_messages.js";
 export default {
   "en": {
     ...soilMessages.en,
-    "tissue.soilCaution": soilMessages.en["science.soilCaution"],
     ...climateMessages.en,
     "science.labCalculate": "Calculate",
     "science.labDelete": "Delete",
@@ -73,7 +72,6 @@ export default {
   },
   "fa": {
     ...soilMessages.fa,
-    "tissue.soilCaution": soilMessages.fa["science.soilCaution"],
     ...climateMessages.fa,
     "science.labCalculate": "محاسبه",
     "science.labDelete": "حذف",
@@ -142,7 +140,6 @@ export default {
   },
   "de": {
     ...soilMessages.de,
-    "tissue.soilCaution": soilMessages.de["science.soilCaution"],
     ...climateMessages.de,
     "science.labCalculate": "Berechnen",
     "science.labDelete": "Löschen",
@@ -211,7 +208,6 @@ export default {
   },
   "es": {
     ...soilMessages.es,
-    "tissue.soilCaution": soilMessages.es["science.soilCaution"],
     ...climateMessages.es,
     "science.labCalculate": "Calcular",
     "science.labDelete": "Eliminar",
@@ -280,7 +276,6 @@ export default {
   },
   "nl": {
     ...soilMessages.nl,
-    "tissue.soilCaution": soilMessages.nl["science.soilCaution"],
     ...climateMessages.nl,
     "science.labCalculate": "Berekenen",
     "science.labDelete": "Verwijderen",
@@ -349,7 +344,6 @@ export default {
   },
   "zh": {
     ...soilMessages.zh,
-    "tissue.soilCaution": soilMessages.zh["science.soilCaution"],
     ...climateMessages.zh,
     "science.labCalculate": "计算",
     "science.labDelete": "删除",

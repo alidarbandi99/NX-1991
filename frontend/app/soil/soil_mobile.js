@@ -55,7 +55,6 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  pane("soilReportDownloadActions","analysis report");
  pane("soilExport","analysis report");
  pane("soilStatus","analysis history compare report physical texture fertility");
- pane("soilNutritionEnabled","analysis report");
  const texture=node("section","sl-mobile-detail");texture.dataset.slPane="texture";root.append(texture);
  const fertility=node("section","sl-mobile-detail");fertility.dataset.slPane="fertility";root.append(fertility);
  const physical=node("section","sl-mobile-detail");physical.dataset.slPane="physical";root.append(physical);

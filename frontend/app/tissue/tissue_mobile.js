@@ -69,7 +69,6 @@ export function mountTissueMobile({ i18n, getState, onNavigate, onBack, onChoose
   pane(q("tissueComparisons"),"diagnosis");
   pane(q("tissueDiagnosisReport"),"diagnosis");
   pane(q("tissueReportDownloadActions"),"diagnosis");
-  pane(q("tissueNutritionEnabled").closest(".water-flow"),"diagnosis");
   const legacyNav = root.querySelector(":scope > nav.actions");
   pane(legacyNav,"never");
   pane(root.querySelector(".tissue-section-nav"),"never");

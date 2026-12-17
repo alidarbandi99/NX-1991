@@ -1,6 +1,6 @@
-import { labelsFor } from "../../i18n/runtime.js";
+import { labelsFor, cultivationOrStageLabel } from "../../i18n/runtime.js";
 import { cropKeys as order } from "./nutrition_routes.js";
-import metadata from "../crop_profile_metadata.js";
+import metadata from "./crop_profile_metadata.js";
 import { storageGet, storageSet } from "../storage.js";
 
 
@@ -12,12 +12,6 @@ export const growthChoices = ["seedling", "vegetative", "flowering", "fruiting",
 // Additional crop identities are selectable even before a nutrient formula is documented.
 // These labels are catalogue entries only: they do not create nutrient targets or compatibility claims.
 // A selectable growing medium is not proof of a compatible nutrient formula.
-export function cultivationOrStageLabel(value, key, t, locale) {
-  const { additionalSubstrateLabels, additionalCropLabels, choiceLabels } = labelsFor(locale);
-  if (key === "substrates" && additionalSubstrateLabels[value]) return additionalSubstrateLabels[value];
-  if (key === "crop" && additionalCropLabels[value]) return additionalCropLabels[value];
-  return (key === "cultivation" || key === "stage" ? choiceLabels[value] : null) || t("cropFilter.value." + value);
-}
 const storageKey = "horticalc.cropProfileFilters.v1";
 export function filterCropProfiles(profiles, filters = {}) {
   const active = order.filter(key => Boolean(filters[key]));
