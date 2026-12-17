@@ -1,0 +1,18 @@
+name: Restore independent development tools
+description: Restore the pinned tool revision for development, tests and packaging only.
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: "0584769d90754507452cb38f2529564f97ff78ab"
+        path: .audit-tools-checkout
+        persist-credentials: false
+    - shell: bash
+      run: |
+        if command -v python >/dev/null 2>&1; then
+          python scripts/restore_audit_tools.py --source .audit-tools-checkout
+        else
+          python3 scripts/restore_audit_tools.py --source .audit-tools-checkout
+        fi
+        rm -rf .audit-tools-checkout
