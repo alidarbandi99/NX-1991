@@ -100,6 +100,7 @@ def test_source_hygiene_rejects_development_debris_but_preserves_product_files()
         "scripts/test.py",
         "scripts/restore_audit_tools.py",
         "frontend/app/soil/soil_report_document.js",
+        "frontend/app/soil/reports/render.js",
         "src/horticalc/industrial/stock_preparation_evidence.py",
         "tests/fixtures/catalogue-evidence/agr001_bank_manifest.json",
         "frontend/vendor/geotiff.LICENSE.txt",

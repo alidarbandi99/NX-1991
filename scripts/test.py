@@ -57,14 +57,34 @@ def source_hygiene_violations(tracked: list[str]) -> list[str]:
     """Classify tracked development debris without excluding functional reports or fixtures."""
     allowed_docs = {"README.md", "AGENTS.md", "SECURITY.md"}
     allowed_tools = {"scripts/test.py", "scripts/restore_audit_tools.py"}
+    forbidden_roots = {"docs", "reports", "logs", ".reports-checkout", ".audit-tools-checkout"}
     forbidden_dirs = {
-        "docs", "reports", ".reports-checkout", ".audit-tools-checkout", "_docs_backup", "_repomix",
-        "handoffs", "audit-output", "audit-exports", "evidence-exports", "progress-reports",
-        "development-reports", "temporary-inventories", "debug-output", "logs",
+        "_docs_backup",
+        "_repomix",
+        "handoffs",
+        "audit-output",
+        "audit-exports",
+        "evidence-exports",
+        "progress-reports",
+        "development-reports",
+        "temporary-inventories",
+        "debug-output",
     }
     forbidden_suffixes = {
-        ".md", ".markdown", ".rst", ".adoc", ".log", ".tmp", ".bak", ".old",
-        ".orig", ".rej", ".swp", ".swo", ".pyc", ".pyo",
+        ".md",
+        ".markdown",
+        ".rst",
+        ".adoc",
+        ".log",
+        ".tmp",
+        ".bak",
+        ".old",
+        ".orig",
+        ".rej",
+        ".swp",
+        ".swo",
+        ".pyc",
+        ".pyo",
     }
     artifact = re.compile(
         r"^(?:ai[-_]handoff|development[-_]handoff|audit[-_](?:report|output|export|inventory)|"
@@ -77,7 +97,8 @@ def source_hygiene_violations(tracked: list[str]) -> list[str]:
             continue
         parts = name.casefold().split("/")
         if (
-            Path(parts[-1]).suffix in forbidden_suffixes
+            parts[0] in forbidden_roots
+            or Path(parts[-1]).suffix in forbidden_suffixes
             or any(part in forbidden_dirs or artifact.match(part) for part in parts)
             or (parts[0] == "scripts" and name not in allowed_tools)
         ):
