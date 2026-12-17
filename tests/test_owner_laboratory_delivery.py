@@ -11,9 +11,8 @@ import pytest
 from tests.test_nutrition_formula_matrix import ALLOWED
 
 ROOT = Path(__file__).resolve().parents[1]
-WATERS = json.loads((ROOT / "reference-data/laboratory/irrigation-water/measurements.json").read_text(encoding="utf-8"))[
-    "records"
-]
+WATER_REFERENCE = ROOT / "reference-data/laboratory/irrigation-water/measurements.json"
+WATERS = json.loads(WATER_REFERENCE.read_text(encoding="utf-8"))["records"]
 EQ_MASS = {"Ca": 40.078 / 2, "Mg": 24.305 / 2, "Na": 22.98977, "Cl": 35.45, "HCO3": 61.0168, "SO4": 96.0626 / 2}
 
 
@@ -75,9 +74,10 @@ def test_owner_real_water_to_farmer_document(api_client, record, mode, count):
         assert not plan["precipitation_chemistry"]["recipe_linked"]["physical_approval"]
         if plan["complete"]:
             delivery = plan["delivery"]
-            assert delivery["carrier_water_liters"] + delivery["stock_injected_liters"] + delivery[
-                "direct_liquid_liters"
-            ] == pytest.approx(1000)
+            delivered_liters = (
+                delivery["carrier_water_liters"] + delivery["stock_injected_liters"] + delivery["direct_liquid_liters"]
+            )
+            assert delivered_liters == pytest.approx(1000)
             final = plan["final_solution"]
             for key, value in final["elements_mg_per_l"].items():
                 assert value == pytest.approx(
@@ -117,10 +117,8 @@ def test_owner_real_water_to_farmer_document(api_client, record, mode, count):
         folder.mkdir(parents=True, exist_ok=True)
         name = f"{record['id']}-{record['unit'].replace('/', '-')}-{mode}"
         (folder / f"{name}.txt").write_text(report["text"], encoding="utf-8")
+        report_data = {"status": doc["status"], "delivery_checks": checks, "document": doc}
         (folder / f"{name}.json").write_text(
-            json.dumps(
-                {"status": doc["status"], "delivery_checks": checks, "document": doc}, ensure_ascii=False, indent=2
-            ),
-            encoding="utf-8",
+            json.dumps(report_data, ensure_ascii=False, indent=2), encoding="utf-8"
         )
     print("OWNER_JOURNEY", record["id"], mode, doc["status"], flush=True)

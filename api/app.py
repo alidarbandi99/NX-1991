@@ -71,8 +71,8 @@ from horticalc.industrial.injection_session import SessionPreviewSettings as Ses
 from horticalc.industrial.injection_trace import SessionTraceSettings as SessionTraceSettings
 from horticalc.industrial.stock_acid import AcidProduct as AcidProduct
 from horticalc.industrial.stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
-from horticalc.industrial.stock_acid import WaterAcidAdvice as WaterAcidAdvice
 from horticalc.industrial.stock_acid import SupplementalAcidProduct as SupplementalAcidProduct
+from horticalc.industrial.stock_acid import WaterAcidAdvice as WaterAcidAdvice
 from horticalc.industrial.stock_models import InjectionSettings as InjectionSettings
 from horticalc.industrial.stock_models import StockSettings, StockWater
 from horticalc.industrial.stock_models import migrate_stock_settings as migrate_stock_settings
@@ -110,16 +110,16 @@ from horticalc.nutrition.material_quality import (
     chemical_catalogue_identity,
     fertilizer_catalogue_id,
     is_custom_catalogue_id,
-    material_families as material_families,
     material_family,
     new_custom_catalogue_id,
     normalize_label_percent,
-    reference_identities as reference_identities,
     validate_assay_mass,
     validate_catalogue_id,
     validate_identity_declaration,
     validate_label_metadata,
 )
+from horticalc.nutrition.material_quality import material_families as material_families
+from horticalc.nutrition.material_quality import reference_identities as reference_identities
 from horticalc.nutrition.nutrient_conversion import augment_water_profile_with_elements
 from horticalc.nutrition.nutrient_profiles import normalize_nutrient_solution_data, nutrient_solution_has_setup
 from horticalc.nutrition.nutrition_calculation import compute_solution
