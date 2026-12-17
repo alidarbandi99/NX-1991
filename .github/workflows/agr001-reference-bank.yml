@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'data/nutrition/agr001_reference_bank_review.json'
+      - 'tests/fixtures/catalogue-evidence/agr001_reference_bank_review.json'
       - 'data/nutrition/fertilizers.csv'
       - 'tests/test_agr001_reference_bank.py'
       - '.github/workflows/agr001-reference-bank.yml'

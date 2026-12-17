@@ -970,10 +970,7 @@
   },
   "domain_resources": {
     "nutrition": [
-      "data/nutrition/agr001_bank_manifest.json",
-      "data/nutrition/agr001_reference_bank_review.json",
       "data/nutrition/fertilizers.csv",
-      "data/nutrition/greenhouse_catalogue_manifest.json",
       "src/horticalc/nutrition/chemistry_25c.json",
       "src/horticalc/nutrition/chemistry_temperature.json",
       "src/horticalc/nutrition/material_identities.json",

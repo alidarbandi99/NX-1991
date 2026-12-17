@@ -16,7 +16,7 @@ from horticalc.nutrition.material_quality import audit_material
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ROOT / "tests/fixtures/legacy_catalogue"
-MANIFEST = json.loads((ROOT / "data/nutrition/greenhouse_catalogue_manifest.json").read_text(encoding="utf-8"))
+MANIFEST = json.loads((ROOT / "tests/fixtures/catalogue-evidence/greenhouse_catalogue_manifest.json").read_text(encoding="utf-8"))
 
 
 def test_active_catalogue_is_exact_and_preserves_retained_grades(api_client):

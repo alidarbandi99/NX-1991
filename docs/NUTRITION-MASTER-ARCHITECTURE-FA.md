@@ -19,7 +19,7 @@
 | شیمی، تبدیل و EC | src/horticalc/nutrition/chemistry.py، nutrient_conversion.py، solution_chemistry.py، solution_equilibrium.py، ec.py، units.py |
 | حل‌گر و راهبردها | src/horticalc/solver*.py، priority_solver.py، recommendation*.py |
 | آب و RO تغذیه | src/horticalc/nutrition/nutrition_water.py، water_evidence.py، measured_water.py؛ frontend/app/nutrition_water*.js و water.js |
-| بانک کود و فرمول | data/nutrition/fertilizers.csv، data/nutrition/greenhouse_catalogue_manifest.json، data/nutrient_solutions/؛ src/horticalc/nutrition/data_io.py، nutrient_profiles.py، material_quality.py، fertilizer_migration.py |
+| بانک کود و فرمول | data/nutrition/fertilizers.csv، tests/fixtures/catalogue-evidence/greenhouse_catalogue_manifest.json، data/nutrient_solutions/؛ src/horticalc/nutrition/data_io.py، nutrient_profiles.py، material_quality.py، fertilizer_migration.py |
 | آماده‌سازی و مخازن | src/horticalc/stock*.py؛ frontend/app/industrial/stocks.js، stock_*.js، farmer_stock_settings.js |
 | تزریق، PLC و پایش | src/horticalc/injection*.py، industrial*.py، modbus_read.py، windows_ble.py؛ api/industrial.py؛ frontend/app/industrial_*.js، injection_*.js، nutrition_industrial.js |
 | قرارداد ورودی و انتقال | api/nutrition_payload.py، api/app.py؛ frontend/app/nutrition/nutrition_request.js، solver_payload.js، api.js؛ frontend/runtime/client.js |

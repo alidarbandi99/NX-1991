@@ -5,7 +5,7 @@ on:
     paths:
       - 'data/nutrient_solutions/**'
       - 'data/nutrition/fertilizers.csv'
-      - 'data/nutrition/agr001_bank_manifest.json'
+      - 'tests/fixtures/catalogue-evidence/agr001_bank_manifest.json'
       - 'tests/test_agr001_bank.py'
       - '.github/workflows/agr001-bank.yml'
   workflow_dispatch:

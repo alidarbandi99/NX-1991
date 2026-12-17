@@ -1962,7 +1962,7 @@ def shared_nutrition_typography_candidates(root):
 def fertilizer_bank_inventory(root):
     """Audit the single shipped fertilizer catalogue against the approved manifest."""
     path = root / "data/nutrition/fertilizers.csv"
-    manifest = json.loads((root / "data/nutrition/greenhouse_catalogue_manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((root / "tests/fixtures/catalogue-evidence/greenhouse_catalogue_manifest.json").read_text(encoding="utf-8"))
     with path.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
     names = Counter(row.get("Düngername", "").strip() for row in rows)

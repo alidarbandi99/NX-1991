@@ -35,17 +35,15 @@
 - `api/nutrition/payload_v1.py`
 - `frontend/app/nutrition/preparation_v1.js`
 
-## داده‌های مرجع ثبت‌شده
-- `data/nutrition/agr001_bank_manifest.json`
-- `data/nutrition/agr001_reference_bank_review.json`
+## داده‌های مرجع اجرایی ثبت‌شده
 - `data/nutrition/fertilizers.csv`
-- `data/nutrition/greenhouse_catalogue_manifest.json`
 - `src/horticalc/nutrition/chemistry_25c.json`
 - `src/horticalc/nutrition/chemistry_temperature.json`
 - `src/horticalc/nutrition/material_identities.json`
 - `src/horticalc/nutrition/retired_factory_assays.json`
 
 ## معیار پذیرش
+مستندات ارزیابی بانک در شاخه reports و فیکسچرهای ثابت آزمون در tests/fixtures/catalogue-evidence نگهداری می‌شوند؛ بانک اجرایی فقط داده مصرفی موتور است.
 رگرسیون دوز، موازنه جرم/بار، فرم نیتروژن، سازگاری واحدها، آب و بانک‌ها، گزارش و سناریوهای موجود؛ حدود علمی تغییر نکند.
 
 ## قرارداد گزارش و PDF
