@@ -1,4 +1,7 @@
 export default {
+    "land.serviceUnavailable": "无法连接卫星服务。",
+    "land.serviceAvailable": "卫星服务已响应。",
+    "land.serviceChecking": "正在检查卫星服务…",
     "land.fieldDefault": "地块",
     "land.nativeResolution": "原始数据分辨率",
     "land.previewReady": "地图已加载。选择地块并离线保存。",

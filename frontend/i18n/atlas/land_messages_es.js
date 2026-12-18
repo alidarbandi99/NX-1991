@@ -1,4 +1,7 @@
 export default {
+    "land.serviceUnavailable": "No se pudo acceder al servicio satelital.",
+    "land.serviceAvailable": "El servicio satelital respondió.",
+    "land.serviceChecking": "Comprobando el servicio satelital…",
     "land.fieldDefault": "Parcela",
     "land.nativeResolution": "Resolución nativa de la fuente",
     "land.previewReady": "Mapa cargado. Seleccione la parcela y guárdela sin conexión.",

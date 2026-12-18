@@ -9,8 +9,8 @@
     border-radius: 0.7rem;
     background: linear-gradient(120deg, var(--ag-background), var(--mobile-workspace-tint, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface))));
     color: var(--ag-text);
-    font-size: var(--ag-type-size-clamp-1d05rem-4d6vw-1d4rem, clamp(1.05rem, 4.6vw, 1.4rem));
-    line-height: var(--ag-type-leading-1d1, 1.1);
+    font-size: var(--ag-type-size-clamp-1d05rem-4d6vw-1d4rem);
+    line-height: var(--ag-type-leading-1d1);
     text-shadow: none;
   }
 }
@@ -1302,11 +1302,11 @@ html[lang="fa"] #climateDetailPanel :is(.cs-grid, .cs-actions, .cs-report-action
 }
 
 .climate-visual figcaption {
-  font-weight: var(--ag-type-weight-750, 750);
+  font-weight: var(--ag-type-weight-750);
 }
 
 .climate-visual strong {
-  font-size: var(--ag-type-size-1d15rem, 1.15rem);
+  font-size: var(--ag-type-size-1d15rem);
 }
 
 .climate-visual .lab-gauge,

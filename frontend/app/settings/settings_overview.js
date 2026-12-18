@@ -120,8 +120,7 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     $(".hero p").textContent = tr("System, devices, users & preferences");
     for (const button of root.querySelectorAll("[data-open]")) {
       const key = button.dataset.open;
-      const owner = destinations[key]?.[0] || (["batch","history","clearhistory","bank","cultivation","substrate"].includes(key)
-        || key.startsWith("nutrition") ? "nutrition" : ["online","cloudproviders","consent"].includes(key) ? "climate" : null);
+      const owner = key === "bank" ? "nutrition" : destinations[key]?.[0];
       if (owner && !shell.available(owner)) button.hidden = true;
     }
     localize();
@@ -137,12 +136,10 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     if (node.matches("input, select, button, textarea")) node.focus({ preventScroll: true });
     return true;
   }
-  function navigate(view, id) {
+  function navigate(view, detail) {
+    if (!shell.available(view)) return;
     if (dialog.open) dialog.close();
-    shell.show(view, { scroll: false });
-    if (id) window.requestAnimationFrame(() => {
-      if (!expose(q(id))) note("Settings", "This control requires its existing workflow prerequisites.");
-    });
+    shell.show(view, detail ? { detail } : { scroll: false });
   }
   function leaveDetail() {
     preferenceDetail = "overview";
@@ -204,8 +201,7 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
   window.addEventListener("offline", updateNetworkStatus);
   function showNetworkStatus() {
     const links = shell.available("map") ? [["Check satellite service", () => {
-      dialog.close();
-      shell.show("map", { detail: "service" });
+      navigate("map", "service");
     }]] : [];
     note("Network status", info.network[1](), links);
     openInfo = "network";
@@ -220,35 +216,16 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     update: projectUrl + "/releases"
   };
   function open(key) {
-    if (["batch", "history", "clearhistory"].includes(key)) {
-      shell.show("nutrition", { detail: key === "batch" ? "method" : "history" });
-      return;
-    }
     if (preferencePages[key]) {
       shell.show("settings", { detail: key, scroll: false });
       if (!expose(q(preferencePages[key][1]))) note("Settings", "The selected control is unavailable in this workspace.");
       return;
     }
-    if (["online", "cloudproviders", "consent"].includes(key)) {
-      if (dialog.open) dialog.close();
-      shell.show("climate", { detail: "online" });
-      return;
-    }
-    if (key === "cultivation" || key === "substrate") {
-      // The nutrition workspace owns bank choices. Never set an unvalidated value.
-      shell.show("nutrition", { detail: key === "substrate" ? "substrates" : "cultivation" });
-      return;
-    }
-    const nutritionEvidenceRoutes = { nutritionExpert: "advanced", nutritionLimits: "nutrientLimits", nutritionChemistry: "chemistry", nutritionUncertainty: "inventory" };
-    if (Object.prototype.hasOwnProperty.call(nutritionEvidenceRoutes, key)) {
-      shell.show("nutrition", { detail: nutritionEvidenceRoutes[key] });
-      return;
-    }
     if (key === "bank") {
-      note("Fertilizer & Formula Bank", "Choose the original editor or nutrient formula workflow.", [["Fertilizer bank", () => { dialog.close(); shell.show("nutrition", { detail: "fertilizer" }); }], ["Formula bank", () => { dialog.close(); shell.show("nutrition", { detail: "formula" }); }]]);
+      note("Fertilizer & Formula Bank", "Choose the original editor or nutrient formula workflow.", [["Fertilizer bank", () => { navigate("nutrition", "fertilizer"); }], ["Formula bank", () => { navigate("nutrition", "formula"); }]]);
       return;
     }
-    if (destinations[key]) { navigate(...destinations[key]); return; }
+    if (Object.hasOwn(destinations, key)) { navigate(...destinations[key]); return; }
     if (["backup", "restore", "autobackup"].includes(key)) { backups.backupPage(key); return; }
     if (key === "health" || key === "diagnostics") { void health(); return; }
     if (key === "network") { showNetworkStatus(); return; }
@@ -281,12 +258,12 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     render(tabs[index]);
     $('.tabs [aria-selected="true"]').focus();
   });
-  document.addEventListener("change", event => {
+  for (const id of Object.values(preferenceIds)) q(id)?.addEventListener("change", event => {
     if (!Object.values(preferenceIds).includes(event.target.id)) return;
     if (preferenceDetail === "overview") render();
   });
-  document.addEventListener("agrinest:preferences-saved", event => {
-    if (backups.auto && !backups.saveLocalBackup(event.detail ?? null) && shell.isActive("settings")) {
+  settings.onSaved(saved => {
+    if (backups.auto && !backups.saveLocalBackup(saved ?? null) && shell.isActive("settings")) {
       note("Auto backup", "Storage unavailable.");
     }
     if (preferenceDetail === "overview" && shell.isActive("settings")) render();

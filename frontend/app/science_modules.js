@@ -2,8 +2,8 @@
 // import. A broken dependency in an installed entry remains a visible error.
 const entries = [
   ["settings", "mobileSettings", "settings.js"],
-  ["dashboard", "homeDashboard", "dashboard.js", false],
-  ["atlas", "mobileAtlas", "mobile_atlas.js", false],
+  ["dashboard", "homeDashboard", "dashboard.js"],
+  ["atlas", "mobileAtlas", "mobile_atlas.js"],
   ["water", "waterLab", "water_lab.js"],
   ["soil", "soilTestDialog", "soil_workspace.js"],
   ["tissue", "plantTissueDialog", "plant_tissue.js"],
@@ -13,9 +13,9 @@ const entries = [
 ];
 
 export async function discoverWorkspaces(domains) {
-  return Promise.allSettled(entries.map(async ([name, root, entry, requiresApi = true]) => {
+  return Promise.allSettled(entries.map(async ([name, root, entry]) => {
     if (!document.getElementById(root)) return null;
-    if (domains && requiresApi && !domains.includes(name)) return null;
+    if (domains && !domains.includes(name)) return null;
     const url = new URL("./" + name + "/" + entry, import.meta.url);
     const response = await fetch(url);
     if (response.status === 404 || response.headers.get("content-type")?.includes("text/html")) return null;

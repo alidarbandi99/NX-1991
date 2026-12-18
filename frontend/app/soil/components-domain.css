@@ -44,11 +44,11 @@
 }
 
 .soil-visual figcaption {
-  font-weight: var(--ag-type-weight-750, 750);
+  font-weight: var(--ag-type-weight-750);
 }
 
 .soil-visual strong {
-  font-size: var(--ag-type-size-1d15rem, 1.15rem);
+  font-size: var(--ag-type-size-1d15rem);
 }
 
 .soil-visual .lab-gauge,

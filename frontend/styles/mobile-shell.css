@@ -29,7 +29,7 @@ html[data-booting][data-startup-preview] #appStartup {
   border: 1px solid var(--ag-border);
   border-radius: 0.6rem;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--ag-background) 35%, transparent);
-  font-size: var(--ag-type-size-0d9rem, 0.9rem);
+  font-size: var(--ag-type-size-0d9rem);
   pointer-events: none;
 }
 
@@ -117,13 +117,13 @@ html[data-startup-preview] #appStartup svg {
 }
 
 .dash-brand strong {
-  font-size: var(--ag-type-size-clamp-1d05rem-3d8vw-1d65rem, clamp(1.05rem, 3.8vw, 1.65rem));
-  letter-spacing: var(--ag-type-tracking-0d02em, 0.02em);
+  font-size: var(--ag-type-size-clamp-1d05rem-3d8vw-1d65rem);
+  letter-spacing: var(--ag-type-tracking-0d02em);
 }
 
 .dash-brand small {
   color: var(--dash-subtle, var(--ag-muted));
-  font-size: var(--ag-type-size-d76rem, 0.76rem);
+  font-size: var(--ag-type-size-d76rem);
 }
 
 .dash-icon-button {
@@ -148,9 +148,9 @@ html[data-startup-preview] #appStartup svg {
   border-radius: 0.58rem;
   background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
   color: var(--ag-green);
-  font-size: var(--ag-type-size-0d71rem, 0.71rem);
+  font-size: var(--ag-type-size-0d71rem);
   text-align: center;
-  line-height: var(--ag-type-leading-1d12, 1.12);
+  line-height: var(--ag-type-leading-1d12);
 }
 
 .dash-tab .dash-icon {
@@ -168,7 +168,7 @@ html[data-startup-preview] #appStartup svg {
   border-radius: 0.7rem;
   color: var(--ag-surface);
   background: var(--ag-green);
-  font-weight: var(--ag-type-weight-750, 750);
+  font-weight: var(--ag-type-weight-750);
 }
 
 .dash-bottom {
@@ -195,7 +195,7 @@ html[data-startup-preview] #appStartup svg {
   border-radius: 50%;
   color: var(--ag-surface);
   background: var(--ag-danger);
-  font-size: var(--ag-type-size-0d62rem, 0.62rem);
+  font-size: var(--ag-type-size-0d62rem);
 }
 
 @media print {
@@ -270,7 +270,7 @@ html[data-startup-preview] #appStartup svg {
 :where(html[data-ui-layout="mobile"]) .dash-tab[aria-current="page"] {
     background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
     color: var(--ag-green);
-    font-weight: var(--ag-type-weight-750, 750);
+    font-weight: var(--ag-type-weight-750);
   }
 }
 
@@ -278,7 +278,7 @@ html[data-startup-preview] #appStartup svg {
 :where(html[data-ui-layout="mobile"]) .dash-bottom .dash-tab {
     min-height: 2.65rem;
     grid-template-rows: 1.35rem 1rem;
-    font-size: var(--ag-type-size-clamp-0d56rem-2d45vw-0d74rem, clamp(0.56rem, 2.45vw, 0.74rem));
+    font-size: var(--ag-type-size-clamp-0d56rem-2d45vw-0d74rem);
   }
 }
 
@@ -300,8 +300,8 @@ html[data-startup-preview] #appStartup svg {
     border-radius: 0.68rem;
     background: var(--mobile-workspace-tint, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)));
     color: var(--ag-text);
-    font-size: var(--ag-type-size-clamp-0d65rem-2d8vw-0d82rem, clamp(0.65rem, 2.8vw, 0.82rem));
-    line-height: var(--ag-type-leading-1d12, 1.12);
+    font-size: var(--ag-type-size-clamp-0d65rem-2d8vw-0d82rem);
+    line-height: var(--ag-type-leading-1d12);
     white-space: normal;
     overflow-wrap: anywhere;
     text-shadow: none;
@@ -341,7 +341,7 @@ html[data-startup-preview] #appStartup svg {
 @media screen {
 .mobile-tab-page .dash-brand strong {
     color: var(--ag-text);
-    line-height: var(--ag-type-leading-1d05, 1.05);
+    line-height: var(--ag-type-leading-1d05);
   }
 }
 
@@ -368,17 +368,17 @@ html[data-startup-preview] #appStartup svg {
 .mobile-tab-page h2 {
     margin: 0;
     color: var(--ag-text);
-    font-size: var(--ag-type-size-clamp-1d4rem-5d6vw-2d1rem, clamp(1.4rem, 5.6vw, 2.1rem));
-    font-weight: var(--ag-type-weight-800, 800);
-    line-height: var(--ag-type-leading-1d06, 1.06);
+    font-size: var(--ag-type-size-clamp-1d4rem-5d6vw-2d1rem);
+    font-weight: var(--ag-type-weight-800);
+    line-height: var(--ag-type-leading-1d06);
   }
 }
 
 @media screen {
 .mobile-tab-description {
     margin: 0.18rem 0 0;
-    font-size: var(--ag-type-size-clamp-0d66rem-2d9vw-0d98rem, clamp(0.66rem, 2.9vw, 0.98rem));
-    line-height: var(--ag-type-leading-1d25, 1.25);
+    font-size: var(--ag-type-size-clamp-0d66rem-2d9vw-0d98rem);
+    line-height: var(--ag-type-leading-1d25);
   }
 }
 
@@ -456,14 +456,14 @@ html[data-startup-preview] #appStartup svg {
 
   #mobileSharedHeader .dash-brand strong {
     color: var(--ag-text);
-    font-size: var(--ag-type-size-clamp-14px-4d3vw-21px, clamp(14px, 4.3vw, 21px));
-    line-height: var(--ag-type-leading-1d1, 1.1);
+    font-size: var(--ag-type-size-clamp-14px-4d3vw-21px);
+    line-height: var(--ag-type-leading-1d1);
   }
 
   #mobileSharedHeader .dash-brand small {
     color: var(--ag-muted);
-    font-size: var(--ag-type-size-10px, 10px);
-    line-height: var(--ag-type-leading-1d2, 1.2);
+    font-size: var(--ag-type-size-10px);
+    line-height: var(--ag-type-leading-1d2);
     white-space: normal;
     overflow-wrap: anywhere;
   }
@@ -535,7 +535,7 @@ html[data-startup-preview] #appStartup svg {
     min-height: var(--shell-tab-size);
     grid-template-rows: 1.35rem minmax(0, 1fr);
     align-items: center;
-    line-height: var(--ag-type-leading-1d15, 1.15);
+    line-height: var(--ag-type-leading-1d15);
     white-space: normal;
     overflow-wrap: anywhere;
   }
@@ -586,8 +586,8 @@ html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab {
   background: transparent;
   border: 0;
   box-shadow: none;
-  font-size: var(--ag-type-size-clamp-10px-3vw-13px, clamp(10px,3vw,13px));
-  line-height: var(--ag-type-leading-1d05, 1.05);
+  font-size: var(--ag-type-size-clamp-10px-3vw-13px);
+  line-height: var(--ag-type-leading-1d05);
 }
 
 html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab .dash-icon {
@@ -602,7 +602,7 @@ html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab .dash-icon {
 html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"] {
   background: var(--ag-active);
   color: var(--ag-green);
-  font-weight: var(--ag-type-weight-700, 700);
+  font-weight: var(--ag-type-weight-700);
 }
 
 html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"] .dash-icon {
@@ -632,9 +632,9 @@ html[data-ui-layout="mobile"] .dash-brand .nutrilab-brand-name {
   direction: ltr;
   unicode-bidi: isolate;
   font-family: var(--ag-font-latin);
-  font-weight: var(--ag-type-weight-650, 650);
-  font-size: var(--ag-type-size-11px, 11px);
-  letter-spacing: var(--ag-type-tracking-0d02em, .02em);
+  font-weight: var(--ag-type-weight-650);
+  font-size: var(--ag-type-size-11px);
+  letter-spacing: var(--ag-type-tracking-0d02em);
   color: var(--ag-muted);
   white-space: nowrap;
 }
@@ -688,7 +688,7 @@ html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-but
 @media screen {
 html[data-ui-layout="mobile"] #mobileSharedHeader .dash-brand strong {
     display: block;
-    line-height: var(--ag-type-leading-1, 1);
+    line-height: var(--ag-type-leading-1);
   }
 }
 
@@ -775,7 +775,7 @@ html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab {
 html[data-ui-layout="mobile"] #mobileAppNavigation .dash-tab[aria-current="page"] {
     color: var(--ag-green);
     background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
-    font-weight: var(--ag-type-weight-700, 700);
+    font-weight: var(--ag-type-weight-700);
   }
 }
 

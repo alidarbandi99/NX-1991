@@ -15,7 +15,13 @@ export const preferencePages = {
   units: ["Units", preferenceIds.volume_unit, preferenceIds.solid_dose_unit, preferenceIds.liquid_dose_unit],
 };
 
+// Navigation descriptors only. No private controller, data or DOM access.
 export const destinations = {
+  batch: ["nutrition", "method"], history: ["nutrition", "history"], clearhistory: ["nutrition", "history"],
+  cultivation: ["nutrition", "cultivation"], substrate: ["nutrition", "substrates"],
+  nutritionExpert: ["nutrition", "advanced"], nutritionLimits: ["nutrition", "nutrientLimits"],
+  nutritionChemistry: ["nutrition", "chemistry"], nutritionUncertainty: ["nutrition", "inventory"],
+  online: ["climate", "online"], cloudproviders: ["climate", "online"], consent: ["climate", "online"],
   farm: ["map"],
   activity: ["reports"], reports: ["reports"],
   climatealert: ["climate"],

@@ -64,15 +64,15 @@
 
   .home-v7-brand strong {
     display: block;
-    font-size: var(--ag-type-size-19px, 19px);
-    line-height: var(--ag-type-leading-1d1, 1.1);
+    font-size: var(--ag-type-size-19px);
+    line-height: var(--ag-type-leading-1d1);
     color: var(--ag-text);
   }
 
   .home-v7-brand small {
     display: block;
     color: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
-    font-size: var(--ag-type-size-11px, 11px);
+    font-size: var(--ag-type-size-11px);
   }
 
   .home-v7-rail nav {
@@ -89,7 +89,7 @@
     background: transparent;
     padding: 10px;
     min-height: 42px;
-    font-size: var(--ag-type-size-13px, 13px);
+    font-size: var(--ag-type-size-13px);
     box-shadow: none;
     border-radius: 9px;
   }
@@ -97,7 +97,7 @@
   .home-v7-rail button[aria-current="page"] {
     background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
     color: var(--ag-green);
-    font-weight: var(--ag-type-weight-750, 750);
+    font-weight: var(--ag-type-weight-750);
   }
 
   .home-v7-content {
@@ -126,7 +126,7 @@
   }
 
   .home-v7-content .dash-site-picker {
-    font-size: var(--ag-type-size-clamp-1d6rem-2d4vw-2d25rem, clamp(1.6rem,2.4vw,2.25rem));
+    font-size: var(--ag-type-size-clamp-1d6rem-2d4vw-2d25rem);
     color: var(--ag-text);
     justify-self: start;
   }
@@ -161,12 +161,12 @@
   }
 
   .home-v7-map-title h3 {
-    font-size: var(--ag-type-size-1d2rem, 1.2rem);
+    font-size: var(--ag-type-size-1d2rem);
     color: var(--ag-text);
   }
 
   .home-v7-map-title small {
-    font-size: var(--ag-type-size-d75rem, .75rem);
+    font-size: var(--ag-type-size-d75rem);
     color: var(--ag-muted);
   }
 
@@ -175,7 +175,7 @@
     color: var(--ag-green);
     border-radius: 8px;
     padding: 8px 12px;
-    font-weight: var(--ag-type-weight-700, 700);
+    font-weight: var(--ag-type-weight-700);
   }
 
   .home-v7-map-panel .dash-photo {
@@ -207,12 +207,12 @@
   }
 
   .home-v7-labs strong {
-    font-size: var(--ag-type-size-d85rem, .85rem);
+    font-size: var(--ag-type-size-d85rem);
     overflow-wrap: anywhere;
   }
 
   .home-v7-labs small {
-    font-size: var(--ag-type-size-0d69rem, .69rem);
+    font-size: var(--ag-type-size-0d69rem);
     color: var(--ag-muted);
     padding-inline-end: 14px;
     overflow-wrap: anywhere;
@@ -290,13 +290,13 @@
 
   .home-v7-field-stats small {
     color: var(--ag-muted);
-    font-size: var(--ag-type-size-d75rem, .75rem);
+    font-size: var(--ag-type-size-d75rem);
   }
 
   .home-v7-field-stats strong {
     color: var(--ag-text);
     overflow-wrap: anywhere;
-    font-size: var(--ag-type-size-1rem, 1rem);
+    font-size: var(--ag-type-size-1rem);
   }
   .home-v7-map-panel { grid-template-rows: auto minmax(150px,1fr) auto; }
   .home-v7-content .dash-tile-green { background: linear-gradient(110deg,color-mix(in srgb, var(--ag-green) 20%, var(--ag-surface)),color-mix(in srgb, var(--ag-green) 20%, var(--ag-surface))); }
@@ -351,14 +351,14 @@
 
   .home-v7-content .dash-site-picker {
     box-shadow: none;
-    font-size: var(--ag-type-size-clamp-1d8rem-2d5vw-2d5rem, clamp(1.8rem,2.5vw,2.5rem));
+    font-size: var(--ag-type-size-clamp-1d8rem-2d5vw-2d5rem);
   }
-  .home-v7-content .dash-site-name { font-size: var(--ag-type-size-1rem, 1rem); }
+  .home-v7-content .dash-site-name { font-size: var(--ag-type-size-1rem); }
 
   .home-v7-content .dash-growth {
     min-height: 2.8rem;
     min-width: 10rem;
-    font-size: var(--ag-type-size-1rem, 1rem);
+    font-size: var(--ag-type-size-1rem);
   }
   .home-v7-content .dash-main-grid { grid-template-rows: minmax(0,1.7fr) minmax(0,1.7fr) minmax(0,1.35fr); }
   .home-v7-content .dash-climate { grid-template-rows: minmax(0,1.6fr) minmax(0,.9fr); }
@@ -368,44 +368,44 @@
     max-height: 8rem;
   }
   .home-v7-content .dash-dial-reading { bottom: .45rem; }
-  .home-v7-content :is(h3,.dash-card-title) { font-size: var(--ag-type-size-clamp-d9rem-1d3vw-1d2rem, clamp(.9rem,1.3vw,1.2rem)); }
+  .home-v7-content :is(h3,.dash-card-title) { font-size: var(--ag-type-size-clamp-d9rem-1d3vw-1d2rem); }
   .home-v7-content .dash-dial-card h3 .dash-icon { color: var(--ag-amber); }
   .home-v7-content .dash-humidity h3 .dash-icon { color: var(--ag-blue); }
 
   .home-v7-map-title h3 {
-    font-size: var(--ag-type-size-1d6rem, 1.6rem);
+    font-size: var(--ag-type-size-1d6rem);
     color: var(--ag-text);
   }
-  .home-v7-map-title small { font-size: var(--ag-type-size-d85rem, .85rem); }
+  .home-v7-map-title small { font-size: var(--ag-type-size-d85rem); }
   .home-v7-map-panel .dash-photo { min-height: 0; }
   .home-v7-labs button { grid-template-rows: auto auto auto; }
-  .home-v7-labs strong { font-size: var(--ag-type-size-clamp-d78rem-1d12vw-1d03rem, clamp(.78rem,1.12vw,1.03rem)); }
-  .home-v7-labs small { font-size: var(--ag-type-size-0d73rem, .73rem); }
+  .home-v7-labs strong { font-size: var(--ag-type-size-clamp-d78rem-1d12vw-1d03rem); }
+  .home-v7-labs small { font-size: var(--ag-type-size-0d73rem); }
 
   .home-v7-content .dash-quick-button {
     min-height: 74px;
-    font-size: var(--ag-type-size-d8rem, .8rem);
+    font-size: var(--ag-type-size-d8rem);
   }
 
   .home-v7-content .dash-quick-button .dash-icon {
     width: 1.8rem;
     height: 1.8rem;
   }
-  .home-v7-content .dash-quick h3 { font-size: var(--ag-type-size-1d3rem, 1.3rem); }
+  .home-v7-content .dash-quick h3 { font-size: var(--ag-type-size-1d3rem); }
   .home-v7-content .dash-tile { min-height: 76px; }
-  .home-v7-content .dash-tile-caption { font-size: var(--ag-type-size-1d15rem, 1.15rem); }
-  .home-v7-content .dash-tile-caption small { font-size: var(--ag-type-size-d88rem, .88rem); }
+  .home-v7-content .dash-tile-caption { font-size: var(--ag-type-size-1d15rem); }
+  .home-v7-content .dash-tile-caption small { font-size: var(--ag-type-size-d88rem); }
   .home-v7-content .dash-nutrient-donut { inline-size: min(46%,8rem); }
-  .home-v7-content .dash-npk-legend > span { font-size: var(--ag-type-size-d85rem, .85rem); }
-  .home-v7-content .dash-npk-legend > span strong { font-size: var(--ag-type-size-d85rem, .85rem); }
+  .home-v7-content .dash-npk-legend > span { font-size: var(--ag-type-size-d85rem); }
+  .home-v7-content .dash-npk-legend > span strong { font-size: var(--ag-type-size-d85rem); }
 
   .home-v7-content .dash-alert {
     align-content: center;
-    font-size: var(--ag-type-size-1rem, 1rem);
+    font-size: var(--ag-type-size-1rem);
   }
-  .home-v7-content .dash-alert strong { font-size: var(--ag-type-size-1rem, 1rem); }
-  .home-v7-content #dashboardAlertText { font-size: var(--ag-type-size-d9rem, .9rem); }
-  .home-v7-rail button { font-size: var(--ag-type-size-clamp-d83rem-1d02vw-1rem, clamp(.83rem,1.02vw,1rem)); }
+  .home-v7-content .dash-alert strong { font-size: var(--ag-type-size-1rem); }
+  .home-v7-content #dashboardAlertText { font-size: var(--ag-type-size-d9rem); }
+  .home-v7-rail button { font-size: var(--ag-type-size-clamp-d83rem-1d02vw-1rem); }
 
   .home-v7-rail .dash-icon {
     width: 1.6rem;
@@ -420,8 +420,8 @@
 
 .home-v7-lab-metric {
   color: var(--ag-green);
-  font-size: var(--ag-type-size-d76rem, .76rem);
-  font-weight: var(--ag-type-weight-700, 700);
+  font-size: var(--ag-type-size-d76rem);
+  font-weight: var(--ag-type-weight-700);
 }
 .home-v7-labs button:first-child .home-v7-lab-metric { color: var(--ag-amber); }
 .home-v7-labs button:nth-child(3) .home-v7-lab-metric { color: var(--ag-violet); }
@@ -509,7 +509,7 @@
 
   html[data-ui-layout="desktop"] .home-v7-content .dash-alert > strong {
     color: var(--ag-danger);
-    font-size: var(--ag-type-size-1d3rem, 1.3rem);
+    font-size: var(--ag-type-size-1d3rem);
   }
 
   html[data-ui-layout="desktop"] .home-v7-content .dash-alert > #dashboardAlertText {
@@ -520,7 +520,7 @@
     padding: .7rem;
     background: var(--ag-surface);
     border-radius: .65rem;
-    font-size: var(--ag-type-size-1rem, 1rem);
+    font-size: var(--ag-type-size-1rem);
     text-align: center;
   }
 
@@ -538,7 +538,7 @@
     height: 44px;
     flex: none;
   }
-  html[data-ui-layout="desktop"] .home-v7-rail .home-v7-brand strong { font-size: var(--ag-type-size-clamp-1d05rem-1d6vw-1d45rem, clamp(1.05rem,1.6vw,1.45rem)); }
+  html[data-ui-layout="desktop"] .home-v7-rail .home-v7-brand strong { font-size: var(--ag-type-size-clamp-1d05rem-1d6vw-1d45rem); }
 
   html[data-ui-layout="desktop"] .home-v7-content .dash-quick > div:first-child > button {
     background: transparent;
@@ -548,7 +548,7 @@
   html[data-ui-layout="desktop"] .home-v7-content .home-v7-time-axis {
     display: flex;
     justify-content: center;
-    font-size: var(--ag-type-size-0d73rem, .73rem);
+    font-size: var(--ag-type-size-0d73rem);
   }
 }
 

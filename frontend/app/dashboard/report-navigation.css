@@ -58,14 +58,14 @@
   margin: 0;
   background: transparent;
   color: var(--ag-green);
-  font-size: var(--ag-type-size-clamp-18px-5vw-24px, clamp(18px, 5vw, 24px));
-  line-height: var(--ag-type-leading-1d5, 1.5);
+  font-size: var(--ag-type-size-clamp-18px-5vw-24px);
+  line-height: var(--ag-type-leading-1d5);
 }
 
 #mobileReports .report-hero-copy small {
   display: block;
   color: var(--ag-muted);
-  font-size: var(--ag-type-size-12px, 12px);
+  font-size: var(--ag-type-size-12px);
 }
 
 #mobileReports .report-hero-art {
@@ -143,17 +143,17 @@
 }
 
 #mobileReports .report-card-copy span {
-  font-size: var(--ag-type-size-clamp-13px-3d5vw-16px, clamp(13px, 3.5vw, 16px));
-  font-weight: var(--ag-type-weight-750, 750);
+  font-size: var(--ag-type-size-clamp-13px-3d5vw-16px);
+  font-weight: var(--ag-type-weight-750);
   color: var(--report-tone);
-  line-height: var(--ag-type-leading-1d4, 1.4);
+  line-height: var(--ag-type-leading-1d4);
   overflow-wrap: anywhere;
 }
 
 #mobileReports .report-card-copy small {
-  font-size: var(--ag-type-size-11px, 11px);
+  font-size: var(--ag-type-size-11px);
   color: var(--ag-muted);
-  line-height: var(--ag-type-leading-1d4, 1.4);
+  line-height: var(--ag-type-leading-1d4);
   overflow-wrap: anywhere;
 }
 

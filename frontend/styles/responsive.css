@@ -85,11 +85,11 @@
   }
 
   .rail-brand h1 {
-    font-size: var(--ag-type-size-1d32rem, 1.32rem);
+    font-size: var(--ag-type-size-1d32rem);
   }
 
   .rail-brand span:not(.rail-logo, .rail-version) {
-    font-size: var(--ag-type-size-d78rem, 0.78rem);
+    font-size: var(--ag-type-size-d78rem);
   }
 
 }
@@ -104,8 +104,8 @@
   border-radius: 0.4rem;
   background: var(--app-surface, var(--ag-surface));
   color: inherit;
-  font-size: var(--ag-type-size-d85rem, 0.85rem);
-  line-height: var(--ag-type-leading-1d55, 1.55);
+  font-size: var(--ag-type-size-d85rem);
+  line-height: var(--ag-type-leading-1d55);
   overflow-wrap: anywhere;
 }
 

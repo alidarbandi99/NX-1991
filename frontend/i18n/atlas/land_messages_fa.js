@@ -1,4 +1,7 @@
 export default {
+    "land.serviceUnavailable": "ارتباط با سرویس ماهواره برقرار نشد.",
+    "land.serviceAvailable": "سرویس ماهواره پاسخ داد.",
+    "land.serviceChecking": "در حال بررسی سرویس ماهواره…",
     "land.fieldDefault": "قطعه",
     "land.nativeResolution": "وضوح واقعی منبع",
     "land.previewReady": "نقشه بارگیری شد؛ محدوده قطعه را انتخاب و آفلاین ذخیره کنید.",

@@ -45,7 +45,7 @@ html {
   color: var(--app-status-text);
   background: color-mix(in srgb, var(--app-green) 18%, transparent);
   font-size: var(--text-xs);
-  font-weight: var(--ag-type-weight-700, 700);
+  font-weight: var(--ag-type-weight-700);
   text-transform: uppercase;
 }
 
@@ -156,8 +156,8 @@ html {
 .rail-brand h1 {
   margin: 0;
   color: var(--app-brand-title);
-  font-size: var(--ag-type-size-1d6rem, 1.6rem);
-  line-height: var(--ag-type-leading-1, 1);
+  font-size: var(--ag-type-size-1d6rem);
+  line-height: var(--ag-type-leading-1);
   text-transform: uppercase;
   text-shadow: var(--app-brand-title-shadow);
 }
@@ -165,18 +165,18 @@ html {
 .rail-version {
   margin-bottom: 0.08rem;
   color: var(--app-muted);
-  font-size: var(--ag-type-size-0d6rem, 0.6rem);
-  font-weight: var(--ag-type-weight-700, 700);
-  line-height: var(--ag-type-leading-1, 1);
+  font-size: var(--ag-type-size-0d6rem);
+  font-weight: var(--ag-type-weight-700);
+  line-height: var(--ag-type-leading-1);
   white-space: nowrap;
 }
 
 .rail-brand span:not(.rail-logo, .rail-version) {
   display: block;
   color: var(--app-brand-subtitle);
-  font-size: var(--ag-type-size-d92rem, 0.92rem);
-  font-weight: var(--ag-type-weight-700, 700);
-  line-height: var(--ag-type-leading-1d15, 1.15);
+  font-size: var(--ag-type-size-d92rem);
+  font-weight: var(--ag-type-weight-700);
+  line-height: var(--ag-type-leading-1d15);
   overflow-wrap: anywhere;
 }
 
@@ -196,7 +196,7 @@ html {
   cursor: pointer;
   color: var(--app-amber);
   font-size: var(--text-xs);
-  font-weight: var(--ag-type-weight-800, 800);
+  font-weight: var(--ag-type-weight-800);
   text-transform: uppercase;
 }
 
@@ -222,14 +222,14 @@ html {
   display: block;
   color: var(--app-muted);
   font-size: var(--text-xs);
-  line-height: var(--ag-type-leading-1d25, 1.25);
+  line-height: var(--ag-type-leading-1d25);
   overflow-wrap: anywhere;
 }
 
 .rail-guide-list strong {
   display: block;
   color: var(--app-heading-text);
-  font-weight: var(--ag-type-weight-650, 650);
+  font-weight: var(--ag-type-weight-650);
 }
 
 .rail-guide-list span {
@@ -313,23 +313,23 @@ html {
 
 .workflow-step-title {
   font-size: var(--text-sm);
-  font-weight: var(--ag-type-weight-850, 850);
-  line-height: var(--ag-type-leading-1d15, 1.15);
+  font-weight: var(--ag-type-weight-850);
+  line-height: var(--ag-type-leading-1d15);
   text-transform: uppercase;
 }
 
 .workflow-step-hint {
   color: var(--app-muted);
   font-size: var(--text-xs);
-  font-weight: var(--ag-type-weight-650, 650);
-  line-height: var(--ag-type-leading-1d15, 1.15);
+  font-weight: var(--ag-type-weight-650);
+  line-height: var(--ag-type-leading-1d15);
 }
 
 .workflow-step-arrow {
   color: var(--app-muted);
-  font-size: var(--ag-type-size-1d25rem, 1.25rem);
-  font-weight: var(--ag-type-weight-800, 800);
-  line-height: var(--ag-type-leading-1, 1);
+  font-size: var(--ag-type-size-1d25rem);
+  font-weight: var(--ag-type-weight-800);
+  line-height: var(--ag-type-leading-1);
 }
 
 .workflow-step.is-active .workflow-step-index,
@@ -365,7 +365,7 @@ html {
   gap: var(--space-3);
   color: var(--app-heading-text);
   font-size: var(--text-xs);
-  font-weight: var(--ag-type-weight-800, 800);
+  font-weight: var(--ag-type-weight-800);
   text-transform: uppercase;
 }
 
@@ -382,7 +382,7 @@ html {
   background: var(--app-panel-soft);
   color: var(--app-heading-text);
   cursor: default;
-  font-weight: var(--ag-type-weight-700, 700);
+  font-weight: var(--ag-type-weight-700);
   text-align: start;
   box-shadow: none;
 }
@@ -395,7 +395,7 @@ html {
   display: block;
   margin-block-start: var(--space-1);
   color: var(--app-muted);
-  font-weight: var(--ag-type-weight-500, 500);
+  font-weight: var(--ag-type-weight-500);
 }
 
 .rail-context .hint {
@@ -413,7 +413,7 @@ html {
 .rail-api-card label {
   color: var(--app-muted);
   font-size: var(--text-xs);
-  font-weight: var(--ag-type-weight-700, 700);
+  font-weight: var(--ag-type-weight-700);
 }
 
 .rail-api-card input {
@@ -510,7 +510,7 @@ html {
 .section-heading h3 {
   min-width: 0;
   margin: 0;
-  font-size: var(--ag-type-size-1d22rem, 1.22rem);
+  font-size: var(--ag-type-size-1d22rem);
 }
 
 .heading-icon {

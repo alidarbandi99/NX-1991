@@ -1,6 +1,11 @@
+import { postJson } from "../../runtime/json.js";
 import { reportRecord } from "./land_layers.js";
 const DATABASE="horticalc-land-v2";
-export const LAND_REPORTS_CHANGE = "agrinest-land-reports-change";
+const changes = new EventTarget();
+export function onReportsChanged(listener) {
+  changes.addEventListener("change", listener);
+  return () => changes.removeEventListener("change", listener);
+}
 
 const transact = indexedStore(DATABASE, 1, "reports", db => {
   db.createObjectStore("reports", { keyPath: "id" });
@@ -12,14 +17,18 @@ export async function listReports() {
 }
 export async function saveReport(raw) {
   const record = reportRecord(raw);
+  const { field_id, name, use, box } = record.field;
+  const checked = await postJson("/atlas/v1/reports/validate", { id: record.id, field_id, name, use, box });
+  if (checked?.id !== record.id || checked.field_id !== field_id || checked.name !== name ||
+      checked.use !== use || !box.every((v, index) => v === checked.box?.[index])) throw new Error("invalidField");
   const id = await transact("readwrite", store => store.put(record));
-  window.dispatchEvent(new Event(LAND_REPORTS_CHANGE));
+  changes.dispatchEvent(new Event("change"));
   return id;
 }
 
 export async function deleteReport(id) {
   await transact("readwrite", store => store.delete(id));
-  window.dispatchEvent(new Event(LAND_REPORTS_CHANGE));
+  changes.dispatchEvent(new Event("change"));
 }
 
 // The domain supplies its database name, version and upgrade policy.

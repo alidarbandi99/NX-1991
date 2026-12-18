@@ -6,7 +6,8 @@ export { latestAtlasRaster, atlasIndexEvidence };
 import { fieldWalk } from "./atlas_scouting.js";
 import { walkText } from "./atlas_walk_text.js";
 import { readAtlasView, matchesView, rememberAtlasView } from "./atlas_view.js";
-import { LAND_REPORTS_CHANGE, listReports, saveReport } from "./land_store.js";
+import { onReportsChanged, listReports } from "./read_v1.js";
+import { saveReport } from "./land_store.js";
 import { fetchWorld, checkSatelliteServiceV1, PREVIEW_LAYERS } from "./land_layers.js";
 import { mountLocationPicker } from "./atlas_location_picker.js";
 import { bindViewport, zoomBounds } from "../gestures.js";
@@ -419,7 +420,7 @@ export function register({ i18n, shell }) {
     if (records === null) atlas.markUnavailable();
     else atlas.setRecords(records, selected);
   }
-  window.addEventListener(LAND_REPORTS_CHANGE, () => {
+  onReportsChanged(() => {
     if (!dialog.open) pending = refresh();
   });
   dialog.addEventListener("close", () => { pending = refresh(land.atlasSelection()); });
@@ -430,12 +431,12 @@ export function register({ i18n, shell }) {
     const controller = new AbortController();
     probe = controller;
     const timeout = setTimeout(() => controller.abort(), 8000);
-    status.textContent = i18n.t("settingsUi.Checking satellite service…");
+    status.textContent = i18n.t("land.serviceChecking");
     try {
       await checkSatelliteServiceV1(controller.signal);
-      if (probe === controller) status.textContent = i18n.t("settingsUi.Satellite service responded.");
+      if (probe === controller) status.textContent = i18n.t("land.serviceAvailable");
     } catch {
-      if (probe === controller) status.textContent = i18n.t("settingsUi.Satellite service could not be reached.");
+      if (probe === controller) status.textContent = i18n.t("land.serviceUnavailable");
     } finally { clearTimeout(timeout); }
   }
   return {

@@ -34,7 +34,7 @@ html[lang="fa"] .solar-date-trigger {
 
 .solar-calendar header h2 {
   margin: 0;
-  font-size: var(--ag-type-size-1d1rem, 1.1rem);
+  font-size: var(--ag-type-size-1d1rem);
 }
 
 .solar-calendar-days {

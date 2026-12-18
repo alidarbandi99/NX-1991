@@ -9,8 +9,8 @@
     border-radius: 0.7rem;
     background: linear-gradient(120deg, var(--ag-background), var(--mobile-workspace-tint, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface))));
     color: var(--ag-text);
-    font-size: var(--ag-type-size-clamp-1d05rem-4d6vw-1d4rem, clamp(1.05rem, 4.6vw, 1.4rem));
-    line-height: var(--ag-type-leading-1d1, 1.1);
+    font-size: var(--ag-type-size-clamp-1d05rem-4d6vw-1d4rem);
+    line-height: var(--ag-type-leading-1d1);
     text-shadow: none;
   }
 }
@@ -68,7 +68,7 @@
     border-radius: 0.65rem;
     background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
     color: inherit;
-    line-height: var(--ag-type-leading-1d15, 1.15);
+    line-height: var(--ag-type-leading-1d15);
   }
 }
 
@@ -224,15 +224,15 @@
 
 #settingsOverview .hero h1 {
   margin: 0 0 5px;
-  font-size: var(--ag-type-size-clamp-24px-6d8vw-38px, clamp(24px, 6.8vw, 38px));
-  line-height: var(--ag-type-leading-1d05, 1.05);
+  font-size: var(--ag-type-size-clamp-24px-6d8vw-38px);
+  line-height: var(--ag-type-leading-1d05);
   color: var(--ag-text);
 }
 
 #settingsOverview .hero p {
   margin: 0;
   max-width: 230px;
-  font-size: var(--ag-type-size-clamp-10px-2d7vw-15px, clamp(10px, 2.7vw, 15px));
+  font-size: var(--ag-type-size-clamp-10px-2d7vw-15px);
   color: var(--ag-muted);
 }
 
@@ -252,8 +252,8 @@
   border: 0;
   border-radius: 20px;
   background: transparent;
-  font-size: var(--ag-type-size-clamp-9px-2d65vw-15px, clamp(9px, 2.65vw, 15px));
-  font-weight: var(--ag-type-weight-700, 700);
+  font-size: var(--ag-type-size-clamp-9px-2d65vw-15px);
+  font-weight: var(--ag-type-weight-700);
   overflow-wrap: break-word;
 }
 
@@ -324,12 +324,12 @@
 }
 
 #settingsOverview .quick b {
-  font-size: var(--ag-type-size-clamp-10px-2d9vw-17px, clamp(10px, 2.9vw, 17px));
+  font-size: var(--ag-type-size-clamp-10px-2d9vw-17px);
 }
 
 #settingsOverview .quick small {
   margin-top: 3px;
-  font-size: var(--ag-type-size-10px, 10px);
+  font-size: var(--ag-type-size-10px);
   color: var(--muted);
 }
 
@@ -397,8 +397,8 @@
   align-items: center;
   gap: 5px;
   margin: 1px 0 5px;
-  font-size: var(--ag-type-size-clamp-11px-3d25vw-17px, clamp(11px, 3.25vw, 17px));
-  line-height: var(--ag-type-leading-1d2, 1.2);
+  font-size: var(--ag-type-size-clamp-11px-3d25vw-17px);
+  line-height: var(--ag-type-leading-1d2);
 }
 
 #settingsOverview .card h2 .ic,
@@ -429,14 +429,14 @@
 #settingsOverview .row .label {
   flex: 1;
   min-width: 0;
-  font-size: var(--ag-type-size-clamp-10px-2d8vw-13px, clamp(10px, 2.8vw, 13px));
+  font-size: var(--ag-type-size-clamp-10px-2d8vw-13px);
   text-align: start;
   overflow-wrap: break-word;
 }
 
 #settingsOverview .row .state {
   color: var(--muted);
-  font-size: var(--ag-type-size-clamp-10px-2d8vw-13px, clamp(10px, 2.8vw, 13px));
+  font-size: var(--ag-type-size-clamp-10px-2d8vw-13px);
   overflow-wrap: break-word;
   max-width: 35%;
   text-align: end;
@@ -461,8 +461,8 @@
   padding: 7px 5px;
   text-align: start;
   min-height: 58px;
-  font-size: var(--ag-type-size-clamp-9px-2d7vw-14px, clamp(9px, 2.7vw, 14px));
-  font-weight: var(--ag-type-weight-700, 700);
+  font-size: var(--ag-type-size-clamp-9px-2d7vw-14px);
+  font-weight: var(--ag-type-weight-700);
 }
 
 #settingsOverview .shortcut > .ic {
@@ -490,7 +490,7 @@
 #settingsOverview .detailhead small,
 #settingsOverview .fact small {
   color: var(--muted);
-  font-size: var(--ag-type-size-10px, 10px);
+  font-size: var(--ag-type-size-10px);
 }
 
 #settingsOverview .caption {
@@ -507,7 +507,7 @@
   border-radius: 10px;
   background: color-mix(in srgb, var(--ag-amber) 10%, var(--ag-surface));
   color: var(--ag-amber);
-  font-size: var(--ag-type-size-11px, 11px);
+  font-size: var(--ag-type-size-11px);
 }
 
 #settingsOverview .detailhead {
@@ -518,7 +518,7 @@
 
 #settingsOverview .detailhead h2 {
   margin: 0;
-  font-size: var(--ag-type-size-18px, 18px);
+  font-size: var(--ag-type-size-18px);
 }
 
 #settingsOverview .detailhead .ic {
@@ -533,7 +533,7 @@
 #settingsOverview .fact strong {
   display: block;
   color: var(--ag-green);
-  font-size: var(--ag-type-size-17px, 17px);
+  font-size: var(--ag-type-size-17px);
   overflow-wrap: break-word;
 }
 
@@ -612,7 +612,7 @@
 #settingsPreferenceHeading {
   margin: 0;
   padding: 14px 12px 4px;
-  font-size: var(--ag-type-size-1d15rem, 1.15rem);
+  font-size: var(--ag-type-size-1d15rem);
 }
 
 #mobileSettings[data-preference-detail]:not([data-preference-detail="overview"]) .rail-settings-controls {

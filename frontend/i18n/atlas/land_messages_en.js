@@ -1,4 +1,7 @@
 export default {
+    "land.serviceUnavailable": "Satellite service could not be reached.",
+    "land.serviceAvailable": "Satellite service responded.",
+    "land.serviceChecking": "Checking satellite service…",
     "land.fieldDefault": "Field",
     "land.nativeResolution": "Native source resolution",
     "land.previewReady": "Map loaded. Select the field and save offline.",

@@ -21,7 +21,7 @@
   }
 }
 
-.soil-report-document .lab-report-table td:last-child { font-weight: var(--ag-type-weight-650, 650); }
+.soil-report-document .lab-report-table td:last-child { font-weight: var(--ag-type-weight-650); }
 /* Structured report, shared by screen and print. */
 .soil-report-document {
   color: var(--ag-report-ink);
@@ -34,8 +34,8 @@
 
 .soil-report-document .lab-doc-brand {
   color: var(--ag-report-heading);
-  font-size: var(--ag-type-size-1d15rem, 1.15rem);
-  font-weight: var(--ag-type-weight-750, 750);
+  font-size: var(--ag-type-size-1d15rem);
+  font-weight: var(--ag-type-weight-750);
   margin: 0;
 }
 
@@ -56,7 +56,7 @@
 
 .soil-report-document .lab-doc-field {
   margin: 0;
-  font-size: var(--ag-type-size-d85rem, .85rem);
+  font-size: var(--ag-type-size-d85rem);
   color: var(--ag-report-ink);
 }
 
@@ -69,7 +69,7 @@
   width: 100%;
   min-width: 40rem;
   border-collapse: collapse;
-  font-size: var(--ag-type-size-d82rem, .82rem);
+  font-size: var(--ag-type-size-d82rem);
   background: var(--ag-report-paper);
   color: var(--ag-report-ink);
 }
@@ -90,29 +90,29 @@
 .soil-report-document .lab-report-table tr[data-tone="high"] :is(td:nth-child(2), td:last-child) {
   color: var(--ag-report-high);
   background: var(--ag-report-high-bg);
-  font-weight: var(--ag-type-weight-700, 700);
+  font-weight: var(--ag-type-weight-700);
 }
 
 .soil-report-document .lab-report-table tr[data-tone="low"] :is(td:nth-child(2), td:last-child) {
   color: var(--ag-report-low);
   background: var(--ag-report-low-bg);
-  font-weight: var(--ag-type-weight-700, 700);
+  font-weight: var(--ag-type-weight-700);
 }
 
 .soil-report-document .lab-report-table tr[data-tone="ok"] :is(td:nth-child(2), td:last-child) {
   color: var(--ag-report-ok);
   background: var(--ag-report-ok-bg);
-  font-weight: var(--ag-type-weight-700, 700);
+  font-weight: var(--ag-type-weight-700);
 }
 
 .soil-report-document :is(.lab-doc-text, .lab-doc-advice, .lab-doc-note) {
   margin-block: .4rem;
-  line-height: var(--ag-type-leading-1d65, 1.65);
+  line-height: var(--ag-type-leading-1d65);
   color: var(--ag-report-ink);
 }
 
 .soil-report-document .lab-doc-note {
-  font-size: var(--ag-type-size-d75rem, .75rem);
+  font-size: var(--ag-type-size-d75rem);
   color: var(--ag-report-muted);
 }
 
@@ -127,7 +127,7 @@
 
   #soilPrintableSheet.soil-report-document .lab-report-table {
     min-width: 0;
-    font-size: var(--ag-type-size-9pt, 9pt);
+    font-size: var(--ag-type-size-9pt);
   }
 
   #soilPrintableSheet.soil-report-document .lab-report-table tr {

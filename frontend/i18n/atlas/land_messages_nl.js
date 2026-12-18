@@ -1,4 +1,7 @@
 export default {
+    "land.serviceUnavailable": "De satellietdienst was niet bereikbaar.",
+    "land.serviceAvailable": "De satellietdienst heeft gereageerd.",
+    "land.serviceChecking": "Satellietdienst wordt gecontroleerd…",
     "land.fieldDefault": "Perceel",
     "land.nativeResolution": "Oorspronkelijke bronresolutie",
     "land.previewReady": "Kaart geladen. Selecteer het perceel en sla offline op.",

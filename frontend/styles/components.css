@@ -181,5 +181,5 @@ button:disabled:hover,
   overflow-wrap: anywhere;
   font: inherit;
   unicode-bidi: plaintext;
-  line-height: var(--ag-type-leading-1d65, 1.65);
+  line-height: var(--ag-type-leading-1d65);
 }

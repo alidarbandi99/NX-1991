@@ -17,7 +17,7 @@
 }
 
 .rail-card-heading {
-  letter-spacing: var(--ag-type-tracking-0d025em, 0.025em);
+  letter-spacing: var(--ag-type-tracking-0d025em);
 }
 
 :lang(fa) .rail-card-heading,
@@ -37,12 +37,12 @@
 }
 
 .workflow-step-title {
-  font-size: var(--ag-type-size-0d93rem, 0.93rem);
+  font-size: var(--ag-type-size-0d93rem);
   overflow-wrap: anywhere;
 }
 
 .workflow-step-hint {
-  line-height: var(--ag-type-leading-1d4, 1.4);
+  line-height: var(--ag-type-leading-1d4);
 }
 
 .workflow-step[aria-current="page"],
@@ -68,9 +68,9 @@
   border-radius: 12px;
   background: var(--app-panel-soft);
   color: var(--app-text);
-  font-size: var(--ag-type-size-d88rem, 0.88rem);
-  font-weight: var(--ag-type-weight-650, 650);
-  line-height: var(--ag-type-leading-1d35, 1.35);
+  font-size: var(--ag-type-size-d88rem);
+  font-weight: var(--ag-type-weight-650);
+  line-height: var(--ag-type-leading-1d35);
   text-align: start;
   overflow-wrap: anywhere;
   transition: border-color var(--hc-motion-fast) var(--hc-motion-ease), background-color var(--hc-motion-fast) var(--hc-motion-ease), transform var(--hc-motion-fast) var(--hc-motion-ease);
@@ -108,7 +108,7 @@
 
 .context-tool-grid .context-tool small {
   margin: 0;
-  line-height: var(--ag-type-leading-1d35, 1.35);
+  line-height: var(--ag-type-leading-1d35);
 }
 
 .workspace > .block,
@@ -117,7 +117,7 @@
 }
 
 .workspace :is(h2, h3) {
-  line-height: var(--ag-type-leading-1d35, 1.35);
+  line-height: var(--ag-type-leading-1d35);
   overflow-wrap: anywhere;
 }
 
@@ -151,7 +151,7 @@
 
 .science-dialog > h2 {
   margin-block: 0 0.75rem;
-  font-size: var(--ag-type-size-clamp-1d2rem-2vw-1d5rem, clamp(1.2rem, 2vw, 1.5rem));
+  font-size: var(--ag-type-size-clamp-1d2rem-2vw-1d5rem);
   color: var(--app-heading-text);
 }
 
@@ -168,7 +168,7 @@
 
 .science-dialog label {
   color: var(--app-heading-text);
-  line-height: var(--ag-type-leading-1d5, 1.5);
+  line-height: var(--ag-type-leading-1d5);
 }
 
 .science-dialog :is(button, summary) {

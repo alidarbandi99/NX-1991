@@ -28,7 +28,7 @@
 
 .water-lab-card strong {
   display: block;
-  font-size: var(--ag-type-size-1d3rem, 1.3rem);
+  font-size: var(--ag-type-size-1d3rem);
   margin-block: 0.3rem;
 }
 

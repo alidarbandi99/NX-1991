@@ -21,13 +21,13 @@ MAX_NAME_LENGTH = 200
 class PreferencesPayload(BaseModel, extra="forbid"):
     theme: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
     locale: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
-    ui_scale: Optional[int] = None
+    ui_scale: Optional[int] = Field(default=None, strict=True)
     volume_unit: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
     solid_dose_unit: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
     liquid_dose_unit: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
 
 
-SESSION_PREFIXES = ("/preferences",)
+SESSION_PREFIXES = ("/preferences", "/schema/preferences")
 
 router = APIRouter()
 _lock = threading.RLock()

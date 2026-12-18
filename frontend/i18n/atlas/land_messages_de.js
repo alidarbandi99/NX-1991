@@ -1,4 +1,7 @@
 export default {
+    "land.serviceUnavailable": "Der Satellitendienst war nicht erreichbar.",
+    "land.serviceAvailable": "Der Satellitendienst hat geantwortet.",
+    "land.serviceChecking": "Satellitendienst wird geprüft…",
     "land.fieldDefault": "Fläche",
     "land.nativeResolution": "Originalauflösung der Quelle",
     "land.previewReady": "Karte geladen. Fläche auswählen und offline speichern.",

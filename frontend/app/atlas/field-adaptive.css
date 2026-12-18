@@ -8,8 +8,8 @@
 .land-panel legend {
   padding-inline: 0.5rem;
   color: var(--app-heading-text);
-  font-size: var(--ag-type-size-1rem, 1rem);
-  font-weight: var(--ag-type-weight-700, 700);
+  font-size: var(--ag-type-size-1rem);
+  font-weight: var(--ag-type-weight-700);
 }
 
 .land-grid {

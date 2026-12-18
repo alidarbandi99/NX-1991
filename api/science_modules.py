@@ -55,3 +55,13 @@ if find_spec("api.nutrition") and find_spec("horticalc.nutrition"):
     _register("nutrition", nutrition.router, nutrition.SESSION_PREFIXES)
     automation_routes.update(nutrition.AUTOMATION_ROUTES)
     initializers.append(nutrition.initialize)
+
+if find_spec("api.atlas"):
+    import api.atlas as atlas
+
+    _register("atlas", atlas.router, atlas.SESSION_PREFIXES)
+
+if find_spec("api.dashboard"):
+    import api.dashboard as dashboard
+
+    _register("dashboard", dashboard.router, dashboard.SESSION_PREFIXES)

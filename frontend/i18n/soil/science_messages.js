@@ -1,5 +1,9 @@
 export default {
   "en": {
+    "science.soilNarrative.dryUnit": "mg per kg of dry soil",
+    "science.soilNarrative.reading": "The measured value is {value}, classified as {rating} under the selected reference.",
+    "science.soilNarrative.textureTitle": "Soil texture",
+    "science.soilNarrative.textureReading": "Soil texture: {texture}.",
     "science.soilAtlasField": "Atlas field",
     "science.soilAtlasRefresh": "Refresh atlas fields",
     "science.soilAtlasArchived": "Archived or unavailable field record",
@@ -61,6 +65,10 @@ export default {
     "science.soilReportRisk": "Risk of toxicity",
   },
   "fa": {
+    "science.soilNarrative.dryUnit": "میلی‌گرم در کیلوگرم خاک خشک",
+    "science.soilNarrative.reading": "مقدار اندازه‌گیری‌شده در این خاک {value} است و بر اساس مرجع انتخابی در رده «{rating}» قرار می‌گیرد.",
+    "science.soilNarrative.textureTitle": "بافت خاک",
+    "science.soilNarrative.textureReading": "بافت خاک {texture} است.",
     "science.soilAtlasField": "قطعه اطلس",
     "science.soilAtlasRefresh": "به‌روزرسانی قطعات اطلس",
     "science.soilAtlasArchived": "رکورد آرشیوشده یا در دسترس نیست",
@@ -122,6 +130,10 @@ export default {
     "science.soilReportRisk": "خطر سمیت",
   },
   "de": {
+    "science.soilNarrative.dryUnit": "mg pro kg Trockenboden",
+    "science.soilNarrative.reading": "Der Messwert {value} wird nach der gewählten Referenz als {rating} eingestuft.",
+    "science.soilNarrative.textureTitle": "Bodenart",
+    "science.soilNarrative.textureReading": "Bodenart: {texture}.",
     "science.soilAtlasField": "Atlasfeld",
     "science.soilAtlasRefresh": "Atlasfelder aktualisieren",
     "science.soilAtlasArchived": "Archivierter oder nicht verfügbarer Feldbericht",
@@ -183,6 +195,10 @@ export default {
     "science.soilReportRisk": "Toxizitätsrisiko",
   },
   "es": {
+    "science.soilNarrative.dryUnit": "mg por kg de suelo seco",
+    "science.soilNarrative.reading": "El valor medido es {value} y se clasifica como {rating} según la referencia elegida.",
+    "science.soilNarrative.textureTitle": "Textura del suelo",
+    "science.soilNarrative.textureReading": "Textura del suelo: {texture}.",
     "science.soilAtlasField": "Parcela del atlas",
     "science.soilAtlasRefresh": "Actualizar parcelas",
     "science.soilAtlasArchived": "Registro archivado o no disponible",
@@ -244,6 +260,10 @@ export default {
     "science.soilReportRisk": "Riesgo de toxicidad",
   },
   "nl": {
+    "science.soilNarrative.dryUnit": "mg per kg droge grond",
+    "science.soilNarrative.reading": "De gemeten waarde is {value}, ingedeeld als {rating} volgens de gekozen referentie.",
+    "science.soilNarrative.textureTitle": "Bodemtextuur",
+    "science.soilNarrative.textureReading": "Bodemtextuur: {texture}.",
     "science.soilAtlasField": "Atlasperceel",
     "science.soilAtlasRefresh": "Atlaspercelen vernieuwen",
     "science.soilAtlasArchived": "Gearchiveerd of niet beschikbaar perceelrecord",
@@ -305,6 +325,10 @@ export default {
     "science.soilReportRisk": "Toxiciteitsrisico",
   },
   "zh": {
+    "science.soilNarrative.dryUnit": "毫克/千克干土",
+    "science.soilNarrative.reading": "根据所选参考标准，测量值 {value} 属于{rating}。",
+    "science.soilNarrative.textureTitle": "土壤质地",
+    "science.soilNarrative.textureReading": "土壤质地为{texture}。",
     "science.soilAtlasField": "地图地块",
     "science.soilAtlasRefresh": "刷新地图地块",
     "science.soilAtlasArchived": "已归档或不可用的地块记录",

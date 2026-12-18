@@ -17,11 +17,11 @@ const localizedLabels = new Map(Object.entries(structuredLabels).map(([locale, b
   locale, Object.freeze({ ...banks }),
 ]));
 export function labelsFor(locale = currentLocale) {
-  return localizedLabels.get(locale) ?? localizedLabels.get(DEFAULT_LOCALE);
+  return localizedLabels.get(languageCode(locale)) ?? localizedLabels.get(DEFAULT_LOCALE);
 }
 
 export function translationCoverage(locale = currentLocale) {
-  const local = catalogs[locale] || {};
+  const local = catalogs[languageCode(locale)] || {};
   const reference = catalogs[DEFAULT_LOCALE];
   const missing = Object.keys(reference).filter(key => !hasMessage(local, key)).sort();
   return { locale, total: Object.keys(reference).length, missing,
@@ -38,7 +38,7 @@ export function clearMissingTranslationKeys() {
 
 export function configureSupportedLocales(locales) {
   if (!Array.isArray(locales)) return;
-  const configured = [...new Set(locales.filter(locale => typeof locale === "string" && own(catalogs, locale)))];
+  const configured = [...new Set(locales.map(languageCode).filter(locale => own(catalogs, locale)))];
   if (configured.length) supportedLocales = configured;
 }
 
@@ -62,15 +62,19 @@ function writeStoredLocale(locale) {
   }
 }
 
+function languageCode(locale) {
+  return typeof locale === "string" ? locale.trim().toLowerCase().split(/[-_]/, 1)[0] : "";
+}
+
 export function normalizeLocale(locale) {
-  const language = String(locale ?? "").trim().toLowerCase().split(/[-_]/, 1)[0];
+  const language = languageCode(locale);
   return isSupportedLocale(language) ? language : DEFAULT_LOCALE;
 }
 
 export function detectBrowserLocale(languages = globalThis.navigator?.languages, language = globalThis.navigator?.language) {
   const browserLocales = Array.isArray(languages) && languages.length ? languages : [language];
   for (const locale of browserLocales) {
-    const candidate = String(locale || "").trim().toLowerCase().split(/[-_]/, 1)[0];
+    const candidate = languageCode(locale);
     if (isSupportedLocale(candidate)) return candidate;
   }
   return DEFAULT_LOCALE;
@@ -85,7 +89,7 @@ export function interpolate(text, params) {
 }
 
 export function translate(locale, key, params = {}, { optional = false } = {}) {
-  const activeCatalog = catalogs[locale] || {};
+  const activeCatalog = catalogs[languageCode(locale)] || {};
   const fallbackCatalog = catalogs[DEFAULT_LOCALE];
   if (hasMessage(activeCatalog, key)) return interpolate(activeCatalog[key], params);
   if (!optional) {
@@ -104,7 +108,7 @@ const { applyDomTranslations, observeTranslations } = createTranslationBindings(
 export { applyDomTranslations };
 
 export function localeDirection(locale) {
-  return /^fa(?:[-_]|$)/i.test(locale) ? "rtl" : "ltr";
+  return languageCode(locale) === "fa" ? "rtl" : "ltr";
 }
 
 function applyDocumentLocale() {

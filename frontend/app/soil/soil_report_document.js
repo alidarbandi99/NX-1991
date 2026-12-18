@@ -71,6 +71,7 @@ function advice(report, options) {
 }
 // Describe the selected laboratory convention without reclassifying the measurement.
 function explainSoilFa(root,report,options){
+  const text=(key, params)=>options.i18n.t("science.soilNarrative."+key,params);
   const lab=report.laboratory_report;
   const interpretations=new Map((report.expert_sections||[]).flatMap(section=>section.items||[]).map(item=>[item.code,item]));
   const index={EC:"ec",pH:"ph",TNV:"lime",OC:"organic",N_total:"nitrogen_reserve"};
@@ -79,7 +80,7 @@ function explainSoilFa(root,report,options){
     const row=lab.rows.find(item=>item.key===key);
     const item=interpretations.get(index[key]||"nutrient_"+key);
     if(!row||!item?.meaning_fa)continue;
-    const unit=row.unit==="mg/kg_dry_soil"?"میلی‌گرم در کیلوگرم خاک خشک":row.unit==="pH"?"":row.unit;
+    const unit=row.unit==="mg/kg_dry_soil"?text("dryUnit"):row.unit==="pH"?"":row.unit;
     const reading=[options.displayNumber(row.value),unit].filter(Boolean).join(" ");
     const methodKey="science.method_"+row.method;
     const method=row.method_assumed?null:options.i18n.t(methodKey,{}, {optional:true});
@@ -88,11 +89,11 @@ function explainSoilFa(root,report,options){
     if(lab.rows.length>=10 && (described===0 || described===5))heading.dataset.reportBreak="before";
     described++;
     root.append(heading,
-      element("p",item.meaning_fa+" مقدار اندازه‌گیری‌شده در این خاک "+reading+" است و بر اساس مرجع انتخابی در رده «"+row.status_fa+"» قرار می‌گیرد.","lab-doc-text"));
+      element("p",item.meaning_fa+" "+text("reading",{value:reading,rating:row.status_fa}),"lab-doc-text"));
   }
   const texture=interpretations.get("texture");
-  if(lab.texture_fa&&texture?.meaning_fa)root.append(element("h3","بافت خاک","lab-doc-heading"),
-    element("p","بافت خاک "+lab.texture_fa+" است. "+texture.meaning_fa,"lab-doc-text"));
+  if(lab.texture_fa&&texture?.meaning_fa)root.append(element("h3",text("textureTitle"),"lab-doc-heading"),
+    element("p",text("textureReading",{texture:lab.texture_fa})+" "+texture.meaning_fa,"lab-doc-text"));
 }
 export function renderSoilDocument(root, report, options) {
   const {fields,t}=options,lab=report.laboratory_report;

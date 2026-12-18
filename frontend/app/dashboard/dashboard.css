@@ -66,7 +66,7 @@
 .dash-dial-reading small,
 .dash-summary small {
   color: var(--dash-subtle);
-  font-size: var(--ag-type-size-d76rem, 0.76rem);
+  font-size: var(--ag-type-size-d76rem);
 }
 
 .dash-site {
@@ -82,21 +82,21 @@
   padding: 0;
   gap: 0.12rem 0.25rem;
   text-align: start;
-  font-size: var(--ag-type-size-clamp-1d05rem-3d7vw-1d5rem, clamp(1.05rem, 3.7vw, 1.5rem));
-  font-weight: var(--ag-type-weight-750, 750);
+  font-size: var(--ag-type-size-clamp-1d05rem-3d7vw-1d5rem);
+  font-weight: var(--ag-type-weight-750);
   color: var(--dash-ink);
   background: transparent;
 }
 
 .dash-site-picker .dash-site-name {
   grid-column: 1 / -1;
-  font-weight: var(--ag-type-weight-400, 400);
+  font-weight: var(--ag-type-weight-400);
 }
 
 .dash-climate-time {
   justify-self: end;
   color: var(--dash-subtle);
-  font-size: var(--ag-type-size-0d72rem, 0.72rem);
+  font-size: var(--ag-type-size-0d72rem);
   text-align: end;
 }
 
@@ -152,7 +152,7 @@
 
 .dash-photo-label {
   top: 0.65rem;
-  font-size: var(--ag-type-size-0d72rem, 0.72rem);
+  font-size: var(--ag-type-size-0d72rem);
 }
 
 .dash-map-location {
@@ -161,7 +161,7 @@
   align-items: center;
   gap: 0.3rem;
   min-height: 2.35rem;
-  font-size: var(--ag-type-size-d76rem, 0.76rem);
+  font-size: var(--ag-type-size-d76rem);
 }
 
 .dash-map-controls {
@@ -200,9 +200,9 @@
 .nutrilab-dashboard :is(h3, .dash-card-title) {
   margin: 0;
   color: var(--dash-ink);
-  font-size: var(--ag-type-size-clamp-0d73rem-2d65vw-0d99rem, clamp(0.73rem, 2.65vw, 0.99rem));
-  font-weight: var(--ag-type-weight-750, 750);
-  line-height: var(--ag-type-leading-1d23, 1.23);
+  font-size: var(--ag-type-size-clamp-0d73rem-2d65vw-0d99rem);
+  font-weight: var(--ag-type-weight-750);
+  line-height: var(--ag-type-leading-1d23);
 }
 
 .dash-card h3,
@@ -271,8 +271,8 @@
 .dash-dial-reading output,
 .dash-vpd output,
 .dash-summary strong {
-  font-size: var(--ag-type-size-clamp-1d05rem-3d6vw-1d65rem, clamp(1.05rem, 3.6vw, 1.65rem));
-  font-weight: var(--ag-type-weight-800, 800);
+  font-size: var(--ag-type-size-clamp-1d05rem-3d6vw-1d65rem);
+  font-weight: var(--ag-type-weight-800);
 }
 
 .dash-vpd {
@@ -301,7 +301,7 @@
   display: flex;
   justify-content: space-between;
   color: var(--dash-subtle);
-  font-size: var(--ag-type-size-0d69rem, 0.69rem);
+  font-size: var(--ag-type-size-0d69rem);
 }
 
 .dash-summary {
@@ -373,13 +373,13 @@
 }
 
 .dash-tile-caption {
-  font-size: var(--ag-type-size-clamp-0d75rem-2d6vw-1d02rem, clamp(0.75rem, 2.6vw, 1.02rem));
-  line-height: var(--ag-type-leading-1d25, 1.25);
+  font-size: var(--ag-type-size-clamp-0d75rem-2d6vw-1d02rem);
+  line-height: var(--ag-type-leading-1d25);
 }
 
 .dash-tile-caption small {
   margin-top: 0.12rem;
-  font-size: var(--ag-type-size-clamp-0d63rem-2d12vw-0d8rem, clamp(0.63rem, 2.12vw, 0.8rem));
+  font-size: var(--ag-type-size-clamp-0d63rem-2d12vw-0d8rem);
 }
 
 .dash-tile-green { background: linear-gradient(120deg, var(--ag-green), color-mix(in srgb, var(--ag-green) 20%, var(--ag-surface))); }
@@ -395,8 +395,8 @@
   padding: 0.3rem;
   color: var(--dash-green);
   background: transparent;
-  font-size: var(--ag-type-size-0d79rem, 0.79rem);
-  font-weight: var(--ag-type-weight-700, 700);
+  font-size: var(--ag-type-size-0d79rem);
+  font-weight: var(--ag-type-weight-700);
 }
 
 .dash-quick-grid {
@@ -414,9 +414,9 @@
   border-radius: 0.58rem;
   background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
   color: var(--ag-green);
-  font-size: var(--ag-type-size-0d71rem, 0.71rem);
+  font-size: var(--ag-type-size-0d71rem);
   text-align: center;
-  line-height: var(--ag-type-leading-1d12, 1.12);
+  line-height: var(--ag-type-leading-1d12);
 }
 
 .dash-quick-button .dash-icon {
@@ -434,7 +434,7 @@
 
 .dash-alert span {
   color: var(--dash-ink);
-  font-size: var(--ag-type-size-0d73rem, 0.73rem);
+  font-size: var(--ag-type-size-0d73rem);
 }
 
 .dash-menu {
@@ -457,7 +457,7 @@
 
 .dash-menu h2 {
   margin-block: 0;
-  font-size: var(--ag-type-size-1d2rem, 1.2rem);
+  font-size: var(--ag-type-size-1d2rem);
 }
 
 .dash-menu-list:not([hidden]) {
@@ -500,8 +500,8 @@
   border-radius: 999px;
   color: var(--ag-green);
   background: color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface));
-  font-size: var(--ag-type-size-d7rem, 0.7rem);
-  font-weight: var(--ag-type-weight-650, 650);
+  font-size: var(--ag-type-size-d7rem);
+  font-weight: var(--ag-type-weight-650);
 }
 
 .dash-vpd-status[data-state="unknown"] {
@@ -525,12 +525,12 @@
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: var(--ag-type-size-0d68rem, 0.68rem);
+  font-size: var(--ag-type-size-0d68rem);
 }
 
 .dash-npk-legend > span strong {
   margin-inline-start: auto;
-  font-size: var(--ag-type-size-0d72rem, 0.72rem);
+  font-size: var(--ag-type-size-0d72rem);
 }
 
 .dash-npk-legend i {
@@ -592,14 +592,14 @@
 
 /* Home V7, measured data only. */
 .home-v7-donut-value {
-  font-size: var(--ag-type-size-15px, 15px);
-  font-weight: var(--ag-type-weight-800, 800);
+  font-size: var(--ag-type-size-15px);
+  font-weight: var(--ag-type-weight-800);
   fill: var(--ag-text);
 }
 
 .home-v7-time-axis {
   display: block;
-  font-size: var(--ag-type-size-clamp-d45rem-1d6vw-d65rem, clamp(.45rem, 1.6vw, .65rem));
+  font-size: var(--ag-type-size-clamp-d45rem-1d6vw-d65rem);
   text-align: center;
   white-space: nowrap;
 }

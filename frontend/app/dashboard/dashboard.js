@@ -4,11 +4,10 @@ import { formatFixedDecimal, numberFormatter } from "../formatting.js";
 import { dateFormatter, localDateTime, localTimestamp } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
 import { bindSwipe } from "../gestures.js";
-import { storageGet, storageSet } from "../storage.js";
+import * as journal from "./dashboard_api.js";
 import { fieldKey, growthDay, irrigationEntry, irrigationSummary, localDay, tissueSummary, validDay } from "./dashboard_data.js";
 import { mountHomeV3 } from "./home_v3.js";
 
-const fieldLogKey = "horticalc.dashboard.field-log.v1";
 
 const menuTitles = {
   laboratory: "home.laboratory", alerts: "home.alerts", "home-field": "home.chooseField",
@@ -29,8 +28,7 @@ export function register({ i18n, shell }) {
   let soilSample;
   let waterSample;
   let climateProfiles = {};
-  let logs = storageGet(fieldLogKey, {});
-  if (!logs || typeof logs !== "object" || Array.isArray(logs)) logs = {};
+  let logs = journal.fields();
   const fieldDialog = q("dashboardFieldLog");
   let selectedMenu = "";
 
@@ -164,14 +162,23 @@ export function register({ i18n, shell }) {
     const key = fieldKey(mapRecord);
     return key && Object.hasOwn(logs, key) ? logs[key] : {};
   }
-  function saveLog(next) {
-    const key = fieldKey(mapRecord);
-    if (!key) return false;
-    const updated = { ...logs, [key]: next };
-    if (!storageSet(fieldLogKey, updated)) return false;
-    logs = updated;
-    updateFieldLog();
-    return true;
+  const pendingWrites = new Set();
+  async function saveLog(change, onSuccess) {
+    const id = fieldKey(mapRecord);
+    if (!id || pendingWrites.has(id)) return;
+    pendingWrites.add(id);
+    try {
+      await change(id);
+      logs = journal.fields();
+      if (fieldKey(mapRecord) !== id) return;
+      updateFieldLog();
+      showSaveStatus(true);
+      onSuccess?.();
+    } catch {
+      if (fieldKey(mapRecord) === id) showSaveStatus(false);
+    } finally {
+      pendingWrites.delete(id);
+    }
   }
   function updateFieldLog() {
     const day = localDay();
@@ -205,7 +212,7 @@ export function register({ i18n, shell }) {
       text.textContent = `${localTimestamp(entry.timestamp, i18n.getLocale())} · ${formatted(entry.volume_m3, 3)} m³`;
       remove.type = "button"; remove.textContent = t("removeRecord");
       remove.addEventListener("click", () => {
-        if (window.confirm(t("removeRecord"))) showSaveStatus(saveLog({ ...currentLog(), irrigation: entries.filter((_, i) => i !== index) }));
+        if (window.confirm(t("removeRecord"))) saveLog(id => journal.removeReading(id, index, entry));
       });
       row.append(text, remove); root.append(row);
     });
@@ -217,21 +224,18 @@ export function register({ i18n, shell }) {
     event.preventDefault();
     const planting = q("dashboardPlantingDate").value;
     if (growthDay(planting, localDay()) === null) return;
-    const success = saveLog({ ...currentLog(), planting });
-    showSaveStatus(success);
-    if (success && fieldDialog.dataset.navigationKey === "planting") fieldDialog.close();
+    saveLog(id => journal.recordPlanting(id, planting, localDay()), () => {
+      if (fieldDialog.dataset.navigationKey === "planting") fieldDialog.close();
+    });
   });
   q("dashboardIrrigationForm").addEventListener("submit", event => {
     event.preventDefault();
     const entry = irrigationEntry(q("dashboardIrrigationTime").value, q("dashboardIrrigationVolume").valueAsNumber);
     if (!entry) { q("dashboardFieldLogStatus").textContent = i18n.t("science.invalid"); return; }
-    const current = currentLog(), irrigation = Array.isArray(current.irrigation) ? current.irrigation : [];
-    const success = saveLog({ ...current, irrigation: [...irrigation, entry] });
-    showSaveStatus(success);
-    if (success) {
+    saveLog(id => journal.recordIrrigation(id, entry), () => {
       q("dashboardIrrigationVolume").value = "";
       if (fieldDialog.dataset.navigationKey === "irrigation") fieldDialog.close();
-    }
+    });
   });
 
   function updateHistory(entries) {
@@ -290,17 +294,16 @@ export function register({ i18n, shell }) {
     q("dashboardNdvi").textContent = formatted(mapRecord?.ndvi, 2);
     updateFieldLog();
   }
-  const selectionKey = "horticalc.dashboard.active-field.v1";
+
   function selectField(id) {
     const row = id && Object.hasOwn(logs, id) ? logs[id] : null;
     mapRecord = row ? { id, field: { name: row.name || id } } : null;
-    if (row) storageSet(selectionKey, id);
+    if (row) journal.select(id);
     updateMap();
   }
   function refreshFields() {
-    const stored = storageGet(fieldLogKey, logs);
-    if (stored && typeof stored === "object" && !Array.isArray(stored)) logs = stored;
-    const key = storageGet(selectionKey, "");
+    logs = journal.fields();
+    const key = journal.selectedField();
     selectField(Object.hasOwn(logs, key) ? key : Object.keys(logs)[0]);
   }
 
@@ -368,13 +371,19 @@ export function register({ i18n, shell }) {
       }
       const add = document.createElement("button");
       add.type = "button"; add.className = "dash-menu-item"; add.textContent = "+ " + t("chooseField");
-      add.addEventListener("click", () => {
+      add.addEventListener("click", async () => {
         const name = window.prompt(t("chooseField"))?.trim();
         if (!name) return;
-        const id = globalThis.crypto.randomUUID();
-        const updated = { ...logs, [id]: { name } };
-        if (!storageSet(fieldLogKey, updated)) { showSaveStatus(false); return; }
-        logs = updated; selectField(id); menu.close();
+        add.disabled = true;
+        try {
+          const id = await journal.addField(name);
+          logs = journal.fields();
+          if (menu.open && selectedMenu === "home-field" && add.isConnected) {
+            selectField(id);
+            menu.close();
+          }
+        } catch { showSaveStatus(false); }
+        finally { add.disabled = false; }
       });
       bank.append(add);
     }

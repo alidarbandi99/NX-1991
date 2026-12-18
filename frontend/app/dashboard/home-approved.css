@@ -37,7 +37,7 @@
     justify-self: end;
     max-width: 100%;
     padding: 0.32rem 0.56rem;
-    line-height: var(--ag-type-leading-1d15, 1.15);
+    line-height: var(--ag-type-leading-1d15);
     text-align: center;
   }
 
@@ -46,13 +46,13 @@
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-growth strong {
-    font-size: var(--ag-type-size-1d15em, 1.15em);
+    font-size: var(--ag-type-size-1d15em);
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-climate-time {
     padding-inline: 0.25rem;
-    font-size: var(--ag-type-size-clamp-0d56rem-2d45vw-0d69rem, clamp(0.56rem, 2.45vw, 0.69rem));
-    line-height: var(--ag-type-leading-1d1, 1.1);
+    font-size: var(--ag-type-size-clamp-0d56rem-2d45vw-0d69rem);
+    line-height: var(--ag-type-leading-1d1);
   }
 
   html[data-ui-layout="mobile"] #homeDashboard {
@@ -121,14 +121,14 @@
   html[data-ui-layout="mobile"] #homeDashboard .home-mobile-dial-number {
     display: inline !important;
     fill: var(--ag-text);
-    font-size: var(--ag-type-size-27px, 27px);
-    font-weight: var(--ag-type-weight-750, 750);
+    font-size: var(--ag-type-size-27px);
+    font-weight: var(--ag-type-weight-750);
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .home-mobile-dial-target {
     display: inline !important;
     fill: var(--ag-muted);
-    font-size: var(--ag-type-size-11px, 11px);
+    font-size: var(--ag-type-size-11px);
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-summary {
@@ -143,7 +143,7 @@
   html[data-ui-layout="mobile"] #homeDashboard .dash-quick-button {
     color: var(--ag-green);
     background: linear-gradient(145deg, color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)), color-mix(in srgb, var(--ag-green) 10%, var(--ag-surface)));
-    font-weight: var(--ag-type-weight-700, 700);
+    font-weight: var(--ag-type-weight-700);
   }
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-alert {

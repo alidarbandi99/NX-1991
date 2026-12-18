@@ -29,8 +29,8 @@
 
 #mobileModules h2 {
   margin: 0 0 .65rem;
-  font-size: var(--ag-type-size-clamp-1d35rem-5d7cqi-1d9rem, clamp(1.35rem, 5.7cqi, 1.9rem));
-  line-height: var(--ag-type-leading-1d08, 1.08);
+  font-size: var(--ag-type-size-clamp-1d35rem-5d7cqi-1d9rem);
+  line-height: var(--ag-type-leading-1d08);
   color: var(--module-text);
 }
 
@@ -147,18 +147,18 @@
 }
 
 #mobileModules .mobile-module-label strong {
-  font-size: var(--ag-type-size-clamp-d77rem-3d65cqi-1rem, clamp(.77rem,3.65cqi,1rem));
-  line-height: var(--ag-type-leading-1d12, 1.12);
-  font-weight: var(--ag-type-weight-750, 750);
+  font-size: var(--ag-type-size-clamp-d77rem-3d65cqi-1rem);
+  line-height: var(--ag-type-leading-1d12);
+  font-weight: var(--ag-type-weight-750);
   color: var(--module-ink);
   overflow-wrap: anywhere;
 }
 
 #mobileModules .mobile-module-label small {
-  font-size: var(--ag-type-size-clamp-d65rem-2d9cqi-d85rem, clamp(.65rem,2.9cqi,.85rem));
-  line-height: var(--ag-type-leading-1d15, 1.15);
+  font-size: var(--ag-type-size-clamp-d65rem-2d9cqi-d85rem);
+  line-height: var(--ag-type-leading-1d15);
   color: var(--ag-muted);
-  font-weight: var(--ag-type-weight-500, 500);
+  font-weight: var(--ag-type-weight-500);
   overflow-wrap: anywhere;
   max-width: 17ch;
 }
@@ -246,12 +246,12 @@ html[data-ui-layout="desktop"] #mobileModules .modules-desktop-rail {
 
 .modules-rail-brand {
   padding: 10px 5px 20px;
-  font-weight: var(--ag-type-weight-800, 800);
+  font-weight: var(--ag-type-weight-800);
 }
 
 .modules-rail-brand small {
   display: block;
-  font-size: var(--ag-type-size-d75rem, .75rem);
+  font-size: var(--ag-type-size-d75rem);
 }
 
 .modules-desktop-rail button {

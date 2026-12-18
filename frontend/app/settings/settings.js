@@ -26,6 +26,11 @@ export function createSettingsController({
   const themeSelect = qs("#" + preferenceIds.theme);
   const languageSelect = qs("#" + preferenceIds.locale);
   const uiScaleSelect = qs("#" + preferenceIds.ui_scale);
+  const savedListeners = new Set();
+  function onSaved(listener) {
+    savedListeners.add(listener);
+    return () => savedListeners.delete(listener);
+  }
   let mounted = false;
   let restoring = false;
   let themeOptions = new Set([DEFAULT_THEME]);
@@ -38,7 +43,7 @@ export function createSettingsController({
 
   function savePreferences(updates) {
     persistPreferences(updates).then(saved => {
-      document.dispatchEvent(new window.CustomEvent("agrinest:preferences-saved", { detail: saved }));
+      for (const listener of savedListeners) listener(saved);
     }).catch((error) => reportError(error, i18n.t("errors.saveFailed")));
   }
 
@@ -57,9 +62,7 @@ export function createSettingsController({
       option.textContent = i18n.t(option.dataset.i18n);
       return option;
     }));
-    const locales = Array.isArray(options.locales) && options.locales.length
-      ? options.locales
-      : i18n.supportedLocales;
+    const locales = i18n.supportedLocales;
     languageSelect?.replaceChildren(...locales.map((locale) => {
       const option = document.createElement("option");
       option.value = locale;
@@ -220,10 +223,10 @@ export function createSettingsController({
     i18n.setLocale(values.locale);
     if (languageSelect) languageSelect.value = i18n.getLocale();
     render();
-    document.dispatchEvent(new window.CustomEvent("agrinest:preferences-saved", { detail: saved }));
+    for (const listener of savedListeners) listener(saved);
   }
 
-  return { mount, render, restoreDisplayPreferences };
+  return { mount, render, restoreDisplayPreferences, onSaved };
 }
 
 export function register({ display, shell, notifications, i18n, api }) {
@@ -249,7 +252,6 @@ export function register({ display, shell, notifications, i18n, api }) {
           return { locales: i18n.supportedLocales, uiScales: FALLBACK_UI_SCALES, themes: [DEFAULT_THEME] };
         }),
       ]);
-      i18n.configureSupportedLocales(options.locales);
       const settings = createSettingsController({
         units: display, i18n, persistPreferences: preferencesApi.persistPreferences, reportError: notifications.reportError,
       });

@@ -13,8 +13,8 @@
   border-radius: 0.65rem;
   background: var(--app-panel);
   color: inherit;
-  font-size: var(--ag-type-size-d8rem, 0.8rem);
-  line-height: var(--ag-type-leading-1d2, 1.2);
+  font-size: var(--ag-type-size-d8rem);
+  line-height: var(--ag-type-leading-1d2);
 }
 
 #waterLabMeasurementGroups button[aria-pressed="true"] {

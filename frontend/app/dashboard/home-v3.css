@@ -37,7 +37,7 @@
     min-height: 0;
     direction: ltr;
     overflow: visible;
-    font-size: var(--ag-type-size-12px, 12px);
+    font-size: var(--ag-type-size-12px);
     text-align: left;
   }
 
@@ -55,7 +55,7 @@
     padding: 0;
     text-align: left;
     box-shadow: none;
-    line-height: var(--ag-type-leading-1d25, 1.25);
+    line-height: var(--ag-type-leading-1d25);
   }
 
   #homeV3 button:focus-visible {
@@ -146,16 +146,16 @@
   }
 
   #homeV3 .hv3-site-select b {
-    font-size: var(--ag-type-size-14px, 14px);
-    line-height: var(--ag-type-leading-1d25, 1.25);
+    font-size: var(--ag-type-size-14px);
+    line-height: var(--ag-type-leading-1d25);
     display: block;
   }
 
   #homeV3 .hv3-site-select small {
     display: block;
     color: var(--ag-muted);
-    font-size: var(--ag-type-size-10px, 10px);
-    line-height: var(--ag-type-leading-1d4, 1.4);
+    font-size: var(--ag-type-size-10px);
+    line-height: var(--ag-type-leading-1d4);
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
@@ -173,14 +173,14 @@
 
   #homeV3 .hv3-grow small {
     display: block;
-    font-size: var(--ag-type-size-9px, 9px);
+    font-size: var(--ag-type-size-9px);
     color: var(--ag-muted);
   }
 
   #homeV3 .hv3-grow .hv3-num {
     color: var(--ag-green);
-    font-weight: var(--ag-type-weight-700, 700);
-    font-size: var(--ag-type-size-16px, 16px);
+    font-weight: var(--ag-type-weight-700);
+    font-size: var(--ag-type-size-16px);
   }
 
   #homeV3 .hv3-alert {
@@ -197,14 +197,14 @@
 
   #homeV3 .hv3-alert strong {
     color: var(--tone);
-    font-size: var(--ag-type-size-11px, 11px);
+    font-size: var(--ag-type-size-11px);
     flex: none;
     max-width: 43%;
   }
 
   #homeV3 .hv3-alert small {
     color: var(--ag-muted);
-    font-size: var(--ag-type-size-10px, 10px);
+    font-size: var(--ag-type-size-10px);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -239,13 +239,13 @@
   }
 
   #homeV3 .hv3-sectionhead b {
-    font-size: var(--ag-type-size-13px, 13px);
-    line-height: var(--ag-type-leading-1d4, 1.4);
+    font-size: var(--ag-type-size-13px);
+    line-height: var(--ag-type-leading-1d4);
   }
 
   #homeV3 .hv3-sectionhead small {
     margin-left: auto;
-    font-size: var(--ag-type-size-9px, 9px);
+    font-size: var(--ag-type-size-9px);
     color: var(--ag-muted);
     white-space: nowrap;
     overflow: hidden;
@@ -297,7 +297,7 @@
     position: absolute;
     bottom: 0;
     color: var(--ag-green);
-    font-size: var(--ag-type-size-10px, 10px);
+    font-size: var(--ag-type-size-10px);
     max-width: 95%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -331,19 +331,19 @@
   }
 
   #homeV3 .hv3-metric [data-i18n] {
-    font-size: var(--ag-type-size-10px, 10px);
+    font-size: var(--ag-type-size-10px);
   }
 
   #homeV3 .hv3-metric .hv3-num {
-    font-size: var(--ag-type-size-17px, 17px);
-    font-weight: var(--ag-type-weight-700, 700);
+    font-size: var(--ag-type-size-17px);
+    font-weight: var(--ag-type-weight-700);
     color: var(--tone);
   }
 
   #homeV3 .hv3-metric small {
-    font-size: var(--ag-type-size-9px, 9px);
+    font-size: var(--ag-type-size-9px);
     color: var(--ag-muted);
-    font-weight: var(--ag-type-weight-400, 400);
+    font-weight: var(--ag-type-weight-400);
   }
 
   #homeV3 .hv3-trend {
@@ -358,7 +358,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: var(--ag-type-size-10px, 10px);
+    font-size: var(--ag-type-size-10px);
     min-width: 0;
   }
 
@@ -371,7 +371,7 @@
   #homeV3 .hv3-trendhead small {
     margin-left: auto;
     color: var(--ag-muted);
-    font-size: var(--ag-type-size-9px, 9px);
+    font-size: var(--ag-type-size-9px);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -443,7 +443,7 @@
   }
 
   #homeV3MapEmpty small {
-    font-size: var(--ag-type-size-9px, 9px);
+    font-size: var(--ag-type-size-9px);
     color: var(--ag-muted);
   }
 
@@ -452,7 +452,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 4px;
-    font-size: var(--ag-type-size-10px, 10px);
+    font-size: var(--ag-type-size-10px);
     color: var(--ag-muted);
   }
 
@@ -476,7 +476,7 @@
   }
 
   #homeV3 .hv3-volume small {
-    font-size: var(--ag-type-size-10px, 10px);
+    font-size: var(--ag-type-size-10px);
     color: var(--ag-muted);
   }
 
@@ -486,7 +486,7 @@
 
   #homeV3 .hv3-log-water {
     color: var(--ag-blue);
-    font-size: var(--ag-type-size-10px, 10px);
+    font-size: var(--ag-type-size-10px);
   }
 
   #homeV3 .hv3-nutrition {
@@ -527,7 +527,7 @@
   #homeV3 .hv3-legend {
     display: grid;
     gap: 3px;
-    font-size: var(--ag-type-size-10px, 10px);
+    font-size: var(--ag-type-size-10px);
   }
 
   #homeV3 .hv3-legend div {
@@ -546,7 +546,7 @@
 
   #homeV3 .hv3-legend .hv3-num {
     margin-left: auto;
-    font-size: var(--ag-type-size-12px, 12px);
+    font-size: var(--ag-type-size-12px);
     color: var(--ag-muted);
   }
 
@@ -561,8 +561,8 @@
     display: flex;
     gap: 4px;
     align-items: center;
-    font-size: var(--ag-type-size-10px, 10px);
-    line-height: var(--ag-type-leading-1d35, 1.35);
+    font-size: var(--ag-type-size-10px);
+    line-height: var(--ag-type-leading-1d35);
   }
 
   #homeV3 .hv3-labs .hv3-icon {
@@ -574,7 +574,7 @@
   #homeV3 .hv3-labs .hv3-num {
     margin-left: auto;
     color: var(--ag-muted);
-    font-size: var(--ag-type-size-10px, 10px);
+    font-size: var(--ag-type-size-10px);
     max-width: 45%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -595,7 +595,7 @@
   #homeV3 .hv3-actions>.hv3-sectionhead>button {
     margin-left: auto;
     color: var(--ag-muted);
-    font-size: var(--ag-type-size-10px, 10px);
+    font-size: var(--ag-type-size-10px);
     display: flex;
     align-items: center;
     gap: 3px;
@@ -617,8 +617,8 @@
     border: 1px solid color-mix(in srgb,var(--tone) 42%,var(--ag-border));
     background: linear-gradient(130deg,color-mix(in srgb,var(--tone) 14%,var(--ag-surface)),var(--ag-background));
     color: var(--tone);
-    font-size: var(--ag-type-size-10px, 10px);
-    font-weight: var(--ag-type-weight-700, 700);
+    font-size: var(--ag-type-size-10px);
+    font-weight: var(--ag-type-weight-700);
     white-space: nowrap;
   }
 
@@ -709,15 +709,15 @@
 
   #homeV3 .hv3-actiongrid button {
     padding: 3px 4px;
-    font-size: var(--ag-type-size-9px, 9px);
+    font-size: var(--ag-type-size-9px);
   }
 
   #homeV3 .hv3-vpd-value {
-    font-size: var(--ag-type-size-20px, 20px);
+    font-size: var(--ag-type-size-20px);
   }
 
   #homeV3 .hv3-vpd-sub {
-    font-size: var(--ag-type-size-8px, 8px);
+    font-size: var(--ag-type-size-8px);
   }
 }
 
@@ -744,15 +744,15 @@
   }
 
   #homeV3 .hv3-site-select b {
-    font-size: var(--ag-type-size-11px, 11px);
+    font-size: var(--ag-type-size-11px);
   }
 
   #homeV3 .hv3-site-select small,#homeV3 .hv3-grow small {
-    font-size: var(--ag-type-size-8px, 8px);
+    font-size: var(--ag-type-size-8px);
   }
 
   #homeV3 .hv3-grow .hv3-num {
-    font-size: var(--ag-type-size-13px, 13px);
+    font-size: var(--ag-type-size-13px);
   }
 
   #homeV3 .hv3-alert {
@@ -761,7 +761,7 @@
   }
 
   #homeV3 .hv3-alert strong,#homeV3 .hv3-alert small {
-    font-size: var(--ag-type-size-9px, 9px);
+    font-size: var(--ag-type-size-9px);
   }
 
   #homeV3 .hv3-climate {
@@ -771,11 +771,11 @@
   }
 
   #homeV3 .hv3-sectionhead b {
-    font-size: var(--ag-type-size-10px, 10px);
+    font-size: var(--ag-type-size-10px);
   }
 
   #homeV3 .hv3-sectionhead small,#homeV3 .hv3-trendhead small {
-    font-size: var(--ag-type-size-8px, 8px);
+    font-size: var(--ag-type-size-8px);
   }
 
   #homeV3 .hv3-sectionhead .hv3-icon {
@@ -788,15 +788,15 @@
   }
 
   #homeV3 .hv3-vpd-value {
-    font-size: var(--ag-type-size-16px, 16px);
+    font-size: var(--ag-type-size-16px);
   }
 
   #homeV3 .hv3-vpd-value small {
-    font-size: var(--ag-type-size-8px, 8px);
+    font-size: var(--ag-type-size-8px);
   }
 
   #homeV3 .hv3-vpd-sub {
-    font-size: var(--ag-type-size-7px, 7px);
+    font-size: var(--ag-type-size-7px);
   }
 
   #homeV3 .hv3-metrics {
@@ -814,11 +814,11 @@
   }
 
   #homeV3 .hv3-metric [data-i18n],#homeV3 .hv3-metric small {
-    font-size: var(--ag-type-size-8px, 8px);
+    font-size: var(--ag-type-size-8px);
   }
 
   #homeV3 .hv3-metric .hv3-num {
-    font-size: var(--ag-type-size-13px, 13px);
+    font-size: var(--ag-type-size-13px);
   }
 
   #homeV3 .hv3-trend {
@@ -828,11 +828,11 @@
 
   #homeV3 .hv3-trendhead {
     gap: 3px;
-    font-size: var(--ag-type-size-8px, 8px);
+    font-size: var(--ag-type-size-8px);
   }
 
   #homeV3 .hv3-timeaxis {
-    font-size: var(--ag-type-size-7px, 7px);
+    font-size: var(--ag-type-size-7px);
   }
 
   #homeV3 .hv3-field,#homeV3 .hv3-water {
@@ -851,7 +851,7 @@
   }
 
   #homeV3MapEmpty small,#homeV3 .hv3-footer,#homeV3 .hv3-log-water {
-    font-size: var(--ag-type-size-8px, 8px);
+    font-size: var(--ag-type-size-8px);
   }
 
   #homeV3 .hv3-waterbody {
@@ -863,11 +863,11 @@
   }
 
   #homeV3 .hv3-volume .hv3-num {
-    font-size: var(--ag-type-size-17px, 17px);
+    font-size: var(--ag-type-size-17px);
   }
 
   #homeV3 .hv3-volume small {
-    font-size: var(--ag-type-size-8px, 8px);
+    font-size: var(--ag-type-size-8px);
   }
 
   #homeV3 .hv3-nutrition {
@@ -887,11 +887,11 @@
   }
 
   #homeV3 .hv3-donut .hv3-num {
-    font-size: var(--ag-type-size-15px, 15px);
+    font-size: var(--ag-type-size-15px);
   }
 
   #homeV3 .hv3-legend,#homeV3 .hv3-labs button,#homeV3 .hv3-labs .hv3-num {
-    font-size: var(--ag-type-size-8px, 8px);
+    font-size: var(--ag-type-size-8px);
   }
 
   #homeV3 .hv3-legend,#homeV3 .hv3-labs {
@@ -899,7 +899,7 @@
   }
 
   #homeV3 .hv3-legend .hv3-num {
-    font-size: var(--ag-type-size-9px, 9px);
+    font-size: var(--ag-type-size-9px);
   }
 
   #homeV3 .hv3-labs {
@@ -917,11 +917,11 @@
   }
 
   #homeV3 .hv3-plus {
-    font-size: var(--ag-type-size-16px, 16px);
+    font-size: var(--ag-type-size-16px);
   }
 
   #homeV3 .hv3-actions>.hv3-sectionhead>button {
-    font-size: var(--ag-type-size-8px, 8px);
+    font-size: var(--ag-type-size-8px);
   }
 
   #homeV3 .hv3-actiongrid {
@@ -930,7 +930,7 @@
 
   #homeV3 .hv3-actiongrid button {
     padding: 2px 3px;
-    font-size: var(--ag-type-size-8px, 8px);
+    font-size: var(--ag-type-size-8px);
     border-radius: 8px;
   }
 
