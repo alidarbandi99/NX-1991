@@ -671,3 +671,43 @@ def audit_material(material, mm):
 
 def audit_materials(materials, mm):
     return {name: audit_material(material, mm) for name, material in materials.items()}
+
+
+# Adapted from FlahaX materials.py (Apache-2.0, Copyright 2026 Flaha).
+def review_material_lot(material, mm, record):
+    """Compare a documented as-sold lot to the active label without changing the catalogue."""
+    required = {"catalogue_id", "lot_id", "certificate", "measured_percent", "uncertainty_points"}
+    if set(record) != required:
+        raise ValueError("Supply the lot, certificate, catalogue ID and measured assay bounds")
+    for key in ("catalogue_id", "lot_id", "certificate"):
+        if not isinstance(record[key], str) or not record[key].strip() or len(record[key]) > 4000:
+            raise ValueError(f"Invalid {key}")
+    if record["catalogue_id"] != fertilizer_catalogue_id(material):
+        raise ValueError("Lot catalogue identity mismatch")
+    measured, uncertainty = record["measured_percent"], record["uncertainty_points"]
+    if not isinstance(measured, dict) or not isinstance(uncertainty, dict) or measured.keys() != uncertainty.keys():
+        raise ValueError("Each measured nutrient requires its own uncertainty in percentage points")
+    if "N_total" in measured:
+        raise ValueError("Supply individual nitrogen forms on an elemental nitrogen basis")
+    for value in (*measured.values(), *uncertainty.values()):
+        if type(value) not in (float, int) or not 0 <= value <= 100:
+            raise ValueError("Invalid assay or uncertainty")
+    nominal = normalize_label_percent(measured, mm)
+    rows = {}
+    for key, value in measured.items():
+        # Resolve the original basis even when the measured value is zero.
+        column, scale = next(iter(normalize_label_percent({key: 1.0}, mm).items()))
+        low = max(0.0, value - uncertainty[key]) * scale
+        high = min(100.0, value + uncertainty[key]) * scale
+        label = material.comp.get(column)
+        rows[column] = {
+            "input_basis": key, "measured": nominal[column], "lower": low, "upper": high,
+            "catalogue": label, "catalogue_in_interval": low <= label <= high if label is not None else None,
+        }
+    return {
+        "lot_id": record["lot_id"], "catalogue_id": record["catalogue_id"],
+        "certificate": record["certificate"], "assay_fingerprint": assay_fingerprint(material),
+        "basis": "catalogue_mass_fractions", "analysis": rows,
+        "unmeasured": sorted(k for k, v in material.comp.items() if v and k not in rows),
+        "certificate_authenticated": False, "applied_to_recipe": False,
+    }

@@ -14,6 +14,7 @@ from horticalc.nutrition.chemistry import COMP_COLS, Fertilizer
 from horticalc.nutrition.data_io import convert_catalogue_references, fertilizer_name_key
 from horticalc.nutrition.material_quality import (
     audit_material,
+    review_material_lot,
     chemical_catalogue_identity,
     fertilizer_catalogue_id,
     is_custom_catalogue_id,
@@ -32,6 +33,17 @@ def create_catalogue_router(
     validate_catalogue_namespace
 ):
     router = APIRouter()
+
+    @router.post("/fertilizers/lot-review")
+    def lot_review(record: dict) -> dict:
+        ensure_initialized()
+        matches = [m for m in materials().values() if fertilizer_catalogue_id(m) == record.get("catalogue_id")]
+        if len(matches) != 1:
+            raise HTTPException(status_code=422, detail="A unique catalogue ID is required")
+        try:
+            return review_material_lot(matches[0], molar_masses(), record)
+        except (ValueError, OverflowError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @router.get("/fertilizers")
     def fertilizers() -> List[dict]:
