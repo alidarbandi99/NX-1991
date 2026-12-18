@@ -2,6 +2,8 @@ import { mountTransient, copyChildren, tableTextRows, createTextElement as node 
 import { localeDirection, labelsFor } from "../../i18n/runtime.js";
 import { waterDocumentWords } from "./display_labels.js";
 import { dateFormatter } from "../civil_day.js";
+const waterReportHeadings = {"fa":["پارامتر","مقدار","محدوده پایین","محدوده مطلوب","محدوده بالا","تاریخ صدور"],"en":["Parameter","Value","Low range","Target range","High range","Issue date"],"de":["Parameter","Wert","Niedriger Bereich","Zielbereich","Hoher Bereich","Ausstellungsdatum"],"es":["Parámetro","Valor","Rango bajo","Rango objetivo","Rango alto","Fecha de emisión"],"nl":["Parameter","Waarde","Laag bereik","Streefbereik","Hoog bereik","Afgiftedatum"],"zh":["参数","数值","低值范围","目标范围","高值范围","签发日期"]};
+const headingsFor = locale => waterReportHeadings[locale] || waterReportHeadings.en;
 // Compact, printable laboratory report. All thresholds and classifications come from the API.
 const good=new Set(["none","usual","non_saline","adequate","within_trace_max","rsc_low"]);
 const caution=new Set(["moderate","low","acidic","alkaline","outside_usual","rsc_marginal","trace_limit_unresolved"]);
@@ -44,7 +46,8 @@ function reportRows(report,o,labels){
 function table(root,rows,o,labels){
  const el=node("table",undefined,"lab-report-table");
  const head=el.createTHead().insertRow();
- for(const key of ["science.labElement","science.soilReportValue","science.soilReportLow","science.soilReportTarget","science.soilReportHigh","waterLab.interpretation"]){const heading=key==="science.soilReportLow"?(labelsFor(o.i18n.getLocale()).waterAdvisory)[0]:o.i18n.t(key);head.append(node("th",heading));}
+ const headings = headingsFor(o.i18n.getLocale());
+ for(const heading of [headings[0],headings[1],labelsFor(o.i18n.getLocale()).waterAdvisory[0],headings[3],headings[4],o.t("interpretation")]) head.append(node("th",heading));
  const body=el.createTBody();
  for(const row of rows){
   const tr=body.insertRow(),status=row.rating?.status;
@@ -104,7 +107,7 @@ export function renderWaterDocument(root,report,input,o){
  root.classList.add("lab-report-document", "water-report-document");
  root.replaceChildren(node("h2","Agrinest NutriLab","lab-doc-brand"),node("h3",labels.title,"lab-doc-title"));
  const meta=node("section",undefined,"lab-doc-meta");
- const fields=[[o.tr("sample"),input.name],[o.t("caption.sampleId"),input.id],[o.tr("source"),input.source],[o.tr("date"),input.date],[o.i18n.t("science.soilIssueDate"),dateFormatter(o.i18n.getLocale()).format(o.reportDate)],[o.t("use"),o.t(input.use)]];
+ const fields=[[o.tr("sample"),input.name],[o.t("caption.sampleId"),input.id],[o.tr("source"),input.source],[o.tr("date"),input.date],[headingsFor(o.i18n.getLocale())[5],dateFormatter(o.i18n.getLocale()).format(o.reportDate)],[o.t("use"),o.t(input.use)]];
  for(const [label,value] of fields){const field=node("p",undefined,"lab-doc-field");field.append(node("strong",label+": "),node("span",value||"—"));meta.append(field);}
  root.append(meta);
  const rows=reportRows(report,o,labels);
