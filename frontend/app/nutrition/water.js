@@ -439,6 +439,7 @@ function renderWaterProfileOptions() {
     get inputUnit() { return waterUnit; },
     setInputUnit,
     requireOsmosisPercent,
+    get sampleName() { return waterProfileNameInput.value.trim(); },
     get selectedProfile() { return waterProfileSelect.value || ""; },
     getSnapshot,
     loadSelectedProfile,

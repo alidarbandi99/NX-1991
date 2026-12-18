@@ -53,6 +53,7 @@ export function buildNutritionPayload({
     liters,
     targetValues: solverTargetValues,
     ...readNutritionWater(water),
+    waterSampleName: water.sampleName,
     allowedFertilizers: allowed,
     fixedGrams,
     phAdjusterNames: farmer ? [] : [...solverAdjusters],

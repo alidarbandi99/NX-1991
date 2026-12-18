@@ -12,6 +12,7 @@
   --ag-type-size-0d68rem: 0.68rem;
   --ag-type-size-0d71rem: 0.71rem;
   --ag-type-size-0d72rem: 0.72rem;
+  --ag-type-size-1d18rem: 1.18rem;
   --ag-type-size-0d78rem: 0.78rem;
   --ag-type-size-0d79rem: 0.79rem;
   --ag-type-size-0d9rem: 0.9rem;
@@ -387,6 +388,13 @@
 
   /* Domain accents and status roles. Preserve the scientific scale independently of theme choice. */
   --ag-nutrition: var(--ag-green);
+  --ag-nutrition-dashboard-bg: #101820;
+  --ag-nutrition-dashboard-panel: #17232D;
+  --ag-nutrition-dashboard-card: #1D2B36;
+  --ag-nutrition-dashboard-border: #415563;
+  --ag-nutrition-dashboard-accent: #79D6B0;
+  --ag-nutrition-dashboard-muted: #B5C5D0;
+  --ag-nutrition-dashboard-icon: #111E28;
   --ag-dashboard: var(--ag-green);
   --ag-status-good: var(--ag-green);
   --ag-status-caution: var(--ag-amber);

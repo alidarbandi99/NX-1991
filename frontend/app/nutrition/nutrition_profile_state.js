@@ -23,7 +23,7 @@ export function createNutritionProfileState({ i18n, units, water, solver, calcul
     });
     water.setSelectedProfile("");
     water.applyProfile({
-      name: "",
+      name: waterProfile.sample_name || "",
       mg_per_l: waterProfile.mg_per_l || {},
       ro_mg_per_l: waterProfile.ro_mg_per_l,
       osmosis_percent: waterProfile.osmosis_percent || 0,

@@ -2493,3 +2493,11 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 .compact-ion-cell {
   font-variant-numeric: tabular-nums;
 }
+
+.nutrition-alignment {display:grid;gap:.45rem;}
+.nutrition-alignment-row {display:grid;grid-template-columns: minmax(2.5rem,auto) minmax(0,1fr) minmax(4rem,auto);align-items:center;gap:.4rem;font-variant-numeric:tabular-nums;}
+.nutrition-alignment-track {position:relative;height:.65rem;background:var(--app-border);border-radius:.2rem;overflow:hidden;}
+.nutrition-alignment-fill {display:block;height:100%;background:var(--ag-green);border-radius:.2rem;}
+.nutrition-alignment-fill[data-deviation="true"] {background:var(--ag-amber);}
+.nutrition-alignment-marker {position:absolute;inset-block:0;border-inline-start:1px dashed currentColor;}
+.nutrition-report-table[data-farmer-summary-comparison] th,.nutrition-report-table[data-farmer-summary-comparison] td {padding:.3rem .08rem;white-space:normal;overflow-wrap:anywhere;}

@@ -143,7 +143,13 @@ export function farmerPreparationSection(plan,t,verified,{locale="en",fertilizer
     if(Number.isFinite(acid.target_ph))lines.unshift(t(key("prepTargetPh"))+": "+reportNumber(acid.target_ph,locale));
     section.children.push({key:"irrigationAcid",title:t(key("irrigationAcidLegacy")),lines});
   }
-  appendPreparationChecks(section,plan,separate,t,verified);
+  // Keep the farmer view concise; retain actual doses, acid and essential safety checks.
+  for(const child of section.children){
+    if(child.key==="tank"||child.key==="directDose"){
+      child.children=child.children.filter(item=>item.key!=="tankAcid"||!item.expandable);
+    }
+  }
+  if(!verified)section.lines.push(t(key("prepDraft")));
   return section;
 }
 export function farmerPreparationLines(plan,t,verified,options) {

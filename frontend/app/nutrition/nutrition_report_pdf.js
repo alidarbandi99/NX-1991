@@ -58,7 +58,29 @@ export async function makeTextPagesPdf(text,rtl,content) {
       if(y>height-margin-240){await finish();start();}
       y+=12;band(para.heading);continue;
     }
+    if(para.ratios) {
+      const max=Math.max(200,...para.ratios.map(r=>r.percent??0));
+      const left=margin+170, span=width-2*margin-340;
+      for(const r of para.ratios){
+        if(y+lineHeight>height-margin){await finish();start();}
+        ctx.fillStyle=colors.text;ctx.textAlign="center";
+        ctx.fillText(r.label,rtl?width-margin-80:margin+80,y,150);
+        ctx.fillText(r.display,rtl?margin+80:width-margin-80,y,150);
+        ctx.fillStyle=colors.row;ctx.fillRect(left,y-22,span,18);
+        if(r.percent!==null){ctx.fillStyle=Math.abs(r.percent-100)>10?colors.high:colors.accent;ctx.fillRect(left,y-22,span*Math.max(0,r.percent)/max,18);}
+        ctx.strokeStyle=colors.text;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(left+span*100/max,y-26);ctx.lineTo(left+span*100/max,y);ctx.stroke();ctx.setLineDash([]);
+        ctx.textAlign=rtl?"right":"left";y+=lineHeight;
+      }continue;
+    }
     if(para.cells) {
+      if(para.cells.length>2){
+        if(y+lineHeight>height-margin){await finish();start();}
+        const cw=(width-2*margin)/para.cells.length;
+        ctx.fillStyle=para.header?colors.band:colors.row;ctx.fillRect(margin,y-28,width-2*margin,lineHeight);
+        ctx.fillStyle=colors.text;ctx.textAlign="center";
+        para.cells.forEach((cell,i)=>ctx.fillText(String(cell),margin+cw*((rtl?para.cells.length-1-i:i)+.5),y,cw-8));
+        ctx.textAlign=rtl?"right":"left";y+=lineHeight;continue;
+      }
       const [leftCell,rightCell]=para.cells;
       const labels=leftCell.split("\n");
       if(y+labels.length*lineHeight+10>height-margin){await finish();start();band(para.scope);}

@@ -9,7 +9,7 @@
 .summary .nutrient-grid--summary th,
 .summary .nutrient-grid--summary td {
   padding: var(--space-1) var(--space-2);
-  line-height: var(--ag-type-leading-1d1, 1.1);
+  line-height: var(--ag-type-leading-1d1);
 }
 
 .summary .nutrient-grid--summary col {
@@ -56,14 +56,14 @@
 .nutrient-grid--summary th.row-label,
 .nutrient-grid--summary td.row-label {
   text-align: start;
-  font-weight: var(--ag-type-weight-600, 600);
+  font-weight: var(--ag-type-weight-600);
   white-space: normal;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
 
 .nutrient-grid--summary .row-label--ion {
-  font-size: var(--ag-type-size-1em, 1em);
+  font-size: var(--ag-type-size-1em);
 }
 
 .nutrient-grid--summary thead th:first-child {
@@ -83,8 +83,8 @@
   color: color-mix(in srgb, var(--ag-text) 70%, transparent);
   cursor: pointer;
   padding: 0;
-  font-size: var(--ag-type-size-d9em, 0.9em);
-  line-height: var(--ag-type-leading-1, 1);
+  font-size: var(--ag-type-size-d9em);
+  line-height: var(--ag-type-leading-1);
 }
 
 .nutrient-grid--summary .column-expander:hover,
@@ -94,7 +94,7 @@
 
 .nutrient-grid--summary .ion-n-extra {
   color: color-mix(in srgb, var(--ag-text) 60%, transparent);
-  font-size: var(--ag-type-size-d9em, 0.9em);
+  font-size: var(--ag-type-size-d9em);
 }
 
 .nutrient-grid--summary.is-n-collapsed .ion-n-extra,
@@ -343,7 +343,7 @@
 #cropProfileFilters legend {
   padding-inline: var(--space-2);
   color: var(--app-heading-text);
-  font-weight: var(--ag-type-weight-750, 750);
+  font-weight: var(--ag-type-weight-750);
 }
 
 .crop-filter-options {
@@ -693,7 +693,7 @@
   border: 0;
   background: transparent;
   color: var(--app-text);
-  font-size: var(--ag-type-size-1d15rem, 1.15rem);
+  font-size: var(--ag-type-size-1d15rem);
 }
 
 .solver-picker-actions {

@@ -1,5 +1,6 @@
 export default {
   "en": {
+    "solver.farmer.alignment": "Nutrient target attainment",
     "solver.farmer.directMethod": "Direct mixing principle · water first, compatible fertilizers dissolved separately one at a time with stirring, then top up to the final mark. Check clarity, pH and EC. Never mix concentrates together.",
     "solver.farmer.directVolume": "Single tank · final volume {volume}. Leave room for products and top up to this mark after dissolution.",
     "solver.farmer.feedRatio": "{dose} per 1,000 L of final solution",
@@ -121,6 +122,7 @@ export default {
     "solver.farmer.scientific_wue_draft": "Water use efficiency draft. Application is not approved."
   },
   "fa": {
+    "solver.farmer.alignment": "درصد انطباق عناصر با هدف",
     "solver.farmer.directMethod": "روش محلول مستقیم • ابتدا آب، سپس هر کود سازگار به‌صورت جداگانه طبق برچسب و همراه هم‌زدن. پس از حل کامل هر کود نوبت کود بعدی است. در پایان حجم را با آب کامل و شفافیت، pH و EC را بررسی کنید. محلول‌های غلیظ را با هم مخلوط نکنید.",
     "solver.farmer.directVolume": "یک مخزن مستقیم با حجم نهایی {volume} • بخشی از آب را برای تکمیل حجم پس از حل شدن کودها نگه دارید.",
     "solver.farmer.feedRatio": "به ازای هر ۱٬۰۰۰ لیتر محلول نهایی، سهم این مخزن {dose} است.",
@@ -242,6 +244,7 @@ export default {
     "solver.farmer.scientific_wue_draft": "پیش‌نویس کارایی مصرف آب است و مصرف آن تأیید نشده است."
   },
   "de": {
+    "solver.farmer.alignment": "Nährstoff-Zielerreichung",
     "solver.farmer.directMethod": "Direktansatz · Erst Wasser, dann verträgliche Dünger einzeln unter Rühren auflösen, zum Schluss auffüllen. Klarheit, pH und EC prüfen. Konzentrate nicht mischen.",
     "solver.farmer.directVolume": "Ein Tank · Endvolumen {volume}. Erst nach dem Auflösen bis zur Marke auffüllen.",
     "solver.farmer.feedRatio": "{dose} je 1.000 L Endlösung",
@@ -363,6 +366,7 @@ export default {
     "solver.farmer.scientific_wue_draft": "Entwurf zur Wassernutzungseffizienz. Anwendung nicht freigegeben."
   },
   "es": {
+    "solver.farmer.alignment": "Cumplimiento de objetivos nutricionales",
     "solver.farmer.directMethod": "Mezcla directa · Primero agua, después disolver cada abono compatible por separado con agitación y completar el volumen. Comprobar claridad, pH y CE. No mezclar concentrados.",
     "solver.farmer.directVolume": "Un tanque · volumen final {volume}. Complete hasta la marca tras disolver.",
     "solver.farmer.feedRatio": "{dose} por 1.000 L de solución final",
@@ -484,6 +488,7 @@ export default {
     "solver.farmer.scientific_wue_draft": "Borrador de eficiencia del uso del agua. Aplicación no autorizada."
   },
   "nl": {
+    "solver.farmer.alignment": "Realisatie nutriëntendoelen",
     "solver.farmer.directMethod": "Direct · Eerst water, los geschikte meststoffen apart op onder roeren, vul dan aan. Controleer helderheid, pH en EC. Meng geen concentraten.",
     "solver.farmer.directVolume": "Eén tank · eindvolume {volume}. Vul pas na oplossen aan tot de markering.",
     "solver.farmer.feedRatio": "{dose} per 1.000 L eindoplossing",
@@ -605,6 +610,7 @@ export default {
     "solver.farmer.scientific_wue_draft": "Concept voor watergebruiksefficiëntie. Toepassing niet goedgekeurd."
   },
   "zh": {
+    "solver.farmer.alignment": "养分目标达成率",
     "solver.farmer.directMethod": "直接配制原则：先加水，在搅拌下逐一单独溶解兼容肥料，最后补足体积。检查澄清度、pH 和 EC。切勿混合浓缩液。",
     "solver.farmer.directVolume": "单罐终体积 {volume}。预留空间，溶解后补水至刻度。",
     "solver.farmer.feedRatio": "每 1,000 L 最终溶液用量 {dose}",

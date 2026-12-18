@@ -65,6 +65,7 @@ export function buildNutrientSolutionPayload({
   liters,
   waterProfile,
   waterMgPerL,
+  waterSampleName,
   roMgPerL,
   osmosisPercent,
   allowedFertilizers,
@@ -140,6 +141,7 @@ export function buildSolvePayload({
     ...solverPolicyFields({ nutrientLimits, inventoryOptions, solutionChemistry, fertilizerPrices, fertilizerStock }),
     water_profile: {
       mg_per_l: waterMgPerL,
+      ...(waterSampleName ? { sample_name: waterSampleName } : {}),
       osmosis_percent: osmosisPercent,
       ...(roMgPerL == null ? {} : { ro_mg_per_l: roMgPerL }),
     },

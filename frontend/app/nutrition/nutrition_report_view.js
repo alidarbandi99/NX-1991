@@ -43,7 +43,20 @@ export function renderFarmerReportSection(parent,section,locale) {
   block.append(el(expandable?"summary":"h4",section.title));
   if(expandable)block.open=section.key==="warnings"||section.key==="comparison";
   for(const line of section.leadLines||[])if(line)block.append(el("p",line,"nutrition-report-lead"));
-  if(section.headers&&section.rows?.length)block.append(renderTable(section));
+  if(section.ratios){
+    const chart=el("div",null,"nutrition-alignment");
+    const max=Math.max(200,...section.ratios.map(r=>r.percent??0));
+    for(const item of section.ratios){
+      const row=el("div",null,"nutrition-alignment-row");
+      const track=el("div",null,"nutrition-alignment-track");
+      const fill=el("span",null,"nutrition-alignment-fill");
+      const marker=el("span",null,"nutrition-alignment-marker");
+      marker.style.insetInlineStart=`${10000/max}%`;
+      if(item.percent!==null){fill.style.width=`${Math.max(0,item.percent)/max*100}%`;fill.dataset.deviation=String(!item.exact||Math.abs(item.percent-100)>10);}
+      track.append(fill,marker);row.append(el("span",item.label),track,el("span",item.display));chart.append(row);
+    }
+    block.append(chart);
+  }else if(section.headers&&section.rows?.length)block.append(renderTable(section));
   for(const line of section.lines||[])if(line)block.append(el("p",line));
   for(const child of section.children||[])renderFarmerReportSection(block,child,locale);
   parent.append(block);

@@ -665,7 +665,10 @@ def reviewed_budget_preview(recipe, evidence, *, ferts, mm, water_profile_data):
     """Manual one-batch what-if. Only documented fertilizer-equivalent masses
     for this batch are admissible. No access to other owners or their history.
     """
-    if set(evidence) - {"field_id", "period", "confirmed", "water", "soil", "tissue", "reference"} or evidence.get("confirmed") is not True:
+    def identity(value):
+        return isinstance(value, str) and 1 <= len(value.strip()) <= 200
+
+    if not isinstance(evidence, dict) or set(evidence) - {"field_id", "period", "confirmed", "water", "soil", "tissue", "reference"} or evidence.get("confirmed") is not True:
         raise ValueError("Confirm the sample and batch scope")
     original = recipe["targets"]
     adjusted = dict(original)
@@ -677,7 +680,7 @@ def reviewed_budget_preview(recipe, evidence, *, ferts, mm, water_profile_data):
         from .chemistry import ALLOWED_WATER_KEYS
 
         sample = evidence["water"]
-        if not isinstance(sample, dict) or sample.get("schema") != "water-assay-v1" or not sample.get("sample"):
+        if not isinstance(sample, dict) or sample.get("schema") != "water-assay-v1" or not identity(sample.get("sample")):
             raise ValueError("Invalid water assay")
         values = sample.get("mg_per_l")
         if not isinstance(values, dict) or "KH" in values or set(values) - ALLOWED_WATER_KEYS:
@@ -712,10 +715,12 @@ def reviewed_budget_preview(recipe, evidence, *, ferts, mm, water_profile_data):
 
     if "soil" in evidence:
         layer = evidence["soil"]
-        if not isinstance(layer, dict) or layer.get("field_id") != evidence["field_id"] or not layer.get("sample"):
+        if not isinstance(layer, dict) or layer.get("field_id") != evidence["field_id"] or not identity(layer.get("sample")):
             raise ValueError("Soil field or sample mismatch")
         if layer.get("schema") != "soil-mineral-v1" or layer.get("status") != "measured_layer":
             raise ValueError("Measured mineral N inventory required")
+        if any(type(layer.get(k)) not in (int, float) for k in ("area_ha", "batch_fraction")):
+            raise ValueError("Soil allocation must be numeric")
         area = non_negative_float(layer.get("area_ha"), "area_ha")
         fraction = non_negative_float(layer.get("batch_fraction"), "batch_fraction")
         stock = layer.get("kg_n_per_ha")
@@ -724,11 +729,12 @@ def reviewed_budget_preview(recipe, evidence, *, ferts, mm, water_profile_data):
         for species, mass in stock.items():
             if type(mass) not in (int, float):
                 raise ValueError("Invalid soil mass")
+            non_negative_float(mass, species)
             if mass:
                 credit({"NO3_N": "N_NO3", "NH4_N": "N_NH4"}[species], mass * area * fraction * 1000)
     if "tissue" in evidence:
         leaf = evidence["tissue"]
-        if not isinstance(leaf, dict) or leaf.get("schema") != "tissue-assay-v1" or not leaf.get("sample") or leaf.get("spray_checked") is not True:
+        if not isinstance(leaf, dict) or leaf.get("schema") != "tissue-assay-v1" or not identity(leaf.get("sample")) or not identity(leaf.get("reference")) or leaf.get("spray_checked") is not True:
             raise ValueError("A matching uncontaminated diagnostic sample is required")
         element = leaf.get("element")
         assays = leaf.get("dry_matter_mg_per_kg")
@@ -741,6 +747,8 @@ def reviewed_budget_preview(recipe, evidence, *, ferts, mm, water_profile_data):
             raise ValueError("Only a matched sufficient sample may support a reviewed offset")
         # A leaf concentration is not a mass input. Accept only the separate,
         # documented root-fertilizer replacement equivalent for this batch.
+        if type(leaf.get("replacement_g")) not in (int, float):
+            raise ValueError("Replacement mass must be numeric")
         mass = non_negative_float(leaf.get("replacement_g"), "replacement_g")
         if not mass:
             raise ValueError("Independent replacement mass required")

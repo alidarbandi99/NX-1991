@@ -138,6 +138,11 @@ def create_solver_router(
         recipe, water_profile_data = _solve_inputs(payload)
         if payload.advisory_nutrient_bounds:
             recipe["advisory_nutrient_bounds"] = True
+        sample_name = (water_profile_data or {}).get("sample_name")
+        if sample_name is not None and not isinstance(sample_name, str):
+            raise HTTPException(status_code=400, detail="Invalid water sample name")
+        if water_profile_data is not None:
+            water_profile_data.pop("sample_name", None)
         stock_acid = payload.auto_stock_acid
         settings = nutrition_stock_settings(payload.stock_settings) if payload.stock_settings is not None else None
         try:
@@ -157,7 +162,7 @@ def create_solver_router(
             record_solver_history(
                 recipe=recipe, result_data=history_result, water_profile_data=water_profile_data,
                 materials=materials, masses=masses, compute_solution=compute_solution,
-                resolve_water=_resolved_history_water_profile, effective_solver_history_limit=effective_solver_history_limit,
+                resolve_water=lambda profile: {**_resolved_history_water_profile(profile), **({"sample_name": sample_name.strip()} if sample_name and sample_name.strip() else {})}, effective_solver_history_limit=effective_solver_history_limit,
                 solver_history_path=solver_history_path,
             )
         except Exception:

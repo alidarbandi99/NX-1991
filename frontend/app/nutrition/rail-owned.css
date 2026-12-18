@@ -44,8 +44,8 @@
   color: var(--app-text);
   cursor: pointer;
   font-size: var(--text-xs);
-  font-weight: var(--ag-type-weight-800, 800);
-  letter-spacing: var(--ag-type-tracking-0d08em, 0.08em);
+  font-weight: var(--ag-type-weight-800);
+  letter-spacing: var(--ag-type-tracking-0d08em);
   list-style-position: inside;
   text-transform: uppercase;
 }
@@ -159,7 +159,7 @@
   color: var(--app-config-badge-text);
   background: color-mix(in srgb, var(--app-teal) 18%, transparent);
   font-size: var(--text-xs);
-  font-weight: var(--ag-type-weight-800, 800);
+  font-weight: var(--ag-type-weight-800);
   text-transform: uppercase;
 }
 
@@ -197,7 +197,7 @@
   min-width: 0;
   color: var(--app-muted);
   font-size: var(--text-xs);
-  font-weight: var(--ag-type-weight-700, 700);
+  font-weight: var(--ag-type-weight-700);
 }
 
 .nutrition-history-control input {

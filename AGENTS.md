@@ -30,7 +30,7 @@
 ## Laboratory and nutrition ownership
 
 - Nutrition exclusively owns its source water, scientific formulation and scientific stock preparation. Industrial is independent; its scientific engine will be designed later. No runtime connection, shared scientific state, compatibility wrapper, or reverse data flow is authorized. No Nutrition-to-Industrial interface or schema exists. A future, explicitly owner-authorized numeric-only export contract may be designed separately; no transport, consumer registration, activation or automatic execution is permitted. Independent equipment protections remain mandatory.
-- Nutrition accepts only its own inputs. No soil or tissue bridge, disabled control, payload field or external scientific context exists; any future contract requires explicit owner authorization. Preserve independent laboratory reports.
+- Nutrition owns all inputs. Owner-authorized exception: optional, default-off, user-selected versioned JSON copies from soil and tissue (and water assay import), validated by Nutrition for a disposable direct preview only. No imports, live calls, shared state, automatic application or dependency on laboratory availability. Preserve independent laboratory reports.
 - All other inter-domain data/control bridges are forbidden. Public API status does not authorize a bridge. Independent page navigation is allowed.
 
 ## Product UI and engineering

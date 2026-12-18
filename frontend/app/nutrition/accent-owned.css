@@ -1,3 +1,3 @@
 @media screen {
-#nutritionOverview { --ag-module-accent: var(--ag-green); }
+#nutritionOverview { --ag-module-accent: var(--ag-nutrition-dashboard-accent); }
 }

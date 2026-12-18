@@ -111,6 +111,7 @@ export function createNutritionWaterViews({
           if (!sample || sample.size > 2000000) throw new Error(text("invalid"));
           const data = JSON.parse(await sample.text());
           if (ticket !== revision) return;
+          if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(text("invalid"));
           if (owner === "water") evidence.water = {schema:data.schema,sample:data.sample,mg_per_l:data.mg_per_l,kh_dkh:data.kh_dkh};
           if (owner === "soil") evidence.soil = {
             schema:data.schema, sample:data.sample_metadata?.lab_number,
@@ -136,8 +137,8 @@ export function createNutritionWaterViews({
         }
         for (const warning of report.nutrient_diagnostics.feasibility.warnings) result.append(node("p","",[warning.element,warning.code].filter(Boolean).join(" · ")));
         for (const dose of report.fertilizers) result.append(node("p","",dose.name+" · "+solver.formatBudgetDose(dose)));
-      } catch (error) {
-        if (ticket === revision) result.textContent = text("invalid")+" · "+error.message;
+      } catch {
+        if (ticket === revision) result.textContent = text("invalid");
       } finally { preview.disabled = false; }
     });
   }
