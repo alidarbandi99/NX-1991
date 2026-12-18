@@ -85,8 +85,6 @@ def create_solver_router(
 
     @router.post("/solve/budget-preview", response_model=SolveResponse)
     def budget_preview(payload: SolveRequest, evidence: dict) -> dict:
-        if "water" in evidence:
-            raise HTTPException(status_code=400, detail="Use the private nutrition water input; laboratory water assays are not accepted")
         if payload.stock_settings or payload.auto_stock_acid or payload.advisory_nutrient_bounds or payload.balance_farmer_draft or payload.evaluate_remedies:
             raise HTTPException(status_code=400, detail="Only direct diagnostic previews are supported")
         recipe, water = _solve_inputs(payload)
