@@ -94,7 +94,7 @@
 }
 
 .context-tool-grid .context-tool[data-accent="violet"]::before {
-  background: var(--app-solver);
+  background: var(--ag-violet);
 }
 
 .context-tool-grid .context-tool:disabled::before {

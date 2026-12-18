@@ -44,3 +44,5 @@ def diagnostic_profiles() -> dict:
 def diagnostic_result(payload: DiagnosisRequest) -> dict:
     with request_input_errors():
         return diagnose(payload)
+
+DOMAIN_NAME = 'tissue'

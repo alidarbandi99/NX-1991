@@ -65,7 +65,7 @@ export function mountHomeV3({i18n,getReading,getLabEvidence,getFieldLog}) {
     for(const suffix of ["Npk","NShare","PShare","KShare"])from("homeV3"+suffix,"dashboard"+suffix);
     q("homeV3Donut").replaceChildren(...[...q("dashboardDonut").children].map(dot=>dot.cloneNode(true)));
     const evidence=getLabEvidence();
-    for(const [target,source,available] of [["homeV3WaterLab","dashboardWaterLabMetric",evidence.water],["homeV3Soil","dashboardSoilMetric",evidence.soil],["homeV3Tissue","dashboardTissueMetric",evidence.tissue]]){
+    for(const [target,source,available] of [["homeV3Soil","dashboardSoilMetric",evidence.soil],["homeV3Tissue","dashboardTissueMetric",evidence.tissue]]){
       const value=available?q(source).textContent:"—";set(target,value);q(target).title=value;
     }
     renderTrend();

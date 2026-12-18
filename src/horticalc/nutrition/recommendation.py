@@ -2,6 +2,8 @@
 
 import math
 
+from horticalc.data_contract import read_numeric_document
+
 from .material_quality import audit_material, material_family
 from .nutrient_diagnostics import target_deltas as target_deltas
 from .public_v1 import delivery_snapshot_v1
@@ -665,22 +667,15 @@ def reviewed_budget_preview(recipe, evidence, *, ferts, mm, water_profile_data):
     """Manual one-batch what-if. Only documented fertilizer-equivalent masses
     for this batch are admissible. No access to other owners or their history.
     """
-    def identity(value):
-        return isinstance(value, str) and 1 <= len(value.strip()) <= 200
-
-    if not isinstance(evidence, dict) or set(evidence) - {"field_id", "period", "confirmed", "soil", "tissue", "reference"} or evidence.get("confirmed") is not True:
-        raise ValueError("Confirm the sample and batch scope")
+    if not isinstance(evidence, dict) or set(evidence) != {"confirmed", "credits"} or evidence.get("confirmed") is not True:
+        raise ValueError("Confirm the batch credits")
+    batches = evidence["credits"]
+    if not isinstance(batches, list) or not 1 <= len(batches) <= 2:
+        raise ValueError("Invalid batch credits")
     original = recipe["targets"]
     adjusted = dict(original)
     credits = {}
     liters = recipe["liters"]
-    if not any(k in evidence for k in ("soil", "tissue")):
-        raise ValueError("No assay selected")
-    if "soil" in evidence or "tissue" in evidence:
-        for key in ("field_id", "period", "reference"):
-            value = evidence.get(key)
-            if not isinstance(value, str) or not 1 <= len(value.strip()) <= 200:
-                raise ValueError("Field, allocation period and calibration reference are required")
 
     def credit(key, grams):
         dose = non_negative_float(grams, key) * 1000 / liters
@@ -688,53 +683,22 @@ def reviewed_budget_preview(recipe, evidence, *, ferts, mm, water_profile_data):
         if key in ("N_NO3", "N_NH4") and "N_total" in original:
             targets = ["N_total", key] if key in original else ["N_total"]
         if key == "N_total" and any(n in original for n in ("N_NO3", "N_NH4", "N_UREA")):
-            raise ValueError("Cannot infer fertilizer N forms from foliar N")
+            raise ValueError("Cannot infer fertilizer N forms from total N")
         for target in targets:
             if target not in adjusted or adjusted[target] < dose:
                 raise ValueError("Replacement lacks a matching target or exceeds the remaining budget")
             adjusted[target] -= dose
             credits[target] = credits.get(target, 0) + dose
 
-    if "soil" in evidence:
-        layer = evidence["soil"]
-        if not isinstance(layer, dict) or layer.get("field_id") != evidence["field_id"] or not identity(layer.get("sample")):
-            raise ValueError("Soil field or sample mismatch")
-        if layer.get("schema") != "soil-mineral-v1" or layer.get("status") != "measured_layer":
-            raise ValueError("Measured mineral N inventory required")
-        if any(type(layer.get(k)) not in (int, float) for k in ("area_ha", "batch_fraction")):
-            raise ValueError("Soil allocation must be numeric")
-        area = non_negative_float(layer.get("area_ha"), "area_ha")
-        fraction = non_negative_float(layer.get("batch_fraction"), "batch_fraction")
-        stock = layer.get("kg_n_per_ha")
-        if not area or not 0 < fraction <= 1 or not isinstance(stock, dict) or not stock or set(stock) - {"NO3_N", "NH4_N"}:
-            raise ValueError("Specify measured N, area and calibrated fraction for just this batch")
-        for species, mass in stock.items():
-            if type(mass) not in (int, float):
-                raise ValueError("Invalid soil mass")
-            non_negative_float(mass, species)
-            if mass:
-                credit({"NO3_N": "N_NO3", "NH4_N": "N_NH4"}[species], mass * area * fraction * 1000)
-    if "tissue" in evidence:
-        leaf = evidence["tissue"]
-        if not isinstance(leaf, dict) or leaf.get("schema") != "tissue-assay-v1" or not identity(leaf.get("sample")) or not identity(leaf.get("reference")) or leaf.get("spray_checked") is not True:
-            raise ValueError("A matching uncontaminated diagnostic sample is required")
-        element = leaf.get("element")
-        assays = leaf.get("dry_matter_mg_per_kg")
-        if element not in ("N", "P", "K", "Ca", "Mg", "S", "B", "Fe", "Mn", "Cu", "Zn", "Mo") or not isinstance(assays, dict):
-            raise ValueError("Unsupported tissue measurement")
-        value = assays.get(element)
-        if type(value) not in (int, float) or not 0 <= value <= 1e6:
-            raise ValueError("Missing or invalid dry matter assay")
-        if not isinstance(leaf.get("status_by_element"), dict) or leaf["status_by_element"].get(element) != "sufficient":
-            raise ValueError("Only a matched sufficient sample may support a reviewed offset")
-        # A leaf concentration is not a mass input. Accept only the separate,
-        # documented root-fertilizer replacement equivalent for this batch.
-        if type(leaf.get("replacement_g")) not in (int, float):
-            raise ValueError("Replacement mass must be numeric")
-        mass = non_negative_float(leaf.get("replacement_g"), "replacement_g")
-        if not mass:
-            raise ValueError("Independent replacement mass required")
-        credit("N_total" if element == "N" else element, mass)
+    allowed = {"N_total", "N_NO3", "N_NH4", "P", "K", "Ca", "Mg", "S", "B", "Fe", "Mn", "Cu", "Zn", "Mo"}
+    for batch in batches:
+        grams = read_numeric_document(batch, schema="element-batch-credit-v1", field="grams")
+        if set(grams) - allowed:
+            raise ValueError("Invalid elemental batch credits")
+        for element, mass in grams.items():
+            if mass <= 0:
+                raise ValueError("Invalid elemental mass")
+            credit(element, mass)
     if "N_total" in adjusted and sum(adjusted.get(n, 0) for n in ("N_NO3","N_NH4","N_UREA")) > adjusted["N_total"] + 1e-8:
         raise ValueError("Remaining N forms exceed total nitrogen")
     result = solve_nutrition({**recipe, "targets": adjusted}, ferts=ferts, mm=mm, water_profile_data=water_profile_data)

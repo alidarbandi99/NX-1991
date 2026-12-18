@@ -1,6 +1,6 @@
 import { materialLabel, compactFertilizerLabel, fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
 import { createElement, createButton, dispatchControlEvent } from "../dom.js";
-import { roundDisplaySignificant } from "../formatting.js";
+import { formatLocalizedNumber, roundDisplaySignificant } from "../formatting.js";
 
 export function createFertilizerPicker({
   solverAllowedCount, solverAllowedFertilizersSelect, solverAllowedFertilizers,
@@ -15,8 +15,9 @@ export function createFertilizerPicker({
     }
     const visibleCount = getVisibleSolverAllowedOptions().length;
     const selectedCount = solverAllowedFertilizers.length;
-    const suffix = solverAllowedFilter.trim() ? t("status.visibleSuffix", { count: visibleCount }) : "";
-    solverAllowedCount.textContent = t("status.selectedCount", { count: selectedCount, suffix });
+    const fmt = count => formatLocalizedNumber(count, i18n.getLocale(), {maximumFractionDigits:0});
+    const suffix = solverAllowedFilter.trim() ? t("status.visibleSuffix", { count: fmt(visibleCount) }) : "";
+    solverAllowedCount.textContent = t("status.selectedCount", { count: fmt(selectedCount), suffix });
   }
 
   function solverAllowedMatchesFilter(fert) {
@@ -71,7 +72,7 @@ export function createFertilizerPicker({
       const fullLabel = materialLabel(identity, locale);
       const assay = (fullLabel?.split(" — ").slice(1).join(" — ") || "")
         .replace(/\s*\[fert-[^\]]+\]/g, "")
-        .replace(/(\d+\.\d+)%/g, (_, value) => String(roundDisplaySignificant(Number(value), 4)) + "%");
+        .replace(/(\d+(?:\.\d+)?)%/g, (_, value) => formatLocalizedNumber(roundDisplaySignificant(Number(value), 4), locale, {maximumSignificantDigits:4,useGrouping:false}) + "%");
       const formula = identity?.formula || "";
       const detail = [formula && !chemical.includes(formula) ? formula : "", assay];
       if (labels.get(chemical) > 1) detail.push(identity?.catalogue_name || name);

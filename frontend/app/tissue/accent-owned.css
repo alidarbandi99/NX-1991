@@ -1,3 +1,6 @@
+:root {
+  --ag-tissue: var(--ag-violet);
+}
 @media screen {
 #plantTissueDialog { --ag-module-accent: var(--ag-tissue); }
 }

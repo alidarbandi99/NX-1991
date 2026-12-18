@@ -20,8 +20,6 @@
   --col-width-standard: 4.6rem;
   --workspace-form-measure: 72rem;
   --workspace-comparison-measure: 96rem;
-  --solver-settings-measure: 64rem;
-  --solver-number-field-measure: 10rem;
   --app-ui-scale: 1;
 
   background-color: var(--ag-background);

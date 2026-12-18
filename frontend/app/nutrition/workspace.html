@@ -1,0 +1,907 @@
+<template data-owner-target="module-directory" data-owner-order="60"><button type="button" class="dash-module-card dash-module-green" data-dashboard-route="solver" data-route-view="nutrition"><svg class="module-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs><radialGradient id="mod-nutrition-a" cx=".66" cy=".57" r=".75"><stop stop-color="var(--ag-green)" stop-opacity=".25"/><stop offset="1" stop-color="var(--ag-background)" stop-opacity="0"/></radialGradient><linearGradient id="mod-nutrition-b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--ag-green)" stop-opacity=".9"/><stop offset=".55" stop-color="var(--ag-green)" stop-opacity=".25"/><stop offset="1" stop-color="var(--ag-background)"/></linearGradient><linearGradient id="mod-nutrition-m" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--ag-surface)"/><stop offset=".35" stop-color="var(--ag-muted)"/><stop offset=".55" stop-color="var(--ag-text)"/><stop offset="1" stop-color="var(--ag-surface)"/></linearGradient></defs><g transform="scale(5.3333333333)"><rect width="360" height="202.5" fill="url(#mod-nutrition-a)"/><g transform="translate(190 13)"><path d="M0 128Q-4 79 14 40" fill="none" stroke="var(--ag-green)" stroke-width="5"/><path d="M2 84C-45 77 -61 51 -61 20C-22 22 3 43 2 84ZM12 58C13 21 41 4 78 0C76 34 52 60 12 58Z" fill="url(#mod-nutrition-b)" stroke="var(--ag-green)" stroke-width="1.6"/><path d="M2 84L-47 31M12 58L66 10M0 126Q-22 148 -35 184M0 126Q23 150 43 182M0 126L0 185M-19 152l-24 10M22 152l29 9" fill="none" stroke="var(--ag-green)" stroke-width="1.8" stroke-linecap="round"/></g><g transform="translate(28 63)" stroke="var(--ag-cyan)" stroke-width="1.4"><rect x="0" y="0" width="103" height="89" rx="9" fill="var(--ag-surface)"/><rect x="10" y="10" width="83" height="18" rx="3" fill="var(--ag-background)"/><path d="M17 22l11 -5 11 4 12 -7 11 3 15 -3" fill="none" stroke="var(--ag-green)"/><rect x="10" y="35" width="25" height="19" rx="3" fill="var(--ag-background)"/><text x="22.5" y="48" fill="var(--ag-cyan)" stroke="none" font-size="var(--ag-type-size-11px)" font-family="var(--ag-font-latin)" text-anchor="middle">N</text><rect x="38" y="35" width="25" height="19" rx="3" fill="var(--ag-background)"/><text x="50.5" y="48" fill="var(--ag-green)" stroke="none" font-size="var(--ag-type-size-11px)" font-family="var(--ag-font-latin)" text-anchor="middle">P</text><rect x="66" y="35" width="25" height="19" rx="3" fill="var(--ag-background)"/><text x="78.5" y="48" fill="var(--ag-amber)" stroke="none" font-size="var(--ag-type-size-11px)" font-family="var(--ag-font-latin)" text-anchor="middle">K</text><rect x="10" y="58" width="25" height="19" rx="3" fill="var(--ag-background)"/><text x="22.5" y="71" fill="var(--ag-violet)" stroke="none" font-size="var(--ag-type-size-11px)" font-family="var(--ag-font-latin)" text-anchor="middle">Ca</text><rect x="38" y="58" width="25" height="19" rx="3" fill="var(--ag-background)"/><text x="50.5" y="71" fill="var(--ag-blue)" stroke="none" font-size="var(--ag-type-size-11px)" font-family="var(--ag-font-latin)" text-anchor="middle">Mg</text><rect x="66" y="58" width="25" height="19" rx="3" fill="var(--ag-background)"/><text x="78.5" y="71" fill="var(--ag-danger)" stroke="none" font-size="var(--ag-type-size-11px)" font-family="var(--ag-font-latin)" text-anchor="middle">S</text></g><path d="M131 105Q153 105 168 119" fill="none" stroke="var(--ag-cyan)" stroke-dasharray="3 4" stroke-width="2"/><circle cx="278" cy="77" r="17" fill="var(--ag-background)" stroke="var(--ag-cyan)" stroke-width="1.6"/><text x="278" y="81" text-anchor="middle" font-size="var(--ag-type-size-12px)" font-family="var(--ag-font-latin)" fill="var(--ag-cyan)">N</text><circle cx="302" cy="112" r="17" fill="var(--ag-background)" stroke="var(--ag-amber)" stroke-width="1.6"/><text x="302" y="116" text-anchor="middle" font-size="var(--ag-type-size-12px)" font-family="var(--ag-font-latin)" fill="var(--ag-amber)">K</text><circle cx="271" cy="150" r="17" fill="var(--ag-background)" stroke="var(--ag-violet)" stroke-width="1.6"/><text x="271" y="154" text-anchor="middle" font-size="var(--ag-type-size-12px)" font-family="var(--ag-font-latin)" fill="var(--ag-violet)">Ca</text></g></svg>
+            <svg class="dash-icon mobile-module-icon" aria-hidden="true"><use href="#home-leaf"></use></svg>
+            <span class="mobile-module-label"><strong data-i18n="home.nutrition">Nutrition Engine</strong><small data-i18n="home.nutritionDetail">Fertilizer recipe · EC</small></span>
+            <svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
+          </button></template>
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="nutrition-tanks" viewBox="0 0 24 24"><rect x="3" y="6" width="7" height="14" rx="2"/><rect x="14" y="6" width="7" height="14" rx="2"/><path d="M5 3h3m8 0h3M6.5 3v3m11-3v3M3 13h7m4 0h7M10 17h4"/></symbol>
+      <symbol id="nutrition-ph" viewBox="0 0 24 24"><path d="M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13Z"/><path d="M9 15h6m-3-3v6"/></symbol>
+      <symbol id="nutrition-prep-acid" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7L4 19a1.4 1.4 0 0 0 1 2h14a1.4 1.4 0 0 0 1-2l-6-9V3M7 16h10"/><path d="M10 13h4"/></symbol>
+      <symbol id="nutrition-price" viewBox="0 0 24 24"><path d="M3 5h11l7 7-9 9-9-9V5Z"/><circle cx="7.5" cy="9" r="1.5"/><path d="m13 12 4 4"/></symbol>
+</svg>
+<template data-owner-target="bottom-navigation" data-owner-order="40"><button type="button" class="dash-tab" data-dashboard-route="solver" data-navigation-tab="solver"  data-route-view="solver" data-route-mobile="nutrition"><svg class="dash-icon" aria-hidden="true"><use href="#home-leaf"></use></svg><span data-i18n="home.nutrition">Nutrition</span></button></template>
+    <link rel="stylesheet" href="app/nutrition/base-owned.css" />
+    <link rel="stylesheet" href="app/nutrition/solver-base.css?v=1" />
+    <link rel="stylesheet" href="app/nutrition/rail-owned.css" />
+    <link rel="stylesheet" href="app/nutrition/component-owned.css" />
+    <link rel="stylesheet" href="app/nutrition/responsive-domain.css" />
+    <link rel="stylesheet" href="app/nutrition/responsive-owned.css" />
+    <link rel="stylesheet" href="app/nutrition/stocks.css" />
+    <link rel="stylesheet" href="app/nutrition/nutrition-overview.css?v=scientific-dark-11" />
+    <link rel="stylesheet" href="app/nutrition/detail-workspaces-domain.css" />
+    <link rel="stylesheet" href="app/nutrition/detail-report.css?v=1" />
+    <link rel="stylesheet" href="app/nutrition/nutrition-atlas-skin.css?v=scientific-dark-7" />
+    <link rel="stylesheet" href="app/nutrition/agrinest-global-skin-domain.css" />
+    <link rel="stylesheet" href="app/nutrition/accent-owned.css" />
+    <link rel="stylesheet" href="app/nutrition/agrinest-dialogs-domain.css" />
+<template data-owner-target="batch-volume">
+            <label class="rail-config-liters" for="configLiters" id="configLitersStatus" data-workspace-owner="nutrition">
+              <span data-i18n="config.solutionLiters">NS:</span>
+              <input id="configLiters" type="text" inputmode="decimal" value="10" aria-label="Nutrient solution volume" data-i18n-aria-label="config.solutionLiters" />
+              <span id="configVolumeUnitSymbol" aria-hidden="true">L</span>
+            </label>
+</template>
+<template data-owner-target="rail-workflow">
+        <section class="rail-card rail-workflow" data-workspace-owner="nutrition" aria-label="Main controls" data-i18n-aria-label="aria.workflow" data-testid="workflow-nav">
+          <div class="rail-card-heading">
+            <span data-i18n="workflow.menu">Main menu</span>
+          </div>
+          <nav class="workflow-nav" aria-label="Workflow steps" data-i18n-aria-label="aria.workflowSteps">
+            <button class="workflow-step workflow-step--editor" type="button" data-shell-view="editor" data-testid="workflow-editor">
+              <span class="workflow-step-index" aria-hidden="true">
+                <svg class="app-icon"><use href="#icon-editor"></use></svg>
+              </span>
+              <span class="workflow-step-copy">
+                <span class="workflow-step-title" data-i18n="workflow.editor">Fertilizer editor</span>
+                <span class="workflow-step-hint" data-i18n="workflow.editorHint">Manage fertilizer database</span>
+              </span>
+              <span class="workflow-step-arrow" aria-hidden="true">›</span>
+            </button>
+            <button class="workflow-step" type="button" data-shell-view="water" data-testid="workflow-water">
+              <span class="workflow-step-index" aria-hidden="true">
+                <svg class="app-icon"><use href="#icon-water"></use></svg>
+              </span>
+              <span class="workflow-step-copy">
+                <span class="workflow-step-title" data-i18n="workflow.water">Water analysis</span>
+                <span class="workflow-step-hint" data-i18n="workflow.waterHint">Profiles and RO water</span>
+              </span>
+              <span class="workflow-step-arrow" aria-hidden="true">›</span>
+            </button>
+            <button class="workflow-step is-active" type="button" data-shell-view="fertilizers" data-testid="workflow-fertilizers">
+              <span class="workflow-step-index" aria-hidden="true">
+                <svg class="app-icon"><use href="#icon-calculator"></use></svg>
+              </span>
+              <span class="workflow-step-copy">
+                <span class="workflow-step-title" data-i18n="workflow.calculator">Calculator</span>
+                <span class="workflow-step-hint" data-i18n="workflow.calculatorHint">Build recipe manually</span>
+              </span>
+              <span class="workflow-step-arrow" aria-hidden="true">›</span>
+            </button>
+            <button class="workflow-step" type="button" data-shell-view="stocks" data-testid="workflow-stocks">
+              <span class="workflow-step-index" aria-hidden="true">
+                <svg class="app-icon"><use href="#icon-components"></use></svg>
+              </span>
+              <span class="workflow-step-copy">
+                <span class="workflow-step-title" data-i18n="stock.title">Stock solutions</span>
+                <span class="workflow-step-hint" data-i18n="workflow.stocksHint">Prepare A/B/C from your recipe</span>
+              </span>
+              <span class="workflow-step-arrow" aria-hidden="true">›</span>
+            </button>
+            <button class="workflow-step workflow-step--solver" type="button" data-shell-view="solver" data-testid="workflow-solver">
+              <span class="workflow-step-index" aria-hidden="true">
+                <svg class="app-icon"><use href="#icon-solver"></use></svg>
+              </span>
+              <span class="workflow-step-copy">
+                <span class="workflow-step-title" data-i18n="workflow.solver">Solver</span>
+                <span class="workflow-step-hint" data-i18n="workflow.solverHint">Solve target profile automatically</span>
+              </span>
+              <span class="workflow-step-arrow" aria-hidden="true">›</span>
+            </button>
+          </nav>
+          <details class="rail-guide" data-testid="workflow-guide">
+            <summary data-i18n="workflow.shortGuide">Quick workflow</summary>
+            <ol class="rail-guide-list">
+              <li><strong data-i18n="workflow.guide.editor">Create or load your own fertilizers in the fertilizer editor.</strong></li>
+              <li><strong data-i18n="workflow.guide.water">Configure your water analysis.</strong></li>
+              <li><strong data-i18n="workflow.guide.calculator">Build recipes manually in the calculator.</strong></li>
+              <li><strong data-i18n="workflow.guide.solver">Or let the solver solve them for you.</strong></li>
+            </ol>
+          </details>
+        </section>
+</template>
+<template data-owner-target="rail-results">
+        <section class="rail-card rail-history" data-workspace-owner="nutrition" aria-label="Solver history" data-i18n-aria-label="history.title" data-testid="solver-history-card">
+          <details id="solverHistoryCard" open>
+            <summary>
+              <span data-i18n="history.title">Solver history</span>
+              <span id="solverHistoryCount" class="rail-history-count">0</span>
+            </summary>
+            <details class="nutrition-history-settings">
+              <summary data-i18n="config.settings">Settings</summary>
+              <label class="nutrition-history-control" for="solverHistoryLimit">
+                <span data-i18n="history.limitLabel">Solver history limit</span>
+                <input id="solverHistoryLimit" type="number" min="0" max="10000" step="1" value="1000" />
+              </label>
+              <button id="clearSolverHistory" class="btn btn--outline" type="button" data-i18n="history.clear">Clear history</button>
+              <span id="solverHistorySettingsStatus" class="inline-hint" aria-live="polite"></span>
+            </details>
+            <div id="solverHistoryList" class="rail-history-list" role="list"></div>
+            <p id="solverHistoryEmpty" class="rail-history-empty" data-i18n="history.empty">No solver runs saved yet.</p>
+          </details>
+        </section>
+        <details id="liveMetricsPane" data-workspace-owner="nutrition" class="rail-card rail-metrics" open>
+          <summary class="live-bar-heading">
+            <span data-i18n="live.title">Live results</span>
+          </summary>
+          <div class="live-bar" aria-label="Live results" data-i18n-aria-label="aria.liveResults" data-testid="live-bar">
+          <div class="live-metric live-metric--npk">
+            <span data-i18n="live.npkTotal">NPK total (%)</span>
+            <strong id="npkAllPct">-</strong>
+          </div>
+          <div class="live-metric-row" aria-label="NPK metrics" data-i18n-aria-label="aria.npkMetrics">
+            <div class="live-metric live-metric--pnorm live-metric--compact">
+              <span data-i18n="live.npkPNorm">NPK P-normalized</span>
+              <strong id="npkPNorm">-</strong>
+            </div>
+            <div class="live-metric live-metric--ratio live-metric--compact">
+              <span data-i18n="live.npkRatio">NPK ratio (%)</span>
+              <strong id="npkNpkPct">-</strong>
+            </div>
+          </div>
+          <div class="live-metric live-metric--camg">
+            <span data-i18n="live.caMgRatio">Ca:Mg ratio (mg/L)</span>
+            <strong id="caMgRatio">-</strong>
+          </div>
+          <div class="live-ec">
+            <div class="metric-title" data-i18n="live.ec">EC (mS/cm)</div>
+            <div class="ec-lines">
+              <div class="ec-line ec-primary">
+                <span class="ec-temp">25&nbsp;°C</span>
+                <span class="ec-pair">
+                  <span class="ec-label" data-i18n="live.solution">Solution</span>
+                  <strong class="ec-value" id="ec25Value">—</strong>
+                </span>
+                <span class="ec-pair">
+                  <span class="ec-label" data-i18n="live.water">Water</span>
+                  <strong class="ec-value muted" id="ecWater25Value">—</strong>
+                </span>
+              </div>
+              <div class="ec-line">
+                <span class="ec-temp">18&nbsp;°C</span>
+                <span class="ec-pair">
+                  <span class="ec-label" data-i18n="live.solution">Solution</span>
+                  <strong class="ec-value" id="ec18Value">—</strong>
+                </span>
+                <span class="ec-pair">
+                  <span class="ec-label" data-i18n="live.water">Water</span>
+                  <strong class="ec-value muted" id="ecWater18Value">—</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="live-ion-ratios">
+            <div class="metric-title" data-i18n="live.ionRatios">Ion ratios (mg/L)</div>
+            <div class="ion-ratio-grid" id="ionRatioList" aria-label="Ion ratios" data-i18n-aria-label="aria.ionRatios"></div>
+          </div>
+          <div class="live-meta">
+            <span id="liveLastCalc" data-i18n="status.noCalculation">No calculation yet</span>
+            <span id="stockSidebarLabel"></span>
+          </div>
+          </div>
+        </details>
+</template>
+<template data-owner-target="history-dialog">
+      <dialog id="solverHistoryDialog" class="app-detail-dialog solver-history-dialog" aria-labelledby="solverHistoryDialogTitle">
+        <div class="solver-history-dialog-heading">
+          <div>
+            <h2 id="solverHistoryDialogTitle" data-i18n="history.detailTitle">Solver run</h2>
+            <p id="solverHistoryDialogMeta" class="hint"></p>
+          </div>
+          <form method="dialog">
+            <button class="btn btn--outline btn--icon" value="close" type="submit" data-i18n-aria-label="history.close">×</button>
+          </form>
+        </div>
+        <pre id="solverHistoryDialogOutput" class="solver-history-output"></pre>
+        <div class="actions result-actions">
+          <button id="copySolverHistoryEntry" class="btn btn--outline" type="button" data-i18n="common.copyClipboard">Copy to clipboard</button>
+          <button id="restoreSolverHistoryEntry" class="btn btn--solver-primary" type="button" data-i18n="history.restore">Restore setup</button>
+          <span id="solverHistoryDialogStatus" class="inline-hint" aria-live="polite"></span>
+        </div>
+      </dialog>
+</template>
+      <section id="nutritionOverview" data-module-name="nutrition" data-settings-cards="{&quot;General&quot;: [[&quot;leaf&quot;, &quot;Cultivation Type&quot;, [[&quot;leaf&quot;, &quot;Cultivation Type&quot;, &quot;cultivation&quot;], [&quot;layers&quot;, &quot;Substrate (Coco, Perlite…)&quot;, &quot;substrate&quot;]], &quot;green&quot;], [&quot;flask&quot;, &quot;Nutrition Defaults&quot;, [[&quot;volume&quot;, &quot;Default batch volume&quot;, &quot;batch&quot;], [&quot;history&quot;, &quot;Solver history limit&quot;, &quot;history&quot;], [&quot;gear&quot;, &quot;Specialist calculation settings&quot;, &quot;nutritionExpert&quot;], [&quot;shield&quot;, &quot;Documented nutrient limits&quot;, &quot;nutritionLimits&quot;], [&quot;flask&quot;, &quot;Specialist chemistry evidence&quot;, &quot;nutritionChemistry&quot;]], &quot;blue&quot;], [&quot;bank&quot;, &quot;Fertilizer &amp; Formula Bank&quot;, [[&quot;bank&quot;, &quot;Fertilizer bank&quot;, &quot;bank&quot;], [&quot;bank&quot;, &quot;Formula bank&quot;, &quot;formulaBank&quot;]], &quot;blue&quot;]], &quot;Devices&quot;: [[&quot;gauge&quot;, &quot;Verified measurement uncertainty&quot;, [[&quot;gauge&quot;, &quot;Verified measurement uncertainty&quot;, &quot;nutritionUncertainty&quot;]], &quot;blue&quot;]], &quot;System&quot;: [[&quot;ruler&quot;, &quot;Units &amp; nutrition&quot;, [[&quot;volume&quot;, &quot;Default batch volume&quot;, &quot;batch&quot;], [&quot;bank&quot;, &quot;Solver and formula bank&quot;, &quot;bank&quot;], [&quot;bank&quot;, &quot;Formula bank&quot;, &quot;formulaBank&quot;]], &quot;cyan&quot;], [&quot;history&quot;, &quot;History &amp; records&quot;, [[&quot;history&quot;, &quot;Solver history limit&quot;, &quot;history&quot;], [&quot;history&quot;, &quot;Clear solver history&quot;, &quot;clearhistory&quot;]], &quot;green&quot;]]}" data-settings-destinations="{&quot;batch&quot;:&quot;method&quot;,&quot;history&quot;:&quot;history&quot;,&quot;clearhistory&quot;:&quot;history&quot;,&quot;cultivation&quot;:&quot;cultivation&quot;,&quot;substrate&quot;:&quot;substrates&quot;,&quot;nutritionExpert&quot;:&quot;advanced&quot;,&quot;nutritionLimits&quot;:&quot;nutrientLimits&quot;,&quot;nutritionChemistry&quot;:&quot;chemistry&quot;,&quot;nutritionUncertainty&quot;:&quot;inventory&quot;,&quot;bank&quot;:&quot;fertilizer&quot;,&quot;formulaBank&quot;:&quot;formula&quot;}" data-module-entry="index.js" data-module-services="display shell notifications i18n" data-workspace-owner="nutrition" class="is-hidden" data-panel-anchor="nutrition" aria-labelledby="nutritionTitle">
+        <header class="nutrition-toolbar">
+          <svg class="nutrition-hero-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="nutriAura" cx=".68" cy=".45" r=".62"><stop stop-color="var(--ag-green)" stop-opacity=".3"/><stop offset="1" stop-color="var(--ag-background)" stop-opacity="0"/></radialGradient>
+              <linearGradient id="nutriLeaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--ag-green)"/><stop offset=".65" stop-color="var(--ag-active)"/><stop offset="1" stop-color="var(--ag-background)"/></linearGradient>
+              <linearGradient id="nutriVein"><stop stop-color="var(--ag-cyan)"/><stop offset="1" stop-color="var(--ag-green)"/></linearGradient>
+              <linearGradient id="nutriFade"><stop stop-color="var(--ag-background)"/><stop offset=".45" stop-color="var(--ag-background)" stop-opacity=".9"/><stop offset="1" stop-color="var(--ag-background)" stop-opacity="0"/></linearGradient>
+              <pattern id="nutriGrid" width="140" height="140" patternUnits="userSpaceOnUse"><path d="M140 0H0V140" fill="none" stroke="var(--ag-cyan)" stroke-opacity=".12" stroke-width="2"/></pattern>
+            </defs>
+            <rect width="1920" height="1080" fill="url(#nutriAura)"/><rect width="1920" height="1080" fill="url(#nutriGrid)"/>
+            <g transform="translate(1250 560)" fill="none" stroke="var(--ag-cyan)" stroke-opacity=".4" stroke-width="6">
+              <ellipse rx="510" ry="260" transform="rotate(-24)"/><ellipse rx="510" ry="260" transform="rotate(38)"/><circle r="435" stroke-dasharray="10 30"/>
+              <circle cx="-420" cy="120" r="18" fill="var(--ag-cyan)"/><circle cx="380" cy="-220" r="18" fill="var(--ag-green)"/>
+            </g>
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1285 780C1300 580 1270 390 1370 190" fill="none" stroke="var(--ag-green)" stroke-width="23"/>
+              <path d="M1293 570C1130 530 1010 410 1005 225C1208 237 1326 375 1293 570Z" fill="url(#nutriLeaf)" stroke="var(--ag-green)" stroke-width="8"/>
+              <path d="M1325 420C1310 235 1458 116 1655 98C1622 295 1496 417 1325 420Z" fill="url(#nutriLeaf)" stroke="var(--ag-green)" stroke-width="8"/>
+              <path d="M1295 573L1060 290M1325 422L1587 150" fill="none" stroke="url(#nutriVein)" stroke-width="8"/>
+              <g fill="none" stroke="url(#nutriVein)" stroke-width="8" opacity=".8"><path d="M1285 770Q1215 825 1150 1010M1285 770Q1350 850 1440 1045M1285 770Q1260 940 1280 1070M1210 860L1060 950M1355 860L1535 925M1170 960L1100 1050M1390 940L1490 1030"/></g>
+              <g fill="var(--ag-surface)" stroke="var(--ag-cyan)" stroke-width="7"><circle cx="960" cy="690" r="62"/><circle cx="1600" cy="570" r="62"/><circle cx="1695" cy="795" r="62"/><path d="M1600 632L1667 741M1018 690L1210 750" fill="none"/></g>
+              <g fill="var(--ag-text)" font-family="var(--ag-font-latin)" font-size="var(--ag-type-size-56px)" font-weight="var(--ag-type-weight-700)" text-anchor="middle"><text x="960" y="710">N</text><text x="1600" y="590">P</text><text x="1695" y="815">K</text></g>
+            </g><rect width="1920" height="1080" fill="url(#nutriFade)"/>
+          </svg>
+          <span class="nutrition-icon"><svg class="dash-icon" aria-hidden="true"><use href="#home-flask"/></svg></span>
+          <div class="nutrition-hero-copy">
+            <h2 id="nutritionTitle" class="nutrition-text" data-nutrition-text="title">Nutrition Engine</h2>
+            <small data-nutrition-text="labTitle">Plant Nutrition Lab</small>
+          </div>
+          <div class="nutrition-toolbar-actions">
+            <button type="button" id="nutritionDesktopSettings" class="nutrition-toolbar-button" data-shell-view="settings" data-i18n-aria-label="config.settings" data-i18n-title="config.settings" aria-label="Settings"><svg class="dash-icon" aria-hidden="true"><use href="#home-gear"/></svg></button>
+          </div>
+        </header>
+        <div id="nutritionWorkbench">
+          <div class="nutrition-toolbar-actions nutrition-quick-actions">
+              <button type="button" class="nutrition-toolbar-button" data-nutrition-action="guide" data-nutrition-label="guide" aria-label="Nutrition guide" data-i18n-aria-label="nutritionGuide.title"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .5-1 1.2-1 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg><span data-nutrition-text="guide">Nutrition guide</span></button>
+              <button type="button" class="nutrition-toolbar-button" data-nutrition-action="history" data-nutrition-label="history"><svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 3v7h7M12 7v5l4 2"/></svg><span data-nutrition-text="history">History</span></button>
+              <button type="button" class="nutrition-toolbar-button" data-nutrition-action="report"><svg class="dash-icon" aria-hidden="true"><use href="#icon-recipe"/></svg><span data-nutrition-text="report">Report</span></button>
+          </div>
+          <div class="nutrition-status"><span class="nutrition-dot"></span><span class="nutrition-text" data-nutrition-status aria-live="polite"></span></div>
+          <div id="nutritionSections"></div>
+          <div class="nutrition-dock">
+            <button type="button" class="nutrition-blue" data-nutrition-action="checks"><svg class="dash-icon" aria-hidden="true"><use href="#home-reports"/></svg><span data-nutrition-text="checks">Checks</span></button>
+            <button type="button" class="nutrition-calculate" data-nutrition-action="calculate"><svg class="dash-icon" aria-hidden="true"><use href="#icon-calculator"/></svg><span data-nutrition-text="calculate">Calculate</span></button>
+          </div>
+        </div>
+        <section id="nutritionDetailPanel" hidden aria-labelledby="nutritionDetailTitle">
+          <header class="detail-dialog-heading"><h2 id="nutritionDetailTitle"></h2><button id="nutritionReturn" type="button" class="btn btn--outline" data-nutrition-text="close">Close</button></header>
+          <div id="nutritionDetailBody"></div>
+        </section>
+      </section>
+      <section class="block water-section is-hidden" id="waterSection" data-workspace-owner="nutrition" data-panel-anchor="water" data-testid="water-view">
+        <div class="section-heading">
+          <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-water"></use></svg></span>
+          <h2 data-i18n="water.title">Water analysis</h2>
+        </div>
+        <div class="water-content">
+          <p class="hint" data-i18n="water.hint">Save/load water profiles locally and account for the RO-water proportion.</p>
+          <div class="app-inline-flow water-flow">
+            <div>
+              <strong data-i18n="water.concentrationUnit">mg/L (approximately ppm for dilute water)</strong>
+              <p class="hint" data-i18n="water.flowHint">Use the analysis from your laboratory. Complete the formula and review water excess before printing the recipe.</p>
+            </div>
+            <button id="waterContinueToSolver" class="btn btn--solver-primary" type="button" data-i18n="water.continue">Continue to nutrient targets</button>
+          </div>
+          <div class="water-controls">
+            <div class="water-control-group">
+              <label for="waterProfileSelect" data-i18n="common.profileSelect">Select profile</label>
+              <div class="water-control-row profile-picker-row">
+                <select id="waterProfileSelect"></select>
+                <div class="profile-picker-actions">
+                  <button id="loadWaterProfile" class="btn btn--outline" type="button" data-i18n="common.load">Load</button>
+                  <button id="resetWaterProfile" class="btn btn--outline" type="button" data-i18n="common.resetDefault">Reset default</button>
+                </div>
+              </div>
+            </div>
+            <div class="water-control-group">
+              <label for="waterProfileName" data-i18n="nutritionWorkspace.sampleName">Water sample name and number</label>
+              <div class="water-control-row">
+                <input id="waterProfileName" type="text" placeholder="e.g. stadenburdenhard" data-i18n-placeholder="water.profilePlaceholder" />
+                <button id="saveWaterProfile" class="btn btn--outline" type="button" data-i18n="common.save">Save</button>
+              </div>
+            </div>
+            <div class="water-control-group water-settings">
+              <div>
+                <label for="osmosisPercent" data-i18n="water.osmosisPercent">RO-water proportion (%)</label>
+                <input id="osmosisPercent" type="text" inputmode="decimal" value="0" aria-invalid="false" aria-describedby="osmosisPercentError" />
+                <p id="osmosisPercentError" class="hint" data-i18n="water.invalidOsmosisPercent" hidden>Enter a valid RO-water proportion from 0 to 100%.</p>
+              </div>
+              <label class="toggle">
+                <input id="waterUnitToggle" type="checkbox" />
+                <span data-i18n="water.mmolToggle">mmol/L input & display</span>
+              </label>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="grid grid--form" id="waterValuesTable">
+              <caption data-i18n="water.wellAnalysis">Well or source-water analysis</caption>
+              <thead>
+                <tr>
+                  <th data-i18n="common.parameter">Parameter</th>
+                  <th data-i18n="common.value">Value</th>
+                  <th data-i18n="common.unit">Unit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- rows inserted by JS -->
+              </tbody>
+            </table>
+          </div>
+          <p class="hint" data-i18n="water.helperHint">CaCO3, °KH and S are helpers for HCO3 and SO4. Enter directly measured CO3 and HCO3 separately.</p>
+          <details id="waterSourceBreakdown" hidden>
+            <summary data-i18n="water.sourceBreakdown">Water contributions (mg/L)</summary>
+            <div class="table-wrap">
+              <table class="grid">
+                <thead><tr>
+                  <th data-i18n="common.element">Element</th>
+                  <th data-i18n="solver.wellSource">Well water</th>
+                  <th>RO</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+          <label class="toggle">
+            <input id="useMeasuredRo" type="checkbox" aria-controls="roAnalysisPanel" />
+            <span data-i18n="water.measuredRo">Use measured RO-water analysis</span>
+          </label>
+          <div id="roAnalysisPanel" hidden>
+            <p class="hint" data-i18n="water.roEvidenceHint">Leave unmeasured values blank. Enter 0 only for a reported zero.</p>
+            <div class="table-wrap">
+              <table class="grid grid--form" id="roWaterValuesTable">
+                <caption data-i18n="water.roAnalysis">Reverse-osmosis water analysis</caption>
+                <thead>
+                  <tr>
+                    <th data-i18n="common.parameter">Parameter</th>
+                    <th data-i18n="common.value">Value</th>
+                    <th data-i18n="common.unit">Unit</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block is-hidden" id="profileSection" data-workspace-owner="nutrition" data-panel-anchor="profile" data-testid="profile-panel">
+        <div class="section-heading">
+          <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-recipe"></use></svg></span>
+          <h2 id="profileSectionTitle" data-i18n="profile.recipeTitle">Recipe management</h2>
+        </div>
+        <p class="hint" id="profileSectionHint" data-i18n="profile.recipeHint">Save or load recipes locally. Solver target profiles stay in the solver.</p>
+        <div class="water-controls">
+          <div class="water-control-group">
+            <label for="profileSelect" data-i18n="common.profileSelect">Select profile</label>
+            <div class="water-control-row profile-picker-row">
+              <select id="profileSelect"></select>
+              <div class="profile-picker-actions">
+                <button id="favoriteProfile" class="btn btn--outline btn--icon profile-favorite" type="button" aria-pressed="false" disabled>☆</button>
+                <button id="loadProfile" class="btn btn--outline" type="button" data-i18n="common.load">Load</button>
+                <button id="deleteProfile" class="btn btn--outline" type="button" data-i18n="profile.delete" disabled>Delete</button>
+                <button id="resetProfile" class="btn btn--outline" type="button" data-i18n="common.resetDefault">Reset default</button>
+              </div>
+            </div>
+          </div>
+          <div class="water-control-group">
+            <label for="profileName" data-i18n="common.profileNameSave">Profile name to save</label>
+            <div class="water-control-row">
+              <input id="profileName" type="text" placeholder="e.g. default" data-i18n-placeholder="common.defaultNamePlaceholder" />
+              <button id="saveProfile" class="btn btn--outline" type="button" data-i18n="common.save">Save</button>
+            </div>
+            <div class="profile-setup-option is-hidden" id="solverSetupOption">
+              <label class="toggle" for="includeSolverSetup">
+                <input id="includeSolverSetup" type="checkbox" />
+                <span data-i18n="profile.includeSolverSetup">Save/load Solver setup</span>
+              </label>
+              <span class="inline-hint" data-i18n="profile.includeSolverSetupHint">Fertilizer selection, fixed amounts, batch size, water, and Solver settings.</span>
+              <span class="inline-hint profile-setup-warning is-hidden" id="solverSetupSaveWarning" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+        <details id="plagronSchedules" hidden>
+          <summary data-i18n="profile.plagronSchedules">Plagron weekly feeding charts (English)</summary>
+          <section class="nutrition-schedule-reference" lang="en" dir="ltr" aria-labelledby="nutritionScheduleTitle">
+            <h2 id="nutritionScheduleTitle">Plagron weekly feeding charts</h2>
+            <p>Tank doses in mL per 10 L of water. Foliar treatments are separate from the tank doses. Open the manufacturer source for application instructions and chart notes.</p>
+            <div id="scheduleBank"></div>
+          </section>
+        </details>
+        <div class="actions is-hidden" id="solverProfileActions">
+          <button id="saveSolverAsRecipe" class="btn btn--outline" type="button" data-i18n="profile.saveSolverAsRecipe">Save as fertilizer recipe</button>
+          <button id="applySolverToCalculator" class="btn btn--outline" type="button" data-i18n="profile.viewInCalculator">View in calculator</button>
+          <span class="inline-hint" data-i18n="profile.solverRecipeOutputHint">A fertilizer recipe stores calculated doses, not the Solver setup.</span>
+        </div>
+      </section>
+      <div class="mode-panel is-hidden" id="calculatorMode" data-workspace-owner="nutrition" data-testid="calculator-view">
+        <section class="block stock-panel is-hidden" id="stockSolutionPanel" data-panel-anchor="stocks" aria-labelledby="stockTitle">
+          <div class="block-heading">
+            <h2 id="stockTitle" data-i18n="stock.title">Stock solutions</h2>
+            <button id="closeStocks" class="btn btn--outline" type="button" data-i18n="stock.back">Back to recipe</button>
+          </div>
+          <p id="stockContext" class="hint"></p>
+          <p class="hint" data-i18n="stock.guidance">Tank suggestions use declared composition. Product formulations stay intact; solubility, pH, chelator type, temperature and shelf life are not evaluated. Review product instructions before preparing a concentrate.</p>
+          <div class="stock-controls">
+            <label><span data-i18n="stock.volume">Final stock solution volume</span><span class="stock-input"><input id="stockVolume" class="input-field" type="text" inputmode="decimal" value="1" /><span class="stock-volume-unit">L</span></span></label>
+            <label><span data-i18n="stock.factor">Concentration factor</span><span class="stock-input"><input id="stockFactor" class="input-field" type="text" inputmode="decimal" value="100" /><span>×</span></span></label>
+            <button id="addStockC" class="btn btn--outline" type="button" data-i18n="stock.addC">Add C</button>
+          </div>
+          <section id="stockDetails">
+            <h3 data-i18n="stock.details">Preparation details</h3>
+            <label class="stock-checkbox"><input id="stockIndependent" type="checkbox" /><span data-i18n="stock.independent">Set volume and strength separately for each stock</span></label>
+            <div id="stockTankSettings" class="stock-controls"></div>
+          </section>
+          <div class="table-wrap"><table class="grid grid--form" id="stockIngredients"><thead><tr><th data-i18n="editor.fertilizerName">Fertilizer name</th><th data-i18n="stock.assignment">Assignment</th><th data-i18n="stock.amount">Amount for stock</th></tr></thead><tbody></tbody></table></div>
+          <div class="actions">
+            <button id="suggestStocks" class="btn btn--outline" type="button" data-i18n="stock.suggest">Suggest tank assignments</button>
+            <button id="updateStocks" class="btn btn--solver-primary" type="button" data-i18n="stock.update">Update plan</button>
+            <button id="printStocks" class="btn btn--outline" type="button" disabled data-i18n="stock.printSheet">Print preparation sheet</button>
+            <button id="copyStocks" class="btn btn--outline" type="button" disabled data-i18n="common.copyClipboard">Copy to clipboard</button>
+          </div>
+          <p id="stockStatus" class="inline-hint" role="status" aria-live="polite"></p>
+          <div id="stockOutput">
+            <div id="stockTankCards" class="stock-tank-grid"></div>
+            <section id="stockChemistrySummary" class="table-card" hidden></section>
+            <p id="stockBatchDose"></p>
+            <ul id="stockSeparate"></ul>
+            <h3 data-i18n="stock.instructions">Preparation and dosing</h3>
+            <ol id="stockInstructions"></ol>
+            <h3 id="stockChecksTitle" data-i18n="stock.checks">Checks and guidance</h3>
+            <ul id="stockFindings" class="stock-findings"></ul>
+          </div>
+          <p><a id="stockReading" target="_blank" rel="noopener noreferrer" data-i18n="stock.reading">Stock solutions and fertilizer compatibility (open 2 articles)</a></p>
+        </section>
+        <section class="block" data-panel-anchor="fertilizers" data-testid="fertilizer-selection-panel">
+          <div class="section-heading">
+            <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-components"></use></svg></span>
+            <h2 data-i18n="calculator.fertilizerComponents">Fertilizer components</h2>
+          </div>
+          <div class="actions inline-actions">
+            <button id="addFertilizerRow" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.addFertilizerRow" data-i18n-title="aria.addFertilizerRow">+</button>
+            <button id="removeFertilizerRow" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.removeFertilizerRow" data-i18n-title="aria.removeFertilizerRow">-</button>
+            <span class="inline-hint" data-i18n="calculator.componentHint">Search for or select a fertilizer; plus adds a row and minus removes the selected row.</span>
+          </div>
+          <div class="table-wrap" id="fertilizerSelectTableWrap"></div>
+        </section>
+
+        <section class="block" data-panel-anchor="calculate" data-testid="calculate-panel">
+          <div class="block-heading calculator-block-heading">
+            <div class="section-heading">
+              <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-calculator"></use></svg></span>
+              <h2 data-i18n="calculator.title">Hydroponic Solution Calculator</h2>
+            </div>
+            <div class="heading-actions">
+              <button id="copyCalculatorResults" class="btn btn--outline" type="button" data-i18n="common.copyClipboard" disabled>Copy to clipboard</button>
+              <button id="calculateBtn" class="btn btn--solver-primary" type="button" data-i18n="calculator.calculate">Calculate</button>
+              <span class="inline-hint" id="copyCalculatorResultsStatus" aria-live="polite"></span>
+            </div>
+          </div>
+          <p class="hint" data-i18n="calculator.hint">Enter amounts and start calculation.</p>
+          <div class="actions inline-actions">
+            <button id="calculatorScaleDown" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.scaleDown" data-i18n-title="aria.scaleDown">-</button>
+            <button id="calculatorScaleUp" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.scaleUp" data-i18n-title="aria.scaleUp">+</button>
+            <span class="inline-hint"><span data-i18n="calculator.scale">Scaling</span> <span id="calculatorScaleValue">1.00x</span></span>
+          </div>
+          <div id="calculatorNutritionVisuals" aria-live="polite"></div>
+          <div class="table-wrap" id="calculatorTableWrap"></div>
+          <details class="block" id="calculatorInventory">
+            <summary data-i18n="inventory.title">Analytical uncertainty</summary>
+            <p class="hint" data-i18n="inventory.help">Enter all four error bounds explicitly. Zero is a declared zero error, not a missing value.</p>
+            <label class="toggle"><input id="inventoryEnabled" data-inventory-enabled type="checkbox" /><span data-i18n="inventory.enable">Calculate inventory bounds</span></label>
+            <div class="rail-config-grid">
+              <label><span data-i18n="inventory.solid">Solid weighing error (g)</span><input id="inventorySolid" class="input-field" type="text" inputmode="decimal" data-inventory-key="solid_weighing_error_g" disabled /></label>
+              <label><span data-i18n="inventory.liquid">Liquid dose error (mL)</span><input id="inventoryLiquid" class="input-field" type="text" inputmode="decimal" data-inventory-key="liquid_dosing_error_ml" disabled /></label>
+              <label><span data-i18n="inventory.volume">Final volume error (L)</span><input id="inventoryVolume" class="input-field" type="text" inputmode="decimal" data-inventory-key="volume_error_liters" disabled /></label>
+              <label><span data-i18n="inventory.water">Water relative error (fraction 0–1)</span><input id="inventoryWater" class="input-field" type="text" inputmode="decimal" data-inventory-key="water_relative_error" disabled /></label>
+              <label><span data-i18n="inventory.assayLoss">Optional maximum assay loss for all products (fraction ≥ 0 and &lt; 1)</span><input class="input-field" type="text" inputmode="decimal" data-inventory-key="assay_loss_fraction" disabled /></label>
+            </div>
+            <div id="inventoryResult" data-inventory-result hidden aria-live="polite">
+              <p class="hint" data-i18n="inventory.limits">Only the declared common loss is modeled. Individual assays, EC, pH, precipitation and statistical confidence are excluded.</p>
+              <div class="table-wrap"><table id="inventoryBounds" data-inventory-bounds class="grid grid--form">
+                <thead><tr><th data-i18n="inventory.element">Element</th><th data-i18n="inventory.lower">Lower (mg/L)</th><th data-i18n="inventory.upper">Upper (mg/L)</th></tr></thead><tbody></tbody>
+              </table></div>
+            </div>
+          </details>
+          <details class="block" id="calculatorSolutionChemistry">
+            <summary data-i18n="chemistry.finalTitle">Final solution chemistry</summary>
+            <label class="toggle"><input type="checkbox" data-chemistry-enabled /><span data-i18n="stock.chemistryEnabled">Evaluate mixture chemistry</span></label>
+            <label class="toggle"><input type="checkbox" data-species-ec /><span data-i18n="nutrition.species">Experimental dissolved EC25</span></label>
+            <div class="rail-config-grid">
+              <label><span data-i18n="chemistry.temperature">Temperature (°C)</span><input type="text" inputmode="decimal" data-chemistry-key="temperature_c" /></label>
+              <label><span data-i18n="stock.chemistrySolvent">Solvent water (kg per L solution)</span><input type="text" inputmode="decimal" data-chemistry-key="solvent_kg_per_l" /></label>
+              <label><span data-i18n="stock.chemistryCarbon">Total inorganic carbon (mmol/L)</span><input type="text" inputmode="decimal" data-chemistry-key="inorganic_carbon_mmol_per_l" /></label>
+              <label><span data-i18n="stock.chemistryPh">Measured current pH</span><input type="text" inputmode="decimal" data-chemistry-key="measured_final_ph" /></label>
+              <label><span data-i18n="stock.chemistryCharge">Residual charge (eq/kg water)</span><input type="text" inputmode="decimal" data-chemistry-key="residual_charge_eq_per_kg_water" /></label>
+              <label><span data-i18n="chemistry.phaseScope">Phase scope</span><select data-chemistry-scope>
+                <option value="selected" data-i18n="stock.chemistryAllocation.selected">Three risk phases</option>
+                <option value="all_supported" data-i18n="stock.chemistryAllocation.all">All supported phases (theoretical)</option>
+              </select></label>
+              <label class="toggle"><input type="checkbox" data-chemistry-allocate /><span data-i18n="stock.chemistryAllocation">Equilibrium solids</span></label>
+            </div>
+            <p class="hint" data-i18n="stock.chemistryNotApproval">Screen only</p>
+            <p class="hint" data-chemistry-invalid data-i18n="chemistry.invalidInput" aria-live="polite" hidden>Enter a valid temperature, solvent mass, and inorganic carbon. Check optional pH and charge values.</p>
+            <div data-chemistry-output aria-live="polite" hidden></div>
+          </details>
+          <div class="summary" data-panel-anchor="results" data-testid="results-panel">
+            <div class="summary-scroll" id="summaryScroll">
+              <div class="summary-tables">
+                <div class="table-card summary-panel" data-summary-panel="water">
+                  <div class="table-card-title summary-table-title">
+                    <div class="segmented" id="summaryViewToggle" role="tablist" aria-label="Result view" data-i18n-aria-label="aria.resultView">
+                      <button class="segmented-btn" type="button" role="tab" data-summary-view="water">
+                        <span data-i18n="water.summaryTab">Water analysis</span>
+                      </button>
+                      <button class="segmented-btn" type="button" role="tab" data-summary-view="oxide">
+                        <span data-i18n="calculator.oxideForms">Oxide forms</span>
+                      </button>
+                      <button class="segmented-btn" type="button" role="tab" data-summary-view="ion">
+                        <span data-i18n="water.dissolvedIonsTab">Dissolved ions</span>
+                      </button>
+                    </div>
+                    <span class="table-badge" id="waterSummaryBadge">mg/L</span>
+                  </div>
+                  <table class="grid grid--matrix nutrient-grid nutrient-grid--summary" id="waterSummaryTable"></table>
+                </div>
+                <div class="table-card summary-panel" data-summary-panel="oxide">
+                  <div class="table-card-title">
+                    <span class="table-badge" id="oxideSummaryBadge" data-i18n="unit.mgLoxide"></span>
+                  </div>
+                  <table class="grid grid--matrix nutrient-grid nutrient-grid--summary" id="oxideSummaryTable"></table>
+                </div>
+                <div class="table-card summary-panel" data-summary-panel="ion">
+                  <div class="table-card-title">
+                    <span class="table-badge" id="ionSummaryBadge">mg/L</span>
+                  </div>
+                  <table class="grid grid--matrix nutrient-grid nutrient-grid--summary" id="ionSummaryTable"></table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" data-panel-anchor="details" data-testid="details-panel">
+          <div class="section-heading">
+            <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-balance"></use></svg></span>
+            <h2 data-i18n="calculator.ionBalance">Ion balance</h2>
+          </div>
+            <div class="data-grid">
+              <div class="table-card compact-card">
+                <div class="table-card-title">
+                  <h3 data-i18n="calculator.ions">Ions</h3>
+                  <span class="table-badge">meq/L</span>
+                </div>
+                <div class="compact-table-wrap" id="ionMeqList"></div>
+              </div>
+              <div class="table-card compact-card">
+                <div class="table-card-title">
+                  <h3 data-i18n="calculator.balance">Balance</h3>
+                  <span class="table-badge" data-i18n="unit.meqPercent">meq/L / %</span>
+                </div>
+                <div class="compact-table-wrap compact-table-wrap--balance" id="ionBalanceList"></div>
+              </div>
+            </div>
+        </section>
+      </div>
+      <div class="mode-panel is-hidden" id="solverMode" data-workspace-owner="nutrition" data-testid="solver-view">
+        <section class="block" data-panel-anchor="solver">
+          <div class="block-heading">
+            <div class="section-heading">
+              <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-solver"></use></svg></span>
+              <h2 id="mobileNutritionTitle" data-i18n="solver.title">Nutrient-target solver</h2>
+            </div>
+            <button id="solveBtn" class="btn btn--solver-primary" type="button" data-i18n="solver.solve">Run solver</button>
+          </div>
+          <nav class="mobile-workspace-links mobile-nutrition-links" aria-labelledby="mobileNutritionTitle">
+            <button type="button" class="btn" data-workspace-jump="solverTargetsTable" data-i18n="solver.targetsTitle">Target values</button>
+            <button type="button" class="btn" data-dashboard-route="editor" data-i18n="workflow.editor" data-route-view="editor">Fertilizer editor</button>
+            <button type="button" class="btn" data-workspace-jump="profileSection" data-i18n="profile.recipeTitle">Recipe management</button>
+            <button type="button" class="btn" data-workspace-jump="solverAllowedFertilizers" data-i18n="common.fertilizer">Fertilizers</button>
+            <button type="button" class="btn" data-dashboard-route="reports" data-i18n="home.reports" data-route-view="reports">Reports</button>
+          </nav>
+          <p class="hint" data-i18n="solver.hint">Set target values, allow fertilizers, and check the result directly in the calculator.</p>
+          <section id="solverAcidSimulationReview" class="table-card" tabindex="-1" hidden></section>
+          <div class="solver-model-bar">
+            <label>
+              <span data-i18n="solver.modelLabel">Solver model</span>
+              <select id="solverConfigModel">
+                <option value="mass_nnls" data-i18n="solver.model.massNnls">Mass balance (mg/L², experimental)</option>
+                <option value="hierarchical" data-i18n="solver.model.hierarchical">Prioritized targets (experimental)</option>
+                <option value="relative_minimax" data-i18n="solver.model.relativeMinimax">Relative minimax (experimental)</option>
+                <option value="nnls_tuning" data-i18n="solver.model.nnlsTuning">NNLS + tuning (standard)</option>
+              </select>
+            </label>
+            <p class="hint" id="solverMassModelHint" data-i18n="solver.modelMassHint">Experimental. Mass balance minimizes the sum of squared deviations in mg/L. It always includes N-total and sulfur.</p>
+          </div>
+          <section class="block" id="solverInventory">
+            <h3 data-i18n="inventory.title">Analytical uncertainty</h3>
+            <p class="hint" data-i18n="inventory.help">Enter all four error bounds explicitly. Zero is a declared zero error, not a missing value.</p>
+            <label class="toggle"><input id="solverInventoryEnabled" data-inventory-enabled type="checkbox" /><span data-i18n="inventory.enable">Calculate inventory bounds</span></label>
+            <div class="rail-config-grid">
+              <label><span data-i18n="inventory.solid">Solid weighing error (g)</span><input id="solverInventorySolid" class="input-field" type="text" inputmode="decimal" data-inventory-key="solid_weighing_error_g" disabled /></label>
+              <label><span data-i18n="inventory.liquid">Liquid dose error (mL)</span><input id="solverInventoryLiquid" class="input-field" type="text" inputmode="decimal" data-inventory-key="liquid_dosing_error_ml" disabled /></label>
+              <label><span data-i18n="inventory.volume">Final volume error (L)</span><input id="solverInventoryVolume" class="input-field" type="text" inputmode="decimal" data-inventory-key="volume_error_liters" disabled /></label>
+              <label><span data-i18n="inventory.water">Water relative error (fraction 0–1)</span><input id="solverInventoryWater" class="input-field" type="text" inputmode="decimal" data-inventory-key="water_relative_error" disabled /></label>
+              <label><span data-i18n="inventory.assayLoss">Optional maximum assay loss for all products (fraction ≥ 0 and &lt; 1)</span><input class="input-field" type="text" inputmode="decimal" data-inventory-key="assay_loss_fraction" disabled /></label>
+            </div>
+            <div id="solverInventoryResult" data-inventory-result hidden aria-live="polite">
+              <p class="hint" data-i18n="inventory.limits">Only the declared common loss is modeled. Individual assays, EC, pH, precipitation and statistical confidence are excluded.</p>
+              <div class="table-wrap"><table id="solverInventoryBounds" data-inventory-bounds class="grid grid--form">
+                <thead><tr><th data-i18n="inventory.element">Element</th><th data-i18n="inventory.lower">Lower (mg/L)</th><th data-i18n="inventory.upper">Upper (mg/L)</th></tr></thead><tbody></tbody>
+              </table></div>
+            </div>
+          </section>
+          <section class="block" id="solverEconomics">
+            <h3 data-i18n="solver.economicsTitle">Fertilizer prices and stock</h3>
+            <label class="toggle"><input id="solverEconomicsEnabled" type="checkbox" /><span data-i18n="solver.usePrices">Use fertilizer prices</span></label>
+            <p class="hint" data-i18n="solver.pricingHelp">Use one currency. Enter a price for each allowed fertilizer. Recommendations require prices for all eligible products.</p>
+            <p class="hint" data-i18n="solver.stockHelp">Declare the stock available for this calculation. Zero means unavailable. A blank value leaves stock undeclared.</p>
+            <div class="table-wrap solver-target-wrap">
+              <table class="grid grid--form">
+                <thead><tr><th data-i18n="common.fertilizer">Fertilizer</th><th data-i18n="solver.pricePerKg">Price per kg</th><th data-i18n="solver.stockKg">Stock (kg)</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+          <p id="solverEconomicsResult" class="hint" aria-live="polite" hidden></p>
+          <section class="block" id="solverSolutionChemistry">
+            <h3 data-i18n="chemistry.finalTitle">Final solution chemistry</h3>
+            <label class="toggle"><input type="checkbox" data-chemistry-enabled /><span data-i18n="stock.chemistryEnabled">Evaluate mixture chemistry</span></label>
+            <label class="toggle"><input type="checkbox" data-species-ec /><span data-i18n="nutrition.species">Experimental dissolved EC25</span></label>
+            <div class="rail-config-grid">
+              <label><span data-i18n="chemistry.temperature">Temperature (°C)</span><input type="text" inputmode="decimal" data-chemistry-key="temperature_c" /></label>
+              <label><span data-i18n="stock.chemistrySolvent">Solvent water (kg per L solution)</span><input type="text" inputmode="decimal" data-chemistry-key="solvent_kg_per_l" /></label>
+              <label><span data-i18n="stock.chemistryCarbon">Total inorganic carbon (mmol/L)</span><input type="text" inputmode="decimal" data-chemistry-key="inorganic_carbon_mmol_per_l" /></label>
+              <label><span data-i18n="stock.chemistryPh">Measured current pH</span><input type="text" inputmode="decimal" data-chemistry-key="measured_final_ph" /></label>
+              <label><span data-i18n="stock.chemistryCharge">Residual charge (eq/kg water)</span><input type="text" inputmode="decimal" data-chemistry-key="residual_charge_eq_per_kg_water" /></label>
+              <label><span data-i18n="chemistry.phaseScope">Phase scope</span><select data-chemistry-scope>
+                <option value="selected" data-i18n="stock.chemistryAllocation.selected">Three risk phases</option>
+                <option value="all_supported" data-i18n="stock.chemistryAllocation.all">All supported phases (theoretical)</option>
+              </select></label>
+              <label class="toggle"><input type="checkbox" data-chemistry-allocate /><span data-i18n="stock.chemistryAllocation">Equilibrium solids</span></label>
+            </div>
+            <p class="hint" data-i18n="stock.chemistryNotApproval">Screen only</p>
+            <p class="hint" data-chemistry-invalid data-i18n="chemistry.invalidInput" aria-live="polite" hidden>Enter a valid temperature, solvent mass, and inorganic carbon. Check optional pH and charge values.</p>
+            <div data-chemistry-output aria-live="polite" hidden></div>
+          </section>
+          <div class="solver-workbench">
+            <div class="solver-results solver-comparison-grid" data-panel-anchor="solver-comparison">
+              <div class="solver-panel solver-panel--targets">
+                <h3 data-i18n="solver.targetsTitle">Target values (mg/L)</h3>
+                <div class="actions inline-actions">
+                  <button id="solverTargetScaleDown" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.scaleDown" data-i18n-title="aria.scaleDown">-</button>
+                  <button id="solverTargetScaleUp" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.scaleUp" data-i18n-title="aria.scaleUp">+</button>
+                  <span class="inline-hint"><span data-i18n="calculator.scale">Scaling</span> <span id="solverTargetScaleValue">1.00x</span></span>
+                  <span class="inline-hint is-hidden" id="solverPriorityLegend" data-i18n="solver.priority.legend">Priority 1 is solved first. Lower levels may not worsen a completed higher level. 0 only reports the result.</span>
+                </div>
+                <div class="table-wrap solver-target-wrap">
+                  <table class="grid grid--form" id="solverTargetsTable">
+                    <thead>
+                      <tr>
+                        <th data-i18n="common.element">Element</th>
+                        <th data-i18n="common.target">Target</th>
+                        <th class="solver-priority-heading" data-i18n="solver.priority.under">Too little</th>
+                        <th class="solver-priority-heading" data-i18n="solver.priority.over">Too much</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <details id="solverNutrientLimits">
+                  <summary data-i18n="solver.nutrientLimits">Nutrient limits (mg/L)</summary>
+                  <div class="table-wrap">
+                    <table class="grid grid--form" id="solverNutrientLimitsTable">
+                      <thead><tr>
+                        <th data-i18n="common.element">Element</th>
+                        <th data-i18n="solver.nutrientMinimum">Minimum</th>
+                        <th data-i18n="solver.nutrientMaximum">Maximum</th>
+                      </tr></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </details>
+              </div>
+
+              <div class="solver-panel solver-panel--target-results">
+                <div class="solver-panel-heading">
+                  <h3 data-i18n="solver.resultsTitle">Solver results</h3>
+                  <span class="inline-hint" id="solverModelUsed" aria-live="polite"></span>
+                </div>
+                <div class="actions inline-actions solver-results-spacer" aria-hidden="true"></div>
+                <div id="solverNutritionVisuals" aria-live="polite"></div>
+                <div class="table-wrap">
+                  <div class="solver-results-empty" id="solverTargetsResultsEmpty">
+                    <span data-i18n="solver.resultsEmpty">Set target values, select allowed fertilizers, then run the solver.</span>
+                  </div>
+                  <table class="grid grid--form is-hidden" id="solverTargetsResultsTable">
+                    <thead>
+                      <tr>
+                        <th data-i18n="common.element">Element</th>
+                        <th data-i18n="common.target">Target</th>
+                        <th data-i18n="common.achieved">Achieved</th>
+                        <th data-i18n="common.delta">Delta</th>
+                        <th><span data-i18n="common.delta">Delta</span> <span data-i18n="common.percent">%</span></th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="solver-lower-grid">
+              <div class="solver-panel solver-panel--fertilizers">
+                <div class="solver-panel-heading">
+                  <h3 data-i18n="solver.allowedTitle">Allowed fertilizers</h3>
+                  <span class="inline-hint" id="solverAllowedCount"></span>
+                </div>
+                <input id="solverAllowedSearch" class="input-field" type="search" placeholder="Search fertilizers, e.g. 313 or soft" data-i18n-placeholder="solver.allowedSearchPlaceholder" autocomplete="off" />
+                <div class="actions inline-actions solver-picker-actions">
+                  <button id="solverRecommend" class="btn btn--outline" type="button" data-i18n="solver.recommend">Suggest from bank</button>
+                  <label class="toggle solver-picker-toggle">
+                    <input id="solverAutoRecommend" type="checkbox" />
+                    <span data-i18n="solver.autoRecommend">Suggest after water edits</span>
+                  </label>
+                  <button id="solverAllowedFromRecipe" class="btn btn--outline" type="button" data-i18n="solver.allowedFromRecipe">Use recipe</button>
+                  <button id="solverAllowedAll" class="btn btn--outline" type="button" data-i18n="common.all">All</button>
+                  <label class="toggle solver-picker-toggle">
+                    <input id="solverAllowedHideInactive" type="checkbox" />
+                    <span data-i18n="solver.onlyActive">Active only</span>
+                  </label>
+                  <button id="solverAllowedClear" class="btn btn--outline" type="button" data-i18n="solver.clearSelection">Clear selection</button>
+                </div>
+                <div id="solverRecommendationStatus" class="inline-hint" aria-live="polite"></div>
+                <div id="solverAllowedFertilizers" class="solver-picker" role="listbox" aria-multiselectable="true" aria-label="Allowed fertilizers" data-i18n-aria-label="aria.allowedFertilizers"></div>
+
+                <section id="solverOverrides" class="solver-overrides">
+                  <h3>
+                    <span data-i18n="solver.overrideTitle">Override / fixed amount (optional)</span>
+                    <span class="inline-hint" id="solverOverrideSummary" data-i18n="status.activeCount" data-i18n-count="0">0 active</span>
+                  </h3>
+                  <p class="hint" data-i18n="solver.fixedAmountHelp"></p>
+                  <div class="table-wrap solver-fixed-wrap">
+                    <table class="grid grid--form" id="solverFixedTable">
+                      <thead>
+                        <tr>
+                          <th data-i18n="common.fertilizer">Fertilizer</th>
+                          <th data-i18n="solver.overrideAmount">Override amount</th>
+                        </tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+
+              <div class="solver-panel solver-panel--fertilizer-results">
+                <h3 data-i18n="solver.amountsTitle">Fertilizer amounts</h3>
+                <div class="table-wrap">
+                  <table class="grid grid--form" id="solverFertilizersTable">
+                    <colgroup>
+                      <col class="solver-result-fertilizer-name-col" />
+                      <col class="solver-result-grams-col" />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th data-i18n="common.fertilizer">Fertilizer</th>
+                        <th data-i18n="common.amount">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="actions result-actions">
+            <label for="solverStrictReport"><input id="solverStrictReport" type="checkbox" checked disabled /> <span data-i18n="solver.strictReport">Strict prescription approval</span></label>
+            <button id="copySolverResults" class="btn btn--outline" type="button" data-i18n="common.copyClipboard">Copy to clipboard</button>
+            <button id="applySolverToCalculatorInline" class="btn btn--outline" type="button" data-i18n="profile.viewInCalculator">View in calculator</button>
+            <button id="makeSolverStocks" class="btn btn--outline" type="button" data-i18n="stock.make" disabled>Make stock solutions</button>
+            <button id="downloadSolverReport" class="btn btn--outline" type="button" data-i18n="solver.farmer.downloadPdf" disabled>Download farmer report</button>
+            <span class="inline-hint" id="copySolverResultsStatus" aria-live="polite"></span>
+            <span class="inline-hint" id="solverApplyStatus" aria-live="polite"></span>
+          </div>
+          <details class="solver-advanced-config">
+            <summary data-i18n="solver.advanced">Advanced</summary>
+            <div class="solver-settings">
+              <label class="toggle solver-auto-apply">
+                <input id="solverAutoApply" type="checkbox" checked />
+                <span data-i18n="solver.autoApply">Automatically insert into the fertilizer calculator when solving</span>
+              </label>
+              <label class="toggle">
+                <input id="solverUreaToggle" type="checkbox" />
+                <span data-i18n="solver.ureaAsNh4">Treat urea as NH4</span>
+              </label>
+            </div>
+            <button id="solverConfigResetDefaults" class="btn btn--outline rail-config-reset" type="button" data-i18n="solver.resetConfig">Reset solver configuration</button>
+            <div class="rail-config-grid rail-config-grid--advanced">
+              <label class="toggle">
+                <input id="solverConfigRelativeWeighting" type="checkbox" />
+                <span data-i18n="solver.config.relativeWeighting">Relative weighting</span>
+              </label>
+              <label>
+                <span data-i18n="solver.nBasis">Nitrogen targets</span>
+                <select id="solverConfigNitrogenObjectiveMode" class="input-field">
+                  <option value="as_targets" data-i18n="solver.nAll">All declared targets</option>
+                  <option value="n_total_only" data-i18n="solver.nTotalInsteadForms">Total N only</option>
+                  <option value="n_forms_only" data-i18n="solver.nForms">N forms only</option>
+                </select>
+              </label>
+              <label class="toggle">
+                <input id="solverConfigSObjectiveEnabled" type="checkbox" checked />
+                <span data-i18n="solver.sAsTarget">S as solver target</span>
+              </label>
+              <label>
+                <span data-i18n="solver.config.overshootPenalty">Overshoot penalty</span>
+                <input id="solverConfigOvershootPenalty" type="text" inputmode="decimal" value="1" />
+              </label>
+              <label>
+                <span data-i18n="solver.irlsIterations">IRLS iterations</span>
+                <input id="solverConfigIrlsMaxOuterIter" type="text" inputmode="decimal" value="4" />
+              </label>
+              <label>
+                <span data-i18n="solver.config.scaleEpsilon">Scale epsilon mg/L</span>
+                <input id="solverConfigScaleEpsMgPerL" type="text" inputmode="decimal" value="1" />
+              </label>
+              <label class="toggle">
+                <input id="solverConfigSingletonSupplierEnabled" type="checkbox" checked />
+                <span data-i18n="solver.config.singletonOvershootPass">Singleton overshoot pass</span>
+              </label>
+              <label>
+                <span data-i18n="solver.config.singletonShare">Singleton share</span>
+                <input id="solverConfigSingletonShareThreshold" type="text" inputmode="decimal" value="0.85" />
+              </label>
+              <label>
+                <span data-i18n="solver.config.singletonMaxRegress">Singleton max regress pp</span>
+                <input id="solverConfigSingletonMaxRegressPp" type="text" inputmode="decimal" value="0.25" />
+              </label>
+              <label class="toggle">
+                <input id="solverConfigSingletonUnderfillEnabled" type="checkbox" checked />
+                <span data-i18n="solver.config.singletonUnderfillPass">Singleton underfill pass</span>
+              </label>
+              <label>
+                <span data-i18n="solver.config.underfillShare">Underfill share</span>
+                <input id="solverConfigSingletonUnderfillShareThreshold" type="text" inputmode="decimal" value="0.85" />
+              </label>
+              <label>
+                <span data-i18n="solver.config.underfillMaxIter">Underfill max iter</span>
+                <input id="solverConfigSingletonUnderfillMaxIter" type="text" inputmode="decimal" value="2" />
+              </label>
+              <label class="toggle">
+                <input id="solverConfigNTotalGovernorEnabled" type="checkbox" />
+                <span data-i18n="solver.config.nTotalGovernor">N-total governor</span>
+              </label>
+              <label>
+                <span data-i18n="solver.config.nGovernorWeight">N-governor weight</span>
+                <input id="solverConfigNTotalGovernorWeight" type="text" inputmode="decimal" value="1" />
+              </label>
+            </div>
+          </details>
+        </section>
+      </div>
+      <div class="mode-panel is-hidden" id="fertilizerEditorMode" data-workspace-owner="nutrition" data-testid="fertilizer-editor-view">
+        <section class="block" data-panel-anchor="editor">
+          <div class="section-heading">
+            <span class="heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-editor"></use></svg></span>
+            <h2 data-i18n="editor.title">Fertilizer editor</h2>
+          </div>
+          <p class="hint" data-i18n="editor.percentHint">Enter values as percentages (e.g. 15 for 15%). They are saved as fractions (0.15) in the CSV.</p>
+          <p class="hint" data-i18n="editor.listHint">Save/load the fertilizer list locally. Select a row and press minus to delete it.</p>
+          <div class="water-controls">
+            <div class="water-control-group">
+              <label data-i18n="editor.listLabel">Fertilizer list</label>
+              <div class="water-control-row">
+                <button id="fertEditorLoad" class="btn btn--outline" type="button" data-i18n="common.load">Load</button>
+                <button id="fertEditorSave" class="btn btn--outline" type="button" data-i18n="common.save">Save</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions inline-actions">
+            <input id="fertEditorSearch" type="text" placeholder="Search..." data-i18n-placeholder="editor.searchPlaceholder" />
+            <button id="fertEditorAddRow" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.addFertilizerEditorRow" data-i18n-title="aria.addFertilizerEditorRow">+</button>
+            <button id="fertEditorDeleteRow" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.deleteFertilizerEditorRow" data-i18n-title="aria.deleteFertilizerEditorRow">-</button>
+          </div>
+
+          <details id="fertLabelPanel">
+            <summary data-i18n="editor.labelTitle">Create fertilizer from bag analysis</summary>
+            <p class="hint" data-i18n="editor.labelHelp">Choose a chemical family, optionally copy a template, and replace its values with the bag's actual analysis. Blank means not declared. No solubility or chemical identity is inherited.</p>
+            <div class="water-controls fert-label-meta">
+              <label><span data-i18n="editor.labelFamily">Material family</span><select id="fertLabelFamily"></select></label>
+              <label><span data-i18n="editor.labelTemplate">Optional base / commercial template</span><select id="fertLabelTemplate"></select></label>
+              <label><span data-i18n="editor.fertilizerName">Fertilizer name</span><input id="fertLabelName" type="text" maxlength="160" /></label>
+              <label><span data-i18n="editor.labelSource">Bag label / supplier / lot</span><input id="fertLabelSource" type="text" maxlength="4000" /></label>
+              <label class="fert-label-liquid"><span data-i18n="common.liquid">Liquid</span><input id="fertLabelLiquid" type="checkbox" /></label>
+              <label><span data-i18n="editor.liquidDensity">Liquid density (g/mL)</span><input id="fertLabelDensity" inputmode="decimal" type="text" value="1" aria-describedby="fertLabelDensityHint" disabled /></label>
+              <p class="hint" id="fertLabelDensityHint" data-i18n="editor.liquidDensityHint">Use the liquid product label. For example, 1.25 kg/L equals 1.25 g/mL.</p>
+            </div>
+            <div class="water-controls fert-label-assays" id="fertLabelValues"></div>
+            <p class="hint" data-i18n="editor.labelNitrogen">N entries are percentages of elemental N in each form. Enter only one basis per nutrient; total N checks the split, it does not supply a missing split.</p>
+            <button id="fertLabelSave" class="btn btn--outline" type="button" data-i18n="editor.labelSave">Save new product and list</button>
+          </details>
+          <div class="table-wrap table-wrap--editor" id="fertilizerEditorTableWrap"></div>
+        </section>
+      </div>

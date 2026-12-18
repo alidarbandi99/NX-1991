@@ -74,8 +74,6 @@
     --app-focus: var(--ag-cyan);
     --app-button-outline-text: var(--ag-cyan);
     --app-live-secondary: var(--ag-cyan);
-    --app-solver: var(--ag-violet);
-    --app-solver-glow: var(--ag-violet);
     --app-live-ratio: var(--ag-violet);
     --app-amber: var(--ag-amber);
     --app-live-warning: var(--ag-amber);
@@ -86,9 +84,7 @@
     --app-table-row-hover: var(--ag-active);
     --app-workflow-step-hover: var(--ag-active);
     --app-workflow-active-bg: var(--ag-active);
-    --app-solver-step-active-bg: var(--ag-active);
     --app-segmented-active-bg: var(--ag-active);
-    --app-solver-step-bg: var(--ag-stem-panel);
     --app-disabled-bg: var(--ag-disabled);
     --app-disabled-border: var(--ag-disabled-border);
     --app-color-scheme: dark;

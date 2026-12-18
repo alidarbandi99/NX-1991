@@ -1,3 +1,4 @@
+import "../../i18n/atlas/i18n_register.js";
 import { mountLandAssessment } from "./land_assessment.js";
 import { svgNode } from "../graphics.js";
 import { numberFormatter } from "../formatting.js";

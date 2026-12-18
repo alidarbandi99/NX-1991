@@ -250,7 +250,7 @@
 }
 
 .rail-config-grid--advanced {
-  width: min(100%, var(--solver-settings-measure));
+  width: min(100%, 64rem);
   grid-template-columns: repeat(2, minmax(20rem, 1fr));
   max-height: 22rem;
   overflow-y: auto;
@@ -259,6 +259,6 @@
 }
 
 .rail-config-grid--advanced label:not(.toggle) {
-  grid-template-columns: minmax(0, 1fr) var(--solver-number-field-measure);
+  grid-template-columns: minmax(0, 1fr) 10rem;
   align-items: center;
 }

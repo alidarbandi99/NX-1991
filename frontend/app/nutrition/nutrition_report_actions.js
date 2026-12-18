@@ -14,14 +14,32 @@ export function addNutritionReportActions({ commands, text, model, i18n, notific
     });
     commands.append(control);
   }
+  const filename = "agrinest-nutrilab-nutrition-report.pdf";
+  let pdf;
+  const getPdf = () => pdf ??= makeTextPagesPdf(text,localeDirection(i18n.getLocale()) === "rtl",model ? nutritionBlocks(model) : undefined).catch(error => { pdf = undefined; throw error; });
   button("pdf",i18n.t("solver.farmer.downloadPdf"),async control=>{
     control.disabled=true;
     try{
-      const blob=await makeTextPagesPdf(text,localeDirection(i18n.getLocale()) === "rtl",model ? nutritionBlocks(model) : undefined);
+      const blob=await getPdf();
       if(!current())return;
-      downloadBlob(blob, "agrinest-nutrilab-nutrition-report.pdf");
+      downloadBlob(blob, filename, {attach:true});
     }finally{if(current())control.disabled=false;}
   });
+  if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && typeof File === "function" &&
+      navigator.canShare({files:[new File([""],filename,{type:"application/pdf"})]})) {
+    button("share",i18n.t("solver.farmer.sharePdf"),async control=>{
+      control.disabled=true;
+      try {
+        const blob=await getPdf();
+        if (!current()) return;
+        const file=new File([blob],filename,{type:"application/pdf"});
+        if (navigator.canShare({files:[file]})) await navigator.share({files:[file]});
+        else downloadBlob(blob,filename,{attach:true});
+      } catch(error) {
+        if (error?.name !== "AbortError") throw error;
+      } finally { if(current()) control.disabled=false; }
+    });
+  }
   button("copy",copyLabel,()=>notifications.copyText(text));
 }
 

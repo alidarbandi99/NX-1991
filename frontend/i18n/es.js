@@ -1,5 +1,5 @@
 export default {
-  "app.tagline": "Calculadora de soluciones nutritivas hidropónicas y solver de nutrientes.",
+  "app.tagline": "Gestión agrícola integrada.",
   "aria.rail": "Barra de control de Agrinest NutriLab",
   "aria.system": "Estado del sistema",
   "aria.config": "Configuración actual",

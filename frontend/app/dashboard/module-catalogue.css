@@ -62,26 +62,22 @@
   --module-ink: var(--ag-violet);
 }
 
-#mobileModules [data-dashboard-route="stocks"].dash-module-card {
+#mobileModules .dash-module-teal {
   --module-surface: var(--module-teal-bg);
-  --module-ink: var(--ag-industrial);
+  --module-ink: var(--ag-blue);
 }
 
-#mobileModules [data-dashboard-route="settings"].dash-module-card {
+#mobileModules .dash-module-neutral {
   --module-surface: var(--module-settings-bg);
-  --module-ink: var(--ag-settings);
+  --module-ink: var(--ag-muted);
 }
 
-#mobileModules [data-dashboard-route="map"].dash-module-card {
-  --module-ink: var(--ag-atlas);
+#mobileModules .dash-module-cyan {
+  --module-ink: var(--ag-cyan-soft-accent);
 }
 
-#mobileModules [data-dashboard-route="water-lab"].dash-module-card {
-  --module-ink: var(--ag-water);
-}
-
-#mobileModules [data-dashboard-route="climate"].dash-module-card {
-  --module-ink: var(--ag-climate);
+#mobileModules .dash-module-gold {
+  --module-ink: var(--ag-gold);
 }
 
 #mobileModules .dash-module-card:not([hidden]) {

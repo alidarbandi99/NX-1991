@@ -1,3 +1,4 @@
+import "../../i18n/dashboard/i18n_register.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { svgNode } from "../graphics.js";
 import { formatFixedDecimal, numberFormatter } from "../formatting.js";
@@ -123,14 +124,11 @@ export function register({ i18n, shell }) {
 
   function updateLabMetrics() {
     const soil = soilSample?.measurements || {};
-    const water = waterSample?.measurements || {};
     const soilEc = soil.EC;
     q("dashboardSoilMetric").textContent = `pH ${formatted(soil.pH?.value, 2)} · ${soilEc?.method === "saturated_paste_extract_25c" ? "ECe" : "EC"} ${formatted(soilEc?.value, 2)}`;
-    q("dashboardWaterLabMetric").textContent = `EC ${formatted(water.ECw, 2)} · pH ${formatted(water.pH, 2)}`;
     const rowValue = element => tissueReport?.rows?.find(row => row.element === element)?.value;
     q("dashboardTissueMetric").textContent = `N ${formatted(rowValue("N"), 2)}% · K ${formatted(rowValue("K"), 2)}%`;
     q("dashboardSoilMetric").title = [t("lastSample"), soilSample?.name].filter(Boolean).join(" · ");
-    q("dashboardWaterLabMetric").title = [t("lastSample"), waterSample?.name, waterSample?.source].filter(Boolean).join(" · ");
     q("dashboardTissueMetric").title = [t("lastTissue"), tissueReport?.context?.crop, tissueReport?.context?.stage].filter(Boolean).join(" · ");
   }
   function updateTissue() {

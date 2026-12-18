@@ -1,13 +1,29 @@
 import { storageBackend } from "../app/storage.js";
 import { structuredLabels } from "./structured_labels.js";
 import { createTranslationBindings } from "./dom_bindings.js";
-import { buildCatalogs } from "./catalogs.js";
+import { buildCatalogs, publicCatalogLayers } from "./catalogs.js";
 
 const catalogs = { ...buildCatalogs() };
 
-export function registerMessages(banks) {
+// Preserve the established translation precedence regardless of owner load order.
+const messagePriorities = new Map(Object.keys(catalogs).map(locale => [locale, new Map()]));
+for (const [priority, layer] of publicCatalogLayers) {
+  for (const [locale, bank] of Object.entries(layer)) {
+    for (const key of Object.keys(bank)) messagePriorities.get(locale)?.set(key, priority);
+  }
+}
+export function registerMessages(banks, priority = 200) {
   for (const [locale, messages] of Object.entries(banks)) {
-    if (catalogs[locale]) catalogs[locale] = Object.freeze({ ...catalogs[locale], ...messages });
+    if (!catalogs[locale] || !messages) continue;
+    const updated = { ...catalogs[locale] };
+    const ranks = messagePriorities.get(locale);
+    for (const [key, value] of Object.entries(messages)) {
+      if (!ranks.has(key) || priority >= ranks.get(key)) {
+        updated[key] = value;
+        ranks.set(key, priority);
+      }
+    }
+    catalogs[locale] = Object.freeze(updated);
   }
 }
 

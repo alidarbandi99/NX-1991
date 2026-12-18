@@ -1,3 +1,66 @@
-      <section class="block is-hidden" id="mobileSettings" data-workspace-owner="settings" data-panel-anchor="mobile-settings" aria-labelledby="mobileSettingsTitle">
+<template data-owner-target="module-directory" data-owner-order="80"><button type="button" class="dash-module-card dash-module-neutral" data-dashboard-route="settings" data-route-view="settings"><svg class="module-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs><radialGradient id="mod-settings-a" cx=".66" cy=".57" r=".75"><stop stop-color="var(--ag-blue)" stop-opacity=".25"/><stop offset="1" stop-color="var(--ag-background)" stop-opacity="0"/></radialGradient><linearGradient id="mod-settings-b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--ag-blue)" stop-opacity=".9"/><stop offset=".55" stop-color="var(--ag-blue)" stop-opacity=".25"/><stop offset="1" stop-color="var(--ag-background)"/></linearGradient><linearGradient id="mod-settings-m" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--ag-surface)"/><stop offset=".35" stop-color="var(--ag-muted)"/><stop offset=".55" stop-color="var(--ag-text)"/><stop offset="1" stop-color="var(--ag-surface)"/></linearGradient></defs><g transform="scale(5.3333333333)"><rect width="360" height="202.5" fill="url(#mod-settings-a)"/><g transform="translate(239 107)"><path d="M65.0 0.0 L64.4 8.5 L79.2 21.2 L75.8 31.4 L56.3 32.5 L51.6 39.6 L46.0 46.0 L39.6 51.6 L41.0 71.0 L31.4 75.8 L16.8 62.8 L8.5 64.4 L0.0 65.0 L-8.5 64.4 L-21.2 79.2 L-31.4 75.8 L-32.5 56.3 L-39.6 51.6 L-46.0 46.0 L-51.6 39.6 L-71.0 41.0 L-75.8 31.4 L-62.8 16.8 L-64.4 8.5 L-65.0 0.0 L-64.4 -8.5 L-79.2 -21.2 L-75.8 -31.4 L-56.3 -32.5 L-51.6 -39.6 L-46.0 -46.0 L-39.6 -51.6 L-41.0 -71.0 L-31.4 -75.8 L-16.8 -62.8 L-8.5 -64.4 L-0.0 -65.0 L8.5 -64.4 L21.2 -79.2 L31.4 -75.8 L32.5 -56.3 L39.6 -51.6 L46.0 -46.0 L51.6 -39.6 L71.0 -41.0 L75.8 -31.4 L62.8 -16.8 L64.4 -8.5Z" fill="url(#mod-settings-b)" stroke="var(--ag-blue)" stroke-width="2"/><circle r="48" fill="var(--ag-background)" stroke="var(--ag-blue)" stroke-width="2"/><circle r="36" fill="var(--ag-surface)" stroke="var(--ag-cyan)" stroke-opacity=".5" stroke-width="2"/></g><g transform="translate(32 55)" fill="none" stroke="var(--ag-blue)" stroke-width="2" stroke-linecap="round"><path d="M0 0H105" opacity=".6"/><circle cx="32" cy="0" r="9" fill="var(--ag-surface)" stroke="var(--ag-cyan)"/><path d="M0 34H105" opacity=".6"/><circle cx="77" cy="34" r="9" fill="var(--ag-surface)" stroke="var(--ag-cyan)"/><path d="M0 68H105" opacity=".6"/><circle cx="49" cy="68" r="9" fill="var(--ag-surface)" stroke="var(--ag-cyan)"/></g><circle cx="239" cy="107" r="95" fill="none" stroke="var(--ag-blue)" stroke-width="1" stroke-dasharray="2 4" opacity=".45"/></g></svg>
+            <svg class="dash-icon mobile-module-icon" aria-hidden="true"><use href="#home-gear"></use></svg>
+            <span class="mobile-module-label"><strong data-i18n="config.settings">Settings</strong><small data-i18n="home.settingsDescription">System & preferences</small></span>
+            <svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
+          </button></template>
+    <link rel="stylesheet" href="app/settings/rail-owned.css" />
+    <link rel="stylesheet" href="app/settings/component-owned.css" />
+    <link rel="stylesheet" href="app/settings/responsive-domain.css" />
+    <link rel="stylesheet" href="app/settings/detail-workspaces-domain.css" />
+    <link rel="stylesheet" href="app/settings/settings-overview.css?v=scientific-dark-5" />
+    <link rel="stylesheet" href="app/settings/agrinest-dialogs-domain.css" />
+<template data-owner-target="settings-rail">
+          <details class="rail-settings" data-workspace-owner="settings">
+            <summary>
+              <span data-i18n="config.settings">Settings</span>
+              <span id="configUnitSummary" class="rail-settings-summary">L · g · mL</span>
+            </summary>
+            <div class="rail-settings-controls">
+              <label class="rail-theme-control" for="themeSelect">
+                <span data-i18n="config.design">Design</span>
+                <select id="themeSelect" aria-label="Select appearance" data-i18n-aria-label="aria.theme"></select>
+              </label>
+              <label class="rail-theme-control" for="languageSelect">
+                <span data-i18n="config.language">Language</span>
+                <select id="languageSelect" aria-label="Select language" data-i18n-aria-label="aria.language"></select>
+              </label>
+              <label class="rail-theme-control" for="uiScaleSelect">
+                <span data-i18n="config.uiScale">UI scale</span>
+                <select id="uiScaleSelect" aria-label="Select UI scale" data-i18n-aria-label="aria.uiScale"></select>
+              </label>
+              <label class="rail-theme-control" for="configVolumeUnit">
+                <span data-i18n="config.volumeUnit">Batch volume unit</span>
+                <select id="configVolumeUnit" aria-label="Volume unit" data-i18n-aria-label="aria.volumeUnit">
+                  <option value="liter">L</option>
+                  <option value="us_gallon">US gal</option>
+                  <option value="imperial_gallon">Imp gal</option>
+                  <option value="cubic_meter">m³</option>
+                </select>
+              </label>
+              <label class="rail-theme-control" for="configSolidDoseUnit">
+                <span data-i18n="config.solidDoseUnit">Solid dose</span>
+                <select id="configSolidDoseUnit" aria-label="Select solid dose unit" data-i18n-aria-label="aria.solidDoseUnit">
+                  <option value="gram">g</option>
+                  <option value="kilogram">kg</option>
+                  <option value="ounce">oz</option>
+                  <option value="pound">lb</option>
+                </select>
+              </label>
+              <label class="rail-theme-control" for="configLiquidDoseUnit">
+                <span data-i18n="config.liquidDoseUnit">Liquid dose</span>
+                <select id="configLiquidDoseUnit" aria-label="Select liquid dose unit" data-i18n-aria-label="aria.liquidDoseUnit">
+                  <option value="milliliter">mL</option>
+                  <option value="liter">L</option>
+                  <option value="us_fluid_ounce">US fl oz</option>
+                  <option value="imperial_fluid_ounce">Imp fl oz</option>
+                </select>
+              </label>
+            </div>
+          </details>
+</template>
+<template data-owner-target="settings-header">
+        <button type="button" class="dash-icon-button" data-dashboard-route="settings" data-i18n-aria-label="config.settings" aria-label="Settings" data-route-view="settings"><svg class="dash-icon" aria-hidden="true"><use href="#home-gear"/></svg></button>
+</template>
+      <section class="block is-hidden" id="mobileSettings" data-module-name="settings" data-module-entry="settings.js" data-module-services="display shell notifications i18n api" data-workspace-owner="settings" data-panel-anchor="mobile-settings" aria-labelledby="mobileSettingsTitle">
         <h2 id="mobileSettingsTitle" data-i18n="config.settings">Settings</h2>
       </section>

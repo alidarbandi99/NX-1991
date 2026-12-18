@@ -82,3 +82,5 @@ def put_preferences(payload: PreferencesPayload) -> dict[str, Any]:
         atomic_write_text(user_dir() / "display-preferences.json",
                           json.dumps(values, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
         return values
+
+DOMAIN_NAME = 'settings'

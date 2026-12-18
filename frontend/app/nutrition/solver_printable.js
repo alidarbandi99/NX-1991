@@ -265,7 +265,7 @@ export function farmerReportStatus(result,t,locale="en") {
   const gross=largeTargetExcess(result);
   const hard=blockers.some(reason=>!targetOnly.has(reason));
   const verified=farmerReportVerified(result);
-  const state=hard||declared.length||gross.length?"blocked":verified?"ok":"review";
+  const state=hard||declared.length?"blocked":verified&&!gross.length?"ok":"review";
   const notices=[];
   if(declared.length)notices.push(t(farmerKey+"declaredBoundNotice",{elements:formatDisplayList(declared.map(shortIon), locale)}));
   if(gross.length)notices.push(t(farmerKey+"largeExcessNotice",{elements:formatDisplayList(gross.map(row=>shortIon(row.key)), locale)}));
@@ -335,14 +335,15 @@ export function buildPracticalFarmerDocument({result,t,fertilizerCatalogue=[],fe
     return {name:item.name,amount:item.grams,unit:planned||(kind==="liquid"?"mL":kind==="solid"?"g":"—")};
   }),fertilizerCatalogue,locale);
   // A missing stock plan must not conceal the calculated amounts or invent a tank.
-  if(!result?.delivery_plan&&doses.length) {
-    preparation.headers=[t("common.fertilizer"),t("common.amount")];
-    preparation.rows=doses.map(row=>row.values);
-    preparation.rowMeta=doses.map(row=>row.meta);
-  }
+  const doseSummary = doses.length ? {
+    key:"doses", title:t(farmerKey+"usedFertilizers"),
+    headers:[t("common.fertilizer"),t("common.amount")],
+    rows:doses.map(row=>row.values), rowMeta:doses.map(row=>row.meta),
+  } : null;
   const finalWarnings=finalReviewLines(result,t,locale,status);
   const sections=[summary,details];
   if(finalWarnings.length)sections.push({key:"warnings",title:t(farmerKey+"warnings"),lines:finalWarnings});
+  if (doseSummary) sections.push(doseSummary);
   sections.push(preparation);
   return {title:t(farmerKey+"formulaTitle"),verified:status.verified,status:status.state,statusTitle:status.title,
     notices:status.notices,context:[t("stock.context",{volume}),waterSampleName ? `${t("nutritionWorkspace.sampleName")}: ${waterSampleName}` : ""].filter(Boolean).join(" · "),sections};

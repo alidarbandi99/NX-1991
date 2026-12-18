@@ -34,7 +34,7 @@ def activation_token_configured() -> bool:
 def validate_activation_token(token: str) -> bool:
     with _state_lock:
         expected_token = _activation_token
-    return expected_token is not None and secrets.compare_digest(token, expected_token)
+    return expected_token is not None and secrets.compare_digest(token.encode("utf-8"), expected_token.encode("utf-8"))
 
 
 def configure_activation_handler(handler: Callable[[Any], bool], target: Any) -> None:

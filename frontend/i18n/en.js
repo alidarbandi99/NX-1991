@@ -1,5 +1,5 @@
 export default {
-  "app.tagline": "Hydroponic nutrient-solution calculator and nutrient solver.",
+  "app.tagline": "Integrated agricultural management.",
   "aria.rail": "Agrinest NutriLab control rail",
   "aria.system": "System status",
   "aria.config": "Current configuration",

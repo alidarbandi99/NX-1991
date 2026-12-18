@@ -18,6 +18,7 @@ export function createNutritionCards({
   q, root, panel, shell, stocks, units, solver, water, profiles, t, i18n, isRunning,
 }) {
   const sectionRoot = q("nutritionSections");
+  const number = value => formatLocalizedNumber(value, i18n.getLocale(), {maximumFractionDigits:6,useGrouping:false});
   function section(title) {
     const panel = node("section", "nutrition-panel");
     const heading = node("h3");
@@ -64,8 +65,8 @@ export function createNutritionCards({
   }
   function renderPreparationMethod(grid, setup) {
     const mode = q("stockDeliveryMode");
-    const directVolume=units.formatVolumeValue(units.litersToDisplayVolume(units.liters))+" "+units.getVolumeUnitDefinition().symbol;
-    const summary=setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? " · "+directVolume : " · " + Object.keys(setup.tanks || {}).length + " · " + t("volume") + ": " + directVolume) : (setup ? t("methods") : i18n.t("stock.mode.direct")+" · "+directVolume);
+    const directVolume=number(units.litersToDisplayVolume(units.liters))+" "+units.getVolumeUnitDefinition().symbol;
+    const summary=setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? " · "+directVolume : " · " + number(Object.keys(setup.tanks || {}).length) + " · " + t("volume") + ": " + directVolume) : (setup ? t("methods") : i18n.t("stock.mode.direct")+" · "+directVolume);
     tile(grid,"method","aqua","nutrition-tanks",summary);
   }
   function renderTargetCards() {
@@ -107,19 +108,19 @@ export function createNutritionCards({
     const selectedWater = waterSelect.selectedOptions[0];
     const waterName = q("waterProfileName").value.trim() || (!selectedWater?.value || selectedWater.value === "default.yml" ? t("newWaterAnalysis") : selectedWater.textContent);
     tile(first,"water","aqua","home-drop",waterName || t("waterHint"));
-    tile(first,"ro","aqua","home-compare",(water.osmosisPercent == null ? "—" : String(water.osmosisPercent) + "% RO") + " · " + i18n.t("water.roAnalysis") + ": " + (q("useMeasuredRo").checked ? t("on") : t("off")));
+    tile(first,"ro","aqua","home-compare",(water.osmosisPercent == null ? "—" : number(water.osmosisPercent) + "% RO") + " · " + i18n.t("water.roAnalysis") + ": " + (q("useMeasuredRo").checked ? t("on") : t("off")));
     renderCrop(section("cropGroup").grid);
     const formula = section("formulaGroup").grid;
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
     renderPreparationMethod(formula, setup);
     const bank = profiles.formulaBank;
     const matched = bank.filter(profile => profile.matches).length;
-    const counts = matched === bank.length ? String(matched) : matched + " / " + bank.length;
+    const counts = matched === bank.length ? number(matched) : number(matched) + " / " + number(bank.length);
     tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || counts);
     const selectedFertilizers=[...q("solverAllowedFertilizers").querySelectorAll('[aria-selected="true"] .nutrition-fertilizer-name')].map(el=>el.textContent);
     const count=solver.allowedFertilizers.length;
-    const fertilizerSummary=count+" / "+solver.fertilizerCount+" "+t("fertilizers");
-    tile(formula,"fertilizer","gold","home-flask",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? formatDisplayList(selectedFertilizers.slice(0,2), i18n.getLocale())+(count>2?" +"+(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
+    const fertilizerSummary=number(count)+" / "+number(solver.fertilizerCount)+" "+t("fertilizers");
+    tile(formula,"fertilizer","gold","home-flask",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? formatDisplayList(selectedFertilizers.slice(0,2), i18n.getLocale())+(count>2?" +"+number(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
     tile(formula, "economics", "gold", "home-flask", "—");
     tile(formula, "overrides", "purple", "cl-sliders", q("solverOverrideSummary").textContent || "—");
     tile(formula, "advanced", "purple", "cl-sliders", i18n.t("solver.nBasis") + " · S");

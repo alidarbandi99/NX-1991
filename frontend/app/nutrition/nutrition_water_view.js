@@ -1,4 +1,5 @@
-import { parseAssayInput, numberFormatter } from "../formatting.js";
+import { readBatchCredits } from "./batch_credit_contract.js";
+import { numberFormatter } from "../formatting.js";
 import { waterInputUnits } from "./recipe_units.js";
 import { createElement as node, createButton, bindCheckboxProjection, commitControlEdit } from "../dom.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
@@ -42,16 +43,6 @@ export function createNutritionWaterViews({
       if (event.target !== check) check.checked = false;
       invalidate();
     });
-    const controls = {};
-    function field(parent, key, numeric = false) {
-      const label = node("label", "", text(key));
-      const input = node("input", "input-field");
-      input.maxLength = 200;
-      if (numeric) input.inputMode = "decimal";
-      label.append(input);
-      parent.append(label);
-      controls[key] = input;
-    }
     const forms = {};
     const extra = node("div");
     for (const owner of ["soil", "tissue"]) {
@@ -68,8 +59,6 @@ export function createNutritionWaterViews({
       file.setAttribute("aria-label", text(owner) + " JSON");
       group.hidden = true;
       group.append(file);
-      if (owner === "soil") { field(group,"area",true); field(group,"fraction",true); }
-      if (owner === "tissue") { field(group,"element"); field(group,"mass",true); }
       forms[owner] = { group, file };
       toggle.addEventListener("click", () => {
         group.hidden = !group.hidden;
@@ -84,7 +73,7 @@ export function createNutritionWaterViews({
       panel.append(row,group);
     }
     const scope = node("div");
-    for (const key of ["field","period","reference"]) field(scope,key);
+
     const confirm = node("label",""," " + text("confirm"));
     const check = node("input");
     check.type = "checkbox"; confirm.prepend(check);
@@ -99,30 +88,14 @@ export function createNutritionWaterViews({
       preview.disabled = true;
       try {
         if (!check.checked) throw new Error(text("confirm"));
-        const evidence = { confirmed: true };
-        if (!scope.hidden) {
-          evidence.field_id = controls.field.value.trim();
-          evidence.period = controls.period.value.trim();
-          evidence.reference = controls.reference.value.trim();
-        }
-        for (const [owner,{group,file}] of Object.entries(forms)) {
+        const evidence = { confirmed: true, credits: [] };
+        for (const {group,file} of Object.values(forms)) {
           if (group.hidden) continue;
           const sample = file.files[0];
           if (!sample || sample.size > 2000000) throw new Error(text("invalid"));
           const data = JSON.parse(await sample.text());
           if (ticket !== revision) return;
-          if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(text("invalid"));
-          if (owner === "soil") evidence.soil = {
-            schema:data.schema, sample:data.sample_metadata?.lab_number,
-            field_id:data.sample_metadata?.field_id, status:data.mineral_inventory?.status,
-            kg_n_per_ha:data.mineral_inventory?.kg_n_per_ha, area_ha:parseAssayInput(controls.area.value),
-            batch_fraction:parseAssayInput(controls.fraction.value)/100,
-          };
-          if (owner === "tissue") evidence.tissue = {
-            schema:data.schema,sample:data.sample,reference:data.reference,spray_checked:data.spray_checked,
-            dry_matter_mg_per_kg:data.dry_matter_mg_per_kg,status_by_element:data.status_by_element,
-            element:controls.element.value.trim(),replacement_g:parseAssayInput(controls.mass.value),
-          };
+          evidence.credits.push(readBatchCredits(data));
         }
         const report = await solver.previewBudget(evidence);
         if (ticket !== revision) return;

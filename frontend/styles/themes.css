@@ -34,8 +34,6 @@
   --app-green: var(--ag-swatch-8caaff);
   --app-teal: var(--ag-swatch-8de5fa);
   --app-amber: var(--ag-swatch-ffd392);
-  --app-solver: var(--ag-swatch-c3adff);
-  --app-solver-glow: var(--ag-swatch-b6a2ff);
   --app-body-bg: radial-gradient(ellipse at 86% 0%, var(--ag-swatch-243761), transparent 70%), var(--app-bg);
   --app-shell-bg: var(--ag-swatch-111b31);
   --app-shell-border: var(--ag-swatch-344566);
@@ -79,8 +77,6 @@
   --app-workflow-step-active-border: var(--app-green);
   --app-workflow-active-bg: var(--ag-swatch-233e7b);
   --app-workflow-active-text: var(--ag-swatch-fff);
-  --app-solver-step-bg: var(--ag-swatch-212443);
-  --app-solver-step-active-bg: var(--ag-swatch-41306f);
   --app-live-bg: var(--app-panel);
   --app-live-tile-bg: var(--app-panel-soft);
   --app-live-primary: var(--ag-swatch-b5c8ff);
@@ -134,8 +130,6 @@
   --app-green: var(--ag-swatch-287a53);
   --app-teal: var(--ag-swatch-327d86);
   --app-amber: var(--ag-swatch-896211);
-  --app-solver: var(--ag-swatch-685394);
-  --app-solver-glow: var(--ag-swatch-8ba54b);
   --app-body-bg: var(--app-bg);
   --app-shell-bg: var(--ag-swatch-f4f7f2);
   --app-shell-border: var(--ag-swatch-e3e9e1);
@@ -179,8 +173,6 @@
   --app-workflow-step-active-border: var(--app-green);
   --app-workflow-active-bg: var(--ag-swatch-dcede0);
   --app-workflow-active-text: var(--ag-swatch-235f43);
-  --app-solver-step-bg: var(--ag-swatch-f4f7f2);
-  --app-solver-step-active-bg: var(--ag-swatch-dcede0);
   --app-live-bg: var(--app-panel);
   --app-live-tile-bg: var(--app-panel-soft);
   --app-live-primary: var(--ag-swatch-287a53);
@@ -217,8 +209,6 @@
   --app-green: var(--ag-swatch-90ff00);
   --app-teal: var(--ag-swatch-00f7ff);
   --app-amber: var(--ag-swatch-ffe100);
-  --app-solver: var(--ag-swatch-d080ff);
-  --app-solver-glow: var(--ag-swatch-00f7ff);
   --app-body-bg: var(--ag-swatch-000);
   --app-shell-bg: var(--ag-swatch-050505);
   --app-shell-border: var(--ag-swatch-fff);
@@ -262,8 +252,6 @@
   --app-workflow-step-active-border: var(--ag-swatch-ffe100);
   --app-workflow-active-bg: var(--ag-swatch-1c1c1c);
   --app-workflow-active-text: var(--ag-swatch-fff);
-  --app-solver-step-bg: var(--ag-swatch-0a0a0a);
-  --app-solver-step-active-bg: var(--ag-swatch-1c1c1c);
   --app-live-bg: var(--ag-swatch-090909);
   --app-live-tile-bg: var(--ag-swatch-050505);
   --app-live-primary: var(--ag-swatch-90ff00);

@@ -49,3 +49,8 @@ def stock_settings_migration(payload: StockSettingsMigrationRequest) -> StockSet
         return migrate_stock_settings(payload.settings)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+DOMAIN_NAME = "nutrition"
+def domain_registration():
+    from api.nutrition import routes
+    return routes.router, routes.SESSION_PREFIXES, routes.AUTOMATION_ROUTES, routes.initialize

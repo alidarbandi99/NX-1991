@@ -1,0 +1,13 @@
+import { registerMessages, registerStructuredLabels } from "../runtime.js";
+import { columns } from "../locale_columns.js";
+import bank0 from "./science_messages.js";
+import bank1 from "./context_messages.js";
+import guidance from "./guidance.js";
+import captions from "./captions.js";
+import * as structured from "./laboratory_labels.js";
+registerMessages(bank0, 60);
+registerMessages(bank1, 90);
+registerMessages(Object.fromEntries(columns.map((locale, index) => [locale, Object.fromEntries(Object.entries(guidance).map(([key, texts]) => ["guidance." + key, texts[index]]))])), 30);
+registerMessages(Object.fromEntries(columns.map((locale, index) => [locale, Object.fromEntries(Object.entries(captions).map(([key, texts]) => [key, texts[index]]))])), 30);
+const { soilStages, ...groups } = structured;
+registerStructuredLabels(Object.fromEntries(columns.map((locale, index) => [locale, { ...Object.fromEntries(Object.entries(groups).map(([key, values]) => [key, values[locale]])), soilStages: Object.fromEntries(Object.entries(soilStages).map(([key, values]) => [key, values[index]])) }])));

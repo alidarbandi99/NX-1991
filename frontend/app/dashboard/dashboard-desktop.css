@@ -4,7 +4,7 @@
   grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
 }
 
-/* V7 draft: one dashboard controller, a wide presentation matching the WaterLab/Modules palette. */
+/* V7 draft: one dashboard controller, a wide presentation matching the shared palette. */
 .home-v7-rail, .home-v7-map-title, .home-v7-labs { display: none; }
 .home-v7-content, .home-v7-map-panel { display: contents; }
 

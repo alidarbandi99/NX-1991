@@ -200,7 +200,10 @@ export function createShellController({ i18n, workspaces, onError = console.erro
       return;
     }
     if (!available(view)) return;
-    const nextView = view;
+    const alias = routes[view].redirect;
+    const nextView = alias?.view ?? view;
+    if (!available(nextView)) return;
+    if (alias) detail = alias.detail;
     const nextAnchor = anchor ?? routes[nextView].anchor;
     const nextDetail = normalizeDetail(nextView, detail);
     const previousView = currentView;

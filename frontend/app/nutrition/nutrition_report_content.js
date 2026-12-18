@@ -15,7 +15,7 @@ export function reportMaterial(name,catalogue,locale="en") {
 }
 export function reportDoseRows(items,catalogue,locale="en") {
   return items.filter(item=>Number.isFinite(item.amount)&&item.amount>0).map(item=>({
-    values:[reportMaterial(item.name,catalogue,locale),reportDose(item.unit==="g"?item.amount/1000:item.amount,item.unit==="g"?"kg":item.unit,locale)],
+    values:[reportMaterial(item.name,catalogue,locale),reportDose(item.amount,item.unit,locale)],
     meta:{name:item.name,amount:item.amount,unit:item.unit},
   }));
 }

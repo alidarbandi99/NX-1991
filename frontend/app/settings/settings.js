@@ -1,3 +1,4 @@
+import "../../i18n/settings/i18n_register.js";
 import * as preferencesApi from "./api_v1.js";
 import { mountSettingsOverview } from "./settings_overview.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.

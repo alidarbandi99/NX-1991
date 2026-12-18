@@ -1,5 +1,5 @@
 export default {
-  "app.tagline": "Calculator voor hydroponische voedingsoplossingen en voedingsstoffen-solver.",
+  "app.tagline": "Geïntegreerd landbouwbeheer.",
   "aria.rail": "Agrinest NutriLab-bedieningsbalk",
   "aria.system": "Systeemstatus",
   "aria.config": "Huidige configuratie",

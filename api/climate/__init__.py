@@ -141,3 +141,7 @@ class ClimatePayload(BaseModel):
     data: dict[str, Any]
 feature_router.include_router(router)
 feature_router.include_router(cloud_router)
+
+DOMAIN_NAME = 'climate'
+
+DOMAIN_ROUTER = feature_router

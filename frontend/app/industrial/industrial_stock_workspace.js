@@ -1,3 +1,5 @@
+import "../../i18n/industrial/i18n_register.js";
+import "../../i18n/industrial/private_interface_labels.js";
 import { createTextElement } from "../dom.js";
 import { createSensorMonitorView } from "./sensor_monitor_view.js";
 import { equipmentProfileControls } from "./equipment_profile_view.js";

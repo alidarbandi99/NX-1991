@@ -1,5 +1,5 @@
 export default {
-  "app.tagline": "Hydroponik-Nährlösungsrechner und Nährstoff-Solver.",
+  "app.tagline": "Integriertes Landwirtschaftsmanagement.",
   "aria.rail": "Agrinest NutriLab Steuerleiste",
   "aria.system": "Systemstatus",
   "aria.config": "Aktuelle Konfiguration",

@@ -5,6 +5,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
+DOMAIN_NAME = "dashboard"
 SESSION_PREFIXES = ("/dashboard",)
 router = APIRouter(prefix="/dashboard/v1")
 

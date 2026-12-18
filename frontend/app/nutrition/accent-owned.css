@@ -1,3 +1,43 @@
+:root {
+  --ag-nutrition-water: var(--ag-cyan);
+  --ag-nutrition: var(--ag-green);
+  --ag-nutrition-dashboard-bg: #101820;
+  --ag-nutrition-dashboard-panel: #17232D;
+  --ag-nutrition-dashboard-card: #1D2B36;
+  --ag-nutrition-dashboard-border: #415563;
+  --ag-nutrition-dashboard-accent: #79D6B0;
+  --ag-nutrition-dashboard-muted: #B5C5D0;
+  --ag-nutrition-dashboard-icon: #111E28;
+}
 @media screen {
 #nutritionOverview { --ag-module-accent: var(--ag-nutrition-dashboard-accent); }
+}
+
+:root,
+.app-body[data-theme="horticalc-dark"] {
+  --app-solver: var(--ag-swatch-c3adff);
+  --app-solver-glow: var(--ag-swatch-b6a2ff);
+  --app-solver-step-bg: var(--ag-swatch-212443);
+  --app-solver-step-active-bg: var(--ag-swatch-41306f);
+}
+.app-body[data-theme="horticalc-light"] {
+  --app-solver: var(--ag-swatch-685394);
+  --app-solver-glow: var(--ag-swatch-8ba54b);
+  --app-solver-step-bg: var(--ag-swatch-f4f7f2);
+  --app-solver-step-active-bg: var(--ag-swatch-dcede0);
+}
+.app-body[data-theme="high-contrast"] {
+  --app-solver: var(--ag-swatch-d080ff);
+  --app-solver-glow: var(--ag-swatch-00f7ff);
+  --app-solver-step-bg: var(--ag-swatch-0a0a0a);
+  --app-solver-step-active-bg: var(--ag-swatch-1c1c1c);
+}
+
+@media screen {
+  :root, html .app-body[data-theme] {
+    --app-solver: var(--ag-violet);
+    --app-solver-glow: var(--ag-violet);
+    --app-solver-step-active-bg: var(--ag-active);
+    --app-solver-step-bg: var(--ag-stem-panel);
+  }
 }

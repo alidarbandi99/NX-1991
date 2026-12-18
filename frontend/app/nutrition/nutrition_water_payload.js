@@ -1,7 +1,6 @@
 import { parseAssayInput } from "../formatting.js";
 
-// One projection of the nutrition water controller; independent water-lab
-// records are intentionally not consulted. Preserve unknowns and measured zero.
+// Nutrition water input only. Preserve unknowns and measured zero.
 export function readNutritionWater(water, { osmosis = "required" } = {}) {
   return {
     waterMgPerL: water.buildWaterPayload(),

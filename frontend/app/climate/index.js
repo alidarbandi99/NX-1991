@@ -1,3 +1,4 @@
+import "../../i18n/climate/i18n_register.js";
 import { mountClimateWorkspace } from "./climate_workspace.js";
 import { climateDetailKeys, climateNavigationEvents, setClimateModuleView } from "./climate_routes.js";
 

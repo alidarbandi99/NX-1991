@@ -50,8 +50,8 @@ function renderMap(chart,reading){
   root.append(svg("rect",{x,y,width:w,height:h,fill:color("grid")}));
   root.append(mapContours(rows,rhs,chart?.target_kpa,xx,yy,x,w));
   if(!rows.length)root.append(txt(x+w/2,y+h/2,t("pending")));
-  for(let temp=Math.ceil(low/5)*5;temp<=high;temp+=5)root.append(txt(64,yy(temp)+5,temp+"°",{"text-anchor":"end"}));
-  for(let rh=100;rh>=0;rh-=20)root.append(txt(xx(rh),319,rh+"%"));
+  for(let temp=Math.ceil(low/5)*5;temp<=high;temp+=5)root.append(txt(64,yy(temp)+5,n(temp)+"°",{"text-anchor":"end"}));
+  for(let rh=100;rh>=0;rh-=20)root.append(txt(xx(rh),319,n(rh)+"%"));
   const c=chart?.current||reading;
   if(rows.length&&Number.isFinite(c?.air_temp_c)&&Number.isFinite(c?.rh_percent)){
     const px=xx(c.rh_percent),py=yy(c.air_temp_c);
@@ -59,7 +59,7 @@ function renderMap(chart,reading){
   }
   root.append(txt(332,345,t("humidity")),txt(12,153,t("airTemp"),{transform:"rotate(-90 12 153)"}));
   host.replaceChildren(root);
-  const legend=targeted?[[t("below_target"),mapColor(0)],[t("within_target"),mapColor(2)],[t("above_target"),mapColor(5)],[t("condensation"),color("condensation")]]:[["<0.4",mapColor(0)],["0.4–0.8",mapColor(1)],["0.8–1.2",mapColor(2)],["1.2–1.6",mapColor(3)],["1.6–2",mapColor(4)],["≥2",mapColor(5)]];
+  const legend=targeted?[[t("below_target"),mapColor(0)],[t("within_target"),mapColor(2)],[t("above_target"),mapColor(5)],[t("condensation"),color("condensation")]]:[["<"+n(.4),mapColor(0)],[n(.4)+"–"+n(.8),mapColor(1)],[n(.8)+"–"+n(1.2),mapColor(2)],[n(1.2)+"–"+n(1.6),mapColor(3)],[n(1.6)+"–"+n(2),mapColor(4)],["≥"+n(2),mapColor(5)]];
   q("cvLegend").dataset.scale=targeted?"target":"absolute";
   q("cvLegend").innerHTML=legend.map(([,tone])=>'<span>'+dot(tone)+'<b></b></span>').join("");
   q("cvLegend").querySelectorAll("b").forEach((el,i)=>{el.textContent=legend[i][0];});
@@ -108,8 +108,8 @@ function chart(spec,entries,current){
   el.querySelectorAll(".cv-key small").forEach((node,i)=>{node.textContent=t(i?"outsideLabel":"inside");});
   const plot=svg("svg",{class:"cv-lineplot",viewBox:"0 0 394 158",direction:"ltr",role:"img","aria-label":t(spec.label),"font-size":"var(--ag-type-size-14px)"});
   const grid=svg("g",{stroke:color("grid"),"stroke-width":1});
-  for(let v=min;v<=max+step/100;v+=step){const p=yy(v);grid.append(svg("line",{x1:x,x2:x+w,y1:p,y2:p}),txt(x-12,p+5,Math.round(v)+(spec.unit==="%"?"%":spec.unit==="°C"?"°":""),{"text-anchor":"end"}));}
-  for(let hour=0;hour<=24;hour+=6){const p=xx(hour*60);grid.append(svg("line",{x1:p,x2:p,y1:y,y2:y+h}),txt(p,149,String(hour).padStart(2,"0")+":00"));}
+  for(let v=min;v<=max+step/100;v+=step){const p=yy(v);grid.append(svg("line",{x1:x,x2:x+w,y1:p,y2:p}),txt(x-12,p+5,n(Math.round(v))+(spec.unit==="%"?"%":spec.unit==="°C"?"°":""),{"text-anchor":"end"}));}
+  for(let hour=0;hour<=24;hour+=6){const p=xx(hour*60);grid.append(svg("line",{x1:p,x2:p,y1:y,y2:y+h}),txt(p,149,numberFormatter(locale(),{minimumIntegerDigits:2,useGrouping:false}).format(hour)+":"+numberFormatter(locale(),{minimumIntegerDigits:2,useGrouping:false}).format(0)));}
   plot.append(grid,svg("path",{d:"M"+x+" "+y+"V"+(y+h)+"H"+(x+w),stroke:color("axis"),"stroke-width":1,fill:"none"}));
   for(const [series,stroke] of [[b,c],[a,blue]]){
     if(series.length>1)plot.append(svg("polyline",{points:series.map(p=>xx(p.minute)+","+yy(p.value)).join(" "),stroke,fill:"none","stroke-width":2.9,"stroke-linejoin":"round","stroke-linecap":"round"}));

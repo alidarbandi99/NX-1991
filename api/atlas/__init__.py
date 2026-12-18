@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
+DOMAIN_NAME = "atlas"
 SESSION_PREFIXES = ("/atlas",)
 router = APIRouter(prefix="/atlas/v1")
 Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,80}$")]

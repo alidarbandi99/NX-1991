@@ -1,3 +1,5 @@
+import "../../i18n/nutrition/private_interface_labels.js";
+import "../../i18n/nutrition/display_labels.js";
 import { qs } from "../dom.js";
 import { bindTabNavigation } from "../gestures.js";
 import { createNutritionProfileState } from "./nutrition_profile_state.js";
@@ -402,6 +404,7 @@ export function register({ display, shell, notifications: shared, i18n }) {
     routes: {
       fertilizers: ["calculator", "fertilizers", null, { tab: "solver" }], stocks: ["stocks", "stocks", ["overview"], { tab: "solver" }],
       water: ["water", "water"], solver: ["solver", "profile", null, { tab: "solver" }], editor: ["editor", "editor"],
+      "nutrition-history": ["nutrition", "nutrition", null, { redirect: { view: "nutrition", detail: "history" } }],
       nutrition: ["nutrition", "nutrition", normalizeNutritionDetail, { label: "home.nutrition", tab: "solver", top: true }],
     },
     start,

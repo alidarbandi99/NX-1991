@@ -79,6 +79,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
     const anions = [];
 
     entries.forEach(([key, value]) => {
+      if (value == null || value === "") return;
       const numericValue = Number(value);
       if (!Number.isFinite(numericValue)) {
         return;

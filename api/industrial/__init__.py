@@ -24,6 +24,8 @@ from horticalc.industrial.injection_gateway import (
 )
 from horticalc.industrial.modbus_read import ModbusReadRequest, review_modbus_read
 
+DOMAIN_NAME = "industrial"
+
 SESSION_PREFIXES = (
     "/stock-solutions/equipment-profile",
     "/stock-solutions/modbus",

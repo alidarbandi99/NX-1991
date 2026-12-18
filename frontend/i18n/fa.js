@@ -1,5 +1,5 @@
 export default {
-  "app.tagline": "محاسبه محلول غذایی و تنظیم نسخه کود",
+  "app.tagline": "مدیریت یکپارچه کشاورزی",
   "aria.rail": "پنل کنترل Agrinest NutriLab",
   "aria.system": "وضعیت سامانه",
   "aria.config": "تنظیمات جاری",

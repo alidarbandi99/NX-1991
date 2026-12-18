@@ -1,5 +1,5 @@
 export default {
-  "app.tagline": "水培营养液计算器与营养求解器。",
+  "app.tagline": "综合农业管理。",
   "aria.rail": "Agrinest NutriLab 控制栏",
   "aria.system": "系统状态",
   "aria.config": "当前配置",

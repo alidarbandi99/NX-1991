@@ -1,7 +1,7 @@
 import { byId as q } from "../element_lookup.js";
 import { createSettingsBackup } from "./settings_backup.js";
 import { workspaceHelp } from "../workspace_help.js";
-import { preferencePages, destinations, preferenceIds } from "./settings_routes.js";
+import { preferencePages, destinations, preferenceIds, ownerDestinations } from "./settings_routes.js";
 import { hasSettingsLabel } from "../../i18n/settings/settings_messages.js";
 import { isLocalRuntime } from "../../runtime/client.js";
 
@@ -81,19 +81,17 @@ function status(text){return `<div class="statusline">${ic('lock')}<span>${text}
 function facts(a){return `<div class="factgrid">${a.map(([v,l])=>`<div class="fact"><strong>${v}</strong><small>${l}</small></div>`).join('')}</div>`}
 function group(cards){return `<div class="groups">${cards.join('')}</div>`}
 function general(){return `<div class="quick">${quick($('#st-farmArt').innerHTML,'Farm Profile','—','farm')}${quick(`<span class="bubble">${ic('ruler')}</span>`,'Units',`${prefs.volume} · ${prefs.solid} · ${prefs.liquid}`,'units')}${quick(`<span class="bubble blue">${ic('lang')}</span>`,'Language',prefs.language,'language')}</div>`+group([
-card('leaf','Cultivation Type',[row('leaf','Cultivation Type','cultivation',''),row('layers','Substrate (Coco, Perlite…)','substrate','')]),
 card('layers','System Mode',[row('monitor','Offline (Local)','offline'),row('cloud','Online (Cloud analysis)','online'),row('sync','Hybrid / cloud sync','hybrid',escapeText(tr('Unavailable')))],'cyan'),
 card('users','User & Access',[row('user','Users & roles','users',escapeText(tr('Unavailable'))),row('shield','Permissions','permissions',escapeText(tr('Unavailable'))),row('doc','View saved records','activity')]),
 card('bell','Notifications & Alerts',[row('flask','EC / pH review','ecalert'),row('pump','Injection / pump review','pumpalert'),row('temp','Climate readings & alerts','climatealert')],'amber'),
 card('tank','Preference backup',[row('sync','Auto backup','autobackup',prefs.auto),row('download','Backup now','backup'),row('history','Restore from backup','restore')],'cyan'),
 card('tool','System & Maintenance',[row('gauge','Device calibration','calibration'),row('download','App & database update','update'),row('wave','Diagnostics & test','diagnostics')],'amber'),
-card('palette','Display & Accessibility',[row('palette','Theme','theme',prefs.theme),row('scale','UI scale','scale',prefs.scale)],'violet'),
-card('flask','Nutrition Defaults',[row('volume','Default batch volume','batch',''),row('history','Solver history limit','history',''),row('gear','Specialist calculation settings','nutritionExpert'),row('shield','Documented nutrient limits','nutritionLimits'),row('flask','Specialist chemistry evidence','nutritionChemistry')],'blue')
-])+`<div class="shortcuts">${shortcut('bank','Fertilizer & Formula Bank','bank')}${shortcut('gauge','Sensor Calibration','calibration')}${shortcut('plc','PLC / IoT Settings','plc')}</div>`}
+card('palette','Display & Accessibility',[row('palette','Theme','theme',prefs.theme),row('scale','UI scale','scale',prefs.scale)],'violet')
+])+`<div class="shortcuts">${shortcut('gauge','Sensor Calibration','calibration')}${shortcut('plc','PLC / IoT Settings','plc')}</div>`}
 function devices(){return heading('plc','Devices & instrumentation','Equipment profiles · calibration · sensor evidence')+status('Read-only setup. Physical control requires independent commissioning.')+facts([['12','Max. tank channels'],['','Selected profile'],['—','Live readings']])+group([
-card('pump','Equipment profiles',[row('doc','Select / create profile','equipment'),row('download','Import / export profile','equipmentio'),row('pump','Pump calibration curve','pumpcurve')]),card('gauge','Sensor calibration',[row('gauge','Flowmeter conversion','flowmeter'),row('flask','EC / pH sensors','sensors'),row('temp','Temperature sensors','sensors'),row('gauge','Verified measurement uncertainty','nutritionUncertainty')],'blue'),card('plc','Controller setup',[row('plc','Register mapping','plc'),row('bluetooth','Gateway binding','gateway'),row('monitor','Live sensor monitor','monitor')],'violet'),card('tank','Tanks & delivery',[row('tank','Tank setup / inventory','tanks'),row('layers','Injection configuration','injection'),row('shield','Safety review','safety')])])}
+card('pump','Equipment profiles',[row('doc','Select / create profile','equipment'),row('download','Import / export profile','equipmentio'),row('pump','Pump calibration curve','pumpcurve')]),card('gauge','Sensor calibration',[row('gauge','Flowmeter conversion','flowmeter'),row('flask','EC / pH sensors','sensors'),row('temp','Temperature sensors','sensors')],'blue'),card('plc','Controller setup',[row('plc','Register mapping','plc'),row('bluetooth','Gateway binding','gateway'),row('monitor','Live sensor monitor','monitor')],'violet'),card('tank','Tanks & delivery',[row('tank','Tank setup / inventory','tanks'),row('layers','Injection configuration','injection'),row('shield','Safety review','safety')])])}
 function connectivity(){return heading('wifi','Connectivity','Local runtime · verified external links')+status('Runtime is selected by the installed build. Network availability is not cloud synchronization.')+'<p class="caption" id="st-network" role="status"></p>'+group([card('monitor','Runtime & network',[row('monitor','Local / offline runtime','offline'),row('wifi','Network status','network'),row('info','API health','health')],'cyan'),card('cloud','Online climate analysis',[row('cloud','Available cloud providers','cloudproviders'),row('shield','Data-sharing consent','consent'),row('sync','Cloud sync','hybrid')],'green'),card('plc','Wired connection',[row('plc','Modbus TCP / RTU','plc'),row('wave','Connection probe','probe'),row('shield','Read-only permissions','safety')],'violet'),card('bluetooth','Bluetooth gateway',[row('bluetooth','Authenticated binding','gateway'),row('doc','Signed evidence','gateway'),row('history','Recover checkpoint','gateway')],'blue')])}
-function system(){return heading('gear','System & Maintenance','Preferences · records · diagnostics')+group([card('palette','Appearance',[row('palette','Theme','theme',prefs.theme),row('scale','UI scale','scale',prefs.scale),row('lang','Language','language',prefs.language)],'violet'),card('ruler','Units & nutrition',[row('ruler','Measurement units','units'),row('volume','Default batch volume','batch',''),row('bank','Solver and formula bank','bank')],'cyan'),card('history','History & records',[row('history','Solver history limit','history',''),row('doc','View saved records','reports'),row('history','Clear solver history','clearhistory')]),card('tank','Preference backup',[row('sync','Auto backup','autobackup',prefs.auto),row('download','Export / backup','backup'),row('history','Restore from backup','restore')],'cyan'),card('tool','Maintenance',[row('wave','Diagnostics & test','diagnostics'),row('download','App & database update','update'),row('gauge','Device calibration','calibration')],'amber'),card('shield','Privacy & safety',[row('shield','Data-sharing consent','consent'),row('lock','Physical control lock','safety'),row('info','Access management','permissions')],'green')])}
+function system(){return heading('gear','System & Maintenance','Preferences · records · diagnostics')+group([card('palette','Appearance',[row('palette','Theme','theme',prefs.theme),row('scale','UI scale','scale',prefs.scale),row('lang','Language','language',prefs.language)],'violet'),card('ruler','Units',[row('ruler','Measurement units','units')],'cyan'),card('history','History & records',[row('doc','View saved records','reports')]),card('tank','Preference backup',[row('sync','Auto backup','autobackup',prefs.auto),row('download','Export / backup','backup'),row('history','Restore from backup','restore')],'cyan'),card('tool','Maintenance',[row('wave','Diagnostics & test','diagnostics'),row('download','App & database update','update'),row('gauge','Device calibration','calibration')],'amber'),card('shield','Privacy & safety',[row('shield','Data-sharing consent','consent'),row('lock','Physical control lock','safety'),row('info','Access management','permissions')],'green')])}
 function about(){return heading('info','About AGRINEST','Smart Farming Platform · NutriLab')+`<section class="card about-card"><div class="about-mark">${ic('leaf')}</div><h2 class="about-title">AGRINEST · NutriLab</h2><p class="caption">One scientific core · multiple platforms</p></section>`+facts([[String(q(preferenceIds.locale)?.options.length ?? '—'),'Languages'],[String(q(preferenceIds.theme)?.options.length ?? '—'),'Themes'],[prefs.version,'Installed version']])+group([card('info','Application',[row('info','Version & build','version'),row('monitor','Supported platforms','platforms'),row('wave','System diagnostics','diagnostics')],'blue'),card('doc','Documentation',[row('doc','User guide','docs'),row('shield','Licenses & notices','licenses'),row('doc','Security policy','security')],'green'),card('globe','Project & support',[row('globe','Project source','project'),row('doc','Report an issue','support'),row('info','Release information','update')],'violet')])}
 const panels={General:general,Devices:devices,Connectivity:connectivity,System:system,About:about};
   function localize() {
@@ -113,14 +111,23 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
         + '" tabindex="' + (current ? "0" : "-1") + '" aria-selected="' + current + '" data-tab="' + name + '">' + name + '</button>';
     }).join("");
     $("#st-panel").setAttribute("aria-labelledby", "st-tab-" + tab);
-    $("#st-panel").innerHTML = panels[tab]();
+    const routes = ownerDestinations();
+    const extra = [];
+    for (const owner of document.querySelectorAll('[data-module-name][data-settings-cards]')) {
+      if (!shell.available(owner.dataset.moduleName)) continue;
+      for (const [icon, label, rows, color] of JSON.parse(owner.dataset.settingsCards)[tab] ?? []) {
+        const visible = rows.filter(([, , key]) => routes[key]?.[0] === owner.dataset.moduleName);
+        if (visible.length) extra.push(card(escapeText(icon), escapeText(label), visible.map(([i,l,k]) => row(escapeText(i),escapeText(l),escapeText(k))), escapeText(color)));
+      }
+    }
+    $("#st-panel").innerHTML = panels[tab]() + (extra.length ? group(extra) : '');
     $("#st-status").textContent = "";
     $(".tabs").setAttribute("aria-label", tr("Settings"));
     $(".hero h1").textContent = tr("Settings");
     $(".hero p").textContent = tr("System, devices, users & preferences");
     for (const button of root.querySelectorAll("[data-open]")) {
       const key = button.dataset.open;
-      const owner = key === "bank" ? "nutrition" : destinations[key]?.[0];
+      const owner = (ownerDestinations()[key] ?? destinations[key])?.[0];
       if (owner && !shell.available(owner)) button.hidden = true;
     }
     localize();
@@ -221,11 +228,8 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
       if (!expose(q(preferencePages[key][1]))) note("Settings", "The selected control is unavailable in this workspace.");
       return;
     }
-    if (key === "bank") {
-      note("Fertilizer & Formula Bank", "Choose the original editor or nutrient formula workflow.", [["Fertilizer bank", () => { navigate("nutrition", "fertilizer"); }], ["Formula bank", () => { navigate("nutrition", "formula"); }]]);
-      return;
-    }
-    if (Object.hasOwn(destinations, key)) { navigate(...destinations[key]); return; }
+    const destination = ownerDestinations()[key] ?? destinations[key];
+    if (destination) { navigate(...destination); return; }
     if (["backup", "restore", "autobackup"].includes(key)) { backups.backupPage(key); return; }
     if (key === "health" || key === "diagnostics") { void health(); return; }
     if (key === "network") { showNetworkStatus(); return; }

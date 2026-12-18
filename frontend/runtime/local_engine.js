@@ -41,6 +41,7 @@ async function start() {
       return response.arrayBuffer();
     }),
   ]);
+  globalThis.performance?.mark?.("agrinest:pyodide-ready");
   const wheelUrls = manifest.map((name) => asset("wheels/" + name));
   // micropip 0.11.1 rejects capacitor:// wheel URLs. Fetch the exact
   // bundled wheels through WKWebView and use micropip's supported emfs scheme.
@@ -89,6 +90,7 @@ dispatch = partial(dispatch_asgi, app)
 `);
   await sync(runtime, false);
   console.info("P0_RUNTIME: ready; startup_ms=" + Math.round(globalThis.performance.now() - started));
+  globalThis.performance?.mark?.("agrinest:local-api-ready");
   return runtime;
 }
 

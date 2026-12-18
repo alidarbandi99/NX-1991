@@ -70,3 +70,5 @@ def soil_test(payload: SoilPayload) -> dict:
         result = diagnose_manual(payload.data)
         result["report_en"] = english_report(result)
         return result
+
+DOMAIN_NAME = 'soil'

@@ -1,3 +1,6 @@
+:root {
+  --ag-atlas: var(--ag-cyan-soft-accent);
+}
 @media screen {
 #mobileAtlas { --ag-module-accent: var(--ag-atlas); }
 }
