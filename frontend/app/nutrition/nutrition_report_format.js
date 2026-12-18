@@ -65,3 +65,12 @@ export function buildAlignedRows(headers, rows, numericColumns = []) {
     return numeric.has(index) ? value.padStart(widths[index]) : value.padEnd(widths[index]);
   }).join("  ").trimEnd());
 }
+
+export function alignmentScale(ratios) {
+  const max = Math.max(200, ...ratios.map(row => row.percent ?? 0));
+  return {
+    target: 100 / max,
+    fraction: row => Math.max(0, row.percent ?? 0) / max,
+    deviation: row => !row.exact || Math.abs(row.percent - 100) > 10,
+  };
+}

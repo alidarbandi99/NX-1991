@@ -1,3 +1,4 @@
+import { alignmentScale } from "./nutrition_report_format.js";
 import { localeDirection } from "../../i18n/runtime.js";
 import { createElement } from "../dom.js";
 // Screen and export consume one structured report model; no independent arithmetic.
@@ -45,14 +46,14 @@ export function renderFarmerReportSection(parent,section,locale) {
   for(const line of section.leadLines||[])if(line)block.append(el("p",line,"nutrition-report-lead"));
   if(section.ratios){
     const chart=el("div",null,"nutrition-alignment");
-    const max=Math.max(200,...section.ratios.map(r=>r.percent??0));
+    const scale = alignmentScale(section.ratios);
     for(const item of section.ratios){
       const row=el("div",null,"nutrition-alignment-row");
       const track=el("div",null,"nutrition-alignment-track");
       const fill=el("span",null,"nutrition-alignment-fill");
       const marker=el("span",null,"nutrition-alignment-marker");
-      marker.style.insetInlineStart=`${10000/max}%`;
-      if(item.percent!==null){fill.style.width=`${Math.max(0,item.percent)/max*100}%`;fill.dataset.deviation=String(!item.exact||Math.abs(item.percent-100)>10);}
+      marker.style.insetInlineStart=`${100 * scale.target}%`;
+      if(item.percent!==null){fill.style.width=`${100 * scale.fraction(item)}%`;fill.dataset.deviation=String(scale.deviation(item));}
       track.append(fill,marker);row.append(el("span",item.label),track,el("span",item.display));chart.append(row);
     }
     block.append(chart);

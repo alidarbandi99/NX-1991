@@ -1,3 +1,4 @@
+import { alignmentScale } from "./nutrition_report_format.js";
 // Offline PDF export with Unicode shaping by the browser canvas. The text report
 // remains available separately for searchable/copyable content.
 import { createCanvasContext, captureJpeg, paperPalette } from "../graphics.js";
@@ -59,7 +60,7 @@ export async function makeTextPagesPdf(text,rtl,content) {
       y+=12;band(para.heading);continue;
     }
     if(para.ratios) {
-      const max=Math.max(200,...para.ratios.map(r=>r.percent??0));
+      const scale = alignmentScale(para.ratios);
       const left=margin+170, span=width-2*margin-340;
       for(const r of para.ratios){
         if(y+lineHeight>height-margin){await finish();start();}
@@ -67,8 +68,13 @@ export async function makeTextPagesPdf(text,rtl,content) {
         ctx.fillText(r.label,rtl?width-margin-80:margin+80,y,150);
         ctx.fillText(r.display,rtl?margin+80:width-margin-80,y,150);
         ctx.fillStyle=colors.row;ctx.fillRect(left,y-22,span,18);
-        if(r.percent!==null){ctx.fillStyle=Math.abs(r.percent-100)>10?colors.high:colors.accent;ctx.fillRect(left,y-22,span*Math.max(0,r.percent)/max,18);}
-        ctx.strokeStyle=colors.text;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(left+span*100/max,y-26);ctx.lineTo(left+span*100/max,y);ctx.stroke();ctx.setLineDash([]);
+        if (r.percent !== null) {
+          const bar = span * scale.fraction(r);
+          ctx.fillStyle = scale.deviation(r) ? colors.high : colors.accent;
+          ctx.fillRect(rtl ? left + span - bar : left, y-22, bar, 18);
+        }
+        const marker = left + span * (rtl ? 1 - scale.target : scale.target);
+        ctx.strokeStyle=colors.text;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(marker,y-26);ctx.lineTo(marker,y);ctx.stroke();ctx.setLineDash([]);
         ctx.textAlign=rtl?"right":"left";y+=lineHeight;
       }continue;
     }
