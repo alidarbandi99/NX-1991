@@ -1,0 +1,21 @@
+{
+  "name": "Cabbage | Seedlings | Aerated water | Quarter strength, research",
+  "source": "PMC11233580, Table 7, first three weeks, before iodine treatment. Elemental mg/L from mM and µM, including sulfate salts. https://pmc.ncbi.nlm.nih.gov/articles/PMC11233580/",
+  "targets_mg_per_l": {
+    "N_total": 52.525125,
+    "N_NO3": 52.525125,
+    "K": 58.64745,
+    "Ca": 50.0975,
+    "Mg": 12.1525,
+    "P": 7.7434405,
+    "S": 16.04115755,
+    "Fe": 1.396125,
+    "Mn": 0.2472212025,
+    "Zn": 0.0124222,
+    "Mo": 0.0115152,
+    "Cu": 0.00508368,
+    "B": 0.1254076,
+    "Na": 0.0055175446,
+    "Cl": 0.31905
+  }
+}

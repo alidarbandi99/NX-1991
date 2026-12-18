@@ -1,0 +1,20 @@
+{
+  "name": "Zucchini | NFT | Complete research solution",
+  "source": "Revista Caatinga 2022, Table 1, elemental concentrations in mg/L, before salinity treatments. https://www.scielo.br/j/rcaat/a/SxDbHpXTvSSY9STjwzTRwYD/?lang=en",
+  "targets_mg_per_l": {
+    "N_total": 210,
+    "P": 31,
+    "K": 234,
+    "Ca": 200,
+    "Mg": 48,
+    "S": 64,
+    "B": 0.5,
+    "Mn": 0.5,
+    "Zn": 0.05,
+    "Cu": 0.02,
+    "Mo": 0.01,
+    "Fe": 5,
+    "Na": 1.2,
+    "Cl": 0.65
+  }
+}

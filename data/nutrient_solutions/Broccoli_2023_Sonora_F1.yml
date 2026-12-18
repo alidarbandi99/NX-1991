@@ -1,0 +1,22 @@
+{
+  "name": "Broccoli | Sonora F1 | Sand, perlite and vermiculite | Weekly research treatment",
+  "source": "PMC10055910, section 4.1. Elemental mg/L from full weekly nutrient solution, 500 mL per 4 L pot, excluding experimental foliar treatments. https://pmc.ncbi.nlm.nih.gov/articles/PMC10055910/",
+  "targets_mg_per_l": {
+    "N_total": 224.1072,
+    "N_NO3": 196.0938,
+    "N_NH4": 28.0134,
+    "K": 236.544715,
+    "Ca": 160.312,
+    "Mg": 24.305,
+    "P": 61.947524,
+    "S": 32.2092925,
+    "Cl": 1.7725,
+    "B": 0.270275,
+    "Mn": 0.10987609,
+    "Zn": 0.13076,
+    "Cu": 0.031773,
+    "Mo": 0.04798,
+    "Na": 2.298976928,
+    "Fe": 5.5845
+  }
+}

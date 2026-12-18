@@ -481,5 +481,83 @@ export default {
       "coir"
     ],
     "stage": "groups36"
+  },
+  "Cabbage_2024_Quarter_Hoagland.yml": {
+    "crop": "cabbage",
+    "cultivation": "hydro",
+    "substrates": [
+      "dwc"
+    ],
+    "stage": "seedling"
+  },
+  "Broccoli_2023_Sonora_F1.yml": {
+    "crop": "broccoli",
+    "cultivation": "hydro",
+    "substrates": [
+      "inert"
+    ],
+    "stage": "base"
+  },
+  "Zucchini_2022_NFT.yml": {
+    "crop": "zucchini",
+    "cultivation": "hydro",
+    "substrates": [
+      "nft"
+    ],
+    "stage": "base"
+  },
+  "Mint_2019_Japanese_DWC.yml": {
+    "crop": "mint",
+    "cultivation": "hydro",
+    "substrates": [
+      "dwc"
+    ],
+    "stage": "base"
+  },
+  "Herbs_2019_NFT_High_DLI_EC1.yml": {
+    "crop": [
+      "coriander",
+      "parsley",
+      "dill"
+    ],
+    "cultivation": "hydro",
+    "substrates": [
+      "nft"
+    ],
+    "stage": "vegetative"
+  },
+  "Houston_2023_Basil_Replenishment.yml": {
+    "crop": "basil",
+    "cultivation": "hydro",
+    "substrates": [
+      "dwc"
+    ],
+    "stage": "vegetative"
+  },
+  "Houston_2023_Arugula_Replenishment.yml": {
+    "crop": "arugula",
+    "cultivation": "hydro",
+    "substrates": [
+      "dwc"
+    ],
+    "stage": "vegetative"
+  },
+  "Sonneveld_Voogt_2009_Tomato_Closed_Supply.yml": {
+    "crop": "tomato",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
+  },
+  "Sonneveld_Voogt_2009_Cucumber_Closed_Supply.yml": {
+    "crop": "cucumber",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
+  },
+  "Sonneveld_Voogt_2009_Tomato_Free_Drainage_Supply.yml": {
+    "crop": "tomato",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
   }
 };

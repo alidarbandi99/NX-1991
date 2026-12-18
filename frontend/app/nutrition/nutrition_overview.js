@@ -184,7 +184,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
     prepPlan() {
       if (!solver.lastResult) body.append(node("p","hint",t("noResult")));
       else {
-        addPanelButton(i18n.t("nutrition.measurements"), openSolverStocks);
+        if (solver.canApplyResult) addPanelButton(i18n.t("nutrition.measurements"), openSolverStocks);
         const result=solver.lastResult,revision=reportRevision;
         const output=node("div","nutrition-printable",t("calculating"));
         body.append(output);

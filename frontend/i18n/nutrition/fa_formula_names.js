@@ -86,5 +86,10 @@ export default {
   "Tocquin_2003_Arabidopsis.yml": "محلول آرابیدوپسیس، توکن ۲۰۰۳",
   "Yeo_2023_Paprika_NIHHS_Coir_Groups1_2.yml": "فلفل دلمه‌ای در کوکوپیت، گروه‌های ۱ و ۲، یو ۲۰۲۳",
   "Yeo_2023_Paprika_NIHHS_Coir_Groups3_6.yml": "فلفل دلمه‌ای در کوکوپیت، گروه‌های ۳ تا ۶، یو ۲۰۲۳",
-  "Yoshida_Rice_Solution_1976_CommonVariant.yml": "محلول غذایی برنج یوشیدا، ۱۹۷۶"
+  "Yoshida_Rice_Solution_1976_CommonVariant.yml": "محلول غذایی برنج یوشیدا، ۱۹۷۶",
+  "Cabbage_2024_Quarter_Hoagland.yml": "کلم برگ | نشا در آب هوادهی‌شده | هوگلند یک‌چهارم، پژوهشی",
+  "Broccoli_2023_Sonora_F1.yml": "بروکلی | سونورا | ماسه، پرلیت و ورمیکولیت | محلول هفتگی پژوهشی",
+  "Zucchini_2022_NFT.yml": "کدو سبز | کشت NFT | محلول کامل پژوهشی",
+  "Mint_2019_Japanese_DWC.yml": "نعناع ژاپنی | کشت آب عمیق | محلول شاهد پژوهشی",
+  "Herbs_2019_NFT_High_DLI_EC1.yml": "گشنیز، جعفری و شوید | کشت NFT | نور زیاد، محلول آغازین پژوهشی با EC ۱"
 };

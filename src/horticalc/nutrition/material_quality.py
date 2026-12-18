@@ -236,7 +236,8 @@ def chemical_catalogue_identity(material):
     nitrogen = math.fsum(comp.get(key, 0) for key in ("NO3", "NH4", "UREA"))
     npk = "-".join((format(nitrogen * 100, ".8g"), percent("P2O5"), percent("K2O")))
     if family["id"] == "npk":
-        label = label_fa = f"NPK {npk}"
+        label = f"NPK {npk}"
+        label_fa = f"{family['label_fa']} {npk}"
     else:
         label, label_fa = family["label"], family["label_fa"]
     formula = None

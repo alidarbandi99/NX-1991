@@ -56,6 +56,9 @@ export function createNutritionCards({
     tile(solution,"chemistry","aqua","nutrition-prep-acid","pH · EC25 · Sonneveld");
     tile(solution,"inventory","purple","home-layers",i18n.t("nutrition.errorBounds"));
     tile(solution,"lot","green","home-sprout",i18n.t("nutrition.certificate"));
+    if (solver.lastResult && solver.canApplyResult) {
+      tile(solution,"prepPlan","aqua","nutrition-tanks",i18n.t("nutrition.measurements"));
+    }
     tile(solution,"prepAcid","gold","nutrition-prep-acid",selected.length ? selected.map(id=>id==="direct" ? t("method") : id).join(" · ") : "—");
   }
   function renderPreparationMethod(grid, setup) {
@@ -108,7 +111,10 @@ export function createNutritionCards({
     const formula = section("formulaGroup").grid;
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
     renderPreparationMethod(formula, setup);
-    tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || String(profiles.formulaBank.length));
+    const bank = profiles.formulaBank;
+    const matched = bank.filter(profile => profile.matches).length;
+    const counts = matched === bank.length ? String(matched) : matched + " / " + bank.length;
+    tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || counts);
     const selectedFertilizers=[...q("solverAllowedFertilizers").querySelectorAll('[aria-selected="true"] .nutrition-fertilizer-name')].map(el=>el.textContent);
     const count=solver.allowedFertilizers.length;
     const fertilizerSummary=count+" / "+solver.fertilizerCount+" "+t("fertilizers");

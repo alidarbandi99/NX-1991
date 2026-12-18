@@ -26,8 +26,8 @@ export function filterCropProfiles(profiles, filters = {}) {
   if (!active.length) return profiles;
   return profiles.filter(profile => {
     const meta = profile.deletable ? null : metadata[profile.filename];
-    return meta && active.every(key => key === "substrates"
-      ? meta.substrates.includes(filters[key])
+    return meta && active.every(key => Array.isArray(meta[key])
+      ? meta[key].includes(filters[key])
       : key === "cultivation" && filters[key] === "water"
         ? meta.cultivation === "hydro" && meta.substrates.some(item => waterSubstrates.has(item))
         : meta[key] === filters[key]);

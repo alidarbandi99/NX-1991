@@ -1,7 +1,7 @@
 import { materialQualityLabel, createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { labelsFor } from "../../i18n/runtime.js";
 import { createTable, qs, qsa, createTextElement } from "../dom.js";
-import { fertilizerDisplayName, fertilizerMatchesQuery } from "./fertilizer_identity.js";
+import { fertilizerDisplayName, fertilizerMatchesQuery, fertilizerSelectionLabel } from "./fertilizer_identity.js";
 import { normalizeDecimalInputElement, numericDraft, parseAssayInput, roundDisplaySignificant } from "../formatting.js";
 import { chemicalSubscripts } from "./nutrition_value_format.js";
 import { nutrientSymbol } from "./nutrient_display.js";
@@ -636,9 +636,13 @@ function refreshLabelFieldNames() {
   });
 }
 
+function analysisFieldGroups() {
+  return LABEL_FIELDS.flatMap(group => group[0][0] === "NO3" ? group.map(entry => [entry]) : [group]);
+}
+
 function buildLabelFields(comp) {
   labelValues.replaceChildren();
-  LABEL_FIELDS.flatMap((group) => group[0][0] === "NO3" ? group.map((entry) => [entry]) : [group])
+  analysisFieldGroups()
     .forEach((group, index) => {
       const row = document.createElement("div");
       row.className = "fert-label-assay-row";
@@ -792,14 +796,17 @@ function mountLotReview() {
     }
     const choose = el("label", t("nutrition.selectLot") + " ");
     const product = el("select", "", "input-field");
-    for (const item of products) product.append(option(item.catalogue_id, item.name));
+    for (const item of products) product.append(option(item.catalogue_id, fertilizerSelectionLabel(item, i18n.getLocale())));
     const selected = fertilizerEditorRows[fertilizerEditorSelectedIndex]?.catalogueId;
     if (products.some(item => item.catalogue_id === selected)) product.value = selected;
     choose.append(product);
     const lot = field(t("nutrition.lotId"));
     const certificate = field(t("nutrition.certificate"));
-    const pairs = LABEL_FIELDS.flat().filter(([key]) => key !== "N_total")
-      .map(([key, name]) => [key, field(name + " %", true), field(name + " ± pp", true)]);
+    const names = labelsFor(i18n.getLocale()).labelFieldNames;
+    const pairs = analysisFieldGroups().slice(1).flatMap((group, index) => group.map(([key, basis]) => {
+      const caption = names[index + 1] + " (" + basis + ")";
+      return [key, field(caption + " %", true), field(caption + " ± pp", true)];
+    }));
     const run = el("button", t("nutrition.preview"), "btn btn--outline");
     run.type = "button";
     const output = el("div", "", "hint");

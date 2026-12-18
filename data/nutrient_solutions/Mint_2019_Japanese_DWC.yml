@@ -1,0 +1,18 @@
+{
+  "name": "Japanese mint | DWC | Complete control solution",
+  "source": "PMC6766367, Treatments and growth conditions, CTRL, mg/L. https://pmc.ncbi.nlm.nih.gov/articles/PMC6766367/",
+  "targets_mg_per_l": {
+    "N_total": 210,
+    "P": 30,
+    "K": 234,
+    "Ca": 200,
+    "Mg": 48,
+    "S": 64,
+    "B": 0.5,
+    "Mn": 0.5,
+    "Zn": 0.05,
+    "Cu": 0.02,
+    "Mo": 0.01,
+    "Fe": 5
+  }
+}

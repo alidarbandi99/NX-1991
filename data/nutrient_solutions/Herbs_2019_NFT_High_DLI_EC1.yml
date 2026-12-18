@@ -1,0 +1,17 @@
+{
+  "name": "Cilantro, parsley and dill | NFT | Initial EC 1, high DLI, research",
+  "source": "Agronomy 2019, 9, 389. Table 1, high DLI, EC 1.0, initial measured mg/L. Mo not reported. https://doi.org/10.3390/agronomy9070389",
+  "targets_mg_per_l": {
+    "N_total": 113,
+    "P": 47,
+    "K": 91,
+    "Mg": 24,
+    "Ca": 27,
+    "S": 61,
+    "Zn": 0.37,
+    "Mn": 0.3,
+    "Cu": 0.1,
+    "Fe": 1.45,
+    "B": 0.16
+  }
+}

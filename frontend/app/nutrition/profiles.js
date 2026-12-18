@@ -388,7 +388,10 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
     save,
     loadBankFormula,
     get formulaBank() {
-      return nutrientSolutions.map(profile => ({ filename: profile.filename, name: profileLabel(profile, "solver") }));
+      const matches = new Set(cropFilters.apply(nutrientSolutions));
+      return nutrientSolutions.map(profile => ({
+        filename: profile.filename, name: profileLabel(profile, "solver"), matches: matches.has(profile),
+      }));
     },
     get loadedSolutionFilename() { return loadedSolutionFilename; },
     get loadedSolutionName() {

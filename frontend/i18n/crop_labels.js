@@ -9,6 +9,7 @@ export const choiceLabels = {
 
 export const additionalCropLabels = {
   arugula: ["Arugula","روکولا","Rucola","Rúcula","Rucola","芝麻菜"],
+  dill: ["Dill","شوید","Dill","Eneldo","Dille","莳萝"],
   basil: ["Basil","ریحان","Basilikum","Albahaca","Basilicum","罗勒"],
   arabidopsis: ["Arabidopsis","آرابیدوپسیس","Ackerschmalwand","Arabidopsis","Arabidopsis","拟南芥"],
   cannabis: ["Cannabis","شاهدانه","Hanf","Cáñamo","Hennep","大麻"],

@@ -48,11 +48,10 @@ export function createNutritionBanks({
     const render = () => {
       list.replaceChildren();
       const options = [...source.options].filter(option =>
-        option.dataset.userWater === "true" || option.dataset.waterExample === "true");
+        option.dataset.userWater === "true");
       for (const option of options) {
         const button = createButton("nutrition-choice", option.textContent);
-        if (option.dataset.waterExample === "true") button.dataset.waterExample = option.value;
-        else button.dataset.waterProfile = option.value;
+        button.dataset.waterProfile = option.value;
         button.setAttribute("aria-pressed", String(option.selected));
         button.disabled = loading;
         button.addEventListener("click", async () => {
@@ -86,7 +85,12 @@ export function createNutritionBanks({
     const list = node("div", "nutrition-formula-list");
     const render = () => {
       list.replaceChildren();
-      for (const profile of profiles.formulaBank) {
+      const bank = profiles.formulaBank;
+      const others = node("details", "nutrition-bank-controls");
+      others.append(node("summary", "", t("formula") + " · " + i18n.t("cropFilter.all")));
+      const remaining = node("div", "nutrition-formula-list");
+      others.append(remaining);
+      for (const profile of bank) {
         const item = createButton("nutrition-choice", profile.name.replaceAll(" | ", " — "));
         item.dataset.formulaId = profile.filename;
         item.setAttribute("aria-pressed", String(profiles.loadedSolutionFilename === profile.filename));
@@ -96,8 +100,10 @@ export function createNutritionBanks({
             closePanel();
           }
         });
-        list.append(item);
+        (profile.matches ? list : remaining).append(item);
       }
+      if (!list.childElementCount) list.append(node("p", "hint", t("noMatchingFormula")));
+      if (remaining.childElementCount) list.append(others);
     };
     body.append(list);
     observeChildren(q("profileSelect"), render, cleanup);
