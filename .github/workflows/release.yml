@@ -13,6 +13,8 @@ on:
       - "api/**"
       - "src/horticalc/**"
       - "scripts/packaging/**"
+      - "scripts/restore_audit_tools.py"
+      - ".github/actions/restore-development-tools/action.yml"
       - "data/**"
       - "recipes/**"
       - "assets/**"

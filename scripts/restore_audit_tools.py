@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = "cd0c949337732ed744dc3c94ebb832b2c2b50cda"
+REVISION = "2fc9d98be45c198c84e01d3f938bba09a116fbd8"
 DOCUMENT_REVISION = "af969f20494f6c6f3c58e61fd6b5f9514f31fb60"
 DOCUMENT_FILES = {
     ".github/release-notes/v0.6.8.md": "f10448d1fc965a7d4739ab45da4a1fe6fc48752e",
@@ -104,7 +104,7 @@ FILES = {
     "scripts/packaging/build_windows.ps1": "5b742d88460d60e57bd9ed7af4668270bddaf1fc",
     "scripts/packaging/build_windows_installer.ps1": "e59366915f44b4946eaedf477e7a8d923265f386",
     "scripts/packaging/horticalc.iss": "abf37b602fd1bece4f16078f94e5a4d0c8e4e343",
-    "scripts/packaging/horticalc.spec": "ca5787521353207306757445f598bbbffad77b24",
+    "scripts/packaging/horticalc.spec": "3a22cf767366e00fb2d5440d5d6280ff8d5935ba",
     "scripts/packaging/smoke_linux_gui.py": "b3b210b2648d2b2caf96bb814a322aef27ef8b0c",
     "scripts/packaging/smoke_windows_installer.ps1": "96a7db924117f4aeca7cb252c95dc523d2aa6981",
     "scripts/packaging/verify_linux_bundle.py": "4a10ec8d97cf0c22ffa917930ab0afa7bc643ebd",
@@ -133,6 +133,7 @@ FILES = {
     "scripts/workspace_smoke.cjs": "1df13174dd140f95de2423913b7f92f0fd685540",
 }
 PREVIOUS = {
+    "scripts/packaging/horticalc.spec": "ca5787521353207306757445f598bbbffad77b24",
     "scripts/build_offline_web.py": "41472f16404cd13f5cfd2c070f2f05bd027ffc0d",
     "scripts/p0_mobile/prepare.sh": "8a1fe16b21f62b7786313b71c6a0eafcf9ab100e",
     "scripts/architecture-manager/ownership.json": "0129d4ab043db748633d2bd14627081da3b2296e",
