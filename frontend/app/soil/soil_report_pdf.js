@@ -1,24 +1,25 @@
+import { formatLocalizedNumber } from "../formatting.js";
 import { createCanvasContext, captureJpeg, paperPalette } from "../graphics.js";
 import { loadReportTypography, wrapParagraph } from "../typography.js";
-import { localeDirection } from "../../i18n/runtime.js";
+import { localeDirection, getLocale } from "../../i18n/runtime.js";
 import { byteSequence } from "../download.js";
 
 const width = 1240, height = 1754;
 
 export function soilReportPdf(root, locale) {
-  return makeSoilDocumentPdf(root, localeDirection(locale) === "rtl");
+  return makeSoilDocumentPdf(root, localeDirection(locale) === "rtl", locale);
 }
 
-export function makeSoilDocumentPdf(root,rtl) {
+export function makeSoilDocumentPdf(root,rtl,locale=getLocale()) {
   const blocks=Array.from(root.children,node=>{
     const table=node.querySelector("table");
     if(table)return {rows:Array.from(table.rows,row=>({cells:Array.from(row.cells,cell=>cell.textContent),tone:row.dataset.tone||"header"}))};
     return {pageBreak:node.dataset?.reportBreak==="before",text:node.classList.contains("lab-doc-meta")?Array.from(node.children,child=>child.textContent).join("\n"):node.textContent,heading:node.matches("h2,h3")};
   });
-  return makeTablePagesPdf(blocks,rtl);
+  return makeTablePagesPdf(blocks,rtl,locale);
 }
 
-async function makeTablePagesPdf(blocks,rtl) {
+async function makeTablePagesPdf(blocks,rtl,locale) {
   const colors = paperPalette();
   const typography = await loadReportTypography(rtl);
   const palette = {
@@ -41,7 +42,7 @@ async function makeTablePagesPdf(blocks,rtl) {
     ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=margin;
   }
   async function finish(){
-    ctx.fillStyle=colors.heading;ctx.font=typography.tablePageNumber;ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-30);
+    ctx.fillStyle=colors.heading;ctx.font=typography.tablePageNumber;ctx.textAlign="center";ctx.fillText(formatLocalizedNumber(pages.length+1, locale, {useGrouping:false}),width/2,height-30);
     pages.push(await captureJpeg(ctx, 0.94));
   }
   async function reserve(size){if(y+size>height-margin){await finish();start();}}

@@ -1,3 +1,4 @@
+import { formatLocalizedNumber } from "../formatting.js";
 import { svgNode } from "../graphics.js";
 import { labelsFor } from "../../i18n/runtime.js";
 import { mountFullResolution } from "./atlas_view.js";
@@ -214,7 +215,7 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
     try{const ring=polygonCoordinates();box=polygonBounds(ring);validatePolygon(ring,box);}
     catch{box=null;}
     confirm.disabled=!box;
-    hint.textContent=i18n.t("land.polygonHint")+" · "+vertices.length+(vertices.length>=3&&!box?" · "+i18n.t("land.invalidBounds"):"");
+    hint.textContent=i18n.t("land.polygonHint")+" · "+formatLocalizedNumber(vertices.length, i18n.getLocale(), {useGrouping:false})+(vertices.length>=3&&!box?" · "+i18n.t("land.invalidBounds"):"");
     undo.disabled=!vertices.length;
   }
   const confirm = button("", () => { if (box) { const ring=polygonMode?polygonCoordinates():null;close();onConfirm(box,scientificLayer,ring); } });
@@ -232,6 +233,8 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
     try {
       const result=await saveLayer(chosen);
       if (ticket===generation && chosen===activeLayer && result) hint.textContent=i18n.t("land."+result);
+    } catch {
+      if (ticket===generation && chosen===activeLayer) hint.textContent=i18n.t("land.saveFailed");
     } finally { archive.disabled=false; }
   });
   archive.dataset.atlasSaveLayer="";
@@ -348,7 +351,7 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
     }
     if (restored?.center) { center=[...restored.center]; level=restored.level; }
     hint.textContent=viewOnly?i18n.t("land.hdViewHint"):labels()[1]; tileStatus.hidden=true; confirm.textContent=labels()[3]; confirm.disabled=true;
-    for (const [b,k] of [[plus,"aria.scaleUp"],[minus,"aria.scaleDown"],[gps,"land.gps"],[cancel,"tissue.close"]]) b.setAttribute("aria-label",i18n.t(k));
+    for (const [b,k] of [[plus,"aria.scaleUp"],[minus,"aria.scaleDown"],[gps,"land.gps"],[cancel,"common.close"]]) b.setAttribute("aria-label",i18n.t(k));
     refreshPolygonMode();map.setAttribute("aria-label",viewOnly?i18n.t("land.hdViewHint"):polygonMode?i18n.t("land.polygonHint"):labels()[1]); draw(); map.focus({preventScroll:true});
   }, close, setLayer, zoomBy, camera, isOpen: () => !panel.hidden };
 }

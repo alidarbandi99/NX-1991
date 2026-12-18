@@ -1,3 +1,4 @@
+import { formatLocalizedNumber } from "../formatting.js";
 import { createCanvasContext, captureJpeg, paperPalette } from "../graphics.js";
 import { loadReportTypography, wrapParagraph } from "../typography.js";
 import { localeDirection } from "../../i18n/runtime.js";
@@ -23,7 +24,7 @@ export async function waterReportPdf(root, locale) {
       ctx.fillStyle = palette.heading;
       ctx.font = type.tablePageNumber;
       ctx.textAlign = "center";
-      ctx.fillText(String(pages.length + 1), width / 2, height - 30);
+      ctx.fillText(formatLocalizedNumber(pages.length + 1, locale, {useGrouping:false}), width / 2, height - 30);
       pages.push(await captureJpeg(ctx, 0.94));
     }
     if (!last) {

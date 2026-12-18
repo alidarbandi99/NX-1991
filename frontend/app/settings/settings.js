@@ -2,7 +2,7 @@ import "../../i18n/settings/i18n_register.js";
 import * as preferencesApi from "./api_v1.js";
 import { mountSettingsOverview } from "./settings_overview.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
-import { preferenceIds, preferencePages } from "./settings_routes.js";
+import { preferenceIds, workspaceRoutes } from "./settings_routes.js";
 import { applyPresentationTheme, applyPresentationScale } from "../platform_layout.js";
 import {
   DEFAULT_THEME,
@@ -245,7 +245,7 @@ export function register({ display, shell, notifications, i18n, api }) {
         workspace.append(controls);
       } else if (controls?.parentElement === workspace) home.after(controls);
     },
-    routes: { settings: ["settings", "mobile-settings", Object.keys(preferencePages), { label: "config.settings", top: true }] },
+    routes: workspaceRoutes,
     async start() {
       const [preferences, options] = await Promise.all([
         preferencesApi.loadPreferences(), preferencesApi.fetchPreferenceOptions(i18n.t("errors.loadPreferenceOptions")).catch(error => {

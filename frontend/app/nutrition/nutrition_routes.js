@@ -33,3 +33,10 @@ export function normalizeNutritionDetail(detail) {
   const key = aliases.get(detail) ?? detail;
   return pages.has(key) || isCompact(key) ? key : "overview";
 }
+
+export const workspaceRoutes = {
+      fertilizers: ["calculator", "fertilizers", null, { tab: "solver" }], stocks: ["stocks", "stocks", ["overview"], { tab: "solver" }],
+      water: ["water", "water"], solver: ["solver", "profile", null, { tab: "solver" }], editor: ["editor", "editor"],
+      "nutrition-history": ["nutrition", "nutrition", null, { redirect: { view: "nutrition", detail: "history" } }],
+      nutrition: ["nutrition", "nutrition", normalizeNutritionDetail, { label: "home.nutrition", tab: "solver", top: true }],
+    };

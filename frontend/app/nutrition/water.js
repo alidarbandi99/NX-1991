@@ -23,17 +23,17 @@ export function createWaterController({ api, i18n, notifications, onChange, onDr
   const waterUnitToggle = qs("#waterUnitToggle");
   const waterHelperKeys = new Set(["S", "CaCO3", "KH"]);
   const waterFieldDefinitions = [
-    ["NH4", "waterField.NH4", "Ammonium as NH4"], ["NO3", "waterField.NO3", "Nitrate as NO3"],
-    ["PO4", "waterField.PO4", "Phosphate as PO4"], ["P", "waterField.P", "Phosphorus as P"],
-    ["K", "waterField.K", "Potassium as K"], ["Ca", "waterField.Ca", "Calcium as Ca"],
-    ["Mg", "waterField.Mg", "Magnesium as Mg"], ["Na", "waterField.Na", "Sodium as Na"],
-    ["SO4", "waterField.SO4", "Sulfate as SO4"], ["S", "waterField.S", "Sulfur as S"],
-    ["Fe", "waterField.Fe", "Iron as Fe"], ["Mn", "waterField.Mn", "Manganese as Mn"],
-    ["Cu", "waterField.Cu", "Copper as Cu"], ["Zn", "waterField.Zn", "Zinc as Zn"],
-    ["B", "waterField.B", "Boron as B"], ["Mo", "waterField.Mo", "Molybdenum as Mo"],
-    ["Cl", "waterField.Cl", "Chloride as Cl"], ["HCO3", "waterField.HCO3", "Bicarbonate (as HCO3)"],
-    ["CO3", "waterField.CO3", "Carbonate as CO3"], ["CaCO3", "waterField.CaCO3", "Carbonate hardness (as CaCO3)"],
-    ["KH", "waterField.KH", "Carbonate hardness as °KH"], ["SiO2", "waterField.SiO2", "Silicon as SiO2"],
+    ["NH4", "element.NH4", "Ammonium as NH4"], ["NO3", "element.NO3", "Nitrate as NO3"],
+    ["PO4", "element.PO4", "Phosphate as PO4"], ["P", "element.P", "Phosphorus as P"],
+    ["K", "element.K", "Potassium as K"], ["Ca", "element.Ca", "Calcium as Ca"],
+    ["Mg", "element.Mg", "Magnesium as Mg"], ["Na", "element.Na", "Sodium as Na"],
+    ["SO4", "element.SO4", "Sulfate as SO4"], ["S", "element.S", "Sulfur as S"],
+    ["Fe", "element.Fe", "Iron as Fe"], ["Mn", "element.Mn", "Manganese as Mn"],
+    ["Cu", "element.Cu", "Copper as Cu"], ["Zn", "element.Zn", "Zinc as Zn"],
+    ["B", "element.B", "Boron as B"], ["Mo", "element.Mo", "Molybdenum as Mo"],
+    ["Cl", "element.Cl", "Chloride as Cl"], ["HCO3", "element.HCO3", "Bicarbonate (as HCO3)"],
+    ["CO3", "element.CO3", "Carbonate as CO3"], ["CaCO3", "element.CaCO3", "Carbonate hardness (as CaCO3)"],
+    ["KH", "element.KH", "Carbonate hardness as °KH"], ["SiO2", "element.SiO2", "Silicon as SiO2"],
   ].map(([key, labelKey, label]) => ({ key, labelKey, label }));
   const waterValues = {};
   const waterProfileRequests = createLatestRequestGate();

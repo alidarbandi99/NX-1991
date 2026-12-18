@@ -240,7 +240,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
           };
         }).catch(error => {
           if (revision === reportRevision && !panel.hidden) {
-            output.textContent = String(error.message || error);
+            output.textContent = i18n.t("errors.copyFailed");
             notifications.reportError(error,i18n.t("errors.copyFailed"));
           }
         });

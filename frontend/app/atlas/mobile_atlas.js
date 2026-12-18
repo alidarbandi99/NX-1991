@@ -1,3 +1,4 @@
+import { workspaceRoutes } from "./routes.js";
 import "../../i18n/atlas/i18n_register.js";
 import { mountLandAssessment } from "./land_assessment.js";
 import { svgNode } from "../graphics.js";
@@ -78,14 +79,14 @@ export function mountMobileAtlas({ i18n, landAssessment }) {
   }
   async function saveLayer(chosen) {
     const target=owner;
-    if (!target || chosen==="road" || fieldGeometryKey(target.field)!==fieldGeometryKey(selectedField()?.field)) return "saveFailed";
+    if (!target || chosen==="road" || fieldKey(target)!==fieldKey(selectedField()) || fieldGeometryKey(target.field)!==fieldGeometryKey(selectedField()?.field)) return "saveFailed";
     if (fieldRecords().some(r=>r.data?.kind==="worldcover" && r.data.year==="2021" && r.data.layer===chosen)) return "saved";
     if (navigator.onLine===false) return "atlasOffline";
     if (!window.confirm(tr("notice"))) return;
     let data;
     try { data=await fetchWorld(target.field.box,"2021",chosen); }
     catch { return "providerUnavailable"; }
-    if (fieldGeometryKey(selectedField()?.field)!==fieldGeometryKey(target.field)) return "saveFailed";
+    if (fieldKey(target)!==fieldKey(selectedField()) || fieldGeometryKey(selectedField()?.field)!==fieldGeometryKey(target.field)) return "saveFailed";
     try {
       await saveReport({id:globalThis.crypto.randomUUID(),saved:new Date().toISOString(),field:target.field,data});
       return "saved";
@@ -441,7 +442,7 @@ export function register({ i18n, shell }) {
     } finally { clearTimeout(timeout); }
   }
   return {
-    routes: { map: ["map", "mobile-atlas", ["field","layers","scenes","soil","archive","report","service","map-add","map-center","map-layers"], { label: "land.title", tab: "map", top: true }] },
+    routes: workspaceRoutes,
     layout(mode) { document.getElementById("mobileAtlas")?.classList.toggle("is-hidden", mode !== "map"); },
     view(next) {
       if (next === "map") atlas.activate();

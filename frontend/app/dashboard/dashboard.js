@@ -1,3 +1,4 @@
+import { workspaceRoutes } from "./routes.js";
 import "../../i18n/dashboard/i18n_register.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { svgNode } from "../graphics.js";
@@ -455,10 +456,7 @@ export function register({ i18n, shell }) {
   const mobileHome = mountHomeV3({ i18n, getReading: () => reading, getFieldLog: currentLog,
     getLabEvidence: () => ({ water: waterSample, soil: soilSample, tissue: tissueReport }) });
   return {
-    routes: {
-      dashboard: ["dashboard", "dashboard", null, { home: true, tab: "home", top: true }],
-      modules: ["modules", "mobile-modules"], reports: ["reports", "mobile-reports"],
-    },
+    routes: workspaceRoutes,
     layout(mode) {
       for (const [id, route] of [["homeDashboard", "dashboard"], ["mobileModules", "modules"], ["mobileReports", "reports"]]) {
         q(id)?.classList.toggle("is-hidden", mode !== route);

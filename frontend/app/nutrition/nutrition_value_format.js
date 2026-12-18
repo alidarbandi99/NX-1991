@@ -1,5 +1,6 @@
 import { NUTRIENT_FORMATTER, NUTRIENT_INTEGER_FORMATTER } from "./constants.js";
-import { formatLocalizedNumber } from "../formatting.js";
+import { getLocale } from "../../i18n/runtime.js";
+import { formatNumber, formatLocalizedNumber } from "../formatting.js";
 
 const nutrientFormatter = NUTRIENT_FORMATTER;
 const nutrientIntegerFormatter = NUTRIENT_INTEGER_FORMATTER;
@@ -8,7 +9,7 @@ const nutrientTraceKeys = new Set(["Fe", "Mn", "Cu", "Zn", "B", "Mo", "Si"]);
 const oxideIntegerKeys = new Set(["N_total", "P2O5", "K2O", "CaO", "MgO", "SO4"]);
 const oxideTraceKeys = new Set(["Fe", "Mn", "Cu", "Zn", "B", "Mo", "SiO2"]);
 
-export function formatTraceValue(value) {
+export function formatTraceValue(value, locale = getLocale()) {
   if (!Number.isFinite(value)) {
     return "-";
   }
@@ -21,35 +22,35 @@ export function formatTraceValue(value) {
     maxDecimals = 3;
   }
 
-  return formatLocalizedNumber(value, "en-US", {
+  return formatLocalizedNumber(value, locale, {
     minimumFractionDigits: 0,
     maximumFractionDigits: maxDecimals,
     useGrouping: false,
   });
 }
 
-function formatByBasis(key, value, integerKeys, traceKeys) {
+function formatByBasis(key, value, integerKeys, traceKeys, locale) {
   if (!Number.isFinite(value)) {
     return "-";
   }
 
   if (integerKeys.has(key)) {
-    return nutrientIntegerFormatter.format(value);
+    return formatNumber(value, nutrientIntegerFormatter, locale);
   }
 
   if (traceKeys.has(key)) {
-    return formatTraceValue(value);
+    return formatTraceValue(value, locale);
   }
 
-  return nutrientFormatter.format(value);
+  return formatNumber(value, nutrientFormatter, locale);
 }
 
-export function formatNutrientValue(key, value) {
-  return formatByBasis(key, value, nutrientIntegerKeys, nutrientTraceKeys);
+export function formatNutrientValue(key, value, locale = getLocale()) {
+  return formatByBasis(key, value, nutrientIntegerKeys, nutrientTraceKeys, locale);
 }
 
-export function formatOxideValue(key, value) {
-  return formatByBasis(key, value, oxideIntegerKeys, oxideTraceKeys);
+export function formatOxideValue(key, value, locale = getLocale()) {
+  return formatByBasis(key, value, oxideIntegerKeys, oxideTraceKeys, locale);
 }
 
 export function formatVolumeValue(value, { compact = false } = {}) {
@@ -63,8 +64,8 @@ export function formatVolumeValue(value, { compact = false } = {}) {
   return String(Number(value.toPrecision(15)));
 }
 
-export function formatScaleFactor(value) {
-  return `${value.toFixed(2)}x`;
+export function formatScaleFactor(value, locale = getLocale()) {
+  return `${formatLocalizedNumber(value, locale, {minimumFractionDigits:2, maximumFractionDigits:2, useGrouping:false})}x`;
 }
 
 export function chemicalSubscripts(caption) {

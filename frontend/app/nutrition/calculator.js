@@ -56,11 +56,11 @@ let fertilizerComboboxes = [];
 let mounted = false;
 const chemistry = createSolutionChemistryView({
   panel: qs("#calculatorSolutionChemistry"), t, onChange: scheduleRecalculate,
-  format: (value) => formatNumber(value, nutrientFormatter),
+  format: (value) => formatNumber(value, nutrientFormatter, i18n.getLocale()),
 });
 const inventory = createInventoryControls({
   t,
-  format: (value) => formatNumber(value, nutrientFormatter),
+  format: (value) => formatNumber(value, nutrientFormatter, i18n.getLocale()),
   onChange: () => {
     clearTimeout(recalculateTimer);
     calculationRequests.invalidate();
@@ -215,9 +215,9 @@ function renderSelectionTable() {
     if (!selectedOption) {
       weightCell.textContent = "-";
     } else if (selectedOption.liquid) {
-      weightCell.textContent = `${formatNumber(selectedOption.weight_factor, nutrientFormatter)} g/mL`;
+      weightCell.textContent = `${formatNumber(selectedOption.weight_factor, nutrientFormatter, i18n.getLocale())} g/mL`;
     } else if (Number(selectedOption.weight_factor) !== 1) {
-      weightCell.textContent = `${formatNumber(selectedOption.weight_factor, nutrientFormatter)}×`;
+      weightCell.textContent = `${formatNumber(selectedOption.weight_factor, nutrientFormatter, i18n.getLocale())}×`;
     } else {
       weightCell.textContent = "—";
     }

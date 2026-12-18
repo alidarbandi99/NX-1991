@@ -1,3 +1,4 @@
+import { workspaceRoutes } from "./routes.js";
 import "../../i18n/tissue/i18n_register.js";
 import { batchLabel } from "./batch_credit_labels.js";
 import { batchCredits } from "../../runtime/data_contract.js";
@@ -593,7 +594,7 @@ export function register({ api, shell, i18n }) {
   });
   return {
     layout(mode) { document.getElementById("plantTissueDialog")?.classList.toggle("is-hidden", mode !== "tissue"); },
-    routes: { "tissue": ["tissue", "tissue", "overview analysis diagnosis history diagnosticBank profileBank wueBank barsInfo radarInfo".split(" "), { label: "contextTools.tissue" }] },
+    routes: workspaceRoutes,
     view(view) { if (view === "tissue") page.activate(); },
     detail(view, key) { if (view === "tissue") page.renderTab(key); },
   };

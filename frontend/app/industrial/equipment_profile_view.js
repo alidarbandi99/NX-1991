@@ -9,7 +9,18 @@ import { flowmeterConversionControls } from "./flowmeter_conversion_view.js";
 import { parseAssayInput, numericDraft, requireDecimalInput } from "../formatting.js";
 
 const key = "horticalc.equipment_profiles.v1";
-export const equipmentProfilesChanged = "horticalc:equipment-profiles-changed";
+const profileChanges = new EventTarget();
+export function observeEquipmentProfiles(listener) {
+  const storageChanged = event => {
+    if (event.key === key || event.key === null) listener();
+  };
+  profileChanges.addEventListener("change", listener);
+  globalThis.addEventListener?.("storage", storageChanged);
+  return () => {
+    profileChanges.removeEventListener("change", listener);
+    globalThis.removeEventListener?.("storage", storageChanged);
+  };
+}
 
 function validDescriptor(item) {
   return typeof item?.profile?.profile_id === "string"
@@ -68,7 +79,7 @@ export async function commitEquipmentProfile(item, expectedFingerprint, {
     return true;
   });
   // The browser's storage event only notifies other documents.
-  if (committed && globalThis.dispatchEvent) globalThis.dispatchEvent(new Event(equipmentProfilesChanged));
+  if (committed) profileChanges.dispatchEvent(new Event("change"));
   return committed;
 }
 

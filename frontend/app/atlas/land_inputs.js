@@ -16,7 +16,7 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
   dialog.addEventListener("agrinest:dialog-replay",event=>event.preventDefault());
   const label=input=>input.closest("label")?.querySelector("span")?.textContent||input.getAttribute("aria-label")||input.closest("label")?.firstChild?.textContent||t("field");
   function show(input){
-    title.textContent=label(input);close.textContent=i18n.t("tissue.close");body.replaceChildren();dialog.showModal();
+    title.textContent=label(input);close.textContent=i18n.t("common.close");body.replaceChildren();dialog.showModal();
   }
   function commit(input,value){
     if(dialog.open)dialog.close();input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));
@@ -52,7 +52,7 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
   }
   function choose(labelText,options,onSelect,manualInput){
     if(dialog.open)return;
-    title.textContent=labelText;close.textContent=i18n.t("tissue.close");body.replaceChildren();dialog.showModal();
+    title.textContent=labelText;close.textContent=i18n.t("common.close");body.replaceChildren();dialog.showModal();
     if(manualInput)manualEntry(manualInput);
     const list=el("div");list.className="atlas-bank-list";
     for(const option of options){
@@ -117,7 +117,7 @@ export function mountAtlasInputEditors({i18n,parseAssayInput}){
   });
   function source(data){
     if(dialog.open)return;
-    title.textContent=t("atlasSource");close.textContent=i18n.t("tissue.close");body.replaceChildren();
+    title.textContent=t("atlasSource");close.textContent=i18n.t("common.close");body.replaceChildren();
     let url;
     try { url=new URL(data.source); } catch { url=null; }
     if(url?.protocol!=="https:"||url.username||url.password){

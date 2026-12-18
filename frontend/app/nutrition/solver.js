@@ -122,15 +122,15 @@ const inventory = createInventoryControls({
   panel: qs("#solverInventory"),
   onChange: editNutrientValues,
   t,
-  format: (value) => formatNumber(value, nutrientFormatter),
+  format: (value) => formatNumber(value, nutrientFormatter, i18n.getLocale()),
 });
 const economics = createSolverEconomicsView({
   t, getLocale: i18n.getLocale, onChange: editNutrientValues,
-  format: (value) => formatNumber(value, nutrientFormatter),
+  format: (value) => formatNumber(value, nutrientFormatter, i18n.getLocale()),
 });
 const chemistry = createSolutionChemistryView({
   panel: qs("#solverSolutionChemistry"), t, onChange: editNutrientValues,
-  format: (value) => formatNumber(value, nutrientFormatter),
+  format: (value) => formatNumber(value, nutrientFormatter, i18n.getLocale()),
 });
 const summaryColumnOrder = SUMMARY_COLUMN_ORDER;
 let solverConfigDefinitions = [...FALLBACK_SOLVER_CONFIG_DEFINITIONS];
@@ -507,7 +507,7 @@ async function recommendFromBank({ automatic = false, balanceFarmerDraft = false
     };
     lastRecommendation = proposal;
     renderSolverResults({ ...proposal.result, delivery_plan: proposal.delivery_plan, delivery_error: proposal.delivery_error, delivery_checks: proposal.delivery_checks });
-    renderRecommendationStatus(recommendationStatus, proposal, t, (value) => formatNumber(value, nutrientFormatter));
+    renderRecommendationStatus(recommendationStatus, proposal, t, (value) => formatNumber(value, nutrientFormatter, i18n.getLocale()));
     return proposal;
   } catch (error) {
     if (!solveRequests.isCurrent(version)) return;
@@ -867,7 +867,7 @@ function refreshLocalized() {
   renderSolverFixedTable();
   renderSolverTargetsTable();
   renderSolverResults(lastSolveResult);
-  renderRecommendationStatus(recommendationStatus, lastRecommendation, t, (value) => formatNumber(value, nutrientFormatter));
+  renderRecommendationStatus(recommendationStatus, lastRecommendation, t, (value) => formatNumber(value, nutrientFormatter, i18n.getLocale()));
 }
 
 return {

@@ -51,6 +51,9 @@ def stock_settings_migration(payload: StockSettingsMigrationRequest) -> StockSet
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 DOMAIN_NAME = "nutrition"
+# The local WASM transport loads these packages only before an owned request.
+# Native HTTP environments retain their normal installed Python dependencies.
+LOCAL_RUNTIME_PACKAGES = ("numpy", "scipy")
 def domain_registration():
     from api.nutrition import routes
     return routes.router, routes.SESSION_PREFIXES, routes.AUTOMATION_ROUTES, routes.initialize

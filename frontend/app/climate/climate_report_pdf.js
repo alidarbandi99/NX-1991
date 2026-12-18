@@ -1,3 +1,4 @@
+import { formatLocalizedNumber } from "../formatting.js";
 import { createCanvasContext, captureJpeg, paperPalette } from "../graphics.js";
 import { loadReportTypography, wrapParagraph } from "../typography.js";
 import { localeDirection } from "../../i18n/runtime.js";
@@ -17,7 +18,7 @@ export async function textReportPdf(text, locale) {
     ctx.fillStyle=colors.text;ctx.font=typography.body;ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=112;
   }
   async function finish() {
-    ctx.fillStyle=colors.accent;ctx.font=typography.pageNumber;ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-50);
+    ctx.fillStyle=colors.accent;ctx.font=typography.pageNumber;ctx.textAlign="center";ctx.fillText(formatLocalizedNumber(pages.length+1, locale, {useGrouping:false}),width/2,height-50);
     pages.push(await captureJpeg(ctx, 0.93));
   }
   async function write(line) {

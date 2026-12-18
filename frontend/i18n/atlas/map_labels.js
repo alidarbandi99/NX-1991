@@ -55,3 +55,28 @@ export const walkLabels={
   paleDo:["برگ هم‌سن را در دو بخش مقایسه کن. اگر زردی دیدی، پیش از تغییر کود از هر بخش جداگانه نمونه برگ بگیر.","Compare similar leaves. If yellow, sample separately before changing fertilizer.","Gleich alte Blätter vergleichen. Bei Gelbfärbung vor Düngeänderung getrennt beproben.","Compara hojas de igual edad. Si amarillean, toma muestras antes de abonar.","Vergelijk even oud blad. Neem bij vergeling aparte monsters vóór bemesting.","比较同龄叶片。如有黄化，调整施肥前分区取样。"],
   more:["جزئیات اندازه‌گیری و منبع تصویر","Measurements and source","Messwerte und Quelle","Mediciones y fuente","Metingen en bron","测量数据及来源"]
 };
+
+export const fieldCrops = {
+ wheat:["Wheat","گندم","Weizen","Trigo","Tarwe","小麦"],
+ barley:["Barley","جو","Gerste","Cebada","Gerst","大麦"],
+ maize:["Maize","ذرت","Mais","Maíz","Maïs","玉米"],
+ rice:["Rice","برنج","Reis","Arroz","Rijst","水稻"],
+ cotton:["Cotton","پنبه","Baumwolle","Algodón","Katoen","棉花"],
+ potato:["Potato","سیب‌زمینی","Kartoffel","Patata","Aardappel","马铃薯"],
+ onion:["Onion","پیاز","Zwiebel","Cebolla","Ui","洋葱"],
+ pistachio:["Pistachio","پسته","Pistazie","Pistacho","Pistache","开心果"],
+ datePalm:["Date palm","نخل خرما","Dattelpalme","Palmera datilera","Dadelpalm","海枣"],
+ citrus:["Citrus","مرکبات","Zitrusfrüchte","Cítricos","Citrus","柑橘"],
+ grape:["Grape","انگور","Weintraube","Uva","Druif","葡萄"],
+ apple:["Apple","سیب","Apfel","Manzana","Appel","苹果"],
+ pomegranate:["Pomegranate","انار","Granatapfel","Granada","Granaatappel","石榴"],
+ olive:["Olive","زیتون","Olive","Oliva","Olijf","橄榄"],
+ saffron:["Saffron","زعفران","Safran","Azafrán","Saffraan","藏红花"],
+ alfalfa:["Alfalfa","یونجه","Luzerne","Alfalfa","Luzerne","苜蓿"],
+ chickpea:["Chickpea","نخود","Kichererbse","Garbanzo","Kikkererwt","鹰嘴豆"],
+ lentil:["Lentil","عدس","Linse","Lenteja","Linze","扁豆"],
+ sunflower:["Sunflower","آفتابگردان","Sonnenblume","Girasol","Zonnebloem","向日葵"],
+ rapeseed:["Rapeseed","کلزا","Raps","Colza","Koolzaad","油菜"],
+ watermelon:["Watermelon","هندوانه","Wassermelone","Sandía","Watermeloen","西瓜"],
+ sugarBeet:["Sugar beet","چغندرقند","Zuckerrübe","Remolacha azucarera","Suikerbiet","甜菜"],
+};

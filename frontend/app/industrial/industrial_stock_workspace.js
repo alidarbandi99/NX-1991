@@ -1,5 +1,5 @@
+import { workspaceRoutes } from "./routes.js";
 import "../../i18n/industrial/i18n_register.js";
-import "../../i18n/industrial/private_interface_labels.js";
 import { createTextElement } from "../dom.js";
 import { createSensorMonitorView } from "./sensor_monitor_view.js";
 import { equipmentProfileControls } from "./equipment_profile_view.js";
@@ -18,7 +18,7 @@ export function createIndustrialEquipmentWorkspace({ panel, i18n, notifications,
 export function register({ i18n, notifications }) {
   let workspace;
   return {
-    routes: { industrial: ["industrial", "industrial", null, { label: "home.automation" }] },
+    routes: workspaceRoutes,
     layout(mode) { document.getElementById("industrialWorkspace")?.classList.toggle("is-hidden", mode !== "industrial"); },
     leave(view) { if (view === "industrial") workspace?.close(); },
     view(view) {

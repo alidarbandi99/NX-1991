@@ -52,9 +52,10 @@ const defaultNumberFormatter = new Intl.NumberFormat("en-US", {
 
 export function formatNumber(value, formatter = defaultNumberFormatter, locale) {
   if (!Number.isFinite(value)) return "-";
-  const formatted = formatter.format(value);
-  if (locale !== "fa") return formatted;
-  return formatted.replace(/[0-9]/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]).replace(".", "٫");
+  if (!locale) return formatter.format(value);
+  // Retain the owner's precision policy, applying only the presentation locale.
+  const { locale: _locale, numberingSystem: _numberingSystem, ...options } = formatter.resolvedOptions();
+  return numberFormatter(locale, options).format(value);
 }
 
 // Fixed decimal presentation preserves the caller's precision and ASCII digits.

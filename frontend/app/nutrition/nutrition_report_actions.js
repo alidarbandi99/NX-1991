@@ -16,7 +16,7 @@ export function addNutritionReportActions({ commands, text, model, i18n, notific
   }
   const filename = "agrinest-nutrilab-nutrition-report.pdf";
   let pdf;
-  const getPdf = () => pdf ??= makeTextPagesPdf(text,localeDirection(i18n.getLocale()) === "rtl",model ? nutritionBlocks(model) : undefined).catch(error => { pdf = undefined; throw error; });
+  const getPdf = () => pdf ??= makeTextPagesPdf(text,localeDirection(i18n.getLocale()) === "rtl",model ? nutritionBlocks(model) : undefined, i18n.getLocale()).catch(error => { pdf = undefined; throw error; });
   button("pdf",i18n.t("solver.farmer.downloadPdf"),async control=>{
     control.disabled=true;
     try{

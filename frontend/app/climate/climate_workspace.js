@@ -25,7 +25,6 @@ import { mountApprovedSettings } from "./climate_approved_settings.js";
 import { storageGet, storageSet } from "../storage.js";
 import { saveLatestClimateReading } from "./report_archive.js";
 import { canvasLabelFont } from "../typography.js";
-import { climateNavigationEvents } from "./climate_routes.js";
 
 
 
@@ -100,7 +99,12 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   const draftKey = "horticalc.climate.readingDraft.v1";
   
   const savedDraft = storageGet(draftKey,null);
-  const firstVisit = !savedDraft;
+  // Earlier versions auto-filled and persisted an entire synthetic exercise.
+  // Never present that exact auto-seeded draft as a real measurement. Keep the
+  // stored bytes until the grower explicitly edits the new draft.
+  const legacyDemoDraft = Boolean(savedDraft) && Object.entries(climateDefaultReading)
+    .filter(([, value]) => Number.isFinite(value))
+    .every(([key, value]) => savedDraft[key] === String(value));
 
 
   const spectra = new Map(), rangeInputs = new Map();
@@ -408,8 +412,6 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       q("climateExpertCrop").append(option);
     }
     readingDraft?.restore("climateExpertCrop");
-    if (firstVisit && !q("climateExpertCrop").value && inputs.get("air_temp_c").input.value) q("climateExpertCrop").value="cucumber";
-    if (firstVisit && inputs.get("air_temp_c").input.value) for (const {select} of spectra.values()) if(!select.value) select.value="sunlight";
     targetPicker?.refresh();
     if (!q("climateDetailPanel").hidden && q("climateDetailPanel").dataset.navigationKey === "crop") selectClimateDetail("crop",i18n,onBack);
     refreshOverview();
@@ -516,14 +518,11 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     openOverviewDetail(action);
   }
   bindClimateOverview({openDetail:openCard, refresh:refreshOverview, setOffline:()=>openOverviewDetail("readings")});
-  document.addEventListener(climateNavigationEvents.detailOpen, event => {
-    if (["context", "history"].includes(event.detail)) openOverviewDetail(event.detail);
-  });
-  document.addEventListener(climateNavigationEvents.overviewOpen, () => {
+  function onView() {
     refreshOverview();
     scheduleManualCalculation();
     void loadHistory();
-  });
+  }
   q("climateDetailPanel").addEventListener("keydown",event=>{
     if(event.key==="Escape"&&!event.defaultPrevented){
       event.preventDefault();
@@ -552,14 +551,8 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     ...Object.fromEntries(Array.from(spectra, ([key, field]) => [key, field.select])),
     ...Object.fromEntries(Array.from(rangeInputs, ([key, {controls}]) => Object.entries(controls).map(([name,input])=>[key+"_"+name,input])).flat()),
     ...Object.fromEntries(Array.from(q("climateEquipmentFields").querySelectorAll("select"), field => [field.id, field])),
-  }, { onFailure: () => { q("climateStatus").textContent = i18n.t("errors.saveFailed"); } });
-  if (firstVisit) {
-    for (const [key,{input}] of inputs) if (Number.isFinite(climateDefaultReading[key])) input.value=String(climateDefaultReading[key]);
-    substrate.value=Array.from(substrate.options).some(o=>o.value==="coir")?"coir":"";
-
-    readingDraft.save();
-  }
-  settings.restoreModes(savedDraft);
+  }, { skipRestore: legacyDemoDraft, onFailure: () => { q("climateStatus").textContent = i18n.t("errors.saveFailed"); } });
+  settings.restoreModes(legacyDemoDraft ? null : savedDraft);
   for(const control of Object.values(settings.controls)) control.addEventListener("change",onManualEdit);
   for (const {input} of inputs.values()) input.addEventListener("input", scheduleManualCalculation);
   for (const id of ["climateZone", "climateStation", "climateTimestamp", "climateTargetReference", "climateExpertCrop", "climateExpertPeriod"]) {
@@ -585,13 +578,13 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     if (dayReport) renderHistory(dayReport);
   });
   clearSolar=mountPhotoperiod({api,i18n,q,formatNumber,exportReport});
-  return {renderDetail};
+  return {renderDetail, onView};
 }
 
 // Keep provisional form text separate from saved samples and scientific results.
-function bindFormDraft(key, root, controls, { onFailure = () => {} } = {}) {
+function bindFormDraft(key, root, controls, { onFailure = () => {}, skipRestore = false } = {}) {
   const fields = () => Object.entries(typeof controls === "function" ? controls() : controls);
-  const saved = storageGet(key, null);
+  const saved = skipRestore ? null : storageGet(key, null);
   let failed = false;
 
   function restore(name) {

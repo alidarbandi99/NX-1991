@@ -42,7 +42,7 @@ export function createTissueReport({ q, t, i18n, mode, wueSelect, farmerReport, 
     reportLine(root, t("measuredResults"), "h4");
     renderTissueVisuals(root, data.rows, t, formatDiagnosticNumber);
     const visualModel = tissueChartModel(data.rows);
-    if (visualModel.classified) reportLine(root, t("sufficientShare") + ": " + formatDiagnosticNumber(visualModel.sufficientShare) + "% (" + visualModel.counts.sufficient + "/" + visualModel.classified + ") — " + t("notHealthScore"));
+    if (visualModel.classified) reportLine(root, t("sufficientShare") + ": " + formatDiagnosticNumber(visualModel.sufficientShare) + "% (" + formatDiagnosticNumber(visualModel.counts.sufficient) + "/" + formatDiagnosticNumber(visualModel.classified) + ") — " + t("notHealthScore"));
     reportVisuals(root, [referenceBars(t("sufficient"), data.rows.filter(row => !["contamination", "methodReview"].includes(row.status)).map(row => ({
       name: row.element, value: row.value, unit: row.unit, min: row.rule?.[1], max: row.rule?.[2],
     })), formatDiagnosticNumber)]);

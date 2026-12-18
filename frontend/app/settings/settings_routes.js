@@ -15,28 +15,22 @@ export const preferencePages = {
   units: ["Units", preferenceIds.volume_unit, preferenceIds.solid_dose_unit, preferenceIds.liquid_dose_unit],
 };
 
-// Navigation descriptors only. No private controller, data or DOM access.
-export const destinations = {
-  online: ["climate", "online"], cloudproviders: ["climate", "online"], consent: ["climate", "online"],
-  farm: ["map"],
-  activity: ["reports"], reports: ["reports"],
-  climatealert: ["climate"],
-  ecalert: ["industrial"], pumpalert: ["industrial"],
-  calibration: ["industrial"], equipment: ["industrial"], equipmentio: ["industrial"],
-  pumpcurve: ["industrial"], flowmeter: ["industrial"], sensors: ["industrial"],
-  plc: ["industrial"], probe: ["industrial"], gateway: ["industrial"],
-  monitor: ["industrial"], safety: ["industrial"],
-};
-
-// Optional owner-declared navigation; no private imports.
+// Navigation only: each installed owner declares its own optional destinations.
+// A short detail string refers to the owner's root route; an explicit pair
+// supports owners that expose more than one public navigation route.
 export function ownerDestinations(root = document) {
   const result = Object.create(null);
   for (const owner of root.querySelectorAll('[data-module-name][data-settings-destinations]')) {
     const routes = JSON.parse(owner.dataset.settingsDestinations);
     for (const [key, detail] of Object.entries(routes)) {
-      if (Object.hasOwn(result, key) || Object.hasOwn(destinations, key)) throw new Error('Duplicate settings destination');
-      result[key] = [owner.dataset.moduleName, detail];
+      if (Object.hasOwn(result, key)) throw new Error('Duplicate settings destination');
+      const target = Array.isArray(detail) ? detail : [owner.dataset.workspaceOwner, detail];
+      if (!/^[a-z][a-z0-9_-]*$/.test(target[0]) || target.length > 2 ||
+          (target[1] != null && typeof target[1] !== "string")) throw new Error("Invalid settings destination");
+      result[key] = target;
     }
   }
   return result;
 }
+
+export const workspaceRoutes = { settings: ["settings", "mobile-settings", Object.keys(preferencePages), { label: "config.settings", top: true }] };

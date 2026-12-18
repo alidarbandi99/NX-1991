@@ -1,3 +1,4 @@
+import { workspaceRoutes } from "./routes.js";
 import "../../i18n/soil/i18n_register.js";
 import { batchLabel } from "./batch_credit_labels.js";
 import { batchCredits } from "../../runtime/data_contract.js";
@@ -329,7 +330,7 @@ export function register({ api, shell, i18n }) {
   });
   return {
     layout(mode) { document.getElementById("soilTestDialog")?.classList.toggle("is-hidden", mode !== "soil"); },
-    routes: { "soil": ["soil", "soil", "overview analysis texture fertility history reference compare report fields physical cropBank stageBank sampleBank compareBank".split(" "), { label: "contextTools.soil" }] },
+    routes: workspaceRoutes,
     view(view) { if (view === "soil") page.activateSoil(); },
     detail(view, key) { if (view === "soil") page.renderSoilTab(key); },
   };

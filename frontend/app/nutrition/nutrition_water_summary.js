@@ -113,7 +113,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
       cell.classList.add("compact-ion-cell");
       const item = items[i];
       if (item) {
-        cell.textContent = `${item.key} ${ionFormatter.format(Math.abs(item.value))}`;
+        cell.textContent = `${item.key} ${formatNumber(Math.abs(item.value), ionFormatter, i18n.getLocale())}`;
       } else {
         cell.textContent = "";
       }
@@ -140,7 +140,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
         const cell = document.createElement("td");
         cell.classList.add("compact-ion-cell");
         cell.textContent = Number.isFinite(value)
-          ? `${label} ${ionFormatter.format(value)} ${unit}`
+          ? `${label} ${formatNumber(value, ionFormatter, i18n.getLocale())} ${unit}`
           : "";
         row.appendChild(cell);
       });
@@ -246,8 +246,8 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
         const key = columnGroup.column.key;
         const rawValue = valueMap.get(key);
         const formatted = extraFormatter
-          ? extraFormatter(key, Number(rawValue))
-          : formatter({ element: key }, Number(rawValue));
+          ? extraFormatter(key, rawValue == null || rawValue === "" ? NaN : Number(rawValue))
+          : formatter({ element: key }, rawValue == null || rawValue === "" ? NaN : Number(rawValue));
         const extraCell = createTextElement(
           "td", formatted);
         extraCell.classList.add(`col-${normalizeColumnKey(key)}`, "ion-n-extra");
@@ -256,7 +256,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
       }
       const column = columnGroup.column;
       const rawValue = valueMap.get(valueKey(column));
-      const formatted = formatter(column, Number(rawValue));
+      const formatted = formatter(column, rawValue == null || rawValue === "" ? NaN : Number(rawValue));
       const td = createTextElement(
         "td", formatted);
       td.classList.add(`col-${normalizeColumnKey(column.oxide)}`);
@@ -271,7 +271,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
     Object.entries(status).forEach(([key, state]) => {
       if (state === "reported" || state === "assumed_zero_ro") {
         if (!waterMap.has(key)) waterMap.set(key, 0);
-      } else if (!waterMap.get(key)) waterMap.delete(key);
+      } else if (waterMap.get(key) == null) waterMap.delete(key);
     });
     refreshWaterSummaryBadge();
     renderSummaryTable({
@@ -380,7 +380,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
         molKey = "N";
       }
       const molarMass = mm(molKey);
-      converted[key] = molarMass ? value / molarMass : value;
+      converted[key] = value == null ? value : molarMass ? value / molarMass : value;
     });
     return converted;
   }
@@ -388,7 +388,7 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
   function renderEcPair(ecValues, el18, el25) {
     for (const [node, temperature] of [[el18, "18.0"], [el25, "25.0"]]) {
       const value = ecValues[temperature];
-      node.textContent = Number.isFinite(value) ? formatNumber(value) : "-";
+      node.textContent = Number.isFinite(value) ? formatNumber(value, undefined, i18n.getLocale()) : "-";
     }
   }
 

@@ -40,27 +40,74 @@ export async function mountDiscoveredWorkspaces(domains) {
   return results;
 }
 
-export async function discoverWorkspaces(domains) {
-  const declared = Array.from(document.querySelectorAll("[data-module-name][data-module-entry][data-module-services]"), node => [
-    node.dataset.moduleName, node.id, node.dataset.moduleEntry, node.dataset.moduleServices.split(/\s+/),
-  ]);
-  return Promise.allSettled(declared.map(async ([name, root, entry, services]) => {
-    if (!document.getElementById(root)) return null;
+// The owner catalogs and navigation metadata are lightweight. The private
+// controller graph is imported exactly once, on explicit activation.
+const validModuleName = name => /^[a-z][a-z0-9_-]*$/.test(name);
+const validEntry = entry => /^[a-z][a-z0-9_-]*\.js$/.test(entry);
+export async function discoverWorkspaces(domains, context, onError) {
+  const declarations = Array.from(document.querySelectorAll(
+    "[data-module-name][data-module-entry][data-module-services][data-module-route-entry]"
+  ));
+  return Promise.allSettled(declarations.map(async node => {
+    const { moduleName: name, moduleEntry: entry, moduleRouteEntry: routeEntry,
+      moduleServices, moduleHome, moduleStartup } = node.dataset;
     if (domains && !domains.includes(name)) return null;
-    const url = new URL("./" + name + "/" + entry, import.meta.url);
-    const response = await fetch(url);
-    if (response.status === 404 || response.headers.get("content-type")?.includes("text/html")) {
-      throw new Error("Missing installed workspace entry: " + name);
+    if (!node.id || !validModuleName(name) || !validEntry(entry) || !validEntry(routeEntry)) {
+      throw new Error("Invalid installed workspace declaration");
     }
-    if (!response.ok) throw new Error(name + ": " + response.status);
-    const { register } = await import(url.href);
-    if (typeof register !== "function") throw new Error("Missing workspace entry: " + name);
-    return context => {
-      const scoped = Object.fromEntries(services.map(service => {
-        if (!(service in context)) throw new Error(name + ": missing service " + service);
-        return [service, context[service]];
-      }));
-      return register(Object.freeze(scoped));
+    const routeUrl = new URL("./" + name + "/" + routeEntry, import.meta.url);
+    const catalogUrl = new URL("../i18n/" + name + "/i18n_register.js", import.meta.url);
+    const [{ workspaceRoutes }] = await Promise.all([import(routeUrl.href), import(catalogUrl.href)]);
+    if (!workspaceRoutes || typeof workspaceRoutes !== "object") throw new Error("Missing owner routes: " + name);
+    const url = new URL("./" + name + "/" + entry, import.meta.url);
+    let controller, preparing, starting, activating, ready = false;
+    const owner = {
+      name,
+      routes: workspaceRoutes,
+      eager: moduleHome === "true" || moduleStartup === "preferences",
+      get prepared() { return Boolean(controller); },
+      get ready() { return ready; },
+      prepare() {
+        return preparing ??= (async () => {
+          globalThis.performance?.mark?.("agrinest:owner:" + name + ":import");
+          const { register } = await import(url.href);
+          if (typeof register !== "function") throw new Error("Missing workspace entry: " + name);
+          const services = moduleServices.split(/\s+/);
+          const scoped = Object.fromEntries(services.map(service => {
+            if (!(service in context)) throw new Error(name + ": missing service " + service);
+            return [service, context[service]];
+          }));
+          controller = register(Object.freeze(scoped));
+          if (!controller) throw new Error("Invalid owner registration: " + name);
+          globalThis.performance?.mark?.("agrinest:owner:" + name + ":registered");
+        })();
+      },
+      start() {
+        return starting ??= (async () => {
+          await owner.prepare();
+          const result = await controller.start?.();
+          ready = true;
+          globalThis.performance?.mark?.("agrinest:owner:" + name + ":ready");
+          return result;
+        })();
+      },
+      activate() {
+        return activating ??= (async () => {
+          const result = await owner.start();
+          const errors = Array.isArray(result) ? result : result?.errors ?? [];
+          errors.forEach(item => onError(item.error ?? item));
+          if (result?.pending) {
+            Promise.resolve(result.pending).then(items => {
+              for (const item of items ?? []) onError(item.error ?? item);
+            }, onError);
+          }
+        })();
+      },
+      layout(...args) { return controller?.layout?.(...args); },
+      leave(...args) { return controller?.leave?.(...args); },
+      view(...args) { return controller?.view?.(...args); },
+      detail(...args) { return controller?.detail?.(...args); },
     };
+    return owner;
   }));
 }

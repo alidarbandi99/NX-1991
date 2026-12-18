@@ -46,12 +46,24 @@ from horticalc.nutrition.data_io import (
 )
 from horticalc.nutrition.nutrition_calculation import compute_solution
 from horticalc.nutrition.paths import PortableLayout, ensure_portable_layout
-from horticalc.nutrition.recommendation import recommend_fertilizers
 from horticalc.nutrition.solver_history import DEFAULT_SOLVER_HISTORY_LIMIT, trim_solver_history
-from horticalc.nutrition.solver_selection import screen_fertilizer_selection
 from horticalc.nutrition.stock_models import StockSettings, StockWater
 from horticalc.nutrition.stock_solubility import stock_material_solubility_evidence
 from horticalc.nutrition.stock_solutions import plan_preparation_v1
+
+
+# Defer the numerical engine import to the actual API request. These adapters
+# preserve the existing callable boundary, inputs and returned scientific data.
+def recommend_fertilizers(*args, **kwargs):
+    from horticalc.nutrition.recommendation import recommend_fertilizers as implementation
+
+    return implementation(*args, **kwargs)
+
+
+def screen_fertilizer_selection(*args, **kwargs):
+    from horticalc.nutrition.solver_selection import screen_fertilizer_selection as implementation
+
+    return implementation(*args, **kwargs)
 
 SESSION_PREFIXES = ("/solve/budget-preview", "/solve/ph-preview", "/nutrition/preferences", "/solver-history", "/fertilizers", "/water-profiles", "/nutrient-solutions", "/molar-masses", "/recipes", "/stock-solutions/plan", "/stock-solutions/migrate-settings")
 AUTOMATION_ROUTES = ("/calculate", "/solve")

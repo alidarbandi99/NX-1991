@@ -14,6 +14,7 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     }
   }
   const routes = Object.create(null);
+  let navigationRevision = 0;
   const available = name => Object.hasOwn(routes, name);
   const shell = qs(".app-shell");
   let homeView;
@@ -79,14 +80,21 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     }
   }
 
-  function restoreHistory(event) {
+  async function restoreHistory(event) {
     pendingHistoryTraversal = false;
     const entry = event.state?.[historyKey];
-    if (entry && available(entry.view)) {
+    try {
+      if (!entry || !available(entry.view)) return;
       const dialog = openDialog();
       if (dialog && (dialog.id !== entry.dialog?.id || (dialog.dataset.navigationKey || "") !== entry.dialog.key)) dialog.close();
-      const changed = entry.view !== currentView || entry.anchor !== currentAnchor || normalizeDetail(entry.view, entry.detail) !== currentDetail;
-      if (changed) show(entry.view, { anchor: entry.anchor, detail: entry.detail, record: false });
+      const detail = normalizeDetail(entry.view, entry.detail);
+      const changed = entry.view !== currentView || entry.anchor !== currentAnchor || detail !== currentDetail;
+      if (changed) {
+        const shown = await show(entry.view, { anchor: entry.anchor, detail: entry.detail, record: false });
+        if (!shown) return;
+      }
+      // A newer navigation may have won while its controller was loading.
+      if (entry.view !== currentView || entry.anchor !== currentAnchor || detail !== currentDetail || ownState()?.depth !== entry.depth) return;
       if (entry.dialog) {
         const target = document.getElementById(entry.dialog.id);
         if (target instanceof window.HTMLDialogElement && !target.open) {
@@ -96,11 +104,14 @@ export function createShellController({ i18n, workspaces, onError = console.erro
         // A deleted history record must never reopen a stale actionable report.
         if (!target?.open) writeHistory(currentView, currentAnchor, currentDetail, { replace: true });
       }
+    } finally {
+      if (!pendingHistoryTraversal) for (const navigate of queuedNavigation.splice(0)) navigate();
     }
-    for (const navigate of queuedNavigation.splice(0)) navigate();
   }
 
   function back(fallback = homeView) {
+    navigationRevision++;
+    shell.removeAttribute("aria-busy");
     if (pendingHistoryTraversal) return;
     const dialog = openDialog();
     if (dialog) {
@@ -117,6 +128,8 @@ export function createShellController({ i18n, workspaces, onError = console.erro
   }
 
   function forward() {
+    navigationRevision++;
+    shell.removeAttribute("aria-busy");
     // A modal owns navigation until it has been dismissed. Never skip it
     // through an application keyboard or mouse Forward shortcut.
     if (pendingHistoryTraversal || openDialog() || (ownState()?.depth ?? 0) >= latestHistoryDepth) return;
@@ -204,6 +217,23 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     const nextView = alias?.view ?? view;
     if (!available(nextView)) return;
     if (alias) detail = alias.detail;
+    const ticket = ++navigationRevision;
+    const owner = routes[nextView].owner;
+    if (owner && !owner.ready && (mounted || !owner.prepared)) {
+      shell.setAttribute("aria-busy", "true");
+      // Do not change visibility or create history until the real controller
+      // is ready. A newer click or Back invalidates this navigation.
+      return owner.activate().then(() => {
+        if (ticket !== navigationRevision) return false;
+        shell.removeAttribute("aria-busy");
+        return show(view, { scroll, anchor, detail, record, replace });
+      }, error => {
+        if (ticket === navigationRevision) shell.removeAttribute("aria-busy");
+        onError(error);
+        return false;
+      });
+    }
+    shell.removeAttribute("aria-busy");
     const nextAnchor = anchor ?? routes[nextView].anchor;
     const nextDetail = normalizeDetail(nextView, detail);
     const previousView = currentView;
@@ -249,6 +279,7 @@ export function createShellController({ i18n, workspaces, onError = console.erro
         }
       }, 0);
     }
+    return true;
   }
 
   function mount({ version = "" } = {}) {
@@ -258,7 +289,7 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     for (const owner of workspaces) {
       for (const [view, [mode, anchor, details, presentation]] of Object.entries(owner.routes)) {
         if (available(view)) throw new Error("Duplicate workspace: " + view);
-        routes[view] = { mode, anchor, details, ...presentation };
+        routes[view] = { mode, anchor, details, ...presentation, owner };
       }
     }
     // A generic directory remains available independently of any optional home.
@@ -276,7 +307,7 @@ export function createShellController({ i18n, workspaces, onError = console.erro
         list.append(button);
       }
     }
-    homeView = Object.keys(routes).find(view => routes[view].home) ?? (available("modules") ? "modules" : Object.keys(routes)[0]);
+    homeView = Object.keys(routes).find(view => routes[view].home && routes[view].owner?.prepared) ?? (available("modules") ? "modules" : Object.keys(routes)[0]);
     currentView = homeView;
     currentAnchor = routes[homeView]?.anchor;
     const targetFor = button => navigationTarget(button, homeView);
@@ -330,7 +361,7 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     backButton?.addEventListener("click", () => back());
     bindTabNavigation(qs("#mobileAppNavigation"), "[data-route-view]");
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
-    window.addEventListener("popstate", restoreHistory);
+    window.addEventListener("popstate", event => { void restoreHistory(event).catch(onError); });
     document.addEventListener("keydown", onNavigationKey);
     for (const type of ["mousedown", "mouseup", "auxclick"]) document.addEventListener(type, onNavigationMouse);
     // Native hosts delegate to the same back controller as the visible Back button.

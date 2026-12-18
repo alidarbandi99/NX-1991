@@ -1,7 +1,8 @@
 import { byId as q } from "../element_lookup.js";
 import { createSettingsBackup } from "./settings_backup.js";
+import { formatLocalizedNumber } from "../formatting.js";
 import { workspaceHelp } from "../workspace_help.js";
-import { preferencePages, destinations, preferenceIds, ownerDestinations } from "./settings_routes.js";
+import { preferencePages, preferenceIds, ownerDestinations } from "./settings_routes.js";
 import { hasSettingsLabel } from "../../i18n/settings/settings_messages.js";
 import { isLocalRuntime } from "../../runtime/client.js";
 
@@ -92,7 +93,7 @@ function devices(){return heading('plc','Devices & instrumentation','Equipment p
 card('pump','Equipment profiles',[row('doc','Select / create profile','equipment'),row('download','Import / export profile','equipmentio'),row('pump','Pump calibration curve','pumpcurve')]),card('gauge','Sensor calibration',[row('gauge','Flowmeter conversion','flowmeter'),row('flask','EC / pH sensors','sensors'),row('temp','Temperature sensors','sensors')],'blue'),card('plc','Controller setup',[row('plc','Register mapping','plc'),row('bluetooth','Gateway binding','gateway'),row('monitor','Live sensor monitor','monitor')],'violet'),card('tank','Tanks & delivery',[row('tank','Tank setup / inventory','tanks'),row('layers','Injection configuration','injection'),row('shield','Safety review','safety')])])}
 function connectivity(){return heading('wifi','Connectivity','Local runtime · verified external links')+status('Runtime is selected by the installed build. Network availability is not cloud synchronization.')+'<p class="caption" id="st-network" role="status"></p>'+group([card('monitor','Runtime & network',[row('monitor','Local / offline runtime','offline'),row('wifi','Network status','network'),row('info','API health','health')],'cyan'),card('cloud','Online climate analysis',[row('cloud','Available cloud providers','cloudproviders'),row('shield','Data-sharing consent','consent'),row('sync','Cloud sync','hybrid')],'green'),card('plc','Wired connection',[row('plc','Modbus TCP / RTU','plc'),row('wave','Connection probe','probe'),row('shield','Read-only permissions','safety')],'violet'),card('bluetooth','Bluetooth gateway',[row('bluetooth','Authenticated binding','gateway'),row('doc','Signed evidence','gateway'),row('history','Recover checkpoint','gateway')],'blue')])}
 function system(){return heading('gear','System & Maintenance','Preferences · records · diagnostics')+group([card('palette','Appearance',[row('palette','Theme','theme',prefs.theme),row('scale','UI scale','scale',prefs.scale),row('lang','Language','language',prefs.language)],'violet'),card('ruler','Units',[row('ruler','Measurement units','units')],'cyan'),card('history','History & records',[row('doc','View saved records','reports')]),card('tank','Preference backup',[row('sync','Auto backup','autobackup',prefs.auto),row('download','Export / backup','backup'),row('history','Restore from backup','restore')],'cyan'),card('tool','Maintenance',[row('wave','Diagnostics & test','diagnostics'),row('download','App & database update','update'),row('gauge','Device calibration','calibration')],'amber'),card('shield','Privacy & safety',[row('shield','Data-sharing consent','consent'),row('lock','Physical control lock','safety'),row('info','Access management','permissions')],'green')])}
-function about(){return heading('info','About AGRINEST','Smart Farming Platform · NutriLab')+`<section class="card about-card"><div class="about-mark">${ic('leaf')}</div><h2 class="about-title">AGRINEST · NutriLab</h2><p class="caption">One scientific core · multiple platforms</p></section>`+facts([[String(q(preferenceIds.locale)?.options.length ?? '—'),'Languages'],[String(q(preferenceIds.theme)?.options.length ?? '—'),'Themes'],[prefs.version,'Installed version']])+group([card('info','Application',[row('info','Version & build','version'),row('monitor','Supported platforms','platforms'),row('wave','System diagnostics','diagnostics')],'blue'),card('doc','Documentation',[row('doc','User guide','docs'),row('shield','Licenses & notices','licenses'),row('doc','Security policy','security')],'green'),card('globe','Project & support',[row('globe','Project source','project'),row('doc','Report an issue','support'),row('info','Release information','update')],'violet')])}
+function about(){return heading('info','About AGRINEST','Smart Farming Platform · NutriLab')+`<section class="card about-card"><div class="about-mark">${ic('leaf')}</div><h2 class="about-title">AGRINEST · NutriLab</h2><p class="caption">One scientific core · multiple platforms</p></section>`+facts([[(q(preferenceIds.locale) ? formatLocalizedNumber(q(preferenceIds.locale).options.length,i18n.getLocale(),{useGrouping:false}) : "—"),'Languages'],[(q(preferenceIds.theme) ? formatLocalizedNumber(q(preferenceIds.theme).options.length,i18n.getLocale(),{useGrouping:false}) : "—"),'Themes'],[prefs.version,'Installed version']])+group([card('info','Application',[row('info','Version & build','version'),row('monitor','Supported platforms','platforms'),row('wave','System diagnostics','diagnostics')],'blue'),card('doc','Documentation',[row('doc','User guide','docs'),row('shield','Licenses & notices','licenses'),row('doc','Security policy','security')],'green'),card('globe','Project & support',[row('globe','Project source','project'),row('doc','Report an issue','support'),row('info','Release information','update')],'violet')])}
 const panels={General:general,Devices:devices,Connectivity:connectivity,System:system,About:about};
   function localize() {
     const walker = document.createTreeWalker(root, window.NodeFilter.SHOW_TEXT);
@@ -114,9 +115,9 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     const routes = ownerDestinations();
     const extra = [];
     for (const owner of document.querySelectorAll('[data-module-name][data-settings-cards]')) {
-      if (!shell.available(owner.dataset.moduleName)) continue;
+      if (!shell.available(owner.dataset.workspaceOwner)) continue;
       for (const [icon, label, rows, color] of JSON.parse(owner.dataset.settingsCards)[tab] ?? []) {
-        const visible = rows.filter(([, , key]) => routes[key]?.[0] === owner.dataset.moduleName);
+        const visible = rows.filter(([, , key]) => routes[key]?.[0] === owner.dataset.workspaceOwner);
         if (visible.length) extra.push(card(escapeText(icon), escapeText(label), visible.map(([i,l,k]) => row(escapeText(i),escapeText(l),escapeText(k))), escapeText(color)));
       }
     }
@@ -127,8 +128,9 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     $(".hero p").textContent = tr("System, devices, users & preferences");
     for (const button of root.querySelectorAll("[data-open]")) {
       const key = button.dataset.open;
-      const owner = (ownerDestinations()[key] ?? destinations[key])?.[0];
-      if (owner && !shell.available(owner)) button.hidden = true;
+      const route = routes[key];
+      const local = Object.hasOwn(preferencePages,key) || Object.hasOwn(info,key) || ["backup","restore","autobackup","health","diagnostics","network"].includes(key);
+      if (route ? !shell.available(route[0]) : !local) button.hidden = true;
     }
     localize();
     workspaceHelp($("#st-panel"), "settings." + tab, i18n.getLocale(), { inside: true });
@@ -207,9 +209,8 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
   window.addEventListener("online", updateNetworkStatus);
   window.addEventListener("offline", updateNetworkStatus);
   function showNetworkStatus() {
-    const links = shell.available("map") ? [["Check satellite service", () => {
-      navigate("map", "service");
-    }]] : [];
+    const destination = ownerDestinations().satelliteService;
+    const links = destination && shell.available(destination[0]) ? [["Check satellite service", () => navigate(...destination)]] : [];
     note("Network status", info.network[1](), links);
     openInfo = "network";
   }
@@ -228,7 +229,7 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
       if (!expose(q(preferencePages[key][1]))) note("Settings", "The selected control is unavailable in this workspace.");
       return;
     }
-    const destination = ownerDestinations()[key] ?? destinations[key];
+    const destination = ownerDestinations()[key];
     if (destination) { navigate(...destination); return; }
     if (["backup", "restore", "autobackup"].includes(key)) { backups.backupPage(key); return; }
     if (key === "health" || key === "diagnostics") { void health(); return; }
@@ -258,7 +259,7 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     if (!event.target.matches("[data-tab]") || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
     const index = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1
-      : (tabs.indexOf(active) + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      : (tabs.indexOf(active) + (event.key === "ArrowRight" ? 1 : -1) * (document.documentElement.dir === "rtl" ? -1 : 1) + tabs.length) % tabs.length;
     render(tabs[index]);
     $('.tabs [aria-selected="true"]').focus();
   });

@@ -3,6 +3,7 @@ const asset = (path) => new URL("../" + path, import.meta.url).href;
 let boot;
 let queue = Promise.resolve();
 let storageFailed = false;
+const loadedOptionalPackages = new Set();
 
 // Only these audited API handlers return constants or pure schema definitions.
 // Unknown paths and every mutation retain the original durability barrier.
@@ -29,7 +30,7 @@ async function start() {
   const [runtime, manifest, archiveBytes] = await Promise.all([
     interpreter.then(async runtime => {
       console.info("P0_RUNTIME: load scientific libraries");
-      await runtime.loadPackage(["numpy", "scipy", "pyyaml", "micropip", "cryptography"]);
+      await runtime.loadPackage(["pyyaml", "micropip", "cryptography"]);
       return runtime;
     }),
     fetch(asset("runtime-wheels.json")).then(response => {
@@ -81,6 +82,7 @@ sys.path.insert(0, "/product")
 sys.path.insert(0, "/product/src")
 from functools import partial
 from api.app import app
+from api.science_modules import local_runtime_packages_for
 from api.browser_transport import initialize, dispatch as dispatch_asgi
 initialize()
 # The worker owns a single application lifetime, including all registered routers.
@@ -99,6 +101,16 @@ export function localEngineRequest(method, path, body = "") {
     if (storageFailed) throw new Error("Local storage failed; reopen the app before continuing.");
     boot ||= start().catch((error) => { console.error("Local runtime initialization failed", error); throw error; });
     const runtime = await boot;
+    const packagesFor = runtime.globals.get("local_runtime_packages_for");
+    try {
+      const packages = JSON.parse(packagesFor(method, path)).filter(name => !loadedOptionalPackages.has(name));
+      if (packages.length) {
+        globalThis.performance?.mark?.("agrinest:optional-packages-start");
+        await runtime.loadPackage(packages);
+        for (const name of packages) loadedOptionalPackages.add(name);
+        globalThis.performance?.mark?.("agrinest:optional-packages-ready");
+      }
+    } finally { packagesFor.destroy(); }
     const dispatch = runtime.globals.get("dispatch");
     try {
       const result = await dispatch(method, path, body);

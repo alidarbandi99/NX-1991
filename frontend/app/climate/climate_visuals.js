@@ -1,3 +1,5 @@
+import { getLocale } from "../../i18n/runtime.js";
+import { formatLocalizedNumber } from "../formatting.js";
 import { createTextElement as chartText } from "../dom.js";
 import { svgNode as chartSvg, drawRectAndMarker, drawArc } from "../graphics.js";
 import { bindScientificViewport } from "../gestures.js";
@@ -106,7 +108,8 @@ export function observationPlot(label, points, unit, format, { start = 0, end = 
     svgNode("text", { x: 41, y: y(value) + 3, "text-anchor": "end", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = format(value);
   }
   for (const minute of [start, (start + end) / 2, end]) {
-    const time = String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(Math.floor(minute % 60)).padStart(2, "0");
+    const clockPart = value => formatLocalizedNumber(value, getLocale(), {minimumIntegerDigits:2,useGrouping:false});
+    const time = clockPart(Math.floor(minute / 60)) + ":" + clockPart(Math.floor(minute % 60));
     svgNode("text", { x: x(minute), y: 125, "text-anchor": minute === start ? "start" : minute === end ? "end" : "middle", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = time;
   }
   for (const point of valid) {
@@ -114,7 +117,7 @@ export function observationPlot(label, points, unit, format, { start = 0, end = 
     svgNode("title", {}, mark).textContent = format(point.value) + " " + unit;
   }
   svgNode("text", { x: 175, y: 139, "text-anchor": "middle", "font-size":"var(--ag-type-size-9px)", fill: "currentColor" }, graph).textContent = unit;
-  figure.append(reportElement("small", "n = " + valid.length + " · " + format(min) + "–" + format(max) + " " + unit));
+  figure.append(reportElement("small", "n = " + format(valid.length) + " · " + format(min) + "–" + format(max) + " " + unit));
   return figure;
 }
 

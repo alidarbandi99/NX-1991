@@ -54,11 +54,27 @@ export function createTranslationBindings(t) {
   function observeTranslations() {
     if (!globalThis.MutationObserver || typeof document === "undefined") return;
     const observer = new globalThis.MutationObserver(records => {
+      const roots = new Set(), changed = new Set();
       for (const record of records) {
-        if (record.type === "attributes") applyElement(record.target);
+        if (record.type === "attributes") changed.add(record.target);
         else for (const node of record.addedNodes) {
-          if (node.nodeType === 1) applyDomTranslations(node);
+          if (node.nodeType === 1 && node.isConnected) roots.add(node);
         }
+      }
+      // A bulk owner mount may report nested additions in one batch.
+      // Translate a subtree once, not again for every descendant record.
+      for (const root of roots) {
+        let covered = false;
+        for (let parent = root.parentElement; parent; parent = parent.parentElement) {
+          if (roots.has(parent)) { covered = true; break; }
+        }
+        if (!covered) applyDomTranslations(root);
+      }
+      for (const element of changed) {
+        if (!element.isConnected) continue;
+        let covered = roots.has(element);
+        for (let parent = element.parentElement; !covered && parent; parent = parent.parentElement) covered = roots.has(parent);
+        if (!covered) applyElement(element);
       }
     });
     observer.observe(document.documentElement, {

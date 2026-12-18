@@ -1,3 +1,5 @@
+import { getLocale } from "../../i18n/runtime.js";
+import { formatLocalizedNumber } from "../formatting.js";
 import { createTextElement } from "../dom.js";
 import { downloadBlob } from "../download.js";
 import { industrialText, isStoredFingerprint as isFingerprint } from "./industrial_display.js";
@@ -125,12 +127,14 @@ function download(content, name, type) {
   downloadBlob(new Blob([content], { type }), name, { attach: true });
 }
 
+const displayNumber = value => Number.isFinite(value) ? formatLocalizedNumber(value, getLocale(), {maximumSignificantDigits: 15, useGrouping:false}) : "—";
+
 function reviewLines(review, textElement, t) {
   const lines = [];
   for (const name of ["planned_liters", "observed_liters", "difference_liters"]) {
-    lines.push(textElement("p", industrialText(t, name) + ": " + (review[name] ?? "—")));
+    lines.push(textElement("p", industrialText(t, name) + ": " + displayNumber(review[name])));
   }
-  lines.push(textElement("p", industrialText(t, "Upstream review: ") + t(review.status === "review_required" ? "stock.injectionStatus.review_required" : "stock.chemistryStatus.insufficient_evidence") + industrialText(t, " · difference = observed minus full planned dose. No recipe change.")));
+  lines.push(textElement("p", industrialText(t, "Upstream review: ") + t(review.status === "review_required" ? "stock.injectionStatus.review_required" : "industrial.ui.Check the solution inputs") + industrialText(t, " · difference = observed minus full planned dose. No recipe change.")));
   return lines;
 }
 
@@ -165,7 +169,7 @@ export function createAcidReportView(textElement, t = key => key) {
   function refreshHistory() {
     history.replaceChildren();
     for (const item of readAcidHistory()) {
-      const label = item.session_id + " · " + item.rows.at(-1).evaluated_at_s + " s · " + item.fingerprint.slice(0, 12);
+      const label = item.session_id + " · " + displayNumber(item.rows.at(-1).evaluated_at_s) + " s · " + item.fingerprint.slice(0, 12);
       const option = textElement("option", label);
       option.value = item.fingerprint;
       history.append(option);
@@ -185,14 +189,14 @@ export function createAcidReportView(textElement, t = key => key) {
     if (!report) return;
     body.append(textElement("p", (archived ? industrialText(t, "Local historical archive; not reverified · ") : "")
       + industrialText(t, "Software simulation only · ") + report.session_id + " · " + (report.stop_latched ? industrialText(t, "stopped") : industrialText(t, "not latched"))));
-    body.append(textElement("p", industrialText(t, "Reserved simulation volume (not delivery): ") + report.reserved_simulation_liters + " L"));
+    body.append(textElement("p", industrialText(t, "Reserved simulation volume (not delivery): ") + displayNumber(report.reserved_simulation_liters) + " L"));
     body.append(...reviewLines(report.upstream_review, textElement, t));
     for (const row of report.rows) {
       const details = document.createElement("details");
-      details.append(textElement("summary", industrialText(t, "Observation ") + row.index + " · " + row.evaluated_at_s + " s"));
+      details.append(textElement("summary", industrialText(t, "Observation ") + displayNumber(row.index) + " · " + displayNumber(row.evaluated_at_s) + " s"));
       for (const name of columns) {
         const value = row[name];
-        details.append(textElement("p", industrialText(t, name) + ": " + (Array.isArray(value) ? value.join("; ") : value ?? "—")));
+        details.append(textElement("p", industrialText(t, name) + ": " + (Array.isArray(value) ? value.join("; ") : typeof value === "number" ? displayNumber(value) : value ?? "—")));
       }
       body.append(details);
     }

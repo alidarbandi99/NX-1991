@@ -10,7 +10,6 @@ from fastapi import APIRouter, HTTPException
 from api.nutrition.payload_v1 import AcidCatalogueRequest, RecommendationRequest, SolveRequest, SolveResponse
 from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS
 from horticalc.nutrition.data_io import empty_water_analysis
-from horticalc.nutrition.recommendation import preview_ph_fits, reviewed_budget_preview, solve_recipe_delivery
 from horticalc.nutrition.solver_history import record_solver_history
 from horticalc.nutrition.stock_acid import AcidProduct
 
@@ -89,6 +88,8 @@ def create_solver_router(
             raise HTTPException(status_code=400, detail="Only direct diagnostic previews are supported")
         recipe, water = _solve_inputs(payload)
         try:
+            from horticalc.nutrition.recommendation import reviewed_budget_preview
+
             return reviewed_budget_preview(recipe, evidence, ferts=materials(), mm=masses(), water_profile_data=water)
         except (ValueError, KeyError, OverflowError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -99,6 +100,8 @@ def create_solver_router(
             raise HTTPException(status_code=422, detail="Only direct nutrient fits are supported")
         recipe, water = _solve_inputs(payload)
         try:
+            from horticalc.nutrition.recommendation import preview_ph_fits
+
             return preview_ph_fits(recipe, water, materials(), masses(), product, volumes_ml, ph_range)
         except (ValueError, KeyError, OverflowError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -146,6 +149,8 @@ def create_solver_router(
         stock_acid = payload.auto_stock_acid
         settings = nutrition_stock_settings(payload.stock_settings) if payload.stock_settings is not None else None
         try:
+            from horticalc.nutrition.recommendation import solve_recipe_delivery
+
             recipe, result_data, water_profile_data = solve_recipe_delivery(
                 recipe, water_profile_data, settings, stock_acid=stock_acid,
                 evaluate_remedies=payload.evaluate_remedies, balance_farmer_draft=payload.balance_farmer_draft,

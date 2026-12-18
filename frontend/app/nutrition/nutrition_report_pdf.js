@@ -1,3 +1,5 @@
+import { getLocale } from "../../i18n/runtime.js";
+import { formatLocalizedNumber } from "../formatting.js";
 import { alignmentScale } from "./nutrition_report_format.js";
 // Offline PDF export with Unicode shaping by the browser canvas. The text report
 // remains available separately for searchable/copyable content.
@@ -29,7 +31,7 @@ export const pageWidth = 1240;
 export const pageHeight = 1754;
 const width = pageWidth, height = pageHeight;
 
-export async function makeTextPagesPdf(text,rtl,content) {
+export async function makeTextPagesPdf(text,rtl,content,locale=getLocale()) {
   const colors = paperPalette();
   const typography = await loadReportTypography(rtl);
   const margin=84,lineHeight=typography.lineHeight,pages=[];
@@ -40,7 +42,7 @@ export async function makeTextPagesPdf(text,rtl,content) {
     ctx.fillStyle=colors.text;ctx.font=typography.body;ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";y=112;
   }
   async function finish() {
-    ctx.fillStyle=colors.accent;ctx.font=typography.pageNumber;ctx.textAlign="center";ctx.fillText(String(pages.length+1),width/2,height-50);
+    ctx.fillStyle=colors.accent;ctx.font=typography.pageNumber;ctx.textAlign="center";ctx.fillText(formatLocalizedNumber(pages.length+1, locale, {useGrouping:false}),width/2,height-50);
     pages.push(await captureJpeg(ctx, 0.93));
   }
   async function write(line) {

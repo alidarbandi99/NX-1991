@@ -1,3 +1,4 @@
+import { workspaceRoutes } from "./routes.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { numberFormatter } from "../formatting.js";
 import { waterSamples } from "./archive.js";
@@ -338,7 +339,7 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     const localKey = "waterLab.field." + key;
     const local = i18n.t(localKey, {}, { optional: true });
     if (local !== localKey) return local;
-    const ion = "waterField." + key;
+    const ion = "element." + key;
     const label = i18n.t(ion, {}, { optional: true });
     return label === ion ? labels[key] || key : label;
   }
@@ -622,7 +623,7 @@ export function register({ api, shell, i18n }) {
   bindTabNavigation(document.querySelector("#waterLab .water-lab-tabs"), "[data-water-tab]");
   return {
     layout(mode) { document.getElementById("waterLab")?.classList.toggle("is-hidden", mode !== "water-lab"); },
-    routes: { "water-lab": ["water-lab", "water-lab", "overview analysis ions charts history compare report settings".split(" "), { label: "waterLab.title" }] },
+    routes: workspaceRoutes,
     view(view) { if (view === "water-lab") page.activate(); },
     detail(view, key) { if (view === "water-lab") page.renderTab(key); },
   };

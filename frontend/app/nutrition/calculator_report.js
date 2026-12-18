@@ -3,9 +3,11 @@ import { nutritionIonColumnLabel, nutritionOxideColumnLabel } from "../../i18n/n
 import { formatOxideValue } from "./nutrition_value_format.js";
 import { nutritionIonBalanceRows } from "./nutrition_result_values.js";
 import { ION_FORMATTER, NUTRIENT_FORMATTER, NITROGEN_COLUMNS, SUMMARY_COLUMN_ORDER } from "./constants.js";
-import { formatNumber } from "../formatting.js";
+import { getLocale } from "../../i18n/runtime.js";
+import { formatNumber as formatPublicNumber } from "../formatting.js";
 import { buildAlignedRows } from "./nutrition_report_format.js";
 import { sidebarRatioRows } from "./nutrient_display.js";
+const formatNumber = (value, formatter) => formatPublicNumber(value, formatter, getLocale());
 
 const nutrientFormatter = NUTRIENT_FORMATTER;
 const ionFormatter = ION_FORMATTER;

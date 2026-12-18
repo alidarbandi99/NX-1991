@@ -147,10 +147,11 @@ function applyDocumentLocale() {
 }
 
 export function setLocale(locale, { persist = true } = {}) {
+  const previous = currentLocale;
   currentLocale = normalizeLocale(locale);
   applyDocumentLocale();
   if (persist) writeStoredLocale(currentLocale);
-  if (typeof document !== "undefined") {
+  if (typeof document !== "undefined" && previous !== currentLocale) {
     applyDomTranslations();
   }
   const failures = [];

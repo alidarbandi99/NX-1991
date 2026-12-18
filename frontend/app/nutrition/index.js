@@ -1,5 +1,4 @@
-import "../../i18n/nutrition/private_interface_labels.js";
-import "../../i18n/nutrition/display_labels.js";
+import "../../i18n/nutrition/i18n_register.js";
 import { qs } from "../dom.js";
 import { bindTabNavigation } from "../gestures.js";
 import { createNutritionProfileState } from "./nutrition_profile_state.js";
@@ -15,7 +14,7 @@ import { createPreparationSourceV1, createNutritionPreparation, preparationDraft
 import { createBrowserSnapshotStore, migrateStoredSelections } from "./browser_catalogue_storage.js";
 import { createRecipeUnits, bindRecipePreferences } from "./recipe_units.js";
 import { createWaterController } from "./water.js";
-import { normalizeNutritionDetail } from "./nutrition_routes.js";
+import { workspaceRoutes } from "./nutrition_routes.js";
 import { DEFAULT_LITERS } from "./constants.js";
 import { localTime } from "../civil_day.js";
 
@@ -401,12 +400,7 @@ export function register({ display, shell, notifications: shared, i18n }) {
         ["waterSection", ["water"]], ["profileSection", ["calculator", "solver", "stocks"]],
       ]) qs("#" + id)?.classList.toggle("is-hidden", !modes.includes(mode));
     },
-    routes: {
-      fertilizers: ["calculator", "fertilizers", null, { tab: "solver" }], stocks: ["stocks", "stocks", ["overview"], { tab: "solver" }],
-      water: ["water", "water"], solver: ["solver", "profile", null, { tab: "solver" }], editor: ["editor", "editor"],
-      "nutrition-history": ["nutrition", "nutrition", null, { redirect: { view: "nutrition", detail: "history" } }],
-      nutrition: ["nutrition", "nutrition", normalizeNutritionDetail, { label: "home.nutrition", tab: "solver", top: true }],
-    },
+    routes: workspaceRoutes,
     start,
     leave(view) { if (view === "nutrition") nutritionOverview?.leaveDetail(); },
     view(nextView, previousView, detail) {

@@ -19,7 +19,7 @@
 <template data-owner-context-tool>
             <button type="button" class="context-tool" id="openLandAssessment" data-accent="violet" data-route-view="map" data-route-detail="field" data-i18n="land.title">Satellite land assessment</button>
 </template>
-      <section id="mobileAtlas" data-module-name="atlas" data-module-entry="mobile_atlas.js" data-module-services="i18n shell" data-workspace-owner="map" class="mobile-tab-page is-hidden" data-panel-anchor="mobile-atlas" aria-labelledby="mobileAtlasTitle" dir="ltr">
+      <section id="mobileAtlas" data-module-name="atlas" data-settings-destinations="{&quot;farm&quot;:[&quot;map&quot;],&quot;satelliteService&quot;:[&quot;map&quot;,&quot;service&quot;]}" data-module-route-entry="routes.js" data-module-entry="mobile_atlas.js" data-module-services="i18n shell" data-workspace-owner="map" class="mobile-tab-page is-hidden" data-panel-anchor="mobile-atlas" aria-labelledby="mobileAtlasTitle" dir="ltr">
         <header class="dash-header">
           <div class="dash-brand"><svg class="dash-icon dash-brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#249d36" d="M23 39C5 39 3 26 3 13c14 0 22 10 20 26Z"/><path fill="#47b72e" d="M25 39C21 18 32 6 46 4c0 20-6 34-21 35Z"/><path d="M12 21 24 40 36 16" stroke="#fff" stroke-width="1.8" fill="none"/></svg><div><strong>AGRINEST</strong><small class="nutrilab-brand-name" lang="en" dir="ltr">Agrinest NutriLab</small></div></div>
           <div class="dash-header-actions">
@@ -76,7 +76,7 @@
     <dialog id="landAssessmentDialog" class="app-detail-dialog solver-history-dialog science-dialog" aria-labelledby="landAssessmentTitle">
       <header class="detail-dialog-heading">
         <h2 id="landAssessmentTitle" data-i18n="land.title">Satellite land assessment</h2>
-        <form method="dialog"><button data-i18n="tissue.close">Close</button></form>
+        <form method="dialog"><button data-i18n="common.close">Close</button></form>
       </header>
       <nav class="mobile-workspace-links" aria-labelledby="landAssessmentTitle">
         <button type="button" class="btn" data-workspace-jump="landName" data-i18n="land.field">Field details</button>

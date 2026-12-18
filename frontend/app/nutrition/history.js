@@ -24,19 +24,17 @@ function formatHistoryTimestamp(value, locale) {
 const HISTORY_DEFAULT_LIMIT = 1000;
 const HISTORY_PREVIEW_MAX_LINES = 18;
 
-function finiteTarget(value) {
-  const number = Number(value);
-  return Number.isFinite(number) ? number : 0;
-}
-
 export function formatSolverHistorySummary(entry, { locale, units }) {
   const timestamp = formatHistoryTimestamp(entry?.created_at, locale);
   const targets = entry?.targets_mg_per_l || {};
-  const formatTarget = (value) => String(Math.round(finiteTarget(value) * 10) / 10);
-  const volume = units.formatVolumeValue(units.litersToDisplayVolume(Number(entry?.liters) || 0), { compact: true });
+  const formatTarget = value => Number.isFinite(value)
+    ? formatLocalizedNumber(value, locale, { maximumFractionDigits: 1, useGrouping: false }) : "—";
+  const liters = entry?.liters;
+  const volume = Number.isFinite(liters) && liters > 0
+    ? formatLocalizedNumber(units.litersToDisplayVolume(liters), locale, { maximumSignificantDigits: 15, useGrouping: false }) : "—";
   const volumeUnit = units.getVolumeUnitDefinition().symbol;
   const nutrients = ["N_total", "P", "K"]
-    .map((key) => `${nutrientSymbol(key)}${formatTarget(targets[key])}`)
+    .map(key => `${nutrientSymbol(key)}${formatTarget(targets[key])}`)
     .join("/");
   return `${timestamp} · ${volume} ${volumeUnit} · ${nutrients}`;
 }
