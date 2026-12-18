@@ -56,8 +56,9 @@ export function createNutritionCards({
     tile(solution,"chemistry","aqua","nutrition-prep-acid","pH · EC25 · Sonneveld");
     tile(solution,"inventory","purple","home-layers",i18n.t("nutrition.errorBounds"));
     tile(solution,"lot","green","home-sprout",i18n.t("nutrition.certificate"));
-    if (solver.lastResult && solver.canApplyResult) {
-      tile(solution,"prepPlan","aqua","nutrition-tanks",i18n.t("nutrition.measurements"));
+    if (solver.lastResult) {
+      const summary = solver.canApplyResult ? i18n.t("nutrition.measurements") : i18n.t("solver.farmer.state_review");
+      tile(solution,"prepPlan","aqua","nutrition-tanks",summary);
     }
     tile(solution,"prepAcid","gold","nutrition-prep-acid",selected.length ? selected.map(id=>id==="direct" ? t("method") : id).join(" · ") : "—");
   }

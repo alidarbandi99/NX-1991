@@ -1,0 +1,14 @@
+{
+  "name": "Cauliflower | Sand | Seven leaves | Nitrate treatment, macronutrients",
+  "source": "Silicon alleviates ammonium toxicity in cauliflower and in broccoli, section 2.2. No Si, 100:0 nitrate to ammonium, macro mmol/L times atomic mass. https://repositorio.unesp.br/server/api/core/bitstreams/bf30ad01-88be-49c5-936c-6f93b647f24f/content#page=2",
+  "targets_mg_per_l": {
+    "N_total": 210.1005,
+    "N_NO3": 210.1005,
+    "N_NH4": 0,
+    "P": 15.486881,
+    "K": 222.469327,
+    "Ca": 200.39,
+    "Mg": 24.305,
+    "S": 32.065
+  }
+}

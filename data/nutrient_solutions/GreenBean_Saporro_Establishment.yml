@@ -1,0 +1,12 @@
+{
+  "name": "Green bean | Saporro | Perlite | First 27 days, macronutrients",
+  "source": "PMC4987696, before Si treatments. Reported macro mmol/L times atomic mass. No numerical micronutrient targets supplied. https://pmc.ncbi.nlm.nih.gov/articles/PMC4987696/",
+  "targets_mg_per_l": {
+    "N_total": 193.29246,
+    "K": 215.04065,
+    "P": 40.265891,
+    "Mg": 29.166,
+    "Ca": 148.2886,
+    "S": 57.717
+  }
+}

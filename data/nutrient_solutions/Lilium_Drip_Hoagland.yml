@@ -1,0 +1,18 @@
+{
+  "name": "Lilium | Drip hydroponics | Hoagland, fixed targets",
+  "source": "Effect of Growing Media and Nutrient Solutions by Using Drip Hydroponic System on Growth, Flowering and Quality of Lilium bulbs, Table 3, ppm. Fe range 1–3 mg/L and optional elements excluded from fixed targets. https://www.researchgate.net/publication/362365107",
+  "targets_mg_per_l": {
+    "N_total": 224,
+    "K": 235,
+    "Ca": 160,
+    "P": 62,
+    "S": 32,
+    "Mg": 24,
+    "Cl": 1.77,
+    "B": 0.27,
+    "Mn": 0.11,
+    "Zn": 0.13,
+    "Cu": 0.03,
+    "Mo": 0.05
+  }
+}

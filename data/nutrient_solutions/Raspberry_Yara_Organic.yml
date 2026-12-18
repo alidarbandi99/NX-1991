@@ -1,0 +1,20 @@
+{
+  "name": "Raspberry | Organic substrate | Base fertigation",
+  "source": "Nutrient Solutions for Greenhouse Crops, p. 58, Raspberry, organic material. Fertigation ppm and ppb / 1000, before fruit set adjustments. https://www.yara.com/siteassets/crop-nutrition/our-global-fertilizer-brands/yaratera/nutrient-solutions-for-greenhouse-crops.pdf#page=58",
+  "targets_mg_per_l": {
+    "N_total": 202,
+    "N_NO3": 189,
+    "N_NH4": 13,
+    "K": 209,
+    "Ca": 180,
+    "Mg": 42,
+    "S": 64,
+    "P": 39,
+    "Fe": 1.12,
+    "Mn": 0.55,
+    "Zn": 0.325,
+    "B": 0.11,
+    "Cu": 0.047,
+    "Mo": 0.048
+  }
+}

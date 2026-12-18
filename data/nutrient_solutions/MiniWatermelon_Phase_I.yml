@@ -1,0 +1,13 @@
+{
+  "name": "Mini watermelon | Coir | Phase I, declared assays",
+  "source": "Yield and quality of mini watermelon grown in hydroponics with brackish water, Table 1 phase I. Nominal fertilizer mg/L times declared fractions, elemental K from K2O and P from P2O5. Only declared major assays and Fe, excluding salinity treatments and unassayed trace salts. https://periodicos.ufersa.edu.br/caatinga/pt_BR/article/download/12802/12366/97228#page=3",
+  "targets_mg_per_l": {
+    "N_total": 119.965,
+    "P": 52.196647,
+    "K": 145.625141,
+    "Ca": 76.0,
+    "Mg": 18.05,
+    "S": 57.36,
+    "Fe": 2.08
+  }
+}

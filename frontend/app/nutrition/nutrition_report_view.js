@@ -41,7 +41,7 @@ export function renderFarmerReportSection(parent,section,locale) {
   if(section.scope)block.dataset.reportScope=section.scope;
   if(section.key==="control")block.dataset.reportDiagnostics="";
   block.append(el(expandable?"summary":"h4",section.title));
-  if(expandable)block.open=false;
+  if(expandable)block.open=section.key==="warnings"||section.key==="comparison";
   for(const line of section.leadLines||[])if(line)block.append(el("p",line,"nutrition-report-lead"));
   if(section.headers&&section.rows?.length)block.append(renderTable(section));
   for(const line of section.lines||[])if(line)block.append(el("p",line));

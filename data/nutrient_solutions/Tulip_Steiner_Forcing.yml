@@ -1,0 +1,20 @@
+{
+  "name": "Tulip | Recirculating forcing | Steiner final solution",
+  "source": "DOI 10.1080/02571862.2015.1006273, Table 1 Steiner final composition, meq/L divided by charge magnitude times elemental mass, plus stated trace mg/L. https://doi.org/10.1080/02571862.2015.1006273",
+  "targets_mg_per_l": {
+    "N_total": 139.408685,
+    "N_NO3": 138.764377,
+    "N_NH4": 0.644308,
+    "K": 226.965632,
+    "Ca": 151.69523,
+    "Mg": 40.455672,
+    "P": 24.902905,
+    "S": 93.613767,
+    "Fe": 1.68,
+    "Mn": 0.4,
+    "Zn": 0.2,
+    "Cu": 0.03,
+    "B": 0.5,
+    "Mo": 0.05
+  }
+}

@@ -336,13 +336,14 @@ export function buildPracticalFarmerDocument({result,t,fertilizerCatalogue=[],fe
   }
   const finalWarnings=finalReviewLines(result,t,locale,status);
   const technical=[...new Set(diagnosticWarningLines(result,t,value=>reportNumber(value,locale),{farmerReport:true}))];
-  const sections=[preparation,summary];
+  const sections=[summary];
   if(finalWarnings.length)sections.push({key:"warnings",title:t(farmerKey+"warnings"),lines:finalWarnings,expandable:true});
-  sections.push(details,
+  sections.push(
     {key:"doses",title:t(farmerKey+"usedFertilizers"),headers:[t("common.fertilizer"),t("common.amount")],
       rows:doses.map(row=>row.values),rowMeta:doses.map(row=>row.meta),leadLines:[t(farmerKey+"totalDoseNote"),
         ...(doses.some(row=>row.meta.unit==="g"&&row.meta.amount<.001)?[t(farmerKey+"traceDoseNote")]:[])],
-      lines:doses.length?[]:[t("solver.noFertilizersCalculated")],expandable:true},
+      lines:doses.length?[]:[t("solver.noFertilizersCalculated")]},
+    preparation,details,
     {key:"technical",title:t("solver.clipboardTitle")+" · "+t(farmerKey+"nominalDiagnostics"),lines:technical,expandable:true},preparationControl(result,t));
   return {title:t(farmerKey+"formulaTitle"),verified:status.verified,status:status.state,statusTitle:status.title,
     notices:status.notices,context:t("stock.context",{volume}),sections};

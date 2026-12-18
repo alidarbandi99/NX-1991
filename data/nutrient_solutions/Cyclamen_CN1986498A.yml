@@ -1,0 +1,17 @@
+{
+  "name": "Cyclamen | Water culture | Example 1, full strength",
+  "source": "CN1986498A, example 1, full-strength elemental mg/L, pH 5.8. https://patents.google.com/patent/CN1986498A/en",
+  "targets_mg_per_l": {
+    "N_total": 171,
+    "P": 50,
+    "K": 256,
+    "Ca": 400,
+    "Mg": 34,
+    "B": 1,
+    "Mn": 0.5,
+    "Zn": 0.05,
+    "Cu": 0.02,
+    "Mo": 0.01,
+    "Fe": 4.2
+  }
+}

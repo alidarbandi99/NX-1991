@@ -499,7 +499,7 @@ export default {
     "stage": "base"
   },
   "Zucchini_2022_NFT.yml": {
-    "crop": "zucchini",
+    "crop": ["zucchini", "okra"],
     "cultivation": "hydro",
     "substrates": [
       "nft"
@@ -558,6 +558,183 @@ export default {
     "crop": "tomato",
     "cultivation": "hydro",
     "substrates": [],
+    "stage": "base"
+  },
+  "Yoshida_Rice_Solution_1976_CommonVariant.yml": {
+    "crop": "rice",
+    "cultivation": "hydro",
+    "substrates": [
+      "water"
+    ],
+    "stage": "base"
+  },
+  "Conn_2013_Arabidopsis.yml": {
+    "crop": "arabidopsis",
+    "cultivation": "hydro",
+    "substrates": [
+      "water"
+    ],
+    "stage": "base"
+  },
+  "Hoagland_Arnon_1950_Solution2_50pct_Arabidopsis_2020.yml": {
+    "crop": "arabidopsis",
+    "cultivation": "hydro",
+    "substrates": [
+      "water"
+    ],
+    "stage": "base"
+  },
+  "Tocquin_2003_Arabidopsis.yml": {
+    "crop": "arabidopsis",
+    "cultivation": "hydro",
+    "substrates": [
+      "water"
+    ],
+    "stage": "base"
+  },
+  "Somerville_Ogren_1982_Arabidopsis.yml": {
+    "crop": "arabidopsis",
+    "cultivation": "hydro",
+    "substrates": [
+      "water"
+    ],
+    "stage": "base"
+  },
+  "Hermans_2010_Arabidopsis.yml": {
+    "crop": "arabidopsis",
+    "cultivation": "hydro",
+    "substrates": [
+      "water"
+    ],
+    "stage": "base"
+  },
+  "Bugbee_Utah_Hydroponic_Cannabis_2022.yml": {
+    "crop": "cannabis",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
+  },
+  "Saloner_Bernstein_Cannabis_NPK_Target_Optimization.yml": {
+    "crop": "cannabis",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
+  },
+  "DeLaRosa_2025_Lettuce_T2_HighNitrate.yml": {
+    "crop": "lettuce",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
+  },
+  "Sapkota_2019_Lettuce_N3.yml": {
+    "crop": "lettuce",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
+  },
+  "DeLaRosa_2025_Lettuce_T3_HighSulfate.yml": {
+    "crop": "lettuce",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
+  },
+  "DeLaRosa_2025_Lettuce_T4_HighPotassium.yml": {
+    "crop": "lettuce",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
+  },
+  "Gong_2024_Lettuce_Validation_T1.yml": {
+    "crop": "lettuce",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
+  },
+  "DeLaRosa_2025_Lettuce_T5_HighCalcium.yml": {
+    "crop": "lettuce",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
+  },
+  "Kale_Spinach_Hoagland_30L.yml": {
+    "crop": [
+      "kale",
+      "spinach"
+    ],
+    "cultivation": "hydro",
+    "substrates": [
+      "water"
+    ],
+    "stage": "vegetative"
+  },
+  "Raspberry_Yara_Organic.yml": {
+    "crop": "raspberry",
+    "cultivation": "hydro",
+    "substrates": [
+      "organic"
+    ],
+    "stage": "base"
+  },
+  "Blackberry_Sarruge_Control.yml": {
+    "crop": "blackberry",
+    "cultivation": "hydro",
+    "substrates": [
+      "inert"
+    ],
+    "stage": "base"
+  },
+  "GreenBean_Saporro_Establishment.yml": {
+    "crop": "greenBean",
+    "cultivation": "hydro",
+    "substrates": [
+      "perlite"
+    ],
+    "stage": "seedling"
+  },
+  "Cauliflower_NoSi_Nitrate.yml": {
+    "crop": "cauliflower",
+    "cultivation": "hydro",
+    "substrates": [
+      "inert"
+    ],
+    "stage": "vegetative"
+  },
+  "Chrysanthemum_Cut_Coir.yml": {
+    "crop": "chrysanthemum",
+    "cultivation": "hydro",
+    "substrates": [
+      "coir"
+    ],
+    "stage": "base"
+  },
+  "Lilium_Drip_Hoagland.yml": {
+    "crop": "lily",
+    "cultivation": "hydro",
+    "substrates": [],
+    "stage": "base"
+  },
+  "Cyclamen_CN1986498A.yml": {
+    "crop": "cyclamen",
+    "cultivation": "hydro",
+    "substrates": [
+      "water"
+    ],
+    "stage": "seedling"
+  },
+  "Tulip_Steiner_Forcing.yml": {
+    "crop": "tulip",
+    "cultivation": "hydro",
+    "substrates": [
+      "water"
+    ],
+    "stage": "base"
+  },
+  "MiniWatermelon_Phase_I.yml": {
+    "crop": "watermelon",
+    "cultivation": "hydro",
+    "substrates": [
+      "coir"
+    ],
     "stage": "base"
   }
 };

@@ -1,0 +1,19 @@
+{
+  "name": "Blackberry | Coarse sand | Complete control",
+  "source": "Nutrient omission on growth and leaf contents of blackberry, Sarruge complete control, mg/L and micrograms/L divided by 1000. https://www.researchgate.net/publication/363403066_Nutrient_omission_on_growth_and_leaf_contents_of_blackberry",
+  "targets_mg_per_l": {
+    "N_total": 210.1,
+    "P": 31,
+    "K": 234.6,
+    "Ca": 200.4,
+    "Mg": 48.6,
+    "S": 64.1,
+    "B": 0.5,
+    "Cu": 0.039,
+    "Cl": 0.722,
+    "Fe": 5,
+    "Mn": 0.502,
+    "Mo": 0.012,
+    "Zn": 0.098
+  }
+}

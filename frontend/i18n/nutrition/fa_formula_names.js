@@ -89,7 +89,17 @@ export default {
   "Yoshida_Rice_Solution_1976_CommonVariant.yml": "محلول غذایی برنج یوشیدا، ۱۹۷۶",
   "Cabbage_2024_Quarter_Hoagland.yml": "کلم برگ | نشا در آب هوادهی‌شده | هوگلند یک‌چهارم، پژوهشی",
   "Broccoli_2023_Sonora_F1.yml": "بروکلی | سونورا | ماسه، پرلیت و ورمیکولیت | محلول هفتگی پژوهشی",
-  "Zucchini_2022_NFT.yml": "کدو سبز | کشت NFT | محلول کامل پژوهشی",
+  "Zucchini_2022_NFT.yml": "کدو سبز و بامیه | کشت NFT | محلول کامل پژوهشی",
   "Mint_2019_Japanese_DWC.yml": "نعناع ژاپنی | کشت آب عمیق | محلول شاهد پژوهشی",
-  "Herbs_2019_NFT_High_DLI_EC1.yml": "گشنیز، جعفری و شوید | کشت NFT | نور زیاد، محلول آغازین پژوهشی با EC ۱"
+  "Herbs_2019_NFT_High_DLI_EC1.yml": "گشنیز، جعفری و شوید | کشت NFT | نور زیاد، محلول آغازین پژوهشی با EC ۱",
+  "Kale_Spinach_Hoagland_30L.yml": "کلم کیل و اسفناج | کشت آبی ۳۰ لیتری | تیمار هوگلند",
+  "Raspberry_Yara_Organic.yml": "تمشک قرمز | بستر آلی | محلول پایه آبیاری",
+  "Blackberry_Sarruge_Control.yml": "تمشک سیاه | ماسه درشت | محلول شاهد کامل",
+  "GreenBean_Saporro_Establishment.yml": "لوبیا سبز | پرلیت | ۲۷ روز اول استقرار، عناصر پرمصرف",
+  "Cauliflower_NoSi_Nitrate.yml": "گل‌کلم | ماسه | هفت‌برگی، تیمار نیتراتی، عناصر پرمصرف",
+  "Chrysanthemum_Cut_Coir.yml": "داوودی شاخه‌بریده | کوکوپیت، آبیاری قطره‌ای | عناصر گزارش‌شده",
+  "Lilium_Drip_Hoagland.yml": "سوسن | هیدروپونیک قطره‌ای | مقادیر ثابت هوگلند",
+  "Cyclamen_CN1986498A.yml": "سیکلامن | کشت آبی | نمونه ۱، غلظت کامل",
+  "Tulip_Steiner_Forcing.yml": "لاله | پیش‌رس‌کردن در کشت آبی بازچرخشی | محلول نهایی اشتاینر",
+  "MiniWatermelon_Phase_I.yml": "هندوانه مینی | کوکوپیت | مرحله اول، آنالیزهای اعلام‌شده"
 };

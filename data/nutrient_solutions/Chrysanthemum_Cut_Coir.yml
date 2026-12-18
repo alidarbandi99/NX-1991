@@ -1,0 +1,16 @@
+{
+  "name": "Cut chrysanthemum | Coir drip | Reported elements",
+  "source": "Development of Cut Chrysanthemum Production in Two Soilless Systems, drip solution mg/L. Ca and Mo not specified. https://www.sciencedirect.com/science/article/pii/S2210784315001497",
+  "targets_mg_per_l": {
+    "N_total": 200,
+    "P": 60,
+    "K": 300,
+    "Mg": 50,
+    "S": 75,
+    "Fe": 12,
+    "Mn": 2,
+    "B": 0.3,
+    "Cu": 0.1,
+    "Zn": 0.1
+  }
+}

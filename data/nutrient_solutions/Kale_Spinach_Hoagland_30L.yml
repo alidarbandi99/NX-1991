@@ -1,0 +1,18 @@
+{
+  "name": "Kale and spinach | 30 L water culture | Hoagland treatment",
+  "source": "Effect of Dilution on the Measured Concentration of Carotenoids in Kale and Spinach Greens, plant culture, elemental mg/L. https://trace.tennessee.edu/server/api/core/bitstreams/2d4a65ad-c705-43b4-979f-1478a23cc3b4/content#page=188",
+  "targets_mg_per_l": {
+    "N_total": 105,
+    "P": 15.3,
+    "K": 117,
+    "Ca": 80.2,
+    "Mg": 24.6,
+    "S": 32,
+    "Fe": 0.5,
+    "B": 0.25,
+    "Mo": 0.005,
+    "Cu": 0.01,
+    "Mn": 0.25,
+    "Zn": 0.025
+  }
+}
