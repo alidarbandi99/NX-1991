@@ -542,3 +542,8 @@ html {
 }
 
 .workspace-directory-links { display: grid; gap: var(--space-3); }
+
+/* Owner layouts may set display:flex or grid on unavailable route controls. */
+:is([data-shell-view], [data-route-view], [data-route-owner], [data-workspace-owner])[hidden] {
+  display: none !important;
+}
