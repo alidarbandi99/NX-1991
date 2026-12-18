@@ -88,10 +88,10 @@ SOLVER_CONFIG_DEFINITIONS: tuple[dict[str, Any], ...] = (
     {
         "key": "nitrogen_objective_mode",
         "type": "string",
-        "default": "n_total_only",
+        "default": "as_targets",
         "choices": list(NITROGEN_OBJECTIVE_MODES),
     },
-    {"key": "s_objective_enabled", "type": "boolean", "default": False},
+    {"key": "s_objective_enabled", "type": "boolean", "default": True},
     {"key": "n_total_governor_enabled", "type": "boolean", "default": False},
     {
         "key": "n_total_governor_weight",

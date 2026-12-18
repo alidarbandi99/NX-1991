@@ -1,44 +1,59 @@
 from __future__ import annotations
+
 import threading
+
 import yaml
-from fastapi import HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ValidationError
-from api.nutrition.preparation_v1 import create_preparation_router
-from horticalc.nutrition.stock_solutions import plan_preparation_v1
+
 from api.nutrition import router as nutrition_router
 from api.nutrition import runtime_v1 as nutrition_runtime
 from api.nutrition.calculation_v1 import create_calculation_router
 from api.nutrition.catalogue_v1 import create_catalogue_router
 from api.nutrition.history_v1 import create_history_router, create_history_services
 from api.nutrition.inputs_v1 import create_input_resolver
+from api.nutrition.preferences_v1 import NutritionPreferencesV1, nutrition_updates
+from api.nutrition.preparation_v1 import create_preparation_router
 from api.nutrition.profiles_v1 import create_profiles_router
-from api.nutrition.resource_files_v1 import yaml_filename as _yaml_filename
+from api.nutrition.resource_files_v1 import check_saved_name as _check_saved_name
+from api.nutrition.resource_files_v1 import delete_user_yaml_resource as _delete_user_yaml_resource
+from api.nutrition.resource_files_v1 import named_yaml_entries as _named_yaml_entries
 from api.nutrition.resource_files_v1 import required_name as _required_name
 from api.nutrition.resource_files_v1 import saved_yaml_path as _saved_yaml_path
-from api.nutrition.resource_files_v1 import check_saved_name as _check_saved_name
-from api.nutrition.resource_files_v1 import named_yaml_entries as _named_yaml_entries
-from api.nutrition.resource_files_v1 import delete_user_yaml_resource as _delete_user_yaml_resource
+from api.nutrition.resource_files_v1 import yaml_filename as _yaml_filename
 from api.nutrition.solver_v1 import create_solver_router
 from api.nutrition.validation_v1 import validated_float_mapping as _validated_float_mapping
 from api.nutrition.validation_v1 import validated_osmosis_percent as _validated_osmosis_percent
 from api.nutrition.validation_v1 import validated_solver_config as _validated_solver_config
-from api.nutrition.validation_v1 import validated_water_mg_l as _validated_water_mg_l
 from api.nutrition.validation_v1 import validated_unique_names as _validated_unique_names
+from api.nutrition.validation_v1 import validated_water_mg_l as _validated_water_mg_l
 from api.nutrition.validation_v1 import validated_yaml_filenames as _validated_yaml_filenames
-from horticalc.nutrition.stock_models import StockSettings, StockWater
-from horticalc.nutrition.stock_solubility import stock_material_solubility_evidence
-from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_nutrient_solution_data, load_recipe, load_user_preferences, load_water_profile_data, safe_load_yaml, save_fertilizers, save_nutrient_solution, save_recipe, save_user_preferences, save_water_profile, validate_catalogue_namespace
+from api.response_fields import _validation_details
+from horticalc.nutrition.data_io import (
+    load_fertilizers,
+    load_molar_masses,
+    load_nutrient_solution_data,
+    load_recipe,
+    load_user_preferences,
+    load_water_profile_data,
+    safe_load_yaml,
+    save_fertilizers,
+    save_nutrient_solution,
+    save_recipe,
+    save_user_preferences,
+    save_water_profile,
+    validate_catalogue_namespace,
+)
 from horticalc.nutrition.nutrition_calculation import compute_solution
+from horticalc.nutrition.paths import PortableLayout, ensure_portable_layout
 from horticalc.nutrition.recommendation import recommend_fertilizers
 from horticalc.nutrition.solver_history import DEFAULT_SOLVER_HISTORY_LIMIT, trim_solver_history
 from horticalc.nutrition.solver_selection import screen_fertilizer_selection
-from horticalc.nutrition.paths import PortableLayout, ensure_portable_layout
-from api.response_fields import _validation_details
-from fastapi import APIRouter
-from api.nutrition.preferences_v1 import NutritionPreferencesV1, nutrition_updates
+from horticalc.nutrition.stock_models import StockSettings, StockWater
+from horticalc.nutrition.stock_solubility import stock_material_solubility_evidence
+from horticalc.nutrition.stock_solutions import plan_preparation_v1
 
-
-SESSION_PREFIXES = ("/solve/ph-preview", "/nutrition/preferences", "/solver-history", "/fertilizers", "/water-profiles", "/nutrient-solutions", "/molar-masses", "/recipes", "/stock-solutions/plan", "/stock-solutions/migrate-settings")
+SESSION_PREFIXES = ("/solve/budget-preview", "/solve/ph-preview", "/nutrition/preferences", "/solver-history", "/fertilizers", "/water-profiles", "/nutrient-solutions", "/molar-masses", "/recipes", "/stock-solutions/plan", "/stock-solutions/migrate-settings")
 AUTOMATION_ROUTES = ("/calculate", "/solve")
 
 router = APIRouter()

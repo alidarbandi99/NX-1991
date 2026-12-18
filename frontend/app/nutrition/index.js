@@ -378,13 +378,15 @@ export function register({ display, shell, notifications: shared, i18n }) {
     calculator.enableDraftPersistence();
     ready = true;
     i18n.onLocaleChange(refreshLocalizedUi);
-    try {
-      await calculator.calculateAndRender();
-    } catch (error) {
-      resources.errors.push({ error, message: i18n.t("errors.calculateFailed") });
-      notifications.reportError(error, i18n.t("errors.calculateFailed"));
-    }
-    return resources.errors;
+    const pending = calculator.calculateAndRender().then(
+      () => [],
+      error => {
+        const message = i18n.t("errors.calculateFailed");
+        notifications.reportError(error, message);
+        return [{ error, message }];
+      },
+    );
+    return { errors: resources.errors, pending };
   }
 
   bindTabNavigation(qs("#summaryViewToggle"), "[data-summary-view]");

@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-import math
 import copy
 import hashlib
 import json
+import math
 from datetime import date, datetime, timezone
 
-from .solution_equilibrium import number
-
-from .chemistry import material_fingerprint as material_fingerprint
 from ..snapshot_identity import snapshot_fingerprint
+from .chemistry import material_fingerprint as material_fingerprint
+from .solution_equilibrium import number
 
 
 def preparation_snapshot(plan):
@@ -472,11 +471,11 @@ def _assess_batch_stability(recipe, evidence, ph_records, ph_check_initial):
                 isinstance(h, bool) or not isinstance(h, (int, float)) or not math.isfinite(h)
                 for h in hours
             )
-            or any(b <= a for a, b in zip(hours, hours[1:]))
+            or any(b <= a for a, b in zip(hours[:-1], hours[1:], strict=True))
         ):
             raise ValueError("Sampling schedule must start at zero and strictly increase")
         delay = number(policy.get("maximum_delay_hours"), "maximum_delay_hours")
-        if delay >= min(b - a for a, b in zip(hours, hours[1:])):
+        if delay >= min(b - a for a, b in zip(hours[:-1], hours[1:], strict=True)):
             raise ValueError("Sampling windows cannot overlap")
         turbidity_limit = number(policy.get("maximum_turbidity_ntu"), "maximum_turbidity_ntu")
         retention = number(

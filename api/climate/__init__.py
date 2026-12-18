@@ -2,14 +2,12 @@
 """Independent climate HTTP adapter for offline and measured climate tools."""
 
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, ConfigDict
 
 from api.climate.cloud import router as cloud_router
-from pydantic import BaseModel, ConfigDict
-from typing import Any
-
 from api.response_fields import request_input_errors
 from horticalc.paths import user_dir
 from horticalc.science_reference.climate_core.climate_monitor import analyze_climate_timeseries, climate_capabilities

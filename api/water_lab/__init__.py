@@ -4,12 +4,11 @@
 from typing import Any
 
 from fastapi import APIRouter
-
 from pydantic import BaseModel, ConfigDict
 
 from api.response_fields import request_input_errors
-from horticalc.water_lab.analytics import load_molar_masses
 from horticalc.water_lab import UNITS, USES, interpret_water_sample
+from horticalc.water_lab.analytics import load_molar_masses
 from horticalc.water_lab.report import EQUIVALENT_CHARGES
 
 SESSION_PREFIXES = ("/water-test",)

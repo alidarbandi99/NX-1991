@@ -9,6 +9,8 @@ from .soil_consultation import consultation
 from .soil_expert_report import expert_report, measured_texture
 from .soil_threshold_engine import (
     BANK as THRESHOLD_BANK,
+)
+from .soil_threshold_engine import (
     laboratory_report,
     method_match,
     operational_assessment,
@@ -744,6 +746,28 @@ def farmer_measurement_table(rows, profile, metrics, findings, plan, review):
     return result
 
 
+def mineral_inventory(rows, depth, metadata):
+    """Dry fine-earth inventory only. No assumed root depth, density or recovery."""
+    density = rows.get("bulk_density", {})
+    root = metadata.get("root_depth_cm")
+    if not depth or not root or density.get("method") != "undisturbed_core":
+        return {"status": "missing_depth_or_density"}
+    if not 0 < density["value"] <= 2.65 or depth[0] < 0 or depth[1] > float(root):
+        return {"status": "layer_or_density_out_of_range"}
+    stock = {}
+    for key in ("NO3_N", "NH4_N"):
+        row = rows.get(key, {})
+        if row.get("method") == "kcl_extract" and row["value"] <= 1e6:
+            # 1 ha x 1 cm x 1 g/cm³ = 100000 kg of dry soil.
+            amount = row["value"] * density["value"] * (depth[1] - depth[0]) * 0.1
+            if not isfinite(amount):
+                raise ValueError("Non-finite mineral inventory")
+            stock[key] = amount
+    return {"status": "measured_layer" if stock else "missing_mineral_assay",
+            "kg_n_per_ha": stock, "depth_cm": depth, "bulk_density_g_cm3": density["value"],
+            "basis": "extractable_stock_not_fertilizer_credit"}
+
+
 def diagnose_manual(report):
     """Qualitative Persian explanation with explicit method and provenance gates.
 
@@ -1203,6 +1227,7 @@ def diagnose_manual(report):
     fertility = fertility_screen(lab_report["rows"])
     physical = physical_screen(rows, depth, metadata, metrics)
     return {
+        "mineral_inventory": mineral_inventory(rows, depth, metadata),
         "fertility_screen": fertility,
         "physical_screen": physical,
         "laboratory_report": lab_report,

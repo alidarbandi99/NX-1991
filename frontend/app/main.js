@@ -80,15 +80,28 @@ async function init() {
   mountSolarCalendar(i18n);
   i18n.onLocaleChange(notifications.refreshApiStatus);
   const started = await Promise.allSettled(workspaces.map(async owner => owner.start?.()));
+  const pending = [];
   for (const result of started) {
     if (result.status === "rejected") failed(result.reason);
-    else if (result.value) errors.push(...result.value);
+    else if (Array.isArray(result.value)) errors.push(...result.value);
+    else if (result.value?.pending) {
+      errors.push(...result.value.errors);
+      pending.push(result.value.pending);
+    }
   }
   startupControllersReady = true;
+  // Navigation depends only on mounted controllers. Background results
+  // still contribute to the public readiness indicator.
+  finishStartupSurfaces();
+  for (const result of await Promise.allSettled(pending)) {
+    if (result.status === "rejected") failed(result.reason);
+    else errors.push(...result.value);
+  }
   notifications.finishStartup(errors);
 }
 
 init().catch(error => {
   notifications.reportError(error, i18n.t("errors.unknown"));
   notifications.setApiStatus(i18n.t("status.dataIncomplete"), "error");
-}).finally(finishStartupSurfaces);
+  if (!startupControllersReady) finishStartupSurfaces();
+});

@@ -228,7 +228,7 @@ def _select_solver_variant(problem: _PreparedProblem, runner: _VariantRunner) ->
         config["singleton_underfill_enabled"],
     )
     best_result = runner.solve(current_variant)
-    if config["nitrogen_objective_mode"] != "n_total_only" or not _uses_default_solver_portfolio(config):
+    if not _uses_default_solver_portfolio(config):
         return best_result
 
     variants = (

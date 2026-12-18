@@ -6,7 +6,7 @@ from .vpd_chart import build_vpd_chart
 from .manual_advice import moisture_advice
 from .expert import diagnose
 from .farmer_advice import farmer_advice_fa
-from .light_planning import LUX_PER_PPFD, APOGEE, convert_lux
+from .light_planning import LUX_PER_FOOT_CANDLE, LUX_PER_PPFD, APOGEE, convert_lux
 from typing import Literal
 
 class DocumentedRange(BaseModel):
@@ -102,6 +102,10 @@ def snapshot_light(r):
                 "lux_per_ppfd": factor, "spectrum": spectrum, "reference": APOGEE}
     inside = point(r.illuminance_lux, r.indoor_light_spectrum, r.ppfd_umol_m2_s)
     outside = point(r.outside_illuminance_lux, r.outdoor_light_spectrum, r.outside_ppfd_umol_m2_s)
+    for point_data, lux in ((inside, r.illuminance_lux), (outside, r.outside_illuminance_lux)):
+        point_data["foot_candles"] = lux / LUX_PER_FOOT_CANDLE if lux is not None else None
+        flux = point_data["ppfd_umol_m2_s"]
+        point_data["ppfd_mol_m2_s"] = flux / 1e6 if flux is not None else None
     a, b = inside["ppfd_umol_m2_s"], outside["ppfd_umol_m2_s"]
     return {"inside": inside, "outside": outside,
             "inside_outside_ppfd_ratio_percent": 100*a/b if a is not None and b is not None and b > 0 else None,

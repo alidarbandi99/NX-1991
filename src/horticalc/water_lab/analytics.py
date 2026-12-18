@@ -1,7 +1,7 @@
 """Source-water analytics. All ionic equivalents use the Water Laboratory molar-mass bank."""
 
-import math
 import json
+import math
 from pathlib import Path
 
 IWQI_SOURCE = "https://periodicos.ufc.br/revistacienciaagronomica/article/view/84024"
@@ -169,8 +169,11 @@ def analyze_water_chemistry(values, metrics, conflicts, use, mm):
                         "status": "above" if value > threshold else "boundary" if value == threshold else "below",
                     }
                 )
-    alkalinity_as_caco3 = indices.get("reported_alkalinity_as_CaCO3", indices.get("carbonate_alkalinity_as_CaCO3"))
+    bases = {k: indices[k] for k in ("reported_alkalinity_as_CaCO3", "carbonate_alkalinity_as_CaCO3", "KH_as_CaCO3") if k in indices}
+    alkalinity_as_caco3 = bases.get("reported_alkalinity_as_CaCO3", bases.get("carbonate_alkalinity_as_CaCO3"))
     return {
+        "alkalinity_bases_mg_L_as_CaCO3": bases,
+        "alkalinity_spread_mg_L_as_CaCO3": max(bases.values()) - min(bases.values()) if len(bases) > 1 else None,
         "alkalinity_meq_L": None if alkalinity_as_caco3 is None else 2 * alkalinity_as_caco3 / mm["CaCO3"],
         "scope": "independent_water_lab_report_only",
         "ions_meq_L": ions,

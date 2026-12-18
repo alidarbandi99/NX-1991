@@ -62,7 +62,7 @@ export function buildSolverConfigPayload(definitions, controls) {
     const input = controls[definition.key];
     if (!input) return;
     if (definition.key === "nitrogen_objective_mode") {
-      config[definition.key] = input.checked
+      config[definition.key] = input.indeterminate ? "as_targets" : input.checked
         ? NITROGEN_OBJECTIVE_TOTAL_ONLY
         : NITROGEN_OBJECTIVE_FORMS_ONLY;
     } else if (definition.type === "boolean") {
@@ -91,6 +91,9 @@ export function applySolverConfig(definitions, controls, config = {}) {
       ? sanitized[definition.key]
       : definition.defaultValue;
     if (definition.key === "nitrogen_objective_mode") {
+      // Preserve the combined objective through load/save. An explicit
+      // click clears the native mixed state and selects a legacy mode.
+      input.indeterminate = value === "as_targets";
       input.checked = value !== NITROGEN_OBJECTIVE_FORMS_ONLY;
     } else if (definition.type === "boolean") {
       input.checked = Boolean(value);

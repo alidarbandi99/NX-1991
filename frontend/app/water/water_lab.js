@@ -3,7 +3,7 @@ import { numberFormatter } from "../formatting.js";
 import { waterSamples } from "./archive.js";
 import { createWaterLabMeasurements } from "./water_lab_measurements.js";
 import { createWaterLabHistory } from "./water_lab_history.js";
-import { downloadBlob, downloadText } from "../download.js";
+import { downloadBlob, downloadText, downloadJson } from "../download.js";
 import { workspaceHelp } from "../workspace_help.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 import { stiffChart, piperChart, usslChart } from "./water_lab_charts.js";
@@ -30,6 +30,18 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
   const output = q("Result");
   const saveText = q("ReportDownload");
   const printDocument = q("ReportPrint");
+  const jsonButton = document.createElement("button");
+  jsonButton.type = "button";
+  jsonButton.className = saveText.className;
+  jsonButton.textContent = "JSON";
+  jsonButton.disabled = true;
+  saveText.after(jsonButton);
+  jsonButton.addEventListener("click", () => {
+    if (report?.dissolved_mg_per_l && lastInput) downloadJson({
+      schema: "water-assay-v1", sample: lastInput.id, date: lastInput.date,
+      mg_per_l: report.dissolved_mg_per_l, kh_dkh: report.carbonate_hardness_dkh,
+    }, "water-assay.json");
+  });
   saveText.addEventListener("click", () => {
     if (!saveText.disabled) downloadText(waterText(output), "agrinest-nutrilab-waterLab-report.txt");
   });
@@ -394,7 +406,7 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     lastInput = undefined;
     output.replaceChildren();
     saveText.disabled = printDocument.disabled = true;
-    q("ReportPdf").disabled=true;renderPanels();
+    jsonButton.disabled=true; q("ReportPdf").disabled=true;renderPanels();
     q("Status").textContent = "";
     q("Save").disabled = true;
     q("Interpret").disabled = !schema;syncCommands();
@@ -443,7 +455,7 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     });
     renderPanels();
     saveText.disabled = printDocument.disabled = false;
-    q("ReportPdf").disabled = false;
+    jsonButton.disabled = !report?.dissolved_mg_per_l; q("ReportPdf").disabled = false;
     q("Save").disabled = false;syncCommands();
   }
 

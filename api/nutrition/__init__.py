@@ -4,13 +4,12 @@
 from fastapi import APIRouter, HTTPException
 
 from api.nutrition.preparation_payload_v1 import StockSettingsMigrationRequest
-from horticalc.nutrition.stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
-from horticalc.nutrition.stock_models import StockSettings, migrate_stock_settings
-
 from horticalc.nutrition.chemistry import COMP_COLS
 from horticalc.nutrition.material_quality import material_families, reference_identities
 from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS
 from horticalc.nutrition.solver_history import MAX_SOLVER_HISTORY_LIMIT as MAX_SOLVER_HISTORY_LIMIT
+from horticalc.nutrition.stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
+from horticalc.nutrition.stock_models import StockSettings, migrate_stock_settings
 
 router = APIRouter()
 

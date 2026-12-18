@@ -7,9 +7,8 @@ from typing import Any, Dict, List, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator
 
+from api.nutrition.payload_v1 import MAX_MAPPING_ITEMS, CalculationResponse, RecipeRequest
 from api.nutrition.payload_v1 import AcidCatalogueRequest as AcidCatalogueRequest
-from api.nutrition.payload_v1 import CalculationResponse, RecipeRequest
-from api.nutrition.payload_v1 import MAX_MAPPING_ITEMS
 from api.response_fields import omit_absent_result
 from horticalc.nutrition.stock_models import StockSettings
 

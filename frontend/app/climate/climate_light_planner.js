@@ -103,6 +103,7 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
     start.placeholder = "00:00"; end.placeholder = "24:00";
     const value = numeric();
     const unit = select([["ppfd","ppfd_umol_m2_s"],["lux","illuminance_lux"]]);
+    for (const [key,label] of [["fc","fc"],["mmol_m2_s","mmol/m²/s"],["mol_m2_s","mol/m²/s"]]) unit.append(new window.Option(label,key));
     const spectrum = select([]);
     spectrum.dataset.climateSpectrum = "";
     refreshSpectrum(spectrum);
@@ -114,21 +115,33 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
       field("lightSpectrum",spectrum),field("lightFactor",factor),field("targetSource",calibration),
       button("lightRemove", () => { rows.splice(rows.indexOf(row),1); wrap.remove(); invalidate(); }));
     const updateSpectrum=()=>{
-      spectrum.closest("label").hidden=unit.value!=="lux";
-      for(const input of [factor,calibration])input.closest("label").hidden=unit.value!=="lux"||spectrum.value!=="calibrated";
+      spectrum.closest("label").hidden=!["lux","fc"].includes(unit.value);
+      for(const input of [factor,calibration])input.closest("label").hidden=!["lux","fc"].includes(unit.value)||spectrum.value!=="calibrated";
     };
     unit.addEventListener("change",updateSpectrum);spectrum.addEventListener("change",updateSpectrum);row.updateSpectrum=updateSpectrum;updateSpectrum();
     intervals.append(wrap);
     invalidate();
   }
+  const curve = node("details");
+  curve.append(translated("summary","netLeafCarbon"));
+  const enable = node("input"); enable.type = "checkbox";
+  curve.append(field("useLeafCurve",enable));
+  const coefficients = {};
+  for (const [id,label] of [["alpha","α (mol CO₂/mol)"],["gross_capacity","Amax (µmol CO₂/m²/s)"],["curvature","θ"],["dark_respiration","Rd (µmol CO₂/m²/s)"]]) {
+    const control = numeric(); coefficients[id] = control;
+    const caption = node("label",undefined,label);caption.append(control);curve.append(caption);
+  }
+  const calibrationSource = node("input");
+  curve.append(field("targetSource",calibrationSource));
   function payload() {
     return {
+      ...(enable.checked ? {leaf_response:{...Object.fromEntries(Object.entries(coefficients).map(([id,input])=>[id,number(input)])),reference:calibrationSource.value.trim()}} : {}),
       measurement_location:measurement.value,crop:crop.value || undefined,
       target_dli:number(target),target_reference:reference.value.trim() || undefined,
       greenhouse_transmission_percent:measurement.value==="outdoor"?number(transmission):undefined,supplemental_ppfd:number(lamp),available_lighting_hours:number(hours),
       intervals:rows.map(r => ({
         start_minute:minute(r.start.value),end_minute:minute(r.end.value),value:number(r.value),unit:r.unit.value,
-        ...(r.unit.value === "lux" ? {spectrum:r.spectrum.value || undefined,
+        ...(["lux","fc"].includes(r.unit.value) ? {spectrum:r.spectrum.value || undefined,
           ...(r.spectrum.value==="calibrated"?{measured_lux_per_ppfd:number(r.factor),calibration_reference:r.calibration.value.trim() || undefined}:{})} : {}),
       })),
     };
@@ -142,6 +155,9 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
     metric("lightCoverage",result.coverage_percent,"%");
     metric("lightPartial",result.integrated_partial_mol_m2,"mol/m²");
     metric("lightDli",result.dli_mol_m2_day,"mol/m²/day");
+    if (result.leaf_photosynthesis) {
+      metric("netLeafCarbon",result.leaf_photosynthesis.net_co2_observed_mol_per_m2_leaf,"mol CO₂/m²");
+    }
     metric("lightMean",result.mean_ppfd_over_recorded_intervals,"µmol/m²/s");
     if (result.crop_reference) {
       output.append(node("p", undefined, t("lightCropRange") + ": " + nf.format(result.crop_reference.min) + "–" + nf.format(result.crop_reference.max) + " mol/m²/day"));
@@ -194,6 +210,7 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
     const snapshot=getSnapshot();
     const format=numberFormatter(i18n.getLocale(),{maximumFractionDigits:2});
     for (const [key,point] of [["climateInsidePpfd",snapshot?.inside],["climateOutsidePpfd",snapshot?.outside]]) {
+      if(Number.isFinite(point?.foot_candles)) sourceNotice.append(node("p",undefined, t(key)+" · "+format.format(point.foot_candles)+" fc"));
       if(Number.isFinite(point?.ppfd_umol_m2_s)) sourceNotice.append(node("p",undefined, t(key)+" · "+format.format(point.ppfd_umol_m2_s)+" µmol/m²/s"));
     }
     if ([snapshot?.inside,snapshot?.outside].some(point=>point?.method==="spectral_estimate")) sourceNotice.append(node("p",undefined, t("lightSpectralEstimate")));
@@ -206,7 +223,7 @@ export function mountLightPlanner({ api, i18n, exportReport, getReading, getSnap
     invalidate();
   }
   crop.disabled=true;
-  root.append(translated("p","lightInstructions"),sourceNotice,settings, intervals,button("lightAdd",addRow),actions);
+  root.append(translated("p","lightInstructions"),sourceNotice,settings, curve, intervals,button("lightAdd",addRow),actions);
   const picker=bindDliTargetPicker({i18n,crop,target,reference,container:settings,invalidate});
   root.addEventListener("input",invalidate);
   root.addEventListener("change",invalidate);

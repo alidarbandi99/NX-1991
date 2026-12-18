@@ -7,7 +7,6 @@ from typing import Any
 
 from horticalc.water_lab.thresholds import BANK, classify
 
-
 # Only chemically specified species with unambiguous ionic charges.
 EQUIVALENT_CHARGES = {
     "Ca": 2,

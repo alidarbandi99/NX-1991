@@ -1,5 +1,6 @@
 """Read-only flow observations, independent of recipe preparation."""
 import time
+
 from .industrial_modbus import read_registers
 from .injection_observations import MeterObservation
 

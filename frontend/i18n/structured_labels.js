@@ -1,10 +1,13 @@
 import { columns } from "./locale_columns.js";
-import * as preparation from "./nutrition/preparation_labels.js";
-import * as soil from "./soil/laboratory_labels.js";
-import * as water from "./water/laboratory_labels.js";
 import * as crop from "./crop_labels.js";
-import * as map from "./atlas/map_labels.js";
-import * as fertilizer from "./nutrition/fertilizer_labels.js";
+import { loadCatalog } from "./load_catalog.js";
+const [preparation, soil, water, map, fertilizer] = await Promise.all([
+  loadCatalog("./nutrition/preparation_labels.js", true),
+  loadCatalog("./soil/laboratory_labels.js", true),
+  loadCatalog("./water/laboratory_labels.js", true),
+  loadCatalog("./atlas/map_labels.js", true),
+  loadCatalog("./nutrition/fertilizer_labels.js", true),
+]);
 
 // Convert the source tables once. Callers use locale names and never infer column order.
 const { acidNames, ...preparationLabels } = preparation;

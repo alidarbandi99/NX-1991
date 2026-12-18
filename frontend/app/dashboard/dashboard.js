@@ -161,7 +161,8 @@ export function register({ i18n, shell }) {
   }
 
   function currentLog() {
-    return logs[fieldKey(mapRecord)] || {};
+    const key = fieldKey(mapRecord);
+    return key && Object.hasOwn(logs, key) ? logs[key] : {};
   }
   function saveLog(next) {
     const key = fieldKey(mapRecord);
@@ -291,7 +292,7 @@ export function register({ i18n, shell }) {
   }
   const selectionKey = "horticalc.dashboard.active-field.v1";
   function selectField(id) {
-    const row = Object.hasOwn(logs, id) ? logs[id] : null;
+    const row = id && Object.hasOwn(logs, id) ? logs[id] : null;
     mapRecord = row ? { id, field: { name: row.name || id } } : null;
     if (row) storageSet(selectionKey, id);
     updateMap();

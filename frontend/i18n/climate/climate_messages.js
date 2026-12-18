@@ -3,6 +3,8 @@ import engineeringMessages from "./climate_engineering_messages.js";
 
 export default {
   "en": {
+    "science.netLeafCarbon": "Net leaf CO₂ over recorded intervals",
+    "science.useLeafCurve": "Use calibrated leaf curve",
     ...workflowMessages.en,
     ...engineeringMessages.en,
     "science.leafTargetTime": "Estimated time in leaf VPD range (% of covered time)",
@@ -152,6 +154,8 @@ export default {
     "science.lightSpectrum_calibrated": "Measured calibration"
   },
   "fa": {
+    "science.netLeafCarbon": "تبادل خالص CO₂ برگ در بازه ثبت‌شده",
+    "science.useLeafCurve": "استفاده از منحنی کالیبره‌شده برگ",
     ...workflowMessages.fa,
     ...engineeringMessages.fa,
     "science.leafTargetTime": "برآورد زمان VPD برگ در محدوده هدف (درصد زمان پوشش‌داده‌شده)",
@@ -301,6 +305,8 @@ export default {
     "science.lightSpectrum_calibrated": "کالیبراسیون اندازه‌گیری‌شده"
   },
   "de": {
+    "science.netLeafCarbon": "CO₂-Nettobilanz des Blattes",
+    "science.useLeafCurve": "Kalibrierte Blattkurve verwenden",
     ...workflowMessages.de,
     ...engineeringMessages.de,
     "science.leafTargetTime": "Geschätzte Zeit im Blatt-VPD-Ziel (% der erfassten Zeit)",
@@ -450,6 +456,8 @@ export default {
     "science.lightSpectrum_calibrated": "Gemessene Kalibrierung"
   },
   "es": {
+    "science.netLeafCarbon": "CO₂ neto de la hoja",
+    "science.useLeafCurve": "Usar curva foliar calibrada",
     ...workflowMessages.es,
     ...engineeringMessages.es,
     "science.leafTargetTime": "Tiempo estimado en rango de DPV foliar (% del tiempo cubierto)",
@@ -599,6 +607,8 @@ export default {
     "science.lightSpectrum_calibrated": "Calibración medida"
   },
   "nl": {
+    "science.netLeafCarbon": "Netto CO₂ van het blad",
+    "science.useLeafCurve": "Gebruik gekalibreerde bladcurve",
     ...workflowMessages.nl,
     ...engineeringMessages.nl,
     "science.leafTargetTime": "Geschatte tijd in blad-VPD-bereik (% van gedekte tijd)",
@@ -748,6 +758,8 @@ export default {
     "science.lightSpectrum_calibrated": "Gemeten kalibratie"
   },
   "zh": {
+    "science.netLeafCarbon": "叶片净二氧化碳交换",
+    "science.useLeafCurve": "使用校准的叶片曲线",
     ...workflowMessages.zh,
     ...engineeringMessages.zh,
     "science.leafTargetTime": "叶片VPD目标范围内估计时间（占已覆盖时间的百分比）",

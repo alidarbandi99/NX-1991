@@ -8,19 +8,18 @@ from typing import Any, Dict, List
 
 from fastapi import APIRouter, HTTPException
 
-from api.nutrition.payload_v1 import AcidCatalogueRequest
-from api.nutrition.payload_v1 import FertilizerPayload
+from api.nutrition.payload_v1 import AcidCatalogueRequest, FertilizerPayload
 from horticalc.nutrition.chemistry import COMP_COLS, Fertilizer
 from horticalc.nutrition.data_io import convert_catalogue_references, fertilizer_name_key
 from horticalc.nutrition.material_quality import (
     audit_material,
-    review_material_lot,
     chemical_catalogue_identity,
     fertilizer_catalogue_id,
     is_custom_catalogue_id,
     material_family,
     new_custom_catalogue_id,
     normalize_label_percent,
+    review_material_lot,
     validate_assay_mass,
     validate_catalogue_id,
     validate_identity_declaration,

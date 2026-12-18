@@ -6,13 +6,12 @@ import json
 import math
 from itertools import combinations
 
+from . import stock_solubility
 from .analysis_v1 import compute_solution
 from .assay_v1 import Fertilizer, audit_material
 from .assay_v1 import assay_fingerprint as assay_fingerprint
 from .assay_v1 import catalogue_reference_material as catalogue_reference_material
 from .chemistry import material_fingerprint
-from .validation import non_negative_float, positive_float
-from . import stock_solubility
 from .public_v1 import NutritionRecipeV1
 from .stock_acid import AcidProduct as AcidProduct
 from .stock_acid import IrrigationAcidAdvice as IrrigationAcidAdvice
@@ -53,6 +52,7 @@ from .stock_solubility import _solubility_comparison_signature as _solubility_co
 from .stock_solubility import screen_stock_solubility as screen_stock_solubility
 from .stock_solubility import screen_stock_temperature_range as screen_stock_temperature_range
 from .stock_solubility import stock_material_solubility_evidence as stock_material_solubility_evidence
+from .validation import non_negative_float, positive_float
 
 
 def plan_stock_solutions(

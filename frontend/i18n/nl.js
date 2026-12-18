@@ -1,4 +1,7 @@
-import nutrition from "./nutrition/base_nl.js";
+import { loadCatalog } from "./load_catalog.js";
+const [nutrition] = await Promise.all([
+  loadCatalog("./nutrition/base_nl.js"),
+]);
 
 export default {
   ...nutrition,

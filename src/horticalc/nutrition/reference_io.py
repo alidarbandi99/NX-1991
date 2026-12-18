@@ -1,4 +1,4 @@
-"""Bounded reference reader shared by laboratory and formulation consumers."""
+"""Bounded reference reader for private Nutrition data."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-
 
 MAX_YAML_BYTES = 1_048_576
 

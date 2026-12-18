@@ -1,17 +1,9 @@
+import { replaceAcidAdjusters } from "./stock_acid_model.js";
 import { createStocksController } from "./stocks.js";
 import { preparationClientV1 } from "./preparation_request_v1.js";
 import { nutritionSourceWaterFields } from "./water_v1.js";
 
-// The explicitly confirmed acid plan replaces earlier pH-adjuster doses only.
-export function replaceAcidAdjusters(allowed, fixed, previousRoles, doses) {
-  const previous = new Set(previousRoles);
-  const roles = Object.keys(doses);
-  return {
-    allowed: [...new Set([...allowed.filter(name => !previous.has(name)), ...roles])],
-    fixed: { ...Object.fromEntries(Object.entries(fixed).filter(([name]) => !previous.has(name))), ...doses },
-    roles,
-  };
-}
+export { replaceAcidAdjusters };
 
 // Only Nutrition holds references to its mutable controllers.
 export function createPreparationSourceV1({

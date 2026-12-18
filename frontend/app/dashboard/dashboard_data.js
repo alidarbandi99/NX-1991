@@ -1,7 +1,12 @@
 // Presentation-only summaries of actual, explicitly identified data.
 import { localDay, validDay } from "../civil_day.js";
 export { localDay, validDay };
-export const fieldKey = record => record?.id ?? null;
+export function fieldKey(record) {
+  if (record?.id) return record.id;
+  const field = record?.field;
+  if (!field?.name || !Array.isArray(field.box) || field.box.length !== 4 || !field.box.every(Number.isFinite)) return null;
+  return JSON.stringify([field.name, ...field.box]);
+}
 export function growthDay(planting, today) {
   if (!validDay(planting) || !validDay(today) || planting > today) return null;
   return Math.round((Date.parse(today) - Date.parse(planting)) / 86400000) + 1;

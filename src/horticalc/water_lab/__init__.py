@@ -1,11 +1,10 @@
 # OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 """Independent analysis of source-water laboratory reports."""
 
-from horticalc.water_lab.thresholds import BANK
-from horticalc.water_lab.report import measurement_status as evidence_status
 from horticalc.water_lab.analytics import analyze_water_chemistry
 from horticalc.water_lab.report import laboratory_water_report, normalize_water_measurements
-from horticalc.water_lab.thresholds import water_thresholds
+from horticalc.water_lab.report import measurement_status as evidence_status
+from horticalc.water_lab.thresholds import BANK, water_thresholds
 
 ION_FIELDS = (
     "Ca",
@@ -192,7 +191,15 @@ def interpret_water_sample(measurements, use, mm, units=None):
     if use != "hydroponic":
         results.extend(_trace_results(values))
     analytics = analyze_water_chemistry(quantified, metrics, conflicts, use, mm)
+    # Report one canonical species per measurement. Never add duplicate bases.
+    dissolved = {k: quantified[k] for k in ION_FIELDS if k in quantified}
+    kh = dissolved.pop("KH", None)
+    for species in ("NO3", "NH4"):
+        if species not in dissolved and species + "_N" in quantified:
+            dissolved[species] = quantified[species + "_N"] * mm[species] / mm["N"]
     return {
+        "carbonate_hardness_dkh": kh,
+        "dissolved_mg_per_l": dissolved if not conflicts else None,
         "use": use,
         "reported_measurements": original,
         "laboratory_report": laboratory_water_report(quantified, analytics, use),

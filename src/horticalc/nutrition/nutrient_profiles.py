@@ -1,19 +1,19 @@
 from __future__ import annotations
 
 import math
-from datetime import date
 from collections.abc import Mapping
-from ..snapshot_identity import snapshot_fingerprint
-from .solution_equilibrium import DeliveryError
+from datetime import date
 from typing import Any
 
-from .validation import non_negative_float, percentage_float, positive_float, unique_strings
-from .water_evidence import validate_water_values
+from ..snapshot_identity import snapshot_fingerprint
 from .chemistry import ALLOWED_TARGET_KEYS
 from .inventory_uncertainty import validate_inventory_options
 from .nutrient_diagnostics import normalize_nutrient_bounds
 from .solution_chemistry import validate_solution_chemistry_schema
+from .solution_equilibrium import DeliveryError
 from .solver_config import validate_solver_config
+from .validation import non_negative_float, percentage_float, positive_float, unique_strings
+from .water_evidence import validate_water_values
 
 NUTRIENT_SOLUTION_SETUP_FIELDS = frozenset(
     {
@@ -280,7 +280,7 @@ def design_sonneveld_targets(design, masses, *, require_approval=False):
     ):
         raise DeliveryError('invalid_value', 'Supply the Sonneveld baseline, corrections and EC')
     a = _profile(design['baseline_mmol_l'], 'baseline_mmol_l')
-    if not MACROS <= a.keys():
+    if not a.keys() >= MACROS:
         raise DeliveryError(
             'invalid_value', 'The baseline must declare all seven macronutrient ions'
         )

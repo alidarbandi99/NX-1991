@@ -187,6 +187,7 @@ def _daily_group(items: list[dict], *, max_gap_s: float, min_coverage: float,
         climate_seconds = 0.0
         vpd_integral = 0.0
         leaf_vpd_seconds = 0.0
+        observed_leaf_s = leaf_integral = condensation_s = 0.0
         leaf_in_target_seconds = 0.0
         leaf_bounds = bounds.get("leaf_vpd_kpa")
         warnings = []
@@ -210,6 +211,11 @@ def _daily_group(items: list[dict], *, max_gap_s: float, min_coverage: float,
                 vpd_integral += (pa["air_vpd_kpa"] + pb["air_vpd_kpa"]) / 2 * dt
                 climate_seconds += dt
                 va, vb = pa.get("leaf_vpd_kpa"), pb.get("leaf_vpd_kpa")
+                if va is not None and vb is not None:
+                    observed_leaf_s += dt
+                    leaf_integral += (va + vb) * dt / 2
+                    if min(va, vb) <= 0:
+                        condensation_s += dt * _linear_in_range_fraction(va, vb, min(va, vb), 0)
                 if leaf_bounds is not None and va is not None and vb is not None:
                     leaf_vpd_seconds += dt
                     leaf_in_target_seconds += dt * _linear_in_range_fraction(
@@ -230,6 +236,9 @@ def _daily_group(items: list[dict], *, max_gap_s: float, min_coverage: float,
             "max_air_temp_c_sampled": max(values) if values else None,
             "mean_rh_percent_sampled": sum(rh_values)/len(rh_values) if rh_values else None,
             "time_weighted_air_vpd_kpa": mean_vpd,
+            "time_weighted_leaf_vpd_kpa": leaf_integral/observed_leaf_s if observed_leaf_s else None,
+            "leaf_vpd_observed_minutes": observed_leaf_s/60,
+            "possible_condensation_minutes": condensation_s/60 if observed_leaf_s else None,
             "climate_time_coverage_fraction": round(climate_seconds/86400, 6),
             "light_time_coverage_fraction": round(coverage, 6),
             "integrated_light_partial_mol_m2": light if light_seconds > 0 else None,

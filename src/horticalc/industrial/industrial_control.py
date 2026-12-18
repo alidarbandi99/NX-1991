@@ -2,10 +2,11 @@
 import math
 import time
 from typing import Annotated, Literal
+
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
+
 from .industrial_modbus import ModbusError, read_budget, read_registers, write_registers
 from .injection_equipment import Channel
-
 
 Register = Annotated[int, Field(ge=0, le=65535)]
 

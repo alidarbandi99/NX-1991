@@ -929,6 +929,13 @@ return {
   renderResults: renderSolverResults,
   resetTargets: resetSolverTargets,
   scheduleRecommendation,
+  formatBudgetDose(dose) { return units.formatDoseDisplay(dose.grams, dose.name) + " " + units.doseUnitDefinition(dose.name).symbol; },
+  async previewBudget(evidence) {
+    const payload = buildSolvePayload();
+    const result = await api.previewBudget(payload, evidence, t("errors.solveFailed"));
+    if (JSON.stringify(payload) !== JSON.stringify(buildSolvePayload())) throw new Error(t("errors.solveFailed"));
+    return result;
+  },
   runSolve, buildPrintableReport: buildSolverClipboardText,
   invalidateRecommendation,
   scaleFixedAmounts,

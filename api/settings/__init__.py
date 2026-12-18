@@ -4,19 +4,16 @@
 from __future__ import annotations
 
 import json
-import threading
 import logging
+import threading
 from typing import Any, Optional
 
-from fastapi import APIRouter
-from pydantic import Field
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field, ValidationError
 
-from pydantic import BaseModel
-from horticalc.paths import app_root, user_dir
-from horticalc.atomic_storage import atomic_write_text
-from horticalc.reference_io import _require_finite_numbers
 from api.settings.preferences_v1 import load_preference_options, preference_updates
-
+from horticalc.atomic_storage import atomic_write_text
+from horticalc.paths import app_root, user_dir
 
 MAX_NAME_LENGTH = 200
 
@@ -48,11 +45,18 @@ def _read_display():
         if not isinstance(values, dict):
             raise ValueError("Expected preference object")
         result = {k: values[k] for k in PreferencesPayload.model_fields if k in values}
-        _require_finite_numbers(result, str(path))
-    except (ValueError, UnicodeError) as error:
+        # A corrupt field must not discard the other valid user choices.
+        for key, value in tuple(result.items()):
+            try:
+                payload = PreferencesPayload.model_validate({key: value}, strict=True)
+                preference_updates(payload, themes=_options["themes"], locales=_options["locales"],
+                                   scales=_options["ui_scales"])
+            except (ValidationError, HTTPException):
+                result.pop(key)
+    except (OSError, ValueError, UnicodeError) as error:
         logging.getLogger(__name__).warning("Invalid display preferences: %s", error)
         return {}
-    if "theme" in result and result["theme"] not in _options["themes"]:
+    if "theme" in values and "theme" not in result:
         result["theme"] = _options["default_theme"]
     return result
 

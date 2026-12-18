@@ -135,6 +135,8 @@ def diagnose(payload: DiagnosisRequest) -> dict:
         row["priority"] = rank
     no_norm = {"available": False, "reason": "noBalanceReference"}
     dris = balance_dris(payload.composition, ref["dris"]) if "dris" in ref else no_norm
+    if payload.possible_spray_contamination and "dris" in ref:
+        dris = {"available": False, "reason": "contamination"}
     cnd = no_norm
     if "cnd" in ref:
         cnd = (
@@ -148,6 +150,12 @@ def diagnose(payload: DiagnosisRequest) -> dict:
         "context": {key: ref[key] for key in ("crop", "cultivar", "stage", "organ", "sample_basis")},
         "sample_cultivar": payload.cultivar,
         "rows": rows,
+        "possible_spray_contamination": payload.possible_spray_contamination,
+        "dry_matter_mg_per_kg": {
+            row["element"]: row["value"] * (10000 if row["unit"] == "%" else 1)
+            if row["value"] is not None and row["status"] not in {"contamination", "methodReview"} else None
+            for row in rows
+        },
         "priorities": [row["element"] for row in priorities],
         "dris": dris,
         "cnd": cnd,

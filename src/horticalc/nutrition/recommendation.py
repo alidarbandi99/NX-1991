@@ -2,7 +2,6 @@
 
 import math
 
-from .validation import non_negative_float
 from .material_quality import audit_material, material_family
 from .nutrient_diagnostics import target_deltas as target_deltas
 from .public_v1 import delivery_snapshot_v1
@@ -15,6 +14,7 @@ from .solver import solve_recipe_data
 from .solver_problem import _fertilizer_element_contrib_per_g, _fertilizer_stock_kg
 from .solver_review import farmer_fit_score as farmer_fit_score
 from .solver_review import farmer_form_review_enabled, unallocated_nitrogen_forms
+from .validation import non_negative_float
 
 
 def _delivery_inputs(recipe, result, settings, water, ferts):
@@ -34,8 +34,8 @@ def solve_with_delivery_water(
     solver materials. Empty tanks are not counted. Unknown evidence stays unknown.
     A nonconvergent or incomplete plan is never an approved delivery.
     """
-    from .stock_models import StockWater
     from .stock_delivery_balance import dilute_stock_water
+    from .stock_models import StockWater
     from .stock_solutions import review_recipe_v1
 
     source_water = StockWater(
@@ -133,8 +133,8 @@ def solve_nutrition(
 
 def review_solved_delivery(recipe, result, settings, source_water, ferts, mm):
     """Use the same delivered inventory and bounds review for manual and bank-assisted solves."""
-    from .stock_solutions import review_recipe_v1
     from .stock_compatibility import metal_form
+    from .stock_solutions import review_recipe_v1
 
     delivery_recipe, settings = _delivery_inputs(recipe, result, settings, source_water, ferts)
     plan = None
@@ -349,8 +349,8 @@ def reconcile_farmer_stock_acid(
 
 def recommend_fertilizers(recipe, *, ferts, mm, water_profile_data, stock_settings=None, balance_farmer_draft=False):
     """Compare bank, focused bank and farmer-selected candidates using one solver."""
-    from .stock_models import StockSettings, StockWater
     from .stock_compatibility import CHELATES, METAL_SALTS, metal_form
+    from .stock_models import StockSettings, StockWater
 
     if water_profile_data is None:
         raise ValueError("Provide the current water analysis for an automatic proposal")
@@ -659,3 +659,97 @@ def preview_ph_fits(recipe, water, ferts, mm, product, volumes_ml, ph_range):
         "mode": "explicit_dissolved_trials", "product": name, "trials": trials,
         "best_fit_index": min(ranked)[2] if ranked else None, "execution": False, "can_apply": False,
     }
+
+
+def reviewed_budget_preview(recipe, evidence, *, ferts, mm, water_profile_data):
+    """Manual one-batch what-if. Only documented fertilizer-equivalent masses
+    for this batch are admissible. No access to other owners or their history.
+    """
+    if set(evidence) - {"field_id", "period", "confirmed", "water", "soil", "tissue", "reference"} or evidence.get("confirmed") is not True:
+        raise ValueError("Confirm the sample and batch scope")
+    original = recipe["targets"]
+    adjusted = dict(original)
+    credits = {}
+    liters = recipe["liters"]
+    if not any(k in evidence for k in ("soil", "tissue", "water")):
+        raise ValueError("No assay selected")
+    if "water" in evidence:
+        from .chemistry import ALLOWED_WATER_KEYS
+
+        sample = evidence["water"]
+        if not isinstance(sample, dict) or sample.get("schema") != "water-assay-v1" or not sample.get("sample"):
+            raise ValueError("Invalid water assay")
+        values = sample.get("mg_per_l")
+        if not isinstance(values, dict) or "KH" in values or set(values) - ALLOWED_WATER_KEYS:
+            raise ValueError("Unsupported water measurement")
+        if sample.get("kh_dkh") is not None and not {"CaCO3", "HCO3", "CO3"}.intersection(values):
+            values = {**values, "KH": sample["kh_dkh"]}
+        if not values:
+            raise ValueError("No dissolved water measurements")
+        for value in values.values():
+            if type(value) not in (int, float):
+                raise ValueError("Water concentration must be numeric")
+            non_negative_float(value, "water")
+        water_profile_data = {**(water_profile_data or {}), "mg_per_l": values}
+    if "soil" in evidence or "tissue" in evidence:
+        for key in ("field_id", "period", "reference"):
+            value = evidence.get(key)
+            if not isinstance(value, str) or not 1 <= len(value.strip()) <= 200:
+                raise ValueError("Field, allocation period and calibration reference are required")
+
+    def credit(key, grams):
+        dose = non_negative_float(grams, key) * 1000 / liters
+        targets = [key]
+        if key in ("N_NO3", "N_NH4") and "N_total" in original:
+            targets = ["N_total", key] if key in original else ["N_total"]
+        if key == "N_total" and any(n in original for n in ("N_NO3", "N_NH4", "N_UREA")):
+            raise ValueError("Cannot infer fertilizer N forms from foliar N")
+        for target in targets:
+            if target not in adjusted or adjusted[target] < dose:
+                raise ValueError("Replacement lacks a matching target or exceeds the remaining budget")
+            adjusted[target] -= dose
+            credits[target] = credits.get(target, 0) + dose
+
+    if "soil" in evidence:
+        layer = evidence["soil"]
+        if not isinstance(layer, dict) or layer.get("field_id") != evidence["field_id"] or not layer.get("sample"):
+            raise ValueError("Soil field or sample mismatch")
+        if layer.get("schema") != "soil-mineral-v1" or layer.get("status") != "measured_layer":
+            raise ValueError("Measured mineral N inventory required")
+        area = non_negative_float(layer.get("area_ha"), "area_ha")
+        fraction = non_negative_float(layer.get("batch_fraction"), "batch_fraction")
+        stock = layer.get("kg_n_per_ha")
+        if not area or not 0 < fraction <= 1 or not isinstance(stock, dict) or not stock or set(stock) - {"NO3_N", "NH4_N"}:
+            raise ValueError("Specify measured N, area and calibrated fraction for just this batch")
+        for species, mass in stock.items():
+            if type(mass) not in (int, float):
+                raise ValueError("Invalid soil mass")
+            if mass:
+                credit({"NO3_N": "N_NO3", "NH4_N": "N_NH4"}[species], mass * area * fraction * 1000)
+    if "tissue" in evidence:
+        leaf = evidence["tissue"]
+        if not isinstance(leaf, dict) or leaf.get("schema") != "tissue-assay-v1" or not leaf.get("sample") or leaf.get("spray_checked") is not True:
+            raise ValueError("A matching uncontaminated diagnostic sample is required")
+        element = leaf.get("element")
+        assays = leaf.get("dry_matter_mg_per_kg")
+        if element not in ("N", "P", "K", "Ca", "Mg", "S", "B", "Fe", "Mn", "Cu", "Zn", "Mo") or not isinstance(assays, dict):
+            raise ValueError("Unsupported tissue measurement")
+        value = assays.get(element)
+        if type(value) not in (int, float) or not 0 <= value <= 1e6:
+            raise ValueError("Missing or invalid dry matter assay")
+        if not isinstance(leaf.get("status_by_element"), dict) or leaf["status_by_element"].get(element) != "sufficient":
+            raise ValueError("Only a matched sufficient sample may support a reviewed offset")
+        # A leaf concentration is not a mass input. Accept only the separate,
+        # documented root-fertilizer replacement equivalent for this batch.
+        mass = non_negative_float(leaf.get("replacement_g"), "replacement_g")
+        if not mass:
+            raise ValueError("Independent replacement mass required")
+        credit("N_total" if element == "N" else element, mass)
+    if "N_total" in adjusted and sum(adjusted.get(n, 0) for n in ("N_NO3","N_NH4","N_UREA")) > adjusted["N_total"] + 1e-8:
+        raise ValueError("Remaining N forms exceed total nitrogen")
+    result = solve_nutrition({**recipe, "targets": adjusted}, ferts=ferts, mm=mm, water_profile_data=water_profile_data)
+    diagnostics = result["nutrient_diagnostics"]
+    diagnostics["reviewed_budget"] = {"original_mg_per_l": original, "replacement_mg_per_l": credits,
+                                       "remaining_mg_per_l": adjusted, "evidence": evidence, "automatic": False}
+    diagnostics["feasibility"]["application_status"] = "draft_only"
+    return result

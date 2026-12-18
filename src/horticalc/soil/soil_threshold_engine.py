@@ -53,9 +53,9 @@ def band_text(bands):
     prev_inclusive = False
     for band in bands:
         hi = band["max"]
-        l = "" if lower is None else ("بیشتر از " if prev_inclusive else "از ") + f"{lower:g}"
+        lower_label = "" if lower is None else ("بیشتر از " if prev_inclusive else "از ") + f"{lower:g}"
         h = "" if hi is None else ("تا و شامل " if band["inclusive"] else "کمتر از ") + f"{hi:g}"
-        out.append(" ".join(x for x in (l, h) if x) + " : " + LABEL[band["status"]])
+        out.append(" ".join(x for x in (lower_label, h) if x) + " : " + LABEL[band["status"]])
         lower = hi
         prev_inclusive = band["inclusive"]
     return "؛ ".join(out)

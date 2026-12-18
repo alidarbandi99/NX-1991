@@ -1,12 +1,15 @@
 import { columns } from "./locale_columns.js";
-import atlas from "./atlas/guidance.js";
-import settings from "./settings/guidance.js";
-import nutrition from "./nutrition/guidance.js";
-import tissue from "./tissue/guidance.js";
-import waterGuidance from "./water/guidance.js";
-import waterCaptions from "./water/captions.js";
-import soilGuidance from "./soil/guidance.js";
-import soilCaptions from "./soil/captions.js";
+import { loadCatalog } from "./load_catalog.js";
+const [atlas, settings, nutrition, tissue, waterGuidance, waterCaptions, soilGuidance, soilCaptions] = await Promise.all([
+  loadCatalog("./atlas/guidance.js"),
+  loadCatalog("./settings/guidance.js"),
+  loadCatalog("./nutrition/guidance.js"),
+  loadCatalog("./tissue/guidance.js"),
+  loadCatalog("./water/guidance.js"),
+  loadCatalog("./water/captions.js"),
+  loadCatalog("./soil/guidance.js"),
+  loadCatalog("./soil/captions.js"),
+]);
 const guidance = { ...atlas, ...settings, ...nutrition, ...tissue, ...soilGuidance, ...waterGuidance };
 const labCaptions = { ...soilCaptions, ...waterCaptions };
 

@@ -7,8 +7,8 @@ from typing import Annotated, Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, FiniteFloat, StrictBool
 
 from api.response_fields import omit_absent_result
-from horticalc.nutrition.stock_models import StockSettings
 from horticalc.nutrition.stock_acid import AcidProduct, SupplementalAcidProduct
+from horticalc.nutrition.stock_models import StockSettings
 from horticalc.nutrition.water_evidence import WaterValue
 
 MAX_COLLECTION_ITEMS = 1_000

@@ -6,10 +6,10 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from .validation import non_negative_float
 from .chemistry import N_FORM_KEYS
 from .solver_config import resolve_solver_config
 from .solver_problem import ALWAYS_IGNORED_TARGETS, _fertilizer_element_contrib_per_g, _PreparedProblem
+from .validation import non_negative_float
 
 
 class _ReviewInput(Protocol):

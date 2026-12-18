@@ -8,8 +8,6 @@ from typing import Any, Dict, List
 
 import numpy as np
 
-from .validation import non_negative_float, percentage_float, positive_float, unique_strings
-from .water_evidence import WaterValue, validate_water_values
 from .chemistry import (
     ALLOWED_TARGET_KEYS,
     FERTILIZER_N_FORM_OUTPUT_KEYS,
@@ -25,9 +23,19 @@ from .nutrient_diagnostics import normalize_nutrient_bounds
 from .nutrition_calculation import compute_solution
 from .solver_config import DEFAULT_TARGET_PRIORITY, NITROGEN_OBJECTIVE_MODES, resolve_solver_config
 from .solver_numeric import _bounded_nnls
+from .validation import non_negative_float, percentage_float, positive_float, unique_strings
+from .water_evidence import WaterValue, validate_water_values
 
-ALWAYS_IGNORED_TARGETS = {"NA", "CL"}
+ALWAYS_IGNORED_TARGETS: frozenset[str] = frozenset()
 S_TARGETS = {"S"}
+
+# Conservative hydroponic solver policy, not measured crop-specific thresholds.
+# Fractions use elemental N in the delivered solution. No unrequested urea.
+# Cl in mg/L, carbonate-equivalent screening budget in meq/L, final solution pH.
+MAX_N_FRACTIONS = {"N_NH4": 0.20, "N_UREA": 0.05}
+MAX_CHLORIDE = 70.0
+MAX_ALKALINITY = 2.0
+PH_RANGE = (5.5, 7.0)
 
 
 def _normalize_targets(targets: Dict[str, float]) -> Dict[str, float]:
@@ -47,7 +55,7 @@ def _objective_keys(
     targets: Dict[str, float],
     *,
     nitrogen_objective_mode: str = "as_targets",
-    s_objective_enabled: bool = False,
+    s_objective_enabled: bool = True,
     include_zero_n_forms: bool = False,
 ) -> List[str]:
     if nitrogen_objective_mode not in NITROGEN_OBJECTIVE_MODES:
@@ -164,11 +172,11 @@ def _declared_dose_constraints(problem: _PreparedProblem) -> _DoseConstraints | 
     from scipy.optimize import linprog
 
     scope = normalize_nutrient_bounds(problem.recipe.get("nutrient_bounds_mg_per_l"))
-    if not scope:
-        return None
+    scope.setdefault("Cl", {})
+    scope["Cl"]["maximum"] = min(scope["Cl"].get("maximum", MAX_CHLORIDE), MAX_CHLORIDE)
     # An explicit zero target retains its existing absolute tolerance.
     for key, target in problem.targets.items():
-        if target == 0:
+        if target == 0 and key not in problem.ignored_elements:
             limits = scope.setdefault(key, {})
             limits["maximum"] = min(limits.get("maximum", 1e-7), 1e-7)
     keys = list(scope)
@@ -189,19 +197,47 @@ def _declared_dose_constraints(problem: _PreparedProblem) -> _DoseConstraints | 
                 rows.append(sign * variable[i])
                 rhs.append(sign * (limit - base[i]))
                 scales.append(max(1.0, limit))
+    # Use original N forms even if the display combines urea with ammonium.
+    nitrogen = _build_matrix(problem.allowed, problem.molar_masses, ["N_total", *MAX_N_FRACTIONS], problem.liters)
+    water_n = problem.water_elements_mg_l
+    for (form, share), vector in zip(MAX_N_FRACTIONS.items(), nitrogen[1:], strict=True):
+        row = vector - share * nitrogen[0]
+        rows.append(row[problem.variable_mask])
+        rhs.append(share * water_n.get("N_total", 0) - water_n.get(form, 0) - row @ problem.fixed_weights)
+        scales.append(1.0)
     matrix, rhs, scales = np.asarray(rows), np.asarray(rhs), np.asarray(scales)
     caps = problem.upper_bounds[problem.variable_mask]
     if not len(caps):
         seed = np.zeros(0) if np.all(rhs >= -1e-8 * scales) else None
     else:
+        # Seek an exact feasible seed first. Prefer nitrate and low chloride
+        # among exact fits. Fall back to the original bounded fit if incompatible.
+        equality = problem.matrix[:, problem.variable_mask]
+        target = problem.remaining_targets - problem.matrix @ problem.fixed_weights
+        # Constant residuals (e.g. unavailable Si) cannot change the optimum.
+        active = np.any(equality != 0, axis=1)
+        equality, target = equality[active], target[active]
+        penalty = (nitrogen[1] + 2 * nitrogen[2] + full[keys.index("Cl")])[problem.variable_mask]
+        bounds = [(0.0, None if np.isinf(cap) else float(cap)) for cap in caps]
         fit = linprog(
-            np.zeros(len(caps)),
+            penalty,
             A_ub=matrix / scales[:, None],
             b_ub=rhs / scales,
-            bounds=[(0.0, None if np.isinf(cap) else float(cap)) for cap in caps],
+            A_eq=equality,
+            b_eq=target,
+            bounds=bounds,
             method="highs",
-            options={"primal_feasibility_tolerance": 1e-9, "dual_feasibility_tolerance": 1e-9},
+            options={"primal_feasibility_tolerance": 1e-9},
         )
+        if not fit.success:
+            fit = linprog(
+                np.zeros(len(caps)),
+                A_ub=matrix / scales[:, None],
+                b_ub=rhs / scales,
+                bounds=bounds,
+                method="highs",
+                options={"primal_feasibility_tolerance": 1e-9, "dual_feasibility_tolerance": 1e-9},
+            )
         if not fit.success and fit.status != 2:
             raise ValueError(f"Nutrient constraint feasibility could not be determined: {fit.message}")
         seed = np.clip(fit.x, 0.0, caps) if fit.success else None
@@ -215,6 +251,9 @@ def _constrained_nnls(A, b, caps, *, constraints: _DoseConstraints, tol=1e-10):
     """Minimize the existing weighted squared error over the declared polytope."""
     from scipy.optimize import Bounds, LinearConstraint, minimize
 
+    active = np.any(A != 0, axis=1)
+    if constraints.seed is not None and np.allclose(A[active] @ constraints.seed, b[active], atol=1e-10, rtol=1e-10):
+        return constraints.seed.copy()
     initial = _bounded_nnls(A, b, caps, tol=tol)
     if constraints.accepts(initial):
         return initial
@@ -303,7 +342,7 @@ def _prepare_solve_problem(
         if "s_objective_enabled" not in objective_config:
             sulfur_enabled = True
     if solver_config["balanced_nutrients"]:
-        nitrogen_mode = "n_forms_only" if any(targets.get(key, 0) > 0 for key in N_FORM_KEYS) else "n_total_only"
+        nitrogen_mode = objective_config.get("nitrogen_objective_mode", "as_targets")
         sulfur_enabled = True
     if solver_config["solver_model"] == "relative_minimax":
         nitrogen_mode = objective_config.get("nitrogen_objective_mode", "as_targets")
@@ -312,7 +351,7 @@ def _prepare_solve_problem(
         targets,
         nitrogen_objective_mode=nitrogen_mode,
         s_objective_enabled=sulfur_enabled,
-        include_zero_n_forms=solver_config["solver_model"] == "relative_minimax",
+        include_zero_n_forms=nitrogen_mode == "as_targets",
     )
     configured_ignored_elements = list(solver_config["ignored_elements"])
     ignored_element_set = set(configured_ignored_elements)
@@ -391,6 +430,18 @@ def _prepare_solve_problem(
             dtype=float,
         ),
     )
+    for i, fert in enumerate(allowed):
+        if fert.name in fixed_grams:
+            continue
+        if fert.catalogue_id in {"fert-0026", "fert-0027", "fert-0028", "fert-0029", "fert-0068"}:
+            # Strong acid/base additions require explicit fixed pH adjustment.
+            upper_bounds[i] = 0.0
+        # HCO3 is the existing explicit alkalinity target. A carbonate assay
+        # is not interchangeable with a bicarbonate dose.
+        if (fert.comp.get("CO3", 0) or fert.comp.get("HCO3", 0)) and not targets.get("HCO3"):
+            upper_bounds[i] = 0.0
+        if fert.comp.get("UREA", 0) and not targets.get("N_UREA"):
+            upper_bounds[i] = 0.0
     variable_mask = np.array(
         [fert.name not in fixed_grams and cap > 0 for fert, cap in zip(allowed, upper_bounds, strict=True)],
         dtype=bool,

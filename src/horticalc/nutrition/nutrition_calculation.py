@@ -4,9 +4,6 @@ from dataclasses import dataclass, field
 from math import isclose, isfinite
 from typing import Dict
 
-from .validation import non_negative_float, positive_float, unique_strings
-from .validation import measurement_status as evidence_status
-from .water_evidence import WaterValue, validate_water_values
 from .chemistry import (
     ALLOWED_TARGET_KEYS,
     COMP_COLS,
@@ -31,6 +28,9 @@ from .sluijsmann import compute_sluijsmann
 from .solution_inventory import _compute_ion_balance as _compute_ion_balance
 from .solution_inventory import _compute_ions as _compute_ions
 from .solution_inventory import _compute_nitrogen, _compute_oxides_and_elements, _compute_solution_state
+from .validation import measurement_status as evidence_status
+from .validation import non_negative_float, positive_float, unique_strings
+from .water_evidence import WaterValue, validate_water_values
 
 
 @dataclass

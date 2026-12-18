@@ -1,19 +1,18 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
-from uuid import uuid4
-from .. import __version__
-
-from hashlib import sha256
 import json
 import logging
 import os
 import tempfile
 import threading
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from hashlib import sha256
 from pathlib import Path
 from typing import Any, TypeVar
+from uuid import uuid4
 
+from .. import __version__
 from ..snapshot_identity import snapshot_fingerprint as snapshot_fingerprint
 
 logger = logging.getLogger(__name__)

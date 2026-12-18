@@ -113,7 +113,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
 
   const { renderWater, waterPanels } = createNutritionWaterViews({
     q, body, cleanup, closePanel, transfer, addPanelButton, t, i18n,
-    water, shell, stocks, getRevision: () => reportRevision,
+    water, solver, shell, stocks, getRevision: () => reportRevision,
   });
 
   const additionalPanels = {

@@ -1,23 +1,45 @@
 from __future__ import annotations
+
 import json
 import os
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from api.response_fields import _validation_details
 from api.science_modules import (
-    automation_routes, available_domains, initializers, native_only_routes,
-    router as science_router, session_prefixes,
+    automation_routes,
+    available_domains,
+    initializers,
+    native_only_routes,
+    session_prefixes,
+)
+from api.science_modules import (
+    router as science_router,
 )
 from horticalc import __version__
-from horticalc.activation import ActivationUnavailable, InvalidActivationToken, activation_token_configured, configure_activation_token, request_activation, validate_activation_token
+from horticalc.activation import (
+    ActivationUnavailable,
+    InvalidActivationToken,
+    activation_token_configured,
+    configure_activation_token,
+    request_activation,
+    validate_activation_token,
+)
 from horticalc.paths import app_root
-from horticalc.units import CANONICAL_LIQUID_DOSE_UNIT, CANONICAL_SOLID_DOSE_UNIT, CANONICAL_VOLUME_UNIT, liquid_volume_units_schema, mass_units_schema, volume_units_schema
-from api.response_fields import _validation_details
-
+from horticalc.units import (
+    CANONICAL_LIQUID_DOSE_UNIT,
+    CANONICAL_SOLID_DOSE_UNIT,
+    CANONICAL_VOLUME_UNIT,
+    liquid_volume_units_schema,
+    mass_units_schema,
+    volume_units_schema,
+)
 
 MAX_REQUEST_BODY_BYTES = 1_048_576
 SESSION_COOKIE_NAME = "horticalc_session"

@@ -7,11 +7,11 @@ from typing import Dict
 from fastapi import HTTPException
 
 from api.nutrition.payload_v1 import RecipeRequest
-from horticalc.nutrition.stock_models import StockSettings
 from horticalc.nutrition.data_io import convert_catalogue_references, migrate_recipe_references, saved_recipe_water
 from horticalc.nutrition.material_quality import active_catalogue_reference_map
-from horticalc.nutrition.public_v1 import calculation_identity_v1
 from horticalc.nutrition.paths import resolve_water_profile_name
+from horticalc.nutrition.public_v1 import calculation_identity_v1
+from horticalc.nutrition.stock_models import StockSettings
 from horticalc.nutrition.water_evidence import WaterValue
 
 

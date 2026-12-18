@@ -9,20 +9,19 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 
 from api.nutrition.payload_v1 import SolverAcceptancePayload, SolverHistoryPinPayload
-from horticalc.nutrition.chemistry import Fertilizer
+from horticalc.nutrition.chemistry import Fertilizer, material_fingerprint
+from horticalc.nutrition.paths import user_solver_history_path
 from horticalc.nutrition.solver_history import (
     DEFAULT_SOLVER_HISTORY_LIMIT,
     SolverHistoryReadError,
-    history_limit_out_of_range,
     accept_solver_snapshot,
     clear_solver_history,
     compare_solver_snapshots,
+    history_limit_out_of_range,
     set_solver_history_pinned,
     solver_history_entry,
     solver_history_summaries,
 )
-from horticalc.nutrition.paths import user_solver_history_path
-from horticalc.nutrition.chemistry import material_fingerprint
 from horticalc.snapshot_identity import snapshot_fingerprint
 
 

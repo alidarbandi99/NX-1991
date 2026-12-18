@@ -12,9 +12,10 @@ from .nutrient_diagnostics import assess_target_feasibility, build_nutrient_diag
 from .nutrition_calculation import compute_solution
 from .solution_chemistry import solution_chemistry_report
 from .solver_numeric import _signed_percent_error
-from .solver_problem import _build_matrix, _PreparedProblem
+from .solver_problem import MAX_ALKALINITY, MAX_CHLORIDE, MAX_N_FRACTIONS, PH_RANGE, _build_matrix, _PreparedProblem
 from .solver_review import _costs_per_dose_unit, _nutrient_ratios
 from .solver_variants import _VariantResult, _VariantRunner
+from .validation import non_negative_float
 
 
 @dataclass
@@ -59,7 +60,9 @@ def _build_solve_result(
     fertilizers_out, achieved_elements = variant_result
     errors_mg_l: dict[str, float] = {}
     errors_percent: dict[str, float] = {}
-    for key in problem.objective_keys:
+    for key in problem.targets:
+        if key in problem.ignored_elements:
+            continue
         target = problem.targets.get(key, 0.0)
         achieved = achieved_elements.get(key, 0.0)
         errors_mg_l[key] = achieved - target
@@ -119,6 +122,7 @@ def _build_solve_result(
         problem.variable_mask,
         problem.upper_bounds,
         nutrient_bounds,
+        dose_constraints=problem.dose_constraints,
         dose_costs=cost_vector,
         economic_weights=economic_weights,
     )
@@ -129,7 +133,7 @@ def _build_solve_result(
             "total_cost": baseline_cost,
             "cost_per_m3": baseline_cost * 1000 / problem.liters,
         }
-        if economic_weights and diagnostics["feasibility"]["status"] == "feasible":
+        if economic_weights and diagnostics["feasibility"]["linear_status"] == "feasible":
             candidate = _build_solve_result(
                 problem,
                 _VariantRunner(problem)._build_solution_for_weights(np.asarray(economic_weights)),
@@ -152,6 +156,7 @@ def _build_solve_result(
         diagnostics["solution_chemistry"] = solution_chemistry_report(
             independent, problem.molar_masses, problem.recipe["solution_chemistry"]
         )
+    _review_safety(problem, independent, diagnostics)
     return SolveResult(
         liters=problem.liters,
         solver_model=str(problem.solver_config["solver_model"]),
@@ -166,6 +171,50 @@ def _build_solve_result(
         errors_percent=errors_percent,
         nutrient_diagnostics=diagnostics,
     )
+
+
+def _review_safety(problem, solution, diagnostics):
+    review = diagnostics["feasibility"]
+    risks = []
+    elements = solution.elements_mg_l
+    total = elements.get("N_total", 0)
+    for form, limit in MAX_N_FRACTIONS.items():
+        amount = elements.get(form, 0)
+        if form == "N_UREA":
+            amount = solution.fertilizer_forms_mg_l.get("UREA", 0)
+        if amount > total * limit + 1e-7:
+            risks.append({"code": "nitrogen_fraction_exceeded", "element": form, "limit_fraction": limit})
+    if elements.get("Cl", 0) > MAX_CHLORIDE + 1e-7:
+        risks.append({"code": "chloride_excess", "element": "Cl", "limit_mg_per_l": MAX_CHLORIDE})
+    ions = solution.ions_meq_l
+    alk = -ions.get("HCO3-", 0) - ions.get("CO3^2-", 0)
+    if alk > MAX_ALKALINITY + 1e-7:
+        risks.append({"code": "carbonate_alkalinity_excess", "meq_per_l": alk})
+    if solution.fertilizer_forms_mg_l.get("CO3", 0) and not problem.targets.get("HCO3"):
+        risks.append({"code": "carbonate_without_target"})
+    chemistry = diagnostics.get("solution_chemistry", {})
+    ph = chemistry.get("ph", (problem.recipe.get("solution_chemistry") or {}).get("measured_final_ph"))
+    if ph is not None:
+        ph = non_negative_float(ph, "measured_final_ph")
+        if ph > 14:
+            raise ValueError("measured_final_ph must be in [0, 14]")
+    if ph is not None and not PH_RANGE[0] <= ph <= PH_RANGE[1]:
+        risks.append({"code": "final_ph_outside_range", "ph": ph})
+    for phase, info in chemistry.get("phases", {}).items():
+        if (info.get("saturation_index") or 0) > 1e-7:
+            risks.append({"code": "calcium_precipitation_risk", "phase": phase})
+    review["screening_limits"] = {
+        "max_fraction_of_n": MAX_N_FRACTIONS.copy(),
+        "chloride_mg_per_l": MAX_CHLORIDE,
+        "carbonate_meq_per_l": MAX_ALKALINITY,
+        "ph": list(PH_RANGE),
+    }
+    review["chemistry_status"] = chemistry.get("status", "not_requested")
+    if risks or (chemistry and chemistry.get("status") != "screened"):
+        review["warnings"].extend(risks or [{"code": "chemistry_unverified"}])
+        if review["status"] == "feasible":
+            review["status"] = "unsafe" if risks else "undetermined"
+        review["application_status"] = "draft_only"
 
 
 def _validate_solve_result(result: SolveResult) -> SolveResult:

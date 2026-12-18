@@ -1,8 +1,8 @@
 """Independent process observations and protective evidence checks."""
 import math
 from typing import Annotated, Literal
+
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
-from ..snapshot_identity import snapshot_fingerprint
 
 
 class ProcessReading(BaseModel):

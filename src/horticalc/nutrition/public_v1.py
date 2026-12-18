@@ -6,9 +6,9 @@ import json
 from dataclasses import dataclass
 
 from .. import __version__
-from .chemistry import material_fingerprint
 from ..snapshot_identity import snapshot_fingerprint
 from ..units import CANONICAL_LIQUID_DOSE_UNIT, CANONICAL_SOLID_DOSE_UNIT
+from .chemistry import material_fingerprint
 from .validation import non_negative_float, positive_float
 
 

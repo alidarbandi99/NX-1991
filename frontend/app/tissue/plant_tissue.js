@@ -4,7 +4,7 @@ import { tissueProfiles, tissueDiagnoses } from "./archive.js";
 import { byId as q } from "../element_lookup.js";
 import { createTissueRequest } from "./tissue_request.js";
 import { createTissueReport, bindTissueOutput } from "./tissue_report.js";
-import { downloadBlob } from "../download.js";
+import { downloadBlob, downloadJson } from "../download.js";
 import { storageGet, storageSet } from "../storage.js";
 import { mountTissueMobile } from "./tissue_mobile.js";
 import { tissueSampleSummary, tissueChartModel } from "./tissue_visuals.js";
@@ -554,6 +554,20 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
   });
   q("tissueClearCompare").addEventListener("click", () => { comparisons = []; comparisonRows(); });
   q("tissueExport").addEventListener("click", exportCsv);
+  const assayButton = document.createElement("button");
+  assayButton.type = "button";
+  assayButton.textContent = "JSON";
+  assayButton.className = q("tissueExport").className;
+  q("tissueExport").after(assayButton);
+  assayButton.addEventListener("click", () => {
+    if (!result?.dry_matter_mg_per_kg || result.possible_spray_contamination || q("tissueExport").disabled) {
+      status(t("invalid")); return;
+    }
+    downloadJson({ schema: "tissue-assay-v1", sample: globalThis.crypto.randomUUID(),
+      dry_matter_mg_per_kg: result.dry_matter_mg_per_kg, reference: result.reference_id || result.method,
+      context: result.context, spray_checked: result.possible_spray_contamination === false,
+      status_by_element: Object.fromEntries((result.rows || []).map(r => [r.element,r.status])), priorities: result.priorities || [] }, "tissue-assay.json");
+  });
   i18n.onLocaleChange(() => { savedDiagnosisOptions(q("tissueSavedDiagnosis").value); options(profile.value); wueOptions(wueSelect.value); diagnosisOptions(false); q("tissueResultHeading").textContent = mode.value === "diagnosis" ? t("diagnosis") : "mg/L"; if (result?.rows) renderDiagnosis(result); else if (result) { cells.forEach((cell, key) => { cell.textContent = formatDiagnosticNumber(result.targets_mg_per_l[mode.value === "tissue" && key === "N" ? "N_total" : key]); }); renderCalculationReport(result); } comparisonRows(); });
   mobileView = mountTissueMobile({ i18n, onNavigate, onBack, onRetry: activate,
     getState: () => ({ ready: opened, result, references: diagnosisRefs, profiles: [...factory, ...custom], factoryCount: factory.length, wue: wueReferences }),

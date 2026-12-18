@@ -1,10 +1,10 @@
 # OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 """Independent soil laboratory HTTP adapter."""
 
-from fastapi import APIRouter
-
-from pydantic import BaseModel, ConfigDict
 from typing import Any
+
+from fastapi import APIRouter
+from pydantic import BaseModel, ConfigDict
 
 from api.response_fields import request_input_errors
 from horticalc.soil.soil_expert_report import BANK as SOIL_EXPERT_BANK
@@ -34,6 +34,8 @@ def soil_schema() -> dict:
             "pH": ["saturated_paste_extract", "water_1_2_5"],
             "OM": ["loss_on_ignition", "lab_reported_organic_matter"],
             "BS": ["ammonium_acetate"],
+            "NO3_N": ["kcl_extract"],
+            "NH4_N": ["kcl_extract"],
             "bulk_density": ["undisturbed_core"],
             "penetration_resistance": ["cone_penetrometer_field_capacity", "cone_penetrometer_other_moisture"],
             "infiltration_rate": ["double_ring_infiltrometer"],

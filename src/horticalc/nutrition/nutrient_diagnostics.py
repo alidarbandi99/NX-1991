@@ -5,9 +5,9 @@ from __future__ import annotations
 from math import isfinite
 from typing import Any
 
+from .chemistry import ALLOWED_TARGET_KEYS
 from .validation import measurement_status as evidence_status
 from .water_evidence import WaterValue
-from .chemistry import ALLOWED_TARGET_KEYS
 
 # Alternative analytical representations supported by the existing water core.
 WATER_EVIDENCE = {
@@ -189,6 +189,7 @@ def assess_target_feasibility(
     upper_bounds: Any,
     nutrient_bounds: dict[str, dict[str, float]] | None = None,
     *,
+    dose_constraints: Any = None,
     dose_costs: Any = None,
     economic_weights: list[float] | None = None,
 ) -> dict[str, Any]:
@@ -255,6 +256,8 @@ def assess_target_feasibility(
             for coefficient, cap in zip(variable[i], limits, strict=True):
                 if coefficient > 0:
                     maximum += float(coefficient * cap)
+            if key == "Si" and maximum == base and base < lower:
+                warnings.append({"code": "no_usable_source", "element": key, "amount_mg_per_l": lower - base})
             if maximum < lower:
                 warnings.append({"code": "insufficient_supply", "element": key, "amount_mg_per_l": lower - maximum})
         if not known:
@@ -276,6 +279,9 @@ def assess_target_feasibility(
             "basis": "declared" if declared is not None else "legacy_target_tolerance",
         }
 
+    if dose_constraints is not None:
+        inequalities.extend(dose_constraints.matrix)
+        rhs.extend(dose_constraints.rhs)
     coefficients = np.asarray(inequalities).reshape(len(rhs), variable.shape[1])
     limits_rhs = np.asarray(rhs)
     # Nonnegative fertilizer amounts cannot remedy a negative upper budget
@@ -315,8 +321,12 @@ def assess_target_feasibility(
     if status == "infeasible":
         warnings.append({"code": "targets_incompatible"})
     result_matches_targets = not target_deviations and all(check["status"] == "within" for check in checks.values())
+    certificate = status
+    if status == "feasible" and not result_matches_targets:
+        status = "targets_missed"
     return {
         "status": status,
+        "linear_status": certificate,
         "result_matches_targets": result_matches_targets,
         "application_status": "verified_targets" if status == "feasible" and result_matches_targets else "draft_only",
         "warnings": warnings,

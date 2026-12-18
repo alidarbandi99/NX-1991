@@ -4,6 +4,7 @@ import { createLatestRequestGate } from "../../request_gate.js";
 import { numberFormatter } from "../formatting.js";
 import { dateFormatter } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
+import { soilNutritionContext } from "./context.js";
 import { createSoilMeasurements } from "./soil_measurements.js";
 import { downloadBlob, downloadText, downloadJson } from "../download.js";
 import { mountSoilMobile } from "./soil_mobile.js";
@@ -40,6 +41,12 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
   let opening = false;
   let soilInput = null;
   let savedSamples = [];
+  // Export only this layer and identifiers. Keep the full lab report private.
+  const layerButton = document.createElement("button");
+  layerButton.type = "button";
+  layerButton.textContent = "NO₃–N / NH₄–N · kg/ha · JSON";
+  layerButton.disabled = true;
+  q("soilExport").after(layerButton);
   const saveText = q("soilReportDownload");
   const printDocument = q("soilReportPrint");
   saveText.addEventListener("click", () => {
@@ -76,6 +83,7 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
     q("soilResult").replaceChildren();
     q("soilStatus").textContent = "";
     q("soilExport").disabled = true;
+    layerButton.disabled = true;
     q("soilReportPdf").disabled = true;
     refreshMobile();
   }
@@ -257,6 +265,8 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       reportDate = new Date();
       renderSoil(data);
       q("soilExport").disabled = false;
+      layerButton.disabled = data.mineral_inventory?.status !== "measured_layer"
+        || !data.sample_metadata?.lab_number || !data.sample_metadata?.field_id;
       q("soilSampleSave").disabled = false;
       q("soilStatus").textContent = t("done");
     } catch (error) { if (soilGate.isCurrent(revision)) { invalidate(); q("soilStatus").textContent = t("invalid") + ": " + error.message; } }
@@ -264,6 +274,15 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
   q("soilReset").addEventListener("click", resetSoil);
   q("soilSampleName").addEventListener("input", () => { if (soilReport) { soilGate.invalidate(); renderSoil(soilReport); } });
 
+  layerButton.addEventListener("click", () => {
+    const snapshot = soilNutritionContext(!layerButton.disabled, soilInput, soilReport);
+    if (!snapshot) return;
+    const { mineral_inventory, sample_metadata } = snapshot.result;
+    downloadJson({
+      schema: "soil-mineral-v1", mineral_inventory,
+      sample_metadata: { field_id: sample_metadata.field_id, lab_number: sample_metadata.lab_number },
+    }, "soil-mineral.json");
+  });
   q("soilExport").addEventListener("click", () => soilReport && downloadJson(soilReport, "agrinest-nutrilab-soil-report.json"));
   q("soilReportPdf").addEventListener("click", async () => {
     if (!soilReport) return;

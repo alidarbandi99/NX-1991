@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .paths import resolve_water_profile_name as resolve_water_profile_name
-from .paths import resolve_water_profile_path as resolve_water_profile_path
 from .chemistry import Fertilizer as Fertilizer
 from .data_io import load_fertilizers as load_fertilizers
 from .data_io import load_molar_masses as load_molar_masses
@@ -49,6 +47,8 @@ from .nutrition_calculation import unique_strings as unique_strings
 from .nutrition_calculation import validate_assay_mass as validate_assay_mass
 from .nutrition_calculation import validate_water_values as validate_water_values
 from .nutrition_calculation import water_data_state as water_data_state
+from .paths import resolve_water_profile_name as resolve_water_profile_name
+from .paths import resolve_water_profile_path as resolve_water_profile_path
 
 
 def run_recipe(recipe_path: Path, water_profile_path: Path | None = None) -> dict:

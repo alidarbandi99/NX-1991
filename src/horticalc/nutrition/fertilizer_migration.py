@@ -10,8 +10,7 @@ from tempfile import TemporaryDirectory
 
 import yaml
 
-from .chemistry import material_fingerprint
-from .chemistry import Fertilizer
+from .chemistry import Fertilizer, material_fingerprint
 from .data_io import _migrate_fingerprints as _migrate_fingerprints
 from .data_io import (
     _migrate_names,

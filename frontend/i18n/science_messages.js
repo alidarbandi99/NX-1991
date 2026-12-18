@@ -1,5 +1,8 @@
-import soilMessages from "./soil/science_messages.js";
-import climateMessages from "./climate/climate_messages.js";
+import { loadCatalog } from "./load_catalog.js";
+const [soilMessages, climateMessages] = await Promise.all([
+  loadCatalog("./soil/science_messages.js"),
+  loadCatalog("./climate/climate_messages.js"),
+]);
 
 export default {
   "en": {

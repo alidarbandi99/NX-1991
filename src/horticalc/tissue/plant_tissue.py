@@ -92,7 +92,14 @@ def calculate_tissue(request: TissueRequest) -> dict:
         values[target_key] = (
             None if value is None else value * (10 if key in MACRO else 0.001) * request.wue_g_dry_per_l
         )
-    return _result(values, "hydrobuddy-tissue-wue-dry-mass")
+    result = _result(values, "hydrobuddy-tissue-wue-dry-mass")
+    result["wue_g_dry_per_l"] = request.wue_g_dry_per_l
+    result["dry_matter_mg_per_kg"] = {
+        key: None if value is None else value * (10000 if key in MACRO else 1)
+        for key, value in request.composition.items()
+    }
+    result["basis"] = "uptake_estimate_not_external_supply"
+    return result
 
 
 def calculate_commercial(request: CommercialRequest) -> dict:

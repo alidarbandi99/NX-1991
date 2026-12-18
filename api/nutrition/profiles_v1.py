@@ -12,16 +12,20 @@ from api.nutrition.payload_v1 import NutrientSolutionPayload, RecipePayload, Wat
 from horticalc.nutrition.data_io import resource_listing_loader
 from horticalc.nutrition.inventory_uncertainty import validate_inventory_options
 from horticalc.nutrition.nutrient_conversion import augment_water_profile_with_elements
-from horticalc.nutrition.nutrient_profiles import design_sonneveld_targets, normalize_nutrient_solution_data, nutrient_solution_has_setup
+from horticalc.nutrition.nutrient_profiles import (
+    design_sonneveld_targets,
+    normalize_nutrient_solution_data,
+    nutrient_solution_has_setup,
+)
 from horticalc.nutrition.nutrition_water import normalize_water_profile
-from horticalc.nutrition.solution_chemistry import validate_solution_chemistry_schema
 from horticalc.nutrition.paths import (
     default_recipe_path,
     resolve_layered_yaml_path,
+    resolve_water_profile_name,
     shipped_nutrient_solutions_dir,
     shipped_recipes_dir,
-    resolve_water_profile_name,
 )
+from horticalc.nutrition.solution_chemistry import validate_solution_chemistry_schema
 
 logger = logging.getLogger(__name__)
 
