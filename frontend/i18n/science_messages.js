@@ -1,13 +1,5 @@
-import { loadCatalog } from "./load_catalog.js";
-const [soilMessages, climateMessages] = await Promise.all([
-  loadCatalog("./soil/science_messages.js"),
-  loadCatalog("./climate/climate_messages.js"),
-]);
-
 export default {
   "en": {
-    ...soilMessages.en,
-    ...climateMessages.en,
     "science.labCalculate": "Calculate",
     "science.labDelete": "Delete",
     "science.labDeleteConfirm": "Delete this saved profile?",
@@ -74,8 +66,6 @@ export default {
     "science.recommendations": "Management recommendations"
   },
   "fa": {
-    ...soilMessages.fa,
-    ...climateMessages.fa,
     "science.labCalculate": "محاسبه",
     "science.labDelete": "حذف",
     "science.labDeleteConfirm": "این پروفایل ذخیره‌شده حذف شود؟",
@@ -142,8 +132,6 @@ export default {
     "science.recommendations": "پیشنهادهای مدیریتی"
   },
   "de": {
-    ...soilMessages.de,
-    ...climateMessages.de,
     "science.labCalculate": "Berechnen",
     "science.labDelete": "Löschen",
     "science.labDeleteConfirm": "Gespeichertes Profil löschen?",
@@ -210,8 +198,6 @@ export default {
     "science.recommendations": "Managementempfehlungen"
   },
   "es": {
-    ...soilMessages.es,
-    ...climateMessages.es,
     "science.labCalculate": "Calcular",
     "science.labDelete": "Eliminar",
     "science.labDeleteConfirm": "¿Eliminar el perfil guardado?",
@@ -278,8 +264,6 @@ export default {
     "science.recommendations": "Recomendaciones de manejo"
   },
   "nl": {
-    ...soilMessages.nl,
-    ...climateMessages.nl,
     "science.labCalculate": "Berekenen",
     "science.labDelete": "Verwijderen",
     "science.labDeleteConfirm": "Opgeslagen profiel verwijderen?",
@@ -346,8 +330,6 @@ export default {
     "science.recommendations": "Beheeraanbevelingen"
   },
   "zh": {
-    ...soilMessages.zh,
-    ...climateMessages.zh,
     "science.labCalculate": "计算",
     "science.labDelete": "删除",
     "science.labDeleteConfirm": "删除此保存配置？",

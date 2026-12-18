@@ -144,7 +144,7 @@ export default {
   "stock.chemistryStatus.supersaturation_detected": "发现过饱和",
   "stock.chemistryStatus.sampled_no_supersaturation": "已检查样本未发现过饱和",
   "stock.chemistryStatus.incomplete": "筛查不完整",
-  "stock.chemistryStatus.insufficient_evidence": "证据不足",
+  "stock.chemistryStatus.insufficient_evidence": "请检查溶液参数",
   "stock.chemistryStatus.unsupported_inventory": "不支持的组成",
   "stock.chemistryStatus.not_screened": "未筛查",
   "stock.chemistryStatus.screened": "已筛查",

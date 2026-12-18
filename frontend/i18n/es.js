@@ -1,10 +1,4 @@
-import { loadCatalog } from "./load_catalog.js";
-const [nutrition] = await Promise.all([
-  loadCatalog("./nutrition/base_es.js"),
-]);
-
 export default {
-  ...nutrition,
   "app.tagline": "Calculadora de soluciones nutritivas hidropónicas y solver de nutrientes.",
   "aria.rail": "Barra de control de Agrinest NutriLab",
   "aria.system": "Estado del sistema",

@@ -1,10 +1,4 @@
-import { loadCatalog } from "./load_catalog.js";
-const [nutrition] = await Promise.all([
-  loadCatalog("./nutrition/base_zh.js"),
-]);
-
 export default {
-  ...nutrition,
   "app.tagline": "水培营养液计算器与营养求解器。",
   "aria.rail": "Agrinest NutriLab 控制栏",
   "aria.system": "系统状态",

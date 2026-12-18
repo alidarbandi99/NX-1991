@@ -145,7 +145,7 @@ export default {
   "stock.chemistryStatus.supersaturation_detected": "Supersaturation detected",
   "stock.chemistryStatus.sampled_no_supersaturation": "No supersaturation in checked samples",
   "stock.chemistryStatus.incomplete": "Incomplete screen",
-  "stock.chemistryStatus.insufficient_evidence": "Insufficient evidence",
+  "stock.chemistryStatus.insufficient_evidence": "Check the solution inputs",
   "stock.chemistryStatus.unsupported_inventory": "Unsupported inventory",
   "stock.chemistryStatus.not_screened": "Not screened",
   "stock.chemistryStatus.screened": "Screened",

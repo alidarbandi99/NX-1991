@@ -145,7 +145,7 @@ export default {
   "stock.chemistryStatus.supersaturation_detected": "فوق‌اشباع شناسایی شد",
   "stock.chemistryStatus.sampled_no_supersaturation": "در نمونه‌های بررسی‌شده فوق‌اشباع دیده نشد",
   "stock.chemistryStatus.incomplete": "بررسی ناقص",
-  "stock.chemistryStatus.insufficient_evidence": "شواهد ناکافی",
+  "stock.chemistryStatus.insufficient_evidence": "ورودی‌های محلول را بررسی کنید",
   "stock.chemistryStatus.unsupported_inventory": "ترکیب برای مدل پشتیبانی نمی‌شود",
   "stock.chemistryStatus.not_screened": "بررسی نشده",
   "stock.chemistryStatus.screened": "بررسی اولیه انجام شد",

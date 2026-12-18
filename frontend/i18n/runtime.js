@@ -2,9 +2,8 @@ import { storageBackend } from "../app/storage.js";
 import { structuredLabels } from "./structured_labels.js";
 import { createTranslationBindings } from "./dom_bindings.js";
 import { buildCatalogs } from "./catalogs.js";
-import climateUiMessages from "./climate_ui_messages.js";
 
-const catalogs = buildCatalogs(locale => ({ ...climateUiMessages[locale] }));
+const catalogs = buildCatalogs();
 
 export const DEFAULT_LOCALE = "en";
 export const LOCALE_STORAGE_KEY = "horticalc.locale";
@@ -39,7 +38,7 @@ export function clearMissingTranslationKeys() {
 
 export function configureSupportedLocales(locales) {
   if (!Array.isArray(locales)) return;
-  const configured = locales.filter((locale) => typeof locale === "string" && catalogs[locale]);
+  const configured = [...new Set(locales.filter(locale => typeof locale === "string" && own(catalogs, locale)))];
   if (configured.length) supportedLocales = configured;
 }
 
@@ -64,7 +63,8 @@ function writeStoredLocale(locale) {
 }
 
 export function normalizeLocale(locale) {
-  return isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
+  const language = String(locale ?? "").trim().toLowerCase().split(/[-_]/, 1)[0];
+  return isSupportedLocale(language) ? language : DEFAULT_LOCALE;
 }
 
 export function detectBrowserLocale(languages = globalThis.navigator?.languages, language = globalThis.navigator?.language) {
@@ -104,7 +104,7 @@ const { applyDomTranslations, observeTranslations } = createTranslationBindings(
 export { applyDomTranslations };
 
 export function localeDirection(locale) {
-  return locale === "fa" ? "rtl" : "ltr";
+  return /^fa(?:[-_]|$)/i.test(locale) ? "rtl" : "ltr";
 }
 
 function applyDocumentLocale() {
@@ -120,7 +120,11 @@ export function setLocale(locale, { persist = true } = {}) {
   if (typeof document !== "undefined") {
     applyDomTranslations();
   }
-  listeners.forEach((listener) => listener(currentLocale));
+  const failures = [];
+  for (const listener of [...listeners]) {
+    try { listener(currentLocale); } catch (error) { failures.push(error); }
+  }
+  for (const error of failures) (globalThis.reportError ?? console.error)(error);
 }
 
 export function getLocale() {

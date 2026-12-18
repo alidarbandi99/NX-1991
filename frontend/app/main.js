@@ -64,7 +64,7 @@ async function init() {
   ]);
   const display = createDisplayUnits(definitions);
   const workspaces = [];
-  const shell = createShellController({ i18n, workspaces });
+  const shell = createShellController({ i18n, workspaces, onError: failed });
   const entries = await discoverWorkspaces(info?.domains);
   for (const item of entries) {
     if (item.status === "rejected") { failed(item.reason); continue; }

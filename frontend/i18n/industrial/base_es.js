@@ -144,7 +144,7 @@ export default {
   "stock.chemistryStatus.supersaturation_detected": "Sobresaturación detectada",
   "stock.chemistryStatus.sampled_no_supersaturation": "Sin sobresaturación en muestras evaluadas",
   "stock.chemistryStatus.incomplete": "Evaluación incompleta",
-  "stock.chemistryStatus.insufficient_evidence": "Datos insuficientes",
+  "stock.chemistryStatus.insufficient_evidence": "Revisar los datos de la solución",
   "stock.chemistryStatus.unsupported_inventory": "Inventario no compatible",
   "stock.chemistryStatus.not_screened": "No evaluado",
   "stock.chemistryStatus.screened": "Evaluado",

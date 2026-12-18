@@ -20,7 +20,7 @@
   font-family: var(--app-locale-font);
 }
 
-:root:lang(fa) :is(button, input, select, textarea) {
+:root :is(button, input, select, textarea) {
   font-family: var(--app-locale-font);
 }
 

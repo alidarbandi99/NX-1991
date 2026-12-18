@@ -109,7 +109,7 @@
     <link rel="stylesheet" href="app/tissue/agrinest-dialogs-domain.css" />
   </head>
   <body class="compact app-body">
-    <div id="appStartup" role="status" aria-live="polite"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path fill="#249d36" d="M23 39C5 39 3 26 3 13c14 0 22 10 20 26Z"/><path fill="#47b72e" d="M25 39C21 18 32 6 46 4c0 20-6 34-21 35Z"/><path d="M12 21 24 40 36 16" stroke="#fff" stroke-width="1.8" fill="none"/></svg><strong>AGRINEST NutriLab</strong></div>
+    <div id="appStartup" role="status" aria-live="polite"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path fill="var(--ag-brand-leaf-base)" d="M23 39C5 39 3 26 3 13c14 0 22 10 20 26Z"/><path fill="var(--ag-brand-leaf-tip)" d="M25 39C21 18 32 6 46 4c0 20-6 34-21 35Z"/><path d="M12 21 24 40 36 16" stroke="var(--ag-swatch-fff)" stroke-width="1.8" fill="none"/></svg><strong>AGRINEST NutriLab</strong></div>
     <svg class="icon-sprite" aria-hidden="true" focusable="false">
       <symbol id="icon-editor" viewBox="0 0 24 24">
         <path class="icon-accent icon-fertilizer-bag-back" d="M14 9 15 5h4l1 4c2 2 3 5 3 8 0 3-1.5 5-4.5 5H14v-6c0-3 0-5-1-7h1Zm1 0h5" />
@@ -559,7 +559,7 @@
             <button type="button" class="hv3-site-select" data-dashboard-route="home-field" aria-labelledby="homeV3SiteTitle" aria-describedby="homeV3Site" data-route-owner="dashboard"><svg class="hv3-icon" aria-hidden="true"><use href="#home-home"/></svg><span><b id="homeV3SiteTitle" data-i18n="home.greenhouse">My greenhouse</b><small id="homeV3Site" data-i18n="home.chooseField">Choose field</small></span></button>
             <button type="button" class="hv3-grow" data-dashboard-route="field-log" data-home-editor="planting" data-route-owner="dashboard"><span><small data-i18n="home.growthDay">Growth day</small><span id="homeV3Growth" class="hv3-num" dir="ltr">—</span></span><span class="hv3-chevron" aria-hidden="true">›</span></button>
           </section>
-          <button type="button" class="hv3-card hv3-amber hv3-alert" data-dashboard-route="alerts" data-route-owner="dashboard"><svg class="hv3-icon" aria-hidden="true"><use href="#home-bell"/></svg><strong data-i18n="home.alertCenter">Alert center</strong><small id="homeV3Alert" data-i18n="home.noEvidence">Insufficient evidence</small><span class="hv3-chevron" aria-hidden="true">›</span></button>
+          <button type="button" class="hv3-card hv3-amber hv3-alert" data-dashboard-route="alerts" data-route-owner="dashboard"><svg class="hv3-icon" aria-hidden="true"><use href="#home-bell"/></svg><strong data-i18n="home.alertCenter">Alert center</strong><small id="homeV3Alert" data-i18n="home.noEvidence">Check sensor readings</small><span class="hv3-chevron" aria-hidden="true">›</span></button>
           <section class="hv3-card hv3-green hv3-climate">
             <button type="button" class="hv3-sectionhead" data-dashboard-route="climate" data-home-climate-overview data-route-view="climate"><svg class="hv3-icon" aria-hidden="true"><use href="#home-climate"/></svg><b data-i18n="home.monitorClimate">Climate monitoring</b><small id="homeV3ClimateTime" data-i18n="home.unavailable">No data</small><span class="hv3-chevron" aria-hidden="true">›</span></button>
             <div class="hv3-climatetop">
@@ -954,7 +954,7 @@
               </div>
             </div>
             <div class="water-control-group">
-              <label for="waterProfileName" data-i18n="common.profileNameSave">Profile name to save</label>
+              <label for="waterProfileName" data-i18n="nutritionWorkspace.sampleName">Water sample name and number</label>
               <div class="water-control-row">
                 <input id="waterProfileName" type="text" placeholder="e.g. stadenburdenhard" data-i18n-placeholder="water.profilePlaceholder" />
                 <button id="saveWaterProfile" class="btn btn--outline" type="button" data-i18n="common.save">Save</button>

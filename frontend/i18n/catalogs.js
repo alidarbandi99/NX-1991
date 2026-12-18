@@ -8,7 +8,14 @@ import zh from "./zh.js";
 import extendedMessages from "./extended_messages.js";
 import scienceMessages from "./science_messages.js";
 import { loadCatalog } from "./load_catalog.js";
-const [equipmentMessages, nutritionExtras, settingsMessages, solverAlternatives, solverReports, farmerNutritionMessages, tissueMessages, soilContext, tissueContext, landMessages, waterLabMessages, dashboardMessages, nutritionWorkspaceMessages] = await Promise.all([
+import climateUiMessages from "./climate_ui_messages.js";
+
+const languages = { de, en, es, fa, nl, zh };
+const [nutritionBases, soilMessages, climateMessages, equipmentMessages, nutritionExtras, settingsMessages, solverAlternatives, solverReports, farmerNutritionMessages, tissueMessages, soilContext, tissueContext, landMessages, waterLabMessages, dashboardMessages, nutritionWorkspaceMessages] = await Promise.all([
+  Promise.all(Object.keys(languages).map(async locale =>
+    [locale, await loadCatalog("./nutrition/base_" + locale + ".js")])),
+  loadCatalog("./soil/science_messages.js"),
+  loadCatalog("./climate/climate_messages.js"),
   loadCatalog("./industrial/catalog.js"),
   loadCatalog("./nutrition/extended.js"),
   loadCatalog("./settings/settings_messages.js"),
@@ -25,17 +32,17 @@ const [equipmentMessages, nutritionExtras, settingsMessages, solverAlternatives,
 ]);
 
 // Later domains take precedence, in the same order for every language.
-const languages = { de, en, es, fa, nl, zh };
+const nutrition = Object.fromEntries(nutritionBases);
 const domains = [
   settingsMessages, interfaceLabels, solverAlternatives, solverReports, farmerNutritionMessages,
-  extendedMessages, nutritionExtras, tissueMessages, scienceMessages, soilContext, tissueContext,
+  extendedMessages, nutritionExtras, tissueMessages, soilMessages, climateMessages, scienceMessages, soilContext, tissueContext,
   landMessages, waterLabMessages, dashboardMessages, nutritionWorkspaceMessages,
 ];
 
-export function buildCatalogs(finalMessages) {
+export function buildCatalogs(finalMessages = locale => climateUiMessages[locale]) {
   return Object.freeze(Object.fromEntries(
     Object.entries(languages).map(([locale, base]) => [
-      locale, Object.freeze(Object.assign({}, equipmentMessages[locale], base, ...domains.map(domain => domain[locale]), finalMessages(locale))),
+      locale, Object.freeze(Object.assign({}, equipmentMessages[locale], nutrition[locale], base, ...domains.map(domain => domain[locale]), finalMessages(locale))),
     ]),
   ));
 }

@@ -2,7 +2,17 @@ import { createDetailRouter, navigationTarget } from "./workspace_routes.js";
 import { syncViewportChrome, syncNativeBars } from "./platform_layout.js";
 import { qs, qsa } from "./dom.js";
 import { bindTabNavigation } from "./gestures.js";
-export function createShellController({ i18n, workspaces }) {
+export function createShellController({ i18n, workspaces, onError = console.error }) {
+  function notifyOwners(event, ...args) {
+    for (const owner of workspaces) {
+      try {
+        const result = owner[event]?.(...args);
+        if (result?.then) Promise.resolve(result).catch(onError);
+      } catch (error) {
+        onError(error);
+      }
+    }
+  }
   const routes = Object.create(null);
   const available = name => Object.hasOwn(routes, name);
   const shell = qs(".app-shell");
@@ -149,7 +159,7 @@ export function createShellController({ i18n, workspaces }) {
     syncViewportChrome(document,window.getComputedStyle(document.documentElement));
     syncNativeBars();
     directory?.classList.toggle("is-hidden", mode !== "workspace-directory");
-    for (const owner of workspaces) owner.layout?.(mode, currentDetail);
+    notifyOwners("layout", mode, currentDetail);
   }
 
   function scrollToAnchor(anchor, { instant = false } = {}) {
@@ -199,7 +209,7 @@ export function createShellController({ i18n, workspaces }) {
     if (mounted && record && changed) {
       writeHistory(nextView, nextAnchor, nextDetail, { replace: replace || Boolean(ownState()?.dialog) });
     }
-    for (const owner of workspaces) owner.leave?.(previousView);
+    notifyOwners("leave", previousView);
     currentView = nextView;
     currentAnchor = nextAnchor;
     currentDetail = nextDetail;
@@ -216,9 +226,9 @@ export function createShellController({ i18n, workspaces }) {
       else button.removeAttribute("aria-current");
     });
     if (!mounted || nextView !== previousView || (record && !changed)) {
-      for (const owner of workspaces) owner.view?.(nextView, previousView, nextDetail);
+      notifyOwners("view", nextView, previousView, nextDetail);
     }
-    for (const owner of workspaces) owner.detail?.(nextView, nextDetail);
+    notifyOwners("detail", nextView, nextDetail);
     const tab = routes[nextView].tab ?? "modules";
     for (const button of qsa("#mobileAppNavigation button")) {
       if (button.dataset.navigationTab === tab) button.setAttribute("aria-current", "page");

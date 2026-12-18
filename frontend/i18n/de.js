@@ -1,10 +1,4 @@
-import { loadCatalog } from "./load_catalog.js";
-const [nutrition] = await Promise.all([
-  loadCatalog("./nutrition/base_de.js"),
-]);
-
 export default {
-  ...nutrition,
   "app.tagline": "Hydroponik-Nährlösungsrechner und Nährstoff-Solver.",
   "aria.rail": "Agrinest NutriLab Steuerleiste",
   "aria.system": "Systemstatus",

@@ -1,10 +1,4 @@
-import { loadCatalog } from "./load_catalog.js";
-const [nutrition] = await Promise.all([
-  loadCatalog("./nutrition/base_fa.js"),
-]);
-
 export default {
-  ...nutrition,
   "app.tagline": "محاسبه محلول غذایی و تنظیم نسخه کود",
   "aria.rail": "پنل کنترل Agrinest NutriLab",
   "aria.system": "وضعیت سامانه",

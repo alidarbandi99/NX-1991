@@ -144,7 +144,7 @@ export default {
   "stock.chemistryStatus.supersaturation_detected": "Oververzadiging vastgesteld",
   "stock.chemistryStatus.sampled_no_supersaturation": "Geen oververzadiging in geteste monsters",
   "stock.chemistryStatus.incomplete": "Onvolledige screening",
-  "stock.chemistryStatus.insufficient_evidence": "Onvoldoende gegevens",
+  "stock.chemistryStatus.insufficient_evidence": "Controleer de oplossingsgegevens",
   "stock.chemistryStatus.unsupported_inventory": "Niet-ondersteunde inventaris",
   "stock.chemistryStatus.not_screened": "Niet beoordeeld",
   "stock.chemistryStatus.screened": "Beoordeeld",

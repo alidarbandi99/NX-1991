@@ -32,15 +32,6 @@ def _minimum_violation_result(problem: _PreparedProblem, constraints: _DoseConst
         hard = constraints.matrix / constraints.scales[:, None]
         budget = constraints.rhs / constraints.scales
         bounds = [(0.0, None if np.isinf(cap) else float(cap)) for cap in caps]
-        first = linprog(
-            np.r_[np.zeros(n), np.ones(m)],
-            A_ub=np.c_[hard, -np.eye(m)],
-            b_ub=budget,
-            bounds=bounds + [(0.0, None)] * m,
-            method="highs",
-        )
-        if not first.success:
-            raise ValueError(f"Minimum nutrient violation could not be determined: {first.message}")
         keys = problem.objective_keys
         if problem.solver_config["balanced_nutrients"]:
             # Keep the balanced solver's original positive-target relative L1
@@ -64,13 +55,29 @@ def _minimum_violation_result(problem: _PreparedProblem, constraints: _DoseConst
                 np.c_[-design, np.zeros((k, m)), -np.eye(k)],
             ]
         )
-        second = linprog(
-            np.r_[np.zeros(n + m), np.ones(k)],
-            A_ub=rows,
-            b_ub=np.r_[budget, first.fun, target, -target],
-            bounds=bounds + [(0.0, None)] * (m + k),
-            method="highs",
-        )
+        # A first-stage residual can make its optimum infeasible in stage two.
+        # Retry both stages at higher precision without raising the violation budget.
+        for options in (None, {"primal_feasibility_tolerance": 1e-10, "dual_feasibility_tolerance": 1e-10}):
+            first = linprog(
+                np.r_[np.zeros(n), np.ones(m)],
+                A_ub=np.c_[hard, -np.eye(m)],
+                b_ub=budget,
+                bounds=bounds + [(0.0, None)] * m,
+                method="highs",
+                options=options,
+            )
+            if not first.success:
+                raise ValueError(f"Minimum nutrient violation could not be determined: {first.message}")
+            second = linprog(
+                np.r_[np.zeros(n + m), np.ones(k)],
+                A_ub=rows,
+                b_ub=np.r_[budget, first.fun, target, -target],
+                bounds=bounds + [(0.0, None)] * (m + k),
+                method="highs",
+                options=options,
+            )
+            if second.status != 2:
+                break
         if not second.success:
             raise ValueError(f"Diagnostic nutrient fit could not be verified: {second.message}")
         doses = np.clip(second.x[:n], 0.0, caps)
