@@ -3,7 +3,13 @@ import { structuredLabels } from "./structured_labels.js";
 import { createTranslationBindings } from "./dom_bindings.js";
 import { buildCatalogs } from "./catalogs.js";
 
-const catalogs = buildCatalogs();
+const catalogs = { ...buildCatalogs() };
+
+export function registerMessages(banks) {
+  for (const [locale, messages] of Object.entries(banks)) {
+    if (catalogs[locale]) catalogs[locale] = Object.freeze({ ...catalogs[locale], ...messages });
+  }
+}
 
 export const DEFAULT_LOCALE = "en";
 export const LOCALE_STORAGE_KEY = "horticalc.locale";
