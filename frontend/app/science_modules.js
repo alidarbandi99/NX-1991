@@ -4,7 +4,6 @@ const entries = [
   ["settings", "mobileSettings", "settings.js", ["display","shell","notifications","i18n","api"]],
   ["dashboard", "homeDashboard", "dashboard.js", ["i18n","shell"]],
   ["atlas", "mobileAtlas", "mobile_atlas.js", ["i18n","shell"]],
-  ["water", "waterLab", "water_lab.js", ["api","shell","i18n"]],
   ["soil", "soilTestDialog", "soil_workspace.js", ["api","shell","i18n"]],
   ["tissue", "plantTissueDialog", "plant_tissue.js", ["api","shell","i18n"]],
   ["climate", "climateModule", "index.js", ["i18n","shell","api"]],
@@ -13,7 +12,10 @@ const entries = [
 ];
 
 export async function discoverWorkspaces(domains) {
-  return Promise.allSettled(entries.map(async ([name, root, entry, services]) => {
+  const declared = Array.from(document.querySelectorAll("[data-module-name][data-module-entry][data-module-services]"), node => [
+    node.dataset.moduleName, node.id, node.dataset.moduleEntry, node.dataset.moduleServices.split(/\s+/),
+  ]);
+  return Promise.allSettled([...entries, ...declared].map(async ([name, root, entry, services]) => {
     if (!document.getElementById(root)) return null;
     if (domains && !domains.includes(name)) return null;
     const url = new URL("./" + name + "/" + entry, import.meta.url);
