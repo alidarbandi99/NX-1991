@@ -18,7 +18,9 @@ export async function discoverWorkspaces(domains) {
     if (domains && !domains.includes(name)) return null;
     const url = new URL("./" + name + "/" + entry, import.meta.url);
     const response = await fetch(url);
-    if (response.status === 404 || response.headers.get("content-type")?.includes("text/html")) return null;
+    if (response.status === 404 || response.headers.get("content-type")?.includes("text/html")) {
+      throw new Error("Missing installed workspace entry: " + name);
+    }
     if (!response.ok) throw new Error(name + ": " + response.status);
     const { register } = await import(url.href);
     if (typeof register !== "function") throw new Error("Missing workspace entry: " + name);
