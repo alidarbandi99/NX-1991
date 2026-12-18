@@ -1,4 +1,4 @@
-import { parseAssayInput } from "../formatting.js";
+import { parseAssayInput, roundDisplaySignificant } from "../formatting.js";
 import { ecScopeLabel } from "./stock_ec_report.js";
 export { manualECReportLines } from "./stock_ec_report.js";
 
@@ -103,4 +103,71 @@ export function renderManualECObservations({ plan, parent, t, textElement, onApp
   });
   details.append(save, status);
   parent.append(details);
+}
+
+export function renderBatchReview({ plan, parent, t, textElement: el, review }) {
+  const identity = plan.delivery?.manual_ec?.preparation_fingerprint;
+  if (!identity || !plan.exportable) return;
+  const card = el("details", "", "table-card");
+  card.append(el("summary", t("nutrition.observations")), el("p", t("nutrition.records"), "hint"));
+  const reference = el("input", "", "input-field");
+  reference.readOnly = true;
+  reference.value = identity;
+  reference.dir = "ltr";
+  reference.setAttribute("aria-label", "preparation_fingerprint");
+  const file = el("input", "", "input-field");
+  file.type = "file";
+  file.accept = ".json,application/json";
+  file.setAttribute("aria-label", t("nutrition.observations"));
+  const draft = el("textarea", "", "input-field");
+  draft.dir = "ltr";
+  draft.rows = 7;
+  draft.placeholder = "JSON · batch_id, vessel_id, temperature_c, ph_range, batch_ph, stability, volume_error_litres";
+  draft.setAttribute("aria-label", t("nutrition.records"));
+  const run = el("button", t("nutrition.preview"), "btn btn--outline");
+  run.type = "button";
+  const output = el("div", "", "hint");
+  output.setAttribute("aria-live", "polite");
+  card.append(reference, file, draft, run, output);
+  parent.append(card);
+  let revision = 0;
+  draft.addEventListener("input", () => { revision++; file.value = ""; output.replaceChildren(); });
+  file.addEventListener("change", async () => {
+    const id = ++revision;
+    output.replaceChildren();
+    draft.value = "";
+    const selected = file.files[0];
+    if (!selected) return;
+    try {
+      if (selected.size > 1000000) throw new Error(t("nutrition.recordError"));
+      const value = await selected.text();
+      if (id === revision) draft.value = value;
+    } catch (error) {
+      if (id === revision) output.textContent = error.message;
+    }
+  });
+  run.addEventListener("click", async () => {
+    const id = ++revision;
+    output.textContent = "…";
+    run.disabled = true;
+    try {
+      if (draft.value.length > 1000000) throw new Error(t("nutrition.recordError"));
+      const evidence = JSON.parse(draft.value);
+      const result = await review(evidence);
+      if (id !== revision) return;
+      const ph = result.batch_ph;
+      output.replaceChildren(el("p", t("nutrition.reviewOnly")));
+      output.append(el("p", "pH · " + (ph.status === "passed" ? "✓" : "✗") + " · " +
+        (ph.measured_interval_ph?.map(value => roundDisplaySignificant(value, 6)).join(" – ") || "—")));
+      if (result.failure) output.append(el("p", result.failure.message || result.failure.code));
+      const stability = result.stability;
+      if (stability) {
+        output.append(el("p", t("nutrition.stability") + " · " + stability.status + " · " +
+          (stability.observed_hours == null ? "—" : roundDisplaySignificant(stability.observed_hours, 6) + " h")));
+        for (const reason of stability.failures) output.append(el("p", reason.message || reason.code));
+      } else output.append(el("p", t("nutrition.stability") + " · —"));
+    } catch (error) {
+      if (id === revision) output.textContent = error instanceof SyntaxError ? t("nutrition.recordError") : error.message;
+    } finally { run.disabled = false; }
+  });
 }

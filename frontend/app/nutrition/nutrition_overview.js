@@ -13,7 +13,7 @@ import { renderFarmerDocument, renderFarmerReportSection } from "./nutrition_rep
 import { renderNutritionGuide } from "./nutrition_guide.js";
 import { renderMethodDetail, renderFarmerLiquidDetail } from "./nutrition_preparation_view.js";
 import { addNutritionReportActions } from "./nutrition_report_actions.js";
-export function mountNutritionOverview({ i18n, shell, solver, water, stocks, profiles, editor, units, notifications, history }) {
+export function mountNutritionOverview({ i18n, shell, solver, water, stocks, openSolverStocks, profiles, editor, units, notifications, history }) {
   const root = q("nutritionOverview");
   const panel = q("nutritionDetailPanel");
   const body = q("nutritionDetailBody");
@@ -119,6 +119,12 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
   const additionalPanels = {
     ...waterPanels,
     waterBank: renderWaterBank,
+    lot() {
+      const card = q("fertLotReview");
+      transfer(card);
+      card.open = true;
+      cleanup.push(() => { card.open = false; });
+    },
     newFertilizer() {
       const form = q("fertLabelPanel");
       for (const element of [...form.children]) {
@@ -178,6 +184,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, pro
     prepPlan() {
       if (!solver.lastResult) body.append(node("p","hint",t("noResult")));
       else {
+        addPanelButton(i18n.t("nutrition.measurements"), openSolverStocks);
         const result=solver.lastResult,revision=reportRevision;
         const output=node("div","nutrition-printable",t("calculating"));
         body.append(output);

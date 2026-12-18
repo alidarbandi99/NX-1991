@@ -9,7 +9,7 @@ import { renderLiquidControls } from "./stock_liquid_view.js";
 import { renderManualAssignments, renderTankSettingsFields } from "./stock_manual_setup_view.js";
 import { numericDraft, formatDisplayList, formatDisplayPrecision, roundDisplaySignificant } from "../formatting.js";
 import { createLatestRequestGate } from "../../request_gate.js";
-import { renderManualECObservations } from "./stock_inventory_view.js";
+import { renderManualECObservations, renderBatchReview } from "./stock_inventory_view.js";
 import { instructionKeys, readingSources, findingText, stockAmount, stockVolumeValue, volume, batchDose, stockPreparationRows, separateItems, stockSolubilityDetails, preparationSummaryLines, buildStockClipboardText } from "./stock_report_model.js";
 import { renderExplicitChemistryPoints } from "./stock_explicit_chemistry_view.js";
 import { explicitChemistryPointsValid, stockNumericDraftValid, temperatureFields } from "./stock_chemistry_model.js";
@@ -308,6 +308,17 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       changed();
       update();
     } });
+    renderBatchReview({
+      plan, parent: qs("#stockPreparationSummary"), t, textElement,
+      review: async evidence => {
+        const valid = () => ensureCurrent() && plan === preparationForTransfer && plan.exportable;
+        if (!valid()) throw new Error(t("stock.stale"));
+        const payload = buildStockPlanPayload(getRecipe(), plan.settings, chemistryEnabled, { preparation_version: 1 });
+        const result = await api.reviewObservations({ payload, evidence }, t("errors.solveFailed"));
+        if (!valid() || result.execution !== false) throw new Error(t("stock.stale"));
+        return result;
+      },
+    });
     appendAcidTransfer({ preparation: plan, parent: qs("#stockPreparationSummary"), api, t, textElement, notifications,
       onApplyAcidDoses, isCurrent: () => ensureCurrent() && plan === preparationForTransfer });
     acidReceiptView.render(plan, qs("#stockPreparationSummary"));

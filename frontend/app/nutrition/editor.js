@@ -76,6 +76,7 @@ function buildFertilizerCompKeys(fertilizers) {
 }
 
 function setFertilizerEditorData(fertilizers) {
+  if (lotCard) lotCard.open = false;
   fertilizerEditorRows = (fertilizers || []).map((fert) => ({
     name: fert.name || "",
     catalogueId: fert.catalogue_id || null,
@@ -121,6 +122,7 @@ function focusEditorInput(rowIndex, field, compKey) {
 }
 
 function setSelectedEditorRow(editorIndex) {
+  if (lotCard && editorIndex !== fertilizerEditorSelectedIndex) lotCard.open = false;
   fertilizerEditorSelectedIndex = editorIndex;
   if (!fertilizerEditorTable) {
     return;
@@ -726,6 +728,7 @@ async function saveLabelProduct() {
 }
 
 function addFertilizerEditorRow() {
+  if (lotCard) lotCard.open = false;
   fertilizerEditorFilter = "";
   fertEditorSearchInput.value = "";
   if (fertilizerEditorSearchTimer) {
@@ -745,6 +748,7 @@ function addFertilizerEditorRow() {
 }
 
 function deleteFertilizerEditorRow() {
+  if (lotCard) lotCard.open = false;
   if (!fertilizerEditorRows.length) {
     return;
   }
@@ -760,9 +764,87 @@ function setData(fertilizers, preferredKeys = fertilizerEditorPreferredKeys) {
   setFertilizerEditorData(fertilizers);
 }
 
+let lotCard;
+function mountLotReview() {
+  const el = createTextElement;
+  lotCard = el("details", "", "table-card");
+  lotCard.id = "fertLotReview";
+  lotCard.append(el("summary", t("nutrition.lot")));
+  const content = el("div", "");
+  lotCard.append(content);
+  fertilizerEditorTableWrap.before(lotCard);
+  lotCard.addEventListener("toggle", () => {
+    content.replaceChildren();
+    if (!lotCard.open) return;
+    const products = labelTemplates.filter(item => item.catalogue_id);
+    if (!products.length) {
+      content.append(el("p", t("nutrition.selectLot")));
+      return;
+    }
+    const grid = el("div", "", "rail-config-grid");
+    function field(name, numeric = false) {
+      const label = el("label", name + " ");
+      const input = el("input", "", "input-field");
+      if (numeric) input.inputMode = "decimal";
+      label.append(input);
+      grid.append(label);
+      return input;
+    }
+    const choose = el("label", t("nutrition.selectLot") + " ");
+    const product = el("select", "", "input-field");
+    for (const item of products) product.append(option(item.catalogue_id, item.name));
+    const selected = fertilizerEditorRows[fertilizerEditorSelectedIndex]?.catalogueId;
+    if (products.some(item => item.catalogue_id === selected)) product.value = selected;
+    choose.append(product);
+    const lot = field(t("nutrition.lotId"));
+    const certificate = field(t("nutrition.certificate"));
+    const pairs = LABEL_FIELDS.flat().filter(([key]) => key !== "N_total")
+      .map(([key, name]) => [key, field(name + " %", true), field(name + " ± pp", true)]);
+    const run = el("button", t("nutrition.preview"), "btn btn--outline");
+    run.type = "button";
+    const output = el("div", "", "hint");
+    output.setAttribute("aria-live", "polite");
+    let revision = 0;
+    grid.addEventListener("input", () => { revision++; output.replaceChildren(); });
+    product.addEventListener("change", () => { revision++; output.replaceChildren(); for (const input of grid.querySelectorAll("input")) input.value = ""; });
+    content.append(choose, el("p", t("nutrition.lotHelp"), "hint"), grid, run, output);
+    run.addEventListener("click", async () => {
+      const id = ++revision;
+      run.disabled = true;
+      output.textContent = "…";
+      try {
+        const measured_percent = {}, uncertainty_points = {};
+        for (const [key, measured, error] of pairs) {
+          if (!measured.value.trim() && !error.value.trim()) continue;
+          const value = parseAssayInput(measured.value), delta = parseAssayInput(error.value);
+          if (![value, delta].every(v => Number.isFinite(v) && v >= 0 && v <= 100)) throw new Error(key + " · " + t("nutrition.invalidReview"));
+          measured_percent[key] = value;
+          uncertainty_points[key] = delta;
+        }
+        if (!lot.value.trim() || !certificate.value.trim() || !Object.keys(measured_percent).length) throw new Error(t("nutrition.invalidReview"));
+        const result = await api.reviewLot({
+          catalogue_id: product.value, lot_id: lot.value.trim(), certificate: certificate.value.trim(),
+          measured_percent, uncertainty_points,
+        }, t("errors.solveFailed"));
+        if (revision !== id || result.catalogue_id !== product.value) return;
+        output.replaceChildren();
+        const percent = v => Number.isFinite(v) ? roundDisplaySignificant(v * 100, 6) + "%" : "—";
+        for (const [key, item] of Object.entries(result.analysis)) {
+          const mark = item.catalogue_in_interval == null ? "—" : item.catalogue_in_interval ? "✓" : "✗";
+          output.append(el("p", key + " · " + percent(item.measured) + " [" + percent(item.lower) + " – " + percent(item.upper) + "] · " + percent(item.catalogue) + " " + mark));
+        }
+        if (result.unmeasured.length) output.append(el("p", "— " + result.unmeasured.join(", ")));
+      } catch (error) {
+        if (revision === id) output.textContent = error.message;
+      } finally { run.disabled = false; }
+    });
+  });
+}
+
 function mount() {
   if (mounted) return;
   mounted = true;
+  if (fertilizerEditorTableWrap) mountLotReview();
   fertEditorSearchInput.addEventListener("input", (event) => {
     fertilizerEditorFilter = event.target.value || "";
     if (fertilizerEditorSearchTimer) clearTimeout(fertilizerEditorSearchTimer);

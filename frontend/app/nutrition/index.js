@@ -333,7 +333,7 @@ export function register({ display, shell, notifications: shared, i18n }) {
     profiles.setFavorites(preferences);
     profiles.setProfiles({ recipeProfiles: resources.recipes, solutions: resources.solutions });
     profiles.mount();
-    nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks: preparationDraft, profiles, editor, units, notifications, history });
+    nutritionOverview = mountNutritionOverview({ i18n, shell, solver, water, stocks: preparationDraft, openSolverStocks: preparation.openSolverStocks, profiles, editor, units, notifications, history });
     history.mount();
     const migrationMessage = i18n.t("catalogue.migrationFailed");
     const reportMigrationError = (error) => {

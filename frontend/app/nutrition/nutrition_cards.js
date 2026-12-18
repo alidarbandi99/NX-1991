@@ -53,6 +53,9 @@ export function createNutritionCards({
     const solution = section("solutionGroup").grid;
     const scopes = setup?.mode === "direct" || !setup ? ["direct"] : Object.keys(setup.tanks || {});
     const selected = scopes.filter(id => setup?.water_acid_advice?.[id]?.chemical);
+    tile(solution,"chemistry","aqua","nutrition-prep-acid","pH · EC25 · Sonneveld");
+    tile(solution,"inventory","purple","home-layers",i18n.t("nutrition.errorBounds"));
+    tile(solution,"lot","green","home-sprout",i18n.t("nutrition.certificate"));
     tile(solution,"prepAcid","gold","nutrition-prep-acid",selected.length ? selected.map(id=>id==="direct" ? t("method") : id).join(" · ") : "—");
   }
   function renderPreparationMethod(grid, setup) {

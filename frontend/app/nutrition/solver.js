@@ -9,7 +9,7 @@ import { qs } from "../dom.js";
 import { fertilizerSelectionLabel } from "./fertilizer_identity.js";
 import { formatNumber, normalizeDecimalInputElement, parseDecimalInput } from "../formatting.js";
 import { formatScaleFactor } from "./nutrition_value_format.js";
-import { createSolutionChemistryView } from "./solution_chemistry_view.js";
+import { createSolutionChemistryView, mountNutritionPreviews } from "./solution_chemistry_view.js";
 import { createSolverEconomicsView } from "./solver_economics_view.js";
 import { createInventoryControls } from "./inventory_controls.js";
 import { applyScaledValues, bindScaleButtons, scaleAmountsByVolume } from "./scaling.js";
@@ -329,7 +329,9 @@ function renderSolverFixedTable() {
   syncSolverOverridePanel();
 }
 
+let invalidatePreview;
 function renderSolverResults(data) {
+  invalidatePreview?.();
   if (strictReportInput && data !== lastSolveResult) strictReportInput.checked = true;
   if (!data) {
     if (recommendationTimer) window.clearTimeout(recommendationTimer);
@@ -787,6 +789,15 @@ function mount({ configDefinitions = [], config = {} } = {}) {
   restoreSolverAutoApplyPreference();
   restoreTargetDraft();
   inventory.mount();
+  invalidatePreview = mountNutritionPreviews({
+    panel: qs("#solverSolutionChemistry"), api, t, buildSolvePayload,
+    format: value => formatNumber(value, nutrientFormatter, i18n.getLocale()),
+    apply(targets) {
+      requireValidInputs();
+      const N_total = targets.N_NH4 + targets.N_NO3 + (solverTargetValues.N_UREA || 0);
+      applyNutrientSolution({ targets_mg_per_l: { ...solverTargetValues, ...targets, N_total } });
+    },
+  });
   if (autoRecommendInput) autoRecommendInput.checked = storageGet(AUTO_RECOMMEND_KEY, false) === true;
   recommendButton.addEventListener("click", () => recommendFromBank());
   autoRecommendInput?.addEventListener("change", () => {

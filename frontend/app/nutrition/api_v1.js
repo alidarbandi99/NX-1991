@@ -65,3 +65,8 @@ export function persistPreferences(changes) {
   preferenceWrites = write.catch(() => {});
   return write;
 }
+
+export const previewPH = (body, message) => postJson("/solve/ph-preview", body, message);
+export const previewSonneveld = (body, message) => postJson("/nutrient-solutions/sonneveld/preview", body, message);
+export const reviewLot = (body, message) => postJson("/fertilizers/lot-review", body, message);
+export const reviewObservations = (body, message) => postJson("/stock-solutions/plan/observations", body, message);
