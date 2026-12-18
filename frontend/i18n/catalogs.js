@@ -11,7 +11,7 @@ import { loadCatalog } from "./load_catalog.js";
 import climateUiMessages from "./climate_ui_messages.js";
 
 const languages = { de, en, es, fa, nl, zh };
-const [nutritionBases, soilMessages, climateMessages, equipmentMessages, nutritionExtras, settingsMessages, solverAlternatives, solverReports, farmerNutritionMessages, tissueMessages, soilContext, tissueContext, landMessages, waterLabMessages, dashboardMessages, nutritionWorkspaceMessages] = await Promise.all([
+const [nutritionBases, soilMessages, climateMessages, equipmentMessages, nutritionExtras, settingsMessages, solverAlternatives, solverReports, farmerNutritionMessages, tissueMessages, soilContext, tissueContext, landMessages, dashboardMessages, nutritionWorkspaceMessages] = await Promise.all([
   Promise.all(Object.keys(languages).map(async locale =>
     [locale, await loadCatalog("./nutrition/base_" + locale + ".js")])),
   loadCatalog("./soil/science_messages.js"),
@@ -26,7 +26,6 @@ const [nutritionBases, soilMessages, climateMessages, equipmentMessages, nutriti
   loadCatalog("./soil/context_messages.js"),
   loadCatalog("./tissue/context_messages.js"),
   loadCatalog("./atlas/land_messages.js"),
-  loadCatalog("./water/water_lab_messages.js"),
   loadCatalog("./dashboard/dashboard_messages.js"),
   loadCatalog("./nutrition/nutrition_workspace_messages.js"),
 ]);
@@ -36,7 +35,7 @@ const nutrition = Object.fromEntries(nutritionBases);
 const domains = [
   settingsMessages, interfaceLabels, solverAlternatives, solverReports, farmerNutritionMessages,
   extendedMessages, nutritionExtras, tissueMessages, soilMessages, climateMessages, scienceMessages, soilContext, tissueContext,
-  landMessages, waterLabMessages, dashboardMessages, nutritionWorkspaceMessages,
+  landMessages, dashboardMessages, nutritionWorkspaceMessages,
 ];
 
 export function buildCatalogs(finalMessages = locale => climateUiMessages[locale]) {
