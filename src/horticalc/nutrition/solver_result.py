@@ -10,6 +10,7 @@ import numpy as np
 from .material_quality import audit_materials
 from .nutrient_diagnostics import assess_target_feasibility, build_nutrient_diagnostics, normalize_nutrient_bounds
 from .nutrition_calculation import compute_solution
+from .solution_chemistry import solution_chemistry_report
 from .solver_numeric import _signed_percent_error
 from .solver_problem import _build_matrix, _PreparedProblem
 from .solver_review import _costs_per_dose_unit, _nutrient_ratios
@@ -147,20 +148,10 @@ def _build_solve_result(
                 return candidate
         diagnostics["economics"] = economics
     if problem.recipe.get("solution_chemistry") is not None:
-        final = compute_solution(
-            {
-                "liters": problem.liters,
-                "fertilizers": fertilizers_out,
-                "urea_as_nh4": bool(problem.recipe.get("urea_as_nh4", False)),
-                "solution_chemistry": problem.recipe["solution_chemistry"],
-            },
-            problem.fertilizers,
-            problem.molar_masses,
-            problem.water_mg_l,
-            osmosis_percent=problem.osmosis_percent,
-            ro_water_mg_l=problem.ro_water_mg_l,
+        # Screen the independently reconstructed doses, including declared pH adjusters.
+        diagnostics["solution_chemistry"] = solution_chemistry_report(
+            independent, problem.molar_masses, problem.recipe["solution_chemistry"]
         )
-        diagnostics["solution_chemistry"] = final.solution_chemistry
     return SolveResult(
         liters=problem.liters,
         solver_model=str(problem.solver_config["solver_model"]),

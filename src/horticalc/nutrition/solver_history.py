@@ -1,17 +1,18 @@
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from uuid import uuid4
 from .. import __version__
 
+from hashlib import sha256
 import json
 import logging
 import os
 import tempfile
 import threading
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 from ..snapshot_identity import snapshot_fingerprint as snapshot_fingerprint
 
@@ -28,7 +29,20 @@ class SolverHistoryReadError(ValueError):
     """Existing history cannot be safely rewritten."""
 
 
-def _atomic_write_entries(path: Path, entries: list[dict[str, Any]]) -> None:
+# Retention needs only the pin flag. Cache no measurements or personal data.
+_validated_pins: dict[bytes, bool] = {}
+
+
+@dataclass(frozen=True)
+class _UnchangedRow:
+    line: str
+    pinned: bool
+
+
+_HistoryRow = TypeVar("_HistoryRow", bound=dict[str, Any] | _UnchangedRow)
+
+
+def _atomic_write_entries(path: Path, entries: list[_HistoryRow]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temp_path: Path | None = None
     try:
@@ -42,7 +56,10 @@ def _atomic_write_entries(path: Path, entries: list[dict[str, Any]]) -> None:
         ) as temp_file:
             temp_path = Path(temp_file.name)
             for entry in entries:
-                temp_file.write(json.dumps(entry, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+                temp_file.write(
+                    entry.line if isinstance(entry, _UnchangedRow)
+                    else json.dumps(entry, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+                )
                 temp_file.write("\n")
             temp_file.flush()
             os.fsync(temp_file.fileno())
@@ -52,21 +69,23 @@ def _atomic_write_entries(path: Path, entries: list[dict[str, Any]]) -> None:
             temp_path.unlink(missing_ok=True)
 
 
-def _replace_entries(path: Path, entries: list[dict[str, Any]]) -> None:
+def _replace_entries(path: Path, entries: list[_HistoryRow]) -> None:
     if entries:
         _atomic_write_entries(path, entries)
     else:
         path.unlink(missing_ok=True)
 
 
-def _is_pinned(entry: dict[str, Any]) -> bool:
+def _is_pinned(entry: dict[str, Any] | _UnchangedRow) -> bool:
+    if isinstance(entry, _UnchangedRow):
+        return entry.pinned
     return entry.get("pinned") is True
 
 
-def _retain_history(entries: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+def _retain_history(entries: list[_HistoryRow], limit: int) -> list[_HistoryRow]:
     unpinned_count = sum(not _is_pinned(entry) for entry in entries)
     unpinned_to_drop = max(0, unpinned_count - limit)
-    retained: list[dict[str, Any]] = []
+    retained = []
     for entry in entries:
         if _is_pinned(entry):
             retained.append(entry)
@@ -87,10 +106,12 @@ def _valid_entry(value: Any) -> bool:
     )
 
 
-def _read_entries_unlocked(path: Path, *, for_write: bool = False) -> list[dict[str, Any]]:
-    entries: list[dict[str, Any]] = []
+def _read_entries_unlocked(
+    path: Path, *, for_write: bool = False, preserve_rows: bool = False,
+):
+    entries = []
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = path.read_text(encoding="utf-8").split("\n")
     except FileNotFoundError:
         return []
     except (OSError, UnicodeError) as exc:
@@ -101,6 +122,11 @@ def _read_entries_unlocked(path: Path, *, for_write: bool = False) -> list[dict[
     for line_number, line in enumerate(lines, start=1):
         if not line.strip():
             continue
+        if preserve_rows:
+            digest = sha256(line.encode("utf-8")).digest()
+            if digest in _validated_pins:
+                entries.append(_UnchangedRow(line, _validated_pins[digest]))
+                continue
         try:
             entry = json.loads(line)
         except json.JSONDecodeError as exc:
@@ -115,6 +141,13 @@ def _read_entries_unlocked(path: Path, *, for_write: bool = False) -> list[dict[
                 raise SolverHistoryReadError(f"Invalid solver history entry {line_number}; original file preserved")
             logger.warning("Skipping invalid solver history entry %s:%s", path, line_number)
             continue
+        if preserve_rows:
+            # Reject non-finite numbers on first read, just like the atomic writer.
+            json.dumps(entry, allow_nan=False)
+            if len(_validated_pins) >= MAX_SOLVER_HISTORY_LIMIT:
+                _validated_pins.clear()
+            _validated_pins[digest] = _is_pinned(entry)
+            entry = _UnchangedRow(line, _validated_pins[digest])
         entries.append(entry)
     return entries
 
@@ -138,12 +171,12 @@ def append_solver_history(path: Path, entry: dict[str, Any], limit: int) -> None
         raise ValueError("Invalid solver history entry")
     _validate_history_limit(limit)
     with _history_lock:
-        entries = _read_entries_unlocked(path, for_write=True)
-        if limit == 0:
-            _replace_entries(path, _retain_history(entries, limit))
-            return
-        entries.append({**entry, "pinned": False})
-        _replace_entries(path, _retain_history(entries, limit))
+        # Never reuse raw rows when editing an existing snapshot or its pin.
+        entries = _read_entries_unlocked(path, for_write=True, preserve_rows=True)
+        if limit:
+            entries.append({**entry, "pinned": False})
+        retained = _retain_history(entries, limit)
+        _replace_entries(path, retained)
 
 
 def trim_solver_history(path: Path, limit: int) -> int:
