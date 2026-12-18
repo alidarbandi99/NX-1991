@@ -361,7 +361,7 @@ function renderSolverResults(data) {
     targetsTable: solverTargetsResultsTable,
     noFertilizersLabel: t("solver.noFertilizersCalculated"),
     formatAmount: (fertilizer) =>
-      `${units.formatDoseDisplay(Number(fertilizer.grams), fertilizer.name)} ${units.doseUnitDefinition(fertilizer.name).symbol}`,
+      `${units.formatDoseDisplay(fertilizer.grams, fertilizer.name)} ${units.doseUnitDefinition(fertilizer.name).symbol}`,
     displayKeys: data ? solverResultDisplayKeys(data, summaryColumnOrder) : [],
     labels: {
       N_total: t("solver.nTotal"),

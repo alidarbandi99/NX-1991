@@ -1,6 +1,6 @@
 import { buildDoseTable } from "./nutrition_report_format.js";
 import { nutritionIonColumnLabel, nutritionOxideColumnLabel } from "../../i18n/nutrition/nutrition.js";
-import { formatOxideValue } from "./nutrition_value_format.js";
+import { formatOxideValue, localizeNpkMetric } from "./nutrition_value_format.js";
 import { nutritionIonBalanceRows } from "./nutrition_result_values.js";
 import { ION_FORMATTER, NUTRIENT_FORMATTER, NITROGEN_COLUMNS, SUMMARY_COLUMN_ORDER } from "./constants.js";
 import { getLocale } from "../../i18n/runtime.js";
@@ -35,7 +35,7 @@ export function buildCalculatorClipboardText({ fertilizers, lastCalculation, t, 
     ...buildAlignedRows(null, [
       [
         t("solver.clipboardBatchVolume", { unit: units.getVolumeUnitDefinition().symbol }),
-        units.formatVolumeValue(units.litersToDisplayVolume(units.liters)),
+        units.formatVolumeDisplay(units.litersToDisplayVolume(units.liters)),
       ],
       [t("solver.clipboardOsmosis"), formatNumber(water.osmosisPercent)],
     ], [1])
@@ -48,9 +48,9 @@ export function buildCalculatorClipboardText({ fertilizers, lastCalculation, t, 
   lines.push(t("solver.clipboardNpk"));
   lines.push(
     ...buildAlignedRows(null, [
-      [t("live.npkTotal"), npkMetrics.npk_all_pct || "-"],
-      [t("live.npkPNorm"), npkMetrics.npk_p_norm || "-"],
-      [t("live.npkRatio"), npkMetrics.npk_npk_pct || "-"],
+      [t("live.npkTotal"), localizeNpkMetric(npkMetrics.npk_all_pct)],
+      [t("live.npkPNorm"), localizeNpkMetric(npkMetrics.npk_p_norm)],
+      [t("live.npkRatio"), localizeNpkMetric(npkMetrics.npk_npk_pct)],
     ], [1])
   );
 

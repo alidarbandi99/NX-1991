@@ -2,7 +2,7 @@ import { qs } from "../dom.js";
 import { volumeFromLiters, volumeInLiters } from "../units.js";
 import { DEFAULT_LITERS } from "./constants.js";
 import { parseAssayInput, parseDecimalInput, formatFixedDecimal } from "../formatting.js";
-import { formatVolumeValue } from "./nutrition_value_format.js";
+import { formatVolumeValue, formatVolumeDisplay, localizeCanonicalDecimal } from "./nutrition_value_format.js";
 
 // Persisted mol_l denotes millimoles. Keep mole_l distinct for existing samples.
 export const waterInputUnits = Object.freeze({
@@ -72,10 +72,12 @@ export function createRecipeUnits(display, { onLitersChange = () => {}, onDoseUn
     litersToDisplayVolume,
     displayVolumeToLiters,
     formatVolumeValue,
+    formatVolumeDisplay,
     doseUnitDefinition,
     displayDoseToCanonical,
     formatDoseDisplay(value, fertilizer) {
-      return formatDoseValue(canonicalDoseToDisplay(value, fertilizer));
+      if (value == null || value === "" || !Number.isFinite(Number(value))) return "—";
+      return localizeCanonicalDecimal(formatDoseValue(canonicalDoseToDisplay(value, fertilizer)));
     },
     formatDoseInput(value, fertilizer) {
       const formatted = formatDoseValue(canonicalDoseToDisplay(value, fertilizer));

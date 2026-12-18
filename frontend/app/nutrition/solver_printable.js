@@ -8,6 +8,7 @@ import { getLocale } from "../../i18n/runtime.js";
 import { formatNumber as formatPublicNumber, formatDisplayList } from "../formatting.js";
 import { buildAlignedRows, practicalMassParts } from "./nutrition_report_format.js";
 import { nutrientSymbol } from "./nutrient_display.js";
+import { localizeCanonicalDecimal, localizeNpkMetric } from "./nutrition_value_format.js";
 import { solverResultDisplayKeys } from "./solver_payload.js";
 import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
 import { buildStockClipboardText } from "./stock_report_model.js";
@@ -53,7 +54,7 @@ function farmerDoseRows(fertilizers, { t, units, fertilizerCatalogue = [], ferti
     const definition = material || name;
     if (practical && material?.liquid===false) {
       const [value,symbol]=practicalMassParts(grams);
-      return [identity,type,value,symbol];
+      return [identity,type,localizeCanonicalDecimal(value,locale),symbol];
     }
     return [identity, type, units.formatDoseDisplay(grams, definition), units.doseUnitDefinition(definition).symbol];
   });
@@ -77,7 +78,7 @@ export function buildSolverPrintableText({
   result,
   calculation = {},
   liters,
-  osmosisPercent = 0,
+  osmosisPercent,
   fertilizerKinds = {},
   fertilizerCatalogue,
   locale,
@@ -94,9 +95,9 @@ export function buildSolverPrintableText({
       [
         [
           t("solver.clipboardBatchVolume", { unit: units.getVolumeUnitDefinition().symbol }),
-          units.formatVolumeValue(units.litersToDisplayVolume(Number(liters) || 0)),
+          Number.isFinite(liters) && liters > 0 ? units.formatVolumeDisplay(units.litersToDisplayVolume(liters)) : "—",
         ],
-        [t("solver.clipboardOsmosis"), formatNumber(Number(osmosisPercent))],
+        [t("solver.clipboardOsmosis"), formatNumber(osmosisPercent)],
         [t("solver.modelLabel"), solverModelLabel(result?.solver_model, t)],
       ],
       [1],
@@ -114,9 +115,9 @@ export function buildSolverPrintableText({
     ...buildAlignedRows(
       null,
       [
-        [t("live.npkTotal"), npkMetrics.npk_all_pct || "-"],
-        [t("live.npkPNorm"), npkMetrics.npk_p_norm || "-"],
-        [t("live.npkRatio"), npkMetrics.npk_npk_pct || "-"],
+        [t("live.npkTotal"), localizeNpkMetric(npkMetrics.npk_all_pct,locale)],
+        [t("live.npkPNorm"), localizeNpkMetric(npkMetrics.npk_p_norm,locale)],
+        [t("live.npkRatio"), localizeNpkMetric(npkMetrics.npk_npk_pct,locale)],
       ],
       [1],
     ),

@@ -1,5 +1,5 @@
 import { nutritionIonColumnLabel, nutritionOxideColumnLabel, createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
-import { formatNutrientValue, formatOxideValue, formatTraceValue } from "./nutrition_value_format.js";
+import { formatNutrientValue, formatOxideValue, formatTraceValue, localizeNpkMetric } from "./nutrition_value_format.js";
 import { nutritionIonBalanceRows } from "./nutrition_result_values.js";
 import {
   ION_NITROGEN_EXPANDED_KEY,
@@ -456,9 +456,9 @@ export function createNutritionWaterSummary({ i18n, getWaterUnit, getMolarMass }
     renderIonSummaryTable(ionSummaryTable, elements);
     renderIonCompactList(ionMeqList, Object.entries(data.ions_meq_per_l || {}));
     renderIonBalanceCompact(ionBalanceList, Object.entries(data.ion_balance || {}));
-    npkAllPctValue.textContent = metrics.npk_all_pct || "-";
-    npkPNormValue.textContent = metrics.npk_p_norm || "-";
-    npkNpkPctValue.textContent = metrics.npk_npk_pct || "-";
+    npkAllPctValue.textContent = localizeNpkMetric(metrics.npk_all_pct);
+    npkPNormValue.textContent = localizeNpkMetric(metrics.npk_p_norm);
+    npkNpkPctValue.textContent = localizeNpkMetric(metrics.npk_npk_pct);
     renderIonRatios(metrics);
     renderEcPair(data.water_calculation_provisional ? {} : (data.ec?.ec_mS_per_cm || {}), ec18Value, ec25Value);
     renderEcPair(data.water_calculation_provisional ? {} : (data.ec_water?.ec_mS_per_cm || {}), ecWater18Value, ecWater25Value);

@@ -27,7 +27,7 @@ export function buildDoseTable(fertilizers, { t, units, fertilizerKinds = {} }) 
     fertilizers.map(({ name, grams }) => {
       const kind = fertilizerKinds[name];
       const definition = kind ? { name, liquid: kind === "liquid" } : name;
-      return [name, units.formatDoseDisplay(Number(grams), definition), units.doseUnitDefinition(definition).symbol];
+      return [name, units.formatDoseDisplay(grams, definition), units.doseUnitDefinition(definition).symbol];
     }),
     [1],
   );
