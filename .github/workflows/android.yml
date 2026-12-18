@@ -11,6 +11,9 @@ on:
       - 'data/**'
       - 'assets/**'
       - 'scripts/restore_audit_tools.py'
+      - 'scripts/p0_mobile/**'
+      - 'scripts/build_offline_web.py'
+      - '.github/actions/restore-development-tools/**'
 
 permissions:
   contents: read
