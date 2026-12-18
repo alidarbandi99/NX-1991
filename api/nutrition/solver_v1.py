@@ -10,7 +10,8 @@ from fastapi import APIRouter, HTTPException
 from api.nutrition.payload_v1 import AcidCatalogueRequest
 from api.nutrition.payload_v1 import RecommendationRequest, SolveRequest, SolveResponse
 from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS
-from horticalc.nutrition.recommendation import solve_recipe_delivery
+from horticalc.nutrition.recommendation import solve_recipe_delivery, preview_ph_fits
+from horticalc.nutrition.stock_acid import AcidProduct
 from horticalc.nutrition.solver_history import record_solver_history
 from horticalc.nutrition.paths import resolve_layered_yaml_path, shipped_water_profiles_dir
 
@@ -84,6 +85,16 @@ def create_solver_router(
 
         return resolve_active_catalogue_references(recipe), water_profile_data
 
+
+    @router.post("/solve/ph-preview")
+    def ph_preview(payload: SolveRequest, product: AcidProduct, volumes_ml: list[Any], ph_range: list[Any]) -> dict:
+        if payload.stock_settings or payload.auto_stock_acid or payload.advisory_nutrient_bounds or payload.balance_farmer_draft or payload.evaluate_remedies:
+            raise HTTPException(status_code=422, detail="Only direct nutrient fits are supported")
+        recipe, water = _solve_inputs(payload)
+        try:
+            return preview_ph_fits(recipe, water, materials(), masses(), product, volumes_ml, ph_range)
+        except (ValueError, KeyError, OverflowError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @router.post("/solve/fertilizer-screen")
     def fertilizer_screen(payload: SolveRequest) -> dict:

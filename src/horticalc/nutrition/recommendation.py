@@ -597,3 +597,65 @@ def solve_recipe_delivery(recipe, water_profile, settings, *, stock_acid, evalua
             result.update(review_solved_delivery(recipe, result, settings, source, materials(), masses()))
         recipe["stock_settings"] = settings.model_dump()
     return recipe, result, water_profile
+
+
+def preview_ph_fits(recipe, water, ferts, mm, product, volumes_ml, ph_range):
+    """Refit nutrients for explicit acid trials using the existing solver and equilibrium only.
+
+    Adapted from the FlahaX ph_adjustment candidate workflow (Apache-2.0).
+    This is a finite comparison, never a global optimum or delivery approval.
+    """
+    from .solution_equilibrium import number
+
+    chemistry = recipe.get("solution_chemistry")
+    if not water or not recipe["targets"] or not chemistry or chemistry.get("measured_final_ph") is not None:
+        raise ValueError("Supply source water, nutrient targets and predictive solution chemistry")
+    if recipe["ph_adjuster_names"] or chemistry.get("allocate_solids"):
+        raise ValueError("Requires a dissolved-state preview without other pH corrections")
+    if not isinstance(ph_range, list) or len(ph_range) != 2:
+        raise ValueError("Supply a bounded pH interval")
+    low, high = (number(v, "pH limit", maximum=14) for v in ph_range)
+    if low > high or not 1 <= len(volumes_ml) <= 8:
+        raise ValueError("Supply ordered pH limits and one to eight explicit trial volumes")
+    volumes = sorted({number(v, "trial_ml") for v in volumes_ml} | {0.0})
+    name = product.matching_product(ferts, mm)
+    if not name or name in recipe["fixed_grams"] or name in recipe["fertilizers_allowed"]:
+        raise ValueError("Choose a matching catalogue acid outside the existing nutrient selection")
+    cap = ferts[name].solver_max_dose_per_l
+    if cap is not None and cap > 0 and max(volumes) > cap * recipe["liters"]:
+        raise ValueError("Trial exceeds the declared product limit")
+    trials = []
+    ranked = []
+    for volume in volumes:
+        trial = dict(recipe)
+        if volume:
+            trial.update(
+                fertilizers_allowed=[*recipe["fertilizers_allowed"], name],
+                fixed_grams={**recipe["fixed_grams"], name: volume},
+                ph_adjuster_names=[name],
+            )
+        result = solve_nutrition(trial, ferts=ferts, mm=mm, water_profile_data=water)
+        emitted = sum(row["grams"] for row in result["fertilizers"] if row["name"] == name)
+        if not math.isclose(emitted, volume, rel_tol=1e-10):
+            raise ValueError("Trial dose was not reconstructed")
+        diagnostics = result["nutrient_diagnostics"]
+        state = diagnostics.get("solution_chemistry") or {}
+        ph = state.get("ph")
+        within = (
+            state.get("status") == "screened" and state.get("ph_basis") == "closed_carbon_charge_balance"
+            and ph is not None and low <= ph <= high
+        )
+        fit = diagnostics["feasibility"].get("application_status")
+        row = {
+            "trial_ml": volume, "ph": ph, "ph_in_range": within, "nutrient_fit": fit,
+            "chemistry_status": state.get("status"), "reason": state.get("reason"),
+            "errors_mg_per_l": result["errors_mg_per_l"],
+            "supersaturated": sorted(k for k, v in state.get("all_phase_saturation_indices", {}).items() if v > 1e-7),
+        }
+        if within and fit == "verified_targets" and not row["supersaturated"] and not state["phase_coverage"]["unassessed"]:
+            ranked.append((farmer_fit_score(result), volume, len(trials)))
+        trials.append(row)
+    return {
+        "mode": "explicit_dissolved_trials", "product": name, "trials": trials,
+        "best_fit_index": min(ranked)[2] if ranked else None, "execution": False, "can_apply": False,
+    }
