@@ -1,19 +1,19 @@
 // Only public entry points are discoverable. Missing owners are skipped before
 // import. A broken dependency in an installed entry remains a visible error.
 const entries = [
-  ["settings", "mobileSettings", "settings.js"],
-  ["dashboard", "homeDashboard", "dashboard.js"],
-  ["atlas", "mobileAtlas", "mobile_atlas.js"],
-  ["water", "waterLab", "water_lab.js"],
-  ["soil", "soilTestDialog", "soil_workspace.js"],
-  ["tissue", "plantTissueDialog", "plant_tissue.js"],
-  ["climate", "climateModule", "index.js"],
-  ["industrial", "industrialEquipmentHost", "industrial_stock_workspace.js"],
-  ["nutrition", "nutritionOverview", "index.js"],
+  ["settings", "mobileSettings", "settings.js", ["display","shell","notifications","i18n","api"]],
+  ["dashboard", "homeDashboard", "dashboard.js", ["i18n","shell"]],
+  ["atlas", "mobileAtlas", "mobile_atlas.js", ["i18n","shell"]],
+  ["water", "waterLab", "water_lab.js", ["api","shell","i18n"]],
+  ["soil", "soilTestDialog", "soil_workspace.js", ["api","shell","i18n"]],
+  ["tissue", "plantTissueDialog", "plant_tissue.js", ["api","shell","i18n"]],
+  ["climate", "climateModule", "index.js", ["i18n","shell","api"]],
+  ["industrial", "industrialEquipmentHost", "industrial_stock_workspace.js", ["i18n","notifications"]],
+  ["nutrition", "nutritionOverview", "index.js", ["display","shell","notifications","i18n"]],
 ];
 
 export async function discoverWorkspaces(domains) {
-  return Promise.allSettled(entries.map(async ([name, root, entry]) => {
+  return Promise.allSettled(entries.map(async ([name, root, entry, services]) => {
     if (!document.getElementById(root)) return null;
     if (domains && !domains.includes(name)) return null;
     const url = new URL("./" + name + "/" + entry, import.meta.url);
@@ -22,6 +22,12 @@ export async function discoverWorkspaces(domains) {
     if (!response.ok) throw new Error(name + ": " + response.status);
     const { register } = await import(url.href);
     if (typeof register !== "function") throw new Error("Missing workspace entry: " + name);
-    return register;
+    return context => {
+      const scoped = Object.fromEntries(services.map(service => {
+        if (!(service in context)) throw new Error(name + ": missing service " + service);
+        return [service, context[service]];
+      }));
+      return register(Object.freeze(scoped));
+    };
   }));
 }
