@@ -12,7 +12,7 @@ from api.nutrition.payload_v1 import NutrientSolutionPayload, RecipePayload, Wat
 from horticalc.nutrition.data_io import resource_listing_loader
 from horticalc.nutrition.inventory_uncertainty import validate_inventory_options
 from horticalc.nutrition.nutrient_conversion import augment_water_profile_with_elements
-from horticalc.nutrition.nutrient_profiles import normalize_nutrient_solution_data, nutrient_solution_has_setup
+from horticalc.nutrition.nutrient_profiles import design_sonneveld_targets, normalize_nutrient_solution_data, nutrient_solution_has_setup
 from horticalc.nutrition.nutrition_water import normalize_water_profile
 from horticalc.nutrition.solution_chemistry import validate_solution_chemistry_schema
 from horticalc.nutrition.paths import (
@@ -88,6 +88,15 @@ def create_profiles_router(
         data["normalized_mg_per_l"] = augment_water_profile_with_elements(masses(), normalized)
         return data
 
+
+    @router.post("/nutrient-solutions/sonneveld/preview")
+    def preview_sonneveld(design: dict) -> dict:
+        """Preview only. Never persist or replace a target or authorize a dose."""
+        ensure_initialized()
+        try:
+            return design_sonneveld_targets(design, masses())
+        except (ValueError, OverflowError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @router.get("/nutrient-solutions")
     def nutrient_solutions() -> List[dict]:
