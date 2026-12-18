@@ -235,12 +235,16 @@
                 <input id="solverConfigRelativeWeighting" type="checkbox" />
                 <span data-i18n="solver.config.relativeWeighting">Relative weighting</span>
               </label>
-              <label class="toggle">
-                <input id="solverConfigNitrogenObjectiveMode" type="checkbox" checked />
-                <span data-i18n="solver.nTotalInsteadForms">N-total instead of N forms</span>
+              <label>
+                <span data-i18n="solver.nBasis">Nitrogen targets</span>
+                <select id="solverConfigNitrogenObjectiveMode" class="input-field">
+                  <option value="as_targets" data-i18n="solver.nAll">All declared targets</option>
+                  <option value="n_total_only" data-i18n="solver.nTotalInsteadForms">Total N only</option>
+                  <option value="n_forms_only" data-i18n="solver.nForms">N forms only</option>
+                </select>
               </label>
               <label class="toggle">
-                <input id="solverConfigSObjectiveEnabled" type="checkbox" />
+                <input id="solverConfigSObjectiveEnabled" type="checkbox" checked />
                 <span data-i18n="solver.sAsTarget">S as solver target</span>
               </label>
               <label>

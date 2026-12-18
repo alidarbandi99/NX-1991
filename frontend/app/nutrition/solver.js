@@ -145,7 +145,7 @@ let mounted = false;
 let solverIgnoredElements = new Set();
 
 const MASS_MODEL = "mass_nnls";
-const REPORT_ONLY_TARGETS = new Set(["Na", "Cl"]);
+const REPORT_ONLY_TARGETS = new Set();
 
 function setTargetPriorities(priorities = {}, ignoredElements = []) {
   solverIgnoredElements = new Set(Array.isArray(ignoredElements) ? ignoredElements : []);

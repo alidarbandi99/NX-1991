@@ -122,10 +122,9 @@ export function createNutritionCards({
     tile(formula,"fertilizer","gold","home-flask",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? formatDisplayList(selectedFertilizers.slice(0,2), i18n.getLocale())+(count>2?" +"+(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
     tile(formula, "economics", "gold", "home-flask", "—");
     tile(formula, "overrides", "purple", "cl-sliders", q("solverOverrideSummary").textContent || "—");
+    tile(formula, "advanced", "purple", "cl-sliders", i18n.t("solver.nBasis") + " · S");
     renderSolution(setup);
     renderTargetCards();
-    // Scientific controls are executed by the existing solver. Specialist
-    // inputs are reached via Settings; computed views belong to the report.
     if (activeRow) sectionRoot.querySelector(activeTarget
       ? `[data-target-element="${activeTarget}"]`
       : `[data-nutrition-action="${activeRow}"]`)?.focus({ preventScroll: true });

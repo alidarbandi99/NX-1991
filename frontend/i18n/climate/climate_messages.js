@@ -3,6 +3,10 @@ import engineeringMessages from "./climate_engineering_messages.js";
 
 export default {
   "en": {
+    "science.vpdSamples": "Learning requires 32 regular consecutive observations at 1–30 min intervals.",
+    "science.vpdForecast": "Local VPD estimate from last sample",
+    "science.vpdWithheld": "Estimate withheld",
+    "science.vpdValidation": "Mean absolute error of model / persistence",
     "science.netLeafCarbon": "Net leaf CO₂ over recorded intervals",
     "science.useLeafCurve": "Use calibrated leaf curve",
     ...workflowMessages.en,
@@ -154,6 +158,10 @@ export default {
     "science.lightSpectrum_calibrated": "Measured calibration"
   },
   "fa": {
+    "science.vpdSamples": "حداقل ۳۲ قرائت پیوسته با فاصله منظم ۱ تا ۳۰ دقیقه برای یادگیری لازم است.",
+    "science.vpdForecast": "برآورد محلی VPD از زمان آخرین نمونه",
+    "science.vpdWithheld": "دقت کافی برای نمایش ندارد",
+    "science.vpdValidation": "میانگین خطای مطلق مدل / ثابت ماندن مقدار قبلی",
     "science.netLeafCarbon": "تبادل خالص CO₂ برگ در بازه ثبت‌شده",
     "science.useLeafCurve": "استفاده از منحنی کالیبره‌شده برگ",
     ...workflowMessages.fa,
@@ -305,6 +313,10 @@ export default {
     "science.lightSpectrum_calibrated": "کالیبراسیون اندازه‌گیری‌شده"
   },
   "de": {
+    "science.vpdSamples": "Mindestens 32 regelmäßige Messungen im Abstand von 1–30 min erforderlich.",
+    "science.vpdForecast": "Lokale VPD-Schätzung ab letzter Messung",
+    "science.vpdWithheld": "Keine belastbare Schätzung",
+    "science.vpdValidation": "Mittlerer absoluter Fehler Modell / Persistenz",
     "science.netLeafCarbon": "CO₂-Nettobilanz des Blattes",
     "science.useLeafCurve": "Kalibrierte Blattkurve verwenden",
     ...workflowMessages.de,
@@ -456,6 +468,10 @@ export default {
     "science.lightSpectrum_calibrated": "Gemessene Kalibrierung"
   },
   "es": {
+    "science.vpdSamples": "Se necesitan 32 lecturas consecutivas regulares cada 1–30 min.",
+    "science.vpdForecast": "Estimación local de VPD desde la última lectura",
+    "science.vpdWithheld": "Sin estimación fiable",
+    "science.vpdValidation": "Error absoluto medio del modelo / persistencia",
     "science.netLeafCarbon": "CO₂ neto de la hoja",
     "science.useLeafCurve": "Usar curva foliar calibrada",
     ...workflowMessages.es,
@@ -607,6 +623,10 @@ export default {
     "science.lightSpectrum_calibrated": "Calibración medida"
   },
   "nl": {
+    "science.vpdSamples": "Minstens 32 opeenvolgende regelmatige metingen om de 1–30 min nodig.",
+    "science.vpdForecast": "Lokale VPD-schatting vanaf laatste meting",
+    "science.vpdWithheld": "Geen betrouwbare schatting",
+    "science.vpdValidation": "Gemiddelde absolute fout model / persistentie",
     "science.netLeafCarbon": "Netto CO₂ van het blad",
     "science.useLeafCurve": "Gebruik gekalibreerde bladcurve",
     ...workflowMessages.nl,
@@ -758,6 +778,10 @@ export default {
     "science.lightSpectrum_calibrated": "Gemeten kalibratie"
   },
   "zh": {
+    "science.vpdSamples": "学习至少需要32次连续等间隔读数，间隔1至30分钟。",
+    "science.vpdForecast": "从末次采样起的本地 VPD 估计",
+    "science.vpdWithheld": "估计可靠性不足",
+    "science.vpdValidation": "模型与维持上次读数的平均绝对误差",
     "science.netLeafCarbon": "叶片净二氧化碳交换",
     "science.useLeafCurve": "使用校准的叶片曲线",
     ...workflowMessages.zh,

@@ -19,7 +19,7 @@ import { mountLightPlanner } from "./climate_light_planner.js";
 import { mountClimateEngineering } from "./climate_engineering.js";
 import { mountClimateCloud } from "./climate_cloud.js";
 import { mountClimateSensors } from "./climate_sensors.js";
-import { climateMeasurementFields as fields, collectClimateReports, readClimateDayV1, climateDefaultReading, lightPairs } from "./climate_shared_context.js";
+import { climateMeasurementFields as fields, collectClimateReports, journalClimateObservations, readClimateDayV1, climateDefaultReading, lightPairs } from "./climate_shared_context.js";
 import { createClimateSession } from "./climate_session.js";
 import { mountApprovedSettings } from "./climate_approved_settings.js";
 import { storageGet, storageSet } from "../storage.js";
@@ -319,9 +319,14 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       dayReport = data;
       renderHistory(data);
       if(data.entries.length>1){
-        const observations=data.entries.map(({reading,light_snapshot})=>({timestamp:reading.timestamp,zone_id:reading.zone_id,sensor_id:reading.station_id||"manual-journal",air_temp_c:reading.air_temp_c,rh_percent:reading.rh_percent,...(Number.isFinite(light_snapshot?.inside?.ppfd_umol_m2_s)?{ppfd_umol_m2_s:light_snapshot.inside.ppfd_umol_m2_s}:{})}));
+        const { observations } = journalClimateObservations(data.entries);
+        observations.forEach((row, i) => {
+          const ppfd = data.entries[i].light_snapshot?.inside?.ppfd_umol_m2_s;
+          if (Number.isFinite(ppfd)) row.ppfd_umol_m2_s = ppfd;
+        });
         void api.postJson("/climate/analyze",{data:{observations}},t("invalid")).then(result=>{
           if(revision!==journalRevision||dayReport!==data)return;
+          data.learning=result.streams?.[0]?.vpd_learning;
           const daily=result.streams?.[0]?.daily?.find(row=>row.local_date===day);
           data.dli_mol_m2_day=daily?.dli_mol_m2_day??null;
           data.light_time_coverage_fraction=daily?.light_time_coverage_fraction??null;
@@ -421,7 +426,14 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   const getReading = () => session.report?.reading;
   lightPicker = mountLightPlanner({ api, i18n, exportReport, getReading, getSnapshot: () => session.report?.light_snapshot });
   engineeringTools = mountClimateEngineering({ api, i18n, exportReport, getReading });
-  cloud = mountClimateCloud({ api, i18n, getReading:()=> (session.report||savedDashboardReport)?.reading, getLocalExpert: () => (session.report||savedDashboardReport)?.expert, getLocalReport:()=> session.report||savedDashboardReport, openReadings: () => openOverviewDetail("readings") });
+  cloud = mountClimateCloud({ api, i18n, getReading:()=> (session.report||savedDashboardReport)?.reading, getLocalExpert: () => (session.report||savedDashboardReport)?.expert, getLocalReport:()=> session.report||savedDashboardReport,
+    getLearning: reading => {
+      const last = dayReport?.entries?.at(-1)?.reading;
+      if (!last || !reading || last.timestamp !== reading.timestamp || last.zone_id !== reading.zone_id ||
+          (last.station_id ?? null) !== (reading.station_id ?? null) || last.air_temp_c !== reading.air_temp_c ||
+          last.rh_percent !== reading.rh_percent || last.leaf_temp_c !== reading.leaf_temp_c) return null;
+      return dayReport.learning;
+    }, openReadings: () => openOverviewDetail("readings") });
   const sensorTool = mountClimateSensors({ api, i18n, exportReport });
   session.subscribe(reading => {
     cloud.invalidate();

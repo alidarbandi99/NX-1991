@@ -1,3 +1,4 @@
+import { renderVpdLearning } from "./climate_sensors.js";
 import { numberFormatter } from "../formatting.js";
 import { renderExpert, appendExpertAction } from "./climate_reading_view.js";
 import { createElement } from "../dom.js";
@@ -7,7 +8,7 @@ import { textReportPdf } from "./climate_report_pdf.js";
 import { cloudReports } from "./report_archive.js";
 import { settingsLabel } from "./climate_v4_messages.js";
 import { manualReadingContext } from "./climate_shared_context.js";
-export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLocalReport, openReadings }) {
+export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLocalReport, getLearning, openReadings }) {
   const root = document.getElementById("climateCloudForm");
   const t = key => i18n.t("science." + key);
   const el = (tag, text) => createElement(tag, undefined, text || undefined);
@@ -66,6 +67,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
       renderExpert(report.local_expert, output, t, nf.format, el);
       if (report.local_expert.required_measurements.includes("leaf_temp_c")) output.append(el("p",t("leaf_missing")));
     }
+    renderVpdLearning(report.vpd_learning, output, t, nf);
     if (report.cloud_failed) output.append(el("p",t("cloud_unavailable")));
     else if (!report.local_only && !report.reviews.length && !report.local_expert?.actions.length) output.append(el("p",t("cloudNoActions")));
     for (const row of report.reviews) {
@@ -80,7 +82,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     if(report)return;
     const local=getLocalReport?.();
     if(!local){status.textContent=t("cloudNeedReading");enter.hidden=false;return;}
-    report={local_expert:local.expert,farmer_advice_fa:local.farmer_advice_fa,reviews:[],agreement:null,local_only:true};
+    report={vpd_learning:getLearning?.(local.reading),local_expert:local.expert,farmer_advice_fa:local.farmer_advice_fa,reviews:[],agreement:null,local_only:true};
     readingContext=manualReadingContext(local.reading);
     status.textContent=i18n.t("climateUi.report.localAnalysis");
     render();

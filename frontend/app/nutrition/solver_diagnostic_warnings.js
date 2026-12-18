@@ -44,11 +44,15 @@ export function diagnosticWarningLines(result, t, formatNutrient, { farmerReport
   if (["infeasible", "undetermined", "undetermined_missing_water"].includes(feasibility.status)) {
     lines.push(t(`solver.diagnostic.${feasibility.status}`));
   }
+  if (feasibility.conflicting_constraints?.length) {
+    lines.push(t("solver.diagnostic.conflict") + " · " + feasibility.conflicting_constraints.join(" / "));
+  }
   for (const warning of feasibility.warnings || []) {
     if (warning.code === "targets_incompatible") continue;
     lines.push(t(`solver.diagnostic.${warning.code}`, {
-      element: warning.element,
-      amount: formatNutrient(warning.amount_mg_per_l),
+      element: warning.element ?? warning.phase ?? "",
+      amount: formatNutrient(warning.amount_mg_per_l ?? warning.ph ?? warning.meq_per_l ?? warning.limit_mg_per_l ?? 0),
+
     }));
   }
   return lines;

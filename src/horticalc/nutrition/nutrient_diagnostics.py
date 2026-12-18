@@ -214,6 +214,7 @@ def assess_target_feasibility(
     unknown = []
     checks = {}
     target_deviations = []
+    labels = []
     for i, key in enumerate(keys):
         row = rows[key]
         target = row["target_mg_per_l"]
@@ -246,6 +247,7 @@ def assess_target_feasibility(
             if known:
                 inequalities.append(-variable[i])
                 rhs.append(base - max(0.0, target - tolerance))
+        labels.extend([key] * (len(rhs) - len(labels)))
         if row["water_prevents_exact_target"] or (upper is not None and water > upper):
             amount = row["water_excess_mg_per_l"] if row["water_prevents_exact_target"] else water - upper
             warnings.append({"code": "water_excess", "element": key, "amount_mg_per_l": amount})
@@ -280,6 +282,7 @@ def assess_target_feasibility(
         }
 
     if dose_constraints is not None:
+        labels.extend(dose_constraints.labels)
         inequalities.extend(dose_constraints.matrix)
         rhs.extend(dose_constraints.rhs)
     coefficients = np.asarray(inequalities).reshape(len(rhs), variable.shape[1])
@@ -318,8 +321,30 @@ def assess_target_feasibility(
                     economic_weights.extend(weights.tolist())
     if status == "feasible" and unknown:
         status = "undetermined_missing_water"
+    conflict = []
     if status == "infeasible":
         warnings.append({"code": "targets_incompatible"})
+        # Deletion filter on the actual feasibility matrix. A single
+        # irreducible conflict explains an impossible request without
+        # weakening a dose cap or changing the emitted recipe.
+        if len(labels) == len(rhs):
+            keep = np.ones(len(labels), dtype=bool)
+            groups = np.asarray(labels)
+            for label in dict.fromkeys(labels):
+                subset = keep & (groups != label)
+                if not subset.any():
+                    break
+                if variable.shape[1]:
+                    check_fit = linprog(
+                        np.zeros(variable.shape[1]), A_ub=coefficients[subset], b_ub=limits_rhs[subset],
+                        bounds=[(0, cap) for cap in limits], method="highs",
+                    )
+                    impossible = check_fit.status == 2
+                else:
+                    impossible = np.any(limits_rhs[subset] < 0)
+                if impossible:
+                    keep = subset
+            conflict = list(dict.fromkeys(groups[keep].tolist()))
     result_matches_targets = not target_deviations and all(check["status"] == "within" for check in checks.values())
     certificate = status
     if status == "feasible" and not result_matches_targets:
@@ -327,6 +352,7 @@ def assess_target_feasibility(
     return {
         "status": status,
         "linear_status": certificate,
+        "conflicting_constraints": conflict,
         "result_matches_targets": result_matches_targets,
         "application_status": "verified_targets" if status == "feasible" and result_matches_targets else "draft_only",
         "warnings": warnings,

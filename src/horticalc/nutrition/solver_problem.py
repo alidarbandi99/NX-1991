@@ -163,6 +163,7 @@ class _DoseConstraints:
     rhs: np.ndarray
     scales: np.ndarray
     seed: np.ndarray | None
+    labels: tuple[str, ...] = ()
 
     def accepts(self, doses: np.ndarray) -> bool:
         return bool(np.all(self.matrix @ doses <= self.rhs + 1e-8 * self.scales))
@@ -189,11 +190,12 @@ def _declared_dose_constraints(problem: _PreparedProblem) -> _DoseConstraints | 
     )
     base = full @ problem.fixed_weights + np.array([problem.water_elements_mg_l.get(key, 0.0) for key in keys])
     variable = full[:, problem.variable_mask]
-    rows, rhs, scales = [], [], []
+    rows, rhs, scales, labels = [], [], [], []
     for i, key in enumerate(keys):
         for side, sign in (("maximum", 1.0), ("minimum", -1.0)):
             if side in scope[key]:
                 limit = scope[key][side]
+                labels.append(f"{key} {'≤' if side == 'maximum' else '≥'} {limit:g} mg/L")
                 rows.append(sign * variable[i])
                 rhs.append(sign * (limit - base[i]))
                 scales.append(max(1.0, limit))
@@ -201,6 +203,7 @@ def _declared_dose_constraints(problem: _PreparedProblem) -> _DoseConstraints | 
     nitrogen = _build_matrix(problem.allowed, problem.molar_masses, ["N_total", *MAX_N_FRACTIONS], problem.liters)
     water_n = problem.water_elements_mg_l
     for (form, share), vector in zip(MAX_N_FRACTIONS.items(), nitrogen[1:], strict=True):
+        labels.append(f"{form} ≤ {share:.0%} N")
         row = vector - share * nitrogen[0]
         rows.append(row[problem.variable_mask])
         rhs.append(share * water_n.get("N_total", 0) - water_n.get(form, 0) - row @ problem.fixed_weights)
@@ -241,7 +244,7 @@ def _declared_dose_constraints(problem: _PreparedProblem) -> _DoseConstraints | 
         if not fit.success and fit.status != 2:
             raise ValueError(f"Nutrient constraint feasibility could not be determined: {fit.message}")
         seed = np.clip(fit.x, 0.0, caps) if fit.success else None
-    result = _DoseConstraints(matrix, rhs, scales, seed)
+    result = _DoseConstraints(matrix, rhs, scales, seed, tuple(labels))
     if seed is not None and not result.accepts(seed):
         raise ValueError("Nutrient constraint feasibility certificate failed independent review")
     return result

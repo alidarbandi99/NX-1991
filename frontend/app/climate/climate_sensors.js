@@ -5,6 +5,21 @@ import { referenceBars, reportVisuals } from "./climate_visuals.js";
 import { copyClimatePanel, printFarmerReport } from "./climate_reports.js";
 import { journalClimateObservations } from "./climate_shared_context.js";
 
+export function renderVpdLearning(model, output, t, nf) {
+  if (!model || model.status === "stale") return;
+  if (!Object.keys(model.models).length) {
+    output.append(node("p", undefined, t("vpdSamples")));
+    return;
+  }
+  output.append(node("p", undefined, t("vpdForecast") + " · " + model.as_of + " + " + nf.format(model.horizon_minutes) + " min"));
+  for (const [key, row] of Object.entries(model.models)) {
+    const estimate = Number.isFinite(row.estimate_kpa) ? nf.format(row.estimate_kpa) + " kPa" : t("vpdWithheld");
+    output.append(node("p", undefined, t(key) + " · " + estimate));
+    output.append(node("p", undefined, t("vpdValidation") + " · " +
+      nf.format(row.mae_kpa) + " / " + nf.format(row.persistence_mae_kpa) + " kPa · n = " + nf.format(row.validation_steps)));
+  }
+}
+
 export function mountClimateSensors({ api, i18n, exportReport }) {
   const root=document.getElementById("climateSensorsForm");
   const t=key=>i18n.t("science."+key);
@@ -48,6 +63,7 @@ export function mountClimateSensors({ api, i18n, exportReport }) {
       output.append(node("h3",undefined, s.zone_id+" / "+s.sensor_id));
       output.append(node("p",undefined, t("sensorSamples")+": "+s.samples+" | "+s.latest.timestamp));
       output.append(node("p",undefined, t("sensor_"+s.timeliness_status)));
+      renderVpdLearning(s.vpd_learning, output, t, nf);
       metric("sensorAge",s.latest_age_minutes,"min");
       metric("air_temp_c",s.latest.air_temp_c,"°C");
       metric("rh_percent",s.latest.rh_percent,"%");

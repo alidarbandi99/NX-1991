@@ -175,6 +175,10 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
       transfer(q("solverUreaToggle").closest("label"));
       transfer(q("solverConfigRelativeWeighting").closest(".rail-config-grid"));
       transfer(q("solverConfigResetDefaults"));
+      const bounds = node("details", "nutrition-report-section");
+      bounds.append(node("summary", "", t("documentedLimits")));
+      body.append(bounds);
+      transfer(q("solverNutrientLimitsTable"), bounds);
       addPanelButton(t("apply"), closePanel, true);
     },
     economics() {
@@ -349,7 +353,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
     if (!key) return;
     if (key === "calculate") {
       if (running) return;
-      if(!Object.entries(solver.targets).some(([k,v])=>!["Na","Cl"].includes(k)&&Number.isFinite(v))){open("formula",t("chooseFormulaFirst"));return;}
+      if(!Object.values(solver.targets).some(Number.isFinite)){open("formula",t("chooseFormulaFirst"));return;}
       const automatic = q("solverAutoRecommend").checked;
       if(!automatic&&!solver.allowedFertilizers.length){open("fertilizer",t("chooseFertilizerFirst"));return;}
       running = true;

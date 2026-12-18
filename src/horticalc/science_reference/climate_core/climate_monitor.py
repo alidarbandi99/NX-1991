@@ -266,6 +266,63 @@ def _daily_group(items: list[dict], *, max_gap_s: float, min_coverage: float,
     return results
 
 
+def _learn_vpd(rows, gap_minutes, stale):
+    """Fit one-step autoregression on consecutive VPD increments per sensor.
+
+    Use a chronological holdout against persistence before refitting. No
+    extrapolation across gaps, missing readings or a change of cadence.
+    """
+    if stale:
+        return {"status": "stale", "models": {}}
+    models = {}
+    if len(rows) < 32:
+        return {"status": "insufficient", "models": {}}
+    step = (rows[-1]["_timestamp"] - rows[-2]["_timestamp"]).total_seconds()
+    if not 60 <= step <= min(gap_minutes, 30) * 60:
+        return {"status": "irregular", "models": {}}
+
+    def fit(changes):
+        x, y = changes[:-1], changes[1:]
+        mx, my = sum(x) / len(x), sum(y) / len(y)
+        variance = sum((v - mx) ** 2 for v in x)
+        slope = sum((a - mx) * (b - my) for a, b in zip(x, y, strict=True)) / (variance + 1e-8)
+        return slope, my - slope * mx
+
+    for key in ("air_vpd_kpa", "leaf_vpd_kpa"):
+        series = []
+        previous = None
+        for row in reversed(rows[-192:]):
+            value = (row["physics"] or {}).get(key)
+            if value is None or (previous and abs((previous - row["_timestamp"]).total_seconds() - step) > step * 0.05):
+                break
+            previous = row["_timestamp"]
+            series.append(value)
+        if len(series) < 32:
+            continue
+        series.reverse()
+        changes = [b - a for a, b in zip(series[:-1], series[1:], strict=True)]
+        split = len(changes) - max(8, len(changes) // 4)
+        slope, bias = fit(changes[:split])
+        errors = [abs(changes[i] - (bias + slope * changes[i-1])) for i in range(split, len(changes))]
+        mae = sum(errors) / len(errors)
+        baseline = sum(map(abs, changes[split:])) / len(errors)
+        slope, bias = fit(changes)
+        change = bias + slope * changes[-1]
+        estimate = series[-1] + change
+        reliable = (baseline > 1e-6 and mae < 0.9 * baseline and abs(slope) <= 1
+                    and abs(change) <= max(map(abs, changes)) + 1e-9 and (key != "air_vpd_kpa" or estimate >= 0))
+        models[key] = {
+            "samples": len(series), "validation_steps": len(errors), "mae_kpa": mae,
+            "persistence_mae_kpa": baseline, "estimate_kpa": estimate if reliable else None,
+            "status": "validated_on_recent_history" if reliable else "withheld",
+        }
+    return {
+        "status": "evaluated" if models else "insufficient", "models": models,
+        "as_of": rows[-1]["timestamp"], "horizon_minutes": step / 60,
+        "method": "AR(1) increments with intercept", "automatic_control": False,
+    }
+
+
 def climate_capabilities() -> dict:
     return {
         "version": "0.3.20", "mode": "scientific_climate_observation_and_decision_support",
@@ -372,6 +429,7 @@ def analyze_climate_timeseries(data: dict) -> dict:
             warnings.append("no_crop_stage_specific_reference_thresholds_provided")
         streams.append({"zone_id": zone, "sensor_id": sensor, "samples": len(rows),
                         "latest": latest,
+                        "vpd_learning": _learn_vpd(rows, gap_minutes, timely == "stale"),
                         "series": [{"timestamp": row["timestamp"],
                                     **{key: row.get(key) for key in ALLOWED_NUMERICS},
                                     "air_vpd_kpa": (row["physics"] or {}).get("air_vpd_kpa"),
