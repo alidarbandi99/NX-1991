@@ -16,6 +16,13 @@ const hasMessage = (object, key) => own(object, key) && typeof object[key] === "
 const localizedLabels = new Map(Object.entries(structuredLabels).map(([locale, banks]) => [
   locale, Object.freeze({ ...banks }),
 ]));
+// Owners may register their own structured translation banks without a runtime import.
+export function registerStructuredLabels(banks) {
+  for (const [locale, values] of Object.entries(banks)) {
+    localizedLabels.set(locale, Object.freeze({ ...localizedLabels.get(locale), ...values }));
+  }
+}
+
 export function labelsFor(locale = currentLocale) {
   return localizedLabels.get(languageCode(locale)) ?? localizedLabels.get(DEFAULT_LOCALE);
 }
