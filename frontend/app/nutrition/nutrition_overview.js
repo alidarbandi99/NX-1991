@@ -379,10 +379,19 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
   }
   const observer = new window.MutationObserver(queueRefresh);
   for (const id of ["profileSelect","solverTargetsTable","solverAllowedCount","solverOverrideSummary","solverTargetsResultsTable","profileName","cropProfileFilters","waterProfileSelect"]) {
-    observer.observe(q(id),{ childList:true,subtree:true,characterData:true });
+    const target = q(id);
+    if (target) observer.observe(target,{ childList:true,subtree:true,characterData:true });
   }
-  document.addEventListener("input",event => { if (!root.contains(event.target) || panel.contains(event.target)) queueRefresh(); });
-  document.addEventListener("change",event => { if (!root.contains(event.target) || panel.contains(event.target)) queueRefresh(); });
+  // Only edits inside Nutrition-owned workspace roots can refresh this view.
+  // Transferred controls live inside its detail panel while it is open.
+  const ownerRoots = document.querySelectorAll('[data-workspace-owner="nutrition"], [data-module-name="nutrition"]');
+  const onOwnerEdit = event => {
+    if (!root.contains(event.target) || panel.contains(event.target)) queueRefresh();
+  };
+  for (const ownerRoot of ownerRoots) {
+    ownerRoot.addEventListener("input", onOwnerEdit);
+    ownerRoot.addEventListener("change", onOwnerEdit);
+  }
   i18n.onLocaleChange(() => {
     if (panel.hidden) { queueRefresh(); return; }
     const key = panel.dataset.navigationKey;

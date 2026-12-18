@@ -7,7 +7,7 @@ import { appendAcidTransfer, createAcidReceiptView, renderStockAcidControls, pre
 import { qs, qsa, createTextElement } from "../dom.js";
 import { renderLiquidControls } from "./stock_liquid_view.js";
 import { renderManualAssignments, renderTankSettingsFields } from "./stock_manual_setup_view.js";
-import { numericDraft, formatDisplayList, formatDisplayPrecision, roundDisplaySignificant } from "../formatting.js";
+import { numericDraft, formatDisplayList, formatDisplayPrecision, roundDisplaySignificant, numberFormatter } from "../formatting.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 import { renderManualECObservations, renderBatchReview } from "./stock_inventory_view.js";
 import { instructionKeys, readingSources, findingText, stockAmount, stockVolumeValue, volume, batchDose, stockPreparationRows, separateItems, stockSolubilityDetails, preparationSummaryLines, buildStockClipboardText } from "./stock_report_model.js";
@@ -169,6 +169,8 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     modeControl.value = settings.mode || "legacy";
     // Keep a restored two-tank multi layout intact, but do not offer it for new choices.
     const tankCount = Object.keys(settings.tanks).length;
+    const countFormat = numberFormatter(i18n.getLocale(), {useGrouping:false});
+    for (const option of countControl.options) option.textContent = countFormat.format(Number(option.value));
     const legacyTwo = countControl.querySelector('option[value="2"]');
     legacyTwo.hidden = !(settings.mode === "multi" && tankCount === 2);
     legacyTwo.disabled = true;
@@ -575,7 +577,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       event.preventDefault();
       readingSources.forEach(({ url }) => window.open(url, "_blank", "noopener,noreferrer"));
     });
-    document.addEventListener("copy", (event) => {
+    panel.addEventListener("copy", (event) => {
       const selection = window.getSelection();
       if (!opened || !active || !event.clipboardData || !selection?.rangeCount
         || document.activeElement?.matches("input, textarea") || !selection.getRangeAt(0).intersectsNode(panel)) return;

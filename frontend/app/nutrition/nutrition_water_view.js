@@ -4,6 +4,7 @@ import { waterInputUnits } from "./recipe_units.js";
 import { createElement as node, createButton, bindCheckboxProjection, commitControlEdit } from "../dom.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { localeDirection } from "../../i18n/runtime.js";
+import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
 
 export function createNutritionWaterViews({
   q, body, cleanup, closePanel, transfer, addPanelButton, t, i18n,
@@ -39,9 +40,17 @@ export function createNutritionWaterViews({
     let revision = 0;
     const invalidate = () => { revision++; result.replaceChildren(); };
     cleanup.push(invalidate);
-    panel.addEventListener("input", event => {
+    // A changed water field, selected file or confirmation invalidates the
+    // displayed preview as well as an in-flight request.
+    const onDraftEdit = event => {
       if (event.target !== check) check.checked = false;
       invalidate();
+    };
+    body.addEventListener("input", onDraftEdit);
+    body.addEventListener("change", onDraftEdit);
+    cleanup.push(() => {
+      body.removeEventListener("input", onDraftEdit);
+      body.removeEventListener("change", onDraftEdit);
     });
     const forms = {};
     const extra = node("div");
@@ -89,25 +98,35 @@ export function createNutritionWaterViews({
       try {
         if (!check.checked) throw new Error(text("confirm"));
         const evidence = { confirmed: true, credits: [] };
+        const selectedFiles = new Set();
         for (const {group,file} of Object.values(forms)) {
           if (group.hidden) continue;
           const sample = file.files[0];
           if (!sample || sample.size > 2000000) throw new Error(text("invalid"));
-          const data = JSON.parse(await sample.text());
+          const contents = await sample.text();
           if (ticket !== revision) return;
-          evidence.credits.push(readBatchCredits(data));
+          // Reject the same selected file in both independent slots. The
+          // numerical file format itself remains unchanged.
+          const identity = JSON.stringify([sample.name, sample.size, sample.lastModified, contents]);
+          if (selectedFiles.has(identity)) throw new Error(text("invalid"));
+          selectedFiles.add(identity);
+          evidence.credits.push(readBatchCredits(JSON.parse(contents)));
         }
+        if (!evidence.credits.length) throw new Error(text("invalid"));
         const report = await solver.previewBudget(evidence);
         if (ticket !== revision) return;
         const budget = report.nutrient_diagnostics.reviewed_budget;
         const format = numberFormatter(i18n.getLocale(),{maximumSignificantDigits:6});
-        result.append(node("p","",text("draft")+" · "+format.format(report.liters)+" L · "+report.nutrient_diagnostics.feasibility.status));
+        const fmt = value => Number.isFinite(value) ? format.format(value) : "—";
+        const statusKey = "assay.status." + report.nutrient_diagnostics.feasibility.status;
+        const status = i18n.t(statusKey, {}, {optional:true});
+        result.append(node("p","",text("draft")+" · "+fmt(report.liters)+" L"+(status === statusKey ? "" : " · "+status)));
         result.append(node("p","",text("columns")+" (mg/L)"));
         for (const [key,original] of Object.entries(budget.original_mg_per_l)) {
-          const values = [original, budget.replacement_mg_per_l[key] ?? 0, budget.remaining_mg_per_l[key], report.achieved_elements_mg_per_l[key] ?? 0];
-          result.append(node("p","",key+" · "+values.map(v=>format.format(v)).join(" / ")));
+          const values = [original, budget.replacement_mg_per_l[key] ?? 0, budget.remaining_mg_per_l[key], report.achieved_elements_mg_per_l?.[key]];
+          result.append(node("p","",key+" · "+values.map(fmt).join(" / ")));
         }
-        for (const warning of report.nutrient_diagnostics.feasibility.warnings) result.append(node("p","",[warning.element,warning.code].filter(Boolean).join(" · ")));
+        for (const warning of diagnosticWarningLines(report, i18n.t, fmt)) result.append(node("p","",warning));
         for (const dose of report.fertilizers) result.append(node("p","",dose.name+" · "+solver.formatBudgetDose(dose)));
       } catch {
         if (ticket === revision) result.textContent = text("invalid");
