@@ -100,6 +100,11 @@ const values = {
 // Shared workspace and report captions, keyed independently of language and layout.
 
 const workspaceRows = [
+  ["report.parameter","Parameter","پارامتر","Parameter","Parámetro","Parameter","参数"],
+  ["report.value","Value","مقدار","Wert","Valor","Waarde","数值"],
+  ["report.target","Target range","محدوده مطلوب","Zielbereich","Rango objetivo","Streefbereik","目标范围"],
+  ["report.high","High range","محدوده بالا","Hoher Bereich","Rango alto","Hoog bereik","高值范围"],
+  ["report.issueDate","Issue date","تاریخ صدور","Ausstellungsdatum","Fecha de emisión","Afgiftedatum","签发日期"],
   ["meaning.ECw", "Conductivity reflects dissolved salts. Consider crop sensitivity and soil drainage.", "هدایت الکتریکی نشان‌دهنده مقدار کل نمک‌های محلول است. حساسیت محصول و زهکشی خاک در ارزیابی اثر شوری اهمیت دارد.", "Die Leitfähigkeit zeigt die Salzbelastung an. Kulturverträglichkeit und Drainage beachten.", "La conductividad refleja las sales disueltas. Considere la sensibilidad del cultivo y el drenaje.", "Geleidbaarheid weerspiegelt opgeloste zouten. Let op gewasgevoeligheid en drainage.", "电导率反映可溶性盐含量。请结合植物耐盐性和土壤排水状况判断。"],
   ["meaning.pH", "Water pH describes acidity. Check alkalinity and bicarbonate before adjustment.", "این شاخص واکنش آب را نشان می‌دهد. برای بررسی نیاز به اصلاح آب، قلیائیت و بی‌کربنات را نیز باید در نظر گرفت.", "Der pH-Wert beschreibt den Säuregrad. Vor der Korrektur Alkalinität und Hydrogencarbonat prüfen.", "El pH indica la acidez. Revise la alcalinidad y el bicarbonato antes de ajustar.", "De pH geeft de zuurgraad aan. Controleer alkaliniteit en bicarbonaat vóór correctie.", "pH 反映水的酸碱性。调整前请检查碱度和碳酸氢盐。"],
   ["meaning.HCO3", "Bicarbonate buffers pH and may cause deposits in drippers when calcium and pH are high.", "بی‌کربنات در ظرفیت بافری آب نقش دارد و می‌تواند در حضور کلسیم و با افزایش پی‌اچ، زمینه رسوب در قطره‌چکان را فراهم کند.", "Hydrogencarbonat puffert den pH-Wert. Bei hohem pH und Calcium können Tropfer verkalken.", "El bicarbonato amortigua el pH. Con calcio y pH altos puede formar depósitos en los goteros.", "Bicarbonaat buffert de pH. Bij veel calcium en hoge pH kan kalk in druppelaars ontstaan.", "碳酸氢盐起缓冲作用。高钙和高 pH 条件下，滴头可能结垢。"],
