@@ -239,3 +239,64 @@ def compute_ec(
         "coverage": coverage,
         "atc": atc,
     }
+
+
+# Experimental dissolved EC25 adapted from FlahaX irrigation_ec.py (Apache-2.0).
+# Copyright 2026 Flaha, Rafat A. Al Khashan. McCleskey 2012, doi:10.1016/j.gca.2011.10.031.
+# Additional species only. Keep the existing analytical ion calculation unchanged.
+_SPECIES_NAMES = {"Ca+2":"Ca2+","Mg+2":"Mg2+","SO4-2":"SO4^2-","CO3-2":"CO3^2-"}
+_EXTRA_SPECIES = {
+    "H+": McCleskeyParams((-0.01414, 5.355, 224.2), (-0.00918, 1.842, 39.23), 0.3, 1),
+    "OH-": McCleskeyParams((0.003396, 2.925, 121.3), (0.00933, 0.1086, 35.9), 0.01, -1),
+    "Cu+2": McCleskeyParams((0.00818, 1.939, 53.26), (0.0292, 6.745, 151.5), 8, 2),
+    "Fe+2": McCleskeyParams((0.009939, 1.878, 54.8), (0.03997, 3.217, 164.5), 4, 2),
+    "Fe+3": McCleskeyParams((0.02077, 4.39, 82.42), (-0.09676, 20.76, -22.18), 4, 3),
+    "Mn+2": McCleskeyParams((0.01275, 2.109, 46.19), (0.1071, 9.023, 135.4), 7.6, 2),
+    "Zn+2": McCleskeyParams((0.01249, 1.912, 48.2), (0.08284, 5.188, 75.73), 7, 2),
+    "KSO4-": McCleskeyParams((-0.002439, 4.253, 129.7), (-0.01576, 6.21, 146.8), 1.3, -1),
+    "NaSO4-": McCleskeyParams((0.002309, 5.459, 219.2), (0.01454, 5.193, 253.6), 0.5, -1),
+    "HSO4-": McCleskeyParams((0.000927, 0.8337, 29.56), (0.02887, 0.873, 36.25), 7, -1),
+    "NaCO3-": McCleskeyParams((0.00336, 3.845, 89.51), (0.00061, 6.387, 141.7), 2, -1),
+}
+# Pethybridge et al., doi:10.1007/s10953-005-9003-z, Table III.
+# FlahaX conductivity_mccleskey2012.json fit, commit 329c1f2f6a3be0111a9470dced082f799d1f300d.
+_PHOSPHATE_25 = {
+    "H2PO4-": (31.73003871836935, 35.926250844829724, 1.5),
+    "HPO4-2": (109.66888196632331, 238.88806889506296, 1.5),
+}
+
+
+def dissolved_ec25(state, charges):
+    """Use the existing equilibrium solution before solids allocation, without another solve."""
+    strength = state.ionic_strength
+    root = math.sqrt(strength)
+    contributions, missing = {}, {}
+    for name, amount in state.species.items():
+        charge = charges[name]
+        if not charge or amount <= 1e-12:
+            continue
+        row = MCCLESKEY_PARAMS.get(_SPECIES_NAMES.get(name, name)) or _EXTRA_SPECIES.get(name)
+        if row:
+            coefficient = _mccleskey_k(row, 25.0, strength)
+        elif name in _PHOSPHATE_25 and strength <= 0.013955009630132749:
+            base, slope, factor = _PHOSPHATE_25[name]
+            coefficient = base - slope * root / (1 + factor * root)
+        else:
+            missing[name] = abs(charge) * amount
+            continue
+        if not math.isfinite(coefficient) or coefficient < 0:
+            return {"status": "unsupported_coefficient", "species": name}
+        contributions[name] = coefficient * amount
+    subtotal = math.fsum(contributions.values())
+    # Assumed conductivity per unit charge, not a physical guarantee.
+    allowance = math.fsum({"H2PO4-": 36.0, "HPO4-2": 57.0}.get(k, 80.0) * v for k, v in missing.items())
+    if not math.isfinite(subtotal + allowance):
+        return {"status": "unsupported_range"}
+    return {
+        "status": "experimental_range" if missing else "experimental_estimate",
+        "basis": "dissolved_before_phase_allocation_25C",
+        "ec25_ms_cm": None if missing else subtotal,
+        "assumption_range_ms_cm": [subtotal, subtotal + allowance],
+        "missing_charge_eq_per_kg": missing,
+        "contributions_ms_cm": contributions,
+    }

@@ -875,7 +875,8 @@ SCREEN_PHASES = ("Calcite", "Gypsum", "CaHPO4:2H2O")
 
 
 def assess_solution(
-    totals, *, temperature_c, measured_ph=None, residual_charge=0.0, allocate_solids=False, phase_scope="selected"
+    totals, *, temperature_c, measured_ph=None, residual_charge=0.0, allocate_solids=False, phase_scope="selected",
+    species_ec=False,
 ):
     """Screen before allocating selected or all supported phases simultaneously."""
     if phase_scope not in ("selected", "all_supported"):
@@ -942,6 +943,14 @@ def assess_solution(
         "model_limitations": result.model_limitations,
         "numerical_diagnostics": result.numerical_diagnostics,
     }
+    if species_ec:
+        from .ec import dissolved_ec25
+
+        if temperature_c != 25 or abs(residual_charge) > 1e-12 or abs(result.charge_balance) > 1e-9:
+            report["species_ec25"] = {"status": "requires_balanced_25C_state"}
+        else:
+            charges = {row["name"]: row["charge"] for row in chemistry()["aqueous"]}
+            report["species_ec25"] = dissolved_ec25(result, charges)
     if allocate_solids:
         enabled = tuple(all_indices) if phase_scope == "all_supported" else SCREEN_PHASES
         try:

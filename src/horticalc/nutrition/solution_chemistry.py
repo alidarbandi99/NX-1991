@@ -33,6 +33,7 @@ def validate_solution_chemistry_schema(settings):
         raise ValueError("solution_chemistry must be an object")
     allowed = {
         "allocate_solids",
+        "species_ec",
         "phase_scope",
         "temperature_c",
         "measured_final_ph",
@@ -43,6 +44,8 @@ def validate_solution_chemistry_schema(settings):
     if set(settings) - allowed:
         raise ValueError("Unsupported solution_chemistry option")
 
+    if not isinstance(settings.get("species_ec", False), bool):
+        raise ValueError("solution_chemistry.species_ec must be boolean")
     if not isinstance(settings.get("allocate_solids", False), bool):
         raise ValueError("solution_chemistry.allocate_solids must be boolean")
     if settings.get("phase_scope", "selected") not in ("selected", "all_supported"):
@@ -114,6 +117,7 @@ def solution_chemistry_report(calculation, molar_masses, settings, *, provisiona
             residual_charge=residual,
             allocate_solids=allocate_solids,
             phase_scope=phase_scope,
+            species_ec=settings.get("species_ec", False) and not (provisional_water and unknown_water),
         )
         report["water_basis"] = calculation.water_blend_report()
         report["material_quality"] = quality
