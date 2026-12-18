@@ -54,7 +54,7 @@ export function createNutritionWaterViews({
     }
     const forms = {};
     const extra = node("div");
-    for (const owner of ["water", "soil", "tissue"]) {
+    for (const owner of ["soil", "tissue"]) {
       const row = node("div", "nutrition-ro-control");
       const toggle = createButton("nutrition-ro-switch", t("off"));
       toggle.setAttribute("role", "switch");
@@ -112,7 +112,6 @@ export function createNutritionWaterViews({
           const data = JSON.parse(await sample.text());
           if (ticket !== revision) return;
           if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(text("invalid"));
-          if (owner === "water") evidence.water = {schema:data.schema,sample:data.sample,mg_per_l:data.mg_per_l,kh_dkh:data.kh_dkh};
           if (owner === "soil") evidence.soil = {
             schema:data.schema, sample:data.sample_metadata?.lab_number,
             field_id:data.sample_metadata?.field_id, status:data.mineral_inventory?.status,
