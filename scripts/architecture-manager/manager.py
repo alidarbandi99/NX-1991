@@ -194,14 +194,8 @@ def review_contracts(issues, files):
             continue
         kind = item["kind"]
         if kind == "cross-domain-interface-review":
-            edge = item["evidence"]
-            if (
-                not item["known_public"]
-                or item["interface_status"] != "declared-symbol"
-                or edge["to"] not in proof["sources"]
-                or not edge["bindings"]
-            ):
-                continue
+            # Old public-symbol exemptions cannot authorize owner coupling.
+            continue
         elif kind not in {"generated-asset-review", "dynamic-reference-review", "token-definition-review"}:
             continue
         reviews[item["id"]] = dict(disposition="CONTRACT", **proof)
@@ -234,6 +228,9 @@ def scan(root):
         v = v.split("?")[0].split("#")[0]
         if v.startswith("/"):
             base = "frontend" + v if web or p.startswith("frontend/") else v[1:]
+        elif web and p.endswith("/workspace.html") and not v.startswith("."):
+            # Discovered workspace fragments are mounted into frontend/index.html.
+            base = posixpath.normpath(posixpath.join("frontend", v))
         elif v.startswith(".") or web:
             base = posixpath.normpath(posixpath.join(posixpath.dirname(p), v))
         else:
@@ -416,7 +413,7 @@ def scan(root):
                     if len({tuple(v) for v in placeholders.values()}) > 1:
                         issue("catalog-placeholder-review", p, c["line"], {"key": key, "placeholders": placeholders})
         for n in r["imports"]:
-            dest = resolve(p, n["value"])
+            dest = resolve(p, n["value"], web=n["kind"] == "css-import")
             n["target"] = dest
             if dest:
                 edge(p, dest, n["line"], n["kind"], n.get("symbols"))
@@ -502,7 +499,10 @@ def scan(root):
         a, b = owner(e["from"]), owner(e["to"])
         if e["from"] in domain_free and b in PROFILE["domain_order"]:
             issue("domain-import-in-infrastructure", e["from"], e["line"], e, canonical_owner=b)
-        if a != b and a not in ("shared", "evidence", "unknown") and b not in ("shared", "evidence", "unknown"):
+        if a == "shared" and b in PROFILE["domain_order"]:
+            issue("static-private-registration", e["from"], e["line"], e, canonical_owner=b)
+        if a != b and a in PROFILE["domain_order"] and b in PROFILE["domain_order"]:
+            issue("forbidden-owner-dependency", e["from"], e["line"], e, canonical_owner=b)
             allowed = PROFILE.get("public_symbols", {}).get(e["to"])
             public = e["to"] in PROFILE["domains"][b]["public"]
             invalid = []
@@ -532,6 +532,17 @@ def scan(root):
                 interface_status=status,
                 phase="typing" if e["kind"] == "type-only" else "runtime",
             )
+    channel_sites = collections.defaultdict(list)
+    for site in sites:
+        if site["kind"] in {"cross-context-channel", "storage-key", "global-write"}:
+            if site["value"]:
+                channel_sites[(site["kind"], site["value"])].append(site)
+            if site["kind"] == "global-write" and site["owner"] in PROFILE["domain_order"]:
+                issue("private-window-global", site["path"], site["line"], site)
+    for (kind, key), group in channel_sites.items():
+        owners = {item["owner"] for item in group if item["owner"] in PROFILE["domain_order"]}
+        if len(owners) > 1:
+            issue("cross-owner-state-channel", group[0]["path"], group[0]["line"], {"kind": kind, "key": key, "sites": group})
     for p, line, t in token_uses:
         if t not in tokens:
             issue("token-definition-review", p, line, t, runtime_providers=providers.get(t, []))
@@ -539,6 +550,28 @@ def scan(root):
     for e in edges:
         if e["kind"] != "type-only":
             graph[e["from"]].add(e["to"])
+    # Detect private paths through an intermediate infrastructure module or
+    # another owner. File reachability avoids a misleading owner-level graph
+    # in which unrelated modules are accidentally joined.
+    private_domains = set(PROFILE["domain_order"])
+    for origin in sorted(p for p in files if file_owners[p] in private_domains):
+        origin_owner = file_owners[origin]
+        queue = collections.deque([(origin,)])
+        visited = {origin}
+        reported = set()
+        while queue:
+            path = queue.popleft()
+            for target in sorted(graph[path[-1]]):
+                if target in visited:
+                    continue
+                visited.add(target)
+                chain = path + (target,)
+                target_owner = file_owners[target]
+                if target_owner in private_domains and target_owner != origin_owner and target_owner not in reported:
+                    reported.add(target_owner)
+                    if len(chain) > 2:
+                        issue("transitive-owner-dependency", origin, 0, list(chain), canonical_owner=target_owner)
+                queue.append(chain)
     # Iterative graph traversal; report SCCs by two-pass Kosaraju.
     visited = set()
     finish = []
@@ -866,7 +899,7 @@ def write_json(path, obj):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__)
-    a.add_argument("mode", choices=["audit", "repair", "verify", "guard"])
+    a.add_argument("mode", choices=["audit", "repair", "verify", "guard", "removal-plan"])
     a.add_argument("source", type=Path)
     a.add_argument("--report", type=Path, required=True)
     a.add_argument("--output", type=Path)
@@ -887,6 +920,23 @@ def main():
     source_zip_hash = sha(src.read_bytes()) if src.is_file() else None
     with tempfile.TemporaryDirectory(prefix="agrinest-arch-") as tmp:
         root = open_root(src, tmp)
+        if args.mode == "removal-plan":
+            files = inventory(root)
+            domains = PROFILE["domain_order"]
+            cases = [(name, [name]) for name in domains]
+            cases.extend([("nutrition-only", [name for name in domains if name != "nutrition"]), ("shell-only", domains)])
+            plan = {"status": "PREPARED_NOT_EXECUTED", "source": str(src), "cases": []}
+            for name, removed in cases:
+                plan["cases"].append({
+                    "name": name, "remove_owners": removed,
+                    "delete_in_disposable_copy": sorted(path for path in files if owner(path) in removed),
+                    "remaining_owners": [domain for domain in domains if domain not in removed],
+                    "regenerate": ["python scripts/generate_workspace_startup.py"],
+                    "verify_later": ["startup and API catalogue", "all remaining owner routes and controllers", "persistence and reports", "back and deep links", "no deleted owner imports or network requests"],
+                })
+            rp.parent.mkdir(parents=True, exist_ok=True)
+            write_json(rp, plan)
+            return 0
         before, parsed = scan(root)
         result = before
         code = 0
@@ -911,6 +961,11 @@ def main():
             fail_kinds = {
                 "compatibility-reexport-review",
                 "private-path-import",
+                "forbidden-owner-dependency",
+                "transitive-owner-dependency",
+                "static-private-registration",
+                "private-window-global",
+                "cross-owner-state-channel",
                 "domain-import-in-infrastructure",
                 "missing-shared-module",
                 "domain-resource-missing-or-misplaced",
@@ -973,6 +1028,7 @@ def main():
             }
             if args.mode == "guard" and (
                 result["comparison"]["new_findings"]
+                or any(item["kind"] in {"forbidden-owner-dependency", "transitive-owner-dependency", "static-private-registration", "private-window-global", "cross-owner-state-channel", "dependency-cycle-review"} for item in before["issues"])
                 or any(protected(p) for k in ("added", "removed", "changed") for p in result["comparison"][k])
             ):
                 code = 2
@@ -992,3 +1048,4 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"ERROR: {e}", file=sys.stderr)
         sys.exit(2)
+

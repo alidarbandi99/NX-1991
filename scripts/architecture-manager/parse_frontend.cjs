@@ -122,6 +122,11 @@ for(const file of input.files){
     const res={file,imports:[],symbols:[],sites:[],css:[],dynamic:[],catalogs:[]};
     if(file.endsWith('.css')){
       const ast=postcss.parse(source,{from:file});
+      ast.walkAtRules('import', rule => {
+        const match = /^(?:url\(\s*)?["']([^"']+)["']/.exec(rule.params);
+        if (match) res.imports.push({value:match[1],kind:'css-import',symbols:[],line:rule.source.start.line});
+        else res.dynamic.push({line:rule.source.start.line,kind:'css-import'});
+      });
       ast.walkDecls(d=>{let parents=[];for(let p=d.parent;p&&p.type!=='root';p=p.parent)parents.unshift(p.type==='rule'?p.selector:('@'+p.name+' '+p.params).trim());res.css.push({line:d.source.start.line,property:d.prop,value:d.value,important:!!d.important,scope:parents});});
     }else{
       let ast;try{ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'module',locations:true,allowHashBang:true});}catch(e){if(!file.endsWith('.cjs'))throw e;ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'script',locations:true,allowHashBang:true});}
@@ -150,7 +155,16 @@ for(const file of input.files){
           let kind='';if(/(^|\.)(t|translate|tKey|tr)$/.test(callee))kind='translation';else if(/(^|\.)(addEventListener|removeEventListener|dispatchEvent)$/.test(callee))kind='controller';else if(/storage|getItem|setItem|recordArchive|removeItem/i.test(callee))kind='storage';else if(/print|report|pdf/i.test(callee))kind='report';
           if(kind)res.sites.push({kind,line:n.loc.start.line,symbol:callee,value});
         }
-        if(n.type==='AssignmentExpression'&&n.left.type==='MemberExpression'){const s=name(n.left);if(/\.(font|fillStyle|strokeStyle|color|fontFamily|fontSize)$/.test(s))res.sites.push({kind:/font/i.test(s)?'typography':'palette',line:n.loc.start.line,symbol:s,value:source.slice(n.right.start,n.right.end).slice(0,200)});}
+        if(n.type==='NewExpression' && /(?:^|\.)(?:CustomEvent|BroadcastChannel)$/.test(name(n.callee))) {
+          const value=n.arguments[0]?.type==='Literal'?String(n.arguments[0].value):'';
+          res.sites.push({kind:'cross-context-channel',line:n.loc.start.line,symbol:name(n.callee),value});
+        }
+        if(n.type==='CallExpression' && /(?:^|\.)(?:getItem|setItem|removeItem|openDB)$/.test(name(n.callee))) {
+          const value=n.arguments[0]?.type==='Literal'?String(n.arguments[0].value):'';
+          res.sites.push({kind:'storage-key',line:n.loc.start.line,symbol:name(n.callee),value});
+        }
+        if(n.type==='AssignmentExpression'&&n.left.type==='MemberExpression'){
+          const global=name(n.left);if(/^(?:window|globalThis)\.[A-Za-z_$][\w$]*$/.test(global))res.sites.push({kind:'global-write',line:n.loc.start.line,symbol:global,value:global});const s=name(n.left);if(/\.(font|fillStyle|strokeStyle|color|fontFamily|fontSize)$/.test(s))res.sites.push({kind:/font/i.test(s)?'typography':'palette',line:n.loc.start.line,symbol:s,value:source.slice(n.right.start,n.right.end).slice(0,200)});}
       });
     }
     rows.push(res);
@@ -158,3 +172,4 @@ for(const file of input.files){
 }
 composeCatalogs();
 process.stdout.write(JSON.stringify({rows,errors}));
+

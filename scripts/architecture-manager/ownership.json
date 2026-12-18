@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "project": "AGRINEST NutriLab / hydrobuddyor2-maker/Ali",
-  "baseline_library_version": 26,
+  "baseline_library_version": 29,
   "authority_documents": [
     "AGENTS.md",
     "AGRINEST-MASTER-ARCHITECTURE-FA.md",
-    "docs/NUTRITION-MASTER-ARCHITECTURE-FA.md"
+    "reports (branch): nine owner maps"
   ],
   "languages": [
     "fa",
@@ -21,7 +21,8 @@
       "canonical": [
         "frontend/app/climate/",
         "api/climate/",
-        "src/horticalc/science_reference/climate_core/"
+        "src/horticalc/science_reference/climate_core/",
+        "frontend/i18n/climate/"
       ],
       "public": [
         "frontend/app/climate/index.js",
@@ -84,7 +85,8 @@
       "canonical": [
         "src/horticalc/water_lab/",
         "api/water_lab/",
-        "frontend/app/water/"
+        "frontend/app/water/",
+        "frontend/i18n/water/"
       ],
       "public": [
         "api/water_lab/__init__.py",
@@ -97,7 +99,8 @@
       "canonical": [
         "src/horticalc/soil/",
         "api/soil_lab/",
-        "frontend/app/soil/"
+        "frontend/app/soil/",
+        "frontend/i18n/soil/"
       ],
       "public": [
         "frontend/app/soil/nutrition_context_v1.js",
@@ -112,7 +115,8 @@
       "canonical": [
         "src/horticalc/tissue/",
         "api/plant_tissue/",
-        "frontend/app/tissue/"
+        "frontend/app/tissue/",
+        "frontend/i18n/tissue/"
       ],
       "public": [
         "api/plant_tissue/__init__.py",
@@ -126,7 +130,8 @@
       "fa": "اطلس و زمین",
       "canonical": [
         "frontend/app/atlas/",
-        "frontend/i18n/atlas/"
+        "frontend/i18n/atlas/",
+        "api/atlas/"
       ],
       "public": [
         "frontend/app/atlas/atlas_view.js",
@@ -153,7 +158,8 @@
       "fa": "داشبورد",
       "canonical": [
         "frontend/app/dashboard/",
-        "frontend/i18n/dashboard/"
+        "frontend/i18n/dashboard/",
+        "api/dashboard/"
       ],
       "public": [
         "frontend/app/dashboard/dashboard.js",
@@ -184,6 +190,51 @@
     }
   },
   "rules": [
+    [
+      "shared",
+      [
+        "frontend/workspace-startup.json",
+        "frontend/app/shell.html",
+        "frontend/app/graphics.html",
+        "src/horticalc/data_contract.py"
+      ]
+    ],
+    [
+      "water_lab",
+      [
+        "frontend/i18n/water/**"
+      ]
+    ],
+    [
+      "tissue",
+      [
+        "frontend/i18n/tissue/**"
+      ]
+    ],
+    [
+      "soil",
+      [
+        "frontend/i18n/soil/**"
+      ]
+    ],
+    [
+      "climate",
+      [
+        "frontend/i18n/climate/**"
+      ]
+    ],
+    [
+      "dashboard",
+      [
+        "api/dashboard/**"
+      ]
+    ],
+    [
+      "atlas",
+      [
+        "api/atlas/**"
+      ]
+    ],
     [
       "settings",
       [
@@ -643,52 +694,12 @@
       "frontend/styles/base.css",
       "frontend/styles/base-locale.css"
     ],
-    "layout_spacing_shell": [
-      "frontend/styles/detail-workspaces.css",
-      "frontend/styles/base.css",
-      "frontend/styles/base-locale.css",
-      "frontend/styles/components.css",
-      "frontend/styles/shell.css",
-      "frontend/styles/mobile-shell.css",
-      "frontend/styles/responsive.css",
-      "frontend/styles/adaptive.css",
-      "frontend/styles/agrinest-global-skin.css",
-      "frontend/styles/agrinest-dialogs.css",
-      "frontend/app/shell.js",
-      "frontend/app/platform_layout.js",
-      "frontend/index.html",
-      "frontend/app/workspace_routes.js",
-      "frontend/preferences.json",
-      "frontend/favicon.svg",
-      "src/horticalc/native/**",
-      "assets/native/capacitor.config.json",
-      "assets/android-res/**"
-    ],
-    "storage_archive": [
-      "frontend/app/storage.js",
-      "frontend/app/browser_catalogue_storage.js",
-      "frontend/app/form_draft.js",
-      "src/horticalc/workspace_sync.py",
-      "src/horticalc/atomic_storage.py",
-      "src/horticalc/snapshot_identity.py"
-    ],
     "units_format_validation": [
       "frontend/app/formatting.js",
       "frontend/app/units.js",
       "src/horticalc/units.py",
       "src/horticalc/validation.py",
       "frontend/i18n/units.js"
-    ],
-    "report_export_print": [
-      "frontend/app/report_export.js",
-      "frontend/app/report_pages.js",
-      "frontend/app/report_table_pdf.js",
-      "frontend/app/report_text_pdf.js",
-      "frontend/app/farmer_report.js",
-      "frontend/app/farmer_report_format.js",
-      "frontend/app/science_report_export.js",
-      "frontend/app/download.js",
-      "frontend/styles/lab-report.css"
     ],
     "api_transport_runtime": [
       "frontend/app/api.js",
@@ -697,24 +708,22 @@
       "api/browser_transport.py",
       "frontend/request_gate.js",
       "src/horticalc/native/AgrinestBle.swift",
-      "src/horticalc/offline_service_worker.js"
-    ],
-    "dom_notifications_components": [
-      "frontend/app/dom.js",
-      "frontend/app/element_lookup.js",
-      "frontend/app/notifications.js",
-      "frontend/app/combobox.js",
-      "frontend/app/panel.js",
-      "frontend/app/gestures.js"
+      "src/horticalc/offline_service_worker.js",
+      "frontend/runtime/data_contract.js",
+      "src/horticalc/data_contract.py"
     ],
     "activation_security": [
       "src/horticalc/activation.py",
-      "src/horticalc/single_instance.py"
+      "src/horticalc/single_instance.py",
+      "src/horticalc/atomic_storage.py",
+      "src/horticalc/snapshot_identity.py"
     ],
     "graphics": [
       "frontend/app/graphics.js",
       "frontend/app/report_visuals.js",
-      "frontend/app/gestures.js"
+      "frontend/app/gestures.js",
+      "frontend/app/graphics.html",
+      "frontend/app/dom.js"
     ],
     "calendar": [
       "frontend/styles/solar-calendar.css",
@@ -734,9 +743,21 @@
     "frontend/app/typography.js",
     "frontend/runtime/external.js",
     "frontend/runtime/json.js",
-    "frontend/request_gate.js"
+    "frontend/request_gate.js",
+    "frontend/app/constants.js",
+    "frontend/app/panel.js",
+    "frontend/app/workspace_help.js",
+    "frontend/app/element_lookup.js",
+    "frontend/app/api.js",
+    "frontend/i18n/catalogs.js",
+    "frontend/i18n/runtime.js",
+    "src/horticalc/data_contract.py",
+    "src/horticalc/paths.py",
+    "src/horticalc/atomic_storage.py",
+    "src/horticalc/snapshot_identity.py",
+    "src/horticalc/units.py"
   ],
-  "central_service_policy": "One owner per domain. Translation content, scientific thresholds, chart inputs and report projections stay with the domain. Each domain owns its report, PDF content, layout and export decisions. Shared print primitives provide rendering and download only.",
+  "central_service_policy": "No direct, transitive, reverse or type-only private imports between any two owners. The only approved transfer is a manually selected numeric JSON file; it creates no code dependency. Exactly eight services and one shell; auxiliary primitives are reviewed, not additional services.",
   "auto_move_rules": [
     {
       "source": "frontend/app/climate_*.js",
@@ -941,13 +962,9 @@
     "language_translation": "زبان و ترجمه",
     "palette": "رنگ و پالت",
     "typography": "فونت و تایپوگرافی",
-    "layout_spacing_shell": "چیدمان و پوسته",
-    "storage_archive": "ذخیره‌سازی",
     "units_format_validation": "واحدها و اعتبارسنجی",
-    "report_export_print": "ابزار عمومی چاپ و خروجی",
     "api_transport_runtime": "رابط و انتقال API",
     "activation_security": "امنیت و احراز هویت",
-    "dom_notifications_components": "اجزای رابط کاربری",
     "graphics": "موتور ترسیم گرافیکی",
     "calendar": "تقویم و تاریخ"
   },
@@ -955,12 +972,8 @@
     "language_translation": "frontend/i18n/runtime.js",
     "palette": "frontend/styles/agrinest-palette.css",
     "typography": "frontend/app/typography.js",
-    "layout_spacing_shell": "frontend/app/shell.js",
-    "storage_archive": "frontend/app/storage.js",
     "units_format_validation": "frontend/app/units.js",
-    "report_export_print": "frontend/app/report_export.js",
     "api_transport_runtime": "frontend/runtime/json.js",
-    "dom_notifications_components": "frontend/app/dom.js",
     "activation_security": "src/horticalc/activation.py",
     "graphics": "frontend/app/graphics.js",
     "calendar": "frontend/app/civil_day.js"
@@ -1598,5 +1611,63 @@
         "contract": "Native inset override with CSS env() and pixel fallback"
       }
     }
+  },
+  "shell_paths": [
+    "frontend/styles/detail-workspaces.css",
+    "frontend/styles/base.css",
+    "frontend/styles/base-locale.css",
+    "frontend/styles/components.css",
+    "frontend/styles/shell.css",
+    "frontend/styles/mobile-shell.css",
+    "frontend/styles/responsive.css",
+    "frontend/styles/adaptive.css",
+    "frontend/styles/agrinest-global-skin.css",
+    "frontend/styles/agrinest-dialogs.css",
+    "frontend/app/shell.js",
+    "frontend/app/platform_layout.js",
+    "frontend/index.html",
+    "frontend/app/workspace_routes.js",
+    "frontend/preferences.json",
+    "frontend/favicon.svg",
+    "src/horticalc/native/**",
+    "assets/native/capacitor.config.json",
+    "assets/android-res/**",
+    "frontend/app/main.js",
+    "frontend/app/science_modules.js",
+    "frontend/app/shell.html",
+    "frontend/workspace-startup.json",
+    "api/science_modules.py",
+    "src/horticalc/paths.py",
+    "src/horticalc/launcher.py",
+    "src/horticalc/__main__.py"
+  ],
+  "auxiliary_primitives_review": {
+    "storage_archive": [
+      "frontend/app/storage.js",
+      "frontend/app/browser_catalogue_storage.js",
+      "frontend/app/form_draft.js",
+      "src/horticalc/workspace_sync.py",
+      "src/horticalc/atomic_storage.py",
+      "src/horticalc/snapshot_identity.py"
+    ],
+    "report_export_print": [
+      "frontend/app/report_export.js",
+      "frontend/app/report_pages.js",
+      "frontend/app/report_table_pdf.js",
+      "frontend/app/report_text_pdf.js",
+      "frontend/app/farmer_report.js",
+      "frontend/app/farmer_report_format.js",
+      "frontend/app/science_report_export.js",
+      "frontend/app/download.js",
+      "frontend/styles/lab-report.css"
+    ],
+    "dom_notifications_components": [
+      "frontend/app/dom.js",
+      "frontend/app/element_lookup.js",
+      "frontend/app/notifications.js",
+      "frontend/app/combobox.js",
+      "frontend/app/panel.js",
+      "frontend/app/gestures.js"
+    ]
   }
 }
