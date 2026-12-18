@@ -642,6 +642,7 @@ export default {
   "stock.manualEcHint": "Optionele handmatige waarnemingen van een gekalibreerde meter; geen modelraming of toestemming voor injectie.",
   "stock.manualEcInvalid": "Voer een eindige, niet-negatieve EC in of laat leeg.",
   "stock.manualEcLabel": "Gemeten EC (mS/cm, referentie 25 °C)",
+  "stock.finalEcDelta": "Eind-EC bij 25 °C (gemeten − geschat)",
   "stock.manualEcRecorded": "Door de gebruiker geregistreerde EC bij 25 °C",
   "stock.manualEcSave": "Gemeten EC opslaan",
   "stock.manualEcStale": "Opgeslagen EC-waarnemingen horen bij een andere bereiding; meet opnieuw.",

@@ -642,6 +642,7 @@ export default {
   "stock.manualEcHint": "Observaciones manuales opcionales de un medidor calibrado; no son una estimación ni una autorización de inyección.",
   "stock.manualEcInvalid": "Introduzca una CE finita y no negativa o deje el campo vacío.",
   "stock.manualEcLabel": "CE medida (mS/cm, referida a 25 °C)",
+  "stock.finalEcDelta": "CE final a 25 °C (medida − estimada)",
   "stock.manualEcRecorded": "CE registrada por el operador a 25 °C",
   "stock.manualEcSave": "Guardar CE medida",
   "stock.manualEcStale": "Las observaciones guardadas pertenecen a otra preparación; vuelva a medir.",

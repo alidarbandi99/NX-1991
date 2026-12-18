@@ -642,6 +642,7 @@ export default {
   "stock.manualEcHint": "Optionale manuelle Messwerte eines kalibrierten Messgeräts; keine Modellschätzung oder Freigabe zur Dosierung.",
   "stock.manualEcInvalid": "Endliche, nichtnegative EC eingeben oder leer lassen.",
   "stock.manualEcLabel": "Gemessene EC (mS/cm, Bezug 25 °C)",
+  "stock.finalEcDelta": "End-EC bei 25 °C (gemessen − geschätzt)",
   "stock.manualEcRecorded": "Vom Bediener erfasste EC bei 25 °C",
   "stock.manualEcSave": "Gemessene EC speichern",
   "stock.manualEcStale": "Gespeicherte EC-Werte gehören zu einer anderen Zubereitung; erneut messen.",

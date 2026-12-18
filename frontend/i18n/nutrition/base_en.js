@@ -642,6 +642,7 @@ export default {
   "stock.manualEcHint": "Optional manual observations from a calibrated meter; not a model estimate or permission to inject.",
   "stock.manualEcInvalid": "Enter a finite, nonnegative EC or leave it blank.",
   "stock.manualEcLabel": "Measured EC (mS/cm, referenced to 25 °C)",
+  "stock.finalEcDelta": "Final EC at 25 °C (measured − estimated)",
   "stock.manualEcRecorded": "Operator-recorded EC at 25 °C",
   "stock.manualEcSave": "Save measured EC",
   "stock.manualEcStale": "Stored EC observations belong to a different preparation; measure again.",

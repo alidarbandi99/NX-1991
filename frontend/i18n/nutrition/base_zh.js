@@ -642,6 +642,7 @@ export default {
   "stock.manualEcHint": "可选的校准仪表人工记录；并非模型估算或注入许可。",
   "stock.manualEcInvalid": "请输入有限的非负电导率或留空。",
   "stock.manualEcLabel": "实测电导率（mS/cm，折算至25°C）",
+  "stock.finalEcDelta": "25 °C 最终电导率（实测值 − 估算值）",
   "stock.manualEcRecorded": "操作员记录的25°C电导率",
   "stock.manualEcSave": "保存实测电导率",
   "stock.manualEcStale": "已保存的电导率属于其他配制方案，请重新测量。",

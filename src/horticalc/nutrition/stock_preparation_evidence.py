@@ -41,7 +41,28 @@ def preparation_ec_report(plan, settings, fertilizers):
         and recorded.preparation_fingerprint == identity
         and set(recorded.values_mS_cm_at_25) <= set(scopes)
     )
+    # Adapted from FlahaX irrigation_ec.compare_measured_ec (Apache-2.0).
+    # Only the reconstructed final solution shares this measurement basis.
+    comparison = None
+    if valid and "final" in recorded.values_mS_cm_at_25:
+        ec = plan["final_solution"].get("ec") or {}
+        predicted = ec.get("ec_mS_per_cm", {}).get("25.0")
+        measured = recorded.values_mS_cm_at_25["final"]
+        if (
+            predicted is not None and math.isfinite(predicted) and predicted >= 0
+            and ec.get("coverage", {}).get("ignored_ions") == []
+        ):
+            delta = measured - predicted
+            percent = delta / predicted * 100 if predicted else None
+            comparison = {
+                "predicted_ec25_ms_cm": predicted,
+                "measured_ec25_ms_cm": measured,
+                "difference_ms_cm": delta,
+                "relative_difference_percent": percent if percent is not None and math.isfinite(percent) else None,
+                "method": ec.get("method"),
+            }
     return {
+        **({"final_ec_comparison": comparison} if comparison is not None else {}),
         "preparation_fingerprint": identity,
         "scopes": scopes,
         "status": "recorded" if valid else "stale" if recorded is not None else "not_recorded",
