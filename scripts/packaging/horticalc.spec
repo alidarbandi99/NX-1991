@@ -70,16 +70,12 @@ a = Analysis(
     pathex=[str(project_root), str(project_root / "src")],
     binaries=[],
     datas=[
-        (str(project_root / "src" / "horticalc" / "nutrition" / "chemistry_25c.json"), "horticalc/nutrition"),
-        (str(project_root / "src" / "horticalc" / "nutrition" / "chemistry_temperature.json"), "horticalc/nutrition"),
-        (str(project_root / "src" / "horticalc" / "nutrition" / "material_identities.json"), "horticalc/nutrition"),
-        (str(project_root / "src" / "horticalc" / "industrial" / "stock_solubility_reference.json"), "horticalc/industrial"),
-        (str(project_root / "src" / "horticalc" / "nutrition" / "retired_factory_assays.json"), "horticalc/nutrition"),
-        (str(project_root / "src" / "horticalc" / "science_reference" / "*.json"), "horticalc/science_reference"),
-        (str(project_root / "src" / "horticalc" / "science_reference" / "climate_core" / "*.json"), "horticalc/science_reference/climate_core"),
-        (str(project_root / "src" / "horticalc" / "soil" / "*.json"), "horticalc/soil"),
-        (str(project_root / "src" / "horticalc" / "tissue" / "tissue_profiles.json"), "horticalc/tissue"),
-        (str(project_root / "src" / "horticalc" / "tissue" / "tissue_diagnosis_references.json"), "horticalc/tissue"),
+        # Preserve the package location of each installed owner's runtime banks.
+        *[
+            (str(bank), bank.parent.relative_to(project_root / "src").as_posix())
+            for owner in ("nutrition", "science_reference/climate_core", "soil", "tissue", "water_lab")
+            for bank in sorted((project_root / "src" / "horticalc" / owner).glob("*.json"))
+        ],
         (str(project_root / "licenses" / "FlahaX-LICENSE"), "licenses"),
         (str(project_root / "licenses" / "FlahaX-NOTICE"), "licenses"),
     ],
