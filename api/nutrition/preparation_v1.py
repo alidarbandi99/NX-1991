@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 
 from api.nutrition.preparation_payload_v1 import StockPlanRequest, StockPlanResponse
 from horticalc.nutrition.stock_models import StockWater
+from horticalc.nutrition.stock_preparation_evidence import review_batch_observations
 
 
 def create_preparation_router(
@@ -43,6 +44,16 @@ def create_preparation_router(
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return result
 
+
+    @router.post("/stock-solutions/plan/observations")
+    def review_observations(payload: StockPlanRequest, evidence: dict) -> dict:
+        if payload.preparation_version != 1:
+            raise HTTPException(status_code=409, detail="stock.stale")
+        plan = build_stock_plan(payload)
+        try:
+            return review_batch_observations(plan, evidence)
+        except (ValueError, OverflowError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @router.post("/stock-solutions/plan", response_model=StockPlanResponse)
     def stock_plan(payload: StockPlanRequest) -> StockPlanResponse:
