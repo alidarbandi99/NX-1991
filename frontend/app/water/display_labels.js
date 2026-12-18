@@ -1,6 +1,9 @@
-import { labelsFor, registerStructuredLabels } from "../../i18n/runtime.js";
+import { labelsFor, registerStructuredLabels, registerMessages } from "../../i18n/runtime.js";
 import { waterReportLabels, waterAdvisory } from "../../i18n/water/laboratory_labels.js";
 
+import waterMessages from "../../i18n/water/water_lab_messages.js";
+
+registerMessages(waterMessages);
 registerStructuredLabels(Object.fromEntries(Object.keys(waterReportLabels).map(locale => [
   locale, { waterReportLabels: waterReportLabels[locale], waterAdvisory: waterAdvisory[locale] },
 ])));
