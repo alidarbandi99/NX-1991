@@ -23,13 +23,18 @@ def validate_inventory_options(options, volume):
         "volume_error_liters",
         "water_relative_error",
     }
-    if not isinstance(options, dict) or set(options) != required:
+    if not isinstance(options, dict) or set(options) - {"assay_loss_fraction"} != required:
         raise ValueError("Supply all four inventory_uncertainty error bounds")
     limits = {}
     for key in required:
         if isinstance(options[key], bool):
             raise ValueError(f"{key} must be numeric")
         limits[key] = non_negative_float(options[key], key)
+    if "assay_loss_fraction" in options:
+        loss = non_negative_float(options["assay_loss_fraction"], "assay_loss_fraction")
+        if loss >= 1:
+            raise ValueError("Assay loss fraction must be less than one")
+        limits["assay_loss_fraction"] = loss
     relative = limits["water_relative_error"]
     volume_error = limits["volume_error_liters"]
     if relative > 1 or volume_error >= volume:
@@ -97,16 +102,24 @@ def inventory_bounds(calculation, options):
             value = amounts.get(key, 0.0)
             fertilizer_lower += value * max(0.0, dose - error) / dose * volume / (volume + volume_error)
             fertilizer_upper += value * (dose + error) / dose * volume / (volume - volume_error)
+        # Common lower assay factor for all products, including pH reagents.
+        fertilizer_lower *= 1 - limits.get("assay_loss_fraction", 0.0)
         lower += fertilizer_lower
         upper = upper + fertilizer_upper if upper is not None else None
         if not isfinite(lower) or (upper is not None and not isfinite(upper)):
             raise ValueError("Inventory uncertainty bounds overflow")
         elements[key] = {"lower_mg_per_l": lower, "upper_mg_per_l": upper}
+    variable = "assay_loss_fraction" in limits
     return {
         "status": "conditional_inventory_bounds",
         "inputs": limits,
         "elements": elements,
         "water_source_bounds_mg_per_l": source_bounds,
-        "basis": "independent_nonnegative_dose_errors_fixed_assay_and_water_volume_fractions",
-        "not_assessed": ["assay_error", "ph", "ec", "precipitation", "statistical_confidence"],
+        "basis": (
+            "dose_errors_common_assay_loss_fixed_water_volume_fractions" if variable
+            else "independent_nonnegative_dose_errors_fixed_assay_and_water_volume_fractions"
+        ),
+        "not_assessed": [
+            "individual_assay_error" if variable else "assay_error", "ph", "ec", "precipitation", "statistical_confidence"
+        ],
     }

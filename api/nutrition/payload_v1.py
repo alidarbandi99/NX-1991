@@ -49,7 +49,7 @@ def _empty_collection() -> Any:
 
 
 def _inventory_uncertainty() -> Any:
-    return Field(default=None, max_length=4)
+    return Field(default=None, max_length=5)
 
 
 def _batch_liters() -> Any:

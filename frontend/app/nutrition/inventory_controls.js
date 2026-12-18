@@ -16,6 +16,10 @@ export function createInventoryControls({ panel = qs("#calculatorInventory"), on
     const values = {};
     for (const field of fields) {
       const value = parseAssayInput(field.value);
+      if (field.dataset.inventoryKey === "assay_loss_fraction") {
+        if (value === null) continue;
+        if (!Number.isFinite(value) || value < 0 || value >= 1) throw new Error(t("inventory.assayLoss"));
+      }
       if (!Number.isFinite(value) || value < 0) {
         throw new Error(t("inventory.invalid"));
       }

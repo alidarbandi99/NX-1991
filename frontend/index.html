@@ -1154,9 +1154,10 @@
               <label><span data-i18n="inventory.liquid">Liquid dose error (mL)</span><input id="inventoryLiquid" class="input-field" type="text" inputmode="decimal" data-inventory-key="liquid_dosing_error_ml" disabled /></label>
               <label><span data-i18n="inventory.volume">Final volume error (L)</span><input id="inventoryVolume" class="input-field" type="text" inputmode="decimal" data-inventory-key="volume_error_liters" disabled /></label>
               <label><span data-i18n="inventory.water">Water relative error (fraction 0–1)</span><input id="inventoryWater" class="input-field" type="text" inputmode="decimal" data-inventory-key="water_relative_error" disabled /></label>
+              <label><span data-i18n="inventory.assayLoss">Optional maximum assay loss for all products (fraction ≥ 0 and &lt; 1)</span><input class="input-field" type="text" inputmode="decimal" data-inventory-key="assay_loss_fraction" disabled /></label>
             </div>
             <div id="inventoryResult" data-inventory-result hidden aria-live="polite">
-              <p class="hint" data-i18n="inventory.limits">Conditional bounds only. Assay, EC, pH, precipitation and statistical confidence are not assessed.</p>
+              <p class="hint" data-i18n="inventory.limits">Only the declared common loss is modeled. Individual assays, EC, pH, precipitation and statistical confidence are excluded.</p>
               <div class="table-wrap"><table id="inventoryBounds" data-inventory-bounds class="grid grid--form">
                 <thead><tr><th data-i18n="inventory.element">Element</th><th data-i18n="inventory.lower">Lower (mg/L)</th><th data-i18n="inventory.upper">Upper (mg/L)</th></tr></thead><tbody></tbody>
               </table></div>
@@ -1281,9 +1282,10 @@
               <label><span data-i18n="inventory.liquid">Liquid dose error (mL)</span><input id="solverInventoryLiquid" class="input-field" type="text" inputmode="decimal" data-inventory-key="liquid_dosing_error_ml" disabled /></label>
               <label><span data-i18n="inventory.volume">Final volume error (L)</span><input id="solverInventoryVolume" class="input-field" type="text" inputmode="decimal" data-inventory-key="volume_error_liters" disabled /></label>
               <label><span data-i18n="inventory.water">Water relative error (fraction 0–1)</span><input id="solverInventoryWater" class="input-field" type="text" inputmode="decimal" data-inventory-key="water_relative_error" disabled /></label>
+              <label><span data-i18n="inventory.assayLoss">Optional maximum assay loss for all products (fraction ≥ 0 and &lt; 1)</span><input class="input-field" type="text" inputmode="decimal" data-inventory-key="assay_loss_fraction" disabled /></label>
             </div>
             <div id="solverInventoryResult" data-inventory-result hidden aria-live="polite">
-              <p class="hint" data-i18n="inventory.limits">Conditional bounds only. Assay, EC, pH, precipitation and statistical confidence are not assessed.</p>
+              <p class="hint" data-i18n="inventory.limits">Only the declared common loss is modeled. Individual assays, EC, pH, precipitation and statistical confidence are excluded.</p>
               <div class="table-wrap"><table id="solverInventoryBounds" data-inventory-bounds class="grid grid--form">
                 <thead><tr><th data-i18n="inventory.element">Element</th><th data-i18n="inventory.lower">Lower (mg/L)</th><th data-i18n="inventory.upper">Upper (mg/L)</th></tr></thead><tbody></tbody>
               </table></div>
