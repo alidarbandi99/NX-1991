@@ -267,11 +267,6 @@ function renderWaterProfileOptions() {
     option.value = profile.filename;
     option.textContent = profile.name || profile.filename;
     option.dataset.userWater = String(profile.deletable === true);
-    if (profile.filename === "agrinest_test_well.yml" && !profile.deletable) {
-      option.dataset.waterExample = "true";
-      option.textContent = i18n.t("nutritionWorkspace.wellWaterExample");
-    }
-    if (profile.filename === "default.yml" && !profile.deletable) option.textContent = t("common.resetDefault");
     waterProfileSelect.appendChild(option);
   });
   waterProfileSelect.value = selected;
@@ -340,8 +335,6 @@ function renderWaterProfileOptions() {
       const profile = await api.fetchWaterProfileData(filename, t("errors.loadWaterProfile"));
       if (!waterProfileRequests.isCurrent(version) || waterProfileSelect.value !== filename) return;
       applyWaterProfile(profile);
-      await api.persistPreferences({ last_water_profile: filename })
-        .catch((error) => notifications.reportError(error, t("errors.saveFailed")));
       return true;
     } catch (error) {
       if (waterProfileRequests.isCurrent(version) && waterProfileSelect.value === filename) {
@@ -350,19 +343,10 @@ function renderWaterProfileOptions() {
     }
   }
 
-  async function resetProfile() {
-    const version = waterProfileRequests.reserve();
-    try {
-      const profile = await api.fetchWaterProfileData("default", t("errors.loadWaterProfile"));
-      if (!waterProfileRequests.isCurrent(version)) return;
-      waterProfileSelect.value = "default.yml";
-      syncSelectedOptionTitle(waterProfileSelect);
-      applyWaterProfile(profile);
-      await api.persistPreferences({ last_water_profile: "default.yml" })
-        .catch((error) => notifications.reportError(error, t("errors.saveFailed")));
-    } catch (error) {
-      if (waterProfileRequests.isCurrent(version)) notifications.reportError(error, t("errors.loadWaterProfile"));
-    }
+  function resetProfile() {
+    waterProfileSelect.value = "";
+    syncSelectedOptionTitle(waterProfileSelect);
+    applyWaterProfile({ mg_per_l: {}, osmosis_percent: 0 });
   }
 
   async function saveProfile() {
@@ -383,8 +367,6 @@ function renderWaterProfileOptions() {
       if (saved?.filename && [...waterProfileSelect.options].some(option => option.value === saved.filename)) {
         waterProfileSelect.value = saved.filename;
         dispatchControlEvent(waterProfileSelect, "change");
-        await api.persistPreferences({ last_water_profile: saved.filename })
-          .catch(error => notifications.reportError(error, t("errors.saveFailed")));
         onDraftChange();
       }
       return true;
@@ -399,10 +381,6 @@ function renderWaterProfileOptions() {
   async function saveNamedDraft() {
     const name = waterProfileNameInput.value.trim();
     if (!name || !Object.keys(waterValues).length) return true;
-    const selected = waterProfiles.find(profile => profile.filename === waterProfileSelect.value);
-    // Built-in reference samples must never be copied or overwritten merely
-    // by browsing; a distinct user-entered name is required.
-    if (selected && !selected.deletable && selected.name === name) return true;
     return saveProfile();
   }
 
@@ -453,6 +431,7 @@ function renderWaterProfileOptions() {
 
   return {
     applyProfile: applyWaterProfile,
+    resetProfile,
     buildWaterPayload: getPayload,
     buildRoPayload: getRoPayload,
     formatOxideValue: summary.formatOxideValue,

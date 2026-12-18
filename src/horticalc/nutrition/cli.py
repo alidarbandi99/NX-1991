@@ -19,7 +19,7 @@ def _add_common_arguments(parser: argparse.ArgumentParser, recipe_help: str) -> 
     )
     parser.add_argument(
         "--load-water",
-        help="Optional: water profile file (for example, 65936.yml or a path)",
+        help="Optional: water profile file (for example, my-well.yml or a path)",
         default=None,
     )
     parser.add_argument(

@@ -879,7 +879,15 @@ def save_fertilizers(
     _write_fertilizer_csv(fertilizers, csv_path, header)
 
 
+def empty_water_analysis() -> dict:
+    """No measurements. Missing analytes must never be treated as measured zeros."""
+    return {"name": "", "source": "", "mg_per_l": {}, "osmosis_percent": 0.0}
+
+
 def load_water_profile_data(path: Path) -> dict:
+    if path.name == "default.yml" and not path.exists():
+        # Older recipes used this name for an empty analysis.
+        return empty_water_analysis()
     data = _load_yaml(path)
     raw_mg_per_l = data.get("mg_per_l")
     # Older installations may still ship the synthetic all-zero default.
@@ -937,7 +945,9 @@ def resolve_recipe_water(
     value = recipe.get("water_profile")
     if isinstance(value, dict):
         return value, False
-    name = str(value or "default")
+    if not value:
+        return empty_water_analysis(), False
+    name = str(value)
     resolver = paths.resolve_water_profile_path if allow_recipe_path else paths.resolve_water_profile_name
     return load_water_profile_data(resolver(name)), False
 

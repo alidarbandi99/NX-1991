@@ -274,16 +274,6 @@ export function register({ display, shell, notifications: shared, i18n }) {
     };
   }
 
-  async function fetchInitialWater(preferences) {
-    const preferred = preferences.last_water_profile || "default.yml";
-    try {
-      return { filename: preferred.endsWith(".yml") ? preferred : preferred + ".yml",
-        profile: await water.loadProfile(preferred) };
-    } catch {
-      return { filename: "default.yml", profile: await water.loadProfile("default") };
-    }
-  }
-
   async function start() {
     const preferencesRequest = nutritionRequests.loadPreferences();
     const resourcesRequest = loadStartupResources();
@@ -295,7 +285,6 @@ export function register({ display, shell, notifications: shared, i18n }) {
     const defaultsRequest = snapshotRequest.then(result => {
       if (result.snapshot) return null;
       return Promise.allSettled([
-        preferencesRequest.then(fetchInitialWater),
         nutritionRequests.fetchDefaultRecipe(i18n.t("errors.loadDefaultRecipe")),
       ]);
     });
@@ -372,16 +361,8 @@ export function register({ display, shell, notifications: shared, i18n }) {
         ph_adjuster_names: snapshot.ph_adjuster_names,
       }, { applyLiters: false });
     } else {
-      const [source, recipe] = await defaultsRequest;
-      if (source.status === "fulfilled") {
-        water.setSelectedProfile(source.value.filename);
-        water.applyProfile(source.value.profile);
-      } else {
-        const message = i18n.t("errors.loadWaterProfile");
-        resources.errors.push({ error: source.reason, message });
-        notifications.reportError(source.reason, message);
-        water.renderTable();
-      }
+      const [recipe] = await defaultsRequest;
+      water.resetProfile();
       if (recipe.status === "fulfilled") {
         calculator.applyRecipe(recipe.value, { applyLiters: false });
       } else {

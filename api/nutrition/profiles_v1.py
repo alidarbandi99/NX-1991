@@ -20,7 +20,7 @@ from horticalc.nutrition.paths import (
     resolve_layered_yaml_path,
     shipped_nutrient_solutions_dir,
     shipped_recipes_dir,
-    shipped_water_profiles_dir,
+    resolve_water_profile_name,
 )
 
 logger = logging.getLogger(__name__)
@@ -59,7 +59,7 @@ def create_profiles_router(
     def water_profiles() -> List[dict]:
         layout = portable_layout()
         return named_yaml_entries(
-            (shipped_water_profiles_dir(layout.root), layout.water_profiles),
+            layout.water_profiles,
             load_water_profile_data,
             deletable_directory=layout.water_profiles,
         )
@@ -68,12 +68,8 @@ def create_profiles_router(
     @router.get("/water-profiles/{profile_name}")
     def water_profile(profile_name: str) -> dict:
         layout = portable_layout()
-        profile_path = resolve_layered_yaml_path(
-            yaml_filename(profile_name),
-            layout.water_profiles,
-            shipped_water_profiles_dir(layout.root),
-        )
-        if not profile_path.exists():
+        profile_path = resolve_water_profile_name(yaml_filename(profile_name), layout.root)
+        if profile_path.name != "default.yml" and not profile_path.exists():
             raise HTTPException(status_code=404, detail="Water profile not found")
         try:
             data = load_water_profile_data(profile_path)

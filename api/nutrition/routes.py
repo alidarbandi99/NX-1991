@@ -252,7 +252,6 @@ router.include_router(calculation_router)
 
 solver_router = create_solver_router(
     ensure_initialized=lambda: _ensure_initialized(),
-    portable_layout=lambda: _portable_layout(),
     materials=lambda: nutrition_runtime.FERTILIZERS,
     masses=lambda: nutrition_runtime.MOLAR_MASSES,
     validated_water_mg_l=lambda *args, **kwargs: _validated_water_mg_l(*args, **kwargs),
@@ -266,7 +265,6 @@ solver_router = create_solver_router(
     solver_history_path=lambda *args, **kwargs: _solver_history_path(*args, **kwargs),
     register_acid_products=lambda *args, **kwargs: register_acid_products(*args, **kwargs),
     compute_solution=lambda *args, **kwargs: compute_solution(*args, **kwargs),
-    load_water_profile_data=lambda *args, **kwargs: load_water_profile_data(*args, **kwargs),
     screen_fertilizer_selection=lambda *args, **kwargs: screen_fertilizer_selection(*args, **kwargs),
     recommend_fertilizers=lambda *args, **kwargs: recommend_fertilizers(*args, **kwargs),
 )

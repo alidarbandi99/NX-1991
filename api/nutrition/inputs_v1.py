@@ -11,7 +11,7 @@ from horticalc.nutrition.stock_models import StockSettings
 from horticalc.nutrition.data_io import convert_catalogue_references, migrate_recipe_references, saved_recipe_water
 from horticalc.nutrition.material_quality import active_catalogue_reference_map
 from horticalc.nutrition.public_v1 import calculation_identity_v1
-from horticalc.nutrition.paths import resolve_layered_yaml_path, shipped_water_profiles_dir
+from horticalc.nutrition.paths import resolve_water_profile_name
 from horticalc.nutrition.water_evidence import WaterValue
 
 
@@ -58,12 +58,8 @@ def create_input_resolver(
             osmosis_percent = validated_osmosis_percent(frozen.get("osmosis_percent"))
         elif water_reference:
             layout = portable_layout()
-            profile_path = resolve_layered_yaml_path(
-                yaml_filename(water_reference),
-                layout.water_profiles,
-                shipped_water_profiles_dir(layout.root),
-            )
-            if not profile_path.exists():
+            profile_path = resolve_water_profile_name(yaml_filename(water_reference), layout.root)
+            if profile_path.name != "default.yml" and not profile_path.exists():
                 raise HTTPException(status_code=404, detail="Water profile not found")
             try:
                 profile = load_water_profile_data(profile_path)

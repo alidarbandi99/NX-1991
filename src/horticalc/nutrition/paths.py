@@ -79,10 +79,6 @@ def shipped_fertilizers_path(root: Path | None = None) -> Path:
     return legacy if not bank.exists() and legacy.is_file() else bank
 
 
-def shipped_water_profiles_dir(root: Path | None = None) -> Path:
-    return shipped_data_dir(root) / "water_profiles"
-
-
 def shipped_nutrient_solutions_dir(root: Path | None = None) -> Path:
     return shipped_data_dir(root) / "nutrient_solutions"
 
@@ -130,18 +126,13 @@ def resolve_recipe_path(value: str | Path, root: Path | None = None) -> Path:
 
 def resolve_water_profile_path(value: str | Path, root: Path | None = None) -> Path:
     base = root or app_root()
-    shipped = shipped_water_profiles_dir(base)
-    return _resolve_yaml_path(value, (user_water_profiles_dir(base), shipped), shipped)
+    folder = user_water_profiles_dir(base)
+    return _resolve_yaml_path(value, (folder,), folder)
 
 
 def resolve_water_profile_name(value: str, root: Path | None = None) -> Path:
     filename = value if value.endswith(".yml") else f"{os.path.splitext(value)[0]}.yml"
-    base = root or app_root()
-    return resolve_layered_yaml_path(
-        filename,
-        user_water_profiles_dir(base),
-        shipped_water_profiles_dir(base),
-    )
+    return _contained_path(user_water_profiles_dir(root), filename)
 
 
 def _normalized_file_hash(path: Path) -> str:
@@ -195,10 +186,6 @@ def ensure_portable_layout(root: Path | None = None) -> PortableLayout:
     nutrient_solutions.mkdir(parents=True, exist_ok=True)
     recipes.mkdir(parents=True, exist_ok=True)
 
-    _prune_redundant_yaml_overrides(
-        shipped_water_profiles_dir(base),
-        water_profiles,
-    )
     _prune_redundant_yaml_overrides(
         shipped_nutrient_solutions_dir(base),
         nutrient_solutions,

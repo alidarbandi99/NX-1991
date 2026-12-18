@@ -96,7 +96,6 @@ version = {attr = "horticalc.__version__"}
 "frontend/runtime" = ["frontend/runtime/*.js"]
 "data" = ["data/*.yml"]
 "data/nutrition" = ["data/nutrition/*.csv", "data/nutrition/*.json", "data/nutrition/*.yml"]
-"data/water_profiles" = ["data/water_profiles/*.yml"]
 "data/nutrient_solutions" = ["data/nutrient_solutions/*.yml"]
 "recipes" = ["recipes/*.yml"]
 

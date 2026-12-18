@@ -13,7 +13,7 @@ from horticalc.nutrition.chemistry import ALLOWED_TARGET_KEYS
 from horticalc.nutrition.recommendation import solve_recipe_delivery, preview_ph_fits
 from horticalc.nutrition.stock_acid import AcidProduct
 from horticalc.nutrition.solver_history import record_solver_history
-from horticalc.nutrition.paths import resolve_layered_yaml_path, shipped_water_profiles_dir
+from horticalc.nutrition.data_io import empty_water_analysis
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +21,6 @@ logger = logging.getLogger(__name__)
 def create_solver_router(
     *,
     ensure_initialized,
-    portable_layout,
     materials,
     masses,
     validated_water_mg_l,
@@ -35,7 +34,6 @@ def create_solver_router(
     solver_history_path,
     register_acid_products,
     compute_solution,
-    load_water_profile_data,
     screen_fertilizer_selection,
     recommend_fertilizers,
 ):
@@ -160,15 +158,7 @@ def create_solver_router(
 
     def _resolved_history_water_profile(water_profile_data: dict[str, Any] | None) -> dict[str, Any]:
         """Use one normalized water snapshot for delivery review and history."""
-        profile = water_profile_data
-        if profile is None:
-            layout = portable_layout()
-            default_path = resolve_layered_yaml_path(
-                "default.yml",
-                layout.water_profiles,
-                shipped_water_profiles_dir(layout.root),
-            )
-            profile = load_water_profile_data(default_path)
+        profile = water_profile_data or empty_water_analysis()
         return {
             **({"ro_mg_per_l": profile["ro_mg_per_l"]} if profile.get("ro_mg_per_l") is not None else {}),
             "mg_per_l": dict(profile.get("mg_per_l") or {}),
