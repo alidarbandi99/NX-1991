@@ -1,10 +1,9 @@
 import { columns } from "./locale_columns.js";
 import * as crop from "./crop_labels.js";
 import { loadCatalog } from "./load_catalog.js";
-const [preparation, soil, water, map, fertilizer] = await Promise.all([
+const [preparation, soil, map, fertilizer] = await Promise.all([
   loadCatalog("./nutrition/preparation_labels.js", true),
   loadCatalog("./soil/laboratory_labels.js", true),
-  loadCatalog("./water/laboratory_labels.js", true),
   loadCatalog("./atlas/map_labels.js", true),
   loadCatalog("./nutrition/fertilizer_labels.js", true),
 ]);
@@ -14,7 +13,7 @@ const { acidNames, ...preparationLabels } = preparation;
 const { soilStages, ...soilLabels } = soil;
 const { choiceLabels, ...cropNames } = crop;
 const { walkLabels, ...mapLabels } = map;
-const groups = { ...preparationLabels, ...soilLabels, ...water, ...mapLabels, ...fertilizer, choiceLabels };
+const groups = { ...preparationLabels, ...soilLabels, ...mapLabels, ...fertilizer, choiceLabels };
 const byColumn = { ...cropNames, acidNames, soilStages };
 function column(rows, index) {
   return Object.freeze(Object.fromEntries(Object.entries(rows ?? {}).map(([name, values]) => [name, values[index]])));
