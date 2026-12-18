@@ -668,32 +668,14 @@ def reviewed_budget_preview(recipe, evidence, *, ferts, mm, water_profile_data):
     def identity(value):
         return isinstance(value, str) and 1 <= len(value.strip()) <= 200
 
-    if not isinstance(evidence, dict) or set(evidence) - {"field_id", "period", "confirmed", "water", "soil", "tissue", "reference"} or evidence.get("confirmed") is not True:
+    if not isinstance(evidence, dict) or set(evidence) - {"field_id", "period", "confirmed", "soil", "tissue", "reference"} or evidence.get("confirmed") is not True:
         raise ValueError("Confirm the sample and batch scope")
     original = recipe["targets"]
     adjusted = dict(original)
     credits = {}
     liters = recipe["liters"]
-    if not any(k in evidence for k in ("soil", "tissue", "water")):
+    if not any(k in evidence for k in ("soil", "tissue")):
         raise ValueError("No assay selected")
-    if "water" in evidence:
-        from .chemistry import ALLOWED_WATER_KEYS
-
-        sample = evidence["water"]
-        if not isinstance(sample, dict) or sample.get("schema") != "water-assay-v1" or not identity(sample.get("sample")):
-            raise ValueError("Invalid water assay")
-        values = sample.get("mg_per_l")
-        if not isinstance(values, dict) or "KH" in values or set(values) - ALLOWED_WATER_KEYS:
-            raise ValueError("Unsupported water measurement")
-        if sample.get("kh_dkh") is not None and not {"CaCO3", "HCO3", "CO3"}.intersection(values):
-            values = {**values, "KH": sample["kh_dkh"]}
-        if not values:
-            raise ValueError("No dissolved water measurements")
-        for value in values.values():
-            if type(value) not in (int, float):
-                raise ValueError("Water concentration must be numeric")
-            non_negative_float(value, "water")
-        water_profile_data = {**(water_profile_data or {}), "mg_per_l": values}
     if "soil" in evidence or "tissue" in evidence:
         for key in ("field_id", "period", "reference"):
             value = evidence.get(key)
