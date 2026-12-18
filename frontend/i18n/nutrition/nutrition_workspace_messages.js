@@ -149,7 +149,7 @@ export default {
     "stock.acidReason.out_of_range": "A chemical input is outside its permitted range.",
     "stock.acidReason.invalid_type": "A chemical input has an invalid data type.",
     "stock.acidReason.unknown_phase": "The requested phase is unknown to the model.",
-    "stock.acidReason.temperature_reaction_evidence_missing": "Temperature-dependent reaction evidence is missing.",
+    "stock.acidReason.temperature_reaction_evidence_missing": "Check reaction data for the selected temperature.",
     "stock.acidReason.invalid_phase_scope": "The selected phase scope is invalid.",
     "stock.acidReason.material_identity_not_qualified": "Material identity is not qualified for the chemical model."
   },
@@ -302,7 +302,7 @@ export default {
     "stock.acidReason.out_of_range": "یک ورودی شیمیایی خارج از محدوده مجاز است.",
     "stock.acidReason.invalid_type": "نوع داده یک ورودی شیمیایی نامعتبر است.",
     "stock.acidReason.unknown_phase": "فاز درخواستی برای مدل ناشناخته است.",
-    "stock.acidReason.temperature_reaction_evidence_missing": "شواهد واکنش وابسته به دما موجود نیست.",
+    "stock.acidReason.temperature_reaction_evidence_missing": "داده‌های واکنش را برای دمای انتخابی بررسی کنید.",
     "stock.acidReason.invalid_phase_scope": "دامنه انتخاب‌شده فازها نامعتبر است.",
     "stock.acidReason.material_identity_not_qualified": "هویت ماده برای مدل شیمیایی تأیید نشده است."
   },
@@ -455,7 +455,7 @@ export default {
     "stock.acidReason.out_of_range": "Eine chemische Eingabe liegt außerhalb des zulässigen Bereichs.",
     "stock.acidReason.invalid_type": "Eine chemische Eingabe hat einen ungültigen Datentyp.",
     "stock.acidReason.unknown_phase": "Die angeforderte Phase ist dem Modell unbekannt.",
-    "stock.acidReason.temperature_reaction_evidence_missing": "Temperaturabhängige Reaktionsdaten fehlen.",
+    "stock.acidReason.temperature_reaction_evidence_missing": "Reaktionsdaten für die gewählte Temperatur prüfen.",
     "stock.acidReason.invalid_phase_scope": "Der ausgewählte Phasenumfang ist ungültig.",
     "stock.acidReason.material_identity_not_qualified": "Die Materialidentität ist für das chemische Modell nicht qualifiziert."
   },
@@ -608,7 +608,7 @@ export default {
     "stock.acidReason.out_of_range": "Una entrada química está fuera del intervalo permitido.",
     "stock.acidReason.invalid_type": "Una entrada química tiene un tipo de dato no válido.",
     "stock.acidReason.unknown_phase": "La fase solicitada es desconocida para el modelo.",
-    "stock.acidReason.temperature_reaction_evidence_missing": "Faltan datos de reacción dependientes de la temperatura.",
+    "stock.acidReason.temperature_reaction_evidence_missing": "Revise los datos de reacción a la temperatura seleccionada.",
     "stock.acidReason.invalid_phase_scope": "El ámbito de fases seleccionado no es válido.",
     "stock.acidReason.material_identity_not_qualified": "La identidad del material no está cualificada para el modelo químico."
   },
@@ -761,7 +761,7 @@ export default {
     "stock.acidReason.out_of_range": "Een chemische invoer ligt buiten het toegestane bereik.",
     "stock.acidReason.invalid_type": "Een chemische invoer heeft een ongeldig gegevenstype.",
     "stock.acidReason.unknown_phase": "De gevraagde fase is onbekend in het model.",
-    "stock.acidReason.temperature_reaction_evidence_missing": "Temperatuurafhankelijke reactiegegevens ontbreken.",
+    "stock.acidReason.temperature_reaction_evidence_missing": "Controleer de reactiegegevens voor de gekozen temperatuur.",
     "stock.acidReason.invalid_phase_scope": "Het geselecteerde fasebereik is ongeldig.",
     "stock.acidReason.material_identity_not_qualified": "De materiaalidentiteit is niet gekwalificeerd voor het chemische model."
   },
@@ -914,7 +914,7 @@ export default {
     "stock.acidReason.out_of_range": "化学输入超出允许范围。",
     "stock.acidReason.invalid_type": "化学输入的数据类型无效。",
     "stock.acidReason.unknown_phase": "模型无法识别所请求的相。",
-    "stock.acidReason.temperature_reaction_evidence_missing": "缺少与温度相关的反应数据。",
+    "stock.acidReason.temperature_reaction_evidence_missing": "请核对所选温度下的反应数据。",
     "stock.acidReason.invalid_phase_scope": "所选相范围无效。",
     "stock.acidReason.material_identity_not_qualified": "材料身份尚未通过化学模型适用性确认。"
   }
