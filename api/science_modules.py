@@ -1,5 +1,7 @@
 """Register available HTTP entry points. Errors inside an installed owner propagate."""
+from importlib import import_module
 from importlib.util import find_spec
+from pathlib import Path
 
 from fastapi import APIRouter
 
@@ -27,11 +29,6 @@ if find_spec("api.soil_lab") and find_spec("horticalc.soil"):
     import api.soil_lab as soil
 
     _register("soil", soil.router, soil.SESSION_PREFIXES)
-
-if find_spec("api.water_lab") and find_spec("horticalc.water_lab"):
-    import api.water_lab as water
-
-    _register("water", water.router, water.SESSION_PREFIXES)
 
 if find_spec("api.climate") and find_spec("horticalc.science_reference") and find_spec("horticalc.science_reference.climate_core"):
     import api.climate as climate
@@ -65,3 +62,14 @@ if find_spec("api.dashboard"):
     import api.dashboard as dashboard
 
     _register("dashboard", dashboard.router, dashboard.SESSION_PREFIXES)
+
+
+# Discover self-declaring HTTP owners. Legacy owners retain their registration above.
+for package in sorted(Path(__file__).parent.iterdir()):
+    if not package.is_dir() or not (package / "__init__.py").is_file():
+        continue
+    if package.name in {"plant_tissue", "soil_lab", "climate", "industrial", "settings", "nutrition", "atlas", "dashboard"}:
+        continue
+    owner = import_module(f"api.{package.name}")
+    if hasattr(owner, "DOMAIN_NAME"):
+        _register(owner.DOMAIN_NAME, owner.router, owner.SESSION_PREFIXES)
