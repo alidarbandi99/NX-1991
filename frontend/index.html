@@ -348,14 +348,14 @@
         <section class="rail-card rail-context" aria-labelledby="contextToolsTitle">
           <div class="rail-card-heading" id="contextToolsTitle" data-i18n="contextTools.title">Crop and environment</div>
           <div class="context-tool-grid" aria-describedby="contextToolsAvailability">
-            <button type="button" class="context-tool" id="openPlantTissue" data-shell-view="tissue" data-i18n="contextTools.tissue">Plant tissue</button>
-            <button type="button" class="context-tool" id="openSoilTest" data-shell-view="soil" data-i18n="contextTools.soil">Soil test</button>
+            <button type="button" class="context-tool" id="openPlantTissue" data-accent="green" data-shell-view="tissue" data-i18n="contextTools.tissue">Plant tissue</button>
+            <button type="button" class="context-tool" id="openSoilTest" data-accent="amber" data-shell-view="soil" data-i18n="contextTools.soil">Soil test</button>
             <button type="button" class="context-tool" id="openWaterTest" data-shell-view="water-lab" data-i18n="waterLab.title">Water laboratory</button>
             <button type="button" class="context-tool" id="openClimate" data-route-view="climate" data-route-detail="readings" aria-describedby="contextToolsClimate">
               <span data-i18n="contextTools.climate">Climate</span>
               <small id="contextToolsClimate" data-i18n="contextTools.climateMeasurements">Temperature, relative humidity and VPD</small>
             </button>
-            <button type="button" class="context-tool" id="openLandAssessment" data-route-view="map" data-route-detail="field" data-i18n="land.title">Satellite land assessment</button>
+            <button type="button" class="context-tool" id="openLandAssessment" data-accent="violet" data-route-view="map" data-route-detail="field" data-i18n="land.title">Satellite land assessment</button>
           </div>
           <p class="hint" id="contextToolsAvailability" data-i18n="contextTools.availability">Available when the calculation modules are connected.</p>
         </section>
@@ -1598,8 +1598,8 @@
       <label><span data-i18n="science.soilLabNumber">Laboratory sample ID</span> <input id="soilLabNumber" maxlength="160" /></label>
       <label><span data-i18n="science.soilField">Field ID</span> <input id="soilField" maxlength="160" /></label>
       <label><span data-i18n="science.soilRootDepth">Measured root depth (cm)</span> <input id="soilRootDepth" inputmode="decimal" /></label>
-      <label><span data-i18n="science.soilSamplingDate">Sampling date</span> <input id="soilSamplingDate" type="date" /></label>
-      <label><span data-i18n="science.soilAnalysisDate">Analysis date</span> <input id="soilAnalysisDate" type="date" /></label>
+      <label class="sl-date-label" data-calendar-inline><span data-i18n="science.soilSamplingDate">Sampling date</span> <input id="soilSamplingDate" type="date" /></label>
+      <label class="sl-date-label" data-calendar-inline><span data-i18n="science.soilAnalysisDate">Analysis date</span> <input id="soilAnalysisDate" type="date" /></label>
       <label><span data-i18n="science.soilYield">Target yield (t/ha)</span> <input id="soilYield" inputmode="decimal" /></label>
       <label><span data-i18n="science.crop">Crop</span> <input id="soilCrop" maxlength="160" /></label>
       <label><span data-i18n="science.stage">Growth stage</span> <input id="soilStage" maxlength="160" /></label>
@@ -1824,7 +1824,7 @@
         <label><span data-i18n="tissue.savedDiagnosis">Saved leaf tests</span> <select id="tissueSavedDiagnosis"></select></label>
         <label><span data-i18n="tissue.diagnosisName">Sample name</span> <input id="tissueDiagnosisName" maxlength="160" /></label>
         <label><span data-i18n="tissue.labSampleId">Laboratory sample ID (optional)</span> <input id="tissueLabSampleId" maxlength="160" /></label>
-        <label><span data-i18n="tissue.sampleDate">Sampling date</span> <input id="tissueSampleDate" type="date" /></label>
+        <label class="tm-date-label" data-calendar-inline><span data-i18n="tissue.sampleDate">Sampling date</span> <input id="tissueSampleDate" type="date" /></label>
         <label><span data-i18n="tissue.sampleGroup">Field / sampling group</span> <input id="tissueSampleGroup" maxlength="160" /></label>
         <div><button type="button" id="tissueDiagnosisSave" disabled data-i18n="tissue.save">Save new</button> <button type="button" id="tissueDiagnosisUpdate" disabled data-i18n="tissue.update">Update</button> <button type="button" id="tissueDiagnosisDuplicate" disabled data-i18n="tissue.duplicateSample">Duplicate</button> <button type="button" id="tissueDiagnosisLoad" disabled data-i18n="tissue.restoreDiagnosis">Restore</button> <button type="button" id="tissueDiagnosisDelete" disabled data-i18n="tissue.delete">Delete</button></div>
         <label><span data-i18n="tissue.reference">Crop / stage reference</span> <select id="tissueDiagnosisReference"></select></label>
@@ -1931,8 +1931,8 @@
       <fieldset class="land-panel">
         <legend data-i18n="land.satellite">Satellite scenes and vegetation indices</legend>
         <div class="land-grid">
-          <label><span data-i18n="land.start">Start date</span><input type="date" id="landStart" /></label>
-          <label><span data-i18n="land.end">End date</span><input type="date" id="landEnd" /></label>
+          <label class="land-date-label" data-calendar-inline><span data-i18n="land.start">Start date</span><input type="date" id="landStart" /></label>
+          <label class="land-date-label" data-calendar-inline><span data-i18n="land.end">End date</span><input type="date" id="landEnd" /></label>
           <label><span data-i18n="land.maxCloud">Maximum scene cloud (%)</span><input id="landMaxCloud" inputmode="decimal" value="100" /></label>
           <label><span data-i18n="land.sort">Sort scenes</span><select id="landSort"><option value="date" data-i18n="land.recent">Newest</option><option value="cloud" data-i18n="land.clear">Least cloud</option></select></label>
         </div>

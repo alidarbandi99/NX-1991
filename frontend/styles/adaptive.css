@@ -85,15 +85,15 @@
   content: "";
 }
 
-#openPlantTissue::before {
+.context-tool-grid .context-tool[data-accent="green"]::before {
   background: var(--app-green);
 }
 
-#openSoilTest::before {
+.context-tool-grid .context-tool[data-accent="amber"]::before {
   background: var(--app-amber);
 }
 
-#openLandAssessment::before {
+.context-tool-grid .context-tool[data-accent="violet"]::before {
   background: var(--app-solver);
 }
 

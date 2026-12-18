@@ -143,9 +143,7 @@ export function mountSolarCalendar(i18n) {
     input.addEventListener("input", refresh);
     input.addEventListener("change", refresh);
     button.addEventListener("focus", refresh);
-    if (input.closest("#plantTissueDialog")) { label.classList.add("tm-date-label"); label.append(button); }
-    else if (input.closest("#soilTestDialog")) { label.classList.add("sl-date-label"); label.append(button); }
-    else if (input.closest("#landAssessmentDialog")) { label.classList.add("land-date-label"); label.append(button); }
+    if (label.hasAttribute("data-calendar-inline")) label.append(button);
     else label.after(button);
     fields.set(input.id, { input, button });
     refresh();

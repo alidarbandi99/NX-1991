@@ -59,8 +59,8 @@
       <fieldset class="land-panel">
         <legend data-i18n="land.satellite">Satellite scenes and vegetation indices</legend>
         <div class="land-grid">
-          <label><span data-i18n="land.start">Start date</span><input type="date" id="landStart" /></label>
-          <label><span data-i18n="land.end">End date</span><input type="date" id="landEnd" /></label>
+          <label class="land-date-label" data-calendar-inline><span data-i18n="land.start">Start date</span><input type="date" id="landStart" /></label>
+          <label class="land-date-label" data-calendar-inline><span data-i18n="land.end">End date</span><input type="date" id="landEnd" /></label>
           <label><span data-i18n="land.maxCloud">Maximum scene cloud (%)</span><input id="landMaxCloud" inputmode="decimal" value="100" /></label>
           <label><span data-i18n="land.sort">Sort scenes</span><select id="landSort"><option value="date" data-i18n="land.recent">Newest</option><option value="cloud" data-i18n="land.clear">Least cloud</option></select></label>
         </div>
