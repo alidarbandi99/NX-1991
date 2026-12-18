@@ -1,7 +1,7 @@
 /* One screen-only layer for genuine overlays. Full-page workspaces and print sheets retain their own surfaces. */
 @media screen {
 
-html .app-body dialog[open]:not([data-land-inline]) {
+html .app-body dialog[open]:not([data-inline-dialog]) {
     --app-surface: var(--ag-stem-panel);
     --app-panel: var(--ag-stem-panel);
     --app-panel-soft: var(--ag-stem-soft);
@@ -18,7 +18,7 @@ html .app-body dialog[open]:not([data-land-inline]) {
     box-shadow: 0 18px 50px color-mix(in srgb, var(--ag-background) 72%, transparent);
   }
 
-html .app-body dialog[open]:not([data-land-inline])::backdrop {
+html .app-body dialog[open]:not([data-inline-dialog])::backdrop {
     background: color-mix(in srgb, var(--ag-background) 80%, transparent);
   }
 
@@ -40,7 +40,7 @@ dialog[open] [data-action-tone="danger"]:not(:disabled) {
     border-color: var(--ag-green);
   }
 
-html .app-body dialog[open]:not([data-land-inline]) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+html .app-body dialog[open]:not([data-inline-dialog]) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
     background: var(--ag-input);
     border-color: var(--ag-stem-border);
     color: var(--ag-text);

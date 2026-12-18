@@ -18,7 +18,7 @@ export function createShellController({ i18n, workspaces }) {
   const historyKey = "agrinestWorkspace";
   const normalizeDetail = createDetailRouter(routes);
   const openDialog = () => {
-    const dialogs = qsa("dialog[open]:not([data-land-inline])");
+    const dialogs = qsa("dialog[open]:not([data-inline-dialog])");
     return dialogs[dialogs.length - 1];
   };
   const backButton = qs("#workspaceBack");

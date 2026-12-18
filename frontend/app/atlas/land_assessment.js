@@ -308,7 +308,7 @@ export function mountLandAssessment({ i18n, shell }) {
     render();status(t("restored"));
   }
   const landDialog = q("landAssessmentDialog");
-  landDialog.dataset.landInline = "";
+  landDialog.dataset.inlineDialog = "";
   q("mobileAtlas").append(landDialog);
   let pendingOpen;
   let openingForm = false;
@@ -451,7 +451,7 @@ export function mountLandAssessment({ i18n, shell }) {
     returnToAtlas();
   });
   landDialog.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open]:not([data-land-inline])")) {
+    if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open]:not([data-inline-dialog])")) {
       event.preventDefault();
       returnToAtlas();
     }
