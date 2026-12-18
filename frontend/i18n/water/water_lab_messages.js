@@ -1,5 +1,5 @@
 const keys = [
-  "title", "scope", "samples", "use", "inputHelp", "unit", "interpret", "measurements", "interpretation", "reference",
+  "scope", "samples", "use", "inputHelp", "unit", "interpret", "measurements", "interpretation", "reference",
   "hydroScope", "noRating", "conflict", "loadError", "interpretError", "working", "limits", "traceScope", "followUp",
   "unclassified", "hydroponic", "surface", "sprinkler", "drip", "unspecified",
   "status.reported_value", "status.explicit_zero", "status.unknown", "status.trace", "status.below_detection_limit",
@@ -13,7 +13,7 @@ const keys = [
 
 const values = {
   en: [
-    "Water laboratory", "Interpret a reported source-water sample for agricultural use.", "Saved water samples", "Intended use",
+    "Interpret a reported source-water sample for agricultural use.", "Saved water samples", "Intended use",
     "Leave unreported values blank. Enter measured zero, Trace, or a detection limit such as <0.1. Use EC referenced to 25 °C.",
     "Unit", "Interpret sample", "Reported measurements", "Interpretation", "Reference",
     "Hydroponic source water requires crop- and system-specific limits. The measurements and available derived values are listed.",
@@ -28,7 +28,7 @@ const values = {
     "Infiltration", "Total hardness", "Turbidity", "Temperature", "Sulfide", "Suspended solids", "Calculated hardness", "Alkalinity as CaCO₃",
   ],
   fa: [
-    "آزمایشگاه آب", "نتایج آزمایش آب منبع را برای مصرف کشاورزی وارد و تفسیر کنید.", "نمونه‌های ذخیره‌شده آب", "نوع مصرف",
+    "نتایج آزمایش آب منبع را برای مصرف کشاورزی وارد و تفسیر کنید.", "نمونه‌های ذخیره‌شده آب", "نوع مصرف",
     "مقادیر گزارش‌نشده را خالی بگذارید. صفر اندازه‌گیری‌شده، Trace یا حد گزارش مثل ۰٫۱> را وارد کنید. EC را بر مبنای ۲۵ درجه وارد کنید.",
     "واحد", "تفسیر آزمایش", "مقادیر برگه آزمایش", "تفسیر", "مرجع",
     "حدود آب منبع هیدروپونیک به محصول و سامانه بستگی دارد. مقادیر آزمایش و شاخص‌های قابل‌محاسبه در گزارش آمده‌اند.",
@@ -43,7 +43,7 @@ const values = {
     "نفوذ آب در خاک", "سختی کل", "کدورت", "دما", "سولفید", "مواد جامد معلق", "سختی محاسبه‌شده", "قلیائیت بر حسب CaCO₃",
   ],
   de: [
-    "Wasserlabor", "Quellwasser für landwirtschaftliche Nutzung bewerten.", "Gespeicherte Wasserproben", "Verwendung",
+    "Quellwasser für landwirtschaftliche Nutzung bewerten.", "Gespeicherte Wasserproben", "Verwendung",
     "Fehlende Werte leer lassen. Gemessene Nullwerte, Trace oder eine Nachweisgrenze wie <0.1 eingeben. EC bei 25 °C verwenden.",
     "Einheit", "Probe auswerten", "Gemeldete Messwerte", "Bewertung", "Quelle", "Grenzwerte für Hydroponik hängen von Kultur und System ab. Messwerte und Kennzahlen werden angezeigt.",
     "Keine anwendbare Einstufung für diese Nutzung.", "Widersprüchliche Messwerte prüfen:", "Wasserlabor konnte nicht geladen werden", "Probe konnte nicht ausgewertet werden", "Probe wird ausgewertet…", "Numerische Referenzgrenzen",
@@ -56,7 +56,7 @@ const values = {
     "Infiltration", "Gesamthärte", "Trübung", "Temperatur", "Sulfid", "Schwebstoffe", "Berechnete Härte", "Alkalinität als CaCO₃",
   ],
   es: [
-    "Laboratorio de agua", "Interprete una muestra de agua de origen para uso agrícola.", "Muestras de agua guardadas", "Uso previsto",
+    "Interprete una muestra de agua de origen para uso agrícola.", "Muestras de agua guardadas", "Uso previsto",
     "Deje en blanco los valores ausentes. Introduzca cero medido, Trace o un límite como <0.1. Use la CE a 25 °C.",
     "Unidad", "Interpretar muestra", "Mediciones informadas", "Interpretación", "Referencia", "Los límites para hidroponía dependen del cultivo y del sistema. Se muestran mediciones y valores derivados.",
     "No hay clasificación aplicable para este uso.", "Revise los valores analíticos contradictorios:", "No se pudo cargar el laboratorio", "No se pudo interpretar la muestra", "Interpretando muestra…", "Límites numéricos de referencia",
@@ -69,7 +69,7 @@ const values = {
     "Infiltración", "Dureza total", "Turbidez", "Temperatura", "Sulfuro", "Sólidos suspendidos", "Dureza calculada", "Alcalinidad como CaCO₃",
   ],
   nl: [
-    "Waterlaboratorium", "Beoordeel een bronwatermonster voor landbouwgebruik.", "Opgeslagen watermonsters", "Beoogd gebruik",
+    "Beoordeel een bronwatermonster voor landbouwgebruik.", "Opgeslagen watermonsters", "Beoogd gebruik",
     "Laat ontbrekende waarden leeg. Vul een gemeten nul, Trace of een detectiegrens zoals <0.1 in. Gebruik EC bij 25 °C.",
     "Eenheid", "Monster beoordelen", "Gerapporteerde waarden", "Interpretatie", "Bron", "Grenzen voor hydrocultuur hangen af van gewas en systeem. Metingen en afgeleide waarden worden getoond.",
     "Geen toepasselijke beoordeling voor dit gebruik.", "Controleer tegenstrijdige meetwaarden:", "Waterlaboratorium kon niet laden", "Monster kon niet worden beoordeeld", "Monster wordt beoordeeld…", "Numerieke referentiegrenzen",
@@ -82,7 +82,7 @@ const values = {
     "Infiltratie", "Totale hardheid", "Troebelheid", "Temperatuur", "Sulfide", "Zwevende stoffen", "Berekende hardheid", "Alkaliniteit als CaCO₃",
   ],
   zh: [
-    "水质实验室", "解读农业用源水的化验结果。", "已保存的水样", "用途",
+    "解读农业用源水的化验结果。", "已保存的水样", "用途",
     "未报告的数值留空。可输入实测零值、Trace 或检出限（如 <0.1）。电导率以 25 °C 为基准。",
     "单位", "解读水样", "报告的测量值", "解读", "参考来源", "水培源水的限值取决于作物和系统。报告列出测量值和可计算指标。",
     "此用途没有适用分级。", "核查互相矛盾的分析值：", "无法加载水质实验室", "无法解读水样", "正在解读水样…", "参考限值",

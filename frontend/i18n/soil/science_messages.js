@@ -35,7 +35,6 @@ export default {
     "science.soilLabNumber": "Laboratory sample ID",
     "science.soilField": "Field ID",
     "science.soilApplicant": "Applicant name",
-    "science.soilIssueDate": "Report date",
     "science.soilSamplingDate": "Sampling date",
     "science.soilAnalysisDate": "Analysis date",
     "science.soilYield": "Target yield (t/ha)",
@@ -59,11 +58,7 @@ export default {
     "science.royanAssumption": "Unrecorded methods: numerical screening using Royan report limits; extraction is unverified.",
     "science.sodicity": "Sodicity",
     "science.soilReportTitle": "Soil analysis report",
-    "science.soilReportLow": "Lower limit / low",
-    "science.soilReportTarget": "Optimal / middle",
-    "science.soilReportHigh": "Upper limit / high",
     "science.soilReportRisk": "Risk of toxicity",
-    "science.soilReportValue": "Soil test result"
   },
   "fa": {
     "science.soilAtlasField": "قطعه اطلس",
@@ -101,7 +96,6 @@ export default {
     "science.soilLabNumber": "شناسه آزمایشگاهی نمونه",
     "science.soilField": "شناسه زمین",
     "science.soilApplicant": "نام متقاضی",
-    "science.soilIssueDate": "تاریخ صدور گزارش",
     "science.soilSamplingDate": "تاریخ نمونه‌برداری",
     "science.soilAnalysisDate": "تاریخ آزمایش",
     "science.soilYield": "عملکرد هدف (تن در هکتار)",
@@ -125,11 +119,7 @@ export default {
     "science.royanAssumption": "برای روش‌های ثبت‌نشده، طبقه‌بندی بر اساس حدود رویان است؛ روش استخراج تأیید نشده است.",
     "science.sodicity": "سدیمی بودن",
     "science.soilReportTitle": "گزارش تجزیه و تفسیر خاک",
-    "science.soilReportLow": "حد کمبود / پایین",
-    "science.soilReportTarget": "حد مطلوب / میانی",
-    "science.soilReportHigh": "حد بیشبود / بالا",
     "science.soilReportRisk": "خطر سمیت",
-    "science.soilReportValue": "نتیجه آزمایش"
   },
   "de": {
     "science.soilAtlasField": "Atlasfeld",
@@ -161,7 +151,6 @@ export default {
     "science.soilLabNumber": "Laborproben-ID",
     "science.soilField": "Feld-ID",
     "science.soilApplicant": "Name des Auftraggebers",
-    "science.soilIssueDate": "Berichtsdatum",
     "science.soilSamplingDate": "Probenahmedatum",
     "science.soilAnalysisDate": "Analysedatum",
     "science.soilYield": "Zielertrag (t/ha)",
@@ -191,11 +180,7 @@ export default {
     "science.royanAssumption": "Nicht erfasste Methoden: Einstufung nach Royan-Grenzen, Extraktion unbestätigt.",
     "science.sodicity": "Sodizität",
     "science.soilReportTitle": "Bodenanalysebericht",
-    "science.soilReportLow": "Untergrenze / niedrig",
-    "science.soilReportTarget": "Optimal / mittel",
-    "science.soilReportHigh": "Obergrenze / hoch",
     "science.soilReportRisk": "Toxizitätsrisiko",
-    "science.soilReportValue": "Messwert"
   },
   "es": {
     "science.soilAtlasField": "Parcela del atlas",
@@ -227,7 +212,6 @@ export default {
     "science.soilLabNumber": "ID de muestra de laboratorio",
     "science.soilField": "ID de parcela",
     "science.soilApplicant": "Nombre del solicitante",
-    "science.soilIssueDate": "Fecha del informe",
     "science.soilSamplingDate": "Fecha de muestreo",
     "science.soilAnalysisDate": "Fecha de análisis",
     "science.soilYield": "Rendimiento objetivo (t/ha)",
@@ -257,11 +241,7 @@ export default {
     "science.royanAssumption": "Métodos no registrados: clasificación según límites Royan; extracción no verificada.",
     "science.sodicity": "Sodicidad",
     "science.soilReportTitle": "Informe de análisis de suelo",
-    "science.soilReportLow": "Límite inferior / bajo",
-    "science.soilReportTarget": "Óptimo / medio",
-    "science.soilReportHigh": "Límite superior / alto",
     "science.soilReportRisk": "Riesgo de toxicidad",
-    "science.soilReportValue": "Resultado"
   },
   "nl": {
     "science.soilAtlasField": "Atlasperceel",
@@ -293,7 +273,6 @@ export default {
     "science.soilLabNumber": "Laboratoriummonster-ID",
     "science.soilField": "Perceel-ID",
     "science.soilApplicant": "Naam aanvrager",
-    "science.soilIssueDate": "Rapportdatum",
     "science.soilSamplingDate": "Monsterdatum",
     "science.soilAnalysisDate": "Analysedatum",
     "science.soilYield": "Doelopbrengst (t/ha)",
@@ -323,11 +302,7 @@ export default {
     "science.royanAssumption": "Niet geregistreerde methoden: beoordeling volgens Royan-grenzen; extractie onbevestigd.",
     "science.sodicity": "Sodiciteit",
     "science.soilReportTitle": "Bodemanalyserapport",
-    "science.soilReportLow": "Ondergrens / laag",
-    "science.soilReportTarget": "Optimaal / midden",
-    "science.soilReportHigh": "Bovengrens / hoog",
     "science.soilReportRisk": "Toxiciteitsrisico",
-    "science.soilReportValue": "Meetresultaat"
   },
   "zh": {
     "science.soilAtlasField": "地图地块",
@@ -359,7 +334,6 @@ export default {
     "science.soilLabNumber": "实验室样品编号",
     "science.soilField": "地块编号",
     "science.soilApplicant": "申请人",
-    "science.soilIssueDate": "报告日期",
     "science.soilSamplingDate": "采样日期",
     "science.soilAnalysisDate": "分析日期",
     "science.soilYield": "目标产量（吨/公顷）",
@@ -389,10 +363,6 @@ export default {
     "science.royanAssumption": "未记录的方法按Royan范围评级，提取方法未验证。",
     "science.sodicity": "钠化",
     "science.soilReportTitle": "土壤检测报告",
-    "science.soilReportLow": "下限 / 偏低",
-    "science.soilReportTarget": "适宜 / 中等",
-    "science.soilReportHigh": "上限 / 偏高",
     "science.soilReportRisk": "毒害风险",
-    "science.soilReportValue": "检测结果"
   }
 };
