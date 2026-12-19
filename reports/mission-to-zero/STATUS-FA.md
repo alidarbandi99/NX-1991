@@ -399,3 +399,47 @@ Environment: Node v22.24.0, owner preload, archived suite staged temporarily in 
 - FastAPI واقعی: C16 33/33؛ آب/اقلیم/داشبورد/پوسته 23/23؛ حذف فیزیکی بلوک و UI در 20 کپی مستقل 20/20؛ DOM mock C16 5/5؛ اسکن حذف 9/9؛ 155 AST Python و 313 syntax JS موفق.
 - بازیابی ابزار ownership.json پین‌شده (blob 065c0fd…): آزمون Node آرشیوی 332 کل، 317 موفق، 15 شکست، 0 SKIP. یک تعارض تاریخی صنعت + 14 binding ناسازگار در ابزار قبلاً ردشده. هیچ آزمون یا معیار تغییر نکرد. گزارش و لاگ شامل نام شکست‌ها است.
 - معیار جدید CLOSED اعلام نشد، 54 معیار و 2 CLOSED قبلی حفظ؛ مرورگر واقعی/PDF/APK و آزمون جامع Python، Worker و commissioning باز. Main زنده 859f93e…؛ این checkpoint محلی است، انتقال هنوز انجام نشده.
+
+
+## ثبت انتقال V17 به Main — ۲۰ دسامبر ۲۰۲۶
+- مرجع: AGRINEST-local-V17-C16-platform-verified.zip، SHA-256 `f1ba9a4713b7ff21c7ed9294be7790241609c20596f360eb50d58bd4e668f38c`، Library ID `libfile_4f2cc9bedd2481918f805fb857994c02`.
+- HEAD قبلی Main: `859f93eea06a3a16df040d90bbc881f0b587a3ef`؛ HEAD پس از انتقال: `731908c50c9580aeceef372bd512a2b723185f68`؛ tree: `d9848d0a7ff695c428eb06857c6bda9b3bbc8718`.
+- ۱۳۶ مسیر اضافه/به‌روزرسانی و حذف یک مسیر قدیمی آزمون که محتوای اصلی آن با همان Git blob در reports/tests/original-before-V11/acid_feedback_controls.test.mjs حفظ است. ۱۴۵۱ فایل Main با نسخه ZIP فایل‌به‌فایل و با Git blob SHA-1 برابر است؛ هیچ فایل محصولی حذف نشد. انتقال fast-forward و [skip ci]، بدون Force Push؛ هیچ APK/Release یا آزمون جدید پس از انتقال اجرا نشد.
+- نتایج آزمون و ۱۵ شکست باقی‌مانده همان checkpoint V17 است؛ این ثبت فقط تأیید همسانی سورس و انتقال است، نه پذیرش نهایی عملکرد.
+
+## صف اصلاح و پذیرش V17 — ثبت اجباری قبل از ادامه روی Main (۲۰ دسامبر ۲۰۲۶)
+مبنای قابل بازیابی: Main `731908c50c9580aeceef372bd512a2b723185f68`، ZIP همسان AGRINEST-MAIN-V17-731908c.zip، Library ID `libfile_2b03ce751b0881918dc246456d9b62a3`. این بخش آخرین وضعیت است و اعداد اجرای تاریخی بالاتر را جایگزین نمی‌کند. شواهد خام ثابت: [LOCAL-V17-NODE.log](LOCAL-V17-NODE.log)، [LOCAL-V17-STATUS-FA.md](LOCAL-V17-STATUS-FA.md). 332 آزمون، 317 موفق، 15 شکست، 0 skip. شناسه‌ها ثابت؛ هیچ موردی پیشاپیش بسته نشده است.
+
+| شناسه | شماره TAP | مالک / مسیر | خطای مشاهده‌شده | اقدام لازم / وضعیت |
+|---|---:|---|---|---|
+| F17-01 | 168 | Industrial: industrial_standalone_boundary.test.mjs / acid_feedback_view.js | ERR_ASSERTION، فایل بازنشسته موجود است؛ getter رسید قدیمی، endpoint جدید 422 | رفع تعارض مالکیت و پوشش رفتار فعلی مستقل، حفظ قابلیت و اصل آزمون؛ OPEN |
+| F17-02 | 236 | Tissue: frontend/app/tissue/nutrition_context_v1.js | ERR_MODULE_NOT_FOUND | تطبیق قرارداد فایل دستی عددی، منع بازگرداندن مسیر زنده؛ OPEN |
+| F17-03 | 237 | Soil: frontend/app/soil/nutrition_context_v1.js | ERR_MODULE_NOT_FOUND | تطبیق قرارداد فایل دستی عددی، منع لینک زنده؛ OPEN |
+| F17-04 | 239 | Atlas: frontend/app/atlas/read_v1.js | export LAND_REPORTS_CHANGE غایب | تعیین مالکیت رویداد/خواندن خصوصی و مصرف‌کننده واقعی؛ OPEN |
+| F17-05 | 241 | Industrial: frontend/app/industrial/settings_v1.js | ERR_MODULE_NOT_FOUND | تشخیص مرز تنظیمات خصوصی صنعت و آماده‌سازی Nutrition؛ OPEN |
+| F17-06 | 242 | Industrial: frontend/app/industrial/report_v1.js | ERR_MODULE_NOT_FOUND | مالک گزارش واقعی را ردیابی کن؛ هیچ گزارش مشترک/پل برنگردد؛ OPEN |
+| F17-07 | 243 | Industrial: frontend/app/industrial/bounds_v1.js | ERR_MODULE_NOT_FOUND | محل خصوصی bounds و مالک علمی را ردیابی کن؛ OPEN |
+| F17-08 | 244 | ترجمه Industrial: frontend/i18n/industrial/industrial_labels_v1.js | export stockAcidReasonLabel غایب | بررسی کل exportهای اعلام‌شده و مالک ترجمه واقعی؛ OPEN |
+| F17-09 | 246 | Settings: frontend/app/settings/settings_routes.js | export batchVolumeControlId غایب | کنترل شناسه تنظیمات تخصصی در مالک خودش؛ OPEN |
+| F17-10 | 247 | Climate: frontend/app/climate/index.js | export readLatestClimateReading غایب | همه exportهای رجیستری و مصرف‌کنندگان خصوصی اقلیم بررسی شوند؛ OPEN |
+| F17-11 | 249 | Soil: frontend/app/soil/soil_atlas_history.js | ERR_MODULE_NOT_FOUND | مرز اطلس/خاک، منع تاریخچه مشترک؛ OPEN |
+| F17-12 | 250 | Industrial: frontend/app/industrial/industrial_routes.js | ERR_MODULE_NOT_FOUND | routes.js و declaration واقعی بررسی شود، مسیر موازی ممنوع؛ OPEN |
+| F17-13 | 251 | Atlas: frontend/app/atlas/land_fields_v1.js | ERR_MODULE_NOT_FOUND | مالک بانک/فیلد اطلس و مصرف‌کنندگان ردیابی شوند؛ OPEN |
+| F17-14 | 252 | Water: frontend/app/water/dossier_v1.js | ERR_MODULE_NOT_FOUND | تاریخچه و پرونده خصوصی آب بررسی شود؛ OPEN |
+| F17-15 | 253 | Tissue: frontend/app/tissue/dossier_v1.js | ERR_MODULE_NOT_FOUND | تاریخچه و پرونده خصوصی بافت بررسی شود؛ OPEN |
+
+F17-02..15 همگی در preparation_boundary_v1.test.mjs پس از بازیابی ownership.json پین‌شده ظاهر شده‌اند: 10 مسیر غایب + 4 binding غایب؛ این به‌خودی‌خود 14 خرابی runtime اثبات نمی‌کند. تک‌به‌تک مصرف‌کننده، مالک واقعی، قرارداد جایگزین و شواهد کارکرد بررسی شود؛ تغییر guard تنها پس از اثبات مهاجرت معتبر، حفظ معیار و نسخه‌بندی ابزار در development-tools مجاز است. هیچ assertion صرفاً برای سبزسازی تغییر نکند. F17-01 به تنهایی تعارض عملی قرارداد قدیمی/جدید دارد.
+
+### کمبودها و پذیرش باقی‌مانده (شناخته‌شده، نه ادعای نقص قطعی)
+- 54 معیار ثابت: G01 و G03 CLOSED؛ 24 OPEN: G02/G04/G05/G06/G08/G09/G12/G13/G15/G24/G28/G29/G31/G33/G36/G41/G45/G46/G48/G49/G50/G51/G52/G54؛ 28 IMPLEMENTED — NOT YET VERIFIED: G07/G10/G11/G14/G16/G17/G18/G19/G20/G21/G22/G23/G25/G26/G27/G30/G32/G34/G35/G37/G38/G39/G40/G42/G43/G44/G47/G53. توضیح جزئی هر معیار در جدول اصلی همین دفتر محفوظ است. هیچ مخرج یا معیار حذف نشده است.
+- G02–G14: غربال شواهد قدیمی و همه مصرف‌کنندگان، مالکیت API/state درمان‌نشده، انحصار موتور و قراردادهای offline، ورودی آب، خاک/برگ خاموش و دستی، مرز صنعت، آماده‌سازی، هم‌ارزی و گزارش/تاریخچه/PDF معتبر Nutrition. فرمول‌ها/ضرایب و طراحی گزارش کشاورز منجمد.
+- G15–G23: 9 مالک، کنترل‌ها، استقلال، تنظیمات، ناوبری پویا و کارت‌ها؛ V17 حذف فیزیکی/API/HTML در 20 کپی و API آب/اقلیم/داشبورد موفق، اما همه سناریوهای رفتاری/رابط/محاسبات هر مالک هنوز پذیرفته نشده است.
+- G24–G33: هشت خدمت عمومی؛ اسکن مالکیت و چرخه‌ها، قراردادهای عددی، ترجمه و همه کلیدهای شش زبان، SVG/فونت/پالت/رنگ/اعداد/تاریخ، امنیت، storage، persistence، رفتار کنترل‌ها، مرورگر موبایل/دسکتاپ و LTR؛ آزمون واقعی مرورگر و PDF فعلاً اجرا نشده.
+- G34–G36، G44–G47: ابزار مالکیت پین‌شده، 15 شکست فوق، گراف کامل، مهاجرت معتبر bindingها و شاهد منفی، pytest/FastAPI کل مسیرها، آزمون رفتاری حذف هر واحد و UI تکمیلی. 33+23 API و 20 حذف و 5 DOM mock فقط پوشش متمرکز V17 هستند.
+- G37–G43: first paint، lazy loading مالک/CSS/ترجمه، worker/Pyodide و آفلاین/cache، packaging/minify و benchmark سرد/گرم واقعی؛ اندازه‌گیری معتبر زمان و iOS/Android باقی است.
+- G48–G49: رگرسیون علمی ثابت و کمپین 1236 Nutrition پس از پایان معماری و با حفظ 79 کود/103 فرمول، دو پروفایل آب و گزارش‌های ثابت؛ اجرای جامع هنوز انجام نشده و تغییر علم برای آزمون ممنوع.
+- G50–G54: آزمون APK/iOS/build و CI فقط به دستور مالک، sweep، تطبیق بایت‌به‌بایت و پذیرش نهایی صفر. V17 به Main منتقل و ZIP همسان ذخیره شد؛ پس از هر اصلاح همسان‌سازی جدید لازم است.
+- C16: API خصوصی و شبیه‌سازی direct/A-B/A-L با stop/readback و 12 کانال آزموده شده، اما چهار حالت کنترل (تناوبی، EC، محلول غذایی و حالت چهارمِ تأییدنشده) نباید با سه آرایش مخزن اشتباه شوند. کالیبراسیون و commissioning به تعویق مالک؛ فرمان فیزیکی و بازکردن interlock ممنوع تا تأیید مستقل. گزارش/PDF خصوصی موجود ولی آزمون واقعی مرورگر/خروجی PDF و APK مانده است.
+- محیط: Chromium launcher بدون binary؛ Playwright اجرا نشد. pytest جامع و Worker/Pyodide/بنچمارک اجرا نشده‌اند. هیچ‌یک به‌عنوان موفق یا شکست عملکردی فرضی ثبت نشود.
+
+اولویت اجرا: F17-01..15، سپس موارد واقعی باز در معیارها. هر رفع فقط با شواهد before/after، مالک، مسیر، فرمان، شمار آزمون و خطای باقی ثبت شود. هیچ ادعای صفر شکست یا 100٪ پذیرش قبل از اجرای معتبر ممنوع.
