@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = "2fc9d98be45c198c84e01d3f938bba09a116fbd8"
+REVISION = "737f9147271dd848041bd9b4f39d25d20b62ad61"
 DOCUMENT_REVISION = "af969f20494f6c6f3c58e61fd6b5f9514f31fb60"
 DOCUMENT_FILES = {
     ".github/release-notes/v0.6.8.md": "f10448d1fc965a7d4739ab45da4a1fe6fc48752e",
@@ -44,9 +44,9 @@ FILES = {
     "scripts/acid_feedback_smoke.cjs": "3648cc9a2281bd657a78c5910317068dfce30e48",
     "scripts/architecture-manager/README-FA.md": "c3275be3c68ebae921fd07f97b1e95c761bf7c3c",
     "scripts/architecture-manager/README.md": "9e644d05413c0148533c66aeab45f1217263892a",
-    "scripts/architecture-manager/manager.py": "559b1f4bd2a544386478debea2a08b8437c1c073",
-    "scripts/architecture-manager/ownership.json": "065c0fdff2f3b36e07feac50474dec4dc7f1693d",
-    "scripts/architecture-manager/parse_frontend.cjs": "886a10bff9f890b56b0c0caeddb805e4424f5259",
+    "scripts/architecture-manager/manager.py": "ea5ae350d938474b0cd8cbc9974bf535fb5504a2",
+    "scripts/architecture-manager/ownership.json": "2878e6eb75c351fac97982920200b7caa3a42a83",
+    "scripts/architecture-manager/parse_frontend.cjs": "439bbcbde3646aac9c46bb123a2f8e259289b8b8",
     "scripts/architecture-manager/repair_tokens.cjs": "777b427861a5af9afd3f5e4161fe6d4761f9b01e",
     "scripts/architecture-manager/run_auto.py": "ff1bc0b6483817b3a79c5a2d7759d109219bcc3e",
     "scripts/architecture-manager/selftest.py": "b2969adf7557c7dc1fa87b0353535d41cd9759cc",
@@ -54,7 +54,7 @@ FILES = {
     "scripts/audit_nutrition_architecture.py": "d3afc813316af7463c4adca894895396e72c9aa7",
     "scripts/ble_smoke.cjs": "093d01e4707bf4802f67a54eb45019acd91b2b56",
     "scripts/browser_catalogue_migration_smoke.cjs": "b2ee1e94ea014592aad7f527a0639795962c7fcd",
-    "scripts/build_offline_web.py": "0c8efd1f65d03c37edb2bef6348441b54a95b13c",
+    "scripts/build_offline_web.py": "0011b2b2074b153319af437a33288fe0178c6506",
     "scripts/c10_signed_fixture.json": "9f3539f629cc55a93114e380c8dad8016b79e390",
     "scripts/check_release_version.py": "8978e74af587e866d758c2b5ee11a5a425b44970",
     "scripts/climate_detail_smoke.cjs": "5d33ad1580341a9fa5b501b897c97aa62f4dddb8",
@@ -166,7 +166,7 @@ def restore(source: Path | None = None) -> None:
             continue
         if actual == PREVIOUS.get(name) or (
             name == "scripts/architecture-manager/ownership.json"
-            and actual in {"e3881d7f5814c758472a8c52a91550b644a30bf4", "e5f9762620487a537f84c16fff06330de81c166e"}
+            and actual in {"e3881d7f5814c758472a8c52a91550b644a30bf4", "e5f9762620487a537f84c16fff06330de81c166e", "065c0fdff2f3b36e07feac50474dec4dc7f1693d"}
         ):
             missing.append(name)
             continue

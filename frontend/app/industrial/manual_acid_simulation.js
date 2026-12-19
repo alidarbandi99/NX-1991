@@ -2,6 +2,7 @@ import { industrialReportActions } from "./industrial_report_actions.js";
 import { downloadBlob } from "../download.js";
 import { formatLocalizedNumber } from "../formatting.js";
 // Industrial-owned manual replay. No equipment or actuator transport.
+let fallbackSessionCounter = 0;
 export function createManualAcidSimulation({api, t, getLocale = () => "en"}) {
   const panel = document.createElement('section');
   const label = key => t('industrial.sim.' + key);
@@ -32,9 +33,21 @@ export function createManualAcidSimulation({api, t, getLocale = () => "en"}) {
   start.onclick = () => {
     const p = number(target), g = number(gap);
     if (!Number.isFinite(p) || p < 0 || p > 14 || !Number.isFinite(g) || g <= 0 || g > 3600) { status.textContent = label('invalid'); return; }
-    generation++; id = globalThis.crypto?.randomUUID?.() ?? `sim-${Date.now()}-${generation}`; settings = {target_ph:p,max_gap_s:g}; steps = []; trace = null; latched = false; report.textContent = ''; table.replaceChildren(); chart.replaceChildren(); status.textContent = label('ready'); controls();
+    generation++; id = globalThis.crypto?.randomUUID?.() ?? `sim-${Date.now()}-${++fallbackSessionCounter}`; settings = {target_ph:p,max_gap_s:g}; steps = []; trace = null; latched = false; report.textContent = ''; table.replaceChildren(); chart.replaceChildren(); status.textContent = label('ready'); controls();
   };
   stop.onclick = close;
+  // Editing an in-flight observation invalidates its response, not the prior accepted trace.
+  const invalidatePending = () => {
+    if (!busy) return;
+    generation++;
+    busy = false;
+    status.textContent = label('ready');
+    controls();
+  };
+  for (const field of [elapsed, ph, comm]) {
+    field.addEventListener('input', invalidatePending);
+    field.addEventListener('change', invalidatePending);
+  }
   next.onclick = async () => {
     if (busy || latched) return;
     const e = number(elapsed), p = number(ph);
