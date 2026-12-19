@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from horticalc.core import compute_solution
+from horticalc.nutrition.core import compute_solution
 from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses
 from horticalc.nutrition.solver import solve_recipe_data
 from horticalc.nutrition.solver_config import validate_solver_config

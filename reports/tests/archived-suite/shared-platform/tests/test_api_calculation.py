@@ -5,12 +5,14 @@ import yaml
 from fastapi.testclient import TestClient
 
 import api.app as api_app
-from api.nutrition import runtime_v1 as nutrition_runtime
+from horticalc.nutrition.public_v1 import calculation_identity_v1
+from api.nutrition import routes as nutrition_routes, payload_v1 as nutrition_payload
+nutrition_runtime = nutrition_routes.nutrition_runtime
 
 
 def test_calculate_exposes_canonical_result_schema(api_client: TestClient) -> None:
-    api_app._ensure_initialized()
-    fertilizer_name = next(iter(nutrition_runtime.FERTILIZERS))
+    nutrition_routes._ensure_initialized()
+    fertilizer_name = next(iter(nutrition_runtime.fertilizers))
     payload = {
         "liters": 10,
         "fertilizers": [{"name": fertilizer_name, "grams": 1.5}],
@@ -21,25 +23,25 @@ def test_calculate_exposes_canonical_result_schema(api_client: TestClient) -> No
 
     response = api_client.post("/calculate", json=payload)
 
-    expected = api_app.compute_solution(
+    expected = nutrition_routes.compute_solution(
         {
             "liters": payload["liters"],
             "fertilizers": payload["fertilizers"],
             "urea_as_nh4": payload["urea_as_nh4"],
         },
-        nutrition_runtime.FERTILIZERS,
-        nutrition_runtime.MOLAR_MASSES,
+        nutrition_runtime.fertilizers,
+        nutrition_runtime.molar_masses,
         water_mg_l=dict(payload["water_mg_l"]),
         osmosis_percent=payload["osmosis_percent"],
     ).to_dict()
 
     assert response.status_code == 200
-    recipe, water, osmosis, ro = api_app._calculation_inputs(api_app.RecipeRequest(**payload))
-    identity = api_app.calculation_identity_v1(
+    recipe, water, osmosis, ro = nutrition_routes._calculation_inputs(nutrition_payload.RecipeRequest(**payload))
+    identity = calculation_identity_v1(
         recipe,
         {"mg_per_l": water, "osmosis_percent": osmosis, "ro_mg_per_l": ro},
-        nutrition_runtime.FERTILIZERS,
-        nutrition_runtime.MOLAR_MASSES,
+        nutrition_runtime.fertilizers,
+        nutrition_runtime.molar_masses,
     )
     assert identity["schema_version"] == 1
     assert len(bytes.fromhex(identity["input_fingerprint"])) == 32
@@ -66,9 +68,8 @@ def test_invalid_water_key_in_payload_returns_400(api_client: TestClient) -> Non
 
 
 def test_invalid_water_key_in_profile_returns_400(api_client: TestClient, monkeypatch, tmp_path) -> None:
-    layout = replace(api_app._portable_layout(), water_profiles=tmp_path)
-    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", layout)
-    profile_path = tmp_path / "broken.yml"
+    layout = nutrition_routes._portable_layout()
+    profile_path = layout.water_profiles / "broken.yml"
     profile_path.write_text(
         yaml.safe_dump(
             {
@@ -94,9 +95,8 @@ def test_invalid_water_key_in_profile_returns_400(api_client: TestClient, monkey
 
 
 def test_water_profile_name_without_suffix_is_accepted(api_client: TestClient, monkeypatch, tmp_path) -> None:
-    layout = replace(api_app._portable_layout(), water_profiles=tmp_path)
-    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", layout)
-    profile_path = tmp_path / "simple.yml"
+    layout = nutrition_routes._portable_layout()
+    profile_path = layout.water_profiles / "simple.yml"
     profile_path.write_text(
         yaml.safe_dump(
             {

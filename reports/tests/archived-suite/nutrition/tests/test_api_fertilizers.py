@@ -4,13 +4,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
-from api.nutrition import runtime_v1 as nutrition_runtime
-from horticalc.core import COMP_COLS
+from api.nutrition import routes as nutrition_routes, payload_v1 as nutrition_payload
+nutrition_runtime = nutrition_routes.nutrition_runtime
+from horticalc.nutrition.core import COMP_COLS
 from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
 
 
 def test_fertilizer_save_failure_preserves_runtime_catalog(monkeypatch) -> None:
-    monkeypatch.setattr(nutrition_runtime, "MOLAR_MASSES", load_molar_masses())
+    monkeypatch.setattr(nutrition_runtime, "molar_masses", load_molar_masses())
     original = {
         "Existing": Fertilizer(
             name="Existing",
@@ -19,15 +20,15 @@ def test_fertilizer_save_failure_preserves_runtime_catalog(monkeypatch) -> None:
             comp={"NO3": 0.1},
         ),
     }
-    monkeypatch.setattr(nutrition_runtime, "FERTILIZERS", original)
-    monkeypatch.setattr(api_app, "_ensure_initialized", lambda: None)
+    monkeypatch.setattr(nutrition_runtime, "fertilizers", original)
+    monkeypatch.setattr(nutrition_routes, "_ensure_initialized", lambda: None)
 
     def fail_save(_fertilizers: dict[str, Fertilizer]) -> None:
         raise OSError("disk unavailable")
 
-    monkeypatch.setattr(api_app, "save_fertilizers", fail_save)
+    monkeypatch.setattr(nutrition_routes, "save_fertilizers", fail_save)
     payload = [
-        api_app.FertilizerPayload(
+        nutrition_payload.FertilizerPayload(
             name="Replacement",
             liquid=False,
             weight_factor=1.0,
@@ -36,21 +37,21 @@ def test_fertilizer_save_failure_preserves_runtime_catalog(monkeypatch) -> None:
     ]
 
     with pytest.raises(OSError, match="disk unavailable"):
-        api_app.put_fertilizers(payload)
+        nutrition_routes.put_fertilizers(payload)
 
-    assert nutrition_runtime.FERTILIZERS is original
+    assert nutrition_runtime.fertilizers is original
 
 
 def test_fertilizer_solver_max_round_trips_through_api(monkeypatch) -> None:
-    monkeypatch.setattr(nutrition_runtime, "MOLAR_MASSES", load_molar_masses())
+    monkeypatch.setattr(nutrition_runtime, "molar_masses", load_molar_masses())
     saved: dict[str, Fertilizer] = {}
-    monkeypatch.setattr(api_app, "_ensure_initialized", lambda: None)
-    monkeypatch.setattr(nutrition_runtime, "FERTILIZERS", {})
-    monkeypatch.setattr(api_app, "save_fertilizers", lambda fertilizers: saved.update(fertilizers))
+    monkeypatch.setattr(nutrition_routes, "_ensure_initialized", lambda: None)
+    monkeypatch.setattr(nutrition_runtime, "fertilizers", {})
+    monkeypatch.setattr(nutrition_routes, "save_fertilizers", lambda fertilizers: saved.update(fertilizers))
 
-    result = api_app.put_fertilizers(
+    result = nutrition_routes.put_fertilizers(
         [
-            api_app.FertilizerPayload(
+            nutrition_payload.FertilizerPayload(
                 name="Limited",
                 liquid=True,
                 weight_factor=1.0,
@@ -62,14 +63,14 @@ def test_fertilizer_solver_max_round_trips_through_api(monkeypatch) -> None:
 
     assert result == {"count": 1}
     assert saved["Limited"].solver_max_dose_per_l == 0.125
-    assert api_app.fertilizers()[0]["solver_max_dose_per_l"] == 0.125
+    assert nutrition_routes.fertilizers()[0]["solver_max_dose_per_l"] == 0.125
 
 
 @pytest.mark.parametrize("weight", [0, -1])
 def test_fertilizer_save_rejects_non_positive_weight(monkeypatch, weight: float) -> None:
-    monkeypatch.setattr(api_app, "_ensure_initialized", lambda: None)
+    monkeypatch.setattr(nutrition_routes, "_ensure_initialized", lambda: None)
     payload = [
-        api_app.FertilizerPayload(
+        nutrition_payload.FertilizerPayload(
             name="Invalid",
             liquid=False,
             weight_factor=weight,
@@ -78,7 +79,7 @@ def test_fertilizer_save_rejects_non_positive_weight(monkeypatch, weight: float)
     ]
 
     with pytest.raises(api_app.HTTPException) as error:
-        api_app.put_fertilizers(payload)
+        nutrition_routes.put_fertilizers(payload)
 
     assert error.value.status_code == 400
     assert error.value.detail == "Invalid weight value"
@@ -100,7 +101,7 @@ def test_fertilizer_api_uses_liquid_boolean_schema(api_client: TestClient) -> No
     assert response.json()
     assert all(isinstance(entry["liquid"], bool) for entry in response.json())
     assert all("form" not in entry for entry in response.json())
-    assert set(api_app.FertilizerPayload.model_fields) == {
+    assert set(nutrition_payload.FertilizerPayload.model_fields) == {
         "name",
         "liquid",
         "weight_factor",
@@ -124,7 +125,7 @@ def test_three_layers_use_one_catalogue_and_custom_assay(api_client):
     names = {row["name"] for row in rows if row["material_family"]["id"] == family["id"]}
     assert {"KNO₃", "Yara Tera KRISTA K PLUS"} <= names
     custom = "Grower K nitrate lot 42"
-    payload = [api_app.FertilizerPayload.model_validate(row).model_dump() for row in rows]
+    payload = [nutrition_payload.FertilizerPayload.model_validate(row).model_dump() for row in rows]
     payload.append(
         {
             "name": custom,
@@ -162,7 +163,7 @@ def test_three_layers_use_one_catalogue_and_custom_assay(api_client):
 @pytest.mark.parametrize("label", [{"N_total": 20}, {"K": 20, "K2O": 24}, {"Fe": -1}, {"P2O5": 101}])
 def test_invalid_bag_analysis_is_rejected_without_changing_bank(api_client, label):
     rows = api_client.get("/fertilizers").json()
-    payload = [api_app.FertilizerPayload.model_validate(row).model_dump() for row in rows]
+    payload = [nutrition_payload.FertilizerPayload.model_validate(row).model_dump() for row in rows]
     payload.append(
         {
             "name": "Invalid bag",
@@ -179,7 +180,7 @@ def test_invalid_bag_analysis_is_rejected_without_changing_bank(api_client, labe
 
 def test_invalid_editor_assay_does_not_replace_catalogue(api_client):
     rows = api_client.get("/fertilizers").json()
-    payload = [api_app.FertilizerPayload.model_validate(row).model_dump() for row in rows]
+    payload = [nutrition_payload.FertilizerPayload.model_validate(row).model_dump() for row in rows]
     payload[0]["comp"] = {"NO3": -0.1}
     response = api_client.put("/fertilizers", json=payload)
     assert response.status_code == 400, response.text

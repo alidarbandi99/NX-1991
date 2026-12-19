@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.core import (
+from horticalc.nutrition.core import (
     augment_water_profile_with_elements,
     compute_solution,
     normalize_water_profile,
@@ -99,7 +99,7 @@ def test_solve_recipe_data_preserves_co3_without_inventing_hco3() -> None:
 
 @pytest.mark.parametrize("value", ["0.123456789", "0.000123456789", "1.23456789012345", "0.01", "1"])
 def test_water_detection_limit_roundtrip_preserves_numeric_evidence(value):
-    from horticalc.water_evidence import evidence_status, parse_water_value
+    from horticalc.nutrition.water_evidence import evidence_status, parse_water_value
 
     normalized = parse_water_value("<" + value, "Mn")
     assert evidence_status(normalized) == "below_detection_limit"

@@ -2,18 +2,168 @@
   "source_commit": "43ddc6b43d98a2370f98a2b11fe46eb08349f4fc",
   "source_tree": "46c2bf82196468ae0cf02d091ecef09f06219b1a",
   "counts": {
-    "shared-platform": 63,
     "nutrition": 385,
-    "water-lab": 7,
+    "industrial": 22,
+    "shared-platform": 65,
     "soil": 63,
-    "atlas": 12,
-    "industrial": 20,
     "climate": 13,
+    "atlas": 12,
+    "plant-tissue": 7,
+    "water-lab": 7,
     "dashboard": 1,
-    "settings": 2,
-    "plant-tissue": 7
+    "settings": 2
   },
   "files": [
+    {
+      "original": ".github/workflows/agr001-bank.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr001-bank.yml",
+      "sha": "bb7c5ea8324541c93bd6e88c02f8bb617020cf22",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agr002-diagnostics.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr002-diagnostics.yml",
+      "sha": "30e47b0ba4c9501741480d0c67b71307431010b9",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agr017-relative-minimax.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr017-relative-minimax.yml",
+      "sha": "09e9f2a947d540176f290d6987c4f7d2147e7c4a",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agr017-relative-ui.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr017-relative-ui.yml",
+      "sha": "39a30db5b0d7141b51638972a4d5ab12df2073e2",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agr060-c13-acceptance.yml",
+      "archived": "reports/tests/archived-suite/industrial/.github/workflows/agr060-c13-acceptance.yml",
+      "sha": "9f2af42364659395efc4589441203bae46cef03b",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agr060-c14-acceptance.yml",
+      "archived": "reports/tests/archived-suite/industrial/.github/workflows/agr060-c14-acceptance.yml",
+      "sha": "d26314a726e9a91d0b20b0680c1dba537bdc4c8c",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agrinest-lab-21666.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/agrinest-lab-21666.yml",
+      "sha": "49255b871f7a29ee396f99784e9f2e401d36bf9d",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agrinest-yara-soil.yml",
+      "archived": "reports/tests/archived-suite/soil/.github/workflows/agrinest-yara-soil.yml",
+      "sha": "669bb1aad1913160f33dc46d244793b8bf8e6e1a",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/ci.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/ci.yml",
+      "sha": "55c468bc610daaa21d09aad3695b46ed83fcae76",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/climate-browser.yml",
+      "archived": "reports/tests/archived-suite/climate/.github/workflows/climate-browser.yml",
+      "sha": "33464b560900ee12842a6a22266b1533856cf134",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/land-browser.yml",
+      "archived": "reports/tests/archived-suite/atlas/.github/workflows/land-browser.yml",
+      "sha": "c60af6df06f424ee7433230b639efea1fac4fe23",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/land-live.yml",
+      "archived": "reports/tests/archived-suite/atlas/.github/workflows/land-live.yml",
+      "sha": "3a32e2ea9d30d16614e6ca4f018e58a09e07c24d",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/land-vendor-provenance.yml",
+      "archived": "reports/tests/archived-suite/atlas/.github/workflows/land-vendor-provenance.yml",
+      "sha": "512e8f89b45e78743ceed168e1f4af4ee7dace7b",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/nutrition-browser.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/nutrition-browser.yml",
+      "sha": "5d59d56d45bff8fc5bde046b52a35ff51599f93f",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/nutrition-farmer-journeys.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/nutrition-farmer-journeys.yml",
+      "sha": "3219f97fac096d60906d63e7cebc4a6d59e9d33e",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/nutrition-matrix.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/nutrition-matrix.yml",
+      "sha": "3f4bad0ddbddee92a41bee651306b75e01b3ad32",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/p0-local-runtime.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/p0-local-runtime.yml",
+      "sha": "c36a074755aed68dd3eaa9d4850d5f7fa744bb02",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/p0-platform-apps.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/p0-platform-apps.yml",
+      "sha": "9f01b155e2f296d70ce8b31e1597732af2fafe06",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/p0-wasm-proof.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/p0-wasm-proof.yml",
+      "sha": "87099ce5b564aecdf354ba7f614f79d46f085562",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/plant-tissue-acceptance.yml",
+      "archived": "reports/tests/archived-suite/plant-tissue/.github/workflows/plant-tissue-acceptance.yml",
+      "sha": "557dec91492c0268dcef34e20bd0ec8d51e8a839",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/science-modules-acceptance.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/science-modules-acceptance.yml",
+      "sha": "ec582b203972ab565c2210c2e90a34f4695629b6",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/soil-browser.yml",
+      "archived": "reports/tests/archived-suite/soil/.github/workflows/soil-browser.yml",
+      "sha": "f08620467eb2635a435a264099265a3e313ac073",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/ui-coverage-audit.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/ui-coverage-audit.yml",
+      "sha": "eea7fa2f56a544f289e00bbe37160dd8f07d291e",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/virtual-plc-acceptance.yml",
+      "archived": "reports/tests/archived-suite/industrial/.github/workflows/virtual-plc-acceptance.yml",
+      "sha": "fc84dac063ebc782efcc0a4cea8257b2fe91fe28",
+      "mode": "100644"
+    },
+    {
+      "original": "scripts/test.py",
+      "archived": "reports/tests/archived-suite/shared-platform/scripts/test.py",
+      "sha": "637c1979a49ac489539d8bc3534de5fec10528b4",
+      "mode": "100644"
+    },
     {
       "original": "tests/__init__.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/__init__.py",
@@ -23,8 +173,9 @@
     {
       "original": "tests/conftest.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/conftest.py",
-      "sha": "538d2b4a5798e40ca087e38a238d26ebb88b9603",
-      "mode": "100644"
+      "sha": "218a2880d1d7081b4399041dca790529e0d832a3",
+      "mode": "100644",
+      "historical_sha": "538d2b4a5798e40ca087e38a238d26ebb88b9603"
     },
     {
       "original": "tests/fixtures/catalogue-evidence/agr001_bank_manifest.json",
@@ -42,6 +193,12 @@
       "original": "tests/fixtures/catalogue-evidence/greenhouse_catalogue_manifest.json",
       "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/catalogue-evidence/greenhouse_catalogue_manifest.json",
       "sha": "8dc2043a0feec88cde5c46a0453b751630d6afef",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/historical-water/agrinest_test_well.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/historical-water/agrinest_test_well.yml",
+      "sha": "5221bb267e7aeefeed8d90baf9e463508ee497ef",
       "mode": "100644"
     },
     {
@@ -2079,12 +2236,6 @@
       "mode": "100644"
     },
     {
-      "original": "tests/frontend/acid_feedback_controls.test.mjs",
-      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/acid_feedback_controls.test.mjs",
-      "sha": "3a3c0fa9daac66bf470344bdb8406c94f74c24f6",
-      "mode": "100644"
-    },
-    {
       "original": "tests/frontend/acid_report.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/acid_report.test.mjs",
       "sha": "07a757d7701cbd3532136c99c678954477001163",
@@ -2093,8 +2244,9 @@
     {
       "original": "tests/frontend/api_errors.test.mjs",
       "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/api_errors.test.mjs",
-      "sha": "e4707066807f1af31d8cf8d7a96356fa52235467",
-      "mode": "100644"
+      "sha": "57f4e470fbcf15cb3451fa4fbfed28c1786cbfa4",
+      "mode": "100644",
+      "historical_sha": "e4707066807f1af31d8cf8d7a96356fa52235467"
     },
     {
       "original": "tests/frontend/atlas_scouting.test.mjs",
@@ -2117,20 +2269,29 @@
     {
       "original": "tests/frontend/browser_catalogue_storage.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/browser_catalogue_storage.test.mjs",
-      "sha": "d8ba32251870c16ca7a54a29ead6a7da7293c8fd",
+      "sha": "41e8322f6f44c4f0073b35e3e1e94652edcf9665",
+      "mode": "100644",
+      "historical_sha": "d8ba32251870c16ca7a54a29ead6a7da7293c8fd"
+    },
+    {
+      "original": "tests/frontend/c16_private_rehearsal.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/c16_private_rehearsal.test.mjs",
+      "sha": "9754d6a15ee7d5d6bfc112e27323fba37d4ff55e",
       "mode": "100644"
     },
     {
       "original": "tests/frontend/calculator_report.test.mjs",
       "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/calculator_report.test.mjs",
-      "sha": "ec715bc12c3c652671b72e45814d5796fc2ea53f",
-      "mode": "100644"
+      "sha": "1776ab395fa7c2573c1aa31e1eeaead0b6eabb9d",
+      "mode": "100644",
+      "historical_sha": "ec715bc12c3c652671b72e45814d5796fc2ea53f"
     },
     {
       "original": "tests/frontend/climate_engineering_messages.test.mjs",
       "archived": "reports/tests/archived-suite/climate/tests/frontend/climate_engineering_messages.test.mjs",
-      "sha": "d29527a433b5f5c9f64cfdb0539d0d78d7282f5b",
-      "mode": "100644"
+      "sha": "11daf36833a92fa1928f0d2288abcadd5d09dbd8",
+      "mode": "100644",
+      "historical_sha": "d29527a433b5f5c9f64cfdb0539d0d78d7282f5b"
     },
     {
       "original": "tests/frontend/climate_routes.test.mjs",
@@ -2153,8 +2314,9 @@
     {
       "original": "tests/frontend/climate_ui_messages.test.mjs",
       "archived": "reports/tests/archived-suite/climate/tests/frontend/climate_ui_messages.test.mjs",
-      "sha": "1cb3360862666352accc092190dc463b7b36797e",
-      "mode": "100644"
+      "sha": "07ef2a688fcb34a78154e3ca7dae29b2ab270654",
+      "mode": "100644",
+      "historical_sha": "1cb3360862666352accc092190dc463b7b36797e"
     },
     {
       "original": "tests/frontend/climate_visuals.test.mjs",
@@ -2165,8 +2327,9 @@
     {
       "original": "tests/frontend/crop_profile_filters.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/crop_profile_filters.test.mjs",
-      "sha": "666b65c2b3497a990c90205320fcf7561a80cba2",
-      "mode": "100644"
+      "sha": "fac8d14faa4fe4db57964616843b34e52d602fbb",
+      "mode": "100644",
+      "historical_sha": "666b65c2b3497a990c90205320fcf7561a80cba2"
     },
     {
       "original": "tests/frontend/dashboard-data.test.mjs",
@@ -2189,14 +2352,16 @@
     {
       "original": "tests/frontend/equipment_profile_storage.test.mjs",
       "archived": "reports/tests/archived-suite/industrial/tests/frontend/equipment_profile_storage.test.mjs",
-      "sha": "8f80a0c429a3afb3fbb99ad86551534e13709e70",
-      "mode": "100644"
+      "sha": "48dd33316e68809c1d775673f6008146deb91228",
+      "mode": "100644",
+      "historical_sha": "8f80a0c429a3afb3fbb99ad86551534e13709e70"
     },
     {
       "original": "tests/frontend/farmer_dose_report.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/farmer_dose_report.test.mjs",
-      "sha": "4675bb68c4878deb1375c3a0b5103f741951a2d6",
-      "mode": "100644"
+      "sha": "45c2e510f24d180f8ce01f32e64a1615df8315e8",
+      "mode": "100644",
+      "historical_sha": "4675bb68c4878deb1375c3a0b5103f741951a2d6"
     },
     {
       "original": "tests/frontend/farmer_nutrient_comparison.test.mjs",
@@ -2207,20 +2372,23 @@
     {
       "original": "tests/frontend/farmer_preparation_report.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/farmer_preparation_report.test.mjs",
-      "sha": "ed8cddc4c216cafe73c1b249315d0d9e623a4b9b",
-      "mode": "100644"
+      "sha": "2654b11e57610e68cb14d029d112c261e3ce4e4b",
+      "mode": "100644",
+      "historical_sha": "ed8cddc4c216cafe73c1b249315d0d9e623a4b9b"
     },
     {
       "original": "tests/frontend/farmer_report.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/farmer_report.test.mjs",
-      "sha": "5d01a4d13d35866b6f40737cdf7b58d0143cb269",
-      "mode": "100644"
+      "sha": "8e1fecd773759a505d154ec3351691fde7a664c9",
+      "mode": "100644",
+      "historical_sha": "5d01a4d13d35866b6f40737cdf7b58d0143cb269"
     },
     {
       "original": "tests/frontend/farmer_report_status.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/farmer_report_status.test.mjs",
-      "sha": "51f4170a0bdc7accb8d8bf80bcae4cb7bd1a9820",
-      "mode": "100644"
+      "sha": "cca7d1100f103e288b84a5f357d8d2a7729a3e59",
+      "mode": "100644",
+      "historical_sha": "51f4170a0bdc7accb8d8bf80bcae4cb7bd1a9820"
     },
     {
       "original": "tests/frontend/farmer_stock_settings.test.mjs",
@@ -2231,14 +2399,16 @@
     {
       "original": "tests/frontend/formatting.test.mjs",
       "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/formatting.test.mjs",
-      "sha": "7aee2b60648b4c56f85f31db21f49208353dbd53",
-      "mode": "100644"
+      "sha": "60037386a00ea7cb4bf6619831620523b5cfadb7",
+      "mode": "100644",
+      "historical_sha": "7aee2b60648b4c56f85f31db21f49208353dbd53"
     },
     {
       "original": "tests/frontend/formula_labels.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/formula_labels.test.mjs",
-      "sha": "b8179aedf8c587fd72864a1cff66f06c6c62777d",
-      "mode": "100644"
+      "sha": "ddbb129842db2f4b8aa224e9ced0cb791c71cfa7",
+      "mode": "100644",
+      "historical_sha": "b8179aedf8c587fd72864a1cff66f06c6c62777d"
     },
     {
       "original": "tests/frontend/gestures.test.mjs",
@@ -2247,9 +2417,22 @@
       "mode": "100644"
     },
     {
+      "original": "tests/frontend/immutable_reads_declaration.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/immutable_reads_declaration.test.mjs",
+      "sha": "ad7b2c847a8f10c90ffd533b6f8d75043969780b",
+      "mode": "100644"
+    },
+    {
       "original": "tests/frontend/industrial_routes.test.mjs",
       "archived": "reports/tests/archived-suite/industrial/tests/frontend/industrial_routes.test.mjs",
-      "sha": "4e85bdcc206ece40fbaa470aceefbb8dd6887159",
+      "sha": "8840b3b3129462fb6b5a3f7cd131cc11e02790f6",
+      "mode": "100644",
+      "historical_sha": "4e85bdcc206ece40fbaa470aceefbb8dd6887159"
+    },
+    {
+      "original": "tests/frontend/industrial_standalone_boundary.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/industrial_standalone_boundary.test.mjs",
+      "sha": "60286df63ee353c79e8aa175aa0a9bd8fdc4e021",
       "mode": "100644"
     },
     {
@@ -2265,16 +2448,11 @@
       "mode": "100644"
     },
     {
-      "original": "tests/frontend/injection_draft_storage.test.mjs",
-      "archived": "reports/tests/archived-suite/industrial/tests/frontend/injection_draft_storage.test.mjs",
-      "sha": "29fa21bc675a07bd7183c452465c64f25011533a",
-      "mode": "100644"
-    },
-    {
       "original": "tests/frontend/laboratory_boundaries.test.mjs",
       "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/laboratory_boundaries.test.mjs",
-      "sha": "b32ebd753537486427bb5a9ff155ed543c1646bf",
-      "mode": "100644"
+      "sha": "56b7146ea275575468f81091e9d5aa1597a9f8a4",
+      "mode": "100644",
+      "historical_sha": "b32ebd753537486427bb5a9ff155ed543c1646bf"
     },
     {
       "original": "tests/frontend/land.test.mjs",
@@ -2321,8 +2499,9 @@
     {
       "original": "tests/frontend/local_engine_persistence.test.mjs",
       "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/local_engine_persistence.test.mjs",
-      "sha": "ae58cf16c503dff7563530f72c4e8f10005d39e6",
-      "mode": "100644"
+      "sha": "5ebee1d20fb0443f1a817957e31474b43c41da84",
+      "mode": "100644",
+      "historical_sha": "ae58cf16c503dff7563530f72c4e8f10005d39e6"
     },
     {
       "original": "tests/frontend/local_runtime.test.mjs",
@@ -2333,8 +2512,9 @@
     {
       "original": "tests/frontend/nutrition_direct.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/nutrition_direct.test.mjs",
-      "sha": "c1860a025b60a7deacaef3a8f0cb9ff331050b79",
-      "mode": "100644"
+      "sha": "9ab3f819ad7583a6a9638763bb8418b46489a7a5",
+      "mode": "100644",
+      "historical_sha": "c1860a025b60a7deacaef3a8f0cb9ff331050b79"
     },
     {
       "original": "tests/frontend/nutrition_request.test.mjs",
@@ -2361,16 +2541,24 @@
       "mode": "100644"
     },
     {
+      "original": "tests/frontend/owner_route_registration.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/owner_route_registration.test.mjs",
+      "sha": "2782aa00e3db3c8a216c3c7b33e89955cbf068b5",
+      "mode": "100644"
+    },
+    {
       "original": "tests/frontend/platform_layout.test.mjs",
       "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/platform_layout.test.mjs",
-      "sha": "4c79f72eae45c1606c1bb8cd49f4fef93b7bbea1",
-      "mode": "100644"
+      "sha": "8eded4250eed198853c9e0e6c56cca04254eaf56",
+      "mode": "100644",
+      "historical_sha": "4c79f72eae45c1606c1bb8cd49f4fef93b7bbea1"
     },
     {
       "original": "tests/frontend/preparation_boundary_v1.test.mjs",
       "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/preparation_boundary_v1.test.mjs",
-      "sha": "6e63d2c6ff394b9d8f30778363d556d3fc40b2ab",
-      "mode": "100644"
+      "sha": "717319e2f3ed74606682dd69e2ea95ed83ce50b6",
+      "mode": "100644",
+      "historical_sha": "6e63d2c6ff394b9d8f30778363d556d3fc40b2ab"
     },
     {
       "original": "tests/frontend/profiles.test.mjs",
@@ -2417,14 +2605,16 @@
     {
       "original": "tests/frontend/soil_context.test.mjs",
       "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/soil_context.test.mjs",
-      "sha": "f91b3e676b6ecae957a5573a438bc57a56052b8d",
-      "mode": "100644"
+      "sha": "d4f7b36c7b107371d4f1fe4c3fc62a7fb967d92b",
+      "mode": "100644",
+      "historical_sha": "f91b3e676b6ecae957a5573a438bc57a56052b8d"
     },
     {
       "original": "tests/frontend/soil_lab_samples.test.mjs",
       "archived": "reports/tests/archived-suite/soil/tests/frontend/soil_lab_samples.test.mjs",
-      "sha": "6e315d34ffeb4f712a5dedbf4894fe8598b4f574",
-      "mode": "100644"
+      "sha": "4e0cc30ce97de163d823be9f669df671ebccfbcc",
+      "mode": "100644",
+      "historical_sha": "6e315d34ffeb4f712a5dedbf4894fe8598b4f574"
     },
     {
       "original": "tests/frontend/soil_report_document.test.mjs",
@@ -2447,14 +2637,16 @@
     {
       "original": "tests/frontend/solver_history.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/solver_history.test.mjs",
-      "sha": "6b86c395ecdb0b924bb22af295b0c5359d13b90f",
-      "mode": "100644"
+      "sha": "cf3297827c843bbe6a17b56f874aada5b63b793c",
+      "mode": "100644",
+      "historical_sha": "6b86c395ecdb0b924bb22af295b0c5359d13b90f"
     },
     {
       "original": "tests/frontend/solver_setup.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/solver_setup.test.mjs",
-      "sha": "c5853d60af253a9e72e242363b7fd2bf017b2912",
-      "mode": "100644"
+      "sha": "e05b8ff42290151b0eca0bdc1396ec07982e7db2",
+      "mode": "100644",
+      "historical_sha": "c5853d60af253a9e72e242363b7fd2bf017b2912"
     },
     {
       "original": "tests/frontend/stock_explicit_chemistry.test.mjs",
@@ -2465,8 +2657,9 @@
     {
       "original": "tests/frontend/stocks.test.mjs",
       "archived": "reports/tests/archived-suite/nutrition/tests/frontend/stocks.test.mjs",
-      "sha": "1ede25074b353f299d96b49c2c822e5bb3267042",
-      "mode": "100644"
+      "sha": "0be655286069a073149731edd30491a0288b0b4a",
+      "mode": "100644",
+      "historical_sha": "1ede25074b353f299d96b49c2c822e5bb3267042"
     },
     {
       "original": "tests/frontend/storage.test.mjs",
@@ -2477,8 +2670,9 @@
     {
       "original": "tests/frontend/tissue_context.test.mjs",
       "archived": "reports/tests/archived-suite/plant-tissue/tests/frontend/tissue_context.test.mjs",
-      "sha": "362b3855e181e46d472a4e33d97c59d9a77b12a7",
-      "mode": "100644"
+      "sha": "bc78a62e2f27561ecc1d82bfb305ff799d11f38d",
+      "mode": "100644",
+      "historical_sha": "362b3855e181e46d472a4e33d97c59d9a77b12a7"
     },
     {
       "original": "tests/frontend/tissue_history.test.mjs",
@@ -2495,8 +2689,9 @@
     {
       "original": "tests/frontend/typography.test.mjs",
       "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/typography.test.mjs",
-      "sha": "d229e5ac90c505eb41d3385f06f44a49e0dec37e",
-      "mode": "100644"
+      "sha": "984c971c95c053815665035f6471c2411e4c9229",
+      "mode": "100644",
+      "historical_sha": "d229e5ac90c505eb41d3385f06f44a49e0dec37e"
     },
     {
       "original": "tests/frontend/virtual_wired_draft.test.mjs",
@@ -2507,8 +2702,9 @@
     {
       "original": "tests/frontend/water_lab_analytics.test.mjs",
       "archived": "reports/tests/archived-suite/water-lab/tests/frontend/water_lab_analytics.test.mjs",
-      "sha": "3bc146ccb35dd1f224f27fd163bd4703f992d4b0",
-      "mode": "100644"
+      "sha": "cbfdc603654cf9ed40b96c8ea3152c1559efc497",
+      "mode": "100644",
+      "historical_sha": "3bc146ccb35dd1f224f27fd163bd4703f992d4b0"
     },
     {
       "original": "tests/frontend/water_lab_display.test.mjs",
@@ -2525,8 +2721,9 @@
     {
       "original": "tests/frontend/workspace_bindings.test.mjs",
       "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/workspace_bindings.test.mjs",
-      "sha": "2065668f228832672a9ca356312c724b008a3a8c",
-      "mode": "100644"
+      "sha": "66efa75a1d4959668c3d21722292301bfdce23f0",
+      "mode": "100644",
+      "historical_sha": "2065668f228832672a9ca356312c724b008a3a8c"
     },
     {
       "original": "tests/frontend_assets.py",
@@ -2543,14 +2740,16 @@
     {
       "original": "tests/test_agr001_bank.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_agr001_bank.py",
-      "sha": "f398dc8874b8a1441452900f5b3db588b985c0f8",
-      "mode": "100644"
+      "sha": "b02714a939504f965ff29609ed777b98f3751e79",
+      "mode": "100644",
+      "historical_sha": "f398dc8874b8a1441452900f5b3db588b985c0f8"
     },
     {
       "original": "tests/test_agr001_reference_bank.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_agr001_reference_bank.py",
-      "sha": "e097d07775098f9f52830c3370eb622c8ed86de2",
-      "mode": "100644"
+      "sha": "176898ac8767cfbccfc1b252e70824b2f14bfd44",
+      "mode": "100644",
+      "historical_sha": "e097d07775098f9f52830c3370eb622c8ed86de2"
     },
     {
       "original": "tests/test_agrinest_lab_20885.py",
@@ -2579,44 +2778,51 @@
     {
       "original": "tests/test_api_calculation.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_api_calculation.py",
-      "sha": "19d333fed83d6da6770941ffa36db18ff0aff54a",
-      "mode": "100644"
+      "sha": "3815e616d710d90a677b9dfd8bfec591059c9c4d",
+      "mode": "100644",
+      "historical_sha": "19d333fed83d6da6770941ffa36db18ff0aff54a"
     },
     {
       "original": "tests/test_api_fertilizers.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_api_fertilizers.py",
-      "sha": "a85fdc8e9d1eceea66d9a7ca7cc7d702d038338e",
-      "mode": "100644"
+      "sha": "898fa08a8daab4ad0557a0edcb05c3697d55ebce",
+      "mode": "100644",
+      "historical_sha": "a85fdc8e9d1eceea66d9a7ca7cc7d702d038338e"
     },
     {
       "original": "tests/test_api_recipes.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_api_recipes.py",
-      "sha": "eda1d55c2120312b98c91bb8f6a7c615163e983c",
-      "mode": "100644"
+      "sha": "584ec4c940485298097ea0de1cd78ddb72729067",
+      "mode": "100644",
+      "historical_sha": "eda1d55c2120312b98c91bb8f6a7c615163e983c"
     },
     {
       "original": "tests/test_api_request_validation.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_api_request_validation.py",
-      "sha": "3376281f23cad582da985292a71b52da450585f6",
-      "mode": "100644"
+      "sha": "6c1096f6a9ab5624ea2f2adb46da2028f1b1d9a8",
+      "mode": "100644",
+      "historical_sha": "3376281f23cad582da985292a71b52da450585f6"
     },
     {
       "original": "tests/test_api_resource_routes.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_api_resource_routes.py",
-      "sha": "1b2a077b0f91f1a0ff2c3e1d1a32b28a56b4e70c",
-      "mode": "100644"
+      "sha": "c67c8b54095243876c76171b865baeabf999cd5d",
+      "mode": "100644",
+      "historical_sha": "1b2a077b0f91f1a0ff2c3e1d1a32b28a56b4e70c"
     },
     {
       "original": "tests/test_audit_alkalinity.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_audit_alkalinity.py",
-      "sha": "465da950f38aceaae742bba50a7d36f322cfa3f2",
-      "mode": "100644"
+      "sha": "63df889da98e76a407129308e339cba3ee564a79",
+      "mode": "100644",
+      "historical_sha": "465da950f38aceaae742bba50a7d36f322cfa3f2"
     },
     {
       "original": "tests/test_audit_assay_mass.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_audit_assay_mass.py",
-      "sha": "e7ff930b96b4d5af79d7ba3453b95d976b8ecfcc",
-      "mode": "100644"
+      "sha": "20362b70d8c913102cad9d1843b08a32e7c78064",
+      "mode": "100644",
+      "historical_sha": "e7ff930b96b4d5af79d7ba3453b95d976b8ecfcc"
     },
     {
       "original": "tests/test_balanced_nutrients.py",
@@ -2639,20 +2845,23 @@
     {
       "original": "tests/test_calculation_chemistry.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_calculation_chemistry.py",
-      "sha": "760ad512d3f45428b39d617a4fab9d832ba2db38",
-      "mode": "100644"
+      "sha": "f2bf2bde8bd76275079ddd0288c072acf330e909",
+      "mode": "100644",
+      "historical_sha": "760ad512d3f45428b39d617a4fab9d832ba2db38"
     },
     {
       "original": "tests/test_catalogue_evidence_rename.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_catalogue_evidence_rename.py",
-      "sha": "0cd93fa1c608e7bc3f11e7c5677793781d9e3f53",
-      "mode": "100644"
+      "sha": "c6c398a81ed566291511216fdb66fd0836563617",
+      "mode": "100644",
+      "historical_sha": "0cd93fa1c608e7bc3f11e7c5677793781d9e3f53"
     },
     {
       "original": "tests/test_chemical_catalogue_identity.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_chemical_catalogue_identity.py",
-      "sha": "5416f7ceb4c1992c3c3695ee663dc81cf37f0be7",
-      "mode": "100644"
+      "sha": "98fb788a526ae2c99bed06fa20575ac9df8e191c",
+      "mode": "100644",
+      "historical_sha": "5416f7ceb4c1992c3c3695ee663dc81cf37f0be7"
     },
     {
       "original": "tests/test_cli_solver_config.py",
@@ -2699,14 +2908,16 @@
     {
       "original": "tests/test_custom_catalogue_identity.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_custom_catalogue_identity.py",
-      "sha": "ad874c2239a90bcbf2ba591015fe0a7a5b7a628b",
-      "mode": "100644"
+      "sha": "28544d948ce09ceca252e4d19f0b209bb2eaea24",
+      "mode": "100644",
+      "historical_sha": "ad874c2239a90bcbf2ba591015fe0a7a5b7a628b"
     },
     {
       "original": "tests/test_data_io_fertilizers.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_data_io_fertilizers.py",
-      "sha": "86640ec0bc18f6df699140f9281160c2ded12ca5",
-      "mode": "100644"
+      "sha": "ff9e55dec64c11ba155dc7ec94d1c9cb36838e1f",
+      "mode": "100644",
+      "historical_sha": "86640ec0bc18f6df699140f9281160c2ded12ca5"
     },
     {
       "original": "tests/test_data_io_yaml.py",
@@ -2735,8 +2946,9 @@
     {
       "original": "tests/test_ec.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_ec.py",
-      "sha": "48064082de4c0520052f9f13793a53e151310152",
-      "mode": "100644"
+      "sha": "570337119985425fb437cf134507e04b0838cec1",
+      "mode": "100644",
+      "historical_sha": "48064082de4c0520052f9f13793a53e151310152"
     },
     {
       "original": "tests/test_economic_recipe.py",
@@ -2759,8 +2971,9 @@
     {
       "original": "tests/test_fertilizer_migration.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_fertilizer_migration.py",
-      "sha": "d4eac8351de3e899804177b4c85e431d83a0d9e3",
-      "mode": "100644"
+      "sha": "294aa4fa816b91aa3e979f1d204fed0ed157beb5",
+      "mode": "100644",
+      "historical_sha": "d4eac8351de3e899804177b4c85e431d83a0d9e3"
     },
     {
       "original": "tests/test_fertilizer_recommendation.py",
@@ -2801,8 +3014,9 @@
     {
       "original": "tests/test_frontend_themes.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_themes.py",
-      "sha": "908f17c45163f7e9384f956f22ed072a686bdc29",
-      "mode": "100644"
+      "sha": "350e9bfaeced15ebcc52ea05d27817370d856cd6",
+      "mode": "100644",
+      "historical_sha": "908f17c45163f7e9384f956f22ed072a686bdc29"
     },
     {
       "original": "tests/test_full_mixed_equilibrium.py",
@@ -2813,7 +3027,14 @@
     {
       "original": "tests/test_greenhouse_catalogue.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_greenhouse_catalogue.py",
-      "sha": "73d011f19a7afe1dc906c729465bcc6fac029a75",
+      "sha": "b9b4cd6b122e5deeb811ba0eb755e82b799002f1",
+      "mode": "100644",
+      "historical_sha": "73d011f19a7afe1dc906c729465bcc6fac029a75"
+    },
+    {
+      "original": "tests/test_immutable_reads_registration.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_immutable_reads_registration.py",
+      "sha": "17a3434dadb93ae0b6c808680d571b48fbd2e7d9",
       "mode": "100644"
     },
     {
@@ -2885,8 +3106,9 @@
     {
       "original": "tests/test_manufacturer_recipes.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_manufacturer_recipes.py",
-      "sha": "87c6312207403f522029114ea646fd87fc1ed977",
-      "mode": "100644"
+      "sha": "835c9f458c6b9610a8d237a8c5cb6818da8fef4b",
+      "mode": "100644",
+      "historical_sha": "87c6312207403f522029114ea646fd87fc1ed977"
     },
     {
       "original": "tests/test_material_quality.py",
@@ -2921,8 +3143,9 @@
     {
       "original": "tests/test_nutrient_diagnostics.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrient_diagnostics.py",
-      "sha": "3c83fa3aae9493ddfd252f7c5cb6a72f2b0458f8",
-      "mode": "100644"
+      "sha": "53c3ca870c7c44f802beaa111f9ecb476f6e5d4a",
+      "mode": "100644",
+      "historical_sha": "3c83fa3aae9493ddfd252f7c5cb6a72f2b0458f8"
     },
     {
       "original": "tests/test_nutrient_solution_profiles.py",
@@ -2945,8 +3168,9 @@
     {
       "original": "tests/test_nutrition_core_ownership.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_core_ownership.py",
-      "sha": "ead19531c2a08e789b0edbbaef173670dc7627a9",
-      "mode": "100644"
+      "sha": "65bae82611a4773c2eb474e487f2cda16d67cc91",
+      "mode": "100644",
+      "historical_sha": "ead19531c2a08e789b0edbbaef173670dc7627a9"
     },
     {
       "original": "tests/test_nutrition_delivery_acceptance.py",
@@ -2975,8 +3199,9 @@
     {
       "original": "tests/test_nutrition_journey_cases.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_journey_cases.py",
-      "sha": "606c2a60111f25cc3931fc7ba7b7963ce5c23c34",
-      "mode": "100644"
+      "sha": "706dd769e1f2625b38c3cd08185a46619ea8bbdb",
+      "mode": "100644",
+      "historical_sha": "606c2a60111f25cc3931fc7ba7b7963ce5c23c34"
     },
     {
       "original": "tests/test_owner_laboratory_delivery.py",
@@ -3005,14 +3230,16 @@
     {
       "original": "tests/test_polish_regressions.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_polish_regressions.py",
-      "sha": "f98cd6cc5711d678528470b1b0484ddff3399ea1",
-      "mode": "100644"
+      "sha": "e588e4a318d34a15e66b1171d8a3ccb46aaf4bdc",
+      "mode": "100644",
+      "historical_sha": "f98cd6cc5711d678528470b1b0484ddff3399ea1"
     },
     {
       "original": "tests/test_portable_data_policy.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_portable_data_policy.py",
-      "sha": "98b45325b324186afa4dc65725861d3f1f656f4d",
-      "mode": "100644"
+      "sha": "f39536e6fbad18c65742167af8517ee6307ea175",
+      "mode": "100644",
+      "historical_sha": "98b45325b324186afa4dc65725861d3f1f656f4d"
     },
     {
       "original": "tests/test_preferences.py",
@@ -3023,8 +3250,9 @@
     {
       "original": "tests/test_priority03_source_accounting.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_priority03_source_accounting.py",
-      "sha": "f55a183e1b64d52a1481864447b27ad20eafc96c",
-      "mode": "100644"
+      "sha": "9546e101de43767d3c831ab974d25156e88ea7bc",
+      "mode": "100644",
+      "historical_sha": "f55a183e1b64d52a1481864447b27ad20eafc96c"
     },
     {
       "original": "tests/test_priority04_audit_completion.py",
@@ -3059,8 +3287,9 @@
     {
       "original": "tests/test_recipe_regressions.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_recipe_regressions.py",
-      "sha": "233dd0c15b60356ef84bb4719b021b3f5312f9bf",
-      "mode": "100644"
+      "sha": "cf37588f27aa038d09e69cd783dc0660dffa1c58",
+      "mode": "100644",
+      "historical_sha": "233dd0c15b60356ef84bb4719b021b3f5312f9bf"
     },
     {
       "original": "tests/test_relative_minimax.py",
@@ -3077,8 +3306,9 @@
     {
       "original": "tests/test_resource_catalogue_performance.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_resource_catalogue_performance.py",
-      "sha": "c795b5381da48e693ec35ec787750264da25a9ef",
-      "mode": "100644"
+      "sha": "49302c69f494b06edac6e57acbdec3fdb7b4146b",
+      "mode": "100644",
+      "historical_sha": "c795b5381da48e693ec35ec787750264da25a9ef"
     },
     {
       "original": "tests/test_royan_report_convention.py",
@@ -3119,8 +3349,9 @@
     {
       "original": "tests/test_solution_equilibrium.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_solution_equilibrium.py",
-      "sha": "660a8bcabd5532ecb34c76e7bf2573ece9efdf19",
-      "mode": "100644"
+      "sha": "cfbc1023d7688a7e4a3a201f1fd237e748dd2880",
+      "mode": "100644",
+      "historical_sha": "660a8bcabd5532ecb34c76e7bf2573ece9efdf19"
     },
     {
       "original": "tests/test_solution_temperature.py",
@@ -3137,8 +3368,9 @@
     {
       "original": "tests/test_solver_history.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_history.py",
-      "sha": "e05bf3a9f5279edbbdf23559df703f3177f6d7b6",
-      "mode": "100644"
+      "sha": "bece1be4aab384d5f98e88667af9b2aef9ddc23d",
+      "mode": "100644",
+      "historical_sha": "e05bf3a9f5279edbbdf23559df703f3177f6d7b6"
     },
     {
       "original": "tests/test_solver_mass_nnls.py",
@@ -3239,8 +3471,9 @@
     {
       "original": "tests/test_validation_contracts.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_validation_contracts.py",
-      "sha": "56a0ceb08328b5a08a5ca6104cbbfa87b6fd9be0",
-      "mode": "100644"
+      "sha": "d80fa3db5ea1d6f5fff8abd01ca07d4bdd7caafe",
+      "mode": "100644",
+      "historical_sha": "56a0ceb08328b5a08a5ca6104cbbfa87b6fd9be0"
     },
     {
       "original": "tests/test_virtual_fertigation_plant.py",
@@ -3263,8 +3496,9 @@
     {
       "original": "tests/test_water_profiles.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_water_profiles.py",
-      "sha": "375a71dc5030dc41c287255886180c49f0e2a6cc",
-      "mode": "100644"
+      "sha": "bccaa5f11b799d3f17c01ed19d058bee027d6af0",
+      "mode": "100644",
+      "historical_sha": "375a71dc5030dc41c287255886180c49f0e2a6cc"
     },
     {
       "original": "tests/test_water_royan.py",
@@ -3301,156 +3535,39 @@
       "archived": "reports/tests/archived-suite/shared-platform/tests/virtual_solution.py",
       "sha": "b26de63246b8dc369667138eae88a118d728ca87",
       "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/agr001-bank.yml",
-      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr001-bank.yml",
-      "sha": "bb7c5ea8324541c93bd6e88c02f8bb617020cf22",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/agr002-diagnostics.yml",
-      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr002-diagnostics.yml",
-      "sha": "30e47b0ba4c9501741480d0c67b71307431010b9",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/agr017-relative-minimax.yml",
-      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr017-relative-minimax.yml",
-      "sha": "09e9f2a947d540176f290d6987c4f7d2147e7c4a",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/agr017-relative-ui.yml",
-      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr017-relative-ui.yml",
-      "sha": "39a30db5b0d7141b51638972a4d5ab12df2073e2",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/agr060-c13-acceptance.yml",
-      "archived": "reports/tests/archived-suite/industrial/.github/workflows/agr060-c13-acceptance.yml",
-      "sha": "9f2af42364659395efc4589441203bae46cef03b",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/agr060-c14-acceptance.yml",
-      "archived": "reports/tests/archived-suite/industrial/.github/workflows/agr060-c14-acceptance.yml",
-      "sha": "d26314a726e9a91d0b20b0680c1dba537bdc4c8c",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/agrinest-lab-21666.yml",
-      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/agrinest-lab-21666.yml",
-      "sha": "49255b871f7a29ee396f99784e9f2e401d36bf9d",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/agrinest-yara-soil.yml",
-      "archived": "reports/tests/archived-suite/soil/.github/workflows/agrinest-yara-soil.yml",
-      "sha": "669bb1aad1913160f33dc46d244793b8bf8e6e1a",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/ci.yml",
-      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/ci.yml",
-      "sha": "55c468bc610daaa21d09aad3695b46ed83fcae76",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/climate-browser.yml",
-      "archived": "reports/tests/archived-suite/climate/.github/workflows/climate-browser.yml",
-      "sha": "33464b560900ee12842a6a22266b1533856cf134",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/land-browser.yml",
-      "archived": "reports/tests/archived-suite/atlas/.github/workflows/land-browser.yml",
-      "sha": "c60af6df06f424ee7433230b639efea1fac4fe23",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/land-live.yml",
-      "archived": "reports/tests/archived-suite/atlas/.github/workflows/land-live.yml",
-      "sha": "3a32e2ea9d30d16614e6ca4f018e58a09e07c24d",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/land-vendor-provenance.yml",
-      "archived": "reports/tests/archived-suite/atlas/.github/workflows/land-vendor-provenance.yml",
-      "sha": "512e8f89b45e78743ceed168e1f4af4ee7dace7b",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/nutrition-browser.yml",
-      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/nutrition-browser.yml",
-      "sha": "5d59d56d45bff8fc5bde046b52a35ff51599f93f",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/nutrition-farmer-journeys.yml",
-      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/nutrition-farmer-journeys.yml",
-      "sha": "3219f97fac096d60906d63e7cebc4a6d59e9d33e",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/nutrition-matrix.yml",
-      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/nutrition-matrix.yml",
-      "sha": "3f4bad0ddbddee92a41bee651306b75e01b3ad32",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/p0-local-runtime.yml",
-      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/p0-local-runtime.yml",
-      "sha": "c36a074755aed68dd3eaa9d4850d5f7fa744bb02",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/p0-platform-apps.yml",
-      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/p0-platform-apps.yml",
-      "sha": "9f01b155e2f296d70ce8b31e1597732af2fafe06",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/p0-wasm-proof.yml",
-      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/p0-wasm-proof.yml",
-      "sha": "87099ce5b564aecdf354ba7f614f79d46f085562",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/plant-tissue-acceptance.yml",
-      "archived": "reports/tests/archived-suite/plant-tissue/.github/workflows/plant-tissue-acceptance.yml",
-      "sha": "557dec91492c0268dcef34e20bd0ec8d51e8a839",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/science-modules-acceptance.yml",
-      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/science-modules-acceptance.yml",
-      "sha": "ec582b203972ab565c2210c2e90a34f4695629b6",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/soil-browser.yml",
-      "archived": "reports/tests/archived-suite/soil/.github/workflows/soil-browser.yml",
-      "sha": "f08620467eb2635a435a264099265a3e313ac073",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/ui-coverage-audit.yml",
-      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/ui-coverage-audit.yml",
-      "sha": "eea7fa2f56a544f289e00bbe37160dd8f07d291e",
-      "mode": "100644"
-    },
-    {
-      "original": ".github/workflows/virtual-plc-acceptance.yml",
-      "archived": "reports/tests/archived-suite/industrial/.github/workflows/virtual-plc-acceptance.yml",
-      "sha": "fc84dac063ebc782efcc0a4cea8257b2fe91fe28",
-      "mode": "100644"
-    },
-    {
-      "original": "scripts/test.py",
-      "archived": "reports/tests/archived-suite/shared-platform/scripts/test.py",
-      "sha": "637c1979a49ac489539d8bc3534de5fec10528b4",
-      "mode": "100644"
     }
-  ]
+  ],
+  "historical_counts": {
+    "shared-platform": 63,
+    "nutrition": 385,
+    "water-lab": 7,
+    "soil": 63,
+    "atlas": 12,
+    "industrial": 20,
+    "climate": 13,
+    "dashboard": 1,
+    "settings": 2,
+    "plant-tissue": 7
+  },
+  "retired_v18": [
+    {
+      "original": "tests/frontend/acid_feedback_controls.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/acid_feedback_controls.test.mjs",
+      "sha": "3a3c0fa9daac66bf470344bdb8406c94f74c24f6",
+      "mode": "100644",
+      "preserved_at": "reports/tests/original-before-V18/industrial/acid_feedback_controls.test.mjs",
+      "preserved_sha": "d5706d47c446625d797b2af3c8f2375197ec5473",
+      "reason": "Obsolete integrated Nutrition-fed contract; active C16 private rehearsal test replaces it, original assertions preserved."
+    },
+    {
+      "original": "tests/frontend/injection_draft_storage.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/injection_draft_storage.test.mjs",
+      "sha": "29fa21bc675a07bd7183c452465c64f25011533a",
+      "mode": "100644",
+      "preserved_at": "reports/tests/original-before-V18/industrial/injection_draft_storage.test.mjs",
+      "preserved_sha": "29fa21bc675a07bd7183c452465c64f25011533a",
+      "reason": "Obsolete integrated Nutrition-fed contract; active C16 private rehearsal test replaces it, original assertions preserved."
+    }
+  ],
+  "active_manifest_revision": "V18; source_commit/source_tree identify the historical origin, per-file hashes identify current archive."
 }

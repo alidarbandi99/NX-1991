@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from horticalc.core import compute_solution
+from horticalc.nutrition.core import compute_solution
 from horticalc.nutrition.stock_solutions import (
     StockSettings,
     StockTank,

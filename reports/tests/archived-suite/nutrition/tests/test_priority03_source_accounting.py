@@ -2,7 +2,7 @@
 
 import pytest
 
-from horticalc.core import compute_solution
+from horticalc.nutrition.core import compute_solution
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
 from tests.test_agrinest_yara_soil import FERTILIZERS, PROFILE, WATER
 

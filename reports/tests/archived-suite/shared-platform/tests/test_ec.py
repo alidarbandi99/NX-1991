@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from horticalc.core import compute_solution
+from horticalc.nutrition.core import compute_solution
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
 from horticalc.nutrition.ec import (
     FALLBACK_LAMBDA_25,

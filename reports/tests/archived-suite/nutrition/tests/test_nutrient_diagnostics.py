@@ -209,7 +209,7 @@ def test_known_feasible_formula_with_only_one_salt():
     ],
 )
 def test_equivalent_water_forms_do_not_double_count(element, form, factor):
-    from horticalc.core import compute_solution
+    from horticalc.nutrition.core import compute_solution
 
     mm = load_molar_masses()
     value = 20.0

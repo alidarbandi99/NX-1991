@@ -1,3 +1,4 @@
+from horticalc.nutrition import paths as nutrition_paths
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -182,7 +183,7 @@ def test_upgrade_does_not_restore_retired_factory_rows_but_preserves_user_assay(
     active = load_fertilizers(ROOT / "data/nutrition/fertilizers.csv")
     edited_name = MANIFEST["removed_fertilizers"][0]
     edited = replace(old[edited_name], solver_max_dose_per_l=0.123)
-    legacy_path = paths.user_fertilizers_path(isolated_app_root)
+    legacy_path = nutrition_paths.user_fertilizers_path(isolated_app_root)
     legacy_path.parent.mkdir(parents=True, exist_ok=True)
     if serialized:
         old[edited_name] = edited

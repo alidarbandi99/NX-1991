@@ -8,8 +8,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
-from api.nutrition import runtime_v1 as nutrition_runtime
-from horticalc import paths
+from api.nutrition import routes as nutrition_routes, payload_v1 as nutrition_payload, solver_v1 as solver_api
+nutrition_runtime = nutrition_routes.nutrition_runtime
+from horticalc.nutrition import paths
 from horticalc.nutrition.solver_history import (
     SOLVER_HISTORY_SCHEMA_VERSION,
     SolverHistoryReadError,
@@ -136,10 +137,10 @@ def test_solver_history_api_records_success_and_exposes_routes(
     request, client_fixture, fertilizer_name, monkeypatch, tmp_path: Path
 ) -> None:
     api_client = request.getfixturevalue(client_fixture)
-    api_app._ensure_initialized()
-    layout = api_app._portable_layout()
+    nutrition_routes._ensure_initialized()
+    layout = nutrition_routes._portable_layout()
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
-    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
+    monkeypatch.setattr(nutrition_runtime, "_layout", replace(layout, root=tmp_path, user=tmp_path / "user"))
     assert api_client.put("/preferences", json={"solver_history_limit": 1000}).status_code == 200
 
     uncertainty = {
@@ -181,9 +182,9 @@ def test_solver_history_api_records_success_and_exposes_routes(
 
     archive_name = detail.json()["setup"]["fertilizers_allowed"][0]
     assert detail.json()["restore_evidence"] == {"status": "matched", "materials": []}
-    original = nutrition_runtime.FERTILIZERS[archive_name]
+    original = nutrition_runtime.fertilizers[archive_name]
     monkeypatch.setitem(
-        nutrition_runtime.FERTILIZERS, archive_name, replace(original, weight_factor=original.weight_factor * 1.1)
+        nutrition_runtime.fertilizers, archive_name, replace(original, weight_factor=original.weight_factor * 1.1)
     )
     after = api_client.get(f"/solver-history/{entry_id}")
     assert after.status_code == 200
@@ -197,11 +198,11 @@ def test_solver_history_api_records_success_and_exposes_routes(
 def test_solver_history_api_pins_and_preserves_entry_on_clear(
     api_client: TestClient, monkeypatch, tmp_path: Path
 ) -> None:
-    api_app._ensure_initialized()
-    layout = api_app._portable_layout()
+    nutrition_routes._ensure_initialized()
+    layout = nutrition_routes._portable_layout()
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
-    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
-    history_path = api_app._solver_history_path()
+    monkeypatch.setattr(nutrition_runtime, "_layout", replace(layout, root=tmp_path, user=tmp_path / "user"))
+    history_path = nutrition_routes._solver_history_path()
     append_solver_history(history_path, _entry("keep", "2026-01-01T00:00:00+00:00"), 1000)
     append_solver_history(history_path, _entry("remove", "2026-01-02T00:00:00+00:00"), 1000)
     pinned = api_client.put("/solver-history/keep", json={"pinned": True})
@@ -215,11 +216,11 @@ def test_solver_history_api_pins_and_preserves_entry_on_clear(
 
 
 def test_history_limit_preference_trims_immediately(api_client: TestClient, monkeypatch, tmp_path: Path) -> None:
-    api_app._ensure_initialized()
-    layout = api_app._portable_layout()
+    nutrition_routes._ensure_initialized()
+    layout = nutrition_routes._portable_layout()
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
-    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
-    history_path = api_app._solver_history_path()
+    monkeypatch.setattr(nutrition_runtime, "_layout", replace(layout, root=tmp_path, user=tmp_path / "user"))
+    history_path = nutrition_routes._solver_history_path()
     append_solver_history(history_path, _entry("first", "2026-01-01T00:00:00+00:00"), 1000)
     append_solver_history(history_path, _entry("second", "2026-01-02T00:00:00+00:00"), 1000)
 
@@ -239,13 +240,13 @@ def test_history_write_failure_does_not_fail_successful_solve(
     request, client_fixture, fertilizer_name, monkeypatch
 ) -> None:
     api_client = request.getfixturevalue(client_fixture)
-    api_app._ensure_initialized()
+    nutrition_routes._ensure_initialized()
 
     def fail_write(*_args, **_kwargs):
         raise OSError("disk unavailable")
 
-    monkeypatch.setattr(api_app, "_effective_solver_history_limit", lambda *_args, **_kwargs: 1000)
-    monkeypatch.setattr(api_app, "append_solver_history", fail_write)
+    monkeypatch.setattr(nutrition_routes, "_effective_solver_history_limit", lambda *_args, **_kwargs: 1000)
+    monkeypatch.setattr(solver_api, "record_solver_history", fail_write)
     response = api_client.post(
         "/solve",
         json={
@@ -291,10 +292,10 @@ def test_solver_versions_bind_review_to_exact_doses_and_compare_inputs(api_clien
 
 
 def test_history_preserves_manual_acid_review_and_rebuilds_same_settings(api_client, monkeypatch, tmp_path):
-    api_app._ensure_initialized()
-    layout = api_app._portable_layout()
+    nutrition_routes._ensure_initialized()
+    layout = nutrition_routes._portable_layout()
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
-    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", replace(layout, root=tmp_path, user=tmp_path / "user"))
+    monkeypatch.setattr(nutrition_runtime, "_layout", replace(layout, root=tmp_path, user=tmp_path / "user"))
     assert api_client.put("/preferences", json={"solver_history_limit": 1000}).status_code == 200
     settings = {
         "mode": "direct",

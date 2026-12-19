@@ -1,0 +1,643 @@
+......................F................................................. [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+..............................................................F..FFF.FFF [ 80%]
+FFFFFF.........................FFFFF.F...........FFF..F.......FF.F...F   [100%]
+=================================== FAILURES ===================================
+__ test_active_target_and_recipe_files_match_review_without_changing_targets ___
+
+api_client = <starlette.testclient.TestClient object at 0x7ffa4e6ebe90>
+
+    def test_active_target_and_recipe_files_match_review_without_changing_targets(api_client):
+        targets = ROOT / "data/nutrient_solutions"
+        expected = set(MANIFEST["nutrient_solutions"])
+        assert len(expected) == 88
+        assert not MANIFEST["removed_nutrient_solutions"]
+        assert expected == {path.name for path in (LEGACY / "data/nutrient_solutions").glob("*.yml")}
+>       assert {path.name for path in targets.glob("*.yml")} == expected
+E       AssertionError: assert {'AGR001_CORN..._01.yml', ...} == {'AGR001_CORN..._01.yml', ...}
+E         
+E         Extra items in the left set:
+E         'Tulip_Steiner_Forcing.yml'
+E         'Cyclamen_CN1986498A.yml'
+E         'GreenBean_Saporro_Establishment.yml'
+E         'Herbs_2019_NFT_High_DLI_EC1.yml'
+E         'Raspberry_Yara_Organic.yml'...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_greenhouse_catalogue.py:79: AssertionError
+______ test_custom_identifier_survives_rename_restart_and_legacy_snapshot ______
+
+api_client = <starlette.testclient.TestClient object at 0x7ffa4ce8a990>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4ce89430>
+
+    def test_custom_identifier_survives_rename_restart_and_legacy_snapshot(api_client, monkeypatch):
+        import api.app as api_app
+    
+        rows = api_client.get("/fertilizers").json()
+        original_name = "Farmer custom nitrate"
+        rows.append({"name": original_name, "liquid": False, "comp": {"NO3": 0.13, "K2O": 0.45}})
+        saved = api_client.put("/fertilizers", json=rows)
+        assert saved.status_code == 200, saved.text
+        rows = api_client.get("/fertilizers").json()
+        custom = next(row for row in rows if row["name"] == original_name)
+        identifier = custom["catalogue_id"]
+        assert identifier.startswith("user-")
+        material = load_fertilizers()[original_name]
+        assert material.catalogue_id == identifier
+        assert not custom["material_quality"]["commercial_evidence"]["documents"]
+        recipe = {"name": "Custom recipe", "liters": 1000, "fertilizers": [{"name": original_name, "grams": 125}]}
+        saved = api_client.post("/recipes", json=recipe)
+        assert saved.status_code == 200, saved.text
+        filename = saved.json()["filename"]
+        original = api_client.post("/calculate", json=recipe)
+        assert original.status_code == 200, original.text
+        snapshot = {
+            "fertilizers": [{"name": original_name, "grams": 125}],
+            "ph_adjuster_names": [original_name],
+            "stock_solution": {
+                "assignments": {original_name: "A"},
+                "material_fingerprints": {original_name: material_fingerprint(material)},
+            },
+        }
+        for name in ("Custom second name", "Custom final name"):
+            custom["name"] = name
+            response = api_client.put("/fertilizers", json=rows)
+            assert response.status_code == 200, response.text
+>           monkeypatch.setattr(nutrition_runtime, "FERTILIZERS", load_fertilizers())
+                                ^^^^^^^^^^^^^^^^^
+E           NameError: name 'nutrition_runtime' is not defined
+
+tests/test_custom_catalogue_identity.py:42: NameError
+__________ test_portable_layout_uses_shipped_catalog_and_user_overlay __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4eb0c410>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_portable_layout_uses_ship0')
+
+    def test_portable_layout_uses_shipped_catalog_and_user_overlay(
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        shipped_csv = tmp_path / "data" / "fertilizers.csv"
+        _write_fertilizers_csv(shipped_csv, [("Test", 0.1), ("Remove Me", 0.3)])
+    
+        layout = nutrition_paths.ensure_portable_layout(tmp_path)
+        assert layout.fertilizers.exists()
+        assert not nutrition_paths.user_fertilizers_path(tmp_path).exists()
+    
+        monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    
+        ferts = load_fertilizers()
+>       assert "Test" in ferts
+E       AssertionError: assert 'Test' in {'(NH₄)₂HPO₄': Fertilizer(name='(NH₄)₂HPO₄', liquid=False, weight_factor=1.0, comp={'NH4': 0.212132375, 'P2O5': 0.5374...=0.0, chemistry_identity=None, family_id=None, label_source=None, catalogue_id='fert-0075', catalogue_aliases=()), ...}
+
+tests/test_portable_data_policy.py:64: AssertionError
+_____ test_portable_layout_prunes_copied_defaults_and_preserves_user_yaml ______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_portable_layout_prunes_co0')
+
+    def test_portable_layout_prunes_copied_defaults_and_preserves_user_yaml(tmp_path: Path) -> None:
+        shipped_water = tmp_path / "data" / "water_profiles" / "tap.yml"
+        shipped_target = tmp_path / "data" / "nutrient_solutions" / "target.yml"
+        shipped_recipe = tmp_path / "recipes" / "default.yml"
+        for path in (shipped_water, shipped_target, shipped_recipe):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"name: {path.stem}\n", encoding="utf-8")
+    
+        copied_water = nutrition_paths.user_water_profiles_dir(tmp_path) / shipped_water.name
+        copied_target = nutrition_paths.user_nutrient_solutions_dir(tmp_path) / shipped_target.name
+        edited_recipe = nutrition_paths.user_recipes_dir(tmp_path) / shipped_recipe.name
+        for source, destination in (
+            (shipped_water, copied_water),
+            (shipped_target, copied_target),
+        ):
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(source.read_bytes())
+        edited_recipe.parent.mkdir(parents=True, exist_ok=True)
+        edited_recipe.write_text("name: User default\n", encoding="utf-8")
+    
+        layout = nutrition_paths.ensure_portable_layout(tmp_path)
+    
+>       assert not copied_water.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-5/test_portable_layout_prunes_co0/user/water_profiles/tap.yml').exists
+
+tests/test_portable_data_policy.py:115: AssertionError
+______________ test_merged_catalog_is_sorted_after_user_overrides ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4cd1c260>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_merged_catalog_is_sorted_0')
+
+    def test_merged_catalog_is_sorted_after_user_overrides(
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        shipped_csv = tmp_path / "data" / "fertilizers.csv"
+        _write_fertilizers_csv(shipped_csv, [("Zulu", 0.1), ("Bravo", 0.2)])
+        _write_fertilizers_csv(nutrition_paths.user_fertilizer_overrides_path(tmp_path), [("Alpha", 0.3)])
+        monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    
+>       assert list(load_fertilizers()) == ["Alpha", "Bravo", "Zulu"]
+E       AssertionError: assert ['(NH₄)₂HPO₄'...l SiO2)', ...] == ['Alpha', 'Bravo', 'Zulu']
+E         
+E         At index 0 diff: '(NH₄)₂HPO₄' != 'Alpha'
+E         Left contains 76 more items, first extra item: 'Agroland Syntho 10-52-10 (IR; mineral assay only)'
+E         Use -v to get more diff
+
+tests/test_portable_data_policy.py:132: AssertionError
+_ test_legacy_user_fertilizers_migrates_custom_rows_and_accepts_shipped_updates _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4ce77920>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_legacy_user_fertilizers_m0')
+
+    def test_legacy_user_fertilizers_migrates_custom_rows_and_accepts_shipped_updates(
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        shipped_csv = tmp_path / "data" / "fertilizers.csv"
+        _write_fertilizers_csv(shipped_csv, [("Existing", 0.2), ("New Shipped", 0.4)])
+        _write_fertilizers_csv(nutrition_paths.user_fertilizers_path(tmp_path), [("Existing", 0.1), ("User Custom", 0.5)])
+        monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    
+        ferts = load_fertilizers()
+    
+>       assert ferts["Existing"].comp == {"N": 0.2}
+               ^^^^^^^^^^^^^^^^^
+E       KeyError: 'Existing'
+
+tests/test_portable_data_policy.py:177: KeyError
+______ test_pre_liquid_user_fertilizers_migrate_without_blocking_startup _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4ce74140>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_pre_liquid_user_fertilize0')
+
+    def test_pre_liquid_user_fertilizers_migrate_without_blocking_startup(
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        shipped_csv = tmp_path / "data" / "fertilizers.csv"
+        _write_fertilizers_csv(shipped_csv, [("Existing", 0.2)])
+        legacy_path = nutrition_paths.user_fertilizers_path(tmp_path)
+        _write_pre_liquid_fertilizers_csv(
+            legacy_path,
+            [
+                ("Existing", "Pulver", 1.0, 0.1),
+                ("Custom Solid", "Pulver", 1.0, 0.3),
+                ("Custom Liquid", "Flüssig", 1.25, 0.4),
+                ("Custom Blank Form", "", 1.0, 0.5),
+            ],
+        )
+        monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    
+        fertilizers = load_fertilizers()
+    
+>       assert fertilizers["Existing"].comp == {"N": 0.2}
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'Existing'
+
+tests/test_portable_data_policy.py:204: KeyError
+____ test_legacy_migration_uses_shipped_replace_aliases_to_avoid_duplicates ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4ce77620>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_legacy_migration_uses_shi0')
+
+    def test_legacy_migration_uses_shipped_replace_aliases_to_avoid_duplicates(
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        shipped_csv = tmp_path / "data" / "fertilizers.csv"
+        shipped_csv.parent.mkdir(parents=True, exist_ok=True)
+        shipped_csv.write_text(
+            "NR,Düngername,Liquid,Gewicht,N,Quelle\n"
+            '1,New Name,0,1,0.2,"IMPORT ACTION: replace existing row ""Old Name"""\n',
+            encoding="utf-8",
+        )
+        _write_fertilizers_csv(nutrition_paths.user_fertilizers_path(tmp_path), [("Old Name", 0.1), ("User Custom", 0.5)])
+        monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    
+        ferts = load_fertilizers()
+    
+>       assert "New Name" in ferts
+E       AssertionError: assert 'New Name' in {'(NH₄)₂HPO₄': Fertilizer(name='(NH₄)₂HPO₄', liquid=False, weight_factor=1.0, comp={'NH4': 0.212132375, 'P2O5': 0.5374...=0.0, chemistry_identity=None, family_id=None, label_source=None, catalogue_id='fert-0075', catalogue_aliases=()), ...}
+
+tests/test_portable_data_policy.py:238: AssertionError
+__ test_untouched_legacy_nutrient_solution_is_removed_to_use_shipped_default ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4e7b2480>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_untouched_legacy_nutrient0')
+
+    def test_untouched_legacy_nutrient_solution_is_removed_to_use_shipped_default(
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        filename = "Legacy.yml"
+        shipped = tmp_path / "data" / "nutrient_solutions" / filename
+        user = tmp_path / "user" / "nutrient_solutions" / filename
+        legacy_bytes = b"name: Legacy\nsource: old\n"
+        shipped.parent.mkdir(parents=True)
+        user.parent.mkdir(parents=True)
+        shipped.write_bytes(b"name: Refreshed\nsource: cited\n")
+        user.write_bytes(legacy_bytes.replace(b"\n", b"\r\n"))
+>       monkeypatch.setattr(
+            paths,
+            "LEGACY_NUTRIENT_SOLUTION_HASHES",
+            {filename: sha256(legacy_bytes).hexdigest()},
+        )
+E       AttributeError: <module 'horticalc.paths' from '/workspace/scratch/ee2668788ecc/verify/src/horticalc/paths.py'> has no attribute 'LEGACY_NUTRIENT_SOLUTION_HASHES'
+
+tests/test_portable_data_policy.py:256: AttributeError
+___________ test_edited_legacy_nutrient_solution_is_not_overwritten ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4e749cd0>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_edited_legacy_nutrient_so0')
+
+    def test_edited_legacy_nutrient_solution_is_not_overwritten(
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        filename = "Legacy.yml"
+        shipped = tmp_path / "data" / "nutrient_solutions" / filename
+        user = tmp_path / "user" / "nutrient_solutions" / filename
+        shipped.parent.mkdir(parents=True)
+        user.parent.mkdir(parents=True)
+        shipped.write_bytes(b"name: Refreshed\nsource: cited\n")
+        user.write_bytes(b"name: User edit\nsource: custom\n")
+>       monkeypatch.setattr(
+            paths,
+            "LEGACY_NUTRIENT_SOLUTION_HASHES",
+            {filename: sha256(b"name: Legacy\nsource: old\n").hexdigest()},
+        )
+E       AttributeError: <module 'horticalc.paths' from '/workspace/scratch/ee2668788ecc/verify/src/horticalc/paths.py'> has no attribute 'LEGACY_NUTRIENT_SOLUTION_HASHES'
+
+tests/test_portable_data_policy.py:283: AttributeError
+_______ test_layered_yaml_path_rejects_directory_escape[../outside.yml] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_layered_yaml_path_rejects0')
+filename = '../outside.yml'
+
+    @pytest.mark.parametrize("filename", ["../outside.yml", "subdir/../../outside.yml"])
+    def test_layered_yaml_path_rejects_directory_escape(tmp_path: Path, filename: str) -> None:
+        with pytest.raises(ValueError, match="configured directory"):
+            nutrition_paths.resolve_layered_yaml_path(
+                filename,
+                nutrition_paths.user_water_profiles_dir(tmp_path),
+>               paths.shipped_water_profiles_dir(tmp_path),
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            )
+E           AttributeError: module 'horticalc.paths' has no attribute 'shipped_water_profiles_dir'
+
+tests/test_portable_data_policy.py:304: AttributeError
+__ test_layered_yaml_path_rejects_directory_escape[subdir/../../outside.yml] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_layered_yaml_path_rejects1')
+filename = 'subdir/../../outside.yml'
+
+    @pytest.mark.parametrize("filename", ["../outside.yml", "subdir/../../outside.yml"])
+    def test_layered_yaml_path_rejects_directory_escape(tmp_path: Path, filename: str) -> None:
+        with pytest.raises(ValueError, match="configured directory"):
+            nutrition_paths.resolve_layered_yaml_path(
+                filename,
+                nutrition_paths.user_water_profiles_dir(tmp_path),
+>               paths.shipped_water_profiles_dir(tmp_path),
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            )
+E           AttributeError: module 'horticalc.paths' has no attribute 'shipped_water_profiles_dir'
+
+tests/test_portable_data_policy.py:304: AttributeError
+_________________ test_layered_yaml_path_rejects_absolute_path _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_layered_yaml_path_rejects2')
+
+    def test_layered_yaml_path_rejects_absolute_path(tmp_path: Path) -> None:
+        outside = tmp_path.parent / "outside.yml"
+    
+        with pytest.raises(ValueError, match="configured directory"):
+            nutrition_paths.resolve_layered_yaml_path(
+                str(outside),
+                nutrition_paths.user_water_profiles_dir(tmp_path),
+>               paths.shipped_water_profiles_dir(tmp_path),
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            )
+E           AttributeError: module 'horticalc.paths' has no attribute 'shipped_water_profiles_dir'
+
+tests/test_portable_data_policy.py:315: AttributeError
+____________ test_water_profile_name_resolves_only_layered_profiles ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_water_profile_name_resolv0')
+
+    def test_water_profile_name_resolves_only_layered_profiles(tmp_path: Path) -> None:
+>       shipped = paths.shipped_water_profiles_dir(tmp_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'horticalc.paths' has no attribute 'shipped_water_profiles_dir'
+
+tests/test_portable_data_policy.py:320: AttributeError
+_ test_water_detection_limit_roundtrip_preserves_numeric_evidence[0.123456789] _
+
+value = '0.123456789'
+
+    @pytest.mark.parametrize("value", ["0.123456789", "0.000123456789", "1.23456789012345", "0.01", "1"])
+    def test_water_detection_limit_roundtrip_preserves_numeric_evidence(value):
+>       from horticalc.nutrition.water_evidence import evidence_status, parse_water_value
+E       ImportError: cannot import name 'evidence_status' from 'horticalc.nutrition.water_evidence' (/workspace/scratch/ee2668788ecc/verify/src/horticalc/nutrition/water_evidence.py)
+
+tests/test_water_profiles.py:102: ImportError
+_ test_water_detection_limit_roundtrip_preserves_numeric_evidence[0.000123456789] _
+
+value = '0.000123456789'
+
+    @pytest.mark.parametrize("value", ["0.123456789", "0.000123456789", "1.23456789012345", "0.01", "1"])
+    def test_water_detection_limit_roundtrip_preserves_numeric_evidence(value):
+>       from horticalc.nutrition.water_evidence import evidence_status, parse_water_value
+E       ImportError: cannot import name 'evidence_status' from 'horticalc.nutrition.water_evidence' (/workspace/scratch/ee2668788ecc/verify/src/horticalc/nutrition/water_evidence.py)
+
+tests/test_water_profiles.py:102: ImportError
+_ test_water_detection_limit_roundtrip_preserves_numeric_evidence[1.23456789012345] _
+
+value = '1.23456789012345'
+
+    @pytest.mark.parametrize("value", ["0.123456789", "0.000123456789", "1.23456789012345", "0.01", "1"])
+    def test_water_detection_limit_roundtrip_preserves_numeric_evidence(value):
+>       from horticalc.nutrition.water_evidence import evidence_status, parse_water_value
+E       ImportError: cannot import name 'evidence_status' from 'horticalc.nutrition.water_evidence' (/workspace/scratch/ee2668788ecc/verify/src/horticalc/nutrition/water_evidence.py)
+
+tests/test_water_profiles.py:102: ImportError
+____ test_water_detection_limit_roundtrip_preserves_numeric_evidence[0.01] _____
+
+value = '0.01'
+
+    @pytest.mark.parametrize("value", ["0.123456789", "0.000123456789", "1.23456789012345", "0.01", "1"])
+    def test_water_detection_limit_roundtrip_preserves_numeric_evidence(value):
+>       from horticalc.nutrition.water_evidence import evidence_status, parse_water_value
+E       ImportError: cannot import name 'evidence_status' from 'horticalc.nutrition.water_evidence' (/workspace/scratch/ee2668788ecc/verify/src/horticalc/nutrition/water_evidence.py)
+
+tests/test_water_profiles.py:102: ImportError
+______ test_water_detection_limit_roundtrip_preserves_numeric_evidence[1] ______
+
+value = '1'
+
+    @pytest.mark.parametrize("value", ["0.123456789", "0.000123456789", "1.23456789012345", "0.01", "1"])
+    def test_water_detection_limit_roundtrip_preserves_numeric_evidence(value):
+>       from horticalc.nutrition.water_evidence import evidence_status, parse_water_value
+E       ImportError: cannot import name 'evidence_status' from 'horticalc.nutrition.water_evidence' (/workspace/scratch/ee2668788ecc/verify/src/horticalc/nutrition/water_evidence.py)
+
+tests/test_water_profiles.py:102: ImportError
+_________ test_anonymous_well_example_is_reference_not_personal_water __________
+
+api_client = <starlette.testclient.TestClient object at 0x7ffa4cde99d0>
+
+    def test_anonymous_well_example_is_reference_not_personal_water(api_client):
+        catalogue = api_client.get("/water-profiles").json()
+>       entry = next(item for item in catalogue if item["filename"] == "agrinest_test_well.yml")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/test_water_profiles.py:124: StopIteration
+_______ test_inline_water_recipe_preserves_injection_identity[direct-0] ________
+
+api_client = <starlette.testclient.TestClient object at 0x7ffa4c9cd8e0>
+mode = 'direct', count = 0
+
+    @pytest.mark.parametrize("mode,count", [("direct", 0), ("ab", 2), ("multi", 12)])
+    def test_inline_water_recipe_preserves_injection_identity(api_client, mode, count):
+        recipe = {
+            "liters": 1000,
+            "fertilizers": [{"name": "KNO₃", "grams": 100}],
+            "water_mg_l": {"Ca": 30, "NH4": "Trace", "Mn": "<0.01"},
+            "osmosis_percent": 0,
+        }
+        settings = {
+            "schema_version": 2,
+            "mode": mode,
+            "tanks": {key: {"liters": 10, "factor": 100} for key in "ABCDEFGHIJKL"[:count]},
+            "assignments": {"KNO₃": "A"} if count else {},
+        }
+        injection = {"flow_basis": "final", "flow_l_per_h": 1000}
+        original = api_client.post(
+            "/stock-solutions/plan", json={"recipe": recipe, "settings": settings, "injection": injection}
+        )
+>       assert original.status_code == 200, original.text
+E       AssertionError: {"detail":[{"type":"extra_forbidden","loc":["body","injection"],"msg":"Extra inputs are not permitted","input":{"flow_basis":"final","flow_l_per_h":1000}}]}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests/test_api_recipes.py:182: AssertionError
+_________ test_inline_water_recipe_preserves_injection_identity[ab-2] __________
+
+api_client = <starlette.testclient.TestClient object at 0x7ffa4c9cc9b0>
+mode = 'ab', count = 2
+
+    @pytest.mark.parametrize("mode,count", [("direct", 0), ("ab", 2), ("multi", 12)])
+    def test_inline_water_recipe_preserves_injection_identity(api_client, mode, count):
+        recipe = {
+            "liters": 1000,
+            "fertilizers": [{"name": "KNO₃", "grams": 100}],
+            "water_mg_l": {"Ca": 30, "NH4": "Trace", "Mn": "<0.01"},
+            "osmosis_percent": 0,
+        }
+        settings = {
+            "schema_version": 2,
+            "mode": mode,
+            "tanks": {key: {"liters": 10, "factor": 100} for key in "ABCDEFGHIJKL"[:count]},
+            "assignments": {"KNO₃": "A"} if count else {},
+        }
+        injection = {"flow_basis": "final", "flow_l_per_h": 1000}
+        original = api_client.post(
+            "/stock-solutions/plan", json={"recipe": recipe, "settings": settings, "injection": injection}
+        )
+>       assert original.status_code == 200, original.text
+E       AssertionError: {"detail":[{"type":"extra_forbidden","loc":["body","injection"],"msg":"Extra inputs are not permitted","input":{"flow_basis":"final","flow_l_per_h":1000}}]}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests/test_api_recipes.py:182: AssertionError
+_______ test_inline_water_recipe_preserves_injection_identity[multi-12] ________
+
+api_client = <starlette.testclient.TestClient object at 0x7ffa8246bbf0>
+mode = 'multi', count = 12
+
+    @pytest.mark.parametrize("mode,count", [("direct", 0), ("ab", 2), ("multi", 12)])
+    def test_inline_water_recipe_preserves_injection_identity(api_client, mode, count):
+        recipe = {
+            "liters": 1000,
+            "fertilizers": [{"name": "KNO₃", "grams": 100}],
+            "water_mg_l": {"Ca": 30, "NH4": "Trace", "Mn": "<0.01"},
+            "osmosis_percent": 0,
+        }
+        settings = {
+            "schema_version": 2,
+            "mode": mode,
+            "tanks": {key: {"liters": 10, "factor": 100} for key in "ABCDEFGHIJKL"[:count]},
+            "assignments": {"KNO₃": "A"} if count else {},
+        }
+        injection = {"flow_basis": "final", "flow_l_per_h": 1000}
+        original = api_client.post(
+            "/stock-solutions/plan", json={"recipe": recipe, "settings": settings, "injection": injection}
+        )
+>       assert original.status_code == 200, original.text
+E       AssertionError: {"detail":[{"type":"extra_forbidden","loc":["body","injection"],"msg":"Extra inputs are not permitted","input":{"flow_basis":"final","flow_l_per_h":1000}}]}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests/test_api_recipes.py:182: AssertionError
+__________________ test_named_water_recipe_direct_api_replay ___________________
+
+api_client = <starlette.testclient.TestClient object at 0x7ffa4cdd0200>
+
+    def test_named_water_recipe_direct_api_replay(api_client):
+        water = {"name": "c8_named_water", "mg_per_l": {"Ca": 37, "Mn": "<0.01"}, "osmosis_percent": 0}
+        saved_water = api_client.post("/water-profiles", json=water)
+        assert saved_water.status_code == 200, saved_water.text
+        recipe = {"liters": 1000, "fertilizers": [{"name": "KNO₃", "grams": 100}]}
+        settings = {"schema_version": 2, "mode": "direct"}
+        injection = {"flow_basis": "final", "flow_l_per_h": 1000}
+        url = "/stock-solutions/plan"
+        original = api_client.post(
+            url,
+            json={"recipe": {**recipe, "water_profile_name": water["name"]}, "settings": settings, "injection": injection},
+        )
+>       assert original.status_code == 200, original.text
+E       AssertionError: {"detail":[{"type":"extra_forbidden","loc":["body","injection"],"msg":"Extra inputs are not permitted","input":{"flow_basis":"final","flow_l_per_h":1000}}]}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests/test_api_recipes.py:234: AssertionError
+____ test_solver_history_api_records_success_and_exposes_routes[historical] ____
+
+request = <FixtureRequest for <Function test_solver_history_api_records_success_and_exposes_routes[historical]>>
+client_fixture = 'legacy_api_client'
+fertilizer_name = 'Compo Basfoliar Top-N SL'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4c8b5040>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_solver_history_api_record0')
+
+    @pytest.mark.parametrize(
+        ("client_fixture", "fertilizer_name"),
+        [("legacy_api_client", "Compo Basfoliar Top-N SL"), ("api_client", "KNO₃")],
+        ids=["historical", "active"],
+    )
+    def test_solver_history_api_records_success_and_exposes_routes(
+        request, client_fixture, fertilizer_name, monkeypatch, tmp_path: Path
+    ) -> None:
+        api_client = request.getfixturevalue(client_fixture)
+        nutrition_routes._ensure_initialized()
+        layout = nutrition_routes._portable_layout()
+        monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+        monkeypatch.setattr(nutrition_runtime, "_layout", replace(layout, root=tmp_path, user=tmp_path / "user"))
+>       assert api_client.put("/preferences", json={"solver_history_limit": 1000}).status_code == 200
+E       AssertionError: assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E        +    where <Response [422 Unprocessable Entity]> = put('/preferences', json={'solver_history_limit': 1000})
+E        +      where put = <starlette.testclient.TestClient object at 0x7ffa4c9d9fd0>.put
+
+tests/test_solver_history.py:144: AssertionError
+______ test_solver_history_api_records_success_and_exposes_routes[active] ______
+
+request = <FixtureRequest for <Function test_solver_history_api_records_success_and_exposes_routes[active]>>
+client_fixture = 'api_client', fertilizer_name = 'KNO₃'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4ce766f0>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_solver_history_api_record1')
+
+    @pytest.mark.parametrize(
+        ("client_fixture", "fertilizer_name"),
+        [("legacy_api_client", "Compo Basfoliar Top-N SL"), ("api_client", "KNO₃")],
+        ids=["historical", "active"],
+    )
+    def test_solver_history_api_records_success_and_exposes_routes(
+        request, client_fixture, fertilizer_name, monkeypatch, tmp_path: Path
+    ) -> None:
+        api_client = request.getfixturevalue(client_fixture)
+        nutrition_routes._ensure_initialized()
+        layout = nutrition_routes._portable_layout()
+        monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+        monkeypatch.setattr(nutrition_runtime, "_layout", replace(layout, root=tmp_path, user=tmp_path / "user"))
+>       assert api_client.put("/preferences", json={"solver_history_limit": 1000}).status_code == 200
+E       AssertionError: assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E        +    where <Response [422 Unprocessable Entity]> = put('/preferences', json={'solver_history_limit': 1000})
+E        +      where put = <starlette.testclient.TestClient object at 0x7ffa4ca5d2b0>.put
+
+tests/test_solver_history.py:144: AssertionError
+_______________ test_history_limit_preference_trims_immediately ________________
+
+api_client = <starlette.testclient.TestClient object at 0x7ffa4ce776e0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4ce23350>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_history_limit_preference_0')
+
+    def test_history_limit_preference_trims_immediately(api_client: TestClient, monkeypatch, tmp_path: Path) -> None:
+        nutrition_routes._ensure_initialized()
+        layout = nutrition_routes._portable_layout()
+        monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+        monkeypatch.setattr(nutrition_runtime, "_layout", replace(layout, root=tmp_path, user=tmp_path / "user"))
+        history_path = nutrition_routes._solver_history_path()
+        append_solver_history(history_path, _entry("first", "2026-01-01T00:00:00+00:00"), 1000)
+        append_solver_history(history_path, _entry("second", "2026-01-02T00:00:00+00:00"), 1000)
+    
+>       assert api_client.put("/preferences", json={"solver_history_limit": 1}).status_code == 200
+E       AssertionError: assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E        +    where <Response [422 Unprocessable Entity]> = put('/preferences', json={'solver_history_limit': 1})
+E        +      where put = <starlette.testclient.TestClient object at 0x7ffa4ce776e0>.put
+
+tests/test_solver_history.py:227: AssertionError
+_____ test_history_preserves_manual_acid_review_and_rebuilds_same_settings _____
+
+api_client = <starlette.testclient.TestClient object at 0x7ffa4ce20da0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ffa4eb0af30>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_history_preserves_manual_0')
+
+    def test_history_preserves_manual_acid_review_and_rebuilds_same_settings(api_client, monkeypatch, tmp_path):
+        nutrition_routes._ensure_initialized()
+        layout = nutrition_routes._portable_layout()
+        monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+        monkeypatch.setattr(nutrition_runtime, "_layout", replace(layout, root=tmp_path, user=tmp_path / "user"))
+>       assert api_client.put("/preferences", json={"solver_history_limit": 1000}).status_code == 200
+E       AssertionError: assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E        +    where <Response [422 Unprocessable Entity]> = put('/preferences', json={'solver_history_limit': 1000})
+E        +      where put = <starlette.testclient.TestClient object at 0x7ffa4ce20da0>.put
+
+tests/test_solver_history.py:299: AssertionError
+=============================== warnings summary ===============================
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_greenhouse_catalogue.py::test_active_target_and_recipe_files_match_review_without_changing_targets
+FAILED tests/test_custom_catalogue_identity.py::test_custom_identifier_survives_rename_restart_and_legacy_snapshot
+FAILED tests/test_portable_data_policy.py::test_portable_layout_uses_shipped_catalog_and_user_overlay
+FAILED tests/test_portable_data_policy.py::test_portable_layout_prunes_copied_defaults_and_preserves_user_yaml
+FAILED tests/test_portable_data_policy.py::test_merged_catalog_is_sorted_after_user_overrides
+FAILED tests/test_portable_data_policy.py::test_legacy_user_fertilizers_migrates_custom_rows_and_accepts_shipped_updates
+FAILED tests/test_portable_data_policy.py::test_pre_liquid_user_fertilizers_migrate_without_blocking_startup
+FAILED tests/test_portable_data_policy.py::test_legacy_migration_uses_shipped_replace_aliases_to_avoid_duplicates
+FAILED tests/test_portable_data_policy.py::test_untouched_legacy_nutrient_solution_is_removed_to_use_shipped_default
+FAILED tests/test_portable_data_policy.py::test_edited_legacy_nutrient_solution_is_not_overwritten
+FAILED tests/test_portable_data_policy.py::test_layered_yaml_path_rejects_directory_escape[../outside.yml]
+FAILED tests/test_portable_data_policy.py::test_layered_yaml_path_rejects_directory_escape[subdir/../../outside.yml]
+FAILED tests/test_portable_data_policy.py::test_layered_yaml_path_rejects_absolute_path
+FAILED tests/test_portable_data_policy.py::test_water_profile_name_resolves_only_layered_profiles
+FAILED tests/test_water_profiles.py::test_water_detection_limit_roundtrip_preserves_numeric_evidence[0.123456789]
+FAILED tests/test_water_profiles.py::test_water_detection_limit_roundtrip_preserves_numeric_evidence[0.000123456789]
+FAILED tests/test_water_profiles.py::test_water_detection_limit_roundtrip_preserves_numeric_evidence[1.23456789012345]
+FAILED tests/test_water_profiles.py::test_water_detection_limit_roundtrip_preserves_numeric_evidence[0.01]
+FAILED tests/test_water_profiles.py::test_water_detection_limit_roundtrip_preserves_numeric_evidence[1]
+FAILED tests/test_water_profiles.py::test_anonymous_well_example_is_reference_not_personal_water
+FAILED tests/test_api_recipes.py::test_inline_water_recipe_preserves_injection_identity[direct-0]
+FAILED tests/test_api_recipes.py::test_inline_water_recipe_preserves_injection_identity[ab-2]
+FAILED tests/test_api_recipes.py::test_inline_water_recipe_preserves_injection_identity[multi-12]
+FAILED tests/test_api_recipes.py::test_named_water_recipe_direct_api_replay
+FAILED tests/test_solver_history.py::test_solver_history_api_records_success_and_exposes_routes[historical]
+FAILED tests/test_solver_history.py::test_solver_history_api_records_success_and_exposes_routes[active]
+FAILED tests/test_solver_history.py::test_history_limit_preference_trims_immediately
+FAILED tests/test_solver_history.py::test_history_preserves_manual_acid_review_and_rebuilds_same_settings
+28 failed, 330 passed, 2 warnings in 14.33s

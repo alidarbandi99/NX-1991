@@ -3,8 +3,10 @@ from __future__ import annotations
 import json
 import re
 
-from api.app import PREFERENCE_OPTIONS
+from api.settings.preferences_v1 import load_preference_options
 from tests.frontend_assets import frontend_path
+
+PREFERENCE_OPTIONS = load_preference_options(frontend_path("."))
 
 
 def _theme_block(css: str, theme: str) -> str:

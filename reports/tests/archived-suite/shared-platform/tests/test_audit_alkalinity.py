@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.core import compute_solution, normalize_water_profile
+from horticalc.nutrition.core import compute_solution, normalize_water_profile
 from horticalc.nutrition.data_io import load_molar_masses
 
 

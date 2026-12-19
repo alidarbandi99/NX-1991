@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from horticalc.core import run_recipe
+from horticalc.nutrition.core import run_recipe
 from horticalc.nutrition.data_io import load_molar_masses, load_recipe
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -1,3 +1,4 @@
+from horticalc.nutrition import paths as nutrition_paths
 """Verify that listing profiles does not repeatedly reload the same bank."""
 
 from horticalc import paths
@@ -5,7 +6,7 @@ from horticalc.nutrition import data_io
 
 
 def test_target_only_profile_needs_no_fertilizer_bank(isolated_app_root, monkeypatch):
-    path = paths.user_nutrient_solutions_dir(isolated_app_root) / "target.yml"
+    path = nutrition_paths.user_nutrient_solutions_dir(isolated_app_root) / "target.yml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("name: Pure target\ntargets_mg_per_l: {K: 100}\n", encoding="utf-8")
 
@@ -17,13 +18,13 @@ def test_target_only_profile_needs_no_fertilizer_bank(isolated_app_root, monkeyp
 
 
 def test_resource_listing_validates_bank_once_and_reloads_next_request(api_client, isolated_app_root, monkeypatch):
-    directory = paths.user_nutrient_solutions_dir(isolated_app_root)
+    directory = nutrition_paths.user_nutrient_solutions_dir(isolated_app_root)
     for index in range(3):
         (directory / f"migration-{index}.yml").write_text(
             f"name: Migration {index}\ntargets_mg_per_l: {{K: 100}}\nfertilizers_allowed: [KNO₃]\n",
             encoding="utf-8",
         )
-    bank_path = paths.shipped_fertilizers_path(isolated_app_root)
+    bank_path = nutrition_paths.shipped_fertilizers_path(isolated_app_root)
     original = data_io._load_fertilizer_csv
     reads = []
 
@@ -48,13 +49,13 @@ def test_resource_listing_validates_bank_once_and_reloads_next_request(api_clien
 
 
 def test_legacy_listing_also_reads_bank_once(legacy_api_client, isolated_app_root, monkeypatch):
-    directory = paths.user_nutrient_solutions_dir(isolated_app_root)
+    directory = nutrition_paths.user_nutrient_solutions_dir(isolated_app_root)
     for index in range(3):
         (directory / f"legacy-{index}.yml").write_text(
             f"name: Legacy {index}\ntargets_mg_per_l: {{K: 100}}\nfertilizers_allowed: [KNO₃]\n",
             encoding="utf-8",
         )
-    bank_path = paths.shipped_fertilizers_path(isolated_app_root)
+    bank_path = nutrition_paths.shipped_fertilizers_path(isolated_app_root)
     original = data_io._load_fertilizer_csv
     reads = []
 
