@@ -8,6 +8,8 @@ import nutrition_workspace_messages from "./nutrition_workspace_messages.js";
 import guidance from "./guidance.js";
 import * as preparation from "./preparation_labels.js";
 import * as fertilizer from "./fertilizer_labels.js";
+import faFormulaNames from "./fa_formula_names.js";
+const formulaNames = Object.freeze({});
 const { acidNames, ...groups } = preparation;
 async function loadNutritionBank(locale) {
   const index = columns.indexOf(locale);
@@ -17,4 +19,4 @@ async function loadNutritionBank(locale) {
 }
 let preparing;
 export const prepareCatalog = () => preparing ??= registerLazyMessages(loadNutritionBank);
-registerStructuredLabels(Object.fromEntries(columns.map((locale, index) => [locale, { ...Object.fromEntries(Object.entries({...groups, ...fertilizer}).map(([key, values]) => [key, values[locale]])), acidNames: Object.fromEntries(Object.entries(acidNames).map(([key, values]) => [key, values[index]])) }])));
+registerStructuredLabels(Object.fromEntries(columns.map((locale, index) => [locale, { ...Object.fromEntries(Object.entries({...groups, ...fertilizer}).map(([key, values]) => [key, values[locale]])), acidNames: Object.fromEntries(Object.entries(acidNames).map(([key, values]) => [key, values[index]])), formulaNames: locale === "fa" ? Object.freeze(faFormulaNames) : formulaNames }])));

@@ -1,5 +1,5 @@
 import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
-import faFormulaNames from "../../i18n/nutrition/fa_formula_names.js";
+import { labelsFor } from "../../i18n/runtime.js";
 import { dispatchControlEvent, qs, syncSelectedOptionTitle } from "../dom.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 import { createCropProfileFilters } from "./crop_profile_filters.js";
@@ -92,7 +92,7 @@ export function createProfilesController({ api, i18n, notifications, actions }) 
   function profileLabel(profile, profileMode = mode) {
     const originalName = profile.name || profile.filename;
     return profileMode === "solver" && !profile.deletable && i18n.getLocale() === "fa"
-      ? faFormulaNames[profile.filename] ?? originalName
+      ? labelsFor("fa").formulaNames?.[profile.filename] ?? originalName
       : originalName;
   }
 
