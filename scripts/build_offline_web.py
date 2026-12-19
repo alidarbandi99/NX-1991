@@ -9,7 +9,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILTIN_PACKAGES = ("numpy", "scipy", "pyyaml", "micropip", "cryptography")
@@ -40,16 +40,24 @@ def copy_runtime(distribution, target):
 
 
 def archive_product(output):
+    # Stable ZIP bytes for unchanged product files enable versioned cache reuse.
+    def add_file(archive, path):
+        info = ZipInfo(path.relative_to(ROOT).as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
+        info.create_system = 3
+        info.external_attr = (path.stat().st_mode & 0xFFFF) << 16
+        info.compress_type = ZIP_DEFLATED
+        archive.writestr(info, path.read_bytes())
+
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         for directory in ("src/horticalc", "api", "data", "recipes"):
             for path in sorted((ROOT / directory).rglob("*")):
                 if path.is_file() and path.suffix in {".py", ".json", ".yml", ".csv"}:
-                    archive.write(path, path.relative_to(ROOT).as_posix())
+                    add_file(archive, path)
         for name in ("frontend/index.html", "frontend/preferences.json", "LICENSE"):
-            archive.write(ROOT / name, name)
+            add_file(archive, ROOT / name)
         for path in sorted((ROOT / "licenses").glob("*")):
             if path.is_file():
-                archive.write(path, path.relative_to(ROOT).as_posix())
+                add_file(archive, path)
 
 
 def build(distribution, wheelhouse, output):
@@ -148,10 +156,12 @@ def build(distribution, wheelhouse, output):
     }
     (output / "bundle-integrity.json").write_text(json.dumps(hashes, sort_keys=True), encoding="utf-8")
     names = [*hashes, "bundle-integrity.json"]
-    cache = "horticalc-" + hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:20]
     sw = (ROOT / "src/horticalc/offline_service_worker.js").read_text(encoding="utf-8")
+    version = {"assets": hashes, "worker": hashlib.sha256(sw.encode()).hexdigest()}
+    cache = "horticalc-" + hashlib.sha256(json.dumps(version, sort_keys=True).encode()).hexdigest()[:20]
     (output / "offline-sw.js").write_text(
-        f"const CACHE = {json.dumps(cache)};\nconst ASSETS = {json.dumps(names)};\n" + sw, encoding="utf-8"
+        f"const CACHE = {json.dumps(cache)};\nconst ASSETS = {json.dumps(names)};\n"
+        f"const ASSET_HASHES = {json.dumps(hashes, sort_keys=True)};\n" + sw, encoding="utf-8"
     )
     size = sum(path.stat().st_size for path in output.rglob("*") if path.is_file())
     print("P0_WEB_BUNDLE", json.dumps({"cache": cache, "files": len(names), "bytes": size}))

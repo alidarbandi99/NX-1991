@@ -129,6 +129,70 @@ class Markup(HTMLParser):
     handle_startendtag = handle_starttag
 
 
+def review_startup_manifest(root, files, issue):
+    path = "frontend/workspace-startup.json"
+    if path not in files:
+        return
+    try:
+        manifest = json.loads((root / path).read_text(encoding="utf-8"))
+        if manifest.get("schema") != 2:
+            issue("startup-manifest-review", path, 0, "Expected owner-declaration schema 2")
+            return
+        declarations = {}
+        for file in sorted(p for p in files if re.fullmatch(r"frontend/app/[^/]+/workspace\.html", p)):
+            source = (root / file).read_text(encoding="utf-8")
+            parser = Markup()
+            parser.feed(source)
+            rows = [attrs for _, _, attrs in parser.rows if all(attrs.get(key) for key in
+                    ("data-module-name", "data-module-entry", "data-module-services", "data-module-route-entry"))]
+            if len(rows) != 1 or rows[0]["data-module-name"] != Path(file).parent.name:
+                issue("startup-manifest-review", file, 0, "Invalid owner declaration")
+                continue
+            row = rows[0]
+            name = row["data-module-name"]
+            for key in ("data-module-entry", "data-module-route-entry"):
+                target = (Path(file).parent / row[key]).as_posix()
+                if target not in files or owner(target) != owner(file):
+                    issue("startup-manifest-review", file, 0, {"entry": target})
+            navigation = re.findall(
+                r'<template\b[^>]*(?:data-owner-target="(?:module-directory|bottom-navigation|dashboard-[a-z-]+)"|data-owner-context-tool)[^>]*>.*?</template>',
+                source, re.S)
+            declarations[name] = {"declaration": {key: value for key, value in row.items()
+                if key == "id" or key.startswith(("data-module-", "data-settings-", "data-workspace-owner"))},
+                "navigation": navigation}
+        if manifest.get("domains") != list(declarations) or manifest.get("owners") != declarations:
+            issue("startup-manifest-review", path, 0, "Generated declarations/navigation differ from installed owner source")
+        homes = [name for name, spec in declarations.items() if spec["declaration"].get("data-module-home") == "true"]
+        if len(homes) > 1 or manifest.get("home") != (homes[0] if homes else None):
+            issue("startup-manifest-review", path, 0, "Incorrect home declaration")
+    except (ValueError, TypeError, KeyError) as exc:
+        issue("startup-manifest-review", path, 0, str(exc))
+
+
+def bundle_findings(metafile, files, root):
+    """Review an existing esbuild metafile; never invoke a bundler."""
+    if not metafile:
+        return []
+    report = json.loads(metafile.read_text(encoding="utf-8"))
+    findings = []
+    for output, chunk in report.get("outputs", {}).items():
+        domains = collections.defaultdict(list)
+        for name in chunk.get("inputs", {}):
+            path = Path(name)
+            if path.is_absolute():
+                try:
+                    name = path.relative_to(root).as_posix()
+                except ValueError:
+                    continue
+            else:
+                name = posixpath.normpath(name)
+            if name in files and owner(name) in PROFILE["domain_order"]:
+                domains[owner(name)].append(name)
+        if len(domains) > 1:
+            findings.append((output, dict(domains)))
+    return findings
+
+
 def service_inventory(files, owners, central, edges, issue):
     """Trace consumption through shared modules only. Missing evidence is never a pass."""
     domains = PROFILE["domain_order"]
@@ -202,7 +266,7 @@ def review_contracts(issues, files):
     return reviews
 
 
-def scan(root):
+def scan(root, metafile=None):
     files = inventory(root)
     issues = []
     edges = []
@@ -221,6 +285,10 @@ def scan(root):
         rec = {"kind": kind, "path": p, "line": line, "owner": owner(p), "evidence": evidence, **extra}
         rec["id"] = sha(json.dumps(rec, sort_keys=True, ensure_ascii=False).encode())[:24]
         issues.append(rec)
+
+    review_startup_manifest(root, files, issue)
+    for output, members in bundle_findings(metafile, files, root):
+        issue("mixed-private-bundle", output, 0, members)
 
     def resolve(p, v, web=False):
         if not v or v.startswith(("#", "//", "http:", "https:", "data:", "mailto:", "blob:", "javascript:")):
@@ -554,7 +622,7 @@ def scan(root):
     # another owner. File reachability avoids a misleading owner-level graph
     # in which unrelated modules are accidentally joined.
     private_domains = set(PROFILE["domain_order"])
-    for origin in sorted(p for p in files if file_owners[p] in private_domains):
+    for origin in sorted(p for p in files if file_owners[p] in private_domains or file_owners[p] == "shared"):
         origin_owner = file_owners[origin]
         queue = collections.deque([(origin,)])
         visited = {origin}
@@ -570,7 +638,8 @@ def scan(root):
                 if target_owner in private_domains and target_owner != origin_owner and target_owner not in reported:
                     reported.add(target_owner)
                     if len(chain) > 2:
-                        issue("transitive-owner-dependency", origin, 0, list(chain), canonical_owner=target_owner)
+                        issue("transitive-owner-dependency" if origin_owner in private_domains else "reverse-private-dependency",
+                              origin, 0, list(chain), canonical_owner=target_owner)
                 queue.append(chain)
     # Iterative graph traversal; report SCCs by two-pass Kosaraju.
     visited = set()
@@ -905,6 +974,7 @@ def main():
     a.add_argument("--output", type=Path)
     a.add_argument("--moves", type=Path)
     a.add_argument("--baseline", type=Path)
+    a.add_argument("--bundle-metafile", type=Path, help="Existing esbuild metadata; checked without building")
     a.add_argument(
         "--auto-tokens", action="store_true", help="Use exact existing central typography tokens on the isolated copy"
     )
@@ -932,12 +1002,13 @@ def main():
                     "delete_in_disposable_copy": sorted(path for path in files if owner(path) in removed),
                     "remaining_owners": [domain for domain in domains if domain not in removed],
                     "regenerate": ["python scripts/generate_workspace_startup.py"],
+                    "packaging_followup": ["regenerate Web service worker and native/desktop asset manifests from remaining files", "verify no mixed private chunk or removed-owner metadata"],
                     "verify_later": ["startup and API catalogue", "all remaining owner routes and controllers", "persistence and reports", "back and deep links", "no deleted owner imports or network requests"],
                 })
             rp.parent.mkdir(parents=True, exist_ok=True)
             write_json(rp, plan)
             return 0
-        before, parsed = scan(root)
+        before, parsed = scan(root, args.bundle_metafile)
         result = before
         code = 0
         if args.mode == "repair":
@@ -962,6 +1033,9 @@ def main():
                 "compatibility-reexport-review",
                 "private-path-import",
                 "forbidden-owner-dependency",
+                "reverse-private-dependency",
+                "mixed-private-bundle",
+                "startup-manifest-review",
                 "transitive-owner-dependency",
                 "static-private-registration",
                 "private-window-global",
@@ -1028,7 +1102,7 @@ def main():
             }
             if args.mode == "guard" and (
                 result["comparison"]["new_findings"]
-                or any(item["kind"] in {"forbidden-owner-dependency", "transitive-owner-dependency", "static-private-registration", "private-window-global", "cross-owner-state-channel", "dependency-cycle-review"} for item in before["issues"])
+                or any(item["kind"] in {"forbidden-owner-dependency", "transitive-owner-dependency", "static-private-registration", "private-window-global", "cross-owner-state-channel", "dependency-cycle-review", "reverse-private-dependency", "mixed-private-bundle", "startup-manifest-review"} for item in before["issues"])
                 or any(protected(p) for k in ("added", "removed", "changed") for p in result["comparison"][k])
             ):
                 code = 2

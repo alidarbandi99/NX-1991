@@ -345,7 +345,9 @@
     [
       "nutrition",
       [
-        "frontend/app/nutrition/**"
+        "frontend/app/nutrition/**",
+        "frontend/app/combobox.js",
+        "frontend/app/panel.js"
       ]
     ],
     [
@@ -597,9 +599,7 @@
         "frontend/app/crop_*.js",
         "frontend/app/units.js",
         "frontend/app/constants.js",
-        "frontend/app/combobox.js",
         "frontend/app/platform_layout.js",
-        "frontend/app/panel.js",
         "frontend/app/gestures.js",
         "frontend/app/solar_calendar.js",
         "src/horticalc/__init__.py",
@@ -745,7 +745,6 @@
     "frontend/runtime/json.js",
     "frontend/request_gate.js",
     "frontend/app/constants.js",
-    "frontend/app/panel.js",
     "frontend/app/workspace_help.js",
     "frontend/app/element_lookup.js",
     "frontend/app/api.js",
@@ -1665,8 +1664,6 @@
       "frontend/app/dom.js",
       "frontend/app/element_lookup.js",
       "frontend/app/notifications.js",
-      "frontend/app/combobox.js",
-      "frontend/app/panel.js",
       "frontend/app/gestures.js"
     ]
   }
