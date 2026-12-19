@@ -46,7 +46,6 @@
       "public": [
         "frontend/app/nutrition/nutrition_routes.js",
         "frontend/app/nutrition/nutrition_request.js",
-        "api/nutrition_payload.py",
         "src/horticalc/nutrition/public_v1.py",
         "src/horticalc/nutrition/assay_v1.py",
         "src/horticalc/nutrition/analysis_v1.py",
@@ -67,17 +66,8 @@
         "frontend/i18n/industrial/"
       ],
       "public": [
-        "frontend/app/industrial/industrial_routes.js",
-        "api/industrial/preparation_v1.py",
         "api/industrial/__init__.py",
-        "src/horticalc/industrial/public_v1.py",
-        "src/horticalc/industrial/settings_v1.py",
-        "frontend/app/industrial/settings_v1.js",
-        "frontend/app/industrial/report_v1.js",
-        "frontend/app/industrial/bounds_v1.js",
-        "frontend/i18n/industrial/industrial_labels_v1.js",
-        "api/industrial/payload_v1.py",
-        "src/horticalc/industrial/config_v1.py"
+        "frontend/i18n/industrial/industrial_labels_v1.js"
       ]
     },
     "water_lab": {
@@ -90,8 +80,7 @@
       ],
       "public": [
         "api/water_lab/__init__.py",
-        "frontend/app/water/water_lab.js",
-        "frontend/app/water/dossier_v1.js"
+        "frontend/app/water/water_lab.js"
       ]
     },
     "soil": {
@@ -103,8 +92,6 @@
         "frontend/i18n/soil/"
       ],
       "public": [
-        "frontend/app/soil/nutrition_context_v1.js",
-        "frontend/app/soil/soil_atlas_history.js",
         "frontend/app/soil/soil_workspace.js",
         "api/soil_lab/__init__.py",
         "src/horticalc/soil/public_v1.py"
@@ -120,9 +107,7 @@
       ],
       "public": [
         "api/plant_tissue/__init__.py",
-        "frontend/app/tissue/nutrition_context_v1.js",
         "frontend/app/tissue/plant_tissue.js",
-        "frontend/app/tissue/dossier_v1.js",
         "src/horticalc/tissue/public_v1.py"
       ]
     },
@@ -136,7 +121,6 @@
       "public": [
         "frontend/app/atlas/atlas_view.js",
         "frontend/app/atlas/mobile_atlas.js",
-        "frontend/app/atlas/land_fields_v1.js",
         "frontend/app/atlas/field_v1.js",
         "frontend/app/atlas/read_v1.js"
       ]
@@ -766,19 +750,9 @@
     }
   ],
   "public_symbols": {
-    "api/industrial/preparation_v1.py": [
-      "plan_preparation_v1"
-    ],
     "api/settings/preferences_v1.py": [
       "load_preference_options",
       "preference_updates"
-    ],
-    "frontend/app/tissue/nutrition_context_v1.js": [
-      "tissueLinesV1",
-      "tissueDraftV1"
-    ],
-    "frontend/app/soil/nutrition_context_v1.js": [
-      "soilLinesV1"
     ],
     "src/horticalc/nutrition/assay_v1.py": [
       "ALLOWED_TARGET_KEYS",
@@ -808,29 +782,10 @@
       "temperature_supported",
       "validate_temperature_order"
     ],
-    "src/horticalc/industrial/settings_v1.py": [
-      "AcidProduct",
-      "InjectionSettings",
-      "SessionPreviewSettings",
-      "SessionTraceSettings",
-      "StockSettings",
-      "SupplementalAcidProduct"
-    ],
     "src/horticalc/nutrition/public_v1.py": [
       "NutritionRecipeV1",
       "delivery_snapshot_v1",
       "calculation_identity_v1"
-    ],
-    "src/horticalc/industrial/public_v1.py": [
-      "review_recipe_v1",
-      "StockSettings",
-      "StockWater",
-      "AcidProduct",
-      "metal_form",
-      "METAL_SALTS",
-      "CHELATES",
-      "migrate_stock_settings",
-      "dilute_stock_water"
     ],
     "src/horticalc/soil/public_v1.py": [
       "soil_diagnostic_context_v1"
@@ -843,30 +798,58 @@
     "frontend/app/atlas/field_v1.js": [
       "fieldKey"
     ],
-    "frontend/app/atlas/read_v1.js": [
-      "LAND_REPORTS_CHANGE",
-      "listReports",
-      "rasterIndex",
-      "checkSatelliteServiceV1",
-      "WORLD"
-    ],
     "frontend/app/nutrition/water_v1.js": [
       "nutritionSourceWaterFields"
     ],
-    "frontend/app/industrial/settings_v1.js": [
-      "preparationDraftV1",
+    "frontend/app/nutrition/material_v1.js": [
+      "materialQualityLabel",
+      "createNutritionDiagnosticTranslator"
+    ],
+    "api/nutrition/payload_v1.py": [
+      "CalculationResponse",
+      "RecipeRequest",
+      "MAX_MAPPING_ITEMS",
+      "AcidCatalogueRequest"
+    ],
+    "frontend/app/atlas/mobile_atlas.js": [
+      "mountMobileAtlas"
+    ],
+    "frontend/app/nutrition/preparation_v1.js": [
+      "createPreparationSourceV1",
+      "replaceAcidAdjusters",
+      "preparationDraftV1"
+    ],
+    "frontend/app/tissue/tissue_request.js": [
+      "createTissueRequest"
+    ],
+    "frontend/app/tissue/plant_tissue.js": [
+      "register"
+    ],
+    "frontend/app/soil/context.js": [
+      "soilBatchCreditContext"
+    ],
+    "frontend/app/atlas/read_v1.js": [
+      "listReports",
+      "rasterIndex",
+      "checkSatelliteServiceV1",
+      "WORLD",
+      "onReportsChanged"
+    ],
+    "frontend/app/nutrition/farmer_stock_settings.js": [
       "farmerBatchLiters",
-      "farmerAutomaticStockSettings",
+      "farmerAutomaticStockSettings"
+    ],
+    "frontend/app/nutrition/stock_acid_model.js": [
       "manualAcidSolveSettings"
     ],
-    "frontend/app/industrial/report_v1.js": [
+    "frontend/app/nutrition/stock_report_model.js": [
       "buildStockClipboardText"
     ],
-    "frontend/app/industrial/bounds_v1.js": [
-      "solutionBounds",
+    "frontend/app/nutrition/stock_scientific_contract.js": [
+      "stockScientificContract",
       "finiteWithinScientificBounds"
     ],
-    "frontend/i18n/industrial/industrial_labels_v1.js": [
+    "frontend/i18n/nutrition/preparation_labels_v1.js": [
       "stockAcidReasonLabel",
       "stockChemistryStatusLabel",
       "stockSolubilityStatusLabel",
@@ -876,74 +859,109 @@
       "stockAcidTemperatureLabel",
       "stockSeverityLabel",
       "stockModeLabel",
-      "stockWiredFieldLabel",
       "stockSolubilitySourceBasisLabel",
       "stockTemperatureCoverageLabel",
-      "stockInjectionFindingLabel",
       "stockAcidIncompleteText",
       "stockPreparedProtectionText",
       "preparationFindingLabel"
     ],
-    "frontend/app/nutrition/material_v1.js": [
-      "materialQualityLabel",
-      "createNutritionDiagnosticTranslator"
+    "frontend/i18n/industrial/industrial_labels_v1.js": [
+      "stockWiredFieldLabel",
+      "stockInjectionFindingLabel"
+    ],
+    "frontend/app/settings/settings_routes.js": [
+      "preferenceIds",
+      "workspaceRoutes",
+      "preferencePages"
+    ],
+    "frontend/app/climate/report_archive.js": [
+      "readLatestClimateReading"
+    ],
+    "frontend/app/climate/climate_shared_context.js": [
+      "climateVpdStatusV1",
+      "readClimateDayV1"
+    ],
+    "frontend/app/climate/climate_visuals.js": [
+      "climateJournalPoints"
+    ],
+    "frontend/app/soil/soil_lab_samples.js": [
+      "readSoilSamples",
+      "writeSoilSamples",
+      "SOIL_SAMPLE_STORAGE_KEY",
+      "soilSampleStats",
+      "searchSoilSamples",
+      "compareSoilSamples"
+    ],
+    "frontend/app/industrial/routes.js": [
+      "workspaceRoutes"
+    ],
+    "frontend/app/atlas/land_store.js": [
+      "listReports"
+    ],
+    "frontend/app/water/archive.js": [
+      "waterSamples"
+    ],
+    "frontend/app/tissue/archive.js": [
+      "tissueProfiles",
+      "tissueDiagnoses"
+    ],
+    "frontend/app/tissue/routes.js": [
+      "workspaceRoutes"
+    ],
+    "frontend/app/soil/routes.js": [
+      "workspaceRoutes"
+    ],
+    "frontend/app/tissue/tissue_history.js": [
+      "filterTissueHistory",
+      "renderTissueHistory"
+    ],
+    "frontend/app/water/water_lab_history.js": [
+      "createWaterLabHistory"
+    ],
+    "frontend/app/atlas/land_dossier.js": [
+      "dossierRecords"
+    ],
+    "frontend/app/climate/index.js": [
+      "register"
+    ],
+    "frontend/app/nutrition/batch_credit_contract.js": [
+      "batchCredits",
+      "readBatchCredits"
+    ],
+    "src/horticalc/nutrition/stock_solutions.py": [
+      "plan_preparation_v1",
+      "review_recipe_v1"
+    ],
+    "src/horticalc/nutrition/stock_acid.py": [
+      "AcidProduct",
+      "SupplementalAcidProduct"
+    ],
+    "src/horticalc/nutrition/stock_models.py": [
+      "StockSettings",
+      "StockWater",
+      "migrate_stock_settings"
+    ],
+    "src/horticalc/nutrition/stock_compatibility.py": [
+      "metal_form",
+      "METAL_SALTS",
+      "CHELATES"
+    ],
+    "src/horticalc/nutrition/stock_delivery_balance.py": [
+      "dilute_stock_water"
+    ],
+    "api/nutrition/preparation_payload_v1.py": [
+      "StockPlanRequest",
+      "StockSettingsMigrationRequest",
+      "StockPlanResponse"
     ],
     "api/nutrition/__init__.py": [
-      "router",
+      "load_router"
+    ],
+    "api/nutrition/schema_routes.py": [
       "fertilizer_comp_keys",
       "solver_config_schema",
       "fertilizer_families",
       "fertilizer_chemistry_identities"
-    ],
-    "api/nutrition/payload_v1.py": [
-      "CalculationResponse",
-      "RecipeRequest",
-      "MAX_MAPPING_ITEMS"
-    ],
-    "api/industrial/payload_v1.py": [
-      "StockPlanRequest",
-      "StockSettingsMigrationRequest",
-      "StockPlanResponse",
-      "AcidCatalogueRequest"
-    ],
-    "src/horticalc/industrial/config_v1.py": [
-      "StockSettings",
-      "migrate_stock_settings"
-    ],
-    "frontend/app/settings/settings_routes.js": [
-      "preferenceIds",
-      "batchVolumeControlId"
-    ],
-    "frontend/app/climate/index.js": [
-      "readLatestClimateReading",
-      "climateVpdStatusV1",
-      "climateJournalPoints",
-      "climateNavigationEvents",
-      "readClimateDayV1"
-    ],
-    "frontend/app/atlas/mobile_atlas.js": [
-      "mountMobileAtlas"
-    ],
-    "frontend/app/soil/soil_atlas_history.js": [
-      "renderAtlasSoilHistory",
-      "SOIL_SAMPLE_CHANGE",
-      "readAtlasSoilHistoryV1"
-    ],
-    "frontend/app/industrial/industrial_routes.js": [
-      "industrialRoutes"
-    ],
-    "frontend/app/atlas/land_fields_v1.js": [
-      "listAtlasFieldsV1"
-    ],
-    "frontend/app/water/dossier_v1.js": [
-      "listDossierRecordsV1"
-    ],
-    "frontend/app/tissue/dossier_v1.js": [
-      "listDossierRecordsV1"
-    ],
-    "frontend/app/nutrition/preparation_v1.js": [
-      "createPreparationSourceV1",
-      "replaceAcidAdjusters"
     ]
   },
   "domain_order": [
@@ -1666,5 +1684,296 @@
       "frontend/app/notifications.js",
       "frontend/app/gestures.js"
     ]
-  }
+  },
+  "binding_migrations_v18": {
+    "frontend/app/tissue/nutrition_context_v1.js#tissueLinesV1": {
+      "replacement": "frontend/app/tissue/tissue_request.js#createTissueRequest",
+      "reason": "Retired live inter-owner context; current independent Tissue request/registration; numeric file import independently tested."
+    },
+    "frontend/app/tissue/nutrition_context_v1.js#tissueDraftV1": {
+      "replacement": "frontend/app/tissue/plant_tissue.js#register",
+      "reason": "Retired live inter-owner context; current independent Tissue request/registration; numeric file import independently tested."
+    },
+    "frontend/app/soil/nutrition_context_v1.js#soilLinesV1": {
+      "replacement": "frontend/app/soil/context.js#soilBatchCreditContext",
+      "reason": "Retired live inter-owner context; private numeric document context."
+    },
+    "frontend/app/atlas/read_v1.js#listReports": {
+      "replacement": "frontend/app/atlas/read_v1.js#listReports",
+      "reason": "Owner-local event subscription replaces external event name."
+    },
+    "frontend/app/atlas/read_v1.js#rasterIndex": {
+      "replacement": "frontend/app/atlas/read_v1.js#rasterIndex",
+      "reason": "Owner-local event subscription replaces external event name."
+    },
+    "frontend/app/atlas/read_v1.js#checkSatelliteServiceV1": {
+      "replacement": "frontend/app/atlas/read_v1.js#checkSatelliteServiceV1",
+      "reason": "Owner-local event subscription replaces external event name."
+    },
+    "frontend/app/atlas/read_v1.js#WORLD": {
+      "replacement": "frontend/app/atlas/read_v1.js#WORLD",
+      "reason": "Owner-local event subscription replaces external event name."
+    },
+    "frontend/app/atlas/read_v1.js#LAND_REPORTS_CHANGE": {
+      "replacement": "frontend/app/atlas/read_v1.js#onReportsChanged",
+      "reason": "Owner-local event subscription replaces external event name."
+    },
+    "frontend/app/industrial/settings_v1.js#preparationDraftV1": {
+      "replacement": "frontend/app/nutrition/preparation_v1.js#preparationDraftV1",
+      "reason": "Scientific preparation remains wholly Nutrition-owned."
+    },
+    "frontend/app/industrial/settings_v1.js#farmerBatchLiters": {
+      "replacement": "frontend/app/nutrition/farmer_stock_settings.js#farmerBatchLiters",
+      "reason": "Scientific preparation remains wholly Nutrition-owned."
+    },
+    "frontend/app/industrial/settings_v1.js#farmerAutomaticStockSettings": {
+      "replacement": "frontend/app/nutrition/farmer_stock_settings.js#farmerAutomaticStockSettings",
+      "reason": "Scientific preparation remains wholly Nutrition-owned."
+    },
+    "frontend/app/industrial/settings_v1.js#manualAcidSolveSettings": {
+      "replacement": "frontend/app/nutrition/stock_acid_model.js#manualAcidSolveSettings",
+      "reason": "Scientific preparation remains wholly Nutrition-owned."
+    },
+    "frontend/app/industrial/report_v1.js#buildStockClipboardText": {
+      "replacement": "frontend/app/nutrition/stock_report_model.js#buildStockClipboardText",
+      "reason": "Stock report is Nutrition-owned."
+    },
+    "frontend/app/industrial/bounds_v1.js#solutionBounds": {
+      "replacement": "frontend/app/nutrition/stock_scientific_contract.js#stockScientificContract",
+      "reason": "Nutrition-owned scientific bounds; no change to values."
+    },
+    "frontend/app/industrial/bounds_v1.js#finiteWithinScientificBounds": {
+      "replacement": "frontend/app/nutrition/stock_scientific_contract.js#finiteWithinScientificBounds",
+      "reason": "Nutrition-owned scientific bounds; no change to values."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockAcidReasonLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockAcidReasonLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockChemistryStatusLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockChemistryStatusLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockSolubilityStatusLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockSolubilityStatusLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockSolubilityReasonLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockSolubilityReasonLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockChemistryAllocationLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockChemistryAllocationLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockCitricFormLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockCitricFormLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockAcidTemperatureLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockAcidTemperatureLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockSeverityLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockSeverityLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockModeLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockModeLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockWiredFieldLabel": {
+      "replacement": "frontend/i18n/industrial/industrial_labels_v1.js#stockWiredFieldLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockSolubilitySourceBasisLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockSolubilitySourceBasisLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockTemperatureCoverageLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockTemperatureCoverageLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockInjectionFindingLabel": {
+      "replacement": "frontend/i18n/industrial/industrial_labels_v1.js#stockInjectionFindingLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockAcidIncompleteText": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockAcidIncompleteText",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#stockPreparedProtectionText": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#stockPreparedProtectionText",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/i18n/industrial/industrial_labels_v1.js#preparationFindingLabel": {
+      "replacement": "frontend/i18n/nutrition/preparation_labels_v1.js#preparationFindingLabel",
+      "reason": "Translation partition follows scientific owner."
+    },
+    "frontend/app/settings/settings_routes.js#preferenceIds": {
+      "replacement": "frontend/app/settings/settings_routes.js#preferenceIds",
+      "reason": "Retired owner-specific control ID; Settings only owns general preferences."
+    },
+    "frontend/app/settings/settings_routes.js#batchVolumeControlId": {
+      "replacement": null,
+      "reason": "Retired owner-specific control ID; Settings only owns general preferences."
+    },
+    "frontend/app/climate/index.js#readLatestClimateReading": {
+      "replacement": "frontend/app/climate/report_archive.js#readLatestClimateReading",
+      "reason": "Climate entry is independent registration; functions in private owners; navigation event retired."
+    },
+    "frontend/app/climate/index.js#climateVpdStatusV1": {
+      "replacement": "frontend/app/climate/climate_shared_context.js#climateVpdStatusV1",
+      "reason": "Climate entry is independent registration; functions in private owners; navigation event retired."
+    },
+    "frontend/app/climate/index.js#readClimateDayV1": {
+      "replacement": "frontend/app/climate/climate_shared_context.js#readClimateDayV1",
+      "reason": "Climate entry is independent registration; functions in private owners; navigation event retired."
+    },
+    "frontend/app/climate/index.js#climateJournalPoints": {
+      "replacement": "frontend/app/climate/climate_visuals.js#climateJournalPoints",
+      "reason": "Climate entry is independent registration; functions in private owners; navigation event retired."
+    },
+    "frontend/app/climate/index.js#climateNavigationEvents": {
+      "replacement": null,
+      "reason": "Climate entry is independent registration; functions in private owners; navigation event retired."
+    },
+    "frontend/app/soil/soil_atlas_history.js#renderAtlasSoilHistory": {
+      "replacement": null,
+      "reason": "Cross-owner live Soil/Atlas history retired; Soil exclusively owns its archive."
+    },
+    "frontend/app/soil/soil_atlas_history.js#SOIL_SAMPLE_CHANGE": {
+      "replacement": null,
+      "reason": "Cross-owner live Soil/Atlas history retired; Soil exclusively owns its archive."
+    },
+    "frontend/app/soil/soil_atlas_history.js#readAtlasSoilHistoryV1": {
+      "replacement": "frontend/app/soil/soil_lab_samples.js#readSoilSamples",
+      "reason": "Cross-owner live Soil/Atlas history retired; Soil exclusively owns its archive."
+    },
+    "frontend/app/industrial/industrial_routes.js#industrialRoutes": {
+      "replacement": "frontend/app/industrial/routes.js#workspaceRoutes",
+      "reason": "Independent dynamic route discovery."
+    },
+    "frontend/app/atlas/land_fields_v1.js#listAtlasFieldsV1": {
+      "replacement": "frontend/app/atlas/land_store.js#listReports",
+      "reason": "Atlas owns report/field records; cross-owner facade retired."
+    },
+    "frontend/app/water/dossier_v1.js#listDossierRecordsV1": {
+      "replacement": "frontend/app/water/archive.js#waterSamples",
+      "reason": "Private archive replaces shared dossier interface."
+    },
+    "frontend/app/tissue/dossier_v1.js#listDossierRecordsV1": {
+      "replacement": "frontend/app/tissue/archive.js#tissueProfiles",
+      "reason": "Private archive replaces shared dossier interface."
+    },
+    "api/industrial/preparation_v1.py#plan_preparation_v1": {
+      "replacement": "src/horticalc/nutrition/stock_solutions.py#plan_preparation_v1",
+      "reason": "Scientific stock planning is private to Nutrition."
+    },
+    "src/horticalc/industrial/settings_v1.py#AcidProduct": {
+      "replacement": "src/horticalc/nutrition/stock_acid.py#AcidProduct",
+      "reason": "Former integrated settings retired; scientific stock settings in Nutrition; private independent C16 replay models separately audited."
+    },
+    "src/horticalc/industrial/settings_v1.py#SupplementalAcidProduct": {
+      "replacement": "src/horticalc/nutrition/stock_acid.py#SupplementalAcidProduct",
+      "reason": "Former integrated settings retired; scientific stock settings in Nutrition; private independent C16 replay models separately audited."
+    },
+    "src/horticalc/industrial/settings_v1.py#StockSettings": {
+      "replacement": "src/horticalc/nutrition/stock_models.py#StockSettings",
+      "reason": "Former integrated settings retired; scientific stock settings in Nutrition; private independent C16 replay models separately audited."
+    },
+    "src/horticalc/industrial/settings_v1.py#InjectionSettings": {
+      "replacement": null,
+      "reason": "Former integrated settings retired; scientific stock settings in Nutrition; private independent C16 replay models separately audited."
+    },
+    "src/horticalc/industrial/settings_v1.py#SessionPreviewSettings": {
+      "replacement": null,
+      "reason": "Former integrated settings retired; scientific stock settings in Nutrition; private independent C16 replay models separately audited."
+    },
+    "src/horticalc/industrial/settings_v1.py#SessionTraceSettings": {
+      "replacement": null,
+      "reason": "Former integrated settings retired; scientific stock settings in Nutrition; private independent C16 replay models separately audited."
+    },
+    "src/horticalc/industrial/public_v1.py#review_recipe_v1": {
+      "replacement": "src/horticalc/nutrition/stock_solutions.py#review_recipe_v1",
+      "reason": "Moved to private Nutrition implementation; no bridge."
+    },
+    "src/horticalc/industrial/public_v1.py#StockSettings": {
+      "replacement": "src/horticalc/nutrition/stock_models.py#StockSettings",
+      "reason": "Moved to private Nutrition implementation; no bridge."
+    },
+    "src/horticalc/industrial/public_v1.py#StockWater": {
+      "replacement": "src/horticalc/nutrition/stock_models.py#StockWater",
+      "reason": "Moved to private Nutrition implementation; no bridge."
+    },
+    "src/horticalc/industrial/public_v1.py#migrate_stock_settings": {
+      "replacement": "src/horticalc/nutrition/stock_models.py#migrate_stock_settings",
+      "reason": "Moved to private Nutrition implementation; no bridge."
+    },
+    "src/horticalc/industrial/public_v1.py#AcidProduct": {
+      "replacement": "src/horticalc/nutrition/stock_acid.py#AcidProduct",
+      "reason": "Moved to private Nutrition implementation; no bridge."
+    },
+    "src/horticalc/industrial/public_v1.py#metal_form": {
+      "replacement": "src/horticalc/nutrition/stock_compatibility.py#metal_form",
+      "reason": "Moved to private Nutrition implementation; no bridge."
+    },
+    "src/horticalc/industrial/public_v1.py#METAL_SALTS": {
+      "replacement": "src/horticalc/nutrition/stock_compatibility.py#METAL_SALTS",
+      "reason": "Moved to private Nutrition implementation; no bridge."
+    },
+    "src/horticalc/industrial/public_v1.py#CHELATES": {
+      "replacement": "src/horticalc/nutrition/stock_compatibility.py#CHELATES",
+      "reason": "Moved to private Nutrition implementation; no bridge."
+    },
+    "src/horticalc/industrial/public_v1.py#dilute_stock_water": {
+      "replacement": "src/horticalc/nutrition/stock_delivery_balance.py#dilute_stock_water",
+      "reason": "Moved to private Nutrition implementation; no bridge."
+    },
+    "src/horticalc/industrial/config_v1.py#StockSettings": {
+      "replacement": "src/horticalc/nutrition/stock_models.py#StockSettings",
+      "reason": "Nutrition owns scientific stock settings."
+    },
+    "src/horticalc/industrial/config_v1.py#migrate_stock_settings": {
+      "replacement": "src/horticalc/nutrition/stock_models.py#migrate_stock_settings",
+      "reason": "Nutrition owns scientific stock settings."
+    },
+    "api/industrial/payload_v1.py#StockPlanRequest": {
+      "replacement": "api/nutrition/preparation_payload_v1.py#StockPlanRequest",
+      "reason": "Nutrition owns scientific stock and acid catalogues."
+    },
+    "api/industrial/payload_v1.py#StockSettingsMigrationRequest": {
+      "replacement": "api/nutrition/preparation_payload_v1.py#StockSettingsMigrationRequest",
+      "reason": "Nutrition owns scientific stock and acid catalogues."
+    },
+    "api/industrial/payload_v1.py#StockPlanResponse": {
+      "replacement": "api/nutrition/preparation_payload_v1.py#StockPlanResponse",
+      "reason": "Nutrition owns scientific stock and acid catalogues."
+    },
+    "api/industrial/payload_v1.py#AcidCatalogueRequest": {
+      "replacement": "api/nutrition/payload_v1.py#AcidCatalogueRequest",
+      "reason": "Nutrition owns scientific stock and acid catalogues."
+    },
+    "api/nutrition/__init__.py#router": {
+      "replacement": "api/nutrition/__init__.py#load_router",
+      "reason": "Lazy router and private schema handlers."
+    },
+    "api/nutrition/__init__.py#fertilizer_comp_keys": {
+      "replacement": "api/nutrition/schema_routes.py#fertilizer_comp_keys",
+      "reason": "Lazy router and private schema handlers."
+    },
+    "api/nutrition/__init__.py#solver_config_schema": {
+      "replacement": "api/nutrition/schema_routes.py#solver_config_schema",
+      "reason": "Lazy router and private schema handlers."
+    },
+    "api/nutrition/__init__.py#fertilizer_families": {
+      "replacement": "api/nutrition/schema_routes.py#fertilizer_families",
+      "reason": "Lazy router and private schema handlers."
+    },
+    "api/nutrition/__init__.py#fertilizer_chemistry_identities": {
+      "replacement": "api/nutrition/schema_routes.py#fertilizer_chemistry_identities",
+      "reason": "Lazy router and private schema handlers."
+    }
+  },
+  "binding_migration_policy_v18": "public_symbols is a historical binding verification registry; entries do not grant permission to import other owners. Retired cross-owner integrations are not replaced with wrappers. Private owner paths are not added to domains.public."
 }
