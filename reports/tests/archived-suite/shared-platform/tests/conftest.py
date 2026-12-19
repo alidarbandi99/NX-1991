@@ -8,11 +8,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
-from api.nutrition import runtime_v1 as nutrition_runtime
+from api.nutrition import routes as nutrition_routes
+from horticalc.nutrition import paths as nutrition_paths
 from horticalc import paths
 from horticalc.activation import clear_activation_handler, configure_activation_token
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses
-from horticalc.paths import PortableLayout, shipped_fertilizers_path
+from horticalc.nutrition.paths import PortableLayout, shipped_fertilizers_path
 
 TEST_SESSION_TOKEN = "t" * 43
 
@@ -22,11 +23,14 @@ def isolated_app_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     root = Path(__file__).resolve().parents[1]
     sandbox = tmp_path / "app"
     copytree(root / "data", sandbox / "data")
+    (sandbox / "frontend").mkdir()
+    copy2(root / "frontend" / "preferences.json", sandbox / "frontend" / "preferences.json")
     recipes = sandbox / "recipes"
     recipes.mkdir()
     for recipe in (root / "recipes").glob("*.yml"):
         copy2(recipe, recipes / recipe.name)
     monkeypatch.setattr(paths, "app_root", lambda: sandbox)
+    monkeypatch.setattr(nutrition_paths, "app_root", lambda: sandbox)
     return sandbox
 
 
@@ -38,10 +42,10 @@ def _authenticate(client: TestClient) -> None:
 
 @pytest.fixture
 def isolated_api_layout(monkeypatch: pytest.MonkeyPatch, isolated_app_root: Path) -> PortableLayout:
-    layout = paths.ensure_portable_layout()
-    monkeypatch.setattr(nutrition_runtime, "FERTILIZERS", load_fertilizers(shipped_fertilizers_path(isolated_app_root)))
-    monkeypatch.setattr(nutrition_runtime, "MOLAR_MASSES", load_molar_masses())
-    monkeypatch.setattr(nutrition_runtime, "PORTABLE_LAYOUT", layout)
+    layout = nutrition_paths.ensure_portable_layout(isolated_app_root)
+    monkeypatch.setattr(nutrition_routes.nutrition_runtime, "fertilizers", load_fertilizers(shipped_fertilizers_path(isolated_app_root)))
+    monkeypatch.setattr(nutrition_routes.nutrition_runtime, "molar_masses", load_molar_masses())
+    monkeypatch.setattr(nutrition_routes.nutrition_runtime, "_layout", layout)
     return layout
 
 
@@ -49,7 +53,7 @@ def isolated_api_layout(monkeypatch: pytest.MonkeyPatch, isolated_app_root: Path
 def isolated_solver_history(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     import api.app as api_app
 
-    monkeypatch.setattr(api_app, "_solver_history_path", lambda: tmp_path / "solver_history.jsonl")
+    monkeypatch.setattr(nutrition_routes, "_solver_history_path", lambda: tmp_path / "solver_history.jsonl")
 
 
 @pytest.fixture

@@ -1,3 +1,4 @@
+from horticalc.nutrition import paths as nutrition_paths
 import csv
 from pathlib import Path
 
@@ -254,7 +255,7 @@ def test_overlay_save_validates_all_incoming_fertilizers(
     with pytest.raises(ValueError, match="finite"):
         save_fertilizers(incoming)
 
-    assert not paths.user_fertilizer_overrides_path(tmp_path).exists()
+    assert not nutrition_paths.user_fertilizer_overrides_path(tmp_path).exists()
 
 
 def test_atomic_fertilizer_save_preserves_existing_file_on_replace_failure(

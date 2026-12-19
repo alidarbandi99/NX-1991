@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.core import compute_solution
+from horticalc.nutrition.core import compute_solution
 from horticalc.nutrition.data_io import Fertilizer, load_fertilizers, load_molar_masses
 from horticalc.nutrition.material_quality import audit_material
 from horticalc.nutrition.solver import solve_recipe_data

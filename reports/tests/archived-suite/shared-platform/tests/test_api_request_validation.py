@@ -5,7 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
-from api.nutrition import runtime_v1 as nutrition_runtime
+from api.nutrition import routes as nutrition_routes, payload_v1 as nutrition_payload
+nutrition_runtime = nutrition_routes.nutrition_runtime
 
 
 @pytest.mark.parametrize(
@@ -50,12 +51,7 @@ def test_yaml_save_rejects_malformed_or_non_object_payloads(api_client_no_raise:
 
 
 def test_yaml_save_rejects_non_finite_target(api_client: TestClient, monkeypatch, tmp_path) -> None:
-    layout = api_app._portable_layout()
-    monkeypatch.setattr(
-        nutrition_runtime,
-        "PORTABLE_LAYOUT",
-        replace(layout, nutrient_solutions=tmp_path),
-    )
+    layout = nutrition_routes._portable_layout()
 
     response = api_client.post(
         "/nutrient-solutions",
@@ -65,7 +61,7 @@ def test_yaml_save_rejects_non_finite_target(api_client: TestClient, monkeypatch
 
     assert response.status_code == 400
     assert response.json()["detail"] == "Invalid value for N_total"
-    assert not (tmp_path / "invalid.yml").exists()
+    assert not (layout.nutrient_solutions / "invalid.yml").exists()
 
 
 def test_solve_rejects_unknown_water_key(api_client: TestClient) -> None:
@@ -182,12 +178,12 @@ def test_solve_rejects_non_object_nested_water_values(api_client: TestClient, mg
 
 
 def test_resource_list_skips_invalid_yaml(api_client: TestClient, monkeypatch, tmp_path, caplog) -> None:
-    layout = api_app._portable_layout()
+    layout = nutrition_routes._portable_layout()
     user_recipes = tmp_path / "user" / "recipes"
     user_recipes.mkdir(parents=True)
     monkeypatch.setattr(
         nutrition_runtime,
-        "PORTABLE_LAYOUT",
+        "_layout",
         replace(layout, root=tmp_path, recipes=user_recipes),
     )
     (user_recipes / "good.yml").write_text("name: Good\nliters: 10\n", encoding="utf-8")
@@ -292,7 +288,7 @@ def test_request_body_limit_preserves_transport_disconnect_after_body_replay() -
 def test_solver_rejects_excessive_collection_cardinality(api_client: TestClient) -> None:
     response = api_client.post(
         "/solve",
-        json={"fertilizers_allowed": ["A"] * (api_app.MAX_COLLECTION_ITEMS + 1)},
+        json={"fertilizers_allowed": ["A"] * (nutrition_payload.MAX_COLLECTION_ITEMS + 1)},
     )
 
     assert response.status_code == 422

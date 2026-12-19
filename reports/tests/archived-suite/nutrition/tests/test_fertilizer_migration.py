@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from horticalc.core import compute_solution
+from horticalc.nutrition.core import compute_solution
 from horticalc.nutrition import stock_solubility
 from horticalc.nutrition.stock_solutions import material_fingerprint, stock_material_solubility_evidence
 from horticalc.nutrition import material_quality

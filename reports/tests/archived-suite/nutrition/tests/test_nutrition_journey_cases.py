@@ -21,7 +21,7 @@ CHARGES = {"HCO3": 1, "Cl": 1, "SO4": 2, "Ca": 2, "Mg": 2, "Na": 1}
 
 def farmer_journeys():
     mm = load_molar_masses()
-    well = load_water_profile_data(ROOT / "data/water_profiles/agrinest_test_well.yml")["mg_per_l"]
+    well = load_water_profile_data(ROOT / "tests/fixtures/historical-water/agrinest_test_well.yml")["mg_per_l"]
     waters = [("owner-well", well, 7.9), ("lab-21666-treated", WATER, 6.0)]
     for name, case in zip(("royan-7292", "royan-7291", "royan-7293"), CASES, strict=True):
         _, ph, values, *_ = case

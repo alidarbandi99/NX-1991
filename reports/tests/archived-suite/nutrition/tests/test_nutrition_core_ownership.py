@@ -1,6 +1,6 @@
 """Single ownership of scientific conversion and water-profile helpers."""
 
-from horticalc import core
+from horticalc.nutrition import core
 from horticalc.nutrition import nutrient_conversion, nutrition_water
 
 

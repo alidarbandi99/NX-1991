@@ -1,3 +1,4 @@
+from horticalc.nutrition import paths as nutrition_paths
 from dataclasses import replace
 
 from horticalc.nutrition.data_io import Fertilizer, load_fertilizers
@@ -197,12 +198,12 @@ def test_automatic_user_overlay_and_saved_recipe_migration(isolated_app_root):
     material = shipped["KNO₃"]
     identifier = material.catalogue_id
     user = paths.user_dir(isolated_app_root)
-    overrides = paths.user_fertilizer_overrides_path(isolated_app_root)
+    overrides = nutrition_paths.user_fertilizer_overrides_path(isolated_app_root)
     original_csv = "Düngername,Liquid,Gewicht,NO3,K2O,Information\nKNO₃,0,1,0.13,0.45,Preserve this note\n"
     overrides.write_text(original_csv, encoding="utf-8")
-    disabled = paths.user_disabled_fertilizers_path(isolated_app_root)
+    disabled = nutrition_paths.user_disabled_fertilizers_path(isolated_app_root)
     disabled.write_text("Yara Tera CALCINIT\n", encoding="utf-8")
-    history = paths.user_solver_history_path(isolated_app_root)
+    history = nutrition_paths.user_solver_history_path(isolated_app_root)
     history.write_text('{"immutable":true}\n', encoding="utf-8")
     recipe_path = user / "recipes" / "old.yml"
     original_recipe = "liters: 1000\nfertilizers:\n- name: KNO₃\n  grams: 100\n"
@@ -236,7 +237,7 @@ def test_saved_recipe_reopens_after_factory_title_changes(api_client, isolated_a
     saved = api_client.post("/recipes", json=recipe)
     assert saved.status_code == 200, saved.text
     filename = saved.json()["filename"]
-    file = paths.user_recipes_dir(isolated_app_root) / filename
+    file = nutrition_paths.user_recipes_dir(isolated_app_root) / filename
     assert safe_load_yaml(file.read_text(encoding="utf-8"))["fertilizers"] == [{"name": identifier, "grams": 100}]
     material["name"] = "Potassium nitrate — updated display"
     updated = api_client.put("/fertilizers", json=rows)

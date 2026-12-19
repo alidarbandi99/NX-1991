@@ -1,3 +1,4 @@
+from horticalc.nutrition import paths as nutrition_paths
 from dataclasses import replace
 
 from horticalc import paths
@@ -63,7 +64,7 @@ def test_custom_identifier_survives_rename_restart_and_legacy_snapshot(api_clien
 
 
 def test_legacy_custom_override_gets_id_and_exact_backup(isolated_app_root):
-    path = paths.user_fertilizer_overrides_path(isolated_app_root)
+    path = nutrition_paths.user_fertilizer_overrides_path(isolated_app_root)
     path.parent.mkdir(parents=True, exist_ok=True)
     original = "Düngername,Liquid,Gewicht,NO3,Information\nLocal nitrate,0,1,0.12,Preserve note\n"
     path.write_text(original, encoding="utf-8")

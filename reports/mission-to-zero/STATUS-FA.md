@@ -1,3 +1,16 @@
+# وضعیت جاری AGRINEST — V18 (۲۰ دسامبر ۲۰۲۶)
+**Checkpoint کد Main:** `2cc8c8a7a19786d3e450a18c30c025e5a472d124`؛ tree `d6c16791524b6ccd171a000ba9ac25412e22350b`. ابزار مستقل: `737f9147271dd848041bd9b4f39d25d20b62ad61`؛ نسخه ownership: `2878e6eb75c351fac97982920200b7caa3a42a83`. پذیرش نهایی پروژه اعلام نشده است.
+- **G44 CLOSED**: 43 شناسه اولیه JS و همه 61 عنوان یکتای شکست تاریخی TAP با مسیر واقعی یا دلیل بازنشستگی مستند تعیین تکلیف شدند؛ 78 فایل آزمون اجرایی، 346 نتیجه موفق، 0 ناموفق، 0 skip/cancel. [تطبیق تک‌به‌تک](LOCAL-V18-HISTORICAL-JS-RECONCILIATION.md)، [لاگ کامل](LOCAL-V18-NODE.log).
+- F17-01: کدهای بلااستفاده `acid_feedback_view.js` و `injection_draft_storage.js` که قرارداد مشترک/ورودی قدیمی Nutrition داشتند از runtime صنعت خارج شدند؛ اصل دو آزمون بدون تغییر در `reports/tests/original-before-V18/industrial/` و اصل کد در Git باقی است. C16 اکنون پاسخ دیررس پس از ویرایش یا توقف را نمی‌پذیرد، شناسه جلسه مجزا دارد و 7 آزمون واقعی DOM mock (direct/A-B/12، readback، گزارش، stop/restart) گذرانده شد. آرشیو قدیمی Nutrition-fed دیگر قابلیت جاری نیست؛ ادعای وجود آن در C16 نمی‌شود.
+- F17-02..15: اعلام bindingهای جابه‌جا شده، بازنشسته یا خصوصی در ownership ابزار با migration ledger نسخه‌دار اصلاح شد، قرارداد قدیمی یا bridge به runtime برنگشت. آزمون اصلی preparation_boundary بدون تغییر موفق؛ 54 Python binding واقعی نیز import/hasattr موفق. [لاگ binding](LOCAL-V18-PYTHON-BINDINGS.log).
+- FastAPI C16: 33/33؛ API platform/water/climate/dashboard: 23/23؛ حذف فیزیکی/API/HTML: 20/20، شامل حذف هر UI و هر مالک مستقل و حذف همه. اینها commissioning یا پذیرش مرورگر واقعی نیستند.
+- **G46 همچنان OPEN:** pytest نصب شد. در اجرای گسترده میانی، با 10 خطای collection و 2821 case جمع‌آوری‌شده: 2079 passed، 484 failed، 263 errors (شامل collection)، 5 skipped؛ [لاگ خام فشرده](LOCAL-V18-PYTHON-HISTORICAL-BASELINE.log.gz)، [صف خطاهای واقعی آن اجرا](LOCAL-V18-PYTHON-HISTORICAL-QUEUE.txt). این اعداد وضعیت میانی‌اند نه شمار شکست فعلی پس از اصلاحات بعدی. بعد از بازیابی ابزار پین‌شده، fixture واقعی تاریخی آب (فقط tests، نه بانک runtime)، و انتقال importهای صحیح مالک، 4051 case جمع‌آوری شد و 4 خطای collection باقی: test_industrial_runner، test_nutrition_architecture_ownership، test_virtual_fertigation_plant، test_wired_plc_simulation. این چهار آزمون حاوی قراردادهای پیش از جداسازی و همچنین حفاظت‌های معتبر هستند؛ باید تفکیک و مهاجرت شوند، حذف دسته‌جمعی ممنوع.
+- اجرای متمرکز نهایی بعد از اصلاح مسیرها: 64/64 آزمون API تاریخی؛ 255/255 آزمون دستورهای تولیدکنندگان، بدون تغییر مواد/مقادیر علمی؛ 330/358 بسته آزمایش مسیرها و history، 28 شکست باقی (نام‌ها در [لاگ](LOCAL-V18-PYTHON-PATH-RERUN.log)). اجرای مجدد کل Python نهایی هنوز لازم؛ 4051 مورد collect شده به معنی پاس نیست.
+- **پرامپت ثابت 54 معیار**: 3 CLOSED (G01/G03/G44، 5.56٪)؛ 27 IMPLEMENTED — NOT YET VERIFIED (50٪)؛ 24 OPEN (44.44٪). بنابراین 51/54 یا **94.44٪ معیارها هنوز پذیرش نهایی ندارند**؛ 30/54 یا 55.56٪ دارای پیاده‌سازی ثبت‌شده یا بسته هستند. اینها درصد معیارهای شمارشی‌اند، نه زمان یا حجم کدنویسی. هیچ فرمول/کالیبراسیون، بانک تغذیه، گزارش کشاورز یا مجوز فیزیکی تغییر نکرد. مرورگر واقعی، PDF، Worker/Pyodide، کمپین 1236 و APK/CI/Build/commissioning هنوز پذیرش نشده‌اند.
+- دستور فعلی: اول 4 collection و خطاهای حقیقی API/مالکیت Python را تک‌به‌تک با حفظ حفاظت و علم اصلاح کن؛ آزمون منسوخ با دلیل و اصل نسخه در آرشیو بازنشسته شود؛ سپس اجرای کامل Python و G45/G47 و باقی معیارهای ثبت‌شده، نه سبزسازی صوری.
+---
+## سابقه تاریخی (حفظ برای ممیزی؛ اعداد زیر نتایج همان نسخه‌ها هستند)
+
 # دفتر ثبت اجرای AGRINEST تا صفر — وضعیت اولیه V43
 **مرجع دستور:** [AGRINEST-MISSION-TO-ZERO-FA.md](https://github.com/hydrobuddyor2-maker/Ali/blob/main/AGRINEST-MISSION-TO-ZERO-FA.md) (نسخه یکسان در همین شاخه). مرجع سورس بررسی‌شده V43، Main `8718454d4653b4a16fab7f4dcc537ca079448445`.
 - مبنای Stage4 همین چت: 3,501,726 بایت؛ SHA-256 `3986e03b3052ea5cf2dfab814d18ca63ff2d967c970905651edc36f572c8ead3`.
@@ -41,8 +54,8 @@
 | G31 | UI — ناوبری و عملکرد | OPEN | V35/V36 delegated nav و loading و V39/V41 اصلاحات مشخص؛ تست مرورگر کلی باز. |
 | G32 | UI — اعداد و مقادیر | IMPLEMENTED — NOT YET VERIFIED | V36 formatLocalizedNumber؛ V39/V43 تاریخ، coverage و pH غایب؛ همه نمایشگرها و PDF باید کنترل شوند. |
 | G33 | UI — کنترل‌ها و پلتفرم‌ها | OPEN | کنترل‌ها حذف نشده؛ بررسی دکمه/پلتفرم و screen parity باز. |
-| G34 | GUARD — ابزار مالکیت دائمی | IMPLEMENTED — NOT YET VERIFIED | سه تغییر محلی manager.py، ownership.json، build_offline_web.py؛ بقیه بررسی، commit ابزار مستقل و pin/restore لازم. |
-| G35 | GUARD — آزمون حذف ماژول‌ها | IMPLEMENTED — NOT YET VERIFIED | removal-plan موجود 11 سناریو؛ اجرا نشده؛ تکمیل و آزمون owner absence الزامی.؛ V12: حذف ایستای هر ۹ مالک بدون import شکسته طبق لاگ؛ آزمون رفتاری کامل باز. |
+| G34 | GUARD — ابزار مالکیت دائمی | IMPLEMENTED — NOT YET VERIFIED | V18: ابزار مستقل commit و pin با مهاجرت bindingها؛ 346 آزمون JS و 54 Python binding موفق؛ full manager graph/negative guard هنوز لازم. |
+| G35 | GUARD — آزمون حذف ماژول‌ها | IMPLEMENTED — NOT YET VERIFIED | V18: 20 سناریوی حذف فیزیکی/API/HTML موفق؛ رفتار کامل UI و محاسبات هر مالک باز. |
 | G36 | GUARD — نقشه و نظارت | OPEN | master و AGENTS V40/V41 به‌روز؛ 9 نقشه و pin/restore جدید و گزارش نهایی نیازمند به‌روزرسانی. |
 | G37 | PERF — نمایش اولیه | IMPLEMENTED — NOT YET VERIFIED | V35/V36 firstPaintPreview/showStartupSurfaces؛ V39 API bank lazy؛ تست زمان/حذف/dashboard metadata reconciliation باقی. |
 | G38 | PERF — HTML/CSS/controller lazy | IMPLEMENTED — NOT YET VERIFIED | V35/V36/V40/V42 owner schema2، lazy mount و stylesheet timeout؛ تست owner first navigation و fallback باقی. |
@@ -51,9 +64,9 @@
 | G41 | PERF — بسته بندی | OPEN | Atlas vendor lazy بخشی انجام؛ independent bundle/minify/source packaging/guard metafile هنوز کامل نیست. |
 | G42 | PERF — ترجمه lazy کامل | IMPLEMENTED — NOT YET VERIFIED | V42 per-language Nutrition/Industrial split bank lazy و async setLocale؛ سایر بانک‌های مشترک eager؛ failureهای locale/locale tests باید triage و اصلاح شوند. |
 | G43 | PERF — شاخص‌ها | IMPLEMENTED — NOT YET VERIFIED | performance.mark در main/science_modules/local_engine موجود؛ ارتباط worker/iOS و اندازه‌گیری واقعی باز. |
-| G44 | VERIFY — 43 شکست آزمون JS | IMPLEMENTED — NOT YET VERIFIED | 76 فایل archived Node، 229 نتیجه: 186 موفق، 43 ناموفق. log کامل در reports؛ نقص واقعی هنوز untriaged.؛ اجرای جدید 314: 312 pass، 1 fail (industrial_standalone_boundary: انتظار غیاب acid_feedback_view.js)، 1 skip (ownership.json). معیار آزمون تغییر نکرد. |
+| G44 | VERIFY — 43 شکست آزمون JS | CLOSED | V18: 43 شناسه اولیه و 61 عنوان یکتای تاریخی تطبیق؛ 346/346، صفر شکست/skip؛ لاگ و شواهد مهاجرت موجود. |
 | G45 | VERIFY — گراف معماری | OPEN | فقط بررسی‌های موضعی اجرا شده؛ full graph و حذف لازم. |
-| G46 | VERIFY — Python و API | OPEN | 144 Python و 310 JS syntax بدون خطا؛ pytest در محیط نبود؛ Python/API comprehensive اجرا نشده. |
+| G46 | VERIFY — Python و API | OPEN | pytest نصب و اجرا؛ 4051 جمع‌آوری، 4 خطای collection باقی؛ اجرای میانی 2079 pass، 484 fail، 263 error، 5 skip؛ پس از اصلاح مسیرها 64/64 API و 255/255 manufacturer و 330/358 بسته مسیر؛ اجرای جامع نهایی هنوز لازم. |
 | G47 | VERIFY — UI و ترجمه | IMPLEMENTED — NOT YET VERIFIED | آزمون واقعی مرورگر/PDF/زبان هنوز اجرا نشده؛ 43 شکست Node در G44.؛ PDF خصوصی صنعت موجود؛ آزمون مرورگر و نمایش شش زبان باز. |
 | G48 | VERIFY — رگرسیون علمی ثابت | OPEN | فقط هش منجمد در G03؛ numerical regression اجرا نشده. |
 | G49 | VERIFY — کمپین علمی | OPEN | اجرا نشده؛ باید بعد از رفع نقص‌های معماری و با runner معتبر. |

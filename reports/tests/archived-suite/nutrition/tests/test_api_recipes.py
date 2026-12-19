@@ -2,13 +2,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_app
-from horticalc.core import run_recipe
+from api.nutrition import routes as nutrition_routes, payload_v1 as nutrition_payload
+from horticalc.nutrition.core import run_recipe
 from horticalc.nutrition.solver_config import SOLVER_CONFIG_DEFINITIONS
 
 
 def test_yaml_filename_normalizes_route_input() -> None:
-    assert api_app._yaml_filename("../secret.yml") == "secret.yml"
-    assert api_app._yaml_filename("My Recipe") == "My_Recipe.yml"
+    assert nutrition_routes._yaml_filename("../secret.yml") == "secret.yml"
+    assert nutrition_routes._yaml_filename("My Recipe") == "My_Recipe.yml"
 
 
 def test_recipes_lists_only_shipped_reference_recipes(api_client: TestClient) -> None:

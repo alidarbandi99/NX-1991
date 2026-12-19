@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from horticalc.core import compute_solution
+from horticalc.nutrition.core import compute_solution
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_recipe
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +15,7 @@ MANUFACTURER_RECIPES = sorted(
 
 @pytest.fixture(scope="module")
 def calculation_data():
-    return load_fertilizers(LEGACY / "data/fertilizers.csv"), load_molar_masses(ROOT / "data/molar_masses.yml")
+    return load_fertilizers(LEGACY / "data/fertilizers.csv"), load_molar_masses(ROOT / "data/nutrition/molar_masses.yml")
 
 
 @pytest.mark.parametrize("path", MANUFACTURER_RECIPES, ids=lambda path: path.stem)

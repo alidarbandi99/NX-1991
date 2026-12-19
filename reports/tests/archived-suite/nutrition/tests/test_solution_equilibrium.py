@@ -1,6 +1,6 @@
 import pytest
 
-from horticalc.core import compute_solution
+from horticalc.nutrition.core import compute_solution
 from horticalc.nutrition.data_io import load_molar_masses
 from horticalc.nutrition.solution_chemistry import source_water_chemistry
 from horticalc.nutrition.solution_equilibrium import (

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from horticalc.core import compute_solution
+from horticalc.nutrition.core import compute_solution
 from horticalc.nutrition.data_io import load_fertilizers, load_molar_masses, load_nutrient_solution_data
 
 ROOT = Path(__file__).resolve().parents[1]
