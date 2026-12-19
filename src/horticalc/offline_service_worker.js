@@ -6,15 +6,57 @@ const urls = new Set(ASSETS.map(absolute));
 const scopePrefix = "horticalc-scope:" + encodeURIComponent(self.registration.scope) + ":";
 const cacheName = scopePrefix + CACHE;
 
+// Existing complete versions remain usable until the new installation succeeds.
+// A content hash, not a filename or HTTP cache age, authorizes reuse.
+const expectedHashes = typeof ASSET_HASHES === "undefined" ? null : ASSET_HASHES;
+async function previousVersions() {
+  if (!expectedHashes) return [];
+  const versions = [];
+  for (const key of await caches.keys()) {
+    if (!key.startsWith(scopePrefix) || key === cacheName) continue;
+    try {
+      const cache = await caches.open(key);
+      const manifest = await cache.match(absolute("bundle-integrity.json"));
+      if (manifest) versions.push({ cache, hashes: await manifest.json() });
+    } catch {
+      // An incomplete or corrupt old cache is never a source of new assets.
+    }
+  }
+  return versions;
+}
+
+async function reusable(path, versions) {
+  const hash = expectedHashes?.[path];
+  if (!hash || !self.crypto?.subtle) return null;
+  for (const { cache, hashes } of versions) {
+    if (hashes?.[path] !== hash) continue;
+    const response = await cache.match(absolute(path));
+    if (!response?.ok) continue;
+    try {
+      const digest = await self.crypto.subtle.digest("SHA-256", await response.clone().arrayBuffer());
+      const actual = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, "0")).join("");
+      if (actual === hash) return response;
+    } catch {
+      // Fall back to a fresh asset without damaging the installed version.
+    }
+  }
+  return null;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     try {
-      // Limit simultaneous large WASM wheel reads on mobile. A new complete
-      // bundle must not inherit stale product.zip or wheels from HTTP cache.
+      const versions = await previousVersions();
       for (let offset = 0; offset < ASSETS.length; offset += 4) {
-        const requests = ASSETS.slice(offset, offset + 4).map(path => new Request(absolute(path), { cache: "reload" }));
-        await cache.addAll(requests);
+        const batch = await Promise.allSettled(ASSETS.slice(offset, offset + 4).map(async path => {
+          const request = new Request(absolute(path), { cache: "reload" });
+          const response = await reusable(path, versions) || await fetch(request);
+          if (!response.ok) throw new Error("Offline asset installation failed: " + path);
+          await cache.put(request, response);
+        }));
+        const failure = batch.find(item => item.status === "rejected");
+        if (failure) throw failure.reason;
       }
     } catch (error) {
       await caches.delete(cacheName);

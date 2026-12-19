@@ -1,3 +1,4 @@
+import "../../i18n/climate/settings_navigation.js";
 // The climate feature owns its navigation contract; the shared shell only delegates.
 export const detailRoutes = {
   context: "climateContextPanel", zone: "climateContextPanel", crop: "climateChoiceBank", period: "climateChoiceBank",

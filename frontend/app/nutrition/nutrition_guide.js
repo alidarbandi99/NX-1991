@@ -1,4 +1,4 @@
-import { localeDirection, translate } from "../../i18n/runtime.js";
+import { translate } from "../../i18n/runtime.js";
 import { createElement as el } from "../dom.js";
 import { formatLocalizedNumber } from "../formatting.js";
 export { nutritionGuideTitle } from "../../i18n/nutrition/nutrition.js";
@@ -20,7 +20,7 @@ const steps = [
 export function renderNutritionGuide(body, locale, t) {
   const message = key => translate(locale, "nutritionGuide." + key);
   const guide = el("article", "nutrition-guide");
-  guide.dir = localeDirection(locale);
+  guide.dir = "ltr";
   guide.lang = locale;
   const lab = el("section", "nutrition-guide-lab");
   lab.append(

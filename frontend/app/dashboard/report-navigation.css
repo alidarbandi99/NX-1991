@@ -153,10 +153,6 @@
   overflow-wrap: anywhere;
 }
 
-html[dir="rtl"] #mobileReports .report-card-copy {
-  text-align: right;
-  direction: rtl;
-}
 
 
 

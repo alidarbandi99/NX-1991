@@ -26,8 +26,8 @@
 
 /* Keep physical navigation and chart coordinates fixed across languages. */
 
-[dir="rtl"] .nutrilab-dashboard :is(.dash-tile-caption, .dash-site-name, #dashboardAlertText) {
-  text-align: right;
+html[lang="fa"] .nutrilab-dashboard :is(.dash-tile-caption, .dash-site-name, #dashboardAlertText):not(:has(*)) {
+  unicode-bidi: plaintext;
 }
 
 .nutrilab-dashboard button,
@@ -641,10 +641,3 @@
 
 /* At normal scale, a vertical drag scrolls the page. Zoomed views own
    local drag and pinch; ordinary forms never capture those gestures. */
-
-/* Explicit scientific plot viewports share the gesture controller; data and tiny readouts remain unchanged. */
-
-[dir="rtl"] :is(.nutrilab-dashboard, .dash-menu) :is([data-i18n]:not(:has(*)), .dash-site-name, .dash-tile-caption, #dashboardAlertText) {
-  direction: rtl;
-  unicode-bidi: isolate;
-}

@@ -1,5 +1,6 @@
+import { formatRecordedDay, formatRecordedTimestamp } from "../civil_day.js";
 import { svgNode } from "../graphics.js";
-import { formatFixedDecimal, numberFormatter } from "../formatting.js";
+import { numberFormatter } from "../formatting.js";
 import { createTextElement as el } from "../dom.js";
 import { readStoredJson, writeStoredJson } from "../storage.js";
 import { downloadJson } from "../download.js";
@@ -39,7 +40,7 @@ function table(root,headers,rows){
   for(const values of rows){const row=body.insertRow();for(const value of values)row.insertCell().textContent=value;}
   wrap.append(t);root.append(wrap);
 }
-function graph(root,points,t,format){
+function graph(root,points,t,format,locale){
   const svg = svgNode;
   const valid=points.filter(p=>Number.isFinite(p.value)&&p.quality==="adequate");
   if(valid.length<2)return;
@@ -55,10 +56,10 @@ function graph(root,points,t,format){
     if(!valid.includes(p))continue;
     if(valid.includes(prev))svg("line",{x1:x(prev),y1:y(prev),x2:x(p),y2:y(p),stroke:"var(--ag-green)","stroke-width":2},g);
     const dot=svg("circle",{cx:x(p),cy:y(p),r:3.5,fill:"var(--ag-green)"},g);
-    svg("title",{},dot).textContent=p.date+" · "+format(p.value);
+    svg("title",{},dot).textContent=formatRecordedTimestamp(p.date,locale)+" · "+format(p.value);
   }
-  svg("text",{x:45,y:143,"font-size":"var(--ag-type-size-10px)",fill:"currentColor"},g).textContent=points[0].date.slice(0,10);
-  svg("text",{x:315,y:143,"text-anchor":"end","font-size":"var(--ag-type-size-10px)",fill:"currentColor"},g).textContent=points.at(-1).date.slice(0,10);
+  svg("text",{x:45,y:143,"font-size":"var(--ag-type-size-10px)",fill:"currentColor"},g).textContent=formatRecordedDay(points[0].date,locale);
+  svg("text",{x:315,y:143,"text-anchor":"end","font-size":"var(--ag-type-size-10px)",fill:"currentColor"},g).textContent=formatRecordedDay(points.at(-1).date,locale);
 }
 export function renderFieldComparison(root,records,selected,i18n){
   const t=k=>i18n.t("land."+k),format=v=>Number.isFinite(v)?numberFormatter(i18n.getLocale(),{maximumFractionDigits:4}).format(v):"—";
@@ -70,14 +71,14 @@ export function renderFieldComparison(root,records,selected,i18n){
     content.replaceChildren();
     const points=rasterSeries(rasters,index.value);
     if(points.length<2){content.append(el("p",t("compareNeed")));return;}
-    const opts=points.map((p,n)=>[String(n),p.date+" · "+format(p.value)+" · "+t("quality_"+p.quality)]);
+    const opts=points.map((p,n)=>[String(n),formatRecordedTimestamp(p.date,i18n.getLocale())+" · "+format(p.value)+" · "+t("quality_"+p.quality)]);
     const before=select(content,t("compareFirst"),opts,"0"),after=select(content,t("compareSecond"),opts,String(points.length-1));
     const delta=el("p");content.append(delta);
     function update(){const value=comparisonDelta(points[Number(before.value)],points[Number(after.value)]);delta.textContent=t("compareChange")+": "+(value===null?t("compareInvalid"):format(value));}
     before.addEventListener("change",update);after.addEventListener("change",update);update();
-    graph(content,points,t,format);
+    graph(content,points,t,format,i18n.getLocale());
     table(content,[t("retrieved"),index.value.toUpperCase(),t("stat_count"),t("stat_valid_percent"),t("quality")],
-      points.map(p=>[p.date.slice(0,10),format(p.value),format(p.count),format(p.valid_percent),t("quality_"+p.quality)]));
+      points.map(p=>[formatRecordedDay(p.date,i18n.getLocale()),format(p.value),format(p.count),format(p.valid_percent),t("quality_"+p.quality)]));
     content.append(el("small",t("compareNote")));
   }
   index.addEventListener("change",render);render();
@@ -99,16 +100,16 @@ export function renderFieldDossier(root,records,selected,i18n){
   const body=el("div");root.append(body);
   function refresh(){
     body.replaceChildren();
-    body.append(el("h3",t("dossier")),el("p",f.name+" · "+f.crop+" · "+formatFixedDecimal(f.area_ha, 3)+" ha"));
+    body.append(el("h3",t("dossier")),el("p",f.name+" · "+f.crop+" · "+numberFormatter(i18n.getLocale(),{minimumFractionDigits:3,maximumFractionDigits:3}).format(f.area_ha)+" ha"));
     try{
       const archive=dossierRecords(records,selected),links=fieldLinks(key);
       body.append(el("h4",t("atlasArchive")));
       table(body,[t("retrieved"),t("atlasSource"),t("geometryRevision")],archive.map(r=>[
-        r.data?.scene?.datetime||r.data?.retrieved||r.saved,r.data?.kind||t("field"),
+        formatRecordedTimestamp(r.data?.scene?.datetime||r.data?.retrieved||r.saved,i18n.getLocale()),r.data?.kind||t("field"),
         fieldGeometryKey(r.field)===fieldGeometryKey(f)?t("geometryCurrent"):t("geometryOld")]));
       if (links.length) body.append(el("h4",t("linkedRecords")));
       for(const link of links){
-        const row=el("div");row.className="land-dossier-link";row.append(el("b",t("link_"+link.kind)+" · "+link.title),el("small",link.linked));
+        const row=el("div");row.className="land-dossier-link";row.append(el("b",t("link_"+link.kind)+" · "+link.title),el("small",formatRecordedTimestamp(link.linked,i18n.getLocale())));
         action(row,t("linkRemove"),()=>{try{updateLinks(key,fieldLinks(key).filter(r=>r.id!==link.id));refresh();}catch{row.append(el("p",t("storageFailed")));}});body.append(row);
       }
       action(body,t("dossierExport"),()=>{

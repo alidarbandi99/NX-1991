@@ -3,7 +3,6 @@ import { numberFormatter } from "../formatting.js";
 import { waterInputUnits } from "./recipe_units.js";
 import { createElement as node, createButton, bindCheckboxProjection, commitControlEdit } from "../dom.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
-import { localeDirection } from "../../i18n/runtime.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
 
 export function createNutritionWaterViews({
@@ -241,7 +240,7 @@ export function createNutritionWaterViews({
       if (breakdown.hidden) body.append(node("p", "hint", t("notConfigured")));
       else {
         const surface=node("section","nutrition-water-source-view");
-        surface.dir=localeDirection(i18n.getLocale());
+        surface.dir="ltr";
         body.append(surface);
         for (const element of Array.from(breakdown.children).filter(el => el.tagName !== "SUMMARY")) transfer(element,surface);
       }

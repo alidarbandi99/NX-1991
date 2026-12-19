@@ -40,7 +40,7 @@ function appendDiagnosticDetails(keyCell, diagnostic, labels, formatNutrient, co
   const waterLabel=labels.diagnosticText?.("solver.farmer.waterShare")||"H₂O";
   details.textContent = `${waterLabel}: ${water} + ${labels.fertilizer}: ${formatNutrient(fertilizer)}`;
   if (balance?.ph_adjustment_status === "declared_dose_inventory_only" && labels.diagnosticText) {
-    details.textContent += ` + ${labels.diagnosticText("solver.phAdjuster")}: ${formatNutrient(sourceRow?.ph_adjuster_contribution_mg_per_l ?? 0)}`;
+    details.textContent += ` + ${labels.diagnosticText("solver.phAdjuster")}: ${formatNutrient(sourceRow?.ph_adjuster_contribution_mg_per_l)}`;
   }
   if (diagnostic.water_exceeds_target) details.textContent += ` · ${waterLabel} ↑ ${formatNutrient(diagnostic.water_excess_mg_per_l)}`;
   if (diagnostic.final_exceeds_target) details.textContent += ` · ${labels.diagnosticText?.("solver.farmer.finalConcentration") || "Σ"} ↑ ${formatNutrient(diagnostic.final_excess_mg_per_l)}`;

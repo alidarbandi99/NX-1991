@@ -1,4 +1,35 @@
+<template data-owner-target="dashboard-primary-actions" data-owner-order="10"><button type="button" class="dash-tile dash-tile-green" data-dashboard-route="solver" data-route-view="solver" data-route-mobile="nutrition"><svg class="dash-icon" aria-hidden="true"><use href="#home-sprout"></use></svg><span class="dash-tile-caption"><strong data-i18n="home.nutrition">Nutrition Engine</strong><small data-i18n="home.nutritionDetail">Fertilizer recipe · EC</small></span><svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg></button></template>
+<template data-owner-target="dashboard-quick-actions" data-owner-order="10"><button type="button" class="dash-quick-button" data-dashboard-route="calculator"  data-route-view="fertilizers"><svg class="dash-icon" aria-hidden="true"><use href="#icon-recipe"></use></svg><span data-i18n="home.newRecipe">New recipe</span></button></template>
+<template data-owner-target="dashboard-quick-actions" data-owner-order="50"><button type="button" class="dash-quick-button home-desktop-action" data-dashboard-route="compare" data-route-view="solver" data-route-anchor="solver-comparison"><svg class="dash-icon" aria-hidden="true"><use href="#home-compare"></use></svg><span data-i18n="home.compare">Compare</span></button></template>
+<template data-owner-target="dashboard-mobile-actions" data-owner-order="10"><button type="button" class="hv3-action hv3-green" data-dashboard-route="solver" data-route-view="solver" data-route-mobile="nutrition"><svg class="hv3-icon" aria-hidden="true"><use href="#home-sprout"/></svg><span data-i18n="home.newNutrition">New nutrition</span></button></template>
     <svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="icon-water" viewBox="0 0 24 24">
+        <path class="icon-tap" d="M4 9h13a4 4 0 0 1 4 4v2h-5v-2H8v3H3V9h1Zm3 0V6h7v3M9 6V3m-3 0h6" />
+        <path class="icon-accent" d="M18.5 17.5s-2 2.1-2 3.3a2 2 0 0 0 4 0c0-1.2-2-3.3-2-3.3Z" />
+      </symbol>
+      <symbol id="icon-components" viewBox="0 0 24 24">
+        <path class="icon-molecule-bonds" d="m7 8 5 4m0 0 5-6m-5 6 5 7M7 8l-2 10M7 8l10-2" />
+        <circle class="icon-molecule-atom" cx="7" cy="8" r="3" />
+        <circle class="icon-accent icon-molecule-atom" cx="17" cy="6" r="2.5" />
+        <circle class="icon-molecule-atom" cx="12" cy="12" r="3.2" />
+        <circle class="icon-accent icon-molecule-atom" cx="5" cy="18" r="2.5" />
+        <circle class="icon-molecule-atom" cx="17" cy="19" r="3" />
+      </symbol>
+      <symbol id="icon-calculator" viewBox="0 0 24 24">
+        <path class="icon-calculator-body" d="M5 2h14v20H5V2Zm3 3h8v4H8V5Z" />
+        <path class="icon-accent" d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" />
+      </symbol>
+      <symbol id="icon-balance" viewBox="0 0 24 24">
+        <path d="M12 4v16M7 20h10M4 7h16M7 7v5M17 7v5M3.5 12h7c-.4 2.2-1.7 3.5-3.5 3.5S3.9 14.2 3.5 12Zm10 0h7c-.4 2.2-1.7 3.5-3.5 3.5s-3.1-1.3-3.5-3.5Z" />
+        <circle cx="12" cy="5" r="1.5" />
+        <path class="icon-accent" d="M5.5 10h3M7 8.5v3M15.5 10h3" />
+      </symbol>
+      <symbol id="icon-solver" viewBox="0 0 24 24">
+        <circle class="icon-target" cx="12" cy="12" r="8" />
+        <path class="icon-target" d="M12 1v4M12 19v4M1 12h4M19 12h4" />
+        <path class="icon-accent icon-target-leaf" d="M9 15c0-4 2.5-6 6.5-6 0 4-2.5 6-6.5 6Zm0 0 5-5" />
+      </symbol>
+
       <symbol id="cl-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></symbol>
       <symbol id="cl-sliders" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/><circle cx="7" cy="5" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="19" r="2" fill="white"/></symbol>
     </svg>
@@ -24,7 +55,7 @@
     <link rel="stylesheet" href="app/nutrition/nutrition-overview.css?v=scientific-dark-11" />
     <link rel="stylesheet" href="app/nutrition/detail-workspaces-domain.css" />
     <link rel="stylesheet" href="app/nutrition/detail-report.css?v=1" />
-    <link rel="stylesheet" href="app/nutrition/nutrition-atlas-skin.css?v=scientific-dark-7" />
+    <link rel="stylesheet" href="app/nutrition/nutrition-scientific-skin.css?v=scientific-dark-7" />
     <link rel="stylesheet" href="app/nutrition/agrinest-global-skin-domain.css" />
     <link rel="stylesheet" href="app/nutrition/accent-owned.css" />
     <link rel="stylesheet" href="app/nutrition/agrinest-dialogs-domain.css" />

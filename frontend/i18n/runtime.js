@@ -30,6 +30,45 @@ export function registerMessages(banks, priority = 200) {
 export const DEFAULT_LOCALE = "en";
 export const LOCALE_STORAGE_KEY = "horticalc.locale";
 export let supportedLocales = Object.keys(catalogs);
+// Existing per-language owner banks are loaded on demand. English remains
+// the fallback. Do not publish a new locale until every active owner has it.
+const lazyMessageLoaders = new Set();
+let loaderRevision = 0;
+let localeRevision = 0;
+let requestedLocale;
+
+export async function registerLazyMessages(loadBank, priority = 200) {
+  const loaded = new Map();
+  const ensure = locale => {
+    if (!loaded.has(locale)) {
+      const request = Promise.resolve().then(() => loadBank(locale))
+        .then(bank => registerMessages({ [locale]: bank }, priority))
+        .catch(error => { loaded.delete(locale); throw error; });
+      loaded.set(locale, request);
+    }
+    return loaded.get(locale);
+  };
+  lazyMessageLoaders.add(ensure);
+  loaderRevision++;
+  try {
+    await Promise.all([...new Set([DEFAULT_LOCALE, currentLocale, requestedLocale].filter(Boolean))].map(ensure));
+  } catch (error) {
+    lazyMessageLoaders.delete(ensure);
+    loaderRevision++;
+    throw error;
+  }
+}
+
+export async function prepareLocale(locale) {
+  const language = normalizeLocale(locale);
+  let revision;
+  do {
+    revision = loaderRevision;
+    await Promise.all([...lazyMessageLoaders].flatMap(ensure => [ensure(DEFAULT_LOCALE), ensure(language)]));
+  } while (revision !== loaderRevision);
+  return language;
+}
+
 const listeners = new Set();
 const missingMessages = new Map();
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -143,12 +182,23 @@ export function localeDirection(locale) {
 function applyDocumentLocale() {
   if (typeof document === "undefined") return;
   document.documentElement.lang = currentLocale;
-  document.documentElement.dir = localeDirection(currentLocale);
+  // Locale controls text, never the physical application layout.
+  document.documentElement.dir = "ltr";
 }
 
-export function setLocale(locale, { persist = true } = {}) {
+export async function setLocale(locale, { persist = true } = {}) {
+  const revision = ++localeRevision;
+  const language = normalizeLocale(locale);
+  requestedLocale = language;
+  try {
+    await prepareLocale(language);
+  } finally {
+    if (revision === localeRevision) requestedLocale = undefined;
+  }
+  // A later user selection wins even if an earlier import finished last.
+  if (revision !== localeRevision) return currentLocale;
   const previous = currentLocale;
-  currentLocale = normalizeLocale(locale);
+  currentLocale = language;
   applyDocumentLocale();
   if (persist) writeStoredLocale(currentLocale);
   if (typeof document !== "undefined" && previous !== currentLocale) {
@@ -159,6 +209,7 @@ export function setLocale(locale, { persist = true } = {}) {
     try { listener(currentLocale); } catch (error) { failures.push(error); }
   }
   for (const error of failures) (globalThis.reportError ?? console.error)(error);
+  return currentLocale;
 }
 
 export function getLocale() {

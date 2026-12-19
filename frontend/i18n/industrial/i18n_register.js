@@ -1,8 +1,10 @@
+import "./settings_navigation.js";
 import "./private_interface_labels.js";
 import { columns } from "../locale_columns.js";
-import { registerMessages } from "../runtime.js";
-import bank0 from "./catalog.js";
-registerMessages(bank0, 0);
+import { registerMessages, registerLazyMessages } from "../runtime.js";
+import { loadIndustrialBank } from "./catalog.js";
+let preparing;
+export const prepareCatalog = () => preparing ??= registerLazyMessages(loadIndustrialBank, 0);
 
 // Former generic interface layer; its owner registers it with the original priority.
 const ownerInterfaceCaptions = {

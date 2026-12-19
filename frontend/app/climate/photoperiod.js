@@ -1,8 +1,8 @@
 import { observationPlot } from "./climate_visuals.js";
 import { solarDateParts, parseCalendarDay } from "../solar_calendar.js";
-import { dateFormatter } from "../civil_day.js";
+import { dateFormatter, formatRecordedTime, formatRecordedTimestamp } from "../civil_day.js";
 import { createElement as el } from "../dom.js";
-import { parseAssayInput } from "../formatting.js";
+import { parseAssayInput, numberFormatter } from "../formatting.js";
 import { reportDial, reportVisuals } from "./climate_visuals.js";
 import { printFarmerReport } from "./climate_reports.js";
 
@@ -15,9 +15,10 @@ export function solarSeason(iso, latitude) {
   return ["spring","summer","autumn","winter"][(Math.floor((month-1)/3)+(latitude<0?2:0))%4];
 }
 
-function clock(minute) {
-  if (minute == null) return "—";
-  return [Math.floor(minute/60),minute%60].map(v=>String(v).padStart(2,"0")).join(":");
+function clock(minute, locale) {
+  if (!Number.isFinite(minute)) return "—";
+  const digits = numberFormatter(locale, { minimumIntegerDigits: 2, maximumFractionDigits: 0, useGrouping: false });
+  return [Math.floor(minute/60),minute%60].map(v=>digits.format(v)).join(":");
 }
 
 export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
@@ -80,7 +81,7 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
       const {annual,light,points}=day;
       const season=solarSeason(day.day,report.inputs.latitude);
       output.append(el("h4","",dateLabel(day.day)+" · "+text(season)));
-      line(day.source,clock(day.sunrise_min)+" – "+clock(day.sunset_min)+" · "+fmt(day.daylight_min/60)+" h");
+      line(day.source,clock(day.sunrise_min,i18n.getLocale())+" – "+clock(day.sunset_min,i18n.getLocale())+" · "+fmt(Number.isFinite(day.daylight_min) ? day.daylight_min/60 : null)+" h");
       const charts=[];
       if(annual) {
         const low=annual.short.minutes/60, high=annual.long.minutes/60;
@@ -90,7 +91,7 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
           bands:[{upper:low+(high-low)/3,status:"cool"},{upper:low+2*(high-low)/3,status:"green"},{upper:high,status:"warm"}]}));
       }
       for(const [key,row,count] of [["max",day.day_max,day.counts.day],["min",day.night_min,day.counts.night]]) {
-        line(key,row?fmt(row[0])+" °C · "+row[1].slice(11,16)+" · n="+fmt(count):"—");
+        line(key,row?fmt(row[0])+" °C · "+formatRecordedTime(row[1],i18n.getLocale())+" · n="+fmt(count):"—");
       }
       if(day.daylight_delta_from_longest_min!=null) line("deltaLongest",fmt(day.daylight_delta_from_longest_min/60)+" h");
       if(day.compensation_ppfd!=null) {
@@ -99,14 +100,14 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
       }
       const fit=day.temperature_backtest;
       if(fit) line("temperatureFit",fmt(fit.mae_c)+" °C / "+fmt(fit.persistence_mae_c)+" °C");
-      line("coverage",fmt(100*(light.light_time_coverage_fraction??0))+" %");
+      line("coverage",Number.isFinite(light.light_time_coverage_fraction) ? fmt(100*light.light_time_coverage_fraction)+" %" : "—");
       if(light.dli_mol_m2_day!=null) {
         line("dli",fmt(light.dli_mol_m2_day)+" mol m⁻² d⁻¹");
         if(day.minimum_percent!=null)line("target",fmt(day.minimum_percent)+" % · "+fmt(day.crop_reference.min)+"–"+fmt(day.crop_reference.max)+" mol m⁻² d⁻¹");
       } else line("partial",fmt(light.integrated_light_partial_mol_m2)+" mol m⁻²");
       const last=points[points.length-1];
       if(last) {
-        line("latest",last.timestamp+" · "+fmt(last.ppfd)+" µmol m⁻² s⁻¹");
+        line("latest",formatRecordedTimestamp(last.timestamp,i18n.getLocale())+" · "+fmt(last.ppfd)+" µmol m⁻² s⁻¹");
         charts.push(observationPlot("PPFD",points.map(p=>({minute:p.minute,value:p.ppfd})),"µmol m⁻² s⁻¹",fmt));
         if(last.gross_percent!=null) {
           line("net",fmt(last.net_umol_co2_m2_s)+" µmol CO₂ m⁻² s⁻¹");

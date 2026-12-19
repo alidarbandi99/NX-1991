@@ -1,12 +1,6 @@
-// Only display and unit preferences participate in backup and restore.
-export const preferenceIds = Object.freeze({
-  theme: "themeSelect",
-  locale: "languageSelect",
-  ui_scale: "uiScaleSelect",
-  volume_unit: "configVolumeUnit",
-  solid_dose_unit: "configSolidDoseUnit",
-  liquid_dose_unit: "configLiquidDoseUnit",
-});
+import { preferenceIds } from "./preference_fields.js";
+export { preferenceIds };
+
 
 export const preferencePages = {
   language: ["Language", preferenceIds.locale],
@@ -34,3 +28,9 @@ export function ownerDestinations(root = document) {
 }
 
 export const workspaceRoutes = { settings: ["settings", "mobile-settings", Object.keys(preferencePages), { label: "config.settings", top: true }] };
+
+// Generic optional lifecycle hook: no private HTML or catalogues are required.
+export async function startEnvironment(context) {
+  const { startDisplayPreferences } = await import("./display_preferences.js");
+  return startDisplayPreferences(context);
+}

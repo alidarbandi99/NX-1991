@@ -24,7 +24,7 @@ html[data-ui-layout="mobile"] :is(#nutritionDetailDialog) .detail-dialog-heading
   }
 }
 
-html[data-ui-layout="mobile"][dir="rtl"] :is(#nutritionOverview #nutritionTitle) {
+html[data-ui-layout="mobile"][lang="fa"] :is(#nutritionOverview #nutritionTitle) {
   line-height: var(--ag-type-leading-1d5);
 }
 

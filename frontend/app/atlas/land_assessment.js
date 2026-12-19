@@ -7,7 +7,7 @@ import { labelsFor } from "../../i18n/runtime.js";
 import { downloadJson } from "../download.js";
 import { renderWalk } from "./atlas_farmer_report.js";
 import { mountAtlasInputEditors } from "./land_inputs.js";
-import { localDay } from "../civil_day.js";
+import { localDay, formatRecordedDay, formatRecordedTimestamp } from "../civil_day.js";
 import { workspaceHelp } from "../workspace_help.js";
 import { downloadRaster,rasterIndex,evidenceQuality,RASTER_INDEX_KEYS,downloadTrueColor } from "./land_raster.js";
 import { parseAssayInput } from "../formatting.js";
@@ -192,7 +192,7 @@ export function mountLandAssessment({ i18n, shell }) {
       line(root,t("world")+" | "+d.year+" | "+d.resolution_m+" m | "+d.layer);
       image(root,d.image,t("world"));line(root,t("worldCredit"));
     } else if(d.kind==="raster"){
-      line(root,"Sentinel-2 | "+d.scene.datetime+" | "+d.resolution_m+" m");
+      line(root,"Sentinel-2 | "+formatRecordedTimestamp(d.scene.datetime,i18n.getLocale())+" | "+numberFormatter(i18n.getLocale()).format(d.resolution_m)+" m");
       line(root,d.provider==="planetary"?"Microsoft Planetary Computer":"Earth Search");
       renderRasterResult(root,d,f);
     } else if(d.kind==="index"){
@@ -241,7 +241,7 @@ export function mountLandAssessment({ i18n, shell }) {
     if(!records.length){const empty=document.createElement("option");empty.value="";empty.textContent=t("empty");select.append(empty);}
     q("landDelete").disabled=!records.length;
     q("landExport").disabled=landPage==="report"?!record:!records.length&&!record;
-    for(const r of records){const o=document.createElement("option");o.value=r.id;o.textContent=r.field.name+" | "+(r.data?.kind??t("field"))+" | "+r.saved.slice(0,10);select.append(o);}
+    for(const r of records){const o=document.createElement("option");o.value=r.id;o.textContent=r.field.name+" | "+(r.data?.kind??t("field"))+" | "+formatRecordedDay(r.saved,i18n.getLocale());select.append(o);}
     if(selected&&records.some(r=>r.id===selected))select.value=selected;
   }
   function makeRecord(f,data) {

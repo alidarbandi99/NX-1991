@@ -36,7 +36,7 @@
 ## Product UI and engineering
 
 - Shared shell and graphics templates are the editable sources; domain HTML fragments stay with owners. frontend/index.html is generated. Use the archived runner in a disposable checkout for HTML composition; preserve exact parity.
-- Preserve approved visual references, shared header/mobile five-tab navigation, SVG logo and coded vector illustrations. No decorative screenshots or fake controls. Central tokens and safe areas; test all locales, RTL/LTR, keyboard/touch, Back/ESC, focus, responsive widths and persistence. Substantial redesign requires owner approval.
+- Preserve approved visual references, shared header/mobile five-tab navigation, SVG logo and coded vector illustrations. No decorative screenshots or fake controls. Central tokens and safe areas; test all locales with fixed LTR application layout and natural text direction; retain approved report/PDF layouts; keyboard/touch, Back/ESC, focus, responsive widths and persistence. Substantial redesign requires owner approval.
 - Use existing banks, presets, controls and routes; present real values and units with provenance. Missing data is not zero; reference targets are not measurements. Do not invent telemetry or setpoints. Accessible selection panels preserve manual entry and do not actuate hardware.
 - For authorized verification, use the archived runner and relevant focused/full regression only in a disposable checkout. Preserve scientific checks and real UI/API/persistence/print/platform acceptance. Do not claim installer, APK, AAB, iOS, release or physical acceptance without corresponding evidence. No unrelated refactoring or new dependencies without approval.
 

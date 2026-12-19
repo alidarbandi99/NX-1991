@@ -1,6 +1,23 @@
 import { columns } from "./locale_columns.js";
 // Captions needed even when an optional workspace and its catalog are absent.
 const commonCaptions = {
+  "science.air_temp_c": ["Air temperature", "دمای هوا", "Lufttemperatur", "Temperatura del aire", "Luchttemperatuur", "气温"],
+  "science.rh_percent": ["Relative humidity", "رطوبت نسبی", "Relative Feuchte", "Humedad relativa", "Relatieve vochtigheid", "相对湿度"],
+  // Public owner-discovery and navigation captions, available before private activation.
+  "home.atlasDescription": ["Satellite map & parcels", "نقشهٔ ماهواره‌ای و قطعه‌ها", "Satellitenkarte & Flächen", "Mapa satelital y parcelas", "Satellietkaart en percelen", "卫星地图和地块"],
+  "land.title": ["Satellite land assessment", "ارزیابی ماهواره‌ای زمین", "Satellitengestützte Flächenbewertung", "Evaluación satelital del terreno", "Satellietbeoordeling van land", "卫星土地评估"],
+  "home.climate": ["Climate Management", "مدیریت اقلیم", "Klimamanagement", "Gestión del clima", "Klimaatbeheer", "气候管理"],
+  "home.climateDetail": ["VPD · Light · Ventilation", "VPD · نور · تهویه", "VPD · Licht · Lüftung", "DPV · Luz · Ventilación", "VPD · Licht · Ventilatie", "VPD · 光照 · 通风"],
+  "contextTools.climateMeasurements": ["Temperature, relative humidity and VPD", "دما، رطوبت نسبی و کسری فشار بخار (VPD)", "Temperatur, relative Luftfeuchte und VPD", "Temperatura, humedad relativa y VPD", "Temperatuur, relatieve luchtvochtigheid en VPD", "温度、相对湿度和蒸气压亏缺（VPD）"],
+  "home.industrialDescription": ["Equipment · injection · monitoring", "تجهیزات · تزریق · پایش", "Geräte · Injektion · Überwachung", "Equipos · inyección · monitorización", "Apparatuur · injectie · monitoring", "设备 · 注入 · 监测"],
+  "home.nutrition": ["Nutrition Engine", "موتور تغذیه", "Nährstoffberechnung", "Cálculo nutricional", "Voedingsberekening", "营养计算"],
+  "home.nutritionDetail": ["Fertilizer recipe · EC", "فرمول کود · EC", "Düngerrezept · EC", "Receta de fertilizante · CE", "Mestrecept · EC", "肥料配方 · EC"],
+  "home.settingsDescription": ["System & preferences", "سامانه و ترجیحات", "System & Einstellungen", "Sistema y preferencias", "Systeem en voorkeuren", "系统与偏好"],
+  "home.soilDescription": ["Soil fertility & texture", "حاصلخیزی و بافت خاک", "Fruchtbarkeit & Textur", "Fertilidad y textura", "Vruchtbaarheid en textuur", "土壤肥力与质地"],
+  "home.tissueLab": ["Plant Tissue Lab", "آزمایشگاه بافت گیاه", "Pflanzengewebelabor", "Laboratorio vegetal", "Plantenweefsellab", "植物组织实验室"],
+  "home.tissueDescription": ["Leaf & tissue diagnostics", "تحلیل برگ و بافت", "Blatt- & Gewebediagnostik", "Diagnóstico foliar y tisular", "Blad- en weefselanalyse", "叶片与组织诊断"],
+  "waterLab.title": ["Water laboratory", "آزمایشگاه آب", "Wasserlabor", "Laboratorio de agua", "Waterlaboratorium", "水质实验室"],
+  "home.waterDescription": ["Water quality & irrigation", "کیفیت آب و آبیاری", "Wasserqualität & Bewässerung", "Calidad del agua y riego", "Waterkwaliteit en irrigatie", "水质与灌溉"],
   "cropFilter.value.afterFlower": ["After first flower", "پس از نخستین گل", "Nach erster Blüte", "Después de primera flor", "Na eerste bloem", "初花后"],
   "cropFilter.value.afterFruit": ["First fruit to end", "نخستین میوه تا پایان", "Erste Frucht bis Ende", "Primer fruto al final", "Eerste vrucht tot einde", "初果至结束"],
   "cropFilter.value.base": ["Base formula", "فرمول پایه", "Grundformel", "Fórmula base", "Basisformule", "基础配方"],

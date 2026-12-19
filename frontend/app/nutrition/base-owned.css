@@ -115,3 +115,44 @@
 .compact-table-wrap--balance {
   overflow-x: auto;
 }
+
+.searchable-combobox {
+  position: relative;
+  width: 100%;
+}
+
+.searchable-combobox::after {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  border: 4px solid transparent;
+  border-top-color: currentcolor;
+  content: "";
+  opacity: 0.72;
+  pointer-events: none;
+  transform: translateY(-15%);
+}
+
+.grid .searchable-combobox-input {
+  padding-right: calc(var(--space-4) * 2);
+}
+
+.searchable-combobox-listbox {
+  position: fixed;
+  z-index: 10001;
+  overflow: auto;
+  padding: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.searchable-combobox-option,
+.searchable-combobox-listbox.is-empty {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-1);
+  overflow-wrap: anywhere;
+}
+
+.searchable-combobox-option {
+  cursor: pointer;
+}
+

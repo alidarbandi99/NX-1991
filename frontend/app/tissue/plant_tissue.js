@@ -1,7 +1,7 @@
 import { workspaceRoutes } from "./routes.js";
 import "../../i18n/tissue/i18n_register.js";
 import { batchLabel } from "./batch_credit_labels.js";
-import { batchCredits } from "../../runtime/data_contract.js";
+import { numericDocument } from "../../runtime/data_contract.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { createLatestRequestGate } from "../../request_gate.js";
 import { tissueProfiles, tissueDiagnoses } from "./archive.js";
@@ -571,7 +571,7 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
     const mass = parseAssayInput(window.prompt(batchLabel(i18n.getLocale(), "mass")) ?? "");
     if (!result.rows?.some(row => row.element === element && row.status === "sufficient") || !(mass > 0) || result.possible_spray_contamination !== false) { status(t("invalid")); return; }
     if (!window.confirm(batchLabel(i18n.getLocale(), "confirm"))) return;
-    try { downloadJson(batchCredits({[element]: mass}), "tissue-batch-credit.json"); }
+    try { downloadJson(numericDocument({[element]: mass}, "element-batch-credit-v1", "grams"), "tissue-batch-credit.json"); }
     catch { status(t("invalid")); }
   });
   i18n.onLocaleChange(() => { savedDiagnosisOptions(q("tissueSavedDiagnosis").value); options(profile.value); wueOptions(wueSelect.value); diagnosisOptions(false); q("tissueResultHeading").textContent = mode.value === "diagnosis" ? t("diagnosis") : "mg/L"; if (result?.rows) renderDiagnosis(result); else if (result) { cells.forEach((cell, key) => { cell.textContent = formatDiagnosticNumber(result.targets_mg_per_l[mode.value === "tissue" && key === "N" ? "N_total" : key]); }); renderCalculationReport(result); } comparisonRows(); });

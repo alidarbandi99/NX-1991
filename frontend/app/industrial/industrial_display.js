@@ -78,7 +78,7 @@ const errorPatterns = [
 ];
 
 function industrialErrorMessage(t, message) {
-  if (message === "stock.stale") return t("stock.stale");
+  if (message === "stock.stale" || message === "industrial.stock.stale") return t("industrial.stock.stale");
   const key = "industrial.ui." + message;
   // English translations may equal the original message. Compare the key, not its text.
   const translated = knownIndustrialTranslation(t, key);

@@ -2,6 +2,7 @@ import { workspaceRoutes } from "./routes.js";
 import "../../i18n/atlas/i18n_register.js";
 import { mountLandAssessment } from "./land_assessment.js";
 import { svgNode } from "../graphics.js";
+import { formatRecordedDay, formatRecordedTimestamp } from "../civil_day.js";
 import { numberFormatter } from "../formatting.js";
 import { INDEX_KEYS, newest, latestAtlasRaster, atlasIndexEvidence } from "./atlas_evidence.js";
 export { latestAtlasRaster, atlasIndexEvidence };
@@ -93,7 +94,7 @@ export function mountMobileAtlas({ i18n, landAssessment }) {
     } catch { return "saveFailed"; }
   }
   const mapPicker = mountLocationPicker(frame, i18n, (pickedBounds, chosenLayer, pickedPolygon) => {
-    pendingBoundary={box:pickedBounds,layer,camera:mapPicker.camera()};
+    pendingBoundary={box:pickedBounds,layer:chosenLayer,camera:mapPicker.camera()};
     layer = chosenLayer;
     const edit=editingBoundary&&selectedField();
     void landAssessment.open({ newField: !edit, fieldId:edit?.id, pickedBounds, pickedPolygon, target: "landName", layer });
@@ -178,9 +179,9 @@ export function mountMobileAtlas({ i18n, landAssessment }) {
     if(points.length<2){root.textContent=tr("compareNeed");return;}
     const svg=svgNode("svg");svg.setAttribute("viewBox","0 0 320 92");svg.setAttribute("role","img");svg.setAttribute("aria-label",tr("atlasTrend"));
     const min=Date.parse(points[0].date),max=Date.parse(points.at(-1).date),x=p=>15+290*(Date.parse(p.date)-min)/Math.max(1,max-min),y=p=>80-70*(p.value+1)/2;
-    for(const p of points){const dot=svgNode("circle");dot.setAttribute("cx",x(p));dot.setAttribute("cy",y(p));dot.setAttribute("r","3");dot.setAttribute("fill","var(--ag-green)");const title=svgNode("title");title.textContent=p.date+" · "+format.format(p.value);dot.append(title);svg.append(dot);}
+    for(const p of points){const dot=svgNode("circle");dot.setAttribute("cx",x(p));dot.setAttribute("cy",y(p));dot.setAttribute("r","3");dot.setAttribute("fill","var(--ag-green)");const title=svgNode("title");title.textContent=formatRecordedTimestamp(p.date,i18n.getLocale())+" · "+format.format(p.value);dot.append(title);svg.append(dot);}
     for(let n=1;n<series.length;n++){const a=series[n-1],b=series[n];if(!points.includes(a)||!points.includes(b))continue;const line=svgNode("line");for(const [k,v] of Object.entries({x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:"var(--ag-green)","stroke-width":2}))line.setAttribute(k,v);svg.prepend(line);}
-    root.append(svg);const dates=document.createElement("small");dates.textContent=points[0].date.slice(0,10)+" — "+points.at(-1).date.slice(0,10);root.append(dates);
+    root.append(svg);const dates=document.createElement("small");dates.textContent=formatRecordedDay(points[0].date,i18n.getLocale())+" — "+formatRecordedDay(points.at(-1).date,i18n.getLocale());root.append(dates);
   }
   function updateWalkNote(d) {
     const message=byId("atlasQualityMessage");
@@ -216,13 +217,13 @@ export function mountMobileAtlas({ i18n, landAssessment }) {
     const d=Object.values(evidence.records)[0]?.data;
     let stat=null;
     if(d?.kind==="raster"){try{stat=rasterIndex(d,"ndvi");}catch{/* invalid evidence must not block the workspace */}}
-    byId("atlasMeta0").textContent=evidence.date?.slice(0,10)||"—";
+    byId("atlasMeta0").textContent=formatRecordedDay(evidence.date,i18n.getLocale());
     byId("atlasMeta1").textContent=stat?format.format(stat.count)+" · "+format.format(stat.valid_percent)+"%":"—";
     byId("atlasMeta2").textContent=d?.kind==="raster"?"Sentinel-2 · "+(d.provider||"earth"):d?.kind==="index"?"EOPF":"—";
-    byId("atlasMeta3").textContent=d?.resolution_m?d.resolution_m+" m":"—";
+    byId("atlasMeta3").textContent=Number.isFinite(d?.resolution_m)?format.format(d.resolution_m)+" m":"—";
     updateWalkNote(d);
     renderTrend(format);
-    note.textContent = evidence.date ? evidence.date.slice(0, 10) + " · " + (evidence.masked ? tr("quality_" + (evidence.quality || "unknown")) + " · " : "") + tr(evidence.masked ? "rasterWarning" : "indexWarning") : "";
+    note.textContent = evidence.date ? formatRecordedDay(evidence.date,i18n.getLocale()) + " · " + (evidence.masked ? tr("quality_" + (evidence.quality || "unknown")) + " · " : "") + tr(evidence.masked ? "rasterWarning" : "indexWarning") : "";
   }
 
   function render() {

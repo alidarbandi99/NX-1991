@@ -451,8 +451,6 @@ dialog#climateQuickEdit {
   overflow:auto;
 }
 
-html[lang="fa"] #climateQuickEdit {direction:rtl}
-
 #climateQuickEdit::backdrop { background:color-mix(in srgb,var(--ag-background) 80%,transparent) }
 
 #climateQuickEdit form, #climateQuickEdit form div {
@@ -613,9 +611,8 @@ html[lang="fa"] #climateQuickEdit {direction:rtl}
 }
 
 /* Keep the established grid geometry; localize text direction and inherit the canonical font. */
-html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
-  direction: rtl;
-  text-align: start;
+html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p):not(:has(*)) {
+  unicode-bidi: plaintext;
 }
 
 #climateModule :is(canvas, svg text) {
@@ -629,7 +626,7 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   margin: auto;
   background: var(--ag-climate-page-background);
   color: var(--ag-climate-page-text);
-  direction: rtl;
+  direction: ltr;
   text-align: start;
   box-sizing: border-box;
 }
@@ -1209,10 +1206,6 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p) {
   gap: .55rem;
 }
 
-html[lang="fa"] #climateDetailPanel :is(.cs-grid, .cs-actions, .cs-report-actions, .cs-group, .cs-report) {
-  direction: rtl;
-  text-align: start;
-}
 
 #climateDetailPanel .cs-light-pair {
   display: grid;

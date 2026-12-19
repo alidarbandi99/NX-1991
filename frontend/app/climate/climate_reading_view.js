@@ -1,3 +1,4 @@
+import { formatRecordedTimestamp } from "../civil_day.js";
 import { cultivationOrStageLabel } from "./climate_v4_messages.js";
 import { reportDial, reportVisuals } from "./climate_visuals.js";
 import { renderClimateReferenceVisuals } from "./climate_visuals.js";
@@ -45,7 +46,7 @@ export function createReadingView({ q, t, i18n, formatNumber, element, cropLabel
     summary.append(dial, metrics);
     const meta = element("section");
     meta.className = "cl-report-meta";
-    for (const [key,value] of [["zone",data.reading.zone_id],["station",data.reading.station_id],["crop",data.reading.crop ? cropLabel(data.reading.crop) : null],["expertPeriod",data.reading.period ? t(data.reading.period==="day"?"expertDay":"expertNight") : null],["timestamp",data.reading.timestamp]]) {
+    for (const [key,value] of [["zone",data.reading.zone_id],["station",data.reading.station_id],["crop",data.reading.crop ? cropLabel(data.reading.crop) : null],["expertPeriod",data.reading.period ? t(data.reading.period==="day"?"expertDay":"expertNight") : null],["timestamp",formatRecordedTimestamp(data.reading.timestamp,i18n.getLocale())]]) {
       if (value) meta.append(element("p", t(key)+" · "+value));
     }
     for (const [key,unit] of reportFields) {
@@ -66,7 +67,7 @@ export function createReadingView({ q, t, i18n, formatNumber, element, cropLabel
       element("p", t("rh_percent") + " · " + formatNumber(data.reading.rh_percent) + " %"),
       element("p", t("ppfd_umol_m2_s") + " · " + formatNumber(snapshotPpfd(data)) + " µmol/m²/s"),
       element("p", t("co2_ppm") + " · " + formatNumber(data.reading.co2_ppm) + " ppm"),
-      element("p", t("timestamp") + " · " + data.reading.timestamp));
+      element("p", t("timestamp") + " · " + formatRecordedTimestamp(data.reading.timestamp,i18n.getLocale())));
     renderClimateReferenceVisuals(overview,data,t,formatNumber);
     const ctx = ring.getContext("2d");
     if (ctx) {

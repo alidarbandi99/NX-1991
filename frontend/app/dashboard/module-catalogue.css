@@ -184,10 +184,6 @@
   display: none;
 }
 
-html[dir="rtl"] #mobileModules :is(h2,h3,.mobile-module-label,[data-i18n]:not(:has(*))) {
-  direction: rtl;
-  text-align: right;
-}
 
 html[data-ui-layout="mobile"] #mobileModules {
   width: min(100%,39rem);

@@ -29,12 +29,9 @@ export const settingsTranslations = {
   "Data & Backup": ["داده‌ها و پشتیبان","Daten & Sicherung","Datos y copias","Gegevens en back-up","数据与备份"],
   "System & Maintenance": ["سیستم و نگهداری","System & Wartung","Sistema y mantenimiento","Systeem en onderhoud","系统与维护"],
   "Display & Accessibility": ["نمایش و دسترس‌پذیری","Anzeige & Barrierefreiheit","Pantalla y accesibilidad","Weergave en toegankelijkheid","显示与辅助功能"],
-  "Nutrition Defaults": ["پیش‌فرض‌های تغذیه","Nährstoffvorgaben","Valores de nutrición","Voedingsstandaarden","营养默认设置"],
   Theme: ["پوسته","Design","Tema","Thema","主题"],
   "UI scale": ["مقیاس نمایش","UI-Skalierung","Escala de interfaz","UI-schaal","界面缩放"],
   "Default batch volume": ["حجم پیش‌فرض محلول","Standardvolumen","Volumen predeterminado","Standaardvolume","默认批次容量"],
-  "Solver history limit": ["ظرفیت تاریخچه حل‌گر","Verlaufslimit","Límite del historial","Geschiedenislimiet","求解历史上限"],
-  "Fertilizer & Formula Bank": ["بانک کود و فرمول","Dünger- & Rezeptbank","Banco de fertilizantes y fórmulas","Meststoffen- en formulebank","肥料与配方库"],
   "Sensor Calibration": ["کالیبراسیون حسگر","Sensorkalibrierung","Calibración de sensores","Sensorkalibratie","传感器校准"],
   "PLC / IoT Settings": ["تنظیمات PLC / IoT","PLC / IoT-Einstellungen","Ajustes PLC / IoT","PLC / IoT-instellingen","PLC / IoT 设置"],
   "Not selected": ["انتخاب نشده","Nicht ausgewählt","Sin seleccionar","Niet geselecteerd","未选择"],
@@ -52,51 +49,49 @@ export const settingsTranslations = {
   "Diagnostics & test": ["عیب‌یابی و آزمون","Diagnose & Test","Diagnóstico y prueba","Diagnose en test","诊断与测试"],
   "Devices & instrumentation": ["تجهیزات و ابزار دقیق","Geräte & Messtechnik","Dispositivos e instrumentación","Apparaten en instrumentatie","设备与仪表"],
   "Equipment profiles · calibration · sensor evidence": ["پروفایل تجهیزات · کالیبراسیون · شواهد حسگر","Geräteprofile · Kalibrierung · Sensornachweise","Perfiles de equipos · calibración · evidencia de sensores","Apparaatprofielen · kalibratie · sensorgegevens","设备配置 · 校准 · 传感器证据"],
-  "Read-only setup. Physical control requires independent commissioning.": ["تنظیمات فقط خواندنی است. کنترل فیزیکی نیازمند راه‌اندازی مستقل است.","Nur-Lese-Konfiguration. Physische Steuerung erfordert separate Inbetriebnahme.","Configuración de solo lectura. El control físico requiere puesta en marcha independiente.","Alleen-lezen. Fysieke besturing vereist afzonderlijke inbedrijfstelling.","只读配置。物理控制需要独立调试验收。"],
-  "Max. tank channels": ["حداکثر کانال مخزن","Max. Tankkanäle","Máx. canales de tanque","Max. tankkanalen","最大储罐通道数"],
-  "Selected profile": ["پروفایل انتخاب‌شده","Ausgewähltes Profil","Perfil seleccionado","Geselecteerd profiel","所选配置"],
-  "Live readings": ["قرائت‌های زنده","Live-Messwerte","Lecturas en vivo","Live-metingen","实时读数"],
-  "Equipment profiles": ["پروفایل تجهیزات","Geräteprofile","Perfiles de equipos","Apparaatprofielen","设备配置"],
-  "Select / create profile": ["انتخاب / ایجاد پروفایل","Profil wählen / erstellen","Seleccionar / crear perfil","Profiel kiezen / maken","选择 / 创建配置"],
-  "Import / export profile": ["ورود / خروج پروفایل","Profil importieren / exportieren","Importar / exportar perfil","Profiel importeren / exporteren","导入 / 导出配置"],
-  "Pump calibration curve": ["منحنی کالیبراسیون پمپ","Pumpenkalibrierkurve","Curva de calibración de bomba","Pompkalibratiecurve","泵校准曲线"],
-  "Sensor calibration": ["کالیبراسیون حسگر","Sensorkalibrierung","Calibración de sensores","Sensorkalibratie","传感器校准"],
-  "Flowmeter conversion": ["تبدیل داده فلومتر","Durchflussmesser-Umrechnung","Conversión de caudalímetro","Debietmeterconversie","流量计换算"],
-  "EC / pH sensors": ["حسگرهای EC / pH","EC- / pH-Sensoren","Sensores EC / pH","EC- / pH-sensoren","EC / pH 传感器"],
-  "Temperature sensors": ["حسگرهای دما","Temperatursensoren","Sensores de temperatura","Temperatuursensoren","温度传感器"],
-  "Controller setup": ["تنظیم کنترل‌کننده","Steuerung einrichten","Configurar controlador","Controller instellen","控制器配置"],
-  "Register mapping": ["نگاشت رجیسترها","Registerzuordnung","Asignación de registros","Registertoewijzing","寄存器映射"],
-  "Gateway binding": ["اتصال درگاه","Gateway-Bindung","Vinculación de pasarela","Gateway-koppeling","网关绑定"],
-  "Live sensor monitor": ["پایش زنده حسگرها","Live-Sensormonitor","Monitor de sensores en vivo","Live-sensormonitor","实时传感器监控"],
-  "Tanks & delivery": ["مخازن و انتقال","Tanks & Förderung","Tanques y suministro","Tanks en toevoer","储罐与输送"],
-  "Tank setup / inventory": ["تنظیم مخزن / موجودی","Tankkonfiguration / Bestand","Configuración / inventario de tanques","Tankinstellingen / voorraad","储罐设置 / 库存"],
-  "Injection configuration": ["تنظیم تزریق","Dosierkonfiguration","Configuración de inyección","Injectieconfiguratie","注入配置"],
-  "Safety review": ["بررسی ایمنی","Sicherheitsprüfung","Revisión de seguridad","Veiligheidscontrole","安全审查"],
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   "Local runtime · verified external links": ["اجرای محلی · اتصالات خارجی تأییدشده","Lokale Laufzeit · geprüfte externe Verbindungen","Entorno local · conexiones externas verificadas","Lokale runtime · geverifieerde externe verbindingen","本地运行 · 已验证外部连接"],
   "Runtime is selected by the installed build. Network availability is not cloud synchronization.": ["محیط اجرا تابع نسخه نصب‌شده است. اتصال شبکه به معنی همگام‌سازی ابری نیست.","Die installierte Version bestimmt die Laufzeit. Netzverfügbarkeit bedeutet keine Cloudsynchronisierung.","La versión instalada determina el entorno. Tener red no implica sincronización en la nube.","De geïnstalleerde versie bepaalt de runtime. Netwerktoegang is geen cloudsynchronisatie.","运行环境由安装版本决定。网络可用不代表云同步。"],
   "Runtime & network": ["محیط اجرا و شبکه","Laufzeit & Netzwerk","Entorno y red","Runtime en netwerk","运行环境与网络"],
   "Local / offline runtime": ["اجرای محلی / آفلاین","Lokale / Offline-Laufzeit","Entorno local / sin conexión","Lokale / offline runtime","本地 / 离线运行"],
   "Network status": ["وضعیت شبکه","Netzwerkstatus","Estado de red","Netwerkstatus","网络状态"],
   "API health": ["سلامت API","API-Zustand","Estado de API","API-status","API 健康状态"],
-  "Online climate analysis": ["تحلیل آنلاین اقلیم","Online-Klimaanalyse","Análisis climático en línea","Online klimaatanalyse","在线气候分析"],
-  "Available cloud providers": ["ارائه‌دهندگان ابری موجود","Verfügbare Cloudanbieter","Proveedores de nube disponibles","Beschikbare cloudaanbieders","可用云服务提供商"],
+
+
   "Data-sharing consent": ["رضایت اشتراک‌گذاری داده","Einwilligung zur Datenweitergabe","Consentimiento para compartir datos","Toestemming voor gegevensdeling","数据共享同意"],
   "Cloud sync": ["همگام‌سازی ابری","Cloudsynchronisierung","Sincronización en la nube","Cloudsynchronisatie","云同步"],
-  "Wired connection": ["اتصال سیمی","Kabelverbindung","Conexión por cable","Bekabelde verbinding","有线连接"],
-  "Connection probe": ["آزمون اتصال","Verbindungsprüfung","Prueba de conexión","Verbindingstest","连接探测"],
-  "Read-only permissions": ["مجوز فقط خواندنی","Leseberechtigungen","Permisos de solo lectura","Leesrechten","只读权限"],
-  "Bluetooth gateway": ["درگاه بلوتوث","Bluetooth-Gateway","Pasarela Bluetooth","Bluetooth-gateway","蓝牙网关"],
-  "Authenticated binding": ["اتصال احراز هویت‌شده","Authentifizierte Bindung","Vinculación autenticada","Geauthenticeerde koppeling","身份验证绑定"],
-  "Signed evidence": ["شواهد امضاشده","Signierte Nachweise","Evidencia firmada","Ondertekend bewijs","签名证据"],
-  "Recover checkpoint": ["بازیابی نقطه کنترل","Prüfpunkt wiederherstellen","Recuperar punto de control","Controlepunt herstellen","恢复检查点"],
+
+
+
+
+
+
+
   "Preferences · records · diagnostics": ["ترجیحات · سوابق · عیب‌یابی","Einstellungen · Datensätze · Diagnose","Preferencias · registros · diagnóstico","Voorkeuren · gegevens · diagnose","偏好 · 记录 · 诊断"],
   "Appearance": ["ظاهر","Darstellung","Apariencia","Uiterlijk","外观"],
   "Units & nutrition": ["واحدها و تغذیه","Einheiten & Ernährung","Unidades y nutrición","Eenheden en voeding","单位与营养"],
   "Measurement units": ["واحدهای اندازه‌گیری","Maßeinheiten","Unidades de medida","Meeteenheden","计量单位"],
-  "Solver and formula bank": ["حل‌گر و بانک فرمول","Solver & Rezeptbank","Solucionador y banco de fórmulas","Solver en formulebank","求解器与配方库"],
   "History & records": ["تاریخچه و سوابق","Verlauf & Datensätze","Historial y registros","Geschiedenis en records","历史与记录"],
   "View saved records": ["مشاهده سوابق ذخیره‌شده","Gespeicherte Datensätze anzeigen","Ver registros guardados","Opgeslagen records bekijken","查看已保存记录"],
-  "Clear solver history": ["پاک‌سازی تاریخچه حل‌گر","Solver-Verlauf löschen","Borrar historial del solucionador","Solvergeschiedenis wissen","清除求解历史"],
   "Data & recovery": ["داده‌ها و بازیابی","Daten & Wiederherstellung","Datos y recuperación","Gegevens en herstel","数据与恢复"],
   "Export / backup": ["خروجی / پشتیبان","Export / Sicherung","Exportar / copia","Export / back-up","导出 / 备份"],
   "Maintenance": ["نگهداری","Wartung","Mantenimiento","Onderhoud","维护"],
@@ -158,7 +153,6 @@ export const settingsTranslations = {
   "This control requires its existing workflow prerequisites.": ["این کنترل به پیش‌نیازهای مسیر اصلی خود نیاز دارد.","Dieses Bedienelement benötigt die Voraussetzungen des bestehenden Ablaufs.","Este control requiere los requisitos previos de su flujo.","Deze bediening vereist de bestaande workflowvoorwaarden.","此控件需要满足现有流程的前置条件。"],
   "The selected control is unavailable in this workspace.": ["کنترل انتخاب‌شده در این صفحه در دسترس نیست.","Das gewählte Bedienelement ist hier nicht verfügbar.","El control seleccionado no está disponible aquí.","De gekozen bediening is hier niet beschikbaar.","所选控件在当前工作区不可用。"],
   "Choose the original editor or nutrient formula workflow.": ["ویرایشگر اصلی یا مسیر فرمول غذایی را انتخاب کنید.","Wählen Sie den ursprünglichen Editor oder den Nährstoffrezept-Ablauf.","Elige el editor original o el flujo de fórmula nutritiva.","Kies de oorspronkelijke editor of de voedingsformuleworkflow.","选择原始编辑器或营养配方流程。"],
-  "Fertilizer bank": ["بانک کود","Düngerbank","Banco de fertilizantes","Meststoffenbank","肥料库"],
   "Formula bank": ["بانک فرمول","Rezeptbank","Banco de fórmulas","Formulebank","配方库"],
   "Unavailable": ["در دسترس نیست","Nicht verfügbar","No disponible","Niet beschikbaar","不可用"],
   "Preference backup": ["پشتیبان ترجیحات","Einstellungssicherung","Copia de preferencias","Voorkeurenback-up","偏好备份"],

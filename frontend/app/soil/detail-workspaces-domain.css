@@ -33,6 +33,6 @@ html[data-ui-layout="mobile"] :is(#soilTestDialog .sl-head) button {
   }
 }
 
-html[data-ui-layout="mobile"][dir="rtl"] :is(#soilTestDialog .sl-hero h2) {
+html[data-ui-layout="mobile"][lang="fa"] :is(#soilTestDialog .sl-hero h2) {
   line-height: var(--ag-type-leading-1d5);
 }

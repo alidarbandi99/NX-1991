@@ -1,3 +1,4 @@
+import { formatRecordedTimestamp } from "../civil_day.js";
 import { mountTransient, tableTextRows } from "../dom.js";
 import { downloadBlob } from "../download.js";
 import { copyText } from "../notifications.js";
@@ -18,7 +19,7 @@ export function mountClimateReports({
     if(!host)return;
     const archive=q("climateReportArchive"), selected=archive.value;
     const stored=localReports.list(() => { q("climateSimpleStatus").textContent=i18n.t("errors.archiveUnreadable"); });
-    archive.replaceChildren(new window.Option(settingsLabel(i18n,"current"),""),...stored.map((row,i)=>new window.Option(row.reading.timestamp+" · "+row.reading.zone_id,String(i))));
+    archive.replaceChildren(new window.Option(settingsLabel(i18n,"current"),""),...stored.map((row,i)=>new window.Option(formatRecordedTimestamp(row.reading.timestamp,i18n.getLocale())+" · "+row.reading.zone_id,String(i))));
     archive.hidden=!stored.length;archive.value=selected;
     const archived=archive.value===""?null:stored[Number(archive.value)];
     const report=archived || session.report || savedDashboardReport;
@@ -27,7 +28,7 @@ export function mountClimateReports({
     else {
 
       const r=report.reading,p=report.physics;
-      host.append(element("h3",climateText(i18n.getLocale(),"report")),element("p",r.timestamp+" · "+r.zone_id));
+      host.append(element("h3",climateText(i18n.getLocale(),"report")),element("p",formatRecordedTimestamp(r.timestamp,i18n.getLocale())+" · "+r.zone_id));
       if(i18n.getLocale()==="fa"&&report.farmer_advice_fa?.length){
         for(const paragraph of report.farmer_advice_fa)host.append(element("p",paragraph));
       }else{

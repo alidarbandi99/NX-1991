@@ -33,6 +33,6 @@ html[data-ui-layout="mobile"] :is(#waterLab .wl-section-heading) button {
   }
 }
 
-html[data-ui-layout="mobile"][dir="rtl"] :is(#waterLab #waterLabTitle) {
+html[data-ui-layout="mobile"][lang="fa"] :is(#waterLab #waterLabTitle) {
   line-height: var(--ag-type-leading-1d5);
 }

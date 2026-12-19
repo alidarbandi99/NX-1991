@@ -18,7 +18,7 @@ html[lang="fa"] .solar-date-trigger {
 }
 
 .solar-calendar {
-  direction: rtl;
+  direction: ltr;
   inline-size: min(94vw, 25rem);
   max-inline-size: 100%;
   background: var(--app-surface, var(--ag-surface));

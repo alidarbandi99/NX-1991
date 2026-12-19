@@ -1,3 +1,4 @@
+import "../../i18n/nutrition/navigation.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 // Navigation and panel rendering share one list of valid nutrient targets.
 export const elements = Object.freeze(["N_total", "P", "K", "Ca", "Mg", "S", "Fe", "Mn", "Zn", "Cu", "B", "Mo"]);

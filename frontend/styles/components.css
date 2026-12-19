@@ -3,29 +3,11 @@
 .input-field,
 .api-config input,
 .grid select,
-.grid input,
-.searchable-combobox-input {
+.grid input {
   background: var(--app-input-bg);
   border-color: var(--app-input-border);
   color: var(--app-text);
   box-shadow: var(--app-input-shadow);
-}
-
-.searchable-combobox-listbox {
-  border: 1px solid var(--app-input-border);
-  border-radius: var(--radius-2);
-  background: var(--app-input-bg);
-  box-shadow: var(--app-shell-shadow);
-  color: var(--app-text);
-  scrollbar-color: var(--app-scrollbar-thumb) var(--app-scrollbar-track);
-}
-
-.searchable-combobox-option.is-active {
-  background: var(--app-table-row-hover);
-}
-
-.searchable-combobox-listbox.is-empty {
-  color: var(--app-muted);
 }
 
 .table-wrap,

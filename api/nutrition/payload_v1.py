@@ -6,7 +6,6 @@ from typing import Annotated, Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, FiniteFloat, StrictBool
 
-from api.response_fields import omit_absent_result
 from horticalc.nutrition.stock_acid import AcidProduct, SupplementalAcidProduct
 from horticalc.nutrition.stock_models import StockSettings
 from horticalc.nutrition.water_evidence import WaterValue
@@ -14,6 +13,10 @@ from horticalc.nutrition.water_evidence import WaterValue
 MAX_COLLECTION_ITEMS = 1_000
 MAX_MAPPING_ITEMS = 256
 MAX_NAME_LENGTH = 200
+
+
+def omit_absent_result() -> Any:
+    return Field(default=None, exclude_if=lambda value: value is None)
 
 
 def _reject_scientific_bool(value: Any) -> Any:

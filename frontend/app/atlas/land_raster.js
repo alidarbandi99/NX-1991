@@ -1,6 +1,26 @@
 import { fetchExternal } from "../../runtime/external.js";
 import { bounds, EARTH, COLLECTION, PLANETARY, PC_COLLECTION, validatePolygon, pointInPolygon } from "./land_core.js";
 
+const vendors = Object.freeze({ GeoTIFF: "geotiff.js", proj4: "proj4.js" });
+const vendorLoads = new Map();
+export function loadAtlasVendors(names = Object.keys(vendors)) {
+  return Promise.all(names.map(name => {
+    if (!Object.hasOwn(vendors, name)) return Promise.reject(new Error("invalidProvider"));
+    if (globalThis[name]) return Promise.resolve();
+    if (vendorLoads.has(name)) return vendorLoads.get(name);
+    const pending = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = new URL("./vendor/" + vendors[name], import.meta.url).href;
+      const fail = () => { script.remove(); reject(new Error("invalidProvider")); };
+      script.onload = () => globalThis[name] ? resolve() : fail();
+      script.onerror = fail;
+      document.head.append(script);
+    }).catch(error => { vendorLoads.delete(name); throw error; });
+    vendorLoads.set(name, pending);
+    return pending;
+  }));
+}
+
 export const BAND_KEYS=["green","red","rededge1","nir","nir08","swir16","scl"];
 export const RATIOS={ndvi:["nir","red"],ndmi:["nir08","swir16"],ndwi:["green","nir"],ndre:["nir08","rededge1"]};
 const HOST="e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com";
@@ -159,6 +179,7 @@ async function sample(image,grid,signal){
   if(v.length!==grid.width*grid.height)throw invalid();return v;
 }
 export async function downloadRaster(box,scene,vertices=null){
+  await loadAtlasVendors();
   const polygon=vertices==null?null:validatePolygon(vertices,box);
   const provider=scene.source?.startsWith(PLANETARY+"/collections/")?"planetary":"earth";
   bounds(...box);const source=sourceFor(scene.id,provider),signal=globalThis.AbortSignal.timeout(120000);
@@ -189,6 +210,7 @@ export async function downloadRaster(box,scene,vertices=null){
 // Actual Sentinel-2 visual COG, not an enlarged analytical grid or generated imagery.
 // Read only the requested native 10 m window. Do not mix it into index computation.
 export async function downloadTrueColor(box,scene){
+  await loadAtlasVendors();
   bounds(...box);
   const source=sourceFor(scene.id,"earth"),signal=globalThis.AbortSignal.timeout(90000);
   if(!globalThis.GeoTIFF||!globalThis.proj4||scene.source!==source)throw invalid();

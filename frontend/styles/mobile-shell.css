@@ -7,7 +7,7 @@ html[data-booting]:not([data-startup-preview]) :is(.app-shell, .dash-bottom) {
   display: none;
 }
 
-html[data-booting] #appStartup {
+html:is([data-booting], [data-workspace-loading]) #appStartup {
   position: fixed;
   inset: 0;
   z-index: 10000;
@@ -20,7 +20,7 @@ html[data-booting] #appStartup {
   font: var(--ag-type-weight-700) var(--ag-type-size-1d15rem)/var(--ag-type-leading-1d3) var(--app-locale-font);
 }
 
-html[data-booting][data-startup-preview] #appStartup {
+html:is([data-booting][data-startup-preview], [data-workspace-loading]) #appStartup {
   inset: auto 0 max(4.5rem, calc(4.5rem + env(safe-area-inset-bottom, 0px)));
   width: fit-content;
   max-width: 90%;
@@ -33,7 +33,7 @@ html[data-booting][data-startup-preview] #appStartup {
   pointer-events: none;
 }
 
-html[data-startup-preview] #appStartup svg {
+html:is([data-startup-preview], [data-workspace-loading]) #appStartup svg {
   display: none;
 }
 
@@ -46,20 +46,11 @@ html[data-startup-preview] #appStartup svg {
   direction: ltr;
 }
 
-[dir="rtl"] .app-shell > :is(.workspace, dialog) {
-  direction: rtl;
-}
-
 .app-shell > .app-rail,
 #mobileAppNavigation,
 .mobile-tab-page,
 .mobile-workspace-links {
   direction: ltr;
-}
-
-[dir="rtl"] :is(.dash-bottom, .app-rail, .mobile-tab-page, .mobile-workspace-links) [data-i18n]:not(:has(*)) {
-  direction: rtl;
-  unicode-bidi: isolate;
 }
 
 .dash-icon {
@@ -309,12 +300,6 @@ html[data-startup-preview] #appStartup svg {
 }
 
 @media screen {
-:where(html[data-ui-layout="mobile"][dir="rtl"]) .mobile-workspace-links .btn:not(:has(svg, img)) {
-    direction: rtl;
-  }
-}
-
-@media screen {
 .mobile-tab-page {
     --mobile-page-gap: clamp(0.32rem, 1.65vw, 0.66rem);
 
@@ -379,12 +364,6 @@ html[data-startup-preview] #appStartup svg {
     margin: 0.18rem 0 0;
     font-size: var(--ag-type-size-clamp-0d66rem-2d9vw-0d98rem);
     line-height: var(--ag-type-leading-1d25);
-  }
-}
-
-@media screen {
-:where(html[dir="rtl"]) .mobile-tab-page :is(h2, h3, .mobile-tab-description, .mobile-module-label, [data-i18n]:not(:has(*))) {
-    direction: rtl;
   }
 }
 

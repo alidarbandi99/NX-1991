@@ -134,7 +134,7 @@ function reviewLines(review, textElement, t) {
   for (const name of ["planned_liters", "observed_liters", "difference_liters"]) {
     lines.push(textElement("p", industrialText(t, name) + ": " + displayNumber(review[name])));
   }
-  lines.push(textElement("p", industrialText(t, "Upstream review: ") + t(review.status === "review_required" ? "stock.injectionStatus.review_required" : "industrial.ui.Check the solution inputs") + industrialText(t, " · difference = observed minus full planned dose. No recipe change.")));
+  lines.push(textElement("p", industrialText(t, "Upstream review: ") + t(review.status === "review_required" ? "industrial.stock.injectionStatus.review_required" : "industrial.ui.Check the solution inputs") + industrialText(t, " · difference = observed minus full planned dose. No recipe change.")));
   return lines;
 }
 

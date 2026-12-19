@@ -10,14 +10,6 @@ registerStructuredLabels(Object.fromEntries(columns.map((locale, index) => [loca
 
 // Former generic interface layer; its owner registers it with the original priority.
 const ownerInterfaceCaptions = {
-  "land.title": [
-    "Satellite land assessment",
-    "ارزیابی ماهواره‌ای زمین",
-    "Satellitengestützte Flächenbewertung",
-    "Evaluación satelital del terreno",
-    "Satellietbeoordeling van land",
-    "卫星土地评估"
-  ],
   "land.world": [
     "ESA WorldCover — historical maps",
     "نقشه‌های تاریخی ESA WorldCover",

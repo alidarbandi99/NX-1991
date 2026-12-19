@@ -24,7 +24,13 @@
   font-family: var(--app-locale-font);
 }
 
-[dir="rtl"] :is(input[type="number"], input[inputmode="decimal"], textarea[data-format="json"]) {
+/* Persian text keeps its own reading order without reversing any layout.
+   Explicit scientific/machine directions have priority. */
+:is([data-i18n], h1, h2, h3, h4, p, legend, label, button, span, small, dt, dd, th, td, strong, summary, option):lang(fa):not(:has(*)):not([dir]):not([dir="rtl"] *) {
+  unicode-bidi: plaintext;
+}
+
+:is(input[type="number"], input[inputmode="decimal"], textarea[data-format="json"]) {
   direction: ltr;
   text-align: start;
 }

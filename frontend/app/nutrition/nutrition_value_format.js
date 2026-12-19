@@ -11,7 +11,7 @@ const oxideTraceKeys = new Set(["Fe", "Mn", "Cu", "Zn", "B", "Mo", "SiO2"]);
 
 export function formatTraceValue(value, locale = getLocale()) {
   if (!Number.isFinite(value)) {
-    return "-";
+    return "—";
   }
 
   const absValue = Math.abs(value);
@@ -31,7 +31,7 @@ export function formatTraceValue(value, locale = getLocale()) {
 
 function formatByBasis(key, value, integerKeys, traceKeys, locale) {
   if (!Number.isFinite(value)) {
-    return "-";
+    return "—";
   }
 
   if (integerKeys.has(key)) {

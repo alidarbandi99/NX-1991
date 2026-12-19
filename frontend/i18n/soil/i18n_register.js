@@ -14,14 +14,6 @@ registerStructuredLabels(Object.fromEntries(columns.map((locale, index) => [loca
 
 // Former generic interface layer; its owner registers it with the original priority.
 const ownerInterfaceCaptions = {
-  "home.soilDescription": [
-    "Soil fertility & texture",
-    "حاصلخیزی و بافت خاک",
-    "Fruchtbarkeit & Textur",
-    "Fertilidad y textura",
-    "Vruchtbaarheid en textuur",
-    "土壤肥力与质地"
-  ],
   "science.soilIssueDate": [
     "Report date",
     "تاریخ صدور گزارش",

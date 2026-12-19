@@ -180,7 +180,7 @@ export function createHistoryController({ api, i18n, notifications, units, onRes
     if (activePreviewId) hidePreview(activePreviewId);
     inlineHost = host;
     host.hidden = true;
-    host.dir = localeDirection(i18n.getLocale());
+    host.dir = "ltr";
     host.append(...dialog.children);
     return () => {
       resetDetail();

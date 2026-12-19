@@ -134,7 +134,7 @@ function wiredConnectionControls({ api, t, textElement, request, clear, onBound,
   };
   fields.scan_timeout_s.input.value = "15";
   fields.scan_timeout_s.input.max = "60";
-  const button = textElement("button", t("stock.wiredProbe"), "btn btn--outline");
+  const button = textElement("button", t("industrial.stock.wiredProbe"), "btn btn--outline");
   button.type = "button";
   button.id = "stockWiredProbe";
   const status = textElement("p", "");
@@ -162,13 +162,13 @@ function wiredConnectionControls({ api, t, textElement, request, clear, onBound,
       input.disabled = !active.includes(key) || busy;
     }
     button.disabled = !supported() || busy;
-    status.textContent = isLocalRuntime() ? t("stock.wiredDesktopOnly") : "";
+    status.textContent = isLocalRuntime() ? t("industrial.stock.wiredDesktopOnly") : "";
   }
   function connectionFor(item) {
     const connection = {};
     for (const key of endpointKeys(item)) {
       const value = fields[key].input.value.trim();
-      if (!value) throw new Error(t("stock.wiredRequired"));
+      if (!value) throw new Error(t("industrial.stock.wiredRequired"));
       connection[key] = ["host", "device", "parity"].includes(key) ? value : requiredEquipmentNumber(value, stockWiredFieldLabel(t, key));
     }
     return connection;
@@ -177,7 +177,7 @@ function wiredConnectionControls({ api, t, textElement, request, clear, onBound,
     const changed = () => {
       generation += 1;
       onPending(true);
-      status.textContent = t("stock.wiredRequired");
+      status.textContent = t("industrial.stock.wiredRequired");
       clear();
     };
     input.addEventListener("input", changed);
@@ -192,24 +192,24 @@ function wiredConnectionControls({ api, t, textElement, request, clear, onBound,
     clear();
     for (const { input } of Object.values(fields)) input.disabled = true;
     button.disabled = true;
-    status.textContent = t("stock.wiredProbing");
+    status.textContent = t("industrial.stock.wiredProbing");
     try {
       const connection = connectionFor(item);
       const scanTimeout = parseAssayInput(fields.scan_timeout_s.input.value);
-      if (!(scanTimeout > 0 && scanTimeout <= 60)) throw new Error(t("stock.wired.scan_timeout_invalid"));
+      if (!(scanTimeout > 0 && scanTimeout <= 60)) throw new Error(t("industrial.stock.wired.scan_timeout_invalid"));
       const field = item.profile.transport === "modbus_tcp" ? "tcp" : "rtu";
       const result = await api.probeWiredConnection({
         schema_version: 1, profile: item.profile, [field]: connection, scan_timeout_s: scanTimeout,
-      }, t("stock.failed"));
+      }, t("industrial.stock.failed"));
       if (current !== generation || selected()?.fingerprint !== fingerprint) return;
       if (result.profile_fingerprint !== fingerprint || result.hardware_command !== false
           || result.sensor_quality_verified !== false || result.status !== "registers_read") {
-        throw new Error(t("stock.wiredRejected"));
+        throw new Error(t("industrial.stock.wiredRejected"));
       }
       const bound = result.bound_equipment;
       if (!bound?.profile?.wired_endpoint || bound.profile.profile_id !== item.profile.profile_id
           || bound.hardware_command !== false || bound.profile.revision < item.profile.revision) {
-        throw new Error(t("stock.wiredRejected"));
+        throw new Error(t("industrial.stock.wiredRejected"));
       }
       if (!await commitEquipmentProfile(bound, fingerprint, {
         isCurrent: () => current === generation && !profilePending() && section.isConnected
@@ -220,7 +220,7 @@ function wiredConnectionControls({ api, t, textElement, request, clear, onBound,
       onBound(bound);
       onPending(false);
       clear();
-      status.textContent = t("stock.wiredRead") + " " + Object.entries(result.meters)
+      status.textContent = t("industrial.stock.wiredRead") + " " + Object.entries(result.meters)
         .map(([channel, meter]) => channel + ": " + meter.flow_m3_h + " m³/h").join("; ");
     } catch (error) {
       if (current === generation) status.textContent = industrialError(t, error);
@@ -231,7 +231,7 @@ function wiredConnectionControls({ api, t, textElement, request, clear, onBound,
       button.disabled = !supported();
     }
   });
-  section.append(textElement("p", t("stock.wiredHint"), "hint"),
+  section.append(textElement("p", t("industrial.stock.wiredHint"), "hint"),
     ...Object.values(fields).map(({ label }) => label), button, status);
   refresh();
   return { section, refresh,
@@ -242,7 +242,7 @@ function wiredConnectionControls({ api, t, textElement, request, clear, onBound,
       }
       if (pending) {
         onPending(true);
-        status.textContent = t("stock.wiredRequired");
+        status.textContent = t("industrial.stock.wiredRequired");
       }
     },
     invalidate: () => { generation += 1; button.disabled = true; } };
@@ -251,7 +251,7 @@ function wiredConnectionControls({ api, t, textElement, request, clear, onBound,
 function gatewayConnectionControls({ api, t, textElement, request, panel, getGeneration, onGatewayRead }) {
   const section = document.createElement("div");
   section.id = "stockGatewayConnection";
-  const read = textElement("button", t("stock.gatewayRead"), "btn btn--outline");
+  const read = textElement("button", t("industrial.stock.gatewayRead"), "btn btn--outline");
   read.type = "button";
   read.id = "stockGatewayRead";
   const status = textElement("p", "");
@@ -273,7 +273,7 @@ function gatewayConnectionControls({ api, t, textElement, request, panel, getGen
     onGatewayRead(null);
     const item = selected();
     if (pending() || !hasAuthenticatedBinding(item?.profile.ble_binding)) {
-      status.textContent = t("stock.gatewayBindingMissing");
+      status.textContent = t("industrial.stock.gatewayBindingMissing");
       return;
     }
     const generation = getGeneration();
@@ -290,11 +290,11 @@ function gatewayConnectionControls({ api, t, textElement, request, panel, getGen
         requirePersistedHistory: true, recoverFromBootId,
         reviewFrame: (previous) => api.acceptGatewayFrame({
           profile: item.profile, frame, previous, proof, recover_from_boot_id: recoverFromBootId,
-        }, t("stock.failed")),
+        }, t("industrial.stock.failed")),
       });
       if (!review || !current()) return;
       if (!review.accepted) {
-        status.textContent = t("stock.gatewayRejected") + ": " + review.reasons.map(reason => `${diagnosticWarning(t, reason)} [${reason}]`).join("; ");
+        status.textContent = t("industrial.stock.gatewayRejected") + ": " + review.reasons.map(reason => `${diagnosticWarning(t, reason)} [${reason}]`).join("; ");
         if (typeof review.recovery_from_boot_id === "string") {
           recoveryBoot = review.recovery_from_boot_id;
           recoveryFingerprint = item.fingerprint;
@@ -302,7 +302,7 @@ function gatewayConnectionControls({ api, t, textElement, request, panel, getGen
         }
       } else {
         onGatewayRead({ profile: item.profile, fingerprint: item.fingerprint, frame, proof, previous: review.previous_checkpoint });
-        status.textContent = t("stock.gatewayReviewed") + ": " + Object.keys(review.samples).join(", ")
+        status.textContent = t("industrial.stock.gatewayReviewed") + ": " + Object.keys(review.samples).join(", ")
           + (review.panel_receipt_review ? " · " + industrialText(t, "PLC receipt: {status}", { status: diagnosticLabel(t, "status", review.panel_receipt_review.status) }) : "");
       }
     } catch (error) {
@@ -315,7 +315,7 @@ function gatewayConnectionControls({ api, t, textElement, request, panel, getGen
       void readOnce(recoveryBoot);
     }
   });
-  section.append(textElement("p", t("stock.gatewayHint"), "hint"), read, recover, status);
+  section.append(textElement("p", t("industrial.stock.gatewayHint"), "hint"), read, recover, status);
   return { section, invalidate: () => {
     status.textContent = "";
     recover.hidden = true;
@@ -328,7 +328,7 @@ function gatewayConnectionControls({ api, t, textElement, request, panel, getGen
 function equipmentFields(editor, t, textElement, draft = null) {
   const section = document.createElement("details");
   section.id = "stockEquipmentFields";
-  section.append(textElement("summary", t("stock.equipmentProfiles") + " — " + t("stock.injectionEquipment")));
+  section.append(textElement("summary", t("industrial.stock.equipmentProfiles") + " — " + t("industrial.stock.injectionEquipment")));
   const fields = document.createElement("div");
   const channel = document.createElement("select");
   channel.id = "stockEquipmentChannel";
@@ -554,7 +554,7 @@ function equipmentFields(editor, t, textElement, draft = null) {
     field(fields, "revision", "Revision", ["revision"], "number");
     field(fields, "transport", "Primary transport", ["transport"], "text", ["manual", "modbus_tcp", "modbus_rtu", "ble_gateway"]);
     if (candidate.transport !== "manual") field(fields, "plc_id", "Shared PLC ID (required for wired + BLE)", ["plc_id"]);
-    field(fields, "simultaneous", t("stock.injectionSharedMax"), ["simultaneous_max_flow_l_per_h"], "number");
+    field(fields, "simultaneous", t("industrial.stock.injectionSharedMax"), ["simultaneous_max_flow_l_per_h"], "number");
     field(fields, "chemistry_module_id", "Chemistry module ID", ["chemistry_module", "module_id"]);
     field(fields, "chemistry_module_model", "Chemistry module model", ["chemistry_module", "model"]);
     field(fields, "acid_sensor_max_skew_s", "C16.3 maximum acid observation skew (s)", ["chemistry_module", "acid_sensor_max_skew_s"], "number");
@@ -637,15 +637,15 @@ function equipmentFields(editor, t, textElement, draft = null) {
       motor.open = true;
       motor.append(textElement("p", industrialText(t, "Nameplate values do not determine calibrated injection flow or authorize a command."), "hint"));
       fields.append(motor);
-      for (const [name, label] of [["min_flow_l_per_h", "stock.injectionMin"],
-        ["max_flow_l_per_h", "stock.injectionMax"], ["calibrated_pressure_bar", "stock.injectionCalibratedPressure"]]) {
+      for (const [name, label] of [["min_flow_l_per_h", "industrial.stock.injectionMin"],
+        ["max_flow_l_per_h", "industrial.stock.injectionMax"], ["calibrated_pressure_bar", "industrial.stock.injectionCalibratedPressure"]]) {
         field(fields, name, t(label), ["pumps", id, name], "number");
       }
       renderPumpCurve(id);
     }
     for (const [name, label, kind, choices] of meterFields) field(fields, name, label, ["flowmeters", id, name], kind, choices);
     if (["modbus_tcp", "modbus_rtu"].includes(candidate.transport)) {
-      field(fields, "unit_id", t("stock.wired.unit_id"), ["modbus_read", "unit_id"], "number");
+      field(fields, "unit_id", t("industrial.stock.wired.unit_id"), ["modbus_read", "unit_id"], "number");
       for (const [name, label, kind, choices] of mappingFields) {
         field(fields, name, label, ["modbus_read", "meters", id, name], kind, choices);
       }
@@ -665,7 +665,7 @@ function equipmentFields(editor, t, textElement, draft = null) {
     }
   }
   const label = document.createElement("label");
-  label.textContent = t("stock.injectionEquipment") + " / main · A–L · direct ";
+  label.textContent = t("industrial.stock.injectionEquipment") + " / main · A–L · direct ";
   label.append(channel);
   section.append(label, fields);
   channel.addEventListener("change", render);
@@ -693,28 +693,28 @@ function equipmentFields(editor, t, textElement, draft = null) {
 export function equipmentProfileControls({ api, t, textElement, request, clear, notifications, onGatewayRead, onProfileChange = () => {}, draft = null }) {
   const panel = document.createElement("details");
   panel.id = "stockEquipmentProfilesPanel";
-  panel.append(textElement("summary", t("stock.equipmentProfiles")));
+  panel.append(textElement("summary", t("industrial.stock.equipmentProfiles")));
   const select = document.createElement("select");
   select.id = "stockEquipmentProfile";
   const editor = document.createElement("textarea");
   editor.id = "stockEquipmentProfileJson";
   editor.className = "input-field";
   editor.rows = 7;
-  editor.setAttribute("aria-label", t("stock.equipmentProfiles"));
+  editor.setAttribute("aria-label", t("industrial.stock.equipmentProfiles"));
   panel.open = Boolean(draft?.open);
   panel.dataset.profilePending = String(Boolean(draft?.profilePending));
   const structured = equipmentFields(editor, t, textElement, draft?.structured);
   const status = textElement("p", "");
   status.id = "stockEquipmentProfileStatus";
-  const save = textElement("button", t("stock.equipmentSave"), "btn btn--outline");
+  const save = textElement("button", t("industrial.stock.equipmentSave"), "btn btn--outline");
   save.type = "button";
   save.id = "stockEquipmentProfileSave";
   const refresh = () => {
-    select.replaceChildren(new window.Option(t("stock.equipmentNone"), ""));
+    select.replaceChildren(new window.Option(t("industrial.stock.equipmentNone"), ""));
     try {
       for (const item of readEquipmentProfiles()) select.add(new window.Option(item.profile.name, item.profile.profile_id));
     } catch (error) {
-      status.textContent = t("stock.injectionArchiveFailed") + ": " + industrialError(t, error);
+      status.textContent = t("industrial.stock.injectionArchiveFailed") + ": " + industrialError(t, error);
     }
     select.value = request.equipment_profile?.profile_id || "";
   };
@@ -795,10 +795,10 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
       const candidate = JSON.parse(editor.value);
       if (request.equipment_profile?.profile_id === candidate.profile_id
           && !equipmentProfileCurrent(request.equipment_profile)) {
-        throw new Error(t("stock.equipmentRevision"));
+        throw new Error(t("industrial.stock.equipmentRevision"));
       }
       const existing = readEquipmentProfiles().find((entry) => entry.profile.profile_id === candidate.profile_id);
-      const item = await api.validateEquipmentProfile(candidate, t("stock.failed"));
+      const item = await api.validateEquipmentProfile(candidate, t("industrial.stock.failed"));
       if (version !== editGeneration || !panel.isConnected) return;
       if (!await commitEquipmentProfile(item, existing?.fingerprint ?? null, {
         isCurrent: () => version === editGeneration && panel.isConnected,
@@ -813,13 +813,13 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
       wired.refresh();
       virtualWired?.refresh();
       flowmeterConversion?.refresh();
-      status.textContent = t("stock.equipmentSaved");
+      status.textContent = t("industrial.stock.equipmentSaved");
       clear();
     } catch (error) {
       if (version === editGeneration) status.textContent = industrialError(t, error);
     } finally { save.disabled = false; }
   });
-  const exportProfile = textElement("button", t("stock.equipmentExport"), "btn btn--outline");
+  const exportProfile = textElement("button", t("industrial.stock.equipmentExport"), "btn btn--outline");
   exportProfile.type = "button";
   exportProfile.id = "stockEquipmentExport";
   exportProfile.addEventListener("click", async () => {
@@ -827,19 +827,19 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
     if (!item) return;
     try {
       await notifications.copyText(JSON.stringify(item.profile, null, 2));
-      status.textContent = t("stock.equipmentExported");
+      status.textContent = t("industrial.stock.equipmentExported");
     } catch (error) { status.textContent = industrialError(t, error); }
   });
   const importProfile = document.createElement("input");
   importProfile.type = "file";
   importProfile.accept = ".json,application/json";
   importProfile.id = "stockEquipmentImport";
-  importProfile.setAttribute("aria-label", t("stock.equipmentImport"));
+  importProfile.setAttribute("aria-label", t("industrial.stock.equipmentImport"));
   importProfile.addEventListener("change", async () => {
     try {
       const file = importProfile.files[0];
       if (!file) return;
-      if (file.size > 1048576) throw new Error(t("stock.failed"));
+      if (file.size > 1048576) throw new Error(t("industrial.stock.failed"));
       invalidateEdit();
       const version = editGeneration;
       wired.invalidate();
@@ -849,7 +849,7 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
       if (version !== editGeneration || !panel.isConnected) return;
       editor.value = JSON.stringify(contents, null, 2);
       structured.refresh();
-      status.textContent = t("stock.equipmentImport");
+      status.textContent = t("industrial.stock.equipmentImport");
     } catch (error) { status.textContent = industrialError(t, error); }
     finally { importProfile.value = ""; }
   });
@@ -865,7 +865,7 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
   if (draft) wired.restoreDraft(draft.wired, draft.wiredPending);
   virtualWired.refresh(draft?.virtualWired);
   flowmeterConversion.refresh(draft?.flowmeterConversion);
-  panel.append(textElement("p", t("stock.equipmentProfileHint"), "hint"), select, newProfile, revertProfile, structured.section, editor, save, exportProfile, importProfile, status,
+  panel.append(textElement("p", t("industrial.stock.equipmentProfileHint"), "hint"), select, newProfile, revertProfile, structured.section, editor, save, exportProfile, importProfile, status,
     flowmeterConversion.section, wired.section, virtualWired.section, gateway.section);
   return { panel, captureDraft: () => ({
     open: panel.open, editor: editor.value, structured: structured.captureDraft(),

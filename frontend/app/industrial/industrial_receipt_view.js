@@ -29,22 +29,22 @@ export function receiptProbeControls({ report, profile, api, textElement, curren
       const device = transport === "web" ? await selectWebGatewayDevice(binding) : null;
       if (!current()) return;
       const transfer = simulation && !windowsDesktop
-        ? await api.prepareSimulationRequest({ profile, reference: request }, t("stock.failed")) : null;
+        ? await api.prepareSimulationRequest({ profile, reference: request }, t("industrial.stock.failed")) : null;
       if (!current()) return;
       exchangeStarted = true;
       const result = windowsDesktop
-        ? await api.exchangeWindowsReceiptProbe({ profile, reference: request, simulation }, t("stock.failed"))
+        ? await api.exchangeWindowsReceiptProbe({ profile, reference: request, simulation }, t("industrial.stock.failed"))
         : await exchangeGatewayReceiptProbe(binding, request,
           globalThis.navigator?.bluetooth, globalThis.crypto, undefined, current, transfer, device);
       if (!current()) return;
       const before = result.previous_evidence;
       const evaluated_at_s = Date.now() / 1000;
       const initial = await api.reviewGatewayFrame({ profile, evaluated_at_s, frame: before.frame, proof: before.proof },
-        t("stock.failed"));
+        t("industrial.stock.failed"));
       if (!current()) return;
       if (!initial.accepted || !initial.device_authentication_verified) throw new Error(t("industrial.initialEvidence"));
       const review = await api.acceptGatewayFrame({ profile, frame: result.frame, proof: result.proof,
-        previous: initial.checkpoint, panel_receipt_reference: request }, t("stock.failed"));
+        previous: initial.checkpoint, panel_receipt_reference: request }, t("industrial.stock.failed"));
       if (!current()) return;
       if (!review.accepted || !review.device_authentication_verified || !review.panel_receipt_review?.matched
           || review.history_persisted !== true || review.boot_recovered !== false

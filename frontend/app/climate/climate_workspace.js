@@ -1,3 +1,4 @@
+import { formatRecordedTime } from "../civil_day.js";
 import { downloadJson } from "../download.js";
 import { numberFormatter, parseAssayInput } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
@@ -19,7 +20,7 @@ import { mountLightPlanner } from "./climate_light_planner.js";
 import { mountClimateEngineering } from "./climate_engineering.js";
 import { mountClimateCloud } from "./climate_cloud.js";
 import { mountClimateSensors } from "./climate_sensors.js";
-import { climateMeasurementFields as fields, collectClimateReports, journalClimateObservations, readClimateDayV1, climateDefaultReading, lightPairs } from "./climate_shared_context.js";
+import { climateMeasurementFields as fields, collectClimateReports, journalClimateObservations, readClimateDayV1, legacyClimateDemoDraftSignature, lightPairs } from "./climate_shared_context.js";
 import { createClimateSession } from "./climate_session.js";
 import { mountApprovedSettings } from "./climate_approved_settings.js";
 import { storageGet, storageSet } from "../storage.js";
@@ -102,7 +103,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   // Earlier versions auto-filled and persisted an entire synthetic exercise.
   // Never present that exact auto-seeded draft as a real measurement. Keep the
   // stored bytes until the grower explicitly edits the new draft.
-  const legacyDemoDraft = Boolean(savedDraft) && Object.entries(climateDefaultReading)
+  const legacyDemoDraft = Boolean(savedDraft) && Object.entries(legacyClimateDemoDraftSignature)
     .filter(([, value]) => Number.isFinite(value))
     .every(([key, value]) => savedDraft[key] === String(value));
 
@@ -293,7 +294,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     for (const { reading, physics } of data.entries) {
       const row = body.insertRow();
       const values = [
-        reading.timestamp.slice(11, 16), `${formatNumber(reading.air_temp_c)} °C`,
+        formatRecordedTime(reading.timestamp,i18n.getLocale()), `${formatNumber(reading.air_temp_c)} °C`,
         `${formatNumber(reading.rh_percent)} %`, formatNumber(physics.air_vpd_kpa), formatNumber(physics.leaf_vpd_kpa),
       ];
       values.forEach(value => row.insertCell().append(value));

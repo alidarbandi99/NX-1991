@@ -1,2 +1,2 @@
-export const stockWiredFieldLabel = (t, code) => t("stock.wired." + code);
-export const stockInjectionFindingLabel = (t, code) => t("stock.injectionFinding." + code);
+export const stockWiredFieldLabel = (t, code) => t("industrial.stock.wired." + code);
+export const stockInjectionFindingLabel = (t, code) => t("industrial.stock.injectionFinding." + code);

@@ -22,6 +22,9 @@ function sync(runtime, populate) {
   });
 }
 
+// Yield between boot phases when the same runtime runs on the iOS UI thread.
+const yieldBoot = () => new Promise(resolve => setTimeout(resolve, 0));
+
 async function start() {
   const started = globalThis.performance.now();
   console.info("P0_RUNTIME: load interpreter and bundled assets");
@@ -43,19 +46,27 @@ async function start() {
     }),
   ]);
   globalThis.performance?.mark?.("agrinest:pyodide-ready");
+  await yieldBoot();
   const wheelUrls = manifest.map((name) => asset("wheels/" + name));
   // micropip 0.11.1 rejects capacitor:// wheel URLs. Fetch the exact
   // bundled wheels through WKWebView and use micropip's supported emfs scheme.
   const stagedWheels = [];
   if (new URL(asset("wheels/")).protocol === "capacitor:") {
     runtime.FS.mkdir("/p0-local-wheels");
-    for (const [index, name] of manifest.entries()) {
-      const response = await fetch(wheelUrls[index]);
-      if (!response.ok) throw new Error("Missing packaged wheel: " + name);
-      const path = "/p0-local-wheels/" + name;
-      runtime.FS.writeFile(path, new Uint8Array(await response.arrayBuffer()));
-      stagedWheels.push(path);
-      wheelUrls[index] = "emfs://" + path;
+    for (let offset = 0; offset < manifest.length; offset += 4) {
+      const batch = manifest.slice(offset, offset + 4);
+      const bytes = await Promise.all(batch.map(async (name, index) => {
+        const response = await fetch(wheelUrls[offset + index]);
+        if (!response.ok) throw new Error("Missing packaged wheel: " + name);
+        return new Uint8Array(await response.arrayBuffer());
+      }));
+      for (const [index, name] of batch.entries()) {
+        const path = "/p0-local-wheels/" + name;
+        runtime.FS.writeFile(path, bytes[index]);
+        stagedWheels.push(path);
+        wheelUrls[offset + index] = "emfs://" + path;
+      }
+      await yieldBoot();
     }
   }
   console.info("P0_RUNTIME: install pinned API dependencies");
@@ -69,12 +80,14 @@ async function start() {
     for (const path of stagedWheels) runtime.FS.unlink(path);
     if (stagedWheels.length) runtime.FS.rmdir("/p0-local-wheels");
   }
+  await yieldBoot();
   console.info("P0_RUNTIME: unpack original application");
   runtime.unpackArchive(archiveBytes, "zip", { extractDir: "/product" });
   runtime.FS.mkdir("/product/user");
   runtime.FS.mount(runtime.FS.filesystems.IDBFS, {}, "/product/user");
   console.info("P0_RUNTIME: reopen persistent data");
   await sync(runtime, true);
+  await yieldBoot();
   console.info("P0_RUNTIME: initialize FastAPI");
   await runtime.runPythonAsync(`
 import sys

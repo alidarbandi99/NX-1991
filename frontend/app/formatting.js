@@ -77,6 +77,9 @@ export function numberFormatter(locale, options) {
 }
 
 export function formatLocalizedNumber(value, locale, options) {
+  // Intl coerces null and empty strings to zero; that is not a measurement.
+  if (value == null || typeof value === "boolean" || (typeof value === "string" && !value.trim())
+      || (typeof value !== "bigint" && !Number.isFinite(Number(value)))) return "—";
   return numberFormatter(locale, options).format(value);
 }
 

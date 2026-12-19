@@ -230,12 +230,17 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
   const archive = button("", async()=>{
     const ticket=generation, chosen=activeLayer;
     archive.disabled=true;
+    archive.setAttribute("aria-busy", "true");
+    hint.textContent=i18n.t("status.loadingData");
     try {
       const result=await saveLayer(chosen);
       if (ticket===generation && chosen===activeLayer && result) hint.textContent=i18n.t("land."+result);
     } catch {
       if (ticket===generation && chosen===activeLayer) hint.textContent=i18n.t("land.saveFailed");
-    } finally { archive.disabled=false; }
+    } finally {
+      archive.disabled=false;
+      archive.removeAttribute("aria-busy");
+    }
   });
   archive.dataset.atlasSaveLayer="";
   const credit = document.createElement("a");

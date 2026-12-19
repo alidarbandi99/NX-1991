@@ -71,12 +71,12 @@ export function flowmeterConversionControls({ api, t, textElement, getItem }) {
     const current = () => version === generation && section.isConnected && getItem()?.fingerprint === item.fingerprint;
     try {
       const result = await api.convertFlowmeterSample({ profile: item.profile, channel: selected, raw: value,
-        ...(count === null ? {} : { pulse_count: count }) }, t("stock.failed"));
+        ...(count === null ? {} : { pulse_count: count }) }, t("industrial.stock.failed"));
       if (!current()) return;
       if (result.live_measurement !== false || result.profile_fingerprint !== item.fingerprint
           || result.channel !== selected || !Number.isFinite(result.flow_m3_h) || result.flow_m3_h < 0
           || (result.counter_volume_m3 !== null && (!Number.isFinite(result.counter_volume_m3) || result.counter_volume_m3 < 0))) {
-        throw new Error(t("stock.wiredRejected"));
+        throw new Error(t("industrial.stock.wiredRejected"));
       }
       output.textContent = t("monitor.flow") + ": " + result.flow_m3_h + " m³/h · " + t("monitor.counterTotal") + ": "
         + (result.counter_volume_m3 === null ? "—" : result.counter_volume_m3 + " m³");

@@ -1286,7 +1286,6 @@ html[data-ui-layout="mobile"] #mobileAtlas #landCrop-bank {
   min-height:0;
 }
 
-html[lang="fa"] #mobileAtlas #atlasCompactEditor{direction:rtl}
 
 #mobileAtlas #atlasCompactEditor :is(input,button){
   min-height:44px;

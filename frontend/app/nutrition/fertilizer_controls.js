@@ -1,6 +1,6 @@
 import { roundDisplaySignificant } from "../formatting.js";
 import { compactFertilizerLabel, fertilizerDisplayName, fertilizerSearchNames } from "./fertilizer_identity.js";
-import { createCombobox } from "../combobox.js";
+import { createCombobox } from "./combobox.js";
 
 export function createSearchableCombobox({ options, locale = "en", ...settings }) {
   return createCombobox({

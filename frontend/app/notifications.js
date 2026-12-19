@@ -1,4 +1,5 @@
 import { qs } from "./dom.js";
+import { localizedErrorMessage } from "../runtime/json.js";
 
 // Keep clipboard behavior identical across scientific and nutrition panels.
 export async function copyText(text, failureMessage = "Copy failed") {
@@ -43,7 +44,7 @@ export function createNotifications(i18n) {
   }
 
   function reportError(error, fallback = i18n.t("errors.unknown")) {
-    window.alert(error?.message || fallback);
+    window.alert(localizedErrorMessage(error?.message, fallback, error?.status, i18n.getLocale()));
   }
 
   function finishStartup(errors) {

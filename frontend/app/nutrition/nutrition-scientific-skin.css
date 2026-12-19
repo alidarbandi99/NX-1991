@@ -192,9 +192,6 @@
   color: var(--ag-text);
 }
 
-html[dir="rtl"] #nutritionOverview .nutrition-panel h3 > .nutrition-text {
-  margin-left: auto;
-}
 
 #nutritionOverview .nutrition-grid {
   gap: 7px;
@@ -256,11 +253,7 @@ html[dir="rtl"] #nutritionOverview .nutrition-panel h3 > .nutrition-text {
   font-size: var(--ag-type-size-12px);
 }
 
-html[dir="rtl"] #nutritionOverview .nutrition-edit {
-  order: -1;
-  margin-left: 0;
-  margin-right: auto;
-}
+
 
 #nutritionOverview .nutrition-targets {
   gap: 5px;

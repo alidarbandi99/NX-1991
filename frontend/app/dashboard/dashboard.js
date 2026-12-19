@@ -62,7 +62,7 @@ export function register({ i18n, shell }) {
     status.dataset.state = !hasTarget ? "unknown" : below || above ? "warning" : "optimal";
     status.textContent = !hasTarget ? t("unavailable") : below || above ? t("outsideTarget") : t("optimal");
     const problems = (tissueReport?.rows || []).filter(row => Number.isFinite(row.value) && ["deficient", "below", "above", "excess", "toxicity"].includes(row.status));
-    const alerts = [...(below ? [t("vpdBelow")] : above ? [t("vpdAbove")] : []), ...problems.map(row => `${t("lastTissue")}: ${row.element} · ${i18n.t("tissue." + row.status)}`)];
+    const alerts = [...(below ? [t("vpdBelow")] : above ? [t("vpdAbove")] : []), ...problems.map(row => `${t("lastTissue")}: ${row.element} · ${t("tissueStatus." + row.status)}`)];
     const count = alerts.length;
     const alertEvidence = hasTarget || tissueSummary(tissueReport?.rows).total > 0;
     q("dashboardAlertCount").textContent = formatted(alertEvidence ? count : null, 0);
@@ -276,7 +276,7 @@ export function register({ i18n, shell }) {
     q("dashboardSiteName").textContent = [record?.field?.name, record?.field?.crop].filter(Boolean).join(" · ") || "—";
     const kind = q("dashboardMapKind");
     kind.removeAttribute("data-i18n");
-    kind.textContent = imageUrl ? i18n.t("land.world") : t("noSatellite");
+    kind.textContent = imageUrl ? t("worldCover") : t("noSatellite");
     const coords = q("dashboardCoords");
     coords.removeAttribute("data-i18n");
     const box = record?.field?.box;

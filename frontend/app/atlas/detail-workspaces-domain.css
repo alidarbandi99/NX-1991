@@ -43,6 +43,6 @@ html[data-ui-layout="mobile"] :is(#landAssessmentDialog) .detail-dialog-heading 
   }
 }
 
-html[data-ui-layout="mobile"][dir="rtl"] :is(#mobileAtlasTitle) {
+html[data-ui-layout="mobile"][lang="fa"] :is(#mobileAtlasTitle) {
   line-height: var(--ag-type-leading-1d5);
 }

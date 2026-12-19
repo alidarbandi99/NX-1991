@@ -1,4 +1,4 @@
-import { validDay } from "../civil_day.js";
+import { validDay, formatRecordedTimestamp } from "../civil_day.js";
 export const climateMeasurementFields = Object.freeze([
   ["air_temp_c", "°C"], ["rh_percent", "%"], ["leaf_temp_c", "°C"],
   ["ppfd_umol_m2_s", "µmol/m²/s"], ["illuminance_lux", "lux"], ["co2_ppm", "ppm"],
@@ -40,7 +40,7 @@ export function manualReadingContext(reading) {
 export function climateImportLabel(i18n, context) {
   if (!context) return "";
   const t = key => i18n.t("science." + key);
-  return [t("climateImportedFrom"), context.zone_id, context.station_id, context.timestamp].filter(Boolean).join(" · ");
+  return [t("climateImportedFrom"), context.zone_id, context.station_id, formatRecordedTimestamp(context.timestamp, i18n.getLocale())].filter(Boolean).join(" · ");
 }
 
 // A bundle is a set of independent results, never a merged scientific diagnosis.
@@ -62,7 +62,7 @@ export function journalClimateObservations(entries) {
   }))};
 }
 
-export const climateDefaultReading = Object.freeze({
+export const legacyClimateDemoDraftSignature = Object.freeze({
   zone_id:"DEMO",air_temp_c:25,rh_percent:62,leaf_temp_c:24.7,
   ppfd_umol_m2_s:420,illuminance_lux:22680,indoor_light_spectrum:"sunlight",
   outside_temp_c:18.7,outside_rh_percent:48,outside_illuminance_lux:51840,outside_ppfd_umol_m2_s:960,

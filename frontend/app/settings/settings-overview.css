@@ -72,11 +72,6 @@
   }
 }
 
-@media screen {
-:where(html[data-ui-layout="mobile"][dir="rtl"]) #mobileSettings .rail-settings-controls > label > span {
-    direction: rtl;
-  }
-}
 
 @media screen {
 :where(html[data-ui-layout="mobile"]) #mobileSettings .rail-settings-controls :is(select, input) {

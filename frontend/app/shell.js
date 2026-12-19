@@ -109,9 +109,18 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     }
   }
 
+  function setWorkspaceLoading(loading) {
+    const status = qs("#appStartup strong");
+    if (loading) {
+      shell.setAttribute("aria-busy", "true");
+      if (status) status.textContent = i18n.t("status.loadingData");
+    } else shell.removeAttribute("aria-busy");
+    document.documentElement.toggleAttribute("data-workspace-loading", loading);
+  }
+
   function back(fallback = homeView) {
     navigationRevision++;
-    shell.removeAttribute("aria-busy");
+    setWorkspaceLoading(false);
     if (pendingHistoryTraversal) return;
     const dialog = openDialog();
     if (dialog) {
@@ -129,7 +138,7 @@ export function createShellController({ i18n, workspaces, onError = console.erro
 
   function forward() {
     navigationRevision++;
-    shell.removeAttribute("aria-busy");
+    setWorkspaceLoading(false);
     // A modal owns navigation until it has been dismissed. Never skip it
     // through an application keyboard or mouse Forward shortcut.
     if (pendingHistoryTraversal || openDialog() || (ownState()?.depth ?? 0) >= latestHistoryDepth) return;
@@ -220,20 +229,20 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     const ticket = ++navigationRevision;
     const owner = routes[nextView].owner;
     if (owner && !owner.ready && (mounted || !owner.prepared)) {
-      shell.setAttribute("aria-busy", "true");
+      setWorkspaceLoading(true);
       // Do not change visibility or create history until the real controller
       // is ready. A newer click or Back invalidates this navigation.
       return owner.activate().then(() => {
         if (ticket !== navigationRevision) return false;
-        shell.removeAttribute("aria-busy");
+        setWorkspaceLoading(false);
         return show(view, { scroll, anchor, detail, record, replace });
       }, error => {
-        if (ticket === navigationRevision) shell.removeAttribute("aria-busy");
+        if (ticket === navigationRevision) setWorkspaceLoading(false);
         onError(error);
         return false;
       });
     }
-    shell.removeAttribute("aria-busy");
+    setWorkspaceLoading(false);
     const nextAnchor = anchor ?? routes[nextView].anchor;
     const nextDetail = normalizeDetail(nextView, detail);
     const previousView = currentView;
@@ -282,6 +291,24 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     return true;
   }
 
+  function refreshNavigation() {
+    if (!Object.keys(routes).length) return;
+    for (const node of qsa("[data-workspace-owner]:not([data-owner-declaration])")) {
+      if (!available(node.dataset.workspaceOwner)) {
+        node.hidden = true;
+        node.classList.add("is-hidden");
+        node.inert = true;
+      }
+    }
+    for (const button of qsa("[data-route-view], [data-route-owner], [data-shell-view]")) {
+      const target = button.dataset.shellView ? [button.dataset.shellView] : navigationTarget(button, homeView);
+      if (target ? !available(target[0]) : !available(button.dataset.routeOwner)) {
+        button.hidden = true;
+        button.setAttribute("aria-disabled", "true");
+      }
+    }
+  }
+
   function mount({ version = "" } = {}) {
     // The single shell owns history and input once per document. A repeated
     // startup call must not register another handler or reset the user's state.
@@ -310,40 +337,11 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     homeView = Object.keys(routes).find(view => routes[view].home && routes[view].owner?.prepared) ?? (available("modules") ? "modules" : Object.keys(routes)[0]);
     currentView = homeView;
     currentAnchor = routes[homeView]?.anchor;
-    const targetFor = button => navigationTarget(button, homeView);
-    for (const node of qsa("[data-workspace-owner]")) {
-      if (!available(node.dataset.workspaceOwner)) {
-        node.hidden = true;
-        node.classList.add("is-hidden");
-        node.inert = true;
-      }
-    }
-    for (const button of qsa("[data-route-view], [data-route-owner]")) {
-      const target = targetFor(button);
-      if (target ? !available(target[0]) : !available(button.dataset.routeOwner)) {
-        button.hidden = true;
-        button.setAttribute("aria-disabled", "true");
-      }
-    }
+    refreshNavigation();
     document.addEventListener("click", event => {
-      const button = event.target.closest("[data-route-view]");
+      const button = event.target.closest("[data-route-view], [data-shell-view], [data-workspace-jump]");
       if (!button || button.hidden || button.disabled || event.defaultPrevented) return;
-      const target = targetFor(button);
-      if (!target || !available(target[0])) return;
-      show(...target);
-    });
-    document.addEventListener("keydown", event => {
-      if ((event.key === "Enter" || event.key === " ") && event.target.matches('[role="button"]:is([data-route-view], [data-route-owner])')) {
-        event.preventDefault(); event.target.click();
-      }
-    });
-    if (appVersion) appVersion.textContent = version ? `v${version}` : "";
-    qsa("[data-shell-view]").forEach((button) => {
-      if (!available(button.dataset.shellView)) button.hidden = true;
-      else button.addEventListener("click", () => show(button.dataset.shellView));
-    });
-    qsa("[data-workspace-jump]").forEach((button) => {
-      button.addEventListener("click", () => {
+      if (button.dataset.workspaceJump) {
         const target = document.getElementById(button.dataset.workspaceJump);
         if (!target) return;
         const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
@@ -351,8 +349,17 @@ export function createShellController({ i18n, workspaces, onError = console.erro
         if (!target.matches("button, input, select, textarea, a[href]")) target.tabIndex = -1;
         target.scrollIntoView({ behavior, block: "center" });
         target.focus({ preventScroll: true });
-      });
+        return;
+      }
+      const target = button.dataset.routeView ? navigationTarget(button, homeView) : [button.dataset.shellView];
+      if (target && available(target[0])) show(...target);
     });
+    document.addEventListener("keydown", event => {
+      if ((event.key === "Enter" || event.key === " ") && event.target.matches('[role="button"]:is([data-route-view], [data-route-owner])')) {
+        event.preventDefault(); event.target.click();
+      }
+    });
+    if (appVersion) appVersion.textContent = version ? `v${version}` : "";
     if (homeView) {
       show(homeView, { scroll: false, record: false });
       writeHistory(homeView, currentAnchor, null, { replace: true, reset: true });
@@ -389,6 +396,8 @@ export function createShellController({ i18n, workspaces, onError = console.erro
   return {
     isActive(view) { return currentView === view; },
     mount,
+    refreshNavigation,
+    setVersion(version) { if (appVersion) appVersion.textContent = version ? `v${version}` : ""; },
     back,
     available,
     show,

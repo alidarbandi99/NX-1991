@@ -5,11 +5,6 @@ from contextlib import contextmanager
 from typing import Any, Iterator
 
 from fastapi import HTTPException
-from pydantic import Field
-
-
-def omit_absent_result() -> Any:
-    return Field(default=None, exclude_if=lambda value: value is None)
 
 
 @contextmanager

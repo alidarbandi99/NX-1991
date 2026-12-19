@@ -518,10 +518,6 @@
     --module-ink: var(--ag-violet);
   }
 
-  [dir="rtl"] .dash-module-card span {
-    direction: rtl;
-    text-align: right;
-  }
 }
 
 @media screen {

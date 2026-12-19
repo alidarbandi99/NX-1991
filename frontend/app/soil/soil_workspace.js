@@ -1,7 +1,7 @@
 import { workspaceRoutes } from "./routes.js";
 import "../../i18n/soil/i18n_register.js";
 import { batchLabel } from "./batch_credit_labels.js";
-import { batchCredits } from "../../runtime/data_contract.js";
+import { numericDocument } from "../../runtime/data_contract.js";
 import { parseAssayInput } from "../formatting.js";
 import { storageGet, storageSet } from "../storage.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
@@ -293,7 +293,10 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
         const mass = mineral_inventory.kg_n_per_ha?.[source];
         if (typeof mass === "number" && mass > 0) grams[source] = mass * area * fraction * 1000;
       }
-      downloadJson(batchCredits(grams), "soil-batch-credit.json");
+      // The Soil owner exports its reviewed nitrogen inventory. Nutrition
+      // interprets legacy nitrogen labels only when the user imports the file.
+      if (Object.values(grams).some(mass => !(mass > 0) || !Number.isFinite(mass))) throw new Error(t("invalid"));
+      downloadJson(numericDocument(grams, "element-batch-credit-v1", "grams"), "soil-batch-credit.json");
     } catch { q("soilStatus").textContent = t("invalid"); }
   });
   q("soilExport").addEventListener("click", () => soilReport && downloadJson(soilReport, "agrinest-nutrilab-soil-report.json"));

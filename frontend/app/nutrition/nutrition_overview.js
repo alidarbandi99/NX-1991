@@ -1,6 +1,6 @@
 import { byId as q } from "../element_lookup.js";
 import { createNutritionCards } from "./nutrition_cards.js";
-import { bindPanelKeyboard, createPanelContent } from "../panel.js";
+import { bindPanelKeyboard, createPanelContent } from "./panel.js";
 import { createNutritionWaterViews } from "./nutrition_water_view.js";
 import { cropKeys, targetKey, isCompact, presentationFor, normalizeNutritionDetail } from "./nutrition_routes.js";
 import { createElement as node, createButton, commitControlEdit } from "../dom.js";

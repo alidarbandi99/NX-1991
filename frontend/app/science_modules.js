@@ -1,15 +1,71 @@
 // Only public entry points are discoverable. Missing owners are skipped before
 // import. A broken dependency in an installed entry remains a visible error.
 
-// Installed owners supply their own HTML.
+// A generated catalogue contains only public navigation contributions and
+// declarations. The private HTML is fetched once, immediately before activation.
+const previewOwners = new Set();
+const mountedOwners = new Set();
+const isPreviewSlot = name => name === "module-directory" || name === "bottom-navigation" || name.startsWith("dashboard-");
+const validModuleName = name => /^[a-z][a-z0-9_-]*$/.test(name);
+const validEntry = entry => /^[a-z][a-z0-9_-]*\.js$/.test(entry);
+
+function insertContribution(fragment, slot, order) {
+  if (!slot) return;
+  const preceding = Array.from(slot.parentElement.children).find(node =>
+    node.dataset.ownerInsertionSlot === slot.dataset.ownerSlot &&
+    Number(node.dataset.ownerInsertionOrder) > order);
+  for (const node of fragment.children) {
+    node.dataset.ownerInsertionSlot = slot.dataset.ownerSlot;
+    node.dataset.ownerInsertionOrder = String(order);
+  }
+  (preceding ?? slot).before(fragment);
+}
+
+function installContributions(content, skipPreview = false, previewOnly = false) {
+  const toolsSlot = document.querySelector("template[data-context-tools-slot]");
+  for (const tool of content.querySelectorAll("template[data-owner-context-tool]")) {
+    if (!skipPreview && toolsSlot) toolsSlot.before(tool.content);
+    tool.remove();
+  }
+  const slots = new Map(Array.from(document.querySelectorAll("template[data-owner-slot]"), node => [node.dataset.ownerSlot, node]));
+  for (const fragment of content.querySelectorAll("template[data-owner-target]")) {
+    const name = fragment.dataset.ownerTarget;
+    if (!(skipPreview && isPreviewSlot(name)) && (!previewOnly || isPreviewSlot(name))) {
+      insertContribution(fragment.content, slots.get(name), Number(fragment.dataset.ownerOrder || 0));
+    }
+    fragment.remove();
+  }
+}
+
+export function mountStartupNavigation(manifest) {
+  const slot = document.querySelector("template[data-discovered-workspaces]");
+  if (!slot || manifest?.schema !== 2) return;
+  for (const name of manifest.domains) {
+    if (mountedOwners.has(name) || previewOwners.has(name)) continue;
+    const spec = manifest.owners?.[name];
+    if (!spec || !validModuleName(name) || spec.declaration?.["data-module-name"] !== name) continue;
+    // Inert declaration for settings navigation; never creates a real private workspace.
+    const descriptor = document.createElement("template");
+    descriptor.dataset.ownerDeclaration = "";
+    for (const [key, value] of Object.entries(spec.declaration)) {
+      if (key === "id") descriptor.dataset.moduleId = value;
+      else if (key.startsWith("data-") && value != null) descriptor.setAttribute(key, value);
+    }
+    slot.before(descriptor);
+    const fragment = document.createElement("template");
+    fragment.innerHTML = (spec.navigation || []).join("");
+    installContributions(fragment.content, false, true);
+    previewOwners.add(name);
+  }
+}
+
 export async function mountDiscoveredWorkspaces(domains) {
   const slot = document.querySelector("template[data-discovered-workspaces]");
   if (!slot) return [];
   if (!Array.isArray(domains)) throw new Error("Missing installed domain catalogue");
-  const installed = new Set(Array.from(document.querySelectorAll("[data-module-name]"), node => node.dataset.moduleName));
-  const names = [...new Set(domains)].filter(name => !installed.has(name));
+  const names = [...new Set(domains)].filter(name => !mountedOwners.has(name));
   const results = await Promise.allSettled(names.map(async name => {
-    if (typeof name !== "string" || !/^[a-z][a-z0-9_-]*$/.test(name)) throw new Error("Invalid domain name");
+    if (typeof name !== "string" || !validModuleName(name)) throw new Error("Invalid domain name");
     const response = await fetch(new URL(`./${name}/workspace.html`, import.meta.url));
     if (!response.ok) throw new Error(`Missing workspace HTML: ${name}`);
     const fragment = document.createElement("template");
@@ -18,66 +74,104 @@ export async function mountDiscoveredWorkspaces(domains) {
     if (roots.length !== 1 || roots[0].dataset.moduleName !== name || !roots[0].id) {
       throw new Error(`Invalid workspace declaration: ${name}`);
     }
-    return fragment.content;
+    // Do not present the approved owner layout until its requested style
+    // resources settle. Attach listeners before connecting the fragment.
+    const styles = [...fragment.content.querySelectorAll('link[rel="stylesheet"]')].map(link =>
+      new Promise(resolve => {
+        const finish = loaded => {
+          clearTimeout(deadline);
+          link.removeEventListener("load", success);
+          link.removeEventListener("error", failure);
+          resolve(loaded);
+        };
+        const success = () => finish(true);
+        const failure = () => finish(false);
+        // A stalled or unavailable resource must not freeze every workspace.
+        const deadline = setTimeout(failure, 10000);
+        link.addEventListener("load", success, { once: true });
+        link.addEventListener("error", failure, { once: true });
+      }));
+    return { name, content: fragment.content, styles };
   }));
-  const toolsSlot = document.querySelector("template[data-context-tools-slot]");
-  const contributions = [];
+  // Insert all roots before contributions, so slots declared by the home are
+  // available no matter the order of installed owners.
   for (const result of results) {
     if (result.status !== "fulfilled") continue;
-    for (const tool of result.value.querySelectorAll("template[data-owner-context-tool]")) {
-      if (toolsSlot) toolsSlot.before(tool.content);
-      tool.remove();
+    const { name, content } = result.value;
+    const contributions = document.createDocumentFragment();
+    for (const template of [...content.querySelectorAll("template[data-owner-target], template[data-owner-context-tool]")]) {
+      contributions.append(template);
     }
-    for (const fragment of result.value.querySelectorAll("template[data-owner-target]")) {
-      contributions.push({ slotName: fragment.dataset.ownerTarget, content: fragment.content, order: Number(fragment.dataset.ownerOrder || 0) });
-      fragment.remove();
-    }
-    slot.before(result.value);
+    slot.before(content);
+    result.value.contributions = contributions;
+    mountedOwners.add(name);
+    const stub = [...document.querySelectorAll("template[data-owner-declaration]")].find(node => node.dataset.moduleName === name);
+    stub?.remove();
   }
-  contributions.sort((a, b) => a.order - b.order);
-  const slots = new Map(Array.from(document.querySelectorAll("template[data-owner-slot]"), node => [node.dataset.ownerSlot, node]));
-  for (const { slotName, content } of contributions) slots.get(slotName)?.before(content);
+  for (const result of results) {
+    if (result.status === "fulfilled") {
+      installContributions(result.value.contributions, previewOwners.has(result.value.name));
+    }
+  }
+  await Promise.all(results.filter(result => result.status === "fulfilled").map(async result => {
+    const loaded = await Promise.all(result.value.styles);
+    if (loaded.includes(false)) console.warn("Owner stylesheet unavailable", result.value.name);
+  }));
   return results;
+}
+
+// Owners may defer their existing per-language banks as well as their HTML.
+export async function prepareOwnerCatalog(url) {
+  const catalog = await import(url.href);
+  await catalog.prepareCatalog?.();
 }
 
 // The owner catalogs and navigation metadata are lightweight. The private
 // controller graph is imported exactly once, on explicit activation.
-const validModuleName = name => /^[a-z][a-z0-9_-]*$/.test(name);
-const validEntry = entry => /^[a-z][a-z0-9_-]*\.js$/.test(entry);
 export async function discoverWorkspaces(domains, context, onError) {
   const declarations = Array.from(document.querySelectorAll(
     "[data-module-name][data-module-entry][data-module-services][data-module-route-entry]"
   ));
   return Promise.allSettled(declarations.map(async node => {
     const { moduleName: name, moduleEntry: entry, moduleRouteEntry: routeEntry,
-      moduleServices, moduleHome, moduleStartup } = node.dataset;
+      moduleServices, moduleHome } = node.dataset;
     if (domains && !domains.includes(name)) return null;
-    if (!node.id || !validModuleName(name) || !validEntry(entry) || !validEntry(routeEntry)) {
+    if (!(node.id || node.dataset.moduleId) || !validModuleName(name) || !validEntry(entry) || !validEntry(routeEntry)) {
       throw new Error("Invalid installed workspace declaration");
     }
     const routeUrl = new URL("./" + name + "/" + routeEntry, import.meta.url);
     const catalogUrl = new URL("../i18n/" + name + "/i18n_register.js", import.meta.url);
-    const [{ workspaceRoutes }] = await Promise.all([import(routeUrl.href), import(catalogUrl.href)]);
+    const { workspaceRoutes, startEnvironment } = await import(routeUrl.href);
     if (!workspaceRoutes || typeof workspaceRoutes !== "object") throw new Error("Missing owner routes: " + name);
     const url = new URL("./" + name + "/" + entry, import.meta.url);
-    let controller, preparing, starting, activating, ready = false;
+    const services = moduleServices.split(/\s+/);
+    const scoped = Object.freeze(Object.fromEntries(services.map(service => {
+      if (!(service in context)) throw new Error(name + ": missing service " + service);
+      return [service, context[service]];
+    })));
+    let controller, preparing, starting, activating, bootstrapping, ready = false;
     const owner = {
       name,
       routes: workspaceRoutes,
-      eager: moduleHome === "true" || moduleStartup === "preferences",
+      eager: moduleHome === "true",
+      bootstrap() {
+        if (typeof startEnvironment !== "function") return;
+        return bootstrapping ??= Promise.resolve().then(() => startEnvironment(scoped));
+      },
       get prepared() { return Boolean(controller); },
       get ready() { return ready; },
       prepare() {
         return preparing ??= (async () => {
+          globalThis.performance?.mark?.("agrinest:owner:" + name + ":mount-start");
+          await prepareOwnerCatalog(catalogUrl);
+          const mounted = await mountDiscoveredWorkspaces([name]);
+          if (mounted[0]?.status === "rejected") throw mounted[0].reason;
+          context.shell.refreshNavigation();
+          globalThis.performance?.mark?.("agrinest:owner:" + name + ":mounted");
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":import");
           const { register } = await import(url.href);
           if (typeof register !== "function") throw new Error("Missing workspace entry: " + name);
-          const services = moduleServices.split(/\s+/);
-          const scoped = Object.fromEntries(services.map(service => {
-            if (!(service in context)) throw new Error(name + ": missing service " + service);
-            return [service, context[service]];
-          }));
-          controller = register(Object.freeze(scoped));
+          controller = register(scoped);
           if (!controller) throw new Error("Invalid owner registration: " + name);
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":registered");
         })();
@@ -85,6 +179,7 @@ export async function discoverWorkspaces(domains, context, onError) {
       start() {
         return starting ??= (async () => {
           await owner.prepare();
+          await owner.bootstrap();
           const result = await controller.start?.();
           ready = true;
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":ready");

@@ -51,7 +51,7 @@ export function diagnosticWarningLines(result, t, formatNutrient, { farmerReport
     if (warning.code === "targets_incompatible") continue;
     lines.push(t(`solver.diagnostic.${warning.code}`, {
       element: warning.element ?? warning.phase ?? "",
-      amount: formatNutrient(warning.amount_mg_per_l ?? warning.ph ?? warning.meq_per_l ?? warning.limit_mg_per_l ?? 0),
+      amount: formatNutrient(warning.amount_mg_per_l ?? warning.ph ?? warning.meq_per_l ?? warning.limit_mg_per_l ?? null),
 
     }));
   }

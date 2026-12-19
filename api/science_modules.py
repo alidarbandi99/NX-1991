@@ -22,8 +22,8 @@ def local_runtime_packages_for(method: str, url: str) -> str:
         return "[]"
     path = unquote(parsed.path)
     packages = set()
-    for route, requirements in local_package_routes:
-        if method in route.methods and route.path_regex.fullmatch(path):
+    for route, declared_method, requirements in local_package_routes:
+        if method == declared_method and route.path_regex.fullmatch(path):
             packages.update(requirements)
     return json.dumps(sorted(packages))
 
@@ -46,7 +46,8 @@ for package in sorted(Path(__file__).parent.iterdir()):
             owner_router, protected, automation, initialize = registration()
             _register(owner.DOMAIN_NAME, owner_router, protected)
             automation_routes.update(automation)
-            initializers.append(initialize)
+            if initialize is not None:
+                initializers.append(initialize)
         else:
             _register(owner.DOMAIN_NAME, owner.DOMAIN_ROUTER if hasattr(owner, "DOMAIN_ROUTER") else owner.router, owner.SESSION_PREFIXES)
             automation_routes.update(getattr(owner, "AUTOMATION_ROUTES", ()))
@@ -54,8 +55,14 @@ for package in sorted(Path(__file__).parent.iterdir()):
                 initializers.append(owner.INITIALIZER)
         native_only_routes.update(getattr(owner, "NATIVE_ONLY_ROUTES", ()))
         requirements = getattr(owner, "LOCAL_RUNTIME_PACKAGES", ())
-        if requirements:
+        route_requirements = getattr(owner, "LOCAL_RUNTIME_PACKAGE_ROUTES", {})
+        if requirements or route_requirements:
             registered = owner_router if registration else (owner.DOMAIN_ROUTER if hasattr(owner, "DOMAIN_ROUTER") else owner.router)
             for route in registered.routes:
                 if hasattr(route, "methods") and hasattr(route, "path_regex"):
-                    local_package_routes.append((route, requirements))
+                    # A package owner can refine its declaration by exact
+                    # method and canonical path without leaking private routes.
+                    for method in route.methods:
+                        packages = route_requirements.get((method, route.path), requirements)
+                        if packages:
+                            local_package_routes.append((route, method, packages))

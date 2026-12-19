@@ -6,7 +6,7 @@ import { createNotifications } from "./notifications.js";
 import { createShellController } from "./shell.js";
 import { mountSolarCalendar } from "./solar_calendar.js";
 import { createDisplayUnits } from "./units.js";
-import { discoverWorkspaces, mountDiscoveredWorkspaces } from "./science_modules.js";
+import { discoverWorkspaces, mountDiscoveredWorkspaces, mountStartupNavigation, prepareOwnerCatalog } from "./science_modules.js";
 
 const notifications = createNotifications(i18n);
 let startupControllersReady = false;
@@ -52,14 +52,14 @@ async function firstPaintPreview() {
     const response = await fetch(new URL("../workspace-startup.json", import.meta.url));
     if (!response.ok) return;
     const manifest = await response.json();
-    if (manifest.schema !== 1 || !Array.isArray(manifest.domains) || !manifest.domains.every(name => typeof name === "string" && /^[a-z][a-z0-9_-]*$/.test(name))) return;
+    if (![1, 2].includes(manifest.schema) || !Array.isArray(manifest.domains) || !manifest.domains.every(name => typeof name === "string" && /^[a-z][a-z0-9_-]*$/.test(name))) return;
     if (typeof manifest.home !== "string" || !manifest.domains.includes(manifest.home)) return manifest;
+    await prepareOwnerCatalog(new URL("../i18n/" + manifest.home + "/i18n_register.js", import.meta.url));
     await mountDiscoveredWorkspaces([manifest.home]);
+    mountStartupNavigation(manifest);
     const root = Array.from(document.querySelectorAll("[data-module-name][data-module-home]"))
       .find(node => node.dataset.moduleName === manifest.home);
     if (!root) return manifest;
-    // Load only the declared home's translation registration, not its heavy entry graph.
-    await import(new URL("../i18n/" + manifest.home + "/i18n_register.js", import.meta.url).href);
     document.querySelector(".app-shell").dataset.workspace = root.dataset.workspaceOwner || manifest.home;
     showStartupSurfaces();
     // Two frame callbacks permit a real painted frame before requesting Python.
@@ -83,14 +83,12 @@ async function init() {
     notifications.reportError(error, message);
   }
   const startupManifest = await firstPaintPreview();
-  const [info, definitions] = await Promise.all([
-    api.fetchAppInfo().catch(failed),
-    api.fetchUnitDefinitions(i18n.t("errors.loadUnitSchema")).catch(failed),
-  ]);
-  mark("agrinest:app-info-ready");
-  const domains = Array.isArray(info?.domains) ? info.domains : startupManifest?.domains;
-  const display = createDisplayUnits(definitions);
-  const mounted = await mountDiscoveredWorkspaces(domains).catch(error => { failed(error); return []; });
+  // Fall back to the live catalogue only if the generated metadata is absent.
+  const info = startupManifest ?? await api.fetchAppInfo();
+  const domains = info.domains;
+  const display = createDisplayUnits(startupManifest?.units);
+  mountStartupNavigation(startupManifest);
+  const mounted = startupManifest?.schema === 2 ? [] : await mountDiscoveredWorkspaces(domains).catch(error => { failed(error); return []; });
   for (const item of mounted) if (item.status === "rejected") failed(item.reason);
   mark("agrinest:workspaces-mounted");
   const workspaces = [];
@@ -101,8 +99,8 @@ async function init() {
     if (item.value) workspaces.push(item.value);
   }
   mark("agrinest:workspace-declarations-loaded");
-  // Home and the preference owner are the only startup controllers. The
-  // latter restores actual display preferences before any scientific UI opens.
+  // Only the home owner mounts at startup; optional environment hooks restore
+  // public preferences without loading their private HTML or controllers.
   const eager = workspaces.filter(owner => owner.eager);
   const prepared = await Promise.allSettled(eager.map(owner => owner.prepare()));
   prepared.forEach((result, index) => {
@@ -113,10 +111,25 @@ async function init() {
     }
   });
   shell.mount({ version: info?.version });
-  showStartupSurfaces();
   mountSolarCalendar(i18n);
   i18n.onLocaleChange(notifications.refreshApiStatus);
-  const started = await Promise.allSettled(eager.filter(owner => owner.prepared).map(owner => owner.start()));
+  startupControllersReady = true;
+  finishStartupSurfaces();
+  mark("agrinest:shell-interactive");
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const liveMetadata = Promise.all([
+    api.fetchAppInfo().then(live => {
+      shell.setVersion(live.version);
+      mark("agrinest:app-info-ready");
+      mark("agrinest:engine-ready");
+    }).catch(failed),
+    api.fetchUnitDefinitions(i18n.t("errors.loadUnitSchema")).then(display.configure).catch(failed),
+  ]);
+  const started = await Promise.allSettled([
+    ...eager.filter(owner => owner.prepared).map(owner => owner.start()),
+    ...workspaces.filter(owner => !owner.eager).map(owner => owner.bootstrap()),
+  ]);
+  await liveMetadata;
   const pending = [];
   for (const result of started) {
     if (result.status === "rejected") failed(result.reason);
@@ -127,10 +140,8 @@ async function init() {
     }
   }
   mark("agrinest:eager-controllers-ready");
-  startupControllersReady = true;
-  // Navigation depends only on mounted controllers. Background results
-  // still contribute to the public readiness indicator.
-  finishStartupSurfaces();
+  // Navigation is already interactive. Do not reset another owner's
+  // visible loading state while background startup requests finish.
   for (const result of await Promise.allSettled(pending)) {
     if (result.status === "rejected") failed(result.reason);
     else errors.push(...result.value);

@@ -3,16 +3,16 @@ import { industrialError } from "./industrial_display.js";
 // Explicit offline simulation; never connects to a PLC or commits a profile.
 export function virtualWiredControls({ api, t, textElement, request, panel, equipmentProfileCurrent }) {
   const section = document.createElement("details");
-  section.append(textElement("summary", t("stock.virtualWired")));
+  section.append(textElement("summary", t("industrial.stock.virtualWired")));
   const channel = document.createElement("select");
   channel.id = "stockVirtualWiredChannel";
-  channel.setAttribute("aria-label", t("stock.virtualWired"));
+  channel.setAttribute("aria-label", t("industrial.stock.virtualWired"));
   const words = document.createElement("input");
   words.type = "text";
   words.id = "stockVirtualWiredWords";
   words.className = "input-field";
-  words.setAttribute("aria-label", t("stock.virtualWiredHint"));
-  const button = textElement("button", t("stock.virtualWired"), "btn btn--outline");
+  words.setAttribute("aria-label", t("industrial.stock.virtualWiredHint"));
+  const button = textElement("button", t("industrial.stock.virtualWired"), "btn btn--outline");
   button.type = "button";
   button.id = "stockVirtualWiredRun";
   const output = textElement("pre", "");
@@ -59,7 +59,7 @@ export function virtualWiredControls({ api, t, textElement, request, panel, equi
     const entered = words.value.trim().replace(/[۰-۹٠-٩]/g, digit =>
       String(digit.charCodeAt(0) - (digit.charCodeAt(0) >= 1776 ? 1776 : 1632))).split(/\s+/);
     if (!entered.every(value => /^\d+$/.test(value) && Number(value) <= 65535)) {
-      output.textContent = t("stock.virtualWiredHint");
+      output.textContent = t("industrial.stock.virtualWiredHint");
       return;
     }
     const current = ++generation;
@@ -68,18 +68,18 @@ export function virtualWiredControls({ api, t, textElement, request, panel, equi
       const result = await api.previewModbusRead({
         profile, channel: channel.value, transaction_id: current % 65536,
         virtual_register_words: entered.map(Number),
-      }, t("stock.failed"));
+      }, t("industrial.stock.failed"));
       if (current !== generation || !section.isConnected || eligibleProfile() !== profile) return;
       if (result.simulated !== true || result.live_measurement !== false || result.hardware_command !== false
-          || result.authorization !== "not_authorized") throw new Error(t("stock.wiredRejected"));
-      output.textContent = t("stock.virtualWired") + "\n" + JSON.stringify(result, null, 2);
+          || result.authorization !== "not_authorized") throw new Error(t("industrial.stock.wiredRejected"));
+      output.textContent = t("industrial.stock.virtualWired") + "\n" + JSON.stringify(result, null, 2);
     } catch (error) {
       if (current === generation && section.isConnected && eligibleProfile() === profile) output.textContent = industrialError(t, error);
     } finally {
       if (current === generation) button.disabled = !canPreview();
     }
   });
-  section.append(textElement("p", t("stock.virtualWiredHint"), "hint"), channel, words, button, output);
+  section.append(textElement("p", t("industrial.stock.virtualWiredHint"), "hint"), channel, words, button, output);
   invalidate();
   return { section, invalidate, refresh, captureDraft: () => ({ channel: channel.value, words: words.value, open: section.open }) };
 }

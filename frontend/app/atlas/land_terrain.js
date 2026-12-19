@@ -1,3 +1,4 @@
+import { loadAtlasVendors } from "./land_raster.js";
 import { fetchExternal } from "../../runtime/external.js";
 // Display-only terrain adapter. Actual Mapzen/AWS Terrarium height data and
 // the native Sentinel-2 true-colour image; never used for nutrient or index calculations.
@@ -51,6 +52,7 @@ async function terrainPixels(url,signal){
   }finally{bitmap.close();}
 }
 export async function downloadTerrainMesh(grid){
+  await loadAtlasVendors(["proj4"]);
   if(typeof globalThis.proj4!=="function"||typeof globalThis.createImageBitmap!=="function")throw invalid();
   const mesh=terrainMeshLocations(grid,globalThis.proj4);
   const urls=[...new Set(mesh.points.map(p=>p.tile.url))];

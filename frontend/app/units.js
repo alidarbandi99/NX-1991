@@ -75,6 +75,7 @@ export function createDisplayUnits(definitions) {
   }
   configure(definitions);
   return {
+    configure,
     get volumeUnit() { return volumeUnit; },
     get solidDoseUnit() { return solidDoseUnit; },
     get liquidDoseUnit() { return liquidDoseUnit; },
