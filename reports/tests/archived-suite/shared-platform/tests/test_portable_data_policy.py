@@ -59,6 +59,7 @@ def test_portable_layout_uses_shipped_catalog_and_user_overlay(
     assert not nutrition_paths.user_fertilizers_path(tmp_path).exists()
 
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    monkeypatch.setattr(nutrition_paths, "app_root", lambda: tmp_path)
 
     ferts = load_fertilizers()
     assert "Test" in ferts
@@ -112,10 +113,10 @@ def test_portable_layout_prunes_copied_defaults_and_preserves_user_yaml(tmp_path
 
     layout = nutrition_paths.ensure_portable_layout(tmp_path)
 
-    assert not copied_water.exists()
+    assert copied_water.read_bytes() == shipped_water.read_bytes()
     assert not copied_target.exists()
     assert edited_recipe.exists()
-    assert list(layout.water_profiles.iterdir()) == []
+    assert list(layout.water_profiles.iterdir()) == [copied_water]
     assert list(layout.nutrient_solutions.iterdir()) == []
     assert nutrition_paths.default_recipe_path(tmp_path) == edited_recipe
 
@@ -128,6 +129,7 @@ def test_merged_catalog_is_sorted_after_user_overrides(
     _write_fertilizers_csv(shipped_csv, [("Zulu", 0.1), ("Bravo", 0.2)])
     _write_fertilizers_csv(nutrition_paths.user_fertilizer_overrides_path(tmp_path), [("Alpha", 0.3)])
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    monkeypatch.setattr(nutrition_paths, "app_root", lambda: tmp_path)
 
     assert list(load_fertilizers()) == ["Alpha", "Bravo", "Zulu"]
 
@@ -142,6 +144,7 @@ def test_overlay_save_restores_overrides_when_disabled_write_fails(
     _write_fertilizers_csv(overrides_path, [("Previous Custom", 0.4)])
     previous_overrides = overrides_path.read_text(encoding="utf-8")
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    monkeypatch.setattr(nutrition_paths, "app_root", lambda: tmp_path)
 
     def fail_disabled_write(_names: list[str], _path: Path) -> None:
         raise OSError("disabled write failed")
@@ -171,6 +174,7 @@ def test_legacy_user_fertilizers_migrates_custom_rows_and_accepts_shipped_update
     _write_fertilizers_csv(shipped_csv, [("Existing", 0.2), ("New Shipped", 0.4)])
     _write_fertilizers_csv(nutrition_paths.user_fertilizers_path(tmp_path), [("Existing", 0.1), ("User Custom", 0.5)])
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    monkeypatch.setattr(nutrition_paths, "app_root", lambda: tmp_path)
 
     ferts = load_fertilizers()
 
@@ -198,6 +202,7 @@ def test_pre_liquid_user_fertilizers_migrate_without_blocking_startup(
         ],
     )
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    monkeypatch.setattr(nutrition_paths, "app_root", lambda: tmp_path)
 
     fertilizers = load_fertilizers()
 
@@ -232,6 +237,7 @@ def test_legacy_migration_uses_shipped_replace_aliases_to_avoid_duplicates(
     )
     _write_fertilizers_csv(nutrition_paths.user_fertilizers_path(tmp_path), [("Old Name", 0.1), ("User Custom", 0.5)])
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    monkeypatch.setattr(nutrition_paths, "app_root", lambda: tmp_path)
 
     ferts = load_fertilizers()
 
@@ -254,7 +260,7 @@ def test_untouched_legacy_nutrient_solution_is_removed_to_use_shipped_default(
     shipped.write_bytes(b"name: Refreshed\nsource: cited\n")
     user.write_bytes(legacy_bytes.replace(b"\n", b"\r\n"))
     monkeypatch.setattr(
-        paths,
+        nutrition_paths,
         "LEGACY_NUTRIENT_SOLUTION_HASHES",
         {filename: sha256(legacy_bytes).hexdigest()},
     )
@@ -262,7 +268,7 @@ def test_untouched_legacy_nutrient_solution_is_removed_to_use_shipped_default(
     nutrition_paths._prune_redundant_yaml_overrides(
         shipped.parent,
         user.parent,
-        paths.LEGACY_NUTRIENT_SOLUTION_HASHES,
+        nutrition_paths.LEGACY_NUTRIENT_SOLUTION_HASHES,
     )
 
     assert not user.exists()
@@ -281,7 +287,7 @@ def test_edited_legacy_nutrient_solution_is_not_overwritten(
     shipped.write_bytes(b"name: Refreshed\nsource: cited\n")
     user.write_bytes(b"name: User edit\nsource: custom\n")
     monkeypatch.setattr(
-        paths,
+        nutrition_paths,
         "LEGACY_NUTRIENT_SOLUTION_HASHES",
         {filename: sha256(b"name: Legacy\nsource: old\n").hexdigest()},
     )
@@ -289,7 +295,7 @@ def test_edited_legacy_nutrient_solution_is_not_overwritten(
     nutrition_paths._prune_redundant_yaml_overrides(
         shipped.parent,
         user.parent,
-        paths.LEGACY_NUTRIENT_SOLUTION_HASHES,
+        nutrition_paths.LEGACY_NUTRIENT_SOLUTION_HASHES,
     )
 
     assert user.read_bytes() == b"name: User edit\nsource: custom\n"
@@ -301,7 +307,7 @@ def test_layered_yaml_path_rejects_directory_escape(tmp_path: Path, filename: st
         nutrition_paths.resolve_layered_yaml_path(
             filename,
             nutrition_paths.user_water_profiles_dir(tmp_path),
-            paths.shipped_water_profiles_dir(tmp_path),
+            (tmp_path / "data" / "water_profiles"),
         )
 
 
@@ -312,16 +318,21 @@ def test_layered_yaml_path_rejects_absolute_path(tmp_path: Path) -> None:
         nutrition_paths.resolve_layered_yaml_path(
             str(outside),
             nutrition_paths.user_water_profiles_dir(tmp_path),
-            paths.shipped_water_profiles_dir(tmp_path),
+            (tmp_path / "data" / "water_profiles"),
         )
 
 
-def test_water_profile_name_resolves_only_layered_profiles(tmp_path: Path) -> None:
-    shipped = paths.shipped_water_profiles_dir(tmp_path)
+def test_water_profile_name_resolves_only_personal_profiles(tmp_path: Path) -> None:
+    shipped = (tmp_path / "data" / "water_profiles")
     shipped.mkdir(parents=True)
     expected = shipped / "default.yml"
     expected.write_text("name: Default\nmg_per_l: {}\n", encoding="utf-8")
 
-    assert nutrition_paths.resolve_water_profile_name("default", tmp_path) == expected
+    personal = nutrition_paths.user_water_profiles_dir(tmp_path)
+    personal.mkdir(parents=True)
+    assert nutrition_paths.resolve_water_profile_name("default", tmp_path) == personal / "default.yml"
+    assert not (personal / "default.yml").exists()
+    (personal / "default.yml").write_bytes(expected.read_bytes())
+    assert nutrition_paths.resolve_water_profile_name("default", tmp_path) == personal / "default.yml"
     with pytest.raises(ValueError, match="configured directory"):
         nutrition_paths.resolve_water_profile_name("../outside", tmp_path)

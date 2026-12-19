@@ -140,6 +140,7 @@ export async function mountDiscoveredWorkspaces(domains) {
           if (settled) return;
           settled = true;
           clearTimeout(deadline);
+          clearInterval(cachedCheck);
           link.removeEventListener("load", success);
           link.removeEventListener("error", failure);
           resolve(loaded);
@@ -148,6 +149,13 @@ export async function mountDiscoveredWorkspaces(domains) {
         const failure = () => finish(false);
         // A stalled or unavailable resource must not freeze every workspace.
         const deadline = setTimeout(failure, resourceDeadline);
+        // Some embedded WebViews reuse a previously preloaded CSS sheet
+        // without dispatching a second load event to the inserted link.
+        // A connected link with its own CSSStyleSheet proves it is available;
+        // detached links and failed fetches cannot be treated as loaded.
+        const cachedCheck = setInterval(() => {
+          if (link.isConnected && link.sheet) finish(true);
+        }, 50);
         link.addEventListener("load", success, { once: true });
         link.addEventListener("error", failure, { once: true });
 
@@ -225,6 +233,7 @@ export async function discoverWorkspaces(domains, context, onError) {
     const owner = {
       name,
       routes: workspaceRoutes,
+      initialView: Object.keys(workspaceRoutes).find(view => workspaceRoutes[view][3]?.home),
       eager: moduleHome === "true",
       bootstrap() {
         if (typeof startEnvironment !== "function") return;

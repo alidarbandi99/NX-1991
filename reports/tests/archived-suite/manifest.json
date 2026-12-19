@@ -4,7 +4,7 @@
   "counts": {
     "nutrition": 385,
     "industrial": 22,
-    "shared-platform": 65,
+    "shared-platform": 67,
     "soil": 63,
     "climate": 13,
     "atlas": 12,
@@ -2792,7 +2792,7 @@
     {
       "original": "tests/test_api_recipes.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_api_recipes.py",
-      "sha": "584ec4c940485298097ea0de1cd78ddb72729067",
+      "sha": "464cdb8612f4ddb9fafcf8586148456f920dff42",
       "mode": "100644",
       "historical_sha": "eda1d55c2120312b98c91bb8f6a7c615163e983c"
     },
@@ -2908,7 +2908,7 @@
     {
       "original": "tests/test_custom_catalogue_identity.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_custom_catalogue_identity.py",
-      "sha": "28544d948ce09ceca252e4d19f0b209bb2eaea24",
+      "sha": "555a5f043c427d6e995782fe0177b2ca910b5d60",
       "mode": "100644",
       "historical_sha": "ad874c2239a90bcbf2ba591015fe0a7a5b7a628b"
     },
@@ -3027,7 +3027,7 @@
     {
       "original": "tests/test_greenhouse_catalogue.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_greenhouse_catalogue.py",
-      "sha": "b9b4cd6b122e5deeb811ba0eb755e82b799002f1",
+      "sha": "12893c45d9e3702415a45868e97046a5b6dc03e0",
       "mode": "100644",
       "historical_sha": "73d011f19a7afe1dc906c729465bcc6fac029a75"
     },
@@ -3237,7 +3237,7 @@
     {
       "original": "tests/test_portable_data_policy.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_portable_data_policy.py",
-      "sha": "f39536e6fbad18c65742167af8517ee6307ea175",
+      "sha": "013641010792d0d7d0c45844d04304d400634ff1",
       "mode": "100644",
       "historical_sha": "98b45325b324186afa4dc65725861d3f1f656f4d"
     },
@@ -3368,7 +3368,7 @@
     {
       "original": "tests/test_solver_history.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_history.py",
-      "sha": "bece1be4aab384d5f98e88667af9b2aef9ddc23d",
+      "sha": "240945ba5dd4b2a397df8f710fd57b58693caf3c",
       "mode": "100644",
       "historical_sha": "e05bf3a9f5279edbbdf23559df703f3177f6d7b6"
     },
@@ -3496,7 +3496,7 @@
     {
       "original": "tests/test_water_profiles.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_water_profiles.py",
-      "sha": "bccaa5f11b799d3f17c01ed19d058bee027d6af0",
+      "sha": "e2204b5f562fd25e0e804357ec859d8a0b317f9a",
       "mode": "100644",
       "historical_sha": "375a71dc5030dc41c287255886180c49f0e2a6cc"
     },
@@ -3535,6 +3535,18 @@
       "archived": "reports/tests/archived-suite/shared-platform/tests/virtual_solution.py",
       "sha": "b26de63246b8dc369667138eae88a118d728ca87",
       "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/startup_path.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/startup_path.test.mjs",
+      "sha": "9d9babebcf80b66666c387349712381755097e33",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/platform_color_palette.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/platform_color_palette.test.mjs",
+      "sha": "ea81a1f19a302bf117389623e39df4054bd4b2aa",
+      "mode": "100644"
     }
   ],
   "historical_counts": {
@@ -3569,5 +3581,49 @@
       "reason": "Obsolete integrated Nutrition-fed contract; active C16 private rehearsal test replaces it, original assertions preserved."
     }
   ],
-  "active_manifest_revision": "V18; source_commit/source_tree identify the historical origin, per-file hashes identify current archive."
+  "active_manifest_revision": "V19",
+  "migrated_v19": [
+    {
+      "original": "tests/test_api_recipes.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_api_recipes.py",
+      "previous_sha": "584ec4c940485298097ea0de1cd78ddb72729067",
+      "original_backup": "reports/tests/original-before-V19/python/test_api_recipes.py",
+      "current_sha": "464cdb8612f4ddb9fafcf8586148456f920dff42"
+    },
+    {
+      "original": "tests/test_custom_catalogue_identity.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_custom_catalogue_identity.py",
+      "previous_sha": "28544d948ce09ceca252e4d19f0b209bb2eaea24",
+      "original_backup": "reports/tests/original-before-V19/python/test_custom_catalogue_identity.py",
+      "current_sha": "555a5f043c427d6e995782fe0177b2ca910b5d60"
+    },
+    {
+      "original": "tests/test_greenhouse_catalogue.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_greenhouse_catalogue.py",
+      "previous_sha": "b9b4cd6b122e5deeb811ba0eb755e82b799002f1",
+      "original_backup": "reports/tests/original-before-V19/python/test_greenhouse_catalogue.py",
+      "current_sha": "12893c45d9e3702415a45868e97046a5b6dc03e0"
+    },
+    {
+      "original": "tests/test_portable_data_policy.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_portable_data_policy.py",
+      "previous_sha": "f39536e6fbad18c65742167af8517ee6307ea175",
+      "original_backup": "reports/tests/original-before-V19/python/test_portable_data_policy.py",
+      "current_sha": "013641010792d0d7d0c45844d04304d400634ff1"
+    },
+    {
+      "original": "tests/test_solver_history.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_history.py",
+      "previous_sha": "bece1be4aab384d5f98e88667af9b2aef9ddc23d",
+      "original_backup": "reports/tests/original-before-V19/python/test_solver_history.py",
+      "current_sha": "240945ba5dd4b2a397df8f710fd57b58693caf3c"
+    },
+    {
+      "original": "tests/test_water_profiles.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_water_profiles.py",
+      "previous_sha": "bccaa5f11b799d3f17c01ed19d058bee027d6af0",
+      "original_backup": "reports/tests/original-before-V19/python/test_water_profiles.py",
+      "current_sha": "e2204b5f562fd25e0e804357ec859d8a0b317f9a"
+    }
+  ]
 }

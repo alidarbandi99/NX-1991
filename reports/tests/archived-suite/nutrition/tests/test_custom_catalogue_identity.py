@@ -7,7 +7,7 @@ from horticalc.nutrition.data_io import load_fertilizers
 
 
 def test_custom_identifier_survives_rename_restart_and_legacy_snapshot(api_client, monkeypatch):
-    import api.app as api_app
+    from api.nutrition import routes as nutrition_routes
 
     rows = api_client.get("/fertilizers").json()
     original_name = "Farmer custom nitrate"
@@ -39,7 +39,7 @@ def test_custom_identifier_survives_rename_restart_and_legacy_snapshot(api_clien
         custom["name"] = name
         response = api_client.put("/fertilizers", json=rows)
         assert response.status_code == 200, response.text
-        monkeypatch.setattr(nutrition_runtime, "FERTILIZERS", load_fertilizers())
+        monkeypatch.setattr(nutrition_routes.nutrition_runtime, "fertilizers", load_fertilizers())
         rows = api_client.get("/fertilizers").json()
         custom = next(row for row in rows if row["name"] == name)
         assert custom["catalogue_id"] == identifier

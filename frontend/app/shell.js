@@ -23,6 +23,7 @@ export function createShellController({ i18n, workspaces, onError = console.erro
   let currentView, currentAnchor;
   let currentDetail = null;
   let mounted = false;
+  let initialHomeTicket = null;
   let pendingHistoryTraversal = false;
   let latestHistoryDepth = 0;
   const queuedNavigation = [];
@@ -223,7 +224,8 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     }
     if (!available(view)) return;
     const alias = routes[view].redirect;
-    const nextView = alias?.view ?? view;
+    const nextView = view === "modules" && available("workspace-directory") && !routes[view].owner?.ready
+      ? "workspace-directory" : alias?.view ?? view;
     if (!available(nextView)) return;
     if (alias) detail = alias.detail;
     const ticket = ++navigationRevision;
@@ -256,7 +258,7 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     currentAnchor = nextAnchor;
     currentDetail = nextDetail;
     if (backButton) {
-      backButton.hidden = nextView === homeView;
+      backButton.hidden = nextView === homeView || (nextView === "workspace-directory" && (ownState()?.depth ?? 0) === 0);
       backButton.classList.toggle("is-hidden", backButton.hidden);
     }
     shell.dataset.workspaceDetail = nextDetail || "";
@@ -309,7 +311,7 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     }
   }
 
-  function mount({ version = "" } = {}) {
+  function mount({ version = "", deferHome = false } = {}) {
     // The single shell owns history and input once per document. A repeated
     // startup call must not register another handler or reset the user's state.
     if (mounted) return;
@@ -319,9 +321,14 @@ export function createShellController({ i18n, workspaces, onError = console.erro
         routes[view] = { mode, anchor, details, ...presentation, owner };
       }
     }
-    // A generic directory remains available independently of any optional home.
-    if (!available("modules") && directory) {
-      routes.modules = { mode: "workspace-directory", anchor: "workspace-directory", top: true };
+    // The shell-owned directory is always available, even if a private home
+    // needs several seconds for CSS, translations or controller registration.
+    const directoryView = "workspace-directory";
+    if (directory) {
+      if (available(directoryView)) throw new Error("Reserved shell route: " + directoryView);
+      const directoryRoute = { mode: directoryView, anchor: directoryView, top: true };
+      routes[directoryView] = directoryRoute;
+      if (!available("modules")) routes.modules = { ...directoryRoute };
       const list = directory.querySelector("nav");
       for (const [view, route] of Object.entries(routes)) {
         if (!route.label) continue;
@@ -334,9 +341,10 @@ export function createShellController({ i18n, workspaces, onError = console.erro
         list.append(button);
       }
     }
-    homeView = Object.keys(routes).find(view => routes[view].home && routes[view].owner?.prepared) ?? (available("modules") ? "modules" : Object.keys(routes)[0]);
-    currentView = homeView;
-    currentAnchor = routes[homeView]?.anchor;
+    homeView = Object.keys(routes).find(view => routes[view].home) ?? (available("modules") ? "modules" : Object.keys(routes)[0]);
+    const initialView = deferHome && directory ? directoryView : homeView;
+    currentView = initialView;
+    currentAnchor = routes[initialView]?.anchor;
     refreshNavigation();
     document.addEventListener("click", event => {
       const button = event.target.closest("[data-route-view], [data-shell-view], [data-workspace-jump]");
@@ -360,11 +368,12 @@ export function createShellController({ i18n, workspaces, onError = console.erro
       }
     });
     if (appVersion) appVersion.textContent = version ? `v${version}` : "";
-    if (homeView) {
-      show(homeView, { scroll: false, record: false });
-      writeHistory(homeView, currentAnchor, null, { replace: true, reset: true });
+    if (initialView) {
+      show(initialView, { scroll: false, record: false });
+      writeHistory(initialView, currentAnchor, null, { replace: true, reset: true });
     }
     mounted = true;
+    if (deferHome && directory && homeView !== initialView) initialHomeTicket = navigationRevision;
     backButton?.addEventListener("click", () => back());
     bindTabNavigation(qs("#mobileAppNavigation"), "[data-route-view]");
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
@@ -397,6 +406,11 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     isActive(view) { return currentView === view; },
     mount,
     refreshNavigation,
+    showInitialHome() {
+      if (initialHomeTicket === null || navigationRevision !== initialHomeTicket) return false;
+      initialHomeTicket = null;
+      return show(homeView, { scroll: false, replace: true });
+    },
     setVersion(version) { if (appVersion) appVersion.textContent = version ? `v${version}` : ""; },
     back,
     available,

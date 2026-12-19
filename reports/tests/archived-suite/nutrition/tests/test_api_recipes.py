@@ -162,7 +162,7 @@ def test_industrial_prepared_stock_recipe_roundtrip(api_client: TestClient) -> N
 
 
 @pytest.mark.parametrize("mode,count", [("direct", 0), ("ab", 2), ("multi", 12)])
-def test_inline_water_recipe_preserves_injection_identity(api_client, mode, count):
+def test_inline_water_recipe_preserves_preparation_identity(api_client, mode, count):
     recipe = {
         "liters": 1000,
         "fertilizers": [{"name": "KNO₃", "grams": 100}],
@@ -176,8 +176,10 @@ def test_inline_water_recipe_preserves_injection_identity(api_client, mode, coun
         "assignments": {"KNO₃": "A"} if count else {},
     }
     injection = {"flow_basis": "final", "flow_l_per_h": 1000}
+    rejected = api_client.post("/stock-solutions/plan", json={"recipe": recipe, "settings": settings, "injection": injection})
+    assert rejected.status_code == 422, rejected.text
     original = api_client.post(
-        "/stock-solutions/plan", json={"recipe": recipe, "settings": settings, "injection": injection}
+        "/stock-solutions/plan", json={"recipe": recipe, "settings": settings}
     )
     assert original.status_code == 200, original.text
     plan = original.json()
@@ -191,10 +193,12 @@ def test_inline_water_recipe_preserves_injection_identity(api_client, mode, coun
     assert reopened["water_mg_l"] == recipe["water_mg_l"]
     restored = api_client.post(
         "/stock-solutions/plan",
-        json={"recipe": reopened, "settings": reopened["stock_solution"], "injection": injection},
+        json={"recipe": reopened, "settings": reopened["stock_solution"]},
     )
     assert restored.status_code == 200, restored.text
-    assert restored.json()["injection_plan"]["controller_draft"] == plan["injection_plan"]["controller_draft"]
+    assert "injection_plan" not in plan and "injection_plan" not in restored.json()
+    for field in ("delivery", "ingredients", "tanks"):
+        assert restored.json()[field] == plan[field]
     assert restored.json()["final_solution"] == plan["final_solution"]
 
 
@@ -227,19 +231,23 @@ def test_named_water_recipe_direct_api_replay(api_client):
     settings = {"schema_version": 2, "mode": "direct"}
     injection = {"flow_basis": "final", "flow_l_per_h": 1000}
     url = "/stock-solutions/plan"
+    rejected = api_client.post(url, json={"recipe": {**recipe, "water_profile_name": water["name"]}, "settings": settings, "injection": injection})
+    assert rejected.status_code == 422, rejected.text
     original = api_client.post(
         url,
-        json={"recipe": {**recipe, "water_profile_name": water["name"]}, "settings": settings, "injection": injection},
+        json={"recipe": {**recipe, "water_profile_name": water["name"]}, "settings": settings},
     )
     assert original.status_code == 200, original.text
     saved = api_client.post("/recipes", json={"name": "c8_named_recipe", **recipe, "water_profile": water["name"]})
     assert saved.status_code == 200, saved.text
     reopened = api_client.get("/recipes/" + saved.json()["filename"]).json()
-    replay = api_client.post(url, json={"recipe": reopened, "settings": settings, "injection": injection})
+    replay = api_client.post(url, json={"recipe": reopened, "settings": settings})
     assert replay.status_code == 200, replay.text
     assert replay.json()["final_solution"] == original.json()["final_solution"]
     assert replay.json()["final_solution"]["water_elements_mg_per_l"]["Ca"] == pytest.approx(37)
-    assert replay.json()["injection_plan"]["controller_draft"] == original.json()["injection_plan"]["controller_draft"]
+    assert "injection_plan" not in replay.json() and "injection_plan" not in original.json()
+    for field in ("delivery", "ingredients", "tanks"):
+        assert replay.json()[field] == original.json()[field]
     for extra in ({"water_profile_name": "other"}, {"water_mg_l": {"Ca": 99}}):
         response = api_client.post("/calculate", json={**reopened, **extra})
         assert response.status_code == 400

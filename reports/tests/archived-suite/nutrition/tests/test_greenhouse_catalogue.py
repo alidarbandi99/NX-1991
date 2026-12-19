@@ -76,8 +76,31 @@ def test_active_target_and_recipe_files_match_review_without_changing_targets(ap
     assert len(expected) == 88
     assert not MANIFEST["removed_nutrient_solutions"]
     assert expected == {path.name for path in (LEGACY / "data/nutrient_solutions").glob("*.yml")}
-    assert {path.name for path in targets.glob("*.yml")} == expected
-    assert {entry["filename"] for entry in api_client.get("/nutrient-solutions").json()} == expected
+    # Approved expansion: 15 profiles supplement, never replace, the 88 historical profiles.
+    added = {
+        'Blackberry_Sarruge_Control.yml',
+        'Broccoli_2023_Sonora_F1.yml',
+        'Cabbage_2024_Quarter_Hoagland.yml',
+        'Cauliflower_NoSi_Nitrate.yml',
+        'Chrysanthemum_Cut_Coir.yml',
+        'Cyclamen_CN1986498A.yml',
+        'GreenBean_Saporro_Establishment.yml',
+        'Herbs_2019_NFT_High_DLI_EC1.yml',
+        'Kale_Spinach_Hoagland_30L.yml',
+        'Lilium_Drip_Hoagland.yml',
+        'MiniWatermelon_Phase_I.yml',
+        'Mint_2019_Japanese_DWC.yml',
+        'Raspberry_Yara_Organic.yml',
+        'Tulip_Steiner_Forcing.yml',
+        'Zucchini_2022_NFT.yml',
+    }
+    assert len(added) == 15 and not (expected & added)
+    assert {path.name for path in targets.glob("*.yml")} == expected | added
+    assert {entry["filename"] for entry in api_client.get("/nutrient-solutions").json()} == expected | added
+    for filename in added:
+        response = api_client.get("/nutrient-solutions/" + filename.removesuffix(".yml"))
+        assert response.status_code == 200, response.text
+        assert response.json() == load_nutrient_solution_data(targets / filename)
     for filename in expected:
         original = LEGACY / "data/nutrient_solutions" / filename
         assert (targets / filename).read_bytes() == original.read_bytes()

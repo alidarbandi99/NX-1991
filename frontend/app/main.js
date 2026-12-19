@@ -6,7 +6,7 @@ import { createNotifications } from "./notifications.js";
 import { createShellController } from "./shell.js";
 import { mountSolarCalendar } from "./solar_calendar.js";
 import { createDisplayUnits } from "./units.js";
-import { discoverWorkspaces, mountDiscoveredWorkspaces, mountStartupNavigation, prepareOwnerCatalog, preloadHomeResources } from "./science_modules.js";
+import { discoverWorkspaces, mountDiscoveredWorkspaces, mountStartupNavigation, preloadHomeResources } from "./science_modules.js";
 
 const notifications = createNotifications(i18n);
 let startupControllersReady = false;
@@ -50,7 +50,7 @@ function finishStartupSurfaces() {
   if(startupControllersReady&&pending?.isConnected)window.requestAnimationFrame(()=>pending.click());
 }
 
-async function firstPaintPreview() {
+async function loadStartupManifest() {
   // Static, generated owner metadata is independent of the Python/API runtime.
   let validManifest;
   mark("agrinest:startup-manifest-request");
@@ -63,27 +63,10 @@ async function firstPaintPreview() {
     if (![1, 2].includes(manifest.schema) || !Array.isArray(manifest.domains) || !manifest.domains.every(name => typeof name === "string" && /^[a-z][a-z0-9_-]*$/.test(name))) return;
     validManifest = manifest;
     mark("agrinest:startup-manifest-ready");
-    if (typeof manifest.home !== "string" || !manifest.domains.includes(manifest.home)) return manifest;
     mountStartupNavigation(manifest);
     preloadHomeResources(manifest);
-    const [catalog, mounted] = await Promise.allSettled([
-      prepareOwnerCatalog(new URL("../i18n/" + manifest.home + "/i18n_register.js", import.meta.url)),
-      mountDiscoveredWorkspaces([manifest.home]),
-    ]);
-    if (catalog.status === "rejected") console.warn("Home catalog unavailable", catalog.reason);
-    if (mounted.status === "rejected") throw mounted.reason;
-    if (mounted.value[0]?.status === "rejected") throw mounted.value[0].reason;
-    mountStartupNavigation(manifest);
-    const root = Array.from(document.querySelectorAll("[data-module-name][data-module-home]"))
-      .find(node => node.dataset.moduleName === manifest.home);
-    if (!root) return manifest;
-    document.documentElement.removeAttribute("data-startup-directory-preview");
-    document.getElementById("workspaceDirectory")?.classList.add("is-hidden");
-    document.querySelector(".app-shell").dataset.workspace = root.dataset.workspaceOwner || manifest.home;
-    showStartupSurfaces();
-    // Two frame callbacks permit a real painted frame before requesting Python.
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    mark("agrinest:first-home-paint");
+    // Do not await private dashboard HTML, its styles or translation catalogue.
+    // They are not required to operate the shell's real module directory.
     return manifest;
   } catch (error) {
     // Metadata is an optimization, never a new mandatory dependency.
@@ -113,8 +96,7 @@ async function init() {
     showStartupSurfaces();
     mark("agrinest:shell-preview");
   }, 1200);
-  const startupManifest = await firstPaintPreview();
-  clearTimeout(previewDeadline);
+  const startupManifest = await loadStartupManifest();
   // Fall back to the live catalogue only if the generated metadata is absent.
   const info = startupManifest ?? await api.fetchAppInfo();
   const domains = info.domains;
@@ -131,18 +113,11 @@ async function init() {
     if (item.value) workspaces.push(item.value);
   }
   mark("agrinest:workspace-declarations-loaded");
-  // Only the home owner mounts at startup; optional environment hooks restore
-  // public preferences without loading their private HTML or controllers.
+  // Mount the shell and real directory before any private home resources.
+  // Route entries are lightweight; owner registration, styles, translations
+  // and Python requests remain outside the interactive startup critical path.
   const eager = workspaces.filter(owner => owner.eager);
-  const prepared = await Promise.allSettled(eager.map(owner => owner.prepare()));
-  prepared.forEach((result, index) => {
-    if (result.status === "rejected") {
-      failed(result.reason);
-      const ownerIndex = workspaces.indexOf(eager[index]);
-      if (ownerIndex >= 0) workspaces.splice(ownerIndex, 1);
-    }
-  });
-  shell.mount({ version: info?.version });
+  shell.mount({ version: info?.version, deferHome: true });
   mountSolarCalendar(i18n);
   i18n.onLocaleChange(notifications.refreshApiStatus);
   clearTimeout(previewDeadline);
@@ -150,6 +125,16 @@ async function init() {
   finishStartupSurfaces();
   mark("agrinest:shell-interactive");
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const homeStarts = eager.map(async owner => {
+    const result = await owner.start();
+    // Never override a user navigation while the home resources were loading.
+    await shell.showInitialHome();
+    if (shell.isActive(owner.initialView)) {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      mark("agrinest:first-home-paint");
+    }
+    return result;
+  });
   const liveMetadata = Promise.all([
     api.fetchAppInfo().then(live => {
       shell.setVersion(live.version);
@@ -159,7 +144,7 @@ async function init() {
     api.fetchUnitDefinitions(i18n.t("errors.loadUnitSchema")).then(display.configure).catch(failed),
   ]);
   const started = await Promise.allSettled([
-    ...eager.filter(owner => owner.prepared).map(owner => owner.start()),
+    ...homeStarts,
     ...workspaces.filter(owner => !owner.eager).map(owner => owner.bootstrap()),
   ]);
   await liveMetadata;

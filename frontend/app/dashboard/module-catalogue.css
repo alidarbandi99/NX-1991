@@ -3,7 +3,7 @@
 #mobileModules {
   --module-page: var(--ag-background);
   --module-text: var(--ag-text);
-  --module-green: var(--ag-green);
+  --module-green: var(--ag-accent-sage);
   --module-green-bg: var(--ag-active);
   --module-orange-bg: var(--ag-surface);
   --module-blue-bg: var(--ag-surface);
@@ -49,35 +49,35 @@
 
 #mobileModules .dash-module-orange {
   --module-surface: var(--module-orange-bg);
-  --module-ink: var(--ag-amber);
+  --module-ink: var(--ag-accent-earth);
 }
 
 #mobileModules .dash-module-blue {
   --module-surface: var(--module-blue-bg);
-  --module-ink: var(--ag-blue);
+  --module-ink: var(--ag-accent-sky);
 }
 
 #mobileModules .dash-module-purple {
   --module-surface: var(--module-purple-bg);
-  --module-ink: var(--ag-violet);
+  --module-ink: var(--ag-accent-lavender);
 }
 
 #mobileModules .dash-module-teal {
   --module-surface: var(--module-teal-bg);
-  --module-ink: var(--ag-blue);
+  --module-ink: var(--ag-accent-mint);
 }
 
 #mobileModules .dash-module-neutral {
   --module-surface: var(--module-settings-bg);
-  --module-ink: var(--ag-muted);
+  --module-ink: var(--ag-accent-slate);
 }
 
 #mobileModules .dash-module-cyan {
-  --module-ink: var(--ag-cyan-soft-accent);
+  --module-ink: var(--ag-accent-aqua);
 }
 
 #mobileModules .dash-module-gold {
-  --module-ink: var(--ag-gold);
+  --module-ink: var(--ag-accent-sun);
 }
 
 #mobileModules .dash-module-card:not([hidden]) {

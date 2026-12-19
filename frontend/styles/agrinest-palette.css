@@ -286,10 +286,10 @@
   --ag-paper-type-table-leading: 29px;
   --ag-paper-type-table-body-leading: 38px;
   --ag-background: #0E1512;
-  --ag-surface: #18231F;
-  --ag-border: #34463F;
-  --ag-text: #F1F6F3;
-  --ag-muted: #AFBFB7;
+  --ag-surface: #1B2924;
+  --ag-border: #3A5047;
+  --ag-text: #F3F8F5;
+  --ag-muted: #B8CAC1;
   --ag-brand-leaf-base: #249d36;
   --ag-brand-leaf-tip: #47b72e;
   --ag-green: #8DEB55;
@@ -299,9 +299,19 @@
   --ag-amber: #F2B563;
   --ag-blue: #78AEF5;
   --ag-danger: #F47D7D;
-  --ag-input: #111A17;
+  --ag-input: #121D19;
   --ag-green-active: #9BF567;
   --ag-gold: #E8C568;
+  /* Non-semantic module accents: navigation identity, never safety state. */
+  --ag-accent-sage: #A0DE80;
+  --ag-accent-earth: #DDB08A;
+  --ag-accent-sky: #82C1F5;
+  --ag-accent-lavender: #C5B0F0;
+  --ag-accent-mint: #63DDB7;
+  --ag-accent-slate: #C2CDDE;
+  --ag-accent-aqua: #73D5DF;
+  --ag-accent-sun: #EAD28B;
+
 
   --ag-surface-soft: color-mix(in srgb, var(--ag-surface) 75%, var(--ag-background));
   --ag-active: color-mix(in srgb, var(--ag-green) 15%, var(--ag-surface));
@@ -319,14 +329,14 @@
   --ag-chart-reference: color-mix(in srgb, var(--ag-violet) 45%, var(--ag-surface));
   --ag-chart-history-seven: #92B962;
   --ag-chart-history-eight: #D79169;
-  --ag-card-tint: 7%;
-  --ag-card-border-tint: 16%;
+  --ag-card-tint: 10%;
+  --ag-card-border-tint: 22%;
   --ag-card-glow-tint: 0%;
   --ag-card-radius: 12px;
   --ag-card-gap: 8px;
   --ag-hero-radius: 14px;
   --ag-icon-radius: 10px;
-  --ag-icon-border-tint: 25%;
+  --ag-icon-border-tint: 32%;
   --ag-hero-title-size: clamp(17px, 4.7vw, 24px);
   --ag-hero-caption-size: 12px;
   --ag-hero-caption-leading: 1.5;
