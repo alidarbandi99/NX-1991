@@ -1,5 +1,8 @@
 # AGENTS — mandatory owner rules
 
+## فرمان قطعی تکمیل مأموریت — REQUIRED BEFORE ANY WORK
+**Every agent MUST first read [AGRINEST-MISSION-TO-ZERO-FA.md](AGRINEST-MISSION-TO-ZERO-FA.md) and the [live status ledger](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/mission-to-zero/STATUS-FA.md)**, in addition to this file, the canonical master and relevant owner map. The 54 fixed acceptance gates are binding until explicitly changed by the owner. Fix actual defects at their owner, update the reports-branch ledger after each verified change, and continue until zero confirmed repairable defects remain. The mission contract is the sole owner-authorized additional directive in product Main; logs, reports, tests and evidence remain in reports, tools in development-tools. Do not weaken checks or use estimated completion percentages.
+
 ## 🛑 ABSOLUTE OWNER LAW — MODULE REMOVABILITY / قانون حذف‌پذیری مستقل
 
 **NON-NEGOTIABLE — applies to every domain, module and function.** Physically removing any domain, or removing its UI independently, must not break the startup, navigation, calculations, API, storage or reports of any remaining domain. No mandatory cross-domain import, state, callback or runtime registration; shared infrastructure must tolerate an absent domain. Authorized optional contracts must remain inert or fail safely when either owner is absent. Verify by physical exclusion in a temporary copy before accepting work. Any violation is a blocking architecture defect: fix the source; never waive the gate.
