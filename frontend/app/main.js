@@ -48,10 +48,13 @@ function finishStartupSurfaces() {
 
 async function firstPaintPreview() {
   // Static, generated owner metadata is independent of the Python/API runtime.
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetch(new URL("../workspace-startup.json", import.meta.url));
+    const response = await fetch(new URL("../workspace-startup.json", import.meta.url), { signal: controller.signal });
     if (!response.ok) return;
     const manifest = await response.json();
+    clearTimeout(deadline);
     if (![1, 2].includes(manifest.schema) || !Array.isArray(manifest.domains) || !manifest.domains.every(name => typeof name === "string" && /^[a-z][a-z0-9_-]*$/.test(name))) return;
     if (typeof manifest.home !== "string" || !manifest.domains.includes(manifest.home)) return manifest;
     await prepareOwnerCatalog(new URL("../i18n/" + manifest.home + "/i18n_register.js", import.meta.url));
@@ -69,6 +72,8 @@ async function firstPaintPreview() {
   } catch (error) {
     // Metadata is an optimization, never a new mandatory dependency.
     console.warn("Startup preview unavailable", error);
+  } finally {
+    clearTimeout(deadline);
   }
 }
 

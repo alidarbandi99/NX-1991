@@ -6,7 +6,7 @@ import yaml
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ValidationError
 
-from api.nutrition import router as nutrition_router
+from api.nutrition.schema_routes import router as nutrition_router
 from api.nutrition.runtime_v1 import NutritionRuntime
 from api.nutrition.calculation_v1 import create_calculation_router
 from api.nutrition.catalogue_v1 import create_catalogue_router
@@ -65,8 +65,6 @@ def screen_fertilizer_selection(*args, **kwargs):
 
     return implementation(*args, **kwargs)
 
-SESSION_PREFIXES = ("/solve/budget-preview", "/solve/ph-preview", "/nutrition/preferences", "/solver-history", "/fertilizers", "/water-profiles", "/nutrient-solutions", "/molar-masses", "/recipes", "/stock-solutions/plan", "/stock-solutions/migrate-settings")
-AUTOMATION_ROUTES = ("/calculate", "/solve")
 
 router = APIRouter()
 router.include_router(nutrition_router)

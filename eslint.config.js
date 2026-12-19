@@ -1,7 +1,7 @@
 import { defineConfig } from "eslint/config";
 
 export default defineConfig([
-  { ignores: ["frontend/vendor/**"] },
+  { ignores: ["frontend/app/atlas/vendor/**"] },
   {
     files: ["frontend/**/*.js", "tests/frontend/**/*.mjs"],
     languageOptions: {

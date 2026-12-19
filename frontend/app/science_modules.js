@@ -8,6 +8,22 @@ const mountedOwners = new Set();
 const isPreviewSlot = name => name === "module-directory" || name === "bottom-navigation" || name.startsWith("dashboard-");
 const validModuleName = name => /^[a-z][a-z0-9_-]*$/.test(name);
 const validEntry = entry => /^[a-z][a-z0-9_-]*\.js$/.test(entry);
+const resourceDeadline = 10000;
+
+// Bound the entire response, including a stalled body. Failed private HTML
+// must not hold the other owner's navigation or the startup preview forever.
+async function fetchWorkspaceMarkup(name) {
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), resourceDeadline);
+  try {
+    const response = await fetch(new URL(`./${name}/workspace.html`, import.meta.url), { signal: controller.signal });
+    if (!response.ok) throw new Error(`Missing workspace HTML: ${name}`);
+    return await response.text();
+  } finally {
+    clearTimeout(deadline);
+  }
+}
+
 
 function insertContribution(fragment, slot, order) {
   if (!slot) return;
@@ -66,17 +82,16 @@ export async function mountDiscoveredWorkspaces(domains) {
   const names = [...new Set(domains)].filter(name => !mountedOwners.has(name));
   const results = await Promise.allSettled(names.map(async name => {
     if (typeof name !== "string" || !validModuleName(name)) throw new Error("Invalid domain name");
-    const response = await fetch(new URL(`./${name}/workspace.html`, import.meta.url));
-    if (!response.ok) throw new Error(`Missing workspace HTML: ${name}`);
     const fragment = document.createElement("template");
-    fragment.innerHTML = await response.text();
+    fragment.innerHTML = await fetchWorkspaceMarkup(name);
     const roots = fragment.content.querySelectorAll("[data-module-name][data-module-entry][data-module-services]");
     if (roots.length !== 1 || roots[0].dataset.moduleName !== name || !roots[0].id) {
       throw new Error(`Invalid workspace declaration: ${name}`);
     }
     // Do not present the approved owner layout until its requested style
     // resources settle. Attach listeners before connecting the fragment.
-    const styles = [...fragment.content.querySelectorAll('link[rel="stylesheet"]')].map(link =>
+    const styleLinks = [...fragment.content.querySelectorAll('link[rel="stylesheet"]')];
+    const styles = () => styleLinks.map(link =>
       new Promise(resolve => {
         const finish = loaded => {
           clearTimeout(deadline);
@@ -87,7 +102,7 @@ export async function mountDiscoveredWorkspaces(domains) {
         const success = () => finish(true);
         const failure = () => finish(false);
         // A stalled or unavailable resource must not freeze every workspace.
-        const deadline = setTimeout(failure, 10000);
+        const deadline = setTimeout(failure, resourceDeadline);
         link.addEventListener("load", success, { once: true });
         link.addEventListener("error", failure, { once: true });
       }));
@@ -102,6 +117,7 @@ export async function mountDiscoveredWorkspaces(domains) {
     for (const template of [...content.querySelectorAll("template[data-owner-target], template[data-owner-context-tool]")]) {
       contributions.append(template);
     }
+    result.value.styles = result.value.styles();
     slot.before(content);
     result.value.contributions = contributions;
     mountedOwners.add(name);
@@ -150,6 +166,7 @@ export async function discoverWorkspaces(domains, context, onError) {
       return [service, context[service]];
     })));
     let controller, preparing, starting, activating, bootstrapping, ready = false;
+    let registrationAttempted = false;
     const owner = {
       name,
       routes: workspaceRoutes,
@@ -171,10 +188,14 @@ export async function discoverWorkspaces(domains, context, onError) {
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":import");
           const { register } = await import(url.href);
           if (typeof register !== "function") throw new Error("Missing workspace entry: " + name);
+          registrationAttempted = true;
           controller = register(scoped);
           if (!controller) throw new Error("Invalid owner registration: " + name);
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":registered");
-        })();
+        })().catch(error => {
+          if (!registrationAttempted) preparing = undefined;
+          throw error;
+        });
       },
       start() {
         return starting ??= (async () => {
@@ -184,7 +205,10 @@ export async function discoverWorkspaces(domains, context, onError) {
           ready = true;
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":ready");
           return result;
-        })();
+        })().catch(error => {
+          if (!registrationAttempted) starting = undefined;
+          throw error;
+        });
       },
       activate() {
         return activating ??= (async () => {
@@ -196,7 +220,10 @@ export async function discoverWorkspaces(domains, context, onError) {
               for (const item of items ?? []) onError(item.error ?? item);
             }, onError);
           }
-        })();
+        })().catch(error => {
+          if (!registrationAttempted) activating = undefined;
+          throw error;
+        });
       },
       layout(...args) { return controller?.layout?.(...args); },
       leave(...args) { return controller?.leave?.(...args); },

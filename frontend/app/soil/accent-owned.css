@@ -1,10 +1,11 @@
-:root {
+html:has(.app-shell[data-workspace="soil"]) {
   --ag-chart-soil-slight-salinity: var(--ag-gold);
   --ag-soil: var(--ag-amber);
-  --ag-chart-soil-sand: #d9b677;
-  --ag-chart-soil-silt: #a46a37;
-  --ag-chart-soil-clay: #674125;
+  --ag-chart-soil-sand: var(--ag-swatch-d9b677);
+  --ag-chart-soil-silt: var(--ag-swatch-a46a37);
+  --ag-chart-soil-clay: var(--ag-swatch-674125);
 }
+
 @media screen {
 #soilTestDialog { --ag-module-accent: var(--ag-soil); }
 }

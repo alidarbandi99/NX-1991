@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+from threading import RLock
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException, Request, Response
@@ -15,12 +16,9 @@ from api.response_fields import _validation_details
 from api.science_modules import (
     automation_routes,
     available_domains,
-    initializers,
+    load_owner_routes,
     native_only_routes,
     session_prefixes,
-)
-from api.science_modules import (
-    router as science_router,
 )
 from horticalc import __version__
 from horticalc.activation import (
@@ -120,14 +118,14 @@ async def lifespan(_app: FastAPI):
     test_session_token = os.environ.get(SESSION_TOKEN_ENV)
     if test_session_token and not activation_token_configured():
         configure_activation_token(test_session_token)
-    for initialize in initializers:
-        initialize()
     yield
 
 
 app = FastAPI(title="Agrinest NutriLab API", version=__version__, lifespan=lifespan)
 app.state.local_route_allowed = local_route_allowed
 app.state.session_cookie_name = SESSION_COOKIE_NAME
+app.state.loaded_api_owners = set()
+app.state.api_registration_lock = RLock()
 app.add_middleware(RequestBodyLimitMiddleware, max_bytes=MAX_REQUEST_BODY_BYTES)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -162,6 +160,8 @@ async def desktop_session(request: Request, call_next):
         expected_origin = f"{request.url.scheme}://{request.url.netloc}"
         if origins and origins != [expected_origin]:
             return JSONResponse(status_code=403, content={"detail": "Cross-origin request rejected"})
+    # Authentication and origin checks precede private module imports.
+    load_owner_routes(app, request.url.path)
     return await call_next(request)
 
 
@@ -169,8 +169,8 @@ async def desktop_session(request: Request, call_next):
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
     if request.method in {"GET", "HEAD"} and (
-        request.url.path in {"/", "/index.html", "/request_gate.js"}
-        or request.url.path.startswith(("/app/", "/i18n/", "/styles/"))
+        request.url.path in {"/", "/index.html", "/request_gate.js", "/workspace-startup.json"}
+        or request.url.path.startswith(("/app/", "/i18n/", "/styles/", "/runtime/"))
     ):
         response.headers["Cache-Control"] = "no-cache"
     response.headers["Content-Security-Policy"] = (
@@ -224,8 +224,19 @@ def units_schema() -> dict:
     }
 
 
-app.include_router(science_router)
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+
+# Preserve the complete API contract for an explicit OpenAPI request without
+# loading all scientific owners during ordinary UI startup.
+_generate_openapi = app.openapi
+
+
+def owner_openapi():
+    load_owner_routes(app)
+    return _generate_openapi()
+
+
+app.openapi = owner_openapi
 
 
 if __name__ == "__main__":

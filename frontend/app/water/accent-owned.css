@@ -1,19 +1,19 @@
 #waterLab {
   --ag-water: var(--ag-cyan);
-  --ag-chart-water-iwqi-1: #e82b10;
-  --ag-chart-water-iwqi-2: #ff8b00;
-  --ag-chart-water-iwqi-3: #ffca08;
-  --ag-chart-water-iwqi-4: #8cce1c;
-  --ag-chart-water-iwqi-5: #069e12;
-  --ag-chart-water-ec-1: #08a19b;
-  --ag-chart-water-ec-2: #7bcf30;
-  --ag-chart-water-ec-3: #ffc128;
-  --ag-chart-water-ec-4: #ef8524;
-  --ag-chart-water-ph-1: #ed853f;
-  --ag-chart-water-ph-2: #37bc4a;
-  --ag-chart-water-ph-3: #f6c344;
-  --ag-chart-water-ph-4: #ef6262;
-  --ag-chart-water-reading-1: #45b9d1;
+  --ag-chart-water-iwqi-1: var(--ag-swatch-e82b10);
+  --ag-chart-water-iwqi-2: var(--ag-swatch-ff8b00);
+  --ag-chart-water-iwqi-3: var(--ag-swatch-ffca08);
+  --ag-chart-water-iwqi-4: var(--ag-swatch-8cce1c);
+  --ag-chart-water-iwqi-5: var(--ag-swatch-069e12);
+  --ag-chart-water-ec-1: var(--ag-swatch-08a19b);
+  --ag-chart-water-ec-2: var(--ag-swatch-7bcf30);
+  --ag-chart-water-ec-3: var(--ag-swatch-ffc128);
+  --ag-chart-water-ec-4: var(--ag-swatch-ef8524);
+  --ag-chart-water-ph-1: var(--ag-swatch-ed853f);
+  --ag-chart-water-ph-2: var(--ag-swatch-37bc4a);
+  --ag-chart-water-ph-3: var(--ag-swatch-f6c344);
+  --ag-chart-water-ph-4: var(--ag-swatch-ef6262);
+  --ag-chart-water-reading-1: var(--ag-swatch-45b9d1);
 }
 @media screen {
 #waterLab { --ag-module-accent: var(--ag-water); }

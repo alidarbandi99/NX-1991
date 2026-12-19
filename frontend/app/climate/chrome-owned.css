@@ -1,57 +1,42 @@
-:root {
+html:has(.app-shell[data-workspace="climate"]) {
   --ag-climate: var(--ag-gold);
-  --ag-climate-page-background: #061313;
-  --ag-climate-page-surface: #14232C;
-  --ag-climate-page-border: #475762;
-  --ag-climate-page-accent: #69C7E9;
-  --ag-climate-page-text: #F1F5F6;
-  --ag-climate-page-sub: #D0DCE1;
-  --ag-climate-page-inside: #23A5ED;
-  --ag-climate-page-outside: #CDB9EF;
-  --ag-climate-page-sun: #FFDA69;
-  --ag-climate-page-grid: #293B46;
-  --ag-climate-page-axis: #71848E;
-  --ag-climate-page-button-border: #61717E;
-  --ag-climate-page-primary-start: #2299D1;
-  --ag-climate-page-primary-end: #285CAE;
-  --ag-climate-page-primary-border: #3089C7;
-  --ag-climate-page-status-border: #6AB76B;
-  --ag-climate-page-status: #2C6733;
-  --ag-climate-page-status-icon: #52C84A;
-  --ag-climate-page-divider: #55656E;
-  --ag-climate-map-0: #0C78BC;
-  --ag-climate-map-1: #28C1BB;
-  --ag-climate-map-2: #9BF351;
-  --ag-climate-map-3: #FFD251;
-  --ag-climate-map-4: #FFBA49;
-  --ag-climate-map-5: #EB4C4B;
-  --ag-climate-map-cross: #EEF7F7;
-  --ag-climate-map-marker: #F2F6F7;
+  --ag-climate-page-background: var(--ag-swatch-061313);
+  --ag-climate-page-surface: var(--ag-swatch-14232c);
+  --ag-climate-page-border: var(--ag-swatch-475762);
+  --ag-climate-page-accent: var(--ag-swatch-69c7e9);
+  --ag-climate-page-text: var(--ag-swatch-f1f5f6);
+  --ag-climate-page-sub: var(--ag-swatch-d0dce1);
+  --ag-climate-page-inside: var(--ag-swatch-23a5ed);
+  --ag-climate-page-outside: var(--ag-swatch-cdb9ef);
+  --ag-climate-page-sun: var(--ag-swatch-ffda69);
+  --ag-climate-page-grid: var(--ag-swatch-293b46);
+  --ag-climate-page-axis: var(--ag-swatch-71848e);
+  --ag-climate-page-button-border: var(--ag-swatch-61717e);
+  --ag-climate-page-primary-start: var(--ag-swatch-2299d1);
+  --ag-climate-page-primary-end: var(--ag-swatch-285cae);
+  --ag-climate-page-primary-border: var(--ag-swatch-3089c7);
+  --ag-climate-page-status-border: var(--ag-swatch-6ab76b);
+  --ag-climate-page-status: var(--ag-swatch-2c6733);
+  --ag-climate-page-status-icon: var(--ag-swatch-52c84a);
+  --ag-climate-page-divider: var(--ag-swatch-55656e);
+  --ag-climate-map-0: var(--ag-swatch-0c78bc);
+  --ag-climate-map-1: var(--ag-swatch-28c1bb);
+  --ag-climate-map-2: var(--ag-swatch-9bf351);
+  --ag-climate-map-3: var(--ag-swatch-ffd251);
+  --ag-climate-map-4: var(--ag-swatch-ffba49);
+  --ag-climate-map-5: var(--ag-swatch-eb4c4b);
+  --ag-climate-map-cross: var(--ag-swatch-eef7f7);
+  --ag-climate-map-marker: var(--ag-swatch-f2f6f7);
   --ag-climate-state-good: var(--ag-green);
   --ag-climate-state-warning: var(--ag-climate-map-3);
   --ag-climate-state-high: var(--ag-climate-map-5);
   --ag-climate-page-condensation: var(--ag-climate-map-5);
-}
-html:has(.app-shell[data-workspace="climate"]) {
   --ag-background: var(--ag-climate-page-background);
   --ag-surface: var(--ag-climate-page-surface);
   --ag-border: var(--ag-climate-page-border);
   --ag-active: var(--ag-climate-page-surface);
-}
-
-html[data-ui-layout="mobile"]:has(.app-shell[data-workspace="climate"]) #mobileSharedHeader .dash-icon-button {
-  --chrome-tone: var(--ag-climate-page-accent);
-
-  background-image: none;
-  box-shadow: none;
-}
-
-html[data-ui-layout="mobile"]:has(.app-shell[data-workspace="climate"]) #mobileAppNavigation .dash-tab {
-  background-image: none;
-  box-shadow: none;
-}
-
-html[data-ui-layout="mobile"]:has(.app-shell[data-workspace="climate"]) #mobileAppNavigation .dash-tab[aria-current="page"] {
-  color: var(--ag-climate-page-accent);
-  border-color: var(--ag-climate-page-border);
+  --ag-chrome-tone: var(--ag-climate-page-accent);
+  --ag-chrome-action-shadow: none;
+  --ag-chrome-nav-current: var(--ag-climate-page-accent);
+  --ag-chrome-nav-current-border: var(--ag-climate-page-border);
 }

@@ -629,14 +629,15 @@ html[data-ui-layout="mobile"]:has(.app-shell) :is(#mobileSharedHeader,#mobileApp
 html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader :is(strong,small,.nutrilab-brand-name){color:var(--ag-text)}
 
 html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-button{
-  --chrome-tone:var(--ag-cyan);
+  --chrome-tone:var(--ag-chrome-tone,var(--ag-cyan));
 
   color:var(--chrome-tone);
   border:1px solid var(--ag-border);
   background:var(--ag-surface);
+  box-shadow:var(--ag-chrome-action-shadow,0 1px 5px color-mix(in srgb,var(--ag-background) 35%,transparent));
 }
-html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-button:nth-child(2){--chrome-tone:var(--ag-amber)}
-html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-button:last-child{--chrome-tone:var(--ag-green)}
+html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-button:nth-child(2){--chrome-tone:var(--ag-chrome-tone,var(--ag-amber))}
+html[data-ui-layout="mobile"]:has(.app-shell) #mobileSharedHeader .dash-icon-button:last-child{--chrome-tone:var(--ag-chrome-tone,var(--ag-green))}
 
 html[data-ui-layout="mobile"]:has(.app-shell) #mobileAppNavigation .dash-tab{
   color:var(--ag-text);
@@ -645,8 +646,8 @@ html[data-ui-layout="mobile"]:has(.app-shell) #mobileAppNavigation .dash-tab{
 }
 
 html[data-ui-layout="mobile"]:has(.app-shell) #mobileAppNavigation .dash-tab[aria-current="page"]{
-  color:var(--ag-green);
-  border-color:color-mix(in srgb,var(--ag-green) 25%,var(--ag-border));
+  color:var(--ag-chrome-nav-current,var(--ag-green));
+  border-color:var(--ag-chrome-nav-current-border,color-mix(in srgb,var(--ag-green) 25%,var(--ag-border)));
   background:var(--ag-active);
 }
 
@@ -766,3 +767,29 @@ html[data-ui-layout="mobile"] #mobileAppNavigation [data-navigation-tab="home"][
 
 @media (hover: hover) { .dash-bottom button:hover { box-shadow: 0 3px 11px color-mix(in srgb, var(--ag-background) 35%, transparent); filter: brightness(1.06); } }
 @media (prefers-reduced-motion: reduce) { .dash-bottom button { transition: none; } }
+
+/* Platform touch feedback and iOS focus-zoom guard belong to the shell, not to a block. */
+@media screen {
+  :where(html[data-ui-platform="ios"]) .dash-tab {
+    min-height: 2.75rem;
+  }
+}
+
+@media screen {
+  :where(html[data-ui-platform="android"]) .dash-tab {
+    min-height: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html[data-ui-platform="ios"]) .dash-tab:active { opacity: 0.75; }
+  :where(html[data-ui-platform="android"]) .dash-tab:active { transform: scale(0.97); }
+}
+
+/* WebKit zooms the visual viewport on focus when editable controls are too small.
+   Keep the effective text size at least 16 CSS px without disabling pinch zoom. */
+html[data-ui-platform="ios"] .app-body :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea) {
+  font-size: max(var(--ag-type-size-1rem), calc(var(--ag-type-size-16px) / var(--app-ui-scale)));
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
