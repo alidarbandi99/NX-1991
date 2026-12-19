@@ -99,12 +99,12 @@ def test_solve_recipe_data_preserves_co3_without_inventing_hco3() -> None:
 
 @pytest.mark.parametrize("value", ["0.123456789", "0.000123456789", "1.23456789012345", "0.01", "1"])
 def test_water_detection_limit_roundtrip_preserves_numeric_evidence(value):
-    from horticalc.nutrition.water_evidence import evidence_status, parse_water_value
+    from horticalc.nutrition.validation import measurement_status, parse_measured_value
 
-    normalized = parse_water_value("<" + value, "Mn")
-    assert evidence_status(normalized) == "below_detection_limit"
+    normalized = parse_measured_value("<" + value, "Mn")
+    assert measurement_status(normalized) == "below_detection_limit"
     assert float(normalized[1:]) == float(value)
-    assert parse_water_value(normalized, "Mn") == normalized
+    assert parse_measured_value(normalized, "Mn") == normalized
 
 
 def test_water_detection_limit_precision_survives_calculation_api(api_client):
@@ -119,10 +119,19 @@ def test_water_detection_limit_precision_survives_calculation_api(api_client):
     assert evidence["status"] == "below_detection_limit"
 
 
-def test_anonymous_well_example_is_reference_not_personal_water(api_client):
+def test_anonymous_well_example_is_reference_not_personal_water(api_client, isolated_app_root):
+    from pathlib import Path
+    from shutil import copy2
+    from horticalc.nutrition.paths import user_water_profiles_dir
+
+    # No example water is shipped or selected for a real user. Explicit test-only import.
+    assert api_client.get("/water-profiles").json() == []
+    fixture = Path(__file__).parent / "fixtures/historical-water/agrinest_test_well.yml"
+    personal = user_water_profiles_dir(isolated_app_root) / fixture.name
+    copy2(fixture, personal)
     catalogue = api_client.get("/water-profiles").json()
     entry = next(item for item in catalogue if item["filename"] == "agrinest_test_well.yml")
-    assert entry["deletable"] is False
+    assert entry["deletable"] is True
     response = api_client.get("/water-profiles/agrinest_test_well.yml")
     assert response.status_code == 200
     sample = response.json()

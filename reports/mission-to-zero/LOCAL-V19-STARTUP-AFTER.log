@@ -1,0 +1,2 @@
+links: map:Satellite land assessment | climate:Climate | dashboard:Home | industrial:Automation | nutrition:Nutrition Engine | settings:Settings | soil:Soil test | tissue:Plant tissue | water-lab:Water laboratory
+PASS actual main.js + generated metadata + actual DOM model, 9 routes, shell interactive after 132ms (private dashboard held indefinitely, API pending=true).

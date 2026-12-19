@@ -1,0 +1,4 @@
+Owner stylesheet unavailable dashboard
+Owner stylesheet unavailable industrial
+PASS actual generated manifest -> actual dashboard DOM: 8 cards, exactly one Industrial card before and after industrial workspace mount; Persian and all 6 locale captions.
+map | soil | water-lab | tissue | climate | nutrition | industrial | settings
