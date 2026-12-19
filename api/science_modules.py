@@ -1,5 +1,6 @@
 """Discover lightweight owner registrations, then load only the requested API."""
 import json
+import re
 from importlib import import_module
 from pkgutil import iter_modules
 from urllib.parse import unquote, urlsplit
@@ -11,11 +12,33 @@ session_prefixes: set[str] = set()
 automation_routes: set[str] = set()
 native_only_routes: set[str] = set()
 local_package_routes = []
+immutable_reads: set[str] = set()
 owners = []
 
 
 def _under(path, prefix):
     return path == prefix or path.startswith(prefix + "/")
+
+
+_IMMUTABLE_PATH = re.compile(r"/(?:[A-Za-z0-9._~-]+(?:/[A-Za-z0-9._~-]+)*)?")
+
+
+def validate_immutable_reads(owner_name, declared, prefixes, existing):
+    """Fail closed: a constant-read declaration must be exact, unique, owned and unshared."""
+    if isinstance(declared, str) or not isinstance(declared, (tuple, list, frozenset, set)):
+        raise RuntimeError(f"Invalid immutable read declaration type: {owner_name}")
+    accepted = []
+    for path in declared:
+        if not isinstance(path, str) or not _IMMUTABLE_PATH.fullmatch(path) or any(part in {".", ".."} for part in path.split("/")):
+            raise RuntimeError(f"Invalid immutable read path: {owner_name}: {path!r}")
+        if path in accepted:
+            raise RuntimeError(f"Duplicate immutable read path: {owner_name}: {path}")
+        if path in existing:
+            raise RuntimeError(f"Immutable read path declared by two owners: {path}")
+        if not any(_under(path, prefix) for prefix in prefixes):
+            raise RuntimeError(f"Unowned immutable read declaration: {path}")
+        accepted.append(path)
+    return accepted
 
 
 # Discovery imports declarations only. The private routers and their scientific
@@ -41,6 +64,9 @@ for package in sorted(iter_modules(api_namespace.__path__), key=lambda item: ite
     session_prefixes.update(protected)
     automation_routes.update(automation)
     native_only_routes.update(getattr(owner, "NATIVE_ONLY_ROUTES", ()))
+    immutable_reads.update(
+        validate_immutable_reads(owner.DOMAIN_NAME, getattr(owner, "IMMUTABLE_READS", ()), prefixes, immutable_reads)
+    )
     for (method, path), requirements in getattr(owner, "LOCAL_RUNTIME_PACKAGE_ROUTES", {}).items():
         if not any(_under(path, prefix) for prefix in prefixes):
             raise RuntimeError(f"Unowned runtime package declaration: {path}")
@@ -58,6 +84,11 @@ def local_runtime_packages_for(method: str, url: str) -> str:
         if method == declared_method and pattern.fullmatch(path):
             packages.update(requirements)
     return json.dumps(sorted(packages))
+
+
+def local_immutable_reads() -> str:
+    """Return the exact GET paths that owners declared as constant reads."""
+    return json.dumps(sorted(immutable_reads))
 
 
 def _declared_router_paths(router, prefix=""):

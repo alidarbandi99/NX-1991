@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: decimal parsing accepts both supported separators and rejects invalid values
+ok 1 - decimal parsing accepts both supported separators and rejects invalid values
+  ---
+  duration_ms: 1.03153
+  type: 'test'
+  ...
+# Subtest: localized numbers keep zero and feed the shared volume and dose conversions
+ok 2 - localized numbers keep zero and feed the shared volume and dose conversions
+  ---
+  duration_ms: 0.678776
+  type: 'test'
+  ...
+# Subtest: fertilizer tables align names, amounts and units through one formatter
+ok 3 - fertilizer tables align names, amounts and units through one formatter
+  ---
+  duration_ms: 1.555566
+  type: 'test'
+  ...
+# Subtest: sidebar ratio rows retain domain values and label nitrogen shares
+ok 4 - sidebar ratio rows retain domain values and label nitrogen shares
+  ---
+  duration_ms: 0.353905
+  type: 'test'
+  ...
+# Subtest: number and clipboard formatting are deterministic
+ok 5 - number and clipboard formatting are deterministic
+  ---
+  duration_ms: 0.238003
+  type: 'test'
+  ...
+# Subtest: milliliter and milligram use shared canonical conversions and preserve trace volume
+ok 6 - milliliter and milligram use shared canonical conversions and preserve trace volume
+  ---
+  duration_ms: 0.62076
+  type: 'test'
+  ...
+# Subtest: localized display lists preserve canonical identifiers across all six locales
+ok 7 - localized display lists preserve canonical identifiers across all six locales
+  ---
+  duration_ms: 0.185585
+  type: 'test'
+  ...
+# Subtest: nutrition and industrial number presentation shares the report formatting owner
+ok 8 - nutrition and industrial number presentation shares the report formatting owner
+  ---
+  duration_ms: 1.562826
+  type: 'test'
+  ...
+# Subtest: industrial time display and nutrient trace display use central formatting
+ok 9 - industrial time display and nutrient trace display use central formatting
+  ---
+  duration_ms: 22.247643
+  type: 'test'
+  ...
+# Subtest: stock and industrial significant-digit display preserves existing rounding
+ok 10 - stock and industrial significant-digit display preserves existing rounding
+  ---
+  duration_ms: 1.166209
+  type: 'test'
+  ...
+# Subtest: shared volume, dose and scale formatting preserves the previous display policies
+ok 11 - shared volume, dose and scale formatting preserves the previous display policies
+  ---
+  duration_ms: 1.842201
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 656.106824

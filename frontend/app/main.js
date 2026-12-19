@@ -6,12 +6,13 @@ import { createNotifications } from "./notifications.js";
 import { createShellController } from "./shell.js";
 import { mountSolarCalendar } from "./solar_calendar.js";
 import { createDisplayUnits } from "./units.js";
-import { discoverWorkspaces, mountDiscoveredWorkspaces, mountStartupNavigation, prepareOwnerCatalog } from "./science_modules.js";
+import { discoverWorkspaces, mountDiscoveredWorkspaces, mountStartupNavigation, prepareOwnerCatalog, preloadHomeResources } from "./science_modules.js";
 
 const notifications = createNotifications(i18n);
 let startupControllersReady = false;
 const mark = name => globalThis.performance?.mark?.(name);
 let startupQueuedControl = null;
+let startupPreviewVisible = false;
 const startupSurfaces = [document.querySelector(".app-shell"), document.getElementById("mobileAppNavigation"), document.getElementById("mobileSharedHeader")].filter(Boolean);
 
 function showStartupSurfaces() {
@@ -23,7 +24,8 @@ function showStartupSurfaces() {
   }
   document.querySelector("#appStartup strong").textContent = i18n.t("status.loadingData");
   document.documentElement.dataset.startupPreview = "";
-  document.addEventListener("click", queueStartupControl, true);
+  if (!startupPreviewVisible) document.addEventListener("click", queueStartupControl, true);
+  startupPreviewVisible = true;
 }
 function queueStartupControl(event) {
   const control=event.target.closest("button, a, [data-route-view], [data-route-owner], [role=button]");
@@ -39,6 +41,8 @@ function finishStartupSurfaces() {
     surface.inert = false;
     surface.removeAttribute("aria-busy");
   }
+  startupPreviewVisible = false;
+  document.documentElement.removeAttribute("data-startup-directory-preview");
   document.documentElement.removeAttribute("data-startup-preview");
   document.documentElement.removeAttribute("data-booting");
   document.removeEventListener("click",queueStartupControl,true);
@@ -48,21 +52,33 @@ function finishStartupSurfaces() {
 
 async function firstPaintPreview() {
   // Static, generated owner metadata is independent of the Python/API runtime.
+  let validManifest;
+  mark("agrinest:startup-manifest-request");
   const controller = new AbortController();
   const deadline = setTimeout(() => controller.abort(), 10000);
   try {
     const response = await fetch(new URL("../workspace-startup.json", import.meta.url), { signal: controller.signal });
     if (!response.ok) return;
     const manifest = await response.json();
-    clearTimeout(deadline);
     if (![1, 2].includes(manifest.schema) || !Array.isArray(manifest.domains) || !manifest.domains.every(name => typeof name === "string" && /^[a-z][a-z0-9_-]*$/.test(name))) return;
+    validManifest = manifest;
+    mark("agrinest:startup-manifest-ready");
     if (typeof manifest.home !== "string" || !manifest.domains.includes(manifest.home)) return manifest;
-    await prepareOwnerCatalog(new URL("../i18n/" + manifest.home + "/i18n_register.js", import.meta.url));
-    await mountDiscoveredWorkspaces([manifest.home]);
+    mountStartupNavigation(manifest);
+    preloadHomeResources(manifest);
+    const [catalog, mounted] = await Promise.allSettled([
+      prepareOwnerCatalog(new URL("../i18n/" + manifest.home + "/i18n_register.js", import.meta.url)),
+      mountDiscoveredWorkspaces([manifest.home]),
+    ]);
+    if (catalog.status === "rejected") console.warn("Home catalog unavailable", catalog.reason);
+    if (mounted.status === "rejected") throw mounted.reason;
+    if (mounted.value[0]?.status === "rejected") throw mounted.value[0].reason;
     mountStartupNavigation(manifest);
     const root = Array.from(document.querySelectorAll("[data-module-name][data-module-home]"))
       .find(node => node.dataset.moduleName === manifest.home);
     if (!root) return manifest;
+    document.documentElement.removeAttribute("data-startup-directory-preview");
+    document.getElementById("workspaceDirectory")?.classList.add("is-hidden");
     document.querySelector(".app-shell").dataset.workspace = root.dataset.workspaceOwner || manifest.home;
     showStartupSurfaces();
     // Two frame callbacks permit a real painted frame before requesting Python.
@@ -72,6 +88,7 @@ async function firstPaintPreview() {
   } catch (error) {
     // Metadata is an optimization, never a new mandatory dependency.
     console.warn("Startup preview unavailable", error);
+    return validManifest;
   } finally {
     clearTimeout(deadline);
   }
@@ -87,7 +104,17 @@ async function init() {
     errors.push({ error, message });
     notifications.reportError(error, message);
   }
+  // A slow resource must not leave the full-screen logo indefinitely.
+  // The generic directory is a shell-owned loading surface, not a fake home.
+  const previewDeadline = setTimeout(() => {
+    if (startupPreviewVisible || !document.documentElement.hasAttribute("data-booting")) return;
+    document.documentElement.dataset.startupDirectoryPreview = "";
+    document.getElementById("workspaceDirectory")?.classList.remove("is-hidden");
+    showStartupSurfaces();
+    mark("agrinest:shell-preview");
+  }, 1200);
   const startupManifest = await firstPaintPreview();
+  clearTimeout(previewDeadline);
   // Fall back to the live catalogue only if the generated metadata is absent.
   const info = startupManifest ?? await api.fetchAppInfo();
   const domains = info.domains;
@@ -118,6 +145,7 @@ async function init() {
   shell.mount({ version: info?.version });
   mountSolarCalendar(i18n);
   i18n.onLocaleChange(notifications.refreshApiStatus);
+  clearTimeout(previewDeadline);
   startupControllersReady = true;
   finishStartupSurfaces();
   mark("agrinest:shell-interactive");
@@ -158,5 +186,8 @@ async function init() {
 init().catch(error => {
   notifications.reportError(error, i18n.t("errors.unknown"));
   notifications.setApiStatus(i18n.t("status.dataIncomplete"), "error");
-  if (!startupControllersReady) finishStartupSurfaces();
+  if (!startupControllersReady) {
+    document.getElementById("workspaceDirectory")?.classList.remove("is-hidden");
+    finishStartupSurfaces();
+  }
 });

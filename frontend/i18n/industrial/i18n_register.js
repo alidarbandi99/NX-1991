@@ -18,3 +18,38 @@ const ownerInterfaceCaptions = {
   ]
 };
 registerMessages(Object.fromEntries(columns.map((locale,index) => [locale,Object.fromEntries(Object.entries(ownerInterfaceCaptions).map(([key,values]) => [key,values[index]]))])),30);
+const simulationLabels = {
+ export:['Download CSV','دانلود CSV','CSV herunterladen','Descargar CSV','CSV downloaden','下载 CSV'],
+ result:['Result','نتیجه','Ergebnis','Resultado','Resultaat','结果'],
+ yes:['Yes','بله','Ja','Sí','Ja','是'],
+ no:['No','خیر','Nein','No','Nee','否'],
+ accepted:['Accepted','پذیرفته شد','Akzeptiert','Aceptado','Geaccepteerd','已接受'],
+ communication_lost:['Communication lost','قطع ارتباط','Kommunikation verloren','Comunicación perdida','Verbinding verbroken','通信中断'],
+ invalid_sample_interval:['Invalid sample interval','فاصله نمونه نامعتبر','Ungültiges Messintervall','Intervalo inválido','Ongeldig meetinterval','采样间隔无效'],
+ title:['Manual pH simulation','شبیه‌سازی دستی pH','Manuelle pH-Simulation','Simulación manual de pH','Handmatige pH-simulatie','手动 pH 模拟'],
+ notice:['No hardware commands; calibration unverified','بدون فرمان سخت‌افزاری؛ کالیبراسیون تأیید نشده','Keine Hardwarebefehle; Kalibrierung ungeprüft','Sin comandos físicos; calibración no verificada','Geen hardwarecommando’s; kalibratie niet geverifieerd','无硬件指令；校准未验证'],
+ target:['Target pH','pH هدف','Ziel-pH','pH objetivo','Doel-pH','目标 pH'],
+ gap:['Maximum interval (s)','حداکثر فاصله (ثانیه)','Maximalintervall (s)','Intervalo máximo (s)','Maximaal interval (s)','最大间隔（秒）'],
+ elapsed:['Elapsed time (s)','زمان سپری‌شده (ثانیه)','Verstrichene Zeit (s)','Tiempo transcurrido (s)','Verstreken tijd (s)','经过时间（秒）'],
+ ph:['Observed pH','pH مشاهده‌شده','Beobachteter pH','pH observado','Gemeten pH','观测 pH'],
+ communication:['Communication OK','ارتباط سالم','Kommunikation OK','Comunicación correcta','Communicatie OK','通信正常'],
+ start:['New session','جلسه جدید','Neue Sitzung','Nueva sesión','Nieuwe sessie','新会话'],
+ next:['Add observation','افزودن مشاهده','Beobachtung hinzufügen','Añadir observación','Observatie toevoegen','添加观测'],
+ stop:['Stop','توقف','Stopp','Detener','Stoppen','停止'],
+ invalid:['Invalid input','ورودی نامعتبر','Ungültige Eingabe','Entrada inválida','Ongeldige invoer','输入无效'],
+ ready:['Simulation ready','شبیه‌سازی آماده','Simulation bereit','Simulación lista','Simulatie gereed','模拟就绪'],
+ stopped:['Simulation stopped','شبیه‌سازی متوقف شد','Simulation gestoppt','Simulación detenida','Simulatie gestopt','模拟已停止'],
+ failed:['Simulation failed','خطای شبیه‌سازی','Simulation fehlgeschlagen','Error de simulación','Simulatie mislukt','模拟失败'],
+ error:['pH deviation','اختلاف pH','pH-Abweichung','Desviación de pH','pH-afwijking','pH 偏差']
+};
+registerMessages(Object.fromEntries(columns.map((locale,index)=>[locale,Object.fromEntries(Object.entries(simulationLabels).map(([key,values])=>['industrial.sim.'+key,values[index]]))])),30);
+const executionLabels={
+topology:['Injection configuration','آرایش تزریق','Dosierkonfiguration','Configuración de inyección','Doseerconfiguratie','注入配置'],
+direct:['Direct injection','تزریق مستقیم','Direkte Dosierung','Inyección directa','Directe injectie','直接注入'],
+ab:['Tanks A and B','مخازن A و B','Tanks A und B','Tanques A y B','Tanks A en B','A 和 B 储罐'],
+twelve:['12 independent tanks','۱۲ مخزن مستقل','12 unabhängige Tanks','12 tanques independientes','12 onafhankelijke tanks','12 个独立储罐'],
+title:['Injection rehearsal (no hardware)','آزمون تزریق (بدون سخت‌افزار)','Dosierprobe (ohne Hardware)','Prueba de inyección (sin hardware)','Doseertest (zonder hardware)','注入演练（无硬件）'],run:['Run rehearsal','اجرای آزمون','Probe starten','Ejecutar prueba','Test uitvoeren','运行演练'],error:['Rehearsal failed','آزمون ناموفق','Probe fehlgeschlagen','Prueba fallida','Test mislukt','演练失败']};
+registerMessages(Object.fromEntries(columns.map((locale,index)=>[locale,Object.fromEntries(Object.entries(executionLabels).map(([key,values])=>['industrial.execution.'+key,values[index]]))])),30);
+
+const reportLabels={pdf:['Download PDF','دانلود PDF','PDF herunterladen','Descargar PDF','PDF downloaden','下载 PDF'],print:['Print report','چاپ گزارش','Bericht drucken','Imprimir informe','Rapport afdrukken','打印报告'],failed:['Report export failed','خطا در خروجی گزارش','Berichtsexport fehlgeschlagen','Error al exportar informe','Rapportexport mislukt','报告导出失败']};
+registerMessages(Object.fromEntries(columns.map((locale,index)=>[locale,Object.fromEntries(Object.entries(reportLabels).map(([key,values])=>['industrial.report.'+key,values[index]]))])),30);

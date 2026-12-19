@@ -5,6 +5,8 @@ SESSION_PREFIXES = ("/solve/budget-preview", "/solve/ph-preview", "/nutrition/pr
 AUTOMATION_ROUTES = ("/calculate", "/solve")
 # Public schema routes are not desktop-session prefixes.
 PUBLIC_ROUTES = ("/schema/fertilizer-comp-keys", "/schema/solver-config", "/schema/acid-bank")
+# Audited GET handlers that return constant schema definitions only; the local transport may skip its storage barrier for them.
+IMMUTABLE_READS = ("/schema/fertilizer-comp-keys", "/schema/solver-config")
 
 # The local WASM transport loads these packages only before an owned request.
 # Native HTTP environments retain their normal installed Python dependencies.

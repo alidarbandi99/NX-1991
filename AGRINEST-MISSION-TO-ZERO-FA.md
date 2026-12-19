@@ -124,5 +124,36 @@
 | ممیزی scope فایل‌های domain/report-layout/report-visuals/detail-report | OPEN (بررسی ایستا، ChatGPT، ۲۰۲۶-۱۲-۱۹) | بدون تغییر | در CSS خصوصی انتخابگر دقیق یکسان بین دو مالک یا ID متعلق به HTML مالک دیگر یافت نشد؛ report-layout پنج مالک با PrintableSheet اختصاصی و visuals/detail با scope مالک؛ ارجاعات HTML موجودند. آزمون cascade/print مرورگر باز؛ گزارش کشاورز تغییر نکرد. |
 | G52/G53 — بررسی ایستای بسته همگام‌سازی Main | OPEN (ChatGPT، ۲۰۲۶-۱۲-۱۹) | جدول قرارداد | AST هر ۱۵۳ فایل Python و syntax تمام JS غیر vendor بدون خطا؛ ۲۴۱ فایل src/data/recipes با ZIP مبنا بایت‌به‌بایت یکسان؛ اختلاف Main بررسی شد و اصلاحات کلاد حفظ شدند. پذیرش عملکردی و همسانی نهایی آرشیو/HEAD جداگانه بررسی می‌شود. |
 
+### جدول اصلاحات V11 — Claude، ۲۰۲۶-۱۲-۱۹ (مبنا: AGRINEST-local-V10.zip)
+تیک ✅ یعنی اصلاح انجام و با آزمون Node ثبت شد؛ ☐ یعنی انجام نشده. شواهد: `reports/mission-to-zero/LOCAL-V11-BEFORE.log` و `LOCAL-V11-NODE.log`، گزارش کامل در `STATUS-FA.md` بخش V11. تغییری در فرمول، بانک علمی، حل‌گر یا گزارش کشاورز داده نشد.
+
+| تیک | شناسه | وضعیت | فایل‌های تغییرکرده | توضیح |
+|---|---|---|---|---|
+| ✅ | JS-24 فهرست خواندنی‌های ثابت موتور محلی | IMPLEMENTED — NOT YET VERIFIED (آزمون Node سبز؛ Python/مرورگر اجرا نشد) | api/nutrition/__init__.py، api/settings/__init__.py، api/science_modules.py، frontend/runtime/local_engine.js | هر مالک مسیرهای ثابت خود را با IMMUTABLE_READS اعلام می‌کند؛ ثبت‌کننده مالکیت را اعتبارسنجی می‌کند؛ موتور محلی بعد از راه‌اندازی آن‌ها را می‌خواند. پوسته فقط /health و /schema/units را می‌شناسد؛ فهرست سخت‌کد مالکان نیست. |
+| ✅ | JS-20 industrial_routes | IMPLEMENTED — NOT YET VERIFIED | tests/archived-suite/industrial/tests/frontend/industrial_routes.test.mjs | آزمون به قرارداد فعلی منتقل شد: مقصدهای تنظیمات از اعلان workspace.html مالک صنعت خوانده می‌شود و همه به ریشه industrial می‌رسند. اصل آزمون در reports/tests/original-before-V11. |
+| ✅ | JS-01 acid_feedback_controls | CLOSED — بازنشسته طبق دستور مالک (بدون احیای ماژول قدیمی) | آزمون بازنشسته؛ جایگزین: industrial_standalone_boundary.test.mjs | acid_feedback_view.js از planStocks و رسید اسید تغذیه استفاده می‌کرد؛ پل تغذیه به صنعت ممنوع است. منطق C16 در Python صنعت (injection_feedback/injection_acid_review/injection_control) سر جاست. |
+| ✅ | JS-22 injection_draft_storage | CLOSED — بازنشسته طبق دستور مالک | آزمون بازنشسته؛ جایگزین: industrial_standalone_boundary.test.mjs | injection_draft_storage.js همراه فضای کاری قدیمی حذف شده؛ فضای صنعت اکنون فقط تجهیزات و مانیتور فقط‌خواندنی است. |
+| ✅ | preparation_boundary_v1 (خارج از ۴۳ ردیف) | IMPLEMENTED — NOT YET VERIFIED | tests/archived-suite/shared-platform/tests/frontend/preparation_boundary_v1.test.mjs | خواندن بالای فایل ownership.json (شاخه development-tools) باعث کرش کل فایل می‌شد؛ اکنون بدون فایل، یک آزمون صریحاً SKIP با دلیل ثبت می‌شود و دو آزمون دیگر اجرا می‌شوند. اجرای کامل نیازمند python scripts/restore_audit_tools.py با شبکه است. |
+| ☐ | تست حذف فیزیکی بلوک‌ها، مرورگر، Python/pytest، APK | OPEN | — | اجرا نشد؛ pytest و fastapi در این محیط نبود و شبکه خاموش است. |
+
+نتیجه آزمون Node این بسته: ۳۰۳ آزمون، ۳۰۲ موفق، ۰ ناموفق، ۱ رد شده (SKIP، preparation_boundary_v1)؛ قبل از اصلاح ۳۰۲ آزمون، ۲۹۷ موفق، ۵ ناموفق.
+
 ## فرمان جدید مالک — ۱۹ دسامبر ۲۰۲۶: گزارش‌دهی اجباری و نسخه دانلودی
 این فرمان در موارد تعارض بر ممنوعیت قبلی حضور گزارش در Main و منع گزارش‌نویسی روزمره مقدم است. پوشه `reports/` در ریشه Main نسخه دانلودی گزارشات است؛ شاخه reports نیز حفظ شود. هیچ گزارش یا آزمون وارد runtime، موتور علمی یا بسته اجرایی نشود. هر عامل قبل از کار، AGENTS، سند مأموریت، reports/mission-to-zero/STATUS-FA.md و گزارش زنده شاخه reports را بخواند و اختلاف نسخه را تعیین کند. پس از هر بسته و پیش از تحویل یا توقف، حتی در صورت شکست یا محدودیت، در همین پوشه reports گزارش واقعی ثبت کند و شاخه reports را نیز همگام کند؛ ثبت گزارش شرط پذیرش کار است. گزارش شامل تاریخ، HEAD دقیق سورس آزموده‌شده، مالک، فایل/تابع، تغییر واقعی، فرمان و محیط آزمون، تعداد کل/موفق/ناموفق/لغو/ردشده، نام و خطای هر شکست، شواهد خام، نتایج علمی و اختلاف با مبنا، موارد اجرا نشده، موانع و اقدام بعدی باشد. آزمون ایستا از عملکردی جدا شود؛ بدون شواهد هیچ ادعای موفقیت یا درصد قطعی نکنید. هر آزمون و شکست و اصلاح علمی/فنی ثبت شود؛ تاریخچه پاک یا بازنویسی نشود. STATUS-FA.md باید آخرین checkpoint و پیوند شواهد را نشان دهد؛ گزارش قدیمی V46 برای V48 معتبر نیست. گزارش‌های کشاورز و فرمول‌ها دست‌نخورده بمانند. بدون force push، بدون اجرای CI یا build ناخواسته. این دستور به همه عامل‌ها و هر نه مالک اعمال می‌شود.
+
+
+## ثبت V12 (۱۹ دسامبر ۲۰۲۶)
+جزئیات کامل، لاگ‌ها و موارد باز در reports/mission-to-zero/STATUS-FA.md بخش V12. خلاصه: 312 آزمون Node، 311 موفق، 0 ناموفق، 1 SKIP (preparation_boundary_v1، ابزار ownership.json در دسترس نبود). موتور سرور C16 و اجرای Python/API/مرورگر/Worker باز است.
+
+## V16 local — تطبیق گزارش‌ها و اصلاح ثبت کارت (۲۰ دسامبر ۲۰۲۶)
+- مبنا: AGRINEST-V15-C16-report-PDF.zip، SHA256 f1668b5187aaa57ede707274916472ad4200363af43b3471617c5e55b7e9991a؛ Main زنده همسان‌سازی نشده.
+- گزارش‌های V9 تا V12: 273/291، 297/302، 302/303، 311/312 موفق؛ V12 صفر شکست و یک SKIP، نه پذیرش کل محصول.
+- تغییر واقعی: frontend/app/science_modules.js، installContributions، mountStartupNavigation، mountDiscoveredWorkspaces؛ صف موقت contribution تا آماده شدن slot و جلوگیری از گم شدن کارت؛ ابزار عمومی بدون شناخت صنعت. آزمون متمرکز DOM mock: موفق؛ APK و مرورگر واقعی اجرا نشده.
+- اجرای Node v22.16.0 با owner-preload و 79 فایل آرشیوی در tests موقت: 314 کل، 312 موفق، 1 شکست، 1 SKIP، 0 لغو. لاگ LOCAL-V16-NODE.log. شکست industrial_standalone_boundary.test.mjs انتظار غیاب acid_feedback_view.js دارد؛ V12 آن را بازگردانده؛ علاوه بر آن getter رسید اسید باید از نظر مالکیت ردیابی شود. آزمون تغییر نکرد. SKIP ابزار ownership.json.
+- 54 معیار: 2 CLOSED، 28 IMPLEMENTED — NOT YET VERIFIED، 24 OPEN. نرخ پذیرش 3.70٪؛ نرخ دارای پیاده‌سازی ثبت‌شده 55.56٪، نه درصد تکمیل واقعی.
+- باقی: بازتولید کارت در مرورگر/APK، رگرسیون C16 و چهار حالت تزریق، آزمون رفتاری حذف 9 مالک، PDF و امنیت، مالکیت getter رسید اسید، ابزار guard، آزمون علمی و build. هیچ معیار حذف نشد.
+
+دستور ادامه: ابتدا G21/G23 در مرورگر و APK، سپس G44 با حفظ معیار استقلال و قابلیت C16؛ همه 54 معیار ثابت و دفتر وضعیت مرجع پذیرش باقی بمانند.
+
+## V17 local — ثبت ادامه اصلاحات (۲۰ دسامبر ۲۰۲۶)
+جزئیات و شواهد: `reports/mission-to-zero/LOCAL-V17-STATUS-FA.md` و آخرین checkpoint دفتر `STATUS-FA.md`. پنج تغییر مالک صنعتی و سه آرایش دستی آزمون تزریق، صحت شواهد/گزارش و توقف، شش زبان؛ FastAPI C16: 33/33، API سه مالک و خدمات عمومی: 23/23، حذف فیزیکی/API/HTML: 20/20، DOM mock صنعت: 5/5. ابزار پین‌شده بازیابی شد: Node آرشیوی 317/332، 15 شکست (1 تعارض تاریخی C16 و 14 public bindings قدیمی)، بدون SKIP. معیارها و آزمون‌ها تغییر نکردند. اولویت ادامه: تعیین تکلیف واقعی این 15 شکست، مرورگر/PDF/Worker، سپس بقیه Gها؛ هیچ فرمول یا کالیبراسیون تغییر نکند. Main هنوز به‌روزرسانی نشده.

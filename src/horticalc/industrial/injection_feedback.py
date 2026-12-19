@@ -219,7 +219,7 @@ def _feedback_sample_skew(settings, meters):
         return []
     valid = [meter["sampled_at_s"] for meter in meters.values() if meter["status"] == "valid"]
     reasons = []
-    if len(valid) == len(meters) and max(valid) - min(valid) > settings.max_channel_skew_s:
+    if valid and len(valid) == len(meters) and max(valid) - min(valid) > settings.max_channel_skew_s:
         reasons.append("channel_sample_skew_exceeds_declared_limit")
     counter_times = [
         meter["counter"]["sampled_at_s"]

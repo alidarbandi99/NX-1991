@@ -1,4 +1,4 @@
-import { parseAssayInput } from "../formatting.js";
+import { parseAssayInput, formatLocalizedNumber } from "../formatting.js";
 import { diagnosticLabel, diagnosticWarning, industrialDateTime, industrialText, industrialError } from "./industrial_display.js";
 import { equipmentProfileCurrent, readEquipmentProfiles, observeEquipmentProfiles } from "./equipment_profile_view.js";
 import { isLocalRuntime } from "../../runtime/client.js";
@@ -87,7 +87,7 @@ export function createSensorMonitorView({ api, textElement, t, getLocale, onObse
     } catch (error) { halt(industrialError(t, error)); }
   }
   function reading(value, unit) {
-    return value == null ? "—" : String(value) + " " + unit;
+    return value == null ? "—" : formatLocalizedNumber(value, getLocale(), { maximumFractionDigits: 8 }) + " " + unit;
   }
   function appendAcidEvidence(result) {
     const acid = result.acid_sensor_evidence;

@@ -27,10 +27,11 @@ test("independent nutrition vector symbols use the central scientific font", () 
   const palette = readFileSync(new URL("../../frontend/styles/agrinest-palette.css", import.meta.url), "utf8");
   assert.match(palette, /--ag-font-latin:/);
   assert.doesNotMatch(html, /id="nutritionIndustrial"/);
-  const scoped = html.split("\n").filter(line => (line.includes('data-dashboard-route="solver"') && line.includes("<text "))
+  const owned = ["overview.html", "workspace.html"].map(name => readFileSync(new URL("../../frontend/app/nutrition/" + name, import.meta.url), "utf8")).join("\n");
+  const scoped = owned.split("\n").filter(line => (line.includes('data-dashboard-route="solver"') && line.includes("<text "))
     || line.includes('<text x="960"'));
   assert.equal(scoped.length, 2);
-  assert.doesNotMatch(html, /font-family="sans-serif"/);
+  assert.doesNotMatch(html + owned, /font-family="sans-serif"/);
   for (const line of scoped) {
     const declaredFonts = Array.from(line.matchAll(/\bfont-family="([^"]+)"/g), match => match[1]);
     assert.ok(declaredFonts.length > 0, "module SVG must declare its scientific font");

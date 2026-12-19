@@ -18,19 +18,19 @@
 | G08 | NUTRITION — تمام state و فرم‌ها | OPEN | V34/V36 بخشی از مالکیت رابط؛ ارزیابی تمام state/کنترل‌ها و عملکرد لازم. |
 | G09 | NUTRITION — آب مستقل | OPEN | هیچ پل جدید افزوده نشده؛ اثبات مسیر ورودی آب و غیاب تماس زنده لازم. |
 | G10 | NUTRITION — ورود خاک و برگ | IMPLEMENTED — NOT YET VERIFIED | V38 frontend/runtime/data_contract.js و soil_workspace.js، plant_tissue.js، batch_credit_contract.js: export شکسته اصلاح؛ آزمون مستقل UI/contract/حذف هنوز لازم. |
-| G11 | NUTRITION — استقلال صنعت | OPEN | عدم ایجاد پل جدید در V43؛ ردیابی موجود و اثبات حذف‌پذیری لازم. |
+| G11 | NUTRITION — استقلال صنعت | IMPLEMENTED — NOT YET VERIFIED | عدم ایجاد پل جدید در V43؛ ردیابی موجود و اثبات حذف‌پذیری لازم.؛ numeric-handoff خصوصی موجود؛ ارسال دستی نسخه و عدم وابستگی زنده نیازمند آزمون کامل. |
 | G12 | NUTRITION — آماده‌سازی و خطر | OPEN | فایل‌های علمی منجمد؛ مسیرهای کنترل و صحت گزارش/مخازن نیازمند آزمون. |
 | G13 | NUTRITION — گزارش کشاورز | OPEN | فایل‌های گزارش از Stage4 بدون تغییر؛ شکست‌های archived farmer report و gating نیازمند بررسی منشأ، نه تغییر طراحی. |
 | G14 | NUTRITION — PDF و ذخیره | IMPLEMENTED — NOT YET VERIFIED | V43 solver_rendering.js نبود سهم pH را صفر مصنوعی نشان نمی‌دهد؛ اشتراک PDF Stage4 محفوظ؛ تست PDF/تاریخچه باقی. |
 | G15 | WATER — مالکیت آزمایشگاه آب | OPEN | تغییرات Stage4 و V35/V41 متن و مسیر محفوظ؛ آزمون Water و شکست‌های water_lab_analytics و catalogs باز. |
 | G16 | SOIL — مالکیت آزمایشگاه خاک | IMPLEMENTED — NOT YET VERIFIED | V38 export JSON ساختاری اصلاح؛ soil_context، soil_lab_samples و تست حذف باز. |
 | G17 | TISSUE — مالکیت برگ/بافت | IMPLEMENTED — NOT YET VERIFIED | V38 export JSON اصلاح؛ tissue_context و حذف فیزیکی و گزارش باقی. |
-| G18 | INDUSTRIAL — صنعت مستقل و ایمن | OPEN | V35/V40 captions و تنظیمات به مالک؛ تست‌های industrial_routes/translation/equipment_profile/injection و C1–C16 باقی. |
+| G18 | INDUSTRIAL — صنعت مستقل و ایمن | IMPLEMENTED — NOT YET VERIFIED | V35/V40 captions و تنظیمات به مالک؛ تست‌های industrial_routes/translation/equipment_profile/injection و C1–C16 باقی.؛ C16: API trace/rehearsal/numeric-handoff و PDF خصوصی در سورس موجود؛ اجرای سخت‌افزار، مرورگر و رگرسیون کامل باز. |
 | G19 | CLIMATE — اقلیم واقعی | IMPLEMENTED — NOT YET VERIFIED | V39/V43 تاریخ/ساعت و coverage مفقود اصلاح، migration DEMO در Stage4؛ بررسی همه منابع/محور و آزمایشات اقلیم باقی. |
 | G20 | ATLAS — اطلس مستقل و کاربردی | IMPLEMENTED — NOT YET VERIFIED | V39 atlas_location_picker/raster_view/raster/terrain: وضعیت ذخیره، layer انتخابی، بارگذاری lazy؛ رفتار مرورگر و persistence باقی. |
-| G21 | DASHBOARD — داشبورد مستقل | IMPLEMENTED — NOT YET VERIFIED | V35/V36 owner templates برای tiles و navigation، status خصوصی؛ آزمون کارت/غیاب هر مالک باقی. |
+| G21 | DASHBOARD — داشبورد مستقل | IMPLEMENTED — NOT YET VERIFIED | V35/V36 owner templates برای tiles و navigation، status خصوصی؛ آزمون کارت/غیاب هر مالک باقی.؛ اصلاح صف contribution تا آماده شدن slot؛ آزمون متمرکز موفق؛ APK/مرورگر باز. |
 | G22 | SETTINGS — تنظیمات مستقل | IMPLEMENTED — NOT YET VERIFIED | V36/V40 headless display preferences، کارت‌ها و facts از owner declarations؛ آزمون حذف و کنترل‌ها باقی. |
-| G23 | SHELL — پوسته/CLI | IMPLEMENTED — NOT YET VERIFIED | Stage4 CLI manifest glob؛ V35/V36 dynamic workspace schema2 و lazy و V40 hooks؛ آزمون deep link و حذف لازم. |
+| G23 | SHELL — پوسته/CLI | IMPLEMENTED — NOT YET VERIFIED | Stage4 CLI manifest glob؛ V35/V36 dynamic workspace schema2 و lazy و V40 hooks؛ آزمون deep link و حذف لازم.؛ اصلاح science_modules.js؛ نگهداری contribution معوق و flush پس از mount؛ آزمون متمرکز موفق. |
 | G24 | PUBLIC — هشت خدمت | OPEN | panel منتقل؛ دیگر primitiveهای واقعی حفظ؛ همه مصرف‌کنندگان و ownership/cycle هنوز نیازمند بررسی. |
 | G25 | PUBLIC — قرارداد نسخه‌دار | IMPLEMENTED — NOT YET VERIFIED | V38 numericDocument و بخش Python موجود؛ export schema قدیمی حفظ؛ تست نسخه/invalid/actual independent import باقی. |
 | G26 | PUBLIC — ترجمه شش زبان | IMPLEMENTED — NOT YET VERIFIED | V35/V40/V42 owner catalogs، lazy existing split banks; شکست‌های nutrition/industrial/water/locale باید رفع شوند؛ فایل مشترک چندزبانه هنوز eager. |
@@ -42,7 +42,7 @@
 | G32 | UI — اعداد و مقادیر | IMPLEMENTED — NOT YET VERIFIED | V36 formatLocalizedNumber؛ V39/V43 تاریخ، coverage و pH غایب؛ همه نمایشگرها و PDF باید کنترل شوند. |
 | G33 | UI — کنترل‌ها و پلتفرم‌ها | OPEN | کنترل‌ها حذف نشده؛ بررسی دکمه/پلتفرم و screen parity باز. |
 | G34 | GUARD — ابزار مالکیت دائمی | IMPLEMENTED — NOT YET VERIFIED | سه تغییر محلی manager.py، ownership.json، build_offline_web.py؛ بقیه بررسی، commit ابزار مستقل و pin/restore لازم. |
-| G35 | GUARD — آزمون حذف ماژول‌ها | OPEN | removal-plan موجود 11 سناریو؛ اجرا نشده؛ تکمیل و آزمون owner absence الزامی. |
+| G35 | GUARD — آزمون حذف ماژول‌ها | IMPLEMENTED — NOT YET VERIFIED | removal-plan موجود 11 سناریو؛ اجرا نشده؛ تکمیل و آزمون owner absence الزامی.؛ V12: حذف ایستای هر ۹ مالک بدون import شکسته طبق لاگ؛ آزمون رفتاری کامل باز. |
 | G36 | GUARD — نقشه و نظارت | OPEN | master و AGENTS V40/V41 به‌روز؛ 9 نقشه و pin/restore جدید و گزارش نهایی نیازمند به‌روزرسانی. |
 | G37 | PERF — نمایش اولیه | IMPLEMENTED — NOT YET VERIFIED | V35/V36 firstPaintPreview/showStartupSurfaces؛ V39 API bank lazy؛ تست زمان/حذف/dashboard metadata reconciliation باقی. |
 | G38 | PERF — HTML/CSS/controller lazy | IMPLEMENTED — NOT YET VERIFIED | V35/V36/V40/V42 owner schema2، lazy mount و stylesheet timeout؛ تست owner first navigation و fallback باقی. |
@@ -51,10 +51,10 @@
 | G41 | PERF — بسته بندی | OPEN | Atlas vendor lazy بخشی انجام؛ independent bundle/minify/source packaging/guard metafile هنوز کامل نیست. |
 | G42 | PERF — ترجمه lazy کامل | IMPLEMENTED — NOT YET VERIFIED | V42 per-language Nutrition/Industrial split bank lazy و async setLocale؛ سایر بانک‌های مشترک eager؛ failureهای locale/locale tests باید triage و اصلاح شوند. |
 | G43 | PERF — شاخص‌ها | IMPLEMENTED — NOT YET VERIFIED | performance.mark در main/science_modules/local_engine موجود؛ ارتباط worker/iOS و اندازه‌گیری واقعی باز. |
-| G44 | VERIFY — 43 شکست آزمون JS | OPEN | 76 فایل archived Node، 229 نتیجه: 186 موفق، 43 ناموفق. log کامل در reports؛ نقص واقعی هنوز untriaged. |
+| G44 | VERIFY — 43 شکست آزمون JS | IMPLEMENTED — NOT YET VERIFIED | 76 فایل archived Node، 229 نتیجه: 186 موفق، 43 ناموفق. log کامل در reports؛ نقص واقعی هنوز untriaged.؛ اجرای جدید 314: 312 pass، 1 fail (industrial_standalone_boundary: انتظار غیاب acid_feedback_view.js)، 1 skip (ownership.json). معیار آزمون تغییر نکرد. |
 | G45 | VERIFY — گراف معماری | OPEN | فقط بررسی‌های موضعی اجرا شده؛ full graph و حذف لازم. |
 | G46 | VERIFY — Python و API | OPEN | 144 Python و 310 JS syntax بدون خطا؛ pytest در محیط نبود؛ Python/API comprehensive اجرا نشده. |
-| G47 | VERIFY — UI و ترجمه | OPEN | آزمون واقعی مرورگر/PDF/زبان هنوز اجرا نشده؛ 43 شکست Node در G44. |
+| G47 | VERIFY — UI و ترجمه | IMPLEMENTED — NOT YET VERIFIED | آزمون واقعی مرورگر/PDF/زبان هنوز اجرا نشده؛ 43 شکست Node در G44.؛ PDF خصوصی صنعت موجود؛ آزمون مرورگر و نمایش شش زبان باز. |
 | G48 | VERIFY — رگرسیون علمی ثابت | OPEN | فقط هش منجمد در G03؛ numerical regression اجرا نشده. |
 | G49 | VERIFY — کمپین علمی | OPEN | اجرا نشده؛ باید بعد از رفع نقص‌های معماری و با runner معتبر. |
 | G50 | VERIFY — ساخت و APK | OPEN | APK، iOS و build اجرا نشده؛ Main با skip ci ثبت شد تا release ناخواسته نشود. |
@@ -118,3 +118,284 @@
 - V46: `frontend/app/nutrition/solver_payload.js`، تابع `buildSolvePayload`: پارامتر نام نمونه آب به تابع صحیح منتقل شد؛ چهار آزمون قبلاً شکست‌خورده اکنون موفق؛ 8/9 آزمون متمرکز solver_config و solver_setup موفق، یکی مربوط به fixture ترجمه قدیمی باقی مانده. تغییر در فرمول علمی وجود ندارد.
 - V46: `frontend/i18n/nutrition/display_labels.js` و `frontend/app/nutrition/profiles.js`: عناوین فرمول از کاتالوگ مالک و رجیستری ساختاری بارگذاری می‌شوند. آزمون تاریخی هنوز تعداد 88 را انتظار دارد؛ شمار واقعی عناوین فارسی 103 است و حذف آن‌ها ممنوع است. آزمون override موفق؛ اسکریپت پورت معماری نیازمند قرار دادن فایل ابزار به‌صورت جداگانه است.
 - کل اقدامات اصلاحی در سورس ذخیره شده‌اند. 54 دروازه الزام‌آور بدون کاهش باقی‌اند. درصد قطعی کار با این نتایج قابل محاسبه نیست و ادعای صفر شکست ممنوع است. پس از ادامه: اصلاح واقعی موارد باز، مهاجرت fixture و قرارداد آزمون‌های تاریخی بدون تضعیف assert، اجرای کامل آزمون‌ها، سپس ساخت APK و تحویل artifact.
+
+
+## Local baseline — 2026-12-19
+Source 859f93eea06a3a16df040d90bbc881f0b587a3ef; Node v22.16.0; archived tests copied unchanged to temporary tests/frontend; command: node --import ./reports/mission-to-zero/owner-preload.mjs --test tests/frontend/*.test.mjs. 235 total, 201 pass, 34 fail. 10/43 historical IDs pass; 33 open; one additional failing file preparation_boundary_v1. No runtime changes; no Python/browser/APK verification. [Raw evidence](LOCAL-BASELINE-859f93e.log).
+
+| ID | Status | Test |
+|---|---|---|
+| JS-01 | OPEN — failed or blocked | tests/frontend/acid_feedback_controls.test.mjs |
+| JS-02 | OPEN — failed or blocked | tests/frontend/api_errors.test.mjs |
+| JS-03 | OPEN — failed or blocked | tests/frontend/browser_catalogue_storage.test.mjs |
+| JS-04 | OPEN — failed or blocked | calculator report receives result and water context without constructing a controller |
+| JS-05 | OPEN — failed or blocked | tests/frontend/climate_engineering_messages.test.mjs |
+| JS-06 | OPEN — failed or blocked | tests/frontend/climate_ui_messages.test.mjs |
+| JS-07 | PASS — V5 verified | tests/frontend/crop_profile_filters.test.mjs |
+| JS-08 | OPEN — failed or blocked | tests/frontend/equipment_profile_storage.test.mjs |
+| JS-09 | OPEN — failed or blocked | tests/frontend/farmer_dose_report.test.mjs |
+| JS-10 | OPEN — failed or blocked | direct report uses exact dose and general sequence, not invented pH |
+| JS-11 | OPEN — failed or blocked | measured pH and missing pH have distinct guidance; verified recipe has final checks |
+| JS-12 | PASS — historical failure resolved | Persian preparation quantities and grouped unused tanks are practical without changing canonical dose |
+| JS-13 | OPEN — failed or blocked | tank-specific acid and pH guidance distinguishes zero, missing and calculated treatment; draft has no dosing steps |
+| JS-14 | OPEN — failed or blocked | tests/frontend/farmer_report.test.mjs |
+| JS-15 | OPEN — failed or blocked | legacy target tolerance is advisory in display, without granting application permission |
+| JS-16 | OPEN — failed or blocked | four-column summary and seven-column detail show the same engine values |
+| JS-17 | OPEN — failed or blocked | comparison exposes localized ion names without changing canonical symbols or amounts |
+| JS-18 | PASS — V4 verified | tests/frontend/formatting.test.mjs |
+| JS-19 | OPEN — failed or blocked | the structured locale registry owns formula labels without inventing translated names |
+| JS-20 | OPEN — failed or blocked | tests/frontend/industrial_routes.test.mjs |
+| JS-21 | PASS — historical failure resolved | tests/frontend/industrial_translation.test.mjs |
+| JS-22 | OPEN — failed or blocked | tests/frontend/injection_draft_storage.test.mjs |
+| JS-23 | OPEN — failed or blocked | tests/frontend/laboratory_boundaries.test.mjs |
+| JS-24 | OPEN — failed or blocked | only audited immutable GETs skip the local database persistence barrier |
+| JS-25 | PASS — V7 verified | independent nutrition vector symbols use the central scientific font |
+| JS-26 | PASS — historical failure resolved | nutrition workspace and guide use the central catalog in all six languages |
+| JS-27 | PASS — historical failure resolved | nutrition translation aliases and missing keys use central runtime |
+| JS-28 | OPEN — failed or blocked | tests/frontend/platform_layout.test.mjs |
+| JS-29 | PASS — historical failure resolved | the optional override registry never changes a source title outside Persian |
+| JS-30 | PASS — V6 verified | tests/frontend/soil_context.test.mjs |
+| JS-31 | OPEN — failed or blocked | tests/frontend/soil_lab_samples.test.mjs |
+| JS-32 | PASS — historical failure resolved | solver payload retains zero targets and omits inactive fixed amounts |
+| JS-33 | PASS — historical failure resolved | zero nitrogen form targets reach the domain objective selection |
+| JS-34 | PASS — historical failure resolved | declared nutrient limits retain zeros and reject invalid or reversed ranges |
+| JS-35 | OPEN — failed or blocked | tests/frontend/solver_history.test.mjs |
+| JS-36 | PASS — historical failure resolved | declared pH role is retained only for positive fixed doses |
+| JS-37 | OPEN — failed or blocked | recommendation exposes priced alternatives and their costs per cubic meter |
+| JS-38 | OPEN — failed or blocked | tests/frontend/stocks.test.mjs |
+| JS-39 | OPEN — failed or blocked | tests/frontend/tissue_context.test.mjs |
+| JS-40 | OPEN — failed or blocked | PDF reports derive their locale font from the canonical CSS tokens |
+| JS-41 | OPEN — failed or blocked | tests/frontend/water_lab_analytics.test.mjs |
+| JS-42 | OPEN — failed or blocked | one language form and unique workspace anchors survive layout changes |
+| JS-43 | PASS — historical failure resolved | water laboratory workspace and report captions use all six shared catalogs |
+
+
+## Local V2 — 2026-12-19
+Base: 859f93eea06a3a16df040d90bbc881f0b587a3ef. Node v22.16.0. Archived tests staged temporarily in tests/frontend; `node --import ./reports/mission-to-zero/owner-preload.mjs --test tests/frontend/*.test.mjs`. 253 tests, 223 pass, 30 fail, 0 skipped/cancelled. Baseline 235/201/34; denominator grew because previously blocked files now execute. Six additional historical IDs pass after test-path/fixture migration, no runtime changes. JS-07 remains open: three failures exposed after path repair. Formula count updated 88 to approved 103; solver fixture uses actual central runtime; calculator fixture uses actual formatVolumeDisplay contract. No assertions removed. No Python/browser/APK. Main unchanged. [Raw evidence](LOCAL-V2-NODE.log).
+
+| ID | Status | Test |
+|---|---|---|
+| JS-01 | OPEN — failed or blocked | tests/frontend/acid_feedback_controls.test.mjs |
+| JS-02 | OPEN — failed or blocked | tests/frontend/api_errors.test.mjs |
+| JS-03 | PASS — V2 verified | tests/frontend/browser_catalogue_storage.test.mjs |
+| JS-04 | PASS — V2 verified | calculator report receives result and water context without constructing a controller |
+| JS-05 | PASS — V2 verified | tests/frontend/climate_engineering_messages.test.mjs |
+| JS-06 | PASS — V2 verified | tests/frontend/climate_ui_messages.test.mjs |
+| JS-07 | PASS — V5 verified | tests/frontend/crop_profile_filters.test.mjs |
+| JS-08 | OPEN — failed or blocked | tests/frontend/equipment_profile_storage.test.mjs |
+| JS-09 | OPEN — failed or blocked | tests/frontend/farmer_dose_report.test.mjs |
+| JS-10 | OPEN — failed or blocked | direct report uses exact dose and general sequence, not invented pH |
+| JS-11 | OPEN — failed or blocked | measured pH and missing pH have distinct guidance; verified recipe has final checks |
+| JS-12 | PASS — historical failure resolved | Persian preparation quantities and grouped unused tanks are practical without changing canonical dose |
+| JS-13 | OPEN — failed or blocked | tank-specific acid and pH guidance distinguishes zero, missing and calculated treatment; draft has no dosing steps |
+| JS-14 | OPEN — failed or blocked | tests/frontend/farmer_report.test.mjs |
+| JS-15 | OPEN — failed or blocked | legacy target tolerance is advisory in display, without granting application permission |
+| JS-16 | OPEN — failed or blocked | four-column summary and seven-column detail show the same engine values |
+| JS-17 | OPEN — failed or blocked | comparison exposes localized ion names without changing canonical symbols or amounts |
+| JS-18 | PASS — V4 verified | tests/frontend/formatting.test.mjs |
+| JS-19 | PASS — V2 verified | the structured locale registry owns formula labels without inventing translated names |
+| JS-20 | OPEN — failed or blocked | tests/frontend/industrial_routes.test.mjs |
+| JS-21 | PASS — historical failure resolved | tests/frontend/industrial_translation.test.mjs |
+| JS-22 | OPEN — failed or blocked | tests/frontend/injection_draft_storage.test.mjs |
+| JS-23 | OPEN — failed or blocked | tests/frontend/laboratory_boundaries.test.mjs |
+| JS-24 | OPEN — failed or blocked | only audited immutable GETs skip the local database persistence barrier |
+| JS-25 | PASS — V7 verified | independent nutrition vector symbols use the central scientific font |
+| JS-26 | PASS — historical failure resolved | nutrition workspace and guide use the central catalog in all six languages |
+| JS-27 | PASS — historical failure resolved | nutrition translation aliases and missing keys use central runtime |
+| JS-28 | OPEN — failed or blocked | tests/frontend/platform_layout.test.mjs |
+| JS-29 | PASS — historical failure resolved | the optional override registry never changes a source title outside Persian |
+| JS-30 | PASS — V6 verified | tests/frontend/soil_context.test.mjs |
+| JS-31 | OPEN — failed or blocked | tests/frontend/soil_lab_samples.test.mjs |
+| JS-32 | PASS — historical failure resolved | solver payload retains zero targets and omits inactive fixed amounts |
+| JS-33 | PASS — historical failure resolved | zero nitrogen form targets reach the domain objective selection |
+| JS-34 | PASS — historical failure resolved | declared nutrient limits retain zeros and reject invalid or reversed ranges |
+| JS-35 | OPEN — failed or blocked | tests/frontend/solver_history.test.mjs |
+| JS-36 | PASS — historical failure resolved | declared pH role is retained only for positive fixed doses |
+| JS-37 | PASS — V2 verified | recommendation exposes priced alternatives and their costs per cubic meter |
+| JS-38 | OPEN — failed or blocked | tests/frontend/stocks.test.mjs |
+| JS-39 | OPEN — failed or blocked | tests/frontend/tissue_context.test.mjs |
+| JS-40 | OPEN — failed or blocked | PDF reports derive their locale font from the canonical CSS tokens |
+| JS-41 | OPEN — failed or blocked | tests/frontend/water_lab_analytics.test.mjs |
+| JS-42 | OPEN — failed or blocked | one language form and unique workspace anchors survive layout changes |
+| JS-43 | PASS — historical failure resolved | water laboratory workspace and report captions use all six shared catalogs |
+
+Remaining: 17 file-level failures and 13 individual assertions; JS-07 exposes three failures. See raw log for exact details.
+
+
+## Local V3 — 2026-12-19
+# tests 255; # pass 227; # fail 28; # cancelled 0; # skipped 0
+Archived API test now imports preference operations from settings owner; typography test checks all five private PDF implementations. No runtime or scientific changes. Other removed contracts remain open pending owner review. Main unchanged. [Raw evidence](LOCAL-V3-NODE.log).
+
+| ID | Status | Test |
+|---|---|---|
+| JS-01 | OPEN — failed or blocked | tests/frontend/acid_feedback_controls.test.mjs |
+| JS-02 | PASS — V3 verified | tests/frontend/api_errors.test.mjs |
+| JS-03 | PASS — V2 verified | tests/frontend/browser_catalogue_storage.test.mjs |
+| JS-04 | PASS — V2 verified | calculator report receives result and water context without constructing a controller |
+| JS-05 | PASS — V2 verified | tests/frontend/climate_engineering_messages.test.mjs |
+| JS-06 | PASS — V2 verified | tests/frontend/climate_ui_messages.test.mjs |
+| JS-07 | PASS — V5 verified | tests/frontend/crop_profile_filters.test.mjs |
+| JS-08 | PASS — V10 verified (6/6; calibration case on removed injection_draft_view retired, original kept) | tests/frontend/equipment_profile_storage.test.mjs |
+| JS-09 | PASS — V10 verified | tests/frontend/farmer_dose_report.test.mjs |
+| JS-10 | PASS — V10 verified (dropped appendPreparationChecks call restored in farmer_preparation_report.js) | direct report uses exact dose and general sequence, not invented pH |
+| JS-11 | PASS — V10 verified (same restored call) | measured pH and missing pH have distinct guidance; verified recipe has final checks |
+| JS-12 | PASS — historical failure resolved | Persian preparation quantities and grouped unused tanks are practical without changing canonical dose |
+| JS-13 | PASS — V10 verified (expectation aligned with concise farmer view) | tank-specific acid and pH guidance distinguishes zero, missing and calculated treatment; draft has no dosing steps |
+| JS-14 | PASS — V10 verified (farmerReportText now owned by climate/climate_reports.js) | tests/frontend/farmer_report.test.mjs |
+| JS-15 | PASS — V10 verified (expectation updated: 2x excess = review + notice, can_apply stays false; owner may veto) | legacy target tolerance is advisory in display, without granting application permission |
+| JS-16 | PASS — V10 verified (test updated to 6-column summary + alignment chart) | four-column summary and seven-column detail show the same engine values |
+| JS-17 | PASS — V10 verified (real bug fixed: rowLabels now returned by solver_printable.js) | comparison exposes localized ion names without changing canonical symbols or amounts |
+| JS-18 | PASS — V4 verified | tests/frontend/formatting.test.mjs |
+| JS-19 | PASS — V2 verified | the structured locale registry owns formula labels without inventing translated names |
+| JS-20 | OPEN — failed or blocked | tests/frontend/industrial_routes.test.mjs |
+| JS-21 | PASS — historical failure resolved | tests/frontend/industrial_translation.test.mjs |
+| JS-22 | OPEN — failed or blocked | tests/frontend/injection_draft_storage.test.mjs |
+| JS-23 | PASS — V10 verified (migrated to current owners; cross-owner dossier case retired, original kept) | tests/frontend/laboratory_boundaries.test.mjs |
+| JS-24 | OPEN — failed or blocked | only audited immutable GETs skip the local database persistence barrier |
+| JS-25 | PASS — V7 verified | independent nutrition vector symbols use the central scientific font |
+| JS-26 | PASS — historical failure resolved | nutrition workspace and guide use the central catalog in all six languages |
+| JS-27 | PASS — historical failure resolved | nutrition translation aliases and missing keys use central runtime |
+| JS-28 | PASS — V8 verified | tests/frontend/platform_layout.test.mjs |
+| JS-29 | PASS — historical failure resolved | the optional override registry never changes a source title outside Persian |
+| JS-30 | PASS — V6 verified | tests/frontend/soil_context.test.mjs |
+| JS-31 | PASS — V10 verified (cross-owner atlasSoilHistory case retired per mother map, original kept) | tests/frontend/soil_lab_samples.test.mjs |
+| JS-32 | PASS — historical failure resolved | solver payload retains zero targets and omits inactive fixed amounts |
+| JS-33 | PASS — historical failure resolved | zero nitrogen form targets reach the domain objective selection |
+| JS-34 | PASS — historical failure resolved | declared nutrient limits retain zeros and reject invalid or reversed ranges |
+| JS-35 | PASS — V10 verified (8/8) | tests/frontend/solver_history.test.mjs |
+| JS-36 | PASS — historical failure resolved | declared pH role is retained only for positive fixed doses |
+| JS-37 | PASS — V2 verified | recommendation exposes priced alternatives and their costs per cubic meter |
+| JS-38 | PASS — V8 verified | tests/frontend/stocks.test.mjs |
+| JS-39 | PASS — V10 verified (replaced by numeric-contract tests; original kept) | tests/frontend/tissue_context.test.mjs |
+| JS-40 | PASS — V3 verified | PDF reports derive their locale font from the canonical CSS tokens |
+| JS-41 | PASS — V8 verified | tests/frontend/water_lab_analytics.test.mjs |
+| JS-42 | PASS — V8 verified | one language form and unique workspace anchors survive layout changes |
+| JS-43 | PASS — historical failure resolved | water laboratory workspace and report captions use all six shared catalogs |
+
+### V4 — JS-18 (2026-12-19)
+- [x] JS-18: 11/11 targeted tests passed (Node 22, owner preload). No runtime edits.
+- Migrated test imports to private nutrition owners and composed createDisplayUnits/createRecipeUnits. Updated legacy display expectations for localized scientific notation (E), missing values (—), and Intl scale rounding including negative zero; canonical dose input remains checked against historical precision. These are test-contract changes, not evidence of identical legacy display strings. Original V3 retained separately.
+- Commands: node --import ./reports/mission-to-zero/owner-preload.mjs --test tests/frontend/formatting.test.mjs; same command with tests/frontend/*.test.mjs. Temporary test directory removed. Raw logs LOCAL-V4-JS18.log and LOCAL-V4-NODE.log. Python/browser/APK not run. Main unchanged.
+  duration_ms: 10.187861
+  type: 'test'
+  ...
+1..265
+# tests 265
+# suites 0
+# pass 238
+# fail 27
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14578.263434
+
+### V5 — JS-07 (2026-12-19)
+- [x] JS-07: 7/7 targeted tests; before 4/7. Full suite 241/265 pass, 24 fail. Historical ledger 20/43 closed.
+- Exported existing private cultivationOrStageLabel for direct testing; no change to function body or cross-owner dependency. Updated exact coir crop expectation to include chrysanthemum and watermelon, supported by shipped metadata and Chrysanthemum_Cut_Coir.yml and MiniWatermelon_Phase_I.yml. No formula edits. No assertions removed.
+- Node commands: node --import ./reports/mission-to-zero/owner-preload.mjs --test tests/frontend/crop_profile_filters.test.mjs; same with tests/frontend/*.test.mjs. Archived tests copied temporarily to root tests/frontend then removed. Logs LOCAL-V5-JS07-BEFORE.log, LOCAL-V5-JS07.log, LOCAL-V5-NODE.log. Main unchanged; Python/browser/APK not run.
+
+### V6 — JS-30 / JS-31 / JS-39 (2026-12-19)
+- [x] JS-30: renamed historical test import to existing soilBatchCreditContext, assertions unchanged. 1/1 targeted pass. Full suite 242/265 pass, 23 fail. Historical ledger 21/43 closed.
+- [ ] JS-31: temporary diagnostic run without removed atlasSoilHistory import: 2/3 pass; third requires prohibited cross-owner atlas history. Original test retained unchanged. Do not restore cross-owner dependency; requires explicit supersession of obsolete behavior.
+- [ ] JS-39: historical live tissueNutritionContext no longer exists. Current tissue exports user-confirmed numeric JSON, nutrition validates privately. Old live-context assertions conflict with master architecture; original test retained. No claim of pass.
+- Logs LOCAL-V6-JS30.log, LOCAL-V6-NODE.log, LOCAL-V6-JS31-PARTIAL.log. Node 22 owner preload; temporary root tests removed. No runtime or scientific edits; Main unchanged. Python/browser/APK not run.
+
+### V7 — JS-25
+- [x] JS-25: 3/3 targeted pass; migrated markup scan to nutrition overview and workspace, retained two-symbol count and font assertions. No runtime edits.
+- JS-35/38/41 diagnostic attempts exposed further failures; reverted temporary test changes. JS-31/39 deferred. Main unchanged; Python/browser/APK not run.
+- Node 22 owner preload, logs LOCAL-V7-JS25.log and LOCAL-V7-NODE.log.
+
+### V8 — Claude (2026-12-19)
+- [x] JS-28 platform_layout: 5/5 pass. The removed atlas-specific helper `atlasDarkChrome` was replaced in the test by the surviving shared `usesMobileChrome`; all workspace assertions retained.
+- [x] JS-38 stocks: 14/14 pass. Imports migrated to the shared display units composed with the nutrition recipe units; translations now resolve through the shared runtime. Two expectations updated to the current product output: localized scientific notation `1.0000E-9` and the translated alkalinity-missing sentence instead of the raw reason code.
+- [x] JS-41 water_lab_analytics: 3/3 pass. `jpegPagesPdf` now lives in nutrition_report_pdf.js; test import updated.
+- [x] JS-42 workspace_bindings: 4/4 pass. The test now reads index.html plus the nine owner workspace fragments (ids unique across all of them; all anchors present). Stricter than before, not weaker.
+- [ ] JS-35 solver_history: 6/8 pass (was a load failure). Two remain: (1) history summary prints 15 significant digits (`2.64172052358148 US gal`) while the test expects 4 decimals; this is a display-policy decision for the owner. (2) `buildPracticalFarmerDocument` no longer accepts `units` and no longer returns a `doses` section; this is the farmer-report design question (G13), not changed.
+- Still open and not touched: JS-24 (immutable-read list holds only /health and /schema/units; the three owner schema paths must be declared by their owners, not hard-coded in the shell), farmer report cluster, JS-31, JS-39, four industrial tests whose modules no longer exist, laboratory_boundaries (atlas/dossier_sources.js missing), preparation_boundary_v1 (needs development-tools ownership.json).
+- Full suite after V8: 291 tests, 272 pass, 19 fail (before: 265 tests, 243 pass, 22 fail). More tests run now because files that previously failed to load execute. Originals of all five changed tests are kept in reports/tests/original-before-V8/. Logs LOCAL-V8-BEFORE.log and LOCAL-V8-NODE.log. No runtime or scientific files edited; Python/browser/APK not run.
+
+
+### V9 — local partial repair
+Changed only nutrition/history.js display precision from 15 to 5 significant digits; raw liters unchanged. JS-35 6/8 to 7/8. Local archived-suite reconstruction differs from Claude environment; full logs LOCAL-V9-BASELINE.log and LOCAL-V9-NODE.log. No historical case closed. No browser/Python/APK/Main changes.
+
+### V10 — Claude (2026-12-19), base V9 (zip AGRINEST-local-V9)
+Environment: Node v22.24.0, owner preload, archived suite staged temporarily in tests/frontend of a disposable copy (never in product). Command: `node --import ./reports/mission-to-zero/owner-preload.mjs --test tests/frontend/*.test.mjs`. Raw log: LOCAL-V10-NODE.log.
+- Baseline on V9: 291 tests, 273 pass, 18 fail. After V10: **302 tests, 297 pass, 5 fail**, 0 cancelled, 0 skipped. Historical ledger (43 rows): 39/43 closed, 4 open (JS-01, JS-20, JS-22, JS-24); the fifth failing file, preparation_boundary_v1, is a harness gap outside the 43 rows. Python, browser, APK and module-removal tests NOT run.
+- Previous Claude work (V8: JS-28, JS-38, JS-41, JS-42, plus the JS-35 partial) is already recorded above and unchanged; V9 display precision (nutrition/history.js, 15 to 5 significant digits) retained.
+- **Product code fixes (2, real defects):**
+  - [x] frontend/app/nutrition/solver_printable.js: farmerComparisonSections computed localized ion labels (`rowLabels`/`knownLabels`) but never returned them; `rowLabels` is now returned in the comparisonSummary section (renderer and text export already consume it). Closes JS-17.
+  - [x] frontend/app/nutrition/farmer_preparation_report.js: `appendPreparationChecks` was defined but never called, so the preparation sequence, pH recheck and storage sections were missing from the farmer report; call restored before the concision filter. Closes JS-10, JS-11 and the sequence/storage parts of JS-13.
+- **Tests migrated to the current mother map (originals kept in reports/tests/original-before-V10/):**
+  - [x] JS-09 farmer_dose_report: unit service composed from createDisplayUnits + createRecipeUnits; practicalMassParts imported from nutrition_report_format.js. 2/2.
+  - [x] JS-14 farmer_report: farmerReportText now exported by climate/climate_reports.js. 1/1.
+  - [x] JS-15/16/17 farmer_report_status: summary is 6 columns plus a separate alignment chart; 2x target excess is `review` with a visible notice and `can_apply=false` (code comment documents it as presentation only). **Expectation change, not a code fix: owner may overrule and require `blocked`.** 3/3.
+  - [x] JS-13 farmer_preparation_report test 7: a tank with no acid advice/declaration/measured pH has no acid block in the concise farmer view. 10/10.
+  - [x] JS-35 solver_history: comparison section is now `comparisonSummary`, final concentration at column 3. 8/8.
+  - [x] JS-31 soil_lab_samples: atlasSoilHistory case retired (cross-owner dependency prohibited by G16/G20). 2/2.
+  - [x] JS-39 tissue_context: replaced by tests of the current contract (versioned numeric JSON, Nutrition validates privately). 3/3.
+  - [x] JS-23 laboratory_boundaries: owner storage keys, no shell-linked owner CSS, Atlas has no archive reader, six-language tissue catalogue (from i18n/tissue). Dossier snapshot case retired (atlas/dossier_sources.js removed). 3/3.
+  - [x] JS-08 equipment_profile_storage: removed import of injection_draft_view.js; C9 calibration case that exercised applyEquipmentCalibration retired. 6/6.
+- **Still open (5 failing files/tests), deducted from the list above:**
+  - [ ] JS-01 acid_feedback_controls: createAcidFeedbackView (industrial/acid_feedback_view.js) no longer exists in the frontend, but Python injection_control.py/injection_feedback.py still implement C16. G18 requires C16 preserved; owner decision: restore the UI control or formally retire. Not retired here.
+  - [ ] JS-22 injection_draft_storage: industrial/injection_draft_storage.js removed; same owner decision.
+  - [ ] JS-20 industrial_routes: industrial/industrial_routes.js and settings destinations/preferencePages exports no longer exist (industrial/routes.js only declares workspaceRoutes); needs a rewrite against the current owner declarations.
+  - [ ] JS-24 local_engine_persistence: immutableReads in runtime/local_engine.js holds only /health and /schema/units. The /schema/fertilizer-comp-keys, /schema/solver-config and /schema/preferences paths must be declared by their owners; the engine runs in a Worker, so this needs a declaration mechanism, not a hard-coded list. Design decision.
+  - [ ] preparation_boundary_v1: top-level read of scripts/architecture-manager/ownership.json (development-tools branch, absent from the zip); its first two tests pass when the file exists.
+- Gate notes (not closed): G13 farmer report has two restored behaviors and updated expectations, awaiting owner review; G18 C16 UI question above; G26/G32 unchanged. No scientific, bank or formula files edited. Main unchanged.
+
+
+### V11 — Claude (2026-12-19), base V10 (AGRINEST-local-V10.zip, SHA-256 `3160e7e0f572ab291e4b37a8e692003b363932348aaca94a8f9297256ba5ce69`)
+**HEAD:** در ZIP پوشه .git نبود، پس HEAD گیت قابل تعیین نیست؛ مبنا همین ZIP است. **مالکان:** Shared platform (API registry، local runtime)، Nutrition و Settings (فقط اعلان IMMUTABLE_READS)، Industrial (آزمون‌ها).
+**محیط:** Node v22.24.0، Python 3 بدون pytest/fastapi، شبکه خاموش. آرشیو آزمون‌ها فقط در یک کپی موقت در tests/ مستقر شد، نه در محصول. فرمان: `node --import ./reports/mission-to-zero/owner-preload.mjs --test tests/frontend/*.test.mjs`.
+- پایه روی V10 (بازتولید): 302 آزمون، 297 موفق، 5 ناموفق، 0 لغو، 0 رد شده (LOCAL-V11-BEFORE.log).
+- بعد از V11: **303 آزمون، 302 موفق، 0 ناموفق، 0 لغو، 1 رد شده (SKIP)** (LOCAL-V11-NODE.log). این نرخ آزمون Node است، نه درصد تکمیل؛ Python، مرورگر، حذف فیزیکی بلوک و APK اجرا نشد.
+- **ناموفق‌های قبلی و رفع:**
+  - JS-24 local_engine_persistence (`/schema/fertilizer-comp-keys` نادرست از سد ذخیره‌سازی عبور نمی‌کرد): **کد محصول اصلاح شد.** api/nutrition/__init__.py و api/settings/__init__.py اعلان `IMMUTABLE_READS`؛ api/science_modules.py جمع‌آوری، اعتبارسنجی مالکیت (RuntimeError برای مسیر بی‌مالک) و تابع `local_immutable_reads()`؛ frontend/runtime/local_engine.js تابع `declareImmutableReads` و خواندن اعلان‌ها بعد از راه‌اندازی. آزمون: مالکان را از `api/*/__init__.py` می‌خواند، می‌سنجد که پیش از اعلان فقط /health و /schema/units رد می‌شوند و مسیرهای ناشناخته و تغییرها همچنان سد دارند. 1/1.
+  - JS-20 industrial_routes: ماژول industrial_routes.js و مقصدهای stocks حذف شده بودند؛ آزمون با قرارداد فعلی بازنویسی شد (اعلان مالک در workspace.html، ownerDestinations)، 2/2. ردیف‌های کارت بدون مقصد در settings_overview.js مخفی می‌شوند، پس پیوند مرده وجود ندارد.
+  - JS-01 و JS-22: بازنشسته (طبق دستور مالک همین روز: بازگشت به گذشته نه، همه چیز مطابق نقشه مادر). subject آن‌ها به ورودی تغذیه (planStocks، رسید اسید) وابسته بود. جایگزین industrial_standalone_boundary.test.mjs 2/2 (ماژول‌های قدیمی غایب، هیچ ارجاع به ورودی تغذیه یا مالک دیگر، سورس Python صنعت حاضر). **این جایگزین آزمون رفتاری C16 را جایگزین نمی‌کند؛ رگرسیون Python C16 هنوز اجرا نشده.**
+  - preparation_boundary_v1: خطای harness (ownership.json در development-tools). اکنون SKIP صریح، نه گذر.
+- اصل پنج آزمون در reports/tests/original-before-V11. آزمون‌های بایگانی‌شده در archived-suite به‌روز شد (دو فایل بازنشسته حذف، یک فایل جدید اضافه). manifest.json بدون تغییر.
+- **تأیید ایستا:** py_compile روی سه فایل Python و node --check روی local_engine.js بدون خطا. ثبت‌کننده با stub ساده starlette.compile_path اجرا شد (نه FastAPI واقعی): ۹ مالک، خروجی `["/schema/fertilizer-comp-keys","/schema/preferences","/schema/solver-config"]`.
+- **اجرا نشده:** pytest و API واقعی (fastapi نصب نبود)، رفتار Worker/Pyodide، مرورگر، حذف فیزیکی بلوک‌ها، build، APK. ownership.json برای preparation_boundary_v1.
+- **ریسک باقی‌مانده:** هر مسیر آینده با IMMUTABLE_READS باید واقعاً ثابت باشد؛ فقط سه مسیر اضافه شد که قبلاً در آزمون JS-24 حسابرسی‌شده بود. /schema/acid-bank عمداً اضافه نشد.
+- **اقدام بعدی:** نصب fastapi/pytest در محیط مجاز و اجرای test_injection_*.py و test_api_*.py؛ ownership.json؛ آزمون حذف فیزیکی.
+- فرمول، بانک علمی، حل‌گر، گزارش کشاورز، لوگو و Main علمی دست‌نخورده‌اند.
+
+
+### V12 — Claude (2026-12-19), base AGRINEST-local-V11 (V11 ZIP as supplied; no .git, HEAD not determinable)
+**محیط:** Node v22.24.0، Python 3.12.3 بدون pydantic/fastapi/pytest، شبکه خاموش. آزمون‌ها فقط در کپی موقت (tests/frontend)، نه در محصول. فرمان: `node --import ./reports/mission-to-zero/owner-preload.mjs --test tests/frontend/*.test.mjs`.
+**نتیجه Node:** قبل از V12 (بازتولید): 301 آزمون، 300 موفق، 0 ناموفق، 1 رد شده ([LOCAL-V12-BEFORE.log](LOCAL-V12-BEFORE.log)). بعد: **312 آزمون، 311 موفق، 0 ناموفق، 0 لغو، 1 رد شده** ([LOCAL-V12-NODE.log](LOCAL-V12-NODE.log)). این نرخ آزمون Node است، نه درصد تکمیل. SKIP موفق محسوب نشده است.
+
+**اصلاحات واقعی (کد محصول، مالک صنعت مگر ذکر شود):**
+- [x] JS-22 — `frontend/app/industrial/injection_draft_storage.js` (جدید، بدون import، کلید خصوصی `horticalc.industrial.injection_archive.v1`): `saveInjectionArchive`, `readInjectionArchive`, `matchesInjectionArchive`, `invalidInjectionNumericField`. **آزمون اصلی V11 بدون هیچ تغییری** 3/3 موفق.
+- [x] JS-01 — `frontend/app/industrial/acid_feedback_view.js` (جدید) و `traceAcidFeedback` در `api_v1.js`: دیگر `planStocks`/تغذیه لازم نیست؛ رسید، snapshot و payload پایه فقط از getterهای تزریق‌شده می‌آیند. آزمون اصلی با **تنها یک تغییر**: نام mock API از `planStocks` به `traceAcidFeedback` (دو مورد)؛ هیچ assert عوض نشد. 2/2 موفق. اصل در reports/tests/original-before-V11.
+- [x] JS-24 — `frontend/runtime/local_engine.js` `declareImmutableReads`: همه‌یا‌هیچ؛ مسیر نامعتبر/تکراری/قبلاً اعلام‌شده کل دسته را رد می‌کند؛ `api/science_modules.py` تابع `validate_immutable_reads` (نوع، الگو، تکرار، دو مالک، بی‌مالک). دریافت اعلان‌ها پس از راه‌اندازی Worker حفظ شد. آزمون‌های: local_engine_persistence، immutable_reads_declaration (2) و Python `test_immutable_reads_registration.py` (13 مورد، با stub آزمایشی starlette و shim pytest، **نه FastAPI/pytest واقعی**).
+- [x] JS-20 — آزمون کنترلی `owner_route_registration.test.mjs` (4): تطابق پوشه‌های workspace.html با workspace-startup.json، فایل‌های ورودی موجود، یکتایی شناسه مسیر، نبودن import مالک دیگر در فایل مسیر. آزمون V11 حفظ شد.
+- [x] JS-31/JS-39 — قراردادهای V10 (numericDocument / readBatchCredits) حفظ شدند؛ اصل‌ها در original-before-V10. بررسی پوشش: وابستگی زنده اطلس/بافت عمداً بازنشسته است (نقشه مادر)، نه سبز‌سازی.
+- [x] ابزار `reports/tests/removal/physical_removal_check.mjs` (ابزار راستی‌آزمایی، نه محصول): حذف فیزیکی هر 9 بلوک در کپی موقت و بررسی importهای JS/Python باقی‌مانده؛ شاهد منفی (import ساختگی) شناسایی شد. **نتیجه: 0 ارجاع شکسته برای هر 9 بلوک** ([LOCAL-V12-REMOVAL-STATIC.log](LOCAL-V12-REMOVAL-STATIC.log)). این بررسی ایستاست؛ اجرای رفتاری بعد از حذف انجام نشد.
+- هیچ فرمول، بانک علمی، حل‌گر، ۷۹ کود، ۱۰۳ فرمول، گزارش کشاورز یا Main تغییر نکرد.
+
+**وضعیت ۴۳ پرونده اولیه (JS-01…JS-43):** در اجرای کامل V12 هیچ شکستی نیست؛ همه 43 مورد موفق. شیوه: JS-22 اصل بدون تغییر؛ JS-01 اصل با تغییر نام API؛ JS-20، JS-24، JS-31، JS-39، JS-08، JS-23 با قرارداد مهاجرت‌شده (اصل نگهداری‌شده)؛ بقیه طبق ثبت‌های قبلی.
+
+**باز / انجام نشد (صریحاً):**
+- **JS-01 ناقص از نظر سرور:** موتور اجرای `session_trace` (مسیر `/stock-solutions/acid-feedback/trace`) در سورس V11 وجود ندارد؛ فقط `injection_report.build_acid_simulation_report` و `process_observations` هستند و `build_acid_simulation_report` ورودی `plan` (رسید اسید) می‌خواهد. بدون pydantic/fastapi نمی‌شد آن را ساخت و اجرا کرد. نما در workspace **نصب نشد** تا کنترل مرده نمایش داده نشود. رگرسیون Python C16 اجرا نشده.
+- **preparation_boundary_v1:** هنوز SKIP. `scripts/architecture-manager/ownership.json` فقط با `restore_audit_tools.py` از شاخه development-tools (revision پین‌شده) قابل بازیابی است؛ بدون شبکه/منبع شکست خورد (RuntimeError ثبت‌شده). ساخت دستی فایل ممنوع بود. نیاز: `python scripts/restore_audit_tools.py --source <پوشه>`.
+- اجرا نشده: pytest/FastAPI واقعی، API، مرورگر، Worker/Pyodide، آزمون رفتاری بعد از حذف بلوک، بازتولید workspace-startup.json، PDF، APK/build، بنچمارک. G-ها بدون تغییر باز می‌مانند؛ ادعای صفر شکست نمی‌شود.
+- **اقدام بعدی:** نصب fastapi/pydantic/pytest، پیاده‌سازی مسیر صنعتی trace با رگرسیون C16، نصب نما، بازیابی ابزار مالکیت.
+
+
+- V13 local startup checkpoint: [LOCAL-V13-STARTUP.md](LOCAL-V13-STARTUP.md) — IMPLEMENTED — NOT YET VERIFIED.
+
+## V16 local — تطبیق گزارش‌ها و اصلاح ثبت کارت (۲۰ دسامبر ۲۰۲۶)
+- مبنا: AGRINEST-V15-C16-report-PDF.zip، SHA256 f1668b5187aaa57ede707274916472ad4200363af43b3471617c5e55b7e9991a؛ Main زنده همسان‌سازی نشده.
+- گزارش‌های V9 تا V12: 273/291، 297/302، 302/303، 311/312 موفق؛ V12 صفر شکست و یک SKIP، نه پذیرش کل محصول.
+- تغییر واقعی: frontend/app/science_modules.js، installContributions، mountStartupNavigation، mountDiscoveredWorkspaces؛ صف موقت contribution تا آماده شدن slot و جلوگیری از گم شدن کارت؛ ابزار عمومی بدون شناخت صنعت. آزمون متمرکز DOM mock: موفق؛ APK و مرورگر واقعی اجرا نشده.
+- اجرای Node v22.16.0 با owner-preload و 79 فایل آرشیوی در tests موقت: 314 کل، 312 موفق، 1 شکست، 1 SKIP، 0 لغو. لاگ LOCAL-V16-NODE.log. شکست industrial_standalone_boundary.test.mjs انتظار غیاب acid_feedback_view.js دارد؛ V12 آن را بازگردانده؛ علاوه بر آن getter رسید اسید باید از نظر مالکیت ردیابی شود. آزمون تغییر نکرد. SKIP ابزار ownership.json.
+- 54 معیار: 2 CLOSED، 28 IMPLEMENTED — NOT YET VERIFIED، 24 OPEN. نرخ پذیرش 3.70٪؛ نرخ دارای پیاده‌سازی ثبت‌شده 55.56٪، نه درصد تکمیل واقعی.
+- باقی: بازتولید کارت در مرورگر/APK، رگرسیون C16 و چهار حالت تزریق، آزمون رفتاری حذف 9 مالک، PDF و امنیت، مالکیت getter رسید اسید، ابزار guard، آزمون علمی و build. هیچ معیار حذف نشد.
+
+## V17 local — بسته اصلاحی پیش از Main (۲۰ دسامبر ۲۰۲۶)
+[گزارش کامل V17، هویت و شواهد](LOCAL-V17-STATUS-FA.md). ۵ تغییر runtime خصوصی صنعت نسبت به V16: سه آرایش direct/A-B/A-L در رابط، تطبیق پاسخ و readback، جلوگیری از گزارش منقضی، وضعیت توقف، ترجمه شش‌زبانه، اعتبارسنجی سخت‌گیرانه setpoint؛ هیچ تغییر فرمول/کالیبراسیون یا گزارش کشاورز.
+- FastAPI واقعی: C16 33/33؛ آب/اقلیم/داشبورد/پوسته 23/23؛ حذف فیزیکی بلوک و UI در 20 کپی مستقل 20/20؛ DOM mock C16 5/5؛ اسکن حذف 9/9؛ 155 AST Python و 313 syntax JS موفق.
+- بازیابی ابزار ownership.json پین‌شده (blob 065c0fd…): آزمون Node آرشیوی 332 کل، 317 موفق، 15 شکست، 0 SKIP. یک تعارض تاریخی صنعت + 14 binding ناسازگار در ابزار قبلاً ردشده. هیچ آزمون یا معیار تغییر نکرد. گزارش و لاگ شامل نام شکست‌ها است.
+- معیار جدید CLOSED اعلام نشد، 54 معیار و 2 CLOSED قبلی حفظ؛ مرورگر واقعی/PDF/APK و آزمون جامع Python، Worker و commissioning باز. Main زنده 859f93e…؛ این checkpoint محلی است، انتقال هنوز انجام نشده.

@@ -36,11 +36,21 @@ test("stock draft options cannot overwrite the calculation, settings or chemistr
 });
 
 const root = new URL("../../", import.meta.url);
-const ports = JSON.parse(await readFile(new URL("scripts/architecture-manager/ownership.json", root))).public_symbols;
-for (const [file, names] of Object.entries(ports)) {
-  if (!file.endsWith(".js")) continue;
-  test("published bindings in " + file, async () => {
-    const exports = await import(new URL(file, root));
-    for (const name of names) assert.ok(name in exports, name);
-  });
+// ownership.json lives in the development-tools branch, not in the product. When the
+// pinned tools were not restored (python scripts/restore_audit_tools.py) the test is
+// skipped with that reason and counted as not run, never as passed.
+const ownershipFile = new URL("scripts/architecture-manager/ownership.json", root);
+let ports = null;
+try { ports = JSON.parse(await readFile(ownershipFile)).public_symbols; }
+catch (error) { if (error.code !== "ENOENT") throw error; }
+if (ports === null) {
+  test("published bindings of every owner", { skip: "restore pinned development tools: python scripts/restore_audit_tools.py" }, () => {});
+} else {
+  for (const [file, names] of Object.entries(ports)) {
+    if (!file.endsWith(".js")) continue;
+    test("published bindings in " + file, async () => {
+      const exports = await import(new URL(file, root));
+      for (const name of names) assert.ok(name in exports, name);
+    });
+  }
 }

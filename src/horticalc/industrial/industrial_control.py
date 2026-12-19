@@ -1,5 +1,6 @@
 """Independent local PLC mailbox and transport safety primitives."""
 import math
+import threading
 import time
 from typing import Annotated, Literal
 
@@ -113,8 +114,17 @@ class LocalDispatcher:
         self.transport = transport
         self.mailbox = mailbox
         self.latched = False
+        self._dispatch_lock = threading.Lock()
 
     def send(self, setpoints, *, local_operator_approved: bool):
+        if not self._dispatch_lock.acquire(blocking=False):
+            raise ValueError("Another dispatch is active")
+        try:
+            return self._send_exclusive(setpoints, local_operator_approved=local_operator_approved)
+        finally:
+            self._dispatch_lock.release()
+
+    def _send_exclusive(self, setpoints, *, local_operator_approved: bool):
         if self.latched or local_operator_approved is not True:
             raise ValueError("Explicit local approval required; latched dispatcher cannot restart")
         mailbox = self.mailbox

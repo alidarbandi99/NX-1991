@@ -1,3 +1,7 @@
+html[data-startup-directory-preview] .workspace [data-module-name] {
+  display: none !important;
+}
+
 html[data-booting]:not([data-startup-preview]) :is(.app-shell, .dash-bottom) {
   visibility: hidden;
 }

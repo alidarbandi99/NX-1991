@@ -3,6 +3,8 @@ import "../../i18n/industrial/i18n_register.js";
 import { createTextElement } from "../dom.js";
 import { createSensorMonitorView } from "./sensor_monitor_view.js";
 import { equipmentProfileControls } from "./equipment_profile_view.js";
+import { createManualAcidSimulation } from "./manual_acid_simulation.js";
+import { createInjectionExecutionView } from "./injection_execution_view.js";
 import * as api from "./api_v1.js";
 
 // Standalone read-only equipment workspace. No recipe, tank plan or science inputs.
@@ -10,9 +12,11 @@ export function createIndustrialEquipmentWorkspace({ panel, i18n, notifications,
   const request = {};
   const monitor = createSensorMonitorView({ api, t: i18n.t, textElement, getLocale: i18n.getLocale });
   const equipment = equipmentProfileControls({ api, t: i18n.t, textElement, request,
-    clear: () => monitor.stop(), notifications, onGatewayRead: () => {}, onProfileChange: () => monitor.refresh() });
-  panel.append(equipment.panel, monitor.panel);
-  return { close: () => monitor.stop(), refresh: () => monitor.refresh() };
+    clear: () => monitor.stop(), notifications, onGatewayRead: () => {}, onProfileChange: () => { monitor.stop(); monitor.refresh(); } });
+  const simulation = createManualAcidSimulation({api, t: i18n.t, getLocale: i18n.getLocale});
+  const execution = createInjectionExecutionView({api,t:i18n.t,getLocale:i18n.getLocale,notifications});
+  panel.append(equipment.panel, monitor.panel, simulation.panel, execution.panel);
+  return { close: () => { execution.close(); simulation.close(); monitor.stop(); }, refresh: () => monitor.refresh() };
 }
 
 export function register({ i18n, notifications }) {

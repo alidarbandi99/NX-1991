@@ -232,6 +232,7 @@ export function farmerComparisonSections(result,t,locale="en") {
   return [
     {key:"comparisonSummary",title:comparison.title,
       headers:[t("common.element"),t("common.target"),t(farmerKey+"waterShare"),t(farmerKey+"finalConcentration"),t(farmerKey+"deficit"),t(farmerKey+"surplus")],
+      rowLabels:knownLabels,
       rows:comparison.rows.map(row=>[shortIon(row[0]),row[1],row[2],row[4],row[5],row[6]])},
     {key:"alignment",title:t(farmerKey+"alignment"),ratios,headers:[t("common.element"),t(farmerKey+"alignment")],rows:ratios.map(r=>[r.label,r.display])},
   ];

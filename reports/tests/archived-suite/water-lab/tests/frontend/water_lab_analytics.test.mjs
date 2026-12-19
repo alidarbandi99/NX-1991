@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { jpegPagesPdf } from "../../frontend/app/report_text_pdf.js";
+import { jpegPagesPdf } from "../../frontend/app/nutrition/nutrition_report_pdf.js";
 import { stiffChart, piperChart, usslChart } from "../../frontend/app/water/water_lab_charts.js";
 
 // A minimal DOM double checks coordinates and missing-data behavior, not browser rendering.

@@ -80,9 +80,10 @@ class NativeSerial:
         if self.scan_deadline is not None:
             self.deadline = min(self.deadline, self.scan_deadline)
         gap = max(0, self.last_activity + self.gap - time.monotonic())
-        if gap >= self.timeout:
+        if gap >= self._remaining():
             raise ModbusError("RTU frame gap exceeds transaction timeout")
         time.sleep(gap)
+        self._remaining()
         if self.port.in_waiting:
             raise ModbusError("Unexpected serial bytes before request")
         self.port.write_timeout = self._remaining()

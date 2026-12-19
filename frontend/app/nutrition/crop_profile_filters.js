@@ -3,7 +3,7 @@ import { cropKeys as order } from "./nutrition_routes.js";
 import metadata from "./crop_profile_metadata.js";
 import { storageGet, storageSet } from "../storage.js";
 
-function cultivationOrStageLabel(value, key, t, locale) {
+export function cultivationOrStageLabel(value, key, t, locale) {
   const { additionalSubstrateLabels, additionalCropLabels, choiceLabels } = labelsFor(locale);
   if (key === "substrates" && additionalSubstrateLabels[value]) return additionalSubstrateLabels[value];
   if (key === "crop" && additionalCropLabels[value]) return additionalCropLabels[value];

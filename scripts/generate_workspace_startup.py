@@ -11,12 +11,15 @@ from pathlib import Path
 class WorkspaceDeclarations(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
+        self.styles: list[str] = []
         self.homes: list[str] = []
         self.domains: list[str] = []
         self.declarations: dict[str, dict] = {}
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
+        if tag == "link" and attributes.get("rel") == "stylesheet" and attributes.get("href"):
+            self.styles.append(attributes["href"])
         if all(attributes.get(key) for key in ("data-module-name", "data-module-entry", "data-module-services", "data-module-route-entry")):
             name = attributes["data-module-name"]
             self.domains.append(name)
@@ -46,7 +49,7 @@ def generate(frontend: Path) -> None:
             match.group(0)
             for match in re.finditer(r'<template\b[^>]*(?:data-owner-target="(?:module-directory|bottom-navigation|dashboard-[a-z-]+)"|data-owner-context-tool)[^>]*>.*?</template>', source, re.S)
         ]
-        owners[name] = {"declaration": parser.declarations[name], "navigation": navigation}
+        owners[name] = {"declaration": parser.declarations[name], "navigation": navigation, "styles": parser.styles}
         for name in parser.homes:
             if name != path.parent.name:
                 raise ValueError(f"Invalid home owner: {path}")

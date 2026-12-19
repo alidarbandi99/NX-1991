@@ -1,11 +1,27 @@
 import { stockNumericDraftValid } from "../../frontend/app/nutrition/stock_explicit_chemistry_view.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import en from "../../frontend/i18n/en.js";
+import { translate } from "../../frontend/i18n/runtime.js";
 import { buildStockClipboardText, preparationSummaryLines, stockSolubilityDetails } from "../../frontend/app/nutrition/stocks.js";
-import { createUnitService } from "../../frontend/app/units.js";
+import { createDisplayUnits } from "../../frontend/app/units.js";
+import { createRecipeUnits } from "../../frontend/app/nutrition/recipe_units.js";
+// The former combined unit service is now the shared display units composed with the nutrition recipe units.
+const createUnitService = () => {
+  const display = createDisplayUnits();
+  const recipe = createRecipeUnits(display);
+  const service = Object.defineProperties({}, Object.getOwnPropertyDescriptors(display));
+  for (const key of Object.keys(recipe)) {
+    if (!(key in service) || typeof recipe[key] === "function") Object.defineProperty(service, key, { value: recipe[key], enumerable: true });
+  }
+  for (const key of ["volumeUnit", "solidDoseUnit", "liquidDoseUnit", "volumeUnits", "massUnits", "liquidVolumeUnits"]) {
+    Object.defineProperty(service, key, { get: () => display[key], enumerable: true });
+  }
+  return service;
+};
 
-const t = (key, params = {}) => en[key].replace(/\{(\w+)\}/g, (_, name) => params[name]);
+// Owner catalogs register nutrition messages; resolve through the shared runtime instead of the base English file.
+const t = (key, params = {}) => translate("en", key, params);
+const en = new Proxy({}, { get: (_, key) => translate("en", String(key)) });
 
 test("stock clipboard uses aligned doses and keeps preparation water in the instructions", () => {
   const units = createUnitService();
@@ -24,7 +40,7 @@ test("stock clipboard uses aligned doses and keeps preparation water in the inst
     final_solution: { elements_mg_per_l: { Ca: 99.6362 } },
   };
   const sheet = buildStockClipboardText(plan, t, units);
-  assert.match(sheet, /Trace\s+1\.0000e-9\s+kg/);
+  assert.match(sheet, /Trace\s+1\.0000E-9\s+kg/);
   assert.match(sheet, /Liquid\s+2\s+mL/);
   assert.match(sheet, /100 mL A/);
   assert.match(sheet, /100× the recipe dose per litre/);
@@ -181,7 +197,7 @@ test("blocked stock preparation retains diagnostic acid advice without export in
   };
   assert.equal(buildStockClipboardText(plan, t, createUnitService()), "");
   const diagnostic = preparationSummaryLines(plan, t).join("\n");
-  assert.match(diagnostic, /missing_alkalinity/);
+  assert.match(diagnostic, /Measured alkalinity or the required carbonate and bicarbonate measurements are missing/);
   assert.match(diagnostic, /Do not add the estimated dose twice/);
 });
 

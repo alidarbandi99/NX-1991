@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import en from "../../frontend/i18n/en.js";
-import solverAlternatives from "../../frontend/i18n/nutrition/solver_alternatives.js";
+import { translate } from "../../frontend/i18n/runtime.js";
 import { renderRecommendationStatus } from "../../frontend/app/nutrition/solver_rendering.js";
 
 import {
@@ -96,7 +95,7 @@ test("declared pH role is retained only for positive fixed doses", () => {
 
 test("recommendation exposes priced alternatives and their costs per cubic meter", () => {
   const output = { textContent: "" };
-  const t = (key, params = {}) => (en[key] ?? solverAlternatives.en[key]).replace(/\{(\w+)\}/g, (_, name) => params[name]);
+  const t = (key, params = {}) => translate("en", key, params);
   renderRecommendationStatus(output, {
     recommended_names: ["A"], candidate_names: ["A", "B"], selected_alternative: "all_bank",
     alternatives: {

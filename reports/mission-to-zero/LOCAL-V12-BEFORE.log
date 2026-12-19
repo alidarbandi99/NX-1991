@@ -1,0 +1,1816 @@
+TAP version 13
+# Subtest: a confirmed acid plan replaces former adjusters and preserves fertilizer amounts
+ok 1 - a confirmed acid plan replaces former adjusters and preserves fertilizer amounts
+  ---
+  duration_ms: 1.492299
+  type: 'test'
+  ...
+# Subtest: minimum acid entry supports local digits and optional temperature and density
+ok 2 - minimum acid entry supports local digits and optional temperature and density
+  ---
+  duration_ms: 0.665448
+  type: 'test'
+  ...
+# Subtest: incomplete or malformed acid entry leaves the ordinary recipe available
+ok 3 - incomplete or malformed acid entry leaves the ordinary recipe available
+  ---
+  duration_ms: 0.475003
+  type: 'test'
+  ...
+# Subtest: temperature provenance is included only with a real declared value
+ok 4 - temperature provenance is included only with a real declared value
+  ---
+  duration_ms: 0.174271
+  type: 'test'
+  ...
+# Subtest: invalid explicit water evidence cannot silently fall back to a prior analysis
+ok 5 - invalid explicit water evidence cannot silently fall back to a prior analysis
+  ---
+  duration_ms: 0.266376
+  type: 'test'
+  ...
+# Subtest: citric form and product-specific urea endpoint do not invent concentration
+ok 6 - citric form and product-specific urea endpoint do not invent concentration
+  ---
+  duration_ms: 0.157696
+  type: 'test'
+  ...
+# Subtest: complete optional urea evidence remains available for mineral acid comparison
+ok 7 - complete optional urea evidence remains available for mineral acid comparison
+  ---
+  duration_ms: 0.120603
+  type: 'test'
+  ...
+# Subtest: Iranian product preset never invents endpoint or solution concentration
+ok 8 - Iranian product preset never invents endpoint or solution concentration
+  ---
+  duration_ms: 0.126016
+  type: 'test'
+  ...
+# Subtest: a verified zero acid demand clears the old dose without registering a product
+ok 9 - a verified zero acid demand clears the old dose without registering a product
+  ---
+  duration_ms: 0.359849
+  type: 'test'
+  ...
+# Subtest: zero acid still sends the manual stock settings to the solver
+ok 10 - zero acid still sends the manual stock settings to the solver
+  ---
+  duration_ms: 0.385569
+  type: 'test'
+  ...
+# Subtest: acid accounting renders unknown proposed dose separately from an actual zero
+ok 11 - acid accounting renders unknown proposed dose separately from an actual zero
+  ---
+  duration_ms: 0.197205
+  type: 'test'
+  ...
+# Subtest: preparation acid inputs accept local digits and reject impossible assay or alkalinity
+ok 12 - preparation acid inputs accept local digits and reject impossible assay or alkalinity
+  ---
+  duration_ms: 0.284059
+  type: 'test'
+  ...
+# Subtest: acid bank scopes match the engine and exclude unsupported products
+ok 13 - acid bank scopes match the engine and exclude unsupported products
+  ---
+  duration_ms: 0.188484
+  type: 'test'
+  ...
+# Subtest: unsupported acids cannot produce a draft in either scope
+ok 14 - unsupported acids cannot produce a draft in either scope
+  ---
+  duration_ms: 0.058112
+  type: 'test'
+  ...
+# Subtest: C16.6 archive and CSV preserve unknowns, signed difference and simulation scope
+ok 15 - C16.6 archive and CSV preserve unknowns, signed difference and simulation scope
+  ---
+  duration_ms: 2.609305
+  type: 'test'
+  ...
+# Subtest: API errors retain structured conflict metadata
+ok 16 - API errors retain structured conflict metadata
+  ---
+  duration_ms: 1.032244
+  type: 'test'
+  ...
+# Subtest: preference writes reject failures and keep later writes queued
+ok 17 - preference writes reject failures and keep later writes queued
+  ---
+  duration_ms: 0.893355
+  type: 'test'
+  ...
+# Subtest: Persian-only server errors never leak into an English error caption
+ok 18 - Persian-only server errors never leak into an English error caption
+  ---
+  duration_ms: 0.468441
+  type: 'test'
+  ...
+# Subtest: calibrated ndvi
+ok 19 - calibrated ndvi
+  ---
+  duration_ms: 3.468723
+  type: 'test'
+  ...
+# Subtest: calibrated ndmi
+ok 20 - calibrated ndmi
+  ---
+  duration_ms: 4.969374
+  type: 'test'
+  ...
+# Subtest: calibrated ndwi
+ok 21 - calibrated ndwi
+  ---
+  duration_ms: 1.127358
+  type: 'test'
+  ...
+# Subtest: calibrated ndre
+ok 22 - calibrated ndre
+  ---
+  duration_ms: 0.527445
+  type: 'test'
+  ...
+# Subtest: calibrated savi
+ok 23 - calibrated savi
+  ---
+  duration_ms: 0.649951
+  type: 'test'
+  ...
+# Subtest: calibrated msavi2
+ok 24 - calibrated msavi2
+  ---
+  duration_ms: 2.960362
+  type: 'test'
+  ...
+# Subtest: calibrated evi2
+ok 25 - calibrated evi2
+  ---
+  duration_ms: 0.622423
+  type: 'test'
+  ...
+# Subtest: calibrated gndvi
+ok 26 - calibrated gndvi
+  ---
+  duration_ms: 0.499722
+  type: 'test'
+  ...
+# Subtest: calibrated msi
+ok 27 - calibrated msi
+  ---
+  duration_ms: 0.722042
+  type: 'test'
+  ...
+# Subtest: calibrated mndwi
+ok 28 - calibrated mndwi
+  ---
+  duration_ms: 0.760455
+  type: 'test'
+  ...
+# Subtest: calibrated cire
+ok 29 - calibrated cire
+  ---
+  duration_ms: 4.710954
+  type: 'test'
+  ...
+# Subtest: points to drier northwest and wetter southeast without treating MSI as independent
+ok 30 - points to drier northwest and wetter southeast without treating MSI as independent
+  ---
+  duration_ms: 3.498767
+  type: 'test'
+  ...
+# Subtest: clouds, soil and missing footprint never become dry foliage
+ok 31 - clouds, soil and missing footprint never become dry foliage
+  ---
+  duration_ms: 2.373673
+  type: 'test'
+  ...
+# Subtest: surface water requires water classification as well as both spectral signals
+ok 32 - surface water requires water classification as well as both spectral signals
+  ---
+  duration_ms: 6.866193
+  type: 'test'
+  ...
+# Subtest: lower cover and pigment screen correctly, translated instructions exist
+ok 33 - lower cover and pigment screen correctly, translated instructions exist
+  ---
+  duration_ms: 8.953095
+  type: 'test'
+  ...
+# Subtest: report prefers acquisition time over save time or a newer base map
+ok 34 - report prefers acquisition time over save time or a newer base map
+  ---
+  duration_ms: 0.253573
+  type: 'test'
+  ...
+# Subtest: excluded footprint and sparse evidence cannot generate a quadrant diagnosis
+ok 35 - excluded footprint and sparse evidence cannot generate a quadrant diagnosis
+  ---
+  duration_ms: 2.017824
+  type: 'test'
+  ...
+# Subtest: Atlas restores the camera only for the matching geometry and rejects invalid zoom
+ok 36 - Atlas restores the camera only for the matching geometry and rejects invalid zoom
+  ---
+  duration_ms: 1.283698
+  type: 'test'
+  ...
+# Subtest: WMS uses the correct 1080p axes and the same Web Mercator centre and pixel aspect
+ok 37 - WMS uses the correct 1080p axes and the same Web Mercator centre and pixel aspect
+  ---
+  duration_ms: 5.994257
+  type: 'test'
+  ...
+# Subtest: BLE adapter selects declared service and reads once without a write
+ok 38 - BLE adapter selects declared service and reads once without a write
+  ---
+  duration_ms: 2.252629
+  type: 'test'
+  ...
+# Subtest: BLE adapter fails closed on unsupported runtime, unreadable characteristic or bad frame
+ok 39 - BLE adapter fails closed on unsupported runtime, unreadable characteristic or bad frame
+  ---
+  duration_ms: 0.932134
+  type: 'test'
+  ...
+# Subtest: BLE disconnect during read rejects the frame and does not reconnect automatically
+ok 40 - BLE disconnect during read rejects the frame and does not reconnect automatically
+  ---
+  duration_ms: 0.184562
+  type: 'test'
+  ...
+# Subtest: signed BLE payload is verified using real Web Crypto, with no writes or reconnect
+ok 41 - signed BLE payload is verified using real Web Crypto, with no writes or reconnect
+  ---
+  duration_ms: 12.19718
+  type: 'test'
+  ...
+# Subtest: signed BLE rejects tampering, wrong key, truncation, duplicate UUIDs and downgrade
+ok 42 - signed BLE rejects tampering, wrong key, truncation, duplicate UUIDs and downgrade
+  ---
+  duration_ms: 5.56137
+  type: 'test'
+  ...
+# Subtest: BLE timeout closes a late connection without automatic reconnect
+ok 43 - BLE timeout closes a late connection without automatic reconnect
+  ---
+  duration_ms: 11.055351
+  type: 'test'
+  ...
+# Subtest: BLE checkpoint serializes competing reviews and rejects duplicate frames
+ok 44 - BLE checkpoint serializes competing reviews and rejects duplicate frames
+  ---
+  duration_ms: 1.05943
+  type: 'test'
+  ...
+# Subtest: BLE checkpoint never treats damaged storage as a new gateway
+ok 45 - BLE checkpoint never treats damaged storage as a new gateway
+  ---
+  duration_ms: 0.408435
+  type: 'test'
+  ...
+# Subtest: BLE checkpoint fails closed when storage, lock, response or selection is invalid
+ok 46 - BLE checkpoint fails closed when storage, lock, response or selection is invalid
+  ---
+  duration_ms: 0.769922
+  type: 'test'
+  ...
+# Subtest: BLE checkpoint rejects time mismatch and repeated sample times
+ok 47 - BLE checkpoint rejects time mismatch and repeated sample times
+  ---
+  duration_ms: 0.742001
+  type: 'test'
+  ...
+# Subtest: BLE review bounds lock wait and API response without accepting a late checkpoint
+ok 48 - BLE review bounds lock wait and API response without accepting a late checkpoint
+  ---
+  duration_ms: 20.756659
+  type: 'test'
+  ...
+# Subtest: native checkpoint transaction rejects competing writes without Web Locks
+ok 49 - native checkpoint transaction rejects competing writes without Web Locks
+  ---
+  duration_ms: 0.577848
+  type: 'test'
+  ...
+# Subtest: native shell uses the configured service and common signed payload verification
+ok 50 - native shell uses the configured service and common signed payload verification
+  ---
+  duration_ms: 8.279936
+  type: 'test'
+  ...
+# Subtest: durable core can reconcile a retired client boot but cannot accept an unproved boot change
+ok 51 - durable core can reconcile a retired client boot but cannot accept an unproved boot change
+  ---
+  duration_ms: 0.497731
+  type: 'test'
+  ...
+# Subtest: C11 periodic BLE reads reuse one selection, stop on tamper, never retry
+ok 52 - C11 periodic BLE reads reuse one selection, stop on tamper, never retry
+  ---
+  duration_ms: 5.620812
+  type: 'test'
+  ...
+# Subtest: C11 stop during a pending Web GATT connection rejects promptly and closes a late connection
+ok 53 - C11 stop during a pending Web GATT connection rejects promptly and closes a late connection
+  ---
+  duration_ms: 2.104284
+  type: 'test'
+  ...
+# Subtest: BLE checkpoint persists independent inlet/outlet EC, pH and temperature times
+ok 54 - BLE checkpoint persists independent inlet/outlet EC, pH and temperature times
+  ---
+  duration_ms: 0.467465
+  type: 'test'
+  ...
+# Subtest: BLE GATT carries a signed PLC receipt unchanged and rejects modified receipt bytes
+ok 55 - BLE GATT carries a signed PLC receipt unchanged and rejects modified receipt bytes
+  ---
+  duration_ms: 14.327171
+  type: 'test'
+  ...
+# Subtest: BLE receipt probe exchanges metadata on one authenticated GATT connection, never actuator data
+ok 56 - BLE receipt probe exchanges metadata on one authenticated GATT connection, never actuator data
+  ---
+  duration_ms: 8.693029
+  type: 'test'
+  ...
+# Subtest: native android adapter uses one probe exchange and independently verifies both signed frames
+ok 57 - native android adapter uses one probe exchange and independently verifies both signed frames
+  ---
+  duration_ms: 6.031993
+  type: 'test'
+  ...
+# Subtest: native ios adapter uses one probe exchange and independently verifies both signed frames
+ok 58 - native ios adapter uses one probe exchange and independently verifies both signed frames
+  ---
+  duration_ms: 9.978366
+  type: 'test'
+  ...
+# Subtest: Web GATT sends the entire simulation request in ordered confirmed packets, never on a diagnostic characteristic
+ok 59 - Web GATT sends the entire simulation request in ordered confirmed packets, never on a diagnostic characteristic
+  ---
+  duration_ms: 10.761686
+  type: 'test'
+  ...
+# Subtest: BLE platform dispatch distinguishes Windows desktop, browser and native mobile
+ok 60 - BLE platform dispatch distinguishes Windows desktop, browser and native mobile
+  ---
+  duration_ms: 0.218877
+  type: 'test'
+  ...
+# Subtest: all browser contexts migrate to IDs without losing custom or unavailable references
+ok 61 - all browser contexts migrate to IDs without losing custom or unavailable references
+  ---
+  duration_ms: 1.546975
+  type: 'test'
+  ...
+# Subtest: ambiguous migration does not replace the original selection
+ok 62 - ambiguous migration does not replace the original selection
+  ---
+  duration_ms: 0.441712
+  type: 'test'
+  ...
+# Subtest: snapshot store backs up migration and serializes writes without changing restored values
+ok 63 - snapshot store backs up migration and serializes writes without changing restored values
+  ---
+  duration_ms: 0.464125
+  type: 'test'
+  ...
+# Subtest: a newer browser draft survives closing before catalogue conversion finishes
+ok 64 - a newer browser draft survives closing before catalogue conversion finishes
+  ---
+  duration_ms: 0.192832
+  type: 'test'
+  ...
+# Subtest: failed conversion preserves the browser snapshot
+ok 65 - failed conversion preserves the browser snapshot
+  ---
+  duration_ms: 0.273838
+  type: 'test'
+  ...
+# Subtest: catalogue refresh preserves fixed dose and pH role by ID, but removes deleted materials
+ok 66 - catalogue refresh preserves fixed dose and pH role by ID, but removes deleted materials
+  ---
+  duration_ms: 0.267202
+  type: 'test'
+  ...
+# Subtest: failed migration preflights every context; explicit clear archives the damaged one
+ok 67 - failed migration preflights every context; explicit clear archives the damaged one
+  ---
+  duration_ms: 0.340653
+  type: 'test'
+  ...
+# Subtest: malformed snapshot blocks saves until explicitly archived
+ok 68 - malformed snapshot blocks saves until explicitly archived
+  ---
+  duration_ms: 0.33891
+  type: 'test'
+  ...
+# Subtest: legacy stock and catalogue conversion are atomic; retry after a transient error
+ok 69 - legacy stock and catalogue conversion are atomic; retry after a transient error
+  ---
+  duration_ms: 0.474658
+  type: 'test'
+  ...
+# Subtest: recovery backup write failure never removes original data
+ok 70 - recovery backup write failure never removes original data
+  ---
+  duration_ms: 0.438609
+  type: 'test'
+  ...
+# Subtest: a valid draft cannot silently replace a damaged committed snapshot
+ok 71 - a valid draft cannot silently replace a damaged committed snapshot
+  ---
+  duration_ms: 0.22505
+  type: 'test'
+  ...
+# Subtest: central storage read preserves the distinction between absent and invalid null selection
+ok 72 - central storage read preserves the distinction between absent and invalid null selection
+  ---
+  duration_ms: 0.141611
+  type: 'test'
+  ...
+# Subtest: calculator report receives result and water context without constructing a controller
+ok 73 - calculator report receives result and water context without constructing a controller
+  ---
+  duration_ms: 2.913543
+  type: 'test'
+  ...
+# Subtest: engineering labels and results are centralized in all six locales
+ok 74 - engineering labels and results are centralized in all six locales
+  ---
+  duration_ms: 1.517352
+  type: 'test'
+  ...
+# Subtest: shared measurement contract includes each real observation once
+ok 75 - shared measurement contract includes each real observation once
+  ---
+  duration_ms: 0.226799
+  type: 'test'
+  ...
+# Subtest: the climate module owns all shell detail routes without duplicate registrations
+ok 76 - the climate module owns all shell detail routes without duplicate registrations
+  ---
+  duration_ms: 1.036101
+  type: 'test'
+  ...
+# Subtest: one module root owns overview and detail visibility
+ok 77 - one module root owns overview and detail visibility
+  ---
+  duration_ms: 0.281276
+  type: 'test'
+  ...
+# Subtest: one session publishes validated measurements once and rejects stale replies
+ok 78 - one session publishes validated measurements once and rejects stale replies
+  ---
+  duration_ms: 1.113884
+  type: 'test'
+  ...
+# Subtest: manual transfer preserves zero, ignores unknowns and does not invent scenario or light inputs
+ok 79 - manual transfer preserves zero, ignores unknowns and does not invent scenario or light inputs
+  ---
+  duration_ms: 1.118972
+  type: 'test'
+  ...
+# Subtest: session bundle keeps independent results and excludes invalidated or missing reports
+ok 80 - session bundle keeps independent results and excludes invalidated or missing reports
+  ---
+  duration_ms: 0.220891
+  type: 'test'
+  ...
+# Subtest: missing leaf data never invents a simulated leaf offset; zero remains valid
+ok 81 - missing leaf data never invents a simulated leaf offset; zero remains valid
+  ---
+  duration_ms: 0.223809
+  type: 'test'
+  ...
+# Subtest: saved manual readings flow into the real time-series schema with no invented light intervals
+ok 82 - saved manual readings flow into the real time-series schema with no invented light intervals
+  ---
+  duration_ms: 0.253386
+  type: 'test'
+  ...
+# Subtest: journal v1 validates day, identity and physical fields before use
+ok 83 - journal v1 validates day, identity and physical fields before use
+  ---
+  duration_ms: 1.938136
+  type: 'test'
+  ...
+# Subtest: leaf VPD band includes endpoints and keeps missing distinct from zero
+ok 84 - leaf VPD band includes endpoints and keeps missing distinct from zero
+  ---
+  duration_ms: 0.209718
+  type: 'test'
+  ...
+# Subtest: Persian and Gregorian journal dates agree at season and leap boundaries
+ok 85 - Persian and Gregorian journal dates agree at season and leap boundaries
+  ---
+  duration_ms: 1.31109
+  type: 'test'
+  ...
+# Subtest: all climate navigation, dashboard and settings messages resolve from the shared six-locale runtime
+ok 86 - all climate navigation, dashboard and settings messages resolve from the shared six-locale runtime
+  ---
+  duration_ms: 2.607433
+  type: 'test'
+  ...
+# Subtest: climate charts exclude missing and invalid observations, preserve negative values and zero
+ok 87 - climate charts exclude missing and invalid observations, preserve negative values and zero
+  ---
+  duration_ms: 1.329321
+  type: 'test'
+  ...
+# Subtest: large sensor histories preserve every finite reading without argument-list overflow
+ok 88 - large sensor histories preserve every finite reading without argument-list overflow
+  ---
+  duration_ms: 29.078926
+  type: 'test'
+  ...
+# Subtest: outside light and root-zone chart data come from the original journal
+ok 89 - outside light and root-zone chart data come from the original journal
+  ---
+  duration_ms: 0.396849
+  type: 'test'
+  ...
+# Subtest: shared journal points preserve local time, signed VPD and valid zero without invented values
+ok 90 - shared journal points preserve local time, signed VPD and valid zero without invented values
+  ---
+  duration_ms: 0.131476
+  type: 'test'
+  ...
+# Subtest: VPD contours interpolate the actual engine thresholds and preserve the humidity limits
+ok 91 - VPD contours interpolate the actual engine thresholds and preserve the humidity limits
+  ---
+  duration_ms: 0.280686
+  type: 'test'
+  ...
+# Subtest: VPD contours never bridge unavailable engine rows
+ok 92 - VPD contours never bridge unavailable engine rows
+  ---
+  duration_ms: 0.168306
+  type: 'test'
+  ...
+# Subtest: classification only references real shipped profiles; custom profiles remain available
+ok 93 - classification only references real shipped profiles; custom profiles remain available
+  ---
+  duration_ms: 1.138455
+  type: 'test'
+  ...
+# Subtest: soil pepper filters to existing Yara target
+ok 94 - soil pepper filters to existing Yara target
+  ---
+  duration_ms: 0.641977
+  type: 'test'
+  ...
+# Subtest: rockwool tomato stage selects actual UF profile and coir is not invented
+ok 95 - rockwool tomato stage selects actual UF profile and coir is not invented
+  ---
+  duration_ms: 0.327795
+  type: 'test'
+  ...
+# Subtest: stage choice bank does not fabricate unsupported soil formulas
+ok 96 - stage choice bank does not fabricate unsupported soil formulas
+  ---
+  duration_ms: 0.247654
+  type: 'test'
+  ...
+# Subtest: water culture exposes only documented water, DWC and NFT profiles
+ok 97 - water culture exposes only documented water, DWC and NFT profiles
+  ---
+  duration_ms: 0.305939
+  type: 'test'
+  ...
+# Subtest: unsupported cultivation and growth choices never fabricate matching formulas
+ok 98 - unsupported cultivation and growth choices never fabricate matching formulas
+  ---
+  duration_ms: 0.404875
+  type: 'test'
+  ...
+# Subtest: perlite and cocopeat is selectable as a distinct hydroponic medium without invented formulas
+ok 99 - perlite and cocopeat is selectable as a distinct hydroponic medium without invented formulas
+  ---
+  duration_ms: 0.545518
+  type: 'test'
+  ...
+# Subtest: growth day uses calendar days, no assumed dates
+ok 100 - growth day uses calendar days, no assumed dates
+  ---
+  duration_ms: 0.944447
+  type: 'test'
+  ...
+# Subtest: manual irrigation only counts positive, recorded volumes on the selected day
+ok 101 - manual irrigation only counts positive, recorded volumes on the selected day
+  ---
+  duration_ms: 0.721417
+  type: 'test'
+  ...
+# Subtest: tissue classification coverage excludes unknown and contamination
+ok 102 - tissue classification coverage excludes unknown and contamination
+  ---
+  duration_ms: 0.287324
+  type: 'test'
+  ...
+# Subtest: storage unavailability does not report a successful save
+ok 103 - storage unavailability does not report a successful save
+  ---
+  duration_ms: 0.470018
+  type: 'test'
+  ...
+# Subtest: selected option titles expose the complete active label
+ok 104 - selected option titles expose the complete active label
+  ---
+  duration_ms: 0.531518
+  type: 'test'
+  ...
+# Subtest: empty profile selections do not expose a tooltip
+ok 105 - empty profile selections do not expose a tooltip
+  ---
+  duration_ms: 0.162535
+  type: 'test'
+  ...
+# Subtest: fertilizer search recognizes English and Persian family without changing the product name
+ok 106 - fertilizer search recognizes English and Persian family without changing the product name
+  ---
+  duration_ms: 0.220343
+  type: 'test'
+  ...
+# Subtest: bag assay parser preserves invalid, blank, explicit zero and Persian decimals separately
+ok 107 - bag assay parser preserves invalid, blank, explicit zero and Persian decimals separately
+  ---
+  duration_ms: 0.338481
+  type: 'test'
+  ...
+# Subtest: chemical title and optional original name both remain searchable without changing the key
+ok 108 - chemical title and optional original name both remain searchable without changing the key
+  ---
+  duration_ms: 0.246955
+  type: 'test'
+  ...
+# Subtest: exact material name outranks a different compound containing the same formula
+ok 109 - exact material name outranks a different compound containing the same formula
+  ---
+  duration_ms: 0.62236
+  type: 'test'
+  ...
+# Subtest: fertilizer editor redraw preserves invalid text rather than displaying absence
+ok 110 - fertilizer editor redraw preserves invalid text rather than displaying absence
+  ---
+  duration_ms: 0.908044
+  type: 'test'
+  ...
+# Subtest: C9 concurrent writes preserve distinct profiles and reject an obsolete revision
+ok 111 - C9 concurrent writes preserve distinct profiles and reject an obsolete revision
+  ---
+  duration_ms: 2.055981
+  type: 'test'
+  ...
+# Subtest: C9 corrupted storage and unavailable exclusion cannot overwrite records
+ok 112 - C9 corrupted storage and unavailable exclusion cannot overwrite records
+  ---
+  duration_ms: 0.424432
+  type: 'test'
+  ...
+# Subtest: C16 equipment storage preserves independently declared motor nameplates
+ok 113 - C16 equipment storage preserves independently declared motor nameplates
+  ---
+  duration_ms: 0.284777
+  type: 'test'
+  ...
+# Subtest: equipment numeric drafts preserve localized values, zero, absence and malformed text separately
+ok 114 - equipment numeric drafts preserve localized values, zero, absence and malformed text separately
+  ---
+  duration_ms: 0.523891
+  type: 'test'
+  ...
+# Subtest: equipment identity checking is fail-closed when browser storage access is denied
+ok 115 - equipment identity checking is fail-closed when browser storage access is denied
+  ---
+  duration_ms: 0.190548
+  type: 'test'
+  ...
+# Subtest: equipment storage rejects malformed incoming descriptors before mutation
+ok 116 - equipment storage rejects malformed incoming descriptors before mutation
+  ---
+  duration_ms: 0.282769
+  type: 'test'
+  ...
+# Subtest: farmer dose report identifies only actual positive doses and retains the product grade and units
+ok 117 - farmer dose report identifies only actual positive doses and retains the product grade and units
+  ---
+  duration_ms: 2.027861
+  type: 'test'
+  ...
+# Subtest: practical mass display shares one conversion across preparation and report
+ok 118 - practical mass display shares one conversion across preparation and report
+  ---
+  duration_ms: 0.646671
+  type: 'test'
+  ...
+# Subtest: prepared delivery comparison exposes deficit, surplus and unknown independently
+ok 119 - prepared delivery comparison exposes deficit, surplus and unknown independently
+  ---
+  duration_ms: 1.374832
+  type: 'test'
+  ...
+# Subtest: incomplete delivery is not represented as a verified final mixture
+ok 120 - incomplete delivery is not represented as a verified final mixture
+  ---
+  duration_ms: 0.243504
+  type: 'test'
+  ...
+# Subtest: tank allocations and acid estimates remain visible without authorizing an unverified recipe
+ok 121 - tank allocations and acid estimates remain visible without authorizing an unverified recipe
+  ---
+  duration_ms: 2.144176
+  type: 'test'
+  ...
+# Subtest: direct report uses exact dose and general sequence, not invented pH
+ok 122 - direct report uses exact dose and general sequence, not invented pH
+  ---
+  duration_ms: 0.52995
+  type: 'test'
+  ...
+# Subtest: measured pH and missing pH have distinct guidance; verified recipe has final checks
+ok 123 - measured pH and missing pH have distinct guidance; verified recipe has final checks
+  ---
+  duration_ms: 0.383214
+  type: 'test'
+  ...
+# Subtest: verified stock report uses engine capacity and withdrawal ratios, not a sum of tanks
+ok 124 - verified stock report uses engine capacity and withdrawal ratios, not a sum of tanks
+  ---
+  duration_ms: 3.960381
+  type: 'test'
+  ...
+# Subtest: Persian preparation quantities and grouped unused tanks are practical without changing canonical dose
+ok 125 - Persian preparation quantities and grouped unused tanks are practical without changing canonical dose
+  ---
+  duration_ms: 1.062062
+  type: 'test'
+  ...
+# Subtest: sub-milligram dose remains present and has a practical weighing warning
+ok 126 - sub-milligram dose remains present and has a practical weighing warning
+  ---
+  duration_ms: 0.291457
+  type: 'test'
+  ...
+# Subtest: tank-specific acid and pH guidance distinguishes zero, missing and calculated treatment; draft has no dosing steps
+ok 127 - tank-specific acid and pH guidance distinguishes zero, missing and calculated treatment; draft has no dosing steps
+  ---
+  duration_ms: 2.000941
+  type: 'test'
+  ...
+# Subtest: single final volume and separate liquid displacement remain distinct in direct mode
+ok 128 - single final volume and separate liquid displacement remain distinct in direct mode
+  ---
+  duration_ms: 0.370738
+  type: 'test'
+  ...
+# Subtest: twelve tanks stay ordered and distinguish full preparation from withdrawal
+ok 129 - twelve tanks stay ordered and distinguish full preparation from withdrawal
+  ---
+  duration_ms: 2.184928
+  type: 'test'
+  ...
+# Subtest: Haifa condition stays scoped to the MgSO4 stock and blocks order while unresolved
+ok 130 - Haifa condition stays scoped to the MgSO4 stock and blocks order while unresolved
+  ---
+  duration_ms: 0.754561
+  type: 'test'
+  ...
+# Subtest: farmer report preserves zero, units and advisory in the same readable export
+ok 131 - farmer report preserves zero, units and advisory in the same readable export
+  ---
+  duration_ms: 0.572681
+  type: 'test'
+  ...
+# Subtest: legacy target tolerance is advisory in display, without granting application permission
+ok 132 - legacy target tolerance is advisory in display, without granting application permission
+  ---
+  duration_ms: 1.350226
+  type: 'test'
+  ...
+# Subtest: summary table and alignment chart show the same engine values
+ok 133 - summary table and alignment chart show the same engine values
+  ---
+  duration_ms: 1.050565
+  type: 'test'
+  ...
+# Subtest: comparison exposes localized ion names without changing canonical symbols or amounts
+ok 134 - comparison exposes localized ion names without changing canonical symbols or amounts
+  ---
+  duration_ms: 2.652194
+  type: 'test'
+  ...
+# Subtest: farmer mode removes stale pins but preserves prepared stock and pH roles
+ok 135 - farmer mode removes stale pins but preserves prepared stock and pH roles
+  ---
+  duration_ms: 1.087819
+  type: 'test'
+  ...
+# Subtest: farmer acid advice uses shared measured temperature, not stale legacy values
+ok 136 - farmer acid advice uses shared measured temperature, not stale legacy values
+  ---
+  duration_ms: 0.163278
+  type: 'test'
+  ...
+# Subtest: farmer projection ignores industrial flow without mutating stored settings
+ok 137 - farmer projection ignores industrial flow without mutating stored settings
+  ---
+  duration_ms: 0.118781
+  type: 'test'
+  ...
+# Subtest: direct uses entered final volume; stock modes derive a conservative batch independent of old volume and tank count
+ok 138 - direct uses entered final volume; stock modes derive a conservative batch independent of old volume and tank count
+  ---
+  duration_ms: 0.413402
+  type: 'test'
+  ...
+# Subtest: independent and prepared stock limits, inactive tanks and invalid input are not fabricated
+ok 139 - independent and prepared stock limits, inactive tanks and invalid input are not fabricated
+  ---
+  duration_ms: 0.199963
+  type: 'test'
+  ...
+# Subtest: direct farmer projection excludes inactive stock draft but preserves source settings and temperature
+ok 140 - direct farmer projection excludes inactive stock draft but preserves source settings and temperature
+  ---
+  duration_ms: 0.195208
+  type: 'test'
+  ...
+# Subtest: decimal parsing accepts both supported separators and rejects invalid values
+ok 141 - decimal parsing accepts both supported separators and rejects invalid values
+  ---
+  duration_ms: 0.914491
+  type: 'test'
+  ...
+# Subtest: localized numbers keep zero and feed the shared volume and dose conversions
+ok 142 - localized numbers keep zero and feed the shared volume and dose conversions
+  ---
+  duration_ms: 0.607849
+  type: 'test'
+  ...
+# Subtest: fertilizer tables align names, amounts and units through one formatter
+ok 143 - fertilizer tables align names, amounts and units through one formatter
+  ---
+  duration_ms: 1.524929
+  type: 'test'
+  ...
+# Subtest: sidebar ratio rows retain domain values and label nitrogen shares
+ok 144 - sidebar ratio rows retain domain values and label nitrogen shares
+  ---
+  duration_ms: 0.402352
+  type: 'test'
+  ...
+# Subtest: number and clipboard formatting are deterministic
+ok 145 - number and clipboard formatting are deterministic
+  ---
+  duration_ms: 0.203412
+  type: 'test'
+  ...
+# Subtest: milliliter and milligram use shared canonical conversions and preserve trace volume
+ok 146 - milliliter and milligram use shared canonical conversions and preserve trace volume
+  ---
+  duration_ms: 0.555268
+  type: 'test'
+  ...
+# Subtest: localized display lists preserve canonical identifiers across all six locales
+ok 147 - localized display lists preserve canonical identifiers across all six locales
+  ---
+  duration_ms: 0.107997
+  type: 'test'
+  ...
+# Subtest: nutrition and industrial number presentation shares the report formatting owner
+ok 148 - nutrition and industrial number presentation shares the report formatting owner
+  ---
+  duration_ms: 1.424119
+  type: 'test'
+  ...
+# Subtest: industrial time display and nutrient trace display use central formatting
+ok 149 - industrial time display and nutrient trace display use central formatting
+  ---
+  duration_ms: 5.913824
+  type: 'test'
+  ...
+# Subtest: stock and industrial significant-digit display preserves existing rounding
+ok 150 - stock and industrial significant-digit display preserves existing rounding
+  ---
+  duration_ms: 0.445151
+  type: 'test'
+  ...
+# Subtest: shared volume, dose and scale formatting preserves the previous display policies
+ok 151 - shared volume, dose and scale formatting preserves the previous display policies
+  ---
+  duration_ms: 1.235762
+  type: 'test'
+  ...
+# Subtest: the structured locale registry owns formula labels without inventing translated names
+ok 152 - the structured locale registry owns formula labels without inventing translated names
+  ---
+  duration_ms: 0.864063
+  type: 'test'
+  ...
+# Subtest: swipes require dominant motion and reject taps and diagonal movement
+ok 153 - swipes require dominant motion and reject taps and diagonal movement
+  ---
+  duration_ms: 0.675168
+  type: 'test'
+  ...
+# Subtest: viewport zoom remains within its display-only bounds
+ok 154 - viewport zoom remains within its display-only bounds
+  ---
+  duration_ms: 0.133827
+  type: 'test'
+  ...
+# Subtest: swipe consumes only recognized motion and rejects canceled or multi-touch input
+ok 155 - swipe consumes only recognized motion and rejects canceled or multi-touch input
+  ---
+  duration_ms: 0.956506
+  type: 'test'
+  ...
+# Subtest: viewport pinch/pan changes display only and ignores canceled pointers
+ok 156 - viewport pinch/pan changes display only and ignores canceled pointers
+  ---
+  duration_ms: 0.572283
+  type: 'test'
+  ...
+# Subtest: refresh swipe captures downward input only and rejects a second finger arriving later
+ok 157 - refresh swipe captures downward input only and rejects a second finger arriving later
+  ---
+  duration_ms: 0.383213
+  type: 'test'
+  ...
+# Subtest: long press opens details once and consumes compatibility click; cancel never opens
+ok 158 - long press opens details once and consumes compatibility click; cancel never opens
+  ---
+  duration_ms: 0.298093
+  type: 'test'
+  ...
+# Subtest: scientific viewport handles nonzero origins and resets exactly to original axes
+ok 159 - scientific viewport handles nonzero origins and resets exactly to original axes
+  ---
+  duration_ms: 0.548894
+  type: 'test'
+  ...
+# Subtest: third finger or pointer cancellation blocks the gesture until all fingers lift
+ok 160 - third finger or pointer cancellation blocks the gesture until all fingers lift
+  ---
+  duration_ms: 0.341333
+  type: 'test'
+  ...
+# Subtest: lost pointer capture blocks the active gesture and a third pointer is captured
+ok 161 - lost pointer capture blocks the active gesture and a third pointer is captured
+  ---
+  duration_ms: 0.29352
+  type: 'test'
+  ...
+# Subtest: industrial settings destinations resolve to the Industrial owner root without altering command scope
+ok 162 - industrial settings destinations resolve to the Industrial owner root without altering command scope
+  ---
+  duration_ms: 0.981552
+  type: 'test'
+  ...
+# Subtest: settings own only their preference pages; every industrial card row has a declared destination or is hidden
+ok 163 - settings own only their preference pages; every industrial card row has a declared destination or is hidden
+  ---
+  duration_ms: 0.351755
+  type: 'test'
+  ...
+# Subtest: industrial labels and errors translate without changing their source evidence
+ok 164 - industrial labels and errors translate without changing their source evidence
+  ---
+  duration_ms: 1.613068
+  type: 'test'
+  ...
+# Subtest: central runtime reports missing translations without rewriting evidence
+ok 165 - central runtime reports missing translations without rewriting evidence
+  ---
+  duration_ms: 13.00516
+  type: 'test'
+  ...
+# Subtest: industrial statuses use the shared dictionary without changing payload codes
+ok 166 - industrial statuses use the shared dictionary without changing payload codes
+  ---
+  duration_ms: 0.137086
+  type: 'test'
+  ...
+# Subtest: all six locales translate industrial errors and form messages without fallback
+ok 167 - all six locales translate industrial errors and form messages without fallback
+  ---
+  duration_ms: 0.390237
+  type: 'test'
+  ...
+# Subtest: EC limits and the prepared acid receipt retain technical values in all locales
+ok 168 - EC limits and the prepared acid receipt retain technical values in all locales
+  ---
+  duration_ms: 0.390512
+  type: 'test'
+  ...
+# Subtest: BLE transport diagnostics preserve empty, multiline and literal brace evidence in every locale
+ok 169 - BLE transport diagnostics preserve empty, multiline and literal brace evidence in every locale
+  ---
+  duration_ms: 0.395961
+  type: 'test'
+  ...
+# Subtest: industrial read-only charts preserve missing and zero observations and signed deviations
+ok 170 - industrial read-only charts preserve missing and zero observations and signed deviations
+  ---
+  duration_ms: 1.099781
+  type: 'test'
+  ...
+# Subtest: v1 storage keys stay with their owners and the shell links no owner stylesheet
+ok 171 - v1 storage keys stay with their owners and the shell links no owner stylesheet
+  ---
+  duration_ms: 0.85263
+  type: 'test'
+  ...
+# Subtest: Atlas has no reader of the water, soil or tissue archives
+ok 172 - Atlas has no reader of the water, soil or tissue archives
+  ---
+  duration_ms: 0.965471
+  type: 'test'
+  ...
+# Subtest: composed tissue catalogue has all six languages with matching keys and placeholders
+ok 173 - composed tissue catalogue has all six languages with matching keys and placeholders
+  ---
+  duration_ms: 2.435806
+  type: 'test'
+  ...
+# Subtest: offline area and bounds
+ok 174 - offline area and bounds
+  ---
+  duration_ms: 0.878537
+  type: 'test'
+  ...
+# Subtest: provider URLs are fixed and validate inputs
+ok 175 - provider URLs are fixed and validate inputs
+  ---
+  duration_ms: 0.867574
+  type: 'test'
+  ...
+# Subtest: reject malformed provider responses and stored URLs
+ok 176 - reject malformed provider responses and stored URLs
+  ---
+  duration_ms: 0.991753
+  type: 'test'
+  ...
+# Subtest: catalog retries a transient status without changing provider or accepting fabricated data
+ok 177 - catalog retries a transient status without changing provider or accepting fabricated data
+  ---
+  duration_ms: 776.504886
+  type: 'test'
+  ...
+# Subtest: dossier follows stable identity across name and geometry revisions, comparison does not
+ok 178 - dossier follows stable identity across name and geometry revisions, comparison does not
+  ---
+  duration_ms: 1.078796
+  type: 'test'
+  ...
+# Subtest: change is only available for adequate chronological comparable observations
+ok 179 - change is only available for adequate chronological comparable observations
+  ---
+  duration_ms: 0.17691
+  type: 'test'
+  ...
+# Subtest: farmer center, corners and map georeference
+ok 180 - farmer center, corners and map georeference
+  ---
+  duration_ms: 1.322754
+  type: 'test'
+  ...
+# Subtest: worldcover and soil property layers, fixed endpoints and year
+ok 181 - worldcover and soil property layers, fixed endpoints and year
+  ---
+  duration_ms: 1.023996
+  type: 'test'
+  ...
+# Subtest: validate archive fields and numeric index statistics
+ok 182 - validate archive fields and numeric index statistics
+  ---
+  duration_ms: 0.400536
+  type: 'test'
+  ...
+# Subtest: archive rejects field / report location mismatch
+ok 183 - archive rejects field / report location mismatch
+  ---
+  duration_ms: 0.539739
+  type: 'test'
+  ...
+# Subtest: Planetary Computer fallback uses fixed collection and archive provenance
+ok 184 - Planetary Computer fallback uses fixed collection and archive provenance
+  ---
+  duration_ms: 0.550708
+  type: 'test'
+  ...
+# Subtest: Offline raster uses calibrated reflectance and excludes cloud/nodata
+ok 185 - Offline raster uses calibrated reflectance and excludes cloud/nodata
+  ---
+  duration_ms: 1.891415
+  type: 'test'
+  ...
+# Subtest: stored satellite index report rejects values that cannot be rendered as finite numbers
+ok 186 - stored satellite index report rejects values that cannot be rendered as finite numbers
+  ---
+  duration_ms: 0.575258
+  type: 'test'
+  ...
+# Subtest: Preview layers use fixed real providers and correct Web Mercator geometry
+ok 187 - Preview layers use fixed real providers and correct Web Mercator geometry
+  ---
+  duration_ms: 0.694609
+  type: 'test'
+  ...
+# Subtest: Planetary archive rejects signed or unrelated raster URLs
+ok 188 - Planetary archive rejects signed or unrelated raster URLs
+  ---
+  duration_ms: 0.558229
+  type: 'test'
+  ...
+# Subtest: HD imagery requests keep the real footprint and source layer, with bounded standard fallback
+ok 189 - HD imagery requests keep the real footprint and source layer, with bounded standard fallback
+  ---
+  duration_ms: 0.640583
+  type: 'test'
+  ...
+# Subtest: compact radius limits exactly match the underlying land engine
+ok 190 - compact radius limits exactly match the underlying land engine
+  ---
+  duration_ms: 1.130594
+  type: 'test'
+  ...
+# Subtest: triangle footprint excludes bounding rectangle exterior; area is near half
+ok 191 - triangle footprint excludes bounding rectangle exterior; area is near half
+  ---
+  duration_ms: 1.200835
+  type: 'test'
+  ...
+# Subtest: reject self-crossing, degenerate and mismatched polygon
+ok 192 - reject self-crossing, degenerate and mismatched polygon
+  ---
+  duration_ms: 0.260458
+  type: 'test'
+  ...
+# Subtest: archive persists real geometry and area, isolates geometry revisions
+ok 193 - archive persists real geometry and area, isolates geometry revisions
+  ---
+  duration_ms: 0.549325
+  type: 'test'
+  ...
+# Subtest: backtracking edges are rejected, ordinary collinear intermediate vertices are permitted
+ok 194 - backtracking edges are rejected, ordinary collinear intermediate vertices are permitted
+  ---
+  duration_ms: 0.176938
+  type: 'test'
+  ...
+# Subtest: field footprint excludes outside grid but retains cloud and nodata in denominator
+ok 195 - field footprint excludes outside grid but retains cloud and nodata in denominator
+  ---
+  duration_ms: 1.860902
+  type: 'test'
+  ...
+# Subtest: minimum sample and clear coverage policy is explicit and legacy evidence is unknown
+ok 196 - minimum sample and clear coverage policy is explicit and legacy evidence is unknown
+  ---
+  duration_ms: 0.569608
+  type: 'test'
+  ...
+# Subtest: separate surface and vegetation scopes preserve water for water detection
+ok 197 - separate surface and vegetation scopes preserve water for water detection
+  ---
+  duration_ms: 0.357164
+  type: 'test'
+  ...
+# Subtest: all eleven index formulas agree with independent calibrated reflectance arithmetic
+ok 198 - all eleven index formulas agree with independent calibrated reflectance arithmetic
+  ---
+  duration_ms: 0.650974
+  type: 'test'
+  ...
+# Subtest: actual acquisition history is chronological and deduplicates repeated downloads
+ok 199 - actual acquisition history is chronological and deduplicates repeated downloads
+  ---
+  duration_ms: 0.855572
+  type: 'test'
+  ...
+# Subtest: Terrarium documented height decoding preserves negative, zero and fractional elevations
+ok 200 - Terrarium documented height decoding preserves negative, zero and fractional elevations
+  ---
+  duration_ms: 0.704687
+  type: 'test'
+  ...
+# Subtest: terrain tile coordinates use bounded real Web Mercator endpoint
+ok 201 - terrain tile coordinates use bounded real Web Mercator endpoint
+  ---
+  duration_ms: 0.529775
+  type: 'test'
+  ...
+# Subtest: mesh covers image's actual UTM extent and uses real heights in oblique projection
+ok 202 - mesh covers image's actual UTM extent and uses real heights in oblique projection
+  ---
+  duration_ms: 0.625124
+  type: 'test'
+  ...
+# Subtest: only audited immutable GETs skip the local database persistence barrier
+ok 203 - only audited immutable GETs skip the local database persistence barrier
+  ---
+  duration_ms: 5.510133
+  type: 'test'
+  ...
+# Subtest: the active offline runtime opens while an update waits for clients to close
+ok 204 - the active offline runtime opens while an update waits for clients to close
+  ---
+  duration_ms: 27.392939
+  type: 'test'
+  ...
+# Subtest: compact fertilizer name omits assay and internal identifier but keeps chemistry
+ok 205 - compact fertilizer name omits assay and internal identifier but keeps chemistry
+  ---
+  duration_ms: 0.789065
+  type: 'test'
+  ...
+# Subtest: obsolete nutrition wizard does not ship in current markup or controller
+ok 206 - obsolete nutrition wizard does not ship in current markup or controller
+  ---
+  duration_ms: 0.493146
+  type: 'test'
+  ...
+# Subtest: independent nutrition vector symbols use the central scientific font
+ok 207 - independent nutrition vector symbols use the central scientific font
+  ---
+  duration_ms: 1.089398
+  type: 'test'
+  ...
+# Subtest: farmer proposal and final calculation use identical stock projection for every tank count
+ok 208 - farmer proposal and final calculation use identical stock projection for every tank count
+  ---
+  duration_ms: 2.018903
+  type: 'test'
+  ...
+# Subtest: specialist nominal calculation does not silently inherit a saved industrial stock draft
+ok 209 - specialist nominal calculation does not silently inherit a saved industrial stock draft
+  ---
+  duration_ms: 0.27449
+  type: 'test'
+  ...
+# Subtest: nutrition balance uses signed engine values and preserves measured zero
+ok 210 - nutrition balance uses signed engine values and preserves measured zero
+  ---
+  duration_ms: 0.612048
+  type: 'test'
+  ...
+# Subtest: nutrition balance supports legacy signed CBE without inventing missing zero
+ok 211 - nutrition balance supports legacy signed CBE without inventing missing zero
+  ---
+  duration_ms: 0.105192
+  type: 'test'
+  ...
+# Subtest: solver visualization preserves verified zero, excess and unknown evidence
+ok 212 - solver visualization preserves verified zero, excess and unknown evidence
+  ---
+  duration_ms: 1.127217
+  type: 'test'
+  ...
+# Subtest: manual recipe visualization never treats provisional estimates as verified
+ok 213 - manual recipe visualization never treats provisional estimates as verified
+  ---
+  duration_ms: 0.281916
+  type: 'test'
+  ...
+# Subtest: nutrition workspace and guide use the central catalog in all six languages
+ok 214 - nutrition workspace and guide use the central catalog in all six languages
+  ---
+  duration_ms: 2.753423
+  type: 'test'
+  ...
+# Subtest: nutrition translation aliases and missing keys use central runtime
+ok 215 - nutrition translation aliases and missing keys use central runtime
+  ---
+  duration_ms: 0.53284
+  type: 'test'
+  ...
+# Subtest: native presentation is mobile regardless of viewport; browsers are responsive
+ok 216 - native presentation is mobile regardless of viewport; browsers are responsive
+  ---
+  duration_ms: 1.057223
+  type: 'test'
+  ...
+# Subtest: viewport changes update browser layout without changing native platform or locale
+ok 217 - viewport changes update browser layout without changing native platform or locale
+  ---
+  duration_ms: 0.293328
+  type: 'test'
+  ...
+# Subtest: six catalogs include every shared dashboard translation and HTML binding
+ok 218 - six catalogs include every shared dashboard translation and HTML binding
+  ---
+  duration_ms: 11.530828
+  type: 'test'
+  ...
+# Subtest: native and web chrome share the canonical safe-area owner
+ok 219 - native and web chrome share the canonical safe-area owner
+  ---
+  duration_ms: 0.365502
+  type: 'test'
+  ...
+# Subtest: Every workspace uses the same canonical mobile chrome
+ok 220 - Every workspace uses the same canonical mobile chrome
+  ---
+  duration_ms: 0.244208
+  type: 'test'
+  ...
+# Subtest: the optional override registry never changes a source title outside Persian
+ok 221 - the optional override registry never changes a source title outside Persian
+  ---
+  duration_ms: 0.881715
+  type: 'test'
+  ...
+# Subtest: stock draft options cannot overwrite the calculation, settings or chemistry gate
+ok 222 - stock draft options cannot overwrite the calculation, settings or chemistry gate
+  ---
+  duration_ms: 0.849038
+  type: 'test'
+  ...
+# Subtest: published bindings of every owner
+ok 223 - published bindings of every owner # SKIP restore pinned development tools: python scripts/restore_audit_tools.py
+  ---
+  duration_ms: 1.006501
+  type: 'test'
+  ...
+# Subtest: profile favorites sort first without changing order inside either group
+ok 224 - profile favorites sort first without changing order inside either group
+  ---
+  duration_ms: 0.990801
+  type: 'test'
+  ...
+# Subtest: manufacturer schedules preserve original dose rows and water-only final week
+ok 225 - manufacturer schedules preserve original dose rows and water-only final week
+  ---
+  duration_ms: 0.311792
+  type: 'test'
+  ...
+# Subtest: relative minimax UI selects all declared nitrogen forms and sulfur, with priorities
+ok 226 - relative minimax UI selects all declared nitrogen forms and sulfur, with priorities
+  ---
+  duration_ms: 1.37256
+  type: 'test'
+  ...
+# Subtest: only the latest asynchronous request remains current
+ok 227 - only the latest asynchronous request remains current
+  ---
+  duration_ms: 0.49384
+  type: 'test'
+  ...
+# Subtest: scaling rounds the factor while preserving quantity precision
+ok 228 - scaling rounds the factor while preserving quantity precision
+  ---
+  duration_ms: 1.067457
+  type: 'test'
+  ...
+# Subtest: trace doses survive factor and batch scaling
+ok 229 - trace doses survive factor and batch scaling
+  ---
+  duration_ms: 0.198811
+  type: 'test'
+  ...
+# Subtest: fixed Solver amounts scale proportionally with batch volume
+ok 230 - fixed Solver amounts scale proportionally with batch volume
+  ---
+  duration_ms: 0.11873
+  type: 'test'
+  ...
+# Subtest: sensor monitor refuses unknown, coerced and future-dated evidence
+ok 231 - sensor monitor refuses unknown, coerced and future-dated evidence
+  ---
+  duration_ms: 0.613304
+  type: 'test'
+  ...
+# Subtest: sensor monitor counts transit delay and rejects the exact freshness boundary
+ok 232 - sensor monitor counts transit delay and rejects the exact freshness boundary
+  ---
+  duration_ms: 0.138957
+  type: 'test'
+  ...
+# Subtest: Settings messages have all six locales, with English as source
+ok 233 - Settings messages have all six locales, with English as source
+  ---
+  duration_ms: 0.840502
+  type: 'test'
+  ...
+# Subtest: each supported locale exposes the same structured banks
+ok 234 - each supported locale exposes the same structured banks
+  ---
+  duration_ms: 1.090398
+  type: 'test'
+  ...
+# Subtest: selection labels preserve trade names without repeating plain names
+ok 235 - selection labels preserve trade names without repeating plain names
+  ---
+  duration_ms: 0.307301
+  type: 'test'
+  ...
+# Subtest: soil context is opt-in and preserves original units and zero without shared mutation
+ok 236 - soil context is opt-in and preserves original units and zero without shared mutation
+  ---
+  duration_ms: 0.577207
+  type: 'test'
+  ...
+# Subtest: sample statistics count distinct known fields and separate pH methods
+ok 237 - sample statistics count distinct known fields and separate pH methods
+  ---
+  duration_ms: 1.238937
+  type: 'test'
+  ...
+# Subtest: comparison refuses different extraction methods and sample depths
+ok 238 - comparison refuses different extraction methods and sample depths
+  ---
+  duration_ms: 0.235996
+  type: 'test'
+  ...
+# Subtest: separates exact numerical limits and inclusive boundaries into three report columns
+ok 239 - separates exact numerical limits and inclusive boundaries into three report columns
+  ---
+  duration_ms: 1.045968
+  type: 'test'
+  ...
+# Subtest: Solar Hijri navigation keeps Gregorian dates and the leap day
+ok 240 - Solar Hijri navigation keeps Gregorian dates and the leap day
+  ---
+  duration_ms: 3.032225
+  type: 'test'
+  ...
+# Subtest: Selecting a new calendar day preserves an existing reading time
+ok 241 - Selecting a new calendar day preserves an existing reading time
+  ---
+  duration_ms: 0.193185
+  type: 'test'
+  ...
+# Subtest: solver configuration retains schema bounds and normalizes input
+ok 242 - solver configuration retains schema bounds and normalizes input
+  ---
+  duration_ms: 1.40239
+  type: 'test'
+  ...
+# Subtest: solver payload retains zero targets and omits inactive fixed amounts
+ok 243 - solver payload retains zero targets and omits inactive fixed amounts
+  ---
+  duration_ms: 0.382171
+  type: 'test'
+  ...
+# Subtest: zero nitrogen form targets reach the domain objective selection
+ok 244 - zero nitrogen form targets reach the domain objective selection
+  ---
+  duration_ms: 0.116282
+  type: 'test'
+  ...
+# Subtest: declared nutrient limits retain zeros and reject invalid or reversed ranges
+ok 245 - declared nutrient limits retain zeros and reject invalid or reversed ranges
+  ---
+  duration_ms: 0.281597
+  type: 'test'
+  ...
+# Subtest: solver history summaries follow current volume units and retain compact NPK targets
+ok 246 - solver history summaries follow current volume units and retain compact NPK targets
+  ---
+  duration_ms: 1.966858
+  type: 'test'
+  ...
+# Subtest: printable solver history uses stored fertilizer kinds and canonical calculation data
+ok 247 - printable solver history uses stored fertilizer kinds and canonical calculation data
+  ---
+  duration_ms: 2.283335
+  type: 'test'
+  ...
+# Subtest: solver printout distinguishes missing and provisional EC from measured zero
+ok 248 - solver printout distinguishes missing and provisional EC from measured zero
+  ---
+  duration_ms: 0.765534
+  type: 'test'
+  ...
+# Subtest: solver history hover preview is a bounded excerpt with a dialog hint
+ok 249 - solver history hover preview is a bounded excerpt with a dialog hint
+  ---
+  duration_ms: 0.176475
+  type: 'test'
+  ...
+# Subtest: manual report override never changes the dose or unlocks unverified stock instructions
+ok 250 - manual report override never changes the dose or unlocks unverified stock instructions
+  ---
+  duration_ms: 4.942144
+  type: 'test'
+  ...
+# Subtest: independent farmer report excludes retired external laboratory annotations
+ok 251 - independent farmer report excludes retired external laboratory annotations
+  ---
+  duration_ms: 0.569901
+  type: 'test'
+  ...
+# Subtest: farmer report reserves executable status for verified targets and an approved exportable delivery plan
+ok 252 - farmer report reserves executable status for verified targets and an approved exportable delivery plan
+  ---
+  duration_ms: 2.107086
+  type: 'test'
+  ...
+# Subtest: structured farmer report retains archived material units, unverified bounds and translated blocking reasons
+ok 253 - structured farmer report retains archived material units, unverified bounds and translated blocking reasons
+  ---
+  duration_ms: 1.46771
+  type: 'test'
+  ...
+# Subtest: target-only profiles omit every Solver setup field
+ok 254 - target-only profiles omit every Solver setup field
+  ---
+  duration_ms: 1.01989
+  type: 'test'
+  ...
+# Subtest: Solver setup profiles preserve inputs and only positive fixed amounts
+ok 255 - Solver setup profiles preserve inputs and only positive fixed amounts
+  ---
+  duration_ms: 0.444047
+  type: 'test'
+  ...
+# Subtest: profiles containing only solver_config still report saved setup
+ok 256 - profiles containing only solver_config still report saved setup
+  ---
+  duration_ms: 0.089174
+  type: 'test'
+  ...
+# Subtest: declared pH role is retained only for positive fixed doses
+ok 257 - declared pH role is retained only for positive fixed doses
+  ---
+  duration_ms: 0.344621
+  type: 'test'
+  ...
+# Subtest: recommendation exposes priced alternatives and their costs per cubic meter
+ok 258 - recommendation exposes priced alternatives and their costs per cubic meter
+  ---
+  duration_ms: 0.57257
+  type: 'test'
+  ...
+# Subtest: local mixing controls use the real equilibrium component set
+ok 259 - local mixing controls use the real equilibrium component set
+  ---
+  duration_ms: 1.788878
+  type: 'test'
+  ...
+# Subtest: local mixing validates explicit solvent, carbon and signed charge
+ok 260 - local mixing validates explicit solvent, carbon and signed charge
+  ---
+  duration_ms: 0.276371
+  type: 'test'
+  ...
+# Subtest: invalid optional point evidence cannot turn into missing data on JSON roundtrip
+ok 261 - invalid optional point evidence cannot turn into missing data on JSON roundtrip
+  ---
+  duration_ms: 0.156029
+  type: 'test'
+  ...
+# Subtest: stock clipboard uses aligned doses and keeps preparation water in the instructions
+ok 262 - stock clipboard uses aligned doses and keeps preparation water in the instructions
+  ---
+  duration_ms: 3.435536
+  type: 'test'
+  ...
+# Subtest: stock solubility presents API evidence and missing limits without inventing values
+ok 263 - stock solubility presents API evidence and missing limits without inventing values
+  ---
+  duration_ms: 0.522176
+  type: 'test'
+  ...
+# Subtest: stock headroom labels distinguish tank mass, evidence kind and interpolation
+ok 264 - stock headroom labels distinguish tank mass, evidence kind and interpolation
+  ---
+  duration_ms: 0.132436
+  type: 'test'
+  ...
+# Subtest: historical reference warning explicitly identifies absent preparation-water evidence
+ok 265 - historical reference warning explicitly identifies absent preparation-water evidence
+  ---
+  duration_ms: 0.197114
+  type: 'test'
+  ...
+# Subtest: analogue relationship and source limitations appear even without numeric limits
+ok 266 - analogue relationship and source limitations appear even without numeric limits
+  ---
+  duration_ms: 0.111806
+  type: 'test'
+  ...
+# Subtest: unresolved volume basis retains raw value and explicitly lists both missing source inputs
+ok 267 - unresolved volume basis retains raw value and explicitly lists both missing source inputs
+  ---
+  duration_ms: 0.191685
+  type: 'test'
+  ...
+# Subtest: stock preparation recommendation is separate from saturation
+ok 268 - stock preparation recommendation is separate from saturation
+  ---
+  duration_ms: 0.154683
+  type: 'test'
+  ...
+# Subtest: liquid mass and qualified temperature coverage are displayed separately from saturation
+ok 269 - liquid mass and qualified temperature coverage are displayed separately from saturation
+  ---
+  duration_ms: 0.239693
+  type: 'test'
+  ...
+# Subtest: acid comparison clipboard separates existing water excess from acid contribution and marks lower bounds
+ok 270 - acid comparison clipboard separates existing water excess from acid contribution and marks lower bounds
+  ---
+  duration_ms: 0.962847
+  type: 'test'
+  ...
+# Subtest: blocked stock preparation retains diagnostic acid advice without export instructions
+ok 271 - blocked stock preparation retains diagnostic acid advice without export instructions
+  ---
+  duration_ms: 0.451017
+  type: 'test'
+  ...
+# Subtest: preparation sheet preserves measured-data gaps, zero and partial EC coverage
+ok 272 - preparation sheet preserves measured-data gaps, zero and partial EC coverage
+  ---
+  duration_ms: 0.545594
+  type: 'test'
+  ...
+# Subtest: preparation reports all additive volume components and never replaces an unknown with zero
+ok 273 - preparation reports all additive volume components and never replaces an unknown with zero
+  ---
+  duration_ms: 0.38316
+  type: 'test'
+  ...
+# Subtest: manual EC report retains zero, separates estimates and hides stale observations
+ok 274 - manual EC report retains zero, separates estimates and hides stale observations
+  ---
+  duration_ms: 0.429232
+  type: 'test'
+  ...
+# Subtest: stock numeric drafts distinguish blank, zero, Persian numerals and malformed input
+ok 275 - stock numeric drafts distinguish blank, zero, Persian numerals and malformed input
+  ---
+  duration_ms: 0.680494
+  type: 'test'
+  ...
+# Subtest: storage helpers round-trip JSON and contain storage failures
+ok 276 - storage helpers round-trip JSON and contain storage failures
+  ---
+  duration_ms: 0.978165
+  type: 'test'
+  ...
+# Subtest: numeric export keeps schema and the exact confirmed value without shared mutation
+ok 277 - numeric export keeps schema and the exact confirmed value without shared mutation
+  ---
+  duration_ms: 1.0765
+  type: 'test'
+  ...
+# Subtest: numeric contract is structural only and rejects non-numeric, unknown-shape and empty content
+ok 278 - numeric contract is structural only and rejects non-numeric, unknown-shape and empty content
+  ---
+  duration_ms: 0.496326
+  type: 'test'
+  ...
+# Subtest: nutrition validates elements privately, accepts aliases and refuses zero, negative or unknown elements
+ok 279 - nutrition validates elements privately, accepts aliases and refuses zero, negative or unknown elements
+  ---
+  duration_ms: 0.319177
+  type: 'test'
+  ...
+# Subtest: sampling date must be a real calendar date; legacy unknown dates stay unknown
+ok 280 - sampling date must be a real calendar date; legacy unknown dates stay unknown
+  ---
+  duration_ms: 0.812197
+  type: 'test'
+  ...
+# Subtest: history comparison sorts actual dates and preserves measured zero, excludes incompatible and missing values
+ok 281 - history comparison sorts actual dates and preserves measured zero, excludes incompatible and missing values
+  ---
+  duration_ms: 5.87487
+  type: 'test'
+  ...
+# Subtest: chart normalizes only comparable measurements to each reference midpoint, not a target
+ok 282 - chart normalizes only comparable measurements to each reference midpoint, not a target
+  ---
+  duration_ms: 1.128835
+  type: 'test'
+  ...
+# Subtest: sample overview counts real crops and actual sampling dates; legacy dates remain unknown
+ok 283 - sample overview counts real crops and actual sampling dates; legacy dates remain unknown
+  ---
+  duration_ms: 0.53121
+  type: 'test'
+  ...
+# Subtest: multi-element trends compare the same reference, preserve zero and omit unknown assays
+ok 284 - multi-element trends compare the same reference, preserve zero and omit unknown assays
+  ---
+  duration_ms: 6.352744
+  type: 'test'
+  ...
+# Subtest: PDF reports derive their locale font from the canonical CSS tokens
+ok 285 - PDF reports derive their locale font from the canonical CSS tokens
+  ---
+  duration_ms: 1.115654
+  type: 'test'
+  ...
+# Subtest: PLC virtual draft survives presentation redraw, never restores results or bypasses pending profile
+ok 286 - PLC virtual draft survives presentation redraw, never restores results or bypasses pending profile
+  ---
+  duration_ms: 1.338389
+  type: 'test'
+  ...
+# Subtest: Stiff, Piper and USSL use the analytical data rather than fixed drawings
+ok 287 - Stiff, Piper and USSL use the analytical data rather than fixed drawings
+  ---
+  duration_ms: 2.317285
+  type: 'test'
+  ...
+# Subtest: PDF export builds all pages with byte-accurate cross references
+ok 288 - PDF export builds all pages with byte-accurate cross references
+  ---
+  duration_ms: 0.981553
+  type: 'test'
+  ...
+# Subtest: empty Stiff overview has axes without fabricated data polygon; populated has six real vertices
+ok 289 - empty Stiff overview has axes without fabricated data polygon; populated has six real vertices
+  ---
+  duration_ms: 0.379472
+  type: 'test'
+  ...
+# Subtest: unique stable sample identifiers at generation
+ok 290 - unique stable sample identifiers at generation
+  ---
+  duration_ms: 2.669178
+  type: 'test'
+  ...
+# Subtest: reference range retains real thresholds and marker
+ok 291 - reference range retains real thresholds and marker
+  ---
+  duration_ms: 0.258158
+  type: 'test'
+  ...
+# Subtest: maximum and reverse infiltration bands
+ok 292 - maximum and reverse infiltration bands
+  ---
+  duration_ms: 0.172597
+  type: 'test'
+  ...
+# Subtest: no invented numeric bars for censored or missing reference values
+ok 293 - no invented numeric bars for censored or missing reference values
+  ---
+  duration_ms: 0.084723
+  type: 'test'
+  ...
+# Subtest: legacy samples migrate once, duplicate IDs repaired; edits update original
+ok 294 - legacy samples migrate once, duplicate IDs repaired; edits update original
+  ---
+  duration_ms: 0.584325
+  type: 'test'
+  ...
+# Subtest: water trends only use actual dated values from the same source; preserve zero and gaps
+ok 295 - water trends only use actual dated values from the same source; preserve zero and gaps
+  ---
+  duration_ms: 5.686324
+  type: 'test'
+  ...
+# Subtest: pH guidance respects management boundaries and actual position
+ok 296 - pH guidance respects management boundaries and actual position
+  ---
+  duration_ms: 1.402695
+  type: 'test'
+  ...
+# Subtest: missing, invalid and censored pH never create a marker
+ok 297 - missing, invalid and censored pH never create a marker
+  ---
+  duration_ms: 0.153957
+  type: 'test'
+  ...
+# Subtest: all six locales resolve explicit HTML translation bindings
+ok 298 - all six locales resolve explicit HTML translation bindings
+  ---
+  duration_ms: 1.370181
+  type: 'test'
+  ...
+# Subtest: one language form and unique workspace anchors survive layout changes
+ok 299 - one language form and unique workspace anchors survive layout changes
+  ---
+  duration_ms: 0.677007
+  type: 'test'
+  ...
+# Subtest: water laboratory workspace and report captions use all six shared catalogs
+ok 300 - water laboratory workspace and report captions use all six shared catalogs
+  ---
+  duration_ms: 0.983476
+  type: 'test'
+  ...
+# Subtest: complete shared translation catalogs contain nonblank messages for every reference key
+ok 301 - complete shared translation catalogs contain nonblank messages for every reference key
+  ---
+  duration_ms: 10.841562
+  type: 'test'
+  ...
+1..301
+# tests 301
+# suites 0
+# pass 300
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 28301.685835

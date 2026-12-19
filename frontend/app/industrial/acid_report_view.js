@@ -1,3 +1,4 @@
+import { industrialReportActions } from "./industrial_report_actions.js";
 import { getLocale } from "../../i18n/runtime.js";
 import { formatLocalizedNumber } from "../formatting.js";
 import { createTextElement } from "../dom.js";
@@ -181,9 +182,10 @@ export function createAcidReportView(textElement, t = key => key) {
   let current = null;
   let displayed = null;
   let displayingArchive = false;
+  const actions=industrialReportActions({t,getLocale,readText:()=>displayed ? [displayingArchive?industrialText(t,'Local historical archive; not reverified · '):'',industrialText(t,'Software simulation only · ')+displayed.session_id,...reviewLines(displayed.upstream_review,textElement,t).map(n=>n.textContent),...displayed.rows.flatMap(row=>columns.map(name=>industrialText(t,name)+': '+(Array.isArray(row[name])?row[name].join('; '):typeof row[name]==='number'?displayNumber(row[name]):row[name]??'—')))].join('\n'):null,title:()=>industrialText(t,'Acid simulation review'),filename:'industrial-acid-report'});
   function show(report, archived = false) {
     displayed = report;
-    displayingArchive = archived;
+    displayingArchive = archived; actions.refresh();
     body.replaceChildren();
     csv.disabled = json.disabled = !report;
     if (!report) return;
@@ -224,7 +226,7 @@ export function createAcidReportView(textElement, t = key => key) {
   });
   back.addEventListener("click", () => { show(current); status.textContent = ""; });
   panel.append(save, history, restore, back, csv, json);
-  panel.append(status, body);
+  panel.append(status, body, actions.panel);
   update(null);
   return { panel, update };
 }

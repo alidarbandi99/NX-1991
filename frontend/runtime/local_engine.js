@@ -5,11 +5,28 @@ let queue = Promise.resolve();
 let storageFailed = false;
 const loadedOptionalPackages = new Set();
 
-// Only these audited API handlers return constants or pure schema definitions.
-// Unknown paths and every mutation retain the original durability barrier.
-const immutableReads = new Set([
-  "/health", "/schema/units",
-]);
+// The shell knows only its own two constant reads. Every owner declares its
+// audited constant GET paths (IMMUTABLE_READS in its API registration) and the
+// runtime adds them after start-up. Unknown paths and every mutation retain the
+// original durability barrier.
+const immutableReads = new Set(["/health", "/schema/units"]);
+
+// A declaration is accepted only as a whole: a malformed, repeated or already declared path rejects
+// the entire batch, so a faulty owner can never widen the set of reads that skip the barrier.
+const immutablePath = /^\/(?:[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*)?$/;
+
+export function declareImmutableReads(paths) {
+  if (!Array.isArray(paths)) throw new TypeError("Immutable read declaration must be a list");
+  const batch = new Set();
+  for (const path of paths) {
+    if (typeof path !== "string" || !immutablePath.test(path) || path.split("/").some(part => part === "." || part === "..")) {
+      throw new TypeError("Invalid immutable read path: " + String(path));
+    }
+    if (batch.has(path) || immutableReads.has(path)) throw new Error("Duplicate immutable read path: " + path);
+    batch.add(path);
+  }
+  for (const path of batch) immutableReads.add(path);
+}
 
 export function requiresPersistence(method, path) {
   return method !== "GET" || !immutableReads.has(path);
@@ -95,7 +112,7 @@ sys.path.insert(0, "/product")
 sys.path.insert(0, "/product/src")
 from functools import partial
 from api.app import app
-from api.science_modules import local_runtime_packages_for
+from api.science_modules import local_runtime_packages_for, local_immutable_reads
 from api.browser_transport import initialize, dispatch as dispatch_asgi
 initialize()
 # The worker owns a single application lifetime, including all registered routers.
@@ -103,6 +120,8 @@ application_lifetime = app.router.lifespan_context(app)
 await application_lifetime.__aenter__()
 dispatch = partial(dispatch_asgi, app)
 `);
+  const declaredReads = runtime.globals.get("local_immutable_reads");
+  try { declareImmutableReads(JSON.parse(declaredReads())); } finally { declaredReads.destroy(); }
   await sync(runtime, false);
   console.info("P0_RUNTIME: ready; startup_ms=" + Math.round(globalThis.performance.now() - started));
   globalThis.performance?.mark?.("agrinest:local-api-ready");

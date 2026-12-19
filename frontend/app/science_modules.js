@@ -5,10 +5,44 @@
 // declarations. The private HTML is fetched once, immediately before activation.
 const previewOwners = new Set();
 const mountedOwners = new Set();
+const pendingContributions = [];
+
+// Keep contributions until their owner slot is actually mounted.
+function flushPendingContributions() {
+  for (let i = 0; i < pendingContributions.length;) {
+    const item = pendingContributions[i];
+    const slot = [...document.querySelectorAll(item.selector)].find(node => item.name == null || node.dataset.ownerSlot === item.name);
+    if (!slot) { i++; continue; }
+    if (item.name == null) slot.before(item.content);
+    else insertContribution(item.content, slot, item.order);
+    pendingContributions.splice(i, 1);
+  }
+}
 const isPreviewSlot = name => name === "module-directory" || name === "bottom-navigation" || name.startsWith("dashboard-");
 const validModuleName = name => /^[a-z][a-z0-9_-]*$/.test(name);
 const validEntry = entry => /^[a-z][a-z0-9_-]*\.js$/.test(entry);
 const resourceDeadline = 10000;
+const catalogPromises = new Map();
+const ownerStylePromises = new Map();
+
+// Generated owner metadata supplies hints only; private assets remain owned
+// and installed by their own workspace. No additional blocking requests.
+export function preloadHomeResources(manifest) {
+  const name = manifest?.home;
+  if (!name || !validModuleName(name)) return;
+  const spec = manifest.owners?.[name];
+  const base = new URL("../", import.meta.url);
+  for (const href of spec?.styles ?? []) {
+    if (typeof href !== "string" || !href.startsWith(`app/${name}/`) || !/^[a-zA-Z0-9_./?=\-]+$/.test(href) || href.includes("..")) continue;
+    const url = new URL(href, base);
+    if ([...document.querySelectorAll('link[rel="preload"][as="style"]')].some(link => link.href === url.href)) continue;
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = url.href;
+    document.head.append(link);
+  }
+}
 
 // Bound the entire response, including a stalled body. Failed private HTML
 // must not hold the other owner's navigation or the startup preview forever.
@@ -40,14 +74,19 @@ function insertContribution(fragment, slot, order) {
 function installContributions(content, skipPreview = false, previewOnly = false) {
   const toolsSlot = document.querySelector("template[data-context-tools-slot]");
   for (const tool of content.querySelectorAll("template[data-owner-context-tool]")) {
-    if (!skipPreview && toolsSlot) toolsSlot.before(tool.content);
+    if (!previewOnly) {
+      if (toolsSlot) toolsSlot.before(tool.content);
+      else pendingContributions.push({ selector: "template[data-context-tools-slot]", content: tool.content });
+    }
     tool.remove();
   }
   const slots = new Map(Array.from(document.querySelectorAll("template[data-owner-slot]"), node => [node.dataset.ownerSlot, node]));
   for (const fragment of content.querySelectorAll("template[data-owner-target]")) {
     const name = fragment.dataset.ownerTarget;
     if (!(skipPreview && isPreviewSlot(name)) && (!previewOnly || isPreviewSlot(name))) {
-      insertContribution(fragment.content, slots.get(name), Number(fragment.dataset.ownerOrder || 0));
+      const order = Number(fragment.dataset.ownerOrder || 0);
+      if (slots.has(name)) insertContribution(fragment.content, slots.get(name), order);
+      else pendingContributions.push({ selector: "template[data-owner-slot]", name, content: fragment.content, order });
     }
     fragment.remove();
   }
@@ -73,6 +112,7 @@ export function mountStartupNavigation(manifest) {
     installContributions(fragment.content, false, true);
     previewOwners.add(name);
   }
+  flushPendingContributions();
 }
 
 export async function mountDiscoveredWorkspaces(domains) {
@@ -83,7 +123,9 @@ export async function mountDiscoveredWorkspaces(domains) {
   const results = await Promise.allSettled(names.map(async name => {
     if (typeof name !== "string" || !validModuleName(name)) throw new Error("Invalid domain name");
     const fragment = document.createElement("template");
+    globalThis.performance?.mark?.("agrinest:owner:" + name + ":html-request");
     fragment.innerHTML = await fetchWorkspaceMarkup(name);
+    globalThis.performance?.mark?.("agrinest:owner:" + name + ":html-ready");
     const roots = fragment.content.querySelectorAll("[data-module-name][data-module-entry][data-module-services]");
     if (roots.length !== 1 || roots[0].dataset.moduleName !== name || !roots[0].id) {
       throw new Error(`Invalid workspace declaration: ${name}`);
@@ -93,7 +135,10 @@ export async function mountDiscoveredWorkspaces(domains) {
     const styleLinks = [...fragment.content.querySelectorAll('link[rel="stylesheet"]')];
     const styles = () => styleLinks.map(link =>
       new Promise(resolve => {
+        let settled = false;
         const finish = loaded => {
+          if (settled) return;
+          settled = true;
           clearTimeout(deadline);
           link.removeEventListener("load", success);
           link.removeEventListener("error", failure);
@@ -105,6 +150,7 @@ export async function mountDiscoveredWorkspaces(domains) {
         const deadline = setTimeout(failure, resourceDeadline);
         link.addEventListener("load", success, { once: true });
         link.addEventListener("error", failure, { once: true });
+
       }));
     return { name, content: fragment.content, styles };
   }));
@@ -120,6 +166,7 @@ export async function mountDiscoveredWorkspaces(domains) {
     result.value.styles = result.value.styles();
     slot.before(content);
     result.value.contributions = contributions;
+    ownerStylePromises.set(name, Promise.all(result.value.styles));
     mountedOwners.add(name);
     const stub = [...document.querySelectorAll("template[data-owner-declaration]")].find(node => node.dataset.moduleName === name);
     stub?.remove();
@@ -129,8 +176,10 @@ export async function mountDiscoveredWorkspaces(domains) {
       installContributions(result.value.contributions, previewOwners.has(result.value.name));
     }
   }
+  flushPendingContributions();
   await Promise.all(results.filter(result => result.status === "fulfilled").map(async result => {
-    const loaded = await Promise.all(result.value.styles);
+    const loaded = await ownerStylePromises.get(result.value.name);
+    globalThis.performance?.mark?.("agrinest:owner:" + result.value.name + ":styles-settled");
     if (loaded.includes(false)) console.warn("Owner stylesheet unavailable", result.value.name);
   }));
   return results;
@@ -138,8 +187,14 @@ export async function mountDiscoveredWorkspaces(domains) {
 
 // Owners may defer their existing per-language banks as well as their HTML.
 export async function prepareOwnerCatalog(url) {
-  const catalog = await import(url.href);
-  await catalog.prepareCatalog?.();
+  if (!catalogPromises.has(url.href)) {
+    const pending = import(url.href).then(catalog => catalog.prepareCatalog?.()).catch(error => {
+      catalogPromises.delete(url.href);
+      throw error;
+    });
+    catalogPromises.set(url.href, pending);
+  }
+  await catalogPromises.get(url.href);
 }
 
 // The owner catalogs and navigation metadata are lightweight. The private
@@ -180,9 +235,12 @@ export async function discoverWorkspaces(domains, context, onError) {
       prepare() {
         return preparing ??= (async () => {
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":mount-start");
-          await prepareOwnerCatalog(catalogUrl);
-          const mounted = await mountDiscoveredWorkspaces([name]);
+          const [, mounted] = await Promise.all([
+            prepareOwnerCatalog(catalogUrl),
+            mountDiscoveredWorkspaces([name]),
+          ]);
           if (mounted[0]?.status === "rejected") throw mounted[0].reason;
+          await ownerStylePromises.get(name);
           context.shell.refreshNavigation();
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":mounted");
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":import");

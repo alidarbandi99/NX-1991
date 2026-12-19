@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: soil context is opt-in and preserves original units and zero without shared mutation
+ok 1 - soil context is opt-in and preserves original units and zero without shared mutation
+  ---
+  duration_ms: 0.823491
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 610.825794

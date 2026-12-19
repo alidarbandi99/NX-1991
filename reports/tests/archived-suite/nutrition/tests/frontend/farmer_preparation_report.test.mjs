@@ -72,7 +72,9 @@ test("tank-specific acid and pH guidance distinguishes zero, missing and calcula
   assert.ok(get(false,"A").children[0].lines.includes(t("solver.farmer.prepAcidZero")));
   assert.ok(get(false,"A").children[0].lines.includes(t("solver.farmer.prepPhNotApproval")));
   assert.ok(get(false,"B").children[0].lines.includes(t("solver.farmer.prepAcidPlanned")));
-  assert.ok(get(false,"C").children[0].lines.includes(t("solver.farmer.prepAcidNotSelected")));
+  // Current concise farmer view: a tank with no acid advice, declaration or measured pH has no acid block at all.
+  assert.equal(get(false,"C").children.some(x=>x.key==="tankAcid"),false);
+  assert.ok(!get(false,"C").children.some(x=>x.lines?.includes(t("solver.farmer.prepAcidPlanned"))));
   assert.equal(get(false,"B").children.some(x=>x.key==="tankSteps"),false);
   assert.ok(get(true,"B").children.find(x=>x.key==="tankSteps").lines.includes(t("solver.farmer.prepStepAcid")));
   assert.ok(!get(true,"C").children.find(x=>x.key==="tankSteps").lines.includes(t("solver.farmer.prepStepAcid")));

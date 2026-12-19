@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync } from "node:fs";
-import metadata from "../../frontend/app/crop_profile_metadata.js";
-import { filterCropProfiles, cropFilterValues } from "../../frontend/app/crop_profile_filters.js";
+import metadata from "../../frontend/app/nutrition/crop_profile_metadata.js";
+import { filterCropProfiles, cropFilterValues } from "../../frontend/app/nutrition/crop_profile_filters.js";
 
 const profiles = Object.keys(metadata).map(filename => ({ filename, deletable: false }));
 test("classification only references real shipped profiles; custom profiles remain available", () => {
@@ -20,12 +20,12 @@ test("soil pepper filters to existing Yara target", () => {
 test("rockwool tomato stage selects actual UF profile and coir is not invented", () => {
   assert.deepEqual(filterCropProfiles(profiles, { cultivation: "hydro", substrates: "rockwool", crop: "tomato", stage: "cluster2" }).map(p => p.filename),
     ["AGR001_UF_HS796_TOMATO_02.yml"]);
-  assert.deepEqual(cropFilterValues(profiles, { cultivation: "hydro", substrates: "coir" }, "crop"), ["pepper"]);
+  assert.deepEqual(cropFilterValues(profiles, { cultivation: "hydro", substrates: "coir" }, "crop"), ["chrysanthemum", "pepper", "watermelon"]);
   assert.deepEqual(cropFilterValues(profiles, { cultivation: "soil" }, "substrates"), ["soil"]);
 });
 
 test("stage choice bank does not fabricate unsupported soil formulas", async () => {
- const {availableStageChoices}=await import("../../frontend/app/crop_profile_filters.js");
+ const {availableStageChoices}=await import("../../frontend/app/nutrition/crop_profile_filters.js");
  assert.ok(availableStageChoices(profiles).includes("flowering"));
  assert.deepEqual(filterCropProfiles(profiles,{cultivation:"soil",crop:"pepper",stage:"flowering"}),[]);
 });
@@ -46,7 +46,7 @@ test("water culture exposes only documented water, DWC and NFT profiles", () => 
 });
 
 test("unsupported cultivation and growth choices never fabricate matching formulas", async () => {
-  const { cultivationChoices, growthChoices, cultivationOrStageLabel } = await import("../../frontend/app/crop_profile_filters.js");
+  const { cultivationChoices, growthChoices, cultivationOrStageLabel } = await import("../../frontend/app/nutrition/crop_profile_filters.js");
   for (const value of ["aeroponic", "aquaponic"]) {
     assert.ok(cultivationChoices.includes(value));
     assert.deepEqual(filterCropProfiles(profiles, { cultivation: value }), []);
@@ -59,7 +59,7 @@ test("unsupported cultivation and growth choices never fabricate matching formul
 });
 
 test("perlite and cocopeat is selectable as a distinct hydroponic medium without invented formulas", async () => {
-  const { availableSubstrateChoices, cultivationOrStageLabel } = await import("../../frontend/app/crop_profile_filters.js");
+  const { availableSubstrateChoices, cultivationOrStageLabel } = await import("../../frontend/app/nutrition/crop_profile_filters.js");
   const choices = availableSubstrateChoices(profiles, { cultivation: "hydro" });
   for (const value of ["coir", "perlite", "organic", "inert", "coirPerlite"]) assert.ok(choices.includes(value), value);
   assert.equal(choices.filter(value => value === "coirPerlite").length, 1);
