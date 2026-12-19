@@ -4,8 +4,8 @@ import test from "node:test";
 import {
   catalogueStorageReferences, createBrowserSnapshotStore, migrateStoredSelections, remapSolverCatalogueState,
   readCatalogueSelection, saveCatalogueSelection,
-} from "../../frontend/app/browser_catalogue_storage.js";
-import { LAST_SOLUTION_CALCULATED_KEY } from "../../frontend/app/constants.js";
+} from "../../frontend/app/nutrition/browser_catalogue_storage.js";
+import { LAST_SOLUTION_CALCULATED_KEY } from "../../frontend/app/nutrition/constants.js";
 
 function memoryStorage(values = {}) {
   const data = new Map(Object.entries(values));

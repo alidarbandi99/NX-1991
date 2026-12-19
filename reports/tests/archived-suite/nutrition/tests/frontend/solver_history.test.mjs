@@ -8,7 +8,21 @@ import {
 import { buildReviewedSolverPrintableText, buildSolverPrintableText, manualReportAllowed, buildPracticalFarmerDocument, farmerDocumentText } from "../../frontend/app/nutrition/solver_printable.js";
 import solverReports from "../../frontend/i18n/nutrition/solver_reports.js";
 import farmerNutritionMessages from "../../frontend/i18n/nutrition/farmer_nutrition_messages.js";
-import { createUnitService } from "../../frontend/app/units.js";
+import { createDisplayUnits } from "../../frontend/app/units.js";
+import { createRecipeUnits } from "../../frontend/app/nutrition/recipe_units.js";
+// The former combined unit service is now the shared display units composed with the nutrition recipe units.
+const createUnitService = () => {
+  const display = createDisplayUnits();
+  const recipe = createRecipeUnits(display);
+  const service = Object.defineProperties({}, Object.getOwnPropertyDescriptors(display));
+  for (const key of Object.keys(recipe)) {
+    if (!(key in service) || typeof recipe[key] === "function") Object.defineProperty(service, key, { value: recipe[key], enumerable: true });
+  }
+  for (const key of ["volumeUnit", "solidDoseUnit", "liquidDoseUnit", "volumeUnits", "massUnits", "liquidVolumeUnits"]) {
+    Object.defineProperty(service, key, { get: () => display[key], enumerable: true });
+  }
+  return service;
+};
 
 const t = (key, params = {}) => `${key}${params.unit ? ` (${params.unit})` : ""}`;
 
@@ -207,6 +221,6 @@ test("structured farmer report retains archived material units, unverified bound
   assert.equal(model.status,"blocked");
   assert.ok(farmerDocumentText(model).includes(farmerNutritionMessages.en["solver.farmer.delivered_targets_unverified"]));
   assert.ok(farmerDocumentText(model).includes(farmerNutritionMessages.en["solver.farmer.pair_risk"]));
-  assert.match(model.sections.find(s=>s.key==="comparison").rows.find(r=>r[0]==="N")[4],/^≥/);
+  assert.match(model.sections.find(s=>s.key==="comparisonSummary").rows.find(r=>r[0]==="N")[3],/^≥/);
   assert.ok(farmerDocumentText(model).includes(farmerNutritionMessages.en["solver.farmer.prepDraft"]));
 });

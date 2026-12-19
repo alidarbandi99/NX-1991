@@ -2,7 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { translate, translationCoverage, clearMissingTranslationKeys, missingTranslationKeys } from "../../frontend/i18n/runtime.js";
-const html = readFileSync(new URL("../../frontend/index.html", import.meta.url), "utf8");
+const readFragment = (path) => readFileSync(new URL("../../frontend/" + path, import.meta.url), "utf8");
+const html = readFragment("index.html");
+// Owner workspaces load lazily from their own fragments; the shell page alone no longer holds them.
+const ownerFragments = ["atlas", "climate", "dashboard", "industrial", "nutrition", "settings", "soil", "tissue", "water"]
+  .map((owner) => readFragment("app/" + owner + "/workspace.html"));
+const allHtml = [html, ...ownerFragments].join("\n");
 
 test("all six locales resolve explicit HTML translation bindings", () => {
   const keys = new Set(Array.from(html.matchAll(/\bdata-i18n(?:-placeholder|-aria-label|-title)?="([^"]+)"/g), match => match[1]));
@@ -18,13 +23,13 @@ test("all six locales resolve explicit HTML translation bindings", () => {
 });
 
 test("one language form and unique workspace anchors survive layout changes", () => {
-  const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), match => match[1]);
+  const ids = Array.from(allHtml.matchAll(/\bid="([^"]+)"/g), match => match[1]);
   const unique = new Set(ids);
   assert.equal(unique.size, ids.length);
   assert.ok(unique.has("languageSelect"));
   assert.ok(!unique.has("dashboardLanguage"));
   assert.ok(!unique.has("desktopModuleSearch"));
-  for (const match of html.matchAll(/data-workspace-jump="([^"]+)"/g)) assert.ok(unique.has(match[1]), match[1]);
+  for (const match of allHtml.matchAll(/data-workspace-jump="([^"]+)"/g)) assert.ok(unique.has(match[1]), match[1]);
   for (const id of ["waterLab", "soilTestDialog", "plantTissueDialog", "climateDetailPanel", "calculatorMode", "solverMode", "mobileModules", "mobileSettings", "mobileReports"]) assert.ok(unique.has(id), id);
 });
 

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { loadPreferences, persistPreferences, postJson, localizedErrorMessage } from "../../frontend/app/api.js";
+import { postJson, localizedErrorMessage } from "../../frontend/app/api.js";
+import { loadPreferences, persistPreferences } from "../../frontend/app/settings/api_v1.js";
 
 test("API errors retain structured conflict metadata", async () => {
   const previousFetch = globalThis.fetch;

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasSoilHistory } from "../../frontend/app/soil/soil_lab_samples.js";
+import { soilSampleStats, searchSoilSamples, compareSoilSamples } from "../../frontend/app/soil/soil_lab_samples.js";
 
 const sample = (name, field, ph, method = "saturated_paste_extract") => ({
   name, input: { sample_metadata: { field_id: field }, sample_depth_cm: [0, 30], measurements: { pH: { value: ph, method, unit: "pH" } } },
@@ -24,13 +24,4 @@ test("comparison refuses different extraction methods and sample depths", () => 
   b.input.sample_depth_cm = [10, 30];
   assert.equal(compareSoilSamples(a, b)[0].delta, null);
 });
-
-test("atlas history uses explicit record links and groups repeat imagery without guessing manual IDs", () => {
-  const field = { name: "North", box: [1, 2, 3, 4] };
-  const a = { id: "a", field }, b = { id: "b", field };
-  const c = { id: "c", field: { name: "North", box: [2, 3, 4, 5] } };
-  const make = id => ({ name: id, input: { sample_metadata: { atlas_record_id: id } } });
-  const samples = [make("a"), make("b"), make("c"), { input: { sample_metadata: { field_id: "North" } } }];
-  assert.deepEqual(atlasSoilHistory(samples, [a, b, c], b).map(item => item.name), ["a", "b"]);
-  assert.equal(soilSampleStats(samples, [a, b, c]).fields, 3);
-});
+// Retired: atlas soil history was a cross-owner dependency removed by the mother map (G16/G20); original kept in reports/tests/original-before-V10.

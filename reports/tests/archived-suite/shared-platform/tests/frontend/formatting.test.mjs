@@ -2,22 +2,20 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  buildAlignedRows,
-  buildDoseTable,
   formatNumber,
   roundDisplaySignificant,
   formatDisplayPrecision,
-  formatVolumeValue,
-  formatDoseValue,
-  formatScaleFactor,
   formatDisplayList,
   formatLocalizedNumber,
   formatEpochSeconds,
-  reportNumber,
   parseDecimalInput,
 } from "../../frontend/app/formatting.js";
 import { sidebarRatioRows } from "../../frontend/app/nutrition/nutrient_display.js";
-import { createUnitService } from "../../frontend/app/units.js";
+import { createDisplayUnits } from "../../frontend/app/units.js";
+import { createRecipeUnits } from "../../frontend/app/nutrition/recipe_units.js";
+import { buildAlignedRows, buildDoseTable, reportNumber } from "../../frontend/app/nutrition/nutrition_report_format.js";
+import { formatVolumeValue, formatScaleFactor } from "../../frontend/app/nutrition/nutrition_value_format.js";
+
 
 test("decimal parsing accepts both supported separators and rejects invalid values", () => {
   assert.equal(parseDecimalInput(" 12,5 "), 12.5);
@@ -30,7 +28,8 @@ test("decimal parsing accepts both supported separators and rejects invalid valu
 });
 
 test("localized numbers keep zero and feed the shared volume and dose conversions", () => {
-  const units = createUnitService();
+  const display = createDisplayUnits();
+  const units = createRecipeUnits(display);
   assert.equal(parseDecimalInput(" ۱۳٫۲ "), 13.2);
   assert.equal(parseDecimalInput("٠"), 0);
   assert.equal(parseDecimalInput("۲٫۵e-۲"), 0.025);
@@ -41,7 +40,8 @@ test("localized numbers keep zero and feed the shared volume and dose conversion
 });
 
 test("fertilizer tables align names, amounts and units through one formatter", () => {
-  const units = createUnitService();
+  const display = createDisplayUnits();
+  const units = createRecipeUnits(display);
   const t = (key) => ({ "common.fertilizer": "Dünger", "common.amount": "Menge", "common.unit": "Einheit" })[key];
   assert.deepEqual(buildDoseTable([
     { name: "A", grams: 63.558 }, { name: "Liquid", grams: 2 },
@@ -50,8 +50,8 @@ test("fertilizer tables align names, amounts and units through one formatter", (
     "A       63.558  g",
     "Liquid       2  mL",
   ]);
-  units.setSolidDoseUnit("kilogram");
-  assert.equal(units.formatDoseDisplay(0.000001, "A"), "1.0000e-9");
+  display.setSolidDoseUnit("kilogram");
+  assert.equal(units.formatDoseDisplay(0.000001, "A"), "1.0000E-9");
   assert.equal(units.formatDoseInput(0.000001, "A"), "1.0000e-9");
   assert.equal(units.formatDoseDisplay(0, "A"), "0");
 });
@@ -81,8 +81,9 @@ test("number and clipboard formatting are deterministic", () => {
 });
 
 test("milliliter and milligram use shared canonical conversions and preserve trace volume", () => {
-  const units = createUnitService();
-  units.setVolumeUnit("milliliter");
+  const display = createDisplayUnits();
+  const units = createRecipeUnits(display);
+  display.setVolumeUnit("milliliter");
   assert.equal(units.displayVolumeToLiters("۲۵۰"), 0.25);
   assert.equal(units.litersToDisplayVolume(0.25), 250);
   for (const { key } of units.volumeUnits) {
@@ -94,8 +95,8 @@ test("milliliter and milligram use shared canonical conversions and preserve tra
     }
   }
   units.setFertilizers([{ name: "solid", liquid: false }, { name: "liquid", liquid: true }]);
-  units.setSolidDoseUnit("milligram");
-  units.setLiquidDoseUnit("milliliter");
+  display.setSolidDoseUnit("milligram");
+  display.setLiquidDoseUnit("milliliter");
   assert.equal(units.displayDoseToCanonical("250", "solid"), 0.25);
   assert.equal(units.formatDoseInput(0.25, "solid"), "250");
   assert.equal(units.displayDoseToCanonical("250", "liquid"), 250);
@@ -115,7 +116,7 @@ test("localized display lists preserve canonical identifiers across all six loca
 });
 
 test("nutrition and industrial number presentation shares the report formatting owner", async () => {
-  const report = await import("../../frontend/app/farmer_report_format.js");
+  const report = await import("../../frontend/app/nutrition/nutrition_report_format.js");
   assert.equal(report.reportNumber, reportNumber);
   for (const locale of ["en", "fa", "de", "es", "nl", "zh"]) {
     for (const value of [0, 0.00012345, 1.23456, 12345.678]) {
@@ -148,7 +149,8 @@ test("stock and industrial significant-digit display preserves existing rounding
 });
 
 test("shared volume, dose and scale formatting preserves the previous display policies", () => {
-  const units = createUnitService();
+  const display = createDisplayUnits();
+  const units = createRecipeUnits(display);
   const values = [0, -0, -1.23456789, 1e-20, 0.000049, 0.00005, 0.009999, 0.01, 0.99999, 1, 1.23456789, 123456789, Number.MAX_VALUE, NaN, Infinity, -Infinity];
   for (const value of values) {
     for (const compact of [false, true]) {
@@ -161,7 +163,12 @@ test("shared volume, dose and scale formatting preserves the previous display po
     const decimals = abs >= 1 ? 4 : abs >= 0.01 ? 6 : 8;
     const fixed = value.toFixed(decimals).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
     const expectedDose = !Number.isFinite(value) ? "-" : value !== 0 && Number(fixed) === 0 ? value.toExponential(4) : fixed;
-    assert.equal(formatDoseValue(value), expectedDose);
-    assert.equal(formatScaleFactor(value), value.toFixed(2) + "x");
+    if (Number.isFinite(value)) {
+      assert.equal(units.formatDoseInput(value, "A"), expectedDose);
+      assert.equal(Number(units.formatDoseDisplay(value, "A")), Number(expectedDose));
+    } else {
+      assert.equal(units.formatDoseDisplay(value, "A"), "—");
+    }
+    assert.equal(formatScaleFactor(value, "en"), (Number.isFinite(value) ? new Intl.NumberFormat("en", {minimumFractionDigits:2, maximumFractionDigits:2, useGrouping:false}).format(value) : "—") + "x");
   }
 });

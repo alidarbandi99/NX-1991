@@ -1,0 +1,4239 @@
+TAP version 13
+# Subtest: a confirmed acid plan replaces former adjusters and preserves fertilizer amounts
+ok 1 - a confirmed acid plan replaces former adjusters and preserves fertilizer amounts
+  ---
+  duration_ms: 1.777675
+  type: 'test'
+  ...
+# Subtest: minimum acid entry supports local digits and optional temperature and density
+ok 2 - minimum acid entry supports local digits and optional temperature and density
+  ---
+  duration_ms: 1.310355
+  type: 'test'
+  ...
+# Subtest: incomplete or malformed acid entry leaves the ordinary recipe available
+ok 3 - incomplete or malformed acid entry leaves the ordinary recipe available
+  ---
+  duration_ms: 1.294913
+  type: 'test'
+  ...
+# Subtest: temperature provenance is included only with a real declared value
+ok 4 - temperature provenance is included only with a real declared value
+  ---
+  duration_ms: 0.360323
+  type: 'test'
+  ...
+# Subtest: invalid explicit water evidence cannot silently fall back to a prior analysis
+ok 5 - invalid explicit water evidence cannot silently fall back to a prior analysis
+  ---
+  duration_ms: 0.561967
+  type: 'test'
+  ...
+# Subtest: citric form and product-specific urea endpoint do not invent concentration
+ok 6 - citric form and product-specific urea endpoint do not invent concentration
+  ---
+  duration_ms: 0.381806
+  type: 'test'
+  ...
+# Subtest: complete optional urea evidence remains available for mineral acid comparison
+ok 7 - complete optional urea evidence remains available for mineral acid comparison
+  ---
+  duration_ms: 0.361595
+  type: 'test'
+  ...
+# Subtest: Iranian product preset never invents endpoint or solution concentration
+ok 8 - Iranian product preset never invents endpoint or solution concentration
+  ---
+  duration_ms: 0.310608
+  type: 'test'
+  ...
+# Subtest: a verified zero acid demand clears the old dose without registering a product
+ok 9 - a verified zero acid demand clears the old dose without registering a product
+  ---
+  duration_ms: 0.985717
+  type: 'test'
+  ...
+# Subtest: zero acid still sends the manual stock settings to the solver
+ok 10 - zero acid still sends the manual stock settings to the solver
+  ---
+  duration_ms: 1.000329
+  type: 'test'
+  ...
+# Subtest: acid accounting renders unknown proposed dose separately from an actual zero
+ok 11 - acid accounting renders unknown proposed dose separately from an actual zero
+  ---
+  duration_ms: 0.468206
+  type: 'test'
+  ...
+# Subtest: preparation acid inputs accept local digits and reject impossible assay or alkalinity
+ok 12 - preparation acid inputs accept local digits and reject impossible assay or alkalinity
+  ---
+  duration_ms: 0.816181
+  type: 'test'
+  ...
+# Subtest: acid bank scopes match the engine and exclude unsupported products
+ok 13 - acid bank scopes match the engine and exclude unsupported products
+  ---
+  duration_ms: 0.569389
+  type: 'test'
+  ...
+# Subtest: unsupported acids cannot produce a draft in either scope
+ok 14 - unsupported acids cannot produce a draft in either scope
+  ---
+  duration_ms: 0.207403
+  type: 'test'
+  ...
+# node:internal/modules/esm/resolve:275
+#     throw new ERR_MODULE_NOT_FOUND(
+#           ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/mnt/data/v8work/frontend/app/industrial/acid_feedback_view.js' imported from /mnt/data/v8work/tests/frontend/acid_feedback_controls.test.mjs
+#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+#     at moduleResolve (node:internal/modules/esm/resolve:860:10)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file:///mnt/data/v8work/frontend/app/industrial/acid_feedback_view.js'
+# }
+# Node.js v22.16.0
+# Subtest: tests/frontend/acid_feedback_controls.test.mjs
+not ok 2 - tests/frontend/acid_feedback_controls.test.mjs
+  ---
+  duration_ms: 69.88407
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/acid_feedback_controls.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: C16.6 archive and CSV preserve unknowns, signed difference and simulation scope
+ok 16 - C16.6 archive and CSV preserve unknowns, signed difference and simulation scope
+  ---
+  duration_ms: 3.979141
+  type: 'test'
+  ...
+# Subtest: API errors retain structured conflict metadata
+ok 17 - API errors retain structured conflict metadata
+  ---
+  duration_ms: 1.606823
+  type: 'test'
+  ...
+# Subtest: preference writes reject failures and keep later writes queued
+ok 18 - preference writes reject failures and keep later writes queued
+  ---
+  duration_ms: 1.677089
+  type: 'test'
+  ...
+# Subtest: Persian-only server errors never leak into an English error caption
+ok 19 - Persian-only server errors never leak into an English error caption
+  ---
+  duration_ms: 0.280173
+  type: 'test'
+  ...
+# Subtest: calibrated ndvi
+ok 20 - calibrated ndvi
+  ---
+  duration_ms: 4.747879
+  type: 'test'
+  ...
+# Subtest: calibrated ndmi
+ok 21 - calibrated ndmi
+  ---
+  duration_ms: 1.603478
+  type: 'test'
+  ...
+# Subtest: calibrated ndwi
+ok 22 - calibrated ndwi
+  ---
+  duration_ms: 1.516837
+  type: 'test'
+  ...
+# Subtest: calibrated ndre
+ok 23 - calibrated ndre
+  ---
+  duration_ms: 1.528755
+  type: 'test'
+  ...
+# Subtest: calibrated savi
+ok 24 - calibrated savi
+  ---
+  duration_ms: 1.18705
+  type: 'test'
+  ...
+# Subtest: calibrated msavi2
+ok 25 - calibrated msavi2
+  ---
+  duration_ms: 1.020829
+  type: 'test'
+  ...
+# Subtest: calibrated evi2
+ok 26 - calibrated evi2
+  ---
+  duration_ms: 0.869642
+  type: 'test'
+  ...
+# Subtest: calibrated gndvi
+ok 27 - calibrated gndvi
+  ---
+  duration_ms: 0.837783
+  type: 'test'
+  ...
+# Subtest: calibrated msi
+ok 28 - calibrated msi
+  ---
+  duration_ms: 1.693023
+  type: 'test'
+  ...
+# Subtest: calibrated mndwi
+ok 29 - calibrated mndwi
+  ---
+  duration_ms: 1.65773
+  type: 'test'
+  ...
+# Subtest: calibrated cire
+ok 30 - calibrated cire
+  ---
+  duration_ms: 1.144566
+  type: 'test'
+  ...
+# Subtest: points to drier northwest and wetter southeast without treating MSI as independent
+ok 31 - points to drier northwest and wetter southeast without treating MSI as independent
+  ---
+  duration_ms: 3.39545
+  type: 'test'
+  ...
+# Subtest: clouds, soil and missing footprint never become dry foliage
+ok 32 - clouds, soil and missing footprint never become dry foliage
+  ---
+  duration_ms: 5.553574
+  type: 'test'
+  ...
+# Subtest: surface water requires water classification as well as both spectral signals
+ok 33 - surface water requires water classification as well as both spectral signals
+  ---
+  duration_ms: 3.737305
+  type: 'test'
+  ...
+# Subtest: lower cover and pigment screen correctly, translated instructions exist
+ok 34 - lower cover and pigment screen correctly, translated instructions exist
+  ---
+  duration_ms: 1.973086
+  type: 'test'
+  ...
+# Subtest: report prefers acquisition time over save time or a newer base map
+ok 35 - report prefers acquisition time over save time or a newer base map
+  ---
+  duration_ms: 0.242135
+  type: 'test'
+  ...
+# Subtest: excluded footprint and sparse evidence cannot generate a quadrant diagnosis
+ok 36 - excluded footprint and sparse evidence cannot generate a quadrant diagnosis
+  ---
+  duration_ms: 2.363424
+  type: 'test'
+  ...
+# Subtest: Atlas restores the camera only for the matching geometry and rejects invalid zoom
+ok 37 - Atlas restores the camera only for the matching geometry and rejects invalid zoom
+  ---
+  duration_ms: 2.319888
+  type: 'test'
+  ...
+# Subtest: WMS uses the correct 1080p axes and the same Web Mercator centre and pixel aspect
+ok 38 - WMS uses the correct 1080p axes and the same Web Mercator centre and pixel aspect
+  ---
+  duration_ms: 11.283645
+  type: 'test'
+  ...
+# Subtest: BLE adapter selects declared service and reads once without a write
+ok 39 - BLE adapter selects declared service and reads once without a write
+  ---
+  duration_ms: 3.148348
+  type: 'test'
+  ...
+# Subtest: BLE adapter fails closed on unsupported runtime, unreadable characteristic or bad frame
+ok 40 - BLE adapter fails closed on unsupported runtime, unreadable characteristic or bad frame
+  ---
+  duration_ms: 2.443164
+  type: 'test'
+  ...
+# Subtest: BLE disconnect during read rejects the frame and does not reconnect automatically
+ok 41 - BLE disconnect during read rejects the frame and does not reconnect automatically
+  ---
+  duration_ms: 0.379112
+  type: 'test'
+  ...
+# Subtest: signed BLE payload is verified using real Web Crypto, with no writes or reconnect
+ok 42 - signed BLE payload is verified using real Web Crypto, with no writes or reconnect
+  ---
+  duration_ms: 30.891773
+  type: 'test'
+  ...
+# Subtest: signed BLE rejects tampering, wrong key, truncation, duplicate UUIDs and downgrade
+ok 43 - signed BLE rejects tampering, wrong key, truncation, duplicate UUIDs and downgrade
+  ---
+  duration_ms: 15.936421
+  type: 'test'
+  ...
+# Subtest: BLE timeout closes a late connection without automatic reconnect
+ok 44 - BLE timeout closes a late connection without automatic reconnect
+  ---
+  duration_ms: 10.978265
+  type: 'test'
+  ...
+# Subtest: BLE checkpoint serializes competing reviews and rejects duplicate frames
+ok 45 - BLE checkpoint serializes competing reviews and rejects duplicate frames
+  ---
+  duration_ms: 1.943571
+  type: 'test'
+  ...
+# Subtest: BLE checkpoint never treats damaged storage as a new gateway
+ok 46 - BLE checkpoint never treats damaged storage as a new gateway
+  ---
+  duration_ms: 0.607746
+  type: 'test'
+  ...
+# Subtest: BLE checkpoint fails closed when storage, lock, response or selection is invalid
+ok 47 - BLE checkpoint fails closed when storage, lock, response or selection is invalid
+  ---
+  duration_ms: 0.924293
+  type: 'test'
+  ...
+# Subtest: BLE checkpoint rejects time mismatch and repeated sample times
+ok 48 - BLE checkpoint rejects time mismatch and repeated sample times
+  ---
+  duration_ms: 0.890032
+  type: 'test'
+  ...
+# Subtest: BLE review bounds lock wait and API response without accepting a late checkpoint
+ok 49 - BLE review bounds lock wait and API response without accepting a late checkpoint
+  ---
+  duration_ms: 20.454815
+  type: 'test'
+  ...
+# Subtest: native checkpoint transaction rejects competing writes without Web Locks
+ok 50 - native checkpoint transaction rejects competing writes without Web Locks
+  ---
+  duration_ms: 1.179108
+  type: 'test'
+  ...
+# Subtest: native shell uses the configured service and common signed payload verification
+ok 51 - native shell uses the configured service and common signed payload verification
+  ---
+  duration_ms: 11.110714
+  type: 'test'
+  ...
+# Subtest: durable core can reconcile a retired client boot but cannot accept an unproved boot change
+ok 52 - durable core can reconcile a retired client boot but cannot accept an unproved boot change
+  ---
+  duration_ms: 0.72292
+  type: 'test'
+  ...
+# Subtest: C11 periodic BLE reads reuse one selection, stop on tamper, never retry
+ok 53 - C11 periodic BLE reads reuse one selection, stop on tamper, never retry
+  ---
+  duration_ms: 6.95685
+  type: 'test'
+  ...
+# Subtest: C11 stop during a pending Web GATT connection rejects promptly and closes a late connection
+ok 54 - C11 stop during a pending Web GATT connection rejects promptly and closes a late connection
+  ---
+  duration_ms: 2.206447
+  type: 'test'
+  ...
+# Subtest: BLE checkpoint persists independent inlet/outlet EC, pH and temperature times
+ok 55 - BLE checkpoint persists independent inlet/outlet EC, pH and temperature times
+  ---
+  duration_ms: 0.611171
+  type: 'test'
+  ...
+# Subtest: BLE GATT carries a signed PLC receipt unchanged and rejects modified receipt bytes
+ok 56 - BLE GATT carries a signed PLC receipt unchanged and rejects modified receipt bytes
+  ---
+  duration_ms: 7.702756
+  type: 'test'
+  ...
+# Subtest: BLE receipt probe exchanges metadata on one authenticated GATT connection, never actuator data
+ok 57 - BLE receipt probe exchanges metadata on one authenticated GATT connection, never actuator data
+  ---
+  duration_ms: 8.127055
+  type: 'test'
+  ...
+# Subtest: native android adapter uses one probe exchange and independently verifies both signed frames
+ok 58 - native android adapter uses one probe exchange and independently verifies both signed frames
+  ---
+  duration_ms: 8.949545
+  type: 'test'
+  ...
+# Subtest: native ios adapter uses one probe exchange and independently verifies both signed frames
+ok 59 - native ios adapter uses one probe exchange and independently verifies both signed frames
+  ---
+  duration_ms: 10.353457
+  type: 'test'
+  ...
+# Subtest: Web GATT sends the entire simulation request in ordered confirmed packets, never on a diagnostic characteristic
+ok 60 - Web GATT sends the entire simulation request in ordered confirmed packets, never on a diagnostic characteristic
+  ---
+  duration_ms: 17.428511
+  type: 'test'
+  ...
+# Subtest: BLE platform dispatch distinguishes Windows desktop, browser and native mobile
+ok 61 - BLE platform dispatch distinguishes Windows desktop, browser and native mobile
+  ---
+  duration_ms: 0.66959
+  type: 'test'
+  ...
+# Subtest: all browser contexts migrate to IDs without losing custom or unavailable references
+ok 62 - all browser contexts migrate to IDs without losing custom or unavailable references
+  ---
+  duration_ms: 2.751229
+  type: 'test'
+  ...
+# Subtest: ambiguous migration does not replace the original selection
+ok 63 - ambiguous migration does not replace the original selection
+  ---
+  duration_ms: 0.660456
+  type: 'test'
+  ...
+# Subtest: snapshot store backs up migration and serializes writes without changing restored values
+ok 64 - snapshot store backs up migration and serializes writes without changing restored values
+  ---
+  duration_ms: 0.96185
+  type: 'test'
+  ...
+# Subtest: a newer browser draft survives closing before catalogue conversion finishes
+ok 65 - a newer browser draft survives closing before catalogue conversion finishes
+  ---
+  duration_ms: 1.282083
+  type: 'test'
+  ...
+# Subtest: failed conversion preserves the browser snapshot
+ok 66 - failed conversion preserves the browser snapshot
+  ---
+  duration_ms: 0.950684
+  type: 'test'
+  ...
+# Subtest: catalogue refresh preserves fixed dose and pH role by ID, but removes deleted materials
+ok 67 - catalogue refresh preserves fixed dose and pH role by ID, but removes deleted materials
+  ---
+  duration_ms: 0.359523
+  type: 'test'
+  ...
+# Subtest: failed migration preflights every context; explicit clear archives the damaged one
+ok 68 - failed migration preflights every context; explicit clear archives the damaged one
+  ---
+  duration_ms: 2.625088
+  type: 'test'
+  ...
+# Subtest: malformed snapshot blocks saves until explicitly archived
+ok 69 - malformed snapshot blocks saves until explicitly archived
+  ---
+  duration_ms: 0.539052
+  type: 'test'
+  ...
+# Subtest: legacy stock and catalogue conversion are atomic; retry after a transient error
+ok 70 - legacy stock and catalogue conversion are atomic; retry after a transient error
+  ---
+  duration_ms: 0.516499
+  type: 'test'
+  ...
+# Subtest: recovery backup write failure never removes original data
+ok 71 - recovery backup write failure never removes original data
+  ---
+  duration_ms: 0.661328
+  type: 'test'
+  ...
+# Subtest: a valid draft cannot silently replace a damaged committed snapshot
+ok 72 - a valid draft cannot silently replace a damaged committed snapshot
+  ---
+  duration_ms: 0.412332
+  type: 'test'
+  ...
+# Subtest: central storage read preserves the distinction between absent and invalid null selection
+ok 73 - central storage read preserves the distinction between absent and invalid null selection
+  ---
+  duration_ms: 0.279351
+  type: 'test'
+  ...
+# Subtest: calculator report receives result and water context without constructing a controller
+ok 74 - calculator report receives result and water context without constructing a controller
+  ---
+  duration_ms: 3.832209
+  type: 'test'
+  ...
+# Subtest: engineering labels and results are centralized in all six locales
+ok 75 - engineering labels and results are centralized in all six locales
+  ---
+  duration_ms: 2.77124
+  type: 'test'
+  ...
+# Subtest: shared measurement contract includes each real observation once
+ok 76 - shared measurement contract includes each real observation once
+  ---
+  duration_ms: 0.380794
+  type: 'test'
+  ...
+# Subtest: the climate module owns all shell detail routes without duplicate registrations
+ok 77 - the climate module owns all shell detail routes without duplicate registrations
+  ---
+  duration_ms: 2.089321
+  type: 'test'
+  ...
+# Subtest: one module root owns overview and detail visibility
+ok 78 - one module root owns overview and detail visibility
+  ---
+  duration_ms: 0.28523
+  type: 'test'
+  ...
+# Subtest: one session publishes validated measurements once and rejects stale replies
+ok 79 - one session publishes validated measurements once and rejects stale replies
+  ---
+  duration_ms: 1.455054
+  type: 'test'
+  ...
+# Subtest: manual transfer preserves zero, ignores unknowns and does not invent scenario or light inputs
+ok 80 - manual transfer preserves zero, ignores unknowns and does not invent scenario or light inputs
+  ---
+  duration_ms: 3.195198
+  type: 'test'
+  ...
+# Subtest: session bundle keeps independent results and excludes invalidated or missing reports
+ok 81 - session bundle keeps independent results and excludes invalidated or missing reports
+  ---
+  duration_ms: 0.401536
+  type: 'test'
+  ...
+# Subtest: missing leaf data never invents a simulated leaf offset; zero remains valid
+ok 82 - missing leaf data never invents a simulated leaf offset; zero remains valid
+  ---
+  duration_ms: 0.303508
+  type: 'test'
+  ...
+# Subtest: saved manual readings flow into the real time-series schema with no invented light intervals
+ok 83 - saved manual readings flow into the real time-series schema with no invented light intervals
+  ---
+  duration_ms: 0.477981
+  type: 'test'
+  ...
+# Subtest: journal v1 validates day, identity and physical fields before use
+ok 84 - journal v1 validates day, identity and physical fields before use
+  ---
+  duration_ms: 4.725386
+  type: 'test'
+  ...
+# Subtest: leaf VPD band includes endpoints and keeps missing distinct from zero
+ok 85 - leaf VPD band includes endpoints and keeps missing distinct from zero
+  ---
+  duration_ms: 0.961029
+  type: 'test'
+  ...
+# Subtest: Persian and Gregorian journal dates agree at season and leap boundaries
+ok 86 - Persian and Gregorian journal dates agree at season and leap boundaries
+  ---
+  duration_ms: 20.682678
+  type: 'test'
+  ...
+# Subtest: all climate navigation, dashboard and settings messages resolve from the shared six-locale runtime
+not ok 87 - all climate navigation, dashboard and settings messages resolve from the shared six-locale runtime
+  ---
+  duration_ms: 2.118524
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/climate_ui_messages.test.mjs:8:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'climateUi.dashboard.above'
+    - 'Above documented range'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Above documented range'
+  actual: 'climateUi.dashboard.above'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/climate_ui_messages.test.mjs:14:47)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: climate charts exclude missing and invalid observations, preserve negative values and zero
+ok 88 - climate charts exclude missing and invalid observations, preserve negative values and zero
+  ---
+  duration_ms: 2.170833
+  type: 'test'
+  ...
+# Subtest: large sensor histories preserve every finite reading without argument-list overflow
+ok 89 - large sensor histories preserve every finite reading without argument-list overflow
+  ---
+  duration_ms: 70.387889
+  type: 'test'
+  ...
+# Subtest: outside light and root-zone chart data come from the original journal
+ok 90 - outside light and root-zone chart data come from the original journal
+  ---
+  duration_ms: 0.520084
+  type: 'test'
+  ...
+# Subtest: shared journal points preserve local time, signed VPD and valid zero without invented values
+ok 91 - shared journal points preserve local time, signed VPD and valid zero without invented values
+  ---
+  duration_ms: 0.276727
+  type: 'test'
+  ...
+# Subtest: VPD contours interpolate the actual engine thresholds and preserve the humidity limits
+ok 92 - VPD contours interpolate the actual engine thresholds and preserve the humidity limits
+  ---
+  duration_ms: 0.47043
+  type: 'test'
+  ...
+# Subtest: VPD contours never bridge unavailable engine rows
+ok 93 - VPD contours never bridge unavailable engine rows
+  ---
+  duration_ms: 0.360804
+  type: 'test'
+  ...
+# Subtest: classification only references real shipped profiles; custom profiles remain available
+ok 94 - classification only references real shipped profiles; custom profiles remain available
+  ---
+  duration_ms: 5.744777
+  type: 'test'
+  ...
+# Subtest: soil pepper filters to existing Yara target
+ok 95 - soil pepper filters to existing Yara target
+  ---
+  duration_ms: 2.594287
+  type: 'test'
+  ...
+# Subtest: rockwool tomato stage selects actual UF profile and coir is not invented
+ok 96 - rockwool tomato stage selects actual UF profile and coir is not invented
+  ---
+  duration_ms: 0.667978
+  type: 'test'
+  ...
+# Subtest: stage choice bank does not fabricate unsupported soil formulas
+ok 97 - stage choice bank does not fabricate unsupported soil formulas
+  ---
+  duration_ms: 0.441486
+  type: 'test'
+  ...
+# Subtest: water culture exposes only documented water, DWC and NFT profiles
+ok 98 - water culture exposes only documented water, DWC and NFT profiles
+  ---
+  duration_ms: 0.654617
+  type: 'test'
+  ...
+# Subtest: unsupported cultivation and growth choices never fabricate matching formulas
+ok 99 - unsupported cultivation and growth choices never fabricate matching formulas
+  ---
+  duration_ms: 0.618433
+  type: 'test'
+  ...
+# Subtest: perlite and cocopeat is selectable as a distinct hydroponic medium without invented formulas
+ok 100 - perlite and cocopeat is selectable as a distinct hydroponic medium without invented formulas
+  ---
+  duration_ms: 0.74276
+  type: 'test'
+  ...
+# Subtest: growth day uses calendar days, no assumed dates
+ok 101 - growth day uses calendar days, no assumed dates
+  ---
+  duration_ms: 2.443876
+  type: 'test'
+  ...
+# Subtest: manual irrigation only counts positive, recorded volumes on the selected day
+ok 102 - manual irrigation only counts positive, recorded volumes on the selected day
+  ---
+  duration_ms: 3.193076
+  type: 'test'
+  ...
+# Subtest: tissue classification coverage excludes unknown and contamination
+ok 103 - tissue classification coverage excludes unknown and contamination
+  ---
+  duration_ms: 0.488316
+  type: 'test'
+  ...
+# Subtest: storage unavailability does not report a successful save
+ok 104 - storage unavailability does not report a successful save
+  ---
+  duration_ms: 6.097454
+  type: 'test'
+  ...
+# Subtest: selected option titles expose the complete active label
+ok 105 - selected option titles expose the complete active label
+  ---
+  duration_ms: 1.124235
+  type: 'test'
+  ...
+# Subtest: empty profile selections do not expose a tooltip
+ok 106 - empty profile selections do not expose a tooltip
+  ---
+  duration_ms: 0.157277
+  type: 'test'
+  ...
+# Subtest: fertilizer search recognizes English and Persian family without changing the product name
+ok 107 - fertilizer search recognizes English and Persian family without changing the product name
+  ---
+  duration_ms: 0.449027
+  type: 'test'
+  ...
+# Subtest: bag assay parser preserves invalid, blank, explicit zero and Persian decimals separately
+ok 108 - bag assay parser preserves invalid, blank, explicit zero and Persian decimals separately
+  ---
+  duration_ms: 0.637161
+  type: 'test'
+  ...
+# Subtest: chemical title and optional original name both remain searchable without changing the key
+ok 109 - chemical title and optional original name both remain searchable without changing the key
+  ---
+  duration_ms: 0.390419
+  type: 'test'
+  ...
+# Subtest: exact material name outranks a different compound containing the same formula
+ok 110 - exact material name outranks a different compound containing the same formula
+  ---
+  duration_ms: 1.20714
+  type: 'test'
+  ...
+# Subtest: fertilizer editor redraw preserves invalid text rather than displaying absence
+ok 111 - fertilizer editor redraw preserves invalid text rather than displaying absence
+  ---
+  duration_ms: 1.516838
+  type: 'test'
+  ...
+# node:internal/modules/esm/resolve:275
+#     throw new ERR_MODULE_NOT_FOUND(
+#           ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/mnt/data/v8work/frontend/app/industrial/injection_draft_view.js' imported from /mnt/data/v8work/tests/frontend/equipment_profile_storage.test.mjs
+#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+#     at moduleResolve (node:internal/modules/esm/resolve:860:10)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file:///mnt/data/v8work/frontend/app/industrial/injection_draft_view.js'
+# }
+# Node.js v22.16.0
+# Subtest: tests/frontend/equipment_profile_storage.test.mjs
+not ok 20 - tests/frontend/equipment_profile_storage.test.mjs
+  ---
+  duration_ms: 80.519486
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/equipment_profile_storage.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///mnt/data/v8work/tests/frontend/farmer_dose_report.test.mjs:4
+# import { createUnitService } from "../../frontend/app/units.js";
+#          ^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../../frontend/app/units.js' does not provide an export named 'createUnitService'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: tests/frontend/farmer_dose_report.test.mjs
+not ok 21 - tests/frontend/farmer_dose_report.test.mjs
+  ---
+  duration_ms: 107.015085
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/farmer_dose_report.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: prepared delivery comparison exposes deficit, surplus and unknown independently
+ok 114 - prepared delivery comparison exposes deficit, surplus and unknown independently
+  ---
+  duration_ms: 2.559421
+  type: 'test'
+  ...
+# Subtest: incomplete delivery is not represented as a verified final mixture
+ok 115 - incomplete delivery is not represented as a verified final mixture
+  ---
+  duration_ms: 0.318911
+  type: 'test'
+  ...
+# Subtest: tank allocations and acid estimates remain visible without authorizing an unverified recipe
+ok 116 - tank allocations and acid estimates remain visible without authorizing an unverified recipe
+  ---
+  duration_ms: 3.665519
+  type: 'test'
+  ...
+# Subtest: direct report uses exact dose and general sequence, not invented pH
+not ok 117 - direct report uses exact dose and general sequence, not invented pH
+  ---
+  duration_ms: 9.433219
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/farmer_preparation_report.test.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(text.includes("prepSequence"))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/farmer_preparation_report.test.mjs:17:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: measured pH and missing pH have distinct guidance; verified recipe has final checks
+not ok 118 - measured pH and missing pH have distinct guidance; verified recipe has final checks
+  ---
+  duration_ms: 1.463127
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/farmer_preparation_report.test.mjs:21:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(text.includes("prepRecheckPh"))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/farmer_preparation_report.test.mjs:25:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: verified stock report uses engine capacity and withdrawal ratios, not a sum of tanks
+ok 119 - verified stock report uses engine capacity and withdrawal ratios, not a sum of tanks
+  ---
+  duration_ms: 6.450656
+  type: 'test'
+  ...
+# Subtest: Persian preparation quantities and grouped unused tanks are practical without changing canonical dose
+not ok 120 - Persian preparation quantities and grouped unused tanks are practical without changing canonical dose
+  ---
+  duration_ms: 4.040776
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/farmer_preparation_report.test.mjs:43:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /B، C/. Input:
+    
+    'solver.farmer.unusedTankList'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'solver.farmer.unusedTankList'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/farmer_preparation_report.test.mjs:53:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: sub-milligram dose remains present and has a practical weighing warning
+ok 121 - sub-milligram dose remains present and has a practical weighing warning
+  ---
+  duration_ms: 0.739616
+  type: 'test'
+  ...
+# Subtest: tank-specific acid and pH guidance distinguishes zero, missing and calculated treatment; draft has no dosing steps
+not ok 122 - tank-specific acid and pH guidance distinguishes zero, missing and calculated treatment; draft has no dosing steps
+  ---
+  duration_ms: 2.136113
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/farmer_preparation_report.test.mjs:65:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'lines')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/farmer_preparation_report.test.mjs:75:39)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: single final volume and separate liquid displacement remain distinct in direct mode
+ok 123 - single final volume and separate liquid displacement remain distinct in direct mode
+  ---
+  duration_ms: 0.692805
+  type: 'test'
+  ...
+# Subtest: twelve tanks stay ordered and distinguish full preparation from withdrawal
+ok 124 - twelve tanks stay ordered and distinguish full preparation from withdrawal
+  ---
+  duration_ms: 4.369902
+  type: 'test'
+  ...
+# Subtest: Haifa condition stays scoped to the MgSO4 stock and blocks order while unresolved
+ok 125 - Haifa condition stays scoped to the MgSO4 stock and blocks order while unresolved
+  ---
+  duration_ms: 1.335565
+  type: 'test'
+  ...
+# node:internal/modules/esm/resolve:275
+#     throw new ERR_MODULE_NOT_FOUND(
+#           ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/mnt/data/v8work/frontend/app/farmer_report.js' imported from /mnt/data/v8work/tests/frontend/farmer_report.test.mjs
+#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+#     at moduleResolve (node:internal/modules/esm/resolve:860:10)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file:///mnt/data/v8work/frontend/app/farmer_report.js'
+# }
+# Node.js v22.16.0
+# Subtest: tests/frontend/farmer_report.test.mjs
+not ok 24 - tests/frontend/farmer_report.test.mjs
+  ---
+  duration_ms: 73.508851
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/farmer_report.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: legacy target tolerance is advisory in display, without granting application permission
+not ok 127 - legacy target tolerance is advisory in display, without granting application permission
+  ---
+  duration_ms: 2.369485
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/farmer_report_status.test.mjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'review'
+    - 'blocked'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'blocked'
+  actual: 'review'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/farmer_report_status.test.mjs:16:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: four-column summary and seven-column detail show the same engine values
+not ok 128 - four-column summary and seven-column detail show the same engine values
+  ---
+  duration_ms: 2.344306
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/farmer_report_status.test.mjs:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'K',
+        '۱۰۰',
+        '۲۰',
+        '۱۰۱',
+    +   '۰',
+    +   '۱'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'K'
+    1: '۱۰۰'
+    2: '۲۰'
+    3: '۱۰۱'
+  actual:
+    0: 'K'
+    1: '۱۰۰'
+    2: '۲۰'
+    3: '۱۰۱'
+    4: '۰'
+    5: '۱'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/farmer_report_status.test.mjs:22:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: comparison exposes localized ion names without changing canonical symbols or amounts
+not ok 129 - comparison exposes localized ion names without changing canonical symbols or amounts
+  ---
+  duration_ms: 1.616328
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/farmer_report_status.test.mjs:27:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading '5')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/farmer_report_status.test.mjs:32:32)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: farmer mode removes stale pins but preserves prepared stock and pH roles
+ok 130 - farmer mode removes stale pins but preserves prepared stock and pH roles
+  ---
+  duration_ms: 2.258907
+  type: 'test'
+  ...
+# Subtest: farmer acid advice uses shared measured temperature, not stale legacy values
+ok 131 - farmer acid advice uses shared measured temperature, not stale legacy values
+  ---
+  duration_ms: 1.971414
+  type: 'test'
+  ...
+# Subtest: farmer projection ignores industrial flow without mutating stored settings
+ok 132 - farmer projection ignores industrial flow without mutating stored settings
+  ---
+  duration_ms: 0.300984
+  type: 'test'
+  ...
+# Subtest: direct uses entered final volume; stock modes derive a conservative batch independent of old volume and tank count
+ok 133 - direct uses entered final volume; stock modes derive a conservative batch independent of old volume and tank count
+  ---
+  duration_ms: 0.681167
+  type: 'test'
+  ...
+# Subtest: independent and prepared stock limits, inactive tanks and invalid input are not fabricated
+ok 134 - independent and prepared stock limits, inactive tanks and invalid input are not fabricated
+  ---
+  duration_ms: 0.436839
+  type: 'test'
+  ...
+# Subtest: direct farmer projection excludes inactive stock draft but preserves source settings and temperature
+ok 135 - direct farmer projection excludes inactive stock draft but preserves source settings and temperature
+  ---
+  duration_ms: 0.554186
+  type: 'test'
+  ...
+# Subtest: decimal parsing accepts both supported separators and rejects invalid values
+ok 136 - decimal parsing accepts both supported separators and rejects invalid values
+  ---
+  duration_ms: 1.522837
+  type: 'test'
+  ...
+# Subtest: localized numbers keep zero and feed the shared volume and dose conversions
+ok 137 - localized numbers keep zero and feed the shared volume and dose conversions
+  ---
+  duration_ms: 0.793037
+  type: 'test'
+  ...
+# Subtest: fertilizer tables align names, amounts and units through one formatter
+ok 138 - fertilizer tables align names, amounts and units through one formatter
+  ---
+  duration_ms: 2.122472
+  type: 'test'
+  ...
+# Subtest: sidebar ratio rows retain domain values and label nitrogen shares
+ok 139 - sidebar ratio rows retain domain values and label nitrogen shares
+  ---
+  duration_ms: 0.594297
+  type: 'test'
+  ...
+# Subtest: number and clipboard formatting are deterministic
+ok 140 - number and clipboard formatting are deterministic
+  ---
+  duration_ms: 0.359442
+  type: 'test'
+  ...
+# Subtest: milliliter and milligram use shared canonical conversions and preserve trace volume
+ok 141 - milliliter and milligram use shared canonical conversions and preserve trace volume
+  ---
+  duration_ms: 2.14784
+  type: 'test'
+  ...
+# Subtest: localized display lists preserve canonical identifiers across all six locales
+ok 142 - localized display lists preserve canonical identifiers across all six locales
+  ---
+  duration_ms: 0.286192
+  type: 'test'
+  ...
+# Subtest: nutrition and industrial number presentation shares the report formatting owner
+ok 143 - nutrition and industrial number presentation shares the report formatting owner
+  ---
+  duration_ms: 2.298277
+  type: 'test'
+  ...
+# Subtest: industrial time display and nutrient trace display use central formatting
+ok 144 - industrial time display and nutrient trace display use central formatting
+  ---
+  duration_ms: 18.478665
+  type: 'test'
+  ...
+# Subtest: stock and industrial significant-digit display preserves existing rounding
+ok 145 - stock and industrial significant-digit display preserves existing rounding
+  ---
+  duration_ms: 0.894058
+  type: 'test'
+  ...
+# Subtest: shared volume, dose and scale formatting preserves the previous display policies
+ok 146 - shared volume, dose and scale formatting preserves the previous display policies
+  ---
+  duration_ms: 2.505149
+  type: 'test'
+  ...
+# Subtest: the structured locale registry owns formula labels without inventing translated names
+not ok 147 - the structured locale registry owns formula labels without inventing translated names
+  ---
+  duration_ms: 2.819012
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/formula_labels.test.mjs:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - {
+    -   'AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml': 'کاهو | کشت آب عمیق (DWC) | تولید در حوضچه | دانشگاه کرنل',
+    -   'AGR001_UF_HS1113_PEPPER_01.yml': 'فلفل دلمه‌ای | پوست کاج کمپوست‌شده | نشاکاری تا نخستین گل | دانشگاه فلوریدا (IFAS)',
+    -   'AGR001_UF_HS1113_PEPPER_02.yml': 'فلفل دلمه‌ای | پوست کاج کمپوست‌شده | پس از نخستین گل | دانشگاه فلوریدا (IFAS)',
+    -   'AGR001_UF_HS787_CUCUMBER_01.yml': 'خیار | کشت آبی | کاشت بذر تا نخستین میوه | دانشگاه فلوریدا (IFAS)',
+    -   'AGR001_UF_HS787_CUCUMBER_02.yml': 'خیار | کشت آبی | نخستین میوه تا پایان | دانشگاه فلوریدا (IFAS)',
+    -   'AGR001_UF_HS787_LEAFY_01.yml': 'هیدروپونیک عمومی | کشت آبی | سبزی‌های برگی | دانشگاه فلوریدا (IFAS)',
+    -   'AGR001_UF_HS796_TOMATO_01.yml': 'گوجه‌فرنگی | پرلیت، پشم سنگ یا NFT | نشاکاری تا خوشه اول | دانشگاه فلوریدا (IFAS)',
+    -   'AGR001_UF_HS796_TOMATO_02.yml': 'گوجه‌فرنگی | پرلیت، پشم سنگ یا NFT | خوشه اول تا دوم | دانشگاه فلوریدا (IFAS)',
+    -   'AGR001_UF_HS796_TOMATO_03.yml': 'گوجه‌فرنگی | پرلیت، پشم سنگ یا NFT | خوشه دوم تا سوم | دانشگاه فلوریدا (IFAS)',
+    -   'AGR001_UF_HS796_TOMATO_04.yml': 'گوجه‌فرنگی | پرلیت، پشم سنگ یا NFT | خوشه سوم تا پنجم | دانشگاه فلوریدا (IFAS)',
+    -   'AGR001_UF_HS796_TOMATO_05.yml': 'گوجه‌فرنگی | پرلیت، پشم سنگ یا NFT | خوشه پنجم تا پایان | دانشگاه فلوریدا (IFAS)',
+    -   'AGR001_Yara2026_p42_Base.yml': 'خیار | بستر خنثی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p43_Base.yml': 'خیار | بستر آلی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p44_Base.yml': 'خیار | کشت خاکی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p45_Base.yml': 'بادمجان | بستر خنثی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p46_Base.yml': 'بادمجان | بستر آلی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p47_Base.yml': 'بادمجان | کشت خاکی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p48_Base.yml': 'خربزه | بستر خنثی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p49_Base.yml': 'خربزه | بستر آلی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p50_Base.yml': 'خربزه | کشت خاکی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p51_Base.yml': 'فلفل دلمه‌ای | بستر خنثی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p52_Base.yml': 'فلفل دلمه‌ای | بستر آلی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p53_Base.yml': 'فلفل دلمه‌ای | کشت خاکی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p54_Base.yml': 'گوجه‌فرنگی | بستر خنثی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p55_Base.yml': 'گوجه‌فرنگی | بستر آلی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p56_Base.yml': 'گوجه‌فرنگی | کشت خاکی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p58_Base.yml': 'بلوبری | بستر آلی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p60_Base.yml': 'توت‌فرنگی | بستر خنثی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p61_Base.yml': 'توت‌فرنگی | بستر آلی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p62_Base.yml': 'توت‌فرنگی | کشت خاکی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p65_Base.yml': 'سبزی‌ها و گیاهان معطر | هیدروپونیک آبی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p66_Base.yml': 'سبزی‌ها و گیاهان معطر | بستر آلی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p67_Base.yml': 'کاهو | هیدروپونیک آبی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p69_Base.yml': 'ریزسبزی‌ها | هیدروپونیک آبی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p73_Base.yml': 'آلسترومریا | کشت خاکی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p75_Base.yml': 'آنتوریوم شرزریانوم | بستر آلی با زهکش | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p76_Flowering.yml': 'آنتوریوم شرزریانوم | بستر آلی | گل‌دهی | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p76_Growth.yml': 'آنتوریوم شرزریانوم | بستر آلی | رشد رویشی | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p77_Base.yml': 'میخک | بستر آلی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p78_Base.yml': 'میخک | کشت خاکی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p80_Base.yml': 'ژربرا | بستر خنثی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p81_Base.yml': 'ژربرا | بستر آلی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p83_Base.yml': 'رز | بستر خنثی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p84_Base.yml': 'رز | بستر آلی | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p86_Flowering.yml': 'گل شیپوری | بستر آلی | گل‌دهی | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p86_Growth.yml': 'گل شیپوری | بستر آلی | رشد رویشی | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p90_Flowering.yml': 'گیاهان گل‌کاری | بستر آلی با جزر و مد | گل‌دهی | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p90_Growth.yml': 'گیاهان گل‌کاری | بستر آلی با جزر و مد | رشد رویشی | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p91_Base.yml': 'بنت‌قنسول | بستر آلی با جزر و مد | فرمول پایه | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p92_Flowering.yml': 'گیاهان گل‌دار | بستر آلی با جزر و مد | گل‌دهی | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p92_Growth.yml': 'گیاهان گل‌دار | بستر آلی با جزر و مد | رشد رویشی | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p93_Heavy_growth.yml': 'گیاهان زینتی برگی | بستر آلی با جزر و مد | رشد زیاد | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p93_Slow_growth.yml': 'گیاهان زینتی برگی | بستر آلی با جزر و مد | رشد آهسته | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p93_Standard.yml': 'گیاهان زینتی برگی | بستر آلی با جزر و مد | استاندارد | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p94_Flowering.yml': 'ارکیده فالانوپسیس | پوست درخت | گل‌دهی | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p94_Growth.yml': 'ارکیده فالانوپسیس | پوست درخت | رشد رویشی | یارا ۲۰۲۶',
+    -   'AGR001_Yara2026_p95_Base_ammonium_option.yml': 'ارکیده | بستر آلی | فرمول پایه با گزینه آمونیوم | یارا ۲۰۲۶',
+    -   'Abram_Steiner_Hydrokultur_Naehrloesung.yml': 'محلول غذایی عمومی اشتاینر، ۱۹۸۴',
+    -   'Blackberry_Sarruge_Control.yml': 'تمشک سیاه | ماسه درشت | محلول شاهد کامل',
+    -   'Broccoli_2023_Sonora_F1.yml': 'بروکلی | سونورا | ماسه، پرلیت و ورمیکولیت | محلول هفتگی پژوهشی',
+    -   'Bugbee_Utah_Hydroponic_Cannabis_2022.yml': 'تغذیه هیدروپونیک شاهدانه، باگبی، یوتا ۲۰۲۲',
+    -   'Cabbage_2024_Quarter_Hoagland.yml': 'کلم برگ | نشا در آب هوادهی‌شده | هوگلند یک‌چهارم، پژوهشی',
+    -   'Cauliflower_NoSi_Nitrate.yml': 'گل‌کلم | ماسه | هفت‌برگی، تیمار نیتراتی، عناصر پرمصرف',
+    -   'Chrysanthemum_Cut_Coir.yml': 'داوودی شاخه‌بریده | کوکوپیت، آبیاری قطره‌ای | عناصر گزارش‌شده',
+    -   'Conn_2013_Arabidopsis.yml': 'محلول آرابیدوپسیس، کان ۲۰۱۳',
+    -   'Cooper_NFT_1979.yml': 'محلول کشت NFT کوپر، ۱۹۷۹',
+    -   'Crone_1902_Original.yml': 'فرمول اصلی کرون، ۱۹۰۲',
+    -   'Cyclamen_CN1986498A.yml': 'سیکلامن | کشت آبی | نمونه ۱، غلظت کامل',
+    -   'DeLaRosa_2025_Lettuce_T2_HighNitrate.yml': 'کاهو، تیمار T2 با سهم نیترات بالا، دلا روزا ۲۰۲۵',
+    -   'DeLaRosa_2025_Lettuce_T3_HighSulfate.yml': 'کاهو، تیمار T3 با سهم سولفات بالا، دلا روزا ۲۰۲۵',
+    -   'DeLaRosa_2025_Lettuce_T4_HighPotassium.yml': 'کاهو، تیمار T4 با سهم پتاسیم بالا، دلا روزا ۲۰۲۵',
+    -   'DeLaRosa_2025_Lettuce_T5_HighCalcium.yml': 'کاهو، تیمار T5 با سهم کلسیم بالا، دلا روزا ۲۰۲۵',
+    -   'Gong_2024_Lettuce_Validation_T1.yml': 'کاهو، آزمون تأیید T1، گونگ ۲۰۲۴',
+    -   'GreenBean_Saporro_Establishment.yml': 'لوبیا سبز | پرلیت | ۲۷ روز اول استقرار، عناصر پرمصرف',
+    -   'Herbs_2019_NFT_High_DLI_EC1.yml': 'گشنیز، جعفری و شوید | کشت NFT | نور زیاد، محلول آغازین پژوهشی با EC ۱',
+    -   'Hermans_2010_Arabidopsis.yml': 'محلول آرابیدوپسیس، هرمانس ۲۰۱۰',
+    -   'Hoagland_Arnon_1950_Solution1_Nitrate.yml': 'محلول ۱ هوگلند و آرنون با نیترات، ۱۹۵۰',
+    -   'Hoagland_Arnon_1950_Solution2_50pct_Arabidopsis_2020.yml': 'محلول ۲ هوگلند و آرنون با نصف غلظت برای آرابیدوپسیس، ۲۰۲۰',
+    -   'Hoagland_Arnon_1950_Solution2_AmmoniumPhosphate.yml': 'محلول ۲ هوگلند و آرنون با فسفات آمونیوم، ۱۹۵۰',
+    -   'Houston_2023_Arugula_Replenishment.yml': 'جبران عناصر در روکولا، هیوستون ۲۰۲۳',
+    -   'Houston_2023_Basil_Replenishment.yml': 'جبران عناصر در ریحان، هیوستون ۲۰۲۳',
+    -   'Kale_Spinach_Hoagland_30L.yml': 'کلم کیل و اسفناج | کشت آبی ۳۰ لیتری | تیمار هوگلند',
+    -   'Knop_1861_Standard.yml': 'فرمول اصلی کنوپ، ۱۸۶۵',
+    -   'Lilium_Drip_Hoagland.yml': 'سوسن | هیدروپونیک قطره‌ای | مقادیر ثابت هوگلند',
+    -   'Long_Ashton_Nutrient_Solution_LANS_NitrateType.yml': 'محلول غذایی لانگ اشتون (LANS)، نوع نیتراتی',
+    -   'MiniWatermelon_Phase_I.yml': 'هندوانه مینی | کوکوپیت | مرحله اول، آنالیزهای اعلام‌شده',
+    -   'Mint_2019_Japanese_DWC.yml': 'نعناع ژاپنی | کشت آب عمیق | محلول شاهد پژوهشی',
+    -   'Murashige_Skoog_MS_1962_FullStrength.yml': 'محیط موراشیگه و اسکوگ، غلظت کامل، ۱۹۶۲',
+    -   'Pfeffer_1900_Original.yml': 'فرمول اصلی ففر، ۱۹۰۰',
+    -   'Raspberry_Yara_Organic.yml': 'تمشک قرمز | بستر آلی | محلول پایه آبیاری',
+    -   'Sachs_1860_Original.yml': 'فرمول اصلی زاکس، ۱۸۶۰',
+    -   'Saloner_Bernstein_Cannabis_NPK_Target_Optimization.yml': 'بهینه‌سازی اهداف NPK شاهدانه، سالونر و برنشتاین',
+    -   'Sapkota_2019_Lettuce_N3.yml': 'کاهو، تیمار N3، ساپکوتا ۲۰۱۹',
+    -   'Somerville_Ogren_1982_Arabidopsis.yml': 'محلول آرابیدوپسیس، سامرویل و اوگرن ۱۹۸۲',
+    -   'Sonneveld_Voogt_2009_Cucumber_Closed_Supply.yml': 'خیار، تغذیه در سامانه بسته، زونولد و فوخت ۲۰۰۹',
+    -   'Sonneveld_Voogt_2009_Tomato_Closed_Supply.yml': 'گوجه‌فرنگی، تغذیه در سامانه بسته، زونولد و فوخت ۲۰۰۹',
+    -   'Sonneveld_Voogt_2009_Tomato_Free_Drainage_Supply.yml': 'گوجه‌فرنگی، تغذیه با زهکش آزاد، زونولد و فوخت ۲۰۰۹',
+    -   'Tocquin_2003_Arabidopsis.yml': 'محلول آرابیدوپسیس، توکن ۲۰۰۳',
+    -   'Tulip_Steiner_Forcing.yml': 'لاله | پیش‌رس‌کردن در کشت آبی بازچرخشی | محلول نهایی اشتاینر',
+    -   'Yeo_2023_Paprika_NIHHS_Coir_Groups1_2.yml': 'فلفل دلمه‌ای در کوکوپیت، گروه‌های ۱ و ۲، یو ۲۰۲۳',
+    -   'Yeo_2023_Paprika_NIHHS_Coir_Groups3_6.yml': 'فلفل دلمه‌ای در کوکوپیت، گروه‌های ۳ تا ۶، یو ۲۰۲۳',
+    -   'Yoshida_Rice_Solution_1976_CommonVariant.yml': 'محلول غذایی برنج یوشیدا، ۱۹۷۶',
+    -   'Zucchini_2022_NFT.yml': 'کدو سبز و بامیه | کشت NFT | محلول کامل پژوهشی'
+    - }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml: 'کاهو | کشت آب عمیق (DWC) | تولید در حوضچه | دانشگاه کرنل'
+    AGR001_UF_HS1113_PEPPER_01.yml: 'فلفل دلمه‌ای | پوست کاج کمپوست‌شده | نشاکاری تا نخستین گل | دانشگاه فلوریدا (IFAS)'
+    AGR001_UF_HS1113_PEPPER_02.yml: 'فلفل دلمه‌ای | پوست کاج کمپوست‌شده | پس از نخستین گل | دانشگاه فلوریدا (IFAS)'
+    AGR001_UF_HS787_CUCUMBER_01.yml: 'خیار | کشت آبی | کاشت بذر تا نخستین میوه | دانشگاه فلوریدا (IFAS)'
+    AGR001_UF_HS787_CUCUMBER_02.yml: 'خیار | کشت آبی | نخستین میوه تا پایان | دانشگاه فلوریدا (IFAS)'
+    AGR001_UF_HS787_LEAFY_01.yml: 'هیدروپونیک عمومی | کشت آبی | سبزی‌های برگی | دانشگاه فلوریدا (IFAS)'
+    AGR001_UF_HS796_TOMATO_01.yml: 'گوجه‌فرنگی | پرلیت، پشم سنگ یا NFT | نشاکاری تا خوشه اول | دانشگاه فلوریدا (IFAS)'
+    AGR001_UF_HS796_TOMATO_02.yml: 'گوجه‌فرنگی | پرلیت، پشم سنگ یا NFT | خوشه اول تا دوم | دانشگاه فلوریدا (IFAS)'
+    AGR001_UF_HS796_TOMATO_03.yml: 'گوجه‌فرنگی | پرلیت، پشم سنگ یا NFT | خوشه دوم تا سوم | دانشگاه فلوریدا (IFAS)'
+    AGR001_UF_HS796_TOMATO_04.yml: 'گوجه‌فرنگی | پرلیت، پشم سنگ یا NFT | خوشه سوم تا پنجم | دانشگاه فلوریدا (IFAS)'
+    AGR001_UF_HS796_TOMATO_05.yml: 'گوجه‌فرنگی | پرلیت، پشم سنگ یا NFT | خوشه پنجم تا پایان | دانشگاه فلوریدا (IFAS)'
+    AGR001_Yara2026_p42_Base.yml: 'خیار | بستر خنثی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p43_Base.yml: 'خیار | بستر آلی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p44_Base.yml: 'خیار | کشت خاکی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p45_Base.yml: 'بادمجان | بستر خنثی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p46_Base.yml: 'بادمجان | بستر آلی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p47_Base.yml: 'بادمجان | کشت خاکی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p48_Base.yml: 'خربزه | بستر خنثی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p49_Base.yml: 'خربزه | بستر آلی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p50_Base.yml: 'خربزه | کشت خاکی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p51_Base.yml: 'فلفل دلمه‌ای | بستر خنثی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p52_Base.yml: 'فلفل دلمه‌ای | بستر آلی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p53_Base.yml: 'فلفل دلمه‌ای | کشت خاکی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p54_Base.yml: 'گوجه‌فرنگی | بستر خنثی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p55_Base.yml: 'گوجه‌فرنگی | بستر آلی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p56_Base.yml: 'گوجه‌فرنگی | کشت خاکی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p58_Base.yml: 'بلوبری | بستر آلی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p60_Base.yml: 'توت‌فرنگی | بستر خنثی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p61_Base.yml: 'توت‌فرنگی | بستر آلی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p62_Base.yml: 'توت‌فرنگی | کشت خاکی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p65_Base.yml: 'سبزی‌ها و گیاهان معطر | هیدروپونیک آبی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p66_Base.yml: 'سبزی‌ها و گیاهان معطر | بستر آلی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p67_Base.yml: 'کاهو | هیدروپونیک آبی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p69_Base.yml: 'ریزسبزی‌ها | هیدروپونیک آبی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p73_Base.yml: 'آلسترومریا | کشت خاکی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p75_Base.yml: 'آنتوریوم شرزریانوم | بستر آلی با زهکش | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p76_Flowering.yml: 'آنتوریوم شرزریانوم | بستر آلی | گل‌دهی | یارا ۲۰۲۶'
+    AGR001_Yara2026_p76_Growth.yml: 'آنتوریوم شرزریانوم | بستر آلی | رشد رویشی | یارا ۲۰۲۶'
+    AGR001_Yara2026_p77_Base.yml: 'میخک | بستر آلی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p78_Base.yml: 'میخک | کشت خاکی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p80_Base.yml: 'ژربرا | بستر خنثی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p81_Base.yml: 'ژربرا | بستر آلی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p83_Base.yml: 'رز | بستر خنثی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p84_Base.yml: 'رز | بستر آلی | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p86_Flowering.yml: 'گل شیپوری | بستر آلی | گل‌دهی | یارا ۲۰۲۶'
+    AGR001_Yara2026_p86_Growth.yml: 'گل شیپوری | بستر آلی | رشد رویشی | یارا ۲۰۲۶'
+    AGR001_Yara2026_p90_Flowering.yml: 'گیاهان گل‌کاری | بستر آلی با جزر و مد | گل‌دهی | یارا ۲۰۲۶'
+    AGR001_Yara2026_p90_Growth.yml: 'گیاهان گل‌کاری | بستر آلی با جزر و مد | رشد رویشی | یارا ۲۰۲۶'
+    AGR001_Yara2026_p91_Base.yml: 'بنت‌قنسول | بستر آلی با جزر و مد | فرمول پایه | یارا ۲۰۲۶'
+    AGR001_Yara2026_p92_Flowering.yml: 'گیاهان گل‌دار | بستر آلی با جزر و مد | گل‌دهی | یارا ۲۰۲۶'
+    AGR001_Yara2026_p92_Growth.yml: 'گیاهان گل‌دار | بستر آلی با جزر و مد | رشد رویشی | یارا ۲۰۲۶'
+    AGR001_Yara2026_p93_Heavy_growth.yml: 'گیاهان زینتی برگی | بستر آلی با جزر و مد | رشد زیاد | یارا ۲۰۲۶'
+    AGR001_Yara2026_p93_Slow_growth.yml: 'گیاهان زینتی برگی | بستر آلی با جزر و مد | رشد آهسته | یارا ۲۰۲۶'
+    AGR001_Yara2026_p93_Standard.yml: 'گیاهان زینتی برگی | بستر آلی با جزر و مد | استاندارد | یارا ۲۰۲۶'
+    AGR001_Yara2026_p94_Flowering.yml: 'ارکیده فالانوپسیس | پوست درخت | گل‌دهی | یارا ۲۰۲۶'
+    AGR001_Yara2026_p94_Growth.yml: 'ارکیده فالانوپسیس | پوست درخت | رشد رویشی | یارا ۲۰۲۶'
+    AGR001_Yara2026_p95_Base_ammonium_option.yml: 'ارکیده | بستر آلی | فرمول پایه با گزینه آمونیوم | یارا ۲۰۲۶'
+    Abram_Steiner_Hydrokultur_Naehrloesung.yml: 'محلول غذایی عمومی اشتاینر، ۱۹۸۴'
+    Bugbee_Utah_Hydroponic_Cannabis_2022.yml: 'تغذیه هیدروپونیک شاهدانه، باگبی، یوتا ۲۰۲۲'
+    Conn_2013_Arabidopsis.yml: 'محلول آرابیدوپسیس، کان ۲۰۱۳'
+    Cooper_NFT_1979.yml: 'محلول کشت NFT کوپر، ۱۹۷۹'
+    Crone_1902_Original.yml: 'فرمول اصلی کرون، ۱۹۰۲'
+    DeLaRosa_2025_Lettuce_T2_HighNitrate.yml: 'کاهو، تیمار T2 با سهم نیترات بالا، دلا روزا ۲۰۲۵'
+    DeLaRosa_2025_Lettuce_T3_HighSulfate.yml: 'کاهو، تیمار T3 با سهم سولفات بالا، دلا روزا ۲۰۲۵'
+    DeLaRosa_2025_Lettuce_T4_HighPotassium.yml: 'کاهو، تیمار T4 با سهم پتاسیم بالا، دلا روزا ۲۰۲۵'
+    DeLaRosa_2025_Lettuce_T5_HighCalcium.yml: 'کاهو، تیمار T5 با سهم کلسیم بالا، دلا روزا ۲۰۲۵'
+    Gong_2024_Lettuce_Validation_T1.yml: 'کاهو، آزمون تأیید T1، گونگ ۲۰۲۴'
+    Hermans_2010_Arabidopsis.yml: 'محلول آرابیدوپسیس، هرمانس ۲۰۱۰'
+    Hoagland_Arnon_1950_Solution1_Nitrate.yml: 'محلول ۱ هوگلند و آرنون با نیترات، ۱۹۵۰'
+    Hoagland_Arnon_1950_Solution2_50pct_Arabidopsis_2020.yml: 'محلول ۲ هوگلند و آرنون با نصف غلظت برای آرابیدوپسیس، ۲۰۲۰'
+    Hoagland_Arnon_1950_Solution2_AmmoniumPhosphate.yml: 'محلول ۲ هوگلند و آرنون با فسفات آمونیوم، ۱۹۵۰'
+    Houston_2023_Arugula_Replenishment.yml: 'جبران عناصر در روکولا، هیوستون ۲۰۲۳'
+    Houston_2023_Basil_Replenishment.yml: 'جبران عناصر در ریحان، هیوستون ۲۰۲۳'
+    Knop_1861_Standard.yml: 'فرمول اصلی کنوپ، ۱۸۶۵'
+    Long_Ashton_Nutrient_Solution_LANS_NitrateType.yml: 'محلول غذایی لانگ اشتون (LANS)، نوع نیتراتی'
+    Murashige_Skoog_MS_1962_FullStrength.yml: 'محیط موراشیگه و اسکوگ، غلظت کامل، ۱۹۶۲'
+    Pfeffer_1900_Original.yml: 'فرمول اصلی ففر، ۱۹۰۰'
+    Sachs_1860_Original.yml: 'فرمول اصلی زاکس، ۱۸۶۰'
+    Saloner_Bernstein_Cannabis_NPK_Target_Optimization.yml: 'بهینه‌سازی اهداف NPK شاهدانه، سالونر و برنشتاین'
+    Sapkota_2019_Lettuce_N3.yml: 'کاهو، تیمار N3، ساپکوتا ۲۰۱۹'
+    Somerville_Ogren_1982_Arabidopsis.yml: 'محلول آرابیدوپسیس، سامرویل و اوگرن ۱۹۸۲'
+    Sonneveld_Voogt_2009_Cucumber_Closed_Supply.yml: 'خیار، تغذیه در سامانه بسته، زونولد و فوخت ۲۰۰۹'
+    Sonneveld_Voogt_2009_Tomato_Closed_Supply.yml: 'گوجه‌فرنگی، تغذیه در سامانه بسته، زونولد و فوخت ۲۰۰۹'
+    Sonneveld_Voogt_2009_Tomato_Free_Drainage_Supply.yml: 'گوجه‌فرنگی، تغذیه با زهکش آزاد، زونولد و فوخت ۲۰۰۹'
+    Tocquin_2003_Arabidopsis.yml: 'محلول آرابیدوپسیس، توکن ۲۰۰۳'
+    Yeo_2023_Paprika_NIHHS_Coir_Groups1_2.yml: 'فلفل دلمه‌ای در کوکوپیت، گروه‌های ۱ و ۲، یو ۲۰۲۳'
+    Yeo_2023_Paprika_NIHHS_Coir_Groups3_6.yml: 'فلفل دلمه‌ای در کوکوپیت، گروه‌های ۳ تا ۶، یو ۲۰۲۳'
+    Yoshida_Rice_Solution_1976_CommonVariant.yml: 'محلول غذایی برنج یوشیدا، ۱۹۷۶'
+    Cabbage_2024_Quarter_Hoagland.yml: 'کلم برگ | نشا در آب هوادهی‌شده | هوگلند یک‌چهارم، پژوهشی'
+    Broccoli_2023_Sonora_F1.yml: 'بروکلی | سونورا | ماسه، پرلیت و ورمیکولیت | محلول هفتگی پژوهشی'
+    Zucchini_2022_NFT.yml: 'کدو سبز و بامیه | کشت NFT | محلول کامل پژوهشی'
+    Mint_2019_Japanese_DWC.yml: 'نعناع ژاپنی | کشت آب عمیق | محلول شاهد پژوهشی'
+    Herbs_2019_NFT_High_DLI_EC1.yml: 'گشنیز، جعفری و شوید | کشت NFT | نور زیاد، محلول آغازین پژوهشی با EC ۱'
+    Kale_Spinach_Hoagland_30L.yml: 'کلم کیل و اسفناج | کشت آبی ۳۰ لیتری | تیمار هوگلند'
+    Raspberry_Yara_Organic.yml: 'تمشک قرمز | بستر آلی | محلول پایه آبیاری'
+    Blackberry_Sarruge_Control.yml: 'تمشک سیاه | ماسه درشت | محلول شاهد کامل'
+    GreenBean_Saporro_Establishment.yml: 'لوبیا سبز | پرلیت | ۲۷ روز اول استقرار، عناصر پرمصرف'
+    Cauliflower_NoSi_Nitrate.yml: 'گل‌کلم | ماسه | هفت‌برگی، تیمار نیتراتی، عناصر پرمصرف'
+    Chrysanthemum_Cut_Coir.yml: 'داوودی شاخه‌بریده | کوکوپیت، آبیاری قطره‌ای | عناصر گزارش‌شده'
+    Lilium_Drip_Hoagland.yml: 'سوسن | هیدروپونیک قطره‌ای | مقادیر ثابت هوگلند'
+    Cyclamen_CN1986498A.yml: 'سیکلامن | کشت آبی | نمونه ۱، غلظت کامل'
+    Tulip_Steiner_Forcing.yml: 'لاله | پیش‌رس‌کردن در کشت آبی بازچرخشی | محلول نهایی اشتاینر'
+    MiniWatermelon_Phase_I.yml: 'هندوانه مینی | کوکوپیت | مرحله اول، آنالیزهای اعلام‌شده'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/formula_labels.test.mjs:7:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: swipes require dominant motion and reject taps and diagonal movement
+ok 148 - swipes require dominant motion and reject taps and diagonal movement
+  ---
+  duration_ms: 3.014808
+  type: 'test'
+  ...
+# Subtest: viewport zoom remains within its display-only bounds
+ok 149 - viewport zoom remains within its display-only bounds
+  ---
+  duration_ms: 0.399763
+  type: 'test'
+  ...
+# Subtest: swipe consumes only recognized motion and rejects canceled or multi-touch input
+ok 150 - swipe consumes only recognized motion and rejects canceled or multi-touch input
+  ---
+  duration_ms: 1.527734
+  type: 'test'
+  ...
+# Subtest: viewport pinch/pan changes display only and ignores canceled pointers
+ok 151 - viewport pinch/pan changes display only and ignores canceled pointers
+  ---
+  duration_ms: 0.813817
+  type: 'test'
+  ...
+# Subtest: refresh swipe captures downward input only and rejects a second finger arriving later
+ok 152 - refresh swipe captures downward input only and rejects a second finger arriving later
+  ---
+  duration_ms: 0.531392
+  type: 'test'
+  ...
+# Subtest: long press opens details once and consumes compatibility click; cancel never opens
+ok 153 - long press opens details once and consumes compatibility click; cancel never opens
+  ---
+  duration_ms: 0.314034
+  type: 'test'
+  ...
+# Subtest: scientific viewport handles nonzero origins and resets exactly to original axes
+ok 154 - scientific viewport handles nonzero origins and resets exactly to original axes
+  ---
+  duration_ms: 1.000559
+  type: 'test'
+  ...
+# Subtest: third finger or pointer cancellation blocks the gesture until all fingers lift
+ok 155 - third finger or pointer cancellation blocks the gesture until all fingers lift
+  ---
+  duration_ms: 0.561537
+  type: 'test'
+  ...
+# Subtest: lost pointer capture blocks the active gesture and a third pointer is captured
+ok 156 - lost pointer capture blocks the active gesture and a third pointer is captured
+  ---
+  duration_ms: 0.750312
+  type: 'test'
+  ...
+# node:internal/modules/esm/resolve:275
+#     throw new ERR_MODULE_NOT_FOUND(
+#           ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/mnt/data/v8work/frontend/app/industrial/industrial_routes.js' imported from /mnt/data/v8work/tests/frontend/industrial_routes.test.mjs
+#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+#     at moduleResolve (node:internal/modules/esm/resolve:860:10)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file:///mnt/data/v8work/frontend/app/industrial/industrial_routes.js'
+# }
+# Node.js v22.16.0
+# Subtest: tests/frontend/industrial_routes.test.mjs
+not ok 30 - tests/frontend/industrial_routes.test.mjs
+  ---
+  duration_ms: 68.467961
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/industrial_routes.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: industrial labels and errors translate without changing their source evidence
+ok 158 - industrial labels and errors translate without changing their source evidence
+  ---
+  duration_ms: 2.621174
+  type: 'test'
+  ...
+# Subtest: central runtime reports missing translations without rewriting evidence
+not ok 159 - central runtime reports missing translations without rewriting evidence
+  ---
+  duration_ms: 1.947408
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/industrial_translation.test.mjs:21:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'industrial.ui.Meter ID'
+    - 'شناسه دبی‌سنج'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'شناسه دبی‌سنج'
+  actual: 'industrial.ui.Meter ID'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/industrial_translation.test.mjs:24:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: industrial statuses use the shared dictionary without changing payload codes
+ok 160 - industrial statuses use the shared dictionary without changing payload codes
+  ---
+  duration_ms: 0.953569
+  type: 'test'
+  ...
+# Subtest: all six locales translate industrial errors and form messages without fallback
+not ok 161 - all six locales translate industrial errors and form messages without fallback
+  ---
+  duration_ms: 0.726797
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/industrial_translation.test.mjs:46:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Meter ID'
+    - 'Zähler-ID'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Zähler-ID'
+  actual: 'Meter ID'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/industrial_translation.test.mjs:57:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EC limits and the prepared acid receipt retain technical values in all locales
+not ok 162 - EC limits and the prepared acid receipt retain technical values in all locales
+  ---
+  duration_ms: 0.845335
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/industrial_translation.test.mjs:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" to be strictly unequal to:
+    
+    'Confirm prepared acid receipt'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Confirm prepared acid receipt'
+  actual: 'Confirm prepared acid receipt'
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/industrial_translation.test.mjs:77:33)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: BLE transport diagnostics preserve empty, multiline and literal brace evidence in every locale
+ok 163 - BLE transport diagnostics preserve empty, multiline and literal brace evidence in every locale
+  ---
+  duration_ms: 1.264838
+  type: 'test'
+  ...
+# Subtest: industrial read-only charts preserve missing and zero observations and signed deviations
+ok 164 - industrial read-only charts preserve missing and zero observations and signed deviations
+  ---
+  duration_ms: 2.024143
+  type: 'test'
+  ...
+# node:internal/modules/esm/resolve:275
+#     throw new ERR_MODULE_NOT_FOUND(
+#           ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/mnt/data/v8work/frontend/app/industrial/injection_draft_storage.js' imported from /mnt/data/v8work/tests/frontend/injection_draft_storage.test.mjs
+#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+#     at moduleResolve (node:internal/modules/esm/resolve:860:10)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file:///mnt/data/v8work/frontend/app/industrial/injection_draft_storage.js'
+# }
+# Node.js v22.16.0
+# Subtest: tests/frontend/injection_draft_storage.test.mjs
+not ok 33 - tests/frontend/injection_draft_storage.test.mjs
+  ---
+  duration_ms: 57.452385
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/injection_draft_storage.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/esm/resolve:275
+#     throw new ERR_MODULE_NOT_FOUND(
+#           ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/mnt/data/v8work/frontend/app/atlas/dossier_sources.js' imported from /mnt/data/v8work/tests/frontend/laboratory_boundaries.test.mjs
+#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+#     at moduleResolve (node:internal/modules/esm/resolve:860:10)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file:///mnt/data/v8work/frontend/app/atlas/dossier_sources.js'
+# }
+# Node.js v22.16.0
+# Subtest: tests/frontend/laboratory_boundaries.test.mjs
+not ok 34 - tests/frontend/laboratory_boundaries.test.mjs
+  ---
+  duration_ms: 49.76905
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/laboratory_boundaries.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: offline area and bounds
+ok 167 - offline area and bounds
+  ---
+  duration_ms: 1.630349
+  type: 'test'
+  ...
+# Subtest: provider URLs are fixed and validate inputs
+ok 168 - provider URLs are fixed and validate inputs
+  ---
+  duration_ms: 1.145809
+  type: 'test'
+  ...
+# Subtest: reject malformed provider responses and stored URLs
+ok 169 - reject malformed provider responses and stored URLs
+  ---
+  duration_ms: 1.472041
+  type: 'test'
+  ...
+# Subtest: catalog retries a transient status without changing provider or accepting fabricated data
+ok 170 - catalog retries a transient status without changing provider or accepting fabricated data
+  ---
+  duration_ms: 780.77272
+  type: 'test'
+  ...
+# Subtest: dossier follows stable identity across name and geometry revisions, comparison does not
+ok 171 - dossier follows stable identity across name and geometry revisions, comparison does not
+  ---
+  duration_ms: 1.611571
+  type: 'test'
+  ...
+# Subtest: change is only available for adequate chronological comparable observations
+ok 172 - change is only available for adequate chronological comparable observations
+  ---
+  duration_ms: 0.208775
+  type: 'test'
+  ...
+# Subtest: farmer center, corners and map georeference
+ok 173 - farmer center, corners and map georeference
+  ---
+  duration_ms: 2.236894
+  type: 'test'
+  ...
+# Subtest: worldcover and soil property layers, fixed endpoints and year
+ok 174 - worldcover and soil property layers, fixed endpoints and year
+  ---
+  duration_ms: 1.505972
+  type: 'test'
+  ...
+# Subtest: validate archive fields and numeric index statistics
+ok 175 - validate archive fields and numeric index statistics
+  ---
+  duration_ms: 0.663
+  type: 'test'
+  ...
+# Subtest: archive rejects field / report location mismatch
+ok 176 - archive rejects field / report location mismatch
+  ---
+  duration_ms: 1.14006
+  type: 'test'
+  ...
+# Subtest: Planetary Computer fallback uses fixed collection and archive provenance
+ok 177 - Planetary Computer fallback uses fixed collection and archive provenance
+  ---
+  duration_ms: 1.026468
+  type: 'test'
+  ...
+# Subtest: Offline raster uses calibrated reflectance and excludes cloud/nodata
+ok 178 - Offline raster uses calibrated reflectance and excludes cloud/nodata
+  ---
+  duration_ms: 5.689012
+  type: 'test'
+  ...
+# Subtest: stored satellite index report rejects values that cannot be rendered as finite numbers
+ok 179 - stored satellite index report rejects values that cannot be rendered as finite numbers
+  ---
+  duration_ms: 0.93509
+  type: 'test'
+  ...
+# Subtest: Preview layers use fixed real providers and correct Web Mercator geometry
+ok 180 - Preview layers use fixed real providers and correct Web Mercator geometry
+  ---
+  duration_ms: 1.250947
+  type: 'test'
+  ...
+# Subtest: Planetary archive rejects signed or unrelated raster URLs
+ok 181 - Planetary archive rejects signed or unrelated raster URLs
+  ---
+  duration_ms: 1.5119
+  type: 'test'
+  ...
+# Subtest: HD imagery requests keep the real footprint and source layer, with bounded standard fallback
+ok 182 - HD imagery requests keep the real footprint and source layer, with bounded standard fallback
+  ---
+  duration_ms: 1.169053
+  type: 'test'
+  ...
+# Subtest: compact radius limits exactly match the underlying land engine
+ok 183 - compact radius limits exactly match the underlying land engine
+  ---
+  duration_ms: 1.701677
+  type: 'test'
+  ...
+# Subtest: triangle footprint excludes bounding rectangle exterior; area is near half
+ok 184 - triangle footprint excludes bounding rectangle exterior; area is near half
+  ---
+  duration_ms: 1.800166
+  type: 'test'
+  ...
+# Subtest: reject self-crossing, degenerate and mismatched polygon
+ok 185 - reject self-crossing, degenerate and mismatched polygon
+  ---
+  duration_ms: 0.738684
+  type: 'test'
+  ...
+# Subtest: archive persists real geometry and area, isolates geometry revisions
+ok 186 - archive persists real geometry and area, isolates geometry revisions
+  ---
+  duration_ms: 0.712234
+  type: 'test'
+  ...
+# Subtest: backtracking edges are rejected, ordinary collinear intermediate vertices are permitted
+ok 187 - backtracking edges are rejected, ordinary collinear intermediate vertices are permitted
+  ---
+  duration_ms: 0.221043
+  type: 'test'
+  ...
+# Subtest: field footprint excludes outside grid but retains cloud and nodata in denominator
+ok 188 - field footprint excludes outside grid but retains cloud and nodata in denominator
+  ---
+  duration_ms: 3.067907
+  type: 'test'
+  ...
+# Subtest: minimum sample and clear coverage policy is explicit and legacy evidence is unknown
+ok 189 - minimum sample and clear coverage policy is explicit and legacy evidence is unknown
+  ---
+  duration_ms: 0.990094
+  type: 'test'
+  ...
+# Subtest: separate surface and vegetation scopes preserve water for water detection
+ok 190 - separate surface and vegetation scopes preserve water for water detection
+  ---
+  duration_ms: 0.732925
+  type: 'test'
+  ...
+# Subtest: all eleven index formulas agree with independent calibrated reflectance arithmetic
+ok 191 - all eleven index formulas agree with independent calibrated reflectance arithmetic
+  ---
+  duration_ms: 2.099647
+  type: 'test'
+  ...
+# Subtest: actual acquisition history is chronological and deduplicates repeated downloads
+ok 192 - actual acquisition history is chronological and deduplicates repeated downloads
+  ---
+  duration_ms: 1.359901
+  type: 'test'
+  ...
+# Subtest: Terrarium documented height decoding preserves negative, zero and fractional elevations
+ok 193 - Terrarium documented height decoding preserves negative, zero and fractional elevations
+  ---
+  duration_ms: 1.126459
+  type: 'test'
+  ...
+# Subtest: terrain tile coordinates use bounded real Web Mercator endpoint
+ok 194 - terrain tile coordinates use bounded real Web Mercator endpoint
+  ---
+  duration_ms: 0.922391
+  type: 'test'
+  ...
+# Subtest: mesh covers image's actual UTM extent and uses real heights in oblique projection
+ok 195 - mesh covers image's actual UTM extent and uses real heights in oblique projection
+  ---
+  duration_ms: 0.648418
+  type: 'test'
+  ...
+# Subtest: only audited immutable GETs skip the local database persistence barrier
+not ok 196 - only audited immutable GETs skip the local database persistence barrier
+  ---
+  duration_ms: 1.816951
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/local_engine_persistence.test.mjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /schema/fertilizer-comp-keys
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/local_engine_persistence.test.mjs:8:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: the active offline runtime opens while an update waits for clients to close
+ok 197 - the active offline runtime opens while an update waits for clients to close
+  ---
+  duration_ms: 36.090662
+  type: 'test'
+  ...
+# Subtest: compact fertilizer name omits assay and internal identifier but keeps chemistry
+ok 198 - compact fertilizer name omits assay and internal identifier but keeps chemistry
+  ---
+  duration_ms: 1.074731
+  type: 'test'
+  ...
+# Subtest: obsolete nutrition wizard does not ship in current markup or controller
+ok 199 - obsolete nutrition wizard does not ship in current markup or controller
+  ---
+  duration_ms: 3.011793
+  type: 'test'
+  ...
+# Subtest: independent nutrition vector symbols use the central scientific font
+ok 200 - independent nutrition vector symbols use the central scientific font
+  ---
+  duration_ms: 1.547124
+  type: 'test'
+  ...
+# Subtest: farmer proposal and final calculation use identical stock projection for every tank count
+ok 201 - farmer proposal and final calculation use identical stock projection for every tank count
+  ---
+  duration_ms: 4.658797
+  type: 'test'
+  ...
+# Subtest: specialist nominal calculation does not silently inherit a saved industrial stock draft
+ok 202 - specialist nominal calculation does not silently inherit a saved industrial stock draft
+  ---
+  duration_ms: 0.607195
+  type: 'test'
+  ...
+# Subtest: nutrition balance uses signed engine values and preserves measured zero
+ok 203 - nutrition balance uses signed engine values and preserves measured zero
+  ---
+  duration_ms: 0.950634
+  type: 'test'
+  ...
+# Subtest: nutrition balance supports legacy signed CBE without inventing missing zero
+ok 204 - nutrition balance supports legacy signed CBE without inventing missing zero
+  ---
+  duration_ms: 0.238439
+  type: 'test'
+  ...
+# Subtest: solver visualization preserves verified zero, excess and unknown evidence
+ok 205 - solver visualization preserves verified zero, excess and unknown evidence
+  ---
+  duration_ms: 1.49783
+  type: 'test'
+  ...
+# Subtest: manual recipe visualization never treats provisional estimates as verified
+ok 206 - manual recipe visualization never treats provisional estimates as verified
+  ---
+  duration_ms: 0.242716
+  type: 'test'
+  ...
+# Subtest: nutrition workspace and guide use the central catalog in all six languages
+not ok 207 - nutrition workspace and guide use the central catalog in all six languages
+  ---
+  duration_ms: 2.511539
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/nutrition_workspace_messages.test.mjs:9:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'nutritionGuide.acidSafety'
+    - 'Safety: add acid to water, never water to acid; use appropriate protective equipment and approved procedures.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Safety: add acid to water, never water to acid; use appropriate protective equipment and approved procedures.'
+  actual: 'nutritionGuide.acidSafety'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/nutrition_workspace_messages.test.mjs:16:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: nutrition translation aliases and missing keys use central runtime
+not ok 208 - nutrition translation aliases and missing keys use central runtime
+  ---
+  duration_ms: 0.379392
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/nutrition_workspace_messages.test.mjs:29:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" to be strictly unequal to:
+    
+    'water.roAnalysis'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'water.roAnalysis'
+  actual: 'water.roAnalysis'
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/nutrition_workspace_messages.test.mjs:38:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: native presentation is mobile regardless of viewport; browsers are responsive
+ok 209 - native presentation is mobile regardless of viewport; browsers are responsive
+  ---
+  duration_ms: 1.506072
+  type: 'test'
+  ...
+# Subtest: viewport changes update browser layout without changing native platform or locale
+ok 210 - viewport changes update browser layout without changing native platform or locale
+  ---
+  duration_ms: 0.289087
+  type: 'test'
+  ...
+# Subtest: six catalogs include every shared dashboard translation and HTML binding
+ok 211 - six catalogs include every shared dashboard translation and HTML binding
+  ---
+  duration_ms: 1.771322
+  type: 'test'
+  ...
+# Subtest: native and web chrome share the canonical safe-area owner
+ok 212 - native and web chrome share the canonical safe-area owner
+  ---
+  duration_ms: 0.573525
+  type: 'test'
+  ...
+# Subtest: Every workspace uses the same canonical mobile chrome
+ok 213 - Every workspace uses the same canonical mobile chrome
+  ---
+  duration_ms: 0.431261
+  type: 'test'
+  ...
+# Subtest: the optional override registry never changes a source title outside Persian
+not ok 214 - the optional override registry never changes a source title outside Persian
+  ---
+  duration_ms: 1.117686
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/preparation_boundary_v1.test.mjs:8:1'
+  failureType: 'testCodeFailure'
+  error: 'Cannot convert undefined or null to object'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    Function.keys (<anonymous>)
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/preparation_boundary_v1.test.mjs:18:30)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: stock draft options cannot overwrite the calculation, settings or chemistry gate
+ok 215 - stock draft options cannot overwrite the calculation, settings or chemistry gate
+  ---
+  duration_ms: 1.70327
+  type: 'test'
+  ...
+# Error: A resource generated asynchronous activity after the test ended. This activity created the error "Error: ENOENT: no such file or directory, open '/mnt/data/v8work/scripts/architecture-manager/ownership.json'" which triggered an uncaughtException event, caught by the test runner.
+# Subtest: profile favorites sort first without changing order inside either group
+ok 216 - profile favorites sort first without changing order inside either group
+  ---
+  duration_ms: 1.61034
+  type: 'test'
+  ...
+# Subtest: manufacturer schedules preserve original dose rows and water-only final week
+ok 217 - manufacturer schedules preserve original dose rows and water-only final week
+  ---
+  duration_ms: 0.531722
+  type: 'test'
+  ...
+# Subtest: relative minimax UI selects all declared nitrogen forms and sulfur, with priorities
+ok 218 - relative minimax UI selects all declared nitrogen forms and sulfur, with priorities
+  ---
+  duration_ms: 1.745073
+  type: 'test'
+  ...
+# Subtest: only the latest asynchronous request remains current
+ok 219 - only the latest asynchronous request remains current
+  ---
+  duration_ms: 0.985787
+  type: 'test'
+  ...
+# Subtest: scaling rounds the factor while preserving quantity precision
+ok 220 - scaling rounds the factor while preserving quantity precision
+  ---
+  duration_ms: 1.379631
+  type: 'test'
+  ...
+# Subtest: trace doses survive factor and batch scaling
+ok 221 - trace doses survive factor and batch scaling
+  ---
+  duration_ms: 0.237088
+  type: 'test'
+  ...
+# Subtest: fixed Solver amounts scale proportionally with batch volume
+ok 222 - fixed Solver amounts scale proportionally with batch volume
+  ---
+  duration_ms: 0.112509
+  type: 'test'
+  ...
+# Subtest: sensor monitor refuses unknown, coerced and future-dated evidence
+ok 223 - sensor monitor refuses unknown, coerced and future-dated evidence
+  ---
+  duration_ms: 0.977414
+  type: 'test'
+  ...
+# Subtest: sensor monitor counts transit delay and rejects the exact freshness boundary
+ok 224 - sensor monitor counts transit delay and rejects the exact freshness boundary
+  ---
+  duration_ms: 0.180702
+  type: 'test'
+  ...
+# Subtest: Settings messages have all six locales, with English as source
+ok 225 - Settings messages have all six locales, with English as source
+  ---
+  duration_ms: 2.091434
+  type: 'test'
+  ...
+# Subtest: each supported locale exposes the same structured banks
+ok 226 - each supported locale exposes the same structured banks
+  ---
+  duration_ms: 1.769759
+  type: 'test'
+  ...
+# Subtest: selection labels preserve trade names without repeating plain names
+ok 227 - selection labels preserve trade names without repeating plain names
+  ---
+  duration_ms: 0.376848
+  type: 'test'
+  ...
+# Subtest: soil context is opt-in and preserves original units and zero without shared mutation
+ok 228 - soil context is opt-in and preserves original units and zero without shared mutation
+  ---
+  duration_ms: 1.011777
+  type: 'test'
+  ...
+# file:///mnt/data/v8work/tests/frontend/soil_lab_samples.test.mjs:3
+# import { soilSampleStats, searchSoilSamples, compareSoilSamples, atlasSoilHistory } from "../../frontend/app/soil/soil_lab_samples.js";
+#                                                                  ^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../../frontend/app/soil/soil_lab_samples.js' does not provide an export named 'atlasSoilHistory'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: tests/frontend/soil_lab_samples.test.mjs
+not ok 59 - tests/frontend/soil_lab_samples.test.mjs
+  ---
+  duration_ms: 52.471833
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/soil_lab_samples.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: separates exact numerical limits and inclusive boundaries into three report columns
+ok 230 - separates exact numerical limits and inclusive boundaries into three report columns
+  ---
+  duration_ms: 1.559283
+  type: 'test'
+  ...
+# Subtest: Solar Hijri navigation keeps Gregorian dates and the leap day
+ok 231 - Solar Hijri navigation keeps Gregorian dates and the leap day
+  ---
+  duration_ms: 7.919276
+  type: 'test'
+  ...
+# Subtest: Selecting a new calendar day preserves an existing reading time
+ok 232 - Selecting a new calendar day preserves an existing reading time
+  ---
+  duration_ms: 0.327955
+  type: 'test'
+  ...
+# Subtest: solver configuration retains schema bounds and normalizes input
+ok 233 - solver configuration retains schema bounds and normalizes input
+  ---
+  duration_ms: 2.177004
+  type: 'test'
+  ...
+# Subtest: solver payload retains zero targets and omits inactive fixed amounts
+ok 234 - solver payload retains zero targets and omits inactive fixed amounts
+  ---
+  duration_ms: 0.429528
+  type: 'test'
+  ...
+# Subtest: zero nitrogen form targets reach the domain objective selection
+ok 235 - zero nitrogen form targets reach the domain objective selection
+  ---
+  duration_ms: 0.216257
+  type: 'test'
+  ...
+# Subtest: declared nutrient limits retain zeros and reject invalid or reversed ranges
+ok 236 - declared nutrient limits retain zeros and reject invalid or reversed ranges
+  ---
+  duration_ms: 0.45078
+  type: 'test'
+  ...
+# Subtest: solver history summaries follow current volume units and retain compact NPK targets
+ok 237 - solver history summaries follow current volume units and retain compact NPK targets
+  ---
+  duration_ms: 3.356983
+  type: 'test'
+  ...
+# Subtest: printable solver history uses stored fertilizer kinds and canonical calculation data
+ok 238 - printable solver history uses stored fertilizer kinds and canonical calculation data
+  ---
+  duration_ms: 4.253036
+  type: 'test'
+  ...
+# Subtest: solver printout distinguishes missing and provisional EC from measured zero
+ok 239 - solver printout distinguishes missing and provisional EC from measured zero
+  ---
+  duration_ms: 1.21308
+  type: 'test'
+  ...
+# Subtest: solver history hover preview is a bounded excerpt with a dialog hint
+ok 240 - solver history hover preview is a bounded excerpt with a dialog hint
+  ---
+  duration_ms: 0.288645
+  type: 'test'
+  ...
+# Subtest: manual report override never changes the dose or unlocks unverified stock instructions
+ok 241 - manual report override never changes the dose or unlocks unverified stock instructions
+  ---
+  duration_ms: 7.877002
+  type: 'test'
+  ...
+# Subtest: independent farmer report excludes retired external laboratory annotations
+ok 242 - independent farmer report excludes retired external laboratory annotations
+  ---
+  duration_ms: 0.784103
+  type: 'test'
+  ...
+# Subtest: farmer report reserves executable status for verified targets and an approved exportable delivery plan
+ok 243 - farmer report reserves executable status for verified targets and an approved exportable delivery plan
+  ---
+  duration_ms: 4.216921
+  type: 'test'
+  ...
+# Subtest: structured farmer report retains archived material units, unverified bounds and translated blocking reasons
+not ok 244 - structured farmer report retains archived material units, unverified bounds and translated blocking reasons
+  ---
+  duration_ms: 2.218497
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/solver_history.test.mjs:208:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'rows')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/solver_history.test.mjs:224:60)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: target-only profiles omit every Solver setup field
+ok 245 - target-only profiles omit every Solver setup field
+  ---
+  duration_ms: 1.910361
+  type: 'test'
+  ...
+# Subtest: Solver setup profiles preserve inputs and only positive fixed amounts
+ok 246 - Solver setup profiles preserve inputs and only positive fixed amounts
+  ---
+  duration_ms: 0.588298
+  type: 'test'
+  ...
+# Subtest: profiles containing only solver_config still report saved setup
+ok 247 - profiles containing only solver_config still report saved setup
+  ---
+  duration_ms: 0.28505
+  type: 'test'
+  ...
+# Subtest: declared pH role is retained only for positive fixed doses
+ok 248 - declared pH role is retained only for positive fixed doses
+  ---
+  duration_ms: 0.49037
+  type: 'test'
+  ...
+# Subtest: recommendation exposes priced alternatives and their costs per cubic meter
+not ok 249 - recommendation exposes priced alternatives and their costs per cubic meter
+  ---
+  duration_ms: 1.960818
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/solver_setup.test.mjs:96:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Whole catalogue · Total cost 0 · Cost per m³ 0/. Input:
+    
+    'solver.recommendationDraft — solver.recommendationDelivery — solver.alternative.all_bank · solver.costValues — solver.alternative.farmer_selected · solver.costValues — solver.recommendationWinner'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'solver.recommendationDraft — solver.recommendationDelivery — solver.alternative.all_bank · solver.costValues — solver.alternative.farmer_selected · solver.costValues — solver.recommendationWinner'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/solver_setup.test.mjs:108:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: local mixing controls use the real equilibrium component set
+ok 250 - local mixing controls use the real equilibrium component set
+  ---
+  duration_ms: 4.431886
+  type: 'test'
+  ...
+# Subtest: local mixing validates explicit solvent, carbon and signed charge
+ok 251 - local mixing validates explicit solvent, carbon and signed charge
+  ---
+  duration_ms: 0.467255
+  type: 'test'
+  ...
+# Subtest: invalid optional point evidence cannot turn into missing data on JSON roundtrip
+ok 252 - invalid optional point evidence cannot turn into missing data on JSON roundtrip
+  ---
+  duration_ms: 0.308415
+  type: 'test'
+  ...
+# Subtest: stock clipboard uses aligned doses and keeps preparation water in the instructions
+not ok 253 - stock clipboard uses aligned doses and keeps preparation water in the instructions
+  ---
+  duration_ms: 6.09876
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/stocks.test.mjs:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /100 mL A/. Input:
+    
+    'stock.title\n' +
+      'stock.context\n' +
+      '\n' +
+      'stock.tankTitle\n' +
+      'stock.doseLabel                             10 mL/L\n' +
+      'stock.capacityLabel                           100 L\n' +
+      'stock.concentrateEc  stock.concentrateEcUnavailable\n' +
+      '\n' +
+      'Fertilizer     Amount  Unit\n' +
+      'Trace       1.0000E-9  kg\n' +
+      '\n' +
+      'stock.batchDose\n' +
+      'stock.estimatedFinalEc · —\n' +
+      'stock.verifyMixedEc\n' +
+      'stock.finalConcentrations (mg/L) · Ca 99.6362\n' +
+      '\n' +
+      'stock.separate\n' +
+      'Fertilizer  Amount  Unit\n' +
+      'Liquid           2  mL\n' +
+      '\n' +
+      'stock.instructions\n' +
+      '- stock.waterAssumption\n' +
+      '- stock.prepare\n' +
+      '- stock.store\n' +
+      '- stock.dilute\n' +
+      '- stock.smallBatch\n' +
+      '\n' +
+      'stock.guidance\n' +
+      '\n' +
+      'stock.checks\n' +
+      '\n' +
+      'stock.review: A\n' +
+      '- Trace\n' +
+      '- Liquid\n' +
+      'stock.risk.magnesium_phosphorus\n' +
+      '\n' +
+      'stock.reading\n' +
+      'Science in Hydroponics: https://scienceinhydroponics.com/2017/09/five-things-you-should-know-when-mixing-your-own-hydroponic-liquid-nutrients.html\n' +
+      'Frontiers in Agronomy: https://www.frontiersin.org/journals/agronomy/articles/10.3389/fagro.2026.1823187/full'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    stock.title
+    stock.context
+    
+    stock.tankTitle
+    stock.doseLabel                             10 mL/L
+    stock.capacityLabel                           100 L
+    stock.concentrateEc  stock.concentrateEcUnavailable
+    
+    Fertilizer     Amount  Unit
+    Trace       1.0000E-9  kg
+    
+    stock.batchDose
+    stock.estimatedFinalEc · —
+    stock.verifyMixedEc
+    stock.finalConcentrations (mg/L) · Ca 99.6362
+    
+    stock.separate
+    Fertilizer  Amount  Unit
+    Liquid           2  mL
+    
+    stock.instructions
+    - stock.waterAssumption
+    - stock.prepare
+    - stock.store
+    - stock.dilute
+    - stock.smallBatch
+    
+    stock.guidance
+    
+    stock.checks
+    
+    stock.review: A
+    - Trace
+    - Liquid
+    stock.risk.magnesium_phosphorus
+    
+    stock.reading
+    Science in Hydroponics: https://scienceinhydroponics.com/2017/09/five-things-you-should-know-when-mixing-your-own-hydroponic-liquid-nutrients.html
+    Frontiers in Agronomy: https://www.frontiersin.org/journals/agronomy/articles/10.3389/fagro.2026.1823187/full
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/stocks.test.mjs:45:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: stock solubility presents API evidence and missing limits without inventing values
+ok 254 - stock solubility presents API evidence and missing limits without inventing values
+  ---
+  duration_ms: 0.78894
+  type: 'test'
+  ...
+# Subtest: stock headroom labels distinguish tank mass, evidence kind and interpolation
+ok 255 - stock headroom labels distinguish tank mass, evidence kind and interpolation
+  ---
+  duration_ms: 0.213753
+  type: 'test'
+  ...
+# Subtest: historical reference warning explicitly identifies absent preparation-water evidence
+ok 256 - historical reference warning explicitly identifies absent preparation-water evidence
+  ---
+  duration_ms: 0.450399
+  type: 'test'
+  ...
+# Subtest: analogue relationship and source limitations appear even without numeric limits
+ok 257 - analogue relationship and source limitations appear even without numeric limits
+  ---
+  duration_ms: 0.262116
+  type: 'test'
+  ...
+# Subtest: unresolved volume basis retains raw value and explicitly lists both missing source inputs
+ok 258 - unresolved volume basis retains raw value and explicitly lists both missing source inputs
+  ---
+  duration_ms: 0.293042
+  type: 'test'
+  ...
+# Subtest: stock preparation recommendation is separate from saturation
+ok 259 - stock preparation recommendation is separate from saturation
+  ---
+  duration_ms: 0.269316
+  type: 'test'
+  ...
+# Subtest: liquid mass and qualified temperature coverage are displayed separately from saturation
+ok 260 - liquid mass and qualified temperature coverage are displayed separately from saturation
+  ---
+  duration_ms: 0.420574
+  type: 'test'
+  ...
+# Subtest: acid comparison clipboard separates existing water excess from acid contribution and marks lower bounds
+not ok 261 - acid comparison clipboard separates existing water excess from acid contribution and marks lower bounds
+  ---
+  duration_ms: 1.633824
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/stocks.test.mjs:160:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Initial water alkalinity used: 120 mg\/L as CaCO3/. Input:
+    
+    'stock.title\n' +
+      'stock.context\n' +
+      '\n' +
+      'stock.batchDose\n' +
+      'stock.carrierPerFinalM3: 1000 L/m³\n' +
+      'stock.stockPerFinalM3: —\n' +
+      'stock.separateLiquidPerFinalM3: —\n' +
+      'stock.irrigationAcid · HNO3 · stock.finalVolume 1000 L · stock.carrierVolume 1000 L\n' +
+      'pH 7.5 → 5.8 · 1 L · N_NO3 10 mg/L\n' +
+      'stock.acidModelBasis\n' +
+      'stock.acidInputAlkalinity\n' +
+      'stock.acidPerTreatedM3\n' +
+      'stock.acidCheckFinalPh\n' +
+      'stock.acidSafety\n' +
+      'stock.acidTreatedVolume\n' +
+      'stock.acidCompareBasis\n' +
+      'stock.acidCompareWaterBudget\n' +
+      'S · stock.acidCompareNumbers · stock.acidRemainingNeed\n' +
+      'HNO3 · stock.acidCompare.within_targets\n' +
+      'H3PO4 · stock.acidCompare.excess\n' +
+      'P · stock.acidCompareNumbers · stock.acidRemainingNeed\n' +
+      '\n' +
+      'stock.reading\n' +
+      'Science in Hydroponics: https://scienceinhydroponics.com/2017/09/five-things-you-should-know-when-mixing-your-own-hydroponic-liquid-nutrients.html\n' +
+      'Frontiers in Agronomy: https://www.frontiersin.org/journals/agronomy/articles/10.3389/fagro.2026.1823187/full'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    stock.title
+    stock.context
+    
+    stock.batchDose
+    stock.carrierPerFinalM3: 1000 L/m³
+    stock.stockPerFinalM3: —
+    stock.separateLiquidPerFinalM3: —
+    stock.irrigationAcid · HNO3 · stock.finalVolume 1000 L · stock.carrierVolume 1000 L
+    pH 7.5 → 5.8 · 1 L · N_NO3 10 mg/L
+    stock.acidModelBasis
+    stock.acidInputAlkalinity
+    stock.acidPerTreatedM3
+    stock.acidCheckFinalPh
+    stock.acidSafety
+    stock.acidTreatedVolume
+    stock.acidCompareBasis
+    stock.acidCompareWaterBudget
+    S · stock.acidCompareNumbers · stock.acidRemainingNeed
+    HNO3 · stock.acidCompare.within_targets
+    H3PO4 · stock.acidCompare.excess
+    P · stock.acidCompareNumbers · stock.acidRemainingNeed
+    
+    stock.reading
+    Science in Hydroponics: https://scienceinhydroponics.com/2017/09/five-things-you-should-know-when-mixing-your-own-hydroponic-liquid-nutrients.html
+    Frontiers in Agronomy: https://www.frontiersin.org/journals/agronomy/articles/10.3389/fagro.2026.1823187/full
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/stocks.test.mjs:180:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: blocked stock preparation retains diagnostic acid advice without export instructions
+not ok 262 - blocked stock preparation retains diagnostic acid advice without export instructions
+  ---
+  duration_ms: 0.739005
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/stocks.test.mjs:190:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Measured alkalinity or the required carbonate and bicarbonate measurements are missing/. Input:
+    
+    'stock.carrierPerFinalM3: 1000 L/m³\n' +
+      'stock.stockPerFinalM3: —\n' +
+      'stock.separateLiquidPerFinalM3: —\n' +
+      'stock.irrigationAcid · HNO3 · stock.finalVolume 1000 L · stock.carrierVolume 1000 L\n' +
+      'stock.acidEvidence\n' +
+      'missing_alkalinity\n' +
+      'stock.acidSafety'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    stock.carrierPerFinalM3: 1000 L/m³
+    stock.stockPerFinalM3: —
+    stock.separateLiquidPerFinalM3: —
+    stock.irrigationAcid · HNO3 · stock.finalVolume 1000 L · stock.carrierVolume 1000 L
+    stock.acidEvidence
+    missing_alkalinity
+    stock.acidSafety
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/stocks.test.mjs:200:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: preparation sheet preserves measured-data gaps, zero and partial EC coverage
+ok 263 - preparation sheet preserves measured-data gaps, zero and partial EC coverage
+  ---
+  duration_ms: 0.982623
+  type: 'test'
+  ...
+# Subtest: preparation reports all additive volume components and never replaces an unknown with zero
+ok 264 - preparation reports all additive volume components and never replaces an unknown with zero
+  ---
+  duration_ms: 0.605583
+  type: 'test'
+  ...
+# Subtest: manual EC report retains zero, separates estimates and hides stale observations
+ok 265 - manual EC report retains zero, separates estimates and hides stale observations
+  ---
+  duration_ms: 0.646746
+  type: 'test'
+  ...
+# Subtest: stock numeric drafts distinguish blank, zero, Persian numerals and malformed input
+ok 266 - stock numeric drafts distinguish blank, zero, Persian numerals and malformed input
+  ---
+  duration_ms: 1.098077
+  type: 'test'
+  ...
+# Subtest: storage helpers round-trip JSON and contain storage failures
+ok 267 - storage helpers round-trip JSON and contain storage failures
+  ---
+  duration_ms: 1.807707
+  type: 'test'
+  ...
+# file:///mnt/data/v8work/tests/frontend/tissue_context.test.mjs:3
+# import { tissueNutritionContext } from "../../frontend/app/tissue/plant_tissue.js";
+#          ^^^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../../frontend/app/tissue/plant_tissue.js' does not provide an export named 'tissueNutritionContext'
+#     at ModuleJob._instantiate (node:internal/modules/esm/module_job:182:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:266:5)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+# Node.js v22.16.0
+# Subtest: tests/frontend/tissue_context.test.mjs
+not ok 68 - tests/frontend/tissue_context.test.mjs
+  ---
+  duration_ms: 94.198456
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/tissue_context.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: sampling date must be a real calendar date; legacy unknown dates stay unknown
+ok 269 - sampling date must be a real calendar date; legacy unknown dates stay unknown
+  ---
+  duration_ms: 1.465932
+  type: 'test'
+  ...
+# Subtest: history comparison sorts actual dates and preserves measured zero, excludes incompatible and missing values
+ok 270 - history comparison sorts actual dates and preserves measured zero, excludes incompatible and missing values
+  ---
+  duration_ms: 11.084601
+  type: 'test'
+  ...
+# Subtest: chart normalizes only comparable measurements to each reference midpoint, not a target
+ok 271 - chart normalizes only comparable measurements to each reference midpoint, not a target
+  ---
+  duration_ms: 1.503328
+  type: 'test'
+  ...
+# Subtest: sample overview counts real crops and actual sampling dates; legacy dates remain unknown
+ok 272 - sample overview counts real crops and actual sampling dates; legacy dates remain unknown
+  ---
+  duration_ms: 0.754998
+  type: 'test'
+  ...
+# Subtest: multi-element trends compare the same reference, preserve zero and omit unknown assays
+ok 273 - multi-element trends compare the same reference, preserve zero and omit unknown assays
+  ---
+  duration_ms: 14.26599
+  type: 'test'
+  ...
+# Subtest: PDF reports derive their locale font from the canonical CSS tokens
+ok 274 - PDF reports derive their locale font from the canonical CSS tokens
+  ---
+  duration_ms: 3.534813
+  type: 'test'
+  ...
+# Subtest: PLC virtual draft survives presentation redraw, never restores results or bypasses pending profile
+ok 275 - PLC virtual draft survives presentation redraw, never restores results or bypasses pending profile
+  ---
+  duration_ms: 1.607475
+  type: 'test'
+  ...
+# Subtest: Stiff, Piper and USSL use the analytical data rather than fixed drawings
+ok 276 - Stiff, Piper and USSL use the analytical data rather than fixed drawings
+  ---
+  duration_ms: 3.898771
+  type: 'test'
+  ...
+# Subtest: PDF export builds all pages with byte-accurate cross references
+ok 277 - PDF export builds all pages with byte-accurate cross references
+  ---
+  duration_ms: 2.404377
+  type: 'test'
+  ...
+# Subtest: empty Stiff overview has axes without fabricated data polygon; populated has six real vertices
+ok 278 - empty Stiff overview has axes without fabricated data polygon; populated has six real vertices
+  ---
+  duration_ms: 0.715889
+  type: 'test'
+  ...
+# Subtest: unique stable sample identifiers at generation
+ok 279 - unique stable sample identifiers at generation
+  ---
+  duration_ms: 6.157097
+  type: 'test'
+  ...
+# Subtest: reference range retains real thresholds and marker
+ok 280 - reference range retains real thresholds and marker
+  ---
+  duration_ms: 0.506995
+  type: 'test'
+  ...
+# Subtest: maximum and reverse infiltration bands
+ok 281 - maximum and reverse infiltration bands
+  ---
+  duration_ms: 0.315976
+  type: 'test'
+  ...
+# Subtest: no invented numeric bars for censored or missing reference values
+ok 282 - no invented numeric bars for censored or missing reference values
+  ---
+  duration_ms: 0.163857
+  type: 'test'
+  ...
+# Subtest: legacy samples migrate once, duplicate IDs repaired; edits update original
+ok 283 - legacy samples migrate once, duplicate IDs repaired; edits update original
+  ---
+  duration_ms: 1.144296
+  type: 'test'
+  ...
+# Subtest: water trends only use actual dated values from the same source; preserve zero and gaps
+ok 284 - water trends only use actual dated values from the same source; preserve zero and gaps
+  ---
+  duration_ms: 12.573587
+  type: 'test'
+  ...
+# Subtest: pH guidance respects management boundaries and actual position
+ok 285 - pH guidance respects management boundaries and actual position
+  ---
+  duration_ms: 1.773795
+  type: 'test'
+  ...
+# Subtest: missing, invalid and censored pH never create a marker
+ok 286 - missing, invalid and censored pH never create a marker
+  ---
+  duration_ms: 0.209235
+  type: 'test'
+  ...
+# Subtest: all six locales resolve explicit HTML translation bindings
+ok 287 - all six locales resolve explicit HTML translation bindings
+  ---
+  duration_ms: 2.022471
+  type: 'test'
+  ...
+# Subtest: one language form and unique workspace anchors survive layout changes
+ok 288 - one language form and unique workspace anchors survive layout changes
+  ---
+  duration_ms: 1.466362
+  type: 'test'
+  ...
+# Subtest: water laboratory workspace and report captions use all six shared catalogs
+not ok 289 - water laboratory workspace and report captions use all six shared catalogs
+  ---
+  duration_ms: 10.356462
+  type: 'test'
+  location: '/mnt/data/v8work/tests/frontend/workspace_bindings.test.mjs:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     keys: [
+    +       'waterLab.caption.about',
+    +       'waterLab.caption.alkaline',
+    +       'waterLab.caption.alkalineAdvice',
+    +       'waterLab.caption.alkalinity',
+    +       'waterLab.caption.allEvidence',
+    +       'waterLab.caption.allRisks',
+    +       'waterLab.caption.analyze',
+    +       'waterLab.caption.avgEcShort',
+    +       'waterLab.caption.avgPhShort',
+    +       'waterLab.caption.caution',
+    +       'waterLab.caption.classificationTitle',
+    +       'waterLab.caption.compareSamples',
+    +       'waterLab.caption.defaultUse',
+    +       'waterLab.caption.evidenceRanges',
+    +       'waterLab.caption.firstSample',
+    +       'waterLab.caption.high',
+    +       'waterLab.caption.hydroDiagrams',
+    +       'waterLab.caption.intendedUse',
+    +       'waterLab.caption.ionsMg',
+    +       'waterLab.caption.keyAnalytes',
+    +       'waterLab.caption.labSettings',
+    +       'waterLab.caption.low',
+    +       'waterLab.caption.mainIons',
+    +       'waterLab.caption.managementTarget',
+    +       'waterLab.caption.measuredTrend',
+    +       'waterLab.caption.measuredValue',
+    +       'waterLab.caption.medium',
+    +       'waterLab.caption.missingIonNote',
+    +       'waterLab.caption.newWaterTest',
+    +       'waterLab.caption.noSavedSamples',
+    +       'waterLab.caption.openCharts',
+    +       'waterLab.caption.outsideScale',
+    +       'waterLab.caption.phAlkaline',
+    +       'waterLab.caption.phAlkalineAdvice',
+    +       'waterLab.caption.phCaution',
+    +       'waterLab.caption.phEnter',
+    +       'waterLab.caption.phGuidance',
+    +       'waterLab.caption.phNote',
+    +       'waterLab.caption.phOptimal',
+    +       'waterLab.caption.phTarget',
+    +       'waterLab.caption.precision',
+    +       'waterLab.caption.print',
+    +       'waterLab.caption.qualityNote',
+    +       'waterLab.caption.qualityTitle',
+    +       'waterLab.caption.reviewAcidity',
+    +       'waterLab.caption.saltHazard',
+    +       'waterLab.caption.sampleId',
+    +       'waterLab.caption.sampleInfo',
+    +       'waterLab.caption.samplesShort',
+    +       'waterLab.caption.saveSample',
+    +       'waterLab.caption.saveSettings',
+    +       'waterLab.caption.scientificReport',
+    +       'waterLab.caption.searchSamples',
+    +       'waterLab.caption.sodiumHazard',
+    +       'waterLab.caption.sourceNeeded',
+    +       'waterLab.caption.sourcesShort',
+    +       'waterLab.caption.stiffTitle',
+    +       'waterLab.caption.subtitle',
+    +       'waterLab.caption.trendNote',
+    +       'waterLab.caption.usslNote',
+    +       'waterLab.caption.veryHigh',
+    +       'waterLab.caption.viewReport',
+    +       'waterLab.workspace.H2S',
+    +       'waterLab.workspace.HR',
+    +       'waterLab.workspace.KH_as_CaCO3',
+    +       'waterLab.workspace.LR',
+    +       'waterLab.workspace.MR',
+    +       'waterLab.workspace.NR',
+    +       'waterLab.workspace.SR',
+    +       'waterLab.workspace.analysis',
+    +       'waterLab.workspace.anion',
+    +       'waterLab.workspace.avgEC',
+    +       'waterLab.workspace.avgPH',
+    +       'waterLab.workspace.bacteria',
+    +       'waterLab.workspace.balance',
+    +       'waterLab.workspace.basic',
+    +       'waterLab.workspace.bounded',
+    +       'waterLab.workspace.carbonate_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.cation',
+    +       'waterLab.workspace.charts',
+    +       'waterLab.workspace.clogAdvice',
+    +       'waterLab.workspace.clogging',
+    +       'waterLab.workspace.compare',
+    +       'waterLab.workspace.compareWith',
+    +       'waterLab.workspace.date',
+    +       'waterLab.workspace.difference',
+    +       'waterLab.workspace.exact',
+    +       'waterLab.workspace.hardness',
+    +       'waterLab.workspace.history',
+    +       'waterLab.workspace.hydroAdvice',
+    +       'waterLab.workspace.independent',
+    +       'waterLab.workspace.indices',
+    +       'waterLab.workspace.ions',
+    +       'waterLab.workspace.ionsTitle',
+    +       'waterLab.workspace.iwqi',
+    +       'waterLab.workspace.kelly_ratio',
+    +       'waterLab.workspace.magnesium_hazard_percent',
+    +       'waterLab.workspace.micro',
+    +       'waterLab.workspace.missing',
+    +       'waterLab.workspace.missingFields',
+    +       'waterLab.workspace.newTest',
+    +       'waterLab.workspace.noCompare',
+    +       'waterLab.workspace.noSample',
+    +       'waterLab.workspace.not_applicable',
+    +       'waterLab.workspace.other',
+    +       'waterLab.workspace.outside_domain',
+    +       'waterLab.workspace.overview',
+    +       'waterLab.workspace.pdf',
+    +       'waterLab.workspace.pdfError',
+    +       'waterLab.workspace.piper',
+    +       'waterLab.workspace.recommendation',
+    +       'waterLab.workspace.report',
+    +       'waterLab.workspace.reported_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.salinityAdvice',
+    +       'waterLab.workspace.sample',
+    +       'waterLab.workspace.samples',
+    +       'waterLab.workspace.sodiumAdvice',
+    +       'waterLab.workspace.sodium_percent_including_K',
+    +       'waterLab.workspace.source',
+    +       'waterLab.workspace.sourceUnknown',
+    +       'waterLab.workspace.sources',
+    +       'waterLab.workspace.stiff',
+    +       'waterLab.workspace.traceAdvice',
+    +       'waterLab.workspace.ussl',
+    +       'waterLab.workspace.usslGraph',
+    +       'waterLab.workspace.viewReport'
+    +     ],
+    +     locale: 'en'
+    +   },
+    +   {
+    +     keys: [
+    +       'waterLab.caption.about',
+    +       'waterLab.caption.alkaline',
+    +       'waterLab.caption.alkalineAdvice',
+    +       'waterLab.caption.alkalinity',
+    +       'waterLab.caption.allEvidence',
+    +       'waterLab.caption.allRisks',
+    +       'waterLab.caption.analyze',
+    +       'waterLab.caption.avgEcShort',
+    +       'waterLab.caption.avgPhShort',
+    +       'waterLab.caption.caution',
+    +       'waterLab.caption.classificationTitle',
+    +       'waterLab.caption.compareSamples',
+    +       'waterLab.caption.defaultUse',
+    +       'waterLab.caption.evidenceRanges',
+    +       'waterLab.caption.firstSample',
+    +       'waterLab.caption.high',
+    +       'waterLab.caption.hydroDiagrams',
+    +       'waterLab.caption.intendedUse',
+    +       'waterLab.caption.ionsMg',
+    +       'waterLab.caption.keyAnalytes',
+    +       'waterLab.caption.labSettings',
+    +       'waterLab.caption.low',
+    +       'waterLab.caption.mainIons',
+    +       'waterLab.caption.managementTarget',
+    +       'waterLab.caption.measuredTrend',
+    +       'waterLab.caption.measuredValue',
+    +       'waterLab.caption.medium',
+    +       'waterLab.caption.missingIonNote',
+    +       'waterLab.caption.newWaterTest',
+    +       'waterLab.caption.noSavedSamples',
+    +       'waterLab.caption.openCharts',
+    +       'waterLab.caption.outsideScale',
+    +       'waterLab.caption.phAlkaline',
+    +       'waterLab.caption.phAlkalineAdvice',
+    +       'waterLab.caption.phCaution',
+    +       'waterLab.caption.phEnter',
+    +       'waterLab.caption.phGuidance',
+    +       'waterLab.caption.phNote',
+    +       'waterLab.caption.phOptimal',
+    +       'waterLab.caption.phTarget',
+    +       'waterLab.caption.precision',
+    +       'waterLab.caption.print',
+    +       'waterLab.caption.qualityNote',
+    +       'waterLab.caption.qualityTitle',
+    +       'waterLab.caption.reviewAcidity',
+    +       'waterLab.caption.saltHazard',
+    +       'waterLab.caption.sampleId',
+    +       'waterLab.caption.sampleInfo',
+    +       'waterLab.caption.samplesShort',
+    +       'waterLab.caption.saveSample',
+    +       'waterLab.caption.saveSettings',
+    +       'waterLab.caption.scientificReport',
+    +       'waterLab.caption.searchSamples',
+    +       'waterLab.caption.sodiumHazard',
+    +       'waterLab.caption.sourceNeeded',
+    +       'waterLab.caption.sourcesShort',
+    +       'waterLab.caption.stiffTitle',
+    +       'waterLab.caption.subtitle',
+    +       'waterLab.caption.trendNote',
+    +       'waterLab.caption.usslNote',
+    +       'waterLab.caption.veryHigh',
+    +       'waterLab.caption.viewReport',
+    +       'waterLab.workspace.H2S',
+    +       'waterLab.workspace.HR',
+    +       'waterLab.workspace.KH_as_CaCO3',
+    +       'waterLab.workspace.LR',
+    +       'waterLab.workspace.MR',
+    +       'waterLab.workspace.NR',
+    +       'waterLab.workspace.SR',
+    +       'waterLab.workspace.analysis',
+    +       'waterLab.workspace.anion',
+    +       'waterLab.workspace.avgEC',
+    +       'waterLab.workspace.avgPH',
+    +       'waterLab.workspace.bacteria',
+    +       'waterLab.workspace.balance',
+    +       'waterLab.workspace.basic',
+    +       'waterLab.workspace.bounded',
+    +       'waterLab.workspace.carbonate_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.cation',
+    +       'waterLab.workspace.charts',
+    +       'waterLab.workspace.clogAdvice',
+    +       'waterLab.workspace.clogging',
+    +       'waterLab.workspace.compare',
+    +       'waterLab.workspace.compareWith',
+    +       'waterLab.workspace.date',
+    +       'waterLab.workspace.difference',
+    +       'waterLab.workspace.exact',
+    +       'waterLab.workspace.hardness',
+    +       'waterLab.workspace.history',
+    +       'waterLab.workspace.hydroAdvice',
+    +       'waterLab.workspace.independent',
+    +       'waterLab.workspace.indices',
+    +       'waterLab.workspace.ions',
+    +       'waterLab.workspace.ionsTitle',
+    +       'waterLab.workspace.iwqi',
+    +       'waterLab.workspace.kelly_ratio',
+    +       'waterLab.workspace.magnesium_hazard_percent',
+    +       'waterLab.workspace.micro',
+    +       'waterLab.workspace.missing',
+    +       'waterLab.workspace.missingFields',
+    +       'waterLab.workspace.newTest',
+    +       'waterLab.workspace.noCompare',
+    +       'waterLab.workspace.noSample',
+    +       'waterLab.workspace.not_applicable',
+    +       'waterLab.workspace.other',
+    +       'waterLab.workspace.outside_domain',
+    +       'waterLab.workspace.overview',
+    +       'waterLab.workspace.pdf',
+    +       'waterLab.workspace.pdfError',
+    +       'waterLab.workspace.piper',
+    +       'waterLab.workspace.recommendation',
+    +       'waterLab.workspace.report',
+    +       'waterLab.workspace.reported_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.salinityAdvice',
+    +       'waterLab.workspace.sample',
+    +       'waterLab.workspace.samples',
+    +       'waterLab.workspace.sodiumAdvice',
+    +       'waterLab.workspace.sodium_percent_including_K',
+    +       'waterLab.workspace.source',
+    +       'waterLab.workspace.sourceUnknown',
+    +       'waterLab.workspace.sources',
+    +       'waterLab.workspace.stiff',
+    +       'waterLab.workspace.traceAdvice',
+    +       'waterLab.workspace.ussl',
+    +       'waterLab.workspace.usslGraph',
+    +       'waterLab.workspace.viewReport'
+    +     ],
+    +     locale: 'fa'
+    +   },
+    +   {
+    +     keys: [
+    +       'waterLab.caption.about',
+    +       'waterLab.caption.alkaline',
+    +       'waterLab.caption.alkalineAdvice',
+    +       'waterLab.caption.alkalinity',
+    +       'waterLab.caption.allEvidence',
+    +       'waterLab.caption.allRisks',
+    +       'waterLab.caption.analyze',
+    +       'waterLab.caption.avgEcShort',
+    +       'waterLab.caption.avgPhShort',
+    +       'waterLab.caption.caution',
+    +       'waterLab.caption.classificationTitle',
+    +       'waterLab.caption.compareSamples',
+    +       'waterLab.caption.defaultUse',
+    +       'waterLab.caption.evidenceRanges',
+    +       'waterLab.caption.firstSample',
+    +       'waterLab.caption.high',
+    +       'waterLab.caption.hydroDiagrams',
+    +       'waterLab.caption.intendedUse',
+    +       'waterLab.caption.ionsMg',
+    +       'waterLab.caption.keyAnalytes',
+    +       'waterLab.caption.labSettings',
+    +       'waterLab.caption.low',
+    +       'waterLab.caption.mainIons',
+    +       'waterLab.caption.managementTarget',
+    +       'waterLab.caption.measuredTrend',
+    +       'waterLab.caption.measuredValue',
+    +       'waterLab.caption.medium',
+    +       'waterLab.caption.missingIonNote',
+    +       'waterLab.caption.newWaterTest',
+    +       'waterLab.caption.noSavedSamples',
+    +       'waterLab.caption.openCharts',
+    +       'waterLab.caption.outsideScale',
+    +       'waterLab.caption.phAlkaline',
+    +       'waterLab.caption.phAlkalineAdvice',
+    +       'waterLab.caption.phCaution',
+    +       'waterLab.caption.phEnter',
+    +       'waterLab.caption.phGuidance',
+    +       'waterLab.caption.phNote',
+    +       'waterLab.caption.phOptimal',
+    +       'waterLab.caption.phTarget',
+    +       'waterLab.caption.precision',
+    +       'waterLab.caption.print',
+    +       'waterLab.caption.qualityNote',
+    +       'waterLab.caption.qualityTitle',
+    +       'waterLab.caption.reviewAcidity',
+    +       'waterLab.caption.saltHazard',
+    +       'waterLab.caption.sampleId',
+    +       'waterLab.caption.sampleInfo',
+    +       'waterLab.caption.samplesShort',
+    +       'waterLab.caption.saveSample',
+    +       'waterLab.caption.saveSettings',
+    +       'waterLab.caption.scientificReport',
+    +       'waterLab.caption.searchSamples',
+    +       'waterLab.caption.sodiumHazard',
+    +       'waterLab.caption.sourceNeeded',
+    +       'waterLab.caption.sourcesShort',
+    +       'waterLab.caption.stiffTitle',
+    +       'waterLab.caption.subtitle',
+    +       'waterLab.caption.trendNote',
+    +       'waterLab.caption.usslNote',
+    +       'waterLab.caption.veryHigh',
+    +       'waterLab.caption.viewReport',
+    +       'waterLab.workspace.H2S',
+    +       'waterLab.workspace.HR',
+    +       'waterLab.workspace.KH_as_CaCO3',
+    +       'waterLab.workspace.LR',
+    +       'waterLab.workspace.MR',
+    +       'waterLab.workspace.NR',
+    +       'waterLab.workspace.SR',
+    +       'waterLab.workspace.analysis',
+    +       'waterLab.workspace.anion',
+    +       'waterLab.workspace.avgEC',
+    +       'waterLab.workspace.avgPH',
+    +       'waterLab.workspace.bacteria',
+    +       'waterLab.workspace.balance',
+    +       'waterLab.workspace.basic',
+    +       'waterLab.workspace.bounded',
+    +       'waterLab.workspace.carbonate_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.cation',
+    +       'waterLab.workspace.charts',
+    +       'waterLab.workspace.clogAdvice',
+    +       'waterLab.workspace.clogging',
+    +       'waterLab.workspace.compare',
+    +       'waterLab.workspace.compareWith',
+    +       'waterLab.workspace.date',
+    +       'waterLab.workspace.difference',
+    +       'waterLab.workspace.exact',
+    +       'waterLab.workspace.hardness',
+    +       'waterLab.workspace.history',
+    +       'waterLab.workspace.hydroAdvice',
+    +       'waterLab.workspace.independent',
+    +       'waterLab.workspace.indices',
+    +       'waterLab.workspace.ions',
+    +       'waterLab.workspace.ionsTitle',
+    +       'waterLab.workspace.iwqi',
+    +       'waterLab.workspace.kelly_ratio',
+    +       'waterLab.workspace.magnesium_hazard_percent',
+    +       'waterLab.workspace.micro',
+    +       'waterLab.workspace.missing',
+    +       'waterLab.workspace.missingFields',
+    +       'waterLab.workspace.newTest',
+    +       'waterLab.workspace.noCompare',
+    +       'waterLab.workspace.noSample',
+    +       'waterLab.workspace.not_applicable',
+    +       'waterLab.workspace.other',
+    +       'waterLab.workspace.outside_domain',
+    +       'waterLab.workspace.overview',
+    +       'waterLab.workspace.pdf',
+    +       'waterLab.workspace.pdfError',
+    +       'waterLab.workspace.piper',
+    +       'waterLab.workspace.recommendation',
+    +       'waterLab.workspace.report',
+    +       'waterLab.workspace.reported_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.salinityAdvice',
+    +       'waterLab.workspace.sample',
+    +       'waterLab.workspace.samples',
+    +       'waterLab.workspace.sodiumAdvice',
+    +       'waterLab.workspace.sodium_percent_including_K',
+    +       'waterLab.workspace.source',
+    +       'waterLab.workspace.sourceUnknown',
+    +       'waterLab.workspace.sources',
+    +       'waterLab.workspace.stiff',
+    +       'waterLab.workspace.traceAdvice',
+    +       'waterLab.workspace.ussl',
+    +       'waterLab.workspace.usslGraph',
+    +       'waterLab.workspace.viewReport'
+    +     ],
+    +     locale: 'de'
+    +   },
+    +   {
+    +     keys: [
+    +       'waterLab.caption.about',
+    +       'waterLab.caption.alkaline',
+    +       'waterLab.caption.alkalineAdvice',
+    +       'waterLab.caption.alkalinity',
+    +       'waterLab.caption.allEvidence',
+    +       'waterLab.caption.allRisks',
+    +       'waterLab.caption.analyze',
+    +       'waterLab.caption.avgEcShort',
+    +       'waterLab.caption.avgPhShort',
+    +       'waterLab.caption.caution',
+    +       'waterLab.caption.classificationTitle',
+    +       'waterLab.caption.compareSamples',
+    +       'waterLab.caption.defaultUse',
+    +       'waterLab.caption.evidenceRanges',
+    +       'waterLab.caption.firstSample',
+    +       'waterLab.caption.high',
+    +       'waterLab.caption.hydroDiagrams',
+    +       'waterLab.caption.intendedUse',
+    +       'waterLab.caption.ionsMg',
+    +       'waterLab.caption.keyAnalytes',
+    +       'waterLab.caption.labSettings',
+    +       'waterLab.caption.low',
+    +       'waterLab.caption.mainIons',
+    +       'waterLab.caption.managementTarget',
+    +       'waterLab.caption.measuredTrend',
+    +       'waterLab.caption.measuredValue',
+    +       'waterLab.caption.medium',
+    +       'waterLab.caption.missingIonNote',
+    +       'waterLab.caption.newWaterTest',
+    +       'waterLab.caption.noSavedSamples',
+    +       'waterLab.caption.openCharts',
+    +       'waterLab.caption.outsideScale',
+    +       'waterLab.caption.phAlkaline',
+    +       'waterLab.caption.phAlkalineAdvice',
+    +       'waterLab.caption.phCaution',
+    +       'waterLab.caption.phEnter',
+    +       'waterLab.caption.phGuidance',
+    +       'waterLab.caption.phNote',
+    +       'waterLab.caption.phOptimal',
+    +       'waterLab.caption.phTarget',
+    +       'waterLab.caption.precision',
+    +       'waterLab.caption.print',
+    +       'waterLab.caption.qualityNote',
+    +       'waterLab.caption.qualityTitle',
+    +       'waterLab.caption.reviewAcidity',
+    +       'waterLab.caption.saltHazard',
+    +       'waterLab.caption.sampleId',
+    +       'waterLab.caption.sampleInfo',
+    +       'waterLab.caption.samplesShort',
+    +       'waterLab.caption.saveSample',
+    +       'waterLab.caption.saveSettings',
+    +       'waterLab.caption.scientificReport',
+    +       'waterLab.caption.searchSamples',
+    +       'waterLab.caption.sodiumHazard',
+    +       'waterLab.caption.sourceNeeded',
+    +       'waterLab.caption.sourcesShort',
+    +       'waterLab.caption.stiffTitle',
+    +       'waterLab.caption.subtitle',
+    +       'waterLab.caption.trendNote',
+    +       'waterLab.caption.usslNote',
+    +       'waterLab.caption.veryHigh',
+    +       'waterLab.caption.viewReport',
+    +       'waterLab.workspace.H2S',
+    +       'waterLab.workspace.HR',
+    +       'waterLab.workspace.KH_as_CaCO3',
+    +       'waterLab.workspace.LR',
+    +       'waterLab.workspace.MR',
+    +       'waterLab.workspace.NR',
+    +       'waterLab.workspace.SR',
+    +       'waterLab.workspace.analysis',
+    +       'waterLab.workspace.anion',
+    +       'waterLab.workspace.avgEC',
+    +       'waterLab.workspace.avgPH',
+    +       'waterLab.workspace.bacteria',
+    +       'waterLab.workspace.balance',
+    +       'waterLab.workspace.basic',
+    +       'waterLab.workspace.bounded',
+    +       'waterLab.workspace.carbonate_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.cation',
+    +       'waterLab.workspace.charts',
+    +       'waterLab.workspace.clogAdvice',
+    +       'waterLab.workspace.clogging',
+    +       'waterLab.workspace.compare',
+    +       'waterLab.workspace.compareWith',
+    +       'waterLab.workspace.date',
+    +       'waterLab.workspace.difference',
+    +       'waterLab.workspace.exact',
+    +       'waterLab.workspace.hardness',
+    +       'waterLab.workspace.history',
+    +       'waterLab.workspace.hydroAdvice',
+    +       'waterLab.workspace.independent',
+    +       'waterLab.workspace.indices',
+    +       'waterLab.workspace.ions',
+    +       'waterLab.workspace.ionsTitle',
+    +       'waterLab.workspace.iwqi',
+    +       'waterLab.workspace.kelly_ratio',
+    +       'waterLab.workspace.magnesium_hazard_percent',
+    +       'waterLab.workspace.micro',
+    +       'waterLab.workspace.missing',
+    +       'waterLab.workspace.missingFields',
+    +       'waterLab.workspace.newTest',
+    +       'waterLab.workspace.noCompare',
+    +       'waterLab.workspace.noSample',
+    +       'waterLab.workspace.not_applicable',
+    +       'waterLab.workspace.other',
+    +       'waterLab.workspace.outside_domain',
+    +       'waterLab.workspace.overview',
+    +       'waterLab.workspace.pdf',
+    +       'waterLab.workspace.pdfError',
+    +       'waterLab.workspace.piper',
+    +       'waterLab.workspace.recommendation',
+    +       'waterLab.workspace.report',
+    +       'waterLab.workspace.reported_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.salinityAdvice',
+    +       'waterLab.workspace.sample',
+    +       'waterLab.workspace.samples',
+    +       'waterLab.workspace.sodiumAdvice',
+    +       'waterLab.workspace.sodium_percent_including_K',
+    +       'waterLab.workspace.source',
+    +       'waterLab.workspace.sourceUnknown',
+    +       'waterLab.workspace.sources',
+    +       'waterLab.workspace.stiff',
+    +       'waterLab.workspace.traceAdvice',
+    +       'waterLab.workspace.ussl',
+    +       'waterLab.workspace.usslGraph',
+    +       'waterLab.workspace.viewReport'
+    +     ],
+    +     locale: 'es'
+    +   },
+    +   {
+    +     keys: [
+    +       'waterLab.caption.about',
+    +       'waterLab.caption.alkaline',
+    +       'waterLab.caption.alkalineAdvice',
+    +       'waterLab.caption.alkalinity',
+    +       'waterLab.caption.allEvidence',
+    +       'waterLab.caption.allRisks',
+    +       'waterLab.caption.analyze',
+    +       'waterLab.caption.avgEcShort',
+    +       'waterLab.caption.avgPhShort',
+    +       'waterLab.caption.caution',
+    +       'waterLab.caption.classificationTitle',
+    +       'waterLab.caption.compareSamples',
+    +       'waterLab.caption.defaultUse',
+    +       'waterLab.caption.evidenceRanges',
+    +       'waterLab.caption.firstSample',
+    +       'waterLab.caption.high',
+    +       'waterLab.caption.hydroDiagrams',
+    +       'waterLab.caption.intendedUse',
+    +       'waterLab.caption.ionsMg',
+    +       'waterLab.caption.keyAnalytes',
+    +       'waterLab.caption.labSettings',
+    +       'waterLab.caption.low',
+    +       'waterLab.caption.mainIons',
+    +       'waterLab.caption.managementTarget',
+    +       'waterLab.caption.measuredTrend',
+    +       'waterLab.caption.measuredValue',
+    +       'waterLab.caption.medium',
+    +       'waterLab.caption.missingIonNote',
+    +       'waterLab.caption.newWaterTest',
+    +       'waterLab.caption.noSavedSamples',
+    +       'waterLab.caption.openCharts',
+    +       'waterLab.caption.outsideScale',
+    +       'waterLab.caption.phAlkaline',
+    +       'waterLab.caption.phAlkalineAdvice',
+    +       'waterLab.caption.phCaution',
+    +       'waterLab.caption.phEnter',
+    +       'waterLab.caption.phGuidance',
+    +       'waterLab.caption.phNote',
+    +       'waterLab.caption.phOptimal',
+    +       'waterLab.caption.phTarget',
+    +       'waterLab.caption.precision',
+    +       'waterLab.caption.print',
+    +       'waterLab.caption.qualityNote',
+    +       'waterLab.caption.qualityTitle',
+    +       'waterLab.caption.reviewAcidity',
+    +       'waterLab.caption.saltHazard',
+    +       'waterLab.caption.sampleId',
+    +       'waterLab.caption.sampleInfo',
+    +       'waterLab.caption.samplesShort',
+    +       'waterLab.caption.saveSample',
+    +       'waterLab.caption.saveSettings',
+    +       'waterLab.caption.scientificReport',
+    +       'waterLab.caption.searchSamples',
+    +       'waterLab.caption.sodiumHazard',
+    +       'waterLab.caption.sourceNeeded',
+    +       'waterLab.caption.sourcesShort',
+    +       'waterLab.caption.stiffTitle',
+    +       'waterLab.caption.subtitle',
+    +       'waterLab.caption.trendNote',
+    +       'waterLab.caption.usslNote',
+    +       'waterLab.caption.veryHigh',
+    +       'waterLab.caption.viewReport',
+    +       'waterLab.workspace.H2S',
+    +       'waterLab.workspace.HR',
+    +       'waterLab.workspace.KH_as_CaCO3',
+    +       'waterLab.workspace.LR',
+    +       'waterLab.workspace.MR',
+    +       'waterLab.workspace.NR',
+    +       'waterLab.workspace.SR',
+    +       'waterLab.workspace.analysis',
+    +       'waterLab.workspace.anion',
+    +       'waterLab.workspace.avgEC',
+    +       'waterLab.workspace.avgPH',
+    +       'waterLab.workspace.bacteria',
+    +       'waterLab.workspace.balance',
+    +       'waterLab.workspace.basic',
+    +       'waterLab.workspace.bounded',
+    +       'waterLab.workspace.carbonate_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.cation',
+    +       'waterLab.workspace.charts',
+    +       'waterLab.workspace.clogAdvice',
+    +       'waterLab.workspace.clogging',
+    +       'waterLab.workspace.compare',
+    +       'waterLab.workspace.compareWith',
+    +       'waterLab.workspace.date',
+    +       'waterLab.workspace.difference',
+    +       'waterLab.workspace.exact',
+    +       'waterLab.workspace.hardness',
+    +       'waterLab.workspace.history',
+    +       'waterLab.workspace.hydroAdvice',
+    +       'waterLab.workspace.independent',
+    +       'waterLab.workspace.indices',
+    +       'waterLab.workspace.ions',
+    +       'waterLab.workspace.ionsTitle',
+    +       'waterLab.workspace.iwqi',
+    +       'waterLab.workspace.kelly_ratio',
+    +       'waterLab.workspace.magnesium_hazard_percent',
+    +       'waterLab.workspace.micro',
+    +       'waterLab.workspace.missing',
+    +       'waterLab.workspace.missingFields',
+    +       'waterLab.workspace.newTest',
+    +       'waterLab.workspace.noCompare',
+    +       'waterLab.workspace.noSample',
+    +       'waterLab.workspace.not_applicable',
+    +       'waterLab.workspace.other',
+    +       'waterLab.workspace.outside_domain',
+    +       'waterLab.workspace.overview',
+    +       'waterLab.workspace.pdf',
+    +       'waterLab.workspace.pdfError',
+    +       'waterLab.workspace.piper',
+    +       'waterLab.workspace.recommendation',
+    +       'waterLab.workspace.report',
+    +       'waterLab.workspace.reported_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.salinityAdvice',
+    +       'waterLab.workspace.sample',
+    +       'waterLab.workspace.samples',
+    +       'waterLab.workspace.sodiumAdvice',
+    +       'waterLab.workspace.sodium_percent_including_K',
+    +       'waterLab.workspace.source',
+    +       'waterLab.workspace.sourceUnknown',
+    +       'waterLab.workspace.sources',
+    +       'waterLab.workspace.stiff',
+    +       'waterLab.workspace.traceAdvice',
+    +       'waterLab.workspace.ussl',
+    +       'waterLab.workspace.usslGraph',
+    +       'waterLab.workspace.viewReport'
+    +     ],
+    +     locale: 'nl'
+    +   },
+    +   {
+    +     keys: [
+    +       'waterLab.caption.about',
+    +       'waterLab.caption.alkaline',
+    +       'waterLab.caption.alkalineAdvice',
+    +       'waterLab.caption.alkalinity',
+    +       'waterLab.caption.allEvidence',
+    +       'waterLab.caption.allRisks',
+    +       'waterLab.caption.analyze',
+    +       'waterLab.caption.avgEcShort',
+    +       'waterLab.caption.avgPhShort',
+    +       'waterLab.caption.caution',
+    +       'waterLab.caption.classificationTitle',
+    +       'waterLab.caption.compareSamples',
+    +       'waterLab.caption.defaultUse',
+    +       'waterLab.caption.evidenceRanges',
+    +       'waterLab.caption.firstSample',
+    +       'waterLab.caption.high',
+    +       'waterLab.caption.hydroDiagrams',
+    +       'waterLab.caption.intendedUse',
+    +       'waterLab.caption.ionsMg',
+    +       'waterLab.caption.keyAnalytes',
+    +       'waterLab.caption.labSettings',
+    +       'waterLab.caption.low',
+    +       'waterLab.caption.mainIons',
+    +       'waterLab.caption.managementTarget',
+    +       'waterLab.caption.measuredTrend',
+    +       'waterLab.caption.measuredValue',
+    +       'waterLab.caption.medium',
+    +       'waterLab.caption.missingIonNote',
+    +       'waterLab.caption.newWaterTest',
+    +       'waterLab.caption.noSavedSamples',
+    +       'waterLab.caption.openCharts',
+    +       'waterLab.caption.outsideScale',
+    +       'waterLab.caption.phAlkaline',
+    +       'waterLab.caption.phAlkalineAdvice',
+    +       'waterLab.caption.phCaution',
+    +       'waterLab.caption.phEnter',
+    +       'waterLab.caption.phGuidance',
+    +       'waterLab.caption.phNote',
+    +       'waterLab.caption.phOptimal',
+    +       'waterLab.caption.phTarget',
+    +       'waterLab.caption.precision',
+    +       'waterLab.caption.print',
+    +       'waterLab.caption.qualityNote',
+    +       'waterLab.caption.qualityTitle',
+    +       'waterLab.caption.reviewAcidity',
+    +       'waterLab.caption.saltHazard',
+    +       'waterLab.caption.sampleId',
+    +       'waterLab.caption.sampleInfo',
+    +       'waterLab.caption.samplesShort',
+    +       'waterLab.caption.saveSample',
+    +       'waterLab.caption.saveSettings',
+    +       'waterLab.caption.scientificReport',
+    +       'waterLab.caption.searchSamples',
+    +       'waterLab.caption.sodiumHazard',
+    +       'waterLab.caption.sourceNeeded',
+    +       'waterLab.caption.sourcesShort',
+    +       'waterLab.caption.stiffTitle',
+    +       'waterLab.caption.subtitle',
+    +       'waterLab.caption.trendNote',
+    +       'waterLab.caption.usslNote',
+    +       'waterLab.caption.veryHigh',
+    +       'waterLab.caption.viewReport',
+    +       'waterLab.workspace.H2S',
+    +       'waterLab.workspace.HR',
+    +       'waterLab.workspace.KH_as_CaCO3',
+    +       'waterLab.workspace.LR',
+    +       'waterLab.workspace.MR',
+    +       'waterLab.workspace.NR',
+    +       'waterLab.workspace.SR',
+    +       'waterLab.workspace.analysis',
+    +       'waterLab.workspace.anion',
+    +       'waterLab.workspace.avgEC',
+    +       'waterLab.workspace.avgPH',
+    +       'waterLab.workspace.bacteria',
+    +       'waterLab.workspace.balance',
+    +       'waterLab.workspace.basic',
+    +       'waterLab.workspace.bounded',
+    +       'waterLab.workspace.carbonate_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.cation',
+    +       'waterLab.workspace.charts',
+    +       'waterLab.workspace.clogAdvice',
+    +       'waterLab.workspace.clogging',
+    +       'waterLab.workspace.compare',
+    +       'waterLab.workspace.compareWith',
+    +       'waterLab.workspace.date',
+    +       'waterLab.workspace.difference',
+    +       'waterLab.workspace.exact',
+    +       'waterLab.workspace.hardness',
+    +       'waterLab.workspace.history',
+    +       'waterLab.workspace.hydroAdvice',
+    +       'waterLab.workspace.independent',
+    +       'waterLab.workspace.indices',
+    +       'waterLab.workspace.ions',
+    +       'waterLab.workspace.ionsTitle',
+    +       'waterLab.workspace.iwqi',
+    +       'waterLab.workspace.kelly_ratio',
+    +       'waterLab.workspace.magnesium_hazard_percent',
+    +       'waterLab.workspace.micro',
+    +       'waterLab.workspace.missing',
+    +       'waterLab.workspace.missingFields',
+    +       'waterLab.workspace.newTest',
+    +       'waterLab.workspace.noCompare',
+    +       'waterLab.workspace.noSample',
+    +       'waterLab.workspace.not_applicable',
+    +       'waterLab.workspace.other',
+    +       'waterLab.workspace.outside_domain',
+    +       'waterLab.workspace.overview',
+    +       'waterLab.workspace.pdf',
+    +       'waterLab.workspace.pdfError',
+    +       'waterLab.workspace.piper',
+    +       'waterLab.workspace.recommendation',
+    +       'waterLab.workspace.report',
+    +       'waterLab.workspace.reported_alkalinity_as_CaCO3',
+    +       'waterLab.workspace.salinityAdvice',
+    +       'waterLab.workspace.sample',
+    +       'waterLab.workspace.samples',
+    +       'waterLab.workspace.sodiumAdvice',
+    +       'waterLab.workspace.sodium_percent_including_K',
+    +       'waterLab.workspace.source',
+    +       'waterLab.workspace.sourceUnknown',
+    +       'waterLab.workspace.sources',
+    +       'waterLab.workspace.stiff',
+    +       'waterLab.workspace.traceAdvice',
+    +       'waterLab.workspace.ussl',
+    +       'waterLab.workspace.usslGraph',
+    +       'waterLab.workspace.viewReport'
+    +     ],
+    +     locale: 'zh'
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      locale: 'en'
+      keys:
+        0: 'waterLab.caption.about'
+        1: 'waterLab.caption.alkaline'
+        2: 'waterLab.caption.alkalineAdvice'
+        3: 'waterLab.caption.alkalinity'
+        4: 'waterLab.caption.allEvidence'
+        5: 'waterLab.caption.allRisks'
+        6: 'waterLab.caption.analyze'
+        7: 'waterLab.caption.avgEcShort'
+        8: 'waterLab.caption.avgPhShort'
+        9: 'waterLab.caption.caution'
+        10: 'waterLab.caption.classificationTitle'
+        11: 'waterLab.caption.compareSamples'
+        12: 'waterLab.caption.defaultUse'
+        13: 'waterLab.caption.evidenceRanges'
+        14: 'waterLab.caption.firstSample'
+        15: 'waterLab.caption.high'
+        16: 'waterLab.caption.hydroDiagrams'
+        17: 'waterLab.caption.intendedUse'
+        18: 'waterLab.caption.ionsMg'
+        19: 'waterLab.caption.keyAnalytes'
+        20: 'waterLab.caption.labSettings'
+        21: 'waterLab.caption.low'
+        22: 'waterLab.caption.mainIons'
+        23: 'waterLab.caption.managementTarget'
+        24: 'waterLab.caption.measuredTrend'
+        25: 'waterLab.caption.measuredValue'
+        26: 'waterLab.caption.medium'
+        27: 'waterLab.caption.missingIonNote'
+        28: 'waterLab.caption.newWaterTest'
+        29: 'waterLab.caption.noSavedSamples'
+        30: 'waterLab.caption.openCharts'
+        31: 'waterLab.caption.outsideScale'
+        32: 'waterLab.caption.phAlkaline'
+        33: 'waterLab.caption.phAlkalineAdvice'
+        34: 'waterLab.caption.phCaution'
+        35: 'waterLab.caption.phEnter'
+        36: 'waterLab.caption.phGuidance'
+        37: 'waterLab.caption.phNote'
+        38: 'waterLab.caption.phOptimal'
+        39: 'waterLab.caption.phTarget'
+        40: 'waterLab.caption.precision'
+        41: 'waterLab.caption.print'
+        42: 'waterLab.caption.qualityNote'
+        43: 'waterLab.caption.qualityTitle'
+        44: 'waterLab.caption.reviewAcidity'
+        45: 'waterLab.caption.saltHazard'
+        46: 'waterLab.caption.sampleId'
+        47: 'waterLab.caption.sampleInfo'
+        48: 'waterLab.caption.samplesShort'
+        49: 'waterLab.caption.saveSample'
+        50: 'waterLab.caption.saveSettings'
+        51: 'waterLab.caption.scientificReport'
+        52: 'waterLab.caption.searchSamples'
+        53: 'waterLab.caption.sodiumHazard'
+        54: 'waterLab.caption.sourceNeeded'
+        55: 'waterLab.caption.sourcesShort'
+        56: 'waterLab.caption.stiffTitle'
+        57: 'waterLab.caption.subtitle'
+        58: 'waterLab.caption.trendNote'
+        59: 'waterLab.caption.usslNote'
+        60: 'waterLab.caption.veryHigh'
+        61: 'waterLab.caption.viewReport'
+        62: 'waterLab.workspace.H2S'
+        63: 'waterLab.workspace.HR'
+        64: 'waterLab.workspace.KH_as_CaCO3'
+        65: 'waterLab.workspace.LR'
+        66: 'waterLab.workspace.MR'
+        67: 'waterLab.workspace.NR'
+        68: 'waterLab.workspace.SR'
+        69: 'waterLab.workspace.analysis'
+        70: 'waterLab.workspace.anion'
+        71: 'waterLab.workspace.avgEC'
+        72: 'waterLab.workspace.avgPH'
+        73: 'waterLab.workspace.bacteria'
+        74: 'waterLab.workspace.balance'
+        75: 'waterLab.workspace.basic'
+        76: 'waterLab.workspace.bounded'
+        77: 'waterLab.workspace.carbonate_alkalinity_as_CaCO3'
+        78: 'waterLab.workspace.cation'
+        79: 'waterLab.workspace.charts'
+        80: 'waterLab.workspace.clogAdvice'
+        81: 'waterLab.workspace.clogging'
+        82: 'waterLab.workspace.compare'
+        83: 'waterLab.workspace.compareWith'
+        84: 'waterLab.workspace.date'
+        85: 'waterLab.workspace.difference'
+        86: 'waterLab.workspace.exact'
+        87: 'waterLab.workspace.hardness'
+        88: 'waterLab.workspace.history'
+        89: 'waterLab.workspace.hydroAdvice'
+        90: 'waterLab.workspace.independent'
+        91: 'waterLab.workspace.indices'
+        92: 'waterLab.workspace.ions'
+        93: 'waterLab.workspace.ionsTitle'
+        94: 'waterLab.workspace.iwqi'
+        95: 'waterLab.workspace.kelly_ratio'
+        96: 'waterLab.workspace.magnesium_hazard_percent'
+        97: 'waterLab.workspace.micro'
+        98: 'waterLab.workspace.missing'
+        99: 'waterLab.workspace.missingFields'
+        100: 'waterLab.workspace.newTest'
+        101: 'waterLab.workspace.noCompare'
+        102: 'waterLab.workspace.noSample'
+        103: 'waterLab.workspace.not_applicable'
+        104: 'waterLab.workspace.other'
+        105: 'waterLab.workspace.outside_domain'
+        106: 'waterLab.workspace.overview'
+        107: 'waterLab.workspace.pdf'
+        108: 'waterLab.workspace.pdfError'
+        109: 'waterLab.workspace.piper'
+        110: 'waterLab.workspace.recommendation'
+        111: 'waterLab.workspace.report'
+        112: 'waterLab.workspace.reported_alkalinity_as_CaCO3'
+        113: 'waterLab.workspace.salinityAdvice'
+        114: 'waterLab.workspace.sample'
+        115: 'waterLab.workspace.samples'
+        116: 'waterLab.workspace.sodiumAdvice'
+        117: 'waterLab.workspace.sodium_percent_including_K'
+        118: 'waterLab.workspace.source'
+        119: 'waterLab.workspace.sourceUnknown'
+        120: 'waterLab.workspace.sources'
+        121: 'waterLab.workspace.stiff'
+        122: 'waterLab.workspace.traceAdvice'
+        123: 'waterLab.workspace.ussl'
+        124: 'waterLab.workspace.usslGraph'
+        125: 'waterLab.workspace.viewReport'
+    1:
+      locale: 'fa'
+      keys:
+        0: 'waterLab.caption.about'
+        1: 'waterLab.caption.alkaline'
+        2: 'waterLab.caption.alkalineAdvice'
+        3: 'waterLab.caption.alkalinity'
+        4: 'waterLab.caption.allEvidence'
+        5: 'waterLab.caption.allRisks'
+        6: 'waterLab.caption.analyze'
+        7: 'waterLab.caption.avgEcShort'
+        8: 'waterLab.caption.avgPhShort'
+        9: 'waterLab.caption.caution'
+        10: 'waterLab.caption.classificationTitle'
+        11: 'waterLab.caption.compareSamples'
+        12: 'waterLab.caption.defaultUse'
+        13: 'waterLab.caption.evidenceRanges'
+        14: 'waterLab.caption.firstSample'
+        15: 'waterLab.caption.high'
+        16: 'waterLab.caption.hydroDiagrams'
+        17: 'waterLab.caption.intendedUse'
+        18: 'waterLab.caption.ionsMg'
+        19: 'waterLab.caption.keyAnalytes'
+        20: 'waterLab.caption.labSettings'
+        21: 'waterLab.caption.low'
+        22: 'waterLab.caption.mainIons'
+        23: 'waterLab.caption.managementTarget'
+        24: 'waterLab.caption.measuredTrend'
+        25: 'waterLab.caption.measuredValue'
+        26: 'waterLab.caption.medium'
+        27: 'waterLab.caption.missingIonNote'
+        28: 'waterLab.caption.newWaterTest'
+        29: 'waterLab.caption.noSavedSamples'
+        30: 'waterLab.caption.openCharts'
+        31: 'waterLab.caption.outsideScale'
+        32: 'waterLab.caption.phAlkaline'
+        33: 'waterLab.caption.phAlkalineAdvice'
+        34: 'waterLab.caption.phCaution'
+        35: 'waterLab.caption.phEnter'
+        36: 'waterLab.caption.phGuidance'
+        37: 'waterLab.caption.phNote'
+        38: 'waterLab.caption.phOptimal'
+        39: 'waterLab.caption.phTarget'
+        40: 'waterLab.caption.precision'
+        41: 'waterLab.caption.print'
+        42: 'waterLab.caption.qualityNote'
+        43: 'waterLab.caption.qualityTitle'
+        44: 'waterLab.caption.reviewAcidity'
+        45: 'waterLab.caption.saltHazard'
+        46: 'waterLab.caption.sampleId'
+        47: 'waterLab.caption.sampleInfo'
+        48: 'waterLab.caption.samplesShort'
+        49: 'waterLab.caption.saveSample'
+        50: 'waterLab.caption.saveSettings'
+        51: 'waterLab.caption.scientificReport'
+        52: 'waterLab.caption.searchSamples'
+        53: 'waterLab.caption.sodiumHazard'
+        54: 'waterLab.caption.sourceNeeded'
+        55: 'waterLab.caption.sourcesShort'
+        56: 'waterLab.caption.stiffTitle'
+        57: 'waterLab.caption.subtitle'
+        58: 'waterLab.caption.trendNote'
+        59: 'waterLab.caption.usslNote'
+        60: 'waterLab.caption.veryHigh'
+        61: 'waterLab.caption.viewReport'
+        62: 'waterLab.workspace.H2S'
+        63: 'waterLab.workspace.HR'
+        64: 'waterLab.workspace.KH_as_CaCO3'
+        65: 'waterLab.workspace.LR'
+        66: 'waterLab.workspace.MR'
+        67: 'waterLab.workspace.NR'
+        68: 'waterLab.workspace.SR'
+        69: 'waterLab.workspace.analysis'
+        70: 'waterLab.workspace.anion'
+        71: 'waterLab.workspace.avgEC'
+        72: 'waterLab.workspace.avgPH'
+        73: 'waterLab.workspace.bacteria'
+        74: 'waterLab.workspace.balance'
+        75: 'waterLab.workspace.basic'
+        76: 'waterLab.workspace.bounded'
+        77: 'waterLab.workspace.carbonate_alkalinity_as_CaCO3'
+        78: 'waterLab.workspace.cation'
+        79: 'waterLab.workspace.charts'
+        80: 'waterLab.workspace.clogAdvice'
+        81: 'waterLab.workspace.clogging'
+        82: 'waterLab.workspace.compare'
+        83: 'waterLab.workspace.compareWith'
+        84: 'waterLab.workspace.date'
+        85: 'waterLab.workspace.difference'
+        86: 'waterLab.workspace.exact'
+        87: 'waterLab.workspace.hardness'
+        88: 'waterLab.workspace.history'
+        89: 'waterLab.workspace.hydroAdvice'
+        90: 'waterLab.workspace.independent'
+        91: 'waterLab.workspace.indices'
+        92: 'waterLab.workspace.ions'
+        93: 'waterLab.workspace.ionsTitle'
+        94: 'waterLab.workspace.iwqi'
+        95: 'waterLab.workspace.kelly_ratio'
+        96: 'waterLab.workspace.magnesium_hazard_percent'
+        97: 'waterLab.workspace.micro'
+        98: 'waterLab.workspace.missing'
+        99: 'waterLab.workspace.missingFields'
+        100: 'waterLab.workspace.newTest'
+        101: 'waterLab.workspace.noCompare'
+        102: 'waterLab.workspace.noSample'
+        103: 'waterLab.workspace.not_applicable'
+        104: 'waterLab.workspace.other'
+        105: 'waterLab.workspace.outside_domain'
+        106: 'waterLab.workspace.overview'
+        107: 'waterLab.workspace.pdf'
+        108: 'waterLab.workspace.pdfError'
+        109: 'waterLab.workspace.piper'
+        110: 'waterLab.workspace.recommendation'
+        111: 'waterLab.workspace.report'
+        112: 'waterLab.workspace.reported_alkalinity_as_CaCO3'
+        113: 'waterLab.workspace.salinityAdvice'
+        114: 'waterLab.workspace.sample'
+        115: 'waterLab.workspace.samples'
+        116: 'waterLab.workspace.sodiumAdvice'
+        117: 'waterLab.workspace.sodium_percent_including_K'
+        118: 'waterLab.workspace.source'
+        119: 'waterLab.workspace.sourceUnknown'
+        120: 'waterLab.workspace.sources'
+        121: 'waterLab.workspace.stiff'
+        122: 'waterLab.workspace.traceAdvice'
+        123: 'waterLab.workspace.ussl'
+        124: 'waterLab.workspace.usslGraph'
+        125: 'waterLab.workspace.viewReport'
+    2:
+      locale: 'de'
+      keys:
+        0: 'waterLab.caption.about'
+        1: 'waterLab.caption.alkaline'
+        2: 'waterLab.caption.alkalineAdvice'
+        3: 'waterLab.caption.alkalinity'
+        4: 'waterLab.caption.allEvidence'
+        5: 'waterLab.caption.allRisks'
+        6: 'waterLab.caption.analyze'
+        7: 'waterLab.caption.avgEcShort'
+        8: 'waterLab.caption.avgPhShort'
+        9: 'waterLab.caption.caution'
+        10: 'waterLab.caption.classificationTitle'
+        11: 'waterLab.caption.compareSamples'
+        12: 'waterLab.caption.defaultUse'
+        13: 'waterLab.caption.evidenceRanges'
+        14: 'waterLab.caption.firstSample'
+        15: 'waterLab.caption.high'
+        16: 'waterLab.caption.hydroDiagrams'
+        17: 'waterLab.caption.intendedUse'
+        18: 'waterLab.caption.ionsMg'
+        19: 'waterLab.caption.keyAnalytes'
+        20: 'waterLab.caption.labSettings'
+        21: 'waterLab.caption.low'
+        22: 'waterLab.caption.mainIons'
+        23: 'waterLab.caption.managementTarget'
+        24: 'waterLab.caption.measuredTrend'
+        25: 'waterLab.caption.measuredValue'
+        26: 'waterLab.caption.medium'
+        27: 'waterLab.caption.missingIonNote'
+        28: 'waterLab.caption.newWaterTest'
+        29: 'waterLab.caption.noSavedSamples'
+        30: 'waterLab.caption.openCharts'
+        31: 'waterLab.caption.outsideScale'
+        32: 'waterLab.caption.phAlkaline'
+        33: 'waterLab.caption.phAlkalineAdvice'
+        34: 'waterLab.caption.phCaution'
+        35: 'waterLab.caption.phEnter'
+        36: 'waterLab.caption.phGuidance'
+        37: 'waterLab.caption.phNote'
+        38: 'waterLab.caption.phOptimal'
+        39: 'waterLab.caption.phTarget'
+        40: 'waterLab.caption.precision'
+        41: 'waterLab.caption.print'
+        42: 'waterLab.caption.qualityNote'
+        43: 'waterLab.caption.qualityTitle'
+        44: 'waterLab.caption.reviewAcidity'
+        45: 'waterLab.caption.saltHazard'
+        46: 'waterLab.caption.sampleId'
+        47: 'waterLab.caption.sampleInfo'
+        48: 'waterLab.caption.samplesShort'
+        49: 'waterLab.caption.saveSample'
+        50: 'waterLab.caption.saveSettings'
+        51: 'waterLab.caption.scientificReport'
+        52: 'waterLab.caption.searchSamples'
+        53: 'waterLab.caption.sodiumHazard'
+        54: 'waterLab.caption.sourceNeeded'
+        55: 'waterLab.caption.sourcesShort'
+        56: 'waterLab.caption.stiffTitle'
+        57: 'waterLab.caption.subtitle'
+        58: 'waterLab.caption.trendNote'
+        59: 'waterLab.caption.usslNote'
+        60: 'waterLab.caption.veryHigh'
+        61: 'waterLab.caption.viewReport'
+        62: 'waterLab.workspace.H2S'
+        63: 'waterLab.workspace.HR'
+        64: 'waterLab.workspace.KH_as_CaCO3'
+        65: 'waterLab.workspace.LR'
+        66: 'waterLab.workspace.MR'
+        67: 'waterLab.workspace.NR'
+        68: 'waterLab.workspace.SR'
+        69: 'waterLab.workspace.analysis'
+        70: 'waterLab.workspace.anion'
+        71: 'waterLab.workspace.avgEC'
+        72: 'waterLab.workspace.avgPH'
+        73: 'waterLab.workspace.bacteria'
+        74: 'waterLab.workspace.balance'
+        75: 'waterLab.workspace.basic'
+        76: 'waterLab.workspace.bounded'
+        77: 'waterLab.workspace.carbonate_alkalinity_as_CaCO3'
+        78: 'waterLab.workspace.cation'
+        79: 'waterLab.workspace.charts'
+        80: 'waterLab.workspace.clogAdvice'
+        81: 'waterLab.workspace.clogging'
+        82: 'waterLab.workspace.compare'
+        83: 'waterLab.workspace.compareWith'
+        84: 'waterLab.workspace.date'
+        85: 'waterLab.workspace.difference'
+        86: 'waterLab.workspace.exact'
+        87: 'waterLab.workspace.hardness'
+        88: 'waterLab.workspace.history'
+        89: 'waterLab.workspace.hydroAdvice'
+        90: 'waterLab.workspace.independent'
+        91: 'waterLab.workspace.indices'
+        92: 'waterLab.workspace.ions'
+        93: 'waterLab.workspace.ionsTitle'
+        94: 'waterLab.workspace.iwqi'
+        95: 'waterLab.workspace.kelly_ratio'
+        96: 'waterLab.workspace.magnesium_hazard_percent'
+        97: 'waterLab.workspace.micro'
+        98: 'waterLab.workspace.missing'
+        99: 'waterLab.workspace.missingFields'
+        100: 'waterLab.workspace.newTest'
+        101: 'waterLab.workspace.noCompare'
+        102: 'waterLab.workspace.noSample'
+        103: 'waterLab.workspace.not_applicable'
+        104: 'waterLab.workspace.other'
+        105: 'waterLab.workspace.outside_domain'
+        106: 'waterLab.workspace.overview'
+        107: 'waterLab.workspace.pdf'
+        108: 'waterLab.workspace.pdfError'
+        109: 'waterLab.workspace.piper'
+        110: 'waterLab.workspace.recommendation'
+        111: 'waterLab.workspace.report'
+        112: 'waterLab.workspace.reported_alkalinity_as_CaCO3'
+        113: 'waterLab.workspace.salinityAdvice'
+        114: 'waterLab.workspace.sample'
+        115: 'waterLab.workspace.samples'
+        116: 'waterLab.workspace.sodiumAdvice'
+        117: 'waterLab.workspace.sodium_percent_including_K'
+        118: 'waterLab.workspace.source'
+        119: 'waterLab.workspace.sourceUnknown'
+        120: 'waterLab.workspace.sources'
+        121: 'waterLab.workspace.stiff'
+        122: 'waterLab.workspace.traceAdvice'
+        123: 'waterLab.workspace.ussl'
+        124: 'waterLab.workspace.usslGraph'
+        125: 'waterLab.workspace.viewReport'
+    3:
+      locale: 'es'
+      keys:
+        0: 'waterLab.caption.about'
+        1: 'waterLab.caption.alkaline'
+        2: 'waterLab.caption.alkalineAdvice'
+        3: 'waterLab.caption.alkalinity'
+        4: 'waterLab.caption.allEvidence'
+        5: 'waterLab.caption.allRisks'
+        6: 'waterLab.caption.analyze'
+        7: 'waterLab.caption.avgEcShort'
+        8: 'waterLab.caption.avgPhShort'
+        9: 'waterLab.caption.caution'
+        10: 'waterLab.caption.classificationTitle'
+        11: 'waterLab.caption.compareSamples'
+        12: 'waterLab.caption.defaultUse'
+        13: 'waterLab.caption.evidenceRanges'
+        14: 'waterLab.caption.firstSample'
+        15: 'waterLab.caption.high'
+        16: 'waterLab.caption.hydroDiagrams'
+        17: 'waterLab.caption.intendedUse'
+        18: 'waterLab.caption.ionsMg'
+        19: 'waterLab.caption.keyAnalytes'
+        20: 'waterLab.caption.labSettings'
+        21: 'waterLab.caption.low'
+        22: 'waterLab.caption.mainIons'
+        23: 'waterLab.caption.managementTarget'
+        24: 'waterLab.caption.measuredTrend'
+        25: 'waterLab.caption.measuredValue'
+        26: 'waterLab.caption.medium'
+        27: 'waterLab.caption.missingIonNote'
+        28: 'waterLab.caption.newWaterTest'
+        29: 'waterLab.caption.noSavedSamples'
+        30: 'waterLab.caption.openCharts'
+        31: 'waterLab.caption.outsideScale'
+        32: 'waterLab.caption.phAlkaline'
+        33: 'waterLab.caption.phAlkalineAdvice'
+        34: 'waterLab.caption.phCaution'
+        35: 'waterLab.caption.phEnter'
+        36: 'waterLab.caption.phGuidance'
+        37: 'waterLab.caption.phNote'
+        38: 'waterLab.caption.phOptimal'
+        39: 'waterLab.caption.phTarget'
+        40: 'waterLab.caption.precision'
+        41: 'waterLab.caption.print'
+        42: 'waterLab.caption.qualityNote'
+        43: 'waterLab.caption.qualityTitle'
+        44: 'waterLab.caption.reviewAcidity'
+        45: 'waterLab.caption.saltHazard'
+        46: 'waterLab.caption.sampleId'
+        47: 'waterLab.caption.sampleInfo'
+        48: 'waterLab.caption.samplesShort'
+        49: 'waterLab.caption.saveSample'
+        50: 'waterLab.caption.saveSettings'
+        51: 'waterLab.caption.scientificReport'
+        52: 'waterLab.caption.searchSamples'
+        53: 'waterLab.caption.sodiumHazard'
+        54: 'waterLab.caption.sourceNeeded'
+        55: 'waterLab.caption.sourcesShort'
+        56: 'waterLab.caption.stiffTitle'
+        57: 'waterLab.caption.subtitle'
+        58: 'waterLab.caption.trendNote'
+        59: 'waterLab.caption.usslNote'
+        60: 'waterLab.caption.veryHigh'
+        61: 'waterLab.caption.viewReport'
+        62: 'waterLab.workspace.H2S'
+        63: 'waterLab.workspace.HR'
+        64: 'waterLab.workspace.KH_as_CaCO3'
+        65: 'waterLab.workspace.LR'
+        66: 'waterLab.workspace.MR'
+        67: 'waterLab.workspace.NR'
+        68: 'waterLab.workspace.SR'
+        69: 'waterLab.workspace.analysis'
+        70: 'waterLab.workspace.anion'
+        71: 'waterLab.workspace.avgEC'
+        72: 'waterLab.workspace.avgPH'
+        73: 'waterLab.workspace.bacteria'
+        74: 'waterLab.workspace.balance'
+        75: 'waterLab.workspace.basic'
+        76: 'waterLab.workspace.bounded'
+        77: 'waterLab.workspace.carbonate_alkalinity_as_CaCO3'
+        78: 'waterLab.workspace.cation'
+        79: 'waterLab.workspace.charts'
+        80: 'waterLab.workspace.clogAdvice'
+        81: 'waterLab.workspace.clogging'
+        82: 'waterLab.workspace.compare'
+        83: 'waterLab.workspace.compareWith'
+        84: 'waterLab.workspace.date'
+        85: 'waterLab.workspace.difference'
+        86: 'waterLab.workspace.exact'
+        87: 'waterLab.workspace.hardness'
+        88: 'waterLab.workspace.history'
+        89: 'waterLab.workspace.hydroAdvice'
+        90: 'waterLab.workspace.independent'
+        91: 'waterLab.workspace.indices'
+        92: 'waterLab.workspace.ions'
+        93: 'waterLab.workspace.ionsTitle'
+        94: 'waterLab.workspace.iwqi'
+        95: 'waterLab.workspace.kelly_ratio'
+        96: 'waterLab.workspace.magnesium_hazard_percent'
+        97: 'waterLab.workspace.micro'
+        98: 'waterLab.workspace.missing'
+        99: 'waterLab.workspace.missingFields'
+        100: 'waterLab.workspace.newTest'
+        101: 'waterLab.workspace.noCompare'
+        102: 'waterLab.workspace.noSample'
+        103: 'waterLab.workspace.not_applicable'
+        104: 'waterLab.workspace.other'
+        105: 'waterLab.workspace.outside_domain'
+        106: 'waterLab.workspace.overview'
+        107: 'waterLab.workspace.pdf'
+        108: 'waterLab.workspace.pdfError'
+        109: 'waterLab.workspace.piper'
+        110: 'waterLab.workspace.recommendation'
+        111: 'waterLab.workspace.report'
+        112: 'waterLab.workspace.reported_alkalinity_as_CaCO3'
+        113: 'waterLab.workspace.salinityAdvice'
+        114: 'waterLab.workspace.sample'
+        115: 'waterLab.workspace.samples'
+        116: 'waterLab.workspace.sodiumAdvice'
+        117: 'waterLab.workspace.sodium_percent_including_K'
+        118: 'waterLab.workspace.source'
+        119: 'waterLab.workspace.sourceUnknown'
+        120: 'waterLab.workspace.sources'
+        121: 'waterLab.workspace.stiff'
+        122: 'waterLab.workspace.traceAdvice'
+        123: 'waterLab.workspace.ussl'
+        124: 'waterLab.workspace.usslGraph'
+        125: 'waterLab.workspace.viewReport'
+    4:
+      locale: 'nl'
+      keys:
+        0: 'waterLab.caption.about'
+        1: 'waterLab.caption.alkaline'
+        2: 'waterLab.caption.alkalineAdvice'
+        3: 'waterLab.caption.alkalinity'
+        4: 'waterLab.caption.allEvidence'
+        5: 'waterLab.caption.allRisks'
+        6: 'waterLab.caption.analyze'
+        7: 'waterLab.caption.avgEcShort'
+        8: 'waterLab.caption.avgPhShort'
+        9: 'waterLab.caption.caution'
+        10: 'waterLab.caption.classificationTitle'
+        11: 'waterLab.caption.compareSamples'
+        12: 'waterLab.caption.defaultUse'
+        13: 'waterLab.caption.evidenceRanges'
+        14: 'waterLab.caption.firstSample'
+        15: 'waterLab.caption.high'
+        16: 'waterLab.caption.hydroDiagrams'
+        17: 'waterLab.caption.intendedUse'
+        18: 'waterLab.caption.ionsMg'
+        19: 'waterLab.caption.keyAnalytes'
+        20: 'waterLab.caption.labSettings'
+        21: 'waterLab.caption.low'
+        22: 'waterLab.caption.mainIons'
+        23: 'waterLab.caption.managementTarget'
+        24: 'waterLab.caption.measuredTrend'
+        25: 'waterLab.caption.measuredValue'
+        26: 'waterLab.caption.medium'
+        27: 'waterLab.caption.missingIonNote'
+        28: 'waterLab.caption.newWaterTest'
+        29: 'waterLab.caption.noSavedSamples'
+        30: 'waterLab.caption.openCharts'
+        31: 'waterLab.caption.outsideScale'
+        32: 'waterLab.caption.phAlkaline'
+        33: 'waterLab.caption.phAlkalineAdvice'
+        34: 'waterLab.caption.phCaution'
+        35: 'waterLab.caption.phEnter'
+        36: 'waterLab.caption.phGuidance'
+        37: 'waterLab.caption.phNote'
+        38: 'waterLab.caption.phOptimal'
+        39: 'waterLab.caption.phTarget'
+        40: 'waterLab.caption.precision'
+        41: 'waterLab.caption.print'
+        42: 'waterLab.caption.qualityNote'
+        43: 'waterLab.caption.qualityTitle'
+        44: 'waterLab.caption.reviewAcidity'
+        45: 'waterLab.caption.saltHazard'
+        46: 'waterLab.caption.sampleId'
+        47: 'waterLab.caption.sampleInfo'
+        48: 'waterLab.caption.samplesShort'
+        49: 'waterLab.caption.saveSample'
+        50: 'waterLab.caption.saveSettings'
+        51: 'waterLab.caption.scientificReport'
+        52: 'waterLab.caption.searchSamples'
+        53: 'waterLab.caption.sodiumHazard'
+        54: 'waterLab.caption.sourceNeeded'
+        55: 'waterLab.caption.sourcesShort'
+        56: 'waterLab.caption.stiffTitle'
+        57: 'waterLab.caption.subtitle'
+        58: 'waterLab.caption.trendNote'
+        59: 'waterLab.caption.usslNote'
+        60: 'waterLab.caption.veryHigh'
+        61: 'waterLab.caption.viewReport'
+        62: 'waterLab.workspace.H2S'
+        63: 'waterLab.workspace.HR'
+        64: 'waterLab.workspace.KH_as_CaCO3'
+        65: 'waterLab.workspace.LR'
+        66: 'waterLab.workspace.MR'
+        67: 'waterLab.workspace.NR'
+        68: 'waterLab.workspace.SR'
+        69: 'waterLab.workspace.analysis'
+        70: 'waterLab.workspace.anion'
+        71: 'waterLab.workspace.avgEC'
+        72: 'waterLab.workspace.avgPH'
+        73: 'waterLab.workspace.bacteria'
+        74: 'waterLab.workspace.balance'
+        75: 'waterLab.workspace.basic'
+        76: 'waterLab.workspace.bounded'
+        77: 'waterLab.workspace.carbonate_alkalinity_as_CaCO3'
+        78: 'waterLab.workspace.cation'
+        79: 'waterLab.workspace.charts'
+        80: 'waterLab.workspace.clogAdvice'
+        81: 'waterLab.workspace.clogging'
+        82: 'waterLab.workspace.compare'
+        83: 'waterLab.workspace.compareWith'
+        84: 'waterLab.workspace.date'
+        85: 'waterLab.workspace.difference'
+        86: 'waterLab.workspace.exact'
+        87: 'waterLab.workspace.hardness'
+        88: 'waterLab.workspace.history'
+        89: 'waterLab.workspace.hydroAdvice'
+        90: 'waterLab.workspace.independent'
+        91: 'waterLab.workspace.indices'
+        92: 'waterLab.workspace.ions'
+        93: 'waterLab.workspace.ionsTitle'
+        94: 'waterLab.workspace.iwqi'
+        95: 'waterLab.workspace.kelly_ratio'
+        96: 'waterLab.workspace.magnesium_hazard_percent'
+        97: 'waterLab.workspace.micro'
+        98: 'waterLab.workspace.missing'
+        99: 'waterLab.workspace.missingFields'
+        100: 'waterLab.workspace.newTest'
+        101: 'waterLab.workspace.noCompare'
+        102: 'waterLab.workspace.noSample'
+        103: 'waterLab.workspace.not_applicable'
+        104: 'waterLab.workspace.other'
+        105: 'waterLab.workspace.outside_domain'
+        106: 'waterLab.workspace.overview'
+        107: 'waterLab.workspace.pdf'
+        108: 'waterLab.workspace.pdfError'
+        109: 'waterLab.workspace.piper'
+        110: 'waterLab.workspace.recommendation'
+        111: 'waterLab.workspace.report'
+        112: 'waterLab.workspace.reported_alkalinity_as_CaCO3'
+        113: 'waterLab.workspace.salinityAdvice'
+        114: 'waterLab.workspace.sample'
+        115: 'waterLab.workspace.samples'
+        116: 'waterLab.workspace.sodiumAdvice'
+        117: 'waterLab.workspace.sodium_percent_including_K'
+        118: 'waterLab.workspace.source'
+        119: 'waterLab.workspace.sourceUnknown'
+        120: 'waterLab.workspace.sources'
+        121: 'waterLab.workspace.stiff'
+        122: 'waterLab.workspace.traceAdvice'
+        123: 'waterLab.workspace.ussl'
+        124: 'waterLab.workspace.usslGraph'
+        125: 'waterLab.workspace.viewReport'
+    5:
+      locale: 'zh'
+      keys:
+        0: 'waterLab.caption.about'
+        1: 'waterLab.caption.alkaline'
+        2: 'waterLab.caption.alkalineAdvice'
+        3: 'waterLab.caption.alkalinity'
+        4: 'waterLab.caption.allEvidence'
+        5: 'waterLab.caption.allRisks'
+        6: 'waterLab.caption.analyze'
+        7: 'waterLab.caption.avgEcShort'
+        8: 'waterLab.caption.avgPhShort'
+        9: 'waterLab.caption.caution'
+        10: 'waterLab.caption.classificationTitle'
+        11: 'waterLab.caption.compareSamples'
+        12: 'waterLab.caption.defaultUse'
+        13: 'waterLab.caption.evidenceRanges'
+        14: 'waterLab.caption.firstSample'
+        15: 'waterLab.caption.high'
+        16: 'waterLab.caption.hydroDiagrams'
+        17: 'waterLab.caption.intendedUse'
+        18: 'waterLab.caption.ionsMg'
+        19: 'waterLab.caption.keyAnalytes'
+        20: 'waterLab.caption.labSettings'
+        21: 'waterLab.caption.low'
+        22: 'waterLab.caption.mainIons'
+        23: 'waterLab.caption.managementTarget'
+        24: 'waterLab.caption.measuredTrend'
+        25: 'waterLab.caption.measuredValue'
+        26: 'waterLab.caption.medium'
+        27: 'waterLab.caption.missingIonNote'
+        28: 'waterLab.caption.newWaterTest'
+        29: 'waterLab.caption.noSavedSamples'
+        30: 'waterLab.caption.openCharts'
+        31: 'waterLab.caption.outsideScale'
+        32: 'waterLab.caption.phAlkaline'
+        33: 'waterLab.caption.phAlkalineAdvice'
+        34: 'waterLab.caption.phCaution'
+        35: 'waterLab.caption.phEnter'
+        36: 'waterLab.caption.phGuidance'
+        37: 'waterLab.caption.phNote'
+        38: 'waterLab.caption.phOptimal'
+        39: 'waterLab.caption.phTarget'
+        40: 'waterLab.caption.precision'
+        41: 'waterLab.caption.print'
+        42: 'waterLab.caption.qualityNote'
+        43: 'waterLab.caption.qualityTitle'
+        44: 'waterLab.caption.reviewAcidity'
+        45: 'waterLab.caption.saltHazard'
+        46: 'waterLab.caption.sampleId'
+        47: 'waterLab.caption.sampleInfo'
+        48: 'waterLab.caption.samplesShort'
+        49: 'waterLab.caption.saveSample'
+        50: 'waterLab.caption.saveSettings'
+        51: 'waterLab.caption.scientificReport'
+        52: 'waterLab.caption.searchSamples'
+        53: 'waterLab.caption.sodiumHazard'
+        54: 'waterLab.caption.sourceNeeded'
+        55: 'waterLab.caption.sourcesShort'
+        56: 'waterLab.caption.stiffTitle'
+        57: 'waterLab.caption.subtitle'
+        58: 'waterLab.caption.trendNote'
+        59: 'waterLab.caption.usslNote'
+        60: 'waterLab.caption.veryHigh'
+        61: 'waterLab.caption.viewReport'
+        62: 'waterLab.workspace.H2S'
+        63: 'waterLab.workspace.HR'
+        64: 'waterLab.workspace.KH_as_CaCO3'
+        65: 'waterLab.workspace.LR'
+        66: 'waterLab.workspace.MR'
+        67: 'waterLab.workspace.NR'
+        68: 'waterLab.workspace.SR'
+        69: 'waterLab.workspace.analysis'
+        70: 'waterLab.workspace.anion'
+        71: 'waterLab.workspace.avgEC'
+        72: 'waterLab.workspace.avgPH'
+        73: 'waterLab.workspace.bacteria'
+        74: 'waterLab.workspace.balance'
+        75: 'waterLab.workspace.basic'
+        76: 'waterLab.workspace.bounded'
+        77: 'waterLab.workspace.carbonate_alkalinity_as_CaCO3'
+        78: 'waterLab.workspace.cation'
+        79: 'waterLab.workspace.charts'
+        80: 'waterLab.workspace.clogAdvice'
+        81: 'waterLab.workspace.clogging'
+        82: 'waterLab.workspace.compare'
+        83: 'waterLab.workspace.compareWith'
+        84: 'waterLab.workspace.date'
+        85: 'waterLab.workspace.difference'
+        86: 'waterLab.workspace.exact'
+        87: 'waterLab.workspace.hardness'
+        88: 'waterLab.workspace.history'
+        89: 'waterLab.workspace.hydroAdvice'
+        90: 'waterLab.workspace.independent'
+        91: 'waterLab.workspace.indices'
+        92: 'waterLab.workspace.ions'
+        93: 'waterLab.workspace.ionsTitle'
+        94: 'waterLab.workspace.iwqi'
+        95: 'waterLab.workspace.kelly_ratio'
+        96: 'waterLab.workspace.magnesium_hazard_percent'
+        97: 'waterLab.workspace.micro'
+        98: 'waterLab.workspace.missing'
+        99: 'waterLab.workspace.missingFields'
+        100: 'waterLab.workspace.newTest'
+        101: 'waterLab.workspace.noCompare'
+        102: 'waterLab.workspace.noSample'
+        103: 'waterLab.workspace.not_applicable'
+        104: 'waterLab.workspace.other'
+        105: 'waterLab.workspace.outside_domain'
+        106: 'waterLab.workspace.overview'
+        107: 'waterLab.workspace.pdf'
+        108: 'waterLab.workspace.pdfError'
+        109: 'waterLab.workspace.piper'
+        110: 'waterLab.workspace.recommendation'
+        111: 'waterLab.workspace.report'
+        112: 'waterLab.workspace.reported_alkalinity_as_CaCO3'
+        113: 'waterLab.workspace.salinityAdvice'
+        114: 'waterLab.workspace.sample'
+        115: 'waterLab.workspace.samples'
+        116: 'waterLab.workspace.sodiumAdvice'
+        117: 'waterLab.workspace.sodium_percent_including_K'
+        118: 'waterLab.workspace.source'
+        119: 'waterLab.workspace.sourceUnknown'
+        120: 'waterLab.workspace.sources'
+        121: 'waterLab.workspace.stiff'
+        122: 'waterLab.workspace.traceAdvice'
+        123: 'waterLab.workspace.ussl'
+        124: 'waterLab.workspace.usslGraph'
+        125: 'waterLab.workspace.viewReport'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/v8work/tests/frontend/workspace_bindings.test.mjs:45:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: complete shared translation catalogs contain nonblank messages for every reference key
+ok 290 - complete shared translation catalogs contain nonblank messages for every reference key
+  ---
+  duration_ms: 1.102814
+  type: 'test'
+  ...
+1..290
+# tests 290
+# suites 0
+# pass 259
+# fail 31
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3012.06833

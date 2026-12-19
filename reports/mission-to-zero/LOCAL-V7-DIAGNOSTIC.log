@@ -1,0 +1,387 @@
+TAP version 13
+# Subtest: solver history summaries follow current volume units and retain compact NPK targets
+not ok 1 - solver history summaries follow current volume units and retain compact NPK targets
+  ---
+  duration_ms: 2.323905
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/solver_history.test.mjs:17:1'
+  failureType: 'testCodeFailure'
+  error: 'units.setVolumeUnit is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/solver_history.test.mjs:29:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: printable solver history uses stored fertilizer kinds and canonical calculation data
+ok 2 - printable solver history uses stored fertilizer kinds and canonical calculation data
+  ---
+  duration_ms: 3.905078
+  type: 'test'
+  ...
+# Subtest: solver printout distinguishes missing and provisional EC from measured zero
+ok 3 - solver printout distinguishes missing and provisional EC from measured zero
+  ---
+  duration_ms: 1.130005
+  type: 'test'
+  ...
+# Subtest: solver history hover preview is a bounded excerpt with a dialog hint
+ok 4 - solver history hover preview is a bounded excerpt with a dialog hint
+  ---
+  duration_ms: 0.253796
+  type: 'test'
+  ...
+# Subtest: manual report override never changes the dose or unlocks unverified stock instructions
+ok 5 - manual report override never changes the dose or unlocks unverified stock instructions
+  ---
+  duration_ms: 8.842588
+  type: 'test'
+  ...
+# Subtest: independent farmer report excludes retired external laboratory annotations
+ok 6 - independent farmer report excludes retired external laboratory annotations
+  ---
+  duration_ms: 0.757903
+  type: 'test'
+  ...
+# Subtest: farmer report reserves executable status for verified targets and an approved exportable delivery plan
+ok 7 - farmer report reserves executable status for verified targets and an approved exportable delivery plan
+  ---
+  duration_ms: 3.48073
+  type: 'test'
+  ...
+# Subtest: structured farmer report retains archived material units, unverified bounds and translated blocking reasons
+not ok 8 - structured farmer report retains archived material units, unverified bounds and translated blocking reasons
+  ---
+  duration_ms: 1.921708
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/solver_history.test.mjs:196:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'rows')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/solver_history.test.mjs:212:60)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: stock clipboard uses aligned doses and keeps preparation water in the instructions
+not ok 9 - stock clipboard uses aligned doses and keeps preparation water in the instructions
+  ---
+  duration_ms: 1.764806
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:12:1'
+  failureType: 'testCodeFailure'
+  error: 'units.setSolidDoseUnit is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:15:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: stock solubility presents API evidence and missing limits without inventing values
+not ok 10 - stock solubility presents API evidence and missing limits without inventing values
+  ---
+  duration_ms: 0.484948
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:51:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    stockSolubilityDetails (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:93:6)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:52:35)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: stock headroom labels distinguish tank mass, evidence kind and interpolation
+not ok 11 - stock headroom labels distinguish tank mass, evidence kind and interpolation
+  ---
+  duration_ms: 0.233196
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:72:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    stockSolubilityDetails (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:93:6)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:73:35)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: historical reference warning explicitly identifies absent preparation-water evidence
+not ok 12 - historical reference warning explicitly identifies absent preparation-water evidence
+  ---
+  duration_ms: 0.192215
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:86:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    stockSolubilityDetails (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:93:6)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:87:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: analogue relationship and source limitations appear even without numeric limits
+not ok 13 - analogue relationship and source limitations appear even without numeric limits
+  ---
+  duration_ms: 0.2154
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:97:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    stockSolubilityDetails (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:93:6)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:98:35)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unresolved volume basis retains raw value and explicitly lists both missing source inputs
+not ok 14 - unresolved volume basis retains raw value and explicitly lists both missing source inputs
+  ---
+  duration_ms: 0.179986
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:108:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    stockSolubilityDetails (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:93:6)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:109:35)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: stock preparation recommendation is separate from saturation
+not ok 15 - stock preparation recommendation is separate from saturation
+  ---
+  duration_ms: 0.255439
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:121:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    stockSolubilityDetails (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:93:6)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:122:35)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: liquid mass and qualified temperature coverage are displayed separately from saturation
+not ok 16 - liquid mass and qualified temperature coverage are displayed separately from saturation
+  ---
+  duration_ms: 0.18876
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:133:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    stockSolubilityDetails (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:93:6)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:134:35)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: acid comparison clipboard separates existing water excess from acid contribution and marks lower bounds
+not ok 17 - acid comparison clipboard separates existing water excess from acid contribution and marks lower bounds
+  ---
+  duration_ms: 0.803381
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:146:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    buildStockClipboardText (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:246:18)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:165:17)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: blocked stock preparation retains diagnostic acid advice without export instructions
+not ok 18 - blocked stock preparation retains diagnostic acid advice without export instructions
+  ---
+  duration_ms: 0.823781
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:176:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:208:12
+    Array.map (<anonymous>)
+    preparationSummaryLines (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:206:5)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:185:22)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+  ...
+# Subtest: preparation sheet preserves measured-data gaps, zero and partial EC coverage
+not ok 19 - preparation sheet preserves measured-data gaps, zero and partial EC coverage
+  ---
+  duration_ms: 0.49254
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:190:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    finalSolutionLines (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:185:14)
+    preparationSummaryLines (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:201:25)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:195:17)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: preparation reports all additive volume components and never replaces an unknown with zero
+not ok 20 - preparation reports all additive volume components and never replaces an unknown with zero
+  ---
+  duration_ms: 0.230421
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:204:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:208:12
+    Array.map (<anonymous>)
+    preparationSummaryLines (file:///tmp/v7/frontend/app/nutrition/stock_report_model.js:206:5)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:208:17)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+  ...
+# Subtest: manual EC report retains zero, separates estimates and hides stale observations
+not ok 21 - manual EC report retains zero, separates estimates and hides stale observations
+  ---
+  duration_ms: 0.179135
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/stocks.test.mjs:219:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    t (file:///tmp/v7/tests/frontend/stocks.test.mjs:10:41)
+    TestContext.<anonymous> (file:///tmp/v7/tests/frontend/stocks.test.mjs:222:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: stock numeric drafts distinguish blank, zero, Persian numerals and malformed input
+ok 22 - stock numeric drafts distinguish blank, zero, Persian numerals and malformed input
+  ---
+  duration_ms: 1.383681
+  type: 'test'
+  ...
+# node:internal/modules/esm/resolve:275
+#     throw new ERR_MODULE_NOT_FOUND(
+#           ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/v7/frontend/app/water/report_text_pdf.js' imported from /tmp/v7/tests/frontend/water_lab_analytics.test.mjs
+#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+#     at moduleResolve (node:internal/modules/esm/resolve:860:10)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file:///tmp/v7/frontend/app/water/report_text_pdf.js'
+# }
+# Node.js v22.16.0
+# Subtest: tests/frontend/water_lab_analytics.test.mjs
+not ok 3 - tests/frontend/water_lab_analytics.test.mjs
+  ---
+  duration_ms: 781.949421
+  type: 'test'
+  location: '/tmp/v7/tests/frontend/water_lab_analytics.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 7
+# fail 16
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 935.298286

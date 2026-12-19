@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyEquipmentCalibration } from "../../frontend/app/industrial/injection_draft_view.js";
 
 import { commitEquipmentProfile, equipmentProfileCurrent, readEquipmentProfiles, equipmentNumericDraft, requiredEquipmentNumber } from "../../frontend/app/industrial/equipment_profile_view.js";
 
@@ -62,19 +61,8 @@ test("C9 corrupted storage and unavailable exclusion cannot overwrite records", 
   assert.equal(options.storage.getItem(key), null);
 });
 
-test("C9 declared calibration never infers actual operating pressure or inventory", () => {
-  const profile = { pumps: { A: { min_flow_l_per_h: 5, max_flow_l_per_h: 100, calibrated_pressure_bar: 2 } } };
-  const expected = { ...profile.pumps.A, available_liters: 20 };
-  const selected = applyEquipmentCalibration({ A: { available_liters: 20, operating_pressure_bar: 3 } }, null, profile, ["A", "B"]);
-  assert.deepEqual(selected, { A: expected });
-  assert.deepEqual(applyEquipmentCalibration({ A: { ...expected, operating_pressure_bar: 2 } }, profile, profile, ["A"]),
-    { A: { ...expected, operating_pressure_bar: 2 } });
-  assert.deepEqual(applyEquipmentCalibration(selected, profile, null, ["A"]), { A: { available_liters: 20 } });
-  const changed = { pumps: { A: { ...profile.pumps.A, calibrated_pressure_bar: 3 } } };
-  assert.deepEqual(applyEquipmentCalibration({ A: { ...expected, operating_pressure_bar: 2 } }, profile, changed, ["A"]),
-    { A: { ...expected, calibrated_pressure_bar: 3 } });
-});
-
+// Retired: "C9 declared calibration" exercised applyEquipmentCalibration from the removed injection_draft_view.js (injection drafts are no longer part of Industrial);
+// original kept in reports/tests/original-before-V10.
 
 test("C16 equipment storage preserves independently declared motor nameplates", async () => {
   const options = fixture();

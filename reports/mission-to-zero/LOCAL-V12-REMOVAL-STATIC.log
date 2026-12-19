@@ -1,0 +1,38 @@
+[
+ {
+  "removed": "nutrition",
+  "broken": []
+ },
+ {
+  "removed": "industrial",
+  "broken": []
+ },
+ {
+  "removed": "climate",
+  "broken": []
+ },
+ {
+  "removed": "water",
+  "broken": []
+ },
+ {
+  "removed": "soil",
+  "broken": []
+ },
+ {
+  "removed": "tissue",
+  "broken": []
+ },
+ {
+  "removed": "atlas",
+  "broken": []
+ },
+ {
+  "removed": "dashboard",
+  "broken": []
+ },
+ {
+  "removed": "settings",
+  "broken": []
+ }
+]

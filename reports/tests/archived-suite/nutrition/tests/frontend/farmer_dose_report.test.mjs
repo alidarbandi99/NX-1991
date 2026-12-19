@@ -1,8 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { farmerDoseLines } from "../../frontend/app/nutrition/solver_printable.js";
-import { createUnitService } from "../../frontend/app/units.js";
-import { practicalMassParts } from "../../frontend/app/formatting.js";
+import { createDisplayUnits } from "../../frontend/app/units.js";
+import { createRecipeUnits } from "../../frontend/app/nutrition/recipe_units.js";
+// The former combined unit service is now the shared display units composed with the nutrition recipe units.
+const createUnitService = () => {
+  const display = createDisplayUnits();
+  const recipe = createRecipeUnits(display);
+  const service = Object.defineProperties({}, Object.getOwnPropertyDescriptors(display));
+  for (const key of Object.keys(recipe)) {
+    if (!(key in service) || typeof recipe[key] === "function") Object.defineProperty(service, key, { value: recipe[key], enumerable: true });
+  }
+  for (const key of ["volumeUnit", "solidDoseUnit", "liquidDoseUnit", "volumeUnits", "massUnits", "liquidVolumeUnits"]) {
+    Object.defineProperty(service, key, { get: () => display[key], enumerable: true });
+  }
+  return service;
+};
+import { practicalMassParts } from "../../frontend/app/nutrition/nutrition_report_format.js";
 
 test("farmer dose report identifies only actual positive doses and retains the product grade and units", () => {
   const units = createUnitService();

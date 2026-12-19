@@ -1,0 +1,13 @@
+✔ private UI exposes direct, A/B and all 12 individual channels and exports only valid receipts (5.000654ms)
+✔ late receipt after topology change cannot publish or enable report (0.611355ms)
+✔ wrong readback, missing acknowledgement and authorization never become exportable (2.026004ms)
+✔ manual acid simulation rejects inconsistent response and stops on operator action (2.239888ms)
+✔ manual acid rejects a response not matching the submitted observation (0.333044ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.678232

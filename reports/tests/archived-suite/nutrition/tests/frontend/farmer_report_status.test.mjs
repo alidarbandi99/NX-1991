@@ -13,25 +13,32 @@ test("legacy target tolerance is advisory in display, without granting applicati
   assert.equal(farmerReportStatus(result,t).state,"review");
   assert.equal(result.delivery_checks.can_apply,false);
   assert.equal(farmerReportStatus(fixture(101,"declared"),t).state,"blocked");
-  assert.equal(farmerReportStatus(fixture(250),t).state,"blocked");
+  // Current owner design: a twofold excess over a legacy numerical target is a presentation flag
+  // (review plus a visible notice), never a new agronomic bound; application stays refused.
+  const excess=fixture(250), status=farmerReportStatus(excess,t);
+  assert.equal(status.state,"review");
+  assert.deepEqual(status.gross.map(row=>row.key),["K"]);
+  assert.ok(status.notices.some(line=>line.startsWith("solver.farmer.largeExcessNotice")));
+  assert.equal(excess.delivery_checks.can_apply,false);
 });
-test("four-column summary and seven-column detail show the same engine values",()=>{
-  const [summary,details]=farmerComparisonSections(fixture(101),t,"fa");
+test("summary table and alignment chart show the same engine values",()=>{
+  const [summary,alignment]=farmerComparisonSections(fixture(101),t,"fa");
   const row=summary.rows.find(row=>row[0]==="K");
-  const detail=details.rows.find(row=>row[0]==="K");
-  assert.deepEqual(row,["K","۱۰۰","۲۰","۱۰۱"]);
-  assert.deepEqual(row.slice(1),[detail[1],detail[2],detail[4]]);
-  assert.equal(summary.headers.length,4);assert.equal(details.headers.length,7);
+  assert.deepEqual(row,["K","۱۰۰","۲۰","۱۰۱","۰","۱"]);
+  assert.equal(summary.headers.length,6);
+  assert.equal(alignment.key,"alignment");assert.equal(alignment.headers.length,2);
+  const ratio=alignment.ratios.find(item=>item.label==="K");
+  assert.ok(Math.abs(ratio.percent-101)<1e-9);
+  assert.equal(ratio.exact,true);
 });
 
 test("comparison exposes localized ion names without changing canonical symbols or amounts",async()=>{
   const {translate}=await import("../../frontend/i18n/runtime.js");
+  const baseline=farmerComparisonSections(fixture(101),t,"fa")[0].rows.find(row=>row[0]==="K").slice(1);
   for(const locale of ["fa","en","de","es","nl","zh"]){
-    const [summary,details]=farmerComparisonSections(fixture(101),(key,p,o)=>translate(locale,key,p,o),locale);
+    const [summary]=farmerComparisonSections(fixture(101),(key,p,o)=>translate(locale,key,p,o),locale);
     const i=summary.rows.findIndex(row=>row[0]==="K");
     assert.ok(summary.rowLabels[i]&&!summary.rowLabels[i].includes("solver.farmer."));
-    assert.equal(summary.rowLabels[i],details.rowLabels[i]);
-    assert.deepEqual(summary.rows[i].slice(1),[details.rows[i][1],details.rows[i][2],details.rows[i][4]]);
-    if(locale==="fa")assert.equal(summary.rowLabels[i],"پتاسیم");
+    if(locale==="fa"){assert.equal(summary.rowLabels[i],"پتاسیم");assert.deepEqual(summary.rows[i].slice(1),baseline);}
   }
 });

@@ -1,25 +1,30 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { dossierSources } from "../../frontend/app/atlas/dossier_sources.js";
-import messages from "../../frontend/app/tissue/tissue_messages.js";
+import messages from "../../frontend/i18n/tissue/tissue_messages.js";
 
 const source = path => readFileSync(new URL("../../frontend/" + path, import.meta.url), "utf8");
 
-test("Atlas receives read functions only and v1 storage keys stay with their owners", () => {
-  assert.ok(Object.isFrozen(dossierSources));
-  assert.deepEqual(Object.keys(dossierSources).sort(), ["tissue", "water"]);
-  for (const read of Object.values(dossierSources)) assert.equal(typeof read, "function");
+// Current mother map (G15/G16/G17/G20): every laboratory keeps its own versioned archive key, the shell
+// does not link owner stylesheets, and Atlas holds no reader of another owner's archive.
+test("v1 storage keys stay with their owners and the shell links no owner stylesheet", () => {
   for (const [owner, keys] of Object.entries({
     water: ["waterLab.samples"], soil: ["soil.samples"], tissue: ["tissue.profiles", "tissue.diagnoses"],
   })) {
     const archive = source("app/" + owner + "/archive.js");
     assert.ok(archive.includes('"../storage.js"'));
-    for (const key of keys) assert.ok(archive.includes('"horticalc.' + key + '.v1"'));
-    const dir = new URL("../../frontend/app/" + owner + "/", import.meta.url);
-    for (const file of readdirSync(dir).filter(name => name.endsWith(".css"))) {
-      assert.equal(source("index.html").split('href="app/' + owner + "/" + file).length, 2);
-    }
+    for (const key of keys) assert.ok(archive.includes('"horticalc.' + key + '.v1"'), key);
+    assert.ok(!source("index.html").includes('href="app/' + owner + "/"), owner + " stylesheets load privately");
+  }
+});
+
+test("Atlas has no reader of the water, soil or tissue archives", () => {
+  const dir = new URL("../../frontend/app/atlas/", import.meta.url);
+  assert.ok(!readdirSync(dir).includes("dossier_sources.js"));
+  for (const file of readdirSync(dir).filter(name => name.endsWith(".js"))) {
+    const text = source("app/atlas/" + file);
+    assert.ok(!/(\.\.\/)(water|soil|tissue)\/archive\.js/.test(text), file);
+    assert.ok(!/horticalc\.(waterLab|soil|tissue)\./.test(text), file);
   }
 });
 
@@ -34,23 +39,5 @@ test("composed tissue catalogue has all six languages with matching keys and pla
     }
   }
 });
-
-test("dossier V1 snapshots are isolated and cannot mutate lab archives", t => {
-  const values = {
-    "horticalc.waterLab.samples.v1": [{id:"a", name:"A", date:"2026-04-04", measurements:{pH:7}}, {name:"bad", id:"b", measurements:[]}],
-    "horticalc.tissue.diagnoses.v1": [{name:"B", samplingDate:"2026-05-05", input:{reference_id:"ref"}}, {name:"bad", input:3}],
-  };
-  const old = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
-  Object.defineProperty(globalThis, "localStorage", { configurable:true, value:{ getItem:key => JSON.stringify(values[key]) } });
-  t.after(() => old ? Object.defineProperty(globalThis, "localStorage", old) : delete globalThis.localStorage);
-  for (const [kind, read] of Object.entries(dossierSources)) {
-    const rows = read();
-    assert.equal(rows.length, 1);
-    assert.deepEqual(Object.keys(rows[0]).sort(), ["date", "name", "snapshot"]);
-    assert.equal(rows[0].date, kind === "water" ? "2026-04-04" : "2026-05-05");
-    rows[0].snapshot.name = "changed";
-    assert.notEqual(read()[0].snapshot.name, "changed");
-  }
-  values["horticalc.waterLab.samples.v1"] = {};
-  assert.throws(dossierSources.water, /Invalid archive/);
-});
+// Retired: the "dossier V1 snapshots" case exercised atlas/dossier_sources.js, a cross-owner reader removed
+// by the mother map; original kept in reports/tests/original-before-V10.

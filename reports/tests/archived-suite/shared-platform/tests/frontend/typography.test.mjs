@@ -12,7 +12,7 @@ test("PDF reports derive their locale font from the canonical CSS tokens", () =>
   assert.match(reportFontFamily(style, true), /vazirmatn/i);
   assert.match(reportFontFamily(style, false), /inter/i);
   assert.equal(reportFontFamily({ getPropertyValue: () => "", fontFamily: "fallback" }, true), "fallback");
-  for (const path of ["report_text_pdf.js", "report_table_pdf.js"]) {
+  for (const path of ["nutrition/nutrition_report_pdf.js", "water/water_report_pdf.js", "soil/soil_report_pdf.js", "tissue/tissue_report_pdf.js", "climate/climate_report_pdf.js"]) {
     const source = readFileSync(new URL("../../frontend/app/" + path, import.meta.url), "utf8");
     assert.match(source, /loadReportTypography\(rtl\)/);
     assert.doesNotMatch(source, /ctx\.font\s*=\s*["'][^"']*(?:sans-serif|Vazirmatn|Inter)/i);
