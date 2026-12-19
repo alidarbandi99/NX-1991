@@ -1,0 +1,72 @@
+name: Plant tissue scientific acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/app/tissue/**'
+      - 'src/horticalc/tissue*'
+      - 'src/horticalc/tissue/**'
+      - 'src/horticalc/tissue/plant_tissue.py'
+      - 'api/plant_tissue/**'
+      # The browser acceptance also exercises shared startup and routing.
+      - 'frontend/app/main.js'
+      - 'frontend/app/notifications.js'
+      - 'frontend/app/shell.js'
+      - 'frontend/app/api.js'
+      - 'frontend/app/science_modules.js'
+      - 'frontend/app/climate/**'
+      - 'frontend/app/nutrition/stocks.js'
+      - 'frontend/i18n/runtime.js'
+      - 'frontend/styles/tissue-mobile.css'
+      - 'frontend/styles/tissue-atlas-skin.css'
+      - 'frontend/app/plant_tissue.js'
+      - 'frontend/app/tissue_*.js'
+      - 'frontend/index.html'
+      - 'frontend/styles/tissue-lab.css'
+      - 'frontend/i18n/tissue_messages_*.js'
+      - 'scripts/tissue_workspace_smoke.cjs'
+      - 'scripts/science_workspace_smoke.cjs'
+      - 'tests/test_frontend_browser_smoke.py'
+      - 'tests/frontend/tissue_*.test.mjs'
+      - 'frontend/i18n/tissue_messages.js'
+      - 'tests/test_tissue*'
+      - 'tests/test_plant_tissue.py'
+      - '.github/workflows/plant-tissue-acceptance.yml'
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Restore independent development tools
+        uses: ./.github/actions/restore-development-tools
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'numpy>=1.26' 'scipy>=1.11' 'PyYAML>=6' fastapi uvicorn httpx pytest 'ruff==0.17.1' 'cryptography==47.0.0' pyserial==3.5
+      - name: Execute all actual tissue regression tests
+        run: python -m pytest -ra tests/test_plant_tissue.py tests/test_tissue_diagnosis.py tests/test_tissue_balance.py
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Execute tissue visual and history regressions
+        run: node --test tests/frontend/tissue_*.test.mjs
+      - name: Install existing browser test dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Real desktop and mobile tissue workflow
+        env:
+          PYTHONPATH: src:.
+        run: |
+          export HORTICALC_BROWSER_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          python -m pytest -ra tests/test_frontend_browser_smoke.py -k tissue_workspace_smoke
+      - name: Check production and test source formatting and lint
+        run: |
+          python -m ruff format --check src/horticalc/tissue/plant_tissue.py src/horticalc/tissue/tissue_diagnosis.py src/horticalc/tissue/tissue_balance.py api/plant_tissue/__init__.py tests/test_plant_tissue.py tests/test_tissue_diagnosis.py tests/test_tissue_balance.py
+          python -m ruff check src/horticalc/tissue/plant_tissue.py src/horticalc/tissue/tissue_diagnosis.py src/horticalc/tissue/tissue_balance.py api/plant_tissue/__init__.py tests/test_plant_tissue.py tests/test_tissue_diagnosis.py tests/test_tissue_balance.py

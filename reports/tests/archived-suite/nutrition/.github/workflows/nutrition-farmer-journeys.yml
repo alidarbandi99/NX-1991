@@ -1,0 +1,65 @@
+name: 200 real farmer nutrition journeys
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/horticalc/nutrition/**'
+      - 'src/horticalc/industrial/**'
+      - 'api/**'
+      - 'frontend/app/nutrition/**'
+      - 'frontend/app/industrial/**'
+      - 'frontend/app/main.js'
+      - 'frontend/i18n/**'
+      - 'frontend/runtime/**'
+      - 'frontend/styles/**'
+      - 'frontend/index.html'
+      - 'data/**'
+      - 'tests/test_nutrition_journey_cases.py'
+      - 'scripts/nutrition_farmer_journeys.cjs'
+      - 'tests/test_frontend_browser_smoke.py'
+      - '.github/workflows/nutrition-farmer-journeys.yml'
+permissions:
+  contents: read
+jobs:
+  farmer:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Restore independent development tools
+        uses: ./.github/actions/restore-development-tools
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          python -m pip install -c constraints-release.txt PyYAML fastapi pydantic uvicorn numpy scipy cryptography pyserial pytest httpx
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Verify matrix count and independently execute ten farmer journeys
+        env:
+          PYTHONPATH: src:.
+          HORTICALC_FARMER_JOURNEY_SHARD: ${{ matrix.shard }}
+          HORTICALC_FARMER_JOURNEY_RESULTS: /tmp/farmer-journey-results
+        run: |
+          python -m pytest -q tests/test_nutrition_journey_cases.py
+          set -o pipefail
+          python -m pytest -q -s tests/test_frontend_browser_smoke.py -k nutrition_farmer_journeys | tee /tmp/farmer-journey.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: farmer-journey-shard-${{ matrix.shard }}
+          path: |
+            /tmp/farmer-journey-results/
+            /tmp/farmer-journey.log
+          if-no-files-found: warn

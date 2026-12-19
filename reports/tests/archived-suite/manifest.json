@@ -1,0 +1,3456 @@
+{
+  "source_commit": "43ddc6b43d98a2370f98a2b11fe46eb08349f4fc",
+  "source_tree": "46c2bf82196468ae0cf02d091ecef09f06219b1a",
+  "counts": {
+    "shared-platform": 63,
+    "nutrition": 385,
+    "water-lab": 7,
+    "soil": 63,
+    "atlas": 12,
+    "industrial": 20,
+    "climate": 13,
+    "dashboard": 1,
+    "settings": 2,
+    "plant-tissue": 7
+  },
+  "files": [
+    {
+      "original": "tests/__init__.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/conftest.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/conftest.py",
+      "sha": "538d2b4a5798e40ca087e38a238d26ebb88b9603",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/catalogue-evidence/agr001_bank_manifest.json",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/catalogue-evidence/agr001_bank_manifest.json",
+      "sha": "508e6cdd512ce64ab79d200dc1a14b8ead2b7bee",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/catalogue-evidence/agr001_reference_bank_review.json",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/catalogue-evidence/agr001_reference_bank_review.json",
+      "sha": "2fd60f8e301be7564046c1f3e0fd6fdcc77e62c6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/catalogue-evidence/greenhouse_catalogue_manifest.json",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/catalogue-evidence/greenhouse_catalogue_manifest.json",
+      "sha": "8dc2043a0feec88cde5c46a0453b751630d6afef",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/laboratory/irrigation-water/measurements.json",
+      "archived": "reports/tests/archived-suite/water-lab/tests/fixtures/laboratory/irrigation-water/measurements.json",
+      "sha": "8b320ef6e549af1018f28985f70e8255ac9dac84",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/laboratory/soil/measurements.json",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/laboratory/soil/measurements.json",
+      "sha": "2bb2f152523948a33a96eb00b51bc84b9bbcd944",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/fertilizers.csv",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/fertilizers.csv",
+      "sha": "5d8cdfe0b81c05ae16247d8c9ce7fa3aff74bb2d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_CORNELL_CEA2013_LETTUCE_DWC_01.yml",
+      "sha": "4118a273b0b8f50982f23cf2c45b7dc7359ca50f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS1113_PEPPER_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS1113_PEPPER_01.yml",
+      "sha": "fc07394c10df5a7ab18e78403ebcb92204a362f3",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS1113_PEPPER_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS1113_PEPPER_02.yml",
+      "sha": "94afec669507c0c1478d5ef300eaa1b9f21245a2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS787_CUCUMBER_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS787_CUCUMBER_01.yml",
+      "sha": "ba94ed2b834f605b552961a27db6b94e44ca1229",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS787_CUCUMBER_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS787_CUCUMBER_02.yml",
+      "sha": "11aef9bbbecc03adbe01cf00067b4cdaa394f72f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS787_LEAFY_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS787_LEAFY_01.yml",
+      "sha": "abfef8edda235aa14e367dd70b0d065a8129d0d0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS796_TOMATO_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS796_TOMATO_01.yml",
+      "sha": "675620a82cf83a30332ac7c45ecb847edff77439",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS796_TOMATO_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS796_TOMATO_02.yml",
+      "sha": "8de07063b252abcc3f64e090e20bfeef640fad23",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS796_TOMATO_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS796_TOMATO_03.yml",
+      "sha": "db686904fd5b9349d4f58ac88ccfe27f3ad5013d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS796_TOMATO_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS796_TOMATO_04.yml",
+      "sha": "e546b531983814436e4fa9bc42a405274f455c84",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS796_TOMATO_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_UF_HS796_TOMATO_05.yml",
+      "sha": "11fb5579c3a7db455d337ab95841ede2c49390b2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p42_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p42_Base.yml",
+      "sha": "f164b6c3fb3516986fab47f37ae83ac2ff4227c2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p43_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p43_Base.yml",
+      "sha": "98b223b448057ff76b65c560848efd45584c1d31",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p44_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p44_Base.yml",
+      "sha": "812a23bf9224aba5a4d84eca3d65627c68c7299c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p45_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p45_Base.yml",
+      "sha": "9a7d1a428b5a1141b6fb3d44f9f0863cf44806ea",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p46_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p46_Base.yml",
+      "sha": "62c6b0b718202479ceb9790745681da9eec8e361",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p47_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p47_Base.yml",
+      "sha": "0ebcb406c4e014760293c5803f029dfb557baf61",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p48_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p48_Base.yml",
+      "sha": "375fdf45f354b87373a3ea92c1e3217531df9de3",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p49_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p49_Base.yml",
+      "sha": "b2494943225df72d67c32348ce1ad0c82c91e02a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p50_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p50_Base.yml",
+      "sha": "5ef64443715e4e0948d2d42b582f0e58c323ec3d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p51_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p51_Base.yml",
+      "sha": "8c967390fef467ac6cef678b38d20b2e548823f2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p52_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p52_Base.yml",
+      "sha": "881c607e7de8758937f1304aa0b4875bb34007cd",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p53_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p53_Base.yml",
+      "sha": "44166d170370e832da8f222cdbdbae4c81443b9d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p54_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p54_Base.yml",
+      "sha": "61c3ac92cc31889eeda967fcf62a0efacfcbfee0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p55_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p55_Base.yml",
+      "sha": "a6f907b958faaa2f415cda32ff460370dd829f3f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p56_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p56_Base.yml",
+      "sha": "cb58ef63b96ce8a8c5cadbe4aaca4344236714d5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p58_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p58_Base.yml",
+      "sha": "a3a9155ffc65a177602024603b479c8341452949",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p60_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p60_Base.yml",
+      "sha": "81c38f2a26c964d18c1dc8e9d2d62650a2e9d983",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p61_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p61_Base.yml",
+      "sha": "72dd05f4ebdfd32bd0e05e4167fd3bac11eebfd1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p62_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p62_Base.yml",
+      "sha": "d8cfe1001d9296b13a65df3b08efb9dc15c965e7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p65_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p65_Base.yml",
+      "sha": "1eb0eeec92733ff934973c5273d710c77dfb029d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p66_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p66_Base.yml",
+      "sha": "a33f751e408768b61c744d6e47d2486b249c8162",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p67_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p67_Base.yml",
+      "sha": "86aa5685a4f862ed39a2b84c427de1e061675b14",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p69_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p69_Base.yml",
+      "sha": "b97cf5427e88060117e1582ce28b28ee94aa7dde",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p73_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p73_Base.yml",
+      "sha": "6ae0f2c59b934a9399f8f380b7e98d305969055f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p75_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p75_Base.yml",
+      "sha": "7884ea8db96f28fc01365a463380d710f7dbf7f2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p76_Flowering.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p76_Flowering.yml",
+      "sha": "8bf5fcb883662305c7f74887230101c6c5a2498c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p76_Growth.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p76_Growth.yml",
+      "sha": "89d76030383a3d23ba2798bb9887e41bbf5aa63b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p77_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p77_Base.yml",
+      "sha": "a288015af3ef5e3b847bdf4bcd47f42f9c193381",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p78_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p78_Base.yml",
+      "sha": "8db843d3e9f0df8f9f0acea4c266d69605e70810",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p80_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p80_Base.yml",
+      "sha": "3fb04ae7b91b6d1b2f286f9049c82ba513b7493e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p81_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p81_Base.yml",
+      "sha": "53733b40deada6d26d7800b9eb85a1899abedb11",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p83_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p83_Base.yml",
+      "sha": "0e5a78753a7f0e730d8e5815d9faee86b45e0db0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p84_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p84_Base.yml",
+      "sha": "a8867ec6f34fdbd8d6f14f2be4d6b8d8ffaff657",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p86_Flowering.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p86_Flowering.yml",
+      "sha": "da62f5a9ee2bb01aaeb50d519a928fa49a5b4c2d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p86_Growth.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p86_Growth.yml",
+      "sha": "29fcd483b7a51e7aa36aecc21fae754ce19ea026",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p90_Flowering.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p90_Flowering.yml",
+      "sha": "d93d5af34d840f52068a1d234fbe818df224049f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p90_Growth.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p90_Growth.yml",
+      "sha": "6310ac9e0d55aa34f5d0c039193367f5a40eb0c3",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p91_Base.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p91_Base.yml",
+      "sha": "eb66febbc536c81b597e48048df1f3b5b14a790d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p92_Flowering.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p92_Flowering.yml",
+      "sha": "601a52b67ad6b5e374b3c029ebe99d5a0e784c43",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p92_Growth.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p92_Growth.yml",
+      "sha": "84ace6aec65e6e8551127d12e885a509b17cb935",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p93_Heavy_growth.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p93_Heavy_growth.yml",
+      "sha": "97213645f634e0f881112082a0361ca4d09678e2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p93_Slow_growth.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p93_Slow_growth.yml",
+      "sha": "76630c6922fe49ea0debd8643ddf0c3c64fb1f0f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p93_Standard.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p93_Standard.yml",
+      "sha": "20b66684720c44dfe9ad37fa00fc1121e837c838",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p94_Flowering.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p94_Flowering.yml",
+      "sha": "c7f6e1af416600414adc55d14242791f17307466",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p94_Growth.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p94_Growth.yml",
+      "sha": "7a1cd82d47aaa2abf40300245bc9eb39c919d874",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p95_Base_ammonium_option.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/AGR001_Yara2026_p95_Base_ammonium_option.yml",
+      "sha": "be216fde5a9cbaf0b0f42e0b6d36f2a2c092433c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Abram_Steiner_Hydrokultur_Naehrloesung.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Abram_Steiner_Hydrokultur_Naehrloesung.yml",
+      "sha": "b812818c410562f43cc9b2b8a4108effcc500c3f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Bugbee_Utah_Hydroponic_Cannabis_2022.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Bugbee_Utah_Hydroponic_Cannabis_2022.yml",
+      "sha": "e501e01777f89c98a22367917c99d0f369bc4cd8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Conn_2013_Arabidopsis.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Conn_2013_Arabidopsis.yml",
+      "sha": "73c82fd1891d8bf40cfea98e20fcc1f3ff2c06d4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Cooper_NFT_1979.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Cooper_NFT_1979.yml",
+      "sha": "5b9f0ed1b043dc597a7dd74732f06edaccd0a9bd",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Crone_1902_Original.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Crone_1902_Original.yml",
+      "sha": "fa667ffd6221c5b19a6275db6312000b5df3f1a1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/DeLaRosa_2025_Lettuce_T2_HighNitrate.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/DeLaRosa_2025_Lettuce_T2_HighNitrate.yml",
+      "sha": "d05642fbee54b7c7469066e6f75e97e3734a8012",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/DeLaRosa_2025_Lettuce_T3_HighSulfate.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/DeLaRosa_2025_Lettuce_T3_HighSulfate.yml",
+      "sha": "9bc6e3defc65bbfb8596b39231e8da8f31fb09a4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/DeLaRosa_2025_Lettuce_T4_HighPotassium.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/DeLaRosa_2025_Lettuce_T4_HighPotassium.yml",
+      "sha": "a45d517d9b7c4bf9d2ba3a0bfb298354dc2becb5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/DeLaRosa_2025_Lettuce_T5_HighCalcium.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/DeLaRosa_2025_Lettuce_T5_HighCalcium.yml",
+      "sha": "68fb8d3eec47328f3199c3faa30d4d14e5a60418",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Gong_2024_Lettuce_Validation_T1.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Gong_2024_Lettuce_Validation_T1.yml",
+      "sha": "067121e8d9a31ad68f780460e2a4308f3f1bbc1e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Hermans_2010_Arabidopsis.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Hermans_2010_Arabidopsis.yml",
+      "sha": "804c95577f20f7de778b273b7e5e82cb94508a84",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Hoagland_Arnon_1950_Solution1_Nitrate.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Hoagland_Arnon_1950_Solution1_Nitrate.yml",
+      "sha": "db56c9d016464da38a13df59de3509682003591a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Hoagland_Arnon_1950_Solution2_50pct_Arabidopsis_2020.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Hoagland_Arnon_1950_Solution2_50pct_Arabidopsis_2020.yml",
+      "sha": "c443e3d08a9dcf302852f28d4bd3aba7b4b6791f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Hoagland_Arnon_1950_Solution2_AmmoniumPhosphate.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Hoagland_Arnon_1950_Solution2_AmmoniumPhosphate.yml",
+      "sha": "894e5ec7bd9f771ef11bb995432db9bad8786e79",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Houston_2023_Arugula_Replenishment.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Houston_2023_Arugula_Replenishment.yml",
+      "sha": "18d381ed84e84c6569cabe74ccde1ccbe19235bb",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Houston_2023_Basil_Replenishment.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Houston_2023_Basil_Replenishment.yml",
+      "sha": "1aacb0649799dfa04b7e4eae28541b3909969fbd",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Knop_1861_Standard.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Knop_1861_Standard.yml",
+      "sha": "500087221889ef55afe541d8ba95323c4b653c3d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Long_Ashton_Nutrient_Solution_LANS_NitrateType.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Long_Ashton_Nutrient_Solution_LANS_NitrateType.yml",
+      "sha": "7525ce86a2c66583fe618eace8ac55c57ec955df",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Murashige_Skoog_MS_1962_FullStrength.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Murashige_Skoog_MS_1962_FullStrength.yml",
+      "sha": "1139c385c1a3ad84ff15f9dc80ab9b3d4b1e2771",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Pfeffer_1900_Original.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Pfeffer_1900_Original.yml",
+      "sha": "b3ef0a34bdb9508f12a8e94f852f8d3d5824645f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Sachs_1860_Original.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Sachs_1860_Original.yml",
+      "sha": "e95c3d3590a1b55002aac23d1063e4ac7109a9f7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Saloner_Bernstein_Cannabis_NPK_Target_Optimization.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Saloner_Bernstein_Cannabis_NPK_Target_Optimization.yml",
+      "sha": "86c326e6062a85a0f936d992d29005432a6297b5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Sapkota_2019_Lettuce_N3.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Sapkota_2019_Lettuce_N3.yml",
+      "sha": "e5ed6d886341b2ae1e4079d4f548f618bbe01f09",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Somerville_Ogren_1982_Arabidopsis.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Somerville_Ogren_1982_Arabidopsis.yml",
+      "sha": "d0aba91ae2380538e8acf526edfc0870a95b0de1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Sonneveld_Voogt_2009_Cucumber_Closed_Supply.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Sonneveld_Voogt_2009_Cucumber_Closed_Supply.yml",
+      "sha": "8f362bf62f883d0af5f883f50a0626f1702fac08",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Sonneveld_Voogt_2009_Tomato_Closed_Supply.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Sonneveld_Voogt_2009_Tomato_Closed_Supply.yml",
+      "sha": "71f92f69929f84315a6bca425d79ad3976374351",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Sonneveld_Voogt_2009_Tomato_Free_Drainage_Supply.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Sonneveld_Voogt_2009_Tomato_Free_Drainage_Supply.yml",
+      "sha": "5fb5576983e7d6542bc4d686bf3ec83867767dc3",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Tocquin_2003_Arabidopsis.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Tocquin_2003_Arabidopsis.yml",
+      "sha": "968459ce72bd4a6c6dd5cfe32baea845d955e93b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Yeo_2023_Paprika_NIHHS_Coir_Groups1_2.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Yeo_2023_Paprika_NIHHS_Coir_Groups1_2.yml",
+      "sha": "3e0b2469422d364ae7666a4d3bf6e10694877cfa",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Yeo_2023_Paprika_NIHHS_Coir_Groups3_6.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Yeo_2023_Paprika_NIHHS_Coir_Groups3_6.yml",
+      "sha": "4943f409405a839383ef368dd185255a48ba974c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/data/nutrient_solutions/Yoshida_Rice_Solution_1976_CommonVariant.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/data/nutrient_solutions/Yoshida_Rice_Solution_1976_CommonVariant.yml",
+      "sha": "307ed578f9f18023f5f97ab3f40483ceca37c62e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_intermediate_flower_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_intermediate_flower_01.yml",
+      "sha": "0825342b5fdfd7a14a67f4ca3c2c2174cca7e4af",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_intermediate_flower_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_intermediate_flower_02.yml",
+      "sha": "36969a57dad0c2da33d2f434689b26e18bf5fb3b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_intermediate_flower_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_intermediate_flower_03.yml",
+      "sha": "0582d874abb9609d211507dec0d20218b7d1ca16",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_long_flower_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_long_flower_01.yml",
+      "sha": "2e76b39694cfa4f62246a8abd1955f276571a048",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_long_flower_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_long_flower_02.yml",
+      "sha": "1e54e24291fcda783528a95d8ddcfe4043df38f2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_long_flower_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_long_flower_03.yml",
+      "sha": "ed442155d7d256569089a3f53bdc614d68ca8ac0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_short_flower_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_short_flower_01.yml",
+      "sha": "c6dc8c5b504368826fd6bf417bf190387649ff77",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_short_flower_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_short_flower_02.yml",
+      "sha": "5778dabe6db15420f81a944edee8f6bb8111a8b2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_short_flower_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_fixed_ec_short_flower_03.yml",
+      "sha": "f90df750365f5e8b355a62a2bea3b13d238e344b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_01.yml",
+      "sha": "592c09bfc8981a6214a431a46ce6c429040aeb34",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_02.yml",
+      "sha": "1af2ffe0b234ac3734e76f9d14cd7ac572844d86",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_03.yml",
+      "sha": "973ef1726a9afb8932dd1df97a8cbff50c4d344c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_04.yml",
+      "sha": "d2706717b354068eccf4b075acaecd2a71fba3a8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_05.yml",
+      "sha": "561f3bcd694bdd99a9a664dd3e614722b598b8a1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_06.yml",
+      "sha": "58a8791314a8f0f7ec69b6f042ea143a917a4f9e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_heavy_07.yml",
+      "sha": "bab47bccad0d45a97e881ab2dd18c8919314b044",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_01.yml",
+      "sha": "21c56f010c2cb1cdcff10a8d028ed7e5768254e9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_02.yml",
+      "sha": "ac266b050fa76fbd551a3fe78870cfdc642c0f1e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_03.yml",
+      "sha": "ecdd91b3c46597abe125cba43150dd2ce5296fbc",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_04.yml",
+      "sha": "465ed68ee5ca7227f8e84b5944b2c785b8bcd670",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_05.yml",
+      "sha": "cc3da66bb0d3cb775224f9b7c47814272740798e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_06.yml",
+      "sha": "806f1c84fca65861221ed9ff4050b586b4bcdb8d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_light_07.yml",
+      "sha": "34bd24e52cc713a9c5bc286a77e8a3fb4146b6a8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_01.yml",
+      "sha": "7fddb732d27d260b3ac810d5bb56346a7b4c67c8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_02.yml",
+      "sha": "3c74b16a7f78ecf8cf6226c87582693073164a7c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_03.yml",
+      "sha": "1ebf4f4981e1756291ef2399ca22ab2547c26dac",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_04.yml",
+      "sha": "86b6bb71f322cd6ef721e37fd739aae7ad032ac2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_05.yml",
+      "sha": "75dec662e62d1397ee143f71a7f275a4b6317b92",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_06.yml",
+      "sha": "afa1fb29682fdfea62a20843863bdd3f709f87c9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_hps_medium_07.yml",
+      "sha": "9f861b3b10b1526a78536a44cdf3ff1584314f6f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_01.yml",
+      "sha": "f05ae170fed01e814f07375e0b70a49ac49b0c77",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_02.yml",
+      "sha": "67e6b7071acd7479d057a89d1b93569b1a92f696",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_03.yml",
+      "sha": "1213c7eb373d4f3936b03ffc2917f397f38d5fe8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_04.yml",
+      "sha": "dddf5e52ae5ebe02f47d7c4ec79bc024b10e561d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_05.yml",
+      "sha": "477b7763a89c811af0ec52c2d2d6e520e6de06ea",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_06.yml",
+      "sha": "7e0961b008b1c997d2c24217be6c32b209450cf5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_and_hps_sun_light_07.yml",
+      "sha": "97655e14e7849712fb7197499956ca2633b6776b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_01.yml",
+      "sha": "16ec7c6471c42dc9cf2c9121eacd4636131b0146",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_02.yml",
+      "sha": "5a3a5fadf139f44b5b9df2adf6214437be83c8f1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_03.yml",
+      "sha": "048694cf0522213c2123c0f6fc6ed572584770e1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_04.yml",
+      "sha": "1a922d472cfec294f358d49a37a885cbef85c9e8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_05.yml",
+      "sha": "805e6330b02a7610676397ab78cb6584768ce8c1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_06.yml",
+      "sha": "d3cc17fa2b761fc9e9655198d45c4c809d4e3537",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_heavy_07.yml",
+      "sha": "64f070081d252ea793d1c3f32f7f63c0c031cba5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_01.yml",
+      "sha": "a039d9faa9441de9c9520370c1e1f7ad5ff743f7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_02.yml",
+      "sha": "6f0237617def63719150d35197169cb539754920",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_03.yml",
+      "sha": "f5bf351b8948df9827a40bf5d79eb4fb864b6489",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_04.yml",
+      "sha": "b4b857a77c4216a6c04e6b9c820a21b461ecb5c9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_05.yml",
+      "sha": "4d1f99612c54b2b43b1e01e5e048193ef5319a83",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_06.yml",
+      "sha": "6758554efd60fcde0ea0618af0d0beb6bb7dc654",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/atami_wsp_direct_various_ec_led_medium_07.yml",
+      "sha": "22730ab57ae0586fe2062d62d8096b41ec47f901",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w1_2_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w1_2_10l.yml",
+      "sha": "5a428228dee8ea254fd5206e506f4511aa304569",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w3_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w3_10l.yml",
+      "sha": "1cc503e5e91990149f0423deb5ad841896ed1c0f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w4_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w4_10l.yml",
+      "sha": "b9f24a7dce3d23d005ed2829651de92ee87d34b4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w5_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w5_10l.yml",
+      "sha": "bc5c2e23f12449c715ed0a0bde6d58f4fc8cfa90",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w6_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w6_10l.yml",
+      "sha": "47df84a10f82bdcbfd29027f0d03878ef177b502",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w7_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w7_10l.yml",
+      "sha": "80c7ed20dd92b2a82229a284c74e0617c5fd062e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w8_9_mit_fade_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w8_9_mit_fade_10l.yml",
+      "sha": "bd5ed7a9d755e06bffa13b7d3c66db1030543ab7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w8_9_ohne_fade_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_blended_bluete_w8_9_ohne_fade_10l.yml",
+      "sha": "f3d9c81b3fc3178c10de981108e33039edbeac59",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_blended_clone_feed_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_blended_clone_feed_10l.yml",
+      "sha": "8287cd28bac60df722122a45fb2e355711d24469",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_blended_veg_w1_4_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_blended_veg_w1_4_10l.yml",
+      "sha": "9e9ee7f6e21b016696d9e0ccf24605b838820d73",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_pro_bluete_w1_7_core_weight_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_pro_bluete_w1_7_core_weight_10l.yml",
+      "sha": "77ef8ebb789a16f1949eb2ab469a68ac515f672d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_pro_bluete_w7_fade_optional_weight_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_pro_bluete_w7_fade_optional_weight_10l.yml",
+      "sha": "50fcfcff58a0f50c015a9a41e5183eb0ff36004e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_pro_bluete_w8_9_fade_weight_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_pro_bluete_w8_9_fade_weight_10l.yml",
+      "sha": "ba86ccefa9c2b8b2a8c9adcc20eff49525836aca",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_pro_clone_feed_weight_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_pro_clone_feed_weight_10l.yml",
+      "sha": "fb1b4d83103e598134df2bb694e90ad1c38cbdf4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_pro_vegetation_w1_4_weight_10l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_pro_vegetation_w1_4_weight_10l.yml",
+      "sha": "f41731868f817e11fc91fe4ac404ccf29568a8bf",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_us_label_bloom_10l_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_us_label_bloom_10l_01.yml",
+      "sha": "929abe2034e5e39fee2a1e5fa5f803c88933a5ea",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_us_label_bloom_10l_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_us_label_bloom_10l_02.yml",
+      "sha": "aeaf0e5decf263128940256a97bd665fe52f2b28",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_us_label_grow_10l_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_us_label_grow_10l_01.yml",
+      "sha": "b38d5ba7d9be49e0f28bd3092218e2dd7459dc45",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/athena_us_label_grow_10l_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/athena_us_label_grow_10l_02.yml",
+      "sha": "1618ef70c7fe9f39da99f619f5bcbbb3af9f4b20",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/default.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/default.yml",
+      "sha": "2b4159e0e83bdb0767531c196b8b6a06880a27f9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_label_bloom_4l_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_label_bloom_4l_01.yml",
+      "sha": "22091e95291f19b49d7e7f1b9464626361af5946",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_label_bloom_4l_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_label_bloom_4l_02.yml",
+      "sha": "100fa63d577b2a9c2ad10e45f5c7e7b05a57e5aa",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_label_vegetative_4l_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_label_vegetative_4l_01.yml",
+      "sha": "3f8b115b34e93744ac2fbce9390357239c454abc",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_label_vegetative_4l_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_label_vegetative_4l_02.yml",
+      "sha": "2e2839876b07a8ff474db55c10c0d322c0a3ffdb",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_high_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_high_01.yml",
+      "sha": "2452588102a47552925ea5d83845af4340d54071",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_high_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_high_02.yml",
+      "sha": "303953b7a8accdf7b0cce3af8c069f3c90840b4a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_high_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_high_03.yml",
+      "sha": "2aaa78f7ad4a228710e39c6d9ea015448abe9e5e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_low_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_low_01.yml",
+      "sha": "de9d9a6dfb11965c49886b6fd155a5e4fd865666",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_low_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_low_02.yml",
+      "sha": "e871acae91a469d5be169ca3f764e0b48b264cac",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_low_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_low_03.yml",
+      "sha": "b9c7d7f573d52f602fc03f48dec7e031b58f2929",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_medium_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_medium_01.yml",
+      "sha": "b45e7afa8b579002a8b4a8f6b0e8151908de6ba6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_medium_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_medium_02.yml",
+      "sha": "e52fe7cae8e1130f1bf8979b0498abc101ad1da8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_medium_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_superdupersimple_nocalmag_medium_03.yml",
+      "sha": "411e1931c570360e50896a1ef6d195e34b092cbd",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_high_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_high_01.yml",
+      "sha": "35de009116217b38b7ee2ca5bc7dc56de6306a81",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_high_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_high_02.yml",
+      "sha": "772747330e114413040208e7e2b1df4310cb814e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_high_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_high_03.yml",
+      "sha": "ceb8669b254805b2c75738a3460c47f1a39637e9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_low_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_low_01.yml",
+      "sha": "55e7842691a0867a61af24fe657389d929ac7456",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_low_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_low_02.yml",
+      "sha": "3dbb22367ad4cd85ec143d6efd6117515488a642",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_low_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_low_03.yml",
+      "sha": "407274455e3471a52a15ff7bfeacca9b45681820",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_medium_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_medium_01.yml",
+      "sha": "351dfc907dd4b09d851c1c6247dc6047c593b84e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_medium_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_medium_02.yml",
+      "sha": "d9f0d798269592b0e121dbf1ec13b02eb5f803c6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_medium_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/floraflex_us_supersimple_nocalmag_medium_03.yml",
+      "sha": "1321a3312c141032589f59ca9b6d571447e36bf5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_01.yml",
+      "sha": "e7be4783a61b19b57aa3e6ab72484bc9999242f2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_02.yml",
+      "sha": "b781dee6aeda261925feabd1e1041a4174c53262",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_03.yml",
+      "sha": "ebb2f85a340310c4a656369424e76622ed3c3c52",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_04.yml",
+      "sha": "2ab3eacb249db8f832cc21af5196012deafc1327",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_05.yml",
+      "sha": "3fff4d559c032f592236a6fb56b6d2a84c9d6674",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_06.yml",
+      "sha": "17dece49c2bb252911da265ab19905eade394483",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_07.yml",
+      "sha": "8102d09333ba84b13ffafa060e23c12546b6033b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_08.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_08.yml",
+      "sha": "ba3166bb8c3b30b6bd49858f2fae763a3eb355b3",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_09.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_09.yml",
+      "sha": "069bea78b39c8bc41865410c1d08f2fe9280f3a1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_10.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_10.yml",
+      "sha": "7a0add888cc016160f9f8d7784dd7c6a1c363a21",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_11.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_11.yml",
+      "sha": "02f69c678d5e6b4b4d0ccd82e4cbbaac40f43cb1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_12.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_12.yml",
+      "sha": "5004eb2163bafa911973f509c0a60dc1402757a3",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_13.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_13.yml",
+      "sha": "003576a8a40d51109696f1a78b7f93c334791e4f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_14.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_coco_14.yml",
+      "sha": "4e014cf1d0ce4ca74be0bf8d28f39a3ec05d89fe",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_01.yml",
+      "sha": "bd9ac98ee119e3d5ba2bcba7db84a3eed1f076ce",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_02.yml",
+      "sha": "7afb20facdeea34c47e9e92a1f9eb1dd806b6645",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_03.yml",
+      "sha": "d2cc17141cf6e05711e7eaee164beab803846642",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_04.yml",
+      "sha": "f403e569c73be051d292b2b5d285daa2cae172b2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_05.yml",
+      "sha": "a6ac332d79d8fd72f1b0659f40501c60e1dfd340",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_06.yml",
+      "sha": "0b5c0497d5a1a4de254c08ff877c65f8156e0293",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_07.yml",
+      "sha": "83734278f04c68972373d6ed977b23e8056b4a6c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_08.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_08.yml",
+      "sha": "83bb8b71d84e9b2fc1343d74a0b454b87aa7eddb",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_09.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_09.yml",
+      "sha": "a805fe6bd1b80a844cfed6d0eab27d318ea943f9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_10.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_10.yml",
+      "sha": "f15ef8d11d9a73bde2e1051de3527a2774b53556",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_11.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_11.yml",
+      "sha": "5dd3ca4bc41e266c88d4162807a969481b5433d9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_12.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_12.yml",
+      "sha": "5a59808a579e4aa821549d80f0e3b7db0ddb86a4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_13.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_13.yml",
+      "sha": "53ae700d2d3e1051a533bdc55db5a810b961f3d6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_14.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_rockwool_14.yml",
+      "sha": "c1813cad2e31307300f361148da0385884cf2779",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_01.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_01.yml",
+      "sha": "006fa1c2ebc7e626a04197caee05eff2140bb424",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_02.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_02.yml",
+      "sha": "614c028ef6264fbebf962fedf7695c56543c54bf",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_03.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_03.yml",
+      "sha": "04f3d91327d932a1835dd2435bca46913ee5ea98",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_04.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_04.yml",
+      "sha": "41aae0047f8a12bf9f6e32703bf131344b9d05be",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_05.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_05.yml",
+      "sha": "606516cdc16568e90fa31794e71b15e17945612d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_06.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_06.yml",
+      "sha": "cd863b9bedf6f76dd5811848f3158108c15f1722",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_07.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_07.yml",
+      "sha": "f1bef6666d4f71ca4a40fbace8565ca493295d74",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_08.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_08.yml",
+      "sha": "4568bdfc66f73b2fb84a93a819c3f3dd7f4fcede",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_09.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_09.yml",
+      "sha": "abdcc574550c0f6c5faf4bb8c3e873f8da75f170",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_10.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_10.yml",
+      "sha": "4d399041af3695f599b69cf09dcef4ec16aab6a9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_11.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_11.yml",
+      "sha": "9a8ca2d092431b15d4bd7dbc9470b8516f53e0aa",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_12.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_12.yml",
+      "sha": "012e675427539046253aee229d97ccd2aed9b3ea",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_13.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_13.yml",
+      "sha": "0f38f98d9160ac7c82232eec7523eaf0dbf22440",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_14.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_hybrids_soil_14.yml",
+      "sha": "ccb99affdec4472d079e3b7cdd9512127cc30653",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_01.yml",
+      "sha": "937b4afe913f86bd9dd33862a39f1d0cb6818d65",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_02.yml",
+      "sha": "d03244a46a24916154c05c83f598b13fc3b15445",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_03.yml",
+      "sha": "b36796f31d5ca851a2acfe610d85064d82469114",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_04.yml",
+      "sha": "f22ceda899a5bb958159ccfe9a75344c22e71471",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_05.yml",
+      "sha": "fe9a69b4e294f7e623865830de207c8d31f16e17",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_06.yml",
+      "sha": "947e186e1170bad048fd3732f0275de256df508a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_07.yml",
+      "sha": "4cf342da69e3c0833c97868f952e2e8ba7f0bb07",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_08.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_08.yml",
+      "sha": "fac811cb181218cc41bea3e7c5b8aecf135055e0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_09.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_09.yml",
+      "sha": "5e0faff17ac5b0160ac3220ef7141c1bbb561245",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_10.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_10.yml",
+      "sha": "4a6309c338251d5e582154ea435782fdb96603f2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_11.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_11.yml",
+      "sha": "a6a7cd10a08b8024bf11264c17597fae1ab83046",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_12.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_12.yml",
+      "sha": "41f6121209a932c4972d00db8c9067906f6a8c5c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_13.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_13.yml",
+      "sha": "920ffe0dae93e4efec2213f8b9927ef44e1197fe",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_14.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_14.yml",
+      "sha": "dd7d63effdba71d9e5fb0104b35a4e0e54e06b67",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_15.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_15.yml",
+      "sha": "7e37fe0fe142841282726bc839aaec86b4acf2aa",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_16.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_16.yml",
+      "sha": "c8485ff5c5d95b46abcf47cb3858ea2fd2336804",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_17.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_coco_17.yml",
+      "sha": "dc4e00319e1af9a52343951a701cbbbee89dcf8f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_01.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_01.yml",
+      "sha": "f1c8ec18cf39fae7ec7c83c08565aff5528aa601",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_02.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_02.yml",
+      "sha": "81a2c967ccf623c4d803aea8775cb52b9e265207",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_03.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_03.yml",
+      "sha": "16701d32c13dbe60883c23cfb8457ad0df0c3114",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_04.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_04.yml",
+      "sha": "49a49d55fa649abe3fe091195573b0b8cc232717",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_05.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_05.yml",
+      "sha": "45d4aa18398b9633fe6fa5a0ba8a2aa851d8a66b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_06.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_06.yml",
+      "sha": "448010d2944a20afe9ca93bcad683affec515195",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_07.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_07.yml",
+      "sha": "096c2d3dd8e34cca09a8f187b1459cf82d632608",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_08.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_08.yml",
+      "sha": "1604d833023b84201017196363fc70b9a3938f44",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_09.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_09.yml",
+      "sha": "4de007421180354238153a3f2de448c4f733fbf0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_10.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_10.yml",
+      "sha": "f9ebc83d4afb4c43a09952c004dd125bc3101dc5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_11.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_11.yml",
+      "sha": "7834549512c72e3072fbeb7fb65274a42042c04e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_12.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_12.yml",
+      "sha": "aad0adf56dcbedb5230583eccfcf40b97c8c82c4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_13.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_13.yml",
+      "sha": "9fbb0085baade472df3dbcc7be0c3e81a3b0bdaa",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_14.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_14.yml",
+      "sha": "6acdd7bac49f5e30f2e86b164ebb2039e64578da",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_15.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_15.yml",
+      "sha": "f0556149ddad3dc4962a8ffb0c5c9ec5f96c7879",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_16.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_16.yml",
+      "sha": "a50e1fa4809a65784201898c2d1a2cb4449de8d7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_17.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_long_flowering_soil_17.yml",
+      "sha": "73b4964dcd02dede5fc21eefad7b8cb7702ab169",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_01.yml",
+      "sha": "ae72170a82b97f122b20bdeeba6ddcaac86cbdbb",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_02.yml",
+      "sha": "85e5440a987dbaa5f7c89e5f6c996b79909505d0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_03.yml",
+      "sha": "3b7d8c788b80857569177250667ad42ae3825d6c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_04.yml",
+      "sha": "3ec0625664bcba0bf5c8b066d7984aaecedcabef",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_05.yml",
+      "sha": "f2087d04179e3d8e2a4e8dd06d080a03cc72e250",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_06.yml",
+      "sha": "a965b747d4aaf9984fe68ddc34d4594d2d620152",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_07.yml",
+      "sha": "38163f3b3f0e980e81f7a767047fa776b20da799",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_08.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_08.yml",
+      "sha": "a916263ffd3e8911a96b295b884899dc6a090e52",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_09.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_09.yml",
+      "sha": "771e6ebb993f65aef1c0ff8b4527691ef765f5f7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_10.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_10.yml",
+      "sha": "7bdced75106c95332d2112d4fa7b4cd70e1ce1f4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_11.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_11.yml",
+      "sha": "06d4df61a3fb55b82c9ac1f67d181a41407632f4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_12.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_12.yml",
+      "sha": "959d120604f849723b7877bbb42919087e7e3e75",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_13.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_coco_13.yml",
+      "sha": "5c90c27e402b59fc192a82ed91298cc803509fdc",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_01.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_01.yml",
+      "sha": "bc4fa5adbeec842441bca6a0847c8c0d9bd3c557",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_02.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_02.yml",
+      "sha": "ed14e677932d72485d31db3f49e9073c43e610ad",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_03.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_03.yml",
+      "sha": "f5f1c13c6a1e0c445bc21f912097e7951331f270",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_04.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_04.yml",
+      "sha": "475b2d79da9dc2249d87f4b221b3c477d76eb9b5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_05.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_05.yml",
+      "sha": "606a0e4cd44a7222bb43e77f61e495768c0c6b9e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_06.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_06.yml",
+      "sha": "7da2a4654e603e511c02b26b1482f763a5a45b2a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_07.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_07.yml",
+      "sha": "df9533e3cddc335f2e6bdef4d9b6266cf742483c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_08.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_08.yml",
+      "sha": "b95551904d29c425d06612a86424d3f8b38cfbcd",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_09.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_09.yml",
+      "sha": "8a3071ec36c0d55bc3e4cbf672f686a993b231f4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_10.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_10.yml",
+      "sha": "a64dfef83f8f8bb3b4d7c62245b8b797670e8527",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_11.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_11.yml",
+      "sha": "bdfd256fc4f6b91e314a2dc7ec22321397cdac3f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_12.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_12.yml",
+      "sha": "69b7b8852cfa1029cc0393df08e52a235d6e39c5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_13.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/ghf_uk_au_2019_short_flowering_soil_13.yml",
+      "sha": "22093e180b548bbd6cbfde64b14295f083d91085",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_01.yml",
+      "sha": "471398aa4742d12bb06e6ec4e018c63b8b108fe9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_02.yml",
+      "sha": "921a8c45f585cddf5f4f9b9b98968e45e08c7b96",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_03.yml",
+      "sha": "f559259c15965b38de0de4a73950cda5b8f46921",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_04.yml",
+      "sha": "576d36f9298c2962c62cc5654554b683cbf40a91",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_05.yml",
+      "sha": "fdacc3daeae91c4c3e1a9c9cea74b74b177cb716",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_06.yml",
+      "sha": "fd62eb5f508d7f2dc1419e44f5aaf7109b6162ab",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_07.yml",
+      "sha": "3d5c7c2dcd0b051ba684c8c7e204d942afbe2915",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_08.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_08.yml",
+      "sha": "9f9de3861b0a29064e78b3cbd4c6b1be0118ca27",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_09.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_09.yml",
+      "sha": "4b340f650ced4917626fb0c7e769cf44b89d2d2b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_10.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_10.yml",
+      "sha": "f754db9c29473bf4d3215f751d09048e9430951c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_11.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_coco_de_systemfeeding_11.yml",
+      "sha": "5be97ea7388c8abf5cb62e3b8bfb0ca4c7d0d43a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_01.yml",
+      "sha": "28b38fa58dcd769e7d27f92a675f8196c6c571f6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_02.yml",
+      "sha": "02450a4f856b072d0610c7ecdb9cf897d303516d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_03.yml",
+      "sha": "e1603d3ac3895f3c5f577c5f48b40bd1215fa394",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_04.yml",
+      "sha": "a049f50ff30321b200fa515feea81cde0fc9f895",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_05.yml",
+      "sha": "9dda96c820b1b97faa6c475ed59a6d6fec5a0776",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_06.yml",
+      "sha": "5e3199a226f8c94636c2ca94a4395ca273870ba3",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_07.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_07.yml",
+      "sha": "79f7f976d5bdc02c4da0618345ee159e34c438ee",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_08.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_08.yml",
+      "sha": "64a604f8a705dc1a173ae422521bbae38e0b8ebc",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_09.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_09.yml",
+      "sha": "47956a6eb0dc4265ef1aed5b51d767db1e18e497",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_10.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_10.yml",
+      "sha": "c72d4846bb7ce3d41798ef1e8955ca0b385b2e21",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_11.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_hydro_de_all_11.yml",
+      "sha": "e2c91f10edc34180c9fd38c0ba9b6ded4c33f445",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_terra_bloom_tds_basis_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_terra_bloom_tds_basis_01.yml",
+      "sha": "4d8a5424c2d4d67bb61f38fa72d264697ac8654d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/plagron_terra_grow_tds_basis_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/plagron_terra_grow_tds_basis_01.yml",
+      "sha": "1228dbb0c4d93a654e361a2b2ddad9b46edebeeb",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/reference_agrolution_313_1g_per_l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/reference_agrolution_313_1g_per_l.yml",
+      "sha": "9eeed293fa87e0140ffcb959a9c3dfea268db5ee",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/reference_calcinit_1g_per_l.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/reference_calcinit_1g_per_l.yml",
+      "sha": "e6bde263b05949e949c568741d4f586b0332505a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/reference_calcinit_epso_top_1g_per_l_each.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/reference_calcinit_epso_top_1g_per_l_each.yml",
+      "sha": "06a3290d934e27d9c943fa5a5f50f9933c4ca6f3",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_finalpart_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_finalpart_01.yml",
+      "sha": "cd0d1f11338c00dad8883ca9c99c54dd3d6b162f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_finalpart_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_finalpart_02.yml",
+      "sha": "a4d6ac9ce4f1ff1fcdfc8978623b3e8118d976fa",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_finalpart_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_finalpart_03.yml",
+      "sha": "420e0b1daeaf97e665642f8bc582a0f701ac6038",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_finalpart_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_finalpart_04.yml",
+      "sha": "2bca227cbace6c17c5c9921420eb6d63d3770b6a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_finalpart_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_finalpart_05.yml",
+      "sha": "2e014a3e84aeb2ddd7610306f45aeb18373b3105",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_01.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_01.yml",
+      "sha": "fdc30baccbdb8a0e093c541819b8f67ae0036316",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_02.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_02.yml",
+      "sha": "e9f3401b6f726e858162b28c8365f5059a2b8617",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_03.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_03.yml",
+      "sha": "55dede714b6b591b84f1614888b1fcf238fadb56",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_04.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_04.yml",
+      "sha": "2ad556f766e3f758888501da8ce01a790cfb4d76",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_05.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_05.yml",
+      "sha": "80544ea50b626af76801a5d98fba55c2fe24b0b1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_06.yml",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_hydro_coco_easy_hyperbloom_06.yml",
+      "sha": "51fa9bed4f6f665e7ab9734f3f643a66ae930349",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_finalpart_01.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_finalpart_01.yml",
+      "sha": "0b50165f04cf93f1e667cdd3f8defdc5c0b008ff",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_finalpart_02.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_finalpart_02.yml",
+      "sha": "568f77023a40e92f9608801eee21a899da154f8a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_finalpart_03.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_finalpart_03.yml",
+      "sha": "31dd9be0c336273e74f71683208d004e5c097a21",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_finalpart_04.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_finalpart_04.yml",
+      "sha": "d82fd460086045e0d0f8aa4d311562f855c0da02",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_finalpart_05.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_finalpart_05.yml",
+      "sha": "920801414cddbaa8903aed789c4b1f5dd36b5be2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_01.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_01.yml",
+      "sha": "14fe9ec4f64e03302cdb166f7483c6a5a476b17e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_02.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_02.yml",
+      "sha": "cbe2b5be48c36aef3da6bfc3c6b052ad144eaaa5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_03.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_03.yml",
+      "sha": "0b4ac3450695504b34fb2e39967e070e06ca46dc",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_04.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_04.yml",
+      "sha": "b786ad88582f1353aaaff8f217073e13ad871d42",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_05.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_05.yml",
+      "sha": "e4ea53aab2ca4360be3c4d420f0d7a41b3be3d4c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_06.yml",
+      "archived": "reports/tests/archived-suite/soil/tests/fixtures/legacy_catalogue/recipes/t_a_drypart_fr_2025_soil_easy_hyperbloom_06.yml",
+      "sha": "4710c908f64554e3e2d155fbfab096f6bdb3930c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/npktools_reference/LICENSE",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/npktools_reference/LICENSE",
+      "sha": "060130d2584fbcfd5c1aa4b8e1f23a6e39c53538",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/npktools_reference/solubility_20c.csv",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/npktools_reference/solubility_20c.csv",
+      "sha": "96dc41c71d417d8ad2c3224afd06096a7b80ca2e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/fixtures/yara_stock_2026.json",
+      "archived": "reports/tests/archived-suite/nutrition/tests/fixtures/yara_stock_2026.json",
+      "sha": "ce069a46c657ad0eec47c1ba6429f693aec7d0b8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/acid_adjusters.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/acid_adjusters.test.mjs",
+      "sha": "9d372f68c910029ff59e6c2026aed5a11b343562",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/acid_feedback_controls.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/acid_feedback_controls.test.mjs",
+      "sha": "3a3c0fa9daac66bf470344bdb8406c94f74c24f6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/acid_report.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/acid_report.test.mjs",
+      "sha": "07a757d7701cbd3532136c99c678954477001163",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/api_errors.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/api_errors.test.mjs",
+      "sha": "e4707066807f1af31d8cf8d7a96356fa52235467",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/atlas_scouting.test.mjs",
+      "archived": "reports/tests/archived-suite/atlas/tests/frontend/atlas_scouting.test.mjs",
+      "sha": "77beccc39424287ed03d41028ee362711462bde7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/atlas_view.test.mjs",
+      "archived": "reports/tests/archived-suite/atlas/tests/frontend/atlas_view.test.mjs",
+      "sha": "4c0ddc6f21408969b9112188f69d8393012f023c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/ble_gateway.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/ble_gateway.test.mjs",
+      "sha": "b0cb369e22036dab9b5c15c584caeeb4043483e6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/browser_catalogue_storage.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/browser_catalogue_storage.test.mjs",
+      "sha": "d8ba32251870c16ca7a54a29ead6a7da7293c8fd",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/calculator_report.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/calculator_report.test.mjs",
+      "sha": "ec715bc12c3c652671b72e45814d5796fc2ea53f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/climate_engineering_messages.test.mjs",
+      "archived": "reports/tests/archived-suite/climate/tests/frontend/climate_engineering_messages.test.mjs",
+      "sha": "d29527a433b5f5c9f64cfdb0539d0d78d7282f5b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/climate_routes.test.mjs",
+      "archived": "reports/tests/archived-suite/climate/tests/frontend/climate_routes.test.mjs",
+      "sha": "78b61a222d9a28836a8ad92152b625d56a516f65",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/climate_session.test.mjs",
+      "archived": "reports/tests/archived-suite/climate/tests/frontend/climate_session.test.mjs",
+      "sha": "9776ba1df27a7293faa4c5998c599415bb5daa79",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/climate_shared_context.test.mjs",
+      "archived": "reports/tests/archived-suite/climate/tests/frontend/climate_shared_context.test.mjs",
+      "sha": "56c3f63407ed8a5f2080a794c025968da2a052a0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/climate_ui_messages.test.mjs",
+      "archived": "reports/tests/archived-suite/climate/tests/frontend/climate_ui_messages.test.mjs",
+      "sha": "1cb3360862666352accc092190dc463b7b36797e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/climate_visuals.test.mjs",
+      "archived": "reports/tests/archived-suite/climate/tests/frontend/climate_visuals.test.mjs",
+      "sha": "1d57b3ce1fb4f40aa1ad74383d57d9fa528977d8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/crop_profile_filters.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/crop_profile_filters.test.mjs",
+      "sha": "666b65c2b3497a990c90205320fcf7561a80cba2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/dashboard-data.test.mjs",
+      "archived": "reports/tests/archived-suite/dashboard/tests/frontend/dashboard-data.test.mjs",
+      "sha": "34ce4f10d68404887de0b0e0cbb9f5c39a0b73ac",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/dom.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/dom.test.mjs",
+      "sha": "09f9a6de9b565c3382a9dff7e7d9c08bdb085a9f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/editor_draft.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/editor_draft.test.mjs",
+      "sha": "0bd0e04c23017e971162b4d4dfd852ada0c5fde0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/equipment_profile_storage.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/equipment_profile_storage.test.mjs",
+      "sha": "8f80a0c429a3afb3fbb99ad86551534e13709e70",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/farmer_dose_report.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/farmer_dose_report.test.mjs",
+      "sha": "4675bb68c4878deb1375c3a0b5103f741951a2d6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/farmer_nutrient_comparison.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/farmer_nutrient_comparison.test.mjs",
+      "sha": "7e98e0f11ad8a270a51ac7c6722d8bef891c66e8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/farmer_preparation_report.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/farmer_preparation_report.test.mjs",
+      "sha": "ed8cddc4c216cafe73c1b249315d0d9e623a4b9b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/farmer_report.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/farmer_report.test.mjs",
+      "sha": "5d01a4d13d35866b6f40737cdf7b58d0143cb269",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/farmer_report_status.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/farmer_report_status.test.mjs",
+      "sha": "51f4170a0bdc7accb8d8bf80bcae4cb7bd1a9820",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/farmer_stock_settings.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/farmer_stock_settings.test.mjs",
+      "sha": "de58cbd8b73f9b4cd28eddfbd4f595e9c80d0b05",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/formatting.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/formatting.test.mjs",
+      "sha": "7aee2b60648b4c56f85f31db21f49208353dbd53",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/formula_labels.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/formula_labels.test.mjs",
+      "sha": "b8179aedf8c587fd72864a1cff66f06c6c62777d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/gestures.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/gestures.test.mjs",
+      "sha": "99af486ce4080beb5dbfb9ddf6a77683f22a1e26",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/industrial_routes.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/industrial_routes.test.mjs",
+      "sha": "4e85bdcc206ece40fbaa470aceefbb8dd6887159",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/industrial_translation.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/industrial_translation.test.mjs",
+      "sha": "d83c01fe4e937408f4b2f2251d21b31ae0fe3611",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/industrial_visuals.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/industrial_visuals.test.mjs",
+      "sha": "61bad3cd73e6be934f55e30a0f8cdf77f7577ed9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/injection_draft_storage.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/injection_draft_storage.test.mjs",
+      "sha": "29fa21bc675a07bd7183c452465c64f25011533a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/laboratory_boundaries.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/laboratory_boundaries.test.mjs",
+      "sha": "b32ebd753537486427bb5a9ff155ed543c1646bf",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/land.test.mjs",
+      "archived": "reports/tests/archived-suite/atlas/tests/frontend/land.test.mjs",
+      "sha": "fe6e2af70d6a7a0c5e922b9a5677a64c26516a21",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/land_dossier.test.mjs",
+      "archived": "reports/tests/archived-suite/atlas/tests/frontend/land_dossier.test.mjs",
+      "sha": "950f19ec1cfcb31a37ccd0a52140205afb03ba47",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/land_farmer.test.mjs",
+      "archived": "reports/tests/archived-suite/atlas/tests/frontend/land_farmer.test.mjs",
+      "sha": "390db15e7f4ebb8d61ac28379c090f2537e498fd",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/land_inputs.test.mjs",
+      "archived": "reports/tests/archived-suite/atlas/tests/frontend/land_inputs.test.mjs",
+      "sha": "3b241fbaae979a1b9f3a075ffb2b816ccadcde95",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/land_polygon.test.mjs",
+      "archived": "reports/tests/archived-suite/atlas/tests/frontend/land_polygon.test.mjs",
+      "sha": "0ae18a8cdb3c29320c6b669459251eee44cd18e1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/land_quality.test.mjs",
+      "archived": "reports/tests/archived-suite/atlas/tests/frontend/land_quality.test.mjs",
+      "sha": "71ed74bfa1e553bb4502f0beaea5c661bd2e8c06",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/land_terrain.test.mjs",
+      "archived": "reports/tests/archived-suite/atlas/tests/frontend/land_terrain.test.mjs",
+      "sha": "dd5f29e02ed69999c9f2849e4bdfe3c1109d64aa",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/local_engine_persistence.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/local_engine_persistence.test.mjs",
+      "sha": "ae58cf16c503dff7563530f72c4e8f10005d39e6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/local_runtime.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/local_runtime.test.mjs",
+      "sha": "114f3b9b8891a7e3c2e52c1ceec08e2dfb4e9c8e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/nutrition_direct.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/nutrition_direct.test.mjs",
+      "sha": "c1860a025b60a7deacaef3a8f0cb9ff331050b79",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/nutrition_request.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/nutrition_request.test.mjs",
+      "sha": "9d03b694a49514e8a0c418b3a98de310ee4ac80a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/nutrition_result_values.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/nutrition_result_values.test.mjs",
+      "sha": "04c6c014a4c5d89c27612d42d26c63f1743fd8c4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/nutrition_visuals.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/nutrition_visuals.test.mjs",
+      "sha": "676b3e6ee9e7228785983127a497e26f8e73d33a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/nutrition_workspace_messages.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/nutrition_workspace_messages.test.mjs",
+      "sha": "8756ed5a0b22dda01422d7df4ef3d2ac064b6ccb",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/platform_layout.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/platform_layout.test.mjs",
+      "sha": "4c79f72eae45c1606c1bb8cd49f4fef93b7bbea1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/preparation_boundary_v1.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/preparation_boundary_v1.test.mjs",
+      "sha": "6e63d2c6ff394b9d8f30778363d556d3fc40b2ab",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/profiles.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/profiles.test.mjs",
+      "sha": "5e65b7e5161bd6084bd73a42b8dab200e5789501",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/relative_minimax.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/relative_minimax.test.mjs",
+      "sha": "ae2b2921d35076732556f8ac84be4c395f25db4f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/request_gate.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/request_gate.test.mjs",
+      "sha": "f70ab1da60c9de55977e69d2658a3501e64daa8b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/scaling.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/scaling.test.mjs",
+      "sha": "aec7e4cf013eec5b0e7813756bdbf79b0183ef5b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/sensor_monitor_freshness.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/sensor_monitor_freshness.test.mjs",
+      "sha": "ba2b8a6b8d7ef7650f1e3b4c24f6a2fa1bb3bdee",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/settings_messages.test.mjs",
+      "archived": "reports/tests/archived-suite/settings/tests/frontend/settings_messages.test.mjs",
+      "sha": "3be36b0a5e8b24d9259c202f72413f82a67a74ba",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/shared_ownership.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/shared_ownership.test.mjs",
+      "sha": "9af932ac73de0805c0ecc9e9ae5c5267e323c194",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/soil_context.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/soil_context.test.mjs",
+      "sha": "f91b3e676b6ecae957a5573a438bc57a56052b8d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/soil_lab_samples.test.mjs",
+      "archived": "reports/tests/archived-suite/soil/tests/frontend/soil_lab_samples.test.mjs",
+      "sha": "6e315d34ffeb4f712a5dedbf4894fe8598b4f574",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/soil_report_document.test.mjs",
+      "archived": "reports/tests/archived-suite/soil/tests/frontend/soil_report_document.test.mjs",
+      "sha": "0c7d5c136195c025dea8aa23645ae7712db02fff",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/solar_calendar.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/solar_calendar.test.mjs",
+      "sha": "3384b2dccad1eaa86ec82b1d4e51006765dc9777",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/solver_config.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/solver_config.test.mjs",
+      "sha": "3e4de2e00bb491159cfac9f07b239fd3006e303e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/solver_history.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/solver_history.test.mjs",
+      "sha": "6b86c395ecdb0b924bb22af295b0c5359d13b90f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/solver_setup.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/solver_setup.test.mjs",
+      "sha": "c5853d60af253a9e72e242363b7fd2bf017b2912",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/stock_explicit_chemistry.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/stock_explicit_chemistry.test.mjs",
+      "sha": "4c735710ebec5d99608d31889cc87105c395af6c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/stocks.test.mjs",
+      "archived": "reports/tests/archived-suite/nutrition/tests/frontend/stocks.test.mjs",
+      "sha": "1ede25074b353f299d96b49c2c822e5bb3267042",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/storage.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/storage.test.mjs",
+      "sha": "f66bab240c2a474dc8030282e96b06d3dd351e16",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/tissue_context.test.mjs",
+      "archived": "reports/tests/archived-suite/plant-tissue/tests/frontend/tissue_context.test.mjs",
+      "sha": "362b3855e181e46d472a4e33d97c59d9a77b12a7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/tissue_history.test.mjs",
+      "archived": "reports/tests/archived-suite/plant-tissue/tests/frontend/tissue_history.test.mjs",
+      "sha": "e7e9e984f139e6d2034eef436d29f7acb844d859",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/tissue_visuals.test.mjs",
+      "archived": "reports/tests/archived-suite/plant-tissue/tests/frontend/tissue_visuals.test.mjs",
+      "sha": "3443bea07b5680d1b8cf1f3836eb98ca8546ede4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/typography.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/typography.test.mjs",
+      "sha": "d229e5ac90c505eb41d3385f06f44a49e0dec37e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/virtual_wired_draft.test.mjs",
+      "archived": "reports/tests/archived-suite/industrial/tests/frontend/virtual_wired_draft.test.mjs",
+      "sha": "ab2179c8911d336f4bcf8826fd2fca05d0f8aaf4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/water_lab_analytics.test.mjs",
+      "archived": "reports/tests/archived-suite/water-lab/tests/frontend/water_lab_analytics.test.mjs",
+      "sha": "3bc146ccb35dd1f224f27fd163bd4703f992d4b0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/water_lab_display.test.mjs",
+      "archived": "reports/tests/archived-suite/water-lab/tests/frontend/water_lab_display.test.mjs",
+      "sha": "d2213f14f6bc3a1ba8c06c14af942cb396cc5d1a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/water_lab_ph.test.mjs",
+      "archived": "reports/tests/archived-suite/water-lab/tests/frontend/water_lab_ph.test.mjs",
+      "sha": "c578a83e1831a512b0f787e729808da9a912af94",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend/workspace_bindings.test.mjs",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/workspace_bindings.test.mjs",
+      "sha": "2065668f228832672a9ca356312c724b008a3a8c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/frontend_assets.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend_assets.py",
+      "sha": "41648306c2eb4d614726f5c5e40b30b72a3e9c61",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/stock_layout_cases.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/stock_layout_cases.py",
+      "sha": "c75e41dee010a2d0f548e9e1a45e8cf2eeba655a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_agr001_bank.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_agr001_bank.py",
+      "sha": "f398dc8874b8a1441452900f5b3db588b985c0f8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_agr001_reference_bank.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_agr001_reference_bank.py",
+      "sha": "e097d07775098f9f52830c3370eb622c8ed86de2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_agrinest_lab_20885.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_agrinest_lab_20885.py",
+      "sha": "46b1c48a87dd1843b978f85fae351241051cfd40",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_agrinest_lab_21666.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_agrinest_lab_21666.py",
+      "sha": "cd07c628b79769b239f86f8f092c341b46a8e7db",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_agrinest_yara_soil.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_agrinest_yara_soil.py",
+      "sha": "dad7498cf4ec209bd7e4ff2715bc7725406589ce",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_android_launcher.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_android_launcher.py",
+      "sha": "9fff0d85f16444b5b705481d1061bf0dc75dac35",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_api_calculation.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_api_calculation.py",
+      "sha": "19d333fed83d6da6770941ffa36db18ff0aff54a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_api_fertilizers.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_api_fertilizers.py",
+      "sha": "a85fdc8e9d1eceea66d9a7ca7cc7d702d038338e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_api_recipes.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_api_recipes.py",
+      "sha": "eda1d55c2120312b98c91bb8f6a7c615163e983c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_api_request_validation.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_api_request_validation.py",
+      "sha": "3376281f23cad582da985292a71b52da450585f6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_api_resource_routes.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_api_resource_routes.py",
+      "sha": "1b2a077b0f91f1a0ff2c3e1d1a32b28a56b4e70c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_audit_alkalinity.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_audit_alkalinity.py",
+      "sha": "465da950f38aceaae742bba50a7d36f322cfa3f2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_audit_assay_mass.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_audit_assay_mass.py",
+      "sha": "e7ff930b96b4d5af79d7ba3453b95d976b8ecfcc",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_balanced_nutrients.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_balanced_nutrients.py",
+      "sha": "6319ed18ea54344e356315a7b735df1fefecca29",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_balanced_zero_target_diagnostic.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_balanced_zero_target_diagnostic.py",
+      "sha": "b82b1a361320a56ee841c92cb190dcf6f61010fc",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_browser_catalogue_migration.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_browser_catalogue_migration.py",
+      "sha": "c3243427c05dce381aefb6ec47171e428bee8d1a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_calculation_chemistry.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_calculation_chemistry.py",
+      "sha": "760ad512d3f45428b39d617a4fab9d832ba2db38",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_catalogue_evidence_rename.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_catalogue_evidence_rename.py",
+      "sha": "0cd93fa1c608e7bc3f11e7c5677793781d9e3f53",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_chemical_catalogue_identity.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_chemical_catalogue_identity.py",
+      "sha": "5416f7ceb4c1992c3c3695ee663dc81cf37f0be7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_cli_solver_config.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_cli_solver_config.py",
+      "sha": "02cd01fa66f3612d81a7bb898ac07a275b8bde19",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_climate_advisory_constraints.py",
+      "archived": "reports/tests/archived-suite/climate/tests/test_climate_advisory_constraints.py",
+      "sha": "2ec00b304b2d3674da94555212ceaa497d602986",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_climate_cloud.py",
+      "archived": "reports/tests/archived-suite/climate/tests/test_climate_cloud.py",
+      "sha": "cd0c9e3449e8bb44a4360f10715ecf8822fbe762",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_climate_dynamics.py",
+      "archived": "reports/tests/archived-suite/climate/tests/test_climate_dynamics.py",
+      "sha": "fefcfa0189cd248246ba58a5c7704ea02e4f71f0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_climate_module_layout.py",
+      "archived": "reports/tests/archived-suite/climate/tests/test_climate_module_layout.py",
+      "sha": "2199117e9c303aed8dacfe50c96f373770d27caa",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_climate_planning.py",
+      "archived": "reports/tests/archived-suite/climate/tests/test_climate_planning.py",
+      "sha": "903e8b0522e8bc2123bdf2c601decb111bfb75f2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_climate_thermal.py",
+      "archived": "reports/tests/archived-suite/climate/tests/test_climate_thermal.py",
+      "sha": "2b8e6ff4011ac9588a203a0ea9a25c6e188b5b70",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_custom_catalogue_identity.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_custom_catalogue_identity.py",
+      "sha": "ad874c2239a90bcbf2ba591015fe0a7a5b7a628b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_data_io_fertilizers.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_data_io_fertilizers.py",
+      "sha": "86640ec0bc18f6df699140f9281160c2ded12ca5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_data_io_yaml.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_data_io_yaml.py",
+      "sha": "b880692ae25cae30df5c1e0ddd16904c8a650df6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_declared_constraint_repair.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_declared_constraint_repair.py",
+      "sha": "eec02ce25c2259eeb8f8235992b5ab54146961a8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_documentation.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_documentation.py",
+      "sha": "387dae11194859b6bb87f9ad2fee14bfe2c33c26",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_domain_contracts_v1.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_domain_contracts_v1.py",
+      "sha": "6d9860391858eb44f4bacb74b2895b5106250f1e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_ec.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_ec.py",
+      "sha": "48064082de4c0520052f9f13793a53e151310152",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_economic_recipe.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_economic_recipe.py",
+      "sha": "1db2bf3ce85dec4147419dc20da5cb610adecdd6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_evaluated_remedies.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_evaluated_remedies.py",
+      "sha": "db00152a7202475ac682452130329e858fb78bb3",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_extended_stock_delivery.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_extended_stock_delivery.py",
+      "sha": "2ae9e08ec10bbc59790536ebe2cc705d8039c179",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_fertilizer_migration.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_fertilizer_migration.py",
+      "sha": "d4eac8351de3e899804177b4c85e431d83a0d9e3",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_fertilizer_recommendation.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_fertilizer_recommendation.py",
+      "sha": "e8718c78c680c31551ee0c3e8da87a94fd1470f9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_fixed_preparation_temperature.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_fixed_preparation_temperature.py",
+      "sha": "86d5f73dc4db883d0ff44d94a69f528328f6f5d6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_frontend_browser_smoke.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_browser_smoke.py",
+      "sha": "a7ddecb8ea4548fd61efef9c9fdf7a04aa22457e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_frontend_i18n.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_i18n.py",
+      "sha": "1238a12ce5d0c5f0b8cf7a35879bd8a1fd7944e8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_frontend_module_architecture.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_module_architecture.py",
+      "sha": "176aeb500118cc26f6208b35e924efa7519a2b44",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_frontend_serving.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_serving.py",
+      "sha": "bcbc2cad22b7d5e84a93f2d20df0a684b424bea0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_frontend_themes.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_themes.py",
+      "sha": "908f17c45163f7e9384f956f22ed072a686bdc29",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_full_mixed_equilibrium.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_full_mixed_equilibrium.py",
+      "sha": "2bdee2e6e8c633a148f5fd699b08a24e3078e2d9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_greenhouse_catalogue.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_greenhouse_catalogue.py",
+      "sha": "73d011f19a7afe1dc906c729465bcc6fac029a75",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_independent_nutrients.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_independent_nutrients.py",
+      "sha": "3821f16cdc315aee4dfdf493bd2d2149b459d4f0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_industrial_measurements.py",
+      "archived": "reports/tests/archived-suite/industrial/tests/test_industrial_measurements.py",
+      "sha": "b7d88d31c3d52f943897fcdf386aa5fd1cbc1218",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_industrial_modbus.py",
+      "archived": "reports/tests/archived-suite/industrial/tests/test_industrial_modbus.py",
+      "sha": "692b1e4147710178218e24e36852282359681bcb",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_industrial_runner.py",
+      "archived": "reports/tests/archived-suite/industrial/tests/test_industrial_runner.py",
+      "sha": "550c4fbbf1fb3c4c688bc6265bea826ee8de1bc8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_injection_equipment.py",
+      "archived": "reports/tests/archived-suite/industrial/tests/test_injection_equipment.py",
+      "sha": "26857e4c13c8edb409b21afa47ff115c18ce47b7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_injection_session.py",
+      "archived": "reports/tests/archived-suite/industrial/tests/test_injection_session.py",
+      "sha": "e930cd1366b5c441283b787bcb850d132d352993",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_inventory_uncertainty.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_inventory_uncertainty.py",
+      "sha": "2d17b3c67f316151be885ed760f1d3547eea6066",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_lab_nutrition.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_lab_nutrition.py",
+      "sha": "266fa0e7b3e1c8858e100d323f7b6370c848f595",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_launcher_activation.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_launcher_activation.py",
+      "sha": "7e8ed019b244f718f2ae6172e6587be82765d047",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_launcher_smoke.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_launcher_smoke.py",
+      "sha": "8b5ea89e4b03a9662bb0a362307baa34f96656f6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_linux_bundle_verification.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_linux_bundle_verification.py",
+      "sha": "eea4d8674bf81c331dd76909a321bb3f3b7ed943",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_manufacturer_recipes.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_manufacturer_recipes.py",
+      "sha": "87c6312207403f522029114ea646fd87fc1ed977",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_material_quality.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_material_quality.py",
+      "sha": "78df08ed45b43a2250db20a8da39a30e7d0e8623",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_measured_source_water.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_measured_source_water.py",
+      "sha": "8322b391a7e94c3c9d40f9ed0038ed2d22fcb97b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_measured_water_blend.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_measured_water_blend.py",
+      "sha": "e38ed4d46c16043218377c109bb4e1d602d74358",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_modbus_read.py",
+      "archived": "reports/tests/archived-suite/industrial/tests/test_modbus_read.py",
+      "sha": "3a72bb482854342f55e0fd98ab293a813d746f81",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_nutrient_bounds.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrient_bounds.py",
+      "sha": "4f8f81e75718c1fb13198b6251a6e97ba26ab7cc",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_nutrient_diagnostics.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrient_diagnostics.py",
+      "sha": "3c83fa3aae9493ddfd252f7c5cb6a72f2b0458f8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_nutrient_solution_profiles.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrient_solution_profiles.py",
+      "sha": "d585bbf8c4c5a7d79a5f2896b996bc2eb5ae9743",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_nutrition_architecture_audit.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_architecture_audit.py",
+      "sha": "fe781c79f679b7fb23a2d085e3e69f3ab4debc89",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_nutrition_architecture_ownership.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_architecture_ownership.py",
+      "sha": "3fa7077ec9a18d2e5590c6c4d539edd1d45d1db4",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_nutrition_core_ownership.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_core_ownership.py",
+      "sha": "ead19531c2a08e789b0edbbaef173670dc7627a9",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_nutrition_delivery_acceptance.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_delivery_acceptance.py",
+      "sha": "2c976c72c566666df2649f611cf401f11689d6f8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_nutrition_delivery_matrix.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_delivery_matrix.py",
+      "sha": "0600754924dbeb541b2171a9657de8efb973503f",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_nutrition_formula_matrix.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_formula_matrix.py",
+      "sha": "c99794fd89442f85e8033dfb571320349ce6bb74",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_nutrition_head_to_head.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_head_to_head.py",
+      "sha": "f6357127498cc1d8d47203ecec623e7c650ac044",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_nutrition_journey_cases.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_journey_cases.py",
+      "sha": "606c2a60111f25cc3931fc7ba7b7963ce5c23c34",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_owner_laboratory_delivery.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_owner_laboratory_delivery.py",
+      "sha": "9c274d770a795156ba324cfd700634580b2c214b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_owner_laboratory_reference.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_owner_laboratory_reference.py",
+      "sha": "a0f2cd689fb63c80fcde2dc5ab59033f369d579b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_plant_tissue.py",
+      "archived": "reports/tests/archived-suite/plant-tissue/tests/test_plant_tissue.py",
+      "sha": "85a57093ca7fa547a7d3b356e1e34599bc11cd83",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_plc_panel_contract.py",
+      "archived": "reports/tests/archived-suite/industrial/tests/test_plc_panel_contract.py",
+      "sha": "e33a6741b8696a90b7a7e72fa98d2ad45cec005c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_polish_regressions.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_polish_regressions.py",
+      "sha": "f98cd6cc5711d678528470b1b0484ddff3399ea1",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_portable_data_policy.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_portable_data_policy.py",
+      "sha": "98b45325b324186afa4dc65725861d3f1f656f4d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_preferences.py",
+      "archived": "reports/tests/archived-suite/settings/tests/test_preferences.py",
+      "sha": "32d37ee01679b4bf041ea8e9634bebb2f1ea3ee7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_priority03_source_accounting.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_priority03_source_accounting.py",
+      "sha": "f55a183e1b64d52a1481864447b27ad20eafc96c",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_priority04_audit_completion.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_priority04_audit_completion.py",
+      "sha": "9ed5d623cf9eb8a977182c9228efa5c628ae5e26",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_priority04_commercial_assay.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_priority04_commercial_assay.py",
+      "sha": "8d0fa6371f6d57011a7ec939ec94ce7cccbb7585",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_priority05_solubility_evidence.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_priority05_solubility_evidence.py",
+      "sha": "4d9a49df13319fbfecaf10b8bed36569f6b2e6a2",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_project_metadata.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_project_metadata.py",
+      "sha": "966a0d92cdb837eb3686f2218d9102737d3cd04a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_recipe_linked_chemistry.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_recipe_linked_chemistry.py",
+      "sha": "37e47bc18f615e25132f4138b35f8451e25e3323",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_recipe_regressions.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_recipe_regressions.py",
+      "sha": "233dd0c15b60356ef84bb4719b021b3f5312f9bf",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_relative_minimax.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_relative_minimax.py",
+      "sha": "b37a1f3ab2bb6746b20df4c3ef3fae6861dbf4da",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_relative_minimax_bank.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_relative_minimax_bank.py",
+      "sha": "c80f041b7125e4db559dc6fe8e055b838adfb01b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_resource_catalogue_performance.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_resource_catalogue_performance.py",
+      "sha": "c795b5381da48e693ec35ec787750264da25a9ef",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_royan_report_convention.py",
+      "archived": "reports/tests/archived-suite/soil/tests/test_royan_report_convention.py",
+      "sha": "232bb26d6496025306330754280793f29417c520",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_science_isolation.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_science_isolation.py",
+      "sha": "e79b12200a5ac24d8deafdea33aeb8ac648428a7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_science_modules.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_science_modules.py",
+      "sha": "95f4afe21f7bae8b2e32f556f9d1c648b3e8386a",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_sluijsmann.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_sluijsmann.py",
+      "sha": "e9c1174809a09f3eb2e40482d434711a0ae4e3ac",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_soil_lab_analytics.py",
+      "archived": "reports/tests/archived-suite/soil/tests/test_soil_lab_analytics.py",
+      "sha": "d8c141f1de2fc7d7f795d4b7705a4537aa6144d7",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_soil_report_en.py",
+      "archived": "reports/tests/archived-suite/soil/tests/test_soil_report_en.py",
+      "sha": "872f0a0a467f5720155546accb1015fd8d7d9606",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_solution_equilibrium.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_solution_equilibrium.py",
+      "sha": "660a8bcabd5532ecb34c76e7bf2573ece9efdf19",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_solution_temperature.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_solution_temperature.py",
+      "sha": "7ed39a70feb74dee10481bbf1f825e0149ce3d7e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_solver_hierarchical.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_hierarchical.py",
+      "sha": "6146de11abae02aa3f5acbf3534a6de557a10411",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_solver_history.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_history.py",
+      "sha": "e05bf3a9f5279edbbdf23559df703f3177f6d7b6",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_solver_mass_nnls.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_mass_nnls.py",
+      "sha": "e73bd533ed1fd6316e802fa63c747fa4c3674509",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_solver_max_dose.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_max_dose.py",
+      "sha": "e85d8a28de34553e6d2f983943b60241a4f08ef5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_solver_n_total_governor.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_n_total_governor.py",
+      "sha": "f37fc6011cab7734cf1728709161253a09d2e548",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_solver_osmosis_consistency.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_osmosis_consistency.py",
+      "sha": "c3a4013f1f6e83c2ce51a9c67a32f30762e648d8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_solver_validation.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_validation.py",
+      "sha": "5f08585465272c983aa6f2244130128f227f10a5",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_solver_weighting.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_weighting.py",
+      "sha": "ec7a28a68f5267b631462955adfa3bf6f6b41bde",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_stock_allocation_solubility.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_stock_allocation_solubility.py",
+      "sha": "cbb71ef12b0b780328b1b8ae01fae6c4e0c2f05b",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_stock_chemistry.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_stock_chemistry.py",
+      "sha": "fada0b059b76085db35770bdeec8c694fd0442ee",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_stock_journey_review.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_stock_journey_review.py",
+      "sha": "7b464dfc1a721d6418cad736eb2f03a6d984e437",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_stock_ownership.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_stock_ownership.py",
+      "sha": "6ccde0e38b059f083054f06c44b0d59dd4f70527",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_stock_reference_2026.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_stock_reference_2026.py",
+      "sha": "8756ae3017913106a1098985c39d56027b469d67",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_stock_solutions.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_stock_solutions.py",
+      "sha": "d1c7a80a25a1a6d24f40386bbcd7a0318ca1ad29",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_stock_temperature_range.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_stock_temperature_range.py",
+      "sha": "93a9f04a8c61d2a6359f5dd75bd11c67ff59c222",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_tissue_balance.py",
+      "archived": "reports/tests/archived-suite/plant-tissue/tests/test_tissue_balance.py",
+      "sha": "d2db704c7a3a7602a85f80a2d171106e978ef429",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_tissue_diagnosis.py",
+      "archived": "reports/tests/archived-suite/plant-tissue/tests/test_tissue_diagnosis.py",
+      "sha": "26c71d98aa12368c878fb74d90df0637102672ce",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_transfer_integrity_v1.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_transfer_integrity_v1.py",
+      "sha": "a99060d16df6d06b3833e41b32b2cc511d669d34",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_validation_contracts.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_validation_contracts.py",
+      "sha": "56a0ceb08328b5a08a5ca6104cbbfa87b6fd9be0",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_virtual_fertigation_plant.py",
+      "archived": "reports/tests/archived-suite/industrial/tests/test_virtual_fertigation_plant.py",
+      "sha": "c295682cb81cd80bd12e9aa29b6d449315b760e8",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_water_lab.py",
+      "archived": "reports/tests/archived-suite/water-lab/tests/test_water_lab.py",
+      "sha": "7c091913cc21a6dd1d07634be3ef8262026e09bb",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_water_lab_analytics.py",
+      "archived": "reports/tests/archived-suite/water-lab/tests/test_water_lab_analytics.py",
+      "sha": "cf80ac32abda14d4e8fcbae068644afea009e46d",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_water_profiles.py",
+      "archived": "reports/tests/archived-suite/nutrition/tests/test_water_profiles.py",
+      "sha": "375a71dc5030dc41c287255886180c49f0e2a6cc",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_water_royan.py",
+      "archived": "reports/tests/archived-suite/water-lab/tests/test_water_royan.py",
+      "sha": "d8336773cad4c7c4d1368e98d17bc76237b2c489",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_windows_ble.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_windows_ble.py",
+      "sha": "b434c0c0b506b3b55c7f9d2e457f277d0f34e641",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_windows_build.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_windows_build.py",
+      "sha": "299cfe743d8cc2b2cd3e57a83ea76ee658807b3e",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_wired_plc_simulation.py",
+      "archived": "reports/tests/archived-suite/industrial/tests/test_wired_plc_simulation.py",
+      "sha": "4ef96afe77c73190afc9500c3818217d2bbc8882",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/test_workspace_sync.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/test_workspace_sync.py",
+      "sha": "15204fa491e917733645035c394457af08706c82",
+      "mode": "100644"
+    },
+    {
+      "original": "tests/virtual_solution.py",
+      "archived": "reports/tests/archived-suite/shared-platform/tests/virtual_solution.py",
+      "sha": "b26de63246b8dc369667138eae88a118d728ca87",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agr001-bank.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr001-bank.yml",
+      "sha": "bb7c5ea8324541c93bd6e88c02f8bb617020cf22",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agr002-diagnostics.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr002-diagnostics.yml",
+      "sha": "30e47b0ba4c9501741480d0c67b71307431010b9",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agr017-relative-minimax.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr017-relative-minimax.yml",
+      "sha": "09e9f2a947d540176f290d6987c4f7d2147e7c4a",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agr017-relative-ui.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/agr017-relative-ui.yml",
+      "sha": "39a30db5b0d7141b51638972a4d5ab12df2073e2",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agr060-c13-acceptance.yml",
+      "archived": "reports/tests/archived-suite/industrial/.github/workflows/agr060-c13-acceptance.yml",
+      "sha": "9f2af42364659395efc4589441203bae46cef03b",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agr060-c14-acceptance.yml",
+      "archived": "reports/tests/archived-suite/industrial/.github/workflows/agr060-c14-acceptance.yml",
+      "sha": "d26314a726e9a91d0b20b0680c1dba537bdc4c8c",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agrinest-lab-21666.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/agrinest-lab-21666.yml",
+      "sha": "49255b871f7a29ee396f99784e9f2e401d36bf9d",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/agrinest-yara-soil.yml",
+      "archived": "reports/tests/archived-suite/soil/.github/workflows/agrinest-yara-soil.yml",
+      "sha": "669bb1aad1913160f33dc46d244793b8bf8e6e1a",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/ci.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/ci.yml",
+      "sha": "55c468bc610daaa21d09aad3695b46ed83fcae76",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/climate-browser.yml",
+      "archived": "reports/tests/archived-suite/climate/.github/workflows/climate-browser.yml",
+      "sha": "33464b560900ee12842a6a22266b1533856cf134",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/land-browser.yml",
+      "archived": "reports/tests/archived-suite/atlas/.github/workflows/land-browser.yml",
+      "sha": "c60af6df06f424ee7433230b639efea1fac4fe23",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/land-live.yml",
+      "archived": "reports/tests/archived-suite/atlas/.github/workflows/land-live.yml",
+      "sha": "3a32e2ea9d30d16614e6ca4f018e58a09e07c24d",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/land-vendor-provenance.yml",
+      "archived": "reports/tests/archived-suite/atlas/.github/workflows/land-vendor-provenance.yml",
+      "sha": "512e8f89b45e78743ceed168e1f4af4ee7dace7b",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/nutrition-browser.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/nutrition-browser.yml",
+      "sha": "5d59d56d45bff8fc5bde046b52a35ff51599f93f",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/nutrition-farmer-journeys.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/nutrition-farmer-journeys.yml",
+      "sha": "3219f97fac096d60906d63e7cebc4a6d59e9d33e",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/nutrition-matrix.yml",
+      "archived": "reports/tests/archived-suite/nutrition/.github/workflows/nutrition-matrix.yml",
+      "sha": "3f4bad0ddbddee92a41bee651306b75e01b3ad32",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/p0-local-runtime.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/p0-local-runtime.yml",
+      "sha": "c36a074755aed68dd3eaa9d4850d5f7fa744bb02",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/p0-platform-apps.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/p0-platform-apps.yml",
+      "sha": "9f01b155e2f296d70ce8b31e1597732af2fafe06",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/p0-wasm-proof.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/p0-wasm-proof.yml",
+      "sha": "87099ce5b564aecdf354ba7f614f79d46f085562",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/plant-tissue-acceptance.yml",
+      "archived": "reports/tests/archived-suite/plant-tissue/.github/workflows/plant-tissue-acceptance.yml",
+      "sha": "557dec91492c0268dcef34e20bd0ec8d51e8a839",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/science-modules-acceptance.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/science-modules-acceptance.yml",
+      "sha": "ec582b203972ab565c2210c2e90a34f4695629b6",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/soil-browser.yml",
+      "archived": "reports/tests/archived-suite/soil/.github/workflows/soil-browser.yml",
+      "sha": "f08620467eb2635a435a264099265a3e313ac073",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/ui-coverage-audit.yml",
+      "archived": "reports/tests/archived-suite/shared-platform/.github/workflows/ui-coverage-audit.yml",
+      "sha": "eea7fa2f56a544f289e00bbe37160dd8f07d291e",
+      "mode": "100644"
+    },
+    {
+      "original": ".github/workflows/virtual-plc-acceptance.yml",
+      "archived": "reports/tests/archived-suite/industrial/.github/workflows/virtual-plc-acceptance.yml",
+      "sha": "fc84dac063ebc782efcc0a4cea8257b2fe91fe28",
+      "mode": "100644"
+    },
+    {
+      "original": "scripts/test.py",
+      "archived": "reports/tests/archived-suite/shared-platform/scripts/test.py",
+      "sha": "637c1979a49ac489539d8bc3534de5fec10528b4",
+      "mode": "100644"
+    }
+  ]
+}

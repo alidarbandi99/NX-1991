@@ -1,0 +1,32 @@
+✔ solver configuration retains schema bounds and normalizes input (1.96257ms)
+✔ solver payload retains zero targets and omits inactive fixed amounts (0.3966ms)
+✔ zero nitrogen form targets reach the domain objective selection (0.13244ms)
+✔ declared nutrient limits retain zeros and reject invalid or reversed ranges (0.364351ms)
+✔ target-only profiles omit every Solver setup field (1.135508ms)
+✔ Solver setup profiles preserve inputs and only positive fixed amounts (0.536882ms)
+✔ profiles containing only solver_config still report saved setup (0.110096ms)
+✔ declared pH role is retained only for positive fixed doses (0.294206ms)
+✖ recommendation exposes priced alternatives and their costs per cubic meter (0.435158ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 974.399403
+
+✖ failing tests:
+
+test at tests/frontend/solver_setup.test.mjs:97:1
+✖ recommendation exposes priced alternatives and their costs per cubic meter (0.435158ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'replace')
+      at t (file:///workspace/scratch/14d3b256bc4e/verify-v43/Ali-main/tests/frontend/solver_setup.test.mjs:99:75)
+      at renderRecommendationStatus (file:///workspace/scratch/14d3b256bc4e/verify-v43/Ali-main/frontend/app/nutrition/solver_rendering.js:278:5)
+      at TestContext.<anonymous> (file:///workspace/scratch/14d3b256bc4e/verify-v43/Ali-main/tests/frontend/solver_setup.test.mjs:100:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)

@@ -1,0 +1,51 @@
+name: Climate farmer forms browser acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/app/climate/**'
+      - 'frontend/index.html'
+      - 'frontend/styles/agrinest-palette.css'
+      - 'frontend/styles/agrinest-global-skin.css'
+      - 'frontend/styles/agrinest-dialogs.css'
+      - 'api/climate/**'
+      - 'api/climate*.py'
+      - 'src/horticalc/science_reference/climate_core/**'
+      - 'src/horticalc/science_reference/climate_reference_bank.json'
+      - 'scripts/climate_detail_smoke.cjs'
+      - 'tests/test_frontend_browser_smoke.py'
+      - '.github/workflows/climate-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Restore independent development tools
+        uses: ./.github/actions/restore-development-tools
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          python -m pip install -c constraints-release.txt PyYAML fastapi pydantic uvicorn numpy scipy cryptography pyserial pytest httpx
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Run actual climate UI and API with screenshots
+        env:
+          PYTHONPATH: src:.
+          HORTICALC_CLIMATE_SCREENSHOTS: /tmp/climate-screenshots
+        run: python -m pytest -q -s tests/test_frontend_browser_smoke.py -k climate_detail_smoke
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: climate-form-renders
+          path: /tmp/climate-screenshots/
+          if-no-files-found: warn

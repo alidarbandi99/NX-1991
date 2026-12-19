@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "purdue-tap-2021",
+      "source": "https://ag.purdue.edu/department/hla/plant_growth_facility/solution-analysis/tap-h2o.html",
+      "ph": 7.9,
+      "ec_dS_m": 0.7,
+      "mg_per_l": {
+        "Na": 18,
+        "Ca": 96,
+        "Mg": 37,
+        "K": 3,
+        "P": 0.572,
+        "Cl": 40,
+        "CO3": "<1",
+        "HCO3": 348,
+        "B": 0.02,
+        "Fe": 0.07,
+        "Mn": "<0.01",
+        "NO3": 1.32804087,
+        "SO4": 62.91328863
+      },
+      "reported_basis": {
+        "NO3-N": 0.3,
+        "SO4-S": 21
+      }
+    },
+    {
+      "id": "purdue-ro-2021",
+      "source": "https://ag.purdue.edu/department/hla/plant_growth_facility/solution-analysis/ro-h2o.html",
+      "ph": 6.3,
+      "ec_dS_m": "<0.1",
+      "mg_per_l": {
+        "Na": 3,
+        "Ca": "<1",
+        "Mg": "<1",
+        "K": "<1",
+        "P": 0.006,
+        "Cl": 1,
+        "CO3": "<1",
+        "HCO3": 6,
+        "B": 0.02,
+        "Fe": 0.02,
+        "Mn": "<0.01",
+        "NO3": "<0.44268029",
+        "SO4": "<2.99587089"
+      },
+      "reported_basis": {
+        "NO3-N": "<0.1",
+        "SO4-S": "<1"
+      }
+    },
+    {
+      "id": "purdue-acidified-2021",
+      "source": "https://ag.purdue.edu/department/hla/plant_growth_facility/solution-analysis/clear-h2o.html",
+      "ph": 7.3,
+      "ec_dS_m": 0.8,
+      "mg_per_l": {
+        "Na": 14,
+        "Ca": 96,
+        "Mg": 38,
+        "K": 3,
+        "P": 0.376,
+        "Cl": 36,
+        "CO3": "<1",
+        "HCO3": 238,
+        "B": 0.02,
+        "Fe": 0.41,
+        "Mn": "<0.02",
+        "NO3": 0.88536058,
+        "SO4": 152.78941525
+      },
+      "reported_basis": {
+        "NO3-N": 0.2,
+        "SO4-S": 51
+      }
+    },
+    {
+      "id": "ucanr-table3-water1",
+      "source": "https://ucanr.edu/site/maintenance-microirrigation-systems/assessing-water-quality-and-taking-water-sample",
+      "ph": 7.4,
+      "ec_dS_m": 2.51,
+      "mg_per_l": {
+        "Ca": 266.5187,
+        "Mg": 123.9555,
+        "Na": 124.144758,
+        "Cl": 159.525,
+        "SO4": 912.5947,
+        "Fe": "<0.1",
+        "Mn": "<0.1"
+      },
+      "reported_basis": {
+        "Ca_meq_L": 13.3,
+        "Mg_meq_L": 10.2,
+        "Na_meq_L": 5.4,
+        "Cl_meq_L": 4.5,
+        "SO4_meq_L": 19,
+        "combined_HCO3_CO3_meq_L": 5.2
+      },
+      "note": "Combined bicarbonate/carbonate not speciated; not entered as measured HCO3."
+    },
+    {
+      "id": "ucanr-table3-water2",
+      "source": "https://ucanr.edu/site/maintenance-microirrigation-systems/assessing-water-quality-and-taking-water-sample",
+      "ph": 7.7,
+      "ec_dS_m": 0.87,
+      "mg_per_l": {
+        "Ca": 38.0741,
+        "Mg": 15.79825,
+        "Na": 126.443735,
+        "Cl": 70.9,
+        "SO4": 225.74711,
+        "Fe": 0.65,
+        "Mn": 2.6
+      },
+      "reported_basis": {
+        "Ca_meq_L": 1.9,
+        "Mg_meq_L": 1.3,
+        "Na_meq_L": 5.5,
+        "Cl_meq_L": 2,
+        "SO4_meq_L": 4.7,
+        "combined_HCO3_CO3_meq_L": 2
+      },
+      "note": "Combined bicarbonate/carbonate not speciated; not entered as measured HCO3."
+    }
+  ]
+}

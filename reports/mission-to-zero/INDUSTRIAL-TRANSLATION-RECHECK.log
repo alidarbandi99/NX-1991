@@ -1,0 +1,70 @@
+✔ industrial labels and errors translate without changing their source evidence (2.579636ms)
+✖ central runtime reports missing translations without rewriting evidence (1.311023ms)
+✔ industrial statuses use the shared dictionary without changing payload codes (0.54233ms)
+✖ all six locales translate industrial errors and form messages without fallback (0.348337ms)
+✖ EC limits and the prepared acid receipt retain technical values in all locales (0.482479ms)
+✔ BLE transport diagnostics preserve empty, multiline and literal brace evidence in every locale (0.474437ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 3
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.572256
+
+✖ failing tests:
+
+test at tests/frontend/industrial_translation.test.mjs:21:1
+✖ central runtime reports missing translations without rewriting evidence (1.311023ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'industrial.ui.Meter ID'
+  - 'شناسه دبی‌سنج'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/14d3b256bc4e/verify-v43/Ali-main/tests/frontend/industrial_translation.test.mjs:24:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'industrial.ui.Meter ID',
+    expected: 'شناسه دبی‌سنج',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/frontend/industrial_translation.test.mjs:46:1
+✖ all six locales translate industrial errors and form messages without fallback (0.348337ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Meter ID'
+  - 'Zähler-ID'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/14d3b256bc4e/verify-v43/Ali-main/tests/frontend/industrial_translation.test.mjs:57:12)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Meter ID',
+    expected: 'Zähler-ID',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/frontend/industrial_translation.test.mjs:67:1
+✖ EC limits and the prepared acid receipt retain technical values in all locales (0.482479ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'Confirm prepared acid receipt'
+      at TestContext.<anonymous> (file:///workspace/scratch/14d3b256bc4e/verify-v43/Ali-main/tests/frontend/industrial_translation.test.mjs:77:33)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Confirm prepared acid receipt',
+    expected: 'Confirm prepared acid receipt',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
