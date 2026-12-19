@@ -73,3 +73,19 @@
 | G52 | FINAL — Sweep و مالکیت نهایی | بررسی متمرکز آخرین سورس پس از اصلاحات؛ هر نقص واقعی با Issue ID / Owner / File / Function / Actual Change / Remaining Risk / Verification Pending در reports؛ هیچ پرونده‌ای بدون شواهد بسته نشود. |
 | G53 | FINAL — همسانی و حفظ کار | پس از هر بسته واقعی checkpoint محلی قابل برگشت؛ پس از اجازه مالک archive جدید و Main با fast-forward و skip ci مگر دستور جداگانه، ZIP integrity و SHA هر فایل 100%، تغییرات جدید معتبر حفظ؛ Library بازخوانی. اندازه قبل/بعد ثبت، سقف 10% فعلاً معیار بازدارنده نیست. گزارش بیرون Main. |
 | G54 | FINAL — پذیرش صفر | تمام G01..G54 باید شواهد کافی داشته و CLOSED شوند؛ صفر نقص تأییدشده باقی؛ درصد فقط بر اساس شمارش شناسه ثابت، نه حدس یا pass rate. کوئی آزمایش/ریلیز بدون مجوز؛ اگر دسترسی محدود شد، checkpoint و blocker و ادامه دستور مشخص. |
+
+
+## الحاقیه اجرایی اجباری V47 — زیرمجموعه G01..G54، بدون تغییر مخرج
+تمام موارد زیر OPEN تا اصلاح واقعی و راستی‌آزمایی؛ موارد پیاده‌شده فقط IMPLEMENTED — NOT YET VERIFIED. در این بسته فقط syntax، static path و ZIP integrity؛ آزمون عملکردی و build با مجوز بعدی. هیچ ابزار، تست یا گزارش توسعه در main.
+- نام هر بلوک در کارت، هدر و نوار پایین از registration مالک؛ API خصوصی Python در اولین route بارگذاری شود، کشف پویا و بسته اجرایی حفظ شوند؛ نقص مسیر فیزیکی api در PyInstaller رفع شود.
+- مصرف پویا و ثبت مالک را پیش از حذف industrial_receipt_view.js، acid_report_view.js، industrial_visuals.js، injection_feedback.py، injection_report.py، industrial_runner.py، launcher.py، workspace_sync.py و fertilizer_migration.py بررسی کن؛ قابلیت مصوب را از ثبت مالک وصل کن؛ C1–C8، C14، C16 محفوظ.
+- همه innerHTML خصوصاً tissue_mobile.js، soil_mobile.js، settings_overview.js از نظر داده کاربر و import بررسی و sink ناامن اصلاح شود.
+- climate/chrome-owned.css حدود 35–54 و dashboard/chrome-owned.css: انتخابگر #mobileSharedHeader و #mobileAppNavigation ممنوع؛ extension عمومی فقط با تأیید مالک. dashboard-ios.css حدود 18–21 و dashboard-android.css و dashboard-ios.css حدود 2–4: نشت کنترل‌ها و --mobile-action-target به سایر بلوک‌ها رفع شود.
+- تمام hex و فونت و تایپوگرافی و ترجمه شش‌زبانه ممیزی شوند؛ climate/chrome-owned.css، water/accent-owned.css، nutrition/accent-owned.css، soil/accent-owned.css اولویت. رنگ تکراری به توکن مرکزی؛ رنگ علمی و ظاهر ثابت، استثنا با تأیید مالک. nutrition/accent-owned.css حدود 37 و همه :root های خصوصی به workspace مالک محدود شوند.
+- CSS های domain هم‌نام به‌خودی‌خود نقص نیستند؛ scope و cascade واقعی بررسی شود. tissue-atlas-skin.css و water-atlas-skin.css به نام مالک تغییر یابند و همه ارجاعات اصلاح شوند. report-layout.css، report-visuals.css، detail-report.css از نظر هم‌پوشانی واقعی بررسی شوند.
+- G41: بسته minified مستقل هر مالک، بدون mixed-private chunk، حفظ تحمل شکست 10s؛ dashboard/workspace.html، science_modules.js و main.js مسیر رندر اولیه؛ اندازه‌گیری بعدی، نه ادعای سرعت. Atlas geotiff/proj4 lazy حفظ شود.
+- nutrilab-launcher.svg و nutrilab-launcher-legacy.svg: مصرف واقعی بررسی؛ حذف/انتقال/بهینه‌سازی هنر مصوب فقط با تأیید مالک.
+- .stylelintrc.json و lint:css پوشش هر نه بلوک؛ guard مالکیت، توکن، hex تکراری و selector خارجی در development-tools؛ eslint.config.js مسیر frontend/app/atlas/vendor را اصلاح کند.
+- داشبورد و هشت خدمت عمومی، ترجمه، فونت، رنگ و تایپوگرافی ممیزی جامع؛ فقط نقص مستند فایل/خط به تکلیف اجباری تبدیل شود؛ ادعای ردشده و آزمون منسوخ موجب احیای وابستگی نشود.
+- 79 کود، 103 فرمول، حل‌گر، گزارش کشاورز و لوگوی مصوب محفوظ. اندازه ZIP قبل/بعد هر بسته؛ رشد بیش از 10٪ مانع پذیرش این بسته (جایگزین قید متعارض G53). موارد نیازمند تأیید جدا؛ گزارش Issue | File:line | Change | Remaining risk | Verification pending در reports. همسانی Main و Library با snapshot معتبر، بدون force push.
+
