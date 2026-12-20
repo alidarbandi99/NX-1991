@@ -3,7 +3,7 @@ import { lightPairs } from "./climate_shared_context.js";
 import { settingsLabel } from "./climate_v4_messages.js";
 export { settingsLabel };
 // Approved single-page settings. Reuse the existing input nodes and bank controls.
-import { parseAssayInput } from "../formatting.js";
+import { parseAssayInput,formatLocalizedNumber } from "../formatting.js";
 import { createElement } from "../dom.js";
 const groupKeys=[
  ["temperature",["air_temp_c","outside_temp_c","leaf_temp_c","rootzone_temp_c"]],
@@ -12,7 +12,7 @@ const groupKeys=[
  ["gas",["co2_ppm","outside_co2_ppm","wind_m_s"]]
 ];
 const limits={air_temp_c:[-40,70,.1],outside_temp_c:[-60,70,.1],leaf_temp_c:[-40,70,.1],rootzone_temp_c:[-40,70,.1],rh_percent:[0,100,1],outside_rh_percent:[0,100,1],rootzone_vwc_percent:[0,100,1],ppfd_umol_m2_s:[0,10000,10],outside_ppfd_umol_m2_s:[0,10000,10],illuminance_lux:[0,300000,100],outside_illuminance_lux:[0,300000,100],outside_radiation_w_m2:[0,2000,10],co2_ppm:[0,10000,10],outside_co2_ppm:[0,10000,10],wind_m_s:[0,150,.1]};
-export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
+export function mountApprovedSettings({inputs,spectra,substrate,i18n,getBank}){
   const basic=q("climateContextPanel").querySelector(".climate-grid"), extra=q("climateExtraFields"), temp=q("climateFields");
   basic.classList.add("cs-grid");
   basic.insertBefore(substrate.closest("label"),q("climateTimestamp").closest("label"));
@@ -56,17 +56,36 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
     const container=createElement("div");container.className="cs-light-mode";container.append(select);
     const spectrumLabel=spectra.get(spectrum).select.closest("label");spectrumLabel.dataset.csSpectrum=side;
     const pair=createElement("div");pair.className="cs-light-pair";first.before(pair);pair.append(container,first,second,spectrumLabel);modeControls[side]={select,first,second,spectrumLabel,ppfd,lux,spectrum};
+    const preview=createElement("output");
+    preview.setAttribute("aria-live","polite");
+    pair.append(preview);
+    const update=()=>{
+      preview.hidden=select.value!=="lux";
+      const value=parseAssayInput(inputs.get(lux).input.value);
+      const factor=getBank()?.lux_per_ppfd?.[spectra.get(spectrum).select.value];
+      preview.textContent="";
+      if(preview.hidden||value==null)return;
+      if(!Number.isFinite(factor)||factor<=0){preview.textContent=i18n.t("climate.ask.spectrum");return;}
+      const flux=value/factor;
+      preview.textContent=!Number.isFinite(flux)||flux<0||flux>10000||value>300000 ? i18n.t("science.invalid")
+        : "PPFD ≈ "+formatLocalizedNumber(flux,i18n.getLocale(),{maximumFractionDigits:2})+" µmol m⁻² s⁻¹ · lux ÷ "+factor;
+    };
+    modeControls[side].update=update;
+    inputs.get(lux).input.addEventListener("input",update);
+    spectra.get(spectrum).select.addEventListener("change",update);
   }
   function syncModes(){
     const reading=["readings","calculate"].includes(q("climateDetailPanel").dataset.navigationKey);
     if(!reading)return;
-    for(const {select,first,second,spectrumLabel} of Object.values(modeControls)){
+    for(const {select,first,second,spectrumLabel,update} of Object.values(modeControls)){
+      update();
       const lux=select.value==="lux";
       first.hidden=lux;second.hidden=!lux;spectrumLabel.hidden=!lux;
     }
   }
   for(const {select} of Object.values(modeControls))select.addEventListener("change",syncModes);
   function localize(){
+    for(const mode of Object.values(modeControls))mode.update();
     document.querySelectorAll("#climateDetailPanel [data-cs-label]").forEach(node=>node.textContent=settingsLabel(i18n,node.dataset.csLabel));
     for(const [key,title] of unitLabels)title.textContent=settingsLabel(i18n,key);
     for(const {button,key,sign} of stepperLabels)button.setAttribute("aria-label",i18n.t("climateUi.settings."+(sign<0?"decreaseField":"increaseField"),{field:settingsLabel(i18n,key)}));

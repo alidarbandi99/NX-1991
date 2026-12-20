@@ -55,12 +55,58 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
   const alpha=field(curveGrid,"alpha"), gross=field(curveGrid,"gross"), dark=field(curveGrid,"dark"), source=field(curveGrid,"source");
   source.dir="auto";
   calibration.append(label("summary","curve"),label("p","limits"),curveGrid);
+  const settings=el("details","climate-card");
+  settings.append(label("summary","title"),label("p","help"));
+  q("climateExtraFields").append(settings);
+  const fields={solarLatitude:lat,solarLongitude:lon,solarAlpha:alpha,solarGross:gross,solarDark:dark,solarReference:source};
+  const cropId=el("input");
+  cropId.type="hidden";
+  calibration.append(cropId);
+  fields.solarCrop=cropId;
+  const curveInputs=[alpha,gross,dark,source];
+  const crop=()=>q("climateExpertCrop").value;
+  const resetCurve=()=>{for(const input of curveInputs)input.value="";cropId.value="";};
+  calibration.addEventListener("input",()=>{
+    if(cropId.value&&cropId.value!==crop())resetCurve();
+    cropId.value=crop();
+  });
+  q("climateExpertCrop").addEventListener("change",resetCurve);
+  function curveFor(selected){
+    if(!curveInputs.some(input=>input.value.trim()))return null;
+    if(selected!==cropId.value||selected==="pineapple")throw new RangeError("crop");
+    const a=number(alpha),g=number(gross),d=number(dark);
+    if(!(a>0&&a<=1&&g>0&&g<=1000&&Number.isFinite(d)&&d>=0&&d<g&&source.value.trim()&&source.value.trim().length<=300))
+      throw new RangeError("curve");
+    return {alpha:a,gross_max:g,dark_respiration:d,reference:source.value.trim()};
+  }
+  function context(selected) {
+    const options={};
+    const latitude=parseAssayInput(lat.value),longitude=parseAssayInput(lon.value);
+    if(latitude!=null||longitude!=null){
+      if(Number.isFinite(latitude)&&Math.abs(latitude)<90&&(longitude===null||Number.isFinite(longitude)&&Math.abs(longitude)<=180)){
+        options.latitude=latitude;options.longitude=longitude;
+      }else options.invalidLocation=true;
+    }
+    try{if(selected)options.curve=curveFor(selected);}catch{options.invalidCurve=true;}
+    return options;
+  }
+  function place(action){
+    if(["readings","calculate"].includes(action)){
+      settings.append(position,calibration);
+    }else if(action==="history"){
+      rows[0].grid.before(position);
+      productivity.before(calibration);
+    }
+  }
   const run=label("button","run"), print=label("button","print"), save=label("button","save");
   const output=el("div","cl-tool-results"), status=el("p"), actions=el("div","cl-tool-actions");
   status.setAttribute("role","status");
   for(const button of [run,print,save])button.type="button";
   actions.append(run,print,save);
-  root.append(more,calibration,actions,status,output);
+  const productivity=el("details");
+  productivity.append(label("summary","efficiency"),label("p","massHelp"));
+  const gain=field(productivity,"dryGain");
+  root.append(more,calibration,productivity,actions,status,output);
   let report=null, revision=0;
   function clear() {
     revision++;
@@ -79,9 +125,26 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
     const dateLabel=iso=>dateFormatter(i18n.getLocale(),{timeZone:"UTC",dateStyle:"medium"}).format(new Date(iso));
     for(const day of report.days) {
       const {annual,light,points}=day;
-      const season=solarSeason(day.day,report.inputs.latitude);
-      output.append(el("h4","",dateLabel(day.day)+" · "+text(season)));
+      const estimated=points.filter(p=>p.method==="spectral_estimate").length;
+      const season=Number.isFinite(report.inputs.latitude)?solarSeason(day.day,report.inputs.latitude):null;
+      output.append(el("h4","",dateLabel(day.day)+(season?" · "+text(season):"")));
       line(day.source,clock(day.sunrise_min,i18n.getLocale())+" – "+clock(day.sunset_min,i18n.getLocale())+" · "+fmt(Number.isFinite(day.daylight_min) ? day.daylight_min/60 : null)+" h");
+      line("nightHours",fmt(day.night_minutes/60)+" h");
+      if(estimated)line("estimated",fmt(estimated)+" / "+fmt(points.length));
+      if(Number.isFinite(day.week_delta_minutes)) line("weekly",(day.week_delta_minutes>0?"+":"")+fmt(day.week_delta_minutes)+" min");
+      for(const phase of ["day","night"]){
+        const data=day.phase_summary?.[phase];
+        if(!data)continue;
+        const metrics=[["air_temp_c","°C"],["rh_percent","%"],["air_vpd_kpa","kPa"],["leaf_vpd_kpa","kPa"],
+          ["leaf_dewpoint_margin_c","°C"],["rootzone_temp_c","°C"],["rootzone_vwc_percent","%"],["co2_ppm","ppm"],["ppfd_umol_m2_s","µmol m⁻² s⁻¹"]];
+        if(!metrics.some(([key])=>data[key]))continue;
+        output.append(el("h4","",text(phase+"Mean")));
+        for(const [key,unit] of metrics)if(data[key])
+          output.append(el("p","",i18n.t("science."+key)+" · "+fmt(data[key].mean)+" "+unit+" · "+fmt(data[key].minutes)+" min"));
+        if(Number.isFinite(data.photons_mol_m2))line("photons",fmt(data.photons_mol_m2)+" mol m⁻²");
+        if(Number.isFinite(data.leaf_net_mol_co2_m2))
+          line("carbon",fmt(data.leaf_net_mol_co2_m2)+" mol CO₂ m⁻² · "+fmt(data.net_umol_co2_m2_s.minutes)+" min");
+      }
       const charts=[];
       if(annual) {
         const low=annual.short.minutes/60, high=annual.long.minutes/60;
@@ -94,6 +157,7 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
         line(key,row?fmt(row[0])+" °C · "+formatRecordedTime(row[1],i18n.getLocale())+" · n="+fmt(count):"—");
       }
       if(day.daylight_delta_from_longest_min!=null) line("deltaLongest",fmt(day.daylight_delta_from_longest_min/60)+" h");
+      if(Number.isFinite(day.dli_below_min_mol_m2))line("deficit",fmt(day.dli_below_min_mol_m2)+" mol m⁻²");
       if(day.compensation_ppfd!=null) {
         line("compensation",fmt(day.compensation_ppfd)+" µmol m⁻² s⁻¹");
         line("netHours",light.net_positive_observed_hours==null?"—":fmt(light.net_positive_observed_hours)+" h");
@@ -104,7 +168,7 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
       if(light.dli_mol_m2_day!=null) {
         line("dli",fmt(light.dli_mol_m2_day)+" mol m⁻² d⁻¹");
         if(day.minimum_percent!=null)line("target",fmt(day.minimum_percent)+" % · "+fmt(day.crop_reference.min)+"–"+fmt(day.crop_reference.max)+" mol m⁻² d⁻¹");
-      } else line("partial",fmt(light.integrated_light_partial_mol_m2)+" mol m⁻²");
+      } else line("partial",Number.isFinite(light.integrated_light_partial_mol_m2)?fmt(light.integrated_light_partial_mol_m2)+" mol m⁻²":"—");
       const last=points[points.length-1];
       if(last) {
         line("latest",formatRecordedTimestamp(last.timestamp,i18n.getLocale())+" · "+fmt(last.ppfd)+" µmol m⁻² s⁻¹");
@@ -120,6 +184,11 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
       reportVisuals(output,charts);
     }
     function labelStatic(key){return el("p","",text(key));}
+    if(report.light_use){
+      const use=report.light_use;
+      line("dryGain",fmt(report.inputs.dry_gain_g_m2)+" g m⁻² · "+fmt(use.dry_gain_g_m2_day)+" g m⁻² d⁻¹");
+      line("efficiency",Number.isFinite(use.dry_g_per_incident_mol)?fmt(use.dry_g_per_incident_mol)+" g/mol":text("insufficient"));
+    }
     if(report.inputs.curve)line("source",report.inputs.curve.reference);
     output.append(labelStatic("caution"));
   }
@@ -137,11 +206,10 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
       const days=rows.filter(r=>r.date.value.trim()||r.rise.value||r.set.value).map(r=>({
         day:journalDate(r.date.value),sunrise_min:minutes(r.rise),sunset_min:minutes(r.set),
       }));
-      const curve=[alpha,gross,dark,source].some(input=>input.value.trim())?
-        {alpha:number(alpha),gross_max:number(gross),dark_respiration:number(dark),reference:source.value.trim()}:null;
+      const curve=curveFor(crop());
       const hours=number(offset);
       const result=await api.postJson("/climate/photoperiod/v1",{
-        days,latitude:number(lat),longitude:number(lon),utc_minutes:hours==null?null:hours*60,
+        days,dry_gain_g_m2:number(gain),latitude:number(lat),longitude:number(lon),utc_minutes:hours==null?null:hours*60,
         zone:q("climateZone").value.trim(),station:q("climateStation").value.trim(),
         crop:q("climateExpertCrop").value||null,curve,
       },text("invalid"));
@@ -155,10 +223,11 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
   print.addEventListener("click",()=>{if(report)printFarmerReport(output,i18n);});
   save.addEventListener("click",()=>{if(report)exportReport(report,"agrinest-photoperiod.json");});
   root.addEventListener("input",clear);
+  settings.addEventListener("input",clear);
   for(const field of [q("climateZone"),q("climateStation")])field.addEventListener("input",clear);
   for(const id of ["climateZone","climateStation","climateExpertCrop"])q(id).addEventListener("change",clear);
   q("climateHistoryDate").addEventListener("change",()=>{clear();rows[0].date.value=q("climateHistoryDate").value;});
   i18n.onLocaleChange(()=>{for(const [item,key] of labels)item.textContent=text(key);render();});
   clear();
-  return clear;
+  return {clear,fields,place,context,reset(){lat.value=lon.value="";resetCurve();clear();}};
 }

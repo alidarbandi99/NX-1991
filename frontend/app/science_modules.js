@@ -244,6 +244,14 @@ export async function discoverWorkspaces(domains, context, onError) {
       prepare() {
         return preparing ??= (async () => {
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":mount-start");
+          // Fetch the requested entry alongside its CSS and HTML. Evaluate only after mount.
+          const hint = document.createElement("link");
+          if (hint.relList?.supports?.("modulepreload")) {
+            hint.rel = "modulepreload";
+            hint.href = url.href;
+            document.head.append(hint);
+            hint.onload = hint.onerror = () => hint.remove();
+          }
           const [, mounted] = await Promise.all([
             prepareOwnerCatalog(catalogUrl),
             mountDiscoveredWorkspaces([name]),

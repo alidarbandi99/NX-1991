@@ -51,6 +51,8 @@ export function selectClimateDetail(action, i18n, onChoice) {
   if (context || reading) visible.add("climateContextPanel");
   if (reading) {
     visible.add("climateTools");
+    visible.add("climateEquipmentPanel");
+    visible.add("climateTargetsPanel");
 
   }
   if (reading || single) {
@@ -68,7 +70,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
   q("climateTitle").textContent = reading ? t("settingsTitle") : action==="reports" ? t("report") : titles[action] ? i18n.t(titles[action]) : t(action);
   for (const label of q("climateContextPanel").querySelectorAll(".climate-grid > label")) {
     const id = label.querySelector("input,select")?.id;
-    label.hidden = reading ? ["climateZone","climateStation"].includes(id) : ["climateExpertCrop","climateExpertPeriod"].includes(id) || (["zone","history"].includes(action) && id === "climateTimestamp");
+    label.hidden = reading ? false : ["climateExpertCrop","climateExpertPeriod"].includes(id) || (["zone","history"].includes(action) && id === "climateTimestamp");
   }
   updateClimateMeasurementVisibility(action, single, reading);
   for (const button of q("climateReportActions").querySelectorAll("button")) {

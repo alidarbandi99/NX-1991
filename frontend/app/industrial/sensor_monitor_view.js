@@ -53,7 +53,60 @@ export function createSensorMonitorView({ api, textElement, t, getLocale, onObse
   let busy = false;
   let gatewayReader = null;
   let expiry = null;
+  // Session-only summaries. A stop, expired sample or profile change discards all history.
+  const history = new Map();
+  const targets = document.createElement("fieldset");
+  targets.append(localizedElement("legend","industrial.process.targets"));
+  const references = new Map();
+  for (const [name,unit,min,max] of [["ph","pH",0,14],["ec","EC25 (mS/cm)",0],["temperature","°C",-273.15]]) {
+    const row = document.createElement("label");
+    const input = document.createElement("input");
+    input.type="number"; input.step="any"; input.min=String(min);
+    if(max!==undefined) input.max=String(max);
+    input.addEventListener("input",()=>halt());
+    row.append(diagnosticLabel(t,"sensor",name)+" · "+unit,input);
+    targets.append(row);
+    references.set(name,input);
+  }
+  function analyzeProcess(result,maxAge) {
+    const sensors=result.process_observations;
+    const valid=(key,unit)=>{
+      const s=sensors[key];
+      return s?.status==="valid" && s.unit===unit && Number.isFinite(s.value)
+        && Number.isFinite(s.sampled_at_s) && !Object.hasOwn(result.sensor_faults??{},key)
+        && result.acid_sensor_evidence?.sensors?.[key]?.accepted!==false ? s:null;
+    };
+    for(const [key,unit] of [["ph","pH"],["ec","mS/cm"],["temperature","°C"],["pressure","bar"],["level","L"]]){
+      const current=valid(key,unit);
+      if(!current){history.delete(key);continue;}
+      let points=history.get(key)??[];
+      const last=points.at(-1);
+      const time=current.sampled_at_s;
+      if(last&&(time<last.time||time-last.time>maxAge||(time===last.time&&last.value!==current.value)))points=[];
+      if(points.at(-1)?.time!==time)points.push({time,value:current.value});
+      points=points.filter(p=>time-p.time<=300).slice(-60);
+      history.set(key,points);
+      const fields=[key==="ec"?"EC25":diagnosticLabel(t,"sensor",key)];
+      const target=references.get(key);
+      if(target?.value && target.validity.valid && Number.isFinite(target.valueAsNumber))
+        fields.push(t("industrial.process.targetDelta")+" "+reading(current.value-target.valueAsNumber,unit));
+      const inlet=valid(key+"_inlet",unit);
+      // Without a declared hydraulic delay compare simultaneous readings only.
+      if(inlet&&inlet.sampled_at_s===time)
+        fields.push(t("industrial.process.inletDelta")+" "+reading(current.value-inlet.value,unit));
+      if(points.length>=2){
+        const values=points.map(p=>p.value);
+        const span=time-points[0].time;
+        const rate=(current.value-points[0].value)*60/span;
+        fields.push("n="+reading(points.length,"")+" · "+reading(span,"s"),
+          "↓ "+reading(Math.min(...values),unit),"↑ "+reading(Math.max(...values),unit));
+        if(Number.isFinite(rate))fields.push("Δ "+reading(rate,unit+"/min"));
+      }
+      if(fields.length>1)output.append(textElement("p",fields.join(" · ")));
+    }
+  }
   function halt(message = t("monitor.stopped")) {
+    history.clear();
     generation += 1;
     running = false;
     globalThis.clearTimeout(timer);
@@ -174,6 +227,7 @@ export function createSensorMonitorView({ api, textElement, t, getLocale, onObse
       if (diagnostic) halt(t("monitor.signedFault"));
       render(result);
       if (!diagnostic) {
+        analyzeProcess(result,maxAge);
         onObservation(result);
         const description = gatewayReader ? t("monitor.signedRead")
           : result.timestamped ? t("monitor.plcRead") : t("monitor.hostRead");
@@ -230,7 +284,7 @@ export function createSensorMonitorView({ api, textElement, t, getLocale, onObse
   panel.append(localizedElement("summary", "monitor.title"),
     localizedElement("p", "monitor.description", "hint"),
     select, localizedElement("p", "monitor.routeHint", "hint"),
-    access, intervalLabel, ageLabel, start, stop, status, output);
+    access, intervalLabel, ageLabel, targets, start, stop, status, output);
   halt(t("monitor.selectHint"));
   return { panel, refresh, stop: halt };
 }

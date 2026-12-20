@@ -69,7 +69,6 @@ async function init() {
   const info = startupManifest ?? await api.fetchAppInfo();
   const domains = info.domains;
   const display = createDisplayUnits(startupManifest?.units);
-  mountStartupNavigation(startupManifest);
   const mounted = startupManifest?.schema === 2 ? [] : await mountDiscoveredWorkspaces(domains).catch(error => { failed(error); return []; });
   for (const item of mounted) if (item.status === "rejected") failed(item.reason);
   mark("agrinest:workspaces-mounted");
@@ -95,7 +94,7 @@ async function init() {
     return result;
   });
   const liveMetadata = Promise.all([
-    api.fetchAppInfo().then(live => {
+    (startupManifest ? api.fetchAppInfo() : Promise.resolve(info)).then(live => {
       shell.setVersion(live.version);
       mark("agrinest:app-info-ready");
       mark("agrinest:engine-ready");

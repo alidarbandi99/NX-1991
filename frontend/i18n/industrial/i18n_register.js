@@ -75,3 +75,29 @@ const volumeLabels={
  failed:["Review failed; check the numerical inputs and equipment profile.","بازبینی ناموفق؛ ورودی‌های عددی و پروفایل تجهیزات را بررسی کنید.","Prüfung fehlgeschlagen; Zahlenwerte und Geräteprofil prüfen.","Revisión fallida; comprobar los datos numéricos y el perfil del equipo.","Beoordeling mislukt; controleer de getallen en het apparatuurprofiel.","审核失败；请检查数值输入与设备配置。"]
 };
 registerMessages(Object.fromEntries(columns.map((locale,index)=>[locale,Object.fromEntries(Object.entries(volumeLabels).map(([key,values])=>["industrial.volume."+key,values[index]]))])),30);
+
+const controlLabels = {
+ "volume.reserve":["Remaining pump capacity","ظرفیت باقی‌مانده پمپ‌ها","Förderreserve","Capacidad restante","Resterende capaciteit","剩余泵容量"],
+ "volume.total":["Total pump demand","مجموع دبی لازم پمپ‌ها","Gesamtförderbedarf","Caudal requerido total","Totaal vereist debiet","泵总需求"],
+ "volume.first":["First empty tank at required flow","اولین مخزن خالی‌شونده در دبی لازم","Zuerst leerer Tank","Primer tanque vacío","Eerste lege tank","最先耗尽的储罐"],
+ "volume.incomplete":["Missing inventory","موجودی نامشخص","Fehlende Bestandsdaten","Existencias sin indicar","Onbekende voorraad","缺少库存"],
+ "volume.shortage":["Batch shortage","کسری این نوبت","Fehlmenge","Déficit del lote","Tekort","本批缺口"],
+ "process.conversion":["Transmitter signal review","محاسبه pH، EC و دما از سیگنال حسگر","Signalprüfung","Revisión de señal","Signaalcontrole","变送器信号复核"],
+ "process.load":["Load selected sensors","دریافت حسگرهای پروفایل انتخابی","Sensoren laden","Cargar sensores","Sensoren laden","加载传感器"],
+ "process.linear":["Manual review only. I confirm linear scaling to the declared endpoints. EC is on the transmitter basis.","فقط بررسی دستی؛ تأیید می‌کنم مقیاس سیگنال بین دو سر بازه ثبت‌شده خطی است. مبنای دمایی EC همان مبنای فرستنده است.","Nur manuell. Lineare Skalierung bestätigt. EC gemäß Messumformer.","Solo revisión manual. Confirmo escala lineal. CE según el transmisor.","Handmatige controle. Lineaire schaal bevestigd. EC volgens zender.","仅手动复核。确认线性量程，EC 以变送器为准。"],
+ "process.missing":["Select a profile with analog process sensors.","پروفایل دارای حسگر فرایندی آنالوگ انتخاب کنید.","Profil mit Analogsensoren wählen.","Seleccione sensores analógicos.","Kies analoge sensoren.","选择模拟传感器配置。"],
+ "process.targets":["Optional monitoring targets · read only","هدف‌های اختیاری پایش · فقط خواندنی","Optionale Sollwerte · nur Anzeige","Objetivos opcionales · solo lectura","Optionele streefwaarden · alleen lezen","监测目标（可选，只读）"],
+ "process.targetDelta":["Outlet − target","خروجی منهای هدف","Ausgang − Soll","Salida − objetivo","Uitlaat − doel","出口 − 目标"],
+ "process.inletDelta":["Outlet − inlet","خروجی منهای ورودی","Ausgang − Eingang","Salida − entrada","Uitlaat − inlaat","出口 − 入口"],
+ "execution.expansion":["24 tanks · planning only","۲۴ مخزن · فقط محاسبه ظرفیت","24 Tanks · nur Planung","24 tanques · solo planificación","24 tanks · alleen planning","24 罐 · 仅规划"],
+ "execution.addStep":["Add step","افزودن مرحله","Schritt hinzufügen","Añadir paso","Stap toevoegen","添加步骤"],
+ "execution.removeStep":["Remove step","حذف مرحله","Schritt löschen","Eliminar paso","Stap verwijderen","删除步骤"],
+ "execution.cancel":["Discard rehearsal result","لغو و پاک‌کردن نتیجه تمرین","Simulation verwerfen","Descartar simulación","Simulatie wissen","丢弃模拟结果"],
+ "volume.observed":["Observed flow (L/h)","دبی مشاهده‌شده (لیتر بر ساعت)","Istfluss (L/h)","Caudal observado (L/h)","Gemeten debiet (L/h)","实测流量（升/小时）"],
+ "volume.limit":["Shared pump limit (L/h)","سقف دبی همزمان پمپ‌ها (لیتر بر ساعت)","Gemeinsame Fördergrenze (L/h)","Límite conjunto (L/h)","Gezamenlijke limiet (L/h)","总流量上限（升/小时）"],
+ "volume.range":["Calibrated final flow range","بازه دبی نهایی کالیبره","Kalibrierter Endfluss","Rango final calibrado","Gekalibreerd einddebiet","校准后的最终流量范围"],
+ "volume.balance":["Stock after batch","مانده مخزن پس از نوبت","Restbestand","Saldo tras el lote","Restvoorraad","批次后余量"],
+ "volume.runtime":["Stock runtime","زمان کار با موجودی فعلی","Vorratslaufzeit","Autonomía","Looptijd","可运行时间"],
+ "volume.snapshot":["Signed gateway snapshot · read only","تصویر ثبت‌شده درگاه امضاشده · فقط خواندنی","Signierter Gateway-Stand · nur Lesen","Registro firmado · solo lectura","Ondertekende momentopname · alleen lezen","已签名网关快照 · 只读"]
+};
+registerMessages(Object.fromEntries(columns.map((locale,i)=>[locale,Object.fromEntries(Object.entries(controlLabels).map(([key,row])=>["industrial."+key,row[i]]))])),30);

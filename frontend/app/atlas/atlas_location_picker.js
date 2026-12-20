@@ -80,7 +80,40 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
     const [[a,b],[c,d]] = points;
     Object.assign(element.style, {left: Math.min(a,c)+"px", top: Math.min(b,d)+"px", width: Math.max(6, Math.abs(a-c))+"px", height: Math.max(6, Math.abs(b-d))+"px"});
   }
+  // Only retain successful tiles. Keep the decoded pixel budget bounded on mobile.
+  const warm = new Map();
+  let pixels = 0, pendingDraw = 0;
+  function retire(key,img) {
+    tiles.delete(key);
+    img.remove();
+    img.onload = img.onerror = null;
+    if (!img.complete || !img.naturalWidth) {
+      img.removeAttribute("src");
+      return;
+    }
+    warm.set(key,img);
+    pixels += img.naturalWidth * img.naturalHeight;
+    while (pixels > 3145728 || warm.size > 32) {
+      const [old, tile] = warm.entries().next().value;
+      pixels -= tile.naturalWidth * tile.naturalHeight;
+      warm.delete(old);
+    }
+  }
+  function scheduleDraw() {
+    if (!pendingDraw && !panel.hidden) pendingDraw = window.requestAnimationFrame(() => {
+      pendingDraw = 0;
+      draw();
+    });
+  }
   function createTile(key,x,y){
+    const cached = warm.get(key);
+    if (cached) {
+      warm.delete(key);
+      pixels -= cached.naturalWidth * cached.naturalHeight;
+      tiles.set(key,cached);
+      map.append(cached);
+      return cached;
+    }
     const img=document.createElement("img");
     img.alt="";img.draggable=false;img.decoding="async";
     img.referrerPolicy="strict-origin-when-cross-origin";
@@ -119,14 +152,14 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
     const keep = new Set();
     for (let x = Math.floor(left / 256); x < (left + map.clientWidth) / 256; x++) {
       for (let y = Math.max(0, Math.floor(top / 256)); y < Math.min(count,(top + map.clientHeight) / 256); y++) {
-        const key = [activeLayer,level,x,y].join("/");
+        const key = [activeLayer,level,x,y,highDetail()].join("/");
         keep.add(key);
         const img = tiles.get(key) || createTile(key,x,y);
         img.style.left = (x * 256 - left) + "px";
         img.style.top = (y * 256 - top) + "px";
       }
     }
-    for (const [key,img] of tiles) if (!keep.has(key)) { img.remove(); tiles.delete(key); }
+    for (const [key,img] of tiles) if (!keep.has(key)) retire(key,img);
     drawBoundary(selection, !polygonMode&&first&&[first,second||first]);
     drawBoundary(saved, !savedVertices&&savedCorners);
     drawPolygon();
@@ -190,8 +223,9 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
     panel.hidden = true;
     frame.classList.remove("atlas-picking","atlas-expanded");
     frame.querySelector("#atlasExpand")?.setAttribute("aria-pressed","false");
-    for (const img of tiles.values()) img.remove();
-    tiles.clear();
+    window.cancelAnimationFrame(pendingDraw);
+    pendingDraw = 0;
+    for (const [key,img] of tiles) retire(key,img);
     drag = null;
     activePointers.clear();
     pinch = null;
@@ -276,7 +310,7 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
     level = Math.max(1, Math.min(19, nextLevel));
     center = [wrap(anchor[0]-(point[0]-map.clientWidth/2)/scale()),
       clamp(anchor[1]-(point[1]-map.clientHeight/2)/scale())];
-    draw();
+    scheduleDraw();
   }
   map.addEventListener("pointerdown", e => {
     if (e.button !== 0 || panel.hidden || e.target.closest("a")) return;
@@ -304,7 +338,7 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
     if (!drag || suppressPick) return;
     const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
     if (Math.hypot(dx,dy)>4) drag.moved = true;
-    if (drag.moved) { center=[wrap(drag.center[0]-dx/scale()),clamp(drag.center[1]-dy/scale())]; draw(); }
+    if (drag.moved) { center=[wrap(drag.center[0]-dx/scale()),clamp(drag.center[1]-dy/scale())]; scheduleDraw(); }
   });
   function finishPointer(e) {
     if (!activePointers.has(e.pointerId)) return;
@@ -335,7 +369,7 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
   panel.addEventListener("keydown", e => {
     if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); close(); }
   });
-  new window.ResizeObserver(draw).observe(map);
+  new window.ResizeObserver(scheduleDraw).observe(map);
   i18n.onLocaleChange(() => { if (!panel.hidden) { refreshLayers(); hint.textContent = viewOnly?i18n.t("land.hdViewHint"):labels()[second ? 3 : first ? 2 : 1]; confirm.textContent = labels()[3]; refreshPolygonMode(); updateTileStatus(); } });
   return { label: () => labels()[0], open(fieldBox, initialLayer = "tcc", readOnly=false,existingPolygon=null,editPolygon=false,restored=null) {
     full.reset();

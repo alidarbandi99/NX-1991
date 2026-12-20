@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "2026.12.15.1",
+  "version": "2026.12.21.1",
   "title": "Agrinest NutriLab Offline Climate Reference",
   "sources": {
     "virginia_tech": "https://www.pubs.ext.vt.edu/content/pubs_ext_vt_edu/en/SPES/spes-720/spes-720.html",
@@ -155,7 +155,7 @@
       "source_location": "Table 1"
     }
   },
-  "crop_catalog": ["alstroemeria","anthurium","arabidopsis","arugula","basil","beans","bedding","blackberry","blueberry","broccoli","cabbage","calla","cannabis","carnation","cauliflower","chrysanthemum","coriander","cucumber","cyclamen","eggplant","floweringPlants","foliage","gerbera","greenBean","herbs","kale","lettuce","lily","melon","microgreens","mint","okra","orchid","parsley","peas","pepper","phalaenopsis","poinsettia","raspberry","rice","rose","spinach","strawberry","tomato","tulip","watermelon","zucchini"],
+  "crop_catalog": ["alstroemeria","anthurium","arabidopsis","arugula","banana","basil","beans","bedding","blackberry","blueberry","broccoli","cabbage","calla","cannabis","carnation","cauliflower","chrysanthemum","coriander","cucumber","cyclamen","eggplant","floweringPlants","foliage","gerbera","greenBean","herbs","kale","lettuce","lily","melon","microgreens","mint","okra","orchid","parsley","peas","pepper","phalaenopsis","poinsettia","raspberry","rice","rose","spinach","strawberry","tomato","tulip","watermelon","zucchini"],
   "greenhouse_climate_profiles": {
     "tomato": {
       "source": "https://doi.org/10.3390/agronomy12030626",
@@ -327,6 +327,105 @@
       "max": 25,
       "source": "https://www.mdpi.com/2073-4395/16/1/48",
       "scope": "Review section 3.2; general greenhouse root-zone temperature guidance, not a crop-stage-specific setpoint"
+    }
+  },
+  "crop_consultation": {
+    "pepper": {
+      "fa": "فلفل دلمه‌ای",
+      "en": "Bell pepper",
+      "aliases": "فلفل|دلمه|دلمهای|فلفل شیرین|کاپیا|pepper|capsicum|پاپریکا|لوموس|کاموس|gb20|9908",
+      "source": "https://bcgreenhouse.ca/wp-content/uploads/2015/11/Pepper-Production-Guide.pdf#page=23",
+      "advice_fa": "در گل‌دهی و تشکیل میوه، افت نور را همراه بار میوه و ریزش گل بررسی کنید. رنگ میوه جای پروفایل رقم را نمی‌گیرد.",
+      "advice_en": "At fruit set, compare light loss with fruit load and flower abortion. Fruit colour does not identify a cultivar target."
+    },
+    "tomato": {
+      "fa": "گوجه‌فرنگی",
+      "en": "Tomato",
+      "aliases": "گوجه|tomato",
+      "source": "https://www.publications.gov.on.ca/store/20170501121/Free_Download_Files/302001.pdf#page=17",
+      "advice_fa": "هنگام تشکیل خوشه، اگر VPD بالاتر از هدف است، دسترسی ریشه به آب و یکنواختی آبیاری را نیز بررسی کنید.",
+      "advice_en": "At fruit set, check root water supply and irrigation uniformity if VPD exceeds its target."
+    },
+    "eggplant": {
+      "fa": "بادمجان",
+      "en": "Eggplant",
+      "aliases": "بادمجان|بادمجون|بادنجان|eggplant|aubergine",
+      "source": "https://www.johnnyseeds.com/on/demandware.static/-/Library-Sites-JSSSharedLibrary/default/dwb7a66c85/assets/information/eggplant-greenhouse-production.pdf#page=1",
+      "advice_fa": "در خزانه پس از انتقال نشا به سلول بزرگ‌تر، مرجع روز ۱۹ تا ۲۲ و شب ۱۸ تا ۱۹ درجه است. این محدوده برای بوتهٔ بالغ نیست.",
+      "advice_en": "After potting up seedlings, the nursery reference is 19–22 °C by day and 18–19 °C at night. Do not apply it to mature plants."
+    },
+    "cucumber": {
+      "fa": "خیار",
+      "en": "Cucumber",
+      "aliases": "خیار|cucumber",
+      "source": "https://www.aces.edu/wp-content/uploads/2022/09/ANR-2926_GreenhouseCucumberProduction_091422L-G.pdf#page=5",
+      "advice_fa": "در نور روزانه کم، فاصله تشکیل میوه تا برداشت می‌تواند بیشتر شود. تاریخ گل‌دهی و سرعت رشد میوه را کنار DLI ثبت کنید.",
+      "advice_en": "Low daily light can extend time to harvest. Track fruit development alongside DLI."
+    },
+    "lettuce": {
+      "fa": "کاهو",
+      "en": "Lettuce",
+      "aliases": "کاهو|lettuce",
+      "source": "https://ccd.uky.edu/sites/default/files/2026-02/ccd-cp-63_hydrolettuce-updated_accessible.pdf#page=3",
+      "advice_fa": "برای کاهوی هیدروپونیک، راهنمای کنتاکی سقف روز ۲۴ و شب ۱۸ درجه و DLI حدود ۱۲ تا ۱۷ را ذکر می‌کند. در این سیستم مرجع هیدروپونیک را از جدول عمومی اقلیم گرم تفکیک کنید.",
+      "advice_en": "Hydroponic lettuce: Kentucky recommends ceilings of 24 °C by day and 18 °C by night, DLI 12–17 mol/m²/day. Distinguish this system from hot-climate guidance."
+    },
+    "zucchini": {
+      "fa": "کدو سبز",
+      "en": "Zucchini",
+      "aliases": "کدو|zucchini|squash",
+      "source": "https://extension.umn.edu/agriculture/specialty-crops/commercial-fruit-production/vining-vegetable-growing-guide",
+      "advice_fa": "برای ارقام نیازمند گرده‌افشانی، صبح هنگام باز شدن گل‌ها فعالیت گرده‌افشان و هم‌زمانی گل نر و ماده را بررسی کنید.",
+      "advice_en": "For pollination-dependent cultivars, check morning pollinator activity and overlap of male and female flowering."
+    },
+    "broccoli": {
+      "fa": "بروکلی",
+      "en": "Broccoli",
+      "aliases": "بروکلی|بروکولي|broccoli",
+      "source": "https://franklin.ces.ncsu.edu/news/growing-broccoli-in-the-home-garden/",
+      "advice_fa": "مرجع تشکیل سر حدود ۱۲ تا ۲۰ درجه است. گرمای این دوره را در کنار کیفیت سر ثبت کنید.",
+      "advice_en": "Head development: about 12–20 °C. Track heat during heading against head quality."
+    },
+    "cabbage": {
+      "fa": "کلم پیچ",
+      "en": "Head cabbage",
+      "aliases": "کلم|cabbage",
+      "source": "https://plantuse.plantnet.org/en/Brassica_oleracea_Headed_Cabbage_%28PROSEA%29",
+      "advice_fa": "میانگین روزانه مرجع ۱۵ تا ۲۰ درجه است. بالای ۲۵ درجه تشکیل سر می‌تواند عقب بیفتد. با یک قرائت نمی‌توان میانگین روزانه را سنجید.",
+      "advice_en": "Daily mean reference 15–20 °C. Heat above 25 °C can delay heading. A single reading cannot represent the daily mean."
+    },
+    "blueberry": {
+      "fa": "بلوبری",
+      "en": "Blueberry",
+      "aliases": "بلوبری|بلو بری|blueberr",
+      "source": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2015.00782/full",
+      "advice_fa": "بازه عمومی فتوسنتز ۲۰ تا ۲۵ درجه به رقم وابسته است. برای خواب و نیاز سرمایی از اطلاعات رقم استفاده کنید.",
+      "advice_en": "Photosynthesis often peaks around 20–25 °C depending on cultivar. Use cultivar-specific chilling requirements for dormancy."
+    },
+    "banana": {
+      "fa": "موز",
+      "en": "Banana",
+      "aliases": "موز|banana",
+      "source": "https://ask.ifas.ufl.edu/publication/MG040",
+      "advice_fa": "مرجع رشد شاخساره ۲۶ تا ۲۸ و رشد میوه ۲۹ تا ۳۰ درجه است. زیر ۱۶ درجه احتمال کندی رشد را بررسی کنید.",
+      "advice_en": "Shoot growth: 26–28 °C. Fruit growth: 29–30 °C. Check for slow growth below 16 °C."
+    },
+    "pineapple": {
+      "fa": "آناناس",
+      "en": "Pineapple",
+      "aliases": "آناناس|اناناس|pineapple",
+      "source": "https://ask.ifas.ufl.edu/publication/mg055",
+      "advice_fa": "مرجع عمومی رشد ۲۰ تا ۳۰ درجه است. به‌علت فتوسنتز CAM، جذب شبانه CO₂ را با مدل نوری روزانه تفسیر نکنید.",
+      "advice_en": "General growth: 20–30 °C. CAM plants can take up CO₂ at night. A daytime light curve cannot describe that exchange.",
+      "gas_source": "https://doi.org/10.1086/336315"
+    },
+    "papaya": {
+      "fa": "پاپایا",
+      "en": "Papaya",
+      "aliases": "پاپایا|خربزه درختی|papaya",
+      "source": "https://ask.ifas.ufl.edu/publication/HS1499.pdf#page=9",
+      "advice_fa": "بازه عمومی رشد حدود ۲۵ تا ۳۳ درجه است. این مرجع دمای رشد در فلوریداست و هدف جداگانه روز و شب گلخانه نیست.",
+      "advice_en": "General growth: approximately 25–33 °C in Florida guidance. Separate greenhouse day and night targets are not specified."
     }
   }
 }

@@ -48,9 +48,14 @@ export function mountFullResolution(map, panel, credit, tileStatus) {
   const surface = document.createElement("div");
   surface.className = "atlas-full-resolution";
   map.append(surface);
-  let timer, previous;
+  let timer, previous, pending, lastFrame;
   function reset() {
     window.clearTimeout(timer);
+    if (pending) {
+      pending.onload = pending.onerror = null;
+      pending.removeAttribute("src");
+      pending = null;
+    }
     previous = null;
     surface.replaceChildren();
     delete panel.dataset.fullResolution;
@@ -61,20 +66,36 @@ export function mountFullResolution(map, panel, credit, tileStatus) {
     if (previous === request.url) return;
     reset();
     previous = request.url;
+    function present(image) {
+      surface.replaceChildren(image);
+      tileStatus.hidden = true;
+      panel.dataset.fullResolution = request.w+"×"+request.h;
+      credit.textContent = "© ESA WorldCover 2021 · 10 m · Full HD " + panel.dataset.fullResolution;
+    }
+    if (lastFrame?.url === request.url) {
+      present(lastFrame.image);
+      return;
+    }
     timer = window.setTimeout(()=>{
       const image = document.createElement("img");
+      pending = image;
       image.alt = "";
+      image.decoding = "async";
       image.draggable = false;
-      image.onload = ()=>{
-        if (previous !== request.url || image.naturalWidth !== request.w || image.naturalHeight !== request.h) return;
-        surface.replaceChildren(image);
-        tileStatus.hidden=true;
-        panel.dataset.fullResolution = request.w+"×"+request.h;
-        credit.textContent = "© ESA WorldCover 2021 · 10 m · Full HD " + panel.dataset.fullResolution;
+      const finish = () => {
+        if (image !== pending) return;
+        pending = null;
+        image.onload = image.onerror = null;
+        if (image.naturalWidth !== request.w || image.naturalHeight !== request.h) {
+          previous = null;
+          return;
+        }
+        lastFrame = {url: request.url, image};
+        present(image);
       };
-      image.onerror = ()=>{if (previous === request.url) previous = null;};
+      image.onload = image.onerror = finish;
       image.src = request.url;
-    },450);
+    },220);
   }
   return {refresh,reset};
 }

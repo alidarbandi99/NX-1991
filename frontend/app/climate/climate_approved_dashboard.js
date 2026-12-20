@@ -40,7 +40,15 @@ function mapContours(rows,rhs,target,xx,yy,x,w) {
   }
   return group;
 }
-function renderMap(chart,reading){
+// Offline reference endpoints from climate_core.climate._svp, 10..40 °C.
+// They describe a scale only and never enter reports or the journal.
+const referenceAir={metric:"air_vpd_kpa",rh_percent:[0,100],
+  rows:[1.2279626, 1.3127141, 1.4025639, 1.4977709, 1.5986049, 1.7053462, 1.8182867, 1.9377294, 2.0639892, 2.1973933, 2.3382813, 2.4870054, 2.6439312, 2.8094376, 2.9839175, 3.1677777, 3.3614398, 3.5653402, 3.7799304, 4.0056776, 4.2430651, 4.4925923, 4.7547754, 5.0301478, 5.3192602, 5.6226812, 5.9409977, 6.274815, 6.6247576, 6.9914693, 7.3756136].map((v,i)=>({
+    air_temp_c:10+i,cells:[{vpd_kpa:v},{vpd_kpa:0}]
+  }))};
+
+function renderMap(chart,reading,i18n){
+  if(!chart?.rows?.length)chart=referenceAir;
   const host=q("cvMap"),x=76,y=10,w=509,h=286;
   const root=svg("svg",{viewBox:"0 0 606 350",direction:"ltr",role:"img","aria-label":t(chart?.metric==="air_vpd_kpa"?"airMap":"map"),"font-size":"var(--ag-type-size-16px)"});
   const rows=chart?.rows||[],rhs=chart?.rh_percent||[];
@@ -58,7 +66,49 @@ function renderMap(chart,reading){
     root.append(svg("path",{d:"M"+px+" "+y+"V"+(y+h)+" M"+x+" "+py+"H"+(x+w),stroke:"var(--ag-climate-map-cross)","stroke-width":2,"stroke-dasharray":"7 5",fill:"none"}),svg("circle",{id:"cvMapPointer",cx:px,cy:py,r:10.2,fill:color("surface"),stroke:"var(--ag-climate-map-marker)","stroke-width":2.8}));
   }
   root.append(txt(332,345,t("humidity")),txt(12,153,t("airTemp"),{transform:"rotate(-90 12 153)"}));
-  host.replaceChildren(root);
+  const label=k=>i18n.t("climate.map."+k);
+  const out=document.createElement("output");
+  const marker=svg("path",{fill:color("surface"),stroke:"var(--ag-climate-map-marker)","stroke-width":3});
+  root.append(marker);
+  root.setAttribute("tabindex","0");
+  root.setAttribute("aria-label",root.getAttribute("aria-label")+" · "+label("pick"));
+  host.replaceChildren(root,out);
+  let temp=c?.air_temp_c??25,rh=c?.rh_percent??50;
+  const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+  const values=(a,b,v)=>n(a)+"°C · "+n(b)+"% · "+n(v)+" kPa";
+  function select(a,b){
+    temp=clamp(Math.round(a*10)/10,low,high);
+    rh=clamp(Math.round(b),0,100);
+    const i=rows.findIndex(row=>row.air_temp_c>=temp);
+    const upper=rows[i],lower=upper?.air_temp_c===temp?upper:rows[i-1];
+    // VPD varies linearly with RH. Interpolate adjacent engine rows in temperature.
+    const at=row=>{
+      const first=row?.cells[0]?.vpd_kpa,last=row?.cells.at(-1)?.vpd_kpa;
+      return Number.isFinite(first)&&Number.isFinite(last)?first+(last-first)*rh/100:NaN;
+    };
+    const f=lower===upper?0:(temp-lower.air_temp_c)/(upper.air_temp_c-lower.air_temp_c);
+    const v=at(lower)+(at(upper)-at(lower))*f;
+    marker.setAttribute("d","M"+xx(rh)+" "+yy(temp)+" m0 -12 l12 12 -12 12 -12 -12 Z");
+    out.textContent=label("trial")+" ≈ "+values(temp,rh,v);
+    if(Number.isFinite(c?.vpd_kpa)&&Number.isFinite(v))
+      out.textContent+="  |  Δ "+values(temp-c.air_temp_c,rh-c.rh_percent,v-c.vpd_kpa);
+  }
+  function point(e){
+    const matrix=root.getScreenCTM();
+    if(!matrix)return;
+    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+    select(low+(p.y-y)*(high-low)/h,100-(p.x-x)*100/w);
+  }
+  root.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    root.setPointerCapture(e.pointerId);point(e);
+  };
+  root.onpointermove=e=>{if(root.hasPointerCapture(e.pointerId))point(e);};
+  root.onkeydown=e=>{
+    const d={ArrowLeft:[0,1],ArrowRight:[0,-1],ArrowDown:[.5,0],ArrowUp:[-.5,0]}[e.key];
+    if(e.key==="Escape"){marker.removeAttribute("d");out.textContent="";return;}
+    if(d){e.preventDefault();select(temp+d[0],rh+d[1]);}
+  };
   const legend=targeted?[[t("below_target"),mapColor(0)],[t("within_target"),mapColor(2)],[t("above_target"),mapColor(5)],[t("condensation"),color("condensation")]]:[["<"+n(.4),mapColor(0)],[n(.4)+"–"+n(.8),mapColor(1)],[n(.8)+"–"+n(1.2),mapColor(2)],[n(1.2)+"–"+n(1.6),mapColor(3)],[n(1.6)+"–"+n(2),mapColor(4)],["≥"+n(2),mapColor(5)]];
   q("cvLegend").dataset.scale=targeted?"target":"absolute";
   q("cvLegend").innerHTML=legend.map(([,tone])=>'<span>'+dot(tone)+'<b></b></span>').join("");
@@ -125,7 +175,7 @@ function renderMetrics(root,current,reading,physics,snapshot,chartData,day,i18n,
   display("light_ratio",Number.isFinite(ratio)?ratio/100:null);
   display("dli_mol_m2_day",day?.day===reading.timestamp?.slice(0,10)?day?.dli_mol_m2_day??null:null);
   display("zone_id",draft.zone_id);
-  display("crop",selected?i18n.t("science.lightCrop_"+selected.crop):null);
+  display("crop",q("climateExpertCrop")?.value?q("climateExpertCrop").selectedOptions[0]?.textContent:null);
   display("period",q("climateExpertPeriod")?.selectedOptions[0]?.textContent);
   const target=chartData?.target_kpa,range=selected?.profile?.[selected.period+"_air_temp_c"];
   display("target",Array.isArray(target)?target.map(n).join("–")+" kPa":range?n(range.min)+"–"+n(range.max)+" °C":null);
@@ -138,14 +188,14 @@ export function renderApprovedClimate({report,day,i18n,selected,draft}){
   const current=report;
   const reading=current?.reading||{},physics=current?.physics||{},snapshot=current?.light_snapshot;
   const chartData=current?.vpd_chart;
-  root.querySelector("[data-cv-text=map]").textContent=t(chartData?.metric==="air_vpd_kpa"?"airMap":"map");
+  root.querySelector("[data-cv-text=map]").textContent=t(chartData?.metric==="leaf_vpd_kpa"?"map":"airMap");
   renderMetrics(root,current,reading,physics,snapshot,chartData,day,i18n,selected,draft);
   const status=q("clSource"),value=physics[chartData?.metric],target=chartData?.target_kpa;
   let state=physics.leaf_condensation_possible?"condensation":Array.isArray(target)&&Number.isFinite(value)?value<target[0]?"below_target":value>target[1]?"above_target":"within_target":"noTarget";
   if(!chartData)state="pending";
   status.dataset.state=state;status.textContent=t(state);
 
-  renderMap(chartData,reading);
+  renderMap(chartData,reading,i18n);
   const history=!report?[]:entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===reading.timestamp?.slice(0,10)&&entry.reading?.zone_id===reading.zone_id&&(entry.reading?.station_id||null)===(reading.station_id||null));
   q("cvCharts").replaceChildren(...specs.map(spec=>chart(spec,history,current)));
 }

@@ -45,9 +45,11 @@ export function mountMobileAtlas({ i18n, landAssessment }) {
   let displayedMap = null;
   let evidence = atlasIndexEvidence([]);
   const selectedField = () => fields.find(record => record.id === picker.value);
+  let fieldIndex = new Map();
+  const groupKey = field => JSON.stringify([fieldGeometryKey(field),field.crop,field.use]);
   const fieldRecords = () => {
     const field = selectedField();
-    return field ? allRecords.filter(r => fieldGeometryKey(r.field) === fieldGeometryKey(field.field) && r.field.crop===field.field.crop && r.field.use===field.field.use) : [];
+    return field ? fieldIndex.get(groupKey(field.field)) ?? [] : [];
   };
 
   let editingBoundary=false;
@@ -176,11 +178,12 @@ export function mountMobileAtlas({ i18n, landAssessment }) {
     const root=byId("atlasTrend");root.replaceChildren();
     const series=rasterSeries(comparableRasters(allRecords,selectedField()),"ndvi");
     const points=series.filter(p=>p.quality==="adequate"&&Number.isFinite(p.value));
+    const adequate=new Set(points);
     if(points.length<2){root.textContent=tr("compareNeed");return;}
     const svg=svgNode("svg");svg.setAttribute("viewBox","0 0 320 92");svg.setAttribute("role","img");svg.setAttribute("aria-label",tr("atlasTrend"));
     const min=Date.parse(points[0].date),max=Date.parse(points.at(-1).date),x=p=>15+290*(Date.parse(p.date)-min)/Math.max(1,max-min),y=p=>80-70*(p.value+1)/2;
     for(const p of points){const dot=svgNode("circle");dot.setAttribute("cx",x(p));dot.setAttribute("cy",y(p));dot.setAttribute("r","3");dot.setAttribute("fill","var(--ag-green)");const title=svgNode("title");title.textContent=formatRecordedTimestamp(p.date,i18n.getLocale())+" · "+format.format(p.value);dot.append(title);svg.append(dot);}
-    for(let n=1;n<series.length;n++){const a=series[n-1],b=series[n];if(!points.includes(a)||!points.includes(b))continue;const line=svgNode("line");for(const [k,v] of Object.entries({x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:"var(--ag-green)","stroke-width":2}))line.setAttribute(k,v);svg.prepend(line);}
+    for(let n=1;n<series.length;n++){const a=series[n-1],b=series[n];if(!adequate.has(a)||!adequate.has(b))continue;const line=svgNode("line");for(const [k,v] of Object.entries({x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:"var(--ag-green)","stroke-width":2}))line.setAttribute(k,v);svg.prepend(line);}
     root.append(svg);const dates=document.createElement("small");dates.textContent=formatRecordedDay(points[0].date,i18n.getLocale())+" — "+formatRecordedDay(points.at(-1).date,i18n.getLocale());root.append(dates);
   }
   function updateWalkNote(d) {
@@ -267,7 +270,11 @@ export function mountMobileAtlas({ i18n, landAssessment }) {
     const previous = selectedField();
     allRecords = records ?? [];
     const groups = new Map();
+    fieldIndex = new Map();
     for (const record of allRecords) {
+      const bucket = groupKey(record.field);
+      if (!fieldIndex.has(bucket)) fieldIndex.set(bucket,[]);
+      fieldIndex.get(bucket).push(record);
       const key = fieldKey(record);
       const candidate = groups.get(key);
       if (!candidate || (!record.field.field_id && candidate.data?.kind !== "worldcover" && record.data?.kind === "worldcover")) groups.set(key, record);
@@ -415,7 +422,7 @@ export function register({ i18n, shell }) {
   const status = document.createElement("p");
   status.setAttribute("role", "status");
   document.getElementById("mobileAtlas").prepend(status);
-  let revision = 0, pending, probe;
+  let revision = 0, pending = Promise.resolve(), probe, routeRevision = 0, visible = false;
   async function refresh(selected) {
     const token = ++revision;
     const records = await listReports().catch(() => null);
@@ -424,11 +431,10 @@ export function register({ i18n, shell }) {
     else atlas.setRecords(records, selected);
   }
   onReportsChanged(() => {
-    if (!dialog.open) pending = refresh();
+    if (visible && !dialog.open) pending = refresh();
   });
   dialog.addEventListener("close", () => { pending = refresh(land.atlasSelection()); });
   i18n.onLocaleChange(() => atlas.refreshLocale());
-  pending = refresh();
   async function checkService() {
     probe?.abort();
     const controller = new AbortController();
@@ -446,15 +452,21 @@ export function register({ i18n, shell }) {
     routes: workspaceRoutes,
     layout(mode) { document.getElementById("mobileAtlas")?.classList.toggle("is-hidden", mode !== "map"); },
     view(next) {
-      if (next === "map") { atlas.activate(); pending = refresh(); }
-      else { atlas.closePicker(); land.leave(); }
+      routeRevision++;
+      const entering = next === "map" && !visible;
+      visible = next === "map";
+      if (visible) {
+        if (entering) { atlas.activate(); pending = refresh(); }
+      }
+      else { probe?.abort(); probe = null; revision++; atlas.closePicker(); land.leave(); }
     },
     detail(view, key) {
+      const token = ++routeRevision;
       if (view !== "map" || key !== "service") { probe?.abort(); probe = null; status.textContent = ""; }
       if (view !== "map") return;
       if (key === "service") { void checkService(); return; }
       if (key?.startsWith("map-")) {
-        void pending.then(() => { if (shell.isActive("map")) atlas.openDetails(key); });
+        void pending.then(() => { if (token === routeRevision && shell.isActive("map")) atlas.openDetails(key); });
       } else land.renderDetail(key);
     },
   };

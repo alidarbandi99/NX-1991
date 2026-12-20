@@ -62,10 +62,9 @@ class ManualClimateReading(BaseModel):
         if (self.crop is None) != (self.period is None):
             raise ValueError("Crop and day/night period must be selected together")
         if self.crop is not None:
-            from .reference_bank import reference_bank
+            from .reference_bank import supports_crop
 
-            bank = reference_bank()
-            if self.crop not in bank.get("crop_catalog", bank["greenhouse_climate_profiles"]):
+            if not supports_crop(self.crop):
                 raise ValueError("Select a supported crop")
             if self.period not in ("day", "night"):
                 raise ValueError("Select day or night")

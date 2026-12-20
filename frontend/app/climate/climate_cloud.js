@@ -1,3 +1,4 @@
+import { mountInsights } from "./climate_insights.js";
 import { renderVpdLearning } from "./climate_sensors.js";
 import { numberFormatter } from "../formatting.js";
 import { renderExpert, appendExpertAction } from "./climate_reading_view.js";
@@ -8,8 +9,10 @@ import { textReportPdf } from "./climate_report_pdf.js";
 import { cloudReports } from "./report_archive.js";
 import { settingsLabel } from "./climate_v4_messages.js";
 import { manualReadingContext } from "./climate_shared_context.js";
-export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLocalReport, getLearning, openReadings }) {
+export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLocalReport, getDay, getBank, getContext, getLearning, openReadings }) {
   const root = document.getElementById("climateCloudForm");
+  const insights = mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext,root});
+  const resetInsights = insights.refresh;
   const t = key => i18n.t("science." + key);
   const el = (tag, text) => createElement(tag, undefined, text || undefined);
   const labels = [];
@@ -48,6 +51,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   for (const [b,key] of [[run,"analyze"],[refresh,"check"],[copy,"copy"],[print,"print"]]) { b.type="button"; b.dataset.clControl=key; }
   output.className="cl-tool-results";
   function invalidate() {
+    insights.clear();
     archive.value="";
     revision++;
     report = null;
@@ -60,6 +64,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   function render() {
     output.replaceChildren();
     if (!report) return;
+    full.open=!report.local_only||Boolean(archive.value);
     const nf = numberFormatter(i18n.getLocale(),{maximumFractionDigits:3});
     if(i18n.getLocale()==="fa"&&report.farmer_advice_fa?.length){
       for(const paragraph of report.farmer_advice_fa)output.append(el("p",paragraph));
@@ -79,9 +84,11 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     copy.disabled = print.disabled = download.disabled = save.disabled = false;
   }
   function showLocal(){
+    insights.summarize();
     if(report)return;
     const local=getLocalReport?.();
     if(!local){status.textContent=t("cloudNeedReading");enter.hidden=false;return;}
+    enter.hidden=true;
     report={vpd_learning:getLearning?.(local.reading),local_expert:local.expert,farmer_advice_fa:local.farmer_advice_fa,reviews:[],agreement:null,local_only:true};
     readingContext=manualReadingContext(local.reading);
     status.textContent=i18n.t("climateUi.report.localAnalysis");
@@ -93,6 +100,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     try {
       const data=await api.getJson("/climate/cloud/capabilities",t("invalid"));
       if (ticket!==revision) return;
+      full.open=true;
       for (const row of Object.values(data.providers)) output.append(el("p",row.model + " · " +
         t(row.configured ? "cloudConfigured" : "cloud_not_configured")));
     } catch (error) {if (ticket===revision) status.textContent=error.message;}
@@ -135,7 +143,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   archive.addEventListener("change",()=>{
     if(!archive.value){invalidate();return;}
     const row=savedReports()[Number(archive.value)];
-    if(row){revision++;report=row.report;readingContext=row.readingContext;render();}
+    if(row){insights.clear();revision++;report=row.report;readingContext=row.readingContext;render();}
   });
   download.addEventListener("click",async()=>{
     if(!report)return;
@@ -151,7 +159,10 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   const actions=el("div");actions.className="cl-tool-actions cs-report-actions";actions.append(copy,download,save);
   const request=el("div");request.className="cs-ai-request";request.append(translated("p","cloudNotice"),provider,label,refresh,run);
   print.hidden=true;
-  root.append(request,archive,status,enter,output,actions,print);
+  const full=el("details"),more=el("summary",i18n.t("climate.ask.details"));
+  more.dataset.i18n="climate.ask.details";
+  full.append(more,output,actions,print);
+  root.append(enter,status,full,request,archive);
   refreshArchive();
   i18n.onLocaleChange(()=>{
     for (const [node,key] of labels) node.textContent=t(key);
@@ -159,5 +170,5 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     if (report) render();
   });
   invalidate();
-  return {invalidate,showLocal,getReport:()=>report ? {...report,reading_context:readingContext} : null};
+  return {invalidate,resetInsights,showLocal,getReport:()=>report ? {...report,reading_context:readingContext} : null};
 }

@@ -11,6 +11,7 @@ from api.climate.cloud import router as cloud_router
 from api.response_fields import request_input_errors
 from horticalc.paths import user_dir
 from horticalc.science_reference.climate_core.climate_monitor import analyze_climate_timeseries, climate_capabilities
+from horticalc.science_reference.climate_core.consultation import Consultation, consult
 from horticalc.science_reference.climate_core.dynamics import ClimateScenario, VentilationPlan, simulate, vent_plan
 from horticalc.science_reference.climate_core.engineering import GreenhouseBalance, greenhouse_balance
 from horticalc.science_reference.climate_core.journal import JournalConflict, load_day, save_reading
@@ -27,6 +28,12 @@ router = APIRouter()
 class ClimatePayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     data: dict[str, Any]
+
+
+@router.post("/climate/consultation")
+def climate_consultation(payload: Consultation) -> dict:
+    with request_input_errors():
+        return consult(payload, user_dir())
 
 
 @router.post("/climate/manual-reading")
@@ -128,7 +135,17 @@ def climate_photoperiod(payload: SolarRequest) -> dict:
             raise HTTPException(503, detail="Climate journal storage unavailable") from exc
         with request_input_errors():
             results.append(analyze_solar_day(payload, row, entries))
-    return {"schema_version": 1, "days": results, "inputs": payload.model_dump(), "automatic_actuator_commands": []}
+    output = {"schema_version": 1, "days": results, "inputs": payload.model_dump(), "automatic_actuator_commands": []}
+    if payload.dry_gain_g_m2 is not None:
+        integrals = [item["light"].get("dli_mol_m2_day") for item in results]
+        photons = sum(integrals) if all(day is not None for day in integrals) else None
+        output["light_use"] = {
+            "incident_mol_m2": photons,
+            "dry_gain_g_m2_day": payload.dry_gain_g_m2 / len(results),
+            "dry_g_per_incident_mol": payload.dry_gain_g_m2 / photons if photons and photons > 0 else None,
+            "reference": "https://brill.com/display/book/9789004697041/BP000003.pdf#page=23",
+        }
+    return output
 
 
 # Compose the feature once; keep direct endpoint owners independently inspectable.

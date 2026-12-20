@@ -83,7 +83,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   const session = createClimateSession();
   let cloud;
   let onlineMode = false;
-  let dayReport, clearSolar;
+  let dayReport, solar;
 
   let savedDashboardReport;
   let savedDashboardRevision = 0;
@@ -172,11 +172,12 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   }
 
   function clearHistory() {
-    clearSolar?.();
+    solar?.clear();
     journalRevision++;
     savedDashboardRevision++;
     savedDashboardReport = null;
     dayReport = null;
+    cloud?.resetInsights();
     refreshOverview();
     q("climateHistoryResult").replaceChildren();
     q("climateHistoryStatus").textContent = "";
@@ -258,6 +259,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
 
     window.clearTimeout(autoTimer);
     equipmentControls?.reset();
+    solar?.reset();
     for (const { input } of inputs.values()) { input.value = ""; if(!initial)input.placeholder=""; }
     for (const {select} of spectra.values()) select.value="";
     substrate.value="";
@@ -322,6 +324,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       const data = await readClimateDayV1(api, {day, zone, station}, t("journalError"));
       if (revision !== journalRevision) return;
       dayReport = data;
+      cloud?.resetInsights();
       renderHistory(data);
       if(data.entries.length>1){
         const { observations } = journalClimateObservations(data.entries);
@@ -334,8 +337,10 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
           data.learning=result.streams?.[0]?.vpd_learning;
           const daily=result.streams?.[0]?.daily?.find(row=>row.local_date===day);
           data.dli_mol_m2_day=daily?.dli_mol_m2_day??null;
+          data.estimatedLight=data.entries.some(entry=>entry.light_snapshot?.inside?.method==="spectral_estimate");
           data.light_time_coverage_fraction=daily?.light_time_coverage_fraction??null;
           refreshOverview();
+          cloud?.resetInsights();
         }).catch(()=>{});
       }
       if (data.entries?.length && !session.report) {
@@ -344,6 +349,8 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
         void api.postJson("/climate/manual-reading", latest.reading, t("invalid")).then(report => {
           if (token !== savedDashboardRevision || revision !== journalRevision || session.report) return;
           savedDashboardReport = {...report, stored: true};
+          if(q("climateDetailPanel").dataset.navigationKey==="online"&&!cloud?.getReport())cloud?.showLocal();
+          else cloud?.resetInsights();
           refreshOverview();
         }).catch(() => {});
       }
@@ -361,7 +368,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     const revision = session.revision;
     const origin = q("climateDetailPanel").dataset.navigationKey;
     busy = true;
-    q("climateCalculate").disabled = q("climateSave").disabled = q("climateApplyReading").disabled = true;
+    consult.disabled = record.disabled = q("climateCalculate").disabled = q("climateSave").disabled = q("climateApplyReading").disabled = true;
     try {
       const submitted = payload();
       for (const [, , lux, spectrum] of lightPairs) if(Number.isFinite(submitted[lux])&&!submitted[spectrum])throw Error(t(spectrum));
@@ -390,11 +397,14 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       return false;
     } finally {
       busy = false;
-      q("climateCalculate").disabled = q("climateSave").disabled = q("climateApplyReading").disabled = false;
+      consult.disabled = record.disabled = q("climateCalculate").disabled = q("climateSave").disabled = q("climateApplyReading").disabled = false;
     }
   }
 
   function cropLabel(key) {
+    const guide=referenceBank?.crop_consultation?.[key];
+    if(guide && ["fa","en"].includes(i18n.getLocale()))return guide[i18n.getLocale()];
+    if(guide && ["banana","papaya","pineapple"].includes(key))return i18n.t("climate.ask."+key);
     const documented=referenceBank?.greenhouse_climate_profiles?.[key];
     return documented ? t("lightCrop_"+key) : cultivationOrStageLabel(key,"crop",i18n.t,i18n.getLocale())+" · "+settingsLabel(i18n,"noProfile");
   }
@@ -405,6 +415,8 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     referenceBank = bank;
     refreshSpectra();
     for(const key of spectra.keys()) readingDraft?.restore(key);
+    settings?.syncModes();
+    cloud?.resetInsights();
     lightPicker?.setBank(bank);
     if (!q("climateV4References").hidden) renderReferences(referenceBank,i18n);
     for (const key of bank.crop_catalog || Object.keys(bank.greenhouse_climate_profiles)) {
@@ -413,6 +425,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       q("climateExpertCrop").append(option);
     }
     readingDraft?.restore("climateExpertCrop");
+    cloud?.resetInsights();
     targetPicker?.refresh();
     if (!q("climateDetailPanel").hidden && q("climateDetailPanel").dataset.navigationKey === "crop") selectClimateDetail("crop",i18n,onBack);
     refreshOverview();
@@ -429,7 +442,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   const getReading = () => session.report?.reading;
   lightPicker = mountLightPlanner({ api, i18n, exportReport, getReading, getSnapshot: () => session.report?.light_snapshot });
   engineeringTools = mountClimateEngineering({ api, i18n, exportReport, getReading });
-  cloud = mountClimateCloud({ api, i18n, getReading:()=> (session.report||savedDashboardReport)?.reading, getLocalExpert: () => (session.report||savedDashboardReport)?.expert, getLocalReport:()=> session.report||savedDashboardReport,
+  cloud = mountClimateCloud({ api, i18n, getContext:crop=>solar?.context(crop)??{}, getDay:()=>dayReport, getBank:()=>referenceBank, getReading:()=> (session.report||savedDashboardReport)?.reading, getLocalExpert: () => (session.report||savedDashboardReport)?.expert, getLocalReport:()=> session.report||savedDashboardReport,
     getLearning: reading => {
       const last = dayReport?.entries?.at(-1)?.reading;
       if (!last || !reading || last.timestamp !== reading.timestamp || last.zone_id !== reading.zone_id ||
@@ -442,6 +455,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     cloud.invalidate();
     engineeringTools.syncReading(reading);
     lightPicker.syncReading(reading);
+    if(reading&&q("climateDetailPanel").dataset.navigationKey==="online")cloud.showLocal();
   });
   function setMode(online) {
     onlineMode = online;
@@ -450,6 +464,27 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     q("climateV4").querySelectorAll("[data-cl-action=offline], [data-cl-action=online]").forEach(button => button.setAttribute("aria-pressed", String((button.dataset.clAction === "online") === online)));
   }
   setMode(false);
+  const consult=element("button",i18n.t("climate.ask.consult"));
+  consult.type="button";
+  consult.dataset.i18n="climate.ask.consult";
+  const record=element("button",t("saveReading"));
+  record.type="button";
+  record.dataset.i18n="science.saveReading";
+  record.addEventListener("click",async()=>{
+    if(!busy&&validateReading())await calculate(true,true);
+  });
+  q("climateTargetsPanel").append(record);
+  q("climateSettingsActions").prepend(consult);
+  consult.onclick=async()=>{
+    const panel=q("climateDetailPanel"),origin=panel.dataset.navigationKey;
+    if(busy||!validateReading())return;
+    window.clearTimeout(autoTimer);
+    if(!await calculate(false,true)||panel.hidden||panel.dataset.navigationKey!==origin||!session.report)return;
+    q("climateHistoryDate").value=session.report.reading.timestamp.slice(0,10);
+    readingDraft?.save();
+    openOverviewDetail("online");
+    void loadHistory();
+  };
   q("climateApplyReading").addEventListener("click", async () => {
     const panel = q("climateDetailPanel");
     const action = panel.dataset.navigationKey;
@@ -502,6 +537,8 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     const key=action || "overview";
     setMode(key === "online");
     selectClimateDetail(key,i18n,onBack);
+    solar?.place(key);
+    record.hidden=consult.hidden=!["readings","calculate"].includes(key);
     if (key === "overview") { refreshOverview(); scheduleManualCalculation(); return; }
     if (["readings","calculate"].includes(key)) { settings?.localize(); settings?.syncModes(); refreshOverview(); }
     if (key === "reports") renderSimpleReport();
@@ -542,9 +579,11 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   }
   targetPicker = mountTargetPicker({i18n,edit,getBank:()=>referenceBank,onChange:refreshOverview});
   equipmentControls = mountEquipment(onManualEdit);
-  settings=mountApprovedSettings({inputs,spectra,substrate,i18n});
+  settings=mountApprovedSettings({inputs,spectra,substrate,i18n,getBank:()=>referenceBank});
+  solar=mountPhotoperiod({api,i18n,q,formatNumber,exportReport});
   readingDraft = bindFormDraft(draftKey, q("climateDetailPanel"), {
     ...settings.controls,
+    ...solar.fields,
     ...draftFields(["climateZone", "climateStation", "climateTimestamp", "climateTargetReference",
       "climateExpertCrop", "climateExpertPeriod", "climateHistoryDate"]),
     ...Object.fromEntries(Array.from(inputs, ([key, field]) => [key, field.input])),
@@ -578,7 +617,6 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     else { clearOverview(); renderEmptyReport(); }
     if (dayReport) renderHistory(dayReport);
   });
-  clearSolar=mountPhotoperiod({api,i18n,q,formatNumber,exportReport});
   return {renderDetail, onView};
 }
 

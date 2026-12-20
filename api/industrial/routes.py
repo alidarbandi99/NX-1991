@@ -154,6 +154,8 @@ def industrial_runtime_capabilities() -> dict:
         "acid_observation_replay": True,
         "hardware_command_api": False,
         "injection_rehearsal": True,
+        "rehearsal_tank_limit": 12,
+        "planning_tank_limit": 24,
     }
 
 from horticalc.industrial.injection_execution import InjectionProject, execute_project
@@ -208,7 +210,7 @@ def manual_observation_review(payload: ObservationReview) -> dict:
 
 
 # Numeric diagnostic programs are owned by industry. No recipe, storage or transport.
-from horticalc.industrial.volume_review import VolumeProgram, InjectionSettings, review_delivery
+from horticalc.industrial.volume_review import VolumeProgram, InjectionSettings, review_delivery, ExpansionReview, review_expansion
 from horticalc.industrial.volume_session import SessionPreviewSettings, preview_injection_session
 from horticalc.industrial.volume_trace import SessionTraceSettings, preview_session_trace
 
@@ -255,5 +257,13 @@ def volume_review(payload: VolumeReviewRequest) -> dict:
         if isinstance(payload.review, SessionPreviewSettings):
             return preview_injection_session(balance, payload.review)
         return review_delivery(balance, payload.review)
+    except (ValueError, OverflowError, ZeroDivisionError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/stock-solutions/industrial-runtime/expansion-review")
+def expansion_review(payload: ExpansionReview) -> dict:
+    try:
+        return review_expansion(payload)
     except (ValueError, OverflowError, ZeroDivisionError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

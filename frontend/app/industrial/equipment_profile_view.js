@@ -1,3 +1,4 @@
+import { tankChannels } from "./tank_channels.js";
 import { stockWiredFieldLabel } from "../../i18n/industrial/industrial_labels_v1.js";
 import { dispatchControlEvent } from "../dom.js";
 import { storageBackend, readStoredJson, writeStoredJson } from "../storage.js";
@@ -250,6 +251,7 @@ function wiredConnectionControls({ api, t, textElement, request, clear, onBound,
 
 function gatewayConnectionControls({ api, t, textElement, request, panel, getGeneration, onGatewayRead }) {
   const section = document.createElement("div");
+  let gatewayRevision = 0;
   section.id = "stockGatewayConnection";
   const read = textElement("button", t("industrial.stock.gatewayRead"), "btn btn--outline");
   read.type = "button";
@@ -277,7 +279,8 @@ function gatewayConnectionControls({ api, t, textElement, request, panel, getGen
       return;
     }
     const generation = getGeneration();
-    const current = () => panel.isConnected && !pending() && getGeneration() === generation
+    const requestId = gatewayRevision;
+    const current = () => requestId === gatewayRevision && panel.isConnected && !pending() && getGeneration() === generation
       && selected()?.fingerprint === item.fingerprint;
     read.disabled = true;
     recover.disabled = true;
@@ -301,7 +304,7 @@ function gatewayConnectionControls({ api, t, textElement, request, panel, getGen
           recover.hidden = false;
         }
       } else {
-        onGatewayRead({ profile: item.profile, fingerprint: item.fingerprint, frame, proof, previous: review.previous_checkpoint });
+        onGatewayRead({ review, profile: item.profile, fingerprint: item.fingerprint, frame, proof, previous: review.previous_checkpoint });
         status.textContent = t("industrial.stock.gatewayReviewed") + ": " + Object.keys(review.samples).join(", ")
           + (review.panel_receipt_review ? " · " + industrialText(t, "PLC receipt: {status}", { status: diagnosticLabel(t, "status", review.panel_receipt_review.status) }) : "");
       }
@@ -317,6 +320,8 @@ function gatewayConnectionControls({ api, t, textElement, request, panel, getGen
   });
   section.append(textElement("p", t("industrial.stock.gatewayHint"), "hint"), read, recover, status);
   return { section, invalidate: () => {
+    gatewayRevision++;
+    onGatewayRead(null);
     status.textContent = "";
     recover.hidden = true;
     recoveryBoot = null;
@@ -332,7 +337,7 @@ function equipmentFields(editor, t, textElement, draft = null) {
   const fields = document.createElement("div");
   const channel = document.createElement("select");
   channel.id = "stockEquipmentChannel";
-  for (const id of ["main", ..."ABCDEFGHIJKL", "direct"]) channel.add(new window.Option(industrialText(t, id), id));
+  for (const id of ["main", ...tankChannels, "direct"]) channel.add(new window.Option(industrialText(t, id), id));
   let candidate = {};
   let formEditing = false;
   const invalidNumbers = new Map(draft?.invalidNumbers || []);
@@ -597,7 +602,7 @@ function equipmentFields(editor, t, textElement, draft = null) {
     }
     for (const reagent of ["acid", "base"]) {
       field(fields, "ph_reagent_" + reagent, industrialText(t, "Reserved pH {reagent} pump channel (C16)", { reagent: industrialText(t, reagent) }),
-        ["ph_reagent_channels", reagent], "text", Array.from({ length: 12 }, (_, i) => String.fromCharCode(65 + i)));
+        ["ph_reagent_channels", reagent], "text", [...tankChannels]);
       const root = ["ph_reagents", reagent];
       const group = document.createElement("details");
       group.append(textElement("summary", industrialText(t, "Declared {reagent} product (C16 preparation)", { reagent: industrialText(t, reagent) })));
@@ -867,7 +872,7 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
   flowmeterConversion.refresh(draft?.flowmeterConversion);
   panel.append(textElement("p", t("industrial.stock.equipmentProfileHint"), "hint"), select, newProfile, revertProfile, structured.section, editor, save, exportProfile, importProfile, status,
     flowmeterConversion.section, wired.section, virtualWired.section, gateway.section);
-  return { panel, captureDraft: () => ({
+  return { panel, closeGateway: gateway.invalidate, captureDraft: () => ({
     open: panel.open, editor: editor.value, structured: structured.captureDraft(),
     profilePending: panel.dataset.profilePending === "true",
     wiredPending: panel.dataset.wiredPending === "true", wired: wired.captureDraft(),

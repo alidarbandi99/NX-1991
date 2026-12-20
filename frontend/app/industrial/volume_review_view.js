@@ -1,3 +1,4 @@
+import { planningModes as modes } from "./tank_channels.js";
 import { numberFormatter } from "../formatting.js";
 import { industrialReportActions } from "./industrial_report_actions.js";
 
@@ -22,14 +23,15 @@ export function createVolumeReviewView({api,t,getLocale,getProfile}) {
     for(const [value,key] of values){const option=label("option",key);option.value=value;select.append(option);}
     return select;
   };
-  const modes={direct:["direct"],ab:["A","B"],twelve:Array.from({length:12},(_,i)=>String.fromCharCode(65+i))};
   const topology=choose(Object.keys(modes).map(k=>[k,"industrial.execution."+k]));
-  topology.value="ab";
+  topology.value="twelve";
   field("industrial.execution.topology",topology);
   const carrier=numeric(true),carrierRow=field("industrial.volume.carrier",carrier);
   const basis=choose([["final","industrial.volume.final"],["carrier","industrial.volume.carrierFlow"]]);
   field("industrial.stock.injectionBasis",basis);
   const flow=numeric(true);field("industrial.stock.injectionFlow",flow);
+  const limit=numeric();
+  field("industrial.volume.limit",limit);
   const useProfile=document.createElement("input");useProfile.type="checkbox";
   field("industrial.volume.useProfile",useProfile);
   const channels=document.createElement("div");channels.className="industrial-execution-channels";form.append(channels);
@@ -42,18 +44,50 @@ export function createVolumeReviewView({api,t,getLocale,getProfile}) {
     const message=t(key,{}, {optional:true});
     return message===key ? t("industrial.unknownWarning",{code}) : message;
   }).join("; ");
+  function constraints(){
+    const capacity=evidence.simultaneous_capacity;
+    const rows=evidence.channels;
+    const results=[t("industrial.volume.total")+" · "+format(capacity.total_target_flow_l_per_h)+" L/h"];
+    const limit=capacity.declared_max_flow_l_per_h;
+    if(Number.isFinite(limit)) results.push(t("industrial.volume.reserve")+" · "+format(limit-capacity.total_target_flow_l_per_h)+" L/h");
+    const known=rows.filter(row=>Number.isFinite(row.available_runtime_h));
+    if(known.length===rows.length){
+      const shortest=Math.min(...known.map(row=>row.available_runtime_h));
+      const first=known.filter(row=>row.available_runtime_h===shortest).map(row=>row.channel_id);
+      results.push(t("industrial.volume.first")+" · "+first.join(", ")+" · "+format(shortest)+" h");
+    }else results.push(t("industrial.volume.incomplete")+" · "+rows.filter(row=>row.available_liters==null).map(row=>row.channel_id).join(", "));
+    for(const row of known){
+      const missing=row.required_liters-row.available_liters;
+      if(missing>0)results.push(row.channel_id+" · "+t("industrial.volume.shortage")+" · "+format(missing)+" L");
+    }
+    return results;
+  }
   const lines=()=>!evidence?null:[
-    t("industrial.stock.injectionDraft"), t("industrial.stock.injectionStatus."+evidence.status),
+    t("industrial.execution."+topology.value),t("industrial.stock.injectionDraft"), t("industrial.stock.injectionStatus."+evidence.status),
     t("industrial.stock.finalFlow")+": "+format(evidence.final_flow_l_per_h),
     t("industrial.stock.injectionCarrierFlow")+": "+format(evidence.carrier_flow_l_per_h),
     t("industrial.stock.duration")+": "+format(evidence.duration_h)+" h",
-    ...evidence.channels.map(row=>[row.channel_id,format(row.required_liters)+" L",format(row.required_flow_l_per_h)+" L/h",findings(row.findings)].join(" | ")),
+    t("industrial.volume.limit")+" · "+format(evidence.simultaneous_capacity.declared_max_flow_l_per_h),
+    t("industrial.volume.range")+" · "+format(evidence.simultaneous_capacity.min_final_flow_l_per_h)+" – "+format(evidence.simultaneous_capacity.max_final_flow_l_per_h)+" L/h",
+    ...constraints(),
+    ...evidence.channels.flatMap(row=>{
+      const actual=evidence.observed[row.channel_id];
+      const target=row.required_flow_l_per_h;
+      const lines=[row.channel_id+" | "+format(row.required_liters)+" L | "+format(target)+" L/h"];
+      if(Number.isFinite(actual)) lines.push(t("industrial.volume.observed")+" · "+format(actual)+" | Δ "+format(actual-target)+" L/h");
+      if(Number.isFinite(row.available_liters)) lines.push(t("industrial.volume.balance")+" · "+format(row.available_liters-row.required_liters)+" L | "+t("industrial.volume.runtime")+" · "+format(row.available_runtime_h)+" h");
+      if(row.findings.length) lines.push(findings(row.findings));
+      return lines;
+    }),
     findings(evidence.findings)
   ].join("\n");
   const actions=industrialReportActions({t,getLocale,readText:lines,title:()=>t("industrial.stock.injectionTitle"),filename:"industrial-volume-review"});
   const invalidate=()=>{revision++;evidence=null;output.replaceChildren();run.disabled=false;actions.refresh();};
   function render(){
     const direct=topology.value==="direct";
+    const study=topology.value==="expansion";
+    useProfile.disabled=study;
+    if(study)useProfile.checked=false;
     carrierRow.hidden=direct;carrier.disabled=direct;
     basis.options[1].disabled=direct;if(direct)basis.value="final";
     channels.replaceChildren();
@@ -63,8 +97,11 @@ export function createVolumeReviewView({api,t,getLocale,getProfile}) {
       const dose=numeric(direct),available=numeric(),pressure=numeric();
       field("industrial.volume.dose",dose,group);
       field("industrial.stock.injectionAvailable",available,group);
-      field("industrial.stock.injectionOperatingPressure",pressure,group);
-      channels.append(group);return {channel,dose,available,pressure};
+      field("industrial.stock.injectionOperatingPressure",pressure,group).hidden=study;
+      pressure.disabled=study;
+      const observed=numeric();
+      field("industrial.volume.observed",observed,group);
+      channels.append(group);return {channel,dose,available,pressure,observed};
     });
   }
   topology.addEventListener("change",()=>{invalidate();render();});
@@ -79,8 +116,17 @@ export function createVolumeReviewView({api,t,getLocale,getProfile}) {
     if(useProfile.checked&&!profile)return reject();
     if(profile)review.equipment_profile=profile;
     if(!Number.isFinite(program.carrier_liters)||!(review.flow_l_per_h>0)||!Number.isFinite(review.flow_l_per_h))return reject();
+    review.observed_l_per_h={};
+    if(limit.value!==""){
+      if(!(limit.valueAsNumber>0)||!Number.isFinite(limit.valueAsNumber))return reject();
+      review.simultaneous_max_flow_l_per_h=limit.valueAsNumber;
+    }
     for(const row of rows){
-      const {channel,dose,available,pressure}=row;
+      const {channel,dose,available,pressure,observed}=row;
+      if(observed.value!==""){
+        if(!dose.value||!Number.isFinite(observed.valueAsNumber)||observed.valueAsNumber<0)return reject();
+        review.observed_l_per_h[channel]=observed.valueAsNumber;
+      }
       if(dose.value===""&&available.value===""&&pressure.value==="")continue;
       if(!(dose.valueAsNumber>0)||!Number.isFinite(dose.valueAsNumber))return reject();
       program.doses[channel]=dose.valueAsNumber;
@@ -97,23 +143,40 @@ export function createVolumeReviewView({api,t,getLocale,getProfile}) {
     if(!ids.length)return reject();
     run.disabled=true;
     try{
-      const result=await api.reviewVolume({program,review},t("industrial.volume.failed"));
+      const study=topology.value==="expansion";
+      const request=study?api.reviewExpansion:api.reviewVolume;
+      const result=await request({program,review},t("industrial.volume.failed"));
       if(current!==revision)return;
       if(useProfile.checked&&JSON.stringify(getProfile())!==JSON.stringify(profile))return invalidate();
+      const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+      const total=program.carrier_liters+Object.values(program.doses).reduce((a,b)=>a+b,0);
       const valid=result?.schema_version===1&&result.hardware_command===false
         &&["review_required","calculated_draft"].includes(result.status)
-        &&result.controller_draft?.hardware_command===false
+        &&(study ? result.planning_only===true&&result.authorization==="not_authorized"
+          &&result.tank_limit===24&&!Object.hasOwn(result,"controller_draft")
+          : result.controller_draft?.hardware_command===false
         &&result.controller_draft.authorization==="not_authorized"
-        &&result.controller_draft.requires_operator_review===true
+        &&result.controller_draft.requires_operator_review===true)
         &&[result.final_flow_l_per_h,result.duration_h].every(v=>Number.isFinite(v)&&v>0)
+        &&result.input_flow_basis===review.flow_basis&&near(result.input_flow_l_per_h,review.flow_l_per_h)
+        &&near(result.duration_h*result.final_flow_l_per_h,total)
+        &&near(review.flow_basis==="carrier"?result.carrier_flow_l_per_h:result.final_flow_l_per_h,review.flow_l_per_h)
+        &&Number.isFinite(result.simultaneous_capacity?.total_target_flow_l_per_h)
         &&Array.isArray(result.findings)&&result.findings.every(x=>typeof x==="string")
         &&Array.isArray(result.channels)&&result.channels.length===ids.length
         &&new Set(result.channels.map(row=>row.channel_id)).size===ids.length
         &&result.channels.every(row=>ids.includes(row.channel_id)&&Number.isFinite(row.required_liters)&&row.required_liters>0
           &&Number.isFinite(row.required_flow_l_per_h)&&row.required_flow_l_per_h>0
+          &&near(row.required_liters,program.doses[row.channel_id])
+          &&near(row.required_flow_l_per_h*result.duration_h,row.required_liters)
+          &&(row.available_liters==null||Number.isFinite(row.available_liters)&&row.available_liters>=0&&near(row.available_runtime_h*row.required_flow_l_per_h,row.available_liters))
           &&Array.isArray(row.findings)&&row.findings.every(x=>typeof x==="string"));
-      if(!valid)throw Error("Invalid volume review");
-      evidence=result; const report=document.createElement("pre");report.style.whiteSpace="pre-wrap";report.textContent=lines();output.append(report);actions.refresh();
+      if(!valid || !near(result.simultaneous_capacity.total_target_flow_l_per_h,
+          result.channels.reduce((sum,row)=>sum+row.required_flow_l_per_h,0))
+          ||result.channels.some(row=>Object.hasOwn(program.available_liters,row.channel_id)
+            && !near(row.available_liters,program.available_liters[row.channel_id])))
+        throw Error("Invalid volume review");
+      evidence={...result,observed:review.observed_l_per_h}; const report=document.createElement("pre");report.style.whiteSpace="pre-wrap";report.textContent=lines();output.append(report);actions.refresh();
     }catch{if(current===revision)output.textContent=t("industrial.volume.failed");}
     finally{if(current===revision)run.disabled=false;}
   });

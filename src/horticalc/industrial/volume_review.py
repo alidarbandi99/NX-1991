@@ -338,3 +338,35 @@ def review_delivery(plan: dict, settings: InjectionSettings) -> dict:
     }
     report["controller_draft"] = _controller_draft(plan, report, settings)
     return report
+
+
+# Planning only. Never widen the PLC, meter, gateway or handoff contracts.
+ExpansionChannel = Annotated[str, Field(pattern=r"^[A-X]$")]
+
+
+class ExpansionProgram(VolumeProgram):
+    doses: dict[ExpansionChannel, FiniteFloat] = Field(min_length=1, max_length=24)
+    available_liters: dict[ExpansionChannel, FiniteFloat] = Field(default_factory=dict)
+    acid_inventory: None = None
+    acid_receipt: None = None
+    concentrations_g_per_l: dict = Field(default_factory=dict, max_length=0)
+
+
+class ExpansionSettings(InjectionSettings):
+    equipment_profile: None = None
+    pumps: dict = Field(default_factory=dict, max_length=0)
+    observed_l_per_h: dict[ExpansionChannel, Annotated[FiniteFloat, Field(ge=0)]] = Field(default_factory=dict)
+
+
+class ExpansionReview(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    program: ExpansionProgram
+    review: ExpansionSettings
+
+
+def review_expansion(payload: ExpansionReview) -> dict:
+    report = review_delivery(payload.program.balance(), payload.review)
+    # A capacity study must never be accepted as a controller draft.
+    report.pop("controller_draft", None)
+    report.update(planning_only=True, authorization="not_authorized", tank_limit=24)
+    return report
