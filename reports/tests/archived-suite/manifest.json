@@ -3244,7 +3244,7 @@
     {
       "original": "tests/test_preferences.py",
       "archived": "reports/tests/archived-suite/settings/tests/test_preferences.py",
-      "sha": "32d37ee01679b4bf041ea8e9634bebb2f1ea3ee7",
+      "sha": "4a3a8aaada3234945ec980ae43fd1dcd189a6c3f",
       "mode": "100644"
     },
     {
@@ -3300,7 +3300,7 @@
     {
       "original": "tests/test_relative_minimax_bank.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_relative_minimax_bank.py",
-      "sha": "c80f041b7125e4db559dc6fe8e055b838adfb01b",
+      "sha": "58d43e6786bf83cbc2e9fc8418518aff9889d357",
       "mode": "100644"
     },
     {

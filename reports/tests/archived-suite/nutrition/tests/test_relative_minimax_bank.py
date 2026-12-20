@@ -12,7 +12,7 @@ PROFILES = sorted((ROOT / "data/nutrient_solutions").glob("*.yml"))
 
 @pytest.mark.parametrize("water", [{}, {**WATER, "NH4": "Trace"}], ids=["unreported", "excess-water"])
 def test_active_formula_bank_relative_dose_reconstruction(api_client, water):
-    assert len(PROFILES) == 88
+    assert len(PROFILES) == 103
     allowed = ALLOWED + [
         "KNO₃",
         "Ca(NO₃)₂·4H₂O",
