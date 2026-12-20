@@ -1,0 +1,179 @@
+--- a/scripts/step07_lab_smoke.cjs
++++ b/scripts/step07_lab_smoke.cjs
+@@ -143,7 +143,7 @@
+   for (const tank of plan.tanks) values["dose_"+tank.id+"_liters"] = tank.dose_ml_per_l * plan.liters / 1000;
+   assert.ok(Math.abs(values.carrier_liters + values.dose_A_liters + values.dose_B_liters - plan.liters)<1e-8);
+   const document = {schema:"agrinest.injection.numeric.v1",values};
+-  const response = await page.request.post("/stock-solutions/industrial-runtime/numeric-handoff",{data:document});
++  const response = await page.request.post(new URL("/stock-solutions/industrial-runtime/numeric-handoff",page.url()).href,{data:document});
+   assert.equal(response.status(),200,await response.text());
+   const draft = await response.json();
+   assert.equal(draft.hardware_command,false);
+--- a/scripts/nutrition_detail_smoke.cjs
++++ b/scripts/nutrition_detail_smoke.cjs
+@@ -12,7 +12,7 @@
+   ["targets","#solverTargetsTable"],["nutrientLimits","#solverNutrientLimitsTable"],
+   ["prepAcid",'[data-acid-edit="chemical"]'],
+   ["method","#stockDeliveryMode:visible"],["comparison","[data-farmer-summary-comparison]:visible, .hint:visible"],
+-  ["inventory","#solverInventory"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
++  ["inventory","#solverInventory"],["lot","#fertLotReview"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
+   ["report",".nutrition-report-content, .hint"],["guide",".nutrition-guide-lab"],
+   ["waterBank",".nutrition-formula-list"],
+   ["waterBreakdown",".table-wrap, .hint"],["output","button"],
+@@ -153,7 +153,10 @@
+       assert.match(await panel.locator(".nutrition-guide-lab").textContent(),/Trace/);
+       assert.equal(await panel.locator("input,select").count(),0);
+       assert.match(await panel.locator(".nutrition-guide").textContent(),/۳ تا ۱۲ مخزن/);
+-      assert.equal(await panel.locator(".nutrition-guide").getAttribute("dir"),"rtl");
++      // Approved architecture: fixed LTR application layout with natural (plaintext) text direction.
++      assert.equal(await panel.locator(".nutrition-guide").getAttribute("dir"),"ltr");
++      assert.equal(await panel.locator(".nutrition-guide").getAttribute("lang"),"fa");
++      assert.equal(await panel.locator(".nutrition-guide p").first().evaluate(e=>e.ownerDocument.defaultView.getComputedStyle(e).unicodeBidi),"plaintext");
+       await capture(page,"fa-nutrition-guide");
+     }
+     await panel.locator("#nutritionDetailBody").locator(controls.get(action)).first().waitFor();
+@@ -172,23 +175,20 @@
+     await panel.locator(controls.get(key)).waitFor();
+     await closeStep(page);
+   }
+-  await openStep(page,"output");
+-  const output = page.locator("#nutritionDetailBody > button");
+-  await output.last().click();
+-  await page.locator("#nutritionDetailPanel").waitFor({state:"hidden"});
+-  await openStep(page,"output");
+-  assert.equal(await output.last().getAttribute("aria-pressed"),"true");
+-  await output.first().click();
+-  await page.locator("#nutritionDetailPanel").waitFor({state:"hidden"});
++  // The Nutrition output/industrial cards were retired with the Nutrition-to-Industrial interface.
++  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="output"]').count(),0);
++  assert.equal(await page.locator("#nutritionIndustrial").count(),0);
+ }
+ async function exercisePersonalWaterBank(page) {
+   const panel = await openStep(page,"waterBank");
+   assert.match(await panel.locator("h2").textContent(),/انتخاب نمونه/);
+   assert.equal(await page.locator('#nutritionSections [data-nutrition-action="waterBank"]').count(),0);
+   assert.equal(await panel.locator("#nutritionReturn").isVisible(),false);
+-  assert.equal(await panel.locator("#nutritionDetailBody input, #nutritionDetailBody > button, #nutritionDetailBody p").count(),0);
++  assert.equal(await panel.locator("#nutritionDetailBody input, #nutritionDetailBody button").count(),0);
++  // Empty bank: only the single "no saved sample" message; the test-only example sample no longer ships.
++  assert.equal(await panel.locator("#nutritionDetailBody p").count(),1);
+   assert.equal(await panel.locator("[data-water-profile]").count(),0);
+-  assert.equal(await panel.locator("#nutritionDetailBody button").count(),1);
++  assert.equal(await panel.locator("#nutritionDetailBody button").count(),0);
+   const pickerBounds = await panel.boundingBox();
+   const viewport = page.viewportSize();
+   assert.ok(pickerBounds.width <= 341 && pickerBounds.width <= viewport.width - 47,
+@@ -198,14 +198,14 @@
+   assert.doesNotMatch(await panel.textContent(),/Rheingauwasser|default/);
+   const title=await panel.locator("header").boundingBox(),body=await panel.locator("#nutritionDetailBody").boundingBox();
+   assert.ok(title.y+title.height<=body.y+1,"Detail title must not overlap body");
+-  const demo=panel.locator('[data-water-example="agrinest_test_well.yml"]');
+-  assert.equal(await demo.count(),1);
+-  assert.match(await demo.textContent(),/صرفاً جهت تست/);
+-  await demo.click();
++  assert.equal(await panel.locator("[data-water-example]").count(),0);
++  await page.goBack();
+   await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
++  await panel.locator("#nutritionWaterInputUnit").selectOption("mg_l");
+   const measured={"Ca":56,"Mg":16.8,"Na":104,"Cl":128,"CO3":0,"HCO3":220,"SO4":72,"NO3":12.4,"P":0.011,"K":3.8,"Fe":0.09,"Zn":0.073,"Mn":0.019,"Cu":0.003,"B":0.32};
+   for(const [key,value] of Object.entries(measured)){
+     const input=panel.locator(`[data-water-key="${key}"]`);
++    await input.fill(String(value));
+     assert.equal(Number(await input.inputValue()),value,key);
+     assert.notEqual(await input.inputValue(),"",key);
+   }
+@@ -261,15 +261,11 @@
+   await page.waitForFunction(()=>[...document.querySelector("#waterProfileSelect").options].some(o=>o.textContent==="نمونه تست ذخیره و اختلاط"&&o.dataset.userWater==="true"));
+   const file=(await response.json()).filename;
+   await page.waitForFunction(filename=>document.querySelector("#waterProfileSelect").value===filename,file);
+-  // Switch to the immutable example, then recover the saved analysis through the only picker.
++  // The bank now holds only the user's saved analysis (no shipped example); recover it through the only picker.
+   await page.locator('#nutritionDetailPanel[data-navigation-key="waterBank"]').waitFor({state:"visible"});
+   assert.equal(await panel.locator("[data-water-profile]").count(),1);
+-  assert.equal(await panel.locator("[data-water-example]").count(),1);
+-  assert.equal(await panel.locator("#nutritionDetailBody button").count(),2);
+-  await demo.click();
+-  await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+-  await panel.locator(".nutrition-water-choose").click();
+-  await page.locator('#nutritionDetailPanel[data-navigation-key="waterBank"]').waitFor({state:"visible"});
++  assert.equal(await panel.locator("[data-water-example]").count(),0);
++  assert.equal(await panel.locator("#nutritionDetailBody button").count(),1);
+   await panel.getByRole("button",{name:"نمونه تست ذخیره و اختلاط",exact:true}).click();
+   await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+   for(const [key,value] of Object.entries(measured))assert.equal(Number(await panel.locator(`[data-water-key="${key}"]`).inputValue()),value,key);
+@@ -284,14 +280,10 @@
+   assert.equal(Number(await panel.locator('[data-ro-water-key="Ca"]').inputValue()),2);
+   assert.equal(Number(await panel.locator('[data-ro-water-key="Na"]').inputValue()),4);
+   await openStep(page,"waterBank");
+-  await demo.click();
+-  await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+-  await panel.locator(".nutrition-water-choose").click();
+-  await page.locator('#nutritionDetailPanel[data-navigation-key="waterBank"]').waitFor({state:"visible"});
+-  assert.equal(await demo.getAttribute("aria-pressed"),"true");
++  assert.equal(await panel.getByRole("button",{name:"نمونه تست ذخیره و اختلاط",exact:true}).getAttribute("aria-pressed"),"true");
+   await page.keyboard.press("Escape");
+   await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+-  assert.equal(await page.locator("#waterProfileSelect").inputValue(),"agrinest_test_well.yml");
++  assert.equal(await page.locator("#waterProfileSelect").inputValue(),file);
+   await closeStep(page);
+   console.log("NUTRITION PERSONAL WATER BANK REAL SAMPLE AND RO ROUNDTRIP PASS");
+ }
+@@ -301,27 +293,11 @@
+   const shellPosition = () => page.evaluate(() => ["#mobileSharedHeader", "#mobileAppNavigation"].map(id =>
+     document.querySelector(id).getBoundingClientRect().top));
+   const baseline = await shellPosition();
+-  for (const [key, control, target] of [["soil","#soilNutritionEnabled","#soilMeasurements"],["tissue","#tissueNutritionEnabled","#tissueDiagnosisReference"]]) {
+-    await openStep(page,"water");
+-    const toggle = panel.locator('[data-lab-switch="'+key+'"]');
+-    assert.equal(await page.locator(control).isChecked(),false);
+-    assert.equal(await toggle.getAttribute("aria-checked"),"false");
+-    await toggle.click();
+-    assert.equal(await page.locator(control).isChecked(),true);
+-    assert.equal(await toggle.getAttribute("aria-checked"),"true");
+-    await closeStep(page);
+-    await openStep(page,"water");
+-    assert.equal(await toggle.getAttribute("aria-checked"),"true");
+-    await toggle.click();
+-    assert.equal(await page.locator(control).isChecked(),false);
+-    await toggle.locator("..").locator(".nutrition-lab-label").click();
+-    await page.locator(target).waitFor();
+-    assert.equal(await panel.isVisible(),false);
+-    await page.goBack();
+-    await panel.waitFor({state:"visible"});
+-    await assertDirectPage(page,"water");
+-    await closeStep(page);
+-  }
++  // Nutrition has no live soil/tissue switches or cross-domain navigation (private-block independence).
++  await openStep(page,"water");
++  assert.equal(await panel.locator("[data-lab-switch], .nutrition-lab-label").count(),0);
++  assert.equal(await page.locator("#soilNutritionEnabled, #tissueNutritionEnabled").count(),0);
++  await closeStep(page);
+   await openStep(page,"water");
+   const calcium = panel.locator('[data-water-key="Ca"]');
+   await calcium.fill("40.078");
+--- a/scripts/nutrition_manual_e2e_smoke.cjs
++++ b/scripts/nutrition_manual_e2e_smoke.cjs
+@@ -117,9 +117,7 @@
+     await panel.locator("#stockDeliveryMode").selectOption("direct");
+     assert.equal(Number(await panel.locator("#nutritionVolumeDraft").inputValue()),1000);
+     await capture("09-tanks");await close();
+-    await open("output");
+-    await panel.locator("#nutritionDetailBody > button").first().click();
+-    await panel.waitFor({state:"hidden"});
++    assert.equal(await overview.locator('[data-nutrition-action="output"]').count(),0);
+     await open("targets");await capture("10-targets");await close();
+     const response=page.waitForResponse(r=>r.url().endsWith("/solve")&&r.request().method()==="POST",{timeout:120000});
+     await overview.locator('[data-nutrition-action="calculate"]').click();
+--- a/scripts/nutrition_farmer_journeys.cjs
++++ b/scripts/nutrition_farmer_journeys.cjs
+@@ -390,9 +390,7 @@
+       await prepEdit(scope,"density_g_ml",scenario.irrigation_acid?1.2335:1.68);
+     }
+     await close();
+-    await open("output");
+-    await panel.locator("#nutritionDetailBody > button").first().click();
+-    await panel.waitFor({state:"hidden"});
++    assert.equal(await card("output").count(),0);
+     await open("targets");
+     assert.ok(await panel.locator("#solverTargetsTable input").count()>=12);
+     await close();

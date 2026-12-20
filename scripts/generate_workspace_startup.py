@@ -47,7 +47,7 @@ def generate(frontend: Path) -> None:
         # contributions are public navigation, not the private workspace.
         navigation = [
             match.group(0)
-            for match in re.finditer(r'<template\b[^>]*(?:data-owner-target="(?:module-directory|bottom-navigation|dashboard-[a-z-]+)"|data-owner-context-tool)[^>]*>.*?</template>', source, re.S)
+            for match in re.finditer(r'<template\b[^>]*(?:data-owner-target="(?:module-directory|bottom-navigation|settings-header|dashboard-[a-z-]+)"|data-owner-context-tool)[^>]*>.*?</template>', source, re.S)
         ]
         owners[name] = {"declaration": parser.declarations[name], "navigation": navigation, "styles": parser.styles}
         for name in parser.homes:

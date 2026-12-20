@@ -18,7 +18,7 @@ function flushPendingContributions() {
     pendingContributions.splice(i, 1);
   }
 }
-const isPreviewSlot = name => name === "module-directory" || name === "bottom-navigation" || name.startsWith("dashboard-");
+const isPreviewSlot = name => name === "module-directory" || name === "bottom-navigation" || name === "settings-header" || name.startsWith("dashboard-");
 const validModuleName = name => /^[a-z][a-z0-9_-]*$/.test(name);
 const validEntry = entry => /^[a-z][a-z0-9_-]*\.js$/.test(entry);
 const resourceDeadline = 10000;

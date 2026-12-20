@@ -1,0 +1,272 @@
+const assert = require("node:assert/strict");
+const { copyResultText } = require("./stock_copy_smoke.cjs");
+const fs = require("node:fs");
+const { URL } = require("node:url");
+const { chromium } = require("playwright");
+
+async function waitForScientificWorkspace(page) {
+  await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
+  const entry = page.locator('#homeDashboard [data-dashboard-route="solver"]:visible');
+  await entry.first().click(); await page.locator("#solverAllowedFertilizers [role=option]").first().waitFor({state:"attached"});
+}
+
+const candidates = process.platform === "win32"
+  ? ["C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"]
+  : ["/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"];
+const executablePath = process.env.HORTICALC_BROWSER_PATH || candidates.find(candidate => fs.existsSync(candidate));
+const planPath = "/stock-solutions/plan";
+const material = "KNO₃";
+
+function localizedNumber(value) {
+  return String(value).replace(/[0-9]/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]).replace(".", "٫");
+}
+
+async function submit(page, endpoint, selector, matches = () => true) {
+  const request = page.waitForResponse(item =>
+    new URL(item.url()).pathname === endpoint && item.request().method() === "POST"
+    && matches(item.request().postDataJSON()));
+  await page.locator(selector).click();
+  const response = await request;
+  assert.equal(response.status(), 200, await response.text());
+  return { payload: response.request().postDataJSON(), result: await response.json() };
+}
+
+async function copy(page, selector) {
+  const confirmation = selector === "#copySolverResults"
+    ? page.locator("#copySolverResultsStatus", { hasText: "Copied" })
+    : null;
+  return copyResultText(page, selector, { confirmation, normalize: false });
+}
+
+async function printStockPdf(page,sheet) {
+  const before=await page.evaluate(()=>globalThis.__stockPrintCalls);
+  assert.ok(Number.isInteger(before),"Print interceptor must persist after navigation");
+  await page.locator("#printStocks").click();
+  assert.equal(await page.evaluate(()=>globalThis.__stockPrintCalls),before+1);
+  assert.equal(await page.locator("#stockPrintableSheet").textContent(),sheet);
+  try {
+    await page.emulateMedia({media:"print"});
+    assert.equal((await page.pdf()).subarray(0,5).toString(),"%PDF-");
+  } finally {
+    await page.emulateMedia({media:"screen"});
+    await page.evaluate(()=>globalThis.dispatchEvent(new globalThis.Event("afterprint")));
+  }
+  assert.equal(await page.locator("#stockPrintableSheet").count(),0);
+}
+
+async function acceptManualLayouts(page, expectedPotassium) {
+  const modes = [["direct", 0], ["ab", 2], ...Array.from({ length: 11 }, (_, i) => ["multi", i + 2])];
+  let abRecipe;
+  for (const [mode, count] of modes) {
+    if (mode === "multi" && count === 2) {
+      // New multi layouts require 3–12 tanks; previously saved two-tank
+      // multi recipes must still restore, calculate, print and round-trip.
+      assert.ok(abRecipe, "A/B recipe must have been saved and verified first");
+      const legacy = await page.evaluate(async recipe => {
+        const { saveRecipeData } = await import("/app/nutrition/api_v1.js");
+        return saveRecipeData({ ...recipe, name: "Stage 07 legacy multi 2", stock_solution: { ...recipe.stock_solution, mode: "multi" } });
+      }, abRecipe);
+      assert.ok(legacy.filename, "Legacy recipe save returned its filename");
+      await page.reload();
+      await waitForScientificWorkspace(page);
+      // The nutrition entry selects the solver formula bank, not saved recipes.
+      // Enter the actual calculator workspace before restoring a recipe.
+      await page.locator('[data-shell-view="fertilizers"]').click();
+      await page.locator("#profileSelect").selectOption(legacy.filename);
+      const restored = page.waitForResponse(response => new URL(response.url()).pathname === "/recipes/" + legacy.filename);
+      await page.locator("#loadProfile").click();
+      const response = await restored;
+      assert.equal(response.status(), 200);
+      assert.equal((await response.json()).stock_solution.mode, "multi");
+      await page.locator('[data-shell-view="stocks"]').click();
+      assert.equal(await page.locator("#stockDeliveryMode").inputValue(), "multi");
+      assert.equal(await page.locator("#stockTankCount").inputValue(), "2");
+      assert.equal(await page.locator('#stockTankCount option[value="2"]').evaluate(option => option.disabled && option.matches(":disabled")), true);
+    } else {
+      await page.locator("#stockDeliveryMode").selectOption(mode);
+      if (mode === "multi") await page.locator("#stockTankCount").selectOption(String(count));
+    }
+    if (count) await page.locator(`#stockIngredients select[data-material="${material}"]`).selectOption("A");
+    const planned = await submit(page, planPath, "#updateStocks", payload => payload.settings.mode === mode);
+    if (count) assert.equal(Object.keys(planned.result.settings.tanks).length, count);
+    assert.equal(planned.result.tanks.length, count ? 1 : 0);
+    assert.equal(planned.result.complete, true);
+    assert.equal(planned.result.exportable, true);
+    assert.ok(Math.abs(planned.result.final_solution.fertilizer_elements_mg_per_l.K
+      - expectedPotassium) < 1e-8);
+    const sheet = await copy(page, "#copyStocks");
+    assert.match(sheet, /Stock solutions/);
+    await printStockPdf(page,sheet);
+    const name = "Stage 07 layout " + mode + " " + count;
+    await page.locator("#profileName").fill(name);
+    const saved = await submit(page, "/recipes", "#saveProfile", payload => payload.name === name);
+    const filename = saved.result.filename;
+    if (mode === "ab") abRecipe = saved.payload;
+    assert.equal(saved.payload.stock_solution.mode, mode);
+    assert.deepEqual(saved.payload.stock_solution.tanks, planned.result.settings.tanks);
+    await page.locator("#profileSelect").selectOption(filename);
+    const restored = page.waitForResponse(response => new URL(response.url()).pathname === "/recipes/" + filename);
+    await page.locator("#loadProfile").click();
+    const response = await restored;
+    assert.equal(response.status(), 200);
+    assert.deepEqual((await response.json()).stock_solution, saved.payload.stock_solution);
+    await page.locator('[data-shell-view="stocks"]').click();
+    await page.locator("#copyStocks:not([disabled])").waitFor();
+    assert.equal(await page.locator("#stockDeliveryMode").inputValue(), mode);
+    assert.equal(await page.locator("#stockTankCards .stock-tank").count(), count ? 1 : 0);
+  }
+  console.log("13 manual layouts: real stock API, clipboard, PDF, recipe save and restore.");
+}
+
+async function prepareVirtualWiredRecipe(page, water, proofFile) {
+  const secondMaterial = "KH₂PO₄";
+  await page.locator('[data-shell-view="fertilizers"]').click();
+  await page.locator("#addFertilizerRow").click();
+  const chooser = page.locator("#fertilizerSelectTable .searchable-combobox-input").last();
+  await chooser.fill(secondMaterial);
+  await chooser.press("Enter");
+  await page.locator("#calculatorTable tbody input").last().fill("۱۰");
+  const computed = await submit(page, "/calculate", "#calculateBtn",
+    payload => payload.fertilizers.some(item => item.name === secondMaterial && item.grams === 10));
+  assert.deepEqual(computed.payload.water_mg_l, water);
+  await page.locator('[data-shell-view="stocks"]').click();
+  await page.locator("#stockDeliveryMode").selectOption("ab");
+  await page.locator(`#stockIngredients select[data-material="${material}"]`).selectOption("A");
+  await page.locator(`#stockIngredients select[data-material="${secondMaterial}"]`).selectOption("B");
+  const prepared = await submit(page, planPath, "#updateStocks", payload => payload.settings.mode === "ab");
+  assert.equal(prepared.result.complete && prepared.result.exportable, true);
+  assert.deepEqual(prepared.result.tanks.map(tank => tank.id), ["A", "B"]);
+  await page.locator("#copyStocks:not([disabled])").waitFor();
+  assert.match(await copy(page, "#copyStocks"), /KH₂PO₄/);
+  const plan = prepared.result;
+  const values = {carrier_liters: plan.delivery.carrier_water_liters};
+  for (const tank of plan.tanks) values["dose_"+tank.id+"_liters"] = tank.dose_ml_per_l * plan.liters / 1000;
+  assert.ok(Math.abs(values.carrier_liters + values.dose_A_liters + values.dose_B_liters - plan.liters)<1e-8);
+  const document = {schema:"agrinest.injection.numeric.v1",values};
+  const response = await page.request.post(new URL("/stock-solutions/industrial-runtime/numeric-handoff",page.url()).href,{data:document});
+  assert.equal(response.status(),200,await response.text());
+  const draft = await response.json();
+  assert.equal(draft.hardware_command,false);
+  assert.equal(draft.execution_authorized,false);
+  assert.deepEqual(draft.document,document);
+  fs.writeFileSync(proofFile, JSON.stringify({document, fingerprint:draft.fingerprint}));
+}
+
+(async () => {
+  assert.ok(executablePath);
+  const { water, profile } = JSON.parse(process.env.HORTICALC_TEST_LAB);
+  const browser = await chromium.launch({ headless: true, executablePath });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    // Every navigation (including legacy recipe reload) gets a fresh document.
+    // Intercept only the native print dialog; Chromium still renders the actual PDF.
+    await page.addInitScript(() => {
+      globalThis.__stockPrintCalls = 0;
+      globalThis.print = () => { globalThis.__stockPrintCalls++; };
+    });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(process.env.HORTICALC_TEST_URL);
+    await waitForScientificWorkspace(page);
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.locator("#configLiters").waitFor();
+    await page.locator("#configLiters").fill("۱۰۰۰");
+    await page.locator('[data-shell-view="water"]').click();
+    await page.locator("#osmosisPercent").fill("۰");
+    for (const [field, value] of Object.entries(water)) {
+      await page.locator(`[data-water-key="${field}"]`).fill(typeof value === "number" ? localizedNumber(value) : value);
+    }
+    await page.locator("#waterProfileName").fill("Step 07 Lab 21666");
+    const saved = await submit(page, "/water-profiles", "#saveWaterProfile");
+    assert.deepEqual(saved.payload.mg_per_l, water);
+    await page.locator("#waterProfileSelect").selectOption(saved.result.filename);
+    const loadWater = page.waitForResponse(item => new URL(item.url()).pathname.endsWith("/" + saved.result.filename));
+    await page.locator("#loadWaterProfile").click();
+    assert.equal((await loadWater).status(), 200);
+    await page.locator('[data-shell-view="solver"]').click();
+    for (const [field, option] of Object.entries({ cultivation: "soil", substrates: "soil", crop: "pepper", stage: "base" })) {
+      const filter = page.locator("#cropFilter-" + field);
+      await filter.focus();
+      await filter.selectOption(option);
+      assert.equal(await filter.evaluate(select => select === document.activeElement), true, field + " lost focus");
+    }
+    await page.locator("#profileSelect").selectOption(profile + ".yml");
+    await page.locator("#loadProfile").click();
+    await page.waitForFunction(() => Number(document.querySelector('[data-target-key="K"]').value) === 156);
+    await page.locator("#solverAllowedClear").click();
+    const option = page.locator(`#solverAllowedFertilizers [data-fertilizer-name="${material}"]`);
+    await option.click();
+    assert.equal(await option.getAttribute("aria-selected"), "true");
+    const solved = await submit(page, "/solve", "#solveBtn");
+    assert.deepEqual(solved.payload.water_profile.mg_per_l, water);
+    assert.equal(solved.payload.targets.K, 156);
+    const rows = solved.result.nutrient_diagnostics.elements;
+    assert.ok(Math.abs(rows.S.water_excess_mg_per_l - 9.72409) < 0.001);
+    assert.ok(Math.abs(rows.B.water_excess_mg_per_l - 0.492) < 0.001);
+    assert.equal(rows.N_NH4.water_mg_per_l, null);
+    assert.equal(rows.Mn.water_mg_per_l, null);
+    assert.equal(await page.locator("#makeSolverStocks").isDisabled(), true);
+    assert.equal(await page.locator("#applySolverToCalculatorInline").isDisabled(), true);
+    const diagnostic = await copy(page, "#copySolverResults");
+    assert.match(diagnostic, /Draft only:/);
+    assert.match(diagnostic, /^S\s+32\s+41\.72\s+9\.72/m);
+    assert.match(diagnostic, /^B: water alone exceeds the target by at least 0\.49 mg\/L/m);
+    console.log("Lab 21666 → Yara P53 → diagnostics preserved sulfur and boron excess, Trace and LOD; industrial handoff blocked.");
+
+    // A separate, explicitly entered fixed test dose exercises preparation
+    // and industrial draft without promoting the failed target prescription.
+    await page.locator('[data-shell-view="fertilizers"]').click();
+    const chooser = page.locator("#fertilizerSelectTable .searchable-combobox-input").first();
+    await chooser.fill(material);
+    await chooser.press("Enter");
+    await page.locator("#calculatorTable tbody input").first().fill("۱۰");
+    const calculated = await submit(page, "/calculate", "#calculateBtn",
+      payload => payload.fertilizers.some(entry => entry.grams === 10));
+    assert.deepEqual(calculated.payload.water_mg_l, water);
+    assert.equal(calculated.payload.liters, 1000);
+    await page.locator('[data-shell-view="stocks"]').click();
+    await page.locator("#stockDeliveryMode").selectOption("multi");
+    await page.locator("#stockTankCount").selectOption("2");
+    await page.locator(`#stockIngredients select[data-material="${material}"]`).selectOption("A");
+    await page.locator('[data-acid-water-field="measured_ph"]').fill("۶");
+    const unknownTemperature = await submit(page, planPath, "#updateStocks");
+    const noTemperature = unknownTemperature.result.precipitation_chemistry.recipe_linked;
+    assert.equal(noTemperature.physical_approval, false);
+    assert.equal(noTemperature.complete_mix.source_water_estimate, undefined);
+
+    // The test explicitly supplies a temperature to exercise conditional
+    // calculation. The recorded laboratory sheet has no temperature evidence.
+    await page.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]').fill("۲۵");
+    const planned = await submit(page, planPath, "#updateStocks");
+    const plan = planned.result;
+    const chemistry = plan.precipitation_chemistry.recipe_linked;
+    const balance = chemistry.carrier.source_water_balance;
+    assert.equal(balance.status, "not_screened");
+    assert.equal(balance.reason, "unsupported_inventory");
+    assert.match(balance.details, /Fe/);
+    assert.equal(chemistry.complete_mix.source_water_estimate, undefined);
+    assert.match(await page.locator("#stockChemistrySummary").innerText(), /Unresolved water species: Fe/);
+    assert.equal(chemistry.physical_approval, false);
+    assert.equal(plan.complete, true);
+    await page.locator("#stockManualEC > summary").click();
+    // Independent test observation of final EC, not the lab's inlet EC.
+    await page.locator("#stockManualEC-final").fill("۰٫۵");
+    const observed = await submit(page, planPath, "#stockManualECSave",
+      payload => payload.settings.manual_ec_measurements?.values_mS_cm_at_25.final === 0.5);
+    assert.equal(observed.result.delivery.manual_ec.values_mS_cm_at_25.final, 0.5);
+    assert.deepEqual(observed.result.final_solution, plan.final_solution);
+    const sheet = await copy(page, "#copyStocks");
+    assert.match(sheet, /Stock solutions/);
+    assert.match(sheet, /Unresolved water species: Fe/);
+    await printStockPdf(page,sheet);
+    console.log("Fixed-dose test → stock preparation → chemistry explains unmodeled source iron → manual clipboard and PDF.");
+
+    assert.equal(await page.locator("#stockInjectionPanel").count(),0);
+    await acceptManualLayouts(page, plan.final_solution.fertilizer_elements_mg_per_l.K);
+    await prepareVirtualWiredRecipe(page, water, process.env.HORTICALC_TEST_WIRED_RECIPE);
+    assert.deepEqual(errors, []);
+    console.log("Industrial draft → copy → save → reload → revalidate; hardware command false.");
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
