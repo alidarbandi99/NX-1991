@@ -1,0 +1,299 @@
+..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                 [100%]
+=================================== FAILURES ===================================
+___________ test_wired_command_session_against_isolated_plc[none-0] ____________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+___________ test_wired_command_session_against_isolated_plc[none-1] ____________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+___________ test_wired_command_session_against_isolated_plc[none-2] ____________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+___________ test_wired_command_session_against_isolated_plc[none-3] ____________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+___________ test_wired_command_session_against_isolated_plc[none-4] ____________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[permit-0] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[permit-1] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[permit-2] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[permit-3] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[permit-4] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+___________ test_wired_command_session_against_isolated_plc[fault-0] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+___________ test_wired_command_session_against_isolated_plc[fault-1] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+___________ test_wired_command_session_against_isolated_plc[fault-2] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+___________ test_wired_command_session_against_isolated_plc[fault-3] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+___________ test_wired_command_session_against_isolated_plc[fault-4] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[rejected-0] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[rejected-1] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[rejected-2] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[rejected-3] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[rejected-4] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[altered-0] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[altered-1] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[altered-2] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[altered-3] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[altered-4] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[sensor-0] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[sensor-1] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[sensor-2] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[sensor-3] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[sensor-4] ___________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[timeout-0] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[timeout-1] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[timeout-2] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[timeout-3] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[timeout-4] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[no_flow-0] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[no_flow-1] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[no_flow-2] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[no_flow-3] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+__________ test_wired_command_session_against_isolated_plc[no_flow-4] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[low_level-0] _________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[low_level-1] _________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[low_level-2] _________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[low_level-3] _________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[low_level-4] _________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[pressure-0] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[pressure-1] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[pressure-2] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[pressure-3] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_command_session_against_isolated_plc[pressure-4] __________
+tests/test_wired_plc_simulation.py:224: in test_wired_command_session_against_isolated_plc
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+______________ test_public_wired_guard_does_not_send_to_test_peer ______________
+tests/test_wired_plc_simulation.py:290: in test_public_wired_guard_does_not_send_to_test_peer
+    plan, settings, session, _ = _session(api_client, tmp_path, port)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_wired_plc_simulation.py:142: in _session
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+________________ test_command_mailbox_cannot_overlap_plc_sensor ________________
+tests/test_wired_plc_simulation.py:299: in test_command_mailbox_cannot_overlap_plc_sensor
+    plan, settings, session, _ = _session(api_client, tmp_path, port)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_wired_plc_simulation.py:142: in _session
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+___________ test_wired_rtu_full_transaction_on_virtual_serial[none] ____________
+tests/test_wired_plc_simulation.py:343: in test_wired_rtu_full_transaction_on_virtual_serial
+    plan, settings, session, journal = _session(api_client, tmp_path, serial_device=os.ttyname(slave))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_wired_plc_simulation.py:142: in _session
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+_________ test_wired_rtu_full_transaction_on_virtual_serial[rejected] __________
+tests/test_wired_plc_simulation.py:343: in test_wired_rtu_full_transaction_on_virtual_serial
+    plan, settings, session, journal = _session(api_client, tmp_path, serial_device=os.ttyname(slave))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_wired_plc_simulation.py:142: in _session
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+E   ImportError: cannot import name 'LocalInjectionSession' from 'horticalc.industrial.industrial_session' (/workspace/scratch/8b26f12c2b01/src/horticalc/industrial/industrial_session.py)
+=============================== warnings summary ===============================
+../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[none-0]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[none-1]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[none-2]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[none-3]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[none-4]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[permit-0]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[permit-1]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[permit-2]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[permit-3]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[permit-4]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[fault-0]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[fault-1]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[fault-2]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[fault-3]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[fault-4]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[rejected-0]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[rejected-1]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[rejected-2]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[rejected-3]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[rejected-4]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[altered-0]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[altered-1]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[altered-2]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[altered-3]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[altered-4]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[sensor-0]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[sensor-1]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[sensor-2]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[sensor-3]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[sensor-4]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[timeout-0]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[timeout-1]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[timeout-2]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[timeout-3]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[timeout-4]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[no_flow-0]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[no_flow-1]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[no_flow-2]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[no_flow-3]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[no_flow-4]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[low_level-0]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[low_level-1]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[low_level-2]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[low_level-3]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[low_level-4]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[pressure-0]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[pressure-1]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[pressure-2]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[pressure-3]
+FAILED tests/test_wired_plc_simulation.py::test_wired_command_session_against_isolated_plc[pressure-4]
+FAILED tests/test_wired_plc_simulation.py::test_public_wired_guard_does_not_send_to_test_peer
+FAILED tests/test_wired_plc_simulation.py::test_command_mailbox_cannot_overlap_plc_sensor
+FAILED tests/test_wired_plc_simulation.py::test_wired_rtu_full_transaction_on_virtual_serial[none]
+FAILED tests/test_wired_plc_simulation.py::test_wired_rtu_full_transaction_on_virtual_serial[rejected]
+54 failed, 2 passed, 2 warnings in 0.61s
