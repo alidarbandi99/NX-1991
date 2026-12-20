@@ -1,7 +1,7 @@
 // Only the existing scientific StockSettings/StockTank fields are projected.
 const scientificFields = ["schema_version", "chemistry_screen_enabled", "temperature_policy", "mode", "assignments", "fractional_allocation", "fractions", "chemistry_points", "carrier_temperature", "final_temperature", "irrigation_acid", "acid_targets_mg_l", "water_acid_advice", "manual_ec_measurements", "source_water", "material_fingerprints"];
 const tankFields = ["temperature_c", "temperature_min_c", "temperature_max_c", "chemistry_evidence", "role", "prepared", "liters", "factor", "preparation_water_mass_kg", "preparation_water_liters"];
-const pick = (record, fields) => Object.fromEntries(fields.filter(key => Object.hasOwn(record || {}, key)).map(key => [key, record[key]]));
+const pick = (record, fields) => Object.fromEntries(fields.filter(key => Object.prototype.hasOwnProperty.call(record || {}, key)).map(key => [key, record[key]]));
 export function scientificStockSettings(settings) {
   if (!settings) return settings;
   const result = pick(settings, scientificFields);

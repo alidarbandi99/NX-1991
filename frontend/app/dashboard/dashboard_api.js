@@ -20,7 +20,7 @@ export async function addField(name) {
   const row = await postJson("/dashboard/v1/fields", { name });
   if (!row?.id || row.name !== name.trim()) throw new Error("invalidField");
   const rows = readJournal();
-  if (Object.hasOwn(rows, row.id) || !storageSet(journal, { ...rows, [row.id]: { name: row.name } })) {
+  if (Object.prototype.hasOwnProperty.call(rows, row.id) || !storageSet(journal, { ...rows, [row.id]: { name: row.name } })) {
     throw new Error("saveFailed");
   }
   return row.id;
@@ -28,7 +28,7 @@ export async function addField(name) {
 
 export function updateField(id, change) {
   const rows = readJournal();
-  if (!Object.hasOwn(rows, id)) throw new Error("invalidField");
+  if (!Object.prototype.hasOwnProperty.call(rows, id)) throw new Error("invalidField");
   const next = change(rows[id]);
   if (!storageSet(journal, { ...rows, [id]: next })) throw new Error("saveFailed");
 }

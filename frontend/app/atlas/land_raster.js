@@ -5,7 +5,7 @@ const vendors = Object.freeze({ GeoTIFF: "geotiff.js", proj4: "proj4.js" });
 const vendorLoads = new Map();
 export function loadAtlasVendors(names = Object.keys(vendors)) {
   return Promise.all(names.map(name => {
-    if (!Object.hasOwn(vendors, name)) return Promise.reject(new Error("invalidProvider"));
+    if (!Object.prototype.hasOwnProperty.call(vendors, name)) return Promise.reject(new Error("invalidProvider"));
     if (globalThis[name]) return Promise.resolve();
     if (vendorLoads.has(name)) return vendorLoads.get(name);
     const pending = new Promise((resolve, reject) => {

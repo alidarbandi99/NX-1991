@@ -16,7 +16,7 @@ export function readBatchCredits(data) {
   const normalized = Object.create(null);
   for (const [key, value] of Object.entries(grams)) {
     const canonical = aliases.get(key) ?? key;
-    if (!elements.has(canonical) || Object.hasOwn(normalized, canonical)) throw new Error("Invalid or duplicate element");
+    if (!elements.has(canonical) || Object.prototype.hasOwnProperty.call(normalized, canonical)) throw new Error("Invalid or duplicate element");
     normalized[canonical] = value;
   }
   return batchCredits(normalized);

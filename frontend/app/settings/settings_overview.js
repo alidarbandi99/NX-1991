@@ -136,7 +136,7 @@ const panels={General:general,Devices:devices,Connectivity:connectivity,System:s
     for (const button of root.querySelectorAll("[data-open]")) {
       const key = button.dataset.open;
       const route = routes[key];
-      const local = Object.hasOwn(preferencePages,key) || Object.hasOwn(info,key) || ["backup","restore","autobackup","health","diagnostics","network"].includes(key);
+      const local = Object.prototype.hasOwnProperty.call(preferencePages,key) || Object.prototype.hasOwnProperty.call(info,key) || ["backup","restore","autobackup","health","diagnostics","network"].includes(key);
       if (route ? !shell.available(route[0]) : !local) button.hidden = true;
     }
     localize();

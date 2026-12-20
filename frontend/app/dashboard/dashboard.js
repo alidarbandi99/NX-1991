@@ -159,7 +159,7 @@ export function register({ i18n, shell }) {
 
   function currentLog() {
     const key = fieldKey(mapRecord);
-    return key && Object.hasOwn(logs, key) ? logs[key] : {};
+    return key && Object.prototype.hasOwnProperty.call(logs, key) ? logs[key] : {};
   }
   const pendingWrites = new Set();
   async function saveLog(change, onSuccess) {
@@ -295,7 +295,7 @@ export function register({ i18n, shell }) {
   }
 
   function selectField(id) {
-    const row = id && Object.hasOwn(logs, id) ? logs[id] : null;
+    const row = id && Object.prototype.hasOwnProperty.call(logs, id) ? logs[id] : null;
     mapRecord = row ? { id, field: { name: row.name || id } } : null;
     if (row) journal.select(id);
     updateMap();
@@ -303,7 +303,7 @@ export function register({ i18n, shell }) {
   function refreshFields() {
     logs = journal.fields();
     const key = journal.selectedField();
-    selectField(Object.hasOwn(logs, key) ? key : Object.keys(logs)[0]);
+    selectField(Object.prototype.hasOwnProperty.call(logs, key) ? key : Object.keys(logs)[0]);
   }
 
   // Refresh only existing read-only dashboard records; never reload the app,

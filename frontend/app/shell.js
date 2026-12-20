@@ -15,7 +15,7 @@ export function createShellController({ i18n, workspaces, onError = console.erro
   }
   const routes = Object.create(null);
   let navigationRevision = 0;
-  const available = name => Object.hasOwn(routes, name);
+  const available = name => Object.prototype.hasOwnProperty.call(routes, name);
   const shell = qs(".app-shell");
   let homeView;
   const appVersion = qs("#appVersion");

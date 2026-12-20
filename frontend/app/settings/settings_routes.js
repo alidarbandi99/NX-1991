@@ -17,7 +17,7 @@ export function ownerDestinations(root = document) {
   for (const owner of root.querySelectorAll('[data-module-name][data-settings-destinations]')) {
     const routes = JSON.parse(owner.dataset.settingsDestinations);
     for (const [key, detail] of Object.entries(routes)) {
-      if (Object.hasOwn(result, key)) throw new Error('Duplicate settings destination');
+      if (Object.prototype.hasOwnProperty.call(result, key)) throw new Error('Duplicate settings destination');
       const target = Array.isArray(detail) ? detail : [owner.dataset.workspaceOwner, detail];
       if (!/^[a-z][a-z0-9_-]*$/.test(target[0]) || target.length > 2 ||
           (target[1] != null && typeof target[1] !== "string")) throw new Error("Invalid settings destination");
