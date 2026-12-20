@@ -2747,7 +2747,7 @@
     {
       "original": "tests/test_agr001_reference_bank.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_agr001_reference_bank.py",
-      "sha": "176898ac8767cfbccfc1b252e70824b2f14bfd44",
+      "sha": "b10aa2ecd87122789425301e22ba6c94ea070498",
       "mode": "100644",
       "historical_sha": "e097d07775098f9f52830c3370eb622c8ed86de2"
     },
@@ -2866,7 +2866,7 @@
     {
       "original": "tests/test_cli_solver_config.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_cli_solver_config.py",
-      "sha": "02cd01fa66f3612d81a7bb898ac07a275b8bde19",
+      "sha": "d674aad5726219730164c11c6ca906d1dbce550c",
       "mode": "100644"
     },
     {
@@ -2940,7 +2940,7 @@
     {
       "original": "tests/test_domain_contracts_v1.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_domain_contracts_v1.py",
-      "sha": "6d9860391858eb44f4bacb74b2895b5106250f1e",
+      "sha": "74719e7b8424b96c1be7b0b18b5029da2b8173f6",
       "mode": "100644"
     },
     {
@@ -2971,7 +2971,7 @@
     {
       "original": "tests/test_fertilizer_migration.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_fertilizer_migration.py",
-      "sha": "294aa4fa816b91aa3e979f1d204fed0ed157beb5",
+      "sha": "2e64c6a0072bec1b63ccf9fcdfa9a4e07d123235",
       "mode": "100644",
       "historical_sha": "d4eac8351de3e899804177b4c85e431d83a0d9e3"
     },
@@ -3008,7 +3008,7 @@
     {
       "original": "tests/test_frontend_serving.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_serving.py",
-      "sha": "bcbc2cad22b7d5e84a93f2d20df0a684b424bea0",
+      "sha": "c706a2ae6be2ea706a58c6b7e5b866c6d32ec452",
       "mode": "100644"
     },
     {
@@ -3143,7 +3143,7 @@
     {
       "original": "tests/test_nutrient_diagnostics.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrient_diagnostics.py",
-      "sha": "53c3ca870c7c44f802beaa111f9ecb476f6e5d4a",
+      "sha": "210e91171c0d5246d87426c2b039e6556c8b7745",
       "mode": "100644",
       "historical_sha": "3c83fa3aae9493ddfd252f7c5cb6a72f2b0458f8"
     },
@@ -3181,7 +3181,7 @@
     {
       "original": "tests/test_nutrition_delivery_matrix.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_delivery_matrix.py",
-      "sha": "0600754924dbeb541b2171a9657de8efb973503f",
+      "sha": "e10e2e417716db97bb939279428e0820571a31ac",
       "mode": "100644"
     },
     {

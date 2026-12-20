@@ -57,7 +57,7 @@ def test_all_shipped_recipes_and_profiles_preserve_non_material_data():
     _, before, mapping = _inputs()
     after = migrate_catalogue(before, mapping)
     profiles = list((ROOT / "data/nutrient_solutions").glob("*.yml"))
-    assert len(profiles) == 88
+    assert len(profiles) == 88 + 15  # Approved expansion; all profiles remain subject to migration checks.
     for path in [*profiles, *(ROOT / "recipes").glob("*.yml")]:
         original = load_recipe(path)
         migrated = migrate_recipe_references(original, mapping, before, after)
@@ -189,7 +189,7 @@ def test_prepare_real_factory_files_preserves_source_and_target_bank(tmp_path):
     target = tmp_path / "candidate"
     report = prepare_factory_migration(ROOT, target)
     assert report["factory_records"] == report["reference_records"] == 79
-    assert report["nutrient_profiles"] == 88
+    assert report["nutrient_profiles"] == 88 + 15
     assert report["recipes"] == 3
     assert report["activated"] is False
     assert len(report["changed_yaml_files"]) == 2

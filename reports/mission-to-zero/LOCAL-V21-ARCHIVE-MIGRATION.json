@@ -1,0 +1,44 @@
+[
+  {
+    "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_delivery_matrix.py",
+    "before": "0600754924dbeb541b2171a9657de8efb973503f",
+    "after": "e10e2e417716db97bb939279428e0820571a31ac",
+    "original_backup": "reports/tests/original-before-V21/python/test_nutrition_delivery_matrix.py"
+  },
+  {
+    "archived": "reports/tests/archived-suite/nutrition/tests/test_agr001_reference_bank.py",
+    "before": "176898ac8767cfbccfc1b252e70824b2f14bfd44",
+    "after": "b10aa2ecd87122789425301e22ba6c94ea070498",
+    "original_backup": "reports/tests/original-before-V21/python/test_agr001_reference_bank.py"
+  },
+  {
+    "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrient_diagnostics.py",
+    "before": "53c3ca870c7c44f802beaa111f9ecb476f6e5d4a",
+    "after": "210e91171c0d5246d87426c2b039e6556c8b7745",
+    "original_backup": "reports/tests/original-before-V21/python/test_nutrient_diagnostics.py"
+  },
+  {
+    "archived": "reports/tests/archived-suite/nutrition/tests/test_fertilizer_migration.py",
+    "before": "294aa4fa816b91aa3e979f1d204fed0ed157beb5",
+    "after": "2e64c6a0072bec1b63ccf9fcdfa9a4e07d123235",
+    "original_backup": "reports/tests/original-before-V21/python/test_fertilizer_migration.py"
+  },
+  {
+    "archived": "reports/tests/archived-suite/nutrition/tests/test_cli_solver_config.py",
+    "before": "02cd01fa66f3612d81a7bb898ac07a275b8bde19",
+    "after": "d674aad5726219730164c11c6ca906d1dbce550c",
+    "original_backup": "reports/tests/original-before-V21/python/test_cli_solver_config.py"
+  },
+  {
+    "archived": "reports/tests/archived-suite/shared-platform/tests/test_domain_contracts_v1.py",
+    "before": "6d9860391858eb44f4bacb74b2895b5106250f1e",
+    "after": "74719e7b8424b96c1be7b0b18b5029da2b8173f6",
+    "original_backup": "reports/tests/original-before-V21/python/test_domain_contracts_v1.py"
+  },
+  {
+    "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_serving.py",
+    "before": "bcbc2cad22b7d5e84a93f2d20df0a684b424bea0",
+    "after": "c706a2ae6be2ea706a58c6b7e5b866c6d32ec452",
+    "original_backup": "reports/tests/original-before-V21/python/test_frontend_serving.py"
+  }
+]

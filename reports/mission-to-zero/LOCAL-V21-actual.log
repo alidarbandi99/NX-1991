@@ -1,0 +1,121 @@
+........FF.FFF......F....F.......F..F.............F.....F..F..........F. [ 70%]
+..F..FFF......................                                           [100%]
+=================================== FAILURES ===================================
+______________ test_preparation_http_contract_owned_by_nutrition _______________
+tests/test_domain_contracts_v1.py:67: in test_preparation_http_contract_owned_by_nutrition
+    from api import nutrition_payload
+E   ImportError: cannot import name 'nutrition_payload' from 'api' (unknown location)
+______________ test_lab_21666_map_trial_matches_independent_solve ______________
+tests/test_evaluated_remedies.py:35: in test_lab_21666_map_trial_matches_independent_solve
+    assert nh4["candidate_mg_per_l"] == pytest.approx(10.1675, abs=0.001)
+E   assert 10.981488534760851 == 10.1675 ± 0.001
+E     
+E     comparison failed
+E     Obtained: 10.981488534760851
+E     Expected: 10.1675 ± 0.001
+____ test_independent_nitrogen_and_sulfur_respect_source_water[nnls_tuning] ____
+tests/test_independent_nutrients.py:29: in test_independent_nitrogen_and_sulfur_respect_source_water
+    assert result.achieved_elements_mg_l["N_NO3"] == pytest.approx(20)
+E   assert 21.176470118143698 == 20 ± 2.0e-05
+E     
+E     comparison failed
+E     Obtained: 21.176470118143698
+E     Expected: 20 ± 2.0e-05
+_____ test_independent_nitrogen_and_sulfur_respect_source_water[mass_nnls] _____
+tests/test_independent_nutrients.py:29: in test_independent_nitrogen_and_sulfur_respect_source_water
+    assert result.achieved_elements_mg_l["N_NO3"] == pytest.approx(20)
+E   assert 21.176470118143698 == 20 ± 2.0e-05
+E     
+E     comparison failed
+E     Obtained: 21.176470118143698
+E     Expected: 20 ± 2.0e-05
+___ test_independent_nitrogen_and_sulfur_respect_source_water[hierarchical] ____
+tests/test_independent_nutrients.py:29: in test_independent_nitrogen_and_sulfur_respect_source_water
+    assert result.achieved_elements_mg_l["N_NO3"] == pytest.approx(20)
+E   assert 23.9999984 == 20 ± 2.0e-05
+E     
+E     comparison failed
+E     Obtained: 23.9999984
+E     Expected: 20 ± 2.0e-05
+_________________ test_desktop_package_includes_reference_data _________________
+tests/test_material_quality.py:116: in test_desktop_package_includes_reference_data
+    assert f'"nutrition" / "{filename}"), "horticalc/nutrition")' in spec
+E   assert '"nutrition" / "chemistry_25c.json"), "horticalc/nutrition")' in '# -*- mode: python ; coding: utf-8 -*-\nfrom __future__ import annotations\n\nimport sys\nimport os\nfrom pathlib imp...(\n    exe,\n    a.binaries,\n    a.zipfiles,\n    a.datas,\n    strip=False,\n    upx=False,\n    name=app_name,\n)\n'
+________ test_feasible_constraints_do_not_certify_the_emitted_candidate ________
+tests/test_nutrient_bounds.py:49: in test_feasible_constraints_do_not_certify_the_emitted_candidate
+    assert result["status"] == "feasible"
+E   AssertionError: assert 'targets_missed' == 'feasible'
+E     
+E     - feasible
+E     + targets_missed
+____________ test_every_active_profile_reports_all_explicit_targets ____________
+tests/test_nutrient_diagnostics.py:109: in test_every_active_profile_reports_all_explicit_targets
+    assert len(entries) == 88
+E   AssertionError: assert 103 == 88
+E    +  where 103 = len([{'name': 'Steiner Universal Nutrient Solution 1984', 'filename': 'Abram_Steiner_Hydrokultur_Naehrloesung.yml', 'delet...ber | aqueous | first fruit to end | UF/IFAS', 'filename': 'AGR001_UF_HS787_CUCUMBER_02.yml', 'deletable': False}, ...])
+_ test_full_formula_feasibility_proves_incompatible_coupled_targets[hierarchical] _
+tests/test_nutrient_diagnostics.py:152: in test_full_formula_feasibility_proves_incompatible_coupled_targets
+    assert diagnostics["elements"]["P"]["final_exceeds_target"] is True
+E   assert False is True
+___________ test_unattained_result_is_not_released_even_if_feasible ____________
+tests/test_nutrient_diagnostics.py:293: in test_unattained_result_is_not_released_even_if_feasible
+    assert assessment["status"] == "feasible"
+E   AssertionError: assert 'targets_missed' == 'feasible'
+E     
+E     - feasible
+E     + targets_missed
+_______ test_balanced_fit_on_original_21666_improves_relative_deviation ________
+tests/test_balanced_nutrients.py:25: in test_balanced_fit_on_original_21666_improves_relative_deviation
+    assert "N_total" not in new["objective_elements"]
+E   AssertionError: assert 'N_total' not in ['N_NO3', 'N_NH4', 'N_total', 'P', 'K', 'Ca', ...]
+_________________ test_ammonium_bank_screen_and_expanded_pool __________________
+tests/test_balanced_nutrients.py:71: in test_ammonium_bank_screen_and_expanded_pool
+    assert result["achieved_elements_mg_per_l"]["N_NH4"] == pytest.approx(10.1675, abs=0.001)
+E   assert 10.981488534760851 == 10.1675 ± 0.001
+E     
+E     comparison failed
+E     Obtained: 10.981488534760851
+E     Expected: 10.1675 ± 0.001
+_______ test_all_shipped_recipes_and_profiles_preserve_non_material_data _______
+tests/test_fertilizer_migration.py:60: in test_all_shipped_recipes_and_profiles_preserve_non_material_data
+    assert len(profiles) == 88
+E   AssertionError: assert 103 == 88
+E    +  where 103 = len([PosixPath('/workspace/scratch/39258a9c9b85/fixed/data/nutrient_solutions/AGR001_Yara2026_p93_Standard.yml'), PosixPat...sixPath('/workspace/scratch/39258a9c9b85/fixed/data/nutrient_solutions/DeLaRosa_2025_Lettuce_T2_HighNitrate.yml'), ...])
+_______ test_prepare_real_factory_files_preserves_source_and_target_bank _______
+tests/test_fertilizer_migration.py:192: in test_prepare_real_factory_files_preserves_source_and_target_bank
+    assert report["nutrient_profiles"] == 88
+E   assert 103 == 88
+___________ test_solver_config_definitions_use_data_backed_defaults ____________
+tests/test_cli_solver_config.py:23: in test_solver_config_definitions_use_data_backed_defaults
+    assert defaults["nitrogen_objective_mode"] == "n_total_only"
+E   AssertionError: assert 'as_targets' == 'n_total_only'
+E     
+E     - n_total_only
+E     + as_targets
+________________ test_solve_cli_passes_solver_config_overrides _________________
+tests/test_cli_solver_config.py:69: in test_solve_cli_passes_solver_config_overrides
+    monkeypatch.setattr(cli, "resolve_recipe_path", lambda value: Path(value))
+E   AttributeError: <module 'horticalc.__main__' from '/workspace/scratch/39258a9c9b85/fixed/src/horticalc/__main__.py'> has no attribute 'resolve_recipe_path'
+_________________ test_solve_cli_keeps_solver_config_optional __________________
+tests/test_cli_solver_config.py:114: in test_solve_cli_keeps_solver_config_optional
+    monkeypatch.setattr(cli, "resolve_recipe_path", lambda value: Path(value))
+E   AttributeError: <module 'horticalc.__main__' from '/workspace/scratch/39258a9c9b85/fixed/src/horticalc/__main__.py'> has no attribute 'resolve_recipe_path'
+=========================== short test summary info ============================
+FAILED tests/test_domain_contracts_v1.py::test_preparation_http_contract_owned_by_nutrition
+FAILED tests/test_evaluated_remedies.py::test_lab_21666_map_trial_matches_independent_solve
+FAILED tests/test_independent_nutrients.py::test_independent_nitrogen_and_sulfur_respect_source_water[nnls_tuning]
+FAILED tests/test_independent_nutrients.py::test_independent_nitrogen_and_sulfur_respect_source_water[mass_nnls]
+FAILED tests/test_independent_nutrients.py::test_independent_nitrogen_and_sulfur_respect_source_water[hierarchical]
+FAILED tests/test_material_quality.py::test_desktop_package_includes_reference_data
+FAILED tests/test_nutrient_bounds.py::test_feasible_constraints_do_not_certify_the_emitted_candidate
+FAILED tests/test_nutrient_diagnostics.py::test_every_active_profile_reports_all_explicit_targets
+FAILED tests/test_nutrient_diagnostics.py::test_full_formula_feasibility_proves_incompatible_coupled_targets[hierarchical]
+FAILED tests/test_nutrient_diagnostics.py::test_unattained_result_is_not_released_even_if_feasible
+FAILED tests/test_balanced_nutrients.py::test_balanced_fit_on_original_21666_improves_relative_deviation
+FAILED tests/test_balanced_nutrients.py::test_ammonium_bank_screen_and_expanded_pool
+FAILED tests/test_fertilizer_migration.py::test_all_shipped_recipes_and_profiles_preserve_non_material_data
+FAILED tests/test_fertilizer_migration.py::test_prepare_real_factory_files_preserves_source_and_target_bank
+FAILED tests/test_cli_solver_config.py::test_solver_config_definitions_use_data_backed_defaults
+FAILED tests/test_cli_solver_config.py::test_solve_cli_passes_solver_config_overrides
+FAILED tests/test_cli_solver_config.py::test_solve_cli_keeps_solver_config_optional
+17 failed, 85 passed in 3.48s

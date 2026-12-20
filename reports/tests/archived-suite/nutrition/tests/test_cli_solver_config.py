@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 import horticalc.__main__ as cli
+from horticalc.nutrition import cli as nutrition_cli
 from horticalc.nutrition.solver_config import (
     MAX_IRLS_MAX_OUTER_ITER,
     MAX_SINGLETON_UNDERFILL_MAX_ITER,
@@ -66,8 +67,8 @@ def test_solve_cli_passes_solver_config_overrides(monkeypatch, capsys, tmp_path)
         captured["solver_config_overrides"] = solver_config_overrides
         return {"ok": True}
 
-    monkeypatch.setattr(cli, "resolve_recipe_path", lambda value: Path(value))
-    monkeypatch.setattr(cli, "solve_recipe", fake_solve_recipe)
+    monkeypatch.setattr(nutrition_cli, "resolve_recipe_path", lambda value: Path(value))
+    monkeypatch.setattr(nutrition_cli, "solve_recipe", fake_solve_recipe)
 
     cli.main(
         [
@@ -111,8 +112,8 @@ def test_solve_cli_keeps_solver_config_optional(monkeypatch, capsys, tmp_path) -
         captured["solver_config_overrides"] = solver_config_overrides
         return {"ok": True}
 
-    monkeypatch.setattr(cli, "resolve_recipe_path", lambda value: Path(value))
-    monkeypatch.setattr(cli, "solve_recipe", fake_solve_recipe)
+    monkeypatch.setattr(nutrition_cli, "resolve_recipe_path", lambda value: Path(value))
+    monkeypatch.setattr(nutrition_cli, "solve_recipe", fake_solve_recipe)
 
     cli.main(["solve", str(recipe_path)])
 

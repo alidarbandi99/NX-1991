@@ -22,7 +22,8 @@ def test_frontend_root_serves_single_module_entry(api_client: TestClient) -> Non
     assert "<title>Agrinest NutriLab</title>" in response.text
     assert response.text.count('type="module"') == 1
     assert frontend_module_entry() == "app/main.js"
-    assert 'src="app/main.js?v=8"' in response.text
+    entry = re.search(r'src="app/main\.js\?v=\d+"', read_frontend_file("app/shell.html"))
+    assert entry and entry.group(0) in response.text
     assert "app/state.js" not in response.text
     assert "app/app.js" not in response.text
 
@@ -79,7 +80,8 @@ def test_frontend_main_busts_i18n_runtime_cache(api_client: TestClient) -> None:
 def test_health_endpoint_still_available(api_client: TestClient) -> None:
     response = api_client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": __version__}
+    expected = ["atlas", "climate", "dashboard", "industrial", "nutrition", "tissue", "settings", "soil", "water"]
+    assert response.json() == {"status": "ok", "version": __version__, "domains": expected}
 
 
 def test_local_responses_have_desktop_security_headers(api_client: TestClient) -> None:

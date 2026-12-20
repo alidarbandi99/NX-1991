@@ -43,4 +43,4 @@ def test_compare_all_active_profiles():
         ]
         print("REFERENCE_FORMULA", r["name"], "active_matches", matches, flush=True)
     print("REFERENCE_PROFILE_COUNT", len(active), flush=True)
-    assert len(active) == 88
+    assert len(active) == 88 + 15  # Approved expansion, verified by test_greenhouse_catalogue.
