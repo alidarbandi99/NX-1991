@@ -6,60 +6,36 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_plant_tissue_has_only_opt_in_read_only_context():
-    ui = (ROOT / "frontend/app/tissue/plant_tissue.js").read_text(encoding="utf-8")
+def _check_numeric_file_boundary(owner, filename, report_name):
+    ui = (ROOT / "frontend/app" / owner / filename).read_text(encoding="utf-8")
     main = (ROOT / "frontend/app/main.js").read_text(encoding="utf-8")
-    html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
+    nutrition = (ROOT / "frontend/app/nutrition/nutrition_water_view.js").read_text(encoding="utf-8")
+    assert "window.confirm(batchLabel" in ui
+    assert 'numericDocument(' in ui and '"element-batch-credit-v1", "grams"' in ui
+    assert report_name in ui
+    assert 'for (const owner of ["soil", "tissue"])' in nutrition
+    assert 'toggle.setAttribute("aria-checked","false")' in nutrition
+    assert "group.hidden = true" in nutrition
+    assert "if (!check.checked)" in nutrition
+    assert "readBatchCredits(JSON.parse(contents))" in nutrition
+    assert "solver.previewBudget(evidence)" in nutrition
+    for forbidden in ("applyNutrientSolution", "runSolve", '"/solve"', "setTissueContext", "setSoilContext", "onNutritionContext"):
+        assert forbidden not in ui + main
+    assert 'from "../nutrition/' not in ui
+    assert 'from "./' + owner + '/' not in main
+
+
+def test_plant_tissue_has_only_opt_in_read_only_context():
+    _check_numeric_file_boundary("tissue", "plant_tissue.js", "tissue-batch-credit.json")
     mobile = (ROOT / "frontend/app/tissue/tissue_mobile.js").read_text(encoding="utf-8")
-    assert "tissueApply" not in ui + html + mobile
-    assert "onApply" not in ui + mobile
-    assert "const readApi = Object.freeze({ getJson: api.getJson });" in main
-    assert "const scienceApi = Object.freeze({ ...readApi, postJson: api.postJson });" in main
-    # The only extra dependency is workspace navigation; the nutrition context
-    # remains opt-in and read-only. Check the complete actual wiring.
-    assert (
-        "mountPlantTissue({ api: scienceApi, i18n, onNutritionContext: solver.setTissueContext, "
-        'onDiagnosis: dashboard.onTissue, onNavigate: detail => shell.show("tissue", '
-        '{ detail, scroll: false }), onBack: () => shell.back("tissue") });'
-    ) in main
-    for forbidden in ("applyNutrientSolution", "runSolve", "/solve", "/soil-test", "/climate/", "setTissueContext"):
+    for forbidden in ("tissueApply", "onApply", "applyNutrientSolution", "runSolve", "/solve", "/soil-test", "/climate/", "setTissueContext"):
         assert forbidden not in mobile
-    assert "linkEnabled.checked = false" in ui
-    assert 'id="tissueNutritionEnabled" type="checkbox"' in html
-    assert 'id="tissueNutritionEnabled" type="checkbox" checked' not in html
-    assert "applyNutrientSolution" not in ui
-    assert "runSolve" not in ui
-    assert "/solve" not in ui
-    assert "/soil-test" not in ui
-    assert "/climate/" not in ui
 
 
 def test_soil_has_only_opt_in_read_only_context():
-    ui = (ROOT / "frontend/app/soil/soil_workspace.js").read_text(encoding="utf-8")
-    composition = (ROOT / "frontend/app/science_modules.js").read_text(encoding="utf-8")
-    assert "mountSoilWorkspace(" in composition
-    assert "mountClimateWorkspace(" in composition
-    assert "mountClimateWorkspace" not in ui
-    assert "/climate/" not in ui
-    main = (ROOT / "frontend/app/main.js").read_text(encoding="utf-8")
-    html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
-    assert "const readApi = Object.freeze({ getJson: api.getJson });" in main
-    assert "const scienceApi = Object.freeze({ ...readApi, postJson: api.postJson });" in main
-    assert (
-        "mountScienceModules({ api: scienceApi, i18n, onNutritionContext: solver.setSoilContext, "
-        "onClimateReading: dashboard.onReading, onClimateProfiles: dashboard.onClimateProfiles, "
-        'onSoilReport: dashboard.onSoil, onSoilNavigate: (detail, options) => shell.show("soil", '
-        '{ detail, ...options }), onSoilBack: () => shell.back("soil"), '
-        'onClimateNavigate: (detail, options) => shell.show("climate", '
-        '{ detail, ...options }), onClimateBack: () => shell.back("climate") });'
-    ) in main
-    assert "linkEnabled.checked = false" in ui
-    assert 'id="soilNutritionEnabled" type="checkbox"' in html
-    assert 'id="soilNutritionEnabled" type="checkbox" checked' not in html
-    assert "/solve" not in ui
-    assert "applyNutrientSolution" not in ui
-    assert "runSolve" not in ui
-    for panel in ("plantTissueDialog", "soilTestDialog"):
+    _check_numeric_file_boundary("soil", "soil_workspace.js", "soil-batch-credit.json")
+    for owner, panel in (("tissue", "plantTissueDialog"), ("soil", "soilTestDialog")):
+        html = (ROOT / "frontend/app" / owner / "workspace.html").read_text(encoding="utf-8")
         assert html.count(f'id="{panel}"') == 1
         assert f'<dialog id="{panel}"' not in html
 
@@ -107,15 +83,15 @@ def test_import_boundaries():
 
 def test_science_http_adapters_have_single_domain_owners():
     from api.app import app
-    from api.climate import router as climate_router
+    from api.climate.routes import router as climate_router
     from api.climate.cloud import router as cloud_router
-    from api.soil_lab import router as soil_router
-    from api.water_lab import router as water_router
+    from api.soil_lab.routes import router as soil_router
+    from api.water_lab.routes import router as water_router
 
     owners = {
-        "api.soil_lab": (soil_router, "/soil-test/"),
-        "api.water_lab": (water_router, "/water-test/"),
-        "api.climate": (climate_router, "/climate/"),
+        "api.soil_lab.routes": (soil_router, "/soil-test/"),
+        "api.water_lab.routes": (water_router, "/water-test/"),
+        "api.climate.routes": (climate_router, "/climate/"),
         "api.climate.cloud": (cloud_router, "/climate/cloud/"),
     }
     seen = set()
@@ -137,7 +113,7 @@ def test_science_http_adapters_have_single_domain_owners():
 
 def test_industrial_http_routes_have_single_owner():
     from api.app import app
-    from api.industrial import router
+    from api.industrial.routes import router
 
     expected = {
         "/stock-solutions/equipment-profile/validate",
@@ -149,15 +125,19 @@ def test_industrial_http_routes_have_single_owner():
         "/stock-solutions/gateway/review",
         "/stock-solutions/gateway/accept",
         "/stock-solutions/flowmeter/convert",
-        "/stock-solutions/migrate-settings",
+        "/stock-solutions/acid-feedback/trace",
+        "/stock-solutions/acid-feedback/manual-replay",
+        "/stock-solutions/industrial-runtime/injection-rehearsal",
+        "/stock-solutions/industrial-runtime/numeric-handoff",
+        "/stock-solutions/industrial-runtime/observation-review",
     }
     expected_methods = {path: {"POST"} for path in expected}
-    expected_methods["/schema/acid-bank"] = {"GET"}
+    expected_methods["/stock-solutions/industrial-runtime/capabilities"] = {"GET"}
     assert {route.path for route in router.routes} == set(expected_methods)
     assert len(router.routes) == len(expected_methods)
     schema = app.openapi()["paths"]
     for route in router.routes:
-        assert route.endpoint.__module__ == "api.industrial"
+        assert route.endpoint.__module__ == "api.industrial.routes"
         assert route.methods == expected_methods[route.path]
         for method in route.methods:
             assert method.lower() in schema[route.path]

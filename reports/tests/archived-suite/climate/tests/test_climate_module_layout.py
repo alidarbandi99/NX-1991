@@ -10,13 +10,16 @@ def test_climate_frontend_is_one_feature_package():
     assert len(list(root.glob("climate_*.js"))) >= 13
     assert (root / "climate-v4.css").is_file()
     assert not list(frontend_path("app").glob("climate_*.js"))
-    # Climate behaviour stays in its feature package; translation data belongs
-    # to the shared six-locale catalogue, with exactly one climate catalogue.
+    # Private catalog registration may compose several files under one owner.
     i18n = frontend_path("i18n")
-    assert {path.name for path in i18n.glob("climate_*.js")} == {"climate_ui_messages.js"}
-    runtime = (i18n / "runtime.js").read_text(encoding="utf-8")
-    assert runtime.count('from "./climate_ui_messages.js"') == 1
-    assert "...climateUiMessages[locale]" in runtime
+    assert not list(i18n.glob("climate_*.js"))
+    register = (i18n / "climate/i18n_register.js").read_text(encoding="utf-8")
+    catalog = (i18n / "climate/climate_ui_catalog.js").read_text(encoding="utf-8")
+    assert 'from "./climate_ui_catalog.js"' in register
+    assert "registerMessages(bank1" in register
+    assert 'from "./climate_ui_dashboard_messages.js"' in catalog
+    assert 'from "./climate_ui_controls_messages.js"' in catalog
+    assert not re.search(r'from "\./climate', (i18n / "runtime.js").read_text(encoding="utf-8"))
     adapter = (root / "climate_v4_messages.js").read_text(encoding="utf-8")
     assert 'from "../../i18n/runtime.js"' in adapter
     assert 'const full = "climateUi." + scope + "." + key' in adapter
@@ -25,7 +28,7 @@ def test_climate_frontend_is_one_feature_package():
         for relative in re.findall(r'from\s+"(\.[^"]+)"', path.read_text(encoding="utf-8")):
             assert (path.parent / relative).is_file(), (path, relative)
     config = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
-    assert '"frontend/app/climate" = ["frontend/app/climate/*.js", "frontend/app/climate/*.css"]' in config
+    assert '"frontend/app/climate" = ["frontend/app/climate/*.js", "frontend/app/climate/*.css", "frontend/app/climate/*.html"]' in config
 
 
 def test_climate_scientific_resources_and_adapters_are_local():
@@ -81,11 +84,15 @@ def test_climate_has_one_runtime_boundary_and_navigation_contract():
     shell = frontend_path("app/shell.js").read_text(encoding="utf-8")
     overview = frontend_path("app/climate/climate_overview.js").read_text(encoding="utf-8")
     routes = frontend_path("app/climate/climate_routes.js").read_text(encoding="utf-8")
-    html = frontend_path("index.html").read_text(encoding="utf-8")
+    html = frontend_path("app/climate/workspace.html").read_text(encoding="utf-8")
     assert html.count('id="climateModule"') == 1
     assert html.index('id="climateModule"') < html.index('id="climateV4"') < html.index('id="climateDetailPanel"')
-    assert "new Set(climateDetailKeys)" in shell
-    assert "setClimateModuleView(document, mode, currentDetail)" in shell
+    entry = frontend_path("app/climate/index.js").read_text(encoding="utf-8")
+    assert "setClimateModuleView(document, mode, key)" in entry
+    assert "climateDetailKeys" not in shell
+    assert "setClimateModuleView" not in shell
+    assert "data-module-name=\"climate\"" in html
+    assert "data-module-route-entry=\"climate_routes.js\"" in html
     assert "export const detailRoutes" in routes
     assert 'from "./climate_routes.js"' in overview
     assert 'visible.add("climateTools")' in overview
@@ -95,11 +102,13 @@ def test_climate_has_one_runtime_boundary_and_navigation_contract():
 
 def test_climate_cloud_is_composed_by_climate_adapter():
     repo = Path(__file__).resolve().parents[1]
-    adapter = (repo / "api/climate/__init__.py").read_text(encoding="utf-8")
+    adapter = (repo / "api/climate/routes.py").read_text(encoding="utf-8")
     shared = (repo / "api/science_modules.py").read_text(encoding="utf-8")
     assert "feature_router.include_router(router)" in adapter
     assert "feature_router.include_router(cloud_router)" in adapter
-    assert "from api.climate import feature_router as climate_router" in shared
+    declaration = (repo / "api/climate/__init__.py").read_text(encoding="utf-8")
+    assert "from .routes import DOMAIN_ROUTER" in declaration
+    assert "owner.load_router()" in shared
     assert "api.climate.cloud" not in shared
 
 
@@ -144,11 +153,11 @@ def test_solar_day_contract_and_calibrated_response():
     import pytest
     from fastapi import FastAPI
 
-    from api.climate import feature_router
+    from api.climate import load_router
     from horticalc.science_reference.climate_core.photoperiod import SolarRequest, analyze_solar_day, sun_window
 
     app = FastAPI()
-    app.include_router(feature_router)
+    app.include_router(load_router())
     assert "/climate/photoperiod/v1" in app.openapi()["paths"]
     day = "2026-12-16"
     payload = {"days": [{"day": day, "sunrise_min": 360, "sunset_min": 1080}], "zone": "A", "latitude": 32.8}

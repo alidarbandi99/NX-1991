@@ -1,0 +1,26 @@
+[
+  {
+    "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_module_architecture.py",
+    "before": "176aeb500118cc26f6208b35e924efa7519a2b44",
+    "after": "9169c2c43631b44c2845c7d7a2a378cb4ce40301",
+    "original_backup": "reports/tests/original-before-V25/python/test_frontend_module_architecture.py"
+  },
+  {
+    "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_i18n.py",
+    "before": "1238a12ce5d0c5f0b8cf7a35879bd8a1fd7944e8",
+    "after": "1f5008df5965bca5eb2d59b203d319b9d3ec8927",
+    "original_backup": "reports/tests/original-before-V25/python/test_frontend_i18n.py"
+  },
+  {
+    "archived": "reports/tests/archived-suite/shared-platform/tests/test_science_isolation.py",
+    "before": "e79b12200a5ac24d8deafdea33aeb8ac648428a7",
+    "after": "c47237b655e50a9386db9e72d8b89b332fd39a47",
+    "original_backup": "reports/tests/original-before-V25/python/test_science_isolation.py"
+  },
+  {
+    "archived": "reports/tests/archived-suite/climate/tests/test_climate_module_layout.py",
+    "before": "2199117e9c303aed8dacfe50c96f373770d27caa",
+    "after": "43b16be5bf37fbeb97296ef22a6ee16d4ac9493e",
+    "original_backup": "reports/tests/original-before-V25/python/test_climate_module_layout.py"
+  }
+]

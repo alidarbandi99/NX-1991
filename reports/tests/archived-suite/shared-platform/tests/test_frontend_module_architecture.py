@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 
 from tests.frontend_assets import frontend_app_sources, read_frontend_file
 
@@ -19,18 +21,43 @@ def _imports(source: str) -> set[str]:
     return set(re.findall(r'from\s+"\.\.?/([^"?]+\.js)"', source))
 
 
+def _owner_entries():
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    manifest = json.loads((root / "workspace-startup.json").read_text())
+    assert manifest["schema"] == 2
+    assert set(manifest["domains"]) == set(manifest["owners"])
+    assert set(manifest["owners"]) == {"atlas", "climate", "dashboard", "industrial",
+                                       "nutrition", "settings", "soil", "tissue", "water"}
+    return root, manifest["owners"]
+
+
 def test_feature_modules_export_controller_factories_without_feature_imports() -> None:
-    for feature in FEATURES:
-        source = read_frontend_file(f"app/{_feature_path(feature)}")
-        assert f"export function create{feature.title()}Controller" in source
-        imported_stems = {path.rsplit("/", 1)[-1].removesuffix(".js") for path in _imports(source)}
-        assert not (imported_stems & (FEATURES - {feature})), feature
+    root, owners = _owner_entries()
+    for owner, spec in owners.items():
+        folder = root / "app" / owner
+        entry = folder / spec["declaration"]["data-module-entry"]
+        assert entry.is_file()
+        assert "export function register(" in entry.read_text()
+        assert (folder / "workspace.html").is_file()
+        for source in folder.rglob("*.js"):
+            for relative in re.findall(r'from\s+["\'](\.[^"\']+\.js)["\']', source.read_text()):
+                target = (source.parent / relative).resolve()
+                assert target.is_file(), (source, relative)
+                app = root / "app"
+                if target.is_relative_to(app):
+                    parts = target.relative_to(app).parts
+                    assert parts[0] not in owners or parts[0] == owner, (source, target)
 
 
 def test_main_is_the_only_composition_root() -> None:
+    root, owners = _owner_entries()
     main = read_frontend_file("app/main.js")
-    for feature in FEATURES:
-        assert f'from "./{_feature_path(feature)}"' in main
+    discovery = read_frontend_file("app/science_modules.js")
+    for owner in owners:
+        assert not re.search(r'from\s+["\']\./' + owner + '/', main + discovery)
+    assert 'from "./science_modules.js"' in main
+    assert "mountDiscoveredWorkspaces" in main
+    assert "import(url.href)" in discovery and "register" in discovery
     assert "window.Horticalc" not in main
     assert "window.HORTICALC" not in main
 

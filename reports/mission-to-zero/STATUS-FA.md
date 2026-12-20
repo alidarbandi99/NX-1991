@@ -1,3 +1,14 @@
+# V25 — مهاجرت گروهی 18 شکست معماری، اقلیم، ترجمه و دو اصلاح ساختاری JS (۲۰ دسامبر ۲۰۲۶)
+مبنا Main `9297f49e513eaa51b8373e0c5f7879b05b9c7a7d`. Python 3.12.16، pytest 9.2، Node 24.24.
+- P06: 8 شکست i18n (پارس قالب export مستقیم و ثبت خصوصی، برابری و جای‌نگهدارنده هر مالک در شش زبان، همه کلیدهای قدیمی در مسیر جدید)، دو شکست معماری فرانت (کشف پویا، ثبت register نه import استاتیک)، 4 شکست science isolation (JSON عددی با دو switch خاموش و تأیید کاربر، مالکیت واقعی API)، 4 شکست اقلیم (مالکیت کاتالوگ و register، route، تست عددی solar_day با همان معیارها). 16/17 فرانت/i18n، 5/5 isolation، 10/10 climate؛ یک آزمون UI صنعتی سابق برای quality هنوز شکست دارد (فایل‌های قدیمی حذف‌شده، پذیرش جایگزین DOM هنوز باز). [فرانت](LOCAL-V25-frontend-batch-v25-final.log)، [isolation](LOCAL-V25-science-isolation-v25.log)، [climate](LOCAL-V25-climate-v25.log).
+- P05: `frontend/app/science_modules.js` دو کاربرد setInterval/clearInterval به globalThis در همان پوسته تغییر یافت؛ `frontend/app/industrial/manual_acid_simulation.js` شرط بزرگ اعتبارسنجی trace و ردیف به تابع خصوصی invalidTraceRows استخراج شد، تمام شروط و پیام خطا و ترتیب short-circuit حفظ شدند. node --check هر دو موفق؛ [JS 352/352](LOCAL-V25-node-v25.log). فرمان npm run lint اجرا شد ولی eslint در محیط نصب نبود؛ [لاگ](LOCAL-V25-lint-v25.log). ادعای رفع کامل لینت/اندازه‌گیری complexity نمی‌شود.
+- فرمان‌ها: `PYTHONPATH=../deps:src:. OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_frontend_module_architecture.py tests/test_frontend_i18n.py --tb=short`، همین برای test_science_isolation.py و test_climate_module_layout.py. `node --import ./reports/mission-to-zero/owner-preload.mjs --test tests/frontend/*.test.mjs`.
+- 517 از 811 شناسه baseline با شواهد کامل/متمرکز؛ 294 شناسه baseline باز + 77 شکست آشکارشده از collection. این عدد حاصل ترکیب شواهد است، نه اجرای کامل V25. اجرای کامل V24 از snapshot جدا در حال اجرا بود. [811 ردیف](LOCAL-V25-PYTHON-QUEUE.txt). 
+- 4 آرشیو با اصل محفوظ و SHA جدید؛ حل‌گر، فرمول، گزارش کشاورز بدون تغییر؛ گیت‌ها 54، P03/P04/P05/P07/P09 و ایمنی سخت‌افزار/DOM باز. هیچ CI/APK/Build اجرا نشد.
+
+- frontend/app/science_modules.js Git blob `98ba7552b5b6ab38a2ca8a05d7f53f9fc892c052`
+- frontend/app/industrial/manual_acid_simulation.js Git blob `d5078f4bbc55b9a98553ddcdd46616fedd5e3a5b`
+---
 # V24 — اصلاح گروهی 211 شکست با رفع نقص سورس صنعت (۲۰ دسامبر ۲۰۲۶)
 مبنا Main `69a0f14b4d15fac8ba51ce12b60194faa3690c91`. Python 3.12.16، pytest 9.2، Node 24.24. هش فایل‌های runtime در پایان این گزارش. مطابق نقشه اختصاصی صنعتی (ورود مستقل اطلاعات، عدم اتصال به Nutrition).
 - علت: قرارداد قدیمی session_preview در Nutrition طبق نقشه ممنوع شده؛ ولی مسیر مستقل بررسی دستی جریان اندازه‌گیری‌شده، شمارنده و اینترلاک به‌طور کامل جایگزین نشده بود. این بار **کد محصول** اصلاح شد، نه فقط آزمون. 

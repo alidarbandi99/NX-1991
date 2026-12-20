@@ -3,6 +3,11 @@ import { downloadBlob } from "../download.js";
 import { formatLocalizedNumber } from "../formatting.js";
 // Industrial-owned manual replay. No equipment or actuator transport.
 let fallbackSessionCounter = 0;
+function invalidTraceRows(result, settings, candidate) {
+  const validRow = (r, i) => r.elapsed_s === candidate[i].elapsed_s && r.ph === candidate[i].ph && r.communication_ok === candidate[i].communication_ok && Number.isFinite(r.elapsed_s) && Number.isFinite(r.ph) && Number.isFinite(r.ph_error) && Math.abs(r.ph_error - (r.ph - settings.target_ph)) < 1e-10 && typeof r.accepted === "boolean" && r.accepted === (r.stop_reason === null) && typeof r.communication_ok === "boolean" && [null,"communication_lost","invalid_sample_interval"].includes(r.stop_reason);
+  return result.source !== 'bounded_software_simulation' || result.target_ph !== settings.target_ph || typeof result.stop_latched !== 'boolean' || !Array.isArray(result.rows) || result.rows.length === 0 || result.rows.length > candidate.length || result.processed_count !== result.rows.length || result.unprocessed_count !== candidate.length - result.rows.length || (!result.stop_latched && result.rows.length !== candidate.length) || !result.rows.every(validRow);
+}
+
 export function createManualAcidSimulation({api, t, getLocale = () => "en"}) {
   const panel = document.createElement('section');
   const label = key => t('industrial.sim.' + key);
@@ -57,7 +62,7 @@ export function createManualAcidSimulation({api, t, getLocale = () => "en"}) {
       const result = (await api.replayAcidSimulation({session_id:id,...settings,steps:candidate,hardware_command:false}))?.session_trace;
       if (token !== generation) return;
       if (result?.session_id !== id || result.hardware_command !== false || result.execution_authorized !== false) throw Error('Invalid simulation response');
-      if (result.source !== 'bounded_software_simulation' || result.target_ph !== settings.target_ph || typeof result.stop_latched !== 'boolean' || !Array.isArray(result.rows) || result.rows.length === 0 || result.rows.length > candidate.length || result.processed_count !== result.rows.length || result.unprocessed_count !== candidate.length - result.rows.length || (!result.stop_latched && result.rows.length !== candidate.length) || !result.rows.every((r,i)=>r.elapsed_s === candidate[i].elapsed_s && r.ph === candidate[i].ph && r.communication_ok === candidate[i].communication_ok && Number.isFinite(r.elapsed_s) && Number.isFinite(r.ph) && Number.isFinite(r.ph_error) && Math.abs(r.ph_error - (r.ph - settings.target_ph)) < 1e-10 && typeof r.accepted === "boolean" && r.accepted === (r.stop_reason === null) && typeof r.communication_ok === "boolean" && [null,"communication_lost","invalid_sample_interval"].includes(r.stop_reason))) throw Error("Invalid trace rows");
+      if (invalidTraceRows(result, settings, candidate)) throw Error("Invalid trace rows");
       steps = candidate; trace = result; latched = result.stop_latched; report.textContent = `${label('target')}: ${fmt(result.target_ph)} · ${label(latched ? 'stopped' : 'ready')}`; draw(result.rows); table.replaceChildren();
       const header = add('tr','',add('thead','',table)); for (const k of ['elapsed','ph','error','communication','result']) localized('th',k,header).scope='col';
       const body = add('tbody','',table);
