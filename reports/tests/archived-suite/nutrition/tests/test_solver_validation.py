@@ -212,6 +212,62 @@ def test_water_profile_overshoot_remains_visible_in_errors() -> None:
     assert result.errors_percent["Ca"] == pytest.approx(100.0, abs=1e-12)
 
 
+def _check_fit_and_screen(recipe, *, ferts, mm, water_profile_data):
+    """Check the constrained public result, then the original analytical fit on the same input."""
+    from horticalc.nutrition import solver as engine
+
+    screened = solve_recipe_data(recipe, ferts=ferts, mm=mm, water_profile_data=water_profile_data)
+    feasibility = screened.nutrient_diagnostics["feasibility"]
+    assert feasibility["application_status"] == "draft_only"
+    assert feasibility["status"] != "feasible"
+    assert feasibility["screening_limits"]["max_fraction_of_n"] == {"N_NH4": 0.20, "N_UREA": 0.05}
+    actual = screened.achieved_elements_mg_l
+    doses = {item["name"]: item["grams"] for item in screened.fertilizers}
+    if "Variable" in ferts:
+        fixed = recipe["fixed_grams"]["Fixed"]
+        assert doses.get("Fixed", 0) == pytest.approx(fixed, abs=1e-12)
+        urea = 460 * (fixed + doses.get("Variable", 0))
+        assert actual["N_total"] == pytest.approx(mm["N"] + urea, abs=2e-7)
+        assert actual["N_UREA"] == pytest.approx(0 if recipe["urea_as_nh4"] else urea, abs=2e-7)
+        assert actual["N_NH4"] == pytest.approx(mm["N"] + (urea if recipe["urea_as_nh4"] else 0), abs=2e-7)
+        assert any(w["code"] == "nitrogen_fraction_exceeded" for w in feasibility["warnings"])
+    elif "Mixed" in ferts:
+        # A 50:50 mixture violates either share ceiling at every positive dose.
+        assert doses.get("Mixed", 0) == 0
+        assert actual.get("N_NO3", 0) == 0
+        if "Fixed ammonium" in ferts:
+            assert doses["Fixed ammonium"] == pytest.approx(0.1, abs=1e-10)
+            assert actual["N_NH4"] == pytest.approx(20, abs=1e-8)
+        else:
+            assert not doses
+    else:
+        assert actual["N_NH4"] <= actual["N_total"] * 0.20 + 1e-7
+        assert actual["S"] == pytest.approx(12)
+        assert screened.nutrient_diagnostics["elements"]["S"]["water_mg_per_l"] == pytest.approx(3)
+    # Isolate the existing mathematical stage for the closed-form checks. These
+    # raw values are never sent to an application, a recommendation or a report.
+    problem = engine._prepare_solve_problem(recipe, ferts=ferts, mm=mm,
+                                            water_profile_data=water_profile_data, water_profile_path=None)
+    if any(f.comp.get("UREA") for f in ferts.values()) and not recipe["targets"].get("N_UREA"):
+        # A zero or absent urea target excludes this product at selection time.
+        # Verify the exclusion before isolating the mathematical stage below.
+        assert not any(problem.variable_mask)
+        assert not ({"Mixed", "Variable"} & doses.keys())
+        assert all(problem.upper_bounds[i] == 0 for i, f in enumerate(problem.allowed)
+                   if f.name not in recipe.get("fixed_grams", {}))
+        # Unit-test the fit on a single, explicitly supplied mathematical column.
+        # Only the local test problem is used, never a public solver setting.
+        from dataclasses import replace
+        import numpy as np
+        free = np.asarray([f.name not in recipe.get("fixed_grams", {}) for f in problem.allowed])
+        problem = replace(problem, variable_mask=free, upper_bounds=np.where(free, np.inf, problem.upper_bounds))
+    if screened.solver_model == "mass_nnls":
+        return engine._solve_mass_nnls(problem)
+    if screened.solver_model == "hierarchical":
+        return engine._solve_hierarchical(problem)
+    return engine._build_solve_result(problem, engine._select_solver_variant(problem, engine._VariantRunner(problem)))
+
+
 @pytest.mark.parametrize("model", ["mass_nnls", "hierarchical", "nnls_tuning"])
 @pytest.mark.parametrize("urea_as_nh4", [False, True])
 @pytest.mark.parametrize("fixed_dose", [0.0, 0.02])
@@ -226,7 +282,7 @@ def test_solver_urea_mode_matches_delivered_nitrogen_with_water_and_fixed_doses(
     # Hierarchical stages retain optima within 1e-7 mg/L; allow twice that for the final LP.
     concentration_tolerance = 2e-7
     target_key = "N_NH4" if urea_as_nh4 else "N_UREA"
-    result = solve_recipe_data(
+    result = _check_fit_and_screen(
         {
             "liters": 1,
             "fertilizers_allowed": list(fertilizers),
@@ -278,7 +334,7 @@ def test_zero_nitrogen_form_target_remains_an_objective(include_zero: bool, expe
     targets = {"N_NO3": 100, "K": 0}
     if include_zero:
         targets["N_NH4"] = 0
-    result = solve_recipe_data(
+    result = _check_fit_and_screen(
         {
             "liters": 1,
             "fertilizers_allowed": ["Mixed"],
@@ -303,7 +359,7 @@ def test_zero_nitrogen_form_target_remains_an_objective(include_zero: bool, expe
 def test_tuning_scores_zero_nitrogen_objectives(
     form: str, target_key: str, relative_weighting: bool, scale: float, expected_dose: float
 ) -> None:
-    result = solve_recipe_data(
+    result = _check_fit_and_screen(
         {
             "liters": 1,
             "fertilizers_allowed": ["Mixed"],
@@ -329,7 +385,7 @@ def test_tuning_scores_zero_nitrogen_objectives(
 
 def test_zero_objective_tuning_accounts_for_fixed_doses_and_water() -> None:
     mm = load_molar_masses()
-    result = solve_recipe_data(
+    result = _check_fit_and_screen(
         {
             "liters": 1,
             "fertilizers_allowed": ["Mixed", "Fixed ammonium"],

@@ -33,6 +33,7 @@ def test_theme_contract_is_synchronized_and_token_only() -> None:
         assert f'value="{theme}"' not in markup
         assert f'[data-theme="{theme}"]' in css or theme == "horticalc-dark"
 
+    markup = frontend_path("app/settings/workspace.html").read_text(encoding="utf-8")
     assert 'id="themeSelect"' in markup
     assert 'id="languageSelect"' in markup
     assert 'id="uiScaleSelect"' in markup
@@ -44,8 +45,12 @@ def test_theme_contract_is_synchronized_and_token_only() -> None:
 def test_retro_screen_effects_favor_readability() -> None:
     css = frontend_path("styles/themes.css").read_text(encoding="utf-8")
 
-    amber = _theme_block(css, "amber-crt")
-    assert "--app-overlay-opacity: 0.042;" in amber
+    assert "amber-crt" not in PREFERENCE_OPTIONS["themes"]
+    for theme in PREFERENCE_OPTIONS["themes"]:
+        block = _theme_block(css, theme)
+        opacity = re.findall(r"--app-overlay-opacity:\s*([0-9.]+);", block)
+        assert all(float(value) <= 0.042 for value in opacity)
+    assert "--app-overlay-opacity: 0;" in _theme_block(css, "horticalc-dark")
 
 
 def _relative_luminance(hex_color: str) -> float:
@@ -56,6 +61,8 @@ def _relative_luminance(hex_color: str) -> float:
 
 def test_scientific_dark_palette_and_native_theme_are_canonical() -> None:
     palette = frontend_path("styles/agrinest-palette.css").read_text(encoding="utf-8")
+    for owner in ("climate/chrome-owned.css", "atlas/accent-owned.css"):
+        palette += "\n" + frontend_path("app/" + owner).read_text(encoding="utf-8")
     colors = dict(re.findall(r"--ag-([a-z-]+):\s*(#[0-9A-Fa-f]{6});", palette))
     aliases = dict(re.findall(r"--ag-([a-z-]+):\s*var\(--ag-([a-z-]+)\);", palette))
     for name in aliases:
@@ -68,11 +75,11 @@ def test_scientific_dark_palette_and_native_theme_are_canonical() -> None:
         if target in colors:
             colors[name] = colors[target]
     assert colors["background"] == "#0E1512"
-    assert colors["surface"] == "#18231F"
-    assert colors["input"] == "#111A17"
-    assert colors["border"] == "#34463F"
-    assert colors["text"] == "#F1F6F3"
-    assert colors["muted"] == "#AFBFB7"
+    assert colors["surface"] == "#1B2924"
+    assert colors["input"] == "#121D19"
+    assert colors["border"] == "#3A5047"
+    assert colors["text"] == "#F3F8F5"
+    assert colors["muted"] == "#B8CAC1"
     assert colors["green"] == "#8DEB55"
     markup = frontend_path("index.html").read_text(encoding="utf-8")
     assert re.findall(r'<meta name="theme-color" content="([^"]+)"', markup) == [colors["background"]]
@@ -120,7 +127,11 @@ def test_runtime_chart_and_settings_colors_are_tokenized() -> None:
     for name in (
         "dashboard/dashboard.js",
         "dashboard/home_v3.js",
-        "report_visuals.js",
+        "industrial/industrial_visuals.js",
+        "nutrition/nutrition_visuals.js",
+        "nutrition/stock_visuals.js",
+        "soil/soil_lab_visuals.js",
+        "tissue/tissue_visuals.js",
         "water/water_lab_charts.js",
         "climate/climate_workspace.js",
         "climate/climate_overview.js",
@@ -137,7 +148,7 @@ def test_runtime_chart_and_settings_colors_are_tokenized() -> None:
 
 
 def test_climate_has_one_runtime_stylesheet_and_shared_palette() -> None:
-    markup = frontend_path("index.html").read_text(encoding="utf-8")
+    markup = frontend_path("app/climate/workspace.html").read_text(encoding="utf-8")
     css = frontend_path("app/climate/climate-v4.css").read_text(encoding="utf-8")
     adaptive = frontend_path("styles/adaptive.css").read_text(encoding="utf-8")
     assert markup.count('href="app/climate/climate-v4.css') == 1
@@ -154,9 +165,11 @@ def test_nutrition_base_stylesheet_preserves_cascade_order() -> None:
     markup = frontend_path("index.html").read_text(encoding="utf-8")
     links = re.findall(r'<link rel="stylesheet" href="([^"?]+)(?:\?[^"]*)?"', markup)
     start = links.index("styles/base.css")
-    assert links[start : start + 4] == [
+    fragment = frontend_path("app/nutrition/workspace.html").read_text(encoding="utf-8")
+    assert fragment.count('href="app/nutrition/solver-base.css') == 1
+    assert "app/nutrition/solver-base.css" not in links
+    assert links[start : start + 3] == [
         "styles/base.css",
-        "app/nutrition/solver-base.css",
         "styles/base-locale.css",
         "styles/agrinest-palette.css",
     ]

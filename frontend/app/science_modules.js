@@ -250,6 +250,8 @@ export async function discoverWorkspaces(domains, context, onError) {
           ]);
           if (mounted[0]?.status === "rejected") throw mounted[0].reason;
           await ownerStylePromises.get(name);
+          // Markup may mount before its locale bank. Refresh captions after both settle.
+          context.i18n?.applyDomTranslations?.();
           context.shell.refreshNavigation();
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":mounted");
           globalThis.performance?.mark?.("agrinest:owner:" + name + ":import");

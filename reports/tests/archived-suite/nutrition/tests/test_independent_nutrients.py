@@ -1,7 +1,7 @@
 import pytest
 
 from horticalc.nutrition.data_io import Fertilizer, load_molar_masses
-from horticalc.nutrition.solver import solve_recipe_data
+from tests.test_solver_validation import _check_fit_and_screen
 
 
 @pytest.mark.parametrize("model", ["nnls_tuning", "mass_nnls", "hierarchical"])
@@ -10,7 +10,7 @@ def test_independent_nitrogen_and_sulfur_respect_source_water(model):
         name: Fertilizer(name=name, liquid=False, weight_factor=1.0, comp={element: 1.0})
         for name, element in (("nitrate", "NO3"), ("ammonium", "NH4"), ("sulfur", "SO4"))
     }
-    result = solve_recipe_data(
+    result = _check_fit_and_screen(
         {
             "liters": 1000,
             "targets": {"N_total": 30, "N_NO3": 20, "N_NH4": 10, "S": 12},

@@ -112,5 +112,14 @@ def test_desktop_package_includes_reference_data():
     from horticalc.paths import repo_root
 
     spec = (repo_root() / "scripts/packaging/horticalc.spec").read_text(encoding="utf-8")
+    import ast
+    # Inspect the actual data comprehension without executing the packaging script.
+    analysis = next(n for n in ast.walk(ast.parse(spec)) if isinstance(n, ast.Call)
+                    and isinstance(n.func, ast.Name) and n.func.id == "Analysis")
+    items = next(k.value for k in analysis.keywords if k.arg == "datas")
+    expression = next(n.value for n in items.elts if isinstance(n, ast.Starred))
+    banks = eval(compile(ast.Expression(expression), "<spec banks>", "eval"),
+                 {"project_root": repo_root(), "__builtins__": {"str": str, "sorted": sorted}})
     for filename in ("chemistry_25c.json", "chemistry_temperature.json", "material_identities.json"):
-        assert f'"nutrition" / "{filename}"), "horticalc/nutrition")' in spec
+        path = repo_root() / "src" / "horticalc" / "nutrition" / filename
+        assert path.is_file() and (str(path), "horticalc/nutrition") in banks

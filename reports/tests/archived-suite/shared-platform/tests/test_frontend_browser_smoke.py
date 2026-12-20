@@ -63,7 +63,7 @@ def test_frontend_workflows_execute_without_browser_errors(
     )
 
     port = _free_port()
-    shutil.copytree(ROOT / "frontend", isolated_app_root / "frontend")
+    shutil.copytree(ROOT / "frontend", isolated_app_root / "frontend", dirs_exist_ok=True)
     url = f"http://127.0.0.1:{port}"
     server_environment = {
         **os.environ,

@@ -67,10 +67,22 @@ def _payload(api_client):
     }
 
 
+def _volume_request(api_client, payload, key="session_preview"):
+    # The former coupling must still be rejected. Only explicit numeric volumes
+    # and industrial observations enter the independent diagnostic endpoint.
+    legacy = {k: v for k, v in payload.items() if k != "test_program"}
+    rejected = api_client.post("/stock-solutions/plan", json=legacy)
+    assert rejected.status_code == 422
+    assert any(e["loc"][-1] == key and e["type"] == "extra_forbidden" for e in rejected.json()["detail"])
+    program = payload.get("test_program", {"carrier_liters": 980, "doses": {"A": 10, "B": 10}})
+    return api_client.post("/stock-solutions/industrial-runtime/volume-review",
+                           json={"program": program, "review": payload[key]})
+
+
 def _preview(api_client, payload):
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    response = _volume_request(api_client, payload, "session_preview")
     assert response.status_code == 200, response.text
-    result = response.json()["session_preview"]
+    result = response.json()
     assert not result["hardware_command"]
     assert not result["live_measurement"]
     assert not result["automatic_restart_allowed"]
@@ -313,10 +325,10 @@ def test_gateway_rejects_mixed_manual_samples_and_commands(api_client):
     payload = _gateway_payload(api_client)
     settings = payload["session_preview"]
     settings["samples"] = settings["gateway_frame"]["samples"]
-    assert api_client.post("/stock-solutions/plan", json=payload).status_code == 400
+    assert _volume_request(api_client, payload).status_code == 400
     del settings["samples"]
     settings["gateway_frame"]["hardware_command"] = True
-    assert api_client.post("/stock-solutions/plan", json=payload).status_code == 422
+    assert _volume_request(api_client, payload).status_code == 422
 
 
 def test_fixed_session_stop_and_process_limits(api_client):
@@ -348,14 +360,13 @@ def test_ec_modes_monitor_without_automatic_correction(api_client):
             "temperature_basis_c": 25,
         },
     }
+    payload["test_program"] = {"carrier_liters": 980, "doses": {"A": 10, "B": 10}, "reference_ec_at_25_mS_cm": 2}
     result = _preview(api_client, payload)
     assert "ec_deviation_requires_review" in result["stop_reasons"]
     assert result["mode_review"]["ec"]["comparable"]
-    response = api_client.post("/stock-solutions/plan", json=payload)
-    assert response.status_code == 200, response.text
-    calculated = response.json()["final_solution"]["ec"]
-    assert result["mode_review"]["ec"]["expected_estimate_mS_cm"] == calculated["ec_mS_per_cm"]["25.0"]
-    assert result["mode_review"]["ec"]["coverage"] == calculated["coverage"]
+    assert result["mode_review"]["ec"]["expected_estimate_mS_cm"] == 2
+    assert result["mode_review"]["ec"]["coverage"] is None
+    assert result["mode_review"]["ec"]["coverage_review_required"]
     assert not result["mode_review"]["automatic_correction_allowed"]
     settings["mode_settings"]["mode"] = "hybrid"
     settings["mode_settings"]["ec_reading"]["temperature_basis_c"] = 20
@@ -429,9 +440,9 @@ def _trace_step(initial, time, flow=0.98):
 
 
 def _trace_result(api_client, payload):
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    response = _volume_request(api_client, payload, "session_trace")
     assert response.status_code == 200, response.text
-    result = response.json()["session_trace"]
+    result = response.json()
     assert not result["hardware_command"]
     assert not result["live_measurement"]
     assert not result["automatic_restart_allowed"]
@@ -562,6 +573,8 @@ def test_session_product_amount_requires_declared_prepared_concentration(api_cli
         "available_liters": 50,
         "amounts_per_l": {"KNO₃": 1},
     }
+    payload["test_program"] = {"carrier_liters": 980, "doses": {"A": 10, "B": 10},
+                               "concentrations_g_per_l": {"A": {"KNO₃": 1}}}
     settings["pumps"]["A"]["available_liters"] = 50
     settings["previous_counters"]["A"]["count"] = 1050
     settings["samples"]["A"]["counter"]["count"] = 1100
@@ -1315,6 +1328,8 @@ def test_c12_twelve_independent_channels_track_actual_carrier_flow(api_client):
     ]
     channels = "ABCDEFGHIJKL"
     factors = {channel: 100 + 10 * index for index, channel in enumerate(channels)}
+    doses = {k: 1000 / f for k, f in factors.items()}
+    payload["test_program"] = {"carrier_liters": 1000 - math.fsum(doses.values()), "doses": doses}
     payload["recipe"]["fertilizers"] = [{"name": name, "grams": 0.1} for name in names]
     payload["settings"] = {
         "mode": "multi",
@@ -1363,6 +1378,7 @@ def test_c12_twelve_independent_channels_track_actual_carrier_flow(api_client):
 def test_c12_direct_transfer_fixed_budget_and_counter_agreement(api_client):
     payload = _payload(api_client)
     payload["settings"] = {"mode": "direct"}
+    payload["test_program"] = {"carrier_liters": 0, "doses": {"direct": 1000}}
     settings = payload["session_preview"]
     settings["main_flow_basis"] = "final"
     point = {"min_flow_l_per_h": 0, "max_flow_l_per_h": 1000, "calibrated_pressure_bar": 2}
@@ -1754,6 +1770,7 @@ def test_c13_c14_communication_loss_invalidates_trace_volume_until_new_session(a
 def test_c13_4_independent_recipe_ratios_preserved(api_client):
     payload = _payload(api_client)
     payload["settings"]["tanks"]["B"]["factor"] = 200
+    payload["test_program"] = {"carrier_liters": 985, "doses": {"A": 10, "B": 5}}
     settings = payload["session_preview"]
     settings["samples"]["main"]["raw"] = 0.985
     settings["samples"]["A"]["raw"] = 0.01
@@ -1970,7 +1987,9 @@ def test_c14_integrated_stop_does_not_change_recipe_or_rearm(api_client):
         "level_limit": {"minimum": 5, "maximum": 50},
         "level_reading": {"sampled_at_s": 100, "quality": "good", "unit": "L", "value": 20},
     }
-    first = api_client.post("/stock-solutions/plan", json=payload)
+    def nutrition():
+        return api_client.post("/stock-solutions/plan", json={"recipe": payload["recipe"], "settings": payload["settings"]})
+    first = nutrition()
     assert first.status_code == 200, first.text
     baseline = first.json()
     failed = _trace_step(initial, 102, 0)
@@ -1980,15 +1999,16 @@ def test_c14_integrated_stop_does_not_change_recipe_or_rearm(api_client):
     recovered["mode_readings"] = deepcopy(initial["mode_settings"])
     recovered["mode_readings"]["level_reading"]["sampled_at_s"] = 103
     trace["steps"] = [failed, recovered]
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    response = nutrition()
     assert response.status_code == 200, response.text
     result = response.json()
     assert result["final_solution"] == baseline["final_solution"]
-    history = result["session_trace"]["history"]
+    trace_result = _trace_result(api_client, payload)
+    history = trace_result["history"]
     assert {"insufficient_main_flow", "level:invalid_or_outside_limits"} <= set(history[1]["report"]["stop_reasons"])
     assert history[2]["report"]["stop_latched_preview"]
     assert all(row["proposal"] is None for row in history[1:])
-    assert not result["session_trace"]["hardware_command"]
+    assert not trace_result["hardware_command"]
 
 
 @pytest.mark.parametrize("mode", ["proportional", "hybrid", "target_ec"])
@@ -2124,7 +2144,7 @@ def test_c16_contract_changes_with_recipe_mode_and_profile(api_client):
     assert "industrial_contract_requires_confirmation" in changed["stop_reasons"]
     assert changed["targets"] is None
     settings["mode_settings"]["mode"] = "proportional"
-    payload["recipe"]["fertilizers"][0]["grams"] += 1
+    payload["test_program"] = {"carrier_liters": 979, "doses": {"A": 11, "B": 10}}
     changed = _preview(api_client, payload)
     assert "industrial_contract_requires_confirmation" in changed["stop_reasons"]
     assert changed["targets"] is None
@@ -2186,11 +2206,16 @@ def test_c16_target_ec_requires_adjustment_policy_and_monitor_modes_keep_recipe_
 def test_operator_volume_targets_preserve_preparation(api_client, mode, targets, carrier):
     payload = _payload(api_client)
     payload["session_preview"]["mode_settings"] = {"mode": mode, "channel_targets": targets}
+    payload["test_program"] = {"carrier_liters": 980, "doses": {"A": 10, "B": 10},
+                               "concentrations_g_per_l": {"A": {"KNO₃": 1}, "B": {"KH₂PO₄": 1}}}
     report = _preview(api_client, payload)
     review = report["mode_review"]["operator_targets"]
     assert review["carrier_liters"] == pytest.approx(carrier)
     assert sum(review["stock_liters"].values()) + carrier == pytest.approx(1000)
-    assert any(abs(value) > 0.001 for value in review["difference_from_recipe_mg_per_l"].values())
+    for channel, material in (("A", "KNO₃"), ("B", "KH₂PO₄")):
+        delivered = targets[channel] if mode == "fixed_session" else targets[channel] * carrier / 1000
+        assert review["material_difference_mg_per_l"][material] == pytest.approx(delivered - 10)
+    assert payload["test_program"]["doses"] == {"A": 10, "B": 10}
     assert [row["recipe_amount"] for row in review["materials"]] == [10, 10]
 
 
@@ -2207,6 +2232,8 @@ def test_c16_unreconciled_acid_is_returned_to_upstream_recipe(api_client, mode):
         "density_g_ml": 1.2335,
     }
     payload["session_preview"]["mode_settings"] = {"mode": mode, "industrial_review": True}
+    payload["test_program"] = {"carrier_liters": 980, "doses": {"A": 10, "B": 10},
+                               "acid_reconciliation_pending": True}
     report = _preview(api_client, payload)
     handoff = report["mode_review"]["industrial_readiness"]["acid_handoff"]
     assert handoff["status"] == "requires_upstream_review"
@@ -2696,7 +2723,7 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
 
 def test_c16_sensor_evidence_requires_calibration_and_coherence(api_client):
     from horticalc.industrial.injection_equipment import EquipmentProfile
-    from horticalc.industrial.injection_session import acid_sensor_evidence
+    from horticalc.industrial.injection_acid_review import acid_sensor_evidence
 
     equipment = _payload(api_client)["session_preview"]["profile"]
     equipment["ph_reagent_channels"] = {"acid": "B"}
@@ -3094,3 +3121,15 @@ def test_c16_industrial_pressure_and_level_interlocks_fail_closed(api_client):
     assert "level:invalid_or_outside_limits" in tripped["stop_reasons"]
     assert tripped["targets"] is None
     assert not tripped["automatic_restart_allowed"]
+
+@pytest.mark.parametrize("invalid", [
+    {"carrier_liters": 980, "doses": {"A": 10, "direct": 10}},
+    {"carrier_liters": 0, "doses": {"A": 10}},
+    {"carrier_liters": 980, "doses": {"A": -1}},
+    {"carrier_liters": 980, "doses": {"A": 10}, "recipe": {}},
+    {"carrier_liters": 980, "doses": {"A": 10}, "hardware_command": True},
+])
+def test_volume_review_rejects_mixed_scope(api_client, invalid):
+    response = api_client.post("/stock-solutions/industrial-runtime/volume-review",
+                               json={"program": invalid, "review": {"flow_basis": "final", "flow_l_per_h": 1000}})
+    assert response.status_code == 422

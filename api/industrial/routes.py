@@ -204,3 +204,28 @@ def manual_observation_review(payload: ObservationReview) -> dict:
         return review_manual_observations(payload)
     except (ValueError, OverflowError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+# Numeric diagnostic programs are owned by industry. No recipe, storage or transport.
+from horticalc.industrial.volume_review import VolumeProgram, InjectionSettings, review_delivery
+from horticalc.industrial.volume_session import SessionPreviewSettings, preview_injection_session
+from horticalc.industrial.volume_trace import SessionTraceSettings, preview_session_trace
+
+
+class VolumeReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    program: VolumeProgram
+    review: InjectionSettings | SessionPreviewSettings | SessionTraceSettings
+
+
+@router.post("/stock-solutions/industrial-runtime/volume-review")
+def volume_review(payload: VolumeReviewRequest) -> dict:
+    try:
+        balance = payload.program.balance()
+        if isinstance(payload.review, SessionTraceSettings):
+            return preview_session_trace(balance, payload.review)
+        if isinstance(payload.review, SessionPreviewSettings):
+            return preview_injection_session(balance, payload.review)
+        return review_delivery(balance, payload.review)
+    except (ValueError, OverflowError, ZeroDivisionError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

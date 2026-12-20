@@ -6,6 +6,7 @@ prices, RO assay, or physical approval are introduced.
 """
 
 import csv
+from pathlib import Path
 import json
 
 import numpy as np
@@ -146,7 +147,7 @@ def test_real_well_pepper_head_to_head(isolated_app_root):
     data = isolated_app_root / "data"
     csv_path = data / "nutrition/fertilizers.csv"
     profile = json.loads((data / "nutrient_solutions/AGR001_Yara2026_p53_Base.yml").read_text(encoding="utf-8"))
-    sample = load_water_profile_data(data / "water_profiles/agrinest_test_well.yml")
+    sample = load_water_profile_data(Path(__file__).parent / "fixtures/historical-water/agrinest_test_well.yml")
     targets = profile["targets_mg_per_l"]
     raw = sample["mg_per_l"]
     assert "NH4" not in raw and "Mo" not in raw

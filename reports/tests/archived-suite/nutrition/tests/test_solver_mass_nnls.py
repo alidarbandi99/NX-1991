@@ -103,7 +103,8 @@ def test_mass_nnls_respects_explicit_nitrogen_and_sulfur_settings() -> None:
 
     assert result.objective_elements == ["N_NO3"]
     assert result.errors_mg_l["N_NO3"] == pytest.approx(0.0, abs=1e-7)
-    assert "S" not in result.errors_mg_l
+    assert "S" not in result.objective_elements
+    assert result.errors_mg_l["S"] == pytest.approx(-20)
 
 
 @pytest.mark.parametrize("liters", [1.0, 10.0, 1_000.0, 50_000.0])

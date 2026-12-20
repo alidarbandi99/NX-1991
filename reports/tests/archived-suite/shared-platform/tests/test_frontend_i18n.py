@@ -213,14 +213,33 @@ def test_industrial_ui_persian_keys_and_parameters_are_preserved() -> None:
 
 
 def test_industrial_sensor_payload_quality_is_not_translated() -> None:
-    for filename, expected in (
-        ("acid_feedback_view.js", 3),
-        ("injection_session_view.js", 2),
-        ("injection_session_fields.js", 2),
-    ):
-        source = frontend_path(f"app/industrial/{filename}").read_text(encoding="utf-8")
-        assert source.count('? "good" : "unknown"') >= expected
-        assert 'industrialText(t, "good") : industrialText(t, "unknown")' not in source
+    import subprocess
+
+    # Exercise the actual browser decoder with a read-only in-memory GATT peer.
+    source = """
+    import assert from 'node:assert/strict';
+    import { readGatewayEvidence } from './frontend/app/industrial/ble_gateway.js';
+    import { setLocale, getLocale } from './frontend/i18n/runtime.js';
+    const binding = {service_uuid:'sensor', characteristic_uuid:'sample'};
+    for (const locale of ['en','fa','es','de','nl','zh']) {
+      await setLocale(locale, {persist:false}); assert.equal(getLocale(), locale);
+      const expected = {samples:{main:{quality:'good'}, A:{quality:'unknown'}, B:{quality:'fault'}},
+                        process:{ph:{quality:'good'}, temperature:{quality:'unknown'}, ec:{quality:'fault'}}};
+      const peer = {connected:false, async connect(){this.connected=true;return this;},
+        disconnect(){this.connected=false;},
+        async getPrimaryService(name){assert.equal(name,'sensor');return this;},
+        async getCharacteristic(id){assert.equal(id,'sample');return {
+          properties:{read:true}, readValue:async()=>new TextEncoder().encode(JSON.stringify(expected))
+        };}};
+      const evidence = await readGatewayEvidence(binding,{requestDevice:async()=>({gatt:peer})});
+      assert.deepEqual(evidence.frame, expected, locale);
+      assert.equal(peer.connected,false);
+    }
+    """
+    subprocess.run(["node", "--input-type=module", "-e", source], cwd=frontend_path(".").parent, check=True)
+    acid = frontend_path("app/industrial/manual_acid_simulation.js").read_text(encoding="utf-8")
+    assert "communication_ok:comm.checked" in acid
+    assert "hardware_command:false" in acid
 
 
 def test_extended_messages_cover_all_locales_without_overriding_existing_catalogues() -> None:

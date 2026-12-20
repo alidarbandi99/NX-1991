@@ -2866,7 +2866,7 @@
     {
       "original": "tests/test_cli_solver_config.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_cli_solver_config.py",
-      "sha": "d674aad5726219730164c11c6ca906d1dbce550c",
+      "sha": "42cefe721f6c78970070a793f248d3690743adac",
       "mode": "100644"
     },
     {
@@ -2965,7 +2965,7 @@
     {
       "original": "tests/test_extended_stock_delivery.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_extended_stock_delivery.py",
-      "sha": "65696d5fd62e75792b1385dafff6a8a67844897f",
+      "sha": "cd498e2b057c712bdee3797e6ecf517f704a0d61",
       "mode": "100644"
     },
     {
@@ -2990,13 +2990,13 @@
     {
       "original": "tests/test_frontend_browser_smoke.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_browser_smoke.py",
-      "sha": "a7ddecb8ea4548fd61efef9c9fdf7a04aa22457e",
+      "sha": "ac11578954429cca4691cf58aaecc30fbbc95ffb",
       "mode": "100644"
     },
     {
       "original": "tests/test_frontend_i18n.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_i18n.py",
-      "sha": "1f5008df5965bca5eb2d59b203d319b9d3ec8927",
+      "sha": "38620fb1ff53b8a14ba3d4b8321b53785cee1fe2",
       "mode": "100644"
     },
     {
@@ -3014,7 +3014,7 @@
     {
       "original": "tests/test_frontend_themes.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_frontend_themes.py",
-      "sha": "350e9bfaeced15ebcc52ea05d27817370d856cd6",
+      "sha": "f5f6e8a17d841722492455b0ef3b336e6a40ae5d",
       "mode": "100644",
       "historical_sha": "908f17c45163f7e9384f956f22ed072a686bdc29"
     },
@@ -3040,7 +3040,7 @@
     {
       "original": "tests/test_independent_nutrients.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_independent_nutrients.py",
-      "sha": "3821f16cdc315aee4dfdf493bd2d2149b459d4f0",
+      "sha": "27b489c9d858440f0c6f36d3e2836bcd0c07e9c9",
       "mode": "100644"
     },
     {
@@ -3070,7 +3070,7 @@
     {
       "original": "tests/test_injection_session.py",
       "archived": "reports/tests/archived-suite/industrial/tests/test_injection_session.py",
-      "sha": "57d90d3ed9fdd3e5155a9b75fa114d7314e812f1",
+      "sha": "0b75433305e47e32e138f431b83a7ebf39934c63",
       "mode": "100644"
     },
     {
@@ -3113,7 +3113,7 @@
     {
       "original": "tests/test_material_quality.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_material_quality.py",
-      "sha": "78df08ed45b43a2250db20a8da39a30e7d0e8623",
+      "sha": "b51625dd44ba652d5d88414f57569bcd8344262e",
       "mode": "100644"
     },
     {
@@ -3193,7 +3193,7 @@
     {
       "original": "tests/test_nutrition_head_to_head.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_head_to_head.py",
-      "sha": "f6357127498cc1d8d47203ecec623e7c650ac044",
+      "sha": "a0fdb1d22c117cd126595dd1b22a2c23645ffffd",
       "mode": "100644"
     },
     {
@@ -3275,7 +3275,7 @@
     {
       "original": "tests/test_project_metadata.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_project_metadata.py",
-      "sha": "966a0d92cdb837eb3686f2218d9102737d3cd04a",
+      "sha": "21376ffc152175480a0a735d2e8ce6d0fbfd8b00",
       "mode": "100644"
     },
     {
@@ -3319,7 +3319,7 @@
     {
       "original": "tests/test_science_isolation.py",
       "archived": "reports/tests/archived-suite/shared-platform/tests/test_science_isolation.py",
-      "sha": "c47237b655e50a9386db9e72d8b89b332fd39a47",
+      "sha": "aca5c5571b8460f9215b6b982e577f7c2f7743ce",
       "mode": "100644"
     },
     {
@@ -3337,7 +3337,7 @@
     {
       "original": "tests/test_soil_lab_analytics.py",
       "archived": "reports/tests/archived-suite/soil/tests/test_soil_lab_analytics.py",
-      "sha": "d8c141f1de2fc7d7f795d4b7705a4537aa6144d7",
+      "sha": "783e43ee76c36f847bf6293e4d61c8fd1b0d728b",
       "mode": "100644"
     },
     {
@@ -3375,7 +3375,7 @@
     {
       "original": "tests/test_solver_mass_nnls.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_mass_nnls.py",
-      "sha": "e73bd533ed1fd6316e802fa63c747fa4c3674509",
+      "sha": "07b19b57fa843f3e1d62509f8774362e882fb968",
       "mode": "100644"
     },
     {
@@ -3387,7 +3387,7 @@
     {
       "original": "tests/test_solver_n_total_governor.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_n_total_governor.py",
-      "sha": "f37fc6011cab7734cf1728709161253a09d2e548",
+      "sha": "a6c555b9138ab30ab6c4568d209997ee136ab907",
       "mode": "100644"
     },
     {
@@ -3399,7 +3399,7 @@
     {
       "original": "tests/test_solver_validation.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_solver_validation.py",
-      "sha": "5f08585465272c983aa6f2244130128f227f10a5",
+      "sha": "3fa8304526fce1e23ece63b0600624a9d0241716",
       "mode": "100644"
     },
     {
@@ -3441,7 +3441,7 @@
     {
       "original": "tests/test_stock_solutions.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_stock_solutions.py",
-      "sha": "d1c7a80a25a1a6d24f40386bbcd7a0318ca1ad29",
+      "sha": "ed1d0e2bec64096ea7661554b15608b60e12e105",
       "mode": "100644"
     },
     {

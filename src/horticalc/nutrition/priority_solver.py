@@ -45,13 +45,17 @@ def _solve_lp(
     # A numerical "unknown" is not an infeasibility certificate. Re-run the
     # same LP without presolve, then with the HiGHS interior point method.
     # Preserve both tolerances, all bounds and every previous priority tier.
-    for method, presolve in (("highs", True), ("highs", False), ("highs-ipm", True)):
+    # On a persistent unknown status, rescale both sides of each row by
+    # a power of two. This preserves the feasible set and objective exactly.
+    for method, presolve, scale in (
+        ("highs", True, 1), ("highs", False, 1), ("highs-ipm", True, 1), ("highs", True, 32)
+    ):
         result = linprog(
             objective,
-            A_ub=np.asarray(upper_rows, dtype=float) if upper_rows else None,
-            b_ub=np.asarray(upper_targets, dtype=float) if upper_targets else None,
-            A_eq=equality_matrix,
-            b_eq=equality_targets,
+            A_ub=np.asarray(upper_rows, dtype=float) * scale if upper_rows else None,
+            b_ub=np.asarray(upper_targets, dtype=float) * scale if upper_targets else None,
+            A_eq=equality_matrix * scale,
+            b_eq=equality_targets * scale,
             bounds=bounds,
             method=method,
             options={

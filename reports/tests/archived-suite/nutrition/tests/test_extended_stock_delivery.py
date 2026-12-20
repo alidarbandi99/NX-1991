@@ -94,9 +94,7 @@ def test_delivery_modes_reconstruct_final_nutrients(api_client, mode, count):
 
 
 def test_stock_solubility_and_invalid_injector_flow_are_visible(api_client):
-    response = api_client.post(
-        "/stock-solutions/plan",
-        json={
+    payload = {
             "recipe": {"liters": 1000, "fertilizers": [{"name": "KNO₃", "grams": 4000}]},
             "settings": {
                 "schema_version": 2,
@@ -108,12 +106,18 @@ def test_stock_solubility_and_invalid_injector_flow_are_visible(api_client):
                 },
                 "assignments": {"KNO₃": "A"},
             },
-        },
-    )
+        }
+    assert api_client.post("/stock-solutions/plan", json=payload).status_code == 422
+    declared = payload["settings"]["tanks"]["A"].pop("injection_flow_l_per_h")
+    flow = payload["settings"].pop("final_flow_l_per_h")
+    response = api_client.post("/stock-solutions/plan", json=payload)
+    check = _delivery(api_client, {"flow_basis": "final", "flow_l_per_h": flow},
+                      {"carrier_liters": 990, "doses": {"A": 10}}, {"A": declared})
+    assert "injection_flow_mismatch" in check.json()["findings"]
     assert response.status_code == 200, response.text
     data = response.json()
-    assert not data["exportable"]
-    assert {row["code"] for row in data["findings"]} >= {"solubility_exceeds_screen", "injection_flow_mismatch"}
+    assert check.json()["status"] == "review_required" and not check.json()["hardware_command"]
+    assert {row["code"] for row in data["findings"]} >= {"solubility_exceeds_screen"}
     assert data["ingredients"][0]["solubility"]["source"]
 
 
@@ -403,13 +407,13 @@ def test_priority07_injection_twelve_channels_matches_volume_balance(api_client,
     recipe = {"liters": 10000, "fertilizers": [{"name": name, "grams": 10} for name in names]}
     settings = {"mode": "multi", "tanks": tanks, "assignments": dict(zip(names, tanks, strict=False))}
     original = api_client.post("/stock-solutions/plan", json={"recipe": recipe, "settings": settings}).json()
-    response = api_client.post(
-        "/stock-solutions/plan",
-        json={"recipe": recipe, "settings": settings, "injection": {"flow_basis": basis, "flow_l_per_h": flow}},
-    )
+    injection_request = {"flow_basis": basis, "flow_l_per_h": flow}
+    assert api_client.post("/stock-solutions/plan", json={"recipe": recipe, "settings": settings,
+                                                         "injection": injection_request}).status_code == 422
+    response = _delivery(api_client, injection_request, {"carrier_liters": 8800, "doses": dict.fromkeys(tanks, 100)})
     assert response.status_code == 200, response.text
-    result = response.json()
-    injection = result.pop("injection_plan")
+    injection = response.json()
+    result = api_client.post("/stock-solutions/plan", json={"recipe": recipe, "settings": settings}).json()
     assert result == original
     assert injection["final_flow_l_per_h"] == pytest.approx(10000)
     assert injection["carrier_flow_l_per_h"] == pytest.approx(8800)
@@ -425,17 +429,20 @@ def test_priority07_direct_transfer_does_not_dilute_prepared_solution(api_client
     payload = {"recipe": recipe, "settings": {"mode": "direct"}}
     original = api_client.post("/stock-solutions/plan", json=payload).json()
     payload["injection"] = {"flow_basis": "final", "flow_l_per_h": 2000}
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    assert api_client.post("/stock-solutions/plan", json=payload).status_code == 422
+    nutrition = {k: v for k, v in payload.items() if k != "injection"}
+    program = {"carrier_liters": 0, "doses": {"direct": 1000}}
+    response = _delivery(api_client, payload["injection"], program)
     assert response.status_code == 200, response.text
-    data = response.json()
-    injection = data.pop("injection_plan")
+    data = api_client.post("/stock-solutions/plan", json=nutrition).json()
+    injection = response.json()
     assert data == original
     assert injection["mode"] == "direct_transfer"
     assert injection["carrier_flow_l_per_h"] is None
     assert injection["duration_h"] == pytest.approx(0.5)
     assert injection["channels"][0]["required_flow_l_per_h"] == pytest.approx(2000)
     payload["injection"]["flow_basis"] = "carrier"
-    assert api_client.post("/stock-solutions/plan", json=payload).status_code == 400
+    assert _delivery(api_client, payload["injection"], program).status_code == 400
 
 
 def test_priority07_ab_unequal_ratios_and_equipment_review(api_client):
@@ -457,11 +464,14 @@ def test_priority07_ab_unequal_ratios_and_equipment_review(api_client):
         "settings": settings,
         "injection": {"flow_basis": "final", "flow_l_per_h": 20000, "pumps": {"A": point}},
     }
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    assert api_client.post("/stock-solutions/plan", json=payload).status_code == 422
+    nutrition = {k: v for k, v in payload.items() if k != "injection"}
+    program = {"carrier_liters": 985, "doses": {"A": 10, "B": 5}}
+    response = _delivery(api_client, payload["injection"], program)
     assert response.status_code == 200, response.text
-    result = response.json()
+    result = api_client.post("/stock-solutions/plan", json=nutrition).json()
     assert result["exportable"]
-    report = result["injection_plan"]
+    report = response.json()
     a, b = report["channels"]
     assert a["required_flow_l_per_h"] == pytest.approx(200)
     assert b["required_flow_l_per_h"] == pytest.approx(100)
@@ -500,11 +510,14 @@ def test_priority07_common_capacity_and_bound_controller_draft(api_client):
             "simultaneous_max_flow_l_per_h": 120,
         },
     }
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    assert api_client.post("/stock-solutions/plan", json=payload).status_code == 422
+    nutrition = {k: v for k, v in payload.items() if k != "injection"}
+    program = {"carrier_liters": 985, "doses": {"A": 10, "B": 5}}
+    response = _delivery(api_client, payload["injection"], program)
     assert response.status_code == 200, response.text
-    data = response.json()
+    data = api_client.post("/stock-solutions/plan", json=nutrition).json()
     assert data["exportable"]
-    report = data["injection_plan"]
+    report = response.json()
     assert report["status"] == "review_required"
     assert "simultaneous_capacity_exceeded" in report["findings"]
     capacity = report["simultaneous_capacity"]
@@ -520,17 +533,17 @@ def test_priority07_common_capacity_and_bound_controller_draft(api_client):
         {key: value for key, value in draft.items() if key != "draft_fingerprint"}
     )
     payload["injection"]["flow_l_per_h"] = 8000
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    response = _delivery(api_client, payload["injection"], program)
     assert response.status_code == 200, response.text
-    revised = response.json()["injection_plan"]
+    revised = response.json()
     assert revised["status"] == "calculated_draft"
     assert not revised["controller_draft"]["hardware_command"]
     assert revised["controller_draft"]["preparation_fingerprint"] == draft["preparation_fingerprint"]
     assert revised["controller_draft"]["draft_fingerprint"] != draft["draft_fingerprint"]
     payload["injection"]["pumps"]["B"] = {**point, "min_flow_l_per_h": 90}
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    response = _delivery(api_client, payload["injection"], program)
     assert response.status_code == 200, response.text
-    impossible = response.json()["injection_plan"]
+    impossible = response.json()
     assert "no_common_calibrated_flow_range" in impossible["findings"]
     assert impossible["simultaneous_capacity"]["max_final_flow_l_per_h"] is None
 
@@ -602,9 +615,12 @@ def test_priority07_injection_uses_prepared_inventory_without_reentry(api_client
         "settings": settings,
         "injection": {"flow_basis": "final", "flow_l_per_h": 1000, "pumps": {"A": point}},
     }
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    assert api_client.post("/stock-solutions/plan", json=payload).status_code == 422
+    nutrition = {k: v for k, v in payload.items() if k != "injection"}
+    program = {"carrier_liters": 995, "doses": {"A": 5}, "available_liters": {"A": available}}
+    response = _delivery(api_client, payload["injection"], program)
     assert response.status_code == 200, response.text
-    report = response.json()["injection_plan"]
+    report = response.json()
     channel = report["channels"][0]
     assert channel["required_flow_l_per_h"] == pytest.approx(5)
     assert channel["available_liters"] == available
@@ -615,16 +631,16 @@ def test_priority07_injection_uses_prepared_inventory_without_reentry(api_client
     assert report["controller_draft"]["channels"] == report["channels"]
     assert not report["hardware_command"]
     point["available_liters"] = available + 1
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    response = _delivery(api_client, payload["injection"], program)
     assert response.status_code == 400
     assert "disagrees with prepared stock inventory" in response.text
     point["available_liters"] = available
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    response = _delivery(api_client, payload["injection"], program)
     assert response.status_code == 200, response.text
     payload["injection"]["pumps"] = {}
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    response = _delivery(api_client, payload["injection"], program)
     assert response.status_code == 200, response.text
-    channel = response.json()["injection_plan"]["channels"][0]
+    channel = response.json()["channels"][0]
     assert channel["available_runtime_h"] == pytest.approx(available / 5)
     assert "equipment_not_declared" in channel["findings"]
 
@@ -1849,3 +1865,10 @@ def test_farmer_calculate_rebalances_selected_tank_acid_once(api_client, chemica
         "ph_adjuster_contribution_mg_per_l"
     ] == pytest.approx(row["estimated_final_mg_l"], rel=1e-4)
     assert plan["settings"].get("irrigation_acid") is None
+
+
+def _delivery(api_client, injection, program, measured=None):
+    if measured:
+        injection = {**injection, "observed_l_per_h": measured}
+    return api_client.post("/stock-solutions/industrial-runtime/volume-review",
+                           json={"program": program, "review": injection})

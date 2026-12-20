@@ -130,6 +130,7 @@ def test_industrial_http_routes_have_single_owner():
         "/stock-solutions/industrial-runtime/injection-rehearsal",
         "/stock-solutions/industrial-runtime/numeric-handoff",
         "/stock-solutions/industrial-runtime/observation-review",
+        "/stock-solutions/industrial-runtime/volume-review",
     }
     expected_methods = {path: {"POST"} for path in expected}
     expected_methods["/stock-solutions/industrial-runtime/capabilities"] = {"GET"}

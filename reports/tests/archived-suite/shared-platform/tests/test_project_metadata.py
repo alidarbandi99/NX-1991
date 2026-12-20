@@ -65,7 +65,8 @@ def test_pyproject_packages_app_assets_for_wheel_installs() -> None:
     assert "data/nutrition/*.json" in data_files["data/nutrition"]
     assert (ROOT / "data/nutrition/fertilizers.csv").is_file()
     assert not (ROOT / "data/fertilizers.csv").exists()
-    assert "data/water_profiles/*.yml" in data_files["data/water_profiles"]
+    assert "data/water_profiles" not in data_files
+    assert not (ROOT / "data/water_profiles").exists()
     assert "data/nutrient_solutions/*.yml" in data_files["data/nutrient_solutions"]
     assert "recipes/*.yml" in data_files["recipes"]
 
