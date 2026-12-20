@@ -1,15 +1,17 @@
 """Bounded, deterministic multi-step simulation using the existing injection preview."""
 
+import math
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 from ..snapshot_identity import snapshot_fingerprint
-from .volume_modes import ReviewMode as ModeSettings
+from .injection_control import AcidFeedbackPolicy, ModeSettings, review_acid_feedback, review_acid_protection
 from .injection_equipment import MeterChannel
 from .injection_feedback import extend_feedback_history
 from .injection_gateway import Fingerprint, GatewayCheckpoint, GatewayFrame, GatewayProof
 from .injection_observations import MeterObservation
+from .injection_report import build_acid_simulation_report
 from .volume_session import SessionPreviewSettings, preview_injection_session
 
 
@@ -47,6 +49,26 @@ class SessionTraceSettings(BaseModel):
     max_step_gap_s: FiniteFloat = Field(gt=0)
     acknowledgement_timeout_s: FiniteFloat = Field(gt=0)
     steps: list[TraceStep] = Field(default_factory=list, max_length=100)
+    acid_capacity_only: bool = Field(default=False, exclude_if=lambda value: not value)
+    acid_feedback: AcidFeedbackPolicy | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def check_acid_capacity_mode(self):
+        if self.initial.panel_intent is not None or self.initial.panel_receipt_reference is not None:
+            raise ValueError("Panel requests and receipt review belong in a single session preview only")
+        mode = self.initial.mode_settings
+        if self.acid_capacity_only and (not mode.acid_review or mode.industrial_review or mode.mode != "proportional"):
+            raise ValueError("Acid capacity simulation requires a separate proportional diagnostic")
+        if self.acid_feedback is not None:
+            if not self.acid_capacity_only:
+                raise ValueError("Acid feedback requires the existing acid-only simulation")
+            limit = mode.ph_limit
+            policy = self.acid_feedback
+            if limit is None or not (
+                limit.minimum <= policy.outlet_minimum_ph < policy.outlet_maximum_ph <= limit.maximum
+            ):
+                raise ValueError("Acid feedback outlet policy must stay within the approved session pH limits")
+        return self
 
 
 def _policy(mode):
@@ -72,11 +94,42 @@ def _ec_checkpoint(mode):
     return (adjustment.previous_multiplier, adjustment.last_change_at_s) if adjustment is not None else None
 
 
-def _trace_stopped(report):
+def _acid_capacity(report):
+    return report["mode_review"].get("acid_pump_review", {}).get("capacity_review", {})
+
+
+def _trace_stopped(report, acid_only):
+    if acid_only:
+        return _acid_capacity(report).get("status") not in {"diagnostic_candidate", "diagnostic_confirmed"}
     return report["stop_latched_preview"]
 
 
-def _proposal(report, sequence):
+def _proposal(report, sequence, acid_only=False):
+    if acid_only:
+        capacity = _acid_capacity(report)
+        snapshot = capacity.get("proposal")
+        if _trace_stopped(report, True) or snapshot is None:
+            return None
+        feedback = report["mode_review"].get("acid_feedback")
+        if feedback is not None and feedback["status"] != "simulation_candidate":
+            return None
+        body = {
+            "schema_version": 1,
+            "kind": "acid_capacity_simulation" if feedback is None else "acid_feedback_simulation",
+            "sequence": sequence,
+            "session_id": report["session_id"],
+            "issued_at_s": report["evaluated_at_s"],
+            "profile_fingerprint": report["equipment_profile_fingerprint"],
+            "draft_fingerprint": snapshot["fingerprint"],
+            "acid_receipt_fingerprint": snapshot["acid_receipt_fingerprint"],
+            "setpoint_estimates": {
+                snapshot["channel"]: snapshot["setpoint_review"] if feedback is None else feedback["setpoint_review"]
+            },
+            **({"acid_feedback": feedback} if feedback is not None else {}),
+            "hardware_command": False,
+            "authorization": "not_authorized",
+        }
+        return {**body, "fingerprint": snapshot_fingerprint(body)}
     if report["stop_required"] or report["targets"] is None:
         return None
     curves = report["mode_review"]["pump_setpoints"]
@@ -144,6 +197,9 @@ def _checkpoints(settings, report):
         samples = settings.samples
         gateway = settings.gateway_previous
     meters = dict(report["meters"])
+    capacity = _acid_capacity(report)
+    if capacity.get("acid_meter_observation"):
+        meters[capacity["channel"]] = capacity["acid_meter_observation"]
     counters = {
         channel: sample.counter
         for channel, sample in samples.items()
@@ -168,6 +224,20 @@ def _apply_stop(report, reasons):
         report["mode_review"]["ec_adjustment"] = None
         report["mode_review"]["automatic_correction_allowed"] = False
         report["mode_review"]["setpoint_review"]["status"] = "blocked"
+        capacity = _acid_capacity(report)
+        if capacity:
+            capacity.update(
+                status="blocked",
+                proposal=None,
+                diagnostic_confirmed=False,
+                reasons=list(dict.fromkeys([*capacity["reasons"], *reasons])),
+            )
+        protection = report["mode_review"].get("acid_protection")
+        if protection is not None:
+            protection.update(status="stop_required", reasons=list(dict.fromkeys([*protection["reasons"], *reasons])))
+        acid_feedback = report["mode_review"].get("acid_feedback")
+        if acid_feedback is not None:
+            acid_feedback.update(status="blocked", setpoint_review=None, proposed_flow_l_per_h=None)
         readiness = report["mode_review"].get("industrial_readiness")
         if readiness is not None:
             readiness.update(status="blocked", reasons=list(report["stop_reasons"]))
@@ -184,6 +254,16 @@ def _apply_stop(report, reasons):
 def _invalidate_trace_volumes(report, invalid_context, invalid_channels):
     # A broken trace cannot recover verified cumulative delivery merely because
     # a later sample is plausible. Keep independent channels diagnostic.
+    capacity = _acid_capacity(report)
+    if capacity and (invalid_context or "main" in invalid_channels or capacity.get("channel") in invalid_channels):
+        capacity.update(
+            measured_liters=None,
+            remaining_liters=None,
+            acid_meter_observation=None,
+            status="blocked",
+            proposal=None,
+            diagnostic_confirmed=False,
+        )
     for channel, volume in report["feedback"]["session_volumes"].items():
         if not invalid_context and channel not in invalid_channels:
             continue
@@ -196,18 +276,86 @@ def _invalidate_trace_volumes(report, invalid_context, invalid_channels):
             report["session_material_amounts"][channel] = {"status": status, "materials": []}
 
 
+def _review_protection(report, settings, current, checkpoint):
+    if settings.acid_feedback is None:
+        return
+    protection = review_acid_protection(report, current, checkpoint)
+    report["mode_review"]["acid_protection"] = protection
+    if protection["status"] == "stop_required":
+        _apply_stop(report, protection["reasons"])
+
+
+def _review_feedback(report, settings, checkpoint):
+    if settings.acid_feedback is None:
+        return
+    feedback = review_acid_feedback(report, settings.acid_feedback, settings.initial.profile, checkpoint)
+    report["mode_review"]["acid_feedback"] = feedback
+    if feedback["status"] == "blocked":
+        _apply_stop(report, feedback["reasons"])
+
+
+def _feedback_proposal_valid(proposal, feedback):
+    if feedback["status"] != "simulation_candidate":
+        return False
+    issued = proposal["acid_feedback"]
+    return (
+        issued["nominal_flow_l_per_h"] == feedback["nominal_flow_l_per_h"]
+        and issued["pressure_bar"] == feedback["pressure_bar"]
+        and issued["setpoint_review"] == feedback["setpoint_review"]
+        and issued["interval_s"] <= feedback["interval_s"]
+        and issued["estimated_interval_liters"] <= feedback["estimated_interval_liters"]
+    )
+
+
+def _feedback_ack(checkpoint, issued, now, policy):
+    feedback = issued["acid_feedback"]
+    next_sample = now + feedback["interval_s"] + policy.mixing_delay_s
+    reserved = checkpoint["reserved_liters"] + feedback["estimated_interval_liters"]
+    expiry = now + feedback["interval_s"]
+    if not math.isfinite(next_sample) or not math.isfinite(reserved) or not now < expiry < next_sample:
+        return False
+    checkpoint.update(
+        fraction=feedback["fraction"],
+        reserved_liters=reserved,
+        next_sample_after_s=next_sample,
+        interval_started_at_s=now,
+        interval_expires_at_s=expiry,
+        accepted_flow_l_per_h=feedback["proposed_flow_l_per_h"],
+    )
+    return True
+
+
 def preview_session_trace(plan, settings: SessionTraceSettings):
     current = settings.initial
     first = preview_injection_session(plan, current)
+    acid_only = settings.acid_capacity_only
     invalid_context = not current.communication_ok or (
         current.gateway_frame is not None and not (first.get("gateway_review") or {}).get("accepted")
     )
     if invalid_context:
         _invalidate_trace_volumes(first, True, set())
-    pending = _proposal(first, 1)
+        if acid_only:
+            _apply_stop(first, ["acid_trace_observation_context_invalid"])
+    if acid_only and not _acid_capacity(first).get("diagnostic_confirmed"):
+        _apply_stop(first, ["acid_capacity_initial_confirmation_required"])
+    acid_checkpoint = {
+        "fraction": 0.0,
+        "reserved_liters": 0.0,
+        "next_sample_after_s": None,
+        "opening_measured_liters": _acid_capacity(first).get("measured_liters"),
+        "interval_started_at_s": None,
+        "interval_expires_at_s": None,
+        "accepted_flow_l_per_h": None,
+    }
+    _review_protection(first, settings, current, acid_checkpoint)
+    _review_feedback(first, settings, acid_checkpoint)
+    initial_feedback = first["mode_review"].get("acid_feedback")
+    if initial_feedback is not None and initial_feedback["status"].startswith("hold_"):
+        acid_checkpoint["next_sample_after_s"] = current.evaluated_at_s
+    pending = _proposal(first, 1, acid_only)
     sequence = 1 if pending else 0
     history = [{"index": 0, "report": first, "proposal": pending, "acknowledgement": "none"}]
-    latched = _trace_stopped(first)
+    latched = _trace_stopped(first, acid_only)
     counters, gateway = _checkpoints(current, first)
     baseline = current.counter_baselines
     previous = {**current.previous_counters, **counters}
@@ -302,8 +450,51 @@ def preview_session_trace(plan, settings: SessionTraceSettings):
             if reason.endswith((":trace_sample_time_regressed", ":trace_sample_changed_at_same_time"))
         )
         _invalidate_trace_volumes(report, invalid_context, invalid_channels)
+        if acid_only and invalid_context:
+            _apply_stop(report, ["acid_trace_observation_context_invalid"])
+        if settings.acid_feedback is not None:
+            _review_protection(report, settings, current, acid_checkpoint)
+            _review_feedback(report, settings, acid_checkpoint)
+            feedback = report["mode_review"]["acid_feedback"]
+            outstanding = issued if ack_status == "acknowledged" else pending
+            if outstanding is not None and not _feedback_proposal_valid(outstanding, feedback):
+                _apply_stop(report, ["acid_feedback_pending_proposal_no_longer_valid"])
+                feedback.update(status="blocked", setpoint_review=None)
+            elif ack_status == "acknowledged" and not latched and not reasons and not _trace_stopped(report, acid_only):
+                if _feedback_ack(acid_checkpoint, issued, step.evaluated_at_s, settings.acid_feedback):
+                    _review_feedback(report, settings, acid_checkpoint)
+                    feedback = report["mode_review"]["acid_feedback"]
+                else:
+                    _apply_stop(report, ["acid_feedback_checkpoint_numeric_range"])
+                    feedback.update(status="blocked", setpoint_review=None)
+            expiry = acid_checkpoint["interval_expires_at_s"]
+            if expiry is not None and step.evaluated_at_s >= expiry:
+                acid_checkpoint.update(
+                    interval_started_at_s=None, interval_expires_at_s=None, accepted_flow_l_per_h=None
+                )
+            report["mode_review"]["acid_protection"]["simulated_interval_expires_at_s"] = acid_checkpoint[
+                "interval_expires_at_s"
+            ]
+            if feedback["status"].startswith("hold_"):
+                acid_checkpoint["fraction"] = 0.0
+                # A hold must not lead to reuse of the same sample.
+                acid_checkpoint["next_sample_after_s"] = step.evaluated_at_s
         extend_feedback_history(report, history[-1]["report"], maximum_gap)
-        latched = latched or _trace_stopped(report)
+        latched = latched or _trace_stopped(report, acid_only)
+        if acid_only:
+            capacity = _acid_capacity(report)
+            if latched:
+                capacity.update(status="blocked", proposal=None, diagnostic_confirmed=False)
+                if settings.acid_feedback is not None:
+                    acid_checkpoint.update(
+                        interval_started_at_s=None, interval_expires_at_s=None, accepted_flow_l_per_h=None
+                    )
+                    protection = report["mode_review"]["acid_protection"]
+                    protection.update(status="stop_required", simulated_interval_expires_at_s=None)
+            capacity["simulated_acknowledgement"] = (
+                "not_applied_due_to_stop" if ack_status == "acknowledged" and latched else ack_status
+            )
+            capacity["plc_acknowledged"] = False
         counters, new_gateway = _checkpoints(current, report)
         if not latched:
             process_history.update(process)
@@ -315,7 +506,7 @@ def preview_session_trace(plan, settings: SessionTraceSettings):
         if latched:
             pending = None
         elif pending is None:
-            proposal = _proposal(report, sequence + 1)
+            proposal = _proposal(report, sequence + 1, acid_only)
             if proposal is not None:
                 sequence += 1
                 pending = proposal
@@ -324,6 +515,15 @@ def preview_session_trace(plan, settings: SessionTraceSettings):
         "schema_version": 1,
         "session_id": settings.initial.session_id,
         "source": "bounded_software_simulation",
+        **({"acid_capacity_only": True} if acid_only else {}),
+        **(
+            {
+                "acid_feedback_checkpoint": acid_checkpoint,
+                "acid_report": build_acid_simulation_report(plan, settings, history, acid_checkpoint, latched),
+            }
+            if settings.acid_feedback is not None
+            else {}
+        ),
         "history": history,
         "stop_latched": latched,
         "pending_proposal": pending,

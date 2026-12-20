@@ -1,7 +1,7 @@
 """Fixed-volume budgets and diagnostic flow targets for offline review."""
 
 import math
-from typing import Literal
+from .industrial_control import bounded_ec_targets
 from ..snapshot_identity import snapshot_fingerprint
 from .injection_control import (
     ModeSettings,
@@ -13,8 +13,7 @@ from .injection_control import (
 
 
 class ReviewMode(ModeSettings):
-    ec_adjustment: None = None
-    acid_review: Literal[False] = False
+    """Volume-only mode settings."""
 
 
 def _fixed_remaining_flows(settings, meters, targets, remaining, water_remaining):
@@ -65,6 +64,23 @@ def review_mode(plan, settings, meters, targets):
         "hardware_command": False,
     }
     reasons = []
+    if mode.industrial_review:
+        reading = mode.temperature_reading
+        temperature = {"status": "not_measured", "control_reference_c": 25,
+                       "measured_c": None, "estimated_ec_mS_cm": None, "estimate_not_measurement": True}
+        report["water_temperature"] = temperature
+        if reading is not None:
+            if not reading.fresh(settings, "°C") or not _process_sample_coherent(settings, meters, reading):
+                temperature["status"] = "invalid_or_stale"
+            else:
+                temperature["measured_c"] = reading.value
+                estimate = plan.get("temperature_estimates", {}).get(str(reading.value))
+                if not 5 <= reading.value <= 45:
+                    temperature["status"] = "outside_model_range"
+                elif estimate is None:
+                    temperature["status"] = "estimate_unavailable"
+                else:
+                    temperature.update(status="estimated", estimated_ec_mS_cm=estimate)
     if mode.require_dual_ec or mode.industrial_review or mode.ec_inlet_reading is not None:
         inlet, outlet = mode.ec_inlet_reading, mode.ec_reading
         inlet_valid = _valid_ec_reading(settings, inlet)
@@ -184,8 +200,9 @@ def review_mode(plan, settings, meters, targets):
                 reasons.append("ec_evidence_not_comparable")
             elif mode.ec_adjustment is None and abs(deviation) > mode.ec_tolerance_mS_cm:
                 reasons.append("ec_deviation_requires_review")
-        provisional = True
-        coverage_review = coverage is None or bool(coverage.get("ignored_ions"))
+        evidence = plan.get("evidence") or {}
+        provisional = not evidence.get("water_verified")
+        coverage_review = not evidence.get("coverage_complete")
         report["ec"] = {
             "expected_estimate_mS_cm": expected,
             "coverage": coverage,
@@ -229,7 +246,63 @@ def review_mode(plan, settings, meters, targets):
                 or not math.isclose(pressure.value, curve.pressure_bar, rel_tol=1e-9, abs_tol=1e-9)
             ):
                 reasons.append(f"{channel}:measured_pressure_outside_pump_calibration")
-    if targets is not None and not reasons:
+    if mode.ec_adjustment is not None:
+        if mode.mode not in ("target_ec", "hybrid") or targets is None or reasons:
+            reasons.append("ec_adjustment_requires_valid_mode_and_evidence")
+        elif (
+            ec.sampled_at_s < mode.ec_adjustment.last_change_at_s
+            and settings.evaluated_at_s - mode.ec_adjustment.last_change_at_s >= mode.ec_adjustment.mixing_delay_s
+        ):
+            reasons.append("ec_reading_predates_last_change")
+            report["ec"]["review_required"] = True
+        elif not _process_sample_coherent(settings, meters, ec):
+            reasons.append("ec_flow_sample_skew_exceeds_declared_limit")
+            report["ec"]["review_required"] = True
+        elif report["ec"]["coverage_review_required"]:
+            reasons.append("ec_model_coverage_requires_review")
+            report["ec"]["review_required"] = True
+        elif report["ec"]["water_calculation_provisional"]:
+            reasons.append("ec_water_evidence_requires_review")
+            report["ec"]["review_required"] = True
+        elif not _ec_flow_feedback_ready(settings, meters, targets, mode.ec_adjustment):
+            reasons.extend(["ec_actual_flow_requires_review", "ec_adjustment_outside_approved_limits"])
+            report["ec"]["review_required"] = True
+            report["ec"]["correction"] = "not_authorized_actual_flow_deviation"
+        else:
+            try:
+                correction = bounded_ec_targets(plan, settings, targets, ec.value, target, mode.ec_adjustment)
+                factor = correction["nominal_final_flow_l_per_h"] / correction["corrected_final_flow_l_per_h"]
+                water, fertilizer = evidence["water"], evidence["fertilizer"]
+                values = {k: (water.get(k, 0) + fertilizer.get(k, 0) * correction["multiplier"]) * factor
+                          for k in water.keys() | fertilizer.keys()}
+                if not all(map(math.isfinite, values.values())):
+                    raise ValueError("Nonfinite projection")
+                corrected = {"elements_mg_per_l": values}
+                correction["session_budget"] = _ec_session_budget(plan, meters, targets, correction, mode.ec_adjustment)
+                violations = []
+                for key, bounds in mode.ec_adjustment.nutrient_bounds_mg_per_l.items():
+                    value = corrected["elements_mg_per_l"].get(key, 0.0)
+                    known = key in water and key in fertilizer and bool(bounds)
+                    if not known or not bounds.get("minimum", 0.0) <= value <= bounds.get("maximum", math.inf):
+                        violations.append(key)
+                if violations:
+                    report["ec"]["review_required"] = True
+                    report["ec"]["blocked_nutrients"] = sorted(violations)
+                    report["ec"]["correction"] = "nutrient_bounds_unverified_or_exceeded"
+                    return report, ["ec_nutrient_bounds_require_review"]
+                correction["estimated_solution"] = corrected
+                report["ec_adjustment"] = correction
+                report["pump_setpoints"] = correction["pump_setpoints"]
+                report["effective_flow_targets_l_per_h"] = correction["corrected_flow_l_per_h"]
+                report["automatic_correction_allowed"] = correction["decision"] == "bounded_candidate"
+                report["ec"]["correction"] = "bounded_ratio_preserving_candidate"
+                report["ec"]["candidate_requires_operator_review"] = True
+            except (ValueError, OverflowError) as exc:
+                reasons.append("ec_adjustment_outside_approved_limits")
+                report["ec"]["review_required"] = True
+                report["ec"]["correction"] = "not_authorized_limits_or_evidence"
+                report["ec"]["correction_detail"] = str(exc)
+    if targets is not None and not reasons and mode.ec_adjustment is None:
         if mode.mode != "fixed_session":
             report["effective_flow_targets_l_per_h"] = {
                 row["channel_id"]: row["required_flow_l_per_h"] for row in targets["channels"]
@@ -329,3 +402,53 @@ def industrial_readiness_report(settings, reasons, acid_handoff, contract, opera
         "contract": contract,
         "contract_confirmed": settings.industrial_contract_fingerprint == contract["fingerprint"],
     }
+
+
+def _ec_flow_feedback_ready(settings, meters, targets, policy):
+    """Do not attribute a delivery error to EC chemistry or change nutrient ratios."""
+    for row in targets["channels"]:
+        meter = meters.get(row["channel_id"], {})
+        flow = meter.get("flow_m3_h")
+        if meter.get("status") != "valid" or flow is None:
+            return False
+        actual = flow * 1000
+        expected = row["required_flow_l_per_h"] * policy.previous_multiplier
+        if not math.isfinite(actual) or not math.isfinite(expected):
+            return False
+        tolerance = expected * settings.tolerance_percent / 100
+        if abs(actual - expected) > tolerance and not math.isclose(
+            abs(actual - expected), tolerance, rel_tol=1e-12, abs_tol=1e-12
+        ):
+            return False
+    return bool(targets["channels"])
+
+
+def _ec_session_budget(plan, meters, targets, correction, policy):
+    """Bound the projected total dose using measured cumulative carrier and stock volume."""
+    main = meters["main"]["session_volume_m3"]
+    water_target = plan["delivery"]["carrier_water_liters"]
+    if main is None or main * 1000 >= water_target:
+        raise ValueError("EC correction requires remaining carrier-water evidence")
+    remaining_fraction = (water_target - main * 1000) / water_target
+    budget = {}
+    for row in targets["channels"]:
+        channel = row["channel_id"]
+        observed = meters[channel]["session_volume_m3"]
+        opening = row["available_liters"]
+        if observed is None or opening is None:
+            raise ValueError("EC correction requires measured channel inventory consumption")
+        delivered = observed * 1000
+        projected = delivered + row["required_liters"] * remaining_fraction * correction["multiplier"]
+        allowed = min(opening, row["required_liters"] * policy.maximum_multiplier)
+        if not math.isfinite(projected) or (
+            projected > allowed and not math.isclose(projected, allowed, rel_tol=1e-9, abs_tol=1e-9)
+        ):
+            raise ValueError("EC correction exceeds total session dose or stock inventory")
+        budget[channel] = {
+            "delivered_liters": delivered,
+            "projected_total_liters": projected,
+            "maximum_total_liters": allowed,
+        }
+    return budget
+
+

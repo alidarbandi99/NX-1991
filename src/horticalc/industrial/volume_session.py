@@ -15,6 +15,7 @@ from .volume_modes import (
     _industrial_contract,
 )
 from .injection_control import process_guard
+from .injection_acid_review import review_session_acid
 from .injection_equipment import Channel, EquipmentProfile, MeterChannel, _industrial_profile_reasons
 from .injection_feedback import (
     _compare,
@@ -44,6 +45,8 @@ class SessionPreviewSettings(BaseModel):
     profile_fingerprint: Fingerprint
     main_flow_basis: Literal["carrier", "final"]
     mode_settings: ReviewMode = Field(default_factory=ReviewMode)
+    acid_receipt_fingerprint: Fingerprint | None = None
+    acid_capacity_fingerprint: Fingerprint | None = None
     panel_intent: None = None
     panel_receipt_reference: None = None
     industrial_contract_fingerprint: Fingerprint | None = Field(default=None, exclude_if=lambda value: value is None)
@@ -64,8 +67,19 @@ def preview_injection_session(plan, settings: SessionPreviewSettings):
         if plan["acid_reconciliation_pending"]
         else None
     )
+    inventory = plan.get("acid_inventory")
+    if inventory and not acid_handoff:
+        reconciled = inventory["balanced"] and math.isclose(inventory["dose_ml"], inventory["expected_ml"], rel_tol=1e-9)
+        acid_handoff = {
+            "status": "upstream_inventory_reconciled" if reconciled else "requires_upstream_review",
+            "adjusters": {inventory["name"]: {"dose": inventory["dose_ml"], "unit": "mL"}},
+            "nutrient_contribution_mg_per_l": inventory["contributions"],
+            "additional_acid_dose_authorized": False,
+        }
     operator_review = None
     mode = settings.mode_settings
+    if mode.channel_targets is not None and plan["delivery"].get("acid_receipt"):
+        raise ValueError("Acid receipt requires unchanged carrier and dose volumes")
     if mode.channel_targets is not None:
         supplied = mode.channel_targets
         if mode.mode not in {"proportional", "fixed_session"} or plan["mode"] == "direct":
@@ -112,7 +126,9 @@ def preview_injection_session(plan, settings: SessionPreviewSettings):
     expected_basis = "final" if direct else "carrier"
     channels = ["direct"] if direct else [tank["id"] for tank in plan["tanks"]]
     reasons = []
-    if acid_handoff:
+    if plan["delivery"].get("acid_receipt") and not mode.acid_review:
+        reasons.append("acid_receipt_requires_dedicated_review")
+    if acid_handoff and acid_handoff["status"] == "requires_upstream_review":
         reasons.append("industrial_acid_requires_upstream_recipe_reconciliation")
     settings, gateway = review_session_gateway(settings, reasons)
     meters = {channel: _meter(settings, channel) for channel in ["main", *channels]}
@@ -192,8 +208,17 @@ def preview_injection_session(plan, settings: SessionPreviewSettings):
             comparisons = []
             reasons.append("invalid_target_calculation")
     mode_report, mode_reasons = review_mode(plan, settings, meters, targets if not reasons else None)
+    if mode.acid_review:
+        mode_report["acid_pump_review"] = review_session_acid(plan, settings, observation_meters, gateway, reasons)
     if operator_review is not None:
         mode_report["operator_targets"] = operator_review
+    # Verified terminal counters remain relevant even when an interlock prevents planning.
+    main_volume = meters["main"]["session_volume_m3"]
+    if (mode.mode == "fixed_session" and main_volume is not None
+            and meters["main"]["counter_status"] == "calculated_from_counter"
+            and "session_water_target_reached" not in mode_reasons
+            and main_volume * 1000 >= (plan["liters"] if direct else plan["delivery"]["carrier_water_liters"])):
+        reasons.append("session_water_target_reached")
     reasons.extend(mode_reasons)
     # The opening stock is a session budget, not the instantaneous tank level.
     # Fixed-volume and EC-adjustment modes also enforce their own residual budgets.

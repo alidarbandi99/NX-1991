@@ -170,3 +170,101 @@ class PLCPanelIntent(BaseModel):
     operator_id: str = Field(min_length=1, max_length=80, pattern=r"^[a-zA-Z0-9_-]+$")
     request_id: str = Field(min_length=1, max_length=120, pattern=r"^[a-zA-Z0-9_-]+$")
     expected_revision: int = Field(strict=True, ge=0, le=2**53 - 1)
+
+
+class ECAdjustmentPolicy(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sensitivity_mS_cm_per_multiplier: FiniteFloat = Field(gt=0)
+    minimum_multiplier: FiniteFloat = Field(gt=0, le=1)
+    maximum_multiplier: FiniteFloat = Field(ge=1)
+    maximum_step: FiniteFloat = Field(gt=0)
+    maximum_rate_per_s: FiniteFloat | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
+    mixing_delay_s: FiniteFloat = Field(gt=0)
+    previous_multiplier: FiniteFloat = Field(gt=0)
+    last_change_at_s: FiniteFloat = Field(ge=0)
+
+    nutrient_bounds_mg_per_l: dict[str, dict[Literal["minimum", "maximum"], Annotated[FiniteFloat, Field(ge=0)]]] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def check_range(self):
+        if not self.minimum_multiplier <= self.previous_multiplier <= self.maximum_multiplier:
+            raise ValueError("Previous EC multiplier outside approved bounds")
+        return self
+
+
+def bounded_ec_targets(plan, settings, targets, ec, target, policy):
+    """Scale all eligible fertilizer streams together; never infer ionic composition from EC."""
+    if plan["mode"] == "direct" or targets["separate_materials"] or targets["direct_liquid_flow_l_per_h"]:
+        raise ValueError("EC correction requires only independently metered concentrate channels")
+    if any(tank.get("role", "fertilizer") not in ("fertilizer", "micronutrient") for tank in plan["tanks"]):
+        raise ValueError("EC correction cannot scale acid, organic or other channels")
+    multiplier, waiting = ec_multiplier(settings, ec, target, policy)
+    previous = policy.previous_multiplier
+    reading = settings.mode_settings.ec_reading
+    setpoints = {}
+    corrected = {}
+    for row in targets["channels"]:
+        channel = row["channel_id"]
+        point = settings.pumps.get(channel)
+        curve = settings.profile.pump_curves.get(channel)
+        flow = row["required_flow_l_per_h"] * multiplier
+        amount = row["required_liters"] * multiplier
+        inventory = row["available_liters"]
+        if (
+            point is None
+            or curve is None
+            or inventory is None
+            or amount > inventory
+            or not point.min_flow_l_per_h <= flow <= point.max_flow_l_per_h
+            or not math.isfinite(amount)
+        ):
+            raise ValueError("EC correction exceeds calibrated capacity or available inventory")
+        value = curve.interpolate(flow, point.operating_pressure_bar)
+        setpoints[channel] = {"value": value, "unit": curve.unit}
+        corrected[channel] = flow
+    limit = targets["simultaneous_capacity"]["declared_max_flow_l_per_h"]
+    if limit is not None and math.fsum(corrected.values()) > limit:
+        raise ValueError("EC correction exceeds shared capacity")
+    carrier_flow = targets["carrier_flow_l_per_h"]
+    corrected_final_flow = carrier_flow + math.fsum(corrected.values())
+    if not math.isfinite(corrected_final_flow) or corrected_final_flow <= 0:
+        raise ValueError("Invalid corrected final flow balance")
+    return {
+        "carrier_flow_l_per_h": carrier_flow,
+        "corrected_final_flow_l_per_h": corrected_final_flow,
+        "nominal_final_flow_l_per_h": targets["final_flow_l_per_h"],
+        "multiplier": multiplier,
+        "previous_multiplier": previous,
+        "waiting_for_mixing": waiting,
+        "ec_sampled_at_s": reading.sampled_at_s if reading is not None else None,
+        "decision": "hold_for_mixing" if waiting else "bounded_candidate" if multiplier != previous else "hold",
+        "hardware_command": False,
+        "corrected_flow_l_per_h": corrected,
+        "pump_setpoints": setpoints,
+        "last_change_at_s": settings.evaluated_at_s if multiplier != previous else policy.last_change_at_s,
+        "fertilizer_ratios_preserved": True,
+        "nutrient_targets_changed": False,
+        "delivered_concentrations_may_differ": True,
+    }
+
+
+def ec_multiplier(settings, ec, target, policy):
+    if policy.last_change_at_s > settings.evaluated_at_s:
+        raise ValueError("EC correction checkpoint is in the future")
+    if not math.isfinite(target) or target <= 0:
+        raise ValueError("Invalid EC target")
+    previous = policy.previous_multiplier
+    error = target - ec
+    multiplier = previous
+    reading = settings.mode_settings.ec_reading
+    waiting = reading is None or reading.sampled_at_s - policy.last_change_at_s < policy.mixing_delay_s
+    if not waiting and abs(error) > settings.mode_settings.ec_tolerance_mS_cm:
+        change = error / policy.sensitivity_mS_cm_per_multiplier
+        step_limit = policy.maximum_step
+        if policy.maximum_rate_per_s is not None:
+            step_limit = min(step_limit, policy.maximum_rate_per_s * (reading.sampled_at_s - policy.last_change_at_s))
+        change = max(-step_limit, min(step_limit, change))
+        multiplier = max(policy.minimum_multiplier, min(policy.maximum_multiplier, previous + change))
+        if multiplier == previous:
+            raise ValueError("EC target remains outside approved correction bounds")
+    return multiplier, waiting

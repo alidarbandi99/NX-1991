@@ -8,7 +8,54 @@ from ..snapshot_identity import snapshot_fingerprint
 from .injection_equipment import Channel, EquipmentProfile, PumpRange, validate_pump_range
 
 
+class NumericEvidence(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    version: Literal[1]
+    water_verified: bool
+    coverage_complete: bool
+    water: dict[str, Annotated[FiniteFloat, Field(ge=0)]] = Field(min_length=1, max_length=128)
+    fertilizer: dict[str, Annotated[FiniteFloat, Field(ge=0)]] = Field(min_length=1, max_length=128)
+
+
+class AcidInventory(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    version: Literal[1]
+    name: str = Field(min_length=1, max_length=120)
+    dose_ml: FiniteFloat = Field(gt=0)
+    expected_ml: FiniteFloat = Field(gt=0)
+    balanced: bool
+    contributions: dict[str, Annotated[FiniteFloat, Field(ge=0)]] = Field(min_length=1)
+
+
+class AcidProduct(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    chemical: str = Field(min_length=1)
+    concentration_wt_percent: FiniteFloat = Field(gt=0, le=100)
+    density_g_ml: FiniteFloat = Field(gt=0)
+
+
+class AcidReceipt(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    schema_version: Literal[1]
+    preparation_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    status: Literal["received"]
+    product: AcidProduct
+    product_name: str = Field(min_length=1, max_length=120)
+    target_ph: FiniteFloat = Field(gt=0, lt=14)
+    carrier_liters: FiniteFloat = Field(gt=0)
+    final_liters: FiniteFloat = Field(gt=0)
+    upstream_dose_liters: FiniteFloat = Field(gt=0)
+    independent_dose_liters: FiniteFloat = Field(gt=0)
+    route: Literal["independent"]
+    hardware_command: Literal[False]
+    execution_authorized: Literal[False]
+
+
 class VolumeProgram(BaseModel):
+    acid_inventory: AcidInventory | None = None
+    acid_receipt: AcidReceipt | None = None
+    temperature_estimates: dict[str, Annotated[FiniteFloat, Field(ge=0)]] = Field(default_factory=dict, max_length=100)
+    evidence: NumericEvidence | None = None
     model_config = ConfigDict(extra="forbid", strict=True)
     reference_ec_at_25_mS_cm: FiniteFloat | None = Field(default=None, ge=0)
     carrier_liters: FiniteFloat = Field(ge=0)
@@ -21,6 +68,16 @@ class VolumeProgram(BaseModel):
 
     @model_validator(mode="after")
     def check_program(self):
+        if self.acid_receipt:
+            receipt = self.acid_receipt
+            if (self.acid_inventory or self.acid_reconciliation_pending or "direct" in self.doses
+                    or receipt.independent_dose_liters != receipt.upstream_dose_liters
+                    or receipt.carrier_liters != self.carrier_liters
+                    or not math.isclose(receipt.final_liters, self.carrier_liters + math.fsum(self.doses.values())
+                                        + receipt.independent_dose_liters, rel_tol=1e-10)):
+                raise ValueError("Inconsistent acid volumes")
+        if self.acid_inventory and "direct" not in self.doses:
+            raise ValueError("Included inventory requires direct delivery")
         if "direct" in self.doses:
             if len(self.doses) != 1 or self.carrier_liters != 0:
                 raise ValueError("Direct delivery excludes carrier and other channels")
@@ -36,6 +93,10 @@ class VolumeProgram(BaseModel):
 
     def balance(self):
         volume = positive_float(self.carrier_liters + math.fsum(self.doses.values()), "volume")
+        receipt = self.acid_receipt.model_dump() if self.acid_receipt else None
+        if receipt:
+            receipt["fingerprint"] = snapshot_fingerprint(receipt)
+            volume = receipt["final_liters"]
         direct = "direct" in self.doses
         tanks = [
             {
@@ -52,11 +113,15 @@ class VolumeProgram(BaseModel):
                 tank["prepared"] = {"amounts_per_l": amounts}
                 tank["ingredients"] = [{"name": name, "unit": "g"} for name in amounts]
         return {
+            **({"evidence": self.evidence.model_dump()} if self.evidence else {}),
+            **({"acid_inventory": self.acid_inventory.model_dump()} if self.acid_inventory else {}),
+            **({"temperature_estimates": self.temperature_estimates} if self.temperature_estimates else {}),
             "acid_reconciliation_pending": self.acid_reconciliation_pending,
             "mode": "direct" if direct else "multi",
             "liters": volume,
             "tanks": tanks,
-            "delivery": {"carrier_water_liters": self.carrier_liters, "direct_liquid_liters": 0.0},
+            "delivery": {"carrier_water_liters": self.carrier_liters, "direct_liquid_liters": receipt["independent_dose_liters"] if receipt else 0.0,
+                         **({"acid_receipt": receipt} if receipt else {})},
             "ingredients": [],
             "findings": [],
             "reference_ec_at_25_mS_cm": self.reference_ec_at_25_mS_cm,

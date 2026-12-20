@@ -212,10 +212,37 @@ from horticalc.industrial.volume_session import SessionPreviewSettings, preview_
 from horticalc.industrial.volume_trace import SessionTraceSettings, preview_session_trace
 
 
+from typing import Annotated
+from pydantic import Discriminator, Tag
+
+
+def _volume_review_kind(value):
+    # Select by the existing contract shape, not by a failed validation of
+    # unrelated models. Extra fields remain forbidden in the selected model.
+    if isinstance(value, SessionTraceSettings):
+        return "trace"
+    if isinstance(value, SessionPreviewSettings):
+        return "session"
+    if isinstance(value, InjectionSettings):
+        return "delivery"
+    if isinstance(value, dict):
+        if "initial" in value:
+            return "trace"
+        if "session_id" in value:
+            return "session"
+        return "delivery"
+    return None
+
+
 class VolumeReviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     program: VolumeProgram
-    review: InjectionSettings | SessionPreviewSettings | SessionTraceSettings
+    review: Annotated[
+        Annotated[InjectionSettings, Tag("delivery")]
+        | Annotated[SessionPreviewSettings, Tag("session")]
+        | Annotated[SessionTraceSettings, Tag("trace")],
+        Discriminator(_volume_review_kind),
+    ]
 
 
 @router.post("/stock-solutions/industrial-runtime/volume-review")

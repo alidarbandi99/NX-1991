@@ -27,7 +27,7 @@ Closing that window stops uvicorn and removes the lock.
 
 Calculator requests pass validated fertilizer doses and water data from the UI
 through `POST /calculate` to `compute_solution()` in
-`src/horticalc/core.py`. The core performs composition conversion, water
+`src/horticalc/nutrition/core.py`. The core performs composition conversion, water
 mixing, ion and balance calculations, EC, NPK metrics, and Sluijsmann without a
 dependency on HTTP or the DOM.
 
@@ -64,12 +64,12 @@ clipboard transport in `frontend/app/notifications.js`. Sidebar ratio rows are
 shared with Calculator's export. Stock preparation exports plain text through
 this same path.
 
-Stock preparation is a Calculator subview owned by `frontend/app/industrial/stocks.js`.
+Stock preparation is a Calculator subview owned by `frontend/app/nutrition/stocks.js`.
 Calculator and Solver retain the accepted request alongside its result; changes
 to calculation inputs invalidate dependent preparation output. The composition
 root connects the controllers without cross-feature imports.
 
-`src/horticalc/industrial/stock_solutions.py` scales the selected recipe using the existing
+`src/horticalc/nutrition/stock_solutions.py` scales the selected recipe using the existing
 fertilizer definitions. It compares declared composition between different
 products, preserving each manufacturer's formulation as one ingredient. The
 same pair risks drive deterministic, best-effort tank suggestions and advisory

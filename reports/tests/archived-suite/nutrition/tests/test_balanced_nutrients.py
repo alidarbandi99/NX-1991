@@ -22,7 +22,7 @@ def test_balanced_fit_on_original_21666_improves_relative_deviation(api_client):
 
     assert score(new) < score(old)
     assert {"N_NO3", "N_NH4", "S"} <= set(new["objective_elements"])
-    assert "N_total" not in new["objective_elements"]
+    assert "N_total" in new["objective_elements"]
     assert new["nutrient_diagnostics"]["balanced_nutrients"]["status"] == "optimized"
     assert new["nutrient_diagnostics"]["feasibility"]["application_status"] == "draft_only"
 
@@ -68,7 +68,10 @@ def test_ammonium_bank_screen_and_expanded_pool(api_client):
     assert candidate["limiting_nutrient"] == "P"
     assert "Ca" not in candidate["co_nutrients"]
     result = expanded.json()
-    assert result["achieved_elements_mg_per_l"]["N_NH4"] == pytest.approx(10.1675, abs=0.001)
+    doses = {item["name"]: item["grams"] for item in result["fertilizers"]}
+    ammonium = 0.011 * doses["Yara Tera CALCINIT"] + 0.12 * doses["Yara Tera KRISTA MAP"]
+    assert ammonium == pytest.approx(10.9814885, abs=0.001)
+    assert result["achieved_elements_mg_per_l"]["N_NH4"] == pytest.approx(ammonium, abs=0.001)
     assert result["nutrient_diagnostics"]["feasibility"]["application_status"] == "draft_only"
 
 

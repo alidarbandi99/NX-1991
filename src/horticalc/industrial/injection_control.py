@@ -1,5 +1,6 @@
 """Independent process observations and protective evidence checks."""
 import math
+from .industrial_control import ECAdjustmentPolicy
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
@@ -234,7 +235,10 @@ def review_acid_feedback(report, policy, profile, checkpoint):
     return result
 
 
+
+
 class ModeSettings(BaseModel):
+    ec_adjustment: ECAdjustmentPolicy | None = Field(default=None, exclude_if=lambda value: value is None)
     model_config = ConfigDict(extra="forbid")
     mode: Literal["proportional", "fixed_session", "target_ec", "hybrid"] = "proportional"
     channel_targets: dict[str, Annotated[FiniteFloat, Field(gt=0)]] | None = Field(
@@ -337,7 +341,7 @@ def process_guard(settings, mode, meters=None):
                 reading = getattr(mode, name + "_reading")
                 if reading is not None and not sensor.minimum <= reading.value <= sensor.maximum:
                     reasons.append(f"{name}:outside_sensor_calibration")
-        if mode.mode == "target_ec":
+        if mode.mode == "target_ec" and mode.ec_adjustment is None:
             reasons.append("industrial_target_ec_adjustment_policy_required")
         if mode.mode in ("target_ec", "hybrid"):
             if mode.ec_target_mS_cm is None or mode.ec_tolerance_mS_cm <= 0:

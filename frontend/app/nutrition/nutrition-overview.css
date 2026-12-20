@@ -319,7 +319,7 @@ html[lang="fa"] #nutritionOverview .nutrition-text:not(:has(*)) {
   overflow-wrap: anywhere;
 }
 
-@media (width >= 700px) {
+@media (min-width: 700px) {
   #nutritionOverview {
     padding: 12px 22px;
   }
@@ -510,7 +510,7 @@ html[lang="fa"] #nutritionOverview .nutrition-text:not(:has(*)) {
   min-width: 0;
 }
 
-@media (width <= 699px) {
+@media (max-width: 699px) {
  #nutritionDetailBody {
    padding: var(--ag-card-gap);
  }
@@ -634,7 +634,7 @@ html[lang="fa"] #nutritionOverview .nutrition-text:not(:has(*)) {
   flex-wrap: wrap;
 }
 
-@media (width <= 600px) {
+@media (max-width: 600px) {
   #nutritionDetailPanel .rail-config-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -852,7 +852,7 @@ html[data-ui-layout="mobile"] #nutritionReturn {
   display: none;
 }
 
-@media (width <= 699px) {
+@media (max-width: 699px) {
   #nutritionDetailBody :is(#solverEconomics table, #solverFixedTable),
   #nutritionDetailBody :is(#solverEconomics tbody, #solverFixedTable tbody) {
     display: block;
@@ -1692,7 +1692,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   text-align: center;
 }
 
-@media (width >= 700px) {
+@media (min-width: 700px) {
   #fertLabelValues.fert-label-assays {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1728,7 +1728,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 
 #nutritionDetailBody #solverFixedTable [data-ph-adjuster][hidden] { display: none; }
 
-@media (width <= 699px) {
+@media (max-width: 699px) {
   #nutritionDetailBody #solverFixedTable tbody tr {
     gap: .2rem;
     padding: .45rem .55rem;
@@ -2191,7 +2191,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   border: 1px solid var(--ag-border);
 }
 
-@media (width <= 699px) {
+@media (max-width: 699px) {
   #nutritionOverview .nutrition-toolbar {
     position: static;
     min-height: 44px;
@@ -2290,7 +2290,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   font-weight: var(--ag-type-weight-550);
 }
 
-@media (width <= 380px) {
+@media (max-width: 380px) {
   .nutrition-report-section {
     padding: .35rem;
   }
@@ -2407,7 +2407,7 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
   overflow-wrap: anywhere;
 }
 
-@media (width <= 600px) {
+@media (max-width: 600px) {
   #nutritionDetailPanel .nutrition-report-table[data-farmer-nutrient-comparison] {
     display: block;
     min-width: 0;

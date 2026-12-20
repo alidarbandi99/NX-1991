@@ -67,6 +67,12 @@ def _payload(api_client):
     }
 
 
+def _preparation(client, payload):
+    response = client.post("/stock-solutions/plan", json={k: payload[k] for k in ("recipe", "settings")})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
 def _volume_request(api_client, payload, key="session_preview"):
     # The former coupling must still be rejected. Only explicit numeric volumes
     # and industrial observations enter the independent diagnostic endpoint.
@@ -75,6 +81,16 @@ def _volume_request(api_client, payload, key="session_preview"):
     assert rejected.status_code == 422
     assert any(e["loc"][-1] == key and e["type"] == "extra_forbidden" for e in rejected.json()["detail"])
     program = payload.get("test_program", {"carrier_liters": 980, "doses": {"A": 10, "B": 10}})
+    initial = payload[key].get("initial", payload[key])
+    if initial.get("mode_settings", {}).get("ec_adjustment"):
+        final = _preparation(api_client, payload)["final_solution"]
+        water = dict(final["water_elements_mg_per_l"])
+        if payload["recipe"].get("osmosis_percent") == 100:
+            water.setdefault("K", 0.0)
+        program = {**program, "reference_ec_at_25_mS_cm": final["ec"]["ec_mS_per_cm"]["25.0"],
+                   "evidence": {"version": 1, "water_verified": not final["water_calculation_provisional"],
+                                "coverage_complete": not final["ec"]["coverage"]["ignored_ions"],
+                                "water": water, "fertilizer": final["fertilizer_elements_mg_per_l"]}}
     return api_client.post("/stock-solutions/industrial-runtime/volume-review",
                            json={"program": program, "review": payload[key]})
 
@@ -646,7 +662,7 @@ def test_bounded_ec_adjustment_preserves_ratio_and_limits(api_client):
     assert correction["multiplier"] == pytest.approx(1.05)
     assert correction["corrected_flow_l_per_h"] == pytest.approx({"A": 10.5, "B": 10.5})
     assert correction["pump_setpoints"]["A"]["value"] == pytest.approx(5.25)
-    nominal = api_client.post("/stock-solutions/plan", json=payload).json()["final_solution"]
+    nominal = _preparation(api_client, payload)["final_solution"]
     delivered = correction["estimated_solution"]
     expected_k = (
         (nominal["water_elements_mg_per_l"].get("K", 0) + 1.05 * nominal["fertilizer_elements_mg_per_l"]["K"])
@@ -654,7 +670,11 @@ def test_bounded_ec_adjustment_preserves_ratio_and_limits(api_client):
         / 1001
     )
     assert delivered["elements_mg_per_l"]["K"] == pytest.approx(expected_k)
-    assert delivered["ec"]["ec_mS_per_cm"]["25.0"] > nominal["ec"]["ec_mS_per_cm"]["25.0"]
+    rebuilt = api_client.post("/calculate", json={**payload["recipe"], "liters": 1001,
+        "fertilizers": [{**row, "grams": row["grams"] * correction["multiplier"]} for row in payload["recipe"]["fertilizers"]]})
+    assert rebuilt.status_code == 200, rebuilt.text
+    assert rebuilt.json()["elements_mg_per_l"]["K"] == pytest.approx(expected_k)
+    assert rebuilt.json()["ec"]["ec_mS_per_cm"]["25.0"] > nominal["ec"]["ec_mS_per_cm"]["25.0"]
     assert result["mode_review"]["automatic_correction_allowed"]
     settings["max_channel_skew_s"] = 0.2
     settings["mode_settings"]["ec_reading"]["sampled_at_s"] = 99.5
@@ -1819,10 +1839,8 @@ def _c13_ec_payload(api_client):
 
 def test_c13_5_ec_compares_recipe_estimate_and_rejects_unknown_water_for_correction(api_client):
     payload = _c13_ec_payload(api_client)
-    response = api_client.post("/stock-solutions/plan", json=payload)
-    assert response.status_code == 200, response.text
-    result = response.json()
-    ec = result["session_preview"]["mode_review"]["ec"]
+    result = _preparation(api_client, payload)
+    ec = _preview(api_client, payload)["mode_review"]["ec"]
     assert ec["expected_estimate_mS_cm"] == result["final_solution"]["ec"]["ec_mS_per_cm"]["25.0"]
     assert ec["comparable"] and ec["estimate_not_measurement"]
     assert not ec["water_calculation_provisional"]
@@ -1874,10 +1892,8 @@ def test_c13_7_projected_total_dose_and_each_channel_inventory(api_client):
 def test_c13_integrated_feedback_preserves_recipe_and_stops_on_lost_evidence(api_client):
     payload = _c13_ec_payload(api_client)
     settings = payload["session_preview"]
-    response = api_client.post("/stock-solutions/plan", json=payload)
-    assert response.status_code == 200, response.text
-    original = response.json()
-    first = original["session_preview"]
+    original = _preparation(api_client, payload)
+    first = _preview(api_client, payload)
     assert not first["stop_required"], first
     correction = first["mode_review"]["ec_adjustment"]
     assert correction["corrected_flow_l_per_h"] == pytest.approx({"A": 10.5, "B": 10.5})
@@ -1889,13 +1905,11 @@ def test_c13_integrated_feedback_preserves_recipe_and_stops_on_lost_evidence(api
     assert changed["mode_review"]["ec_adjustment"]["corrected_flow_l_per_h"] == pytest.approx({"A": 21, "B": 21})
     assert changed["feedback"]["preparation_fingerprint"] == first["feedback"]["preparation_fingerprint"]
     settings["samples"]["main"]["raw"] = 0
-    stopped = api_client.post("/stock-solutions/plan", json=payload)
-    assert stopped.status_code == 200, stopped.text
-    result = stopped.json()
-    assert result["final_solution"] == original["final_solution"]
-    assert result["session_preview"]["stop_required"]
-    assert not result["session_preview"]["mode_review"]["pump_setpoints"]
-    assert not result["session_preview"]["hardware_command"]
+    result = _preview(api_client, payload)
+    assert _preparation(api_client, payload)["final_solution"] == original["final_solution"]
+    assert result["stop_required"]
+    assert not result["mode_review"]["pump_setpoints"]
+    assert not result["hardware_command"]
 
 
 def test_c14_1_no_carrier_flow_cancels_proposal_and_latches(api_client):
@@ -2249,10 +2263,12 @@ def test_c16_temperature_specific_ec_uses_shared_inventory_model(api_client):
     mode = {"industrial_review": True}
     payload["session_preview"]["mode_settings"] = mode
     mode["temperature_reading"] = {"sampled_at_s": 100, "quality": "good", "value": 30, "unit": "°C"}
-    response = api_client.post("/stock-solutions/plan", json=payload)
-    assert response.status_code == 200, response.text
-    plan = response.json()
-    temperature = plan["session_preview"]["mode_review"]["water_temperature"]
+    plan = _preparation(api_client, payload)
+    from horticalc.nutrition.ec import compute_ec as inventory_ec
+    estimate = inventory_ec(plan["final_solution"]["ions_mmol_per_l"], temps_c=(30,))["ec_mS_per_cm"]["30.0"]
+    payload["test_program"] = {"carrier_liters": 980, "doses": {"A": 10, "B": 10},
+                               "temperature_estimates": {"30.0": estimate}}
+    temperature = _preview(api_client, payload)["mode_review"]["water_temperature"]
     expected = compute_ec(plan["final_solution"]["ions_mmol_per_l"], temps_c=(30,))["ec_mS_per_cm"]["30.0"]
     assert temperature["status"] == "estimated"
     assert temperature["estimated_ec_mS_cm"] == pytest.approx(expected)
@@ -2310,6 +2326,15 @@ def test_c16_accepts_reconciled_upstream_acid_inventory_without_second_dose(api_
     payload["settings"] = plan["settings"]
     payload["session_preview"]["main_flow_basis"] = "final"
     payload["session_preview"]["mode_settings"] = {"industrial_review": True}
+    accounting = plan["delivery"]["acid_accounting"]
+    balance = plan["final_solution"]["contribution_balance"]
+    assert not accounting["requires_review"]
+    source = balance["material_sources"][name]
+    assert source["role"] == "ph_adjuster" and source["dose_unit"] == "mL"
+    payload["test_program"] = {"carrier_liters": 0, "doses": {"direct": 1000},
+        "acid_inventory": {"version": 1, "name": name, "dose_ml": source["dose"],
+        "expected_ml": accounting["rows"][0]["expected_ml"], "balanced": balance["balanced"],
+        "contributions": source["contribution_mg_per_l"]}}
     report = _preview(api_client, payload)
     handoff = report["mode_review"]["industrial_readiness"]["acid_handoff"]
     assert handoff["status"] == "upstream_inventory_reconciled"
@@ -2410,6 +2435,14 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
     validated = api_client.post("/stock-solutions/equipment-profile/validate", json=profile)
     assert validated.status_code == 200, validated.text
     session["profile_fingerprint"] = validated.json()["fingerprint"]
+    from horticalc.snapshot_identity import snapshot_fingerprint
+    assert snapshot_fingerprint({k:v for k,v in receipt.items() if k != "fingerprint"}) == receipt["fingerprint"]
+    numeric = {k: receipt[k] for k in ("schema_version", "preparation_fingerprint", "status", "product",
+        "product_name", "target_ph", "carrier_liters", "final_liters", "upstream_dose_liters",
+        "independent_dose_liters", "route", "hardware_command", "execution_authorized")}
+    payload["test_program"] = {"carrier_liters": receipt["carrier_liters"], "doses": {"A": 10, "B": 10},
+                               "acid_receipt": numeric}
+    receipt = {**numeric, "fingerprint": snapshot_fingerprint(numeric)}
     session["acid_receipt_fingerprint"] = receipt["fingerprint"]
     session["max_channel_skew_s"] = 1
     session["mode_settings"] = {
@@ -2439,9 +2472,9 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
         "acknowledgement_timeout_s": 2,
     }
     trace_payload["session_trace"] = trace
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    simulated = response.json()["session_trace"]
+    simulated = response.json()
     issued = simulated["pending_proposal"]
     assert issued["kind"] == "acid_capacity_simulation"
     assert set(issued["setpoint_estimates"]) == {"C"}
@@ -2458,9 +2491,9 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
         },
     }
     trace["steps"] = [step]
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    simulated = response.json()["session_trace"]
+    simulated = response.json()
     assert not simulated["stop_latched"], simulated
     assert simulated["history"][1]["acknowledgement"] == "acknowledged"
     assert not simulated["hardware_command"]
@@ -2468,17 +2501,17 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
     assert not acknowledged_capacity["plc_acknowledged"]
     assert acknowledged_capacity["simulated_acknowledgement"] == "acknowledged"
     step["acknowledgement"]["fingerprint"] = "0" * 64
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    rejected = response.json()["session_trace"]
+    rejected = response.json()
     assert rejected["stop_latched"]
     assert rejected["pending_proposal"] is None
     assert "acknowledgement_mismatch_or_expired" in rejected["history"][1]["report"]["stop_reasons"]
     step.pop("acknowledgement")
     step["evaluated_at_s"] = 103
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    expired = response.json()["session_trace"]
+    expired = response.json()
     assert expired["stop_latched"]
     assert expired["pending_proposal"] is None
     assert "acknowledgement_timeout" in expired["history"][1]["report"]["stop_reasons"]
@@ -2536,9 +2569,9 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
         "outlet_maximum_ph": 9,
     }
     trace["steps"] = []
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    feedback_trace = response.json()["session_trace"]
+    feedback_trace = response.json()
     issued = feedback_trace["pending_proposal"]
     assert issued["kind"] == "acid_feedback_simulation", feedback_trace
     assert issued["acid_feedback"]["fraction"] == pytest.approx(0.2)
@@ -2554,9 +2587,9 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
         },
     }
     trace["steps"] = [first_step]
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    waiting = response.json()["session_trace"]
+    waiting = response.json()
     assert not waiting["stop_latched"], waiting
     assert waiting["pending_proposal"] is None
     assert waiting["history"][1]["report"]["mode_review"]["acid_feedback"]["status"] == "waiting_for_fresh_mixed_sample"
@@ -2567,9 +2600,9 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
     trace["steps"].append(
         {"evaluated_at_s": 105, "communication_ok": True, "samples": next_samples, "mode_readings": next_mode}
     )
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    fresh = response.json()["session_trace"]
+    fresh = response.json()
     assert not fresh["stop_latched"], fresh
     assert fresh["pending_proposal"]["acid_feedback"]["fraction"] == pytest.approx(0.4)
     assert fresh["acid_feedback_checkpoint"]["reserved_liters"] == pytest.approx(
@@ -2591,9 +2624,9 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
     assert row["ph_quality"] == "good"
     assert acid_report["upstream_review"]["observation_scope"] == "supplied_simulation_evidence_only"
     next_mode["ph_reading"]["value"] = 5.8
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    hold = response.json()["session_trace"]
+    hold = response.json()
     assert hold["pending_proposal"] is None
     assert hold["history"][-1]["report"]["mode_review"]["acid_feedback"]["status"] == "hold_ph_at_or_below_target"
 
@@ -2606,9 +2639,9 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
     trace["steps"][0]["mode_readings"] = deepcopy(session["mode_settings"])
     for name in (*names, "pressure", "level"):
         trace["steps"][0]["mode_readings"][name + "_reading"]["sampled_at_s"] = 102
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    changed = response.json()["session_trace"]
+    changed = response.json()
     assert changed["stop_latched"]
     assert changed["pending_proposal"] is None
     assert changed["acid_feedback_checkpoint"]["reserved_liters"] == 0
@@ -2655,9 +2688,9 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
         elif fault == "watchdog":
             fault_step["evaluated_at_s"] = 110
         trace["steps"] = [fault_step]
-        response = api_client.post("/stock-solutions/plan", json=trace_payload)
+        response = _volume_request(api_client, trace_payload, "session_trace")
         assert response.status_code == 200, response.text
-        stopped = response.json()["session_trace"]
+        stopped = response.json()
         assert stopped["stop_latched"], (fault, stopped)
         assert stopped["pending_proposal"] is None
         assert not stopped["automatic_restart_allowed"]
@@ -2687,9 +2720,9 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
         late["mode_readings"][name + "_reading"]["sampled_at_s"] = 105
     late["samples"]["C"]["raw"] = 0.001
     trace["steps"] = [first_step, late]
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    expired_flow = response.json()["session_trace"]
+    expired_flow = response.json()
     assert expired_flow["stop_latched"]
     assert (
         "acid_protection_flow_without_active_simulated_interval"
@@ -2701,9 +2734,9 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
     recovery.pop("acknowledgement")
     recovery["evaluated_at_s"] = 103
     trace["steps"] = [{"evaluated_at_s": 102, "communication_ok": False, "samples": session["samples"]}, recovery]
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    recovered = response.json()["session_trace"]
+    recovered = response.json()
     assert recovered["stop_latched"]
     assert recovered["pending_proposal"] is None
     assert recovered["history"][-1]["report"]["mode_review"]["acid_protection"]["status"] == "stop_required"
@@ -2714,9 +2747,9 @@ def test_c16_acid_capacity_uses_received_dose_and_carrier_observation(api_client
     disconnected["communication_ok"] = False
     trace["initial"] = disconnected
     trace["steps"] = [recovery]
-    response = api_client.post("/stock-solutions/plan", json=trace_payload)
+    response = _volume_request(api_client, trace_payload, "session_trace")
     assert response.status_code == 200, response.text
-    disconnected_report = response.json()["session_trace"]
+    disconnected_report = response.json()
     assert disconnected_report["stop_latched"]
     assert all(row["observed_liters"] is None for row in disconnected_report["acid_report"]["rows"])
 

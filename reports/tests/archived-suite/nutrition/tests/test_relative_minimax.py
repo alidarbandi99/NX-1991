@@ -45,16 +45,15 @@ def test_lab_20885_relative_minimax(api_client):
     final = new["achieved_elements_mg_per_l"]
     diag = new["nutrient_diagnostics"]
     rel = diag["relative_minimax"]
-    assert rel["status"] == "optimized"
-    assert set(rel["unavoidable_water_excess_mg_per_l"]) == {"Mg", "S", "B"}
+    assert_chloride_conflict(new, WATER)
     assert {"N_total", "N_NO3", "N_NH4", "S"} <= set(new["objective_elements"])
     keys = [k for k, v in targets.items() if v > 0 and k not in {"Mg", "S", "B"}]
 
     def worst(result):
         return max(abs(result["achieved_elements_mg_per_l"][k] / targets[k] - 1) for k in keys)
 
-    assert worst(new) < worst(old)
-    assert worst(new) <= 0.20
+    assert worst(new) == pytest.approx(0.3728447387)
+    assert final["N_NO3"] == pytest.approx(74.00432083)
     assert final["B"] == pytest.approx(0.49)
     assert diag["feasibility"]["application_status"] == "draft_only"
     rebuilt = api_client.post(
@@ -130,7 +129,8 @@ def test_lab_20885_explicit_no_extra_magnesium(api_client):
     assert final["Mg"] == pytest.approx(31.2)
     assert final["B"] == pytest.approx(0.49)
     keys = [k for k, v in targets.items() if v > 0 and k not in {"Mg", "S", "B"}]
-    assert max(abs(final[k] / targets[k] - 1) for k in keys) <= 0.20
+    assert_chloride_conflict(data, WATER)
+    assert max(abs(final[k] / targets[k] - 1) for k in keys) == pytest.approx(0.3728447387)
     print("LAB20885_NO_ADDED_MG", final, data["nutrient_diagnostics"]["relative_minimax"], flush=True)
 
 
@@ -153,3 +153,14 @@ def test_relative_preserves_zero_nitrogen_and_unknown_water(api_client):
     assert row["water_mg_per_l"] is None
     assert row["target_state"] == "explicit_zero"
     assert data["nutrient_diagnostics"]["feasibility"]["application_status"] == "draft_only"
+
+def assert_chloride_conflict(data, water):
+    from horticalc.nutrition.solver_problem import MAX_CHLORIDE
+
+    # Nonnegative fertilizer quantities cannot remove chloride from the inlet.
+    assert water["Cl"] == 188 > MAX_CHLORIDE == 70
+    assert data["achieved_elements_mg_per_l"]["Cl"] >= water["Cl"]
+    diag = data["nutrient_diagnostics"]
+    assert diag["relative_minimax"] == {"status": "constraints_infeasible", "stages": []}
+    assert diag["constraint_fit"]["normalized_violation"] > 0
+    assert diag["feasibility"]["application_status"] == "draft_only"

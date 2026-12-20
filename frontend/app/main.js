@@ -18,7 +18,7 @@ const startupSurfaces = [document.querySelector(".app-shell"), document.getEleme
 function showStartupSurfaces() {
   i18n.applyDomTranslations();
   for (const surface of startupSurfaces) {
-    surface.inert = false;
+    surface.removeAttribute("inert");
     surface.setAttribute("aria-busy", "true");
     surface.hidden = false;
   }
@@ -38,7 +38,7 @@ function queueStartupControl(event) {
 function finishStartupSurfaces() {
   for (const surface of startupSurfaces) {
     surface.hidden = false;
-    surface.inert = false;
+    surface.removeAttribute("inert");
     surface.removeAttribute("aria-busy");
   }
   startupPreviewVisible = false;

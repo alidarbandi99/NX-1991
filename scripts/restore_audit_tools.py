@@ -152,6 +152,24 @@ def git(*args: str, root: Path = ROOT) -> bytes:
     return subprocess.check_output(["git", "-C", str(root), *args])
 
 
+MIGRATED = {
+    "scripts/audit_nutrition_architecture.py": "f310fee6b8f9cb5ad8ad90d870553215aa97d95e",
+    "scripts/browser_catalogue_migration_smoke.cjs": "779d9d04fbb97661405bbb520c90f7c8a9e12ce3",
+    "scripts/climate_detail_smoke.cjs": "f0072ae5a932d5ec7c444ec7ad4d05d13eb6f831",
+    "scripts/frontend_smoke.cjs": "047f45733b91186ef10d00fdf1992ae46a30333d",
+    "scripts/greenhouse_catalogue_smoke.cjs": "63f86543ffe3e611c770b3354c67414284c3fd96",
+    "scripts/manual_acid_smoke.cjs": "ee929f59a6885c7b6024806307ad0858269da869",
+    "scripts/module_surfaces_smoke.cjs": "1519ab0b7d4fcf80a283f6076720ad1e6e8379c8",
+    "scripts/nutrition_detail_smoke.cjs": "761953d88a08e42d8097b77ecf9e3d9cccb9c2ba",
+    "scripts/nutrition_farmer_journeys.cjs": "1b9f2e521ef92bf98565198f37f96cafa4094f9e",
+    "scripts/nutrition_manual_e2e_smoke.cjs": "f4d502f2dd9bbf834ce616a08cc106fbe80b494a",
+    "scripts/science_workspace_smoke.cjs": "207a189bcb7ea51213cccb2a03a8a1ec541df0f2",
+    "scripts/state_smoke.cjs": "f7bd77768b49978e7a1d44e393ef22006afe5648",
+    "scripts/step07_lab_smoke.cjs": "e5b566d8e9c8c7cc58cb4941c2eb7083bdd002c6",
+    "scripts/tissue_workspace_smoke.cjs": "6973ad22d9b1ccaa01c8ea92b71a44a0060376b9"
+}
+
+
 def restore(source: Path | None = None) -> None:
     missing = []
     for name, digest in FILES.items():
@@ -162,7 +180,7 @@ def restore(source: Path | None = None) -> None:
         if path.is_symlink() or not path.is_file():
             raise RuntimeError(f"Unsafe development tool path: {name}")
         actual = blob_id(path.read_bytes())
-        if actual == digest:
+        if actual in (digest, MIGRATED.get(name)):
             continue
         if actual == PREVIOUS.get(name) or (
             name == "scripts/architecture-manager/ownership.json"
@@ -199,6 +217,15 @@ def restore(source: Path | None = None) -> None:
         path = ROOT / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
+    patch = ROOT / "reports/tests/archived-suite/V33-tool-migrations.patch"
+    for name, expected in MIGRATED.items():
+        path = ROOT / name
+        if blob_id(path.read_bytes()) == expected:
+            continue
+        subprocess.run(["git", "apply", "--include=" + name, "-"], cwd=ROOT,
+                       input=patch.read_bytes(), check=True)
+        if blob_id(path.read_bytes()) != expected:
+            raise RuntimeError(f"Migration checksum mismatch: {name}")
     if os.name != "nt":
         for name in EXECUTABLES:
             path = ROOT / name

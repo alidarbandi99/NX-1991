@@ -46,6 +46,6 @@ def test_feasible_constraints_do_not_certify_the_emitted_candidate():
         {"K": {"minimum": 95, "maximum": 105}},
     )
 
-    assert result["status"] == "feasible"
+    assert result["status"] == "targets_missed"
     assert result["application_status"] == "draft_only"
     assert result["constraint_checks"]["K"]["status"] == "outside"

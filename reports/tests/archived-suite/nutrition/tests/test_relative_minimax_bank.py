@@ -38,7 +38,11 @@ def test_active_formula_bank_relative_dose_reconstruction(api_client, water):
         assert response.status_code == 200, (path.name, response.text)
         data = response.json()
         assert data["targets_mg_per_l"] == targets, path.name
-        assert data["nutrient_diagnostics"]["relative_minimax"]["status"] == "optimized", path.name
+        if water.get("Cl") == 188:
+            from tests.test_relative_minimax import assert_chloride_conflict
+            assert_chloride_conflict(data, water)
+        else:
+            assert data["nutrient_diagnostics"]["relative_minimax"]["status"] == "optimized", path.name
         assert all(math.isfinite(x["grams"]) and x["grams"] >= 0 for x in data["fertilizers"]), path.name
         rebuilt = api_client.post(
             "/calculate",

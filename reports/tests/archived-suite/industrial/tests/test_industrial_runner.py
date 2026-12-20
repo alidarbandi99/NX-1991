@@ -182,9 +182,8 @@ def test_rtu_observation_session_reuses_stock_service(api_client, tmp_path):
     from tests.test_injection_session import _payload
 
     payload = _payload(api_client)
-    initial = api_client.post("/stock-solutions/plan", json=payload)
-    assert initial.status_code == 200, initial.text
-    report = initial.json()["session_preview"]
+    from tests.test_injection_session import _preview
+    report = _preview(api_client, payload)
     assert not report["stop_required"], report
     fingerprint = report["targets"]["controller_draft"]["preparation_fingerprint"]
     settings = payload.pop("session_preview")
@@ -227,7 +226,7 @@ def test_rtu_observation_session_reuses_stock_service(api_client, tmp_path):
         {
             "schema_version": 1,
             "endpoint": _probe_config(os.ttyname(slave))["rtu"],
-            "stock_request": payload,
+            "program": {"carrier_liters": 980, "doses": {"A": 10, "B": 10}},
             "settings": settings,
             "preparation_fingerprint": fingerprint,
             "instrumentation": {"flow_headers": headers, "process_headers": {}, "process": {}},
@@ -246,9 +245,9 @@ def test_rtu_observation_session_reuses_stock_service(api_client, tmp_path):
         }
     )
     wrong = ModbusTCP("127.0.0.1", 1, 7, 1)
-    session = LocalInjectionSession(wrong, config.mailbox, fingerprint, config.settings.profile_fingerprint)
+    session = LocalInjectionSession(wrong, fingerprint, config.settings.profile_fingerprint, journal=tmp_path / "wrong.jsonl")
     with pytest.raises(ValueError, match="Transport endpoint differs"):
-        session.step(initial.json(), config.settings)
+        session.step(config.program.balance(), config.settings)
     worker = threading.Thread(target=peer, daemon=True)
     worker.start()
     results = []
@@ -734,12 +733,12 @@ def test_c13_daily_legacy_counter_uses_flow_sample_time_not_export_cycle(tmp_pat
 
 def test_c14_terminal_clock_regression_preserves_verified_journal(api_client, tmp_path, monkeypatch):
     from horticalc.industrial.industrial_session import LocalInjectionSession
-    from horticalc.industrial.injection_session import SessionPreviewSettings
+    from horticalc.industrial.volume_session import SessionPreviewSettings
     from tests.test_injection_session import _payload
 
     settings = SessionPreviewSettings.model_validate(_payload(api_client)["session_preview"])
     journal = tmp_path / "clock-regression.jsonl"
-    session = LocalInjectionSession(None, None, "a" * 64, "b" * 64, journal=journal)
+    session = LocalInjectionSession(None, "a" * 64, "b" * 64, journal=journal)
     session._journal_loaded = True
     session._last_observed_at = 100
     session._record(
@@ -765,7 +764,7 @@ def test_c14_terminal_clock_regression_preserves_verified_journal(api_client, tm
     assert records[-1]["interruption_wall_at_s"] == 99
     assert records[-1]["interruption_clock_regressed"] is True
     assert records[-1]["previous_record_fingerprint"] == records[0]["record_fingerprint"]
-    assert session.dispatcher.latched
+    assert session.latched
     assert not records[-1]["automatic_restart_allowed"]
     output = io.StringIO()
     export_session_csv(journal, output)
@@ -775,14 +774,14 @@ def test_c14_terminal_clock_regression_preserves_verified_journal(api_client, tm
 def _c14_local_fixture(api_client, tmp_path):
     from horticalc.industrial.industrial_session import LocalInjectionSession
     from horticalc.industrial.injection_equipment import LiveInstrumentation
-    from horticalc.industrial.injection_session import SessionPreviewSettings
+    from horticalc.industrial.volume_session import SessionPreviewSettings
     from tests.test_injection_session import _payload
 
     payload = _payload(api_client)
-    response = api_client.post("/stock-solutions/plan", json=payload)
-    assert response.status_code == 200, response.text
-    plan = response.json()
-    fingerprint = plan["session_preview"]["targets"]["controller_draft"]["preparation_fingerprint"]
+    from tests.test_injection_session import _preview
+    from horticalc.industrial.volume_review import VolumeProgram
+    plan = VolumeProgram(carrier_liters=980, doses={"A": 10, "B": 10}).balance()
+    fingerprint = _preview(api_client, payload)["targets"]["controller_draft"]["preparation_fingerprint"]
     settings = payload["session_preview"]
     settings.update(samples={}, counter_baselines={}, previous_counters={})
     profile = settings["profile"]
@@ -812,11 +811,8 @@ def _c14_local_fixture(api_client, tmp_path):
     journal = tmp_path / "c14-second-audit.jsonl"
 
     def new_session():
-        from tests.test_industrial_modbus import _mailbox
-
         return LocalInjectionSession(
             transport,
-            _mailbox(),
             fingerprint,
             settings.profile_fingerprint,
             instrumentation=instruments,
@@ -836,7 +832,7 @@ def test_c14_default_watchdog_latches_before_next_scan(api_client, tmp_path):
     with pytest.raises(ModbusError, match="watchdog expired"):
         session.step(plan, settings)
     assert len(calls) == 3
-    assert session.dispatcher.latched
+    assert session.latched
     records = [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()]
     assert [row["event"] for row in records] == ["observed", "observation_interrupted"]
     with pytest.raises(ValueError, match="cannot be resumed"):
@@ -872,7 +868,7 @@ def test_c14_scan_deadline_rejects_before_any_observed_record(api_client, tmp_pa
     assert len(calls) == 3
     records = [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()]
     assert [row["event"] for row in records] == ["observation_interrupted"]
-    assert session.dispatcher.latched
+    assert session.latched
     assert records[0]["last_verified_observed_at_s"] is None
 
 

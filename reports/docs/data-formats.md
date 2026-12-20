@@ -7,8 +7,8 @@ language never rename stored keys or change the physical value.
 
 Shipped data is read from:
 
-- `data/nutrition/fertilizers.csv` and `data/molar_masses.yml`;
-- `data/water_profiles/*.yml` and `data/nutrient_solutions/*.yml`;
+- `data/nutrition/fertilizers.csv` and `data/nutrition/molar_masses.yml`;
+- user-provided water profiles (no bundled defaults) and `data/nutrient_solutions/*.yml`;
 - `recipes/*.yml`.
 
 User edits are written below `user/`: fertilizer overrides and disabled names,
@@ -131,7 +131,7 @@ stock solubility. Missing evidence remains explicitly unresolved.
 ### Stock preparation attachment
 
 Recipes may contain an optional `stock_solution` object. Its validated schema
-is `StockSettings` in `src/horticalc/industrial/stock_solutions.py`. Optional
+is `StockSettings` in `src/horticalc/nutrition/stock_solutions.py`. Optional
 `temperature_min_c`, `temperature_c` and `temperature_max_c` fields on each
 tank are ordered liquid temperatures. Operational plans use the default
 `temperature_policy: fixed_25` regardless of previously recorded temperatures;
@@ -235,7 +235,7 @@ the source for its values.
 Calculator JSON groups the full solution, fertilizer-only contribution, and
 water-only contribution into elemental, oxide, ion, ion-balance, and EC data.
 It also returns NPK metrics, Sluijsmann, batch liters, and RO-water proportion.
-The authoritative mapping is `CalcResult.to_dict()` in `src/horticalc/core.py`.
+The authoritative mapping is `CalcResult.to_dict()` in `src/horticalc/nutrition/core.py`.
 
 Solver JSON returns the actual solver model, fertilizer doses,
 `objective_elements`, target and achieved concentrations, residuals, and

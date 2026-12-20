@@ -1,0 +1,449 @@
+--- a/scripts/audit_nutrition_architecture.py
++++ b/scripts/audit_nutrition_architecture.py
+@@ -32,7 +32,7 @@
+     r"main\.js|panel\.js|platform_layout\.js|report_visuals\.js|scaling\.js|"
+     r"settings(?:_backup|_overview)?\.js|shell\.js|typography\.js|water\.js|"
+     r"fertilizer_labels|fa_formula_names|preparation_labels|"
+-    r"api\.js|request_gate\.js|runtime/client\.js|combobox\.js|form_draft\.js|inventory_controls\.js|"
++    r"api\.js|request_gate\.js|runtime/client\.js|combobox\.js|soil_workspace|tissue_request|form_draft\.js|inventory_controls\.js|"
+     r"crop_suggestions\.js|solver_lab_view\.js|api_v1\.js|runtime/json\.js|download\.js|notifications\.js|workspace_help\.js|"
+     r"locale_columns\.js|dom_bindings\.js|paths\.py)"
+ )
+@@ -2417,14 +2417,14 @@
+ 
+ 
+ CONTROLLER_SCOPE = re.compile(
+-    r"^frontend/app/(?:(?:nutrition|industrial)/[^/]+|(?:nutrition|solver|stock|industrial|injection|farmer|acid_|"
++    r"^frontend/app/(?:(?:nutrition|industrial|settings)/[^/]+|(?:nutrition|solver|stock|industrial|injection|farmer|acid_|"
+     r"calculator|equipment_profile|sensor_monitor|flowmeter|ble_gateway|virtual_wired|"
+     r"browser_catalogue_storage|inventory_controls|solution_chemistry|"
+     r"fertilizer_)[^/]*|water|history|profiles|editor|main)\.js$"
+ )
+ HTTP_METHODS = {"getJson": "GET", "postJson": "POST", "putJson": "PUT", "deleteJson": "DELETE"}
+ JS_API_EXPORT = re.compile(r"(?m)^export\s+(?:(?:async\s+)?function|const)\s+([\w$]+)\b")
+-JS_API_CALL = re.compile(r"\bapi\.([A-Za-z_$][\w$]*)\s*\(")
++JS_API_CALL = re.compile(r"\b(?:api|nutritionRequests|preferencesApi)\.([A-Za-z_$][\w$]*)\s*\(")
+ JS_LITERAL_HTTP = re.compile(
+     r"""\b(getJson|postJson|putJson|deleteJson|fetch|request)\s*\(\s*(["'\x60])(/[^"'\x60\n]+)\2"""
+ )
+@@ -2438,9 +2438,9 @@
+         path = re.sub(r"\$\{encodeURIComponent\(\w+\)\}", "{}", path)
+         return re.sub(r"\{[^{}]+\}", "{}", path)
+ 
+-    for relative in ("api/app.py", "api/industrial/__init__.py", "api/nutrition/__init__.py"):
++    for relative in sorted(p.relative_to(root).as_posix() for p in (root / "api").rglob("*.py")):
+         tree = ast.parse((root / relative).read_text(encoding="utf-8"))
+-        for node in tree.body:
++        for node in ast.walk(tree):
+             if not isinstance(node, FUNCTIONS):
+                 continue
+             for decorator in node.decorator_list:
+@@ -2513,6 +2513,13 @@
+         path = facade.parent / module
+         collect(path, path.read_text(encoding="utf-8") if path.is_file() else "", exposed)
+ 
++    # Domain clients are consumed directly. Keep their namespaces separate.
++    for client in sorted(facade.parent.glob("*/api_v1.js")):
++        if client.relative_to(root).as_posix() in adapter_paths:
++            continue
++        source = client.read_text(encoding="utf-8")
++        collect(client, source, {m[1]: client.parent.name + "." + m[1] for m in JS_API_EXPORT.finditer(source)})
++
+     files, calls, raw, factories = [], [], [], []
+     for path in js_paths:
+         relative = path.relative_to(root).as_posix()
+@@ -2520,8 +2527,14 @@
+             continue
+         files.append(relative)
+         source = path.read_text(encoding="utf-8")
++        if "persistPreferences: preferencesApi.persistPreferences" in source:
++            source = re.sub(r"(?<![.\w])persistPreferences\(", "preferencesApi.persistPreferences(", source)
+         for match in JS_API_CALL.finditer(source):
++
+             name = match[1]
++            scoped = path.parent.name + "." + name
++            if scoped in methods:
++                name = scoped
+             routes = methods.get(name, [])
+             calls.append(
+                 {
+--- a/scripts/browser_catalogue_migration_smoke.cjs
++++ b/scripts/browser_catalogue_migration_smoke.cjs
+@@ -4,8 +4,8 @@
+ 
+ async function waitForScientificWorkspace(page) {
+   await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
+-  const entry = page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="solver"]');
+-  if (await entry.isVisible()) await entry.click();
++  const entry = page.locator('#homeDashboard [data-dashboard-route="solver"]:visible');
++  await entry.first().click(); await page.locator("#solverAllowedFertilizers [role=option]").first().waitFor({state:"attached"});
+ }
+ 
+ const executablePath = process.env.HORTICALC_BROWSER_PATH || [
+--- a/scripts/climate_detail_smoke.cjs
++++ b/scripts/climate_detail_smoke.cjs
+@@ -31,7 +31,7 @@
+   const page=dialog.page();
+   const quick = page.locator("#climateQuickEdit");
+   if (await quick.isVisible()) {
+-    await page.keyboard.press("Escape");
++    await quick.locator(":scope > button").click();
+     await quick.waitFor({state:"hidden"});
+   }
+   if (await dialog.isVisible()) {
+@@ -52,7 +52,7 @@
+     assert.equal(await page.locator("#climateV4").isVisible(),false);
+     assert.equal(await dialog.isVisible(),true);
+     assert.equal(await page.locator("dialog[open]").count(),1);
+-    assert.ok(await quick.evaluate(el => el.matches(":modal") && el.offsetHeight <= globalThis.innerHeight*.65+1));
++    assert.ok(await quick.evaluate(el => (CSS.supports("selector(:modal)") ? el.matches(":modal") : el.open && el.contains(document.activeElement)) && el.offsetHeight <= globalThis.innerHeight*.65+1));
+     checked.push(group + ":" + detail);
+     return quick;
+   }
+@@ -339,8 +339,9 @@
+     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+     await page.locator('#mobileModules [data-dashboard-route="climate"]').click();
+     await page.locator('#climateV4 [data-cl-action="readings"]').click();
+-    assert.equal(await page.locator('#climateDetailPanel input[aria-label="air_temp_c"]').inputValue(),"25");
++    assert.equal(await page.locator('#climateDetailPanel input[aria-label="air_temp_c"]').inputValue(),"");
+     assert.equal(await page.locator("#climateDetailPanel label[data-cs-field]:visible").count(),13);
++    await page.locator('#climateDetailPanel input[aria-label="air_temp_c"]').fill("25");
+     await page.locator("#climateResetSettings").click();
+     assert.equal(await page.locator('#climateDetailPanel input[aria-label="air_temp_c"]').inputValue(),"");
+     await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
+--- a/scripts/frontend_smoke.cjs
++++ b/scripts/frontend_smoke.cjs
+@@ -641,12 +641,12 @@
+       assert.equal(await cold.locator("#calculatorMode").isVisible(), false);
+       assert.equal(await cold.locator(".app-rail").isVisible(), false);
+       assert.equal(await cold.locator("#homeDashboard").isVisible(), false);
+-      assert.equal(await cold.locator(".app-shell").getAttribute("data-workspace"), "dashboard");
++      assert.equal(await cold.locator(".app-shell").getAttribute("data-workspace"), "workspace-directory");
+       unblock();
+-      await cold.locator("html[data-startup-preview]").waitFor({ state: "attached" });
++      await cold.locator(".app-shell:not([inert])").waitFor({state:"visible"});
+       await cold.locator("#homeDashboard").waitFor({ state: "visible" });
+-      assert.equal(await cold.locator(".app-shell").evaluate(el => el.inert), false);
+-      assert.equal(await cold.locator("#appStartup").isVisible(), true);
++      assert.equal(await cold.locator(".app-shell").evaluate(el => el.hasAttribute("inert")), false);
++      assert.equal(await cold.locator("#appStartup").isVisible(), false);
+       assert.equal(await cold.locator("#apiStatus").getAttribute("data-state"), "loading");
+       // The dashboard must respond even with the engine's real preferences request held.
+       await cold.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+@@ -656,7 +656,7 @@
+       await cold.locator("#homeDashboard").waitFor({ state: "visible" });
+       releasePreferences();
+       await cold.locator("#appStartup").waitFor({ state: "hidden" });
+-      assert.equal(await cold.locator(".app-shell").evaluate(el => el.inert), false);
++      assert.equal(await cold.locator(".app-shell").evaluate(el => el.hasAttribute("inert")), false);
+       await cold.locator("#homeDashboard").waitFor({ state: "visible" });
+       assert.equal(await cold.locator("html").getAttribute("data-ui-layout"), "mobile");
+       assert.equal(await cold.locator("html").getAttribute("data-ui-platform"), "web");
+@@ -704,7 +704,7 @@
+   await page.locator("#waterLabInterpret:not([disabled])").waitFor();
+     await page.locator("#mobileAppNavigation [data-dashboard-route='home']").click();
+     await page.setViewportSize({ width: 1280, height: 900 });
+-    await page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="solver"]').click();
++    await page.locator('#mobileModules [data-route-view="nutrition"]').click();
+     await page.locator("[data-shell-view='fertilizers']").click();
+     await page.locator("#calculatorMode:not(.is-hidden)").waitFor();
+     await assertNoPageOverflow(page, "desktop calculator");
+--- a/scripts/greenhouse_catalogue_smoke.cjs
++++ b/scripts/greenhouse_catalogue_smoke.cjs
+@@ -6,8 +6,8 @@
+ const manifest = JSON.parse(fs.readFileSync(path.resolve(path.dirname(require.resolve("./greenhouse_catalogue_smoke.cjs")), "../tests/fixtures/catalogue-evidence/greenhouse_catalogue_manifest.json"), "utf8"));
+ async function waitForScientificWorkspace(page) {
+   await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
+-  const entry = page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="solver"]');
+-  if (await entry.isVisible()) await entry.click();
++  const entry = page.locator('#homeDashboard [data-dashboard-route="solver"]:visible');
++  await entry.first().click(); await page.locator("#solverAllowedFertilizers [role=option]").first().waitFor({state:"attached"});
+ }
+ 
+ const candidates = process.platform === "win32"
+--- a/scripts/manual_acid_smoke.cjs
++++ b/scripts/manual_acid_smoke.cjs
+@@ -6,8 +6,8 @@
+ 
+ async function waitForScientificWorkspace(page) {
+   await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
+-  const entry = page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="solver"]');
+-  if (await entry.isVisible()) await entry.click();
++  const entry = page.locator('#homeDashboard [data-dashboard-route="solver"]:visible');
++  await entry.first().click(); await page.locator("#solverAllowedFertilizers [role=option]").first().waitFor({state:"attached"});
+ }
+ 
+ const candidates = process.platform === "win32"
+--- a/scripts/module_surfaces_smoke.cjs
++++ b/scripts/module_surfaces_smoke.cjs
+@@ -189,7 +189,7 @@
+ async function assertNutritionAndSoilRoutes(page, locale) {
+   const nav = page.locator("#mobileAppNavigation");
+   await measuredRoute(page, nav.locator('[data-dashboard-route="modules"]'), "modules", "#mobileModules", locale + ":nutrition:modules");
+-  await measuredRoute(page, page.locator('#mobileModules [data-dashboard-route="solver"]'), "nutrition", "#nutritionOverview", locale + ":nutrition:overview");
++  await measuredRoute(page, page.locator('#mobileModules [data-route-view="nutrition"]'), "nutrition", "#nutritionOverview", locale + ":nutrition:overview");
+   await page.locator('#nutritionOverview [data-nutrition-action="history"]').click();
+   const history = page.locator('#nutritionDetailPanel[data-navigation-key="history"]');
+   await history.waitFor({ state: "visible" });
+@@ -362,7 +362,7 @@
+   await page.locator("#landAssessmentDialog").waitFor({ state: "hidden" });
+   await page.locator("#atlasMapFrame").waitFor({ state: "visible" });
+   await measuredRoute(page, nav.locator('[data-dashboard-route="modules"]'), "modules", "#mobileModules", locale + ":industrial:modules");
+-  await measuredRoute(page, page.locator('#mobileModules [data-dashboard-route="solver"]'), "nutrition", "#nutritionOverview", locale + ":industrial:nutrition");
++  await measuredRoute(page, page.locator('#mobileModules [data-route-view="nutrition"]'), "nutrition", "#nutritionOverview", locale + ":industrial:nutrition");
+   await measuredRoute(page, page.locator("#nutritionIndustrial"), "stocks", "#industrialOverview", locale + ":industrial:overview");
+   await page.locator('#industrialOverview [data-open="monitor"]').first().click();
+   assert.equal(await page.locator("#industrialOverview").isVisible(), false);
+@@ -499,6 +499,7 @@
+     await page.locator(".app-shell:not([inert])").waitFor({ state: "visible" });
+     const interactiveMs = await page.evaluate(() => Math.round(globalThis.performance.now()));
+     try {
++      await page.locator("#homeDashboard").waitFor({state:"visible"});
+       await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+       await page.locator("#mobileModules").waitFor({state:"visible"});
+       assert.equal(await page.locator("#apiStatus").getAttribute("data-state"),"loading");
+--- a/scripts/nutrition_detail_smoke.cjs
++++ b/scripts/nutrition_detail_smoke.cjs
+@@ -844,8 +844,9 @@
+     await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
+     await page.evaluate(async()=>{const {setLocale}=await import("/i18n/runtime.js");setLocale("fa",{persist:false});await document.fonts.ready;});
+     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+-    await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
++    await page.locator('#mobileModules [data-route-view="nutrition"]').click();
+     await page.setViewportSize({width:412,height:915});
++    await page.locator("#nutritionOverview").waitFor();
+     const chrome=await page.evaluate(()=>({background:globalThis.getComputedStyle(document.documentElement).backgroundColor,theme:document.querySelector('meta[name="theme-color"]').content,icon:document.querySelector('#mobileAppNavigation [data-dashboard-route="map"] use').getAttribute("href"),hero:document.querySelector(".nutrition-hero-art").getAttribute("viewBox")}));
+     assert.deepEqual(chrome,{background:"rgb(14, 21, 18)",theme:"#0E1512",icon:"#home-satellite",hero:"0 0 1920 1080"});
+     if(folder){
+--- a/scripts/nutrition_farmer_journeys.cjs
++++ b/scripts/nutrition_farmer_journeys.cjs
+@@ -296,7 +296,7 @@
+     await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
+     await page.evaluate(async()=>{const {setLocale}=await import("/i18n/runtime.js");setLocale("fa",{persist:false});await document.fonts.ready;});
+     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+-    await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
++    await page.locator('#mobileModules [data-route-view="nutrition"]').click();
+     const oldHistory=await fetchJson(page,"/solver-history");
+     // Prevent background recommendations during editing; choose the desired mode later.
+     await open("fertilizer");
+--- a/scripts/nutrition_manual_e2e_smoke.cjs
++++ b/scripts/nutrition_manual_e2e_smoke.cjs
+@@ -38,20 +38,20 @@
+     await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
+     await page.evaluate(async()=>{const {setLocale}=await import("/i18n/runtime.js");setLocale("fa",{persist:false});await document.fonts.ready;});
+     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+-    await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
++    await page.locator('#mobileModules [data-route-view="nutrition"]').click();
+     await capture("01-workspace");
+     assert.equal(await overview.locator('[data-nutrition-action="waterBank"]').count(),0);
+     await open("water");
+     await panel.locator(".nutrition-water-choose").click();
+     await page.locator('#nutritionDetailPanel[data-navigation-key="waterBank"]').waitFor({state:"visible"});
+-    assert.equal(await panel.locator("#nutritionDetailBody button").count(),1);
+-    await panel.locator('[data-water-example="agrinest_test_well.yml"]').click();
++    assert.equal(await panel.locator("#nutritionDetailBody button").count(),0);
++    await page.goBack();
+     await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+     await panel.locator("#nutritionWaterInputUnit").selectOption("mg_l");
+     const measured={Ca:56,Mg:16.8,Na:104,Cl:128,CO3:0,HCO3:220,SO4:72,NO3:12.4,P:0.011,K:3.8,Fe:0.09,Zn:0.073,Mn:0.019,Cu:0.003,B:0.32};
+     for(const [key,value] of Object.entries(measured)){
+       const field=panel.locator('[data-water-key="'+key+'"]');
+-      assert.notEqual(await field.inputValue(),"",key);
++      await field.fill(String(value));
+       assert.equal(Number(await field.inputValue()),value,key);
+     }
+     // Edit actual observed values through the fields; restore the reported value exactly.
+--- a/scripts/science_workspace_smoke.cjs
++++ b/scripts/science_workspace_smoke.cjs
+@@ -25,7 +25,7 @@
+   await page.locator("[data-shell-view='water']").click();
+   const nutritionCalcium = page.locator("#waterValuesTable [data-water-key='Ca']");
+   const originalCalcium = await nutritionCalcium.inputValue();
+-  await page.locator("#openWaterTest").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=water-lab]").click();
+   await page.locator("#waterLab [data-water-tab=analysis]").click();
+   const calcium = page.locator("#waterLabMeasure-Ca");
+   await calcium.fill("۸۰");
+@@ -72,7 +72,7 @@
+   assert.equal(await page.locator("#waterLabSamples option").count(), 1);
+   assert.equal(await page.locator("#waterLab [data-shell-view='water'], #waterLab [data-dashboard-route='water']").count(), 0);
+   await page.locator("#waterLab .wl-desktop-rail [data-dashboard-route='home']").click();
+-  await page.locator("#homeDashboard .home-v7-rail [data-dashboard-route='solver']").click();
++  await page.locator("#homeDashboard [data-dashboard-route='solver']:visible").click();
+   await page.locator("[data-shell-view='water']").click();
+   assert.equal(await nutritionCalcium.inputValue(), originalCalcium);
+ }
+@@ -158,7 +158,7 @@
+ }
+ 
+ async function verifyTissue(page) {
+-  await page.locator("#openPlantTissue").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
+   await page.locator('#tissueProfile option[value^="f:"]').first().waitFor({ state: "attached" });
+   assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(), false);
+   await page.locator("#tissueHistoryOpen").click();
+@@ -238,18 +238,18 @@
+   await page.locator("[data-shell-view='solver']").click();
+   await page.locator("#solverTissueContext").waitFor();
+   assert.match(await page.locator("#solverTissueContextRows").innerText(), /pepper_veg/);
+-  await page.locator("#openPlantTissue").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
+   await page.locator("#tissueNutritionEnabled").uncheck();
+   await page.locator("[data-shell-view='solver']").click();
+   assert.equal(await page.locator("#solverTissueContext").isVisible(), false);
+-  await page.locator("#openPlantTissue").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
+   assert.equal(await page.locator("#tissueReportDownload").isEnabled(), true);
+   await page.locator("#tissueNutritionEnabled").check();
+   await field.fill("3");
+   assert.equal(await page.locator("#tissueReportDownload").isDisabled(), true);
+   await page.locator("[data-shell-view='solver']").click();
+   assert.equal(await page.locator("#solverTissueContext").isVisible(), false);
+-  await page.locator("#openPlantTissue").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
+   await page.locator("#tissueMode").selectOption("tissue");
+   await page.locator("#tissueProfile").selectOption("f:0");
+   assert.ok(await page.locator('[data-tissue-element="N"]').inputValue());
+@@ -282,13 +282,13 @@
+   await page.locator("#copySolverResults:not([disabled])").waitFor();
+   assert.equal(await page.locator("#applySolverToCalculatorInline").isDisabled(), true);
+   assert.equal(await page.locator("#makeSolverStocks").isDisabled(), true);
+-  await page.locator("#openPlantTissue").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
+   await page.locator("#tissueNutritionEnabled").uncheck();
+   assert.equal(await page.locator("#tissueReportDownload").isEnabled(), true);
+   await page.locator("[data-shell-view='solver']").click();
+   assert.deepEqual(await targets(page), baselineTargets);
+   assert.equal(await page.locator("#copySolverResults").isDisabled(), true);
+-  await page.locator("#openPlantTissue").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
+   await page.locator("#tissueReset").click();
+   assert.equal(await page.locator("#tissueReportDownload").isDisabled(), true);
+   assert.equal(await page.locator("#tissueReportPdf").isDisabled(), true);
+@@ -324,7 +324,7 @@
+   await page.locator("#soilNutritionEnabled").check();
+   await page.locator("#soilCalculate").click();
+   await page.locator("#soilReportDownload:not([disabled])").waitFor();
+-  await page.locator("#openPlantTissue").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
+   await page.locator("#tissueMode").selectOption("diagnosis");
+   await page.locator("#tissueDiagnosisReference").selectOption("pepper_veg");
+   await page.locator("#tissueSampleMatch").check();
+@@ -376,7 +376,7 @@
+   await page.locator("#openSoilTest").click();
+   await page.locator("#soilNutritionEnabled").uncheck();
+   assert.equal(await page.locator("#soilReportDownload").isEnabled(), true);
+-  await page.locator("#openPlantTissue").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
+   await page.locator("#tissueNutritionPriority").selectOption("2");
+   await page.locator("[data-shell-view='solver']").click();
+   const tissueOnly = await solveLinkedReport(page);
+@@ -388,7 +388,7 @@
+   report = await copyNutritionReport(page);
+   assert.doesNotMatch(report, /5 mg\/kg_dry_soil/);
+   assert.match(report, /pepper_veg/);
+-  await page.locator("#openPlantTissue").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
+   await page.locator("#tissueNutritionEnabled").uncheck();
+   assert.equal(await page.locator("#tissueReportDownload").isEnabled(), true);
+   await page.locator("[data-shell-view='solver']").click();
+@@ -399,7 +399,7 @@
+   assert.doesNotMatch(report, /pepper_veg|5 mg\/kg_dry_soil/);
+   await page.locator("#openSoilTest").click();
+   await page.locator("#soilReset").click();
+-  await page.locator("#openPlantTissue").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
+   await page.locator("#tissueReset").click();
+ }
+ 
+@@ -455,7 +455,7 @@
+   try {
+     await page.goto(baseUrl, { waitUntil: "networkidle" });
+     await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
+-    await page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="solver"]').click();
++    await page.locator('#homeDashboard [data-dashboard-route="solver"]:visible').click();
+     const before = await targets(page);
+     await verifyWaterLab(page);
+     await verifySoil(page);
+@@ -465,7 +465,7 @@
+     await verifyCombinedNutritionReport(page);
+     for (const width of [390, 1440]) {
+       await page.setViewportSize({ width, height: 900 });
+-      await page.locator("#openWaterTest").click();
++      await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=water-lab]").click();
+       assert.equal(await page.locator("#waterLab").isVisible(), true);
+       assert.equal(await page.locator("#soilTestDialog").isVisible(), false);
+       if (width < 760) {
+@@ -523,7 +523,7 @@
+         await page.locator("#soilReportDownload").waitFor();
+         await page.locator("#soilTestDialog .sl-tabs [data-sl-go=overview]").click();
+       }
+-      await page.locator("#openPlantTissue").click();
++      await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
+       assert.equal(await page.locator("#plantTissueDialog").isVisible(), true);
+       assert.equal(await page.locator("#soilTestDialog").isVisible(), false);
+     }
+--- a/scripts/state_smoke.cjs
++++ b/scripts/state_smoke.cjs
+@@ -7,8 +7,8 @@
+ 
+ async function waitForScientificWorkspace(page) {
+   await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
+-  const entry = page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="solver"]');
+-  if (await entry.isVisible()) await entry.click();
++  const entry = page.locator('#homeDashboard [data-dashboard-route="solver"]:visible');
++  await entry.first().click(); await page.locator("#solverAllowedFertilizers [role=option]").first().waitFor({state:"attached"});
+ }
+ 
+ const browserCandidates = process.platform === "win32"
+--- a/scripts/step07_lab_smoke.cjs
++++ b/scripts/step07_lab_smoke.cjs
+@@ -6,8 +6,8 @@
+ 
+ async function waitForScientificWorkspace(page) {
+   await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
+-  const entry = page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="solver"]');
+-  if (await entry.isVisible()) await entry.click();
++  const entry = page.locator('#homeDashboard [data-dashboard-route="solver"]:visible');
++  await entry.first().click(); await page.locator("#solverAllowedFertilizers [role=option]").first().waitFor({state:"attached"});
+ }
+ 
+ const candidates = process.platform === "win32"
+@@ -166,7 +166,7 @@
+     await page.goto(process.env.HORTICALC_TEST_URL);
+     await waitForScientificWorkspace(page);
+     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+-    await page.locator(".rail-settings").evaluate(details => { details.open = true; });
++    await page.locator("#configLiters").waitFor();
+     await page.locator("#configLiters").fill("۱۰۰۰");
+     await page.locator('[data-shell-view="water"]').click();
+     await page.locator("#osmosisPercent").fill("۰");
+--- a/scripts/tissue_workspace_smoke.cjs
++++ b/scripts/tissue_workspace_smoke.cjs
+@@ -10,7 +10,7 @@
+ 
+ async function openFromHome(page, width) {
+   if (width > 760) {
+-    await page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="tissue"]').click();
++    await page.locator('#homeDashboard [data-dashboard-route="tissue"]:visible').first().click();
+   } else {
+     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+     await page.locator('#mobileModules [data-dashboard-route="tissue"]').click();
+@@ -29,7 +29,7 @@
+     page.on("response", response => { if (response.status() === 404) errors.push("HTTP 404: " + response.url()); });
+     await page.goto(baseUrl, { waitUntil: "networkidle" });
+     await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
+-    await page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="solver"]').click();
++    await page.locator('#homeDashboard [data-dashboard-route="solver"]:visible').click();
+     await verifyTissue(page);
+     await page.locator("#tissueHomeRoute").click();
+     await page.setViewportSize({ width: 390, height: 844 });
+@@ -124,7 +124,7 @@
+     assert.equal(await page.locator('[data-tissue-chart="bars"] rect[data-element]').count(), 3);
+     await page.locator("#tissueNutritionEnabled").check();
+     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+-    await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
++    await page.locator('#mobileModules [data-route-view="nutrition"]').click();
+     await page.locator('#mobileSharedHeader [data-dashboard-route="settings"]').click();
+     const settings = page.locator("#settingsOverview");
+     await settings.waitFor({state:"visible"});

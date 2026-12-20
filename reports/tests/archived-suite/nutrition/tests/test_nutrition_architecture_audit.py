@@ -15,26 +15,26 @@ SPEC.loader.exec_module(AUDIT)
 
 def test_scoped_nutrition_owners_include_acid_water_and_shared_controls():
     for path in (
-        "frontend/app/industrial/acid_compact_editor.js",
+        "frontend/app/nutrition/acid_compact_editor.js",
         "frontend/app/nutrition/farmer_preparation_report.js",
         "frontend/app/nutrition/nutrition_overview.js",
         "frontend/app/nutrition/stocks.js",
-        "src/horticalc/industrial/stock_solutions.py",
+        "src/horticalc/nutrition/stock_solutions.py",
         "frontend/app/shell.js",
         "frontend/app/settings/settings.js",
         "src/horticalc/nutrition/measured_water.py",
-        "src/horticalc/validation.py",
+        "src/horticalc/nutrition/validation.py",
         "src/horticalc/industrial/modbus_read.py",
         "src/horticalc/paths.py",
         "frontend/app/api.js",
         "frontend/request_gate.js",
         "frontend/runtime/client.js",
-        "frontend/app/form_draft.js",
+        "frontend/app/nutrition/nutrition_profile_state.js",
         "frontend/app/nutrition/inventory_controls.js",
-        "frontend/app/nutrition/solver_lab_view.js",
+        "frontend/app/nutrition/solver_presentation.js",
         "frontend/app/nutrition/nutrient_display.js",
-        "frontend/app/soil/nutrition_context_v1.js",
-        "frontend/app/tissue/nutrition_context_v1.js",
+        "frontend/app/soil/soil_workspace.js",
+        "frontend/app/tissue/tissue_request.js",
         "frontend/app/nutrition/api_v1.js",
         "frontend/app/industrial/api_v1.js",
         "frontend/app/settings/api_v1.js",
@@ -100,6 +100,7 @@ def test_controller_inventory_resolves_domain_adapters():
         ("planStocks", "nutrition", "POST", "/stock-solutions/plan"),
         ("persistPreferences", "settings", "PUT", "/preferences"),
     ]:
+        method = domain + "." + method
         assert result["client_method_owners"][method] == [f"frontend/app/{domain}/api_v1.js"]
         rows = result["client_methods"][method]
         assert [(row["method"], row["path"]) for row in rows] == [(verb, route)]

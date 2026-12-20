@@ -14,7 +14,7 @@ import pytest
 from horticalc.industrial.injection_gateway import simulation_request_packets
 from tests.test_agrinest_yara_soil import FERTILIZERS, PROFILE, WATER
 from tests.test_injection_session import _sign_gateway_frame
-from tests.test_plc_panel_contract import _PLC, _payload, _request
+from tests.test_plc_panel_contract import _PLC, _panel_review, _payload, _request
 from tests.virtual_solution import VirtualMixer
 
 CHANNELS = "ABCDEFGHIJKL"
@@ -146,6 +146,9 @@ def _plant_payload(client, mode):
         item = tank["ingredients"][0]
         assert item["unit"] == "g"
         assert item["stock_amount_per_l"] == pytest.approx(amounts[item["name"]] / 10)
+    session["program"] = {"carrier_liters": plan["delivery"]["carrier_water_liters"],
+                          "doses": {t["id"]: t["dose_ml"] / 1000 for t in plan["tanks"]},
+                          "available_liters": dict.fromkeys(CHANNELS, 50)}
     ec = plan["final_solution"]["ec"]["ec_mS_per_cm"]["25.0"]
     assert ec is not None and ec > 0, "C12: EC model unavailable for test mixture"
     profile = session["profile"]
@@ -206,6 +209,20 @@ def _plant_payload(client, mode):
     session["gateway_proof"] = _sign_gateway_frame(key, frame)
     session["mode_settings"] = {
         "mode": mode,
+        **({"industrial_review": True} if mode != "proportional" else {}),
+        **(
+            {"ec_adjustment": {
+                "sensitivity_mS_cm_per_multiplier": ec,
+                "minimum_multiplier": 0.9,
+                "maximum_multiplier": 1.1,
+                "maximum_step": 0.05,
+                "maximum_rate_per_s": 0.25,
+                "mixing_delay_s": 0.1,
+                "previous_multiplier": 1,
+                "last_change_at_s": 100,
+            }}
+            if mode in {"target_ec", "hybrid"} else {}
+        ),
         "require_dual_ec": True,
         "ec_target_mS_cm": ec,
         "ec_tolerance_mS_cm": 0.01,
@@ -299,16 +316,17 @@ def test_virtual_plant_12_tanks_four_modes_real_api(api_client, monkeypatch, mod
         "C10 signed receipt",
     )
     assert receipt["history_persisted"] and receipt["panel_receipt_review"]["matched"]
-    report = _post(api_client, "/stock-solutions/plan", payload, "C11-C13 feedback")["session_preview"]
+    # Independent industrial review of measured flows; the owner of the flow contract is the industrial block.
+    report = _panel_review(session)
     assert not report["stop_required"], report["stop_reasons"]
-    assert report["targets"]["simultaneous_capacity"]["total_target_flow_l_per_h"] == pytest.approx(120)
+    assert sum(report["targets"]["channel_targets_l_per_h"].values()) == pytest.approx(120)
     assert report["meters"]["main"]["flow_m3_h"] == pytest.approx(0.88)
     for channel in CHANNELS:
         meter = report["meters"][channel]
         assert meter["flow_m3_h"] * 1000 == pytest.approx(10), f"C11: {channel} m³/h to L/h"
         assert meter["session_volume_m3"] * 1000 == pytest.approx(plant.delivered[channel], abs=1e-6)
     assert report["mode_review"]["mode"] == mode
-    assert report["mode_review"]["effective_flow_targets_l_per_h"] == pytest.approx(dict.fromkeys(CHANNELS, 10.0))
+    assert report["targets"]["channel_targets_l_per_h"] == pytest.approx(dict.fromkeys(CHANNELS, 10.0))
     assert report["mode_review"]["dual_ec"]["coherent"], "C13: dual EC evidence"
     assert report["mode_review"]["dual_ph"]["inlet"] == 7.0
     assert report["mode_review"]["dual_ph"]["outlet"] == 6.0
@@ -358,7 +376,6 @@ def test_water_analysis_and_selected_crop_reaches_real_solver_and_stock_plan(api
             "settings": {
                 "mode": "multi",
                 "tanks": {channel: {"liters": 10, "factor": 100} for channel in CHANNELS},
-                "final_flow_l_per_h": 1000,
             },
             "suggest_assignments": True,
         },
@@ -516,6 +533,9 @@ def test_short_fixed_irrigation_from_solver_to_counter_stop(api_client, monkeypa
     recipe = payload["recipe"]
     scale = 0.125 / recipe["liters"]
     recipe["liters"] = 0.125
+    session["program"]["carrier_liters"] *= scale
+    for channel in CHANNELS:
+        session["program"]["doses"][channel] *= scale
     for item in recipe["fertilizers"]:
         item["grams"] *= scale
     doses = {item["name"]: item["grams"] for item in recipe["fertilizers"]}
@@ -541,7 +561,10 @@ def test_short_fixed_irrigation_from_solver_to_counter_stop(api_client, monkeypa
     flow = plant.advance(clock[0], 0.1)
     assert not plc.active and not any(plc.outputs.values())
     _sample_plant(session, key, plant, clock[0], flow)
-    report = _post(api_client, "/stock-solutions/plan", payload, "C12.5 final counters")["session_preview"]
+    assert api_client.post("/stock-solutions/plan", json=payload).status_code == 422
+    program = session.pop("program")
+    report = _post(api_client, "/stock-solutions/industrial-runtime/volume-review",
+                   {"program": program, "review": session}, "C12.5 final counters")
     assert report["stop_required"]
     assert "session_water_target_reached" in report["stop_reasons"]
     assert not report["automatic_restart_allowed"]
@@ -598,7 +621,9 @@ def test_mixed_solution_feedback_changes_both_virtual_motors(api_client, monkeyp
     payload["session_preview"] = session
     profile = session["profile"]
     binding = profile["ble_binding"]
-    binding["process_sensors"] = ["ec_inlet", "ec"]
+    binding["process_sensors"] = list(SENSORS)
+    session["program"] = {"carrier_liters": 980, "doses": {"A": 10, "B": 10},
+                          "available_liters": {"A": 50, "B": 50}}
     binding["simulation_request_uuid"] = "77777777-1234-1234-1234-123456789abc"
     binding["frame_characteristic_uuids"] = [f"{index:08x}-1234-1234-1234-123456789abc" for index in range(1, 13)]
     for meter in profile["flowmeters"].values():
@@ -615,7 +640,7 @@ def test_mixed_solution_feedback_changes_both_virtual_motors(api_client, monkeyp
     session["counter_baselines"] = {k: {"epoch": "virtual-plant", "count": 0} for k in ("main", "A", "B")}
     session["previous_counters"] = deepcopy(session["counter_baselines"])
     session["mode_settings"] = {"mode": "proportional"}
-    session["gateway_previous"]["process_times"] = {"ec": 99, "ec_inlet": 99}
+    session["gateway_previous"]["process_times"] = dict.fromkeys(SENSORS, 99)
     mixer = VirtualMixer(
         0.04,
         {
@@ -633,6 +658,9 @@ def test_mixed_solution_feedback_changes_both_virtual_motors(api_client, monkeyp
             name: {"value": value, "sampled_at_s": now, "unit": "mS/cm", "quality": "good", "temperature_basis_c": 25}
             for name, value in (("ec_inlet", 0.0), ("ec", outlet))
         }
+        for name, value, unit in [("ph", 7, "pH"), ("ph_inlet", 7, "pH"), ("pressure", 2, "bar"),
+                                  ("temperature", 25, "°C"), ("temperature_inlet", 25, "°C"), ("level", 50, "L")]:
+            frame["process"][name] = {"value": value, "unit": unit, "quality": "good", "sampled_at_s": now}
         session["evaluated_at_s"] = now
         session["gateway_proof"] = _sign_gateway_frame(key, frame)
 
@@ -666,7 +694,9 @@ def test_mixed_solution_feedback_changes_both_virtual_motors(api_client, monkeyp
     assert 0 < before < target
     observe(plant.readings(clock[0], {k: flow[k] for k in ("main", "A", "B")}), before)
     session["mode_settings"] = {
-        "mode": mode,
+        "mode": mode, "industrial_review": True, "ec_target_mS_cm": target,
+        "pressure_limit": {"minimum": 1, "maximum": 3}, "level_limit": {"minimum": 1, "maximum": 50},
+        "ph_limit": {"minimum": 4, "maximum": 9}, "ph_inlet_limit": {"minimum": 4, "maximum": 9},
         "require_dual_ec": True,
         "ec_tolerance_mS_cm": target / 100,
         "ec_inlet_limit": {"minimum": 0, "maximum": 1},

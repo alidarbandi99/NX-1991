@@ -149,8 +149,13 @@ def test_full_formula_feasibility_proves_incompatible_coupled_targets(model):
     assert diagnostics["feasibility"]["status"] == "infeasible"
     assert diagnostics["elements"]["P"]["target_state"] == "explicit_zero"
     assert diagnostics["elements"]["P"]["water_value_state"] == "explicit_zero"
-    assert diagnostics["elements"]["P"]["final_exceeds_target"] is True
-    assert diagnostics["elements"]["P"]["fertilizer_mg_per_l"] > 0
+    if model == "hierarchical":
+        assert diagnostics["elements"]["P"]["fertilizer_mg_per_l"] == 0
+        assert diagnostics["elements"]["K"]["fertilizer_mg_per_l"] == 0
+        assert not diagnostics["elements"]["P"]["final_exceeds_target"]
+    else:
+        assert diagnostics["elements"]["P"]["final_exceeds_target"] is True
+        assert diagnostics["elements"]["P"]["fertilizer_mg_per_l"] > 0
     assert "P" in diagnostics["feasibility"]["tested_targets"]
 
 
@@ -290,7 +295,7 @@ def test_unattained_result_is_not_released_even_if_feasible():
     assessment = assess_target_feasibility(
         rows, np.array([[1.0]]), np.array([0.0]), np.array([True]), np.array([np.inf])
     )
-    assert assessment["status"] == "feasible"
+    assert assessment["status"] == "targets_missed"
     assert assessment["application_status"] == "draft_only"
     assert assessment["result_matches_targets"] is False
 

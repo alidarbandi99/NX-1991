@@ -32,7 +32,7 @@ def test_lab_21666_map_trial_matches_independent_solve(api_client):
     assert {"S", "B"} <= set(trial["remaining_constraints"])
     nh4 = trial["comparison"]["N_NH4"]
     assert nh4["basis"] == "known_contribution_only"
-    assert nh4["candidate_mg_per_l"] == pytest.approx(10.1675, abs=0.001)
+    assert nh4["candidate_mg_per_l"] == pytest.approx(independent["achieved_elements_mg_per_l"]["N_NH4"], abs=0.001)
     assert nh4["absolute_error_reduction_mg_per_l"] > 0
     assert trial["comparison"]["N_NH4"]["candidate_constraint"]["status"] == "unknown"
     print("AGRINEST MAP TRIAL", nh4, trial["remaining_constraints"], flush=True)

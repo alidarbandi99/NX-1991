@@ -1,5 +1,15 @@
 """Explicit local operator session; no server or browser write endpoint."""
+import time
 
+from typing import Annotated, Literal
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
+from .industrial_control import Mailbox
+from .industrial_measurements import LiveInstrumentation
+from .industrial_session import LocalInjectionSession
+from .injection_equipment import RTUEndpoint, TCPEndpoint
+from .injection_gateway import Fingerprint
+from .volume_session import SessionPreviewSettings
+from .volume_review import VolumeProgram
 import argparse
 import csv
 import json
@@ -319,3 +329,69 @@ def industrial_cli(argv):
         probe_cli(argv[1:])
         return
     raise SystemExit("Industrial recipe execution unavailable; use industrial probe or report.")
+
+
+class LocalRunConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal[1]
+    endpoint: TCPEndpoint | RTUEndpoint
+    program: VolumeProgram
+    settings: SessionPreviewSettings
+    preparation_fingerprint: Fingerprint
+    instrumentation: LiveInstrumentation
+    mailbox: Mailbox
+    journal: Path
+    interval_s: FiniteFloat = Field(gt=0)
+    maximum_steps: Annotated[int, Field(ge=1, le=1000000)]
+
+    @model_validator(mode="after")
+    def timing_and_profile(self):
+        if self.settings.panel_intent is not None or self.settings.panel_receipt_reference is not None:
+            raise ValueError("Panel requests and receipt review are not local observation runner settings")
+        profile = self.settings.profile
+        if not _endpoint_matches(profile, self.endpoint) or profile.wired_endpoint != self.endpoint:
+            raise ValueError("Endpoint must match the bound wired profile")
+        if self.interval_s * 1000 >= self.mailbox.lease_ms:
+            raise ValueError("Polling interval must be shorter than the PLC lease")
+        if self.interval_s >= (self.settings.max_observation_gap_s or self.settings.max_sample_age_s):
+            raise ValueError("Polling interval must be shorter than the observation watchdog")
+        self.instrumentation.validate_profile(profile)
+        if profile.live_instrumentation is not None and profile.live_instrumentation != self.instrumentation:
+            raise ValueError("Instrumentation differs from the saved profile revision")
+        return self
+
+
+def run_session(config, *, dispatch=False, emit=print):
+    """Observe a bound numeric program without dispatch."""
+    plan = config.program.balance()
+    if dispatch:
+        raise ValueError("Wired session is observation-only until independent PLC command safety acceptance")
+    session = LocalInjectionSession(
+        None,
+        config.preparation_fingerprint,
+        config.settings.profile_fingerprint,
+        instrumentation=config.instrumentation,
+        journal=config.journal,
+    )
+    with local_transport(
+        config.endpoint, on_open_error=lambda error: session.record_interruption(config.settings, error)
+    ) as transport:
+        session.transport = transport
+        try:
+            for index in range(config.maximum_steps):
+                started = time.monotonic()
+                result = session.step(plan, config.settings, local_operator_approved=False)
+                try:
+                    emit(json.dumps(result, ensure_ascii=False, allow_nan=False))
+                except Exception as exc:
+                    session.record_interruption(config.settings, exc)
+                    raise
+                if index + 1 == config.maximum_steps:
+                    break
+                elapsed = time.monotonic() - started
+                time.sleep(max(0.0, config.interval_s - elapsed))
+        except KeyboardInterrupt as exc:
+            session.record_interruption(config.settings, exc)
+            raise
+
+

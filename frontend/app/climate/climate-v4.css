@@ -439,7 +439,7 @@ dialog#climateQuickEdit {
   width:min(21rem,90vw);
   height:auto;
   min-height:0;
-  max-height:65dvh;
+  max-height:65vh;max-height:65dvh;
   margin:auto;
   inset:0;
   border:1px solid var(--ag-border);
@@ -462,7 +462,7 @@ dialog#climateQuickEdit {
 #climateQuickEdit form { margin-block:10px }
 
 #climateQuickEdit form div {
-  max-height:33dvh;
+  max-height:33vh;max-height:33dvh;
   overflow:auto;
 }
 

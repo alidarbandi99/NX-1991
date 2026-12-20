@@ -7,7 +7,7 @@ from urllib.parse import unquote
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCUMENT_ROOT = ROOT / ".reports-checkout" / "reports"
+DOCUMENT_ROOT = ROOT / "reports" if (ROOT / "reports/docs").is_dir() else ROOT / ".reports-checkout" / "reports"
 DOCS_DIR = DOCUMENT_ROOT / "docs"
 EXPECTED_DOCS = {
     "api.md",

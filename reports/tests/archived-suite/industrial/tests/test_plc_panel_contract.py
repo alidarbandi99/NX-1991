@@ -261,8 +261,10 @@ def _payload(api_client):
 def _panel_review(settings):
     # Explicit simulated flows. Never pass a recipe, tank plan or nutrition data.
     data = {k: v for k, v in settings.items() if k not in {"main_flow_basis", "pumps"}}
+    # Delivery channels come from the declared equipment profile, not from a fixed A/B pair.
+    channels = [name for name in data["profile"]["flowmeters"] if name != "main"]
     return review_panel_simulation(PanelSimulation(
-        **data, samples={}, channel_targets_l_per_h={"A": 10, "B": 10}
+        **data, samples={}, channel_targets_l_per_h=dict.fromkeys(channels, 10)
     ))
 
 
@@ -275,8 +277,9 @@ def _request(api_client, payload, route, action, actor, number, revision):
         "request_id": str(number),
         "expected_revision": revision,
     }
-    result = _panel_review(payload["session_preview"])["plc_panel_request"]
-    assert result["status"] == "prepared_not_sent", result
+    review = _panel_review(payload["session_preview"])
+    result = review["plc_panel_request"]
+    assert result["status"] == "prepared_not_sent", review["stop_reasons"]
     assert not result["hardware_command"] and not result["execution_authorized"]
     assert not result["operator_authenticated"]
     return result["request"]

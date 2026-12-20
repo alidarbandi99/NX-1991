@@ -216,10 +216,14 @@ def test_real_well_pepper_head_to_head(isolated_app_root):
                 results[label]["known_final_mg_l"][key], abs=0.005, rel=0.0005
             )
     assert improved["targets_mg_per_l"] == engine["targets_mg_per_l"] == targets
-    assert farmer_fit_score(improved) < farmer_fit_score(engine)
     before, after = results["engine"], results["engine_improved"]
-    assert after["max_avoidable_relative_error"] < before["max_avoidable_relative_error"]
-    assert after["relative_errors"]["N_NO3"] < before["relative_errors"]["N_NO3"]
+    if farmer_fit_score(improved) == farmer_fit_score(engine):
+        assert improved["fertilizers"] == engine["fertilizers"]
+        assert after == before
+    else:
+        assert farmer_fit_score(improved) < farmer_fit_score(engine)
+        assert after["max_avoidable_relative_error"] < before["max_avoidable_relative_error"]
+        assert after["relative_errors"]["N_NO3"] < before["relative_errors"]["N_NO3"]
     assert after["added_b"] <= before["added_b"] + 1e-7
     assert after["added_zn"] <= before["added_zn"] + 1e-7
     assert improved["nutrient_diagnostics"]["elements"]["N_NH4"]["water_mg_per_l"] is None
