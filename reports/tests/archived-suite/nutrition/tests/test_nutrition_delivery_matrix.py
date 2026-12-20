@@ -62,6 +62,16 @@ def test_three_delivery_routes(api_client, index):
                     settings["assignments"][name] = group[0]
                 else:
                     settings["fractions"][name] = dict.fromkeys(group, 1 / len(group))
+        # Industrial execution fields are forbidden in Nutrition. Preserve the
+        # old request as a negative boundary test before testing preparation.
+        blocked = api_client.post("/stock-solutions/plan", json={
+            "recipe": recipe, "preparation_version": 1,
+            "suggest_assignments": mode == "ab", "settings": settings,
+            "injection": {"flow_basis": "final", "flow_l_per_h": 1000},
+        })
+        assert blocked.status_code == 422, blocked.text
+        assert any(error["loc"] == ["body", "injection"] and error["type"] == "extra_forbidden"
+                   for error in blocked.json()["detail"])
         plan = post(
             "/stock-solutions/plan",
             {
@@ -69,7 +79,6 @@ def test_three_delivery_routes(api_client, index):
                 "preparation_version": 1,
                 "suggest_assignments": mode == "ab",
                 "settings": settings,
-                "injection": {"flow_basis": "final", "flow_l_per_h": 1000},
             },
         )
         assert plan["preparation_review"]["execution"] is False

@@ -64,10 +64,10 @@ def test_scientific_ports_preserve_single_implementation():
 
 
 def test_preparation_http_contract_owned_by_nutrition():
-    from api import nutrition_payload
+    from api.nutrition import preparation_v1, solver_v1
     from api.nutrition import preparation_payload_v1 as preparation
     from api.nutrition import payload_v1 as nutrition
 
-    assert nutrition_payload.StockPlanRequest is preparation.StockPlanRequest
-    assert nutrition_payload.SolveResponse is nutrition.SolveResponse
+    assert preparation_v1.StockPlanRequest is preparation.StockPlanRequest
+    assert solver_v1.SolveResponse is nutrition.SolveResponse
     assert preparation.StockPlanRequest.model_fields["recipe"].annotation is nutrition.RecipeRequest

@@ -106,7 +106,7 @@ def test_every_active_profile_reports_all_explicit_targets(api_client):
     listed = api_client.get("/nutrient-solutions")
     assert listed.status_code == 200
     entries = listed.json()
-    assert len(entries) == 88
+    assert len(entries) == 88 + 15  # Approved expansion; every profile must still report all targets.
     for entry in entries:
         profile = api_client.get("/nutrient-solutions/" + entry["filename"])
         assert profile.status_code == 200, entry
