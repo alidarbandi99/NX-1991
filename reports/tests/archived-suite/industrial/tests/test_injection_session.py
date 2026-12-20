@@ -86,6 +86,9 @@ def _manual_review(api_client, payload, targets):
         "evaluated_at_s", "max_sample_age_s", "minimum_main_flow_m3_h", "tolerance_percent",
         "communication_ok", "previous_stop_latched", "samples", "counter_baselines", "previous_counters")}
     request["channel_targets_l_per_h"] = targets
+    for key in ("mode_settings", "max_channel_skew_s"):
+        if key in settings:
+            request[key] = settings[key]
     response = api_client.post("/stock-solutions/industrial-runtime/observation-review", json=request)
     assert response.status_code == 200, response.text
     result = response.json()
@@ -980,7 +983,7 @@ def test_c11_counter_epoch_total_and_sensor_metadata(api_client):
         "pressure_reading": {"sampled_at_s": 100, "quality": "good", "value": 2, "unit": "bar"},
         "level_reading": {"sampled_at_s": 100, "quality": "unknown", "value": 40, "unit": "L"},
     }
-    result = _preview(api_client, payload)
+    result = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert not result["stop_required"], result
     for channel in ("main", "A", "B"):
         meter = result["meters"][channel]
@@ -997,7 +1000,7 @@ def test_c11_counter_epoch_total_and_sensor_metadata(api_client):
     assert sensors["level"]["value"] is None
     session["samples"]["main"]["counter"]["epoch"] = "reset"
     session["mode_settings"]["temperature_reading"]["sampled_at_s"] = 90
-    stale = _preview(api_client, payload)
+    stale = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert stale["stop_required"]
     assert stale["meters"]["main"]["counter_volume_m3"] is None
     assert stale["meters"]["main"]["session_volume_m3"] is None
@@ -1009,14 +1012,14 @@ def test_c11_counter_independent_quality_and_explicit_overflow(api_client):
     session = payload["session_preview"]
     counter = session["samples"]["main"]["counter"]
     counter.update(sampled_at_s=100.5, quality="good", sequence=2, event="normal")
-    report = _preview(api_client, payload)
+    report = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert report["meters"]["main"]["counter_volume_m3"] == pytest.approx(0.2)
     counter["sampled_at_s"] = 95
-    report = _preview(api_client, payload)
+    report = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert "main:counter_evidence_invalid" in report["stop_reasons"]
     assert report["meters"]["main"]["counter_volume_m3"] is None
     counter.update(sampled_at_s=100.5, event="overflow")
-    report = _preview(api_client, payload)
+    report = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert "main:counter_discontinuity" in report["stop_reasons"]
     assert report["meters"]["main"]["counter_discontinuity_kind"] == "overflow"
     assert report["meters"]["main"]["session_volume_m3"] is None
@@ -1029,13 +1032,13 @@ def test_c11_counter_rejects_contradictory_baseline_time(api_client, baseline_ti
     session["counter_baselines"]["main"].update(sampled_at_s=baseline_time, quality="good", sequence=1, event="normal")
     session["previous_counters"]["main"].update(sampled_at_s=100, quality="good", sequence=2, event="normal")
     session["samples"]["main"]["counter"].update(sampled_at_s=100.5, quality="good", sequence=3, event="normal")
-    result = _preview(api_client, payload)
+    result = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert "main:counter_discontinuity" in result["stop_reasons"]
     assert result["meters"]["main"]["session_volume_m3"] is None
     assert result["meters"]["main"]["counter_volume_m3"] is None
     assert result["targets"] is None
     session["counter_baselines"]["main"]["sampled_at_s"] = 99
-    valid = _preview(api_client, payload)
+    valid = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert not valid["stop_required"], valid
     assert valid["meters"]["main"]["session_volume_m3"] == pytest.approx(0.1)
 
@@ -1049,7 +1052,7 @@ def test_c11_counter_conversion_failure_preserves_calibrated_flow(api_client):
     session["profile_fingerprint"] = descriptor.json()["fingerprint"]
     session["samples"]["main"]["counter"]["count"] = 1001
     session["previous_counters"]["main"]["count"] = 1000
-    result = _preview(api_client, payload)
+    result = _manual_review(api_client, payload, {"A": 10, "B": 10})
     meter = result["meters"]["main"]
     assert meter["status"] == "valid"
     assert meter["flow_m3_h"] == pytest.approx(0.98)
@@ -3020,13 +3023,13 @@ def test_declared_ec_limits_cannot_be_bypassed_without_dual_monitor(api_client, 
             "temperature_basis_c": 25,
         },
     }
-    result = _preview(api_client, payload)
+    result = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert f"ec_{side}:outside_declared_limits" in result["stop_reasons"]
     assert result["stop_required"]
     assert result["targets"] is None
     assert not result["mode_review"]["pump_setpoints"]
     del settings["mode_settings"][reading_key]
-    result = _preview(api_client, payload)
+    result = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert f"ec_{side}:invalid_or_missing_sample" in result["stop_reasons"]
 
 
@@ -3042,7 +3045,7 @@ def test_single_declared_ec_limit_accepts_valid_observation_without_requiring_se
             "temperature_basis_c": 25,
         },
     }
-    result = _preview(api_client, payload)
+    result = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert not result["stop_required"], result
     assert result["targets"] is not None
 
@@ -3062,7 +3065,7 @@ def test_target_ec_cannot_request_value_outside_declared_outlet_limit(api_client
             "temperature_basis_c": 25,
         },
     }
-    result = _preview(api_client, payload)
+    result = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert "ec_target_outside_outlet_limits" in result["stop_reasons"]
     assert result["targets"] is None
     assert not result["mode_review"]["pump_setpoints"]
@@ -3076,18 +3079,18 @@ def test_c16_industrial_pressure_and_level_interlocks_fail_closed(api_client):
         "pressure_reading": {"value": 2, "unit": "bar", "quality": "good", "sampled_at_s": 100},
         "level_reading": {"value": 50, "unit": "L", "quality": "good", "sampled_at_s": 100},
     }
-    missing = _preview(api_client, payload)
+    missing = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert "pressure:industrial_limit_required" in missing["stop_reasons"]
     assert "level:industrial_limit_required" in missing["stop_reasons"]
     assert missing["targets"] is None
     assert not missing["mode_review"]["industrial_readiness"]["execution_authorized"]
     settings["mode_settings"]["pressure_limit"] = {"minimum": 1, "maximum": 3}
     settings["mode_settings"]["level_limit"] = {"minimum": 1, "maximum": 60}
-    protected = _preview(api_client, payload)
+    protected = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert "pressure:industrial_limit_required" not in protected["stop_reasons"]
     assert "level:industrial_limit_required" not in protected["stop_reasons"]
     settings["mode_settings"]["level_reading"]["value"] = 0
-    tripped = _preview(api_client, payload)
+    tripped = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert "level:invalid_or_outside_limits" in tripped["stop_reasons"]
     assert tripped["targets"] is None
     assert not tripped["automatic_restart_allowed"]

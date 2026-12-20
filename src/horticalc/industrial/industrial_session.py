@@ -6,7 +6,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 from .industrial_modbus import read_registers
-from .injection_control import ModeSettings, process_guard
+from .injection_control import ModeSettings, process_guard, process_observations
 from .injection_equipment import Channel, EquipmentProfile, MeterChannel
 from .injection_feedback import _compare
 from .injection_observations import CounterCheckpoint, MeterObservation, review_meter_observations
@@ -135,5 +135,6 @@ def review_manual_observations(settings: ObservationReview) -> dict:
         "stop_latched_preview": bool(reasons), "automatic_restart_allowed": False,
         "authorization": "not_authorized", "hardware_command": False, "live_measurement": False,
         "mode_review": {"mode": settings.mode_settings.mode, "pump_setpoints": {},
+                        "process_observations": process_observations(settings),
                         "industrial_readiness": {"execution_authorized": False}},
     }
