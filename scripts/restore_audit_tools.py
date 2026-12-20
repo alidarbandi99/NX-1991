@@ -155,7 +155,7 @@ def git(*args: str, root: Path = ROOT) -> bytes:
 MIGRATED = {
     "scripts/audit_nutrition_architecture.py": "f310fee6b8f9cb5ad8ad90d870553215aa97d95e",
     "scripts/browser_catalogue_migration_smoke.cjs": "ab098e54a6377b078d195aa158666c32b313295c",
-    "scripts/climate_detail_smoke.cjs": "f0072ae5a932d5ec7c444ec7ad4d05d13eb6f831",
+    "scripts/climate_detail_smoke.cjs": "e4d4bada65e10d245583e596c852f85c9b39237e",
     "scripts/frontend_smoke.cjs": "047f45733b91186ef10d00fdf1992ae46a30333d",
     "scripts/greenhouse_catalogue_smoke.cjs": "63f86543ffe3e611c770b3354c67414284c3fd96",
     "scripts/manual_acid_smoke.cjs": "c432a9a3e3c514007b048e0eacba3719cbcaedf9",

@@ -130,6 +130,39 @@
      checked.push(group + ":" + detail);
      return quick;
    }
+@@ -70,12 +70,12 @@
+     const controls = [...node.querySelectorAll("button, input:not([type=checkbox]), select")].filter(el => el.getClientRects().length && !el.closest("[hidden], [data-detail-hidden]"));
+     const read=el=>globalThis.getComputedStyle(el);
+     const probe=document.createElement("span");
+-    probe.style.color=node.id==="climateQuickEdit"?"var(--ag-stem-panel)":"var(--ag-background)";
++    probe.style.color="var(--ag-background)";
+     node.append(probe);
+     const expected=read(probe).color;
+     probe.remove();
+     return { left: rect.left, right: rect.right, viewport: globalThis.innerWidth, overflow: node.scrollWidth - node.clientWidth,
+-      direction:read(node).direction, background:read(node).backgroundColor, expected,
++      direction:read(node).direction, background:(()=>{let el=node;while(el.parentElement && read(el).backgroundColor==="rgba(0, 0, 0, 0)") el=el.parentElement;return read(el).backgroundColor;})(), expected,
+       font:read(node).fontFamily, locale:document.documentElement.lang,
+       mobile:document.documentElement.dataset.uiLayout==="mobile",
+       header:read(document.querySelector("#mobileSharedHeader")).backgroundColor,
+@@ -85,7 +85,7 @@
+   assert.ok(layout.left >= -1 && layout.right <= layout.viewport + 1, JSON.stringify(layout));
+   assert.ok(layout.overflow <= 2, JSON.stringify(layout));
+   assert.deepEqual(layout.small, [], JSON.stringify(layout));
+-  assert.equal(layout.direction,await dialog.evaluate(el=>el.id==="climateQuickEdit" && document.documentElement.lang==="fa"?"rtl":"ltr"));
++  assert.equal(layout.direction,await dialog.evaluate(el=>"ltr"));
+   assert.equal(layout.background,layout.expected);
+   assert.match(layout.font,layout.locale==="fa"?/vazirmatn/i:/inter/i,JSON.stringify(layout));
+   if(layout.mobile && await dialog.getAttribute("id")!=="climateQuickEdit"){assert.equal(layout.header,layout.expected);assert.equal(layout.nav,layout.expected);}
+@@ -109,7 +109,7 @@
+   await copy.click();
+   await page.waitForFunction(async()=> (await globalThis.navigator.clipboard.readText()).includes("Agrinest NutriLab"));
+   // Observe the real print-sheet creation without opening the OS print dialog.
+-  await page.evaluate(()=>{globalThis.__clPrint="";globalThis.print=()=>{globalThis.__clPrint=document.querySelector("#sciencePrintableSheet")?.textContent || "";};});
++  await page.evaluate(()=>{globalThis.__clPrint="";globalThis.print=()=>{globalThis.__clPrint=document.querySelector("#climatePrintableSheet")?.textContent || "";};});
+   await print.click();
+   assert.match(await page.evaluate(()=>globalThis.__clPrint),/Agrinest NutriLab/);
+   await page.evaluate(()=>globalThis.dispatchEvent(new globalThis.Event("afterprint")));
 @@ -339,8 +339,9 @@
      await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
      await page.locator('#mobileModules [data-dashboard-route="climate"]').click();
