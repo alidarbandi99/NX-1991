@@ -14,7 +14,11 @@ from contextlib import contextmanager
 
 import pytest
 
-from horticalc.industrial.industrial_control import Mailbox
+from horticalc.industrial.industrial_control import Mailbox, LocalDispatcher
+from horticalc.industrial.industrial_measurements import read_instrumentation
+from horticalc.industrial.industrial_runner import industrial_cli
+from horticalc.industrial.wired_review import WiredObservation, review_wired_snapshot
+from horticalc.snapshot_identity import snapshot_fingerprint
 from horticalc.industrial.industrial_modbus import ModbusError, ModbusRTU, ModbusTCP, read_registers
 from horticalc.industrial.industrial_runner import export_session_csv
 from horticalc.industrial.injection_equipment import EquipmentProfile, LiveInstrumentation
@@ -138,17 +142,78 @@ def test_virtual_tcp_peer_rejects_partial_request_header():
         assert not plc.writes
 
 
+class _LoopbackTrial:
+    """Archived peer harness only. No product command path."""
+    def __init__(self, transport, mailbox, fingerprint, profile_fingerprint, *, instrumentation, journal):
+        self.dispatcher = LocalDispatcher(transport, mailbox)
+        self.preparation_fingerprint = fingerprint
+        self.profile_fingerprint = profile_fingerprint
+        self.instrumentation = instrumentation
+        self.journal = journal
+
+    def _step(self, plan, settings, approved):
+        if self.journal.exists():
+            raise ValueError("Existing session cannot be resumed")
+        transport, mailbox = self.dispatcher.transport, self.dispatcher.mailbox
+        profile = settings.profile
+        endpoint = profile.wired_endpoint
+        assert endpoint.matches_transport(transport)
+        if isinstance(transport, ModbusTCP):
+            assert transport.host == "127.0.0.1"
+        else:
+            assert isinstance(transport, ModbusRTU) and endpoint.device.startswith("/dev/pts/")
+        mailbox.validate_measurements(profile, self.instrumentation)
+        flows, process, _ = read_instrumentation(
+            transport, profile, self.instrumentation, {}, max_age=settings.max_sample_age_s
+        )
+        counters = {k: v.counter for k, v in flows.items()}
+        snapshot = settings.model_copy(update=dict(
+            evaluated_at_s=time.time(), samples=flows, previous_counters=counters, counter_baselines=counters,
+            mode_settings=settings.mode_settings.model_copy(update=process),
+        ))
+        review = review_wired_snapshot(snapshot, mailbox, plan["inventory"], self.journal)
+        if review["report"]["stop_required"]:
+            raise ModbusError(str(review["report"]["stop_reasons"]))
+        points = review["estimates"]
+        registers = mailbox.encode_setpoints(points, require_declared_units=True)
+        volumes = {k: {"volume_m3": m["session_volume_m3"], "counter_status": m["counter_status"]}
+                   for k, m in review["report"]["meters"].items()}
+        digest = None
+        with self.journal.open("x", encoding="utf-8") as stream:
+            def record(event, stamp, **data):
+                nonlocal digest
+                row = dict(event=event, evaluated_at_s=stamp, session_id=settings.session_id,
+                           profile_fingerprint=self.profile_fingerprint, previous_record_fingerprint=digest,
+                           preparation_fingerprint=self.preparation_fingerprint, **data)
+                digest = snapshot_fingerprint(row)
+                stream.write(json.dumps(dict(row, record_fingerprint=digest)) + "\n")
+                stream.flush()
+            record("observed", snapshot.evaluated_at_s, report={"feedback": {"session_volumes": volumes}},
+                   local_setpoint_review=dict(status="encoding_and_inventory_reviewed", register_estimates=registers))
+            record("dispatch_pending", time.time(), register_estimates=registers)
+            reply = self.dispatcher.send(points, local_operator_approved=approved)
+            record("acknowledged", reply["verified_at_s"], dispatch=reply)
+        return {"dispatch": reply, "command_prerequisite_review": review}
+
+
 def _session(api_client, tmp_path, port=None, *, serial_device=None, browser_recipe=None):
-    from horticalc.industrial.industrial_session import LocalInjectionSession
-    from horticalc.industrial.injection_session import SessionPreviewSettings
-    payload = _payload(api_client)
-    if browser_recipe is not None:
-        payload.update({key: browser_recipe[key] for key in ("recipe", "settings", "assess_chemistry")})
-    response = api_client.post("/stock-solutions/plan", json=payload)
+    settings = _payload(api_client)["session_preview"]
+    inventory = {k: pump["available_liters"] for k, pump in settings.pop("pumps").items()}
+    assert settings.pop("main_flow_basis") == "carrier"
+    document = (browser_recipe["document"] if browser_recipe is not None else {
+        "schema": "agrinest.injection.numeric.v1",
+        "values": {"carrier_liters": 980, "dose_A_liters": 10, "dose_B_liters": 10},
+    })
+    response = api_client.post("/stock-solutions/industrial-runtime/numeric-handoff", json=document)
     assert response.status_code == 200, response.text
     plan = response.json()
-    fingerprint = plan["session_preview"]["targets"]["controller_draft"]["preparation_fingerprint"]
-    settings = payload["session_preview"]
+    assert not plan["hardware_command"] and not plan["execution_authorized"]
+    fingerprint = plan["fingerprint"]
+    assert plan["document"] == document
+    assert fingerprint == snapshot_fingerprint(plan["document"])
+    plan["inventory"] = inventory
+    # Explicit one-hour trial at the virtual peer.
+    settings["channel_targets_l_per_h"] = {k: document["values"][f"dose_{k}_liters"] for k in ("A", "B")}
     settings.update(samples={}, counter_baselines={}, previous_counters={})
     profile = settings["profile"]
     profile["transport"] = "modbus_rtu" if serial_device else "modbus_tcp"
@@ -193,7 +258,7 @@ def _session(api_client, tmp_path, port=None, *, serial_device=None, browser_rec
     }
     settings["max_channel_skew_s"] = 1
     settings["profile_fingerprint"] = EquipmentProfile.model_validate(profile).descriptor()["fingerprint"]
-    settings = SessionPreviewSettings.model_validate(settings)
+    settings = WiredObservation.model_validate(settings)
     encoding = {"unit": "Hz", "units_per_register": 0.1, "minimum": 0, "maximum": 50, "maximum_rounding_error": 0.01}
     mailbox = Mailbox(
         status_address=100,
@@ -205,7 +270,7 @@ def _session(api_client, tmp_path, port=None, *, serial_device=None, browser_rec
         encodings={"A": encoding, "B": encoding},
     )
     journal = tmp_path / "simulation.jsonl"
-    session = LocalInjectionSession(
+    session = _LoopbackTrial(
         None if serial_device else settings.profile.wired_endpoint.open(),
         mailbox,
         fingerprint,
@@ -221,7 +286,6 @@ def _session(api_client, tmp_path, port=None, *, serial_device=None, browser_rec
     "fault", ["none", "permit", "fault", "rejected", "altered", "sensor", "timeout", "no_flow", "low_level", "pressure"]
 )
 def test_wired_command_session_against_isolated_plc(api_client, tmp_path, fault, repeat):
-    from horticalc.industrial.industrial_session import LocalInjectionSession
     with _peer(fault) as (plc, port):
         plan, settings, session, journal = _session(api_client, tmp_path, port)
         plc.stamp = int(time.time() * 1000)
@@ -252,7 +316,7 @@ def test_wired_command_session_against_isolated_plc(api_client, tmp_path, fault,
                 export = io.StringIO()
                 export_session_csv(journal, export)
                 assert "outcome unknown" in export.getvalue()
-                restarted = LocalInjectionSession(
+                restarted = _LoopbackTrial(
                     session.dispatcher.transport,
                     session.dispatcher.mailbox,
                     session.preparation_fingerprint,
@@ -262,12 +326,12 @@ def test_wired_command_session_against_isolated_plc(api_client, tmp_path, fault,
                 )
                 requests_before = list(plc.requests)
                 with pytest.raises(ValueError, match="cannot be resumed"):
-                    restarted.step(plan, settings)
+                    review_wired_snapshot(settings, restarted.dispatcher.mailbox, plan["inventory"], journal)
                 assert plc.requests == requests_before
 
 
 def assert_browser_recipe_reaches_virtual_plc(api_client, tmp_path, browser_recipe):
-    """Replay the exact browser preparation through the existing test-owned loopback peer."""
+    """Replay the independent numeric browser document through the existing test-owned loopback peer."""
     with _peer("none") as (plc, port):
         plan, settings, session, journal = _session(api_client, tmp_path, port, browser_recipe=browser_recipe)
         assert session.preparation_fingerprint == browser_recipe["fingerprint"]
@@ -282,16 +346,25 @@ def assert_browser_recipe_reaches_virtual_plc(api_client, tmp_path, browser_reci
         last = list(csv.DictReader(export.getvalue().splitlines()))[-1]
         assert last["event"] == "acknowledged"
         assert "not actuator proof" in last["status"]
-        print("Exact browser stock recipe → isolated Modbus TCP peer → numbered ACK/readback → CSV.")
+        print("Numeric browser document → isolated Modbus TCP peer → numbered ACK/readback → CSV.")
 
 
 def test_public_wired_guard_does_not_send_to_test_peer(api_client, tmp_path):
     with _peer("none") as (plc, port):
         plan, settings, session, _ = _session(api_client, tmp_path, port)
-        with pytest.raises(ValueError, match="observation-only"):
-            session.step(plan, settings, local_operator_approved=True)
+        with pytest.raises(SystemExit, match="execution unavailable"):
+            industrial_cli(["execute", str(settings.profile.wired_endpoint.port)])
+        assert not api_client.get("/stock-solutions/industrial-runtime/capabilities").json()["hardware_command_api"]
+        with pytest.raises(ValueError, match="Explicit local approval"):
+            session.dispatcher.send({}, local_operator_approved=False)
         assert not plc.requests
+        with pytest.raises(ValueError, match="approved mailbox channels"):
+            session.dispatcher.send({}, local_operator_approved=True)
         assert session.dispatcher.latched
+        with pytest.raises(ValueError, match="latched"):
+            session.dispatcher.send({"A": {"value": 5, "unit": "Hz"}, "B": {"value": 5, "unit": "Hz"}},
+                                    local_operator_approved=True)
+        assert not plc.requests and not plc.writes
 
 
 def test_command_mailbox_cannot_overlap_plc_sensor(api_client, tmp_path):
