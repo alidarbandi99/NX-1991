@@ -5,7 +5,7 @@ runs:
   steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
-        ref: "2fc9d98be45c198c84e01d3f938bba09a116fbd8"
+        ref: "737f9147271dd848041bd9b4f39d25d20b62ad61"
         path: .audit-tools-checkout
         persist-credentials: false
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
