@@ -79,7 +79,7 @@
    const home = tab("home");
    const homePage = page.locator("#homeDashboard");
    const geometry = () => page.evaluate(() => {
-@@ -317,9 +317,29 @@
+@@ -317,9 +317,30 @@
    ).length === expected, initialCount);
  }
  
@@ -90,7 +90,8 @@
 +  return page.evaluate(async () => (await import("/i18n/runtime.js")).getLocale());
 +}
 +async function openSettingsControl(page, key, selector) {
-+  await page.locator('#nutritionDesktopSettings:visible, #mobileSharedHeader [data-dashboard-route="settings"]:visible').first().click();
++  await page.locator('[data-route-view="modules"]:visible').first().click();
++  await page.locator('#mobileModules .dash-module-card[data-route-view="settings"]').click();
 +  await page.locator("#settingsOverview").waitFor();
 +  await page.locator('#settingsOverview [data-open="'+key+'"]').click();
 +  await page.locator(selector).waitFor();
@@ -110,7 +111,7 @@
    const density = page.locator('#fertilizerEditorTable input[data-row-index="0"][data-field="weight_factor"]');
    const limit = page.locator('#fertilizerEditorTable input[data-row-index="0"][data-field="solver_max_dose_per_l"]');
    const originalDensity = await density.inputValue();
-@@ -335,20 +355,19 @@
+@@ -335,20 +356,19 @@
      nl: ["Meststofnaam", "Totaal N % (optionele controle)"],
      zh: ["肥料名称", "总氮 %（可选核对）"],
    };
@@ -134,7 +135,27 @@
      await density.fill(originalDensity);
      await limit.fill(originalLimit);
      await limit.blur();
-@@ -438,10 +457,10 @@
+@@ -405,16 +425,9 @@
+     throw new Error("Solver history row still exposes a competing native tooltip");
+   }
+   await historyEntry.hover();
+-  const historyPreview = page.locator(".solver-history-preview:not(.is-hidden)");
+-  await historyPreview.waitFor();
+-  const previewLayout = await historyPreview.evaluate((element) => ({
+-    overflow: element.ownerDocument.defaultView.getComputedStyle(element).overflow,
+-    scrollHeight: element.scrollHeight,
+-    clientHeight: element.clientHeight,
+-  }));
+-  if (previewLayout.overflow !== "hidden" || previewLayout.scrollHeight > previewLayout.clientHeight + 1) {
+-    throw new Error(`Solver history hover preview is scrollable: ${JSON.stringify(previewLayout)}`);
+-  }
++  // Inline owner history uses a click detail, not the retired overlay preview.
++  assert.equal(await page.locator(".solver-history-preview:not(.is-hidden)").count(),0);
++  assert.equal(await page.locator(".nutrition-history-detail:visible").count(),0);
+ }
+ 
+ async function waitForSmokeCondition(page, predicate, errorMessage) {
+@@ -438,10 +451,10 @@
  
  async function assertCrossViewLocalization(page) {
    const languageSelect = page.locator("#languageSelect");
@@ -147,7 +168,7 @@
    const chineseType = (await calculatorTypeCell.innerText()).trim();
    const germanType = new Map([
      ["固体", "Fest"],
-@@ -453,7 +472,7 @@
+@@ -453,7 +466,7 @@
  
    await page.locator("[data-shell-view='solver']").click();
    await page.locator("#solverMode:not(.is-hidden)").waitFor();
@@ -156,7 +177,7 @@
    await page.locator("[data-shell-view='fertilizers']").click();
    await page.locator("#calculatorMode:not(.is-hidden)").waitFor();
    const refreshedType = (await calculatorTypeCell.innerText()).trim();
-@@ -464,7 +483,7 @@
+@@ -464,7 +477,7 @@
      })}`);
    }
  
@@ -165,7 +186,7 @@
    await page.locator("[data-shell-view='solver']").click();
    await page.locator("#solverMode:not(.is-hidden)").waitFor();
    const firstPriority = (await page.locator("#solverTargetsTable select").first()
-@@ -473,19 +492,19 @@
+@@ -473,19 +486,19 @@
      throw new Error(`Solver priority stayed stale after returning from Calculator: ${JSON.stringify(firstPriority)}`);
    }
  
@@ -188,7 +209,7 @@
    await page.evaluate(() => {
      const caption = document.createElement("span");
      caption.id = "testDynamicLocaleCaption";
-@@ -494,11 +513,11 @@
+@@ -494,11 +507,11 @@
    });
    const dynamicCaption = page.locator("#testDynamicLocaleCaption");
    await dynamicCaption.filter({ hasText: /[\u0600-\u06FF]/ }).waitFor();
@@ -202,7 +223,7 @@
    await page.locator("[data-shell-view='fertilizers']").click();
    await page.locator("#calculatorMode:not(.is-hidden)").waitFor();
  }
-@@ -566,6 +585,19 @@
+@@ -566,6 +579,19 @@
      }
    });
  
@@ -222,7 +243,7 @@
    await page.route("**/preferences", async (route) => {
      if (route.request().method() !== "PUT") {
        await route.continue();
-@@ -681,7 +713,7 @@
+@@ -681,7 +707,7 @@
          node.ownerDocument.defaultView.getComputedStyle(node).gridTemplateColumns.split(" ").length), 3);
        assert.equal(await cold.evaluate(() => document.body.scrollTop), 0);
        await assertMobileHomeLayout(cold);
@@ -231,7 +252,19 @@
        await cold.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
        await cold.locator("#mobileModules").waitFor({ state: "visible" });
        releaseCalculation();
-@@ -713,13 +745,13 @@
+@@ -694,6 +720,11 @@
+     }
+ 
+     await page.goto(baseUrl, { waitUntil: "networkidle" });
++    // Isolated fixture creates measured water through the real private API.
++    // The product deliberately ships no default user water profile.
++    const waterSample=await page.request.post(new URL("/water-profiles",baseUrl).href,{data:{name:"Browser water sample",source:"Isolated browser fixture",mg_per_l:{Ca:40,Mg:12},osmosis_percent:0}});
++    assert.equal(waterSample.ok(),true,await waterSample.text());
++    await page.reload();
+     await page.waitForTimeout(250);
+     if (errors.length) throw new Error(`Browser errors:\n${errors.join("\n")}`);
+     await page.locator("#apiStatus[data-state]:not([data-state='loading'])").waitFor({ state: "attached" });
+@@ -713,13 +744,13 @@
      await page.setViewportSize({ width: 390, height: 844 });
      await page.locator("#mobileAppNavigation").waitFor();
      await assertNoPageOverflow(page, "mobile dashboard");
@@ -248,7 +281,7 @@
      await page.locator("[data-shell-view='fertilizers']").click();
      await page.locator("#calculatorMode:not(.is-hidden)").waitFor();
      await assertNoPageOverflow(page, "desktop calculator");
-@@ -743,33 +775,22 @@
+@@ -743,37 +774,28 @@
      await page.locator("#calculateBtn").click();
      await page.locator("#copyCalculatorResults:not([disabled])").waitFor();
  
@@ -295,13 +328,66 @@
  
      await page.locator("[data-shell-view='water']").click();
      await page.locator("#waterSection:not(.is-hidden)").waitFor();
+-    await page.locator("#waterProfileSelect").selectOption({ index: 1 });
++    await page.locator("#waterProfileSelect").selectOption({ label:"Browser water sample" });
++    await page.locator("#loadWaterProfile").click();
++    await page.locator("#copyCalculatorResults:not([disabled])").waitFor({state:"attached"});
+     await assertSelectedOptionTooltip(page, "#waterProfileSelect", "water profile picker");
+     await assertProfilePickerBreakpoints(page, "#waterProfileSelect", "water profile picker");
+ 
+@@ -1010,15 +1032,18 @@
+     await page.locator("[data-shell-view='solver']").click();
+     await page.locator("#solverMode:not(.is-hidden)").waitFor();
+     await assertSolverStockHandoff(page);
+-    const firstHistoryRow = page.locator("#solverHistoryList .rail-history-row").first();
++    await potassiumInput.fill("1");
++    await page.locator('[data-route-view="modules"]:visible').first().click();
++    await page.locator('#mobileModules .dash-module-card[data-route-view="nutrition"]').click();
++    await page.locator('#nutritionOverview [data-nutrition-action="history"]').first().click();
++    const firstHistoryRow = page.locator("#nutritionDetailPanel #solverHistoryList .rail-history-row").first();
+     await firstHistoryRow.locator(".rail-history-pin").click();
+     await firstHistoryRow.locator(".rail-history-pin[aria-pressed='true']").waitFor();
+     const historyEntry = page.locator("#solverHistoryList .rail-history-entry").first();
+     await historyEntry.waitFor();
+     await assertHistoryPreviewLayout(page, historyEntry);
+-    await potassiumInput.fill("1");
+     await historyEntry.click();
+-    await page.locator("#solverHistoryDialog[open]").waitFor();
++    await page.locator(".nutrition-history-detail:visible").waitFor();
+     await page.locator("#solverHistoryDialogOutput", { hasText: "100" }).waitFor();
+     await page.locator("#copySolverHistoryEntry").click();
+     await page.locator("#solverHistoryDialogStatus:not(:empty)").waitFor();
+@@ -1033,11 +1058,12 @@
+     }
+     dialogs.length = 0;
+     acceptNextDialog = true;
+-  await page.locator(".rail-settings").evaluate((element) => { element.open = true; });
++  if (!(await page.locator("#clearSolverHistory").isVisible())) await page.locator("#solverHistoryCard .nutrition-history-settings > summary").click();
+   await page.locator("#clearSolverHistory").click();
+   await page.locator("#solverHistoryCount", { hasText: /^1$/ }).waitFor();
+   await page.locator("#solverHistoryList .rail-history-pin[aria-pressed='true']").waitFor();
+     dialogs.length = 0;
++    await page.goBack();
+     await page.locator("[data-shell-view='fertilizers']").click();
+     await page.waitForTimeout(250);
+     if (errors.length) throw new Error(`Browser errors:\n${errors.join("\n")}`);
+@@ -1052,7 +1078,7 @@
+       await assertNoPageOverflow(page, `${width}px layout`);
+       if (width === 500) {
+         await page.locator("#solverHistoryList .rail-history-entry").first().click();
+-        await page.locator("#solverHistoryDialog[open]").waitFor();
++        await page.locator(".nutrition-history-detail:visible").waitFor();
+         await page.locator("#solverHistoryDialog form button[value='close']").click();
+         await page.locator("#solverHistoryDialog").waitFor({ state: "hidden" });
+       }
 --- a/scripts/history_list_smoke.cjs
 +++ b/scripts/history_list_smoke.cjs
-@@ -29,18 +29,14 @@
+@@ -29,18 +29,15 @@
      await page.route(url, routeHistory);
      try {
        await page.reload();
-+      await page.locator('#homeDashboard [data-dashboard-route="solver"]:visible').first().click();
++      await page.locator('[data-route-view="modules"]:visible').first().click();
++      await page.locator('#mobileModules .dash-module-card[data-route-view="nutrition"]').click();
        await requested;
 -      await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
 -      const entry = page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="solver"]');
@@ -321,7 +407,7 @@
        const delivered = page.waitForResponse(url);
        releaseFirst();
        assert.equal((await delivered).status(), obsoleteStatus);
-@@ -49,8 +45,7 @@
+@@ -49,8 +46,7 @@
        }));
        assert.equal(await current.count(), 1);
        assert.equal(await page.locator('[data-history-id="obsolete"]').count(), 0);
@@ -331,7 +417,7 @@
      } finally {
        releaseFirst();
        await page.unroute(url, routeHistory);
-@@ -70,7 +65,7 @@
+@@ -70,7 +66,7 @@
    });
    try {
      await open("A");
@@ -545,7 +631,16 @@
    ["economics","#solverEconomics"],["overrides","#solverOverrides"],["advanced","#solverConfigModel"],["prepPlan","button"],
  ];
  const specialistRoutes = { advanced: ["General","nutritionExpert"], nutrientLimits: ["General","nutritionLimits"], chemistry: ["General","nutritionChemistry"], inventory: ["Devices","nutritionUncertainty"] };
-@@ -874,7 +874,7 @@
+@@ -829,6 +829,8 @@
+     const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,acceptDownloads:true});
+     await page.context().grantPermissions(["clipboard-read","clipboard-write"]);
+     const errors=[];page.on("pageerror",error=>errors.push(error.message));
++    await page.exposeBinding("reportVisibleError",(_source,message)=>console.error("VISIBLE_APP_ERROR",message));
++    await page.addInitScript(()=>{new MutationObserver(()=>{const d=document.querySelector("#appErrorDialog[open] #appErrorMessage");if(d && d.textContent!==window.lastVisibleError){window.lastVisibleError=d.textContent;void window.reportVisibleError(d.textContent);}}).observe(document,{subtree:true,attributes:true,childList:true,characterData:true});});
+     await page.goto(process.env.HORTICALC_TEST_URL,{waitUntil:"domcontentloaded"});
+     await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
+     await page.evaluate(async()=>{const {setLocale}=await import("/i18n/runtime.js");setLocale("fa",{persist:false});await document.fonts.ready;});
+@@ -874,7 +876,7 @@
      }
      for(const [locale,width] of [["fa",320],["en",430],["de",390],["es",390],["nl",390],["zh",390],["fa",1024]]){
        await page.setViewportSize({width,height:844});
@@ -845,6 +940,46 @@
      await waitForScientificWorkspace(page);
      enterPhase("assertSolverSelection");
      await assertSolverSelection(page);
+--- a/scripts/theme_palette.cjs
++++ b/scripts/theme_palette.cjs
+@@ -1,23 +1,17 @@
++const assert = require("node:assert/strict");
+ async function assertThemePalette(page, theme, expected) {
+-  const [legacy, applied] = await page.evaluate(name => {
+-    const sheet = document.querySelector('link[href*="styles/themes.css"]').sheet;
+-    const rule = [...sheet.cssRules].find(r=>r.selectorText === '.app-body[data-theme="'+name+'"]');
+-    const live = globalThis.getComputedStyle(document.body);
+-    const tokens = {panel:"surface",text:"text",solver:"violet"};
+-    const values = Object.fromEntries(Object.keys(tokens).map(key => {
+-      const declaration = rule.style.getPropertyValue("--app-" + key).trim();
+-      const swatch = /^var\((--ag-swatch-[a-z0-9-]+)\)$/.exec(declaration);
+-      if (!swatch) throw new Error(name + " missing palette binding for " + key);
+-      return [key, live.getPropertyValue(swatch[1]).trim()];
+-    }));
+-    const matches = Object.entries(tokens).every(([key,token])=>{
+-      const value = live.getPropertyValue("--ag-"+token).trim();
+-      return value && live.getPropertyValue("--app-"+key).trim() === value;
+-    });
+-    return [values, matches];
+-  }, theme);
+-  if (Object.entries(expected).some(([key,value])=>legacy[key] !== value)) throw new Error(theme+" theme definition changed");
+-  if (!applied) throw new Error(theme+" did not inherit the Agrinest screen palette");
++  const values = await page.evaluate(() => {
++    const live = getComputedStyle(document.body);
++    const tokens = {panel:"surface",text:"text","live-ratio":"violet"};
++    return Object.fromEntries(Object.entries(tokens).map(([key,token])=>[
++      key,{actual:live.getPropertyValue("--app-"+key).trim(),canonical:live.getPropertyValue("--ag-"+token).trim()}
++    ]));
++  });
++  assert.equal(await page.locator("body").getAttribute("data-theme"),theme);
++  for (const [key,value] of Object.entries(values)) {
++    assert.ok(value.canonical,theme+" missing canonical palette token "+key);
++    assert.equal(value.actual,value.canonical,theme+" palette mismatch "+key);
++    if (expected[key]) assert.equal(value.actual,expected[key]);
++  }
+ }
+-
+ module.exports = { assertThemePalette };
 --- a/scripts/water_alkalinity_smoke.cjs
 +++ b/scripts/water_alkalinity_smoke.cjs
 @@ -40,7 +40,7 @@
@@ -873,3 +1008,132 @@
 +  return text;
 +}
 +module.exports = { assertWaterAlkalinity, readMolarMasses, waitForAppError };
+--- a/scripts/workspace_smoke.cjs
++++ b/scripts/workspace_smoke.cjs
+@@ -166,16 +166,32 @@
+   await page.setViewportSize({ width: 1280, height: 900 });
+ }
+ 
++async function openScale(page) {
++  if (await page.locator("#uiScaleSelect").isVisible()) return;
++  await page.locator('[data-route-view="modules"]:visible').first().click();
++  await page.locator('#mobileModules .dash-module-card[data-route-view="settings"]').click();
++  await page.locator('#settingsOverview [data-open="scale"]').click();
++  await page.locator("#uiScaleSelect").waitFor();
++}
++async function backTo(page, selector) {
++  for (let i=0;i<5 && !(await page.locator(selector).isVisible());i++) {
++    await page.goBack();
++    await page.waitForFunction(()=>!document.documentElement.hasAttribute("data-workspace-loading"));
++  }
++  await page.locator(selector).waitFor();
++}
++
+ async function assertUiScaleControls(page) {
+   const control = page.locator("#uiScaleSelect");
+   await page.setViewportSize({ width: 2560, height: 1440 });
+-  await control.selectOption("100", { force: true });
++  await openScale(page);
++  await control.selectOption("100");
+   await page.waitForFunction(
+     () => document.documentElement.style.getPropertyValue("--app-ui-scale") === "1",
+   );
+ 
+   for (const scale of [75, 125, 150]) {
+-    await control.selectOption(String(scale), { force: true });
++    await control.selectOption(String(scale));
+     await page.waitForFunction(
+       (expected) => document.documentElement.style.getPropertyValue("--app-ui-scale") === expected,
+       String(scale / 100),
+@@ -203,7 +219,7 @@
+   }
+ 
+   await page.setViewportSize({ width: 1280, height: 900 });
+-  await control.selectOption("125", { force: true });
++  await control.selectOption("125");
+   await page.waitForFunction(() => document.querySelector("#uiScaleSelect")?.value === "125");
+ 
+   await page.keyboard.press("Control+-");
+@@ -223,36 +239,33 @@
+     ));
+   });
+   await page.waitForFunction(() => document.querySelector("#uiScaleSelect")?.value === "110");
+-  await control.selectOption("100", { force: true });
++  await control.selectOption("100");
++  await backTo(page,"#calculatorMode");
+ }
+ 
+ async function assertNitrogenFormShares(page) {
+-  let shares;
+-  const handler = async (route) => {
+-    const response = await route.fetch();
+-    const result = await response.json();
+-    result.npk_metrics.n_form_pct = shares;
+-    await route.fulfill({ response, json: result });
+-  };
+-  await page.route("**/calculate", handler);
+-  try {
+-    const pill = page.locator("#ionRatioList .ion-ratio-pill", { hasText: "NO3:NH4:UR (%)" });
+-    for (const [values, expected] of [
+-      [{ no3: 80, nh4: 15, urea: 5 }, "80:15:5"],
+-      [{ no3: 0, nh4: 100, urea: 0 }, "0:100:0"],
+-      [{ no3: 0, nh4: 0, urea: 0 }, "0:0:0"],
+-    ]) {
+-      shares = values;
+-      await page.locator("#calculateBtn").click();
+-      await pill.getByText(expected, { exact: true }).waitFor();
+-    }
+-    if (await page.locator("#ionRatioList span", { hasText: "Na:Mg" }).count()) {
+-      throw new Error("The sidebar still shows Na:Mg instead of nitrogen forms");
+-    }
+-  } finally {
+-    await page.unroute("**/calculate", handler);
+-  }
+-  await page.locator("#calculateBtn").click();
++  const pane = page.locator("#liveMetricsPane");
++  if (!(await pane.evaluate(el=>el.open))) await pane.locator(":scope > summary").click();
++  const pill = page.locator("#ionRatioList .ion-ratio-pill", {hasText:"NO3:NH4:UR (%)"});
++  const picker = page.locator("#fertilizerSelectTable .searchable-combobox-input").first();
++  const amount = page.locator("#calculatorTable tbody input").first();
++  for (const [query, expected] of [["Compo Kamasol brillant Blau","mixed"],["Yara Tera KRISTA MAP","ammonium"],["","zero"]]) {
++    await picker.fill(query);
++    await picker.press("Enter");
++    if (query) {
++      await page.waitForFunction(value=>document.querySelector("#fertilizerSelectTable .searchable-combobox-input").value===value,query);
++      await amount.fill("1");
++    }
++    const ready = page.waitForResponse(r=>r.url().endsWith("/calculate")&&r.request().method()==="POST"&&r.ok());
++    await page.locator("#calculateBtn").click();
++    const res = await (await ready).json();
++    const n=res.npk_metrics.n_form_pct;
++    if (expected==="mixed") assert.ok(n.no3>0&&n.nh4>0&&n.urea>0);
++    if (expected==="ammonium") assert.deepEqual(n,{no3:0,nh4:100,urea:0});
++    if (expected==="zero") assert.deepEqual(n,{no3:0,nh4:0,urea:0});
++    await pill.getByText(`${n.no3}:${n.nh4}:${n.urea}`,{exact:true}).waitFor();
++  }
++  assert.equal(await page.locator("#ionRatioList span",{hasText:"Na:Mg"}).count(),0);
+   await page.locator("#copyCalculatorResults:not([disabled])").waitFor();
+ }
+ 
+@@ -417,7 +430,9 @@
+   });
+   assertFullWorkspaceWidth(editorLayout, "editor", "QHD fertilizer editor");
+   for (const scale of [75, 100, 150]) {
+-    await page.locator("#uiScaleSelect").selectOption(String(scale), { force: true });
++    await openScale(page);
++    await page.locator("#uiScaleSelect").selectOption(String(scale));
++    await backTo(page,"#fertilizerEditorMode");
+     const height = await page.locator("#fertilizerEditorTableWrap").evaluate((table) => {
+       table.scrollTop = table.scrollHeight;
+       const frame = table.closest(".workspace").getBoundingClientRect();
+@@ -437,7 +452,9 @@
+       throw new Error(`${scale}% editor leaves unused height or clips its final row: ${JSON.stringify(height)}`);
+     }
+   }
+-  await page.locator("#uiScaleSelect").selectOption("100", { force: true });
++  await openScale(page);
++  await page.locator("#uiScaleSelect").selectOption("100");
++  await backTo(page,"#fertilizerEditorMode");
+ 
+   await page.locator("[data-shell-view='water']").click();
+   await page.locator("#waterSection:not(.is-hidden)").waitFor();

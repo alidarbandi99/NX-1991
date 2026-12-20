@@ -307,8 +307,20 @@ function scheduleRecalculate() {
   persistCalculatorDraft();
   if (!water.analyticalBasisValid()) return;
   recalculateTimer = setTimeout(async () => {
+    // A subsequently edited, incomplete form is a draft, not a failed
+    // calculation. Never open a modal while the operator is entering it.
+    if (!calculationRequests.isCurrent(requestVersion) || water.osmosisPercent === null
+        || !chemistry.valid() || hasInvalidDose() || !water.analyticalBasisValid()) return;
     try {
-      if (await calculateAndRender(null, requestVersion) && draftPersistenceEnabled && calculationRequests.isCurrent(requestVersion)) await saveSnapshot(buildSolutionSnapshot());
+      const result = await calculateAndRender(null, requestVersion);
+      if (result && draftPersistenceEnabled && calculationRequests.isCurrent(requestVersion)) {
+        if (water.osmosisPercent === null || !chemistry.valid() || hasInvalidDose() || !water.analyticalBasisValid()) {
+          setCalculatorResultCurrent(false);
+          return;
+        }
+        try { await saveSnapshot(buildSolutionSnapshot()); }
+        catch (error) { notifications.setCopyCalculatorStatus(t("errors.saveFailed") + " · " + (error.message || "")); }
+      }
     } catch (error) {
       if (calculationRequests.isCurrent(requestVersion)) notifications.reportError(error, t("errors.calculateFailed"));
     }
