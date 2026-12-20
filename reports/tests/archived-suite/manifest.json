@@ -3070,7 +3070,7 @@
     {
       "original": "tests/test_injection_session.py",
       "archived": "reports/tests/archived-suite/industrial/tests/test_injection_session.py",
-      "sha": "e930cd1366b5c441283b787bcb850d132d352993",
+      "sha": "f4f0ca8e6d600573460a1b808c90d0fed67b7be2",
       "mode": "100644"
     },
     {
@@ -3175,7 +3175,7 @@
     {
       "original": "tests/test_nutrition_delivery_acceptance.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_delivery_acceptance.py",
-      "sha": "2c976c72c566666df2649f611cf401f11689d6f8",
+      "sha": "9709b43edabe5bb2b6dfe53d166565754a344e1b",
       "mode": "100644"
     },
     {

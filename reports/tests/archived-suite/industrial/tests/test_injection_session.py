@@ -78,9 +78,27 @@ def _preview(api_client, payload):
     return result
 
 
+def _manual_review(api_client, payload, targets):
+    rejected = api_client.post("/stock-solutions/plan", json=payload)
+    assert rejected.status_code == 422
+    settings = payload["session_preview"]
+    request = {key: settings[key] for key in ("profile", "profile_fingerprint",
+        "evaluated_at_s", "max_sample_age_s", "minimum_main_flow_m3_h", "tolerance_percent",
+        "communication_ok", "previous_stop_latched", "samples", "counter_baselines", "previous_counters")}
+    request["channel_targets_l_per_h"] = targets
+    response = api_client.post("/stock-solutions/industrial-runtime/observation-review", json=request)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert not result["hardware_command"]
+    assert not result["live_measurement"]
+    assert not result["automatic_restart_allowed"]
+    assert result["authorization"] == "not_authorized"
+    return result
+
+
 def test_session_preview_reuses_volumetric_targets_and_counter_totals(api_client):
     payload = _payload(api_client)
-    result = _preview(api_client, payload)
+    result = _manual_review(api_client, payload, {"A": 10, "B": 10})
     assert not result["stop_required"], result
     assert result["targets"]["final_flow_l_per_h"] == pytest.approx(1000)
     assert result["meters"]["main"]["flow_m3_h"] == pytest.approx(0.98)
@@ -91,14 +109,16 @@ def test_session_preview_reuses_volumetric_targets_and_counter_totals(api_client
     payload["session_preview"]["samples"]["main"]["raw"] = 1.96
     payload["session_preview"]["samples"]["A"]["raw"] = 0.018
     payload["session_preview"]["samples"]["B"]["raw"] = 0.022
-    revised = _preview(api_client, payload)
-    assert not revised["stop_required"], revised
-    assert revised["targets"]["final_flow_l_per_h"] == pytest.approx(2000)
+    revised = _manual_review(api_client, payload, {"A": 20, "B": 20})
+    assert revised["stop_required"], revised
+    assert revised["targets"] is None
+    assert "channel_flow_outside_tolerance" in revised["stop_reasons"]
+    assert revised["measured_final_flow_l_per_h"] == pytest.approx(2000)
     assert [row["target_l_per_h"] for row in revised["comparisons"]] == pytest.approx([20, 20])
     assert [row["difference_percent"] for row in revised["comparisons"]] == pytest.approx([-10, 10])
     assert [row["status"] for row in revised["comparisons"]] == ["under_injection", "over_injection"]
-    draft = revised["targets"]["controller_draft"]
-    assert draft["preparation_fingerprint"] == result["targets"]["controller_draft"]["preparation_fingerprint"]
+    # No recipe fingerprint or controller draft crosses into the independent review.
+    assert "controller_draft" not in revised
 
 
 @pytest.mark.parametrize(
@@ -152,7 +172,24 @@ def test_session_preview_suppresses_targets_on_invalid_evidence(api_client, chan
         settings["profile"]["revision"] = 2
     elif change == "wrong_basis":
         settings["main_flow_basis"] = "final"
-    result = _preview(api_client, payload)
+    # The legacy coupled request must be rejected; the independent manual owner
+    # accepts explicit flow targets and applies the same meter/counter guards.
+    rejected = api_client.post("/stock-solutions/plan", json=payload)
+    assert rejected.status_code == 422
+    request = {key: settings[key] for key in ("profile", "profile_fingerprint",
+        "evaluated_at_s", "max_sample_age_s", "minimum_main_flow_m3_h", "tolerance_percent",
+        "communication_ok", "previous_stop_latched", "samples", "counter_baselines", "previous_counters")}
+    request["channel_targets_l_per_h"] = {"A": 10, "B": 10}
+    if change == "wrong_basis":
+        request["main_flow_basis"] = settings["main_flow_basis"]
+    response = api_client.post("/stock-solutions/industrial-runtime/observation-review", json=request)
+    if change in {"changed_profile", "wrong_basis"}:
+        assert response.status_code == 422, response.text
+        return
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert not result["hardware_command"]
+    assert not result["automatic_restart_allowed"]
     assert result["stop_required"] and result["stop_latched_preview"]
     assert reason in result["stop_reasons"]
     assert result["targets"] is None
@@ -164,14 +201,13 @@ def test_session_preview_capacity_review_and_no_automatic_restart(api_client):
     payload["session_preview"]["samples"]["main"]["raw"] = 9.8
     payload["session_preview"]["samples"]["A"]["raw"] = 0.1
     payload["session_preview"]["samples"]["B"]["raw"] = 0.1
-    result = _preview(api_client, payload)
+    result = _manual_review(api_client, payload, {"A": 100, "B": 100})
     assert result["stop_required"]
-    assert "target_requires_equipment_or_preparation_review" in result["stop_reasons"]
+    assert "simultaneous_capacity_exceeded" in result["stop_reasons"]
     assert result["targets"] is None
-    assert "simultaneous_capacity_exceeded" in result["diagnostic_targets"]["findings"]
     recovered = deepcopy(_payload(api_client))
     recovered["session_preview"]["previous_stop_latched"] = result["stop_latched_preview"]
-    result = _preview(api_client, recovered)
+    result = _manual_review(api_client, recovered, {"A": 10, "B": 10})
     assert result["stop_required"] and result["targets"] is None
 
 

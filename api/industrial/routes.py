@@ -13,6 +13,7 @@ from horticalc.industrial.industrial_monitor import (
     probe_connection,
     read_wired_monitor,
 )
+from horticalc.industrial.industrial_session import ObservationReview, review_manual_observations
 from horticalc.industrial.injection_equipment import EquipmentProfile, FlowmeterSample
 from horticalc.industrial.injection_gateway import (
     GatewayAcceptRequest,
@@ -195,3 +196,11 @@ def accept_numeric_handoff(payload: InjectionNumericHandoff) -> dict:
     return {'document': document, 'fingerprint': snapshot_fingerprint(document),
             'requires_operator_review': True, 'execution_authorized': False,
             'hardware_command': False, 'persisted': False}
+
+
+@router.post("/stock-solutions/industrial-runtime/observation-review")
+def manual_observation_review(payload: ObservationReview) -> dict:
+    try:
+        return review_manual_observations(payload)
+    except (ValueError, OverflowError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

@@ -80,14 +80,33 @@ def session_payload(client, layout, tank_count):
 
 
 def plan_response(client, payload, tank_count):
+    # The independent owner receives manually declared flow values; not an
+    # automatically transferred Nutrition recipe or preparation object.
     response = client.post(PLAN, json=payload)
+    assert response.status_code == 422, response.text
+    assert any(row["loc"][-1] == "session_preview" and row["type"] == "extra_forbidden"
+               for row in response.json()["detail"])
+    preparation = {key: payload[key] for key in ("recipe", "settings")}
+    response = client.post(PLAN, json=preparation)
     assert response.status_code == 200, response.text
     plan = response.json()
     assert plan["mode"] == payload["settings"]["mode"]
     assert plan["exportable"]
     assert len(plan["tanks"]) == tank_count
     assert plan["final_solution"]["water_elements_mg_per_l"]["Ca"] == pytest.approx(30 * (1 - tank_count / 100))
-    session = plan["session_preview"]
+    preview = payload["session_preview"]
+    request = {key: preview[key] for key in ("profile", "profile_fingerprint",
+        "evaluated_at_s", "max_sample_age_s", "minimum_main_flow_m3_h", "tolerance_percent",
+        "communication_ok", "previous_stop_latched", "samples")}
+    # Fixture values are declared independently, not calculated from plan.
+    request["channel_targets_l_per_h"] = (
+        dict.fromkeys("ABCDEFGHIJKL"[:tank_count], 10) if tank_count else {"direct": 1000}
+    )
+    if "mode_settings" in preview:
+        request["mode_settings"] = preview["mode_settings"]
+    response = client.post("/stock-solutions/industrial-runtime/observation-review", json=request)
+    assert response.status_code == 200, response.text
+    session = response.json()
     assert session["hardware_command"] is False
     assert session["authorization"] == "not_authorized"
     assert session["automatic_restart_allowed"] is False
@@ -190,3 +209,58 @@ def test_direct_manual_calculation_blends_measured_water(api_client, raw, revers
 @pytest.mark.parametrize(("index", "variant"), CASES)
 def test_farmer_stock_challenges(layout, index, variant):
     check_layout(layout, index, variant)
+
+@pytest.mark.parametrize("defect,reason", [
+    ("missing_sample", "A:missing_meter_or_sample"),
+    ("low_main", "insufficient_main_flow"),
+    ("out_of_range", "A:target_outside_calibrated_flow"),
+    ("combined_capacity", "simultaneous_capacity_exceeded"),
+    ("flow_mismatch", "channel_flow_outside_tolerance"),
+    ("unreviewed_mode", "industrial_review_required_for_mode"),
+])
+def test_manual_industrial_review_never_authorizes_on_defect(api_client, defect, reason):
+    profile = {
+        "profile_id": "manual-review-independent", "revision": 1,
+        "name": "Independent industrial review", "transport": "manual",
+        "flowmeters": dict.fromkeys(("main", "A", "B"), {
+            "raw_unit": "register", "raw_low": 0, "raw_high": 10,
+            "flow_low_m3_h": 0, "flow_high_m3_h": 10}),
+        "pumps": dict.fromkeys(("A", "B"), {
+            "min_flow_l_per_h": 0, "max_flow_l_per_h": 100, "calibrated_pressure_bar": 2}),
+        "simultaneous_max_flow_l_per_h": 100,
+    }
+    validated = api_client.post("/stock-solutions/equipment-profile/validate", json=profile)
+    assert validated.status_code == 200
+    request = {
+        "profile": profile, "profile_fingerprint": validated.json()["fingerprint"],
+        "evaluated_at_s": 101, "max_sample_age_s": 2, "minimum_main_flow_m3_h": 0.01,
+        "tolerance_percent": 5, "communication_ok": True, "previous_stop_latched": False,
+        "channel_targets_l_per_h": {"A": 10, "B": 10},
+        "samples": {k: {"quality": "good", "sampled_at_s": 100, "raw_unit": "register",
+                         "raw": v} for k, v in (("main", 0.98), ("A", 0.01), ("B", 0.01))},
+    }
+    if defect == "missing_sample":
+        del request["samples"]["A"]
+    elif defect == "low_main":
+        request["samples"]["main"]["raw"] = 0
+    elif defect == "out_of_range":
+        request["channel_targets_l_per_h"]["A"] = 101
+    elif defect == "combined_capacity":
+        request["channel_targets_l_per_h"] = {"A": 60, "B": 60}
+    elif defect == "flow_mismatch":
+        request["samples"]["A"]["raw"] = 0.02
+    else:
+        request["mode_settings"] = {"mode": "target_ec"}
+    response = api_client.post("/stock-solutions/industrial-runtime/observation-review", json=request)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert reason in result["stop_reasons"]
+    assert result["stop_required"] and result["stop_latched_preview"]
+    assert result["targets"] is None
+    assert not result["hardware_command"]
+    assert not result["automatic_restart_allowed"]
+    assert not result["mode_review"]["industrial_readiness"]["execution_authorized"]
+    for field in ("recipe", "injection", "dispatch"):
+        rejected = api_client.post("/stock-solutions/industrial-runtime/observation-review",
+                                   json={**request, field: {}})
+        assert rejected.status_code == 422
