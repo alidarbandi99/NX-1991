@@ -14,15 +14,12 @@ import pytest
 from horticalc.industrial.industrial_modbus import ModbusError, ModbusTCP
 from horticalc.industrial.industrial_runner import (
     ConnectionProbeConfig,
-    LocalRunConfig,
-    TCPEndpoint,
     export_session_csv,
     probe_connection,
-    run_session,
     wired_exclusive,
 )
 from horticalc.industrial.industrial_serial import NativeSerial
-from horticalc.industrial.industrial_session import LocalInjectionSession
+from horticalc.industrial.injection_equipment import TCPEndpoint
 from horticalc.industrial.injection_equipment import EquipmentProfile, RTUEndpoint
 from horticalc.industrial.modbus_read import crc16
 
@@ -179,6 +176,9 @@ def test_native_serial_explicit_port_parameters(monkeypatch):
 
 @pytest.mark.skipif(os.name != "posix", reason="PTY requires POSIX")
 def test_rtu_observation_session_reuses_stock_service(api_client, tmp_path):
+    from horticalc.industrial.industrial_runner import LocalRunConfig
+    from horticalc.industrial.industrial_runner import run_session
+    from horticalc.industrial.industrial_session import LocalInjectionSession
     from tests.test_injection_session import _payload
 
     payload = _payload(api_client)
@@ -620,11 +620,21 @@ def test_c11_wired_monitor_isolates_counter_and_process_faults_over_tcp(isolated
     assert json.loads(path.read_text(encoding="utf-8"))["blocked_counters"] == ["A"]
 
 
+def _fixture_record(journal, record):
+    """Build a historical, hash-chained input for the still-owned CSV reader."""
+    from horticalc.snapshot_identity import snapshot_fingerprint
+
+    previous = json.loads(journal.read_text(encoding="utf-8").splitlines()[-1]) if journal.exists() else {}
+    row = {**record, "previous_record_fingerprint": previous.get("record_fingerprint")}
+    row["record_fingerprint"] = snapshot_fingerprint(row)
+    with journal.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(row, allow_nan=False) + "\n")
+
+
 def test_daily_export_counts_only_intervals_observed_on_one_utc_day(tmp_path):
     journal = tmp_path / "delivery.jsonl"
-    session = LocalInjectionSession(None, None, "a" * 64, "b" * 64, journal=journal)
     for sampled, value in [(86398, 0), (86399, 0.2), (86401, 0.5), (86402, 0.6)]:
-        session._record(
+        _fixture_record(journal,
             {
                 "event": "observed",
                 "evaluated_at_s": sampled + 2,
@@ -656,7 +666,6 @@ def test_daily_export_counts_only_intervals_observed_on_one_utc_day(tmp_path):
 @pytest.mark.parametrize("defect", ["missing_channel", "repeated_time", "invalid_volume", "future_time"])
 def test_c13_export_rejects_contradictory_counter_evidence_before_output(tmp_path, defect):
     journal = tmp_path / "delivery.jsonl"
-    session = LocalInjectionSession(None, None, "a" * 64, "b" * 64, journal=journal)
     for sampled, value in [(100, 0), (101, 0.2)]:
         volumes = {
             channel: {
@@ -675,7 +684,7 @@ def test_c13_export_rejects_contradictory_counter_evidence_before_output(tmp_pat
                 volumes["A"]["counter_status"] = "counter_evidence_invalid"
             else:
                 volumes["A"]["counter_sampled_at_s"] = 104
-        session._record(
+        _fixture_record(journal,
             {
                 "event": "observed",
                 "evaluated_at_s": sampled + 2,
@@ -694,9 +703,8 @@ def test_c13_export_rejects_contradictory_counter_evidence_before_output(tmp_pat
 
 def test_c13_daily_legacy_counter_uses_flow_sample_time_not_export_cycle(tmp_path):
     journal = tmp_path / "delivery.jsonl"
-    session = LocalInjectionSession(None, None, "a" * 64, "b" * 64, journal=journal)
     for sampled, value in [(86398, 0), (86399, 0.2)]:
-        session._record(
+        _fixture_record(journal,
             {
                 "event": "observed",
                 "evaluated_at_s": sampled + 2,
@@ -725,6 +733,7 @@ def test_c13_daily_legacy_counter_uses_flow_sample_time_not_export_cycle(tmp_pat
 
 
 def test_c14_terminal_clock_regression_preserves_verified_journal(api_client, tmp_path, monkeypatch):
+    from horticalc.industrial.industrial_session import LocalInjectionSession
     from horticalc.industrial.injection_session import SessionPreviewSettings
     from tests.test_injection_session import _payload
 
@@ -764,6 +773,7 @@ def test_c14_terminal_clock_regression_preserves_verified_journal(api_client, tm
 
 
 def _c14_local_fixture(api_client, tmp_path):
+    from horticalc.industrial.industrial_session import LocalInjectionSession
     from horticalc.industrial.injection_equipment import LiveInstrumentation
     from horticalc.industrial.injection_session import SessionPreviewSettings
     from tests.test_injection_session import _payload

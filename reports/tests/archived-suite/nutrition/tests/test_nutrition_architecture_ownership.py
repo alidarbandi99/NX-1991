@@ -1,13 +1,8 @@
 """Regression of canonical ownership after nutrition source transfers."""
 
-from horticalc.industrial import (
-    injection_acid_review,
-    injection_gateway,
-    injection_session,
+from horticalc.nutrition import (
     stock_mitigation,
     stock_solutions,
-)
-from horticalc.nutrition import (
     recommendation,
     recommendation_review,
     solver,
@@ -34,21 +29,23 @@ def test_recommendation_uses_same_review():
 
 
 def test_stock_mitigation_and_gateway_owners():
+    import importlib.util
+    from horticalc.industrial import injection_gateway, injection_acid_review
     assert stock_solutions._preview_separation is stock_mitigation._preview_separation
     assert stock_solutions._preview_dilution is stock_mitigation._preview_dilution
-    assert injection_session.GatewayFrame is injection_gateway.GatewayFrame
-    assert injection_session.review_gateway_frame is injection_gateway.review_gateway_frame
-    assert injection_session.accept_gateway_frame is injection_gateway.accept_gateway_frame
-    assert injection_session.acid_sensor_evidence is injection_acid_review.acid_sensor_evidence
+    assert importlib.util.find_spec("horticalc.industrial.injection_session") is None
+    assert importlib.util.find_spec("horticalc.industrial.stock_solutions") is None
+    for name in ("GatewayFrame", "review_gateway_frame", "accept_gateway_frame"):
+        assert getattr(injection_gateway, name).__module__ == injection_gateway.__name__
+    assert injection_acid_review.acid_sensor_evidence.__module__ == injection_acid_review.__name__
 
 
 def test_api_uses_same_nutrition_contracts():
-    from api import app, nutrition_payload
-
-    assert app.SolveRequest is nutrition_payload.SolveRequest
-    assert app.SolveResponse is nutrition_payload.SolveResponse
-    assert app.StockPlanRequest is nutrition_payload.StockPlanRequest
-    assert app.StockPlanResponse is nutrition_payload.StockPlanResponse
+    from api.nutrition import solver_v1, payload_v1, preparation_v1, preparation_payload_v1
+    assert solver_v1.SolveRequest is payload_v1.SolveRequest
+    assert solver_v1.SolveResponse is payload_v1.SolveResponse
+    assert preparation_v1.StockPlanRequest is preparation_payload_v1.StockPlanRequest
+    assert preparation_v1.StockPlanResponse is preparation_payload_v1.StockPlanResponse
 
 
 def test_catalogue_screening_has_one_owner():
@@ -56,87 +53,28 @@ def test_catalogue_screening_has_one_owner():
     assert solver.screen_fertilizer_selection is solver_selection.screen_fertilizer_selection
 
 
-def test_scientific_draft_delivery_policy_belongs_to_core():
-    from api import app
-    from horticalc.nutrition import lab_nutrition
-    from horticalc.tissue.plant_tissue import TissueRequest
-
-    assert app._mark_tissue_wue_draft is lab_nutrition.mark_tissue_wue_draft
-    assert app._restrict_tissue_wue_proposal is lab_nutrition.restrict_tissue_wue_proposal
-    for reason, restrict, source in (
-        (
-            "scientific_wue_draft",
-            lab_nutrition.restrict_tissue_wue_proposal,
-            TissueRequest(composition={"N": 2.0}, wue_g_dry_per_l=1.0),
-        ),
-        ("scientific_lab_draft", lab_nutrition.restrict_lab_proposal, {"decisions": []}),
-    ):
-
-        def result():
-            return {
-                "nutrient_diagnostics": {
-                    "feasibility": {"application_status": "verified_targets"},
-                    "manual_nutrient_limits": {"can_export_with_warning": True},
-                }
-            }
-
-        def checks():
-            return {
-                "can_apply": True,
-                "can_export_manual": True,
-                "acceptance": {"scientific_conditional": True},
-                "blocking_reasons": ["existing"],
-            }
-
-        proposal = {
-            "result": result(),
-            "comparison": {"other": result()},
-            "delivery_checks": checks(),
-            "alternatives": {"other": {"delivery_checks": checks()}},
-            "delivery_plan": {"existing": True},
-            "physical_approval": True,
-        }
-        restrict(proposal, source)
-        for item in (proposal["result"], proposal["comparison"]["other"]):
-            assert item["nutrient_diagnostics"]["feasibility"]["application_status"] == "draft_only"
-            assert item["nutrient_diagnostics"]["manual_nutrient_limits"]["can_export_with_warning"] is False
-        for check in (proposal["delivery_checks"], proposal["alternatives"]["other"]["delivery_checks"]):
-            assert check["can_apply"] is False
-            assert check["can_export_manual"] is False
-            assert check["acceptance"]["scientific_conditional"] is False
-            assert check["blocking_reasons"] == sorted(["existing", reason])
-        assert proposal["delivery_plan"] is None
-        assert proposal["physical_approval"] is False
+def test_scientific_draft_delivery_policy_belongs_to_core(api_client):
+    # The former live laboratory proposal path is forbidden by the current owner law.
+    # Verify both old inputs fail closed, instead of restoring the removed lab module.
+    from api.nutrition.payload_v1 import SolveRequest
+    from api.nutrition.preparation_payload_v1 import StockPlanRequest
+    assert {"lab_context", "tissue_wue"}.isdisjoint(SolveRequest.model_fields)
+    assert {"injection", "session_preview", "session_trace"}.isdisjoint(StockPlanRequest.model_fields)
+    base = {"targets": {"K": 50}, "fertilizers_allowed": ["KNO₃"], "liters": 10}
+    for key, value in (("lab_context", {"decisions": []}), ("tissue_wue", {"composition": {"N": 2.0}, "wue_g_dry_per_l": 1.0})):
+        verdict = api_client.post("/solve", json={**base, key: value})
+        assert verdict.status_code == 422, verdict.text
+    for key in ("injection", "session_preview", "session_trace"):
+        verdict = api_client.post("/stock-solutions/plan", json={"recipe": {"liters": 10, "fertilizers": []}, key: {}})
+        assert verdict.status_code == 422, verdict.text
 
 
 def test_nutrition_and_industrial_share_snapshot_identity():
-    from api import app
     from horticalc import snapshot_identity
-    from horticalc.industrial import (
-        industrial_control,
-        industrial_runner,
-        industrial_session,
-        injection_equipment,
-        injection_trace,
-        stock_injection,
-        stock_preparation_evidence,
-    )
-    from horticalc.nutrition import solver_history
-
-    for owner in (
-        app,
-        solver_history,
-        industrial_control,
-        industrial_runner,
-        industrial_session,
-        injection_acid_review,
-        injection_equipment,
-        injection_gateway,
-        injection_session,
-        injection_trace,
-        stock_injection,
-        stock_preparation_evidence,
-    ):
+    from horticalc.industrial import industrial_runner, injection_equipment, injection_gateway, injection_report
+    from horticalc.nutrition import solver_history, stock_preparation_evidence, public_v1, nutrient_profiles
+    for owner in (industrial_runner, injection_equipment, injection_gateway, injection_report,
+                  solver_history, stock_preparation_evidence, public_v1, nutrient_profiles):
         assert owner.snapshot_fingerprint is snapshot_identity.snapshot_fingerprint
     assert snapshot_identity.snapshot_fingerprint({}) == (
         "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
@@ -157,25 +95,17 @@ def test_metrics_accepts_a_projection_without_the_calculation_builder():
     )
 
 
-def test_domain_router_owns_moved_routes():
-    from api import app
-
+def test_domain_router_owns_moved_routes(api_client):
+    from api.science_modules import owners, _under
     expected = {
-        ("GET", "/schema/preferences"): "api.settings",
-        ("GET", "/preferences"): "api.settings",
-        ("PUT", "/preferences"): "api.settings",
-        ("GET", "/schema/fertilizer-comp-keys"): "api.nutrition",
-        ("GET", "/schema/solver-config"): "api.nutrition",
-        ("GET", "/fertilizers/families"): "api.nutrition",
-        ("GET", "/fertilizers/chemistry-identities"): "api.nutrition",
-        ("GET", "/schema/acid-bank"): "api.industrial",
-        ("POST", "/stock-solutions/migrate-settings"): "api.industrial",
+        "/schema/preferences": "settings", "/preferences": "settings",
+        "/schema/fertilizer-comp-keys": "nutrition", "/schema/solver-config": "nutrition",
+        "/fertilizers/families": "nutrition", "/fertilizers/chemistry-identities": "nutrition",
+        "/schema/acid-bank": "nutrition", "/stock-solutions/migrate-settings": "nutrition",
     }
-    for (method, path), owner in expected.items():
-        matches = [
-            route
-            for route in app.app.routes
-            if getattr(route, "path", None) == path and method in (getattr(route, "methods", None) or ())
-        ]
-        assert len(matches) == 1, (method, path)
-        assert matches[0].endpoint.__module__ == owner
+    for path, owner in expected.items():
+        matches = [decl.DOMAIN_NAME for decl, prefixes in owners if any(_under(path, prefix) for prefix in prefixes)]
+        assert matches == [owner], path
+        method = "POST" if path.endswith("migrate-settings") else "GET"
+        response = api_client.request(method, path, **({"json": {"settings": {"mode": "direct"}}} if method == "POST" else {}))
+        assert response.status_code == 200, (path, response.text)
