@@ -7,7 +7,9 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from fastapi.testclient import TestClient
 
-import api.app as api_app
+from api.nutrition import routes as nutrition_routes
+from api.settings import routes as settings_routes
+from horticalc import atomic_storage
 from horticalc import paths
 from horticalc.nutrition import data_io
 from horticalc.nutrition.data_io import load_user_preferences, save_user_preferences
@@ -32,9 +34,18 @@ def test_theme_preference_persists_in_user_directory(api_client: TestClient, mon
 
     response = api_client.put("/preferences", json={"theme": theme})
 
-    assert response.status_code == 200
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Unknown theme"
+    assert not (paths.user_dir(tmp_path) / "display-preferences.json").exists()
+
+
+@pytest.mark.parametrize("theme", ["horticalc-dark", "horticalc-light", "high-contrast"])
+def test_current_theme_persists_in_display_preferences(api_client, monkeypatch, tmp_path, theme):
+    monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
+    assert api_client.put("/preferences", json={"theme": theme}).status_code == 200
     assert api_client.get("/preferences").json() == {"theme": theme}
-    assert paths.user_preferences_path(tmp_path).exists()
+    assert (paths.user_dir(tmp_path) / "display-preferences.json").exists()
+    assert not (paths.user_dir(tmp_path) / "nutrition-preferences.json").exists()
 
 
 def test_theme_preference_rejects_unknown_theme(api_client: TestClient, monkeypatch, tmp_path) -> None:
@@ -90,21 +101,23 @@ def test_small_unit_preferences_persist_with_canonical_batch_volume(
         "liquid_dose_unit": "milliliter",
         "default_liters": 0.001,
     }
-    response = api_client.put("/preferences", json=values)
+    display = {k: v for k, v in values.items() if k != "default_liters"}
+    response = api_client.put("/preferences", json=display)
+    assert api_client.put("/nutrition/preferences", json={"default_liters": values["default_liters"]}).status_code == 200
     assert response.status_code == 200
-    persisted = api_client.get("/preferences").json()
+    persisted = {**api_client.get("/preferences").json(), **api_client.get("/nutrition/preferences").json()}
     assert {key: persisted[key] for key in values} == values
     assert api_client.put("/preferences", json={"volume_unit": "milligram"}).status_code == 400
 
 
 def test_preferences_merge_typed_workspace_defaults(api_client: TestClient, monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
-    assert api_client.put("/preferences", json={"theme": "soil"}).status_code == 200
+    assert api_client.put("/preferences", json={"theme": "horticalc-dark"}).status_code == 200
 
+    assert api_client.put("/preferences", json={"locale": "es"}).status_code == 200
     response = api_client.put(
-        "/preferences",
+        "/nutrition/preferences",
         json={
-            "locale": "es",
             "default_liters": 100,
             "last_water_profile": "tap.yml",
             "solver_config": {
@@ -121,8 +134,6 @@ def test_preferences_merge_typed_workspace_defaults(api_client: TestClient, monk
 
     assert response.status_code == 200
     assert response.json() == {
-        "theme": "soil",
-        "locale": "es",
         "default_liters": 100.0,
         "last_water_profile": "tap.yml",
         "solver_config": {
@@ -135,7 +146,9 @@ def test_preferences_merge_typed_workspace_defaults(api_client: TestClient, monk
             },
         },
     }
-    assert api_client.get("/preferences").json() == response.json()
+    assert api_client.get("/nutrition/preferences").json() == response.json()
+    assert api_client.get("/preferences").json() == {"theme": "horticalc-dark", "locale": "es"}
+    assert api_client.put("/preferences", json={"solver_config": {}}).status_code == 422
 
 
 def test_locale_preference_rejects_unknown_locale(api_client: TestClient, monkeypatch, tmp_path) -> None:
@@ -162,19 +175,19 @@ def test_ui_scale_preference_persists_only_supported_steps(api_client: TestClien
 def test_preferences_reject_unknown_solver_key_and_profile_path(api_client: TestClient, monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
 
-    assert api_client.put("/preferences", json={"solver_config": {"mystery": True}}).status_code == 400
-    assert api_client.put("/preferences", json={"last_water_profile": "../tap.yml"}).status_code == 400
+    assert api_client.put("/nutrition/preferences", json={"solver_config": {"mystery": True}}).status_code == 400
+    assert api_client.put("/nutrition/preferences", json={"last_water_profile": "../tap.yml"}).status_code == 400
 
 
 def test_preferences_reject_advanced_solver_config(api_client: TestClient, monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
 
     advanced = api_client.put(
-        "/preferences",
+        "/nutrition/preferences",
         json={"solver_config": {"n_form_priority_weights": {"N_NO3": 3.0}}},
     )
     rejected = api_client.put(
-        "/preferences",
+        "/nutrition/preferences",
         json={"solver_config": {"relative_weighting": "false"}},
     )
 
@@ -188,24 +201,24 @@ def test_preferences_can_reset_solver_config_to_defaults(api_client: TestClient,
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
     assert (
         api_client.put(
-            "/preferences",
+            "/nutrition/preferences",
             json={"solver_config": {"relative_weighting": True}},
         ).status_code
         == 200
     )
 
-    response = api_client.put("/preferences", json={"solver_config": {}})
+    response = api_client.put("/nutrition/preferences", json={"solver_config": {}})
 
     assert response.status_code == 200
     assert response.json()["solver_config"] == {}
-    assert api_client.get("/preferences").json()["solver_config"] == {}
+    assert api_client.get("/nutrition/preferences").json()["solver_config"] == {}
 
 
 def test_profile_favorites_persist_and_validate_filenames(api_client: TestClient, monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
 
     response = api_client.put(
-        "/preferences",
+        "/nutrition/preferences",
         json={
             "favorite_recipes": ["Feed_A.yml", "Feed_B.yml"],
             "favorite_nutrient_solutions": ["Target_A.yml"],
@@ -215,12 +228,12 @@ def test_profile_favorites_persist_and_validate_filenames(api_client: TestClient
     assert response.status_code == 200
     assert response.json()["favorite_recipes"] == ["Feed_A.yml", "Feed_B.yml"]
     assert response.json()["favorite_nutrient_solutions"] == ["Target_A.yml"]
-    assert api_client.put("/preferences", json={"favorite_recipes": ["Feed_A.yml", "Feed_A.yml"]}).status_code == 400
-    assert api_client.put("/preferences", json={"favorite_recipes": ["../Feed_A.yml"]}).status_code == 400
-    assert api_client.put("/preferences", json={"favorite_recipes": ["Feed A.yml"]}).status_code == 400
+    assert api_client.put("/nutrition/preferences", json={"favorite_recipes": ["Feed_A.yml", "Feed_A.yml"]}).status_code == 400
+    assert api_client.put("/nutrition/preferences", json={"favorite_recipes": ["../Feed_A.yml"]}).status_code == 400
+    assert api_client.put("/nutrition/preferences", json={"favorite_recipes": ["Feed A.yml"]}).status_code == 400
 
 
-@pytest.mark.parametrize("content", ["{broken", "[]", '{"value": NaN}'])
+@pytest.mark.parametrize("content", ["{broken", "[]", '{"default_liters": NaN}'])
 def test_invalid_preferences_are_logged_and_ignored(
     monkeypatch,
     tmp_path,
@@ -228,8 +241,8 @@ def test_invalid_preferences_are_logged_and_ignored(
     content: str,
 ) -> None:
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
-    preference_path = paths.user_preferences_path(tmp_path)
-    preference_path.parent.mkdir(parents=True)
+    preference_path = (paths.user_dir(tmp_path) / "nutrition-preferences.json")
+    preference_path.parent.mkdir(parents=True, exist_ok=True)
     preference_path.write_text(content, encoding="utf-8")
 
     assert load_user_preferences() == {}
@@ -242,7 +255,7 @@ def test_preferences_save_rejects_non_finite_numbers(monkeypatch, tmp_path) -> N
     with pytest.raises(ValueError, match="finite numbers"):
         save_user_preferences({"default_liters": float("inf")})
 
-    assert not paths.user_preferences_path(tmp_path).exists()
+    assert not (paths.user_dir(tmp_path) / "nutrition-preferences.json").exists()
 
 
 def test_preferences_save_requires_object(monkeypatch, tmp_path) -> None:
@@ -251,7 +264,7 @@ def test_preferences_save_requires_object(monkeypatch, tmp_path) -> None:
     with pytest.raises(ValueError, match="JSON object"):
         save_user_preferences(["invalid"])
 
-    assert not paths.user_preferences_path(tmp_path).exists()
+    assert not (paths.user_dir(tmp_path) / "nutrition-preferences.json").exists()
 
 
 def test_concurrent_preference_updates_preserve_disjoint_fields(monkeypatch) -> None:
@@ -273,37 +286,37 @@ def test_concurrent_preference_updates_preserve_disjoint_fields(monkeypatch) -> 
             second_read.set()
         return preferences
 
-    monkeypatch.setattr(api_app, "load_user_preferences", overlapping_read)
+    monkeypatch.setattr(nutrition_routes, "load_user_preferences", overlapping_read)
     with ThreadPoolExecutor(max_workers=2) as workers:
-        theme = workers.submit(api_app.put_preferences, api_app.PreferencesPayload(theme="soil"))
+        theme = workers.submit(nutrition_routes.update_nutrition_preferences, nutrition_routes.NutritionPreferencesV1(default_liters=100))
         assert first_read.wait(timeout=5)
-        locale = workers.submit(api_app.put_preferences, api_app.PreferencesPayload(locale="de"))
+        locale = workers.submit(nutrition_routes.update_nutrition_preferences, nutrition_routes.NutritionPreferencesV1(last_water_profile="tap.yml"))
         theme.result(timeout=5)
         locale.result(timeout=5)
 
-    assert load_user_preferences() == {"theme": "soil", "locale": "de"}
+    assert load_user_preferences() == {"default_liters": 100, "last_water_profile": "tap.yml"}
 
 
 def test_preference_replace_failure_preserves_confirmed_data(api_client_no_raise, monkeypatch) -> None:
-    save_user_preferences({"theme": "soil"})
+    save_user_preferences({"default_liters": 100})
 
     def fail_replace(*_args):
         raise OSError("disk unavailable")
 
-    monkeypatch.setattr(data_io.os, "replace", fail_replace)
-    response = api_client_no_raise.put("/preferences", json={"locale": "de"})
+    monkeypatch.setattr(atomic_storage.os, "replace", fail_replace)
+    response = api_client_no_raise.put("/nutrition/preferences", json={"last_water_profile": "tap.yml"})
 
     assert response.status_code == 500
-    assert load_user_preferences() == {"theme": "soil"}
-    assert list(paths.user_preferences_path().parent.glob(".preferences.json.tmp-*")) == []
+    assert load_user_preferences() == {"default_liters": 100}
+    assert list(paths.user_dir().glob(".nutrition-preferences.json.tmp-*")) == []
 
 
 def test_retention_failure_reports_failure_after_preferences_are_persisted(api_client_no_raise, monkeypatch) -> None:
     def fail_trim(*_args):
         raise OSError("history unavailable")
 
-    monkeypatch.setattr(api_app, "trim_solver_history", fail_trim)
-    response = api_client_no_raise.put("/preferences", json={"solver_history_limit": 10})
+    monkeypatch.setattr(nutrition_routes, "trim_solver_history", fail_trim)
+    response = api_client_no_raise.put("/nutrition/preferences", json={"solver_history_limit": 10})
 
     assert response.status_code == 500
     assert load_user_preferences()["solver_history_limit"] == 10
@@ -313,8 +326,8 @@ def test_corrupt_history_retention_preserves_original_and_reports_conflict(api_c
     history = tmp_path / "history.jsonl"
     original = b'{"incomplete":'
     history.write_bytes(original)
-    monkeypatch.setattr(api_app, "_solver_history_path", lambda: history)
-    response = api_client.put("/preferences", json={"solver_history_limit": 10})
+    monkeypatch.setattr(nutrition_routes, "_solver_history_path", lambda: history)
+    response = api_client.put("/nutrition/preferences", json={"solver_history_limit": 10})
     assert response.status_code == 409
     assert "original file preserved" in response.json()["detail"]
     assert history.read_bytes() == original
@@ -323,7 +336,7 @@ def test_corrupt_history_retention_preserves_original_and_reports_conflict(api_c
 
 def test_preference_reader_and_atomic_writer_do_not_overlap(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
-    save_user_preferences({"theme": "soil"})
+    save_user_preferences({"default_liters": 100})
     reader_entered = threading.Event()
     release_reader = threading.Event()
     writer_started = threading.Event()
@@ -342,7 +355,7 @@ def test_preference_reader_and_atomic_writer_do_not_overlap(monkeypatch, tmp_pat
 
     def write():
         writer_started.set()
-        save_user_preferences({"theme": "soil", "locale": "fa"})
+        save_user_preferences({"default_liters": 100, "last_water_profile": "tap.yml"})
 
     monkeypatch.setattr(data_io, "_load_user_preferences_unlocked", hold_reader)
     monkeypatch.setattr(data_io, "_atomic_write_text", track_write)
@@ -355,8 +368,8 @@ def test_preference_reader_and_atomic_writer_do_not_overlap(monkeypatch, tmp_pat
             assert not writer_entered.wait(timeout=0.25)
         finally:
             release_reader.set()
-        assert reader.result(timeout=5) == {"theme": "soil"}
+        assert reader.result(timeout=5) == {"default_liters": 100}
         writer.result(timeout=5)
 
     assert writer_entered.is_set()
-    assert load_user_preferences() == {"theme": "soil", "locale": "fa"}
+    assert load_user_preferences() == {"default_liters": 100, "last_water_profile": "tap.yml"}
