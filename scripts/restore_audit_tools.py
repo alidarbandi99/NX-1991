@@ -154,11 +154,11 @@ def git(*args: str, root: Path = ROOT) -> bytes:
 
 MIGRATED = {
     "scripts/audit_nutrition_architecture.py": "f310fee6b8f9cb5ad8ad90d870553215aa97d95e",
-    "scripts/browser_catalogue_migration_smoke.cjs": "779d9d04fbb97661405bbb520c90f7c8a9e12ce3",
+    "scripts/browser_catalogue_migration_smoke.cjs": "ab098e54a6377b078d195aa158666c32b313295c",
     "scripts/climate_detail_smoke.cjs": "f0072ae5a932d5ec7c444ec7ad4d05d13eb6f831",
     "scripts/frontend_smoke.cjs": "047f45733b91186ef10d00fdf1992ae46a30333d",
     "scripts/greenhouse_catalogue_smoke.cjs": "63f86543ffe3e611c770b3354c67414284c3fd96",
-    "scripts/manual_acid_smoke.cjs": "ee929f59a6885c7b6024806307ad0858269da869",
+    "scripts/manual_acid_smoke.cjs": "c432a9a3e3c514007b048e0eacba3719cbcaedf9",
     "scripts/module_surfaces_smoke.cjs": "1519ab0b7d4fcf80a283f6076720ad1e6e8379c8",
     "scripts/nutrition_detail_smoke.cjs": "761953d88a08e42d8097b77ecf9e3d9cccb9c2ba",
     "scripts/nutrition_farmer_journeys.cjs": "1b9f2e521ef92bf98565198f37f96cafa4094f9e",

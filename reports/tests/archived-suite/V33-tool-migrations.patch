@@ -80,6 +80,36 @@
  }
  
  const executablePath = process.env.HORTICALC_BROWSER_PATH || [
+@@ -126,13 +126,25 @@
+       if (dialog.type() === "confirm" && acceptRecovery) await dialog.accept();
+       else await dialog.dismiss();
+     });
+-    await page.reload();
+-    await page.locator('#apiStatus[data-state="error"]').waitFor({ state: "attached" });
++    {
++      await page.reload();
++      await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
++      const confirmed = page.waitForEvent("dialog", d=>d.type()==="confirm");
++      await page.locator('#homeDashboard [data-dashboard-route="solver"]:visible').first().click();
++      await confirmed;
++      if (acceptRecovery) await page.waitForFunction(k=>localStorage.getItem(k)===null,snapshotKey);
++    }
+     assert.ok(dialogs.includes("confirm"));
+     assert.equal(await page.evaluate((key) => globalThis.localStorage.getItem(key), snapshotKey), damaged);
+     acceptRecovery = true;
+-    await page.reload();
+-    await page.locator('#apiStatus[data-state="error"]').waitFor({ state: "attached" });
++    {
++      await page.reload();
++      await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
++      const confirmed = page.waitForEvent("dialog", d=>d.type()==="confirm");
++      await page.locator('#homeDashboard [data-dashboard-route="solver"]:visible').first().click();
++      await confirmed;
++      if (acceptRecovery) await page.waitForFunction(k=>localStorage.getItem(k)===null,snapshotKey);
++    }
+     assert.equal(await page.evaluate((key) => globalThis.localStorage.getItem(key),
+       "horticalc.catalogue_recovery::" + snapshotKey), damaged);
+     assert.equal(await page.evaluate((key) => globalThis.localStorage.getItem(key), snapshotKey), null);
 --- a/scripts/climate_detail_smoke.cjs
 +++ b/scripts/climate_detail_smoke.cjs
 @@ -31,7 +31,7 @@
@@ -163,7 +193,13 @@
  const candidates = process.platform === "win32"
 --- a/scripts/manual_acid_smoke.cjs
 +++ b/scripts/manual_acid_smoke.cjs
-@@ -6,8 +6,8 @@
+@@ -1,13 +1,13 @@
+ const assert = require("node:assert/strict");
+ const { copyResultText } = require("./stock_copy_smoke.cjs");
+-const { assertAcidFeedbackReview } = require("./acid_feedback_smoke.cjs");
++
+ const fs = require("node:fs");
+ const { chromium } = require("playwright");
  
  async function waitForScientificWorkspace(page) {
    await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
@@ -174,6 +210,26 @@
  }
  
  const candidates = process.platform === "win32"
+@@ -85,13 +85,12 @@
+     const result = await solvedResponse.json();
+     assert.equal(result.delivery_plan.settings.irrigation_acid.chemical, "HNO3");
+     assert.equal(result.delivery_plan.delivery.acid_accounting.requires_review, false);
+-    await assertAcidFeedbackReview(page, result.delivery_plan.delivery.acid_receipt.product_name);
+-    const { exerciseAcidSessionSafety } = await import("./p0_stock_parity.mjs");
+-    const runtimeApi = Object.fromEntries(["registerAcidProducts", "planStocks", "validateEquipmentProfile",
+-      "saveRecipeData", "fetchRecipeData"].map(method => [method, payload => page.evaluate(async ({ method, payload }) =>
+-        (await import("/app/api.js"))[method](payload), { method, payload })]));
+-    assert.equal((await exerciseAcidSessionSafety(runtimeApi, "C16_HTTP")).restored_receipt, true);
+-    console.log("C16.7 HTTP runtime acceptance passed.");
++    // The nutrition owner may issue a receipt but has no PLC dispatch interface.
++    const receipt = result.delivery_plan.delivery.acid_receipt;
++    assert.ok(receipt.product_name.trim().length);
++    assert.equal(await page.locator("#stockInjectionPanel").count(),0);
++    assert.ok(!result.delivery_plan.hardware_command && !result.delivery_plan.execution_authorized);
++    console.log("Validated manual acid receipt", Object.keys(receipt));
+     assert.deepEqual(errors, []);
+   } finally {
+     await browser.close();
 --- a/scripts/module_surfaces_smoke.cjs
 +++ b/scripts/module_surfaces_smoke.cjs
 @@ -189,7 +189,7 @@
