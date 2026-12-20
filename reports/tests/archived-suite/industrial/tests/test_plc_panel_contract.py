@@ -8,7 +8,8 @@ from threading import Lock
 
 import pytest
 
-from horticalc.nutrition.solver_history import snapshot_fingerprint
+from horticalc.industrial.panel_simulation import PanelSimulation, review_panel_simulation
+from horticalc.snapshot_identity import snapshot_fingerprint
 from tests.test_injection_session import _sign_gateway_frame, _signed_gateway_payload
 
 
@@ -257,6 +258,14 @@ def _payload(api_client):
     return payload, key
 
 
+def _panel_review(settings):
+    # Explicit simulated flows. Never pass a recipe, tank plan or nutrition data.
+    data = {k: v for k, v in settings.items() if k not in {"main_flow_basis", "pumps"}}
+    return review_panel_simulation(PanelSimulation(
+        **data, samples={}, channel_targets_l_per_h={"A": 10, "B": 10}
+    ))
+
+
 def _request(api_client, payload, route, action, actor, number, revision):
     payload = deepcopy(payload)
     payload["session_preview"]["panel_intent"] = {
@@ -266,9 +275,7 @@ def _request(api_client, payload, route, action, actor, number, revision):
         "request_id": str(number),
         "expected_revision": revision,
     }
-    response = api_client.post("/stock-solutions/plan", json=payload)
-    assert response.status_code == 200, response.text
-    result = response.json()["session_preview"]["plc_panel_request"]
+    result = _panel_review(payload["session_preview"])["plc_panel_request"]
     assert result["status"] == "prepared_not_sent", result
     assert not result["hardware_command"] and not result["execution_authorized"]
     assert not result["operator_authenticated"]
@@ -338,9 +345,7 @@ def test_shared_plc_panel_fault_cycles(api_client, repeat, fault):
                 "request_id": "5",
                 "expected_revision": 2,
             }
-            response = api_client.post("/stock-solutions/plan", json=damaged)
-            assert response.status_code == 200, response.text
-            report = response.json()["session_preview"]
+            report = _panel_review(settings)
             assert report["stop_required"]
             assert report["plc_panel_request"]["status"] == "blocked"
             assert report["plc_panel_request"]["request"] is None
@@ -449,9 +454,7 @@ def test_ble_signed_receipt_matches_prepared_request(api_client, fault):
         assert receipt["receipt"] is None
     settings["gateway_proof"] = proof
     settings["panel_receipt_reference"] = reference
-    response = api_client.post("/stock-solutions/plan", json=payload)
-    assert response.status_code == 200, response.text
-    assert response.json()["session_preview"]["gateway_review"]["panel_receipt_review"] == receipt
+    assert _panel_review(settings)["gateway_review"]["panel_receipt_review"] == receipt
 
 
 @pytest.mark.parametrize("with_reference", [False, True])
@@ -589,3 +592,26 @@ def test_independent_virtual_plc_protection_zeroes_motors_and_prevents_restart(a
     assert plc.receive(retry, 101.1, "other") == "rejected"
     assert plc.outputs == {"A": 0.0, "B": 0.0}
     assert plc.lease_until is None
+
+
+@pytest.mark.parametrize("fault", ["tamper", "replay", "expired", "latched", "disconnected"])
+def test_offline_panel_rejects_invalid_evidence(api_client, fault):
+    payload, _ = _payload(api_client)
+    settings = payload["session_preview"]
+    settings["panel_intent"] = dict(route="ble", action="apply_recipe", operator_id="owner",
+                                    request_id="1", expected_revision=1)
+    if fault == "tamper":
+        settings["gateway_frame"]["sequence"] += 1
+    elif fault == "replay":
+        settings["gateway_previous"]["sequence"] = settings["gateway_frame"]["sequence"]
+    elif fault == "expired":
+        settings["evaluated_at_s"] = 102
+    elif fault == "latched":
+        settings["previous_stop_latched"] = True
+    else:
+        settings["communication_ok"] = False
+    report = _panel_review(settings)
+    assert report["stop_required"] and report["stop_latched_preview"]
+    assert report["targets"] is None and not report["automatic_restart_allowed"]
+    assert report["plc_panel_request"]["request"] is None
+    assert not report["plc_panel_request"]["execution_authorized"]

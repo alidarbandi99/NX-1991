@@ -28,8 +28,8 @@ def read_flow_observations(transport, profile, clock=time.time):
     return observations
 
 
-class ObservationReview(BaseModel):
-    """Manual independent review. Explicit flows, no recipe, no device access."""
+class _FlowReview(BaseModel):
+    """Independent review. Explicit flows, no recipe, no device access."""
 
     model_config = ConfigDict(extra="forbid")
     profile: EquipmentProfile
@@ -58,10 +58,16 @@ class ObservationReview(BaseModel):
             raise ValueError("Unknown observation channel")
         if self.profile.descriptor()["fingerprint"] != self.profile_fingerprint:
             raise ValueError("Profile fingerprint mismatch")
-        if self.profile.transport != "manual":
-            raise ValueError("Manual observation review does not accept live transports")
         if self.mode_settings.channel_targets is not None:
             raise ValueError("Use the explicit channel flow declaration")
+        return self
+
+
+class ObservationReview(_FlowReview):
+    @model_validator(mode="after")
+    def manual_only(self):
+        if self.profile.transport != "manual":
+            raise ValueError("Manual observation review does not accept live transports")
         return self
 
     @property
@@ -71,11 +77,14 @@ class ObservationReview(BaseModel):
 
 def review_manual_observations(settings: ObservationReview) -> dict:
     """Fail closed on invalid evidence; never authorize or dispatch commands."""
+    return _review_flows(settings, [])
+
+
+def _review_flows(settings: _FlowReview, reasons: list[str]) -> dict:
     meters = review_meter_observations(
         settings.profile, settings.samples, settings.evaluated_at_s,
         settings.max_sample_age_s, settings.counter_baselines, settings.previous_counters,
     )
-    reasons = []
     if not settings.communication_ok:
         reasons.append("communication_lost")
     if settings.previous_stop_latched:
