@@ -53,6 +53,24 @@ jobs:
             typing-inspection==0.4.5 typing_extensions==4.16.0 opentelemetry-api==1.45.3
           python scripts/generate_workspace_startup.py
           python scripts/build_offline_web.py --distribution p0-platform/distribution --wheelhouse p0-platform/wheels --output p0-platform/web
+      - name: Verify startup catalogue and presentation are from this commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          for asset in workspace-startup.json app/main.js app/shell.js app/science_modules.js styles/agrinest-palette.css app/dashboard/module-catalogue.css; do
+            cmp "frontend/$asset" "p0-platform/web/$asset"
+          done
+          python - <<'PYCODE'
+          import json
+          from pathlib import Path
+          front = Path("p0-platform/web")
+          manifest = json.loads((front / "workspace-startup.json").read_text())
+          installed = {p.parent.name for p in (front / "app").glob("*/workspace.html")}
+          assert set(manifest["domains"]) == installed == set(manifest["owners"]), (installed, manifest["domains"])
+          for name, owner in manifest["owners"].items():
+              assert owner["declaration"]["data-module-name"] == name
+              assert owner["declaration"]["data-module-route-entry"]
+          PYCODE
       - name: Store web distribution
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -134,6 +152,11 @@ jobs:
           if [[ -n "${AGRINEST_ANDROID_CERT_SHA256:-}" ]]; then
             grep -Fi "certificate SHA-256 digest: $AGRINEST_ANDROID_CERT_SHA256" p0-platform/packages/signature.txt
           fi
+          # Verify the generated package, not just the intermediate web directory.
+          for asset in workspace-startup.json app/main.js app/shell.js app/science_modules.js styles/agrinest-palette.css app/dashboard/module-catalogue.css; do
+            unzip -p "$apk" "assets/public/$asset" | cmp - "p0-platform/web/$asset"
+          done
+          git rev-parse HEAD > p0-platform/packages/SOURCE-COMMIT
           (cd p0-platform/packages && sha256sum *.apk > SHA256SUMS)
       - name: Remove temporary private Android signing key
         if: always()
@@ -146,4 +169,5 @@ jobs:
             p0-platform/packages/*.apk
             p0-platform/packages/signature.txt
             p0-platform/packages/SHA256SUMS
+            p0-platform/packages/SOURCE-COMMIT
           if-no-files-found: error
