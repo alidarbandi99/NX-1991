@@ -1,4 +1,6 @@
 export default {
+  "nutrition.injectionExport": "Numerieke voorraadoplossingsvolumes exporteren (JSON)",
+  "nutrition.injectionExportNotice": "Alleen numeriek voorbeeld, geen toestemming voor toepassing of bediening.",
   "stock.role.fertilizer": "Meststof",
   "stock.role.micronutrient": "Aparte micronutriënten",
   "stock.role.acid": "Apart zuur",
@@ -152,6 +154,9 @@ export default {
   "water.title": "Wateranalyse",
   "water.hint": "Waterprofielen lokaal opslaan/laden en rekening houden met het aandeel RO-water.",
   "water.profilePlaceholder": "bijv. stadenburdenhard",
+  "water.alkalinityBasisConflict": "Voer per bron carbonaat/bicarbonaat of één alkaliniteitsbasis in.",
+  "water.invalidMeasurement": "Ongeldige waarde voor {element}",
+  "water.phosphorusBasisConflict": "Tegenstrijdige fosforwaarden (P en PO4). Controleer het laboratoriumrapport en voer één meetbasis in.",
   "water.invalidOsmosisPercent": "Voer een geldig aandeel RO-water van 0 tot 100% in.",
   "water.osmosisPercent": "Aandeel RO-water (%)",
   "water.mmolToggle": "mmol/L invoer & weergave",

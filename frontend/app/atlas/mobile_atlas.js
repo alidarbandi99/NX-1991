@@ -446,7 +446,7 @@ export function register({ i18n, shell }) {
     routes: workspaceRoutes,
     layout(mode) { document.getElementById("mobileAtlas")?.classList.toggle("is-hidden", mode !== "map"); },
     view(next) {
-      if (next === "map") atlas.activate();
+      if (next === "map") { atlas.activate(); pending = refresh(); }
       else { atlas.closePicker(); land.leave(); }
     },
     detail(view, key) {

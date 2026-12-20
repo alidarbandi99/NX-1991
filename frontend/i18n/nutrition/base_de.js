@@ -1,4 +1,6 @@
 export default {
+  "nutrition.injectionExport": "Numerische Stammlösungsvolumina exportieren (JSON)",
+  "nutrition.injectionExportNotice": "Nur numerische Vorschau, keine Anwendungs- oder Betriebsfreigabe.",
   "stock.role.fertilizer": "Dünger",
   "stock.role.micronutrient": "Separate Mikronährstoffe",
   "stock.role.acid": "Separate Säure",
@@ -152,6 +154,9 @@ export default {
   "water.title": "Wasseranalyse",
   "water.hint": "Wasserprofile lokal speichern/laden und den RO-Wasseranteil berücksichtigen.",
   "water.profilePlaceholder": "z.B. stadenburdenhard",
+  "water.alkalinityBasisConflict": "Pro Wasserquelle Carbonat/Bicarbonat oder nur eine Alkalinitätsgrundlage eingeben.",
+  "water.invalidMeasurement": "Ungültiger Wert für {element}",
+  "water.phosphorusBasisConflict": "Widersprüchliche Phosphorwerte (P und PO4). Laborbericht prüfen und nur eine Messgrundlage eingeben.",
   "water.invalidOsmosisPercent": "Einen gültigen RO-Wasseranteil von 0 bis 100 % eingeben.",
   "water.osmosisPercent": "RO-Wasseranteil (%)",
   "water.mmolToggle": "mmol/L Eingabe & Anzeige",

@@ -1,4 +1,6 @@
 export default {
+  "nutrition.injectionExport": "导出母液数值体积 (JSON)",
+  "nutrition.injectionExportNotice": "仅数值预览，不授权施用或设备运行。",
   "stock.role.fertilizer": "肥料",
   "stock.role.micronutrient": "独立微量元素",
   "stock.role.acid": "独立酸液",
@@ -152,6 +154,9 @@ export default {
   "water.title": "水质分析",
   "water.hint": "在本地保存/加载水质配置，并考虑反渗透水比例。",
   "water.profilePlaceholder": "例如 stadenburdenhard",
+  "water.alkalinityBasisConflict": "每个水源请输入碳酸盐/碳酸氢盐或一种碱度基准。",
+  "water.invalidMeasurement": "{element} 的数值无效。",
+  "water.phosphorusBasisConflict": "磷测量值（P 与 PO4）冲突。请核对实验室报告并仅输入一种分析基准。",
   "water.invalidOsmosisPercent": "请输入 0 到 100% 之间的反渗透水比例。",
   "water.osmosisPercent": "反渗透水比例 (%)",
   "water.mmolToggle": "mmol/L 输入和显示",

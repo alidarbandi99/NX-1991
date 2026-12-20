@@ -43,8 +43,52 @@ export function createNotifications(i18n) {
     setApiStatus(i18n.t(key), apiState);
   }
 
+  // Shared modal presentation. The caller owns scientific validation and
+  // supplies the localized fallback; server detail remains available on error.
+  let errorDialog, errorText, errorTitle, closeError, previousFocus;
+  const messages = [];
+  function showNextError() {
+    if (!messages.length || errorDialog?.open) return;
+    if (!errorDialog) {
+      errorDialog = document.createElement("dialog");
+      errorDialog.id = "appErrorDialog";
+      errorDialog.setAttribute("role", "alertdialog");
+      errorDialog.setAttribute("aria-labelledby", "appErrorTitle");
+      errorDialog.setAttribute("aria-describedby", "appErrorMessage");
+      errorTitle = document.createElement("h2"); errorTitle.id = "appErrorTitle";
+      errorText = document.createElement("p"); errorText.id = "appErrorMessage";
+      closeError = document.createElement("button"); closeError.type = "button";
+      closeError.className = "btn btn--primary"; closeError.autofocus = true;
+      closeError.addEventListener("click", () => errorDialog.close());
+      errorDialog.append(errorTitle, errorText, closeError);
+      (document.querySelector(".app-body") || document.body).append(errorDialog);
+      errorDialog.addEventListener("close", () => {
+        if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
+        showNextError();
+      });
+      i18n.onLocaleChange(() => {
+        errorTitle.textContent = i18n.t("status.dataIncomplete");
+        closeError.textContent = i18n.t("common.close");
+      });
+    }
+    const message = messages.shift();
+    previousFocus = document.activeElement;
+    errorTitle.textContent = i18n.t("status.dataIncomplete");
+    closeError.textContent = i18n.t("common.close");
+    errorText.dir = "auto";
+    errorText.textContent = message;
+    errorDialog.showModal();
+  }
   function reportError(error, fallback = i18n.t("errors.unknown")) {
-    window.alert(localizedErrorMessage(error?.message, fallback, error?.status, i18n.getLocale()));
+    const locale = i18n.getLocale();
+    // HTTP evidence is retained in the exception. For non-English locales
+    // show the owner's translated explanation, including transport status.
+    const message = locale !== "en" && Number.isInteger(error?.status)
+      ? fallback + " (HTTP " + error.status + ")"
+      : localizedErrorMessage(error?.message, fallback, error?.status, locale);
+    if (errorDialog?.open && errorText?.textContent === message || messages.includes(message)) return;
+    messages.push(message);
+    showNextError();
   }
 
   function finishStartup(errors) {

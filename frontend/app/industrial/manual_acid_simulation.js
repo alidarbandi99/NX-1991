@@ -4,8 +4,26 @@ import { formatLocalizedNumber } from "../formatting.js";
 // Industrial-owned manual replay. No equipment or actuator transport.
 let fallbackSessionCounter = 0;
 function invalidTraceRows(result, settings, candidate) {
-  const validRow = (r, i) => r.elapsed_s === candidate[i].elapsed_s && r.ph === candidate[i].ph && r.communication_ok === candidate[i].communication_ok && Number.isFinite(r.elapsed_s) && Number.isFinite(r.ph) && Number.isFinite(r.ph_error) && Math.abs(r.ph_error - (r.ph - settings.target_ph)) < 1e-10 && typeof r.accepted === "boolean" && r.accepted === (r.stop_reason === null) && typeof r.communication_ok === "boolean" && [null,"communication_lost","invalid_sample_interval"].includes(r.stop_reason);
-  return result.source !== 'bounded_software_simulation' || result.target_ph !== settings.target_ph || typeof result.stop_latched !== 'boolean' || !Array.isArray(result.rows) || result.rows.length === 0 || result.rows.length > candidate.length || result.processed_count !== result.rows.length || result.unprocessed_count !== candidate.length - result.rows.length || (!result.stop_latched && result.rows.length !== candidate.length) || !result.rows.every(validRow);
+  // Independently verify the safety stop boundary against submitted observations.
+  const expected = [];
+  for (const [i, step] of candidate.entries()) {
+    const gap = i ? step.elapsed_s - candidate[i - 1].elapsed_s : null;
+    const reason = !step.communication_ok ? "communication_lost"
+      : gap !== null && !(gap > 0 && gap <= settings.max_gap_s) ? "invalid_sample_interval" : null;
+    expected.push({ ...step, stop_reason: reason, accepted: reason === null });
+    if (reason) break;
+  }
+  if (result.source !== "bounded_software_simulation" || result.target_ph !== settings.target_ph
+    || result.calibration_verified !== false || result.stop_latched !== !expected.at(-1)?.accepted
+    || !Array.isArray(result.rows) || result.rows.length !== expected.length
+    || result.processed_count !== expected.length || result.unprocessed_count !== candidate.length - expected.length) return true;
+  return !result.rows.every((row, i) => {
+    const observation = expected[i];
+    return row && row.elapsed_s === observation.elapsed_s && row.ph === observation.ph
+      && row.communication_ok === observation.communication_ok && row.accepted === observation.accepted
+      && row.stop_reason === observation.stop_reason && Number.isFinite(row.ph_error)
+      && Math.abs(row.ph_error - (observation.ph - settings.target_ph)) < 1e-10;
+  });
 }
 
 export function createManualAcidSimulation({api, t, getLocale = () => "en"}) {

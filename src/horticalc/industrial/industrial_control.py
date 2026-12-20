@@ -4,7 +4,7 @@ import threading
 import time
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, FiniteFloat, model_validator
 
 from .industrial_modbus import ModbusError, read_budget, read_registers, write_registers
 from .injection_equipment import Channel
@@ -12,13 +12,22 @@ from .injection_equipment import Channel
 Register = Annotated[int, Field(ge=0, le=65535)]
 
 
+def _reject_boolean_measurement(value):
+    if isinstance(value, bool):
+        raise ValueError("Boolean is not a numeric industrial measurement")
+    return value
+
+
+IndustrialFiniteFloat = Annotated[FiniteFloat, BeforeValidator(_reject_boolean_measurement)]
+
+
 class SetpointEncoding(BaseModel):
     model_config = ConfigDict(extra="forbid")
     unit: Literal["Hz", "rpm", "percent", "mA"] | None = None
-    units_per_register: FiniteFloat = Field(gt=0)
-    minimum: FiniteFloat = Field(ge=0)
-    maximum: FiniteFloat = Field(gt=0)
-    maximum_rounding_error: FiniteFloat = Field(ge=0)
+    units_per_register: IndustrialFiniteFloat = Field(gt=0)
+    minimum: IndustrialFiniteFloat = Field(ge=0)
+    maximum: IndustrialFiniteFloat = Field(gt=0)
+    maximum_rounding_error: IndustrialFiniteFloat = Field(ge=0)
 
     @model_validator(mode="after")
     def check_limits(self):
@@ -50,7 +59,7 @@ class Mailbox(BaseModel):
     command_address: Register
     acknowledgement_address: Register
     lease_ms: int = Field(gt=0, le=10000)
-    acknowledgement_timeout_s: FiniteFloat = Field(gt=0, le=10)
+    acknowledgement_timeout_s: IndustrialFiniteFloat = Field(gt=0, le=10)
     channel_order: list[Channel] = Field(min_length=1, max_length=13)
     encodings: dict[Channel, SetpointEncoding]
 
@@ -174,16 +183,16 @@ class PLCPanelIntent(BaseModel):
 
 class ECAdjustmentPolicy(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    sensitivity_mS_cm_per_multiplier: FiniteFloat = Field(gt=0)
-    minimum_multiplier: FiniteFloat = Field(gt=0, le=1)
-    maximum_multiplier: FiniteFloat = Field(ge=1)
-    maximum_step: FiniteFloat = Field(gt=0)
-    maximum_rate_per_s: FiniteFloat | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
-    mixing_delay_s: FiniteFloat = Field(gt=0)
-    previous_multiplier: FiniteFloat = Field(gt=0)
-    last_change_at_s: FiniteFloat = Field(ge=0)
+    sensitivity_mS_cm_per_multiplier: IndustrialFiniteFloat = Field(gt=0)
+    minimum_multiplier: IndustrialFiniteFloat = Field(gt=0, le=1)
+    maximum_multiplier: IndustrialFiniteFloat = Field(ge=1)
+    maximum_step: IndustrialFiniteFloat = Field(gt=0)
+    maximum_rate_per_s: IndustrialFiniteFloat | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
+    mixing_delay_s: IndustrialFiniteFloat = Field(gt=0)
+    previous_multiplier: IndustrialFiniteFloat = Field(gt=0)
+    last_change_at_s: IndustrialFiniteFloat = Field(ge=0)
 
-    nutrient_bounds_mg_per_l: dict[str, dict[Literal["minimum", "maximum"], Annotated[FiniteFloat, Field(ge=0)]]] = Field(default_factory=dict)
+    nutrient_bounds_mg_per_l: dict[str, dict[Literal["minimum", "maximum"], Annotated[IndustrialFiniteFloat, Field(ge=0)]]] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def check_range(self):

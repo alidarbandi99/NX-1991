@@ -18,7 +18,7 @@ import { workspaceRoutes } from "./nutrition_routes.js";
 import { DEFAULT_LITERS } from "./constants.js";
 import { localTime } from "../civil_day.js";
 
-function recipeNotifications(shared) {
+function recipeNotifications(shared, i18n) {
   const copySolverStatus = qs("#copySolverResultsStatus");
   const copyCalculatorStatus = qs("#copyCalculatorResultsStatus");
   const copyCalculatorButton = qs("#copyCalculatorResults");
@@ -64,6 +64,20 @@ function recipeNotifications(shared) {
 
   return {
     ...shared,
+    reportError(error, fallback) {
+      const detail = error?.detail ?? error?.message;
+      if (typeof detail === "string") {
+        if (detail === "Enter carbonate/bicarbonate or one alkalinity basis per source") {
+          return shared.reportError(null, i18n.t("water.alkalinityBasisConflict"));
+        }
+        const invalid = /^Invalid value for ([A-Za-z0-9_]+)$/.exec(detail);
+        if (invalid) return shared.reportError(null, i18n.t("water.invalidMeasurement", {element: invalid[1]}));
+        if (detail === "Conflicting water measurements: PO4 and P; enter one analytical basis") {
+          return shared.reportError(null, i18n.t("water.phosphorusBasisConflict"));
+        }
+      }
+      return shared.reportError(error, fallback);
+    },
     setCalculatorResultCurrent,
     setCopyCalculatorStatus,
     setCopySolverStatus,
@@ -72,7 +86,7 @@ function recipeNotifications(shared) {
 }
 
 export function register({ display, shell, notifications: shared, i18n }) {
-  const notifications = recipeNotifications(shared);
+  const notifications = recipeNotifications(shared, i18n);
   let renderRecipePreferences, lastCalculation, ready = false;
   const liveLastCalc = document.getElementById("liveLastCalc");
   function updateLiveResult(data = lastCalculation) {

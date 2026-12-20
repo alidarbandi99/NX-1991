@@ -1,4 +1,6 @@
 export default {
+  "nutrition.injectionExport": "خروجی عددی حجم محلول مادر (JSON)",
+  "nutrition.injectionExportNotice": "فقط پیش‌نمایش عددی؛ مجوز کاربرد یا راه‌اندازی تجهیزات نیست.",
   "stock.role.fertilizer": "کود",
   "stock.role.micronutrient": "اختصاصی ریزمغذی‌ها",
   "stock.role.acid": "اختصاصی اسید",
@@ -167,6 +169,9 @@ export default {
   "water.title": "آزمایش آب",
   "water.hint": "آنالیزهای آب را ذخیره یا بازیابی کنید و درصد اختلاط آب RO را وارد کنید.",
   "water.profilePlaceholder": "مثلاً چاه گلخانه",
+  "water.alkalinityBasisConflict": "برای هر منبع، کربنات و بی‌کربنات یا تنها یک مبنای قلیائیت وارد کنید.",
+  "water.invalidMeasurement": "مقدار {element} نامعتبر است.",
+  "water.phosphorusBasisConflict": "مقادیر فسفر (P و PO4) متعارض‌اند. گزارش آزمایشگاه را بررسی کنید و فقط یکی از دو مبنای اندازه‌گیری را وارد کنید.",
   "water.invalidOsmosisPercent": "درصد آب RO را بین ۰ و ۱۰۰ وارد کنید.",
   "water.osmosisPercent": "سهم آب RO (%)",
   "water.mmolToggle": "ورود و نمایش بر حسب mmol/L",

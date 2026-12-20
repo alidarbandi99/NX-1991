@@ -133,6 +133,7 @@ def create_profiles_router(
     @router.post("/water-profiles")
     @router.put("/water-profiles")
     async def save_profile(request: Request) -> dict:
+        ensure_initialized()
         payload = await parse_request_payload(request)
 
         profile = validated_request_model(WaterProfilePayload, payload)
@@ -166,6 +167,7 @@ def create_profiles_router(
     @router.post("/nutrient-solutions")
     @router.put("/nutrient-solutions")
     async def save_nutrient_solution_profile(request: Request) -> dict:
+        ensure_initialized()
         payload = await parse_request_payload(request)
 
         solution = validated_request_model(NutrientSolutionPayload, payload)

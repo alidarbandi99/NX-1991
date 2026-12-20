@@ -3,8 +3,8 @@ import { parseAssayInput } from "../formatting.js";
 // Nutrition water input only. Preserve unknowns and measured zero.
 export function readNutritionWater(water, { osmosis = "required" } = {}) {
   return {
-    waterMgPerL: water.buildWaterPayload(),
-    roMgPerL: water.buildRoPayload?.(),
+    waterMgPerL: osmosis === "required" && water.buildCalculationWaterPayload ? water.buildCalculationWaterPayload() : water.buildWaterPayload(),
+    roMgPerL: osmosis === "required" && water.buildCalculationRoPayload ? water.buildCalculationRoPayload() : water.buildRoPayload?.(),
     osmosisPercent: osmosis === "omitted" ? undefined
       : osmosis === "draft" ? water.osmosisPercent : water.requireOsmosisPercent(),
   };

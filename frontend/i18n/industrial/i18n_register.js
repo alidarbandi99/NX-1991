@@ -53,3 +53,15 @@ registerMessages(Object.fromEntries(columns.map((locale,index)=>[locale,Object.f
 
 const reportLabels={pdf:['Download PDF','دانلود PDF','PDF herunterladen','Descargar PDF','PDF downloaden','下载 PDF'],print:['Print report','چاپ گزارش','Bericht drucken','Imprimir informe','Rapport afdrukken','打印报告'],failed:['Report export failed','خطا در خروجی گزارش','Berichtsexport fehlgeschlagen','Error al exportar informe','Rapportexport mislukt','报告导出失败']};
 registerMessages(Object.fromEntries(columns.map((locale,index)=>[locale,Object.fromEntries(Object.entries(reportLabels).map(([key,values])=>['industrial.report.'+key,values[index]]))])),30);
+
+const handoffLabels={
+ title:["Numeric file review","بازبینی فایل عددی","Numerische Datei prüfen","Revisión de archivo numérico","Numeriek bestand beoordelen","数值文件审核"],
+ file:["Select JSON file","انتخاب فایل JSON","JSON-Datei auswählen","Seleccionar archivo JSON","JSON-bestand selecteren","选择 JSON 文件"],
+ review:["Review values","بازبینی مقادیر","Werte prüfen","Revisar valores","Waarden beoordelen","审核数值"],
+ notice:["Temporary preview only. Nothing is saved or applied.","فقط پیش‌نمایش موقت؛ هیچ داده‌ای ذخیره یا اعمال نمی‌شود.","Nur temporäre Vorschau; nichts wird gespeichert oder angewendet.","Solo vista temporal; no se guarda ni aplica nada.","Alleen tijdelijk voorbeeld; niets wordt opgeslagen of toegepast.","仅临时预览；不会保存或执行任何操作。"],
+ preview:["Operator review required; no execution authorized.","بازبینی اپراتور لازم است؛ مجوز اجرا صادر نشده.","Bedienerprüfung erforderlich; keine Ausführung freigegeben.","Revisión del operador obligatoria; ejecución no autorizada.","Beoordeling door operator vereist; geen uitvoering toegestaan.","需要操作员审核；未授权执行。"],
+ invalid:["File or review response is invalid.","فایل یا پاسخ بازبینی نامعتبر است.","Datei oder Prüfantwort ungültig.","Archivo o respuesta de revisión no válida.","Ongeldig bestand of beoordelingsantwoord.","文件或审核响应无效。"],
+ carrier:["Carrier water","آب حامل","Trägerwasser","Agua portadora","Draagwater","载体水"],
+ direct:["Direct channel","کانال مستقیم","Direkter Kanal","Canal directo","Direct kanaal","直接通道"]
+};
+registerMessages(Object.fromEntries(columns.map((locale,index)=>[locale,Object.fromEntries(Object.entries(handoffLabels).map(([key,values])=>["industrial.handoff."+key,values[index]]))])),30);

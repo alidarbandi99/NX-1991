@@ -1,4 +1,6 @@
 export default {
+  "nutrition.injectionExport": "Exportar volúmenes numéricos de concentrados (JSON)",
+  "nutrition.injectionExportNotice": "Solo vista numérica, sin autorización de aplicación ni operación.",
   "stock.role.fertilizer": "Fertilizante",
   "stock.role.micronutrient": "Micronutrientes dedicados",
   "stock.role.acid": "Ácido dedicado",
@@ -152,6 +154,9 @@ export default {
   "water.title": "Análisis del agua",
   "water.hint": "Guardar/cargar perfiles de agua localmente y tener en cuenta la proporción de agua de ósmosis inversa.",
   "water.profilePlaceholder": "p. ej. stadenburdenhard",
+  "water.alkalinityBasisConflict": "Introduzca carbonato/bicarbonato o una sola base de alcalinidad por fuente.",
+  "water.invalidMeasurement": "Valor no válido para {element}",
+  "water.phosphorusBasisConflict": "Mediciones de fósforo incompatibles (P y PO4). Revise el informe del laboratorio e introduzca una sola base analítica.",
   "water.invalidOsmosisPercent": "Introduzca una proporción válida de agua de ósmosis entre 0 y 100 %.",
   "water.osmosisPercent": "Proporción de agua de ósmosis inversa (%)",
   "water.mmolToggle": "Entrada y visualización en mmol/L",

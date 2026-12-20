@@ -47,7 +47,7 @@ export function createWaterController({ api, i18n, notifications, onChange, onDr
   let roEditorVisible = false;
 
   const t = createNutritionMessageTranslator(i18n);
-  const scheduleRecalculate = () => onChange();
+  const scheduleRecalculate = () => { refreshAnalyticalBasis(); onChange(); };
   function readOsmosisPercent() {
     return parseNutritionOsmosisPercent(osmosisPercentInput.value);
   }
@@ -236,6 +236,9 @@ function applyWaterProfile(profile) {
   // Canonicalize equivalent units using the core's existing normalization.
   // Omitted fields remain omitted; a measured zero is retained.
   Object.entries(aliases).forEach(([key, forms]) => {
+    if (key === "P" && Number.isFinite(mg.P) && Number.isFinite(mg.PO4)) {
+      try { calculationAnalysis(mg, molarMasses); } catch { return; }
+    }
     if (Number.isFinite(mg[key]) && forms.slice(1).every(form => !Object.prototype.hasOwnProperty.call(mg, form))) return;
     if (!forms.some((form) => Number.isFinite(mg[form]))) return;
     if (Number.isFinite(normalized[key]) || forms.every((form) => !Number.isFinite(mg[form]) || mg[form] === 0)) {
@@ -284,6 +287,52 @@ function renderWaterProfileOptions() {
     renderWaterProfileOptions();
   }
 
+  // Raw draft stays intact. Only calculation requests project one equivalent
+  // phosphorus basis; never discard independently conflicting measurements.
+  function calculationAnalysis(values, massTable) {
+    const result = {...values};
+    const {P, PO4} = values;
+    if (!Number.isFinite(P) || !Number.isFinite(PO4)) return result;
+    const pMass = massTable.P, phosphateMass = massTable.PO4, oxideMass = massTable.P2O5;
+    if (![pMass, phosphateMass, oxideMass].every(x => Number.isFinite(x) && x > 0)) return result;
+    const measured = P * oxideMass / (2 * pMass);
+    const derived = PO4 * oxideMass / (2 * phosphateMass);
+    if (Math.abs(measured - derived) > Math.max(1e-9, 0.001 * Math.max(Math.abs(measured), Math.abs(derived)))) {
+      throw new Error(t("water.phosphorusBasisConflict"));
+    }
+    // Preserve the backend's first supplied analytical form and exact output.
+    delete result.P;
+    return result;
+  }
+
+  function refreshAnalyticalBasis() {
+    let invalid = false;
+    for (const [table, values, active] of [[waterTableBody, waterValues, true], [roWaterTableBody, roValues, useMeasuredRo.checked]]) {
+      const row = table.closest("table");
+      let note = row.querySelector('[data-phosphorus-conflict="' + row.id + '"]');
+      if (!note) {
+        note = document.createElement("caption");
+        note.dataset.phosphorusConflict = row.id;
+        note.setAttribute("role", "status");
+        note.className = "inline-hint";
+        row.prepend(note);
+      }
+      let conflict = false;
+      if (active) {
+        try { calculationAnalysis(values, molarMasses); }
+        catch { conflict = true; }
+      }
+      note.textContent = conflict ? t("water.phosphorusBasisConflict") : "";
+      note.hidden = !conflict;
+      for (const input of table.querySelectorAll('[data-water-key="P"], [data-water-key="PO4"], [data-ro-water-key="P"], [data-ro-water-key="PO4"]')) {
+        if (conflict) input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+      }
+      invalid ||= conflict;
+    }
+    return !invalid;
+  }
+
   function getPayload() {
     return { ...waterValues };
   }
@@ -315,7 +364,7 @@ function renderWaterProfileOptions() {
     waterUnitToggle.checked = waterUnit === "mol_l";
     setOsmosisPercent(snapshot.osmosis_percent);
     waterProfileSelect.value = snapshot.water_profile_value || "";
-    waterProfileNameInput.value = typeof snapshot.water_profile_name === "string" ? snapshot.water_profile_name : (waterProfileSelect.value === "default.yml" ? "" : waterProfileSelect.selectedOptions[0]?.textContent || "");
+    waterProfileNameInput.value = typeof snapshot.water_profile_name === "string" ? snapshot.water_profile_name : (!waterProfileSelect.value || waterProfileSelect.value === "default.yml" ? "" : waterProfileSelect.selectedOptions[0]?.textContent || "");
     syncSelectedOptionTitle(waterProfileSelect);
     waterFieldDefinitions.forEach(({ key }) => {
       delete waterValues[key];
@@ -427,6 +476,7 @@ function renderWaterProfileOptions() {
   function refreshLocalized() {
     renderWaterProfileOptions();
     renderWaterTable();
+    refreshAnalyticalBasis();
   }
 
   return {
@@ -434,6 +484,9 @@ function renderWaterProfileOptions() {
     resetProfile,
     buildWaterPayload: getPayload,
     buildRoPayload: getRoPayload,
+    buildCalculationWaterPayload: () => calculationAnalysis(waterValues, molarMasses),
+    buildCalculationRoPayload: () => useMeasuredRo.checked ? calculationAnalysis(roValues, molarMasses) : null,
+    analyticalBasisValid: refreshAnalyticalBasis,
     formatOxideValue: summary.formatOxideValue,
     get osmosisPercent() { return readOsmosisPercent(); },
     get inputUnit() { return waterUnit; },

@@ -168,14 +168,15 @@ def injection_rehearsal(payload: InjectionProject) -> dict:
 
 # Explicit numeric handoff; no nutrition imports, network calls or actuator authority.
 from typing import Annotated, Literal
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from horticalc.industrial.industrial_control import IndustrialFiniteFloat
 from horticalc.snapshot_identity import snapshot_fingerprint
 
 
 class InjectionNumericHandoff(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     schema_id: Literal['agrinest.injection.numeric.v1'] = Field(alias='schema')
-    values: dict[str, Annotated[FiniteFloat, Field(ge=0)]]
+    values: dict[str, Annotated[IndustrialFiniteFloat, Field(ge=0)]]
 
     @model_validator(mode='after')
     def validate_channels(self):

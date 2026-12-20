@@ -305,6 +305,7 @@ function scheduleRecalculate() {
   }
   if (water.osmosisPercent === null || !chemistry.valid() || hasInvalidDose()) return;
   persistCalculatorDraft();
+  if (!water.analyticalBasisValid()) return;
   recalculateTimer = setTimeout(async () => {
     try {
       if (await calculateAndRender(null, requestVersion) && draftPersistenceEnabled && calculationRequests.isCurrent(requestVersion)) await saveSnapshot(buildSolutionSnapshot());

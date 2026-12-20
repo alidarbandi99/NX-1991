@@ -1,3 +1,4 @@
+import { createNumericHandoffView } from "./numeric_handoff_view.js";
 import { industrialReportActions } from "./industrial_report_actions.js";
 import { numberFormatter } from "../formatting.js";
 
@@ -126,6 +127,7 @@ export function createInjectionExecutionView({ api, t, getLocale, notifications 
       }
     } finally { if (current === revision) run.disabled = false; }
   });
-  panel.append(title, notice, form, output, actions.panel);
-  return { panel, close: invalidate };
+  const handoff = createNumericHandoffView({api,t,getLocale});
+  panel.append(title, notice, form, output, actions.panel, handoff.panel);
+  return { panel, close: () => { invalidate(); handoff.close(); } };
 }

@@ -1,18 +1,18 @@
 """Independent process observations and protective evidence checks."""
 import math
-from .industrial_control import ECAdjustmentPolicy
+from .industrial_control import ECAdjustmentPolicy, IndustrialFiniteFloat
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class ProcessReading(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    sampled_at_s: FiniteFloat = Field(ge=0)
+    sampled_at_s: IndustrialFiniteFloat = Field(ge=0)
     quality: Literal["good", "fault", "unknown"]
-    value: FiniteFloat
+    value: IndustrialFiniteFloat
     unit: Literal["mS/cm", "pH", "bar", "L", "°C"]
-    temperature_basis_c: FiniteFloat | None = None
+    temperature_basis_c: IndustrialFiniteFloat | None = None
     sample_time_source: Literal["plc", "host_read"] | None = Field(default=None, exclude_if=lambda value: value is None)
 
     def fresh(self, settings, unit):
@@ -25,8 +25,8 @@ class ProcessReading(BaseModel):
 
 class ProcessLimit(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    minimum: FiniteFloat
-    maximum: FiniteFloat
+    minimum: IndustrialFiniteFloat
+    maximum: IndustrialFiniteFloat
 
     def contains(self, value):
         return self.minimum <= value <= self.maximum
@@ -36,13 +36,13 @@ class AcidFeedbackPolicy(BaseModel):
     """Explicit limits for bounded software simulation, not physical commissioning."""
 
     model_config = ConfigDict(extra="forbid")
-    tolerance_ph: FiniteFloat = Field(gt=0, le=14)
-    mixing_delay_s: FiniteFloat = Field(gt=0)
-    observation_window_s: FiniteFloat = Field(gt=0)
-    maximum_fraction: FiniteFloat = Field(gt=0, le=1)
-    maximum_step_fraction: FiniteFloat = Field(gt=0, le=1)
-    outlet_minimum_ph: FiniteFloat = Field(ge=0, lt=14)
-    outlet_maximum_ph: FiniteFloat = Field(gt=0, le=14)
+    tolerance_ph: IndustrialFiniteFloat = Field(gt=0, le=14)
+    mixing_delay_s: IndustrialFiniteFloat = Field(gt=0)
+    observation_window_s: IndustrialFiniteFloat = Field(gt=0)
+    maximum_fraction: IndustrialFiniteFloat = Field(gt=0, le=1)
+    maximum_step_fraction: IndustrialFiniteFloat = Field(gt=0, le=1)
+    outlet_minimum_ph: IndustrialFiniteFloat = Field(ge=0, lt=14)
+    outlet_maximum_ph: IndustrialFiniteFloat = Field(gt=0, le=14)
 
     @model_validator(mode="after")
     def check_limits(self):
@@ -241,11 +241,11 @@ class ModeSettings(BaseModel):
     ec_adjustment: ECAdjustmentPolicy | None = Field(default=None, exclude_if=lambda value: value is None)
     model_config = ConfigDict(extra="forbid")
     mode: Literal["proportional", "fixed_session", "target_ec", "hybrid"] = "proportional"
-    channel_targets: dict[str, Annotated[FiniteFloat, Field(gt=0)]] | None = Field(
+    channel_targets: dict[str, Annotated[IndustrialFiniteFloat, Field(gt=0)]] | None = Field(
         default=None, min_length=1, max_length=12, exclude_if=lambda value: value is None
     )
-    ec_target_mS_cm: FiniteFloat | None = Field(default=None, gt=0)
-    ec_tolerance_mS_cm: FiniteFloat = Field(default=0, ge=0)
+    ec_target_mS_cm: IndustrialFiniteFloat | None = Field(default=None, gt=0)
+    ec_tolerance_mS_cm: IndustrialFiniteFloat = Field(default=0, ge=0)
     ec_reading: ProcessReading | None = None
     ec_inlet_reading: ProcessReading | None = Field(default=None, exclude_if=lambda value: value is None)
     require_dual_ec: bool = Field(default=False, exclude_if=lambda value: not value)
@@ -253,8 +253,8 @@ class ModeSettings(BaseModel):
     acid_review: bool = Field(default=False, exclude_if=lambda value: not value)
     ec_inlet_limit: ProcessLimit | None = Field(default=None, exclude_if=lambda value: value is None)
     ec_outlet_limit: ProcessLimit | None = Field(default=None, exclude_if=lambda value: value is None)
-    ec_inlet_reference_mS_cm: FiniteFloat | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
-    ec_inlet_max_deviation_mS_cm: FiniteFloat | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
+    ec_inlet_reference_mS_cm: IndustrialFiniteFloat | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
+    ec_inlet_max_deviation_mS_cm: IndustrialFiniteFloat | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
     ph_reading: ProcessReading | None = None
     ph_inlet_reading: ProcessReading | None = Field(default=None, exclude_if=lambda value: value is None)
     ph_inlet_limit: ProcessLimit | None = Field(default=None, exclude_if=lambda value: value is None)

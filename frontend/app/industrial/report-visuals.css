@@ -87,3 +87,6 @@
   margin-block: .6rem;
 }
 .industrial-execution-channels input { width: 7rem; }
+
+/* Industrial has its own mobile workspace; desktop navigation must stay hidden. */
+html[data-ui-layout="mobile"] .app-shell[data-workspace="industrial"] > .app-rail { display: none; }

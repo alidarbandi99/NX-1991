@@ -98,6 +98,7 @@ export function createSettingsController({
     const numericScale = Number(scale);
     uiScale = uiScales.includes(numericScale) ? numericScale : defaultUiScale;
     applyPresentationScale(uiScale);
+    storageSet("horticalc.uiScale", uiScale);
     if (uiScaleSelect) uiScaleSelect.value = String(uiScale);
     return uiScale;
   }

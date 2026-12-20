@@ -1,39 +1,18 @@
 import { applyPresentationTheme, applyPresentationScale } from "./platform_layout.js";
-import { DEFAULT_THEME, DEFAULT_UI_SCALE } from "./constants.js";
+import { DEFAULT_THEME, DEFAULT_UI_SCALE, THEME_STORAGE_KEY, migrateTheme, FALLBACK_UI_SCALES } from "./constants.js";
 import * as api from "./api.js";
 import * as i18n from "../i18n/runtime.js";
 import { createNotifications } from "./notifications.js";
 import { createShellController } from "./shell.js";
 import { mountSolarCalendar } from "./solar_calendar.js";
+import { storageGet } from "./storage.js";
 import { createDisplayUnits } from "./units.js";
 import { discoverWorkspaces, mountDiscoveredWorkspaces, mountStartupNavigation, preloadHomeResources } from "./science_modules.js";
 
 const notifications = createNotifications(i18n);
 let startupControllersReady = false;
 const mark = name => globalThis.performance?.mark?.(name);
-let startupQueuedControl = null;
-let startupPreviewVisible = false;
 const startupSurfaces = [document.querySelector(".app-shell"), document.getElementById("mobileAppNavigation"), document.getElementById("mobileSharedHeader")].filter(Boolean);
-
-function showStartupSurfaces() {
-  i18n.applyDomTranslations();
-  for (const surface of startupSurfaces) {
-    surface.removeAttribute("inert");
-    surface.setAttribute("aria-busy", "true");
-    surface.hidden = false;
-  }
-  document.querySelector("#appStartup strong").textContent = i18n.t("status.loadingData");
-  document.documentElement.dataset.startupPreview = "";
-  if (!startupPreviewVisible) document.addEventListener("click", queueStartupControl, true);
-  startupPreviewVisible = true;
-}
-function queueStartupControl(event) {
-  const control=event.target.closest("button, a, [data-route-view], [data-route-owner], [role=button]");
-  if(!control||!startupSurfaces.some(surface=>surface.contains(control)))return;
-  event.preventDefault();event.stopImmediatePropagation();
-  startupQueuedControl=control;
-  document.querySelector("#appStartup strong").textContent=i18n.t("status.loadingData");
-}
 
 function finishStartupSurfaces() {
   for (const surface of startupSurfaces) {
@@ -41,13 +20,9 @@ function finishStartupSurfaces() {
     surface.removeAttribute("inert");
     surface.removeAttribute("aria-busy");
   }
-  startupPreviewVisible = false;
   document.documentElement.removeAttribute("data-startup-directory-preview");
   document.documentElement.removeAttribute("data-startup-preview");
   document.documentElement.removeAttribute("data-booting");
-  document.removeEventListener("click",queueStartupControl,true);
-  const pending=startupQueuedControl;startupQueuedControl=null;
-  if(startupControllersReady&&pending?.isConnected)window.requestAnimationFrame(()=>pending.click());
 }
 
 async function loadStartupManifest() {
@@ -78,8 +53,10 @@ async function loadStartupManifest() {
 }
 
 async function init() {
-  applyPresentationTheme(DEFAULT_THEME);
-  applyPresentationScale(DEFAULT_UI_SCALE);
+  applyPresentationTheme(migrateTheme(storageGet(THEME_STORAGE_KEY, DEFAULT_THEME)));
+  const scale = Number(storageGet("horticalc.uiScale", DEFAULT_UI_SCALE));
+  applyPresentationScale(FALLBACK_UI_SCALES.includes(scale) ? scale : DEFAULT_UI_SCALE);
+  i18n.applyDomTranslations();
   notifications.setApiStatus(i18n.t("status.loadingData"), "loading");
   const errors = [];
   function failed(error) {
@@ -87,15 +64,6 @@ async function init() {
     errors.push({ error, message });
     notifications.reportError(error, message);
   }
-  // A slow resource must not leave the full-screen logo indefinitely.
-  // The generic directory is a shell-owned loading surface, not a fake home.
-  const previewDeadline = setTimeout(() => {
-    if (startupPreviewVisible || !document.documentElement.hasAttribute("data-booting")) return;
-    document.documentElement.dataset.startupDirectoryPreview = "";
-    document.getElementById("workspaceDirectory")?.classList.remove("is-hidden");
-    showStartupSurfaces();
-    mark("agrinest:shell-preview");
-  }, 1200);
   const startupManifest = await loadStartupManifest();
   // Fall back to the live catalogue only if the generated metadata is absent.
   const info = startupManifest ?? await api.fetchAppInfo();
@@ -120,19 +88,10 @@ async function init() {
   shell.mount({ version: info?.version, deferHome: true });
   mountSolarCalendar(i18n);
   i18n.onLocaleChange(notifications.refreshApiStatus);
-  clearTimeout(previewDeadline);
-  startupControllersReady = true;
-  finishStartupSurfaces();
-  mark("agrinest:shell-interactive");
-  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const homeStarts = eager.map(async owner => {
     const result = await owner.start();
     // Never override a user navigation while the home resources were loading.
     await shell.showInitialHome();
-    if (shell.isActive(owner.initialView)) {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      mark("agrinest:first-home-paint");
-    }
     return result;
   });
   const liveMetadata = Promise.all([
@@ -143,10 +102,15 @@ async function init() {
     }).catch(failed),
     api.fetchUnitDefinitions(i18n.t("errors.loadUnitSchema")).then(display.configure).catch(failed),
   ]);
-  const started = await Promise.allSettled([
-    ...homeStarts,
-    ...workspaces.filter(owner => !owner.eager).map(owner => owner.bootstrap()),
-  ]);
+  const backgroundStarts = Promise.allSettled(workspaces.filter(owner => !owner.eager).map(owner => owner.bootstrap()));
+  const homeResults = await Promise.allSettled(homeStarts);
+  for (const result of homeResults) if (result.status === "rejected") failed(result.reason);
+  i18n.applyDomTranslations();
+  startupControllersReady = true;
+  finishStartupSurfaces();
+  mark("agrinest:shell-interactive");
+  requestAnimationFrame(() => requestAnimationFrame(() => mark("agrinest:first-home-paint")));
+  const started = [...homeResults, ...await backgroundStarts];
   await liveMetadata;
   const pending = [];
   for (const result of started) {

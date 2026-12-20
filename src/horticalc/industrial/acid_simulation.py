@@ -1,20 +1,21 @@
 """Industrial-owned manual observation replay; never calculates or sends actuator commands."""
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator
+from .industrial_control import IndustrialFiniteFloat
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Observation(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    elapsed_s: FiniteFloat = Field(ge=0)
-    ph: FiniteFloat = Field(ge=0, le=14)
+    elapsed_s: IndustrialFiniteFloat = Field(ge=0)
+    ph: IndustrialFiniteFloat = Field(ge=0, le=14)
     communication_ok: bool = Field(strict=True)
 
 
 class AcidSimulation(BaseModel):
     model_config = ConfigDict(extra='forbid')
     session_id: str = Field(min_length=1, max_length=120, pattern=r'^[a-zA-Z0-9_-]+$')
-    target_ph: FiniteFloat = Field(ge=0, le=14)
-    max_gap_s: FiniteFloat = Field(gt=0, le=3600)
+    target_ph: IndustrialFiniteFloat = Field(ge=0, le=14)
+    max_gap_s: IndustrialFiniteFloat = Field(gt=0, le=3600)
     steps: list[Observation] = Field(min_length=1, max_length=500)
     stop_requested: bool = Field(default=False, strict=True)
     hardware_command: Literal[False] = False

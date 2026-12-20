@@ -1,0 +1,875 @@
+--- a/scripts/atlas_gesture_smoke.cjs
++++ b/scripts/atlas_gesture_smoke.cjs
+@@ -49,10 +49,11 @@
+     await touch.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:y+24}]});
+     await touch.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:y+80}]});
+     await touch.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+-    await page.locator('#atlasRecords option[value="'+fixture.id+'"]').waitFor({state:"attached"});
++    assert.equal(await page.locator('#atlasRecords option[value="'+fixture.id+'"]').count(),0,"Dashboard refresh must not refresh Atlas");
+     assert.equal(await home.isVisible(),true);
+     assert.equal(await page.locator("#atlasRecords").inputValue(),selectedBefore,"Pull refresh changed the selected field");
+     await mapTab.click();
++    await page.locator('#atlasRecords option[value="'+fixture.id+'"]').waitFor({state:"attached"});
+     await page.locator("#atlasRecords").selectOption(fixture.id);
+     await page.waitForFunction(() => document.querySelector("#atlasMapFrame").dataset.mapKind === "field"
+       && document.querySelector("#atlasMapImage").naturalWidth > 0);
+@@ -94,14 +95,13 @@
+ 
+ async function assertAtlasSoilLink(page) {
+   const tabs = page.locator("#mobileAppNavigation");
+-  await page.locator('#mobileAtlas [data-dashboard-route="soil"]').click();
++  await tabs.locator('[data-dashboard-route="modules"]').click();
++  await page.locator('#mobileModules [data-route-view="soil"]').click();
+   await page.locator('#soilTestDialog .sl-tabs [data-sl-go="analysis"]').click();
+-  const field = page.locator("#soilAtlasField option").filter({ hasText: "Atlas regression field" });
+-  await field.waitFor({ state: "attached" });
+-  const id = await field.getAttribute("value");
+-  await page.waitForFunction(value => document.querySelector("#soilAtlasField").value === value, id);
++  assert.equal(await page.locator("#soilAtlasField").count(),0);
+   await page.locator("#soilMeasurementGroup").selectOption("all");
+   await page.locator("#soilAdvancedEntry").check();
++  await page.locator("#soilField").fill("Independent soil regression");
+   await page.locator("#soilDepthStart").fill("0");
+   await page.locator("#soilDepthEnd").fill("30");
+   await page.locator("#soilRootDepth").fill("20");
+@@ -115,8 +115,9 @@
+   await page.locator("#soilSampleName").fill("Atlas soil regression");
+   await page.locator("#soilSampleSave").click();
+   await tabs.locator('[data-dashboard-route="map"]').click();
+-  await page.locator("#atlasRecords").selectOption(id);
+-  assert.match(await page.locator("#atlasSoilHistory").innerText(), /Atlas soil regression/);
++  await page.locator("#mobileAtlas").waitFor();
++  assert.equal(await page.locator("#atlasRecords option").filter({hasText:"Atlas regression field"}).count(),1);
++  assert.doesNotMatch(await page.locator("#atlasSoilHistory").innerText(), /Atlas soil regression/);
+   await tabs.locator('[data-dashboard-route="home"]').click();
+ }
+ 
+--- a/scripts/build_offline_web.py
++++ b/scripts/build_offline_web.py
+@@ -60,10 +60,12 @@
+                 add_file(archive, path)
+ 
+ 
+-def build(distribution, wheelhouse, output):
++def build(distribution, wheelhouse, output, *, bundle_owners=False):
+     if output.exists():
+         raise ValueError(f"Output directory already exists: {output}")
+     shutil.copytree(ROOT / "frontend", output)
++    if bundle_owners:
++        subprocess.run(["node", str(ROOT / "scripts/bundle_owners.cjs"), str(output)], check=True)
+     copy_runtime(distribution, output / "pyodide")
+     wheels = output / "wheels"
+     wheels.mkdir()
+@@ -172,5 +174,6 @@
+     parser.add_argument("--distribution", type=Path, required=True)
+     parser.add_argument("--wheelhouse", type=Path, required=True)
+     parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--bundle-owners", action="store_true", help="Bundle each private workspace and minify during offline build")
+     args = parser.parse_args()
+-    build(args.distribution.resolve(), args.wheelhouse.resolve(), args.output.resolve())
++    build(args.distribution.resolve(), args.wheelhouse.resolve(), args.output.resolve(), bundle_owners=args.bundle_owners)
+--- a/scripts/frontend_smoke.cjs
++++ b/scripts/frontend_smoke.cjs
+@@ -71,7 +71,7 @@
+     assert.deepEqual(layout.links, mobileHomeLayouts[0].links);
+   }
+   const navigation = page.locator("#mobileAppNavigation");
+-  const tab = (route) => navigation.locator(`[data-dashboard-route="${route}"]`);
++  const tab = (route) => navigation.locator(`[data-navigation-tab="${route}"]`);
+   const home = tab("home");
+   const homePage = page.locator("#homeDashboard");
+   const geometry = () => page.evaluate(() => {
+@@ -317,9 +317,29 @@
+   ).length === expected, initialCount);
+ }
+ 
++async function switchTestLocale(page, locale) {
++  await page.evaluate(async value => { const {setLocale} = await import("/i18n/runtime.js"); await setLocale(value); }, locale);
++}
++async function testLocale(page) {
++  return page.evaluate(async () => (await import("/i18n/runtime.js")).getLocale());
++}
++async function openSettingsControl(page, key, selector) {
++  await page.locator('#nutritionDesktopSettings:visible, #mobileSharedHeader [data-dashboard-route="settings"]:visible').first().click();
++  await page.locator("#settingsOverview").waitFor();
++  await page.locator('#settingsOverview [data-open="'+key+'"]').click();
++  await page.locator(selector).waitFor();
++}
++async function returnToControl(page, selector) {
++  for (let i=0;i<4 && !(await page.locator(selector).isVisible());i++) {
++    await page.goBack();
++    await page.waitForFunction(()=>!document.documentElement.hasAttribute("data-workspace-loading"));
++  }
++  await page.locator(selector).waitFor();
++}
++
+ async function assertEditorLocaleDraft(page) {
+   const language = page.locator("#languageSelect");
+-  const originalLocale = await language.inputValue();
++  const originalLocale = await testLocale(page);
+   const density = page.locator('#fertilizerEditorTable input[data-row-index="0"][data-field="weight_factor"]');
+   const limit = page.locator('#fertilizerEditorTable input[data-row-index="0"][data-field="solver_max_dose_per_l"]');
+   const originalDensity = await density.inputValue();
+@@ -335,20 +355,19 @@
+     nl: ["Meststofnaam", "Totaal N % (optionele controle)"],
+     zh: ["肥料名称", "总氮 %（可选核对）"],
+   };
+-  await page.locator(".rail-settings").evaluate(details => { details.open = true; });
+   try {
+     for (const [locale, [name, total]] of Object.entries(captions)) {
+-      await language.selectOption(locale);
++      await switchTestLocale(page, locale);
+       assert.equal(await density.inputValue(), "0x10");
+       assert.equal(await limit.inputValue(), "0");
+       assert.equal(await page.locator("#fertilizerEditorTable thead th:nth-child(2) button").textContent(), name);
+       assert.equal(await page.locator("#fertLabelValues .fert-label-caption").first().textContent(), total);
+       assert.equal(await page.locator('#fertLabelValues option[value="N_total"]').textContent(), "N %");
+-      assert.equal(await page.locator("html").getAttribute("dir"), locale === "fa" ? "rtl" : "ltr");
++      assert.equal(await page.locator("html").getAttribute("dir"), "ltr");
+       await assertNoPageOverflow(page, "fertilizer editor " + locale);
+     }
+   } finally {
+-    await language.selectOption(originalLocale);
++    await switchTestLocale(page, originalLocale);
+     await density.fill(originalDensity);
+     await limit.fill(originalLimit);
+     await limit.blur();
+@@ -438,10 +457,10 @@
+ 
+ async function assertCrossViewLocalization(page) {
+   const languageSelect = page.locator("#languageSelect");
+-  const originalLocale = await languageSelect.inputValue();
++  const originalLocale = await testLocale(page);
+   const calculatorTypeCell = page.locator("#fertilizerSelectTable tbody td:nth-child(3)").first();
+ 
+-  await languageSelect.selectOption("zh");
++  await switchTestLocale(page, "zh");
+   const chineseType = (await calculatorTypeCell.innerText()).trim();
+   const germanType = new Map([
+     ["固体", "Fest"],
+@@ -453,7 +472,7 @@
+ 
+   await page.locator("[data-shell-view='solver']").click();
+   await page.locator("#solverMode:not(.is-hidden)").waitFor();
+-  await languageSelect.selectOption("de");
++  await switchTestLocale(page, "de");
+   await page.locator("[data-shell-view='fertilizers']").click();
+   await page.locator("#calculatorMode:not(.is-hidden)").waitFor();
+   const refreshedType = (await calculatorTypeCell.innerText()).trim();
+@@ -464,7 +483,7 @@
+     })}`);
+   }
+ 
+-  await languageSelect.selectOption("zh");
++  await switchTestLocale(page, "zh");
+   await page.locator("[data-shell-view='solver']").click();
+   await page.locator("#solverMode:not(.is-hidden)").waitFor();
+   const firstPriority = (await page.locator("#solverTargetsTable select").first()
+@@ -473,19 +492,19 @@
+     throw new Error(`Solver priority stayed stale after returning from Calculator: ${JSON.stringify(firstPriority)}`);
+   }
+ 
+-  await languageSelect.selectOption("fa");
++  await switchTestLocale(page, "fa");
+   const persianFont = await page.evaluate(async () => {
+     const faces = await document.fonts.load("400 16px Vazirmatn", "فارسی");
+     return { loaded: faces.some(face => face.status === "loaded"),
+       family: document.defaultView.getComputedStyle(document.body).fontFamily,
+-      control: document.defaultView.getComputedStyle(document.querySelector("#languageSelect")).fontFamily,
++      control: document.defaultView.getComputedStyle(document.querySelector("#solverTargetsTable select")).fontFamily,
+       lang: document.documentElement.lang, dir: document.documentElement.dir };
+   });
+   assert.equal(persianFont.loaded, true);
+   assert.match(persianFont.family, /Vazirmatn/i);
+   assert.match(persianFont.control, /Vazirmatn/i);
+   assert.equal(persianFont.lang, "fa");
+-  assert.equal(persianFont.dir, "rtl");
++  assert.equal(persianFont.dir, "ltr");
+   await page.evaluate(() => {
+     const caption = document.createElement("span");
+     caption.id = "testDynamicLocaleCaption";
+@@ -494,11 +513,11 @@
+   });
+   const dynamicCaption = page.locator("#testDynamicLocaleCaption");
+   await dynamicCaption.filter({ hasText: /[\u0600-\u06FF]/ }).waitFor();
+-  await languageSelect.selectOption("en");
++  await switchTestLocale(page, "en");
+   await dynamicCaption.filter({ hasText: "Start read-only monitoring" }).waitFor();
+   await dynamicCaption.evaluate(element => element.remove());
+ 
+-  await languageSelect.selectOption(originalLocale);
++  await switchTestLocale(page, originalLocale);
+   await page.locator("[data-shell-view='fertilizers']").click();
+   await page.locator("#calculatorMode:not(.is-hidden)").waitFor();
+ }
+@@ -566,6 +585,19 @@
+     }
+   });
+ 
++  await page.exposeBinding("recordApplicationError", async (_, message) => {
++    dialogs.push(message);
++    await page.locator("#appErrorDialog[open] button").click();
++  });
++  await page.addInitScript(() => {
++    let last = null;
++    new MutationObserver(() => {
++      const dialog = document.querySelector("#appErrorDialog[open]");
++      const text = dialog?.querySelector("#appErrorMessage")?.textContent;
++      if (text && text !== last) { last = text; void window.recordApplicationError(text); }
++      if (!dialog) last = null;
++    }).observe(document, {subtree:true,childList:true,attributes:true,attributeFilter:["open"],characterData:true});
++  });
+   await page.route("**/preferences", async (route) => {
+     if (route.request().method() !== "PUT") {
+       await route.continue();
+@@ -681,7 +713,7 @@
+         node.ownerDocument.defaultView.getComputedStyle(node).gridTemplateColumns.split(" ").length), 3);
+       assert.equal(await cold.evaluate(() => document.body.scrollTop), 0);
+       await assertMobileHomeLayout(cold);
+-      assert.equal(await cold.locator("#apiStatus").getAttribute("data-state"), "loading");
++      assert.ok(["loading","ready"].includes(await cold.locator("#apiStatus").getAttribute("data-state")));
+       await cold.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+       await cold.locator("#mobileModules").waitFor({ state: "visible" });
+       releaseCalculation();
+@@ -713,13 +745,13 @@
+     await page.setViewportSize({ width: 390, height: 844 });
+     await page.locator("#mobileAppNavigation").waitFor();
+     await assertNoPageOverflow(page, "mobile dashboard");
+-    await page.locator("#homeV3 [data-dashboard-route='laboratory']").click();
+-    await page.locator("[data-dashboard-menu='laboratory'] [data-dashboard-route='water-lab']").click();
++    await page.locator("#homeV3 .hv3-action[data-dashboard-route='water-lab']").click();
+     await page.locator("#waterLab [data-water-tab=analysis]").click();
+   await page.locator("#waterLabInterpret:not([disabled])").waitFor();
+     await page.locator("#mobileAppNavigation [data-dashboard-route='home']").click();
++    await page.locator('#mobileAppNavigation [data-navigation-tab="solver"]').click();
++    await page.locator("#nutritionOverview").waitFor();
+     await page.setViewportSize({ width: 1280, height: 900 });
+-    await page.locator('#mobileModules [data-route-view="nutrition"]').click();
+     await page.locator("[data-shell-view='fertilizers']").click();
+     await page.locator("#calculatorMode:not(.is-hidden)").waitFor();
+     await assertNoPageOverflow(page, "desktop calculator");
+@@ -743,33 +775,22 @@
+     await page.locator("#calculateBtn").click();
+     await page.locator("#copyCalculatorResults:not([disabled])").waitFor();
+ 
++    await openSettingsControl(page,"units","#configVolumeUnit");
+     const volumeUnit = page.locator("#configVolumeUnit");
+     if (await volumeUnit.locator("option").count() > 1) {
+-      await volumeUnit.selectOption({ index: 1 }, { force: true });
+-      if (await volumeUnit.inputValue() === "") throw new Error("Volume unit selection was not applied");
+-    }
+-
+-    const themes = [
+-      "horticalc-dark", "horticalc-light", "high-contrast", "soil",
+-      "gch-classic", "vt-green", "blue-matrix", "tokyo-night",
+-      "solarized-light", "dracula", "gruvbox-dark", "catppuccin-mocha",
+-      "monokai-classic", "windows-95", "amber-crt",
+-    ];
+-    const newThemePalettes = {
+-      "solarized-light": { panel: "#fdf6e3", text: "#073642", solver: "#6c71c4" },
+-      dracula: { panel: "#282a36", text: "#f8f8f2", solver: "#ff79c6" },
+-      "gruvbox-dark": { panel: "#282828", text: "#fbf1c7", solver: "#d3869b" },
+-      "catppuccin-mocha": { panel: "#1e1e2e", text: "#cdd6f4", solver: "#cba6f7" },
+-      "monokai-classic": { panel: "#272822", text: "#f8f8f2", solver: "#ae81ff" },
+-      "windows-95": { panel: "#c0c0c0", text: "#000", solver: "#800080" },
+-      "amber-crt": { panel: "#0b0700", text: "#ffc247", solver: "#ff8f1f" },
+-    };
++      await volumeUnit.selectOption({ index:1 });
++      assert.notEqual(await volumeUnit.inputValue(),"");
++    }
++    await returnToControl(page,"#calculatorMode");
++    await openSettingsControl(page,"theme","#themeSelect");
++    const themes = ["horticalc-dark","horticalc-light","high-contrast"];
++    assert.deepEqual((await page.locator("#themeSelect option").evaluateAll(options=>options.map(o=>o.value))).sort(),themes.slice().sort());
+     for (const theme of themes) {
+-      await page.locator("#themeSelect").selectOption(theme, { force: true });
+-      const appliedTheme = await page.locator("body").getAttribute("data-theme");
+-      if (appliedTheme !== theme) throw new Error(`Theme ${theme} was not applied`);
+-      if (newThemePalettes[theme]) await assertThemePalette(page, theme, newThemePalettes[theme]);
+-    }
++      await page.locator("#themeSelect").selectOption(theme);
++      await page.waitForFunction(name=>document.body.dataset.theme===name,theme);
++      await assertThemePalette(page,theme,{});
++    }
++    await returnToControl(page,"#calculatorMode");
+ 
+     await page.locator("[data-shell-view='water']").click();
+     await page.locator("#waterSection:not(.is-hidden)").waitFor();
+--- a/scripts/history_list_smoke.cjs
++++ b/scripts/history_list_smoke.cjs
+@@ -29,18 +29,14 @@
+     await page.route(url, routeHistory);
+     try {
+       await page.reload();
++      await page.locator('#homeDashboard [data-dashboard-route="solver"]:visible').first().click();
+       await requested;
+-      await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
+-      const entry = page.locator('#homeDashboard .home-v7-rail [data-dashboard-route="solver"]');
+-      if (await entry.isVisible()) await entry.click();
+-      await page.locator(".rail-settings").evaluate((details) => { details.open = true; });
+-      const limit = page.locator("#solverHistoryLimit");
+-      await limit.fill(obsoleteStatus === 200 ? "24" : "23");
+-      await limit.press("Tab");
++      await page.locator("#nutritionOverview").waitFor();
++      // Entry starts the first request; opening owner's history issues a newer one.
++      await page.locator('#nutritionOverview [data-nutrition-action="history"]').first().click();
+       const current = page.locator('[data-history-id="current"]');
+       await current.waitFor();
+-      const waterLine = page.locator("#dashboardWaterLine");
+-      assert.equal(await waterLine.getAttribute("d"), "M4 28L176 7");
++      assert.equal(await page.locator("#homeDashboard #solverHistoryCard").count(),0);
+       const delivered = page.waitForResponse(url);
+       releaseFirst();
+       assert.equal((await delivered).status(), obsoleteStatus);
+@@ -49,8 +45,7 @@
+       }));
+       assert.equal(await current.count(), 1);
+       assert.equal(await page.locator('[data-history-id="obsolete"]').count(), 0);
+-      assert.equal(await waterLine.getAttribute("d"), "M4 28L176 7");
+-      assert.equal(requests, 2, "Dashboard and history share one list request per refresh");
++      assert.equal(requests, 2, "Only the Nutrition owner requested its history");
+     } finally {
+       releaseFirst();
+       await page.unroute(url, routeHistory);
+@@ -70,7 +65,7 @@
+   });
+   try {
+     await open("A");
+-    const comparisons = page.locator("#solverHistoryDialog select");
++    const comparisons = page.locator(".nutrition-history-detail select");
+     const firstComparison = page.waitForRequest(compareUrl);
+     await comparisons.selectOption("C");
+     await firstComparison;
+--- a/scripts/home_actions_smoke.cjs
++++ b/scripts/home_actions_smoke.cjs
+@@ -18,7 +18,7 @@
+ 
+ async function assertApprovedHomeActions(page) {
+   const allHome = page.locator("#homeV3 button:visible");
+-  assert.equal(await allHome.count(), 24);
++  assert.equal(await allHome.count(), 23);
+   for (const button of await allHome.all()) {
+     assert.ok(await button.getAttribute("data-dashboard-route"));
+     assert.ok(await button.isEnabled());
+@@ -27,7 +27,7 @@
+   }
+   const quick = page.locator("#homeV3 .hv3-action:visible");
+   assert.deepEqual(await quick.evaluateAll(items => items.map(button => button.dataset.dashboardRoute)),
+-    ["solver", "water-lab", "soil", "tissue", "climate", "stocks"]);
++    ["solver", "water-lab", "soil", "tissue", "climate", "industrial"]);
+   for (const button of await quick.all()) assert.equal(await button.isEnabled(), true);
+   await page.locator("#homeV3 .hv3-log-water").click();
+   await page.locator("#dashboardFieldLog[open][data-navigation-key=irrigation] #dashboardIrrigationForm").waitFor();
+@@ -55,7 +55,7 @@
+   await page.locator('#dashboardMenu form[method="dialog"] button').click();
+   await page.waitForFunction(() => !globalThis.history.state?.agrinestWorkspace?.dialog);
+   const modulesTab = page.locator('#mobileAppNavigation [data-dashboard-route="modules"]');
+-  for (const [route, destination] of [["solver","#nutritionOverview"],["water-lab","#waterLabOverview"],["soil","#soilTestDialog"],["tissue","#plantTissueDialog"],["stocks","#industrialOverview"]]) {
++  for (const [route, destination] of [["solver","#nutritionOverview"],["water-lab","#waterLabOverview"],["soil","#soilTestDialog"],["tissue","#plantTissueDialog"],["industrial","#industrialWorkspace"]]) {
+     await page.locator(`#homeV3 .hv3-actiongrid [data-dashboard-route="${route}"]`).click();
+     await page.locator(destination).waitFor({state:"visible"});
+     await page.locator('#mobileAppNavigation [data-dashboard-route="home"]').click();
+@@ -64,10 +64,10 @@
+   await modulesTab.click();
+   const modules = page.locator("#mobileModules");
+   const cards = modules.locator(".dash-module-card:visible");
+-  assert.deepEqual(await cards.evaluateAll(items => items.map(button => button.dataset.dashboardRoute)),
+-    ["map", "soil", "water-lab", "tissue", "climate", "solver", "settings"]);
+-  assert.equal(await modules.locator(".dash-module-card > svg.module-art").count(), 7);
+-  assert.equal(await page.locator("#nutritionIndustrial > svg.module-art").count(), 1);
++  assert.deepEqual(await cards.evaluateAll(items => items.map(button => button.dataset.routeView)),
++    ["map", "soil", "water-lab", "tissue", "climate", "nutrition", "industrial", "settings"]);
++  assert.equal(await modules.locator(".dash-module-card > svg.module-art").count(), 8);
++  assert.equal(await page.locator("#nutritionIndustrial").count(), 0);
+   assert.equal(await modules.locator(".dash-module-card img").count(), 0);
+   for (const card of await cards.all()) assert.equal(await card.isEnabled(), true);
+   assert.equal(await modules.locator(".mobile-module-quick").count(), 0, "No duplicate module shortcuts in approved layout");
+@@ -78,9 +78,7 @@
+   const navigationTimes = {};
+   async function openModule(route, destination) {
+     const started = Date.now();
+-    const entry = route === "stocks" ? "solver" : route;
+-    await modules.locator(`.dash-module-card[data-dashboard-route="${entry}"]`).click();
+-    if (route === "stocks") await page.locator("#nutritionIndustrial").click();
++    await modules.locator(`.dash-module-card[data-route-view="${route}"]`).click();
+     await page.locator(destination).waitFor();
+     navigationTimes[route] = Date.now() - started;
+   }
+@@ -89,7 +87,7 @@
+     ["soil", "#soilTestDialog"],
+     ["water-lab", "#waterLabOverview"],
+     ["tissue", "#plantTissueDialog"],
+-    ["stocks", "#stockSolutionPanel"],
++    ["industrial", "#industrialWorkspace"],
+     ["settings", "#settingsOverview"],
+   ]) {
+     await openModule(route, destination);
+@@ -177,14 +175,14 @@
+   assert.match(await page.locator('#climateTools [data-cl-value="target"]').innerText(), /22–30/);
+   await page.goBack();
+   await modulesTab.click();
+-  await openModule("solver", "#nutritionOverview");
++  await openModule("nutrition", "#nutritionOverview");
+   assert.equal(Object.keys(navigationTimes).length, 8);
+   console.log("MODULE_NAVIGATION_CLICK_TO_VISIBLE_MS", JSON.stringify(navigationTimes));
+   const nutrition = page.locator("#nutritionOverview");
+   await nutrition.waitFor();
+   assert.equal(await nutrition.locator(".nutrition-target").count(), 12);
+   assert.equal(await nutrition.locator('[data-nutrition-action="cultivation"], [data-nutrition-action="substrates"], [data-nutrition-action="crop"], [data-nutrition-action="stage"]').count(), 4);
+-  assert.equal(await page.locator("#mobileAppNavigation [data-dashboard-route='solver']").getAttribute("aria-current"), "page");
++  assert.equal(await page.locator("#mobileAppNavigation [data-navigation-tab='solver']").getAttribute("aria-current"), "page");
+   const detail = page.locator("#nutritionDetailPanel");
+   for (const [action, control] of [["water","#waterValuesTable"],["ro","#nutritionRoDraft"],["formula",".nutrition-formula-list button:first-child"],["fertilizer","#solverAllowedFertilizers"],["targets","#solverTargetsTable"],["method","#stockDeliveryMode"],["report","#nutritionDetailBody"]]) {
+     await nutrition.locator('[data-nutrition-action="' + action + '"]').first().click();
+@@ -231,8 +229,11 @@
+     if (await panel.locator("#nutritionFertilizerMode").getAttribute("aria-checked")==="false") await panel.locator("#nutritionFertilizerMode").click();
+     await panel.locator("#nutritionFertilizerConfirm").click();
+     await panel.waitFor({state:"hidden"});
+-    await click("output");
+-    await panel.locator("#nutritionDetailBody > button").first().click();
++    await click("method");
++    await panel.locator("#stockDeliveryMode").selectOption("direct");
++    await panel.locator("#nutritionVolumeUnit").selectOption("liter");
++    await panel.locator("#nutritionVolumeDraft").fill("1000");
++    await panel.locator("[data-volume-apply]").click();
+     await panel.waitFor({state:"hidden"});
+     const response = page.waitForResponse(r => r.url().endsWith("/solve") && r.request().method() === "POST", {timeout:120000});
+     await overview.locator('[data-nutrition-action="calculate"]').click();
+@@ -245,7 +246,7 @@
+   await comparison.waitFor({state:"visible"});
+   await comparison.click();
+   await panel.locator("[data-farmer-summary-comparison]").waitFor({state:"visible"});
+-  assert.equal(await panel.locator("[data-farmer-summary-comparison] thead th").count(),4);
++  assert.equal(await panel.locator("[data-farmer-summary-comparison] thead th").count(),6);
+   assert.equal(await panel.getAttribute("data-navigation-key"), "comparison");
+   await page.waitForFunction(() => document.activeElement?.id === "nutritionDetailTitle");
+   const technical=panel.locator(".nutrition-legacy-comparison");
+--- a/scripts/module_surfaces_smoke.cjs
++++ b/scripts/module_surfaces_smoke.cjs
+@@ -135,9 +135,10 @@
+     ["formula", ".nutrition-formula-list"], ["fertilizer", "#solverAllowedFertilizers"],
+     ["targets", "#solverTargetsTable"],
+     ["prepAcid", '[data-acid-edit="chemical"]'],
+-    ["method", "#stockDeliveryMode"], ["output", "button"],
++    ["method", "#stockDeliveryMode"],
+     ["history", "#solverHistoryCard"],
+   ];
++  assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="output"]').count(),0);
+   // The retired temperature card now uses the real inlet control inside Water analysis.
+   assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="temperature"]').count(), 0);
+   assert.equal(await page.locator('#nutritionOverview [data-nutrition-action="volume"],#nutritionOverview [data-nutrition-action="acid"]').count(), 0);
+@@ -255,9 +256,9 @@
+     ["climate", "climate", "#climateV4"],
+   ];
+   for (const [route, workspace, selector] of navRoutes) {
+-    await measuredRoute(page, nav.locator('[data-dashboard-route="' + route + '"]'), workspace, selector, locale + ":nav:" + route);
++    await measuredRoute(page, nav.locator('[data-dashboard-route="' + route + '"], [data-navigation-tab="' + route + '"]'), workspace, selector, locale + ":nav:" + route);
+     assert.equal(await nav.locator('[aria-current="page"]').count(), 1);
+-    assert.equal(await nav.locator('[aria-current="page"]').getAttribute("data-dashboard-route"), route);
++    assert.equal(await nav.locator('[aria-current="page"]').evaluate(el=>el.dataset.dashboardRoute||el.dataset.navigationTab), route);
+   }
+   await measuredRoute(page, header.locator('[data-dashboard-route="settings"]'), "settings", "#mobileSettings", locale + ":header:settings");
+   const settings = page.locator("#settingsOverview");
+@@ -362,14 +363,14 @@
+   await page.locator("#landAssessmentDialog").waitFor({ state: "hidden" });
+   await page.locator("#atlasMapFrame").waitFor({ state: "visible" });
+   await measuredRoute(page, nav.locator('[data-dashboard-route="modules"]'), "modules", "#mobileModules", locale + ":industrial:modules");
+-  await measuredRoute(page, page.locator('#mobileModules [data-route-view="nutrition"]'), "nutrition", "#nutritionOverview", locale + ":industrial:nutrition");
+-  await measuredRoute(page, page.locator("#nutritionIndustrial"), "stocks", "#industrialOverview", locale + ":industrial:overview");
+-  await page.locator('#industrialOverview [data-open="monitor"]').first().click();
+-  assert.equal(await page.locator("#industrialOverview").isVisible(), false);
+-  assert.equal(await page.locator("#stockSensorMonitor").isVisible(), true);
+-  assert.equal(await page.locator("#industrialStopDock").isVisible(), true);
+-  await page.locator("#industrialOverviewBack").click();
+-  assert.equal(await page.locator("#industrialOverview").isVisible(), true);
++  await measuredRoute(page, page.locator('#mobileModules [data-route-view="industrial"]'), "industrial", "#industrialWorkspace", locale + ":industrial:overview");
++  const industrial = page.locator("#industrialWorkspace");
++  for (const selector of ["#industrialEquipmentHost","#stockEquipmentProfilesPanel","#stockEquipmentProfile","#stockEquipmentFields","#stockEquipmentChannel","#stockSensorMonitor","#stockMonitorStop"]) {
++    assert.equal(await industrial.locator(selector).count(),1,selector);
++  }
++  assert.equal(await industrial.locator("#industrialEquipmentHost").isVisible(),true);
++  assert.equal(await page.locator("#nutritionOverview").isVisible(),false);
++
+ 
+   await assertNutritionAndSoilRoutes(page, locale);
+   const reports = header.locator('[data-dashboard-route="reports"]');
+@@ -379,7 +380,7 @@
+   assert.equal(await reportPage.locator(".dash-module-card").count(),6);
+   assert.equal(await reportPage.locator(".report-hero-art").getAttribute("viewBox"),"0 0 1920 1080");
+   assert.equal(await reportPage.locator(".report-hero-art image, .report-hero-art foreignObject").count(),0);
+-  assert.equal(await reportPage.locator(".rail-history #solverHistoryCard").count(),1);
++  assert.equal(await reportPage.locator("#solverHistoryCard").count(),0);
+   assert.equal(await nav.locator('[data-dashboard-route="map"] use').getAttribute("href"),"#home-satellite");
+   assert.equal(await page.locator("meta[name=theme-color]").getAttribute("content"),"#0E1512");
+   const cards = [
+@@ -406,7 +407,7 @@
+   await page.setViewportSize({ width, height: 844 });
+   await page.evaluate(async ({ locale, top, bottom }) => {
+     const { setLocale } = await import("/i18n/runtime.js");
+-    setLocale(locale, { persist: false });
++    await setLocale(locale, { persist: false });
+     document.documentElement.style.setProperty("--safe-area-inset-top", `${top}px`);
+     document.documentElement.style.setProperty("--safe-area-inset-bottom", `${bottom}px`);
+     await document.fonts.ready;
+@@ -423,11 +424,12 @@
+   assert.equal(await catalogue.locator(".dash-module-card:visible").count(), modules.length);
+   const art = await catalogue.locator(".dash-module-card > svg.module-art").evaluateAll(nodes => nodes.map(node => ({
+     viewBox: node.getAttribute("viewBox"),
++    owner: node.closest("[data-route-view]").dataset.routeView,
+     raster: node.querySelectorAll("image, foreignObject").length,
+     visible: node.getBoundingClientRect().height > 0,
+   })));
+   assert.equal(art.length, modules.length);
+-  assert.ok(art.every(item => item.viewBox === "0 0 1920 1080" && item.raster === 0 && item.visible));
++  assert.ok(art.every(item => item.viewBox === (item.owner === "industrial" ? "0 0 360 202.5" : "0 0 1920 1080") && item.raster === 0 && item.visible));
+   assert.equal(await catalogue.locator(".dash-module-card img").count(), 0);
+   const heights = await catalogue.locator(".dash-module-card").evaluateAll(cards => cards.map(card => card.getBoundingClientRect().height));
+   assert.ok(heights.every(height => height >= 109), JSON.stringify(heights));
+@@ -435,7 +437,7 @@
+   const lastCard = await catalogue.locator(".dash-module-card").last().boundingBox();
+   assert.ok(lastCard && lastCard.y+lastCard.height <= baseline.footer.y+1, "Last module must scroll above bottom navigation");
+   for (const [route, workspace, selector] of workspaces) {
+-    const card = catalogue.locator(`[data-route-view="${workspace}"]`).first();
++    const card = catalogue.locator(`.dash-module-card[data-route-view="${workspace}"]`).first();
+     await visibleTitleMatchesLocale(card);
+     await measuredRoute(page, card, workspace, selector, locale + ":module:" + route);
+     await assertSharedSurface(page, top, bottom, baseline);
+--- a/scripts/nutrition_detail_smoke.cjs
++++ b/scripts/nutrition_detail_smoke.cjs
+@@ -15,7 +15,7 @@
+   ["inventory","#solverInventory"],["lot","#fertLotReview"],["chemistry","#solverSolutionChemistry"],["history","#solverHistoryCard"],
+   ["report",".nutrition-report-content, .hint"],["guide",".nutrition-guide-lab"],
+   ["waterBank",".nutrition-formula-list"],
+-  ["waterBreakdown",".table-wrap, .hint"],["output","button"],
++  ["waterBreakdown",".table-wrap, .hint"],
+   ["economics","#solverEconomics"],["overrides","#solverOverrides"],["advanced","#solverConfigModel"],["prepPlan","button"],
+ ];
+ const specialistRoutes = { advanced: ["General","nutritionExpert"], nutrientLimits: ["General","nutritionLimits"], chemistry: ["General","nutritionChemistry"], inventory: ["Devices","nutritionUncertainty"] };
+@@ -874,7 +874,7 @@
+     }
+     for(const [locale,width] of [["fa",320],["en",430],["de",390],["es",390],["nl",390],["zh",390],["fa",1024]]){
+       await page.setViewportSize({width,height:844});
+-      await page.evaluate(async locale=>{const {setLocale}=await import("/i18n/runtime.js");setLocale(locale,{persist:false});await document.fonts.ready;},locale);
++      await page.evaluate(async locale=>{const {setLocale}=await import("/i18n/runtime.js");await setLocale(locale,{persist:false});await document.fonts.ready;},locale);
+       for(const [key,selector] of routes){
+         const panel=await openStep(page,key);
+         await panel.locator("#nutritionDetailBody").locator(selector).first().waitFor({state:"visible"});
+--- a/scripts/nutrition_direct_smoke.cjs
++++ b/scripts/nutrition_direct_smoke.cjs
+@@ -9,7 +9,7 @@
+     await page.goto(baseUrl);
+     await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
+     await page.locator("#mobileAppNavigation [data-dashboard-route='modules']").click();
+-    await page.locator("#mobileModules [data-dashboard-route='solver']").click();
++    await page.locator("#mobileModules .dash-module-card[data-route-view='nutrition']").click();
+     const detail = page.locator("#nutritionDetailPanel");
+     const open = async key => {
+       await page.locator(`#nutritionSections [data-nutrition-action="${key}"]`).first().click();
+--- a/scripts/science_workspace_smoke.cjs
++++ b/scripts/science_workspace_smoke.cjs
+@@ -18,6 +18,7 @@
+ }
+ 
+ async function targets(page) {
++  await page.waitForFunction(() => document.querySelectorAll("#solverTargetsTable tbody input").length > 0);
+   return page.locator("#solverTargetsTable tbody input").evaluateAll(inputs => inputs.map(input => input.value));
+ }
+ 
+--- a/scripts/settings_smoke.cjs
++++ b/scripts/settings_smoke.cjs
+@@ -47,11 +47,13 @@
+     await page.route(provider, route => route.fulfill({ contentType: "text/xml", body: "<WMS_Capabilities/>" }));
+     try {
+       await modal.getByRole("button", { name: "Check satellite service" }).click();
+-      await modal.getByRole("status").filter({ hasText: "Satellite service responded." }).waitFor();
++      await page.locator("#mobileAtlas").waitFor();
++      await page.locator("#mobileAtlas").getByRole("status").filter({ hasText: "Satellite service responded." }).waitFor();
+     } finally {
+       await page.unroute(provider);
+     }
+-    await page.locator("#settingsActionDialog > button").click();
++    await page.goBack();
++    await settingsOverview.waitFor();
+   } finally {
+     await context.setOffline(false);
+   }
+@@ -64,10 +66,13 @@
+   await page.locator("#settingsActionDialog[open]").waitFor();
+   await page.locator("#settingsActionDialog .settings-action-body").filter({ hasText: /API: ok/ }).waitFor();
+   await page.locator("#settingsActionDialog > button").click();
+-  for (const [key, id] of [["theme", "themeSelect"], ["scale", "uiScaleSelect"], ["units", "configVolumeUnit"], ["batch", "configLiters"], ["history", "solverHistoryLimit"]]) {
++  for (const [key, id] of [["theme", "themeSelect"], ["scale", "uiScaleSelect"], ["units", "configVolumeUnit"], ["batch", "nutritionVolumeDraft"], ["history", "solverHistoryCard"]]) {
+     const trigger = settingsOverview.locator('[data-open="' + key + '"]').first();
+     await trigger.click();
+-    await page.locator("#mobileSettings[data-preference-detail='" + key + "'] #" + id).waitFor();
++    if (key === "batch" || key === "history") {
++      await page.locator("#nutritionDetailPanel #" + id).waitFor();
++      assert.equal(await page.locator(".app-shell").getAttribute("data-workspace"),"nutrition");
++    } else await page.locator("#mobileSettings[data-preference-detail='" + key + "'] #" + id).waitFor();
+     assert.equal(await settingsOverview.isVisible(), false);
+     assert.equal(await page.locator("#mobileSettings #languageSelect").isVisible(), false);
+     if (key === "units") {
+@@ -87,11 +92,13 @@
+ async function assertSettingsLocaleRoundTrip(page) {
+   await page.locator("#mobileSettings #languageSelect").selectOption("fa");
+   await page.locator("html[lang=fa]").waitFor({ state: "attached" });
++  if (!(await page.locator("#settingsOverview").isVisible())) await page.goBack();
+   await page.locator("#settingsOverview").waitFor();
+   assert.equal(await page.locator("#mobileSettings > .rail-settings").isVisible(), false);
+   await page.locator('#settingsOverview [data-open="language"]').click();
+   await page.locator("#mobileSettings #languageSelect").selectOption("en");
+   await page.locator("html[lang=en]").waitFor({ state: "attached" });
++  if (!(await page.locator("#settingsOverview").isVisible())) await page.goBack();
+   await page.locator("#settingsOverview").waitFor();
+ }
+ 
+--- a/scripts/state_smoke.cjs
++++ b/scripts/state_smoke.cjs
+@@ -1,8 +1,23 @@
++async function changeLocale(page, locale, returnView) {
++  await page.locator('[data-route-view="modules"]:visible').first().click();
++  await page.locator('#mobileModules .dash-module-card[data-route-view="settings"]').click();
++  await page.locator('.app-shell[data-workspace="settings"]').waitFor();
++  const control = page.locator('#mobileSettings #languageSelect');
++  if (!(await control.isVisible())) await page.locator('#settingsOverview [data-open="language"]').click();
++  await control.selectOption(locale);
++  await page.waitForFunction(value => document.documentElement.lang === value, locale);
++  // Return using the real history entries, including the optional language detail.
++  for (let i=0; i<4 && !(await page.locator(returnView).isVisible()); i++) {
++    await page.goBack();
++    await page.waitForFunction(() => !document.documentElement.hasAttribute("data-workspace-loading"));
++  }
++  await page.locator(returnView).waitFor({state:"visible"});
++}
+ const assert = require("node:assert/strict");
+ const fs = require("node:fs");
+ const { URL } = require("node:url");
+ const { chromium } = require("playwright");
+-const { assertWaterAlkalinity, readMolarMasses } = require("./water_alkalinity_smoke.cjs");
++const { assertWaterAlkalinity, readMolarMasses, waitForAppError } = require("./water_alkalinity_smoke.cjs");
+ const { assertHistoryComparisonRequests, assertHistoryListRequests } = require("./history_list_smoke.cjs");
+ 
+ async function waitForScientificWorkspace(page) {
+@@ -126,7 +141,7 @@
+   assert.equal(await ratio.getAttribute("aria-invalid"), "false");
+ 
+   const selected = await page.locator("#waterProfileSelect").inputValue();
+-  await page.locator("#languageSelect").selectOption("de");
++  await changeLocale(page, "de", "#waterValuesTable");
+   assert.equal(await page.locator("#waterProfileSelect").inputValue(), selected);
+   assert.equal(Number(await page.locator('[data-water-key="Ca"]').inputValue()), 123);
+   const calcium = page.locator('[data-water-key="Ca"]');
+@@ -140,19 +155,20 @@
+   assert.equal((await precise).request().postDataJSON().water_mg_l.Ca, 123.456);
+   const invalidAssay = Promise.all([
+     page.waitForResponse((response) => response.url().endsWith("/calculate")),
+-    page.waitForEvent("dialog", { timeout: 5000 }),
++    waitForAppError(page, dialogs),
+   ]);
+   await calcium.fill("0x10");
+   const [rejectedCalculation] = await invalidAssay;
+   assert.equal(rejectedCalculation.status(), 400);
+   assert.equal(rejectedCalculation.request().postDataJSON().water_mg_l.Ca, "0x10");
+   assert.equal((await rejectedCalculation.json()).detail, "Invalid value for Ca");
+-  assert.equal(dialogs.pop(), "Invalid value for Ca");
++  assert.equal(dialogs.pop(), "Ungültiger Wert für Ca");
+   assert.equal(await page.locator("#copyCalculatorResults").isDisabled(), true);
+   await calcium.fill("123.456");
+   await calculationReady(page);
+-  await page.locator("#languageSelect").selectOption("fa");
+-  assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
++  await changeLocale(page, "fa", "#waterValuesTable");
++  assert.equal(await page.locator("html").getAttribute("dir"), "ltr");
++  assert.equal(await page.evaluate(async()=>{const {localeDirection,getLocale}=await import("/i18n/runtime.js");return localeDirection(getLocale());}), "rtl");
+   assert.equal(await page.locator("html").getAttribute("lang"), "fa");
+   assert.equal(await page.locator("#waterContinueToSolver").innerText(), "ادامه به انتخاب فرمول و تنظیم نسخه");
+   await ratio.fill("۱۰۱");
+@@ -161,7 +177,7 @@
+   await ratio.fill("۰");
+   await page.locator("#waterContinueToSolver").click();
+   await page.locator("#solverMode").waitFor();
+-  await page.locator("#languageSelect").selectOption("en");
++  await changeLocale(page, "en", "#solverMode");
+   assert.equal(await page.locator("html").getAttribute("dir"), "ltr");
+   await page.locator('[data-shell-view="water"]').click();
+ 
+@@ -180,6 +196,7 @@
+   await page.waitForFunction(() => document.querySelector("#waterProfileSelect").options.length === 1);
+   assert.equal(await page.locator("#waterProfileSelect").inputValue(), "");
+   updatedProfiles = profiles;
++  await page.locator("#waterProfileName").fill("State test");
+   await page.locator("#saveWaterProfile").click();
+   await page.locator('#waterProfileSelect option[value="default.yml"]').waitFor({ state: "attached" });
+   await page.unroute("**/water-profiles", collectionHandler);
+@@ -388,7 +405,7 @@
+   await page.locator("#includeSolverSetup").uncheck();
+ 
+   await chemistry.locator("[data-chemistry-enabled]").uncheck();
+-  if (await chemistry.locator("summary").count()) await chemistry.locator("summary").click();
++  if (await chemistry.locator(":scope > summary").count()) await chemistry.locator(":scope > summary").click();
+   await page.locator("#solverInventoryEnabled").uncheck();
+   await page.locator("#solverInventoryResult").waitFor({ state: "hidden" });
+   if (await page.locator("#solverInventory summary").count()) await page.locator("#solverInventory summary").click();
+@@ -707,11 +724,13 @@
+   assert.equal(await page.locator('[data-water-key="Ca"]').inputValue(), beforeCalcium);
+   assert.equal(getPreferences().last_water_profile, beforePreference);
+   const waterSelect = page.locator("#waterProfileSelect");
+-  await withDelayedResponse("/water-profiles/default", () => page.locator("#resetWaterProfile").click(),
+-    () => waterSelect.selectOption(waterFile));
+-  assert.equal(await waterSelect.inputValue(), waterFile);
+-  assert.equal(await page.locator('[data-water-key="Ca"]').inputValue(), beforeCalcium);
+-  assert.equal(getPreferences().last_water_profile, beforePreference);
++  await withDelayedResponse("/water-profiles/" + waterFile, async () => {
++    await waterSelect.selectOption(waterFile);
++    await page.locator("#loadWaterProfile").click();
++  }, () => page.locator("#resetWaterProfile").click());
++  assert.equal(await waterSelect.inputValue(), "");
++  assert.equal(await page.locator('[data-water-key="Ca"]').inputValue(), "");
++  assert.equal(await page.locator("#osmosisPercent").inputValue(), "0");
+   await page.locator('[data-shell-view="fertilizers"]').click();
+   for (const [index, filename] of recipeFiles.entries()) {
+     await page.locator("#profileSelect").selectOption(filename);
+@@ -770,8 +789,11 @@
+   await page.mouse.move(0, 0);
+   await page.reload();
+   await waitForScientificWorkspace(page);
++  await page.locator('[data-route-view="modules"]:visible').first().click();
++  await page.locator('#mobileModules [data-route-view="nutrition"]').click();
++  await page.locator('#nutritionOverview [data-nutrition-action="history"]').first().click();
+   const open = (id) => page.locator(`[data-history-id="${id}"]`).click();
+-  const close = () => page.locator("#solverHistoryDialog form button").click();
++  const close = () => page.locator(".nutrition-history-detail form button").click();
+   const settle = async (id) => {
+     const received = page.waitForResponse(`${origin}/solver-history/${id}`);
+     pending.get(id).release();
+@@ -801,7 +823,7 @@
+     await pending.get(id).requested;
+     await close();
+     await settle(id);
+-    assert.equal(await page.locator("#solverHistoryDialog").evaluate((dialog) => dialog.open), false);
++    assert.equal(await page.locator(".nutrition-history-detail").isVisible(), false);
+     assert.equal(await page.locator("#copySolverHistoryEntry").isDisabled(), true);
+     assert.equal(await page.locator("#restoreSolverHistoryEntry").isDisabled(), true);
+   }
+@@ -880,7 +902,11 @@
+ }
+ 
+ async function assertPreferenceFailures(page, dialogs, failWrites) {
+-  await page.locator("#configLiters").waitFor({state:"attached"});
++  await page.locator('[data-route-view="modules"]:visible').first().click();
++  await page.locator('#mobileModules [data-route-view="nutrition"]').click();
++  await page.locator('#nutritionOverview [data-nutrition-action="history"]').first().click();
++  await page.locator("#nutritionDetailPanel #solverHistoryCard").waitFor();
++  await page.locator("#solverHistoryCard .nutrition-history-settings > summary").click();
+   failWrites(true);
+   const limit = page.locator("#solverHistoryLimit");
+   await limit.fill("25");
+@@ -888,17 +914,28 @@
+   await page.waitForFunction(() => document.querySelector("#solverHistoryLimit").value === "1000"
+     && !document.querySelector("#solverHistoryLimit").disabled);
+   assert.equal(await page.locator("#solverHistorySettingsStatus").innerText(), "");
++  await waitForAppError(page, dialogs);
+   assert.equal(dialogs.pop(), "disk unavailable");
+-  const themeFailure = page.waitForEvent("dialog");
+-  await page.locator("#themeSelect").selectOption("soil");
++  await page.locator('[data-route-view="modules"]:visible').first().click();
++  await page.locator('#mobileModules .dash-module-card[data-route-view="settings"]').click();
++  await page.locator(".app-shell[data-workspace=settings]").waitFor();
++  if (!(await page.locator("#themeSelect").isVisible())) {
++    if (!(await page.locator("#settingsOverview").isVisible())) await page.goBack();
++    await page.locator('#settingsOverview [data-open="theme"]').first().click();
++  }
++  const themeFailure = waitForAppError(page, dialogs);
++  await page.locator("#themeSelect").selectOption("high-contrast");
+   await themeFailure;
+-  assert.equal(await page.locator("body").getAttribute("data-theme"), "soil");
++  assert.equal(await page.locator("body").getAttribute("data-theme"), "high-contrast");
+   assert.equal(dialogs.pop(), "disk unavailable");
+   failWrites(false);
++  for(let i=0;i<4 && !(await page.locator("#nutritionDetailPanel #solverHistoryCard").isVisible());i++) await page.goBack();
++  if (!(await limit.isVisible())) await page.locator("#solverHistoryCard .nutrition-history-settings > summary").click();
+   await limit.fill("25");
+   await limit.press("Tab");
+   await page.locator("#solverHistorySettingsStatus:not(:empty)").waitFor();
+   assert.equal(await limit.inputValue(), "25");
++  await page.goBack();
+   await page.locator('[data-shell-view="fertilizers"]').click();
+   await page.locator("#profileSelect").selectOption({ index: 1 });
+   const favorite = page.locator("#favoriteProfile");
+@@ -909,6 +946,7 @@
+     const button = document.querySelector("#favoriteProfile");
+     return !button.disabled && button.getAttribute("aria-pressed") === value;
+   }, previous);
++  await waitForAppError(page, dialogs);
+   assert.equal(dialogs.pop(), "disk unavailable");
+   failWrites(false);
+   await favorite.click();
+@@ -927,6 +965,7 @@
+     const errors = [];
+     const dialogs = [];
+     let preferences = {};
++    let shellPreferences = {};
+     let failPreferences = false;
+     let phase = "startup";
+     let phaseStarted = Date.now();
+@@ -955,17 +994,26 @@
+         globalThis.localStorage.setItem(key, JSON.stringify([fertilizer, "Removed fertilizer"]));
+       }
+     }, { key: allowedStorageKey, fertilizer: selectedFertilizer });
+-    await page.route(`${new URL(baseURL).origin}/preferences`, async (route) => {
++    const preferenceRoute = async route => {
++      const nutrition = new URL(route.request().url()).pathname === "/nutrition/preferences";
++      let current = nutrition ? preferences : shellPreferences;
+       if (route.request().method() === "PUT") {
+         if (failPreferences) {
+-          await route.fulfill({ status: 500, json: { detail: "disk unavailable" } });
+-          return;
++          await route.fulfill({ status:500,json:{detail:"disk unavailable"} }); return;
+         }
+-        preferences = { ...preferences, ...route.request().postDataJSON() };
++        current = {...current,...route.request().postDataJSON()};
++        if (nutrition) preferences=current; else shellPreferences=current;
+       }
+-      await route.fulfill({ json: preferences });
+-    });
++      await route.fulfill({json:current});
++    };
++    await page.route(`${new URL(baseURL).origin}/preferences`,preferenceRoute);
++    await page.route(`${new URL(baseURL).origin}/nutrition/preferences`,preferenceRoute);
+     await page.goto(baseURL);
++    // Explicit isolated user profile; production ships no predefined water.
++    const savedWater = await page.request.post("/water-profiles", {data: {name:"default",source:"Isolated historical browser fixture",mg_per_l:{Ca:40,Mg:12},osmosis_percent:0}});
++    assert.equal(savedWater.ok(), true, await savedWater.text());
++    assert.equal((await savedWater.json()).filename,"default.yml");
++    await page.reload();
+     await waitForScientificWorkspace(page);
+     enterPhase("assertSolverSelection");
+     await assertSolverSelection(page);
+--- a/scripts/water_alkalinity_smoke.cjs
++++ b/scripts/water_alkalinity_smoke.cjs
+@@ -40,7 +40,7 @@
+   const conflict = Promise.all([
+     page.waitForResponse((response) => response.url().endsWith("/calculate")
+       && response.request().postDataJSON().water_mg_l.HCO3 === 10),
+-    page.waitForEvent("dialog", { timeout: 5000 }),
++    waitForAppError(page, dialogs),
+   ]);
+   await bicarbonateInput.fill("10");
+   const [conflictResponse] = await conflict;
+@@ -66,4 +66,15 @@
+   await calculationReady(page);
+ }
+ 
+-module.exports = { assertWaterAlkalinity, readMolarMasses };
++async function waitForAppError(page, messages) {
++  const dialog = page.locator("#appErrorDialog[open]");
++  await dialog.waitFor({state:"visible"});
++  const text = await dialog.locator("#appErrorMessage").innerText();
++  assert.ok(text);
++  messages.push(text);
++  await dialog.getByRole("button").click();
++  await dialog.waitFor({state:"hidden"});
++  await page.waitForFunction(() => !history.state?.agrinestWorkspace?.dialog);
++  return text;
++}
++module.exports = { assertWaterAlkalinity, readMolarMasses, waitForAppError };

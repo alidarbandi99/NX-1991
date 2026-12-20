@@ -13,6 +13,8 @@ import { renderFarmerDocument, renderFarmerReportSection } from "./nutrition_rep
 import { renderNutritionGuide } from "./nutrition_guide.js";
 import { renderMethodDetail, renderFarmerLiquidDetail } from "./nutrition_preparation_view.js";
 import { addNutritionReportActions } from "./nutrition_report_actions.js";
+import { buildInjectionNumericDocument } from "./injection_export.js";
+import { downloadJson } from "../download.js";
 export function mountNutritionOverview({ i18n, shell, solver, water, stocks, openSolverStocks, profiles, editor, units, notifications, history }) {
   const root = q("nutritionOverview");
   const panel = q("nutritionDetailPanel");
@@ -190,6 +192,14 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
       else {
         if (solver.canApplyResult) addPanelButton(i18n.t("nutrition.measurements"), openSolverStocks);
         const result=solver.lastResult,revision=reportRevision;
+        const handoff = buildInjectionNumericDocument(result);
+        if (handoff) {
+          body.append(node("p","hint",i18n.t("nutrition.injectionExportNotice")));
+          addPanelButton(i18n.t("nutrition.injectionExport"), () => {
+            if (solver.lastResult === result && revision === reportRevision)
+              downloadJson(handoff, "agrinest-injection-v1.json", {attach:true});
+          });
+        }
         const output=node("div","nutrition-printable",t("calculating"));
         body.append(output);
         solver.buildPrintableReport({farmerReport:true,structured:true}).then(report=>{

@@ -1,4 +1,6 @@
 export default {
+  "nutrition.injectionExport": "Export numerical stock volumes (JSON)",
+  "nutrition.injectionExportNotice": "Numerical preview only, not authorization to apply or operate equipment.",
   "stock.role.fertilizer": "Fertilizer",
   "stock.role.micronutrient": "Dedicated micronutrients",
   "stock.role.acid": "Dedicated acid",
@@ -167,6 +169,9 @@ export default {
   "water.title": "Water analysis",
   "water.hint": "Save/load water profiles locally and account for the RO-water proportion.",
   "water.profilePlaceholder": "e.g. stadenburdenhard",
+  "water.alkalinityBasisConflict": "Enter carbonate/bicarbonate or one alkalinity basis per source",
+  "water.invalidMeasurement": "Invalid value for {element}",
+  "water.phosphorusBasisConflict": "Conflicting phosphorus measurements (P and PO4). Check the laboratory report and enter only one analytical basis.",
   "water.invalidOsmosisPercent": "Enter a valid RO-water proportion from 0 to 100%.",
   "water.osmosisPercent": "RO-water proportion (%)",
   "water.mmolToggle": "mmol/L input & display",

@@ -22,6 +22,16 @@ html .app-body dialog[open]:not([data-inline-dialog])::backdrop {
     background: color-mix(in srgb, var(--ag-background) 80%, transparent);
   }
 
+#appErrorDialog {
+    max-inline-size: min(32rem, calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    max-block-size: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow: auto;
+    border-radius: .75rem;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+}
+#appErrorDialog button { min-block-size: 44px; margin-block-start: .5rem; }
+
 dialog[open] [data-action-tone="danger"]:not(:disabled) {
     color: var(--ag-danger);
     background: var(--ag-danger-panel);
