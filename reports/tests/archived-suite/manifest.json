@@ -2965,7 +2965,7 @@
     {
       "original": "tests/test_extended_stock_delivery.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_extended_stock_delivery.py",
-      "sha": "2ae9e08ec10bbc59790536ebe2cc705d8039c179",
+      "sha": "65696d5fd62e75792b1385dafff6a8a67844897f",
       "mode": "100644"
     },
     {
@@ -3058,7 +3058,7 @@
     {
       "original": "tests/test_industrial_runner.py",
       "archived": "reports/tests/archived-suite/industrial/tests/test_industrial_runner.py",
-      "sha": "550c4fbbf1fb3c4c688bc6265bea826ee8de1bc8",
+      "sha": "521fbe9f207986b55866e016c7b00b2c13b65a6e",
       "mode": "100644"
     },
     {
@@ -3162,7 +3162,7 @@
     {
       "original": "tests/test_nutrition_architecture_ownership.py",
       "archived": "reports/tests/archived-suite/nutrition/tests/test_nutrition_architecture_ownership.py",
-      "sha": "3fa7077ec9a18d2e5590c6c4d539edd1d45d1db4",
+      "sha": "2f35d65a8f4b77a6b821e57edd8f6efcab297ce7",
       "mode": "100644"
     },
     {
@@ -3478,7 +3478,7 @@
     {
       "original": "tests/test_virtual_fertigation_plant.py",
       "archived": "reports/tests/archived-suite/industrial/tests/test_virtual_fertigation_plant.py",
-      "sha": "c295682cb81cd80bd12e9aa29b6d449315b760e8",
+      "sha": "a2d53d3b7d8cd5e757a73fd3bd6840ee9865d73d",
       "mode": "100644"
     },
     {
@@ -3521,7 +3521,7 @@
     {
       "original": "tests/test_wired_plc_simulation.py",
       "archived": "reports/tests/archived-suite/industrial/tests/test_wired_plc_simulation.py",
-      "sha": "4ef96afe77c73190afc9500c3818217d2bbc8882",
+      "sha": "29566df2a1439475e0726f1ffc396b5e21f7b83a",
       "mode": "100644"
     },
     {

@@ -19,7 +19,7 @@ def test_delivery_modes_reconstruct_final_nutrients(api_client, mode, count):
     ]
     names = names[: count or 2]
     tanks = {
-        name: {"liters": 10, "factor": 100, "temperature_c": 20, "injection_flow_l_per_h": 10}
+        name: {"liters": 10, "factor": 100, "temperature_c": 20}
         for name in "ABCDEFGHIJKL"[:count]
     }
     recipe = {
@@ -32,7 +32,6 @@ def test_delivery_modes_reconstruct_final_nutrients(api_client, mode, count):
         "settings": {
             "schema_version": 2,
             "mode": mode,
-            "final_flow_l_per_h": 1000,
             "tanks": tanks,
             "assignments": dict(zip(names, tanks, strict=False)),
         },
@@ -43,7 +42,7 @@ def test_delivery_modes_reconstruct_final_nutrients(api_client, mode, count):
     assert data["mode"] == mode
     assert data["exportable"] and len(data["tanks"]) == count
     delivery = data["delivery"]
-    assert delivery["duration_h"] == 1
+    assert "duration_h" not in delivery
     assert delivery["preparation_temperature_c"] == 25
     assert delivery["temperature_is_assumed"]
     assert delivery["temperature_policy"] == "fixed_25"
@@ -61,65 +60,37 @@ def test_delivery_modes_reconstruct_final_nutrients(api_client, mode, count):
         inventory = linked["tanks"][tank["id"]]
         assert inventory["status"] == "incomplete"
         assert inventory["preparation_water_basis"] == "ion_free_assumption"
-        assert tank["required_injection_flow_l_per_h"] == 10
+        assert "required_injection_flow_l_per_h" not in tank
         assert tank["ingredients"][0]["reconstructed_batch_amount"] == pytest.approx(10)
         assert tank["ingredients"][0]["solubility"]["status"] == "within_reference"
         assert tank["ingredients"][0]["solubility"]["temperature_c"] == 25
         assert tank["temperature_c"] == 25
 
-    # The same preparation remains available when the final session path sees no carrier flow.
-    channels = ["main", *(tanks or ["direct"])]
-    meter = {"raw_unit": "register", "raw_low": 0, "raw_high": 10, "flow_low_m3_h": 0, "flow_high_m3_h": 10}
-    profile = {
-        "profile_id": "stop-matrix",
-        "revision": 1,
-        "name": "Stop matrix",
-        "transport": "manual",
-        "flowmeters": dict.fromkeys(channels, meter),
-    }
-    descriptor = api_client.post("/stock-solutions/equipment-profile/validate", json=profile)
-    assert descriptor.status_code == 200, descriptor.text
-    payload["session_preview"] = {
-        "session_id": "loss-of-flow",
-        "profile": profile,
-        "profile_fingerprint": descriptor.json()["fingerprint"],
-        "evaluated_at_s": 100,
-        "max_sample_age_s": 2,
-        "minimum_main_flow_m3_h": 0.01,
-        "tolerance_percent": 5,
-        "communication_ok": True,
-        "previous_stop_latched": False,
-        "main_flow_basis": "final" if mode == "direct" else "carrier",
-        "samples": {
-            channel: {"sampled_at_s": 100, "quality": "good", "raw_unit": "register", "raw": 0} for channel in channels
-        },
-    }
-    stopped = api_client.post("/stock-solutions/plan", json=payload)
-    assert stopped.status_code == 200, stopped.text
-    output = stopped.json()
-    assert output["final_solution"] == final
-    assert "insufficient_main_flow" in output["session_preview"]["stop_reasons"]
-    assert output["session_preview"]["stop_latched_preview"]
-    assert not output["session_preview"]["mode_review"]["pump_setpoints"]
-
-    # C16.8: every accepted preparation layout stays independently exportable,
-    # while all four industrial modes reject missing live safety evidence.
+    # Industrial controls are not Nutrition inputs. C16 physical-flow and safety
+    # behavior remains an independent Industrial acceptance item.
+    for field in ("final_flow_l_per_h", "injection_flow_l_per_h"):
+        invalid = {**payload, "settings": {**payload["settings"]}}
+        if field == "final_flow_l_per_h":
+            invalid["settings"][field] = 1000
+        elif tanks:
+            first = next(iter(tanks))
+            invalid["settings"]["tanks"] = {**tanks, first: {**tanks[first], field: 10}}
+        else:
+            continue
+        rejected = api_client.post("/stock-solutions/plan", json=invalid)
+        assert rejected.status_code == 422, rejected.text
+        assert any(row["loc"][-1] == field and row["type"] == "extra_forbidden"
+                   for row in rejected.json()["detail"])
     for control_mode in ("proportional", "fixed_session", "target_ec", "hybrid"):
-        payload["session_preview"]["mode_settings"] = {"mode": control_mode, "industrial_review": True}
-        response = api_client.post("/stock-solutions/plan", json=payload)
-        assert response.status_code == 200, (mode, count, control_mode, response.text)
-        reviewed = response.json()
-        assert reviewed["exportable"]
-        assert reviewed["final_solution"] == final
-        industrial = reviewed["session_preview"]
-        assert industrial["mode_review"]["mode"] == control_mode
-        assert industrial["stop_required"]
-        assert industrial["targets"] is None
-        assert industrial["hardware_command"] is False
-        assert "ec_outlet:invalid_or_missing_sample" in industrial["stop_reasons"]
-        assert "pressure:industrial_limit_required" in industrial["stop_reasons"]
-        assert "level:industrial_limit_required" in industrial["stop_reasons"]
-        assert industrial["mode_review"]["industrial_readiness"]["execution_authorized"] is False
+        rejected = api_client.post("/stock-solutions/plan", json={
+            **payload, "session_preview": {"mode_settings": {"mode": control_mode, "industrial_review": True}}
+        })
+        assert rejected.status_code == 422, rejected.text
+        assert any(row["loc"][-1] == "session_preview" and row["type"] == "extra_forbidden"
+                   for row in rejected.json()["detail"])
+    repeated = api_client.post("/stock-solutions/plan", json=payload)
+    assert repeated.status_code == 200
+    assert repeated.json()["final_solution"] == final
 
 
 def test_stock_solubility_and_invalid_injector_flow_are_visible(api_client):
@@ -195,10 +166,10 @@ def test_lab_21666_recipe_delivers_same_fertilizer_inventory(api_client, mode, c
     )
     assert direct.status_code == 200, direct.text
     configured = {
-        name: {"liters": 10, "factor": 100, "temperature_c": 20, "injection_flow_l_per_h": 10}
+        name: {"liters": 10, "factor": 100, "temperature_c": 20}
         for name in "ABCDEFGHIJKL"[:count]
     }
-    settings = {"schema_version": 2, "mode": mode, "tanks": configured, "final_flow_l_per_h": 1000}
+    settings = {"schema_version": 2, "mode": mode, "tanks": configured}
     stock = api_client.post(
         "/stock-solutions/plan",
         json={"recipe": recipe, "settings": settings, "suggest_assignments": mode != "direct"},
@@ -239,7 +210,7 @@ def test_lab_21666_recipe_delivers_same_fertilizer_inventory(api_client, mode, c
             for item in tank["ingredients"]
         }
         for tank in plan["tanks"]:
-            assert tank["required_injection_flow_l_per_h"] == pytest.approx(10)
+            assert "required_injection_flow_l_per_h" not in tank
     assert reconstructed == pytest.approx(expected_doses)
     assert final["fertilizer_elements_mg_per_l"] == pytest.approx(direct_final["fertilizer_elements_mg_per_l"])
     delivery = plan["delivery"]
@@ -256,44 +227,19 @@ def test_lab_21666_recipe_delivers_same_fertilizer_inventory(api_client, mode, c
     assert not plan["precipitation_chemistry"]["recipe_linked"]["physical_approval"]
     assert not any(finding["code"] == "injection_flow_mismatch" for finding in plan["findings"])
 
-    # Exercise the actual injection API with the solved reference recipe and
-    # persisted preparation, not a second simplified recipe.
+    # The original recipe and numeric reconstruction remain tested above.
+    # A private Nutrition preparation must reject the obsolete coupled input.
     bases = [("final", 1000)]
     if mode != "direct":
         bases.append(("carrier", delivery["carrier_water_liters"]))
-    previous_draft = None
     for basis, flow in bases:
-        response = api_client.post(
-            "/stock-solutions/plan",
-            json={
-                "recipe": recipe,
-                "settings": plan["settings"],
-                "injection": {"flow_basis": basis, "flow_l_per_h": flow},
-            },
-        )
-        assert response.status_code == 200, response.text
-        actual = response.json()
-        injection = actual["injection_plan"]
-        draft = injection["controller_draft"]
-        assert injection["final_flow_l_per_h"] == pytest.approx(1000)
-        assert injection["duration_h"] == pytest.approx(1)
-        assert draft["hardware_command"] is False
-        assert draft["authorization"] == "not_authorized"
-        assert actual["final_solution"]["fertilizer_elements_mg_per_l"] == pytest.approx(
-            final["fertilizer_elements_mg_per_l"]
-        )
-        assert actual["final_solution"]["water_elements_mg_per_l"] == pytest.approx(final["water_elements_mg_per_l"])
-        channel_volumes = {row["channel_id"]: row["required_liters"] for row in injection["channels"]}
-        expected = (
-            {"direct": 1000} if mode == "direct" else {tank["id"]: tank["dose_ml"] / 1000 for tank in plan["tanks"]}
-        )
-        assert channel_volumes == pytest.approx(expected)
-        assert {row["channel_id"]: row["required_flow_l_per_h"] for row in injection["channels"]} == pytest.approx(
-            expected
-        )
-        if previous_draft is not None:
-            assert draft["preparation_fingerprint"] == previous_draft["preparation_fingerprint"]
-        previous_draft = draft
+        rejected = api_client.post("/stock-solutions/plan", json={
+            "recipe": recipe, "settings": plan["settings"],
+            "injection": {"flow_basis": basis, "flow_l_per_h": flow},
+        })
+        assert rejected.status_code == 422, rejected.text
+        assert any(row["loc"][-1] == "injection" and row["type"] == "extra_forbidden"
+                   for row in rejected.json()["detail"])
 
 
 @pytest.mark.parametrize(
@@ -420,8 +366,8 @@ def test_priority07_preparation_without_flow_reports_both_volume_bases(api_clien
     assert response.status_code == 200, response.text
     result = response.json()
     assert result["complete"] and result["exportable"]
-    assert result["delivery"]["final_flow_l_per_h"] is None
-    assert result["delivery"]["duration_h"] is None
+    assert "final_flow_l_per_h" not in result["delivery"]
+    assert "duration_h" not in result["delivery"]
     prep = result["delivery"]["preparation"]
     assert prep["batch_final_m3"] == 1
     fraction = 1 - sum(1 / tank["factor"] for tank in tanks.values())

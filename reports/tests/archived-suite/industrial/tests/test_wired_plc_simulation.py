@@ -17,9 +17,7 @@ import pytest
 from horticalc.industrial.industrial_control import Mailbox
 from horticalc.industrial.industrial_modbus import ModbusError, ModbusRTU, ModbusTCP, read_registers
 from horticalc.industrial.industrial_runner import export_session_csv
-from horticalc.industrial.industrial_session import LocalInjectionSession
 from horticalc.industrial.injection_equipment import EquipmentProfile, LiveInstrumentation
-from horticalc.industrial.injection_session import SessionPreviewSettings
 from horticalc.industrial.modbus_read import crc16
 from tests.test_injection_session import _payload
 
@@ -141,6 +139,8 @@ def test_virtual_tcp_peer_rejects_partial_request_header():
 
 
 def _session(api_client, tmp_path, port=None, *, serial_device=None, browser_recipe=None):
+    from horticalc.industrial.industrial_session import LocalInjectionSession
+    from horticalc.industrial.injection_session import SessionPreviewSettings
     payload = _payload(api_client)
     if browser_recipe is not None:
         payload.update({key: browser_recipe[key] for key in ("recipe", "settings", "assess_chemistry")})
@@ -221,6 +221,7 @@ def _session(api_client, tmp_path, port=None, *, serial_device=None, browser_rec
     "fault", ["none", "permit", "fault", "rejected", "altered", "sensor", "timeout", "no_flow", "low_level", "pressure"]
 )
 def test_wired_command_session_against_isolated_plc(api_client, tmp_path, fault, repeat):
+    from horticalc.industrial.industrial_session import LocalInjectionSession
     with _peer(fault) as (plc, port):
         plan, settings, session, journal = _session(api_client, tmp_path, port)
         plc.stamp = int(time.time() * 1000)

@@ -1,0 +1,2 @@
+python scripts/restore_audit_tools.py --source "$PWD" --documents
+Exit 0. Pinned tooling and documents restored in disposable checkout only.

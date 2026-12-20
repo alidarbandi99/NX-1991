@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from horticalc.industrial.injection_session import simulation_request_packets
+from horticalc.industrial.injection_gateway import simulation_request_packets
 from tests.test_agrinest_yara_soil import FERTILIZERS, PROFILE, WATER
 from tests.test_injection_session import _sign_gateway_frame
 from tests.test_plc_panel_contract import _PLC, _payload, _request
