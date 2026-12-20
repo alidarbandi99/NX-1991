@@ -186,7 +186,7 @@
    await page.locator("[data-shell-view='solver']").click();
    await page.locator("#solverMode:not(.is-hidden)").waitFor();
    const firstPriority = (await page.locator("#solverTargetsTable select").first()
-@@ -473,19 +486,19 @@
+@@ -473,32 +486,32 @@
      throw new Error(`Solver priority stayed stale after returning from Calculator: ${JSON.stringify(firstPriority)}`);
    }
  
@@ -209,13 +209,16 @@
    await page.evaluate(() => {
      const caption = document.createElement("span");
      caption.id = "testDynamicLocaleCaption";
-@@ -494,11 +507,11 @@
+-    caption.dataset.i18n = "monitor.start";
++    caption.dataset.i18n = "common.close";
+     document.body.append(caption);
    });
    const dynamicCaption = page.locator("#testDynamicLocaleCaption");
    await dynamicCaption.filter({ hasText: /[\u0600-\u06FF]/ }).waitFor();
 -  await languageSelect.selectOption("en");
+-  await dynamicCaption.filter({ hasText: "Start read-only monitoring" }).waitFor();
 +  await switchTestLocale(page, "en");
-   await dynamicCaption.filter({ hasText: "Start read-only monitoring" }).waitFor();
++  await dynamicCaption.filter({ hasText: /^Close$/ }).waitFor();
    await dynamicCaption.evaluate(element => element.remove());
  
 -  await languageSelect.selectOption(originalLocale);

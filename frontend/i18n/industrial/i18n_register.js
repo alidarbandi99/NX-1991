@@ -65,3 +65,13 @@ const handoffLabels={
  direct:["Direct channel","کانال مستقیم","Direkter Kanal","Canal directo","Direct kanaal","直接通道"]
 };
 registerMessages(Object.fromEntries(columns.map((locale,index)=>[locale,Object.fromEntries(Object.entries(handoffLabels).map(([key,values])=>["industrial.handoff."+key,values[index]]))])),30);
+
+const volumeLabels={
+ carrier:["Carrier water volume (L)","حجم آب حامل (لیتر)","Trägerwasservolumen (L)","Volumen de agua portadora (L)","Draagwatervolume (L)","载体水体积（升）"],
+ dose:["Required batch volume (L)","حجم لازم برای نوبت (لیتر)","Benötigtes Chargenvolumen (L)","Volumen requerido por lote (L)","Vereist batchvolume (L)","所需批次体积（升）"],
+ final:["Final solution","محلول نهایی","Endlösung","Solución final","Eindoplossing","最终溶液"],
+ carrierFlow:["Carrier water","آب حامل","Trägerwasser","Agua portadora","Draagwater","载体水"],
+ useProfile:["Use selected validated profile","استفاده از پروفایل معتبر انتخاب‌شده","Ausgewähltes validiertes Profil verwenden","Usar perfil validado seleccionado","Geselecteerd gevalideerd profiel gebruiken","使用选定的已验证配置"],
+ failed:["Review failed; check the numerical inputs and equipment profile.","بازبینی ناموفق؛ ورودی‌های عددی و پروفایل تجهیزات را بررسی کنید.","Prüfung fehlgeschlagen; Zahlenwerte und Geräteprofil prüfen.","Revisión fallida; comprobar los datos numéricos y el perfil del equipo.","Beoordeling mislukt; controleer de getallen en het apparatuurprofiel.","审核失败；请检查数值输入与设备配置。"]
+};
+registerMessages(Object.fromEntries(columns.map((locale,index)=>[locale,Object.fromEntries(Object.entries(volumeLabels).map(([key,values])=>["industrial.volume."+key,values[index]]))])),30);

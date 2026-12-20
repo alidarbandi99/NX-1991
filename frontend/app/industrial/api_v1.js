@@ -25,3 +25,5 @@ export const reviewNumericHandoff = (document, message) => {
   return postJson('/stock-solutions/industrial-runtime/numeric-handoff',
     { schema: 'agrinest.injection.numeric.v1', values }, message);
 };
+
+export const reviewVolume = (payload,message) => postJson("/stock-solutions/industrial-runtime/volume-review",payload,message);
