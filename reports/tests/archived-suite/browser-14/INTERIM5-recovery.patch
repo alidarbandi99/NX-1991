@@ -943,6 +943,60 @@
      await waitForScientificWorkspace(page);
      enterPhase("assertSolverSelection");
      await assertSolverSelection(page);
+--- a/scripts/stock_smoke.cjs
++++ b/scripts/stock_smoke.cjs
+@@ -27,23 +27,34 @@
+   await page.locator("[data-shell-view='stocks']").click();
+   assert.equal((await athenaPlan).status(), 200);
+   await page.locator('#stockIngredients select[data-material="Athena Bloom A (US label)"]').waitFor();
+-  await page.locator("#industrialOverview").waitFor();
+-  assert.equal(await page.locator("#industrialOverview .method").count(), 4);
+-  assert.equal(await page.locator("#industrialStopDock button").isDisabled(), true);
+-  await assertIndustrialPalette(page);
+-  assert.deepEqual(await page.locator("#industrialOverview .dial strong").allTextContents(), ["—", "—", "—"]);
+-  await page.locator('#industrialOverview .tools [data-open="monitor"]').click();
+-  assert.equal(await page.locator("#stockSensorMonitor").evaluate(node => node.open), true);
+-  await page.locator("#stockSensorMonitor summary").click();
+-  await page.locator('#industrialOverview .section-head [data-open="tanks"]').click();
+-  await page.locator("section#stockDetails").waitFor({ state: "visible" });
+-  await page.locator("#stockIndependent").waitFor({ state: "visible" });
+-  const industrialFlow = page.locator("#stockFinalFlow");
+-  await industrialFlow.waitFor({state:"visible"});
+-  const previousFlow = await industrialFlow.inputValue();
+-  await industrialFlow.fill("1200");
+-  assert.equal(await industrialFlow.inputValue(),"1200");
+-  await industrialFlow.fill(previousFlow);
++  // Industrial controls belong to the separate owner, not the nutrition preparation panel.
++  assert.equal(await page.locator("#stockSolutionPanel #stockSensorMonitor").count(),0);
++  assert.equal(await page.locator("#stockSolutionPanel #stockEquipmentProfilesPanel").count(),0);
++  await page.locator('[data-route-view="modules"]:visible').first().click();
++  await page.locator('#mobileModules .dash-module-card[data-route-view="industrial"]').click();
++  const industrial = page.locator("#industrialWorkspace");
++  await industrial.waitFor({state:"visible"});
++  await industrial.locator("#industrialEquipmentHost").waitFor({state:"visible"});
++  assert.equal(await page.locator("#stockSolutionPanel").isVisible(),false);
++  assert.equal(await industrial.locator("#stockEquipmentProfile").count(),1);
++  assert.equal(await industrial.locator("#stockEquipmentFields").count(),1);
++  const monitor=industrial.locator("#stockSensorMonitor");
++  if (!(await monitor.evaluate(el=>el.open))) await monitor.locator(":scope > summary").click();
++  assert.equal(await monitor.evaluate(el=>el.open),true);
++  assert.equal(await monitor.locator("#stockMonitorStop").isDisabled(),true);
++  assert.equal(await industrial.evaluate(el=>getComputedStyle(el).direction),"ltr");
++  await monitor.locator(":scope > summary").click();
++  // Check real independent flow input without issuing any equipment command.
++  const flow = industrial.locator('#industrialVolumeReview label').filter({has:page.locator('[data-i18n="industrial.stock.injectionFlow"]')}).locator('input');
++  await flow.fill("1200");
++  assert.equal(await flow.inputValue(),"1200");
++  await flow.fill("");
++  await page.goBack();
++  await page.locator("#mobileModules").waitFor({state:"visible"});
++  await page.goBack();
++  await page.locator("#stockSolutionPanel").waitFor({state:"visible"});
++  await page.locator("section#stockDetails").waitFor({state:"visible"});
++  await page.locator("#stockIndependent").waitFor({state:"visible"});
+   await page.locator("#stockDeliveryMode").selectOption("multi");
+   await page.locator("#stockTankCount").selectOption("12");
+   await page.locator("#stockDetails #stockTankSettings").waitFor({ state: "visible" });
 --- a/scripts/theme_palette.cjs
 +++ b/scripts/theme_palette.cjs
 @@ -1,23 +1,17 @@
