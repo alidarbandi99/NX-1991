@@ -39,7 +39,7 @@ def test_objective_includes_n_total_with_forms() -> None:
     assert "N_NO3" in result.objective_elements
 
 
-def test_default_nitrogen_objective_mode_is_n_total_only() -> None:
+def test_default_nitrogen_objective_mode_is_as_targets() -> None:
     molar_masses = load_molar_masses()
     ferts = {
         "NO3-only": Fertilizer(name="NO3-only", liquid=False, weight_factor=1.0, comp={"NO3": 1.0}),
@@ -54,9 +54,9 @@ def test_default_nitrogen_objective_mode_is_n_total_only() -> None:
     result = solve_recipe_data(recipe, ferts=ferts, mm=molar_masses)
 
     assert "N_total" in result.objective_elements
-    assert "N_NO3" not in result.objective_elements
-    assert "N_NH4" not in result.objective_elements
-    assert "N_UREA" not in result.objective_elements
+    assert "N_NO3" in result.objective_elements
+    assert "N_NH4" in result.objective_elements
+    assert "N_UREA" in result.objective_elements
 
 
 def test_nitrogen_objective_mode_n_total_only_excludes_forms() -> None:
@@ -119,7 +119,7 @@ def test_nitrogen_objective_mode_rejects_unknown_value() -> None:
         raise AssertionError("Expected invalid nitrogen_objective_mode to fail")
 
 
-def test_s_target_is_ignored_by_default_in_nnls_tuning_model() -> None:
+def test_s_target_is_included_by_default_in_nnls_tuning_model() -> None:
     molar_masses = load_molar_masses()
     ferts = {
         "SO4-only": Fertilizer(name="SO4-only", liquid=False, weight_factor=1.0, comp={"SO4": 1.0}),
@@ -134,7 +134,7 @@ def test_s_target_is_ignored_by_default_in_nnls_tuning_model() -> None:
 
     result = solve_recipe_data(recipe, ferts=ferts, mm=molar_masses)
 
-    assert "S" not in result.objective_elements
+    assert "S" in result.objective_elements
     assert "K" in result.objective_elements
 
 

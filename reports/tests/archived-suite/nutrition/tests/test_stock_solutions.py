@@ -389,7 +389,6 @@ def test_priority06_preview_and_chemistry_toggle_preserve_saved_recipe(api_clien
             "B": {"liters": 10, "factor": 100, "chemistry_evidence": {"measured_ph": 6.5}},
         },
         "assignments": {CALCIUM: "A", MAGNESIUM: "A"},
-        "final_flow_l_per_h": 1000,
         "final_temperature": {"temperature_c": 25, "chemistry_evidence": {"measured_ph": 6.5}},
     }
 
@@ -431,8 +430,13 @@ def test_priority06_preview_and_chemistry_toggle_preserve_saved_recipe(api_clien
         original["final_solution"]["fertilizer_elements_mg_per_l"]
     )
     assert candidate["delivery"]["carrier_water_liters"] == 980
+    review = api_client.post("/stock-solutions/industrial-runtime/volume-review", json={
+        "program": {"carrier_liters": 980, "doses": {"A": 10, "B": 10}},
+        "review": {"flow_basis": "final", "flow_l_per_h": 1000}})
+    assert review.status_code == 200
+    rates = {row["channel_id"]: row["required_flow_l_per_h"] for row in review.json()["channels"]}
     for tank in candidate["tanks"]:
-        assert tank["required_injection_flow_l_per_h"] == 10
+        assert rates[tank["id"]] == 10 and tank["dose_ml"] == 10000
         for item in tank["ingredients"]:
             assert item["reconstructed_batch_amount"] == pytest.approx(item["recipe_amount"])
     assert api_client.get(endpoint).json() == before
@@ -450,12 +454,10 @@ def test_priority06_dilution_preview_preserves_doses_and_requires_new_measuremen
                 "factor": 100,
                 "temperature_c": 20,
                 "preparation_water_mass_kg": 8,
-                "injection_flow_l_per_h": 10,
             },
             "B": {"liters": 10, "factor": 100},
         },
         "assignments": {name: "A"},
-        "final_flow_l_per_h": 1000,
     }
     response = api_client.post(
         "/stock-solutions/plan", json={"recipe": recipe, "settings": settings, "preview_dilution": True}
@@ -472,9 +474,15 @@ def test_priority06_dilution_preview_preserves_doses_and_requires_new_measuremen
     assert candidate["settings"]["tanks"]["A"].get("preparation_water_mass_kg") is None
     assert candidate["ingredients"][0]["stock_amount_per_l"] == 200
     assert candidate["ingredients"][0]["reconstructed_batch_amount"] == pytest.approx(4000)
-    assert candidate["tanks"][0]["required_injection_flow_l_per_h"] == 20
-    assert any(item["code"] == "injection_flow_mismatch" for item in candidate["findings"])
-    assert not candidate["exportable"]
+    assert candidate["tanks"][0]["dose_ml"] == 20000
+    review = api_client.post("/stock-solutions/industrial-runtime/volume-review", json={
+        "program": {"carrier_liters": 980, "doses": {"A": 20}},
+        "review": {"flow_basis": "final", "flow_l_per_h": 1000, "observed_l_per_h": {"A": 10}}})
+    assert review.status_code == 200
+    assert review.json()["channels"][0]["required_flow_l_per_h"] == 20
+    assert "injection_flow_mismatch" in review.json()["findings"]
+    assert review.json()["status"] == "review_required"
+    assert not review.json()["hardware_command"]
     assert candidate["final_solution"]["fertilizer_elements_mg_per_l"] == pytest.approx(
         original["final_solution"]["fertilizer_elements_mg_per_l"]
     )

@@ -116,7 +116,7 @@ def test_fertility_and_physical_screen_through_real_api(api_client):
     data = {
         "profile": "iran_lab_general",
         "sample_depth_cm": [10, 40],
-        "sample_metadata": {"root_depth_cm": "25", "atlas_record_id": "field-1"},
+        "sample_metadata": {"root_depth_cm": "25", "field_id": "field-1"},
         "measurements": measurements,
     }
     response = api_client.post("/soil-test/diagnose", json={"data": data})
@@ -125,7 +125,7 @@ def test_fertility_and_physical_screen_through_real_api(api_client):
     assert report["fertility_screen"]["score_percent"] == 100
     assert report["physical_screen"]["root_overlap_cm"] == 15
     assert report["physical_screen"]["compaction"] == "high_restriction_risk"
-    assert report["sample_metadata"]["atlas_record_id"] == "field-1"
+    assert report["sample_metadata"]["field_id"] == "field-1"
     assert report["field_use_approved"] is False
     data["sample_metadata"]["root_depth_cm"] = "-1"
     assert api_client.post("/soil-test/diagnose", json={"data": data}).status_code == 422

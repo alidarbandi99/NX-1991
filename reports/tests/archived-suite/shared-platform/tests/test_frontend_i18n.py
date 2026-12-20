@@ -19,9 +19,11 @@ def _catalog(locale: str) -> dict[str, str]:
         assert exported and sorted(item.strip() for item in exported[1].split(",")) == sorted(languages)
         return {lang: _catalog(f"industrial_ui_{lang}") for lang in languages}
     if locale in (*LOCALES, "fa"):
-        from scripts.audit_nutrition_architecture import base_messages
-
-        return base_messages(frontend_path(f"i18n/{locale}.js"))
+        # The old auditor expects a named-binding module. The current public
+        # and private bases each export a JSON-compatible object directly.
+        catalogs = [_catalog(name) for name in (f"{locale}_public", f"nutrition/base_{locale}", f"industrial/base_{locale}")]
+        assert sum(map(len, catalogs)) == len(set().union(*(c.keys() for c in catalogs)))
+        return {key: value for catalog in catalogs for key, value in catalog.items()}
     folder = "i18n"
     if locale.startswith(("industrial_form_", "industrial_ui_")):
         folder += "/industrial"
@@ -35,11 +37,13 @@ def _catalog(locale: str) -> dict[str, str]:
         "solver_reports",
     }:
         folder += "/nutrition"
+    if locale.endswith("_public"):
+        locale = locale.removesuffix("_public")
     content = frontend_path(f"{folder}/{locale}.js").read_text(encoding="utf-8")
     match = re.search(r"export default\s*(\{.*\});", content, re.S)
     assert match, f"catalog export missing for {locale}"
     # Module literals permit a trailing comma before the closing brace.
-    return json.loads(re.sub(r",(?=\s*\}\s*$)", "", match.group(1)))
+    return json.loads(re.sub(r'("(?:\\.|[^"\\])*")|,(?=\s*[}\]])', lambda token: token.group(1) or "", match.group(1)))
 
 
 def test_i18n_catalogs_have_matching_nonempty_keys() -> None:
@@ -47,6 +51,10 @@ def test_i18n_catalogs_have_matching_nonempty_keys() -> None:
     base_keys = set(catalogs["en"])
 
     assert base_keys
+    for scope in ("public", "nutrition", "industrial"):
+        def scoped(lang):
+            return _catalog(lang + "_public" if scope == "public" else f"{scope}/base_{lang}")
+        assert all(set(scoped(lang)) == set(scoped("en")) for lang in (*LOCALES, "fa"))
     assert all(set(catalog) == base_keys for catalog in catalogs.values())
     assert all(all(value.strip() for value in catalog.values()) for catalog in catalogs.values())
 
@@ -205,14 +213,33 @@ def test_industrial_ui_persian_keys_and_parameters_are_preserved() -> None:
 
 
 def test_industrial_sensor_payload_quality_is_not_translated() -> None:
-    for filename, expected in (
-        ("acid_feedback_view.js", 3),
-        ("injection_session_view.js", 2),
-        ("injection_session_fields.js", 2),
-    ):
-        source = frontend_path(f"app/industrial/{filename}").read_text(encoding="utf-8")
-        assert source.count('? "good" : "unknown"') >= expected
-        assert 'industrialText(t, "good") : industrialText(t, "unknown")' not in source
+    import subprocess
+
+    # Exercise the actual browser decoder with a read-only in-memory GATT peer.
+    source = """
+    import assert from 'node:assert/strict';
+    import { readGatewayEvidence } from './frontend/app/industrial/ble_gateway.js';
+    import { setLocale, getLocale } from './frontend/i18n/runtime.js';
+    const binding = {service_uuid:'sensor', characteristic_uuid:'sample'};
+    for (const locale of ['en','fa','es','de','nl','zh']) {
+      await setLocale(locale, {persist:false}); assert.equal(getLocale(), locale);
+      const expected = {samples:{main:{quality:'good'}, A:{quality:'unknown'}, B:{quality:'fault'}},
+                        process:{ph:{quality:'good'}, temperature:{quality:'unknown'}, ec:{quality:'fault'}}};
+      const peer = {connected:false, async connect(){this.connected=true;return this;},
+        disconnect(){this.connected=false;},
+        async getPrimaryService(name){assert.equal(name,'sensor');return this;},
+        async getCharacteristic(id){assert.equal(id,'sample');return {
+          properties:{read:true}, readValue:async()=>new TextEncoder().encode(JSON.stringify(expected))
+        };}};
+      const evidence = await readGatewayEvidence(binding,{requestDevice:async()=>({gatt:peer})});
+      assert.deepEqual(evidence.frame, expected, locale);
+      assert.equal(peer.connected,false);
+    }
+    """
+    subprocess.run(["node", "--input-type=module", "-e", source], cwd=frontend_path(".").parent, check=True)
+    acid = frontend_path("app/industrial/manual_acid_simulation.js").read_text(encoding="utf-8")
+    assert "communication_ok:comm.checked" in acid
+    assert "hardware_command:false" in acid
 
 
 def test_extended_messages_cover_all_locales_without_overriding_existing_catalogues() -> None:
@@ -319,15 +346,35 @@ def test_extended_messages_cover_all_locales_without_overriding_existing_catalog
         "contextTools.climateMeasurements",
         "contextTools.availability",
     }
+    # Every old key remains required, but some now have a private base
+    # or the public interface-caption owner. The industrial prefix migrated.
+    expected = {("industrial." + key if key.startswith(("stock.wired.", "stock.virtualWired")) else key)
+                for key in expected}
+    columns_source = frontend_path("i18n/locale_columns.js").read_text()
+    columns = json.loads(re.search(r"Object.freeze\((\[.*?\])\)", columns_source)[1])
+    captions_source = frontend_path("i18n/interface_labels.js").read_text()
+    caption_rows = {json.loads(key): json.loads(values)
+                    for key, values in re.findall(r'^\s*("(?:\\.|[^"\\])*"):\s*(\[.*\]),?$', captions_source, re.M)}
+    assert all(len(values) == len(columns) for values in caption_rows.values())
     assert set(messages) == {*LOCALES, "fa"}
     reports = _catalog("solver_reports")
     industrial = _catalog("industrial_ui")
+    base_keys = set(messages["en"])
+    resolved = {}
     for locale, catalog in messages.items():
-        assert set(catalog) == expected
-        assert not expected & (set(_catalog(locale)) | set(reports[locale]) | set(industrial.get(locale, {})))
+        assert set(catalog) == base_keys
+        base = _catalog(locale)
+        captions = {key: values[columns.index(locale)] for key, values in caption_rows.items()}
+        assert not set(catalog) & (set(base) | set(reports[locale]) | set(industrial[locale]) | set(captions))
+        resolved[locale] = {**base, **captions, **catalog}
+        assert expected <= set(resolved[locale]), locale
         assert all(value.strip() for value in catalog.values())
         for key, value in catalog.items():
             assert sorted(re.findall(r"\{\w+\}", value)) == sorted(re.findall(r"\{\w+\}", messages["en"][key]))
+    for locale in messages:
+        for key in expected:
+            assert resolved[locale][key].strip()
+            assert sorted(re.findall(r"\{\w+\}", resolved[locale][key])) == sorted(re.findall(r"\{\w+\}", resolved["en"][key]))
 
 
 def test_industrial_form_all_six_locales_preserve_parameters() -> None:
