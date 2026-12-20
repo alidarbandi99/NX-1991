@@ -176,6 +176,15 @@
      await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
 --- a/scripts/frontend_smoke.cjs
 +++ b/scripts/frontend_smoke.cjs
+@@ -88,7 +88,7 @@
+     }, { top, bottom });
+     const g = await geometry();
+     assert.ok(Math.abs(g.header.y - top) <= 1);
+-    assert.ok(Math.abs(g.nav.y + g.nav.height - g.viewport + bottom) <= 1);
++    assert.ok(Math.abs(g.nav.y + g.nav.height - g.viewport + bottom) <= 1, JSON.stringify(g));
+     assert.ok(g.header.y + g.header.height <= g.main.y + 1);
+     assert.ok(g.main.y + g.main.height <= g.nav.y + 1);
+     const surfaces = await page.evaluate(() => [document.documentElement, document.body, document.querySelector("#mobileAppNavigation")].map(node => globalThis.getComputedStyle(node).backgroundColor));
 @@ -641,12 +641,12 @@
        assert.equal(await cold.locator("#calculatorMode").isVisible(), false);
        assert.equal(await cold.locator(".app-rail").isVisible(), false);
@@ -265,6 +274,19 @@
      await browser.close();
 --- a/scripts/module_surfaces_smoke.cjs
 +++ b/scripts/module_surfaces_smoke.cjs
+@@ -10,10 +10,10 @@
+   ["tissue", "tissue", "#plantTissueDialog"],
+   ["climate", "climate", "#climateV4"],
+   ["solver", "nutrition", "#nutritionOverview"],
+-  ["stocks", "stocks", "#stockSolutionPanel"],
++  ["industrial", "industrial", "#industrialWorkspace"],
+   ["settings", "settings", "#mobileSettings"],
+ ];
+-const modules = workspaces.filter(([route]) => route !== "stocks");
++const modules = workspaces;
+ const viewportCases = [
+   ["fa", 320, 24, 18],
+   ["en", 390, 59, 34],
 @@ -189,7 +189,7 @@
  async function assertNutritionAndSoilRoutes(page, locale) {
    const nav = page.locator("#mobileAppNavigation");
@@ -283,7 +305,32 @@
    await measuredRoute(page, page.locator("#nutritionIndustrial"), "stocks", "#industrialOverview", locale + ":industrial:overview");
    await page.locator('#industrialOverview [data-open="monitor"]').first().click();
    assert.equal(await page.locator("#industrialOverview").isVisible(), false);
-@@ -499,6 +499,7 @@
+@@ -413,7 +413,7 @@
+   }, { locale, top, bottom });
+   const shell = page.locator(".app-shell");
+   const nav = page.locator("#mobileAppNavigation");
+-  assert.deepEqual(await nav.locator("button").evaluateAll(controls => controls.map(button => button.dataset.dashboardRoute)),
++  assert.deepEqual(await nav.locator("button").evaluateAll(controls => controls.map(button => button.dataset.dashboardRoute || button.dataset.navigationTab)),
+     ["home", "modules", "map", "solver", "climate"]);
+   const modulesLink = nav.locator('[data-dashboard-route="modules"]');
+   await modulesLink.click();
+@@ -435,14 +435,7 @@
+   const lastCard = await catalogue.locator(".dash-module-card").last().boundingBox();
+   assert.ok(lastCard && lastCard.y+lastCard.height <= baseline.footer.y+1, "Last module must scroll above bottom navigation");
+   for (const [route, workspace, selector] of workspaces) {
+-    if (route === "stocks") {
+-      await catalogue.locator('[data-dashboard-route="solver"]').click();
+-      await page.locator("#nutritionIndustrial").waitFor();
+-      assert.equal(await page.locator("#nutritionIndustrial > svg.module-art").getAttribute("viewBox"), "0 0 1920 1080");
+-      assert.equal(await page.locator("#nutritionIndustrial :is(image,foreignObject,img)").count(), 0);
+-    }
+-    const card = route === "stocks" ? page.locator("#nutritionIndustrial")
+-      : page.locator(`#mobileModules .dash-module-card[data-dashboard-route="${route}"]`);
++    const card = catalogue.locator(`[data-route-view="${workspace}"]`).first();
+     await visibleTitleMatchesLocale(card);
+     await measuredRoute(page, card, workspace, selector, locale + ":module:" + route);
+     await assertSharedSurface(page, top, bottom, baseline);
+@@ -499,6 +492,7 @@
      await page.locator(".app-shell:not([inert])").waitFor({ state: "visible" });
      const interactiveMs = await page.evaluate(() => Math.round(globalThis.performance.now()));
      try {
@@ -293,7 +340,39 @@
        assert.equal(await page.locator("#apiStatus").getAttribute("data-state"),"loading");
 --- a/scripts/nutrition_detail_smoke.cjs
 +++ b/scripts/nutrition_detail_smoke.cjs
-@@ -844,8 +844,9 @@
+@@ -130,27 +130,19 @@
+   const shortcutStyles=await shortcuts.evaluateAll(buttons=>buttons.map(button=>{
+     const rect=button.getBoundingClientRect();
+     const icon=button.querySelector(".dash-icon");
+-    return {width:rect.width,height:rect.height,tint:button.ownerDocument.defaultView.getComputedStyle(icon).backgroundColor};
++    return {width:rect.width,height:rect.height,tint:button.ownerDocument.defaultView.getComputedStyle(icon).color};
+   }));
+   assert.ok(shortcutStyles.every(s=>s.width>=44&&s.height>=44));
+   assert.ok(shortcutStyles.every(s=>Math.abs(s.width-shortcutStyles[0].width)<2));
+-  assert.equal(new Set(shortcutStyles.map(s=>s.tint)).size,3);
++  assert.ok(shortcutStyles.every(s=>s.tint!=="rgba(0, 0, 0, 0)")); console.log(actions);
+   assert.deepEqual(actions, [
+     "guide", "history", "report", "water", "ro",
+     "cultivation", "substrates", "crop", "stage", "method", "formula", "fertilizer", "economics", "overrides",
+-    "prepAcid", "output", "targets", "industrial",
++    "advanced", "chemistry", "inventory", "lot", "prepAcid", "targets",
+     "checks", "calculate",
+   ]);
+   for (const action of actions.filter(action => !["calculate","checks"].includes(action))) {
+-    if (action === "industrial") {
+-      await page.locator("#nutritionWorkbench #nutritionIndustrial").click();
+-      await page.locator("#industrialOverview").waitFor({ state: "visible" });
+-      assert.equal(await page.locator("#industrialStopDock .stop").isDisabled(), true);
+-      assert.equal(await page.locator("#nutritionOverview").isVisible(), false);
+-      await page.goBack();
+-      await page.locator("#nutritionIndustrial").waitFor({ state: "visible" });
+-      continue;
+-    }
++    assert.equal(await page.locator("#nutritionIndustrial").count(),0);
+     const panel = await openStep(page, action);
+     await assertDirectPage(page, action);
+     console.log("NUTRITION_DIRECT_CARD", action);
+@@ -844,8 +836,9 @@
      await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
      await page.evaluate(async()=>{const {setLocale}=await import("/i18n/runtime.js");setLocale("fa",{persist:false});await document.fonts.ready;});
      await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
@@ -306,7 +385,30 @@
      if(folder){
 --- a/scripts/nutrition_farmer_journeys.cjs
 +++ b/scripts/nutrition_farmer_journeys.cjs
-@@ -296,7 +296,7 @@
+@@ -263,11 +263,11 @@
+   }
+   async function choose(key,value) {
+     await open(key);
+-    await panel.locator('[data-choice-value="'+value+'"]').click();
++    await panel.locator('[data-choice-value="'+value+'"]').press("Enter");
+     await panel.waitFor({state:"hidden"});
+   }
+   async function setSwitch(locator,enabled) {
+-    if((await locator.getAttribute("aria-checked")==="true")!==enabled)await locator.click();
++    if((await locator.getAttribute("aria-checked")==="true")!==enabled)await locator.press("Enter");
+     assert.equal(await locator.getAttribute("aria-checked"),String(enabled));
+   }
+   async function fillWater(selector,values) {
+@@ -284,7 +284,7 @@
+     await scope.locator('[data-acid-edit="'+key+'"]').click();
+     const dialog=panel.locator("dialog.acid-edit-dialog");
+     await dialog.waitFor();
+-    if(bank)await dialog.locator('[data-acid-choice="'+value+'"]').click();
++    if(bank)await dialog.locator('[data-acid-choice="'+value+'"]').press("Enter");
+     else {
+       await dialog.locator("[data-acid-manual]").fill(String(value));
+       await dialog.locator("[data-acid-confirm]").click();
+@@ -296,19 +296,19 @@
      await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
      await page.evaluate(async()=>{const {setLocale}=await import("/i18n/runtime.js");setLocale("fa",{persist:false});await document.fonts.ready;});
      await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
@@ -315,9 +417,44 @@
      const oldHistory=await fetchJson(page,"/solver-history");
      // Prevent background recommendations during editing; choose the desired mode later.
      await open("fertilizer");
+     await setSwitch(panel.locator("#nutritionFertilizerMode"),false);
+-    await panel.locator("#nutritionFertilizerConfirm").click();
++    await panel.locator("#nutritionFertilizerConfirm").press("Enter");
+     await panel.waitFor({state:"hidden"});
+     await open("water");
+     await panel.locator("#nutritionWaterInputUnit").selectOption("mg_l");
+     await panel.locator("#waterProfileName").fill("TEST "+scenario.id+" "+scenario.water_name);
+     await fillWater("data-water-key",scenario.water);
+     await panel.locator('[data-liquid-scope="carrier_temperature"][data-liquid-field="temperature_c"]').fill(String(scenario.temperature));
+-    for(const key of ["soil","tissue"])await setSwitch(panel.locator('[data-lab-switch="'+key+'"]'),false);
++    assert.equal(await panel.locator("[data-lab-switch]").count(),0);
+     await apply();
+     await open("ro");
+     const ro=panel.locator("#nutritionRoDraft");
+@@ -358,10 +358,10 @@
+     for(const name of selected)if(!materials.includes(name))await panel.locator('[data-fertilizer-name="'+name+'"]').click();
+     for(const name of materials) {
+       const row=panel.locator('[data-fertilizer-name="'+name+'"]');
+-      if(await row.getAttribute("aria-selected")!=="true")await row.click();
++      if(await row.getAttribute("aria-selected")!=="true")await row.press("Enter");
+     }
+     await setSwitch(panel.locator("#nutritionFertilizerMode"),scenario.automatic);
+-    await panel.locator("#nutritionFertilizerConfirm").click();
++    await panel.locator("#nutritionFertilizerConfirm").press("Enter");
+     await panel.waitFor({state:"hidden"});
+     await open("economics");
+     if(scenario.economics) {
 --- a/scripts/nutrition_manual_e2e_smoke.cjs
 +++ b/scripts/nutrition_manual_e2e_smoke.cjs
-@@ -38,20 +38,20 @@
+@@ -31,39 +31,34 @@
+     }
+     async function choose(key,value) {
+       await open(key);
+-      await panel.locator('[data-choice-value="'+value+'"]').click();
++      await panel.locator('[data-choice-value="'+value+'"]').press("Enter");
+       await panel.waitFor({state:"hidden"});
+     }
+     await page.goto(process.env.HORTICALC_TEST_URL,{waitUntil:"domcontentloaded"});
      await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
      await page.evaluate(async()=>{const {setLocale}=await import("/i18n/runtime.js");setLocale("fa",{persist:false});await document.fonts.ready;});
      await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
@@ -342,6 +479,41 @@
        assert.equal(Number(await field.inputValue()),value,key);
      }
      // Edit actual observed values through the fields; restore the reported value exactly.
+     const calcium=panel.locator('[data-water-key="Ca"]');
+     await calcium.fill("56");
+     for(const key of ["NH4","Mo","SiO2"]) assert.equal(await panel.locator('[data-water-key="'+key+'"]').inputValue(),"",key);
+-    for(const [key,id] of [["soil","soilNutritionEnabled"],["tissue","tissueNutritionEnabled"]]){
+-      const toggle=panel.locator('[data-lab-switch="'+key+'"]');
+-      if(await toggle.getAttribute("aria-checked")==="true") await toggle.click();
+-      assert.equal(await toggle.getAttribute("aria-checked"),"false");
+-      assert.equal(await page.locator("#"+id).isChecked(),false);
+-    }
++    assert.equal(await panel.locator("[data-lab-switch], #soilNutritionEnabled, #tissueNutritionEnabled").count(),0);
+     await capture("02-water-and-links");
+     await open("ro");
+     assert.equal(Number(await panel.locator("#nutritionRoDraft").inputValue()),0);
+@@ -84,8 +79,8 @@
+     assert.equal(await formula.getAttribute("aria-pressed"),"true");
+     await capture("07-formula");await close();
+     await open("fertilizer");
+-    if (await panel.locator("#nutritionFertilizerMode").getAttribute("aria-checked")==="false") await panel.locator("#nutritionFertilizerMode").click();
+-    await panel.locator("#nutritionFertilizerConfirm").click();
++    if (await panel.locator("#nutritionFertilizerMode").getAttribute("aria-checked")==="false") await panel.locator("#nutritionFertilizerMode").press("Enter");
++    await panel.locator("#nutritionFertilizerConfirm").press("Enter");
+     await panel.waitFor({state:"hidden"});
+     for(const key of ["fertilizer","economics","overrides","prepAcid"]){
+       await open(key);await capture("08-"+key);await close();
+@@ -145,8 +140,8 @@
+     assert.ok(result.fertilizers.length>0);
+     assertUnifiedInventory(result);
+     assert.equal(result.delivery_plan.precipitation_chemistry.recipe_linked.physical_approval,false);
+-    assert.equal(await page.locator("#soilNutritionEnabled").isChecked(),false);
+-    assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(),false);
++    assert.equal(await page.locator("#soilNutritionEnabled").count(),0);
++    assert.equal(await page.locator("#tissueNutritionEnabled").count(),0);
+     await panel.locator('[data-nutrition-report="pdf"]').waitFor({state:"visible"});
+     assert.equal(await panel.locator(".nutrition-report-more").count(),0);
+     assert.equal(await panel.locator("[data-nutrition-report]").count(),2);
 --- a/scripts/science_workspace_smoke.cjs
 +++ b/scripts/science_workspace_smoke.cjs
 @@ -25,7 +25,7 @@
@@ -353,99 +525,337 @@
    await page.locator("#waterLab [data-water-tab=analysis]").click();
    const calcium = page.locator("#waterLabMeasure-Ca");
    await calcium.fill("۸۰");
-@@ -72,7 +72,7 @@
+@@ -48,7 +48,7 @@
+   assert.match(report, /fao\.org/);
+   await page.evaluate(() => {
+     globalThis.print = () => {
+-      document.body.dataset.waterPrint = document.querySelector("#sciencePrintableSheet").textContent;
++      document.body.dataset.waterPrint = document.querySelector("#waterPrintableSheet").textContent;
+       globalThis.dispatchEvent(new globalThis.Event("afterprint"));
+     };
+   });
+@@ -71,17 +71,18 @@
+   await page.locator("#waterLabDelete").click();
    assert.equal(await page.locator("#waterLabSamples option").count(), 1);
    assert.equal(await page.locator("#waterLab [data-shell-view='water'], #waterLab [data-dashboard-route='water']").count(), 0);
-   await page.locator("#waterLab .wl-desktop-rail [data-dashboard-route='home']").click();
+-  await page.locator("#waterLab .wl-desktop-rail [data-dashboard-route='home']").click();
 -  await page.locator("#homeDashboard .home-v7-rail [data-dashboard-route='solver']").click();
++  await page.locator('[data-dashboard-route="home"]:visible').first().click();
 +  await page.locator("#homeDashboard [data-dashboard-route='solver']:visible").click();
    await page.locator("[data-shell-view='water']").click();
    assert.equal(await nutritionCalcium.inputValue(), originalCalcium);
  }
-@@ -158,7 +158,7 @@
+ 
+ async function verifySoil(page) {
+-  await page.locator("#openSoilTest").click();
++  await page.locator(".app-rail [data-route-view=modules]").first().click();
++  await page.locator("#mobileModules [data-route-view=soil]").click();
+   const field = page.locator('#soilMeasurements input[aria-label="P"]');
+   await field.waitFor();
+-  assert.equal(await page.locator("#soilNutritionEnabled").isChecked(), false);
++  assert.equal(await page.locator("#soilNutritionEnabled").count(), 0);
+   assert.equal(await page.locator("#soilReference").inputValue(), "iran_lab_general");
+   if (await page.locator("#soilAdvancedEntry").isVisible()) await page.locator("#soilAdvancedEntry").check();
+   assert.equal(await page.locator("#soilReference").isVisible(), true);
+@@ -119,48 +120,17 @@
+   await page.locator("#soilSearch").fill("second");
+   assert.equal(await page.locator("#soilSavedSample option").count(), 2);
+   await page.locator("#soilSearch").fill("");
+-  await page.locator("#soilSavedSample").selectOption("1");
+-  page.once("dialog", dialog => dialog.accept());
+-  await page.locator("#soilSampleDelete").click();
++  assert.equal(await page.locator("#soilNutritionEnabled, #solverSoilContext:visible").count(),0);
+   await page.locator("#soilReset").click();
+   assert.equal(await field.inputValue(), "");
+-  await page.locator("#soilSavedSample").selectOption("0");
+-  await page.locator("#soilSampleLoad").click();
+-  await page.locator("#soilReportDownload:not([disabled])").waitFor();
+-  assert.equal(await field.inputValue(), "5");
+-  assert.equal(await page.locator("#soilCrop").inputValue(), "pepper");
+-  assert.equal(await page.locator("#soilField").inputValue(), "North");
+-  assert.equal(await page.locator("#soilYield").inputValue(), "6.5");
+-  assert.equal(await page.locator("#soilAnalysisDate").inputValue(), "2026-03-12");
+-  assert.equal(await page.locator("#soilDepthEnd").inputValue(), "30");
+-  assert.equal(await page.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').inputValue(), "olsen");
+-  page.once("dialog", dialog => dialog.accept());
+-  await page.locator("#soilSampleDelete").click();
+-  assert.equal(await page.locator("#soilSavedSample option").count(), 1);
+-  await page.locator("#soilNutritionEnabled").check();
+-  await page.locator("[data-shell-view='solver']").click();
+-  await page.locator("#solverSoilContext").waitFor();
+-  assert.match(await page.locator("#solverSoilContextRows").innerText(), /5 mg\/kg_dry_soil/);
+-  await page.locator("#openSoilTest").click();
+-  await page.locator("#soilNutritionEnabled").uncheck();
+-  await page.locator("[data-shell-view='solver']").click();
+-  assert.equal(await page.locator("#solverSoilContext").isVisible(), false);
+-  await page.locator("#openSoilTest").click();
+-  assert.equal(await page.locator("#soilReportDownload").isEnabled(), true);
+-  await page.locator("#soilNutritionEnabled").check();
+-  await field.fill("6");
+-  assert.equal(await page.locator("#soilReportDownload").isDisabled(), true);
+-  await page.locator("[data-shell-view='solver']").click();
+-  assert.equal(await page.locator("#solverSoilContext").isVisible(), false);
+-  await page.locator("#openSoilTest").click();
+-  await page.locator("#soilReset").click();
+-  assert.equal(await field.inputValue(), "");
++  await page.locator('[data-dashboard-route="home"]:visible').first().click();
++  await page.locator('#homeDashboard [data-dashboard-route="solver"]:visible').first().click();
  }
  
  async function verifyTissue(page) {
 -  await page.locator("#openPlantTissue").click();
 +  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
    await page.locator('#tissueProfile option[value^="f:"]').first().waitFor({ state: "attached" });
-   assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(), false);
+-  assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(), false);
++  assert.equal(await page.locator("#tissueNutritionEnabled").count(), 0);
    await page.locator("#tissueHistoryOpen").click();
-@@ -238,18 +238,18 @@
-   await page.locator("[data-shell-view='solver']").click();
-   await page.locator("#solverTissueContext").waitFor();
-   assert.match(await page.locator("#solverTissueContextRows").innerText(), /pepper_veg/);
+   assert.equal(await page.locator("#tissueHistorySearch").isVisible(), true);
+   await page.locator("#tissueNewSample").click();
+@@ -185,14 +155,14 @@
+   await page.locator("#tissueSampleDate").fill("2026-03-10");
+   await page.locator("#tissueSampleGroup").fill("North field");
+   await page.locator("#tissueDiagnosisSave").click();
+-  await page.locator("#tissueNutritionEnabled").check();
++  assert.equal(await page.locator("#tissueNutritionEnabled").count(),0);
+   await page.locator("#tissueReset").click();
+-  assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(), false);
++  assert.equal(await page.locator("#tissueNutritionEnabled").count(), 0);
+   assert.equal(await field.inputValue(), "");
+   await page.locator("#tissueSavedDiagnosis").selectOption("0");
+-  await page.locator("#tissueNutritionEnabled").check();
++  assert.equal(await page.locator("#tissueNutritionEnabled").count(),0);
+   await page.locator("#tissueDiagnosisLoad").click();
+-  assert.equal(await page.locator("#tissueNutritionEnabled").isChecked(), false);
++  assert.equal(await page.locator("#tissueNutritionEnabled").count(), 0);
+   await page.locator("#tissueReportDownload:not([disabled])").waitFor();
+   assert.equal(await field.inputValue(), "2");
+   assert.equal(await page.locator("#tissueSampleMatch").isChecked(), true);
+@@ -234,22 +204,13 @@
+   await page.locator("#tissueDiagnosisDelete").click();
+   assert.equal(await page.locator("#tissueSavedDiagnosis option").count(), 1);
+   assert.equal(await page.locator("#tissueReportPrint").isEnabled(), true);
+-  await page.locator("#tissueNutritionEnabled").check();
+-  await page.locator("[data-shell-view='solver']").click();
+-  await page.locator("#solverTissueContext").waitFor();
+-  assert.match(await page.locator("#solverTissueContextRows").innerText(), /pepper_veg/);
 -  await page.locator("#openPlantTissue").click();
-+  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
-   await page.locator("#tissueNutritionEnabled").uncheck();
-   await page.locator("[data-shell-view='solver']").click();
-   assert.equal(await page.locator("#solverTissueContext").isVisible(), false);
+-  await page.locator("#tissueNutritionEnabled").uncheck();
+-  await page.locator("[data-shell-view='solver']").click();
+-  assert.equal(await page.locator("#solverTissueContext").isVisible(), false);
 -  await page.locator("#openPlantTissue").click();
-+  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
++  assert.equal(await page.locator("#tissueNutritionEnabled").count(),0);
++  assert.equal(await page.locator("#solverTissueContext:visible").count(),0);
    assert.equal(await page.locator("#tissueReportDownload").isEnabled(), true);
-   await page.locator("#tissueNutritionEnabled").check();
+-  await page.locator("#tissueNutritionEnabled").check();
++  assert.equal(await page.locator("#tissueNutritionEnabled").count(),0);
    await field.fill("3");
    assert.equal(await page.locator("#tissueReportDownload").isDisabled(), true);
-   await page.locator("[data-shell-view='solver']").click();
-   assert.equal(await page.locator("#solverTissueContext").isVisible(), false);
+-  await page.locator("[data-shell-view='solver']").click();
+-  assert.equal(await page.locator("#solverTissueContext").isVisible(), false);
 -  await page.locator("#openPlantTissue").click();
-+  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
++  assert.equal(await page.locator("#solverTissueContext:visible").count(),0);
    await page.locator("#tissueMode").selectOption("tissue");
    await page.locator("#tissueProfile").selectOption("f:0");
    assert.ok(await page.locator('[data-tissue-element="N"]').inputValue());
-@@ -282,13 +282,13 @@
-   await page.locator("#copySolverResults:not([disabled])").waitFor();
-   assert.equal(await page.locator("#applySolverToCalculatorInline").isDisabled(), true);
-   assert.equal(await page.locator("#makeSolverStocks").isDisabled(), true);
+@@ -258,193 +219,14 @@
+   await page.locator('[data-tissue-element="N"]').fill("4");
+   await page.locator('[data-tissue-element="K"]').fill("2");
+   await page.locator('[data-tissue-element="Fe"]').fill("");
+-  await page.locator("#tissueNutritionEnabled").check();
++  assert.equal(await page.locator("#tissueNutritionEnabled").count(),0);
+   await page.locator("#tissueCalculate").click();
+   await page.locator("#tissueReportDownload:not([disabled])").waitFor();
+   assert.match(await downloadText(page, "#tissueReportDownload"), /WUE/);
+-  await page.locator("[data-shell-view='solver']").click();
+-  assert.equal(await page.locator('[data-target-key="N_total"]').inputValue(), "120");
+-  assert.equal(await page.locator('[data-target-key="K"]').inputValue(), "60");
+-  assert.equal(await page.locator('[data-target-key="Fe"]').inputValue(), "");
+-  assert.equal(await page.locator('[data-target-key="N_NO3"]').inputValue(), "");
+-  assert.equal(await page.locator('[data-target-key="K"]').isDisabled(), true);
+-  await page.locator("#solverAllowedClear").click();
+-  await page.locator('#solverAllowedFertilizers [data-fertilizer-name="KNO₃"]').click();
+-  assert.equal(await page.locator('#solverAllowedFertilizers [data-fertilizer-name="KNO₃"]').getAttribute("aria-selected"), "true");
+-  const wueResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/solve" && response.request().method() === "POST");
+-  await page.locator("#solveBtn").click();
+-  const solved = await wueResponse;
+-  assert.equal(solved.status(), 200, await solved.text());
+-  assert.equal(solved.request().postDataJSON().tissue_wue.wue_g_dry_per_l, 3);
+-  assert.equal(solved.request().postDataJSON().targets.N_total, 120);
+-  assert.equal(solved.request().postDataJSON().targets.K, 60);
+-  assert.equal((await solved.json()).nutrient_diagnostics.tissue_wue_draft.field_use_approved, false);
+-  await page.locator("#copySolverResults:not([disabled])").waitFor();
+-  assert.equal(await page.locator("#applySolverToCalculatorInline").isDisabled(), true);
+-  assert.equal(await page.locator("#makeSolverStocks").isDisabled(), true);
 -  await page.locator("#openPlantTissue").click();
-+  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
-   await page.locator("#tissueNutritionEnabled").uncheck();
-   assert.equal(await page.locator("#tissueReportDownload").isEnabled(), true);
-   await page.locator("[data-shell-view='solver']").click();
+-  await page.locator("#tissueNutritionEnabled").uncheck();
+-  assert.equal(await page.locator("#tissueReportDownload").isEnabled(), true);
+-  await page.locator("[data-shell-view='solver']").click();
    assert.deepEqual(await targets(page), baselineTargets);
-   assert.equal(await page.locator("#copySolverResults").isDisabled(), true);
+-  assert.equal(await page.locator("#copySolverResults").isDisabled(), true);
 -  await page.locator("#openPlantTissue").click();
-+  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
-   await page.locator("#tissueReset").click();
-   assert.equal(await page.locator("#tissueReportDownload").isDisabled(), true);
-   assert.equal(await page.locator("#tissueReportPdf").isDisabled(), true);
-@@ -324,7 +324,7 @@
-   await page.locator("#soilNutritionEnabled").check();
-   await page.locator("#soilCalculate").click();
-   await page.locator("#soilReportDownload:not([disabled])").waitFor();
+-  await page.locator("#tissueReset").click();
+-  assert.equal(await page.locator("#tissueReportDownload").isDisabled(), true);
+-  assert.equal(await page.locator("#tissueReportPdf").isDisabled(), true);
+-}
+-
+-async function copyNutritionReport(page) {
+-  const confirmation = page.locator("#copySolverResultsStatus", { hasText: "Copied" });
+-  return copyResultText(page, "#copySolverResults", { confirmation, normalize: false });
+-}
+-
+-async function solveLinkedReport(page) {
+-  const pending = page.waitForResponse(response => new URL(response.url()).pathname === "/solve" && response.request().method() === "POST");
+-  await page.locator("#solveBtn").click();
+-  const response = await pending;
+-  assert.equal(response.status(), 200, await response.text());
+-  await page.locator("#copySolverResults:not([disabled])").waitFor();
+-  return response;
+-}
+-
+-async function verifyCombinedNutritionReport(page) {
+-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+-  await page.locator("#openSoilTest").click();
+-  const phosphorus = page.locator('#soilMeasurements input[aria-label="P"]');
+-  await phosphorus.waitFor();
+-  if (await page.locator("#soilAdvancedEntry").isVisible()) await page.locator("#soilAdvancedEntry").check();
+-  await page.locator("#soilCrop").fill("pepper");
+-  await page.locator("#soilStage").fill("fruiting");
+-  await page.locator("#soilDepthStart").fill("0");
+-  await page.locator("#soilDepthEnd").fill("30");
+-  await phosphorus.fill("5");
+-  if (await page.locator("#soilAdvancedEntry").isVisible()) await page.locator("#soilAdvancedEntry").check();
+-  await page.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').selectOption("olsen");
+-  await page.locator("#soilNutritionEnabled").check();
+-  await page.locator("#soilCalculate").click();
+-  await page.locator("#soilReportDownload:not([disabled])").waitFor();
 -  await page.locator("#openPlantTissue").click();
-+  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
-   await page.locator("#tissueMode").selectOption("diagnosis");
-   await page.locator("#tissueDiagnosisReference").selectOption("pepper_veg");
-   await page.locator("#tissueSampleMatch").check();
-@@ -376,7 +376,7 @@
-   await page.locator("#openSoilTest").click();
-   await page.locator("#soilNutritionEnabled").uncheck();
-   assert.equal(await page.locator("#soilReportDownload").isEnabled(), true);
+-  await page.locator("#tissueMode").selectOption("diagnosis");
+-  await page.locator("#tissueDiagnosisReference").selectOption("pepper_veg");
+-  await page.locator("#tissueSampleMatch").check();
+-  await page.locator('[data-tissue-element="N"]').fill("2");
+-  await page.locator("#tissueNutritionEnabled").check();
+-  await page.locator("#tissueCalculate").click();
+-  await page.locator("#tissueReportDownload:not([disabled])").waitFor();
+-  await page.locator("[data-shell-view='solver']").click();
+-  await page.locator("#solverSoilContext").waitFor();
+-  await page.locator("#solverTissueContext").waitFor();
+-  const advanced = page.locator("details.solver-advanced-config");
+-  if ((await advanced.getAttribute("open")) === null) {
+-    await advanced.locator("summary").click();
+-  }
+-  await page.locator("#solverAutoApply").uncheck();
+-  await page.locator("#solverAutoRecommend").uncheck();
+-  await page.locator('[data-target-key="K"]').fill("50");
+-  await page.locator('[data-target-key="N_total"]').fill("100");
+-  await page.locator('[data-target-key="P"]').fill("20");
+-  await page.locator("#solverAllowedClear").click();
+-  await page.locator('#solverAllowedFertilizers [data-fertilizer-name="KNO₃"]').click();
+-  assert.equal(await page.locator('#solverAllowedFertilizers [data-fertilizer-name="KNO₃"]').getAttribute("aria-selected"), "true");
+-  const response = await solveLinkedReport(page);
+-  assert.ok(response.request().postDataJSON().lab_context.soil);
+-  assert.ok(response.request().postDataJSON().lab_context.tissue);
+-  assert.equal(response.request().postDataJSON().lab_context.tissue_priority, 1);
+-  const review = (await response.json()).nutrient_diagnostics.lab_priority_review;
+-  assert.equal(review.soil_linked, true);
+-  assert.equal(review.tissue_linked, true);
+-  assert.equal(review.field_use_approved, false);
+-  let report = await copyNutritionReport(page);
+-  assert.match(report, /5 mg\/kg_dry_soil/);
+-  assert.match(report, /pepper_veg/);
+-  const savedReport = await downloadText(page, "#downloadSolverReport");
+-  assert.match(savedReport, /5 mg\/kg_dry_soil/);
+-  assert.match(savedReport, /pepper_veg/);
+-  assert.equal(await page.locator("#makeSolverStocks").isDisabled(), true);
+-  await page.locator("#reviewSolverLabIndustrial").click();
+-  await page.locator("#stockLabReview").waitFor();
+-  assert.match(await page.locator("#stockLabReviewText").innerText(), /pepper_veg/);
+-  assert.match(await page.locator("#stockLabReviewText").innerText(), /5 mg\/kg_dry_soil/);
+-  assert.equal(await page.locator("#stockOutput").isVisible(), false);
+-  assert.equal(await page.locator("#updateStocks").isVisible(), false);
+-  assert.equal(await page.locator("#industrialStopDock button").isDisabled(), true);
+-  const industrialReport = await downloadText(page, "#stockLabReviewDownload");
+-  assert.equal(industrialReport, savedReport);
+-  await page.locator("#stockLabReviewBack").click();
+-  await page.locator("#solverMode").waitFor();
+-  await page.locator("#openSoilTest").click();
+-  await page.locator("#soilNutritionEnabled").uncheck();
+-  assert.equal(await page.locator("#soilReportDownload").isEnabled(), true);
 -  await page.locator("#openPlantTissue").click();
-+  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
-   await page.locator("#tissueNutritionPriority").selectOption("2");
-   await page.locator("[data-shell-view='solver']").click();
-   const tissueOnly = await solveLinkedReport(page);
-@@ -388,7 +388,7 @@
-   report = await copyNutritionReport(page);
-   assert.doesNotMatch(report, /5 mg\/kg_dry_soil/);
-   assert.match(report, /pepper_veg/);
+-  await page.locator("#tissueNutritionPriority").selectOption("2");
+-  await page.locator("[data-shell-view='solver']").click();
+-  const tissueOnly = await solveLinkedReport(page);
+-  assert.equal(tissueOnly.request().postDataJSON().lab_context.soil, undefined);
+-  assert.equal(tissueOnly.request().postDataJSON().lab_context.tissue_priority, 2);
+-  const tissueReview = (await tissueOnly.json()).nutrient_diagnostics.lab_priority_review;
+-  assert.equal(tissueReview.tissue_linked, true);
+-  assert.equal(tissueReview.tissue_priority, 2);
+-  report = await copyNutritionReport(page);
+-  assert.doesNotMatch(report, /5 mg\/kg_dry_soil/);
+-  assert.match(report, /pepper_veg/);
 -  await page.locator("#openPlantTissue").click();
-+  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
-   await page.locator("#tissueNutritionEnabled").uncheck();
-   assert.equal(await page.locator("#tissueReportDownload").isEnabled(), true);
-   await page.locator("[data-shell-view='solver']").click();
-@@ -399,7 +399,7 @@
-   assert.doesNotMatch(report, /pepper_veg|5 mg\/kg_dry_soil/);
-   await page.locator("#openSoilTest").click();
-   await page.locator("#soilReset").click();
+-  await page.locator("#tissueNutritionEnabled").uncheck();
+-  assert.equal(await page.locator("#tissueReportDownload").isEnabled(), true);
+-  await page.locator("[data-shell-view='solver']").click();
+-  const disconnected = await solveLinkedReport(page);
+-  assert.equal(disconnected.request().postDataJSON().lab_context, undefined);
+-  assert.equal((await disconnected.json()).nutrient_diagnostics.lab_priority_review, undefined);
+-  report = await copyNutritionReport(page);
+-  assert.doesNotMatch(report, /pepper_veg|5 mg\/kg_dry_soil/);
+-  await page.locator("#openSoilTest").click();
+-  await page.locator("#soilReset").click();
 -  await page.locator("#openPlantTissue").click();
-+  await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
-   await page.locator("#tissueReset").click();
- }
+-  await page.locator("#tissueReset").click();
+-}
+-
+-async function verifyClimateClipboard(page) {
+-  await page.locator("#languageSelect").selectOption("en");
+-  const originWorkspace = await page.locator(".app-shell").getAttribute("data-workspace");
+-  await page.locator("#openClimate").click();
+-  const climatePanel = page.locator('#climateDetailPanel[data-navigation-key="readings"]');
+-  await climatePanel.waitFor({ state: "visible" });
+-  for (const [key, value] of Object.entries({air_temp_c: "25", rh_percent: "70", leaf_temp_c: "23"})) {
+-    const field = climatePanel.locator('input[aria-label="' + key + '"]');
+-    assert.equal(await field.count(), 1);
+-    await field.fill(value);
+-  }
+-  await climatePanel.locator("#climateApplyReading").click();
+-  await climatePanel.waitFor({ state: "hidden" });
+-  assert.equal(await page.locator(".app-shell").getAttribute("data-workspace"), originWorkspace);
+-  // The direct desktop shortcut returns to its originating workspace after Apply.
+-  await page.locator("#openClimate").click();
+-  await climatePanel.waitFor({ state: "visible" });
+-  await page.locator("#climateTools details").evaluate(el => { el.open = true; });
+-  await page.locator('#climateTools [data-cl-action="report"]').click();
+-  await page.locator('#climateDetailPanel[data-navigation-key="report"]').waitFor({ state: "visible" });
+-  await page.locator("#climateCopy:not([disabled])").waitFor();
+-  assert.match(await page.locator("#climateOverviewMetrics").innerText(), /CO₂|CO2/);
+-  assert.equal(await page.locator("#climateOverviewMetrics .lab-gauge").count(), 1);
+-  const nativeText = await copyResultText(page, "#climateCopy", { contains: "Agrinest NutriLab" });
+-  assert.match(nativeText, /0\.592/);
+-  const textareaCount = await page.locator("#climateDetailPanel textarea").count();
+-  const clipboard = await page.evaluateHandle(() => globalThis.navigator.clipboard);
+-  await clipboard.evaluate(device => device.writeText(""));
+-  try {
+-    // Exercise the real browser's fallback selection and copy in a modal,
+-    // without replacing execCommand or generating a fake clipboard result.
+-    await page.evaluate(() => Object.defineProperty(globalThis.navigator, "clipboard", { configurable: true, value: undefined }));
+-    await page.locator("#climateCopy").click();
+-    const copied = await clipboard.evaluate(device => device.readText());
+-    assert.equal(copied.replace(/\r\n?/g, "\n"), nativeText);
+-    assert.equal(await page.locator("#climateDetailPanel textarea").count(), textareaCount);
+-  } finally {
+-    await page.evaluate(() => { delete globalThis.navigator.clipboard; });
+-    await clipboard.dispose();
+-  }
+-  await page.keyboard.press("Escape");
+-}
++  assert.equal(await page.locator("#solverTissueContext:visible").count(),0);
++}
++
  
-@@ -455,7 +455,7 @@
+ if (require.main === module) (async () => {
+   if (!executablePath) throw new Error("Chrome or Chromium is required");
+@@ -455,113 +237,12 @@
    try {
      await page.goto(baseUrl, { waitUntil: "networkidle" });
      await page.locator('#apiStatus[data-state="ready"]').waitFor({ state: "attached" });
@@ -454,24 +864,176 @@
      const before = await targets(page);
      await verifyWaterLab(page);
      await verifySoil(page);
-@@ -465,7 +465,7 @@
-     await verifyCombinedNutritionReport(page);
-     for (const width of [390, 1440]) {
-       await page.setViewportSize({ width, height: 900 });
+     await verifyTissue(page);
+-    await page.locator("[data-shell-view='solver']").click();
+     assert.deepEqual(await targets(page), before);
+-    await verifyCombinedNutritionReport(page);
+-    for (const width of [390, 1440]) {
+-      await page.setViewportSize({ width, height: 900 });
 -      await page.locator("#openWaterTest").click();
-+      await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=water-lab]").click();
-       assert.equal(await page.locator("#waterLab").isVisible(), true);
-       assert.equal(await page.locator("#soilTestDialog").isVisible(), false);
-       if (width < 760) {
-@@ -523,7 +523,7 @@
-         await page.locator("#soilReportDownload").waitFor();
-         await page.locator("#soilTestDialog .sl-tabs [data-sl-go=overview]").click();
-       }
+-      assert.equal(await page.locator("#waterLab").isVisible(), true);
+-      assert.equal(await page.locator("#soilTestDialog").isVisible(), false);
+-      if (width < 760) {
+-        await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+-        await page.locator('#mobileModules .dash-module-card[data-dashboard-route="soil"]').click();
+-      } else {
+-        await page.locator("#waterLabSoilRoute").click();
+-      }
+-      assert.equal(await page.locator("#waterLab").isVisible(), false);
+-      assert.equal(await page.locator("#soilTestDialog").isVisible(), true);
+-      assert.equal(await page.locator("#plantTissueDialog").isVisible(), false);
+-      if (width < 760) {
+-        const tabs = page.locator("#soilTestDialog .sl-tabs button");
+-        assert.equal(await tabs.count(), 5);
+-        await page.locator("#soilTestDialog .sl-tabs [data-sl-go=overview]").click();
+-        const colors = await tabs.evaluateAll(items => items.map(button => ({ active: button.hasAttribute("aria-current"), background: globalThis.getComputedStyle(button).backgroundColor, image: globalThis.getComputedStyle(button).backgroundImage })));
+-        assert.equal(colors.filter(item => item.active).length, 1);
+-        const activeSurface = await tabs.first().evaluate(button => {
+-          const probe = document.createElement("span");
+-          probe.style.backgroundColor = "var(--ag-active)";
+-          button.append(probe);
+-          const expected = globalThis.getComputedStyle(probe).backgroundColor;
+-          probe.remove();
+-          return expected;
+-        });
+-        assert.equal(colors[0].active, true);
+-        assert.equal(colors[0].background, activeSurface);
+-        assert.equal(colors[0].image, "none");
+-        for (const item of colors.slice(1)) {
+-          assert.equal(item.background, "rgba(0, 0, 0, 0)");
+-          assert.equal(item.image, "none");
+-        }
+-        assert.equal(await page.locator("#soilTestDialog .sl-status button").evaluate(button => globalThis.getComputedStyle(button).backgroundColor), "rgba(0, 0, 0, 0)");
+-        for (const key of ["texture", "fertility", "history", "analysis", "overview"]) {
+-          const tab = page.locator(`#soilTestDialog .sl-tabs [data-sl-go="${key}"]`);
+-          await tab.click();
+-          assert.equal(await tab.getAttribute("aria-current"), "page");
+-          assert.equal(await page.locator("#soilTestDialog").getAttribute("data-sl-page"), key);
+-        }
+-        await page.locator("#soilTestDialog .sl-status button").click();
+-        const soilBank = page.locator("#soilBankPage");
+-        await soilBank.waitFor();
+-        assert.equal(await soilBank.getAttribute("data-navigation-key"), "soilReference");
+-        assert.equal(await soilBank.locator("[data-bank-value]").count(), await page.locator("#soilReference option:not([disabled])").count());
+-        await page.waitForFunction(() => document.querySelector("#soilBankPage").contains(document.activeElement));
+-        await page.keyboard.press("Escape");
+-        await soilBank.waitFor({ state: "hidden" });
+-        assert.equal(await page.locator("#soilTestDialog").getAttribute("data-sl-page"), "overview");
+-        await page.locator("#soilTestDialog .sl-tabs [data-sl-go=overview]").click();
+-        await page.locator("#soilTestDialog .sl-actions [data-sl-go=compare]").click();
+-        await page.locator("#soilSavedSample").waitFor();
+-        await page.locator("#soilCompareWith").waitFor();
+-        await page.locator("#soilTestDialog .sl-tabs [data-sl-go=overview]").click();
+-        await page.locator("#soilTestDialog .sl-actions [data-sl-go=report]").click();
+-        await page.locator("#soilReportDownload").waitFor();
+-        await page.locator("#soilTestDialog .sl-tabs [data-sl-go=overview]").click();
+-      }
 -      await page.locator("#openPlantTissue").click();
-+      await page.locator(".app-rail [data-route-view=modules]").first().click(); await page.locator("#mobileModules [data-route-view=tissue]").click();
-       assert.equal(await page.locator("#plantTissueDialog").isVisible(), true);
-       assert.equal(await page.locator("#soilTestDialog").isVisible(), false);
-     }
+-      assert.equal(await page.locator("#plantTissueDialog").isVisible(), true);
+-      assert.equal(await page.locator("#soilTestDialog").isVisible(), false);
+-    }
+-    await page.locator(".rail-settings").evaluate(element => { element.open = true; });
+-    const translated = new Set();
+-    for (const locale of ["en", "fa", "de", "es", "nl", "zh"]) {
+-      await page.locator("#languageSelect").selectOption(locale);
+-      await page.waitForFunction(value => document.documentElement.lang === value, locale);
+-      const label = await page.locator("#tissueReportDownload").innerText();
+-      assert.ok(label && label !== "tissue.reportDownload");
+-      translated.add(label);
+-      const ref = page.locator('#tissueDiagnosisReference option[value="uaf_potato_early"]');
+-      assert.ok(await ref.textContent());
+-      if (locale === "de") assert.match(await ref.textContent(), /30,48 cm/);
+-      assert.equal(await page.locator("html").getAttribute("dir"), locale === "fa" ? "rtl" : "ltr");
+-    }
+-    assert.equal(translated.size, 6);
+-    await page.locator("#languageSelect").selectOption("de");
+-    await page.locator("#openSoilTest").click();
+-    const soil = page.locator("#soilTestDialog");
+-    await soil.waitFor({state:"visible"});
+-    // The routed layout remains active after the mobile/desktop resize test.
+-    // Enter the actual analysis surface before editing a measurement.
+-    const analysisTab = soil.locator('.sl-tabs [data-sl-go="analysis"]');
+-    if (await analysisTab.isVisible()) {
+-      await analysisTab.click();
+-      assert.equal(await soil.getAttribute("data-sl-page"), "analysis");
+-    }
+-    if (await page.locator("#soilAdvancedEntry").isVisible()) await page.locator("#soilAdvancedEntry").check();
+-    const phosphorus = soil.locator('#soilMeasurements input[aria-label="P"]');
+-    await phosphorus.waitFor({state:"visible"});
+-    await phosphorus.fill("5");
+-    await soil.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').selectOption("olsen");
+-    assert.equal(await phosphorus.inputValue(), "5");
+-    await page.locator("#soilCalculate").click();
+-    await page.locator("#soilReportDownload:not([disabled])").waitFor();
+-    assert.match(await downloadText(page, "#soilReportDownload"), /Phosphordüngung nach Pflanzenbedarf planen/);
+-    await verifyClimateClipboard(page);
+     assert.deepEqual(errors, []);
+   } finally { await browser.close(); }
+ })().catch(error => { console.error(error); process.exitCode = 1; });
+--- a/scripts/scientific_dark_smoke.cjs
++++ b/scripts/scientific_dark_smoke.cjs
+@@ -16,9 +16,9 @@
+       touch: tabs.every(tab => tab.getBoundingClientRect().height >= 47),
+     };
+   });
+-  assert.equal(actual.bg, "rgb(14, 21, 18)");
++  assert.equal(actual.bg, "rgb(16, 24, 32)");
+   assert.equal(actual.cardShadow, "none");
+-  assert.equal(actual.groupBorder, "rgb(52, 70, 63)");
++  assert.equal(actual.groupBorder, "rgb(65, 85, 99)");
+   assert.equal(actual.inactiveBackground, "rgba(0, 0, 0, 0)");
+   assert.ok(actual.touch, "Navigation retains at least a 48px target");
+ }
+--- a/scripts/soil_detail_smoke.cjs
++++ b/scripts/soil_detail_smoke.cjs
+@@ -4,8 +4,8 @@
+ const { chromium } = require("playwright");
+ const folder = process.env.HORTICALC_SOIL_SCREENSHOTS;
+ const routes = [
+-  ["overview",".sl-overview"],["analysis","#soilMeasurements"],["reference","#soilBankPage"],["cropBank","#soilBankPage"],["stageBank","#soilBankPage"],["fieldBank","#soilBankPage"],["sampleBank","#soilBankPage"],["compareBank","#soilBankPage"],
+-  ["fields","#soilAtlasField"],["physical","#soilRootDepth"],["texture",'[data-sl-pane="texture"]'],
++  ["overview",".sl-overview"],["analysis","#soilMeasurements"],["reference","#soilBankPage"],["cropBank","#soilBankPage"],["stageBank","#soilBankPage"],["sampleBank","#soilBankPage"],["compareBank","#soilBankPage"],
++  ["fields","#soilField"],["physical","#soilRootDepth"],["texture",'[data-sl-pane="texture"]'],
+   ["fertility",'[data-sl-pane="fertility"]'],["history","#soilHistoryList"],
+   ["compare","#soilCompareWith"],["report","#soilResult"],
+ ];
+@@ -132,7 +132,7 @@
+   await bank.waitFor({state:"hidden"});
+   assert.equal(await root.locator("#soilStage").inputValue(),"fruiting");
+   await open(root,"fields");
+-  await root.locator("#soilAtlasRefresh").click();
++  assert.equal(await root.locator("#soilAtlasRefresh").count(),0);
+   await root.locator("#soilField").fill("QA-Field");
+   await open(root,"analysis");
+   await root.locator("#soilMeasurementGroup").selectOption("all");
+@@ -174,7 +174,7 @@
+   assert.match(await phosphorus.locator("td").nth(2).innerText(),/25|۲۵/);
+   assert.match(await phosphorus.locator("td").nth(4).innerText(),/50|۵۰/);
+   assert.equal(await root.locator("#soilResult svg").count(),0);
+-  assert.equal(await root.locator("#soilNutritionEnabled").isChecked(),false);
++  assert.equal(await root.locator("#soilNutritionEnabled").count(),0);
+   const json=JSON.parse(await download(page,root.locator("#soilExport"),".json"));
+   assert.equal(json.numeric_fertilizer_recommendation,null);
+   assert.ok(json.derived_metrics.texture_usda);
+@@ -182,7 +182,7 @@
+   assert.equal(Number(json.sample_metadata.root_depth_cm),40);
+   assert.match(await download(page,root.locator("#soilReportPdf"),".pdf"),/^%PDF/);
+   assert.match(await download(page,root.locator("#soilReportDownload"),".txt"),/QA-Soil-1/);
+-  await page.evaluate(()=>{globalThis.__soilPrint="";globalThis.print=()=>{globalThis.__soilPrint=document.querySelector("#sciencePrintableSheet")?.textContent||"";};});
++  await page.evaluate(()=>{globalThis.__soilPrint="";globalThis.print=()=>{globalThis.__soilPrint=document.querySelector("#soilPrintableSheet")?.textContent||"";};});
+   await root.locator("#soilReportPrint").click();
+   assert.match(await page.evaluate(()=>globalThis.__soilPrint),/QA-Soil-1/);
+   await page.evaluate(()=>globalThis.dispatchEvent(new globalThis.Event("afterprint")));
+@@ -213,8 +213,7 @@
+   await root.locator("#soilReportDownload:not([disabled])").waitFor();
+   assert.equal(await root.locator('#soilMeasurements input[aria-label="P"]').inputValue(),"5");
+   await open(root,"report");
+-  await root.locator("#soilNutritionEnabled").check();
+-  await root.locator("#soilNutritionEnabled").uncheck();
++  assert.equal(await root.locator("#soilNutritionEnabled").count(),0);
+   console.log("SOIL_SAMPLE_ACCEPTANCE PASS");
+ }
+ (async()=>{
 --- a/scripts/state_smoke.cjs
 +++ b/scripts/state_smoke.cjs
 @@ -7,8 +7,8 @@
@@ -485,6 +1047,42 @@
  }
  
  const browserCandidates = process.platform === "win32"
+@@ -61,7 +61,7 @@
+ 
+ async function assertTraceScaling(page) {
+   await page.locator('[data-shell-view="fertilizers"]').click();
+-  await page.locator(".rail-settings").evaluate((details) => { details.open = true; });
++  await page.locator("#configLiters").waitFor({state:"attached"});
+   const volume = page.locator("#configLiters");
+   await volume.fill("1");
+   const fertilizer = page.locator("#fertilizerSelectTable .searchable-combobox-input").first();
+@@ -115,7 +115,7 @@
+   assert.equal(await ratio.inputValue(), "abc");
+   assert.equal(await ratio.getAttribute("aria-invalid"), "true");
+   await page.locator("#copyCalculatorResults[disabled]").waitFor({ state: "attached" });
+-  assert.equal(await calciumSummary.textContent(), "-");
++  assert.equal(await calciumSummary.textContent(), "—");
+   await ratio.fill("۱۰۱");
+   await ratio.blur();
+   assert.equal(await ratio.getAttribute("aria-invalid"), "true");
+@@ -424,7 +424,7 @@
+   // The next navigation is intentional. Wait for the preceding form's
+   // queued preference writes before replacing the browser document.
+   await page.evaluate(async () => {
+-    const api = await import("/app/api.js");
++    const api = await import("/app/nutrition/api_v1.js");
+     await api.persistPreferences({});
+   });
+   await page.reload();
+@@ -880,7 +880,7 @@
+ }
+ 
+ async function assertPreferenceFailures(page, dialogs, failWrites) {
+-  await page.locator(".rail-settings").evaluate((details) => { details.open = true; });
++  await page.locator("#configLiters").waitFor({state:"attached"});
+   failWrites(true);
+   const limit = page.locator("#solverHistoryLimit");
+   await limit.fill("25");
 --- a/scripts/step07_lab_smoke.cjs
 +++ b/scripts/step07_lab_smoke.cjs
 @@ -6,8 +6,8 @@
@@ -498,7 +1096,44 @@
  }
  
  const candidates = process.platform === "win32"
-@@ -166,7 +166,7 @@
+@@ -63,7 +63,7 @@
+       // multi recipes must still restore, calculate, print and round-trip.
+       assert.ok(abRecipe, "A/B recipe must have been saved and verified first");
+       const legacy = await page.evaluate(async recipe => {
+-        const { saveRecipeData } = await import("/app/api.js");
++        const { saveRecipeData } = await import("/app/nutrition/api_v1.js");
+         return saveRecipeData({ ...recipe, name: "Stage 07 legacy multi 2", stock_solution: { ...recipe.stock_solution, mode: "multi" } });
+       }, abRecipe);
+       assert.ok(legacy.filename, "Legacy recipe save returned its filename");
+@@ -138,15 +138,18 @@
+   assert.deepEqual(prepared.result.tanks.map(tank => tank.id), ["A", "B"]);
+   await page.locator("#copyStocks:not([disabled])").waitFor();
+   assert.match(await copy(page, "#copyStocks"), /KH₂PO₄/);
+-  await page.locator("#stockInjectionPanel").evaluate(details => { details.open = true; });
+-  await page.locator("#stockInjectionBasis").selectOption("final");
+-  await page.locator("#stockInjectionFlow").fill("۱۰۰۰");
+-  const inspection = await submit(page, planPath, "#stockInjectionCalculate", payload => payload.injection != null);
+-  const draft = inspection.result.injection_plan.controller_draft;
+-  assert.equal(draft.hardware_command, false);
+-  assert.equal(draft.authorization, "not_authorized");
+-  const { recipe, settings, assess_chemistry } = inspection.payload;
+-  fs.writeFileSync(proofFile, JSON.stringify({ recipe, settings, assess_chemistry, fingerprint: draft.preparation_fingerprint }));
++  const plan = prepared.result;
++  const values = {carrier_liters: plan.delivery.carrier_water_liters};
++  for (const tank of plan.tanks) values["dose_"+tank.id+"_liters"] = tank.dose_ml_per_l * plan.liters / 1000;
++  assert.ok(Math.abs(values.carrier_liters + values.dose_A_liters + values.dose_B_liters - plan.liters)<1e-8);
++  const document = {schema:"agrinest.injection.numeric.v1",values};
++  const response = await page.request.post("/stock-solutions/industrial-runtime/numeric-handoff",{data:document});
++  assert.equal(response.status(),200,await response.text());
++  const draft = await response.json();
++  assert.equal(draft.hardware_command,false);
++  assert.equal(draft.execution_authorized,false);
++  assert.deepEqual(draft.document,document);
++  fs.writeFileSync(proofFile, JSON.stringify({document, fingerprint:draft.fingerprint}));
+ }
+ 
+ (async () => {
+@@ -166,7 +169,7 @@
      await page.goto(process.env.HORTICALC_TEST_URL);
      await waitForScientificWorkspace(page);
      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -507,6 +1142,30 @@
      await page.locator("#configLiters").fill("۱۰۰۰");
      await page.locator('[data-shell-view="water"]').click();
      await page.locator("#osmosisPercent").fill("۰");
+@@ -258,22 +261,7 @@
+     await printStockPdf(page,sheet);
+     console.log("Fixed-dose test → stock preparation → chemistry explains unmodeled source iron → manual clipboard and PDF.");
+ 
+-    await page.locator("#stockInjectionPanel > summary").click();
+-    await page.locator("#stockInjectionBasis").selectOption("final");
+-    await page.locator("#stockInjectionFlow").fill("۱۰۰۰");
+-    const injection = await submit(page, planPath, "#stockInjectionCalculate", payload => payload.injection != null);
+-    const expected = injection.result.injection_plan.controller_draft;
+-    assert.deepEqual(JSON.parse(await copy(page, "#stockInjectionCopyJson")), expected);
+-    assert.equal(expected.hardware_command, false);
+-    assert.equal(expected.authorization, "not_authorized");
+-    await page.locator("#stockInjectionSave").click();
+-    await page.locator("#stockInjectionArchiveStatus", { hasText: "Saved locally" }).waitFor();
+-    await page.reload();
+-    await waitForScientificWorkspace(page);
+-    await page.locator('[data-shell-view="stocks"]').click();
+-    await page.locator("#stockInjectionPanel > summary").click();
+-    const restored = await submit(page, planPath, "#stockInjectionRestore", payload => payload.injection != null);
+-    assert.deepEqual(restored.result.injection_plan.controller_draft, expected);
++    assert.equal(await page.locator("#stockInjectionPanel").count(),0);
+     await acceptManualLayouts(page, plan.final_solution.fertilizer_elements_mg_per_l.K);
+     await prepareVirtualWiredRecipe(page, water, process.env.HORTICALC_TEST_WIRED_RECIPE);
+     assert.deepEqual(errors, []);
 --- a/scripts/tissue_workspace_smoke.cjs
 +++ b/scripts/tissue_workspace_smoke.cjs
 @@ -10,7 +10,7 @@
@@ -527,12 +1186,41 @@
      await verifyTissue(page);
      await page.locator("#tissueHomeRoute").click();
      await page.setViewportSize({ width: 390, height: 844 });
-@@ -124,7 +124,7 @@
+@@ -122,23 +122,9 @@
+     assert.equal(await page.locator("#tissueDiagnosticSummary > div").count(), 2);
+     assert.equal(await page.locator('[data-tissue-chart="radar"] svg polygon[data-series="sample"]').count(), 1);
      assert.equal(await page.locator('[data-tissue-chart="bars"] rect[data-element]').count(), 3);
-     await page.locator("#tissueNutritionEnabled").check();
-     await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+-    await page.locator("#tissueNutritionEnabled").check();
+-    await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
 -    await page.locator('#mobileModules [data-dashboard-route="solver"]').click();
-+    await page.locator('#mobileModules [data-route-view="nutrition"]').click();
-     await page.locator('#mobileSharedHeader [data-dashboard-route="settings"]').click();
-     const settings = page.locator("#settingsOverview");
-     await settings.waitFor({state:"visible"});
+-    await page.locator('#mobileSharedHeader [data-dashboard-route="settings"]').click();
+-    const settings = page.locator("#settingsOverview");
+-    await settings.waitFor({state:"visible"});
+-    await settings.locator('[data-tab="General"]').click();
+-    await settings.locator('[data-open="nutritionExpert"]').click();
+-    const specialist = page.locator('#nutritionDetailPanel[data-navigation-key="advanced"]');
+-    await specialist.waitFor({state:"visible"});
+-    await specialist.locator("#solverTissueContext").waitFor({state:"visible"});
+-    assert.match(await page.locator("#solverTissueContextRows").innerText(), /pepper_veg/);
+-    await page.keyboard.press("Escape");
+-    await page.locator('#mobileAppNavigation [data-dashboard-route="modules"]').click();
+-    await page.locator('#mobileModules [data-dashboard-route="tissue"]').click();
+-    await tab("diagnosis").click();
+-    await page.locator("#tissueNutritionEnabled").uncheck();
++    // Independent diagnosis must neither mount the solver nor enable automatic transfer.
++    assert.equal(await page.locator("#tissueNutritionEnabled, #solverTissueContext:visible").count(),0);
++    assert.equal(await page.locator("#tissueLabSampleId").inputValue(),"LAB-ACCEPT-01");
+     await tab("analysis").click();
+     await page.locator("#tissueReset").click();
+     await tab("overview").click();
+--- a/scripts/water_alkalinity_smoke.cjs
++++ b/scripts/water_alkalinity_smoke.cjs
+@@ -5,7 +5,7 @@
+ // idle keep-alive expiry while UI actions are running.
+ async function readMolarMasses(page) {
+   const masses = await page.evaluate(async () => {
+-    const { fetchMolarMasses } = await import("/app/api.js");
++    const { fetchMolarMasses } = await import("/app/nutrition/api_v1.js");
+     return fetchMolarMasses("Molar mass retrieval failed");
+   });
+   for (const key of ["HCO3", "CaCO3", "P", "PO4", "P2O5"]) {

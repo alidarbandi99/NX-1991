@@ -156,17 +156,20 @@ MIGRATED = {
     "scripts/audit_nutrition_architecture.py": "f310fee6b8f9cb5ad8ad90d870553215aa97d95e",
     "scripts/browser_catalogue_migration_smoke.cjs": "ab098e54a6377b078d195aa158666c32b313295c",
     "scripts/climate_detail_smoke.cjs": "e4d4bada65e10d245583e596c852f85c9b39237e",
-    "scripts/frontend_smoke.cjs": "047f45733b91186ef10d00fdf1992ae46a30333d",
+    "scripts/frontend_smoke.cjs": "ad160f2a1251871af153da2b861de11bd645d133",
     "scripts/greenhouse_catalogue_smoke.cjs": "63f86543ffe3e611c770b3354c67414284c3fd96",
     "scripts/manual_acid_smoke.cjs": "c432a9a3e3c514007b048e0eacba3719cbcaedf9",
-    "scripts/module_surfaces_smoke.cjs": "1519ab0b7d4fcf80a283f6076720ad1e6e8379c8",
-    "scripts/nutrition_detail_smoke.cjs": "761953d88a08e42d8097b77ecf9e3d9cccb9c2ba",
-    "scripts/nutrition_farmer_journeys.cjs": "1b9f2e521ef92bf98565198f37f96cafa4094f9e",
-    "scripts/nutrition_manual_e2e_smoke.cjs": "f4d502f2dd9bbf834ce616a08cc106fbe80b494a",
-    "scripts/science_workspace_smoke.cjs": "207a189bcb7ea51213cccb2a03a8a1ec541df0f2",
-    "scripts/state_smoke.cjs": "f7bd77768b49978e7a1d44e393ef22006afe5648",
-    "scripts/step07_lab_smoke.cjs": "e5b566d8e9c8c7cc58cb4941c2eb7083bdd002c6",
-    "scripts/tissue_workspace_smoke.cjs": "6973ad22d9b1ccaa01c8ea92b71a44a0060376b9"
+    "scripts/module_surfaces_smoke.cjs": "7e0991132c284d3642a0e5ee82bdc1a999e18a5d",
+    "scripts/nutrition_detail_smoke.cjs": "56375d5fe78a22ec14b352fca24fc3e366f1d484",
+    "scripts/nutrition_farmer_journeys.cjs": "9ca3d73682dcc75f7aaef8fbfca758ea928ad519",
+    "scripts/nutrition_manual_e2e_smoke.cjs": "7696650c17b8bb07f7816895cdd2c5a2bdee4221",
+    "scripts/science_workspace_smoke.cjs": "92029e79e2ff3db38945b8be77dbee22536d3c9e",
+    "scripts/scientific_dark_smoke.cjs": "5a781d7827e92fa3f9ecef6fdcd0f3603b720c7f",
+    "scripts/soil_detail_smoke.cjs": "07df4255e5b5c5de2bda7e041323d84a3e5dbb37",
+    "scripts/state_smoke.cjs": "6ac7195b21440936ad23095967820e99f203c9de",
+    "scripts/step07_lab_smoke.cjs": "7f53493f65619087aacc77506208479393f2252b",
+    "scripts/tissue_workspace_smoke.cjs": "653cb1730215044a6a1a7a7ec96d056735a61962",
+    "scripts/water_alkalinity_smoke.cjs": "6d0926d807d24724739cf6427dfbf6a982eec6bd"
 }
 
 

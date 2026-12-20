@@ -397,6 +397,7 @@ html:is([data-startup-preview], [data-workspace-loading]) #appStartup svg {
   html[data-ui-layout="mobile"] .app-body {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
+    height: calc(100vh / var(--app-ui-scale, 1));
     height: calc(100dvh / var(--app-ui-scale, 1));
     min-height: 0;
     margin: 0;
@@ -524,6 +525,7 @@ html:is([data-startup-preview], [data-workspace-loading]) #appStartup svg {
   }
 
   html[data-ui-layout="mobile"] dialog[open] {
+    max-height: min(90vh, calc((100vh - var(--shell-safe-top) - var(--shell-safe-bottom)) / var(--app-ui-scale, 1) - 16px));
     max-height: min(90dvh, calc((100dvh - var(--shell-safe-top) - var(--shell-safe-bottom)) / var(--app-ui-scale, 1) - 16px));
     max-width: calc((100vw - var(--shell-safe-left) - var(--shell-safe-right)) / var(--app-ui-scale, 1) - 16px);
     inset: calc(var(--shell-safe-top) / var(--app-ui-scale, 1)) calc(var(--shell-safe-right) / var(--app-ui-scale, 1)) calc(var(--shell-safe-bottom) / var(--app-ui-scale, 1)) calc(var(--shell-safe-left) / var(--app-ui-scale, 1));
@@ -796,4 +798,10 @@ html[data-ui-platform="ios"] .app-body :is(input:not([type="checkbox"], [type="r
   font-size: max(var(--ag-type-size-1rem), calc(var(--ag-type-size-16px) / var(--app-ui-scale)));
   min-inline-size: 0;
   max-inline-size: 100%;
+}
+
+@supports not (height: 100dvh) {
+  html[data-ui-layout="mobile"] .app-body {
+    height: calc(100vh / var(--app-ui-scale, 1));
+  }
 }
