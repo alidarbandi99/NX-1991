@@ -1,3 +1,4 @@
+import { waterExamples, exampleProfile } from "./water_examples.js";
 import { createElement as node, createButton, bindCheckboxProjection, observeChildren, dispatchControlEvent } from "../dom.js";
 import { formatLocalizedNumber } from "../formatting.js";
 
@@ -74,7 +75,23 @@ export function createNutritionBanks({
         });
         list.append(button);
       }
-      if (!options.length) list.append(node("p", "hint", t("noSavedWaterSamples")));
+      list.append(node("h3", "", t("waterExamples")));
+      for (const example of waterExamples) {
+        const profile = exampleProfile(example,t);
+        const button = createButton("nutrition-choice", profile.name);
+        button.dataset.waterExample = example.id;
+        button.disabled = loading;
+        const note = node("small","hint",`pH ${example.ph} · EC ${example.ec} dS/m · N–NO₃ ${example.nitrateN} mg/L · ${example.note}`);
+        note.dir = "ltr";
+        button.addEventListener("click", () => {
+          if (loading) return;
+          water.setSelectedProfile("");
+          water.setInputUnit("mg_l");
+          water.applyProfile(profile);
+          closePanel();
+        });
+        list.append(button,note);
+      }
     };
     body.append(list);
     observeChildren(source, render, cleanup);

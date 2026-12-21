@@ -1,3 +1,4 @@
+import { waterExamples, exampleProfile } from "./water_examples.js";
 import { createNutritionMessageTranslator } from "../../i18n/nutrition/nutrition.js";
 import { parseNutritionOsmosisPercent } from "./nutrition_water_payload.js";
 import { waterInputUnits } from "./recipe_units.js";
@@ -430,6 +431,8 @@ function renderWaterProfileOptions() {
   async function saveNamedDraft() {
     const name = waterProfileNameInput.value.trim();
     if (!name || !Object.keys(waterValues).length) return true;
+    // A built-in assay is a draft. Only a renamed copy belongs in the user bank.
+    if (waterExamples.some(example => exampleProfile(example, key => i18n.t("nutritionWorkspace." + key)).name === name)) return true;
     return saveProfile();
   }
 

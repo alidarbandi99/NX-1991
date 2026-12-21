@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from .soil_narrative import describe_parameter, describe_sample
+
 BANK = json.loads(Path(__file__).with_name("soil_threshold_bank.json").read_text(encoding="utf-8"))
 LABEL = {
     "low": "کمتر از حد بحرانی/مرجع",
@@ -691,9 +693,16 @@ def laboratory_report(rows, results, operational, metrics, findings, names, repo
         actions.insert(
             0, f"شوری از آستانه محصول ({metrics['crop_ece_threshold_ds_m']:g} dS/m) بیشتر است؛ مدیریت شوری اولویت دارد."
         )
+    summary = "؛ ".join(groups) + ("." if groups else "")
+    if royan:
+        for item in output:
+            paragraph = describe_parameter(item)
+            if paragraph:
+                item["interpretation_fa"] = paragraph
+        summary = describe_sample(output, texture_code, tex) or summary
     return {
         "rows": output,
-        "summary_fa": "؛ ".join(groups) + ("." if groups else ""),
+        "summary_fa": summary,
         "recommendations_fa": list(dict.fromkeys(actions)),
         "texture_fa": tex,
         "texture_code": texture_code,

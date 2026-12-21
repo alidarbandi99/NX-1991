@@ -79,7 +79,7 @@ function explainSoilFa(root,report,options){
   for(const key of ORDER){
     const row=lab.rows.find(item=>item.key===key);
     const item=interpretations.get(index[key]||"nutrient_"+key);
-    if(!row||!item?.meaning_fa)continue;
+    if(!row||(!row.interpretation_fa&&!item?.meaning_fa))continue;
     const unit=row.unit==="mg/kg_dry_soil"?text("dryUnit"):row.unit==="pH"?"":row.unit;
     const reading=[options.displayNumber(row.value),unit].filter(Boolean).join(" ");
     const methodKey="science.method_"+row.method;
@@ -89,7 +89,7 @@ function explainSoilFa(root,report,options){
     if(lab.rows.length>=10 && (described===0 || described===5))heading.dataset.reportBreak="before";
     described++;
     root.append(heading,
-      element("p",item.meaning_fa+" "+text("reading",{value:reading,rating:row.status_fa}),"lab-doc-text"));
+      element("p",row.interpretation_fa || item.meaning_fa+" "+text("reading",{value:reading,rating:row.status_fa}),"lab-doc-text"));
   }
   const texture=interpretations.get("texture");
   if(lab.texture_fa&&texture?.meaning_fa)root.append(element("h3",text("textureTitle"),"lab-doc-heading"),
