@@ -3,7 +3,7 @@
 "use strict";
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const esbuild = require("esbuild");
+const esbuild = require("node:module").createRequire(path.join(__dirname,"owners","package.json"))("esbuild");
 async function bundle(root) {
   const app = path.join(root, "app");
   const entries = await fs.readdir(app, {withFileTypes:true});
@@ -14,7 +14,7 @@ async function bundle(root) {
     if (!names.length || !files.some(value=>value.name==="workspace.html")) continue;
     const owner = await esbuild.build({
       absWorkingDir: dir, entryPoints: names, outdir: dir, bundle: true,
-      format:"esm", platform:"browser", splitting:true, minify:true,
+      allowOverwrite:true, format:"esm", platform:"browser", splitting:true, minify:true,
       chunkNames:"owner-chunk-[hash]", sourcemap:false, legalComments:"inline",
       write:false, metafile:true, logLevel:"silent",
       plugins:[{name:"owner-boundary",setup(build){

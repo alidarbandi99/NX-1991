@@ -28,3 +28,6 @@ export const reviewNumericHandoff = (document, message) => {
 
 export const reviewVolume = (payload,message) => postJson("/stock-solutions/industrial-runtime/volume-review",payload,message);
 export const reviewExpansion = (payload,message) => postJson("/stock-solutions/industrial-runtime/expansion-review",payload,message);
+
+export const reviewObservations = (payload,message) =>
+  postJson("/stock-solutions/industrial-runtime/observation-review",payload,message);

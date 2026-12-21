@@ -14,12 +14,12 @@ export function renderBrief({host,report,query,context,options,i18n,scenario,sum
     if(!text)return;
     const p=document.createElement("p");p.textContent=text;host.append(p);
   };
-  const measure=(key,v,u)=>t(key)+" "+number(v)+" "+u;
+  const measure=(key,v,u)=>t(key)+" \u2066"+number(v)+" "+u+"\u2069";
   const r=report.reading,p=report.physics,expert=report.expert;
   const rows=expert?.diagnoses??[];
   const row=key=>rows.find(d=>d.metric===key);
   const band=d=>d?number(d.min)+"–"+number(d.max):"";
-  const target=d=>d?msg("reference")+" "+band(d)+" "+d.unit:"";
+  const target=d=>d?msg("reference")+" \u2066"+band(d)+" "+d.unit+"\u2069":"";
   const soil=/خاک|ریشه|بستر|آبیاری|vwc|soil|root/.test(query);
   const light=/فتو|فوتو|نور|لوکس|تابش|جذب|ppfd|lux|dli|photosyn|light/.test(query);
   const season=/فصل|زمستان|زمستون|تابستان|تابستون|بهار|پاییز|طول روز|طول شب|season|winter|summer/.test(query);
@@ -58,7 +58,7 @@ export function renderBrief({host,report,query,context,options,i18n,scenario,sum
     line(measure("air_vpd_kpa",p.air_vpd_kpa,"kPa"),Number.isFinite(p.dewpoint_c)&&measure("dewpoint_c",p.dewpoint_c,"°C"));
   }
   if(heat||general)line(measure("air_temp_c",r.air_temp_c,"°C"),air&&t(r.period==="night"?"expertNight":"expertDay"),target(air));
-  if((heat||general)&&!air){
+  if((heat||general)&&!air&&!bank?.field_profiles?.[r.crop]){
     const guide=bank?.crop_consultation?.[r.crop];
     line(guide?(locale==="fa"?guide.advice_fa:guide.advice_en):msg("selectCrop"));
   }

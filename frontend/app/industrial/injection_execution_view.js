@@ -1,3 +1,4 @@
+import { pairedValueBars, reportVisuals } from "./industrial_visuals.js";
 import { createNumericHandoffView } from "./numeric_handoff_view.js";
 import { industrialReportActions } from "./industrial_report_actions.js";
 import { numberFormatter } from "../formatting.js";
@@ -170,6 +171,18 @@ export function createInjectionExecutionView({ api, t, getLocale, notifications 
         for (const channel of channels) row.insertCell().textContent = channelLabel(channel) + ": " + format(receipt.setpoints[channel]) + "% → " + format(receipt.readback_registers[channels.indexOf(channel)] / 100) + "%";
       }
       output.append(table);
+      const select=document.createElement("select"),chart=document.createElement("div");
+      select.setAttribute("aria-label",title.textContent);
+      for(const receipt of result.receipts)select.append(new Option("#"+format(receipt.sequence),receipt.sequence));
+      select.onchange=()=>{
+        chart.replaceChildren();
+        const row=result.receipts[select.selectedIndex];
+        if(!row||current!==revision)return;
+        reportVisuals(chart,[pairedValueBars(title.textContent,channels.map((c,i)=>({
+          name:channelLabel(c),values:[row.setpoints[c],row.readback_registers[i]/100]
+        })),[t("common.target"),t("industrial.readback")],format,"%",{sharedScale:true})]);
+      };
+      output.append(select,chart);select.onchange();
       actions.refresh();
     } catch (error) {
       if (current === revision) {

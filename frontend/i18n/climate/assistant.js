@@ -1,0 +1,83 @@
+import {columns} from "../locale_columns.js";
+import {registerMessages} from "../runtime.js";
+
+const rows={
+ unspecified:["Not selected","انتخاب نشده","Nicht gewählt","Sin seleccionar","Niet gekozen","未选择"],
+ chooseStage:["Select a stage for Kc and ETc","برای برآورد ضریب گیاهی و مصرف آب، مرحلهٔ رشد را انتخاب کنید.","Phase für Kc und ETc wählen","Seleccione etapa para Kc y ETc","Kies fase voor Kc en ETc","选择生育期以估算 Kc 和 ETc"],
+ title:["Climate • 24 h","تحلیل اقلیم • ۲۴ ساعت","Klima • 24 h","Clima • 24 h","Klimaat • 24 u","气候 • 24 小时"],
+ field:["Open field","فضای باز","Freiland","Campo abierto","Vollegrond","露地"],
+ general:["General profile","پروفایل عمومی محصول","Allgemeines Profil","Perfil general","Algemeen profiel","通用档案"],
+ germination:["Rockwool germination","جوانه‌زنی در پشم سنگ","Keimung in Steinwolle","Germinación en lana de roca","Kieming in steenwol","岩棉发芽"],
+ week1:["First greenhouse week","هفتهٔ اول انتقال به گلخانه","Erste Gewächshauswoche","Primera semana en invernadero","Eerste kasweek","入温室第一周"],
+ week2:["Second greenhouse week","هفتهٔ دوم انتقال به گلخانه","Zweite Gewächshauswoche","Segunda semana en invernadero","Tweede kasweek","入温室第二周"],
+ initial:["Initial","ابتدایی","Anfang","Inicial","Begin","初期"],
+ development:["Development","توسعهٔ پوشش گیاهی","Entwicklung","Desarrollo","Ontwikkeling","发育期"],
+ mid:["Mid-season","میانهٔ فصل","Mitte","Media temporada","Middenseizoen","中期"],
+ late:["Late season","اواخر فصل","Spätphase","Final de temporada","Laat seizoen","后期"],
+ end:["End","پایان فصل","Ende","Fin","Einde","末期"],
+ progress:["Stage progress %","درصد پیشرفت مرحله","Phase %","Progreso %","Voortgang %","阶段进度 %"],
+ rain:["Effective rain","بارش مؤثر","Effektiver Regen","Lluvia efectiva","Effectieve regen","有效降雨"],
+ water:["FAO-56 T12 • Standard planning only. Use local daily Penman–Monteith ETo. ETc minus effective rain excludes stored water and irrigation.","جدول ۱۲ فائو ۵۶ • برآورد مرجع برای کشت بدون تنش. ETo روزانهٔ محلی پنمن–مانتیث را وارد کنید. اختلاف مصرف و بارش، ذخیرهٔ خاک و آبیاری قبلی را لحاظ نمی‌کند و نسخهٔ آبیاری نیست.","FAO-56 T12 • Tages-ETo nach Penman–Monteith. Ohne Bodenvorrat und Bewässerung.","FAO-56 T12 • ETo diaria Penman–Monteith. Sin reservas ni riego.","FAO-56 T12 • Dag-ETo Penman–Monteith. Zonder bodemvoorraad of irrigatie.","FAO-56 表12 • 使用当地每日 Penman–Monteith ETo。未计储水与灌溉。"],
+ stage:["Growth stage","مرحلهٔ رشد","Wachstumsphase","Etapa","Groeifase","生育期"],
+ heat:["Heating","گرمایش","Heizung","Calefacción","Verwarming","加热"],
+ cool:["Cooling","سرمایش","Kühlung","Refrigeración","Koeling","降温"],
+ vent:["Ventilation","تهویه","Lüftung","Ventilación","Ventilatie","通风"],
+ mist:["Humidification","رطوبت‌زنی","Befeuchtung","Humidificación","Bevochtiging","加湿"],
+ shade:["Shade","سایه‌اندازی","Schirm","Sombra","Schaduw","遮阴"],
+ light:["Lighting","نور تکمیلی","Licht","Luz","Belichting","补光"],
+ baseline:["Baseline","شرایط پایه","Basis","Base","Basis","基准"],
+ compare:["Compare scenarios","مقایسه سناریوها","Szenarien","Comparar escenarios","Scenario’s","比较情景"],
+ limits:["Run the calibrated scenario first. Enter extra net capacity and absolute canopy PPFD change. First step ≤60 min, fixed weather and leaf offset. ★ improves target gaps without worsening another. Check condensation separately.","ابتدا سناریوی کالیبره را محاسبه کنید. ظرفیت خالص اضافه و قدر مطلق تغییر PPFD تاج را وارد کنید. گام اول تا ۶۰ دقیقه با هوای بیرون و اختلاف دمای برگ ثابت بررسی می‌شود. ★ یعنی بهبود فاصله از هدف بدون بدتر شدن هدف دیگر. خطر شبنم را جداگانه بررسی کنید.","Kalibriertes Szenario zuerst. Zusätzliche Nettoleistung und PPFD-Änderung. Erster Schritt ≤60 min. ★ Pareto-Verbesserung.","Primero calibre el escenario. Potencia neta adicional y cambio de PPFD. Primer paso ≤60 min. ★ mejora de Pareto.","Eerst gekalibreerd scenario. Extra netto capaciteit en PPFD-wijziging. Eerste stap ≤60 min. ★ Paretoverbetering.","先计算校准情景。输入额外净容量和光量变化。首步≤60分钟。★ 帕累托改善。"],
+ stress:["Outside / assessed (min)","دقیقه خارج از بازه / قابل ارزیابی","Außerhalb / bewertet (min)","Fuera / evaluado (min)","Buiten / beoordeeld (min)","超限 / 已评估（分钟）"],
+ coverage:["Coverage (min)","پوشش داده (دقیقه)","Abdeckung (min)","Cobertura (min)","Dekking (min)","覆盖（分钟）"],
+ missing:["No documented range","بازهٔ مستند موجود نیست","Kein belegter Bereich","Sin intervalo documentado","Geen gedocumenteerd bereik","无参考范围"],
+ partial:["Partial light integral","انتگرال نور ناقص","Teil-Lichtsumme","Integral parcial","Deelsom licht","部分光积分"],
+ fallback:["Model unavailable • local analysis retained","مدل در دسترس نیست؛ تحلیل عددی محلی حفظ شد","Modell nicht verfügbar • lokale Analyse","Modelo no disponible • análisis local","Model niet beschikbaar • lokale analyse","模型不可用，保留本地分析"],
+ wrongFile:["File does not match the published model","فایل با نسخهٔ منتشرشده مطابقت ندارد","Falsche Modelldatei","Archivo incorrecto","Onjuist modelbestand","文件校验失败"],
+ stop:["Cancel","لغو","Abbrechen","Cancelar","Annuleren","取消"],
+ run:["Analyze locally","تحلیل روی دستگاه","Lokal analysieren","Analizar localmente","Lokaal analyseren","本地分析"],
+ focus:["Choose a focus with Qwen","انتخاب اولویت پرسش با Qwen","Fokus mit Qwen","Priorizar con Qwen","Kies focus met Qwen","用 Qwen 选择重点"],
+ details:["Measured values, limits and trends","اندازه‌گیری، دامنه‌ها و روندها","Messwerte und Trends","Medidas y tendencias","Metingen en trends","测量与趋势"],
+ note:["Estimates from recorded intervals ≤30 min. Missing data = —. MAE is historical error. Confirm before acting.","برآورد از فاصله‌های ثبت حداکثر ۳۰ دقیقه‌ای است. خط تیره یعنی داده نداریم. MAE میانگین خطای مطلق گذشته است. پیش از اقدام، اندازه‌گیری را تأیید کنید.","Intervalle ≤30 min. — fehlt. MAE historisch. Vorher prüfen.","Intervalos ≤30 min. — sin datos. MAE histórico. Verifique antes de actuar.","Intervallen ≤30 min. — ontbreekt. Historische MAE. Eerst controleren.","间隔≤30分钟。— 表示缺失。MAE 为历史误差。请先核实。"],
+};
+const reasoning={
+ cold:["Confirm the reading at canopy height and compare root and leaf temperatures. Check insulation and available heating. Recheck the dew margin before venting.","ابتدا دمای تاج را با حسگر دوم تأیید کنید. دمای ریشه و برگ را کنار هوای بیرون بگذارید. درزها و ظرفیت گرمایش را بررسی کنید و پیش از تهویه فاصلهٔ برگ تا شبنم را دوباره بسنجید.","Temperatur am Bestand prüfen. Wurzeln, Heizung, Dämmung und Taupunkt kontrollieren.","Verifique la temperatura del dosel, raíces, calefacción, aislamiento y punto de rocío.","Controleer gewastemperatuur, wortels, verwarming, isolatie en dauwpunt.","复核冠层温度，检查根温、保温、供暖和露点。"],
+ heatLoss:["Heating is reported on. Compare supply and return temperatures and check open vents before assuming capacity is insufficient.","گرمایش روشن ثبت شده ولی دما پایین است. پیش از نتیجه‌گیری دربارهٔ ظرفیت، دمای رفت و برگشت، توزیع هوای گرم و موقعیت دریچه‌ها را بررسی کنید.","Heizung aktiv. Vorlauf, Rücklauf und Lüftung prüfen.","Calefacción activa. Revise impulsión, retorno y ventanas.","Verwarming actief. Controleer aanvoer, retour en ramen.","已供暖。检查供回水温度及风口。"],
+ hot:["Compare outdoor and canopy temperature. Check solar gain and the measured light budget before simulating shade or cooling.","برای انتخاب بین تهویه، سایه و سرمایش، ابتدا دمای بیرون و برگ را مقایسه کنید. با نور تجمعی ناقص نمی‌توان هزینهٔ نوری سایه‌اندازی را تعیین کرد.","Außen- und Blatttemperatur und Lichtsumme vor Schattierung prüfen.","Compare exterior, hoja y luz acumulada antes de sombrear.","Vergelijk buiten- en bladtemperatuur en lichtsom voor het schermen.","遮阴前比较室外温度、叶温与累计光量。"],
+ humid:["Compare leaf temperature with the dew point. Check outside vapor pressure before expecting ventilation to dry the canopy.","برای ارزیابی خطر شبنم، دمای برگ را با نقطهٔ شبنم مقایسه کنید. رطوبت نسبی بیرون به‌تنهایی نشان نمی‌دهد تهویه چقدر بخار آب خارج می‌کند.","Blatttemperatur, Taupunkt und Dampfdruck außen prüfen.","Compare temperatura foliar, rocío y presión de vapor exterior.","Vergelijk bladtemperatuur, dauwpunt en dampdruk buiten.","比较叶温、露点和室外水汽压。"],
+ dryAir:["Check leaf VPD and root supply. Recheck the dew margin before humidification.","کسری فشار بخار برگ و تأمین آب ریشه را با هم بررسی کنید. پیش از رطوبت‌زنی، فاصلهٔ برگ سرد تا نقطهٔ شبنم را بسنجید.","Blatt-VPD, Wurzeln und Taupunkt prüfen.","Compruebe DPV foliar, raíces y rocío.","Controleer blad-VPD, wortels en dauwpunt.","检查叶片VPD、根系供水和露点。"],
+ coldRoot:["Cool roots may constrain uptake even with water present. Check probe depth and inlet water temperature before increasing irrigation.","سردی ریشه می‌تواند جذب آب را حتی در بستر مرطوب محدود کند. قبل از افزایش آبیاری، عمق حسگر و دمای آب ورودی را بررسی کنید.","Wurzelkälte kann Aufnahme hemmen. Sonde und Wassertemperatur prüfen.","Raíces frías limitan absorción. Revise sonda y temperatura del agua.","Koude wortels kunnen opname remmen. Controleer sensor en watertemperatuur.","低根温可能抑制吸收。检查探头和进水温度。"],
+ wetField:["Check leaf wetness duration and sheltered rows before attributing symptoms to disease.","دمای برگ به نقطهٔ شبنم رسیده است. دوام خیسی برگ را داخل سایه‌انداز و حاشیهٔ مزرعه مقایسه کنید. این نشانه به‌تنهایی بیماری را ثابت نمی‌کند.","Blattnässe im Bestand prüfen. Kein Krankheitsnachweis.", "Compruebe la duración del mojado foliar. No confirma enfermedad.", "Controleer bladnatduur. Geen ziektebewijs.", "检查叶湿持续时间，不能据此确诊。"],
+ wetHouse:["Check cold leaves and airflow. Compare outside moisture before venting to avoid extra cooling.","برگ سرد در معرض میعان است. دمای سردترین برگ و گردش هوا را بررسی کنید. پیش از تهویه، رطوبت مطلق بیرون را مقایسه کنید تا سرد شدن برگ خطر را بیشتر نکند.","Kalte Blätter, Luftbewegung und Außenfeuchte prüfen.", "Revise hojas frías, circulación y humedad exterior.", "Controleer koud blad, circulatie en buitenvocht.", "检查冷叶、气流和外部湿度。"],
+ dewRisk:["Trends may intersect. Repeat leaf temperature and RH before condensation.","روند کوتاه‌مدت از احتمال رسیدن دمای برگ به نقطهٔ شبنم خبر می‌دهد. دمای برگ و رطوبت را دوباره ثبت کنید تا نزدیک شدن دو مقدار تأیید شود.","Taupunkt möglich. Blatttemperatur und Feuchte erneut messen.", "Posible rocío. Repita temperatura foliar y humedad.", "Dauw mogelijk. Meet blad en vocht opnieuw.", "可能结露，复测叶温和湿度。"],
+ wetRoot:["Wet roots can limit uptake. Check drainage and a second depth before adding water.","رطوبت ریشه بالاتر از مرجع ثبت‌شده است. کمبود اکسیژن می‌تواند جذب را محدود کند. پیش از آب بیشتر، زهکش و رطوبت عمق دوم را بررسی کنید.","Drainage und zweite Messtiefe prüfen.", "Revise drenaje y humedad a otra profundidad.", "Controleer drainage en tweede meetdiepte.", "检查排水和另一深度的水分。"],
+ drawdown:["Check wetting depth and emitter uniformity. Compare VWC after the next scheduled irrigation.","افت ذخیرهٔ ریشه محتمل است. عمق جبههٔ خیس‌شدگی و یکنواختی توزیع آب را بررسی کنید. بعد از نوبت برنامه‌ریزی‌شده، بازیابی رطوبت را در دو عمق بسنجید.","Durchfeuchtung und Gleichmäßigkeit nach Bewässerung prüfen.", "Compruebe profundidad y uniformidad tras el riego.", "Controleer bevochtiging en uniformiteit na irrigatie.", "检查灌溉后的湿润深度和均匀度。"],
+ demand:["Rising evaporative demand alone does not establish soil drought. Check root water and midday leaf temperature.","تقاضای تبخیری رو به افزایش است. برای تفکیک بار گرمایی از کم‌آبی خاک، رطوبت ناحیهٔ ریشه و دمای برگ ظهر را هم‌زمان بررسی کنید.","Verdunstungsanstieg allein belegt keine Bodentrockenheit. Wurzelwasser prüfen.", "La demanda creciente no prueba sequía. Revise el agua radicular.", "Hogere verdamping bewijst geen droogte. Controleer wortelvocht.", "蒸发需求上升不代表土壤干旱，请检查根区水分。"],
+ radiant:["Compare sunlit and shaded leaves. Verify sensor angle and root supply before attributing heat to water stress.","گرم‌تر بودن برگ از هوا همراه تابش می‌تواند از بار خورشیدی باشد. برگ آفتاب‌گیر و سایه را با زاویهٔ یکسان بسنجید و وضعیت آب ریشه را بررسی کنید.","Sonnen- und Schattenblätter vergleichen. Sensorwinkel prüfen.", "Compare hojas al sol y sombra y el ángulo del sensor.", "Vergelijk zon- en schaduwblad en sensorhoek.", "比较向阳和背阴叶，核对测量角度。"],
+ overlap:["Check whether simultaneous heating and cooling is intentional for humidity control. Review energy use.","گرمایش و سرمایش هم‌زمان ثبت شده‌اند. بررسی کنید آیا این هم‌پوشانی برای کنترل رطوبت لازم بوده و چه اثری بر مصرف انرژی داشته است.","Gleichzeitiges Heizen und Kühlen prüfen.", "Revise calefacción y enfriamiento simultáneos.", "Controleer gelijktijdig verwarmen en koelen.", "检查同时供热制冷。"],
+ gas:["Ventilation may export enriched CO₂. Compare indoor and outdoor CO₂ during the next ventilation interval.","با تهویه و CO₂ بیشتر داخل، خروج گاز محتمل است. اختلاف داخل و بیرون را ابتدا و انتهای نوبت بعدی تهویه مقایسه کنید.","CO₂ vor und nach dem Lüften vergleichen.", "Compare CO₂ antes y después de ventilar.", "Vergelijk CO₂ voor en na ventilatie.", "比较通风前后的CO₂。"],
+ warmVent:["Outdoor air is no cooler. Check humidity exchange and radiation before expecting sensible cooling.","هوای بیرون خنک‌تر نیست. پیش از انتظار سرمایش از تهویه، تبادل رطوبت و بار تابشی را بررسی کنید.","Außenluft nicht kühler. Feuchte und Strahlung prüfen.", "El exterior no está más frío. Revise humedad y radiación.", "Buitenlucht is niet koeler. Controleer vocht en straling.", "外界气温不低，检查湿度和辐射。"],
+ collect:["Record leaf temperature, RH and root water together before and after a weather or irrigation change.","برای تعیین عامل محدودکننده، دمای برگ، رطوبت هوا و آب ریشه را هم‌زمان قبل و بعد از تغییر هوا یا نوبت آبیاری ثبت کنید.","Blatt, Feuchte und Wurzelwasser vor und nach der Bewässerung messen.", "Mida hoja, humedad y agua radicular antes y después del riego.", "Meet blad, vocht en wortelwater voor en na irrigatie.", "灌溉前后同步测量叶温、湿度和根区水分。"],
+};
+registerMessages(Object.fromEntries(columns.map((locale,i)=>[locale,Object.fromEntries(
+  Object.entries({...rows,...reasoning}).map(([k,v])=>["climate.ai."+k,v[i]??v[0]])
+)])),90);
+const network={
+ reachable:["Free service available","سرویس رایگان در دسترس است","Dienst verfügbar","Disponible","Beschikbaar","可用"],
+ send:["Send question","ارسال پرسش","Frage senden","Enviar","Versturen","发送"],
+ erase:["Clear conversation","پاک کردن گفت‌وگو","Chat löschen","Borrar chat","Gesprek wissen","清除对话"],
+ offline:["Offline","آفلاین","Offline","Sin conexión","Offline","离线"],
+ online:["Online • Free","آنلاین رایگان","Online • Gratis","En línea • Gratis","Online • Gratis","免费在线"],
+ future:["ChatGPT • Disabled","ChatGPT • غیرفعال","ChatGPT • Inaktiv","ChatGPT • Inactivo","ChatGPT • Uit","ChatGPT • 未启用"],
+ sharing:["AI Horde volunteers receive your message and the last exchange. Keep personal data out. No automatic farm data sharing.","با ارسال، متن پرسش و یک نوبت قبلی گفت‌وگو در اختیار داوطلبان AI Horde قرار می‌گیرد. اطلاعات شخصی ننویسید. داده‌های مزرعه خودکار ارسال نمی‌شوند.","AI Horde erhält Nachricht und letzten Austausch. Keine persönlichen Daten eingeben.","AI Horde recibe su mensaje y el intercambio previo. Evite datos personales.","AI Horde ontvangt uw bericht en de vorige uitwisseling. Geen persoonlijke gegevens.","AI Horde 志愿者会收到消息及上一轮对话。请勿发送个人信息。"],
+ connecting:["Finding available models…","در حال بررسی مدل‌های در دسترس…","Modellsuche…","Buscando modelos…","Modellen zoeken…","查找模型…"],
+ queued:["Waiting for a reply…","منتظر پاسخ سرویس…","Warte auf Antwort…","Esperando respuesta…","Wachten op antwoord…","等待响应…"],
+ connected:["Online review received","پاسخ آنلاین دریافت شد","Antwort erhalten","Respuesta recibida","Antwoord ontvangen","收到回复"],
+ unavailable:["No valid reply • offline","پاسخ نرسید. تحلیل آفلاین همچنان در دسترس است.","Keine gültige Antwort • offline","Sin respuesta válida • sin conexión","Geen geldig antwoord • offline","无有效响应 • 离线"],
+ review:["Online priority","اولویت پیشنهادی مدل آنلاین","Online-Priorität","Prioridad en línea","Online prioriteit","在线优先项"],
+ tools:["Simulation, local model and export","شبیه‌سازی، مدل محلی و خروجی","Simulation, lokales Modell, Export","Simulación, modelo local y exportación","Simulatie, lokaal model en export","模拟、本地模型与导出"],
+ advanced:["Configured server providers","سرویس‌های دارای کلید سرور","Serverdienste","Servicios del servidor","Serverdiensten","已配置服务"],
+};
+registerMessages(Object.fromEntries(columns.map((locale,i)=>[locale,Object.fromEntries(
+  Object.entries(network).map(([k,v])=>["climate.ai."+k,v[i]])
+)])),90);

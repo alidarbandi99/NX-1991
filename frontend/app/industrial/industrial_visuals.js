@@ -35,8 +35,8 @@ export function renderIndustrialVisuals(root, report, t) {
   }
   const ec = report.mode_review?.ec;
   const chemistry = ec ? pairedValueBars("EC · 25 °C", [{ name: "EC", values: [numeric(ec.target_mS_cm), numeric(ec.measured_mS_cm), numeric(ec.expected_estimate_mS_cm)] }], [t("common.target"),
-      t("science.value"),
-      t("live.solution")], format, "mS/cm") : null;
+      t("industrial.observed"),
+      t("industrial.estimate")], format, "mS/cm") : null;
   reportVisuals(root, [flow, pairedValueBars(label("Volume per irrigation · {status}", { status: "" }), volumes, [label("Target L"),label("Delivered L"),label("Remaining dose L")],format,"L"), chemistry]);
 }
 

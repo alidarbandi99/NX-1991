@@ -1,6 +1,11 @@
 name: Android APK
 on:
   workflow_dispatch:
+    inputs:
+      bundle_owners:
+        description: Minify installed workspaces independently
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -51,7 +56,20 @@ jobs:
             pydantic_core==2.50.4 pydantic==2.14.3 fastapi==0.162.5 starlette==1.7.0 \
             anyio==4.16.0 annotated-doc==0.0.6 annotated-types==0.8.0 idna==3.19 \
             typing-inspection==0.4.5 typing_extensions==4.16.0 opentelemetry-api==1.45.3
+          if test -f frontend/app/climate/workspace.html || test "${{ inputs.bundle_owners }}" = true; then
+            npm ci --prefix scripts/owners --ignore-scripts --no-audit --no-fund
+          fi
+          if test -f frontend/app/climate/workspace.html; then
+            npm ci --prefix scripts/climate --ignore-scripts --no-audit --no-fund
+            node scripts/climate/prepare.cjs
+          fi
           python scripts/generate_workspace_startup.py
+          if test "${{ inputs.bundle_owners }}" = true; then
+            node scripts/owners/stage.cjs p0-platform/owner-web
+            mv frontend p0-platform/source-frontend
+            trap 'mv frontend p0-platform/owner-web; mv p0-platform/source-frontend frontend' EXIT
+            mv p0-platform/owner-web frontend
+          fi
           python scripts/build_offline_web.py --distribution p0-platform/distribution --wheelhouse p0-platform/wheels --output p0-platform/web
       - name: Verify startup catalogue and presentation are from this commit
         shell: bash

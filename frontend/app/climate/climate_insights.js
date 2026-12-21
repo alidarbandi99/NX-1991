@@ -55,7 +55,7 @@ function slope(rows) {
     rates.push((rows[i][1]-rows[j][1])*3600000/(rows[i][0]-rows[j][0]));
   return median(rates);
 }
-function outlook(points,key) {
+export function outlook(points,key) {
   const run = recent(points);
   if(run.length<4) return {};
   const rate=slope(run.slice(-8));
@@ -140,7 +140,7 @@ export function mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext
     const query=summary?"":normalized(input.value)+(selection?" "+selection.join(" "):"");
     const keys=new Set(selection??[]);
     const guides=bank?.crop_consultation??{};
-    const matched=Object.keys(guides).filter(k=>guides[k].aliases.split("|").some(word=>query.includes(normalized(word))));
+    const matched=r?.crop?.startsWith("field_")?[]:Object.keys(guides).filter(k=>guides[k].aliases.split("|").some(word=>query.includes(normalized(word))));
     if(matched.includes("broccoli")&&matched.includes("cabbage")&&!query.includes("کلم پیچ"))matched.splice(matched.indexOf("cabbage"),1);
     if(/گل کلم|گل‌کلم|کلم گل/.test(query)){result.append(node("p",label("unknown")));return;}
     const scenario=selection?null:scenarioQuestion(query);
@@ -148,7 +148,7 @@ export function mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext
     for(const crop of crops){
       const guide=guides[crop], profile=bank?.greenhouse_climate_profiles?.[crop];
       const dli=bank?.crop_dli?.[crop],rootRange=bank?.rootzone_temperature_profiles?.[crop];
-      result.append(node("h4",guide?.[locale]??guide?.en??crop));
+      result.append(node("h4",bank?.field_profiles?.[crop]?.[locale]??bank?.field_profiles?.[crop]?.en??guide?.[locale]??guide?.en??crop));
       if(guide)result.append(node("p",locale==="fa"?guide.advice_fa:guide.advice_en));
       const range=(name,limits,unit)=>{
         if(limits)result.append(node("p",name+" · "+fmt(limits.min)+" – "+fmt(limits.max)+" "+unit));

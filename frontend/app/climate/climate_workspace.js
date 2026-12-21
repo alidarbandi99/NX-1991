@@ -402,6 +402,8 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   }
 
   function cropLabel(key) {
+    const field=referenceBank?.field_profiles?.[key];
+    if(field)return i18n.t("climate.ai.field")+" · "+(field[i18n.getLocale()]??field.en);
     const guide=referenceBank?.crop_consultation?.[key];
     if(guide && ["fa","en"].includes(i18n.getLocale()))return guide[i18n.getLocale()];
     if(guide && ["banana","papaya","pineapple"].includes(key))return i18n.t("climate.ask."+key);
@@ -442,7 +444,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   const getReading = () => session.report?.reading;
   lightPicker = mountLightPlanner({ api, i18n, exportReport, getReading, getSnapshot: () => session.report?.light_snapshot });
   engineeringTools = mountClimateEngineering({ api, i18n, exportReport, getReading });
-  cloud = mountClimateCloud({ api, i18n, getContext:crop=>solar?.context(crop)??{}, getDay:()=>dayReport, getBank:()=>referenceBank, getReading:()=> (session.report||savedDashboardReport)?.reading, getLocalExpert: () => (session.report||savedDashboardReport)?.expert, getLocalReport:()=> session.report||savedDashboardReport,
+  cloud = mountClimateCloud({ api, i18n, getDynamic:()=>engineeringTools.getReports().dynamic, getContext:crop=>solar?.context(crop)??{}, getDay:()=>dayReport, getBank:()=>referenceBank, getReading:()=> (session.report||savedDashboardReport)?.reading, getLocalExpert: () => (session.report||savedDashboardReport)?.expert, getLocalReport:()=> session.report||savedDashboardReport,
     getLearning: reading => {
       const last = dayReport?.entries?.at(-1)?.reading;
       if (!last || !reading || last.timestamp !== reading.timestamp || last.zone_id !== reading.zone_id ||
@@ -617,7 +619,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     else { clearOverview(); renderEmptyReport(); }
     if (dayReport) renderHistory(dayReport);
   });
-  return {renderDetail, onView};
+  return {renderDetail, onView,cancel:cloud.cancel};
 }
 
 // Keep provisional form text separate from saved samples and scientific results.

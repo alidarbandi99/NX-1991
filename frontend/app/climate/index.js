@@ -9,7 +9,7 @@ export function register({ i18n, shell, api }) {
   });
   return {
     routes: workspaceRoutes,
-    layout(mode, key) { setClimateModuleView(document, mode, key); },
+    layout(mode, key) { if(mode!=="climate"||key!=="online")climate.cancel(); setClimateModuleView(document, mode, key); },
     view(view) {
       if (view === "climate") climate.onView();
     },

@@ -101,3 +101,18 @@ const controlLabels = {
  "volume.snapshot":["Signed gateway snapshot · read only","تصویر ثبت‌شده درگاه امضاشده · فقط خواندنی","Signierter Gateway-Stand · nur Lesen","Registro firmado · solo lectura","Ondertekende momentopname · alleen lezen","已签名网关快照 · 只读"]
 };
 registerMessages(Object.fromEntries(columns.map((locale,i)=>[locale,Object.fromEntries(Object.entries(controlLabels).map(([key,row])=>["industrial."+key,row[i]]))])),30);
+const evidenceLabels={
+  estimate:["Estimate","برآورد","Schätzung","Estimación","Schatting","估计"],
+  observed:["Observed","مشاهده‌شده","Beobachtet","Observado","Gemeten","观测值"],
+  traceTitle:["Session • EC25, receipts and acid","جلسهٔ صنعتی • EC، رسید و بازخورد اسید","Sitzung • EC und Säure","Sesión • CE y ácido","Sessie • EC en zuur","会话 • EC 和酸"],
+  traceHelp:["Select a saved profile. Import VolumeReviewRequest JSON with session or trace, including profile_fingerprint but omitting profile. Simulation only.","پروفایل ذخیره‌شده را انتخاب کنید. فایل JSON از نوع VolumeReviewRequest با جلسه یا توالی مشاهدات و profile_fingerprint را بدون فیلد profile وارد کنید. فقط شبیه‌سازی.","Profil wählen. VolumeReviewRequest mit profile_fingerprint ohne profile. Nur Simulation.","Seleccione perfil. VolumeReviewRequest con profile_fingerprint sin profile. Solo simulación.","Kies profiel. VolumeReviewRequest met profile_fingerprint zonder profile. Alleen simulatie.","选择配置。导入含 profile_fingerprint 且不含 profile 的 VolumeReviewRequest。仅模拟。"],
+  readback:["Readback","بازخوانی","Rücklesung","Lectura de retorno","Teruglezing","回读"],
+  observation:["Manual EC25 and flow review","بررسی دستی EC در ۲۵ درجه و دبی","EC25 und Durchfluss prüfen","Revisar CE25 y caudal","EC25 en debiet controleren","手动检查 EC25 与流量"],
+  observationHelp:["Select a manual profile and paste ObservationReview JSON without profile or fingerprint. Set mode_settings.industrial_review to true. No execution.",
+    "پروفایل دستی را انتخاب و JSON مشاهدات ObservationReview را بدون پروفایل و اثرانگشت وارد کنید. مقدار mode_settings.industrial_review باید true باشد. فقط بررسی، بدون اجرا.",
+    "Manuelles Profil wählen. ObservationReview JSON ohne Profil und Fingerabdruck, mode_settings.industrial_review=true. Keine Ausführung.",
+    "Perfil manual. JSON ObservationReview sin perfil ni huella, mode_settings.industrial_review=true. Sin ejecución.",
+    "Handmatig profiel. ObservationReview JSON zonder profiel of vingerafdruk, mode_settings.industrial_review=true. Geen uitvoering.",
+    "选择手动配置，粘贴不含配置和指纹的 ObservationReview JSON，mode_settings.industrial_review=true。仅供审核。"]
+};
+registerMessages(Object.fromEntries(columns.map((locale,i)=>[locale,Object.fromEntries(Object.entries(evidenceLabels).map(([key,row])=>["industrial."+key,row[i]]))])),30);

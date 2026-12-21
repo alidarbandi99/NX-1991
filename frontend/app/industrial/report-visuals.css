@@ -90,3 +90,4 @@
 
 /* Industrial has its own mobile workspace; desktop navigation must stay hidden. */
 html[data-ui-layout="mobile"] .app-shell[data-workspace="industrial"] > .app-rail { display: none; }
+#industrialEquipmentHost details :is(pre,textarea,input[type="file"]) { box-sizing:border-box; max-inline-size:100%; inline-size:100%; white-space:pre-wrap; overflow-wrap:anywhere; }

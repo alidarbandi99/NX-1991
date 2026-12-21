@@ -1,3 +1,5 @@
+import {mountChat} from "./climate_online.js";
+import { mountAssistant } from "./climate_assistant.js";
 import { mountInsights } from "./climate_insights.js";
 import { renderVpdLearning } from "./climate_sensors.js";
 import { numberFormatter } from "../formatting.js";
@@ -9,10 +11,13 @@ import { textReportPdf } from "./climate_report_pdf.js";
 import { cloudReports } from "./report_archive.js";
 import { settingsLabel } from "./climate_v4_messages.js";
 import { manualReadingContext } from "./climate_shared_context.js";
-export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLocalReport, getDay, getBank, getContext, getLearning, openReadings }) {
-  const root = document.getElementById("climateCloudForm");
+export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLocalReport, getDay, getBank, getContext, getLearning, getDynamic, openReadings }) {
+  const host = document.getElementById("climateCloudForm");
+  const root=document.createElement("div");host.append(root);
   const insights = mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext,root});
-  const resetInsights = insights.refresh;
+  const assistant=mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic});
+  const chat=mountChat(host,i18n,root,assistant.cancel);
+  const resetInsights = ()=>{assistant.sync();insights.refresh();};
   const t = key => i18n.t("science." + key);
   const el = (tag, text) => createElement(tag, undefined, text || undefined);
   const labels = [];
@@ -51,6 +56,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   for (const [b,key] of [[run,"analyze"],[refresh,"check"],[copy,"copy"],[print,"print"]]) { b.type="button"; b.dataset.clControl=key; }
   output.className="cl-tool-results";
   function invalidate() {
+    assistant.clear();
     insights.clear();
     archive.value="";
     revision++;
@@ -84,7 +90,8 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     copy.disabled = print.disabled = download.disabled = save.disabled = false;
   }
   function showLocal(){
-    insights.summarize();
+    assistant.open();
+    if(getLocalReport()?.reading)insights.summarize();
     if(report)return;
     const local=getLocalReport?.();
     if(!local){status.textContent=t("cloudNeedReading");enter.hidden=false;return;}
@@ -143,7 +150,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   archive.addEventListener("change",()=>{
     if(!archive.value){invalidate();return;}
     const row=savedReports()[Number(archive.value)];
-    if(row){insights.clear();revision++;report=row.report;readingContext=row.readingContext;render();}
+    if(row){assistant.clear();insights.clear();revision++;report=row.report;readingContext=row.readingContext;render();}
   });
   download.addEventListener("click",async()=>{
     if(!report)return;
@@ -162,7 +169,11 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   const full=el("details"),more=el("summary",i18n.t("climate.ask.details"));
   more.dataset.i18n="climate.ask.details";
   full.append(more,output,actions,print);
-  root.append(enter,status,full,request,archive);
+  const advanced=el("details"),caption=el("summary",i18n.t("climate.ai.advanced"));
+  caption.dataset.i18n="climate.ai.advanced";
+  advanced.append(caption,request);
+  root.append(enter,status,full,archive);
+  chat.addProviders(advanced);
   refreshArchive();
   i18n.onLocaleChange(()=>{
     for (const [node,key] of labels) node.textContent=t(key);
@@ -170,5 +181,5 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     if (report) render();
   });
   invalidate();
-  return {invalidate,resetInsights,showLocal,getReport:()=>report ? {...report,reading_context:readingContext} : null};
+  return {cancel(){chat.close();assistant.cancel();},invalidate,resetInsights,showLocal,getReport:()=>report ? {...report,reading_context:readingContext} : null};
 }

@@ -87,12 +87,11 @@ async function init() {
   shell.mount({ version: info?.version, deferHome: true });
   mountSolarCalendar(i18n);
   i18n.onLocaleChange(notifications.refreshApiStatus);
-  const homeStarts = eager.map(async owner => {
-    const result = await owner.start();
-    // Never override a user navigation while the home resources were loading.
-    await shell.showInitialHome();
-    return result;
-  });
+  i18n.applyDomTranslations();
+  startupControllersReady = true;
+  finishStartupSurfaces();
+  mark("agrinest:shell-interactive");
+  const homes = Promise.allSettled(eager.map(owner => owner.start()));
   const liveMetadata = Promise.all([
     (startupManifest ? api.fetchAppInfo() : Promise.resolve(info)).then(live => {
       shell.setVersion(live.version);
@@ -102,13 +101,15 @@ async function init() {
     api.fetchUnitDefinitions(i18n.t("errors.loadUnitSchema")).then(display.configure).catch(failed),
   ]);
   const backgroundStarts = Promise.allSettled(workspaces.filter(owner => !owner.eager).map(owner => owner.bootstrap()));
-  const homeResults = await Promise.allSettled(homeStarts);
-  for (const result of homeResults) if (result.status === "rejected") failed(result.reason);
-  i18n.applyDomTranslations();
-  startupControllersReady = true;
-  finishStartupSurfaces();
-  mark("agrinest:shell-interactive");
-  requestAnimationFrame(() => requestAnimationFrame(() => mark("agrinest:first-home-paint")));
+  const homeResults = await homes;
+  if (homeResults.some(result => result.status === "fulfilled")) {
+    // showInitialHome checks the navigation ticket captured by mount.
+    try {
+      const shown = await shell.showInitialHome();
+      i18n.applyDomTranslations();
+      if (shown) requestAnimationFrame(() => requestAnimationFrame(() => mark("agrinest:first-home-paint")));
+    } catch (error) { failed(error); }
+  }
   const started = [...homeResults, ...await backgroundStarts];
   await liveMetadata;
   const pending = [];

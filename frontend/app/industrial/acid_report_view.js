@@ -54,7 +54,7 @@ function safeUpstream(review, last) {
     && review.observation_scope === "supplied_simulation_evidence_only";
 }
 
-function validAcidReport(report) {
+export function validAcidReport(report) {
   return report?.schema === "agrinest.acid-simulation-report" && report.schema_version === 1
     && report.source === "bounded_software_simulation" && report.hardware_command === false
     && report.live_measurement === false && report.execution_authorized === false

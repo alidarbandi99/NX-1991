@@ -107,7 +107,7 @@ def diagnose(reading, physics, target_rh, *, light=None):
     required_context = []
     if reading.crop is None:
         required_context.extend(["crop", "period"])
-    elif reading.crop not in bank["greenhouse_climate_profiles"]:
+    elif reading.crop not in bank["greenhouse_climate_profiles"] and reading.crop not in bank.get("field_profiles", {}):
         required_context.append("crop")
     if vpd_limits is None:
         required_context.append("leaf_vpd_target")

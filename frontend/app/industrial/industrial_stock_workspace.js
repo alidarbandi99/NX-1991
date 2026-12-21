@@ -1,3 +1,5 @@
+import {sessionEvidence} from "./session_evidence.js";
+import { observationReview } from "./observation_review.js";
 import { processConversion } from "./process_conversion.js";
 import { workspaceRoutes } from "./routes.js";
 import "../../i18n/industrial/i18n_register.js";
@@ -16,7 +18,7 @@ import * as api from "./api_v1.js";
 export function createIndustrialEquipmentWorkspace({ panel, i18n, notifications, textElement }) {
   const request = {};
   const monitor = createSensorMonitorView({ api, t: i18n.t, textElement, getLocale: i18n.getLocale });
-  let volume,conversion;
+  let volume,conversion,observations,evidence;
   const snapshot = document.createElement("section");
   const body = document.createElement("pre");
   body.style.whiteSpace = "pre-wrap";
@@ -54,7 +56,7 @@ export function createIndustrialEquipmentWorkspace({ panel, i18n, notifications,
     actions.refresh();
   }
   const equipment = equipmentProfileControls({ api, t: i18n.t, textElement, request,
-    clear: () => { monitor.stop(); volume?.close(); conversion?.close(); }, notifications, onGatewayRead: showGateway, onProfileChange: () => { volume?.close(); conversion?.close(); monitor.stop(); monitor.refresh(); } });
+    clear: () => { monitor.stop(); evidence?.close(); observations?.close(); showGateway(null); volume?.close(); conversion?.close(); }, notifications, onGatewayRead: showGateway, onProfileChange: () => { evidence?.close(); observations?.close(); showGateway(null); volume?.close(); conversion?.close(); monitor.stop(); monitor.refresh(); } });
   const simulation = createManualAcidSimulation({api, t: i18n.t, getLocale: i18n.getLocale});
   const execution = createInjectionExecutionView({api,t:i18n.t,getLocale:i18n.getLocale,notifications});
   const getProfile=()=>{
@@ -62,10 +64,12 @@ export function createIndustrialEquipmentWorkspace({ panel, i18n, notifications,
     return profile && equipment.panel.dataset.profilePending!=="true" && equipment.panel.dataset.wiredPending!=="true"
       && equipmentProfileCurrent(profile) ? structuredClone(profile) : null;
   };
+  evidence=sessionEvidence({api,i18n,textElement,getProfile});
+  observations=observationReview({api,i18n,getProfile});
   conversion=processConversion({getProfile,t:i18n.t,getLocale:i18n.getLocale});
   volume=createVolumeReviewView({api,t:i18n.t,getLocale:i18n.getLocale,getProfile});
-  panel.append(equipment.panel, snapshot, monitor.panel, conversion.panel, simulation.panel, execution.panel, volume.panel);
-  return { close: () => { equipment.closeGateway(); conversion.close(); volume.close(); execution.close(); simulation.close(); monitor.stop(); }, refresh: () => monitor.refresh() };
+  panel.append(equipment.panel, snapshot, monitor.panel, conversion.panel, simulation.panel, execution.panel, observations.panel, evidence.panel, volume.panel);
+  return { close: () => { equipment.closeGateway(); evidence.close(); observations.close(); showGateway(null); conversion.close(); volume.close(); execution.close(); simulation.close(); monitor.stop(); }, refresh: () => monitor.refresh() };
 }
 
 export function register({ i18n, notifications }) {

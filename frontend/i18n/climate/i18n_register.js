@@ -1,3 +1,4 @@
+import "./assistant.js";
 import "./settings_navigation.js";
 import { columns } from "../locale_columns.js";
 import { registerMessages } from "../runtime.js";

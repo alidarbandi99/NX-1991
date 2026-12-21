@@ -1339,3 +1339,32 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p):not(:ha
  font-size:var(--ag-type-size-2d05cqw); pointer-events:none;
 }
 #climateV4 .cv-vpd:has(output:not(:empty)) h2 {visibility:hidden}
+
+.cl-assistant { display:grid; gap:.75rem; min-inline-size:0; overflow-wrap:anywhere; }
+.cl-assistant [hidden] { display:none; }
+.cl-assistant :is(input,select,button,details,section) { box-sizing:border-box; min-inline-size:0; max-inline-size:100%; }
+.cl-assistant :is(input,select,button) { inline-size:100%; min-block-size:44px; }
+.cl-assistant :is(summary,a,label) { display:block; padding-block:.55rem; }
+.cl-assistant :is(summary,a) { cursor:pointer; text-decoration:underline; }
+.cl-assistant section { border-inline-start:3px solid var(--ag-blue); padding-inline:.8rem; margin-block:1rem; }
+.cl-assistant small { display:block; line-height:1.75; }
+#climateCloudForm { min-inline-size:0; overflow-wrap:anywhere; padding-bottom:calc(5rem + env(safe-area-inset-bottom)); }
+#climateCloudForm .cl-ai-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
+#climateCloudForm .cl-ai-modes button { white-space:normal; border:1px solid var(--ag-border); border-radius:.75rem; }
+#climateCloudForm .cl-ai-modes button[aria-pressed="true"] { border-color:var(--ag-green); color:var(--ag-green); background:var(--ag-surface); font-weight:var(--ag-type-weight-750); }
+#climateCloudForm .cl-ai-modes button:last-child { grid-column:1/-1; opacity:.65; }
+#climateCloudForm :is(h3,p):empty { display:none; }
+#climateCloudForm details > summary { padding-block:.8rem; cursor:pointer; }
+#climateCloudForm :is(input,select,button) { max-inline-size:100%; min-inline-size:0; }
+#climateCloudForm .cl-assistant { border-inline-start:3px solid var(--ag-blue); border-inline-end:1px solid var(--ag-border); }
+#climateCloudForm .cl-assistant :is(div,p):empty { display:none; }
+#climateCloudForm .cl-analysis-body > p { margin-block:.9rem .3rem; }
+#climateCloudForm :is(input,button,select,summary) { scroll-margin-block:6rem; }
+#climateCloudForm .cl-assistant > div[aria-live]:not(:empty) { border:1px solid var(--ag-green); border-radius:.65rem; padding:.7rem; }
+#climateCloudForm .cl-assistant :is(a,small) { overflow-wrap:anywhere; }
+#climateCloudForm [hidden] { display:none; }
+#climateCloudForm .cl-ai-modes { margin-block-end:.75rem; }
+#climateCloudForm .cl-ai-modes button { min-block-size:44px; }
+#climateCloudForm .cl-free-chat textarea { inline-size:100%; box-sizing:border-box; }
+#climateCloudForm .cl-free-chat [role="log"] { overflow:auto; max-block-size:40vh; white-space:pre-wrap; }
+#climateCloudForm .cl-free-chat [role="log"] p { border-inline-start:3px solid var(--ag-blue); padding-inline:.7rem; }

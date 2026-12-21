@@ -46,9 +46,17 @@ export function createManualAcidSimulation({api, t, getLocale = () => "en"}) {
   const table = add('table', '', add('div',''));
   const exportButton = localized('button','export'); exportButton.type='button'; exportButton.classList.add('btn','btn--outline');
   let trace = null;
-  const actions=industrialReportActions({t,getLocale,readText:()=>trace ? [label('notice'),label('target')+': '+fmt(trace.target_ph),label(latched?'stopped':'ready'),['elapsed','ph','error','communication','result'].map(label).join(' | '),...trace.rows.map(r=>[fmt(r.elapsed_s),fmt(r.ph),fmt(r.ph_error),label(r.communication_ok?'yes':'no'),label(r.accepted?'accepted':r.stop_reason||'stopped')].join(' | '))].join('\n'):null,title:()=>label('title'),filename:'industrial-acid-simulation'}); panel.append(actions.panel);
+  const actions=industrialReportActions({t,getLocale,readText:()=>trace ? [label('notice'),trace.session_id,label('target')+': '+fmt(trace.target_ph),label(latched?'stopped':'ready'),['elapsed','ph','error','communication','result'].map(label).join(' | '),...trace.rows.map(r=>[fmt(r.elapsed_s),fmt(r.ph),fmt(r.ph_error),label(r.communication_ok?'yes':'no'),label(r.accepted?'accepted':r.stop_reason||'stopped')].join(' | '))].join('\n'):null,title:()=>label('title'),filename:'industrial-acid-simulation'}); panel.append(actions.panel);
   exportButton.onclick = () => { if (!trace) return; const fields=['elapsed_s','ph','ph_error','communication_ok','accepted','stop_reason']; const csv=[fields.join(','),...trace.rows.map(r=>fields.map(k=>String(r[k] ?? '')).join(','))].join('\r\n'); downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),`acid-simulation-${id}.csv`,{attach:true}); }; table.parentElement.classList.add('industrial-replay-table');
-  const draw = rows => { chart.replaceChildren(); if (!rows.length) return; const end = Math.max(1,...rows.map(r=>r.elapsed_s)); const line = document.createElementNS(chart.namespaceURI,'polyline'); line.setAttribute('points',rows.map(r=>`${10+300*r.elapsed_s/end},${140-130*r.ph/14}`).join(' ')); line.setAttribute('fill','none'); line.setAttribute('stroke','currentColor'); line.setAttribute('stroke-width','2'); chart.append(line); }; 
+  const draw = rows => { chart.replaceChildren(); if (!rows.length) return; const end = Math.max(1,...rows.map(r=>r.elapsed_s)); const line = document.createElementNS(chart.namespaceURI,'polyline'); line.setAttribute('points',rows.map(r=>`${10+300*r.elapsed_s/end},${140-130*r.ph/14}`).join(' ')); line.setAttribute('fill','none'); line.setAttribute('stroke','currentColor'); line.setAttribute('stroke-width','2'); const goal=document.createElementNS(chart.namespaceURI,'line');
+    const y=140-130*trace.target_ph/14;
+    for(const [name,value] of Object.entries({x1:10,x2:310,y1:y,y2:y,stroke:'currentColor','stroke-dasharray':'5 4'}))goal.setAttribute(name,String(value));
+    chart.append(goal,line);
+    for(const row of rows){
+      const point=document.createElementNS(chart.namespaceURI,'circle');
+      point.setAttribute('cx',String(10+300*row.elapsed_s/end));point.setAttribute('cy',String(140-130*row.ph/14));
+      point.setAttribute('r',row.accepted?'2':'4');point.setAttribute('fill','currentColor');chart.append(point);
+    } };
   let id, settings, steps = [], generation = 0, busy = false, latched = true;
   const controls = () => { next.disabled = busy || latched; stop.disabled = latched; start.disabled = busy || !latched; exportButton.disabled = !trace; actions.refresh(); target.disabled = gap.disabled = !latched; };
   const close = () => { generation++; busy = false; latched = true; controls(); status.textContent = label('stopped'); if (trace) report.textContent = `${label('target')}: ${fmt(trace.target_ph)} · ${label('stopped')}`; };
@@ -86,7 +94,7 @@ export function createManualAcidSimulation({api, t, getLocale = () => "en"}) {
       const body = add('tbody','',table);
       for (const row of result.rows) { const tr = add('tr','',body); for (const v of [row.elapsed_s,row.ph,row.ph_error]) add('td',fmt(v),tr); localized('td',row.communication_ok?'yes':'no',tr); localized('td',row.accepted?'accepted':row.stop_reason || 'stopped',tr); }
       status.textContent = label(latched ? 'stopped' : 'ready');
-    } catch { if (token === generation) { latched = true; status.textContent = label('failed'); } }
+    } catch { if (token === generation) { close(); status.textContent = label('failed'); } }
     finally { if (token === generation) { busy = false; controls(); } }
   };
   controls(); return {panel,close};
