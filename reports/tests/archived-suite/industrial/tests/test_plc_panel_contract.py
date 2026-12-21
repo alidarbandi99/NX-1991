@@ -358,8 +358,34 @@ def test_shared_plc_panel_fault_cycles(api_client, repeat, fault):
         assert not plc.active
 
 
+@pytest.mark.parametrize("flow_a,flow_b", [(0.01, 0), (0, 0.01), (0.01, 0.01)])
+def test_panel_release_rejects_flow_on_any_delivery_meter(api_client, flow_a, flow_b):
+    payload, key = _payload(api_client)
+    settings = payload["session_preview"]
+    frame = settings["gateway_frame"]
+    rates = {"A": flow_a, "B": flow_b}
+    for channel, rate in rates.items():
+        frame["samples"][channel]["raw"] = rate
+    settings["gateway_proof"] = _sign_gateway_frame(key, frame)
+    settings["panel_intent"] = dict(route="wired", action="release", operator_id="owner",
+                                    request_id="2", expected_revision=1)
+    report = _panel_review(settings)
+    request = report["plc_panel_request"]
+    assert report["stop_required"] and report["stop_latched_preview"]
+    assert request["status"] == "blocked" and request["request"] is None
+    assert not request["hardware_command"] and not request["execution_authorized"]
+    for channel, rate in rates.items():
+        if rate:
+            assert f"{channel}:release_requires_verified_zero_delivery_flow" in report["stop_reasons"]
+
+
 def test_panel_request_explicit_transfer_when_idle(api_client):
-    payload, _ = _payload(api_client)
+    payload, key = _payload(api_client)
+    settings = payload["session_preview"]
+    frame = settings["gateway_frame"]
+    for channel in ("A", "B"):
+        frame["samples"][channel]["raw"] = 0
+    settings["gateway_proof"] = _sign_gateway_frame(key, frame)
     claim = _request(api_client, payload, "wired", "claim", "owner", 1, 0)
     plc = _PLC(claim)
     assert plc.receive(claim, 101, "owner") == "accepted"

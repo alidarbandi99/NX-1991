@@ -372,6 +372,11 @@ def test_wired_owner_excludes_separate_process(tmp_path, monkeypatch):
         "runner.user_dir = lambda: Path(sys.argv[1])\n"
         "with runner.wired_exclusive(): print('acquired')\n"
     )
+    # pytest's pythonpath setting exists only in this interpreter.
+    from pathlib import Path
+    import horticalc
+    src = str(Path(horticalc.__file__).resolve().parents[1])
+    monkeypatch.setenv("PYTHONPATH", src, prepend=os.pathsep)
     command = [sys.executable, "-c", program, str(tmp_path)]
     with wired_exclusive():
         result = subprocess.run(command, capture_output=True, text=True, timeout=15, check=False)
