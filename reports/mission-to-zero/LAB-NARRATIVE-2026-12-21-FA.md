@@ -31,3 +31,6 @@ PASS test_soil_general_narrative
 ℹ duration_ms 200.558546
 
 ```
+
+## پیگیری CI
+در آخرین بازبینی 11 از ۱۲ گروه موفق؛ verify (chemistry). آب: ۲۸ موفق؛ خاک: ۱۹ موفق؛ رابط: ۳۲۴ مورد، ۳۲۳ موفق و صفر شکست (یک مورد غیرموفق اجرایی؛ وضعیت دقیق در گزارش Node). [اجرای کامل](https://github.com/hydrobuddyor2-maker/Ali/actions/runs/50754719642).
