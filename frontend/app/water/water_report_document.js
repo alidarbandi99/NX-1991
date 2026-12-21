@@ -62,29 +62,43 @@ function royanAdvice(report,locale){
  const flagged=key=>["moderate","severe","low","high","saline","acidic","alkaline"].includes(statuses.get(key));
  const tests=[flagged("HCO3"),flagged("Na")||flagged("SAR"),statuses.get("Ca_Mg")==="low",flagged("Cl"),flagged("SO4"),flagged("ECw"),flagged("pH"),lab.balance?.status==="review"];
  const notes=tests.flatMap((flag,i)=>flag?[words[i+1]]:[]);
- return notes.length?notes:[words[9]];
+ return notes.length?notes:["ECw","pH","HCO3","Cl","SO4","Na","Ca_Mg","SAR"].every(key=>statuses.has(key))?[words[9]]:[];
 }
 // Explanatory copy only. Ratings, units and balances remain owned by the water API.
 function explainWater(root,report,rows,o){
  const t=(key,params)=>o.i18n.t("waterLab.narrative."+key,params);
- const rated=new Map((report.laboratory_report?.rows||[]).map(r=>[r.key,r]));
+ const lang=o.i18n.getLocale(), lab=report.laboratory_report;
+ const narrative=lang==="fa"?lab?.narrative_fa:null;
+ const covered=new Set();
+ if(narrative?.sections?.length){
+  for(const section of narrative.sections){
+   const row=rows.find(item=>item.key===section.key);
+   const title=section.key==="balance"?waterDocumentWords(lang).balance:row?.label||o.fieldLabel(section.key);
+   const heading=node("h3",title,"lab-doc-heading");
+   if(rows.length>=8 && ["ECw","Cl"].includes(section.key))heading.dataset.reportBreak="before";
+   root.append(heading,node("p",section.text,"lab-doc-text"));
+   covered.add(section.key);
+   if(section.key==="Ca_Mg"){covered.add("Ca");covered.add("Mg");}
+  }
+ }
  const details=[];
  for(const row of rows){
+  if(covered.has(row.key))continue;
   const key="waterLab.meaning."+row.key;
   const meaning=o.i18n.t(key,{}, {optional:true});
-  if(!meaning||meaning===key)continue;
-  const rating=rated.get(row.key);
+  const rating=row.rating;
   const reading=row.value.split("\n")[0];
   const params={value:reading,rating:rating?statusText(rating.status,o):""};
   const result=t(rating?"rated":"measured",params);
+  const limits=rating?(o.referenceRanges?.(rating)||""):"";
   const heading=node("h3",row.label,"lab-doc-heading");
-  if(rows.length>=8 && (row.key==="ECw" || row.key==="Cl"))heading.dataset.reportBreak="before";
-  root.append(heading,
-    node("p",meaning+" "+result,"lab-doc-text"));
-  if(rating&&["ECw","pH","HCO3","Na","SAR"].includes(row.key))
-   details.push(t("detail",{label:row.label,...params}));
+  if(rows.length>=8 && ["ECw","Cl"].includes(row.key))heading.dataset.reportBreak="before";
+  const text=[meaning!==key?meaning:"",limits?o.t("limits")+": "+limits+".":"",result,!rating?o.t("noRating"):""].filter(Boolean).join(" ");
+  root.append(heading,node("p",text,"lab-doc-text"));
+  if(rating)details.push(t("detail",{label:row.label,...params}));
  }
- return details.length?t("summary",{items:details.join(localeDirection(o.i18n.getLocale())==="rtl"?"؛ ":"; ")}):null;
+ const additional=details.length?t("summary",{items:details.join(localeDirection(lang)==="rtl"?"؛ ":"; ")}):"";
+ return [narrative?.summary,additional].filter(Boolean).join(" ")||null;
 }
 function summary(root,report,rows,o,labels){
  const lab=report.laboratory_report;
@@ -93,7 +107,7 @@ function summary(root,report,rows,o,labels){
  const heading=node("h3",o.i18n.t("science.labSummary"),"lab-doc-heading");
  if(narrative && rows.length>=8)heading.dataset.reportBreak="before";
  root.append(heading,node("p",narrative||parts.join(localeDirection(o.i18n.getLocale())==="rtl"?"؛ ":"; ")+".","lab-doc-text"));
- if(lab?.balance){
+ if(lab?.balance && !(o.i18n.getLocale()==="fa" && lab.narrative_fa?.sections?.some(section=>section.key==="balance"))){
   const b=lab.balance;
   root.append(node("p",labels.balance+": "+o.display(b.cations)+" / "+o.display(b.anions)+" meq/L · "+o.display(b.percent)+"%","lab-doc-text"));
   if(!b.complete)root.append(node("p",labels.partial,"lab-doc-note"));

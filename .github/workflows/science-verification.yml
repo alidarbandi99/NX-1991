@@ -3,7 +3,16 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/science-verification.yml']
+    paths:
+      - '.github/workflows/science-verification.yml'
+      - 'src/horticalc/water_lab/**'
+      - 'src/horticalc/soil/**'
+      - 'frontend/app/water/**'
+      - 'frontend/app/soil/**'
+      - 'frontend/i18n/water/**'
+      - 'frontend/i18n/soil/**'
+      - 'reports/tests/archived-suite/water-lab/**'
+      - 'reports/tests/archived-suite/soil/**'
 permissions:
   contents: read
 jobs:

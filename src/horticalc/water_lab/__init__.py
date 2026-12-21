@@ -202,7 +202,7 @@ def interpret_water_sample(measurements, use, mm, units=None):
         "dissolved_mg_per_l": dissolved if not conflicts else None,
         "use": use,
         "reported_measurements": original,
-        "laboratory_report": laboratory_water_report(quantified, analytics, use),
+        "laboratory_report": laboratory_water_report(quantified, analytics, use, results),
         "measurements": [
             {"key": key, "value": values[key], "unit": UNITS[key], "status": evidence_status(values[key])}
             for key in UNITS
