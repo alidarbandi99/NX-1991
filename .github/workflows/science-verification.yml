@@ -32,6 +32,7 @@ jobs:
           for directory in reports/tests/archived-suite/*/tests; do
             cp -R "$directory/." tests/
           done
+          cp reports/tests/archived-suite/nutrition/scripts/prepare_lab_fixture.py scripts/prepare_lab_fixture.py
           python scripts/generate_workspace_startup.py
       - name: Frontend checks including Atlas and Dashboard
         if: matrix.group == 'interfaces' || matrix.group == 'climate-ai'
@@ -43,7 +44,7 @@ jobs:
             mapfile -t files < <(find tests/frontend -name '*.test.mjs' ! -name climate_model.test.mjs | sort)
           fi
           test "${#files[@]}" -gt 0
-          node --test --test-concurrency=2 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=results/node.xml "${files[@]}"
+          node --import ./tests/frontend/prepare_owner_catalogs.mjs --test --test-concurrency=2 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=results/node.xml "${files[@]}"
       - name: Scientific and integration checks
         if: matrix.group != 'interfaces' && matrix.group != 'climate-ai'
         run: |

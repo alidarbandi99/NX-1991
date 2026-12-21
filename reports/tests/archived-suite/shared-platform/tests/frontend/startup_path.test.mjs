@@ -62,7 +62,9 @@ test("startup initiates private work and API only after interactive shell marker
   const s=readFileSync(new URL("../../frontend/app/main.js",import.meta.url),"utf8");
   const marker=s.indexOf('mark("agrinest:shell-interactive")');
   assert.ok(marker>0);
-  for(const later of ["const homeStarts = eager.map", "const liveMetadata = Promise.all", ".map(owner => owner.bootstrap())"])assert.ok(s.indexOf(later)>marker,later);
+  for(const later of ["eager.map(owner => owner.start())", "const liveMetadata = Promise.all", ".map(owner => owner.bootstrap())"])assert.ok(s.indexOf(later)>marker,later);
   assert.ok(s.indexOf("shell.mount({ version: info?.version, deferHome: true })")<marker);
-  assert.ok(s.indexOf("requestAnimationFrame(() => requestAnimationFrame(resolve))",marker)<s.indexOf("const homeStarts = eager.map"));
+  assert.ok(s.lastIndexOf("finishStartupSurfaces();", marker) > 0);
+  assert.ok(s.lastIndexOf("finishStartupSurfaces();", marker) < marker);
+  assert.ok(s.indexOf("const homeResults = await homes") > s.indexOf("eager.map(owner => owner.start())"));
 });
