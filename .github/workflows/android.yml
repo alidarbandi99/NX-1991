@@ -174,6 +174,13 @@ jobs:
           for asset in workspace-startup.json app/main.js app/shell.js app/science_modules.js styles/agrinest-palette.css app/dashboard/module-catalogue.css; do
             unzip -p "$apk" "assets/public/$asset" | cmp - "p0-platform/web/$asset"
           done
+          if test -f frontend/app/climate/workspace.html; then
+            for name in infer.js wllama.wasm wllama-LICENSE.txt llama-LICENSE.txt noble-LICENSE.txt; do
+              asset="app/climate/vendor/inference/$name"
+              test -s "p0-platform/web/$asset"
+              unzip -p "$apk" "assets/public/$asset" | cmp - "p0-platform/web/$asset"
+            done
+          fi
           git rev-parse HEAD > p0-platform/packages/SOURCE-COMMIT
           (cd p0-platform/packages && sha256sum *.apk > SHA256SUMS)
       - name: Remove temporary private Android signing key
