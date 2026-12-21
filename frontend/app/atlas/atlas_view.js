@@ -81,6 +81,7 @@ export function mountFullResolution(map, panel, credit, tileStatus) {
       pending = image;
       image.alt = "";
       image.decoding = "async";
+      image.fetchPriority = "low";
       image.draggable = false;
       const finish = () => {
         if (image !== pending) return;

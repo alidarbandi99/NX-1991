@@ -191,7 +191,7 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
         answer.append(el("strong",ai("focus")));render(data,result.item);
       }
     }catch(error){
-      if(active())status.textContent=snapshot?ai(error.message==="wrongFile"?"wrongFile":"fallback"):t("invalid");
+      if(active())status.textContent=snapshot?ai(["wrongFile","runtime","busy","timeout","tooLong"].includes(error.message)?error.message:"fallback"):t("invalid");
     }finally{if(active()){busy(false);controller=null;}}
   }
   save.onclick=()=>{
@@ -205,7 +205,7 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
   document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel();});
   clear();sync();
   return {clear,sync,cancel,downloads,file,getFile:()=>file.files[0]??cached,setCached:value=>{cached=value;},
-    context:()=>snapshot&&snapshot.report.reading.timestamp===getLocalReport()?.reading?.timestamp?
+    context:()=>snapshot&&JSON.stringify(snapshot.report.reading)===JSON.stringify(getLocalReport()?.reading)?
       {...snapshot,analysis:{...snapshot.analysis,rows:snapshot.analysis.rows.map(r=>({...r,label:t(r.key)}))}}:null,
     open(){sync();if(getLocalReport()?.reading&&!snapshot&&!controller)void analyze(false);}};
 }

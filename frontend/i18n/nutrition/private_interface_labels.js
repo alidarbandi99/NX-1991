@@ -1,6 +1,14 @@
 import { registerMessages } from "../runtime.js";
 import { columns } from "../locale_columns.js";
 const labels = {
+  "editor.savedReloadFailed": [
+    "Saved. Reload the fertilizer list before editing again.",
+    "ذخیره شد. پیش از ویرایش دوباره، فهرست کودها را بارگذاری کنید.",
+    "Gespeichert. Laden Sie die Düngerliste vor dem Bearbeiten erneut.",
+    "Guardado. Vuelva a cargar la lista de fertilizantes antes de editar.",
+    "Opgeslagen. Laad de meststoffenlijst opnieuw voordat u verdergaat.",
+    "已保存。请重新加载肥料列表后再编辑。"
+  ],
   "solver.farmer.sharePdf": ["Share PDF", "اشتراک‌گذاری PDF", "PDF teilen", "Compartir PDF", "PDF delen", "分享 PDF"],
   "stock.failed": ["Unable to calculate stock preparation.", "محاسبه آماده‌سازی محلول مادر انجام نشد.", "Stammlösungsansatz konnte nicht berechnet werden.", "No se pudo calcular la preparación.", "Stockbereiding kon niet worden berekend.", "无法计算母液配制方案。"],
 };

@@ -1,0 +1,227 @@
+{
+  "sample": {
+    "id": "20857",
+    "lab": "Sabz Azma",
+    "sample": "well",
+    "ph": 7.9,
+    "ec_dS_m": 0.75,
+    "unit": "mg/L",
+    "reported": {
+      "Ca": 56,
+      "Mg": 16.8,
+      "Na": 104,
+      "Cl": 128,
+      "CO3": 0,
+      "HCO3": 220,
+      "SO4": 72,
+      "N-NH3": "Trace",
+      "N-NO3": 2.8,
+      "P": 0.011,
+      "K": 3.8,
+      "Fe": 0.09,
+      "Zn": 0.073,
+      "Mn": 0.019,
+      "Cu": 0.003,
+      "B": 0.32
+    }
+  },
+  "profile": {
+    "Ca": 56,
+    "Mg": 16.8,
+    "Na": 104,
+    "Cl": 128,
+    "CO3": 0,
+    "HCO3": 220,
+    "SO4": 72,
+    "P": 0.011,
+    "K": 3.8,
+    "Fe": 0.09,
+    "Zn": 0.073,
+    "Mn": 0.019,
+    "Cu": 0.003,
+    "B": 0.32,
+    "NO3": 12.395048084131165
+  },
+  "formula": "p52_",
+  "recipe": {
+    "liters": 500,
+    "targets": {
+      "N_NO3": 224,
+      "N_NH4": 15,
+      "N_total": 239,
+      "P": 39,
+      "K": 242,
+      "Ca": 210,
+      "Mg": 36,
+      "S": 56,
+      "Fe": 1.68,
+      "Mn": 0.55,
+      "Zn": 0.327,
+      "B": 0.324,
+      "Cu": 0.064,
+      "Mo": 0.048
+    },
+    "fertilizers_allowed": [
+      "Phygenera Cu-EDTA 15%",
+      "Phygenera Mn-EDTA 13%",
+      "Phygenera Zn-EDTA 14.5%",
+      "Phygenera Natriummolybdat-Dihydrat 39.65%",
+      "Biolchim Eisenchelat Fe EDTA 13%",
+      "KNO₃",
+      "Ca(NO₃)₂·4H₂O",
+      "KH₂PO₄",
+      "K₂SO₄",
+      "MgSO₄·7H₂O",
+      "NH₄H₂PO₄",
+      "H₃BO₃"
+    ],
+    "solver_config": {
+      "solver_model": "mass_nnls",
+      "nitrogen_objective_mode": "as_targets"
+    }
+  },
+  "reference_method": "IPM L1 after fixed chloride excess",
+  "solver_grams": {
+    "Phygenera Cu-EDTA 15%": 0.20333333333333334,
+    "Phygenera Mn-EDTA 13%": 2.042307692307692,
+    "Phygenera Zn-EDTA 14.5%": 0.8758620689655173,
+    "Phygenera Natriummolybdat-Dihydrat 39.65%": 0.0605296343001261,
+    "Biolchim Eisenchelat Fe EDTA 13%": 6.115384615384615,
+    "KNO₃": 277.5544076458057,
+    "Ca(NO₃)₂·4H₂O": 608.1971405020842,
+    "KH₂PO₄": 12.782448738451894,
+    "K₂SO₄": 18.034114969813718,
+    "MgSO₄·7H₂O": 97.35263429687333,
+    "NH₄H₂PO₄": 61.59143588395334,
+    "H₃BO₃": 0.011438908521814875
+  },
+  "independent_grams": {
+    "Phygenera Cu-EDTA 15%": 0.20333333333333334,
+    "Phygenera Mn-EDTA 13%": 2.042307692307692,
+    "Phygenera Zn-EDTA 14.5%": 0.8758620689655173,
+    "Phygenera Natriummolybdat-Dihydrat 39.65%": 0.0605296343001261,
+    "Biolchim Eisenchelat Fe EDTA 13%": 6.115384615384615,
+    "KNO₃": 277.5544076458057,
+    "Ca(NO₃)₂·4H₂O": 608.1971405020843,
+    "KH₂PO₄": 12.782448738451905,
+    "K₂SO₄": 18.03411496981372,
+    "MgSO₄·7H₂O": 97.35263429687333,
+    "NH₄H₂PO₄": 61.59143588395333,
+    "H₃BO₃": 0.011438908521814875
+  },
+  "elements": {
+    "N_NO3": {
+      "target": 224,
+      "water_known": 2.8,
+      "engine": 224.00000000000003,
+      "independent": 224.0,
+      "delta": 2.842170943040401e-14,
+      "balance": 2.842170943040401e-14
+    },
+    "N_NH4": {
+      "target": 15,
+      "water_known": 0.0,
+      "engine": 15.0,
+      "independent": 15.0,
+      "delta": 0.0,
+      "balance": -1.7763568394002505e-15
+    },
+    "N_total": {
+      "target": 239,
+      "water_known": 2.8,
+      "engine": 239.00000000000003,
+      "independent": 239.0,
+      "delta": 2.842170943040401e-14,
+      "balance": 2.842170943040401e-14
+    },
+    "P": {
+      "target": 39,
+      "water_known": 0.011,
+      "engine": 38.99999999999999,
+      "independent": 39.0,
+      "delta": -7.105427357601002e-15,
+      "balance": 0.0
+    },
+    "K": {
+      "target": 242,
+      "water_known": 3.8,
+      "engine": 241.99999999999997,
+      "independent": 242.0,
+      "delta": -2.842170943040401e-14,
+      "balance": -2.842170943040401e-14
+    },
+    "Ca": {
+      "target": 210,
+      "water_known": 56.0,
+      "engine": 262.4402835373453,
+      "independent": 262.4402835373454,
+      "delta": -1.1368683772161603e-13,
+      "balance": -2.842170943040401e-14
+    },
+    "Mg": {
+      "target": 36,
+      "water_known": 16.8,
+      "engine": 36.0,
+      "independent": 36.0,
+      "delta": 0.0,
+      "balance": 0.0
+    },
+    "S": {
+      "target": 56,
+      "water_known": 24.033078430107032,
+      "engine": 56.0,
+      "independent": 56.0,
+      "delta": 0.0,
+      "balance": 0.0
+    },
+    "Fe": {
+      "target": 1.68,
+      "water_known": 0.09,
+      "engine": 1.68,
+      "independent": 1.68,
+      "delta": 0.0,
+      "balance": 0.0
+    },
+    "Mn": {
+      "target": 0.55,
+      "water_known": 0.019,
+      "engine": 0.55,
+      "independent": 0.55,
+      "delta": 0.0,
+      "balance": 0.0
+    },
+    "Zn": {
+      "target": 0.327,
+      "water_known": 0.073,
+      "engine": 0.327,
+      "independent": 0.327,
+      "delta": 0.0,
+      "balance": 0.0
+    },
+    "B": {
+      "target": 0.324,
+      "water_known": 0.32,
+      "engine": 0.324,
+      "independent": 0.324,
+      "delta": 0.0,
+      "balance": 0.0
+    },
+    "Cu": {
+      "target": 0.064,
+      "water_known": 0.003,
+      "engine": 0.064,
+      "independent": 0.064,
+      "delta": 0.0,
+      "balance": 0.0
+    },
+    "Mo": {
+      "target": 0.048,
+      "water_known": 0.0,
+      "engine": 0.048,
+      "independent": 0.048,
+      "delta": 0.0,
+      "balance": 0.0
+    }
+  },
+  "status": "draft_only"
+}

@@ -1,3 +1,79 @@
+## ۱۴۰۵/۰۹/۳۰ — چت خصوصی و آزمون‌های شاخهٔ اصلی
+
+- در چت آنلاین، دریافت فهرست مدل‌ها مشروط به رضایت است. حداکثر سه جفت پیام آنلاین با بودجهٔ محدود ارسال می‌شود. هیچ دادهٔ محلی خودکار فرستاده نمی‌شود. تاریخچهٔ هر حالت در حافظهٔ همان جلسه می‌ماند.
+- در چت محلی، اولویت شواهد پرسش فعلی، عادی‌سازی جست‌وجوی فارسی و کوتاه‌سازی زمینه اصلاح شد. تغییر تنظیمات ارائه‌دهندهٔ تحلیل، چت مستقل را پاک نمی‌کند.
+- چهار آزمون مستقل فایل climate-chat.test.mjs محلی موفق بود. شناسه‌های آنلاین صرفاً با فهرست زنده و نام مدل پاسخ تطبیق داده می‌شوند. اصالت وزن مدل داوطلب از این راه قابل احراز نیست.
+- گردش بررسی علمی در main با تغییر کد بلوک‌ها فعال است. این ثبت با نشانگر [skip apk] از ساخت اندروید مستثنا است. اجرای واقعی استنتاج و نتیجهٔ CI جداگانه بررسی می‌شود.
+
+## ۱۴۰۵/۰۹/۳۰ — وضعیت محلی اصلاحات بر پایهٔ fefd0ce7
+
+این ثبت برای نسخهٔ کاری است. «تکمیل» فقط برای اصلاح مشخص در ستون دوم است. تاریخچهٔ پذیرش کل بلوک و وضعیت انتشار تغییر نکرده است.
+
+|مالک|اصلاح انجام‌شده|کدنویسی|
+|---|---|---|
+|داشبورد|نمایش اولیهٔ زبان، ترجمهٔ پیام‌های پویا، حفظ تاریخ واردشده، قالب عدد و روز ثبت؛ بدون تغییر HTML، CSS یا اتصال تازه|تکمیل|
+|پوسته و خدمات عمومی|جلوگیری از نصب تکراری، بازیابی بارگذاری، لغو انتظار محلی و مدیریت خرابی worker|تکمیل|
+|تغذیه|تفکیک خطای ذخیره و بازخوانی، کنترل پاسخ قدیمی، ورودی دما، نمایش اسید و صفحه‌بندی PDF|تکمیل|
+|صنعت|تفکیک خطای فرم و JSON، کنترل نسخهٔ پروفایل، انقضای رسید و ثبت وضعیت جلسه|تکمیل|
+|آب|ورود نمونه با اعتبارسنجی محلی مالک، شناسهٔ جدید و بازگردانی مقادیر تأییدشدهٔ API|تکمیل|
+|خاک|ویرایش نمونهٔ انتخابی و جلوگیری از بازنویسی نمونه با پاسخ قدیمی|تکمیل|
+|بافت گیاهی|وضعیت سم‌پاشی، کنترل نمونهٔ ورودی و کپی گزارش خصوصی|تکمیل|
+|اقلیم|مدیریت سابقه، زمان داده و خطاهای خواندن، نمایش دادهٔ نور موجود|تکمیل|
+|هوش مصنوعی اقلیم|زمینهٔ گفت‌وگو، شناسهٔ مدل، لغو، مهلت و پاسخ جریانی|تکمیل|
+|اطلس|اولویت بارگیری نقشه و کنترل لایه هنگام ذخیره|تکمیل|
+
+### شواهد و حدود بررسی
+
+- ۳۳۲ فایل JS غیر vendor در frontend به‌صورت ایستا در Node پیوند خوردند. ۳۸ فایل API و ۱۲۴ فایل موتور پایتون از نظر نحو بررسی شدند.
+- ۷۶ ترکیب صریح متد و آدرس در فراخوانی‌های JSON با مسیرهای اعلام‌شدهٔ پایتون مطابقت داشتند. این شمارش شامل مسیرهای ساخته‌شده در زمان اجرا نیست.
+- ۸۵ کلید ثابت داشبورد در شش زبان موجود بود. تنها تغییرهای داشبورد در دو فایل JS نمایش است. طراحی و اتصال‌های بعدی به درخواست مالک به تعویق افتاده‌اند.
+- [گزارش مستقل تغذیه](../nutrition-comparison/AGRINEST-Nutrition-FA.md) شامل ۸ مقایسه و ۵۴ طرح است. وضعیت پیش‌نویس این نسخه‌ها حفظ شد.
+- وابستگی ساخت @wllama/wllama نسخهٔ ۲٫۳٫۷ در پوشهٔ node_modules موجود نیست. خروجی بستهٔ آفلاین تولید نشد. تأیید اجرای واقعی مدل‌ها، سرویس برخط، PLC، چاپ و موبایل جزو شواهد این مرحله نیست. آزمون جامع و ساخت APK انجام نشد.
+
+<details><summary>فایل‌های اصلاح‌شده نسبت به ZIP پیش از ثبت این گزارش</summary>
+
+- `api/climate/cloud.py`
+- `frontend/app/atlas/atlas_location_picker.js`
+- `frontend/app/atlas/atlas_view.js`
+- `frontend/app/atlas/mobile_atlas.js`
+- `frontend/app/climate/climate_assistant.js`
+- `frontend/app/climate/climate_cloud.js`
+- `frontend/app/climate/climate_dialogue.js`
+- `frontend/app/climate/climate_inference.js`
+- `frontend/app/climate/climate_online.js`
+- `frontend/app/climate/climate_routes.js`
+- `frontend/app/climate/climate_shared_context.js`
+- `frontend/app/climate/climate_visuals.js`
+- `frontend/app/climate/climate_workspace.js`
+- `frontend/app/dashboard/dashboard.js`
+- `frontend/app/dashboard/home_v3.js`
+- `frontend/app/download.js`
+- `frontend/app/industrial/equipment_profile_view.js`
+- `frontend/app/industrial/industrial_receipt_view.js`
+- `frontend/app/industrial/session_evidence.js`
+- `frontend/app/notifications.js`
+- `frontend/app/nutrition/editor.js`
+- `frontend/app/nutrition/irrigation_estimate.js`
+- `frontend/app/nutrition/nutrition_overview.js`
+- `frontend/app/nutrition/nutrition_report_pdf.js`
+- `frontend/app/nutrition/solver.js`
+- `frontend/app/science_modules.js`
+- `frontend/app/shell.js`
+- `frontend/app/soil/soil_workspace.js`
+- `frontend/app/tissue/plant_tissue.js`
+- `frontend/app/tissue/tissue_report.js`
+- `frontend/app/water/water_lab.js`
+- `frontend/i18n/climate/assistant.js`
+- `frontend/i18n/nutrition/private_interface_labels.js`
+- `frontend/i18n/science_messages.js`
+- `frontend/runtime/client.js`
+- `frontend/runtime/json.js`
+- `scripts/climate/infer.js`
+
+</details>
+
+---
+
 # اصلاح نهایی نمایش گزارش آب و تغذیه — ۱۴۰۵/۰۹/۳۰
 
 کامیت فنی: 58c756e972eaf38ec97f02deddb695c7411ab0e1.

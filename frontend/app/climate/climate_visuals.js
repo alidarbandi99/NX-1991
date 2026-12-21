@@ -11,7 +11,7 @@ export function climateJournalPoints(entries, key, section = "reading") {
     const minute = recordedLocalMinute(entry?.reading?.timestamp);
     if (minute === null) return [];
     const value = key === "ppfd_umol_m2_s" && section === "reading" ? entry.light_snapshot?.inside?.ppfd_umol_m2_s ?? entry.reading?.[key]
-      : key === "climateOutsidePpfd" ? entry.light_snapshot?.outside?.ppfd_umol_m2_s : entry[section]?.[key];
+      : key === "climateOutsidePpfd" ? (entry.light_snapshot?.outside?.ppfd_umol_m2_s ?? entry.reading?.outside_ppfd_umol_m2_s) : entry[section]?.[key];
     return Number.isFinite(value) ? [{ minute, value }] : [];
   });
 }

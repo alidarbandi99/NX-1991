@@ -1,5 +1,4 @@
 import { svgNode } from "../graphics.js";
-import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 // Mobile presentation of the existing dashboard's measured evidence. No independent scientific engine or bank.
 import { localDay } from "../civil_day.js";
@@ -8,9 +7,9 @@ const set=(id,value)=>{const node=q(id);node.removeAttribute("data-i18n");node.t
 const from=(id,source)=>set(id,q(source).textContent);
 const chartColors=["var(--ag-amber)","var(--ag-cyan)"];
 
-export function mountHomeV3({i18n,getReading,getLabEvidence,getFieldLog}) {
+export function mountHomeV3({i18n,formatted,getReading,getLabEvidence,getFieldLog}) {
   const t=key=>i18n.t("home."+key);
-  const format=(n,digits=2)=>Number.isFinite(n)?numberFormatter(i18n.getLocale(),{maximumFractionDigits:digits}).format(n):"—";
+  const format=(n,digits=2)=>formatted(n,digits);
   let failedImageUrl=null;
   function renderTrend(){
     const root=q("homeV3TrendPoints");

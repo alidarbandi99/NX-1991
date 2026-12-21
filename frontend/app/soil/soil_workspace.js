@@ -1,3 +1,4 @@
+import { bindCopyButton } from "../notifications.js";
 import { workspaceRoutes } from "./routes.js";
 import "../../i18n/soil/i18n_register.js";
 import { batchLabel } from "./batch_credit_labels.js";
@@ -10,7 +11,7 @@ import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
 import { soilBatchCreditContext } from "./context.js";
 import { createSoilMeasurements } from "./soil_measurements.js";
-import { downloadBlob, downloadText, downloadJson } from "../download.js";
+import { bindJsonTransfer, downloadBlob, downloadText, downloadJson } from "../download.js";
 import { mountSoilMobile } from "./soil_mobile.js";
 import { soilReportPdf } from "./soil_report_pdf.js";
 import { renderSoilDocument, soilText, printSoil } from "./soil_report_document.js";
@@ -44,7 +45,30 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
   const soilGate = createLatestRequestGate();
   let opening = false;
   let soilInput = null;
-  let savedSamples = [];
+  let savedSamples = [], editingSample = null;
+  const updateSample=document.createElement("button");
+  updateSample.type="button";
+  updateSample.dataset.i18n="science.labUpdate";
+  updateSample.textContent=i18n.t("science.labUpdate");
+  updateSample.disabled=true;
+  q("soilSampleSave").after(updateSample);
+  function refreshUpdate(){
+    const selection=q("soilSavedSample").value;
+    updateSample.disabled=!soilReport||!editingSample||!selection||savedSamples[Number(selection)]!==editingSample;
+  }
+  updateSample.onclick=()=>{
+    if(updateSample.disabled||!soilReport||!soilInput)return;
+    const index=savedSamples.indexOf(editingSample), name=q("soilSampleName").value.trim();
+    try{
+      if(index<0||String(index)!==q("soilSavedSample").value||!name||name.length>160)throw Error(t("invalid"));
+      if(savedSamples.some((row,i)=>i!==index&&row.name===name))throw Error(i18n.t("science.labDuplicate"));
+      const updated={...editingSample,name,input:soilInput};
+      persistSamples(savedSamples.map((row,i)=>i===index?updated:row));
+      editingSample=updated;
+      sampleOptions(String(index));
+      q("soilStatus").textContent=i18n.t("science.labSaved");
+    }catch(error){q("soilStatus").textContent=error.message;}
+  };
   // Export only this layer and identifiers. Keep the full lab report private.
   const layerButton = document.createElement("button");
   layerButton.type = "button";
@@ -53,6 +77,7 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
   q("soilExport").after(layerButton);
   const saveText = q("soilReportDownload");
   const printDocument = q("soilReportPrint");
+  const copyButton=bindCopyButton(saveText,i18n,()=>soilText(q("soilResult")),()=>soilGate.current(),q("soilStatus"));
   saveText.addEventListener("click", () => {
     if (!saveText.disabled) downloadText(soilText(q("soilResult")), "agrinest-nutrilab-soil-report.txt");
   });
@@ -78,11 +103,10 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
   }
   function invalidate() {
     soilGate.invalidate();
-    q("soilSampleSave").disabled = true;
+    updateSample.disabled = q("soilSampleSave").disabled = true;
     soilReport = null;
     soilInput = null;
-    q("soilResult").replaceChildren();
-    saveText.disabled = printDocument.disabled = true;
+    sampleExport.disabled = copyButton.disabled = saveText.disabled = printDocument.disabled = true;
     q("soilResult").replaceChildren();
     q("soilStatus").textContent = "";
     q("soilExport").disabled = true;
@@ -107,11 +131,12 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
     ];
     renderSoilDocument(q("soilResult"), report, { fields, i18n, t, fa, displayNumber,
       name: key => soilRows.get(key)?.spec.name_en || key });
-    saveText.disabled = printDocument.disabled = false;
+    sampleExport.disabled = copyButton.disabled = saveText.disabled = printDocument.disabled = false;
     q("soilReportPdf").disabled = false;
     refreshMobile();
   }
   function resetSoil() {
+    editingSample=null;
     q("soilSampleName").value = "";
     sampleOptions();
     for (const id of ["soilCrop", "soilStage", "soilDepthStart", "soilDepthEnd", ...Object.values(metadataFields)]) q(id).value = "";
@@ -127,6 +152,7 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
     select.replaceChildren(option(t("none"), ""));
     searchSoilSamples(savedSamples, q("soilSearch").value).forEach(({ sample, index }) => select.add(option(sample.name, String(index))));
     select.value = selected;
+    refreshUpdate();
     q("soilSampleLoad").disabled = !soilSchema || select.value === "";
     q("soilSampleDelete").disabled = !soilSchema || select.value === "";
     const other = q("soilCompareWith");
@@ -141,6 +167,7 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
     q("soilOverview").replaceChildren(node("p", t("soilSampleCount") + ": " + displayNumber(stats.samples)), node("p", t("soilFieldCount") + ": " + displayNumber(stats.fields)), ...(stats.ph.length ? stats.ph.map(group => node("p", t("soilAveragePh") + " (" + methodLabel(group.method) + ", n=" + displayNumber(group.count) + "): " + displayNumber(group.mean))) : [node("p", t("soilAveragePh") + ": —")]));
   }
   function persistSamples(next) {
+    if(JSON.stringify(readSoilSamples())!==JSON.stringify(savedSamples))throw Error(i18n.t("errors.saveFailed"));
     writeSoilSamples(next);
     savedSamples = next;
   }
@@ -178,21 +205,39 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       if (!name || name.length > 160) throw new Error(t("invalid"));
       if (savedSamples.some(sample => sample.name === name)) throw new Error(i18n.t("science.labDuplicate"));
       persistSamples([...savedSamples, { name, input: soilInput }]);
+      editingSample=savedSamples.at(-1);
       sampleOptions(String(savedSamples.length - 1));
       q("soilStatus").textContent = i18n.t("science.labSaved");
     } catch (error) { q("soilStatus").textContent = error.message; }
   });
+  const sampleExport=bindJsonTransfer(q("soilSampleLoad"),{
+    i18n,filename:"soil-sample.json",
+    importKey:"science.labImportFile",exportKey:"science.labExportFile",
+    version:()=>JSON.stringify([soilGate.current(), q("soilSavedSample").value, q("soilSampleName").value]),
+    read:()=>soilInput&&{schema:"agrinest.soil.sample.v1",sample:{name:q("soilSampleName").value,input:soilInput}},
+    failed:()=>{q("soilStatus").textContent=t("invalid");},
+    async receive(doc,current){
+      const sample=doc?.sample;
+      if(!soilSchema||doc?.schema!=="agrinest.soil.sample.v1"||!sample?.input?.measurements||
+          typeof sample.name!=="string"||sample.name.length>160)throw Error();
+      await api.postJson("/soil-test/diagnose",{data:sample.input},t("invalid"));
+      if(current())loadSample(sample,"");
+    }
+  });
+  sampleExport.disabled=true;
   q("soilSampleLoad").addEventListener("click", () => {
+    const selected=q("soilSavedSample").value;
+    if(selected!=="")loadSample(savedSamples[Number(selected)],selected);
+  });
+  function loadSample(sample,selected){
     try {
-      const selected = q("soilSavedSample").value;
-      if (selected === "") return;
-      const sample = savedSamples[Number(selected)];
       if (!sample?.input || !soilSchema.profiles.includes(sample.input.profile)) throw new Error(t("invalid"));
       const data = sample.input;
       if (!data.measurements || Object.entries(data.measurements).some(([key, measurement]) =>
         !soilRows.has(key) || !soilRows.get(key).spec.methods.includes(measurement.method) ||
         soilRows.get(key).spec.unit !== measurement.unit || !Number.isFinite(measurement.value))) throw new Error(t("invalid"));
       resetSoil();
+      editingSample=selected===""?null:sample;
       sampleOptions(selected);
       q("soilSampleName").value = sample.name;
       q("soilReference").value = data.profile;
@@ -211,7 +256,7 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       if (document.documentElement.dataset.uiLayout === "mobile" || q("soilTestDialog").dataset.slRouted === "true") onSoilNavigate?.("analysis");
       q("soilCalculate").click();
     } catch (error) { q("soilStatus").textContent = error.message; }
-  });
+  }
   q("soilSampleDelete").addEventListener("click", () => {
     const selected = q("soilSavedSample").value;
     if (selected === "" || !window.confirm(i18n.t("science.labDeleteConfirm"))) return;
@@ -269,6 +314,7 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       layerButton.disabled = data.mineral_inventory?.status !== "measured_layer"
         || !data.sample_metadata?.lab_number || !data.sample_metadata?.field_id;
       q("soilSampleSave").disabled = false;
+      refreshUpdate();
       q("soilStatus").textContent = t("done");
     } catch (error) { if (soilGate.isCurrent(revision)) { invalidate(); q("soilStatus").textContent = t("invalid") + ": " + error.message; } }
   });

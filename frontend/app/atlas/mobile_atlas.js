@@ -89,7 +89,7 @@ export function mountMobileAtlas({ i18n, landAssessment }) {
     let data;
     try { data=await fetchWorld(target.field.box,"2021",chosen); }
     catch { return "providerUnavailable"; }
-    if (fieldKey(target)!==fieldKey(selectedField()) || fieldGeometryKey(selectedField()?.field)!==fieldGeometryKey(target.field)) return "saveFailed";
+    if (!active||owner!==target||fieldKey(target)!==fieldKey(selectedField()) || fieldGeometryKey(selectedField()?.field)!==fieldGeometryKey(target.field)) return "saveFailed";
     try {
       await saveReport({id:globalThis.crypto.randomUUID(),saved:new Date().toISOString(),field:target.field,data});
       return "saved";
@@ -433,7 +433,7 @@ export function register({ i18n, shell }) {
   onReportsChanged(() => {
     if (visible && !dialog.open) pending = refresh();
   });
-  dialog.addEventListener("close", () => { pending = refresh(land.atlasSelection()); });
+  dialog.addEventListener("close", () => { if(visible) pending = refresh(land.atlasSelection()); });
   i18n.onLocaleChange(() => atlas.refreshLocale());
   async function checkService() {
     probe?.abort();

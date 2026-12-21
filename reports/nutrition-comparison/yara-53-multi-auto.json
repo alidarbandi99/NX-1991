@@ -1,0 +1,330 @@
+{
+  "page": 53,
+  "mode": "multi",
+  "liters": 100000.0,
+  "water": {
+    "Ca": 30.0,
+    "Mg": 14.4,
+    "Na": 57.5,
+    "Cl": 46.2,
+    "CO3": 0.0,
+    "HCO3": 73.2,
+    "SO4": 125.0,
+    "P": 0.01,
+    "K": 2.3,
+    "Fe": 0.012,
+    "Zn": 0.017,
+    "Cu": 0.003,
+    "B": 0.6,
+    "NO3": 17.26453126003984
+  },
+  "carrier": 97000.0,
+  "tanks": {
+    "A": {
+      "liters": 1000.0,
+      "factor": 100.0,
+      "grams": {
+        "Yara Tera CALCINIT": 43000.0
+      }
+    },
+    "B": {
+      "liters": 1000.0,
+      "factor": 100.0,
+      "grams": {
+        "Phygenera Cu-EDTA 15%": 13.0,
+        "Phygenera Mn-EDTA 13%": 84.99999999999999,
+        "Biolchim Eisenchelat Fe EDDHA 6%": 464.99999999999994,
+        "Biolchim Zinkchelat Zn EDTA 15%": 44.00000000000001,
+        "K+S EPSO Top Bittersalz 16-39": 25000.0,
+        "Yara Tera KRISTA K PLUS": 10744.5
+      }
+    },
+    "C": {
+      "liters": 1000.0,
+      "factor": 100.0,
+      "grams": {
+        "Yara Tera KRISTA MAP": 6000.0,
+        "Na2B4O7·10H2O (theoretical)": 96.0,
+        "Yara Tera KRISTA K PLUS": 30255.5
+      }
+    }
+  },
+  "products": {
+    "Phygenera Cu-EDTA 15%": 13.0,
+    "Phygenera Mn-EDTA 13%": 85.0,
+    "Yara Tera KRISTA MAP": 6000.0,
+    "Na2B4O7·10H2O (theoretical)": 96.0,
+    "Biolchim Eisenchelat Fe EDDHA 6%": 465.0,
+    "Biolchim Zinkchelat Zn EDTA 15%": 44.0,
+    "K+S EPSO Top Bittersalz 16-39": 25000.0,
+    "Yara Tera CALCINIT": 43000.0,
+    "Yara Tera KRISTA K PLUS": 41000.0
+  },
+  "findings": [],
+  "balance": {
+    "status": "balanced",
+    "basis": "planned_additive_volume_known_analytical_inventory_before_reactions",
+    "volume_sum_liters": 100000.0,
+    "volume_residual_liters": 0.0,
+    "streams": {
+      "carrier": {
+        "volume_liters": 97000.0,
+        "product_doses": {},
+        "known_elements_mg": {
+          "N_total": 378300.00000000006,
+          "N_NH4": 0.0,
+          "N_NO3": 378300.00000000006,
+          "N_UREA": 0.0,
+          "P": 970.0,
+          "K": 223099.99999999994,
+          "Ca": 2909999.9999999995,
+          "Mg": 1396800.0,
+          "Na": 5577499.999999999,
+          "S": 4047237.166181219,
+          "Cl": 4481400.0,
+          "Fe": 1164.0,
+          "Cu": 291.0,
+          "Zn": 1649.0000000000002,
+          "B": 58200.0,
+          "HCO3": 7100400.0
+        }
+      },
+      "A": {
+        "volume_liters": 1000.0,
+        "product_doses": {
+          "Yara Tera CALCINIT": {
+            "amount": 43000.0,
+            "unit": "g"
+          }
+        },
+        "known_elements_mg": {
+          "N_total": 6664999.999999999,
+          "N_NH4": 473000.00000000006,
+          "N_NO3": 6191999.999999999,
+          "N_UREA": 0.0,
+          "Ca": 7990242.771597828
+        }
+      },
+      "B": {
+        "volume_liters": 1000.0,
+        "product_doses": {
+          "Phygenera Cu-EDTA 15%": {
+            "amount": 13.0,
+            "unit": "g"
+          },
+          "Phygenera Mn-EDTA 13%": {
+            "amount": 84.99999999999999,
+            "unit": "g"
+          },
+          "Biolchim Eisenchelat Fe EDDHA 6%": {
+            "amount": 464.99999999999994,
+            "unit": "g"
+          },
+          "Biolchim Zinkchelat Zn EDTA 15%": {
+            "amount": 44.00000000000001,
+            "unit": "g"
+          },
+          "K+S EPSO Top Bittersalz 16-39": {
+            "amount": 25000.0,
+            "unit": "g"
+          },
+          "Yara Tera KRISTA K PLUS": {
+            "amount": 10744.5,
+            "unit": "g"
+          }
+        },
+        "known_elements_mg": {
+          "N_total": 1450507.5000000002,
+          "N_NH4": 0.0,
+          "N_NO3": 1450507.5000000002,
+          "N_UREA": 0.0,
+          "K": 4102980.4832689287,
+          "Mg": 2412143.5873006424,
+          "S": 3254030.878106296,
+          "Fe": 27899.999999999996,
+          "Mn": 11049.999999999998,
+          "Cu": 1950.0,
+          "Zn": 6600.0
+        }
+      },
+      "C": {
+        "volume_liters": 1000.0,
+        "product_doses": {
+          "Yara Tera KRISTA MAP": {
+            "amount": 6000.0,
+            "unit": "g"
+          },
+          "Na2B4O7·10H2O (theoretical)": {
+            "amount": 96.0,
+            "unit": "g"
+          },
+          "Yara Tera KRISTA K PLUS": {
+            "amount": 30255.5,
+            "unit": "g"
+          }
+        },
+        "known_elements_mg": {
+          "N_total": 4804492.500000001,
+          "N_NH4": 720000.0,
+          "N_NO3": 4084492.5000000005,
+          "N_UREA": 0.0,
+          "P": 1597299.9153894654,
+          "K": 11553606.590492167,
+          "Na": 11574.155549099298,
+          "B": 10885.554710648452
+        }
+      }
+    },
+    "product_dose_residuals": {
+      "Phygenera Cu-EDTA 15%": 0.0,
+      "Phygenera Mn-EDTA 13%": -1.4210854715202004e-14,
+      "Yara Tera KRISTA MAP": 0.0,
+      "Na2B4O7·10H2O (theoretical)": 0.0,
+      "Biolchim Eisenchelat Fe EDDHA 6%": -5.684341886080802e-14,
+      "Biolchim Zinkchelat Zn EDTA 15%": 7.105427357601002e-15,
+      "K+S EPSO Top Bittersalz 16-39": 0.0,
+      "Yara Tera CALCINIT": 0.0,
+      "Yara Tera KRISTA K PLUS": 0.0
+    },
+    "elements": {
+      "B": {
+        "known_sum_mg": 69085.55471064846,
+        "known_sum_mg_per_l": 0.6908555471064846,
+        "residual_mg_per_l": 1.1102230246251565e-16,
+        "verified_mg_per_l": 0.6908555471064844,
+        "balanced": true
+      },
+      "Ca": {
+        "known_sum_mg": 10900242.771597827,
+        "known_sum_mg_per_l": 109.00242771597827,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": 109.00242771597827,
+        "balanced": true
+      },
+      "Cl": {
+        "known_sum_mg": 4481400.0,
+        "known_sum_mg_per_l": 44.814,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": 44.814,
+        "balanced": true
+      },
+      "Cu": {
+        "known_sum_mg": 2241.0,
+        "known_sum_mg_per_l": 0.02241,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": 0.02241,
+        "balanced": true
+      },
+      "Fe": {
+        "known_sum_mg": 29063.999999999996,
+        "known_sum_mg_per_l": 0.29063999999999995,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": 0.29063999999999995,
+        "balanced": true
+      },
+      "HCO3": {
+        "known_sum_mg": 7100400.0,
+        "known_sum_mg_per_l": 71.004,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": 71.004,
+        "balanced": true
+      },
+      "K": {
+        "known_sum_mg": 15879687.073761094,
+        "known_sum_mg_per_l": 158.79687073761093,
+        "residual_mg_per_l": -2.842170943040401e-14,
+        "verified_mg_per_l": 158.79687073761096,
+        "balanced": true
+      },
+      "Mg": {
+        "known_sum_mg": 3808943.5873006424,
+        "known_sum_mg_per_l": 38.08943587300642,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": 38.08943587300642,
+        "balanced": true
+      },
+      "Mn": {
+        "known_sum_mg": 11049.999999999998,
+        "known_sum_mg_per_l": 0.11049999999999999,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": null,
+        "balanced": true
+      },
+      "Mo": {
+        "known_sum_mg": 0.0,
+        "known_sum_mg_per_l": 0.0,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": null,
+        "balanced": true
+      },
+      "N_NH4": {
+        "known_sum_mg": 1193000.0,
+        "known_sum_mg_per_l": 11.93,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": null,
+        "balanced": true
+      },
+      "N_NO3": {
+        "known_sum_mg": 12105300.0,
+        "known_sum_mg_per_l": 121.053,
+        "residual_mg_per_l": 4.263256414560601e-14,
+        "verified_mg_per_l": 121.05299999999995,
+        "balanced": true
+      },
+      "N_UREA": {
+        "known_sum_mg": 0.0,
+        "known_sum_mg_per_l": 0.0,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": null,
+        "balanced": true
+      },
+      "N_total": {
+        "known_sum_mg": 13298300.0,
+        "known_sum_mg_per_l": 132.983,
+        "residual_mg_per_l": 5.684341886080802e-14,
+        "verified_mg_per_l": null,
+        "balanced": true
+      },
+      "Na": {
+        "known_sum_mg": 5589074.155549099,
+        "known_sum_mg_per_l": 55.89074155549099,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": 55.89074155549099,
+        "balanced": true
+      },
+      "P": {
+        "known_sum_mg": 1598269.9153894654,
+        "known_sum_mg_per_l": 15.982699153894654,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": 15.982699153894654,
+        "balanced": true
+      },
+      "S": {
+        "known_sum_mg": 7301268.044287515,
+        "known_sum_mg_per_l": 73.01268044287515,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": 73.01268044287515,
+        "balanced": true
+      },
+      "Si": {
+        "known_sum_mg": 0.0,
+        "known_sum_mg_per_l": 0.0,
+        "residual_mg_per_l": 0.0,
+        "verified_mg_per_l": null,
+        "balanced": true
+      },
+      "Zn": {
+        "known_sum_mg": 8249.0,
+        "known_sum_mg_per_l": 0.08249,
+        "residual_mg_per_l": -1.3877787807814457e-17,
+        "verified_mg_per_l": 0.08249000000000001,
+        "balanced": true
+      }
+    },
+    "physical_approval": false
+  },
+  "target": null,
+  "solver": null,
+  "reconciliation": null,
+  "application": null
+}

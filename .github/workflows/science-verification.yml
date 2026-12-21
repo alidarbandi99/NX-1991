@@ -5,14 +5,14 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/science-verification.yml'
-      - 'src/horticalc/water_lab/**'
-      - 'src/horticalc/soil/**'
-      - 'frontend/app/water/**'
-      - 'frontend/app/soil/**'
-      - 'frontend/i18n/water/**'
-      - 'frontend/i18n/soil/**'
-      - 'reports/tests/archived-suite/water-lab/**'
-      - 'reports/tests/archived-suite/soil/**'
+      - 'frontend/app/**'
+      - 'frontend/runtime/**'
+      - 'frontend/i18n/**'
+      - 'api/**'
+      - 'src/horticalc/**'
+      - 'scripts/climate/**'
+      - 'reports/mission-to-zero/climate-chat.test.mjs'
+      - 'reports/tests/archived-suite/**'
 permissions:
   contents: read
 jobs:
@@ -48,7 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "${{ matrix.group }}" == climate-ai ]]; then
-            files=(tests/frontend/climate_model.test.mjs)
+            files=(tests/frontend/climate_model.test.mjs reports/mission-to-zero/climate-chat.test.mjs)
           else
             mapfile -t files < <(find tests/frontend -name '*.test.mjs' ! -name climate_model.test.mjs | sort)
           fi

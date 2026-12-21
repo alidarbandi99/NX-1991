@@ -44,3 +44,43 @@ export function byteSequence() {
     blob(type) { return new Blob(chunks, { type }); },
   };
 }
+
+// File handling only. The caller validates and applies its own versioned document.
+export function bindJsonTransfer(anchor,{i18n,filename,importKey,exportKey,read,receive,version,failed}) {
+  const button=(key)=>{
+    const node=document.createElement("button");
+    node.type="button";
+    node.className=anchor.className;
+    node.dataset.i18n=key;
+    node.textContent=i18n.t(key);
+    return node;
+  };
+  const upload=button(importKey),save=button(exportKey);
+  const input=document.createElement("input");
+  input.type="file";
+  input.accept=".json,application/json";
+  input.hidden=true;
+  anchor.after(upload,save,input);
+  let generation=0;
+  upload.onclick=()=>input.click();
+  save.onclick=()=>{
+    try {
+      const doc=read();
+      if(!doc)throw Error("missing");
+      downloadJson(doc,filename,{attach:true});
+    }catch{failed();}
+  };
+  input.onchange=async()=>{
+    const file=input.files[0];
+    if(!file)return;
+    const token=++generation,revision=version();
+    const current=()=>token===generation&&revision===version()&&anchor.isConnected;
+    try{
+      if(file.size>1048576)throw Error("size");
+      const doc=JSON.parse(await file.text());
+      if(current())await receive(doc,current);
+    }catch{if(current())failed();}
+    finally{if(token===generation)input.value="";}
+  };
+  return save;
+}

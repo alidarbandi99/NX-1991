@@ -18,9 +18,10 @@ export function setClimateModuleView(doc, mode, detail) {
   const active = mode === "climate";
   doc.getElementById("climateModule").hidden = !active;
   const overview = doc.getElementById("climateV4");
-  overview.classList.toggle("is-hidden", !active);
-  overview.hidden = active && detail !== "overview";
-  doc.getElementById("climateDetailPanel").hidden = !active || detail === "overview";
+  const showOverview = active && (!detail || detail === "overview");
+  overview.classList.toggle("is-hidden", !showOverview);
+  overview.hidden = !showOverview;
+  doc.getElementById("climateDetailPanel").hidden = !active || showOverview;
 }
 
 export const workspaceRoutes = { climate: ["climate", "climate-overview", climateDetailKeys, { label: "contextTools.climate", tab: "climate", top: true }] };

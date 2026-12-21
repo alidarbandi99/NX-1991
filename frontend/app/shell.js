@@ -110,13 +110,18 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     }
   }
 
+  let loaderTimer;
   function setWorkspaceLoading(loading) {
+    clearTimeout(loaderTimer);
     const status = qs("#appStartup strong");
     if (loading) {
       shell.setAttribute("aria-busy", "true");
       if (status) status.textContent = i18n.t("status.loadingData");
     } else shell.removeAttribute("aria-busy");
-    document.documentElement.toggleAttribute("data-workspace-loading", loading);
+    if (!loading) document.documentElement.removeAttribute("data-workspace-loading");
+    else loaderTimer = setTimeout(() => {
+      if (shell.getAttribute("aria-busy") === "true") document.documentElement.setAttribute("data-workspace-loading", "");
+    }, 160);
   }
 
   function back(fallback = homeView) {

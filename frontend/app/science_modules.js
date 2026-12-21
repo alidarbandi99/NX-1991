@@ -167,6 +167,11 @@ export async function mountDiscoveredWorkspaces(domains) {
   for (const result of results) {
     if (result.status !== "fulfilled") continue;
     const { name, content } = result.value;
+    // Another request may have installed the same owner while markup was in flight.
+    if (mountedOwners.has(name)) {
+      result.value.duplicate = true;
+      continue;
+    }
     const contributions = document.createDocumentFragment();
     for (const template of [...content.querySelectorAll("template[data-owner-target], template[data-owner-context-tool]")]) {
       contributions.append(template);
@@ -180,7 +185,7 @@ export async function mountDiscoveredWorkspaces(domains) {
     stub?.remove();
   }
   for (const result of results) {
-    if (result.status === "fulfilled") {
+    if (result.status === "fulfilled" && !result.value.duplicate) {
       installContributions(result.value.contributions, previewOwners.has(result.value.name));
     }
   }
@@ -211,7 +216,8 @@ export async function discoverWorkspaces(domains, context, onError) {
   const declarations = Array.from(document.querySelectorAll(
     "[data-module-name][data-module-entry][data-module-services][data-module-route-entry]"
   ));
-  return Promise.allSettled(declarations.map(async node => {
+  const unique = new Map(declarations.map(node => [node.dataset.moduleName, node]));
+  return Promise.allSettled([...unique.values()].map(async node => {
     const { moduleName: name, moduleEntry: entry, moduleRouteEntry: routeEntry,
       moduleServices, moduleHome } = node.dataset;
     if (domains && !domains.includes(name)) return null;
@@ -237,7 +243,10 @@ export async function discoverWorkspaces(domains, context, onError) {
       eager: moduleHome === "true",
       bootstrap() {
         if (typeof startEnvironment !== "function") return;
-        return bootstrapping ??= Promise.resolve().then(() => startEnvironment(scoped));
+        return bootstrapping ??= Promise.resolve().then(() => startEnvironment(scoped)).catch(error => {
+          bootstrapping = undefined;
+          throw error;
+        });
       },
       get prepared() { return Boolean(controller); },
       get ready() { return ready; },

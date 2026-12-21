@@ -98,7 +98,8 @@ export async function readClimateDayV1(api, {day, zone, station = ""}, unavailab
         Number.isFinite(r.rh_percent) && r.rh_percent >= 0 && r.rh_percent <= 100;
       }))
     throw new TypeError(unavailable);
-  return data;
+  // Journal endpoints can return newest-first. Keep all measurements, including ties.
+  return {...data,entries:[...data.entries].sort((a,b)=>Date.parse(a.reading.timestamp)-Date.parse(b.reading.timestamp))};
 }
 
 export function climateVpdStatusV1(leafVpd, target) {

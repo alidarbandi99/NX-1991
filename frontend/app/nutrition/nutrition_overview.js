@@ -234,7 +234,11 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
           if (revision !== reportRevision || panel.hidden || solver.lastResult !== result) return;
           if (!report?.document) { output.textContent=t("noResult"); return; }
           const estimate=irrigation.section();
-          if(estimate&&!result.delivery_plan?.delivery?.irrigation_acid)report.document.sections.unshift(estimate);
+          const delivery=result.delivery_plan?.delivery;
+          const directTreatment=delivery?.manual_ph?.direct?.water_treatment;
+          if(estimate&&!delivery?.irrigation_acid&&!directTreatment&&
+              !report.document.sections.some(section=>section.key===estimate.key))
+            report.document.sections.unshift(estimate);
           renderFarmerDocument(output,report.document,i18n.getLocale());
           const text=farmerDocumentText(report.document);
           const current = () => revision === reportRevision && !panel.hidden && solver.lastResult === result;

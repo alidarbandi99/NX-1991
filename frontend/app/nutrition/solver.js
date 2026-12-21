@@ -415,10 +415,11 @@ async function copySolverResultsToClipboard() {
   }
 
   try {
+    const result = lastSolveResult;
     const text = await buildSolverClipboardText();
-    if (text === null) return;
+    if (!text || result !== lastSolveResult) return;
     await notifications.copyText(text);
-    notifications.setCopySolverStatus(t("status.copied"));
+    if (result === lastSolveResult) notifications.setCopySolverStatus(t("status.copied"));
   } catch (error) {
     notifications.reportError(error, t("errors.copyFailed"));
     notifications.setCopySolverStatus(t("status.copyFailed"));
@@ -468,7 +469,7 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
     const reportContext=currentReportContext();
     const { data, payload } = await solveRecipe(deliverySettings, balanceFarmerDraft);
     if (!solveRequests.isCurrent(version)) return;
-    if (!await refreshAutoAcidCatalogue(data,version)) return;
+    if (!await refreshAutoAcidCatalogue(data,version) || !solveRequests.isCurrent(version)) return;
     lastSolveRequest = payload;
     lastReportContext=reportContext;
     renderSolverResults(data);

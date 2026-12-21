@@ -70,6 +70,6 @@ export function localInference(file,request,signal,progress=()=>{},partial=()=>{
       const item=request.items.find(x=>x.id===data.choice);
       finish({item,model:data.model},item?null:data.error||"fallback");
     };
-    try{worker.postMessage({file:reused?undefined:file,choices:request.choices,prompt:request.prompt,chat:request.chat,verifyOnly:request.verifyOnly});}catch{stop();}
+    try{worker.postMessage({file:reused?undefined:file,choices:request.choices,prompt:request.prompt,shorter:request.shorter,chat:request.chat,verifyOnly:request.verifyOnly});}catch{stop();}
   });
 }

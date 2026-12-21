@@ -1,6 +1,6 @@
 // Explicit build-time selection: desktop remains HTTP, packaged apps always local.
 const local = globalThis.document?.querySelector('meta[name="horticalc-runtime"]')?.content === "local";
-let transport;
+let transport, lockHeld = false;
 let counter = 0;
 const pending = new Map();
 
@@ -21,7 +21,7 @@ async function acquireWebLock() {
 async function prepare() {
   const native = window.Capacitor?.isNativePlatform?.() === true;
   if (!native) {
-    await acquireWebLock();
+    if (!lockHeld) { await acquireWebLock(); lockHeld = true; }
     if (!navigator.serviceWorker) throw new Error("Offline installation requires a service worker.");
     const registration = await navigator.serviceWorker.register(new URL("../offline-sw.js", import.meta.url));
     // An update waits for the current clients to close. Let those clients
@@ -54,24 +54,42 @@ async function prepare() {
     if (data.error) request.reject(new Error(data.error));
     else request.resolve(data.response);
   };
-  worker.onerror = (error) => {
+  worker.onmessageerror = worker.onerror = (error) => {
     failure = new Error(error.message || "Local Python worker stopped.");
     for (const request of pending.values()) request.reject(failure);
     pending.clear();
     worker.terminate();
+    transport = undefined;
   };
   return (method, path, body) => new Promise((resolve, reject) => {
     if (failure) return reject(failure);
     const id = ++counter;
     pending.set(id, { resolve, reject });
-    worker.postMessage({ id, method, path, body });
+    try { worker.postMessage({ id, method, path, body }); }
+    catch (error) { pending.delete(id); reject(error); }
+  });
+}
+
+// Stop waiting promptly even during local engine startup. A dispatched
+// operation may still finish in Python, so cancellation never triggers replay.
+function waitForLocal(task, signal) {
+  if (!signal) return task;
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+    signal.addEventListener("abort", abort, { once: true });
+    task.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+    if (signal.aborted) abort();
   });
 }
 
 async function requestLocal(url, options) {
-  transport ||= prepare();
-  const send = await transport;
-  const response = await send(options.method || "GET", url, options.body || "");
+  const { signal } = options;
+  if (signal?.aborted) throw signal.reason ?? new DOMException("Aborted", "AbortError");
+  transport ||= prepare().catch(error => { transport = undefined; throw error; });
+  const send = await waitForLocal(transport, signal);
+  if (signal?.aborted) throw signal.reason ?? new DOMException("Aborted", "AbortError");
+  const response = await waitForLocal(send(options.method || "GET", url, options.body || ""), signal);
+  if (signal?.aborted) throw signal.reason ?? new DOMException("Aborted", "AbortError");
   return new globalThis.Response(response.body || null, {
     status: response.status,
     headers: { "Content-Type": "application/json" },

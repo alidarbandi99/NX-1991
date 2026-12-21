@@ -500,13 +500,26 @@ function renderFertilizerEditor() {
   applyFertilizerEditorFilter();
 }
 
+let catalogBusy = false;
+let requiresReload = false;
+function updateCatalogControls(busy) {
+  catalogBusy = busy;
+  fertEditorLoadButton.disabled = busy;
+  for (const button of [fertEditorSaveButton, fertEditorAddRowButton, fertEditorDeleteRowButton, labelSave]) {
+    button.disabled = busy || requiresReload;
+  }
+  fertilizerEditorTableWrap.inert = busy || requiresReload;
+}
+
 async function refreshFertilizerCatalog() {
   const refreshedFertilizers = await api.fetchFertilizers(t("errors.loadFertilizers"));
   setFertilizerEditorData(refreshedFertilizers);
   onCatalogChange(refreshedFertilizers);
+  requiresReload = false;
 }
 
 async function saveFertilizerEditor(extra = null) {
+  if (catalogBusy || requiresReload) return false;
   const payload = [];
   const seen = new Set();
   for (let index = 0; index < fertilizerEditorRows.length; index += 1) {
@@ -562,20 +575,35 @@ async function saveFertilizerEditor(extra = null) {
     });
   }
   if (extra) payload.push(extra);
+  updateCatalogControls(true);
   try {
     await api.putFertilizers(payload, t("errors.saveFailed"));
-    await refreshFertilizerCatalog();
+    // A confirmed write must never be resubmitted from the pre-write table.
+    requiresReload = true;
+    try {
+      await refreshFertilizerCatalog();
+    } catch (error) {
+      notifications.reportError(null, t("editor.savedReloadFailed"));
+      console.error("Fertilizer catalog refresh failed after save", error);
+    }
     return true;
   } catch (error) {
     notifications.reportError(error, t("errors.saveFailed"));
+    return false;
+  } finally {
+    updateCatalogControls(false);
   }
 }
 
 async function reloadFertilizerEditor() {
+  if (catalogBusy) return;
+  updateCatalogControls(true);
   try {
     await refreshFertilizerCatalog();
   } catch (error) {
-      notifications.reportError(error, t("errors.loadFertilizers"));
+    notifications.reportError(error, t("errors.loadFertilizers"));
+  } finally {
+    updateCatalogControls(false);
   }
 }
 
@@ -727,7 +755,7 @@ async function saveLabelProduct() {
       return true;
     }
   } finally {
-    labelSave.disabled = false;
+    labelSave.disabled = catalogBusy || requiresReload;
   }
 }
 

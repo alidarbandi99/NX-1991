@@ -2,8 +2,8 @@ import { workspaceRoutes } from "./routes.js";
 import "../../i18n/dashboard/i18n_register.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { svgNode } from "../graphics.js";
-import { formatFixedDecimal, numberFormatter } from "../formatting.js";
-import { dateFormatter, localDateTime, localTimestamp } from "../civil_day.js";
+import { numberFormatter } from "../formatting.js";
+import { dateFormatter, formatRecordedDay, localDateTime, localTimestamp } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
 import { bindSwipe } from "../gestures.js";
 import * as journal from "./dashboard_api.js";
@@ -39,9 +39,19 @@ export function register({ i18n, shell }) {
   const fieldDialog = q("dashboardFieldLog");
   let selectedMenu = "";
 
+  const displayFormats = new Map();
+  function displayFormat(digits, minimum = 0) {
+    const locale = i18n.getLocale();
+    const key = [locale, digits, minimum].join("/");
+    if (!displayFormats.has(key)) displayFormats.set(key, numberFormatter(locale, {
+      minimumFractionDigits: minimum, maximumFractionDigits: digits,
+    }));
+    return displayFormats.get(key);
+  }
+
   function formatted(value, digits = 1) {
     return Number.isFinite(value)
-      ? numberFormatter(i18n.getLocale(), { maximumFractionDigits: digits }).format(value)
+      ? displayFormat(digits).format(value)
       : "—";
   }
 
@@ -91,7 +101,7 @@ export function register({ i18n, shell }) {
     const air = measured?.air_temp_c;
     const humidity = measured?.rh_percent;
     const stamp = q("dashboardClimateTime");
-    const timestamp = new Date(measured?.timestamp);
+    const timestamp = new Date(measured?.timestamp ?? NaN);
     stamp.title = [measured?.zone_id, measured?.station_id, reading?.source].filter(Boolean).join(" · ");
     stamp.hidden = !Number.isFinite(timestamp.getTime());
     if (!stamp.hidden) {
@@ -221,8 +231,13 @@ export function register({ i18n, shell }) {
       row.append(text, remove); root.append(row);
     });
   }
+  function setMessage(node, key) {
+    if (key) node.dataset.i18n = key;
+    else delete node.dataset.i18n;
+    node.textContent = key ? i18n.t(key) : "";
+  }
   function showSaveStatus(success) {
-    q("dashboardFieldLogStatus").textContent = success ? t("recordSaved") : i18n.t("errors.saveFailed");
+    setMessage(q("dashboardFieldLogStatus"), success ? "home.recordSaved" : "errors.saveFailed");
   }
   q("dashboardPlantingForm").addEventListener("submit", event => {
     event.preventDefault();
@@ -235,7 +250,7 @@ export function register({ i18n, shell }) {
   q("dashboardIrrigationForm").addEventListener("submit", event => {
     event.preventDefault();
     const entry = irrigationEntry(q("dashboardIrrigationTime").value, q("dashboardIrrigationVolume").valueAsNumber);
-    if (!entry) { q("dashboardFieldLogStatus").textContent = i18n.t("science.invalid"); return; }
+    if (!entry) { setMessage(q("dashboardFieldLogStatus"), "science.invalid"); return; }
     saveLog(id => journal.recordIrrigation(id, entry), () => {
       q("dashboardIrrigationVolume").value = "";
       if (fieldDialog.dataset.navigationKey === "irrigation") fieldDialog.close();
@@ -287,7 +302,7 @@ export function register({ i18n, shell }) {
     const box = record?.field?.box;
     coords.dir = box ? "ltr" : "";
     coords.textContent = box
-      ? formatFixedDecimal(((box[1] + box[3]) / 2), 4) + ", " + formatFixedDecimal(((box[0] + box[2]) / 2), 4)
+      ? [1, 0].map(i => displayFormat(4, 4).format((box[i] + box[i + 2]) / 2)).join(", ")
       : "—";
   }
 
@@ -296,8 +311,10 @@ export function register({ i18n, shell }) {
     q("dashboardPlot").textContent = mapRecord?.field?.name || "—";
     displayValue("dashboardArea", mapRecord?.field?.area_ha, "ha", 2);
     q("dashboardNdvi").textContent = formatted(mapRecord?.ndvi, 2);
-    q("dashboardNdvi").title=mapRecord?.date||"";
-    if(mapRecord?.date)q("dashboardMapKind").textContent+=" · NDVI "+dateFormatter(i18n.getLocale(),{dateStyle:"short"}).format(new Date(mapRecord.date));
+    const observed = mapRecord?.date;
+    const day = observed ? formatRecordedDay(observed, i18n.getLocale()) : "—";
+    q("dashboardNdvi").title = day === "—" ? "" : day;
+    if (day !== "—") q("dashboardMapKind").textContent += " · NDVI " + day;
     updateFieldLog();
   }
 
@@ -373,7 +390,7 @@ export function register({ i18n, shell }) {
       if (journalError) {
         const warning = document.createElement("p");
         warning.setAttribute("role","alert");
-        warning.textContent = i18n.t("errors.archiveUnreadable");
+        setMessage(warning, "errors.archiveUnreadable");
         warning.title = journalError.name;
         bank.append(warning);
       }
@@ -385,7 +402,10 @@ export function register({ i18n, shell }) {
         bank.append(button);
       }
       const add = document.createElement("button");
-      add.type = "button"; add.className = "dash-menu-item"; add.textContent = "+ " + t("chooseField");
+      add.type = "button"; add.className = "dash-menu-item"; add.textContent = "+ ";
+      const caption = document.createElement("span");
+      setMessage(caption, "home.chooseField");
+      add.append(caption);
       add.addEventListener("click", async () => {
         const name = window.prompt(t("chooseField"))?.trim();
         if (!name) return;
@@ -402,7 +422,9 @@ export function register({ i18n, shell }) {
       });
       bank.append(add);
       const upload=document.createElement("input"),label=document.createElement("label"),status=document.createElement("p");
-      upload.type="file";upload.accept=".json,application/json";label.textContent=t("importSnapshot");
+      upload.type="file";upload.accept=".json,application/json";const uploadCaption=document.createElement("span");
+      setMessage(uploadCaption, "home.importSnapshot");
+      label.append(uploadCaption);
       label.className="dash-menu-item";label.append(upload);status.setAttribute("role","status");
       bank.append(label,status);
       upload.onchange=async()=>{
@@ -427,7 +449,7 @@ export function register({ i18n, shell }) {
             });
           }
           logs=loadFields();selectField(key);menu.close();
-        }catch{if(active())status.textContent=t("invalidSnapshot");}
+        }catch{if(active())setMessage(status, "home.invalidSnapshot");}
         finally{if(upload.files[0]===file)upload.value="";}
       };
     }
@@ -450,7 +472,7 @@ export function register({ i18n, shell }) {
     if (chooseField) { chooseField.dataset.dashboardRoute = "home-field"; delete chooseField.dataset.routeView; chooseField.dataset.routeOwner = "dashboard"; }
     updateFieldLog();
     q("dashboardIrrigationTime").value = localDateTime();
-    q("dashboardFieldLogStatus").textContent = "";
+    setMessage(q("dashboardFieldLogStatus"), null);
   }
   fieldDialog.addEventListener("agrinest:dialog-replay", event => { prepareFieldDialog(event.detail); });
   document.addEventListener("click", event => {
@@ -479,10 +501,12 @@ export function register({ i18n, shell }) {
   });
   function onLocaleChange() {
     q("dashboardLocaleCode").textContent = i18n.getLocale().toUpperCase();
-    updateClimate();
+    const planting = q("dashboardPlantingDate");
+    const draft = planting.value;
     updateCalculation();
     updateTissue();
     updateMap();
+    if (fieldDialog.open) planting.value = draft;
     if (!q("dashboardSearchField").hidden) filterMobileModules();
     if (menu.open) {
       q("dashboardMenuTitle").textContent = i18n.t(menuTitles[selectedMenu]);
@@ -492,13 +516,14 @@ export function register({ i18n, shell }) {
   mapImage.addEventListener("error", () => {
     if (q("dashboardMap").dataset.mapKind === "field") showMap(mapRecord, "");
   });
+  q("dashboardLocaleCode").textContent = i18n.getLocale().toUpperCase();
   i18n.onLocaleChange(onLocaleChange);
   updateClimate();
   updateLabMetrics();
   refreshFields();
   updateHistory([]);
   updateCalculation();
-  const mobileHome = mountHomeV3({ i18n, getReading: () => reading, getFieldLog: currentLog,
+  const mobileHome = mountHomeV3({ i18n, formatted, getReading: () => reading, getFieldLog: currentLog,
     getLabEvidence: () => ({ water: waterSample, soil: soilSample, tissue: tissueReport }) });
   return {
     routes: workspaceRoutes,

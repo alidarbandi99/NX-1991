@@ -1,10 +1,11 @@
+import { bindCopyButton } from "../notifications.js";
 import { workspaceRoutes } from "./routes.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { numberFormatter } from "../formatting.js";
 import { waterSamples } from "./archive.js";
 import { createWaterLabMeasurements, resetWaterMeasurements } from "./water_lab_measurements.js";
 import { createWaterLabHistory } from "./water_lab_history.js";
-import { downloadBlob, downloadText, downloadJson } from "../download.js";
+import { bindJsonTransfer, downloadBlob, downloadText, downloadJson } from "../download.js";
 import { workspaceHelp } from "../workspace_help.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 import { stiffChart, piperChart, usslChart } from "./water_lab_charts.js";
@@ -43,6 +44,7 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
       mg_per_l: report.dissolved_mg_per_l, kh_dkh: report.carbonate_hardness_dkh,
     }, "water-assay.json");
   });
+  const copyButton=bindCopyButton(saveText,i18n,()=>waterText(output),()=>gate.current(),q("Status"));
   saveText.addEventListener("click", () => {
     if (!saveText.disabled) downloadText(waterText(output), "agrinest-nutrilab-waterLab-report.txt");
   });
@@ -366,7 +368,10 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
 
   const { renderHistoryTrend, renderHistory } = createWaterLabHistory({ q, t, tr, i18n, node, display, compact, icon, addTable, sampleOptions, getSamples: () => samples });
   function persist(next, selected) {
-    if (unreadable || !waterSamples.tryWrite(next)) {
+    let unchanged=false;
+    try{unchanged=JSON.stringify(waterSamples.read())===JSON.stringify(samples);}
+    catch{unreadable=true;}
+    if (!unchanged || unreadable || !waterSamples.tryWrite(next)) {
       q("Status").textContent = i18n.t("errors.saveFailed");
       return;
     }
@@ -406,7 +411,7 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     report = undefined;
     lastInput = undefined;
     output.replaceChildren();
-    saveText.disabled = printDocument.disabled = true;
+    sampleExport.disabled = copyButton.disabled = saveText.disabled = printDocument.disabled = true;
     jsonButton.disabled=true; q("ReportPdf").disabled=true;renderPanels();
     q("Status").textContent = "";
     q("Save").disabled = true;
@@ -455,7 +460,7 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
       guidance:guidance(true),
     });
     renderPanels();
-    saveText.disabled = printDocument.disabled = false;
+    sampleExport.disabled = copyButton.disabled = saveText.disabled = printDocument.disabled = false;
     jsonButton.disabled = !report?.dissolved_mg_per_l; q("ReportPdf").disabled = false;
     q("Save").disabled = false;syncCommands();
   }
@@ -561,9 +566,43 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     }
     const next=saveSample(samples,lastInput);persist(next,String(next.findIndex(s=>s.id===lastInput.id)));
   });
-  q("Load").addEventListener("click", () => {
-    const sample = samples[q("Samples").value];
+  const sampleExport=bindJsonTransfer(q("Load"),{
+    i18n,filename:"water-sample.json",
+    importKey:"science.labImportFile",exportKey:"science.labExportFile",
+    version:()=>JSON.stringify([gate.current(), q("Samples").value]),
+    read:()=>lastInput&&{schema:"agrinest.water.sample.v1",sample:lastInput},
+    failed:()=>{q("Status").textContent=t("interpretError");},
+    async receive(doc,current){
+      const s=doc?.sample;
+      if(doc?.schema!=="agrinest.water.sample.v1"||!schema||!schema.uses.includes(s?.use)||
+        !s.measurements||typeof s.measurements!=="object"||Array.isArray(s.measurements)||
+        !Object.keys(s.measurements).length)throw Error();
+      const measurements={},units={};
+      for(const [key,value] of Object.entries(s.measurements)){
+        const field=fields.get(key);
+        if(!field)throw Error();
+        const raw=s.reported_measurements?.[key];
+        const unit=raw?.unit??schema.measurements[key];
+        if(unit!==schema.measurements[key]&&!(field.unitSelect&&unit==="meq/L"))throw Error();
+        measurements[key]=raw?.value??value;
+        if(field.unitSelect)units[key]=unit;
+      }
+      for(const key of ["name","labNumber","labName","fieldName","source","date"]){
+        if(s[key]!=null&&(typeof s[key]!=="string"||s[key].length>256))throw Error();
+      }
+      const checked=await api.postJson("/water-test/diagnose",{measurements,units,use:s.use},t("interpretError"));
+      if(!current())return;
+      // Only restore values and units actually verified by the private API.
+      loadSample({...s,name:s.name??"",id:sampleId(),
+        measurements:Object.fromEntries(checked.measurements.map(row=>[row.key,row.value])),
+        reported_measurements:checked.reported_measurements});
+    }
+  });
+  sampleExport.disabled=true;
+  q("Load").addEventListener("click", () => loadSample(samples[q("Samples").value]));
+  function loadSample(sample){
     if (!schema || !sample) return;
+    invalidate();
     showTab("analysis");
     refreshMeasurementGroups(null);
     activeId=sample.id;q("SampleId").value=activeId;
@@ -578,7 +617,7 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     }
     sampleDraft?.save();
     q("Form").requestSubmit();
-  });
+  }
   q("Delete").addEventListener("click", () => {
     const index = q("Samples").value;
     if (index !== "") persist(samples.filter((_, position) => String(position) !== index), "");

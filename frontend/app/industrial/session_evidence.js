@@ -52,8 +52,10 @@ export function sessionEvidence({api,i18n,textElement,getProfile}){
     const token=generation,src=file.files[0];
     if(!src)return;
     if(src.size>input.maxLength)return reject();
+    run.disabled=true;
     try{const json=await src.text();if(token===generation)input.value=json;}
     catch{if(token===generation)reject();}
+    finally{if(token===generation)run.disabled=false;}
   };
   run.onclick=async()=>{
     close();run.disabled=true;
@@ -119,7 +121,12 @@ export function sessionEvidence({api,i18n,textElement,getProfile}){
         const current=()=>token===generation&&panel.open&&panel.isConnected&&
           request.issued_at_s<=Date.now()/1000&&Date.now()/1000<request.expires_at_s&&
           JSON.stringify(getProfile())===JSON.stringify(profile);
-        if(current())output.append(...receiptProbeControls({report:latest,profile,api,textElement,current,t}));
+        const onOutcome=message=>{
+          if(token!==generation||!reportText)return;
+          reportText+="\n"+new Date().toISOString()+" · "+message;
+          actions.refresh();
+        };
+        if(current())output.append(...receiptProbeControls({report:latest,profile,api,textElement,current,t,onOutcome}));
       }
       acid.update(feedback??null);acid.panel.open=!!feedback;actions.refresh();
     }catch(error){if(token===generation){reject();output.title=error.message;}}

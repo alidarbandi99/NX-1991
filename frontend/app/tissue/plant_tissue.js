@@ -8,7 +8,7 @@ import { tissueProfiles, tissueDiagnoses } from "./archive.js";
 import { byId as q } from "../element_lookup.js";
 import { createTissueRequest } from "./tissue_request.js";
 import { createTissueReport, bindTissueOutput } from "./tissue_report.js";
-import { downloadBlob, downloadJson } from "../download.js";
+import { bindJsonTransfer, downloadBlob, downloadJson } from "../download.js";
 import { storageGet, storageSet } from "../storage.js";
 import { mountTissueMobile } from "./tissue_mobile.js";
 import { tissueSampleSummary, tissueChartModel } from "./tissue_visuals.js";
@@ -119,7 +119,8 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
 
   function status(message) { q("tissueStatus").textContent = message; }
   function invalidate() {
-    q("tissueDiagnosisSave").disabled = true;
+    sampleExport.disabled=true;
+    q("tissueDiagnosisUpdate").disabled = q("tissueDiagnosisSave").disabled = true;
     analysisGate.invalidate();
     profileSaveGate.invalidate();
     farmerReport.clear();
@@ -210,7 +211,8 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
   });
   async function calculate() {
     if (!opened) return null;
-    q("tissueDiagnosisSave").disabled = true;
+    sampleExport.disabled=true;
+    q("tissueDiagnosisUpdate").disabled = q("tissueDiagnosisSave").disabled = true;
     const version = analysisGate.reserve();
     profileSaveGate.invalidate();
     farmerReport.clear();
@@ -230,6 +232,7 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
       resultInput = input;
       if (data.rows) {
         renderDiagnosis(data);
+        sampleExport.disabled=false;
         refreshOverview();
 
         q("tissueDiagnosisSave").disabled = false;
@@ -253,6 +256,7 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
     }
   }
   function persist(next) {
+    if(JSON.stringify(tissueProfiles.read())!==JSON.stringify(custom))throw Error(i18n.t("errors.saveFailed"));
     tissueProfiles.write(next);
     custom = next;
   }
@@ -350,6 +354,7 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
     refreshHistory();
   }
   function writeDiagnoses(next) {
+    if(JSON.stringify(tissueDiagnoses.read())!==JSON.stringify(savedDiagnoses))throw Error(i18n.t("errors.saveFailed"));
     tissueDiagnoses.write(next);
     savedDiagnoses = next;
   }
@@ -375,17 +380,39 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
       status(t("saved"));
     } catch (error) { errorMessage(error); }
   }
-  async function restoreDiagnosis(duplicate = false) {
+  const sampleExport=bindJsonTransfer(q("tissueDiagnosisLoad"),{
+    i18n,filename:"tissue-sample.json",
+    importKey:"science.labImportFile",exportKey:"science.labExportFile",
+    version:()=>JSON.stringify([analysisGate.current(), q("tissueSavedDiagnosis").value, q("tissueDiagnosisName").value, q("tissueLabSampleId").value, q("tissueSampleDate").value, q("tissueSampleGroup").value]),
+    read:()=>result?.rows&&{schema:"agrinest.tissue.sample.v1",sample:{name:q("tissueDiagnosisName").value,
+      labSampleId:q("tissueLabSampleId").value,samplingDate:q("tissueSampleDate").value,
+      samplingGroup:q("tissueSampleGroup").value,input:resultInput}},
+    failed:()=>status(t("invalid")),
+    async receive(doc,current){
+      const row=doc?.sample;
+      if(!opened||doc?.schema!=="agrinest.tissue.sample.v1"||!row?.input?.composition||
+          !diagnosisRefs.some(ref=>ref.id===row.input.reference_id)||
+          [row.name,row.labSampleId,row.samplingDate,row.samplingGroup].some(s=>typeof s!=="string"||s.length>160)||
+          (row.samplingDate&&!validSamplingDate(row.samplingDate)))throw Error();
+      await api.postJson("/plant-tissue/diagnose",row.input,t("invalid"));
+      if(current())await restoreDiagnosis(false,row);
+    }
+  });
+  sampleExport.disabled=true;
+  async function restoreDiagnosis(duplicate = false, imported = null) {
     try {
-      const selected = q("tissueSavedDiagnosis").value;
-      if (selected === "") return;
-      const entry = savedDiagnoses[Number(selected)];
+      const selected = imported?"":q("tissueSavedDiagnosis").value;
+      if (!imported && selected === "") return;
+      const entry = imported??savedDiagnoses[Number(selected)];
+      if(!entry?.input?.composition||typeof entry.input.composition!=="object"||
+        !diagnosisRefs.some(ref=>ref.id===entry.input.reference_id))throw Error(t("invalid"));
       if (mode.value !== "diagnosis") { mode.value = "diagnosis"; changeMode(); savedDiagnosisOptions(selected); }
       const input = entry?.input;
       if (!input || !diagnosisRefs.some(ref => ref.id === input.reference_id)) throw new Error(t("invalid"));
       diagnosisSelect.value = input.reference_id;
       showReference();
-      editingDiagnosis = duplicate ? null : entry;
+      editingDiagnosis = duplicate || imported ? null : entry;
+      if(imported)savedDiagnosisOptions("");
       q("tissueDiagnosisName").value = duplicate ? "" : entry.name;
       q("tissueLabSampleId").value = duplicate ? "" : entry.labSampleId || "";
       q("tissueSampleDate").value = validSamplingDate(entry.samplingDate) ? entry.samplingDate : "";
@@ -474,7 +501,7 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
       else drawRows();
       assayDraft = bindFormDraft(assayDraftKey, q("plantTissueDialog"), () => ({
         ...draftFields(["tissueMode", "tissueDiagnosisReference", "tissueDiagnosisName", "tissueLabSampleId",
-          "tissueSampleDate", "tissueSampleGroup", "tissueCultivar", "tissueName", "tissueWue",
+          "tissueSampleDate", "tissueSampleGroup", "tissueCultivar", "tissueSprayed", "tissueName", "tissueWue",
           "tissueDose", "tissueVolume", "tissueVolumeUnit", "tissueDoseUnit", "tissueBasis", "tissueDensity"]),
         ...Object.fromEntries(Array.from(inputs, ([key, input]) => ["assay:" + key, input])),
       }), { onFailure: () => status(i18n.t("errors.saveFailed")) });
@@ -609,13 +636,14 @@ function bindFormDraft(key, root, controls, { onFailure = () => {} } = {}) {
   function restore(name) {
     const field = fields().find(([key]) => key === name)?.[1];
     const value = saved?.[name];
+    if (field?.type === "checkbox") { field.checked = value === true; return; }
     if (!field || typeof value !== "string") return;
     if (field.tagName === "SELECT" && !Array.from(field.options).some(option => option.value === value)) return;
     field.value = value;
   }
 
   function save() {
-    const values = Object.fromEntries(fields().map(([name, input]) => [name, input.value]));
+    const values = Object.fromEntries(fields().map(([name, input]) => [name, input.type==="checkbox"?input.checked:input.value]));
     const savedSuccessfully = storageSet(key, values);
     if (!savedSuccessfully && !failed) onFailure();
     failed = !savedSuccessfully;

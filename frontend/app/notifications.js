@@ -24,6 +24,28 @@ export async function copyText(text, failureMessage = "Copy failed") {
   }
 }
 
+// Only the owner can read or format its report. Discard feedback after an edit.
+export function bindCopyButton(anchor, i18n, read, revision, status) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = anchor.className;
+  button.dataset.i18n = "common.copyClipboard";
+  button.textContent = i18n.t(button.dataset.i18n);
+  button.disabled = anchor.disabled;
+  anchor.after(button);
+  button.onclick = async () => {
+    if (anchor.disabled) return;
+    const token = revision();
+    const text = read();
+    if (!text) return;
+    let message = "status.copied";
+    try { await copyText(text); }
+    catch { message = "errors.copyFailed"; }
+    if (!anchor.disabled && token === revision()) status.textContent = i18n.t(message);
+  };
+  return button;
+}
+
 export function createNotifications(i18n) {
   const apiStatus = qs("#apiStatus");
   let apiState = "ready";

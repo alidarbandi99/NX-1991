@@ -1,3 +1,4 @@
+import { bindCopyButton } from "../notifications.js";
 import { mountTransient } from "../dom.js";
 import { downloadBlob, downloadText } from "../download.js";
 import { textReportPdf } from "./tissue_report_pdf.js";
@@ -112,7 +113,7 @@ export function bindTissueOutput(q, i18n, onPdfError) {
   let revision = 0;
   function setReady(ready) {
     revision++;
-    download.disabled = print.disabled = pdf.disabled = !ready;
+    copyButton.disabled = download.disabled = print.disabled = pdf.disabled = !ready;
   }
   pdf.addEventListener("click", async () => {
     if (pdf.disabled) return;
@@ -125,6 +126,7 @@ export function bindTissueOutput(q, i18n, onPdfError) {
     } catch (error) { if (version === revision) onPdfError(error); }
     finally { if (version === revision) pdf.disabled = false; }
   });
+  const copyButton=bindCopyButton(download,i18n,()=>diagnosisText(root),()=>revision,q("tissueStatus"));
   download.addEventListener("click", () => {
     if (!download.disabled) downloadText(diagnosisText(root), "agrinest-nutrilab-tissue-report.txt");
   });

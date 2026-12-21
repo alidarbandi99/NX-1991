@@ -160,6 +160,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
 
   function clearReport() {
     savedDashboardRevision++;
+    if(savedDashboardReport&&!session.report)cloud?.invalidate();
     savedDashboardReport = null;
     session.invalidate();
     refreshOverview();
@@ -175,6 +176,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     solar?.clear();
     journalRevision++;
     savedDashboardRevision++;
+    if(savedDashboardReport&&!session.report)cloud?.invalidate();
     savedDashboardReport = null;
     dayReport = null;
     cloud?.resetInsights();
@@ -313,7 +315,17 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     renderClimateHistoryVisuals(root,data.entries,t,formatNumber);
   }
 
-  async function loadHistory() {
+  let pendingHistory;
+  function loadHistory(){
+    const scope=JSON.stringify(["climateHistoryDate","climateZone","climateStation"].map(id=>q(id).value.trim()));
+    if(pendingHistory?.scope===scope&&pendingHistory.revision===journalRevision)return pendingHistory.promise;
+    const promise=readHistory();
+    pendingHistory={scope,revision:journalRevision,promise};
+    const release=()=>{if(pendingHistory?.promise===promise)pendingHistory=null;};
+    promise.then(release,release);
+    return promise;
+  }
+  async function readHistory() {
     clearHistory();
     const revision = journalRevision;
     const day = q("climateHistoryDate").value;
@@ -341,7 +353,10 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
           data.light_time_coverage_fraction=daily?.light_time_coverage_fraction??null;
           refreshOverview();
           cloud?.resetInsights();
-        }).catch(()=>{});
+        }).catch(error=>{
+          if(revision===journalRevision&&dayReport===data)
+            q("climateHistoryStatus").textContent=t("journalError")+" · "+error.message;
+        });
       }
       if (data.entries?.length && !session.report) {
         const token = ++savedDashboardRevision;
@@ -352,7 +367,10 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
           if(q("climateDetailPanel").dataset.navigationKey==="online"&&!cloud?.getReport())cloud?.showLocal();
           else cloud?.resetInsights();
           refreshOverview();
-        }).catch(() => {});
+        }).catch(error=>{
+          if(token===savedDashboardRevision&&revision===journalRevision&&!session.report)
+            q("climateHistoryStatus").textContent=t("journalError")+" · "+error.message;
+        });
       }
       refreshOverview();
       q("climateJournalAnalyze").disabled = q("climateHistoryExport").disabled = q("climateHistoryPrint").disabled = q("climateHistoryPdf").disabled = !data.entries.length;
@@ -388,6 +406,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       if (save) {
         q("climateHistoryDate").value = data.reading.timestamp.slice(0, 10);
         readingDraft?.save();
+        pendingHistory=null;
         void loadHistory();
       }
       return true;
@@ -437,9 +456,10 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   q("climateExpertPeriod").addEventListener("change", clearReport);
   q("climateCopy").addEventListener("click", async () => {
     if (!session.report) return;
+    const revision=session.revision;
     try {
       await copyText(farmerReportText(q("climateResult")), i18n.t("errors.copyFailed"));
-    } catch (error) { q("climateStatus").textContent = error.message; }
+    } catch (error) { if(revision===session.revision)q("climateStatus").textContent = error.message; }
   });
   const getReading = () => session.report?.reading;
   lightPicker = mountLightPlanner({ api, i18n, exportReport, getReading, getSnapshot: () => session.report?.light_snapshot });

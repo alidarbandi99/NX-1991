@@ -55,10 +55,29 @@ export async function makeTextPagesPdf(text,rtl,content,locale=getLocale()) {
     ctx.fillStyle=colors.background;ctx.fillText(title,rtl?width-margin-16:margin+16,y+3,width-2*margin-32);
     ctx.fillStyle=colors.text;y+=60;
   }
+  let tableHeader;
+  function renderCells(row) {
+    const cw=(width-2*margin)/row.cells.length;
+    const columns=row.cells.map(cell=>wrapParagraph(ctx,String(cell),cw-14));
+    const heightLines=Math.max(1,...columns.map(lines=>lines.length));
+    return {heightLines,draw(){
+      ctx.fillStyle=row.header?colors.band:colors.row;
+      ctx.fillRect(margin,y-28,width-2*margin,heightLines*lineHeight);
+      ctx.fillStyle=colors.text;
+      ctx.textAlign="center";
+      columns.forEach((lines,i)=>{
+        const x=margin+cw*((rtl?columns.length-1-i:i)+.5);
+        lines.forEach((line,j)=>ctx.fillText(line,x,y+j*lineHeight,cw-8));
+      });
+      ctx.textAlign=rtl?"right":"left";
+      y+=heightLines*lineHeight;
+    }};
+  }
   const blocks=content ?? text.split("\n");
   for(const para of blocks) {
     if(para.heading!=null) {
       if(y>height-margin-120){await finish();start();}
+      tableHeader=null;
       y+=12;band(para.heading);continue;
     }
     if(para.meta) {
@@ -93,12 +112,14 @@ export async function makeTextPagesPdf(text,rtl,content,locale=getLocale()) {
     }
     if(para.cells) {
       if(para.cells.length>2){
-        if(y+lineHeight>height-margin){await finish();start();}
-        const cw=(width-2*margin)/para.cells.length;
-        ctx.fillStyle=para.header?colors.band:colors.row;ctx.fillRect(margin,y-28,width-2*margin,lineHeight);
-        ctx.fillStyle=colors.text;ctx.textAlign="center";
-        para.cells.forEach((cell,i)=>ctx.fillText(String(cell),margin+cw*((rtl?para.cells.length-1-i:i)+.5),y,cw-8));
-        ctx.textAlign=rtl?"right":"left";y+=lineHeight;continue;
+        const row=renderCells(para);
+        if(y+(row.heightLines+Number(Boolean(para.header)))*lineHeight>height-margin){
+          await finish();start();
+          if(para.scope)band(para.scope);
+          if(!para.header&&tableHeader?.scope===para.scope&&tableHeader)renderCells(tableHeader).draw();
+        }
+        if(para.header)tableHeader=para;
+        row.draw();continue;
       }
       const [leftCell,rightCell]=para.cells;
       const labels=leftCell.split("\n");

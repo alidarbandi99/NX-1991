@@ -105,7 +105,7 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
       draw();
     });
   }
-  function createTile(key,x,y){
+  function createTile(key,x,y,priority){
     const cached = warm.get(key);
     if (cached) {
       warm.delete(key);
@@ -115,7 +115,7 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
       return cached;
     }
     const img=document.createElement("img");
-    img.alt="";img.draggable=false;img.decoding="async";
+    img.alt="";img.draggable=false;img.decoding="async";img.fetchPriority=priority;
     img.referrerPolicy="strict-origin-when-cross-origin";
     const requests=previewTileRequests(activeLayer,level,x,y,highDetail());
     let attempt=0;
@@ -149,17 +149,22 @@ export function mountLocationPicker(frame, i18n, onConfirm, onClose = () => {}, 
     center[1] = Math.max(margin, Math.min(1 - margin, center[1]));
     const left = center[0] * scale() - map.clientWidth / 2;
     const top = center[1] * scale() - map.clientHeight / 2;
-    const keep = new Set();
-    for (let x = Math.floor(left / 256); x < (left + map.clientWidth) / 256; x++) {
-      for (let y = Math.max(0, Math.floor(top / 256)); y < Math.min(count,(top + map.clientHeight) / 256); y++) {
-        const key = [activeLayer,level,x,y,highDetail()].join("/");
+    const keep = new Set(),visible=[];
+    const width=map.clientWidth,height=map.clientHeight,detail=highDetail();
+    for (let x = Math.floor(left / 256); x < (left + width) / 256; x++) {
+      for (let y = Math.max(0, Math.floor(top / 256)); y < Math.min(count,(top + height) / 256); y++) {
+        const key = [activeLayer,level,x,y,detail].join("/");
         keep.add(key);
-        const img = tiles.get(key) || createTile(key,x,y);
-        img.style.left = (x * 256 - left) + "px";
-        img.style.top = (y * 256 - top) + "px";
+        const dx=x*256-left,dy=y*256-top;
+        visible.push({key,x,y,dx,dy,distance:(dx+128-width/2)**2+(dy+128-height/2)**2});
       }
     }
     for (const [key,img] of tiles) if (!keep.has(key)) retire(key,img);
+    visible.sort((a,b)=>a.distance-b.distance).forEach(({key,x,y,dx,dy},index)=>{
+      const img=tiles.get(key)||createTile(key,x,y,index<4?"high":"auto");
+      img.style.left=dx+"px";
+      img.style.top=dy+"px";
+    });
     drawBoundary(selection, !polygonMode&&first&&[first,second||first]);
     drawBoundary(saved, !savedVertices&&savedCorners);
     drawPolygon();

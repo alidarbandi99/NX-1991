@@ -26,13 +26,14 @@ async function responseJson(response, errorMessage) {
   return response.json();
 }
 
-export async function getJson(url, errorMessage) {
-  return responseJson(await request(url), errorMessage);
+export async function getJson(url, errorMessage, { signal } = {}) {
+  return responseJson(await request(url, signal ? { signal } : undefined), errorMessage);
 }
 
-export async function postJson(url, payload, errorMessage) {
+export async function postJson(url, payload, errorMessage, { signal } = {}) {
   const response = await request(url, {
     method: "POST",
+    ...(signal ? {signal} : {}),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });

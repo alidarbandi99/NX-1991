@@ -1,5 +1,8 @@
 export default {
   "en": {
+    "science.labImportFile": "Import sample",
+    "science.labExportFile": "Export sample",
+    "science.labUpdate": "Update loaded sample",
     "science.labCalculate": "Calculate",
     "science.labDelete": "Delete",
     "science.labDeleteConfirm": "Delete this saved profile?",
@@ -48,6 +51,9 @@ export default {
     "science.recommendations": "Management recommendations"
   },
   "fa": {
+    "science.labImportFile": "ورود نمونه",
+    "science.labExportFile": "خروجی نمونه",
+    "science.labUpdate": "به‌روزرسانی نمونهٔ بازشده",
     "science.labCalculate": "محاسبه",
     "science.labDelete": "حذف",
     "science.labDeleteConfirm": "این پروفایل ذخیره‌شده حذف شود؟",
@@ -96,6 +102,9 @@ export default {
     "science.recommendations": "پیشنهادهای مدیریتی"
   },
   "de": {
+    "science.labImportFile": "Probe importieren",
+    "science.labExportFile": "Probe exportieren",
+    "science.labUpdate": "Geladene Probe aktualisieren",
     "science.labCalculate": "Berechnen",
     "science.labDelete": "Löschen",
     "science.labDeleteConfirm": "Gespeichertes Profil löschen?",
@@ -144,6 +153,9 @@ export default {
     "science.recommendations": "Managementempfehlungen"
   },
   "es": {
+    "science.labImportFile": "Importar muestra",
+    "science.labExportFile": "Exportar muestra",
+    "science.labUpdate": "Actualizar muestra cargada",
     "science.labCalculate": "Calcular",
     "science.labDelete": "Eliminar",
     "science.labDeleteConfirm": "¿Eliminar el perfil guardado?",
@@ -192,6 +204,9 @@ export default {
     "science.recommendations": "Recomendaciones de manejo"
   },
   "nl": {
+    "science.labImportFile": "Monster importeren",
+    "science.labExportFile": "Monster exporteren",
+    "science.labUpdate": "Geladen monster bijwerken",
     "science.labCalculate": "Berekenen",
     "science.labDelete": "Verwijderen",
     "science.labDeleteConfirm": "Opgeslagen profiel verwijderen?",
@@ -240,6 +255,9 @@ export default {
     "science.recommendations": "Beheeraanbevelingen"
   },
   "zh": {
+    "science.labImportFile": "导入样本",
+    "science.labExportFile": "导出样本",
+    "science.labUpdate": "更新已加载样本",
     "science.labCalculate": "计算",
     "science.labDelete": "删除",
     "science.labDeleteConfirm": "删除此保存配置？",

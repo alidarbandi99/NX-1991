@@ -330,7 +330,7 @@ function gatewayConnectionControls({ api, t, textElement, request, panel, getGen
 }
 
 // Structured editor writes the same JSON declaration consumed by the existing API.
-function equipmentFields(editor, t, textElement, draft = null) {
+function equipmentFields(editor, t, textElement, draft, status, panel) {
   const section = document.createElement("details");
   section.id = "stockEquipmentFields";
   section.append(textElement("summary", t("industrial.stock.equipmentProfiles") + " — " + t("industrial.stock.injectionEquipment")));
@@ -673,21 +673,31 @@ function equipmentFields(editor, t, textElement, draft = null) {
   label.textContent = t("industrial.stock.injectionEquipment") + " / main · A–L · direct ";
   label.append(channel);
   section.append(label, fields);
-  channel.addEventListener("change", render);
+  let formError;
   function refresh() {
+    formError = null;
     try {
       candidate = editor.value.trim() ? JSON.parse(editor.value) : { schema_version: 1, revision: 1 };
-      if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) throw new Error("Invalid profile");
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      section.hidden = true;
+      return; // Keep incomplete JSON in the advanced editor.
+    }
+    section.hidden = !candidate || typeof candidate !== "object" || Array.isArray(candidate);
+    if (section.hidden) return;
+    try {
       reconcileInvalidNumbers();
-      section.hidden = false;
-      // Form-originated edits must not replace the field that currently has focus.
-      // Transport and channel changes explicitly rebuild dependent fields.
       if (!formEditing) render();
-    } catch {
-      section.hidden = true; // Invalid JSON stays in the advanced editor; never overwrite it.
+    } catch (error) {
+      formError = error;
+      section.hidden = true;
+      status.textContent = industrialError(t, error);
+      panel.dataset.profilePending = "true";
     }
   }
+  channel.addEventListener("change", refresh);
   function assertValid() {
+    if (formError) throw formError;
     const invalid = invalidNumbers.values().next().value;
     if (invalid) throw new Error(industrialText(t, "Invalid {field}", { field: industrialText(t, invalid.label) }));
   }
@@ -708,8 +718,8 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
   editor.setAttribute("aria-label", t("industrial.stock.equipmentProfiles"));
   panel.open = Boolean(draft?.open);
   panel.dataset.profilePending = String(Boolean(draft?.profilePending));
-  const structured = equipmentFields(editor, t, textElement, draft?.structured);
   const status = textElement("p", "");
+  const structured = equipmentFields(editor, t, textElement, draft?.structured, status, panel);
   status.id = "stockEquipmentProfileStatus";
   const save = textElement("button", t("industrial.stock.equipmentSave"), "btn btn--outline");
   save.type = "button";
@@ -761,14 +771,24 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
   structured.refresh();
   function loadSelectedProfile() {
     invalidateEdit();
+    let item;
+    try {
+      item = select.value ? readEquipmentProfiles().find(entry => entry.profile.profile_id === select.value) : null;
+      if (select.value && !item) throw new Error(t("industrial.stock.injectionArchiveFailed"));
+    } catch (error) {
+      panel.dataset.profilePending = "true";
+      wired.invalidate();
+      clear();
+      status.textContent = t("industrial.stock.injectionArchiveFailed") + " · " + industrialError(t, error);
+      return;
+    }
     panel.dataset.profilePending = "false";
-    const item = profiles().find((entry) => entry.profile.profile_id === select.value);
     if (item) request.equipment_profile = item.profile;
     else delete request.equipment_profile;
     editor.value = item ? JSON.stringify(item.profile, null, 2) : "";
+    status.textContent = "";
     structured.refresh();
     onProfileChange(item?.profile ?? null);
-    status.textContent = "";
     wired.refresh();
     virtualWired?.refresh();
     flowmeterConversion?.refresh();
@@ -798,6 +818,7 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
     try {
       structured.assertValid();
       const candidate = JSON.parse(editor.value);
+      if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) throw new Error(t("industrial.stock.failed"));
       if (request.equipment_profile?.profile_id === candidate.profile_id
           && !equipmentProfileCurrent(request.equipment_profile)) {
         throw new Error(t("industrial.stock.equipmentRevision"));
@@ -818,7 +839,7 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
       wired.refresh();
       virtualWired?.refresh();
       flowmeterConversion?.refresh();
-      status.textContent = t("industrial.stock.equipmentSaved");
+      if (!structured.section.hidden) status.textContent = t("industrial.stock.equipmentSaved");
       clear();
     } catch (error) {
       if (version === editGeneration) status.textContent = industrialError(t, error);
@@ -828,12 +849,16 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
   exportProfile.type = "button";
   exportProfile.id = "stockEquipmentExport";
   exportProfile.addEventListener("click", async () => {
-    const item = profiles().find((entry) => entry.profile.profile_id === select.value);
-    if (!item) return;
+    const version = editGeneration;
     try {
+      const item = readEquipmentProfiles().find(entry => entry.profile.profile_id === select.value);
+      if (!item || panel.dataset.profilePending === "true" || panel.dataset.wiredPending === "true") {
+        status.textContent = t("industrial.stock.equipmentSave");
+        return;
+      }
       await notifications.copyText(JSON.stringify(item.profile, null, 2));
-      status.textContent = t("industrial.stock.equipmentExported");
-    } catch (error) { status.textContent = industrialError(t, error); }
+      if (version === editGeneration) status.textContent = t("industrial.stock.equipmentExported");
+    } catch (error) { if (version === editGeneration) status.textContent = industrialError(t, error); }
   });
   const importProfile = document.createElement("input");
   importProfile.type = "file";
@@ -841,22 +866,25 @@ export function equipmentProfileControls({ api, t, textElement, request, clear, 
   importProfile.id = "stockEquipmentImport";
   importProfile.setAttribute("aria-label", t("industrial.stock.equipmentImport"));
   importProfile.addEventListener("change", async () => {
+    const file = importProfile.files[0];
+    if (!file) return;
+    invalidateEdit();
+    const version = editGeneration;
     try {
-      const file = importProfile.files[0];
-      if (!file) return;
       if (file.size > 1048576) throw new Error(t("industrial.stock.failed"));
-      invalidateEdit();
-      const version = editGeneration;
       wired.invalidate();
       panel.dataset.profilePending = "true";
       clear();
       const contents = JSON.parse(await file.text());
       if (version !== editGeneration || !panel.isConnected) return;
+      if (!contents || typeof contents !== "object" || Array.isArray(contents)) {
+        throw new Error(t("industrial.stock.failed"));
+      }
       editor.value = JSON.stringify(contents, null, 2);
-      structured.refresh();
       status.textContent = t("industrial.stock.equipmentImport");
-    } catch (error) { status.textContent = industrialError(t, error); }
-    finally { importProfile.value = ""; }
+      structured.refresh();
+    } catch (error) { if (version === editGeneration) status.textContent = industrialError(t, error); }
+    finally { if (importProfile.files[0] === file) importProfile.value = ""; }
   });
   gateway = gatewayConnectionControls({ api, t, textElement, request, panel,
     getGeneration: () => editGeneration, onGatewayRead });

@@ -4,6 +4,7 @@ import json
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPException as HTTPClientError
 from typing import Literal
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -202,12 +203,22 @@ def _remote_choice(provider, key, actions, diagnoses, context):
         if len(raw) > 262144:
             raise ValueError("Oversized response")
         decoded = json.loads(raw)
-        output = json.loads(decoded["choices"][0]["message"]["content"])
+        # Only accept a completed ranking from the configured model. OpenRouter
+        # can report the canonical model without the free routing suffix.
+        if not isinstance(decoded, dict) or decoded.get("model") not in {model, model.removesuffix(":free")}:
+            raise ValueError("Unverified provider model")
+        choice = decoded["choices"][0]
+        if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":
+            raise ValueError("Incomplete provider response")
+        message = choice["message"]
+        if not isinstance(message, dict) or message.get("tool_calls") or message.get("function_call"):
+            raise ValueError("Unsupported provider response")
+        output = json.loads(message["content"])
         return _validate_plan(output, actions)
     except HTTPError as exc:
         status = 429 if exc.code == 429 else 502
         raise HTTPException(status, detail="Cloud provider rejected the request") from exc
-    except (URLError, TimeoutError, ValueError, KeyError, TypeError, IndexError) as exc:
+    except (URLError, OSError, HTTPClientError, ValueError, KeyError, TypeError, IndexError, RecursionError) as exc:
         raise HTTPException(502, detail="Cloud response unavailable or invalid") from exc
 
 

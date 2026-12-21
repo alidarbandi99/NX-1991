@@ -55,12 +55,18 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   function refreshArchive(){const list=savedReports();archive.replaceChildren(new window.Option(settingsLabel(i18n,"current"),""),...list.map((row,i)=>new window.Option(row.saved_at,String(i))));archive.hidden=!list.length;}
   for (const [b,key] of [[run,"analyze"],[refresh,"check"],[copy,"copy"],[print,"print"]]) { b.type="button"; b.dataset.clControl=key; }
   output.className="cl-tool-results";
-  function invalidate() {
-    chat.invalidate();
+  let pending;
+  function cancelCloud(){
+    revision++;
+    pending?.abort();
+    pending=null;
+    run.disabled=false;
+  }
+  function resetAnalysis() {
+    cancelCloud();
     assistant.clear();
     insights.clear();
     archive.value="";
-    revision++;
     report = null;
     readingContext = null;
     status.textContent = "";
@@ -68,6 +74,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     output.replaceChildren();
     copy.disabled = print.disabled = download.disabled = save.disabled = true;
   }
+  function invalidate(){chat.invalidate();resetAnalysis();}
   function render() {
     output.replaceChildren();
     if (!report) return;
@@ -103,32 +110,35 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     render();
   }
   refresh.addEventListener("click",async()=>{
-    invalidate();
-    const ticket=revision;
+    resetAnalysis();
+    const ticket=revision, task=pending=new AbortController();
+    const timer=setTimeout(()=>task.abort(),10000);
     try {
-      const data=await api.getJson("/climate/cloud/capabilities",t("invalid"));
+      const data=await api.getJson("/climate/cloud/capabilities",t("invalid"),{signal:task.signal});
       if (ticket!==revision) return;
       full.open=true;
       for (const row of Object.values(data.providers)) output.append(el("p",row.model + " · " +
         t(row.configured ? "cloudConfigured" : "cloud_not_configured")));
-    } catch (error) {if (ticket===revision) status.textContent=error.message;}
+    } catch (error) {if (ticket===revision) status.textContent=task.signal.aborted?i18n.t("climate.ai.timeout"):error.message;}
+    finally {clearTimeout(timer);if(pending===task)pending=null;}
   });
   run.addEventListener("click",async()=>{
-    invalidate();
+    resetAnalysis();
     const reading=getReading();
     if (!reading) {status.textContent=t("cloudNeedReading");enter.hidden=false;return;}
     if (!consent.checked) {status.textContent=t("cloudNeedConsent");return;}
-    const ticket=revision;
+    const ticket=revision,task=pending=new AbortController();
+    const timer=setTimeout(()=>task.abort(),60000);
     run.disabled=true;
     try {
-      const data=await api.postJson("/climate/cloud/analyze",{provider:provider.value,consent:true,reading},t("invalid"));
+      const data=await api.postJson("/climate/cloud/analyze",{provider:provider.value,consent:true,reading},t("invalid"),{signal:task.signal});
       if (ticket!==revision) return;
       report=data;
       readingContext=manualReadingContext(reading);
       render();
     } catch (error) {
       if (ticket===revision) {
-        status.textContent=error.message;
+        status.textContent=task.signal.aborted?i18n.t("climate.ai.timeout"):error.message;
         const expert=getLocalExpert();
         if (expert) {
           report={local_expert:expert,farmer_advice_fa:getLocalReport?.()?.farmer_advice_fa,reviews:[],agreement:null,cloud_failed:true};
@@ -137,7 +147,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
         }
       }
     }
-    finally {run.disabled=false;}
+    finally {clearTimeout(timer);if(pending===task){pending=null;run.disabled=false;}}
   });
   copy.addEventListener("click", () =>
     copyClimatePanel(report, output, status, i18n));
@@ -151,7 +161,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   archive.addEventListener("change",()=>{
     if(!archive.value){invalidate();return;}
     const row=savedReports()[Number(archive.value)];
-    if(row){assistant.clear();insights.clear();revision++;report=row.report;readingContext=row.readingContext;render();}
+    if(row){cancelCloud();chat.invalidate();assistant.clear();insights.clear();report=row.report;readingContext=row.readingContext;render();}
   });
   download.addEventListener("click",async()=>{
     if(!report)return;
@@ -160,10 +170,10 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
       const blob=await textReportPdf(farmerReportText(output),i18n.getLocale());
       if(ticket!==revision)return;
       downloadBlob(blob, "agrinest-climate-ai-report.pdf");
-    }catch(error){status.textContent=error.message;}
+    }catch(error){if(ticket===revision)status.textContent=error.message;}
   });
-  provider.addEventListener("change",invalidate);
-  consent.addEventListener("change",invalidate);
+  provider.addEventListener("change",resetAnalysis);
+  consent.addEventListener("change",resetAnalysis);
   const actions=el("div");actions.className="cl-tool-actions cs-report-actions";actions.append(copy,download,save);
   const request=el("div");request.className="cs-ai-request";request.append(translated("p","cloudNotice"),provider,label,refresh,run);
   print.hidden=false;
@@ -182,5 +192,5 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     if (report) render();
   });
   invalidate();
-  return {cancel(){chat.close();assistant.cancel();},invalidate,resetInsights,showLocal,getReport:()=>report ? {...report,reading_context:readingContext} : null};
+  return {cancel(){cancelCloud();consent.checked=false;chat.close();assistant.cancel();},invalidate,resetInsights,showLocal,getReport:()=>report ? {...report,reading_context:readingContext} : null};
 }

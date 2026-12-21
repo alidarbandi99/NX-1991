@@ -4,7 +4,7 @@ import { sha256 } from "@noble/hashes/sha256";
 import { bytesToHex } from "@noble/hashes/utils";
 
 let engine,model;
-self.onmessage=async ({data:{file,prompt,choices,chat,verifyOnly}})=>{
+self.onmessage=async ({data:{file,prompt,shorter=[],choices,chat,verifyOnly}})=>{
   try{
     if(!engine){
     const hash=sha256.create();
@@ -22,8 +22,13 @@ self.onmessage=async ({data:{file,prompt,choices,chat,verifyOnly}})=>{
     engine=new Wllama({"single-thread/wllama.wasm":new URL("./wllama.wasm",self.location.href).href});
     await engine.loadModel([file],{n_ctx:chat?2048:1024,n_batch:64,n_threads:1});
     }
-    const length=(await engine.tokenize(prompt,true)).length;
+    let length=(await engine.tokenize(prompt,true)).length;
     if(chat){
+      for(const candidate of shorter){
+        if(length<=1780)break;
+        prompt=candidate;
+        length=(await engine.tokenize(prompt,true)).length;
+      }
       if(length>1780){self.postMessage({error:"tooLong"});return;}
       const answer=await engine.createCompletion(prompt,{nPredict:256,useCache:true,sampling:{temp:0.15,top_p:0.9},
         onNewToken:(_token,_bytes,partial)=>{
