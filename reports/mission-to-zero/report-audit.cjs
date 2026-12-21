@@ -57,10 +57,14 @@ async function attempt(name,fn){try{await fn();completed.push(name);console.log(
  });
  await attempt('industrial-control-inventory',async()=>{
   await p.route('**/stock-solutions/**',async route=>{if(/probe|monitor|gateway|receipt|modbus/i.test(route.request().url()))return route.abort();await route.continue();});
-  await route('industrial');await p.locator('#industrialWorkspace').waitFor({state:'visible'});
+  await boot();await p.locator('[data-dashboard-route="industrial"]:visible').first().click();await p.locator('#industrialWorkspace').waitFor({state:'visible'});
   await p.waitForTimeout(1200);
   const inventory=await p.locator('#industrialWorkspace').evaluate(root=>{for(const d of root.querySelectorAll('details'))d.open=true;return {settingsCards:root.dataset.settingsPrimaryCards,settingsDestinations:root.dataset.settingsDestinations,controls:[...root.querySelectorAll('button,input,select,textarea,summary')].map(e=>({tag:e.tagName,id:e.id,text:e.textContent.trim().slice(0,180),label:e.getAttribute('aria-label')||e.closest('label')?.textContent.trim().slice(0,180),type:e.type,disabled:e.disabled,hidden:!e.getClientRects().length,options:e.tagName==='SELECT'?[...e.options].map(o=>[o.value,o.text]):undefined}))};});save('industrial-controls.json',inventory);
   await p.screenshot({path:out+'/industrial.png',fullPage:true});
+  const tests={};
+  tests.newProfile=await p.evaluate(()=>{const root=document.querySelector('#stockEquipmentProfilesPanel');const b=document.querySelector('#stockEquipmentNew');b.click();return {json:document.querySelector('#stockEquipmentProfileJson').value,fieldsHidden:document.querySelector('#stockEquipmentFields').hidden,pending:root.dataset.profilePending,saveDisabled:document.querySelector('#stockEquipmentProfileSave').disabled,probeDisabled:document.querySelector('#stockWiredProbe').disabled};});
+  tests.revert=await p.evaluate(()=>{document.querySelector('#stockEquipmentRevert').click();return {json:document.querySelector('#stockEquipmentProfileJson').value,pending:document.querySelector('#stockEquipmentProfilesPanel').dataset.profilePending};});
+  save('industrial-safe-tests.json',tests);
  });
  await b.close();if(errors.length)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exit(1)});
