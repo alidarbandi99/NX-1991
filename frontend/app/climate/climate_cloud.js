@@ -16,7 +16,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   const root=document.createElement("div");host.append(root);
   const insights = mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext,root});
   const assistant=mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic});
-  const chat=mountChat(host,i18n,root,assistant.cancel);
+  const chat=mountChat(host,i18n,root,assistant);
   const resetInsights = ()=>{assistant.sync();insights.refresh();};
   const t = key => i18n.t("science." + key);
   const el = (tag, text) => createElement(tag, undefined, text || undefined);
@@ -56,6 +56,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   for (const [b,key] of [[run,"analyze"],[refresh,"check"],[copy,"copy"],[print,"print"]]) { b.type="button"; b.dataset.clControl=key; }
   output.className="cl-tool-results";
   function invalidate() {
+    chat.invalidate();
     assistant.clear();
     insights.clear();
     archive.value="";
@@ -165,7 +166,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   consent.addEventListener("change",invalidate);
   const actions=el("div");actions.className="cl-tool-actions cs-report-actions";actions.append(copy,download,save);
   const request=el("div");request.className="cs-ai-request";request.append(translated("p","cloudNotice"),provider,label,refresh,run);
-  print.hidden=true;
+  print.hidden=false;
   const full=el("details"),more=el("summary",i18n.t("climate.ask.details"));
   more.dataset.i18n="climate.ask.details";
   full.append(more,output,actions,print);

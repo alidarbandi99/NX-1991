@@ -31,3 +31,6 @@ export const reviewExpansion = (payload,message) => postJson("/stock-solutions/i
 
 export const reviewObservations = (payload,message) =>
   postJson("/stock-solutions/industrial-runtime/observation-review",payload,message);
+
+export const reviewPanel = (payload,message) =>
+  postJson("/stock-solutions/industrial-runtime/panel-review",payload,message);

@@ -1,3 +1,5 @@
+import {dialogue,modelStore} from "./climate_dialogue.js";
+import {localInference,releaseModel} from "./climate_inference.js";
 // Only explicit chat messages. No access to readings, expert output, location or stored reports.
 // Anonymous volunteer inference may be unavailable. Never retry a submitted job.
 const endpoint="https://oai.aihorde.net/v1/";
@@ -23,15 +25,21 @@ async function json(path,signal,payload){
   return response.json();
 }
 export async function availableModels(signal){
+  signal.throwIfAborted();
   const task=new AbortController(),abort=()=>task.abort();
   const timer=setTimeout(abort,8000);
   signal.addEventListener("abort",abort,{once:true});
-  try{return selectModels((await json("models",task.signal)).data);}
+  try{
+    let response;
+    try{response=await json("models",task.signal);}
+    catch(error){if(task.signal.aborted||!(error instanceof TypeError))throw error;response=await json("models",task.signal);}
+    return selectModels(response.data);
+  }
   finally{clearTimeout(timer);signal.removeEventListener("abort",abort);}
 }
 
 // One explicit submission, no background retries, no tool access or HTML.
-export function mountChat(root,i18n,local,cancelLocal){
+export function mountChat(root,i18n,local,assistant){
   const t=k=>i18n.t("climate.ai."+k);
   const element=(tag,key)=>{
     const n=document.createElement(tag);
@@ -44,56 +52,129 @@ export function mountChat(root,i18n,local,cancelLocal){
   modes.className="cl-ai-modes";modes.append(offline,online,future);
   const chat=element("section"),log=element("div"),status=element("p"),question=element("textarea");
   chat.className="cl-free-chat";log.setAttribute("role","log");status.setAttribute("role","status");
-  question.dir="auto";question.rows=3;question.maxLength=1400;
-  const send=element("button","send"),stop=element("button","stop"),clear=element("button","erase");
-  chat.append(element("small","sharing"),status,log,question,send,stop,clear);
-  root.prepend(modes,chat);
-  let job,models,history=[];
-  function busy(value){send.disabled=value;stop.hidden=!value;question.readOnly=value;}
-  function cancel(){job?.abort();job=null;busy(false);status.textContent="";}
-  function visible(active){
-    chat.hidden=!active;local.hidden=active;
-    offline.setAttribute("aria-pressed",String(!active));online.setAttribute("aria-pressed",String(active));
+  question.dir="auto";question.rows=1;question.maxLength=1400;question.enterKeyHint="send";
+  const send=element("button","submitChat"),stop=element("button","stop"),clear=element("button","erase");
+  const composer=element("div"),notice=element("label"),consent=element("input"),options=element("div");
+  consent.type="checkbox";notice.append(consent,element("small","sharing"));
+  composer.className="cl-compose";composer.append(question,send,stop);
+  const {file,downloads}=assistant;
+  const install=element("button","install"),remove=element("button","removeModel");
+  downloads.append(install,remove);options.className="cl-chat-options";options.append(downloads,clear);
+  chat.append(modes,notice,log,status,composer,options);
+  local.prepend(element("h3","title"));root.prepend(chat);
+  let job,models,remote=false,revision=0;
+  const verified=new WeakMap();
+  function modelLabel(){
+    const selected=assistant.getFile();
+    const label=downloads.querySelector("summary");
+    label.removeAttribute("data-i18n");
+    const model=verified.get(selected);
+    label.textContent=model?"Qwen3 "+model+" · "+t("modelOptions"):t("downloadModel");
+    remove.hidden=!selected;
+    install.disabled=!file.files[0];
   }
-  function close(){cancel();visible(false);}
+  const histories=[[],[]],drafts=["",""];
+  const history=()=>histories[Number(remote)];
+  function render(){
+    log.replaceChildren();
+    for(const {role,content} of history()){
+      const n=element(role==="user"?"strong":"p");n.dir="auto";n.textContent=content;log.append(n);
+    }
+    clear.hidden=!history().length;
+    log.scrollTop=log.scrollHeight;
+  }
+  function busy(value){
+    send.hidden=value;stop.hidden=!value;question.readOnly=value;
+    remove.disabled=file.disabled=value;install.disabled=value||!file.files[0];
+  }
+  function cancel(){job?.abort();job=null;busy(false);status.textContent="";}
+  function switchMode(value){
+    cancel();drafts[Number(remote)]=question.value;remote=value;question.value=drafts[Number(remote)];
+    consent.checked=false;notice.hidden=!remote;downloads.hidden=remote;
+    offline.setAttribute("aria-pressed",String(!remote));online.setAttribute("aria-pressed",String(remote));
+    render();
+  }
+  const progress=p=>{status.textContent=p===1?"Qwen3 …":"SHA-256 · "+Math.floor(p*100)+"%";};
+  function failed(error){
+    status.textContent=t(["wrongFile","runtime","tooLong"].includes(error.message)?error.message:remote?"unavailable":"fallback");
+  }
   async function connect(){
-    cancelLocal();cancel();visible(true);models=null;
+    switchMode(true);models=null;
     const task=job=new AbortController();busy(true);status.textContent=t("connecting");
     try{
       const ids=await availableModels(task.signal);
       if(task===job){models=ids;status.textContent=t("reachable");}
-    }catch{if(task===job)status.textContent=t("unavailable");}
+    }catch(error){if(task===job)failed(error);}
     finally{if(task===job){busy(false);job=null;}}
+  }
+  async function askOnline(user,signal){
+    const ids=models??await availableModels(signal);
+    signal.throwIfAborted();
+    const result=await json("chat/completions",signal,{models:ids,temperature:0.3,max_tokens:384,
+      messages:[{role:"system",content:"Reply concisely in the user's language. Explain uncertainty. Never invent measurements or sources. No equipment control or app access."},...histories[1].slice(-2),user]});
+    const choice=result.choices?.[0],answer=choice?.message?.content;
+    if(!ids.includes(result.model)||typeof answer!=="string"||!answer.trim()||answer.length>8000||
+      !["stop","length"].includes(choice.finish_reason))throw Error("response");
+    return {answer,model:result.model+(choice.finish_reason==="length"?" …":"")};
   }
   send.onclick=async()=>{
     const text=question.value.trim();
-    if(job||!text||chat.hidden)return;
-    const user={role:"user",content:text};
-    const task=job=new AbortController(),timer=setTimeout(()=>task.abort(),8000);
+    if(job||!text)return;
+    if(remote&&!consent.checked){consent.focus();return;}
+    if(!remote&&!assistant.getFile()){downloads.open=true;status.textContent=t("chooseFile");return;}
+    const user={role:"user",content:text},task=job=new AbortController();
+    const timer=setTimeout(()=>task.abort(),remote?60000:301000);
     busy(true);status.textContent=t("queued");
+    const reply=element("p");reply.dir="auto";
+    const line=element("strong");line.dir="auto";line.textContent=text;log.append(line,reply);log.scrollTop=log.scrollHeight;
     try{
-      const ids=models??await availableModels(task.signal);
-      if(task!==job||task.signal.aborted)return;
-      const result=await json("chat/completions",task.signal,{models:ids,temperature:0.3,max_tokens:384,
-        messages:[{role:"system",content:"Reply concisely in the language of the user. Be honest about uncertainty. You have no access to equipment or app data."},...history.slice(-2),user]});
-      const choice=result.choices?.[0],answer=choice?.message?.content;
+      const result=remote?await askOnline(user,task.signal):
+        await localInference(assistant.getFile(),dialogue(text,i18n.getLocale(),history(),assistant.context()),task.signal,progress,partial=>{
+          if(job===task){reply.textContent=partial;log.scrollTop=log.scrollHeight;}
+        });
       if(task!==job)return;
-      if(!ids.includes(result.model)||typeof answer!=="string"||!answer.trim()||answer.length>8000||
-        !["stop","length"].includes(choice.finish_reason))throw Error();
-      history=[user,{role:"assistant",content:answer}];
-      for(const [tag,line] of [["strong",text],["p",answer]]){
-        const n=element(tag);n.dir="auto";n.textContent=line;log.append(n);
-      }
-      while(log.childElementCount>12)log.firstChild.remove();
-      question.value="";status.textContent=result.model+(choice.finish_reason==="length"?" …":"");
-      log.scrollTop=log.scrollHeight;
-    }catch{if(task===job){models=null;status.textContent=t("unavailable");}}
-    finally{clearTimeout(timer);if(task===job){busy(false);job=null;}}
+      task.signal.throwIfAborted();
+      if(!remote){verified.set(assistant.getFile(),result.model);modelLabel();}
+      const rows=history();
+      rows.push(user,{role:"assistant",content:result.answer});
+      if(rows.length>24)rows.splice(0,2);
+      question.value="";status.textContent=(remote?"":"Qwen3 ")+result.model;
+    }catch(error){if(task===job){models=null;failed(error);}}
+    finally{clearTimeout(timer);if(task===job){busy(false);job=null;render();}}
   };
-  offline.onclick=close;online.onclick=connect;stop.onclick=cancel;
-  clear.onclick=()=>{cancel();history=[];question.value="";log.replaceChildren();};
-  function localize(){question.setAttribute("aria-label",t("send"));question.placeholder=i18n.t("climate.ask.placeholder");}
-  i18n.onLocaleChange(localize);localize();close();
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel();});
-  return {close,addProviders(node){chat.append(node);}};
+  question.onkeydown=e=>{
+    if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send.click();}
+  };
+  offline.onclick=()=>switchMode(false);online.onclick=connect;
+  stop.onclick=()=>{cancel();render();};
+  consent.onchange=()=>{if(!consent.checked){cancel();render();}};
+  clear.onclick=()=>{cancel();releaseModel();history().length=0;question.value="";render();};
+  file.addEventListener("change",()=>{revision++;cancel();releaseModel();modelLabel();render();});
+  install.onclick=async()=>{
+    const selected=file.files[0];if(!selected||job)return;
+    revision++;
+    const task=job=new AbortController();busy(true);
+    try{
+      const result=await localInference(selected,{verifyOnly:true},task.signal,progress);
+      task.signal.throwIfAborted();
+      await modelStore(selected,task.signal);
+      if(job!==task)return;
+      verified.set(selected,result.model);
+      assistant.setCached(selected);modelLabel();
+      if(job===task)status.textContent="Qwen3 "+result.model+" ✓";
+    }catch(error){if(job===task)failed(error);}
+    finally{if(job===task){busy(false);job=null;}}
+  };
+  remove.onclick=async()=>{
+    revision++;cancel();releaseModel();file.value="";assistant.setCached(null);modelLabel();
+    try{await modelStore(null);}catch{status.textContent=i18n.t("errors.saveFailed");}
+  };
+  modelStore().then(value=>{if(!revision&&value instanceof Blob){assistant.setCached(value);modelLabel();}})
+    .catch(()=>{remove.title=i18n.t("errors.archiveUnreadable");});
+  function localize(){modelLabel();question.setAttribute("aria-label",t("chat"));question.placeholder=t("message");}
+  function invalidate(){cancel();releaseModel();histories[0].length=0;drafts[0]="";if(!remote)question.value="";render();}
+  i18n.onLocaleChange(localize);localize();switchMode(false);
+  function close(){switchMode(false);releaseModel();}
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){cancel();releaseModel();render();}});
+  return {close,invalidate,addProviders(node){local.append(node);}};
 }

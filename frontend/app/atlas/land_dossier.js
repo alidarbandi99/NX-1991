@@ -1,3 +1,4 @@
+import {atlasIndexEvidence,newest} from "./atlas_evidence.js";
 import { formatRecordedDay, formatRecordedTimestamp } from "../civil_day.js";
 import { svgNode } from "../graphics.js";
 import { numberFormatter } from "../formatting.js";
@@ -113,7 +114,11 @@ export function renderFieldDossier(root,records,selected,i18n){
         action(row,t("linkRemove"),()=>{try{updateLinks(key,fieldLinks(key).filter(r=>r.id!==link.id));refresh();}catch{row.append(el("p",t("storageFailed")));}});body.append(row);
       }
       action(body,t("dossierExport"),()=>{
-        const payload={schema:"agrinest-field-dossier-v1",field:f,archive:archive.map(r=>({id:r.id,saved:r.saved,field:r.field,kind:r.data?.kind,source:r.data?.source,scene:r.data?.scene})),links};
+        const current=archive.filter(r=>fieldGeometryKey(r.field)===fieldGeometryKey(f)&&r.field.crop===f.crop&&r.field.use===f.use);
+        const scene=atlasIndexEvidence(current);
+        const image=newest(current.filter(r=>r.data?.kind==="worldcover"))?.data.image;
+        const preview={image,ndvi:scene.values.ndvi,date:scene.date};
+        const payload={schema:"agrinest-field-dossier-v1",preview,field:f,archive:archive.map(r=>({id:r.id,saved:r.saved,field:r.field,kind:r.data?.kind,source:r.data?.source,scene:r.data?.scene})),links};
         downloadJson(payload, "agrinest-field-dossier.json");
       });
     }catch{body.append(el("p",t("storageFailed")));}

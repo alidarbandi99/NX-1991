@@ -5,6 +5,7 @@ import sys
 import threading
 
 from fastapi import APIRouter, HTTPException, Request
+from horticalc.industrial.panel_simulation import PanelSimulation, review_panel_simulation
 from horticalc.industrial.acid_simulation import AcidSimulation, replay
 
 from horticalc.industrial.industrial_monitor import (
@@ -267,3 +268,16 @@ def expansion_review(payload: ExpansionReview) -> dict:
         return review_expansion(payload)
     except (ValueError, OverflowError, ZeroDivisionError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+@router.post("/stock-solutions/industrial-runtime/panel-review")
+def panel_review(payload: PanelSimulation) -> dict:
+    """Review signed observations only. No transport or execution path."""
+    try:
+        report = review_panel_simulation(payload)
+    except (ValueError, OverflowError, ZeroDivisionError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {
+        **report, "schema_version": 1, "session_id": payload.session_id,
+        "evaluated_at_s": payload.evaluated_at_s,
+        "equipment_profile_fingerprint": payload.profile_fingerprint,
+    }

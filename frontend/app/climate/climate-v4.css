@@ -1368,3 +1368,34 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p):not(:ha
 #climateCloudForm .cl-free-chat textarea { inline-size:100%; box-sizing:border-box; }
 #climateCloudForm .cl-free-chat [role="log"] { overflow:auto; max-block-size:40vh; white-space:pre-wrap; }
 #climateCloudForm .cl-free-chat [role="log"] p { border-inline-start:3px solid var(--ag-blue); padding-inline:.7rem; }
+
+#climateDetailPanel:has(#climateCloudPlanner:not([hidden])) > .climate-heading {
+  min-height:0; padding-block:.35rem; margin-block:0;
+}
+#climateCloudForm .cl-free-chat {display:grid; gap:.45rem; min-width:0;}
+#climateCloudForm .cl-ai-modes {grid-template-columns:1fr 1.15fr 1.35fr; margin:0; gap:.25rem;}
+#climateCloudForm .cl-ai-modes button:last-child {grid-column:auto;}
+#climateCloudForm .cl-ai-modes button {padding:.25rem; font-size:.84rem; line-height:1.35;}
+#climateCloudForm .cl-free-chat [role="log"] {
+  block-size:clamp(5rem,16dvh,14rem); overflow-y:auto; overscroll-behavior:contain;
+  border:1px solid var(--ag-border); border-radius:.85rem; padding:.55rem; box-sizing:border-box;
+}
+#climateCloudForm .cl-free-chat [role="log"] strong {
+  display:block; width:fit-content; max-width:90%; margin-inline-start:auto;
+  padding:.25rem .6rem; border-radius:.7rem; background:var(--ag-surface); color:var(--ag-green);
+}
+#climateCloudForm .cl-free-chat [role="log"] p {margin-block:.45rem;}
+#climateCloudForm .cl-compose {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem;}
+#climateCloudForm .cl-compose textarea {min-height:44px; height:44px; padding:.55rem; resize:vertical;}
+#climateCloudForm .cl-chat-options {display:flex; align-items:start; justify-content:space-between; gap:.45rem;}
+#climateCloudForm .cl-chat-options summary {padding-block:.45rem; color:var(--ag-blue);}
+#climateCloudForm .cl-chat-options a {display:block; padding-block:.55rem; color:var(--ag-blue);}
+#climateCloudForm .cl-free-chat label {display:flex; align-items:center; gap:.5rem;}
+#climateCloudForm .cl-free-chat input[type=checkbox] {width:1.25rem; flex:none;}
+#climateCloudForm .cl-free-chat [role=status] {margin:0; font-size:.85rem;}
+#climateCloudForm .cl-free-chat + div > h3 {border-top:1px solid var(--ag-border); padding-top:.7rem; margin:.5rem 0;}
+#climateDetailPanel[data-navigation-key="online"] .climate-heading #climateTitle {
+  padding-block:.2rem; min-block-size:0; margin:0; line-height:1.45; background:transparent;
+}
+#climateCloudForm .cl-chat-options details { min-inline-size:0; }
+#climateCloudForm .cl-chat-options button { width:auto; font-size:.8rem; }

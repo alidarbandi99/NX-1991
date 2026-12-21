@@ -41,19 +41,20 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
   const question=el("input");question.maxLength=120;question.dir="auto";
   const infer=button("focus");
   focus.append(label("summary","focus"));
+  const downloads=el("details");downloads.append(label("summary","downloadModel"));
   for(const [size,mb] of [["0.6","397 MB"],["1.7","1.11 GB"]]){
     const name="Qwen3-"+size+"B";
     const link=el("a",name+" Q4_K_M • "+mb);
     link.href="https://huggingface.co/unsloth/"+name+"-GGUF/resolve/main/"+name+"-Q4_K_M.gguf?download=true";
-    link.target="_blank";link.rel="noopener noreferrer";focus.append(link);
+    link.target="_blank";link.rel="noopener noreferrer";downloads.append(link);
   }
-  focus.append(file,question,infer);
+  downloads.append(file);focus.append(question,infer);
   status.setAttribute("role","status");answer.setAttribute("aria-live","polite");
   const tools=el("details");
   tools.append(label("summary","tools"),settings,focus,save);
   panel.append(field,run,stop,status,answer,output,tools);
   output.className="cl-analysis-body";
-  let controller,snapshot,identity;
+  let controller,snapshot,identity,cached;
   function busy(value){run.disabled=value;stop.hidden=!value;infer.disabled=value;save.disabled=value||!snapshot;}
   function cancel(){
 
@@ -181,7 +182,7 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
       }
       if(!withModel||!active())return;
       const request=decision(report,analysis,scenarios,question.value,cases,water);
-      const result=await localInference(file.files[0],request,current.signal,p=>{
+      const result=await localInference(file.files[0]??cached,request,current.signal,p=>{
         if(active())status.textContent=p===1?"Qwen3 …":"SHA-256 · "+Math.floor(100*p)+"%";
       });
       if(active()){
@@ -203,5 +204,8 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
   i18n.onLocaleChange(()=>{clear();sync();});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel();});
   clear();sync();
-  return {clear,sync,cancel,open(){sync();if(getLocalReport()?.reading&&!snapshot&&!controller)void analyze(false);}};
+  return {clear,sync,cancel,downloads,file,getFile:()=>file.files[0]??cached,setCached:value=>{cached=value;},
+    context:()=>snapshot&&snapshot.report.reading.timestamp===getLocalReport()?.reading?.timestamp?
+      {...snapshot,analysis:{...snapshot.analysis,rows:snapshot.analysis.rows.map(r=>({...r,label:t(r.key)}))}}:null,
+    open(){sync();if(getLocalReport()?.reading&&!snapshot&&!controller)void analyze(false);}};
 }

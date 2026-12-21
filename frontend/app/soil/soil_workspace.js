@@ -97,7 +97,11 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       [t("soilSampleTitle"), q("soilSampleName").value.trim()],
       [t("soilLabNumber"), meta.lab_number],
       [t("soilLabName"), meta.lab_name],
+      [t("soilApplicant"), meta.applicant_name],
+      [t("soilSamplingDate"), meta.sample_date],
+      [t("soilAnalysisDate"), meta.analysis_date],
       [t("soilField"), meta.field_id],
+      [t("soilRootDepth"), meta.root_depth_cm ? displayNumber(Number(meta.root_depth_cm)) + " cm" : null],
       // Depth is scientific sample context, not an administrative blank field.
       [t("depth"), soilInput.sample_depth_cm?.map(displayNumber).join("–")],
     ];

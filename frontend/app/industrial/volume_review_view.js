@@ -153,7 +153,7 @@ export function createVolumeReviewView({api,t,getLocale,getProfile}) {
       const valid=result?.schema_version===1&&result.hardware_command===false
         &&["review_required","calculated_draft"].includes(result.status)
         &&(study ? result.planning_only===true&&result.authorization==="not_authorized"
-          &&result.tank_limit===24&&!Object.hasOwn(result,"controller_draft")
+          &&result.tank_limit===24&&!Object.prototype.hasOwnProperty.call(result,"controller_draft")
           : result.controller_draft?.hardware_command===false
         &&result.controller_draft.authorization==="not_authorized"
         &&result.controller_draft.requires_operator_review===true)
@@ -173,7 +173,7 @@ export function createVolumeReviewView({api,t,getLocale,getProfile}) {
           &&Array.isArray(row.findings)&&row.findings.every(x=>typeof x==="string"));
       if(!valid || !near(result.simultaneous_capacity.total_target_flow_l_per_h,
           result.channels.reduce((sum,row)=>sum+row.required_flow_l_per_h,0))
-          ||result.channels.some(row=>Object.hasOwn(program.available_liters,row.channel_id)
+          ||result.channels.some(row=>Object.prototype.hasOwnProperty.call(program.available_liters,row.channel_id)
             && !near(row.available_liters,program.available_liters[row.channel_id])))
         throw Error("Invalid volume review");
       evidence={...result,observed:review.observed_l_per_h}; const report=document.createElement("pre");report.style.whiteSpace="pre-wrap";report.textContent=lines();output.append(report);actions.refresh();

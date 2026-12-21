@@ -73,7 +73,7 @@ export function createSensorMonitorView({ api, textElement, t, getLocale, onObse
     const valid=(key,unit)=>{
       const s=sensors[key];
       return s?.status==="valid" && s.unit===unit && Number.isFinite(s.value)
-        && Number.isFinite(s.sampled_at_s) && !Object.hasOwn(result.sensor_faults??{},key)
+        && Number.isFinite(s.sampled_at_s) && !Object.prototype.hasOwnProperty.call(result.sensor_faults??{},key)
         && result.acid_sensor_evidence?.sensors?.[key]?.accepted!==false ? s:null;
     };
     for(const [key,unit] of [["ph","pH"],["ec","mS/cm"],["temperature","°C"],["pressure","bar"],["level","L"]]){

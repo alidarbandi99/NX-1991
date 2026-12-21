@@ -7,7 +7,7 @@ import { dateFormatter, localDateTime, localTimestamp } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
 import { bindSwipe } from "../gestures.js";
 import * as journal from "./dashboard_api.js";
-import { fieldKey, growthDay, irrigationEntry, irrigationSummary, localDay, tissueSummary, validDay } from "./dashboard_data.js";
+import { fieldSnapshot, climateSnapshot, fieldKey, growthDay, irrigationEntry, irrigationSummary, localDay, tissueSummary, validDay } from "./dashboard_data.js";
 import { mountHomeV3 } from "./home_v3.js";
 
 
@@ -30,7 +30,12 @@ export function register({ i18n, shell }) {
   let soilSample;
   let waterSample;
   let climateProfiles = {};
-  let logs = journal.fields();
+  let journalError;
+  function loadFields() {
+    journalError = null;
+    return journal.fields(error => { journalError = error; });
+  }
+  let logs = loadFields();
   const fieldDialog = q("dashboardFieldLog");
   let selectedMenu = "";
 
@@ -168,7 +173,7 @@ export function register({ i18n, shell }) {
     pendingWrites.add(id);
     try {
       await change(id);
-      logs = journal.fields();
+      logs = loadFields();
       if (fieldKey(mapRecord) !== id) return;
       updateFieldLog();
       showSaveStatus(true);
@@ -287,21 +292,25 @@ export function register({ i18n, shell }) {
   }
 
   function updateMap() {
-    showMap(mapRecord, "");
+    showMap(mapRecord, mapRecord?.image||"");
     q("dashboardPlot").textContent = mapRecord?.field?.name || "—";
     displayValue("dashboardArea", mapRecord?.field?.area_ha, "ha", 2);
     q("dashboardNdvi").textContent = formatted(mapRecord?.ndvi, 2);
+    q("dashboardNdvi").title=mapRecord?.date||"";
+    if(mapRecord?.date)q("dashboardMapKind").textContent+=" · NDVI "+dateFormatter(i18n.getLocale(),{dateStyle:"short"}).format(new Date(mapRecord.date));
     updateFieldLog();
   }
 
   function selectField(id) {
     const row = id && Object.prototype.hasOwnProperty.call(logs, id) ? logs[id] : null;
-    mapRecord = row ? { id, field: { name: row.name || id } } : null;
+    mapRecord = row ? { id, field: { name: row.name || id }, ...row.snapshot } : null;
+    reading=row?.climate;
+    updateClimate();
     if (row) journal.select(id);
     updateMap();
   }
   function refreshFields() {
-    logs = journal.fields();
+    logs = loadFields();
     const key = journal.selectedField();
     selectField(Object.prototype.hasOwnProperty.call(logs, key) ? key : Object.keys(logs)[0]);
   }
@@ -361,6 +370,13 @@ export function register({ i18n, shell }) {
     if (name === "home-field") {
       const bank = q("homeV3FieldBank");
       bank.replaceChildren();
+      if (journalError) {
+        const warning = document.createElement("p");
+        warning.setAttribute("role","alert");
+        warning.textContent = i18n.t("errors.archiveUnreadable");
+        warning.title = journalError.name;
+        bank.append(warning);
+      }
       for (const [id, row] of Object.entries(logs)) {
         const button = document.createElement("button");
         button.type = "button"; button.className = "dash-menu-item"; button.textContent = row.name || id;
@@ -376,7 +392,7 @@ export function register({ i18n, shell }) {
         add.disabled = true;
         try {
           const id = await journal.addField(name);
-          logs = journal.fields();
+          logs = loadFields();
           if (menu.open && selectedMenu === "home-field" && add.isConnected) {
             selectField(id);
             menu.close();
@@ -385,6 +401,35 @@ export function register({ i18n, shell }) {
         finally { add.disabled = false; }
       });
       bank.append(add);
+      const upload=document.createElement("input"),label=document.createElement("label"),status=document.createElement("p");
+      upload.type="file";upload.accept=".json,application/json";label.textContent=t("importSnapshot");
+      label.className="dash-menu-item";label.append(upload);status.setAttribute("role","status");
+      bank.append(label,status);
+      upload.onchange=async()=>{
+        const file=upload.files[0],id=fieldKey(mapRecord);
+        if(!file)return;
+        const active=()=>menu.open&&upload.isConnected&&selectedMenu==="home-field"&&fieldKey(mapRecord)===id&&upload.files[0]===file;
+        try{
+          if(file.size>3500000)throw Error("size");
+          const doc=JSON.parse(await file.text());
+          if(!active())return;
+          let key=id;
+          if(doc.schema==="agrinest-field-dossier-v1"){
+            const snapshot=fieldSnapshot(doc);
+            key=fieldKey(snapshot);
+            journal.updateSnapshot(key,snapshot);
+          }else{
+            const climate=climateSnapshot(doc);
+            if(!id||!window.confirm(t("attach")+" "+mapRecord.field.name+" · "+climate.reading.timestamp))return;
+            journal.updateField(id,row=>{
+              if(Date.parse(row.climate?.reading.timestamp)>Date.parse(climate.reading.timestamp))throw Error("stale");
+              return {...row,climate};
+            });
+          }
+          logs=loadFields();selectField(key);menu.close();
+        }catch{if(active())status.textContent=t("invalidSnapshot");}
+        finally{if(upload.files[0]===file)upload.value="";}
+      };
     }
     menu.dataset.navigationKey = name;
     q("dashboardMenuTitle").textContent = i18n.t(menuTitles[name]);
@@ -463,7 +508,7 @@ export function register({ i18n, shell }) {
       }
     },
     view(view) {
-      if (view === "dashboard") { updateFieldLog(); mobileHome.onView(); }
+      if (view === "dashboard") { refreshFields(); mobileHome.onView(); }
     },
   };
 }

@@ -7,11 +7,17 @@ const selection = "horticalc.dashboard.active-field.v1";
 function readJournal() {
   const rows = readStoredJson(journal, {});
   if (!rows || typeof rows !== "object" || Array.isArray(rows)) throw new Error("invalidJournal");
+  if (Object.values(rows).some(row => !row || typeof row !== "object" || Array.isArray(row))) throw new Error("invalidJournal");
   return rows;
 }
 
-export function fields() {
-  try { return readJournal(); } catch { return {}; }
+export function fields(onError) {
+  try { return readJournal(); }
+  catch (error) {
+    if (!onError) throw error;
+    onError(error);
+    return {};
+  }
 }
 export const selectedField = () => storageGet(selection, "");
 export const select = id => storageSet(selection, id);
@@ -53,4 +59,10 @@ export function removeReading(id, index, expected) {
     }
     return { ...row, irrigation: row.irrigation.filter((_, i) => i !== index) };
   });
+}
+
+export function updateSnapshot(key,snapshot){
+  const rows=readJournal(),old=rows[key];
+  if(old?.snapshot?.date&&(!snapshot.date||Date.parse(snapshot.date)<Date.parse(old.snapshot.date)))throw Error("stale");
+  if(!storageSet(journal,{...rows,[key]:{...old,name:snapshot.field.name,snapshot}}))throw Error("saveFailed");
 }

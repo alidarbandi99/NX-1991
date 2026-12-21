@@ -63,6 +63,16 @@ registerMessages(Object.fromEntries(columns.map((locale,i)=>[locale,Object.fromE
   Object.entries({...rows,...reasoning}).map(([k,v])=>["climate.ai."+k,v[i]??v[0]])
 )])),90);
 const network={
+ submitChat:["Send","ارسال","Senden","Enviar","Stuur","发送"],
+ modelOptions:["Model","مدل","Modell","Modelo","Model","模型"],
+ chooseFile:["Select the downloaded GGUF file.","فایل GGUF دانلودشده را انتخاب کنید.","GGUF-Datei wählen.","Seleccione el archivo GGUF.","Kies het GGUF-bestand.","选择已下载的 GGUF 文件。"],
+ chat:["AI chat","گفت‌وگو با هوش مصنوعی","KI-Chat","Chat IA","AI-chat","AI 对话"],
+ message:["Message…","پیام بنویسید…","Nachricht…","Mensaje…","Bericht…","输入消息…"],
+ downloadModel:["Download or select Qwen3","دانلود یا انتخاب مدل Qwen3","Qwen3 laden oder wählen","Descargar o elegir Qwen3","Qwen3 downloaden of kiezen","下载或选择 Qwen3"],
+ install:["Keep offline","نصب آفلاین","Offline speichern","Guardar sin conexión","Offline bewaren","离线保存"],
+ removeModel:["Remove model","حذف مدل","Modell löschen","Eliminar modelo","Model wissen","删除模型"],
+ runtime:["Chat runtime missing","موتور چت نصب نیست","KI-Laufzeit fehlt","Falta el motor","Chatmodule ontbreekt","缺少推理组件"],
+ tooLong:["Shorten your message","پیام را کوتاه‌تر کنید","Nachricht kürzen","Acorte el mensaje","Kort uw bericht in","请缩短消息"],
  reachable:["Free service available","سرویس رایگان در دسترس است","Dienst verfügbar","Disponible","Beschikbaar","可用"],
  send:["Send question","ارسال پرسش","Frage senden","Enviar","Versturen","发送"],
  erase:["Clear conversation","پاک کردن گفت‌وگو","Chat löschen","Borrar chat","Gesprek wissen","清除对话"],

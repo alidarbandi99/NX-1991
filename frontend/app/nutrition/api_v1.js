@@ -71,3 +71,5 @@ export const previewPH = (body, message) => postJson("/solve/ph-preview", body, 
 export const previewSonneveld = (body, message) => postJson("/nutrient-solutions/sonneveld/preview", body, message);
 export const reviewLot = (body, message) => postJson("/fertilizers/lot-review", body, message);
 export const reviewObservations = (body, message) => postJson("/stock-solutions/plan/observations", body, message);
+export const estimateIrrigation = (payload,message) => postJson("/stock-solutions/plan/irrigation-estimate",payload,message);
+export const estimateResidual = (payload,message) => postJson("/stock-solutions/plan/irrigation-residual",payload,message);

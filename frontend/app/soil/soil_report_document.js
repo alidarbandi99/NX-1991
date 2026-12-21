@@ -122,7 +122,7 @@ export function soilText(root) {
     if (section.matches("section,div")) return Array.from(section.childNodes, node => node.textContent.trim());
     return [section.textContent.trim()];
   });
-  return ["Agrinest NutriLab", ...sections.filter(Boolean)].join("\n\n");
+  return sections.filter(Boolean).join("\n\n");
 }
 
 export function printSoil(root, i18n) {

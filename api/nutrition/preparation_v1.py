@@ -5,14 +5,57 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException
 
 from api.nutrition.preparation_payload_v1 import StockPlanRequest, StockPlanResponse
-from horticalc.nutrition.stock_models import StockWater
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
+from horticalc.nutrition.stock_models import StockWater, TemperatureRange
+from horticalc.nutrition.stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
 from horticalc.nutrition.stock_preparation_evidence import review_batch_observations
+
+
+class IrrigationEstimate(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    water: StockWater
+    liters: FiniteFloat = Field(gt=0)
+    measured_ph: FiniteFloat = Field(gt=0, lt=14)
+    alkalinity_mg_l_as_caco3: FiniteFloat = Field(ge=0)
+    acid: IrrigationAcidAdvice
+
+
 
 
 def create_preparation_router(
     *, ensure_initialized, calculation_inputs, resolved_identity, resolve_settings, materials, molar_masses, plan_preparation
 ):
     router = APIRouter()
+
+    @router.post("/stock-solutions/plan/irrigation-residual")
+    def irrigation_residual(payload: WaterAcidAdvice):
+        ensure_initialized()
+        if payload.residual_meq_l > payload.alkalinity_meq_l:
+            raise HTTPException(status_code=422, detail="stock.invalid")
+        try:
+            result = payload.estimate(molar_masses(), 1, payload.water_liters)
+            return {**result, "status": "estimated", "hardware_command": False,
+                    "carrier_liters": payload.water_liters,
+                    "estimated_product_liters": result["estimated_product_ml"] / 1000}
+        except (ValueError, ArithmeticError, TypeError) as exc:
+            raise HTTPException(status_code=422, detail="stock.invalid") from exc
+
+    @router.post("/stock-solutions/plan/irrigation-estimate")
+    def irrigation_estimate(payload: IrrigationEstimate):
+        ensure_initialized()
+        acid = payload.acid
+        if (acid.chemical not in {"HNO3", "H2SO4", "H3PO4"} or acid.density_g_ml is None
+                or acid.water_temperature_c is None or acid.concentration_wt_percent is None
+                or acid.target_ph > payload.measured_ph or not payload.water.mg_per_l):
+            raise HTTPException(status_code=422, detail="stock.invalid")
+        state = TemperatureRange(chemistry_evidence={
+            "measured_ph": payload.measured_ph,
+            "alkalinity_mg_l_as_caco3": payload.alkalinity_mg_l_as_caco3,
+        })
+        try:
+            return acid.plan(payload.water, state, materials(), molar_masses(), payload.liters, payload.liters)
+        except (ValueError, ArithmeticError) as exc:
+            raise HTTPException(status_code=422, detail="stock.invalid") from exc
 
     def build_stock_plan(payload: StockPlanRequest) -> dict:
         ensure_initialized()

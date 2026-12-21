@@ -1,19 +1,20 @@
 import {createAcidReportView,validAcidReport} from "./acid_report_view.js";
-import {panelRequestStatus} from "./industrial_receipt_view.js";
+import {panelRequestStatus,receiptProbeControls} from "./industrial_receipt_view.js";
 import {renderIndustrialVisuals} from "./industrial_visuals.js";
 import {industrialReportActions} from "./industrial_report_actions.js";
 import {readEquipmentProfiles} from "./equipment_profile_view.js";
 import {diagnosticWarning} from "./industrial_display.js";
 import {numberFormatter} from "../formatting.js";
 
-function diagnostic(row,initial){
+function diagnostic(row,initial,panelOnly){
   return row?.schema_version===1&&row.session_id===initial.session_id&&
     row.equipment_profile_fingerprint===initial.profile_fingerprint&&
     row.hardware_command===false&&row.authorization==="not_authorized"&&
     row.live_measurement===false&&row.automatic_restart_allowed===false&&
+    (panelOnly ? row.gateway_review!=null&&row.mode_review?.industrial_readiness?.execution_authorized===false :
     row.safety_review?.hardware_stop_verified===false&&
     row.safety_review.automatic_restart_allowed===false&&
-    row.mode_review?.setpoint_review?.hardware_command===false&&
+    row.mode_review?.setpoint_review?.hardware_command===false)&&
     (!row.mode_review.industrial_readiness||row.mode_review.industrial_readiness.execution_authorized===false)&&
     Array.isArray(row.stop_reasons)&&typeof row.stop_required==="boolean"&&
     (!row.stop_reasons.length||row.stop_required);
@@ -65,7 +66,10 @@ export function sessionEvidence({api,i18n,textElement,getProfile}){
       const item=readEquipmentProfiles().find(x=>x.profile.profile_id===profile.profile_id);
       if(!item||initial.profile_fingerprint!==item.fingerprint||initial.profile)throw Error();
       initial.profile=profile;
-      const result=await api.reviewVolume(data,t("industrial.volume.failed"));
+      const panelOnly=data.schema==="agrinest.industrial.panel.v1";
+      if(panelOnly&&(trace||Object.keys(data).some(k=>!["schema","review"].includes(k))))throw Error();
+      const result=panelOnly?await api.reviewPanel(initial,t("industrial.volume.failed")):
+        await api.reviewVolume(data,t("industrial.volume.failed"));
       if(token!==generation)return;
       if(JSON.stringify(profile)!==JSON.stringify(getProfile()))return close();
       if(trace&&(result.schema_version!==1||result.source!=="bounded_software_simulation"||
@@ -75,7 +79,7 @@ export function sessionEvidence({api,i18n,textElement,getProfile}){
         !Array.isArray(result.history)||result.history.length!==(data.review.steps?.length??0)+1||
         result.stop_latched&&result.pending_proposal!=null))throw Error();
       const history=trace?result.history:[{index:0,report:result}];
-      if(!history.every((entry,i)=>entry.index===i&&diagnostic(entry.report,initial)))throw Error();
+      if(!history.every((entry,i)=>entry.index===i&&diagnostic(entry.report,initial,panelOnly)))throw Error();
       const feedback=result.acid_report;
       if(!!feedback!==!!data.review.acid_feedback||feedback&&(!validAcidReport(feedback)||
         feedback.session_id!==initial.session_id||feedback.equipment_profile_fingerprint!==item.fingerprint||
@@ -105,10 +109,22 @@ export function sessionEvidence({api,i18n,textElement,getProfile}){
       select.onchange();
       reportText=lines.join("\n");
       output.append(textElement("pre",reportText),select,visual);
+      const latest=history.at(-1).report,panelRequest=latest.plc_panel_request,request=panelRequest?.request;
+      if(panelOnly&&latest.gateway_review?.accepted===true&&latest.gateway_review.device_authentication_verified===true&&
+        !trace&&!latest.stop_required&&panelRequest?.status==="prepared_not_sent"&&
+        panelRequest.hardware_command===false&&panelRequest.execution_authorized===false&&
+        request?.purpose==="diagnostic_request"&&request.hardware_command===false&&
+        request.profile_fingerprint===item.fingerprint&&request.session_id===initial.session_id&&
+        request.plc_id===profile.plc_id&&Number.isFinite(request.issued_at_s)&&Number.isFinite(request.expires_at_s)){
+        const current=()=>token===generation&&panel.open&&panel.isConnected&&
+          request.issued_at_s<=Date.now()/1000&&Date.now()/1000<request.expires_at_s&&
+          JSON.stringify(getProfile())===JSON.stringify(profile);
+        if(current())output.append(...receiptProbeControls({report:latest,profile,api,textElement,current,t}));
+      }
       acid.update(feedback??null);acid.panel.open=!!feedback;actions.refresh();
-    }catch{if(token===generation)reject();}
+    }catch(error){if(token===generation){reject();output.title=error.message;}}
     finally{if(token===generation)run.disabled=false;}
   };
-  panel.append(title,help,file,input,run,output,actions.panel,acid.panel);
+  panel.append(title,help,textElement("code","agrinest.industrial.panel.v1 · review → PanelSimulation"),file,input,run,output,actions.panel,acid.panel);
   return {panel,close};
 }

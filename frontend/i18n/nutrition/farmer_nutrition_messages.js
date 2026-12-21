@@ -1,5 +1,12 @@
 export default {
   "en": {
+    "solver.farmer.unsupportedWater": "The pH model excludes water with Fe, Si or Se. Ask a specialist for a residual alkalinity target.",
+    "solver.farmer.matchLimit": "Water nutrient deficits or excesses may prevent an exact match. Prepare the solution only with a plant nutrition specialist’s guidance.",
+    "solver.farmer.checkWater": "Check every value and unit against the original water analysis before use.",
+    "solver.farmer.waterAcidTotal": "Total acid for irrigation water",
+    "solver.farmer.waterAcidScope": "Estimate before fertilizers, excluded from the recipe. Do not add to a tank dose.",
+    "solver.farmer.waterAcidFields": "Acid|Water (L)|Initial pH|Target pH|Alkalinity (mg/L CaCO₃)|Strength (% w/w)|Density (g/mL)|Approx. water temperature (°C)",
+    "solver.farmer.checkAcid": "Check the water analysis, alkalinity, pH and acid properties.",
     "solver.farmer.solutionName": "Solution name",
     "solver.farmer.finalVolumeLabel": "Final volume",
     "solver.farmer.expertNote": "Use with attention to the table and warnings, only after expert review.",
@@ -125,6 +132,13 @@ export default {
     "solver.farmer.scientific_wue_draft": "Water use efficiency draft. Application is not approved."
   },
   "fa": {
+    "solver.farmer.unsupportedWater": "مدل pH برای آب حاوی آهن، سیلیسیم یا سلنیوم برآورد نمی‌دهد. با تأیید کارشناس از روش قلیائیت باقیمانده استفاده کنید.",
+    "solver.farmer.matchLimit": "کمبود یا بیش‌بود عناصر آب می‌تواند رسیدن به همهٔ اهداف فرمول را دشوار کند. محلول را فقط با نظر کارشناس تغذیه گیاه آماده کنید.",
+    "solver.farmer.checkWater": "پیش از مصرف، مقادیر و واحدهای واردشده را با اصل برگهٔ آزمایش آب تطبیق دهید.",
+    "solver.farmer.waterAcidTotal": "اسید کل آب آبیاری",
+    "solver.farmer.waterAcidScope": "این برآورد برای آب پیش از کوددهی است و در نسخهٔ کود منظور نشده است. آن را با دوز مخزن جمع نکنید.",
+    "solver.farmer.waterAcidFields": "نوع اسید|حجم آب (L)|pH اولیه|pH هدف|قلیائیت (mg/L CaCO₃)|خلوص وزنی (%)|چگالی اسید (g/mL)|دمای تقریبی آب (°C)",
+    "solver.farmer.checkAcid": "آزمایش آب، قلیائیت، pH و مشخصات اسید را بررسی کنید.",
     "solver.farmer.solutionName": "نام محلول",
     "solver.farmer.finalVolumeLabel": "حجم محلول نهایی",
     "solver.farmer.expertNote": "با توجه به مقادیر و هشدارهای جدول و فقط با نظر کارشناس مصرف شود.",
@@ -250,6 +264,13 @@ export default {
     "solver.farmer.scientific_wue_draft": "پیش‌نویس کارایی مصرف آب است و مصرف آن تأیید نشده است."
   },
   "de": {
+    "solver.farmer.unsupportedWater": "Das pH-Modell schließt Fe, Si und Se aus. Restalkalität fachlich klären.",
+    "solver.farmer.matchLimit": "Die Wasserzusammensetzung kann das Erreichen aller Ziele verhindern. Lösung nur nach fachlicher Beratung ansetzen.",
+    "solver.farmer.checkWater": "Werte und Einheiten mit dem Originalbefund abgleichen.",
+    "solver.farmer.waterAcidTotal": "Säure für das gesamte Gießwasser",
+    "solver.farmer.waterAcidScope": "Vor der Düngung geschätzt, im Rezept nicht enthalten. Nicht zur Tankdosis addieren.",
+    "solver.farmer.waterAcidFields": "Säure|Wasser (L)|Ausgangs-pH|Ziel-pH|Alkalinität (mg/L CaCO₃)|Massenanteil (%)|Dichte (g/mL)|Wassertemperatur ca. (°C)",
+    "solver.farmer.checkAcid": "Wasseranalyse, Alkalinität, pH und Säure prüfen.",
     "solver.farmer.solutionName": "Name der Lösung",
     "solver.farmer.finalVolumeLabel": "Endvolumen",
     "solver.farmer.expertNote": "Tabelle und Hinweise beachten; nur nach fachlicher Prüfung verwenden.",
@@ -375,6 +396,13 @@ export default {
     "solver.farmer.scientific_wue_draft": "Entwurf zur Wassernutzungseffizienz. Anwendung nicht freigegeben."
   },
   "es": {
+    "solver.farmer.unsupportedWater": "El modelo de pH excluye Fe, Si y Se. Consulte la alcalinidad residual con un especialista.",
+    "solver.farmer.matchLimit": "El agua puede impedir alcanzar todos los objetivos. Prepare la solución con asesoramiento especializado.",
+    "solver.farmer.checkWater": "Compruebe los valores y las unidades con el análisis original del agua.",
+    "solver.farmer.waterAcidTotal": "Ácido total para el agua de riego",
+    "solver.farmer.waterAcidScope": "Estimación antes de fertilizar, excluida de la receta. No sumar a la dosis del tanque.",
+    "solver.farmer.waterAcidFields": "Ácido|Agua (L)|pH inicial|pH objetivo|Alcalinidad (mg/L CaCO₃)|Pureza (% p/p)|Densidad (g/mL)|Temperatura aprox. del agua (°C)",
+    "solver.farmer.checkAcid": "Revise el análisis del agua, la alcalinidad, el pH y el ácido.",
     "solver.farmer.solutionName": "Nombre de la solución",
     "solver.farmer.finalVolumeLabel": "Volumen final",
     "solver.farmer.expertNote": "Atienda la tabla y los avisos; use solo tras revisión profesional.",
@@ -500,6 +528,13 @@ export default {
     "solver.farmer.scientific_wue_draft": "Borrador de eficiencia del uso del agua. Aplicación no autorizada."
   },
   "nl": {
+    "solver.farmer.unsupportedWater": "Het pH-model sluit Fe, Si en Se uit. Bespreek de restalkaliteit met een specialist.",
+    "solver.farmer.matchLimit": "De watersamenstelling kan het bereiken van alle doelen verhinderen. Bereid de oplossing met deskundig advies.",
+    "solver.farmer.checkWater": "Controleer de waarden en eenheden aan de hand van de oorspronkelijke wateranalyse.",
+    "solver.farmer.waterAcidTotal": "Totaal zuur voor gietwater",
+    "solver.farmer.waterAcidScope": "Schatting vóór bemesting, buiten het recept. Niet optellen bij de tankdosis.",
+    "solver.farmer.waterAcidFields": "Zuur|Water (L)|Begin-pH|Doel-pH|Alkaliniteit (mg/L CaCO₃)|Massapercentage (%)|Dichtheid (g/mL)|Watertemperatuur ca. (°C)",
+    "solver.farmer.checkAcid": "Controleer wateranalyse, alkaliniteit, pH en zuur.",
     "solver.farmer.solutionName": "Naam van de oplossing",
     "solver.farmer.finalVolumeLabel": "Eindvolume",
     "solver.farmer.expertNote": "Let op de tabel en waarschuwingen; gebruik alleen na deskundige beoordeling.",
@@ -625,6 +660,13 @@ export default {
     "solver.farmer.scientific_wue_draft": "Concept voor watergebruiksefficiëntie. Toepassing niet goedgekeurd."
   },
   "zh": {
+    "solver.farmer.unsupportedWater": "pH 模型不支持含铁、硅或硒的水。请咨询专家确定剩余碱度。",
+    "solver.farmer.matchLimit": "水中养分不足或过量可能导致无法达到所有目标。请在植物营养专家指导下配制。",
+    "solver.farmer.checkWater": "使用前请核对水质检测报告原件中的数值和单位。",
+    "solver.farmer.waterAcidTotal": "灌溉用水总需酸量",
+    "solver.farmer.waterAcidScope": "施肥前估算，未计入配方。请勿与罐内用量相加。",
+    "solver.farmer.waterAcidFields": "酸种类|水量 (L)|初始 pH|目标 pH|碱度 (mg/L CaCO₃)|质量分数 (%)|密度 (g/mL)|估计水温 (°C)",
+    "solver.farmer.checkAcid": "请检查水质、碱度、pH 和酸的参数。",
     "solver.farmer.solutionName": "营养液名称",
     "solver.farmer.finalVolumeLabel": "最终体积",
     "solver.farmer.expertNote": "注意表格和提示，仅在专家审核后使用。",

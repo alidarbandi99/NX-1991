@@ -15,7 +15,12 @@ export function receiptProbeControls({ report, profile, api, textElement, curren
   const status = textElement("p", "");
   status.setAttribute("role", "status");
   button.addEventListener("click", async () => {
-    if (!current() || button.disabled) return;
+    if (button.disabled) return;
+    if (!current()) {
+      button.disabled = true;
+      status.textContent = t("industrial.warning.panel_receipt_request_mismatch_or_expired");
+      return;
+    }
     if (receiptTransferActive) {
       status.textContent = t("industrial.busy");
       return;
@@ -59,6 +64,7 @@ export function receiptProbeControls({ report, profile, api, textElement, curren
       }
     } finally {
       receiptTransferActive = false;
+      if (!current() && status.isConnected) status.textContent = t("industrial.warning.panel_receipt_request_mismatch_or_expired");
       // Only allow an explicit retry before any exchange could reach the PLC.
       if (!exchangeStarted && current() && Date.now() / 1000 < request.expires_at_s) button.disabled = false;
     }
@@ -72,11 +78,11 @@ export function panelRequestStatus(report, textElement, t) {
   const rows = [];
   if (request) rows.push(textElement("p", t("industrial.requestStatus", {
     status: diagnosticLabel(t, "status", request.status),
-    reasons: request.reasons.map(reason => diagnosticWarning(t, reason)).join(" "),
+    reasons: (request.reasons??report.stop_reasons??[]).map(reason => diagnosticWarning(t, reason)).join(" "),
   })));
   if (receipt) rows.push(textElement("p", t("industrial.bleReceiptStatus", {
     status: diagnosticLabel(t, "status", receipt.status),
-    reasons: receipt.reasons.map(reason => diagnosticWarning(t, reason)).join(" "),
+    reasons: (receipt.reasons??[]).map(reason => diagnosticWarning(t, reason)).join(" "),
   })));
   return rows;
 }

@@ -1,0 +1,422 @@
+--- a/scripts/acid_capacity_smoke_helpers.cjs
++++ b/scripts/acid_capacity_smoke_helpers.cjs
+@@ -92,7 +92,9 @@
+   assert.equal(confirmed.status(), 200);
+   assert.equal((await confirmed.json()).delivery.confirmed_acid_receipt_fingerprint, receipt.fingerprint);
+   await page.locator("#stockAcidReceipt [role=status]", { hasText: "Confirmed" }).waitFor();
+-  await assertAcidCapacityZeroForm(page);
++  // V33 moved operational capacity review out of Nutrition.
++  assert.equal(await page.locator("#stockSolutionPanel #stockAcidCapacityForm").count(),0);
++  assert.equal(await page.locator("#stockSolutionPanel #stockEquipmentProfileJson").count(),0);
+   await section.locator('[data-acid-field="target_ph"]').fill("7.4");
+   assert.equal(await page.locator("#stockAcidReceipt").isVisible(), false);
+   const changed = page.waitForResponse(response => response.url().endsWith("/stock-solutions/plan"));
+--- a/scripts/climate_detail_smoke.cjs
++++ b/scripts/climate_detail_smoke.cjs
+@@ -43,7 +43,7 @@
+     await page.locator('#climateV4 [data-cl-action="'+detail+'"]').click();
+   } else {
+     await page.locator('#climateV4 [data-cl-action="readings"]').click();
+-    await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
++    if(!await page.locator("#climateTools details").evaluate(el=>el.open))await page.locator("#climateTools details > summary").click();
+     await page.locator('#climateTools [data-cl-action="'+detail+'"]').first().click();
+   }
+   if (metrics[detail]) {
+@@ -317,8 +317,11 @@
+   await calculateTool(page,sensor);
+   await route(dialog,"analysis","online");
+   const cloud=dialog.locator("#climateCloudForm");
++  assert.ok(await cloud.locator(".cl-free-chat textarea").isVisible());
++  assert.equal(await cloud.locator(".cl-ai-modes button").last().isDisabled(),true);
++  await cloud.locator("details:has(> .cs-ai-request) > summary").click();
+   await cloud.locator('[data-cl-control="check"]').click();
+-  await cloud.locator(".cl-tool-results p").first().waitFor();
++  await cloud.locator("details > .cl-tool-results p").first().waitFor();
+   await cloud.locator('[data-cl-control="analyze"]').click();
+   await cloud.locator('[role=status]:not(:empty)').waitFor();
+   assert.equal(await cloud.locator('[data-cl-control="copy"]').isDisabled(),true);
+@@ -344,7 +347,7 @@
+     await page.locator('#climateDetailPanel input[aria-label="air_temp_c"]').fill("25");
+     await page.locator("#climateResetSettings").click();
+     assert.equal(await page.locator('#climateDetailPanel input[aria-label="air_temp_c"]').inputValue(),"");
+-    await page.locator("#climateTools details").evaluate(el=>{el.open=true;});
++    if(!await page.locator("#climateTools details").evaluate(el=>el.open))await page.locator("#climateTools details > summary").click();
+     await page.locator('#climateTools [data-cl-action="zone"]').click();
+     const dialog=page.locator("#climateDetailPanel");
+     await page.locator("#climateQuickEdit").waitFor();
+--- a/scripts/frontend_smoke.cjs
++++ b/scripts/frontend_smoke.cjs
+@@ -1077,12 +1077,22 @@
+       await page.waitForTimeout(50);
+       await assertNoPageOverflow(page, `${width}px layout`);
+       if (width === 500) {
++        await page.locator('[data-route-view="modules"]:visible').first().click();
++        await page.locator('#mobileModules .dash-module-card[data-route-view="nutrition"]').click();
++        await page.locator('#nutritionOverview [data-nutrition-action="history"]').first().click();
+         await page.locator("#solverHistoryList .rail-history-entry").first().click();
+         await page.locator(".nutrition-history-detail:visible").waitFor();
+-        await page.locator("#solverHistoryDialog form button[value='close']").click();
+-        await page.locator("#solverHistoryDialog").waitFor({ state: "hidden" });
++        await page.locator(".nutrition-history-detail form button[value='close']").click();
++        await page.locator(".nutrition-history-detail").waitFor({ state: "hidden" });
++        await page.goBack();await page.locator("#nutritionOverview").waitFor();
+       }
+     }
++    await page.locator("#mobileAppNavigation [data-dashboard-route=home]").click();
++    await page.setViewportSize({width:1280,height:900});
++    await page.locator("#homeDashboard .dash-quick-grid [data-dashboard-route=calculator]").click();
++    await page.locator("#profileSelect").waitFor();
++    await page.setViewportSize({width:390,height:900});
++    await page.locator("#openPlantTissue").waitFor();
+     await assertAdaptivePresentation(page);
+ 
+     if (errors.length) throw new Error(`Browser errors:\n${errors.join("\n")}`);
+--- a/scripts/history_list_smoke.cjs
++++ b/scripts/history_list_smoke.cjs
+@@ -29,6 +29,8 @@
+     await page.route(url, routeHistory);
+     try {
+       await page.reload();
++      await page.locator('#apiStatus[data-state="ready"]').waitFor({state:"attached"});
++      await page.locator("#homeDashboard").waitFor({state:"visible"});
+       await page.locator('[data-route-view="modules"]:visible').first().click();
+       await page.locator('#mobileModules .dash-module-card[data-route-view="nutrition"]').click();
+       await requested;
+--- a/scripts/nutrition_detail_smoke.cjs
++++ b/scripts/nutrition_detail_smoke.cjs
+@@ -186,11 +186,12 @@
+   assert.match(await panel.locator("h2").textContent(),/انتخاب نمونه/);
+   assert.equal(await page.locator('#nutritionSections [data-nutrition-action="waterBank"]').count(),0);
+   assert.equal(await panel.locator("#nutritionReturn").isVisible(),false);
+-  assert.equal(await panel.locator("#nutritionDetailBody input, #nutritionDetailBody button").count(),0);
+-  // Empty bank: only the single "no saved sample" message; the test-only example sample no longer ships.
+-  assert.equal(await panel.locator("#nutritionDetailBody p").count(),1);
++  assert.equal(await panel.locator("#nutritionDetailBody input").count(),0);
++  // Three explicit examples remain separate from personal samples.
++  assert.equal(await panel.locator("#nutritionDetailBody small.hint").count(),3);
+   assert.equal(await panel.locator("[data-water-profile]").count(),0);
+-  assert.equal(await panel.locator("#nutritionDetailBody button").count(),0);
++  assert.equal(await panel.locator("#nutritionDetailBody button").count(),3);
++  assert.deepEqual(await panel.locator("[data-water-example]").evaluateAll(rows=>rows.map(r=>r.dataset.waterExample)),["21666","20885","211667"]);
+   const pickerBounds = await panel.boundingBox();
+   const viewport = page.viewportSize();
+   assert.ok(pickerBounds.width <= 341 && pickerBounds.width <= viewport.width - 47,
+@@ -200,7 +201,7 @@
+   assert.doesNotMatch(await panel.textContent(),/Rheingauwasser|default/);
+   const title=await panel.locator("header").boundingBox(),body=await panel.locator("#nutritionDetailBody").boundingBox();
+   assert.ok(title.y+title.height<=body.y+1,"Detail title must not overlap body");
+-  assert.equal(await panel.locator("[data-water-example]").count(),0);
++  assert.equal(await panel.locator("[data-water-example]").count(),3);
+   await page.goBack();
+   await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+   await panel.locator("#nutritionWaterInputUnit").selectOption("mg_l");
+@@ -263,11 +264,11 @@
+   await page.waitForFunction(()=>[...document.querySelector("#waterProfileSelect").options].some(o=>o.textContent==="نمونه تست ذخیره و اختلاط"&&o.dataset.userWater==="true"));
+   const file=(await response.json()).filename;
+   await page.waitForFunction(filename=>document.querySelector("#waterProfileSelect").value===filename,file);
+-  // The bank now holds only the user's saved analysis (no shipped example); recover it through the only picker.
++  // The bank now has exactly one personal sample alongside the examples; recover it through the only picker.
+   await page.locator('#nutritionDetailPanel[data-navigation-key="waterBank"]').waitFor({state:"visible"});
+   assert.equal(await panel.locator("[data-water-profile]").count(),1);
+-  assert.equal(await panel.locator("[data-water-example]").count(),0);
+-  assert.equal(await panel.locator("#nutritionDetailBody button").count(),1);
++  assert.equal(await panel.locator("[data-water-example]").count(),3);
++  assert.equal(await panel.locator("#nutritionDetailBody button").count(),4);
+   await panel.getByRole("button",{name:"نمونه تست ذخیره و اختلاط",exact:true}).click();
+   await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+   for(const [key,value] of Object.entries(measured))assert.equal(Number(await panel.locator(`[data-water-key="${key}"]`).inputValue()),value,key);
+--- a/scripts/nutrition_farmer_journeys.cjs
++++ b/scripts/nutrition_farmer_journeys.cjs
+@@ -100,6 +100,11 @@
+   const lower=!Number.isFinite(verified);
+   assert.equal(text.startsWith("≥"),lower);
+   const expected=lower?known:verified;
++  if(text.startsWith("≈")){
++    assert.ok(!lower&&expected!==0&&Math.abs(expected)<1e-9,text+" vs "+expected);
++    assert.equal(reportNumeric(text.slice(1)),0);
++    return;
++  }
+   const parsed=reportNumeric(text);
+   assert.ok(Number.isFinite(parsed),text);
+   const tolerance=Math.abs(expected)>=1?.01000001:Math.max(1e-15,10**(-Math.max(3,Math.ceil(-Math.log10(Math.abs(expected)||1))+2)));
+--- a/scripts/nutrition_manual_e2e_smoke.cjs
++++ b/scripts/nutrition_manual_e2e_smoke.cjs
+@@ -44,7 +44,8 @@
+     await open("water");
+     await panel.locator(".nutrition-water-choose").click();
+     await page.locator('#nutritionDetailPanel[data-navigation-key="waterBank"]').waitFor({state:"visible"});
+-    assert.equal(await panel.locator("#nutritionDetailBody button").count(),0);
++    assert.equal(await panel.locator("#nutritionDetailBody button").count(),3);
++  assert.deepEqual(await panel.locator("[data-water-example]").evaluateAll(rows=>rows.map(r=>r.dataset.waterExample)),["21666","20885","211667"]);
+     await page.goBack();
+     await page.locator('#nutritionDetailPanel[data-navigation-key="water"]').waitFor({state:"visible"});
+     await panel.locator("#nutritionWaterInputUnit").selectOption("mg_l");
+--- a/scripts/science_workspace_smoke.cjs
++++ b/scripts/science_workspace_smoke.cjs
+@@ -106,7 +106,7 @@
+   await page.locator('#soilMeasurements tr:has(input[aria-label="P"]) select').selectOption("olsen");
+   await page.locator("#soilCalculate").click();
+   await page.locator("#soilReportDownload:not([disabled])").waitFor();
+-  assert.match(await downloadText(page, "#soilReportDownload"), /5 mg\/kg_dry_soil/);
++  assert.match(await downloadText(page, "#soilReportDownload"), /Phosphorus \(P\) \| 5 mg\/kg · dry soil \|/);
+   assert.equal(await page.locator("#soilReportPrint").isEnabled(), true);
+   assert.match(await downloadText(page, "#soilReportPdf"), /^%PDF-1\.4/);
+   await page.locator("#soilSampleName").fill("Soil acceptance sample");
+--- a/scripts/stock_smoke.cjs
++++ b/scripts/stock_smoke.cjs
+@@ -1,3 +1,16 @@
++async function openRail(page){
++  const rail=page.locator(".rail-settings");
++  if(!await rail.count()){
++    await page.locator('[data-route-view="modules"]:visible').first().click();
++    await page.locator('#mobileModules .dash-module-card[data-route-view="settings"]').click();
++    await page.locator("#settingsOverview").waitFor();
++    await page.goBack();
++    await page.locator("#mobileModules").waitFor();
++    await page.goBack();
++    await page.locator("#calculatorMode:not(.is-hidden)").waitFor();
++  }
++  if(!await rail.evaluate(el=>el.open))await rail.locator(":scope > summary").click();
++}
+ const assert = require("node:assert/strict");
+ const { URL } = require("node:url");
+ const { copyResultText } = require("./stock_copy_smoke.cjs");
+@@ -10,7 +23,7 @@
+ 
+ async function assertStockWorkflow(page, assertNoPageOverflow) {
+   await page.setViewportSize({ width: 1280, height: 900 });
+-  await page.locator(".rail-settings").evaluate((element) => { element.open = true; });
++  await openRail(page);
+   await page.locator("#languageSelect").selectOption("en");
+   await page.locator("#configVolumeUnit").selectOption("liter");
+   await page.locator("#configSolidDoseUnit").selectOption("gram");
+@@ -92,7 +105,7 @@
+   await page.locator(".app-shell[data-workspace='dashboard']").waitFor();
+   await page.locator("#homeDashboard .dash-quick-grid [data-dashboard-route='calculator']").click();
+   await page.locator("#copyCalculatorResults:not([disabled])").waitFor();
+-  await page.locator(".rail-settings").evaluate((element) => { element.open = true; });
++  await openRail(page);
+   const industrialRestore = page.waitForResponse((response) => response.url().endsWith("/stock-solutions/plan"));
+   await page.locator("[data-shell-view='stocks']").click();
+   const restoredIndustrial = await industrialRestore;
+@@ -121,17 +134,19 @@
+     [...root.querySelectorAll("input,select")].map(input=>[input.dataset.tank,input.dataset.field,input.value,input.checked]));
+   const beforeNavigation = await tankSnapshot();
+   try {
+-    await page.locator("#openSoilTest").click();
++    await page.locator('[data-route-view="modules"]:visible').first().click();await page.locator('#mobileModules .dash-module-card[data-route-view="soil"]').click();
+     await page.locator("#soilTestDialog:not(.is-hidden)").waitFor();
+     await page.goBack();
++    if(await page.locator("#climateV4").isVisible())await page.goBack();await page.locator("#mobileModules").waitFor();await page.goBack();
+     await page.locator("[data-shell-view='stocks'][aria-current='page']").waitFor();
+     await page.locator("#stockTankSettings").waitFor();
+     assert.deepEqual(await tankSnapshot(),beforeNavigation,"Navigation rewrote industrial tank settings");
+-    await page.locator("#openClimate").click();
++    await page.locator('[data-route-view="modules"]:visible').first().click();await page.locator('#mobileModules .dash-module-card[data-route-view="climate"]').click();await page.locator('#climateV4 [data-cl-action="readings"]').click();
+     await page.locator("#climateDetailPanel:visible").waitFor();
+     await page.waitForFunction(() => globalThis.history.state?.agrinestWorkspace?.view === "climate" && globalThis.history.state?.agrinestWorkspace?.detail === "readings");
+     await page.keyboard.press("Escape");
+     await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
++    if(await page.locator("#climateV4").isVisible())await page.goBack();await page.locator("#mobileModules").waitFor();await page.goBack();
+     await page.locator("[data-shell-view='stocks'][aria-current='page']").waitFor();
+     await page.locator("#stockTankSettings").waitFor({ state: "visible" });
+     assert.deepEqual(await tankSnapshot(),beforeNavigation,"Returning from the climate workspace changed industrial state");
+@@ -184,42 +199,16 @@
+   assert.match(await page.locator("#stockPreparationSummary").innerText(), /Carrier water per m³ of final solution: 980 L\/m³/);
+   assert.match(await page.locator("#stockPreparationSummary").innerText(), /Numerical balance confirmed \(not physical approval\)/);
+   const preparationBeforeInjection = await page.locator("#stockTankCards").innerText();
+-  await page.locator("#stockInjectionPanel > summary").click();
+-  await page.locator("#stockInjectionBasis").selectOption("carrier");
+-  await page.locator("#stockInjectionFlow").fill("980");
+-  await require("./stock_measurement_smoke.cjs").assertMalformedInjectionDraft(page);
+-  const injectionResponse = page.waitForResponse((response) =>
+-    response.url().endsWith("/stock-solutions/plan") && response.request().postDataJSON().injection != null
+-  );
+-  await page.locator("#stockInjectionCalculate").click();
+-  const injection = await (await injectionResponse).json();
+-  assert.ok(Math.abs(injection.injection_plan.final_flow_l_per_h - 1000) < 1e-9);
+-  await page.locator("#stockInjectionResult", { hasText: "A: 10 L/h" }).waitFor();
+-  const copiedDraft = JSON.parse(await copyResultText(page, "#stockInjectionCopyJson"));
+-  assert.deepEqual(copiedDraft, injection.injection_plan.controller_draft);
+-  assert.equal(copiedDraft.hardware_command, false);
+-  assert.equal(copiedDraft.authorization, "not_authorized");
+-  await page.locator("#stockInjectionSave").click();
+-  await page.locator("#stockInjectionArchiveStatus", { hasText: "Saved locally" }).waitFor();
+-  await page.reload({ waitUntil: "domcontentloaded" });
+-  await page.locator(".app-shell[data-workspace='dashboard']").waitFor();
++  // V33: no PLC controls or injection draft in the Nutrition workspace.
++  for(const id of ["stockInjectionPanel","stockInjectionCalculate","stockInjectionRestore","stockInjectionCopyJson"])
++    assert.equal(await page.locator("#stockSolutionPanel #"+id).count(),0);
++  await page.reload({waitUntil:"domcontentloaded"});
+   await page.locator("#homeDashboard .dash-quick-grid [data-dashboard-route='calculator']").click();
+   await page.locator("#copyCalculatorResults:not([disabled])").waitFor();
+-  await page.locator(".rail-settings").evaluate((element) => { element.open = true; });
+   await page.locator("[data-shell-view='stocks']").click();
+-  await page.locator("#stockInjectionPanel > summary").click();
+-  const restoredDraft = page.waitForResponse((response) =>
+-    response.url().endsWith("/stock-solutions/plan") && response.request().postDataJSON().injection != null
+-  );
+-  await page.locator("#stockInjectionRestore").click();
+-  assert.equal((await restoredDraft).status(), 200);
+-  await page.locator("#stockInjectionArchiveStatus", { hasText: "revalidated" }).waitFor();
+-  assert.deepEqual(JSON.parse(await copyResultText(page, "#stockInjectionCopyJson")), copiedDraft);
+-  assert.equal(await page.locator("#stockInjectionBasis").inputValue(), "carrier");
+-  assert.equal(await page.locator("#stockInjectionFlow").inputValue(), "980");
++  await page.waitForFunction(()=>!document.querySelector("#copyStocks").disabled);
+   assert.equal(await page.locator("#stockTankCards").innerText(), preparationBeforeInjection);
+   assert.equal(await page.locator("#copyStocks").isDisabled(), false);
+-  await page.locator("#stockInjectionPanel > summary").click();
+   assert.equal(await page.locator("#stockIngredients tbody tr td:last-child").first().innerText(), "100 g");
+   assert.equal(await page.locator("#calculatorTable").isVisible(), false);
+ 
+@@ -229,25 +218,7 @@
+   await page.locator("#updateStocks").click();
+   await page.waitForFunction(() => !document.querySelector("#copyStocks").disabled);
+   assert.match(await page.locator("#stockBatchDose").innerText(), /200 mL A \+ 200 mL B/);
+-  if (!(await page.locator("#stockInjectionPanel").evaluate((details) => details.open))) await page.locator("#stockInjectionPanel > summary").click();
+-  await page.locator("#stockInjectionRestore").click();
+-  await page.locator("#stockInjectionResult", { hasText: "does not match" }).waitFor();
+-  assert.equal(await page.locator("#stockInjectionCopyJson").count(), 0);
+-  await assertEquipmentProfileAndCapacity(page);
+-  await assertWiredConnection(page);
+-  await assertAuthenticatedGateway(page);
+-  await assertIndustrialSessionPreview(page);
+-  // Run the same real API/runtime safety contract as the packaged platforms.
+-  const { exerciseSessionSafety } = await import("./p0_stock_parity.mjs");
+-  const runtimeApi = {
+-    planStocks: payload => page.evaluate(async data => (await import("/app/api.js")).planStocks(data), payload),
+-    validateEquipmentProfile: payload => page.evaluate(async data => (await import("/app/api.js")).validateEquipmentProfile(data), payload),
+-  };
+-  const safety = await exerciseSessionSafety(runtimeApi);
+-  assert.equal(safety.trace_latched, true);
+-  assert.equal(safety.recipe_preserved, true);
+-  await page.locator("#stockInjectionPanel > summary").click();
+-
++  assert.equal(await page.locator("#stockSolutionPanel #stockInjectionPanel").count(),0);
+   await page.locator('#stockIngredients select[data-material="K+S EPSO Top Bittersalz 16-39"]').selectOption("A");
+   await page.locator("#updateStocks").click();
+   await page.locator('#stockFindings [data-severity="review"]').waitFor();
+@@ -282,7 +253,7 @@
+   await page.locator(".app-shell[data-workspace='dashboard']").waitFor();
+   await page.locator("#homeDashboard .dash-quick-grid [data-dashboard-route='calculator']").click();
+   await page.locator("#copyCalculatorResults:not([disabled])").waitFor();
+-  await page.locator(".rail-settings").evaluate((element) => { element.open = true; });
++  await openRail(page);
+   const restartedResponse = page.waitForResponse((response) => response.url().endsWith("/stock-solutions/plan"));
+   await page.locator('[data-shell-view="stocks"]').click();
+   assert.equal((await restartedResponse).status(), 200);
+@@ -474,7 +445,7 @@
+   await page.locator(".app-shell[data-workspace='dashboard']").waitFor();
+   await page.locator("#homeDashboard .dash-quick-grid [data-dashboard-route='calculator']").click();
+   await page.locator("#copyCalculatorResults:not([disabled])").waitFor();
+-  await page.locator(".rail-settings").evaluate((element) => { element.open = true; });
++  await openRail(page);
+   const preparedRestore = page.waitForResponse((response) => response.url().endsWith("/stock-solutions/plan"));
+   await page.locator("[data-shell-view='stocks']").click();
+   const restoredPrepared = await preparedRestore;
+@@ -499,7 +470,7 @@
+   await page.locator(".app-shell[data-workspace='dashboard']").waitFor();
+   await page.locator("#homeDashboard .dash-quick-grid [data-dashboard-route='calculator']").click();
+   await page.locator("#copyCalculatorResults:not([disabled])").waitFor();
+-  await page.locator(".rail-settings").evaluate((element) => { element.open = true; });
++  await openRail(page);
+   await page.locator("#languageSelect").selectOption("en");
+   await page.locator('[data-shell-view="stocks"]').click();
+   await page.locator("#stockStatus", { hasText: "Calculate the current recipe first." }).waitFor();
+@@ -511,7 +482,7 @@
+ }
+ 
+ async function assertStockReviewAndScaling(page) {
+-  await page.locator(".rail-settings").evaluate((element) => { element.open = true; });
++  await openRail(page);
+   await page.locator("#languageSelect").selectOption("en");
+   const material = "Yara Tera CALCINIT";
+   const oldFingerprint = "0".repeat(64);
+@@ -644,7 +615,7 @@
+     selection.removeAllRanges();
+     selection.addRange(range);
+     const data = new globalThis.DataTransfer();
+-    document.dispatchEvent(new globalThis.ClipboardEvent("copy", { clipboardData: data, cancelable: true }));
++    panel.dispatchEvent(new globalThis.ClipboardEvent("copy", { clipboardData: data, cancelable: true }));
+     selection.removeAllRanges();
+     return { types: [...data.types], text: data.getData("text/plain") };
+   });
+@@ -720,7 +691,7 @@
+   await page.locator("#stockEquipmentChannel").selectOption("B");
+   await page.locator("#stockEquipmentField-pump_motor_serial_number").fill("000456");
+   await page.locator("#stockInjectionFlow").fill("۱۲٫۵");
+-  await page.locator(".rail-settings").evaluate((element) => { element.open = true; });
++  await openRail(page);
+   for (const locale of ["fa", "de", "es", "nl", "zh", "en"]) {
+     await page.locator("#languageSelect").selectOption(locale);
+     await page.waitForFunction((lang) => document.documentElement.lang === lang, locale);
+--- a/scripts/workspace_smoke.cjs
++++ b/scripts/workspace_smoke.cjs
+@@ -2,7 +2,7 @@
+ 
+ async function assertAdaptivePresentation(page) {
+   const tools = page.locator(".context-tool-grid button");
+-  const expectedTools = ["openPlantTissue", "openSoilTest", "openWaterTest", "openClimate", "openLandAssessment"];
++  const expectedTools = ["openLandAssessment", "openClimate", "openSoilTest", "openPlantTissue", "openWaterTest"];
+   assert.deepEqual(await tools.evaluateAll(buttons => buttons.map(button => button.id)), expectedTools);
+   for (const id of expectedTools) {
+     assert.equal(await page.locator("#" + id).isEnabled(), true);
+@@ -33,7 +33,10 @@
+   await page.locator("#waterLab[data-active-water-tab=analysis]").waitFor();
+   assert.equal(await input.inputValue(), "Navigation draft");
+   const soilPage = page.locator("#soilTestDialog");
+-  await page.locator("#waterLabSoilRoute").click();
++  assert.equal(await page.locator("#waterLabSoilRoute").count(),0);
++  await page.locator('[data-dashboard-route="modules"]:visible').first().click();
++  const directory=page.locator("#mobileModules");
++  await directory.locator('.dash-module-card[data-route-view="soil"]').click();
+   await soilPage.waitFor({ state: "visible" });
+   await page.locator("#openClimate").click();
+   await page.locator("#climateDetailPanel:visible").waitFor();
+@@ -73,8 +76,10 @@
+   } else {
+     await page.locator("#workspaceBack").click();
+   }
++  await directory.waitFor();await page.goBack();
+   await page.locator("#waterLab[data-active-water-tab=analysis]").waitFor();
+   await page.keyboard.press("Alt+ArrowRight");
++  await directory.waitFor();await page.goForward();
+   await soilPage.waitFor();
+   // Exercise the same cancelable event used by the real Android back adapter.
+   await page.locator("#openClimate").click();
+@@ -85,6 +90,7 @@
+   await page.locator("#climateDetailPanel").waitFor({ state: "hidden" });
+   await soilPage.waitFor();
+   assert.equal(await page.evaluate(() => document.dispatchEvent(new globalThis.CustomEvent("agrinest:native-back", { cancelable: true }))), false);
++  await directory.waitFor();assert.equal(await page.evaluate(()=>document.dispatchEvent(new CustomEvent("agrinest:native-back",{cancelable:true}))),false);
+   await page.locator("#waterLab[data-active-water-tab=analysis]").waitFor();
+   assert.equal(await input.inputValue(), "Navigation draft");
+   // Two rapid native Forward events must traverse only one entry, even
+@@ -92,7 +98,7 @@
+   const rapidForward = await page.evaluate(() => [0, 1].map(() =>
+     document.dispatchEvent(new globalThis.CustomEvent("agrinest:native-forward", { cancelable: true }))));
+   assert.deepEqual(rapidForward, [false, false]);
+-  await soilPage.waitFor();
++  await directory.waitFor();
+   assert.equal(await page.locator("#climateDetailPanel").isVisible(), false);
+   assert.match(await page.locator("#contextToolsClimate").innerText(), /VPD/);
+   // Side-button event contract; physical mouse hardware is not emulated.
+@@ -121,7 +127,7 @@
+   });
+   assert.ok(scrollState.top > 0, "Water form must have a scrollable surface: " + JSON.stringify(scrollState));
+   assert.equal(await sideButton(4), false);
+-  await soilPage.waitFor();
++  await directory.waitFor();
+   assert.equal(await sideButton(3), false);
+   await page.locator("#waterLab[data-active-water-tab=analysis]").waitFor();
+   await page.waitForFunction(({ top, surface }) => {
+@@ -129,7 +135,8 @@
+     return Math.abs(node.scrollTop - top) <= 2;
+   }, scrollState);
+   assert.equal(await sideButton(4), false);
+-  await soilPage.waitFor();
++  await directory.waitFor();
++  await page.goForward();await soilPage.waitFor();
+   await page.emulateMedia({ reducedMotion: "reduce" });
+   await page.locator("[data-shell-view='solver']").click();
+   const presentation = await page.locator("#profileSection").evaluate(element => ({

@@ -1,3 +1,4 @@
+import { irrigationEstimate } from "./irrigation_estimate.js";
 import { byId as q } from "../element_lookup.js";
 import { createNutritionCards } from "./nutrition_cards.js";
 import { bindPanelKeyboard, createPanelContent } from "./panel.js";
@@ -8,7 +9,7 @@ import { createNutritionBanks } from "./nutrition_banks.js";
 import { createNutritionTranslator } from "../../i18n/nutrition/nutrition.js";
 import { parseAssayInput } from "../formatting.js";
 import { nutrientTargetLabel } from "./nutrient_display.js";
-import { farmerComparisonSections, finalReviewLines } from "./solver_printable.js";
+import { farmerComparisonSections, finalReviewLines, farmerDocumentText } from "./solver_printable.js";
 import { renderFarmerDocument, renderFarmerReportSection } from "./nutrition_report_view.js";
 import { renderNutritionGuide } from "./nutrition_guide.js";
 import { renderMethodDetail, renderFarmerLiquidDetail } from "./nutrition_preparation_view.js";
@@ -16,6 +17,7 @@ import { addNutritionReportActions } from "./nutrition_report_actions.js";
 import { buildInjectionNumericDocument } from "./injection_export.js";
 import { downloadJson } from "../download.js";
 export function mountNutritionOverview({ i18n, shell, solver, water, stocks, openSolverStocks, profiles, editor, units, notifications, history }) {
+  const irrigation = irrigationEstimate(water,i18n);
   const root = q("nutritionOverview");
   const panel = q("nutritionDetailPanel");
   const body = q("nutritionDetailBody");
@@ -231,8 +233,10 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
         solver.buildPrintableReport({ farmerReport: true, structured: true }).then(report => {
           if (revision !== reportRevision || panel.hidden || solver.lastResult !== result) return;
           if (!report?.document) { output.textContent=t("noResult"); return; }
+          const estimate=irrigation.section();
+          if(estimate&&!result.delivery_plan?.delivery?.irrigation_acid)report.document.sections.unshift(estimate);
           renderFarmerDocument(output,report.document,i18n.getLocale());
-          const text=report.text;
+          const text=farmerDocumentText(report.document);
           const current = () => revision === reportRevision && !panel.hidden && solver.lastResult === result;
           const commands = node("div", "nutrition-report-actions");
           for (const key of ["comparison", "waterBreakdown", "prepPlan"]) {
@@ -319,6 +323,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
   function renderSecondaryDetail(key, revision) {
     if (key === "method") renderMethodDetail({ q, node, units, i18n, body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     else if (key === "prepAcid") {
+      cleanup.push(irrigation.mount(body));
       renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     } else if (key === "guide") {
       renderNutritionGuide(body, i18n.getLocale(), t);

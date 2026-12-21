@@ -74,7 +74,7 @@ function insertContribution(fragment, slot, order) {
 function installContributions(content, skipPreview = false, previewOnly = false) {
   const toolsSlot = document.querySelector("template[data-context-tools-slot]");
   for (const tool of content.querySelectorAll("template[data-owner-context-tool]")) {
-    if (!previewOnly) {
+    if (!skipPreview) {
       if (toolsSlot) toolsSlot.before(tool.content);
       else pendingContributions.push({ selector: "template[data-context-tools-slot]", content: tool.content });
     }

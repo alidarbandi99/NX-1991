@@ -42,7 +42,7 @@ export function renderFarmerReportSection(parent,section,locale) {
   if(section.scope)block.dataset.reportScope=section.scope;
   if(section.key==="control")block.dataset.reportDiagnostics="";
   block.append(el(expandable?"summary":"h4",section.title));
-  if(expandable)block.open=section.key==="warnings"||section.key==="comparison";
+  if(expandable)block.open=section.key==="comparison";
   for(const line of section.leadLines||[])if(line)block.append(el("p",line,"nutrition-report-lead"));
   if(section.ratios){
     const chart=el("div",null,"nutrition-alignment");
@@ -79,5 +79,9 @@ export function renderFarmerDocument(root,doc,locale) {
   root.append(el("p",doc.header?.length?doc.header.map(([label,value])=>label+": "+value).join(" · "):doc.context,"nutrition-report-context"));
   if(doc.expertNote)root.append(el("p",doc.expertNote,"nutrition-report-context"));
   for(const section of doc.sections)renderFarmerReportSection(root,section,locale);
+  if(doc.status==="blocked"){
+    const details=root.querySelector('[data-report-section="warnings"]');
+    if(details)root.querySelector(".nutrition-report-notice").after(details);
+  }
 }
 

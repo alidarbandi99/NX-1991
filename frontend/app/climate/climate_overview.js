@@ -66,7 +66,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
   for (const child of panel.children) {
     if (child.tagName !== "HEADER") child.hidden = !visible.has(child.id);
   }
-  const titles = {online:"climate.ai.title",context:"science.readingContext",zone:"science.zone",outside:"science.additionalClimate",calculate:"science.labCalculate"};
+  const titles = {online:"climate.ai.chat",context:"science.readingContext",zone:"science.zone",outside:"science.additionalClimate",calculate:"science.labCalculate"};
   q("climateTitle").textContent = reading ? t("settingsTitle") : action==="reports" ? t("report") : titles[action] ? i18n.t(titles[action]) : t(action);
   for (const label of q("climateContextPanel").querySelectorAll(".climate-grid > label")) {
     const id = label.querySelector("input,select")?.id;

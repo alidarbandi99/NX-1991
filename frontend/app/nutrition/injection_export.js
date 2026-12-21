@@ -14,7 +14,7 @@ export function buildInjectionNumericDocument(result) {
   let total = 0;
   for (const tank of plan.tanks) {
     const key = "dose_" + tank.id + "_liters";
-    if (!/^[A-L]$/.test(tank.id) || !positive(tank.dose_ml) || Object.hasOwn(values, key)) return null;
+    if (!/^[A-L]$/.test(tank.id) || !positive(tank.dose_ml) || Object.prototype.hasOwnProperty.call(values, key)) return null;
     values[key] = tank.dose_ml / 1000;
     total += values[key];
   }

@@ -1,0 +1,17 @@
+--- a/tests/frontend/climate_ui_messages.test.mjs
++++ b/tests/frontend/climate_ui_messages.test.mjs
+@@ -1,3 +1,4 @@
++import '../../frontend/i18n/climate/i18n_register.js';
+ import test from "node:test";
+ import assert from "node:assert/strict";
+ import messages from "../../frontend/i18n/climate/climate_ui_catalog.js";
+--- a/tests/frontend/industrial_translation.test.mjs
++++ b/tests/frontend/industrial_translation.test.mjs
+@@ -1,3 +1,7 @@
++import {prepareCatalog} from "../../frontend/i18n/industrial/i18n_register.js";
++import {prepareLocale,supportedLocales} from "../../frontend/i18n/runtime.js";
++await prepareCatalog();
++await Promise.all(supportedLocales.map(prepareLocale));
+ import test from "node:test";
+ import assert from "node:assert/strict";
+ import catalogs from "../../frontend/i18n/industrial/industrial_ui.js";

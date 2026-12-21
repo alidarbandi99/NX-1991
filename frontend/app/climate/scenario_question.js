@@ -18,7 +18,7 @@ export function scenarioQuestion(query) {
   for(const [key,words] of Object.entries(fields)){
     const pattern=new RegExp("(?:"+words+")\\s*(?:[:=]|برابر با)?\\s*([+-]?\\d+(?:\\.\\d+)?)","gu");
     rest=rest.replace(pattern,(_,num)=>{
-      if(Object.hasOwn(values,key))values[key]=NaN;
+      if(Object.prototype.hasOwnProperty.call(values,key))values[key]=NaN;
       else values[key]=Number(num);
       return " ";
     });

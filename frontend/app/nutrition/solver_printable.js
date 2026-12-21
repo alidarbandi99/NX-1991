@@ -345,18 +345,19 @@ export function buildPracticalFarmerDocument({result,t,fertilizerCatalogue=[],fe
     headers:[t("common.fertilizer"),t("common.amount")],
     rows:doses.map(row=>row.values), rowMeta:doses.map(row=>row.meta),
   } : null;
-  const finalWarnings=finalReviewLines(result,t,locale,status);
+  const finalWarnings=[...new Set([...status.notices,...finalReviewLines(result,t,locale,status)])];
   const sections=[summary,details];
-  if(finalWarnings.length)sections.push({key:"warnings",title:t(farmerKey+"warnings"),lines:finalWarnings});
+
   if (doseSummary) sections.push(doseSummary);
   sections.push(preparation);
+  if(finalWarnings.length)sections.push({key:"warnings",title:t(farmerKey+"warnings"),lines:finalWarnings});
   return {title:t(farmerKey+"formulaTitle"),verified:status.verified,status:status.state,statusTitle:status.title,
-    notices:status.notices,header:[
+    notices:[t(farmerKey+"matchLimit"),t(farmerKey+"checkWater")],header:[
     [t(farmerKey+"solutionName"),reportContext.solutionName],
     [t("cropFilter.crop"),reportContext.cropName],
     [t("nutritionWorkspace.sampleName"),waterSampleName],
     [t(farmerKey+"finalVolumeLabel"),volume],
-  ].filter(([,value])=>value),expertNote:t(farmerKey+"expertNote"),reviewNote:status.verified?"":t(farmerKey+"prepDraft"),context:[t("stock.context",{volume}),waterSampleName ? `${t("nutritionWorkspace.sampleName")}: ${waterSampleName}` : ""].filter(Boolean).join(" · "),sections};
+  ].filter(([,value])=>value),expertNote:"",reviewNote:status.verified?"":status.title,context:[t("stock.context",{volume}),waterSampleName ? `${t("nutritionWorkspace.sampleName")}: ${waterSampleName}` : ""].filter(Boolean).join(" · "),sections};
 }
 export function farmerDocumentText(doc) {
   return [doc.title,doc.statusTitle,...doc.notices,...(doc.header?.map(([label,value])=>label+": "+value)||[doc.context]),doc.expertNote,...doc.sections.flatMap(section=>["",...reportSectionText(section)])].filter(line=>line!=null).join("\n");
