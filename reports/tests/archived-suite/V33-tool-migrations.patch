@@ -1224,3 +1224,14 @@
      return fetchMolarMasses("Molar mass retrieval failed");
    });
    for (const key of ["HCO3", "CaCO3", "P", "PO4", "P2O5"]) {
+--- a/scripts/packaging/horticalc.spec
++++ b/scripts/packaging/horticalc.spec
+@@ -60,6 +60,8 @@
+     raise SystemExit("Horticalc desktop packages support Windows and Linux only")
+ hidden_imports.extend(
+     collect_submodules("scipy._external.array_api_compat.numpy")
++    # Owner discovery and router dispatch use dynamic imports at runtime.
++    + collect_submodules("api")
+ )
+ version_file = os.environ.get("HORTICALC_VERSION_FILE") if sys.platform == "win32" else None
+ icon_path = project_root / "assets" / "horticalc.ico"

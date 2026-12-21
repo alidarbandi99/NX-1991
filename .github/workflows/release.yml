@@ -195,12 +195,41 @@ jobs:
                   try:
                       with urllib.request.urlopen(health_url, timeout=1) as response:
                           if 200 <= response.status < 300:
+                              health = json.load(response)
                               break
                   except Exception:
                       pass
                   time.sleep(0.5)
               else:
                   raise SystemExit(f"Health check failed: {health_url}")
+
+              # All installed owners must be discoverable inside the frozen binary.
+              # This is the full product release; owner-removal tests run separately.
+              expected_owners = {"atlas", "climate", "dashboard", "industrial", "nutrition", "tissue", "settings", "soil", "water"}
+              if set(health.get("domains", [])) != expected_owners:
+                  raise SystemExit(f"Packaged API owners missing or unexpected: {health.get('domains')}")
+
+              # Startup is deliberately lazy. Exercise the real authenticated
+              # Nutrition API to initialize the owner and migrate its user data.
+              token = data.get("activation_token")
+              if not isinstance(token, str) or len(token) < 32:
+                  raise SystemExit("Lockfile missing desktop session token")
+              catalogue_request = urllib.request.Request(
+                  f"http://127.0.0.1:{port}/fertilizers",
+                  headers={"Cookie": f"horticalc_session={token}"},
+              )
+              with urllib.request.urlopen(catalogue_request, timeout=30) as response:
+                  catalogue = json.load(response)
+              if not isinstance(catalogue, list):
+                  raise SystemExit("Packaged fertilizer API did not return a catalogue")
+              by_name = {row["name"]: row for row in catalogue}
+              for name, liquid, weight, nitrogen in (
+                  ("Legacy Solid", False, 1.0, 0.1),
+                  ("Legacy Liquid", True, 1.25, 0.2),
+              ):
+                  row = by_name.get(name)
+                  if not row or row.get("liquid") != liquid or row.get("weight_factor") != weight or row.get("comp", {}).get("N") != nitrogen:
+                      raise SystemExit(f"Migrated fertilizer not available from packaged API: {name}")
 
               legacy_backup = legacy_fertilizers.with_suffix(".csv.legacy-backup")
               overrides = user_dir / "fertilizers_overrides.csv"

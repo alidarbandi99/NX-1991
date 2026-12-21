@@ -153,6 +153,7 @@ def git(*args: str, root: Path = ROOT) -> bytes:
 
 
 MIGRATED = {
+    "scripts/packaging/horticalc.spec": "e8f34686b820d6ab055d4c8ec9d08225332f293e",
     "scripts/audit_nutrition_architecture.py": "f310fee6b8f9cb5ad8ad90d870553215aa97d95e",
     "scripts/browser_catalogue_migration_smoke.cjs": "ab098e54a6377b078d195aa158666c32b313295c",
     "scripts/climate_detail_smoke.cjs": "e4d4bada65e10d245583e596c852f85c9b39237e",
@@ -221,12 +222,15 @@ def restore(source: Path | None = None) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     patch = ROOT / "reports/tests/archived-suite/V33-tool-migrations.patch"
+    # Git checkout may translate the archived text patch to CRLF on Windows.
+    # Pinned tool blobs are restored byte-for-byte, so apply a canonical LF patch.
+    patch_bytes = patch.read_bytes().replace(b"\r\n", b"\n")
     for name, expected in MIGRATED.items():
         path = ROOT / name
         if blob_id(path.read_bytes()) == expected:
             continue
-        subprocess.run(["git", "apply", "--include=" + name, "-"], cwd=ROOT,
-                       input=patch.read_bytes(), check=True)
+        subprocess.run(["git", "-c", "core.autocrlf=false", "apply", "--include=" + name, "-"], cwd=ROOT,
+                       input=patch_bytes, check=True)
         if blob_id(path.read_bytes()) != expected:
             raise RuntimeError(f"Migration checksum mismatch: {name}")
     if os.name != "nt":
