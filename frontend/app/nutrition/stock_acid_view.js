@@ -2,7 +2,7 @@ import { stockCitricFormLabel, stockAcidTemperatureLabel, stockAcidIncompleteTex
 import { buildStockPlanPayload } from "./preparation_request_v1.js";
 import { labelsFor } from "../../i18n/runtime.js";
 import { diagnosticLabel, preparationError, preparationText } from "./stock_display.js";
-import { parseAssayInput } from "../formatting.js";
+import { parseAssayInput, numericDraft } from "../formatting.js";
 import { installCompactAcidFields } from "./acid_compact_editor.js";
 import { defaultAcidBank, acidBankChoices, confirmedAcidRows, readManualWaterInputs, readPreparationAcidInputs, iranAcidPreset, readManualAcidInputs, waterFields, endpointKeys, preparationFields } from "./stock_acid_model.js";
 
@@ -51,12 +51,18 @@ function addSourceEvidence(section, settings, update, t, textElement) {
 const acidDrafts = new WeakMap();
 
 // An explicitly selected but incomplete tank treatment must not silently become no acid.
-export function preparationAcidDraftValid(settings) {
-  const drafts=acidDrafts.get(settings)?.preparation || {};
+export function preparationAcidDraftValid(settings, directLiters) {
+  const state=acidDrafts.get(settings);
+  if(state?.irrigation?.chemical&&!settings.irrigation_acid)return false;
+  const drafts=state?.preparation || {};
   const scopes=settings.mode==="direct" ? ["direct"] : Object.keys(settings.tanks || {});
   return scopes.every(id=>{
-    const draft=drafts[id];
-    return !draft?.chemical || Boolean(readPreparationAcidInputs(draft.chemical,draft).advice);
+    const draft=drafts[id] || settings.water_acid_advice?.[id];
+    if(!draft?.chemical)return true;
+    const parsed=readPreparationAcidInputs(draft.chemical,draft).advice;
+    const limit=id==="direct"?directLiters:settings.tanks?.[id]?.liters;
+    return Boolean(parsed && (!Number.isFinite(limit)||parsed.water_liters<=limit));
+
   });
 }
 
@@ -104,7 +110,7 @@ function renderAlkalinityBasis({canonical,w,drafts,textElement,updateIrrigationA
     return {basis, meq, updateBasis};
 }
 
-export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en", sharedWaterTemperature = false, farmerPreparation = false }) {
+export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en", sharedWaterTemperature = false, farmerPreparation = false, directLiters }) {
   const drafts=acidDrafts.get(settings)||{preparation:{}};
   acidDrafts.set(settings,drafts);
   function renderIrrigationAcidInput() {
@@ -185,7 +191,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       if (parsed.advice && !missingManual) settings.irrigation_acid = parsed.advice;
       else delete settings.irrigation_acid;
       meq.setAttribute("aria-invalid", String(evidence.invalid.includes("alkalinity_mg_l_as_caco3")));
-      for (const [key, field] of Object.entries(fields)) field.setAttribute("aria-invalid", String(parsed.invalid.includes(key)));
+      for (const [key, field] of Object.entries(fields)) field.setAttribute("aria-invalid", String(parsed.invalid.includes(key)||parsed.missing.includes(key)));
       feedback.textContent = stockAcidIncompleteText(t, missingManual || evidence.invalid.length || parsed.invalid.length || parsed.missing.length);
       changed();
     }
@@ -270,7 +276,9 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       const section = document.createElement("fieldset");
       section.dataset.preparationAcidScope = id;
       const [directLabel, tankLabel] = labelsFor(locale).scopeLabels;
-      section.append(textElement("legend", direct ? directLabel : tankLabel + " " + id));
+      const limit=direct?directLiters:settings.tanks?.[id]?.liters;
+      section.append(textElement("legend", (direct ? directLabel : tankLabel + " " + id)+(Number.isFinite(limit)?" · "+limit+" L":"")));
+
       const chemical = document.createElement("select");
       populateAcidBank(chemical, bank, "preparation", locale, t);
       if(farmerPreparation) chemical.options[0].textContent=words[1];
@@ -279,6 +287,20 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       const saved = {...settings.water_acid_advice?.[id],...drafts.preparation[id]};
       chemical.value = saved?.chemical || "";
       chemical.setAttribute("aria-label", id + " · " + t("stock.waterAcidAdvice"));
+      if(farmerPreparation){
+        const state=direct?(settings.final_temperature??={}):settings.tanks[id];
+        const measured=textElement("label",t("stock.chemistryPh"));
+        const ph=document.createElement("input");ph.type="text";ph.inputMode="decimal";ph.className="input-field";
+        ph.value=state.chemistry_evidence?.measured_ph??"";
+        ph.dataset.preparationMeasuredPh=id;
+        ph.addEventListener("input",()=>{
+          const parsed=readManualWaterInputs({measured_ph:ph.value});
+          ph.setAttribute("aria-invalid",String(parsed.invalid.length>0));
+          state.chemistry_evidence={...state.chemistry_evidence,measured_ph:parsed.invalid.length?String(ph.value):numericDraft(ph.value)};
+          changed();
+        });
+        measured.append(ph);section.append(measured);
+      }
       section.append(chemical,inputs);
       const fields = {};
       const feedback = textElement("p", "", "hint");
@@ -288,10 +310,11 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
         const raw = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value]));
         drafts.preparation[id]={chemical:chemical.value,...raw};
         const parsed = readPreparationAcidInputs(chemical.value, raw);
-        if (parsed.advice) settings.water_acid_advice[id] = parsed.advice;
+        const exceeds=Boolean(parsed.advice&&Number.isFinite(limit)&&parsed.advice.water_liters>limit);
+        if (parsed.advice&&!exceeds) settings.water_acid_advice[id] = parsed.advice;
         else delete settings.water_acid_advice[id];
-        for (const [key, field] of Object.entries(fields)) field.setAttribute("aria-invalid", String(parsed.invalid.includes(key)));
-        feedback.textContent = stockAcidIncompleteText(t, parsed.invalid.length || parsed.missing.length);
+        for (const [key, field] of Object.entries(fields)) field.setAttribute("aria-invalid", String(parsed.invalid.includes(key)||parsed.missing.includes(key)||(key==="water_liters"&&exceeds)));
+        feedback.textContent = exceeds ? t("stock.acidReason.preparation_water_exceeds_volume")+" ("+raw.water_liters+" > "+limit+" L)" : stockAcidIncompleteText(t, parsed.invalid.length || parsed.missing.length);
         if(farmerPreparation) inputs.hidden=!chemical.value;
         syncCompact();
         changed();
@@ -317,6 +340,10 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
         inputs.append(label);
       }
       inputs.append(feedback);
+      if(chemical.value&&Number.isFinite(limit)&&Number(saved.water_liters)>limit){
+        fields.water_liters.setAttribute("aria-invalid","true");
+        feedback.textContent=t("stock.acidReason.preparation_water_exceeds_volume")+" ("+saved.water_liters+" > "+limit+" L)";
+      }
       if(farmerPreparation) inputs.hidden=!chemical.value;
       syncCompact=installCompactAcidFields(section,{locale,rules:preparationFields,preparation:true});
       preparationContainer.append(section);

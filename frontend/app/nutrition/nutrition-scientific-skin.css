@@ -1,4 +1,4 @@
-/* Approved nutrition overview: Atlas palette, same live controls. */
+/* Restrained scientific interface: neutral layered surfaces and semantic accents. */
 #nutritionOverview {
   --app-surface: var(--ag-surface);
   --app-panel: var(--ag-surface);
@@ -201,7 +201,7 @@
   min-height: 64px;
   padding: 8px;
   gap: 10px;
-  border: 1px solid color-mix(in srgb, var(--nutrition-accent) var(--ag-card-border-tint), var(--ag-nutrition-dashboard-border));
+  border: 1px solid var(--ag-nutrition-dashboard-border);
   border-radius: 11px;
   background: var(--ag-nutrition-dashboard-card);
   box-shadow: none;
@@ -266,7 +266,7 @@
   gap: 2px;
   border-radius: 11px;
   border: 1px solid color-mix(in srgb, var(--nutrient-color) var(--ag-card-border-tint), var(--ag-border));
-  background: linear-gradient(140deg, color-mix(in srgb, var(--nutrient-color) var(--ag-card-tint), var(--ag-surface)), var(--ag-background) 86%);
+  background: var(--ag-surface);
 }
 
 #nutritionOverview .nutrition-target b {
@@ -301,7 +301,7 @@
   min-height: 52px;
   border: 1px solid var(--ag-green);
   border-radius: 12px;
-  background: linear-gradient(180deg, var(--ag-green), color-mix(in srgb, var(--ag-green) 75%, var(--ag-surface)));
+  background: var(--ag-green);
   box-shadow: none;
 }
 
@@ -544,3 +544,12 @@
     border-color: var(--ag-danger);
   }
 }
+
+#nutritionOverview .nutrition-quick-actions .nutrition-toolbar-button {border-color:var(--ag-border);color:var(--ag-text)}
+#nutritionOverview .nutrition-quick-actions .dash-icon {color:var(--shortcut-ink)}
+#nutritionOverview .nutrition-targets .nutrition-target {border-color:var(--ag-border)}
+#nutritionOverview .nutrition-tile:focus-visible,#nutritionOverview .nutrition-toolbar-button:focus-visible {outline:2px solid var(--ag-focus);outline-offset:2px}
+#nutritionOverview .nutrition-choice:has(>small) {display:block;text-align:start}
+#nutritionOverview .nutrition-choice > small {color:var(--ag-muted)}
+#nutritionOverview .nutrition-calculation-result {margin-top:.65rem}
+#nutritionDetailPanel[data-navigation-key="tankChemistry"] #stockTankSettings label:has(input:is([data-field="liters"],[data-field="factor"])) {display:none}

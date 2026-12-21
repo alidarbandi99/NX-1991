@@ -1,6 +1,6 @@
 import { labelsFor } from "../../i18n/runtime.js";
 import { installCompactAcidFields } from "./acid_compact_editor.js";
-import { numericDraft } from "../formatting.js";
+import { numericDraft, parseAssayInput } from "../formatting.js";
 import { chemistryFields } from "./stock_chemistry_model.js";
 
 
@@ -91,6 +91,22 @@ function simplifyFarmerTemperature(container, locale, textElement, inletOnly) {
   main.classList.add("nutrition-temperature-primary");
   if (inletOnly) {
     // Only the optional actual inlet measurement belongs to the sample form.
+    const input=main.querySelector("input");
+    const controls=document.createElement("span");controls.className="nutrition-temperature-stepper";
+    const step=delta=>{
+      const value=parseAssayInput(input.value);
+      if(!Number.isFinite(value))return;
+      input.value=String(Number((value+delta).toFixed(2)));
+      input.dispatchEvent(new Event("input",{bubbles:true}));
+    };
+    const minus=textElement("button","−"),plus=textElement("button","+");
+    for(const button of [minus,plus])button.type="button";
+    minus.setAttribute("aria-label","− 1 °C");plus.setAttribute("aria-label","+ 1 °C");
+    const sync=()=>{minus.disabled=plus.disabled=!Number.isFinite(parseAssayInput(input.value));};
+    minus.addEventListener("click",()=>step(-1));plus.addEventListener("click",()=>step(1));
+    input.addEventListener("input",sync);sync();
+    controls.append(minus,input,plus);main.append(controls);
+    container.classList.add("nutrition-compact-water-temperature");
     container.replaceChildren(main, textElement("p", labelsFor(locale).liquidTemperatureWords[10], "hint"));
     return;
   }

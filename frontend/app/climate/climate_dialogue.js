@@ -67,3 +67,44 @@ export async function modelStore(value,signal){
     });
   }finally{db.close();}
 }
+
+// Deterministic conversation is available even when no downloadable LLM is installed.
+// Local only; reports and history never enter the volunteer online service.
+export function localReply(text,locale,history,snapshot,label=k=>k){
+  const translations={
+    fa:["سلام! من دستیار اقلیم هستم. درباره دما، رطوبت، VPD، نور یا وضعیت گلخانه بپرسید.","خواهش می‌کنم. سؤال دیگری درباره اقلیم دارید؟","ابتدا دما و رطوبت داخل گلخانه را در تنظیمات ثبت کنید تا بر اساس داده واقعی پاسخ بدهم.","مقدار اندازه‌گیری‌شده","بازه هدف","هدف مستند موجود نیست","این پارامتر هنوز اندازه‌گیری نشده است؛ مقدار آن را در تنظیمات ثبت کنید.","داخل محدوده","کمتر از حد هدف","بالاتر از حد هدف","دستیار محلی","از داده‌های ثبت‌شده می‌توانم وضعیت دما، رطوبت، VPD، نور، CO₂ و ریشه را بررسی کنم. سؤال مشخصی دارید؟"],
+    en:["Hello! I am the climate assistant. Ask about temperature, humidity, VPD, light or greenhouse conditions.","You're welcome. Any other climate questions?","Enter indoor temperature and humidity in settings so I can answer from real data.","Measured","Target range","No documented target","This metric is not measured; enter it in settings.","Within range","Below target","Above target","Local assistant","I can review temperature, humidity, VPD, light, CO₂ and root conditions from recorded data. What would you like to know?"],
+    de:["Hallo! Ich bin der Klima-Assistent. Fragen Sie nach Temperatur, Feuchte, VPD oder Licht.","Gern geschehen.","Bitte Temperatur und Luftfeuchte in den Einstellungen erfassen.","Messwert","Zielbereich","Kein belegter Zielwert","Diesen Messwert bitte erfassen.","Im Bereich","Unter Ziel","Über Ziel","Lokaler Assistent","Ich kann die erfassten Klimawerte prüfen. Was möchten Sie wissen?"],
+    es:["¡Hola! Soy el asistente climático. Pregunte por temperatura, humedad, VPD o luz.","De nada.","Registre temperatura y humedad interior en ajustes.","Medido","Rango objetivo","Sin objetivo documentado","Registre este dato en ajustes.","En rango","Por debajo","Por encima","Asistente local","Puedo revisar los datos climáticos registrados. ¿Qué desea saber?"],
+    nl:["Hallo! Ik ben de klimaatassistent. Vraag naar temperatuur, vochtigheid, VPD of licht.","Graag gedaan.","Voer temperatuur en luchtvochtigheid in bij instellingen.","Gemeten","Doelbereik","Geen gedocumenteerd doel","Voer deze meting in bij instellingen.","Binnen bereik","Onder doel","Boven doel","Lokale assistent","Ik kan de geregistreerde klimaatmetingen beoordelen. Wat wilt u weten?"],
+    zh:["您好！我是气候助手，可以询问温度、湿度、VPD或光照。","不客气。","请在设置中记录室内温度和湿度。","实测","目标范围","无有据可查的目标","请在设置中录入该测量值。","范围内","低于目标","高于目标","本地助手","我可以检查已记录的气候数据。您想了解什么？"]
+  };
+  const m=translations[locale]||translations.en,normalize=x=>String(x||"").toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").trim();
+  const question=normalize(text),last=normalize(history.filter(x=>x.role==="user").at(-1)?.content);
+  const model=m[10],respond=answer=>({answer,model,ruleBased:true});
+  if(/^(سلام|درود|hello|hi|hey|hallo|hola|你好)[\s!?.؟]*$/iu.test(question))return respond(m[0]);
+  if(/^(ممنون|مرسی|تشکر|thanks|thank you|danke|gracias|bedankt|谢谢)[\s!?.؟]*$/iu.test(question))return respond(m[1]);
+  if(!snapshot?.report?.reading)return respond(m[2]);
+  const query=/^(چرا|یعنی چی|بیشتر|why|how|warum|por qué|waarom|为什么)[\s?؟]*$/iu.test(question)?last:question;
+  const patterns=[
+    [/vpd|وی.?پی.?دی|کسری فشار|بخار/iu,["leaf_vpd_kpa","air_vpd_kpa","dewpoint_c"]],
+    [/ریشه|root|wurzel|raíz|wortel|根/iu,["rootzone_temp_c","rootzone_vwc_percent"]],
+    [/رطوبت|humidity|feucht|humedad|vocht|湿度/iu,["rh_percent","outside_rh_percent"]],
+    [/دما|temperature|temperatur|temperatura|温度/iu,["air_temp_c","leaf_temp_c","outside_temp_c"]],
+    [/نور|فتوسنتز|light|licht|luz|光照|ppfd|lux/iu,["ppfd_umol_m2_s","outside_ppfd_umol_m2_s"]],
+    [/co₂|co2|کربن|دی.?اکسید|carbon|二氧化碳/iu,["co2_ppm","outside_co2_ppm"]]
+  ];
+  const matched=patterns.filter(([re])=>re.test(query)).flatMap(([,keys])=>keys);
+  const summary=/وضعیت|خلاصه|تحلیل|گزارش|status|summary|analyse|resumen|情况/iu.test(query);
+  if(!matched.length&&!summary)return respond(m[11]);
+  const rows=snapshot.analysis?.rows||[];
+  const output=(summary?rows.filter(r=>Number.isFinite(r.current)).slice(0,8):rows.filter(r=>matched.includes(r.key))).map(r=>{
+    const name=label(r.key);
+    if(!Number.isFinite(r.current))return name+": "+m[6];
+    const fmt=v=>new Intl.NumberFormat(locale,{maximumFractionDigits:2}).format(v);
+    const bound=r.bound;
+    const target=Number.isFinite(bound?.min)&&Number.isFinite(bound?.max)?m[4]+": "+fmt(bound.min)+"–"+fmt(bound.max)+" "+r.unit+"؛ "+m[r.current<bound.min?8:r.current>bound.max?9:7]:m[5];
+    return name+": "+m[3]+" "+fmt(r.current)+" "+r.unit+" · "+target;
+  });
+  return respond(output.join("\n")||m[11]);
+}

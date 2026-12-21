@@ -234,7 +234,6 @@ def farmer_stock_only(recipe, settings):
         }
     settings = settings.model_copy(
         update={
-            "irrigation_acid": None,
             "acid_targets_mg_l": {},
             "assignments": {name: scope for name, scope in settings.assignments.items() if name not in roles},
             "water_acid_advice": {
@@ -249,33 +248,43 @@ def farmer_stock_only(recipe, settings):
 
 def _stock_acid_doses(plan, register_products):
     """Use only the existing planner's measured-water pretreatment estimates."""
-    from .stock_acid import AcidProduct
+    from .stock_acid import AcidProduct, SupplementalAcidProduct
 
     if not plan or not plan["complete"]:
         return None
     treatments = [
         reading["water_treatment"] for reading in plan["delivery"]["manual_ph"].values() if "water_treatment" in reading
     ]
+    irrigation = plan["delivery"].get("irrigation_acid")
+    if irrigation is not None:
+        treatments.append(irrigation)
+    def amount(row):
+        return row.get("delivered_recipe_amount", row.get("delivered_product_ml"))
     if any(
         row.get("status") != "estimated"
-        or not math.isfinite(row.get("delivered_product_ml", math.nan))
-        or row["delivered_product_ml"] < 0
+        or not isinstance(amount(row), (float, int))
+        or not math.isfinite(amount(row))
+        or amount(row) < 0
         for row in treatments
     ):
         return None
-    positive = [row for row in treatments if row["delivered_product_ml"] > 0]
+    positive = [row for row in treatments if amount(row) > 0]
     if not positive:
         return {}
-    declarations = [AcidProduct(**row["product_declaration"]) for row in positive]
-    # Explicit Calculate with user-declared assay uses the same user catalogue registration
-    # as the existing manual confirmation workflow. Reference-bank materials are unchanged.
+    if any(not row.get("product_declaration") for row in positive):
+        return None
+    declarations = [
+        (SupplementalAcidProduct if row["chemical"] in {"C6H8O7", "urea_sulfuric"} else AcidProduct)(**row["product_declaration"])
+        for row in positive
+    ]
     names = register_products(declarations)
     return {
         name: math.fsum(
-            row["delivered_product_ml"] for product, row in zip(names, positive, strict=False) if product == name
+            amount(row) for product, row in zip(names, positive, strict=True) if product == name
         )
         for name in dict.fromkeys(names)
     }
+
 
 
 def reconcile_farmer_stock_acid(
@@ -589,7 +598,7 @@ def solve_recipe_delivery(recipe, water_profile, settings, *, stock_acid, evalua
         balance_farmer_draft=balance_farmer_draft, reconcile_delivery=stock_acid,
     )
     if settings is not None:
-        if stock_acid and settings.water_acid_advice:
+        if stock_acid and (settings.water_acid_advice or settings.irrigation_acid):
             recipe, settings, result = reconcile_farmer_stock_acid(
                 recipe, settings, result, resolve_water_profile=lambda: resolve_water(water_profile),
                 get_fertilizers=materials, get_molar_masses=masses, register_products=register_products,

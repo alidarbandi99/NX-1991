@@ -1,6 +1,7 @@
 import { localDateTime as localTime } from "../civil_day.js";
 import { parseAssayInput } from "../formatting.js";
 import { climateDetailText } from "./climate_v4_messages.js";
+import { limits as domains } from "./climate_approved_settings.js";
 import { lightPairs } from "./climate_shared_context.js";
 
 export { localTime };
@@ -15,9 +16,10 @@ function readingTime(value) {
 }
 
 export function createReadingForm({
-  q, t, i18n, inputs, spectra, substrate, rangeInputs, openOverviewDetail, getSettings, getEquipment,
+  q, t, i18n, inputs, spectra, substrate, rangeInputs, openOverviewDetail, getSettings, getEquipment, getBank,
 }) {
-  function payload() {
+  function payload({preview=false, issues=[]}={}) {
+    const invalid=(key,input,detail="")=>{ const message=t(key)+(detail?" · "+detail:""); input?.setAttribute("aria-invalid","true"); if(!preview||["air_temp_c","rh_percent"].includes(key))throw Error(message); issues.push(message); };
     const settings = getSettings();
     const timestamp = readingTime(q("climateTimestamp").value);
     const zone_id = q("climateZone").value.trim();
@@ -33,21 +35,28 @@ export function createReadingForm({
       if (settings?.excluded(key)) continue;
       const value = parseAssayInput(input.value);
       if (value === null) continue;
-      if (!Number.isFinite(value)) throw new Error(t(key));
+      const bounds=domains[key] || (key.startsWith("leaf_vpd_target_")?[0,10]:null);
+      if (!Number.isFinite(value)||bounds&&(value<bounds[0]||value>bounds[1])) {invalid(key,input,bounds?bounds[0]+"–"+bounds[1]:"");continue;}
       data[key] = value;
     }
     for (const [key,{select}] of spectra) if(select.value && !settings?.excluded(key)) data[key]=select.value;
+    for(const [, ,lux,spectrum] of lightPairs){
+      if(!Number.isFinite(data[lux]))continue;
+      const factor=getBank()?.lux_per_ppfd?.[data[spectrum]];
+      if(!Number.isFinite(factor)||factor<=0||data[lux]/factor>10000){invalid(lux,inputs.get(lux).input,t(spectrum)+" · PPFD ≤ 10000");delete data[lux];delete data[spectrum];}
+    }
     if(substrate.value) data.rootzone_substrate=substrate.value;
     const limits={};
     for (const [key,{controls}] of rangeInputs) {
-      if (!Number.isFinite(data[key]) || !Object.values(controls).every(input=>input.value.trim())) continue;
+      if (!controls.min.value.trim()&&!controls.max.value.trim()) continue;
       const min=parseAssayInput(controls.min.value), max=parseAssayInput(controls.max.value), reference=controls.reference.value.trim();
-      if (!Number.isFinite(min) || !Number.isFinite(max) || min>=max || reference.length<8) throw new Error(t(key)+" · "+t("targetSource"));
+      const bounds=key==="dli"?[0,864]:domains[key];
+      if (!Number.isFinite(min) || !Number.isFinite(max) || min>=max || reference.length<8 || bounds&&(min<bounds[0]||max>bounds[1])) {invalid(key,controls.min,t("targetSource"));continue;}
       limits[key]={min,max,reference};
     }
     if (Object.keys(limits).length) data.reference_limits=limits;
     const reference = q("climateTargetReference").value.trim();
-    if (Number.isFinite(data.leaf_temp_c) && Number.isFinite(data.leaf_vpd_target_min_kpa) && Number.isFinite(data.leaf_vpd_target_max_kpa) && reference.length>=8) data.leaf_vpd_target_reference = reference;
+    if (Number.isFinite(data.leaf_temp_c) && Number.isFinite(data.leaf_vpd_target_min_kpa) && Number.isFinite(data.leaf_vpd_target_max_kpa) && reference.length>=8) {if(data.leaf_vpd_target_min_kpa>=data.leaf_vpd_target_max_kpa){invalid("leaf_vpd_target_min_kpa",inputs.get("leaf_vpd_target_min_kpa").input);delete data.leaf_vpd_target_min_kpa;delete data.leaf_vpd_target_max_kpa;}else data.leaf_vpd_target_reference=reference;}
     else {delete data.leaf_vpd_target_min_kpa;delete data.leaf_vpd_target_max_kpa;}
     return { ...data, ...getEquipment()?.payload() };
   }

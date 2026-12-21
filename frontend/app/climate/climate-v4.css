@@ -1399,3 +1399,54 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p):not(:ha
 }
 #climateCloudForm .cl-chat-options details { min-inline-size:0; }
 #climateCloudForm .cl-chat-options button { width:auto; font-size:.8rem; }
+
+/* Compact climate repair: restrained blue, neutral surfaces, explicit state. */
+#climateDetailPanel .cs-retired-picker,
+#climateDetailPanel [hidden],
+#climateCloudForm [hidden] {display:none!important;}
+#climateDetailPanel .climate-card {padding:.72rem;box-shadow:none;}
+#climateDetailPanel .cs-grid {gap:.55rem .65rem;}
+#climateDetailPanel .cs-grid > label {gap:.25rem;padding:0;min-width:0;}
+#climateDetailPanel .cs-grid :is(input,select) {min-height:40px;}
+#climateDetailPanel .cs-stepper {min-height:42px;}
+#climateDetailPanel .cs-stepper > button {min-width:32px;min-height:40px;padding:.2rem;}
+#climateDetailPanel .cs-light-mode {display:flex;align-items:center;justify-content:space-between;gap:.3rem;}
+#climateDetailPanel .cs-light-mode select {width:auto;min-width:70px;}
+#climateDetailPanel .cs-light-pair > label > span {display:none;}
+#climateDetailPanel .cs-light-pair > label[data-cs-spectrum] > span {display:block;}
+#climateDetailPanel .cs-light-pair {gap:.3rem;}
+#climateDetailPanel .cs-equipment-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;}
+#climateDetailPanel .cs-equipment-toggle {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.22rem;min-height:56px;padding:.4rem;border:1px solid var(--ag-border);border-radius:8px;background:var(--ag-card, var(--ag-surface));color:var(--ag-text);}
+#climateDetailPanel .cs-equipment-toggle small {font-weight:700;color:#aab8c5;}
+#climateDetailPanel .cs-equipment-toggle[data-state="true"] {border-color:#52886b;background:rgba(50,110,79,.16);}
+#climateDetailPanel .cs-equipment-toggle[data-state="true"] small {color:#81c7a2;}
+#climateDetailPanel .cs-equipment-toggle[data-state="false"] {border-color:#a65e64;background:rgba(140,67,71,.13);}
+#climateDetailPanel .cs-equipment-toggle[data-state="false"] small {color:#e89b9c;}
+#climateTargetsPanel .cs-target-range {padding:.45rem 0;border-bottom:1px solid var(--ag-border);}
+#climateTargetsPanel .cs-target-range h3 {font-size:.92rem;margin:0 0 .25rem;}
+#climateTargetsPanel .climate-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;}
+#climateTargetsPanel .climate-grid label {min-width:0;margin:0;padding:0;}
+#climateTargetsPanel .cs-target-stepper input {min-width:0;width:100%;text-align:center;}
+#climateDetailPanel #climateStatus:empty {display:none!important;}
+#climateDetailPanel :is(input,select)[aria-invalid="true"] {outline:1px solid #e89b9c;}
+dialog#climateQuickEdit {height:auto!important;min-height:0!important;max-height:70dvh;width:min(92vw,480px);}
+#climateQuickEdit form div button {background:transparent!important;border:0!important;border-radius:0;color:var(--ag-text);text-align:start;border-bottom:1px solid var(--ag-border)!important;}
+#climateQuickEdit form div button[aria-pressed="true"] {color:#80b8de!important;font-weight:700;}
+#climateCloudForm .cl-ai-modes {grid-template-columns:repeat(3,minmax(0,1fr));}
+#climateCloudForm .cl-ai-modes button[aria-pressed="true"] {color:#a7d2ef;border-color:#6295b8;background:rgba(70,126,167,.13);}
+#climateCloudForm .cl-free-chat {gap:.35rem;}
+#climateCloudForm .cl-free-chat [role="log"] {border-radius:10px 10px 0 0;border-bottom:0;block-size:clamp(7rem,26dvh,18rem);}
+#climateCloudForm .cl-compose {margin-top:-.35rem;gap:.25rem;border:1px solid var(--ag-border);border-radius:0 0 10px 10px;padding:.35rem;}
+#climateCloudForm .cl-compose textarea {border:0!important;background:transparent!important;box-shadow:none!important;}
+#climateCloudForm .cl-free-chat [role="log"] strong {color:#b4d7ec;}
+#climateCloudForm .cl-chat-options {display:block;}
+#climateCloudForm .cl-model-downloads {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;}
+#climateCloudForm .cl-model-downloads :is(small,details) {grid-column:1/-1;}
+#climateCloudForm .cl-model-downloads > button {font-size:.82rem;min-height:40px;}
+#climateCloudForm .cl-assistant {padding:.5rem 0;}
+
+#climateDetailPanel .cs-light-mode {max-inline-size:none;}
+#climateDetailPanel .cs-basic label:has(#climateTimestamp) {grid-column:auto;}
+#climateDetailPanel .cs-target-range [hidden] {display:none!important;}
+
+#climateCloudForm .cl-ai-modes button:last-child {opacity:1;}

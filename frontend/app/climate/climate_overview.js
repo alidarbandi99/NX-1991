@@ -50,7 +50,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
   const visible = new Set([detailRoutes[action], "climateStatus"]);
   if (context || reading) visible.add("climateContextPanel");
   if (reading) {
-    visible.add("climateTools");
+
     visible.add("climateEquipmentPanel");
     visible.add("climateTargetsPanel");
 
@@ -59,6 +59,7 @@ export function selectClimateDetail(action, i18n, onChoice) {
     visible.add("climateMeasurementPanel");
     visible.add("climateExtraPanel");
   }
+  if(action==="reports")visible.add("climateTools");
   if (report) visible.add("climateOverviewMetrics");
   if (report) visible.add("climateReportActions");
   if (action === "online") visible.delete("climateStatus");
@@ -130,25 +131,17 @@ export function renderReferences(bank, i18n) {
   }
 }
 export function mountEquipment(onChange) {
-  const root=q("climateEquipmentFields");
-  const heading=createElement("p");
-  root.append(heading);
+  const root=q("climateEquipmentFields");root.classList.add("cs-equipment-grid");
   const controls=equipment.map(([key,label])=>{
-    const wrapper=createElement("label"), caption=createElement("span"), select=createElement("select");
-    select.id="climateEquipment-"+key;
-    select.addEventListener("change",onChange);
-    wrapper.append(caption,select); root.append(wrapper);
-    return {key,label,caption,select};
+    const button=createElement("button"),caption=createElement("span"),status=createElement("small"),select=createElement("select");
+    button.type="button";button.className="cs-equipment-toggle";select.id="climateEquipment-"+key;select.hidden=true;
+    button.append(caption,status);root.append(button,select);
+    button.onclick=()=>{select.value=select.value==="true"?"false":"true";select.dispatchEvent(new Event("change",{bubbles:true}));};
+    select.addEventListener("change",()=>{sync();onChange();});
+    return {key,label,caption,status,button,select};
   });
-  function localize() {
-    heading.textContent=t("equipment");
-    for (const {label,caption,select} of controls) {
-      const old=select.value;
-      caption.textContent=t(label);
-      select.replaceChildren(...[["","unknown"],["true","on"],["false","off"]].map(([v,k])=>new window.Option(t(k),v)));
-      select.value=old;
-    }
-  }
+  function sync(){for(const {caption,status,button,select,label} of controls){caption.textContent=t(label);status.textContent=t(select.value==="true"?"on":select.value==="false"?"off":"unknown");button.dataset.state=select.value||"unknown";button.setAttribute("aria-pressed",select.value||"mixed");}}
+  function localize(){for(const {select} of controls){const old=select.value;select.replaceChildren(...[["","unknown"],["true","on"],["false","off"]].map(([v,k])=>new window.Option(t(k),v)));select.value=old;}sync();}
   localize();
-  return {localize, reset(){for(const {select} of controls) select.value="";}, payload(){return Object.fromEntries(controls.filter(({select})=>select.value!=="").map(({key,select})=>[key,select.value==="true"]));}};
+  return {localize,reset(){for(const {select} of controls)select.value="";sync();},payload(){return Object.fromEntries(controls.filter(({select})=>select.value!=="").map(({key,select})=>[key,select.value==="true"]));}};
 }

@@ -1,4 +1,6 @@
+import { farmerBatchLiters } from "./farmer_stock_settings.js";
 import { irrigationEstimate } from "./irrigation_estimate.js";
+import { reportQuantity } from "./nutrition_report_format.js";
 import { byId as q } from "../element_lookup.js";
 import { createNutritionCards } from "./nutrition_cards.js";
 import { bindPanelKeyboard, createPanelContent } from "./panel.js";
@@ -17,6 +19,7 @@ import { addNutritionReportActions } from "./nutrition_report_actions.js";
 import { buildInjectionNumericDocument } from "./injection_export.js";
 import { downloadJson } from "../download.js";
 export function mountNutritionOverview({ i18n, shell, solver, water, stocks, openSolverStocks, profiles, editor, units, notifications, history }) {
+
   const irrigation = irrigationEstimate(water,i18n);
   const root = q("nutritionOverview");
   const panel = q("nutritionDetailPanel");
@@ -122,6 +125,18 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
 
   const additionalPanels = {
     ...waterPanels,
+    specialist() {
+      body.append(node("p","hint",t("specialistHint")));
+      for(const [key,hint] of [["advanced","specialistSolverHint"],["chemistry","specialistChemistryHint"],["tankChemistry","specialistTankHint"],["inventory","specialistInventoryHint"],["lot","specialistLotHint"]]){
+        const button=createButton("nutrition-choice", "",()=>open(key));
+        button.append(node("strong","",t(key)),node("small","hint",t(hint)));
+        body.append(button);
+      }
+    },
+    tankChemistry() {
+      body.append(node("p","hint",t("specialistTankHint")));
+      renderFarmerLiquidDetail({key:"temperatureEvidence",stocks,transfer,cleanup,addPanelButton,t,closePanel});
+    },
     waterBank: renderWaterBank,
     lot() {
       const card = q("fertLotReview");
@@ -179,10 +194,6 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
       transfer(q("solverUreaToggle").closest("label"));
       transfer(q("solverConfigRelativeWeighting").closest(".rail-config-grid"));
       transfer(q("solverConfigResetDefaults"));
-      const bounds = node("details", "nutrition-report-section");
-      bounds.append(node("summary", "", t("documentedLimits")));
-      body.append(bounds);
-      transfer(q("solverNutrientLimitsTable"), bounds);
       addPanelButton(t("apply"), closePanel, true);
     },
     economics() {
@@ -233,23 +244,30 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
         solver.buildPrintableReport({ farmerReport: true, structured: true }).then(report => {
           if (revision !== reportRevision || panel.hidden || solver.lastResult !== result) return;
           if (!report?.document) { output.textContent=t("noResult"); return; }
-          const estimate=irrigation.section();
-          const delivery=result.delivery_plan?.delivery;
-          const directTreatment=delivery?.manual_ph?.direct?.water_treatment;
-          if(estimate&&!delivery?.irrigation_acid&&!directTreatment&&
-              !report.document.sections.some(section=>section.key===estimate.key))
-            report.document.sections.unshift(estimate);
+          const standalone=irrigation.section();
+          if(standalone && !result.delivery_plan?.delivery?.irrigation_acid)report.document.sections.unshift(standalone);
           renderFarmerDocument(output,report.document,i18n.getLocale());
           const text=farmerDocumentText(report.document);
           const current = () => revision === reportRevision && !panel.hidden && solver.lastResult === result;
           const commands = node("div", "nutrition-report-actions");
-          for (const key of ["comparison", "waterBreakdown", "prepPlan"]) {
+          for (const key of ["comparison", "waterBreakdown"]) {
             const button = createButton("btn btn--outline", t(key), () => open(key));
             button.dataset.reportDetail = key;
             commands.append(button);
           }
           addNutritionReportActions({commands,text,model:report.document,i18n,notifications,current,copyLabel:t("copy")});
           body.insertBefore(commands, reportContent);
+          const preparation=output.querySelector('[data-report-section="preparation"]');
+          if(preparation){
+            const actions=node("div","nutrition-report-actions");
+            const handoff=buildInjectionNumericDocument(result);
+            if(solver.canApplyResult)actions.append(createButton("btn btn--outline",i18n.t("nutrition.measurements"),()=>{if(current())openSolverStocks();}));
+            if(handoff){
+              preparation.append(node("p","hint",i18n.t("nutrition.injectionExportNotice")));
+              actions.append(createButton("btn btn--outline",i18n.t("nutrition.injectionExport"),()=>{if(current())downloadJson(handoff,"agrinest-injection-v1.json",{attach:true});}));
+            }
+            if(actions.childElementCount)preparation.append(actions);
+          }
           const diagnostics=output.querySelector("[data-report-diagnostics]");
           if(diagnostics&&result.nutrient_diagnostics?.inventory_uncertainty)transfer(q("solverInventoryResult"),diagnostics);
           checkReport = () => {
@@ -320,6 +338,10 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
       addPanelButton(t("apply"), closePanel, true);
     }
     else renderSecondaryDetail(key, revision);
+    if(["advanced","chemistry","tankChemistry","inventory","lot"].includes(key)){
+      const back=createButton("nutrition-choice",t("specialist"),()=>open("specialist"));
+      body.prepend(back);
+    }
     q("nutritionDetailTitle").tabIndex = -1;
     const entry = element?"nutritionTargetDraft":null;
     (q(entry) || q("nutritionDetailTitle")).focus({ preventScroll: true });
@@ -327,8 +349,17 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
   function renderSecondaryDetail(key, revision) {
     if (key === "method") renderMethodDetail({ q, node, units, i18n, body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     else if (key === "prepAcid") {
-      cleanup.push(irrigation.mount(body));
       renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel });
+    } else if(key==="irrigationAcid"){
+      body.append(node("p","hint",t("irrigationIntegratedHint")));
+      const volume=node("p","nutrition-notice");
+      let liters=units.liters;
+      try{liters=farmerBatchLiters(stocks.attachment,units.liters)||liters;}catch{}
+      volume.textContent=t("volume")+": "+reportQuantity(liters,"L",i18n.getLocale());
+      body.append(volume);
+      addPanelButton(t("confirmVolume"),()=>open("method"));
+      renderFarmerLiquidDetail({key:"acid",stocks,transfer,cleanup,addPanelButton,t,closePanel});
+      cleanup.push(irrigation.mount(body,{residualOnly:true}));
     } else if (key === "guide") {
       renderNutritionGuide(body, i18n.getLocale(), t);
     } else if (key === "history") {
@@ -380,11 +411,8 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
       let result;
       try { result = await solver.runSolve({ allowAutoApply:false, includeDelivery:true, balanceFarmerDraft:true, ensureAutomaticSelection:automatic }); }
       finally { running = false; refresh(); }
-      if (result && result === solver.lastResult && shell.isActive("nutrition")) {
-        open("report");
-      }
-    } else if (key === "checks") {
-      open("report");
+      // Calculation stays on the workbench. Report is opened only by its own action.
+      if (result && result === solver.lastResult && shell.isActive("nutrition")) refresh();
     } else {
       const elementKey = event.target.closest("[data-target-element]")?.dataset.targetElement;
       returnFocus = { action: key, element: elementKey };
@@ -417,7 +445,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
     renderDetailTitle(key, targetKey(key));
     // Rebuild computed report views from the current result so all text and
     // export callbacks use the new locale. Keep numeric draft editors intact.
-    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan"].includes(key)) {
+    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan", "specialist", "irrigationAcid", "tankChemistry"].includes(key)) {
       restore();
       renderDetail(key);
     }

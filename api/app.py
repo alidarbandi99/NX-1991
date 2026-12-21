@@ -175,7 +175,7 @@ async def security_headers(request: Request, call_next):
         response.headers["Cache-Control"] = "no-cache"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://mapproxy.terrascope.be https://titiler.terrascope.be; "
-        "connect-src 'self' https://oai.aihorde.net https://earth-search.aws.element84.com https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com https://planetarycomputer.microsoft.com https://sentinel2l2a01.blob.core.windows.net https://maps.isric.org https://titiler.terrascope.be https://api.explorer.eopf.copernicus.eu https://elevation-tiles-prod.s3.amazonaws.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+        "connect-src 'self' https://oai.aihorde.net https://huggingface.co https://cas-bridge.xethub.hf.co https://cdn-lfs.huggingface.co https://cdn-lfs-us-1.hf.co https://cdn-lfs.hf.co https://cdn-lfs-eu-1.hf.co https://earth-search.aws.element84.com https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com https://planetarycomputer.microsoft.com https://sentinel2l2a01.blob.core.windows.net https://maps.isric.org https://titiler.terrascope.be https://api.explorer.eopf.copernicus.eu https://elevation-tiles-prod.s3.amazonaws.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
     )
     # Only the isolated static inference worker can create its WASM subworker.
     # Keep the application document's script policy unchanged.

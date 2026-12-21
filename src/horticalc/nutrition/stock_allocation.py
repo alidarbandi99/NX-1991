@@ -131,9 +131,12 @@ def _suggest_assignments(
     batch_liters: float,
     pinned=None,
     qualities=None,
+    prefer_unused=False,
+    pretreatment_materials=None,
 ) -> None:
     pinned = pinned or {}
     qualities = qualities or {}
+    pretreatment_materials = pretreatment_materials or {}
     neighbors: dict[str, set[str]] = {name: set() for name in assignments}
     conditional: dict[str, set[str]] = {name: set() for name in assignments}
     for (left, right), risks in pairs.items():
@@ -198,12 +201,13 @@ def _suggest_assignments(
             available,
             key=lambda tank: (
                 tanks[tank]["liters"] * tanks[tank]["factor"] < batch_liters,
+                bool(tank in pretreatment_materials and _pair_risks(fertilizers[name], pretreatment_materials[tank])),
                 placement(tank)[0],
                 adverse_ph(tank),
                 risks[tank],
                 sum(assignments[other] == tank or tank in pinned.get(other, {}) for other in conditional[name]),
                 placement(tank)[1],
-                loads[tank] == 0,
+                loads[tank] != 0 if prefer_unused else loads[tank] == 0,
                 (loads[tank] + doses[name]) * tanks[tank]["factor"],
                 tank,
             ),

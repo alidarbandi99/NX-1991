@@ -41,9 +41,10 @@
           <div class="nutrition-status"><span class="nutrition-dot"></span><span class="nutrition-text" data-nutrition-status aria-live="polite"></span></div>
           <div id="nutritionSections"></div>
           <div class="nutrition-dock">
-            <button type="button" class="nutrition-blue" data-nutrition-action="checks"><svg class="dash-icon" aria-hidden="true"><use href="#home-reports"/></svg><span data-nutrition-text="checks">Checks</span></button>
+
             <button type="button" class="nutrition-calculate" data-nutrition-action="calculate"><svg class="dash-icon" aria-hidden="true"><use href="#icon-calculator"/></svg><span data-nutrition-text="calculate">Calculate</span></button>
           </div>
+          <section class="nutrition-panel nutrition-calculation-result" data-nutrition-calculation-result hidden aria-live="polite"></section>
         </div>
         <section id="nutritionDetailPanel" hidden aria-labelledby="nutritionDetailTitle">
           <header class="detail-dialog-heading"><h2 id="nutritionDetailTitle"></h2><button id="nutritionReturn" type="button" class="btn btn--outline" data-nutrition-text="close">Close</button></header>

@@ -1,3 +1,4 @@
+import "../../i18n/climate/i18n_register.js";
 import { labelsFor } from "../../i18n/runtime.js";
 import { translate } from "../../i18n/runtime.js";
 

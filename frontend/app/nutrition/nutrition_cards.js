@@ -3,6 +3,7 @@ import { createElement as node, createButton } from "../dom.js";
 import { elements, cropKeys } from "./nutrition_routes.js";
 import { parseAssayInput, formatDisplayList, formatLocalizedNumber } from "../formatting.js";
 import { nutrientSymbol } from "./nutrient_display.js";
+import { reportDose } from "./nutrition_report_format.js";
 
 function icon(symbol) {
   const svg = svgNode("svg");
@@ -54,18 +55,12 @@ export function createNutritionCards({
     const solution = section("solutionGroup").grid;
     const scopes = setup?.mode === "direct" || !setup ? ["direct"] : Object.keys(setup.tanks || {});
     const selected = scopes.filter(id => setup?.water_acid_advice?.[id]?.chemical);
-    tile(solution,"chemistry","aqua","nutrition-prep-acid","pH · EC25 · Sonneveld");
-    tile(solution,"inventory","purple","home-layers",i18n.t("nutrition.errorBounds"));
-    tile(solution,"lot","green","home-sprout",i18n.t("nutrition.certificate"));
-    if (solver.lastResult) {
-      const summary = solver.canApplyResult ? i18n.t("nutrition.measurements") : i18n.t("solver.farmer.state_review");
-      tile(solution,"prepPlan","aqua","nutrition-tanks",summary);
-    }
-    tile(solution,"prepAcid","gold","nutrition-prep-acid",selected.length ? selected.map(id=>id==="direct" ? t("method") : id).join(" · ") : "—");
+    tile(solution,"prepAcid","gold","nutrition-prep-acid",selected.length ? selected.map(id=>id==="direct" ? t("method") : id).join(" · ") : t("tankAcidHint"));
+    tile(solution,"irrigationAcid","gold","home-drop",setup?.irrigation_acid?.chemical || t("irrigationAcidHint"));
   }
   function renderPreparationMethod(grid, setup) {
     const mode = q("stockDeliveryMode");
-    const directVolume=number(units.litersToDisplayVolume(units.liters))+" "+units.getVolumeUnitDefinition().symbol;
+    const directVolume=formatLocalizedNumber(units.litersToDisplayVolume(units.liters), i18n.getLocale(), {maximumFractionDigits:2,useGrouping:true})+" "+units.getVolumeUnitDefinition().symbol;
     const summary=setup?.mode ? mode.selectedOptions[0]?.textContent + (setup.mode === "direct" ? " · "+directVolume : " · " + number(Object.keys(setup.tanks || {}).length) + " · " + t("volume") + ": " + directVolume) : (setup ? t("methods") : i18n.t("stock.mode.direct")+" · "+directVolume);
     tile(grid,"method","aqua","nutrition-tanks",summary);
   }
@@ -121,11 +116,36 @@ export function createNutritionCards({
     const count=solver.allowedFertilizers.length;
     const fertilizerSummary=number(count)+" / "+number(solver.fertilizerCount)+" "+t("fertilizers");
     tile(formula,"fertilizer","gold","home-flask",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? formatDisplayList(selectedFertilizers.slice(0,2), i18n.getLocale())+(count>2?" +"+number(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
-    tile(formula, "economics", "gold", "home-flask", "—");
+    tile(formula, "economics", "gold", "home-flask", i18n.t("solver.economicsTitle"));
     tile(formula, "overrides", "purple", "cl-sliders", q("solverOverrideSummary").textContent || "—");
-    tile(formula, "advanced", "purple", "cl-sliders", i18n.t("solver.nBasis") + " · S");
+    tile(formula, "nutrientLimits", "purple", "cl-sliders", t("limitsHint"));
     renderSolution(setup);
     renderTargetCards();
+    const specialist = node("div","nutrition-grid nutrition-specialist-entry");
+    tile(specialist,"specialist","purple","cl-sliders",t("specialistHint"));
+    sectionRoot.append(specialist);
+    const resultBox=root.querySelector("[data-nutrition-calculation-result]");
+    resultBox.replaceChildren();
+    resultBox.hidden=running||!solver.lastResult;
+    if(!resultBox.hidden){
+      resultBox.append(node("h3","",t("calculationResult")));
+      const result=solver.lastResult;
+      const materials=new Map(solver.fixedDoseCatalogue.map(item=>[item.name,item]));
+      const delivery=result.delivery_plan?.ingredients||[];
+      const doses=node("div","nutrition-calculation-doses");
+      for(const row of result.fertilizers||[]){
+        if(!(row.grams>0))continue;
+        const item=delivery.find(dose=>dose.name===row.name);
+        const material=materials.get(row.name);
+        const unit=item?.unit||(material?.liquid===true?"mL":material?.liquid===false?"g":"—"), amount=item?.recipe_amount??row.grams;
+        const quantity=reportDose(amount,unit,i18n.getLocale());
+        const line=node("div","nutrition-calculation-dose");
+        line.append(node("span","",material?.label||row.name),node("strong","",quantity));
+        doses.append(line);
+      }
+      resultBox.append(doses);
+      if(!solver.canApplyResult)resultBox.append(node("p","hint",i18n.t("solver.farmer.expertNote")));
+    }
     if (activeRow) sectionRoot.querySelector(activeTarget
       ? `[data-target-element="${activeTarget}"]`
       : `[data-nutrition-action="${activeRow}"]`)?.focus({ preventScroll: true });

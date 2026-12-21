@@ -21,5 +21,7 @@ if(fs.existsSync(packager)){
   const code=fs.readFileSync(packager,"utf8");
   const entry="connect-src 'self' ";
   if(!code.includes(entry))throw Error("Check offline packager CSP");
-  if(!code.includes("https://oai.aihorde.net"))fs.writeFileSync(packager,code.replace(entry,entry+"https://oai.aihorde.net "));
+  const origins=["https://oai.aihorde.net","https://huggingface.co","https://cas-bridge.xethub.hf.co","https://cdn-lfs.huggingface.co","https://cdn-lfs-us-1.hf.co","https://cdn-lfs.hf.co","https://cdn-lfs-eu-1.hf.co"];
+  const missing=origins.filter(origin=>!code.includes(origin+" "));
+  if(missing.length)fs.writeFileSync(packager,code.replace(entry,entry+missing.join(" ")+" "));
 }

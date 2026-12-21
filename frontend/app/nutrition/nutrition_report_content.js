@@ -39,7 +39,7 @@ export function nutritionBlocks(model) {
   function append(section){
     blocks.push({heading:section.title},...clean(section.leadLines));
     if(section.ratios)blocks.push({ratios:section.ratios});
-    else if(section.rows?.length)blocks.push({cells:section.headers,header:true,scope:section.title},...section.rows.map(cells=>({cells,scope:section.title})));
+    else if(section.rows?.length)blocks.push({cells:section.displayHeaders||section.headers,header:true,scope:section.title},...(section.displayRows||section.rows).map(cells=>({cells,scope:section.title})));
     blocks.push(...clean(section.lines));
     for(const child of section.children||[])append(child);
   }

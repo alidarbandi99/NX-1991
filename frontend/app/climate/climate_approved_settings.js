@@ -11,7 +11,7 @@ const groupKeys=[
  ["light",["ppfd_umol_m2_s","illuminance_lux","outside_ppfd_umol_m2_s","outside_illuminance_lux","outside_radiation_w_m2"]],
  ["gas",["co2_ppm","outside_co2_ppm","wind_m_s"]]
 ];
-const limits={air_temp_c:[-40,70,.1],outside_temp_c:[-60,70,.1],leaf_temp_c:[-40,70,.1],rootzone_temp_c:[-40,70,.1],rh_percent:[0,100,1],outside_rh_percent:[0,100,1],rootzone_vwc_percent:[0,100,1],ppfd_umol_m2_s:[0,10000,10],outside_ppfd_umol_m2_s:[0,10000,10],illuminance_lux:[0,300000,100],outside_illuminance_lux:[0,300000,100],outside_radiation_w_m2:[0,2000,10],co2_ppm:[0,10000,10],outside_co2_ppm:[0,10000,10],wind_m_s:[0,150,.1]};
+export const limits={air_temp_c:[-40,70,.1],outside_temp_c:[-60,70,.1],leaf_temp_c:[-40,70,.1],rootzone_temp_c:[-40,70,.1],rh_percent:[0,100,1],outside_rh_percent:[0,100,1],rootzone_vwc_percent:[0,100,1],ppfd_umol_m2_s:[0,10000,10],outside_ppfd_umol_m2_s:[0,10000,10],illuminance_lux:[0,300000,100],outside_illuminance_lux:[0,300000,100],outside_radiation_w_m2:[0,2000,10],co2_ppm:[0,10000,10],outside_co2_ppm:[0,10000,10],wind_m_s:[0,150,.1]};
 export function mountApprovedSettings({inputs,spectra,substrate,i18n,getBank}){
   const basic=q("climateContextPanel").querySelector(".climate-grid"), extra=q("climateExtraFields"), temp=q("climateFields");
   basic.classList.add("cs-grid");
@@ -53,14 +53,14 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n,getBank}){
     const select=createElement("select");select.className="cs-light-unit";select.id="climate-unit-"+side;
     for(const value of ["ppfd","lux"]){const option=createElement("option");option.value=value;option.textContent=value==="ppfd"?"PPFD":"Lux";select.append(option);}
     // The unit selector is a real independent control; inactive numeric representations are never submitted.
-    const container=createElement("div");container.className="cs-light-mode";container.append(select);
+    const container=createElement("div");container.className="cs-light-mode";const caption=createElement("span");caption.dataset.csLight=side;container.append(caption,select);
     const spectrumLabel=spectra.get(spectrum).select.closest("label");spectrumLabel.dataset.csSpectrum=side;
     const pair=createElement("div");pair.className="cs-light-pair";first.before(pair);pair.append(container,first,second,spectrumLabel);modeControls[side]={select,first,second,spectrumLabel,ppfd,lux,spectrum};
     const preview=createElement("output");
     preview.setAttribute("aria-live","polite");
     pair.append(preview);
     const update=()=>{
-      preview.hidden=select.value!=="lux";
+      preview.hidden=true;
       const value=parseAssayInput(inputs.get(lux).input.value);
       const factor=getBank()?.lux_per_ppfd?.[spectra.get(spectrum).select.value];
       preview.textContent="";
@@ -83,9 +83,10 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n,getBank}){
       first.hidden=lux;second.hidden=!lux;spectrumLabel.hidden=!lux;
     }
   }
-  for(const {select} of Object.values(modeControls))select.addEventListener("change",syncModes);
+  for(const {select,ppfd,lux} of Object.values(modeControls))select.addEventListener("change",()=>{const destination=inputs.get(select.value==="lux"?lux:ppfd).input,source=inputs.get(select.value==="lux"?ppfd:lux).input;if(!destination.value.trim()&&source.value.trim())destination.value=source.value;syncModes();});
   function localize(){
     for(const mode of Object.values(modeControls))mode.update();
+    for(const caption of document.querySelectorAll("[data-cs-light]"))caption.textContent=settingsLabel(i18n,caption.dataset.csLight==="inside"?"ppfd_umol_m2_s":"outside_ppfd_umol_m2_s");
     document.querySelectorAll("#climateDetailPanel [data-cs-label]").forEach(node=>node.textContent=settingsLabel(i18n,node.dataset.csLabel));
     for(const [key,title] of unitLabels)title.textContent=settingsLabel(i18n,key);
     for(const {button,key,sign} of stepperLabels)button.setAttribute("aria-label",i18n.t("climateUi.settings."+(sign<0?"decreaseField":"increaseField"),{field:settingsLabel(i18n,key)}));

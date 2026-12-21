@@ -3,10 +3,10 @@ import { Wllama } from "./node_modules/@wllama/wllama/esm/index.js";
 import { sha256 } from "@noble/hashes/sha256";
 import { bytesToHex } from "@noble/hashes/utils";
 
-let engine,model;
-self.onmessage=async ({data:{file,prompt,shorter=[],choices,chat,verifyOnly}})=>{
+let engine,model,verifiedFile;
+self.onmessage=async ({data:{file,prompt,shorter=[],choices,chat,verifyOnly,install}})=>{
   try{
-    if(!engine){
+    if(file){
     const hash=sha256.create();
     for(let offset=0;offset<file.size;offset+=4194304){
       hash.update(new Uint8Array(await file.slice(offset,offset+4194304).arrayBuffer()));
@@ -18,10 +18,15 @@ self.onmessage=async ({data:{file,prompt,shorter=[],choices,chat,verifyOnly}})=>
       b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897:"1.7B"
     }[digest];
     if(!model){self.postMessage({error:"wrongFile"});return;}
-    if(verifyOnly){self.postMessage({model,verified:true});return;}
-    engine=new Wllama({"single-thread/wllama.wasm":new URL("./wllama.wasm",self.location.href).href});
-    await engine.loadModel([file],{n_ctx:chat?2048:1024,n_batch:64,n_threads:1});
+    verifiedFile=file;
     }
+    if(!verifiedFile)throw Error("missing model");
+    if(verifyOnly&&!install){self.postMessage({model,verified:true});return;}
+    if(!engine){
+    engine=new Wllama({"single-thread/wllama.wasm":new URL("./wllama.wasm",self.location.href).href});
+    await engine.loadModel([verifiedFile],{n_ctx:chat||install?2048:1024,n_batch:64,n_threads:1});
+    }
+    if(install){self.postMessage({model,verified:true,loaded:true});return;}
     let length=(await engine.tokenize(prompt,true)).length;
     if(chat){
       for(const candidate of shorter){

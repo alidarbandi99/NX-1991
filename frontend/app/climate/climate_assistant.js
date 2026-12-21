@@ -41,21 +41,23 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
   const question=el("input");question.maxLength=120;question.dir="auto";
   const infer=button("focus");
   focus.append(label("summary","focus"));
-  const downloads=el("details");downloads.append(label("summary","downloadModel"));
+  const downloads=el("div"); downloads.className="cl-model-downloads";
+  const downloadState=el("small");downloadState.dataset.modelState="";downloads.append(downloadState);
   for(const [size,mb] of [["0.6","397 MB"],["1.7","1.11 GB"]]){
     const name="Qwen3-"+size+"B";
-    const link=el("a",name+" Q4_K_M • "+mb);
-    link.href="https://huggingface.co/unsloth/"+name+"-GGUF/resolve/main/"+name+"-Q4_K_M.gguf?download=true";
-    link.target="_blank";link.rel="noopener noreferrer";downloads.append(link);
+    const b=el("button",name+" · "+mb);b.type="button";b.dataset.modelSize=size;
+    b.dataset.url="https://huggingface.co/unsloth/"+name+"-GGUF/resolve/main/"+name+"-Q4_K_M.gguf?download=true";downloads.append(b);
   }
-  downloads.append(file);focus.append(question,infer);
+  const manual=el("details");manual.append(label("summary","modelOptions"),file);downloads.append(manual);
+  focus.append(question,infer);
   status.setAttribute("role","status");answer.setAttribute("aria-live","polite");
   const tools=el("details");
   tools.append(label("summary","tools"),settings,focus,save);
   panel.append(field,run,stop,status,answer,output,tools);
+  const advanced=el("details");advanced.append(label("summary","tools"),stage.parentElement,field,tools);document.getElementById("climateSimpleReport").append(advanced);
   output.className="cl-analysis-body";
   let controller,snapshot,identity,cached;
-  function busy(value){run.disabled=value;stop.hidden=!value;infer.disabled=value;save.disabled=value||!snapshot;}
+  function busy(value){run.disabled=value;run.hidden=value||!!snapshot;stop.hidden=!value;infer.disabled=value;save.disabled=value||!snapshot;}
   function cancel(){
 
     controller?.abort();controller=null;answer.replaceChildren();if(snapshot)delete snapshot.selection;busy(false);status.textContent="";
@@ -73,8 +75,7 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
     stage.replaceChildren(...options.map(k=>new Option(ai(k),k)));
     if(options.includes(last))stage.value=last;
     stage.parentElement.hidden=options.length===1;
-    heading.textContent=profile?ai("field")+" · "+(profile[i18n.getLocale()]??profile.en):
-      getBank()?.crop_consultation?.[r?.crop]?.[i18n.getLocale()]??r?.crop??"";
+    heading.textContent=ai("title");
     field.hidden=!profile||stage.value==="unspecified";settings.hidden=Boolean(profile);
     progress.parentElement.hidden=!["late","development"].includes(stage.value);
     question.placeholder=i18n.t("climate.ask.placeholder");
@@ -165,7 +166,7 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
       // First advice is synchronous. Journal IO, optional simulation and LLM
       // enhancement never gate a decision based on the current reading.
       const instant=snapshotWindow(report,bank,stage.value);
-      render({analysis:instant,cases:explain(report,instant),scenarios:[],water,report});
+      snapshot={analysis:instant,cases:explain(report,instant),scenarios:[],water,report};render(snapshot);
       const analysis=await analyzeWindow(api,report,bank,stage.value);
       if(!active())return;
       const cases=explain(report,analysis);
@@ -204,8 +205,7 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
   i18n.onLocaleChange(()=>{clear();sync();});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel();});
   clear();sync();
-  return {clear,sync,cancel,downloads,file,getFile:()=>file.files[0]??cached,setCached:value=>{cached=value;},
-    context:()=>snapshot&&JSON.stringify(snapshot.report.reading)===JSON.stringify(getLocalReport()?.reading)?
-      {...snapshot,analysis:{...snapshot.analysis,rows:snapshot.analysis.rows.map(r=>({...r,label:t(r.key)}))}}:null,
+  return {clear,sync,cancel,downloads,file,place(action){if(action==="reports")advanced.append(panel);else if(action==="online")root.prepend(panel);},getFile:()=>file.files[0]??cached,setCached:value=>{cached=value;},
+    context:()=>{const report=getLocalReport();if(!report?.reading)return null;const fresh=snapshot&&JSON.stringify(snapshot.report.reading)===JSON.stringify(report.reading)?snapshot:{report,analysis:snapshotWindow(report,getBank(),stage.value)};return {...fresh,analysis:{...fresh.analysis,rows:fresh.analysis.rows.map(r=>({...r,label:t(r.key)}))}};},
     open(){sync();if(getLocalReport()?.reading&&!snapshot&&!controller)void analyze(false);}};
 }

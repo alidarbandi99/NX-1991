@@ -42,6 +42,11 @@ export function mountClimateReports({
       for(const advice of report.decision_support?.advice||[])host.append(element("p",t(advice.code)));
       if(report.expert)renderExpert(report.expert,host,t,formatNumber,element);
       }
+      const sources=new Map();
+      for(const row of report.expert?.diagnoses||[])if(row.reference)sources.set(row.metric,row.reference);
+      for(const [key,row] of Object.entries(r.reference_limits||{}))if(row.reference)sources.set(key,row.reference);
+      if(r.leaf_vpd_target_reference)sources.set("leaf_vpd_kpa",r.leaf_vpd_target_reference);
+      if(sources.size){host.append(element("h3",t("targetSource")));for(const [key,ref] of sources){const paragraph=element("p",t(key==="dli"?"lightDli":key)+" · "+ref);host.append(paragraph);}}
       const daily=report.daily_light ?? (dayReport?.day===r.timestamp.slice(0,10)?dayReport:null);
       if(Number.isFinite(daily?.dli_mol_m2_day))host.append(element("p",i18n.t("climateUi.report.dailyLight", { value: formatNumber(daily.dli_mol_m2_day) })));
     }

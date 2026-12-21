@@ -29,8 +29,8 @@ export function farmerAutomaticStockSettings(settings, adjusters = [], stockOnly
     );
   }
   if (stockOnly) {
-    // The nutrition workspace prepares stock tanks, not irrigation water.
-    delete result.irrigation_acid;
+    // Include a complete declared irrigation treatment; an incomplete legacy marker is not a treatment.
+    if(!Number.isFinite(result.irrigation_acid?.target_ph))delete result.irrigation_acid;
     delete result.acid_targets_mg_l;
     for(const name of adjusters) delete result.assignments[name];
   } else if (settings.irrigation_acid) {

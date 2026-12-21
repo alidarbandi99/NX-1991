@@ -96,7 +96,7 @@ export function mountFullResolution(map, panel, credit, tileStatus) {
       };
       image.onload = image.onerror = finish;
       image.src = request.url;
-    },220);
+    },650);
   }
   return {refresh,reset};
 }

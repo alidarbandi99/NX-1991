@@ -53,33 +53,42 @@ export function createNutritionWaterViews({
     });
     const forms = {};
     const extra = node("div");
+    const switchboard=node("div","nutrition-assay-switchboard");
+    const fileboard=node("div","nutrition-assay-files");
     for (const owner of ["soil", "tissue"]) {
-      const row = node("div", "nutrition-ro-control");
-      const toggle = createButton("nutrition-ro-switch", t("off"));
-      toggle.setAttribute("role", "switch");
-      toggle.setAttribute("aria-label", text(owner));
-      toggle.setAttribute("aria-checked","false");
-      row.append(node("span", "", text(owner)), toggle);
-      const group = node("div");
+      const row = node("div", "nutrition-assay-switch");
+      const caption=node("span","",text(owner));
+      const segmented=node("div","nutrition-assay-segmented");
+      segmented.setAttribute("role","group");
+      segmented.setAttribute("aria-label",text(owner));
+      const off=createButton("nutrition-assay-off",t("off"));
+      const on=createButton("nutrition-assay-on",t("on"));
+      segmented.append(off,on);
+      row.append(caption,segmented);
+      const group = node("div","nutrition-assay-file");
       const file = node("input", "input-field");
       file.type = "file";
       file.accept = ".json,application/json";
       file.setAttribute("aria-label", text(owner) + " JSON");
       group.hidden = true;
-      group.append(file);
+      group.append(node("label","",text(owner)),file);
       forms[owner] = { group, file };
-      toggle.addEventListener("click", () => {
-        group.hidden = !group.hidden;
-        if (group.hidden) group.querySelectorAll("input").forEach(input => { input.value = ""; });
-        toggle.setAttribute("aria-checked", String(!group.hidden));
-        toggle.textContent = t(group.hidden ? "off" : "on");
-        extra.hidden = Object.values(forms).every(form => form.group.hidden);
-        scope.hidden = forms.soil.group.hidden && forms.tissue.group.hidden;
-        check.checked = false;
+      function setEnabled(enabled){
+        group.hidden=!enabled;
+        if(!enabled)file.value="";
+        off.setAttribute("aria-pressed",String(!enabled));
+        on.setAttribute("aria-pressed",String(enabled));
+        extra.hidden=Object.values(forms).every(form=>form.group.hidden);
+        scope.hidden=Object.values(forms).every(form=>form.group.hidden);
+        check.checked=false;
         invalidate();
-      });
-      panel.append(row,group);
+      }
+      off.setAttribute("aria-pressed","true");on.setAttribute("aria-pressed","false");
+      off.addEventListener("click",()=>setEnabled(false));
+      on.addEventListener("click",()=>setEnabled(true));
+      switchboard.append(row);fileboard.append(group);
     }
+    panel.append(switchboard,fileboard);
     const scope = node("div");
 
     const confirm = node("label",""," " + text("confirm"));
@@ -160,13 +169,14 @@ export function createNutritionWaterViews({
     nameRow.append(choose);
     renderAssays(header);
     renderWaterUnit(header);
+    return header;
   }
 
   function renderWater(revision) {
-    renderWaterHeader();
-    // Nutrition-owned water temperature for acid and solution chemistry.
+    const header=renderWaterHeader();
+    // Nutrition-owned measured water temperature; no guessed/default reading.
     cleanup.push(stocks.mountFarmerLiquidView("water"));
-    for (const element of stocks.manualSetupNodes("temperature")) transfer(element);
+    for (const element of stocks.manualSetupNodes("temperature")) transfer(element,header);
     transfer(q("waterValuesTable"));
     body.append(node("p", "nutrition-water-autosave", t("automaticDraftSaving")));
     const apply = addPanelButton(t("apply"), async () => {

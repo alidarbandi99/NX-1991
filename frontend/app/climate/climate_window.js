@@ -28,7 +28,7 @@ export function targets(r,bank,stage){
   }).filter(([,v])=>finite(v?.min)&&finite(v.max)&&v.min<=v.max&&(v.source||v.reference)));
 }
 export const distance=(v,b)=>Math.max(0,b.min-v,v-b.max);
-const value=(row,key)=>row.physics?.[key]??row.reading[key];
+const value=(row,key)=>key==="ppfd_umol_m2_s"?row.light_snapshot?.inside?.ppfd_umol_m2_s??row.reading[key]:key==="outside_ppfd_umol_m2_s"?row.light_snapshot?.outside?.ppfd_umol_m2_s??row.reading[key]:row.physics?.[key]??row.reading[key];
 export function snapshotWindow(report,bank,stage){
   const limits=targets(report.reading,bank,stage);
   const rows=[...metrics].map(([key,unit])=>({key,unit,current:value(report,key),bound:limits[key],trend:{}}));

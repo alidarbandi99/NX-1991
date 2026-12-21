@@ -897,6 +897,7 @@ return {
     return fertilizerOptions.map(item => ({
       name: item.name,
       label: fertilizerSelectionLabel(item, i18n.getLocale?.()),
+      liquid: item.liquid,
     }));
   },
   setCompactFixedDoseEditor(enabled) {

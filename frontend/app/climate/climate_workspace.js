@@ -78,7 +78,7 @@ function exportReport(report, filename) {
 }
 
 export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
-  const t = key => i18n.t("science." + key);
+  const t = key => i18n.t("science." + (key==="dli"?"lightDli":key));
   const inputs = new Map();
   const session = createClimateSession();
   let cloud;
@@ -103,7 +103,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   // Earlier versions auto-filled and persisted an entire synthetic exercise.
   // Never present that exact auto-seeded draft as a real measurement. Keep the
   // stored bytes until the grower explicitly edits the new draft.
-  const legacyDemoDraft = Boolean(savedDraft) && Object.entries(legacyClimateDemoDraftSignature)
+  const legacyDemoDraft = Boolean(savedDraft) && !savedDraft.__userEdited && Object.entries(legacyClimateDemoDraftSignature)
     .filter(([, value]) => Number.isFinite(value))
     .every(([key, value]) => savedDraft[key] === String(value));
 
@@ -117,7 +117,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   const edit = mountClimateQuickEdit(i18n);
   const { payload, validateReading } = createReadingForm({
     q, t, i18n, inputs, spectra, substrate, rangeInputs, openOverviewDetail,
-    getSettings: () => settings, getEquipment: () => equipmentControls,
+    getSettings: () => settings, getEquipment: () => equipmentControls, getBank:()=>referenceBank,
   });
   const renderReading = createReadingView({ q, t, i18n, formatNumber, element, cropLabel });
   const renderSimpleReport = mountClimateReports({
@@ -126,7 +126,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     getJournalRevision: () => journalRevision,
   });
   const refreshOverview = () => {
-    const draft = {zone_id:q("climateZone").value.trim()};
+    const draft = {zone_id:q("climateZone").value.trim(),station_id:q("climateStation").value.trim(),timestamp:q("climateTimestamp").value};
     for (const [key,{input}] of inputs) {
       if (settings?.excluded(key)) continue;
       const value = parseAssayInput(input.value);
@@ -239,7 +239,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   q("climateExtraFields").append(substrateLabel);
   substrate.addEventListener("change",onManualEdit);
   refreshSubstrate();
-  for (const key of ["rootzone_temp_c","rootzone_vwc_percent","co2_ppm"]) {
+  for (const key of ["air_temp_c","rh_percent","rootzone_temp_c","rootzone_vwc_percent","co2_ppm","dli"]) {
     const group=element("section"), heading=element("h3",t(key)), grid=element("div");
     grid.className="climate-grid";
     const controls={};
@@ -247,11 +247,13 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     for (const [name,textKey] of [["min","climateRangeMin"],["max","climateRangeMax"],["reference","targetSource"]]) {
       const label=element("label"), title=element("span",t(textKey)), input=element("input");
       input.id="climate-range-"+key+"-"+name;
+      input.placeholder="—";
       if(name!=="reference")input.inputMode="decimal";else input.maxLength=500;
       label.append(title,input);grid.append(label);
       controls[name]=input;titles[name]=[title,textKey];
       input.addEventListener("input",onManualEdit);
     }
+    group.className="cs-target-range";controls.reference.closest("label").hidden=true;
     group.append(heading,grid);
     q("climateTargetsPanel").append(group);
     rangeInputs.set(key,{controls,titles,heading});
@@ -271,8 +273,15 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     q("climateHistoryDate").value = q("climateTimestamp").value.slice(0, 10);
     clearReport();
     clearHistory();
-    if (!initial) { q("climateExpertCrop").value=""; q("climateExpertPeriod").value="day"; settings?.restoreModes(); readingDraft?.save(); }
+    if (!initial) { q("climateExpertCrop").value=""; q("climateExpertPeriod").value="day"; settings?.restoreModes(); targetPicker?.reset(); readingDraft?.save(); }
   }
+  function compactRange(input,step) {
+    const wrap=element("div");wrap.className="cs-stepper cs-target-stepper";
+    const button=sign=>{const b=element("button",sign<0?"−":"+");b.type="button";b.setAttribute("aria-label",sign<0?"−":"+");b.onclick=()=>{const v=parseAssayInput(input.value);input.value=String(Math.round(((Number.isFinite(v)?v:0)+sign*step)*100)/100);input.dispatchEvent(new Event("input",{bubbles:true}));};return b;};
+    input.before(wrap);wrap.append(button(-1),input,button(1));
+  }
+  for(const [metric,{controls}] of rangeInputs)for(const f of [controls.min,controls.max])compactRange(f,metric==="co2_ppm"?25:1);
+  for(const key of ["leaf_vpd_target_min_kpa","leaf_vpd_target_max_kpa"])compactRange(inputs.get(key).input,.1);
   reset(true);
 
   function renderHistory(data) {
@@ -381,27 +390,28 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
 
   async function calculate(save, automatic = false) {
     window.clearTimeout(autoTimer);
-    if (busy) return false;
+    if (busy) {if(!save)return false;while(busy)await new Promise(resolve=>setTimeout(resolve,35));}
     if (!automatic && !validateReading()) return false;
     const revision = session.revision;
     const origin = q("climateDetailPanel").dataset.navigationKey;
     busy = true;
-    consult.disabled = record.disabled = q("climateCalculate").disabled = q("climateSave").disabled = q("climateApplyReading").disabled = true;
+    consult.disabled = record.disabled = q("climateCalculate").disabled = q("climateSave").disabled = q("climateApplyReading").disabled = save;
     try {
-      const submitted = payload();
-      for (const [, , lux, spectrum] of lightPairs) if(Number.isFinite(submitted[lux])&&!submitted[spectrum])throw Error(t(spectrum));
+      const issues=[];
+      const submitted = payload({preview:automatic&&!save,issues});
       if (!save && session.matches(submitted)) {
+        q("climateStatus").textContent=issues.join(" · ");
         if (!automatic) openOverviewDetail("report");
         return true;
       }
       const endpoint = save ? "/climate/journal" : "/climate/manual-reading";
       const data = await api.postJson(endpoint, submitted, t("invalid"));
       if (!session.accept(revision, submitted, data)) return false;
-      renderReading(data);
       refreshOverview();
+      renderReading(data);
       saveLatestClimateReading(data);
       q("climateExport").disabled = q("climateCopy").disabled = q("climatePrint").disabled = q("climatePdf").disabled = false;
-      q("climateStatus").textContent = t(save ? (data.inserted ? "readingSaved" : "alreadySaved") : "done");
+      q("climateStatus").textContent = issues.length ? issues.join(" · ") : save ? t(data.inserted ? "readingSaved" : "alreadySaved") : "";
       if (!automatic && !q("climateDetailPanel").hidden && q("climateDetailPanel").dataset.navigationKey === origin) openOverviewDetail("report");
       if (save) {
         q("climateHistoryDate").value = data.reading.timestamp.slice(0, 10);
@@ -412,7 +422,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       return true;
     } catch (error) {
       if (revision === session.revision) q("climateStatus").textContent = error.status === 409
-        ? t("readingConflict") : `${t("invalid")} · ${error.message}`;
+        ? t("readingConflict") : error.message;
       return false;
     } finally {
       busy = false;
@@ -511,8 +521,9 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     const panel = q("climateDetailPanel");
     const action = panel.dataset.navigationKey;
     if (["readings", "calculate"].includes(action)) {
+      if (!readingDraft?.save()) return;
       if (!validateReading()) return;
-      if (!await calculate(false, true)) return;
+      if (!await calculate(true, true)) return;
       refreshOverview();
       if (panel.hidden || panel.dataset.navigationKey !== action) return;
       q("climateHistoryDate").value=session.report.reading.timestamp.slice(0,10);
@@ -560,10 +571,11 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     setMode(key === "online");
     selectClimateDetail(key,i18n,onBack);
     solar?.place(key);
-    record.hidden=consult.hidden=!["readings","calculate"].includes(key);
+    cloud?.place(key);
+    record.hidden=consult.hidden=true;
     if (key === "overview") { refreshOverview(); scheduleManualCalculation(); return; }
     if (["readings","calculate"].includes(key)) { settings?.localize(); settings?.syncModes(); refreshOverview(); }
-    if (key === "reports") renderSimpleReport();
+    if (key === "reports") {renderSimpleReport();cloud.showLocal();}
     if (key === "online") cloud.showLocal();
     if (key === "history") void loadHistory();
     if (key === "reference") renderReferences(referenceBank,i18n);
@@ -599,7 +611,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       void calculate(false, true);
     }, 450);
   }
-  targetPicker = mountTargetPicker({i18n,edit,getBank:()=>referenceBank,onChange:refreshOverview});
+  targetPicker = mountTargetPicker({i18n,edit,getBank:()=>referenceBank,rangeInputs,inputs,onChange:()=>{readingDraft?.save();refreshOverview();scheduleManualCalculation();}});
   equipmentControls = mountEquipment(onManualEdit);
   settings=mountApprovedSettings({inputs,spectra,substrate,i18n,getBank:()=>referenceBank});
   solar=mountPhotoperiod({api,i18n,q,formatNumber,exportReport});
@@ -614,7 +626,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     ...Object.fromEntries(Array.from(rangeInputs, ([key, {controls}]) => Object.entries(controls).map(([name,input])=>[key+"_"+name,input])).flat()),
     ...Object.fromEntries(Array.from(q("climateEquipmentFields").querySelectorAll("select"), field => [field.id, field])),
   }, { skipRestore: legacyDemoDraft, onFailure: () => { q("climateStatus").textContent = i18n.t("errors.saveFailed"); } });
-  settings.restoreModes(legacyDemoDraft ? null : savedDraft);
+  settings.restoreModes(legacyDemoDraft ? null : savedDraft);equipmentControls.localize();
   for(const control of Object.values(settings.controls)) control.addEventListener("change",onManualEdit);
   for (const {input} of inputs.values()) input.addEventListener("input", scheduleManualCalculation);
   for (const id of ["climateZone", "climateStation", "climateTimestamp", "climateTargetReference", "climateExpertCrop", "climateExpertPeriod"]) {
@@ -657,10 +669,11 @@ function bindFormDraft(key, root, controls, { onFailure = () => {}, skipRestore 
   }
 
   function save() {
-    const values = Object.fromEntries(fields().map(([name, input]) => [name, input.value]));
+    const values = {...Object.fromEntries(fields().map(([name, input]) => [name, input.value])),__userEdited:true};
     const savedSuccessfully = storageSet(key, values);
     if (!savedSuccessfully && !failed) onFailure();
     failed = !savedSuccessfully;
+    return savedSuccessfully;
   }
 
   for (const [name] of fields()) restore(name);

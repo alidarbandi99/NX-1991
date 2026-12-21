@@ -119,7 +119,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
   }
 
   function validDraft() {
-    return stockNumericDraftValid(settings) && explicitChemistryPointsValid(settings.chemistry_points) && preparationAcidDraftValid(settings);
+    return stockNumericDraftValid(settings) && explicitChemistryPointsValid(settings.chemistry_points) && preparationAcidDraftValid(settings,units.liters);
   }
 
   function changed() {
@@ -198,7 +198,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
     tankControls.hidden = direct || (!manualPreparation && !variableTemperature && !independentInput.checked && !settings.mode);
     acidControls.replaceChildren();
     preparationAcidControls.replaceChildren();
-    renderStockAcidControls({ direct, settings, container: acidControls, preparationContainer: preparationAcidControls, changed, t, textElement, bank: acidBank, locale: i18n.getLocale(), sharedWaterTemperature: farmerLiquidView === "acid", farmerPreparation: farmerLiquidView === "prepAcid" });
+    renderStockAcidControls({ direct, settings, container: acidControls, preparationContainer: preparationAcidControls, changed, t, textElement, bank: acidBank, locale: i18n.getLocale(), sharedWaterTemperature: false, directLiters: units.liters, farmerPreparation: farmerLiquidView === "prepAcid" });
     renderExplicitChemistryPoints({ parent: temperatureEvidenceControls, settings, t, changed, rerender: renderSettings });
     renderTankSettingsFields({ settings, tankControls, liquidTemperatureFields, manualPreparation, i18n, textElement, independentInput, t, units, stockVolumeValue, changed, plan, preparedInput: numericPreparationInput, renderSettings, allocationControl });
     renderManualAssignments({ manualPreparation, settings, i18n, textElement });
@@ -700,7 +700,7 @@ export function createStocksController({ api, i18n, units, notifications, getRec
       if (action === "acid") return [acidControls];
       if (action === "prepAcid") return [preparationAcidControls];
       if (action === "temperature") return [temperatureControls];
-      if (action === "temperatureEvidence") return [temperatureEvidenceControls];
+      if (action === "temperatureEvidence") return [temperatureControls, temperatureEvidenceControls, qs("#stockTankSettings")];
       return [deliveryControls, volumeInput.closest(".stock-controls"), qs("#stockDetails")];
     },
     get attachment() {

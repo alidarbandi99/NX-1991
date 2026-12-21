@@ -85,5 +85,10 @@ export function renderMethodDetail({ q, node, units, i18n, body, stocks, transfe
 export function renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel }) {
   cleanup.push(stocks.mountFarmerLiquidView(key));
   for (const element of stocks.manualSetupNodes(key)) transfer(element);
-  addPanelButton(t("apply"),closePanel,true);
+  addPanelButton(t("apply"),()=>{
+    try{void stocks.attachment;closePanel();}
+    catch{const first=document.querySelector('[aria-invalid="true"]');
+      if(first){first.scrollIntoView({block:"center"});first.focus();}
+    }
+  },true);
 }

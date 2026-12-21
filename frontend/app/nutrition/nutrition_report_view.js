@@ -10,24 +10,35 @@ function renderTable(section) {
   if(section.key==="comparisonSummary")table.dataset.farmerSummaryComparison="";
   if(section.key==="doses")table.dataset.farmerDoseSummary="";
   const isComparison=section.key==="comparison"||section.key==="comparisonSummary";
+  const headers=section.displayHeaders||section.headers;
+  const rows=section.displayRows||section.rows;
   const head=table.createTHead().insertRow();
-  for(const label of section.headers){const th=el("th",label);th.scope="col";head.append(th);}
+  for(const label of headers){const th=el("th",label);th.scope="col";head.append(th);}
   const body=table.createTBody();
-  for(const [index,values] of section.rows.entries()) {
+  for(const [index,values] of rows.entries()) {
     const row=body.insertRow(),meta=section.rowMeta?.[index];
     if(meta){row.dataset.materialName=meta.name;row.dataset.canonicalAmount=String(meta.amount);row.dataset.canonicalUnit=meta.unit;}
     values.forEach((value,i)=>{
-      const cell=el(i===0&&isComparison?"th":"td",value);
+      const cell=el(i===0&&isComparison?"th":"td",i===0&&!isComparison?null:value);
+      if(i===0&&!isComparison){
+        for(const [j,label] of String(value).split("\n").entries()){
+          const line=el(j?"small":"span",label,"nutrition-material-line");
+          line.dir="auto";
+          cell.append(line);
+        }
+      }
       if(cell.tagName==="TH"){
         cell.scope="row";cell.dataset.ionSymbol=value;
         if(section.rowLabels?.[index]){
+          cell.title=section.rowLabels[index];
           const label=el("small",section.rowLabels[index],"nutrition-ion-label");
           cell.append(label);
         }
       }
-      if(i>0){cell.className="nutrition-report-number";cell.dataset.columnLabel=section.headers[i];}
+      if(i>0){cell.dir="ltr";cell.className="nutrition-report-number";cell.dataset.columnLabel=headers[i];}
       if(i===0&&!isComparison)cell.className="nutrition-report-material";
       if(i>0&&section.key==="comparisonSummary"&&i===3)cell.classList.add("nutrition-report-final");
+      if(section.differenceKinds&&i===headers.length-1)cell.dataset.difference=section.differenceKinds[index];
       row.append(cell);
     });
   }
@@ -53,8 +64,9 @@ export function renderFarmerReportSection(parent,section,locale) {
       const fill=el("span",null,"nutrition-alignment-fill");
       const marker=el("span",null,"nutrition-alignment-marker");
       marker.style.insetInlineStart=`${100 * scale.target}%`;
+      fill.style.width="0%";
       if(item.percent!==null){fill.style.width=`${100 * scale.fraction(item)}%`;fill.dataset.deviation=String(scale.deviation(item));}
-      track.append(fill,marker);row.append(el("span",item.label),track,el("span",item.display));chart.append(row);
+      track.append(fill,marker);row.append(el("span",item.label,"nutrition-alignment-label"),track,el("span",item.display,"nutrition-alignment-value"));chart.append(row);
     }
     block.append(chart);
   }else if(section.headers&&section.rows?.length)block.append(renderTable(section));

@@ -162,8 +162,8 @@ function chart(spec,entries,current){
   for(let hour=0;hour<=24;hour+=6){const p=xx(hour*60);grid.append(svg("line",{x1:p,x2:p,y1:y,y2:y+h}),txt(p,149,numberFormatter(locale(),{minimumIntegerDigits:2,useGrouping:false}).format(hour)+":"+numberFormatter(locale(),{minimumIntegerDigits:2,useGrouping:false}).format(0)));}
   plot.append(grid,svg("path",{d:"M"+x+" "+y+"V"+(y+h)+"H"+(x+w),stroke:color("axis"),"stroke-width":1,fill:"none"}));
   for(const [series,stroke] of [[b,c],[a,blue]]){
-    if(series.length>1)plot.append(svg("polyline",{points:series.map(p=>xx(p.minute)+","+yy(p.value)).join(" "),stroke,fill:"none","stroke-width":2.9,"stroke-linejoin":"round","stroke-linecap":"round"}));
-    for(const p of series){const latest=series===a&&p.minute===minute;plot.append(svg("circle",{cx:xx(p.minute),cy:yy(p.value),r:latest?4.3:series.length===1?4.7:1.6,fill:latest?assessmentTone[state]||stroke:stroke}));}
+    if(series.length>1)plot.append(svg("polyline",{"data-series":series===a?"inside":"outside",points:series.map(p=>xx(p.minute)+","+yy(p.value)).join(" "),stroke,fill:"none","stroke-width":2.9,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    for(const p of series){const latest=series===a&&p.minute===minute;plot.append(svg("circle",{"data-series":series===a?"inside":"outside",cx:xx(p.minute),cy:yy(p.value),r:latest?4.3:series.length===1?4.7:1.6,fill:latest?assessmentTone[state]||stroke:stroke}));}
   }
   el.append(plot);return el;
 }
@@ -196,6 +196,7 @@ export function renderApprovedClimate({report,day,i18n,selected,draft}){
   status.dataset.state=state;status.textContent=t(state);
 
   renderMap(chartData,reading,i18n);
-  const history=!report?[]:entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===reading.timestamp?.slice(0,10)&&entry.reading?.zone_id===reading.zone_id&&(entry.reading?.station_id||null)===(reading.station_id||null));
+  const scope=report?reading:draft;
+  const history=entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===scope.timestamp?.slice(0,10)&&entry.reading?.zone_id===scope.zone_id&&(entry.reading?.station_id||null)===(scope.station_id||null));
   q("cvCharts").replaceChildren(...specs.map(spec=>chart(spec,history,current)));
 }

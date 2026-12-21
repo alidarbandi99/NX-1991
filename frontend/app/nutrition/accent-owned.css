@@ -1,13 +1,13 @@
 .app-shell[data-workspace="nutrition"] {
   --ag-nutrition-water: var(--ag-cyan);
   --ag-nutrition: var(--ag-green);
-  --ag-nutrition-dashboard-bg: var(--ag-swatch-101820);
-  --ag-nutrition-dashboard-panel: var(--ag-swatch-17232d);
-  --ag-nutrition-dashboard-card: var(--ag-swatch-1d2b36);
-  --ag-nutrition-dashboard-border: var(--ag-swatch-415563);
-  --ag-nutrition-dashboard-accent: var(--ag-swatch-79d6b0);
-  --ag-nutrition-dashboard-muted: var(--ag-swatch-b5c5d0);
-  --ag-nutrition-dashboard-icon: var(--ag-swatch-111e28);
+  --ag-nutrition-dashboard-bg: var(--ag-background);
+  --ag-nutrition-dashboard-panel: var(--ag-surface-soft);
+  --ag-nutrition-dashboard-card: var(--ag-surface);
+  --ag-nutrition-dashboard-border: var(--ag-border);
+  --ag-nutrition-dashboard-accent: var(--ag-green);
+  --ag-nutrition-dashboard-muted: var(--ag-muted);
+  --ag-nutrition-dashboard-icon: var(--ag-input);
 }
 
 @media screen {

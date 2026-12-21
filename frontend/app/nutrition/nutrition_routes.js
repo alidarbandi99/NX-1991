@@ -3,11 +3,11 @@ import "../../i18n/nutrition/navigation.js";
 // Navigation and panel rendering share one list of valid nutrient targets.
 export const elements = Object.freeze(["N_total", "P", "K", "Ca", "Mg", "S", "Fe", "Mn", "Zn", "Cu", "B", "Mo"]);
 export const cropKeys = Object.freeze(["cultivation", "substrates", "crop", "stage"]);
-const banks = new Set(["waterBank", "formula", "fertilizer", "crop", "substrates", "stage"]);
-const popups = new Set(["cultivation", "prepAcid", "method", "prepPlan"]);
+const banks = new Set(["waterBank", "formula", "fertilizer", "crop"]);
+const popups = new Set(["cultivation", "substrates", "stage", "prepAcid", "irrigationAcid", "method", "prepPlan"]);
 const pages = new Set([
   "guide", "water", "ro", "targets", "report", "history", "comparison", "inventory",
-  "chemistry", "lot", "economics", "overrides", "advanced", "waterBreakdown", "nutrientLimits", "newFertilizer",
+  "chemistry", "lot", "economics", "overrides", "advanced", "waterBreakdown", "nutrientLimits", "newFertilizer", "specialist", "tankChemistry",
 ]);
 const aliases = new Map([
   ["tankSettings", "method"],

@@ -1,11 +1,12 @@
 import { reportDoseRows } from "./nutrition_report_content.js";
 import { farmerReportPrefix } from "../../i18n/nutrition/nutrition.js";
 import { reportNumber, reportQuantity, reportDose, reportSectionText } from "./nutrition_report_format.js";
+import { stockAcidReasonLabel } from "../../i18n/nutrition/preparation_labels_v1.js";
 import { formatDisplayList } from "../formatting.js";
 const key=name=>farmerReportPrefix+name;
 function acidLines(advice,t,locale) {
   if(!advice)return [];
-  if(advice.status!=="estimated")return [t(key("prepAcidUnavailable"))];
+  if(advice.status!=="estimated")return [stockAcidReasonLabel(t,advice.reason)||t(key("prepAcidUnavailable"))];
   const dose=Number.isFinite(advice.estimated_product_ml)?reportQuantity(advice.estimated_product_ml>=1000?advice.estimated_product_ml/1000:advice.estimated_product_ml,advice.estimated_product_ml>=1000?"L":"mL",locale):"—";
   const mass=Number.isFinite(advice.estimated_product_g)?reportQuantity(advice.estimated_product_g,"g",locale):null;
   const product=advice.product_declaration;
@@ -28,7 +29,7 @@ function scopeAcidDetails(reading,declared,t,locale) {
   const acidStatus=advice?.status==="estimated"&&Number.isFinite(advice.estimated_product_ml)
     ? (advice.estimated_product_ml===0?"prepAcidZero":"prepAcidPlanned")
     : declared||advice?"prepAcidUnavailable":"prepAcidNotSelected";
-  const acidDetails=[t(key(acidStatus)),...acidLines(advice,t,locale),...phLines];
+  const acidDetails=[...new Set([t(key(acidStatus)),...acidLines(advice,t,locale),...phLines])];
   return {acidStatus,acidDetails};
 }
 function scopeDeliveryLines(tank,declared,plan,t,locale,verified) {
@@ -150,7 +151,6 @@ export function farmerPreparationSection(plan,t,verified,{locale="en",fertilizer
       child.children=child.children.filter(item=>item.key!=="tankAcid"||!item.expandable);
     }
   }
-  if(!verified)section.lines.push(t(key("prepDraft")));
   return section;
 }
 export function farmerPreparationLines(plan,t,verified,options) {

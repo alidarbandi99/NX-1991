@@ -16,7 +16,7 @@ export function reportDose(value,unit,locale="en") {
 }
 export function reportSectionText(section) {
   return [section.title,...(section.leadLines||[]),
-    ...(section.headers&&section.rows?.length?[section.headers.join(" | "),...section.rows.map(row=>row.join(" | "))]:[]),
+    ...(section.headers&&section.rows?.length?[(section.displayHeaders||section.headers).join(" | "),...(section.displayRows||section.rows).map(row=>row.join(" | "))]:[]),
     ...(section.rowLabels?.some(Boolean)?[section.rows.map((row,i)=>section.rowLabels[i]?row[0]+" — "+section.rowLabels[i]:"").filter(Boolean).join("; ")]:[]),
     ...(section.lines||[]),...(section.children||[]).flatMap(child=>["",...reportSectionText(child)])];
 }

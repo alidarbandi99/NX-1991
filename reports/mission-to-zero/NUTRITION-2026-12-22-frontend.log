@@ -1,0 +1,33 @@
+✔ farmer dose report identifies only actual positive doses and retains the product grade and units (3.5991ms)
+✔ practical mass display shares one conversion across preparation and report (1.035541ms)
+✔ prepared delivery comparison exposes deficit, surplus and unknown independently (1.924876ms)
+✔ incomplete delivery is not represented as a verified final mixture (0.303488ms)
+✔ tank allocations and acid estimates remain visible without authorizing an unverified recipe (2.733631ms)
+✔ direct report uses exact dose and general sequence, not invented pH (0.381444ms)
+✔ measured pH and missing pH have distinct guidance; verified recipe has final checks (0.366973ms)
+✔ verified stock report uses engine capacity and withdrawal ratios, not a sum of tanks (2.25282ms)
+✔ Persian preparation quantities and grouped unused tanks are practical without changing canonical dose (1.141577ms)
+✔ sub-milligram dose remains present and has a practical weighing warning (0.387433ms)
+✔ tank-specific acid and pH guidance distinguishes zero, missing and calculated treatment; draft has no dosing steps (2.179883ms)
+✔ single final volume and separate liquid displacement remain distinct in direct mode (0.345732ms)
+✔ twelve tanks stay ordered and distinguish full preparation from withdrawal (2.147915ms)
+✔ Haifa condition stays scoped to the MgSO4 stock and blocks order while unresolved (0.707957ms)
+✔ legacy target tolerance is advisory in display, without granting application permission (1.542099ms)
+✔ summary table and alignment chart show the same engine values (1.732531ms)
+✔ comparison exposes localized ion names without changing canonical symbols or amounts (3.177327ms)
+✔ farmer mode removes stale pins but preserves prepared stock and pH roles (2.069109ms)
+✔ farmer acid advice uses shared measured temperature, not stale legacy values (0.281205ms)
+✔ farmer projection ignores industrial flow without mutating stored settings (0.260976ms)
+✔ direct uses entered final volume; stock modes derive a conservative batch independent of old volume and tank count (3.271105ms)
+✔ independent and prepared stock limits, inactive tanks and invalid input are not fabricated (0.193566ms)
+✔ direct farmer projection excludes inactive stock draft but preserves source settings and temperature (0.27756ms)
+✔ farmer proposal and final calculation use identical stock projection for every tank count (1.979426ms)
+✔ specialist nominal calculation does not silently inherit a saved industrial stock draft (0.246254ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 396.322741

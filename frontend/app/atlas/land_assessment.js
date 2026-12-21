@@ -286,7 +286,7 @@ export function mountLandAssessment({ i18n, shell }) {
       record=makeRecord(f,data);
       if(kind==="eopf"){eopf=data;sentinel=null;}
       if(kind==="sentinel"){sentinel=data;eopf=null;}
-      render();await persist(record);
+      render();return await persist(record);
     }catch(error){if(version===revision)fail(error);}
   }
   function restore(r, index) {
@@ -369,7 +369,7 @@ export function mountLandAssessment({ i18n, shell }) {
   i18n.onLocaleChange(renderLandNav);
   function startRequestedTerrain(target){if(target==="landTerrain")q("landOutput").querySelector("[data-atlas-true-color]")?.click();}
   function applyBankValue(id,value){if(value&&[...q(id).options].some(o=>o.value===value))q(id).value=value;}
-  async function openForm(page, { fieldId, target, newField = false, pickedBounds, pickedPolygon, layer, index, property } = {}) {
+  async function openForm(page, { fieldId, target, newField = false, pickedBounds, pickedPolygon, layer, index, property, autoAnalyze=false } = {}) {
     const dialog = q("landAssessmentDialog");
     const request = ++openRequest;
     reportMode=target==="landCompare"?"compare":target==="landDossier"?"dossier":target==="landTerrain"?"terrain":"single";
@@ -406,6 +406,11 @@ export function mountLandAssessment({ i18n, shell }) {
       if (landPage !== page) return;
       selectLandPage(page);
       startRequestedTerrain(target);
+      if(autoAnalyze && selected && target==="landAnalyzeAll"){
+        dates();
+        await runAtlasAnalysis(true);
+        return;
+      }
       if (target) {
         const element = q(["landCompare","landDossier","landTerrain"].includes(target)?"landOutput":target);
         if (!element) return;
@@ -541,16 +546,18 @@ export function mountLandAssessment({ i18n, shell }) {
     if(bestLimited)return bestLimited;
     throw new Error(hadScenes&&!lastError?"insufficientCoverage":!hadScenes&&!lastError?"noScenes":"providerUnavailable");
   }
-  analyzeAll.addEventListener("click", async () => {
+  async function runAtlasAnalysis(returnOnSuccess=false) {
     if (analyzeAll.disabled) return;
     analyzeAll.disabled = true;
     try {
-      await online(async (box,vertices) => {
+      const saved=await online(async (box,vertices) => {
         const start=q("landStart").value,end=q("landEnd").value;
         return analyzeFromFreeProviders(box,start,end,vertices);
       },"raster");
+      if(saved&&returnOnSuccess&&landDialog.open)returnToAtlas();
     } finally { analyzeAll.disabled = false; }
-  });
+  }
+  analyzeAll.addEventListener("click",()=>runAtlasAnalysis());
   q("landSearch").addEventListener("click",()=>online(async box=>{
     const start=q("landStart").value,end=q("landEnd").value;
     let primary=null;

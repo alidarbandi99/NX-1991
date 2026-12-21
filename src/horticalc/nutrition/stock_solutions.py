@@ -114,7 +114,15 @@ def plan_stock_solutions(
     }
     qualities = {name: audit_material(fertilizers[name], molar_masses) for name in doses}
     if suggest_assignments:
-        _suggest_assignments(assignments, pairs, fertilizers, tanks, doses, liters, settings.fractions, qualities)
+        pretreatment_materials = {
+            scope: Fertilizer(advice.chemical, True, advice.density_g_ml, advice.assay(molar_masses), family_id=advice.family_id)
+            for scope, advice in settings.water_acid_advice.items()
+            if scope in tanks and advice.alkalinity_meq_l > advice.residual_meq_l
+        }
+        _suggest_assignments(
+            assignments, pairs, fertilizers, tanks, doses, liters, settings.fractions, qualities,
+            prefer_unused=settings.mode == "multi", pretreatment_materials=pretreatment_materials,
+        )
     _apply_prepared_stock(tanks, assignments, doses, liters)
     shares = _stock_parts(
         settings,

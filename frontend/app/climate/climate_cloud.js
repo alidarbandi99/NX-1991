@@ -14,7 +14,8 @@ import { manualReadingContext } from "./climate_shared_context.js";
 export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLocalReport, getDay, getBank, getContext, getLearning, getDynamic, openReadings }) {
   const host = document.getElementById("climateCloudForm");
   const root=document.createElement("div");host.append(root);
-  const insights = mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext,root});
+  const advancedRoot=document.createElement("details");const advancedHeading=document.createElement("summary");advancedHeading.textContent=i18n.t("climate.ai.advanced");advancedHeading.dataset.i18n="climate.ai.advanced";advancedRoot.append(advancedHeading);document.getElementById("climateSimpleReport").append(advancedRoot);
+  const insights = mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext,root:advancedRoot});
   const assistant=mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic});
   const chat=mountChat(host,i18n,root,assistant);
   const resetInsights = ()=>{assistant.sync();insights.refresh();};
@@ -32,10 +33,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     option.value = value;
     provider.append(option);
   }
-  const consent = el("input");
-  consent.type = "checkbox";
-  const label = el("label");
-  label.append(consent, translated("span","cloudConsent"));
+
   const status = el("p");
   status.setAttribute("role","status");
   const output = el("div");
@@ -126,7 +124,6 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     resetAnalysis();
     const reading=getReading();
     if (!reading) {status.textContent=t("cloudNeedReading");enter.hidden=false;return;}
-    if (!consent.checked) {status.textContent=t("cloudNeedConsent");return;}
     const ticket=revision,task=pending=new AbortController();
     const timer=setTimeout(()=>task.abort(),60000);
     run.disabled=true;
@@ -173,9 +170,8 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     }catch(error){if(ticket===revision)status.textContent=error.message;}
   });
   provider.addEventListener("change",resetAnalysis);
-  consent.addEventListener("change",resetAnalysis);
   const actions=el("div");actions.className="cl-tool-actions cs-report-actions";actions.append(copy,download,save);
-  const request=el("div");request.className="cs-ai-request";request.append(translated("p","cloudNotice"),provider,label,refresh,run);
+  const request=el("div");request.className="cs-ai-request";request.append(translated("p","cloudNotice"),provider,refresh,run);
   print.hidden=false;
   const full=el("details"),more=el("summary",i18n.t("climate.ask.details"));
   more.dataset.i18n="climate.ask.details";
@@ -183,8 +179,8 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   const advanced=el("details"),caption=el("summary",i18n.t("climate.ai.advanced"));
   caption.dataset.i18n="climate.ai.advanced";
   advanced.append(caption,request);
-  root.append(enter,status,full,archive);
-  chat.addProviders(advanced);
+  advancedRoot.append(enter,status,full,archive);
+  advancedRoot.append(advanced);
   refreshArchive();
   i18n.onLocaleChange(()=>{
     for (const [node,key] of labels) node.textContent=t(key);
@@ -192,5 +188,5 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
     if (report) render();
   });
   invalidate();
-  return {cancel(){cancelCloud();consent.checked=false;chat.close();assistant.cancel();},invalidate,resetInsights,showLocal,getReport:()=>report ? {...report,reading_context:readingContext} : null};
+  return {cancel(){cancelCloud();chat.close();assistant.cancel();},invalidate,resetInsights,showLocal,place:action=>assistant.place(action),getReport:()=>report ? {...report,reading_context:readingContext} : null};
 }

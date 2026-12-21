@@ -25,18 +25,18 @@ export function irrigationEstimate(water,i18n) {
       t("waterAcidScope"),i18n.t("stock.acidSafety")
     ]};
   }
-  function mount(parent){
+  function mount(parent,{residualOnly=false}={}){
     const box=node("details","nutrition-report-section water-acid-estimate");
-    box.append(node("summary","",t("waterAcidTotal")),node("p","hint",t("waterAcidScope")));
+    box.append(node("summary","",residualOnly?i18n.t("stock.acidResidualAlkalinity")+" · "+i18n.t("nutritionWorkspace.calculate"):t("waterAcidTotal")),node("p","hint",t("waterAcidScope")));
     const fields=node("div","irrigation-estimate-fields");
     const output=node("output"),run=node("button","btn btn--outline",i18n.t("nutritionWorkspace.calculate"));
     run.type="button";output.setAttribute("role","status");
     const method=node("select","input-field");
     method.dataset.irrigationMethod="";
     method.append(new Option("pH","ph"),new Option(i18n.t("stock.acidResidualAlkalinity"),"residual"));
-    method.value=draft.method??"ph";
+    method.value=residualOnly?"residual":draft.method??"ph";
     const methodLabel=node("label","",i18n.t("stock.irrigationAcid"));
-    methodLabel.append(method);box.append(methodLabel);
+    methodLabel.append(method);if(!residualOnly)box.append(methodLabel);
     const provenance=node("select","input-field");
     for(const value of ["approximate","measured"])provenance.add(new Option(stockAcidTemperatureLabel(i18n.t,value),value));
     provenance.value=draft.temperatureSource??"approximate";
@@ -101,7 +101,7 @@ export function irrigationEstimate(water,i18n) {
       }catch{if(id===revision)output.textContent=t("checkAcid");}
       finally{if(id===revision)run.disabled=false;}
     };
-    display();box.append(fields,run,output);parent.prepend(box);
+    display();box.append(fields,run,output);parent.append(box);
     return ()=>{revision++;};
   }
   return {mount,section};

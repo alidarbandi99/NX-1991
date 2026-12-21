@@ -36,24 +36,23 @@ export function releaseModel(){
 }
 export function localInference(file,request,signal,progress=()=>{},partial=()=>{}){
   return new Promise((resolve,reject)=>{
-    const memory=globalThis.navigator?.deviceMemory;
     if(typeof Worker==="undefined"||typeof WebAssembly==="undefined")throw Error("runtime");
-    if(!file||file.size>1150000000||file.size<380000000||memory&&memory<(file.size>650000000?8:4)||
-      signal.aborted||(!request.chat&&!request.verifyOnly&&request.choices?.length<2))throw Error("fallback");
+    if(!file||file.size>1150000000||file.size<380000000||
+      signal.aborted||(!request.chat&&!request.verifyOnly&&!request.install&&request.choices?.length<2))throw Error("fallback");
     if(active)throw Error("busy");
-    if(idle&&(!request.chat||idle.file!==file))releaseModel();
+    if(idle&&(!(request.chat||request.install)||idle.file!==file))releaseModel();
     const reused=!!idle;
     if(idle)clearTimeout(idle.timer);
     const worker=idle?.worker??new Worker(new URL("./vendor/inference/infer.js",import.meta.url),{type:"module"});
     idle=null;active=true;let done=false;
     const stop=()=>finish(null,"fallback");
-    const timeout=setTimeout(()=>finish(null,"timeout"),file.size>650000000?300000:180000);
+    const timeout=setTimeout(()=>finish(null,"timeout"),request.install?600000:file.size>650000000?300000:180000);
     function finish(result,error){
       if(done)return;
       done=true;active=false;
       clearTimeout(timeout);signal.removeEventListener("abort",stop);
       worker.onmessage=worker.onerror=worker.onmessageerror=null;
-      if(request.chat&&!error){
+      if((request.chat||request.install)&&!error){
         idle={worker,file,timer:setTimeout(releaseModel,90000)};
       }else worker.terminate();
       if(error)reject(Error(error));else resolve(result);
@@ -65,11 +64,12 @@ export function localInference(file,request,signal,progress=()=>{},partial=()=>{
       if(typeof data.partial==="string"){partial(data.partial);return;}
       if(Number.isFinite(data.progress)){progress(data.progress);return;}
       if(data.error)return finish(null,data.error);
+      if(request.install)return finish(data,data.verified&&data.loaded?null:"wrongFile");
       if(request.verifyOnly)return finish(data,data.verified?null:"wrongFile");
       if(request.chat)return finish(data,typeof data.answer==="string"&&data.answer.trim()?null:"fallback");
       const item=request.items.find(x=>x.id===data.choice);
       finish({item,model:data.model},item?null:data.error||"fallback");
     };
-    try{worker.postMessage({file:reused?undefined:file,choices:request.choices,prompt:request.prompt,shorter:request.shorter,chat:request.chat,verifyOnly:request.verifyOnly});}catch{stop();}
+    try{worker.postMessage({file:reused?undefined:file,choices:request.choices,prompt:request.prompt,shorter:request.shorter,chat:request.chat,verifyOnly:request.verifyOnly,install:request.install});}catch{stop();}
   });
 }

@@ -37,7 +37,7 @@ class ManualClimateReading(BaseModel):
     outside_ppfd_umol_m2_s: float | None = Field(default=None, ge=0, le=10000)
     co2_ppm: float | None = Field(default=None, ge=0, le=10000)
     outside_co2_ppm: float | None = Field(default=None, ge=0, le=10000)
-    reference_limits: dict[Literal["co2_ppm", "rootzone_temp_c", "rootzone_vwc_percent"], DocumentedRange] | None = None
+    reference_limits: dict[Literal["co2_ppm", "rootzone_temp_c", "rootzone_vwc_percent", "air_temp_c", "rh_percent", "dli"], DocumentedRange] | None = None
     outside_temp_c: float | None = Field(default=None, ge=-60, le=70)
     outside_rh_percent: float | None = Field(default=None, ge=0, le=100)
     outside_radiation_w_m2: float | None = Field(default=None, ge=0, le=2000)
@@ -79,7 +79,7 @@ class ManualClimateReading(BaseModel):
             if spectrum is not None and spectrum not in LUX_PER_PPFD:
                 raise ValueError("Select a documented light spectrum")
         for key, limits in (self.reference_limits or {}).items():
-            low, high = {"co2_ppm": (0, 10000), "rootzone_temp_c": (-40, 70), "rootzone_vwc_percent": (0, 100)}[key]
+            low, high = {"co2_ppm": (0, 10000), "rootzone_temp_c": (-40, 70), "rootzone_vwc_percent": (0, 100), "air_temp_c": (-40, 70), "rh_percent": (0, 100), "dli": (0, 864)}[key]
             if not low <= limits.min < limits.max <= high:
                 raise ValueError("Reference range outside measurement domain")
         target = (self.leaf_vpd_target_min_kpa, self.leaf_vpd_target_max_kpa, self.leaf_vpd_target_reference)

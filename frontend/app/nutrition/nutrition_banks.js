@@ -1,5 +1,5 @@
 import { waterExamples, exampleProfile } from "./water_examples.js";
-import { createElement as node, createButton, bindCheckboxProjection, observeChildren, dispatchControlEvent } from "../dom.js";
+import { createElement as node, createButton, observeChildren, dispatchControlEvent } from "../dom.js";
 import { formatLocalizedNumber } from "../formatting.js";
 
 // The panel owns disposal and revision state. Banks only project live source controls.
@@ -14,11 +14,14 @@ export function createNutritionBanks({
     search.setAttribute("aria-label", search.placeholder);
     const list = node("div", "nutrition-formula-list");
     const cultivation = source.id === "cropFilter-cultivation";
+    const substrate = source.id === "cropFilter-substrates";
+    list.classList.add("nutrition-plain-choices");
     const render = () => {
       const term = search.value.trim().toLocaleLowerCase();
       list.replaceChildren();
       for (const option of source.options) {
-        const label = cultivation && !option.value ? t("notSelected") : option.textContent;
+        if ((cultivation || substrate) && !option.value) continue;
+        const label = option.textContent;
         if (!label.toLocaleLowerCase().includes(term)) continue;
         const button = createButton("nutrition-choice", label);
         button.dataset.choiceValue = option.value;
@@ -26,7 +29,7 @@ export function createNutritionBanks({
         button.addEventListener("click", () => {
           const value = option.value;
           // Re-selecting the current cultivation must not clear its downstream choices.
-          if (cultivation && source.value === value) { closePanel(); return; }
+          if (source.value === value) { closePanel(); return; }
           source.value = value;
           dispatchControlEvent(source, "change", window.Event);
           if (source.value === value) closePanel();
@@ -142,16 +145,31 @@ export function createNutritionBanks({
       add.dataset.bankAdd = "fertilizer";
       add.addEventListener("click", () => shell.show("nutrition", { detail: "newFertilizer" }));
       const auto = q("solverAutoRecommend");
-      const toggle = createButton("nutrition-lab-switch");
-      toggle.id = "nutritionFertilizerMode";
-      toggle.setAttribute("role", "switch");
-      toggle.setAttribute("aria-label", t("mode"));
-      const projection = bindCheckboxProjection(toggle, auto, {
-        label: checked => t(checked ? "smartChoice" : "manualChoice"),
-      });
-      cleanup.push(projection.dispose);
-      projection.sync();
-      header.append(add, toggle);
+      const mode = node("div", "nutrition-fertilizer-mode");
+      mode.id = "nutritionFertilizerMode";
+      mode.setAttribute("role", "group");
+      mode.setAttribute("aria-label", t("mode"));
+      const syncMode = () => {
+        for (const button of mode.children) {
+          button.setAttribute("aria-pressed", String(auto.checked === (button.dataset.mode === "auto")));
+        }
+      };
+      for (const [value, label, checked] of [["auto", "automaticMode", true], ["manual", "manualMode", false]]) {
+        const button = createButton("nutrition-mode-option", t(label), () => {
+          if (auto.checked !== checked) {
+            auto.checked = checked;
+            dispatchControlEvent(auto, "change", window.Event);
+          }
+          syncMode();
+        });
+        button.dataset.mode = value;
+        button.id = "nutritionFertilizerMode-" + value;
+        mode.append(button);
+      }
+      auto.addEventListener("change", syncMode);
+      cleanup.push(() => auto.removeEventListener("change", syncMode));
+      syncMode();
+      header.append(add, mode);
       body.append(header);
       transfer(search);
       // Keep selection commands in their own bank; do not expose a duplicate workspace.

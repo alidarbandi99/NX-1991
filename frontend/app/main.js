@@ -88,9 +88,8 @@ async function init() {
   mountSolarCalendar(i18n);
   i18n.onLocaleChange(notifications.refreshApiStatus);
   i18n.applyDomTranslations();
-  startupControllersReady = true;
-  finishStartupSurfaces();
-  mark("agrinest:shell-interactive");
+  // Keep the existing boot cover until the first usable home is mounted.
+  // The neutral directory is an internal fallback, never a transient visible page.
   const homes = Promise.allSettled(eager.map(owner => owner.start()));
   const liveMetadata = Promise.all([
     (startupManifest ? api.fetchAppInfo() : Promise.resolve(info)).then(live => {
@@ -110,6 +109,9 @@ async function init() {
       if (shown) requestAnimationFrame(() => requestAnimationFrame(() => mark("agrinest:first-home-paint")));
     } catch (error) { failed(error); }
   }
+  startupControllersReady = true;
+  finishStartupSurfaces();
+  mark("agrinest:shell-interactive");
   const started = [...homeResults, ...await backgroundStarts];
   await liveMetadata;
   const pending = [];

@@ -13,45 +13,50 @@ export function selectedClimateReference(bank) {
   const profile=bank?.greenhouse_climate_profiles?.[crop];
   return profile && period ? {crop,period,profile} : null;
 }
-export function mountTargetPicker({i18n,getBank,onChange,edit}) {
+export function mountTargetPicker({i18n,getBank,onChange,rangeInputs,inputs}) {
   const crop=q("climateExpertCrop"), period=q("climateExpertPeriod");
-  const info=q("climatePresetRange"), source=q("climatePresetSource");
-  const chooser=createElement("div");
-  chooser.className="climate-grid";
-  const controls=[crop,period].map((field,index)=>{
-    const key=index ? "period" : "crop";
-    const button=createElement("button");
-    button.type="button";
-    button.dataset.clPreset=key;
-    button.setAttribute("aria-haspopup","dialog");
-    button.addEventListener("click",()=>edit(field,climateText(i18n.getLocale(),key)));
-    chooser.append(button);
-    return {field,button,key};
-  });
-  q("climatePresetPicker").classList.add("cl-preset-picker");
-  info.before(chooser);
+  q("climatePresetPicker").hidden=true;
+  q("climatePresetPicker").classList.add("cs-retired-picker");
+  q("climateTargetReference").closest("label").hidden=true;
+  const targetSource=q("climateTargetReference");
+  let scope;
+  const sourceFor=(row,profile)=>row?.reference||row?.source||profile?.source||"";
   function refresh() {
-    for (const {field,button,key} of controls) {
-      button.textContent=climateText(i18n.getLocale(),key)+" · "+(field.selectedOptions[0]?.label || "—");
+    const bank=getBank();
+    if(!bank)return;
+    const key=crop.value+"|"+period.value;
+    if(scope===key)return;
+    const preserve=scope===undefined;
+    scope=key;
+    const profile=bank.greenhouse_climate_profiles?.[crop.value];
+    const rows={air_temp_c:[profile?.[period.value+"_air_temp_c"],profile],
+      rh_percent:[profile?.rh_percent,profile],rootzone_temp_c:[bank.rootzone_temperature_profiles?.[crop.value]],
+      dli:[bank.crop_dli?.[crop.value]]};
+    for(const [metric,{controls}] of rangeInputs){
+      if(preserve&&(controls.min.value||controls.max.value))continue;
+      const [row,owner]=rows[metric]||[];
+      const ref=sourceFor(row,owner);
+      controls.min.value=Number.isFinite(row?.min)&&row.min<row.max&&ref?String(row.min):"";
+      controls.max.value=Number.isFinite(row?.max)&&row.min<row.max&&ref?String(row.max):"";
+      controls.reference.value=ref;
     }
-    const selected=selectedClimateReference(getBank());
-    const profile=selected?.profile;
-    const locale=i18n.getLocale();
-    info.textContent=profile ? i18n.t("science.air_temp_c")+": "+rangeText(profile[period.value+"_air_temp_c"],"°C",locale)+" · "+i18n.t("science.rh_percent")+": "+rangeText(profile.rh_percent,"%",locale) : "—";
-    source.hidden=!profile?.source;
-    source.removeAttribute("href");
-    if (!source.hidden) {
-      if (/^https?:\/\//i.test(profile.source)) source.href=profile.source;
-      source.textContent=[profile.source,profile.scope].filter(Boolean).join(" · ");
-    } else {
-      source.textContent="";
+    const min=inputs.get("leaf_vpd_target_min_kpa").input,max=inputs.get("leaf_vpd_target_max_kpa").input;
+    if(!preserve||(!min.value&&!max.value)){
+      const vpd=profile?bank.general_greenhouse_leaf_vpd:null;
+      min.value=vpd?String(vpd.min):"";max.value=vpd?String(vpd.max):"";
+      targetSource.value=vpd?vpd.scope+" · "+vpd.source:"";
     }
-    q("climatePresetHeading").textContent=climateText(locale,"reference");
+    onChange();
   }
-  const changeTarget = () => { refresh(); onChange(); };
-  for (const field of [crop, period]) field.addEventListener("change", changeTarget);
+  for(const [metric,{controls}] of rangeInputs)for(const input of [controls.min,controls.max])input.addEventListener("input",()=>{
+    if(!controls.reference.value.startsWith("User calibration")&&!controls.reference.value.startsWith("User-defined"))controls.reference.value=controls.reference.value?"User calibration of "+controls.reference.value:"User-defined target (not a scientific reference)";
+  });
+  for(const key of ["leaf_vpd_target_min_kpa","leaf_vpd_target_max_kpa"])inputs.get(key).input.addEventListener("input",()=>{
+    if(!targetSource.value.startsWith("User"))targetSource.value=targetSource.value?"User calibration of "+targetSource.value:"User-defined target (not a scientific reference)";
+  });
+  for(const field of [crop,period])field.addEventListener("change",refresh);
   refresh();
-  return {refresh};
+  return {refresh,reset(){scope=null;refresh();}};
 }
 export function bindDliTargetPicker({i18n,crop,target,reference,container,invalidate}) {
   const select=createElement("select");

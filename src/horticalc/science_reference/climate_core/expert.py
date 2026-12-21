@@ -16,12 +16,14 @@ def diagnose(reading, physics, target_rh, *, light=None):
     bank = reference_bank()
     co2_enrichment_review = None
     limits = bank["greenhouse_climate_profiles"].get(reading.crop)
-    if limits is not None:
-        rows = [_row("air_temp_c",reading.air_temp_c,limits[reading.period+"_air_temp_c"],"°C"),
-                _row("rh_percent",reading.rh_percent,limits["rh_percent"],"%")]
-        for row in rows:
-            row["reference"] = limits.get("source")
-            row["reference_scope"] = limits.get("scope")
+    for key, unit, bank_key in (("air_temp_c","°C",(reading.period or "day")+"_air_temp_c"),("rh_percent","%","rh_percent")):
+        supplied = (reading.reference_limits or {}).get(key)
+        bound = supplied.model_dump() if supplied is not None else (limits or {}).get(bank_key)
+        if bound is not None:
+            row = _row(key, getattr(reading,key), bound, unit)
+            row["reference"] = bound.get("reference") or (limits or {}).get("source")
+            row["reference_scope"] = "User calibration or documented range" if supplied is not None else (limits or {}).get("scope")
+            rows.append(row)
     if physics["leaf_condensation_possible"]:
         actions.append({"priority":1,"code":"avoid_condensation","metric":"leaf_temp_c",
                         "current":reading.leaf_temp_c,"target":physics["dewpoint_c"],
@@ -36,9 +38,10 @@ def diagnose(reading, physics, target_rh, *, light=None):
         rows.append(vpd)
         if target_rh is not None:
             lo,hi = target_rh["min_percent"],target_rh["max_percent"]
-            if limits is not None:
-                lo=max(lo,limits["rh_percent"]["min"])
-                hi=min(hi,limits["rh_percent"]["max"])
+            rh_bound = next((row for row in rows if row["metric"]=="rh_percent"),None)
+            if rh_bound is not None:
+                lo=max(lo,rh_bound["min"])
+                hi=min(hi,rh_bound["max"])
             if lo<=hi:
                 rh_row=_row("rh_percent",reading.rh_percent,{"min":lo,"max":hi},"%")
                 if rh_row["adjustment"]:
