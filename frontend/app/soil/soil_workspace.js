@@ -7,7 +7,6 @@ import { storageGet, storageSet } from "../storage.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { createLatestRequestGate } from "../../request_gate.js";
 import { numberFormatter } from "../formatting.js";
-import { dateFormatter } from "../civil_day.js";
 import { byId as q } from "../element_lookup.js";
 import { soilBatchCreditContext } from "./context.js";
 import { createSoilMeasurements } from "./soil_measurements.js";
@@ -60,7 +59,6 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
   printDocument.addEventListener("click", () => {
     if (!printDocument.disabled) printSoil(q("soilResult"), i18n);
   });
-  let reportDate;
   let soilMobile;
   const refreshMobile = () => soilMobile?.update();
 
@@ -96,17 +94,12 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
     const fa = i18n.getLocale() === "fa";
     const meta = soilInput.sample_metadata || {};
     const fields = [
-      [i18n.t("science.labDiagnosisName"), q("soilSampleName").value.trim()],
-      [t("soilApplicant"), meta.applicant_name],
+      [t("soilSampleTitle"), q("soilSampleName").value.trim()],
       [t("soilLabNumber"), meta.lab_number],
+      [t("soilLabName"), meta.lab_name],
       [t("soilField"), meta.field_id],
-      [t("soilSamplingDate"), meta.sample_date],
-      [t("soilAnalysisDate"), meta.analysis_date],
+      // Depth is scientific sample context, not an administrative blank field.
       [t("depth"), soilInput.sample_depth_cm?.map(displayNumber).join("–")],
-      ...(meta.root_depth_cm != null && meta.root_depth_cm !== "" && Number.isFinite(Number(meta.root_depth_cm))
-        ? [[t("soilRootDepth"), displayNumber(Number(meta.root_depth_cm)) + " cm"]] : []),
-      [t("soilIssueDate"), dateFormatter(i18n.getLocale()).format(reportDate)],
-      [t("crop"), fa ? soilSchema.crops?.[soilInput.crop] || soilInput.crop : soilInput.crop],
     ];
     renderSoilDocument(q("soilResult"), report, { fields, i18n, t, fa, displayNumber,
       name: key => soilRows.get(key)?.spec.name_en || key });
@@ -267,7 +260,6 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       if (!soilGate.isCurrent(revision)) return;
       soilReport = data;
       soilInput = input.data;
-      reportDate = new Date();
       renderSoil(data);
       q("soilExport").disabled = false;
       layerButton.disabled = data.mineral_inventory?.status !== "measured_layer"
@@ -372,3 +364,4 @@ function bindFormDraft(key, root, controls, { onFailure = () => {} } = {}) {
 function draftFields(ids) {
   return Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
 }
+

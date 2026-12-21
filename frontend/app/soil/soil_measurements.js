@@ -4,7 +4,7 @@ export const standardSoilKeys = Object.freeze("EC pH OC N_total P K Zn Fe Cu Mn 
 
 export function createSoilMeasurements({ q, t, i18n, node, option, invalidate }) {
   const soilRows = new Map();
-  const metadataFields = { applicant_name: "soilApplicantName", lab_number: "soilLabNumber", field_id: "soilField", sample_date: "soilSamplingDate", analysis_date: "soilAnalysisDate", target_yield_t_ha: "soilYield", root_depth_cm: "soilRootDepth" };
+  const metadataFields = { applicant_name: "soilApplicantName", lab_number: "soilLabNumber", lab_name: "soilLabName", field_id: "soilField", sample_date: "soilSamplingDate", analysis_date: "soilAnalysisDate", target_yield_t_ha: "soilYield", root_depth_cm: "soilRootDepth" };
   function methodLabel(method) {
     if (method === "unknown") return t("none");
     if (["water_1_2_5", "loss_on_ignition", "lab_reported_organic_matter"].includes(method)) return t("method_" + method);
@@ -93,3 +93,4 @@ export function soilMeasurementGroup(key){
  if(key.endsWith("_exchangeable")||key.endsWith("_extract")||["Na","Cl","SAR","ESP","RSC","hardness"].includes(key))return "salts";
  return "special";
 }
+

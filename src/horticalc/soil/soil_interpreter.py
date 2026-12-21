@@ -793,6 +793,7 @@ def diagnose_manual(report):
         - {
             "applicant_name",
             "lab_number",
+            "lab_name",
             "sample_name",
             "sample_date",
             "texture_reported",
@@ -1255,3 +1256,4 @@ def diagnose_manual(report):
         "numeric_fertilizer_recommendation": None,
         "summary_fa": findings[0]["message_fa"] if findings else "اطلاعات کافی برای نتیجه وجود ندارد.",
     }
+

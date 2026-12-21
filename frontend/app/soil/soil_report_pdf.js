@@ -14,7 +14,8 @@ export function makeSoilDocumentPdf(root,rtl,locale=getLocale()) {
   const blocks=Array.from(root.children,node=>{
     const table=node.querySelector("table");
     if(table)return {rows:Array.from(table.rows,row=>({cells:Array.from(row.cells,cell=>cell.textContent),tone:row.dataset.tone||"header"}))};
-    return {pageBreak:node.dataset?.reportBreak==="before",text:node.classList.contains("lab-doc-meta")?Array.from(node.children,child=>child.textContent).join("\n"):node.textContent,heading:node.matches("h2,h3")};
+    if(node.classList.contains("lab-doc-meta"))return {fields:Array.from(node.children,child=>child.textContent)};
+    return {text:node.textContent,heading:node.matches("h2,h3")};
   });
   return makeTablePagesPdf(blocks,rtl,locale);
 }
@@ -84,14 +85,27 @@ async function makeTablePagesPdf(blocks,rtl,locale) {
     }
     y+=24;
   }
+  async function drawMetadata(fields) {
+    const gap=32, column=(usable-gap)/2;
+    for(let i=0;i<fields.length;i+=2){
+      ctx.font=typography.tableBody;
+      const lines=fields.slice(i,i+2).map(text=>wrap(text,column));
+      const rowHeight=Math.max(...lines.map(a=>a.length))*typography.tableBodyLineHeight+8;
+      await reserve(rowHeight);ctx.font=typography.tableBody;ctx.fillStyle=colors.ink;
+      lines.forEach((items,j)=>items.forEach((line,k)=>ctx.fillText(line,rtl?width-margin-j*(column+gap):margin+j*(column+gap), y+typography.tableLineHeight+k*typography.tableBodyLineHeight)));
+      y+=rowHeight;
+    }
+    y+=12;
+  }
   start();
   for(const block of blocks){
-    if(block.pageBreak && y>margin){await finish();start();}
+    if(block.fields){await drawMetadata(block.fields);continue;}
     if(block.rows){await drawTable(block.rows);continue;}
     const font=block.heading?typography.tableHeading:typography.tableBody;
     ctx.font=font;
     const lines=wrap(block.text,usable);
-    if(block.heading)await reserve(85);
+    // Do not strand a heading at the bottom of a page.
+    if(block.heading)await reserve((lines.length+2)*typography.tableBodyLineHeight+24);
     for(const line of lines){await reserve(typography.tableBodyLineHeight);ctx.font=font;ctx.fillStyle=block.heading?colors.heading:colors.ink;ctx.fillText(line,rtl?width-margin:margin,y+typography.tableLineHeight);y+=typography.tableBodyLineHeight;}
     y+=12;
   }
@@ -119,3 +133,4 @@ async function makeTablePagesPdf(blocks,rtl,locale) {
   output.append("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
   return output.blob("application/pdf");
 }
+

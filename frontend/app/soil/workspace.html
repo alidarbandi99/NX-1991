@@ -32,11 +32,12 @@
         <option value="fao_mediterranean_greenhouse" data-i18n="science.soilFao">FAO Mediterranean greenhouse</option>
       </select></label>
       <label><span data-i18n="science.savedSamples">Saved soil tests</span> <select id="soilSavedSample"></select></label>
-      <label><span data-i18n="science.labDiagnosisName">Sample name</span> <input id="soilSampleName" maxlength="160" /></label>
+      <label><span data-i18n="science.soilSampleTitle">Soil test name</span> <input id="soilSampleName" maxlength="160" /></label>
       <div class="actions"><button type="button" id="soilSampleSave" disabled data-i18n="science.labSave">Save new</button> <button type="button" id="soilSampleLoad" disabled data-i18n="science.labRestoreDiagnosis">Restore</button> <button type="button" id="soilSampleDelete" disabled data-i18n="science.labDelete">Delete</button></div>
       <label><span data-i18n="science.soilApplicant">Applicant name</span> <input id="soilApplicantName" maxlength="160" /></label>
-      <label><span data-i18n="science.soilLabNumber">Laboratory sample ID</span> <input id="soilLabNumber" maxlength="160" /></label>
-      <label><span data-i18n="science.soilField">Field ID</span> <input id="soilField" maxlength="160" /></label>
+      <label><span data-i18n="science.soilLabNumber">Test number</span> <input id="soilLabNumber" maxlength="160" /></label>
+      <label><span data-i18n="science.soilLabName">Laboratory name</span> <input id="soilLabName" maxlength="160" /></label>
+      <label><span data-i18n="science.soilField">Field name / ID</span> <input id="soilField" maxlength="160" /></label>
       <label><span data-i18n="science.soilRootDepth">Measured root depth (cm)</span> <input id="soilRootDepth" inputmode="decimal" /></label>
       <label class="sl-date-label" data-calendar-inline><span data-i18n="science.soilSamplingDate">Sampling date</span> <input id="soilSamplingDate" type="date" /></label>
       <label class="sl-date-label" data-calendar-inline><span data-i18n="science.soilAnalysisDate">Analysis date</span> <input id="soilAnalysisDate" type="date" /></label>
@@ -59,3 +60,4 @@
       <p id="soilStatus" role="status"></p><div id="soilResult" aria-live="polite"></div>
       <div class="actions" id="soilReportDownloadActions"><button type="button" id="soilReportPdf" disabled data-i18n="science.soilPdf">PDF report</button> <button type="button" id="soilReportDownload" disabled data-i18n="science.labReportDownload">Download farmer report</button><button type="button" id="soilReportPrint" disabled data-i18n="science.labReportPrint">Print farmer report</button></div>
     </section>
+

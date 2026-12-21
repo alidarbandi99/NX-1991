@@ -44,8 +44,10 @@ function renderTable(root, lab, {t,fa,displayNumber,name}) {
     const label = fa ? row.name_fa : name(key);
     const parameter = symbol[key] && symbol[key] !== label ? label + " (" + symbol[key] + ")" : label;
     const limits = limitColumns(row.bands,displayNumber,b => fa ? b.label_fa : t("rating_"+b.status));
+    // Keep comparison signs and numbers in their mathematical reading order in RTL.
+    const orderedLimits = fa ? limits.map(value => value.replace(/([<>≤≥]) ([^ ·\n(]+)/gu, "\u2066$1$2\u2069")) : limits;
     const status = (fa ? row.status_fa : t("rating_"+row.status)) + (row.toxicity_risk ? " · "+t("soilReportRisk") : "");
-    tableRow(body,[parameter,displayNumber(row.value)+" "+row.unit,...limits,status],row);
+    tableRow(body,[parameter,displayNumber(row.value)+" "+(row.unit==="mg/kg_dry_soil"?t("drySoilUnit"):row.unit),...orderedLimits,status],row);
   }
   const scroll = element("div",undefined,"lab-table-scroll");
   scroll.append(table);
@@ -75,7 +77,6 @@ function explainSoilFa(root,report,options){
   const lab=report.laboratory_report;
   const interpretations=new Map((report.expert_sections||[]).flatMap(section=>section.items||[]).map(item=>[item.code,item]));
   const index={EC:"ec",pH:"ph",TNV:"lime",OC:"organic",N_total:"nitrogen_reserve"};
-  let described=0;
   for(const key of ORDER){
     const row=lab.rows.find(item=>item.key===key);
     const item=interpretations.get(index[key]||"nutrient_"+key);
@@ -86,8 +87,6 @@ function explainSoilFa(root,report,options){
     const method=row.method_assumed?null:options.i18n.t(methodKey,{}, {optional:true});
     const label=method&&method!==methodKey?row.name_fa+" · "+method:row.name_fa;
     const heading=element("h3",label,"lab-doc-heading");
-    if(lab.rows.length>=10 && (described===0 || described===5))heading.dataset.reportBreak="before";
-    described++;
     root.append(heading,
       element("p",row.interpretation_fa || item.meaning_fa+" "+text("reading",{value:reading,rating:row.status_fa}),"lab-doc-text"));
   }
@@ -100,16 +99,15 @@ export function renderSoilDocument(root, report, options) {
   root.classList.add("lab-report-document", "soil-report-document");
   root.replaceChildren(element("h2","Agrinest NutriLab","lab-doc-brand"),element("h3",t("soilReportTitle"),"lab-doc-title"));
   const header=element("section",undefined,"lab-doc-meta");
-  for(const [label,value] of fields) {
+  for(const [label,value] of fields.filter(([,value])=>value != null && String(value).trim())) {
     const field=element("p",undefined,"lab-doc-field");
     field.append(element("strong",label+": "),element("span",value||"—"));
     header.append(field);
   }
-  root.append(header);
+  if(header.children.length)root.append(header);
   renderTable(root,lab,options);
   if(options.fa)explainSoilFa(root,report,options);
   const summaryHeading=element("h3",t("labSummary"),"lab-doc-heading");
-  if(options.fa && lab.rows.length>=10 && report.expert_sections?.length)summaryHeading.dataset.reportBreak="before";
   root.append(summaryHeading,element("p",interpretation(lab,options),"lab-doc-text"));
   if(lab.reference_convention==="royan_report_examples"&&(lab.rows.some(row=>row.method_assumed)||lab.texture_assumed))root.append(element("p",t("royanAssumption"),"lab-doc-note"));
   root.append(element("h3",t("recommendations"),"lab-doc-heading"));
@@ -136,3 +134,4 @@ export function printSoil(root, i18n) {
   const cleanup = mountTransient(sheet, window, "afterprint");
   try { window.print(); } catch (error) { cleanup(); throw error; }
 }
+

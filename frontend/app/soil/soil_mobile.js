@@ -43,7 +43,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  pane("soilSampleName","analysis report");
  pane("soilSampleSave","analysis report");
  pane("soilSampleLoad","history compare");
- ["soilApplicantName","soilLabNumber","soilSamplingDate","soilAnalysisDate","soilYield","soilDepthStart"].forEach(id=>pane(id,"analysis"));
+ ["soilApplicantName","soilLabNumber","soilLabName","soilSamplingDate","soilAnalysisDate","soilYield","soilDepthStart"].forEach(id=>pane(id,"analysis"));
  ["soilField"].forEach(id=>pane(id,"analysis fields reference"));
  ["soilCrop","soilStage"].forEach(id=>pane(id,"analysis reference"));
  pane("soilRootDepth","analysis physical");
@@ -227,3 +227,4 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  // No duplicate state or second calculation engine. Native selects still provide all method options.
  show("overview");return {update,show};
 }
+

@@ -139,8 +139,4 @@
   }
 }
 
-@media print {
-  .soil-report-document [data-report-break="before"] {
-    break-before: page;
-  }
-}
+
