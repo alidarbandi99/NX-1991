@@ -100,6 +100,7 @@ const values = {
 // Shared workspace and report captions, keyed independently of language and layout.
 
 const workspaceRows = [
+  ["report.expertNote","Use this water taking account of the table and management advice, after expert review.","با توجه به وضعیت‌ها و محدودیت‌های جدول و فقط با نظر کارشناس مصرف شود.","Wasser unter Beachtung der Tabelle und nach fachlicher Prüfung verwenden.","Use el agua según la tabla y tras revisión profesional.","Gebruik het water volgens de tabel en na deskundige beoordeling.","参考表格和管理建议，经专家审核后使用。"],
   ["report.sampleName", "Water test name", "نام آزمایش آب", "Name der Wasseranalyse", "Nombre del análisis de agua", "Naam wateranalyse", "水质检测名称"],
   ["report.labNumber", "Test number", "شماره آزمایش", "Probennummer", "Número de análisis", "Testnummer", "检测编号"],
   ["report.labName", "Laboratory name", "نام آزمایشگاه", "Laborname", "Nombre del laboratorio", "Naam laboratorium", "实验室名称"],
@@ -266,4 +267,5 @@ export default Object.fromEntries(Object.entries(values).map(([locale, messages]
     ...workspaceRows.map(([key, ...labels]) => ["waterLab." + key, labels[workspaceLocales.indexOf(locale)]])
   ]),
 ]));
+
 

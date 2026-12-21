@@ -130,7 +130,8 @@ export function renderWaterDocument(root,report,input,o){
  // The historical national salinity class is not a crop-specific suitability threshold.
  table(root,rows.filter(row=>row.key!=="ECw_iran_historical"),o,labels);summary(root,report,rows,o,labels);
  root.append(node("h3",o.i18n.t("science.recommendations"),"lab-doc-heading"));
- for(const advice of new Set([...royanAdvice(report,o.i18n.getLocale()),...o.guidance]))root.append(node("p",advice,"lab-doc-advice"));
+ for(const advice of new Set(report.laboratory_report?.narrative_fa?.summary&&o.i18n.getLocale()==="fa"?o.guidance:[...royanAdvice(report,o.i18n.getLocale()),...o.guidance]))root.append(node("p",advice,"lab-doc-advice"));
+ root.append(node("p",o.t("report.expertNote"),"lab-doc-advice"));
  if(report.conflicts.length)root.append(node("p",o.t("conflict")+" "+report.conflicts.map(o.fieldLabel).join(", "),"lab-doc-note"));
  if(report.results.some(r=>r.maximum!==undefined))root.append(node("p",o.t("traceScope"),"lab-doc-note"));
  const sources=[...new Set(report.results.map(r=>r.source).filter(Boolean))];
@@ -159,4 +160,5 @@ export function printWater(root, i18n) {
   const cleanup = mountTransient(sheet, window, "afterprint");
   try { window.print(); } catch (error) { cleanup(); throw error; }
 }
+
 

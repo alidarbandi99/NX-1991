@@ -23,12 +23,13 @@ export function farmerNutrientComparison(result, t, format = value => formatNumb
   const plan = result?.delivery_plan;
   const prepared = plan?.complete && plan.final_solution ? plan.final_solution : null;
   const show = value => Number.isFinite(value) ? format(value) : "—";
+  const difference=value=>Number.isFinite(value)&&value!==0&&Math.abs(value)<1e-9?"≈"+format(0):show(value);
   const lower = (value, known) => Number.isFinite(value) ? show(value) : Number.isFinite(known) ? "≥" + format(known,true) : "—";
   const rows = solverResultDisplayKeys(result, SUMMARY_COLUMN_ORDER).map(key => {
     const { target, water, waterKnown, fertilizer, final, finalKnown, deficit, surplus, knownSurplus } =
       inventoryRow(result, prepared, key);
     return [nutrientSymbol(key), show(target), lower(water, waterKnown), show(fertilizer),
-      lower(final, finalKnown), show(deficit), lower(surplus, knownSurplus)];
+      lower(final, finalKnown), difference(deficit), Number.isFinite(surplus)?difference(surplus):lower(surplus, knownSurplus)];
   });
   return {
     title: t(prepared ? "solver.farmer.prepared" : "solver.farmer.nominal"),
@@ -325,7 +326,7 @@ function preparationNotices(preparation,status,result,t) {
   }
 }
 
-export function buildPracticalFarmerDocument({result,t,fertilizerCatalogue=[],fertilizerKinds={},locale="en",liters,waterSampleName}) {
+export function buildPracticalFarmerDocument({result,t,fertilizerCatalogue=[],fertilizerKinds={},locale="en",liters,waterSampleName,reportContext={}}) {
   const status=farmerReportStatus(result,t,locale);
   const [summary,details]=farmerComparisonSections(result,t,locale);
   const volume=reportQuantity(result?.delivery_plan?.liters??result?.liters??liters,"L",locale);
@@ -350,10 +351,15 @@ export function buildPracticalFarmerDocument({result,t,fertilizerCatalogue=[],fe
   if (doseSummary) sections.push(doseSummary);
   sections.push(preparation);
   return {title:t(farmerKey+"formulaTitle"),verified:status.verified,status:status.state,statusTitle:status.title,
-    notices:status.notices,context:[t("stock.context",{volume}),waterSampleName ? `${t("nutritionWorkspace.sampleName")}: ${waterSampleName}` : ""].filter(Boolean).join(" · "),sections};
+    notices:status.notices,header:[
+    [t(farmerKey+"solutionName"),reportContext.solutionName],
+    [t("cropFilter.crop"),reportContext.cropName],
+    [t("nutritionWorkspace.sampleName"),waterSampleName],
+    [t(farmerKey+"finalVolumeLabel"),volume],
+  ].filter(([,value])=>value),expertNote:t(farmerKey+"expertNote"),reviewNote:status.verified?"":t(farmerKey+"prepDraft"),context:[t("stock.context",{volume}),waterSampleName ? `${t("nutritionWorkspace.sampleName")}: ${waterSampleName}` : ""].filter(Boolean).join(" · "),sections};
 }
 export function farmerDocumentText(doc) {
-  return [doc.title,doc.statusTitle,...doc.notices,doc.context,...doc.sections.flatMap(section=>["",...reportSectionText(section)])].filter(line=>line!=null).join("\n");
+  return [doc.title,doc.statusTitle,...doc.notices,...(doc.header?.map(([label,value])=>label+": "+value)||[doc.context]),doc.expertNote,...doc.sections.flatMap(section=>["",...reportSectionText(section)])].filter(line=>line!=null).join("\n");
 }
 export function buildReviewedSolverPrintableText(options) {
   const { result, t, units, allowManualReport = false, farmerReport = false } = options;
@@ -372,7 +378,7 @@ export function buildReviewedSolverPrintableText(options) {
   return [status, heading, text, review, deliveryText].filter(Boolean).join("\n\n");
 }
 
-export async function buildCurrentSolverPrintableText({ result, request, api, t, units, allowManualReport, farmerReport, structured = false, isCurrent, fertilizerCatalogue, locale }) {
+export async function buildCurrentSolverPrintableText({ result, request, api, t, units, allowManualReport, farmerReport, structured = false, isCurrent, fertilizerCatalogue, locale, reportContext }) {
   const calculateData = buildNutritionCalculationPayload({
     liters: request.liters,
     fertilizers: result.fertilizers,
@@ -395,7 +401,7 @@ export async function buildCurrentSolverPrintableText({ result, request, api, t,
     }
   }
   if (!isCurrent()) return null;
-  const options = { waterSampleName: request.water_profile?.sample_name, result, calculation, liters: calculateData.liters, osmosisPercent: calculateData.osmosis_percent, t, units, allowManualReport, farmerReport, fertilizerCatalogue, locale };
+  const options = { waterSampleName: request.water_profile?.sample_name, result, calculation, liters: calculateData.liters, osmosisPercent: calculateData.osmosis_percent, t, units, allowManualReport, farmerReport, fertilizerCatalogue, locale, reportContext };
   if (structured && farmerReport) {
     const document = buildPracticalFarmerDocument(options);
     if (verificationNotice) document.notices.push(verificationNotice);
@@ -403,3 +409,4 @@ export async function buildCurrentSolverPrintableText({ result, request, api, t,
   }
   return [verificationNotice, buildReviewedSolverPrintableText(options)].filter(Boolean).join("\n\n");
 }
+

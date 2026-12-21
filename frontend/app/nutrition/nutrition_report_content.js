@@ -23,14 +23,27 @@ export function reportDoseRows(items,catalogue,locale="en") {
 // Use the report's own cells. Splitting the clipboard version on pipes loses
 // multiline commercial labels and may detach a dose from its material.
 export function nutritionBlocks(model) {
-  const blocks=[{heading:model.title},model.statusTitle,...model.notices,model.context];
+  const blocks=[{heading:model.title}];
+  if(model.header?.length)blocks.push({meta:model.header});
+  else if(model.context)blocks.push(model.context);
+  const clean=lines=>[...new Set((lines||[]).filter(line=>line&&line!==model.reviewNote))];
+  // Preserve every distinct actual concern; show one concise review instruction.
+  blocks.push(...clean(model.notices));
+  if(model.reviewNote)blocks.push(model.reviewNote);
+  if(model.expertNote)blocks.push(model.expertNote);
+  const sections=model.sections||[];
+  const direct=sections.find(s=>s.key==="preparation")?.children?.find(s=>s.key==="directDose");
+  const totals=sections.find(s=>s.key==="doses");
+  const comparable=items=>JSON.stringify((items||[]).map(x=>[x.name,x.amount,x.unit]).sort((a,b)=>a[0].localeCompare(b[0])));
+  const repeated=direct?.rowMeta?.length&&totals?.rowMeta?.length&&comparable(direct.rowMeta)===comparable(totals.rowMeta);
   function append(section){
-    blocks.push({heading:section.title},...(section.leadLines||[]));
+    blocks.push({heading:section.title},...clean(section.leadLines));
     if(section.ratios)blocks.push({ratios:section.ratios});
     else if(section.rows?.length)blocks.push({cells:section.headers,header:true,scope:section.title},...section.rows.map(cells=>({cells,scope:section.title})));
-    blocks.push(...(section.lines||[]));
+    blocks.push(...clean(section.lines));
     for(const child of section.children||[])append(child);
   }
-  for(const section of model.sections)append(section);
+  for(const section of sections)if(!(repeated&&section.key==="doses"))append(section);
   return blocks.filter(x=>x!=null);
 }
+

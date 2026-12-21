@@ -1,5 +1,8 @@
 export default {
   "en": {
+    "solver.farmer.solutionName": "Solution name",
+    "solver.farmer.finalVolumeLabel": "Final volume",
+    "solver.farmer.expertNote": "Use with attention to the table and warnings, only after expert review.",
     "solver.farmer.alignment": "Nutrient target attainment",
     "solver.farmer.directMethod": "Direct mixing principle · water first, compatible fertilizers dissolved separately one at a time with stirring, then top up to the final mark. Check clarity, pH and EC. Never mix concentrates together.",
     "solver.farmer.directVolume": "Single tank · final volume {volume}. Leave room for products and top up to this mark after dissolution.",
@@ -97,7 +100,7 @@ export default {
     "solver.farmer.prepSetYield": "Capacity of the complete stock set (finished nutrient solution; limited by the first active tank to run out): {volume}",
     "solver.farmer.prepTankYield": "This tank's available stock corresponds to {volume} of finished nutrient solution, together with the other active tanks at their own dilution ratios.",
     "solver.farmer.prepTankWithdrawal": "For {volume} of finished nutrient solution, withdraw {dose} from this tank; take the corresponding doses from the other active tanks too.",
-    "solver.farmer.prepDraft": "Calculated quantities are a draft. Do not mix or use them until the concerns are reviewed.",
+    "solver.farmer.prepDraft": "Do not prepare or use until safety and compatibility concerns are resolved.",
     "solver.farmer.prepMissing": "Preparation plan missing.",
     "solver.farmer.prepDirect": "Direct addition",
     "solver.farmer.prepTank": "Tank {tank}",
@@ -122,6 +125,9 @@ export default {
     "solver.farmer.scientific_wue_draft": "Water use efficiency draft. Application is not approved."
   },
   "fa": {
+    "solver.farmer.solutionName": "نام محلول",
+    "solver.farmer.finalVolumeLabel": "حجم محلول نهایی",
+    "solver.farmer.expertNote": "با توجه به مقادیر و هشدارهای جدول و فقط با نظر کارشناس مصرف شود.",
     "solver.farmer.alignment": "درصد انطباق عناصر با هدف",
     "solver.farmer.directMethod": "روش محلول مستقیم • ابتدا آب، سپس هر کود سازگار به‌صورت جداگانه طبق برچسب و همراه هم‌زدن. پس از حل کامل هر کود نوبت کود بعدی است. در پایان حجم را با آب کامل و شفافیت، pH و EC را بررسی کنید. محلول‌های غلیظ را با هم مخلوط نکنید.",
     "solver.farmer.directVolume": "یک مخزن مستقیم با حجم نهایی {volume} • بخشی از آب را برای تکمیل حجم پس از حل شدن کودها نگه دارید.",
@@ -219,7 +225,7 @@ export default {
     "solver.farmer.prepSetYield": "ظرفیت کل نسخه با مخازن فعال (حجم نهایی محلول غذایی، محدود به اولین مخزنی که تمام می‌شود): {volume}",
     "solver.farmer.prepTankYield": "موجودی این مخزن معادل {volume} محلول غذایی نهایی است؛ سایر مخازن فعال نیز باید به نسبت مخصوص خود مصرف شوند.",
     "solver.farmer.prepTankWithdrawal": "برای تهیه {volume} محلول غذایی نهایی، از این مخزن {dose} برداشت کنید؛ مقدار متناظر را از سایر مخازن فعال هم بردارید.",
-    "solver.farmer.prepDraft": "مقادیر محاسبه‌شده پیش‌نویس‌اند. تا رفع هشدارها و بررسی سازگاری و حلالیت کودها، محلول را نسازید و مصرف نکنید.",
+    "solver.farmer.prepDraft": "تا بررسی کارشناس و رفع موارد ایمنی و ناسازگاری، محلول تهیه یا مصرف نشود.",
     "solver.farmer.prepMissing": "این جدول مقدار کل کودها را نشان می‌دهد. برای ساخت محلول مادر ابتدا مخزن هر کود را تعیین کنید.",
     "solver.farmer.prepDirect": "کودهای محلول مستقیم",
     "solver.farmer.prepTank": "مخزن {tank}",
@@ -244,6 +250,9 @@ export default {
     "solver.farmer.scientific_wue_draft": "پیش‌نویس کارایی مصرف آب است و مصرف آن تأیید نشده است."
   },
   "de": {
+    "solver.farmer.solutionName": "Name der Lösung",
+    "solver.farmer.finalVolumeLabel": "Endvolumen",
+    "solver.farmer.expertNote": "Tabelle und Hinweise beachten; nur nach fachlicher Prüfung verwenden.",
     "solver.farmer.alignment": "Nährstoff-Zielerreichung",
     "solver.farmer.directMethod": "Direktansatz · Erst Wasser, dann verträgliche Dünger einzeln unter Rühren auflösen, zum Schluss auffüllen. Klarheit, pH und EC prüfen. Konzentrate nicht mischen.",
     "solver.farmer.directVolume": "Ein Tank · Endvolumen {volume}. Erst nach dem Auflösen bis zur Marke auffüllen.",
@@ -341,7 +350,7 @@ export default {
     "solver.farmer.prepSetYield": "Kapazität aller aktiven Tanks (fertige Nährlösung; begrenzt durch den zuerst leeren Tank): {volume}",
     "solver.farmer.prepTankYield": "Der Vorrat dieses Tanks entspricht {volume} fertiger Nährlösung, zusammen mit den übrigen aktiven Tanks in ihrem jeweiligen Mischverhältnis.",
     "solver.farmer.prepTankWithdrawal": "Für {volume} fertige Nährlösung {dose} aus diesem Tank entnehmen; die entsprechenden Mengen aus den anderen aktiven Tanks ebenfalls entnehmen.",
-    "solver.farmer.prepDraft": "Berechnete Mengen sind ein Entwurf. Vor Prüfung nicht mischen oder verwenden.",
+    "solver.farmer.prepDraft": "Erst nach Klärung der Sicherheit und Verträglichkeit ansetzen oder verwenden.",
     "solver.farmer.prepMissing": "Bereitungsplan fehlt.",
     "solver.farmer.prepDirect": "Direkte Zugabe",
     "solver.farmer.prepTank": "Tank {tank}",
@@ -366,6 +375,9 @@ export default {
     "solver.farmer.scientific_wue_draft": "Entwurf zur Wassernutzungseffizienz. Anwendung nicht freigegeben."
   },
   "es": {
+    "solver.farmer.solutionName": "Nombre de la solución",
+    "solver.farmer.finalVolumeLabel": "Volumen final",
+    "solver.farmer.expertNote": "Atienda la tabla y los avisos; use solo tras revisión profesional.",
     "solver.farmer.alignment": "Cumplimiento de objetivos nutricionales",
     "solver.farmer.directMethod": "Mezcla directa · Primero agua, después disolver cada abono compatible por separado con agitación y completar el volumen. Comprobar claridad, pH y CE. No mezclar concentrados.",
     "solver.farmer.directVolume": "Un tanque · volumen final {volume}. Complete hasta la marca tras disolver.",
@@ -463,7 +475,7 @@ export default {
     "solver.farmer.prepSetYield": "Capacidad del conjunto de tanques activos (solución nutritiva final; limitada por el primero que se agota): {volume}",
     "solver.farmer.prepTankYield": "Las existencias de este tanque corresponden a {volume} de solución nutritiva final, junto con los demás tanques activos a sus propias proporciones.",
     "solver.farmer.prepTankWithdrawal": "Para {volume} de solución nutritiva final, extraiga {dose} de este tanque y las dosis correspondientes de los demás tanques activos.",
-    "solver.farmer.prepDraft": "Las cantidades son un borrador; no mezclar ni usar antes de revisar.",
+    "solver.farmer.prepDraft": "No preparar ni usar hasta resolver los problemas de seguridad y compatibilidad.",
     "solver.farmer.prepMissing": "Falta el plan de preparación.",
     "solver.farmer.prepDirect": "Adición directa",
     "solver.farmer.prepTank": "Tanque {tank}",
@@ -488,6 +500,9 @@ export default {
     "solver.farmer.scientific_wue_draft": "Borrador de eficiencia del uso del agua. Aplicación no autorizada."
   },
   "nl": {
+    "solver.farmer.solutionName": "Naam van de oplossing",
+    "solver.farmer.finalVolumeLabel": "Eindvolume",
+    "solver.farmer.expertNote": "Let op de tabel en waarschuwingen; gebruik alleen na deskundige beoordeling.",
     "solver.farmer.alignment": "Realisatie nutriëntendoelen",
     "solver.farmer.directMethod": "Direct · Eerst water, los geschikte meststoffen apart op onder roeren, vul dan aan. Controleer helderheid, pH en EC. Meng geen concentraten.",
     "solver.farmer.directVolume": "Eén tank · eindvolume {volume}. Vul pas na oplossen aan tot de markering.",
@@ -585,7 +600,7 @@ export default {
     "solver.farmer.prepSetYield": "Capaciteit van de actieve tanks (uiteindelijke voedingsoplossing; begrensd door de eerste lege tank): {volume}",
     "solver.farmer.prepTankYield": "De voorraad van deze tank komt overeen met {volume} uiteindelijke voedingsoplossing, samen met de overige actieve tanks in hun eigen mengverhouding.",
     "solver.farmer.prepTankWithdrawal": "Neem voor {volume} uiteindelijke voedingsoplossing {dose} uit deze tank en de bijbehorende doses uit de andere actieve tanks.",
-    "solver.farmer.prepDraft": "De berekende hoeveelheden zijn een concept; niet mengen of gebruiken vóór beoordeling.",
+    "solver.farmer.prepDraft": "Niet bereiden of gebruiken voordat veiligheid en compatibiliteit zijn beoordeeld.",
     "solver.farmer.prepMissing": "Bereidingsplan ontbreekt.",
     "solver.farmer.prepDirect": "Direct toevoegen",
     "solver.farmer.prepTank": "Tank {tank}",
@@ -610,6 +625,9 @@ export default {
     "solver.farmer.scientific_wue_draft": "Concept voor watergebruiksefficiëntie. Toepassing niet goedgekeurd."
   },
   "zh": {
+    "solver.farmer.solutionName": "营养液名称",
+    "solver.farmer.finalVolumeLabel": "最终体积",
+    "solver.farmer.expertNote": "注意表格和提示，仅在专家审核后使用。",
     "solver.farmer.alignment": "养分目标达成率",
     "solver.farmer.directMethod": "直接配制原则：先加水，在搅拌下逐一单独溶解兼容肥料，最后补足体积。检查澄清度、pH 和 EC。切勿混合浓缩液。",
     "solver.farmer.directVolume": "单罐终体积 {volume}。预留空间，溶解后补水至刻度。",
@@ -707,7 +725,7 @@ export default {
     "solver.farmer.prepSetYield": "全部有效母液罐的配制能力（最终营养液体积，受最先耗尽的罐限制）：{volume}",
     "solver.farmer.prepTankYield": "此罐可用母液对应 {volume} 最终营养液，其他有效罐也须按各自稀释比例使用。",
     "solver.farmer.prepTankWithdrawal": "配制 {volume} 最终营养液时，从此罐取 {dose}，并从其他有效罐取对应剂量。",
-    "solver.farmer.prepDraft": "计算量为草稿；审核前不要混合或使用。",
+    "solver.farmer.prepDraft": "安全性与相容性问题解决前不得配制或使用。",
     "solver.farmer.prepMissing": "缺少配制方案。",
     "solver.farmer.prepDirect": "直接添加",
     "solver.farmer.prepTank": "罐 {tank}",
@@ -732,3 +750,4 @@ export default {
     "solver.farmer.scientific_wue_draft": "水分利用效率草稿，尚未批准施用。"
   }
 };
+

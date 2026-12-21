@@ -137,6 +137,11 @@ let solverConfigDefinitions = [...FALLBACK_SOLVER_CONFIG_DEFINITIONS];
 let fertilizerOptions = [];
 let lastSolveResult = null;
 let lastSolveRequest = null;
+let lastReportContext = {};
+function currentReportContext() {
+  const selected = id => {const control = document.getElementById(id);return control?.value ? control.selectedOptions?.[0]?.textContent?.trim() || "" : "";};
+  return {cropName:selected("cropFilter-crop"),solutionName:selected("profileSelect")};
+}
 let deliverySolvePending = false;
 let solverTargetScaleFactor = 1;
 let solverAllowedContext = "global";
@@ -400,7 +405,7 @@ async function buildSolverClipboardText({ farmerReport = false, structured = fal
   const result = lastSolveResult;
   return buildCurrentSolverPrintableText({ result, request: lastSolveRequest, api, t, units,
     allowManualReport: strictReportInput?.checked === false, farmerReport, structured, isCurrent: () => result === lastSolveResult,
-    fertilizerCatalogue: fertilizerOptions, locale: i18n.getLocale() });
+    fertilizerCatalogue: fertilizerOptions, locale: i18n.getLocale(), reportContext:lastReportContext });
 }
 
 async function copySolverResultsToClipboard() {
@@ -460,10 +465,12 @@ async function runSolve({ allowAutoApply = true, stockSettings, includeDelivery 
   const version = solveRequests.reserve();
   deliverySolvePending = Boolean(deliverySettings);
   try {
+    const reportContext=currentReportContext();
     const { data, payload } = await solveRecipe(deliverySettings, balanceFarmerDraft);
     if (!solveRequests.isCurrent(version)) return;
     if (!await refreshAutoAcidCatalogue(data,version)) return;
     lastSolveRequest = payload;
+    lastReportContext=reportContext;
     renderSolverResults(data);
     onSolved(data);
     if (allowAutoApply && solverAutoApplyEnabled() && resultCanApply(data)) {
@@ -493,6 +500,7 @@ async function recommendFromBank({ automatic = false, balanceFarmerDraft = false
     });
     const inputs = buildSolvePayload(true, stockSettings, balanceFarmerDraft);
     const payload = nutritionApiRequest(inputs, stockSettings, balanceFarmerDraft, { recommending: true });
+    const reportContext=currentReportContext();
     const proposal = await api.recommend(payload, t("errors.solveFailed"));
     if (!solveRequests.isCurrent(version)) return;
     const known = new Set(fertilizerOptions.map(({ name }) => name));
@@ -506,6 +514,7 @@ async function recommendFromBank({ automatic = false, balanceFarmerDraft = false
       ...(proposal.delivery_plan?.settings ? { stock_settings: proposal.delivery_plan.settings } : {}),
     };
     lastRecommendation = proposal;
+    lastReportContext=reportContext;
     renderSolverResults({ ...proposal.result, delivery_plan: proposal.delivery_plan, delivery_error: proposal.delivery_error, delivery_checks: proposal.delivery_checks });
     renderRecommendationStatus(recommendationStatus, proposal, t, (value) => formatNumber(value, nutrientFormatter, i18n.getLocale()));
     return proposal;
@@ -947,4 +956,5 @@ return {
   setUreaAsNh4: setSolverUreaAsNh4,
 };
 }
+
 

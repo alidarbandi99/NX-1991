@@ -76,6 +76,8 @@ export function renderFarmerDocument(root,doc,locale) {
     for(const text of doc.notices)notice.append(el("p",text));
     root.append(notice);
   }
-  root.append(el("p",doc.context,"nutrition-report-context"));
+  root.append(el("p",doc.header?.length?doc.header.map(([label,value])=>label+": "+value).join(" · "):doc.context,"nutrition-report-context"));
+  if(doc.expertNote)root.append(el("p",doc.expertNote,"nutrition-report-context"));
   for(const section of doc.sections)renderFarmerReportSection(root,section,locale);
 }
+

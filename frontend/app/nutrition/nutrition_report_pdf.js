@@ -58,8 +58,19 @@ export async function makeTextPagesPdf(text,rtl,content,locale=getLocale()) {
   const blocks=content ?? text.split("\n");
   for(const para of blocks) {
     if(para.heading!=null) {
-      if(y>height-margin-240){await finish();start();}
+      if(y>height-margin-120){await finish();start();}
       y+=12;band(para.heading);continue;
+    }
+    if(para.meta) {
+      const col=(width-2*margin-20)/2;
+      for(let i=0;i<para.meta.length;i+=2){
+        const pair=para.meta.slice(i,i+2).map(([label,value])=>wrapParagraph(ctx,label+": "+value,col-12));
+        const count=Math.max(...pair.map(lines=>lines.length));
+        if(y+count*lineHeight>height-margin){await finish();start();}
+        pair.forEach((lines,j)=>lines.forEach((line,k)=>ctx.fillText(line,rtl?width-margin-j*(col+20):margin+j*(col+20),y+k*lineHeight,col-12)));
+        y+=count*lineHeight;
+      }
+      continue;
     }
     if(para.ratios) {
       const scale = alignmentScale(para.ratios);
@@ -111,3 +122,4 @@ export async function makeTextPagesPdf(text,rtl,content,locale=getLocale()) {
   }
   await finish();return jpegPagesPdf(pages);
 }
+
