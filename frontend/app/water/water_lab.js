@@ -2,7 +2,7 @@ import { workspaceRoutes } from "./routes.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { numberFormatter } from "../formatting.js";
 import { waterSamples } from "./archive.js";
-import { createWaterLabMeasurements } from "./water_lab_measurements.js";
+import { createWaterLabMeasurements, resetWaterMeasurements } from "./water_lab_measurements.js";
 import { createWaterLabHistory } from "./water_lab_history.js";
 import { downloadBlob, downloadText, downloadJson } from "../download.js";
 import { workspaceHelp } from "../workspace_help.js";
@@ -52,9 +52,9 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
   const fields = new Map();
   let schema;
   let opening = false;
+  let resetOnActivation = false;
   let report;
   let lastInput;
-  let reportDate;
   let sampleDraft;
   let tab = "overview";
   const comparisonGate = createLatestRequestGate();
@@ -251,8 +251,8 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     sectionLink(evidence,"ions",t("caption.allEvidence"));sectionLink(indices,"ions",t("caption.allRisks"));sectionLink(charts,"charts",t("caption.openCharts"));
     if(a)sectionLink(advice,"report",tr("viewReport"));
   }
-  function guidance() {
-    const a=report.analytics,notes=[tr("independent")];
+  function guidance(forReport=false) {
+    const a=report.analytics,notes=forReport?[]:[tr("independent")];
     const flagged=report.results.filter(r=>["moderate","severe","restriction","rsc_high","rsc_marginal","above_trace_max","trace_limit_unresolved"].includes(r.status));
     if(report.use==="hydroponic")notes.push(tr("hydroAdvice"));
     if(flagged.some(r=>r.key==="ECw"))notes.push(tr("salinityAdvice"));
@@ -451,8 +451,8 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
 
   function render() {
     renderWaterDocument(output,report,lastInput,{
-      i18n,t,tr,display,fieldLabel,statusLabel,referenceRanges,reportDate,
-      guidance:guidance(),
+      i18n,t,tr,display,fieldLabel,statusLabel,referenceRanges,
+      guidance:guidance(true),
     });
     renderPanels();
     saveText.disabled = printDocument.disabled = false;
@@ -489,10 +489,11 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
       q("DefaultUse").value=q("Use").value;
       q("Precision").value=String(settings.precision);
       sampleDraft = bindFormDraft("horticalc.waterLab.sampleDraft.v1", q("Form"), {
-        id: q("SampleId"), name: q("Name"), source: q("Source"), date: q("Date"), use: q("Use"),
+        id: q("SampleId"), name: q("Name"), labNumber:q("LabNumber"), labName:q("LabName"), fieldName:q("FieldName"), source: q("Source"), date: q("Date"), use: q("Use"),
         ...Object.fromEntries(Array.from(fields, ([key, field]) => [key, field.input])),
         ...Object.fromEntries(Array.from(fields).filter(([,field])=>field.unitSelect).map(([key,field])=>["unit_"+key,field.unitSelect])),
       }, { onFailure: () => { q("Status").textContent = i18n.t("errors.saveFailed"); } });
+      if(resetOnActivation){resetOnActivation=false;q("Reset").click();}
       const rememberedId = q("SampleId").value;
       activeId = samples.some(sample => sample.id === rememberedId) ? rememberedId : null;
       q("SampleId").value = activeId || "—";
@@ -521,11 +522,10 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
       const result = await api.postJson("/water-test/diagnose", payload, t("interpretError"));
       if (!gate.isCurrent(version)) return;
       const source=q("Source").value.trim(),date=q("Date").value;
-      activeId ||= sampleId();q("SampleId").textContent=activeId;
-      lastInput = { id:activeId, name, source, sourceId:source.normalize("NFKC").toLowerCase(), date, use:payload.use,
+      activeId ||= sampleId();q("SampleId").value=activeId;
+      lastInput = { id:activeId, name, labNumber:q("LabNumber").value.trim(),labName:q("LabName").value.trim(),fieldName:q("FieldName").value.trim(), source, sourceId:source.normalize("NFKC").toLowerCase(), date, use:payload.use,
         measurements:Object.fromEntries(result.measurements.map(row=>[row.key,row.value])), reported_measurements:result.reported_measurements };
       report = result;
-      reportDate = new Date();
 
       render();
       q("Status").textContent = "";
@@ -536,10 +536,13 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     }
   });
   q("Reset").addEventListener("click", () => {
+    if(!schema || !sampleDraft) resetOnActivation=true;
     q("Form").reset();
+    for(const key of ["Name","LabNumber","LabName","FieldName","Source","Date"])q(key).value="";
+    resetWaterMeasurements(fields);
     refreshMeasurementGroups("standard");
     q("Use").value = schema?.uses.includes(settings.use)?settings.use:"unspecified";
-    activeId=null;q("SampleId").textContent="—";
+    activeId=null;q("SampleId").value="—";
     sampleOptions();
     invalidate();
     sampleDraft?.save();
@@ -563,8 +566,9 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     if (!schema || !sample) return;
     showTab("analysis");
     refreshMeasurementGroups(null);
-    activeId=sample.id;q("SampleId").textContent=activeId;
+    activeId=sample.id;q("SampleId").value=activeId;
     q("Name").value = sample.name;
+    q("LabNumber").value=sample.labNumber||"";q("LabName").value=sample.labName||"";q("FieldName").value=sample.fieldName||"";
     q("Source").value=sample.source||"";q("Date").value=sample.date||"";
     q("Use").value = sample.use;
     for (const [key, { input, unitSelect }] of fields) {
@@ -658,3 +662,4 @@ function bindFormDraft(key, root, controls, { onFailure = () => {} } = {}) {
   root.addEventListener("change", onEdit);
   return { restore, save };
 }
+

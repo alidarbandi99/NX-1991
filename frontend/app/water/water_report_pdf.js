@@ -72,18 +72,30 @@ export async function waterReportPdf(root, locale) {
     }
     y += 24;
   }
+  async function metadata(block) {
+    const gap=32, column=(span-gap)/2, fields=Array.from(block.children,field=>field.textContent);
+    for(let i=0;i<fields.length;i+=2){
+      ctx.font=type.tableBody;
+      const wrapped=fields.slice(i,i+2).map(text=>lines(text,column));
+      const size=Math.max(...wrapped.map(row=>row.length))*type.tableBodyLineHeight+8;
+      if(y+size>height-margin)await nextPage();
+      ctx.font=type.tableBody;ctx.fillStyle=palette.ink;
+      wrapped.forEach((row,j)=>row.forEach((line,k)=>ctx.fillText(line,rtl?width-margin-j*(column+gap):margin+j*(column+gap),y+type.tableLineHeight+k*type.tableBodyLineHeight)));
+      y+=size;
+    }
+    y+=12;
+  }
   await nextPage();
   for (const block of snapshot.children) {
-    if (block.dataset.reportBreak === "before" && y > margin) await nextPage();
+    if(block.classList.contains("lab-doc-meta")){await metadata(block);continue;}
     const table = block.querySelector("table");
     if (table) { await measurements(table); continue; }
     const heading = block.matches("h2,h3");
     const font = heading ? type.tableHeading : type.tableBody;
-    const text = block.classList.contains("lab-doc-meta")
-      ? Array.from(block.children, field => field.textContent).join("\n") : block.textContent;
-    if (heading && y + 85 > height - margin) await nextPage();
     ctx.font = font;
-    for (const line of lines(text, span)) {
+    const wrapped=lines(block.textContent, span);
+    if(heading && y+(wrapped.length+2)*type.tableBodyLineHeight+24>height-margin)await nextPage();
+    for (const line of wrapped) {
       if (y + type.tableBodyLineHeight > height - margin) await nextPage();
       ctx.font = font;
       ctx.fillStyle = heading ? palette.heading : palette.ink;
@@ -117,3 +129,4 @@ export async function waterReportPdf(root, locale) {
   output.append("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
   return output.blob("application/pdf");
 }
+

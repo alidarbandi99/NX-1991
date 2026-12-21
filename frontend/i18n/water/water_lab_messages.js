@@ -100,6 +100,14 @@ const values = {
 // Shared workspace and report captions, keyed independently of language and layout.
 
 const workspaceRows = [
+  ["report.sampleName", "Water test name", "نام آزمایش آب", "Name der Wasseranalyse", "Nombre del análisis de agua", "Naam wateranalyse", "水质检测名称"],
+  ["report.labNumber", "Test number", "شماره آزمایش", "Probennummer", "Número de análisis", "Testnummer", "检测编号"],
+  ["report.labName", "Laboratory name", "نام آزمایشگاه", "Laborname", "Nombre del laboratorio", "Naam laboratorium", "实验室名称"],
+  ["report.fieldName", "Field name", "نام زمین", "Feldname", "Nombre de parcela", "Perceelnaam", "地块名称"],
+  ["field.iranHistoricalEC", "Historical Iranian EC salinity class", "طبقه‌بندی تاریخی شوری آب ایران (EC)", "Historische iranische EC-Salzklasse", "Clase histórica iraní de salinidad EC", "Historische Iraanse EC-zoutklasse", "伊朗历史EC盐度分类"],
+  ["report.iranScope", "This historical salinity class is separate from the laboratory convention and FAO irrigation suitability screening.", "این طبقه‌بندی تاریخی شوری از حدود عمومی آزمایشگاه و معیار محدودیت مصرف آب آبیاری فائو مستقل است.", "Diese historische Salzklasse ist unabhängig von Laborgrenzen und FAO-Bewässerungsbewertung.", "Esta clase histórica es independiente de los límites del laboratorio y de la evaluación FAO de riego.", "Deze historische zoutklasse staat los van laboratoriumgrenzen en FAO-beoordeling voor irrigatie.", "历史盐度等级独立于实验室标准和FAO灌溉适用性评估。"],
+  ["report.primaryReference", "Table: general Royan example reference; SAR follows the FAO guide. Other FAO and historical classifications are explained separately.", "جدول بر مبنای حدود عمومی نمونه‌های رویان است؛ SAR بر اساس راهنمای فائو ارزیابی شده است. سایر معیارهای فائو و طبقه‌بندی تاریخی جداگانه توضیح داده شده‌اند.", "Tabelle: allgemeine Royan-Beispielreferenz; SAR nach FAO. Weitere FAO- und historische Klassen werden separat erläutert.", "Tabla: referencia general de ejemplos Royan; SAR según FAO. Otras clases FAO e históricas se explican por separado.", "Tabel: algemene Royan-voorbeeldreferentie; SAR volgens FAO. Overige FAO- en historische klassen worden afzonderlijk toegelicht.", "表：Royan一般示例参考；SAR采用FAO指南。其他FAO和历史分类另行解释。"],
+
   ["report.parameter","Parameter","پارامتر","Parameter","Parámetro","Parameter","参数"],
   ["report.value","Value","مقدار","Wert","Valor","Waarde","数值"],
   ["report.target","Target range","محدوده مطلوب","Zielbereich","Rango objetivo","Streefbereik","目标范围"],
@@ -258,3 +266,4 @@ export default Object.fromEntries(Object.entries(values).map(([locale, messages]
     ...workspaceRows.map(([key, ...labels]) => ["waterLab." + key, labels[workspaceLocales.indexOf(locale)]])
   ]),
 ]));
+

@@ -139,8 +139,4 @@
   }
 }
 
-@media print {
-  .water-report-document [data-report-break="before"] {
-    break-before: page;
-  }
-}
+

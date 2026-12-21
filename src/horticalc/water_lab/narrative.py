@@ -64,9 +64,9 @@ def describe_water(rows, analytics, balance, screening=()):
         elif key == "SO4":
             text += " " + ACTIONS[key]
         secondary = fao.get(key)
-        if key == "ECw" and secondary and secondary["status"] != status:
-            text += " در راهنمای مستقل فائو، شوری آب در رده «" + LABELS[secondary["status"]] + "» قرار دارد."
-            if secondary["status"] != "none":
+        if key in {"ECw", "pH"} and secondary:
+            text += " معیار فوق از حدود عمومی نمونه‌های رویان است. در راهنمای مستقل فائو، " + NAMES[key] + " در رده «" + LABELS[secondary["status"]] + "» قرار دارد."
+            if key == "ECw" and secondary["status"] != "none":
                 priorities.append(ACTIONS[key])
         if key == "SAR" and "infiltration" in fao:
             text += " در ارزیابی توأم EC و SAR فائو، نفوذ آب در رده «" + LABELS[fao["infiltration"]["status"]] + "» قرار دارد."
@@ -81,9 +81,13 @@ def describe_water(rows, analytics, balance, screening=()):
             text += " این ارزیابی فقط بر یون‌های اندازه‌گیری‌شده استوار است؛ یون‌های گزارش‌نشده در توازن کامل وارد نشده‌اند."
         sections.append({"key":"balance", "text":text})
     summary = "آب مورد بررسی: " + "؛ ".join(conclusions) + "." if conclusions else "برای پارامترهای اندازه‌گیری‌شده، طبقه‌بندی عمومی مرجع در دسترس نیست."
+    if fao.get("ECw") or fao.get("pH"):
+        secondary_parts = [NAMES[key] + "، «" + LABELS[fao[key]["status"]] + "»" for key in ("ECw", "pH") if key in fao]
+        summary += " در معیار مستقل فائو: " + "؛ ".join(secondary_parts) + ". این طبقه‌بندی با حدود عمومی رویان یکسان نیست."
     if priorities:
         summary += " اولویت مدیریت: " + " ".join(dict.fromkeys(priorities))
     elif conclusions:
         summary += " پارامترهای طبقه‌بندی‌شده در حدود عمومی قرار دارند. کیفیت آب و شوری خاک به‌صورت دوره‌ای پایش شود."
     summary += " این جمع‌بندی مربوط به حدود عمومی آبیاری است؛ تصمیم مصرف به محصول و شرایط خاک و سامانه آبیاری وابسته است."
     return {"sections": sections, "summary": summary}
+

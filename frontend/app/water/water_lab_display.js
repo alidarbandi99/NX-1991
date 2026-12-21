@@ -47,7 +47,7 @@ export function waterSourceKey(sample) {
 export function searchWaterSamples(samples, query) {
   const needle = normalized(query);
   return samples.map((sample, index) => ({ sample, index })).filter(({ sample }) =>
-    [sample.name, sample.id, sample.source, sample.date, sample.use].some(value => normalized(value).includes(needle)));
+    [sample.name, sample.id, sample.labNumber, sample.labName, sample.fieldName, sample.source, sample.date, sample.use].some(value => normalized(value).includes(needle)));
 }
 export function waterHistorySeries(samples, source, keys) {
   if (!source) return [];
@@ -56,3 +56,4 @@ export function waterHistorySeries(samples, source, keys) {
     date: sample.date, id: sample.id, value: Number.isFinite(sample.measurements?.[key]) && sample.measurements[key] >= 0 ? sample.measurements[key] : null,
   })) })).filter(series => series.points.some(point => point.value !== null));
 }
+

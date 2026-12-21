@@ -1,6 +1,13 @@
 import { parseAssayInput } from "../formatting.js";
 import { waterDocumentWords } from "./display_labels.js";
 
+// Reset values and units explicitly, including dynamically hydrated controls.
+export function resetWaterMeasurements(fields) {
+  for(const {input,unitSelect} of fields.values()){
+    input.value="";
+    if(unitSelect)unitSelect.selectedIndex=0;
+  }
+}
 export function createWaterLabMeasurements({ q, t, tr, i18n, fields, node }) {
   let measurementGroup = "standard";
   const standardKeys = new Set(["ECw","pH","Ca","Mg","Na","K","HCO3","Cl","SO4","CO3"]);
@@ -81,3 +88,4 @@ export function createWaterLabMeasurements({ q, t, tr, i18n, fields, node }) {
   }
   return { drawMeasurements, readMeasurements, refreshMeasurementGroups };
 }
+

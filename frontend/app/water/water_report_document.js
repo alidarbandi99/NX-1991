@@ -1,7 +1,7 @@
 import { mountTransient, copyChildren, tableTextRows, createTextElement as node } from "../dom.js";
 import { localeDirection, labelsFor } from "../../i18n/runtime.js";
 import { waterDocumentWords } from "./display_labels.js";
-import { dateFormatter } from "../civil_day.js";
+
 // Compact, printable laboratory report. All thresholds and classifications come from the API.
 const good=new Set(["none","usual","non_saline","adequate","within_trace_max","rsc_low"]);
 const caution=new Set(["moderate","low","acidic","alkaline","outside_usual","rsc_marginal","trace_limit_unresolved"]);
@@ -18,18 +18,23 @@ function rangeCells(row,o){
  if(row.usual_range)return ["< "+o.display(row.usual_range[0]),row.usual_range.map(o.display).join("–")+" "+row.unit,"> "+o.display(row.usual_range[1])];
  for(let i=0;i<(row.bands||[]).length;i++){
   const band=row.bands[i],prev=row.bands[i-1];
-  const index=good.has(band.status)?1:bad.has(band.status)?2:0;
+  const index=good.has(band.status)?1:(bad.has(band.status)||band.status==="alkaline"||band.status==="above_trace_max")?2:0;
   const interval=[prev?(prev.inclusive?"> ":"≥ ")+o.display(prev.max):"",band.max===null?"":(band.inclusive?"≤ ":"< ")+o.display(band.max)].filter(Boolean).join(" · ");
-  cols[index].push(interval+" "+row.unit);
+  cols[index].push([interval,unitLabel(row.unit)].filter(Boolean).join(" "));
  }
  return cols.map(x=>x.join("\n")||"—");
 }
+function orderedRange(text,o){
+ return localeDirection(o.i18n.getLocale())==="rtl"?text.replace(/([<>≤≥]) ([^ ·\n(]+)/gu,"\u2066$1$2\u2069"):text;
+}
+function calculated(value,o){return Number.isFinite(value)?new Intl.NumberFormat(o.i18n.getLocale(),{maximumSignificantDigits:5,useGrouping:false}).format(value):o.display(value);}
+function unitLabel(unit){return unit==="ratio"?"":unit;}
 function measuredValue(row,report,o){
  const original=report.reported_measurements?.[row.key];
- const primary=o.display(original?.value??row.value)+" "+(original?.unit||row.unit);
+ const primary=[o.display(original?.value??row.value),unitLabel(original?.unit||row.unit)].filter(Boolean).join(" ");
  const eq=report.analytics.ions_meq_L[row.key];
  if(!Number.isFinite(eq))return primary;
- return original?.unit==="meq/L"?primary+"\n"+o.display(row.value)+" "+row.unit:primary+"\n"+o.display(eq)+" meq/L";
+ return original?.unit==="meq/L"?primary+"\n"+calculated(row.value,o)+" "+row.unit:primary+"\n"+calculated(eq,o)+" meq/L";
 }
 function reportRows(report,o,labels){
  const byKey=new Map(report.results.map(r=>[r.key,r]));
@@ -37,7 +42,7 @@ function reportRows(report,o,labels){
  const rows=report.measurements.map(row=>({key:row.key,label:o.fieldLabel(row.key),value:measuredValue(row,report,o),rating:byKey.get(row.key)}));
  for(const key of ["Ca_Mg","SAR","RSC","ECw_iran_historical"]){
   const row=byKey.get(key);
-  if(row&&!rows.some(r=>r.key===key))rows.push({key,label:key==="Ca_Mg"?labels.hardness:key==="SAR"?labels.sar:o.fieldLabel(key),value:o.display(row.value)+" "+row.unit,rating:row});
+  if(row&&!rows.some(r=>r.key===key))rows.push({key,label:key==="Ca_Mg"?labels.hardness:key==="SAR"?labels.sar:key==="ECw_iran_historical"?o.t("field.iranHistoricalEC"):o.fieldLabel(key),value:[calculated(row.value,o),unitLabel(row.unit)].filter(Boolean).join(" "),rating:row});
  }
  return rows;
 }
@@ -50,7 +55,7 @@ function table(root,rows,o,labels){
  for(const row of rows){
   const tr=body.insertRow(),status=row.rating?.status;
   tr.dataset.tone=tone(status);tr.dataset.element=row.key;
-  const values=[row.label,row.value,...rangeCells(row.rating,o),status?statusText(status,o):labels.unrated];
+  const values=[row.label,row.value,...rangeCells(row.rating,o).map(value=>orderedRange(value,o)),status?statusText(status,o):labels.unrated];
   for(const value of values)tr.insertCell().textContent=value;
  }
  const wrap=node("div",undefined,"lab-table-scroll");wrap.append(el);root.append(wrap);
@@ -75,7 +80,6 @@ function explainWater(root,report,rows,o){
    const row=rows.find(item=>item.key===section.key);
    const title=section.key==="balance"?waterDocumentWords(lang).balance:row?.label||o.fieldLabel(section.key);
    const heading=node("h3",title,"lab-doc-heading");
-   if(rows.length>=8 && ["ECw","Cl"].includes(section.key))heading.dataset.reportBreak="before";
    root.append(heading,node("p",section.text,"lab-doc-text"));
    covered.add(section.key);
    if(section.key==="Ca_Mg"){covered.add("Ca");covered.add("Mg");}
@@ -90,10 +94,9 @@ function explainWater(root,report,rows,o){
   const reading=row.value.split("\n")[0];
   const params={value:reading,rating:rating?statusText(rating.status,o):""};
   const result=t(rating?"rated":"measured",params);
-  const limits=rating?(o.referenceRanges?.(rating)||""):"";
+  const limits=rating?orderedRange(o.referenceRanges?.(rating)||"",o):"";
   const heading=node("h3",row.label,"lab-doc-heading");
-  if(rows.length>=8 && ["ECw","Cl"].includes(row.key))heading.dataset.reportBreak="before";
-  const text=[meaning!==key?meaning:"",limits?o.t("limits")+": "+limits+".":"",result,!rating?o.t("noRating"):""].filter(Boolean).join(" ");
+  const text=[meaning!==key?meaning:"",row.key==="ECw_iran_historical"?o.t("report.iranScope"):"",limits?o.t("limits")+": "+limits+".":"",result,!rating?o.t("noRating"):""].filter(Boolean).join(" ");
   root.append(heading,node("p",text,"lab-doc-text"));
   if(rating)details.push(t("detail",{label:row.label,...params}));
  }
@@ -105,8 +108,7 @@ function summary(root,report,rows,o,labels){
  const narrative=explainWater(root,report,rows,o);
  const parts=rows.filter(r=>r.rating).map(r=>r.label+": "+statusText(r.rating.status,o));
  const heading=node("h3",o.i18n.t("science.labSummary"),"lab-doc-heading");
- if(narrative && rows.length>=8)heading.dataset.reportBreak="before";
- root.append(heading,node("p",narrative||parts.join(localeDirection(o.i18n.getLocale())==="rtl"?"؛ ":"; ")+".","lab-doc-text"));
+ root.append(heading,node("p",narrative||(parts.length?parts.join(localeDirection(o.i18n.getLocale())==="rtl"?"؛ ":"; ")+".":o.t(report.use==="hydroponic"?"hydroScope":"noRating")),"lab-doc-text"));
  if(lab?.balance && !(o.i18n.getLocale()==="fa" && lab.narrative_fa?.sections?.some(section=>section.key==="balance"))){
   const b=lab.balance;
   root.append(node("p",labels.balance+": "+o.display(b.cations)+" / "+o.display(b.anions)+" meq/L · "+o.display(b.percent)+"%","lab-doc-text"));
@@ -119,11 +121,14 @@ export function renderWaterDocument(root,report,input,o){
  root.classList.add("lab-report-document", "water-report-document");
  root.replaceChildren(node("h2","Agrinest NutriLab","lab-doc-brand"),node("h3",labels.title,"lab-doc-title"));
  const meta=node("section",undefined,"lab-doc-meta");
- const fields=[[o.tr("sample"),input.name],[o.t("caption.sampleId"),input.id],[o.tr("source"),input.source],[o.tr("date"),input.date],[o.i18n.t("waterLab.report.issueDate"),dateFormatter(o.i18n.getLocale()).format(o.reportDate)],[o.t("use"),o.t(input.use)]];
- for(const [label,value] of fields){const field=node("p",undefined,"lab-doc-field");field.append(node("strong",label+": "),node("span",value||"—"));meta.append(field);}
- root.append(meta);
+ const fields=[[o.t("report.sampleName"),input.name],[o.t("report.labNumber"),input.labNumber],[o.t("report.labName"),input.labName],[o.t("report.fieldName"),input.fieldName],[o.tr("source"),input.source],[o.t("use"),input.use?o.t(input.use):""]];
+ for(const [label,value] of fields.filter(([,value])=>value!=null&&String(value).trim())){const field=node("p",undefined,"lab-doc-field");field.append(node("strong",label+": "),node("span",value));meta.append(field);}
+ if(meta.children.length)root.append(meta);
  const rows=reportRows(report,o,labels);
- table(root,rows,o,labels);summary(root,report,rows,o,labels);
+ if(report.laboratory_report?.reference)root.append(node("p",o.t("report.primaryReference"),"lab-doc-note"));
+ else if(report.use==="hydroponic")root.append(node("p",o.t("hydroScope"),"lab-doc-note"));
+ // The historical national salinity class is not a crop-specific suitability threshold.
+ table(root,rows.filter(row=>row.key!=="ECw_iran_historical"),o,labels);summary(root,report,rows,o,labels);
  root.append(node("h3",o.i18n.t("science.recommendations"),"lab-doc-heading"));
  for(const advice of new Set([...royanAdvice(report,o.i18n.getLocale()),...o.guidance]))root.append(node("p",advice,"lab-doc-advice"));
  if(report.conflicts.length)root.append(node("p",o.t("conflict")+" "+report.conflicts.map(o.fieldLabel).join(", "),"lab-doc-note"));
@@ -154,3 +159,4 @@ export function printWater(root, i18n) {
   const cleanup = mountTransient(sheet, window, "afterprint");
   try { window.print(); } catch (error) { cleanup(); throw error; }
 }
+
