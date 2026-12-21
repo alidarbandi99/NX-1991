@@ -43,10 +43,14 @@ async function attempt(name,fn){try{await fn();completed.push(name);console.log(
  for(const record of waterCases)await attempt('water-'+record.id,async()=>{
   const name='water-'+record.id;await route('water-lab');await p.locator('#waterLabNew').waitFor({state:'attached'});await click('#waterLabNew');
   await p.locator('#waterLabMeasure-ECw').waitFor({state:'attached'});await click('[data-water-measurement-group="all"]');
+  await p.locator('#waterLabMeasurements').evaluate(root=>{for(const e of root.querySelectorAll('input,select')){e.value=e.tagName==='SELECT'?e.options[0].value:'';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}});
   await val('#waterLabName',record.id);await val('#waterLabSource',record.lab);await val('#waterLabUse',record.unit==='mg/L'?'hydroponic':'surface');
   await val('#waterLabMeasure-ECw',record.ec_dS_m);await val('#waterLabMeasure-pH',record.ph);
-  for(const [k,v] of Object.entries(record.reported)){const key=({'N-NO3':'NO3_N','N-NH3':'NH4_N'})[k]||k;await val('#waterLabMeasure-'+key,v);if(record.unit==='meq/L')await val('#waterLabUnit-'+key,'meq/L');}
-  await capture(name,'/water-test/diagnose',()=>click('#waterLabInterpret'));await p.waitForFunction(()=>!document.querySelector('#waterLabReportPdf').disabled);
+  for(const [k,v] of Object.entries(record.reported)){const key=({'N-NO3':'NO3_N','N-NH3':'NH4_N'})[k]||k;await val('#waterLabMeasure-'+key,v);if(await p.locator('#waterLabUnit-'+key).count())await val('#waterLabUnit-'+key,record.unit);}
+  await capture(name,'/water-test/diagnose',()=>click('#waterLabInterpret'));
+  const actual=JSON.parse(fs.readFileSync(path.join(out,name+'.response.json'))).request;
+  const expected={ECw:record.ec_dS_m,pH:record.ph,...Object.fromEntries(Object.entries(record.reported).map(([k,v])=>[({'N-NO3':'NO3_N','N-NH3':'NH4_N'})[k]||k,v]))};
+  if(Object.keys(actual.measurements).length!==Object.keys(expected).length||Object.entries(expected).some(([k,v])=>actual.measurements[k]!==v)||Object.values(actual.units).some(u=>u!==record.unit))throw Error('Source equivalence failed: '+JSON.stringify(actual));await p.waitForFunction(()=>!document.querySelector('#waterLabReportPdf').disabled);
   await click('#waterLabAnalysisReport');await exportPdf(name,'#waterLabReportPdf');
  });
  const defs={EC:['ec_dS_m','saturated_paste_extract_25c'],pH:['ph','saturated_paste_extract'],OC:['organic_carbon_percent','walkley_black'],N_total:['total_n_percent','kjeldahl'],P:['olsen_p_mg_kg','olsen'],K:['available_k_mg_kg','lab_reported_flame_photometry'],Zn:['available_zn_mg_kg','lab_reported_atomic_absorption'],Fe:['available_fe_mg_kg','lab_reported_atomic_absorption'],Cu:['available_cu_mg_kg','lab_reported_atomic_absorption'],Mn:['available_mn_mg_kg','lab_reported_atomic_absorption'],TNV:['tnv_percent','back_titration'],sand:['sand_percent','hydrometer'],silt:['silt_percent','hydrometer'],clay:['clay_percent','hydrometer']};
