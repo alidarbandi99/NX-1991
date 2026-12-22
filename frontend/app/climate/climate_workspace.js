@@ -176,7 +176,8 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     loadOverviewHistory();
     const fallback=readingScope(overviewLatest?.reading)===scope?overviewLatest:null;
     const daily=dayReport?.entries?.some(entry=>readingScope(entry.reading)===scope)?dayReport:null;
-    renderClimateOverview(session.report || (!editing ? fallback : null), daily, i18n, selectedClimateReference(referenceBank), draft, overviewDay??null);
+    const activeReport=readingScope(session.report?.reading)===scope?session.report:null;
+    renderClimateOverview(activeReport || (!editing ? fallback : null), daily, i18n, selectedClimateReference(referenceBank), draft, overviewDay??daily??null);
     if(overviewDay)q("cvCharts").removeAttribute("title");
 
     renderSimpleReport();
