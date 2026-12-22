@@ -26,11 +26,11 @@ const bandLegend=()=>[...bands.map((upper,i)=>[n(i?bands[i-1]:0)+"–"+n(upper),
 const assessmentTone={within:"var(--ag-climate-state-good)",below:"var(--ag-climate-state-warning)",above:"var(--ag-climate-state-high)",condensation:"var(--ag-climate-state-high)"};
 function assessment(node,state,value){const resolved=Number.isFinite(value)?state||"unclassified":"missing";node.dataset.climateState=resolved;node.title=t(resolved);return resolved;}
 function contourPath(run, rhs, threshold, xx, yy, x, fill) {
-  const points = run.map(row => [xx(vpdContourBoundary(row,rhs,threshold)),yy(row.air_temp_c)]);
+  const points = run.flatMap((row,i) => {const px=xx(vpdContourBoundary(row,rhs,threshold)),py=yy(row.air_temp_c);return i===0?[[px,py]]:[[xx(vpdContourBoundary(run[i-1],rhs,threshold)),py],[px,py]];});
   return svg("path",{d:"M"+x+" "+points[0][1]+" L"+points.map(point=>point.join(" ")).join(" L")+" L"+x+" "+points.at(-1)[1]+" Z",fill});
 }
 function mapContours(rows,rhs,xx,yy,x,w) {
-  const group=svg("g",{"data-vpd-contours":"engine-interpolated"});
+  const group=svg("g",{"data-vpd-contours":"engine-stepped"});
   // A crop target changes the assessment, not the absolute VPD scale.
   const levels=bands.map((threshold,i)=>[threshold,mapColor(i)]).reverse();
   for(const run of vpdContourRuns(rows,rhs)){
@@ -165,6 +165,7 @@ function chart(spec,entries,current){
   el.innerHTML='<h2>'+icon(spec.icon)+'<span></span></h2><div class="cv-key"><span>'+dot(blue)+'<b class="cv-latin"></b><small></small></span><span>'+dot(c)+'<b class="cv-latin"></b><small></small></span></div>';
   el.querySelector("h2 span").textContent=t(spec.label);
   el.querySelectorAll(".cv-key b").forEach((node,i)=>{node.textContent=n(i?vb:va)+" "+spec.unit;});
+  el.dataset.insideSamples=String(a.length);el.dataset.outsideSamples=String(b.length);
   const state=renderTrend(el,spec,current,a,va,minute);
   el.querySelectorAll(".cv-key small").forEach((node,i)=>{node.textContent=t(i?"outsideLabel":"inside");});
   const plot=svg("svg",{class:"cv-lineplot",viewBox:"0 0 394 158",direction:"ltr",role:"img","aria-label":t(spec.label),"font-size":"var(--ag-type-size-14px)"});
@@ -176,7 +177,7 @@ function chart(spec,entries,current){
     if(series.length>1)plot.append(svg("polyline",{"data-series":series===a?"inside":"outside",points:series.map(p=>xx(p.minute)+","+yy(p.value)).join(" "),stroke,fill:"none","stroke-width":2.9,"stroke-linejoin":"round","stroke-linecap":"round"}));
     for(const p of series){const latest=series===a&&p.minute===minute;plot.append(svg("circle",{"data-series":series===a?"inside":"outside",cx:xx(p.minute),cy:yy(p.value),r:latest?4.3:series.length===1?4.7:1.6,fill:latest?assessmentTone[state]||stroke:stroke}));}
   }
-  el.append(plot);return el;
+  const count=createElement("small");count.textContent="n = "+n(a.length)+" / "+n(b.length);el.append(plot,count);return el;
 }
 function renderMetrics(root,current,reading,physics,snapshot,chartData,day,i18n,selected,draft){
   for(const key of ["air_vpd_kpa","leaf_vpd_kpa","dewpoint_c"])display(key,physics[key]);
@@ -207,8 +208,8 @@ export function renderApprovedClimate({report,day,overviewDay=day,i18n,selected,
   status.dataset.state=state;status.textContent=t(state);
 
   renderMap(chartData,reading,i18n);
-  const scope=report?reading:draft;
-  const history=entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===scope.timestamp?.slice(0,10)&&entry.reading?.zone_id===scope.zone_id&&(entry.reading?.station_id||null)===(scope.station_id||null));
+  const scope=draft.timestamp?draft:reading;
+  const history=entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===scope.timestamp?.slice(0,10)&&String(entry.reading?.zone_id??"").trim()===String(scope.zone_id??"").trim()&&String(entry.reading?.station_id??"").trim()===String(scope.station_id??"").trim());
   q("cvCharts").replaceChildren(...specs.map(spec=>chart(spec,history,current)));
 }
 
