@@ -131,9 +131,11 @@ export function mountSolarCalendar(i18n) {
     button.disabled = input.disabled || input.readOnly;
   }
 
+  function registerDates() {
   for (const input of document.querySelectorAll('input[type="date"], input[type="datetime-local"]')) {
     const label = input.closest("label");
-    if (!label) continue;
+    if (!label || !input.id || fields.get(input.id)?.input === input) continue;
+    fields.get(input.id)?.button.remove();
     const button = document.createElement("button");
     button.type = "button";
     button.className = "solar-date-trigger";
@@ -148,6 +150,12 @@ export function mountSolarCalendar(i18n) {
     fields.set(input.id, { input, button });
     refresh();
   }
+  }
+  registerDates();
+  const dateObserver = new window.MutationObserver(records => {
+    if (records.some(record => Array.from(record.addedNodes).some(node => node.nodeType === 1 && (node.matches('input[type="date"], input[type="datetime-local"]') || node.querySelector('input[type="date"], input[type="datetime-local"]'))))) registerDates();
+  });
+  dateObserver.observe(document.body, { childList: true, subtree: true });
 
   calendar.addEventListener("click", event => {
     const move = event.target.closest("[data-month]");
