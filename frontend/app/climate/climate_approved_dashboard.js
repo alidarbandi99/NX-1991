@@ -21,6 +21,7 @@ function display(key,value){document.querySelectorAll('#climateModule [data-cl-v
 function dot(c){return '<svg class="cv-dot" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="'+c+'"/></svg>';}
 function txt(x,y,text,attrs={}){return svg("text",{x,y,"text-anchor":"middle",...attrs},text);}
 const bands=[.4,.8,1.2,1.6,2];
+const bandLegend=()=>[...bands.map((upper,i)=>[n(i?bands[i-1]:0)+"–"+n(upper),mapColor(i)]),["≥"+n(bands.at(-1)),mapColor(bands.length)]];
 
 const assessmentTone={within:"var(--ag-climate-state-good)",below:"var(--ag-climate-state-warning)",above:"var(--ag-climate-state-high)",condensation:"var(--ag-climate-state-high)"};
 function assessment(node,state,value){const resolved=Number.isFinite(value)?state||"unclassified":"missing";node.dataset.climateState=resolved;node.title=t(resolved);return resolved;}
@@ -88,8 +89,10 @@ function renderMap(chart,reading,i18n){
       const first=row?.cells[0]?.vpd_kpa,last=row?.cells.at(-1)?.vpd_kpa;
       return Number.isFinite(first)&&Number.isFinite(last)?first+(last-first)*rh/100:NaN;
     };
+    if(!lower||!upper){marker.removeAttribute("d");out.textContent=t("pending");return;}
     const f=lower===upper?0:(temp-lower.air_temp_c)/(upper.air_temp_c-lower.air_temp_c);
     const v=at(lower)+(at(upper)-at(lower))*f;
+    if(!Number.isFinite(v)){marker.removeAttribute("d");out.textContent=t("pending");return;}
     marker.setAttribute("d","M"+xx(rh)+" "+yy(temp)+" m0 -12 l12 12 -12 12 -12 -12 Z");
     out.textContent=label("trial")+" ≈ "+values(temp,rh,v);
     if(Number.isFinite(c?.vpd_kpa)&&Number.isFinite(v))
@@ -111,7 +114,7 @@ function renderMap(chart,reading,i18n){
     if(e.key==="Escape"){marker.removeAttribute("d");out.textContent="";return;}
     if(d){e.preventDefault();select(temp+d[0],rh+d[1]);}
   };
-  const legend=[["0–"+n(.4),mapColor(0)],[n(.4)+"–"+n(.8),mapColor(1)],[n(.8)+"–"+n(1.2),mapColor(2)],[n(1.2)+"–"+n(1.6),mapColor(3)],[n(1.6)+"–"+n(2),mapColor(4)],["≥"+n(2),mapColor(5)]];
+  const legend=bandLegend();
   const hasCondensation=rows.some(row=>row.cells?.at(-1)?.vpd_kpa<0);
   if(hasCondensation)legend.unshift([t("condensation"),color("axis")]);
   q("cvLegend").dataset.scale="absolute";
@@ -196,7 +199,7 @@ export function renderApprovedClimate({report,day,overviewDay=day,i18n,selected,
   const current=report;
   const reading=current?.reading||{},physics=current?.physics||{},snapshot=current?.light_snapshot;
   const chartData=current?.vpd_chart;
-  root.querySelector("[data-cv-text=map]").textContent=t(chartData?.metric==="leaf_vpd_kpa"?"map":"airMap");
+  root.querySelector("[data-cv-text=map]").textContent=t(chartData?.rows?.length&&chartData.metric==="leaf_vpd_kpa"?"map":"airMap");
   renderMetrics(root,current,reading,physics,snapshot,chartData,day,i18n,selected,draft);
   const status=q("clSource"),value=physics[chartData?.metric],target=chartData?.target_kpa;
   let state=physics.leaf_condensation_possible?"condensation":Array.isArray(target)&&Number.isFinite(value)?value<target[0]?"below_target":value>target[1]?"above_target":"within_target":"noTarget";
