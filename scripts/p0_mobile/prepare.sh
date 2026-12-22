@@ -72,12 +72,22 @@ values["UIViewControllerBasedStatusBarAppearance"] = True
 values["UIStatusBarHidden"] = False
 values["UIStatusBarStyle"] = "UIStatusBarStyleDarkContent"
 values["NSBluetoothAlwaysUsageDescription"] = "Read the explicitly selected irrigation gateway and send diagnostic receipt probes; no pump commands."
-values["NSLocationWhenInUseUsageDescription"] = "Fill the field center when you choose Use GPS in the Field Atlas."
+values["NSLocationWhenInUseUsageDescription"] = "Fill greenhouse or field coordinates only when you choose Use GPS."
 with info.open("wb") as stream:
     plistlib.dump(values, stream, sort_keys=False)
 PY
 else
   npx cap add android
+  # Google SettingsClient presents the user-confirmed system location enable dialog.
+  python3 - <<'PYCODE'
+from pathlib import Path
+import re
+gradle = Path("android/app/build.gradle")
+source = gradle.read_text(encoding="utf-8")
+source, count = re.subn(r"(?m)^dependencies\s*\{", 'dependencies {\n    implementation "com.google.android.gms:play-services-location:21.3.0"', source)
+assert count == 1, "Unexpected Android dependencies template"
+gradle.write_text(source, encoding="utf-8")
+PYCODE
   cp -R "$root/assets/android-res/." android/app/src/main/res/
   # Replace the old launcher bitmaps with resources generated from the SVG.
   test -s "$bundle/android-launcher-foreground.png"
@@ -165,3 +175,4 @@ manifest.write_text(source.replace("</manifest>", permissions + "</manifest>"), 
 PY
 fi
 npx cap sync "$platform"
+
