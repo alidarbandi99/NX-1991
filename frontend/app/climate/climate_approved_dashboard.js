@@ -28,15 +28,16 @@ function contourPath(run, rhs, threshold, xx, yy, x, fill) {
   const points = run.map(row => [xx(vpdContourBoundary(row,rhs,threshold)),yy(row.air_temp_c)]);
   return svg("path",{d:"M"+x+" "+points[0][1]+" L"+points.map(point=>point.join(" ")).join(" L")+" L"+x+" "+points.at(-1)[1]+" Z",fill});
 }
-function mapContours(rows,rhs,target,xx,yy,x,w) {
+function mapContours(rows,rhs,xx,yy,x,w) {
   const group=svg("g",{"data-vpd-contours":"engine-interpolated"});
-  const targeted=Array.isArray(target)&&target.length===2;
-  const levels=targeted?[[target[1],mapColor(2)],[target[0],mapColor(0)],[0,color("condensation")]]:
-    bands.map((threshold,i)=>[threshold,mapColor(i)]).reverse();
+  // A crop target changes the assessment, not the absolute VPD scale.
+  const levels=bands.map((threshold,i)=>[threshold,mapColor(i)]).reverse();
   for(const run of vpdContourRuns(rows,rhs)){
     const top=yy(run[0].air_temp_c),bottom=yy(run.at(-1).air_temp_c);
     group.append(svg("rect",{x,y:top,width:w,height:bottom-top,fill:mapColor(5)}));
     for(const [threshold,fill] of levels)group.append(contourPath(run,rhs,threshold,xx,yy,x,fill));
+    if(run.some(row=>row.cells.at(-1).vpd_kpa<0))
+      group.append(contourPath(run,rhs,0,xx,yy,x,"url(#cvCondensationPattern)"));
   }
   return group;
 }
@@ -52,11 +53,12 @@ function renderMap(chart,reading,i18n){
   const host=q("cvMap"),x=76,y=10,w=509,h=286;
   const root=svg("svg",{viewBox:"0 0 606 350",direction:"ltr",role:"img","aria-label":t(chart?.metric==="air_vpd_kpa"?"airMap":"map"),"font-size":"var(--ag-type-size-16px)"});
   const rows=chart?.rows||[],rhs=chart?.rh_percent||[];
-  const targeted=Array.isArray(chart?.target_kpa)&&chart.target_kpa.length===2;
   const low=Math.min(10,...rows.map(row=>row.air_temp_c)),high=Math.max(40,...rows.map(row=>row.air_temp_c));
   const xx=r=>x+(100-r)*w/100,yy=temp=>y+(temp-low)*h/(high-low);
   root.append(svg("rect",{x,y,width:w,height:h,fill:color("grid")}));
-  root.append(mapContours(rows,rhs,chart?.target_kpa,xx,yy,x,w));
+  const defs=svg("defs"),pattern=svg("pattern",{id:"cvCondensationPattern",width:10,height:10,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"});
+  pattern.append(svg("rect",{width:10,height:10,fill:color("axis")}),svg("path",{d:"M0 0V10",stroke:color("surface"),"stroke-width":4}));
+  defs.append(pattern);root.append(defs,mapContours(rows,rhs,xx,yy,x,w));
   if(!rows.length)root.append(txt(x+w/2,y+h/2,t("pending")));
   for(let temp=Math.ceil(low/5)*5;temp<=high;temp+=5)root.append(txt(64,yy(temp)+5,n(temp)+"°",{"text-anchor":"end"}));
   for(let rh=100;rh>=0;rh-=20)root.append(txt(xx(rh),319,n(rh)+"%"));
@@ -109,9 +111,15 @@ function renderMap(chart,reading,i18n){
     if(e.key==="Escape"){marker.removeAttribute("d");out.textContent="";return;}
     if(d){e.preventDefault();select(temp+d[0],rh+d[1]);}
   };
-  const legend=targeted?[[t("below_target"),mapColor(0)],[t("within_target"),mapColor(2)],[t("above_target"),mapColor(5)],[t("condensation"),color("condensation")]]:[["<"+n(.4),mapColor(0)],[n(.4)+"–"+n(.8),mapColor(1)],[n(.8)+"–"+n(1.2),mapColor(2)],[n(1.2)+"–"+n(1.6),mapColor(3)],[n(1.6)+"–"+n(2),mapColor(4)],["≥"+n(2),mapColor(5)]];
-  q("cvLegend").dataset.scale=targeted?"target":"absolute";
-  q("cvLegend").innerHTML=legend.map(([,tone])=>'<span>'+dot(tone)+'<b></b></span>').join("");
+  const legend=[["0–"+n(.4),mapColor(0)],[n(.4)+"–"+n(.8),mapColor(1)],[n(.8)+"–"+n(1.2),mapColor(2)],[n(1.2)+"–"+n(1.6),mapColor(3)],[n(1.6)+"–"+n(2),mapColor(4)],["≥"+n(2),mapColor(5)]];
+  const hasCondensation=rows.some(row=>row.cells?.at(-1)?.vpd_kpa<0);
+  if(hasCondensation)legend.unshift([t("condensation"),color("axis")]);
+  q("cvLegend").dataset.scale="absolute";
+  q("cvLegend").setAttribute("aria-label",t("map")+" · kPa");
+  q("cvLegend").innerHTML=legend.map(([,tone],i)=>{
+    const swatch=hasCondensation&&i===0?'<svg class="cv-dot" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="'+tone+'"/><path d="M2 6L6 2M4 8L8 4" stroke="'+color("surface")+'" stroke-width="1.4"/></svg>':dot(tone);
+    return '<span>'+swatch+'<b dir="auto"></b></span>';
+  }).join("");
   q("cvLegend").querySelectorAll("b").forEach((el,i)=>{el.textContent=legend[i][0];});
 }
 const specs=[
@@ -123,7 +131,7 @@ const specs=[
 function chartObservations(spec,entries,current){
   const a=climateJournalPoints(entries,spec.a).sort((a,b)=>a.minute-b.minute),b=climateJournalPoints(entries,spec.b).sort((a,b)=>a.minute-b.minute);
   const reading=current?.reading||{},light=current?.light_snapshot;
-  const va=spec.id==="light"?light?.inside?.ppfd_umol_m2_s??reading[spec.a]:reading[spec.a],vb=spec.id==="light"?light?.outside?.ppfd_umol_m2_s:reading[spec.b];
+  const va=spec.id==="light"?light?.inside?.ppfd_umol_m2_s??reading[spec.a]:reading[spec.a],vb=spec.id==="light"?light?.outside?.ppfd_umol_m2_s??reading.outside_ppfd_umol_m2_s:reading[spec.b];
   // Plot the current observation, even if it has not been recorded in the journal.
   const minute=recordedLocalMinute(reading.timestamp);
   if(Number.isFinite(minute)){
@@ -180,10 +188,10 @@ function renderMetrics(root,current,reading,physics,snapshot,chartData,day,i18n,
   const target=chartData?.target_kpa,range=selected?.profile?.[selected.period+"_air_temp_c"];
   display("target",Array.isArray(target)?target.map(n).join("–")+" kPa":range?n(range.min)+"–"+n(range.max)+" °C":null);
 }
-export function renderApprovedClimate({report,day,i18n,selected,draft}){
+export function renderApprovedClimate({report,day,overviewDay=day,i18n,selected,draft}){
   const root=q("climateV4");if(!root)return;
   document.querySelectorAll("#climateModule [data-cv-text]").forEach(el=>{el.textContent=t(el.dataset.cvText);});
-  const entries=Array.isArray(day?.entries)?day.entries:[];
+  const entries=Array.isArray(overviewDay?.entries)?overviewDay.entries:[];
 
   const current=report;
   const reading=current?.reading||{},physics=current?.physics||{},snapshot=current?.light_snapshot;
@@ -200,3 +208,4 @@ export function renderApprovedClimate({report,day,i18n,selected,draft}){
   const history=entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===scope.timestamp?.slice(0,10)&&entry.reading?.zone_id===scope.zone_id&&(entry.reading?.station_id||null)===(scope.station_id||null));
   q("cvCharts").replaceChildren(...specs.map(spec=>chart(spec,history,current)));
 }
+

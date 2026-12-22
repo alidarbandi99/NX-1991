@@ -8,8 +8,8 @@ import { renderApprovedClimate } from "./climate_approved_dashboard.js";
 const equipment = [["heating_on","heating"],["ventilation_on","vent"],["cooling_on","cooling"],["shading_on","shading"],["supplemental_light_on","supplemental"]];
 const t = key => climateText(locale(),key);
 const format = value => numberFormatter(locale(), {maximumFractionDigits:2}).format(value);
-export function renderClimateOverview(report, day, i18n, selected, draft = {}) {
-  renderApprovedClimate({report, day, i18n, selected, draft});
+export function renderClimateOverview(report, day, i18n, selected, draft = {}, overviewDay = day) {
+  renderApprovedClimate({report, day, overviewDay, i18n, selected, draft});
 }
 const readingExtras = new Set(["ppfd_umol_m2_s", "illuminance_lux", "co2_ppm", "indoor_light_spectrum"]);
 let revealFrame;
@@ -145,3 +145,4 @@ export function mountEquipment(onChange) {
   localize();
   return {localize,reset(){for(const {select} of controls)select.value="";sync();},payload(){return Object.fromEntries(controls.filter(({select})=>select.value!=="").map(({key,select})=>[key,select.value==="true"]));}};
 }
+

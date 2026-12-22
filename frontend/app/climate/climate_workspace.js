@@ -1,4 +1,4 @@
-import { formatRecordedTime } from "../civil_day.js";
+import { formatRecordedTime, validDay } from "../civil_day.js";
 import { downloadJson } from "../download.js";
 import { numberFormatter, parseAssayInput } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
@@ -84,6 +84,45 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   let cloud;
   let onlineMode = false;
   let dayReport, solar;
+  // Overview follows the active reading, never the date selected for Reports.
+  let overviewScope, overviewDay, overviewLatest, overviewRequest = 0;
+  function activeOverviewScope() {
+    return {day:q("climateTimestamp").value.slice(0,10),zone:q("climateZone").value.trim(),station:q("climateStation").value.trim()};
+  }
+  const scopeKey = ({day,zone,station})=>JSON.stringify([day,zone,station]);
+  function readingScope(reading) {
+    return reading && scopeKey({day:reading.timestamp?.slice(0,10),zone:reading.zone_id,station:reading.station_id||""});
+  }
+  function loadOverviewHistory(force=false) {
+    const scope=activeOverviewScope(),key=scopeKey(scope);
+    if(!force&&key===overviewScope)return;
+    if(key!==overviewScope){overviewDay=undefined;overviewLatest=undefined;}
+    overviewScope=key;
+    const request=++overviewRequest;
+    if(!validDay(scope.day)||!scope.zone)return;
+    void readClimateDayV1(api,scope,t("journalError")).then(async data=>{
+      if(request!==overviewRequest||key!==scopeKey(activeOverviewScope()))return;
+      overviewDay=data;
+      if(overviewLatest?.reading.timestamp!==data.entries.at(-1)?.reading.timestamp)overviewLatest=undefined;
+      refreshOverview();
+      if(!data.entries.length){overviewLatest=undefined;refreshOverview();return;}
+      // Recover a complete engine report for the most recent saved observation
+      // when the grower has no active manual reading.
+      const latest=data.entries.at(-1);
+      if(session.report?.stored && session.report.reading.timestamp===latest.reading.timestamp && readingScope(session.report.reading)===key){
+        overviewLatest=session.report;
+      }else{
+        const report=await api.postJson("/climate/manual-reading",latest.reading,t("invalid"));
+        if(request!==overviewRequest||key!==scopeKey(activeOverviewScope()))return;
+        overviewLatest={...report,stored:true};
+        refreshOverview();
+      }
+    }).catch(()=>{
+      if(request!==overviewRequest||key!==scopeKey(activeOverviewScope()))return;
+      // Keep the current valid reading and any already obtained journal rows.
+      q("cvCharts").title=t("journalError");
+    });
+  }
 
   let savedDashboardReport;
   let savedDashboardRevision = 0;
@@ -133,7 +172,12 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       if (Number.isFinite(value)) draft[key] = value;
     }
     const editing = Number.isFinite(draft.air_temp_c) || Number.isFinite(draft.rh_percent);
-    renderClimateOverview(session.report || (!editing ? savedDashboardReport : null), dayReport, i18n, selectedClimateReference(referenceBank), draft);
+    const scope=scopeKey(activeOverviewScope());
+    loadOverviewHistory();
+    const fallback=readingScope(overviewLatest?.reading)===scope?overviewLatest:null;
+    const daily=dayReport?.entries?.some(entry=>readingScope(entry.reading)===scope)?dayReport:null;
+    renderClimateOverview(session.report || (!editing ? fallback : null), daily, i18n, selectedClimateReference(referenceBank), draft, overviewDay??null);
+    if(overviewDay)q("cvCharts").removeAttribute("title");
 
     renderSimpleReport();
   };
@@ -414,6 +458,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       q("climateStatus").textContent = issues.length ? issues.join(" · ") : save ? t(data.inserted ? "readingSaved" : "alreadySaved") : "";
       if (!automatic && !q("climateDetailPanel").hidden && q("climateDetailPanel").dataset.navigationKey === origin) openOverviewDetail("report");
       if (save) {
+        loadOverviewHistory(true);
         q("climateHistoryDate").value = data.reading.timestamp.slice(0, 10);
         readingDraft?.save();
         pendingHistory=null;
@@ -573,7 +618,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     solar?.place(key);
     cloud?.place(key);
     record.hidden=consult.hidden=true;
-    if (key === "overview") { refreshOverview(); scheduleManualCalculation(); return; }
+    if (key === "overview") { refreshOverview(); loadOverviewHistory(true); scheduleManualCalculation(); return; }
     if (["readings","calculate"].includes(key)) { settings?.localize(); settings?.syncModes(); refreshOverview(); }
     if (key === "reports") {renderSimpleReport();cloud.showLocal();}
     if (key === "online") cloud.showLocal();
@@ -593,6 +638,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   function onView() {
     refreshOverview();
     scheduleManualCalculation();
+    loadOverviewHistory(true);
     void loadHistory();
   }
   q("climateDetailPanel").addEventListener("keydown",event=>{
@@ -688,3 +734,4 @@ function bindFormDraft(key, root, controls, { onFailure = () => {}, skipRestore 
 function draftFields(ids) {
   return Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
 }
+
