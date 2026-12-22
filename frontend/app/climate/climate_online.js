@@ -153,22 +153,25 @@ export function mountChat(root,i18n,local,assistant){
   const send=element("button","submitChat"),stop=element("button","stop"),clear=element("button","erase");
   const composer=element("div"),notice=element("small","sharing"),options=element("div");
   composer.className="cl-compose";composer.append(question,send,stop);
-  const {file,downloads}=assistant;
-  const install=element("button","install"),remove=element("button","removeModel");
-  downloads.querySelector("details").append(install,remove);options.className="cl-chat-options";options.append(downloads,clear);
+  const {downloads}=assistant;
+  const buttons=[...downloads.querySelectorAll("[data-model-size]")];
+  options.className="cl-chat-options";options.append(downloads,clear);
   chat.append(modes,notice,log,status,composer,options);
   root.prepend(chat);
-  let job,models,remote=false,revision=0;
-  const verified=new WeakMap();
+  let job,models,remote=false,restoring=true,activeSize=null;
+  const installed=new Map();
   function modelLabel(){
-    const selected=assistant.getFile();
     const label=downloads.querySelector("[data-model-state]");
     label.removeAttribute("data-i18n");
-    const model=verified.get(selected);
-    label.textContent=model?"Qwen3 "+model+" ✓":selected?t("modelOptions"):"";label.hidden=!selected;
-    for(const b of downloads.querySelectorAll("[data-model-size]"))b.textContent=t("autoInstall")+" Qwen3 "+b.dataset.modelSize+"B · "+(b.dataset.modelSize==="0.6"?"397 MB":"1.11 GB");
-    remove.hidden=!selected;
-    install.disabled=!file.files[0];
+    if(!installed.has(activeSize))activeSize=installed.has("1.7")?"1.7":installed.has("0.6")?"0.6":null;
+    assistant.setCached(installed.get(activeSize)??null);
+    label.textContent=activeSize?t("activeModel")+" Qwen3 "+activeSize+"B ✓":"";
+    label.hidden=!activeSize;
+    for(const b of buttons){
+      const size=b.dataset.modelSize;
+      b.textContent=(installed.has(size)?t("removeModel"):t("autoInstall"))+" Qwen3 "+size+"B · "+(size==="0.6"?"397 MB":"1.11 GB");
+      b.disabled=restoring||!!job;
+    }
   }
   const histories=[[],[]],drafts=["",""];
   const history=()=>histories[Number(remote)];
@@ -182,7 +185,7 @@ export function mountChat(root,i18n,local,assistant){
   }
   function busy(value){
     send.hidden=value;stop.hidden=!value;question.readOnly=value;
-    remove.disabled=file.disabled=value;install.disabled=value||!file.files[0];for(const b of downloads.querySelectorAll("[data-model-size]"))b.disabled=value;
+    for(const b of buttons)b.disabled=value||restoring;
   }
   function cancel(){job?.abort();job=null;busy(false);status.textContent="";}
   function switchMode(value){
@@ -191,9 +194,9 @@ export function mountChat(root,i18n,local,assistant){
     offline.setAttribute("aria-pressed",String(!remote));online.setAttribute("aria-pressed",String(remote));
     render();
   }
-  const progress=p=>{status.textContent=p===1?t("startingModel"):t("autoInstall")+" · "+Math.floor(p*100)+"%";};
+  const progress=p=>{status.textContent=p===1?t("startingModel"):t("checkingModel")+" · "+Math.floor(p*100)+"%";};
   function failed(error){
-    status.textContent=t(["wrongFile","runtime","tooLong","timeout","busy"].includes(error?.message)?error.message:remote?"unavailable":"fallback");
+    status.textContent=t(["wrongFile","runtime","tooLong","timeout","busy","incompleteModel","storageModel","downloadModel"].includes(error?.message)?error.message:remote?"unavailable":"fallback");
   }
   async function askOnline(user,signal,partial){
     const context=onlineClimateContext(assistant.context());
@@ -209,7 +212,7 @@ export function mountChat(root,i18n,local,assistant){
   }
   send.onclick=async()=>{
     const text=question.value.trim();
-    if(job||!text)return;
+    if(job||!text||(!remote&&restoring))return;
 
     const user={role:"user",content:text},task=job=new AbortController();
     const timer=setTimeout(()=>task.abort(),remote?60000:301000);
@@ -223,12 +226,11 @@ export function mountChat(root,i18n,local,assistant){
       const fallback=()=>localReply(text,i18n.getLocale(),history(),assistant.context(),key=>i18n.t("science."+key));
       let result;
       if(remote)result=await askOnline(user,task.signal,preview);
-      else if(!assistant.getFile()||/^(سلام|درود|hello|hi|hey|hallo|hola|你好|ممنون|مرسی|تشکر|thanks)[\s!?.؟]*$/iu.test(text))result=fallback();
+      else if(!assistant.getFile())result=fallback();
       else try{result=await localInference(assistant.getFile(),dialogue(text,i18n.getLocale(),history(),assistant.context()),task.signal,progress,preview);}
-      catch(error){task.signal.throwIfAborted();result=fallback();}
+      catch(error){task.signal.throwIfAborted();result=fallback();result.model+=" · "+t(error?.message==="wrongFile"?"wrongFile":"fallback");}
       if(task!==job)return;
       task.signal.throwIfAborted();
-      if(!remote&&!result.ruleBased){verified.set(assistant.getFile(),result.model);modelLabel();}
       const rows=history();
       rows.push(user,{role:"assistant",content:result.answer});
       if(rows.length>24)rows.splice(0,2);
@@ -243,53 +245,68 @@ export function mountChat(root,i18n,local,assistant){
   stop.onclick=()=>{cancel();render();};
 
   clear.onclick=()=>{cancel();releaseModel();history().length=0;question.value="";render();};
-  file.addEventListener("change",()=>{revision++;cancel();releaseModel();modelLabel();render();});
-  for(const button of downloads.querySelectorAll("[data-model-size]"))button.onclick=async()=>{
-    if(job)return;
-    const task=job=new AbortController();revision++;busy(true);
+  for(const button of buttons)button.onclick=async()=>{
+    if(job||restoring)return;
+    const size=button.dataset.modelSize, expected=Number(button.dataset.bytes);
+    const task=job=new AbortController();busy(true);
     try{
-      const response=await fetch(button.dataset.url,{signal:task.signal,credentials:"omit",referrerPolicy:"no-referrer"});
-      if(!response.ok||!response.body)throw Error("runtime");
-      const limit=1150000000,expected=Number(response.headers.get("Content-Length")),reader=response.body.getReader(),parts=[];let size=0;
-      if(expected>limit)throw Error("wrongFile");
-      try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit)throw Error("wrongFile");parts.push(value);status.textContent=t("autoInstall")+" · "+Math.round(size/1000000)+" MB";}}
+      if(installed.has(size)){
+        assistant.cancel();releaseModel();
+        try{await modelStore(null,task.signal,"qwen-"+size);}catch{throw Error("storageModel");}
+        installed.delete(size);modelLabel();status.textContent="";return;
+      }
+      status.textContent=t("autoInstall")+" · 0%";
+      let response;
+      try{response=await fetch(button.dataset.url,{signal:task.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"});}
+      catch{throw Error("downloadModel");}
+      if(!response.ok||response.status===206||!response.body)throw Error("downloadModel");
+      const length=Number(response.headers.get("Content-Length"));
+      if(length&&length!==expected)throw Error("incompleteModel");
+      const reader=response.body.getReader(),parts=[];let received=0;
+      try{
+        while(true){
+          task.signal.throwIfAborted();
+          const {done,value}=await reader.read();if(done)break;
+          received+=value.byteLength;if(received>expected)throw Error("incompleteModel");
+          parts.push(value);status.textContent=t("autoInstall")+" · "+Math.floor(received*100/expected)+"%";
+        }
+      }catch(error){if(error.message==="incompleteModel")throw error;throw Error("downloadModel");}
       finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+      if(received!==expected)throw Error("incompleteModel");
       const selected=new Blob(parts,{type:"application/octet-stream"});parts.length=0;
       const result=await localInference(selected,{install:true},task.signal,progress);
-      await modelStore(selected,task.signal);task.signal.throwIfAborted();
-      if(job!==task)return;
-      file.value="";verified.set(selected,result.model);assistant.setCached(selected);modelLabel();status.textContent="Qwen3 "+result.model+" ✓";
-    }catch(error){if(job===task)failed(error);}
-    finally{if(job===task){job=null;busy(false);}}
-  };
-  install.onclick=async()=>{
-    const selected=file.files[0];if(!selected||job)return;
-    revision++;
-    const task=job=new AbortController();busy(true);
-    try{
-      const result=await localInference(selected,{install:true},task.signal,progress);
+      if(result.model!==size+"B")throw Error("wrongFile");
       task.signal.throwIfAborted();
-      await modelStore(selected,task.signal);
+      try{await modelStore(selected,task.signal,"qwen-"+size);}catch{releaseModel();throw Error("storageModel");}
       if(job!==task)return;
-      verified.set(selected,result.model);
-      assistant.setCached(selected);modelLabel();
-      if(job===task)status.textContent="Qwen3 "+result.model+" ✓";
+      installed.set(size,selected);activeSize=size;modelLabel();
+      status.textContent=t("activeModel")+" Qwen3 "+result.model+" ✓";
     }catch(error){if(job===task)failed(error);}
-    finally{if(job===task){busy(false);job=null;}}
+    finally{if(job===task){job=null;busy(false);modelLabel();}}
   };
-  remove.onclick=async()=>{
-    if(job)return;
-    revision++;cancel();assistant.cancel();releaseModel();
-    const task=job=new AbortController();busy(true);
+  // Only previously verified, explicitly installed weights are restored; no network calls.
+  // Upgrade old single-model storage without forcing a second download.
+  async function restore(){
     try{
-      await modelStore(null,task.signal);
-      if(job!==task)return;
-      file.value="";assistant.setCached(null);modelLabel();
-    }catch{if(job===task)status.textContent=i18n.t("errors.saveFailed");}
-    finally{if(job===task){job=null;busy(false);}}
-  };
-  modelStore().then(value=>{if(!revision&&!file.files[0]&&value instanceof Blob){assistant.setCached(value);modelLabel();}})
-    .catch(()=>{remove.title=i18n.t("errors.archiveUnreadable");});
+      for(const b of buttons){
+        const size=b.dataset.modelSize,value=await modelStore(undefined,undefined,"qwen-"+size);
+        if(value instanceof Blob&&value.size===Number(b.dataset.bytes))installed.set(size,value);
+      }
+      const legacy=await modelStore();
+      if(legacy instanceof Blob){
+        const b=buttons.find(b=>legacy.size===Number(b.dataset.bytes));
+        if(b&&!installed.has(b.dataset.modelSize)){
+          const result=await localInference(legacy,{verifyOnly:true},new AbortController().signal);
+          if(result.model!==b.dataset.modelSize+"B")throw Error("wrongFile");
+          await modelStore(legacy,undefined,"qwen-"+b.dataset.modelSize);
+          installed.set(b.dataset.modelSize,legacy);
+        }
+        await modelStore(null);
+      }
+    }catch(error){status.textContent=t(error?.message==="wrongFile"?"wrongFile":"storageModel");}
+    finally{restoring=false;modelLabel();}
+  }
+  void restore();
   function localize(){modelLabel();if(job)busy(true);question.setAttribute("aria-label",t("chat"));question.placeholder=t("message");}
   function invalidate(){
     if(!remote)cancel();
@@ -300,3 +317,4 @@ export function mountChat(root,i18n,local,assistant){
   document.addEventListener("visibilitychange",()=>{if(document.hidden){cancel();releaseModel();render();}});
   return {close,invalidate,addProviders(node){local.append(node);}};
 }
+

@@ -46,7 +46,7 @@ export function dialogue(text,locale,history,snapshot){
 }
 
 // Retain a selected, verified model only on explicit opt-in. Recheck its digest on every load.
-export async function modelStore(value,signal){
+export async function modelStore(value,signal,key="qwen"){
   const db=await new Promise((resolve,reject)=>{
     const req=indexedDB.open("agrinest.climate.model.v1",1);
     req.onupgradeneeded=()=>req.result.createObjectStore("weights");
@@ -58,7 +58,7 @@ export async function modelStore(value,signal){
       signal?.throwIfAborted();
       const tx=db.transaction("weights",value===undefined?"readonly":"readwrite");
       const store=tx.objectStore("weights");
-      const req=value===undefined?store.get("qwen"):value===null?store.delete("qwen"):store.put(value,"qwen");
+      const req=value===undefined?store.get(key):value===null?store.delete(key):store.put(value,key);
       const cancel=()=>{try{tx.abort();}catch(error){if(error.name!=="InvalidStateError")throw error;}};
       signal?.addEventListener("abort",cancel,{once:true});
       const detach=()=>signal?.removeEventListener("abort",cancel);
@@ -108,3 +108,4 @@ export function localReply(text,locale,history,snapshot,label=k=>k){
   });
   return respond(output.join("\n")||m[11]);
 }
+

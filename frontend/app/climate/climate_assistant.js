@@ -37,18 +37,16 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
   const run=button("run"),stop=button("stop"),save=el("button","JSON • 24 h");
   save.type="button";save.className="btn btn--outline";
   const status=el("p"),output=el("div"),focus=el("details"),answer=el("div");
-  const file=el("input");file.type="file";file.accept=".gguf";
   const question=el("input");question.maxLength=120;question.dir="auto";
   const infer=button("focus");
   focus.append(label("summary","focus"));
   const downloads=el("div"); downloads.className="cl-model-downloads";
   const downloadState=el("small");downloadState.dataset.modelState="";downloads.append(downloadState);
-  for(const [size,mb] of [["0.6","397 MB"],["1.7","1.11 GB"]]){
+  for(const [size,mb,bytes,commit] of [["0.6","397 MB",396705472,"f2d6f9ca53a254cc379437c49e4b2eb447f779df"],["1.7","1.11 GB",1107409472,"bd59ef4c1c7af8b7ade0d473f3ab0d48b9f1d338"]]){
     const name="Qwen3-"+size+"B";
-    const b=el("button",name+" · "+mb);b.type="button";b.dataset.modelSize=size;
-    b.dataset.url="https://huggingface.co/unsloth/"+name+"-GGUF/resolve/main/"+name+"-Q4_K_M.gguf?download=true";downloads.append(b);
+    const b=el("button",name+" · "+mb);b.type="button";b.dataset.modelSize=size;b.dataset.bytes=String(bytes);
+    b.dataset.url="https://huggingface.co/unsloth/"+name+"-GGUF/resolve/"+commit+"/"+name+"-Q4_K_M.gguf?download=true";downloads.append(b);
   }
-  const manual=el("details");manual.append(label("summary","modelOptions"),file);downloads.append(manual);
   focus.append(question,infer);
   status.setAttribute("role","status");answer.setAttribute("aria-live","polite");
   const tools=el("details");
@@ -80,7 +78,6 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
     progress.parentElement.hidden=!["late","development"].includes(stage.value);
     question.placeholder=i18n.t("climate.ask.placeholder");
     question.setAttribute("aria-label",i18n.t("climate.ask.question"));
-    file.setAttribute("aria-label","Qwen3 GGUF");
   }
   function render(data,selected=null){
     const {analysis,cases,scenarios,report,water}=data;
@@ -183,7 +180,7 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
       }
       if(!withModel||!active())return;
       const request=decision(report,analysis,scenarios,question.value,cases,water);
-      const result=await localInference(file.files[0]??cached,request,current.signal,p=>{
+      const result=await localInference(cached,request,current.signal,p=>{
         if(active())status.textContent=p===1?"Qwen3 …":"SHA-256 · "+Math.floor(100*p)+"%";
       });
       if(active()){
@@ -200,12 +197,13 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
   };
   stage.onchange=()=>{clear();sync();if(!["development","late"].includes(stage.value))void analyze(false);};
   grid.oninput=field.oninput=clear;
-  file.onchange=question.oninput=()=>{cancel();answer.replaceChildren();};
+  question.oninput=()=>{cancel();answer.replaceChildren();};
   run.onclick=()=>analyze(false);infer.onclick=()=>analyze(true);stop.onclick=cancel;
   i18n.onLocaleChange(()=>{clear();sync();});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel();});
   clear();sync();
-  return {clear,sync,cancel,downloads,file,place(action){if(action==="reports")advanced.append(panel);else if(action==="online")root.prepend(panel);},getFile:()=>file.files[0]??cached,setCached:value=>{cached=value;},
+  return {clear,sync,cancel,downloads,place(action){if(action==="reports")advanced.append(panel);else if(action==="online")root.prepend(panel);},getFile:()=>cached,setCached:value=>{cached=value;},
     context:()=>{const report=getLocalReport();if(!report?.reading)return null;const fresh=snapshot&&JSON.stringify(snapshot.report.reading)===JSON.stringify(report.reading)?snapshot:{report,analysis:snapshotWindow(report,getBank(),stage.value)};return {...fresh,analysis:{...fresh.analysis,rows:fresh.analysis.rows.map(r=>({...r,label:t(r.key)}))}};},
     open(){sync();if(getLocalReport()?.reading&&!snapshot&&!controller)void analyze(false);}};
 }
+

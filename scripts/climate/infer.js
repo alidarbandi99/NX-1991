@@ -7,6 +7,7 @@ let engine,model,verifiedFile;
 self.onmessage=async ({data:{file,prompt,shorter=[],choices,chat,verifyOnly,install}})=>{
   try{
     if(file){
+    if(![396705472,1107409472].includes(file.size)){self.postMessage({error:"incompleteModel"});return;}
     const hash=sha256.create();
     for(let offset=0;offset<file.size;offset+=4194304){
       hash.update(new Uint8Array(await file.slice(offset,offset+4194304).arrayBuffer()));
@@ -24,7 +25,8 @@ self.onmessage=async ({data:{file,prompt,shorter=[],choices,chat,verifyOnly,inst
     if(verifyOnly&&!install){self.postMessage({model,verified:true});return;}
     if(!engine){
     engine=new Wllama({"single-thread/wllama.wasm":new URL("./wllama.wasm",self.location.href).href});
-    await engine.loadModel([verifiedFile],{n_ctx:chat||install?2048:1024,n_batch:64,n_threads:1});
+    try{await engine.loadModel([verifiedFile],{n_ctx:2048,n_batch:64,n_threads:1});}
+    catch{self.postMessage({error:"runtime"});return;}
     }
     if(install){self.postMessage({model,verified:true,loaded:true});return;}
     let length=(await engine.tokenize(prompt,true)).length;
@@ -53,3 +55,4 @@ self.onmessage=async ({data:{file,prompt,shorter=[],choices,chat,verifyOnly,inst
   }catch{self.postMessage({error:"fallback"});}
 
 };
+

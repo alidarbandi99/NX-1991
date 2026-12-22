@@ -82,6 +82,11 @@ const network={
  online:["Online • Free","آنلاین رایگان","Online • Gratis","En línea • Gratis","Online • Gratis","免费在线"],
  future:["ChatGPT Free","ChatGPT رایگان","ChatGPT kostenlos","ChatGPT gratis","ChatGPT gratis","ChatGPT 免费"],
  autoInstall:["Download & install","دانلود و نصب","Download & Installation","Descargar e instalar","Downloaden & installeren","下载并安装"],
+ activeModel:["Active model","مدل فعال","Aktives Modell","Modelo activo","Actief model","当前模型"],
+ checkingModel:["Verifying model","بررسی صحت فایل مدل","Modell prüfen","Verificando modelo","Model controleren","验证模型"],
+ incompleteModel:["Incomplete download. Retry manually.","دانلود ناقص است؛ دوباره دکمه دانلود را بزنید.","Download unvollständig","Descarga incompleta","Download onvolledig","下载不完整"],
+ storageModel:["Could not save/read model. Check free storage.","ذخیره یا خواندن مدل ناموفق بود؛ فضای آزاد دستگاه را بررسی کنید.","Modellspeicher prüfen","Compruebe el almacenamiento","Controleer opslagruimte","请检查存储空间"],
+ downloadModel:["Download failed. Check connection and retry manually.","دانلود ناموفق بود؛ ارتباط اینترنت را بررسی و دستی دوباره تلاش کنید.","Download fehlgeschlagen","Error de descarga","Download mislukt","下载失败"],
  startingModel:["Starting model…","در حال راه‌اندازی مدل…","Modell wird gestartet…","Iniciando modelo…","Model starten…","正在启动模型…"],
  sharing:["Online: sends the current climate values with your question.","آنلاین: مقادیر اقلیم همراه سؤال ارسال می‌شوند.","Online: Klimawerte werden mit der Frage gesendet.","En línea: se envían los valores climáticos con la pregunta.","Online: klimaatwaarden worden meegestuurd.","在线：问题会附带当前气候数值。"],
  connecting:["Finding available models…","در حال بررسی مدل‌های در دسترس…","Modellsuche…","Buscando modelos…","Modellen zoeken…","查找模型…"],
@@ -95,3 +100,4 @@ const network={
 registerMessages(Object.fromEntries(columns.map((locale,i)=>[locale,Object.fromEntries(
   Object.entries(network).map(([k,v])=>["climate.ai."+k,v[i]])
 )])),90);
+

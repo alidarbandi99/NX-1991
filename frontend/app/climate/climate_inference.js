@@ -64,7 +64,7 @@ export function localInference(file,request,signal,progress=()=>{},partial=()=>{
       if(typeof data.partial==="string"){partial(data.partial);return;}
       if(Number.isFinite(data.progress)){progress(data.progress);return;}
       if(data.error)return finish(null,data.error);
-      if(request.install)return finish(data,data.verified&&data.loaded?null:"wrongFile");
+      if(request.install)return finish(data,data.verified&&data.loaded?null:"runtime");
       if(request.verifyOnly)return finish(data,data.verified?null:"wrongFile");
       if(request.chat)return finish(data,typeof data.answer==="string"&&data.answer.trim()?null:"fallback");
       const item=request.items.find(x=>x.id===data.choice);
@@ -73,3 +73,4 @@ export function localInference(file,request,signal,progress=()=>{},partial=()=>{
     try{worker.postMessage({file:reused?undefined:file,choices:request.choices,prompt:request.prompt,shorter:request.shorter,chat:request.chat,verifyOnly:request.verifyOnly,install:request.install});}catch{stop();}
   });
 }
+
