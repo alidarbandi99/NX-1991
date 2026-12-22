@@ -245,6 +245,16 @@ export function mountChat(root,i18n,local,assistant){
   stop.onclick=()=>{cancel();render();};
 
   clear.onclick=()=>{cancel();releaseModel();history().length=0;question.value="";render();};
+  const localFiles=new Map();
+  const picker=element("input");
+  picker.type="file";picker.accept=".gguf,application/octet-stream";picker.hidden=true;downloads.append(picker);
+  let requestedSize;
+  picker.onchange=()=>{
+    const file=picker.files?.[0],size=requestedSize;picker.value="";
+    if(!file||!size)return;
+    localFiles.set(size,file);
+    buttons.find(b=>b.dataset.modelSize===size)?.click();
+  };
   for(const button of buttons)button.onclick=async()=>{
     if(job||restoring)return;
     const size=button.dataset.modelSize, expected=Number(button.dataset.bytes);
@@ -255,11 +265,13 @@ export function mountChat(root,i18n,local,assistant){
         try{await modelStore(null,task.signal,"qwen-"+size);}catch{throw Error("storageModel");}
         installed.delete(size);modelLabel();status.textContent="";return;
       }
+      let selected=localFiles.get(size);localFiles.delete(size);
+      if(!selected){
       status.textContent=t("autoInstall")+" · 0%";
       let response;
       try{response=await fetch(button.dataset.url,{signal:task.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"});}
-      catch{throw Error("downloadModel");}
-      if(!response.ok||response.status===206||!response.body)throw Error("downloadModel");
+      catch(error){task.signal.throwIfAborted();throw Object.assign(Error("downloadModel"),{detail:error.name});}
+      if(!response.ok||response.status===206||!response.body)throw Object.assign(Error("downloadModel"),{detail:"HTTP "+response.status});
       const length=Number(response.headers.get("Content-Length"));
       if(length&&length!==expected)throw Error("incompleteModel");
       const reader=response.body.getReader(),parts=[];let received=0;
@@ -273,7 +285,9 @@ export function mountChat(root,i18n,local,assistant){
       }catch(error){if(error.message==="incompleteModel")throw error;throw Error("downloadModel");}
       finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
       if(received!==expected)throw Error("incompleteModel");
-      const selected=new Blob(parts,{type:"application/octet-stream"});parts.length=0;
+      selected=new Blob(parts,{type:"application/octet-stream"});parts.length=0;
+      }
+      if(selected.size!==expected)throw Error("incompleteModel");
       const result=await localInference(selected,{install:true},task.signal,progress);
       if(result.model!==size+"B")throw Error("wrongFile");
       task.signal.throwIfAborted();
@@ -281,7 +295,12 @@ export function mountChat(root,i18n,local,assistant){
       if(job!==task)return;
       installed.set(size,selected);activeSize=size;modelLabel();
       status.textContent=t("activeModel")+" Qwen3 "+result.model+" ✓";
-    }catch(error){if(job===task)failed(error);}
+    }catch(error){if(job===task){failed(error);if(error.detail)status.textContent+=" ("+error.detail+")";
+      if(!task.signal.aborted&&!installed.has(size)&&["downloadModel","incompleteModel"].includes(error.message)){
+        const useFile=element("button");useFile.textContent=i18n.getLocale()==="fa"?"نصب از فایل موجود GGUF":"Install existing GGUF file";
+        useFile.onclick=()=>{requestedSize=size;picker.click();};status.append(document.createElement("br"),useFile);
+      }
+    }}
     finally{if(job===task){job=null;busy(false);modelLabel();}}
   };
   // Only previously verified, explicitly installed weights are restored; no network calls.
