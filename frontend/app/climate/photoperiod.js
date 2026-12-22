@@ -51,8 +51,8 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
   root.append(location);
   const rows=Array.from({length:4},(_,index)=>{
     const grid=el("div","climate-grid");
-    const date=field(grid,"date"), rise=field(grid,"rise","time"), set=field(grid,"set","time");
-    date.placeholder="YYYY/MM/DD";
+    const date=field(grid,"date","date"), rise=field(grid,"rise","time"), set=field(grid,"set","time");
+    date.id=`climatePhotoperiodDate${index+1}`;
     if(index===0) date.value=q("climateHistoryDate").value;
     if(index===0) root.append(grid);
     return {grid,date,rise,set};
