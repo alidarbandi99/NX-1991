@@ -66,7 +66,7 @@ export function preparationAcidDraftValid(settings, directLiters) {
   });
 }
 
-function renderAlkalinityBasis({canonical,w,drafts,textElement,updateIrrigationAcid}) {
+function renderAlkalinityBasis({canonical,w,drafts,textElement,updateIrrigationAcid,compact=false}) {
     const basisLabel = textElement("label", w[3]);
     const basis = document.createElement("select");
     basis.dataset.acidAlkalinityBasis = "";
@@ -74,19 +74,21 @@ function renderAlkalinityBasis({canonical,w,drafts,textElement,updateIrrigationA
     basis.value = drafts.alkalinityBasis || (canonical.value.trim() ? "mg" : "auto");
     basisLabel.append(basis);
     canonical.parentElement.before(basisLabel);
-    const meqLabel = textElement("label", w[7] + " (meq/L)");
+    const meqLabel = textElement("label", w[7] + " \u2066(meq/L)\u2069");
     const meq = document.createElement("input");
     meq.type = "text"; meq.inputMode = "decimal"; meq.className = "input-field";
     meq.dataset.acidAlkalinityMeq = "";
     if (basis.value === "meq") meq.value = drafts.alkalinityMeq ?? (canonical.value.trim() ? String(Number(canonical.value)/50.04) : "");
     meqLabel.append(meq);
     canonical.parentElement.after(meqLabel);
-    meqLabel.after(textElement("p", w[13], "hint"));
+    const autoNote=textElement("p",w[13],"hint acid-auto-note");
+    meqLabel.after(autoNote);
     function syncBasis() {
       canonical.parentElement.hidden = basis.value !== "mg";
       meqLabel.hidden = basis.value !== "meq";
       canonical.disabled = basis.value !== "mg";
       meq.disabled = basis.value !== "meq";
+      autoNote.hidden=compact && basis.value!=="auto";
     }
     function updateBasis() {
       if (basis.value === "auto") canonical.value = "";
@@ -110,23 +112,22 @@ function renderAlkalinityBasis({canonical,w,drafts,textElement,updateIrrigationA
     return {basis, meq, updateBasis};
 }
 
-export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en", sharedWaterTemperature = false, farmerPreparation = false, directLiters }) {
+export function renderStockAcidControls({ direct, settings, container: temperatureControls, preparationContainer = temperatureControls, changed, t, textElement, bank = defaultAcidBank, locale = "en", sharedWaterTemperature = false, farmerPreparation = false, farmerIrrigation = false, directLiters }) {
   const drafts=acidDrafts.get(settings)||{preparation:{}};
   acidDrafts.set(settings,drafts);
   function renderIrrigationAcidInput() {
     const w = labelsFor(locale).irrigationFormWords;
     const section = document.createElement("fieldset");
     section.className = "irrigation-acid-inline";
-    section.append(textElement("legend", t("stock.irrigationAcid")),
-      textElement("p", w[8], "hint"));
+    if(!farmerIrrigation) section.append(textElement("legend", t("stock.irrigationAcid")),textElement("p", w[8], "hint"));
     const sourceFields = addSourceEvidence(section, settings, updateIrrigationAcid, t, textElement);
     const ph = sourceFields.measured_ph;
     const canonical = sourceFields.alkalinity_mg_l_as_caco3;
     ph.parentElement.firstChild.textContent = w[1];
     ph.setAttribute("aria-label", w[1]);
-    canonical.parentElement.firstChild.textContent = w[7] + " (mg/L as CaCO₃)";
+    canonical.parentElement.firstChild.textContent = w[7] + " \u2066(mg/L as CaCO₃)\u2069";
     canonical.setAttribute("aria-label", w[7] + " (mg/L as CaCO₃)");
-    const {basis,meq,updateBasis}=renderAlkalinityBasis({canonical,w,drafts,textElement,updateIrrigationAcid});
+    const {basis,meq,updateBasis}=renderAlkalinityBasis({canonical,w,drafts,textElement,updateIrrigationAcid,compact:farmerIrrigation});
     const select = document.createElement("select");
     const saved = { ...settings.irrigation_acid, ...drafts.irrigation };
     if (sharedWaterTemperature) {
@@ -138,7 +139,9 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
     select.value = saved.chemical || "";
     select.setAttribute("aria-label", t("stock.irrigationAcid"));
     select.dataset.acidChemical = "irrigation";
-    const acidLabel=textElement('label',w[0]);acidLabel.append(select);section.insertBefore(acidLabel, section.children[2] || null);
+    const acidLabel=textElement("label",w[0]);acidLabel.append(select);
+    if(farmerIrrigation) select.options[0].textContent=labelsFor(locale).optionalWords[1];
+    section.prepend(acidLabel);
     const fields = {};
     const form = document.createElement("select");
     for (const value of ["anhydrous", "monohydrate", "solution"]) form.add(new window.Option(stockCitricFormLabel(t, value), value));
@@ -157,6 +160,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
     provenance.dataset.acidEditorKey="water_temperature_source";
     provenance.setAttribute("aria-label", t("stock.acidTemperatureSource"));
     const feedback = textElement("p", "", "hint");
+    feedback.hidden=true;
     feedback.setAttribute("aria-live", "polite");
     const presetButton = textElement("button", t("stock.iranAcidPreset"), "btn btn--outline");
     presetButton.type = "button";
@@ -192,7 +196,9 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       else delete settings.irrigation_acid;
       meq.setAttribute("aria-invalid", String(evidence.invalid.includes("alkalinity_mg_l_as_caco3")));
       for (const [key, field] of Object.entries(fields)) field.setAttribute("aria-invalid", String(parsed.invalid.includes(key)||parsed.missing.includes(key)));
+      if(missingManual) (basis.value==="meq"?meq:canonical).setAttribute("aria-invalid","true");
       feedback.textContent = stockAcidIncompleteText(t, missingManual || evidence.invalid.length || parsed.invalid.length || parsed.missing.length);
+      feedback.hidden=!feedback.textContent;
       changed();
     }
     for (const [key, title] of Object.entries({ target_ph: w[2], concentration_wt_percent: w[9], density_g_ml: w[10], water_temperature_c: w[11] })) {
@@ -202,6 +208,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       field.className = "input-field";
       field.dataset.acidField = key;
       field.value = saved[key] ?? "";
+      if(farmerIrrigation&&["water_temperature_c","density_g_ml"].includes(key))field.placeholder=labelsFor(locale).compactAcidWords[18];
       if (key === "concentration_wt_percent" && select.value === "C6H8O7" && form.value !== "solution") field.placeholder = "99.5";
       if (key === "density_g_ml" && select.value === "urea_sulfuric") field.placeholder = "1.5";
       const label = textElement("label", title);
@@ -254,7 +261,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
     provenance.addEventListener("change", updateIrrigationAcid);
     const sourceLabel = textElement("label", w[12]);
     sourceLabel.append(provenance);
-    section.append(sourceLabel, feedback, textElement("p", t("stock.acidEvidence")));
+    section.append(sourceLabel,feedback,textElement("p",farmerIrrigation?w[8]:t("stock.acidEvidence"),"hint"));
     for (const pair of [[ph.parentElement, fields.target_ph.parentElement],[fields.concentration_wt_percent.parentElement, fields.density_g_ml.parentElement],[fields.water_temperature_c.parentElement,sourceLabel]]) {
       const group = document.createElement("div");
       group.className = "acid-inline-pair";
@@ -266,12 +273,19 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       pair.hidden=true;
       pair.after(textElement("p",labelsFor(locale).sharedWaterTemperatureLabels,"hint"));
     }
+    if(farmerIrrigation){
+      // Preserve the fixed application layout, isolate each label and numeric field.
+      for(const label of section.querySelectorAll("label"))label.dir="auto";
+      for(const input of section.querySelectorAll("input"))input.dir="ltr";
+      if(locale==="fa")for(const control of section.querySelectorAll("select"))control.dir="rtl";
+    }
     temperatureControls.prepend(section);
   }
 
   function renderAcidAdviceInputs(direct) {
     const words=labelsFor(locale).optionalWords;
-    if(farmerPreparation) preparationContainer.append(textElement("p",words[0],"hint"));
+    if(farmerPreparation){preparationContainer.classList.add("farmer-preparation-acid");preparationContainer.append(textElement("p",words[0],"hint"));}
+    else preparationContainer.classList.remove("farmer-preparation-acid");
     for (const id of direct ? ["direct"] : Object.keys(settings.tanks)) {
       const section = document.createElement("fieldset");
       section.dataset.preparationAcidScope = id;
@@ -289,7 +303,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       chemical.setAttribute("aria-label", id + " · " + t("stock.waterAcidAdvice"));
       if(farmerPreparation){
         const state=direct?(settings.final_temperature??={}):settings.tanks[id];
-        const measured=textElement("label",t("stock.chemistryPh"));
+        const measured=textElement("label",labelsFor(locale).irrigationFormWords[1]);
         const ph=document.createElement("input");ph.type="text";ph.inputMode="decimal";ph.className="input-field";
         ph.value=state.chemistry_evidence?.measured_ph??"";
         ph.dataset.preparationMeasuredPh=id;
@@ -301,9 +315,11 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
         });
         measured.append(ph);section.append(measured);
       }
-      section.append(chemical,inputs);
+      if(farmerPreparation){const label=textElement("label",labelsFor(locale).irrigationFormWords[0]);label.append(chemical);section.prepend(label);section.append(inputs);chemical.dataset.preparationAcidChemical=id;}
+      else section.append(chemical,inputs);
       const fields = {};
       const feedback = textElement("p", "", "hint");
+      feedback.hidden=true;
       feedback.setAttribute("aria-live", "polite");
       function updateAdvice() {
         settings.water_acid_advice ||= {};
@@ -315,6 +331,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
         else delete settings.water_acid_advice[id];
         for (const [key, field] of Object.entries(fields)) field.setAttribute("aria-invalid", String(parsed.invalid.includes(key)||parsed.missing.includes(key)||(key==="water_liters"&&exceeds)));
         feedback.textContent = exceeds ? t("stock.acidReason.preparation_water_exceeds_volume")+" ("+raw.water_liters+" > "+limit+" L)" : stockAcidIncompleteText(t, parsed.invalid.length || parsed.missing.length);
+        feedback.hidden=!feedback.textContent;
         if(farmerPreparation) inputs.hidden=!chemical.value;
         syncCompact();
         changed();
@@ -342,10 +359,16 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       inputs.append(feedback);
       if(chemical.value&&Number.isFinite(limit)&&Number(saved.water_liters)>limit){
         fields.water_liters.setAttribute("aria-invalid","true");
-        feedback.textContent=t("stock.acidReason.preparation_water_exceeds_volume")+" ("+saved.water_liters+" > "+limit+" L)";
+        feedback.textContent=t("stock.acidReason.preparation_water_exceeds_volume")+" ("+saved.water_liters+" > "+limit+" L)";feedback.hidden=false;
       }
       if(farmerPreparation) inputs.hidden=!chemical.value;
-      syncCompact=installCompactAcidFields(section,{locale,rules:preparationFields,preparation:true});
+      if(farmerPreparation){
+        inputs.className="farmer-preparation-acid-fields";
+        for(const label of section.querySelectorAll("label"))label.dir="auto";
+        for(const input of section.querySelectorAll("input"))input.dir="ltr";
+        if(locale==="fa")chemical.dir="rtl";
+        // Chemical and assay fields are directly editable without a nested dialog.
+      }else syncCompact=installCompactAcidFields(section,{locale,rules:preparationFields,preparation:true});
       preparationContainer.append(section);
     }
   }

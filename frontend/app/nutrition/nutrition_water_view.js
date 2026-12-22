@@ -58,14 +58,15 @@ export function createNutritionWaterViews({
     for (const owner of ["soil", "tissue"]) {
       const row = node("div", "nutrition-assay-switch");
       const caption=node("span","",text(owner));
-      const segmented=node("div","nutrition-assay-segmented");
-      segmented.setAttribute("role","group");
-      segmented.setAttribute("aria-label",text(owner));
-      const off=createButton("nutrition-assay-off",t("off"));
-      const on=createButton("nutrition-assay-on",t("on"));
-      segmented.append(off,on);
-      row.append(caption,segmented);
+      const toggle=createButton("nutrition-state-switch",t("off"));
+      toggle.id=owner==="soil"?"nutritionSoilSwitch":"nutritionTissueSwitch";
+      toggle.setAttribute("role","switch");
+      toggle.setAttribute("aria-label",text(owner));
+      toggle.setAttribute("aria-checked","false");
+      row.append(caption,toggle);
       const group = node("div","nutrition-assay-file");
+      group.id=toggle.id+"File";
+      toggle.setAttribute("aria-controls",group.id);
       const file = node("input", "input-field");
       file.type = "file";
       file.accept = ".json,application/json";
@@ -76,16 +77,14 @@ export function createNutritionWaterViews({
       function setEnabled(enabled){
         group.hidden=!enabled;
         if(!enabled)file.value="";
-        off.setAttribute("aria-pressed",String(!enabled));
-        on.setAttribute("aria-pressed",String(enabled));
+        toggle.setAttribute("aria-checked",String(enabled));
+        toggle.textContent=enabled?t("on"):t("off");
         extra.hidden=Object.values(forms).every(form=>form.group.hidden);
         scope.hidden=Object.values(forms).every(form=>form.group.hidden);
         check.checked=false;
         invalidate();
       }
-      off.setAttribute("aria-pressed","true");on.setAttribute("aria-pressed","false");
-      off.addEventListener("click",()=>setEnabled(false));
-      on.addEventListener("click",()=>setEnabled(true));
+      toggle.addEventListener("click",()=>setEnabled(group.hidden));
       switchboard.append(row);fileboard.append(group);
     }
     panel.append(switchboard,fileboard);
@@ -204,7 +203,7 @@ export function createNutritionWaterViews({
       percentGroup.append(caption, draft);
       const switchGroup = node("div", "nutrition-ro-control");
       const switchCaption = node("span", "", i18n.t("water.roAnalysis"));
-      const toggle = createButton("nutrition-ro-switch");
+      const toggle = createButton("nutrition-ro-switch nutrition-state-switch");
       toggle.id = "nutritionRoSwitch";
       toggle.setAttribute("role", "switch");
       toggle.setAttribute("aria-label", i18n.t("water.measuredRo"));

@@ -1,4 +1,3 @@
-import { farmerBatchLiters } from "./farmer_stock_settings.js";
 import { irrigationEstimate } from "./irrigation_estimate.js";
 import { reportQuantity } from "./nutrition_report_format.js";
 import { byId as q } from "../element_lookup.js";
@@ -127,11 +126,14 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
     ...waterPanels,
     specialist() {
       body.append(node("p","hint",t("specialistHint")));
-      for(const [key,hint] of [["advanced","specialistSolverHint"],["chemistry","specialistChemistryHint"],["tankChemistry","specialistTankHint"],["inventory","specialistInventoryHint"],["lot","specialistLotHint"]]){
+      for(const [key,hint] of [["advanced","specialistSolverHint"],["chemistry","specialistChemistryHint"],["tankChemistry","specialistTankHint"],["inventory","specialistInventoryHint"],["lot","specialistLotHint"],["residualAcid","residualAcidHint"]]){
         const button=createButton("nutrition-choice", "",()=>open(key));
         button.append(node("strong","",t(key)),node("small","hint",t(hint)));
         body.append(button);
       }
+    },
+    residualAcid() {
+      cleanup.push(irrigation.mount(body,{residualOnly:true,standalonePage:true}));
     },
     tankChemistry() {
       body.append(node("p","hint",t("specialistTankHint")));
@@ -338,7 +340,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
       addPanelButton(t("apply"), closePanel, true);
     }
     else renderSecondaryDetail(key, revision);
-    if(["advanced","chemistry","tankChemistry","inventory","lot"].includes(key)){
+    if(["advanced","chemistry","tankChemistry","inventory","lot","residualAcid"].includes(key)){
       const back=createButton("nutrition-choice",t("specialist"),()=>open("specialist"));
       body.prepend(back);
     }
@@ -351,27 +353,42 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
     else if (key === "prepAcid") {
       renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     } else if(key==="irrigationAcid"){
-      body.append(node("p","hint",t("irrigationIntegratedHint")));
-      const volume=node("p","nutrition-notice");
-      let liters=units.liters;
-      try{liters=farmerBatchLiters(stocks.attachment,units.liters)||liters;}catch{}
-      volume.textContent=t("volume")+": "+reportQuantity(liters,"L",i18n.getLocale());
+      const volume=node("div","nutrition-acid-volume");
+      const liters=stocks.recipeBatchLiters;
+      const label=node("span","",t("volume"));
+      const quantity=node("strong","",Number.isFinite(liters)&&liters>0?reportQuantity(liters,"L",i18n.getLocale()):"—");
+      quantity.dir="ltr";
+      volume.append(label,quantity,node("small","",t("irrigationVolumeSource")));
       body.append(volume);
-      addPanelButton(t("confirmVolume"),()=>open("method"));
       renderFarmerLiquidDetail({key:"acid",stocks,transfer,cleanup,addPanelButton,t,closePanel});
-      cleanup.push(irrigation.mount(body,{residualOnly:true}));
     } else if (key === "guide") {
       renderNutritionGuide(body, i18n.getLocale(), t);
     } else if (key === "history") {
       const card = q("solverHistoryCard");
       const wasOpen = card.open;
+      const settings=card.querySelector(".nutrition-history-settings");
+      const wasSettingsOpen=settings.open;
       transfer(card);
-      card.open = true;
+      card.open=true;
+      settings.open=false;
+      settings.id="nutritionHistoryInlineSettings";
+      const bar=node("div","nutrition-history-toolbar");
+      const count=node("div","nutrition-history-total",i18n.t("history.title"));
+      transfer(q("solverHistoryCount"),count);
+      const settingsButton=createButton("btn btn--outline",i18n.t("config.settings"));
+      settingsButton.setAttribute("aria-controls",settings.id);
+      settingsButton.setAttribute("aria-expanded","false");
+      settingsButton.addEventListener("click",()=>{
+        settings.open=!settings.open;
+        settingsButton.setAttribute("aria-expanded",String(settings.open));
+      });
+      bar.append(count,settingsButton);
+      card.prepend(bar);
       const historyDetail = node("div", "nutrition-history-detail");
       body.append(historyDetail);
       cleanup.push(history.mountInlineDetail(historyDetail));
       void history.refresh();
-      cleanup.push(() => { card.open = wasOpen; });
+      cleanup.push(()=>{bar.remove();card.open=wasOpen;settings.open=wasSettingsOpen;settings.removeAttribute("id");});
     } else if (key === "report") {
       renderFarmerReport(revision);
     } else if(key==="comparison"){
@@ -445,7 +462,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
     renderDetailTitle(key, targetKey(key));
     // Rebuild computed report views from the current result so all text and
     // export callbacks use the new locale. Keep numeric draft editors intact.
-    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan", "specialist", "irrigationAcid", "tankChemistry"].includes(key)) {
+    if ([...cropKeys, "formula", "water", "ro", "waterBank", "method", "fertilizer", "overrides", "guide", "report", "comparison", "waterBreakdown", "prepPlan", "specialist", "irrigationAcid", "prepAcid", "tankChemistry", "residualAcid", "history"].includes(key)) {
       restore();
       renderDetail(key);
     }

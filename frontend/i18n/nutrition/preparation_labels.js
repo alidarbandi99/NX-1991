@@ -17,112 +17,130 @@ export const acidNames = {
 export const irrigationFormWords = {
   "fa": [
     "نوع اسید",
-    "pH اولیه آب (قبل از اسیدزنی)",
-    "pH هدف آب (بعد از اسیدزنی)",
+    "پی‌اچ اولیه آب",
+    "پی‌اچ هدف آب",
     "مبنای قلیائیت",
     "خودکار از آزمایش آب",
-    "قلیائیت کل اندازه‌گیری‌شده (mg/L as CaCO₃)",
-    "قلیائیت کل اندازه‌گیری‌شده (meq/L)",
-    "مقدار قلیائیت",
-    "بی‌کربنات و کربنات را فقط در آزمایش آب و RO وارد کنید. موتور از همان داده‌ها و درصد اختلاط استفاده می‌کند. سختی کل (TH) قلیائیت نیست. pH آب مخلوط را پیش از افزودن کود اندازه بگیرید.",
-    "غلظت وزنی اسید (%)",
-    "چگالی اسید (g/mL؛ اختیاری)",
-    "دمای آب (°C؛ اختیاری)",
+    "دستی — ⁦mg/L as CaCO₃⁩",
+    "دستی — ⁦meq/L⁩",
+    "قلیائیت کل",
+    "پی‌اچ آب مخلوط را پیش از کوددهی اندازه بگیرید.",
+    "خلوص وزنی اسید (%)",
+    "چگالی اسید ⁦(g/mL)⁩",
+    "دمای آب ⁦(°C)⁩",
     "منبع دما",
-    "بدون آنالیز واقعی RO، موتور آب RO بدون یون فرض می‌کند؛ این اندازه‌گیری نیست. برای اختلاط واقعی، آنالیز هر دو منبع یا قلیائیت کل اندازه‌گیری‌شده مخلوط را وارد کنید."
+    "بدون آزمایش RO، آب RO بدون یون فرض می‌شود؛ در صورت نیاز قلیائیت مخلوط را دستی وارد کنید."
   ],
   "en": [
     "Acid type",
-    "Initial water pH (before acid)",
-    "Target water pH (after acid)",
+    "Initial water pH",
+    "Target water pH",
     "Alkalinity basis",
-    "Automatic from water analysis",
-    "Measured total alkalinity (mg/L as CaCO₃)",
-    "Measured total alkalinity (meq/L)",
-    "Alkalinity value",
-    "Enter bicarbonate and carbonate only in water and RO analyses. The engine uses those data and the blend share. Total hardness (TH) is not alkalinity. Measure mixed-water pH before fertilizer.",
-    "Acid concentration (wt %)",
-    "Acid density (g/mL; optional)",
-    "Water temperature (°C; optional)",
+    "Auto · water analysis",
+    "Manual · mg/L as CaCO₃",
+    "Manual · meq/L",
+    "Total alkalinity",
+    "Measure mixed-water pH before fertilizer.",
+    "Acid purity (wt %)",
+    "Acid density (g/mL)",
+    "Water temperature (°C)",
     "Temperature source",
-    "Without measured RO, the model assumes ion-free RO, not a measurement. For actual blends enter both analyses or measured total alkalinity of the blend."
+    "Without measured RO, RO is assumed ion-free; enter measured blend alkalinity manually if needed."
   ],
   "de": [
     "Säuretyp",
-    "Wasser-pH vor Säurezugabe",
-    "Ziel-pH nach Säurezugabe",
+    "Wasser-pH vorab",
+    "Ziel-pH",
     "Alkalinitätsbasis",
-    "Automatisch aus Wasseranalyse",
-    "Gemessene Gesamtalkalinität (mg/L als CaCO₃)",
-    "Gemessene Gesamtalkalinität (meq/L)",
-    "Alkalinität",
-    "Hydrogencarbonat und Carbonat nur in Wasser- und RO-Analyse eingeben. Der Motor berücksichtigt den Mischanteil. Gesamthärte ist keine Alkalinität. Mischwasser-pH vor Düngung messen.",
-    "Säurekonzentration (Gew.-%)",
-    "Säuredichte (g/mL; optional)",
-    "Wassertemperatur (°C; optional)",
+    "Auto · Wasseranalyse",
+    "Manuell · mg/L als CaCO₃",
+    "Manuell · meq/L",
+    "Gesamtalkalinität",
+    "Mischwasser-pH vor Düngung messen.",
+    "Säurereinheit (Gew.-%)",
+    "Säuredichte (g/mL)",
+    "Wassertemperatur (°C)",
     "Temperaturquelle",
-    "Ohne RO-Analyse nimmt das Modell ionenfreies RO an. Beide Analysen oder gemessene Gesamtalkalinität der Mischung eingeben."
+    "Ohne RO-Analyse wird ionenfreies RO angenommen; ggf. gemessene Mischalkalinität eingeben."
   ],
   "es": [
     "Tipo de ácido",
-    "pH inicial antes del ácido",
-    "pH objetivo tras acidificar",
+    "pH inicial del agua",
+    "pH objetivo del agua",
     "Base de alcalinidad",
-    "Automática del análisis de agua",
-    "Alcalinidad total medida (mg/L como CaCO₃)",
-    "Alcalinidad total medida (meq/L)",
-    "Valor de alcalinidad",
-    "Introduzca bicarbonato y carbonato solo en análisis de agua y RO. El motor usa la proporción de mezcla. Dureza total no es alcalinidad. Mida pH antes del fertilizante.",
-    "Concentración (% en masa)",
-    "Densidad (g/mL; opcional)",
-    "Temperatura (°C; opcional)",
+    "Auto · análisis de agua",
+    "Manual · mg/L como CaCO₃",
+    "Manual · meq/L",
+    "Alcalinidad total",
+    "Mida el pH de la mezcla antes de fertilizar.",
+    "Pureza en peso (%)",
+    "Densidad (g/mL)",
+    "Temperatura (°C)",
     "Origen de temperatura",
-    "Sin análisis RO el modelo supone agua sin iones. Introduzca ambos análisis o alcalinidad total medida de la mezcla."
+    "Sin análisis de RO se supone agua sin iones; si hace falta, introduzca la alcalinidad medida de la mezcla."
   ],
   "nl": [
     "Zuurtype",
-    "Water-pH vóór zuur",
-    "Doel-pH na zuur",
+    "Water-pH vooraf",
+    "Doel-pH",
     "Alkaliniteitsbasis",
-    "Automatisch uit wateranalyse",
-    "Gemeten totale alkaliniteit (mg/L als CaCO₃)",
-    "Gemeten totale alkaliniteit (meq/L)",
-    "Alkaliniteitswaarde",
-    "Voer bicarbonaat en carbonaat alleen in bij water- en RO-analyse. De motor gebruikt het mengaandeel. Totale hardheid is geen alkaliniteit. Meet pH vóór bemesting.",
-    "Zuurconcentratie (gew. %)",
-    "Dichtheid (g/mL; optioneel)",
-    "Watertemperatuur (°C; optioneel)",
+    "Auto · wateranalyse",
+    "Handmatig · mg/L als CaCO₃",
+    "Handmatig · meq/L",
+    "Totale alkaliniteit",
+    "Meet de pH van het mengwater vóór bemesting.",
+    "Zuiverheid (gew. %)",
+    "Dichtheid (g/mL)",
+    "Watertemperatuur (°C)",
     "Temperatuurbron",
-    "Zonder RO-analyse neemt het model ionenvrij RO aan. Voer beide analyses of gemeten totale alkaliniteit van het mengsel in."
+    "Zonder RO-analyse wordt ionenvrij RO aangenomen; voer zo nodig gemeten mengalkaliniteit in."
   ],
   "zh": [
     "酸类型",
-    "加酸前水 pH",
-    "加酸后目标 pH",
+    "初始水 pH",
+    "目标水 pH",
     "碱度依据",
-    "自动使用水质分析",
-    "实测总碱度（mg/L，以 CaCO₃ 计）",
-    "实测总碱度（meq/L）",
-    "碱度数值",
-    "仅在原水和 RO 分析中填写碳酸氢根及碳酸根。引擎按混合比例计算。总硬度不是碱度。施肥前测量混合水 pH。",
-    "酸浓度（质量百分比）",
-    "酸密度（g/mL，可选）",
-    "水温（°C，可选）",
+    "自动 · 水质分析",
+    "手动 · mg/L（CaCO₃）",
+    "手动 · meq/L",
+    "总碱度",
+    "施肥前测量混合水 pH。",
+    "酸纯度（质量%）",
+    "酸密度（g/mL）",
+    "水温（°C）",
     "温度来源",
-    "未启用 RO 实测时模型假定无离子 RO 水。实际混合应输入两种水的分析或实测混合水总碱度。"
+    "无 RO 实测时假定 RO 无离子；需要时手动输入混合水实测碱度。"
   ]
 };
 
 export const sharedWaterTemperatureLabels = {fa:"دمای آب از فرم «آزمایش آب» خوانده می‌شود؛ نیازی به ورود دوباره نیست.",en:"Water temperature is read from the Water analysis form; no repeat entry is needed.",de:"Wassertemperatur wird aus dem Wasseranalyseformular übernommen.",es:"La temperatura se toma del formulario de análisis del agua.",nl:"Watertemperatuur komt uit het wateranalyseformulier.",zh:"水温读取自水分析表单，无需重复录入。"};
 
 export const optionalWords = {
-      fa:["اختیاری؛ فقط برای مخزنی که نیاز به اسید دارد نوع اسید را انتخاب کنید. حجم واقعی آب پیش از کود و قلیائیت اندازه‌گیری‌شده همان آب را وارد کنید. قلیائیت مطلوب، pH هدف نیست؛ pH را پس از آماده‌سازی اندازه بگیرید.","بدون اسید"],
-      en:["Optional: select acid only for tanks that need treatment. Enter actual water volume before fertilizer and measured alkalinity of that water. Residual alkalinity is not target pH; measure pH after preparation.","No acid"],
-      de:["Optional: Säure nur für behandlungsbedürftige Behälter wählen. Tatsächliches Wasservolumen und gemessene Alkalinität eingeben. Restalkalinität ist kein Ziel-pH; pH nach Herstellung messen.","Keine Säure"],
-      es:["Opcional: elija ácido solo en tanques que lo necesiten. Introduzca volumen real y alcalinidad medida del agua. La alcalinidad residual no es el pH objetivo; mida el pH después de preparar.","Sin ácido"],
-      nl:["Optioneel: kies zuur alleen voor tanks die behandeling nodig hebben. Voer het werkelijke watervolume en gemeten alkaliniteit in. Restalkaliniteit is geen doel-pH; meet pH na bereiding.","Geen zuur"],
-      zh:["可选：仅为需要处理的储罐选择酸。填写加肥前实际水量及实测碱度。剩余碱度不是目标 pH；配制后测量 pH。","不加酸"],
-    };
+  "fa": [
+    "حجم واقعی آب پیش از کوددهی را وارد کنید؛ قلیائیت باقیمانده پی‌اچ هدف نیست.",
+    "بدون اسید"
+  ],
+  "en": [
+    "Enter actual water before fertilizer; remaining alkalinity is not target pH.",
+    "No acid"
+  ],
+  "de": [
+    "Tatsächliches Ansatzwasser eingeben; Restalkalinität ist kein Ziel-pH.",
+    "Keine Säure"
+  ],
+  "es": [
+    "Indique el agua real antes del fertilizante; la alcalinidad residual no es el pH objetivo.",
+    "Sin ácido"
+  ],
+  "nl": [
+    "Vul werkelijk water vóór bemesting in; restalkaliniteit is geen doel-pH.",
+    "Geen zuur"
+  ],
+  "zh": [
+    "填写施肥前实际水量；剩余碱度并非目标 pH。",
+    "不加酸"
+  ]
+};
 
 export const scopeLabels = {
         en: ["Direct solution water", "Tank"], fa: ["آب محلول مستقیم", "مخزن"],

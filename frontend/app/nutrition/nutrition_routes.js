@@ -7,7 +7,7 @@ const banks = new Set(["waterBank", "formula", "fertilizer", "crop"]);
 const popups = new Set(["cultivation", "substrates", "stage", "prepAcid", "irrigationAcid", "method", "prepPlan"]);
 const pages = new Set([
   "guide", "water", "ro", "targets", "report", "history", "comparison", "inventory",
-  "chemistry", "lot", "economics", "overrides", "advanced", "waterBreakdown", "nutrientLimits", "newFertilizer", "specialist", "tankChemistry",
+  "chemistry", "lot", "economics", "overrides", "advanced", "waterBreakdown", "nutrientLimits", "newFertilizer", "specialist", "tankChemistry", "residualAcid",
 ]);
 const aliases = new Map([
   ["tankSettings", "method"],

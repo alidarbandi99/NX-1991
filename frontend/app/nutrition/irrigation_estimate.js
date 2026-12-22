@@ -25,9 +25,10 @@ export function irrigationEstimate(water,i18n) {
       t("waterAcidScope"),i18n.t("stock.acidSafety")
     ]};
   }
-  function mount(parent,{residualOnly=false}={}){
-    const box=node("details","nutrition-report-section water-acid-estimate");
-    box.append(node("summary","",residualOnly?i18n.t("stock.acidResidualAlkalinity")+" · "+i18n.t("nutritionWorkspace.calculate"):t("waterAcidTotal")),node("p","hint",t("waterAcidScope")));
+  function mount(parent,{residualOnly=false,standalonePage=false}={}){
+    const box=node(standalonePage?"section":"details","nutrition-report-section water-acid-estimate");
+    if(!standalonePage)box.append(node("summary","",residualOnly?i18n.t("stock.acidResidualAlkalinity")+" · "+i18n.t("nutritionWorkspace.calculate"):t("waterAcidTotal")));
+    box.append(node("p","hint",t("waterAcidScope")));
     const fields=node("div","irrigation-estimate-fields");
     const output=node("output"),run=node("button","btn btn--outline",i18n.t("nutritionWorkspace.calculate"));
     run.type="button";output.setAttribute("role","status");
@@ -48,7 +49,7 @@ export function irrigationEstimate(water,i18n) {
     };
     const keys=["chemical","volume","measured_ph","target_ph","alkalinity","concentration","density","temperature","initial","residual"];
     const labels=t("waterAcidFields").split("|");
-    labels.push(i18n.t("stock.acidPreparationAlkalinity")+" (meq/L)",i18n.t("stock.acidResidualAlkalinity")+" (meq/L)");
+    labels.push(i18n.t("stock.acidPreparationAlkalinity"),i18n.t("stock.acidResidualAlkalinity"));
     function updateMode(){
       const residual=method.value==="residual";
       sourceLabel.hidden=residual;
@@ -60,6 +61,7 @@ export function irrigationEstimate(water,i18n) {
     method.onchange=()=>{draft.method=method.value;review=null;revision++;output.replaceChildren();run.disabled=false;updateMode();};
     keys.forEach((key,i)=>{
       const label=node("label","",labels[i]);
+      label.dir="auto";
       const input=node(i?"input":"select","input-field");
       if(!i){
         input.append(new Option("—",""));

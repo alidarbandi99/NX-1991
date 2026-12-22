@@ -2490,10 +2490,6 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 #nutritionDetailBody .nutrition-assay-switchboard {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
 #nutritionDetailBody .nutrition-assay-switch {display:grid;gap:.2rem;min-width:0}
 #nutritionDetailBody .nutrition-assay-switch>span {font-weight:600}
-#nutritionDetailBody .nutrition-assay-segmented {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;border:1px solid var(--ag-border);border-radius:.55rem;background:var(--ag-input);padding:2px;direction:ltr}
-#nutritionDetailBody .nutrition-assay-segmented button {padding:.2rem .12rem;min-height:44px;min-width:0;font-size:var(--ag-type-size-d75rem);background:transparent;color:var(--ag-muted);border:1px solid transparent;border-radius:.38rem}
-#nutritionDetailBody .nutrition-assay-off[aria-pressed="true"] {background:var(--ag-danger-soft);border-color:var(--ag-danger);color:var(--ag-danger);font-weight:700}
-#nutritionDetailBody .nutrition-assay-on[aria-pressed="true"] {background:var(--ag-active);border-color:var(--ag-green);color:var(--ag-green);font-weight:700}
 #nutritionDetailBody .nutrition-assay-files:has(>div:not([hidden])) {display:grid;gap:.3rem}
 #nutritionDetailBody .nutrition-compact-water-temperature {margin:0;padding:0;border:0;background:transparent}
 #nutritionDetailBody .nutrition-compact-water-temperature .nutrition-temperature-primary {display:grid;grid-template-columns:minmax(0,1fr) minmax(7.5rem,42%);align-items:center;font-size:var(--ag-type-size-d78rem);gap:.35rem}
@@ -2519,3 +2515,75 @@ html[data-ui-layout="mobile"] #nutritionDesktopSettings {
 #nutritionDetailPanel[data-navigation-key="fertilizer"] #solverAllowedFertilizers .solver-picker-row {color:var(--ag-text);box-shadow:none}
 #nutritionDetailPanel[data-navigation-key="fertilizer"] #solverAllowedFertilizers [aria-selected="true"] {background:color-mix(in srgb,var(--ag-cyan) 10%,var(--ag-surface));border-inline-start-color:var(--ag-cyan);color:var(--ag-text)}
 #nutritionDetailPanel[data-navigation-key="fertilizer"] #solverAllowedFertilizers [aria-selected="true"] .nutrition-fertilizer-name::after {color:var(--ag-cyan)}
+
+/* Farmer acid: one form, aligned controls and read-only recipe capacity. */
+#nutritionDetailBody .nutrition-acid-volume {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .6rem;
+  align-items:center;padding:.65rem .8rem;border:1px solid var(--ag-border);
+  border-radius:.65rem;background:var(--ag-surface);font-variant-numeric:tabular-nums;
+}
+#nutritionDetailBody .nutrition-acid-volume strong {color:var(--nutrition-accent,var(--ag-nutrition));white-space:nowrap}
+#nutritionDetailBody .nutrition-acid-volume small {grid-column:1/-1;color:var(--ag-muted);font-size:var(--ag-type-size-d78rem)}
+#nutritionDetailPanel:is([data-navigation-key="irrigationAcid"],[data-navigation-key="prepAcid"]) #nutritionDetailBody {
+  display:grid;gap:.6rem;align-content:start;
+}
+#nutritionDetailPanel:is([data-navigation-key="irrigationAcid"],[data-navigation-key="prepAcid"]) #nutritionDetailBody > * {margin:0}
+#nutritionDetailPanel:is([data-navigation-key="irrigationAcid"],[data-navigation-key="prepAcid"]) #nutritionDetailBody .stock-form-section {padding:0}
+#nutritionDetailPanel:is([data-navigation-key="irrigationAcid"],[data-navigation-key="prepAcid"]) #nutritionDetailBody .stock-form-section fieldset {padding:.35rem 0;margin:0}
+#nutritionDetailPanel:is([data-navigation-key="irrigationAcid"],[data-navigation-key="prepAcid"]) #nutritionDetailBody .stock-form-section .hint {
+  margin:0;padding:0;font-size:var(--ag-type-size-d78rem);line-height:1.45;color:var(--ag-muted);
+}
+#nutritionDetailBody .irrigation-acid-inline {gap:.5rem}
+#nutritionDetailBody .irrigation-acid-inline .acid-inline-pair {align-items:stretch}
+#nutritionDetailBody :is(.irrigation-acid-inline,.farmer-preparation-acid) label {
+  display:flex;flex-direction:column;justify-content:space-between;gap:.25rem;
+  margin:0;min-width:0;text-align:start;unicode-bidi:isolate;font-size:var(--ag-type-size-d84rem);
+}
+#nutritionDetailBody :is(.irrigation-acid-inline,.farmer-preparation-acid) :is(input,select) {
+  width:100%;min-width:0;max-width:100%;min-height:44px;margin:0;padding:.4rem .45rem;
+  border:1px solid var(--ag-border);border-radius:.5rem;background:var(--ag-surface);
+}
+#nutritionDetailBody :is(.irrigation-acid-inline,.farmer-preparation-acid) input {direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
+#nutritionDetailBody :is(.irrigation-acid-inline,.farmer-preparation-acid) [aria-invalid="true"] {border-color:var(--ag-danger)}
+#nutritionDetailBody :is(.irrigation-acid-inline,.farmer-preparation-acid) [hidden] {display:none !important}
+#nutritionDetailBody .farmer-preparation-acid {display:grid;gap:.6rem}
+#nutritionDetailPanel[data-navigation-key="prepAcid"] #nutritionDetailBody .farmer-preparation-acid > fieldset {
+  display:grid;gap:.5rem;border:1px solid var(--ag-border);border-radius:.65rem;padding:.6rem;
+}
+#nutritionDetailBody .farmer-preparation-acid-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#nutritionDetailBody .farmer-preparation-acid-fields .hint {grid-column:1/-1}
+#nutritionDetailPanel:is([data-navigation-key="irrigationAcid"],[data-navigation-key="prepAcid"]) #nutritionDetailBody > .btn--solver-primary {width:100%;margin:0}
+
+/* Same explicit on/off state for the two disposable file previews and RO analysis. */
+#nutritionDetailBody .nutrition-state-switch {
+  display:flex;align-items:center;justify-content:center;inline-size:100%;min-block-size:44px;
+  padding:.35rem .55rem;border:1px solid var(--ag-danger);border-radius:.5rem;
+  color:var(--ag-danger);background:color-mix(in srgb,var(--ag-danger) 28%,var(--ag-surface));
+  font-size:var(--ag-type-size-d84rem);font-weight:var(--ag-type-weight-700);cursor:pointer;
+}
+#nutritionDetailBody .nutrition-state-switch[aria-checked="true"] {
+  border-color:var(--ag-green);color:var(--ag-green);
+  background:color-mix(in srgb,var(--ag-green) 28%,var(--ag-surface));
+}
+#nutritionDetailBody .nutrition-state-switch:focus-visible {outline:2px solid var(--ag-focus);outline-offset:2px}
+#nutritionDetailBody .nutrition-assay-switch {gap:.35rem}
+#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryCard > summary,
+#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryCard > .nutrition-history-settings > summary,
+#nutritionDetailPanel[data-navigation-key="history"] #solverHistoryCard > .nutrition-history-settings:not([open]) {display:none}
+#nutritionDetailPanel[data-navigation-key="history"] .nutrition-history-toolbar {
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem;
+}
+#nutritionDetailPanel[data-navigation-key="history"] .nutrition-history-total {
+  display:flex;align-items:center;gap:.45rem;min-width:0;font-weight:var(--ag-type-weight-650);
+}
+#nutritionDetailPanel[data-navigation-key="history"] .nutrition-history-toolbar button[aria-expanded="true"] {
+  border-color:var(--nutrition-accent,var(--ag-nutrition));background:var(--ag-active);
+}
+#nutritionDetailPanel[data-navigation-key="history"] .nutrition-history-settings[open] {
+  display:grid;gap:.65rem;padding:.7rem;border:1px solid var(--ag-border);border-radius:.65rem;
+  margin-block:.5rem .8rem;background:var(--ag-surface-soft);
+}
+#nutritionDetailPanel[data-navigation-key="history"] .nutrition-history-settings label {display:grid;gap:.35rem;text-align:start}
+#nutritionDetailPanel[data-navigation-key="history"] .nutrition-history-settings input {width:100%;min-width:0;margin:0;text-align:center;direction:ltr}
+#nutritionDetailPanel[data-navigation-key="history"] .nutrition-history-settings button {width:100%;margin:0}
+#nutritionDetailPanel[data-navigation-key="history"] .nutrition-history-settings #solverHistorySettingsStatus:empty {display:none}

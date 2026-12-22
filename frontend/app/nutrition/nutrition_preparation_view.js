@@ -85,10 +85,18 @@ export function renderMethodDetail({ q, node, units, i18n, body, stocks, transfe
 export function renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel }) {
   cleanup.push(stocks.mountFarmerLiquidView(key));
   for (const element of stocks.manualSetupNodes(key)) transfer(element);
-  addPanelButton(t("apply"),()=>{
+  const action=addPanelButton(t("apply"),()=>{
     try{void stocks.attachment;closePanel();}
-    catch{const first=document.querySelector('[aria-invalid="true"]');
+    catch{
+      const first=[...action.parentElement.querySelectorAll('[aria-invalid="true"]')].find(element=>element.getClientRects().length&&!element.disabled);
       if(first){first.scrollIntoView({block:"center"});first.focus();}
+      feedback.hidden=false;
     }
   },true);
+  const feedback=document.createElement("p");
+  feedback.className="hint";
+  feedback.textContent=t("invalidAcidSettings");
+  feedback.setAttribute("role","status");
+  feedback.hidden=true;
+  action.before(feedback);
 }
