@@ -64,6 +64,8 @@ class SolarRequest(StrictModel):
             dates = sorted(date.fromisoformat(r.day) for r in self.days)
             if (dates[-1]-dates[0]).days != len(dates)-1 or not self.crop or not self.zone.strip():
                 raise ValueError("Measured biomass requires consecutive days, a crop and a zone")
+        if self.curve is not None and not (self.crop or "").strip():
+            raise ValueError("A calibrated leaf response requires a selected crop")
         if self.crop == "pineapple" and self.curve is not None:
             raise ValueError("CAM requires a separate gas exchange model")
         if len({row.day for row in self.days}) != len(self.days):
@@ -181,6 +183,8 @@ def analyze_solar_day(request, row, entries):
         r = entry["reading"]
         if request.dry_gain_g_m2 is not None and r.get("crop") != request.crop:
             raise ValueError("Biomass and observations must refer to the same crop")
+        if request.curve is not None and r.get("crop") != request.crop:
+            raise ValueError("Leaf calibration and observations must refer to the same crop")
         stamp = datetime.fromisoformat(r["timestamp"].replace("Z", "+00:00"))
         offset = stamp.utcoffset()
         if stamp.date() != day or offset is None:
@@ -248,3 +252,4 @@ def analyze_solar_day(request, row, entries):
             "counts": {key: len(values) for key, values in temperatures.items()},
             "light": light, "points": response, "crop_reference": reference,
             "minimum_percent": 100*dli/reference["min"] if dli is not None and reference and reference["min"] > 0 else None}
+

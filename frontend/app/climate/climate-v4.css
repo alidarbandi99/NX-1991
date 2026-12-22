@@ -1450,3 +1450,25 @@ dialog#climateQuickEdit {height:auto!important;min-height:0!important;max-height
 #climateDetailPanel .cs-target-range [hidden] {display:none!important;}
 
 #climateCloudForm .cl-ai-modes button:last-child {opacity:1;}
+
+
+/* Light selectors are equally sized in each column; text wraps above controls. */
+#climateDetailPanel .cs-light-pair {align-content:start;min-width:0;}
+#climateDetailPanel .cs-light-mode {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(2.65em,auto) auto;gap:.25rem;align-items:end;min-width:0;}
+#climateDetailPanel .cs-light-mode > span {line-height:1.3;align-self:start;overflow-wrap:anywhere;}
+#climateDetailPanel .cs-light-mode select {width:100%;min-width:0;}
+#climateDetailPanel .cs-light-help {grid-column:1/-1;color:var(--ag-climate-page-sub);font-size:var(--ag-type-size-d78rem);line-height:1.5;}
+#climateDetailPanel .cs-light-pair > label > .cs-unit {display:none;}
+#climateDetailPanel .cs-solar-card {display:grid;gap:.55rem;}
+#climateDetailPanel .cs-solar-card h3 {margin:0;}
+#climateDetailPanel .cs-solar-location {display:grid;gap:.5rem;}
+#climateDetailPanel .cs-solar-location .climate-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
+#climateDetailPanel .cs-solar-location .climate-grid > label:last-child {grid-column:1/-1;}
+#climateDetailPanel .cs-solar-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;}
+#climateDetailPanel .cs-solar-advanced {display:grid;gap:.65rem;}
+#climateDetailPanel .cs-solar-advanced > button {width:100%;min-height:44px;}
+#climateDetailPanel .cs-solar-advanced-content {display:grid;gap:.55rem;}
+#climateDetailPanel .cs-solar-advanced-content .climate-grid {grid-template-columns:minmax(0,1fr);}
+#climateDetailPanel .cs-solar-advanced-content p {margin:0;line-height:1.55;}
+#climateDetailPanel .cs-solar-advanced-content small {display:block;color:var(--ag-climate-page-sub);line-height:1.5;}
+#climateDetailPanel .cs-solar-location p {margin:0;line-height:1.5;}

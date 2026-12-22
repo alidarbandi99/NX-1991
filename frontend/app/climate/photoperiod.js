@@ -32,6 +32,7 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
   function field(parent,key,type="text") {
     const wrap=el("label"), input=el("input");
     input.type=type;
+    if(["lat","lon","offset","alpha","gross","dark","dryGain"].includes(key))input.inputMode="decimal";
     input.dir="ltr";
     wrap.append(label("span",key),input);
     parent.append(wrap);
@@ -40,7 +41,14 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
   const position=el("div","climate-grid");
   const lat=field(position,"lat"), lon=field(position,"lon"), offset=field(position,"offset");
   offset.value=String(-new Date().getTimezoneOffset()/60);
-  root.append(label("h3","title"),label("p","help"),position);
+  const offsetMode=el("input");offsetMode.type="hidden";offsetMode.value="auto";
+  root.append(label("h3","title"),label("p","help"));
+  const location=el("section","cs-solar-location"),locationActions=el("div","cs-solar-actions");
+  const gps=label("button","gps"),deviceTime=label("button","deviceTime"),locationStatus=el("p");
+  gps.type=deviceTime.type="button";locationStatus.setAttribute("role","status");
+  locationActions.append(gps,deviceTime);
+  location.append(label("p","locationHelp"),locationActions,position,offsetMode,locationStatus);
+  root.append(location);
   const rows=Array.from({length:4},(_,index)=>{
     const grid=el("div","climate-grid");
     const date=field(grid,"date"), rise=field(grid,"rise","time"), set=field(grid,"set","time");
@@ -51,14 +59,21 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
   });
   const more=el("details");
   more.append(label("summary","more"),...rows.slice(1).map(row=>row.grid));
-  const calibration=el("details"), curveGrid=el("div","climate-grid");
+  const calibration=el("section"), curveGrid=el("div","climate-grid");
   const alpha=field(curveGrid,"alpha"), gross=field(curveGrid,"gross"), dark=field(curveGrid,"dark"), source=field(curveGrid,"source");
   source.dir="auto";
-  calibration.append(label("summary","curve"),label("p","limits"),curveGrid);
-  const settings=el("details","climate-card");
-  settings.append(label("summary","title"),label("p","help"));
+  for(const [input,key] of [[alpha,"alphaHelp"],[gross,"grossHelp"],[dark,"darkHelp"],[source,"sourceHelp"]])
+    input.closest("label").append(label("small",key));
+  calibration.append(label("h4","curve"),label("p","limits"),curveGrid);
+  const advanced=el("section","cs-solar-advanced"),advancedButton=label("button","advanced"),advancedContent=el("div","cs-solar-advanced-content");
+  advancedButton.type="button";advancedContent.id="climateSolarAdvancedContent";advancedContent.hidden=true;
+  advancedButton.setAttribute("aria-controls",advancedContent.id);advancedButton.setAttribute("aria-expanded","false");
+  advancedButton.onclick=()=>{advancedContent.hidden=!advancedContent.hidden;advancedButton.setAttribute("aria-expanded",String(!advancedContent.hidden));};
+  advancedContent.append(calibration);advanced.append(advancedButton,advancedContent);
+  const settings=el("section","climate-card cs-solar-card");
+  settings.append(label("h3","title"));
   q("climateExtraFields").append(settings);
-  const fields={solarLatitude:lat,solarLongitude:lon,solarAlpha:alpha,solarGross:gross,solarDark:dark,solarReference:source};
+  const fields={solarLatitude:lat,solarLongitude:lon,solarUtcOffset:offset,solarUtcMode:offsetMode,solarAlpha:alpha,solarGross:gross,solarDark:dark,solarReference:source};
   const cropId=el("input");
   cropId.type="hidden";
   calibration.append(cropId);
@@ -73,7 +88,7 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
   q("climateExpertCrop").addEventListener("change",resetCurve);
   function curveFor(selected){
     if(!curveInputs.some(input=>input.value.trim()))return null;
-    if(selected!==cropId.value||selected==="pineapple")throw new RangeError("crop");
+    if(!selected||selected!==cropId.value||selected==="pineapple")throw new RangeError("crop");
     const a=number(alpha),g=number(gross),d=number(dark);
     if(!(a>0&&a<=1&&g>0&&g<=1000&&Number.isFinite(d)&&d>=0&&d<g&&source.value.trim()&&source.value.trim().length<=300))
       throw new RangeError("curve");
@@ -91,11 +106,13 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
     return options;
   }
   function place(action){
+    if(offsetMode.value==="auto")offset.value=String(deviceOffset());
+    settings.hidden=!["readings","calculate"].includes(action);
     if(["readings","calculate"].includes(action)){
-      settings.append(position,calibration);
+      settings.append(location,advanced);
     }else if(action==="history"){
-      rows[0].grid.before(position);
-      productivity.before(calibration);
+      rows[0].grid.before(location);
+      actions.before(advanced);
     }
   }
   const run=label("button","run"), print=label("button","print"), save=label("button","save");
@@ -103,10 +120,45 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
   status.setAttribute("role","status");
   for(const button of [run,print,save])button.type="button";
   actions.append(run,print,save);
-  const productivity=el("details");
-  productivity.append(label("summary","efficiency"),label("p","massHelp"));
+  const productivity=el("section");
+  productivity.append(label("h4","efficiency"),label("p","massHelp"));
   const gain=field(productivity,"dryGain");
-  root.append(more,calibration,productivity,actions,status,output);
+  for(const row of rows)row.date.addEventListener("change",()=>{gain.value="";if(offsetMode.value==="auto")offset.value=String(deviceOffset());});
+  advancedContent.append(productivity);root.append(more,advanced,actions,status,output);
+  // Device offset is evaluated for the requested civil date (DST may differ).
+  function deviceOffset(){
+    let day;
+    try{day=journalDate(q("climateDetailPanel").dataset.navigationKey==="history"?rows[0].date.value:q("climateTimestamp").value.slice(0,10));}catch{day=null;}
+    const date=day?new Date(day+"T12:00:00"):new Date();
+    return -date.getTimezoneOffset()/60;
+  }
+  let settingAutomaticOffset=false;
+  offset.addEventListener("input",()=>{if(!settingAutomaticOffset)offsetMode.value="manual";});
+  function useDeviceOffset(){
+    offsetMode.value="auto";settingAutomaticOffset=true;
+    try{updateField(offset,deviceOffset());}finally{settingAutomaticOffset=false;}
+  }
+  function updateField(input,value){
+    input.value=String(value);input.dispatchEvent(new Event("input",{bubbles:true}));
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+  }
+  let locationTicket=0;
+  for(const input of [lat,lon])input.addEventListener("input",()=>{locationTicket++;gps.disabled=false;locationStatus.textContent="";});
+  deviceTime.onclick=()=>{useDeviceOffset();locationStatus.textContent=text("deviceTimeSet");};
+  gps.onclick=()=>{
+    if(!globalThis.navigator?.geolocation){locationStatus.textContent=text("gpsUnavailable");return;}
+    const ticket=++locationTicket;gps.disabled=true;locationStatus.textContent=text("gpsWaiting");
+    const fail=()=>{if(ticket===locationTicket){gps.disabled=false;locationStatus.textContent=text("gpsUnavailable");}};
+    try{navigator.geolocation.getCurrentPosition(({coords})=>{
+      if(ticket!==locationTicket)return;
+      const {latitude,longitude}=coords;
+      if(!Number.isFinite(latitude)||Math.abs(latitude)>=90||!Number.isFinite(longitude)||Math.abs(longitude)>180){fail();return;}
+      updateField(lat,Number(latitude.toFixed(5)));updateField(lon,Number(longitude.toFixed(5)));
+      useDeviceOffset();gps.disabled=false;locationStatus.textContent=text("gpsSet");
+    },fail,{enableHighAccuracy:true,timeout:15000,maximumAge:0});}catch{fail();}
+  };
+  // Mount the same real controls in settings; Reports reuses them without copies.
+  place("readings");
   let report=null, revision=0;
   function clear() {
     revision++;
@@ -207,6 +259,11 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
         day:journalDate(r.date.value),sunrise_min:minutes(r.rise),sunset_min:minutes(r.set),
       }));
       const curve=curveFor(crop());
+      if(offsetMode.value==="auto"){
+        const offsets=new Set(days.filter(row=>row.sunrise_min==null).map(row=>-new Date(row.day+"T12:00:00").getTimezoneOffset()/60));
+        if(offsets.size>1)throw new RangeError("mixed UTC offsets");
+        if(offsets.size===1)offset.value=String([...offsets][0]);
+      }
       const hours=number(offset);
       const result=await api.postJson("/climate/photoperiod/v1",{
         days,dry_gain_g_m2:number(gain),latitude:number(lat),longitude:number(lon),utc_minutes:hours==null?null:hours*60,
@@ -225,9 +282,10 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
   root.addEventListener("input",clear);
   settings.addEventListener("input",clear);
   for(const field of [q("climateZone"),q("climateStation")])field.addEventListener("input",clear);
-  for(const id of ["climateZone","climateStation","climateExpertCrop"])q(id).addEventListener("change",clear);
-  q("climateHistoryDate").addEventListener("change",()=>{clear();rows[0].date.value=q("climateHistoryDate").value;});
+  for(const id of ["climateZone","climateStation","climateExpertCrop"])q(id).addEventListener("change",()=>{gain.value="";clear();});
+  q("climateHistoryDate").addEventListener("change",()=>{clear();gain.value="";rows[0].date.value=q("climateHistoryDate").value;if(offsetMode.value==="auto")offset.value=String(deviceOffset());});
   i18n.onLocaleChange(()=>{for(const [item,key] of labels)item.textContent=text(key);render();});
   clear();
-  return {clear,fields,place,context,reset(){lat.value=lon.value="";resetCurve();clear();}};
+  return {clear,fields,place,context,reset(){locationTicket++;gps.disabled=false;locationStatus.textContent="";lat.value=lon.value="";offsetMode.value="auto";offset.value=String(deviceOffset());gain.value="";resetCurve();clear();}};
 }
+
