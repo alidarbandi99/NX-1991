@@ -177,7 +177,7 @@ function chart(spec,entries,current){
     if(series.length>1)plot.append(svg("polyline",{"data-series":series===a?"inside":"outside",points:series.map(p=>xx(p.minute)+","+yy(p.value)).join(" "),stroke,fill:"none","stroke-width":2.9,"stroke-linejoin":"round","stroke-linecap":"round"}));
     for(const p of series){const latest=series===a&&p.minute===minute;plot.append(svg("circle",{"data-series":series===a?"inside":"outside",cx:xx(p.minute),cy:yy(p.value),r:latest?4.3:series.length===1?4.7:1.6,fill:latest?assessmentTone[state]||stroke:stroke}));}
   }
-  const count=createElement("small");count.textContent="n = "+n(a.length)+" / "+n(b.length);el.append(plot,count);return el;
+  el.append(plot);return el;
 }
 function renderMetrics(root,current,reading,physics,snapshot,chartData,day,i18n,selected,draft){
   for(const key of ["air_vpd_kpa","leaf_vpd_kpa","dewpoint_c"])display(key,physics[key]);
