@@ -145,11 +145,19 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
   let locationTicket=0;
   for(const input of [lat,lon])input.addEventListener("input",()=>{locationTicket++;gps.disabled=false;locationStatus.textContent="";});
   deviceTime.onclick=()=>{useDeviceOffset();locationStatus.textContent=text("deviceTimeSet");};
-  gps.onclick=()=>{
+  gps.onclick=async()=>{
     if(!globalThis.navigator?.geolocation){locationStatus.textContent=text("gpsUnavailable");return;}
     const ticket=++locationTicket;gps.disabled=true;locationStatus.textContent=text("gpsWaiting");
     const fail=()=>{if(ticket===locationTicket){gps.disabled=false;locationStatus.textContent=text("gpsUnavailable");}};
-    try{navigator.geolocation.getCurrentPosition(({coords})=>{
+    try{
+      const native=globalThis.window?.Capacitor;
+      const bridge=native?.Plugins?.AgrinestLocation;
+      if(native?.getPlatform?.()==="android"&&bridge?.ensureEnabled){
+        const result=await bridge.ensureEnabled();
+        if(ticket!==locationTicket)return;
+        if(!result?.enabled){fail();return;}
+      }
+      navigator.geolocation.getCurrentPosition(({coords})=>{
       if(ticket!==locationTicket)return;
       const {latitude,longitude}=coords;
       if(!Number.isFinite(latitude)||Math.abs(latitude)>=90||!Number.isFinite(longitude)||Math.abs(longitude)>180){fail();return;}

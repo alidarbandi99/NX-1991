@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = "737f9147271dd848041bd9b4f39d25d20b62ad61"
+REVISION = "7e3474aeb4b6850111851c73d89582620d5b3f92"
 DOCUMENT_REVISION = "af969f20494f6c6f3c58e61fd6b5f9514f31fb60"
 DOCUMENT_FILES = {
     ".github/release-notes/v0.6.8.md": "f10448d1fc965a7d4739ab45da4a1fe6fc48752e",
@@ -90,7 +90,7 @@ FILES = {
     "scripts/p0_mobile/ios-edge-test.sh": "5e6408d86f29e34b12144349afae746c209d9b3c",
     "scripts/p0_mobile/ios-smoke.sh": "6313eaa17670e906fda060cce18f0de57bb25ed2",
     "scripts/p0_mobile/package.json": "4b21cad1e2a1898c957b1d55b26a064e49aab6f2",
-    "scripts/p0_mobile/prepare.sh": "8f76629aebc1d20e036178aaa69b604c6dc584ee",
+    "scripts/p0_mobile/prepare.sh": "f144f3a057791bd7b9fa6ab5cab2cab8f609d6bc",
     "scripts/p0_native_app.js": "e1c1817fa68645e94249cb0d3b2f88beed1dcaff",
     "scripts/p0_stock_parity.mjs": "57df6d6964ae9503955cd24c3f750b279d7694d6",
     "scripts/p0_ui_scenario.js": "848407c49954cdb1d5149b941760621970c0298e",
@@ -135,7 +135,7 @@ FILES = {
 PREVIOUS = {
     "scripts/packaging/horticalc.spec": "ca5787521353207306757445f598bbbffad77b24",
     "scripts/build_offline_web.py": "41472f16404cd13f5cfd2c070f2f05bd027ffc0d",
-    "scripts/p0_mobile/prepare.sh": "8a1fe16b21f62b7786313b71c6a0eafcf9ab100e",
+    "scripts/p0_mobile/prepare.sh": "8f76629aebc1d20e036178aaa69b604c6dc584ee",
     "scripts/architecture-manager/ownership.json": "0129d4ab043db748633d2bd14627081da3b2296e",
 }
 EXECUTABLES = {
@@ -186,7 +186,7 @@ def restore(source: Path | None = None) -> None:
         actual = blob_id(path.read_bytes())
         if actual in (digest, MIGRATED.get(name)):
             continue
-        if actual == PREVIOUS.get(name) or (
+        if actual == PREVIOUS.get(name) or (name == "scripts/p0_mobile/prepare.sh" and actual == "8a1fe16b21f62b7786313b71c6a0eafcf9ab100e") or (
             name == "scripts/architecture-manager/ownership.json"
             and actual in {"e3881d7f5814c758472a8c52a91550b644a30bf4", "e5f9762620487a537f84c16fff06330de81c166e", "065c0fdff2f3b36e07feac50474dec4dc7f1693d"}
         ):
@@ -283,3 +283,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
