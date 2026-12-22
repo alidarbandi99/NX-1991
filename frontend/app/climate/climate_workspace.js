@@ -452,6 +452,11 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       const endpoint = save ? "/climate/journal" : "/climate/manual-reading";
       const data = await api.postJson(endpoint, submitted, t("invalid"));
       if (!session.accept(revision, submitted, data)) return false;
+      if(save && data.reading){
+        const day=data.reading.timestamp.slice(0,10);
+        const entries=(overviewDay?.day===day?overviewDay.entries:[])||[];
+        overviewDay={...overviewDay,day,entries:[...entries.filter(e=>e.reading.timestamp!==data.reading.timestamp||readingScope(e.reading)!==readingScope(data.reading)),data]};
+      }
       refreshOverview();
       renderReading(data);
       saveLatestClimateReading(data);
