@@ -1,4 +1,4 @@
-import {dialogue,modelStore,localReply} from "./climate_dialogue.js";
+import {dialogue,modelStore} from "./climate_dialogue.js";
 import {localInference,releaseModel} from "./climate_inference.js";
 // Explicit online messages include a bounded, de-identified numeric climate snapshot. No location, names or stored reports.
 // Anonymous volunteer inference may be unavailable. Never retry a submitted job.
@@ -166,11 +166,11 @@ export function mountChat(root,i18n,local,assistant){
     label.removeAttribute("data-i18n");
     if(!installed.has(activeSize))activeSize=installed.has("1.7")?"1.7":installed.has("0.6")?"0.6":null;
     assistant.setCached(installed.get(activeSize)??null);
-    label.textContent=activeSize?t("activeModel")+" Qwen3 "+activeSize+"B ✓":"";
+    label.textContent=activeSize?t("activeModel")+" AGRINEST "+activeSize+"B ✓":"";
     label.hidden=!activeSize;
     for(const b of buttons){
       const size=b.dataset.modelSize;
-      b.textContent=(installed.has(size)?t("removeModel"):t("autoInstall"))+" Qwen3 "+size+"B · "+(size==="0.6"?"397 MB":"1.11 GB");
+      b.textContent=(installed.has(size)?t("removeModel"):t("autoInstall"))+" AGRINEST "+size+"B · "+(size==="0.6"?"397 MB":"1.11 GB");
       b.disabled=restoring||!!job;
     }
   }
@@ -197,6 +197,7 @@ export function mountChat(root,i18n,local,assistant){
   }
   const progress=p=>{status.textContent=p===1?t("startingModel"):t("checkingModel")+" · "+Math.floor(p*100)+"%";};
   function failed(error){
+    if(error?.message==="modelNotInstalled"){status.textContent=i18n.getLocale()==="fa"?"مدل هوش مصنوعی نصب نشده است؛ ابتدا دانلود و نصب کنید.":"AI model is not installed. Download and install a model first.";return;}
     status.textContent=t(["wrongFile","runtime","tooLong","timeout","busy","incompleteModel","storageModel","downloadModel"].includes(error?.message)?error.message:remote?"unavailable":"fallback");
   }
   async function askOnline(user,signal,partial){
@@ -224,18 +225,16 @@ export function mountChat(root,i18n,local,assistant){
       const preview=partial=>{
           if(job===task){reply.textContent=partial;log.scrollTop=log.scrollHeight;}
       };
-      const fallback=()=>localReply(text,i18n.getLocale(),history(),assistant.context(),key=>i18n.t("science."+key));
       let result;
       if(remote)result=await askOnline(user,task.signal,preview);
-      else if(!assistant.getFile())result=fallback();
-      else try{result=await localInference(assistant.getFile(),dialogue(text,i18n.getLocale(),history(),assistant.context()),task.signal,progress,preview);}
-      catch(error){task.signal.throwIfAborted();result=fallback();result.model+=" · "+t(error?.message==="wrongFile"?"wrongFile":"fallback");}
+      else if(!assistant.getFile())throw Error("modelNotInstalled");
+      else result=await localInference(assistant.getFile(),dialogue(text,i18n.getLocale(),history(),assistant.context()),task.signal,progress,preview);
       if(task!==job)return;
       task.signal.throwIfAborted();
       const rows=history();
       rows.push(user,{role:"assistant",content:result.answer});
       if(rows.length>24)rows.splice(0,2);
-      question.value="";status.textContent=(remote||result.ruleBased?"":"Qwen3 ")+result.model;
+      question.value="";status.textContent=(remote?"":"AGRINEST ")+result.model;
     }catch(error){if(task===job){models=null;failed(task.signal.aborted?Error("timeout"):error);}}
     finally{clearTimeout(timer);if(task===job){busy(false);job=null;render();}}
   };
@@ -318,7 +317,7 @@ export function mountChat(root,i18n,local,assistant){
       if(job!==task)return;
       await modelStore(null,undefined,"partial-qwen-"+size);
       installed.set(size,selected);activeSize=size;modelLabel();
-      status.textContent=t("activeModel")+" Qwen3 "+result.model+" ✓";
+      status.textContent=t("activeModel")+" AGRINEST "+result.model+" ✓";
     }catch(error){if(job===task){failed(error);if(error.detail)status.textContent+=" ("+error.detail+")";
       if(!task.signal.aborted&&!installed.has(size)&&["downloadModel","incompleteModel"].includes(error.message)){
         const useFile=element("button");useFile.textContent=i18n.getLocale()==="fa"?"نصب از فایل موجود GGUF":"Install existing GGUF file";
