@@ -128,6 +128,15 @@ export function mountSolarCalendar(i18n) {
   function updateButton(input, button) {
     const date = input.value.slice(0, 10);
     button.textContent = validDay(date) ? fullDate.format(Date.parse(date)) : solarTitle;
+    const fa = i18n.getLocale() === "fa";
+    input.hidden = fa;
+    input.style.display = fa ? "none" : "";
+    button.hidden = !fa;
+    button.style.display = fa ? "" : "none";
+    const clock = input.value.split("T")[1];
+    if (clock) button.textContent += "، " + clock.replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+    const time = fields.get(input.id)?.time;
+    if(time){time.hidden=!fa;time.style.display=fa?"":"none";time.value=clock?.slice(0,5)||"";time.disabled=input.disabled||input.readOnly;}
     button.disabled = input.disabled || input.readOnly;
   }
 
@@ -145,9 +154,15 @@ export function mountSolarCalendar(i18n) {
     input.addEventListener("input", refresh);
     input.addEventListener("change", refresh);
     button.addEventListener("focus", refresh);
-    if (label.hasAttribute("data-calendar-inline")) label.append(button);
-    else label.after(button);
-    fields.set(input.id, { input, button });
+    input.after(button);
+    button.style.width="100%";
+    let time;
+    if(input.type==="datetime-local"){
+      time=document.createElement("input");time.type="time";time.setAttribute("aria-label","زمان");
+      time.addEventListener("change",()=>{if(!time.value)return;input.value=(input.value.slice(0,10)||localDay())+"T"+time.value;for(const type of ["input","change"])input.dispatchEvent(new Event(type,{bubbles:true}));});
+      button.after(time);
+    }
+    fields.set(input.id, { input, button, time });
     refresh();
   }
   }
