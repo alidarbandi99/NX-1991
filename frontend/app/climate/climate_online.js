@@ -158,6 +158,7 @@ export function mountChat(root,i18n,local,assistant){
   options.className="cl-chat-options";options.append(downloads,clear);
   chat.append(modes,notice,log,status,composer,options);
   root.prepend(chat);
+  let installing=false;
   let job,models,remote=false,restoring=true,activeSize=null;
   const installed=new Map();
   function modelLabel(){
@@ -258,7 +259,7 @@ export function mountChat(root,i18n,local,assistant){
   for(const button of buttons)button.onclick=async()=>{
     if(job||restoring)return;
     const size=button.dataset.modelSize, expected=Number(button.dataset.bytes);
-    const task=job=new AbortController();busy(true);
+    const task=job=new AbortController();installing=true;busy(true);
     try{
       if(installed.has(size)){
         assistant.cancel();releaseModel();
@@ -268,24 +269,46 @@ export function mountChat(root,i18n,local,assistant){
       let selected=localFiles.get(size);localFiles.delete(size);
       if(!selected){
       status.textContent=t("autoInstall")+" · 0%";
-      let response;
-      try{response=await fetch(button.dataset.url,{signal:task.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"});}
-      catch(error){task.signal.throwIfAborted();throw Object.assign(Error("downloadModel"),{detail:error.name});}
-      if(!response.ok||response.status===206||!response.body)throw Object.assign(Error("downloadModel"),{detail:"HTTP "+response.status});
-      const length=Number(response.headers.get("Content-Length"));
-      if(length&&length!==expected)throw Error("incompleteModel");
-      const reader=response.body.getReader(),parts=[];let received=0;
-      try{
-        while(true){
-          task.signal.throwIfAborted();
-          const {done,value}=await reader.read();if(done)break;
-          received+=value.byteLength;if(received>expected)throw Error("incompleteModel");
-          parts.push(value);status.textContent=t("autoInstall")+" · "+Math.floor(received*100/expected)+"%";
-        }
-      }catch(error){if(error.message==="incompleteModel")throw error;throw Error("downloadModel");}
-      finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+      const key="partial-qwen-"+size;
+      let partial=await modelStore(undefined,task.signal,key);
+      if(!(partial instanceof Blob)||partial.size>expected)partial=new Blob();
+      let received=partial.size,parts=[],pending=0;
+      const checkpoint=async()=>{
+        if(!pending)return;
+        partial=new Blob([partial,...parts]);parts=[];pending=0;
+        await modelStore(partial,undefined,key);
+      };
+      if(received<expected){
+        let response;
+        try{response=await fetch(button.dataset.url,{signal:task.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",headers:received?{Range:"bytes="+received+"-"}:{}});}
+        catch(error){task.signal.throwIfAborted();throw Object.assign(Error("downloadModel"),{detail:error.name});}
+        if(!response.ok||!response.body)throw Object.assign(Error("downloadModel"),{detail:"HTTP "+response.status});
+        if(response.status===200){partial=new Blob();received=0;await modelStore(null,task.signal,key);}
+        else if(response.status===206){
+          const range=response.headers.get("Content-Range");
+          if(!range||range!==("bytes "+received+"-"+(expected-1)+"/"+expected))throw Error("incompleteModel");
+        }else throw Error("downloadModel");
+        const length=Number(response.headers.get("Content-Length"));
+        if(length&&length!==expected-received)throw Error("incompleteModel");
+        const reader=response.body.getReader();
+        try{
+          while(true){
+            task.signal.throwIfAborted();
+            const {done,value}=await reader.read();if(done)break;
+            received+=value.byteLength;if(received>expected)throw Error("incompleteModel");
+            parts.push(value);pending+=value.byteLength;
+            if(pending>=32*1024*1024)await checkpoint();
+            status.textContent=t("autoInstall")+" · "+Math.floor(received*100/expected)+"%";
+          }
+          await checkpoint();
+        }catch(error){
+          if(error.message==="incompleteModel"){await modelStore(null,undefined,key);throw error;}
+          await checkpoint();task.signal.throwIfAborted();
+          throw Object.assign(Error("downloadModel"),{detail:error.name});
+        }finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+      }
       if(received!==expected)throw Error("incompleteModel");
-      selected=new Blob(parts,{type:"application/octet-stream"});parts.length=0;
+      selected=partial;
       }
       if(selected.size!==expected)throw Error("incompleteModel");
       const result=await localInference(selected,{install:true},task.signal,progress);
@@ -293,6 +316,7 @@ export function mountChat(root,i18n,local,assistant){
       task.signal.throwIfAborted();
       try{await modelStore(selected,task.signal,"qwen-"+size);}catch{releaseModel();throw Error("storageModel");}
       if(job!==task)return;
+      await modelStore(null,undefined,"partial-qwen-"+size);
       installed.set(size,selected);activeSize=size;modelLabel();
       status.textContent=t("activeModel")+" Qwen3 "+result.model+" ✓";
     }catch(error){if(job===task){failed(error);if(error.detail)status.textContent+=" ("+error.detail+")";
@@ -301,7 +325,7 @@ export function mountChat(root,i18n,local,assistant){
         useFile.onclick=()=>{requestedSize=size;picker.click();};status.append(document.createElement("br"),useFile);
       }
     }}
-    finally{if(job===task){job=null;busy(false);modelLabel();}}
+    finally{installing=false;if(job===task){job=null;busy(false);modelLabel();}}
   };
   // Only previously verified, explicitly installed weights are restored; no network calls.
   // Upgrade old single-model storage without forcing a second download.
@@ -333,7 +357,7 @@ export function mountChat(root,i18n,local,assistant){
   }
   i18n.onLocaleChange(()=>{cancel();releaseModel();render();localize();});localize();switchMode(false);
   function close(){switchMode(false);releaseModel();}
-  document.addEventListener("visibilitychange",()=>{if(document.hidden){cancel();releaseModel();render();}});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&!installing){cancel();releaseModel();render();}});
   return {close,invalidate,addProviders(node){local.append(node);}};
 }
 
