@@ -3,10 +3,13 @@ No network or physical actuator access is available through this transport.
 """
 import struct
 from typing import Annotated
+
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
+
 from .industrial_control import LocalDispatcher, Mailbox, SetpointEncoding
-from .injection_equipment import Channel
 from .industrial_modbus import ModbusError
+from .injection_equipment import Channel
+
 
 class InjectionStep(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -60,7 +63,7 @@ def execute_project(project: InjectionProject):
     plc = VirtualPLC(mailbox)
     dispatcher = LocalDispatcher(plc, mailbox)
     receipts = []
-    for step in [*project.steps, InjectionStep(setpoints={c:0 for c in channels})]:
+    for step in [*project.steps, InjectionStep(setpoints=dict.fromkeys(channels, 0))]:
         receipt = dispatcher.send({c:{'unit':'percent','value':v} for c,v in step.setpoints.items()}, local_operator_approved=True)
         receipts.append({'setpoints':step.setpoints, **receipt})
     return {'mode':'simulation','physical_actuation':False,'channels':channels,

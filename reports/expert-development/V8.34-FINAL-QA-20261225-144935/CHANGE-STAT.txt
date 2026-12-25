@@ -1,0 +1,15 @@
+ reports/expert-development/CLIMATE-C3/CHANGE-STAT.txt |  7 +++++++
+ reports/expert-development/CLIMATE-C3/QA-OUTPUT.txt   | 10 ++++++++++
+ reports/expert-development/CLIMATE-C3/QA-RESULTS.xml  |  1 +
+ reports/expert-development/CLIMATE-C3/RAW-REPORTS.txt |  8 ++++++++
+ reports/expert-development/CLIMATE-C3/STATUS.txt      |  7 +++++++
+ reports/expert-development/CLIMATE-C3/check.py        |  5 +++++
+ reports/expert-development/WATER-R3/CHANGE-STAT.txt   |  7 +++++++
+ reports/expert-development/WATER-R3/QA-OUTPUT.txt     | 10 ++++++++++
+ reports/expert-development/WATER-R3/QA-RESULTS.xml    |  1 +
+ reports/expert-development/WATER-R3/RAW-REPORTS.txt   |  9 +++++++++
+ reports/expert-development/WATER-R3/STATUS.txt        |  7 +++++++
+ reports/expert-development/WATER-R3/check.py          |  8 ++++++++
+ src/horticalc/climate/expert.py                       |  8 ++++++++
+ src/horticalc/water_lab/narrative.py                  | 14 +++++++++++++-
+ 14 files changed, 101 insertions(+), 1 deletion(-)

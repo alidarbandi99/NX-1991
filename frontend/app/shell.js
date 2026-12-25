@@ -254,14 +254,18 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     const nextDetail = normalizeDetail(nextView, detail);
     const previousView = currentView;
     const changed = nextView !== currentView || nextAnchor !== currentAnchor || nextDetail !== currentDetail;
+    function recordNavigation(){
     if (mounted && changed) rememberPosition();
     if (mounted && record && changed) {
       writeHistory(nextView, nextAnchor, nextDetail, { replace: replace || Boolean(ownState()?.dialog) });
     }
+    }
+    recordNavigation();
     notifyOwners("leave", previousView);
     currentView = nextView;
     currentAnchor = nextAnchor;
     currentDetail = nextDetail;
+    function updateChrome() {
     if (backButton) {
       backButton.hidden = nextView === homeView || (nextView === "workspace-directory" && (ownState()?.depth ?? 0) === 0);
       backButton.classList.toggle("is-hidden", backButton.hidden);
@@ -283,6 +287,8 @@ export function createShellController({ i18n, workspaces, onError = console.erro
       if (button.dataset.navigationTab === tab) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     }
+    }
+    updateChrome();
     const savedPosition = !record && changed ? positions.get(positionKey(nextView, nextAnchor, nextDetail)) : null;
     if (savedPosition) {
       restorePosition(savedPosition);
@@ -411,6 +417,10 @@ export function createShellController({ i18n, workspaces, onError = console.erro
     isActive(view) { return currentView === view; },
     mount,
     refreshNavigation,
+    // Only while no newer navigation owns the loading state.
+    setInitialHomeLoading(loading) {
+      if (initialHomeTicket !== null && navigationRevision === initialHomeTicket) setWorkspaceLoading(loading);
+    },
     showInitialHome() {
       if (initialHomeTicket === null || navigationRevision !== initialHomeTicket) return false;
       initialHomeTicket = null;

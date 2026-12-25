@@ -132,3 +132,12 @@ const measuredLightLabels={
 };
 registerMessages(Object.fromEntries(columns.map((locale,i)=>[locale,Object.fromEntries(Object.entries(advancedSolarLabels).map(([key,row])=>["climateUi.sun."+key,row[i]]))])),130);
 registerMessages(Object.fromEntries(columns.map((locale,i)=>[locale,Object.fromEntries(Object.entries(measuredLightLabels).map(([key,row])=>["climateUi.settings."+key,row[i]]))])),130);
+
+const physiologyGroups={
+ leaf:["Coupled leaf energy & gas exchange","حل همزمان انرژی و تبادل گاز برگ","Gekoppelte Blattenergie und Gasaustausch","Energía foliar e intercambio gaseoso","Gekoppelde bladenergie en gasuitwisseling","叶片能量和气体交换耦合"],
+ canopy:["Canopy light & daily carbon","نور تاج پوشش و کربن روزانه","Bestandslicht und Tageskohlenstoff","Luz del dosel y carbono diario","Gewaslicht en dagelijkse koolstof","冠层光照与日碳平衡"],
+ calibration:["Crop-specific calibration","کالیبراسیون اختصاصی محصول","Kulturspezifische Kalibrierung","Calibración del cultivo","Gewasspecifieke kalibratie","作物专属校准"],
+ projection:["Conditional future forcing","شرایط فرضی آینده","Bedingte zukünftige Randbedingungen","Condiciones futuras hipotéticas","Voorwaardelijke toekomstige omstandigheden","假设未来条件"],
+ uncertainty:["Absolute measurement error bounds","حدود مطلق خطای اندازه‌گیری","Absolute Messfehlergrenzen","Límites absolutos del error de medición","Absolute meetfoutgrenzen","绝对测量误差范围"]
+};
+registerMessages(Object.fromEntries(columns.map((locale,i)=>[locale,Object.fromEntries(Object.entries(physiologyGroups).map(([key,row])=>["climate.physiology."+key,row[i]]))])),130);

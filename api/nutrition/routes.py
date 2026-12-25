@@ -6,8 +6,6 @@ import yaml
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ValidationError
 
-from api.nutrition.schema_routes import router as nutrition_router
-from api.nutrition.runtime_v1 import NutritionRuntime
 from api.nutrition.calculation_v1 import create_calculation_router
 from api.nutrition.catalogue_v1 import create_catalogue_router
 from api.nutrition.history_v1 import create_history_router, create_history_services
@@ -21,6 +19,8 @@ from api.nutrition.resource_files_v1 import named_yaml_entries as _named_yaml_en
 from api.nutrition.resource_files_v1 import required_name as _required_name
 from api.nutrition.resource_files_v1 import saved_yaml_path as _saved_yaml_path
 from api.nutrition.resource_files_v1 import yaml_filename as _yaml_filename
+from api.nutrition.runtime_v1 import NutritionRuntime
+from api.nutrition.schema_routes import router as nutrition_router
 from api.nutrition.solver_v1 import create_solver_router
 from api.nutrition.validation_v1 import validated_float_mapping as _validated_float_mapping
 from api.nutrition.validation_v1 import validated_osmosis_percent as _validated_osmosis_percent

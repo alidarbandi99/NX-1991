@@ -1,6 +1,4 @@
 export default {
-  "nutrition.injectionExport": "Export numerical stock volumes (JSON)",
-  "nutrition.injectionExportNotice": "Numerical preview only, not authorization to apply or operate equipment.",
   "stock.role.fertilizer": "Fertilizer",
   "stock.role.micronutrient": "Dedicated micronutrients",
   "stock.role.acid": "Dedicated acid",

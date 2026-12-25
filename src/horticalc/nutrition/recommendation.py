@@ -2,8 +2,6 @@
 
 import math
 
-from horticalc.data_contract import read_numeric_document
-
 from .material_quality import audit_material, material_family
 from .nutrient_diagnostics import target_deltas as target_deltas
 from .public_v1 import delivery_snapshot_v1
@@ -670,49 +668,3 @@ def preview_ph_fits(recipe, water, ferts, mm, product, volumes_ml, ph_range):
         "mode": "explicit_dissolved_trials", "product": name, "trials": trials,
         "best_fit_index": min(ranked)[2] if ranked else None, "execution": False, "can_apply": False,
     }
-
-
-def reviewed_budget_preview(recipe, evidence, *, ferts, mm, water_profile_data):
-    """Manual one-batch what-if. Only documented fertilizer-equivalent masses
-    for this batch are admissible. No access to other owners or their history.
-    """
-    if not isinstance(evidence, dict) or set(evidence) != {"confirmed", "credits"} or evidence.get("confirmed") is not True:
-        raise ValueError("Confirm the batch credits")
-    batches = evidence["credits"]
-    if not isinstance(batches, list) or not 1 <= len(batches) <= 2:
-        raise ValueError("Invalid batch credits")
-    original = recipe["targets"]
-    adjusted = dict(original)
-    credits = {}
-    liters = recipe["liters"]
-
-    def credit(key, grams):
-        dose = non_negative_float(grams, key) * 1000 / liters
-        targets = [key]
-        if key in ("N_NO3", "N_NH4") and "N_total" in original:
-            targets = ["N_total", key] if key in original else ["N_total"]
-        if key == "N_total" and any(n in original for n in ("N_NO3", "N_NH4", "N_UREA")):
-            raise ValueError("Cannot infer fertilizer N forms from total N")
-        for target in targets:
-            if target not in adjusted or adjusted[target] < dose:
-                raise ValueError("Replacement lacks a matching target or exceeds the remaining budget")
-            adjusted[target] -= dose
-            credits[target] = credits.get(target, 0) + dose
-
-    allowed = {"N_total", "N_NO3", "N_NH4", "P", "K", "Ca", "Mg", "S", "B", "Fe", "Mn", "Cu", "Zn", "Mo"}
-    for batch in batches:
-        grams = read_numeric_document(batch, schema="element-batch-credit-v1", field="grams")
-        if set(grams) - allowed:
-            raise ValueError("Invalid elemental batch credits")
-        for element, mass in grams.items():
-            if mass <= 0:
-                raise ValueError("Invalid elemental mass")
-            credit(element, mass)
-    if "N_total" in adjusted and sum(adjusted.get(n, 0) for n in ("N_NO3","N_NH4","N_UREA")) > adjusted["N_total"] + 1e-8:
-        raise ValueError("Remaining N forms exceed total nitrogen")
-    result = solve_nutrition({**recipe, "targets": adjusted}, ferts=ferts, mm=mm, water_profile_data=water_profile_data)
-    diagnostics = result["nutrient_diagnostics"]
-    diagnostics["reviewed_budget"] = {"original_mg_per_l": original, "replacement_mg_per_l": credits,
-                                       "remaining_mg_per_l": adjusted, "evidence": evidence, "automatic": False}
-    diagnostics["feasibility"]["application_status"] = "draft_only"
-    return result

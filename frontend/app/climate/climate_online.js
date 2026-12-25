@@ -267,6 +267,7 @@ export function mountChat(root,i18n,local,assistant){
       }
       let selected=localFiles.get(size);localFiles.delete(size);
       if(!selected){
+      async function downloadWeights(){
       status.textContent=t("autoInstall")+" · 0%";
       const key="partial-qwen-"+size;
       let partial=await modelStore(undefined,task.signal,key);
@@ -308,6 +309,8 @@ export function mountChat(root,i18n,local,assistant){
       }
       if(received!==expected)throw Error("incompleteModel");
       selected=partial;
+      }
+      await downloadWeights();
       }
       if(selected.size!==expected)throw Error("incompleteModel");
       const result=await localInference(selected,{install:true},task.signal,progress);

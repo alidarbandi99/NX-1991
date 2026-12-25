@@ -26,7 +26,6 @@ export const saveNutrientSolutionData = (payload, message) =>
 export const deleteNutrientSolutionData = (filename, message) =>
   deleteJson(`/nutrient-solutions/${encodeURIComponent(filename)}`, message);
 export const calculate = (payload, message) => postJson("/calculate", payload, message);
-export const previewBudget = (payload, evidence, message) => postJson("/solve/budget-preview", { payload, evidence }, message);
 export const solve = (payload, message) => postJson("/solve", payload, message);
 export const recommend = (payload, message) => postJson("/solve/recommend", payload, message);
 export const migrateBrowserReferences = (snapshot, message) => postJson("/fertilizers/browser-references", snapshot, message);

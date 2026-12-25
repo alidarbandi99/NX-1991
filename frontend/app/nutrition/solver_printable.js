@@ -1,5 +1,5 @@
 import { reportDoseRows } from "./nutrition_report_content.js";
-import { deliveryBlockedText, deliveryReasonLabel, farmerReportPrefix as farmerKey } from "../../i18n/nutrition/nutrition.js"; import { preparationFindingLabel, stockChemistryStatusLabel } from "../../i18n/nutrition/preparation_labels_v1.js";
+import { deliveryBlockedText, deliveryReasonLabel, farmerReportPrefix as farmerKey } from "../../i18n/nutrition/nutrition.js"; import { preparationFindingLabel } from "../../i18n/nutrition/preparation_labels_v1.js";
 import { buildNutritionCalculationPayload } from "./nutrition_request.js";
 import { inventoryRow, solverTargetRow } from "./solver_result_rows.js";
 import { diagnosticWarningLines } from "./solver_diagnostic_warnings.js";
@@ -311,17 +311,6 @@ export function finalReviewLines(result,t,locale,status=farmerReportStatus(resul
   }
   return [...new Set(lines)];
 }
-function preparationControl(result,t) {
-  const actual=result?.delivery_plan?.precipitation_chemistry?.recipe_linked;
-  const chemistry=result?.nutrient_diagnostics?.solution_chemistry;
-  const points=actual?[[t("stock.carrierTemperature"),actual.carrier],...Object.entries(actual.tanks||{}),[t("stock.finalTemperature"),actual.fully_mixed_final]]:[];
-  const lines=points.filter(([,point])=>point?.status).map(([label,point])=>label+" — "+stockChemistryStatusLabel(t, point.status));
-  if(chemistry?.status)lines.push(t("solver.farmer.controlTitle")+" — "+stockChemistryStatusLabel(t, chemistry.status));
-  if(!lines.length)lines.push(t(farmerKey+"chemistryUnknown"));
-  lines.push(t(farmerKey+(result?.nutrient_diagnostics?.inventory_uncertainty?"uncertaintyReported":"uncertaintyUnknown")));
-  return {key:"control",title:t(farmerKey+"controlTitle"),lines,expandable:true};
-}
-
 function preparationNotices(preparation,status,result,t) {
   if(status.state==="blocked") {
     // The standalone preparation panel must retain the same safety notices.
@@ -357,9 +346,18 @@ export function buildPracticalFarmerDocument({result,t,fertilizerCatalogue=[],fe
   const sections=[summary,details];
 
   if (doseSummary) sections.push(doseSummary);
-  sections.push(preparation);
+  if (status.state==="blocked") {
+    sections.push({
+      key:"preparation",
+      title:t(farmerKey+"prepTitle"),
+      lines:[t(farmerKey+"prepDraft"),...status.notices],
+      children:[]
+    });
+  } else {
+    sections.push(preparation);
+  }
   if(finalWarnings.length)sections.push({key:"warnings",title:t(farmerKey+"warnings"),lines:finalWarnings});
-  return {title:t(farmerKey+"formulaTitle"),verified:status.verified,status:status.state,statusTitle:status.state==="blocked"?"":status.title,
+  return {title:t(farmerKey+"formulaTitle"),verified:status.verified,status:status.state,statusTitle:status.title,
     notices:[t(farmerKey+"matchLimit"),t(farmerKey+"checkWater")],header:[
     [t(farmerKey+"solutionName"),reportContext.solutionName],
     [t("cropFilter.crop"),reportContext.cropName],

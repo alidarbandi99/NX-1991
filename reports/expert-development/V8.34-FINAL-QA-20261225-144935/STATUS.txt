@@ -1,0 +1,21 @@
+AGRINEST V8.34
+
+Water Expert R3
+Soil Expert R2
+Tissue Expert R4
+Climate Expert C3
+
+Selected regression: 191/191 PASS
+
+Next development:
+V8.35 Soil R3
+V8.36 Tissue R5
+
+Pending:
+Full application acceptance
+Scientific report evaluation
+Browser and PDF acceptance
+Field validation
+APK release verification
+
+No scientific thresholds modified by this QA step.

@@ -47,7 +47,7 @@ export default {
     "land.atlasWater": "Water",
     "land.atlasSoil": "Soil",
     "land.atlasTissue": "Tissue",
-    "land.atlasClimate": "Climate",
+    "land.atlasClimate": "Climate & Physiology",
     "land.notice": "Online requests send coordinate bounds to the selected public provider. Continue?",
     "land.scope": "SoilGrids is a 250 m prediction, not a laboratory result. Sentinel cloud cover is scene-wide.",
     "land.west": "West longitude",

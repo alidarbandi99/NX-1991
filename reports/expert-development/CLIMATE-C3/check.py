@@ -1,0 +1,5 @@
+import json
+from horticalc.climate.manual_entry import ManualClimateReading,analyze_manual
+b=dict(timestamp='2026-12-25T14:00:00+03:30',zone_id='a',air_temp_c=25,rh_percent=30,leaf_temp_c=25,crop='pepper',period='day',rootzone_vwc_percent=80,rootzone_substrate='coco',reference_limits={'rootzone_vwc_percent':{'min':40,'max':60,'reference':'test documented range'}},leaf_vpd_target_min_kpa=.5,leaf_vpd_target_max_kpa=1.2,leaf_vpd_target_reference='test documented range')
+for i,(d,expected) in enumerate([({},'wet_root_high_leaf_demand'),({'rh_percent':90,'leaf_temp_c':15},'wet_root_condensation'),({'rootzone_vwc_percent':50},None),({'rootzone_substrate':None},None)],1):
+ r=analyze_manual(ManualClimateReading(**(b|d)));codes={x['code'] for x in r['expert']['combined_analysis']};assert (expected in codes) if expected else not codes.intersection({'wet_root_high_leaf_demand','wet_root_condensation'});assert not r['expert']['automatic_actuator_commands'];print(json.dumps(r,ensure_ascii=False));print('PASS',i)

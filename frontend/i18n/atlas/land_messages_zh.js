@@ -47,7 +47,7 @@ export default {
     "land.atlasWater": "水",
     "land.atlasSoil": "土壤",
     "land.atlasTissue": "植物组织",
-    "land.atlasClimate": "气候",
+    "land.atlasClimate": "气候与生理",
     "land.notice": "在线请求将坐标范围发送给所选公共提供商。继续？",
     "land.scope": "SoilGrids 是250米预测，不是实验室结果。Sentinel云量指整景；不推断田块NDVI或作物健康。.",
     "land.west": "西经度",

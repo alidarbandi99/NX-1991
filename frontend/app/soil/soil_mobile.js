@@ -133,6 +133,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  root.addEventListener("click", event => {
   const button = event.target.closest("[data-sl-go]");
   if (!button || (!mobile() && root.dataset.slRouted!=="true" && !button.closest(".sl-report-nav"))) return;
+  if (button.dataset.slGo === "report") { q("soilReportPdf").click(); return; }
   const measure = button.dataset.slMeasure;
   if (button.dataset.slNew === "true") {
     selectedGroup = "standard";
@@ -173,7 +174,7 @@ export function mountSoilMobile({i18n,getState,format,onNavigate,onBack}){
  }
  function refreshNavigation(report){
   const current=root.dataset.slPage||"overview";
-  viewReport.textContent=text(20);viewReport.disabled=!report;viewReport.hidden=current==="report";
+  viewReport.textContent=i18n.t("science.soilPdf");viewReport.disabled=!report;viewReport.hidden=current==="report";
   editReport.textContent=text(1);editReport.hidden=current==="analysis";
   emptyReport.textContent=soilDetailWords(i18n.getLocale()).report || text(23);emptyReport.hidden=Boolean(report);
  }

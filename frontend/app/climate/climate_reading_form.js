@@ -18,19 +18,7 @@ function readingTime(value) {
 export function createReadingForm({
   q, t, i18n, inputs, spectra, substrate, rangeInputs, openOverviewDetail, getSettings, getEquipment, getBank,
 }) {
-  function payload({preview=false, issues=[]}={}) {
-    const invalid=(key,input,detail="")=>{ const message=t(key)+(detail?" · "+detail:""); input?.setAttribute("aria-invalid","true"); if(!preview||["air_temp_c","rh_percent"].includes(key))throw Error(message); issues.push(message); };
-    const settings = getSettings();
-    const timestamp = readingTime(q("climateTimestamp").value);
-    const zone_id = q("climateZone").value.trim();
-    const station_id = q("climateStation").value.trim();
-    if (!timestamp || !zone_id) throw new Error(t("invalid"));
-    const data = { timestamp, zone_id };
-    if (q("climateExpertCrop").value) {
-      data.crop = q("climateExpertCrop").value;
-      data.period = q("climateExpertPeriod").value;
-    }
-    if (station_id) data.station_id = station_id;
+  function collectMeasurements(data, settings, invalid) {
     for (const [key, { input }] of inputs) {
       if (settings?.excluded(key)) continue;
       const value = parseAssayInput(input.value);
@@ -45,7 +33,9 @@ export function createReadingForm({
       const factor=getBank()?.lux_per_ppfd?.[data[spectrum]];
       if(!Number.isFinite(factor)||factor<=0||data[lux]/factor>10000){invalid(lux,inputs.get(lux).input,t(spectrum)+" · PPFD ≤ 10000");delete data[lux];delete data[spectrum];}
     }
-    if(substrate.value) data.rootzone_substrate=substrate.value;
+  }
+
+  function collectReferenceLimits(data, invalid) {
     const limits={};
     for (const [key,{controls}] of rangeInputs) {
       if (!controls.min.value.trim()&&!controls.max.value.trim()) continue;
@@ -55,6 +45,24 @@ export function createReadingForm({
       limits[key]={min,max,reference};
     }
     if (Object.keys(limits).length) data.reference_limits=limits;
+  }
+
+  function payload({preview=false, issues=[]}={}) {
+    const invalid=(key,input,detail="")=>{ const message=t(key)+(detail?" · "+detail:""); input?.setAttribute("aria-invalid","true"); if(!preview||["air_temp_c","rh_percent"].includes(key))throw Error(message); issues.push(message); };
+    const settings = getSettings();
+    const timestamp = readingTime(q("climateTimestamp").value);
+    const zone_id = q("climateZone").value.trim();
+    const station_id = q("climateStation").value.trim();
+    if (!timestamp || !zone_id) throw new Error(t("invalid"));
+    const data = { timestamp, zone_id };
+    if (q("climateExpertCrop").value) {
+      data.crop = q("climateExpertCrop").value;
+      data.period = q("climateExpertPeriod").value;
+    }
+    if (station_id) data.station_id = station_id;
+    collectMeasurements(data, settings, invalid);
+    if(substrate.value) data.rootzone_substrate=substrate.value;
+    collectReferenceLimits(data, invalid);
     const reference = q("climateTargetReference").value.trim();
     if (Number.isFinite(data.leaf_temp_c) && Number.isFinite(data.leaf_vpd_target_min_kpa) && Number.isFinite(data.leaf_vpd_target_max_kpa) && reference.length>=8) {if(data.leaf_vpd_target_min_kpa>=data.leaf_vpd_target_max_kpa){invalid("leaf_vpd_target_min_kpa",inputs.get("leaf_vpd_target_min_kpa").input);delete data.leaf_vpd_target_min_kpa;delete data.leaf_vpd_target_max_kpa;}else data.leaf_vpd_target_reference=reference;}
     else {delete data.leaf_vpd_target_min_kpa;delete data.leaf_vpd_target_max_kpa;}

@@ -2,7 +2,7 @@
 
 import pytest
 
-from horticalc.science_reference.climate_core.manual_entry import ManualClimateReading, analyze_manual
+from horticalc.climate.manual_entry import ManualClimateReading, analyze_manual
 
 BASE = {
     "timestamp": "2026-12-17T10:00:00+03:30",
@@ -66,8 +66,8 @@ def test_condensation_priority_survives_vpd_constraints():
 def test_moisture_state_and_missing_pressure(rh, leaf, condensation):
     from math import exp
 
-    from horticalc.science_reference.climate_core.climate import humidity_ratio
-    from horticalc.science_reference.climate_core.climate_monitor import climate_reading
+    from horticalc.climate.climate import humidity_ratio
+    from horticalc.climate.climate_monitor import climate_reading
 
     saturation = 0.6108 * exp(17.27 * 25 / (25 + 237.3))
     actual = saturation * rh / 100

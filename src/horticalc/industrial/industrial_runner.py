@@ -1,15 +1,4 @@
 """Explicit local operator session; no server or browser write endpoint."""
-import time
-
-from typing import Annotated, Literal
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
-from .industrial_control import Mailbox
-from .industrial_measurements import LiveInstrumentation
-from .industrial_session import LocalInjectionSession
-from .injection_equipment import RTUEndpoint, TCPEndpoint
-from .injection_gateway import Fingerprint
-from .volume_session import SessionPreviewSettings
-from .volume_review import VolumeProgram
 import argparse
 import csv
 import json
@@ -17,11 +6,17 @@ import math
 import shutil
 import sys
 import tempfile
+import time
 from datetime import date, datetime, timezone
 from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 from ..paths import user_dir
 from ..snapshot_identity import snapshot_fingerprint
+from .industrial_control import Mailbox
+from .industrial_measurements import LiveInstrumentation
 from .industrial_measurements import read_instrumentation as read_instrumentation
 from .industrial_modbus import ModbusRTU as ModbusRTU
 from .industrial_modbus import read_budget as read_budget
@@ -35,14 +30,19 @@ from .industrial_monitor import local_transport as _local_transport
 from .industrial_monitor import probe_connection as _probe_connection
 from .industrial_monitor import read_wired_monitor as _read_wired_monitor
 from .industrial_monitor import wired_exclusive as _wired_exclusive
+from .industrial_session import LocalInjectionSession
 from .industrial_session import read_flow_observations as read_flow_observations
 from .injection_acid_review import acid_sensor_evidence as acid_sensor_evidence
 from .injection_control import ModeSettings as ModeSettings
 from .injection_control import process_observations as process_observations
 from .injection_equipment import EquipmentProfile as EquipmentProfile
 from .injection_equipment import MeterChannel as MeterChannel
+from .injection_equipment import RTUEndpoint, TCPEndpoint
+from .injection_gateway import Fingerprint
 from .injection_observations import CounterCheckpoint as CounterCheckpoint
 from .injection_observations import review_meter_observations as review_meter_observations
+from .volume_review import VolumeProgram
+from .volume_session import SessionPreviewSettings
 
 
 # Keep the existing CLI entrypoints as adapters to the one wired owner.

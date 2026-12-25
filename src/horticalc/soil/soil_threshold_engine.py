@@ -688,7 +688,8 @@ def laboratory_report(rows, results, operational, metrics, findings, names, repo
         actions.append("آبیاری و کوددهی در چند نوبت کوتاه‌تر برای کاهش آبشویی و حفظ رطوبت ریشه انجام شود.")
     if (
         metrics.get("crop_ece_threshold_ds_m") is not None
-        and rows.get("EC", {}).get("value", 0) > metrics["crop_ece_threshold_ds_m"]
+        and rows.get("EC", {}).get("method") == "saturated_paste_extract_25c"
+        and rows["EC"]["value"] > metrics["crop_ece_threshold_ds_m"]
     ):
         actions.insert(
             0, f"شوری از آستانه محصول ({metrics['crop_ece_threshold_ds_m']:g} dS/m) بیشتر است؛ مدیریت شوری اولویت دارد."
@@ -700,6 +701,47 @@ def laboratory_report(rows, results, operational, metrics, findings, names, repo
             if paragraph:
                 item["interpretation_fa"] = paragraph
         summary = describe_sample(output, texture_code, tex) or summary
+    # Combined interpretation uses existing laboratory classifications only.
+    states = {item["key"]: item["status"] for item in output}
+    low = {"low", "very_low"}
+    high = {"high", "very_high"}
+    combined = []
+    if states.get("pH") == "alkaline" and states.get("TNV") == "lime_high":
+        combined.append("قلیایی بودن همراه با آهک زیاد، دسترسی ریشه به آهن، روی و منگنز را محدود می‌کند.")
+        actions.append("در خاک آهکی، مدیریت موضعی محیط ریشه و انتخاب فرم مناسب ریزمغذی‌ها بر اسیدی کردن بی‌هدف کل خاک مقدم است.")
+    if states.get("P") in high and states.get("Zn") in low:
+        combined.append("بیش‌بود فسفر همراه با کمبود روی می‌تواند محدودیت تغذیه روی را تشدید کند.")
+        actions.append("از مصرف تقویتی فسفر خودداری و تأمین روی متناسب با محصول بررسی شود.")
+    if states.get("OC") in low and states.get("N_total") in low:
+        combined.append("کربن آلی و ذخیره نیتروژن هر دو پایین هستند؛ ظرفیت تأمین تدریجی نیتروژن از ماده آلی محدود است.")
+        actions.append("افزایش تدریجی ماده آلی با کمپوست بالغ کم‌نمک و مدیریت تقسیط نیتروژن در اولویت حاصلخیزی قرار گیرد.")
+    if states.get("OC") in low and texture_code in {"sand", "loamy_sand", "sandy_loam"}:
+        combined.append("بافت سبک همراه با کربن آلی کم، خطر آبشویی عناصر و نوسان رطوبت ریشه را افزایش می‌دهد.")
+    if metrics.get("salt_class") in {"sodic", "saline_sodic"}:
+        combined.append("سدیمی بودن خاک می‌تواند پراکندگی رس و کاهش نفوذ آب را ایجاد کند؛ کاهش نمک بدون مدیریت سدیم ممکن است ساختمان خاک را تضعیف کند.")
+        actions.insert(0, "اصلاح سدیم و تأمین زهکشی مناسب پیش از آبشویی گسترده بررسی شود؛ مقدار اصلاح‌کننده از نیاز واقعی خاک تعیین شود.")
+    # R2: interpret classified measurements without introducing new limits.
+    if states.get("P") in high and states.get("Fe") in low:
+        combined.append("فسفر زیاد همراه با آهن پایین است؛ اختلال تغذیه آهن محتمل است، اما این ترکیب به تنهایی علت کمبود را ثابت نمی‌کند.")
+        actions.append("مصرف اضافی فسفر محدود و تأمین آهن متناسب با pH و نیاز محصول بررسی شود.")
+    if states.get("K") in high and states.get("Mg") in low:
+        combined.append("پتاسیم زیاد همراه با منیزیم پایین می‌تواند رقابت جذب کاتیونی را تشدید کند.")
+        actions.append("مصرف تقویتی پتاسیم محدود و تأمین منیزیم متناسب با نیاز محصول اصلاح شود.")
+    deficient_micro = [k for k in ("Fe", "Zn", "Mn") if states.get(k) in low]
+    if states.get("pH") == "alkaline" and deficient_micro:
+        combined.append("قلیائیت خاک همراه با کمبود " + "، ".join(names[k] for k in deficient_micro) + " با محدودیت دسترسی ریشه به ریزمغذی‌ها سازگار است.")
+        actions.append("مدیریت pH محیط ریشه و فرم قابل جذب ریزمغذی‌های کمبوددار بر افزایش عمومی کود اولویت دارد.")
+    if states.get("EC") in {"saline", "moderate_salinity", "strong_salinity", "extreme_salinity"} and any(states.get(k) in low for k in nutrient_keys):
+        combined.append("شوری همراه با کمبود عناصر می‌تواند جذب آب و مواد غذایی را محدود کند؛ افزایش عمومی غلظت کود ممکن است تنش اسمزی را تشدید کند.")
+        actions.insert(0, "مدیریت شوری و تأمین هدفمند عناصر کمبوددار با تقسیط مصرف در اولویت باشد.")
+    if metrics.get("salt_class") in {"sodic", "saline_sodic"} and states.get("OC") in low:
+        combined.append("سدیمی بودن همراه با کربن آلی پایین، بررسی پایداری خاکدانه و نفوذ آب را ضروری می‌کند؛ ماده آلی جایگزین تعیین نیاز اصلاح‌کننده سدیم نیست.")
+        actions.append("کمپوست بالغ کم‌نمک و اصلاح سدیم بر اساس آزمون معتبر بررسی شوند؛ مقدار گچ بدون نیاز اصلاحی تعیین نشود.")
+    if states.get("pH") == "alkaline" and states.get("P") in low and states.get("TNV") == "lime_high":
+        combined.append("فسفر پایین در خاک آهکی قلیایی می‌تواند با تثبیت فسفر مرتبط باشد؛ روش آزمون و محل قرارگیری کود اهمیت دارد.")
+        actions.append("تأمین موضعی فسفر متناسب با آزمون و محصول بررسی شود؛ از افزایش بی‌هدف فسفر کل خاک پرهیز شود.")
+    if combined:
+        summary += " تفسیر ترکیبی: " + " ".join(combined)
     return {
         "rows": output,
         "summary_fa": summary,

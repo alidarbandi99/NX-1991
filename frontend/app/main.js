@@ -7,7 +7,7 @@ import { createShellController } from "./shell.js";
 import { mountSolarCalendar } from "./solar_calendar.js";
 import { storageGet } from "./storage.js";
 import { createDisplayUnits } from "./units.js";
-import { discoverWorkspaces, mountDiscoveredWorkspaces, mountStartupNavigation, preloadHomeResources } from "./science_modules.js";
+import { discoverWorkspaces, mountDiscoveredWorkspaces, mountStartupNavigation, preloadHomeResources, preloadRouteEntries } from "./science_modules.js";
 
 const notifications = createNotifications(i18n);
 let startupControllersReady = false;
@@ -40,6 +40,7 @@ async function loadStartupManifest() {
     mark("agrinest:startup-manifest-ready");
     mountStartupNavigation(manifest);
     preloadHomeResources(manifest);
+    preloadRouteEntries(manifest);
     // Do not await private dashboard HTML, its styles or translation catalogue.
     // They are not required to operate the shell's real module directory.
     return manifest;
@@ -88,8 +89,12 @@ async function init() {
   mountSolarCalendar(i18n);
   i18n.onLocaleChange(notifications.refreshApiStatus);
   i18n.applyDomTranslations();
-  // Keep the existing boot cover until the first usable home is mounted.
-  // The neutral directory is an internal fallback, never a transient visible page.
+  // The shell and module directory are usable at once; the home loads behind
+  // the shell's small loading notice.
+  startupControllersReady = true;
+  finishStartupSurfaces();
+  mark("agrinest:shell-interactive");
+  shell.setInitialHomeLoading(true);
   const homes = Promise.allSettled(eager.map(owner => owner.start()));
   const liveMetadata = Promise.all([
     (startupManifest ? api.fetchAppInfo() : Promise.resolve(info)).then(live => {
@@ -109,9 +114,7 @@ async function init() {
       if (shown) requestAnimationFrame(() => requestAnimationFrame(() => mark("agrinest:first-home-paint")));
     } catch (error) { failed(error); }
   }
-  startupControllersReady = true;
-  finishStartupSurfaces();
-  mark("agrinest:shell-interactive");
+  shell.setInitialHomeLoading(false);
   const started = [...homeResults, ...await backgroundStarts];
   await liveMetadata;
   const pending = [];

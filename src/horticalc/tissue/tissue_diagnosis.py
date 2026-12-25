@@ -144,12 +144,106 @@ def diagnose(payload: DiagnosisRequest) -> dict:
             if payload.possible_spray_contamination
             else balance_cnd(payload.composition, ref["cnd"])
         )
+
+    # TISSUE EXPERT INTERPRETATION V1
+    from .physiology_knowledge import explain, interactions
+
+    states = {}
+    interpretations = []
+
+    for row in rows:
+        element = row["element"]
+        value = row.get("value")
+        status = row["status"]
+
+        if value is None:
+            continue
+
+        if status in {
+            "contamination", "methodReview"
+        }:
+            continue
+
+        state = str(status).lower()
+
+        aliases = {
+            "deficiency": "low",
+            "deficient": "low",
+            "below": "low",
+            "sufficient": "adequate",
+            "normal": "adequate",
+            "optimal": "adequate",
+            "above": "high",
+            "excessive": "high",
+            "toxicity": "toxic"
+        }
+
+        state = aliases.get(state,state)
+
+        if state not in {
+            "low","adequate","high","excess","toxic"
+        }:
+            continue
+
+        states[element] = state
+        explanation = explain(element,state)
+
+        if not explanation:
+            continue
+
+        actions = {
+            "low":
+                "تامین و قابلیت جذب این عنصر در محیط ریشه بررسی و اصلاح شود.",
+            "adequate":
+                "تعادل فعلی این عنصر حفظ شود.",
+            "high":
+                "منابع تامین این عنصر بررسی و از مصرف اضافی جلوگیری شود.",
+            "excess":
+                "ورودی اضافی این عنصر کاهش یابد.",
+            "toxic":
+                "منبع تجمع عنصر شناسایی و اصلاح شود."
+        }
+
+        recommendation = actions[state]
+        if element in {"Na", "Si"} and state == "low":
+            recommendation = "صرفا بر اساس این مقدار، مصرف کود توصیه نمی‌شود."
+        if element in {"Na", "Cl"} and state in {"high", "excess", "toxic"}:
+            recommendation = "شوری و منابع سدیم و کلر در آب و محیط ریشه بررسی شوند."
+        if state == "low" and element in {"Ca", "B"}:
+            recommendation = "علاوه بر تامین عنصر، انتقال آب و سلامت ریشه بررسی شود."
+        if state == "low" and element in {"Fe", "Mn", "Zn", "Cu"}:
+            recommendation = "قابلیت جذب عنصر و pH محیط ریشه بررسی شود."
+        item = {
+            "element":element,
+            "value":value,
+            "unit":row.get("unit"),
+            "status":status,
+            "priority":row.get("priority"),
+            "interpretation_fa":explanation,
+            "recommendation_fa":recommendation
+        }
+
+        row["interpretation_fa"] = explanation
+        row["recommendation_fa"] = recommendation
+        interpretations.append(item)
+
+    interpretations.sort(
+        key=lambda item:item["priority"]
+        if item["priority"] is not None else 999
+    )
+
+    combined_interpretation = interactions(states)
+
     return {
         "reference_id": ref["id"],
         "source": ref["source"],
         "context": {key: ref[key] for key in ("crop", "cultivar", "stage", "organ", "sample_basis")},
         "sample_cultivar": payload.cultivar,
         "rows": rows,
+        "scientific_interpretation": interpretations,
+        "combined_interpretation_fa": combined_interpretation,
+        "private_expert": _private_tissue(rows),
+        "specialist_evidence": tissue_evidence(rows),
         "possible_spray_contamination": payload.possible_spray_contamination,
         "dry_matter_mg_per_kg": {
             row["element"]: row["value"] * (10000 if row["unit"] == "%" else 1)
@@ -163,3 +257,11 @@ def diagnose(payload: DiagnosisRequest) -> dict:
         "field_use_approved": False,
         "automatic_actuator_commands": [],
     }
+
+from .specialist_evidence import tissue_evidence
+
+from .private_expert import run as run_private
+
+def _private_tissue(rows):
+    ev=tissue_evidence(rows)
+    return run_private({'multiple_low':True if len(ev['low'])>=2 else None,'multiple_high':True if len(ev['high'])>=2 else None}, {r['element']:r['value'] for r in rows if r['value'] is not None and r['element'] not in ev['excluded']})

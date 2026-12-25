@@ -1,15 +1,11 @@
 import { bindCopyButton } from "../notifications.js";
 import { workspaceRoutes } from "./routes.js";
 import "../../i18n/soil/i18n_register.js";
-import { batchLabel } from "./batch_credit_labels.js";
-import { numericDocument } from "../../runtime/data_contract.js";
-import { parseAssayInput } from "../formatting.js";
 import { storageGet, storageSet } from "../storage.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 import { createLatestRequestGate } from "../../request_gate.js";
 import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
-import { soilBatchCreditContext } from "./context.js";
 import { createSoilMeasurements } from "./soil_measurements.js";
 import { bindJsonTransfer, downloadBlob, downloadText, downloadJson } from "../download.js";
 import { mountSoilMobile } from "./soil_mobile.js";
@@ -69,12 +65,6 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       q("soilStatus").textContent=i18n.t("science.labSaved");
     }catch(error){q("soilStatus").textContent=error.message;}
   };
-  // Export only this layer and identifiers. Keep the full lab report private.
-  const layerButton = document.createElement("button");
-  layerButton.type = "button";
-  layerButton.textContent = "NO₃–N / NH₄–N · g · JSON";
-  layerButton.disabled = true;
-  q("soilExport").after(layerButton);
   const saveText = q("soilReportDownload");
   const printDocument = q("soilReportPrint");
   const copyButton=bindCopyButton(saveText,i18n,()=>soilText(q("soilResult")),()=>soilGate.current(),q("soilStatus"));
@@ -110,7 +100,6 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
     q("soilResult").replaceChildren();
     q("soilStatus").textContent = "";
     q("soilExport").disabled = true;
-    layerButton.disabled = true;
     q("soilReportPdf").disabled = true;
     refreshMobile();
   }
@@ -311,8 +300,6 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
       soilInput = input.data;
       renderSoil(data);
       q("soilExport").disabled = false;
-      layerButton.disabled = data.mineral_inventory?.status !== "measured_layer"
-        || !data.sample_metadata?.lab_number || !data.sample_metadata?.field_id;
       q("soilSampleSave").disabled = false;
       refreshUpdate();
       q("soilStatus").textContent = t("done");
@@ -321,26 +308,6 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
   q("soilReset").addEventListener("click", resetSoil);
   q("soilSampleName").addEventListener("input", () => { if (soilReport) { soilGate.invalidate(); renderSoil(soilReport); } });
 
-  layerButton.addEventListener("click", () => {
-    const snapshot = soilBatchCreditContext(!layerButton.disabled, soilInput, soilReport);
-    if (!snapshot) return;
-    const { mineral_inventory } = snapshot.result;
-    const area = parseAssayInput(window.prompt(batchLabel(i18n.getLocale(), "area")) ?? "");
-    const fraction = parseAssayInput(window.prompt(batchLabel(i18n.getLocale(), "fraction")) ?? "") / 100;
-    if (!(area > 0 && fraction > 0 && fraction <= 1)) return;
-    if (!window.confirm(batchLabel(i18n.getLocale(), "confirm"))) return;
-    try {
-      const grams = {};
-      for (const source of ["NO3_N", "NH4_N"]) {
-        const mass = mineral_inventory.kg_n_per_ha?.[source];
-        if (typeof mass === "number" && mass > 0) grams[source] = mass * area * fraction * 1000;
-      }
-      // The Soil owner exports its reviewed nitrogen inventory. Nutrition
-      // interprets legacy nitrogen labels only when the user imports the file.
-      if (Object.values(grams).some(mass => !(mass > 0) || !Number.isFinite(mass))) throw new Error(t("invalid"));
-      downloadJson(numericDocument(grams, "element-batch-credit-v1", "grams"), "soil-batch-credit.json");
-    } catch { q("soilStatus").textContent = t("invalid"); }
-  });
   q("soilExport").addEventListener("click", () => soilReport && downloadJson(soilReport, "agrinest-nutrilab-soil-report.json"));
   q("soilReportPdf").addEventListener("click", async () => {
     if (!soilReport) return;

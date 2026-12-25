@@ -44,7 +44,7 @@ def band_description(row):
     return "حدود مرجع" + (" (" + UNITS[row["unit"]] + ")" if UNITS.get(row["unit"]) else "") + ": " + "؛ ".join(parts) + "."
 
 
-def describe_water(rows, analytics, balance, screening=()):
+def describe_water(rows, analytics, balance, screening=(), *, values=None, metrics=None, mm=None):
     by_key = {row["key"]: row for row in rows}
     fao = {row["key"]: row for row in screening if row.get("status") in LABELS}
     sections, conclusions, priorities = [], [], []
@@ -84,9 +84,76 @@ def describe_water(rows, analytics, balance, screening=()):
     if fao.get("ECw") or fao.get("pH"):
         secondary_parts = [NAMES[key] + "، «" + LABELS[fao[key]["status"]] + "»" for key in ("ECw", "pH") if key in fao]
         summary += " در معیار مستقل فائو: " + "؛ ".join(secondary_parts) + ". این طبقه‌بندی با حدود عمومی رویان یکسان نیست."
+    # Combine existing classifications without introducing new thresholds.
+    combined = []
+    ec = fao.get("ECw", {})
+    infiltration = fao.get("infiltration", {})
+    if ec.get("status") in {"moderate", "severe"} and infiltration.get("status") in {"moderate", "severe"}:
+        combined.append("شوری آب و محدودیت نفوذ هم‌زمان وجود دارند. افزایش آبشویی بدون تأمین نفوذ و زهکشی مناسب کافی نیست؛ ابتدا وضعیت نفوذ خاک بررسی و سپس برنامه آبشویی تنظیم شود.")
+    elif ec.get("status") in {"moderate", "severe"} and infiltration.get("status") == "none":
+        combined.append("محدودیت اصلی در غربالگری توأم، بار نمک آب است نه افت نفوذ ناشی از ترکیب EC و SAR. مدیریت شوری ریشه و زهکشی در اولویت است.")
+    elif ec.get("status") == "none" and infiltration.get("status") in {"moderate", "severe"}:
+        combined.append("با وجود شوری پایین آب، ترکیب EC و SAR برای نفوذ خاک محدودیت دارد. کاهش بیشتر EC به‌تنهایی راهکار اصلاح نفوذ نیست.")
+    if by_key.get("HCO3", {}).get("status") in {"moderate", "severe", "high"} and ions.get("Ca", 0) > 0:
+        combined.append("بی‌کربنات بالا همراه با کلسیم محلول زمینه تشکیل رسوب کربناتی را فراهم می‌کند؛ رسوب قطره‌چکان و قلیائیت آب در اولویت مدیریت قرار گیرند. تشکیل قطعی رسوب از این دو مقدار به‌تنهایی تعیین نمی‌شود.")
+    if by_key.get("Cl", {}).get("status") in {"moderate", "severe", "high"} and ec.get("status") in {"moderate", "severe"}:
+        combined.append("کلراید بالا علاوه بر فشار اسمزی ناشی از شوری، برای محصولات حساس محدودیت یونی ایجاد می‌کند؛ انتخاب آب و مدیریت تجمع کلراید در ریشه اهمیت دارد.")
+    for item in analytics.get("clogging", []):
+        if item["status"] not in {"moderate", "severe"}:
+            continue
+        key = item["key"]
+        name = {"Fe":"آهن", "Mn":"منگنز", "pH":"pH", "TDS":"جامدات محلول", "suspended_solids":"جامدات معلق", "H2S":"سولفید هیدروژن", "bacteria":"باکتری"}[key]
+        combined.append(f"{name} با مقدار {number(item['value'])} در غربالگری گرفتگی قطره‌ای، {LABELS[item['status']]} دارد؛ نوع گرفتگی و روش تصفیه متناسب با آن بررسی شود.")
+    # R2: interpret measured nutrient loads and existing screening results.
+    values, metrics = values or {}, metrics or {}
+    if mm:
+        nutrients = {"Ca": "کلسیم", "Mg": "منیزیم", "K": "پتاسیم", "B": "بور"}
+        loads = {key: values[key] for key in nutrients if key in values}
+        for species, element in (("NO3", "N"), ("NH4", "N"), ("SO4", "S")):
+            if species in ions:
+                key = species + "_" + element
+                loads[key] = ions[species] * mm[element] / (2 if species == "SO4" else 1)
+        nutrients.update({"NO3_N": "نیتروژن نیتراتی", "NH4_N": "نیتروژن آمونیومی", "SO4_S": "گوگرد سولفاتی"})
+        if loads:
+            combined.append("سهم غذایی آب در هر مترمکعب: " + "؛ ".join(
+                nutrients[k] + " " + number(v) + " گرم" for k, v in loads.items()) +
+                ". این مقادیر در تعیین نیاز به کودهای حاوی همین عناصر لحاظ شوند؛ مقدار کود از نیاز محصول تعیین می‌شود.")
+    if "hardness_calculated" in metrics:
+        combined.append("سختی محاسبه‌شده آب معادل " + number(metrics["hardness_calculated"]) +
+                        " میلی‌گرم بر لیتر کربنات کلسیم است؛ سختی با قلیائیت یکسان نیست.")
+    for row in screening:
+        key, status = row["key"], row["status"]
+        if key == "RSC":
+            combined.append("کربنات سدیم باقیمانده (RSC) برابر " + reading(row["value"], row["unit"]) + ". " + {
+                "rsc_low": "در طبقه پایین مرجع قرار دارد.",
+                "rsc_marginal": "در طبقه میانی مرجع قرار دارد؛ قلیائیت و نفوذ خاک مدیریت شوند.",
+                "rsc_high": "در طبقه بالای مرجع قرار دارد؛ کاهش قلیائیت یا اختلاط با آب مناسب بررسی شود."
+            }[status])
+        elif key in {"B", "NO3_N", "TDS"} and status in LABELS:
+            name = {"B": "بور", "NO3_N": "نیتروژن نیتراتی", "TDS": "جامدات محلول"}[key]
+            action = {"B": "برای محصولات حساس، مصرف کود بور با توجه به سهم آب محدود شود.",
+                      "NO3_N": "سهم نیتروژن آب در مصرف کودهای نیتروژنی لحاظ شود.",
+                      "TDS": "مدیریت تجمع نمک و زهکشی در اولویت قرار گیرد."}[key]
+            combined.append(name + " برابر " + reading(row["value"], row["unit"]) + "، " + LABELS[status] + ". " + (action if status != "none" or key == "NO3_N" else ""))
+        elif status == "above_trace_max":
+            combined.append(f"{key} با مقدار {number(row['value'])} میلی‌گرم بر لیتر از حد مصرف بلندمدت مرجع ({number(row['maximum'])}) بالاتر است؛ منبع آب و تجمع این عنصر بررسی و از افزودن غیرضروری آن خودداری شود.")
+    # R3: rank interacting restrictions from the existing reference classifications.
+    boron = fao.get("B", {}).get("status") in {"moderate", "severe"}
+    chloride = by_key.get("Cl", {}).get("status") in {"moderate", "severe", "high"}
+    sodium = by_key.get("Na", {}).get("status") in {"moderate", "severe", "high"}
+    if boron and chloride:
+        combined.append("محدودیت هم‌زمان بور و کلراید: انتخاب آب کم‌بور و کم‌کلراید و بررسی حساسیت محصول بر افزایش کود اولویت دارد؛ اصلاح pH به تنهایی این یون‌ها را حذف نمی‌کند.")
+    if sodium and infiltration.get("status") in {"moderate", "severe"}:
+        combined.append("سدیم و محدودیت نفوذ: پیش از انتخاب اصلاح‌کننده، بافت، ESP یا SAR خاک و زهکشی بررسی شود؛ مقدار گچ از آنالیز آب به تنهایی تعیین نمی‌شود.")
+    if any(r["key"] == "RSC" and r["status"] == "rsc_high" for r in screening) and infiltration.get("status") in {"moderate", "severe"}:
+        combined.append("قلیائیت باقیمانده و محدودیت نفوذ هم‌زمان هستند؛ اصلاح قلیائیت و ارزیابی نفوذ باید با هم بررسی شوند.")
+    if balance and balance["status"] == "review":
+        priorities.insert(0, "پیش از تصمیم اصلاحی عددی، واحدها و توازن یونی آنالیز بازبینی شوند.")
+    if combined:
+        summary += " تفسیر ترکیبی: " + " ".join(combined)
     if priorities:
         summary += " اولویت مدیریت: " + " ".join(dict.fromkeys(priorities))
-    elif conclusions:
+    elif conclusions and not combined:
         summary += " پارامترهای طبقه‌بندی‌شده در حدود عمومی قرار دارند. کیفیت آب و شوری خاک به‌صورت دوره‌ای پایش شود."
     summary += " این جمع‌بندی مربوط به حدود عمومی آبیاری است؛ تصمیم مصرف به محصول و شرایط خاک و سامانه آبیاری وابسته است."
     return {"sections": sections, "summary": summary}

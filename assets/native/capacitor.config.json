@@ -16,7 +16,7 @@
     "allowsLinkPreview": false
   },
   "loggingBehavior": "debug",
-  "backgroundColor": "#0E1512",
+  "backgroundColor": "#111B23",
   "plugins": {
     "SystemBars": {
       "insetsHandling": "css",

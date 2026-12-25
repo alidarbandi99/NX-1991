@@ -6,13 +6,13 @@ export { settingsLabel };
 import { parseAssayInput } from "../formatting.js";
 import { createElement } from "../dom.js";
 const groupKeys=[
- ["temperature",["air_temp_c","outside_temp_c","leaf_temp_c","rootzone_temp_c"]],
- ["humidity",["rh_percent","outside_rh_percent","rootzone_vwc_percent"]],
+ ["temperature",["air_temp_c","outside_temp_c","rh_percent","outside_rh_percent"]],
+ ["root",["leaf_temp_c","rootzone_temp_c","rootzone_vwc_percent"]],
  ["light",["ppfd_umol_m2_s","illuminance_lux","outside_ppfd_umol_m2_s","outside_illuminance_lux","outside_radiation_w_m2"]],
  ["gas",["co2_ppm","outside_co2_ppm","wind_m_s"]]
 ];
 export const limits={air_temp_c:[-40,70,.1],outside_temp_c:[-60,70,.1],leaf_temp_c:[-40,70,.1],rootzone_temp_c:[-40,70,.1],rh_percent:[0,100,1],outside_rh_percent:[0,100,1],rootzone_vwc_percent:[0,100,1],ppfd_umol_m2_s:[0,10000,10],outside_ppfd_umol_m2_s:[0,10000,10],illuminance_lux:[0,300000,100],outside_illuminance_lux:[0,300000,100],outside_radiation_w_m2:[0,2000,10],co2_ppm:[0,10000,10],outside_co2_ppm:[0,10000,10],wind_m_s:[0,150,.1]};
-export function mountApprovedSettings({inputs,spectra,substrate,i18n,getBank}){
+export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
   const basic=q("climateContextPanel").querySelector(".climate-grid"), extra=q("climateExtraFields"), temp=q("climateFields");
   basic.classList.add("cs-grid");
   basic.insertBefore(substrate.closest("label"),q("climateTimestamp").closest("label"));

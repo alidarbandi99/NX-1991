@@ -5,22 +5,21 @@ from datetime import date
 from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from api.climate.cloud import router as cloud_router
 from api.response_fields import request_input_errors
+from horticalc.climate.climate_monitor import analyze_climate_timeseries, climate_capabilities
+from horticalc.climate.consultation import Consultation, consult
+from horticalc.climate.dynamics import ClimateScenario, VentilationPlan, simulate, vent_plan
+from horticalc.climate.engineering import GreenhouseBalance, greenhouse_balance
+from horticalc.climate.journal import JournalConflict, load_day, save_reading
+from horticalc.climate.light_planning import LightPlan, calculate_light, light_capabilities
+from horticalc.climate.manual_entry import ManualClimateReading, analyze_manual
+from horticalc.climate.photoperiod import SolarRequest, analyze_solar_day
+from horticalc.climate.reference_bank import reference_bank
+from horticalc.climate.thermal_screen import ThermalScreen, thermal_screen
 from horticalc.paths import user_dir
-from horticalc.science_reference.climate_core.climate_monitor import analyze_climate_timeseries, climate_capabilities
-from horticalc.science_reference.climate_core.consultation import Consultation, consult
-from horticalc.science_reference.climate_core.dynamics import ClimateScenario, VentilationPlan, simulate, vent_plan
-from horticalc.science_reference.climate_core.engineering import GreenhouseBalance, greenhouse_balance
-from horticalc.science_reference.climate_core.journal import JournalConflict, load_day, save_reading
-from horticalc.science_reference.climate_core.light_planning import LightPlan, calculate_light, light_capabilities
-from horticalc.science_reference.climate_core.manual_entry import ManualClimateReading, analyze_manual
-from horticalc.science_reference.climate_core.photoperiod import SolarRequest, analyze_solar_day
-from horticalc.science_reference.climate_core.reference_bank import reference_bank
-from horticalc.science_reference.climate_core.thermal_screen import ThermalScreen, thermal_screen
-
 
 router = APIRouter()
 
@@ -38,13 +37,34 @@ def climate_consultation(payload: Consultation) -> dict:
 
 @router.post("/climate/manual-reading")
 def climate_manual(payload: ManualClimateReading) -> dict:
-    return analyze_manual(payload)
+    try:
+        history = load_day(user_dir(), date.fromisoformat(payload.timestamp[:10]), payload.zone_id, payload.station_id)
+    except (OSError, ValueError):
+        history = []
+    return analyze_manual(payload, history=history)
+
+
+class ExpertQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reading: ManualClimateReading
+    question: str = Field(min_length=1, max_length=1000)
+    session: dict[str, Any] | None = None
+    previous_topic: str | None = None
+
+
+@router.post("/climate/expert-question")
+def climate_expert_question(payload: ExpertQuestion) -> dict:
+    from horticalc.climate.private_expert.conversation_intelligence import respond
+    with request_input_errors():
+        report = climate_manual(payload.reading)["scientific_report"]
+        outcome = respond(payload.question, report, payload.session)
+        return {**outcome["response"], "session": outcome["session"]}
 
 
 @router.post("/climate/journal")
 def climate_journal_save(payload: ManualClimateReading) -> dict:
     try:
-        result = analyze_manual(payload)
+        result = climate_manual(payload)
         inserted = save_reading(user_dir(), payload)
     except JournalConflict as exc:
         raise HTTPException(409, detail=str(exc)) from exc
@@ -82,6 +102,23 @@ def climate_schema() -> dict:
         "field_use_approved": False,
     }
 
+
+@router.get("/climate/physiology-contract")
+def climate_physiology_contract() -> dict:
+    from horticalc.climate.manual_entry import ADVANCED_OBJECTS,ADVANCED_ARRAYS,ADVANCED_TEXT,ADVANCED_NUMBERS
+    return {"schema":ManualClimateReading.model_json_schema(),
+            "advanced_model_fields":{"objects":sorted(ADVANCED_OBJECTS),"arrays":sorted(ADVANCED_ARRAYS),
+            "text":sorted(ADVANCED_TEXT),"numbers":sorted(ADVANCED_NUMBERS)},
+            "owner":"climate","automatic_control":False,"field_validated":False}
+
+
+# Climate-owned, stateless calibration preview. The manual reading owns application.
+from horticalc.climate.private_expert.field_calibration import Campaign, calibrate
+
+@router.post("/climate/field-calibration")
+def climate_field_calibration(payload: Campaign) -> dict:
+    with request_input_errors():
+        return calibrate(payload)
 
 @router.get("/climate/light/capabilities")
 def climate_light_schema() -> dict:

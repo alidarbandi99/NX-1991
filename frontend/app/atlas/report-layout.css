@@ -22,6 +22,7 @@
 }
 
 .atlas-report-document .lab-report-table td:last-child { font-weight: var(--ag-type-weight-650); }
+
 /* Structured report, shared by screen and print. */
 .atlas-report-document {
   color: var(--ag-report-ink);

@@ -1,9 +1,10 @@
 """Independent process observations and protective evidence checks."""
 import math
-from .industrial_control import ECAdjustmentPolicy, IndustrialFiniteFloat
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from .industrial_control import ECAdjustmentPolicy, IndustrialFiniteFloat
 
 
 class ProcessReading(BaseModel):

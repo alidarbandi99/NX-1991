@@ -1,0 +1,1257 @@
+{
+  "version": "8.45-CL018",
+  "rules": [
+    {
+      "key": "combined_review",
+      "requires": [
+        "cold_root",
+        "high_demand"
+      ],
+      "conclusion": "water_supply_demand_review",
+      "source": "existing domain evidence; climate_reference_bank.json"
+    },
+    {
+      "key": "CL001_R02",
+      "requires": [
+        "cold_root",
+        "wet_root"
+      ],
+      "conclusion": "root_oxygen_review",
+      "source": "Existing climate specialist reasoning; climate/expert.py; conditional review, not confirmed diagnosis"
+    },
+    {
+      "key": "CL001_R03",
+      "requires": [
+        "dry_root",
+        "high_demand"
+      ],
+      "conclusion": "water_balance_review",
+      "source": "Existing climate specialist reasoning; climate/expert.py; conditional review, not confirmed diagnosis"
+    },
+    {
+      "key": "CL001_R04",
+      "requires": [
+        "condensation"
+      ],
+      "conclusion": "leaf_wetness_review",
+      "source": "Existing climate specialist reasoning; climate/expert.py; conditional review, not confirmed diagnosis"
+    },
+    {
+      "key": "CL001_R05",
+      "requires": [
+        "light_present",
+        "high_demand"
+      ],
+      "conclusion": "stomatal_review",
+      "source": "Existing climate specialist reasoning; climate/expert.py; conditional review, not confirmed diagnosis"
+    },
+    {
+      "key": "CL004_R01",
+      "requires": [
+        "condensation_uncertain"
+      ],
+      "conclusion": "sensor_verification_review",
+      "source": "CL002 bounded vapor pressure physics"
+    },
+    {
+      "key": "CL004_R02",
+      "requires": [
+        "condensation_robust"
+      ],
+      "conclusion": "condensation_management_review",
+      "source": "CL002 bounded vapor pressure physics"
+    },
+    {
+      "key": "CL005_R01",
+      "requires": [
+        "water_supply_demand_review",
+        "stomatal_review"
+      ],
+      "conclusion": "hydraulic_stomatal_review",
+      "source": "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+    },
+    {
+      "key": "CL005_R02",
+      "requires": [
+        "root_oxygen_review",
+        "water_supply_demand_review"
+      ],
+      "conclusion": "root_function_priority",
+      "source": "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+    },
+    {
+      "key": "CL005_R03",
+      "requires": [
+        "water_balance_review",
+        "stomatal_review"
+      ],
+      "conclusion": "substrate_water_priority",
+      "source": "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+    },
+    {
+      "key": "CL005_R04",
+      "requires": [
+        "leaf_wetness_review",
+        "condensation_management_review"
+      ],
+      "conclusion": "persistent_wetness_monitoring",
+      "source": "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+    },
+    {
+      "key": "CL009_R01",
+      "requires": [
+        "light_present",
+        "co2_below_outside"
+      ],
+      "conclusion": "carbon_supply_review",
+      "source": "Conditional physiological review; independent scientific validation pending"
+    },
+    {
+      "key": "CL009_R02",
+      "requires": [
+        "carbon_supply_review",
+        "stomatal_review"
+      ],
+      "conclusion": "combined_photosynthesis_review",
+      "source": "Conditional physiological review; independent scientific validation pending"
+    },
+    {
+      "key": "CL009_R03",
+      "requires": [
+        "carbon_supply_review",
+        "water_supply_demand_review"
+      ],
+      "conclusion": "carbon_water_interaction_review",
+      "source": "Conditional physiological review; independent scientific validation pending"
+    },
+    {
+      "key": "CL009_R04",
+      "requires": [
+        "light_present",
+        "root_function_priority"
+      ],
+      "conclusion": "root_photosynthesis_review",
+      "source": "Conditional physiological review; independent scientific validation pending"
+    },
+    {
+      "key": "CL014_R01",
+      "requires": [
+        "condensation",
+        "outside_drier"
+      ],
+      "conclusion": "ventilation_drying_review",
+      "source": "https://www.umass.edu/agriculture-food-environment/greenhouse-floriculture/fact-sheets/reducing-humidity-in-greenhouse"
+    },
+    {
+      "key": "CL014_R02",
+      "requires": [
+        "ventilation_drying_review",
+        "outside_colder"
+      ],
+      "conclusion": "heating_ventilation_review",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=98"
+    },
+    {
+      "key": "CL014_R03",
+      "requires": [
+        "condensation",
+        "outside_not_drier"
+      ],
+      "conclusion": "alternative_dehumidification_review",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=98"
+    },
+    {
+      "key": "CL014_R04",
+      "requires": [
+        "outside_drier",
+        "outside_hotter"
+      ],
+      "conclusion": "thermal_humidity_tradeoff",
+      "source": "https://ask.ifas.ufl.edu/publication/AE030"
+    },
+    {
+      "key": "CL014_R05",
+      "requires": [
+        "carbon_supply_review",
+        "outside_drier",
+        "high_demand"
+      ],
+      "conclusion": "carbon_ventilation_tradeoff",
+      "source": "https://ask.ifas.ufl.edu/publication/AE030"
+    },
+    {
+      "key": "CL018_R01",
+      "requires": [
+        "root_oxygen_review",
+        "high_demand"
+      ],
+      "conclusion": "root_oxygen_transpiration_review",
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending",
+      "scientific_evidence": {
+        "status": "mechanistic_support_only",
+        "references": [
+          "https://doi.org/10.1016/j.jplph.2018.05.003"
+        ],
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false
+      }
+    },
+    {
+      "key": "CL018_R02",
+      "requires": [
+        "dry_root",
+        "high_demand",
+        "light_present"
+      ],
+      "conclusion": "hydraulic_stress_review",
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending",
+      "scientific_evidence": {
+        "references": [
+          "https://doi.org/10.1111/nph.16485",
+          "https://doi.org/10.1093/aob/mcf027",
+          "https://doi.org/10.1093/aob/mcf079"
+        ],
+        "scope": "C3 plant water stress, stomatal and photosynthetic mechanisms",
+        "status": "mechanistic_support_only",
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false,
+        "limitations": [
+          "Ambient CO2 difference does not prove carbon limitation",
+          "Light presence does not establish sufficient PPFD",
+          "Root moisture alone does not establish plant water status"
+        ]
+      }
+    },
+    {
+      "key": "CL018_R03",
+      "requires": [
+        "root_oxygen_review",
+        "carbon_supply_review"
+      ],
+      "conclusion": "oxygen_carbon_interaction_review",
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending",
+      "scientific_evidence": {
+        "references": [
+          "https://doi.org/10.1016/j.jplph.2018.05.003",
+          "https://doi.org/10.1016/j.pbi.2013.03.013"
+        ],
+        "scope": "Root hypoxia, hydraulic conductance, respiration and stomatal response",
+        "status": "mechanistic_support_only",
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false,
+        "limitations": [
+          "High VWC does not prove root hypoxia",
+          "Root oxygen status requires independent evidence",
+          "Combined stress severity is not quantified",
+          "Ambient CO2 deficit does not prove photosynthetic limitation"
+        ]
+      }
+    },
+    {
+      "key": "CL018_R04",
+      "requires": [
+        "hydraulic_stress_review",
+        "carbon_supply_review"
+      ],
+      "conclusion": "multiple_photosynthesis_constraints",
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending",
+      "scientific_evidence": {
+        "references": [
+          "https://doi.org/10.1093/aob/mcf027",
+          "https://doi.org/10.1093/aob/mcf079"
+        ],
+        "scope": "C3 plant water stress, stomatal and photosynthetic mechanisms",
+        "status": "mechanistic_support_only",
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false,
+        "limitations": [
+          "Ambient CO2 difference does not prove carbon limitation",
+          "Light presence does not establish sufficient PPFD",
+          "Root moisture alone does not establish plant water status"
+        ]
+      }
+    },
+    {
+      "key": "CL018_R05",
+      "requires": [
+        "condensation_management_review",
+        "carbon_supply_review"
+      ],
+      "conclusion": "humidity_carbon_tradeoff_review",
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending",
+      "scientific_evidence": {
+        "status": "mechanistic_support_only",
+        "references": [
+          "https://fieldreport.caes.uga.edu/publications/B792/greenhouses-heating-ventilation-and-cooling/",
+          "https://ask.ifas.ufl.edu/publication/AE030"
+        ],
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false
+      }
+    },
+    {
+      "key": "CL018_R06",
+      "requires": [
+        "root_function_priority",
+        "root_oxygen_review"
+      ],
+      "conclusion": "combined_root_function_review",
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending",
+      "scientific_evidence": {
+        "references": [
+          "https://doi.org/10.1016/j.jplph.2018.05.003",
+          "https://doi.org/10.1016/j.pbi.2013.03.013"
+        ],
+        "scope": "Root hypoxia, hydraulic conductance, respiration and stomatal response",
+        "status": "mechanistic_support_only",
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false,
+        "limitations": [
+          "High VWC does not prove root hypoxia",
+          "Root oxygen status requires independent evidence",
+          "Combined stress severity is not quantified",
+          "Ambient CO2 deficit does not prove photosynthetic limitation"
+        ]
+      }
+    },
+    {
+      "key": "CL027_R01",
+      "requires": [
+        "air_temperature_high",
+        "cold_root"
+      ],
+      "conclusion": "thermal_root_interaction_review",
+      "source": "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+      "scientific_evidence": {
+        "status": "mechanistic_support_only",
+        "references": [
+          "https://journals.ashs.org/downloadpdf/view/journals/hortsci/25/3/article-p282.pdf",
+          "https://doi.org/10.1111/pce.14874"
+        ],
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false
+      }
+    },
+    {
+      "key": "CL027_R02",
+      "requires": [
+        "air_temperature_high",
+        "high_demand"
+      ],
+      "conclusion": "thermal_transpiration_review",
+      "source": "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+      "scientific_evidence": {
+        "references": [
+          "https://doi.org/10.1111/nph.16485"
+        ],
+        "scope": "general plant hydraulic and stomatal mechanisms",
+        "status": "mechanistic_support_only",
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false
+      }
+    },
+    {
+      "key": "CL027_R03",
+      "requires": [
+        "humidity_low",
+        "high_demand"
+      ],
+      "conclusion": "humidity_transpiration_review",
+      "source": "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+      "scientific_evidence": {
+        "references": [
+          "https://doi.org/10.1111/nph.16485"
+        ],
+        "scope": "general plant hydraulic and stomatal mechanisms",
+        "status": "mechanistic_support_only",
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false
+      }
+    },
+    {
+      "key": "CL027_R04",
+      "requires": [
+        "humidity_high",
+        "condensation"
+      ],
+      "conclusion": "humidity_condensation_review",
+      "source": "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+      "scientific_evidence": {
+        "status": "mechanistic_support_only",
+        "references": [
+          "https://ask.ifas.ufl.edu/publication/AE030",
+          "https://extension.wsu.edu/pnw-gardeners-handbook/chapter-26-greenhouse-construction-and-management/"
+        ],
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false
+      }
+    },
+    {
+      "key": "CL027_R05",
+      "requires": [
+        "air_temperature_low",
+        "light_present"
+      ],
+      "conclusion": "cold_light_interaction_review",
+      "source": "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+      "scientific_evidence": {
+        "references": [
+          "https://doi.org/10.1111/j.1365-3040.2007.01682.x"
+        ],
+        "scope": "Temperature-dependent photosynthetic biochemistry and CO2 response",
+        "status": "mechanistic_support_only",
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false,
+        "limitations": [
+          "Air temperature is not leaf temperature",
+          "Light presence does not prove sufficient PPFD",
+          "Ambient CO2 is not intercellular CO2",
+          "Photosynthetic response depends on species and acclimation",
+          "Net assimilation rate is not measured"
+        ]
+      }
+    },
+    {
+      "key": "CL027_R06",
+      "requires": [
+        "air_temperature_high",
+        "co2_below_outside",
+        "light_present"
+      ],
+      "conclusion": "thermal_carbon_interaction_review",
+      "source": "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+      "scientific_evidence": {
+        "references": [
+          "https://doi.org/10.1111/j.1365-3040.2007.01682.x"
+        ],
+        "scope": "Temperature-dependent photosynthetic biochemistry and CO2 response",
+        "status": "mechanistic_support_only",
+        "crop_specific_validation": false,
+        "threshold_validation": false,
+        "diagnostic_certainty": false,
+        "limitations": [
+          "Air temperature is not leaf temperature",
+          "Light presence does not prove sufficient PPFD",
+          "Ambient CO2 is not intercellular CO2",
+          "Photosynthetic response depends on species and acclimation",
+          "Net assimilation rate is not measured"
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "water_supply_demand_review",
+      "to": "cold_root_water_uptake_hypothesis",
+      "source": "conditional engineering hypothesis; climate_reference_bank.json"
+    },
+    {
+      "from": "water_supply_demand_review",
+      "to": "hydraulic_stomatal_review",
+      "requires": [
+        "stomatal_review"
+      ],
+      "source": "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+    },
+    {
+      "from": "root_oxygen_review",
+      "to": "root_function_priority",
+      "requires": [
+        "water_supply_demand_review"
+      ],
+      "source": "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+    },
+    {
+      "from": "water_balance_review",
+      "to": "substrate_water_priority",
+      "requires": [
+        "stomatal_review"
+      ],
+      "source": "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+    },
+    {
+      "from": "leaf_wetness_review",
+      "to": "persistent_wetness_monitoring",
+      "requires": [
+        "condensation_management_review"
+      ],
+      "source": "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+    },
+    {
+      "from": "light_present",
+      "to": "carbon_supply_review",
+      "requires": [
+        "co2_below_outside"
+      ],
+      "source": "Conditional physiological review; independent scientific validation pending"
+    },
+    {
+      "from": "carbon_supply_review",
+      "to": "combined_photosynthesis_review",
+      "requires": [
+        "stomatal_review"
+      ],
+      "source": "Conditional physiological review; independent scientific validation pending"
+    },
+    {
+      "from": "carbon_supply_review",
+      "to": "carbon_water_interaction_review",
+      "requires": [
+        "water_supply_demand_review"
+      ],
+      "source": "Conditional physiological review; independent scientific validation pending"
+    },
+    {
+      "from": "light_present",
+      "to": "root_photosynthesis_review",
+      "requires": [
+        "root_function_priority"
+      ],
+      "source": "Conditional physiological review; independent scientific validation pending"
+    },
+    {
+      "from": "condensation",
+      "to": "ventilation_drying_review",
+      "requires": [
+        "outside_drier"
+      ],
+      "source": "https://www.umass.edu/agriculture-food-environment/greenhouse-floriculture/fact-sheets/reducing-humidity-in-greenhouse"
+    },
+    {
+      "from": "ventilation_drying_review",
+      "to": "heating_ventilation_review",
+      "requires": [
+        "outside_colder"
+      ],
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=98"
+    },
+    {
+      "from": "condensation",
+      "to": "alternative_dehumidification_review",
+      "requires": [
+        "outside_not_drier"
+      ],
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=98"
+    },
+    {
+      "from": "outside_drier",
+      "to": "thermal_humidity_tradeoff",
+      "requires": [
+        "outside_hotter"
+      ],
+      "source": "https://ask.ifas.ufl.edu/publication/AE030"
+    },
+    {
+      "from": "carbon_supply_review",
+      "to": "carbon_ventilation_tradeoff",
+      "requires": [
+        "outside_drier",
+        "high_demand"
+      ],
+      "source": "https://ask.ifas.ufl.edu/publication/AE030"
+    },
+    {
+      "from": "root_oxygen_review",
+      "to": "root_oxygen_transpiration_review",
+      "requires": [
+        "high_demand"
+      ],
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending"
+    },
+    {
+      "from": "dry_root",
+      "to": "hydraulic_stress_review",
+      "requires": [
+        "high_demand",
+        "light_present"
+      ],
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending"
+    },
+    {
+      "from": "root_oxygen_review",
+      "to": "oxygen_carbon_interaction_review",
+      "requires": [
+        "carbon_supply_review"
+      ],
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending"
+    },
+    {
+      "from": "hydraulic_stress_review",
+      "to": "multiple_photosynthesis_constraints",
+      "requires": [
+        "carbon_supply_review"
+      ],
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending"
+    },
+    {
+      "from": "condensation_management_review",
+      "to": "humidity_carbon_tradeoff_review",
+      "requires": [
+        "carbon_supply_review"
+      ],
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending"
+    },
+    {
+      "from": "root_function_priority",
+      "to": "combined_root_function_review",
+      "requires": [
+        "root_oxygen_review"
+      ],
+      "source": "Conditional plant physiology hypothesis; independent scientific validation pending"
+    }
+  ],
+  "actions": [
+    {
+      "key": "review_combined",
+      "requires": "water_supply_demand_review",
+      "priority": 2,
+      "text_fa": "بررسی دمای ریشه و پاسخ گیاه؛ افزایش خودکار آبیاری مجاز نیست.",
+      "category": "root_water",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "water_supply_demand_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "combined_review"
+      ],
+      "source_refs": [
+        "existing domain evidence; climate_reference_bank.json"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL001_R02_action",
+      "requires": "root_oxygen_review",
+      "priority": 2,
+      "text_fa": "بررسی زهکشی، هوادهی و دمای ریشه؛ کمبود اکسیژن هنوز اثبات نشده است.",
+      "category": "root_oxygen",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "root_oxygen_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL001_R02"
+      ],
+      "source_refs": [
+        "Existing climate specialist reasoning; climate/expert.py; conditional review, not confirmed diagnosis"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL001_R03_action",
+      "requires": "water_balance_review",
+      "priority": 2,
+      "text_fa": "بررسی تامین آب ریشه و کاهش تقاضای تعرق براساس شرایط واقعی بستر.",
+      "category": "root_water",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "water_balance_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL001_R03"
+      ],
+      "source_refs": [
+        "Existing climate specialist reasoning; climate/expert.py; conditional review, not confirmed diagnosis"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL001_R04_action",
+      "requires": "leaf_wetness_review",
+      "priority": 2,
+      "text_fa": "بررسی خیس شدن برگ، گردش هوا و اختلاف دمای برگ با نقطه شبنم.",
+      "category": "condensation",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "leaf_wetness_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL001_R04"
+      ],
+      "source_refs": [
+        "Existing climate specialist reasoning; climate/expert.py; conditional review, not confirmed diagnosis"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL001_R05_action",
+      "requires": "stomatal_review",
+      "priority": 2,
+      "text_fa": "بررسی احتمال محدودیت روزنه ای؛ وجود نور به تنهایی کفایت فتوسنتز را ثابت نمی کند.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "stomatal_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL001_R05"
+      ],
+      "source_refs": [
+        "Existing climate specialist reasoning; climate/expert.py; conditional review, not confirmed diagnosis"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL004_R01_action",
+      "requires": "sensor_verification_review",
+      "priority": 1,
+      "text_fa": "احتمال میعان در محدوده خطای حسگر وجود دارد؛ افزایش رطوبت تا بررسی مجدد توصیه نمی شود.",
+      "category": "measurement",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "sensor_verification_review"
+      ],
+      "physical_constraint": true,
+      "rule_refs": [
+        "CL004_R01"
+      ],
+      "source_refs": [
+        "CL002 bounded vapor pressure physics"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL004_R02_action",
+      "requires": "condensation_management_review",
+      "priority": 1,
+      "text_fa": "شرایط ترمودینامیکی میعان در تمام بازه اندازه گیری برقرار است؛ دمای برگ و گردش هوا بررسی شود.",
+      "category": "condensation",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "condensation_management_review"
+      ],
+      "physical_constraint": true,
+      "rule_refs": [
+        "CL004_R02"
+      ],
+      "source_refs": [
+        "CL002 bounded vapor pressure physics"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL005_R01_action",
+      "requires": "hydraulic_stomatal_review",
+      "priority": 2,
+      "text_fa": "بررسی محدودیت جذب آب و پاسخ روزنه ای؛ تشخیص قطعی نیازمند شواهد فیزیولوژیک است.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "hydraulic_stomatal_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL005_R01"
+      ],
+      "source_refs": [
+        "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL005_R02_action",
+      "requires": "root_function_priority",
+      "priority": 2,
+      "text_fa": "پیش از افزایش آبیاری، دمای ریشه، زهکشی و هوادهی بررسی شود.",
+      "category": "root_function",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "root_function_priority"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL005_R02"
+      ],
+      "source_refs": [
+        "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL005_R03_action",
+      "requires": "substrate_water_priority",
+      "priority": 2,
+      "text_fa": "وضعیت واقعی آب قابل جذب بستر و پاسخ گیاه بررسی شود.",
+      "category": "root_water",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "substrate_water_priority"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL005_R03"
+      ],
+      "source_refs": [
+        "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL005_R04_action",
+      "requires": "persistent_wetness_monitoring",
+      "priority": 2,
+      "text_fa": "مدت خیس ماندن برگ پایش شود؛ یک قرائت برای اثبات تداوم میعان کافی نیست.",
+      "category": "condensation",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "persistent_wetness_monitoring"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL005_R04"
+      ],
+      "source_refs": [
+        "Conditional synthesis of existing CL001 and CL004 rules; scientific review pending"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL009_R01_action",
+      "requires": "carbon_supply_review",
+      "priority": 2,
+      "text_fa": "غلظت دی اکسید کربن داخل کمتر از بیرون است؛ تبادل هوا، مصرف گیاه و اعتبار حسگر بررسی شود.",
+      "category": "carbon",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "carbon_supply_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL009_R01"
+      ],
+      "source_refs": [
+        "Conditional physiological review; independent scientific validation pending"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL009_R02_action",
+      "requires": "combined_photosynthesis_review",
+      "priority": 2,
+      "text_fa": "محدودیت احتمالی تامین کربن و هدایت روزنه ای همزمان بررسی شود.",
+      "category": "photosynthesis",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "combined_photosynthesis_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL009_R02"
+      ],
+      "source_refs": [
+        "Conditional physiological review; independent scientific validation pending"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL009_R03_action",
+      "requires": "carbon_water_interaction_review",
+      "priority": 2,
+      "text_fa": "پیش از تصمیم غنی سازی کربن، وضعیت جذب آب و تعرق بررسی شود.",
+      "category": "photosynthesis",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "carbon_water_interaction_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL009_R03"
+      ],
+      "source_refs": [
+        "Conditional physiological review; independent scientific validation pending"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL009_R04_action",
+      "requires": "root_photosynthesis_review",
+      "priority": 2,
+      "text_fa": "اثر احتمالی محدودیت عملکرد ریشه بر فتوسنتز بررسی شود.",
+      "category": "photosynthesis",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "root_photosynthesis_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL009_R04"
+      ],
+      "source_refs": [
+        "Conditional physiological review; independent scientific validation pending"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL014_R01_action",
+      "requires": "ventilation_drying_review",
+      "priority": 2,
+      "text_fa": "هوای بیرون ظرفیت کاهش رطوبت داخل را دارد؛ شرایط دمایی و تجهیزات بررسی شود.",
+      "category": "ventilation",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "ventilation_drying_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL014_R01"
+      ],
+      "source_refs": [
+        "https://www.umass.edu/agriculture-food-environment/greenhouse-floriculture/fact-sheets/reducing-humidity-in-greenhouse"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL014_R02_action",
+      "requires": "heating_ventilation_review",
+      "priority": 2,
+      "text_fa": "تهویه برای کاهش رطوبت با احتمال اتلاف گرما همراه است؛ ظرفیت گرمایش بررسی شود.",
+      "category": "thermal",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "heating_ventilation_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL014_R02"
+      ],
+      "source_refs": [
+        "https://www.fao.org/4/i3284e/i3284e.pdf#page=98"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL014_R03_action",
+      "requires": "alternative_dehumidification_review",
+      "priority": 2,
+      "text_fa": "تهویه به تنهایی ظرفیت کاهش رطوبت ویژه را نشان نمی دهد؛ روش های جایگزین بررسی شوند.",
+      "category": "condensation",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "alternative_dehumidification_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL014_R03"
+      ],
+      "source_refs": [
+        "https://www.fao.org/4/i3284e/i3284e.pdf#page=98"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL014_R04_action",
+      "requires": "thermal_humidity_tradeoff",
+      "priority": 2,
+      "text_fa": "هوای بیرون خشک تر اما گرم تر است؛ تعارض احتمالی کنترل دما و رطوبت بررسی شود.",
+      "category": "thermal",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "thermal_humidity_tradeoff"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL014_R04"
+      ],
+      "source_refs": [
+        "https://ask.ifas.ufl.edu/publication/AE030"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL014_R05_action",
+      "requires": "carbon_ventilation_tradeoff",
+      "priority": 2,
+      "text_fa": "تبادل هوا ممکن است تامین کربن را بهبود دهد اما تقاضای تعرق را افزایش دهد.",
+      "category": "ventilation",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "carbon_ventilation_tradeoff"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL014_R05"
+      ],
+      "source_refs": [
+        "https://ask.ifas.ufl.edu/publication/AE030"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL018_R01_action",
+      "requires": "root_oxygen_transpiration_review",
+      "priority": 2,
+      "text_fa": "همزمان وضعیت اکسیژن ریشه و تقاضای تعرق بررسی شود.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "root_oxygen_transpiration_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL018_R01"
+      ],
+      "source_refs": [
+        "Conditional plant physiology hypothesis; independent scientific validation pending",
+        "https://doi.org/10.1016/j.jplph.2018.05.003"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL018_R02_action",
+      "requires": "hydraulic_stress_review",
+      "priority": 2,
+      "text_fa": "احتمال محدودیت تامین آب و هدایت روزنه ای بررسی شود.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "hydraulic_stress_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL018_R02"
+      ],
+      "source_refs": [
+        "Conditional plant physiology hypothesis; independent scientific validation pending",
+        "https://doi.org/10.1111/nph.16485",
+        "https://doi.org/10.1093/aob/mcf027",
+        "https://doi.org/10.1093/aob/mcf079"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL018_R03_action",
+      "requires": "oxygen_carbon_interaction_review",
+      "priority": 2,
+      "text_fa": "محدودیت احتمالی عملکرد ریشه و تامین کربن همزمان بررسی شود.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "oxygen_carbon_interaction_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL018_R03"
+      ],
+      "source_refs": [
+        "Conditional plant physiology hypothesis; independent scientific validation pending",
+        "https://doi.org/10.1016/j.jplph.2018.05.003",
+        "https://doi.org/10.1016/j.pbi.2013.03.013"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL018_R04_action",
+      "requires": "multiple_photosynthesis_constraints",
+      "priority": 2,
+      "text_fa": "پیش از غنی سازی کربن، محدودیت احتمالی تامین آب بررسی شود.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "multiple_photosynthesis_constraints"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL018_R04"
+      ],
+      "source_refs": [
+        "Conditional plant physiology hypothesis; independent scientific validation pending",
+        "https://doi.org/10.1093/aob/mcf027",
+        "https://doi.org/10.1093/aob/mcf079"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL018_R05_action",
+      "requires": "humidity_carbon_tradeoff_review",
+      "priority": 2,
+      "text_fa": "کنترل میعان و تامین دی اکسید کربن به صورت همزمان ارزیابی شود.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "humidity_carbon_tradeoff_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL018_R05"
+      ],
+      "source_refs": [
+        "Conditional plant physiology hypothesis; independent scientific validation pending",
+        "https://fieldreport.caes.uga.edu/publications/B792/greenhouses-heating-ventilation-and-cooling/",
+        "https://ask.ifas.ufl.edu/publication/AE030"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL018_R06_action",
+      "requires": "combined_root_function_review",
+      "priority": 2,
+      "text_fa": "دما، رطوبت و اکسیژن ناحیه ریشه به صورت ترکیبی بررسی شوند.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "combined_root_function_review"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL018_R06"
+      ],
+      "source_refs": [
+        "Conditional plant physiology hypothesis; independent scientific validation pending",
+        "https://doi.org/10.1016/j.jplph.2018.05.003",
+        "https://doi.org/10.1016/j.pbi.2013.03.013"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL027_R01_action",
+      "requires": "thermal_root_interaction_review",
+      "priority": 2,
+      "text_fa": "دمای بالای هوا همراه با دمای پایین ریشه؛ محدودیت احتمالی جذب آب و عملکرد ریشه بررسی شود.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "thermal_root_interaction_review",
+        "air_temperature_high",
+        "cold_root"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL027_R01"
+      ],
+      "source_refs": [
+        "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+        "https://journals.ashs.org/downloadpdf/view/journals/hortsci/25/3/article-p282.pdf",
+        "https://doi.org/10.1111/pce.14874"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL027_R02_action",
+      "requires": "thermal_transpiration_review",
+      "priority": 2,
+      "text_fa": "دمای بالا و تقاضای بالای تعرق به صورت ترکیبی بررسی شوند.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "thermal_transpiration_review",
+        "air_temperature_high",
+        "high_demand"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL027_R02"
+      ],
+      "source_refs": [
+        "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+        "https://doi.org/10.1111/nph.16485"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL027_R03_action",
+      "requires": "humidity_transpiration_review",
+      "priority": 2,
+      "text_fa": "رطوبت پایین و VPD بالای برگ؛ وضعیت تعرق و تامین آب بررسی شود.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "humidity_transpiration_review",
+        "humidity_low",
+        "high_demand"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL027_R03"
+      ],
+      "source_refs": [
+        "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+        "https://doi.org/10.1111/nph.16485"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL027_R04_action",
+      "requires": "humidity_condensation_review",
+      "priority": 2,
+      "text_fa": "رطوبت بالا همراه با شرایط میعان؛ خطر خیس شدن برگ بررسی شود.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "humidity_condensation_review",
+        "humidity_high",
+        "condensation"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL027_R04"
+      ],
+      "source_refs": [
+        "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+        "https://ask.ifas.ufl.edu/publication/AE030",
+        "https://extension.wsu.edu/pnw-gardeners-handbook/chapter-26-greenhouse-construction-and-management/"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL027_R05_action",
+      "requires": "cold_light_interaction_review",
+      "priority": 2,
+      "text_fa": "دمای پایین همراه با وجود نور؛ محدودیت احتمالی فتوسنتز بررسی شود.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "cold_light_interaction_review",
+        "air_temperature_low",
+        "light_present"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL027_R05"
+      ],
+      "source_refs": [
+        "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+        "https://doi.org/10.1111/j.1365-3040.2007.01682.x"
+      ],
+      "automatic_execution": false
+    },
+    {
+      "key": "CL027_R06_action",
+      "requires": "thermal_carbon_interaction_review",
+      "priority": 2,
+      "text_fa": "دمای بالا و کاهش نسبی دی اکسید کربن داخل؛ محدودیت های احتمالی فتوسنتز بررسی شوند.",
+      "category": "physiology",
+      "action_type": "expert_review",
+      "required_evidence": [
+        "thermal_carbon_interaction_review",
+        "air_temperature_high",
+        "co2_below_outside",
+        "light_present"
+      ],
+      "physical_constraint": false,
+      "rule_refs": [
+        "CL027_R06"
+      ],
+      "source_refs": [
+        "Conditional physiological review; existing crop reference classifications; independent scientific validation pending",
+        "https://doi.org/10.1111/j.1365-3040.2007.01682.x"
+      ],
+      "automatic_execution": false
+    }
+  ]
+}

@@ -230,7 +230,7 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     for(const button of q("").querySelectorAll("[data-water-requires-report]"))button.disabled=!report;
   }
   function sectionLink(root, key, label) {
-    const button=node("button",label);button.type="button";button.className="wl-section-link";button.addEventListener("click",()=>showTab(key));root.append(button);
+    const button=node("button",label);button.type="button";button.className="wl-section-link";button.addEventListener("click",()=>key === "report" ? q("ReportPdf").click() : showTab(key));root.append(button);
   }
   function renderOverviewExtras(a) {
     const evidence=q("OverviewEvidence"),indices=q("OverviewIndices"),charts=q("OverviewCharts"),advice=q("OverviewAdvice");
@@ -633,8 +633,8 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
   q("FirstSample").addEventListener("change",comparisonChanged);
   q("CompareSample").addEventListener("change",comparisonChanged);
   q("Compare").addEventListener("click",()=>void compareSamples());
-  q("ViewReport").addEventListener("click",()=>showTab("report"));
-  q("AnalysisReport").addEventListener("click",()=>showTab("report"));
+  q("ViewReport").addEventListener("click",()=>q("ReportPdf").click());
+  q("AnalysisReport").addEventListener("click",()=>q("ReportPdf").click());
   for(const button of q("").querySelectorAll("[data-water-back]"))button.addEventListener("click",()=>onBack ? onBack() : showTab("overview"));
   q("ReportPdf").addEventListener("click",async()=>{
     if(!report)return;const version=gate.reserve();q("ReportPdf").disabled=true;syncCommands();

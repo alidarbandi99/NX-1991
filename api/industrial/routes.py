@@ -1,13 +1,14 @@
 # OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
 """Industrial equipment and transport API; no nutrient solver or lab state."""
-
 import sys
 import threading
+from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Request
-from horticalc.industrial.panel_simulation import PanelSimulation, review_panel_simulation
-from horticalc.industrial.acid_simulation import AcidSimulation, replay
+from pydantic import BaseModel, ConfigDict, Discriminator, Tag
 
+from horticalc.industrial.acid_simulation import AcidSimulation, replay
+from horticalc.industrial.industrial_modbus import ModbusError
 from horticalc.industrial.industrial_monitor import (
     ConnectionProbeConfig,
     WiredMonitorRequest,
@@ -16,6 +17,7 @@ from horticalc.industrial.industrial_monitor import (
 )
 from horticalc.industrial.industrial_session import ObservationReview, review_manual_observations
 from horticalc.industrial.injection_equipment import EquipmentProfile, FlowmeterSample
+from horticalc.industrial.injection_execution import InjectionProject, execute_project
 from horticalc.industrial.injection_gateway import (
     GatewayAcceptRequest,
     GatewayReviewRequest,
@@ -26,8 +28,16 @@ from horticalc.industrial.injection_gateway import (
     simulation_request_transfer,
 )
 from horticalc.industrial.modbus_read import ModbusReadRequest, review_modbus_read
-
-
+from horticalc.industrial.panel_simulation import PanelSimulation, review_panel_simulation
+from horticalc.industrial.volume_review import (
+    ExpansionReview,
+    InjectionSettings,
+    VolumeProgram,
+    review_delivery,
+    review_expansion,
+)
+from horticalc.industrial.volume_session import SessionPreviewSettings, preview_injection_session
+from horticalc.industrial.volume_trace import SessionTraceSettings, preview_session_trace
 
 router = APIRouter()
 
@@ -159,8 +169,7 @@ def industrial_runtime_capabilities() -> dict:
         "planning_tank_limit": 24,
     }
 
-from horticalc.industrial.injection_execution import InjectionProject, execute_project
-from horticalc.industrial.industrial_modbus import ModbusError
+
 
 @router.post('/stock-solutions/industrial-runtime/injection-rehearsal')
 def injection_rehearsal(payload: InjectionProject) -> dict:
@@ -168,39 +177,6 @@ def injection_rehearsal(payload: InjectionProject) -> dict:
         return execute_project(payload)
     except (ValueError, ModbusError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-
-# Explicit numeric handoff; no nutrition imports, network calls or actuator authority.
-from typing import Annotated, Literal
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-from horticalc.industrial.industrial_control import IndustrialFiniteFloat
-from horticalc.snapshot_identity import snapshot_fingerprint
-
-
-class InjectionNumericHandoff(BaseModel):
-    model_config = ConfigDict(extra='forbid', strict=True)
-    schema_id: Literal['agrinest.injection.numeric.v1'] = Field(alias='schema')
-    values: dict[str, Annotated[IndustrialFiniteFloat, Field(ge=0)]]
-
-    @model_validator(mode='after')
-    def validate_channels(self):
-        keys = set(self.values)
-        channels = keys - {'carrier_liters'}
-        allowed = {f'dose_{c}_liters' for c in 'ABCDEFGHIJKL'}
-        if self.values.get('carrier_liters', 0) <= 0 or not channels:
-            raise ValueError('Positive carrier volume and explicit channel doses required')
-        if channels != {'dose_direct_liters'} and not channels <= allowed:
-            raise ValueError('Invalid or mixed injection channels')
-        return self
-
-
-@router.post('/stock-solutions/industrial-runtime/numeric-handoff')
-def accept_numeric_handoff(payload: InjectionNumericHandoff) -> dict:
-    """Review a user-supplied numeric document without saving or executing it."""
-    document = payload.model_dump(by_alias=True)
-    return {'document': document, 'fingerprint': snapshot_fingerprint(document),
-            'requires_operator_review': True, 'execution_authorized': False,
-            'hardware_command': False, 'persisted': False}
-
 
 @router.post("/stock-solutions/industrial-runtime/observation-review")
 def manual_observation_review(payload: ObservationReview) -> dict:
@@ -211,15 +187,6 @@ def manual_observation_review(payload: ObservationReview) -> dict:
 
 
 # Numeric diagnostic programs are owned by industry. No recipe, storage or transport.
-from horticalc.industrial.volume_review import VolumeProgram, InjectionSettings, review_delivery, ExpansionReview, review_expansion
-from horticalc.industrial.volume_session import SessionPreviewSettings, preview_injection_session
-from horticalc.industrial.volume_trace import SessionTraceSettings, preview_session_trace
-
-
-from typing import Annotated
-from pydantic import Discriminator, Tag
-
-
 def _volume_review_kind(value):
     # Select by the existing contract shape, not by a failed validation of
     # unrelated models. Extra fields remain forbidden in the selected model.

@@ -1,6 +1,4 @@
 export default {
-  "nutrition.injectionExport": "Numerieke voorraadoplossingsvolumes exporteren (JSON)",
-  "nutrition.injectionExportNotice": "Alleen numeriek voorbeeld, geen toestemming voor toepassing of bediening.",
   "stock.role.fertilizer": "Meststof",
   "stock.role.micronutrient": "Aparte micronutriënten",
   "stock.role.acid": "Apart zuur",

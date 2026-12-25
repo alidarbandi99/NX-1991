@@ -1,7 +1,9 @@
 """Industrial-owned manual observation replay; never calculates or sends actuator commands."""
 from typing import Literal
-from .industrial_control import IndustrialFiniteFloat
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .industrial_control import IndustrialFiniteFloat
 
 
 class Observation(BaseModel):

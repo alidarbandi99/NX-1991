@@ -140,10 +140,11 @@
   padding: 8px 2px;
   font-size: var(--ag-type-size-12px);
   font-weight: var(--ag-type-weight-700);
-  color: var(--shortcut-ink);
   border: 1px solid color-mix(in srgb, var(--shortcut-ink) var(--ag-card-border-tint), var(--ag-nutrition-dashboard-border));
   background: var(--ag-nutrition-dashboard-card);
   box-shadow: none;
+  border-color:var(--ag-border);
+  color:var(--ag-text);
 }
 
 #nutritionOverview .nutrition-quick-actions [data-nutrition-action="guide"] {
@@ -163,6 +164,7 @@
   height: 19px;
   padding: 0;
   background: color-mix(in srgb, var(--shortcut-ink) 5%, transparent);
+  color:var(--shortcut-ink);
 }
 
 #nutritionOverview .nutrition-status {
@@ -544,12 +546,17 @@
     border-color: var(--ag-danger);
   }
 }
-
-#nutritionOverview .nutrition-quick-actions .nutrition-toolbar-button {border-color:var(--ag-border);color:var(--ag-text)}
-#nutritionOverview .nutrition-quick-actions .dash-icon {color:var(--shortcut-ink)}
 #nutritionOverview .nutrition-targets .nutrition-target {border-color:var(--ag-border)}
-#nutritionOverview .nutrition-tile:focus-visible,#nutritionOverview .nutrition-toolbar-button:focus-visible {outline:2px solid var(--ag-focus);outline-offset:2px}
-#nutritionOverview .nutrition-choice:has(>small) {display:block;text-align:start}
+
+#nutritionOverview .nutrition-tile:focus-visible,#nutritionOverview .nutrition-toolbar-button:focus-visible {
+  outline:2px solid var(--ag-focus);
+  outline-offset:2px;
+}
+
+#nutritionOverview .nutrition-choice:has(>small) {
+  display:block;
+  text-align:start;
+}
 #nutritionOverview .nutrition-choice > small {color:var(--ag-muted)}
 #nutritionOverview .nutrition-calculation-result {margin-top:.65rem}
 #nutritionDetailPanel[data-navigation-key="tankChemistry"] #stockTankSettings label:has(input:is([data-field="liters"],[data-field="factor"])) {display:none}

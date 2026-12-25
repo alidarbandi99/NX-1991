@@ -182,6 +182,7 @@ export function mountTissueMobile({ i18n, getState, onNavigate, onBack, onChoose
   function openBanks(kind="diagnostic"){route({diagnostic:"diagnosticBank",profiles:"profileBank",wue:"wueBank"}[kind]||"diagnosticBank");}
   picker.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();event.stopPropagation();if(!event.repeat)onBack();}});
   function handleAction(key) {
+    if(key==="report"){q("tissueReportPdf").click();return;}
     if(bankKinds[key]){route(key);return;}
     if(key==="retry"){void onRetry();return;}
     if(key==="bars"||key==="radar"){route(key+"Info");return;}

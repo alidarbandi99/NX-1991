@@ -1,6 +1,4 @@
 export default {
-  "nutrition.injectionExport": "导出母液数值体积 (JSON)",
-  "nutrition.injectionExportNotice": "仅数值预览，不授权施用或设备运行。",
   "stock.role.fertilizer": "肥料",
   "stock.role.micronutrient": "独立微量元素",
   "stock.role.acid": "独立酸液",

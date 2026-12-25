@@ -1,6 +1,4 @@
 export default {
-  "nutrition.injectionExport": "Numerische Stammlösungsvolumina exportieren (JSON)",
-  "nutrition.injectionExportNotice": "Nur numerische Vorschau, keine Anwendungs- oder Betriebsfreigabe.",
   "stock.role.fertilizer": "Dünger",
   "stock.role.micronutrient": "Separate Mikronährstoffe",
   "stock.role.acid": "Separate Säure",

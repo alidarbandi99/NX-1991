@@ -12,7 +12,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict
 
-from horticalc.science_reference.climate_core.manual_entry import ManualClimateReading, analyze_manual
+from horticalc.climate.manual_entry import ManualClimateReading, analyze_manual
 
 router = APIRouter()
 PROVIDERS = {

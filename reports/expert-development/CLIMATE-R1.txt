@@ -1,0 +1,4 @@
+V8.27 Climate R1; baseline expert review snapshot, local V8.26 commit reported 98a01a4 (not independently fetched).
+Changes: joint VWC/leaf VPD, cold wet root, cold root/high leaf VPD; integrate report directly; invalid zero CO2 prose.
+Python 3 / pydantic 2.13.5: 18 synthetic analyze_manual scenarios passed; VWC 20/45/70, RH 35/65/95, root 18/22; test-only reference bounds.
+No live reports branch access, browser/PDF or physical removal test; no field validation. No other owner changes.

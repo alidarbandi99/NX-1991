@@ -47,7 +47,7 @@ export default {
     "land.atlasWater": "Agua",
     "land.atlasSoil": "Suelo",
     "land.atlasTissue": "Tejido",
-    "land.atlasClimate": "Clima",
+    "land.atlasClimate": "Clima y fisiología",
     "land.notice": "La solicitud envía coordenadas al proveedor público seleccionado. ¿Continuar?",
     "land.scope": "SoilGrids estima a 250 m, no es un análisis de laboratorio. La nubosidad Sentinel corresponde a toda la escena.",
     "land.west": "Longitud oeste",

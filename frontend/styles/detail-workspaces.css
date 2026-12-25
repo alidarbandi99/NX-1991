@@ -1,5 +1,4 @@
 @media screen {
-
   html[data-ui-layout="mobile"][data-booting][data-startup-preview] #appStartup {
     inset: calc(var(--shell-safe-top) + var(--shell-header-size) - 3px) 0 auto;
     width: 100%;

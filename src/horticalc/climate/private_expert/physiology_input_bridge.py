@@ -1,0 +1,79 @@
+"""Explicit, provenance-preserving private physiology input adapter."""
+from copy import deepcopy
+from .plant_morphology import analyze
+
+def prepare(reading, light=None):
+    data = deepcopy(reading)
+    audit = {"derived": {}, "conflicts": [], "assumptions": []}
+    if data.get("field_calibration_campaigns"):
+        from .field_calibration import prepare as calibrate_fields
+        data,results,conflicts,derived=calibrate_fields(data)
+        audit["field_calibration"]=results
+        audit["conflicts"].extend(conflicts)
+        audit["derived"].update(derived)
+    def put(key, value, source):
+        if value is None:
+            return
+        if data.get(key) is not None:
+            if data[key] != value:
+                audit["conflicts"].append(key)
+            return
+        data[key] = value
+        audit["derived"][key] = source
+    for key,value in (data.get("advanced_model_inputs") or {}).items():
+        put(key,value,"explicit_advanced_model_input")
+    leaf = data.get("leaf_coupling_inputs") or {}
+    for key,value in leaf.items():
+        put(key,value,"explicit_leaf_coupling_input")
+    hydraulic = data.get("hydraulic_stomatal_inputs") or {}
+    # Only import documented same-basis values, never convert implicitly.
+    for target,source in (
+        ("air_pressure_kpa","atmospheric_pressure_kpa"),
+        ("boundary_conductance_water_mol_m2_s","boundary_water_conductance_mol_m2_s"),
+        ("root_water_potential_mpa","root_water_potential_mpa"),
+        ("hydraulic_conductance_mmol_m2_s_mpa","hydraulic_conductance_mmol_m2_s_mpa"),
+    ):
+        put(target,hydraulic.get(source),"explicit_hydraulic_input:"+source)
+    for target,source in (
+        ("stomatal_conductance_water_mol_m2_s","stomatal_water_conductance_mol_m2_s"),
+        ("leaf_water_potential_mpa","leaf_water_potential_mpa"),
+        ("net_assimilation_umol_m2_s","net_assimilation_umol_m2_s"),
+    ):
+        put(target,hydraulic.get(source),"explicit_hydraulic_input:"+source)
+    params = data.get("coupled_dynamic_parameters")
+    if isinstance(params, dict):
+        data["coupled_dynamic_parameters"] = {k:v for k,v in params.items() if v is not None}
+    morphology = data.get("plant_morphology")
+    if morphology:
+        m = analyze(morphology)
+        put("leaf_area_index", m["lai"], m["leaf_area_method"])
+        put("leaf_area_m2_plant", m["leaf_area_m2_per_plant"], m["leaf_area_method"])
+        params = data.get("coupled_dynamic_parameters")
+        if isinstance(params, dict) and m["leaf_area_m2_per_plant"] is not None:
+            if params.get("leaf_area_m2_plant") is None:
+                params["leaf_area_m2_plant"] = m["leaf_area_m2_per_plant"]
+                audit["derived"]["coupled_dynamic_parameters.leaf_area_m2_plant"] = m["leaf_area_method"]
+            elif params["leaf_area_m2_plant"] != m["leaf_area_m2_per_plant"]:
+                audit["conflicts"].append("coupled_dynamic_parameters.leaf_area_m2_plant")
+    if light:
+        inside = light.get("inside", {})
+        put("ppfd_umol_m2_s", inside.get("ppfd_umol_m2_s"), inside.get("method"))
+    if data.get("crop_calibration") is not None:
+        from .crop_physiology import analyze as crop_analyze,prepare as crop_prepare
+        calibration=crop_analyze(data)
+        data=crop_prepare(data,calibration)
+        audit["crop_calibration_status"]=calibration["status"]
+        audit["crop_calibration_rejected"]=calibration["rejected"]
+        audit["conflicts"].extend(calibration.get("conflicts",[]))
+        if calibration["status"] in ("crop_mismatch","context_mismatch","context_required"):
+            audit["conflicts"].append("crop_calibration_scope")
+    if isinstance(data.get("temperature_parameter_bank"),dict) and data.get("leaf_temp_c") is not None:
+        from .coupled_energy import temperature_parameters
+        adjusted = temperature_parameters(data,data["leaf_temp_c"])
+        if adjusted is not None:
+            from .coupled_energy import PARAMETERS
+            for key in PARAMETERS.values():
+                put(key,adjusted.get(key),"temperature_calibration_at_measured_leaf")
+        else:
+            audit["assumptions"].append("leaf_temperature_outside_calibration_or_incomplete_bank")
+    return data, audit

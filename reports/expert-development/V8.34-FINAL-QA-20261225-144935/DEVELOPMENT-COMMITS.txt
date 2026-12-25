@@ -1,0 +1,15 @@
+commit f1a1dad2b56a400ceae4142a8faf8c6e1d7c877c
+Author:     Ali Darbandi <agrinest@local.invalid>
+AuthorDate: Fri Dec 25 14:47:00 2026 +0330
+Commit:     Ali Darbandi <agrinest@local.invalid>
+CommitDate: Fri Dec 25 14:47:00 2026 +0330
+
+    V8.34 CLIMATE-C3 expert interactions [skip ci]
+
+commit 053fbda0b49b30b24130f145f98211ce5bd26e60
+Author:     Ali Darbandi <agrinest@local.invalid>
+AuthorDate: Fri Dec 25 14:46:47 2026 +0330
+Commit:     Ali Darbandi <agrinest@local.invalid>
+CommitDate: Fri Dec 25 14:46:47 2026 +0330
+
+    V8.33 WATER-R3 expert interactions [skip ci]

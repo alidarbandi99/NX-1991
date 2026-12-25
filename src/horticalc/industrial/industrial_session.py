@@ -1,24 +1,21 @@
 """Read-only flow observations, independent of recipe preparation."""
-from ..snapshot_identity import snapshot_fingerprint
 import json
+import math
 import os
 import threading
-from .industrial_measurements import read_instrumentation
-from .industrial_modbus import ModbusError, read_budget
-from .injection_equipment import plc_sequence_advances
-from .injection_feedback import extend_feedback_history
-from .volume_session import preview_injection_session
-import math
 import time
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
-from .industrial_modbus import read_registers
+from ..snapshot_identity import snapshot_fingerprint
+from .industrial_measurements import read_instrumentation
+from .industrial_modbus import ModbusError, read_budget, read_registers
 from .injection_control import ModeSettings, process_guard, process_observations
-from .injection_equipment import Channel, EquipmentProfile, MeterChannel
-from .injection_feedback import _compare
+from .injection_equipment import Channel, EquipmentProfile, MeterChannel, plc_sequence_advances
+from .injection_feedback import _compare, extend_feedback_history
 from .injection_observations import CounterCheckpoint, MeterObservation, review_meter_observations
+from .volume_session import preview_injection_session
 
 
 def read_flow_observations(transport, profile, clock=time.time):

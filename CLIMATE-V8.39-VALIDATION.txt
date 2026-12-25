@@ -1,0 +1,6 @@
+Climate expert changes: general VPD screening only; shared saturation equation; condensation humidity guard; cold/dry root and CO2 ventilation review; migrated test imports; calibrated photosynthesis fixtures specify crop. No new numerical crop thresholds.
+........................................................................ [ 91%]
+.......                                                                  [100%]
+79 passed in 3.48s
+
+No APK, frontend browser or field validation performed.

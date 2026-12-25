@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+
 from horticalc.nutrition.chemistry import Fertilizer
 from horticalc.nutrition.paths import PortableLayout
 

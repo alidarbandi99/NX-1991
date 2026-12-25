@@ -44,6 +44,19 @@ export function preloadHomeResources(manifest) {
   }
 }
 
+// Fetch each installed owner's small route entry in parallel with startup.
+// Names come only from the generated manifest, so a removed owner is never requested.
+export function preloadRouteEntries(manifest) {
+  for (const name of manifest?.domains ?? []) {
+    const entry = manifest.owners?.[name]?.declaration?.["data-module-route-entry"];
+    if (!validModuleName(name) || typeof entry !== "string" || !/^[a-zA-Z0-9_-]+\.js$/.test(entry)) continue;
+    const link = document.createElement("link");
+    link.rel = "modulepreload";
+    link.href = new URL(name + "/" + entry, import.meta.url).href;
+    document.head.append(link);
+  }
+}
+
 // Bound the entire response, including a stalled body. Failed private HTML
 // must not hold the other owner's navigation or the startup preview forever.
 async function fetchWorkspaceMarkup(name) {

@@ -150,12 +150,15 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
     busy(true);status.textContent=ai("run")+" …";
     try{
       const capacity={};
+      function readCapacity(){
       if(!profile)for(const [name,[input,delta]] of Object.entries(inputs)){
         const max=parseAssayInput(input.value),ppfd=delta?parseAssayInput(delta.value):null;
         if(max===null&&ppfd===null)continue;
         if(!Number.isFinite(max)||!(max>0)||delta&&(!Number.isFinite(ppfd)||!(ppfd>0)))throw Error();
         capacity[name]={max,ppfd};
       }
+      }
+      readCapacity();
       const values=[progress,eto,rain].map(x=>x.parentElement.hidden?null:parseAssayInput(x.value));
       const evaluateWater=profile&&stage.value!=="unspecified";
       const water=evaluateWater?waterDemand(profile,stage.value,...values):null;
@@ -172,13 +175,17 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
       snapshot=data;output.replaceChildren();render(data);
       status.textContent=analysis.incomplete?t("journalError"):"";
       if(Object.keys(capacity).length){
+        async function compareScenarios(){
         try{
           const options=await compare(api,report,getDynamic(),analysis.limits,capacity,active);
           if(!active())return;
           scenarios.push(...options);output.replaceChildren();render(data);
         }catch{if(active())status.textContent=ai("limits");}
+        }
+        await compareScenarios();
       }
       if(!withModel||!active())return;
+      async function runModel(){
       const request=decision(report,analysis,scenarios,question.value,cases,water);
       const result=await localInference(cached,request,current.signal,p=>{
         if(active())status.textContent=p===1?"Qwen3 …":"SHA-256 · "+Math.floor(100*p)+"%";
@@ -188,6 +195,8 @@ export function mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic}
         snapshot.selection={model:result.model,evidence:result.item};
         answer.append(el("strong",ai("focus")));render(data,result.item);
       }
+      }
+      await runModel();
     }catch(error){
       if(active())status.textContent=snapshot?ai(["wrongFile","runtime","busy","timeout","tooLong"].includes(error.message)?error.message:"fallback"):t("invalid");
     }finally{if(active()){busy(false);controller=null;}}

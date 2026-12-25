@@ -1,7 +1,7 @@
 import pytest
 
 from api.climate.cloud import _scientific_context, _validate_choice, _validate_plan
-from horticalc.science_reference.climate_core.manual_entry import ManualClimateReading, analyze_manual
+from horticalc.climate.manual_entry import ManualClimateReading, analyze_manual
 
 
 def test_cloud_cannot_override_local_priority():

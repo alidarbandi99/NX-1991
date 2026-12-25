@@ -201,6 +201,7 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       feedback.hidden=!feedback.textContent;
       changed();
     }
+    function addAcidFields(){
     for (const [key, title] of Object.entries({ target_ph: w[2], concentration_wt_percent: w[9], density_g_ml: w[10], water_temperature_c: w[11] })) {
       const field = document.createElement("input");
       field.type = "text";
@@ -217,6 +218,8 @@ export function renderStockAcidControls({ direct, settings, container: temperatu
       section.append(label);
       field.addEventListener("input", updateIrrigationAcid);
     }
+    }
+    addAcidFields();
     for (const key of endpointKeys) {
       const label = textElement("label", t("stock.ureaEndpoint." + key));
       const field = document.createElement("input");

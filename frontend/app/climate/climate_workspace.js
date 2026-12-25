@@ -2,6 +2,7 @@ import { formatRecordedTime, validDay } from "../civil_day.js";
 import { downloadJson } from "../download.js";
 import { numberFormatter, parseAssayInput } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
+import { mountPhysiologyForm } from "./climate_physiology_form.js";
 import { createReadingForm, localTime } from "./climate_reading_form.js";
 import { createReadingView } from "./climate_reading_view.js";
 import { mountClimateReports, farmerReportText } from "./climate_reports.js";
@@ -154,10 +155,121 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   substrateTitle.id="climate-label-rootzone_substrate";
   substrate.setAttribute("aria-labelledby",substrateTitle.id);
   const edit = mountClimateQuickEdit(i18n);
-  const { payload, validateReading } = createReadingForm({
+  const morphologyFields = {};
+  const morphologySpec = [
+    ["plants_per_m2","تراکم بوته (بوته/مترمربع)","Plants/m²",true],
+    ["plant_height_cm","ارتفاع بوته (سانتی‌متر)","Plant height (cm)",true],
+    ["stems_per_plant","ساقه در هر بوته","Stems/plant",true],
+    ["leaves_per_plant","برگ در هر بوته","Leaves/plant"],
+    ["mean_leaf_area_cm2","میانگین سطح برگ (سانتی‌متر مربع)","Mean leaf area (cm²)"],
+    ["measured_leaf_area_m2_per_plant","سطح برگ اندازه‌گیری‌شده هر بوته (مترمربع)","Measured leaf area/plant (m²)"],
+    ["fruits_per_plant","میوه در هر بوته","Fruits/plant"],
+    ["mean_fruit_fresh_mass_g","میانگین وزن میوه (گرم)","Mean fruit mass (g)"],
+    ["fruit_dry_matter_fraction","کسر ماده خشک میوه (۰ تا ۱)","Fruit dry matter fraction (0–1)",false,1],
+    ["fruit_carbon_fraction_dm","کسر کربن ماده خشک (۰ تا ۱)","Dry matter carbon fraction (0–1)",false,1],
+    ["canopy_extinction_coefficient","ضریب خاموشی نور تاج","Canopy extinction coefficient"],
+    ["incident_ppfd","نور ورودی تاج (PPFD)","Incident canopy PPFD"]
+  ];
+  const morphologyPanel = element("section");
+  morphologyPanel.className="climate-card cs-group";
+  const fruitPanel=element("section"); fruitPanel.className="climate-card cs-group";
+  const fruitGrid=element("div"); fruitGrid.className="climate-grid cs-grid"; fruitPanel.append(fruitGrid);
+  const morphologyGrid=element("div"); morphologyGrid.className="climate-grid cs-grid";
+  const morphologyTitle = element("h3");
+  morphologyPanel.append(morphologyTitle,morphologyGrid);
+  const morphologyLabels = [];
+  for (const [key,fa,en] of morphologySpec) {
+    const label=element("label"), title=element("span"), input=element("input");
+    input.type="text"; input.inputMode="decimal"; input.id="climate-morphology-"+key;
+    label.append(title,input); (key.includes("fruit")?fruitGrid:morphologyGrid).append(label);
+    morphologyFields[key]=input; morphologyLabels.push([title,fa,en]);
+    input.addEventListener("input",onManualEdit);
+  }
+  function localizeMorphology(){
+    const fa=i18n.getLocale()==="fa";
+    morphologyTitle.textContent=fa?"معماری و فیزیولوژی گیاه":"Plant architecture & physiology";
+    for(const [title,a,b] of morphologyLabels) title.textContent=fa?a:b;
+  }
+  localizeMorphology();
+  q("climateExtraFields").append(morphologyPanel,fruitPanel);
+  morphologyPanel.id="climateMorphologyPanel"; fruitPanel.id="climateFruitPanel";
+
+  const advancedPanel=element("section"); advancedPanel.id="climateAdvancedPhysiology"; advancedPanel.className="climate-card cs-group";
+  const advancedGrid=element("div"); advancedGrid.className="climate-grid cs-grid"; advancedPanel.append(advancedGrid);
+  const advancedFields={};
+  const vectorKeys=new Set(["hydraulic_k","hydraulic_c","heights_m","initial_psi"]);
+  for(const key of ["parameter_reference", "vcmax25", "jmax25", "kc25", "ko25", "gamma25", "rd25", "ha_vcmax", "ha_jmax", "ha_kc", "ha_ko", "ha_gamma", "ha_rd", "oxygen", "alpha", "theta", "g0", "g1", "gs_max", "psi50_stomata", "psi_slope", "tau_open_s", "tau_close_s", "leaf_area_m2_plant", "leaf_temp_min_c", "leaf_temp_max_c", "psi_min", "psi_max", "ci_upper_ppm", "max_step_s", "max_interval_s", "initial_gs", "hydraulic_k", "hydraulic_c", "heights_m", "initial_psi"]){
+    const label=element("label"), title=element("span"), input=element("input");
+    title.textContent=key; input.type="text"; input.id="climate-advanced-"+key;
+    if(key!=="parameter_reference"&&!vectorKeys.has(key))input.inputMode="decimal";
+    if(vectorKeys.has(key))input.placeholder="[x, y, z]";
+    label.append(title,input); advancedGrid.append(label); advancedFields[key]=input;
+    input.addEventListener("input",onManualEdit);
+  }
+  const hydraulicPanel=element("section"); hydraulicPanel.className="climate-card cs-group";
+  const hydraulicGrid=element("div"); hydraulicGrid.className="climate-grid cs-grid"; hydraulicPanel.append(hydraulicGrid);
+  const hydraulicFields={};
+  const hydraulicSpec=[
+    ["atmospheric_pressure_kpa","فشار هوا (kPa)","Air pressure (kPa)",30,120],
+    ["stomatal_water_conductance_mol_m2_s","هدایت روزنه‌ای آب (mol/m²/s)","Stomatal water conductance (mol/m²/s)",0,10],
+    ["boundary_water_conductance_mol_m2_s","هدایت لایه مرزی (mol/m²/s)","Boundary conductance (mol/m²/s)",1e-8,100],
+    ["hydraulic_conductance_mmol_m2_s_mpa","هدایت هیدرولیکی بر سطح برگ (mmol/m²/s/MPa)","Leaf-area hydraulic conductance (mmol/m²/s/MPa)",0,10000],
+    ["root_water_potential_mpa","پتانسیل آب ریشه (MPa)","Root water potential (MPa)",-20,2],
+    ["leaf_water_potential_mpa","پتانسیل آب برگ (MPa)","Leaf water potential (MPa)",-20,2],
+    ["minimum_leaf_water_potential_mpa","حد پتانسیل آب برگ (MPa)","Leaf water potential limit (MPa)",-20,2],
+    ["net_assimilation_umol_m2_s","جذب خالص کربن (µmol/m²/s)","Net assimilation (µmol/m²/s)",-200,200]
+  ];
+  for(const [key,fa,en] of hydraulicSpec){
+    const label=element("label"), title=element("span"), input=element("input");
+    const localize=()=>title.textContent=i18n.getLocale()==="fa"?fa:en;
+    localize(); i18n.onLocaleChange(localize);
+    input.type="text"; input.inputMode="decimal"; input.id="climate-hydraulic-"+key;
+    label.append(title,input); hydraulicGrid.append(label); hydraulicFields[key]=input;
+    input.addEventListener("input",onManualEdit);
+  }
+  q("climateExtraFields").append(hydraulicPanel);
+  const historyLabel=element("label"), historyTitle=element("span"), historyInput=element("textarea");
+  historyTitle.textContent="Dynamic forcing history (JSON)"; historyInput.id="climate-advanced-history"; historyInput.placeholder="[]";
+  historyLabel.className="cs-wide"; historyLabel.append(historyTitle,historyInput); advancedGrid.append(historyLabel);
+  historyInput.addEventListener("input",onManualEdit);
+  q("climateExtraFields").append(advancedPanel);
+  const physiologyForm=mountPhysiologyForm({element,i18n,onChange:onManualEdit,root:q("climateExtraFields")});
+  const { payload: basePayload, validateReading } = createReadingForm({
     q, t, i18n, inputs, spectra, substrate, rangeInputs, openOverviewDetail,
     getSettings: () => settings, getEquipment: () => equipmentControls, getBank:()=>referenceBank,
   });
+  function payload(options={}) {
+    const data=basePayload(options), morphology={};
+    for(const [key,fa,en,positive,max] of morphologySpec){
+      const input=morphologyFields[key];
+      if(!input.value.trim()) continue;
+      const value=parseAssayInput(input.value);
+      if(!Number.isFinite(value)||value<0||(positive&&value===0)||(max!==undefined&&value>max)){
+        input.setAttribute("aria-invalid","true");
+        throw Error(i18n.getLocale()==="fa"?fa:en);
+      }
+      input.removeAttribute("aria-invalid"); morphology[key]=value;
+    }
+    if(Object.keys(morphology).length) data.plant_morphology=morphology;
+    const hydraulic={};
+    for(const [key,fa,en,min,max] of hydraulicSpec){
+      const input=hydraulicFields[key]; if(!input.value.trim())continue;
+      const value=parseAssayInput(input.value);
+      if(!Number.isFinite(value)||value<min||value>max){input.setAttribute("aria-invalid","true");throw Error(i18n.getLocale()==="fa"?fa:en);}
+      input.removeAttribute("aria-invalid"); hydraulic[key]=value;
+    }
+    if(Object.keys(hydraulic).length)data.hydraulic_stomatal_inputs=hydraulic;
+    const params={};
+    for(const [key,input] of Object.entries(advancedFields)){
+      if(!input.value.trim())continue;
+      const value=key==="parameter_reference"?input.value.trim():vectorKeys.has(key)?JSON.parse(input.value):parseAssayInput(input.value);
+      if(key!=="parameter_reference" && (vectorKeys.has(key)?(!Array.isArray(value)||value.length!==3||!value.every(Number.isFinite)):!Number.isFinite(value)))throw Error(key);
+      params[key]=value;
+    }
+    if(Object.keys(params).length){if((params.parameter_reference||"").length<8)throw Error("parameter_reference (min 8 characters)");data.coupled_dynamic_parameters=params;}
+    if(historyInput.value.trim()){const rows=JSON.parse(historyInput.value);if(!Array.isArray(rows)||rows.length>288)throw Error("Dynamic history: array, max 288");data.coupled_dynamic_history=rows;}
+    return {...data,...physiologyForm.collect()};
+  }
   const renderReading = createReadingView({ q, t, i18n, formatNumber, element, cropLabel });
   const renderSimpleReport = mountClimateReports({
     q, t, i18n, formatNumber, session, calculate, element,
@@ -307,6 +419,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   function reset(initial = false) {
 
     window.clearTimeout(autoTimer);
+    for(const input of [...Object.values(morphologyFields),...Object.values(advancedFields),...Object.values(hydraulicFields),...Object.values(physiologyForm.controls),historyInput]) input.value="";
     equipmentControls?.reset();
     solar?.reset();
     for (const { input } of inputs.values()) { input.value = ""; if(!initial)input.placeholder=""; }
@@ -538,7 +651,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     cloud.invalidate();
     engineeringTools.syncReading(reading);
     lightPicker.syncReading(reading);
-    if(reading&&q("climateDetailPanel").dataset.navigationKey==="online")cloud.showLocal();
+    
   });
   function setMode(online) {
     onlineMode = online;
@@ -619,21 +732,45 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   }
   function renderDetail(action) {
     const key=action || "overview";
-    setMode(key === "online");
+    setMode(false);
     selectClimateDetail(key,i18n,onBack);
     solar?.place(key);
     cloud?.place(key);
     record.hidden=consult.hidden=true;
     if (key === "overview") { refreshOverview(); loadOverviewHistory(true); scheduleManualCalculation(); return; }
     if (["readings","calculate"].includes(key)) { settings?.localize(); settings?.syncModes(); refreshOverview(); }
-    if (key === "reports") {renderSimpleReport();cloud.showLocal();}
-    if (key === "online") cloud.showLocal();
+    if (key === "reports") {renderSimpleReport();cloud.showLocal();
+      const host=q("climateSimpleReport");
+      if(i18n.getLocale()==="fa" && !q("climateExpertQuestion")){
+        const panel=document.createElement("section");
+        const label=document.createElement("label");label.textContent="پرسش تخصصی اقلیم (آفلاین)";
+        const input=document.createElement("input");input.id="climateExpertQuestion";input.maxLength=1000;label.append(input);
+        const button=document.createElement("button");button.type="button";button.textContent="تحلیل پرسش";
+        const output=document.createElement("p");output.setAttribute("role","status");output.style.whiteSpace="pre-wrap";
+        let conversation=null, readingKey=null;
+        button.addEventListener("click",async()=>{
+          if(!session.report?.reading||!input.value.trim())return;
+          const reading=session.report.reading, key=JSON.stringify(reading);
+          if(key!==readingKey){conversation=null;readingKey=key;}
+          button.disabled=true;
+          try{
+            const result=await api.postJson("/climate/expert-question",{reading,question:input.value,session:conversation},t("invalid"));
+            if(JSON.stringify(session.report?.reading)!==key){conversation=null;return;}
+            conversation=result.session;output.textContent=result.answer_fa;
+          }catch(error){output.textContent=error.message;}finally{button.disabled=false;}
+        });
+        const reset=document.createElement("button");reset.type="button";reset.textContent="گفت‌وگوی جدید";reset.addEventListener("click",()=>{if(button.disabled)return;conversation=null;output.textContent="";input.value="";});panel.append(reset);
+        panel.append(label,button,output);host.append(panel);
+      }
+    }
+    if (key === "online") { q("climateCloudForm").hidden=true; q("climateComingSoon").textContent=i18n.getLocale()==="fa"?"به‌زودی":"Coming Soon"; }
     if (key === "history") void loadHistory();
     if (key === "reference") renderReferences(referenceBank,i18n);
     targetPicker?.refresh();
     revealClimateControl(key);
   }
   function openCard(action) {
+    if (action === "reports") { renderSimpleReport(); q("climateSimpleDownload").click(); return; }
     const field = inputs.get(action);
     if (field) return edit(field.input, field.title.textContent);
     const id = {zone:"climateZone", crop:"climateExpertCrop", period:"climateExpertPeriod"}[action];
@@ -667,7 +804,37 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   equipmentControls = mountEquipment(onManualEdit);
   settings=mountApprovedSettings({inputs,spectra,substrate,i18n,getBank:()=>referenceBank});
   solar=mountPhotoperiod({api,i18n,q,formatNumber,exportReport});
+  const accordionSpecs=[
+    [q("climateContextPanel"),"اطلاعات پایه و محصول","Basic information"],
+    [q("climateMeasurementPanel"),"دما و رطوبت","Temperature & humidity"],
+    [q("climateExtraFields").querySelector('[data-cs-group="light"]'),"نور و تابش","Light & radiation"],
+    [q("climateExtraFields").querySelector('[data-cs-group="root"]'),"برگ و محیط ریشه","Leaf & root zone"],
+    [q("climateExtraFields").querySelector('[data-cs-group="gas"]'),"گازها و جریان هوا","Gas & airflow"],
+    [morphologyPanel,"ساختار گیاه","Plant architecture"],[fruitPanel,"بار میوه","Fruit load"],
+    [q("climateExtraFields").querySelector(".cs-solar-card"),"موقعیت، روز و شب","Location & photoperiod"],
+    [q("climateEquipmentPanel"),"تجهیزات گلخانه","Equipment"],
+    [q("climateTargetsPanel"),"محدوده‌های هدف علمی","Scientific targets"],
+    [hydraulicPanel,"هیدرولیک و تبادل گاز برگ","Leaf hydraulics & gas exchange"],
+    [advancedPanel,"فیزیولوژی پیشرفته و کالیبراسیون","Advanced physiology & calibration"]
+  ];
+  const extraRoot=q("climateExtraFields");
+  for(const [node] of accordionSpecs)if(node?.parentElement===extraRoot)extraRoot.append(node);
+  for(const [node,fa,en] of accordionSpecs){
+    if(!node)continue;
+    node.classList.add("cl134-fold");
+    const button=element("button");button.type="button";button.className="cl134-toggle";
+    button.setAttribute("aria-expanded","false");
+    const localize=()=>button.textContent=i18n.getLocale()==="fa"?fa:en;
+    localize();i18n.onLocaleChange(localize);
+    node.prepend(button);
+    button.onclick=()=>{const open=node.classList.toggle("cl134-open");button.setAttribute("aria-expanded",String(open));};
+  }
   readingDraft = bindFormDraft(draftKey, q("climateDetailPanel"), {
+    ...Object.fromEntries(Object.entries(morphologyFields).map(([k,v])=>["morphology_"+k,v])),
+    ...Object.fromEntries(Object.entries(advancedFields).map(([k,v])=>["advanced_"+k,v])),
+    ...Object.fromEntries(Object.entries(hydraulicFields).map(([k,v])=>["hydraulic_"+k,v])),
+    advanced_history:historyInput,
+    ...Object.fromEntries(Object.entries(physiologyForm.controls).map(([k,v])=>["physiology_"+k,v])),
     ...settings.controls,
     ...solar.fields,
     ...draftFields(["climateZone", "climateStation", "climateTimestamp", "climateTargetReference",
@@ -687,6 +854,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   refreshOverview();
   scheduleManualCalculation();
   i18n.onLocaleChange(() => {
+    localizeMorphology();
     if (!q("climateDetailPanel").hidden) selectClimateDetail(q("climateDetailPanel").dataset.navigationKey,i18n,onBack);
     equipmentControls.localize();
     refreshCropLabels();

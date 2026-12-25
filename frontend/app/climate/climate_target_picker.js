@@ -1,19 +1,14 @@
 import { numberFormatter } from "../formatting.js";
 import { byId as q } from "../element_lookup.js";
-import { climateText } from "./climate_v4_messages.js";
+import "./climate_v4_messages.js";
 import { createElement } from "../dom.js";
-function rangeText(range, unit, locale) {
-  if (!Number.isFinite(range?.min) || !Number.isFinite(range?.max)) return "—";
-  const nf = numberFormatter(locale,{maximumFractionDigits:2});
-  return nf.format(range.min)+"–"+nf.format(range.max)+" "+unit;
-}
 export function selectedClimateReference(bank) {
   const crop=q("climateExpertCrop").value;
   const period=q("climateExpertPeriod").value;
   const profile=bank?.greenhouse_climate_profiles?.[crop];
   return profile && period ? {crop,period,profile} : null;
 }
-export function mountTargetPicker({i18n,getBank,onChange,rangeInputs,inputs}) {
+export function mountTargetPicker({getBank,onChange,rangeInputs,inputs}) {
   const crop=q("climateExpertCrop"), period=q("climateExpertPeriod");
   q("climatePresetPicker").hidden=true;
   q("climatePresetPicker").classList.add("cs-retired-picker");
@@ -48,7 +43,7 @@ export function mountTargetPicker({i18n,getBank,onChange,rangeInputs,inputs}) {
     }
     onChange();
   }
-  for(const [metric,{controls}] of rangeInputs)for(const input of [controls.min,controls.max])input.addEventListener("input",()=>{
+  for(const [,{controls}] of rangeInputs)for(const input of [controls.min,controls.max])input.addEventListener("input",()=>{
     if(!controls.reference.value.startsWith("User calibration")&&!controls.reference.value.startsWith("User-defined"))controls.reference.value=controls.reference.value?"User calibration of "+controls.reference.value:"User-defined target (not a scientific reference)";
   });
   for(const key of ["leaf_vpd_target_min_kpa","leaf_vpd_target_max_kpa"])inputs.get(key).input.addEventListener("input",()=>{

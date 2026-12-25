@@ -5,8 +5,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from horticalc.water_lab.thresholds import BANK, classify
 from horticalc.water_lab.narrative import describe_water
+from horticalc.water_lab.thresholds import BANK, classify
 
 # Only chemically specified species with unambiguous ionic charges.
 EQUIVALENT_CHARGES = {
@@ -49,7 +49,7 @@ def normalize_water_measurements(measurements, units, canonical, mm):
     return normalized, original
 
 
-def laboratory_water_report(values, analytics, use, screening=()):
+def laboratory_water_report(values, analytics, use, screening=(), *, metrics=None, mm=None):
     """Report convention only; does not replace FAO, crop or hydroponic criteria."""
     if use == "hydroponic":
         return {"rows": [], "reference": None, "balance": None}
@@ -92,7 +92,7 @@ def laboratory_water_report(values, analytics, use, screening=()):
                 "status": "review" if abs(percent) > 10 else "within_screen",
             }
     return {"rows": rows, "reference": "royan_water_report_examples", "balance": balance,
-            "narrative_fa": describe_water(rows, analytics, balance, screening)}
+            "narrative_fa": describe_water(rows, analytics, balance, screening, values=values, metrics=metrics, mm=mm)}
 
 
 def finite_float(value: Any, location: str) -> float:

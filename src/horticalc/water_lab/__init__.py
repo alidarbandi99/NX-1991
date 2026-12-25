@@ -202,7 +202,7 @@ def interpret_water_sample(measurements, use, mm, units=None):
         "dissolved_mg_per_l": dissolved if not conflicts else None,
         "use": use,
         "reported_measurements": original,
-        "laboratory_report": laboratory_water_report(quantified, analytics, use, results),
+        "laboratory_report": laboratory_water_report(quantified, analytics, use, results, metrics=metrics, mm=mm),
         "measurements": [
             {"key": key, "value": values[key], "unit": UNITS[key], "status": evidence_status(values[key])}
             for key in UNITS
@@ -212,4 +212,15 @@ def interpret_water_sample(measurements, use, mm, units=None):
         "metrics": metrics,
         "conflicts": conflicts,
         "analytics": analytics,
+        "private_expert": _private_water(results, quantified),
+        "specialist_evidence": water_evidence(analytics, conflicts, use),
     }
+
+from .specialist_evidence import water_evidence
+
+from .private_expert import run as run_private
+
+def _private_water(results, quantified):
+    by={r['key']:r['status'] for r in results}
+    def state(k): return None if k not in by else by[k] in ('moderate','severe')
+    return run_private({'salinity_restriction':state('ECw'),'infiltration_restriction':state('infiltration')},quantified)

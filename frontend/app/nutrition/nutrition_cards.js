@@ -87,23 +87,29 @@ export function createNutritionCards({
   function refresh() {
     const running = isRunning();
     if (!shell.isActive("nutrition") || !panel.hidden) return;
+    function refreshToolbar(){
     root.querySelectorAll("[data-nutrition-text]").forEach(el => { el.textContent = t(el.dataset.nutritionText); });
     root.querySelectorAll("[data-nutrition-label]").forEach(el => el.setAttribute("aria-label",t(el.dataset.nutritionLabel)));
     const status=root.querySelector("[data-nutrition-status]");
     status.textContent=t("workspace")+" · "+t(running?"calculating":solver.lastResult?"calculated":"uncalculated");
     status.parentElement.dataset.state=running?"running":solver.lastResult?"available":"empty";
     root.querySelector('[data-nutrition-action="calculate"]').disabled = running;
+    }
+    refreshToolbar();
     const active = document.activeElement;
     // A running selection must not lose focus when the live table refreshes.
     const activeRow = sectionRoot.contains(active) ? active.dataset.nutritionAction : null;
     const activeTarget = active?.dataset?.targetElement;
     sectionRoot.replaceChildren();
     const first = section("waterGroup").grid;
+    function renderWaterTiles(){
     const waterSelect = q("waterProfileSelect");
     const selectedWater = waterSelect.selectedOptions[0];
     const waterName = q("waterProfileName").value.trim() || (!selectedWater?.value || selectedWater.value === "default.yml" ? t("newWaterAnalysis") : selectedWater.textContent);
     tile(first,"water","aqua","home-drop",waterName || t("waterHint"));
     tile(first,"ro","aqua","home-compare",(water.osmosisPercent == null ? "—" : number(water.osmosisPercent) + "% RO") + " · " + i18n.t("water.roAnalysis") + ": " + (q("useMeasuredRo").checked ? t("on") : t("off")));
+    }
+    renderWaterTiles();
     renderCrop(section("cropGroup").grid);
     const formula = section("formulaGroup").grid;
     const setup = (() => { try { return stocks.attachment; } catch { return null; } })();
@@ -112,10 +118,13 @@ export function createNutritionCards({
     const matched = bank.filter(profile => profile.matches).length;
     const counts = matched === bank.length ? number(matched) : number(matched) + " / " + number(bank.length);
     tile(formula,"formula","green","icon-recipe",profiles.loadedSolutionName || counts);
+    function renderFertilizerTile(){
     const selectedFertilizers=[...q("solverAllowedFertilizers").querySelectorAll('[aria-selected="true"] .nutrition-fertilizer-name')].map(el=>el.textContent);
     const count=solver.allowedFertilizers.length;
     const fertilizerSummary=number(count)+" / "+number(solver.fertilizerCount)+" "+t("fertilizers");
     tile(formula,"fertilizer","gold","home-flask",t(q("solverAutoRecommend").checked ? "smartChoice" : "manualChoice") + " · " + (selectedFertilizers.length ? formatDisplayList(selectedFertilizers.slice(0,2), i18n.getLocale())+(count>2?" +"+number(count-2):"")+" · "+fertilizerSummary : fertilizerSummary));
+    }
+    renderFertilizerTile();
     tile(formula, "economics", "gold", "home-flask", i18n.t("solver.economicsTitle"));
     tile(formula, "overrides", "purple", "cl-sliders", q("solverOverrideSummary").textContent || "—");
     tile(formula, "nutrientLimits", "purple", "cl-sliders", t("limitsHint"));

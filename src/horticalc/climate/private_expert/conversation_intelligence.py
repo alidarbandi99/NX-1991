@@ -1,0 +1,233 @@
+
+"""Private climate conversation intelligence."""
+
+import hashlib
+import json
+from .scientific_dialogue import (
+    answer as grounded_answer,
+    identify_topics,
+    normalize
+)
+
+MAX_TURNS = 24
+
+def report_identity(report):
+    payload = json.dumps(
+        report,
+        sort_keys=True,
+        ensure_ascii=False,
+        default=str
+    )
+    return hashlib.sha256(
+        payload.encode("utf-8")
+    ).hexdigest()
+
+def new_session(report):
+    return {
+        "report_identity": report_identity(report),
+        "previous_topic": None,
+        "previous_topics": [],
+        "previous_model_topics": [],
+        "turns": [],
+        "automatic_execution": False
+    }
+
+def prepare_session(report, session=None):
+    identity = report_identity(report)
+
+    if not isinstance(session, dict):
+        return new_session(report)
+
+    if session.get("report_identity") != identity:
+        return new_session(report)
+
+    return {
+        "report_identity": identity,
+        "previous_topic": session.get("previous_topic"),
+        "previous_model_topics": [x for x in (session.get("previous_model_topics") or []) if isinstance(x,str)][:16] if isinstance(session.get("previous_model_topics"),list) else [],
+        "previous_topics": [x for x in (session.get("previous_topics") or []) if isinstance(x,str)][:16] if isinstance(session.get("previous_topics"),list) else [],
+        "turns": [x for x in session.get("turns", [])[-MAX_TURNS:] if isinstance(x,dict)] if isinstance(session.get("turns"),list) else [],
+        "automatic_execution": False
+    }
+
+def followup_question(question, session):
+    text = normalize(question)
+    topics = identify_topics(text)
+
+    if topics:
+        return question
+
+    references = (
+        "چرا", "چطور", "بعدش",
+        "چه تاثیری", "چه اثری",
+        "عوارض", "محدودیت",
+        "راهکار دوم", "راهکار اول",
+        "کدام بهتر", "مقایسه کن"
+    )
+
+    if not any(x in text for x in references):
+        return question
+
+    from .scientific_dialogue import LABELS
+
+    previous = session.get("previous_topics", [])
+
+    if not previous:
+        return question
+
+    if "راهکار دوم" in text and len(previous) >= 2:
+        previous = [previous[1]]
+
+    elif "راهکار اول" in text:
+        previous = previous[:1]
+
+    labels = [
+        LABELS[x] for x in previous
+        if x in LABELS
+    ]
+
+    if not labels:
+        return question
+
+    return question + " درباره " + " و ".join(labels)
+
+def review_answer(response):
+    issues = []
+
+    if not isinstance(response, dict):
+        return {
+            "valid": False,
+            "issues": ["invalid_response"],
+            "scientific_accuracy_verified": False
+        }
+
+    text = response.get("answer_fa")
+
+    if not isinstance(text, str) or not text.strip():
+        issues.append("empty_answer")
+
+    if response.get("actuator_commands"):
+        issues.append("automatic_commands_present")
+
+    if response.get("automatic_execution") is True:
+        issues.append("automatic_execution_enabled")
+
+    return {
+        "valid": not issues,
+        "issues": issues,
+        "evidence_source": response.get(
+            "evidence_source"
+        ),
+        "scientific_accuracy_verified": False,
+        "review_semantics": "structural_and_safety_review"
+    }
+
+def insufficient_answer():
+    return {
+        "answer_fa": (
+            "اطلاعات یا دانش مستند موجود برای پاسخ "
+            "قطعی به این پرسش کافی نیست. "
+            "لطفا موضوع یا داده مورد نظر را مشخص کنید."
+        ),
+        "intent": "insufficient_evidence",
+        "topic": None,
+        "topics": [],
+        "automatic_execution": False,
+        "actuator_commands": [],
+        "field_validation_required": True
+    }
+
+def respond(question, report, session=None):
+    if not isinstance(report, dict):
+        raise TypeError("report must be a dictionary")
+
+    if not isinstance(question, str) or not question.strip() or len(question)>1000:
+        raise TypeError("question must be a string")
+
+    state = prepare_session(report, session)
+    expanded = followup_question(question, state)
+
+    response = grounded_answer(
+        expanded,
+        report,
+        previous_topic=state["previous_topic"]
+    )
+
+    if response is None:
+        from .evidence_dialogue import answer
+        response = answer(expanded, report, state)
+
+    observed = report.get("observed_light_history")
+    if observed and any(term in normalize(expanded) for term in ("dli", "انتگرال نور", "نور روزانه")):
+        response = dict(response or insufficient_answer())
+        response["answer_fa"] = (response.get("answer_fa") or "") + "\n" + observed["interpretation_fa"]
+
+    cross = report.get("cross_model_reasoning")
+    if cross and any(term in normalize(expanded) for term in ("ارتباط", "همزمان", "هم‌زمان", "تداخل", "تعارض")):
+        response = dict(response or insufficient_answer())
+        response["answer_fa"] = (response.get("answer_fa") or "") + "\n" + "\n".join(cross["findings_fa"])
+    from .evidence_dialogue import model_answer
+    model=model_answer(expanded,report,state)
+    if model is not None and model["answer_fa"]:
+        response=dict(response or insufficient_answer())
+        response["answer_fa"]= "\n".join(dict.fromkeys((response.get("answer_fa","")+"\n"+model["answer_fa"]).splitlines()))
+        response["model_topics"]=model["model_topics"]
+        response["evidence_ids"]=list(dict.fromkeys(response.get("evidence_ids",[])+model["evidence_ids"]))
+        response["evidence_trace"]=model["evidence_trace"]
+        response["missing_model_evidence"]=model["missing_model_evidence"]
+        state["previous_model_topics"]=model["model_topics"]
+    quality = review_answer(response)
+
+    if not quality["valid"]:
+        response = insufficient_answer()
+
+    response = dict(response)
+
+    response["automatic_execution"] = False
+    response["actuator_commands"] = []
+
+    topics = response.get("topics") or identify_topics(
+        normalize(expanded)
+    )
+
+    if topics:
+        state["previous_topics"] = list(topics)
+        state["previous_topic"] = (
+            topics[0] if len(topics) == 1 else None
+        )
+
+    state["turns"].append({
+        "question": question,
+        "resolved_question": expanded,
+        "intent": response.get("intent"),
+        "topics": list(topics),
+        "answer_fa": response.get("answer_fa")
+    })
+
+    state["turns"] = state["turns"][-MAX_TURNS:]
+
+    response["answer_review"] = review_answer(response)
+
+    return {
+        "response": response,
+        "session": state,
+        "automatic_execution": False,
+        "actuator_commands": []
+    }
+
+def conversation_summary(session):
+    turns = session.get("turns", [])
+
+    topics = sorted({
+        topic
+        for turn in turns
+        for topic in turn.get("topics", []) if isinstance(topic,str)
+    })
+
+    return {
+        "turn_count": len(turns),
+        "discussed_topics": topics,
+        "last_topic": session.get("previous_topic"),
+        "report_identity": session.get("report_identity"),
+        "automatic_execution": False
+    }

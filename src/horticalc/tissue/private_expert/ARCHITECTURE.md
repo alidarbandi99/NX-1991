@@ -1,0 +1,2 @@
+# Private expert engine
+Seven layers: knowledge, computation, inference, fuzzy, causal, uncertainty, decision. Pipeline is the local entry point. No imports from other domains. Existing scientific engines remain authoritative. Add validated rules locally; do not treat engineering membership as biological probability. Unknown errors remain unknown. Initial rule is a review hypothesis, not a validated causal model.

@@ -7,7 +7,6 @@
 }
 
 @media screen {
-
   /* Draw the compact buttons within the full shared touch area. */
 
   html[data-ui-layout="mobile"] #homeDashboard .dash-site {

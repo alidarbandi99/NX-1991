@@ -1231,6 +1231,8 @@ def diagnose_manual(report):
         "mineral_inventory": mineral_inventory(rows, depth, metadata),
         "fertility_screen": fertility,
         "physical_screen": physical,
+        "private_expert": run_private({"physical_restriction": True if physical.get("compaction")=="high_restriction_risk" else None, "fertility_restriction": True if fertility.get("hazard") else None}),
+        "specialist_evidence": soil_evidence(metrics, physical, fertility),
         "laboratory_report": lab_report,
         "metal_assessments": metal_assessments,
         "professional_report": professional,
@@ -1257,3 +1259,7 @@ def diagnose_manual(report):
         "summary_fa": findings[0]["message_fa"] if findings else "اطلاعات کافی برای نتیجه وجود ندارد.",
     }
 
+
+from .specialist_evidence import soil_evidence
+
+from .private_expert import run as run_private

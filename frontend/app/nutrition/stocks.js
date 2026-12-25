@@ -7,7 +7,7 @@ import { appendAcidTransfer, createAcidReceiptView, renderStockAcidControls, pre
 import { qs, qsa, createTextElement } from "../dom.js";
 import { renderLiquidControls } from "./stock_liquid_view.js";
 import { renderManualAssignments, renderTankSettingsFields } from "./stock_manual_setup_view.js";
-import { numericDraft, formatDisplayList, formatDisplayPrecision, roundDisplaySignificant, numberFormatter } from "../formatting.js";
+import { numericDraft, formatDisplayList, roundDisplaySignificant, numberFormatter } from "../formatting.js";
 import { createLatestRequestGate } from "../../request_gate.js";
 import { renderManualECObservations, renderBatchReview } from "./stock_inventory_view.js";
 import { instructionKeys, readingSources, findingText, stockAmount, stockVolumeValue, volume, batchDose, stockPreparationRows, separateItems, stockSolubilityDetails, preparationSummaryLines, buildStockClipboardText } from "./stock_report_model.js";

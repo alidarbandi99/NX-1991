@@ -5,6 +5,7 @@ import json
 import sys
 from importlib import import_module
 from pathlib import Path
+
 from . import __version__
 
 
@@ -26,10 +27,7 @@ def main(argv: list[str] | None = None) -> None:
             if default is not None:
                 raise RuntimeError("Duplicate default CLI command")
             default = entry
-    if args and args[0] in commands:
-        entry = commands[args.pop(0)]
-    else:
-        entry = default
+    entry = commands[args.pop(0)] if args and args[0] in commands else default
     if entry is None:
         if not args or args == ["--help"]:
             print("Installed commands: " + ", ".join(commands))

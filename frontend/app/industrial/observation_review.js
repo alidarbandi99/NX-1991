@@ -4,6 +4,12 @@ import { renderIndustrialVisuals } from "./industrial_visuals.js";
 import { numberFormatter } from "../formatting.js";
 
 // Manual meter evidence only. The active profile and fingerprint never come from pasted JSON.
+const neverAuthorized=(result,review)=>result.authorization==="not_authorized"&&result.hardware_command===false&&
+  result.live_measurement===false&&result.automatic_restart_allowed===false&&
+  review?.industrial_readiness?.execution_authorized===false&&!Object.keys(review.pump_setpoints).length;
+const consistentStops=result=>Array.isArray(result.stop_reasons)&&result.stop_required===(result.stop_reasons.length>0)&&
+  result.stop_latched_preview===result.stop_required&&Array.isArray(result.comparisons);
+const safeReviewResult=(result,mode,review)=>result?.mode===mode.mode&&neverAuthorized(result,review)&&consistentStops(result);
 export function observationReview({api,i18n,getProfile}) {
   const {t,getLocale}=i18n;
   const panel=document.createElement("details");
@@ -46,11 +52,7 @@ export function observationReview({api,i18n,getProfile}) {
       if(token!==revision)return;
       if(JSON.stringify(profile)!==JSON.stringify(getProfile()))return close();
       const review=result?.mode_review;
-      if(result?.mode!==mode.mode||result.authorization!=="not_authorized"||result.hardware_command!==false||
-        result.live_measurement!==false||result.automatic_restart_allowed!==false||
-        review?.industrial_readiness?.execution_authorized!==false||Object.keys(review.pump_setpoints).length||
-        !Array.isArray(result.stop_reasons)||result.stop_required!==(result.stop_reasons.length>0)||
-        result.stop_latched_preview!==result.stop_required||!Array.isArray(result.comparisons))throw Error();
+      if(!safeReviewResult(result,mode,review))throw Error();
       const fmt=numberFormatter(getLocale(),{maximumFractionDigits:4});
       const lines=[t("industrial.stock.injectionDraft"),profile.profile_id+" · "+result.mode,
         ...result.stop_reasons.map(reason=>t("industrial.sim.stopped")+" · "+reason)];

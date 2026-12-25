@@ -1,0 +1,4555 @@
+{
+  "version": 10,
+  "rule_fields": [
+    "deficient_below",
+    "sufficient_min",
+    "sufficient_max",
+    "excess_above",
+    "toxicity_above_optional"
+  ],
+  "units": "dry matter; macro percent; trace mg/kg; cucumber Na/Cl converted from percent",
+  "policy": "Excess is not a toxicity threshold. Spain Table 4 is DRIS-derived sufficiency only. NSW intermediate ranges are speculative; boron toxicity >100 mg/kg explicitly stated in text.",
+  "references": [
+    {
+      "id": "pepper_veg",
+      "label_key": "pepperVeg",
+      "source": "https://content.ces.ncsu.edu/foliar-analysis-for-bell-pepper-production-in-north-carolina-a-guide-for-growers",
+      "scope_key": "pepperSample",
+      "rules": {
+        "P": [
+          0.25,
+          0.3,
+          0.6,
+          0.8
+        ],
+        "Ca": [
+          1,
+          1.5,
+          2.5,
+          null
+        ],
+        "S": [
+          0.2,
+          0.3,
+          0.4,
+          null
+        ],
+        "Fe": [
+          50,
+          50,
+          200,
+          300
+        ],
+        "Mn": [
+          25,
+          30,
+          150,
+          200
+        ],
+        "Zn": [
+          20,
+          25,
+          50,
+          100
+        ],
+        "Cu": [
+          5,
+          5,
+          20,
+          30
+        ],
+        "B": [
+          15,
+          20,
+          60,
+          100
+        ],
+        "Mo": [
+          0.1,
+          0.1,
+          1,
+          null
+        ],
+        "N": [
+          2.8,
+          3.5,
+          5,
+          5.5
+        ],
+        "K": [
+          2.5,
+          3,
+          5,
+          5.5
+        ],
+        "Mg": [
+          0.3,
+          0.3,
+          0.5,
+          1
+        ]
+      },
+      "crop": "bell_pepper",
+      "cultivar": null,
+      "sample_basis": "dry_matter",
+      "organ": "mature_leaf",
+      "stage": "vegetative"
+    },
+    {
+      "id": "pepper_fruit",
+      "label_key": "pepperFruit",
+      "source": "https://content.ces.ncsu.edu/foliar-analysis-for-bell-pepper-production-in-north-carolina-a-guide-for-growers",
+      "scope_key": "pepperSample",
+      "rules": {
+        "P": [
+          0.25,
+          0.3,
+          0.6,
+          0.8
+        ],
+        "Ca": [
+          1,
+          1.5,
+          2.5,
+          null
+        ],
+        "S": [
+          0.2,
+          0.3,
+          0.4,
+          null
+        ],
+        "Fe": [
+          50,
+          50,
+          200,
+          300
+        ],
+        "Mn": [
+          25,
+          30,
+          150,
+          200
+        ],
+        "Zn": [
+          20,
+          25,
+          50,
+          100
+        ],
+        "Cu": [
+          5,
+          5,
+          20,
+          30
+        ],
+        "B": [
+          15,
+          20,
+          60,
+          100
+        ],
+        "Mo": [
+          0.1,
+          0.1,
+          1,
+          null
+        ],
+        "N": [
+          2.8,
+          3,
+          4,
+          5.5
+        ],
+        "K": [
+          2.5,
+          3.5,
+          4.5,
+          5.5
+        ],
+        "Mg": [
+          0.3,
+          0.4,
+          0.6,
+          1
+        ]
+      },
+      "crop": "bell_pepper",
+      "cultivar": null,
+      "sample_basis": "dry_matter",
+      "organ": "mature_leaf",
+      "stage": "fruit_set"
+    },
+    {
+      "id": "spain_fl",
+      "label_key": "spFlower",
+      "source": "https://doi.org/10.3390/agronomy11050837",
+      "scope_key": "spSample",
+      "rules": {
+        "N": [
+          null,
+          4.7,
+          6.4,
+          null
+        ],
+        "P": [
+          null,
+          0.22,
+          0.44,
+          null
+        ],
+        "K": [
+          null,
+          3.8,
+          5.5,
+          null
+        ],
+        "Ca": [
+          null,
+          0.8,
+          2.1,
+          null
+        ],
+        "Mg": [
+          null,
+          0.4,
+          1,
+          null
+        ]
+      },
+      "crop": "bell_pepper",
+      "cultivar": null,
+      "sample_basis": "dry_matter",
+      "organ": "mature_leaf",
+      "stage": "flowering",
+      "dris": {
+        "method": "Beaufils_1000_over_CV",
+        "source": "https://doi.org/10.3390/agronomy11050837",
+        "table": 2,
+        "ratios": {
+          "N/P": [
+            17.78,
+            26.44
+          ],
+          "N/K": [
+            1.23,
+            19.22
+          ],
+          "P/K": [
+            0.07,
+            33.51
+          ],
+          "P/Ca": [
+            0.27,
+            44.12
+          ],
+          "Ca/N": [
+            0.26,
+            32.67
+          ],
+          "Ca/K": [
+            0.32,
+            33.82
+          ],
+          "Ca/Mg": [
+            2.14,
+            38.16
+          ],
+          "Mg/N": [
+            0.13,
+            34.15
+          ],
+          "Mg/P": [
+            2.36,
+            44.9
+          ],
+          "Mg/K": [
+            0.16,
+            35.2
+          ]
+        }
+      },
+      "reference_cultivars": [
+        "Mazurca",
+        "California",
+        "Latino",
+        "Clovis",
+        "Drago",
+        "Heldor"
+      ],
+      "evidence": "Pooled reference; not cultivar-specific; 367 samples across four stages."
+    },
+    {
+      "id": "spain_ft",
+      "label_key": "spFruit",
+      "source": "https://doi.org/10.3390/agronomy11050837",
+      "scope_key": "spSample",
+      "rules": {
+        "N": [
+          null,
+          4.5,
+          5.3,
+          null
+        ],
+        "P": [
+          null,
+          0.25,
+          0.46,
+          null
+        ],
+        "K": [
+          null,
+          3.4,
+          5.3,
+          null
+        ],
+        "Ca": [
+          null,
+          0.9,
+          1.8,
+          null
+        ],
+        "Mg": [
+          null,
+          0.5,
+          1,
+          null
+        ]
+      },
+      "crop": "bell_pepper",
+      "cultivar": null,
+      "sample_basis": "dry_matter",
+      "organ": "mature_leaf",
+      "stage": "fruit_set",
+      "dris": {
+        "method": "Beaufils_1000_over_CV",
+        "source": "https://doi.org/10.3390/agronomy11050837",
+        "table": 2,
+        "ratios": {
+          "N/P": [
+            15.29,
+            36.3
+          ],
+          "N/K": [
+            1.21,
+            37.14
+          ],
+          "P/K": [
+            0.09,
+            40.34
+          ],
+          "P/Ca": [
+            0.29,
+            49.13
+          ],
+          "Ca/N": [
+            0.28,
+            34.59
+          ],
+          "Ca/K": [
+            0.33,
+            42.31
+          ],
+          "Ca/Mg": [
+            1.79,
+            32.11
+          ],
+          "Mg/N": [
+            0.16,
+            31.57
+          ],
+          "Mg/P": [
+            2.49,
+            48.33
+          ],
+          "Mg/K": [
+            0.2,
+            50.62
+          ]
+        }
+      },
+      "reference_cultivars": [
+        "Mazurca",
+        "California",
+        "Latino",
+        "Clovis",
+        "Drago",
+        "Heldor"
+      ],
+      "evidence": "Pooled reference; not cultivar-specific; 367 samples across four stages."
+    },
+    {
+      "id": "spain_fd",
+      "label_key": "spDevelop",
+      "source": "https://doi.org/10.3390/agronomy11050837",
+      "scope_key": "spSample",
+      "rules": {
+        "N": [
+          null,
+          4.1,
+          5.2,
+          null
+        ],
+        "P": [
+          null,
+          0.16,
+          0.41,
+          null
+        ],
+        "K": [
+          null,
+          2,
+          5.7,
+          null
+        ],
+        "Ca": [
+          null,
+          0.9,
+          2.5,
+          null
+        ],
+        "Mg": [
+          null,
+          0.4,
+          1.3,
+          null
+        ]
+      },
+      "crop": "bell_pepper",
+      "cultivar": null,
+      "sample_basis": "dry_matter",
+      "organ": "mature_leaf",
+      "stage": "fruit_development",
+      "dris": {
+        "method": "Beaufils_1000_over_CV",
+        "source": "https://doi.org/10.3390/agronomy11050837",
+        "table": 2,
+        "ratios": {
+          "N/P": [
+            18.2,
+            30.34
+          ],
+          "N/K": [
+            1.3,
+            33.97
+          ],
+          "P/K": [
+            0.08,
+            53.74
+          ],
+          "P/Ca": [
+            0.17,
+            38.76
+          ],
+          "Ca/N": [
+            0.37,
+            24.85
+          ],
+          "Ca/K": [
+            0.47,
+            36.3
+          ],
+          "Ca/Mg": [
+            2.2,
+            39.53
+          ],
+          "Mg/N": [
+            0.18,
+            31.57
+          ],
+          "Mg/P": [
+            3.32,
+            45.64
+          ],
+          "Mg/K": [
+            0.24,
+            55.26
+          ]
+        }
+      },
+      "reference_cultivars": [
+        "Mazurca",
+        "California",
+        "Latino",
+        "Clovis",
+        "Drago",
+        "Heldor"
+      ],
+      "evidence": "Pooled reference; not cultivar-specific; 367 samples across four stages."
+    },
+    {
+      "id": "spain_hv",
+      "label_key": "spHarvest",
+      "source": "https://doi.org/10.3390/agronomy11050837",
+      "scope_key": "spSample",
+      "rules": {
+        "N": [
+          null,
+          2.8,
+          4,
+          null
+        ],
+        "P": [
+          null,
+          0.2,
+          0.36,
+          null
+        ],
+        "K": [
+          null,
+          1.7,
+          4,
+          null
+        ],
+        "Ca": [
+          null,
+          2,
+          4.4,
+          null
+        ],
+        "Mg": [
+          null,
+          0.7,
+          1.9,
+          null
+        ]
+      },
+      "crop": "bell_pepper",
+      "cultivar": null,
+      "sample_basis": "dry_matter",
+      "organ": "mature_leaf",
+      "stage": "harvest",
+      "dris": {
+        "method": "Beaufils_1000_over_CV",
+        "source": "https://doi.org/10.3390/agronomy11050837",
+        "table": 2,
+        "ratios": {
+          "N/P": [
+            13.44,
+            23.58
+          ],
+          "N/K": [
+            1.23,
+            41.4
+          ],
+          "P/K": [
+            0.09,
+            41.48
+          ],
+          "P/Ca": [
+            0.11,
+            57.02
+          ],
+          "Ca/N": [
+            0.84,
+            36.28
+          ],
+          "Ca/K": [
+            1.1,
+            68.22
+          ],
+          "Ca/Mg": [
+            2.37,
+            31.05
+          ],
+          "Mg/N": [
+            0.37,
+            35.01
+          ],
+          "Mg/P": [
+            4.95,
+            41.79
+          ],
+          "Mg/K": [
+            0.47,
+            64.41
+          ]
+        }
+      },
+      "reference_cultivars": [
+        "Mazurca",
+        "California",
+        "Latino",
+        "Clovis",
+        "Drago",
+        "Heldor"
+      ],
+      "evidence": "Pooled reference; not cultivar-specific; 367 samples across four stages."
+    },
+    {
+      "id": "cucumber_flower",
+      "label_key": "cucumberFlower",
+      "source": "https://www.dpird.nsw.gov.au/agriculture/horticulture/greenhouse/pests,-diseases-and-disorders/cucumber-nutrition",
+      "scope_key": "cucumberSample",
+      "rules": {
+        "N": [
+          1.8,
+          2.5,
+          4.5,
+          6
+        ],
+        "P": [
+          0.2,
+          0.3,
+          0.7,
+          1
+        ],
+        "K": [
+          2,
+          2.5,
+          4,
+          5
+        ],
+        "Ca": [
+          1,
+          2.5,
+          5,
+          null
+        ],
+        "Mg": [
+          0.15,
+          0.3,
+          1.5,
+          2.5
+        ],
+        "S": [
+          null,
+          0.3,
+          1,
+          null
+        ],
+        "Na": [
+          null,
+          0,
+          3500,
+          null
+        ],
+        "Cl": [
+          null,
+          0,
+          15000,
+          20000
+        ],
+        "Cu": [
+          3,
+          8,
+          20,
+          30
+        ],
+        "Zn": [
+          15,
+          20,
+          100,
+          300
+        ],
+        "Mn": [
+          15,
+          60,
+          400,
+          500
+        ],
+        "Fe": [
+          null,
+          50,
+          300,
+          null
+        ],
+        "B": [
+          20,
+          30,
+          70,
+          100,
+          100
+        ],
+        "Mo": [
+          0.2,
+          0.5,
+          2,
+          null
+        ]
+      },
+      "crop": "cucumber",
+      "cultivar": null,
+      "sample_basis": "dry_matter",
+      "organ": "mature_leaf_with_petiole",
+      "stage": "early_flowering"
+    },
+    {
+      "id": "triple4_fl",
+      "label_key": "triple4Flower",
+      "scope_key": "triple4Sample",
+      "crop": "bell_pepper",
+      "cultivar": "Triple 4",
+      "organ": "mature_leaf",
+      "stage": "flowering",
+      "sample_basis": "dry_matter",
+      "source": "https://doi.org/10.56369/tsaes.1091",
+      "evidence": "Preliminary; high-yield reference n=19; mean ± SD, not validated toxicity or deficiency thresholds.",
+      "rules": {
+        "N": [
+          null,
+          3.924,
+          5.252,
+          null
+        ],
+        "P": [
+          null,
+          0.32,
+          0.512,
+          null
+        ],
+        "K": [
+          null,
+          3.749,
+          6.189,
+          null
+        ],
+        "Ca": [
+          null,
+          1.533,
+          2.463,
+          null
+        ],
+        "Mg": [
+          null,
+          0.538,
+          0.78,
+          null
+        ],
+        "Fe": [
+          null,
+          80,
+          100,
+          null
+        ],
+        "Cu": [
+          null,
+          7,
+          13,
+          null
+        ],
+        "Mn": [
+          null,
+          120,
+          200,
+          null
+        ]
+      },
+      "cnd": {
+        "method": "centered_log_ratio",
+        "source": "https://www.revista.ccba.uady.mx/ojs/index.php/TSA/article/view/1091",
+        "norms": {
+          "N": [
+            2.51,
+            0.17
+          ],
+          "P": [
+            0.09,
+            0.14
+          ],
+          "K": [
+            2.57,
+            0.25
+          ],
+          "Ca": [
+            1.66,
+            0.16
+          ],
+          "Mg": [
+            0.56,
+            0.13
+          ],
+          "Fe": [
+            -3.76,
+            0.11
+          ],
+          "Cu": [
+            -5.96,
+            0.25
+          ],
+          "Mn": [
+            -3.13,
+            0.14
+          ],
+          "R": [
+            5.46,
+            0.12
+          ]
+        },
+        "sample_size": 19,
+        "preliminary": true
+      }
+    },
+    {
+      "id": "fao_tomato",
+      "label_key": "fao_tomato",
+      "scope_key": "faoScope",
+      "crop": "tomato",
+      "cultivar": null,
+      "stage": "general_greenhouse",
+      "organ": "fully_expanded_recent_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=262",
+      "evidence": "FAO Plant Production and Protection Paper 217 (2013), printed p.246, tables 13–14. Mediterranean greenhouse optimal ranges; stage unspecified except lettuce. No critical deficiency or toxicity limits inferred.",
+      "production_system": "greenhouse",
+      "reference_tables": [
+        13,
+        14
+      ],
+      "reference_page": 246,
+      "rules": {
+        "N": [
+          null,
+          3,
+          5,
+          null
+        ],
+        "P": [
+          null,
+          0.2,
+          0.6,
+          null
+        ],
+        "K": [
+          null,
+          3.5,
+          6,
+          null
+        ],
+        "Ca": [
+          null,
+          2,
+          4,
+          null
+        ],
+        "Mg": [
+          null,
+          0.35,
+          0.8,
+          null
+        ],
+        "Fe": [
+          null,
+          40,
+          150,
+          null
+        ],
+        "Mn": [
+          null,
+          30,
+          150,
+          null
+        ],
+        "Zn": [
+          null,
+          20,
+          80,
+          null
+        ],
+        "Cu": [
+          null,
+          5,
+          20,
+          null
+        ],
+        "B": [
+          null,
+          30,
+          80,
+          null
+        ]
+      }
+    },
+    {
+      "id": "fao_bell_pepper",
+      "label_key": "fao_bell_pepper",
+      "scope_key": "faoScope",
+      "crop": "bell_pepper",
+      "cultivar": null,
+      "stage": "general_greenhouse",
+      "organ": "fully_expanded_recent_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=262",
+      "evidence": "FAO Plant Production and Protection Paper 217 (2013), printed p.246, tables 13–14. Mediterranean greenhouse optimal ranges; stage unspecified except lettuce. No critical deficiency or toxicity limits inferred.",
+      "production_system": "greenhouse",
+      "reference_tables": [
+        13,
+        14
+      ],
+      "reference_page": 246,
+      "rules": {
+        "N": [
+          null,
+          3,
+          4.5,
+          null
+        ],
+        "P": [
+          null,
+          0.3,
+          0.6,
+          null
+        ],
+        "K": [
+          null,
+          3,
+          7.5,
+          null
+        ],
+        "Ca": [
+          null,
+          1,
+          2.5,
+          null
+        ],
+        "Mg": [
+          null,
+          0.35,
+          0.9,
+          null
+        ],
+        "Fe": [
+          null,
+          60,
+          300,
+          null
+        ],
+        "Mn": [
+          null,
+          30,
+          150,
+          null
+        ],
+        "Zn": [
+          null,
+          20,
+          100,
+          null
+        ],
+        "Cu": [
+          null,
+          6,
+          25,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          80,
+          null
+        ]
+      }
+    },
+    {
+      "id": "fao_eggplant",
+      "label_key": "fao_eggplant",
+      "scope_key": "faoScope",
+      "crop": "eggplant",
+      "cultivar": null,
+      "stage": "general_greenhouse",
+      "organ": "fully_expanded_recent_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=262",
+      "evidence": "FAO Plant Production and Protection Paper 217 (2013), printed p.246, tables 13–14. Mediterranean greenhouse optimal ranges; stage unspecified except lettuce. No critical deficiency or toxicity limits inferred.",
+      "production_system": "greenhouse",
+      "reference_tables": [
+        13,
+        14
+      ],
+      "reference_page": 246,
+      "rules": {
+        "N": [
+          null,
+          4,
+          5.5,
+          null
+        ],
+        "P": [
+          null,
+          0.3,
+          0.6,
+          null
+        ],
+        "K": [
+          null,
+          4,
+          6.5,
+          null
+        ],
+        "Ca": [
+          null,
+          1,
+          2.2,
+          null
+        ],
+        "Mg": [
+          null,
+          0.3,
+          1,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          300,
+          null
+        ],
+        "Mn": [
+          null,
+          30,
+          250,
+          null
+        ],
+        "Zn": [
+          null,
+          20,
+          200,
+          null
+        ],
+        "Cu": [
+          null,
+          5,
+          15,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          80,
+          null
+        ]
+      }
+    },
+    {
+      "id": "fao_cucumber",
+      "label_key": "fao_cucumber",
+      "scope_key": "faoScope",
+      "crop": "cucumber",
+      "cultivar": null,
+      "stage": "general_greenhouse",
+      "organ": "fifth_leaf_apex",
+      "sample_basis": "dry_matter",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=262",
+      "evidence": "FAO Plant Production and Protection Paper 217 (2013), printed p.246, tables 13–14. Mediterranean greenhouse optimal ranges; stage unspecified except lettuce. No critical deficiency or toxicity limits inferred.",
+      "production_system": "greenhouse",
+      "reference_tables": [
+        13,
+        14
+      ],
+      "reference_page": 246,
+      "rules": {
+        "N": [
+          null,
+          4.5,
+          6,
+          null
+        ],
+        "P": [
+          null,
+          0.3,
+          0.8,
+          null
+        ],
+        "K": [
+          null,
+          2.5,
+          5.5,
+          null
+        ],
+        "Ca": [
+          null,
+          3,
+          6,
+          null
+        ],
+        "Mg": [
+          null,
+          0.5,
+          1.2,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          300,
+          null
+        ],
+        "Mn": [
+          null,
+          50,
+          500,
+          null
+        ],
+        "Zn": [
+          null,
+          25,
+          300,
+          null
+        ],
+        "Cu": [
+          null,
+          6,
+          18,
+          null
+        ],
+        "B": [
+          null,
+          30,
+          100,
+          null
+        ]
+      }
+    },
+    {
+      "id": "fao_zucchini",
+      "label_key": "fao_zucchini",
+      "scope_key": "faoScope",
+      "crop": "zucchini",
+      "cultivar": null,
+      "stage": "general_greenhouse",
+      "organ": "fifth_leaf_apex",
+      "sample_basis": "dry_matter",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=262",
+      "evidence": "FAO Plant Production and Protection Paper 217 (2013), printed p.246, tables 13–14. Mediterranean greenhouse optimal ranges; stage unspecified except lettuce. No critical deficiency or toxicity limits inferred.",
+      "production_system": "greenhouse",
+      "reference_tables": [
+        13,
+        14
+      ],
+      "reference_page": 246,
+      "rules": {
+        "N": [
+          null,
+          4,
+          6,
+          null
+        ],
+        "P": [
+          null,
+          0.3,
+          0.5,
+          null
+        ],
+        "K": [
+          null,
+          2.5,
+          5,
+          null
+        ],
+        "Ca": [
+          null,
+          2,
+          3.5,
+          null
+        ],
+        "Mg": [
+          null,
+          0.25,
+          1,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          200,
+          null
+        ],
+        "Mn": [
+          null,
+          50,
+          250,
+          null
+        ],
+        "Zn": [
+          null,
+          20,
+          200,
+          null
+        ],
+        "Cu": [
+          null,
+          10,
+          25,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          75,
+          null
+        ]
+      }
+    },
+    {
+      "id": "fao_melon",
+      "label_key": "fao_melon",
+      "scope_key": "faoScope",
+      "crop": "melon",
+      "cultivar": null,
+      "stage": "general_greenhouse",
+      "organ": "fifth_leaf_apex",
+      "sample_basis": "dry_matter",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=262",
+      "evidence": "FAO Plant Production and Protection Paper 217 (2013), printed p.246, tables 13–14. Mediterranean greenhouse optimal ranges; stage unspecified except lettuce. No critical deficiency or toxicity limits inferred.",
+      "production_system": "greenhouse",
+      "reference_tables": [
+        13,
+        14
+      ],
+      "reference_page": 246,
+      "rules": {
+        "N": [
+          null,
+          4,
+          5.5,
+          null
+        ],
+        "P": [
+          null,
+          0.3,
+          0.7,
+          null
+        ],
+        "K": [
+          null,
+          3.5,
+          5.5,
+          null
+        ],
+        "Ca": [
+          null,
+          2,
+          3.5,
+          null
+        ],
+        "Mg": [
+          null,
+          0.35,
+          0.8,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          300,
+          null
+        ],
+        "Mn": [
+          null,
+          50,
+          250,
+          null
+        ],
+        "Zn": [
+          null,
+          20,
+          200,
+          null
+        ],
+        "Cu": [
+          null,
+          7,
+          30,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          60,
+          null
+        ]
+      }
+    },
+    {
+      "id": "fao_watermelon",
+      "label_key": "fao_watermelon",
+      "scope_key": "faoScope",
+      "crop": "watermelon",
+      "cultivar": null,
+      "stage": "general_greenhouse",
+      "organ": "fifth_leaf_apex",
+      "sample_basis": "dry_matter",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=262",
+      "evidence": "FAO Plant Production and Protection Paper 217 (2013), printed p.246, tables 13–14. Mediterranean greenhouse optimal ranges; stage unspecified except lettuce. No critical deficiency or toxicity limits inferred.",
+      "production_system": "greenhouse",
+      "reference_tables": [
+        13,
+        14
+      ],
+      "reference_page": 246,
+      "rules": {
+        "N": [
+          null,
+          2,
+          5,
+          null
+        ],
+        "P": [
+          null,
+          0.2,
+          0.6,
+          null
+        ],
+        "K": [
+          null,
+          2.5,
+          4.5,
+          null
+        ],
+        "Ca": [
+          null,
+          1.5,
+          3.5,
+          null
+        ],
+        "Mg": [
+          null,
+          0.4,
+          0.8,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          300,
+          null
+        ],
+        "Mn": [
+          null,
+          40,
+          250,
+          null
+        ],
+        "Zn": [
+          null,
+          20,
+          250,
+          null
+        ],
+        "Cu": [
+          null,
+          5,
+          20,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          80,
+          null
+        ]
+      }
+    },
+    {
+      "id": "fao_bean",
+      "label_key": "fao_bean",
+      "scope_key": "faoScope",
+      "crop": "bean",
+      "cultivar": null,
+      "stage": "general_greenhouse",
+      "organ": "fully_expanded_recent_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=262",
+      "evidence": "FAO Plant Production and Protection Paper 217 (2013), printed p.246, tables 13–14. Mediterranean greenhouse optimal ranges; stage unspecified except lettuce. No critical deficiency or toxicity limits inferred.",
+      "production_system": "greenhouse",
+      "reference_tables": [
+        13,
+        14
+      ],
+      "reference_page": 246,
+      "rules": {
+        "N": [
+          null,
+          3,
+          6,
+          null
+        ],
+        "P": [
+          null,
+          0.25,
+          0.75,
+          null
+        ],
+        "K": [
+          null,
+          3,
+          7.5,
+          null
+        ],
+        "Ca": [
+          null,
+          0.8,
+          3,
+          null
+        ],
+        "Mg": [
+          null,
+          0.25,
+          0.8,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          400,
+          null
+        ],
+        "Mn": [
+          null,
+          30,
+          300,
+          null
+        ],
+        "Zn": [
+          null,
+          20,
+          200,
+          null
+        ],
+        "Cu": [
+          null,
+          5,
+          30,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          80,
+          null
+        ]
+      }
+    },
+    {
+      "id": "fao_lettuce",
+      "label_key": "fao_lettuce",
+      "scope_key": "faoScope",
+      "crop": "lettuce",
+      "cultivar": null,
+      "stage": "head_formation",
+      "organ": "all_head_leaves",
+      "sample_basis": "dry_matter",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=262",
+      "evidence": "FAO Plant Production and Protection Paper 217 (2013), printed p.246, tables 13–14. Mediterranean greenhouse optimal ranges; stage unspecified except lettuce. No critical deficiency or toxicity limits inferred.",
+      "production_system": "greenhouse",
+      "reference_tables": [
+        13,
+        14
+      ],
+      "reference_page": 246,
+      "rules": {
+        "N": [
+          null,
+          4,
+          5.5,
+          null
+        ],
+        "P": [
+          null,
+          0.3,
+          0.7,
+          null
+        ],
+        "K": [
+          null,
+          5.5,
+          12,
+          null
+        ],
+        "Ca": [
+          null,
+          0.8,
+          2.5,
+          null
+        ],
+        "Mg": [
+          null,
+          0.25,
+          0.9,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          300,
+          null
+        ],
+        "Mn": [
+          null,
+          30,
+          250,
+          null
+        ],
+        "Zn": [
+          null,
+          25,
+          250,
+          null
+        ],
+        "Cu": [
+          null,
+          6,
+          25,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          60,
+          null
+        ]
+      }
+    },
+    {
+      "id": "fao_strawberry",
+      "label_key": "fao_strawberry",
+      "scope_key": "faoScope",
+      "crop": "strawberry",
+      "cultivar": null,
+      "stage": "general_greenhouse",
+      "organ": "young_fully_expanded_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://www.fao.org/4/i3284e/i3284e.pdf#page=262",
+      "evidence": "FAO Plant Production and Protection Paper 217 (2013), printed p.246, tables 13–14. Mediterranean greenhouse optimal ranges; stage unspecified except lettuce. No critical deficiency or toxicity limits inferred.",
+      "production_system": "greenhouse",
+      "reference_tables": [
+        13,
+        14
+      ],
+      "reference_page": 246,
+      "rules": {
+        "N": [
+          null,
+          2.1,
+          4,
+          null
+        ],
+        "P": [
+          null,
+          0.2,
+          0.45,
+          null
+        ],
+        "K": [
+          null,
+          1.5,
+          2.5,
+          null
+        ],
+        "Ca": [
+          null,
+          0.6,
+          2.5,
+          null
+        ],
+        "Mg": [
+          null,
+          0.25,
+          0.7,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          250,
+          null
+        ],
+        "Mn": [
+          null,
+          30,
+          350,
+          null
+        ],
+        "Zn": [
+          null,
+          20,
+          70,
+          null
+        ],
+        "Cu": [
+          null,
+          6,
+          20,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          70,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_blueberry_highbush",
+      "label_key": "uf_blueberry_highbush",
+      "scope_key": "blueScope",
+      "crop": "blueberry_highbush",
+      "cultivar": null,
+      "stage": "post_harvest_pre_hedging",
+      "organ": "fully_expanded_recent_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/hs1356",
+      "evidence": "UF/IFAS HS1356 Table 1, highbush leaf standard cited in southern highbush Florida guide; post-harvest before hedging. Not rabbiteye or cultivar-specific. Excess is not toxicity.",
+      "production_system": "southern_highbush_reference",
+      "reference_tables": [
+        1
+      ],
+      "rules": {
+        "N": [
+          1.7,
+          1.8,
+          2.1,
+          2.5
+        ],
+        "P": [
+          0.1,
+          0.12,
+          0.4,
+          0.8
+        ],
+        "K": [
+          0.3,
+          0.35,
+          0.65,
+          0.95
+        ],
+        "Ca": [
+          0.13,
+          0.4,
+          0.8,
+          1
+        ],
+        "Mg": [
+          0.08,
+          0.12,
+          0.25,
+          0.45
+        ],
+        "S": [
+          0.1,
+          0.12,
+          0.2,
+          null
+        ],
+        "Fe": [
+          60,
+          60,
+          200,
+          400
+        ],
+        "Mn": [
+          23,
+          50,
+          350,
+          450
+        ],
+        "Zn": [
+          8,
+          8,
+          30,
+          80
+        ],
+        "Cu": [
+          5,
+          5,
+          20,
+          100
+        ],
+        "B": [
+          20,
+          30,
+          70,
+          200
+        ]
+      }
+    },
+    {
+      "id": "uf_pepper_pre",
+      "label_key": "uf_pepper_pre",
+      "scope_key": "ufVegetableScope",
+      "crop": "bell_pepper",
+      "cultivar": null,
+      "stage": "vegetative",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, paired macro/micronutrient tables for the stated sampling stage. Florida vegetable reference; not locally calibrated greenhouse threshold. Toxicity only when explicitly published. Ambiguous high or deficiency rows not inferred.",
+      "rules": {
+        "N": [
+          4,
+          4,
+          5,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "K": [
+          5,
+          5,
+          6,
+          null
+        ],
+        "Ca": [
+          0.9,
+          0.9,
+          1.5,
+          null
+        ],
+        "Mg": [
+          0.35,
+          0.35,
+          0.6,
+          null
+        ],
+        "S": [
+          0.3,
+          0.3,
+          0.6,
+          null
+        ],
+        "Fe": [
+          30,
+          30,
+          150,
+          null
+        ],
+        "Mn": [
+          30,
+          30,
+          100,
+          null
+        ],
+        "Zn": [
+          25,
+          25,
+          80,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          50,
+          null,
+          350
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_pepper_fl",
+      "label_key": "uf_pepper_fl",
+      "scope_key": "ufVegetableScope",
+      "crop": "bell_pepper",
+      "cultivar": null,
+      "stage": "flowering",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, paired macro/micronutrient tables for the stated sampling stage. Florida vegetable reference; not locally calibrated greenhouse threshold. Toxicity only when explicitly published. Ambiguous high or deficiency rows not inferred.",
+      "rules": {
+        "N": [
+          3,
+          3,
+          5,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "K": [
+          2.5,
+          2.5,
+          5,
+          null
+        ],
+        "Ca": [
+          0.9,
+          0.9,
+          1.5,
+          null
+        ],
+        "Mg": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "S": [
+          0.3,
+          0.3,
+          0.6,
+          null
+        ],
+        "Fe": [
+          30,
+          30,
+          150,
+          null
+        ],
+        "Mn": [
+          30,
+          30,
+          100,
+          null,
+          1000
+        ],
+        "Zn": [
+          25,
+          25,
+          80,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          50,
+          null,
+          350
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_pepper_fruit",
+      "label_key": "uf_pepper_fruit",
+      "scope_key": "ufVegetableScope",
+      "crop": "bell_pepper",
+      "cultivar": null,
+      "stage": "fruit_set",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, paired macro/micronutrient tables for the stated sampling stage. Florida vegetable reference; not locally calibrated greenhouse threshold. Toxicity only when explicitly published. Ambiguous high or deficiency rows not inferred.",
+      "rules": {
+        "N": [
+          2.9,
+          2.9,
+          4,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.4,
+          null
+        ],
+        "K": [
+          2.5,
+          2.5,
+          4,
+          null
+        ],
+        "Ca": [
+          1,
+          1,
+          1.5,
+          null
+        ],
+        "Mg": [
+          0.3,
+          0.3,
+          0.4,
+          null
+        ],
+        "S": [
+          0.3,
+          0.3,
+          0.4,
+          null
+        ],
+        "Fe": [
+          30,
+          30,
+          150,
+          null
+        ],
+        "Mn": [
+          30,
+          30,
+          100,
+          null
+        ],
+        "Zn": [
+          25,
+          25,
+          80,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          50,
+          null,
+          350
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_cucumber_fl",
+      "label_key": "uf_cucumber_fl",
+      "scope_key": "ufVegetableScope",
+      "crop": "cucumber",
+      "cultivar": null,
+      "stage": "early_flowering",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, paired macro/micronutrient tables for the stated sampling stage. Florida vegetable reference; not locally calibrated greenhouse threshold. Toxicity only when explicitly published. Ambiguous high or deficiency rows not inferred.",
+      "rules": {
+        "N": [
+          2.5,
+          2.5,
+          5,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.6,
+          null
+        ],
+        "K": [
+          1.6,
+          1.6,
+          3,
+          null
+        ],
+        "Ca": [
+          1.3,
+          1.3,
+          3.5,
+          null
+        ],
+        "Mg": [
+          0.3,
+          0.3,
+          0.6,
+          null
+        ],
+        "S": [
+          0.3,
+          0.3,
+          0.8,
+          null
+        ],
+        "Fe": [
+          40,
+          40,
+          100,
+          null
+        ],
+        "Mn": [
+          30,
+          30,
+          100,
+          null,
+          900
+        ],
+        "Zn": [
+          20,
+          20,
+          50,
+          null,
+          950
+        ],
+        "B": [
+          20,
+          20,
+          60,
+          null,
+          150
+        ],
+        "Cu": [
+          5,
+          5,
+          20,
+          null
+        ],
+        "Mo": [
+          0.2,
+          0.3,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "uf_tomato_fl",
+      "label_key": "uf_tomato_fl",
+      "scope_key": "ufVegetableScope",
+      "crop": "tomato",
+      "cultivar": null,
+      "stage": "flowering",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, paired macro/micronutrient tables for the stated sampling stage. Florida vegetable reference; not locally calibrated greenhouse threshold. Toxicity only when explicitly published. Ambiguous high or deficiency rows not inferred.",
+      "rules": {
+        "N": [
+          2.8,
+          2.8,
+          4,
+          null
+        ],
+        "P": [
+          0.2,
+          0.2,
+          0.4,
+          null
+        ],
+        "K": [
+          2.5,
+          2.5,
+          4,
+          null
+        ],
+        "Ca": [
+          1,
+          1,
+          2,
+          null
+        ],
+        "Mg": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "S": [
+          0.3,
+          0.3,
+          0.8,
+          null
+        ],
+        "Fe": [
+          40,
+          40,
+          100,
+          null
+        ],
+        "Mn": [
+          30,
+          30,
+          100,
+          null,
+          1500
+        ],
+        "Zn": [
+          25,
+          25,
+          40,
+          null,
+          300
+        ],
+        "B": [
+          20,
+          20,
+          40,
+          null,
+          250
+        ],
+        "Cu": [
+          5,
+          5,
+          15,
+          null
+        ],
+        "Mo": [
+          0.2,
+          0.2,
+          0.6,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_tomato_fruit",
+      "label_key": "uf_tomato_fruit",
+      "scope_key": "ufVegetableScope",
+      "crop": "tomato",
+      "cultivar": null,
+      "stage": "fruit_set",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, paired macro/micronutrient tables for the stated sampling stage. Florida vegetable reference; not locally calibrated greenhouse threshold. Toxicity only when explicitly published. Ambiguous high or deficiency rows not inferred.",
+      "rules": {
+        "N": [
+          2.5,
+          2.5,
+          4,
+          null
+        ],
+        "P": [
+          0.2,
+          0.2,
+          0.4,
+          null
+        ],
+        "K": [
+          2.5,
+          2.5,
+          4,
+          null
+        ],
+        "Ca": [
+          1,
+          1,
+          2,
+          null
+        ],
+        "Mg": [
+          0.25,
+          0.25,
+          0.5,
+          null
+        ],
+        "S": [
+          0.3,
+          0.3,
+          0.6,
+          null
+        ],
+        "Fe": [
+          40,
+          40,
+          100,
+          null
+        ],
+        "Mn": [
+          30,
+          30,
+          100,
+          null
+        ],
+        "Zn": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          40,
+          null,
+          250
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ],
+        "Mo": [
+          0.2,
+          0.2,
+          0.6,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_eggplant_fruit",
+      "label_key": "uf_eggplant_fruit",
+      "scope_key": "ufVegetableScope",
+      "crop": "eggplant",
+      "cultivar": null,
+      "stage": "fruit_set",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, paired macro/micronutrient tables for the stated sampling stage. Florida vegetable reference; not locally calibrated greenhouse threshold. Toxicity only when explicitly published. Ambiguous high or deficiency rows not inferred.",
+      "rules": {
+        "N": [
+          4.2,
+          4.2,
+          5,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.6,
+          null
+        ],
+        "K": [
+          3.5,
+          3.5,
+          5,
+          null
+        ],
+        "Ca": [
+          0.8,
+          0.8,
+          1.5,
+          null
+        ],
+        "Mg": [
+          0.25,
+          0.25,
+          0.6,
+          null
+        ],
+        "S": [
+          0.4,
+          0.4,
+          0.6,
+          null
+        ],
+        "Fe": [
+          50,
+          50,
+          100,
+          null
+        ],
+        "Mn": [
+          50,
+          50,
+          100,
+          null
+        ],
+        "Zn": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ],
+        "Mo": [
+          0.5,
+          0.5,
+          0.8,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uaf_cabbage_young",
+      "label_key": "uaf_cabbage_young",
+      "scope_key": "ufVegetableScope",
+      "label_fa": "کلم سفید؛ ۲ تا ۶ هفته؛ کل اندام هوایی",
+      "label_en": "Cabbage — 2–6 weeks — whole tops",
+      "crop": "cabbage",
+      "cultivar": null,
+      "stage": "early_growth",
+      "organ": "whole_top",
+      "sample_basis": "dry_matter",
+      "source": "https://www.uaf.edu/ces/publications/database/gardening/plant-tissue-testing.php",
+      "evidence": "UAF Cooperative Extension, Tables 1–2. Sufficiency range only; no independent deficiency, excess or toxicity cutoffs inferred. Sampling: 2–6 weeks, whole above-ground plant.",
+      "rules": {
+        "N": [
+          null,
+          3,
+          5,
+          null
+        ],
+        "P": [
+          null,
+          0.35,
+          0.75,
+          null
+        ],
+        "K": [
+          null,
+          3.5,
+          6,
+          null
+        ],
+        "Ca": [
+          null,
+          3,
+          4.5,
+          null
+        ],
+        "Mg": [
+          null,
+          0.5,
+          2,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          75,
+          null
+        ],
+        "Cu": [
+          null,
+          5,
+          15,
+          null
+        ],
+        "Fe": [
+          null,
+          30,
+          200,
+          null
+        ],
+        "Mn": [
+          null,
+          50,
+          200,
+          null
+        ],
+        "Zn": [
+          null,
+          25,
+          200,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uaf_cabbage_wrapper",
+      "label_key": "uaf_cabbage_wrapper",
+      "scope_key": "ufVegetableScope",
+      "label_fa": "کلم سفید؛ ۲ تا ۳ ماه؛ برگ پوششی",
+      "label_en": "Cabbage — 2–3 months — wrapper leaf",
+      "crop": "cabbage",
+      "cultivar": null,
+      "stage": "two_to_three_months",
+      "organ": "wrapper_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://www.uaf.edu/ces/publications/database/gardening/plant-tissue-testing.php",
+      "evidence": "UAF Cooperative Extension, Tables 1–2. Sufficiency range only; no independent deficiency, excess or toxicity cutoffs inferred. Sampling: 2–3 months, wrapper leaf.",
+      "rules": {
+        "N": [
+          null,
+          3,
+          5,
+          null
+        ],
+        "P": [
+          null,
+          0.3,
+          0.75,
+          null
+        ],
+        "K": [
+          null,
+          3,
+          5,
+          null
+        ],
+        "Ca": [
+          null,
+          1.1,
+          3.5,
+          null
+        ],
+        "Mg": [
+          null,
+          0.24,
+          0.75,
+          null
+        ],
+        "S": [
+          null,
+          0.3,
+          0.75,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          75,
+          null
+        ],
+        "Cu": [
+          null,
+          5,
+          15,
+          null
+        ],
+        "Fe": [
+          null,
+          30,
+          200,
+          null
+        ],
+        "Mn": [
+          null,
+          25,
+          200,
+          null
+        ],
+        "Mo": [
+          null,
+          0.4,
+          0.7,
+          null
+        ],
+        "Zn": [
+          null,
+          20,
+          200,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uaf_carrot_mid",
+      "label_key": "uaf_carrot_mid",
+      "scope_key": "ufVegetableScope",
+      "label_fa": "هویج؛ میانه فصل؛ جوان‌ترین برگ بالغ",
+      "label_en": "Carrot — mid-season — youngest mature leaf",
+      "crop": "carrot",
+      "cultivar": null,
+      "stage": "midseason",
+      "organ": "mature_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://www.uaf.edu/ces/publications/database/gardening/plant-tissue-testing.php",
+      "evidence": "UAF Cooperative Extension, Tables 1–2. Sufficiency range only; no independent deficiency, excess or toxicity cutoffs inferred. Sampling: mid-season, youngest fully expanded leaf.",
+      "rules": {
+        "N": [
+          null,
+          1.8,
+          3.5,
+          null
+        ],
+        "P": [
+          null,
+          0.2,
+          0.5,
+          null
+        ],
+        "K": [
+          null,
+          2,
+          4.3,
+          null
+        ],
+        "Ca": [
+          null,
+          1.4,
+          3,
+          null
+        ],
+        "Mg": [
+          null,
+          0.3,
+          0.53,
+          null
+        ],
+        "B": [
+          null,
+          29,
+          100,
+          null
+        ],
+        "Cu": [
+          null,
+          4.5,
+          15,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          300,
+          null
+        ],
+        "Mn": [
+          null,
+          60,
+          200,
+          null
+        ],
+        "Mo": [
+          null,
+          0.5,
+          1.5,
+          null
+        ],
+        "Zn": [
+          null,
+          20,
+          250,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uaf_potato_early",
+      "label_key": "uaf_potato_early",
+      "scope_key": "ufVegetableScope",
+      "label_fa": "سیب‌زمینی؛ ارتفاع حدود ۳۰ سانتی‌متر؛ برگ بالغ جوان",
+      "label_en": "Potato — 12 inches tall — youngest mature leaf",
+      "crop": "potato",
+      "cultivar": null,
+      "stage": "early_growth",
+      "organ": "mature_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://www.uaf.edu/ces/publications/database/gardening/plant-tissue-testing.php",
+      "evidence": "UAF Cooperative Extension, Tables 1–2. Sufficiency range only; no independent deficiency, excess or toxicity cutoffs inferred. Sampling: 12 inches tall, youngest fully expanded leaf.",
+      "rules": {
+        "N": [
+          null,
+          4.5,
+          6.5,
+          null
+        ],
+        "P": [
+          null,
+          0.29,
+          0.5,
+          null
+        ],
+        "K": [
+          null,
+          2.4,
+          3.9,
+          null
+        ],
+        "Ca": [
+          null,
+          0.76,
+          1,
+          null
+        ],
+        "Mg": [
+          null,
+          0.36,
+          0.49,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          50,
+          null
+        ],
+        "Cu": [
+          null,
+          7,
+          20,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          100,
+          null
+        ],
+        "Mn": [
+          null,
+          30,
+          250,
+          null
+        ],
+        "Zn": [
+          null,
+          45,
+          250,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uaf_potato_tuber",
+      "label_key": "uaf_potato_tuber",
+      "scope_key": "ufVegetableScope",
+      "label_fa": "سیب‌زمینی؛ غده نیمه‌رشد؛ برگ بالغ جوان",
+      "label_en": "Potato — tubers half-grown — youngest mature leaf",
+      "crop": "potato",
+      "cultivar": null,
+      "stage": "tuber_half_grown",
+      "organ": "mature_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://www.uaf.edu/ces/publications/database/gardening/plant-tissue-testing.php",
+      "evidence": "UAF Cooperative Extension, Tables 1–2. Sufficiency range only; no independent deficiency, excess or toxicity cutoffs inferred. Sampling: tubers half-grown, youngest fully expanded leaf.",
+      "rules": {
+        "N": [
+          null,
+          3,
+          4,
+          null
+        ],
+        "P": [
+          null,
+          0.25,
+          0.4,
+          null
+        ],
+        "K": [
+          null,
+          3.2,
+          4.1,
+          null
+        ],
+        "Ca": [
+          null,
+          1.5,
+          2.5,
+          null
+        ],
+        "Mg": [
+          null,
+          0.49,
+          0.54,
+          null
+        ],
+        "B": [
+          null,
+          40,
+          70,
+          null
+        ],
+        "Cu": [
+          null,
+          7,
+          20,
+          null
+        ],
+        "Fe": [
+          null,
+          40,
+          100,
+          null
+        ],
+        "Mn": [
+          null,
+          30,
+          250,
+          null
+        ],
+        "Zn": [
+          null,
+          30,
+          200,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uaf_cauliflower",
+      "label_key": "uaf_cauliflower",
+      "scope_key": "ufVegetableScope",
+      "label_fa": "گل‌کلم؛ تشکیل سر؛ برگ بالغ جوان",
+      "label_en": "Cauliflower — heading — youngest mature leaf",
+      "crop": "cauliflower",
+      "cultivar": null,
+      "stage": "heading",
+      "organ": "mature_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://www.uaf.edu/ces/publications/database/gardening/plant-tissue-testing.php",
+      "evidence": "UAF Cooperative Extension, Tables 1–2. Sufficiency range only; no independent deficiency, excess or toxicity cutoffs inferred. Sampling: heading, youngest fully expanded leaf.",
+      "rules": {
+        "N": [
+          null,
+          3,
+          4.5,
+          null
+        ],
+        "P": [
+          null,
+          0.33,
+          0.8,
+          null
+        ],
+        "K": [
+          null,
+          2.6,
+          4.2,
+          null
+        ],
+        "Ca": [
+          null,
+          0.7,
+          3.5,
+          null
+        ],
+        "Mg": [
+          null,
+          0.24,
+          0.5,
+          null
+        ],
+        "B": [
+          null,
+          30,
+          100,
+          null
+        ],
+        "Cu": [
+          null,
+          4,
+          15,
+          null
+        ],
+        "Fe": [
+          null,
+          30,
+          200,
+          null
+        ],
+        "Mn": [
+          null,
+          25,
+          250,
+          null
+        ],
+        "Mo": [
+          null,
+          0.5,
+          0.8,
+          null
+        ],
+        "Zn": [
+          null,
+          20,
+          250,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_beet_5weeks",
+      "label_key": "uf_beet_5weeks",
+      "scope_key": "ufVegetableScope",
+      "label_fa": "چغندر خوراکی؛ ۵ هفته پس از کاشت؛ پهنک برگ",
+      "label_en": "Table beet — 5 weeks after seeding — leaf blades",
+      "crop": "table_beet",
+      "cultivar": null,
+      "stage": "five_weeks_after_seeding",
+      "organ": "leaf_blade",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081 macro and micro tables, same organ and stage. Explicit B toxicity >650 mg/kg; missing toxicity thresholds not inferred.",
+      "rules": {
+        "N": [
+          3,
+          3,
+          5,
+          null
+        ],
+        "P": [
+          0.2,
+          0.3,
+          0.4,
+          null
+        ],
+        "K": [
+          2,
+          2,
+          6,
+          null
+        ],
+        "Ca": [
+          1.5,
+          1.5,
+          2,
+          null
+        ],
+        "Mg": [
+          0.25,
+          0.25,
+          1,
+          null
+        ],
+        "S": [
+          null,
+          0.6,
+          0.8,
+          null
+        ],
+        "Fe": [
+          40,
+          40,
+          200,
+          null
+        ],
+        "Mn": [
+          30,
+          30,
+          200,
+          null
+        ],
+        "Zn": [
+          15,
+          15,
+          30,
+          null
+        ],
+        "B": [
+          30,
+          30,
+          80,
+          null,
+          650
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ],
+        "Mo": [
+          0.05,
+          0.2,
+          0.6,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_watermelon_layby",
+      "label_key": "uf_watermelon_layby",
+      "scope_key": "ufVegetableScope",
+      "label_fa": "هندوانه؛ آخرین خاک‌ورزی؛ برگ بالغ جوان با دمبرگ",
+      "label_en": "Watermelon — last cultivation — mature leaf with petiole",
+      "crop": "watermelon",
+      "cultivar": null,
+      "stage": "layby",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081 paired macro and micro tables, exact sampling stage. Mn toxicity >800 mg/kg is stated only at layby.",
+      "rules": {
+        "N": [
+          3,
+          3,
+          4,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "K": [
+          3,
+          3,
+          4,
+          null
+        ],
+        "Ca": [
+          1,
+          1,
+          2,
+          null
+        ],
+        "Mg": [
+          0.25,
+          0.25,
+          0.5,
+          null
+        ],
+        "S": [
+          0.2,
+          0.2,
+          0.4,
+          null
+        ],
+        "Fe": [
+          30,
+          30,
+          100,
+          null
+        ],
+        "Mn": [
+          20,
+          20,
+          100,
+          null,
+          800
+        ],
+        "Zn": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_watermelon_first_flower",
+      "label_key": "uf_watermelon_first_flower",
+      "scope_key": "ufVegetableScope",
+      "label_fa": "هندوانه؛ اولین گل؛ برگ بالغ جوان با دمبرگ",
+      "label_en": "Watermelon — first flower — mature leaf with petiole",
+      "crop": "watermelon",
+      "cultivar": null,
+      "stage": "first_flower",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081 paired macro and micro tables, exact sampling stage. Mn toxicity >800 mg/kg is stated only at layby.",
+      "rules": {
+        "N": [
+          2.5,
+          2.5,
+          3.5,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "K": [
+          2.7,
+          2.7,
+          3.5,
+          null
+        ],
+        "Ca": [
+          1,
+          1,
+          2,
+          null
+        ],
+        "Mg": [
+          0.25,
+          0.25,
+          0.5,
+          null
+        ],
+        "S": [
+          0.2,
+          0.2,
+          0.4,
+          null
+        ],
+        "Fe": [
+          30,
+          30,
+          100,
+          null
+        ],
+        "Mn": [
+          20,
+          20,
+          100,
+          null
+        ],
+        "Zn": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_watermelon_first_fruit",
+      "label_key": "uf_watermelon_first_fruit",
+      "scope_key": "ufVegetableScope",
+      "label_fa": "هندوانه؛ اولین میوه؛ برگ بالغ جوان با دمبرگ",
+      "label_en": "Watermelon — first fruit — mature leaf with petiole",
+      "crop": "watermelon",
+      "cultivar": null,
+      "stage": "first_fruit",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081 paired macro and micro tables, exact sampling stage. Mn toxicity >800 mg/kg is stated only at layby.",
+      "rules": {
+        "N": [
+          2,
+          2,
+          3,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "K": [
+          2.3,
+          2.3,
+          3.5,
+          null
+        ],
+        "Ca": [
+          1,
+          1,
+          2,
+          null
+        ],
+        "Mg": [
+          0.25,
+          0.25,
+          0.5,
+          null
+        ],
+        "S": [
+          0.2,
+          0.2,
+          0.4,
+          null
+        ],
+        "Fe": [
+          30,
+          30,
+          100,
+          null
+        ],
+        "Mn": [
+          20,
+          20,
+          100,
+          null
+        ],
+        "Zn": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_watermelon_harvest",
+      "label_key": "uf_watermelon_harvest",
+      "scope_key": "ufVegetableScope",
+      "label_fa": "هندوانه؛ دوره برداشت؛ برگ بالغ جوان با دمبرگ",
+      "label_en": "Watermelon — harvest period — mature leaf with petiole",
+      "crop": "watermelon",
+      "cultivar": null,
+      "stage": "harvest",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081 paired macro and micro tables, exact sampling stage. Mn toxicity >800 mg/kg is stated only at layby.",
+      "rules": {
+        "N": [
+          2,
+          2,
+          3,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "K": [
+          2,
+          2,
+          3,
+          null
+        ],
+        "Ca": [
+          1,
+          1,
+          2,
+          null
+        ],
+        "Mg": [
+          0.25,
+          0.25,
+          0.5,
+          null
+        ],
+        "S": [
+          0.2,
+          0.2,
+          0.4,
+          null
+        ],
+        "Fe": [
+          30,
+          30,
+          100,
+          null
+        ],
+        "Mn": [
+          20,
+          20,
+          100,
+          null
+        ],
+        "Zn": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "Cu": [
+          3,
+          3,
+          10,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_cabbage_5w",
+      "label_key": "uf_cabbage_5w",
+      "scope_key": "ufVegetableScope",
+      "crop": "cabbage",
+      "cultivar": null,
+      "stage": "five_weeks_transplant",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, published adequate ranges for the specified sampling stage (MRM whole leaf). Missing or ambiguous ranges omitted; no inferred toxicity. Florida vegetable reference, not greenhouse-specific local calibration.",
+      "rules": {
+        "N": [
+          3.2,
+          3.2,
+          6,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.6,
+          null
+        ],
+        "K": [
+          2.8,
+          2.8,
+          5,
+          null
+        ],
+        "Ca": [
+          0.5,
+          1.1,
+          2,
+          null
+        ],
+        "Mg": [
+          0.25,
+          0.25,
+          0.6,
+          null
+        ],
+        "Fe": [
+          30,
+          30,
+          60,
+          null
+        ],
+        "Mn": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "Zn": [
+          30,
+          30,
+          50,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "Cu": [
+          3,
+          3,
+          7,
+          null
+        ],
+        "Mo": [
+          0.3,
+          0.3,
+          0.6,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_cabbage_8w",
+      "label_key": "uf_cabbage_8w",
+      "scope_key": "ufVegetableScope",
+      "crop": "cabbage",
+      "cultivar": null,
+      "stage": "eight_weeks_transplant",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, published adequate ranges for the specified sampling stage (MRM whole leaf). Missing or ambiguous ranges omitted; no inferred toxicity. Florida vegetable reference, not greenhouse-specific local calibration.",
+      "rules": {
+        "N": [
+          3,
+          3,
+          6,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.6,
+          null
+        ],
+        "K": [
+          2,
+          2,
+          4,
+          null
+        ],
+        "Ca": [
+          0.5,
+          1.5,
+          2,
+          null
+        ],
+        "Mg": [
+          0.2,
+          0.25,
+          0.6,
+          null
+        ],
+        "Fe": [
+          30,
+          30,
+          60,
+          null
+        ],
+        "Mn": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "Zn": [
+          30,
+          30,
+          50,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "Cu": [
+          3,
+          3,
+          7,
+          null
+        ],
+        "Mo": [
+          0.3,
+          0.3,
+          0.6,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_broccoli_heading",
+      "label_key": "uf_broccoli_heading",
+      "scope_key": "ufVegetableScope",
+      "crop": "broccoli",
+      "cultivar": null,
+      "stage": "head_formation",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, published adequate ranges for the specified sampling stage (MRM whole leaf). Missing or ambiguous ranges omitted; no inferred toxicity. Florida vegetable reference, not greenhouse-specific local calibration.",
+      "rules": {
+        "N": [
+          3,
+          3,
+          4.5,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "K": [
+          1.1,
+          1.5,
+          4,
+          null
+        ],
+        "Ca": [
+          0.8,
+          1.2,
+          2.5,
+          null
+        ],
+        "Mg": [
+          0.23,
+          0.23,
+          0.4,
+          null
+        ],
+        "Fe": [
+          40,
+          40,
+          300,
+          null
+        ],
+        "Mn": [
+          20,
+          25,
+          150,
+          null
+        ],
+        "Zn": [
+          25,
+          45,
+          95,
+          null
+        ],
+        "B": [
+          20,
+          30,
+          50,
+          null
+        ],
+        "Cu": [
+          3,
+          5,
+          10,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_cauliflower_button",
+      "label_key": "uf_cauliflower_button",
+      "scope_key": "ufVegetableScope",
+      "crop": "cauliflower",
+      "cultivar": null,
+      "stage": "buttoning",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, published adequate ranges for the specified sampling stage (MRM whole leaf). Missing or ambiguous ranges omitted; no inferred toxicity. Florida vegetable reference, not greenhouse-specific local calibration.",
+      "rules": {
+        "N": [
+          3,
+          3,
+          5,
+          null
+        ],
+        "P": [
+          0.4,
+          0.4,
+          0.7,
+          null
+        ],
+        "K": [
+          2,
+          2,
+          4,
+          null
+        ],
+        "Ca": [
+          0.8,
+          0.8,
+          2,
+          null
+        ],
+        "Mg": [
+          0.25,
+          0.25,
+          0.6,
+          null
+        ],
+        "S": [
+          0.6,
+          0.6,
+          1,
+          null
+        ],
+        "Fe": [
+          30,
+          30,
+          60,
+          null
+        ],
+        "Mn": [
+          30,
+          30,
+          80,
+          null
+        ],
+        "Zn": [
+          30,
+          30,
+          50,
+          null
+        ],
+        "B": [
+          30,
+          30,
+          50,
+          null
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_cauliflower_heading",
+      "label_key": "uf_cauliflower_heading",
+      "scope_key": "ufVegetableScope",
+      "crop": "cauliflower",
+      "cultivar": null,
+      "stage": "head_formation",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, published adequate ranges for the specified sampling stage (MRM whole leaf). Missing or ambiguous ranges omitted; no inferred toxicity. Florida vegetable reference, not greenhouse-specific local calibration.",
+      "rules": {
+        "N": [
+          2.2,
+          2.2,
+          4,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.7,
+          null
+        ],
+        "K": [
+          1.5,
+          1.5,
+          3,
+          null
+        ],
+        "Ca": [
+          1,
+          1,
+          2,
+          null
+        ],
+        "Mg": [
+          0.25,
+          0.25,
+          0.6,
+          null
+        ],
+        "Fe": [
+          30,
+          30,
+          60,
+          null
+        ],
+        "Mn": [
+          50,
+          50,
+          80,
+          null
+        ],
+        "Zn": [
+          30,
+          30,
+          50,
+          null
+        ],
+        "B": [
+          30,
+          30,
+          50,
+          null
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_spinach_30d",
+      "label_key": "uf_spinach_30d",
+      "scope_key": "ufVegetableScope",
+      "crop": "spinach",
+      "cultivar": null,
+      "stage": "thirty_days_seeding",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, published adequate ranges for the specified sampling stage (MRM whole leaf). Missing or ambiguous ranges omitted; no inferred toxicity. Florida vegetable reference, not greenhouse-specific local calibration.",
+      "rules": {
+        "N": [
+          3,
+          3,
+          4.5,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "K": [
+          3,
+          3,
+          4,
+          null
+        ],
+        "Ca": [
+          0.6,
+          0.6,
+          1,
+          null
+        ],
+        "Mg": [
+          1,
+          1,
+          1.6,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_spinach_harvest",
+      "label_key": "uf_spinach_harvest",
+      "scope_key": "ufVegetableScope",
+      "crop": "spinach",
+      "cultivar": null,
+      "stage": "harvest",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, published adequate ranges for the specified sampling stage (MRM whole leaf). Missing or ambiguous ranges omitted; no inferred toxicity. Florida vegetable reference, not greenhouse-specific local calibration.",
+      "rules": {
+        "N": [
+          3,
+          3,
+          4,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "K": [
+          2.5,
+          2.5,
+          3.5,
+          null
+        ],
+        "Ca": [
+          0.6,
+          0.6,
+          1,
+          null
+        ],
+        "Mg": [
+          1,
+          1,
+          1.6,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_pumpkin_5w",
+      "label_key": "uf_pumpkin_5w",
+      "scope_key": "ufVegetableScope",
+      "crop": "pumpkin",
+      "cultivar": null,
+      "stage": "five_weeks_seeding",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, published adequate ranges for the specified sampling stage (MRM whole leaf). Missing or ambiguous ranges omitted; no inferred toxicity. Florida vegetable reference, not greenhouse-specific local calibration.",
+      "rules": {
+        "N": [
+          3,
+          3,
+          6,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "K": [
+          2.3,
+          2.3,
+          4,
+          null
+        ],
+        "Ca": [
+          0.9,
+          0.9,
+          1.5,
+          null
+        ],
+        "Mg": [
+          0.35,
+          0.35,
+          0.6,
+          null
+        ],
+        "S": [
+          0.2,
+          0.2,
+          0.4,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_pumpkin_8w",
+      "label_key": "uf_pumpkin_8w",
+      "scope_key": "ufVegetableScope",
+      "crop": "pumpkin",
+      "cultivar": null,
+      "stage": "eight_weeks_seeding",
+      "organ": "mature_leaf_with_petiole",
+      "sample_basis": "dry_matter",
+      "source": "https://ask.ifas.ufl.edu/publication/EP081",
+      "evidence": "UF/IFAS EP081, published adequate ranges for the specified sampling stage (MRM whole leaf). Missing or ambiguous ranges omitted; no inferred toxicity. Florida vegetable reference, not greenhouse-specific local calibration.",
+      "rules": {
+        "N": [
+          3,
+          3,
+          4,
+          null
+        ],
+        "P": [
+          0.3,
+          0.3,
+          0.4,
+          null
+        ],
+        "K": [
+          2,
+          2,
+          3,
+          null
+        ],
+        "Ca": [
+          0.9,
+          0.9,
+          1.5,
+          null
+        ],
+        "Mg": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ],
+        "S": [
+          0.2,
+          0.2,
+          0.4,
+          null
+        ],
+        "Fe": [
+          40,
+          40,
+          100,
+          null
+        ],
+        "Mn": [
+          40,
+          40,
+          100,
+          null
+        ],
+        "Zn": [
+          20,
+          20,
+          50,
+          null
+        ],
+        "B": [
+          20,
+          20,
+          40,
+          null
+        ],
+        "Cu": [
+          5,
+          5,
+          10,
+          null
+        ],
+        "Mo": [
+          0.3,
+          0.3,
+          0.5,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_gh_tomato_pre",
+      "label_key": "uf_gh_tomato_pre",
+      "scope_key": "ufGreenhouseScope",
+      "crop": "tomato",
+      "cultivar": null,
+      "stage": "prior_to_fruiting",
+      "organ": "mature_whole_leaf",
+      "sample_basis": "dry_matter",
+      "production_system": "greenhouse",
+      "source": "https://ask.ifas.ufl.edu/publication/CV265",
+      "reference_tables": [
+        10
+      ],
+      "evidence": "UF/IFAS CV265 table 10; toxicity levels from Gerber (1985). Published sufficiency and toxicity levels only; local validation required; no inferred deficiency/excess cutoffs.",
+      "rules": {
+        "N": [
+          null,
+          4,
+          5,
+          null
+        ],
+        "P": [
+          null,
+          0.5,
+          0.8,
+          null
+        ],
+        "K": [
+          null,
+          3.5,
+          4.5,
+          null
+        ],
+        "Ca": [
+          null,
+          0.9,
+          1.8,
+          null
+        ],
+        "Mg": [
+          null,
+          0.5,
+          0.8,
+          null
+        ],
+        "S": [
+          null,
+          0.4,
+          0.8,
+          null
+        ],
+        "B": [
+          null,
+          35,
+          60,
+          null,
+          150
+        ],
+        "Cu": [
+          null,
+          8,
+          20,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          200,
+          null
+        ],
+        "Mn": [
+          null,
+          50,
+          125,
+          null,
+          500
+        ],
+        "Zn": [
+          null,
+          25,
+          60,
+          null,
+          300
+        ],
+        "Mo": [
+          null,
+          1,
+          5,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_gh_tomato_fruit",
+      "label_key": "uf_gh_tomato_fruit",
+      "scope_key": "ufGreenhouseScope",
+      "crop": "tomato",
+      "cultivar": null,
+      "stage": "during_fruiting",
+      "organ": "mature_whole_leaf",
+      "sample_basis": "dry_matter",
+      "production_system": "greenhouse",
+      "source": "https://ask.ifas.ufl.edu/publication/CV265",
+      "reference_tables": [
+        10
+      ],
+      "evidence": "UF/IFAS CV265 table 10; toxicity levels from Gerber (1985). Published sufficiency and toxicity levels only; local validation required; no inferred deficiency/excess cutoffs.",
+      "rules": {
+        "N": [
+          null,
+          3.5,
+          4,
+          null
+        ],
+        "P": [
+          null,
+          0.4,
+          0.6,
+          null
+        ],
+        "K": [
+          null,
+          2.8,
+          4,
+          null
+        ],
+        "Ca": [
+          null,
+          1,
+          2,
+          null
+        ],
+        "Mg": [
+          null,
+          0.4,
+          1,
+          null
+        ],
+        "S": [
+          null,
+          0.4,
+          0.8,
+          null
+        ],
+        "B": [
+          null,
+          35,
+          60,
+          null,
+          150
+        ],
+        "Cu": [
+          null,
+          8,
+          20,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          200,
+          null
+        ],
+        "Mn": [
+          null,
+          50,
+          125,
+          null,
+          500
+        ],
+        "Zn": [
+          null,
+          25,
+          60,
+          null,
+          300
+        ],
+        "Mo": [
+          null,
+          1,
+          5,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_gh_cucumber",
+      "label_key": "uf_gh_cucumber",
+      "scope_key": "ufGreenhouseScope",
+      "crop": "cucumber",
+      "cultivar": null,
+      "stage": "during_season",
+      "organ": "whole_leaf",
+      "sample_basis": "dry_matter",
+      "production_system": "greenhouse",
+      "source": "https://ask.ifas.ufl.edu/publication/CV265",
+      "reference_tables": [
+        11
+      ],
+      "evidence": "UF/IFAS CV265 table 11; toxicity levels from Gerber (1985). Gerber row retained together, not averaged with Jones. Published sufficiency and toxicity levels only; local validation required; no inferred deficiency/excess cutoffs.",
+      "rules": {
+        "N": [
+          null,
+          2.5,
+          5,
+          null
+        ],
+        "P": [
+          null,
+          0.5,
+          1,
+          null
+        ],
+        "K": [
+          null,
+          3,
+          6,
+          null
+        ],
+        "Ca": [
+          null,
+          2,
+          8,
+          null
+        ],
+        "Mg": [
+          null,
+          0.4,
+          0.8,
+          null
+        ],
+        "S": [
+          null,
+          0.4,
+          0.8,
+          null
+        ],
+        "B": [
+          null,
+          40,
+          100,
+          null,
+          200
+        ],
+        "Cu": [
+          null,
+          4,
+          10,
+          null
+        ],
+        "Fe": [
+          null,
+          90,
+          150,
+          null
+        ],
+        "Mn": [
+          null,
+          50,
+          300,
+          null,
+          550
+        ],
+        "Zn": [
+          null,
+          50,
+          150,
+          null,
+          650
+        ],
+        "Mo": [
+          null,
+          1,
+          3,
+          null
+        ]
+      }
+    },
+    {
+      "id": "uf_gh_lettuce",
+      "label_key": "uf_gh_lettuce",
+      "scope_key": "ufGreenhouseScope",
+      "crop": "lettuce",
+      "cultivar": null,
+      "stage": "during_season",
+      "organ": "whole_leaf",
+      "sample_basis": "dry_matter",
+      "production_system": "greenhouse",
+      "source": "https://ask.ifas.ufl.edu/publication/CV265",
+      "reference_tables": [
+        12
+      ],
+      "evidence": "UF/IFAS CV265 table 12; toxicity levels from Gerber (1985). Published sufficiency and toxicity levels only; local validation required; no inferred deficiency/excess cutoffs.",
+      "rules": {
+        "N": [
+          null,
+          2.1,
+          5.6,
+          null
+        ],
+        "P": [
+          null,
+          0.5,
+          0.9,
+          null
+        ],
+        "K": [
+          null,
+          4,
+          10,
+          null
+        ],
+        "Ca": [
+          null,
+          0.9,
+          2,
+          null
+        ],
+        "Mg": [
+          null,
+          0.4,
+          0.8,
+          null
+        ],
+        "S": [
+          null,
+          0.2,
+          0.5,
+          null
+        ],
+        "B": [
+          null,
+          25,
+          65,
+          null,
+          300
+        ],
+        "Cu": [
+          null,
+          5,
+          18,
+          null
+        ],
+        "Fe": [
+          null,
+          50,
+          500,
+          null
+        ],
+        "Mn": [
+          null,
+          25,
+          200,
+          null,
+          250
+        ],
+        "Zn": [
+          null,
+          30,
+          200,
+          null,
+          350
+        ],
+        "Mo": [
+          null,
+          0.5,
+          3,
+          null
+        ]
+      }
+    },
+    {
+      "id": "psu_eggplant",
+      "label_key": "psu_eggplant",
+      "scope_key": "psuScreenScope",
+      "crop": "eggplant",
+      "cultivar": null,
+      "stage": "early_bloom",
+      "organ": "third_or_fourth_leaf_from_tip",
+      "sample_basis": "dry_matter",
+      "source": "https://agsci.psu.edu/aasl/plant-analysis/plant-tissue-total-analysis/interpretive-nutrient-levels-for-plant-analysis/eggplant-any",
+      "sampling_source": "https://agsci.psu.edu/aasl/plant-analysis/plant-tissue-total-analysis/instructions-for-taking-samples-for-plant-analysis",
+      "evidence": "Penn State Agricultural Analytical Services Lab crop-general interpretive levels. Normal and High columns used as screening range endpoints, Excessive as the upper screening cutoff. Low is not equated with critical deficiency; Excessive is not equated with proven toxicity. Sampling context from Penn State instructions; not local greenhouse calibration. The excessive cutoff is also used as a provisional toxicity-risk screening threshold, not a validated injury threshold.",
+      "rules": {
+        "N": [
+          null,
+          4.2,
+          5,
+          7.5
+        ],
+        "P": [
+          null,
+          0.3,
+          0.6,
+          2
+        ],
+        "K": [
+          null,
+          3.5,
+          5,
+          8
+        ],
+        "Ca": [
+          null,
+          0.8,
+          1.5,
+          4
+        ],
+        "Mg": [
+          null,
+          0.25,
+          0.6,
+          2
+        ],
+        "S": [
+          null,
+          0.4,
+          0.6,
+          2
+        ],
+        "Mn": [
+          null,
+          50,
+          100,
+          500
+        ],
+        "Fe": [
+          null,
+          50,
+          100,
+          800
+        ],
+        "Cu": [
+          null,
+          5,
+          10,
+          200
+        ],
+        "B": [
+          null,
+          20,
+          40,
+          300
+        ],
+        "Zn": [
+          null,
+          20,
+          50,
+          500
+        ]
+      },
+      "provisional_toxicity_screen": "excessive_cutoff"
+    },
+    {
+      "id": "psu_pepper",
+      "label_key": "psu_pepper",
+      "scope_key": "psuScreenScope",
+      "crop": "bell_pepper",
+      "cultivar": null,
+      "stage": "early_bloom",
+      "organ": "third_or_fourth_leaf_from_tip",
+      "sample_basis": "dry_matter",
+      "source": "https://agsci.psu.edu/aasl/plant-analysis/plant-tissue-total-analysis/interpretive-nutrient-levels-for-plant-analysis/peppers-any",
+      "sampling_source": "https://agsci.psu.edu/aasl/plant-analysis/plant-tissue-total-analysis/instructions-for-taking-samples-for-plant-analysis",
+      "evidence": "Penn State Agricultural Analytical Services Lab crop-general interpretive levels. Normal and High columns used as screening range endpoints, Excessive as the upper screening cutoff. Low is not equated with critical deficiency; Excessive is not equated with proven toxicity. Sampling context from Penn State instructions; not local greenhouse calibration. The excessive cutoff is also used as a provisional toxicity-risk screening threshold, not a validated injury threshold.",
+      "rules": {
+        "N": [
+          null,
+          3,
+          4.5,
+          5.5
+        ],
+        "P": [
+          null,
+          0.3,
+          0.7,
+          2
+        ],
+        "K": [
+          null,
+          2.5,
+          5,
+          8
+        ],
+        "Ca": [
+          null,
+          0.6,
+          1.5,
+          2
+        ],
+        "Mg": [
+          null,
+          0.3,
+          1,
+          2.5
+        ],
+        "S": [
+          null,
+          0.3,
+          0.6,
+          2
+        ],
+        "Mn": [
+          null,
+          30,
+          150,
+          500
+        ],
+        "Fe": [
+          null,
+          30,
+          150,
+          500
+        ],
+        "Cu": [
+          null,
+          5,
+          15,
+          40
+        ],
+        "B": [
+          null,
+          20,
+          70,
+          325
+        ],
+        "Zn": [
+          null,
+          25,
+          100,
+          300
+        ]
+      },
+      "provisional_toxicity_screen": "excessive_cutoff"
+    },
+    {
+      "id": "psu_cucumber",
+      "label_key": "psu_cucumber",
+      "scope_key": "psuScreenScope",
+      "crop": "cucumber",
+      "cultivar": null,
+      "stage": "early_growth",
+      "organ": "newest_expanded_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://agsci.psu.edu/aasl/plant-analysis/plant-tissue-total-analysis/interpretive-nutrient-levels-for-plant-analysis/cucumber-any",
+      "sampling_source": "https://agsci.psu.edu/aasl/plant-analysis/plant-tissue-total-analysis/instructions-for-taking-samples-for-plant-analysis",
+      "evidence": "Penn State Agricultural Analytical Services Lab crop-general interpretive levels. Normal and High columns used as screening range endpoints, Excessive as the upper screening cutoff. Low is not equated with critical deficiency; Excessive is not equated with proven toxicity. Sampling context from Penn State instructions; not local greenhouse calibration. The excessive cutoff is also used as a provisional toxicity-risk screening threshold, not a validated injury threshold.",
+      "rules": {
+        "N": [
+          null,
+          4.3,
+          6.01,
+          9.99
+        ],
+        "P": [
+          null,
+          0.3,
+          1.26,
+          4
+        ],
+        "K": [
+          null,
+          3.1,
+          5.51,
+          9.99
+        ],
+        "Ca": [
+          null,
+          1.4,
+          4.01,
+          8
+        ],
+        "Mg": [
+          null,
+          0.3,
+          1.01,
+          3
+        ],
+        "S": [
+          null,
+          0.4,
+          0.71,
+          2
+        ],
+        "Mn": [
+          null,
+          50,
+          301,
+          500
+        ],
+        "Fe": [
+          null,
+          50,
+          301,
+          900
+        ],
+        "Cu": [
+          null,
+          7,
+          20,
+          75
+        ],
+        "B": [
+          null,
+          25,
+          100,
+          200
+        ],
+        "Zn": [
+          null,
+          25,
+          200,
+          400
+        ]
+      },
+      "provisional_toxicity_screen": "excessive_cutoff"
+    },
+    {
+      "id": "psu_lettuce",
+      "label_key": "psu_lettuce",
+      "scope_key": "psuScreenScope",
+      "crop": "lettuce",
+      "cultivar": null,
+      "stage": "older_greenhouse_plant",
+      "organ": "one_old_leaf",
+      "sample_basis": "dry_matter",
+      "source": "https://agsci.psu.edu/aasl/plant-analysis/plant-tissue-total-analysis/interpretive-nutrient-levels-for-plant-analysis/lettuce-any",
+      "sampling_source": "https://agsci.psu.edu/aasl/plant-analysis/plant-tissue-total-analysis/instructions-for-taking-samples-for-plant-analysis",
+      "evidence": "Penn State Agricultural Analytical Services Lab crop-general interpretive levels. Normal and High columns used as screening range endpoints, Excessive as the upper screening cutoff. Low is not equated with critical deficiency; Excessive is not equated with proven toxicity. Sampling context from Penn State instructions; not local greenhouse calibration. The excessive cutoff is also used as a provisional toxicity-risk screening threshold, not a validated injury threshold.",
+      "rules": {
+        "N": [
+          null,
+          4.38,
+          5.79,
+          6.89
+        ],
+        "P": [
+          null,
+          0.58,
+          0.69,
+          1.31
+        ],
+        "K": [
+          null,
+          5.72,
+          8.82,
+          11.5
+        ],
+        "Ca": [
+          null,
+          0.79,
+          1.36,
+          1.91
+        ],
+        "Mg": [
+          null,
+          0.3,
+          0.56,
+          0.9
+        ],
+        "S": [
+          null,
+          0.2,
+          0.3,
+          0.4
+        ],
+        "Mn": [
+          null,
+          70,
+          167,
+          260
+        ],
+        "Fe": [
+          null,
+          78,
+          150,
+          250
+        ],
+        "Cu": [
+          null,
+          4.8,
+          10,
+          16
+        ],
+        "B": [
+          null,
+          25,
+          40,
+          60
+        ],
+        "Zn": [
+          null,
+          34,
+          66,
+          100
+        ]
+      },
+      "provisional_toxicity_screen": "excessive_cutoff"
+    },
+    {
+      "id": "psu_tomato",
+      "label_key": "psu_tomato",
+      "scope_key": "psuScreenScope",
+      "crop": "tomato",
+      "cultivar": null,
+      "stage": "early_bloom",
+      "organ": "third_or_fourth_leaf_from_tip",
+      "sample_basis": "dry_matter",
+      "source": "https://agsci.psu.edu/aasl/plant-analysis/plant-tissue-total-analysis/interpretive-nutrient-levels-for-plant-analysis/tomato-any",
+      "sampling_source": "https://agsci.psu.edu/aasl/plant-analysis/plant-tissue-total-analysis/instructions-for-taking-samples-for-plant-analysis",
+      "evidence": "Penn State Agricultural Analytical Services Lab crop-general interpretive levels. Normal and High columns used as screening range endpoints, Excessive as the upper screening cutoff. Low is not equated with critical deficiency; Excessive is not equated with proven toxicity. Sampling context from Penn State instructions; not local greenhouse calibration. The excessive cutoff is also used as a provisional toxicity-risk screening threshold, not a validated injury threshold.",
+      "rules": {
+        "N": [
+          null,
+          3.75,
+          4.25,
+          5.5
+        ],
+        "P": [
+          null,
+          0.3,
+          0.52,
+          0.6
+        ],
+        "K": [
+          null,
+          2.3,
+          4.1,
+          5
+        ],
+        "Ca": [
+          null,
+          1,
+          4.75,
+          6.5
+        ],
+        "Mg": [
+          null,
+          0.55,
+          1,
+          1.25
+        ],
+        "S": [
+          null,
+          0.3,
+          1.21,
+          3
+        ],
+        "Mn": [
+          null,
+          30,
+          100,
+          500
+        ],
+        "Fe": [
+          null,
+          40,
+          100,
+          450
+        ],
+        "Cu": [
+          null,
+          10,
+          20,
+          35
+        ],
+        "B": [
+          null,
+          25,
+          45,
+          90
+        ],
+        "Zn": [
+          null,
+          25,
+          71,
+          72
+        ]
+      },
+      "provisional_toxicity_screen": "excessive_cutoff"
+    }
+  ]
+}

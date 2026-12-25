@@ -54,7 +54,9 @@ export function formatNumber(value, formatter = defaultNumberFormatter, locale) 
   if (!Number.isFinite(value)) return "-";
   if (!locale) return formatter.format(value);
   // Retain the owner's precision policy, applying only the presentation locale.
-  const { locale: _locale, numberingSystem: _numberingSystem, ...options } = formatter.resolvedOptions();
+  const options = formatter.resolvedOptions();
+  delete options.locale;
+  delete options.numberingSystem;
   return numberFormatter(locale, options).format(value);
 }
 

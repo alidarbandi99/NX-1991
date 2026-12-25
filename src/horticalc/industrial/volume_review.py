@@ -1,7 +1,8 @@
 """Independent numeric volume and equipment review. No execution or device access."""
 
 import math
-from typing import Literal, Annotated
+from typing import Annotated, Literal
+
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 from ..snapshot_identity import snapshot_fingerprint

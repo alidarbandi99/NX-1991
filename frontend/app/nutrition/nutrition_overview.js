@@ -11,12 +11,13 @@ import { createNutritionTranslator } from "../../i18n/nutrition/nutrition.js";
 import { parseAssayInput } from "../formatting.js";
 import { nutrientTargetLabel } from "./nutrient_display.js";
 import { farmerComparisonSections, finalReviewLines, farmerDocumentText } from "./solver_printable.js";
-import { renderFarmerDocument, renderFarmerReportSection } from "./nutrition_report_view.js";
+import { renderFarmerReportSection } from "./nutrition_report_view.js";
 import { renderNutritionGuide } from "./nutrition_guide.js";
 import { renderMethodDetail, renderFarmerLiquidDetail } from "./nutrition_preparation_view.js";
-import { addNutritionReportActions } from "./nutrition_report_actions.js";
-import { buildInjectionNumericDocument } from "./injection_export.js";
-import { downloadJson } from "../download.js";
+import { makeTextPagesPdf } from "./nutrition_report_pdf.js";
+import { nutritionBlocks } from "./nutrition_report_content.js";
+import { downloadBlob } from "../download.js";
+import { localeDirection } from "../../i18n/runtime.js";
 export function mountNutritionOverview({ i18n, shell, solver, water, stocks, openSolverStocks, profiles, editor, units, notifications, history }) {
 
   const irrigation = irrigationEstimate(water,i18n);
@@ -207,14 +208,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
       else {
         if (solver.canApplyResult) addPanelButton(i18n.t("nutrition.measurements"), openSolverStocks);
         const result=solver.lastResult,revision=reportRevision;
-        const handoff = buildInjectionNumericDocument(result);
-        if (handoff) {
-          body.append(node("p","hint",i18n.t("nutrition.injectionExportNotice")));
-          addPanelButton(i18n.t("nutrition.injectionExport"), () => {
-            if (solver.lastResult === result && revision === reportRevision)
-              downloadJson(handoff, "agrinest-injection-v1.json", {attach:true});
-          });
-        }
+
         const output=node("div","nutrition-printable",t("calculating"));
         body.append(output);
         solver.buildPrintableReport({farmerReport:true,structured:true}).then(report=>{
@@ -232,57 +226,26 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
     },
   };
 
-  function renderFarmerReport(revision) {
-      if (!solver.lastResult) {
-        body.append(node("p","hint",t("noResult")), node("p","hint",t("automaticChecks")));
-        const calculate=node("button","btn btn--solver-primary",t("calculate"));calculate.type="button";
-        calculate.addEventListener("click",calculateFromOverview);body.append(calculate);
-      } else {
-        const result = solver.lastResult;
-        const reportContent = node("section","nutrition-report-content");
-        const output = node("article","nutrition-printable",t("calculating"));
-        reportContent.append(output);
-        body.append(reportContent);
-        solver.buildPrintableReport({ farmerReport: true, structured: true }).then(report => {
-          if (revision !== reportRevision || panel.hidden || solver.lastResult !== result) return;
-          if (!report?.document) { output.textContent=t("noResult"); return; }
-          const standalone=irrigation.section();
-          if(standalone && !result.delivery_plan?.delivery?.irrigation_acid)report.document.sections.unshift(standalone);
-          renderFarmerDocument(output,report.document,i18n.getLocale());
-          const text=farmerDocumentText(report.document);
-          const current = () => revision === reportRevision && !panel.hidden && solver.lastResult === result;
-          const commands = node("div", "nutrition-report-actions");
-          for (const key of ["comparison", "waterBreakdown"]) {
-            const button = createButton("btn btn--outline", t(key), () => open(key));
-            button.dataset.reportDetail = key;
-            commands.append(button);
-          }
-          addNutritionReportActions({commands,text,model:report.document,i18n,notifications,current,copyLabel:t("copy")});
-          body.insertBefore(commands, reportContent);
-          const preparation=output.querySelector('[data-report-section="preparation"]');
-          if(preparation){
-            const actions=node("div","nutrition-report-actions");
-            const handoff=buildInjectionNumericDocument(result);
-            if(solver.canApplyResult)actions.append(createButton("btn btn--outline",i18n.t("nutrition.measurements"),()=>{if(current())openSolverStocks();}));
-            if(handoff){
-              preparation.append(node("p","hint",i18n.t("nutrition.injectionExportNotice")));
-              actions.append(createButton("btn btn--outline",i18n.t("nutrition.injectionExport"),()=>{if(current())downloadJson(handoff,"agrinest-injection-v1.json",{attach:true});}));
-            }
-            if(actions.childElementCount)preparation.append(actions);
-          }
-          const diagnostics=output.querySelector("[data-report-diagnostics]");
-          if(diagnostics&&result.nutrient_diagnostics?.inventory_uncertainty)transfer(q("solverInventoryResult"),diagnostics);
-          checkReport = () => {
-            if (current()) return;
-            commands.remove();output.textContent = t("noResult");
-          };
-        }).catch(error => {
-          if (revision === reportRevision && !panel.hidden) {
-            output.textContent = i18n.t("errors.copyFailed");
-            notifications.reportError(error,i18n.t("errors.copyFailed"));
-          }
-        });
-      }
+  let pdfBusy = false;
+  async function downloadReport() {
+    if (pdfBusy) return;
+    const result = solver.lastResult;
+    if (!result) { open("formula", t("noResult")); return; }
+    pdfBusy = true;
+    try {
+      const report = await solver.buildPrintableReport({ farmerReport: true, structured: true });
+      if (!report?.document || solver.lastResult !== result) return;
+      const standalone = irrigation.section();
+      if (standalone && !result.delivery_plan?.delivery?.irrigation_acid) report.document.sections.unshift(standalone);
+      const locale = i18n.getLocale();
+      const blob = await makeTextPagesPdf(farmerDocumentText(report.document), localeDirection(locale) === "rtl", nutritionBlocks(report.document), locale);
+      if (solver.lastResult === result && i18n.getLocale() === locale) downloadBlob(blob, "agrinest-nutrilab-nutrition-report.pdf", {attach:true});
+    } catch (error) { notifications.reportError(error); }
+    finally { pdfBusy = false; }
+  }
+  function renderFarmerReport() {
+    addPanelButton(i18n.t("solver.farmer.downloadPdf"), downloadReport, true);
+    if (!solver.lastResult) addPanelButton(t("calculate"), calculateFromOverview, true);
   }
 
   function renderDetailTitle(key, element) {
@@ -339,7 +302,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
       transfer(q("solverTargetsTable").closest(".solver-target-wrap"));
       addPanelButton(t("apply"), closePanel, true);
     }
-    else renderSecondaryDetail(key, revision);
+    else renderSecondaryDetail(key);
     if(["advanced","chemistry","tankChemistry","inventory","lot","residualAcid"].includes(key)){
       const back=createButton("nutrition-choice",t("specialist"),()=>open("specialist"));
       body.prepend(back);
@@ -348,7 +311,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
     const entry = element?"nutritionTargetDraft":null;
     (q(entry) || q("nutritionDetailTitle")).focus({ preventScroll: true });
   }
-  function renderSecondaryDetail(key, revision) {
+  function renderSecondaryDetail(key) {
     if (key === "method") renderMethodDetail({ q, node, units, i18n, body, stocks, transfer, cleanup, addPanelButton, t, closePanel });
     else if (key === "prepAcid") {
       renderFarmerLiquidDetail({ key, stocks, transfer, cleanup, addPanelButton, t, closePanel });
@@ -390,7 +353,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
       void history.refresh();
       cleanup.push(()=>{bar.remove();card.open=wasOpen;settings.open=wasSettingsOpen;settings.removeAttribute("id");});
     } else if (key === "report") {
-      renderFarmerReport(revision);
+      renderFarmerReport();
     } else if(key==="comparison"){
       if (!solver.lastResult) body.append(node("p", "hint", t("noResult")));
       else {
@@ -418,6 +381,7 @@ export function mountNutritionOverview({ i18n, shell, solver, water, stocks, ope
   root.addEventListener("click",async event => {
     const key = event.target.closest("[data-nutrition-action]")?.dataset.nutritionAction;
     if (!key) return;
+    if (key === "report") { await downloadReport(); return; }
     if (key === "calculate") {
       if (running) return;
       if(!Object.values(solver.targets).some(Number.isFinite)){open("formula",t("chooseFormulaFirst"));return;}

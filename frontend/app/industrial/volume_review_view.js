@@ -4,6 +4,50 @@ import { industrialReportActions } from "./industrial_report_actions.js";
 
 // Independent numerical delivery review. It never writes a controller or a
 // profile, and never starts a transport, including when a profile is selected.
+function readChannelRow(row,{program,review,profile}){
+      const {channel,dose,available,pressure,observed}=row;
+      if(observed.value!==""){
+        if(!dose.value||!Number.isFinite(observed.valueAsNumber)||observed.valueAsNumber<0)return false;
+        review.observed_l_per_h[channel]=observed.valueAsNumber;
+      }
+      if(dose.value===""&&available.value===""&&pressure.value==="")return true;
+      if(!(dose.valueAsNumber>0)||!Number.isFinite(dose.valueAsNumber))return false;
+      program.doses[channel]=dose.valueAsNumber;
+      if(available.value!==""){
+        if(!Number.isFinite(available.valueAsNumber)||available.valueAsNumber<0)return false;
+        program.available_liters[channel]=available.valueAsNumber;
+      }
+      if(pressure.value!==""){
+        if(!profile?.pumps?.[channel]||!Number.isFinite(pressure.valueAsNumber)||pressure.valueAsNumber<0)return false;
+        review.pumps[channel]={...profile.pumps[channel],operating_pressure_bar:pressure.valueAsNumber};
+      }
+  return true;
+}
+const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+const positive=v=>Number.isFinite(v)&&v>0;
+const textList=list=>Array.isArray(list)&&list.every(x=>typeof x==="string");
+const validPlan=result=>result.planning_only===true&&result.authorization==="not_authorized"&&
+  result.tank_limit===24&&!Object.prototype.hasOwnProperty.call(result,"controller_draft");
+const validDraft=draft=>draft?.hardware_command===false&&draft.authorization==="not_authorized"&&
+  draft.requires_operator_review===true;
+const validHeader=(result,study)=>result?.schema_version===1&&result.hardware_command===false&&
+  ["review_required","calculated_draft"].includes(result.status)&&
+  (study?validPlan(result):validDraft(result.controller_draft));
+function validFlows(result,review,total){
+  return [result.final_flow_l_per_h,result.duration_h].every(positive)&&
+    result.input_flow_basis===review.flow_basis&&near(result.input_flow_l_per_h,review.flow_l_per_h)&&
+    near(result.duration_h*result.final_flow_l_per_h,total)&&
+    near(review.flow_basis==="carrier"?result.carrier_flow_l_per_h:result.final_flow_l_per_h,review.flow_l_per_h)&&
+    Number.isFinite(result.simultaneous_capacity?.total_target_flow_l_per_h)&&textList(result.findings);
+}
+const validAvailable=row=>row.available_liters==null||Number.isFinite(row.available_liters)&&row.available_liters>=0&&
+  near(row.available_runtime_h*row.required_flow_l_per_h,row.available_liters);
+const validChannel=(row,{result,ids,program})=>ids.includes(row.channel_id)&&positive(row.required_liters)&&
+  positive(row.required_flow_l_per_h)&&near(row.required_liters,program.doses[row.channel_id])&&
+  near(row.required_flow_l_per_h*result.duration_h,row.required_liters)&&validAvailable(row)&&textList(row.findings);
+const validChannels=(result,ids,program)=>Array.isArray(result.channels)&&result.channels.length===ids.length&&
+  new Set(result.channels.map(row=>row.channel_id)).size===ids.length&&
+  result.channels.every(row=>validChannel(row,{result,ids,program}));
 export function createVolumeReviewView({api,t,getLocale,getProfile}) {
   const panel=document.createElement("section");
   panel.id="industrialVolumeReview";
@@ -121,24 +165,7 @@ export function createVolumeReviewView({api,t,getLocale,getProfile}) {
       if(!(limit.valueAsNumber>0)||!Number.isFinite(limit.valueAsNumber))return reject();
       review.simultaneous_max_flow_l_per_h=limit.valueAsNumber;
     }
-    for(const row of rows){
-      const {channel,dose,available,pressure,observed}=row;
-      if(observed.value!==""){
-        if(!dose.value||!Number.isFinite(observed.valueAsNumber)||observed.valueAsNumber<0)return reject();
-        review.observed_l_per_h[channel]=observed.valueAsNumber;
-      }
-      if(dose.value===""&&available.value===""&&pressure.value==="")continue;
-      if(!(dose.valueAsNumber>0)||!Number.isFinite(dose.valueAsNumber))return reject();
-      program.doses[channel]=dose.valueAsNumber;
-      if(available.value!==""){
-        if(!Number.isFinite(available.valueAsNumber)||available.valueAsNumber<0)return reject();
-        program.available_liters[channel]=available.valueAsNumber;
-      }
-      if(pressure.value!==""){
-        if(!profile?.pumps?.[channel]||!Number.isFinite(pressure.valueAsNumber)||pressure.valueAsNumber<0)return reject();
-        review.pumps[channel]={...profile.pumps[channel],operating_pressure_bar:pressure.valueAsNumber};
-      }
-    }
+    if(!rows.every(row=>readChannelRow(row,{program,review,profile})))return reject();
     const ids=Object.keys(program.doses);
     if(!ids.length)return reject();
     run.disabled=true;
@@ -148,29 +175,8 @@ export function createVolumeReviewView({api,t,getLocale,getProfile}) {
       const result=await request({program,review},t("industrial.volume.failed"));
       if(current!==revision)return;
       if(useProfile.checked&&JSON.stringify(getProfile())!==JSON.stringify(profile))return invalidate();
-      const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
       const total=program.carrier_liters+Object.values(program.doses).reduce((a,b)=>a+b,0);
-      const valid=result?.schema_version===1&&result.hardware_command===false
-        &&["review_required","calculated_draft"].includes(result.status)
-        &&(study ? result.planning_only===true&&result.authorization==="not_authorized"
-          &&result.tank_limit===24&&!Object.prototype.hasOwnProperty.call(result,"controller_draft")
-          : result.controller_draft?.hardware_command===false
-        &&result.controller_draft.authorization==="not_authorized"
-        &&result.controller_draft.requires_operator_review===true)
-        &&[result.final_flow_l_per_h,result.duration_h].every(v=>Number.isFinite(v)&&v>0)
-        &&result.input_flow_basis===review.flow_basis&&near(result.input_flow_l_per_h,review.flow_l_per_h)
-        &&near(result.duration_h*result.final_flow_l_per_h,total)
-        &&near(review.flow_basis==="carrier"?result.carrier_flow_l_per_h:result.final_flow_l_per_h,review.flow_l_per_h)
-        &&Number.isFinite(result.simultaneous_capacity?.total_target_flow_l_per_h)
-        &&Array.isArray(result.findings)&&result.findings.every(x=>typeof x==="string")
-        &&Array.isArray(result.channels)&&result.channels.length===ids.length
-        &&new Set(result.channels.map(row=>row.channel_id)).size===ids.length
-        &&result.channels.every(row=>ids.includes(row.channel_id)&&Number.isFinite(row.required_liters)&&row.required_liters>0
-          &&Number.isFinite(row.required_flow_l_per_h)&&row.required_flow_l_per_h>0
-          &&near(row.required_liters,program.doses[row.channel_id])
-          &&near(row.required_flow_l_per_h*result.duration_h,row.required_liters)
-          &&(row.available_liters==null||Number.isFinite(row.available_liters)&&row.available_liters>=0&&near(row.available_runtime_h*row.required_flow_l_per_h,row.available_liters))
-          &&Array.isArray(row.findings)&&row.findings.every(x=>typeof x==="string"));
+      const valid=validHeader(result,study)&&validFlows(result,review,total)&&validChannels(result,ids,program);
       if(!valid || !near(result.simultaneous_capacity.total_target_flow_l_per_h,
           result.channels.reduce((sum,row)=>sum+row.required_flow_l_per_h,0))
           ||result.channels.some(row=>Object.prototype.hasOwnProperty.call(program.available_liters,row.channel_id)

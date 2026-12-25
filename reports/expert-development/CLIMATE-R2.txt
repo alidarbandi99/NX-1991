@@ -1,0 +1,5 @@
+2026-12-25 | V8.31 | baseline 12c41d3e9f6921ff36715585a54c9eb8b7abd31e
+Owner Climate: expert.py diagnose/_combined_analysis; farmer_advice.py.
+CO2 low reference remains reported; no numeric enrichment action from positive PPFD alone. Night/light review, darkness, night condensation and light/high leaf VPD findings. Condensation management uses unrounded physics flag. No new scientific thresholds or cross-owner imports.
+Python analyze_manual integration: 7/7 passed, 0 failed: unknown light, zero light, positive light, night with light, active ventilation, night condensation, high leaf VPD with light. All asserted no CO2 increase action and no actuator commands.
+Pending: full regression, UI/PDF, field acceptance, physical removal, live reports branch synchronization. Local snapshot only; no remote changes.

@@ -1,0 +1,7 @@
+ reports/expert-development/WATER-R3/QA-OUTPUT.txt   | 10 ++++++++++
+ reports/expert-development/WATER-R3/QA-RESULTS.xml  |  1 +
+ reports/expert-development/WATER-R3/RAW-REPORTS.txt |  9 +++++++++
+ reports/expert-development/WATER-R3/STATUS.txt      |  7 +++++++
+ reports/expert-development/WATER-R3/check.py        |  8 ++++++++
+ src/horticalc/water_lab/narrative.py                | 14 +++++++++++++-
+ 6 files changed, 48 insertions(+), 1 deletion(-)

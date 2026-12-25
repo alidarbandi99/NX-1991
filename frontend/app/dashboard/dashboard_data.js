@@ -43,11 +43,13 @@ export function tissueSummary(rows) {
 }
 
 // An explicit snapshot, never a live link. Project only supported presentation values.
+const validFieldName=name=>typeof name==="string"&&Boolean(name.trim())&&name.length<=160;
+const validBox=box=>Array.isArray(box)&&box.length===4&&box.every(Number.isFinite)&&
+  !(box[0]<-180||box[2]>180||box[1]<-90||box[3]>90||box[0]>=box[2]||box[1]>=box[3]);
+const validArea=area=>Number.isFinite(area)&&area>0;
 export function fieldSnapshot(doc,now=Date.now()){
   const f=doc?.field,box=f?.box;
-  if(doc?.schema!=="agrinest-field-dossier-v1"||typeof f?.name!=="string"||!f.name.trim()||f.name.length>160||
-    !Number.isFinite(f.area_ha)||f.area_ha<=0||!Array.isArray(box)||box.length!==4||!box.every(Number.isFinite)||
-    box[0]<-180||box[2]>180||box[1]<-90||box[3]>90||box[0]>=box[2]||box[1]>=box[3])throw Error("invalidField");
+  if(doc?.schema!=="agrinest-field-dossier-v1"||!validFieldName(f?.name)||!validArea(f.area_ha)||!validBox(box))throw Error("invalidField");
   const {image,ndvi,date}=doc.preview??{};
   if(image!=null&&(typeof image!=="string"||image.length>2100000||!/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(image)))throw Error("invalidImage");
   if(ndvi!=null&&(!Number.isFinite(ndvi)||Math.abs(ndvi)>1||typeof date!=="string"||
@@ -56,13 +58,13 @@ export function fieldSnapshot(doc,now=Date.now()){
     image:image??"",ndvi:ndvi??null,date:ndvi==null?null:date};
 }
 
+const sameObservation=(m,r)=>m.origin===r.timestamp&&m.zone===r.zone_id&&m.station===r.station_id&&m.crop===r.crop;
+const pastTimestamp=(value,now)=>typeof value==="string"&&Number.isFinite(Date.parse(value))&&Date.parse(value)<=now;
+const validAirReading=r=>Number.isFinite(r.air_temp_c)&&Number.isFinite(r.rh_percent)&&!(r.rh_percent<0||r.rh_percent>100);
 export function climateSnapshot(doc,now=Date.now()){
   const m=doc?.analysis?.model,r=doc?.report?.reading,p=doc?.report?.physics;
-  if(m?.schema!=="agrinest.climate.linear.v1"||!r||!p||m.origin!==r.timestamp||
-    m.zone!==r.zone_id||m.station!==r.station_id||m.crop!==r.crop||typeof r.timestamp!=="string"||
-    !Number.isFinite(Date.parse(r.timestamp))||Date.parse(r.timestamp)>now||
-    !Number.isFinite(r.air_temp_c)||!Number.isFinite(r.rh_percent)||r.rh_percent<0||r.rh_percent>100||
-    (p.leaf_vpd_kpa!=null&&!Number.isFinite(p.leaf_vpd_kpa)))throw Error("invalidObservation");
+  if(m?.schema!=="agrinest.climate.linear.v1"||!r||!p||!sameObservation(m,r)||!pastTimestamp(r.timestamp,now)||
+    !validAirReading(r)||(p.leaf_vpd_kpa!=null&&!Number.isFinite(p.leaf_vpd_kpa)))throw Error("invalidObservation");
   const target=doc.report.vpd_chart?.target_kpa;
   return {reading:{timestamp:r.timestamp,air_temp_c:r.air_temp_c,rh_percent:r.rh_percent,
     zone_id:String(r.zone_id??""),station_id:String(r.station_id??""),ppfd_umol_m2_s:Number.isFinite(r.ppfd_umol_m2_s)?r.ppfd_umol_m2_s:null},

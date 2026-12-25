@@ -1,10 +1,5 @@
 # Agrinest NutriLab
 
-## معرفی مخزن
-
-سورس اصلی AGRINEST NutriLab؛ آزمایشگاه تغذیه، آب، خاک، بافت گیاهی، اقلیم، صنعت و اطلس زمین، همراه با داشبورد و تنظیمات. کدهای Python، API، رابط کاربری و داده‌های علمی در این مخزن قرار دارند. وضعیت پذیرش و آزمون‌ها تابع مستندات پروژه است.
-
-
 [Mandatory contributor instructions](AGENTS.md). [Single current master roadmap and audit](https://github.com/hydrobuddyor2-maker/Ali/blob/reports/reports/AGRINEST-MASTER-ARCHITECTURE-FA.md).
 
 Agrinest NutriLab is an offline-first, open-source horticultural laboratory and nutrient solution application. It includes nutrition, soil and plant tissue interpretation, greenhouse climate, land assessment and equipment review. It turns fertilizer analyses, water data, batch volume,

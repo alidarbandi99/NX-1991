@@ -1,0 +1,7 @@
+Version 8.34 CLIMATE-C3
+Base 053fbda0b49b30b24130f145f98211ce5bd26e60
+Date 2026-12-25T14:46:59+03:30
+Python 3.14.11
+Changed src/horticalc/climate/expert.py
+Targeted checks and 191 regression tests passed; see raw logs and XML.
+No thresholds changed. PDF, browser, APK, field acceptance not run.

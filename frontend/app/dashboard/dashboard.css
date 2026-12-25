@@ -55,6 +55,7 @@ html[lang="fa"] .nutrilab-dashboard :is(.dash-tile-caption, .dash-site-name, #da
 .dash-quick > div:first-child {
   justify-content: space-between;
   gap: 0.6rem;
+  margin-bottom: 0.4rem;
 }
 
 .dash-tile-caption,
@@ -386,10 +387,6 @@ html[lang="fa"] .nutrilab-dashboard :is(.dash-tile-caption, .dash-site-name, #da
 .dash-tile-purple { background: linear-gradient(120deg, var(--ag-violet), color-mix(in srgb, var(--ag-violet) 20%, var(--ag-surface))); }
 .dash-tile-orange { background: linear-gradient(120deg, var(--ag-amber), color-mix(in srgb, var(--ag-amber) 20%, var(--ag-surface))); }
 .dash-tile-blue { background: linear-gradient(120deg, var(--ag-blue), color-mix(in srgb, var(--ag-blue) 20%, var(--ag-surface))); }
-
-.dash-quick > div:first-child {
-  margin-bottom: 0.4rem;
-}
 
 .dash-quick > div:first-child button {
   padding: 0.3rem;

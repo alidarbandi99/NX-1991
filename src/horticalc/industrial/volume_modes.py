@@ -1,13 +1,14 @@
 """Fixed-volume budgets and diagnostic flow targets for offline review."""
 
 import math
-from .industrial_control import bounded_ec_targets
+
 from ..snapshot_identity import snapshot_fingerprint
+from .industrial_control import bounded_ec_targets
 from .injection_control import (
     ModeSettings,
+    _process_sample_coherent,
     _valid_ec_reading,
     _valid_ph_reading,
-    _process_sample_coherent,
     process_observations,
 )
 

@@ -1,5 +1,5 @@
 // Domain projections only. The output service owns rendering and pagination.
-import { reportDose, reportSectionText } from "./nutrition_report_format.js";
+import { reportDose } from "./nutrition_report_format.js";
 import { materialLabel, compactFertilizerLabel } from "./fertilizer_identity.js";
 
 export function reportMaterial(name,catalogue,locale="en") {

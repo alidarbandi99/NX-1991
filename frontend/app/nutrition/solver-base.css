@@ -310,9 +310,11 @@
   overflow: auto;
   font-family: var(--app-locale-font);
 }
+
 #plagronSchedules table {
   border-collapse: collapse;
 }
+
 #plagronSchedules :is(th, td) {
   padding: .25rem .5rem;
   border: 1px solid var(--ag-border);

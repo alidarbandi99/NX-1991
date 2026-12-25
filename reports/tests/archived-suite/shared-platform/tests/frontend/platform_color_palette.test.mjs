@@ -20,6 +20,6 @@ test("central screen palette and all eight unique module accent colors meet text
  assert.match(catalogue,/\.dash-module-teal\s*\{[^}]*--module-ink:\s*var\(--ag-accent-mint\)/);
 });
 test("nonsemantic identity colors do not overwrite existing safety and print state tokens",()=>{
- for(const [name,value] of Object.entries({green:"#8DEB55",amber:"#F2B563",danger:"#F47D7D","danger-strong":"#FF4D5E","danger-deep":"#A91229","paper-low":"#92500b","paper-high":"#a21b22"}))
+ for(const [name,value] of Object.entries({green:"#8FBEA9","green-soft":"#8FBEA9","green-bright":"#8DEB55",amber:"#DDB580","amber-bright":"#F2B563",danger:"#E79391","danger-bright":"#F47D7D","danger-strong":"#E66C78","danger-strong-bright":"#FF4D5E","danger-deep":"#A91229","paper-low":"#92500b","paper-high":"#a21b22"}))
   assert.equal(token(name)?.toLowerCase(),value.toLowerCase(),name);
 });

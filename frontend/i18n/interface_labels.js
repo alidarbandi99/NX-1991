@@ -6,7 +6,7 @@ const commonCaptions = {
   // Public owner-discovery and navigation captions, available before private activation.
   "home.atlasDescription": ["Satellite map & parcels", "نقشهٔ ماهواره‌ای و قطعه‌ها", "Satellitenkarte & Flächen", "Mapa satelital y parcelas", "Satellietkaart en percelen", "卫星地图和地块"],
   "land.title": ["Satellite land assessment", "ارزیابی ماهواره‌ای زمین", "Satellitengestützte Flächenbewertung", "Evaluación satelital del terreno", "Satellietbeoordeling van land", "卫星土地评估"],
-  "home.climate": ["Climate Management", "مدیریت اقلیم", "Klimamanagement", "Gestión del clima", "Klimaatbeheer", "气候管理"],
+  "home.climate": ["Climate & Physiology", "اقلیم و فیزیولوژی", "Klimamanagement", "Gestión del clima", "Klimaatbeheer", "气候管理"],
   "home.climateDetail": ["VPD · Light · Ventilation", "VPD · نور · تهویه", "VPD · Licht · Lüftung", "DPV · Luz · Ventilación", "VPD · Licht · Ventilatie", "VPD · 光照 · 通风"],
   "contextTools.climateMeasurements": ["Temperature, relative humidity and VPD", "دما، رطوبت نسبی و کسری فشار بخار (VPD)", "Temperatur, relative Luftfeuchte und VPD", "Temperatura, humedad relativa y VPD", "Temperatuur, relatieve luchtvochtigheid en VPD", "温度、相对湿度和蒸气压亏缺（VPD）"],
   "home.industrialDescription": ["Equipment · injection · monitoring", "تجهیزات · تزریق · پایش", "Geräte · Injektion · Überwachung", "Equipos · inyección · monitorización", "Apparatuur · injectie · monitoring", "设备 · 注入 · 监测"],

@@ -225,7 +225,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-
 .science-dialog[open] {
     animation: hc-dialog-enter var(--hc-motion-enter) var(--hc-motion-ease) both;
   }
@@ -244,7 +243,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
 .workflow-step,
 .context-tool-grid .context-tool,
 .science-dialog {
@@ -258,7 +256,6 @@
 }
 
 @media print {
-
 .science-dialog {
     max-block-size: none;
     overflow: visible;

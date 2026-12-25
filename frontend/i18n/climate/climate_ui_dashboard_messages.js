@@ -1,8 +1,8 @@
 // Climate overview and dashboard presentation messages, all six locales.
 export default {
   "en": {
-    "climateUi.overview.settingsTitle": "Climate settings",
-    "climateUi.overview.title": "Greenhouse Climate",
+    "climateUi.overview.settingsTitle": "Climate & Physiology settings",
+    "climateUi.overview.title": "Climate & Physiology",
     "climateUi.overview.subtitle": "VPD · Environment & crop management",
     "climateUi.overview.overview": "Overview",
     "climateUi.overview.readings": "Readings",
@@ -114,8 +114,8 @@ export default {
     "climateUi.dashboard.noTrend": "Insufficient history"
   },
   "fa": {
-    "climateUi.overview.settingsTitle": "تنظیمات اقلیم",
-    "climateUi.overview.title": "اقلیم گلخانه",
+    "climateUi.overview.settingsTitle": "تنظیمات اقلیم و فیزیولوژی",
+    "climateUi.overview.title": "اقلیم و فیزیولوژی",
     "climateUi.overview.subtitle": "VPD · مدیریت محیط و محصول",
     "climateUi.overview.overview": "نمای کلی",
     "climateUi.overview.readings": "اندازه‌گیری",

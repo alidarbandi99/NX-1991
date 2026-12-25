@@ -1,0 +1,4654 @@
+[
+  {
+    "dashboard_status": {
+      "air_temp_c": "within",
+      "rh_percent": "within",
+      "rootzone_temp_c": "below"
+    },
+    "farmer_advice_fa": [
+      "کسری فشار بخار هوا 1.30 کیلوپاسکال است.",
+      "دمای پایین ریشه میتواند جذب آب و عناصر را محدود کند. دمای ریشه به تدریج به 20 درجه نزدیک شود.",
+      "دمای هوای داخل گلخانه 25.4 درجه سانتی‌گراد و رطوبت نسبی 59.8 درصد است.",
+      "دمای هوا در محدوده مرجع 22 تا 30 درجه سانتی‌گراد قرار دارد؛ فعلاً اصلاح اجباری لازم نیست.",
+      "رطوبت نسبی در محدوده مرجع 50 تا 70 درصد قرار دارد؛ فعلاً اصلاح اجباری لازم نیست.",
+      "VPD هوای گلخانه برابر 1.3 کیلوپاسکال است.",
+      "فشار بخار اشباع 3.24 و فشار بخار واقعی 1.94 کیلوپاسکال است؛ رطوبت مطلق 14.08 گرم بر متر مکعب است (FAO-56 و ASHRAE).",
+      "نسبت جرمی رطوبت بدون فشار جو معتبر تعیین نمی‌شود.",
+      "نقطه شبنم 17.02 درجه سانتی‌گراد است؛ سطوحی که به این دما یا پایین‌تر برسند در معرض میعان هستند.",
+      "دمای برگ را اندازه بگیرید؛ بدون آن VPD برگ و خطر میعان برگ قابل تعیین نیست.",
+      "برای VPD برگ محدوده هدف مستند تعیین نشده است؛ این عدد به‌تنهایی نشانه مطلوب یا نامطلوب بودن نیست.",
+      "هوای بیرون 6.8 درجه و رطوبت نسبی آن 23.6 درصد است.",
+      "سرعت باد اندازه‌گیری نشده؛ قبل از تغییر دریچه‌ها شرایط باد را بررسی کنید.",
+      "برای تغییر دریچه‌ها، هم‌زمان اختلاف دما، بخار آب و باد را بررسی کنید؛ از یک اندازه‌گیری لحظه‌ای نمی‌توان درصد بازشدن دریچه را تعیین کرد.",
+      "غلظت CO₂ داخل 0 ppm است. هر تصمیم درباره غنی‌سازی CO₂ به هدف مستند، نور کافی، تهویه و ارزیابی ایمنی نیاز دارد.",
+      "سنسور دی اکسید کربن بررسی و کالیبره شود.",
+      "بدون محدوده مستند CO₂، مقدار هدف یا دوز تزریق قابل تعیین نیست.",
+      "دمای ریشه 19.2 درجه سانتی‌گراد است؛ محدوده مرجع 20 تا 25 درجه سانتی‌گراد است. شرایط محیط ریشه را به‌تدریج به محدوده مرجع نزدیک کنید.",
+      "نور تجمعی روزانه از داده‌های نور در طول روز محاسبه می‌شود، نه از یک عدد لحظه‌ای. پس از هر تغییر، اندازه‌گیری را تکرار کنید."
+    ],
+    "light_snapshot": {
+      "inside": {
+        "ppfd_umol_m2_s": null,
+        "method": "missing_lux_or_spectrum",
+        "foot_candles": 3304.5611328,
+        "ppfd_mol_m2_s": null
+      },
+      "outside": {
+        "ppfd_umol_m2_s": null,
+        "method": "missing_lux_or_spectrum",
+        "foot_candles": 5303.834553600001,
+        "ppfd_mol_m2_s": null
+      },
+      "inside_outside_ppfd_ratio_percent": null,
+      "dli_mol_m2_day": null
+    },
+    "inside_minus_outside_co2_ppm": null,
+    "decision_support": {
+      "inside_vapor_pressure_kpa": 1.9399372584188888,
+      "outside_vapor_pressure_kpa": 0.23321109023054087,
+      "inside_minus_outside_kpa": 1.7067261681883479,
+      "assumption": "equal total pressure; not a ventilation flow or energy prediction",
+      "advice": [
+        {
+          "code": "leaf_missing",
+          "priority": "information",
+          "message_fa": "برای بررسی میعان برگ، دمای سطح برگ را اندازه‌گیری کنید."
+        },
+        {
+          "code": "drying_gradient",
+          "priority": "review",
+          "message_fa": "هوای بیرون بخار آب کمتری دارد؛ امکان رطوبت‌زدایی با تهویه را با توجه به دما، باد و انرژی بررسی کنید."
+        }
+      ],
+      "physics_reference": "FAO-56 saturation vapor pressure; leaf saturation approximation",
+      "field_use_approved": false,
+      "automatic_actuator_commands": []
+    },
+    "vpd_chart": {
+      "metric": "air_vpd_kpa",
+      "leaf_air_offset_c": null,
+      "rh_percent": [
+        0.0,
+        10.0,
+        20.0,
+        30.0,
+        40.0,
+        50.0,
+        59.8,
+        60.0,
+        70.0,
+        80.0,
+        90.0,
+        100.0
+      ],
+      "rows": [
+        {
+          "air_temp_c": 10.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.2279626193393784,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1051663574054407,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9823700954715028,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8595738335375649,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7367775716036271,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6139813096696892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4936409729744301,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.49118504773575145,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.36838878580181345,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.24559252386787567,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.12279626193393778,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 12.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.4025638730469563,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2623074857422607,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1220510984375651,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9817947111328694,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8415383238281737,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7012819365234781,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5638306769648765,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5610255492187826,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.420769161914087,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.28051277460939117,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.14025638730469558,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 14.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.5986048594252917,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4387443734827625,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2788838875402333,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1190234015977043,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9591629156551751,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7993024297126459,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6426391534889674,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6394419437701168,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.47958145782758765,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.31972097188505844,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.15986048594252922,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 16.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.8182866804855506,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6364580124369956,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4546293443884406,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2728006763398856,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0909720082913303,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9091433402427753,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7309512455551914,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7273146721942203,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5454860041456651,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.36365733609711004,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.18182866804855502,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 18.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.063989202660485,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.8575902823944366,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.651191362128388,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4447924418623397,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2383935215962911,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0319946013302426,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.829723659469515,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8255956810641942,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6191967607981457,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4127978405320971,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.20639892026604856,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 20.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.338281270927446,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1044531438347014,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.870625016741957,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6367968896492122,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4029687625564677,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.169140635463723,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9399890709128333,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9353125083709783,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7014843812782336,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4676562541854892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.2338281270927447,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 22.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.6439311922105757,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.379538072989518,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1151449537684606,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.850751834547403,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.5863587153263454,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3219655961052879,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0628603392686515,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0575724768842303,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7931793576631725,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5287862384421151,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.26439311922105757,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 24.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.9839174771655594,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6855257294490036,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3871339817324477,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.088742234015892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.7903504862993358,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4919587385827797,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.199534825820555,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1935669908662239,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.895175243149668,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5967834954331122,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.29839174771655586,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 25.4,
+          "cells": [
+            {
+              "vpd_kpa": 3.244042238158677,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.9196380143428096,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.5952337905269416,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.270829566711074,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9464253428952063,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6220211190793388,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3041049797397883,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2976168952634708,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.973212671447603,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6488084476317355,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.324404223815868,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.440892098500626e-16,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 26.0,
+          "cells": [
+            {
+              "vpd_kpa": 3.3614398286025637,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.025295845742307,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.689151862882051,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.353007880021795,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.0168638971615382,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6807199143012819,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3512988110982307,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3445759314410255,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.008431948580769,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6722879657205127,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.33614398286025615,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 28.0,
+          "cells": [
+            {
+              "vpd_kpa": 3.779930363995263,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.4019373275957365,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.0239442911962104,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6459512547966844,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.267958218397158,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.8899651819976315,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.519532006326096,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.5119721455981052,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1339791091985791,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7559860727990526,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.3779930363995265,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 30.0,
+          "cells": [
+            {
+              "vpd_kpa": 4.243065058759013,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.818758552883112,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.394452047007211,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.970145541131309,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.545839035255408,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1215325293795066,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.7057121536211235,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6972260235036054,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2729195176277037,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8486130117518025,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.42430650587590124,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 32.0,
+          "cells": [
+            {
+              "vpd_kpa": 4.754775396261813,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.2792978566356314,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.8038203170094507,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.328342777383269,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.852865237757088,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3773876981309066,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9114197092972494,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.901910158504725,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4264326188785437,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9509550792523624,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.47547753962618167,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 34.0,
+          "cells": [
+            {
+              "vpd_kpa": 5.319260209859877,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.787334188873889,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.255408167887902,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.723482146901914,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.191556125915926,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.659630104929939,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1383426043636704,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.127704083943951,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.595778062957963,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.063852041971975,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5319260209859884,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 8.881784197001252e-16,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 36.0,
+          "cells": [
+            {
+              "vpd_kpa": 5.94099770162735,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.346897931464615,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.752798161301881,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.158698391139145,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.5645986209764104,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.970498850813675,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3882810760541946,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3763990806509403,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.782299310488205,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1881995403254706,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5940997701627353,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 38.0,
+          "cells": [
+            {
+              "vpd_kpa": 6.624757621878521,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.962281859690669,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.299806097502817,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.637330335314965,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.9748545731271125,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.3123788109392605,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.663152563995166,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6499030487514084,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9874272865635563,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3249515243757042,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6624757621878521,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 40.0,
+          "cells": [
+            {
+              "vpd_kpa": 7.375613593062048,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 6.638052233755843,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.9004908744496385,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.162929515143434,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.425368155837229,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.6878067965310244,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.9649966644109433,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.950245437224819,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.212684077918614,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4751227186124103,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7375613593062047,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 8.881784197001252e-16,
+              "state": "unclassified"
+            }
+          ]
+        }
+      ],
+      "current": {
+        "air_temp_c": 25.4,
+        "rh_percent": 59.8,
+        "vpd_kpa": 1.3041049797397883
+      },
+      "target_kpa": null,
+      "conditional_target_rh": null,
+      "assumption": "hypothetical cells hold leaf-air temperature difference constant; RH alternative holds both measured temperatures fixed",
+      "field_use_approved": false,
+      "automatic_actuator_commands": []
+    },
+    "expert": {
+      "kind": "offline_rule_based_expert_system",
+      "bank_version": "2026.12.21.2",
+      "co2_enrichment_review": {
+        "reason": "invalid_sensor_reading",
+        "measured_ppm": 0.0,
+        "recommendation_fa": "سنسور دی‌اکسید کربن بررسی و کالیبره شود."
+      },
+      "combined_analysis": [
+        {
+          "code": "air_vpd",
+          "value": 1.304,
+          "unit": "kPa",
+          "interpretation_fa": "کسری فشار بخار هوا 1.30 کیلوپاسکال است."
+        },
+        {
+          "code": "cold_root_physiology",
+          "priority": 2,
+          "interpretation_fa": "دمای پایین ریشه میتواند جذب آب و عناصر را محدود کند.",
+          "recommendation_fa": "دمای ریشه به تدریج به 20 درجه نزدیک شود.",
+          "adjustment_c": 0.8
+        }
+      ],
+      "crop": "pepper",
+      "period": "day",
+      "diagnoses": [
+        {
+          "metric": "air_temp_c",
+          "value": 25.4,
+          "min": 22,
+          "max": 30,
+          "unit": "°C",
+          "status": "within",
+          "target": 25.4,
+          "adjustment": 0.0,
+          "reference": "https://doi.org/10.3390/agronomy12030626",
+          "reference_scope": "hot and arid greenhouse review table 1"
+        },
+        {
+          "metric": "rh_percent",
+          "value": 59.8,
+          "min": 50,
+          "max": 70,
+          "unit": "%",
+          "status": "within",
+          "target": 59.8,
+          "adjustment": 0.0,
+          "reference": "https://doi.org/10.3390/agronomy12030626",
+          "reference_scope": "hot and arid greenhouse review table 1"
+        },
+        {
+          "metric": "rootzone_temp_c",
+          "value": 19.2,
+          "min": 20,
+          "max": 25,
+          "unit": "°C",
+          "status": "below",
+          "target": 20,
+          "adjustment": 0.8000000000000007,
+          "reference": "https://www.mdpi.com/2073-4395/16/1/48"
+        }
+      ],
+      "actions": [
+        {
+          "priority": 5,
+          "code": "review_documented_range",
+          "metric": "rootzone_temp_c",
+          "current": 19.2,
+          "target": 20,
+          "adjustment": 0.8000000000000007,
+          "min": 20,
+          "max": 25,
+          "unit": "°C",
+          "reference": "https://www.mdpi.com/2073-4395/16/1/48"
+        }
+      ],
+      "required_measurements": [
+        "leaf_temp_c"
+      ],
+      "required_context": [
+        "leaf_vpd_target"
+      ],
+      "missing_documented_ranges": [],
+      "constraint_conflict": false,
+      "automatic_actuator_commands": []
+    },
+    "source": "manual_entry",
+    "reading": {
+      "timestamp": "2026-12-25T12:14:00+03:30",
+      "zone_id": "GREENHOUSE-01",
+      "station_id": null,
+      "air_temp_c": 25.4,
+      "rh_percent": 59.8,
+      "leaf_temp_c": null,
+      "ppfd_umol_m2_s": null,
+      "illuminance_lux": 35570.0,
+      "indoor_light_spectrum": null,
+      "outdoor_light_spectrum": null,
+      "outside_illuminance_lux": 57090.0,
+      "outside_ppfd_umol_m2_s": null,
+      "co2_ppm": 0.0,
+      "outside_co2_ppm": null,
+      "reference_limits": null,
+      "outside_temp_c": 6.8,
+      "outside_rh_percent": 23.6,
+      "outside_radiation_w_m2": null,
+      "wind_m_s": null,
+      "rootzone_substrate": null,
+      "rootzone_temp_c": 19.2,
+      "rootzone_vwc_percent": null,
+      "crop": "pepper",
+      "period": "day",
+      "heating_on": null,
+      "ventilation_on": null,
+      "cooling_on": null,
+      "shading_on": null,
+      "supplemental_light_on": null,
+      "leaf_vpd_target_min_kpa": null,
+      "leaf_vpd_target_max_kpa": null,
+      "leaf_vpd_target_reference": null
+    },
+    "physics": {
+      "saturation_vapor_pressure_kpa": 3.244042238158677,
+      "actual_vapor_pressure_kpa": 1.9399372584188888,
+      "air_vpd_kpa": 1.3041049797397883,
+      "leaf_vpd_kpa": null,
+      "absolute_humidity_g_m3": 14.079878375085134,
+      "humidity_ratio_kg_kg_dry_air": null,
+      "atmospheric_pressure_kpa": null,
+      "moisture_reference": "FAO-56; ASHRAE Handbook Fundamentals, Psychrometrics (SI), perfect-gas approximation",
+      "dewpoint_c": 17.017971056004495,
+      "leaf_dewpoint_margin_c": null,
+      "leaf_condensation_possible": null,
+      "leaf_temp_measured": false,
+      "physics_reference": "FAO-56 saturation vapor pressure; leaf saturation approximation"
+    },
+    "missing_optional_fields": [
+      "station_id",
+      "leaf_temp_c",
+      "ppfd_umol_m2_s",
+      "indoor_light_spectrum",
+      "outdoor_light_spectrum",
+      "outside_ppfd_umol_m2_s",
+      "outside_co2_ppm",
+      "reference_limits",
+      "outside_radiation_w_m2",
+      "wind_m_s",
+      "rootzone_substrate",
+      "rootzone_vwc_percent",
+      "heating_on",
+      "ventilation_on",
+      "cooling_on",
+      "shading_on",
+      "supplemental_light_on",
+      "leaf_vpd_target_min_kpa",
+      "leaf_vpd_target_max_kpa",
+      "leaf_vpd_target_reference"
+    ],
+    "inside_minus_outside_temp_c": 18.599999999999998,
+    "dli_mol_m2_day": null,
+    "forecast": null,
+    "limitations": [
+      "DLI requires time-integrated PPFD; lux is not converted without spectral evidence",
+      "Forecast requires adequate timestamped history; this snapshot alone is insufficient",
+      "Outside measurements and equipment states are recorded, not a calibrated simulation"
+    ],
+    "stored": false,
+    "field_use_approved": false,
+    "automatic_actuator_commands": []
+  },
+  {
+    "dashboard_status": {
+      "air_temp_c": "within",
+      "rh_percent": "within",
+      "rootzone_temp_c": "below"
+    },
+    "farmer_advice_fa": [
+      "کسری فشار بخار هوا 1.30 کیلوپاسکال است.",
+      "دمای پایین ریشه میتواند جذب آب و عناصر را محدود کند. دمای ریشه به تدریج به 20 درجه نزدیک شود.",
+      "دمای هوای داخل گلخانه 25.4 درجه سانتی‌گراد و رطوبت نسبی 59.8 درصد است.",
+      "دمای هوا در محدوده مرجع 22 تا 30 درجه سانتی‌گراد قرار دارد؛ فعلاً اصلاح اجباری لازم نیست.",
+      "رطوبت نسبی در محدوده مرجع 50 تا 70 درصد قرار دارد؛ فعلاً اصلاح اجباری لازم نیست.",
+      "VPD هوای گلخانه برابر 1.3 کیلوپاسکال است.",
+      "فشار بخار اشباع 3.24 و فشار بخار واقعی 1.94 کیلوپاسکال است؛ رطوبت مطلق 14.08 گرم بر متر مکعب است (FAO-56 و ASHRAE).",
+      "نسبت جرمی رطوبت بدون فشار جو معتبر تعیین نمی‌شود.",
+      "نقطه شبنم 17.02 درجه سانتی‌گراد است؛ سطوحی که به این دما یا پایین‌تر برسند در معرض میعان هستند.",
+      "دمای برگ را اندازه بگیرید؛ بدون آن VPD برگ و خطر میعان برگ قابل تعیین نیست.",
+      "برای VPD برگ محدوده هدف مستند تعیین نشده است؛ این عدد به‌تنهایی نشانه مطلوب یا نامطلوب بودن نیست.",
+      "هوای بیرون 6.8 درجه و رطوبت نسبی آن 23.6 درصد است.",
+      "سرعت باد اندازه‌گیری نشده؛ قبل از تغییر دریچه‌ها شرایط باد را بررسی کنید.",
+      "برای تغییر دریچه‌ها، هم‌زمان اختلاف دما، بخار آب و باد را بررسی کنید؛ از یک اندازه‌گیری لحظه‌ای نمی‌توان درصد بازشدن دریچه را تعیین کرد.",
+      "غلظت CO₂ داخل 420 ppm است. هر تصمیم درباره غنی‌سازی CO₂ به هدف مستند، نور کافی، تهویه و ارزیابی ایمنی نیاز دارد.",
+      "بدون محدوده مستند CO₂، مقدار هدف یا دوز تزریق قابل تعیین نیست.",
+      "دمای ریشه 19.2 درجه سانتی‌گراد است؛ محدوده مرجع 20 تا 25 درجه سانتی‌گراد است. شرایط محیط ریشه را به‌تدریج به محدوده مرجع نزدیک کنید.",
+      "نور تجمعی روزانه از داده‌های نور در طول روز محاسبه می‌شود، نه از یک عدد لحظه‌ای. پس از هر تغییر، اندازه‌گیری را تکرار کنید."
+    ],
+    "light_snapshot": {
+      "inside": {
+        "ppfd_umol_m2_s": null,
+        "method": "missing_lux_or_spectrum",
+        "foot_candles": 3304.5611328,
+        "ppfd_mol_m2_s": null
+      },
+      "outside": {
+        "ppfd_umol_m2_s": null,
+        "method": "missing_lux_or_spectrum",
+        "foot_candles": 5303.834553600001,
+        "ppfd_mol_m2_s": null
+      },
+      "inside_outside_ppfd_ratio_percent": null,
+      "dli_mol_m2_day": null
+    },
+    "inside_minus_outside_co2_ppm": null,
+    "decision_support": {
+      "inside_vapor_pressure_kpa": 1.9399372584188888,
+      "outside_vapor_pressure_kpa": 0.23321109023054087,
+      "inside_minus_outside_kpa": 1.7067261681883479,
+      "assumption": "equal total pressure; not a ventilation flow or energy prediction",
+      "advice": [
+        {
+          "code": "leaf_missing",
+          "priority": "information",
+          "message_fa": "برای بررسی میعان برگ، دمای سطح برگ را اندازه‌گیری کنید."
+        },
+        {
+          "code": "drying_gradient",
+          "priority": "review",
+          "message_fa": "هوای بیرون بخار آب کمتری دارد؛ امکان رطوبت‌زدایی با تهویه را با توجه به دما، باد و انرژی بررسی کنید."
+        }
+      ],
+      "physics_reference": "FAO-56 saturation vapor pressure; leaf saturation approximation",
+      "field_use_approved": false,
+      "automatic_actuator_commands": []
+    },
+    "vpd_chart": {
+      "metric": "air_vpd_kpa",
+      "leaf_air_offset_c": null,
+      "rh_percent": [
+        0.0,
+        10.0,
+        20.0,
+        30.0,
+        40.0,
+        50.0,
+        59.8,
+        60.0,
+        70.0,
+        80.0,
+        90.0,
+        100.0
+      ],
+      "rows": [
+        {
+          "air_temp_c": 10.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.2279626193393784,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1051663574054407,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9823700954715028,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8595738335375649,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7367775716036271,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6139813096696892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4936409729744301,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.49118504773575145,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.36838878580181345,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.24559252386787567,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.12279626193393778,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 12.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.4025638730469563,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2623074857422607,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1220510984375651,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9817947111328694,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8415383238281737,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7012819365234781,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5638306769648765,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5610255492187826,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.420769161914087,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.28051277460939117,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.14025638730469558,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 14.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.5986048594252917,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4387443734827625,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2788838875402333,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1190234015977043,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9591629156551751,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7993024297126459,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6426391534889674,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6394419437701168,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.47958145782758765,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.31972097188505844,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.15986048594252922,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 16.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.8182866804855506,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6364580124369956,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4546293443884406,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2728006763398856,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0909720082913303,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9091433402427753,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7309512455551914,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7273146721942203,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5454860041456651,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.36365733609711004,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.18182866804855502,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 18.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.063989202660485,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.8575902823944366,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.651191362128388,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4447924418623397,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2383935215962911,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0319946013302426,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.829723659469515,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8255956810641942,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6191967607981457,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4127978405320971,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.20639892026604856,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 20.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.338281270927446,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1044531438347014,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.870625016741957,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6367968896492122,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4029687625564677,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.169140635463723,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9399890709128333,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9353125083709783,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7014843812782336,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4676562541854892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.2338281270927447,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 22.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.6439311922105757,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.379538072989518,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1151449537684606,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.850751834547403,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.5863587153263454,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3219655961052879,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0628603392686515,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0575724768842303,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7931793576631725,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5287862384421151,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.26439311922105757,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 24.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.9839174771655594,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6855257294490036,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3871339817324477,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.088742234015892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.7903504862993358,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4919587385827797,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.199534825820555,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1935669908662239,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.895175243149668,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5967834954331122,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.29839174771655586,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 25.4,
+          "cells": [
+            {
+              "vpd_kpa": 3.244042238158677,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.9196380143428096,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.5952337905269416,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.270829566711074,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9464253428952063,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6220211190793388,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3041049797397883,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2976168952634708,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.973212671447603,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6488084476317355,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.324404223815868,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.440892098500626e-16,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 26.0,
+          "cells": [
+            {
+              "vpd_kpa": 3.3614398286025637,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.025295845742307,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.689151862882051,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.353007880021795,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.0168638971615382,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6807199143012819,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3512988110982307,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3445759314410255,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.008431948580769,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6722879657205127,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.33614398286025615,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 28.0,
+          "cells": [
+            {
+              "vpd_kpa": 3.779930363995263,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.4019373275957365,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.0239442911962104,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6459512547966844,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.267958218397158,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.8899651819976315,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.519532006326096,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.5119721455981052,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1339791091985791,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7559860727990526,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.3779930363995265,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 30.0,
+          "cells": [
+            {
+              "vpd_kpa": 4.243065058759013,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.818758552883112,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.394452047007211,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.970145541131309,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.545839035255408,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1215325293795066,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.7057121536211235,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6972260235036054,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2729195176277037,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8486130117518025,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.42430650587590124,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 32.0,
+          "cells": [
+            {
+              "vpd_kpa": 4.754775396261813,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.2792978566356314,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.8038203170094507,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.328342777383269,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.852865237757088,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3773876981309066,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9114197092972494,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.901910158504725,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4264326188785437,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9509550792523624,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.47547753962618167,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 34.0,
+          "cells": [
+            {
+              "vpd_kpa": 5.319260209859877,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.787334188873889,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.255408167887902,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.723482146901914,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.191556125915926,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.659630104929939,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1383426043636704,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.127704083943951,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.595778062957963,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.063852041971975,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5319260209859884,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 8.881784197001252e-16,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 36.0,
+          "cells": [
+            {
+              "vpd_kpa": 5.94099770162735,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.346897931464615,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.752798161301881,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.158698391139145,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.5645986209764104,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.970498850813675,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3882810760541946,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3763990806509403,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.782299310488205,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1881995403254706,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5940997701627353,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 38.0,
+          "cells": [
+            {
+              "vpd_kpa": 6.624757621878521,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.962281859690669,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.299806097502817,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.637330335314965,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.9748545731271125,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.3123788109392605,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.663152563995166,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6499030487514084,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9874272865635563,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3249515243757042,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6624757621878521,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 40.0,
+          "cells": [
+            {
+              "vpd_kpa": 7.375613593062048,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 6.638052233755843,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.9004908744496385,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.162929515143434,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.425368155837229,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.6878067965310244,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.9649966644109433,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.950245437224819,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.212684077918614,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4751227186124103,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7375613593062047,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 8.881784197001252e-16,
+              "state": "unclassified"
+            }
+          ]
+        }
+      ],
+      "current": {
+        "air_temp_c": 25.4,
+        "rh_percent": 59.8,
+        "vpd_kpa": 1.3041049797397883
+      },
+      "target_kpa": null,
+      "conditional_target_rh": null,
+      "assumption": "hypothetical cells hold leaf-air temperature difference constant; RH alternative holds both measured temperatures fixed",
+      "field_use_approved": false,
+      "automatic_actuator_commands": []
+    },
+    "expert": {
+      "kind": "offline_rule_based_expert_system",
+      "bank_version": "2026.12.21.2",
+      "co2_enrichment_review": null,
+      "combined_analysis": [
+        {
+          "code": "air_vpd",
+          "value": 1.304,
+          "unit": "kPa",
+          "interpretation_fa": "کسری فشار بخار هوا 1.30 کیلوپاسکال است."
+        },
+        {
+          "code": "cold_root_physiology",
+          "priority": 2,
+          "interpretation_fa": "دمای پایین ریشه میتواند جذب آب و عناصر را محدود کند.",
+          "recommendation_fa": "دمای ریشه به تدریج به 20 درجه نزدیک شود.",
+          "adjustment_c": 0.8
+        }
+      ],
+      "crop": "pepper",
+      "period": "day",
+      "diagnoses": [
+        {
+          "metric": "air_temp_c",
+          "value": 25.4,
+          "min": 22,
+          "max": 30,
+          "unit": "°C",
+          "status": "within",
+          "target": 25.4,
+          "adjustment": 0.0,
+          "reference": "https://doi.org/10.3390/agronomy12030626",
+          "reference_scope": "hot and arid greenhouse review table 1"
+        },
+        {
+          "metric": "rh_percent",
+          "value": 59.8,
+          "min": 50,
+          "max": 70,
+          "unit": "%",
+          "status": "within",
+          "target": 59.8,
+          "adjustment": 0.0,
+          "reference": "https://doi.org/10.3390/agronomy12030626",
+          "reference_scope": "hot and arid greenhouse review table 1"
+        },
+        {
+          "metric": "rootzone_temp_c",
+          "value": 19.2,
+          "min": 20,
+          "max": 25,
+          "unit": "°C",
+          "status": "below",
+          "target": 20,
+          "adjustment": 0.8000000000000007,
+          "reference": "https://www.mdpi.com/2073-4395/16/1/48"
+        }
+      ],
+      "actions": [
+        {
+          "priority": 5,
+          "code": "review_documented_range",
+          "metric": "rootzone_temp_c",
+          "current": 19.2,
+          "target": 20,
+          "adjustment": 0.8000000000000007,
+          "min": 20,
+          "max": 25,
+          "unit": "°C",
+          "reference": "https://www.mdpi.com/2073-4395/16/1/48"
+        }
+      ],
+      "required_measurements": [
+        "leaf_temp_c"
+      ],
+      "required_context": [
+        "leaf_vpd_target"
+      ],
+      "missing_documented_ranges": [
+        "co2_ppm"
+      ],
+      "constraint_conflict": false,
+      "automatic_actuator_commands": []
+    },
+    "source": "manual_entry",
+    "reading": {
+      "timestamp": "2026-12-25T12:14:00+03:30",
+      "zone_id": "GREENHOUSE-01",
+      "station_id": null,
+      "air_temp_c": 25.4,
+      "rh_percent": 59.8,
+      "leaf_temp_c": null,
+      "ppfd_umol_m2_s": null,
+      "illuminance_lux": 35570.0,
+      "indoor_light_spectrum": null,
+      "outdoor_light_spectrum": null,
+      "outside_illuminance_lux": 57090.0,
+      "outside_ppfd_umol_m2_s": null,
+      "co2_ppm": 420.0,
+      "outside_co2_ppm": null,
+      "reference_limits": null,
+      "outside_temp_c": 6.8,
+      "outside_rh_percent": 23.6,
+      "outside_radiation_w_m2": null,
+      "wind_m_s": null,
+      "rootzone_substrate": null,
+      "rootzone_temp_c": 19.2,
+      "rootzone_vwc_percent": null,
+      "crop": "pepper",
+      "period": "day",
+      "heating_on": null,
+      "ventilation_on": null,
+      "cooling_on": null,
+      "shading_on": null,
+      "supplemental_light_on": null,
+      "leaf_vpd_target_min_kpa": null,
+      "leaf_vpd_target_max_kpa": null,
+      "leaf_vpd_target_reference": null
+    },
+    "physics": {
+      "saturation_vapor_pressure_kpa": 3.244042238158677,
+      "actual_vapor_pressure_kpa": 1.9399372584188888,
+      "air_vpd_kpa": 1.3041049797397883,
+      "leaf_vpd_kpa": null,
+      "absolute_humidity_g_m3": 14.079878375085134,
+      "humidity_ratio_kg_kg_dry_air": null,
+      "atmospheric_pressure_kpa": null,
+      "moisture_reference": "FAO-56; ASHRAE Handbook Fundamentals, Psychrometrics (SI), perfect-gas approximation",
+      "dewpoint_c": 17.017971056004495,
+      "leaf_dewpoint_margin_c": null,
+      "leaf_condensation_possible": null,
+      "leaf_temp_measured": false,
+      "physics_reference": "FAO-56 saturation vapor pressure; leaf saturation approximation"
+    },
+    "missing_optional_fields": [
+      "station_id",
+      "leaf_temp_c",
+      "ppfd_umol_m2_s",
+      "indoor_light_spectrum",
+      "outdoor_light_spectrum",
+      "outside_ppfd_umol_m2_s",
+      "outside_co2_ppm",
+      "reference_limits",
+      "outside_radiation_w_m2",
+      "wind_m_s",
+      "rootzone_substrate",
+      "rootzone_vwc_percent",
+      "heating_on",
+      "ventilation_on",
+      "cooling_on",
+      "shading_on",
+      "supplemental_light_on",
+      "leaf_vpd_target_min_kpa",
+      "leaf_vpd_target_max_kpa",
+      "leaf_vpd_target_reference"
+    ],
+    "inside_minus_outside_temp_c": 18.599999999999998,
+    "dli_mol_m2_day": null,
+    "forecast": null,
+    "limitations": [
+      "DLI requires time-integrated PPFD; lux is not converted without spectral evidence",
+      "Forecast requires adequate timestamped history; this snapshot alone is insufficient",
+      "Outside measurements and equipment states are recorded, not a calibrated simulation"
+    ],
+    "stored": false,
+    "field_use_approved": false,
+    "automatic_actuator_commands": []
+  },
+  {
+    "dashboard_status": {
+      "air_temp_c": "within",
+      "rh_percent": "within",
+      "rootzone_temp_c": "below"
+    },
+    "farmer_advice_fa": [
+      "کسری فشار بخار هوا 1.30 کیلوپاسکال است.",
+      "دمای پایین ریشه میتواند جذب آب و عناصر را محدود کند. دمای ریشه به تدریج به 20 درجه نزدیک شود.",
+      "دمای هوای داخل گلخانه 25.4 درجه سانتی‌گراد و رطوبت نسبی 59.8 درصد است.",
+      "دمای هوا در محدوده مرجع 22 تا 30 درجه سانتی‌گراد قرار دارد؛ فعلاً اصلاح اجباری لازم نیست.",
+      "رطوبت نسبی در محدوده مرجع 50 تا 70 درصد قرار دارد؛ فعلاً اصلاح اجباری لازم نیست.",
+      "VPD هوای گلخانه برابر 1.3 کیلوپاسکال است.",
+      "فشار بخار اشباع 3.24 و فشار بخار واقعی 1.94 کیلوپاسکال است؛ رطوبت مطلق 14.08 گرم بر متر مکعب است (FAO-56 و ASHRAE).",
+      "نسبت جرمی رطوبت بدون فشار جو معتبر تعیین نمی‌شود.",
+      "نقطه شبنم 17.02 درجه سانتی‌گراد است؛ سطوحی که به این دما یا پایین‌تر برسند در معرض میعان هستند.",
+      "دمای برگ را اندازه بگیرید؛ بدون آن VPD برگ و خطر میعان برگ قابل تعیین نیست.",
+      "برای VPD برگ محدوده هدف مستند تعیین نشده است؛ این عدد به‌تنهایی نشانه مطلوب یا نامطلوب بودن نیست.",
+      "هوای بیرون 6.8 درجه و رطوبت نسبی آن 23.6 درصد است.",
+      "سرعت باد اندازه‌گیری نشده؛ قبل از تغییر دریچه‌ها شرایط باد را بررسی کنید.",
+      "برای تغییر دریچه‌ها، هم‌زمان اختلاف دما، بخار آب و باد را بررسی کنید؛ از یک اندازه‌گیری لحظه‌ای نمی‌توان درصد بازشدن دریچه را تعیین کرد.",
+      "غلظت CO₂ داخل 800 ppm است. هر تصمیم درباره غنی‌سازی CO₂ به هدف مستند، نور کافی، تهویه و ارزیابی ایمنی نیاز دارد.",
+      "بدون محدوده مستند CO₂، مقدار هدف یا دوز تزریق قابل تعیین نیست.",
+      "دمای ریشه 19.2 درجه سانتی‌گراد است؛ محدوده مرجع 20 تا 25 درجه سانتی‌گراد است. شرایط محیط ریشه را به‌تدریج به محدوده مرجع نزدیک کنید.",
+      "نور تجمعی روزانه از داده‌های نور در طول روز محاسبه می‌شود، نه از یک عدد لحظه‌ای. پس از هر تغییر، اندازه‌گیری را تکرار کنید."
+    ],
+    "light_snapshot": {
+      "inside": {
+        "ppfd_umol_m2_s": null,
+        "method": "missing_lux_or_spectrum",
+        "foot_candles": 3304.5611328,
+        "ppfd_mol_m2_s": null
+      },
+      "outside": {
+        "ppfd_umol_m2_s": null,
+        "method": "missing_lux_or_spectrum",
+        "foot_candles": 5303.834553600001,
+        "ppfd_mol_m2_s": null
+      },
+      "inside_outside_ppfd_ratio_percent": null,
+      "dli_mol_m2_day": null
+    },
+    "inside_minus_outside_co2_ppm": null,
+    "decision_support": {
+      "inside_vapor_pressure_kpa": 1.9399372584188888,
+      "outside_vapor_pressure_kpa": 0.23321109023054087,
+      "inside_minus_outside_kpa": 1.7067261681883479,
+      "assumption": "equal total pressure; not a ventilation flow or energy prediction",
+      "advice": [
+        {
+          "code": "leaf_missing",
+          "priority": "information",
+          "message_fa": "برای بررسی میعان برگ، دمای سطح برگ را اندازه‌گیری کنید."
+        },
+        {
+          "code": "drying_gradient",
+          "priority": "review",
+          "message_fa": "هوای بیرون بخار آب کمتری دارد؛ امکان رطوبت‌زدایی با تهویه را با توجه به دما، باد و انرژی بررسی کنید."
+        }
+      ],
+      "physics_reference": "FAO-56 saturation vapor pressure; leaf saturation approximation",
+      "field_use_approved": false,
+      "automatic_actuator_commands": []
+    },
+    "vpd_chart": {
+      "metric": "air_vpd_kpa",
+      "leaf_air_offset_c": null,
+      "rh_percent": [
+        0.0,
+        10.0,
+        20.0,
+        30.0,
+        40.0,
+        50.0,
+        59.8,
+        60.0,
+        70.0,
+        80.0,
+        90.0,
+        100.0
+      ],
+      "rows": [
+        {
+          "air_temp_c": 10.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.2279626193393784,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1051663574054407,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9823700954715028,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8595738335375649,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7367775716036271,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6139813096696892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4936409729744301,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.49118504773575145,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.36838878580181345,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.24559252386787567,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.12279626193393778,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 12.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.4025638730469563,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2623074857422607,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1220510984375651,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9817947111328694,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8415383238281737,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7012819365234781,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5638306769648765,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5610255492187826,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.420769161914087,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.28051277460939117,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.14025638730469558,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 14.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.5986048594252917,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4387443734827625,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2788838875402333,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1190234015977043,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9591629156551751,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7993024297126459,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6426391534889674,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6394419437701168,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.47958145782758765,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.31972097188505844,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.15986048594252922,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 16.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.8182866804855506,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6364580124369956,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4546293443884406,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2728006763398856,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0909720082913303,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9091433402427753,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7309512455551914,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7273146721942203,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5454860041456651,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.36365733609711004,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.18182866804855502,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 18.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.063989202660485,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.8575902823944366,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.651191362128388,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4447924418623397,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2383935215962911,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0319946013302426,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.829723659469515,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8255956810641942,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6191967607981457,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4127978405320971,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.20639892026604856,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 20.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.338281270927446,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1044531438347014,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.870625016741957,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6367968896492122,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4029687625564677,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.169140635463723,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9399890709128333,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9353125083709783,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7014843812782336,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4676562541854892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.2338281270927447,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 22.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.6439311922105757,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.379538072989518,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1151449537684606,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.850751834547403,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.5863587153263454,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3219655961052879,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0628603392686515,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0575724768842303,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7931793576631725,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5287862384421151,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.26439311922105757,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 24.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.9839174771655594,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6855257294490036,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3871339817324477,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.088742234015892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.7903504862993358,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4919587385827797,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.199534825820555,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1935669908662239,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.895175243149668,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5967834954331122,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.29839174771655586,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 25.4,
+          "cells": [
+            {
+              "vpd_kpa": 3.244042238158677,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.9196380143428096,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.5952337905269416,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.270829566711074,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9464253428952063,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6220211190793388,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3041049797397883,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2976168952634708,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.973212671447603,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6488084476317355,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.324404223815868,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.440892098500626e-16,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 26.0,
+          "cells": [
+            {
+              "vpd_kpa": 3.3614398286025637,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.025295845742307,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.689151862882051,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.353007880021795,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.0168638971615382,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6807199143012819,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3512988110982307,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3445759314410255,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.008431948580769,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6722879657205127,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.33614398286025615,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 28.0,
+          "cells": [
+            {
+              "vpd_kpa": 3.779930363995263,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.4019373275957365,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.0239442911962104,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6459512547966844,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.267958218397158,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.8899651819976315,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.519532006326096,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.5119721455981052,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1339791091985791,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7559860727990526,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.3779930363995265,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 30.0,
+          "cells": [
+            {
+              "vpd_kpa": 4.243065058759013,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.818758552883112,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.394452047007211,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.970145541131309,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.545839035255408,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1215325293795066,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.7057121536211235,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6972260235036054,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2729195176277037,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8486130117518025,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.42430650587590124,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 32.0,
+          "cells": [
+            {
+              "vpd_kpa": 4.754775396261813,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.2792978566356314,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.8038203170094507,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.328342777383269,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.852865237757088,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3773876981309066,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9114197092972494,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.901910158504725,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4264326188785437,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9509550792523624,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.47547753962618167,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 34.0,
+          "cells": [
+            {
+              "vpd_kpa": 5.319260209859877,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.787334188873889,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.255408167887902,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.723482146901914,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.191556125915926,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.659630104929939,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1383426043636704,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.127704083943951,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.595778062957963,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.063852041971975,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5319260209859884,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 8.881784197001252e-16,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 36.0,
+          "cells": [
+            {
+              "vpd_kpa": 5.94099770162735,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.346897931464615,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.752798161301881,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.158698391139145,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.5645986209764104,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.970498850813675,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3882810760541946,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3763990806509403,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.782299310488205,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1881995403254706,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5940997701627353,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 38.0,
+          "cells": [
+            {
+              "vpd_kpa": 6.624757621878521,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.962281859690669,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.299806097502817,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.637330335314965,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.9748545731271125,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.3123788109392605,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.663152563995166,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6499030487514084,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9874272865635563,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3249515243757042,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6624757621878521,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 40.0,
+          "cells": [
+            {
+              "vpd_kpa": 7.375613593062048,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 6.638052233755843,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.9004908744496385,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.162929515143434,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.425368155837229,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.6878067965310244,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.9649966644109433,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.950245437224819,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.212684077918614,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4751227186124103,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7375613593062047,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 8.881784197001252e-16,
+              "state": "unclassified"
+            }
+          ]
+        }
+      ],
+      "current": {
+        "air_temp_c": 25.4,
+        "rh_percent": 59.8,
+        "vpd_kpa": 1.3041049797397883
+      },
+      "target_kpa": null,
+      "conditional_target_rh": null,
+      "assumption": "hypothetical cells hold leaf-air temperature difference constant; RH alternative holds both measured temperatures fixed",
+      "field_use_approved": false,
+      "automatic_actuator_commands": []
+    },
+    "expert": {
+      "kind": "offline_rule_based_expert_system",
+      "bank_version": "2026.12.21.2",
+      "co2_enrichment_review": null,
+      "combined_analysis": [
+        {
+          "code": "air_vpd",
+          "value": 1.304,
+          "unit": "kPa",
+          "interpretation_fa": "کسری فشار بخار هوا 1.30 کیلوپاسکال است."
+        },
+        {
+          "code": "cold_root_physiology",
+          "priority": 2,
+          "interpretation_fa": "دمای پایین ریشه میتواند جذب آب و عناصر را محدود کند.",
+          "recommendation_fa": "دمای ریشه به تدریج به 20 درجه نزدیک شود.",
+          "adjustment_c": 0.8
+        }
+      ],
+      "crop": "pepper",
+      "period": "day",
+      "diagnoses": [
+        {
+          "metric": "air_temp_c",
+          "value": 25.4,
+          "min": 22,
+          "max": 30,
+          "unit": "°C",
+          "status": "within",
+          "target": 25.4,
+          "adjustment": 0.0,
+          "reference": "https://doi.org/10.3390/agronomy12030626",
+          "reference_scope": "hot and arid greenhouse review table 1"
+        },
+        {
+          "metric": "rh_percent",
+          "value": 59.8,
+          "min": 50,
+          "max": 70,
+          "unit": "%",
+          "status": "within",
+          "target": 59.8,
+          "adjustment": 0.0,
+          "reference": "https://doi.org/10.3390/agronomy12030626",
+          "reference_scope": "hot and arid greenhouse review table 1"
+        },
+        {
+          "metric": "rootzone_temp_c",
+          "value": 19.2,
+          "min": 20,
+          "max": 25,
+          "unit": "°C",
+          "status": "below",
+          "target": 20,
+          "adjustment": 0.8000000000000007,
+          "reference": "https://www.mdpi.com/2073-4395/16/1/48"
+        }
+      ],
+      "actions": [
+        {
+          "priority": 5,
+          "code": "review_documented_range",
+          "metric": "rootzone_temp_c",
+          "current": 19.2,
+          "target": 20,
+          "adjustment": 0.8000000000000007,
+          "min": 20,
+          "max": 25,
+          "unit": "°C",
+          "reference": "https://www.mdpi.com/2073-4395/16/1/48"
+        }
+      ],
+      "required_measurements": [
+        "leaf_temp_c"
+      ],
+      "required_context": [
+        "leaf_vpd_target"
+      ],
+      "missing_documented_ranges": [
+        "co2_ppm"
+      ],
+      "constraint_conflict": false,
+      "automatic_actuator_commands": []
+    },
+    "source": "manual_entry",
+    "reading": {
+      "timestamp": "2026-12-25T12:14:00+03:30",
+      "zone_id": "GREENHOUSE-01",
+      "station_id": null,
+      "air_temp_c": 25.4,
+      "rh_percent": 59.8,
+      "leaf_temp_c": null,
+      "ppfd_umol_m2_s": null,
+      "illuminance_lux": 35570.0,
+      "indoor_light_spectrum": null,
+      "outdoor_light_spectrum": null,
+      "outside_illuminance_lux": 57090.0,
+      "outside_ppfd_umol_m2_s": null,
+      "co2_ppm": 800.0,
+      "outside_co2_ppm": null,
+      "reference_limits": null,
+      "outside_temp_c": 6.8,
+      "outside_rh_percent": 23.6,
+      "outside_radiation_w_m2": null,
+      "wind_m_s": null,
+      "rootzone_substrate": null,
+      "rootzone_temp_c": 19.2,
+      "rootzone_vwc_percent": null,
+      "crop": "pepper",
+      "period": "day",
+      "heating_on": null,
+      "ventilation_on": null,
+      "cooling_on": null,
+      "shading_on": null,
+      "supplemental_light_on": null,
+      "leaf_vpd_target_min_kpa": null,
+      "leaf_vpd_target_max_kpa": null,
+      "leaf_vpd_target_reference": null
+    },
+    "physics": {
+      "saturation_vapor_pressure_kpa": 3.244042238158677,
+      "actual_vapor_pressure_kpa": 1.9399372584188888,
+      "air_vpd_kpa": 1.3041049797397883,
+      "leaf_vpd_kpa": null,
+      "absolute_humidity_g_m3": 14.079878375085134,
+      "humidity_ratio_kg_kg_dry_air": null,
+      "atmospheric_pressure_kpa": null,
+      "moisture_reference": "FAO-56; ASHRAE Handbook Fundamentals, Psychrometrics (SI), perfect-gas approximation",
+      "dewpoint_c": 17.017971056004495,
+      "leaf_dewpoint_margin_c": null,
+      "leaf_condensation_possible": null,
+      "leaf_temp_measured": false,
+      "physics_reference": "FAO-56 saturation vapor pressure; leaf saturation approximation"
+    },
+    "missing_optional_fields": [
+      "station_id",
+      "leaf_temp_c",
+      "ppfd_umol_m2_s",
+      "indoor_light_spectrum",
+      "outdoor_light_spectrum",
+      "outside_ppfd_umol_m2_s",
+      "outside_co2_ppm",
+      "reference_limits",
+      "outside_radiation_w_m2",
+      "wind_m_s",
+      "rootzone_substrate",
+      "rootzone_vwc_percent",
+      "heating_on",
+      "ventilation_on",
+      "cooling_on",
+      "shading_on",
+      "supplemental_light_on",
+      "leaf_vpd_target_min_kpa",
+      "leaf_vpd_target_max_kpa",
+      "leaf_vpd_target_reference"
+    ],
+    "inside_minus_outside_temp_c": 18.599999999999998,
+    "dli_mol_m2_day": null,
+    "forecast": null,
+    "limitations": [
+      "DLI requires time-integrated PPFD; lux is not converted without spectral evidence",
+      "Forecast requires adequate timestamped history; this snapshot alone is insufficient",
+      "Outside measurements and equipment states are recorded, not a calibrated simulation"
+    ],
+    "stored": false,
+    "field_use_approved": false,
+    "automatic_actuator_commands": []
+  },
+  {
+    "dashboard_status": {
+      "air_temp_c": "within",
+      "rh_percent": "within",
+      "rootzone_temp_c": "below"
+    },
+    "farmer_advice_fa": [
+      "کسری فشار بخار هوا 1.30 کیلوپاسکال است.",
+      "دمای پایین ریشه میتواند جذب آب و عناصر را محدود کند. دمای ریشه به تدریج به 20 درجه نزدیک شود.",
+      "دمای هوای داخل گلخانه 25.4 درجه سانتی‌گراد و رطوبت نسبی 59.8 درصد است.",
+      "دمای هوا در محدوده مرجع 22 تا 30 درجه سانتی‌گراد قرار دارد؛ فعلاً اصلاح اجباری لازم نیست.",
+      "رطوبت نسبی در محدوده مرجع 50 تا 70 درصد قرار دارد؛ فعلاً اصلاح اجباری لازم نیست.",
+      "VPD هوای گلخانه برابر 1.3 کیلوپاسکال است.",
+      "فشار بخار اشباع 3.24 و فشار بخار واقعی 1.94 کیلوپاسکال است؛ رطوبت مطلق 14.08 گرم بر متر مکعب است (FAO-56 و ASHRAE).",
+      "نسبت جرمی رطوبت بدون فشار جو معتبر تعیین نمی‌شود.",
+      "نقطه شبنم 17.02 درجه سانتی‌گراد است؛ سطوحی که به این دما یا پایین‌تر برسند در معرض میعان هستند.",
+      "دمای برگ را اندازه بگیرید؛ بدون آن VPD برگ و خطر میعان برگ قابل تعیین نیست.",
+      "برای VPD برگ محدوده هدف مستند تعیین نشده است؛ این عدد به‌تنهایی نشانه مطلوب یا نامطلوب بودن نیست.",
+      "هوای بیرون 6.8 درجه و رطوبت نسبی آن 23.6 درصد است.",
+      "سرعت باد اندازه‌گیری نشده؛ قبل از تغییر دریچه‌ها شرایط باد را بررسی کنید.",
+      "برای تغییر دریچه‌ها، هم‌زمان اختلاف دما، بخار آب و باد را بررسی کنید؛ از یک اندازه‌گیری لحظه‌ای نمی‌توان درصد بازشدن دریچه را تعیین کرد.",
+      "دمای ریشه 19.2 درجه سانتی‌گراد است؛ محدوده مرجع 20 تا 25 درجه سانتی‌گراد است. شرایط محیط ریشه را به‌تدریج به محدوده مرجع نزدیک کنید.",
+      "نور تجمعی روزانه از داده‌های نور در طول روز محاسبه می‌شود، نه از یک عدد لحظه‌ای. پس از هر تغییر، اندازه‌گیری را تکرار کنید."
+    ],
+    "light_snapshot": {
+      "inside": {
+        "ppfd_umol_m2_s": null,
+        "method": "missing_lux_or_spectrum",
+        "foot_candles": 3304.5611328,
+        "ppfd_mol_m2_s": null
+      },
+      "outside": {
+        "ppfd_umol_m2_s": null,
+        "method": "missing_lux_or_spectrum",
+        "foot_candles": 5303.834553600001,
+        "ppfd_mol_m2_s": null
+      },
+      "inside_outside_ppfd_ratio_percent": null,
+      "dli_mol_m2_day": null
+    },
+    "inside_minus_outside_co2_ppm": null,
+    "decision_support": {
+      "inside_vapor_pressure_kpa": 1.9399372584188888,
+      "outside_vapor_pressure_kpa": 0.23321109023054087,
+      "inside_minus_outside_kpa": 1.7067261681883479,
+      "assumption": "equal total pressure; not a ventilation flow or energy prediction",
+      "advice": [
+        {
+          "code": "leaf_missing",
+          "priority": "information",
+          "message_fa": "برای بررسی میعان برگ، دمای سطح برگ را اندازه‌گیری کنید."
+        },
+        {
+          "code": "drying_gradient",
+          "priority": "review",
+          "message_fa": "هوای بیرون بخار آب کمتری دارد؛ امکان رطوبت‌زدایی با تهویه را با توجه به دما، باد و انرژی بررسی کنید."
+        }
+      ],
+      "physics_reference": "FAO-56 saturation vapor pressure; leaf saturation approximation",
+      "field_use_approved": false,
+      "automatic_actuator_commands": []
+    },
+    "vpd_chart": {
+      "metric": "air_vpd_kpa",
+      "leaf_air_offset_c": null,
+      "rh_percent": [
+        0.0,
+        10.0,
+        20.0,
+        30.0,
+        40.0,
+        50.0,
+        59.8,
+        60.0,
+        70.0,
+        80.0,
+        90.0,
+        100.0
+      ],
+      "rows": [
+        {
+          "air_temp_c": 10.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.2279626193393784,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1051663574054407,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9823700954715028,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8595738335375649,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7367775716036271,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6139813096696892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4936409729744301,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.49118504773575145,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.36838878580181345,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.24559252386787567,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.12279626193393778,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 12.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.4025638730469563,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2623074857422607,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1220510984375651,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9817947111328694,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8415383238281737,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7012819365234781,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5638306769648765,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5610255492187826,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.420769161914087,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.28051277460939117,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.14025638730469558,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 14.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.5986048594252917,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4387443734827625,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2788838875402333,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1190234015977043,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9591629156551751,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7993024297126459,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6426391534889674,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6394419437701168,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.47958145782758765,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.31972097188505844,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.15986048594252922,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 16.0,
+          "cells": [
+            {
+              "vpd_kpa": 1.8182866804855506,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6364580124369956,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4546293443884406,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2728006763398856,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0909720082913303,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9091433402427753,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7309512455551914,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7273146721942203,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5454860041456651,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.36365733609711004,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.18182866804855502,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 18.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.063989202660485,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.8575902823944366,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.651191362128388,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4447924418623397,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2383935215962911,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0319946013302426,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.829723659469515,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8255956810641942,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6191967607981457,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4127978405320971,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.20639892026604856,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 20.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.338281270927446,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1044531438347014,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.870625016741957,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6367968896492122,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4029687625564677,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.169140635463723,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9399890709128333,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9353125083709783,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7014843812782336,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.4676562541854892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.2338281270927447,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 22.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.6439311922105757,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.379538072989518,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1151449537684606,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.850751834547403,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.5863587153263454,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3219655961052879,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0628603392686515,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.0575724768842303,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7931793576631725,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5287862384421151,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.26439311922105757,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 24.0,
+          "cells": [
+            {
+              "vpd_kpa": 2.9839174771655594,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6855257294490036,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3871339817324477,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.088742234015892,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.7903504862993358,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4919587385827797,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.199534825820555,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1935669908662239,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.895175243149668,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5967834954331122,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.29839174771655586,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 25.4,
+          "cells": [
+            {
+              "vpd_kpa": 3.244042238158677,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.9196380143428096,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.5952337905269416,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.270829566711074,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9464253428952063,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6220211190793388,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3041049797397883,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2976168952634708,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.973212671447603,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6488084476317355,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.324404223815868,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.440892098500626e-16,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 26.0,
+          "cells": [
+            {
+              "vpd_kpa": 3.3614398286025637,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.025295845742307,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.689151862882051,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.353007880021795,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.0168638971615382,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6807199143012819,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3512988110982307,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3445759314410255,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.008431948580769,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6722879657205127,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.33614398286025615,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 28.0,
+          "cells": [
+            {
+              "vpd_kpa": 3.779930363995263,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.4019373275957365,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.0239442911962104,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6459512547966844,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.267958218397158,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.8899651819976315,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.519532006326096,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.5119721455981052,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1339791091985791,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7559860727990526,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.3779930363995265,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 30.0,
+          "cells": [
+            {
+              "vpd_kpa": 4.243065058759013,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.818758552883112,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.394452047007211,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.970145541131309,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.545839035255408,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1215325293795066,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.7057121536211235,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.6972260235036054,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.2729195176277037,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.8486130117518025,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.42430650587590124,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 32.0,
+          "cells": [
+            {
+              "vpd_kpa": 4.754775396261813,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.2792978566356314,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.8038203170094507,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.328342777383269,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.852865237757088,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3773876981309066,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9114197092972494,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.901910158504725,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4264326188785437,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.9509550792523624,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.47547753962618167,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 34.0,
+          "cells": [
+            {
+              "vpd_kpa": 5.319260209859877,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.787334188873889,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.255408167887902,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.723482146901914,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.191556125915926,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.659630104929939,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.1383426043636704,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.127704083943951,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.595778062957963,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.063852041971975,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5319260209859884,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 8.881784197001252e-16,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 36.0,
+          "cells": [
+            {
+              "vpd_kpa": 5.94099770162735,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.346897931464615,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.752798161301881,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.158698391139145,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.5645986209764104,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.970498850813675,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3882810760541946,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.3763990806509403,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.782299310488205,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.1881995403254706,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.5940997701627353,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 38.0,
+          "cells": [
+            {
+              "vpd_kpa": 6.624757621878521,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.962281859690669,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.299806097502817,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.637330335314965,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.9748545731271125,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.3123788109392605,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.663152563995166,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.6499030487514084,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.9874272865635563,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.3249515243757042,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.6624757621878521,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.0,
+              "state": "unclassified"
+            }
+          ]
+        },
+        {
+          "air_temp_c": 40.0,
+          "cells": [
+            {
+              "vpd_kpa": 7.375613593062048,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 6.638052233755843,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.9004908744496385,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 5.162929515143434,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 4.425368155837229,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 3.6878067965310244,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.9649966644109433,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.950245437224819,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 2.212684077918614,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 1.4751227186124103,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 0.7375613593062047,
+              "state": "unclassified"
+            },
+            {
+              "vpd_kpa": 8.881784197001252e-16,
+              "state": "unclassified"
+            }
+          ]
+        }
+      ],
+      "current": {
+        "air_temp_c": 25.4,
+        "rh_percent": 59.8,
+        "vpd_kpa": 1.3041049797397883
+      },
+      "target_kpa": null,
+      "conditional_target_rh": null,
+      "assumption": "hypothetical cells hold leaf-air temperature difference constant; RH alternative holds both measured temperatures fixed",
+      "field_use_approved": false,
+      "automatic_actuator_commands": []
+    },
+    "expert": {
+      "kind": "offline_rule_based_expert_system",
+      "bank_version": "2026.12.21.2",
+      "co2_enrichment_review": null,
+      "combined_analysis": [
+        {
+          "code": "air_vpd",
+          "value": 1.304,
+          "unit": "kPa",
+          "interpretation_fa": "کسری فشار بخار هوا 1.30 کیلوپاسکال است."
+        },
+        {
+          "code": "cold_root_physiology",
+          "priority": 2,
+          "interpretation_fa": "دمای پایین ریشه میتواند جذب آب و عناصر را محدود کند.",
+          "recommendation_fa": "دمای ریشه به تدریج به 20 درجه نزدیک شود.",
+          "adjustment_c": 0.8
+        }
+      ],
+      "crop": "pepper",
+      "period": "day",
+      "diagnoses": [
+        {
+          "metric": "air_temp_c",
+          "value": 25.4,
+          "min": 22,
+          "max": 30,
+          "unit": "°C",
+          "status": "within",
+          "target": 25.4,
+          "adjustment": 0.0,
+          "reference": "https://doi.org/10.3390/agronomy12030626",
+          "reference_scope": "hot and arid greenhouse review table 1"
+        },
+        {
+          "metric": "rh_percent",
+          "value": 59.8,
+          "min": 50,
+          "max": 70,
+          "unit": "%",
+          "status": "within",
+          "target": 59.8,
+          "adjustment": 0.0,
+          "reference": "https://doi.org/10.3390/agronomy12030626",
+          "reference_scope": "hot and arid greenhouse review table 1"
+        },
+        {
+          "metric": "rootzone_temp_c",
+          "value": 19.2,
+          "min": 20,
+          "max": 25,
+          "unit": "°C",
+          "status": "below",
+          "target": 20,
+          "adjustment": 0.8000000000000007,
+          "reference": "https://www.mdpi.com/2073-4395/16/1/48"
+        }
+      ],
+      "actions": [
+        {
+          "priority": 5,
+          "code": "review_documented_range",
+          "metric": "rootzone_temp_c",
+          "current": 19.2,
+          "target": 20,
+          "adjustment": 0.8000000000000007,
+          "min": 20,
+          "max": 25,
+          "unit": "°C",
+          "reference": "https://www.mdpi.com/2073-4395/16/1/48"
+        }
+      ],
+      "required_measurements": [
+        "leaf_temp_c"
+      ],
+      "required_context": [
+        "leaf_vpd_target"
+      ],
+      "missing_documented_ranges": [],
+      "constraint_conflict": false,
+      "automatic_actuator_commands": []
+    },
+    "source": "manual_entry",
+    "reading": {
+      "timestamp": "2026-12-25T12:14:00+03:30",
+      "zone_id": "GREENHOUSE-01",
+      "station_id": null,
+      "air_temp_c": 25.4,
+      "rh_percent": 59.8,
+      "leaf_temp_c": null,
+      "ppfd_umol_m2_s": null,
+      "illuminance_lux": 35570.0,
+      "indoor_light_spectrum": null,
+      "outdoor_light_spectrum": null,
+      "outside_illuminance_lux": 57090.0,
+      "outside_ppfd_umol_m2_s": null,
+      "co2_ppm": null,
+      "outside_co2_ppm": null,
+      "reference_limits": null,
+      "outside_temp_c": 6.8,
+      "outside_rh_percent": 23.6,
+      "outside_radiation_w_m2": null,
+      "wind_m_s": null,
+      "rootzone_substrate": null,
+      "rootzone_temp_c": 19.2,
+      "rootzone_vwc_percent": null,
+      "crop": "pepper",
+      "period": "day",
+      "heating_on": null,
+      "ventilation_on": null,
+      "cooling_on": null,
+      "shading_on": null,
+      "supplemental_light_on": null,
+      "leaf_vpd_target_min_kpa": null,
+      "leaf_vpd_target_max_kpa": null,
+      "leaf_vpd_target_reference": null
+    },
+    "physics": {
+      "saturation_vapor_pressure_kpa": 3.244042238158677,
+      "actual_vapor_pressure_kpa": 1.9399372584188888,
+      "air_vpd_kpa": 1.3041049797397883,
+      "leaf_vpd_kpa": null,
+      "absolute_humidity_g_m3": 14.079878375085134,
+      "humidity_ratio_kg_kg_dry_air": null,
+      "atmospheric_pressure_kpa": null,
+      "moisture_reference": "FAO-56; ASHRAE Handbook Fundamentals, Psychrometrics (SI), perfect-gas approximation",
+      "dewpoint_c": 17.017971056004495,
+      "leaf_dewpoint_margin_c": null,
+      "leaf_condensation_possible": null,
+      "leaf_temp_measured": false,
+      "physics_reference": "FAO-56 saturation vapor pressure; leaf saturation approximation"
+    },
+    "missing_optional_fields": [
+      "station_id",
+      "leaf_temp_c",
+      "ppfd_umol_m2_s",
+      "indoor_light_spectrum",
+      "outdoor_light_spectrum",
+      "outside_ppfd_umol_m2_s",
+      "co2_ppm",
+      "outside_co2_ppm",
+      "reference_limits",
+      "outside_radiation_w_m2",
+      "wind_m_s",
+      "rootzone_substrate",
+      "rootzone_vwc_percent",
+      "heating_on",
+      "ventilation_on",
+      "cooling_on",
+      "shading_on",
+      "supplemental_light_on",
+      "leaf_vpd_target_min_kpa",
+      "leaf_vpd_target_max_kpa",
+      "leaf_vpd_target_reference"
+    ],
+    "inside_minus_outside_temp_c": 18.599999999999998,
+    "dli_mol_m2_day": null,
+    "forecast": null,
+    "limitations": [
+      "DLI requires time-integrated PPFD; lux is not converted without spectral evidence",
+      "Forecast requires adequate timestamped history; this snapshot alone is insufficient",
+      "Outside measurements and equipment states are recorded, not a calibrated simulation"
+    ],
+    "stored": false,
+    "field_use_approved": false,
+    "automatic_actuator_commands": []
+  }
+]

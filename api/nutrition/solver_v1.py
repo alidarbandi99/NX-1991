@@ -82,17 +82,6 @@ def create_solver_router(
         return resolve_active_catalogue_references(recipe), water_profile_data
 
 
-    @router.post("/solve/budget-preview", response_model=SolveResponse)
-    def budget_preview(payload: SolveRequest, evidence: dict) -> dict:
-        if payload.stock_settings or payload.auto_stock_acid or payload.advisory_nutrient_bounds or payload.balance_farmer_draft or payload.evaluate_remedies:
-            raise HTTPException(status_code=400, detail="Only direct diagnostic previews are supported")
-        recipe, water = _solve_inputs(payload)
-        try:
-            from horticalc.nutrition.recommendation import reviewed_budget_preview
-
-            return reviewed_budget_preview(recipe, evidence, ferts=materials(), mm=masses(), water_profile_data=water)
-        except (ValueError, KeyError, OverflowError) as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @router.post("/solve/ph-preview")
     def ph_preview(payload: SolveRequest, product: AcidProduct, volumes_ml: list[Any], ph_range: list[Any]) -> dict:

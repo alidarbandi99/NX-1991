@@ -1,0 +1,29 @@
+{
+  "version": "8.45-foundation",
+  "rules": [
+    {
+      "key": "combined_review",
+      "requires": [
+        "multiple_low",
+        "multiple_high"
+      ],
+      "conclusion": "mixed_nutrient_review",
+      "source": "existing domain evidence; tissue_diagnosis_references.json"
+    }
+  ],
+  "edges": [
+    {
+      "from": "mixed_nutrient_review",
+      "to": "nutrient_imbalance_hypothesis",
+      "source": "conditional engineering hypothesis; tissue_diagnosis_references.json"
+    }
+  ],
+  "actions": [
+    {
+      "key": "review_combined",
+      "requires": "mixed_nutrient_review",
+      "priority": 2,
+      "text_fa": "تعادل عناصر و اعتبار نمونه بررسی شود؛ علت قطعی مشخص نیست."
+    }
+  ]
+}

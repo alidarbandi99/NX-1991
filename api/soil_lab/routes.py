@@ -12,7 +12,6 @@ from horticalc.soil.soil_interpreter import ELEMENTS, METALS_BANK, NAMES, PROPER
 from horticalc.soil.soil_report_en import english_report, name_en
 from horticalc.soil.soil_threshold_engine import BANK
 
-
 router = APIRouter()
 
 

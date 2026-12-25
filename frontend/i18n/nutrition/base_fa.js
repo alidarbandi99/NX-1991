@@ -1,6 +1,4 @@
 export default {
-  "nutrition.injectionExport": "خروجی عددی حجم محلول مادر (JSON)",
-  "nutrition.injectionExportNotice": "فقط پیش‌نمایش عددی؛ مجوز کاربرد یا راه‌اندازی تجهیزات نیست.",
   "stock.role.fertilizer": "کود",
   "stock.role.micronutrient": "اختصاصی ریزمغذی‌ها",
   "stock.role.acid": "اختصاصی اسید",

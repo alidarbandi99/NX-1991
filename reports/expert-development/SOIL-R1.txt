@@ -1,0 +1,1 @@
+V8.25 Soil R1; target baseline V8.24 d7e4e02 (phone, not independently verified). Existing soil laboratory report extended in owner threshold engine. Local Python tests: 4 OC/N and 16 pH/lime/P/Zn combinations passed. Texture and sodicity branches not independently tested. UI/PDF, API, removability, live reports branch not verified. No threshold changes.

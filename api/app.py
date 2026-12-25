@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import json
 import os
-from threading import RLock
 from contextlib import asynccontextmanager
+from threading import RLock
 
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -127,6 +128,7 @@ app.state.session_cookie_name = SESSION_COOKIE_NAME
 app.state.loaded_api_owners = set()
 app.state.api_registration_lock = RLock()
 app.add_middleware(RequestBodyLimitMiddleware, max_bytes=MAX_REQUEST_BODY_BYTES)
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
 

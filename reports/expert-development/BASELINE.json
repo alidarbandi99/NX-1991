@@ -1,0 +1,385 @@
+{
+  "climate": [
+    {
+      "path": "src/horticalc/climate/__init__.py",
+      "lines": 1,
+      "functions": []
+    },
+    {
+      "path": "src/horticalc/climate/climate.py",
+      "lines": 85,
+      "functions": [
+        "_svp",
+        "_air_vapor_pressures",
+        "actual_vapor_pressure_kpa",
+        "_inverse_svp",
+        "vapor_pressure_deficits",
+        "_humidity_ratio_from_pressure",
+        "humidity_ratio",
+        "moisture_state",
+        "vpd",
+        "dli",
+        "fao56_et0"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/climate_monitor.py",
+      "lines": 451,
+      "functions": [
+        "_bounded",
+        "_stamp",
+        "pressure_and_psychrometric_from_elevation",
+        "saturation_vapor_pressure_slope_kpa_per_c",
+        "dewpoint_c",
+        "climate_reading",
+        "_reading",
+        "_source_thresholds",
+        "_compare",
+        "_linear_in_range_fraction",
+        "_daily_group",
+        "_learn_vpd",
+        "climate_capabilities",
+        "analyze_climate_timeseries",
+        "fit"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/consultation.py",
+      "lines": 99,
+      "functions": [
+        "_solar",
+        "_leaf_band",
+        "consult"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/dynamics.py",
+      "lines": 174,
+      "functions": [
+        "vent_plan",
+        "_advance",
+        "simulate",
+        "check",
+        "throat",
+        "position",
+        "flow",
+        "check"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/engineering.py",
+      "lines": 129,
+      "functions": [
+        "dry_air_density",
+        "greenhouse_balance",
+        "check"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/expert.py",
+      "lines": 122,
+      "functions": [
+        "_row",
+        "diagnose"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/farmer_advice.py",
+      "lines": 134,
+      "functions": [
+        "_n",
+        "farmer_advice_fa"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/journal.py",
+      "lines": 80,
+      "functions": [
+        "_instant",
+        "_path",
+        "_read",
+        "save_reading",
+        "load_day"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/light_planning.py",
+      "lines": 169,
+      "functions": [
+        "light_capabilities",
+        "convert_lux",
+        "calculate_light",
+        "check_curve",
+        "net",
+        "check",
+        "check"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/manual_advice.py",
+      "lines": 31,
+      "functions": [
+        "moisture_advice"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/manual_entry.py",
+      "lines": 143,
+      "functions": [
+        "snapshot_light",
+        "analyze_manual",
+        "check",
+        "check",
+        "point"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/photoperiod.py",
+      "lines": 255,
+      "functions": [
+        "sun_window",
+        "annual_extremes",
+        "temperature_backtest",
+        "_phase_summary",
+        "analyze_solar_day",
+        "validate_day",
+        "response_at",
+        "validate_curve",
+        "validate_request"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/reference_bank.py",
+      "lines": 26,
+      "functions": [
+        "supports_crop",
+        "reference_bank",
+        "classify",
+        "profile"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/thermal_screen.py",
+      "lines": 47,
+      "functions": [
+        "thermal_screen",
+        "check"
+      ]
+    },
+    {
+      "path": "src/horticalc/climate/vpd_chart.py",
+      "lines": 44,
+      "functions": [
+        "build_vpd_chart"
+      ]
+    }
+  ],
+  "water_lab": [
+    {
+      "path": "src/horticalc/water_lab/__init__.py",
+      "lines": 215,
+      "functions": [
+        "_nitrogen_conflicts",
+        "_reference_bands",
+        "_trace_results",
+        "interpret_water_sample"
+      ]
+    },
+    {
+      "path": "src/horticalc/water_lab/analytics.py",
+      "lines": 197,
+      "functions": [
+        "iwqi",
+        "ussl",
+        "analyze_water_chemistry",
+        "load_molar_masses",
+        "rating"
+      ]
+    },
+    {
+      "path": "src/horticalc/water_lab/narrative.py",
+      "lines": 93,
+      "functions": [
+        "number",
+        "reading",
+        "band_description",
+        "describe_water"
+      ]
+    },
+    {
+      "path": "src/horticalc/water_lab/report.py",
+      "lines": 149,
+      "functions": [
+        "normalize_water_measurements",
+        "laboratory_water_report",
+        "finite_float",
+        "positive_float",
+        "non_negative_float",
+        "parse_measured_value",
+        "measurement_status"
+      ]
+    },
+    {
+      "path": "src/horticalc/water_lab/thresholds.py",
+      "lines": 165,
+      "functions": [
+        "classify",
+        "band_text",
+        "water_thresholds",
+        "add"
+      ]
+    }
+  ],
+  "soil": [
+    {
+      "path": "src/horticalc/soil/__init__.py",
+      "lines": 2,
+      "functions": []
+    },
+    {
+      "path": "src/horticalc/soil/public_v1.py",
+      "lines": 20,
+      "functions": [
+        "soil_diagnostic_context_v1"
+      ]
+    },
+    {
+      "path": "src/horticalc/soil/soil_consultation.py",
+      "lines": 624,
+      "functions": [
+        "management_calculations",
+        "consultation",
+        "v",
+        "ref",
+        "task",
+        "has"
+      ]
+    },
+    {
+      "path": "src/horticalc/soil/soil_expert_report.py",
+      "lines": 623,
+      "functions": [
+        "texture_class",
+        "measured_texture",
+        "expert_report",
+        "add",
+        "v",
+        "fmt",
+        "flag"
+      ]
+    },
+    {
+      "path": "src/horticalc/soil/soil_interpreter.py",
+      "lines": 1259,
+      "functions": [
+        "numeric",
+        "interpret",
+        "metal_reference",
+        "extract_diagnostics",
+        "farmer_action_plan",
+        "farmer_measurement_table",
+        "mineral_inventory",
+        "diagnose_manual",
+        "value",
+        "ext",
+        "add",
+        "ext",
+        "add",
+        "review"
+      ]
+    },
+    {
+      "path": "src/horticalc/soil/soil_lab_analytics.py",
+      "lines": 127,
+      "functions": [
+        "supplementary_metrics",
+        "fertility_screen",
+        "physical_screen"
+      ]
+    },
+    {
+      "path": "src/horticalc/soil/soil_narrative.py",
+      "lines": 95,
+      "functions": [
+        "_number",
+        "_join",
+        "describe_sample",
+        "describe_parameter"
+      ]
+    },
+    {
+      "path": "src/horticalc/soil/soil_report_en.py",
+      "lines": 310,
+      "functions": [
+        "source_en",
+        "name_en",
+        "status_en",
+        "measurement_text",
+        "action_en",
+        "english_report"
+      ]
+    },
+    {
+      "path": "src/horticalc/soil/soil_threshold_engine.py",
+      "lines": 711,
+      "functions": [
+        "classify",
+        "band_text",
+        "method_match",
+        "soil_thresholds",
+        "sodium_report",
+        "operational_assessment",
+        "report_reference",
+        "report_recommendations",
+        "laboratory_report"
+      ]
+    }
+  ],
+  "tissue": [
+    {
+      "path": "src/horticalc/tissue/__init__.py",
+      "lines": 2,
+      "functions": []
+    },
+    {
+      "path": "src/horticalc/tissue/plant_tissue.py",
+      "lines": 121,
+      "functions": [
+        "reference_profiles",
+        "_validate_assays",
+        "_result",
+        "calculate_tissue",
+        "calculate_commercial",
+        "validate_assays",
+        "validate_assays"
+      ]
+    },
+    {
+      "path": "src/horticalc/tissue/public_v1.py",
+      "lines": 17,
+      "functions": [
+        "tissue_diagnostic_context_v1"
+      ]
+    },
+    {
+      "path": "src/horticalc/tissue/tissue_balance.py",
+      "lines": 68,
+      "functions": [
+        "balance_dris",
+        "balance_cnd"
+      ]
+    },
+    {
+      "path": "src/horticalc/tissue/tissue_diagnosis.py",
+      "lines": 165,
+      "functions": [
+        "references",
+        "classify",
+        "deviation",
+        "action_code",
+        "diagnose",
+        "validate_context"
+      ]
+    }
+  ]
+}

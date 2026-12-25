@@ -47,7 +47,7 @@ export default {
     "land.atlasWater": "Water",
     "land.atlasSoil": "Bodem",
     "land.atlasTissue": "Weefsel",
-    "land.atlasClimate": "Klimaat",
+    "land.atlasClimate": "Klimaat en fysiologie",
     "land.notice": "Online verzoeken sturen coördinaten naar de gekozen openbare aanbieder. Doorgaan?",
     "land.scope": "SoilGrids is een 250 m schatting, geen laboratoriumwaarde. Sentinel-bewolking geldt voor de hele scène.",
     "land.west": "Westelijke lengtegraad",

@@ -28,6 +28,26 @@ export function createTissueReport({ q, t, i18n, mode, wueSelect, farmerReport, 
     reportLine(root, t("relativeRanking") + ": " + balance.ranking.join(" → "));
     reportLine(root, balance.source);
   }
+  function renderDiagnosisRows(root, rows) {
+    for (const row of rows) {
+      const range = row.rule ? " (" + formatDiagnosticNumber(row.rule[1]) + "–" + formatDiagnosticNumber(row.rule[2]) + ")" : "";
+      const delta = Number.isFinite(row.deviation_percent) ? " | Δ " + formatDiagnosticNumber(row.deviation_percent) + "%" : "";
+      const risk = row.toxicity_screen_basis === "provisional"
+        ? " | " + t("provisionalToxicity") + " > " + formatDiagnosticNumber(row.toxicity_screen_threshold)
+        : "";
+      const exceedance = row.toxicity_screen_exceeded && Number.isFinite(row.toxicity_exceedance_percent)
+        ? " | " + t("toxicityExceedance") + " " + formatDiagnosticNumber(row.toxicity_exceedance_percent) + "%"
+        : "";
+      cells.get(row.element).textContent = t(row.status) + range + delta + risk + exceedance;
+      const limits = row.rule ? [
+        row.rule[0] == null ? "" : t("deficient") + " < " + formatDiagnosticNumber(row.rule[0]),
+        t("sufficient") + " " + formatDiagnosticNumber(row.rule[1]) + "–" + formatDiagnosticNumber(row.rule[2]),
+        row.rule[3] == null ? "" : t("excess") + " > " + formatDiagnosticNumber(row.rule[3]),
+        row.rule[4] == null ? (risk ? risk.slice(3) : t("toxicity") + ": —") : t("toxicity") + " > " + formatDiagnosticNumber(row.rule[4]),
+      ].filter(Boolean).join(" | ") : "";
+      reportLine(root, row.element + ": " + formatDiagnosticNumber(row.value) + " " + row.unit + " — " + t(row.status) + delta + (limits ? " | " + limits : "") + exceedance);
+    }
+  }
   function renderDiagnosis(data) {
     const { diagnosisRefs, resultInput } = contextNow();
     const root = q("tissueDiagnosisReport");
@@ -47,23 +67,12 @@ export function createTissueReport({ q, t, i18n, mode, wueSelect, farmerReport, 
     reportVisuals(root, [referenceBars(t("sufficient"), data.rows.filter(row => !["contamination", "methodReview"].includes(row.status)).map(row => ({
       name: row.element, value: row.value, unit: row.unit, min: row.rule?.[1], max: row.rule?.[2],
     })), formatDiagnosticNumber)]);
-    for (const row of data.rows) {
-      const range = row.rule ? " (" + formatDiagnosticNumber(row.rule[1]) + "–" + formatDiagnosticNumber(row.rule[2]) + ")" : "";
-      const delta = Number.isFinite(row.deviation_percent) ? " | Δ " + formatDiagnosticNumber(row.deviation_percent) + "%" : "";
-      const risk = row.toxicity_screen_basis === "provisional"
-        ? " | " + t("provisionalToxicity") + " > " + formatDiagnosticNumber(row.toxicity_screen_threshold)
-        : "";
-      const exceedance = row.toxicity_screen_exceeded && Number.isFinite(row.toxicity_exceedance_percent)
-        ? " | " + t("toxicityExceedance") + " " + formatDiagnosticNumber(row.toxicity_exceedance_percent) + "%"
-        : "";
-      cells.get(row.element).textContent = t(row.status) + range + delta + risk + exceedance;
-      const limits = row.rule ? [
-        row.rule[0] == null ? "" : t("deficient") + " < " + formatDiagnosticNumber(row.rule[0]),
-        t("sufficient") + " " + formatDiagnosticNumber(row.rule[1]) + "–" + formatDiagnosticNumber(row.rule[2]),
-        row.rule[3] == null ? "" : t("excess") + " > " + formatDiagnosticNumber(row.rule[3]),
-        row.rule[4] == null ? (risk ? risk.slice(3) : t("toxicity") + ": —") : t("toxicity") + " > " + formatDiagnosticNumber(row.rule[4]),
-      ].filter(Boolean).join(" | ") : "";
-      reportLine(root, row.element + ": " + formatDiagnosticNumber(row.value) + " " + row.unit + " — " + t(row.status) + delta + (limits ? " | " + limits : "") + exceedance);
+    renderDiagnosisRows(root, data.rows);
+    if (i18n.getLocale() === "fa") {
+      for (const item of data.scientific_interpretation || []) {
+        reportLine(root, item.element + ": " + item.interpretation_fa + " " + item.recommendation_fa);
+      }
+      for (const line of data.combined_interpretation_fa || []) reportLine(root, line);
     }
     reportLine(root, t("priorityTitle"), "h3");
     const rows = new Map(data.rows.map((row) => [row.element, row]));

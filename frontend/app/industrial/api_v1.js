@@ -18,13 +18,6 @@ export const replayAcidSimulation = (payload, message) => traceAcidFeedback(payl
 export const industrialRuntimeCapabilities = (message) => getJson("/stock-solutions/industrial-runtime/capabilities", message);
 export const rehearseInjection = (payload, message) => postJson('/stock-solutions/industrial-runtime/injection-rehearsal', payload, message);
 
-// Explicit caller action only; the public contract checks numeric structure.
-import { readNumericDocument } from '../../runtime/data_contract.js';
-export const reviewNumericHandoff = (document, message) => {
-  const values = readNumericDocument(document, 'agrinest.injection.numeric.v1', 'values');
-  return postJson('/stock-solutions/industrial-runtime/numeric-handoff',
-    { schema: 'agrinest.injection.numeric.v1', values }, message);
-};
 
 export const reviewVolume = (payload,message) => postJson("/stock-solutions/industrial-runtime/volume-review",payload,message);
 export const reviewExpansion = (payload,message) => postJson("/stock-solutions/industrial-runtime/expansion-review",payload,message);

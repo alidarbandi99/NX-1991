@@ -1,6 +1,5 @@
 /* One screen-only layer for genuine overlays. Full-page workspaces and print sheets retain their own surfaces. */
 @media screen {
-
 html .app-body dialog[open]:not([data-inline-dialog]) {
     --app-surface: var(--ag-stem-panel);
     --app-panel: var(--ag-stem-panel);
@@ -30,7 +29,11 @@ html .app-body dialog[open]:not([data-inline-dialog])::backdrop {
     padding: 1rem;
     overflow-wrap: anywhere;
 }
-#appErrorDialog button { min-block-size: 44px; margin-block-start: .5rem; }
+
+#appErrorDialog button {
+  min-block-size: 44px;
+  margin-block-start: .5rem;
+}
 
 dialog[open] [data-action-tone="danger"]:not(:disabled) {
     color: var(--ag-danger);

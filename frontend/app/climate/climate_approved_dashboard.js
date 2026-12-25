@@ -75,7 +75,10 @@ function renderMap(chart,reading,i18n){
   root.append(marker);
   root.setAttribute("tabindex","0");
   root.setAttribute("aria-label",root.getAttribute("aria-label")+" · "+label("pick"));
-  host.replaceChildren(root,out);
+  const note=createElement("small");
+  const offset=chart.leaf_air_offset_c;
+  note.textContent=Number.isFinite(offset)?(locale()==="fa"?"اختلاف دمای برگ و هوا: ":"Leaf–air temperature difference: ")+n(offset)+" °C":"";
+  host.replaceChildren(root,out,note);
   let temp=c?.air_temp_c??25,rh=c?.rh_percent??50;
   const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
   const values=(a,b,v)=>n(a)+"°C · "+n(b)+"% · "+n(v)+" kPa";
@@ -175,9 +178,11 @@ function chart(spec,entries,current){
   plot.append(grid,svg("path",{d:"M"+x+" "+y+"V"+(y+h)+"H"+(x+w),stroke:color("axis"),"stroke-width":1,fill:"none"}));
   for(const [series,stroke] of [[b,c],[a,blue]]){
     if(series.length>1)plot.append(svg("polyline",{"data-series":series===a?"inside":"outside",points:series.map(p=>xx(p.minute)+","+yy(p.value)).join(" "),stroke,fill:"none","stroke-width":2.9,"stroke-linejoin":"round","stroke-linecap":"round"}));
-    for(const p of series){const latest=series===a&&p.minute===minute;plot.append(svg("circle",{"data-series":series===a?"inside":"outside",cx:xx(p.minute),cy:yy(p.value),r:latest?4.3:series.length===1?4.7:1.6,fill:latest?assessmentTone[state]||stroke:stroke}));}
+    for(const p of series.slice(-1)){const latest=series===a&&p.minute===minute;plot.append(svg("circle",{"data-series":series===a?"inside":"outside",cx:xx(p.minute),cy:yy(p.value),r:latest?4.3:series.length===1?4.7:1.6,fill:latest?assessmentTone[state]||stroke:stroke}));}
   }
-  el.append(plot);return el;
+  el.append(plot);
+  if(a.length<2||b.length<2){const note=createElement("small");note.textContent=locale()==="fa"?"برای رسم هر خط حداقل دو ثبت زمانی لازم است.":"Each line needs at least two recorded times.";el.append(note);}
+  return el;
 }
 function renderMetrics(root,current,reading,physics,snapshot,chartData,day,i18n,selected,draft){
   for(const key of ["air_vpd_kpa","leaf_vpd_kpa","dewpoint_c"])display(key,physics[key]);
@@ -208,7 +213,7 @@ export function renderApprovedClimate({report,day,overviewDay=day,i18n,selected,
   status.dataset.state=state;status.textContent=t(state);
 
   renderMap(chartData,reading,i18n);
-  const scope=draft.timestamp?draft:reading;
+  const scope=reading.timestamp?reading:draft;
   const history=entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===scope.timestamp?.slice(0,10)&&String(entry.reading?.zone_id??"").trim()===String(scope.zone_id??"").trim()&&String(entry.reading?.station_id??"").trim()===String(scope.station_id??"").trim());
   q("cvCharts").replaceChildren(...specs.map(spec=>chart(spec,history,current)));
 }

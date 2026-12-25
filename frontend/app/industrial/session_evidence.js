@@ -22,6 +22,29 @@ function diagnostic(row,initial,panelOnly){
 
 // SessionPreviewSettings and SessionTraceSettings share the private volume API.
 // Rendering a supplied receipt is never a request to probe a transport.
+const neverExecutes=result=>result.authorization==="not_authorized"&&result.hardware_command===false&&
+  result.live_measurement===false&&result.automatic_restart_allowed===false;
+const validTrace=(result,initial,data)=>result.schema_version===1&&result.source==="bounded_software_simulation"&&
+  result.session_id===initial.session_id&&typeof result.stop_latched==="boolean"&&neverExecutes(result)&&
+  Array.isArray(result.history)&&result.history.length===(data.review.steps?.length??0)+1&&
+  !(result.stop_latched&&result.pending_proposal!=null);
+function matchingFeedback({feedback,data,initial,item,history,result}){
+  if(!!feedback!==!!data.review.acid_feedback)return false;
+  if(!feedback)return true;
+  return Boolean(validAcidReport(feedback))&&feedback.session_id===initial.session_id&&
+    feedback.equipment_profile_fingerprint===item.fingerprint&&feedback.rows.length===history.length&&
+    feedback.stop_latched===result.stop_latched;
+}
+const acceptedGateway=latest=>latest.gateway_review?.accepted===true&&
+  latest.gateway_review.device_authentication_verified===true&&!latest.stop_required;
+const unsentPanel=panel=>panel?.status==="prepared_not_sent"&&panel.hardware_command===false&&
+  panel.execution_authorized===false;
+function preparedRequest({latest,panelRequest,request,item,initial,profile}){
+  return acceptedGateway(latest)&&unsentPanel(panelRequest)&&request?.purpose==="diagnostic_request"&&
+    request.hardware_command===false&&request.profile_fingerprint===item.fingerprint&&
+    request.session_id===initial.session_id&&request.plc_id===profile.plc_id&&
+    Number.isFinite(request.issued_at_s)&&Number.isFinite(request.expires_at_s);
+}
 export function sessionEvidence({api,i18n,textElement,getProfile}){
   const {t,getLocale}=i18n;
   const panel=document.createElement("details"),acid=createAcidReportView(textElement,t);
@@ -74,24 +97,18 @@ export function sessionEvidence({api,i18n,textElement,getProfile}){
         await api.reviewVolume(data,t("industrial.volume.failed"));
       if(token!==generation)return;
       if(JSON.stringify(profile)!==JSON.stringify(getProfile()))return close();
-      if(trace&&(result.schema_version!==1||result.source!=="bounded_software_simulation"||
-        result.session_id!==initial.session_id||typeof result.stop_latched!=="boolean"||
-        result.authorization!=="not_authorized"||result.hardware_command!==false||
-        result.live_measurement!==false||result.automatic_restart_allowed!==false||
-        !Array.isArray(result.history)||result.history.length!==(data.review.steps?.length??0)+1||
-        result.stop_latched&&result.pending_proposal!=null))throw Error();
+      if(trace&&!validTrace(result,initial,data))throw Error();;
       const history=trace?result.history:[{index:0,report:result}];
       if(!history.every((entry,i)=>entry.index===i&&diagnostic(entry.report,initial,panelOnly)))throw Error();
       const feedback=result.acid_report;
-      if(!!feedback!==!!data.review.acid_feedback||feedback&&(!validAcidReport(feedback)||
-        feedback.session_id!==initial.session_id||feedback.equipment_profile_fingerprint!==item.fingerprint||
-        feedback.rows.length!==history.length||feedback.stop_latched!==result.stop_latched))throw Error();
+      if(!matchingFeedback({feedback,data,initial,item,history,result}))throw Error();;
       const fmt=numberFormatter(getLocale(),{maximumFractionDigits:5});
       const display=value=>Number.isFinite(value)?fmt.format(value):"—";
       const lines=[t("industrial.stock.injectionDraft"),initial.session_id,
         ...(result.stop_latched?[t("industrial.sim.stopped")]:[])];
       const select=document.createElement("select"),visual=document.createElement("div");
       select.setAttribute("aria-label",title.textContent);
+      function appendHistory(){
       for(const {index,report,acknowledgement} of history){
         const ec=report.mode_review.ec;
         lines.push("#"+index+" · "+display(report.evaluated_at_s)+" s · "+(acknowledgement??"—"));
@@ -103,6 +120,8 @@ export function sessionEvidence({api,i18n,textElement,getProfile}){
         for(const n of panelRequestStatus(report,textElement,t))lines.push(n.textContent);
         select.append(new Option("#"+index,String(index)));
       }
+      }
+      appendHistory();
       select.selectedIndex=history.length-1;
       select.onchange=()=>{
         visual.replaceChildren();
@@ -111,13 +130,9 @@ export function sessionEvidence({api,i18n,textElement,getProfile}){
       select.onchange();
       reportText=lines.join("\n");
       output.append(textElement("pre",reportText),select,visual);
+      function offerReceiptProbe(){
       const latest=history.at(-1).report,panelRequest=latest.plc_panel_request,request=panelRequest?.request;
-      if(panelOnly&&latest.gateway_review?.accepted===true&&latest.gateway_review.device_authentication_verified===true&&
-        !trace&&!latest.stop_required&&panelRequest?.status==="prepared_not_sent"&&
-        panelRequest.hardware_command===false&&panelRequest.execution_authorized===false&&
-        request?.purpose==="diagnostic_request"&&request.hardware_command===false&&
-        request.profile_fingerprint===item.fingerprint&&request.session_id===initial.session_id&&
-        request.plc_id===profile.plc_id&&Number.isFinite(request.issued_at_s)&&Number.isFinite(request.expires_at_s)){
+      if(panelOnly&&!trace&&preparedRequest({latest,panelRequest,request,item,initial,profile})){
         const current=()=>token===generation&&panel.open&&panel.isConnected&&
           request.issued_at_s<=Date.now()/1000&&Date.now()/1000<request.expires_at_s&&
           JSON.stringify(getProfile())===JSON.stringify(profile);
@@ -128,6 +143,8 @@ export function sessionEvidence({api,i18n,textElement,getProfile}){
         };
         if(current())output.append(...receiptProbeControls({report:latest,profile,api,textElement,current,t,onOutcome}));
       }
+      }
+      offerReceiptProbe();
       acid.update(feedback??null);acid.panel.open=!!feedback;actions.refresh();
     }catch(error){if(token===generation){reject();output.title=error.message;}}
     finally{if(token===generation)run.disabled=false;}

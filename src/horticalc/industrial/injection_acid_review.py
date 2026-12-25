@@ -6,6 +6,7 @@ from ..snapshot_identity import snapshot_fingerprint
 from .injection_control import process_guard, process_observations
 from .injection_observations import _invalid_meter
 
+
 def verify_prepared_acid_receipt(plan, expected):
     receipt = plan["delivery"].get("acid_receipt")
     if not receipt or not expected or expected != receipt["fingerprint"]:

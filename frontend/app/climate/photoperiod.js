@@ -192,6 +192,7 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
       line("nightHours",fmt(day.night_minutes/60)+" h");
       if(estimated)line("estimated",fmt(estimated)+" / "+fmt(points.length));
       if(Number.isFinite(day.week_delta_minutes)) line("weekly",(day.week_delta_minutes>0?"+":"")+fmt(day.week_delta_minutes)+" min");
+      function addPhaseSummaries(){
       for(const phase of ["day","night"]){
         const data=day.phase_summary?.[phase];
         if(!data)continue;
@@ -205,6 +206,8 @@ export function mountPhotoperiod({api,i18n,q,formatNumber,exportReport}) {
         if(Number.isFinite(data.leaf_net_mol_co2_m2))
           line("carbon",fmt(data.leaf_net_mol_co2_m2)+" mol CO₂ m⁻² · "+fmt(data.net_umol_co2_m2_s.minutes)+" min");
       }
+      }
+      addPhaseSummaries();
       const charts=[];
       if(annual) {
         const low=annual.short.minutes/60, high=annual.long.minutes/60;

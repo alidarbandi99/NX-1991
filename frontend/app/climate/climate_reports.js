@@ -12,6 +12,11 @@ import { renderExpert } from "./climate_reading_view.js";
 export function mountClimateReports({
   q, t, i18n, formatNumber, session, calculate, element, getDayReport, getSavedReport, getJournalRevision,
 }) {
+  let selectedReport = null;
+  function scientificText(report) {
+    const lines = report?.scientific_report?.pdf_lines_fa;
+    return i18n.getLocale() === "fa" && Array.isArray(lines) && lines.length ? ["Agrinest NutriLab", formatRecordedTimestamp(report.reading.timestamp,i18n.getLocale()), report.reading.zone_id, ...lines].join("\n\n") : null;
+  }
   function renderSimpleReport() {
     const dayReport = getDayReport();
     const savedDashboardReport = getSavedReport();
@@ -23,12 +28,14 @@ export function mountClimateReports({
     archive.hidden=!stored.length;archive.value=selected;
     const archived=archive.value===""?null:stored[Number(archive.value)];
     const report=archived || session.report || savedDashboardReport;
+    selectedReport = report;
     host.replaceChildren();
     if(!report){host.append(element("p",settingsLabel(i18n,"empty")));}
     else {
 
       const r=report.reading,p=report.physics;
       host.append(element("h3",climateText(i18n.getLocale(),"report")),element("p",formatRecordedTimestamp(r.timestamp,i18n.getLocale())+" · "+r.zone_id));
+      function appendReadings(){
       if(i18n.getLocale()==="fa"&&report.farmer_advice_fa?.length){
         for(const paragraph of report.farmer_advice_fa)host.append(element("p",paragraph));
       }else{
@@ -42,11 +49,21 @@ export function mountClimateReports({
       for(const advice of report.decision_support?.advice||[])host.append(element("p",t(advice.code)));
       if(report.expert)renderExpert(report.expert,host,t,formatNumber,element);
       }
+      }
+      appendReadings();
+      function appendSources(){
       const sources=new Map();
       for(const row of report.expert?.diagnoses||[])if(row.reference)sources.set(row.metric,row.reference);
       for(const [key,row] of Object.entries(r.reference_limits||{}))if(row.reference)sources.set(key,row.reference);
       if(r.leaf_vpd_target_reference)sources.set("leaf_vpd_kpa",r.leaf_vpd_target_reference);
       if(sources.size){host.append(element("h3",t("targetSource")));for(const [key,ref] of sources){const paragraph=element("p",t(key==="dli"?"lightDli":key)+" · "+ref);host.append(paragraph);}}
+      }
+      appendSources();
+      if(i18n.getLocale()==="fa" && Array.isArray(report.scientific_report?.pdf_lines_fa)){
+        const details=element("details");details.append(element("summary",climateText(i18n.getLocale(),"report")));
+        for(const line of report.scientific_report.pdf_lines_fa)if(typeof line==="string"&&line.trim())details.append(element("p",line));
+        host.append(details);
+      }
       const daily=report.daily_light ?? (dayReport?.day===r.timestamp.slice(0,10)?dayReport:null);
       if(Number.isFinite(daily?.dli_mol_m2_day))host.append(element("p",i18n.t("climateUi.report.dailyLight", { value: formatNumber(daily.dli_mol_m2_day) })));
     }
@@ -56,13 +73,13 @@ export function mountClimateReports({
   q("climateReportArchive").addEventListener("change",renderSimpleReport);
   q("climateSimpleCopy").addEventListener("click",async()=>{
     if(q("climateSimpleCopy").disabled)return;
-    try{await copyText(farmerReportText(q("climateSimpleReportText")),i18n.t("errors.copyFailed"));}catch(error){q("climateSimpleStatus").textContent=error.message;}
+    try{await copyText(scientificText(selectedReport) ?? farmerReportText(q("climateSimpleReportText")),i18n.t("errors.copyFailed"));}catch(error){q("climateSimpleStatus").textContent=error.message;}
   });
   q("climateSimpleDownload").addEventListener("click",async()=>{
     if(q("climateSimpleDownload").disabled)return;
     const revision=session.revision;
     try{
-      const blob=await textReportPdf(farmerReportText(q("climateSimpleReportText")),i18n.getLocale());
+      const blob=await textReportPdf(scientificText(selectedReport) ?? farmerReportText(q("climateSimpleReportText")),i18n.getLocale());
       if(revision!==session.revision)return;
       downloadBlob(blob, "agrinest-climate-report.pdf");
     }catch(error){q("climateSimpleStatus").textContent=error.message;}
@@ -75,7 +92,7 @@ export function mountClimateReports({
     }
     else q("climateSimpleStatus").textContent=q("climateStatus").textContent;
   });
-  q("climatePrint").addEventListener("click", () => { if (session.report) printFarmerReport(q("climateResult"), i18n); });
+  q("climatePrint").addEventListener("click", () => { if (session.report) printFarmerReport(q("climateResult"), i18n, scientificText(session.report)); });
   q("climateHistoryPrint").addEventListener("click", () => { if (getDayReport()?.entries.length) printFarmerReport(q("climateHistoryResult"), i18n); });
   function bindPdf(id,rootId,statusId,revisionNow) {
     const button=q(id);
@@ -83,7 +100,7 @@ export function mountClimateReports({
       if(button.disabled)return;
       const revision=revisionNow();button.disabled=true;
       try {
-        const blob=await textReportPdf(farmerReportText(q(rootId)),i18n.getLocale());
+        const blob=await textReportPdf((id === "climatePdf" ? scientificText(session.report) : null) ?? farmerReportText(q(rootId)),i18n.getLocale());
         if(revision!==revisionNow())return;
         downloadBlob(blob, "agrinest-" + id + ".pdf");
       }catch(error){if(revision===revisionNow())q(statusId).textContent=error.message;}
@@ -121,11 +138,11 @@ export function farmerReportText(root) {
 }
 
 
-export function printFarmerReport(root, i18n) {
+export function printFarmerReport(root, i18n, scientific = null) {
   const sheet = document.createElement("pre");
   sheet.id = "climatePrintableSheet";
   sheet.dir = localeDirection(i18n.getLocale());
-  sheet.textContent = farmerReportText(root);
+  sheet.textContent = scientific ?? farmerReportText(root);
   const cleanup = mountTransient(sheet, window, "afterprint");
   try { window.print(); } catch (error) { cleanup(); throw error; }
 }

@@ -1,0 +1,4 @@
+Input: AGRINEST-V8.38-PDF-PARTIAL-SOURCE.zip
+Change: pytest discovery excludes reports (historical archives), node_modules, build, dist. No archived tests removed or assertions weakened. Product source has no active tests directory by design; run archived QA in disposable checkout using reports/expert-development/QA-R1.py.
+Actual selected QA in disposable checkout: 191 passed, Python 3.13.5. Full restored suite: 4147 collected, 4 collection errors due to missing pinned development tools (packaging, audit, release version, ownership.json). Full suite not executed. Default pytest in product-only source must not be interpreted as passing tests.
+No APK, browser, PDF rendering, or physical removal acceptance performed. No remote changes.

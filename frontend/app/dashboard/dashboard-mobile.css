@@ -521,7 +521,6 @@
 }
 
 @media screen {
-
   :where(html[data-ui-layout="mobile"]) #mobileReportsTitle {
     display: grid;
     align-content: center;

@@ -127,6 +127,18 @@ export function mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext
     }
     return contextPromise;
   }
+  function matchCrops(guides,r,query){
+    const matched=r?.crop?.startsWith("field_")?[]:Object.keys(guides).filter(k=>guides[k].aliases.split("|").some(word=>query.includes(normalized(word))));
+    if(matched.includes("broccoli")&&matched.includes("cabbage")&&!query.includes("کلم پیچ"))matched.splice(matched.indexOf("cabbage"),1);
+    return matched;
+  }
+  const buildQuery=(selection,summary)=>summary?"":normalized(input.value)+(selection?" "+selection.join(" "):"");
+  const cropsToShow=(matched,scenario,r)=>matched.length?matched:scenario===null&&r?.crop?[r.crop]:[];
+  function onlyNamesCrop({matched,selection,query,scenario}){
+    return Boolean(matched.length&&!selection&&!aliases.some(([pattern])=>pattern.test(query))&&
+      !/توصیه|وضعیت|شرایط|فتوسنتز|فصل|زمست|تابست|رشد/.test(query)&&!scenario);
+  }
+  const cropGuides=bank=>bank?.crop_consultation??{};
   async function ask(selection,summary=false) {
     const ticket=++revision;
     result.replaceChildren();brief.replaceChildren();
@@ -137,15 +149,15 @@ export function mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext
     const locale=i18n.getLocale();
     const formatter=numberFormatter(locale,{maximumFractionDigits:4});
     const fmt=v=>Number.isFinite(v)?formatter.format(v):"—";
-    const query=summary?"":normalized(input.value)+(selection?" "+selection.join(" "):"");
+    const query=buildQuery(selection,summary);
     const keys=new Set(selection??[]);
-    const guides=bank?.crop_consultation??{};
-    const matched=r?.crop?.startsWith("field_")?[]:Object.keys(guides).filter(k=>guides[k].aliases.split("|").some(word=>query.includes(normalized(word))));
-    if(matched.includes("broccoli")&&matched.includes("cabbage")&&!query.includes("کلم پیچ"))matched.splice(matched.indexOf("cabbage"),1);
+    const guides=cropGuides(bank);
+    const matched=matchCrops(guides,r,query);
     if(/گل کلم|گل‌کلم|کلم گل/.test(query)){result.append(node("p",label("unknown")));return;}
     const scenario=selection?null:scenarioQuestion(query);
-    const crops=matched.length?matched:scenario===null&&r?.crop?[r.crop]:[];
+    const crops=cropsToShow(matched,scenario,r);
     for(const crop of crops){
+      function renderCropGuide(){
       const guide=guides[crop], profile=bank?.greenhouse_climate_profiles?.[crop];
       const dli=bank?.crop_dli?.[crop],rootRange=bank?.rootzone_temperature_profiles?.[crop];
       result.append(node("h4",bank?.field_profiles?.[crop]?.[locale]??bank?.field_profiles?.[crop]?.en??guide?.[locale]??guide?.en??crop));
@@ -161,6 +173,7 @@ export function mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext
       }else if(/رطوبت|humidity|\b(?:rh|hr)\b/.test(query))result.append(node("p",label("missingRange")));
       range("DLI",dli,"mol m⁻² d⁻¹");
       range(t("rootzone_temp_c"),rootRange,"°C");
+      function appendSources(){
       const refs=node("details");
       refs.append(node("summary",t("targetSource")));
       const urls=new Set([guide?.source,guide?.gas_source,profile?.source,dli?.source,rootRange?.source].filter(Boolean));
@@ -169,43 +182,57 @@ export function mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext
         refs.append(a,node("br"));
       }
       if(urls.size)result.append(refs);
+      }
+      appendSources();
+      }
+      renderCropGuide();
     }
-    if(scenario!==null){
+    async function runScenario(){
       const daytime=/(?:^|\s)(?:روز|day)(?:\s|$)/.test(query);
       const nighttime=/(?:^|\s)(?:شب|night)(?:\s|$)/.test(query);
       if(!scenario||matched.length>1||(matched.length&&daytime===nighttime)){
-        result.append(node("p",label("example")));return;
+        result.append(node("p",label("example")));return false;
       }
       const payload={...scenario,zone_id:"scenario",timestamp:new Date().toISOString()};
       if(matched.length){payload.crop=matched[0];payload.period=daytime?"day":"night";}
       try {
         report=await api.postJson("/climate/manual-reading",payload,t("invalid"));
-        if(ticket!==revision)return;
+        if(ticket!==revision)return false;
         r=report.reading;
         result.append(node("strong",label("hypothesis")));
         for(const key of ["air_temp_c","rh_percent","leaf_temp_c","air_vpd_kpa","leaf_vpd_kpa","dewpoint_c",margin])
           if(Number.isFinite(valueAt(report,key)))keys.add(key);
-      }catch{if(ticket===revision)result.append(node("p",t("invalid")));return;}
+      }catch{if(ticket===revision)result.append(node("p",t("invalid")));return false;}
+      return true;
+    }
+    if(scenario!==null){
+      if(!await runScenario())return;
     }else if(matched.length&&(matched.length!==1||matched[0]!==r?.crop))return;
     if(!r){details.hidden=true;brief.append(node("p",t("cloudNeedReading")));return;}
     const setup=scenario?{}:getContext(r.crop);
-    if(matched.length&&!selection&&!aliases.some(([pattern])=>pattern.test(query))&&!/توصیه|وضعیت|شرایط|فتوسنتز|فصل|زمست|تابست|رشد/.test(query)&&!scenario)return;
+    if(onlyNamesCrop({matched,selection,query,scenario}))return;
+    let auto=null;
+    async function presentBrief(){
     const needsExtra=!scenario&&(setup.latitude!=null||setup.curve||r.leaf_temp_c==null&&r.crop&&Number.isFinite(report.light_snapshot?.inside?.ppfd_umol_m2_s));
     const present=context=>{
       brief.replaceChildren();
       renderBrief({host:brief,report,query,context,options:setup,i18n,scenario,summary,day,bank});
     };
     details.open=false;
-    const auto=needsExtra?extra(r,setup,false):null;
+    auto=needsExtra?extra(r,setup,false):null;
     present(needsExtra?{pending:true}:{});
     if(auto){
       const context=await auto;
-      if(ticket!==revision)return;
+      if(ticket!==revision)return false;
       present(context);
     }
+      return true;
+    }
+    if(!await presentBrief())return;
     const rows=scenario?[]:seriesFor(report,day);
     if(setup.curve&&auto)result.append(node("p",t("targetSource")+" · "+setup.curve.reference));
     if(scenario && locale==="fa")for(const line of report.farmer_advice_fa??[])result.append(node("p",line));
+    function explainDiagnoses(){
     const expert=report.expert;
     const delta=report.decision_support?.inside_minus_outside_kpa;
     const diagnoses=expert?.diagnoses??[];
@@ -213,6 +240,7 @@ export function mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext
     const thermal=diagnoses.find(row=>row.metric==="air_temp_c");
     const wet=report.physics?.leaf_condensation_possible===true;
     const conflict=expert?.constraint_conflict===true;
+    function showDiagnosis(){
     if(wet)result.append(node("strong",label("wet")));
     if(conflict)result.append(node("p",label("conflict")));
     for(const d of diagnoses){
@@ -232,10 +260,18 @@ export function mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext
     if(Number.isFinite(delta))result.append(node("p","Δ e (in − out) · "+fmt(delta)+" kPa"));
     if(Number.isFinite(report.inside_minus_outside_co2_ppm))result.append(node("p","Δ CO₂ (in − out) · "+fmt(report.inside_minus_outside_co2_ppm)+" ppm"));
     if(/کربن|co[₂2]|فتوسنتز/.test(query))result.append(node("p",label("gas")));
+    function showSpectral(){
     for(const side of ["inside","outside"]){
       const light=report.light_snapshot?.[side];
       if(light?.method==="spectral_estimate")result.append(node("p",t(side==="inside"?"illuminance_lux":"outside_illuminance_lux")+" · "+t("lightSpectrum_"+light.spectrum)+" · PPFD ≈ "+fmt(light.ppfd_umol_m2_s)+" µmol m⁻² s⁻¹"));
     }
+    }
+    showSpectral();
+    }
+    showDiagnosis();
+    }
+    explainDiagnoses();
+    function collectKeys(){
     if(query&&/توصیه|وضعیت|چه کار|چیکار|چکار|فتوسنتز|بهره وری|رشد/.test(query))
       ["air_temp_c","rh_percent","leaf_vpd_kpa",margin,"co2_ppm","ppfd_umol_m2_s"].forEach(k=>keys.add(k));
     if(!selection){
@@ -244,14 +280,18 @@ export function mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext
       if(!query||/summary|خلاصه|وضعیت|همه|گزارش/.test(query)) for(const [key] of metrics)
         if(Number.isFinite(valueAt(report,key))) keys.add(key);
     }
+    }
+    collectKeys();
     if(!keys.size&&matched.length)return;
     if(!keys.size){if(!result.childElementCount)details.hidden=true;return;}
+    function renderMetrics(){
     if(!scenario)result.append(node("p",[r.zone_id,r.station_id,formatRecordedTimestamp(r.timestamp,locale)].filter(Boolean).join(" · ")));
     const frag=document.createDocumentFragment();
     for(const key of keys) {
       const current=valueAt(report,key);
       const side=key==="ppfd_umol_m2_s"?"inside":key==="outside_ppfd_umol_m2_s"?"outside":null;
       if(side&&report.light_snapshot?.[side]?.method==="spectral_estimate")continue;
+      function renderKey(){
       const unit=units.get(key);
       const block=node("section");
       block.append(node("strong",t(key)+" · "+fmt(current)+" "+unit));
@@ -263,6 +303,7 @@ export function mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext
           block.append(node("p",fmt(lo)+" – "+fmt(hi)+" kPa · Δ "+fmt(current-Math.max(lo,Math.min(hi,current)))+" kPa"));
       }
       const points=rows.map(([time,row])=>[time,valueAt(row,key)]).filter(([,v])=>Number.isFinite(v));
+      function appendStats(){
       if(points.length>1){
         const values=points.map(p=>p[1]);
         const min=Math.min(...values),max=Math.max(...values);
@@ -278,9 +319,15 @@ export function mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext
           else block.append(node("small",label("withheld")));
         }
       }
+      }
+      appendStats();
       frag.append(block);
+      }
+      renderKey();
     }
     result.append(frag);
+    }
+    renderMetrics();
   }
   function localize(){
     more.textContent=label("calculations");

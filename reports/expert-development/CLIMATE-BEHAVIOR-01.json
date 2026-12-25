@@ -1,0 +1,92 @@
+[
+  {
+    "temperature": 25.4,
+    "humidity": 59.8,
+    "findings": [
+      {
+        "code": "air_vpd",
+        "value": 1.304,
+        "unit": "kPa",
+        "interpretation_fa": "کسری فشار بخار هوا 1.30 کیلوپاسکال است."
+      },
+      {
+        "code": "condensation_margin",
+        "value": 6.98,
+        "unit": "C",
+        "interpretation_fa": "اختلاف دمای برگ و نقطه شبنم 6.98 درجه است.",
+        "recommendation_fa": "دمای برگ بالاتر از نقطه شبنم است."
+      },
+      {
+        "code": "cold_root_physiology",
+        "priority": 2,
+        "interpretation_fa": "دمای پایین ریشه میتواند جذب آب و عناصر را محدود کند.",
+        "recommendation_fa": "دمای ریشه به تدریج به 20 درجه نزدیک شود.",
+        "adjustment_c": 0.8
+      }
+    ]
+  },
+  {
+    "temperature": 25,
+    "humidity": 95,
+    "findings": [
+      {
+        "code": "air_vpd",
+        "value": 0.158,
+        "unit": "kPa",
+        "interpretation_fa": "کسری فشار بخار هوا 0.16 کیلوپاسکال است."
+      },
+      {
+        "code": "condensation_margin",
+        "value": -2.14,
+        "unit": "C",
+        "interpretation_fa": "اختلاف دمای برگ و نقطه شبنم -2.14 درجه است.",
+        "recommendation_fa": "شرایط مستعد تشکیل شبنم روی برگ است."
+      }
+    ]
+  },
+  {
+    "temperature": 30,
+    "humidity": 35,
+    "findings": [
+      {
+        "code": "air_vpd",
+        "value": 2.758,
+        "unit": "kPa",
+        "interpretation_fa": "کسری فشار بخار هوا 2.76 کیلوپاسکال است."
+      },
+      {
+        "code": "condensation_margin",
+        "value": 16.13,
+        "unit": "C",
+        "interpretation_fa": "اختلاف دمای برگ و نقطه شبنم 16.13 درجه است.",
+        "recommendation_fa": "دمای برگ بالاتر از نقطه شبنم است."
+      }
+    ]
+  },
+  {
+    "temperature": 24,
+    "humidity": 65,
+    "findings": [
+      {
+        "code": "air_vpd",
+        "value": 1.044,
+        "unit": "kPa",
+        "interpretation_fa": "کسری فشار بخار هوا 1.04 کیلوپاسکال است."
+      },
+      {
+        "code": "condensation_margin",
+        "value": 5.99,
+        "unit": "C",
+        "interpretation_fa": "اختلاف دمای برگ و نقطه شبنم 5.99 درجه است.",
+        "recommendation_fa": "دمای برگ بالاتر از نقطه شبنم است."
+      },
+      {
+        "code": "cold_root_physiology",
+        "priority": 2,
+        "interpretation_fa": "دمای پایین ریشه میتواند جذب آب و عناصر را محدود کند.",
+        "recommendation_fa": "دمای ریشه به تدریج به 20 درجه نزدیک شود.",
+        "adjustment_c": 5
+      }
+    ]
+  }
+]

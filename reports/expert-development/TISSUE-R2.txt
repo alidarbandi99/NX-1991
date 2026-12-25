@@ -1,0 +1,1 @@
+G17.1: Added Na/Cl/Si interpretation and element-specific advice; G17.2: Persian report connection, existing PDF text path preserved. Initial syntax error corrected. 55 reference profiles tested if confirmed by output; browser/PDF and physical removal not tested. Live ledger not accessed; local source only.

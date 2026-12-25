@@ -2603,13 +2603,6 @@
       "mode": "100644"
     },
     {
-      "original": "tests/frontend/soil_context.test.mjs",
-      "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/soil_context.test.mjs",
-      "sha": "d4f7b36c7b107371d4f1fe4c3fc62a7fb967d92b",
-      "mode": "100644",
-      "historical_sha": "f91b3e676b6ecae957a5573a438bc57a56052b8d"
-    },
-    {
       "original": "tests/frontend/soil_lab_samples.test.mjs",
       "archived": "reports/tests/archived-suite/soil/tests/frontend/soil_lab_samples.test.mjs",
       "sha": "4e0cc30ce97de163d823be9f669df671ebccfbcc",
@@ -2666,13 +2659,6 @@
       "archived": "reports/tests/archived-suite/shared-platform/tests/frontend/storage.test.mjs",
       "sha": "f66bab240c2a474dc8030282e96b06d3dd351e16",
       "mode": "100644"
-    },
-    {
-      "original": "tests/frontend/tissue_context.test.mjs",
-      "archived": "reports/tests/archived-suite/plant-tissue/tests/frontend/tissue_context.test.mjs",
-      "sha": "bc78a62e2f27561ecc1d82bfb305ff799d11f38d",
-      "mode": "100644",
-      "historical_sha": "362b3855e181e46d472a4e33d97c59d9a77b12a7"
     },
     {
       "original": "tests/frontend/tissue_history.test.mjs",

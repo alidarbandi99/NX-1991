@@ -1,6 +1,4 @@
 export default {
-  "nutrition.injectionExport": "Exportar volúmenes numéricos de concentrados (JSON)",
-  "nutrition.injectionExportNotice": "Solo vista numérica, sin autorización de aplicación ni operación.",
   "stock.role.fertilizer": "Fertilizante",
   "stock.role.micronutrient": "Micronutrientes dedicados",
   "stock.role.acid": "Ácido dedicado",

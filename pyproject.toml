@@ -34,12 +34,12 @@ horticalc-launcher = "horticalc.launcher:main"
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
 testpaths = ["tests"]
-norecursedirs = ["references"]
+norecursedirs = ["references", "reports", "node_modules", "build", "dist"]
 
 [tool.ruff]
 target-version = "py310"
 line-length = 120
-extend-exclude = ["_docs_backup", "build", "dist", "node_modules", "user", "src/horticalc/science_reference"]
+extend-exclude = ["_docs_backup", "build", "dist", "node_modules", "user", "src/horticalc/climate"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -57,13 +57,17 @@ where = ["src", "."]
 include = ["horticalc", "horticalc.*", "api", "api.*"]
 
 [tool.setuptools.package-data]
+"horticalc.climate.private_expert" = ["*.json", "*.md"]
+"horticalc.water_lab.private_expert" = ["*.json", "*.md"]
+"horticalc.soil.private_expert" = ["*.json", "*.md"]
+"horticalc.tissue.private_expert" = ["*.json", "*.md"]
 "horticalc.nutrition" = ["*.json"]
 "horticalc.industrial" = ["*.json"]
 "horticalc.tissue" = ["*.json"]
 "horticalc.soil" = ["*.json"]
 
 "horticalc.water_lab" = ["*.json"]
-"horticalc.science_reference.climate_core" = ["*.json"]
+"horticalc.climate" = ["*.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "horticalc.__version__"}

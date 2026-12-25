@@ -1,0 +1,5 @@
+Incremental evidence-screening release, not complete seven-layer architecture.
+Climate engine unchanged from V8.42; 1000 equation cases added.
+Water: 1000 balanced synthetic ion panels; soil: 1000 base saturation cases (not full report); tissue: 1000 pepper nitrogen cases. These are parameter sweeps, not 4000 independent agronomic validation cases.
+Water, soil, tissue local evidence output added. PDF/UI integration, fuzzy calibration, causal graph, external scientific validation and full regression remain pending.
+86 selected regression tests passed. Nutrition and industrial sources unchanged.

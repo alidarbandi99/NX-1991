@@ -1,8 +1,0 @@
-{
-  "name": "agrinest-climate",
-  "private": true,
-  "dependencies": {
-    "@noble/hashes": "1.8.0",
-    "@wllama/wllama": "2.3.7"
-  }
-}

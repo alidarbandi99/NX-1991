@@ -19,14 +19,6 @@
   box-shadow: var(--app-surface-shadow);
 }
 
-#fertilizerEditorTable tbody tr:nth-child(odd) td:nth-child(-n + 4) {
-  background: var(--app-table-row-odd);
-}
-
-#fertilizerEditorTable tbody tr:nth-child(even) td:nth-child(-n + 4) {
-  background: var(--app-table-row-even);
-}
-
 .water-controls,
 .solver-results,
 .solver-lower-grid {

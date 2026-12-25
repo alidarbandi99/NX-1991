@@ -304,10 +304,7 @@
 #mobileAtlas .tone-blue{--tone:var(--ag-blue)}
 
 #mobileAtlas .atlas-tone{
-  color:var(--tone,var(--ag-text));
   border:1px solid color-mix(in srgb,var(--tone,var(--ag-atlas)) var(--ag-card-border-tint),var(--ag-border));
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tone,var(--ag-atlas)) var(--ag-card-tint),var(--ag-surface)),var(--ag-background) 85%);
-  box-shadow:none;
   border-radius:12px;
   font-weight:var(--ag-type-weight-700);
   display:flex;
@@ -316,6 +313,9 @@
   gap:6px;
   padding:6px;
   min-height:44px;
+  background:var(--ag-surface);
+  box-shadow:none;
+  color:var(--ag-text);
 }
 
 #mobileAtlas .atlas-tone .dash-icon{
@@ -323,6 +323,7 @@
   width:21px;
   height:21px;
   stroke:currentcolor;
+  color:var(--tone,var(--ag-atlas));
 }
 
 #mobileAtlas .atlas-hero{
@@ -732,21 +733,14 @@
   height:92px;
 }
 
-#mobileAtlas .atlas-science-links{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:6px;
-  margin-top:8px;
-}
-
 #mobileAtlas .atlas-science-links button{
-  min-height:80px;
   flex-direction:column;
-  padding:5px 3px;
-  gap:3px;
   text-align:center;
   font-size:var(--ag-type-size-11px);
   overflow-wrap:anywhere;
+  min-height:60px;
+  padding:5px;
+  gap:3px;
 }
 #mobileAtlas .atlas-science-links small{font-size:var(--ag-type-size-10px)}
 
@@ -1458,34 +1452,49 @@ html[data-ui-layout="mobile"] #mobileAtlas #landCrop-bank {
 
 /* Atlas owns the accent alias; palette and semantic colours remain shared. */
 #mobileAtlas .atlas-picking:not(.atlas-expanded){height:clamp(400px,64dvh,520px)}
+
 #mobileAtlas .atlas-location-picker:not([hidden]) {
   grid-template-rows:auto minmax(100px,1fr) auto auto auto;
 }
+
 #mobileAtlas .atlas-expanded .atlas-location-picker:not([hidden]){
   grid-template-rows:auto auto minmax(100px,1fr) auto auto auto;
 }
+
 #mobileAtlas .atlas-location-picker>.mobile-atlas-map-tools{
   position:static;display:grid;grid-template-rows:none;
   grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:4px;
   background:var(--ag-surface);visibility:visible;
 }
+
 #mobileAtlas .atlas-location-picker>.mobile-atlas-map-tools .dash-icon-button{
   width:100%;min-width:0;background:var(--ag-surface);
   color:var(--ag-atlas);box-shadow:none;
 }
+
 #mobileAtlas .atlas-location-picker>.atlas-map-footer{
   position:static;justify-content:center;padding:3px;background:var(--ag-surface);
 }
-#mobileAtlas .atlas-location-picker>.atlas-map-footer button{flex:1;min-width:0}
-#mobileAtlas .atlas-tone{background:var(--ag-surface);box-shadow:none;color:var(--ag-text)}
-#mobileAtlas .atlas-tone .dash-icon{color:var(--tone,var(--ag-atlas))}
+
+#mobileAtlas .atlas-location-picker>.atlas-map-footer button{
+  flex:1;
+  min-width:0;
+}
+
 #mobileAtlas :is(.atlas-add,[data-atlas-target="add"],.atlas-analyze-all,.atlas-map-tabs button[aria-pressed="true"],#atlasHD[aria-pressed="true"]){
   background:color-mix(in srgb,var(--ag-atlas) 25%,var(--ag-surface));
   color:var(--ag-text);border-color:var(--ag-atlas);box-shadow:none;
 }
-#mobileAtlas .atlas-science-links{grid-template-columns:repeat(3,minmax(0,1fr))}
-#mobileAtlas .atlas-science-links button{min-height:60px;padding:5px;gap:3px}
+
+#mobileAtlas .atlas-science-links{
+  display:grid;
+  gap:6px;
+  margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr));}
 #mobileAtlas .atlas-science-links button b{font-size:var(--ag-type-size-12px)}
+
 #mobileAtlas .atlas-location-actions button:disabled,
-#mobileAtlas .atlas-tone:disabled{opacity:.45;cursor:not-allowed}
+#mobileAtlas .atlas-tone:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
 #mobileAtlas .atlas-location-picker [hidden]{display:none}

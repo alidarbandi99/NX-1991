@@ -1,0 +1,1 @@
+CL075: conditional physical alternatives, engineering comparison, same-day journal trends, Persian topic dialogue API and report UI, decision review. Smoke and syntax checks only. No calibrated forecast, unrestricted dialogue, APK or PDF visual validation. Other domains unchanged.

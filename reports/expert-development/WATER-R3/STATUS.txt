@@ -1,0 +1,7 @@
+Version 8.33 WATER-R3
+Base 81fc9860113060d2ba25a3de94022e328ad4dc8e
+Date 2026-12-25T14:46:47+03:30
+Python 3.14.11
+Changed src/horticalc/water_lab/narrative.py
+Targeted checks and 191 regression tests passed; see raw logs and XML.
+No thresholds changed. PDF, browser, APK, field acceptance not run.

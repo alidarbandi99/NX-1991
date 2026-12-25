@@ -1,0 +1,29 @@
+{
+  "version": "8.45-foundation",
+  "rules": [
+    {
+      "key": "combined_review",
+      "requires": [
+        "physical_restriction",
+        "fertility_restriction"
+      ],
+      "conclusion": "combined_soil_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
+    }
+  ],
+  "edges": [
+    {
+      "from": "combined_soil_review",
+      "to": "root_access_limitation_hypothesis",
+      "source": "conditional engineering hypothesis; soil_threshold_bank.json"
+    }
+  ],
+  "actions": [
+    {
+      "key": "review_combined",
+      "requires": "combined_soil_review",
+      "priority": 2,
+      "text_fa": "محدودیت فیزیکی و حاصلخیزی جداگانه بررسی شوند."
+    }
+  ]
+}

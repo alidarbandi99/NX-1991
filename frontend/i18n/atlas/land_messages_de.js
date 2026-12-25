@@ -47,7 +47,7 @@ export default {
     "land.atlasWater": "Wasser",
     "land.atlasSoil": "Boden",
     "land.atlasTissue": "Gewebe",
-    "land.atlasClimate": "Klima",
+    "land.atlasClimate": "Klima und Physiologie",
     "land.notice": "Online-Anfragen senden Koordinaten an den ausgewählten öffentlichen Anbieter. Fortfahren?",
     "land.scope": "SoilGrids ist eine 250-m-Schätzung, kein Laborwert. Sentinel-Bewölkung gilt für die gesamte Szene.",
     "land.west": "Westlicher Längengrad",

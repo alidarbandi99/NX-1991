@@ -11,6 +11,7 @@ export function diagnosticWarningLines(result, t, formatNutrient, { farmerReport
   if (!feasibility) return [];
   const lines = [];
   const minimax = result?.nutrient_diagnostics?.relative_minimax;
+  function addMinimaxLines(){
   if (minimax) {
     for (const stage of minimax.stages || []) {
       lines.push(t("solver.minimax.stage", {
@@ -22,11 +23,14 @@ export function diagnosticWarningLines(result, t, formatNutrient, { farmerReport
       if (amount > 1e-7) lines.push(t("solver.minimax.addedExcess", { element, amount: formatNutrient(amount) }));
     }
   }
+  }
+  addMinimaxLines();
   for (const [name, item] of Object.entries(result?.nutrient_diagnostics?.material_quality || {})) {
     if (item.status !== "identity_compatible") lines.push(`${name}: ${materialQualityLabel(t, item.status)}`);
   }
   const manual = result?.nutrient_diagnostics?.manual_nutrient_limits;
   lines.push(...scientificDraftWarnings(result.nutrient_diagnostics, t, farmerReport));
+  function addManualLimitLines(){
   const declaredReview = Object.entries(feasibility.constraint_checks || {}).filter(([, check]) => check.basis === "declared");
   for (const [element, check] of declaredReview) {
     lines.push(t("solver.diagnostic.manualLimitDetails", {
@@ -41,12 +45,15 @@ export function diagnosticWarningLines(result, t, formatNutrient, { farmerReport
       amount: formatNutrient(row.delta_mg_per_l),
     }));
   }
+  }
+  addManualLimitLines();
   if (["infeasible", "undetermined", "undetermined_missing_water"].includes(feasibility.status)) {
     lines.push(t(`solver.diagnostic.${feasibility.status}`));
   }
   if (feasibility.conflicting_constraints?.length) {
     lines.push(t("solver.diagnostic.conflict") + " · " + feasibility.conflicting_constraints.join(" / "));
   }
+  function addWarningLines(){
   for (const warning of feasibility.warnings || []) {
     if (warning.code === "targets_incompatible") continue;
     lines.push(t(`solver.diagnostic.${warning.code}`, {
@@ -55,5 +62,7 @@ export function diagnosticWarningLines(result, t, formatNutrient, { farmerReport
 
     }));
   }
+  }
+  addWarningLines();
   return lines;
 }

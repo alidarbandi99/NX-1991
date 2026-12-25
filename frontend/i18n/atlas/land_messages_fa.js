@@ -47,7 +47,7 @@ export default {
     "land.atlasWater": "آب",
     "land.atlasSoil": "خاک",
     "land.atlasTissue": "بافت گیاهی",
-    "land.atlasClimate": "اقلیم",
+    "land.atlasClimate": "اقلیم و فیزیولوژی",
     "land.notice": "درخواست آنلاین مختصات محدوده را به سرویس عمومی انتخاب‌شده ارسال می‌کند. ادامه می‌دهید؟",
     "land.scope": "SoilGrids برآورد ۲۵۰ متری است، نه آزمایشگاه خاک. درصد ابر Sentinel مربوط به کل تصویر است؛ از آن NDVI مزرعه یا سلامت گیاه استنباط نمی‌شود..",
     "land.west": "طول جغرافیایی غرب",

@@ -81,6 +81,7 @@ export async function makeTextPagesPdf(text,rtl,content,locale=getLocale()) {
       y+=12;band(para.heading);continue;
     }
     if(para.meta) {
+      async function renderMeta(){
       const col=(width-2*margin-20)/2;
       for(let i=0;i<para.meta.length;i+=2){
         const pair=para.meta.slice(i,i+2).map(([label,value])=>wrapParagraph(ctx,label+": "+value,col-12));
@@ -89,9 +90,12 @@ export async function makeTextPagesPdf(text,rtl,content,locale=getLocale()) {
         pair.forEach((lines,j)=>lines.forEach((line,k)=>ctx.fillText(line,rtl?width-margin-j*(col+20):margin+j*(col+20),y+k*lineHeight,col-12)));
         y+=count*lineHeight;
       }
+      }
+      await renderMeta();
       continue;
     }
     if(para.ratios) {
+      async function renderRatios(){
       const scale = alignmentScale(para.ratios);
       const left=margin+170, span=width-2*margin-340;
       for(const r of para.ratios){
@@ -108,7 +112,10 @@ export async function makeTextPagesPdf(text,rtl,content,locale=getLocale()) {
         const marker = left + span * (rtl ? 1 - scale.target : scale.target);
         ctx.strokeStyle=colors.text;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(marker,y-26);ctx.lineTo(marker,y);ctx.stroke();ctx.setLineDash([]);
         ctx.textAlign=rtl?"right":"left";y+=lineHeight;
-      }continue;
+      }
+      }
+      await renderRatios();
+      continue;
     }
     if(para.cells) {
       if(para.cells.length>2){

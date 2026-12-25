@@ -26,7 +26,7 @@
 
 /* Persian text keeps its own reading order without reversing any layout.
    Explicit scientific/machine directions have priority. */
-:is([data-i18n], h1, h2, h3, h4, p, legend, label, button, span, small, dt, dd, th, td, strong, summary, option):lang(fa):not(:has(*)):not([dir]):not([dir="rtl"] *) {
+:is([data-i18n], h1, h2, h3, h4, p, legend, label, button, span, small, dt, dd, th, td, strong, summary, option):lang(fa):not(:has(*), [dir], [dir="rtl"] *) {
   unicode-bidi: plaintext;
 }
 

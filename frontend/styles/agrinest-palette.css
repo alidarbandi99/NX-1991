@@ -23,7 +23,6 @@
   --ag-swatch-e5eee1: #e5eee1;
   --ag-swatch-e6f0f4: #e6f0f4;
   --ag-swatch-e7f0ef: #e7f0ef;
-
   --ag-swatch-061313: #061313;
   --ag-swatch-069e12: #069e12;
   --ag-swatch-08a19b: #08a19b;
@@ -75,7 +74,6 @@
   --ag-swatch-ffca08: #ffca08;
   --ag-swatch-ffd251: #ffd251;
   --ag-swatch-ffda69: #ffda69;
-
   --ag-type-caption-compact: clamp(0.59rem, min(2.65vw, 1.65dvh), 0.86rem);
   --ag-type-caption-portrait: clamp(0.7rem, 3.1vw, 0.95rem);
   --ag-type-caption-expanded: clamp(0.72rem, 3.15vw, 0.96rem);
@@ -293,15 +291,20 @@
   --ag-brand-leaf-base: #249d36;
   --ag-brand-leaf-tip: #47b72e;
   --ag-green: #8FBEA9;
+  --ag-green-soft: #8FBEA9;
+  --ag-green-bright: #8DEB55;
   --ag-cyan: #81B4C9;
   --ag-cyan-soft-accent: #87B7CB;
   --ag-violet: #B5AACD;
   --ag-amber: #DDB580;
+  --ag-amber-bright: #F2B563;
   --ag-blue: #93B4D3;
   --ag-danger: #E79391;
+  --ag-danger-bright: #F47D7D;
   --ag-input: #14212A;
   --ag-green-active: #A1CDB9;
   --ag-gold: #D9BC85;
+
   /* Non-semantic module accents: navigation identity, never safety state. */
   --ag-accent-sage: #A0BDA1;
   --ag-accent-earth: #C9A88E;
@@ -311,12 +314,11 @@
   --ag-accent-slate: #B9C6D1;
   --ag-accent-aqua: #8DB9C6;
   --ag-accent-sun: #D7BF89;
-
-
   --ag-surface-soft: color-mix(in srgb, var(--ag-surface) 75%, var(--ag-background));
   --ag-active: color-mix(in srgb, var(--ag-green) 15%, var(--ag-surface));
   --ag-focus: var(--ag-cyan);
   --ag-danger-strong: #E66C78;
+  --ag-danger-strong-bright: #FF4D5E;
   --ag-danger-deep: #A91229;
   --ag-danger-soft: color-mix(in srgb, var(--ag-danger) 16%, var(--ag-surface));
   --ag-danger-panel: color-mix(in srgb, var(--ag-danger) 10%, var(--ag-background));

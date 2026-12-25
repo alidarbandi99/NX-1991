@@ -3,11 +3,11 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 from api.nutrition.preparation_payload_v1 import StockPlanRequest, StockPlanResponse
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
-from horticalc.nutrition.stock_models import StockWater, TemperatureRange
 from horticalc.nutrition.stock_acid import IrrigationAcidAdvice, WaterAcidAdvice
+from horticalc.nutrition.stock_models import StockWater, TemperatureRange
 from horticalc.nutrition.stock_preparation_evidence import review_batch_observations
 
 

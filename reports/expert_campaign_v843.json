@@ -1,0 +1,22 @@
+{
+  "climate": {
+    "passed": 1000,
+    "failed": 0,
+    "examples": []
+  },
+  "water": {
+    "passed": 1000,
+    "failed": 0,
+    "examples": []
+  },
+  "soil": {
+    "passed": 1000,
+    "failed": 0,
+    "examples": []
+  },
+  "tissue": {
+    "passed": 1000,
+    "failed": 0,
+    "examples": []
+  }
+}
