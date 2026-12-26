@@ -43,7 +43,7 @@ def complete(provider, instructions, data):
         body['reasoning_effort'] = 'low'
     try:
         req = Request(endpoint, data=json.dumps(body).encode(), headers=headers)
-        with build_opener(*handlers).open(req, timeout=40) as response:
+        with build_opener(*handlers).open(req, timeout=150 if provider == 'local' else 40) as response:
             raw = response.read(262145)
         if len(raw) > 262144:
             return None
