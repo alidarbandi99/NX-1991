@@ -1,5 +1,5 @@
 {
-  "version": "8.45-foundation",
+  "version": "private-7.2-soil",
   "rules": [
     {
       "key": "combined_review",
@@ -9,6 +9,96 @@
       ],
       "conclusion": "combined_soil_review",
       "source": "existing domain evidence; soil_threshold_bank.json"
+    },
+    {
+      "key": "quality",
+      "requires": [
+        "quality_issue"
+      ],
+      "conclusion": "quality_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
+    },
+    {
+      "key": "precision",
+      "requires": [
+        "boundary_overlap"
+      ],
+      "conclusion": "precision_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
+    },
+    {
+      "key": "coverage",
+      "requires": [
+        "incomplete"
+      ],
+      "conclusion": "coverage_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
+    },
+    {
+      "key": "root",
+      "requires": [
+        "physical_restriction"
+      ],
+      "conclusion": "root_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
+    },
+    {
+      "key": "hazard",
+      "requires": [
+        "fertility_restriction"
+      ],
+      "conclusion": "hazard_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
+    },
+    {
+      "key": "salt",
+      "requires": [
+        "saline"
+      ],
+      "conclusion": "salt_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
+    },
+    {
+      "key": "nutrients",
+      "requires": [
+        "low_element"
+      ],
+      "conclusion": "nutrients_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
+    },
+    {
+      "key": "mixed",
+      "requires": [
+        "salt_review",
+        "nutrients_review"
+      ],
+      "conclusion": "mixed_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
+    },
+    {
+      "key": "uptake",
+      "requires": [
+        "root_review",
+        "nutrients_review"
+      ],
+      "conclusion": "uptake_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
+    },
+    {
+      "key": "depth",
+      "requires": [
+        "outside_root"
+      ],
+      "conclusion": "depth_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
+    },
+    {
+      "key": "high",
+      "requires": [
+        "excess_element"
+      ],
+      "conclusion": "high_review",
+      "source": "existing domain evidence; soil_threshold_bank.json"
     }
   ],
   "edges": [
@@ -16,6 +106,114 @@
       "from": "combined_soil_review",
       "to": "root_access_limitation_hypothesis",
       "source": "conditional engineering hypothesis; soil_threshold_bank.json"
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "quality_issue",
+      "to": "quality_review",
+      "requires": [
+        "quality_issue"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "boundary_overlap",
+      "to": "precision_review",
+      "requires": [
+        "boundary_overlap"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "incomplete",
+      "to": "coverage_review",
+      "requires": [
+        "incomplete"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "physical_restriction",
+      "to": "root_review",
+      "requires": [
+        "physical_restriction"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "fertility_restriction",
+      "to": "hazard_review",
+      "requires": [
+        "fertility_restriction"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "saline",
+      "to": "salt_review",
+      "requires": [
+        "saline"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "low_element",
+      "to": "nutrients_review",
+      "requires": [
+        "low_element"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "salt_review",
+      "to": "mixed_review",
+      "requires": [
+        "salt_review",
+        "nutrients_review"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "nutrients_review",
+      "to": "mixed_review",
+      "requires": [
+        "salt_review",
+        "nutrients_review"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "root_review",
+      "to": "uptake_review",
+      "requires": [
+        "root_review",
+        "nutrients_review"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "nutrients_review",
+      "to": "uptake_review",
+      "requires": [
+        "root_review",
+        "nutrients_review"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "outside_root",
+      "to": "depth_review",
+      "requires": [
+        "outside_root"
+      ]
+    },
+    {
+      "source": "existing domain evidence; soil_threshold_bank.json",
+      "from": "excess_element",
+      "to": "high_review",
+      "requires": [
+        "excess_element"
+      ]
     }
   ],
   "actions": [
@@ -23,7 +221,180 @@
       "key": "review_combined",
       "requires": "combined_soil_review",
       "priority": 2,
-      "text_fa": "محدودیت فیزیکی و حاصلخیزی جداگانه بررسی شوند."
+      "text_fa": "محدودیت فیزیکی و حاصلخیزی جداگانه بررسی شوند.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "combined_review"
+      ],
+      "automatic_execution": false,
+      "consequence_fa": "تغییر یک عامل به تنهایی ممکن است محدودیت دوم را باقی بگذارد."
+    },
+    {
+      "key": "quality",
+      "requires": "quality_review",
+      "priority": 1,
+      "text_fa": "اعتبار داده و روش آزمایش را پیش از تصمیم بررسی کنید.",
+      "consequence_fa": "تکرار سنجش می‌تواند طبقه‌بندی را عوض کند.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "quality"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": true
+    },
+    {
+      "key": "precision",
+      "requires": "precision_review",
+      "priority": 1,
+      "text_fa": "بازه خطا با مرز طبقه‌بندی هم‌پوشانی دارد.",
+      "consequence_fa": "تغییر کوچک نتیجه ممکن است فقط ناشی از خطای اندازه‌گیری باشد.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "precision"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": true
+    },
+    {
+      "key": "coverage",
+      "requires": "coverage_review",
+      "priority": 5,
+      "text_fa": "شاخص‌های ناموجود را تکمیل کنید.",
+      "consequence_fa": "فقدان اندازه‌گیری معادل صفر نیست.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "coverage"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "root",
+      "requires": "root_review",
+      "priority": 2,
+      "text_fa": "مقاومت نفوذ با رطوبت و عمق واقعی ریشه تطبیق داده شود.",
+      "consequence_fa": "محدودیت دسترسی ریشه می‌تواند با کفایت شیمیایی هم‌زمان باشد.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "root"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "hazard",
+      "requires": "hazard_review",
+      "priority": 1,
+      "text_fa": "ریسک شیمیایی را با روش معتبر و نمونه تکراری بررسی کنید.",
+      "consequence_fa": "میانگین عناصر، هشدار یک عنصر را خنثی نمی‌کند.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "hazard"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": true
+    },
+    {
+      "key": "salt",
+      "requires": "salt_review",
+      "priority": 2,
+      "text_fa": "شوری عصاره را با روش استخراج و عمق نمونه بررسی کنید.",
+      "consequence_fa": "تغییر روش استخراج می‌تواند روند ظاهری ایجاد کند.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "salt"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "nutrients",
+      "requires": "nutrients_review",
+      "priority": 3,
+      "text_fa": "کمبود نسبت به مرجع روش‌مند، نیازمند بررسی دسترسی ریشه است.",
+      "consequence_fa": "تغییر غلظت آزمون به تنهایی مقدار مصرف کود را تعیین نمی‌کند.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "nutrients"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "mixed",
+      "requires": "mixed_review",
+      "priority": 2,
+      "text_fa": "شوری و افت عنصر هم‌زمان‌اند. محدودیت جذب و عرضه را جدا بررسی کنید.",
+      "consequence_fa": "افزایش بار نمک می‌تواند محدودیت شوری را تشدید کند.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "mixed"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "uptake",
+      "requires": "uptake_review",
+      "priority": 2,
+      "text_fa": "عمق لایه مقاوم را با محل نمونه کم‌مقدار تطبیق دهید.",
+      "consequence_fa": "اصلاح شیمیایی به تنهایی محدودیت فیزیکی را رفع نمی‌کند.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "uptake"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "depth",
+      "requires": "depth_review",
+      "priority": 1,
+      "text_fa": "عمق نمونه با محدوده ریشه هم‌پوشانی ندارد.",
+      "consequence_fa": "نتیجه این لایه را به ناحیه فعال ریشه تعمیم ندهید.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "depth"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": true
+    },
+    {
+      "key": "high",
+      "requires": "high_review",
+      "priority": 3,
+      "text_fa": "عناصر بالاتر از مرجع را از نظر تجمع بررسی کنید.",
+      "consequence_fa": "افزایش تأمین همه عناصر ممکن است بیشبود را بیشتر کند.",
+      "source_refs": [
+        "existing domain evidence; soil_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "high"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
     }
   ]
 }

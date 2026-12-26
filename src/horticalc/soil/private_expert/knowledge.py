@@ -9,4 +9,8 @@ def load():
         if r['key'] in ids or not r['requires'] or not r['source'] or not r['conclusion']:
             raise ValueError('invalid rule')
         ids.add(r['key'])
+    from .knowledge_validation import validate_bank
+    issues = validate_bank(bank)
+    if issues:
+        raise ValueError('Invalid private knowledge bank: ' + '; '.join(issues))
     return bank

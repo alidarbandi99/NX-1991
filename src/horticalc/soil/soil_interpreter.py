@@ -1227,11 +1227,12 @@ def diagnose_manual(report):
 
     fertility = fertility_screen(lab_report["rows"])
     physical = physical_screen(rows, depth, metadata, metrics)
+    from .private_expert.analysis import assess
     return {
         "mineral_inventory": mineral_inventory(rows, depth, metadata),
         "fertility_screen": fertility,
         "physical_screen": physical,
-        "private_expert": run_private({"physical_restriction": True if physical.get("compaction")=="high_restriction_risk" else None, "fertility_restriction": True if fertility.get("hazard") else None}),
+        "private_expert": assess(lab_report["rows"],physical,fertility,report),
         "specialist_evidence": soil_evidence(metrics, physical, fertility),
         "laboratory_report": lab_report,
         "metal_assessments": metal_assessments,
@@ -1261,5 +1262,3 @@ def diagnose_manual(report):
 
 
 from .specialist_evidence import soil_evidence
-
-from .private_expert import run as run_private

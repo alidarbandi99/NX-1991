@@ -1,3 +1,4 @@
+import { expertPanel } from "./private_expert.js";
 import { bindCopyButton } from "../notifications.js";
 import { workspaceRoutes } from "./routes.js";
 import "../../i18n/soil/i18n_register.js";
@@ -120,6 +121,7 @@ function mountSoilWorkspace({ api, i18n, onSoilNavigate, onSoilBack }) {
     ];
     renderSoilDocument(q("soilResult"), report, { fields, i18n, t, fa, displayNumber,
       name: key => soilRows.get(key)?.spec.name_en || key });
+    expertPanel(q("soilResult"),report.private_expert,{data:soilInput},api,i18n.getLocale());
     sampleExport.disabled = copyButton.disabled = saveText.disabled = printDocument.disabled = false;
     q("soilReportPdf").disabled = false;
     refreshMobile();

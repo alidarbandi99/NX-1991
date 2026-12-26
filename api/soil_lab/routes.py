@@ -4,6 +4,7 @@
 from typing import Any
 
 from fastapi import APIRouter
+from pydantic import Field
 from pydantic import BaseModel, ConfigDict
 
 from api.response_fields import request_input_errors
@@ -69,3 +70,31 @@ def soil_test(payload: SoilPayload) -> dict:
         result["report_en"] = english_report(result)
         return result
 
+
+
+class ExpertQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sample: SoilPayload
+    question: str = Field(min_length=1,max_length=1000)
+    session: dict | None = None
+    previous: SoilPayload | None = None
+    scenario: SoilPayload | None = None
+    errors: dict[str, float] | None = None
+
+
+@router.post("/soil-test/expert-question")
+def expert_question(payload: ExpertQuestion) -> dict:
+    from horticalc.soil.private_expert.dialogue import respond
+    from horticalc.soil.private_expert.analysis import assess
+    with request_input_errors():
+        def review(sample, errors=None):
+            if sample is None:
+                return None
+            outcome = soil_test(sample)
+            if not errors:
+                return outcome["private_expert"]
+            if errors.keys()-outcome["private_expert"]["evidence"].keys():
+                raise ValueError("Unknown metric in error bounds")
+            return assess(outcome["laboratory_report"]["rows"],outcome["physical_screen"],outcome["fertility_screen"],sample.data,errors)
+        return respond(payload.question,review(payload.sample,payload.errors),payload.session,
+                       review(payload.previous),review(payload.scenario))
