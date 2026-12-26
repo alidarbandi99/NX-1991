@@ -1,5 +1,6 @@
 """Per-trajectory state. All pools in grams carbon per plant, time in seconds."""
-from math import exp
+from math import exp, isfinite
+from copy import copy
 from .canopy_physiology import absorbed_flux
 from .mesophyll_science import documented_gm
 from .physiological_memory import advance
@@ -25,13 +26,13 @@ class PlantFeedback:
             self.starch = pool.get("starch_g_c",self.starch)
             self.sugar = pool.get("sugar_g_c",self.sugar)
 
-    def before(self, p, f, dt):
+    def before(self, p, f, dt, *, sugar=None, area_gain=None):
         q, forcing = dict(p), dict(f)
         gm = documented_gm(self.data)
         if isinstance(gm,(float,int)) and not isinstance(gm,bool) and gm>0:
             q.setdefault("gm",gm)
         # Resolve changing leaf area and radiation basis before damage kinetics.
-        q["leaf_area_m2_plant"] += self.area_gain
+        q["leaf_area_m2_plant"] += self.area_gain if area_gain is None else area_gain
         lai = self.data.get("leaf_area_index")
         if lai and p.get("extinction_k") and self.data.get("radiation_basis")=="above_canopy":
             lai *= q["leaf_area_m2_plant"]/p["leaf_area_m2_plant"]
@@ -60,8 +61,8 @@ class PlantFeedback:
         if root is None:
             root = self.data.get("rootzone_temp_c")
         root_factor = 1.
-        if root is not None and p.get("root_width_c"):
-            root_factor = max(.1,exp(-((root-p.get("root_optimum_c",24))/p["root_width_c"])**2))
+        if root is not None and p.get("root_width_c") and p.get("root_optimum_c") is not None:
+            root_factor = exp(-((root-p["root_optimum_c"])/p["root_width_c"])**2)
             q["hydraulic_k"] = [v*root_factor for v in p["hydraulic_k"]]
         if p.get("memory_tau_s"):
             q["_prior_stress"] = self.stress
@@ -73,7 +74,7 @@ class PlantFeedback:
         if half is not None and floor is not None and p.get("tpu") is not None:
             if not (half>0 and 0<floor<=1):
                 raise ValueError("invalid sink feedback calibration")
-            sink_factor = floor+(1-floor)*half/(half+self.sugar)
+            sink_factor = floor+(1-floor)*half/(half+(self.sugar if sugar is None else sugar))
             q["tpu"] *= sink_factor
         forcing["heat_transfer_w_m2_k"] *= p.get("heat_scale",1)
         forcing["gbw"] *= p.get("boundary_scale",1)
@@ -113,3 +114,38 @@ class PlantFeedback:
         row.update(area_gain_m2=self.area_gain,reserve=reserve,allocation=split,growth_g_c=self.growth,
                    unpaid_respiration_g_c=max(0,-net*dt-reserve["consumed_g_c"]),
                    fruit_growth_g_c=growth*fruit/(veg+fruit) if veg+fruit else 0)
+
+
+    def solve_step(self, solver, old, gs, p, f, dt):
+        """Implicit midpoint of carbon pools and growing leaf area.
+
+        Each iteration is a new candidate from the unchanged prior state.
+        Only an accepted candidate advances the trajectory.
+        """
+        sugar, area = self.sugar, self.area_gain
+        coupled = bool(p.get("leaf_expansion_m2_g_c") or (
+            p.get("sink_feedback_half_saturation_g_c") and
+            p.get("sink_feedback_min_fraction") is not None and p.get("tpu") is not None))
+        residual = {}
+        for iteration in range(1, 33):
+            q, forcing, state = self.before(p, f, dt, sugar=sugar, area_gain=area)
+            row = solver(old, gs, forcing, q, dt)
+            candidate = copy(self)
+            candidate.commit(row, q, state, dt)
+            reserve = row.get("reserve")
+            if reserve and (not isfinite(reserve["mass_residual_g_c"]) or
+                            abs(reserve["mass_residual_g_c"]) > 1e-8 * max(1., self.sugar+self.starch+reserve["produced_g_c"])):
+                raise ArithmeticError("carbon pool conservation failure")
+            target_sugar = (self.sugar + candidate.sugar)/2
+            target_area = (self.area_gain + candidate.area_gain)/2
+            residual = {"sugar_g_c": target_sugar-sugar, "leaf_area_m2": target_area-area}
+            if not coupled or (abs(residual["sugar_g_c"]) <= 1e-7*max(1.,abs(target_sugar)) and
+                               abs(residual["leaf_area_m2"]) <= 1e-8*max(1.,abs(target_area))):
+                self.__dict__.update(candidate.__dict__)
+                row["feedback_iterations"] = iteration
+                row["feedback_residual"] = residual
+                row["feedback_solver"] = "implicit_midpoint" if coupled else "sequential"
+                return row
+            sugar += residual["sugar_g_c"]*.5
+            area += residual["leaf_area_m2"]*.5
+        raise ArithmeticError("carbon-growth feedback did not converge")

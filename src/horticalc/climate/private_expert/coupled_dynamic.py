@@ -568,9 +568,7 @@ def _solve_dynamic(data):
 
         for j in range(n):
             try:
-                trial_p, trial_f, next_state = feedback.before(p,f,dt)
-                s = one_step(old,gs,trial_f,trial_p,dt)
-                feedback.commit(s,trial_p,next_state,dt)
+                s = feedback.solve_step(one_step,old,gs,p,f,dt)
             except (
                 ArithmeticError,
                 ValueError,
@@ -671,6 +669,8 @@ def _solve_dynamic(data):
                 (uptake_total-water_total),
             "final_psi_mpa":old,
             "final_gs":gs,
+            "carbon_pool_balance_residual_g_c": sum(r["reserve"]["mass_residual_g_c"] for r in rows if r.get("reserve")) if any(r.get("reserve") for r in rows) else None,
+            "feedback_max_iterations": max(r.get("feedback_iterations",1) for r in rows),
         } if rows else None,
     }
 
@@ -1129,3 +1129,4 @@ def answer(question,result):
             lines.extend(text.splitlines())
 
     return chr(10).join(dict.fromkeys(lines)) or None
+
