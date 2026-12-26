@@ -2,6 +2,7 @@
 import re
 from datetime import datetime, timezone
 
+from .dialog_evidence import focus_lines, pretty, valid_generation, quantities, DERIVED
 from .turn_language import frame, canonical, DOMAIN, TERMS, FIELDS, AIR, RH, ROOT, LEAF, SYMPTOMS
 from .scientific_dialogue import CONTEXT_CROPS
 from .coordinated_assessment import query, MODEL_DOMAINS
@@ -56,7 +57,12 @@ def load(session, identity):
     if not isinstance(data,dict) or data.get('source')!=identity:
         data={}
     result={'source':identity,'measured':numbers(data.get('measured')),
-            'scenario':numbers(data.get('scenario')),'history':[],'symptoms':{}}
+            'previous':numbers(data.get('previous')),'scenario':numbers(data.get('scenario')),'history':[],'symptoms':{}}
+    if isinstance(data.get('previous'),dict):
+        for k in DERIVED:
+            v=data['previous'].get(k)
+            if type(v) in (float,int) and -500<v<500:
+                result['previous'][k]=v
     for key in ('focus','crop','period'):
         value=clean_text(data.get(key))
         if value in {'focus':FIELDS,'crop':CONTEXT_CROPS,'period':('day','night')}[key]:
@@ -118,7 +124,7 @@ def interpret(plan,f,question,mem):
                 f['topics'].append(DOMAIN[key])
 
 def display(values):
-    return '، '.join(f'{FIELDS[k][3]} {v:g} {FIELDS[k][4]}' for k,v in values.items())
+    return '، '.join(pretty(k,v) for k,v in values.items())
 
 def calculate(reading,values,mem,topics):
     if AIR not in values or RH not in values:
@@ -182,11 +188,9 @@ def safe(text):
         r'[a-zA-Z]_[a-zA-Z]|مدل اصلی این|مدل.های مشارکت|Traceback|<think>|actuator|CL\d{3}',line)).strip()
 
 def grounded(answer,evidence):
-    def digits(s):
-        return set(re.findall(r'(?<!\w)[+-]?\d+(?:\.\d+)?',canonical(s)))
     if not answer or safe(answer)!=answer.strip() or len(answer)>14000:
         return False
-    return digits(answer)<=digits(evidence)
+    return quantities(answer)<=quantities(evidence)
 
 def turn(question,report,session,reading=None,infer=None,locale='fa'):
     state=prepare_session(report,session)
@@ -241,8 +245,17 @@ def turn(question,report,session,reading=None,infer=None,locale='fa'):
     if f['actual'] and not topics:
         topics=mem['topics']
     if not topics and not f['observed'] and not f['scenario'] and not f['actual']:
+        if infer and plan:
+            result=infer(WRITER,dict(message=question,language=locale,context=context(mem,t),
+                        meaning=clean_text(plan.get('summary')),evidence={'crop':mem.get('crop')})) or {}
+            reply=clean_text(result.get('answer'),4000)
+            if grounded(reply,''):
+                return finish(reply,'dialogue',generated=True)
+        if f['crops']:
+            return finish('محصول این گفت‌وگو '+mem['crop']+' است.','context')
+        if not re.search('اقلیم|گلخانه|گیاه|کشت|محصول|تنش|بیماری|گزارش|فیزیولوژی',t):
+            return finish('مدل زبانی فعال نیست. در این حالت فقط محاسبات و تحلیل اقلیم در دسترس است.','language_unavailable')
         previous=respond(question,report,state)
-        state=previous['session']
         return finish(previous['response']['answer_fa'],previous['response'].get('intent','dialogue_control'))
     if not f['scenario']:
         if re.search(r'شب است|شب هست|الان شب|شرایط شب',t):
@@ -263,6 +276,15 @@ def turn(question,report,session,reading=None,infer=None,locale='fa'):
             p,current=calculate(reading,values,mem,expanded)
     except ValueError:
         return finish('مقادیر با ورودی‌های محاسبه سازگار نیستند. واحد و زمان اندازه‌گیری را بررسی کن.','clarification')
+    if f['observed']:
+        for k,v in f['observed'].items():
+            if k in base and base[k]!=v:
+                mem['previous'][k]=base[k]
+        if AIR in base and RH in base:
+            previous=climate_reading(base[AIR],base[RH],base.get(LEAF))
+            for k in DERIVED:
+                if previous.get(k) is not None and previous[k]!=p.get(k):
+                    mem['previous'][k]=previous[k]
     mem['measured'].update(f['observed'])
     mem['scenario']=f['scenario']
     if not f['scenario']:
@@ -285,9 +307,12 @@ def turn(question,report,session,reading=None,infer=None,locale='fa'):
     for row in current.get('numeric_interpretation',[]):
         if DOMAIN.get(row['metric']) in topics and row.get('status') in ('above','below'):
             lines.append(row['interpretation_fa'])
-    if selection.get('conflicts_block_recommendation'):
+    if selection.get('conflicts_block_recommendation') and 'options' in topics:
         lines.append('در شواهد تعارض وجود دارد و توصیه قطعی ممکن نیست.')
     profile=next((v for v in PROFILES.values() if canonical(v['name_fa'])==canonical(mem.get('crop',''))),{})
+    direct=focus_lines(f,values,p,mem)
+    if direct:
+        lines=direct
     if infer and plan:
         evidence=dict(observations=measured,assumptions=f['scenario'],results=lines,
                       crop=mem.get('crop'),symptoms=f['symptoms'],crop_knowledge=profile.get('knowledge',[]),
@@ -296,8 +321,10 @@ def turn(question,report,session,reading=None,infer=None,locale='fa'):
         result=infer(WRITER,dict(message=question,language=locale,context=context(mem,t),
                     meaning=clean_text(plan.get('summary')),evidence=evidence)) or {}
         answer=clean_text(result.get('answer'),14001)
-        if grounded(answer,' '.join(lines)):
+        if safe(answer)==answer.strip() and valid_generation(answer,lines,p,f['scenario']):
             return finish(answer,'integrated',selection,True)
+    if direct:
+        return finish(' '.join(direct),'calculation',selection)
     if 'growth' in topics:
         lines.extend(x for x in profile.get('knowledge',[]) if 'رقابت' in x or 'بار میوه' in x)
     if not p or set(topics)-{'temperature','humidity','condensation','vpd'} or re.search('چرا|تاثیر|اتفاق|اثر',t):

@@ -5,7 +5,7 @@ export function mountChat(root,i18n,api,getReport,onAnalysis,onBack,openReadings
   const words=(fa,en)=>i18n.getLocale()==="fa"?fa:en;
   const el=(name,cls)=>{const node=document.createElement(name);if(cls)node.className=cls;return node;};
   const button=()=>{const b=el("button");b.type="button";return b;};
-  const chat=el("dialog","cl-dialog"),bar=el("header"),back=button(),title=el("strong"),clear=button();
+  const chat=el("dialog","cl-dialog"),bar=el("div","cl-toolbar"),back=button(),title=el("strong"),clear=button();
   const providers=el("select"),log=el("div","cl-thread"),status=el("div","cl-state"),question=el("textarea");
   const send=button(),stop=button(),composer=el("div","cl-entry"),record=button();
   const voice=mountClimateVoice({question,status,locale:()=>i18n.getLocale(),resize,submit:()=>send.click()});
@@ -19,7 +19,7 @@ export function mountChat(root,i18n,api,getReport,onAnalysis,onBack,openReadings
   log.setAttribute("role","log");log.setAttribute("aria-live","polite");log.tabIndex=0;
   status.setAttribute("role","status");
   question.dir="auto";question.rows=1;question.maxLength=12000;question.enterKeyHint="enter";
-  bar.append(back,title,providers,voice.talk,record,clear);
+  title.setAttribute("role","heading");bar.setAttribute("role","toolbar");bar.append(back,title,providers,voice.talk,record,clear);
   composer.append(voice.mic,question,voice.stop,stop,send);
   chat.append(bar,log,status,composer);root.append(chat);
   const icon=(b,value,label)=>{b.textContent=value;b.title=label;b.setAttribute("aria-label",label);};
@@ -30,7 +30,7 @@ export function mountChat(root,i18n,api,getReport,onAnalysis,onBack,openReadings
     question.placeholder=words("پیام بنویس…","Message…");
     question.setAttribute("aria-label",question.placeholder);
     icon(back,words("→","←"),words("بازگشت","Back"));
-    icon(clear,"＋",words("گفت‌وگوی جدید","New chat"));
+    icon(clear,"+",words("گفت‌وگوی جدید","New chat"));
     icon(record,"☷",words("شرایط گلخانه","Readings"));
     icon(send,"↑",words("ارسال","Send"));icon(stop,"■",words("توقف پاسخ","Stop"));
     voice.localize();
@@ -66,7 +66,7 @@ export function mountChat(root,i18n,api,getReport,onAnalysis,onBack,openReadings
   }
   function append(row){
     const node=el("article",row.user?"cl-user":"cl-reply");
-    const text=el("div");text.dir="auto";text.textContent=row.text;node.append(text);
+    const text=el("div");text.dir=words("rtl","auto");text.textContent=row.text;node.append(text);
     if(!row.user){
       const play=voice.playback(row.text);play.className="cl-listen";icon(play,"▷",play.textContent);
       node.append(play);
