@@ -435,3 +435,12 @@ def answer(question,result):
         )
 
     return "\n".join(dict.fromkeys(lines))
+
+
+def documented_gm(data):
+    """Only apply mesophyll resistance with Cc-based biochemical calibration."""
+    cfg = data.get("mesophyll_parameters") or {}
+    reference = cfg.get("parameter_reference")
+    if cfg.get("parameter_basis")=="Cc" and isinstance(reference,str) and reference.strip():
+        return positive(cfg.get("gm"))
+    return None

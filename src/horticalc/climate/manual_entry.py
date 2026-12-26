@@ -87,6 +87,24 @@ class PlantMorphologyInput(_MorphologyBase):
 class DynamicPhysiologyParameters(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     parameter_reference: str = Field(min_length=8, max_length=1000)
+    gm: float | None = Field(default=None, gt=0, le=5)
+    memory_tau_s: float | None = Field(default=None, gt=0, le=100000000.0)
+    damage_rate_s: float | None = Field(default=None, ge=0, le=1)
+    repair_rate_s: float | None = Field(default=None, ge=0, le=1)
+    light_threshold: float | None = Field(default=None, gt=0, le=10000)
+    root_width_c: float | None = Field(default=None, gt=0, le=100)
+    root_optimum_c: float | None = Field(default=None, gt=0, le=60)
+    extinction_k: float | None = Field(default=None, gt=0, le=5)
+    heat_scale: float | None = Field(default=None, gt=0, le=10)
+    boundary_scale: float | None = Field(default=None, gt=0, le=10)
+    conductivity_scale: float | None = Field(default=None, gt=0, le=100)
+    vegetative_demand: float | None = Field(default=None, gt=0, le=10000)
+    fruit_demand: float | None = Field(default=None, ge=0, le=10000)
+    transport_g_c_day: float | None = Field(default=None, ge=0, le=100000.0)
+    storage_g_c_day: float | None = Field(default=None, ge=0, le=100000.0)
+    release_g_c_day: float | None = Field(default=None, ge=0, le=100000.0)
+    capacity_g_c: float | None = Field(default=None, gt=0, le=100000.0)
+    leaf_expansion_m2_g_c: float | None = Field(default=None, gt=0, le=5)
     vcmax25: float | None = None
     jmax25: float | None = None
     kc25: float | None = None
@@ -323,6 +341,10 @@ class CropCalibrationParameter(BaseModel):
 
 
 class CropCalibrationInput(BaseModel):
+    zone_id: str | None = Field(default=None,min_length=1,max_length=80)
+    station_id: str | None = Field(default=None,min_length=1,max_length=80)
+    cultivation_environment: Literal["field","greenhouse"] | None = None
+    rootzone_substrate: str | None = Field(default=None,min_length=1,max_length=80)
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     crop: str = Field(min_length=1,max_length=80)
     cultivar: str = Field(min_length=1,max_length=100)
@@ -349,7 +371,7 @@ ADVANCED_ARRAYS=frozenset(("hydraulic_time_series","stomatal_time_series","leaf_
 ADVANCED_TEXT=frozenset(("hydraulic_parameter_reference","hydraulic_flux_basis","stomatal_parameter_reference",
     "canopy_optical_reference","canopy_profile_reference","photosynthesis_ppfd_basis",
     "air_exchange_basis","thermal_accounting_basis","co2_measurement_basis","energy_surface_scope"))
-ADVANCED_NUMBERS=frozenset(("max_history_gap_seconds","leaf_area_index","canopy_ground_area_m2",
+ADVANCED_NUMBERS=frozenset(("air_pressure_kpa","max_history_gap_seconds","leaf_area_index","canopy_ground_area_m2",
     "direct_ppfd_horizontal","diffuse_ppfd_horizontal","direct_extinction_coefficient","diffuse_extinction_coefficient",
     "leaf_par_absorptance","canopy_layer_count","initial_root_psi_mpa","initial_stem_psi_mpa","initial_leaf_psi_mpa",
     "soil_root_k_mmol_s_mpa","root_stem_k_mmol_s_mpa","stem_leaf_k_mmol_s_mpa",
@@ -400,7 +422,7 @@ def validate_advanced_models(values):
     return values
 
 
-from .private_expert.field_calibration import Campaign, LeafValidation
+from .private_expert.field_calibration import Campaign, LeafValidation, DynamicFit
 
 
 class ManualClimateReading(BaseModel):
@@ -485,6 +507,13 @@ class ManualClimateReading(BaseModel):
                 raise ValueError("Invalid or undocumented target")
         return self
 
+    cultivation_environment: Literal["field","greenhouse"] | None = None
+    radiation_basis: Literal["above_canopy","leaf"] | None = None
+    fruit_count: int | None = Field(default=None,ge=0,le=100000)
+    plant_age_days: int | None = Field(default=None,ge=0,le=100000)
+    represented_plants: int | None = Field(default=None,gt=0,le=10000000)
+    initial_starch_g_c: float | None = Field(default=None,ge=0,le=100000)
+    initial_sugar_g_c: float | None = Field(default=None,ge=0,le=100000)
     plant_morphology: PlantMorphologyInput | None = None
     coupled_dynamic_parameters: DynamicPhysiologyParameters | None = None
     coupled_dynamic_history: list[DynamicPhysiologyForcing] | None = Field(default=None, max_length=288)
@@ -495,6 +524,8 @@ class ManualClimateReading(BaseModel):
     cultivar: str | None = Field(default=None,min_length=1,max_length=100)
     growth_stage: str | None = Field(default=None,min_length=1,max_length=100)
     crop_calibration: CropCalibrationInput | None = None
+    analysis_goal: Literal["balanced","carbon","water","stress"] = "balanced"
+    dynamic_fit: DynamicFit | None = None
     field_calibration_campaigns: list[Campaign] | None = Field(default=None,max_length=2)
     leaf_field_validation: LeafValidation | None = None
     advanced_model_inputs: dict[str,Any] | None = None

@@ -113,6 +113,24 @@ ALIASES = {
 }
 
 UNITS = {
+    "gm":"mol_CO2/m2/s",
+    "extinction_k":"dimensionless",
+    "heat_scale":"dimensionless",
+    "boundary_scale":"dimensionless",
+    "conductivity_scale":"dimensionless",
+    "memory_tau_s":"s",
+    "damage_rate_s":"1/s",
+    "repair_rate_s":"1/s",
+    "light_threshold":"umol_photon/m2/s",
+    "root_width_c":"degC",
+    "root_optimum_c":"degC",
+    "vegetative_demand":"g_C/plant/day",
+    "fruit_demand":"g_C/fruit/day",
+    "transport_g_c_day":"g_C/plant/day",
+    "storage_g_c_day":"g_C/plant/day",
+    "release_g_c_day":"g_C/plant/day",
+    "capacity_g_c":"g_C/plant",
+    "leaf_expansion_m2_g_c":"m2/g_C",
     "vcmax25":"umol_CO2/m2/s",
     "jmax25":"umol_electron/m2/s",
     "kc25":"umol/mol",
@@ -234,6 +252,11 @@ def analyze(data):
 
     # Do not silently transfer parameters
     # across cultivars or growth stages.
+    for field in ("zone_id","station_id","cultivation_environment","rootzone_substrate"):
+        if record.get(field) and normalize(data.get(field))!=normalize(record[field]):
+            result["status"]="context_mismatch"
+            result["mismatched_field"]=field
+            return result
     for field in ("cultivar","growth_stage"):
         actual = normalize(data.get(field))
         calibrated = normalize(record.get(field))
@@ -252,6 +275,7 @@ def analyze(data):
         result["status"] = "invalid_parameters"
         return result
 
+    from .field_calibration import PARAMETER_LIMITS
     for key,item in entries.items():
         reason = None
 
@@ -273,6 +297,11 @@ def analyze(data):
             or key=="psi50_stomata" and item["value"]>=0
         ):
             reason = "invalid_parameter_domain"
+        elif key in PARAMETER_LIMITS and key not in (
+            "vcmax25","jmax25","rd25","g0","g1","alpha","theta","ha_vcmax","ha_rd","ha_jmax",
+            "tau_open_s","tau_close_s","psi50_stomata","psi_slope"
+        ) and not PARAMETER_LIMITS[key][0]<=item["value"]<=PARAMETER_LIMITS[key][1]:
+            reason = "outside_model_domain"
         elif item.get("unit")!=UNITS[key]:
             reason = "unit_mismatch"
 
@@ -480,3 +509,64 @@ def answer(question,result):
     lines = report_lines(result)
 
     return "\n".join(lines) if lines else None
+
+# Screening scenarios only. Vcmax/Jmax are apparent values at 25 C, hence
+# no extra gm resistance unless the caller supplies compatible kinetics.
+PROFILES["strawberry"] = dict(name_fa="توت‌فرنگی",species="Fragaria × ananassa",
+    pathway="C3",knowledge=["بار میوه و رشد رانر برای کربن رقابت دارند.",
+    "در تاج کوتاه دمای نزدیک گل و رطوبت درون شاخ‌وبرگ بررسی شود."],
+    observations=["fruit_load","runner_count","crown_temperature"])
+ALIASES.update({"توت فرنگی":"strawberry","توت‌فرنگی":"strawberry"})
+# Vc25, J25, g1, extinction, root optimum, fruit demand, light scale,
+# potential vegetative carbon demand. Except where noted these are
+# engineering priors, never accepted cultivar calibration.
+PRIORS = {
+    "tomato": (87.51,115,4,.65,23,.32,1100,2.1),
+    "pepper": (75,132,4,.62,24,.25,1000,1.6),
+    "eggplant": (82,145,4.2,.7,25,.45,1100,2.2),
+    "cucumber": (95,165,4.5,.72,24,.65,1050,2.6),
+    "strawberry": (58,105,3.8,.78,19,.07,800,.45),
+    "lettuce": (60,108,4.3,.8,19,0,750,.7),
+}
+GENERIC = (70,125,4,.65,22,.15,950,1.)
+
+def screening(data):
+    crop = crop_id(data.get("crop"))
+    stage = normalize(data.get("growth_stage"))
+    age = data.get("plant_age_days")
+    juvenile = stage in ("seedling","نشا","جوانه") or (not stage and age is not None and age<21)
+    fruiting = stage in ("fruiting","باردهی","زایشی","harvest") or bool(data.get("fruit_count"))
+    species = crop.removeprefix("field_")
+    vc,jm,g1,k,root,fruit,threshold,veg = PRIORS.get(species,GENERIC)
+    scale = .8 if juvenile else 1.
+    params = dict(vcmax25=vc*scale,jmax25=jm*scale,rd25=1.2,kc25=404.9,ko25=278.4,
+        gamma25=42.75,ha_vcmax=65330,ha_jmax=43540,ha_kc=79430,ha_ko=36380,
+        ha_gamma=37830,ha_rd=46390,oxygen=210,alpha=.24,theta=.7,g0=.02,g1=g1,
+        gs_max=.8,psi50_stomata=-1.5,psi_slope=3,tau_open_s=180,tau_close_s=120,
+        leaf_area_m2_plant=data.get("leaf_area_m2_plant") or (.12 if juvenile else .8),
+        leaf_temp_min_c=5,leaf_temp_max_c=45,psi_min=-6,psi_max=0,ci_upper_ppm=12000,
+        max_step_s=60,max_interval_s=1800,initial_gs=.18,hydraulic_k=[8.]*3,
+        hydraulic_c=[100.]*3,heights_m=[.05,.25,.5],initial_psi=[-.25,-.35,-.45],
+        memory_tau_s=3600,damage_rate_s=.0001,repair_rate_s=.0002,light_threshold=threshold,
+        extinction_k=k,root_width_c=16,root_optimum_c=root,vegetative_demand=veg*scale,
+        fruit_demand=fruit if fruiting else 0,storage_g_c_day=1,release_g_c_day=.8,
+        capacity_g_c=4,leaf_expansion_m2_g_c=.015 if fruiting else .035,
+        parameter_reference="conditional C3 simulation priors")
+    sources = {key:"estimated_crop" if species in PRIORS and key in
+        ("vcmax25","jmax25","g1","extinction_k","root_optimum_c","fruit_demand",
+         "vegetative_demand","light_threshold") else "generic_scenario" for key in params}
+    if crop=="tomato" and not juvenile:
+        sources["vcmax25"]=sources["jmax25"]="https://www.ksbec.org/articles/xml/x4ky/ Table 3"
+    for key,value in (data.get("coupled_dynamic_parameters") or {}).items():
+        if value is not None:
+            params[key]=value
+            sources[key]="supplied_or_matched_calibration"
+    c3 = species in PRIORS or species in {
+        "springwheat","winterwheat","frozenwheat","sugarbeet","beet","pumpkin","watermelon","melon",
+        "cantaloupe","zucchini","broccoli","brussels","cabbage","carrot","cauliflower","celery","garlic",
+        "onion","scallion","spinach","radish","potato","sweetpotato","turnip","parsnip","greenbean","bean",
+        "chickpea","faba","peanut","lentil","peas","soy","mint","artichoke","flax","sesame","castor",
+        "barley","oats","rice","basil","rose","arugula","beans","kale","parsley","arabidopsis","banana",
+        "raspberry","blueberry","blackberry","coriander","okra","cannabis"}
+    return dict(crop=crop,c3_eligible=c3,stage=stage,cultivar=data.get("cultivar"),age_days=age,
+                params=params,sources=sources,estimated=True,field_validated=False)

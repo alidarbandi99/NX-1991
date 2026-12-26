@@ -145,7 +145,7 @@ def test_automatic_light_correction_at_crop_boundaries(api_client, ppfd, expecte
 
 
 def test_sensor_leaf_vpd_target_time_excludes_gaps_and_missing_leaf_temperature(api_client):
-    from horticalc.science_reference.climate_core.climate_monitor import climate_reading
+    from horticalc.climate.climate_monitor import climate_reading
 
     saturation = climate_reading(25, 0, 25)["leaf_vpd_kpa"]
     context = {"crop": "pepper", "growth_stage": "flowering", "system": "greenhouse"}
@@ -291,9 +291,9 @@ def test_basic_climate_independent_of_optional_measurements(api_client, extra):
 def test_all_climate_vapor_pressure_paths_share_the_same_physics(air, rh, leaf):
     from math import exp
 
-    from horticalc.science_reference.climate_core.climate import actual_vapor_pressure_kpa, vpd
-    from horticalc.science_reference.climate_core.climate_monitor import climate_reading, dewpoint_c
-    from horticalc.science_reference.climate_core.vpd_chart import build_vpd_chart
+    from horticalc.climate.climate import actual_vapor_pressure_kpa, vpd
+    from horticalc.climate.climate_monitor import climate_reading, dewpoint_c
+    from horticalc.climate.vpd_chart import build_vpd_chart
 
     def saturation(t):
         return 0.6108 * exp(17.27 * t / (t + 237.3))

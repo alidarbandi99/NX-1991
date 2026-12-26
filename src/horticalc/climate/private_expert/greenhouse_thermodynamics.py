@@ -795,3 +795,63 @@ def answer(question,result):
             lines.append(title+": "+text)
 
     return "\n".join(dict.fromkeys(lines))
+
+
+def plant_air_projection(data, dynamic, thermal, sources):
+    """Implicit midpoint feedback. Each trial restarts from the same plant state."""
+    from .coupled_dynamic import _solve_dynamic
+    base=dict(automatic_control=False,field_validated=False,forecast_valid=False)
+    if data.get("cultivation_environment")!="greenhouse" or not data.get("represented_plants"):
+        return dict(base,status="greenhouse_population_required")
+    if len(sources)!=2:
+        return dict(base,status="preserve_independent_fluxes")
+    if not thermal.get("forecast_valid") or dynamic.get("status")!="converged":
+        return dict(base,status="baseline_required")
+    p=dict(data["coupled_dynamic_parameters"])
+    horizon=data["prediction_seconds"]
+    max_dt=min(60.,p["max_step_s"],p["max_interval_s"])
+    if horizon>max_dt*60:
+        return dict(base,status="feedback_horizon_exceeded",max_seconds=max_dt*60)
+    fields=("air_temp_c","rh_percent","co2_ppm")
+    air={k:data[k] for k in fields}
+    last=dynamic["rows"][-1]
+    count=data["represented_plants"]
+    steps=ceil(horizon/max_dt)
+    dt=horizon/steps
+    history=[]
+    net=water=0.
+    for index in range(steps):
+        p.update(initial_gs=last["gs_mol_m2_s"],initial_psi=last["hydraulic"]["potentials"])
+        forcing=dict(data["coupled_dynamic_history"][-1],duration_s=dt,start_time_s=last["time_s"],
+                     pressure_kpa=data["air_pressure_kpa"])
+        guess=dict(air)
+        for iteration in range(1,13):
+            mid={k:(air[k]+guess[k])/2 for k in fields}
+            plant=_solve_dynamic(dict(data,coupled_dynamic_parameters=p,
+                _continued_state=last,coupled_dynamic_history=[{**forcing,**mid}]))
+            if plant["status"]!="converged":
+                return dict(base,status="plant_outside_domain",step=index,errors=plant.get("errors",[]))
+            summary=plant["summary"]
+            flux=dict(crop_net_co2_uptake_mol_s=summary["net_co2_mol_plant"]*count/dt,
+                      crop_transpiration_kg_h=summary["transpiration_g_plant"]*count*3.6/dt)
+            compartment=solve({**data,**air,**flux,"prediction_seconds":dt})
+            if not compartment.get("forecast_valid"):
+                return dict(base,status=compartment["status"],step=index)
+            end=compartment["final"]
+            residual={k:abs(end[k]-guess[k]) for k in fields}
+            if all(residual[k]<=tol for k,tol in zip(fields,(1e-4,1e-3,.01))):
+                break
+            guess={k:end[k] for k in fields}
+        else:
+            return dict(base,status="feedback_not_converged",step=index,residual=residual)
+        air={k:end[k] for k in fields}
+        last=plant["rows"][-1]
+        net+=summary["net_co2_mol_plant"]*count
+        water+=summary["transpiration_g_plant"]*count/1000
+        history.append(dict(elapsed_s=(index+1)*dt,air=air,iterations=iteration,
+            residual=residual,flux=flux,leaf_temp_c=last["leaf_temp_c"],
+            assimilation_umol_m2_s=last["assimilation_umol_m2_s"],leaf_psi_mpa=last["hydraulic"]["potentials"][2]))
+    return dict(base,status="converged",forecast_valid=True,trajectory=history,final=air,
+        assumptions="fixed external forcing, optical inputs, soil potential and equipment; representative plant",
+        duration_s=horizon,net_co2_mol=net,transpiration_kg=water,
+        change_from_fixed_flux={k:air[k]-thermal["final"][k] for k in fields})

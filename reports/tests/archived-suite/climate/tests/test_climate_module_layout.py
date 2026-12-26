@@ -33,7 +33,7 @@ def test_climate_frontend_is_one_feature_package():
 
 def test_climate_scientific_resources_and_adapters_are_local():
     repo = Path(__file__).resolve().parents[1]
-    core = repo / "src/horticalc/science_reference/climate_core"
+    core = repo / "src/horticalc/climate"
     assert (core / "journal.py").is_file()
     assert (core / "climate_reference_bank.json").is_file()
     assert not (core.parent / "climate_reference_bank.json").exists()
@@ -43,7 +43,7 @@ def test_climate_scientific_resources_and_adapters_are_local():
     assert not (repo / "api/climate.py").exists()
     assert not (repo / "api/climate_cloud.py").exists()
     config = (repo / "pyproject.toml").read_text(encoding="utf-8")
-    assert '"horticalc.science_reference.climate_core" = ["*.json"]' in config
+    assert '"horticalc.climate" = ["*.json"]' in config
 
 
 def test_retired_climate_dialog_has_no_runtime_styles():
@@ -113,7 +113,7 @@ def test_climate_cloud_is_composed_by_climate_adapter():
 
 
 def test_manual_numeric_input_contract_matches_core():
-    from horticalc.science_reference.climate_core.manual_entry import ManualClimateReading
+    from horticalc.climate.manual_entry import ManualClimateReading
 
     contract = frontend_path("app/climate/climate_shared_context.js").read_text(encoding="utf-8")
     fields = contract.split("Object.freeze([", 1)[1].split("]);", 1)[0]
@@ -127,8 +127,8 @@ def test_manual_numeric_input_contract_matches_core():
 
 
 def test_outdoor_ppfd_and_catalog_without_invented_reference():
-    from horticalc.science_reference.climate_core.manual_entry import ManualClimateReading, analyze_manual
-    from horticalc.science_reference.climate_core.reference_bank import reference_bank
+    from horticalc.climate.manual_entry import ManualClimateReading, analyze_manual
+    from horticalc.climate.reference_bank import reference_bank
 
     reading = ManualClimateReading(
         timestamp="2026-12-15T12:00:00+00:00",
@@ -154,18 +154,18 @@ def test_solar_day_contract_and_calibrated_response():
     from fastapi import FastAPI
 
     from api.climate import load_router
-    from horticalc.science_reference.climate_core.photoperiod import SolarRequest, analyze_solar_day, sun_window
+    from horticalc.climate.photoperiod import SolarRequest, analyze_solar_day, sun_window
 
     app = FastAPI()
     app.include_router(load_router())
     assert "/climate/photoperiod/v1" in app.openapi()["paths"]
     day = "2026-12-16"
     payload = {"days": [{"day": day, "sunrise_min": 360, "sunset_min": 1080}], "zone": "A", "latitude": 32.8}
-    request = SolarRequest(**payload, curve={"alpha": 0.05, "gross_max": 20, "dark_respiration": 2, "reference": "lab"})
+    request = SolarRequest(**payload, crop="pepper", curve={"alpha": 0.05, "gross_max": 20, "dark_respiration": 2, "reference": "lab"})
 
     def sample(time, temp, light):
         return {
-            "reading": {"timestamp": f"{day}T{time}:00+03:30", "air_temp_c": temp, "ppfd_umol_m2_s": light},
+            "reading": {"crop":"pepper","timestamp": f"{day}T{time}:00+03:30", "air_temp_c": temp, "ppfd_umol_m2_s": light},
             "physics": {"air_vpd_kpa": 1},
         }
 
@@ -195,18 +195,18 @@ def test_solar_intervals_and_temperature_holdout():
 
     import pytest
 
-    from horticalc.science_reference.climate_core.photoperiod import SolarRequest, analyze_solar_day
+    from horticalc.climate.photoperiod import SolarRequest, analyze_solar_day
 
     start = datetime.fromisoformat("2026-12-17T00:00:00+03:30")
     day = {"day": "2026-12-17"}
     options = {"days": [day], "zone": "validation", "latitude": 32.8, "longitude": 51.6, "utc_minutes": 210}
     calibrated = SolarRequest(
-        **options, curve={"alpha": 0.1, "gross_max": 20, "dark_respiration": 10, "reference": "controlled test"}
+        **options, crop="pepper", curve={"alpha": 0.1, "gross_max": 20, "dark_respiration": 10, "reference": "controlled test"}
     )
 
     def observe(i, light):
         return {
-            "reading": {
+            "reading": {"crop":"pepper",
                 "timestamp": (start + timedelta(minutes=15 * i)).isoformat(),
                 "air_temp_c": 20 + math.sin(i / 9),
                 "ppfd_umol_m2_s": light,

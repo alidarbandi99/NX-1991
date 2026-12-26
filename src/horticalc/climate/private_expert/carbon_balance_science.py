@@ -152,7 +152,7 @@ def integrate(history, max_gap_s):
         )
     }
 
-def analyze(data):
+def _cl127_previous_analyze(data):
     data = data if isinstance(data,dict) else {}
     cfg = data.get("carbon_balance_inputs")
 
@@ -250,7 +250,7 @@ def analyze(data):
 
     return result
 
-def report_lines(result):
+def _cl127_previous_report_lines(result):
     lines = ["تنفس گیاهی و تراز خالص کربن"]
 
     r = result.get("respiration")
@@ -279,7 +279,7 @@ def report_lines(result):
 
     return lines
 
-def answer(question,result):
+def _cl127_previous_answer(question,result):
     q = str(question).lower()
     q = q.replace("ي","ی").replace("ك","ک")
 
@@ -313,26 +313,9 @@ def answer(question,result):
 
 # CL127: source-sink physiology
 
-_cl127_previous_analyze = analyze
-_cl127_previous_report_lines = report_lines
-_cl127_previous_answer = answer
 
-def analyze(data):
-    from .source_sink_science import analyze as ss
 
-    result = _cl127_previous_analyze(data)
-
-    if isinstance(result,dict):
-        extra = ss(data)
-        result["source_sink"] = extra
-        result["references"] = list(dict.fromkeys(
-            list(result.get("references") or [])
-            + extra["references"]
-        ))
-
-    return result
-
-def report_lines(result):
+def _cl128_previous_report_lines(result):
     from .source_sink_science import report_lines as ss
 
     lines = list(_cl127_previous_report_lines(result))
@@ -342,7 +325,7 @@ def report_lines(result):
 
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl128_previous_answer(question,result):
     from .source_sink_science import answer as ss
 
     original = _cl127_previous_answer(question,result)
@@ -361,27 +344,9 @@ def answer(question,result):
 
 # CL128: phloem and carbohydrate reserves
 
-_cl128_previous_analyze = analyze
-_cl128_previous_report_lines = report_lines
-_cl128_previous_answer = answer
 
-def analyze(data):
-    from .phloem_reserve_science import analyze as pr
 
-    result = _cl128_previous_analyze(data)
-
-    if isinstance(result,dict):
-        extra = pr(data)
-        result["phloem_reserves"] = extra
-
-        result["references"] = list(dict.fromkeys(
-            list(result.get("references") or [])
-            + extra["references"]
-        ))
-
-    return result
-
-def report_lines(result):
+def _cl129_previous_report_lines(result):
     from .phloem_reserve_science import report_lines as pr
 
     lines = list(_cl128_previous_report_lines(result))
@@ -391,7 +356,7 @@ def report_lines(result):
 
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl129_previous_answer(question,result):
     from .phloem_reserve_science import answer as pr
 
     original = _cl128_previous_answer(question,result)
@@ -410,24 +375,14 @@ def answer(question,result):
 
 # CL129: physiological memory and acclimation
 
-_cl129_previous_analyze = analyze
-_cl129_previous_report_lines = report_lines
-_cl129_previous_answer = answer
 
 def analyze(data):
-    from .physiological_memory import analyze as pm
-
-    result = _cl129_previous_analyze(data)
-
-    if isinstance(result,dict):
-        extra = pm(data)
-        result["physiological_memory"] = extra
-
-        result["references"] = list(dict.fromkeys(
-            list(result.get("references") or [])
-            + extra["references"]
-        ))
-
+    from . import source_sink_science, phloem_reserve_science, physiological_memory
+    result = _cl127_previous_analyze(data)
+    for name,module in (("source_sink",source_sink_science),("phloem_reserves",phloem_reserve_science),
+                        ("physiological_memory",physiological_memory)):
+        part = result[name] = module.analyze(data)
+        result["references"] = list(dict.fromkeys(result["references"] + part["references"]))
     return result
 
 def report_lines(result):

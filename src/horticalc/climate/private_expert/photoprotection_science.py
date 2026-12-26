@@ -207,7 +207,7 @@ def recovery_analysis(history):
         "damage_confirmed":False,
     }
 
-def analyze(data):
+def _cl126_previous_analyze(data):
     result = {
         "status":"knowledge_available",
         "references":list(REFERENCES),
@@ -275,7 +275,7 @@ def analyze(data):
 
     return result
 
-def report_lines(result):
+def _cl126_previous_report_lines(result):
     lines = [
         "تحلیل حفاظت فتوشیمیایی و فتومهاری",
         "وضعیت مدل: "+result["status"],
@@ -330,7 +330,7 @@ def report_lines(result):
 
     return lines
 
-def answer(question,result):
+def _cl126_previous_answer(question,result):
     q = str(question).lower().translate(
         str.maketrans("يك","یک")
     )
@@ -358,9 +358,6 @@ def answer(question,result):
 
 # CL126: private carbon balance extension
 
-_cl126_previous_analyze = analyze
-_cl126_previous_report_lines = report_lines
-_cl126_previous_answer = answer
 
 def analyze(data):
     from .carbon_balance_science import analyze as cb

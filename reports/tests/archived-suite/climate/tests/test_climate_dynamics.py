@@ -77,7 +77,7 @@ def test_dynamic_analytic_cooling_and_saturation_stop(api_client):
 
 @pytest.mark.parametrize("exchange", [0.0, 1e-16, 1e-12, 1e-9])
 def test_dynamic_balance_continuous_at_zero_exchange(exchange):
-    from horticalc.science_reference.climate_core.dynamics import _advance
+    from horticalc.climate.dynamics import _advance
 
     # As exchange approaches zero, a 10 kW gain over 1 hour with
     # capacity 10 kWh/K increases temperature by 1 K.

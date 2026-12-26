@@ -1,6 +1,6 @@
 """Cross-check physical invariants without importing station data or a controller."""
 import pytest
-from horticalc.science_reference.climate_core.climate import actual_vapor_pressure_kpa, vpd, dli
+from horticalc.climate.climate import actual_vapor_pressure_kpa, vpd, dli
 
 
 @pytest.mark.parametrize("air", [-30, -10, 0, 5, 12, 18, 23, 30, 42, 60])

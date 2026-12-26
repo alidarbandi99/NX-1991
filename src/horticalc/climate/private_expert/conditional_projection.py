@@ -53,12 +53,12 @@ def physiological_projection(result,report):
         return dict(empty,status='outside_one_hour_horizon')
     p['initial_psi']=history['summary']['final_psi_mpa']
     p['initial_gs']=history['summary']['final_gs']
-    solved=_solve_dynamic(dict(coupled_dynamic_parameters=p,coupled_dynamic_history=forcing))
+    solved=_solve_dynamic(dict(data,coupled_dynamic_parameters=p,coupled_dynamic_history=forcing,_continued_state=history["rows"][-1]))
     if solved['status']!='converged':
         return dict(empty,status='conditional_solver_failed',model_status=solved['status'],errors=solved.get('errors',[]))
     last=solved['rows'][-1]
     return dict(empty,status='conditional_dynamic_projection',start_time_s=end,duration_s=duration,
-        summary=solved['summary'],end_state={k:last.get(k) for k in ('leaf_temp_c','leaf_vpd_kpa','assimilation_umol_m2_s','gs_mol_m2_s','ci_ppm','energy_residual_w_m2')},
+        summary=solved['summary'],end_state={k:last.get(k) for k in ('leaf_temp_c','leaf_vpd_kpa','assimilation_umol_m2_s','gs_mol_m2_s','ci_ppm','cc_ppm','stress_memory','growth_g_c','damage','energy_residual_w_m2')},
         assumptions='explicit future forcing; initial state from converged history; no extrapolated sensor data')
 
 

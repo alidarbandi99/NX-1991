@@ -71,6 +71,29 @@ def finalize(result, report):
         "numerical_validation":energy.get("numerical_validation"),"field_calibration":report["field_calibration"],"leaf_field_validation":report["leaf_field_validation"],"field_validated":False,
         "automatic_actuator_commands":[]}
     report["pdf_lines_fa"]=deduplicate(report["pdf_lines_fa"])
+    from .scenario_review import review as replay, explain, diagnose
+    from .physiology_input_bridge import prepare
+    inputs,_ = prepare(reading,result.get("light_snapshot"))
+    comparison = diagnose(inputs,report,replay(inputs,report))
+    report["scenario_review"] = comparison
+    report["integrated_science_summary"]["priority"] = comparison["priority"]
+    report["integrated_science_summary"]["decision_blocked"] = comparison["joint_blocked"]
+    if comparison["scenarios"] or comparison["priority"]:
+        report["pdf_lines_fa"].extend(explain(comparison))
+    loop=get(report,BASE+".plant_air_projection") or {}
+    report["integrated_science_summary"]["model_status"]["plant_air_feedback"]=loop.get("status")
+    if loop.get("forecast_valid"):
+        air=loop["final"]
+        report["pdf_lines_fa"].append(
+            f"پیش‌بینی مشروط با بازخورد گیاه و هوای گلخانه در {loop['duration_s']:g} ثانیه، "
+            f"دمای هوا {air['air_temp_c']:.2f} °C، رطوبت {air['rh_percent']:.2f}٪ و CO₂ برابر {air['co2_ppm']:.1f} ppm. "
+            f"تعرق جمعیت گیاهان در این بازه {loop['transpiration_kg']:.4f} کیلوگرم است.")
+    if inputs.get("dynamic_fit"):
+        from .field_calibration import fit_dynamic
+        fit = fit_dynamic(inputs,inputs["dynamic_fit"])
+        report["dynamic_fit"] = fit
+        for key,error in (fit.get("holdout") or {}).items():
+            report["pdf_lines_fa"].append(f"برازش {key} در داده کنارگذاشته‌شده، RMSE {error['rmse']:.4g}، MAE {error['mae']:.4g}، Bias {error['bias']:+.4g}")
     return report
 
 

@@ -43,6 +43,8 @@ def prepare_session(report, session=None):
 
     return {
         "report_identity": identity,
+        "conditions": session.get("conditions",{}),
+        "scenario_ids": [k for k in session["scenario_ids"][:8] if isinstance(k,str)] if isinstance(session.get("scenario_ids"),list) else [],
         "previous_topic": session.get("previous_topic"),
         "previous_model_topics": [x for x in (session.get("previous_model_topics") or []) if isinstance(x,str)][:16] if isinstance(session.get("previous_model_topics"),list) else [],
         "previous_topics": [x for x in (session.get("previous_topics") or []) if isinstance(x,str)][:16] if isinstance(session.get("previous_topics"),list) else [],
@@ -147,35 +149,10 @@ def respond(question, report, session=None):
     state = prepare_session(report, session)
     expanded = followup_question(question, state)
 
-    response = grounded_answer(
-        expanded,
-        report,
-        previous_topic=state["previous_topic"]
-    )
-
+    from .scenario_review import numeric_question
+    response = numeric_question(normalize(question),report,state)
     if response is None:
-        from .evidence_dialogue import answer
-        response = answer(expanded, report, state)
-
-    observed = report.get("observed_light_history")
-    if observed and any(term in normalize(expanded) for term in ("dli", "انتگرال نور", "نور روزانه")):
-        response = dict(response or insufficient_answer())
-        response["answer_fa"] = (response.get("answer_fa") or "") + "\n" + observed["interpretation_fa"]
-
-    cross = report.get("cross_model_reasoning")
-    if cross and any(term in normalize(expanded) for term in ("ارتباط", "همزمان", "هم‌زمان", "تداخل", "تعارض")):
-        response = dict(response or insufficient_answer())
-        response["answer_fa"] = (response.get("answer_fa") or "") + "\n" + "\n".join(cross["findings_fa"])
-    from .evidence_dialogue import model_answer
-    model=model_answer(expanded,report,state)
-    if model is not None and model["answer_fa"]:
-        response=dict(response or insufficient_answer())
-        response["answer_fa"]= "\n".join(dict.fromkeys((response.get("answer_fa","")+"\n"+model["answer_fa"]).splitlines()))
-        response["model_topics"]=model["model_topics"]
-        response["evidence_ids"]=list(dict.fromkeys(response.get("evidence_ids",[])+model["evidence_ids"]))
-        response["evidence_trace"]=model["evidence_trace"]
-        response["missing_model_evidence"]=model["missing_model_evidence"]
-        state["previous_model_topics"]=model["model_topics"]
+        response = evidence_response(question,expanded,report,state)
     quality = review_answer(response)
 
     if not quality["valid"]:
@@ -231,3 +208,47 @@ def conversation_summary(session):
         "report_identity": session.get("report_identity"),
         "automatic_execution": False
     }
+
+
+def evidence_response(question,expanded,report,state):
+    response = grounded_answer(
+        expanded,
+        report,
+        previous_topic=state["previous_topic"]
+    )
+
+    if response is None:
+        from .evidence_dialogue import answer
+        response = answer(expanded, report, state)
+
+    observed = report.get("observed_light_history")
+    if observed and any(term in normalize(expanded) for term in ("dli", "انتگرال نور", "نور روزانه")):
+        response = dict(response or insufficient_answer())
+        response["answer_fa"] = (response.get("answer_fa") or "") + "\n" + observed["interpretation_fa"]
+
+    cross = report.get("cross_model_reasoning")
+    if cross and any(term in normalize(expanded) for term in ("ارتباط", "همزمان", "هم‌زمان", "تداخل", "تعارض")):
+        response = dict(response or insufficient_answer())
+        response["answer_fa"] = (response.get("answer_fa") or "") + "\n" + "\n".join(cross["findings_fa"])
+    from .evidence_dialogue import model_answer
+    model=model_answer(expanded,report,state)
+    if model is not None and model["answer_fa"]:
+        response=dict(response or insufficient_answer())
+        response["answer_fa"]= "\n".join(dict.fromkeys((response.get("answer_fa","")+"\n"+model["answer_fa"]).splitlines()))
+        response["model_topics"]=model["model_topics"]
+        response["evidence_ids"]=list(dict.fromkeys(response.get("evidence_ids",[])+model["evidence_ids"]))
+        response["evidence_trace"]=model["evidence_trace"]
+        response["missing_model_evidence"]=model["missing_model_evidence"]
+        state["previous_model_topics"]=model["model_topics"]
+    from .scenario_review import conversation
+    extra = conversation(normalize(question),report,state)
+    if extra and extra[0]:
+        lines,ids = extra
+        response = dict(response or {})
+        response["answer_fa"] = "\n".join(dict.fromkeys((response.get("answer_fa") or "").splitlines()+lines))
+        response["scenario_ids"] = ids
+        response.setdefault("intent","conditional_comparison")
+        response.setdefault("evidence_source","scenario_review")
+        if ids:
+            state["scenario_ids"]=ids
+    return response

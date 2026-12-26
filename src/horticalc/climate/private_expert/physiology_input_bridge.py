@@ -46,6 +46,7 @@ def prepare(reading, light=None):
     morphology = data.get("plant_morphology")
     if morphology:
         m = analyze(morphology)
+        put("fruit_count",morphology.get("fruits_per_plant"),"plant_morphology")
         put("leaf_area_index", m["lai"], m["leaf_area_method"])
         put("leaf_area_m2_plant", m["leaf_area_m2_per_plant"], m["leaf_area_method"])
         params = data.get("coupled_dynamic_parameters")
@@ -55,6 +56,31 @@ def prepare(reading, light=None):
                 audit["derived"]["coupled_dynamic_parameters.leaf_area_m2_plant"] = m["leaf_area_method"]
             elif params["leaf_area_m2_plant"] != m["leaf_area_m2_per_plant"]:
                 audit["conflicts"].append("coupled_dynamic_parameters.leaf_area_m2_plant")
+    params = data.get("coupled_dynamic_parameters")
+    if isinstance(params,dict):
+        canopy = data.get("canopy_light_inputs") or {}
+        if canopy.get("extinction_reference") and canopy.get("extinction_coefficient"):
+            params.setdefault("extinction_k",canopy["extinction_coefficient"])
+        budget = data.get("canopy_carbon_inputs") or {}
+        if budget.get("demand_reference"):
+            for organ in ("fruit","vegetative"):
+                growth = budget.get("fruit_dry_growth_g_per_fruit_day" if organ=="fruit" else "vegetative_dry_growth_g_per_plant_day")
+                fraction = budget.get(organ+"_carbon_fraction")
+                if growth and fraction:
+                    params.setdefault(organ+"_demand",growth*fraction)
+        from .phloem_reserve_science import phloem_transport
+        transport = (data.get("phloem_reserve_inputs") or {}).get("transport")
+        if isinstance(transport,dict) and transport.get("basis")=="whole_plant":
+            flow = phloem_transport(transport)
+            if flow["status"]=="conditional_estimate":
+                params.setdefault("transport_g_c_day",24*max(0,flow["carbon_flux_g_c_h"]))
+                audit["derived"]["transport_g_c_day"]="whole_plant_phloem_flux"
+        from .physiological_memory import analyze as acclimation
+        for state in acclimation(data)["acclimation"]:
+            name = state.get("parameter")
+            if name in ("vcmax25","jmax25","rd25","gm","g1") and state.get("final_value",0)>0 and name not in params:
+                params[name]=state["final_value"]
+                audit["derived"][name]="documented_acclimation"
     if light:
         inside = light.get("inside", {})
         put("ppfd_umol_m2_s", inside.get("ppfd_umol_m2_s"), inside.get("method"))

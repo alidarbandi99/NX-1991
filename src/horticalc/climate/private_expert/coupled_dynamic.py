@@ -101,25 +101,12 @@ def biochemistry(ci,t,ppfd,p):
             "invalid electron transport"
         )
 
-    ac = vc*(ci-gamma)/(
-        ci+kc*(1+p["oxygen"]/ko)
-    )
-
-    aj = j*(ci-gamma)/(
-        4*ci+8*gamma
-    )
-
-    rates = {
-        "Rubisco":ac,
-        "electron_transport":aj,
-    }
-
-    if "tpu" in p:
-        rates["TPU"] = 3*p["tpu"]
-
-    limit = min(rates,key=rates.get)
-
-    return rates[limit]-rd,limit
+    from .photosynthesis_science import fvcb
+    bio = fvcb(ci,p["oxygen"],vc,kc,ko,gamma,j,rd,p.get("tpu"))
+    if bio is None:
+        raise ArithmeticError("invalid FvCB state")
+    branch = bio["limiting_branch"]
+    return bio["net_assimilation_umol_m2_s"],{"rubisco":"Rubisco","tpu":"TPU"}.get(branch,branch)
 
 def carbon(gs,t,f,p):
     # Stomatal and boundary conductance
@@ -128,6 +115,13 @@ def carbon(gs,t,f,p):
         1/(gs/1.6)+1/(f["gbw"]/1.37)
     )
 
+    # Solve directly for chloroplastic CO2 with optional mesophyll resistance.
+    gm = p.get("gm")
+    if gm is not None:
+        from .mesophyll_science import series_conductance
+        gc = series_conductance(gc,gm)
+        if not gc:
+            raise ArithmeticError("invalid mesophyll conductance")
     ca = f["co2_ppm"]
 
     def residual(ci):
@@ -146,7 +140,7 @@ def carbon(gs,t,f,p):
         ci,t,f["ppfd"],p
     )
 
-    return a,ci,limit
+    return a,ci + (a/gm if gm else 0),limit
 
 def hydraulic_factor(psi,p):
     # Empirical calibrated stomatal response.
@@ -231,11 +225,21 @@ def one_step(old,gs_old,f,p,dt):
     def state_at(g):
         # Leaf energy is quasi-steady
         # within each hydraulic time step.
+        # Avoid rejecting a valid warm solution when only the lower
+        # bracket lies below the dew point.
+        low = p["leaf_temp_min_c"]
+        ea = es(f["air_temp_c"])*f["rh_percent"]/100
+        if es(low)<=ea:
+            from math import log
+            z = log(ea/0.6108)
+            low = 237.3*z/(17.27-z)+1e-7
+            if low>=p["leaf_temp_max_c"]:
+                raise ArithmeticError("condensation regime not supported")
         t = bisect(
             lambda t:exchange(t,g,f)[
                 "energy_residual_w_m2"
             ],
-            p["leaf_temp_min_c"],
+            low,
             p["leaf_temp_max_c"]
         )
 
@@ -284,6 +288,9 @@ def one_step(old,gs_old,f,p,dt):
             "leaf_temp_c":t,
             "assimilation_umol_m2_s":a,
             "ci_ppm":ci,
+            "cc_ppm":ci-a/p["gm"] if p.get("gm") else ci,
+            "air_vpd_kpa":es(f["air_temp_c"])-ea,
+            "respiration_umol_m2_s":arrhenius(p["rd25"],p["ha_rd"],t),
             "photosynthesis_limitation":limit,
             "gs_mol_m2_s":g,
             "gs_target":target,
@@ -469,6 +476,8 @@ def _solve_dynamic(data):
     storage_total = 0.0
     duration_total = 0.0
 
+    from .plant_feedback import PlantFeedback
+    feedback = PlantFeedback(data)
     previous_end = None
     budget = 10000
 
@@ -515,6 +524,9 @@ def _solve_dynamic(data):
             })
             break
 
+        if duration>budget*p["max_step_s"]:
+            errors.append({"index":index,"reason":"step_budget_exceeded"})
+            break
         n = ceil(duration/p["max_step_s"])
 
         if n>budget:
@@ -529,7 +541,9 @@ def _solve_dynamic(data):
 
         for j in range(n):
             try:
-                s = one_step(old,gs,f,p,dt)
+                trial_p, trial_f, next_state = feedback.before(p,f,dt)
+                s = one_step(old,gs,trial_f,trial_p,dt)
+                feedback.commit(s,trial_p,next_state,dt)
             except (
                 ArithmeticError,
                 ValueError,
@@ -549,7 +563,7 @@ def _solve_dynamic(data):
 
             carbon_total += (
                 s["assimilation_umol_m2_s"]
-                *p["leaf_area_m2_plant"]
+                *s["leaf_area_m2_plant"]
                 *dt*1e-6
             )
 
@@ -608,7 +622,7 @@ def _solve_dynamic(data):
         } if rows else None,
     }
 
-def report_lines(result):
+def _original_report_lines(result):
     lines = [
         "حل پویای هم بسته کربن، آب و انرژی",
         "وضعیت: "+result["status"],
@@ -682,7 +696,7 @@ def report_lines(result):
 
     return lines
 
-def answer(question,result):
+def _original_answer(question,result):
     q = question.lower().translate(
         str.maketrans("يك","یک")
     )
@@ -710,27 +724,9 @@ def answer(question,result):
 
 
 # CL122: reuse the existing numerical solver.
-_original_report_lines = report_lines
-_original_answer = answer
 
-def analyze(data):
-    result = _solve_dynamic(data)
 
-    from .physiological_sensitivity import analyze as sensitivity
-
-    if data.get("sensitivity_config") is not None:
-        result["sensitivity"] = sensitivity(
-            data,result,_solve_dynamic
-        )
-
-        result["references"] = list(dict.fromkeys(
-            result["references"]+
-            result["sensitivity"]["references"]
-        ))
-
-    return result
-
-def report_lines(result):
+def _cl122_report_lines(result):
     lines = _original_report_lines(result)
 
     if result.get("sensitivity"):
@@ -739,7 +735,7 @@ def report_lines(result):
 
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl122_answer(question,result):
     original = _original_answer(question,result)
 
     if not result.get("sensitivity"):
@@ -755,27 +751,9 @@ def answer(question,result):
 
 
 # CL123: crop-specific knowledge and calibration.
-_cl122_analyze = analyze
-_cl122_report_lines = report_lines
-_cl122_answer = answer
 
-def analyze(data):
-    from .crop_physiology import analyze as crop_analyze
-    from .crop_physiology import prepare
 
-    crop = crop_analyze(data)
-    prepared = prepare(data,crop)
-
-    result = _cl122_analyze(prepared)
-    result["crop_physiology"] = crop
-
-    result["references"] = list(dict.fromkeys(
-        result["references"] + crop["references"]
-    ))
-
-    return result
-
-def report_lines(result):
+def _cl123_report_lines(result):
     from .crop_physiology import report_lines as crop_lines
 
     lines = _cl122_report_lines(result)
@@ -787,7 +765,7 @@ def report_lines(result):
 
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl123_answer(question,result):
     from .crop_physiology import answer as crop_answer
 
     original = _cl122_answer(question,result)
@@ -807,26 +785,9 @@ def answer(question,result):
 
 
 # CL124: private mesophyll physiology.
-_cl123_analyze = analyze
-_cl123_report_lines = report_lines
-_cl123_answer = answer
 
-def analyze(data):
-    from .mesophyll_science import analyze as mesophyll_analyze
 
-    result = _cl123_analyze(data)
-    mesophyll = mesophyll_analyze(data)
-
-    result["mesophyll"] = mesophyll
-
-    result["references"] = list(dict.fromkeys(
-        list(result.get("references", []))
-        + mesophyll["references"]
-    ))
-
-    return result
-
-def report_lines(result):
+def _cl124_report_lines(result):
     from .mesophyll_science import report_lines as ml
 
     lines = list(_cl123_report_lines(result))
@@ -836,7 +797,7 @@ def report_lines(result):
 
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl124_answer(question,result):
     from .mesophyll_science import answer as ma
 
     original = _cl123_answer(question,result)
@@ -856,25 +817,9 @@ def answer(question,result):
 
 
 # CL125: private photoprotection science.
-_cl124_analyze = analyze
-_cl124_report_lines = report_lines
-_cl124_answer = answer
 
-def analyze(data):
-    from .photoprotection_science import analyze as pa
 
-    result = _cl124_analyze(data)
-    photo = pa(data)
-    result["photoprotection"] = photo
-
-    result["references"] = list(dict.fromkeys(
-        list(result.get("references", []))
-        + photo["references"]
-    ))
-
-    return result
-
-def report_lines(result):
+def _cl130_previous_report(result):
     from .photoprotection_science import report_lines as pl
 
     lines = list(_cl124_report_lines(result))
@@ -884,7 +829,7 @@ def report_lines(result):
 
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl130_previous_answer(question,result):
     from .photoprotection_science import answer as pa
 
     original = _cl124_answer(question,result)
@@ -903,26 +848,11 @@ def answer(question,result):
 
 # CL130: private morphology integration
 
-_cl130_previous_analyze = analyze
-_cl130_previous_report = report_lines
-_cl130_previous_answer = answer
 
 
-def analyze(data):
-    from .plant_morphology import analyze as morphology
-
-    result = _cl130_previous_analyze(data)
-
-    if isinstance(result,dict) and isinstance(data,dict):
-        inputs = data.get("plant_morphology")
-
-        if isinstance(inputs,dict):
-            result["plant_morphology"] = morphology(inputs)
-
-    return result
 
 
-def report_lines(result):
+def _cl136_previous_report_lines(result):
     from .plant_morphology import report_lines as morphology
 
     lines = list(_cl130_previous_report(result))
@@ -935,7 +865,7 @@ def report_lines(result):
     return list(dict.fromkeys(lines))
 
 
-def answer(question,result):
+def _cl136_previous_answer(question,result):
     from .plant_morphology import answer as morphology
 
     original = _cl130_previous_answer(question,result)
@@ -956,24 +886,16 @@ def answer(question,result):
 
 
 # CL136: Carbon capacity and growth demand.
-_cl136_previous_analyze = analyze
-_cl136_previous_report_lines = report_lines
-_cl136_previous_answer = answer
 
-def analyze(data):
-    from .carbon_capacity import analyze as capacity
-    result = _cl136_previous_analyze(data)
-    result["carbon_capacity"] = capacity(data)
-    return result
 
-def report_lines(result):
+def _cl137_previous_report_lines(result):
     from .carbon_capacity import report_lines as capacity_lines
     lines = list(_cl136_previous_report_lines(result))
     if result.get("carbon_capacity"):
         lines.extend(capacity_lines(result["carbon_capacity"]))
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl137_previous_answer(question,result):
     from .carbon_capacity import answer as capacity_answer
     original = _cl136_previous_answer(question,result)
     extra = capacity_answer(
@@ -987,17 +909,9 @@ def answer(question,result):
 
 
 # CL137: Multilayer canopy light reasoning.
-_cl137_previous_analyze = analyze
-_cl137_previous_report_lines = report_lines
-_cl137_previous_answer = answer
 
-def analyze(data):
-    from .canopy_light_layers import analyze as canopy
-    result = _cl137_previous_analyze(data)
-    result["canopy_light_layers"] = canopy(data)
-    return result
 
-def report_lines(result):
+def _cl138_previous_report_lines(result):
     from .canopy_light_layers import report_lines as canopy_lines
 
     lines = list(_cl137_previous_report_lines(result))
@@ -1009,7 +923,7 @@ def report_lines(result):
 
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl138_previous_answer(question,result):
     from .canopy_light_layers import answer as canopy_answer
 
     original = _cl137_previous_answer(question,result)
@@ -1028,22 +942,9 @@ def answer(question,result):
 
 
 # CL138: Conditional daily canopy carbon budget.
-_cl138_previous_analyze = analyze
-_cl138_previous_report_lines = report_lines
-_cl138_previous_answer = answer
 
-def analyze(data):
-    from .canopy_carbon_budget import analyze as budget
 
-    result = _cl138_previous_analyze(data)
-
-    result["canopy_carbon_budget"] = budget(
-        data,result.get("canopy_light_layers") or {}
-    )
-
-    return result
-
-def report_lines(result):
+def _cl139_previous_report_lines(result):
     from .canopy_carbon_budget import report_lines as budget
 
     lines = list(_cl138_previous_report_lines(result))
@@ -1054,7 +955,7 @@ def report_lines(result):
 
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl139_previous_answer(question,result):
     from .canopy_carbon_budget import answer as budget
 
     original = _cl138_previous_answer(question,result)
@@ -1073,22 +974,9 @@ def answer(question,result):
 
 
 # CL139: Integrated physiological reasoning.
-_cl139_previous_analyze = analyze
-_cl139_previous_report_lines = report_lines
-_cl139_previous_answer = answer
 
-def analyze(data):
-    from .physiological_reasoning import analyze as reason
 
-    result = _cl139_previous_analyze(data)
-
-    result["physiological_reasoning"] = reason(
-        data,result
-    )
-
-    return result
-
-def report_lines(result):
+def _cl140_previous_report_lines(result):
     from .physiological_reasoning import report_lines as reason
 
     lines = list(_cl139_previous_report_lines(result))
@@ -1100,7 +988,7 @@ def report_lines(result):
 
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl140_previous_answer(question,result):
     from .physiological_reasoning import answer as reason
 
     original = _cl139_previous_answer(question,result)
@@ -1120,19 +1008,31 @@ def answer(question,result):
 
 
 # CL140: Multivariate physiological sensitivity.
-_cl140_previous_analyze = analyze
-_cl140_previous_report_lines = report_lines
-_cl140_previous_answer = answer
 
 def analyze(data):
-    from .multivariate_sensitivity import analyze as sensitivity
-
-    result = _cl140_previous_analyze(data)
-
-    result["multivariate_sensitivity"] = sensitivity(
-        data,result
-    )
-
+    """Prepare once, integrate, evaluate dependencies, then reason."""
+    from . import (crop_physiology, plant_morphology, mesophyll_science,
+        photoprotection_science, carbon_capacity, canopy_light_layers,
+        canopy_carbon_budget, physiological_reasoning,
+        physiological_sensitivity, multivariate_sensitivity)
+    crop = crop_physiology.analyze(data)
+    prepared = crop_physiology.prepare(data,crop)
+    result = _solve_dynamic(prepared)
+    result["crop_physiology"] = crop
+    if prepared.get("sensitivity_config") is not None:
+        result["sensitivity"] = physiological_sensitivity.analyze(prepared,result,_solve_dynamic)
+    result["mesophyll"] = mesophyll_science.analyze(prepared)
+    result["photoprotection"] = photoprotection_science.analyze(prepared)
+    if isinstance(prepared.get("plant_morphology"),dict):
+        result["plant_morphology"] = plant_morphology.analyze(prepared["plant_morphology"])
+    result["carbon_capacity"] = carbon_capacity.analyze(prepared)
+    layers = result["canopy_light_layers"] = canopy_light_layers.analyze(prepared)
+    result["canopy_carbon_budget"] = canopy_carbon_budget.analyze(prepared,layers)
+    result["physiological_reasoning"] = physiological_reasoning.analyze(prepared,result)
+    result["multivariate_sensitivity"] = multivariate_sensitivity.analyze(prepared,result)
+    result["references"] = list(dict.fromkeys(result["references"] + [
+        ref for part in result.values() if isinstance(part,dict)
+        for ref in part.get("references",[])]))
     return result
 
 def report_lines(result):

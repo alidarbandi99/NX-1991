@@ -1,0 +1,122 @@
+{
+  "frontend/app/atlas/field_v1.js": [
+    "fieldKey"
+  ],
+  "frontend/app/nutrition/water_v1.js": [
+    "nutritionSourceWaterFields"
+  ],
+  "frontend/app/nutrition/material_v1.js": [
+    "materialQualityLabel",
+    "createNutritionDiagnosticTranslator"
+  ],
+  "frontend/app/atlas/mobile_atlas.js": [
+    "mountMobileAtlas"
+  ],
+  "frontend/app/nutrition/preparation_v1.js": [
+    "createPreparationSourceV1",
+    "replaceAcidAdjusters",
+    "preparationDraftV1"
+  ],
+  "frontend/app/tissue/tissue_request.js": [
+    "createTissueRequest"
+  ],
+  "frontend/app/tissue/plant_tissue.js": [
+    "register"
+  ],
+  "frontend/app/atlas/read_v1.js": [
+    "listReports",
+    "rasterIndex",
+    "checkSatelliteServiceV1",
+    "WORLD",
+    "onReportsChanged"
+  ],
+  "frontend/app/nutrition/farmer_stock_settings.js": [
+    "farmerBatchLiters",
+    "farmerAutomaticStockSettings"
+  ],
+  "frontend/app/nutrition/stock_acid_model.js": [
+    "manualAcidSolveSettings"
+  ],
+  "frontend/app/nutrition/stock_report_model.js": [
+    "buildStockClipboardText"
+  ],
+  "frontend/app/nutrition/stock_scientific_contract.js": [
+    "stockScientificContract",
+    "finiteWithinScientificBounds"
+  ],
+  "frontend/i18n/nutrition/preparation_labels_v1.js": [
+    "stockAcidReasonLabel",
+    "stockChemistryStatusLabel",
+    "stockSolubilityStatusLabel",
+    "stockSolubilityReasonLabel",
+    "stockChemistryAllocationLabel",
+    "stockCitricFormLabel",
+    "stockAcidTemperatureLabel",
+    "stockSeverityLabel",
+    "stockModeLabel",
+    "stockSolubilitySourceBasisLabel",
+    "stockTemperatureCoverageLabel",
+    "stockAcidIncompleteText",
+    "stockPreparedProtectionText",
+    "preparationFindingLabel"
+  ],
+  "frontend/i18n/industrial/industrial_labels_v1.js": [
+    "stockWiredFieldLabel",
+    "stockInjectionFindingLabel"
+  ],
+  "frontend/app/settings/settings_routes.js": [
+    "preferenceIds",
+    "workspaceRoutes",
+    "preferencePages"
+  ],
+  "frontend/app/climate/report_archive.js": [
+    "readLatestClimateReading"
+  ],
+  "frontend/app/climate/climate_shared_context.js": [
+    "climateVpdStatusV1",
+    "readClimateDayV1"
+  ],
+  "frontend/app/climate/climate_visuals.js": [
+    "climateJournalPoints"
+  ],
+  "frontend/app/soil/soil_lab_samples.js": [
+    "readSoilSamples",
+    "writeSoilSamples",
+    "SOIL_SAMPLE_STORAGE_KEY",
+    "soilSampleStats",
+    "searchSoilSamples",
+    "compareSoilSamples"
+  ],
+  "frontend/app/industrial/routes.js": [
+    "workspaceRoutes"
+  ],
+  "frontend/app/atlas/land_store.js": [
+    "listReports"
+  ],
+  "frontend/app/water/archive.js": [
+    "waterSamples"
+  ],
+  "frontend/app/tissue/archive.js": [
+    "tissueProfiles",
+    "tissueDiagnoses"
+  ],
+  "frontend/app/tissue/routes.js": [
+    "workspaceRoutes"
+  ],
+  "frontend/app/soil/routes.js": [
+    "workspaceRoutes"
+  ],
+  "frontend/app/tissue/tissue_history.js": [
+    "filterTissueHistory",
+    "renderTissueHistory"
+  ],
+  "frontend/app/water/water_lab_history.js": [
+    "createWaterLabHistory"
+  ],
+  "frontend/app/atlas/land_dossier.js": [
+    "dossierRecords"
+  ],
+  "frontend/app/climate/index.js": [
+    "register"
+  ]
+}

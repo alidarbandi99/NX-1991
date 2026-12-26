@@ -186,8 +186,13 @@ def solve(data):
             data.get("tpu_at_leaf_temp_umol_m2_s")
         )
 
-    def state(ci):
-        bio = biochemical(ci)
+    from .mesophyll_science import documented_gm
+    gm = documented_gm(data)
+    if gm is not None and (not num(gm) or gm<=0):
+        return {"status":"invalid_mesophyll_conductance"}
+
+    def state(cc):
+        bio = biochemical(cc)
 
         if bio is None:
             return None
@@ -198,6 +203,7 @@ def solve(data):
         if a<0:
             return None
 
+        ci = cc+a/gm if gm else cc
         cs = ca-a/gbc
 
         if cs<=0:
@@ -272,6 +278,7 @@ def solve(data):
             **v,
             "a":a,
             "ci":ci,
+            "cc":cc,
             "cs":cs,
             "diffusion":diffusion,
             "carbon_residual":a-diffusion,
@@ -338,6 +345,7 @@ def solve(data):
         "parameter_reference":data["parameter_reference"],
         "assimilation_umol_m2_s":s["a"],
         "ci_umol_mol":s["ci"],
+        "cc_umol_mol":s["cc"],
         "surface_co2_umol_mol":s["cs"],
         "gs_water_mol_m2_s":s["gs"],
         "transpiration_mmol_m2_s":s["e"],
@@ -486,7 +494,7 @@ CROP_KNOWLEDGE = {
     },
 }
 
-def analyze(data):
+def _cl141_previous_analyze(data):
     result = solve(data)
     from .coupled_energy import analyze as energy_analyze
     energy = energy_analyze(data)
@@ -500,10 +508,23 @@ def analyze(data):
     from .coupled_dynamic import analyze as dynamic_analyze
     dynamic = dynamic_analyze(data)
     greenhouse_data = greenhouse_inputs(data,canopy)
+    count = data.get("represented_plants")
+    flux_sources = {}
+    if count and data.get("cultivation_environment")=="greenhouse" and dynamic.get("status")=="converged":
+        summary = dynamic["summary"]
+        duration = summary["duration_s"]
+        for key,value in (
+            ("crop_net_co2_uptake_mol_s", summary["net_co2_mol_plant"]*count/duration),
+            ("crop_transpiration_kg_h", summary["transpiration_g_plant"]*count*3.6/duration)):
+            if greenhouse_data.get(key) is None:
+                greenhouse_data[key] = value
+                flux_sources[key] = "dynamic_mean_per_plant_times_count"
     from .greenhouse_mass_balance import analyze as mass_analyze
     mass = mass_analyze(greenhouse_data)
     from .greenhouse_thermodynamics import analyze as thermal_analyze
     thermal = thermal_analyze(greenhouse_data)
+    from .greenhouse_thermodynamics import plant_air_projection
+    feedback = plant_air_projection(greenhouse_data,dynamic,thermal["solution"],flux_sources)
 
     carbon = integrate_carbon(
         data.get("leaf_carbon_history"),
@@ -517,6 +538,8 @@ def analyze(data):
     return {
         "coupled_solution":result,
         "coupled_energy":energy,
+        "dynamic_flux_sources":flux_sources,
+        "plant_air_projection":feedback,
         "greenhouse_mass_balance":mass,
         "greenhouse_thermodynamics":thermal,
         "canopy_physiology":canopy,
@@ -530,7 +553,7 @@ def analyze(data):
         "automatic_control":False,
     }
 
-def report_lines(result):
+def _cl141_previous_report_lines(result):
     s = result["coupled_solution"]
     lines = ["تحلیل یکپارچه کربن، آب و روزنه"]
 
@@ -628,7 +651,7 @@ def report_lines(result):
         lines.extend(dynamic_lines(result['coupled_dynamic']))
     return lines
 
-def answer(question,result):
+def _cl141_previous_answer(question,result):
     q = question.lower().translate(
         str.maketrans("يك","یک")
     )
@@ -684,11 +707,8 @@ def answer(question,result):
 
 
 # CL141: Conditional gas exchange sensitivity.
-_cl141_previous_analyze = analyze
-_cl141_previous_report_lines = report_lines
-_cl141_previous_answer = answer
 
-def analyze(data):
+def _cl142_previous_analyze(data):
     from .gas_exchange_sensitivity import analyze as gas_sensitivity
 
     result = _cl141_previous_analyze(data)
@@ -699,7 +719,7 @@ def analyze(data):
 
     return result
 
-def report_lines(result):
+def _cl142_previous_report_lines(result):
     from .gas_exchange_sensitivity import report_lines as gas_lines
 
     lines = list(_cl141_previous_report_lines(result))
@@ -712,7 +732,7 @@ def report_lines(result):
 
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl142_previous_answer(question,result):
     from .gas_exchange_sensitivity import answer as gas_answer
 
     original = _cl141_previous_answer(question,result)
@@ -732,11 +752,8 @@ def answer(question,result):
 
 
 # CL142: Hydraulic-stomatal coupling.
-_cl142_previous_analyze = analyze
-_cl142_previous_report_lines = report_lines
-_cl142_previous_answer = answer
 
-def analyze(data):
+def _cl144_previous_analyze(data):
     from .hydraulic_stomatal_coupling import (
         analyze as hydraulic_coupling
     )
@@ -750,7 +767,7 @@ def analyze(data):
 
     return result
 
-def report_lines(result):
+def _cl144_previous_report(result):
     from .hydraulic_stomatal_coupling import (
         report_lines as hydraulic_lines
     )
@@ -769,7 +786,7 @@ def report_lines(result):
 
     return list(dict.fromkeys(lines))
 
-def answer(question,result):
+def _cl144_previous_answer(question,result):
     from .hydraulic_stomatal_coupling import (
         answer as hydraulic_answer
     )
@@ -804,9 +821,6 @@ from .hydraulic_decision import (
     answer as _hydraulic_decision_answer,
 )
 
-_cl144_previous_analyze = analyze
-_cl144_previous_report = report_lines
-_cl144_previous_answer = answer
 
 
 def _cl144_find(obj):

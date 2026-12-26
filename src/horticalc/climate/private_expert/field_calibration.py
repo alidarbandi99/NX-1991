@@ -226,3 +226,198 @@ def validate_leaf_model(result):
     return {'status':'holdout_passed' if passed else 'holdout_failed','checks':checks,'predictions':predictions,
             'failed':failed,'observation_origin':validation.observation_origin,'reference':validation.reference,
             'independent_field_certification':False,'automatic_control':False}
+
+# All fits replay the production time integrator. Each observation is an
+# independent trajectory starting from the same documented initial conditions.
+PARAMETER_LIMITS = {
+    "vcmax25":(1,400),"jmax25":(1,600),"rd25":(.001,20),"gm":(.005,5),
+    "alpha":(.01,.9),"theta":(.01,1),"g0":(.001,.5),"g1":(.01,20),
+    "psi50_stomata":(-8,-.01),"psi_slope":(.05,25),"conductivity_scale":(.05,10),
+    "tau_open_s":(1,3600),"tau_close_s":(1,3600),"heat_scale":(.1,5),
+    "boundary_scale":(.1,5),"extinction_k":(.05,3),"memory_tau_s":(1,86400),
+    "damage_rate_s":(0,.1),"repair_rate_s":(0,.1),"light_threshold":(50,3000),
+    "vegetative_demand":(.001,100),"fruit_demand":(0,20),"transport_g_c_day":(0,100),
+    "storage_g_c_day":(0,100),"release_g_c_day":(0,100),"capacity_g_c":(.001,100),
+    "root_width_c":(1,50),"root_optimum_c":(5,45),"leaf_expansion_m2_g_c":(.001,1),
+    "ha_vcmax":(1000,150000),"ha_jmax":(1000,150000),"ha_rd":(1000,150000),
+}
+OUTPUTS = {"assimilation_umol_m2_s","cc_ppm","ci_ppm","leaf_temp_c","leaf_vpd_kpa",
+    "e_mol_m2_s","gs_mol_m2_s","hydraulic_factor","leaf_psi_mpa","damage",
+    "stress_memory","net_carbon_g_plant","transpiration_g_plant","growth_g_c",
+    "fruit_growth_g_c","starch_g_c","sugar_g_c","effective_ppfd","respiration_umol_m2_s"}
+
+class Trial(BaseModel):
+    model_config=ConfigDict(extra="forbid",strict=True,allow_inf_nan=False)
+    group: str = Field(min_length=1,max_length=64)
+    split: Literal["fit","holdout"]
+    start_index: int | None = Field(default=None,ge=0,lt=288)
+    history_index: int = Field(ge=0,lt=288)
+    observed: dict[str,float] = Field(min_length=1,max_length=10)
+
+class DynamicFit(BaseModel):
+    model_config=ConfigDict(extra="forbid",strict=True,allow_inf_nan=False)
+    origin: Literal["synthetic","simulation","observed"]
+    bounds: dict[str,tuple[float,float] | list[float]] = Field(min_length=1,max_length=6)
+    scales: dict[str,float] = Field(min_length=1,max_length=10)
+    trials: list[Trial] = Field(min_length=3,max_length=40)
+    rounds: int = Field(default=10,ge=2,le=20)
+
+    @model_validator(mode="after")
+    def check(self):
+        for k,b in self.bounds.items():
+            if k not in PARAMETER_LIMITS or len(b)!=2 or not PARAMETER_LIMITS[k][0]<=b[0]<b[1]<=PARAMETER_LIMITS[k][1]:
+                raise ValueError("invalid dynamic fit bounds")
+        if not set(self.scales)<=OUTPUTS or any(not 1e-12<=v<=1e9 for v in self.scales.values()):
+            raise ValueError("invalid residual scales")
+        if any(t.observed.keys()!=self.scales.keys() or any(abs(v)>1e12 for v in t.observed.values()) for t in self.trials):
+            raise ValueError("inconsistent observation vector")
+        a,b=([t for t in self.trials if t.split==s] for s in ("fit","holdout"))
+        if len(a)<2 or not b or len(a)*len(self.scales)<len(self.bounds):
+            raise ValueError("insufficient calibration or holdout rows")
+        used=set()
+        for trial in self.trials:
+            start=trial.history_index if trial.start_index is None else trial.start_index
+            if start>trial.history_index or not trial.group.strip():
+                raise ValueError("invalid calibration interval or group")
+            span=set(range(start,trial.history_index+1))
+            if used & span:
+                raise ValueError("overlapping or duplicated calibration intervals")
+            used.update(span)
+        if {t.group.strip().casefold() for t in a}&{t.group.strip().casefold() for t in b}:
+            raise ValueError("holdout group overlap")
+        for key in ("group","history_index"):
+            if {getattr(t,key) for t in a}&{getattr(t,key) for t in b}:
+                raise ValueError("holdout leakage")
+        return self
+
+def metrics(errors):
+    n=len(errors)
+    return dict(n=n,rmse=sqrt(fsum(e*e for e in errors)/n),
+                mae=fsum(map(abs,errors))/n,bias=fsum(errors)/n,
+                max_abs=max(map(abs,errors)))
+
+def fit_dynamic(data,campaign):
+    from .coupled_dynamic import _solve_dynamic
+    from math import ceil,isfinite
+    c=campaign if isinstance(campaign,DynamicFit) else DynamicFit.model_validate(campaign)
+    history=data.get("coupled_dynamic_history") or []
+    p=data.get("coupled_dynamic_parameters") or {}
+    scope={k:data.get(k) for k in ("zone_id","station_id","crop","cultivar","growth_stage")}
+    result=dict(scope=scope,origin=c.origin,applied=False,field_validated=False)
+    if not p.get("max_step_s") or p["max_step_s"]<=0 or any(t.history_index>=len(history) for t in c.trials):
+        return dict(result,status="history_or_parameters_required")
+    samples=[history[t.start_index if t.start_index is not None else t.history_index:t.history_index+1]
+             for t in c.trials]
+    rows=[f for sample in samples for f in sample]
+    if any(f["duration_s"]>12000*p["max_step_s"] for f in rows):
+        return dict(result,status="fit_budget_exceeded")
+    steps=sum(ceil(f["duration_s"]/p["max_step_s"]) for f in rows if f["duration_s"]>0)
+    if steps*(4+(2*len(c.bounds)+1)*(c.rounds+1))>12000:
+        return dict(result,status="fit_budget_exceeded")
+    def evaluate(x,split="fit"):
+        residuals={k:[] for k in c.scales}
+        for t,sample in zip(c.trials,samples):
+            if t.split!=split:
+                continue
+            r=_solve_dynamic(dict(data,coupled_dynamic_parameters={**p,**x},coupled_dynamic_history=sample))
+            if r["status"]!="converged":
+                return None
+            row=r["rows"][-1]
+            y={**r["summary"],**row,**row.get("reserve",{}),"leaf_psi_mpa":row["hydraulic"]["potentials"][2]}
+            for k,v in t.observed.items():
+                if k not in y or not isfinite(y[k]) or abs(y[k])>1e30:
+                    return None
+                residuals[k].append(y[k]-v)
+        vector=[e/c.scales[k] for k,errors in residuals.items() for e in errors]
+        return fsum(e*e for e in vector),{k:metrics(v) for k,v in residuals.items()},vector
+
+    def dot(u,v):
+        return fsum(a*b for a,b in zip(u,v))
+
+    def derivatives(x,base,step):
+        columns={}
+        candidates=[]
+        for k,(a,b) in c.bounds.items():
+            pair=[]
+            for direction in (-1,1):
+                value=min(b,max(a,x[k]+direction*(b-a)*step))
+                trial={**x,k:value}
+                score=base if value==x[k] else evaluate(trial)
+                if score is not None:
+                    pair.append((value,score[2]))
+                    candidates.append((trial,score))
+            if len(pair)==1:
+                pair.append((x[k],base[2]))
+            if pair and pair[0][0]!=pair[1][0]:
+                scale=(b-a)/(pair[1][0]-pair[0][0])
+                columns[k]=[(v-u)*scale for u,v in zip(pair[0][1],pair[1][1])]
+        return columns,candidates
+
+    from .dynamic_hydraulics import solve_linear
+    x={k:min(b,max(a,p[k])) if p.get(k) is not None else (a+b)/2 for k,(a,b) in c.bounds.items()}
+    baseline=evaluate(x)
+    if baseline is None:
+        x={k:(a+b)/2 for k,(a,b) in c.bounds.items()}
+        baseline=evaluate(x)
+    if baseline is None:
+        return dict(result,status="invalid_baseline_or_output")
+    best=baseline
+    damping=1e-4
+    losses=[best[0]]
+    for i in range(c.rounds):
+        if best[0]<1e-18:
+            break
+        cols,choices=derivatives(x,best,max(.0001,.5**(i+1)))
+        # Damped least squares in units of parameter range, with a bounded
+        # coordinate fallback at a branch change or a failed trial.
+        gram=[[dot(u,v) for v in cols.values()] for u in cols.values()]
+        for j,row in enumerate(gram):
+            row[j]+=damping*max(row[j],1e-18)
+        try:
+            delta=solve_linear(gram,[-dot(u,best[2]) for u in cols.values()])
+        except ArithmeticError:
+            delta=[]
+        if delta:
+            proposal=dict(x)
+            for k,change in zip(cols,delta):
+                a,b=c.bounds[k]
+                proposal[k]=min(b,max(a,x[k]+change*(b-a)))
+            score=evaluate(proposal)
+            if score is not None:
+                choices.append((proposal,score))
+        x,best=min([(x,best)]+choices,key=lambda item:item[1][0])
+        damping=max(1e-10,damping*.3) if best[0]<losses[-1] else damping*10
+        losses.append(best[0])
+
+    cols,neighbors=derivatives(x,best,.01)
+    sensitivity={k:max((abs(v[0]-best[0]) for point,v in neighbors if point[k]!=x[k]),default=None)
+                 for k in c.bounds}
+    # Rank of scaled residual derivatives detects locally redundant parameters.
+    basis=[]
+    dependent=[]
+    flat=[]
+    for k in c.bounds:
+        col=cols.get(k,[])
+        length=sqrt(dot(col,col))
+        if length<1e-8:
+            flat.append(k)
+            continue
+        vector=[v/length for v in col]
+        for u in basis:
+            coefficient=dot(vector,u)
+            vector=[v-coefficient*w for v,w in zip(vector,u)]
+        norm=sqrt(dot(vector,vector))
+        if norm<1e-5:
+            dependent.append(k)
+        else:
+            basis.append([v/norm for v in vector])
+    holdout=evaluate(x,"holdout")
+    passed=bool(holdout and all(v["rmse"]<=c.scales[k] for k,v in holdout[1].items()))
+    status=("insensitive" if flat else "rank_deficient" if dependent else
+            "evaluated" if passed else "holdout_failed")
+    return dict(result,status=status,parameters=x,initial=baseline[1],fit=best[1],
+        loss=best[0],initial_loss=baseline[0],loss_history=losses,
+        holdout=holdout[1] if holdout else None,holdout_passed=passed and not flat and not dependent,
+        sensitivity_delta_loss=sensitivity,insensitive=flat,dependent=dependent,
+        jacobian_rank=len(basis),iterations=len(losses)-1,
+        bound_hits=[k for k in x if x[k] in c.bounds[k]])

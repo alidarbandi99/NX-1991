@@ -148,7 +148,7 @@ FIELDS = (
     "leaf_solver_max_c",
 )
 
-def solve_energy(data):
+def _solve_energy147(data):
     from .coupled_physiology import solve
 
     missing = [
@@ -416,7 +416,7 @@ def answer(question,result):
 
 from math import isfinite as _finite147
 
-def validate_coupled_solution(result):
+def _validate_energy147(result):
     if not isinstance(result, dict):
         return {
             "valid": False,
@@ -494,7 +494,6 @@ def validate_coupled_solution(result):
 
 # CL147_PRODUCTION_VALIDATION
 
-_validate_energy147 = validate_coupled_solution
 
 def validate_coupled_solution(result):
     review = _validate_energy147(result)
@@ -578,7 +577,6 @@ def validate_coupled_solution(result):
     return review
 
 
-_solve_energy147 = solve_energy
 
 def solve_energy(data):
     result = _solve_energy147(data)
@@ -597,6 +595,10 @@ def solve_energy(data):
     gc = series(gs/1.6,data["boundary_conductance_co2_mol_m2_s"])
     target = medlyn(a,p["surface_co2_umol_mol"],p["surface_vpd_kpa"],data["medlyn_g0"],data["medlyn_g1"])
     checks = review["checks"]
+    from .mesophyll_science import documented_gm
+    gm = documented_gm(data)
+    if gm:
+        checks["mesophyll_flux"] = isclose(a,gm*(p["ci_umol_mol"]-p["cc_umol_mol"]),abs_tol=1e-6)
     checks["water_vapor_flux"] = isclose(e,p["transpiration_mmol_m2_s"],rel_tol=1e-8,abs_tol=1e-7)
     checks["carbon_diffusion_flux"] = isclose(a,gc*(data["co2_ppm"]-p["ci_umol_mol"]),rel_tol=1e-8,abs_tol=1e-6)
     if p["hydraulic_coupling"]:
