@@ -10,7 +10,8 @@ import { climateJournalPoints, vpdContourBoundary, vpdContourRuns } from "./clim
 
 const t = key => dashboardText(locale(), key);
 const n=v=>Number.isFinite(v)?numberFormatter(locale(),{maximumFractionDigits:2}).format(v):"—";
-const color=k=>"var(--ag-climate-page-"+k+")",mapColor=i=>"var(--ag-climate-map-"+i+")";
+const tones={inside:"var(--ag-swatch-77cfe8)",outside:"var(--ag-swatch-c3adff)",sun:"var(--ag-swatch-ffda69)",grid:"var(--ag-swatch-293b46)",axis:"var(--ag-swatch-59737e)"};
+const color=k=>"var(--ag-climate-page-"+k+(tones[k]?", "+tones[k]:"")+")",mapColor=i=>"var(--ag-climate-map-"+i+")";
 
 function svg(name,attrs={},text){
   return svgNode(name, attrs, null, text);
@@ -134,12 +135,22 @@ const specs=[
   {id:"light",label:"light",icon:"cl-sun",unit:"µmol/m²/s",min:0,max:1200,step:200,a:"ppfd_umol_m2_s",b:"climateOutsidePpfd",c:"sun"},
   {id:"co2",label:"co2",icon:"cl-cloud",unit:"ppm",min:300,max:1000,step:100,a:"co2_ppm",b:"outside_co2_ppm"},
 ];
+function chartTime(timestamp){
+  const minute=recordedLocalMinute(timestamp);
+  if(minute===null)return null;
+  return minute+(timestamp[16]===":"?Number(timestamp.slice(17,19)):0)/60;
+}
 function chartObservations(spec,entries,current){
-  const a=climateJournalPoints(entries,spec.a).sort((a,b)=>a.minute-b.minute),b=climateJournalPoints(entries,spec.b).sort((a,b)=>a.minute-b.minute);
+  function series(key){
+    const unique=new Map();
+    for(const point of climateJournalPoints(entries,key,"reading",chartTime))unique.set(point.minute,point);
+    return [...unique.values()].sort((first,last)=>first.minute-last.minute);
+  }
+  const a=series(spec.a),b=series(spec.b);
   const reading=current?.reading||{},light=current?.light_snapshot;
   const va=spec.id==="light"?light?.inside?.ppfd_umol_m2_s??reading[spec.a]:reading[spec.a],vb=spec.id==="light"?light?.outside?.ppfd_umol_m2_s??reading.outside_ppfd_umol_m2_s:reading[spec.b];
   // Plot the current observation, even if it has not been recorded in the journal.
-  const minute=recordedLocalMinute(reading.timestamp);
+  const minute=chartTime(reading.timestamp);
   if(Number.isFinite(minute)){
     for(const [points,value] of [[a,va],[b,vb]]){
       if(!Number.isFinite(value))continue;
@@ -148,7 +159,7 @@ function chartObservations(spec,entries,current){
       points.push({minute,value});points.sort((first,last)=>first.minute-last.minute);
     }
   }
-  return {a,b,va,vb,minute};
+  return {a,b,va:va??a.at(-1)?.value,vb:vb??b.at(-1)?.value,minute};
 }
 function renderTrend(el,spec,current,a,va,minute){
   const key=el.querySelector(".cv-key b");
@@ -161,8 +172,13 @@ function renderTrend(el,spec,current,a,va,minute){
 function chart(spec,entries,current){
   const {a,b,va,vb,minute}=chartObservations(spec,entries,current);
   const x=48,y=8,w=330,h=119,c=color(spec.c||"outside"),blue=color("inside"),values=[...a,...b].map(p=>p.value);
-  const min=Math.min(spec.min,...values),max=Math.max(spec.max,...values),step=(max-min)/Math.ceil((max-min)/spec.step);
-  const xx=m=>x+w*m/1440,yy=v=>y+(max-v)*h/(max-min);
+  const min=Math.min(spec.min,...values),max=Math.max(spec.max,...values),step=(max-min)/Math.min(7,Math.ceil((max-min)/spec.step));
+  const times=[...a,...b].map(point=>point.minute);
+  const first=Math.min(...times),last=Math.max(...times);
+  const interval=first<last?[1,5,15,30,60,120,360].find(size=>last-Math.floor(first/size)*size<=4*size):360;
+  const start=interval===360?0:Math.min(Math.floor(first/interval)*interval,1440-4*interval);
+  const clock=numberFormatter(locale(),{minimumIntegerDigits:2,useGrouping:false});
+  const xx=m=>x+w*(m-start)/(4*interval),yy=v=>y+(max-v)*h/(max-min);
   const el=createElement("article");
   el.className="cv-card cv-chart";el.dataset.chart=spec.id;
   el.innerHTML='<h2>'+icon(spec.icon)+'<span></span></h2><div class="cv-key"><span>'+dot(blue)+'<b class="cv-latin"></b><small></small></span><span>'+dot(c)+'<b class="cv-latin"></b><small></small></span></div>';
@@ -174,14 +190,25 @@ function chart(spec,entries,current){
   const plot=svg("svg",{class:"cv-lineplot",viewBox:"0 0 394 158",direction:"ltr",role:"img","aria-label":t(spec.label),"font-size":"var(--ag-type-size-14px)"});
   const grid=svg("g",{stroke:color("grid"),"stroke-width":1});
   for(let v=min;v<=max+step/100;v+=step){const p=yy(v);grid.append(svg("line",{x1:x,x2:x+w,y1:p,y2:p}),txt(x-12,p+5,n(Math.round(v))+(spec.unit==="%"?"%":spec.unit==="°C"?"°":""),{"text-anchor":"end"}));}
-  for(let hour=0;hour<=24;hour+=6){const p=xx(hour*60);grid.append(svg("line",{x1:p,x2:p,y1:y,y2:y+h}),txt(p,149,numberFormatter(locale(),{minimumIntegerDigits:2,useGrouping:false}).format(hour)+":"+numberFormatter(locale(),{minimumIntegerDigits:2,useGrouping:false}).format(0)));}
+  for(let index=0;index<=4;index++){
+    const time=start+index*interval,p=xx(time);
+    grid.append(svg("line",{x1:p,x2:p,y1:y,y2:y+h}),txt(p,149,clock.format(Math.floor(time/60))+":"+clock.format(time%60),{"text-anchor":index===4?"end":"middle"}));
+  }
+  const coincident=a.length===b.length&&a.every((point,i)=>point.minute===b[i].minute&&point.value===b[i].value);
   plot.append(grid,svg("path",{d:"M"+x+" "+y+"V"+(y+h)+"H"+(x+w),stroke:color("axis"),"stroke-width":1,fill:"none"}));
   for(const [series,stroke] of [[b,c],[a,blue]]){
-    if(series.length>1)plot.append(svg("polyline",{"data-series":series===a?"inside":"outside",points:series.map(p=>xx(p.minute)+","+yy(p.value)).join(" "),stroke,fill:"none","stroke-width":2.9,"stroke-linejoin":"round","stroke-linecap":"round"}));
-    for(const p of series.slice(-1)){const latest=series===a&&p.minute===minute;plot.append(svg("circle",{"data-series":series===a?"inside":"outside",cx:xx(p.minute),cy:yy(p.value),r:latest?4.3:series.length===1?4.7:1.6,fill:latest?assessmentTone[state]||stroke:stroke}));}
+    if(series.length>1)plot.append(svg("polyline",{"data-series":series===a?"inside":"outside",points:series.map(p=>xx(p.minute)+","+yy(p.value)).join(" "),stroke,fill:"none","stroke-dasharray":coincident&&series===a?"8 8":"none","stroke-width":3.4,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    for(const p of series.slice(-1)){const latest=series===a&&p.minute===minute;plot.append(svg("circle",{"data-series":series===a?"inside":"outside",cx:xx(p.minute),cy:yy(p.value),r:latest?4.3:series.length===1?4.7:3.5,fill:latest?assessmentTone[state]||stroke:stroke}));}
   }
   el.append(plot);
-  if(a.length<2||b.length<2){const note=createElement("small");note.textContent=locale()==="fa"?"برای رسم هر خط حداقل دو ثبت زمانی لازم است.":"Each line needs at least two recorded times.";el.append(note);}
+  if(a.length<2||b.length<2){
+    const hints={fa:"۲ ثبت برای هر خط",en:"2 readings per line",de:"2 Werte je Linie",es:"2 datos por línea",nl:"2 metingen per lijn",zh:"每条线需两次记录"};
+    const missing=!a.length&&!b.length?"":(a.length<2&&b.length<2?"":t(a.length<2?"inside":"outsideLabel")+" · ");
+    const hint=missing+(hints[locale()]||hints.en);
+    el.title=hint;
+    if(!a.length&&!b.length)plot.append(txt(x+w/2,y+h/2+6,hint,{"font-size":19}));
+    else plot.setAttribute("aria-label",t(spec.label)+" · "+hint);
+  }
   return el;
 }
 function renderMetrics(root,current,reading,physics,snapshot,chartData,day,i18n,selected,draft){

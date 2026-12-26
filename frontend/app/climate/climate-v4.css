@@ -1028,7 +1028,7 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p):not(:ha
 }
 
 #climateV4 :is(.cv-map, .cv-lineplot) text {
-  fill: var(--ag-climate-page-sub);
+  fill: var(--ag-climate-page-sub, var(--ag-swatch-b5c7c9));
   stroke: none;
   font-weight: var(--ag-type-weight-500);
 }

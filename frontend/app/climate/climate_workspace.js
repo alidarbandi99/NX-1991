@@ -92,7 +92,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   }
   const scopeKey = ({day,zone,station})=>JSON.stringify([day,zone,station]);
   function readingScope(reading) {
-    return reading && scopeKey({day:reading.timestamp?.slice(0,10),zone:reading.zone_id,station:reading.station_id||""});
+    return reading && scopeKey({day:reading.timestamp?.slice(0,10),zone:reading.zone_id?.trim(),station:reading.station_id?.trim()||""});
   }
   function loadOverviewHistory(force=false) {
     const scope=activeOverviewScope(),key=scopeKey(scope);
@@ -106,7 +106,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       overviewDay=data;
       if(overviewLatest?.reading.timestamp!==data.entries.at(-1)?.reading.timestamp)overviewLatest=undefined;
       refreshOverview();
-      if(!data.entries.length){overviewLatest=undefined;refreshOverview();return;}
+      if(!data.entries.length)return;
       // Recover a complete engine report for the most recent saved observation
       // when the grower has no active manual reading.
       const latest=data.entries.at(-1);
@@ -286,10 +286,10 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     const editing = Number.isFinite(draft.air_temp_c) || Number.isFinite(draft.rh_percent);
     const scope=scopeKey(activeOverviewScope());
     loadOverviewHistory();
-    const fallback=readingScope(overviewLatest?.reading)===scope?overviewLatest:null;
+    const fallback=[overviewLatest,savedDashboardReport].find(item=>readingScope(item?.reading)===scope);
     const daily=dayReport?.entries?.some(entry=>readingScope(entry.reading)===scope)?dayReport:null;
     const activeReport=readingScope(session.report?.reading)===scope?session.report:null;
-    renderClimateOverview(activeReport || (!editing ? fallback : null), daily, i18n, selectedClimateReference(referenceBank), draft, overviewDay??daily??null);
+    renderClimateOverview(activeReport || (!editing ? fallback : null), daily, i18n, selectedClimateReference(referenceBank), draft, overviewDay?.entries?.length ? overviewDay : daily??overviewDay??null);
     if(overviewDay)q("cvCharts").removeAttribute("title");
 
     renderSimpleReport();

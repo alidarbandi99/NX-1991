@@ -6,9 +6,9 @@ import { bindScientificViewport } from "../gestures.js";
 import { recordedLocalMinute } from "../civil_day.js";
 import { svgNode } from "../graphics.js";
 import { createElement, createTextElement as reportElement } from "../dom.js";
-export function climateJournalPoints(entries, key, section = "reading") {
+export function climateJournalPoints(entries, key, section = "reading", timeOf = recordedLocalMinute) {
   return entries.flatMap(entry => {
-    const minute = recordedLocalMinute(entry?.reading?.timestamp);
+    const minute = timeOf(entry?.reading?.timestamp);
     if (minute === null) return [];
     const value = key === "ppfd_umol_m2_s" && section === "reading" ? entry.light_snapshot?.inside?.ppfd_umol_m2_s ?? entry.reading?.[key]
       : key === "climateOutsidePpfd" ? (entry.light_snapshot?.outside?.ppfd_umol_m2_s ?? entry.reading?.outside_ppfd_umol_m2_s) : entry[section]?.[key];
