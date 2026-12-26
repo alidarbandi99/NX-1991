@@ -198,6 +198,7 @@ class _LoopbackTrial:
 
 def _session(api_client, tmp_path, port=None, *, serial_device=None, browser_recipe=None):
     settings = _payload(api_client)["session_preview"]
+    review = settings.copy()
     inventory = {k: pump["available_liters"] for k, pump in settings.pop("pumps").items()}
     assert settings.pop("main_flow_basis") == "carrier"
     document = (browser_recipe["document"] if browser_recipe is not None else {
@@ -205,12 +206,19 @@ def _session(api_client, tmp_path, port=None, *, serial_device=None, browser_rec
         "values": {"carrier_liters": 980, "dose_A_liters": 10, "dose_B_liters": 10},
     })
     response = api_client.post("/stock-solutions/industrial-runtime/numeric-handoff", json=document)
+    assert response.status_code in (404, 405)
+    values = document["values"]
+    program = {"carrier_liters": values["carrier_liters"],
+               "doses": {k: values[f"dose_{k}_liters"] for k in ("A", "B")}}
+    response = api_client.post("/stock-solutions/industrial-runtime/volume-review",
+                               json={"program": program, "review": review})
     assert response.status_code == 200, response.text
     plan = response.json()
-    assert not plan["hardware_command"] and not plan["execution_authorized"]
-    fingerprint = plan["fingerprint"]
-    assert plan["document"] == document
-    assert fingerprint == snapshot_fingerprint(plan["document"])
+    assert not plan["hardware_command"] and not plan["automatic_restart_allowed"]
+    assert plan["authorization"] == "not_authorized"
+    fingerprint = snapshot_fingerprint(document)
+    if browser_recipe is not None:
+        assert browser_recipe["fingerprint"] == fingerprint
     plan["inventory"] = inventory
     # Explicit one-hour trial at the virtual peer.
     settings["channel_targets_l_per_h"] = {k: document["values"][f"dose_{k}_liters"] for k in ("A", "B")}

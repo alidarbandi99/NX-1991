@@ -1,6 +1,7 @@
 """Static audit regression; no scientific or industrial dispatch is involved."""
 
 import ast
+import re
 import importlib.util
 from pathlib import Path
 
@@ -54,7 +55,16 @@ def test_relative_module_audit_detects_missing_module_not_member():
 
 
 def test_central_nutrition_message_catalogue_has_six_complete_locales():
-    result = AUDIT.nutrition_catalogue_coverage(ROOT)
+    folder = ROOT / "frontend/i18n/nutrition"
+    index = (folder / "nutrition_workspace_messages.js").read_text(encoding="utf-8")
+    imports = re.findall(r'import (\w+) from "\./(nutrition_workspace_\w+.js)";', index)
+    exported = re.search(r"export default \{([^}]+)\}", index)
+    assert exported and len(imports) == 6
+    assert {key.strip() for key in exported[1].split(",")} == {key for key, _ in imports}
+    for locale, filename in imports:
+        assert filename == f"nutrition_workspace_{locale}.js"
+    result = AUDIT.catalogue_coverage({key: AUDIT.json_export_catalogue(folder / path)
+                                       for key, path in imports})
     assert result["reference_keys"] > 0
     assert not result["missing_locales"]
     assert not result["unexpected_locales"]
