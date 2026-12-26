@@ -1,4 +1,0 @@
-CL133: typed optional dynamic physiology API inputs, provenance-preserving null filtering, observed PPFD interval integration with 900 s engineering gap policy, report and dialogue integration. Advanced UI and field calibration remain pending. No daily DLI extrapolation.
-........................................................................ [ 73%]
-..........................                                               [100%]
-98 passed in 2.89s
