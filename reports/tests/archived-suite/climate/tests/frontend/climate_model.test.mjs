@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {learnClimate,predictDelta} from "../../frontend/app/climate/climate_learning.js";
-import {decision} from "../../frontend/app/climate/climate_inference.js";
+import {learnClimate,predictDelta} from "#frontend/app/climate/climate_learning.js";
+import {decision} from "#frontend/app/climate/climate_inference.js";
 
 const series=()=>Array.from({length:96},(_,i)=>[i*300000,{reading:{period:"day",air_temp_c:23+3*Math.sin(i*Math.PI/12)}}]);
 test("station fit improves both baselines and survives numerical export",()=>{

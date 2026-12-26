@@ -169,8 +169,7 @@ function renderTrend(el,spec,current,a,va,minute){
   if(trend!=="noTrend"){const arrow=createElement("span");arrow.className="cv-trend-mark";arrow.textContent=trend==="rising"?"↑":trend==="falling"?"↓":"→";arrow.setAttribute("aria-label",t(trend));key.after(arrow);}
   return state;
 }
-function chart(spec,entries,current){
-  const {a,b,va,vb,minute}=chartObservations(spec,entries,current);
+function chart(spec,{a,b,va,vb,minute},current){
   const x=48,y=8,w=330,h=119,c=color(spec.c||"outside"),blue=color("inside"),values=[...a,...b].map(p=>p.value);
   const min=Math.min(spec.min,...values),max=Math.max(spec.max,...values),step=(max-min)/Math.min(7,Math.ceil((max-min)/spec.step));
   const times=[...a,...b].map(point=>point.minute);
@@ -241,7 +240,11 @@ export function renderApprovedClimate({report,day,overviewDay=day,i18n,selected,
 
   renderMap(chartData,reading,i18n);
   const scope=reading.timestamp?reading:draft;
-  const history=entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===scope.timestamp?.slice(0,10)&&String(entry.reading?.zone_id??"").trim()===String(scope.zone_id??"").trim()&&String(entry.reading?.station_id??"").trim()===String(scope.station_id??"").trim());
-  q("cvCharts").replaceChildren(...specs.map(spec=>chart(spec,history,current)));
+  const observations=dashboardSeries(entries,scope,current);
+  q("cvCharts").replaceChildren(...specs.map(spec=>chart(spec,observations[spec.id],current)));
 }
 
+export function dashboardSeries(entries,scope,current){
+  const history=entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===scope.timestamp?.slice(0,10)&&String(entry.reading?.zone_id??"").trim()===String(scope.zone_id??"").trim()&&String(entry.reading?.station_id??"").trim()===String(scope.station_id??"").trim());
+  return Object.fromEntries(specs.map(spec=>[spec.id,chartObservations(spec,history,current)]));
+}

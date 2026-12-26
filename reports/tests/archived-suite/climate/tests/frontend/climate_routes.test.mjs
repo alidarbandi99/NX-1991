@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { climateDetailKeys, detailRoutes, measurementActions, setClimateModuleView } from "../../frontend/app/climate/climate_routes.js";
+import { climateDetailKeys, detailRoutes, measurementActions, setClimateModuleView } from "#frontend/app/climate/climate_routes.js";
 
 test("the climate module owns all shell detail routes without duplicate registrations", () => {
   assert.deepEqual(new Set(climateDetailKeys),new Set([...Object.keys(detailRoutes),...measurementActions]));

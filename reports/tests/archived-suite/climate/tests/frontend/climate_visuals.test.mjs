@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { climateJournalPoints, sampleStatistics, vpdContourBoundary, vpdContourRuns } from "../../frontend/app/climate/climate_visuals.js";
+import { climateJournalPoints, sampleStatistics, vpdContourBoundary, vpdContourRuns } from "#frontend/app/climate/climate_visuals.js";
 test("climate charts exclude missing and invalid observations, preserve negative values and zero",()=>{
   const rows=[{reading:{timestamp:"2026-03-01T04:30:00+03:30",air_temp_c:-2},physics:{leaf_vpd_kpa:0}},{reading:{timestamp:"2026-03-01T05:30:00+03:30",air_temp_c:2},physics:{leaf_vpd_kpa:null}},{reading:{timestamp:"bad",air_temp_c:999}},{reading:{timestamp:"2026-03-01T06:30:00+03:30",air_temp_c:null}}];
   assert.deepEqual(climateJournalPoints(rows,"air_temp_c"),[{minute:270,value:-2},{minute:330,value:2}]);
@@ -54,4 +54,34 @@ test("VPD contours never bridge unavailable engine rows", () => {
   const rows = [row(10,[1,0]),row(12,[1.2,0]),row(14,[null,null]),row(16,[2,0]),row(18,[2.2,0])];
   assert.deepEqual(vpdContourRuns(rows,[0,100]),[rows.slice(0,2),rows.slice(3)]);
   assert.deepEqual(vpdContourRuns(rows,[20,80]),[]);
+});
+
+import {dashboardSeries} from "#frontend/app/climate/climate_approved_dashboard.js";
+
+test("all four climate cards recover distinct indoor and outdoor measurements within one minute",()=>{
+  const reading={timestamp:"2026-03-01T04:30:01+03:30",zone_id:"north",station_id:"P",
+    air_temp_c:23,outside_temp_c:14,rh_percent:68,outside_rh_percent:50,
+    co2_ppm:570,outside_co2_ppm:411,ppfd_umol_m2_s:0,outside_ppfd_umol_m2_s:10};
+  const next={...reading,timestamp:"2026-03-01T04:30:51+03:30",air_temp_c:24};
+  const data=dashboardSeries([{reading},{reading},{reading:next},
+    {reading:{...reading,station_id:"B",timestamp:"2026-03-01T05:30"}},
+    {reading:{...reading,zone_id:"south",timestamp:"2026-03-01T06:30"}},
+    {reading:{...reading,timestamp:"2026-03-02T04:32"}}],reading,null);
+  assert.deepEqual(Object.keys(data),["temp","rh","light","co2"]);
+  for(const {a,b} of Object.values(data)){
+    assert.equal(a.length,2);
+    assert.equal(b.length,2);
+    assert.ok(a[1].minute>a[0].minute);
+  }
+  assert.equal(data.temp.va,24);
+  assert.equal(data.light.va,0);
+  assert.equal(data.light.vb,10);
+});
+
+test("live reading replaces its timestamp without inventing missing outdoor values",()=>{
+  const reading={timestamp:"2026-03-01T04:30",zone_id:"z",air_temp_c:22};
+  const result=dashboardSeries([{reading}],reading,{reading:{...reading,air_temp_c:23}});
+  assert.deepEqual(result.temp.a,[{minute:270,value:23}]);
+  assert.deepEqual(result.temp.b,[]);
+  assert.deepEqual(result.co2.a,[]);
 });

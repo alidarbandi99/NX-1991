@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import messages from "../../frontend/i18n/climate/climate_engineering_messages.js";
-import climateMessages from "../../frontend/i18n/climate/climate_messages.js";
-import { climateMeasurementFields } from "../../frontend/app/climate/climate_shared_context.js";
+import messages from "#frontend/i18n/climate/climate_engineering_messages.js";
+import climateMessages from "#frontend/i18n/climate/climate_messages.js";
+import { climateMeasurementFields } from "#frontend/app/climate/climate_shared_context.js";
 
 test("engineering labels and results are centralized in all six locales", () => {
   const keys=Object.keys(messages.en);

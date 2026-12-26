@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { manualEngineeringValues, manualReadingContext, collectClimateReports, journalClimateObservations } from "../../frontend/app/climate/climate_shared_context.js";
+import { manualEngineeringValues, manualReadingContext, collectClimateReports, journalClimateObservations } from "#frontend/app/climate/climate_shared_context.js";
 
 test("manual transfer preserves zero, ignores unknowns and does not invent scenario or light inputs", () => {
   const reading = {air_temp_c:25,rh_percent:0,outside_temp_c:0,outside_rh_percent:null,wind_m_s:0,
@@ -41,7 +41,7 @@ test("saved manual readings flow into the real time-series schema with no invent
   assert.equal(measured.observations[0].sensor_id,"Station A");
 });
 
-import { readClimateDayV1, climateVpdStatusV1 } from "../../frontend/app/climate/climate_shared_context.js";
+import { readClimateDayV1, climateVpdStatusV1 } from "#frontend/app/climate/climate_shared_context.js";
 
 test("journal v1 validates day, identity and physical fields before use", async () => {
   const request = {day:"2026-12-16", zone:"A & B", station:""};
@@ -67,7 +67,7 @@ test("leaf VPD band includes endpoints and keeps missing distinct from zero", ()
   assert.equal(climateVpdStatusV1(null,[0,1]).hasTarget,false);
 });
 
-import { journalDate, solarSeason } from "../../frontend/app/climate/photoperiod.js";
+import { journalDate, solarSeason } from "#frontend/app/climate/photoperiod.js";
 
 test("Persian and Gregorian journal dates agree at season and leap boundaries",()=>{
   assert.equal(journalDate("۱۴۰۵/۰۹/۲۵"),"2026-12-16");

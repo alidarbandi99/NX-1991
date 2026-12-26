@@ -1,7 +1,12 @@
 import re
 from pathlib import Path
 
-from tests.frontend_assets import frontend_path
+ROOT = next(parent for parent in Path(__file__).resolve().parents
+            if (parent / "pyproject.toml").is_file() and (parent / "frontend/app").is_dir())
+
+
+def frontend_path(name):
+    return ROOT / "frontend" / name
 
 
 def test_climate_frontend_is_one_feature_package():
@@ -27,12 +32,12 @@ def test_climate_frontend_is_one_feature_package():
     for path in root.glob("*.js"):
         for relative in re.findall(r'from\s+"(\.[^"]+)"', path.read_text(encoding="utf-8")):
             assert (path.parent / relative).is_file(), (path, relative)
-    config = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    config = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert '"frontend/app/climate" = ["frontend/app/climate/*.js", "frontend/app/climate/*.css", "frontend/app/climate/*.html"]' in config
 
 
 def test_climate_scientific_resources_and_adapters_are_local():
-    repo = Path(__file__).resolve().parents[1]
+    repo = ROOT
     core = repo / "src/horticalc/climate"
     assert (core / "journal.py").is_file()
     assert (core / "climate_reference_bank.json").is_file()
@@ -101,7 +106,7 @@ def test_climate_has_one_runtime_boundary_and_navigation_contract():
 
 
 def test_climate_cloud_is_composed_by_climate_adapter():
-    repo = Path(__file__).resolve().parents[1]
+    repo = ROOT
     adapter = (repo / "api/climate/routes.py").read_text(encoding="utf-8")
     shared = (repo / "api/science_modules.py").read_text(encoding="utf-8")
     assert "feature_router.include_router(router)" in adapter

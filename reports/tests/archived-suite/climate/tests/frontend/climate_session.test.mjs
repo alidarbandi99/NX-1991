@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createClimateSession } from "../../frontend/app/climate/climate_session.js";
+import { createClimateSession } from "#frontend/app/climate/climate_session.js";
 
 test("one session publishes validated measurements once and rejects stale replies", () => {
   const session = createClimateSession();

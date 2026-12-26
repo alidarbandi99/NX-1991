@@ -2,7 +2,9 @@
   "name": "horticalc-frontend-tests",
   "private": true,
   "type": "module",
+  "imports": { "#frontend/*": "./frontend/*" },
   "scripts": {
+    "test:climate": "node --test reports/tests/archived-suite/climate/tests/frontend/*.test.mjs",
     "lint": "npm run lint:js && npm run lint:css",
     "lint:js": "eslint frontend scripts/*.cjs tests/frontend --max-warnings=0",
     "lint:css": "stylelint \"frontend/styles/*.css\" \"frontend/app/*/*.css\" --max-warnings=0",
