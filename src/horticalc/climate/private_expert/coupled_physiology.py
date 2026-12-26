@@ -520,39 +520,67 @@ CROP_KNOWLEDGE = {
 }
 
 def _cl141_previous_analyze(data):
-    result = solve(data)
-    from .coupled_energy import analyze as energy_analyze
-    energy = energy_analyze(data)
-    from .canopy_physiology import analyze as canopy_analyze
-    from .canopy_physiology import greenhouse_inputs
-    canopy = canopy_analyze(data)
-    from .stomatal_dynamics import analyze as stomatal_analyze
-    stomatal = stomatal_analyze(data)
-    from .dynamic_hydraulics import analyze as hydraulic_analyze
-    hydraulic = hydraulic_analyze(data)
-    from .coupled_dynamic import analyze as dynamic_analyze
-    dynamic = dynamic_analyze(data)
-    greenhouse_data = greenhouse_inputs(data,canopy)
-    count = data.get("represented_plants")
+    from . import coupled_energy, canopy_physiology, stomatal_dynamics, dynamic_hydraulics
+    from . import coupled_dynamic, greenhouse_mass_balance, greenhouse_thermodynamics
+    from .model_selection import execution_request, execute_request
+    request = execution_request(data)
     flux_sources = {}
-    if count and data.get("cultivation_environment")=="greenhouse" and dynamic.get("status")=="converged":
-        summary = dynamic["summary"]
-        duration = summary["duration_s"]
-        for key,value in (
-            ("crop_net_co2_uptake_mol_s", summary["net_co2_mol_plant"]*count/duration),
-            ("crop_transpiration_kg_h", summary["transpiration_g_plant"]*count*3.6/duration)):
-            if greenhouse_data.get(key) is None:
-                greenhouse_data[key] = value
-                flux_sources[key] = "dynamic_mean_per_plant_times_count"
-    from .greenhouse_mass_balance import analyze as mass_analyze
-    mass = mass_analyze(greenhouse_data)
-    from .greenhouse_thermodynamics import analyze as thermal_analyze
-    thermal = thermal_analyze(greenhouse_data)
-    from .greenhouse_thermodynamics import plant_air_projection
-    feedback = plant_air_projection(greenhouse_data,dynamic,thermal["solution"],flux_sources)
-    from .greenhouse_thermodynamics import paired_exchange
-    feedback["exchange_trials"] = paired_exchange(greenhouse_data,dynamic,flux_sources,feedback)
-
+    greenhouse_cache = {}
+    def greenhouse(upstream):
+        if not greenhouse_cache:
+            canopy = upstream.get("canopy") or {}
+            dynamic = upstream.get("dynamic") or {}
+            greenhouse_data = canopy_physiology.greenhouse_inputs(data,canopy)
+            count = data.get("represented_plants")
+            if count and data.get("cultivation_environment")=="greenhouse" and dynamic.get("status")=="converged":
+                summary = dynamic["summary"]
+                duration = summary["duration_s"]
+                if duration>0:
+                    for key,value in (
+                        ("crop_net_co2_uptake_mol_s", summary["net_co2_mol_plant"]*count/duration),
+                        ("crop_transpiration_kg_h", summary["transpiration_g_plant"]*count*3.6/duration)):
+                        if greenhouse_data.get(key) is None:
+                            greenhouse_data[key] = value
+                            flux_sources[key] = "dynamic_mean_per_plant_times_count"
+            greenhouse_cache.update(greenhouse_data)
+        return greenhouse_cache
+    def feedback_run(upstream):
+        dynamic = upstream["dynamic"]
+        thermal = upstream["thermal"].get("solution") or {}
+        feedback = greenhouse_thermodynamics.plant_air_projection(greenhouse_cache or data,dynamic,thermal,flux_sources)
+        feedback["exchange_trials"] = greenhouse_thermodynamics.paired_exchange(greenhouse_cache or data,dynamic,flux_sources,feedback)
+        return feedback
+    handlers = {
+        "leaf":lambda _:solve(data),
+        "energy":lambda _:coupled_energy.analyze(data),
+        "dynamic":lambda _:coupled_dynamic.analyze(data),
+        "canopy":lambda _:canopy_physiology.analyze(data),
+        "stomatal":lambda _:stomatal_dynamics.analyze(data),
+        "hydraulic":lambda _:dynamic_hydraulics.analyze(data),
+        "mass":lambda u:greenhouse_mass_balance.analyze(greenhouse(u)),
+        "thermal":lambda u:greenhouse_thermodynamics.analyze(greenhouse(u)),
+        "feedback":feedback_run,
+    }
+    def deferred(name,node):
+        # The dynamic owner also produces independent morphology, light and
+        # biochemical knowledge; retain that evidence without attempting C3
+        # integration when its numerical prerequisites are absent.
+        if name=="dynamic":
+            value = coupled_dynamic.analyze(data, numerical=False)
+            if not node["applicable"]:
+                value["status"] = "photosynthetic_pathway_not_applicable"
+            return value
+        status = "insufficient_data" if node["applicable"] else "not_applicable"
+        item={"status":status,"missing":node["missing"],"automatic_control":False}
+        if name=="leaf":
+            return item
+        if name=="feedback":
+            return dict(item,forecast_valid=False,exchange_trials=[])
+        return {"solution":item,"references":[],"findings":[],"scenarios":[],
+                "layer_summary":[],"automatic_control":False}
+    values,execution = execute_request(request,handlers,deferred)
+    result,energy,canopy,stomatal,hydraulic,dynamic,mass,thermal,feedback = (
+        values[k] for k in ("leaf","energy","canopy","stomatal","hydraulic","dynamic","mass","thermal","feedback"))
     carbon = integrate_carbon(
         data.get("leaf_carbon_history"),
         data.get("max_history_gap_seconds")
@@ -564,6 +592,7 @@ def _cl141_previous_analyze(data):
 
     return {
         "coupled_solution":result,
+        "preexecution":{**request,"trace":execution},
         "coupled_energy":energy,
         "dynamic_flux_sources":flux_sources,
         "plant_air_projection":feedback,
@@ -906,3 +935,4 @@ def answer(question, result):
     return _cl144_previous_answer(
         question, result
     )
+

@@ -210,6 +210,7 @@ def select(data, report):
         lines.append(question)
     execution = plan(report,eligible)
     reconciliation = reconcile(leaf,energy,measured,eligible,data)
+    execution["preexecution"] = get(report, BASE+".preexecution") or {}
     execution["primary"] = selected
     execution["combined_evidence"] = [k for k in execution["available"] if k != selected]
     execution["blocked_by_conflicts"] = bool(reasons or hazard or c4)
@@ -259,3 +260,84 @@ def select_problem(report, topics):
                 topics=topics,conflicts_block_recommendation=conflict,
                 time_bases={k:models[k]["time_basis"] for k in available if k in models},
                 safety_fallback=conflict,automatic_control=False)
+
+
+# Execution-time contracts are independent of post-execution evidence ranking.
+def execution_request(data, topics=()):
+    from .coupled_energy import FIELDS as energy_fields
+    from .coupled_physiology import BASE_FIELDS
+    from .greenhouse_thermodynamics import FIELDS as thermal_fields
+    from .greenhouse_mass_balance import FIELDS as mass_fields
+    from .coupled_dynamic import PARAMETERS
+    from .crop_physiology import crop_id
+    crop = crop_id(data.get("crop"))
+    c4 = crop.removeprefix("field_") in {"maize","millet","sweetcorn","sorghum","sugarcane","corn"}
+    field = data.get("cultivation_environment") == "field" or crop.startswith("field_")
+    c3 = data.get("photosynthetic_pathway") == "C3" and not c4
+    params = data.get("coupled_dynamic_parameters") or {}
+    history = data.get("coupled_dynamic_history") or []
+    def missing(fields, values=data):
+        return [k for k in fields if not numeric(values.get(k))]
+    leaf_missing = missing(BASE_FIELDS)
+    energy_missing = missing(energy_fields)
+    if not data.get("temperature_parameter_bank"):
+        energy_missing.append("temperature_parameter_bank")
+    if data.get("energy_area_basis") != "one_sided_leaf":
+        energy_missing.append("energy_area_basis")
+    dynamic_missing = missing(PARAMETERS,params)
+    if not history:
+        dynamic_missing.append("coupled_dynamic_history")
+    if not params.get("parameter_reference"):
+        dynamic_missing.append("parameter_reference")
+    # Greenhouse fluxes may be supplied by a canopy or dynamic execution.
+    derived = {"crop_net_co2_uptake_mol_s","crop_transpiration_kg_h"}
+    mass_missing = [k for k in missing(mass_fields) if k not in derived]
+    thermal_missing = [k for k in missing(thermal_fields) if k not in derived]
+    nodes = {
+        "leaf": ((),leaf_missing,c3 and bool(data.get("parameter_reference"))),
+        "energy": ((),energy_missing,c3),
+        "dynamic": ((),dynamic_missing,not c4 and data.get("photosynthetic_pathway") in (None,"C3")),
+        "canopy": ((),[],not (c4 and data.get("photosynthetic_pathway")=="C3") and bool(data.get("canopy_profile_reference") or data.get("leaf_area_index"))),
+        "stomatal": ((),[],True),
+        "hydraulic": ((),[],True),
+        "mass": (("canopy","dynamic"),mass_missing,not field),
+        "thermal": (("canopy","dynamic"),thermal_missing,not field),
+        "feedback": (("dynamic","thermal"),[],not field and bool(data.get("represented_plants"))),
+    }
+    # Keep alternative same-time hypotheses (measured and energy-predicted leaf)
+    # distinct. Historical trajectories are not substitute current observations.
+    preferred = [k for t in topics for k in PROBLEM_MODELS.get(t,())]
+    aliases = {"canopy_physiology":"canopy","air_mass":"mass","air_thermal":"thermal","plant_air":"feedback","hydraulics":"hydraulic"}
+    preferred = [aliases.get(k,k) for k in preferred]
+    goal = data.get("analysis_goal")
+    goal_order = {"water":["dynamic","hydraulic","energy"],"carbon":["canopy","dynamic","leaf","energy"],
+                  "balanced":["energy","leaf","dynamic","canopy"]}.get(goal,["energy","leaf","dynamic","canopy"])
+    requested = list(dict.fromkeys([*preferred,*goal_order,*nodes]))
+    return {"requested":[k for k in requested if k in nodes],
+            "nodes":{k:{"dependencies":list(v[0]),"missing":v[1],"applicable":bool(v[2])} for k,v in nodes.items()},
+            "crop":crop,"cultivar":data.get("cultivar"),"stage":data.get("growth_stage"),"field":field,
+            "automatic_control":False}
+
+def execute_request(request, handlers, deferred):
+    """Dependency-directed execution; missing numerical inputs do not erase
+    independently available knowledge or measured-temperature alternatives."""
+    values,trace,visiting = {},[],set()
+    def activate(name):
+        if name in values:
+            return values[name]
+        if name in visiting:
+            raise ValueError("cyclic climate execution dependency")
+        visiting.add(name)
+        node = request["nodes"][name]
+        upstream = {k:activate(k) for k in node["dependencies"]}
+        run = node["applicable"] and not node["missing"]
+        value = handlers[name](upstream) if run else deferred(name,node)
+        values[name]=value
+        visiting.remove(name)
+        result = value.get("solution",value) if isinstance(value,dict) else {}
+        trace.append({"model":name,"executed":run,"status":result.get("status","evaluated"),
+                      **node})
+        return value
+    for name in request["requested"]:
+        activate(name)
+    return values,trace

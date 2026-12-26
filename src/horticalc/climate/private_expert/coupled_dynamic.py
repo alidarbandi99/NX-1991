@@ -1061,7 +1061,7 @@ def _cl140_previous_answer(question,result):
 
 # CL140: Multivariate physiological sensitivity.
 
-def analyze(data):
+def analyze(data, *, numerical=True):
     """Prepare once, integrate, evaluate dependencies, then reason."""
     from . import (crop_physiology, plant_morphology, mesophyll_science,
         photoprotection_science, carbon_capacity, canopy_light_layers,
@@ -1069,9 +1069,17 @@ def analyze(data):
         physiological_sensitivity, multivariate_sensitivity)
     crop = crop_physiology.analyze(data)
     prepared = crop_physiology.prepare(data,crop)
-    result = _solve_dynamic(prepared)
+    if numerical:
+        result = _solve_dynamic(prepared)
+    else:
+        p = prepared.get("coupled_dynamic_parameters")
+        missing = [k for k in PARAMETERS if not finite((p or {}).get(k))]
+        status = ("calibration_required" if not isinstance(p,dict) else
+                  "history_required" if not prepared.get("coupled_dynamic_history") else
+                  "missing_parameters" if missing else "numerical_route_deferred")
+        result = {"status":status,"missing":missing,"references":list(REFERENCES),"automatic_control":False}
     result["crop_physiology"] = crop
-    if prepared.get("sensitivity_config") is not None:
+    if numerical and prepared.get("sensitivity_config") is not None:
         result["sensitivity"] = physiological_sensitivity.analyze(prepared,result,_solve_dynamic)
     # Resolve each registered model only once. The existing model owners retain
     # their own input applicability checks; unavailable inputs do not erase other evidence.
