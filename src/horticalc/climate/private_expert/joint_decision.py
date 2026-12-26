@@ -87,6 +87,247 @@ def coupled_scenarios(result,report):
             'field_validated':False}
 
 
+
+# CL168.6: physiological evidence-driven decisions.
+
+def physiological_priorities(network):
+
+    e = network.get("evidence") or {}
+
+    def value(key):
+        item = e.get(key) or {}
+        v = item.get("value")
+        return v if finite(v) else None
+
+    routes = []
+
+    def add(key, severity, evidence, actions, text):
+        if not finite(severity) or severity <= 0:
+            return
+
+        routes.append({
+            "key": key,
+            "severity": severity,
+            "evidence": [
+                dict(e[k], metric=k)
+                for k in evidence if k in e
+            ],
+            "preferred_analysis": actions,
+            "recommendation_fa": text,
+            "conditional": True,
+        })
+
+    water = value("hydraulic_deficit_fraction")
+    carbon = value("carbon_demand_deficit_fraction")
+
+    add(
+        "hydraulic_limitation",
+        water,
+        (
+            "hydraulic_deficit_fraction",
+            "hydraulic_supply_fraction",
+            "dynamic_hydraulic_potential_gradient",
+        ),
+        ["hydraulics","dynamic","energy"],
+        "ظرفیت جذب ریشه و انتقال آب را با تقاضای تعرق هماهنگ کنید."
+    )
+
+    add(
+        "carbon_limitation",
+        carbon,
+        (
+            "carbon_demand_deficit_fraction",
+            "carbon_balance_per_fruit",
+            "carbon_coverage",
+        ),
+        ["carbon_budget","canopy_physiology","dynamic"],
+        "نور، تامین دی‌اکسید کربن، تنفس و بار میوه را به صورت مشترک بررسی کنید."
+    )
+
+    interactions = []
+
+    if water is not None and carbon is not None:
+        if water > 0 and carbon > 0:
+
+            interactions.append({
+                "key": "water_carbon_colimitation",
+                "domains": ["hydraulic","carbon"],
+                "severity": min(water,carbon),
+                "causality_established": False,
+                "recommendation_fa":
+                    "افزایش نور یا بار میوه بدون بررسی ظرفیت هیدرولیکی می‌تواند محدودیت آب را تشدید کند."
+            })
+
+    efficiency = {
+        key: e[key]
+        for key in (
+            "derived_wue",
+            "dynamic_water_use_efficiency",
+            "dynamic_intrinsic_wue",
+            "dynamic_integrated_carbon_water_ratio",
+            "canopy_apparent_light_efficiency",
+            "canopy_carbon_per_leaf_area",
+        )
+        if key in e
+    }
+
+    source_sink = {
+        key: e[key]
+        for key in (
+            "carbon_supply_per_fruit",
+            "carbon_demand_per_fruit",
+            "carbon_balance_per_fruit",
+            "dynamic_nonstructural_carbon_pool",
+            "dynamic_sugar_fraction",
+            "dynamic_carbon_pool_per_leaf_area",
+        )
+        if key in e
+    }
+
+    routes.sort(
+        key=lambda item:item["severity"],
+        reverse=True
+    )
+
+    return {
+        "routes": routes,
+        "interactions": interactions,
+        "efficiency": efficiency,
+        "source_sink": source_sink,
+        "preferred_models": list(dict.fromkeys(
+            model
+            for route in routes
+            for model in route["preferred_analysis"]
+        )),
+        "primary_constraint": (
+            routes[0]["key"] if routes else None
+        ),
+        "network_conflicts": network.get("conflicts_fa",[]),
+        "priority_basis": "relative_model_deficit",
+        "automatic_control": False,
+    }
+
+
+def adaptive_management(network, coupled):
+
+    priorities = physiological_priorities(network)
+
+    options = coupled.get("options") or []
+    portfolio_data = coupled.get("portfolio") or {}
+
+    valid = {
+        row["key"]: row
+        for row in options
+        if row.get("status") == "converged"
+        and row.get("numerical_validation") is True
+    }
+
+    preferred = set(
+        portfolio_data.get("improves_without_tradeoff") or []
+    )
+
+    front = set(
+        portfolio_data.get("front") or []
+    )
+
+    objectives = {
+        row["key"]: row.get("objectives",{})
+        for row in portfolio_data.get("rows",[])
+        if row.get("complete")
+    }
+
+    active = {
+        route["key"]
+        for route in priorities["routes"]
+    }
+
+    ranked = []
+
+    for key, row in valid.items():
+
+        obj = objectives.get(key)
+
+        if obj is None:
+            continue
+
+        reasons = []
+        risks = []
+        support = 0
+
+        if key in preferred:
+            support += 2
+            reasons.append("pareto_improvement")
+
+        if key in front:
+            support += 1
+            reasons.append("pareto_front")
+
+        if "carbon_limitation" in active:
+
+            change = obj.get("carbon_assimilation_loss")
+
+            if finite(change):
+                if change < 0:
+                    support += 1
+                    reasons.append("carbon_gain")
+                elif change > 0:
+                    risks.append("carbon_loss")
+
+        if "hydraulic_limitation" in active:
+
+            change = obj.get("hydraulic_limit_excess")
+
+            if finite(change):
+                if change < 0:
+                    support += 1
+                    reasons.append("hydraulic_relief")
+                elif change > 0:
+                    risks.append("hydraulic_deterioration")
+            else:
+                risks.append("hydraulic_response_unknown")
+
+        if obj.get("condensation",0) > 0:
+            risks.append("increased_condensation")
+
+        ranked.append({
+            "key": key,
+            "support_count": support,
+            "reasons": reasons,
+            "tradeoffs": risks,
+            "objectives": obj,
+            "model_result": row,
+            "conditional": True,
+        })
+
+    ranked.sort(
+        key=lambda item:(
+            len(item["tradeoffs"]),
+            -item["support_count"],
+            item["key"]
+        )
+    )
+
+    selected = next((
+        row["key"]
+        for row in ranked
+        if row["key"] in preferred
+        and not row["tradeoffs"]
+        and not priorities["network_conflicts"]
+    ),None)
+
+    return {
+        "physiological_priorities": priorities,
+        "ranked_options": ranked,
+        "preferred_option": selected,
+        "status": (
+            "conditional_preference"
+            if selected else
+            "comparative_expert_guidance"
+        ),
+        "automatic_control": False,
+    }
+
+
 def enrich(report,result=None):
     network=report.get('cross_model_reasoning',{}).get('network',{})
     e=network.get('evidence',{})
@@ -109,6 +350,24 @@ def enrich(report,result=None):
             if row['status']=='converged':
                 lines.append(f"{row['key']}: دمای برگ {row['leaf_temp_c']:.2f} °C، جذب کربن {row['assimilation_umol_m2_s']:.2f} µmol/m²/s، تعرق {row['transpiration_mmol_m2_s']:.2f} mmol/m²/s؛ حل مشروط.")
     report['joint_decision']=dict(portfolio=selection,coupled_scenarios=coupled,active=active,missing=missing,options=rows,blocked=bool(missing or network.get('conflicts_fa')),automatic_control=False,findings_fa=lines)
+    adaptive = adaptive_management(network,coupled)
+
+    report["joint_decision"]["adaptive_management"] = adaptive
+
+    priorities = adaptive["physiological_priorities"]
+
+    for route in priorities["routes"]:
+        lines.append(route["recommendation_fa"])
+
+    for interaction in priorities["interactions"]:
+        lines.append(interaction["recommendation_fa"])
+
+    if adaptive["preferred_option"]:
+        lines.append(
+            "راهکار ترجیحی مشروط بر خروجی مدل‌ها: "
+            + adaptive["preferred_option"]
+        )
+
     pdf=report.setdefault('pdf_lines_fa',[])
     pdf.extend(line for line in lines if line not in pdf)
     return report

@@ -207,6 +207,17 @@ UNITS = {
     "alpha":"mol_electron/mol_photon",
     "theta":"dimensionless",
     "tpu":"umol/m2/s",
+    "memory_recovery_tau_s":"s",
+    "xylem_psi50_mpa":"MPa",
+    "xylem_slope_per_mpa":"1/MPa",
+    "xylem_repair_tau_s":"s",
+    "vegetative_growth_psi50_mpa":"MPa",
+    "vegetative_growth_psi_slope_per_mpa":"1/MPa",
+    "fruit_growth_psi50_mpa":"MPa",
+    "fruit_growth_psi_slope_per_mpa":"1/MPa",
+    "growth_carbon_yield":"g_C/g_C",
+    "rootzone_volume_l_plant":"L/plant",
+    "rootzone_field_capacity_percent":"percent_vol",
 }
 
 def normalize(x):
@@ -342,7 +353,12 @@ def analyze(data):
             key in ("vcmax25","jmax25","kc25","ko25","gamma25","oxygen","g0","gs_max","tau_open_s","tau_close_s","psi_slope","leaf_area_m2_plant") and item["value"]<=0
             or key in ("rd25","g1","tpu","ha_vcmax","ha_jmax","ha_kc","ha_ko","ha_gamma","ha_rd") and item["value"]<0
             or key in ("alpha","theta") and not 0<item["value"]<=1
-            or key=="psi50_stomata" and item["value"]>=0
+            or key in ("psi50_stomata","xylem_psi50_mpa","vegetative_growth_psi50_mpa","fruit_growth_psi50_mpa") and item["value"]>=0
+            or key in ("memory_recovery_tau_s","xylem_slope_per_mpa","xylem_repair_tau_s",
+                       "vegetative_growth_psi_slope_per_mpa","fruit_growth_psi_slope_per_mpa",
+                       "rootzone_volume_l_plant") and item["value"]<=0
+            or key=="growth_carbon_yield" and not 0<item["value"]<=1
+            or key=="rootzone_field_capacity_percent" and not 0<item["value"]<=100
         ):
             reason = "invalid_parameter_domain"
         elif key in PARAMETER_LIMITS and key not in (

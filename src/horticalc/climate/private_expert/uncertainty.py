@@ -232,6 +232,10 @@ def enrich_physiology(result,report):
     lines=report.setdefault('pdf_lines_fa',[])
     if ensemble.get("ranges"):
         lines.append("انتشار مشترک خطاهای اعلام‌شده در مدل‌های هم‌بسته؛ بازه‌ها نمونه‌ای هستند و توزیع احتمال محسوب نمی‌شوند.")
+        for model,items in (ensemble.get("combined_uncertainty") or {}).get("models",{}).items():
+            for key in ("assimilation_umol_m2_s","leaf_temp_c","net_carbon_g_plant","transpiration_g_plant"):
+                if key in items:
+                    lines.append(f"{model} / {key}: ±{items[key]['half_width']:.4g}؛ بیشترین سهم خطا: {items[key]['dominant_group']}")
         for model,ranges in ensemble["ranges"].items():
             for key in ("assimilation_umol_m2_s","leaf_temp_c","transpiration_g_plant","net_carbon_g_plant","transpiration_mmol_m2_s"):
                 if key in ranges:
@@ -246,6 +250,60 @@ def enrich_physiology(result,report):
     if sample.get('failed'):lines.append('بخشی از نمونه‌های عدم قطعیت همگرا نشدند؛ تصمیم مقاوم تأیید نشده است.')
     return report
 
+
+
+def correlated_combination(groups, declared, impacts):
+    """First-order combination sqrt(s' R s) of per-group output sensitivities.
+
+    s is half the difference of the mean output at +1 and -1 of a group, using
+    factorial or single-group designs. Result carries the same coverage as the
+    declared absolute errors; it is not a probability interval.
+    """
+    from math import isfinite, sqrt
+    n=len(groups)
+    R=[[float(i==j) for j in range(n)] for i in range(n)]
+    seen=set()
+    for item in declared or []:
+        try:
+            a,b=(groups.index(g) for g in item["groups"])
+            rho=float(item["rho"])
+        except (KeyError,TypeError,ValueError):
+            return {"status":"invalid_correlation"}
+        pair=frozenset((a,b))
+        if a==b or pair in seen or not isfinite(rho) or not -1<=rho<=1:
+            return {"status":"invalid_correlation"}
+        seen.add(pair)
+        R[a][b]=R[b][a]=rho
+    # Cholesky with zero pivots allowed: rejects non positive semidefinite R.
+    L=[[0.0]*n for _ in range(n)]
+    for i in range(n):
+        for j in range(i+1):
+            v=R[i][j]-sum(L[i][k]*L[j][k] for k in range(j))
+            if i==j:
+                if v<-1e-9:
+                    return {"status":"correlation_not_positive_semidefinite"}
+                L[i][i]=sqrt(max(v,0.0))
+            elif L[j][j]>1e-9:
+                L[i][j]=v/L[j][j]
+            elif abs(v)>1e-7:
+                return {"status":"correlation_not_positive_semidefinite"}
+    out={}
+    for model,variables in impacts.items():
+        for key,rows in variables.items():
+            s=[]
+            for g in groups:
+                sides=[[r["delta"] for r in rows if r["design"].get(g,0)==sign] for sign in (1,-1)]
+                if not all(sides):
+                    break
+                s.append((sum(sides[0])/len(sides[0])-sum(sides[1])/len(sides[1]))/2)
+            if len(s)!=n:
+                continue
+            variance=max(0.0,sum(s[i]*R[i][j]*s[j] for i in range(n) for j in range(n)))
+            dominant=max(range(n),key=lambda i:abs(s[i]))
+            out.setdefault(model,{})[key]={"half_width":sqrt(variance),
+                "group_effects":dict(zip(groups,s)),"dominant_group":groups[dominant]}
+    return {"status":"combined" if out else "not_available","method":"first_order_correlated",
+            "declared_correlations":len(seen),"models":out,"probability_model":False}
 
 
 def coupled_ensemble(data, report):
@@ -276,7 +334,11 @@ def coupled_ensemble(data, report):
     from .coupled_dynamic import PARAMETERS
     allowed_params=(set(PARAMETERS)-{"max_step_s","max_interval_s","leaf_temp_min_c","leaf_temp_max_c","psi_min","psi_max","ci_upper_ppm"})|{"gm","initial_gs","damage_rate_s","repair_rate_s","memory_tau_s",
                   "root_width_c","root_optimum_c","extinction_k","tpu","sink_feedback_half_saturation_g_c",
-                  "sink_feedback_min_fraction","vegetative_demand","fruit_demand","transport_g_c_day"}
+                  "sink_feedback_min_fraction","vegetative_demand","fruit_demand","transport_g_c_day",
+                  "memory_recovery_tau_s","xylem_psi50_mpa","xylem_slope_per_mpa","xylem_repair_tau_s",
+                  "vegetative_growth_psi50_mpa","vegetative_growth_psi_slope_per_mpa",
+                  "fruit_growth_psi50_mpa","fruit_growth_psi_slope_per_mpa",
+                  "growth_carbon_yield","rootzone_volume_l_plant","rootzone_field_capacity_percent"}
     allowed_snapshot={"air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","air_pressure_kpa",
                       "root_water_potential_mpa","absorbed_shortwave_w_m2","incident_longwave_w_m2",
                       "boundary_conductance_water_mol_m2_s","hydraulic_conductance_mmol_m2_s_mpa",
@@ -319,6 +381,14 @@ def coupled_ensemble(data, report):
     run_dynamic=dynamic_base.get("status")=="converged" and any(k in ("history","parameter") for k,*_ in specs)
     run_snapshot=any(k=="snapshot" for k,*_ in specs)
     if run_dynamic:
+        accepted=(dynamic_base.get("step_convergence") or {}).get("accepted_max_step_s")
+        if numeric(accepted) and accepted>0:
+            if sum(ceil(r["duration_s"]/accepted) for r in history)*len(designs)<=2400:
+                p=dict(p,max_step_s=accepted)
+                data=dict(data,coupled_dynamic_parameters=p)
+            else:
+                # Too costly on the refined grid: rebase on the declared step.
+                dynamic_base=_solve_dynamic(data)
         step=p.get("max_step_s")
         if not numeric(step) or step<=0 or sum(ceil(r["duration_s"]/step) for r in history)*len(designs)>2400:
             return {"status":"ensemble_budget_exceeded","sample_count":len(designs)}
@@ -369,7 +439,7 @@ def coupled_ensemble(data, report):
                             raise ArithmeticError("dynamic source failed")
                         summary=dyn["summary"]
                         count=trial["represented_plants"]
-                        for field,value in (("crop_net_co2_uptake_mol_s",summary["net_co2_mol_plant"]*count/summary["duration_s"]),
+                        for field,value in (("crop_net_co2_uptake_mol_s",summary["plant_net_co2_mol_plant"]*count/summary["duration_s"]),
                                             ("crop_transpiration_kg_h",summary["transpiration_g_plant"]*count*3.6/summary["duration_s"])):
                             if field in sources:climate[field]=value
                     result=solve_thermal(climate) if model=="thermal" else plant_air_projection(climate,dyn,resolved.get("thermal") or solve_thermal(climate),sources)
@@ -391,7 +461,8 @@ def coupled_ensemble(data, report):
     for model,points in samples.items():
         ranges[model]={key:[min(x[key] for x in points),max(x[key] for x in points)]
                        for key in points[0] if all(numeric(x.get(key)) for x in points)}
-    return {"status":"partial_ensemble" if failures else "sampled_ensemble","reference":cfg["reference"],
+    combined=correlated_combination(groups,cfg.get("correlations"),impacts)
+    return {"combined_uncertainty":combined,"status":"partial_ensemble" if failures else "sampled_ensemble","reference":cfg["reference"],
             "groups":groups,"designs":designs,"ranges":ranges,"sensitivities":impacts,"failures":failures,"deferred":deferred,
             "successful_samples":{k:len(v)-1 for k,v in samples.items()},
             "time_bases":{"dynamic":"historical_trajectory","energy":"snapshot","canopy":"snapshot_ground_area","thermal":"forecast","feedback":"coupled_forecast"},

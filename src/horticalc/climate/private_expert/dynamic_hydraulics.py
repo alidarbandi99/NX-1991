@@ -113,7 +113,7 @@ def solve_linear(a,b):
 
     return result
 
-def step(old,soil,e,k,c,z,dt):
+def step(old,soil,e,k,c,z,dt,*,root_uptake_limit=None):
     """Implicit Euler water balance.
 
     Potentials are local pressure potentials.
@@ -149,6 +149,26 @@ def step(old,soil,e,k,c,z,dt):
     new = solve_linear(a,b)
 
     jr = kr*(soil-new[0]-gr)
+    unconstrained_uptake = jr
+    uptake_limited = False
+
+    # Active-set solution: switch from prescribed soil
+    # potential to prescribed root flux only when necessary.
+    if root_uptake_limit is not None:
+        if not num(root_uptake_limit) or root_uptake_limit < 0:
+            raise ValueError("Invalid root water supply limit")
+
+        if jr > root_uptake_limit:
+            a[0][0] -= kr
+            b[0] = (
+                cr/dt*old[0]
+                + root_uptake_limit
+                + ks*gs
+            )
+            new = solve_linear(a,b)
+            jr = root_uptake_limit
+            uptake_limited = True
+
     js = ks*(new[0]-new[1]-gs)
     jl = kl*(new[1]-new[2]-gl)
 
@@ -166,6 +186,13 @@ def step(old,soil,e,k,c,z,dt):
     return {
         "potentials":new,
         "root_uptake_mmol_s":jr,
+        "unconstrained_root_uptake_mmol_s":unconstrained_uptake,
+        "root_uptake_limit_mmol_s":root_uptake_limit,
+        "root_water_supply_limited":uptake_limited,
+        "root_boundary_condition":(
+            "prescribed_flux" if uptake_limited
+            else "prescribed_potential"
+        ),
         "root_stem_flux_mmol_s":js,
         "stem_leaf_flux_mmol_s":jl,
         "transpiration_mmol_s":e,

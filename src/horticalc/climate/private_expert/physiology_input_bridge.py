@@ -1,22 +1,36 @@
 """Explicit, provenance-preserving private physiology input adapter."""
 from copy import deepcopy
+from math import isclose, isfinite
 from .plant_morphology import analyze
 
 def prepare(reading, light=None):
     data = deepcopy(reading)
-    audit = {"derived": {}, "conflicts": [], "assumptions": []}
+    audit = {"derived": {}, "conflicts": [], "assumptions": [], "reconciled": [], "conflict_details": []}
     if data.get("field_calibration_campaigns"):
         from .field_calibration import prepare as calibrate_fields
         data,results,conflicts,derived=calibrate_fields(data)
         audit["field_calibration"]=results
         audit["conflicts"].extend(conflicts)
         audit["derived"].update(derived)
+    def compare(key, kept, other, source):
+        """Rounding and declared sensor error are agreement, not contradiction."""
+        if kept == other:
+            return
+        numbers = all(isinstance(v,(int,float)) and not isinstance(v,bool) and isfinite(v) for v in (kept,other))
+        bound = (data.get("sensor_error_bounds") or {}).get(key)
+        item = dict(field=key,kept=kept,other=other,other_source=source)
+        if numbers and isclose(kept,other,rel_tol=1e-9,abs_tol=1e-12):
+            return
+        if numbers and isinstance(bound,(int,float)) and not isinstance(bound,bool) and abs(kept-other) <= bound:
+            audit["reconciled"].append(dict(item,basis="within_declared_sensor_error"))
+            return
+        audit["conflicts"].append(key)
+        audit["conflict_details"].append(item)
     def put(key, value, source):
         if value is None:
             return
         if data.get(key) is not None:
-            if data[key] != value:
-                audit["conflicts"].append(key)
+            compare(key, data[key], value, source)
             return
         data[key] = value
         audit["derived"][key] = source
@@ -54,8 +68,9 @@ def prepare(reading, light=None):
             if params.get("leaf_area_m2_plant") is None:
                 params["leaf_area_m2_plant"] = m["leaf_area_m2_per_plant"]
                 audit["derived"]["coupled_dynamic_parameters.leaf_area_m2_plant"] = m["leaf_area_method"]
-            elif params["leaf_area_m2_plant"] != m["leaf_area_m2_per_plant"]:
-                audit["conflicts"].append("coupled_dynamic_parameters.leaf_area_m2_plant")
+            else:
+                compare("coupled_dynamic_parameters.leaf_area_m2_plant",params["leaf_area_m2_plant"],
+                        m["leaf_area_m2_per_plant"],m["leaf_area_method"])
     params = data.get("coupled_dynamic_parameters")
     if isinstance(params,dict):
         canopy = data.get("canopy_light_inputs") or {}

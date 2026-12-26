@@ -523,8 +523,26 @@ def _cl141_previous_analyze(data):
     from . import coupled_energy, canopy_physiology, stomatal_dynamics, dynamic_hydraulics
     from . import coupled_dynamic, greenhouse_mass_balance, greenhouse_thermodynamics
     from .model_selection import execution_request, execute_request
-    request = execution_request(data)
-    flux_sources = {}
+    request = execution_request(
+        data, topics=data.get("analysis_topics") or ()
+    )
+    from math import isfinite
+
+    def valid_flux(value):
+        return (
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and isfinite(value)
+        )
+
+    flux_sources = {
+        key: "measured"
+        for key in (
+            "crop_net_co2_uptake_mol_s",
+            "crop_transpiration_kg_h",
+        )
+        if valid_flux(data.get(key))
+    }
     greenhouse_cache = {}
     flux_reconciliation = {}
     def greenhouse(upstream):
@@ -539,9 +557,9 @@ def _cl141_previous_analyze(data):
                 duration = summary["duration_s"]
                 if duration>0:
                     for key,value in (
-                        ("crop_net_co2_uptake_mol_s", summary["net_co2_mol_plant"]*count/duration),
+                        ("crop_net_co2_uptake_mol_s", summary["plant_net_co2_mol_plant"]*count/duration),
                         ("crop_transpiration_kg_h", summary["transpiration_g_plant"]*count*3.6/duration)):
-                        if greenhouse_data.get(key) is None:
+                        if not valid_flux(greenhouse_data.get(key)) and valid_flux(value):
                             greenhouse_data[key] = value
                             flux_sources[key] = "dynamic_mean_per_plant_times_count"
                             if canopy_data.get(key) is not None:
@@ -549,13 +567,18 @@ def _cl141_previous_analyze(data):
                                     "canopy_snapshot":canopy_data[key],"time_basis_equal":False,
                                     "combined_by_averaging":False}
             for key in ("crop_net_co2_uptake_mol_s","crop_transpiration_kg_h","canopy_flux_layers"):
-                if greenhouse_data.get(key) is None and canopy_data.get(key) is not None:
-                    greenhouse_data[key] = canopy_data[key]
+                candidate = canopy_data.get(key)
+                if key == "canopy_flux_layers":
+                    if greenhouse_data.get(key) is None and candidate is not None:
+                        greenhouse_data[key] = candidate
+                elif not valid_flux(greenhouse_data.get(key)) and valid_flux(candidate):
+                    greenhouse_data[key] = candidate
+                    flux_sources[key] = "canopy_snapshot"
             greenhouse_cache.update(greenhouse_data)
         return greenhouse_cache
     def feedback_run(upstream):
-        dynamic = upstream["dynamic"]
-        thermal = upstream["thermal"].get("solution") or {}
+        dynamic = upstream.get("dynamic") or {}
+        thermal = (upstream.get("thermal") or {}).get("solution") or {}
         feedback = greenhouse_thermodynamics.plant_air_projection(greenhouse_cache or data,dynamic,thermal,flux_sources)
         feedback["exchange_trials"] = greenhouse_thermodynamics.paired_exchange(greenhouse_cache or data,dynamic,flux_sources,feedback)
         return feedback
@@ -575,6 +598,15 @@ def _cl141_previous_analyze(data):
         # biochemical knowledge; retain that evidence without attempting C3
         # integration when its numerical prerequisites are absent.
         if name=="dynamic":
+            if node.get("not_requested"):
+                return {
+                    "status": "not_requested",
+                    "missing": [],
+                    "summary": {},
+                    "references": [],
+                    "findings": [],
+                    "automatic_control": False,
+                }
             value = coupled_dynamic.analyze(data, numerical=False)
             if not node["applicable"]:
                 value["status"] = "photosynthetic_pathway_not_applicable"
@@ -613,7 +645,14 @@ def _cl141_previous_analyze(data):
         "dynamic_hydraulics":hydraulic,
         "coupled_dynamic":dynamic,
         "carbon_integral":carbon,
-        "scenario_comparison":scenarios(data,result),
+        "scenario_comparison":(
+            scenarios(data,result)
+            if request.get("execution_mode") == "comprehensive"
+            or data.get("include_scenarios") is True
+            or bool(data.get("physiology_scenarios"))
+            or "leaf" in request["requested"]
+            else []
+        ),
         "crop_knowledge":crop,
         "references":list(dict.fromkeys(REFERENCES + energy["references"] + mass["references"] + thermal["references"] + canopy["references"] + stomatal["references"] + hydraulic["references"] + dynamic["references"])),
         "automatic_control":False,

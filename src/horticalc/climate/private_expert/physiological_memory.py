@@ -101,6 +101,24 @@ def advance(current,target,dt,tau):
     result = (1-weight)*x+weight*y
     return result if math.isfinite(result) else None
 
+def advance_stress(current,target,dt,tau_onset,tau_recovery=None):
+    """Onset and recovery may follow different calibrated time constants."""
+    tau = tau_recovery if tau_recovery is not None and target < current else tau_onset
+    result = advance(current,target,dt,tau)
+    if result is None:
+        raise ArithmeticError("invalid stress memory kinetics")
+    return result
+
+
+def vulnerability(psi,psi50,slope):
+    """Fraction of conductance lost at a water potential (calibrated logistic)."""
+    psi,psi50,slope = num(psi),num(psi50),num(slope)
+    if psi is None or psi50 is None or slope is None or psi50 >= 0 or slope <= 0:
+        raise ValueError("invalid xylem vulnerability calibration")
+    z = max(-700.,min(700.,slope*(psi-psi50)))
+    return 1/(1+math.exp(z))
+
+
 def circadian_signal(cfg):
     if not documented(cfg.get("parameter_source")):
         return {"status":"insufficient_calibration"}

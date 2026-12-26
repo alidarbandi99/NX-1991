@@ -411,11 +411,29 @@ def fit_dynamic(data,campaign):
             dependent.append(k)
         else:
             basis.append([v/norm for v in vector])
+    # Linearised parameter covariance at the optimum: s2 * (J'J)^-1.
+    uncertainty={"status":"not_identifiable"}
+    names=list(cols)
+    dof=len(best[2])-len(names)
+    if names and not flat and not dependent and dof>0:
+        gram=[[dot(cols[a],cols[b]) for b in names] for a in names]
+        try:
+            inverse=[solve_linear(gram,[float(i==j) for i in range(len(names))]) for j in range(len(names))]
+        except ArithmeticError:
+            inverse=[]
+        if inverse and all(inverse[i][i]>0 for i in range(len(names))):
+            variance=best[0]/dof
+            uncertainty={"status":"linearised","degrees_of_freedom":dof,
+                "standard_error":{k:sqrt(variance*inverse[i][i])*(c.bounds[k][1]-c.bounds[k][0])
+                                  for i,k in enumerate(names)},
+                "correlation":[{"parameters":[names[i],names[j]],
+                                "rho":inverse[j][i]/sqrt(inverse[i][i]*inverse[j][j])}
+                               for i in range(len(names)) for j in range(i)]}
     holdout=evaluate(x,"holdout")
     passed=bool(holdout and all(v["rmse"]<=c.scales[k] for k,v in holdout[1].items()))
     status=("insensitive" if flat else "rank_deficient" if dependent else
             "evaluated" if passed else "holdout_failed")
-    return dict(result,status=status,parameters=x,initial=baseline[1],fit=best[1],
+    return dict(result,status=status,parameter_uncertainty=uncertainty,parameters=x,initial=baseline[1],fit=best[1],
         loss=best[0],initial_loss=baseline[0],loss_history=losses,
         holdout=holdout[1] if holdout else None,holdout_passed=passed and not flat and not dependent,
         sensitivity_delta_loss=sensitivity,insensitive=flat,dependent=dependent,

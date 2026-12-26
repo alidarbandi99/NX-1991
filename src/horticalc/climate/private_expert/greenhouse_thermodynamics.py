@@ -452,6 +452,38 @@ def solve(d):
         "energy_residual_j":energy_residual,
         "water_residual_kg":water_residual,
         "carbon_residual_mol":carbon_residual,
+        "conservation_budget":{
+            "water_initial_kg":mda*initial[
+                "humidity_ratio_g_kg_dry_air"
+            ]/1000,
+            "water_final_kg":mda*w,
+            "water_net_exchange_kg":water_integral,
+            "carbon_initial_mol":(
+                mda*initial["co2_ppm"]*1e-6/MDA
+            ),
+            "carbon_final_mol":mda*c,
+            "carbon_net_exchange_mol":carbon_integral,
+            "energy_storage_change_j":(
+                capacity*(t-initial["air_temp_c"])
+            ),
+            "energy_net_exchange_j":sum(integrated.values()),
+        },
+        "conservation_budget":{
+            "water_initial_kg":mda*initial[
+                "humidity_ratio_g_kg_dry_air"
+            ]/1000,
+            "water_final_kg":mda*w,
+            "water_net_exchange_kg":water_integral,
+            "carbon_initial_mol":(
+                mda*initial["co2_ppm"]*1e-6/MDA
+            ),
+            "carbon_final_mol":mda*c,
+            "carbon_net_exchange_mol":carbon_integral,
+            "energy_storage_change_j":(
+                capacity*(t-initial["air_temp_c"])
+            ),
+            "energy_net_exchange_j":sum(integrated.values()),
+        },
         "target_thermal_load":target_load,
         "dry_air_mass_kg":mda,
         "fixed_dry_air_mass_approximation":True,
@@ -820,10 +852,65 @@ def plant_air_projection(data, dynamic, thermal, sources):
     dt=horizon/steps
     history=[]
     net=water=0.
-    for index in range(steps):
+    elapsed = 0.
+    index = 0
+    rejected_steps = 0
+    nominal_dt = dt
+    minimum_dt = nominal_dt / 256
+    balances = {
+        "energy_residual_j": 0.,
+        "water_residual_kg": 0.,
+        "carbon_residual_mol": 0.,
+    }
+    absolute_balances = dict(balances)
+    integrated_energy = {}
+    mass_exchange = {
+        "water_net_exchange_kg":0.,
+        "carbon_net_exchange_mol":0.,
+    }
+    storage_changes = {
+        "water_kg":0.,
+        "carbon_mol":0.,
+    }
+    mass_exchange = {
+        "water_net_exchange_kg":0.,
+        "carbon_net_exchange_mol":0.,
+    }
+    storage_changes = {
+        "water_kg":0.,
+        "carbon_mol":0.,
+    }
+    maximum_residuals = dict(balances)
+    dry_air_mass_history = []
+    inventory_initial = {}
+    inventory_final = {}
+    boundary_discontinuity = {
+        "water_kg":0.,
+        "carbon_mol":0.,
+    }
+    boundary_absolute_discontinuity = dict(
+        boundary_discontinuity
+    )
+    dry_air_mass_change_kg = 0.
+    dry_air_mass_absolute_change_kg = 0.
+    accepted_duration = 0.
+    co2_exposure = 0.
+    vpd_exposure = 0.
+    temperature_exposure = 0.
+
+    while elapsed < horizon:
+        dt = min(dt, horizon-elapsed)
+        failure = None
+        residual = {}
         p.update(initial_gs=last["gs_mol_m2_s"],initial_psi=last["hydraulic"]["potentials"])
         forcing=dict(data["coupled_dynamic_history"][-1],duration_s=dt,start_time_s=last["time_s"],
                      pressure_kpa=data["air_pressure_kpa"])
+        if last.get("rootzone_vwc_state") is not None:
+            # Continue the predicted substrate water; no irrigation event is forecast.
+            forcing.pop("soil_psi_mpa",None)
+            forcing.pop("rootzone_vwc_percent",None)
+            forcing.update(irrigation_l_plant=0.)
+            forcing.pop("substrate_evaporation_l_plant",None)
         guess=dict(air)
         previous_norm=None
         damping=1.
@@ -832,13 +919,20 @@ def plant_air_projection(data, dynamic, thermal, sources):
             plant=_solve_dynamic(dict(data,coupled_dynamic_parameters=p,
                 _continued_state=last,coupled_dynamic_history=[{**forcing,**mid}]))
             if plant["status"]!="converged":
-                return dict(base,status="plant_outside_domain",step=index,errors=plant.get("errors",[]))
+                failure = {
+                    "status": "plant_outside_domain",
+                    "errors": plant.get("errors",[])
+                }
+                break
             summary=plant["summary"]
-            flux=dict(crop_net_co2_uptake_mol_s=summary["net_co2_mol_plant"]*count/dt,
+            flux=dict(crop_net_co2_uptake_mol_s=summary["plant_net_co2_mol_plant"]*count/dt,
                       crop_transpiration_kg_h=summary["transpiration_g_plant"]*count*3.6/dt)
             compartment=solve({**data,**air,**flux,"prediction_seconds":dt})
             if not compartment.get("forecast_valid"):
-                return dict(base,status=compartment["status"],step=index)
+                failure = {
+                    "status": compartment["status"]
+                }
+                break
             end=compartment["final"]
             residual={k:abs(end[k]-guess[k]) for k in fields}
             if all(residual[k]<=tol for k,tol in zip(fields,(1e-4,1e-3,.01))):
@@ -851,16 +945,312 @@ def plant_air_projection(data, dynamic, thermal, sources):
             guess={k:guess[k]+damping*(end[k]-guess[k]) for k in fields}
             previous_norm=norm
         else:
-            return dict(base,status="feedback_not_converged",step=index,residual=residual)
+            failure = {
+                "status": "feedback_not_converged",
+                "residual": residual
+            }
+
+        if failure is None:
+            for key in balances:
+                if not num(compartment.get(key)):
+                    failure = {
+                        "status": "invalid_conservation_residual",
+                        "quantity": key
+                    }
+                    break
+
+        if failure is None:
+            energy_terms = compartment.get(
+                "integrated_heat_flux_kwh", {}
+            )
+
+            if not energy_terms or not all(
+                num(v) for v in energy_terms.values()
+            ):
+                failure = {
+                    "status": "invalid_integrated_energy"
+                }
+            else:
+                energy_scale = max(
+                    1.,
+                    sum(abs(v)*3600000
+                        for v in energy_terms.values())
+                )
+
+                energy_tolerance = (
+                    1e-6 + 1e-8*energy_scale
+                )
+
+                if abs(compartment["energy_residual_j"]) > energy_tolerance:
+                    failure = {
+                        "status": "energy_conservation_failure",
+                        "residual_j": compartment["energy_residual_j"],
+                        "tolerance_j": energy_tolerance
+                    }
+
+        if failure is None:
+            budget = compartment["conservation_budget"]
+
+            for quantity,unit in (
+                ("water","kg"),
+                ("carbon","mol"),
+            ):
+                initial = budget[
+                    f"{quantity}_initial_{unit}"
+                ]
+                final = budget[
+                    f"{quantity}_final_{unit}"
+                ]
+                exchange = budget[
+                    f"{quantity}_net_exchange_{unit}"
+                ]
+                error = compartment[
+                    f"{quantity}_residual_{unit}"
+                ]
+
+                scale = max(
+                    1e-9,abs(initial),
+                    abs(final),abs(exchange)
+                )
+                tolerance = 1e-9+1e-8*scale
+
+                if (
+                    not all(num(v) for v in (
+                        initial,final,exchange,error
+                    ))
+                    or initial < 0
+                    or final < 0
+                    or abs(error) > tolerance
+                ):
+                    failure = {
+                        "status":(
+                            quantity+"_conservation_failure"
+                        ),
+                        "residual":error,
+                        "tolerance":tolerance,
+                        "unit":unit,
+                    }
+                    break
+
+        if failure is None:
+            budget = compartment["conservation_budget"]
+
+            for quantity,unit in (
+                ("water","kg"),
+                ("carbon","mol"),
+            ):
+                initial = budget[
+                    f"{quantity}_initial_{unit}"
+                ]
+                final = budget[
+                    f"{quantity}_final_{unit}"
+                ]
+                exchange = budget[
+                    f"{quantity}_net_exchange_{unit}"
+                ]
+                error = compartment[
+                    f"{quantity}_residual_{unit}"
+                ]
+
+                scale = max(
+                    1e-9,abs(initial),
+                    abs(final),abs(exchange)
+                )
+                tolerance = 1e-9+1e-8*scale
+
+                if (
+                    not all(num(v) for v in (
+                        initial,final,exchange,error
+                    ))
+                    or initial < 0
+                    or final < 0
+                    or abs(error) > tolerance
+                ):
+                    failure = {
+                        "status":(
+                            quantity+"_conservation_failure"
+                        ),
+                        "residual":error,
+                        "tolerance":tolerance,
+                        "unit":unit,
+                    }
+                    break
+
+        if failure is not None:
+            rejected_steps += 1
+            if dt/2 < minimum_dt:
+                return dict(
+                    base,
+                    status="adaptive_feedback_exhausted",
+                    failure=failure,
+                    step=index,
+                    completed_seconds=elapsed,
+                    rejected_steps=rejected_steps,
+                    partial_trajectory=history
+                )
+            dt /= 2
+            continue
+
+        for key in balances:
+            value = compartment[key]
+            balances[key] += value
+            absolute_balances[key] += abs(value)
+            maximum_residuals[key] = max(
+                maximum_residuals[key],abs(value)
+            )
+
+        for key,value in energy_terms.items():
+            integrated_energy[key] = (
+                integrated_energy.get(key,0.)+value
+            )
+
+        for quantity,unit in (
+            ("water","kg"),
+            ("carbon","mol"),
+        ):
+            key = f"{quantity}_net_exchange_{unit}"
+            mass_exchange[key] += budget[key]
+
+            storage_key = f"{quantity}_{unit}"
+            initial_value = budget[
+                f"{quantity}_initial_{unit}"
+            ]
+            final_value = budget[
+                f"{quantity}_final_{unit}"
+            ]
+
+            if storage_key not in inventory_initial:
+                inventory_initial[storage_key] = initial_value
+            else:
+                jump = (
+                    initial_value-inventory_final[storage_key]
+                )
+                boundary_discontinuity[storage_key] += jump
+                boundary_absolute_discontinuity[
+                    storage_key
+                ] += abs(jump)
+
+            inventory_final[storage_key] = final_value
+            storage_changes[storage_key] += (
+                final_value-initial_value
+            )
+
+
+        accepted_duration += dt
+        co2_exposure += (
+            air["co2_ppm"]+end["co2_ppm"]
+        )*dt/2
+
+        temperature_exposure += (
+            air["air_temp_c"]+end["air_temp_c"]
+        )*dt/2
+
+        vpd_exposure += (
+            compartment["initial"]["air_vpd_kpa"]
+            +end["air_vpd_kpa"]
+        )*dt/2
+
+        current_dry_mass = compartment["dry_air_mass_kg"]
+
+        if dry_air_mass_history:
+            mass_change = (
+                current_dry_mass-dry_air_mass_history[-1]
+            )
+            dry_air_mass_change_kg += mass_change
+            dry_air_mass_absolute_change_kg += abs(mass_change)
+
+        dry_air_mass_history.append(current_dry_mass)
+
+        elapsed += dt
         air={k:end[k] for k in fields}
         last=plant["rows"][-1]
-        net+=summary["net_co2_mol_plant"]*count
+        net+=summary["plant_net_co2_mol_plant"]*count
         water+=summary["transpiration_g_plant"]*count/1000
-        history.append(dict(elapsed_s=(index+1)*dt,air=air,iterations=iteration,
+        history.append(dict(
+            elapsed_s=elapsed,
+            accepted_step_s=dt,
+            conservation_residuals={
+                k:compartment[k] for k in balances
+            },
+            air=air,iterations=iteration,
             residual=residual,damping=damping,flux=flux,leaf_temp_c=last["leaf_temp_c"],
-            assimilation_umol_m2_s=last["assimilation_umol_m2_s"],leaf_psi_mpa=last["hydraulic"]["potentials"][2]))
+            assimilation_umol_m2_s=last["assimilation_umol_m2_s"],leaf_psi_mpa=last["hydraulic"]["potentials"][2],
+            rootzone_vwc_percent=last.get("rootzone_vwc_state"),
+            stomatal_conductance_mol_m2_s=last["gs_mol_m2_s"],
+            physiological_state=last.get("coupled_state"),
+            plant_carbon_balance=last.get("plant_carbon_balance"),
+            rootzone_water_balance=last.get("rootzone_water_balance")
+        ))
+
+        index += 1
+        if iteration <= 6:
+            dt = min(nominal_dt, dt*2)
+
     return dict(base,status="converged",forecast_valid=True,trajectory=history,final=air,
-        assumptions="fixed external forcing, optical inputs, soil potential and equipment; representative plant",
+        adaptive_time_stepping=True,
+        accepted_steps=index,
+        rejected_steps=rejected_steps,
+        minimum_step_s=minimum_dt,
+        conservation_residuals=balances,
+        absolute_conservation_residuals=absolute_balances,
+        maximum_substep_residuals=maximum_residuals,
+        integrated_mass_exchange=mass_exchange,
+        integrated_storage_changes=storage_changes,
+        continuous_inventory_balance={
+            "initial_inventory":inventory_initial,
+            "final_inventory":inventory_final,
+            "boundary_discontinuity":boundary_discontinuity,
+            "absolute_boundary_discontinuity":(
+                boundary_absolute_discontinuity
+            ),
+            "water_full_horizon_residual_kg":(
+                inventory_final["water_kg"]
+                -inventory_initial["water_kg"]
+                -mass_exchange["water_net_exchange_kg"]
+            ),
+            "carbon_full_horizon_residual_mol":(
+                inventory_final["carbon_mol"]
+                -inventory_initial["carbon_mol"]
+                -mass_exchange["carbon_net_exchange_mol"]
+            ),
+            "dry_air_mass_change_kg":dry_air_mass_change_kg,
+            "dry_air_mass_absolute_change_kg":(
+                dry_air_mass_absolute_change_kg
+            ),
+            "boundary_exchange_explicitly_modelled":False,
+            "basis":"reconstructed_substep_inventories",
+        },
+        integrated_mass_balance={
+            "water_residual_kg":(
+                storage_changes["water_kg"]
+                -mass_exchange["water_net_exchange_kg"]
+            ),
+            "carbon_residual_mol":(
+                storage_changes["carbon_mol"]
+                -mass_exchange["carbon_net_exchange_mol"]
+            ),
+            "basis":"sum_of_fixed_dry_air_mass_substeps",
+        },
+        integrated_heat_flux_kwh=integrated_energy,
+        integrated_net_heat_kwh=sum(
+            integrated_energy.values()
+        ),
+        atmospheric_exposure={
+            "duration_s":accepted_duration,
+            "co2_ppm_hours":co2_exposure/3600,
+            "vpd_kpa_hours":vpd_exposure/3600,
+            "temperature_c_hours":temperature_exposure/3600,
+            "mean_co2_ppm":co2_exposure/accepted_duration,
+            "mean_air_temp_c":temperature_exposure/accepted_duration,
+            "mean_vpd_kpa":vpd_exposure/accepted_duration,
+            "integration_method":"trapezoidal",
+        },
+        dry_air_mass_range_kg=[
+            min(dry_air_mass_history),
+            max(dry_air_mass_history)
+        ],
+        fixed_dry_air_mass_per_substep=True,
+        assumptions="fixed external forcing, optical inputs, equipment; soil potential follows the substrate water balance when tracked (no forecast irrigation), otherwise fixed; representative plant",
         duration_s=horizon,net_co2_mol=net,transpiration_kg=water,
         change_from_fixed_flux={k:air[k]-thermal["final"][k] for k in fields})
 

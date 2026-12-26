@@ -78,11 +78,189 @@ def finalize(result, report):
     report["scenario_review"] = comparison
     from .model_selection import select
     selection = report["model_selection"] = select(inputs, report)
+    # CL168.7 integrated physiological decision synthesis
+    execution = selection.get("execution_plan") or {}
+    adaptive = execution.get("adaptive_selection") or {}
+    joint = report.get("joint_decision") or {}
+    management = joint.get("adaptive_management") or {}
+    priorities = management.get("physiological_priorities") or {}
+    network = (report.get("cross_model_reasoning") or {}).get("network") or {}
+
+    primary = selection.get("selected")
+    routes = priorities.get("routes") or []
+    interactions = priorities.get("interactions") or []
+    conflicts = network.get("conflicts_fa") or []
+
+    blocked = bool(
+        comparison.get("joint_blocked")
+        or trace.get("joint_recommendation_blocked")
+        or joint.get("blocked")
+        or conflicts
+    )
+
+    sensitivity = report.get(
+        "sensitivity_decision_intelligence"
+    ) or {}
+
+    sensitivity_option = sensitivity.get(
+        "preferred_conditional_option"
+    )
+
+    sensitivity_groups = sensitivity.get(
+        "sensitivity_groups"
+    ) or {}
+
+    sensitivity_options = sensitivity.get(
+        "ranked_options"
+    ) or []
+
+    blocked = bool(
+        blocked
+        or sensitivity.get("recommendation_blocked")
+    )
+
+    previous_preferred = management.get("preferred_option")
+
+    preferred = previous_preferred
+
+    if isinstance(sensitivity_option, dict):
+        preferred = (
+            sensitivity_option.get("label")
+            or sensitivity_option.get("option")
+            or previous_preferred
+        )
+
+
+    synthesis = {
+        "version": "CL170.0",
+        "sensitivity_decision": sensitivity,
+        "sensitivity_groups": sensitivity_groups,
+        "sensitivity_ranked_options": sensitivity_options,
+        "previous_management_preference": previous_preferred,
+        "sensitivity_preferred_option": sensitivity_option,
+        "sensitivity_interactions": sensitivity.get(
+            "interaction_effects", {}
+        ),
+
+        "primary_model": primary,
+        "physiological_route": adaptive.get("physiological_route"),
+        "primary_constraint": priorities.get("primary_constraint"),
+        "active_constraints": routes,
+        "cross_domain_interactions": interactions,
+        "adaptive_route_evidence": adaptive.get(
+            "physiological_route_evidence", {}
+        ),
+        "temporal_analysis_priority": adaptive.get(
+            "temporal_analysis_priority"
+        ),
+        "complementary_models": execution.get(
+            "complementary_evidence", []
+        ),
+        "fallback_chain": execution.get("fallback_chain", []),
+        "ranked_management_options": management.get(
+            "ranked_options", []
+        ),
+        "conditional_preferred_option": preferred,
+        "confirmed_preferred_option": (
+            preferred if not blocked else None
+        ),
+        "evidence_conflicts": conflicts,
+        "decision_blocked": blocked,
+        "expert_guidance_available": bool(
+            routes or interactions
+            or management.get("ranked_options")
+            or sensitivity_options
+            or sensitivity_groups
+        ),
+        "automatic_control": False,
+        "association_is_causation": False,
+        "numeric_states_merged": False,
+    }
+
+    synthesis["decision_status"] = (
+        "conditional_guidance" if blocked else "model_supported_guidance"
+    ) if synthesis["expert_guidance_available"] else "insufficient_evidence"
+    synthesis["evidence_availability"] = {
+        "computed": len(network.get("evidence") or {}),
+        "unavailable": network.get("unavailable") or {},
+        "registered_relationships": network.get("registered_relationships"),
+    }
+    report["report_review"]["joint_recommendation_blocked"] = blocked
+    report["integrated_physiological_decision"] = synthesis
+    report["integrated_science_summary"][
+        "physiological_decision"
+    ] = synthesis
+
+    lines = report["pdf_lines_fa"]
+
+    lines.append(
+        "جمع‌بندی یکپارچه فیزیولوژی و مدیریت اقلیم"
+    )
+
+    if primary:
+        lines.append(
+            "مدل اصلی منتخب: " + str(primary)
+        )
+
+    for route in routes:
+        recommendation = route.get("recommendation_fa")
+        if recommendation:
+            lines.append(recommendation)
+
+    for interaction in interactions:
+        recommendation = interaction.get("recommendation_fa")
+        if recommendation:
+            lines.append(recommendation)
+
+    if preferred:
+        lines.append(
+            "راهکار مدیریتی مشروط: " + str(preferred)
+        )
+
+    if blocked:
+        lines.append(
+            "توصیه‌های کارشناسی قابل بررسی هستند؛ "
+            "انتخاب قطعی راهکار با محدودیت شواهد مواجه است."
+        )
+
+    if sensitivity_groups:
+        lines.append(
+            "تحلیل حساسیت چندمتغیره فیزیولوژی"
+        )
+
+    for model, metrics in sensitivity_groups.items():
+        for metric, item in metrics.items():
+            lines.append(
+                f"{model} / {metric}: "
+                f"عامل غالب {item.get('dominant_group')}"
+            )
+
+            for group in item.get("ranked_groups", []):
+                lines.append(
+                    f"{group.get('group')}: "
+                    f"{group.get('effect')}"
+                )
+
+    for option in sensitivity_options:
+        lines.append(
+            f"گزینه {option.get('label')}: "
+            f"امتیاز {option.get('score')}؛ "
+            f"اهداف مثبت {option.get('positive_objectives')}؛ "
+            f"اهداف منفی {option.get('negative_objectives')}"
+        )
+
+        if option.get("tradeoff"):
+            lines.append(
+                "این گزینه دارای اثرات فیزیولوژیک متقابل است."
+            )
+
+    report["pdf_lines_fa"] = deduplicate(lines)
+
     from .research_context import context
     report["research_context"] = context(inputs, report)
     report["pdf_lines_fa"].extend(selection["lines_fa"])
     report["integrated_science_summary"]["priority"] = comparison["priority"]
-    report["integrated_science_summary"]["decision_blocked"] = comparison["joint_blocked"]
+    report["integrated_science_summary"]["decision_blocked"] = synthesis["decision_blocked"]
     if comparison["scenarios"] or comparison["priority"]:
         report["pdf_lines_fa"].extend(explain(comparison))
     loop=get(report,BASE+".plant_air_projection") or {}
@@ -97,6 +275,8 @@ def finalize(result, report):
         from .field_calibration import fit_dynamic
         fit = fit_dynamic(inputs,inputs["dynamic_fit"])
         report["dynamic_fit"] = fit
+        for key,value in ((fit.get("parameter_uncertainty") or {}).get("standard_error") or {}).items():
+            report["pdf_lines_fa"].append(f"خطای معیار تقریبی پارامتر {key}: {value:.3g}")
         for key,error in (fit.get("holdout") or {}).items():
             report["pdf_lines_fa"].append(f"برازش {key} در داده کنارگذاشته‌شده، RMSE {error['rmse']:.4g}، MAE {error['mae']:.4g}، Bias {error['bias']:+.4g}")
     return report

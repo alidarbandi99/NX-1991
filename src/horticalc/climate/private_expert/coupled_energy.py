@@ -192,7 +192,7 @@ def _solve_energy147(data):
 
     from functools import lru_cache
 
-    @lru_cache(maxsize=96)
+    @lru_cache(maxsize=384)
     def evaluate(t):
         adjusted = temperature_parameters(data,t)
 
@@ -237,32 +237,30 @@ def _solve_energy147(data):
             "physiology":physiology,
         }
 
-    brackets = []
-    previous = None
     tolerance = 0.01
 
-    for i in range(33):
-        t = lo+(hi-lo)*i/32
-        state = evaluate(t)
-
-        if state is None:
-            previous = None
-            continue
-
-        r = state["energy_residual_w_m2"]
-
-        if abs(r)<=tolerance:
-            brackets.append((t,t))
-            previous = None
-            continue
-
-        if previous is not None:
-            pt,pr = previous
-
-            if pr*r<0:
-                brackets.append((pt,t))
-
-        previous = (t,r)
+    # Coarse scan first. Only when no root is visible (a narrow sign change, or
+    # a gap left by a failed inner solve) refine the same interval. Several
+    # roots are never resolved by picking one.
+    for intervals in (32,128):
+        brackets = []
+        previous = None
+        for i in range(intervals+1):
+            t = lo+(hi-lo)*i/intervals
+            state = evaluate(t)
+            if state is None:
+                previous = None
+                continue
+            r = state["energy_residual_w_m2"]
+            if abs(r)<=tolerance:
+                brackets.append((t,t))
+                previous = None
+                continue
+            if previous is not None and previous[1]*r<0:
+                brackets.append((previous[0],t))
+            previous = (t,r)
+        if brackets:
+            break
 
     if len(brackets)!=1:
         return {
@@ -310,6 +308,7 @@ def _solve_energy147(data):
     return {
         "status":"converged",
         **state,
+        "bracket_scan_intervals":intervals,
         "measured_leaf_temp_c":
             measured if num(measured) else None,
         "temperature_prediction_error_c":

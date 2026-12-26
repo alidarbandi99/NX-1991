@@ -1,3 +1,4 @@
+import {mountClimateVoice} from "./climate_voice.js";
 import {dialogue,modelStore} from "./climate_dialogue.js";
 import {localInference,releaseModel} from "./climate_inference.js";
 // Explicit online messages include a bounded, de-identified numeric climate snapshot. No location, names or stored reports.
@@ -152,7 +153,9 @@ export function mountChat(root,i18n,local,assistant,api){
   question.dir="auto";question.rows=1;question.maxLength=1000;question.enterKeyHint="send";
   const send=element("button","submitChat"),stop=element("button","stop"),clear=element("button","erase");
   const composer=element("div"),notice=element("small","sharing"),options=element("div");
-  composer.className="cl-compose";composer.append(question,send,stop);
+  composer.className="cl-compose";
+  const voice=mountClimateVoice({question,status,locale:()=>i18n.getLocale()});
+  composer.append(question,send,stop,voice.mic,voice.stop);
   const {downloads}=assistant;
   const buttons=[...downloads.querySelectorAll("[data-model-size]")];
   options.className="cl-chat-options";options.append(downloads,clear);
@@ -179,8 +182,9 @@ export function mountChat(root,i18n,local,assistant,api){
   const history=()=>histories[Number(remote)];
   function render(){
     log.replaceChildren();
-    for(const {role,content,recommendations,source} of history()){
+    for(const {role,content,recommendations,source,speech} of history()){
       const n=element(role==="user"?"strong":"p");n.dir="auto";n.textContent=content;log.append(n);
+      if(role==="assistant")log.append(voice.playback(speech||content));
       if(recommendations?.length){
         const list=element("ol");list.className="cl-chat-recommendations";list.dir="auto";
         for(const recommendation of recommendations){const li=element("li");li.textContent=recommendation;list.append(li);}
@@ -195,7 +199,7 @@ export function mountChat(root,i18n,local,assistant,api){
     send.hidden=value;stop.hidden=!value;question.readOnly=value;
     for(const b of buttons)b.disabled=value||restoring;
   }
-  function cancel(){job?.abort();job=null;busy(false);status.textContent="";}
+  function cancel(){voice.cancel();job?.abort();job=null;busy(false);status.textContent="";}
   function switchMode(value){
     cancel();if(value)releaseModel();drafts[Number(remote)]=question.value;remote=value;question.value=drafts[Number(remote)];
     models=null;notice.hidden=!remote;downloads.hidden=remote;
@@ -222,6 +226,7 @@ export function mountChat(root,i18n,local,assistant,api){
   send.onclick=async()=>{
     const text=question.value.trim();
     if(job||!text)return;
+    voice.cancel();
 
     const user={role:"user",content:text},task=job=new AbortController();
     const timer=setTimeout(()=>task.abort(),remote?60000:301000);
@@ -248,7 +253,7 @@ export function mountChat(root,i18n,local,assistant,api){
           task.signal.throwIfAborted();
           if(JSON.stringify(assistant.context()?.report?.reading)!==key)throw Error("readingChanged");
           expertSession=outcome.session;
-          result={answer:outcome.answer??outcome.answer_fa,model:"Climate & Physiology",recommendations:outcome.recommendations,source:i18n.getLocale()!=="fa"?outcome.answer_fa:null};
+          result={answer:outcome.answer??outcome.answer_fa,speech:i18n.getLocale()==="fa"?outcome.answer_speech_fa:null,model:"Climate & Physiology",recommendations:outcome.recommendations,source:i18n.getLocale()!=="fa"?outcome.answer_fa:null};
           // Optional local language model adds natural-language explanation only
           // after the scientific engine has supplied its grounded answer.
           if(i18n.getLocale()!=="fa"&&assistant.getFile()){
@@ -263,7 +268,7 @@ export function mountChat(root,i18n,local,assistant,api){
       if(task!==job)return;
       task.signal.throwIfAborted();
       const rows=history();
-      rows.push(user,{role:"assistant",content:result.answer,recommendations:result.recommendations,source:result.source});
+      rows.push(user,{role:"assistant",content:result.answer,recommendations:result.recommendations,source:result.source,speech:result.speech});
       if(rows.length>24)rows.splice(0,2);
       question.value="";status.textContent=(remote?"":"AGRINEST ")+result.model;
     }catch(error){if(task===job){models=null;failed(task.signal.aborted?Error("timeout"):error);}}
@@ -383,7 +388,7 @@ export function mountChat(root,i18n,local,assistant,api){
     finally{restoring=false;modelLabel();}
   }
   void restore();
-  function localize(){modelLabel();if(job)busy(true);question.setAttribute("aria-label",t("chat"));question.placeholder=t("message");}
+  function localize(){voice.localize();modelLabel();if(job)busy(true);question.setAttribute("aria-label",t("chat"));question.placeholder=t("message");}
   function invalidate(){
     if(!remote)cancel();
     releaseModel();if(!remote)render();

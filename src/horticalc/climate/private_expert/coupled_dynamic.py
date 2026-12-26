@@ -266,7 +266,8 @@ def one_step(old,gs_old,f,p,dt):
             p["hydraulic_k"],
             p["hydraulic_c"],
             p["heights_m"],
-            dt
+            dt,
+            root_uptake_limit=f.get("_root_uptake_limit_mmol_s")
         )
 
         psi = h["potentials"][2]
@@ -283,8 +284,9 @@ def one_step(old,gs_old,f,p,dt):
         # without advancing the stored state during numerical iterations.
         response_parameters = p
         if "_prior_stress" in p:
-            from .physiological_memory import advance as advance_memory
-            memory = advance_memory(p["_prior_stress"],1-hydraulic_factor(psi,p),dt,p["memory_tau_s"])
+            from .physiological_memory import advance_stress
+            memory = advance_stress(p["_prior_stress"],1-hydraulic_factor(psi,p),dt,
+                                    p["memory_tau_s"],p.get("memory_recovery_tau_s"))
             response_parameters = dict(p,g1=p["g1"]*(1-.5*memory))
         target = stomatal_target(
             a,x["leaf_vpd_kpa"],psi,f,response_parameters
@@ -505,12 +507,17 @@ def _solve_dynamic(data):
 
     for index,f in enumerate(history):
         potential_source="explicit_forcing"
+        tracked=False
         if isinstance(f,dict) and f.get("soil_psi_mpa") is None:
             from .dynamic_hydraulics import rootzone_potential
-            potential=rootzone_potential(f.get("rootzone_vwc_percent"),p)
+            tracked=feedback.start_rootzone(f,p,index)
+            potential=rootzone_potential(feedback.vwc if tracked else f.get("rootzone_vwc_percent"),p)
             if potential is not None:
                 f=dict(f,soil_psi_mpa=potential)
                 potential_source="calibrated_retention_and_osmotic_potential"
+        elif isinstance(f,dict):
+            # A measured potential takes precedence over the predicted water state.
+            feedback.vwc=None
         if not isinstance(f,dict) or not all(
             finite(f.get(k)) for k in FORCING
         ):
@@ -568,7 +575,22 @@ def _solve_dynamic(data):
 
         for j in range(n):
             try:
-                s = feedback.solve_step(one_step,old,gs,p,f,dt)
+                if tracked:
+                    potential=rootzone_potential(feedback.vwc,p)
+                    if potential is None:
+                        raise ArithmeticError("rootzone water outside retention curve")
+                    f=dict(
+                        f,
+                        soil_psi_mpa=potential,
+                        _root_uptake_limit_mmol_s=(
+                            feedback.root_supply_limit(f,p,dt)
+                        )
+                    )
+                    potential_source="predicted_rootzone_water_balance"
+                s = feedback.solve_step(
+                    one_step,old,gs,p,f,dt,
+                    track_rootzone=tracked
+                )
             except (
                 ArithmeticError,
                 ValueError,
@@ -610,7 +632,9 @@ def _solve_dynamic(data):
 
             rows.append({
                 **s,
-                "soil_psi_mpa":f["soil_psi_mpa"],
+                "soil_psi_mpa":s.get(
+                    "soil_psi_midpoint_mpa",f["soil_psi_mpa"]
+                ),
                 "soil_psi_source":potential_source,
                 "time_s":
                     f["start_time_s"]+(j+1)*dt,
@@ -667,6 +691,25 @@ def _solve_dynamic(data):
             "water_balance_residual_mmol":
                 storage_total-
                 (uptake_total-water_total),
+            "growth_respiration_mol_plant": sum(r.get("growth_respiration_g_c",0.) for r in rows)/12.0107,
+            "plant_net_co2_mol_plant": carbon_total-sum(r.get("growth_respiration_g_c",0.) for r in rows)/12.0107,
+            "rootzone_water": dict(feedback.water_log,final_vwc_percent=feedback.vwc) if feedback.water_log["intervals"] else None,
+            "xylem_loss": dict(final_segments=rows[-1]["xylem_plc"],
+                initial_assumed_intact=p.get("initial_xylem_plc") is None
+                    and not (data.get("_continued_state") or {}).get("xylem_plc")) if rows[-1].get("xylem_plc") else None,
+            "growth_limitation_memory":(
+                rows[-1].get(
+                    "growth_limitation_memory"
+                )
+            ),
+            "physiological_state":(
+                rows[-1].get("coupled_state")
+            ),
+            "growth_limitation_budget":(
+                rows[-1].get(
+                    "growth_limitation_budget"
+                )
+            ),
             "final_psi_mpa":old,
             "final_gs":gs,
             "carbon_pool_balance_residual_g_c": sum(r["reserve"]["mass_residual_g_c"] for r in rows if r.get("reserve")) if any(r.get("reserve") for r in rows) else None,
@@ -1061,6 +1104,42 @@ def _cl140_previous_answer(question,result):
 
 # CL140: Multivariate physiological sensitivity.
 
+def _solve_dynamic_adaptive(data, tolerance=0.01, max_refinements=3):
+    """Halve max_step_s until carbon, water and end temperature stop changing.
+
+    Returns the finest solved trajectory. A refinement that cannot be solved
+    keeps the last valid trajectory and is reported as not converged.
+    """
+    result = _solve_dynamic(data)
+    if result.get("status") != "converged":
+        return result
+    params = dict(data["coupled_dynamic_parameters"])
+    step = params["max_step_s"]
+    # Start from the step actually taken, so halving always changes the grid.
+    step = min(step, max(r["duration_s"] for r in result["rows"]))
+    check = {"tolerance":tolerance,"converged":False,"accepted_max_step_s":step,"history":[]}
+    for _ in range(max_refinements):
+        params["max_step_s"] = step/2
+        finer = _solve_dynamic(dict(data,coupled_dynamic_parameters=params))
+        if finer.get("status") != "converged":
+            check["stopped"] = finer.get("status")
+            break
+        changes = {}
+        for key, floor in (("net_co2_mol_plant",1e-6),("transpiration_g_plant",1e-3)):
+            x, y = result["summary"][key], finer["summary"][key]
+            changes[key] = abs(y-x)/max(abs(y),floor)
+        changes["leaf_temp_c"] = abs(finer["rows"][-1]["leaf_temp_c"]-result["rows"][-1]["leaf_temp_c"])/10
+        step /= 2
+        result = finer
+        check["accepted_max_step_s"] = step
+        check["history"].append({"max_step_s":step,"relative_change":changes})
+        if max(changes.values()) <= tolerance:
+            check["converged"] = True
+            break
+    result["step_convergence"] = check
+    return result
+
+
 def analyze(data, *, numerical=True):
     """Prepare once, integrate, evaluate dependencies, then reason."""
     from . import (crop_physiology, plant_morphology, mesophyll_science,
@@ -1070,7 +1149,12 @@ def analyze(data, *, numerical=True):
     crop = crop_physiology.analyze(data)
     prepared = crop_physiology.prepare(data,crop)
     if numerical:
-        result = _solve_dynamic(prepared)
+        result = _solve_dynamic_adaptive(prepared)
+        accepted = (result.get("step_convergence") or {}).get("accepted_max_step_s")
+        if accepted:
+            # Sensitivity runs must share the baseline discretisation.
+            prepared = dict(prepared,coupled_dynamic_parameters=dict(
+                prepared["coupled_dynamic_parameters"],max_step_s=accepted))
     else:
         p = prepared.get("coupled_dynamic_parameters")
         missing = [k for k in PARAMETERS if not finite((p or {}).get(k))]

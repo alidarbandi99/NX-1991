@@ -883,3 +883,6 @@ F17-02..15 همگی در preparation_boundary_v1.test.mjs پس از بازیاب
 
 ## CL155 — checkpoint محلی 2026-12-26
 اصلاحات عملی CL146–155 و برازش/اعتبارسنجی و گفت‌وگو در [CL155-INTEGRATED-20261226-FA.md](CL155-INTEGRATED-20261226-FA.md). پذیرش میدانی و مجموعه کامل آزمون‌ها باز است.
+
+## CL164 — checkpoint محلی اقلیم 2026-12-26
+کدنویسی بخشی؛ آزمون اجرا نشده. [وضعیت](../expert-development/CL164-STATUS-FA.md) · [دفتر تغییرات](../expert-development/CL164-CHANGELOG-FA.md) · [پرامپت ادامه](../expert-development/CL164-HANDOFF-PROMPT.md)
