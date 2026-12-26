@@ -820,9 +820,9 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack, publicInf
   // Move the existing cards only; restore canonical parents before another route.
   const grouped=key=>extraRoot.querySelector('[data-cs-group="'+key+'"]');
   const orderedCards=[q("climateContextPanel"),q("climateMeasurementPanel"),
-    grouped("light"),grouped("gas"),grouped("leaf"),grouped("root"),
+    grouped("light"),grouped("leaf"),grouped("root"),fruitPanel,grouped("gas"),
     extraRoot.querySelector(".cs-solar-card"),q("climateEquipmentPanel"),
-    q("climateTargetsPanel"),morphologyPanel,fruitPanel,hydraulicPanel,
+    q("climateTargetsPanel"),morphologyPanel,hydraulicPanel,
     advancedPanel,...physiologyForm.panels].filter(Boolean);
   const settingsCards=[...new Set(orderedCards)];
   const origins=new Map();
