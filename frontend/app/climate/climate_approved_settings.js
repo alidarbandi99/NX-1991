@@ -95,7 +95,7 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
     }
     return false;
   }
-  function restoreModes(saved={}){for(const {select,ppfd,lux} of Object.values(modeControls)){select.value=["lux","ppfd"].includes(saved?.[select.id]) ? saved[select.id] : (inputs.get(ppfd).input.value.trim()?"ppfd":"lux");}syncModes();}
+  function restoreModes(saved={}){for(const {select,ppfd,lux} of Object.values(modeControls)){select.value=(saved?.[select.id]==="ppfd"&&inputs.get(ppfd).input.value.trim())||(!inputs.get(lux).input.value.trim()&&inputs.get(ppfd).input.value.trim())?"ppfd":"lux";}syncModes();}
   const controls=Object.fromEntries(Object.values(modeControls).map(({select})=>[select.id,select]));
   localize();
   return {syncModes,localize,excluded,restoreModes,controls};

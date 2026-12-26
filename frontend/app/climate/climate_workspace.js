@@ -122,6 +122,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       if(request!==overviewRequest||key!==scopeKey(activeOverviewScope()))return;
       // Keep the current valid reading and any already obtained journal rows.
       q("cvCharts").title=t("journalError");
+      overviewScope=undefined;
     });
   }
 
@@ -277,7 +278,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     getJournalRevision: () => journalRevision,
   });
   const refreshOverview = () => {
-    const draft = {zone_id:q("climateZone").value.trim(),station_id:q("climateStation").value.trim(),timestamp:q("climateTimestamp").value};
+    const draft = {zone_id:q("climateZone").value.trim(),station_id:q("climateStation").value.trim(),timestamp:q("climateTimestamp").value,lightModes:Object.values(settings?.controls||{}).map(control=>control.value)};
     for (const [key,{input}] of inputs) {
       if (settings?.excluded(key)) continue;
       const value = parseAssayInput(input.value);
@@ -427,6 +428,8 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     substrate.value="";
     for (const {controls} of rangeInputs.values()) for (const field of Object.values(controls)) field.value="";
     q("climateTargetReference").value = "";
+    q("climateTargetScope").value = "";
+    q("climateTimestampMode").value="auto";
     q("climateTimestamp").value = localTime(new Date());
     q("climateHistoryDate").value = q("climateTimestamp").value.slice(0, 10);
     clearReport();
@@ -555,6 +558,12 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     busy = true;
     consult.disabled = record.disabled = q("climateCalculate").disabled = q("climateSave").disabled = q("climateApplyReading").disabled = save;
     try {
+      // Each deliberate save is a new observation, unless the grower has
+      // selected a historical/manual timestamp. Capture the real clock only.
+      if(save&&q("climateTimestampMode").value==="auto"){
+        const now=new Date();
+        q("climateTimestamp").value=localTime(now)+":"+String(now.getSeconds()).padStart(2,"0");
+      }
       const issues=[];
       const submitted = payload({preview:automatic&&!save,issues});
       if (!save && session.matches(submitted)) {
@@ -567,8 +576,12 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       if (!session.accept(revision, submitted, data)) return false;
       if(save && data.reading){
         const day=data.reading.timestamp.slice(0,10);
-        const entries=(overviewDay?.day===day?overviewDay.entries:[])||[];
-        overviewDay={...overviewDay,day,entries:[...entries.filter(e=>e.reading.timestamp!==data.reading.timestamp||readingScope(e.reading)!==readingScope(data.reading)),data]};
+        const key=readingScope(data.reading);
+        const entries=(overviewDay?.day===day&&overviewScope===key?overviewDay.entries:[])||[];
+        overviewScope=key;
+        ++overviewRequest;
+        overviewLatest=data;
+        overviewDay={...overviewDay,day,entries:[...entries.filter(e=>Date.parse(e.reading.timestamp)!==Date.parse(data.reading.timestamp)||readingScope(e.reading)!==key),data].sort((a,b)=>Date.parse(a.reading.timestamp)-Date.parse(b.reading.timestamp))};
       }
       refreshOverview();
       renderReading(data);
@@ -638,14 +651,9 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   const getReading = () => session.report?.reading;
   lightPicker = mountLightPlanner({ api, i18n, exportReport, getReading, getSnapshot: () => session.report?.light_snapshot });
   engineeringTools = mountClimateEngineering({ api, i18n, exportReport, getReading });
-  cloud = mountClimateCloud({ api, i18n, getDynamic:()=>engineeringTools.getReports().dynamic, getContext:crop=>solar?.context(crop)??{}, getDay:()=>dayReport, getBank:()=>referenceBank, getReading:()=> (session.report||savedDashboardReport)?.reading, getLocalExpert: () => (session.report||savedDashboardReport)?.expert, getLocalReport:()=> session.report||savedDashboardReport,
-    getLearning: reading => {
-      const last = dayReport?.entries?.at(-1)?.reading;
-      if (!last || !reading || last.timestamp !== reading.timestamp || last.zone_id !== reading.zone_id ||
-          (last.station_id ?? null) !== (reading.station_id ?? null) || last.air_temp_c !== reading.air_temp_c ||
-          last.rh_percent !== reading.rh_percent || last.leaf_temp_c !== reading.leaf_temp_c) return null;
-      return dayReport.learning;
-    }, openReadings: () => openOverviewDetail("readings") });
+  cloud = mountClimateCloud({api,i18n,getContext:crop=>solar?.context(crop)??{},getDay:()=>dayReport,getBank:()=>referenceBank,
+    getLocalReport:()=>[session.report,overviewLatest,savedDashboardReport].find(item=>readingScope(item?.reading)===scopeKey(activeOverviewScope())),
+    openReadings:()=>openOverviewDetail("readings")});
   const sensorTool = mountClimateSensors({ api, i18n, exportReport });
   session.subscribe(reading => {
     cloud.invalidate();
@@ -748,7 +756,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
         button.onclick=()=>openOverviewDetail("online");host.append(button);
       }
     }
-    if (key === "online") { q("climateCloudForm").hidden=false; q("climateComingSoon").hidden=true; cloud.showLocal(); }
+    if (key === "online") cloud.showLocal();
     if (key === "history") void loadHistory();
     if (key === "reference") renderReferences(referenceBank,i18n);
     targetPicker?.refresh();
@@ -805,11 +813,12 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   ];
   const extraRoot=q("climateExtraFields");
   // Move the existing cards only; restore canonical parents before another route.
-  const orderedCards=[...accordionSpecs.slice(0,9).map(([node])=>node),
-    q("climateEquipmentPanel"),advancedPanel,hydraulicPanel,
-    physiologyForm.panels[0],physiologyForm.panels[1],q("climateTargetsPanel"),
-    physiologyForm.panels[4],physiologyForm.panels[2],physiologyForm.panels[3]
-  ].filter(Boolean);
+  const grouped=key=>extraRoot.querySelector('[data-cs-group="'+key+'"]');
+  const orderedCards=[q("climateContextPanel"),q("climateMeasurementPanel"),
+    grouped("light"),grouped("gas"),grouped("leaf"),grouped("root"),
+    extraRoot.querySelector(".cs-solar-card"),q("climateEquipmentPanel"),
+    q("climateTargetsPanel"),morphologyPanel,fruitPanel,hydraulicPanel,
+    advancedPanel,...physiologyForm.panels].filter(Boolean);
   const settingsCards=[...new Set(orderedCards)];
   const origins=new Map();
   function applySettingsOrder(){
@@ -817,7 +826,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     const anchor=q("climateSettingsActions");
     for(const node of settingsCards){
       const marker=document.createComment("climate-settings-position");
-      node.before(marker); origins.set(node,marker); anchor.before(node);
+      node.before(marker); origins.set(node,marker); anchor.before(node); node.hidden=false;
     }
     q("climateExtraPanel").hidden=!extraRoot.children.length;
   }
@@ -845,7 +854,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     ...Object.fromEntries(Object.entries(physiologyForm.controls).map(([k,v])=>["physiology_"+k,v])),
     ...settings.controls,
     ...solar.fields,
-    ...draftFields(["climateZone", "climateStation", "climateTimestamp", "climateTargetReference",
+    ...draftFields(["climateZone", "climateStation", "climateTimestamp", "climateTimestampMode", "climateTargetReference", "climateTargetScope",
       "climateExpertCrop", "climateExpertPeriod", "climateHistoryDate"]),
     ...Object.fromEntries(Array.from(inputs, ([key, field]) => [key, field.input])),
     rootzone_substrate:substrate,
@@ -853,6 +862,17 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     ...Object.fromEntries(Array.from(rangeInputs, ([key, {controls}]) => Object.entries(controls).map(([name,input])=>[key+"_"+name,input])).flat()),
     ...Object.fromEntries(Array.from(q("climateEquipmentFields").querySelectorAll("select"), field => [field.id, field])),
   }, { skipRestore: legacyDemoDraft, onFailure: () => { q("climateStatus").textContent = i18n.t("errors.saveFailed"); } });
+  const timestampMode=q("climateTimestampMode"),timestampField=q("climateTimestamp");
+  function localizeTimestampMode(){
+    const fa=i18n.getLocale()==="fa";
+    timestampMode.options[0].textContent=fa?"زمان ثبت خودکار":"Automatic recording time";
+    timestampMode.options[1].textContent=fa?"زمان ثبت دستی":"Manual recording time";
+    timestampMode.setAttribute("aria-label",fa?"روش تعیین زمان ثبت":"Recording time mode");
+  }
+  localizeTimestampMode();i18n.onLocaleChange(localizeTimestampMode);
+  if(timestampMode.value==="auto")timestampField.value=localTime(new Date());
+  timestampField.addEventListener("input",()=>{timestampMode.value="manual";readingDraft.save();});
+  timestampMode.addEventListener("change",()=>{if(timestampMode.value==="auto")timestampField.value=localTime(new Date());clearReport();readingDraft.save();refreshOverview();scheduleManualCalculation();});
   settings.restoreModes(legacyDemoDraft ? null : savedDraft);equipmentControls.localize();
   for(const control of Object.values(settings.controls)) control.addEventListener("change",onManualEdit);
   for (const {input} of inputs.values()) input.addEventListener("input", scheduleManualCalculation);

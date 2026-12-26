@@ -1032,7 +1032,13 @@ def execution_request(data, topics=()):
         for k in PROBLEM_MODELS.get(t, ())
     ]
     topic_models = [k for k in topic_models if k in nodes]
-    if topic_models:
+    if data.get("joint_evaluation") is True:
+        # Goal and question affect the order, never suppress an independently
+        # applicable model in the authoritative greenhouse assessment.
+        requested = list(dict.fromkeys([*topic_models, *goal_order,
+                                       *scope["preferred_models"], *nodes]))
+        execution_mode = "comprehensive"
+    elif topic_models:
         requested = list(dict.fromkeys(topic_models))
         execution_mode = "topic_selective"
     elif goal in ("water", "carbon"):

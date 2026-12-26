@@ -717,14 +717,14 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p):not(:ha
   right: 2.3%;
   top: 11.2%;
   height: 77%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  align-items: center;
+  display: block;
   min-width: 0;
+  overflow: hidden;
 }
 
 #climateV4 .cv-map svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
@@ -892,18 +892,7 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p):not(:ha
   min-width: 0;
 }
 
-#climateV4 .cv-chart-note {
-  position: static;
-  grid-column: 1;
-  grid-row: 4;
-  display: block;
-  min-inline-size: 0;
-  white-space: normal;
-  font-size: clamp(9px, 1.65cqw, 13px);
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-  text-align: start;
-}
+
 
 /* Stretch only the mobile overview within the shell's existing safe viewport.
    Compact screens retain the natural card minimums and scroll in the shell. */
@@ -936,8 +925,8 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p):not(:ha
   }
 
   html[data-ui-layout="mobile"] #climateV4 .cv-vpd {
-    flex: 1.4 0 52.31cqw;
-    height: auto;
+    flex: 0 0 52.31cqw;
+    height: 52.31cqw;
     min-height: 52.31cqw;
   }
 
@@ -1352,21 +1341,18 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p):not(:ha
   height: 1rem;
 }
 
-#climateV4 .cv-map > :is(svg,output,small) {
- grid-column:1;
- min-inline-size:0;
-}
-#climateV4 .cv-map > :is(output,small) {
- position:static;
- white-space:normal;
- overflow-wrap:anywhere;
-}
-#climateV4 .cv-map output {
+#climateV4 .cv-map > output {
+ position:absolute;
+ inset:auto 0 0;
+ z-index:1;
+ padding:.15rem;
+ background:var(--ag-surface);
+ font-size:clamp(9px, 1.9cqw, 14px);
+ line-height:1.2;
  text-align:center;
- font-size:var(--ag-type-size-2d05cqw); pointer-events:none;
+ pointer-events:none;
 }
-#climateV4 .cv-map small {font-size:clamp(9px, 1.9cqw, 14px); text-align:center; overflow-wrap:anywhere;}
-#climateV4 .cv-map :is(output,small):empty {display:none;}
+#climateV4 .cv-map > output:empty {display:none;}
 
 .cl-assistant {
   display:grid;
@@ -1698,17 +1684,7 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p):not(:ha
   font-weight:700;
 }
 
-#climateCloudForm .cl-model-downloads {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:.35rem;
-}
-#climateCloudForm .cl-model-downloads :is(small,details) {grid-column:1/-1;}
 
-#climateCloudForm .cl-model-downloads > button {
-  font-size:.82rem;
-  min-height:40px;
-}
 #climateDetailPanel .cs-basic label:has(#climateTimestamp) {grid-column:auto;}
 #climateDetailPanel .cs-target-range [hidden] {display:none!important;}
 
@@ -1802,3 +1778,13 @@ html[lang="fa"] #climateDetailPanel :is(label > span, h2, h3, legend, p):not(:ha
 }
 #climateCloudForm .cl-chat-recommendations li {margin-block: .35rem;}
 
+
+#climateCloudForm .cl-chat-controls {
+ display:flex; flex-wrap:wrap; gap:.3rem;
+}
+#climateCloudForm .cl-chat-controls > button { flex:1 1 auto; min-height:44px; }
+#climateCloudForm .cl-expert-analysis {
+ margin-block-start:1rem; padding:.75rem; border:1px solid var(--ag-border);
+ border-radius:.75rem; min-inline-size:0;
+}
+#climateCloudForm .cl-expert-analysis p { white-space:pre-wrap; overflow-wrap:anywhere; }

@@ -98,7 +98,12 @@ def enrich(result, report, history=()):
     from .integrated_reasoning import extend_report
     from .final_review import finalize
     from .observed_history import enrich as observed_enrich
-    return observed_enrich(result, finalize(result, extend_report(result, report)), history)
+    report = observed_enrich(result, finalize(result, extend_report(result, report)), history)
+    from .coordinated_assessment import assess
+    report["coordinated_assessment"] = assess(result, report)
+    report["pdf_lines_fa"].extend(line for line in report["coordinated_assessment"]["findings_fa"]
+                                   if line not in report["pdf_lines_fa"])
+    return report
 
 
 def answer(question, report):

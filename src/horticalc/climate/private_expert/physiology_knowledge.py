@@ -144,7 +144,7 @@ def enrich_report(result, report):
     from .physiology_input_bridge import prepare
     inputs, audit = prepare(reading, result.get('light_snapshot'))
     report['physiology_input_audit'] = audit
-    science = analyze(inputs)
+    science = analyze({**inputs, "joint_evaluation": True})
     report['transpiration_science'] = science
     knowledge = build_knowledge(result)
     report["physiology_knowledge"] = knowledge

@@ -20,28 +20,32 @@ export function mountTargetPicker({getBank,onChange,rangeInputs,inputs}) {
     const bank=getBank();
     if(!bank)return;
     const key=crop.value+"|"+period.value;
-    if(scope===key)return;
-    const preserve=scope===undefined;
+    const preserve=(scope===key||scope===undefined&&(q("climateTargetScope").value===key||!q("climateTargetScope").value&&!!crop.value));
+    const previous=scope;
     scope=key;
+    q("climateTargetScope").value=key;
+    let changed=false;
+    const set=(input,value)=>{if(input.value!==value){input.value=value;changed=true;}};
+    const valid=(min,max)=>min.value.trim()!==""&&max.value.trim()!==""&&Number.isFinite(Number(min.value))&&Number.isFinite(Number(max.value))&&Number(min.value)<Number(max.value);
     const profile=bank.greenhouse_climate_profiles?.[crop.value];
     const rows={air_temp_c:[profile?.[period.value+"_air_temp_c"],profile],
       rh_percent:[profile?.rh_percent,profile],rootzone_temp_c:[bank.rootzone_temperature_profiles?.[crop.value]],
       dli:[bank.crop_dli?.[crop.value]]};
     for(const [metric,{controls}] of rangeInputs){
-      if(preserve&&(controls.min.value||controls.max.value))continue;
+      if(preserve&&valid(controls.min,controls.max)&&controls.reference.value.startsWith("User"))continue;
       const [row,owner]=rows[metric]||[];
       const ref=sourceFor(row,owner);
-      controls.min.value=Number.isFinite(row?.min)&&row.min<row.max&&ref?String(row.min):"";
-      controls.max.value=Number.isFinite(row?.max)&&row.min<row.max&&ref?String(row.max):"";
-      controls.reference.value=ref;
+      set(controls.min,Number.isFinite(row?.min)&&row.min<row.max&&ref?String(row.min):"");
+      set(controls.max,Number.isFinite(row?.max)&&row.min<row.max&&ref?String(row.max):"");
+      set(controls.reference,ref);
     }
     const min=inputs.get("leaf_vpd_target_min_kpa").input,max=inputs.get("leaf_vpd_target_max_kpa").input;
-    if(!preserve||(!min.value&&!max.value)){
+    if(!preserve||!valid(min,max)||!targetSource.value.startsWith("User")){
       const vpd=profile?bank.general_greenhouse_leaf_vpd:null;
-      min.value=vpd?String(vpd.min):"";max.value=vpd?String(vpd.max):"";
-      targetSource.value=vpd?vpd.scope+" · "+vpd.source:"";
+      set(min,vpd?String(vpd.min):"");set(max,vpd?String(vpd.max):"");
+      set(targetSource,vpd?vpd.scope+" · "+vpd.source:"");
     }
-    onChange();
+    if(changed||previous!==key)onChange();
   }
   for(const [,{controls}] of rangeInputs)for(const input of [controls.min,controls.max])input.addEventListener("input",()=>{
     if(!controls.reference.value.startsWith("User calibration")&&!controls.reference.value.startsWith("User-defined"))controls.reference.value=controls.reference.value?"User calibration of "+controls.reference.value:"User-defined target (not a scientific reference)";

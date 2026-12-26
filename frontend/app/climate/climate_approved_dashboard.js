@@ -76,10 +76,12 @@ function renderMap(chart,reading,i18n){
   root.append(marker);
   root.setAttribute("tabindex","0");
   root.setAttribute("aria-label",root.getAttribute("aria-label")+" · "+label("pick"));
-  const note=createElement("small");
   const offset=chart.leaf_air_offset_c;
-  note.textContent=Number.isFinite(offset)?(locale()==="fa"?"اختلاف دمای برگ و هوا: ":"Leaf–air temperature difference: ")+n(offset)+" °C":"";
-  host.replaceChildren(root,out,note);
+  const note=Number.isFinite(offset)?(locale()==="fa"?"اختلاف دمای برگ و هوا: ":"Leaf–air temperature difference: ")+n(offset)+" °C":"";
+  // Never insert another layout item into the plot: both the reference map
+  // and a calculated leaf map occupy precisely the same SVG viewport.
+  if(note){root.prepend(svg("title",{},note));root.setAttribute("aria-label",root.getAttribute("aria-label")+" · "+note);}
+  host.replaceChildren(root,out);
   let temp=c?.air_temp_c??25,rh=c?.rh_percent??50;
   const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
   const values=(a,b,v)=>n(a)+"°C · "+n(b)+"% · "+n(v)+" kPa";
@@ -148,14 +150,18 @@ function chartObservations(spec,entries,current){
   }
   const a=series(spec.a),b=series(spec.b);
   const reading=current?.reading||{},light=current?.light_snapshot;
-  const va=spec.id==="light"?light?.inside?.ppfd_umol_m2_s??reading[spec.a]:reading[spec.a],vb=spec.id==="light"?light?.outside?.ppfd_umol_m2_s??reading.outside_ppfd_umol_m2_s:reading[spec.b];
+  const ppfd=spec.id==="light"&&spec.a==="ppfd_umol_m2_s";
+  const va=ppfd?light?.inside?.ppfd_umol_m2_s??reading[spec.a]:reading[spec.a],vb=ppfd?light?.outside?.ppfd_umol_m2_s??reading.outside_ppfd_umol_m2_s:reading[spec.b];
   // Plot the current observation, even if it has not been recorded in the journal.
   const minute=chartTime(reading.timestamp);
   if(Number.isFinite(minute)){
     for(const [points,value] of [[a,va],[b,vb]]){
       if(!Number.isFinite(value))continue;
       const old=points.findIndex(point=>point.minute===minute);
+      // Never replace a recorded sample with a draft using its old timestamp.
+      if(old>=0&&!current?.stored)continue;
       if(old>=0)points.splice(old,1);
+      if(!current?.stored&&points.length)continue;
       points.push({minute,value});points.sort((first,last)=>first.minute-last.minute);
     }
   }
@@ -172,10 +178,8 @@ function renderTrend(el,spec,current,a,va,minute){
 function chart(spec,{a,b,va,vb,minute},current){
   const x=55,y=12,w=323,h=115,c=color(spec.c||"outside"),blue=color("inside"),values=[...a,...b].map(p=>p.value);
   const min=Math.min(spec.min,...values),max=Math.max(spec.max,...values),step=(max-min)/Math.min(7,Math.ceil((max-min)/spec.step));
-  const times=[...a,...b].map(point=>point.minute);
-  const first=Math.min(...times),last=Math.max(...times);
-  const interval=first<last?[1,5,15,30,60,120,360].find(size=>last-Math.floor(first/size)*size<=4*size):360;
-  const start=interval===360?0:Math.min(Math.floor(first/interval)*interval,1440-4*interval);
+  // Every card shares the same civil-day axis, including its initial empty state.
+  const interval=360,start=0;
   const clock=numberFormatter(locale(),{minimumIntegerDigits:2,useGrouping:false});
   const xx=m=>x+w*(m-start)/(4*interval),yy=v=>y+(max-v)*h/(max-min);
   const el=createElement("article");
@@ -205,7 +209,9 @@ function chart(spec,{a,b,va,vb,minute},current){
     const missing=!a.length&&!b.length?"":(a.length<2&&b.length<2?"":t(a.length<2?"inside":"outsideLabel")+" · ");
     const hint=missing+(hints[locale()]||hints.en);
     el.title=hint;
-    const note=createElement("small");note.className="cv-chart-note";note.textContent=hint;el.append(note);
+    // Do not insert an HTML error or empty-state node over the fixed plot.
+    // The sample count and accessible label remain available for each series.
+    if(!a.length&&!b.length)plot.append(txt(x+w/2,y+h/2,hints[locale()]||hints.en,{"font-size":13,"fill":color("axis")}));
     plot.setAttribute("aria-label",t(spec.label)+" · "+hint);
   }
   return el;
@@ -240,11 +246,22 @@ export function renderApprovedClimate({report,day,overviewDay=day,i18n,selected,
 
   renderMap(chartData,reading,i18n);
   const scope=reading.timestamp?reading:draft;
-  const observations=dashboardSeries(entries,scope,current);
-  q("cvCharts").replaceChildren(...specs.map(spec=>chart(spec,observations[spec.id],current)));
+  const observations=dashboardSeries(entries,scope,current,draft);
+  q("cvCharts").replaceChildren(...chartSpecs(entries,scope,current,draft).map(spec=>chart(spec,observations[spec.id],current)));
 }
 
-export function dashboardSeries(entries,scope,current){
-  const history=entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===scope.timestamp?.slice(0,10)&&String(entry.reading?.zone_id??"").trim()===String(scope.zone_id??"").trim()&&String(entry.reading?.station_id??"").trim()===String(scope.station_id??"").trim());
-  return Object.fromEntries(specs.map(spec=>[spec.id,chartObservations(spec,history,current)]));
+function scopedEntries(entries,scope){
+  return entries.filter(entry=>entry.reading?.timestamp?.slice(0,10)===scope.timestamp?.slice(0,10)&&String(entry.reading?.zone_id??"").trim()===String(scope.zone_id??"").trim()&&String(entry.reading?.station_id??"").trim()===String(scope.station_id??"").trim());
+}
+function chartSpecs(entries,scope,current,draft={}){
+  const ppfd=specs.find(spec=>spec.id==="light");
+  const lux={...ppfd,unit:"lux",a:"illuminance_lux",b:"outside_illuminance_lux",max:60000,step:10000};
+  const history=scopedEntries(entries,scope),l=chartObservations(lux,history,current),p=chartObservations(ppfd,history,current);
+  const preferLux=draft.lightModes?.every(mode=>mode==="lux")??false;
+  const useLux=preferLux&&((l.a.length+l.b.length)>0||!(p.a.length+p.b.length))||((l.a.length+l.b.length)>0&&!(p.a.length+p.b.length));
+  return specs.map(spec=>spec.id==="light"&&useLux?lux:spec);
+}
+export function dashboardSeries(entries,scope,current,draft={}){
+  const history=scopedEntries(entries,scope);
+  return Object.fromEntries(chartSpecs(entries,scope,current,draft).map(spec=>[spec.id,chartObservations(spec,history,current)]));
 }

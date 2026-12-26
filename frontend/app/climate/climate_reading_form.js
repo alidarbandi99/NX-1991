@@ -8,11 +8,11 @@ export { localTime };
 
 function readingTime(value) {
   const date = new Date(value);
-  if (!Number.isFinite(date.getTime()) || localTime(date) !== value) return null;
+  if (!Number.isFinite(date.getTime()) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value) || localTime(date) !== value.slice(0,16)) return null;
   const offset = -date.getTimezoneOffset();
   const hours = String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0");
   const minutes = String(Math.abs(offset) % 60).padStart(2, "0");
-  return `${value}:00${offset < 0 ? "-" : "+"}${hours}:${minutes}`;
+  return `${value.length===16?value+":00":value}${offset < 0 ? "-" : "+"}${hours}:${minutes}`;
 }
 
 export function createReadingForm({
@@ -29,9 +29,13 @@ export function createReadingForm({
     }
     for (const [key,{select}] of spectra) if(select.value && !settings?.excluded(key)) data[key]=select.value;
     for(const [, ,lux,spectrum] of lightPairs){
-      if(!Number.isFinite(data[lux]))continue;
+      if(!Number.isFinite(data[lux])||!data[spectrum])continue;
       const factor=getBank()?.lux_per_ppfd?.[data[spectrum]];
-      if(!Number.isFinite(factor)||factor<=0||data[lux]/factor>10000){invalid(lux,inputs.get(lux).input,t(spectrum)+" · PPFD ≤ 10000");delete data[lux];delete data[spectrum];}
+      if(!Number.isFinite(factor)||factor<=0||data[lux]/factor>10000){
+        // Keep the measured lux even when a spectral conversion is unavailable.
+        // Never reinterpret illuminance as photon flux.
+        delete data[spectrum];
+      }
     }
   }
 
@@ -72,7 +76,6 @@ export function createReadingForm({
   function validateReading() {
     const zone = q("climateZone");
     const required = [zone, q("climateTimestamp"), inputs.get("air_temp_c").input, inputs.get("rh_percent").input];
-    for (const [, , lux, spectrum] of lightPairs) if(!getSettings().excluded(lux)&&inputs.get(lux).input.value.trim())required.push(spectra.get(spectrum).select);
     const missing = required.find(field => !field.value.trim());
     if (!missing) return true;
     openOverviewDetail("readings");

@@ -1068,6 +1068,19 @@ def respond(
     from .model_selection import select_problem,NAMES
     problem=select_problem(report,[*active_topics,*topics,*(response.get("model_topics") or [])])
     response["problem_model_selection"]=problem
+    # Use the same joint report for a question, not a second solver or cached
+    # answer. Hypothetical calculations and direct measurements stay focused.
+    if not direct_answer and response.get("intent") not in {"numeric_scenario","clarification","dialogue_control"}:
+        from .coordinated_assessment import query as joint_query
+        joint_topics = list(dict.fromkeys([*problem["topics"], *active_topics]))
+        if conversation_plan.get("requires_management"):
+            joint_topics.append("options")
+        joint = joint_query(report.get("coordinated_assessment"),joint_topics)
+        response["coordinated_assessment"] = joint
+        if conversation_plan.get("response_depth") == "detailed" or conversation_plan.get("requires_management"):
+            response["answer_fa"] = "\n".join(dict.fromkeys([
+                *response["answer_fa"].splitlines(), *joint["findings_fa"]
+            ]))
     if problem["topics"] and not direct_answer and response.get("intent") != "numeric_scenario":
         primary=problem["primary"]
         name=NAMES.get(primary,primary)

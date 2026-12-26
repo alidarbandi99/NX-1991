@@ -51,7 +51,7 @@
           <label><span data-i18n="science.expertPeriod">Period</span><select id="climateExpertPeriod"><option value="day" data-i18n="science.expertDay">Day</option><option value="night" data-i18n="science.expertNight">Night</option></select></label>
           <label><span data-i18n="science.zone">Zone</span><input id="climateZone" value="A" maxlength="80" /></label>
           <label><span data-i18n="science.station">Station (optional)</span><input id="climateStation" maxlength="80" /></label>
-          <label><span data-i18n="science.timestamp">Timestamp (local)</span><input type="datetime-local" id="climateTimestamp" /></label>
+          <label><span data-i18n="science.timestamp">Timestamp (local)</span><input type="datetime-local" step="1" id="climateTimestamp" /><select id="climateTimestampMode" aria-label="Timestamp mode"><option value="auto">Auto</option><option value="manual">Manual</option></select></label>
         </div>
       </fieldset>
         <div id="climateOverviewMetrics" aria-live="polite">
@@ -83,7 +83,7 @@
         </section>
         <h3 data-i18n="science.targetClimate">Leaf VPD target and source</h3>
         <div id="climateTargetFields" class="climate-grid"></div>
-        <label><span data-i18n="science.targetSource">Target source</span><input id="climateTargetReference" maxlength="500" /></label>
+        <label><span data-i18n="science.targetSource">Target source</span><input id="climateTargetReference" maxlength="500" /><input id="climateTargetScope" type="hidden" /></label>
       </section>
       <div id="climateSettingsActions" class="cs-actions" hidden><button id="climateApplyReading" type="button" class="btn btn--solver-primary" data-cs-label="apply"></button><button id="climateResetSettings" type="button" data-cs-label="reset"></button></div>
       <section id="climateTools" class="climate-card" hidden><details><summary data-cv-text="tools"></summary><div class="cv-tool-grid"><button type="button" data-cl-action="air_temp_c"><span data-cv-text="air_temp_c"></span></button><button type="button" data-cl-action="rh_percent"><span data-cv-text="rh_percent"></span></button><button type="button" data-cl-action="ppfd_umol_m2_s"><span data-cv-text="ppfd_umol_m2_s"></span></button><button type="button" data-cl-action="co2_ppm"><span data-cv-text="co2_ppm"></span></button><button type="button" data-cl-action="leaf_temp_c"><span data-cv-text="leaf_temp_c"></span></button><button type="button" data-cl-action="context"><span data-cv-text="context"></span></button><button type="button" data-cl-action="zone"><span data-cv-text="zone"></span> <strong data-cl-value="zone_id">—</strong></button><button type="button" data-cl-action="crop"><span data-cv-text="crop"></span> <strong data-cl-value="crop">—</strong></button><button type="button" data-cl-action="period"><span data-cv-text="period"></span> <strong data-cl-value="period">—</strong></button><button type="button" data-cl-action="targets"><span data-cv-text="targets"></span> <strong data-cl-value="target">—</strong></button><button type="button" data-cl-action="equipment"><span data-cv-text="equipment"></span></button><button type="button" data-cl-action="outside"><span data-cv-text="outside"></span></button><button type="button" data-cl-action="light"><span data-cv-text="light"></span></button><button type="button" data-cl-action="engineering"><span data-cv-text="engineering"></span></button><button type="button" data-cl-action="ventilation"><span data-cv-text="ventilation"></span></button><button type="button" data-cl-action="scenario"><span data-cv-text="scenario"></span></button><button type="button" data-cl-action="thermal"><span data-cv-text="thermal"></span></button><button type="button" data-cl-action="sensors"><span data-cv-text="sensors"></span></button><button type="button" data-cl-action="reference"><span data-cv-text="reference"></span></button><button type="button" data-cl-action="vpd"><span data-cv-text="vpd"></span></button><button type="button" data-cl-action="report"><span data-cv-text="report"></span></button><button type="button" data-cl-action="history"><span data-cl-text="history"></span></button></div></details></section>
@@ -127,7 +127,7 @@
       </section>
       <section id="climateCloudPlanner" class="climate-card" hidden>
 
-        <h3 id="climateComingSoon">Coming Soon</h3><div id="climateCloudForm" hidden></div>
+        <div id="climateCloudForm"></div>
       </section>
 
       <section id="climateVpdGuide" class="climate-card">
