@@ -562,7 +562,7 @@ def snapshot_light(r):
             "dli_mol_m2_day": None}
 
 
-def analyze_manual(r: ManualClimateReading, *, history=()) -> dict:
+def analyze_manual(r: ManualClimateReading, *, history=(), analysis_topics=()) -> dict:
     data = r.model_dump()
     missing = [key for key, value in data.items() if value is None]
     physics = climate_reading(r.air_temp_c, r.rh_percent, r.leaf_temp_c)
@@ -595,6 +595,8 @@ def analyze_manual(r: ManualClimateReading, *, history=()) -> dict:
 
     from .private_expert.production_report import production_report
     from .private_expert.advanced_advisor import enrich
+    if analysis_topics:
+        result["analysis_topics"] = tuple(analysis_topics)
     result["scientific_report"] = enrich(result, production_report(result), history)
     return result
 

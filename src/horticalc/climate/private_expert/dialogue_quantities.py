@@ -211,6 +211,8 @@ def accepts_unit(key, unit, relative):
         "air_temp_c": {"temperature"}, "leaf_temp_c": {"temperature"},
         "rootzone_temp_c": {"temperature"}, "rh_percent": {"percent", "percentage_point"},
         "co2_ppm": {"co2"}, "ppfd_umol_m2_s": {"ppfd"},
+        "outside_temp_c": {"temperature"}, "outside_rh_percent": {"percent"},
+        "rootzone_vwc_percent": {"percent"}, "illuminance_lux": {"lux"},
     }
     return kind in allowed.get(key, set())
 

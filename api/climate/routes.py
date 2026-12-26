@@ -51,12 +51,22 @@ class ExpertQuestion(BaseModel):
     question: str = Field(min_length=1, max_length=12000)
     session: dict[str, Any] | None = None
     previous_topic: str | None = None
+    conversation_provider: str | None = None
+    share_conversation: bool = False
     locale: str = Field(default="fa", pattern="^(fa|en|de|es|nl|zh)$")
+
+
+@router.get("/climate/chat-capabilities")
+def chat_capabilities() -> dict:
+    from .language import available
+    return {"providers": available()}
 
 
 @router.post("/climate/expert-question")
 def climate_expert_question(payload: ExpertQuestion) -> dict:
     from horticalc.climate.private_expert.conversation_intelligence import respond
+    from horticalc.climate.private_expert.conversation_core import turn
+    from .language import complete, available
     with request_input_errors():
         if payload.reading is None:
             from horticalc.climate.private_expert.physiology_knowledge import build_knowledge
@@ -64,14 +74,24 @@ def climate_expert_question(payload: ExpertQuestion) -> dict:
         else:
             report = climate_manual(payload.reading)["scientific_report"]
         from horticalc.climate.private_expert.conversation_intelligence import normalize_question
-        outcome = respond(normalize_question(payload.question, payload.locale), report, payload.session)
+        provider = payload.conversation_provider
+        if provider and provider != "local" and not payload.share_conversation:
+            raise HTTPException(403, detail="Conversation sharing requires consent")
+        def infer(instructions, data):
+            return complete(provider, instructions, data)
+        enabled = provider in available()
+        if payload.locale == "fa" or enabled:
+            outcome = turn(payload.question, report, payload.session, payload.reading,
+                           infer if enabled else None, payload.locale)
+        else:
+            outcome = respond(normalize_question(payload.question, payload.locale), report, payload.session)
         response = outcome["response"]
         selection = response.get("problem_model_selection") or {}
         checks = response.get("recommendations_fa") or []
         # Do not append the global environmental recommendation list to
         # every greeting, follow-up, or hypothetical scenario.
         from horticalc.climate.private_expert.conversation_intelligence import localized_evidence
-        localized = localized_evidence(response, report, payload.locale) if selection and response.get("intent") not in {
+        localized = localized_evidence(response, report, payload.locale) if not response.get("language_generated") and selection and response.get("intent") not in {
             "dialogue_control", "clarification", "scope_mismatch", "concept_explanation", "general_knowledge"
         } else None
         return {**response,
