@@ -53,6 +53,8 @@ def repair(m):
     if word in VOCAB or len(word)>9:
         return word
     choices=get_close_matches(word,VOCAB,n=2,cutoff=.79)
+    if not choices and len(word)>5:
+        choices=get_close_matches(word,VOCAB,n=2,cutoff=.72)
     return choices[0] if len(choices)==1 and word[0]==choices[0][0] else word
 
 def canonical(raw):

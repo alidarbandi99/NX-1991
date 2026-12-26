@@ -62,9 +62,9 @@ jobs:
           OLLAMA_HOST: 127.0.0.1:11434
         run: |
           set -eu
-          curl -fsSL --retry 2 https://github.com/ollama/ollama/releases/download/v0.13.5/ollama-linux-amd64.tar.zst -o "$RUNNER_TEMP/ollama.tar.zst"
+          curl -fsSL --retry 2 https://github.com/ollama/ollama/releases/latest/download/ollama-linux-amd64.tar.zst -o "$RUNNER_TEMP/ollama.tar.zst"
           mkdir "$RUNNER_TEMP/local"
-          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/local"
+          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/local" --exclude="*cuda*" --exclude="*rocm*"
           export PATH="$RUNNER_TEMP/local/bin:$PATH"
           ollama serve > "$RUNNER_TEMP/inference.log" 2>&1 &
           sleep 4
