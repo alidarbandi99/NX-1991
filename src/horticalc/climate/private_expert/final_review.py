@@ -78,6 +78,8 @@ def finalize(result, report):
     report["scenario_review"] = comparison
     from .model_selection import select
     selection = report["model_selection"] = select(inputs, report)
+    from .research_context import context
+    report["research_context"] = context(inputs, report)
     report["pdf_lines_fa"].extend(selection["lines_fa"])
     report["integrated_science_summary"]["priority"] = comparison["priority"]
     report["integrated_science_summary"]["decision_blocked"] = comparison["joint_blocked"]

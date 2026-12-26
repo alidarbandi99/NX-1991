@@ -92,6 +92,12 @@ def select(data, report):
         review["priority"] = candidates[0] if candidates else None
     if selected in ("energy","leaf","physics") and not candidates:
         review["priority"] = None
+    if selected == "energy":
+        from .coupled_energy import FIELDS
+        from .coupled_physiology import BASE_FIELDS, HYD_FIELDS
+        keys = (*FIELDS,*BASE_FIELDS,*HYD_FIELDS,"temperature_parameter_bank","energy_area_basis",
+                "photosynthetic_pathway","parameter_reference","mesophyll_parameters")
+        review["energy_inputs"] = {k:data[k] for k in keys if k in data}
     lines = ["مدل منتخب برای تفسیر این قرائت، "+NAMES[selected]+" است."]
     if len(candidates)>1:
         lines.append("چند محدودیت شواهد هم‌سطح دارند؛ تعیین علت یگانه ممکن نیست.")

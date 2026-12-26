@@ -748,15 +748,21 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
         const button=document.createElement("button");button.type="button";button.textContent="تحلیل پرسش";
         const output=document.createElement("p");output.setAttribute("role","status");output.style.whiteSpace="pre-wrap";
         let conversation=null, readingKey=null;
+        input.addEventListener("keydown",event=>{
+          if(event.key==="Enter"&&!event.isComposing){event.preventDefault();button.click();}
+        });
         button.addEventListener("click",async()=>{
-          if(!session.report?.reading||!input.value.trim())return;
+          if(button.disabled||!session.report?.reading||!input.value.trim())return;
           const reading=session.report.reading, key=JSON.stringify(reading);
           if(key!==readingKey){conversation=null;readingKey=key;}
           button.disabled=true;
+          const asked=input.value;
+          output.textContent="در حال بررسی قرائت و شواهد…";
           try{
             const result=await api.postJson("/climate/expert-question",{reading,question:input.value,session:conversation},t("invalid"));
-            if(JSON.stringify(session.report?.reading)!==key){conversation=null;return;}
+            if(JSON.stringify(session.report?.reading)!==key){conversation=null;output.textContent="قرائت تغییر کرد. پرسش را دوباره بررسی کنید.";return;}
             conversation=result.session;output.textContent=result.answer_fa;
+            if(input.value===asked)input.value="";
           }catch(error){output.textContent=error.message;}finally{button.disabled=false;}
         });
         const reset=document.createElement("button");reset.type="button";reset.textContent="گفت‌وگوی جدید";reset.addEventListener("click",()=>{if(button.disabled)return;conversation=null;output.textContent="";input.value="";});panel.append(reset);

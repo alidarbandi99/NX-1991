@@ -22,9 +22,9 @@ def report_identity(report):
         payload.encode("utf-8")
     ).hexdigest()
 
-def new_session(report):
+def new_session(report, identity=None):
     return {
-        "report_identity": report_identity(report),
+        "report_identity": identity or report_identity(report),
         "previous_topic": None,
         "previous_topics": [],
         "previous_model_topics": [],
@@ -36,13 +36,16 @@ def prepare_session(report, session=None):
     identity = report_identity(report)
 
     if not isinstance(session, dict):
-        return new_session(report)
+        return new_session(report, identity)
 
     if session.get("report_identity") != identity:
-        return new_session(report)
+        return new_session(report, identity)
 
     return {
         "report_identity": identity,
+        "research_keys": [x for x in session["research_keys"][:16] if isinstance(x,str)] if isinstance(session.get("research_keys"),list) else [],
+        "study_topic":session.get("study_topic") is True,
+        "reason_topic":session.get("reason_topic") is True,
         "conditions": session.get("conditions",{}),
         "scenario_ids": [k for k in session["scenario_ids"][:8] if isinstance(k,str)] if isinstance(session.get("scenario_ids"),list) else [],
         "previous_topic": session.get("previous_topic"),
@@ -150,9 +153,21 @@ def respond(question, report, session=None):
     expanded = followup_question(question, state)
 
     from .scenario_review import numeric_question
-    response = numeric_question(normalize(question),report,state)
+    from .research_context import specialized
+    text = normalize(question)
+    research = specialized(text,report,state)
+    response = numeric_question(text,report,state) if not research or any(x.isdigit() for x in text) else None
     if response is None:
         response = evidence_response(question,expanded,report,state)
+    if research:
+        if response and (response.get("scenario_ids") or response.get("numeric_scenario") or response.get("model_topics")):
+            response = dict(response)
+            response["answer_fa"] = "\n".join(dict.fromkeys((research["answer_fa"]+"\n"+response["answer_fa"]).splitlines()))
+            response["sources"]=research["sources"]
+        else:
+            response = research
+    else:
+        state.update(research_keys=[],study_topic=False,reason_topic=False)
     quality = review_answer(response)
 
     if not quality["valid"]:

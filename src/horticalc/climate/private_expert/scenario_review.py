@@ -343,7 +343,32 @@ def numeric_question(text,report,state):
     result=dict(conditions=values,air_vpd_kpa=current["air_vpd_kpa"],leaf_vpd_kpa=current["leaf_vpd_kpa"],
                 condensation=current["leaf_condensation_possible"],mode=out["mode"])
     replay=out.get("replay_input")
-    if replay and out.get("baseline") and T not in values and not result["condensation"]:
+    route=report.get("model_selection",{}).get("selected")
+    if route=="energy" and out.get("energy_inputs") and T not in values and not result["condensation"]:
+        from .coupled_energy import solve_energy
+        parameters=dict(out["energy_inputs"])
+        if "rootzone_temp_c" in values:
+            lines.append("اثر دمای ریشه در این حل ایستای برگ برآورد نمی‌شود.")
+        if "ppfd_umol_m2_s" in values:
+            old=parameters["ppfd_umol_m2_s"]
+            if not old:
+                lines.append("برای تغییر نور از صفر، تابش جذب‌شده متناظر لازم است.")
+                return response("\n".join(lines),numeric_scenario=result)
+            parameters["absorbed_shortwave_w_m2"]*=values["ppfd_umol_m2_s"]/old
+            lines.append("تابش جذب‌شده متناسب با PPFD فرض شد.")
+        parameters.update({k:v for k,v in values.items() if k in parameters})
+        solved=solve_energy(parameters)
+        result.update(mode="energy",solver_status=solved["status"])
+        if solved["status"]=="converged":
+            base=get(report,BASE+".coupled_energy.solution")
+            change=solved["physiology"][A]-base["physiology"][A]
+            result["delta"]={T:solved[T]-base[T],A:change,E:(solved["physiology"]["transpiration_mmol_m2_s"]-base["physiology"]["transpiration_mmol_m2_s"])/1000}
+            lines.append(f"با حل مجدد انرژی، دمای برگ {solved[T]:.2f} °C و تغییر جذب خالص {change:+.3g} µmol/m²/s است.")
+        else:
+            lines.append("در فرض جدید توازن معتبر برگ به دست نیامد.")
+    elif route=="physics" and out.get("conflicts"):
+        lines.extend(out["conflicts"][:2])
+    elif replay and out.get("baseline") and T not in values and not result["condensation"]:
         f=dict(replay["forcing"])
         context=dict(replay["context"])
         if "rootzone_temp_c" in values:

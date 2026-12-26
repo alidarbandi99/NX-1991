@@ -41,7 +41,8 @@ def climate_manual(payload: ManualClimateReading) -> dict:
         history = load_day(user_dir(), date.fromisoformat(payload.timestamp[:10]), payload.zone_id, payload.station_id)
     except (OSError, ValueError):
         history = []
-    return analyze_manual(payload, history=history)
+    from horticalc.climate.private_expert.snapshot_cache import analyze
+    return analyze(user_dir(), payload, history, analyze_manual)
 
 
 class ExpertQuestion(BaseModel):
