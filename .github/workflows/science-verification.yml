@@ -1,6 +1,11 @@
 name: AGRINEST science and module stress checks
 on:
   workflow_dispatch:
+    inputs:
+      export_xml:
+        description: Save a downloadable JUnit archive in addition to the job summary
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -72,9 +77,35 @@ jobs:
                done ;;
           esac
           python -m pytest -q --tb=short --junitxml=results/python.xml "${files[@]}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Validate JUnit output and retain results in the job summary
         if: always()
+        shell: bash
+        run: |
+          python - <<'PYTHON'
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          reports = sorted(Path("results").glob("*.xml"))
+          if not reports:
+              raise SystemExit("No test results written. Check the preceding steps.")
+          for path in reports:
+              cases = list(ET.parse(path).iter("testcase"))
+              counts = {tag: sum(t.find(tag) is not None for t in cases)
+                        for tag in ("failure", "error", "skipped")}
+              passed = len(cases) - sum(counts.values())
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+                  print(f"### {path.stem} checks", file=out)
+                  print("| Total | Passed | Failed | Errors | Skipped |", file=out)
+                  print("|---:|---:|---:|---:|---:|", file=out)
+                  print(f"| {len(cases)} | {passed} | {counts['failure']} | {counts['error']} | {counts['skipped']} |", file=out)
+              if not passed or counts["failure"] or counts["error"]:
+                  raise SystemExit(f"Empty or failing suite in {path}")
+          PYTHON
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.export_xml
         with:
           name: checks-${{ matrix.group }}
           path: results/*.xml
-          if-no-files-found: warn
+          retention-days: 1
+          if-no-files-found: error
